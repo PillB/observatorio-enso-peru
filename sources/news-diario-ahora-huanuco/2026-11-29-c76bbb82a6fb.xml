@@ -1,0 +1,912 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Sun, 29 Nov 2026 02:10:25 GMT</lastBuildDate>
+    <pubDate>Sat, 28 Nov 2026 06:20:06 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Indeci alerta por posible activación de quebradas en 21 regiones, entre ellas Huánuco</title>
+    <link>https://ahora.com.pe/nacional/indeci-alerta-quebradas-21-regiones-huanuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/indeci-alerta-quebradas-21-regiones-huanuco</guid>
+    <pubDate>Sat, 28 Nov 2026 06:20:06 GMT</pubDate>
+    <description><![CDATA[Indeci advirtió sobre la posible activación de quebradas en 21 regiones del país, incluida Huánuco, por lluvias de ligera a extrema intensidad. La alerta roja abarca provincias de 12 departamentos y estará vigente hasta la 1:00 p. m. de este sábado.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Indeci]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[quebradas]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[alerta roja]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/d8423b92e0db.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/d8423b92e0db.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/d8423b92e0db.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Barcelona visita a La Coruña por la fecha 14: hora y canales en Perú</title>
+    <link>https://ahora.com.pe/deportes/barcelona-deportivo-la-coruna-fecha-14-laliga</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/barcelona-deportivo-la-coruna-fecha-14-laliga</guid>
+    <pubDate>Sun, 29 Nov 2026 00:30:09 GMT</pubDate>
+    <description><![CDATA[Barcelona visita a Deportivo La Coruña este domingo 29 de noviembre por la fecha 14 de LaLiga, con 36 puntos y el regreso de Lamine Yamal. El partido se juega a las 10:15 a. m. hora peruana en Riazor.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Barcelona]]></category>
+    <category><![CDATA[Deportivo La Coruña]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <category><![CDATA[Lamine Yamal]]></category>
+    <category><![CDATA[Riazor]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/a27ac0492f30.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/a27ac0492f30.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/a27ac0492f30.jpg"/>
+    <media:description type="plain"><![CDATA[Revisa los horarios y en qué canal pasan el partido de Barcelona vs. Deportivo La Coruña, válido por la fecha 14 de LaLiga EA Sports 2026-27. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Flick descarta a Bernal y Balde para el partido ante el Depor</title>
+    <link>https://ahora.com.pe/deportes/flick-descarta-bernal-baldo-depor</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/flick-descarta-bernal-baldo-depor</guid>
+    <pubDate>Sun, 29 Nov 2026 00:20:06 GMT</pubDate>
+    <description><![CDATA[Hansi Flick informó que Marc Bernal y Balde causan baja para el duelo ante el Depor por LaLiga; Rodri y Christensen estarán disponibles.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Hansi Flick]]></category>
+    <category><![CDATA[Marc Bernal]]></category>
+    <category><![CDATA[Balde]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/933db322121a.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/933db322121a.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/933db322121a.webp"/>
+    <media:description type="plain"><![CDATA[Días después de su holgado triunfo ante el <b>Sabah</b> en<b> Bakú</b>, en la quinta jornada de la <b>Champions League</b>, <b>Hansi Flick </b>se ha visto obligado a hacer un parte médico sobre la enfermería del <b>Barça</b> en la previa del partido ante el <b>Depor</b> de la 14ª jornada de <b>LaLig — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Conferencia Episcopal expresa condolencias por accidente de helicóptero en el Vraem</title>
+    <link>https://ahora.com.pe/politica/cep-condolencias-accidente-helicoptero-vraem</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/cep-condolencias-accidente-helicoptero-vraem</guid>
+    <pubDate>Sat, 28 Nov 2026 23:30:11 GMT</pubDate>
+    <description><![CDATA[La Conferencia Episcopal Peruana expresó sus condolencias por el fallecimiento de militares en un accidente de helicóptero en el Vraem y resaltó la labor de las Fuerzas Armadas. Las causas del siniestro son investigadas por las autoridades competentes.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Conferencia Episcopal Peruana]]></category>
+    <category><![CDATA[accidente de helicóptero]]></category>
+    <category><![CDATA[Vraem]]></category>
+    <category><![CDATA[Fuerzas Armadas]]></category>
+    <category><![CDATA[Rafael Belaunde]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/9b3a05f43b25.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/9b3a05f43b25.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/9b3a05f43b25.webp"/>
+    <media:description type="plain"><![CDATA[La Conferencia Episcopal Peruana (CEP) expresó sus condolencias por el fallecimiento de miembros de las Fuerzas Armadas en un accidente de helicóptero ocurrido en el Valle de los Ríos Apurímac, Ene y Mantaro (Vraem). — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Ramón Sosa marcó el 1-0 de Palmeiras ante Estudiantes en la final de la Libertadores</title>
+    <link>https://ahora.com.pe/deportes/ramon-sosa-gol-palmeiras-estudiantes-final-libertadores-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/ramon-sosa-gol-palmeiras-estudiantes-final-libertadores-2026</guid>
+    <pubDate>Sat, 28 Nov 2026 23:00:11 GMT</pubDate>
+    <description><![CDATA[Ramón Sosa anotó al minuto 52 el 1-0 de Palmeiras ante Estudiantes en la final de la Copa Libertadores 2026, jugada en el Estadio Centenario de Montevideo.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Ramón Sosa]]></category>
+    <category><![CDATA[Palmeiras]]></category>
+    <category><![CDATA[Estudiantes]]></category>
+    <category><![CDATA[Copa Libertadores 2026]]></category>
+    <category><![CDATA[final]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/e0bca8d7e684.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/e0bca8d7e684.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/e0bca8d7e684.jpg"/>
+    <media:description type="plain"><![CDATA[El paraguayo Ramón Sosa rompió la igualdad a favor de Palmeiras en la final de la Copa Libertadores 2026. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Andrés Vombergar, ex pretendido por Alianza Lima, rescindió con Aldosivi</title>
+    <link>https://ahora.com.pe/deportes/vombergar-rescindio-aldosivi-agente-libre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/vombergar-rescindio-aldosivi-agente-libre</guid>
+    <pubDate>Sat, 28 Nov 2026 22:40:06 GMT</pubDate>
+    <description><![CDATA[Andrés Vombergar rescindió su contrato con Aldosivi y quedó con el pase en su poder; Alianza Lima lo había pretendido a fines de 2025.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Andrés Vombergar]]></category>
+    <category><![CDATA[Aldosivi]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[agente libre]]></category>
+    <category><![CDATA[mercado de pases]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/5be97e720aa4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/5be97e720aa4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/5be97e720aa4.jpg"/>
+    <media:description type="plain"><![CDATA[Este talentoso jugador estuvo en el radar de Alianza Lima y ahora sorprendió a los hinchas luego de rescindir contrato con su club y quedar como agente libre, — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Universitario y Géminis cierran la fecha 7 de la Liga Peruana de Vóley</title>
+    <link>https://ahora.com.pe/deportes/universitario-vs-geminis-fecha-7-liga-voley</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-vs-geminis-fecha-7-liga-voley</guid>
+    <pubDate>Sat, 28 Nov 2026 21:20:06 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes y Deportivo Géminis se miden este domingo 29 de noviembre por la fecha 7 de la primera fase de la Liga Peruana de Vóley 2026-2027 en el Coliseo Lucha Fuentes, con transmisión de Latina.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Liga Peruana de Vóley]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Deportivo Géminis]]></category>
+    <category><![CDATA[Coliseo Lucha Fuentes]]></category>
+    <category><![CDATA[fecha 7]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/b4530dcb3e5d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/b4530dcb3e5d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/b4530dcb3e5d.jpg"/>
+    <media:description type="plain"><![CDATA[Universitario vs Géminis EN VIVO: sigue el partido Coliseo Lucha Fuentes de Villa El Salvador por la fecha 7 de la Liga Peruana de Vóley 2026-2027. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Rafael Rey es nombrado embajador del Perú en España</title>
+    <link>https://ahora.com.pe/politica/rafael-rey-embajador-peru-espana</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/rafael-rey-embajador-peru-espana</guid>
+    <pubDate>Sat, 28 Nov 2026 21:10:05 GMT</pubDate>
+    <description><![CDATA[El Gobierno designó a Rafael Rey como embajador extraordinario y plenipotenciario en España mediante una Resolución Suprema publicada en El Peruano. En la misma jornada se oficializaron los nombramientos de Martín Santiváñez ante la Santa Sede y de Madeleine Osterling en el Reino Unido.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Rafael Rey]]></category>
+    <category><![CDATA[embajador Perú España]]></category>
+    <category><![CDATA[Martín Santiváñez]]></category>
+    <category><![CDATA[Madeleine Osterling]]></category>
+    <category><![CDATA[nombramientos diplomáticos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/a798d5adae42.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/a798d5adae42.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/a798d5adae42.jpg"/>
+    <media:description type="plain"><![CDATA[La medida fue oficializada a través de una Resolución Suprema publicada este sábado, 28 de noviembre, en el diario oficial El Peruano. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Manchester United cae 4-0 ante Brentford y queda al borde del último lugar</title>
+    <link>https://ahora.com.pe/deportes/manchester-united-derrota-brentford-old-trafford</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/manchester-united-derrota-brentford-old-trafford</guid>
+    <pubDate>Sat, 28 Nov 2026 19:40:06 GMT</pubDate>
+    <description><![CDATA[Manchester United perdió 4-0 ante Brentford en Old Trafford por la jornada 12 de la Premier League, con doblete de Callum Wilson. Pochettino suma dos derrotas y un empate desde su llegada y el equipo es penúltimo con ocho puntos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Manchester United]]></category>
+    <category><![CDATA[Brentford]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Mauricio Pochettino]]></category>
+    <category><![CDATA[Callum Wilson]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/2ddfa13f104d.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/2ddfa13f104d.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/2ddfa13f104d.webp"/>
+    <media:description type="plain"><![CDATA[El Manchester United continuó su caída libre con una humillante derrota 4-0 ante el Brentford este sábado en el primer partido en casa de su nuevo entrenador, Mauricio Pochettino, en la duodécima jornada de Premier League. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Lester Quiñones confirma el interés del Barça: &quot;Me llamó la semana pasada&quot;</title>
+    <link>https://ahora.com.pe/deportes/lester-quinones-interes-barca-madrid</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/lester-quinones-interes-barca-madrid</guid>
+    <pubDate>Sat, 28 Nov 2026 19:20:06 GMT</pubDate>
+    <description><![CDATA[Lester Quiñones reconoce que el Barça lo llamó la semana pasada y que el Real Madrid lleva años tras él, aunque su prioridad es la NBA.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Lester Quiñones]]></category>
+    <category><![CDATA[Barça baloncesto]]></category>
+    <category><![CDATA[Real Madrid baloncesto]]></category>
+    <category><![CDATA[G-League]]></category>
+    <category><![CDATA[selección dominicana]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/73e4e962506d.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/73e4e962506d.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/73e4e962506d.webp"/>
+    <media:description type="plain"><![CDATA[El baloncesto dominicano está de moda últimamente con <b>Andrés Feliz y Jean Montero</b> como principales exponentes en Europa. Además, <b>Karl-Anthony Towns</b>, campeón de la NBA con los New York Knicks, es el jugador más importante, mientras que hay un nombre propio que está dando mucho que habla — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Palmeiras y Estudiantes definen la Libertadores 2026 y el campeón ganará USD 25 millones</title>
+    <link>https://ahora.com.pe/deportes/final-libertadores-2026-palmeiras-estudiantes-premio-25-millones</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/final-libertadores-2026-palmeiras-estudiantes-premio-25-millones</guid>
+    <pubDate>Sat, 28 Nov 2026 18:00:10 GMT</pubDate>
+    <description><![CDATA[Palmeiras y Estudiantes disputan este sábado la final de la Copa Libertadores 2026 en Montevideo. El campeón recibirá 25 millones de dólares y el subcampeón 7 millones.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Copa Libertadores 2026]]></category>
+    <category><![CDATA[Palmeiras]]></category>
+    <category><![CDATA[Estudiantes]]></category>
+    <category><![CDATA[final Montevideo]]></category>
+    <category><![CDATA[premios Conmebol]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/e94dc46f3259.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/e94dc46f3259.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/e94dc46f3259.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Eldense 2-1 Girona: doblete de Roberto López y remontada local</title>
+    <link>https://ahora.com.pe/deportes/eldense-2-1-girona-roberto-lopez-doblete</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/eldense-2-1-girona-roberto-lopez-doblete</guid>
+    <pubDate>Sat, 28 Nov 2026 17:40:07 GMT</pubDate>
+    <description><![CDATA[El Eldense remontó 2-1 al Girona en el Nuevo Pepico Amat por la jornada 16 de LaLiga Hypermotion, con doblete de Roberto López tras el gol inicial de Vladyslav Vanat.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Eldense]]></category>
+    <category><![CDATA[Girona]]></category>
+    <category><![CDATA[LaLiga Hypermotion]]></category>
+    <category><![CDATA[Roberto López]]></category>
+    <category><![CDATA[Vladyslav Vanat]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/68b6a4a9c799.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/68b6a4a9c799.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/68b6a4a9c799.webp"/>
+    <media:description type="plain"><![CDATA[Buenas tardes y bienvenidos a la narración, en directo, del partido de fútbol de la LaLiga Hypermotion que enfrenta al Eldense contra el Girona correspondiente a Jornada 16. Desde Mundo Deportivo, te ofrecemos toda la cobertura minuto a minuto, la previa, las alineaciones, las mejores jugadas y gole — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Choque frontal en Quiulla deja siete heridos, entre ellos dos menores</title>
+    <link>https://ahora.com.pe/policiales/choque-frontal-quiulla-siete-heridos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/choque-frontal-quiulla-siete-heridos</guid>
+    <pubDate>Sat, 28 Nov 2026 17:00:12 GMT</pubDate>
+    <description><![CDATA[Un choque frontal entre una minivan y una camioneta en el sector de Quiulla, Carretera Central, dejó siete heridos, dos de ellos menores de edad con pronóstico reservado preliminar. Ambos conductores quedaron detenidos y el caso fue comunicado a la Fiscalía de La Oroya.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[choque frontal]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[Quiulla]]></category>
+    <category><![CDATA[La Oroya]]></category>
+    <category><![CDATA[heridos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/9db9e42068b0.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/9db9e42068b0.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/9db9e42068b0.webp"/>
+    <media:description type="plain"><![CDATA[Un choque frontal ocurrido a la altura del kilómetro 14+500, en el sector de Quiulla, del tramo La Oroya–Huancayo de la Carretera Central, dejó siete personas heridas, entre ellas dos menores de edad. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Minsa: 80% de contagios de dengue ocurre en casa y vacunas aún no llegan a Huánuco</title>
+    <link>https://ahora.com.pe/regional/dengue-huanuco-80-contagios-casa-vacunas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/dengue-huanuco-80-contagios-casa-vacunas</guid>
+    <pubDate>Sat, 28 Nov 2026 16:20:06 GMT</pubDate>
+    <description><![CDATA[El 80% de los contagios de dengue se produce en el hogar, según el ministro de Salud, Luis Dyer Fernández. El Minsa vacunó a 110 000 personas y espera 1,1 millones de dosis en enero, pero Huánuco no está en la lista de regiones que ya recibieron vacunas.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[dengue]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[vacuna]]></category>
+    <category><![CDATA[Minsa]]></category>
+    <category><![CDATA[prevención]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/d220a360ca11.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/d220a360ca11.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/d220a360ca11.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Como 1907 y Juventus: previa de la fecha 13 de la Serie A</title>
+    <link>https://ahora.com.pe/deportes/como-1907-juventus-fecha-13-serie-a</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/como-1907-juventus-fecha-13-serie-a</guid>
+    <pubDate>Sat, 28 Nov 2026 16:20:06 GMT</pubDate>
+    <description><![CDATA[Como 1907 y Juventus se miden por la fecha 13 de la Serie A. El local es quinto con 26 puntos y la visita sexta con 21. Horario, árbitro y próximos partidos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Como 1907]]></category>
+    <category><![CDATA[Juventus]]></category>
+    <category><![CDATA[Serie A]]></category>
+    <category><![CDATA[fecha 13]]></category>
+    <category><![CDATA[Maurizio Mariani]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/96c0c566ad5c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/96c0c566ad5c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/96c0c566ad5c.jpg"/>
+    <media:description type="plain"><![CDATA[Palpitamos la previa del choque entre Como 1907 y Juventus. Cuándo, dónde y a qué hora juegan, con el arbitraje de Maurizio Mariani. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>España vota este domingo en unas generales decisivas para su futuro y el de la UE</title>
+    <link>https://ahora.com.pe/mundo/espana-elecciones-generales-29n</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/espana-elecciones-generales-29n</guid>
+    <pubDate>Sat, 28 Nov 2026 16:00:11 GMT</pubDate>
+    <description><![CDATA[España celebra este domingo las decimoséptimas elecciones generales con 38,6 millones de votantes convocados. Las encuestas sitúan al PP de Alberto Núñez Feijóo como favorito, aunque sin mayoría absoluta, y Pedro Sánchez confía en remontar.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[elecciones generales España]]></category>
+    <category><![CDATA[Pedro Sánchez]]></category>
+    <category><![CDATA[Alberto Núñez Feijóo]]></category>
+    <category><![CDATA[Vox]]></category>
+    <category><![CDATA[Unión Europea]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/34dffef6e40c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/34dffef6e40c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/34dffef6e40c.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Távara deja Sporting Cristal rumbo al Petro de Luanda: &quot;Ojalá no vuelva&quot;</title>
+    <link>https://ahora.com.pe/deportes/tavara-deja-sporting-cristal-petro-luanda</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/tavara-deja-sporting-cristal-petro-luanda</guid>
+    <pubDate>Sat, 28 Nov 2026 14:40:05 GMT</pubDate>
+    <description><![CDATA[Martín Távara dejó Sporting Cristal para jugar en el Petro de Luanda de Angola y afirmó que no planea volver al fútbol peruano.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Martín Távara]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Petro de Luanda]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[selección peruana]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/965459b37fde.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/965459b37fde.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/965459b37fde.jpg"/>
+    <media:description type="plain"><![CDATA[Martín Távara dejó un fuerte mensaje tras marcharse de Sporting Cristal para jugar en Angola, lo que sorprendió a todos los hinchas celestes. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Betis y Rayo abren la jornada 14 en La Cartuja con urgencias distintas</title>
+    <link>https://ahora.com.pe/deportes/betis-rayo-vallecano-jornada-14-la-cartuja</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/betis-rayo-vallecano-jornada-14-la-cartuja</guid>
+    <pubDate>Sat, 28 Nov 2026 14:20:06 GMT</pubDate>
+    <description><![CDATA[Real Betis y Rayo Vallecano se enfrentan en La Cartuja por la jornada 14 de LaLiga EA Sports. El Betis es cuarto con 27 puntos y el Rayo suma 12 y necesita alejarse de la zona de descenso.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Real Betis]]></category>
+    <category><![CDATA[Rayo Vallecano]]></category>
+    <category><![CDATA[LaLiga EA Sports]]></category>
+    <category><![CDATA[La Cartuja]]></category>
+    <category><![CDATA[jornada 14]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/9c0682b100fb.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/9c0682b100fb.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/9c0682b100fb.jpg"/>
+    <media:description type="plain"><![CDATA[<b>Real Betis - Rayo Vallecano | LaLiga EA Sports</b> — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Roma y Monza: datos de la fecha 13 de la Serie A en el Stadio Olimpico</title>
+    <link>https://ahora.com.pe/deportes/roma-monza-fecha-13-serie-a-datos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/roma-monza-fecha-13-serie-a-datos</guid>
+    <pubDate>Sat, 28 Nov 2026 13:00:11 GMT</pubDate>
+    <description><![CDATA[Roma, segundo con 30 puntos, y Monza, décimo cuarto con 10 unidades, tenían programado su duelo de la fecha 13 de la Serie A en el Stadio Olimpico, con Giuseppe Collu como árbitro. El insumo no incluye el resultado.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Roma]]></category>
+    <category><![CDATA[Monza]]></category>
+    <category><![CDATA[Serie A]]></category>
+    <category><![CDATA[Stadio Olimpico]]></category>
+    <category><![CDATA[Giuseppe Collu]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/7da8c5b0e441.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/7da8c5b0e441.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/7da8c5b0e441.jpg"/>
+    <media:description type="plain"><![CDATA[Roma y Monza se miden  en el estadio Stadio Olimpico mañana a las 12:00 horas y Giuseppe Collu es el elegido para dirigir el partido. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>China ya fabrica casi una de cada once memorias DRAM del mundo</title>
+    <link>https://ahora.com.pe/tecnologia/china-fabrica-memorias-dram-cxmt-ymtc-ia</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/china-fabrica-memorias-dram-cxmt-ymtc-ia</guid>
+    <pubDate>Sat, 28 Nov 2026 12:40:06 GMT</pubDate>
+    <description><![CDATA[Las chinas CXMT y YMTC ganan terreno en el mercado global de memorias impulsadas por la demanda de IA, aunque aún van dos o tres años por detrás de Samsung y SK hynix.]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[CXMT]]></category>
+    <category><![CDATA[YMTC]]></category>
+    <category><![CDATA[memorias DRAM]]></category>
+    <category><![CDATA[inteligencia artificial]]></category>
+    <category><![CDATA[semiconductores]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/26b5623aeded.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/26b5623aeded.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/26b5623aeded.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Fulham recibe a Bournemouth por la fecha 12 de la Premier League</title>
+    <link>https://ahora.com.pe/deportes/fulham-bournemouth-fecha-12-premier-league</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fulham-bournemouth-fecha-12-premier-league</guid>
+    <pubDate>Sat, 28 Nov 2026 11:20:07 GMT</pubDate>
+    <description><![CDATA[Fulham y Bournemouth se enfrentan este domingo 29 de noviembre por la fecha 12 de la Premier League en Craven Cottage, con arbitraje de Stuart Attwell.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Fulham]]></category>
+    <category><![CDATA[Bournemouth]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Craven Cottage]]></category>
+    <category><![CDATA[Stuart Attwell]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/7612b4fa9e93.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/7612b4fa9e93.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/7612b4fa9e93.jpg"/>
+    <media:description type="plain"><![CDATA[Palpitamos la previa del choque entre Fulham y Bournemouth. Cuándo, dónde y a qué hora juegan, con el arbitraje de Stuart Attwell. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Saka vuelve a entrenar con el Arsenal y apunta al Real Madrid en Champions</title>
+    <link>https://ahora.com.pe/deportes/saka-vuelve-entrenar-arsenal-real-madrid</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/saka-vuelve-entrenar-arsenal-real-madrid</guid>
+    <pubDate>Sat, 28 Nov 2026 11:00:12 GMT</pubDate>
+    <description><![CDATA[Bukayo Saka regresó a los entrenamientos con el Arsenal tras siete partidos de baja y apunta al choque de Champions League contra el Real Madrid del 9 de diciembre en Londres.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Bukayo Saka]]></category>
+    <category><![CDATA[Arsenal]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[Champions League]]></category>
+    <category><![CDATA[Mikel Arteta]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/533f3055a1c8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/533f3055a1c8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/533f3055a1c8.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Valencia recibe a Osasuna en Mestalla por la fecha 14 de LaLiga</title>
+    <link>https://ahora.com.pe/deportes/valencia-osasuna-fecha-14-laliga</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/valencia-osasuna-fecha-14-laliga</guid>
+    <pubDate>Sat, 28 Nov 2026 09:40:06 GMT</pubDate>
+    <description><![CDATA[Valencia y Osasuna se enfrentan este domingo 29 de noviembre en Mestalla por la fecha 14 de LaLiga EA Sports, con el local en el puesto 17 y el visitante en el 13.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Valencia]]></category>
+    <category><![CDATA[Osasuna]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <category><![CDATA[Mestalla]]></category>
+    <category><![CDATA[fecha 14]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/696fbd8af6a4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/696fbd8af6a4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/696fbd8af6a4.jpg"/>
+    <media:description type="plain"><![CDATA[Toda la previa del duelo entre Valencia y Osasuna. El partido se jugará en el estadio Mestalla el domingo 29 de noviembre a las 08:00 horas. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>NBA Cup: Sixers, Pistons, Hawks y Celtics avanzan a cuartos por el Este</title>
+    <link>https://ahora.com.pe/deportes/nba-cup-cuartos-final-clasificados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/nba-cup-cuartos-final-clasificados</guid>
+    <pubDate>Sat, 28 Nov 2026 09:20:05 GMT</pubDate>
+    <description><![CDATA[La fase de grupos de la NBA Cup cerró con Philadelphia 76ers, Detroit Pistons, Atlanta Hawks y Boston Celtics clasificados por el Este, y San Antonio Spurs como comodín del Oeste.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[NBA Cup]]></category>
+    <category><![CDATA[cuartos de final]]></category>
+    <category><![CDATA[Philadelphia 76ers]]></category>
+    <category><![CDATA[San Antonio Spurs]]></category>
+    <category><![CDATA[Hugo González]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/762227dd1598.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/762227dd1598.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/762227dd1598.webp"/>
+    <media:description type="plain"><![CDATA[<b>Los Philadelphia 76ers de LeBron James, los Detroit Pistons, los Atlanta Hawks y los Boston Celtics</b>, con el español Hugo González de titular, cerraron este viernes la fase de grupos de la <b>NBA Cup</b> como los cuatro clasificados del Este, en una jornada en la que los San Antonio Spurs de W — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Everton y Liverpool disputan el Derbi de Merseyside por la fecha 12</title>
+    <link>https://ahora.com.pe/deportes/everton-liverpool-derbi-merseyside-fecha-12-premier</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/everton-liverpool-derbi-merseyside-fecha-12-premier</guid>
+    <pubDate>Sat, 28 Nov 2026 08:00:10 GMT</pubDate>
+    <description><![CDATA[Everton recibe a Liverpool este domingo 29 de noviembre por la fecha 12 de la Premier League en el Hill Dickinson Stadium, con arbitraje de Michael Oliver. El local es noveno con 16 puntos y el visitante cuarto con 21.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Everton]]></category>
+    <category><![CDATA[Liverpool]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Derbi de Merseyside]]></category>
+    <category><![CDATA[Michael Oliver]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/d58da151b138.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/d58da151b138.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/d58da151b138.jpg"/>
+    <media:description type="plain"><![CDATA[En la previa de Everton vs Liverpool, todo lo que tienes que saber de la cita que está prevista para este domingo 29 de noviembre desde las 07:00 horas en el Hill Dickinson Stadium. El árbitro designado será Michael Oliver. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Real Madrid busca su undécima victoria seguida ante el Alavés en el Bernabéu</title>
+    <link>https://ahora.com.pe/deportes/real-madrid-alaves-previa-laliga</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/real-madrid-alaves-previa-laliga</guid>
+    <pubDate>Sat, 28 Nov 2026 07:40:06 GMT</pubDate>
+    <description><![CDATA[El Real Madrid recibe al Alavés este sábado en el Santiago Bernabéu por la jornada 14 de LaLiga, con la mira puesta en su undécima victoria consecutiva y en presionar al Barcelona.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[Alavés]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <category><![CDATA[Mourinho]]></category>
+    <category><![CDATA[Bernabéu]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/7c9d401fe000.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/7c9d401fe000.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/7c9d401fe000.jpg"/>
+    <media:description type="plain"><![CDATA[Nuevo partido del <b>Real Madrid </b>en el Bernabéu, el tercero seguido, y nueva oportunidad para ampliar su racha de victorias. Serían once seguidas si los blancos, que reciben al <b>Alavés</b> de <b>Quique Sánchez Flores </b>a partir de las 21:00 horas (Movistar LaLiga), consiguen llevarse los tre — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Inase inscribe una soja de Pioneer tolerante a tres herbicidas</title>
+    <link>https://ahora.com.pe/mundo/inase-soja-pioneer-enlist-e3</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/inase-soja-pioneer-enlist-e3</guid>
+    <pubDate>Sat, 28 Nov 2026 07:10:04 GMT</pubDate>
+    <description><![CDATA[El Inase inscribió la soja 5045DH06-02 de Pioneer, tolerante a glifosato, glufosinato de amonio y 2,4-D. Agricultura autorizó además una soja de DBNBC Argentina con tres eventos, cuya venta depende del aval de la Unión Europea.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[soja]]></category>
+    <category><![CDATA[Inase]]></category>
+    <category><![CDATA[Pioneer]]></category>
+    <category><![CDATA[Enlist E3]]></category>
+    <category><![CDATA[DBNBC Argentina]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/a20d70c26f39.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/a20d70c26f39.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/a20d70c26f39.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Marcos Llorente responde a las críticas por el vídeo del caviar a su hija</title>
+    <link>https://ahora.com.pe/entretenimiento/marcos-llorente-responde-criticas-video-caviar</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/marcos-llorente-responde-criticas-video-caviar</guid>
+    <pubDate>Sat, 28 Nov 2026 06:30:08 GMT</pubDate>
+    <description><![CDATA[Marcos Llorente contestó en redes a quienes criticaron el vídeo en el que da caviar a su hija y reflexionó sobre los mensajes de odio según la ideología de quien los recibe.]]></description>
+    <dc:creator><![CDATA[Ahora Entretenimiento]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <category><![CDATA[Marcos Llorente]]></category>
+    <category><![CDATA[Atlético de Madrid]]></category>
+    <category><![CDATA[mensajes de odio]]></category>
+    <category><![CDATA[redes sociales]]></category>
+    <category><![CDATA[caviar]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/2f97b0e7d67c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/2f97b0e7d67c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/2f97b0e7d67c.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Perú femenino venció 2-0 a República Dominicana con goles de dos juveniles de 16 años</title>
+    <link>https://ahora.com.pe/deportes/peru-femenino-vencio-republica-dominicana-2-0-chincha</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/peru-femenino-vencio-republica-dominicana-2-0-chincha</guid>
+    <pubDate>Sat, 28 Nov 2026 06:00:11 GMT</pubDate>
+    <description><![CDATA[La selección peruana femenina venció 2-0 a República Dominicana en Chincha con goles de Valeria Villar y Kaylee Hanna, ambas de 16 años y formadas en Estados Unidos, en el inicio de la fecha FIFA de noviembre.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[selección peruana femenina]]></category>
+    <category><![CDATA[Antonio Spinelli]]></category>
+    <category><![CDATA[Valeria Villar]]></category>
+    <category><![CDATA[Kaylee Hanna]]></category>
+    <category><![CDATA[fecha FIFA]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/8b22971e018b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/8b22971e018b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/8b22971e018b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Guatemala: siete de cada diez niños en Totonicapán sufren retraso en el crecimiento</title>
+    <link>https://ahora.com.pe/mundo/guatemala-desnutricion-infantil-totonicapan</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/guatemala-desnutricion-infantil-totonicapan</guid>
+    <pubDate>Sat, 28 Nov 2026 05:50:08 GMT</pubDate>
+    <description><![CDATA[En Totonicapán, siete de cada diez niños presentan retraso en el crecimiento por desnutrición crónica. El Ministerio de Salud y Unicef apuestan por un suplemento nutricional para combatir la crisis.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[desnutrición infantil]]></category>
+    <category><![CDATA[Totonicapán]]></category>
+    <category><![CDATA[Guatemala]]></category>
+    <category><![CDATA[Unicef]]></category>
+    <category><![CDATA[comunidades indígenas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/3139cc88a8b9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/3139cc88a8b9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/3139cc88a8b9.jpg"/>
+    <media:description type="plain"><![CDATA[Hadzabe Tribe in Tanzania — Foto: Uzuri Safaris Tanzania (unsplash-free)]]></media:description>
+  </item>
+  <item>
+    <title>El &apos;romantasy&apos; vende 25.000 ejemplares en una semana pero queda fuera de las listas de ficción</title>
+    <link>https://ahora.com.pe/cultura/romantasy-25000-ejemplares-fuera-listas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/cultura/romantasy-25000-ejemplares-fuera-listas</guid>
+    <pubDate>Sat, 28 Nov 2026 05:50:07 GMT</pubDate>
+    <description><![CDATA[El &apos;romantasy&apos; de Sarah J. Maas vendió 25.000 ejemplares en España en su primera semana, pero la industria lo margina en categorías juveniles y lo excluye de las listas de ficción.]]></description>
+    <dc:creator><![CDATA[Ahora Cultura]]></dc:creator>
+    <category><![CDATA[Cultura]]></category>
+    <category><![CDATA[romantasy]]></category>
+    <category><![CDATA[Sarah J. Maas]]></category>
+    <category><![CDATA[Una corte de rosas y espinas]]></category>
+    <category><![CDATA[listas de ventas]]></category>
+    <category><![CDATA[BookTok]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/5bac1830b262.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/5bac1830b262.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/5bac1830b262.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>China prueba láser de reparación en órbita en Tiangong</title>
+    <link>https://ahora.com.pe/tecnologia/china-laser-reparacion-tiangong</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/china-laser-reparacion-tiangong</guid>
+    <pubDate>Sat, 28 Nov 2026 05:50:06 GMT</pubDate>
+    <description><![CDATA[China asegura haber realizado el primer corte láser de precisión en órbita desde la estación Tiangong, un avance para reparar naves en el espacio que también genera recelos por su posible doble uso y por las restricciones comerciales que pesan sobre la institución responsable.]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[Tiangong]]></category>
+    <category><![CDATA[láser espacial]]></category>
+    <category><![CDATA[reparación en órbita]]></category>
+    <category><![CDATA[Entity List]]></category>
+    <category><![CDATA[industria espacial]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/31baac8234ba.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/31baac8234ba.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/31baac8234ba.jpg"/>
+    <media:description type="plain"><![CDATA[Banderas de dominio público · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Amazon Alexa Tablet 8 cae a 114 euros con 50% de descuento por Black Friday</title>
+    <link>https://ahora.com.pe/tecnologia/amazon-alexa-tablet-8-114-euros-black-friday</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/amazon-alexa-tablet-8-114-euros-black-friday</guid>
+    <pubDate>Sat, 28 Nov 2026 05:10:08 GMT</pubDate>
+    <description><![CDATA[La Amazon Alexa Tablet 8 se ofrece a 114 euros, un 50% menos de su precio habitual de 229,99, durante el Black Friday. Incluye Alexa+, Google Play Store y 4 GB de RAM con 64 GB de almacenamiento.]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[Amazon Alexa Tablet 8]]></category>
+    <category><![CDATA[Black Friday]]></category>
+    <category><![CDATA[Alexa+]]></category>
+    <category><![CDATA[oferta tablet]]></category>
+    <category><![CDATA[Google Play Store]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/9ffa44e7a597.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/9ffa44e7a597.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/9ffa44e7a597.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Mindef confirma muerte de 8 militares tras caída de helicóptero FAP en el Vraem</title>
+    <link>https://ahora.com.pe/policiales/vraem-accidente-helicoptero-fap-ocho-militares-fallecidos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/vraem-accidente-helicoptero-fap-ocho-militares-fallecidos</guid>
+    <pubDate>Sat, 28 Nov 2026 05:10:08 GMT</pubDate>
+    <description><![CDATA[El Comando Especial Vraem confirmó la muerte de ocho efectivos militares —cinco de la FAP y tres del Ejército— tras el accidente de un helicóptero MI-17 en el Vraem. El único sobreviviente, el piloto Enzo Espinoza Roque, fue trasladado a Lima. Las causas son materia de investigación.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Vraem]]></category>
+    <category><![CDATA[helicóptero FAP]]></category>
+    <category><![CDATA[accidente militar]]></category>
+    <category><![CDATA[Ministerio de Defensa]]></category>
+    <category><![CDATA[Enzo Espinoza Roque]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/5ad300eb7938.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/5ad300eb7938.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/5ad300eb7938.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Macron califica de &quot;dopada&quot; la carne brasileña y desata rechazo del Mercosur</title>
+    <link>https://ahora.com.pe/mundo/macron-carne-dopada-brasil-mercosur-rechazo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/macron-carne-dopada-brasil-mercosur-rechazo</guid>
+    <pubDate>Sat, 28 Nov 2026 05:10:07 GMT</pubDate>
+    <description><![CDATA[Emmanuel Macron llamó &quot;dopada&quot; a la carne bovina brasileña y respaldó las restricciones sanitarias de la Unión Europea; las entidades rurales del Mercosur rechazaron sus declaraciones por carecer de evidencia científica y afectar la reputación de la producción regional.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Macron]]></category>
+    <category><![CDATA[carne brasileña]]></category>
+    <category><![CDATA[Mercosur]]></category>
+    <category><![CDATA[Unión Europea]]></category>
+    <category><![CDATA[FARM]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/aafcca86486f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/aafcca86486f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/aafcca86486f.jpg"/>
+    <media:description type="plain"><![CDATA[Banderas de dominio público · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Pablo Guede vuelve a dirigir Alianza Lima tras operación de emergencia</title>
+    <link>https://ahora.com.pe/deportes/pablo-guede-vuelve-entrenamientos-alianza-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/pablo-guede-vuelve-entrenamientos-alianza-lima</guid>
+    <pubDate>Sat, 28 Nov 2026 04:40:05 GMT</pubDate>
+    <description><![CDATA[Pablo Guede se reincorporó a los entrenamientos de Alianza Lima tras ser operado de emergencia por apendicitis aguda, con el equipo ya clasificado a la final de la Liga 1 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <category><![CDATA[final]]></category>
+    <category><![CDATA[apendicitis]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/2d60ce40d170.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/2d60ce40d170.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/2d60ce40d170.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Comisión de Acusaciones admite denuncias constitucionales contra Dina Boluarte y exmiembros de la JNJ</title>
+    <link>https://ahora.com.pe/politica/comision-acusaciones-admite-denuncias-boluarte-jnj</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/comision-acusaciones-admite-denuncias-boluarte-jnj</guid>
+    <pubDate>Sat, 28 Nov 2026 04:10:06 GMT</pubDate>
+    <description><![CDATA[La Comisión de Acusaciones Constitucionales de la Cámara de Diputados declaró procedentes las denuncias contra Dina Boluarte y cinco exmiembros de la JNJ por presuntos delitos de colusión y abuso de autoridad. También archivó dos denuncias y designó delegados para otros casos.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Dina Boluarte]]></category>
+    <category><![CDATA[Junta Nacional de Justicia]]></category>
+    <category><![CDATA[Comisión de Acusaciones Constitucionales]]></category>
+    <category><![CDATA[colusión agravada]]></category>
+    <category><![CDATA[Congreso]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/e0cd33ffa0b6.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/e0cd33ffa0b6.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/e0cd33ffa0b6.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Velarde: inversión privada crece 14.8% entre enero y setiembre de este año</title>
+    <link>https://ahora.com.pe/economia/velarde-inversion-privada-crece-14-8-enero-setiembre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/velarde-inversion-privada-crece-14-8-enero-setiembre</guid>
+    <pubDate>Sat, 28 Nov 2026 04:10:05 GMT</pubDate>
+    <description><![CDATA[Julio Velarde reportó que la inversión privada creció 14.8% entre enero y setiembre y que la demanda interna avanzó 6.2%, con un IGV que subió 17.2% en octubre, según su exposición en CADE Ejecutivos 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[inversión privada]]></category>
+    <category><![CDATA[Julio Velarde]]></category>
+    <category><![CDATA[BCR]]></category>
+    <category><![CDATA[demanda interna]]></category>
+    <category><![CDATA[CADE Ejecutivos 2026]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/5babe3b3cfca.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/5babe3b3cfca.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/5babe3b3cfca.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Indeci alerta por posible activación de quebradas en 21 regiones, entre ellas Huánuco</title>
+    <link>https://ahora.com.pe/regional/indeci-alerta-huaicos-21-regiones-huanuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/indeci-alerta-huaicos-21-regiones-huanuco</guid>
+    <pubDate>Sat, 28 Nov 2026 03:20:07 GMT</pubDate>
+    <description><![CDATA[Indeci advirtió la posible activación de quebradas en 21 regiones del país, incluida Huánuco, por lluvias de ligera a extrema intensidad. El aviso rige hasta la 13:00 del sábado 28 de noviembre y doce departamentos tienen provincias en alerta roja.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Indeci]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[quebradas]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/98cb097c22bc.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/98cb097c22bc.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/98cb097c22bc.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Juan Reynoso da de baja a ocho jugadores en Necaxa tras el Apertura 2026</title>
+    <link>https://ahora.com.pe/deportes/juan-reynoso-bajas-necaxa-apertura-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/juan-reynoso-bajas-necaxa-apertura-2026</guid>
+    <pubDate>Sat, 28 Nov 2026 03:00:13 GMT</pubDate>
+    <description><![CDATA[Necaxa confirmó la salida de ocho futbolistas como parte del proceso de renovación encabezado por Juan Reynoso, tras una campaña en la que el club quedó fuera de la Liguilla del Apertura 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Juan Reynoso]]></category>
+    <category><![CDATA[Necaxa]]></category>
+    <category><![CDATA[Liga MX]]></category>
+    <category><![CDATA[Apertura 2026]]></category>
+    <category><![CDATA[Clausura 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/c0a9b7e5c3f1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/c0a9b7e5c3f1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/c0a9b7e5c3f1.jpg"/>
+    <media:description type="plain"><![CDATA[El ‘Cabezón’ tomó una drástica decisión con miras a la temporada 2027 y anunció la salida de ocho futbolistas. — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Italia vence 2-1 a Chequia y jugará su cuarta final consecutiva de Copa Davis</title>
+    <link>https://ahora.com.pe/deportes/italia-vencio-chequia-final-copa-davis</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/italia-vencio-chequia-final-copa-davis</guid>
+    <pubDate>Sat, 28 Nov 2026 02:50:05 GMT</pubDate>
+    <description><![CDATA[Italia derrotó 2-1 a Chequia en la semifinal de la Copa Davis en Bolonia y accedió a su cuarta final consecutiva, donde enfrentará a España o Gran Bretaña.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Copa Davis]]></category>
+    <category><![CDATA[Italia]]></category>
+    <category><![CDATA[Chequia]]></category>
+    <category><![CDATA[Lorenzo Musetti]]></category>
+    <category><![CDATA[final]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/cbcf40a544d4.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/cbcf40a544d4.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/cbcf40a544d4.webp"/>
+    <media:description type="plain"><![CDATA[Son dieciséis eliminatorias consecutivas ganadas, no conoce la derrota desde 2023. Se clasificó para su cuarta final consecutiva, algo que no se conocía en la era moderna de la <b>Copa Davis </b>desde que Suecia encadenó siete&nbsp; entre 1983 y 1989. Buscara un póker seguido este domingo, a las 15: — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Asociaciones lanzan campaña para proteger animales ante huaicos e inundaciones por El Niño</title>
+    <link>https://ahora.com.pe/sociedad/campana-animales-huaicos-fenomeno-nino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/campana-animales-huaicos-fenomeno-nino</guid>
+    <pubDate>Sat, 28 Nov 2026 01:20:06 GMT</pubDate>
+    <description><![CDATA[Protectoras de animales impulsan la campaña &apos;Juntos por los Animales en Desastres&apos; ante el Fenómeno El Niño 2026-2027. La red suma nueve organizaciones de Lima y tres regionales, con brigadas veterinarias y colecta desde el 30 de noviembre.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <category><![CDATA[protección animal]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[campaña solidaria]]></category>
+    <category><![CDATA[ASPPA]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/62543b3d0396.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/62543b3d0396.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/62543b3d0396.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Gordon y Adeyemi, la punta del tridente del Barça que Flick aún no define</title>
+    <link>https://ahora.com.pe/deportes/gordon-adeyemi-punta-tridente-barca-flick</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/gordon-adeyemi-punta-tridente-barca-flick</guid>
+    <pubDate>Sat, 28 Nov 2026 01:10:05 GMT</pubDate>
+    <description><![CDATA[Gordon y Adeyemi compiten por el tercer puesto del ataque del Barcelona junto a Lamine Yamal y Raphinha, con Gabriel Jesus como suplente del nueve.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Barcelona]]></category>
+    <category><![CDATA[Anthony Gordon]]></category>
+    <category><![CDATA[Karim Adeyemi]]></category>
+    <category><![CDATA[Hansi Flick]]></category>
+    <category><![CDATA[Gabriel Jesus]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/041601114f24.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/041601114f24.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/041601114f24.webp"/>
+    <media:description type="plain"><![CDATA[No hay mucho secreto en la delantera ideal del <b>Barça</b>. Si no hay accidentes, <b>Lamine Yamal </b>y <b>Raphinha </b>son indiscutibles por su capacidad para marcar diferencias.<b> Gabriel Jesus</b> también tiene claro su rol como delantero centro suplente, ya sea para emergencias o para dar desc — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Sutran pide no cruzar tramos inundados por lluvias del Fenómeno El Niño</title>
+    <link>https://ahora.com.pe/sociedad/sutran-no-cruzar-tramos-inundados-lluvias-nino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/sutran-no-cruzar-tramos-inundados-lluvias-nino</guid>
+    <pubDate>Sat, 28 Nov 2026 00:20:08 GMT</pubDate>
+    <description><![CDATA[Sutran recomendó a conductores de vehículos particulares, de pasajeros y de carga evitar tramos inundados y pasos a desnivel anegados ante el incremento de lluvias por el Fenómeno El Niño. El Senamhi mantiene avisos meteorológicos en varias regiones del país y el Indeci advirtió que 208 distritos están en riesgo de huaicos y deslizamientos.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Sutran]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[tramos inundados]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/c35d722f5828.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/c35d722f5828.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/c35d722f5828.webp"/>
+    <media:description type="plain"><![CDATA[Ante el incremento de lluvias por el fenómeno El Niño, la Superintendencia de Transporte Terrestre de Personas, Carga y Mercancías (Sutran) recomendó a los conductores de vehículos particulares y de transporte de pasajeros y mercancías evitar los pasos a desnivel (baipases) inundados por precipitaci — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Perú Pass: Cómo llevar el DNI en el celular y qué trámites se podrán hacer sin mostrar el documento físico</title>
+    <link>https://ahora.com.pe/tecnologia/peru-pass-como-llevar-el-dni-en-el-celular-y-que-tramites-se-podran-hacer-sin</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/peru-pass-como-llevar-el-dni-en-el-celular-y-que-tramites-se-podran-hacer-sin</guid>
+    <pubDate>Fri, 27 Nov 2026 23:58:17 GMT</pubDate>
+    <description><![CDATA[Perú Pass: el DNI digital y los trámites que puedes hacer]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/3919e5d79ba4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/3919e5d79ba4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/3919e5d79ba4.jpg"/>
+  </item>
+  <item>
+    <title>Real Madrid vs. Alavés: horario, canales y dónde ver la fecha 14 de LaLiga</title>
+    <link>https://ahora.com.pe/deportes/real-madrid-alaves-fecha-14-laliga-horario-canales</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/real-madrid-alaves-fecha-14-laliga-horario-canales</guid>
+    <pubDate>Fri, 27 Nov 2026 23:40:09 GMT</pubDate>
+    <description><![CDATA[Real Madrid y Deportivo Alavés se enfrentan este sábado 28 de noviembre por la jornada 14 de LaLiga EA Sports en el Santiago Bernabéu, con transmisión de Movistar Plus en España y ESPN/Disney+ en Perú.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[Alavés]]></category>
+    <category><![CDATA[LaLiga EA Sports]]></category>
+    <category><![CDATA[fecha 14]]></category>
+    <category><![CDATA[Movistar Plus]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/fc153bec4488.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/fc153bec4488.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/fc153bec4488.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>El clásico Barça-Madrid en una final de Champions: ¿posible en 2027?</title>
+    <link>https://ahora.com.pe/deportes/final-barca-madrid-champions-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/final-barca-madrid-champions-2027</guid>
+    <pubDate>Fri, 27 Nov 2026 23:40:08 GMT</pubDate>
+    <description><![CDATA[El artículo especula con una final de Champions entre Barça y Real Madrid en 2027, un hecho histórico que nunca ha ocurrido y que estuvo cerca en cuatro ocasiones.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Barça]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[Champions League]]></category>
+    <category><![CDATA[final]]></category>
+    <category><![CDATA[Metropolitano]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/e0e8941c93f1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/e0e8941c93f1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/e0e8941c93f1.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Satipo: Serfor refuerza capacidades de brigadas asháninkas contra incendios forestales</title>
+    <link>https://ahora.com.pe/regional/satipo-serfor-brigadas-ashaninkas-incendios-forestales</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/satipo-serfor-brigadas-ashaninkas-incendios-forestales</guid>
+    <pubDate>Fri, 27 Nov 2026 22:50:07 GMT</pubDate>
+    <description><![CDATA[El Serfor capacitó a brigadas comunitarias asháninkas en prevención de incendios forestales y control del fuego inicial en Satipo, Junín. La formación se realizó en el marco de la Estrategia Paamari de la CARE.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[incendios forestales]]></category>
+    <category><![CDATA[Satipo]]></category>
+    <category><![CDATA[brigadas asháninkas]]></category>
+    <category><![CDATA[Serfor]]></category>
+    <category><![CDATA[Estrategia Paamari]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/39ea8f2eebd2.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/39ea8f2eebd2.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/39ea8f2eebd2.webp"/>
+    <media:description type="plain"><![CDATA[El Servicio Nacional Forestal y de Fauna Silvestre (Serfor) del Ministerio de Desarrollo Agrario y Riego (Midagri) reforzó las capacidades de brigadas asháninkas en prevención de incendios forestales y control del fuego en etapa inicial, en la provincia de Satipo, departamento de Junín. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Buses y camiones solo reciben multa por GPS si superan el límite en más de 10 km/h</title>
+    <link>https://ahora.com.pe/regional/buses-y-camiones-solo-reciben-multa-por-gps-si-superan-el-limite-en-mas-de-10-km</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/buses-y-camiones-solo-reciben-multa-por-gps-si-superan-el-limite-en-mas-de-10-km</guid>
+    <pubDate>Fri, 27 Nov 2026 22:44:44 GMT</pubDate>
+    <description><![CDATA[Un bus interprovincial que recorre la carretera Longitudinal de la Sierra Norte, a la altura de Ambo, tiene un límite de 90 kilómetros por hora. Desde octubre]]></description>
+    <dc:creator><![CDATA[Jefferson Jhair Campos Azucena]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/709f64d21ae1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/709f64d21ae1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/709f64d21ae1.jpg"/>
+  </item>
+  <item>
+    <title>Ivana Yturbe celebra convocatoria de Beto Da Silva a la selección peruana</title>
+    <link>https://ahora.com.pe/entretenimiento/ivana-yturbe-beto-da-silva-convocatoria-seleccion</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/ivana-yturbe-beto-da-silva-convocatoria-seleccion</guid>
+    <pubDate>Fri, 27 Nov 2026 22:00:13 GMT</pubDate>
+    <description><![CDATA[Ivana Yturbe dedicó un emotivo mensaje en redes a su esposo Beto Da Silva tras su convocatoria a la selección peruana para el amistoso contra Panamá, el 9 de diciembre en el estadio Garcilaso de la Vega del Cusco.]]></description>
+    <dc:creator><![CDATA[Ahora Entretenimiento]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <category><![CDATA[Ivana Yturbe]]></category>
+    <category><![CDATA[Beto Da Silva]]></category>
+    <category><![CDATA[selección peruana]]></category>
+    <category><![CDATA[Mano Menezes]]></category>
+    <category><![CDATA[amistoso Perú Panamá]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/ccb0290cc188.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/ccb0290cc188.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/ccb0290cc188.jpg"/>
+    <media:description type="plain"><![CDATA[Ivana Yturbe no pudo ser ajena a la reciente convocatoria de su esposo Beto Da Silva en la lista de Mano Menezes, y tuvo un lindo gesto con él en las redes. — Foto: Líbero]]></media:description>
+  </item>
+  </channel>
+</rss>
