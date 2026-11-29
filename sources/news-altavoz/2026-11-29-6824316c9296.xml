@@ -1,0 +1,1139 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Altavoz</title>
+	<atom:link href="https://altavoz.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://altavoz.pe/</link>
+	<description>Noticias, opinión y análisis</description>
+	<lastBuildDate>Sun, 29 Nov 2026 13:24:43 +0000</lastBuildDate>
+	<language>es-PE</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://altavoz.pe/wp-content/uploads/2024/09/Icono-principal.png</url>
+	<title>Altavoz</title>
+	<link>https://altavoz.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>¿El fin de los matemáticos? Avances de la inteligencia artificial encienden las alarmas</title>
+		<link>https://altavoz.pe/miscelanea/el-fin-de-los-matematicos-avances-de-la-inteligencia-artificial-encienden-las-alarmas/</link>
+					<comments>https://altavoz.pe/miscelanea/el-fin-de-los-matematicos-avances-de-la-inteligencia-artificial-encienden-las-alarmas/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 13:24:39 +0000</pubDate>
+				<category><![CDATA[Ciencia y tecnología]]></category>
+		<category><![CDATA[Miscelánea]]></category>
+		<category><![CDATA[Anthropic]]></category>
+		<category><![CDATA[Ciencia]]></category>
+		<category><![CDATA[Inteligencia artificial]]></category>
+		<category><![CDATA[matemáticas]]></category>
+		<category><![CDATA[OpenAI]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=183531</guid>
+
+					<description><![CDATA[<p>El 2026 podría marcar un antes y un después en la historia de las matemáticas. Los recientes avances de la (...)</p>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/el-fin-de-los-matematicos-avances-de-la-inteligencia-artificial-encienden-las-alarmas/">¿El fin de los matemáticos? Avances de la inteligencia artificial encienden las alarmas</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El 2026 podría marcar un antes y un después en la historia de las matemáticas. Los recientes avances de la <strong>inteligencia artificial (IA)</strong> en la resolución de problemas de enorme complejidad han abierto un debate sobre el futuro de una disciplina históricamente sustentada en el razonamiento, la creatividad y la colaboración humana.</p>
+
+
+
+<p class="wp-block-paragraph">Los modelos desarrollados por OpenAI y Anthropic han demostrado capacidades que hasta hace poco parecían reservadas a los investigadores más destacados del mundo. Sin embargo, estos logros también generan preocupación por sus posibles consecuencias en la comunidad científica y el ámbito académico.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>La inteligencia artificial desafía siglos de conocimiento</strong></h2>
+
+
+
+<p class="wp-block-paragraph">En los últimos meses, OpenAI anunció importantes avances relacionados con la conjetura de la distancia unitaria de Erdős, la conjetura jacobiana y las ecuaciones de Navier-Stokes, estas últimas consideradas uno de los siete problemas del milenio por el Instituto Clay de Matemáticas.</p>
+
+
+
+<p class="wp-block-paragraph">En octubre, la compañía publicó <strong>más de 700 manuscritos con resultados relacionados con 372 problemas matemáticos</strong>, muchos de los cuales todavía requieren una revisión independiente.</p>
+
+
+
+<p class="wp-block-paragraph">Más recientemente, el matemático Levent Alpöge anunció haber obtenido, con ayuda de Claude, una demostración de la <strong>hipótesis de Riemann</strong>, planteada en 1859 y considerada uno de los mayores desafíos de la historia de las matemáticas. Su propuesta continúa bajo evaluación de la comunidad científica. </p>
+
+
+
+<h2 class="wp-block-heading"><strong>¿Cómo consigue la IA resolver estos problemas?</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Estos avances son posibles gracias a modelos de lenguaje de gran escala y sistemas de agentes autónomos capaces de ejecutar código, formular hipótesis, evaluar resultados y corregir sus propios procedimientos.</p>
+
+
+
+<p class="wp-block-paragraph">Para abordar el problema de Navier-Stokes, OpenAI desplegó miles de agentes de inteligencia artificial que trabajaron de manera coordinada. Posteriormente, utilizó Lean, un sistema informático especializado en la verificación formal de demostraciones matemáticas.</p>
+
+
+
+<p class="wp-block-paragraph">La capacidad de estos sistemas para trabajar simultáneamente en múltiples líneas de investigación permite <strong>acelerar procesos que tradicionalmente podían requerir años de trabajo humano</strong>.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>La preocupación de la comunidad científica</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El matemático Hugo Duminil-Copin, ganador de la Medalla Fields, ha expresado su preocupación por el impacto que la publicación masiva de resultados generados mediante inteligencia artificial podría tener sobre su campo de investigación.</p>
+
+
+
+<p class="wp-block-paragraph">Por su parte, el reconocido matemático Terence Tao ha cuestionado la velocidad con la que las empresas tecnológicas producen nuevas demostraciones, pues esta supera la capacidad de los investigadores para analizarlas, comprenderlas e incorporarlas al conocimiento existente.</p>
+
+
+
+<p class="wp-block-paragraph">El pasado 11 de septiembre, <strong>25 ganadores de la Medalla Fields</strong> publicaron una declaración conjunta en la que advirtieron sobre las diferencias entre los objetivos de las compañías de inteligencia artificial y los intereses de la comunidad matemática. </p>
+
+
+
+<h2 class="wp-block-heading"><strong>¿Los investigadores humanos podrían quedar obsoletos?</strong></h2>
+
+
+
+<p class="wp-block-paragraph">La preocupación de los especialistas va más allá de la posibilidad de que una máquina supere las capacidades intelectuales humanas en determinadas tareas.</p>
+
+
+
+<p class="wp-block-paragraph">Tradicionalmente, la investigación matemática permite desarrollar nuevas teorías, establecer conexiones entre diferentes disciplinas y formar a futuras generaciones de científicos mediante un proceso de aprendizaje y colaboración.</p>
+
+
+
+<p class="wp-block-paragraph">Una producción automatizada que privilegie los resultados finales podría reducir las oportunidades de formación para estudiantes de doctorado y jóvenes investigadores.</p>
+
+
+
+<p class="wp-block-paragraph">Además, el impacto podría extenderse a sectores como las finanzas, la ciencia de datos, la ciberseguridad, la educación y el desarrollo tecnológico.</p>
+
+
+
+<p class="wp-block-paragraph">El gran desafío será encontrar un equilibrio entre <strong>el aprovechamiento de las capacidades de la inteligencia artificial y la preservación del conocimiento, la creatividad y el talento humano</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">La pregunta ya no es únicamente cuántos problemas puede resolver la inteligencia artificial, sino qué papel desempeñarán los matemáticos en un mundo donde las máquinas también son capaces de producir conocimiento científico.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="sFliNIjelU"><a href="https://altavoz.pe/miscelanea/elon-musk-sostiene-que-la-humanidad-ya-entro-en-la-era-de-la-singularidad-tecnologica/">Elon Musk sostiene que la humanidad ya entró en la era de la singularidad tecnológica</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  title="«Elon Musk sostiene que la humanidad ya entró en la era de la singularidad tecnológica» — Altavoz" src="https://altavoz.pe/miscelanea/elon-musk-sostiene-que-la-humanidad-ya-entro-en-la-era-de-la-singularidad-tecnologica/embed/#?secret=MsjyYl12u9#?secret=sFliNIjelU" data-secret="sFliNIjelU" width="600" height="338" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/el-fin-de-los-matematicos-avances-de-la-inteligencia-artificial-encienden-las-alarmas/">¿El fin de los matemáticos? Avances de la inteligencia artificial encienden las alarmas</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/miscelanea/el-fin-de-los-matematicos-avances-de-la-inteligencia-artificial-encienden-las-alarmas/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>El Niño causa graves inundaciones en Perú y Ecuador y deja al menos 34 muertos</title>
+		<link>https://altavoz.pe/locales/el-nino-causa-graves-inundaciones-en-peru-y-ecuador-y-deja-al-menos-34-muertos/</link>
+					<comments>https://altavoz.pe/locales/el-nino-causa-graves-inundaciones-en-peru-y-ecuador-y-deja-al-menos-34-muertos/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 13:15:40 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Ecuador]]></category>
+		<category><![CDATA[Fenómeno de el Niño]]></category>
+		<category><![CDATA[inundaciones]]></category>
+		<category><![CDATA[Piura]]></category>
+		<category><![CDATA[Tumbes]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=183527</guid>
+
+					<description><![CDATA[<p>Las intensas lluvias asociadas al fenómeno de El Niño continúan causando estragos en el norte de Perú y la costa (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/el-nino-causa-graves-inundaciones-en-peru-y-ecuador-y-deja-al-menos-34-muertos/">El Niño causa graves inundaciones en Perú y Ecuador y deja al menos 34 muertos</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Las intensas lluvias asociadas al <strong><a href="https://altavoz.pe/locales/efecto-de-el-nino-provocara-noches-sofocantes-en-lima-y-toda-la-costa-peruana-desde-manana/">fenómeno de El Niño</a></strong> continúan causando estragos en el norte de Perú y la costa de Ecuador, donde el desbordamiento de ríos ha provocado graves inundaciones, daños en viviendas y la interrupción de importantes vías de comunicación.</p>
+
+
+
+<p class="wp-block-paragraph">La emergencia ha obligado a las autoridades de ambos países a desplegar operativos de rescate y evacuación, mientras los especialistas advierten que las precipitaciones continuarán durante los próximos días. </p>
+
+
+
+<h2 class="wp-block-heading"><strong>Piura y Tumbes, las regiones más afectadas en Perú</strong></h2>
+
+
+
+<p class="wp-block-paragraph">En territorio peruano, el desbordamiento del río Tumbes inundó parte de la carretera Panamericana. Durante esta semana, efectivos de la Policía Nacional rescataron a siete personas que habían quedado atrapadas por la crecida.</p>
+
+
+
+<p class="wp-block-paragraph">En Piura, una estación meteorológica registró <strong>143 milímetros de lluvia en apenas 24 horas</strong>, una cifra récord que desbordó la capacidad de drenaje y dejó numerosas calles y viviendas bajo el agua.</p>
+
+
+
+<p class="wp-block-paragraph">Según informó la agencia EFE, alrededor de 400 personas fueron rescatadas el viernes en diferentes sectores inundados de la ciudad. </p>
+
+
+
+<p class="wp-block-paragraph">El Gobierno desplegó personal de las Fuerzas Armadas y equipos de bombeo para atender la emergencia, además de distribuir ayuda humanitaria entre las familias damnificadas.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Ecuador registra al menos 34 fallecidos</strong></h2>
+
+
+
+<p class="wp-block-paragraph">En Ecuador, la Secretaría Nacional de Gestión de Riesgos informó que las precipitaciones han provocado <strong>al menos 34 muertes desde finales de agosto</strong>. Dos de las víctimas fallecieron el viernes tras un deslizamiento de lodo que destruyó sus viviendas.</p>
+
+
+
+<p class="wp-block-paragraph">Las inundaciones y los deslizamientos también ocasionaron daños en más de 50 tramos de carreteras. Al menos diez vías permanecían cerradas, incluida una de las principales conexiones entre Quito y la costa ecuatoriana. The Guardian+1</p>
+
+
+
+<h2 class="wp-block-heading"><strong>El Niño mantendría su intensidad hasta febrero</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Los especialistas extendieron hasta el lunes 30 de noviembre la <strong>alerta roja para Piura y Tumbes</strong>, ante la posibilidad de nuevas precipitaciones extremas.</p>
+
+
+
+<p class="wp-block-paragraph">Las previsiones meteorológicas indican que El Niño podría mantener una intensidad extraordinaria hasta febrero de 2027.</p>
+
+
+
+<p class="wp-block-paragraph">En ese contexto, la presidenta Keiko Fujimori advirtió sobre la magnitud del fenómeno y anunció que viajaría a las regiones del norte más afectadas por las inundaciones. </p>
+
+
+
+<p class="wp-block-paragraph">El Niño se caracteriza por el calentamiento anómalo de las aguas del océano Pacífico tropical, que altera los patrones climáticos y favorece la aparición de lluvias torrenciales en determinadas regiones.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="8VfnbHht22"><a href="https://altavoz.pe/locales/ministerio-de-vivienda-retoma-manejo-de-sistema-de-drenaje-pluvial-y-motobombas-en-piura/">Ministerio de Vivienda retoma manejo de sistema de drenaje pluvial y motobombas en Piura</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  title="«Ministerio de Vivienda retoma manejo de sistema de drenaje pluvial y motobombas en Piura» — Altavoz" src="https://altavoz.pe/locales/ministerio-de-vivienda-retoma-manejo-de-sistema-de-drenaje-pluvial-y-motobombas-en-piura/embed/#?secret=5WrBoUeXmY#?secret=8VfnbHht22" data-secret="8VfnbHht22" width="600" height="338" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/el-nino-causa-graves-inundaciones-en-peru-y-ecuador-y-deja-al-menos-34-muertos/">El Niño causa graves inundaciones en Perú y Ecuador y deja al menos 34 muertos</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/el-nino-causa-graves-inundaciones-en-peru-y-ecuador-y-deja-al-menos-34-muertos/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Muere Mike Love, cofundador y legendaria voz de The Beach Boys, a los 85 años</title>
+		<link>https://altavoz.pe/entretenimiento/muere-mike-love-cofundador-y-legendaria-voz-de-the-beach-boys-a-los-85-anos/</link>
+					<comments>https://altavoz.pe/entretenimiento/muere-mike-love-cofundador-y-legendaria-voz-de-the-beach-boys-a-los-85-anos/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 13:05:32 +0000</pubDate>
+				<category><![CDATA[Entretenimiento]]></category>
+		<category><![CDATA[Mike Love]]></category>
+		<category><![CDATA[Música]]></category>
+		<category><![CDATA[Rock]]></category>
+		<category><![CDATA[The Beach Boys]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=183524</guid>
+
+					<description><![CDATA[<p>El mundo de la música está de luto. Mike Love, cantante, compositor y cofundador de The Beach Boys, falleció este (...)</p>
+<p>La entrada <a href="https://altavoz.pe/entretenimiento/muere-mike-love-cofundador-y-legendaria-voz-de-the-beach-boys-a-los-85-anos/">Muere Mike Love, cofundador y legendaria voz de The Beach Boys, a los 85 años</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El mundo de la música está de luto. <strong>Mike Love, cantante, compositor y cofundador de The Beach Boys</strong>, falleció este sábado 28 de noviembre a los 85 años, según confirmó su representante de prensa a medios estadounidenses.</p>
+
+
+
+<p class="wp-block-paragraph">El artista murió rodeado de sus familiares, aunque hasta el momento no se han revelado las causas de su fallecimiento. Su representante destacó su contribución a la cultura estadounidense y la influencia que ejerció sobre varias generaciones de músicos. </p>
+
+
+
+<h2 class="wp-block-heading"><strong>Problemas de salud y últimas presentaciones</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Love había atravesado diversas complicaciones de salud tras contraer COVID-19 en 2025, situación que lo obligó a cancelar varias presentaciones durante los últimos meses.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Su último concierto con The Beach Boys tuvo lugar el 10 de octubre de 2026</strong>, en el Ryman Auditorium de Nashville, Tennessee, donde actuó sentado debido a su condición física.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Una figura histórica de la música estadounidense</strong></h2>
+
+
+
+<p class="wp-block-paragraph">En 1961, Mike Love fundó The Beach Boys junto a los hermanos Brian, Dennis y Carl Wilson, y Al Jardine. La agrupación revolucionó la música popular con sus armonías vocales y un sonido inspirado en la cultura del surf y el estilo de vida californiano.</p>
+
+
+
+<p class="wp-block-paragraph">Love fue coautor e intérprete de numerosos clásicos de la banda, entre ellos <strong>“Surfin&#8217; USA”, “I Get Around”, “California Girls” y “Kokomo”</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">En 1988 ingresó al Salón de la Fama del Rock and Roll junto a sus compañeros de agrupación, mientras que en 2025 fue incorporado al Salón de la Fama de los Compositores.</p>
+
+
+
+<p class="wp-block-paragraph">Su fallecimiento marca el cierre de una trayectoria de más de seis décadas y deja un legado musical que trascendió generaciones y fronteras.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="G4YiYEmGA0"><a href="https://altavoz.pe/entretenimiento/mrbeast-anuncia-que-regalara-100-autos-durante-una-transmision-en-vivo/">MrBeast anuncia que regalará 100 autos durante una transmisión en vivo</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  title="«MrBeast anuncia que regalará 100 autos durante una transmisión en vivo» — Altavoz" src="https://altavoz.pe/entretenimiento/mrbeast-anuncia-que-regalara-100-autos-durante-una-transmision-en-vivo/embed/#?secret=z8BuNNWRNx#?secret=G4YiYEmGA0" data-secret="G4YiYEmGA0" width="600" height="338" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/entretenimiento/muere-mike-love-cofundador-y-legendaria-voz-de-the-beach-boys-a-los-85-anos/">Muere Mike Love, cofundador y legendaria voz de The Beach Boys, a los 85 años</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/entretenimiento/muere-mike-love-cofundador-y-legendaria-voz-de-the-beach-boys-a-los-85-anos/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Palmeiras vence a Estudiantes y conquista su cuarta Copa Libertadores</title>
+		<link>https://altavoz.pe/deportes/palmeiras-vence-a-estudiantes-y-conquista-su-cuarta-copa-libertadores/</link>
+					<comments>https://altavoz.pe/deportes/palmeiras-vence-a-estudiantes-y-conquista-su-cuarta-copa-libertadores/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 12:51:01 +0000</pubDate>
+				<category><![CDATA[Deportes]]></category>
+		<category><![CDATA[Copa Libertadores]]></category>
+		<category><![CDATA[Estudiantes de La Plata]]></category>
+		<category><![CDATA[Palmeiras]]></category>
+		<category><![CDATA[Ramón Sosa]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=183521</guid>
+
+					<description><![CDATA[<p>Palmeiras se consagró campeón de la Copa Libertadores 2026 tras derrotar por 1-0 a Estudiantes de La Plata en la (...)</p>
+<p>La entrada <a href="https://altavoz.pe/deportes/palmeiras-vence-a-estudiantes-y-conquista-su-cuarta-copa-libertadores/">Palmeiras vence a Estudiantes y conquista su cuarta Copa Libertadores</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Palmeiras se consagró campeón de la <strong>Copa Libertadores 2026</strong> tras derrotar por 1-0 a Estudiantes de La Plata en la final disputada este sábado 28 de noviembre en el estadio Centenario de Montevideo, Uruguay.</p>
+
+
+
+<p class="wp-block-paragraph">El equipo dirigido por el portugués Abel Ferreira conquistó así su cuarto título en el máximo certamen de clubes de Sudamérica, en un encuentro marcado por la intensidad, las infracciones y las polémicas arbitrales.</p>
+
+
+
+<figure class="wp-block-embed is-type-rich is-provider-x wp-block-embed-x"><div class="wp-block-embed__wrapper">
+<blockquote class="twitter-tweet" data-width="550" data-dnt="true"><p lang="pt" dir="ltr">NÃO PODERIA SER DIFERENTE! DE PALESTRA A PALMEIRAS, SUPERAMOS DÚVIDAS, ROMPEMOS LIMITES E TRANSFORMAMOS GLÓRIA EM PADRÃO. NO MESMO PALCO DO TRI, A <a href="https://x.com/hashtag/LIBERTADORES?src=hash&amp;ref_src=twsrc%5Etfw">#LIBERTADORES</a> É ALVIVERDE PELA QUARTA VEZ NA HISTÓRIA! <img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f49a.png" alt="💚" class="wp-smiley" style="height: 1em; max-height: 1em;" /><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f3c6.png" alt="🏆" class="wp-smiley" style="height: 1em; max-height: 1em;" /><br><br> <a href="https://x.com/hashtag/Am%C3%A9ric4Verde?src=hash&amp;ref_src=twsrc%5Etfw">#Améric4Verde</a> <a href="https://t.co/9bGZ9Oauwz">pic.twitter.com/9bGZ9Oauwz</a></p>&mdash; SE Palmeiras (@Palmeiras) <a href="https://x.com/Palmeiras/status/2126799650275664003?ref_src=twsrc%5Etfw">November 28, 2026</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+</div></figure>
+
+
+
+<h2 class="wp-block-heading"><strong>Ramón Sosa marcó el gol del título</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Después de un primer tiempo con pocas ocasiones de peligro, Palmeiras encontró la ventaja a los 52 minutos. El colombiano Jhon Arias desvió de cabeza un centro dentro del área y el paraguayo <strong>Ramón Sosa conectó un potente zurdazo de primera</strong> que dejó sin posibilidades al arquero Fernando Muslera.</p>
+
+
+
+<p class="wp-block-paragraph">Estudiantes intentó reaccionar, pero se encontró con una sólida defensa brasileña y una sobresaliente actuación del guardameta Carlos Miguel, quien evitó el empate en varias oportunidades, incluida una espectacular chilena de Guido Carrillo.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Una final marcada por la tensión</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Uno de los episodios más polémicos ocurrió durante la primera mitad, cuando el delantero de Palmeiras Juan Manuel López le propinó un codazo al defensor Marcos Rojo.</p>
+
+
+
+<p class="wp-block-paragraph">El árbitro sancionó la acción con tarjeta amarilla, lo que provocó los reclamos de los jugadores argentinos, quienes exigían la expulsión del atacante. El incidente derivó en un enfrentamiento entre ambos planteles que también terminó con la amonestación de Agustín Giay.</p>
+
+
+
+<p class="wp-block-paragraph">La tensión continuó con un posterior cruce entre Rojo y Carlos Miguel, quienes fueron amonestados tras agredirse mutuamente.</p>
+
+
+
+<p class="wp-block-paragraph">Con esta victoria, <strong>Palmeiras suma su cuarta Copa Libertadores</strong>, después de las conquistas alcanzadas en 1999, 2020 y 2021, y se convierte en el primer club brasileño en conseguir cuatro títulos del torneo continental.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="vMnyxWkdrm"><a href="https://altavoz.pe/deportes/muere-bronson-reed-estrella-de-la-wwe-a-los-38-anos/">Muere Bronson Reed, estrella de la WWE, a los 38 años</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  title="«Muere Bronson Reed, estrella de la WWE, a los 38 años» — Altavoz" src="https://altavoz.pe/deportes/muere-bronson-reed-estrella-de-la-wwe-a-los-38-anos/embed/#?secret=BCDvrBdT4y#?secret=vMnyxWkdrm" data-secret="vMnyxWkdrm" width="600" height="338" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/deportes/palmeiras-vence-a-estudiantes-y-conquista-su-cuarta-copa-libertadores/">Palmeiras vence a Estudiantes y conquista su cuarta Copa Libertadores</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/deportes/palmeiras-vence-a-estudiantes-y-conquista-su-cuarta-copa-libertadores/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Ministerio de Vivienda retoma manejo de sistema de drenaje pluvial y motobombas en Piura</title>
+		<link>https://altavoz.pe/locales/ministerio-de-vivienda-retoma-manejo-de-sistema-de-drenaje-pluvial-y-motobombas-en-piura/</link>
+					<comments>https://altavoz.pe/locales/ministerio-de-vivienda-retoma-manejo-de-sistema-de-drenaje-pluvial-y-motobombas-en-piura/#respond</comments>
+		
+		<dc:creator><![CDATA[Lucia Calderón]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 02:50:23 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Aniego]]></category>
+		<category><![CDATA[MVCS]]></category>
+		<category><![CDATA[Piura]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=183518</guid>
+
+					<description><![CDATA[<p>El Ministerio de Vivienda, Construcción y Saneamiento (MVCS) retomó la operación del Sistema Alternativo de Recolección y Evacuación de aguas (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/ministerio-de-vivienda-retoma-manejo-de-sistema-de-drenaje-pluvial-y-motobombas-en-piura/">Ministerio de Vivienda retoma manejo de sistema de drenaje pluvial y motobombas en Piura</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El <strong>Ministerio de Vivienda, Construcción y Saneamiento (MVCS)</strong> retomó la operación del Sistema Alternativo de Recolección y Evacuación de aguas de lluvia (SARE) en la urbanización<strong> El Chilcal,</strong> en <strong>Piura.</strong> Asimismo, el sector dispuso que las motobombas entregadas anteriormente a los gobiernos locales vuelvan a ser administradas directamente por esta cartera.</p>
+
+
+
+<p class="wp-block-paragraph">Desde la ciudad de Piura, el titular de Vivienda,<strong> Mauricio Arnillas,</strong> explicó que la medida responde a las dificultades registradas para operar estas máquinas durante la emergencia por las intensas lluvias. Según indicó, el incumplimiento de los compromisos asumidos para el funcionamiento del <strong>SARE</strong> de El Chilcal afectó la respuesta inmediata pese a las inspecciones previas.</p>
+
+
+
+<p class="wp-block-paragraph">El ministro señaló que las responsabilidades derivadas de estas fallas se evaluarán después de superar la emergencia causada por el Fenómeno El Niño. En ese sentido, exhortó al Gobierno Regional y a las municipalidades de Piura a sumar esfuerzos, advirtiendo que la intensidad de las lluvias previstas podría superar la capacidad instalada de drenaje y bombeo.</p>
+
+
+
+<h2 class="wp-block-heading">Despliegue de motobombas en Ignacio Merino y El Chilcal</h2>
+
+
+
+<p class="wp-block-paragraph">Durante su jornada de trabajo en Piura, el representante del Poder Ejecutivo supervisó ayer viernes la puesta en marcha de una bomba en la urbanización Ignacio Merino. Posteriormente, se trasladó hacia El Chilcal, donde permaneció durante la madrugada para dirigir las labores de evacuación del agua acumulada en las calles y viviendas.</p>
+
+
+
+<p class="wp-block-paragraph">En esa zona, Arnillas informó el envío de 3 motobombas de 8 pulgadas pertenecientes al Ministerio de Vivienda, además de un equipo transvasador de gran capacidad. Este despliegue busca acelerar la extracción del agua, ya que el primer piso de numerosas viviendas permanece inundado y requiere atención prioritaria.</p>
+
+
+
+<h2 class="wp-block-heading">Trabajo articulado con la EPS Grau para reparar equipos</h2>
+
+
+
+<p class="wp-block-paragraph">Ante las deficiencias técnicas detectadas en los sistemas locales, el ministro ordenó que tanto los SARE como las motobombas cedidas a los municipios regresen al control operativo del MVCS. De esta manera, el Ejecutivo busca garantizar una respuesta continua frente a las nuevas precipitaciones pronosticadas en el norte.</p>
+
+
+
+<p class="wp-block-paragraph">Esta labor se ejecutará de forma coordinada entre el Programa Nacional de Saneamiento Urbano (PNSU) y la Empresa Prestadora de Servicios de Saneamiento Grau (EPS Grau). Según precisó el titular del sector, dicha articulación permitirá identificar qué máquinas necesitan mantenimiento urgente o repuestos para asegurar su disponibilidad permanente.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="BtvuYL0AJi"><a href="https://altavoz.pe/locales/adulta-mayor-muere-en-piura-tras-inundaciones-que-impidieron-el-ingreso-de-una-ambulancia/">Adulta mayor muere en Piura tras inundaciones que impidieron el ingreso de una ambulancia</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  title="«Adulta mayor muere en Piura tras inundaciones que impidieron el ingreso de una ambulancia» — Altavoz" src="https://altavoz.pe/locales/adulta-mayor-muere-en-piura-tras-inundaciones-que-impidieron-el-ingreso-de-una-ambulancia/embed/#?secret=D7QdsCXtud#?secret=BtvuYL0AJi" data-secret="BtvuYL0AJi" width="600" height="338" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/ministerio-de-vivienda-retoma-manejo-de-sistema-de-drenaje-pluvial-y-motobombas-en-piura/">Ministerio de Vivienda retoma manejo de sistema de drenaje pluvial y motobombas en Piura</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/ministerio-de-vivienda-retoma-manejo-de-sistema-de-drenaje-pluvial-y-motobombas-en-piura/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Efecto de El Niño provocará noches sofocantes en Lima y toda la costa peruana desde mañana</title>
+		<link>https://altavoz.pe/locales/efecto-de-el-nino-provocara-noches-sofocantes-en-lima-y-toda-la-costa-peruana-desde-manana/</link>
+					<comments>https://altavoz.pe/locales/efecto-de-el-nino-provocara-noches-sofocantes-en-lima-y-toda-la-costa-peruana-desde-manana/#respond</comments>
+		
+		<dc:creator><![CDATA[Lucia Calderón]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 02:42:32 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[calor]]></category>
+		<category><![CDATA[Lima]]></category>
+		<category><![CDATA[Senamhi]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=183515</guid>
+
+					<description><![CDATA[<p>Una ola de calor nocturna afectará a Lima y a todo el litoral peruano con temperaturas mínimas propias del día. (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/efecto-de-el-nino-provocara-noches-sofocantes-en-lima-y-toda-la-costa-peruana-desde-manana/">Efecto de El Niño provocará noches sofocantes en Lima y toda la costa peruana desde mañana</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Una ola de calor nocturna afectará a Lima y a todo el litoral peruano con temperaturas mínimas propias del día. Así lo informó el <strong>Servicio Nacional de Meteorología e Hidrología (Senamhi) </strong>tras activar una alerta roja por el incremento de temperatura nocturna de moderada a extrema intensidad.</p>
+
+
+
+<p class="wp-block-paragraph">A través de su portal web, el organismo estatal advirtió que en algunas localidades costeras se registrarán valores nocturnos de hasta 26 °C. <em>«Asimismo, se esperan ráfagas de viento con velocidades cercanas a los 45 km/h durante la tarde, así como precipitaciones, principalmente en el sector norte del país»</em>, detalló la entidad.</p>
+
+
+
+<p class="wp-block-paragraph">Esta anomalía térmica, inusual en plena estación de primavera, se encuentra asociada al<strong> Fenómeno El Niño </strong>frente al litoral peruano. De acuerdo con las estimaciones oficiales de la Comisión Multisectorial encargada del <strong>Estudio Nacional del Fenómeno El Niño (Enfen)</strong>, este evento climático se extenderá hasta el invierno de 2027.</p>
+
+
+
+<h2 class="wp-block-heading">Regiones incluidas en la alerta roja hasta el 2 de diciembre</h2>
+
+
+
+<p class="wp-block-paragraph">Según el aviso meteorológico del Senamhi, la alerta roja regirá desde este domingo 29 de noviembre hasta el miércoles 2 de diciembre. El alcance comprende un total de 22 jurisdicciones a nivel nacional, abarcando toda la franja costera y diversas zonas andinas.</p>
+
+
+
+<p class="wp-block-paragraph">La lista oficial incluye a Amazonas, Áncash, Apurímac, Arequipa, Ayacucho, Cajamarca, Callao, Cusco, Huancavelica, Huánuco, Ica, Junín, La Libertad, Lambayeque, Lima, Moquegua, Pasco, Piura, Puno, San Martín, Tacna y Tumbes. Frente a estas condiciones, se recomienda ventilar las viviendas durante la noche y mantener una hidratación adecuada.</p>
+
+
+
+<figure class="wp-block-embed is-type-rich is-provider-x wp-block-embed-x"><div class="wp-block-embed__wrapper">
+<blockquote class="twitter-tweet" data-width="550" data-dnt="true"><p lang="es" dir="ltr"><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f321.png" alt="🌡" class="wp-smiley" style="height: 1em; max-height: 1em;" /><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f4e3.png" alt="📣" class="wp-smiley" style="height: 1em; max-height: 1em;" /> <a href="https://x.com/hashtag/Aviso?src=hash&amp;ref_src=twsrc%5Etfw">#Aviso</a> <a href="https://x.com/hashtag/Minam?src=hash&amp;ref_src=twsrc%5Etfw">#Minam</a> <a href="https://x.com/hashtag/Senamhi?src=hash&amp;ref_src=twsrc%5Etfw">#Senamhi</a> | Del 29 de noviembre al 2 de diciembre, continuará el incremento de la temperatura nocturna en la costa y la sierra del país. <br><br><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/26a0.png" alt="⚠" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Asimismo, se esperan ráfagas de viento.<br><br><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f4f2.png" alt="📲" class="wp-smiley" style="height: 1em; max-height: 1em;" /> <a href="https://t.co/BWnkvEH2ku">https://t.co/BWnkvEH2ku</a> <a href="https://t.co/axCLMzTI9C">pic.twitter.com/axCLMzTI9C</a></p>&mdash; Senamhi (@Senamhiperu) <a href="https://x.com/Senamhiperu/status/2126511259700871465?ref_src=twsrc%5Etfw">November 28, 2026</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+</div></figure>
+
+
+
+<h2 class="wp-block-heading">Pronóstico detallado para la costa y sierra peruana</h2>
+
+
+
+<p class="wp-block-paragraph">Entre el domingo 29 de noviembre y el martes 1 de diciembre, el Senamhi pronostica temperaturas mínimas de entre 20 °C y 26 °C en la costa norte, de 17 °C a 24 °C en la costa centro y de 16 °C a 20 °C en la costa sur. Para esos mismos días, la sierra norte registrará valores de 8 °C a 18 °C, la sierra centro entre 4 °C y 13 °C, y la sierra sur entre 2 °C y 12 °C.</p>
+
+
+
+<p class="wp-block-paragraph">Finalmente, para el miércoles 2 de diciembre se mantendrán los mismos rangos térmicos en todo el litoral peruano. En la zona andina, los termómetros oscilarán entre 8 °C y 18 °C en la sierra norte, mientras que en la sierra centro se ubicarán entre 8 °C y 13 °C durante las madrugadas.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="zl3rNEagY0"><a href="https://altavoz.pe/locales/adulta-mayor-muere-en-piura-tras-inundaciones-que-impidieron-el-ingreso-de-una-ambulancia/">Adulta mayor muere en Piura tras inundaciones que impidieron el ingreso de una ambulancia</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  title="«Adulta mayor muere en Piura tras inundaciones que impidieron el ingreso de una ambulancia» — Altavoz" src="https://altavoz.pe/locales/adulta-mayor-muere-en-piura-tras-inundaciones-que-impidieron-el-ingreso-de-una-ambulancia/embed/#?secret=6XXewMTqEw#?secret=zl3rNEagY0" data-secret="zl3rNEagY0" width="600" height="338" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/efecto-de-el-nino-provocara-noches-sofocantes-en-lima-y-toda-la-costa-peruana-desde-manana/">Efecto de El Niño provocará noches sofocantes en Lima y toda la costa peruana desde mañana</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/efecto-de-el-nino-provocara-noches-sofocantes-en-lima-y-toda-la-costa-peruana-desde-manana/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Adulta mayor muere en Piura tras inundaciones que impidieron el ingreso de una ambulancia</title>
+		<link>https://altavoz.pe/locales/adulta-mayor-muere-en-piura-tras-inundaciones-que-impidieron-el-ingreso-de-una-ambulancia/</link>
+					<comments>https://altavoz.pe/locales/adulta-mayor-muere-en-piura-tras-inundaciones-que-impidieron-el-ingreso-de-una-ambulancia/#respond</comments>
+		
+		<dc:creator><![CDATA[Lucia Calderón]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 02:25:04 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Aniego]]></category>
+		<category><![CDATA[lluvia]]></category>
+		<category><![CDATA[Piura]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=183512</guid>
+
+					<description><![CDATA[<p>Una adulta mayor falleció este sábado 28 de noviembre en la ciudad de Piura tras sufrir una emergencia médica que (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/adulta-mayor-muere-en-piura-tras-inundaciones-que-impidieron-el-ingreso-de-una-ambulancia/">Adulta mayor muere en Piura tras inundaciones que impidieron el ingreso de una ambulancia</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Una adulta mayor falleció este sábado 28 de noviembre en la ciudad de <strong>Piura </strong>tras sufrir una emergencia médica que no pudo ser atendida a tiempo. Según reportó <em>RPP</em>, el personal de salud no logró ingresar a la vivienda debido a las severas inundaciones causadas por las lluvias.</p>
+
+
+
+<p class="wp-block-paragraph">El hecho ocurrió en la calle <strong>Ignacio Merino</strong>, uno de los sectores más golpeados por el temporal en la capital piurana. En esta zona, decenas de familias continúan atrapadas dentro de sus inmuebles ante el rápido avance del agua acumulada en las vías.</p>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con el testimonio que brindaron los vecinos del sector a<em> RPP,</em> la ambulancia enviada para socorrer a la mujer quedó bloqueada antes de llegar al predio. El nivel del agua alcanzaba aproximadamente 1.5 metros de altura en los primeros pisos de las viviendas, lo que volvió imposible el acceso terrestre.</p>
+
+
+
+<h2 class="wp-block-heading">Dificultades para el levantamiento del cuerpo por el aniego</h2>
+
+
+
+<p class="wp-block-paragraph">Debido a las críticas condiciones del inmueble inundado, las autoridades tampoco pudieron ingresar durante la jornada para realizar el levantamiento del cadáver. Según advirtieron los residentes a RPP, las altas temperaturas que soporta la ciudad aceleran la descomposición del cuerpo y agravan la angustia de los familiares.</p>
+
+
+
+<p class="wp-block-paragraph">Frente a este escenario, los moradores de la calle Ignacio Merino pidieron la intervención inmediata de las brigadas de rescate y motobombas para evacuar el agua estancada. La falta de drenaje mantiene bloqueado el tránsito peatonal y vehicular en toda la cuadra afectada.</p>
+
+
+
+<h2 class="wp-block-heading">Alrededor de 700 familias aisladas y en alerta sanitaria</h2>
+
+
+
+<p class="wp-block-paragraph">Las precipitaciones pluviales que iniciaron el último jueves 26 de noviembre han dejado a cerca de 700 familias afectadas en la segunda etapa de la calle Ignacio Merino. Muchos vecinos permanecen refugiados en los segundos pisos de sus casas a la espera de ayuda humanitaria y equipos de bombeo.</p>
+
+
+
+<p class="wp-block-paragraph">Además del aislamiento, la población expresó su preocupación por la rápida proliferación de zancudos y el riesgo de contraer enfermedades como la leptospirosis. El colapso del sistema de alcantarillado mezcló las aguas de lluvia con desagües, generando un foco infeccioso en todo el vecindario.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="jSsF9VMEEN"><a href="https://altavoz.pe/locales/general-pnp-r-juan-gonzales-sandoval-se-encuentra-en-estado-critico-su-esposa-pide-apoyo-urgente-de-saludpol/">General PNP (r) Juan Gonzales Sandoval se encuentra en estado crítico: su esposa pide apoyo urgente de SALUDPOL</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  title="«General PNP (r) Juan Gonzales Sandoval se encuentra en estado crítico: su esposa pide apoyo urgente de SALUDPOL» — Altavoz" src="https://altavoz.pe/locales/general-pnp-r-juan-gonzales-sandoval-se-encuentra-en-estado-critico-su-esposa-pide-apoyo-urgente-de-saludpol/embed/#?secret=CVvOnthuXD#?secret=jSsF9VMEEN" data-secret="jSsF9VMEEN" width="600" height="338" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/adulta-mayor-muere-en-piura-tras-inundaciones-que-impidieron-el-ingreso-de-una-ambulancia/">Adulta mayor muere en Piura tras inundaciones que impidieron el ingreso de una ambulancia</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/adulta-mayor-muere-en-piura-tras-inundaciones-que-impidieron-el-ingreso-de-una-ambulancia/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Ataque israelí contra clínica de Médicos Sin Fronteras deja 2 trabajadores muertos en Gaza</title>
+		<link>https://altavoz.pe/internacional/ataque-israeli-contra-clinica-de-medicos-sin-fronteras-deja-2-trabajadores-muertos-en-gaza/</link>
+					<comments>https://altavoz.pe/internacional/ataque-israeli-contra-clinica-de-medicos-sin-fronteras-deja-2-trabajadores-muertos-en-gaza/#respond</comments>
+		
+		<dc:creator><![CDATA[Lucia Calderón]]></dc:creator>
+		<pubDate>Sat, 28 Nov 2026 22:05:01 +0000</pubDate>
+				<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[GAZA]]></category>
+		<category><![CDATA[MSF]]></category>
+		<category><![CDATA[ong]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=183509</guid>
+
+					<description><![CDATA[<p>Dos trabajadores de Médicos Sin Fronteras (MSF) murieron anoche en un ataque israelí contra una de sus clínicas en la (...)</p>
+<p>La entrada <a href="https://altavoz.pe/internacional/ataque-israeli-contra-clinica-de-medicos-sin-fronteras-deja-2-trabajadores-muertos-en-gaza/">Ataque israelí contra clínica de Médicos Sin Fronteras deja 2 trabajadores muertos en Gaza</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Dos trabajadores de <strong>Médicos Sin Fronteras (MSF) </strong>murieron anoche en un ataque israelí contra una de sus clínicas en la Franja de <strong>Gaza</strong>. La organización humanitaria denunció el hecho a través de un comunicado y el Ejército de Israel confirmó la operación este sábado 28 de noviembre.</p>
+
+
+
+<p class="wp-block-paragraph"><em>«Estamos devastados e indignados por la muerte de dos de nuestros compañeros, ambos vigilantes, en un ataque israelí contra una de nuestras clínicas en Gaza esta noche. Se trata de un ataque directo contra MSF, lo que eleva a 17 el número total de compañeros de MSF fallecidos en Gaza»</em>, expresó la ONG en sus redes sociales.</p>
+
+
+
+<p class="wp-block-paragraph">La entidad precisó que el centro de salud, situado junto al hospital Al Shifa en el norte del enclave, tenía logotipos visibles y su ubicación había sido comunicada previamente al Ejército israelí.<em> «Exigimos que se rindan cuentas»</em>, demandó MSF al enviar sus condolencias a los familiares de las víctimas.</p>
+
+
+
+<h2 class="wp-block-heading">Versión del Ejército israelí y saldo de víctimas en Gaza</h2>
+
+
+
+<p class="wp-block-paragraph">En respuesta a la denuncia, el Ejército israelí confirmó el bombardeo y señaló a los 2 empleados como presuntos integrantes de Hamás, asegurando que uno de ellos dirigía una célula de artillería. «Los terroristas fueron eliminados mediante una operación aérea con el fin de neutralizar la amenaza que representaban», indicó el reporte militar sin aportar pruebas.</p>
+
+
+
+<p class="wp-block-paragraph">Por otro lado, fuentes médicas de Gaza informaron que los ataques israelíes provocaron un total de 8 muertes durante la jornada del viernes. En el sur, un bombardeo mató a 3 personas en Rafah y disparos de tropas israelíes acabaron con la vida de un cuarto hombre, mientras drones abatieron a 2 personas en el campo de refugiados de Yabalia, al norte.</p>
+
+
+
+<h2 class="wp-block-heading">Más de 74.772 palestinos fallecidos desde octubre de 2023</h2>
+
+
+
+<p class="wp-block-paragraph">Pese al alto el fuego vigente desde hace un año, las fuerzas israelíes mantienen ataques diarios en distintos puntos de Gaza. Estas operaciones suelen alcanzar tanto objetivos atribuidos a milicias como a población civil, incluidos mujeres y niños, además de personas que transitan cerca de la llamada línea amarilla donde permanecen desplegados los soldados.</p>
+
+
+
+<p class="wp-block-paragraph">Según las cifras actualizadas del Ministerio de Sanidad de Gaza, al menos 1.705 personas murieron por ataques israelíes desde que entró en vigor la tregua en octubre de 2025. En total, más de 74.772 gazatíes perdieron la vida en el enclave desde el 7 de octubre de 2023, fecha en que Israel inició su ofensiva tras el ataque de milicias que causó unas 1.200 muertes y 251 secuestrados en territorio israelí.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="hEdTJxoA7H"><a href="https://altavoz.pe/internacional/tormentas-inundaciones-y-nevadas-golpean-estados-unidos-este-dia-de-accion-de-gracias/">Tormentas, inundaciones y nevadas golpean Estados Unidos este Día de Acción de Gracias</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  title="«Tormentas, inundaciones y nevadas golpean Estados Unidos este Día de Acción de Gracias» — Altavoz" src="https://altavoz.pe/internacional/tormentas-inundaciones-y-nevadas-golpean-estados-unidos-este-dia-de-accion-de-gracias/embed/#?secret=mOY1SQYx53#?secret=hEdTJxoA7H" data-secret="hEdTJxoA7H" width="600" height="338" frameborder="0" marginwidth="0" marginheight="0" scrolling="no"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/internacional/ataque-israeli-contra-clinica-de-medicos-sin-fronteras-deja-2-trabajadores-muertos-en-gaza/">Ataque israelí contra clínica de Médicos Sin Fronteras deja 2 trabajadores muertos en Gaza</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/internacional/ataque-israeli-contra-clinica-de-medicos-sin-fronteras-deja-2-trabajadores-muertos-en-gaza/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Ministro Guillermo Shinno bajo presión: autorizó S/ 6,6 millones para remediar daños de minera donde fue gerente</title>
+		<link>https://altavoz.pe/politica/ministro-guillermo-shinno-bajo-presion-autorizo-s-66-millones-para-remediar-danos-de-minera-donde-fue-gerente/</link>
+					<comments>https://altavoz.pe/politica/ministro-guillermo-shinno-bajo-presion-autorizo-s-66-millones-para-remediar-danos-de-minera-donde-fue-gerente/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Sat, 28 Nov 2026 20:18:17 +0000</pubDate>
+				<category><![CDATA[Política]]></category>
+		<category><![CDATA[Guillermo Shino]]></category>
+		<category><![CDATA[Minem]]></category>
+		<category><![CDATA[minería]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=183507</guid>
+
+					<description><![CDATA[<p>El ministro de Energía y Minas, Guillermo Shinno Huamaní, enfrenta cuestionamientos políticos por autorizar una transferencia de S/ 6 millones (...)</p>
+<p>La entrada <a href="https://altavoz.pe/politica/ministro-guillermo-shinno-bajo-presion-autorizo-s-66-millones-para-remediar-danos-de-minera-donde-fue-gerente/">Ministro Guillermo Shinno bajo presión: autorizó S/ 6,6 millones para remediar daños de minera donde fue gerente</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El ministro de Energía y Minas, <strong>Guillermo Shinno Huamaní</strong>, enfrenta cuestionamientos políticos por autorizar una transferencia de <strong>S/ 6 millones 624.555 de recursos públicos</strong> destinada a financiar trabajos relacionados con el cierre y la remediación ambiental de la unidad minera Florencia-Tucari, ubicada en Moquegua y operada por <strong>Aruntani S.A.C.</strong></p>
+
+
+
+<p class="wp-block-paragraph">La controversia tiene un componente adicional: antes de asumir la conducción del <strong>Ministerio de Energía y Minas (Minem)</strong>, Shinno fue gerente general de esa compañía entre 2019 y 2022. Además, en mayo de 2025 participó ante el <strong>Tribunal Constitucional</strong> en representación de Aruntani, en un proceso contra el propio ministerio.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/politica/veronika-mendoza-cuestiona-adenda-de-gas-natural-cusco-tendria-solo-800-conexiones-en-quillabamba/">Verónika Mendoza cuestiona adenda de gas natural: Cusco tendría solo 800 conexiones en Quillabamba</a></strong></p>
+
+
+
+<p class="wp-block-paragraph">La transferencia fue autorizada mediante la Resolución Ministerial N.° 407-2026-MINEM/DM, del 21 de septiembre de 2026. Los recursos fueron destinados a la <strong>Autoridad Nacional de Infraestructura (ANIN)</strong> para financiar una etapa inicial del proyecto de remediación, que comprende la modificación del Plan de Cierre de Minas y la elaboración del expediente técnico.</p>
+
+
+
+<p class="wp-block-paragraph">El caso motivó la presentación de una moción de interpelación contra el ministro, promovida por el diputado <strong>Luis Masco Cáceres</strong>, con el respaldo de legisladores de distintas bancadas.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>¿En qué consiste la transferencia de S/ 6,6 millones?</strong></h2>
+
+
+
+<p class="wp-block-paragraph">La resolución firmada por <strong>Guillermo Shinno</strong> autorizó transferir S/ 6 millones 624.555 a la <strong>ANIN</strong>, entidad que tendrá a su cargo la formulación y ejecución del proyecto de remediación.</p>
+
+
+
+<p class="wp-block-paragraph">Es importante precisar que <strong>el dinero no fue transferido directamente a Aruntani</strong>, sino a la entidad pública encargada de desarrollar los trabajos.</p>
+
+
+
+<p class="wp-block-paragraph">Los recursos corresponden a una primera etapa que permitirá modificar el Plan de Cierre de Minas y elaborar el expediente técnico. Sin embargo, la decisión ha generado cuestionamientos porque las obligaciones de cierre y remediación ambiental corresponden, en principio, a las empresas titulares de las actividades mineras.</p>
+
+
+
+<p class="wp-block-paragraph">La pregunta que deberán responder el ministro y los funcionarios involucrados es por qué se comprometen recursos públicos para atender daños relacionados con una operación minera privada y qué mecanismos permitirán recuperar ese dinero si corresponde que la empresa asuma los costos.</p>
+
+
+
+<p class="wp-block-paragraph">La moción parlamentaria también exige conocer si se evaluaron las garantías ambientales de Aruntani antes de aprobar la transferencia.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Guillermo Shinno fue gerente general de Aruntani entre 2019 y 2022</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Uno de los aspectos más cuestionados es la relación laboral que mantuvo el actual ministro con la empresa beneficiada indirectamente por el proyecto de remediación.</p>
+
+
+
+<p class="wp-block-paragraph">Según sus declaraciones juradas de intereses, <strong>Guillermo Shinno fue gerente general de Aruntani S.A.C. entre 2019 y 2022</strong>. Posteriormente, en mayo de 2025, participó en una audiencia pública ante el <strong>Tribunal Constitucional</strong>, en representación y defensa de la compañía, en un proceso contra el Ministerio de Energía y Minas.</p>
+
+
+
+<p class="wp-block-paragraph">Estos antecedentes forman parte de los argumentos de los legisladores que impulsan la interpelación.</p>
+
+
+
+<p class="wp-block-paragraph">La discusión gira en torno a si el ministro participó en la evaluación, deliberación y aprobación de la transferencia, y si se adoptaron mecanismos para evitar cualquier conflicto de intereses.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>El Congreso busca determinar si existieron condiciones que comprometieran la imparcialidad de la decisión ministerial.</strong> Hasta el momento, estos cuestionamientos no constituyen una declaración de responsabilidad administrativa o penal contra el titular del sector.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Aruntani registra multas ambientales y obligaciones pendientes de remediación</strong></h2>
+
+
+
+<p class="wp-block-paragraph">La controversia también tiene como antecedente los problemas ambientales atribuidos a la unidad minera Florencia-Tucari, ubicada en el distrito de Carumas, provincia de Mariscal Nieto, en Moquegua.</p>
+
+
+
+<p class="wp-block-paragraph">La operación minera comenzó a explotar oro en marzo de 2005. Según información difundida por Latina, un informe de causalidad elaborado por el <strong>Organismo de Evaluación y Fiscalización Ambiental (OEFA)</strong> en 2021 identificó una relación directa entre las actividades de la unidad minera y la afectación del río Coralaque.</p>
+
+
+
+<p class="wp-block-paragraph">También se han reportado afectaciones en las quebradas Margaritani, Apostoloni, Tucarirani y Titire.</p>
+
+
+
+<p class="wp-block-paragraph">Entre los antecedentes económicos y ambientales del caso destacan:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Más de S/ 128 millones en multas:</strong> sanciones impuestas por el OEFA a Aruntani por infracciones ambientales.</li>
+
+
+
+<li><strong>Más de US$ 8 millones en garantías ejecutadas:</strong> el Minem dispuso su ejecución en 2019, luego de declarar el incumplimiento del plan de cierre.</li>
+
+
+
+<li><strong>US$ 17,5 millones:</strong> costo estimado para determinadas obligaciones de cierre de la unidad minera, según la información difundida por Latina.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Estos antecedentes mantienen abierto el debate sobre cuánto corresponde asumir a la empresa y cuánto terminará financiando el Estado.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Congreso presenta moción de interpelación con 54 preguntas</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El diputado <strong>Luis Masco Cáceres</strong> impulsó la moción de interpelación contra <strong>Guillermo Shinno</strong>, respaldada por legisladores de las bancadas de Obras, Partido del Buen Gobierno, Ahora Nación y Juntos por el Perú.</p>
+
+
+
+<p class="wp-block-paragraph">El documento reúne <strong>54 preguntas</strong> que el ministro deberá responder sobre los aspectos técnicos, legales, presupuestarios, ambientales y administrativos de la transferencia.</p>
+
+
+
+<p class="wp-block-paragraph">Entre los principales temas que deberá explicar figuran:</p>
+
+
+
+<ol class="wp-block-list">
+<li><strong>La legalidad de la transferencia:</strong> cuál fue el sustento normativo para autorizar los S/ 6,6 millones a favor de la ANIN.</li>
+
+
+
+<li><strong>Las obligaciones de Aruntani:</strong> qué responsabilidades ambientales y económicas mantiene la compañía.</li>
+
+
+
+<li><strong>Las garantías financieras:</strong> si fueron evaluadas y ejecutadas antes de comprometer recursos públicos.</li>
+
+
+
+<li><strong>Su participación en la decisión:</strong> si intervino directamente en la aprobación de la resolución ministerial.</li>
+
+
+
+<li><strong>Los mecanismos de recuperación:</strong> cómo garantizará el Estado que la empresa asuma los costos que legalmente le correspondan.</li>
+
+
+
+<li><strong>La fiscalización del dinero:</strong> qué mecanismos permitirán a la Contraloría y al Congreso supervisar el uso de los recursos.</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">La moción también cuestiona por qué se encargó a la ANIN la formulación y ejecución del proyecto, en lugar de utilizar los mecanismos ordinarios del sector Energía y Minas.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Minem sostiene que la transferencia tiene respaldo legal</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Frente a los cuestionamientos, la viceministra de Minas, <strong>Mayra Figueroa</strong>, sostuvo que la transferencia responde a una autorización contemplada en la Ley de Presupuesto y que los S/ 6,6 millones corresponden únicamente a una etapa inicial del proyecto.</p>
+
+
+
+<p class="wp-block-paragraph">La funcionaria también precisó que todavía no existe un monto definitivo para establecer cuánto deberá reconocer Aruntani al Estado por los trabajos de remediación.</p>
+
+
+
+<p class="wp-block-paragraph">Por su parte, el ministro <strong>Guillermo Shinno</strong> rechazó los cuestionamientos sobre un posible conflicto de intereses y sostuvo que la transferencia responde a un mandato legal.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, las explicaciones del Ejecutivo no han cerrado las interrogantes sobre las obligaciones económicas de la empresa, la participación del ministro en el procedimiento y las garantías para proteger los recursos públicos. Latina Noticias+1</p>
+
+
+
+<h2 class="wp-block-heading"><strong>¿Qué sigue en el Congreso para el ministro Guillermo Shinno?</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El pedido de interpelación fue respaldado por 28 diputados, cifra que supera el mínimo de firmas requerido para su presentación.</p>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con la información publicada por <em>Perú21</em> el 23 de noviembre, la Mesa Directiva de la Cámara de Diputados tenía previsto dar cuenta de la moción ante el pleno el jueves 26 de noviembre.</p>
+
+
+
+<p class="wp-block-paragraph">Para admitir la interpelación se requiere el voto favorable de al menos un tercio de los diputados hábiles. Si se aprueba, el ministro deberá acudir al Congreso para responder el pliego de preguntas en la fecha que establezca el pleno.</p>
+
+
+
+<p class="wp-block-paragraph">El caso de Florencia-Tucari coloca bajo escrutinio la responsabilidad de las empresas mineras en el cierre de sus operaciones y la remediación de los daños ambientales.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>La cuestión central es si los recursos públicos deben financiar obligaciones que corresponden a una empresa privada y qué garantías tiene el Estado para recuperar el dinero invertido.</strong> El ministro Guillermo Shinno deberá responder también por su anterior relación laboral con Aruntani y por las medidas adoptadas para preservar la imparcialidad de las decisiones del Minem.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="ALERTA SANITARIA: DENGUE Y LEPTOSPIROSIS CAUSAN ESTRAGOS EN PLENO FENÓMENO EL NIÑO | ALTAVOZ" width="640" height="360" src="https://www.youtube.com/embed/GnJXf2Cjl9w?start=1213&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/politica/ministro-guillermo-shinno-bajo-presion-autorizo-s-66-millones-para-remediar-danos-de-minera-donde-fue-gerente/">Ministro Guillermo Shinno bajo presión: autorizó S/ 6,6 millones para remediar daños de minera donde fue gerente</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/politica/ministro-guillermo-shinno-bajo-presion-autorizo-s-66-millones-para-remediar-danos-de-minera-donde-fue-gerente/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Verónika Mendoza cuestiona adenda de gas natural: Cusco tendría solo 800 conexiones en Quillabamba</title>
+		<link>https://altavoz.pe/politica/veronika-mendoza-cuestiona-adenda-de-gas-natural-cusco-tendria-solo-800-conexiones-en-quillabamba/</link>
+					<comments>https://altavoz.pe/politica/veronika-mendoza-cuestiona-adenda-de-gas-natural-cusco-tendria-solo-800-conexiones-en-quillabamba/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Sat, 28 Nov 2026 20:07:49 +0000</pubDate>
+				<category><![CDATA[Política]]></category>
+		<category><![CDATA[Calidda]]></category>
+		<category><![CDATA[cusco]]></category>
+		<category><![CDATA[Gas de Camisea]]></category>
+		<category><![CDATA[Keiko Fujimori]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=183504</guid>
+
+					<description><![CDATA[<p>La discusión sobre la masificación del gas natural en el Perú volvió a enfrentar dos posiciones: acelerar las conexiones domiciliarias (...)</p>
+<p>La entrada <a href="https://altavoz.pe/politica/veronika-mendoza-cuestiona-adenda-de-gas-natural-cusco-tendria-solo-800-conexiones-en-quillabamba/">Verónika Mendoza cuestiona adenda de gas natural: Cusco tendría solo 800 conexiones en Quillabamba</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La discusión sobre la masificación del gas natural en el Perú volvió a enfrentar dos posiciones: acelerar las conexiones domiciliarias mediante camiones cisterna o garantizar la construcción de un gasoducto que permita abastecer directamente a las regiones productoras. En el centro de esta controversia está Cusco, donde se encuentra Camisea, el principal yacimiento de gas natural del país.</p>
+
+
+
+<p class="wp-block-paragraph">La gobernadora regional electa del Cusco, <strong>Verónika Mendoza</strong>, cuestionó al Gobierno de <strong>Keiko Fujimori</strong> por la adenda suscrita con la empresa <strong>Cálidda</strong> el 26 de noviembre de 2026. Un día antes de la firma, Mendoza había solicitado que el Ejecutivo no aprobara el acuerdo en los términos planteados.</p>
+
+
+
+<p class="wp-block-paragraph">Su cuestionamiento, según el pronunciamiento difundido en el contexto de la CADE 2026, no apunta a rechazar la llegada del gas natural a los hogares cusqueños, sino a las condiciones del proyecto, el número de conexiones previstas y la falta de garantías para concretar el gasoducto del sur.</p>
+
+
+
+<p class="wp-block-paragraph">La controversia plantea una interrogante de fondo: <strong>¿por qué una región de la que se extrae el gas natural que abastece al país todavía depende de camiones cisterna para acceder a este recurso?</strong></p>
+
+
+
+<h2 class="wp-block-heading"><strong>Adenda con Cálidda contempla US$ 550 millones para masificar el gas natural</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El 26 de noviembre, la presidenta <strong>Keiko Fujimori</strong> suscribió una adenda con <strong>Cálidda</strong>, empresa encargada de la distribución de gas natural por redes en Lima y Callao.</p>
+
+
+
+<p class="wp-block-paragraph">El acuerdo contempla una inversión de aproximadamente <strong>US$ 550 millones</strong> para llevar gas natural a 15 ciudades de siete regiones del centro y sur del país. La meta es alcanzar al menos 201.000 conexiones domiciliarias y comerciales en un plazo de hasta nueve años y medio.</p>
+
+
+
+<p class="wp-block-paragraph">El proyecto utilizará el sistema de transporte de gas natural licuado (GNL) mediante camiones cisterna para abastecer localidades que todavía no cuentan con gasoductos.</p>
+
+
+
+<p class="wp-block-paragraph">Entre las ciudades beneficiadas figura Quillabamba, en la provincia de La Convención, Cusco. Sin embargo, uno de los cuestionamientos de Mendoza es precisamente la cantidad de conexiones previstas para esta localidad.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Camisea: Cusco produce el gas, pero no cuenta con una red de distribución directa</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Para entender el reclamo de la gobernadora electa es necesario revisar cómo funciona actualmente la cadena de transporte y distribución del gas natural.</p>
+
+
+
+<p class="wp-block-paragraph">El proyecto <strong>Camisea</strong>, ubicado en la provincia de La Convención, en Cusco, constituye la principal fuente de producción de gas natural del Perú. Desde 2004, el combustible es transportado mediante un gasoducto de aproximadamente 730 kilómetros que atraviesa los Andes hasta llegar a Lurín, en Lima.</p>
+
+
+
+<p class="wp-block-paragraph">En la costa se encuentra la planta de licuefacción de <strong>Pampa Melchorita</strong>, donde parte del gas se convierte en líquido para facilitar su transporte en camiones cisterna hacia localidades que no cuentan con conexiones mediante tuberías.</p>
+
+
+
+<p class="wp-block-paragraph">Ese es el mecanismo que permite abastecer actualmente a San Jerónimo, en Cusco.</p>
+
+
+
+<p class="wp-block-paragraph">En otras palabras, <strong>el gas sale de los yacimientos cusqueños, viaja por tuberías hacia la costa y luego regresa a localidades de la región mediante camiones cisterna</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">La situación genera cuestionamientos sobre el acceso de la población cusqueña a un recurso energético que se extrae de su propio territorio.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>¿Cómo se distribuye el gas natural que produce Camisea?</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El gas natural tiene diferentes destinos dentro de la economía peruana. Se utiliza para generar electricidad, abastecer industrias, alimentar vehículos con gas natural vehicular (GNV) y atender el consumo de viviendas y establecimientos comerciales.</p>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con las cifras correspondientes a 2024, la distribución del consumo fue la siguiente:</p>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><tbody><tr><th>Destino del gas natural</th><th>Participación</th></tr><tr><td>Exportación</td><td>38 %</td></tr><tr><td>Generación eléctrica</td><td>34 %</td></tr><tr><td>Industria</td><td>Cerca de 20 %</td></tr><tr><td>Transporte vehicular</td><td>Alrededor de 6 %</td></tr><tr><td>Viviendas y comercios</td><td>Menos de 3 %</td></tr></tbody></table></figure>
+
+
+
+<p class="wp-block-paragraph">Estas cifras muestran que el consumo residencial representa una proporción reducida frente a otros destinos del gas natural.</p>
+
+
+
+<p class="wp-block-paragraph">En Lima, más de dos millones de hogares y establecimientos comerciales cuentan con conexiones domiciliarias. La cobertura alcanza aproximadamente el 80 %, según las cifras consignadas en el material de referencia.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Gas natural permitiría ahorrar hasta S/ 600 anuales a familias cusqueñas</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Uno de los argumentos a favor de la masificación del gas natural es el ahorro que representa para los hogares.</p>
+
+
+
+<p class="wp-block-paragraph">El balón de gas de 10 kilogramos tiene un precio aproximado de S/ 64, incluido el servicio de entrega.</p>
+
+
+
+<p class="wp-block-paragraph">En Lima, los hogares conectados a la red de gas natural pueden pagar alrededor de 53 % menos que quienes utilizan balones de GLP, de acuerdo con la comparación presentada en el material.</p>
+
+
+
+<p class="wp-block-paragraph">Para una familia cusqueña, el ahorro podría alcanzar los <strong>S/ 600 al año</strong>, siempre que tenga acceso a una conexión domiciliaria y las condiciones tarifarias permitan obtener ese beneficio.</p>
+
+
+
+<p class="wp-block-paragraph">Por ello, el número de conexiones que contempla la adenda es uno de los puntos centrales de la discusión.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Gasoducto Sur Peruano: el proyecto que quedó paralizado por el caso Odebrecht</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Cusco tenía previsto contar con una conexión directa mediante el <strong>Gasoducto Sur Peruano</strong>, un proyecto de más de 1.000 kilómetros que debía transportar gas natural desde Camisea hacia las regiones del sur, hasta la costa de Moquegua.</p>
+
+
+
+<p class="wp-block-paragraph">En 2014, durante el gobierno de <strong>Ollanta Humala</strong>, el proyecto fue adjudicado a un consorcio integrado por <strong>Odebrecht, Enagás y Graña y Montero</strong>, por una inversión estimada de US$ 7.300 millones.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, el proyecto quedó paralizado después de que <strong>Odebrecht</strong> reconociera el pago de sobornos en distintos países. La empresa enfrentó dificultades para conseguir financiamiento y no pudo cumplir con los compromisos establecidos.</p>
+
+
+
+<p class="wp-block-paragraph">El 24 de enero de 2017, el Gobierno canceló el contrato de concesión.</p>
+
+
+
+<p class="wp-block-paragraph">Desde entonces, la construcción del gasoducto permanece pendiente y el país enfrenta controversias y arbitrajes relacionados con el proyecto.</p>
+
+
+
+<p class="wp-block-paragraph">La secuencia de los acontecimientos explica por qué el debate sobre la masificación del gas natural en Cusco también está relacionado con las decisiones políticas y económicas adoptadas durante los últimos gobiernos.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Verónika Mendoza cuestiona que Quillabamba tenga solo 800 conexiones</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El principal cuestionamiento de <strong>Verónika Mendoza</strong> a la adenda con Cálidda está relacionado con las metas de conexiones domiciliarias previstas para Quillabamba.</p>
+
+
+
+<p class="wp-block-paragraph">Según el planteamiento de la gobernadora electa, la ciudad tendría aproximadamente <strong>800 conexiones en un periodo cercano a diez años</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Esta cantidad representaría alrededor del 20 % de las viviendas evaluadas para el proyecto, una cobertura que Mendoza considera insuficiente si se compara con la alcanzada en Lima.</p>
+
+
+
+<p class="wp-block-paragraph">La futura autoridad regional también señaló que el esquema de distribución mediante camiones cisterna puede funcionar como una solución temporal, pero no debería reemplazar la construcción de infraestructura para transportar el gas directamente desde Camisea.</p>
+
+
+
+<p class="wp-block-paragraph">El cuestionamiento también alcanza a las observaciones atribuidas a <strong>Osinergmin</strong>, que habría advertido que las metas de conexiones contempladas en el proyecto no cubrirían todas las viviendas identificadas.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Mendoza exige garantías para construir el gasoducto del sur</strong></h2>
+
+
+
+<p class="wp-block-paragraph">La gobernadora regional electa plantea dos condiciones para respaldar la masificación del gas natural en Cusco.</p>
+
+
+
+<p class="wp-block-paragraph">La primera es ampliar las metas de conexiones domiciliarias, especialmente en las localidades cercanas a Camisea, para que un mayor número de familias pueda acceder al combustible.</p>
+
+
+
+<p class="wp-block-paragraph">La segunda es establecer compromisos concretos para ejecutar el <strong>Sistema Integrado de Transporte de Gas (SITGAS)</strong>, denominación que se utiliza para el nuevo proyecto del gasoducto del sur.</p>
+
+
+
+<p class="wp-block-paragraph">Mendoza plantea que el Gobierno establezca plazos, presupuesto y mecanismos de sanción en caso de incumplimiento.</p>
+
+
+
+<p class="wp-block-paragraph">Su posición es que el transporte mediante camiones cisterna debe permitir que el gas llegue a más ciudades mientras se desarrolla la infraestructura definitiva.</p>
+
+
+
+<p class="wp-block-paragraph">En ese sentido, su cuestionamiento no se dirige a la masificación del gas natural, sino a que el acuerdo no termine postergando indefinidamente la construcción del gasoducto.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Gobierno de Keiko Fujimori defiende la adenda</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Desde el Ejecutivo, la posición es que la adenda con Cálidda y la construcción del gasoducto del sur no son proyectos excluyentes.</p>
+
+
+
+<p class="wp-block-paragraph">El argumento del Gobierno es que el transporte de gas natural licuado mediante camiones permitirá adelantar las conexiones domiciliarias en ciudades que actualmente no cuentan con redes de distribución, mientras se desarrollan los proyectos de infraestructura de mayor alcance.</p>
+
+
+
+<p class="wp-block-paragraph">La presidenta <strong>Keiko Fujimori</strong> respondió a los cuestionamientos de Mendoza y señaló que resulta más sencillo criticar que plantear soluciones.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, la discusión también involucra el financiamiento del proyecto y sus efectos sobre los consumidores.</p>
+
+
+
+<p class="wp-block-paragraph">Según las observaciones atribuidas a <strong>Osinergmin</strong>, la ampliación del contrato de Cálidda hasta 2043 podría implicar que usuarios de Lima continúen asumiendo en sus recibos parte de los costos asociados a la inversión.</p>
+
+
+
+<p class="wp-block-paragraph">Este aspecto abre otro debate: quién financiará la expansión de las redes de gas natural y cómo se distribuirán esos costos entre los usuarios.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Cusco espera una solución definitiva para aprovechar el gas de Camisea</strong></h2>
+
+
+
+<p class="wp-block-paragraph">La discusión sobre la adenda con Cálidda coloca nuevamente al gasoducto del sur en la agenda política y económica del país.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Verónika Mendoza asumirá la gobernación regional del Cusco a comienzos de 2027</strong>, mientras que el proyecto SITGAS continúa sin una nueva licitación que permita establecer un calendario definitivo para su ejecución.</p>
+
+
+
+<p class="wp-block-paragraph">El desafío será determinar si el transporte mediante camiones cisterna constituye una etapa de transición hacia una infraestructura permanente o si termina convirtiéndose en la principal alternativa de abastecimiento para las ciudades del sur.</p>
+
+
+
+<p class="wp-block-paragraph">La controversia no se reduce a estar a favor o en contra de la masificación del gas natural. Incluye el número de hogares beneficiados, las condiciones de financiamiento, los plazos de ejecución y los compromisos del Estado con las regiones productoras.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Cusco produce el gas, pero todavía espera contar con una infraestructura que le permita aprovechar directamente ese recurso.</strong> Esa es la discusión que deberá afrontar el próximo gobierno regional y que compromete también al Ejecutivo.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="ALERTA SANITARIA: DENGUE Y LEPTOSPIROSIS CAUSAN ESTRAGOS EN PLENO FENÓMENO EL NIÑO | ALTAVOZ" width="640" height="360" src="https://www.youtube.com/embed/GnJXf2Cjl9w?start=1213&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/politica/veronika-mendoza-cuestiona-adenda-de-gas-natural-cusco-tendria-solo-800-conexiones-en-quillabamba/">Verónika Mendoza cuestiona adenda de gas natural: Cusco tendría solo 800 conexiones en Quillabamba</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/politica/veronika-mendoza-cuestiona-adenda-de-gas-natural-cusco-tendria-solo-800-conexiones-en-quillabamba/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+	</channel>
+</rss>
