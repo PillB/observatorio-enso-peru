@@ -155,3 +155,21 @@ def test_a_map_shape_whose_box_centre_is_on_its_neighbour_is_still_tapped(site, 
     pag = barrido.barrer_pagina(browser, base, "A", "escritorio", "", maximo=3, extra=FORMAS)
     assert pag.tocados >= 1
     assert "Ele" not in _fallas(pag), pag.fallas
+
+
+IMPRIMIR = """
+addEventListener('DOMContentLoaded', () => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = 'Imprimir esto';
+  b.addEventListener('click', () => window.print());
+  document.body.prepend(b);
+});
+"""
+
+
+def test_a_print_button_counts_as_doing_something(site, browser):  # noqa: F811
+    """«Imprimir o PDF» solo llama a window.print(): no deja rastro en la página. En CI salía «no hace nada»."""
+    base, _ = site
+    pag = barrido.barrer_pagina(browser, base, "A", "escritorio", "", maximo=2, extra=IMPRIMIR)
+    assert pag.tocados >= 1
+    assert "Imprimir esto" not in _fallas(pag), pag.fallas

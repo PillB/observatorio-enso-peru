@@ -36,7 +36,10 @@ MEDICION = re.compile(r"/api/(ab/e|uso/e)\b")
 INIT = """
 try { localStorage.setItem('enso-medicion-no', '1'); localStorage.removeItem('enso-tour'); } catch {}  // el tutorial
 // que se abrió con «Cómo se usa esta pestaña» volvería solo en cada recarga y dejaría la página detrás de él
-window.__mut = 0; window.__errs = [];
+window.__mut = 0; window.__errs = []; window.__impreso = 0;
+// Imprimir abre el diálogo del sistema (sin rastro en la página, y en algunos navegadores sin navegador visible): se
+// cuenta en vez de abrirlo.
+window.print = () => { window.__impreso += 1; };
 addEventListener('error', (e) => window.__errs.push(String(e.message)));
 addEventListener('unhandledrejection', (e) => window.__errs.push('promesa: ' + String(e.reason && e.reason.message || e.reason)));
 new MutationObserver((l) => { window.__mut += l.length; }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
@@ -75,7 +78,7 @@ MARCAR = """() => {
 #: El estado que un toque puede cambiar. El foco que queda en el propio control tocado no cuenta como efecto (todo
 #: botón lo toma al pulsarlo): sí cuenta que el foco se vaya a otro lado («Saltar al contenido», abrir un panel).
 ESTADO = """(i) => { const a = document.activeElement;
-  return { h: location.href, m: window.__mut, e: window.__errs.length, d: document.querySelectorAll('dialog[open]').length,
+  return { h: location.href, m: window.__mut, p: window.__impreso, e: window.__errs.length, d: document.querySelectorAll('dialog[open]').length,
     y: Math.round(scrollY), f: !a ? '' : a.dataset.barrido === String(i) ? 'propio' : a.outerHTML.slice(0, 80) }; }"""
 
 
@@ -193,7 +196,7 @@ def _efecto(page, it: dict, antes: dict, nota: str) -> dict | None:
     # Un campo (lista, casilla, texto) puede guardar un ajuste que se usa después (la velocidad del mapa se aplica al
     # pulsar «Reproducir»): su efecto no siempre se ve al cambiarlo, así que solo se juzgan botones, enlaces y plegables.
     campo = it["tag"] in ("select", "input", "textarea")
-    if not nota and not foco and not campo and not it["actual"] and all(antes[k] == despues[k] for k in ("h", "m", "d")) and abs(antes["y"] - despues["y"]) <= 5:
+    if not nota and not foco and not campo and not it["actual"] and all(antes[k] == despues[k] for k in ("h", "m", "d", "p")) and abs(antes["y"] - despues["y"]) <= 5:
         return {**it, "falla": "no hace nada"}
     return None
 
