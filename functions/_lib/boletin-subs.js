@@ -109,7 +109,10 @@ export function normEmail(v) {
   return e.length <= 254 && EMAIL_RE.test(e) && !e.includes('..') ? e : null;
 }
 export const cleanDeps = (v) => (Array.isArray(v) ? [...new Set(v.map(String).filter((d) => DEPS.includes(d)))].sort() : []);
-export const cleanFreq = (v) => (FREQS.includes(v) ? v : 'todo');
+/** Frecuencia pedida: sin ella, «todo»; una que no existe (p. ej. «mensual») es un error y no se cambia en silencio
+ * por «todo», que es la más frecuente: quien pidió menos correos recibiría más. ``null``: no válida. */
+export const cleanFreq = (v) => (v === undefined || v === null || v === '' ? 'todo' : FREQS.includes(v) ? v : null);
+const FREQ_ERR = `Frecuencia no válida: elija una de ${FREQS.join(', ')}.`;
 /** «pa***@gmail.com»: lo que muestra la página de preferencias (un correo reenviado no expone la dirección entera). */
 export const mask = (e) => e.replace(/^(.{1,2})[^@]*(@.*)$/, (_, a, b) => `${a}***${b}`);
 
@@ -246,6 +249,20 @@ async function bump(db, day, k, max) {
   return (r?.n ?? 1) <= max;
 }
 
+// ------------------------------------------------------------------------------------------------- vigencia
+/** Fecha antes de la cual una suscripción sin confirmar ya venció (la promesa del correo: «se borra en 7 días»). */
+const pendingCutoff = (now = Date.now()) => new Date(now - PENDING_DAYS * 864e5).toISOString();
+const expired = (row) => row.status === 'pendiente' && String(row.created_at || '') < pendingCutoff();
+/** Borra lo vencido: suscripciones sin confirmar de más de 7 días y topes (con el hash de la conexión) de días
+ * pasados. Corre en cada suscripción y en cada lectura de la lista (n8n la lee cada hora), así el plazo que promete
+ * el correo se cumple aunque nadie más se suscriba. */
+async function purge(db) {
+  await db.batch([
+    db.prepare("DELETE FROM boletin_subs WHERE status = 'pendiente' AND created_at < ?").bind(pendingCutoff()),
+    db.prepare('DELETE FROM boletin_limits WHERE day < ?').bind(today()),
+  ]);
+}
+
 // ------------------------------------------------------------------------------------------------- rutas
 async function subscribe(request, env, url, db) {
   if (!sameOrigin(request, url)) return fail(403, 'Origen no permitido.');
@@ -258,29 +275,18 @@ async function subscribe(request, env, url, db) {
   const email = normEmail(b.email);
   if (!email) return fail(422, 'Revise el correo: debe tener la forma nombre@dominio.pe.');
   if (b.acepto !== true) return fail(422, 'Para suscribirse hay que aceptar el uso del correo para este boletín.');
+  const freq = cleanFreq(b.frecuencia);
+  if (!freq) return fail(422, FREQ_ERR);
   const day = today();
   const conn = await sha256(`${day}:${request.headers.get('CF-Connecting-IP') || ''}:${env.BOLETIN_SECRET}`);
-  // Limpieza: suscripciones sin confirmar de más de 7 días y topes de días pasados.
-  const old = new Date(Date.now() - PENDING_DAYS * 864e5).toISOString();
-  await db.batch([
-    db.prepare("DELETE FROM boletin_subs WHERE status = 'pendiente' AND created_at < ?").bind(old),
-    db.prepare('DELETE FROM boletin_limits WHERE day < ?').bind(day),
-  ]);
+  await purge(db);
   if (!(await bump(db, day, `c:${conn}`, PER_CONN))) return fail(429, 'Demasiados intentos desde esta conexión. Inténtelo mañana.');
-  const freq = cleanFreq(b.frecuencia);
   const deps = cleanDeps(b.deps).join(',');
-  const t = nowIso();
-  let row = await db.prepare('SELECT * FROM boletin_subs WHERE email = ?').bind(email).first();
-  if (!row) {
-    row = { id: randomId(), email, status: 'pendiente', freq, deps };
-    await db.prepare(`INSERT INTO boletin_subs (id, email, status, freq, deps, consent, created_at, updated_at, mail_day, mail_n)
-      VALUES (?, ?, 'pendiente', ?, ?, ?, ?, ?, ?, 0)`).bind(row.id, email, freq, deps, `${CONSENT} · ${t}`, t, t, day).run();
-  } else if (row.status === 'pendiente') {
-    await db.prepare('UPDATE boletin_subs SET freq = ?, deps = ?, consent = ?, updated_at = ? WHERE id = ?').bind(freq, deps, `${CONSENT} · ${t}`, t, row.id).run();
-  }
+  const row = await upsertPending(db, email, freq, deps);
   // Una dirección recibe a lo sumo PER_ADDRESS correos de este tipo al día: nadie puede usar el formulario para
   // inundar el buzón de otra persona.
   const n = row.mail_day === day ? Number(row.mail_n || 0) : 0;
+  // El tope se cuenta en la fila: dos pedidos a la vez leen el mismo «n», y el UPDATE de abajo suma sobre lo guardado.
   if (n >= PER_ADDRESS) return done;
   if (!(await bump(db, day, 'enviados', Number(env.BOLETIN_DAILY_CAP) || DAILY_CAP))) return fail(503, 'Hoy ya se mandaron muchos correos de confirmación. Inténtelo mañana.');
   const base = site(env, url);
@@ -289,15 +295,33 @@ async function subscribe(request, env, url, db) {
     : shortMail({ title: 'Confirme su suscripción', lead: 'Recibimos un pedido para mandar el Boletín de eventos El Niño a esta dirección. Para empezar a recibirlo, confírmelo.', button: 'Confirmar mi suscripción', href: `${base}#/boletin?confirmar=${await token(env, 'confirmar', row.id, email)}`, note: `Si no lo pidió, ignore este correo: no recibirá nada y la dirección se borra en ${PENDING_DAYS} días.` });
   const { ok } = await sendMail(env, { to: email, subject: row.status === 'activa' ? 'Ya está suscrito al Boletín El Niño · Perú' : 'Confirme su suscripción al Boletín El Niño · Perú', ...msg });
   if (!ok) return fail(502, 'No se pudo mandar el correo de confirmación. Inténtelo de nuevo en unos minutos.');
-  await db.prepare('UPDATE boletin_subs SET mail_day = ?, mail_n = ? WHERE id = ?').bind(day, n + 1, row.id).run();
+  await db.prepare("UPDATE boletin_subs SET mail_n = CASE WHEN mail_day = ?1 THEN mail_n + 1 ELSE 1 END, mail_day = ?1 WHERE id = ?2").bind(day, row.id).run();
   return done;
+}
+
+/** La fila de esta dirección, creada si no existe. Dos pedidos a la vez para la misma dirección nueva (doble clic,
+ * dos pestañas) chocaban en el UNIQUE del correo y el segundo respondía 500: ahora el INSERT no hace nada si la fila
+ * ya está, y se lee la que quedó. Una suscripción pendiente que se vuelve a pedir renueva su plazo de 7 días (el
+ * correo nuevo lo promete) y el consentimiento; una activa no cambia (nadie puede cambiar las preferencias de otro
+ * con solo saber su correo). */
+async function upsertPending(db, email, freq, deps) {
+  const t = nowIso();
+  await db.prepare(`INSERT INTO boletin_subs (id, email, status, freq, deps, consent, created_at, updated_at, mail_day, mail_n)
+    VALUES (?, ?, 'pendiente', ?, ?, ?, ?, ?, ?, 0) ON CONFLICT(email) DO NOTHING`).bind(randomId(), email, freq, deps, `${CONSENT} · ${t}`, t, t, today()).run();
+  const row = await db.prepare('SELECT * FROM boletin_subs WHERE email = ?').bind(email).first();
+  if (row.status === 'pendiente' && row.created_at !== t) {
+    await db.prepare('UPDATE boletin_subs SET freq = ?, deps = ?, consent = ?, created_at = ?, updated_at = ? WHERE id = ?').bind(freq, deps, `${CONSENT} · ${t}`, t, t, row.id).run();
+    Object.assign(row, { freq, deps, created_at: t });
+  }
+  return row;
 }
 
 async function confirm(request, env, url, db) {
   if (!sameOrigin(request, url)) return fail(403, 'Origen no permitido.');
   const b = await readJson(request);
   const row = b && (await fromToken(env, db, 'confirmar', b.t));
-  if (!row) return fail(404, 'El enlace no es válido o venció. Vuelva a suscribirse.');
+  // Vencida aunque la limpieza no haya pasado todavía: el correo dijo «se borra en 7 días».
+  if (!row || expired(row)) return fail(404, 'El enlace no es válido o venció. Vuelva a suscribirse.');
   if (row.status !== 'activa') {
     const t = nowIso();
     await db.prepare("UPDATE boletin_subs SET status = 'activa', confirmed_at = ?, updated_at = ? WHERE id = ?").bind(t, t, row.id).run();
@@ -334,7 +358,9 @@ async function prefs(request, env, url, db, method) {
   const b = await readJson(request);
   const row = b && (await fromToken(env, db, 'preferencias', b.t));
   if (!row || row.status !== 'activa') return fail(404, 'No se encontró una suscripción activa con este enlace.');
-  await db.prepare('UPDATE boletin_subs SET freq = ?, deps = ?, updated_at = ? WHERE id = ?').bind(cleanFreq(b.frecuencia), cleanDeps(b.deps).join(','), nowIso(), row.id).run();
+  const freq = cleanFreq(b.frecuencia);
+  if (!freq) return fail(422, FREQ_ERR);
+  await db.prepare('UPDATE boletin_subs SET freq = ?, deps = ?, updated_at = ? WHERE id = ?').bind(freq, cleanDeps(b.deps).join(','), nowIso(), row.id).run();
   return json({ ok: true });
 }
 
@@ -344,6 +370,7 @@ async function list(request, env, url, db) {
   const want = String(env.BOLETIN_LIST_TOKEN || '').trim();
   if (want.length < 24 || !same(auth, want)) return fail(401, 'No autorizado.');
   if (!enabled(env)) return fail(503, offMsg(env));
+  await purge(db);
   const { results } = await db.prepare("SELECT id, email, freq, deps FROM boletin_subs WHERE status = 'activa' ORDER BY confirmed_at").all();
   const base = site(env, url);
   const api = `${url.origin}/api/boletin/baja`;

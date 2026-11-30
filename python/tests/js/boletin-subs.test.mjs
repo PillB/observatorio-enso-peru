@@ -128,8 +128,12 @@ describe('suscripción al boletín', () => {
     const t = new URL(l.subs[0].preferencias.replace('#/boletin?', '?')).searchParams.get('preferencias');
     const g = await (await req(`preferencias?t=${t}`, { method: 'GET' })).json();
     assert.equal(g.email, 'an***@example.pe');
-    assert.equal((await req('preferencias', { body: { t, frecuencia: 'nada', deps: ['15', 'x'] } })).status, 200);
-    assert.deepEqual(rows()[0], { email: 'analucia@example.pe', status: 'activa', freq: 'todo', deps: '15' });
+    // Una frecuencia que no existe se rechaza: antes se guardaba «todo», la más frecuente (quien pidió «mensual»
+    // recibía más correos, no menos).
+    assert.equal((await req('preferencias', { body: { t, frecuencia: 'mensual', deps: ['15'] } })).status, 422);
+    assert.equal(rows()[0].freq, 'todo');
+    assert.equal((await req('preferencias', { body: { t, frecuencia: 'importantes', deps: ['15', 'x'] } })).status, 200);
+    assert.deepEqual(rows()[0], { email: 'analucia@example.pe', status: 'activa', freq: 'importantes', deps: '15' });
     assert.equal((await req('preferencias', { body: { t, frecuencia: 'semanal', deps: [] } })).status, 200);
     assert.equal(rows()[0].freq, 'semanal');
     // La baja desde la página (JSON) borra la fila.
@@ -295,6 +299,63 @@ describe('suscripción al boletín', () => {
     assert.match(logs[1], /HTTP 403.*BOLETIN_MAIL_WEBHOOK_SECRET/);
     assert.match(logs[2], /webhook-test/);
     assert.ok(!logs.join(' ').includes('luis@'));
+  });
+
+  // Máquina de estados de una suscripción (docs/maquinas-de-estado.md §19): pendiente → activa → borrada, y
+  // pendiente → vencida a los 7 días. Cada prueba falla con el código de antes del arreglo (E14–E17).
+  const age = (email, days) => env.GEO_DB.sqlite.prepare('UPDATE boletin_subs SET created_at = ? WHERE email = ?').run(new Date(Date.now() - days * 864e5).toISOString(), email);
+  const listCount = async () => (await (await req('lista', { method: 'GET', headers: { Authorization: `Bearer ${LIST}` } })).json()).count;
+
+  it('E14: un enlace de confirmación de más de 7 días ya no confirma, aunque la limpieza no haya pasado', async () => {
+    await subscribe('ana@example.pe');
+    const t = lastLink('confirmar');
+    age('ana@example.pe', 7.01);
+    assert.equal((await req('confirmar', { body: { t } })).status, 404);
+    assert.equal(rows()[0].status, 'pendiente');
+    // Con 6,9 días todavía confirma (el borde está en los 7).
+    await subscribe('eva@example.pe', {}, { ip: '7.7.7.7' });
+    const t2 = lastLink('confirmar');
+    age('eva@example.pe', 6.9);
+    assert.equal((await req('confirmar', { body: { t: t2 } })).status, 200);
+  });
+
+  it('E15: la lectura de la lista (n8n, cada hora) borra lo vencido aunque nadie más se suscriba', async () => {
+    await subscribe('ana@example.pe');
+    await subscribe('eva@example.pe', {}, { ip: '7.7.7.7' });
+    age('ana@example.pe', 8);
+    env.GEO_DB.sqlite.prepare("INSERT INTO boletin_limits (day, k, n) VALUES ('2000-01-01', 'c:viejo', 1)").run();
+    assert.equal(await listCount(), 0);
+    assert.deepEqual(rows().map((r) => r.email), ['eva@example.pe']);
+    assert.equal(env.GEO_DB.sqlite.prepare("SELECT COUNT(*) AS n FROM boletin_limits WHERE day < date('now')").get().n, 0);
+  });
+
+  it('E16: pedir otra vez una suscripción pendiente renueva su plazo (el correo nuevo promete 7 días)', async () => {
+    await subscribe('ana@example.pe', { frecuencia: 'todo' });
+    age('ana@example.pe', 6.9);
+    await subscribe('ana@example.pe', { frecuencia: 'semanal' });
+    const t = lastLink('confirmar');
+    // Pasan 0,2 días: la fila (6,9 + 0,2 días desde el primer pedido) tiene que seguir, y el enlace nuevo confirmar.
+    env.GEO_DB.sqlite.prepare("UPDATE boletin_subs SET created_at = strftime('%Y-%m-%dT%H:%M:%fZ', created_at, '-0.2 days')").run();
+    await subscribe('otra@example.pe', {}, { ip: '6.6.6.6' }); // la limpieza corre
+    sent.pop();
+    assert.ok(rows().some((r) => r.email === 'ana@example.pe'), 'la fila renovada sigue ahí');
+    assert.equal((await req('confirmar', { body: { t } })).status, 200);
+    assert.deepEqual(rows()[0], { email: 'ana@example.pe', status: 'activa', freq: 'semanal', deps: '' });
+  });
+
+  it('E17: dos pedidos a la vez para la misma dirección nueva dan 202 los dos y una sola fila', async () => {
+    const [a, b] = await Promise.all([subscribe('doble@example.pe'), subscribe('doble@example.pe', {}, { ip: '8.8.8.8' })]);
+    assert.deepEqual([a.status, b.status], [202, 202]);
+    assert.equal(rows().length, 1);
+    // Los dos correos cuentan en el tope de la dirección.
+    assert.equal(env.GEO_DB.sqlite.prepare('SELECT mail_n FROM boletin_subs').get().mail_n, 2);
+  });
+
+  it('una frecuencia que no existe no se cambia en silencio por «todo»', async () => {
+    assert.equal((await subscribe('m@example.pe', { frecuencia: 'mensual' })).status, 422);
+    assert.deepEqual(rows(), []);
+    assert.equal((await subscribe('m@example.pe', { frecuencia: undefined })).status, 202);
+    assert.equal(rows()[0].freq, 'todo');
   });
 
   it('la lista pide su clave', async () => {

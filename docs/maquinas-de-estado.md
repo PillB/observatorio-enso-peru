@@ -7,8 +7,9 @@ guarda y con qué otras choca. Sirve para revisar un cambio («¿qué estado nue
 raro («¿cómo se llega aquí?»).
 
 Al final están los [estados errados que se encontraron](#diagnóstico-estados-errados-y-sus-causas), su causa, la
-corrección y la prueba que la cuida, y las [cuatro revisiones adversarias](#cuatro-revisiones-adversarias) de esos
-cambios.
+corrección y la prueba que la cuida, las [cuatro revisiones adversarias](#cuatro-revisiones-adversarias) de esos
+cambios y la [simulación de uso](#simulación-de-uso-noviembre-de-2026-segunda-revisión) (primera visita, uso diario,
+semanal y mensual, con todas las pestañas revisadas después de cada paso) con sus propias revisiones.
 
 Los diagramas son Mermaid (GitHub los dibuja). Las rutas de archivo son del repositorio.
 
@@ -29,11 +30,14 @@ Los diagramas son Mermaid (GitHub los dibuja). Las rutas de archivo son del repo
 | 11 | [Pestañas y filtros de Noticias](#11-pestañas-y-filtros-de-noticias) | `app.js` `VIEWS.noticias` | oficial · Perú · mundo, con tipo, departamento y peligro | el enlace (`replaceState`) | la persona, el mapa |
 | 12 | [Memoria de desastres](#12-memoria-de-desastres) | `public/assets/js/historico.js` `mount` | vista (resumen, cuencas, puntos, riesgo), área, filtros; datos de detalle sin pedir → cargando → listos · fallaron | el enlace (`#/memoria?…`), `ab('memoria')` | la persona, el tutorial |
 | 13 | [Animación del mapa](#13-animación-del-mapa) | `public/assets/js/map.js` | en pausa · reproduciendo | el temporizador | la persona, la ruta, el fin de la serie |
-| 14 | [Mi zona](#14-mi-zona) | `public/assets/js/zona.js` | sin lugar · lugar · código que no existe; ubicación: pidiendo → cercanos · error | el enlace (`#/zona?area=`) | la persona, el GPS |
+| 14 | [Mi zona](#14-mi-zona) | `public/assets/js/zona.js` | sin lugar (con o sin «Volver a…») · lugar · código que no existe; ubicación: pidiendo → cercanos · error | el enlace (`#/zona?area=`), `localStorage` `enso-mi-zona` | la persona, el GPS, el tutorial (no guarda) |
 | 15 | [Boletín](#15-boletín) | `public/assets/js/boletin.js` | mapa · mosaico; departamento elegido | `ab('boletin')`, memoria | la persona |
 | 16 | [Tema](#16-tema) | `app.js` `shell` | sistema · claro · oscuro | `localStorage` `enso-theme`, `data-theme` | el botón |
 | 17 | [Consola: sesión y vista](#17-consola-sesión-y-vista) | `public/admin/admin.js` | sin API · sin sesión → ingresando → en la consola; pestaña; filtros | cookie `HttpOnly`, memoria | la persona, el vencimiento de la sesión |
 | 18 | [Consola: correcciones de una nota](#18-consola-correcciones-de-una-nota) | `functions/_lib/geo-console.js` | automática → corregida/confirmada/nacional/extranjera (rev n) → deshecha; ingreso: libre → bloqueado | D1 (`corrections`, `current`, `attempts`) | revisores, el tiempo |
+| 19 | [Suscripción al boletín](#19-suscripción-al-boletín) | `functions/_lib/boletin-subs.js`, `boletin.js` `wireToken` | (sin fila) → pendiente → activa → (borrada); pendiente → vencida a los 7 días; topes por dirección, conexión y día | D1 (`boletin_subs`, `boletin_limits`), la clave en el enlace (`#/boletin?confirmar=`, `?baja=`, `?preferencias=`) | la persona, el correo, el tiempo, la lectura de la lista |
+| 20 | [Envío del boletín (n8n)](#20-envío-del-boletín-n8n) | `n8n/lib/boletin.js` `decide`/`nextState`/`settle`, nodos `boletin*.js` | por vía (principal, diaria, semanal, bienvenida): puntero de edición y período revisado; bandeja de salida (enviados, intentos, perdidos) | datos estáticos del flujo de n8n | el reloj de Lima, las ediciones del boletín, Gmail, la lista |
+| 21 | [Página abierta y publicación nueva](#21-página-abierta-y-publicación-nueva) | `app.js` `checkPublication`, `renderBanner`, `freshnessPanel` | al día → vieja (más de 36 h); misma publicación → hay una más reciente | memoria (`S.newer`, `S.checkedAt`) | el reloj, la visibilidad de la pestaña, el pipeline |
 
 ## Cómo se tocan entre sí
 
@@ -65,6 +69,10 @@ flowchart LR
   mapa -.->|temporizador 5 min| mapa
   clic --> ruta
   clic --> selector
+  datos -.->|cada 15 min y al volver a la pestaña| abierta[21 · página abierta]
+  zona[14 · Mi zona] -->|guarda el último lugar, salvo con el tutorial| zona
+  formulario[19 · suscripción] -->|lista cada hora| envio[20 · envío n8n]
+  envio -->|enlaces de baja y preferencias| formulario
 ```
 
 ## Diagramas
@@ -90,6 +98,9 @@ stateDiagram-v2
     OtraPublicacion --> OtraPublicacion: franja de aviso, una vez por archivo
   }
 ```
+
+La página abierta mucho tiempo (la pantalla de un equipo de turno) es la máquina 21: al volver a la pestaña y cada
+15 minutos pregunta si hay una publicación nueva.
 
 Antes de esta revisión el fallo de red se guardaba como `null` y el archivo quedaba «no disponible» hasta recargar
 (E5), y dos pedidos simultáneos del mismo archivo bajaban dos veces y podían repetir su nombre en la franja.
@@ -336,9 +347,10 @@ escribiendo la fecha y la tabla en el mapa nuevo (E3).
 ```mermaid
 stateDiagram-v2
   [*] --> SinLugar
-  SinLugar --> Lugar: buscador, listas, enlace o ubicación
+  SinLugar --> Lugar: buscador, listas, enlace, ubicación o «Volver a…» (el último lugar guardado)
   Lugar --> Lugar: otro lugar (cambia la ruta y la página se arma de nuevo)
-  Lugar --> SinLugar: «Elija…»
+  Lugar --> SinLugar: «Elija…» (no vuelve solo al lugar guardado: ofrece «Volver a…» y «Olvidarlo»)
+  note right of Lugar: al mostrarse se guarda como «su último lugar», salvo durante el tutorial
   [*] --> CodigoInexistente: ?area= que no está en el catálogo
   state "Ubicación" as G {
     [*] --> Libre
@@ -409,6 +421,84 @@ Antes se aceptaba deshacer una nota ya deshecha: sumaba una revisión vacía al 
 El ingreso tiene su propia máquina por IP y por usuario: libre → fallos contados en una ventana de 15 minutos →
 bloqueado (429) hasta que vence la ventana; un ingreso correcto borra el contador del usuario.
 
+### 19. Suscripción al boletín
+
+Doble confirmación (nada se manda hasta pulsar «Confirmar» en la página: un GET del enlace no confirma, porque los
+filtros de correo abren los enlaces solos), baja en un clic (RFC 8058) y preferencias por enlace firmado. La fila es
+el estado; la clave del enlace es HMAC(secreto, uso:id:correo), así que cambiar el secreto o el correo invalida los
+enlaces viejos.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Pendiente: suscribir (fila nueva; INSERT … ON CONFLICT DO NOTHING)
+  Pendiente --> Pendiente: suscribir otra vez (nuevo correo, renueva el plazo de 7 días)
+  Pendiente --> Activa: «Confirmar» (POST, mismo origen)
+  Pendiente --> [*]: 7 días sin confirmar (se borra al suscribir o al leer la lista)
+  Activa --> Activa: suscribir otra vez («ya está suscrito», nada cambia)
+  Activa --> Activa: preferencias (frecuencia válida o 422)
+  Activa --> [*]: baja (página o RFC 8058), idempotente
+  note right of Pendiente: confirmar con más de 7 días → 404 aunque la limpieza no haya pasado
+```
+
+En la página, el panel del enlace (`wireToken`) tiene su propia máquina: enlace incompleto · listo → enviando → hecho
+· error. Al terminar «Confirmar» o «Darme de baja», la clave sale de la dirección (`dropToken`); las preferencias se
+quedan, porque se pueden volver a cambiar.
+
+### 20. Envío del boletín (n8n)
+
+Cada hora, «Decidir envío» compara la edición publicada (`data/boletin.json`) con lo que este n8n ya mandó, por vía.
+Los punteros solo avanzan cuando Gmail contestó por cada correo (o, sin correos que mandar, en «Decidir envío»).
+
+```mermaid
+stateDiagram-v2
+  state "Vía principal (lista fija, «todo», «importantes»)" as P {
+    [*] --> AlDia
+    AlDia --> Pendiente: edición nueva solo con cambios menores
+    Pendiente --> Enviando: hora del resumen (día no revisado)
+    AlDia --> Enviando: cambio inmediato (cualquier hora)
+    AlDia --> AlDia: hora del resumen sin novedades (el día queda revisado)
+    Enviando --> AlDia: Gmail contestó por todos
+  }
+  state "Vías diaria y semanal" as D {
+    [*] --> Esperando
+    Esperando --> Revisado: hora del resumen (lunes, la semanal) sin novedades
+    Esperando --> EnviandoD: hora del resumen con novedades
+    EnviandoD --> Revisado
+    Revisado --> Esperando: día (o semana) siguiente
+  }
+  state "Bandeja de salida" as B {
+    [*] --> Vacia
+    Vacia --> Parcial: Gmail falló en algunos (se anotan los que salieron)
+    Parcial --> Parcial: la hora siguiente solo los que faltan
+    Parcial --> Vacia: salieron todos
+    Parcial --> Vacia: fallaron MAX_TRIES (3) revisiones seguidas → «perdidos» (dead)
+  }
+```
+
+Cada correo lleva un id (vía, suscripción y edición). «Enviar por Gmail» sigue con los demás si uno falla
+(`onError: continueRegularOutput`); «Guardar estado» anota la bandeja y termina bien, y el nodo siguiente, «Avisar
+fallas», termina la ejecución en error para que avise el «Error workflow». Van en dos nodos porque, medido con n8n
+2.44.4, un nodo Code que lanza un error pierde lo que escribió en los datos estáticos, mientras que lo escrito por un
+nodo anterior que terminó bien se guarda aunque la ejecución falle después (`n8n/test/e2e-boletin.sh` lo comprueba
+exportando el flujo). En el flujo del correo de confirmación, en cambio, Gmail no sigue ante un fallo: el sitio solo
+da el correo por enviado con el 202 de «Responder».
+
+### 21. Página abierta y publicación nueva
+
+```mermaid
+stateDiagram-v2
+  [*] --> Vigente: boot (dashboard.json)
+  Vigente --> Vieja: pasan 36 h (la franja lo dice al volver a la pestaña o cada 15 min)
+  Vigente --> HayOtra: dashboard.json trae otra publicationId
+  Vieja --> HayOtra: dashboard.json trae otra publicationId
+  HayOtra --> [*]: «Ver los datos nuevos» (recarga)
+  note right of Vieja: el panel de vigencia dice «Sin revisar» y «según la publicación del …», no «Al día»
+```
+
+Antes, la página solo calculaba su antigüedad al abrir y nunca volvía a mirar `dashboard.json`: una pestaña abierta
+de un día para otro seguía sin aviso con la publicación vieja, y la primera vista que pedía un archivo nuevo mostraba
+«pertenecen a otra publicación» (E21).
+
 ## Diagnóstico: estados errados y sus causas
 
 | | Máquina | Estado errado | Causa raíz | Impacto | Corrección | Prueba |
@@ -426,6 +516,18 @@ bloqueado (429) hasta que vence la ventana; un ingreso correcto borra el contado
 | E11 | 18 Correcciones | 409 falso «otra persona corrigió esta nota» tras un corte de red | Repetir un envío que ya se había guardado chocaba con su propia revisión | La persona recargaba y dudaba de si su cambio estaba | El mismo cambio de la misma persona, una revisión arriba, es una repetición: 200 con lo guardado; la consola repite una vez si la red falló | `js/geo_console.test.mjs`, `test_geo_console.py::test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once` |
 | E12 | Subida de documentos | Commit en la rama sin registro en D1; commits repetidos | Se pedía la actualización antes de anotar la subida, y un fallo de red en ese paso respondía 500 | Un PDF subido no aparecía en la consola; al reintentar, otro commit | Bandeja de salida: se anota con la actualización pendiente y se pide después; el relevo la pide al abrir la consola; la subida es idempotente por sha256 | `js/doc_uploads.test.mjs` |
 | E13 | Pipeline | La publicación del día sale con las correcciones de ayer | Un solo pedido a `/api/geo/overrides` | Un 503 pasajero retrasaba un día las correcciones | 3 intentos con espera exponencial y `Retry-After` | `test_geo.py` |
+| E14 | 19 Suscripción | Un enlace de confirmación de 8 días todavía confirma | La limpieza de pendientes solo corría al suscribirse alguien; `confirmar` no miraba la edad | El correo promete «se borra en 7 días» (Ley 29733: datos solo el tiempo necesario) y no se cumplía | `confirmar` rechaza la pendiente vencida | `js/boletin-subs.test.mjs` E14 |
+| E15 | 19 Suscripción | Pendientes vencidas y topes del día anterior (con el hash de la conexión) guardados días o semanas | Igual que E14: sin suscripciones nuevas, nadie limpiaba | Datos guardados más de lo prometido | `purge` también al leer la lista (n8n, cada hora) | E15 |
+| E16 | 19 Suscripción | La persona pide de nuevo el correo de confirmación el día 6 y su fila se borra al día siguiente | El segundo pedido no renovaba `created_at` | El enlace del correo nuevo, que promete 7 días, daba «venció» | El pedido nuevo renueva el plazo y el consentimiento | E16 |
+| E17 | 19 Suscripción | Doble clic en «Suscribirme» → 500 | Dos INSERT para el mismo correo; el segundo chocaba en UNIQUE | «Error del servidor» a quien sí quedó anotado | `INSERT … ON CONFLICT DO NOTHING` y se lee la fila; el tope por dirección se suma en SQL | E17 |
+| E18 | 19, 20 Frecuencia | «mensual» (o cualquier frecuencia desconocida) se guardaba como «todo»; la semanal salía el martes; el «resumen diario» salía a las 15:00 | `cleanFreq` cambiaba lo desconocido por la opción más frecuente; un período solo se daba por revisado si se mandaba algo | Quien pidió menos correos recibía más; correos a deshora, contra lo que dice el formulario («los lunes a las 7:00») | 422 con la frecuencia inválida; el período queda revisado a su hora aunque no haya nada, y «Decidir envío» lo guarda | `js/boletin-subs.test.mjs`, `n8n/test/boletin.test.mjs` E18 |
+| E19 | 20 Envío | Si Gmail fallaba en uno de 40 correos, la hora siguiente se reenviaban los 40 | El estado se guardaba todo o nada después de Gmail; sin id por correo | Duplicados cada hora mientras durara la falla (y cuota de Gmail gastada en repetir) | Bandeja de salida con id por correo; reintento solo de lo que falta; tras 3 revisiones, «perdido» y los punteros avanzan | `n8n/test/boletin.test.mjs` E19, `e2e-boletin.sh` |
+| E20 | 3, 21 Vigencia | Con la publicación de hace 8 días, la franja decía «8 días sin actualizarse» y el panel «Al día» | El estado de vigencia se calcula al publicar y la página no lo matiza | Una afirmación («los más recientes que publicaron sus fuentes») que nadie revisó en 8 días | Pasadas 36 h, el panel dice «Sin revisar» y «según la publicación del …»; la franja cuenta horas hasta 3 días (37 h eran «2 días») | `test_flujos_usuario.py::test_a_returning_visitor_sees_the_same_age_on_every_tab` |
+| E21 | 1, 21 Publicación | La pestaña abierta de un día para otro no se entera de nada | La antigüedad y la publicación se leían solo al abrir | La pantalla de turno muestra datos de ayer sin aviso; luego, «pertenecen a otra publicación» | Al volver a la pestaña y cada 15 min: `dashboard.json`; aviso «Hay una actualización más reciente» con botón | `test_a_tab_left_open_notices_a_new_publication` |
+| E22 | 14 Mi zona | El ICEN de Mi zona no era el de Resumen: escrito de otra forma («4,5 °C (2026-09)») y, con el catálogo histórico atrasado, otro valor (CI: +4,50 de setiembre frente a +3,98 de agosto) | Mi zona formateaba a mano y leía el ICEN del catálogo histórico (`resumen.json`, que se reconstruye de vez en cuando), no de la publicación del día | Dos pestañas con dos ICEN | `fmtValue`/`fmtMonth`, y el ICEN de la publicación (`lastIcen`; el del catálogo solo si falta) | `test_every_tab_agrees_on_the_publication_and_the_official_state`, `js/zona.test.mjs` |
+| E23 | 19 Suscripción | Al recargar tras confirmar, «Falta un paso: confirme…»; la clave de baja en la barra de direcciones | El enlace del correo quedaba en la dirección | Confusión («¿no se guardó?») y quien copia la barra comparte la baja de esa persona | `dropToken` con `replaceState` al terminar | `test_subscribe_confirm_change_to_weekly_and_leave` |
+| E24 | 14 Mi zona | Quien mira su lugar cada día lo elige de nuevo cada vez (tres listas) | El lugar solo vivía en el enlace | Tres pasos por visita para la tarea más repetida | El último lugar se guarda en el navegador y «Volver a…» lo abre en un clic; no se abre solo («Elija…» lleva a propósito a la página sin lugar) y el tutorial no lo cambia | `test_the_daily_visitor_returns_to_their_place_in_one_click` |
+| E25 | 12 Memoria, 2 Ruta | Con el catálogo lento, quien pasaba de Memoria a Mi zona veía la barra volver a «#/memoria?area=20»; al recargar o copiar el enlace, Memoria. En CI, Mi zona llegó a mostrar el texto de Memoria | `mount` seguía tras `loadAll` y `abReady` aunque la vista ya no estuviera en pantalla, y `writeState` escribe la dirección sin mirar qué pestaña se ve | Dos dueños de la dirección: la vista que se fue y la que llegó | `after`, `mount` y `draw` se detienen si su raíz ya no está en el documento (`root.isConnected`) | `test_leaving_memoria_before_its_catalog_arrives_keeps_the_new_tab`: retiene `eventos.json`, pasa a Mi zona, lo suelta; falla con el código anterior. Noticias y Boletín escriben la dirección solo tras un clic de la persona en su propia vista: no se tocaron |
 
 ## Lo que se revisó y se deja así
 
@@ -470,9 +572,72 @@ enlace con filtros (`#/memoria?vista=cuencas&nivel=departamento`) quitaba `vista
 un enlace con filtros y sin vista es de antes de las vistas. Ahora `vista` queda en el enlace con la elegida
 (`test_adopting_a_memoria_view_from_a_filtered_link_keeps_showing_it`).
 
+## Simulación de uso (noviembre de 2026, segunda revisión)
+
+Se simularon con Playwright los recorridos de una persona sobre la publicación real del 30 de noviembre de 2026
+(artefacto `site` de la corrida diaria) con el código de la rama, y después de cada paso se recorrieron las 13
+pestañas para comprobar que dicen lo mismo. Quedaron como pruebas en `python/tests/test_flujos_usuario.py` (todas
+fallan con el código de `main`, salvo los dos casos de control sin publicación vieja, que fallan solo por el atributo
+nuevo `data-as-of`) y en `n8n/test/boletin.test.mjs`.
+
+| Paso | Qué hace la persona | Qué se comprueba en todas las pestañas | Hallazgo |
+|---|---|---|---|
+| Primera visita | Abre el sitio sin nada guardado y recorre las 13 pestañas | La misma publicación al pie; el mismo estado del ENFEN en Resumen, El Niño Costero y Boletín; el mismo ICEN en Resumen, El Niño Costero y Mi zona; sin errores en la consola | E22 |
+| Configuración | Tema oscuro, versión B del sitio, su lugar en Mi zona | El tema y la versión siguen en cada pestaña y al volver otro día | — |
+| Suscripción | Formulario → correo → «Confirmar» → preferencias (semanal) → baja | La clave sale de la dirección; al recargar no vuelve a pedir nada; la lista que lee n8n refleja cada paso | E23 |
+| Uso diario | Vuelve al día siguiente (+30 h) | Sin franja de antigüedad; su lugar a un clic | E24 |
+| Uso semanal y mensual | Vuelve a los 8 y a los 31 días y el sitio no se actualizó | La franja, el panel de vigencia y el Boletín dicen lo mismo | E20 |
+| Pantalla de turno | Deja la pestaña abierta de un día para otro | La antigüedad se recalcula; una publicación nueva se avisa con un botón | E21 |
+| Correo diario y semanal | (n8n) un lunes sin novedades, un martes con un aviso, una tarde con un cambio menor | El semanal sale el lunes y el resumen a su hora | E18 |
+| Gmail falla en uno | (n8n) 4 correos, falla el tercero | La hora siguiente solo el tercero; nadie lo recibe dos veces; la falla se avisa | E19 |
+
+Se dejan así, con su costo dicho:
+
+- **Dos ejecuciones de n8n a la vez** (una revisión que tarda más de una hora) leen el mismo estado y pueden mandar
+  dos veces; n8n no ofrece un bloqueo sobre los datos estáticos. Con menos de 500 correos por revisión no ocurre.
+- **Un cambio menor que llega después de la hora del resumen** espera al de mañana (antes salía en un «resumen» a
+  cualquier hora). Los importantes siguen saliendo al momento.
+- **Si llega una edición nueva mientras un envío parcial se reintenta**, quien ya recibió el correo anterior recibe
+  uno que junta los dos, con los cambios del primero otra vez (una vez, no cada hora).
+- **Tras 3 revisiones fallidas (3 horas) un correo se da por perdido** para no detener a los demás. Si Gmail agotó su
+  cupo diario, esos destinatarios no reciben esa edición (queda en `dead`, y el «Error workflow» avisó cada hora).
+- **El último lugar de Mi zona se guarda en el navegador.** En una computadora compartida lo ve quien venga después;
+  «Olvidarlo» lo borra. No se manda a ningún servidor.
+- **La pestaña abierta pregunta por `dashboard.json` cada 15 minutos** mientras se ve (con ETag: sin publicación nueva,
+  el servidor contesta 304 sin cuerpo).
+
+## Cuatro revisiones adversarias de la segunda revisión
+
+1. **Estados nuevos que crea el arreglo.** ✔ El reemplazo que puso `onError: continueRegularOutput` en el Gmail del
+   boletín lo puso también en el del correo de confirmación: si Gmail fallaba, el flujo seguía hasta «Responder» y el
+   sitio decía «le llegó un correo» sin que saliera nada. Se quitó, y una prueba lo cuida. ✔ «Mi zona» guardaba como
+   «su lugar» el de ejemplo del tutorial (Lima): no se guarda con el tutorial abierto. Sin otro hallazgo en
+   `dropToken` (las preferencias conservan su clave a propósito) ni en `checkPublication` (con la pestaña oculta no
+   pregunta; la franja de antigüedad se calla cuando hay una publicación nueva, que es la que importa).
+2. **Carreras y orden de eventos.** ✔ La primera versión de «Guardar estado» lanzaba el error después de anotar la
+   bandeja, contando con que n8n guarda los datos estáticos aunque la ejecución falle. Con n8n 2.44.4 de verdad, un
+   nodo Code que lanza un error pierde lo que escribió; lo escrito por un nodo anterior sí se guarda. El error pasó a
+   «Avisar fallas» y `e2e-boletin.sh` exporta el flujo para comprobar que la bandeja quedó. Dos pedidos de
+   suscripción a la vez: el INSERT que no hace nada y el tope sumado en SQL (E17). `visibilitychange` y el intervalo a
+   la vez: `checkedAt` se fija antes de esperar la red, así que el segundo no pregunta.
+3. **Efectos en las partes integradas.** `cleanFreq` devuelve `null` con una frecuencia desconocida: sus dos usos
+   (suscribir, preferencias) responden 422; el formulario solo manda las cuatro válidas. La limpieza en la lista agrega
+   dos DELETE por hora (D1 cuenta como escritas solo las filas borradas). `dev-server.mjs` cambió su despacho de rutas
+   (lo usan la consola y la analítica: sus pruebas de navegador pasan). El panel de vigencia se partió en
+   `freshSummary` con el mismo texto cuando la publicación es reciente. La revisión de la pestaña abierta usa la
+   dirección fija de `dashboard.json` con `no-cache` (ETag de Cloudflare Pages, `max-age=0, must-revalidate`), no la
+   del arranque, que cambia en cada pedido y no aprovecha el 304.
+4. **Pruebas que no prueban.** ✔ La primera prueba de E16 pasaba también con el código viejo (ponía la fecha a mano
+   y no corría la limpieza que borraba la fila): ahora corre la limpieza de verdad y falla sin el arreglo. ✔ La
+   prueba de la bandeja suponía que n8n guarda los datos de un nodo que falla; la reemplazó la comprobación con n8n de
+   verdad. Las demás se corrieron contra `main` y fallan (E14, E15, E17, E18, E19, E20, E21, E22, E23, E24).
+
 ## Mantener esto al día
 
-Al agregar una vista, un parámetro del enlace, un temporizador o una clave de `localStorage`, ubíquelo en el
-inventario y pregunte: ¿qué pasa si la vista se vuelve a pintar sin cambiar de ruta? ¿Si llega un enlace con otro
-valor? ¿Si la red falla una vez? ¿Si el tutorial lo pulsa? Las pruebas de `python/tests/test_maquinas_estado.py`
-reproducen esos casos y sirven de modelo.
+Al agregar una vista, un parámetro del enlace, un temporizador, una clave de `localStorage`, una tabla de D1 o un dato
+estático de n8n, ubíquelo en el inventario y pregunte: ¿qué pasa si la vista se vuelve a pintar sin cambiar de
+ruta? ¿Si llega un enlace con otro valor? ¿Si la red falla una vez? ¿Si el tutorial lo pulsa? ¿Si la persona vuelve
+mañana, en una semana o en un mes, o deja la pestaña abierta? ¿Si dos pedidos llegan a la vez, o el segundo repite
+el primero? ¿Qué pasa en un período (día, semana) en que no hay nada nuevo? Las pruebas de
+`python/tests/test_maquinas_estado.py` y `python/tests/test_flujos_usuario.py` reproducen esos casos y sirven de
+modelo.
