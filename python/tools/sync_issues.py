@@ -16,6 +16,14 @@ código). Por cada huella:
   aparecer con el issue aún abierto, se comenta (editar el cuerpo no le
   avisa a nadie) y esa corrida el cuerpo lleva la marca ``enso-again``.
 
+Una incidencia revisada se reconoce cerrando su issue como «no planeado» (*Close as not planned*): mientras
+el detalle sea el mismo (marca oculta ``enso-msg``, el sha256 de los mensajes), la corrida no abre otro y solo
+anota en el cuerpo del cerrado cuántas veces la vio. Si el detalle cambia (otros valores, otra cantidad de
+avisos), el mismo issue se reabre con un comentario que muestra el detalle nuevo. Un issue cerrado como
+«completado» no reconoce nada: si la incidencia vuelve, se abre uno nuevo, como siempre. Así un aviso
+conocido y explicado (la errata del ICEN del informe del ENFEN, #116) deja de pedir atención cada día sin
+que una incidencia distinta con el mismo código quede callada.
+
 Con ``--dry-run`` solo lee los issues abiertos e imprime lo que haría.
 
 Uso (en GitHub Actions):
@@ -26,6 +34,7 @@ Uso (en GitHub Actions):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -50,6 +59,7 @@ FP_RE = re.compile(r"<!-- enso-fp:([0-9a-f]+) -->")
 COUNT_RE = re.compile(r"<!-- enso-count:(\d+) -->")
 CODE_RE = re.compile(r"\*\*Código:\*\* `([^`]+)`")
 GONE = "<!-- enso-gone -->"
+MSG_RE = re.compile(r"<!-- enso-msg:([0-9a-f]+) -->")
 AGAIN_RE = re.compile(r"\n?<!-- enso-again:[^ ]* -->")
 
 
@@ -60,6 +70,11 @@ def relevant(events: list[dict]) -> dict[str, list[dict]]:
             continue
         out.setdefault(e["fingerprint"], []).append(e)
     return out
+
+
+def msg_hash(evs: list[dict]) -> str:
+    """Huella del detalle (los mensajes que muestra el issue): cambia si cambian los valores o lo afectado."""
+    return hashlib.sha256("\n".join(sorted(x["message"] for x in evs[:5])).encode("utf-8")).hexdigest()[:16]
 
 
 def body_for(fp: str, evs: list[dict], pub: str, run_url: str, count: int, first_seen: str, again: bool = False) -> str:
@@ -83,6 +98,7 @@ def body_for(fp: str, evs: list[dict], pub: str, run_url: str, count: int, first
         f"<!-- enso-fp:{fp} -->",
         f"<!-- enso-count:{count} -->",
         f"<!-- enso-first:{first_seen} -->",
+        f"<!-- enso-msg:{msg_hash(evs)} -->",
         f"<!-- enso-again:{pub} -->" if again else None,
     ]
     return "\n".join(l for l in lines if l is not None)
@@ -109,13 +125,22 @@ class GitHub:
                                               "description": "Incidencia detectada por la actualización diaria de datos"})
 
     def open_issues(self) -> list[dict]:
-        out, page = [], 1
-        while True:
-            batch = self.req("GET", "/issues", params={"labels": LABEL, "state": "open", "per_page": 100, "page": page})
+        return self._issues("open")
+
+    def acknowledged(self) -> list[dict]:
+        """Issues de la etiqueta cerrados como «no planeado»: incidencias que una persona revisó y reconoció
+        (los 500 cerrados más recientes; uno más viejo se reabre como nuevo, que es el lado ruidoso)."""
+        return [i for i in self._issues("closed", pages=5) if i.get("state_reason") == "not_planned"]
+
+    def _issues(self, state: str, pages: int = 100) -> list[dict]:
+        out = []
+        for page in range(1, pages + 1):
+            batch = self.req("GET", "/issues", params={"labels": LABEL, "state": state, "per_page": 100, "page": page,
+                                                       "sort": "updated", "direction": "desc"})
             out += [i for i in batch if "pull_request" not in i]
             if len(batch) < 100:
-                return out
-            page += 1
+                break
+        return out
 
 
 def code_of(issue: dict) -> str:
@@ -135,7 +160,8 @@ def sync(gh: GitHub, report: dict, run_url: str, dry: bool = False) -> dict:
     created = updated = closed = noted = again = 0
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     plan = print if dry else (lambda *a: None)
-    for fp, evs in groups.items():
+    ack = _handle_acknowledged(gh, groups, existing, pub, run_url, plan, dry)
+    for fp, evs in _without(groups, ack["handled"]).items():
         e = evs[0]
         title = f"[datos] {e['source']}: {e['code']}"
         if fp in existing:
@@ -190,7 +216,61 @@ def sync(gh: GitHub, report: dict, run_url: str, dry: bool = False) -> dict:
                    json={"body": f"La incidencia ya no apareció en la publicación `{pub}`. Se cierra automáticamente.\n\n{run_url}"})
             gh.req("PATCH", f"/issues/{n}", json={"state": "closed", "state_reason": "completed"})
         closed += 1
-    return {"created": created, "updated": updated, "closed": closed, "noted": noted, "again": again}
+    return {"created": created, "updated": updated, "closed": closed, "noted": noted, "again": again,
+            "acknowledged": ack["acknowledged"], "reopened": ack["reopened"]}
+
+
+def _without(groups: dict, handled: set) -> dict:
+    return {fp: evs for fp, evs in groups.items() if fp not in handled}
+
+
+def _handle_acknowledged(gh, groups: dict, existing: dict, pub: str, run_url: str, plan, dry: bool) -> dict:
+    """Las incidencias sin issue abierto cuyo issue se cerró como reconocido: se anotan o se reabren
+    (``_still_acknowledged``) y el resto de ``sync`` no las toca (``handled``)."""
+    out = {"handled": set(), "acknowledged": 0, "reopened": 0}
+    new = [fp for fp in groups if fp not in existing]
+    acked = _acknowledged(gh) if new else {}
+    for fp in (fp for fp in new if fp in acked):
+        same = _still_acknowledged(gh, acked[fp], groups[fp], pub, run_url, plan, dry)
+        out["handled"].add(fp)
+        out["acknowledged" if same else "reopened"] += 1
+    return out
+
+
+def _acknowledged(gh) -> dict[str, dict]:
+    """Huella → issue cerrado como «no planeado» más reciente (el primero de la lista, ordenada por actualización)."""
+    out: dict[str, dict] = {}
+    for i in gh.acknowledged():
+        m = FP_RE.search(i.get("body") or "")
+        if m and m.group(1) not in out:
+            out[m.group(1)] = i
+    return out
+
+
+def _still_acknowledged(gh, issue: dict, evs: list[dict], pub: str, run_url: str, plan, dry: bool) -> bool:
+    """Una incidencia reconocida que sigue igual: solo se anota en el cuerpo del issue cerrado (no avisa a nadie).
+    Si el detalle cambió, se reabre el mismo issue con el detalle nuevo en un comentario (que sí avisa)."""
+    n, body0 = issue["number"], issue.get("body") or ""
+    m = MSG_RE.search(body0)
+    cm = COUNT_RE.search(body0)
+    first = re.search(r"<!-- enso-first:([^ ]+) -->", body0)
+    count = (int(cm.group(1)) if cm else 1) + 1
+    body = body_for(FP_RE.search(body0).group(1), evs, pub, run_url, count,
+                    first.group(1) if first else datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+    if m and m.group(1) == msg_hash(evs):
+        plan(f"anotar #{n} {issue.get('title')} (reconocida, sin cambios)")
+        if not dry:
+            gh.req("PATCH", f"/issues/{n}", json={"body": body})
+        return True
+    plan(f"reabrir #{n} {issue.get('title')} (reconocida, pero el detalle cambió)")
+    if not dry:
+        gh.req("POST", f"/issues/{n}/comments", json={"body": "\n".join([
+            "Esta incidencia se había cerrado como reconocida, pero el detalle cambió en la publicación "
+            f"`{pub}`:", "", *[f"> {x['message']}" for x in evs[:5]], "",
+            "Se reabre: revise si lo nuevo sigue explicado por lo que se reconoció. Si sí, vuelva a cerrarla como "
+            "«no planeado».", run_url]).strip()})
+        gh.req("PATCH", f"/issues/{n}", json={"state": "open", "body": body})
+    return False
 
 
 def main(argv=None) -> int:

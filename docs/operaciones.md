@@ -74,6 +74,15 @@ El trabajo `incidents` las convierte en issues con la etiqueta
   valores. Si el cambio vuelve a aparecer con el issue abierto, se agrega
   un comentario «volvió a detectarse» (editar el cuerpo no le avisa a nadie)
   y sale en el correo como incidencia que se repite.
+- **Reconocer una incidencia revisada**: cierre su issue como «no planeado»
+  (*Close as not planned*). Mientras el detalle sea el mismo (el cuerpo
+  guarda su huella, `enso-msg`), la corrida no abre otro issue: solo anota
+  el contador en el cerrado, sin avisar a nadie. Si el detalle cambia
+  (otros valores, otros avisos afectados), reabre ese mismo issue con un
+  comentario que muestra lo nuevo. Cerrar como «completado» no reconoce
+  nada: si vuelve, se abre un issue nuevo. Útil para avisos conocidos y
+  explicados, como la errata del ICEN de septiembre en el informe del ENFEN
+  (#116), que de otro modo sigue abierto cada día.
 - Solo las corridas de `main` sincronizan issues, abren «La actualización
   diaria falló», mandan el correo y despliegan. Una corrida de
   `observatory.yml` lanzada en otra rama (a mano o por `enso-refresh` con
