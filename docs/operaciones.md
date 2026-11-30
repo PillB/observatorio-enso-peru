@@ -137,11 +137,13 @@ código que registra el pipeline esté en esta tabla. `archive-channel`,
 | `news-history-restored` | Esta corrida le agregó al histórico publicado notas de la copia de `data-archive` que no tenía (una corrida anterior no llegó a desplegar o lo publicó incompleto), o aceptó como está un histórico `restarted` porque `data-archive` no tiene copia | Ninguna: se resolvió sola |
 | `news-reader-restored` | Informativa: notas de feeds que se leen una vez al día que vienen de su última lectura (guardada en la caché de Actions), porque la corrida que las leyó no llegó a publicar | Ninguna |
 | `feeds-reader-unknown` | Los feeds que se leen una vez al día no se pidieron: no había estado guardado (la caché de Actions no se leyó) y la publicación anterior no bastaba (el sitio no respondió, o una corrida que no llegó a publicar pudo haberlos pedido), así que no se sabía cuándo se pidieron por última vez. Esa corrida cuenta como su pedido: se vuelven a pedir 20 h después | Ninguna si es aislada; si se repite, revisar el sitio y el paso «Restore the reader-feed state» |
-| `news-history-large` | `news/items.jsonl` pasa de 20 MiB; Cloudflare Pages no sirve archivos de más de 25 MiB | Dividir el histórico (por ejemplo, un archivo por mes) antes de que llegue al límite |
+| `site-file-large` | Un archivo de la publicación pesa 20 MiB o más (el mensaje dice cuál); Cloudflare Pages no sirve archivos de más de 25 MiB y uno así hace fallar el despliegue entero | Si es una parte de `news/partes/`, bajar `partes.BUDGET`; si es otro archivo, publicarlo en partes (`python/enso/partes.py`, `SEGMENTED`) antes de que llegue a 25 MiB |
+| `site-file-too-large` | Error: un archivo de la publicación pasa de 25 MiB. `validate_publication` detiene la publicación (el sitio sigue con la anterior) en vez de dejar que falle el despliegue sin decir por qué | Lo mismo que `site-file-large`, ya |
 | `relay-token-expiring` | El token de GitHub de un recolector vence en menos de 21 días: el del Perú (fuente `relay-peru`) o la credencial de n8n (`relay-n8n`). Ambos anotan su vencimiento en `collector.token_expires_at` | Perú: crear un token nuevo y ejecutar INSTALAR en el equipo con ese token ([servidor-peru](servidor-peru.md#1-token-de-github)). n8n: crear otro token y actualizar la credencial «GitHub ENSO (n8n)» ([n8n](n8n.md), pasos 2 y 3) |
 | `relay-kit-outdated` | El kit del recolector del Perú es anterior a lo que el sitio necesita (su `contract` es menor que `MIN_COLLECTOR_CONTRACT`): sigue subiendo copias, pero sin lo nuevo | Ejecutar `otras-acciones/ACTUALIZAR` en el equipo del recolector ([servidor-peru](servidor-peru.md#mantenimiento)) |
 | `senamhi-avisos-unread` | La copia del Perú no trae la tabla de avisos del SENAMHI (`?p=aviso-meteorologico`) o no tiene filas legibles: los avisos del SENAMHI de Telegram y del COEN quedan «sin nivel» en el mapa | Ver esa URL en `logs/recolector.log` del equipo; si respondió y no se lee, ajustar `python/enso/senamhi_avisos.py` |
 | `senamhi-avisos-stale` | La tabla de avisos del SENAMHI que da el nivel tiene más de 36 h (la última noche no se pudo bajar) | Normalmente es temporal; los avisos emitidos después quedan sin nivel hasta la próxima copia |
+| `senamhi-avisos-partial` | La tabla de avisos del SENAMHI se leyó, pero algunas filas no: una etiqueta de nivel que no está en la escala conocida (AMARILLO, NARANJA, ROJO; «NIVEL 1» es «sin aviso») o filas con campos ilegibles. Esos avisos quedan «sin nivel» sin que la tabla entera falle | Comparar la escala de la página (`AVMET_NIVELES` en la forma de noviembre de 2026, la columna «Nivel» en la anterior) con `LEVEL_NAME` y `NO_WARNING` de `python/enso/senamhi_avisos.py`; ver `docs/niveles-de-aviso.md` |
 | `alert-level-unread` | Un aviso de una fuente que sí asigna niveles (capas del SENAMHI, CENVUL, PTWC, boletines de tsunami de la DHN) llegó sin nivel leído, o un aviso que cita su número sigue sin nivel 48 h después (PDF del COEN o tabla del SENAMHI) | El campo o el vocabulario del nivel cambió: comparar la respuesta archivada con `enso/severity.py` (`SCALES`, `_SEVERITY_BY_FEED`) y seguir [niveles-de-aviso.md](niveles-de-aviso.md). En el mapa el aviso figura «Nivel no leído», nunca como verde |
 | `alert-level-norule` | Una fuente de peligros nueva no tiene regla de niveles en `severity.level_status` | Decidir si la institución asigna niveles (y leerlos) o por qué no (`no-aplica`, `sin-escala`…) y agregar la regla con su prueba |
 | `alert-level-conflict` | El PDF del COEN y la capa del SENAMHI dan otro umbral al mismo aviso hidrológico | El mapa usa el del PDF y la ficha marca «≠» con el otro; revisar cuál es el vigente (el aviso pudo actualizarse entre una y otra) |
@@ -252,6 +254,20 @@ el código no los usa y recorre los mensajes del propio GRIB.
   de archivos y `sources/news` (copia parcial: la rama crece cada día) y no
   sube un commit que borre archivos. Para mirar la rama entera:
   `git fetch origin data-archive && git switch data-archive`.
+- **El histórico de noticias, en partes.** `news/items.jsonl`, `news/items.csv` y
+  `news/eventos-noticias.csv` crecen cada día (el histórico, ~0,5 MiB por día: 20,6 MiB el
+  30 de noviembre de 2026) y Cloudflare Pages no sirve un archivo de más de 25 MiB: un
+  despliegue con uno así falla entero. Se publican en partes de hasta 10 MiB
+  (`news/partes/items-001.jsonl`, …; un CSV repite su encabezado en cada parte) con un
+  índice, `news/partes.json`, que da el tamaño, las líneas y el sha256 de cada una. Solo la
+  última parte crece; las cerradas no cambian. Las URL de siempre siguen sirviendo el archivo
+  entero: una función de Pages (`functions/data/news/*.js`) une las partes al vuelo, y corta
+  la respuesta con error si una falta o no coincide con el índice. Para reunirlas a mano
+  (copia local o bajada del sitio): `python -m enso.partes <carpeta data/> news/items.jsonl`.
+  La corrida siguiente lee la publicación anterior por el índice; si una parte no coincide, el
+  histórico se da por no leído (`news-history-missing`, con el motivo) y se rehace con la copia
+  de `data-archive`, nunca con un histórico más corto. Con `DEPLOY_TARGET=github-pages` no hay
+  funciones: ahí solo existen las partes.
 - **Quitar una nota del histórico de noticias** (p. ej. a pedido de un
   medio): hoy no se puede sin tocar el código. El histórico publicado es de
   solo anexar y su copia en `data-archive` (`sources/news/items.jsonl.gz`)

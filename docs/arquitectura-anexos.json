@@ -2755,9 +2755,9 @@
     },
     {
      "if_es": "El histórico crece demasiado",
-     "then_es": "Aviso news-history-large a los 20 MiB (Cloudflare sirve hasta 25 MiB por archivo); la copia comprimida deja de crecer, con aviso, antes de 90 MiB.",
+     "then_es": "El histórico se publica en partes de hasta 10 MiB (enso/partes.py) y site-file-large avisa de cualquier archivo desde 20 MiB (Cloudflare sirve hasta 25 MiB); la copia comprimida deja de crecer, con aviso, antes de 90 MiB.",
      "if_en": "The history grows too large",
-     "then_en": "news-history-large warning at 20 MiB (Cloudflare serves up to 25 MiB per file); the compressed copy stops growing, with a warning, before 90 MiB."
+     "then_en": "The history is published in parts of up to 10 MiB (enso/partes.py) and site-file-large warns about any file from 20 MiB (Cloudflare serves up to 25 MiB); the compressed copy stops growing, with a warning, before 90 MiB."
     }
    ]
   },

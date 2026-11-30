@@ -40,6 +40,7 @@ from typing import Any, Callable, Optional
 from .feeds import FormatChanged, Parsed
 from .feeds import cpc, godas, gobpe_enfen, imarpe_repo, peru
 from . import archive
+from . import partes
 from . import drift
 from . import manual
 from . import reports
@@ -374,6 +375,11 @@ class Acquired:
         return not self.previous_url or self.previous_url == self.url
 
 
+def _cache_bust(binary: bool, bust: bool) -> Optional[dict]:
+    """``?t=`` para saltar la caché del CDN: siempre en texto; en bytes, solo si se pide (``bust``)."""
+    return {"t": int(time.time())} if bust or not binary else None
+
+
 class PreviousPublication:
     """Lee los artefactos de la publicación anterior (en vivo o local).
 
@@ -395,6 +401,8 @@ class PreviousPublication:
         self.fetcher = fetcher
         self._cache: dict[str, Any] = {}
         self.state: dict[str, str] = {}
+        #: Por qué un archivo en partes no se pudo reunir (para el mensaje de la incidencia).
+        self.problems: dict[str, str] = {}
         self._down_at: Optional[float] = None
 
     @property
@@ -402,11 +410,12 @@ class PreviousPublication:
         """El sitio se da por caído para lo que se arrastra (ver DOWN_S)."""
         return self._down_at is not None and time.monotonic() - self._down_at < self.DOWN_S
 
-    def _read(self, name: str, tries: int, backoff: float, binary: bool, carry: bool = False):
+    def _read(self, name: str, tries: int, backoff: float, binary: bool, carry: bool = False, bust: bool = False):
         """Lee ``name``; reintenta si el servidor falla o no responde (no si el archivo no existe).
 
         Solo lo arrastrado (``carry``) mira y cambia si el sitio está caído; lo demás (p. ej. el histórico de
-        noticias) se pide siempre con sus intentos y no cuenta."""
+        noticias) se pide siempre con sus intentos y no cuenta. ``bust``: en bytes, igual se salta la caché (las
+        partes de ``enso.partes``, cuya última cambia cada día con el mismo nombre)."""
         if not self.base or (self.base.startswith("http") and self.fetcher is None):
             return None
         self.state[name] = "unreachable"
@@ -416,7 +425,7 @@ class PreviousPublication:
             try:
                 if self.base.startswith("http"):
                     # El sitio publicado es el del propio observatorio: sus redirecciones se siguen sin más.
-                    r = self.fetcher.client.get(f"{self.base}/{name}", params=None if binary else {"t": int(time.time())},
+                    r = self.fetcher.client.get(f"{self.base}/{name}", params=_cache_bust(binary, bust),
                                                 follow_redirects=True)
                     if r.status_code >= 500 or r.status_code == 429:
                         continue
@@ -442,12 +451,37 @@ class PreviousPublication:
     def get_text(self, name: str, tries: int = 1) -> Optional[str]:
         """Archivo de texto de la publicación anterior (p. ej. el histórico de noticias).
 
-        Con ``tries`` > 1 se reintenta si el servidor falla o no responde (no si el archivo no existe)."""
+        Con ``tries`` > 1 se reintenta si el servidor falla o no responde (no si el archivo no existe). Los de
+        ``partes.SEGMENTED`` se reúnen desde sus partes (``_joined``)."""
+        if name in partes.SEGMENTED:
+            return self._joined(name, tries)
         return self._read(name, tries, 5.0, binary=False)
 
     def get_bytes(self, name: str) -> Optional[bytes]:
         """Archivo binario arrastrado de la publicación anterior (p. ej. una copia archivada), con TRIES intentos."""
+        if name in partes.SEGMENTED:
+            text = self._joined(name, self.TRIES)
+            return None if text is None else text.encode("utf-8")
         return self._read(name, self.TRIES, self.BACKOFF_S, binary=True, carry=True)
+
+    def _joined(self, name: str, tries: int) -> Optional[str]:
+        """Un archivo publicado en partes: el índice ``partes.INDEX`` y cada parte, comprobada contra él. Sin índice
+        (404: una publicación de antes de las partes) se lee el archivo entero. Si el índice o una parte no se puede
+        leer, ``state[name]`` queda «unreachable»: el que llama no lo toma por un histórico vacío o más corto."""
+        index = self.get(partes.INDEX, tries=tries)
+        if self.state.get(partes.INDEX) == "missing":
+            return self._read(name, tries, 5.0, binary=False)
+        if not isinstance(index, dict):
+            self.state[name] = "unreachable"
+            return None
+        if name not in (index.get("files") or {}):
+            self.state[name] = "missing"
+            return None
+        text, why = partes.join(index, name, lambda path: self._read(path, tries, 5.0, binary=True, bust=True))
+        self.state[name] = "ok" if text is not None else "unreachable"
+        if why:
+            self.problems[name] = why
+        return text
 
     def get(self, name: str, tries: int = 1, carry: bool = False) -> Optional[Any]:
         """JSON de la publicación anterior (o None); ``state[name]`` dice por qué falta.
@@ -1657,18 +1691,22 @@ def write_publication(out: Path, acquired: dict[str, Acquired], b: Builder, offi
             (tmp / "geo").mkdir(exist_ok=True)
             for name, val in news["geo"].items():
                 dump(f"geo/{name}.json", val)
-        (tmp / "news" / "items.jsonl").write_text(news["jsonl"], encoding="utf-8")
-        (tmp / "news" / "items.csv").write_text(news["csv"], encoding="utf-8")
         team_csv = _team_news_csv(news.get("items") or [], acquired.get("igp-icen"), log)
+        grown = {"news/items.jsonl": news["jsonl"], "news/items.csv": news["csv"]}
         if team_csv:
-            (tmp / "news" / "eventos-noticias.csv").write_text(team_csv, encoding="utf-8")
+            grown["news/eventos-noticias.csv"] = team_csv
+        dump(partes.INDEX, partes.write(tmp, grown))
         news_dash = (news["feeds"], news["clusters"])
     elif previous is not None:
         # Corrida sin noticias (su lectura falló, o --offline/--only): se sirven las de la publicación
         # anterior, para que la siguiente encuentre el histórico (y las correcciones de lugar de la consola,
         # geo/overrides.json, que se usan si la consola no responde) y no los dé por perdidos.
         carried: dict[str, dict] = {}
-        for name in ("news/feeds.json", "news/clusters.json", "news/items.jsonl", "news/items.csv", "news/eventos-noticias.csv", "news/documentos.json",
+        grown = _carry_grown(previous, aw, now)
+        if grown:
+            (tmp / "news").mkdir(exist_ok=True)
+            dump(partes.INDEX, partes.write(tmp, grown))
+        for name in ("news/feeds.json", "news/clusters.json", "news/documentos.json",
                      "geo/items.json", "geo/overrides.json", "geo/quality.json", "geo/ubigeo.json"):
             body = previous.get_bytes(name)
             if not body:
@@ -1695,11 +1733,6 @@ def write_publication(out: Path, acquired: dict[str, Acquired], b: Builder, offi
                 dump(name, carried[name])  # con el publicationId de esta publicación
             else:
                 (tmp / name).write_bytes(body)
-            if name == "news/items.jsonl":
-                # Las páginas de cada día del archivo de noticias, a las que enlazan los grupos.
-                from .news import FEED_BY_ID, read_jsonl
-                archive.write_news_days(aw, read_jsonl(body.decode("utf-8", errors="replace")), FEED_BY_ID, {},
-                                        set(), now.date())
         if "news/feeds.json" in carried and "news/clusters.json" in carried:
             news_dash = (carried["news/feeds.json"], carried["news/clusters.json"])
     if news_dash is not None:
@@ -1758,6 +1791,7 @@ def write_publication(out: Path, acquired: dict[str, Acquired], b: Builder, offi
                     f"{' (aviso inmediato)' if bol['alert'] else ''}.")
     except Exception as exc:  # noqa: BLE001
         log.add("error", "boletin", "build", "boletin-exception", f"{type(exc).__name__}: {exc}"[:300])
+    size_events(tmp, log)
     events = [e.as_dict() for e in log.events]  # con lo que registró el boletín
     dump("run-report.json", {"events": events, "worst": log.worst(),
                              "counts": {s: sum(1 for e in events if e["severity"] == s) for s in ("info", "warning", "error", "critical")}})
@@ -1818,8 +1852,46 @@ def _third_party(rel: Path) -> bool:
     return rel.parts[0] == archive.ROOT and rel.as_posix() != f"{archive.ROOT}/index.json"
 
 
+def _carry_grown(previous: "PreviousPublication", aw, now: datetime) -> dict[str, str]:
+    """Los archivos en partes de la publicación anterior (``partes.SEGMENTED``), reunidos para volver a partirlos
+    con esta publicación. Uno que no se pueda reunir entero no se publica: mejor que falte (la corrida siguiente lo
+    rehace desde data-archive, ``news-history-missing``) que publicar un histórico más corto."""
+    out = {}
+    for name in partes.SEGMENTED:
+        text = previous.get_text(name, tries=previous.TRIES)
+        if text:
+            out[name] = text
+    if "news/items.jsonl" in out:
+        # Las páginas de cada día del archivo de noticias, a las que enlazan los grupos.
+        from .news import FEED_BY_ID, read_jsonl
+        archive.write_news_days(aw, read_jsonl(out["news/items.jsonl"]), FEED_BY_ID, {}, set(), now.date())
+    return out
+
+
+def size_events(d: Path, log: EventLog) -> None:
+    """Un archivo publicado de ``partes.WARN`` o más avisa; de ``partes.LIMIT`` o más, Cloudflare Pages no lo sirve
+    y el despliegue entero fallaría (``validate_publication`` lo detiene antes, con este mensaje)."""
+    for rel, size in partes.oversized(d):
+        over = size >= partes.LIMIT
+        log.add("error" if over else "warning", "site", "publish", "site-file-too-large" if over else "site-file-large",
+                f"{rel} pesa {size / 2**20:.1f} MiB; Cloudflare Pages no sirve archivos de más de "
+                f"{partes.LIMIT // 2**20} MiB y un archivo así hace fallar el despliegue entero. Qué hacer: "
+                + ("bajar partes.BUDGET" if rel.startswith("news/partes/") else
+                   "publicarlo en partes (enso/partes.py, SEGMENTED)")
+                + "; ver docs/operaciones.md.")
+
+
+def _check_sizes(d: Path) -> None:
+    too_big = partes.oversized(d, partes.LIMIT)
+    if too_big:
+        raise RuntimeError("archivos de más de 25 MiB, que Cloudflare Pages no sirve: "
+                           + ", ".join(f"{r} ({s / 2**20:.1f} MiB)" for r, s in too_big))
+
+
 def validate_publication(d: Path, pub_id: str) -> None:
-    """Coherencia: todos los JSON comparten publicationId; series sin duplicados."""
+    """Coherencia: todos los JSON comparten publicationId; series sin duplicados; ningún archivo de más de lo que
+    Cloudflare Pages sirve (el despliegue fallaría entero y el sitio quedaría con la publicación anterior)."""
+    _check_sizes(d)
     for p in d.rglob("*.json"):
         if p.name == "manifest.json" or _third_party(p.relative_to(d)):
             continue
@@ -2097,8 +2169,6 @@ READER_KEEP_DAYS = 14
 #: Margen sobre READER_MIN_HOURS: los feeds se piden hasta 26 min (límite del paso del pipeline) después de
 #: la hora que anota su estado, que es la de inicio de la corrida.
 READER_SLACK_HOURS = 0.5
-#: Aviso antes de que news/items.jsonl llegue al límite de 25 MiB por archivo de Cloudflare Pages.
-NEWS_HISTORY_WARN_BYTES = 20 * 2**20
 
 
 def read_reader_state(path: Optional[Path]) -> dict:
@@ -2545,6 +2615,8 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
     # Histórico. «complete»: lo que se publica es el histórico entero, y solo entonces reemplaza la copia
     # de data-archive. Un sitio caído (5xx, sin respuesta) no es una primera publicación (404).
     items_state = previous.state.get("news/items.jsonl", "missing")
+    # Por qué no se pudo leer: el sitio no respondió, o una de sus partes faltaba o no coincidía con el índice.
+    unread = previous.problems.get("news/items.jsonl") or "el sitio no respondió"
     feeds_state = previous.state.get("news/feeds.json", "missing")
     had = (prev_feeds.get("history") or {}).get("items")
     # «restarted»: una corrida anterior publicó un histórico incompleto. Si feeds.json no se pudo leer no
@@ -2586,13 +2658,13 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
         prev_text = backup_text
         log.add("warning", "news", "fetch", "news-history-missing",
                 f"No se pudo leer el histórico de noticias de la publicación anterior{was} "
-                f"({'no existe' if items_state == 'missing' else 'el sitio no respondió'}); se rehízo con la copia "
+                f"({'no existe' if items_state == 'missing' else unread}); se rehízo con la copia "
                 f"de la rama data-archive ({prev_text.count(chr(10))} notas).")
     elif items_state == "missing" and not had and feeds_state != "unreachable" and backup in ("absent", None):
         pass  # primera publicación: no hay histórico en ninguna parte
     else:
         complete = False
-        why = "no existe en el sitio" if items_state == "missing" else "el sitio no respondió"
+        why = "no existe en el sitio" if items_state == "missing" else unread
         copy = {"absent": "data-archive no tiene copia", "unavailable": "no se pudo bajar la copia de data-archive",
                 None: "no se indicó la copia de data-archive"}[backup]
         log.add("error", "news", "fetch", "news-history-missing",
@@ -2614,11 +2686,6 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
         prev_text += "\n"
     jsonl = prev_text + "".join(json.dumps(i, ensure_ascii=False, separators=(",", ":")) + "\n" for i in added)
     items = history + added
-    size = len(jsonl.encode("utf-8"))
-    if size > NEWS_HISTORY_WARN_BYTES:
-        log.add("warning", "news", "publish", "news-history-large",
-                f"El histórico de noticias publicado pesa {size / 2**20:.1f} MiB; Cloudflare Pages no sirve archivos "
-                f"de más de 25 MiB: hay que dividirlo (docs/operaciones.md).")
     # Del aviso a su documento: el PDF que enlaza cada publicación del COEN dice los departamentos, provincias o
     # distritos expuestos, la vigencia y el texto del aviso (``documentos``). Lo leído se publica y la corrida
     # siguiente no lo vuelve a pedir; se aplica en memoria, también a notas que el histórico ya tenía.

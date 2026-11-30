@@ -613,20 +613,13 @@ def test_history_takes_the_notes_of_a_run_that_did_not_publish(tmp_path, monkeyp
                for e in log.events)
 
 
-def test_large_history_warns_before_the_hosting_limit(tmp_path, monkeypatch):
-    fetcher = _one_feed(monkeypatch)
-    monkeypatch.setattr(obs, "NEWS_HISTORY_WARN_BYTES", 500)
-    site = _history_site(tmp_path, _notes("pub", 10))
-    log = obs.EventLog()
-    obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log, NOW, None)
-    assert any(e.code == "news-history-large" and "25 MiB" in e.message for e in log.events)
-
-
 def test_previous_history_is_retried_on_server_errors(monkeypatch):
     monkeypatch.setattr(obs.time, "sleep", lambda s: None)
     calls = []
 
     def net(req):
+        if req.url.path.endswith("/news/partes.json"):
+            return httpx.Response(404)  # una publicación de antes de las partes (enso.partes): el archivo entero
         calls.append(req.url.path)
         if req.url.path.endswith("missing.jsonl"):
             return httpx.Response(404)
@@ -754,7 +747,8 @@ def test_a_failed_read_that_is_not_carried_does_not_cut_the_retries(monkeypatch)
     calls = []
     script = {"imarpe-bsobp.json": ["timeout"], "manual-needed.json": ["timeout"],
               "news/feeds.json": ["503", "200"], "archive/sources/enfen-comunicados/c.pdf": ["503", "200"],
-              "sources/x.json": ["timeout"] * 3, "news/items.jsonl": ["timeout", "200"]}
+              "sources/x.json": ["timeout"] * 3, "news/items.jsonl": ["timeout", "200"],
+              "news/partes.json": ["404"]}  # sin índice de partes (enso.partes): se lee el archivo entero
 
     def net(req):
         name = req.url.path.removeprefix("/data/")
@@ -762,7 +756,7 @@ def test_a_failed_read_that_is_not_carried_does_not_cut_the_retries(monkeypatch)
         step = script[name].pop(0)
         if step == "timeout":
             raise httpx.ConnectTimeout("sin respuesta", request=req)
-        return httpx.Response(503) if step == "503" else httpx.Response(200, content=b'{"feeds": {}}')
+        return httpx.Response(int(step)) if step != "200" else httpx.Response(200, content=b'{"feeds": {}}')
 
     fetcher = Fetcher(polite_delay=0)
     fetcher.client = httpx.Client(transport=httpx.MockTransport(net))
