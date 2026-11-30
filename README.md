@@ -80,6 +80,7 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 
 ## Documentación
 
+- [Dónde corre cada cosa](docs/infraestructura.md): el sitio, el backend, la base D1, los trabajos programados, los recolectores, las ramas de datos y dónde está cada secreto, en una página
 - [Arquitectura y contrato de datos](docs/arquitectura.md)
 - [Versiones A y B del sitio, selector y analítica de uso](docs/analitica-uso.md)
 - [Metodología e indicadores](docs/metodologia.md)
