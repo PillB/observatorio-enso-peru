@@ -317,7 +317,7 @@ SOURCES: list[Source] = [
            docs=godas.DOCS),
     Source("igp-icen", "ENFEN / IGP", "ICEN oficial (Nota Técnica ENFEN 01-2024)",
            ["http://met.igp.gob.pe/datos/ICEN.txt"],  # por https no responde desde ninguna red
-           _txt(peru.parse_icen_txt), 31, 100, "index", "igp-icen.txt",
+           _txt(peru.parse_icen_txt), 31, 110, "index", "igp-icen.txt",
            docs="https://siofen.imarpe.gob.pe/nivel2/indice-costero-el-nino-icen"),
     Source("cpc-ensodisc", "NOAA / CPC", "ENSO Diagnostic Discussion (estado del sistema de alerta)",
            ["https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"],

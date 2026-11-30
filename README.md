@@ -30,6 +30,21 @@ metadatos. Lea Ubigeo como texto.
 
 Detalle en [memoria-desastres](docs/memoria-desastres.md#tabla-de-registros-y-descargas).
 
+### Leer los datos desde Python
+
+Cloudflare responde 403 («error code: 1010») a todo `*.pages.dev` cuando la petición llega con el User-Agent por
+omisión de Python, `Python-urllib/3.x`: es una regla de la plataforma, no del sitio, y corta también a
+`pandas.read_csv(url)`. curl, wget, R y `requests` no tienen ese problema. Basta con decir quién pide:
+
+```python
+import pandas as pd
+
+ua = {"User-Agent": "mi-analisis"}  # cualquier nombre
+icen = pd.read_csv("https://enso-peru.pages.dev/data/csv/icen.csv", storage_options=ua)
+```
+
+Con `urllib` es `urllib.request.Request(url, headers=ua)`.
+
 ## Qué hay en el repositorio
 
 | Carpeta | Contenido |

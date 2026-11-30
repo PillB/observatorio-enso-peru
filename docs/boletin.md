@@ -163,9 +163,9 @@ Quien recibe varios correos al día no debe leer cinco veces lo mismo. Por eso:
   que salió y se canceló, o el ENFEN que cambió y volvió, no se cuentan; de dos comunicados seguidos queda el último;
   con un cambio de estado del ENFEN no se repite su comunicado (`consolidate` en `n8n/lib/boletin.js`).
 - **Una línea por aviso.** Un aviso nuevo para quince departamentos era una línea del aviso y quince de «sube a
-  naranja»; ahora es una: «Nuevo aviso naranja de SENAMHI: … (suben a naranja: Piura, Tumbes y …)» (`fold_departments`
+  naranja»; ahora es una: «Nuevo aviso naranja del SENAMHI: … (suben a naranja: Piura, Tumbes y …)» (`fold_departments`
   en `python/enso/boletin.py`). Igual con un aviso cancelado y los departamentos que bajan.
-- **El asunto dice el cambio**, no el estado de siempre: «[Aviso] Nuevo aviso rojo de SENAMHI: … (+1 cambio) ·
+- **El asunto dice el cambio**, no el estado de siempre: «[Aviso] Nuevo aviso rojo del SENAMHI: … (+1 cambio) ·
   Boletín El Niño N° 6». «Importante» solo marca cuando el correo mezcla cambios importantes y menores.
 - **Sin repetir dentro del correo.** «Qué se viene» ya no repite el estado del ENFEN, el comunicado y las
   probabilidades (están en su recuadro) ni los conteos por nivel (están en la frase y los contadores): cada línea
