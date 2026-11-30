@@ -10,6 +10,7 @@ Cada prueba reproduce un estado errado que se encontró al simular (E20–E23) y
 - E22: Mi zona mostraba el ICEN como «4,5 °C (2026-09)» y Resumen como «+4,50 °C», setiembre 2026.
 - E23: tras confirmar o darse de baja, la clave del correo quedaba en la dirección: al recargar volvía a pedir
   «Falta un paso: confirme…», y quien copiaba el enlace de la barra copiaba la baja de esa persona.
+- E25: Memoria, al llegar su catálogo con la persona ya en otra pestaña, volvía a escribir «#/memoria» en la barra.
 """
 
 from __future__ import annotations
@@ -105,6 +106,37 @@ def _visit_at(browser, base, when: datetime, state=None):
     pg = _page(ctx)
     pg.clock.install(time=when)
     return ctx, pg
+
+
+def test_leaving_memoria_before_its_catalog_arrives_keeps_the_new_tab(site, browser):
+    """E25: Memoria de desastres, al llegar su catálogo, escribía su estado en la dirección aunque la persona ya se
+    hubiera ido a otra pestaña: la barra volvía a «#/memoria» con Mi zona en pantalla, y recargar o copiar el enlace
+    llevaba a Memoria. En CI, con el catálogo lento, Mi zona llegó a quedarse con el texto de Memoria."""
+    base, _ = site
+    ctx = _ctx(browser)
+    try:
+        pg = _page(ctx)
+        held = []  # el catálogo se retiene hasta que la persona ya esté en Mi zona
+        pg.route(re.compile(r".*/eventos\.json.*"), lambda r: held.append(r))
+        pg.goto(f"{base}#/memoria")
+        expect(pg.locator("#hz-root")).to_have_count(1)
+        pg.wait_for_timeout(300)
+        assert held, "Memoria no pidió su catálogo"
+        pg.goto(f"{base}#/zona?area=20")
+        expect(pg.locator("main h1")).to_contain_text("en mi lugar")
+        # Mi zona comparte el catálogo con Memoria: al soltarlo, las dos terminan de montarse, Memoria ya sin pantalla.
+        for r in held:
+            r.continue_()
+        pg.unroute(re.compile(r".*/eventos\.json.*"))
+        expect(pg.locator("main")).to_contain_text("Último ICEN publicado", timeout=20000)
+        pg.wait_for_timeout(3000)  # más que lo que tarda el reparto A/B que Memoria espera (1,2 s)
+        assert pg.evaluate("location.hash") == "#/zona?area=20"
+        pg.reload()
+        expect(pg.locator("main")).to_contain_text("Último ICEN publicado", timeout=20000)
+        expect(pg.locator("#hz-root")).to_have_count(0)
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
 
 
 @pytest.mark.parametrize("hours,old", [(1, False), (30, False), (8 * 24, True), (31 * 24, True)], ids=["mismo-dia", "dia-siguiente", "semana", "mes"])
