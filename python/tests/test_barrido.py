@@ -71,3 +71,22 @@ def test_the_sweep_never_reports_measurement_or_sends_it():
     assert barrido.MEDICION.search("https://enso-peru.pages.dev/api/uso/e")
     assert not barrido.MEDICION.search("https://enso-peru.pages.dev/api/ab/stats")
     assert "enso-medicion-no" in barrido.INIT
+
+
+LENTO = """
+addEventListener('DOMContentLoaded', () => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.id = 'b-lento'; b.textContent = 'Lento';
+  b.addEventListener('click', () => setTimeout(() => { b.textContent = 'Listo'; }, 800));
+  document.body.prepend(b);
+});
+"""
+
+
+def test_a_slow_control_is_confirmed_before_it_is_called_dead(site, browser):  # noqa: F811
+    """Un control que responde en 800 ms (un sitio lento, una red lenta) parece muerto a los 350 ms: el barrido lo
+    vuelve a probar en una página recién abierta, con más tiempo, antes de informarlo."""
+    base, _ = site
+    pag = barrido.barrer_pagina(browser, base, "A", "escritorio", "", maximo=6, extra=LENTO)
+    assert "Lento" not in _fallas(pag), pag.fallas
+    assert pag.tocados >= 1

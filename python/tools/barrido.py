@@ -45,6 +45,9 @@ new MutationObserver((l) => { window.__mut += l.length; }).observe(document, { s
 MARCAR = """() => {
   const sel = 'a[href], button, select, input:not([type=hidden]), textarea, summary, [role=button], [role=tab], [role=switch]';
   const out = [];
+  // Las marcas de una pasada anterior (en lo que se ocultó desde entonces) se borran: dos controles con el mismo número
+  // harían tocar el equivocado.
+  for (const el of document.querySelectorAll('[data-barrido]')) delete el.dataset.barrido;
   for (const el of document.querySelectorAll(sel)) {
     if (!el.checkVisibility() || el.closest('[inert], [aria-hidden=true]')) continue;  // [aria-hidden]: la trampa para robots del formulario
     // Lo que queda en una sección plegada de la versión B se alcanza con «Mostrar toda la sección» (que sí se toca).
@@ -60,7 +63,9 @@ MARCAR = """() => {
       href: el.getAttribute('href') || '', disabled: !!el.disabled, form: !!el.closest('form'),
       w: Math.round(t.width), h: Math.round(t.height), inline: !!el.closest('p'),
       // La pestaña en la que ya se está: tocarla no tiene que hacer nada.
-      actual: el.getAttribute('aria-current') === 'page' || (el.hasAttribute('href') && el.href === location.href) });
+      // (y un botón ya pulsado de un grupo de opciones, aria-pressed / aria-selected).
+      actual: el.getAttribute('aria-current') === 'page' || el.getAttribute('aria-pressed') === 'true'
+        || el.getAttribute('aria-selected') === 'true' || (el.hasAttribute('href') && el.href === location.href) });
   }
   return out;
 }"""
@@ -149,7 +154,7 @@ def _tapado(loc) -> dict | None:
         return (t === el || el.contains(t)) ? null : { por: t ? t.tagName + '.' + t.className : 'nada' }; }""")
 
 
-def _probar(page, it: dict) -> dict | None:
+def _probar(page, it: dict, espera: int = 350) -> dict | None:
     """Toca un control y devuelve la falla, o None."""
     loc = page.locator(f'[data-barrido="{it["i"]}"]')
     if not loc.count() or not loc.is_visible():
@@ -162,7 +167,7 @@ def _probar(page, it: dict) -> dict | None:
         if tapado is None:
             return None
         return {**it, "falla": f"no se puede tocar: {tapado['por']} ({str(e).splitlines()[0][:120]})"}
-    page.wait_for_timeout(350)
+    page.wait_for_timeout(espera)
     return _efecto(page, it, antes, nota)
 
 
@@ -200,27 +205,59 @@ def _pequeno(x: dict) -> bool:
     return (x["w"] < 24 or x["h"] < 24) and not x["inline"] and x["tag"] not in _EXENTOS
 
 
+def _clave(x: dict) -> tuple:
+    return (x["tag"], x["text"], x["href"])
+
+
+def _volver_a_marcar(page, it: dict) -> dict | None:
+    """Después de recargar, los números de los controles pueden correrse (lo que se pinta depende del estado): se
+    busca el mismo control por su etiqueta, texto y destino. None si ya no está."""
+    nuevo = next((x for x in page.evaluate(MARCAR) if _clave(x) == _clave(it)), None)
+    return {**it, "i": nuevo["i"]} if nuevo else None
+
+
+def _confirmar(page, pag: Pagina, base: str, it: dict, falla: dict) -> dict | None:
+    """«No hace nada» se confirma en una página recién abierta y con más tiempo: con el sitio lento o el estado que
+    dejó el toque anterior (un panel abierto, un filtro puesto) un control que anda puede parecer muerto."""
+    if falla["falla"] != "no hace nada":
+        return falla
+    _abrir(page, base, pag.version, pag.ruta)
+    otra = _volver_a_marcar(page, it)
+    return _probar(page, otra, espera=1500) if otra else None
+
+
 def _recorrer(page, pag: Pagina, base: str, maximo: int) -> None:
     items = page.evaluate(MARCAR)
     pag.controles = len(items)
     if pag.pantalla == "telefono":
         pag.pequenos = sorted({f'{x["tag"]} «{x["text"]}» {x["w"]}x{x["h"]}' for x in items if _pequeno(x)})
-    for it in items[:maximo]:
-        if _externo(it, base):
-            pag.externos.append(it["href"])
-            continue
-        if _se_salta(it):
-            continue
-        antes = page.url
-        falla = _probar(page, it)
-        pag.tocados += 1
-        if falla:
-            pag.fallas.append(falla)
-        _cerrar_tutorial(page)
-        if page.url != antes or page.locator("dialog[open]").count():
-            page.keyboard.press("Escape")
-            _abrir(page, base, pag.version, pag.ruta)
-            page.evaluate(MARCAR)
+    pag.externos = [x["href"] for x in items[:maximo] if _externo(x, base)]
+    recargada = False
+    for it in _a_tocar(items[:maximo], base):
+        if recargada:
+            it = _volver_a_marcar(page, it)
+        if it:
+            recargada = _uno(page, pag, base, it) or recargada
+
+
+def _a_tocar(items: list[dict], base: str) -> list[dict]:
+    return [x for x in items if not _externo(x, base) and not _se_salta(x)]
+
+
+def _uno(page, pag: Pagina, base: str, it: dict) -> bool:
+    """Toca un control, anota la falla confirmada y deja la página como estaba. Devuelve si hubo que recargarla."""
+    antes = page.url
+    falla = _probar(page, it)
+    falla = _confirmar(page, pag, base, it, falla) if falla else None
+    pag.tocados += 1
+    if falla:
+        pag.fallas.append(falla)
+    _cerrar_tutorial(page)
+    if page.url == antes and not page.locator("dialog[open]").count() and not falla:
+        return False
+    page.keyboard.press("Escape")
+    _abrir(page, base, pag.version, pag.ruta)
+    return True
 
 
 def _cerrar_tutorial(page) -> None:

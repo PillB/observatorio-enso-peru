@@ -238,6 +238,10 @@ exentos).
 
 - «No hace nada» se juzga solo en botones, enlaces y plegables: una lista o una casilla puede guardar un ajuste que
   se usa después (la velocidad del mapa se aplica al pulsar «Reproducir»), así que en ellas solo cuentan los errores.
+- Un «no hace nada» se confirma antes de informarlo: se vuelve a abrir la página, se busca el mismo control por su
+  etiqueta, texto y destino (los números se corren cuando cambia lo que se pinta) y se toca otra vez con 1,5 s de
+  espera. Sin eso, un sitio lento o el estado que dejó el toque anterior daban falsos «sin efecto». Un botón ya
+  pulsado de un grupo de opciones (`aria-pressed`, `aria-selected`) y la pestaña actual no se juzgan.
 - No toca lo que manda correo, inicia sesión o escribe datos, ni los enlaces externos (los cuenta).
 - No se mide a sí mismo: marca «No participar en la medición» y corta `/api/ab/e` y `/api/uso/e`.
 - Salida: 0 sin problemas, 1 con problemas (listados), 2 no se pudo hacer (sitio caído, sin navegador).
