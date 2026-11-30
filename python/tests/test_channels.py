@@ -91,6 +91,18 @@ def test_probe_measures_with_the_pipeline_user_agent():
     assert probe_sources.UA == enso.fetch.UA
 
 
+def _assert_routes_follow_the_measurement(reg: dict) -> None:
+    """El ENFEN fue geobloqueado hasta el 23 de noviembre de 2026 y desde entonces responde a Actions: la ruta sigue
+    a la medición, en las dos direcciones. Una URL que va al Perú pone a su fuente en ese canal (el recolector del
+    Perú elige fuentes por ``channels``, tools/peru_collector.py:peru_sources), y una abierta no va solo al Perú."""
+    enfen = next(s for s in reg["sources"] if s["id"] == "enfen-comunicados")["by_url"][ENFEN]
+    blocked = enfen["status"] in ("geoblocked", "suspected-geoblock")
+    assert (enfen["channels"] == ["peru-server"]) == blocked, enfen
+    unrouted = [s["id"] for s in reg["sources"] if "peru-server" not in s["channels"]
+                and any("peru-server" in r["channels"] for r in s["by_url"].values())]
+    assert unrouted == [], "una URL va al servidor del Perú pero su fuente no: el recolector no la pediría"
+
+
 def test_registry_file_routes_measured_peru_only_sources():
     """El registro publicado: lo que no responde desde ninguna red de EE. UU. lo pide solo el servidor del Perú."""
     reg = json.loads(registry.REGISTRY.read_text(encoding="utf-8"))
@@ -100,8 +112,7 @@ def test_registry_file_routes_measured_peru_only_sources():
     peru_only = [(s["id"], u, r) for s in reg["sources"] for u, r in s["by_url"].items()
                  if r["status"] in ("geoblocked", "suspected-geoblock")]
     assert peru_only and all(r["channels"] == ["peru-server"] for _, _, r in peru_only), peru_only
-    enfen = by_id["enfen-comunicados"]
-    assert enfen["by_url"][ENFEN]["channels"] == ["peru-server"] and "peru-server" in enfen["channels"]
+    _assert_routes_follow_the_measurement(reg)
     # Lo que el pipeline lee a diario no pasa al Perú solo porque n8n no lo alcanzó: hace falta la
     # medición del propio pipeline en GitHub Actions (probe-sources.yml).
     daily = {s.id for s in obs.SOURCES} | {f"news-{f.id}" for f in __import__("enso.news").news.FEEDS}

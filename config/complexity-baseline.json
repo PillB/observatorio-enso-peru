@@ -2,7 +2,7 @@
  "_doc": "Funciones que ya pasaban el techo de complejidad ciclomática cuando se puso, con su número: solo puede bajar. La escribe python -m tools.complexity --update (desde python/); ver docs/complejidad.md.",
  "ceiling": 10,
  "tools": {
-  "eslint": "10.14.0",
+  "eslint": "10.15.0",
   "espree": "11.2.0",
   "python": "ast-nist-2"
  },
@@ -437,7 +437,7 @@
   "python/tests/test_channels.py::test_reader_feeds_are_not_asked_when_nothing_says_when_they_were_last_asked": 21,
   "python/tests/test_channels.py::test_reader_feeds_are_only_read_by_the_daily_run": 13,
   "python/tests/test_channels.py::test_reader_notes_survive_several_runs_that_did_not_publish": 13,
-  "python/tests/test_channels.py::test_registry_file_routes_measured_peru_only_sources": 17,
+  "python/tests/test_channels.py::test_registry_file_routes_measured_peru_only_sources": 15,
   "python/tests/test_channels.py::test_retry_after_dates_and_jittered_backoff": 11,
   "python/tests/test_channels.py::test_the_probe_commit_rebuilds_dist_when_n8n_changed_on_main_meanwhile": 15,
   "python/tests/test_channels.py::test_the_publishing_run_checks_only_what_it_installs_and_reports_every_failure": 15,
