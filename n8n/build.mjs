@@ -39,6 +39,7 @@ const NODE_LIBS = {
   'boletin': ['boletin'],
   'boletin-guardar': ['boletin'],
   'boletin-repartir': [],
+  'boletin-avisar': [],
   'boletin-confirmar': ['boletin'],
 };
 
@@ -414,15 +415,18 @@ const bulletin = workflow('EnsoBoletin00001', 'ENSO · Boletín de eventos El Ni
     options: {},
   }),
   code('Repartir correos', 'boletin-repartir', {}),
-  gmailSend('Enviar por Gmail'),
+  // Sigue con los demás correos si uno falla (deja {error} en su salida): «Guardar estado» anota los que salieron y
+  // «Avisar fallas» termina en error para que avise (bandeja de salida, lib/boletin.js ``settle``).
+  gmailSend('Enviar por Gmail', { onError: 'continueRegularOutput' }),
   code('Guardar estado', 'boletin-guardar', {}),
+  code('Avisar fallas', 'boletin-avisar', {}),
 ], (() => {
   const c = chain(['Cada hora', 'Configuración', 'Leer boletín', '¿Con lista?']);
   chain(['Ejecutar a mano', 'Configuración'], c);
   c['¿Con lista?'] = { main: [[{ node: 'Leer suscripciones', type: 'main', index: 0 }], [{ node: 'Decidir envío', type: 'main', index: 0 }]] };
   chain(['Leer suscripciones', 'Decidir envío', '¿Enviar?'], c);
   c['¿Enviar?'] = { main: [[{ node: 'Repartir correos', type: 'main', index: 0 }], []] };
-  return chain(['Repartir correos', 'Enviar por Gmail', 'Guardar estado'], c);
+  return chain(['Repartir correos', 'Enviar por Gmail', 'Guardar estado', 'Avisar fallas'], c);
 })());
 // «Guardar estado» corre una vez, después de todos los correos.
 bulletin.nodes.find((n) => n.name === 'Guardar estado').executeOnce = true;
@@ -437,6 +441,8 @@ const confirmFlow = workflow('EnsoBoletinConf1', 'ENSO · Boletín: correo de co
   }, { credentials: BOL_HOOK_CRED, webhookId: 'a4f1c2d3-5e6f-4a7b-8c9d-0e1f2a3b4c5d' }),
   setNode('Configuración', [['sender_name', 'Observatorio ENSO Perú']]),
   code('Armar correo', 'boletin-confirmar', {}),
+  // Aquí un fallo de Gmail tiene que detener el flujo antes de «Responder»: el sitio solo da el correo por enviado con
+  // el 202 de «Responder» (functions/_lib/boletin-subs.js). Sin onError, a propósito.
   gmailSend('Enviar por Gmail'),
   node('Responder', 'n8n-nodes-base.respondToWebhook', 1.1, { respondWith: 'json', responseBody: '={{ JSON.stringify({ ok: true }) }}', options: { responseCode: 202 } }),
 ], chain(['Pedido del sitio', 'Configuración', 'Armar correo', 'Enviar por Gmail', 'Responder']));

@@ -1,8 +1,8 @@
 // ¿Hay que mandar el boletín? Lee data/boletin.json del sitio publicado (nodo «Leer boletín»), las suscripciones de
 // /api/boletin/lista si «use_list» está activo (nodo «Leer suscripciones») y la última edición que este flujo mandó
 // (datos estáticos del flujo), y decide con lib/boletin.js. Si el sitio no responde o el boletín es viejo, la
-// ejecución falla y el «Error workflow» de n8n avisa. No guarda nada: eso lo hace «Guardar estado» después de que
-// Gmail mandó los correos, así un envío que falla se vuelve a intentar en la hora siguiente.
+// ejecución falla y el «Error workflow» de n8n avisa. Si hay correos, no guarda nada: eso lo hace «Guardar estado»
+// después de que Gmail contestó por cada uno, así un envío que falla se vuelve a intentar en la hora siguiente.
 const cfg = $('Configuración').first().json;
 const r = $('Leer boletín').first().json;
 const where = `${cfg.site} (data/boletin.json)`;
@@ -35,7 +35,12 @@ if (cfg.use_list === true || cfg.use_list === 'true') {
   list = (typeof body === 'string' ? JSON.parse(body) : body).subs || [];
 }
 const st = $getWorkflowStaticData('global');
-const keys = ['lastEdition', 'lastEditionAt', 'lastDigestDay', 'dailyEdition', 'dailyEditionAt', 'dailyDay', 'weeklyEdition', 'weeklyEditionAt', 'weeklyWeek', 'welcomed'];
-const out = decide(doc, cfg, Object.fromEntries(keys.map((k) => [k, st[k]])), Date.now(), list);
+const keys = ['lastEdition', 'lastEditionAt', 'lastDigestDay', 'dailyEdition', 'dailyEditionAt', 'dailyDay', 'weeklyEdition', 'weeklyEditionAt', 'weeklyWeek', 'welcomed', 'outbox', 'dead'];
+const now = Date.now();
+const out = decide(doc, cfg, Object.fromEntries(keys.map((k) => [k, st[k]])), now, list);
 out.lastEdition = st.lastEdition || 0;
+// Sin nada que mandar no se llega a «Guardar estado»: lo revisado (un resumen sin novedades a su hora, ediciones que
+// no le tocan a nadie, correos que ya habían salido) se anota aquí, para no volver a revisarlo a deshora. En simulacro
+// («send» = false) no se anota nada.
+Object.assign(st, quietState(cfg, st, out, now));
 return [{ json: out }];
