@@ -91,7 +91,7 @@ export const TOURS = [
     id: 'resumen', tab: '', next: 'boletin', title: 'Resumen', desc: 'Estados oficiales, vigencia de los datos e indicadores.',
     steps: [
       { route: '#/', target: '[data-tour-id="official-status"]', ensure: [opened('[data-tour-id="freshness"]', false)], title: 'Estados oficiales', text: 'Lo que declaran el ENFEN (costa del Perú) y NOAA (Pacífico central), con la fecha del comunicado vigente y la del próximo.' },
-      { route: '#/', target: '#mine-slot', title: 'Mi lugar', text: 'Guarde su departamento, provincia o distrito en Mi zona y aquí verá cuántos avisos oficiales lo tocan hoy, con el nivel más alto. Se guarda solo en este navegador.' },
+      { route: '#/', target: '#mine-slot', title: 'Su lugar', text: 'El último departamento, provincia o distrito que abra en Mi zona aparece aquí, con cuántos avisos oficiales lo tocan hoy y el nivel más alto. Se guarda solo en este navegador.' },
       { route: '#/', target: '[data-tour-id="freshness"]', ensure: [opened('[data-tour-id="freshness"]', false)], title: '¿Qué tan recientes son estos datos?', text: 'Cada pestaña tiene este panel arriba (en el Resumen, después de los estados oficiales): dice si sus datos están al día. Ábralo para ver la fecha y el estado de cada uno.',
         demo: [{ click: '[data-tour-id="freshness"] > summary', say: 'Se abre el panel con cada dato, su fecha y su estado.', target: '[data-tour-id="freshness"]', pause: 900 }] },
       { route: '#/', target: '[data-tour-id="freshest"]', title: 'Lo más reciente', text: 'La temperatura del mar de la última semana en cada región Niño, con su tendencia. Es una observación: no equivale al ICEN ni a una declaración oficial.' },
@@ -226,7 +226,6 @@ export const TOURS = [
     id: 'zona', tab: 'zona', next: 'noticias', title: 'Mi zona', desc: 'La historia, los meses críticos y los avisos de un lugar.',
     steps: [
       { route: '#/zona?area=150110', target: '#zn-q', title: 'Elija su lugar', text: 'Escriba el nombre de un distrito, una provincia o un departamento y elija uno de la lista.' },
-      { route: '#/zona?area=150110', target: '#zn-save', title: 'Guardar como mi lugar', text: 'Guárdelo y la próxima vez Mi zona lo abre directo, y el Resumen le dice cuántos avisos oficiales lo tocan hoy. Queda solo en este navegador.' },
       { route: '#/zona?area=150110', target: '#zn-root .grid', title: 'Qué pasó antes', text: 'Cuántos años hubo daños, cada cuánto tiempo, la probabilidad en los próximos 5 años y cuánto cambia con El Niño costero, con su intervalo de confianza. Es historia, no pronóstico.' },
       { route: '#/zona?area=150110', target: '#zn-hoy', title: 'Hoy', text: 'La fase del ENSO y los avisos oficiales vigentes que tocan este lugar, con el nivel que dio cada institución.' },
       { route: '#/zona?area=150110', target: '.zn-season', title: 'Meses críticos', text: 'Cuántos registros hubo de cada peligro en cada mes: los más oscuros son los peores meses de ese peligro en este lugar.' },

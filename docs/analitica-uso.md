@@ -121,7 +121,7 @@ fecha):
 |---|---|
 | En el teléfono, versión A, la pestaña actual quedaba fuera de la fila (en `#/asistente`, a 1 320 px de una pantalla de 390) | La fila se desliza hasta la pestaña actual al cambiar de pestaña y al enfocarla con el teclado (solo con el teclado: moverla al tocar haría que el dedo se levante sobre la pestaña de al lado); el borde con pestañas ocultas se desvanece (`keepInView`, `edgeHint` en `sitio.js`) |
 | En el Resumen, la respuesta (estados del ENFEN y de NOAA) empezaba a 570 px en un teléfono de 664 px de alto | Los estados van antes del panel de vigencia; cada tarjeta de estado ya lleva su fecha y «Dato actual no disponible» si venció |
-| Quien vuelve a ver su distrito tenía que buscarlo cada vez (pestaña, escribir, elegir) | «Mi lugar» ([mi-zona](mi-zona.md#mi-lugar-guardado-en-el-navegador)): `#/zona` lo abre y el Resumen dice sus avisos de hoy |
+| Quien vuelve a ver su distrito tenía que buscarlo cada vez (pestaña, escribir, elegir) | El Resumen dice los avisos de hoy de su último lugar de Mi zona ([mi-zona](mi-zona.md)), que ya se guardaba solo (#152) |
 | Nombres de departamento y resúmenes de avisos del boletín a 22 px de alto; casillas de 13 px | Mínimo de 24 × 24 px (WCAG 2.2, 2.5.8) |
 
 ## Pruebas

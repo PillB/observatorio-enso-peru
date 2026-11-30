@@ -1192,10 +1192,9 @@ def test_zona_step_by_step_lists_follow_and_set_the_place(site, page):
     # Volver un nivel: «Toda la provincia».
     page.select_option("#zn-dist", "")
     expect(page).to_have_url(re.compile(r"area=2001$"))
-    # «Elija…» quita el lugar de la página y de la ruta, y el mismo departamento se puede volver a elegir. La ruta
-    # queda en «?area=» vacío, no en «#/zona»: sin «area» se abriría el lugar guardado (Mi lugar).
+    # «Elija…» quita el lugar de la página y de la ruta, y el mismo departamento se puede volver a elegir.
     page.select_option("#zn-dep", "")
-    expect(page).to_have_url(re.compile(r"#/zona\?area=$"))
+    expect(page).to_have_url(re.compile(r"#/zona$"))
     expect(page.locator("#zn-root")).to_be_empty(timeout=20000)
     expect(page.locator("#zn-prov")).to_be_disabled()
     expect(page.locator("#zn-q")).to_have_value("")
@@ -1713,13 +1712,12 @@ def _zona_alert_count(pg):
 
 
 def _stored_place(pg):
-    raw = pg.evaluate("localStorage.getItem('enso-mi-lugar')")
-    return json.loads(raw) if raw else None
+    return pg.evaluate("[localStorage.getItem('enso-mi-zona'), localStorage.getItem('enso-mi-zona-nombre')]")
 
 
-def test_mi_lugar_is_saved_opened_and_forgotten_and_agrees_with_mi_zona(site, browser):
-    """Quien vuelve a ver su distrito no lo busca otra vez: lo guarda en Mi zona (solo en su navegador), #/zona lo
-    abre directo y el Resumen dice cuántos avisos oficiales lo tocan hoy, la misma cuenta que Mi zona."""
+def test_resumen_says_the_alerts_of_the_last_place_and_agrees_with_mi_zona(site, browser):
+    """Mi zona ya recuerda el último lugar abierto (solo en el navegador). El Resumen dice cuántos avisos oficiales lo
+    tocan hoy y el nivel más alto: la misma cuenta que Mi zona, sin abrir otra pestaña ni elegir otra vez."""
     base, root = site
     alerts, last = _alerts_and_last(root)
     if not last:
@@ -1731,21 +1729,16 @@ def test_mi_lugar_is_saved_opened_and_forgotten_and_agrees_with_mi_zona(site, br
     try:
         pg.clock.install(time=last + timedelta(minutes=90))
         go(pg, base)
-        # Sin lugar guardado: una línea que lleva a Mi zona.
+        # Sin lugar: una línea que lleva a Mi zona.
         expect(pg.locator(".mine-cta a[href='#/zona']")).to_have_count(1)
         expect(pg.locator(".mine-card")).to_have_count(0)
         _zona(pg, base, code)
-        save = pg.locator("#zn-save")
-        expect(save).to_have_attribute("aria-pressed", "false")
-        save.click()
-        expect(save).to_have_attribute("aria-pressed", "true")
-        stored = _stored_place(pg)
-        assert stored["code"] == code and stored["name"]
+        stored, name = _stored_place(pg)
+        assert stored == code and name
         expected = _zona_alert_count(pg)
-        # El Resumen, con el lugar y la misma cuenta.
         go(pg, base)
         card = pg.locator(".mine-card")
-        expect(card).to_contain_text(stored["name"])
+        expect(card.locator("h2")).to_have_text(f"Su lugar: {name}")
         expect(card.locator("p").first).not_to_contain_text("Leyendo", timeout=15000)
         text = card.locator("p").first.inner_text()
         n = _card_count(text)
@@ -1753,7 +1746,7 @@ def test_mi_lugar_is_saved_opened_and_forgotten_and_agrees_with_mi_zona(site, br
         assert 0 < n <= sum(_touches(a, code) for a in alerts), "el lugar con más avisos debe tener alguno poco después del último"
         card.locator("a", has_text="Ver Mi zona").click()
         expect(pg).to_have_url(re.compile(rf"#/zona\?area={code}$"))
-        _open_replace_and_forget(pg, base, code)
+        _forget(pg, base)
         assert not errors, errors
     finally:
         ctx.close()
@@ -1770,31 +1763,21 @@ def _card_count(text):
     return sum(int(x) for x in re.findall(r"(\d+) (?:avisos? oficiales? vigentes?|próximos?)", text))
 
 
-def _open_replace_and_forget(pg, base, code):
-    """«#/zona» sin lugar abre el guardado; «Elija…» lo deja vacío sin olvidarlo; otro lugar dice cuál está guardado;
-    quitarlo vuelve el Resumen a la línea que lleva a Mi zona."""
-    go(pg, base, "zona")
-    expect(pg.locator("#zn-dep")).to_have_value(code, timeout=20000)
-    expect(pg.locator("#zn-save")).to_have_attribute("aria-pressed", "true")
+def _forget(pg, base):
+    """«Olvidarlo» en Mi zona olvida el código y el nombre: el Resumen vuelve a la línea que lleva a Mi zona."""
     pg.select_option("#zn-dep", "")
-    expect(pg.locator("#zn-root")).to_be_empty(timeout=20000)
-    assert _stored_place(pg)
-    _zona(pg, base, "150110" if code != "15" else "200101")
-    expect(pg.locator("#zn-save")).to_have_attribute("aria-pressed", "false")
-    expect(pg.locator("#zn-mine")).to_contain_text("Ahora está guardado")
-    _zona(pg, base, code)
-    pg.locator("#zn-save").click()
-    expect(pg.locator("#zn-save")).to_have_attribute("aria-pressed", "false")
-    assert _stored_place(pg) is None
+    pg.locator("#zn-forget").click()
+    assert _stored_place(pg) == [None, None]
     go(pg, base)
     expect(pg.locator(".mine-cta")).to_have_count(1)
+    expect(pg.locator(".mine-card")).to_have_count(0)
 
 
-def test_mi_lugar_says_so_when_there_is_no_alert_and_when_the_feed_fails(site, browser):
+def test_resumen_place_card_says_so_when_there_is_no_alert_and_when_the_feed_fails(site, browser):
     """Cero avisos no es «sin peligro», y un feed que no se pudo leer no es «cero avisos»."""
     base, _ = site
     ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
-    ctx.add_init_script("localStorage.setItem('enso-mi-lugar', JSON.stringify({code: '150110', name: 'Lurigancho, Lima, Lima'}))")
+    ctx.add_init_script("localStorage.setItem('enso-mi-zona', '150110'); localStorage.setItem('enso-mi-zona-nombre', 'Lurigancho, Lima, Lima')")
     pg = ctx.new_page()
     try:
         pg.clock.install(time=datetime(2100, 1, 1))  # todos los avisos de la publicación ya vencieron
@@ -1812,26 +1795,22 @@ def test_mi_lugar_says_so_when_there_is_no_alert_and_when_the_feed_fails(site, b
         ctx.close()
 
 
-@pytest.mark.parametrize("stored", ['{"code":"999999","name":"Ninguno"}', '{"code":"<b>","name":"x"}', "no es json", '{"code":"20"}'])
-def test_mi_lugar_ignores_a_stored_place_it_cannot_use(site, browser, stored):
-    """Un lugar guardado que ya no existe (cambió un ubigeo) se olvida sin mensaje de error; uno sin la forma esperada
-    no se usa. Nunca rompe la página."""
+@pytest.mark.parametrize(("stored", "card"), [("<b>", False), ("no es un código", False), ("20", True)])
+def test_resumen_place_card_ignores_a_stored_place_it_cannot_use(site, browser, stored, card):
+    """Lo guardado sin forma de código no se usa (ni se pinta: podría ser HTML). Uno guardado antes de que se guardara
+    el nombre se muestra sin nombre. Nunca rompe la página."""
     base, _ = site
     ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
-    ctx.add_init_script(f"localStorage.setItem('enso-mi-lugar', {json.dumps(stored)})")
+    ctx.add_init_script(f"localStorage.setItem('enso-mi-zona', {json.dumps(stored)})")
     pg = ctx.new_page()
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
     try:
         go(pg, base)
-        valid_shape = stored.startswith('{"code":"999999"')
-        expect(pg.locator(".mine-card" if valid_shape else ".mine-cta")).to_have_count(1)
-        go(pg, base, "zona")
-        expect(pg.locator("#zn-dep option")).not_to_have_count(0, timeout=20000)
-        expect(pg.locator("#zn-root")).to_be_empty()
-        expect(pg.locator("#zn-msg")).to_have_text("")
-        if valid_shape:
-            assert pg.evaluate("localStorage.getItem('enso-mi-lugar')") is None
+        expect(pg.locator(".mine-card" if card else ".mine-cta")).to_have_count(1)
+        if card:
+            expect(pg.locator(".mine-card h2")).to_have_text("Su lugar")
+        assert not pg.locator(".mine-card b, .mine-cta b").count()
         assert not errors, errors
     finally:
         ctx.close()

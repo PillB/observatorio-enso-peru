@@ -1455,10 +1455,6 @@ ul.feed.clipped > li:nth-child(n + 13) { display: none; }
 .mine-cta svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--brand); }
 .mine-card { margin-bottom: 20px; }
 .mine-card .section-head h2 { overflow-wrap: anywhere; }
-.zn-mine { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; }
-.zn-mine:empty { display: none; }
-#zn-save svg { width: 16px; height: 16px; }
-#zn-save[aria-pressed='true'] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 
 /* Tamaño mínimo de lo que se toca (WCAG 2.2, 2.5.8, AA: 24 × 24 px). El barrido del sitio en vivo con un teléfono
    encontró los nombres de departamento del boletín (22 px de alto), el resumen de avisos de cada fila (22 px) y las

@@ -24,26 +24,16 @@ lo que la plataforma ya sabe de ese lugar. No calcula nada propio.
   La posición no se envía a ningún servidor ni se guarda. A más de 150 km del distrito más cercano dice que la
   posición no parece estar en el Perú. El botón solo aparece si el navegador ofrece la ubicación.
 
-## Mi lugar (guardado en el navegador)
-
-Quien vuelve a ver su distrito no tiene que buscarlo cada vez:
-
-- **Guardar como mi lugar** (botón bajo el buscador, `aria-pressed`) guarda el código y el nombre del lugar que se ve
-  en `localStorage` (`enso-mi-lugar`). Nunca se envía. Pulsarlo otra vez lo quita; si hay otro guardado, la página lo
-  nombra y guardar este lo reemplaza.
-- **`#/zona` sin `area` abre el lugar guardado** (una pestaña desde cualquier parte, en vez de pestaña + buscar +
-  elegir). `#/zona?area=` vacío es la página sin lugar: «Elija…» del departamento lleva ahí, para poder elegir otro
-  sin olvidar el guardado.
-- **El Resumen** muestra, después de los estados oficiales, «Mi lugar: …» con cuántos avisos oficiales vigentes y
-  próximos lo tocan hoy y el nivel más alto, con las mismas reglas que el bloque «Hoy» de esta página
-  (`placeSummary` usa `touches` y `currentAlerts`, así que las dos cuentas no pueden diferir). Cero avisos dice que
-  eso no quiere decir que no haya peligro; un `feed.json` que no se pudo leer lo dice en vez de mostrar cero. Sin lugar
-  guardado, una sola línea lleva a Mi zona.
-- Un lugar guardado que ya no está en el catálogo (cambió un ubigeo) se olvida en silencio al abrir Mi zona; uno sin
-  la forma esperada no se usa.
-
-Límites, dichos: es por navegador (otro teléfono no lo sabe); el nombre es el del día en que se guardó; la tarjeta
-del Resumen de otra pestaña abierta no se actualiza hasta que se vuelve a pintar.
+- **Su último lugar**: el último lugar abierto se guarda solo en este navegador (`localStorage` `enso-mi-zona`,
+  nunca se manda). Al volver a «Mi zona» sin lugar en el enlace aparece «Volver a <lugar>» (un clic, en vez de
+  elegir otra vez departamento, provincia y distrito) y «Olvidarlo». No se abre solo: «Elija…» y un enlace sin lugar
+  traen aquí a propósito. El lugar de ejemplo del tutorial (Lima) no reemplaza al de la persona.
+- **En el Resumen**, después de los estados oficiales, «Su lugar: …» dice cuántos avisos oficiales vigentes y
+  próximos tocan ese último lugar hoy y el nivel más alto, con las mismas reglas que el bloque «Hoy» de esta página
+  (`placeSummary` usa `touches` y `currentAlerts`: las dos cuentas no pueden diferir). Cero avisos dice que eso no
+  quiere decir que no haya peligro; un `feed.json` que no se pudo leer lo dice en vez de mostrar cero. Sin lugar, una
+  línea lleva a Mi zona. El nombre se guarda junto al código (`enso-mi-zona-nombre`) porque el Resumen no carga el
+  catálogo de lugares; uno guardado antes de eso se muestra sin nombre hasta que se vuelve a abrir.
 
 ## Preguntas frecuentes
 

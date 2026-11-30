@@ -334,8 +334,11 @@ def _status(code: str, why: str = "", label: str = "") -> dict:
 def _coen_reason(title: str, summary: str, kind: str) -> str:
     low = fold(title)
     code = next((c for pre, c in _COEN_RULES if low.startswith(fold(pre))), None)
-    if code == "pendiente" and "segun el pdf del coen" in fold(summary):
-        return "no-leido"  # el PDF se leyó y no dice el umbral (o lo dice de otra forma)
+    if code == "pendiente" and low.startswith("aviso hidrol") and "segun el pdf del coen" in fold(summary):
+        # El PDF de un aviso hidrológico se leyó y no dice el umbral de la estación (o lo dice de otra forma). El de
+        # un aviso meteorológico nunca trae el nivel (su «Según el PDF del COEN (…)» son los lugares): el nivel está
+        # en la tabla del SENAMHI, y sin ella sigue «pendiente» hasta que ``sourcefeed.audit_levels`` lo escala.
+        return "no-leido"
     if code:
         return code
     # Un boletín del COEN de un tipo que ninguna regla conoce: alguien debe decidir si trae nivel.

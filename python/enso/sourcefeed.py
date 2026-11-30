@@ -363,6 +363,8 @@ def levels_table(relay, log=None, now: Optional[datetime] = None):
                 f"No se pudo usar la tabla de avisos del SENAMHI ({URL}) de la copia del Perú: {why}. Los avisos "
                 "del SENAMHI que llegan por Telegram y por el COEN quedan «sin nivel» en el mapa hasta que haya "
                 "una copia legible; revisar esa URL en logs/recolector.log del equipo del Perú.")
+    if fresh:
+        _partial_table(table, log)
     age = table.age_hours(now) if table is not None else None
     if age is not None and age > STALE_HOURS and fresh:
         log.add("warning", "senamhi-avisos", "fetch", "senamhi-avisos-stale",
@@ -370,6 +372,20 @@ def levels_table(relay, log=None, now: Optional[datetime] = None):
                 "esta noche el equipo del Perú no la pudo bajar y se usa la copia anterior. Los avisos emitidos "
                 "después quedan sin nivel y una cancelación posterior no se ve.")
     return table
+
+
+def _partial_table(table, log) -> None:
+    """La tabla se leyó pero le faltan filas (una etiqueta de nivel nueva, campos ilegibles): esos avisos quedarían
+    «sin nivel» sin que la tabla entera fallara, así que se avisa aparte (``senamhi-avisos-partial``)."""
+    from .senamhi_avisos import URL
+
+    missing = table.partial() if table is not None else ""
+    if missing:
+        log.add("warning", "senamhi-avisos", "parse", "senamhi-avisos-partial",
+                f"La tabla de avisos del SENAMHI ({URL}) se leyó ({len(table)} avisos, forma «{table.shape.form}»), "
+                f"pero de sus {table.shape.rows} filas faltan: {missing}. Esos avisos quedan «sin nivel» en el mapa. "
+                "Qué hacer: comparar la escala de la página (AVMET_NIVELES o la columna «Nivel») con "
+                "senamhi_avisos.LEVEL_NAME y NO_WARNING, y seguir docs/niveles-de-aviso.md.")
 
 
 def levels_from(table) -> Optional[dict]:

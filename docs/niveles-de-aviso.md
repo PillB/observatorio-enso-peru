@@ -25,6 +25,15 @@ de alertas y preguntó si de verdad no tenían nivel o si era un problema de lec
 | Capa de lluvias con otro vocabulario («Nivel IV») | simulado | El lector descartaba todo valor que no fuera «Nivel 2» a «Nivel 4» como si fuera el nivel 1: la capa desaparecía sin aviso | Solo se descarta el nivel 1 («Nivel 1», «Nivel I»); lo demás se publica y, si no se lee, avisa |
 | El mismo nivel escrito de otra forma | simulado | Una expresión por forma: «EXTREMA», «Muy Alta», «alertas naranjas», «Nivel IV», «nivel: 3», «se encuentra en el umbral de color rojo», «ama-⏎rillo» en el PDF, un titular del COEN sin tildes quedaban sin nivel | `enso/textnorm.py` (abajo) |
 
+## 29–30 de noviembre de 2026: la tabla del SENAMHI cambió de forma y los avisos del COEN quedaron «no leídos»
+
+Incidencias #147 (`senamhi-avisos-unread`), #148 y #149 (`alert-level-unread` del COEN). Dos causas, una encima de la otra:
+
+| Qué pasó | Cómo se comprobó | Corrección |
+|---|---|---|
+| El 29 de noviembre `?p=aviso-meteorologico` dejó de escribir las filas en el HTML (1,3 MB, 2166 filas `<tr>` desde 2021) y pasó a un `<tbody>` vacío que DataTables llena en el navegador desde `var AVMET_FILAS = [[estado, id, año, título, número, emisión, inicio, fin, horas, nivel], …]`, con la escala en `var AVMET_NIVELES` (182 kB, 961 avisos desde 2025). El parser no encontraba filas | Copias del recolector del Perú en `data-peru` del 27 y del 30 de noviembre: los 958 avisos que están en las dos formas coinciden en nivel, fechas, título y cancelación | `senamhi_avisos` lee las dos formas; el nivel sale de la escala que declara la página (`AVMET_NIVELES`), no de una tabla de códigos escrita aquí. Una etiqueta nueva abre `senamhi-avisos-partial` y la incidencia dice qué variable o qué campo cambió |
+| Sin la tabla, los avisos meteorológicos del COEN tenían que quedar «Nivel pendiente» y quedaban «Nivel no leído» al instante: `_coen_reason` tomaba la frase de los lugares del PDF («Según el PDF del COEN (departamentos expuestos…)») por la del umbral, que solo traen los avisos hidrológicos | El PDF del aviso 492, leído a mano: tema, vigencia, departamentos y recomendaciones; ningún nivel | La regla «PDF leído sin umbral → no leído» vale solo para el aviso hidrológico. El meteorológico sigue «pendiente» y se escala a las 48 h, como ya hacía `audit_levels` |
+
 ## Leer el nivel con su forma, no con su grafía (`enso/textnorm.py`)
 
 Cada lector de nivel trabaja sobre el texto plegado y toma la palabra del nivel contra el vocabulario de su escala:
