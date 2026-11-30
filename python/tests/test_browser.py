@@ -1192,9 +1192,10 @@ def test_zona_step_by_step_lists_follow_and_set_the_place(site, page):
     # Volver un nivel: «Toda la provincia».
     page.select_option("#zn-dist", "")
     expect(page).to_have_url(re.compile(r"area=2001$"))
-    # «Elija…» quita el lugar de la página y de la ruta, y el mismo departamento se puede volver a elegir.
+    # «Elija…» quita el lugar de la página y de la ruta, y el mismo departamento se puede volver a elegir. La ruta
+    # queda en «?area=» vacío, no en «#/zona»: sin «area» se abriría el lugar guardado (Mi lugar).
     page.select_option("#zn-dep", "")
-    expect(page).to_have_url(re.compile(r"#/zona$"))
+    expect(page).to_have_url(re.compile(r"#/zona\?area=$"))
     expect(page.locator("#zn-root")).to_be_empty(timeout=20000)
     expect(page.locator("#zn-prov")).to_be_disabled()
     expect(page.locator("#zn-q")).to_have_value("")
@@ -1613,3 +1614,291 @@ def test_boletin_warns_when_the_edition_is_old(site, browser, bol):
     ctx, pg = _bol_page(browser, site, old)
     expect(pg.locator("#bol-root .notice-warn")).to_contain_text("la actualización diaria no corrió")
     ctx.close()
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Navegación con menos pasos (noviembre de 2026)
+# ---------------------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("route", ["asistente", "metodologia", "noticias", ""])
+def test_the_current_tab_is_visible_in_the_phone_tab_row(site, browser, route):
+    """En la versión A del teléfono la fila de 13 pestañas se desliza. Antes, en #/asistente la pestaña actual quedaba
+    a 1 320 px de un teléfono de 390 px: nada decía dónde se estaba. Ahora la fila se mueve hasta ella, sin mover la
+    página, y el borde con pestañas ocultas se desvanece (clase more-left / more-right)."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        go(pg, base, route)
+        cur = pg.locator("#nav a[aria-current=page]")
+        expect(cur).to_have_count(1)
+        box, vw = cur.bounding_box(), 390
+        assert box["x"] >= 0 and box["x"] + box["width"] <= vw, (route, box)
+        assert pg.evaluate("scrollY") == 0  # la página no se movió
+        # El borde desvanecido dice la verdad: hay pestañas ocultas de ese lado y solo de ese lado.
+        st = pg.evaluate("""() => { const n = document.getElementById('nav');
+            return { l: n.scrollLeft > 1, r: n.scrollLeft + n.clientWidth < n.scrollWidth - 1,
+                     cl: n.classList.contains('more-left'), cr: n.classList.contains('more-right') }; }""")
+        assert (st["cl"], st["cr"]) == (st["l"], st["r"]), st
+        # Al deslizar la fila hasta el principio, el borde izquierdo deja de desvanecerse.
+        pg.evaluate("document.getElementById('nav').scrollLeft = 0")
+        expect(pg.locator("#nav")).not_to_have_class(re.compile(r"more-left"))
+        expect(pg.locator("#nav")).to_have_class(re.compile(r"more-right"))
+    finally:
+        ctx.close()
+
+
+def test_grouped_version_keeps_its_menus_unmasked_and_the_section_tab_visible(site, browser):
+    """En la B la fila de secciones no se desliza (se parte en líneas y sus menús cuelgan de ella): nunca lleva la
+    máscara, ni con un menú abierto. La barra de la sección sí se mueve hasta la pestaña actual."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 320, "height": 640}, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        go(pg, base, "mapa?sitio=B")
+        cur = pg.locator("#subnav a[aria-current=page]")
+        expect(cur).to_have_text("Mapa")
+        box = cur.bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= 320, box
+        pg.locator(".nav-gbtn", has_text="Lugares").click()
+        pg.set_viewport_size({"width": 321, "height": 640})  # un «resize» con el menú abierto
+        expect(pg.locator(".nav-menu:not([hidden])")).to_have_count(1)
+        assert not pg.evaluate("document.getElementById('nav').classList.contains('more-right')")
+        assert not pg.evaluate("document.getElementById('nav').classList.contains('more-left')")
+    finally:
+        ctx.close()
+
+
+def test_home_answers_before_the_freshness_panel_on_a_phone(site, browser):
+    """«¿Cómo está El Niño hoy?»: la respuesta (los estados del ENFEN y de NOAA, cada uno con su fecha) tiene que
+    verse en la primera pantalla de un teléfono. Con el panel de vigencia antes, empezaba a 570 px de 664."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 664}, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        go(pg, base)
+        status = pg.locator('[data-tour-id="official-status"] > *').first.bounding_box()
+        fresh = pg.locator('[data-tour-id="freshness"]').bounding_box()
+        assert status["y"] < fresh["y"], (status, fresh)
+        # El título de la primera tarjeta de estado (institución y estado) entra en la primera pantalla.
+        assert status["y"] + 120 < 664, status
+    finally:
+        ctx.close()
+
+
+def _alerts_and_last(root):
+    feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
+    alerts = next((g["items"] for g in feed["groups"] if g["id"] == "alertas"), [])
+    dated = [datetime.fromisoformat(a["date"].replace("Z", "+00:00")) for a in alerts if a.get("date")]
+    return alerts, (max(dated) if dated else None)
+
+
+def _touches(a, code):
+    """La regla de Mi zona, escrita aquí aparte: un código del aviso es el lugar, lo contiene o está dentro de él."""
+    return any(p.get("code") and (p["code"].startswith(code) or code.startswith(p["code"])) for p in (a.get("geo") or {}).get("places", []))
+
+
+def _busiest_department(alerts):
+    """El departamento con más avisos de la publicación, por la regla escrita aparte en esta prueba."""
+    deps = {p["code"][:2] for a in alerts for p in (a.get("geo") or {}).get("places", []) if p.get("code")}
+    return max(sorted(deps), key=lambda c: sum(_touches(a, c) for a in alerts))
+
+
+def _zona_alert_count(pg):
+    """Los avisos que Mi zona lista para el lugar: vigentes y próximos (8 por lista, más «Y N más en Noticias»)."""
+    live = pg.locator("#zn-root h4:has-text('Vigentes ahora') + ul > li").count()
+    soon = pg.locator("#zn-root h4:has-text('Próximos') + ul > li").count()
+    more = sum(int(m) for t in pg.locator("#zn-root .link-list + p.small").all_inner_texts() for m in re.findall(r"Y (\d+) más", t))
+    return live + soon + more
+
+
+def _stored_place(pg):
+    raw = pg.evaluate("localStorage.getItem('enso-mi-lugar')")
+    return json.loads(raw) if raw else None
+
+
+def test_mi_lugar_is_saved_opened_and_forgotten_and_agrees_with_mi_zona(site, browser):
+    """Quien vuelve a ver su distrito no lo busca otra vez: lo guarda en Mi zona (solo en su navegador), #/zona lo
+    abre directo y el Resumen dice cuántos avisos oficiales lo tocan hoy, la misma cuenta que Mi zona."""
+    base, root = site
+    alerts, last = _alerts_and_last(root)
+    if not last:
+        pytest.skip("la publicación no trae avisos con fecha")
+    code = _busiest_department(alerts)
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+    pg = ctx.new_page()
+    errors = _collect_errors(pg)
+    try:
+        pg.clock.install(time=last + timedelta(minutes=90))
+        go(pg, base)
+        # Sin lugar guardado: una línea que lleva a Mi zona.
+        expect(pg.locator(".mine-cta a[href='#/zona']")).to_have_count(1)
+        expect(pg.locator(".mine-card")).to_have_count(0)
+        _zona(pg, base, code)
+        save = pg.locator("#zn-save")
+        expect(save).to_have_attribute("aria-pressed", "false")
+        save.click()
+        expect(save).to_have_attribute("aria-pressed", "true")
+        stored = _stored_place(pg)
+        assert stored["code"] == code and stored["name"]
+        expected = _zona_alert_count(pg)
+        # El Resumen, con el lugar y la misma cuenta.
+        go(pg, base)
+        card = pg.locator(".mine-card")
+        expect(card).to_contain_text(stored["name"])
+        expect(card.locator("p").first).not_to_contain_text("Leyendo", timeout=15000)
+        text = card.locator("p").first.inner_text()
+        n = _card_count(text)
+        assert n == expected, (text, expected)
+        assert 0 < n <= sum(_touches(a, code) for a in alerts), "el lugar con más avisos debe tener alguno poco después del último"
+        card.locator("a", has_text="Ver Mi zona").click()
+        expect(pg).to_have_url(re.compile(rf"#/zona\?area={code}$"))
+        _open_replace_and_forget(pg, base, code)
+        assert not errors, errors
+    finally:
+        ctx.close()
+
+
+def _collect_errors(pg):
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    return errors
+
+
+def _card_count(text):
+    return sum(int(x) for x in re.findall(r"(\d+) (?:avisos? oficiales? vigentes?|próximos?)", text))
+
+
+def _open_replace_and_forget(pg, base, code):
+    """«#/zona» sin lugar abre el guardado; «Elija…» lo deja vacío sin olvidarlo; otro lugar dice cuál está guardado;
+    quitarlo vuelve el Resumen a la línea que lleva a Mi zona."""
+    go(pg, base, "zona")
+    expect(pg.locator("#zn-dep")).to_have_value(code, timeout=20000)
+    expect(pg.locator("#zn-save")).to_have_attribute("aria-pressed", "true")
+    pg.select_option("#zn-dep", "")
+    expect(pg.locator("#zn-root")).to_be_empty(timeout=20000)
+    assert _stored_place(pg)
+    _zona(pg, base, "150110" if code != "15" else "200101")
+    expect(pg.locator("#zn-save")).to_have_attribute("aria-pressed", "false")
+    expect(pg.locator("#zn-mine")).to_contain_text("Ahora está guardado")
+    _zona(pg, base, code)
+    pg.locator("#zn-save").click()
+    expect(pg.locator("#zn-save")).to_have_attribute("aria-pressed", "false")
+    assert _stored_place(pg) is None
+    go(pg, base)
+    expect(pg.locator(".mine-cta")).to_have_count(1)
+
+
+def test_mi_lugar_says_so_when_there_is_no_alert_and_when_the_feed_fails(site, browser):
+    """Cero avisos no es «sin peligro», y un feed que no se pudo leer no es «cero avisos»."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    ctx.add_init_script("localStorage.setItem('enso-mi-lugar', JSON.stringify({code: '150110', name: 'Lurigancho, Lima, Lima'}))")
+    pg = ctx.new_page()
+    try:
+        pg.clock.install(time=datetime(2100, 1, 1))  # todos los avisos de la publicación ya vencieron
+        go(pg, base)
+        line = pg.locator(".mine-card p").first
+        expect(line).not_to_contain_text("Leyendo", timeout=15000)
+        expect(line).to_contain_text("Ninguna fuente oficial")
+        expect(line).to_contain_text("no quiere decir que no haya peligro")
+        # Una página nueva con el feed caído (en la primera, la lectura ya quedó en memoria).
+        pg2 = ctx.new_page()
+        pg2.route("**/data/feed.json*", lambda r: r.fulfill(status=500, body="no"))
+        go(pg2, base)
+        expect(pg2.locator(".mine-card p").first).to_contain_text("No se pudieron leer los avisos", timeout=15000)
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("stored", ['{"code":"999999","name":"Ninguno"}', '{"code":"<b>","name":"x"}', "no es json", '{"code":"20"}'])
+def test_mi_lugar_ignores_a_stored_place_it_cannot_use(site, browser, stored):
+    """Un lugar guardado que ya no existe (cambió un ubigeo) se olvida sin mensaje de error; uno sin la forma esperada
+    no se usa. Nunca rompe la página."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    ctx.add_init_script(f"localStorage.setItem('enso-mi-lugar', {json.dumps(stored)})")
+    pg = ctx.new_page()
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        go(pg, base)
+        valid_shape = stored.startswith('{"code":"999999"')
+        expect(pg.locator(".mine-card" if valid_shape else ".mine-cta")).to_have_count(1)
+        go(pg, base, "zona")
+        expect(pg.locator("#zn-dep option")).not_to_have_count(0, timeout=20000)
+        expect(pg.locator("#zn-root")).to_be_empty()
+        expect(pg.locator("#zn-msg")).to_have_text("")
+        if valid_shape:
+            assert pg.evaluate("localStorage.getItem('enso-mi-lugar')") is None
+        assert not errors, errors
+    finally:
+        ctx.close()
+
+
+# Lo que se toca y no está dentro de un texto: botones, resúmenes plegables, listas, casillas con su etiqueta, campos.
+_TARGETS_JS = """() => {
+  const sel = 'main button, main summary, main select, main label:has(> input[type=checkbox]), main label:has(> input[type=radio]), main input[type=text], main input[type=search], main input[type=email]';
+  return [...document.querySelectorAll(sel)].filter((e) => {
+    if (!e.checkVisibility()) return false;
+    if (e.closest('p, .visually-hidden, [aria-hidden=true]')) return false; // en línea, dentro de una frase (excepción de 2.5.8)
+    const r = e.getBoundingClientRect();
+    return r.width > 0 && (r.height < 24 || r.width < 24);
+  }).map((e) => `${e.tagName}.${e.className} «${(e.textContent || e.name || '').trim().slice(0, 30)}» ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`);
+}"""
+
+
+@pytest.mark.parametrize("variant", ["mapa", "ficha"])
+def test_boletin_touch_targets_are_at_least_24px_on_a_phone(site, browser, bol, variant):
+    """WCAG 2.2, 2.5.8 (AA): lo que se toca mide al menos 24 × 24 px, salvo lo que va dentro de una frase. El barrido
+    del sitio en vivo con un teléfono encontró los nombres de departamento de la tabla del boletín y el resumen de
+    avisos de cada fila a 22 px de alto, y las casillas de departamentos de la suscripción a 13 px."""
+    ctx, pg = _bol_page(browser, site, bol, variant=variant, viewport={"width": 390, "height": 844})
+    try:
+        pg.locator("#bol-all").click()
+        for d in pg.locator("#bol-sheet details.bol-deps, details.bol-deps").all():
+            d.evaluate("e => e.open = true")
+        assert pg.locator(".bol-name").count() > 0
+        small = pg.evaluate(_TARGETS_JS)
+        assert not small, small
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("route", ["", "costero", "oceano", "memoria", "zona?area=20", "noticias", "datos", "metodologia", "asistente"])
+def test_touch_targets_are_at_least_24px_on_a_phone(site, browser, route):
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        go(pg, base, route)
+        pg.wait_for_timeout(500)
+        small = pg.evaluate(_TARGETS_JS)
+        assert not small, small
+    finally:
+        ctx.close()
+
+
+def test_a_tab_focused_with_the_keyboard_is_never_under_the_faded_edge(site, browser):
+    """El borde desvanecido de la fila de pestañas mide 40 px. Una pestaña a la que se llega con Tab queda fuera de él
+    (WCAG 2.2, 2.4.11: el foco no queda tapado por lo que pone el autor)."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        go(pg, base)
+        bad = pg.evaluate("""async () => {
+            const nav = document.getElementById('nav'), out = [];
+            for (const a of nav.querySelectorAll('a')) {
+              a.focus();
+              await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+              const n = nav.getBoundingClientRect(), b = a.getBoundingClientRect();
+              const left = nav.classList.contains('more-left') && b.left < n.left + 40;
+              const right = nav.classList.contains('more-right') && b.right > n.right - 40;
+              if (left || right) out.push(`${a.textContent.trim()} ${Math.round(b.left)}-${Math.round(b.right)}`);
+            }
+            return out; }""")
+        assert not bad, bad
+    finally:
+        ctx.close()

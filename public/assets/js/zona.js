@@ -13,7 +13,7 @@
 // «Usar mi ubicación» pide la posición al navegador y busca los distritos más cercanos aquí mismo: la posición no se
 // envía a ningún servidor ni se guarda.
 
-import { html, raw, esc, safeUrl, $, $$ } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, storage } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
@@ -190,9 +190,90 @@ export function seasonality(recs) {
 /** Clase de color 0 a 4 de una cuenta respecto del máximo de su fila (0 = ninguno). */
 export const heat = (v, max) => (v > 0 && max > 0 ? Math.min(4, 1 + Math.floor((3.999 * v) / max)) : 0);
 
-function readArea() {
-  const a = new URLSearchParams(location.hash.split('?')[1] || '').get('area') || '';
-  return CODE_RE.test(a) ? a : '';
+// ---------------------------------------------------------------------------
+// Mi lugar: el lugar que la persona guardó, solo en este navegador
+// ---------------------------------------------------------------------------
+// Quien vuelve a ver su distrito no tiene que buscarlo cada vez: «#/zona» sin lugar abre el guardado y el Resumen
+// dice cuántos avisos oficiales lo tocan hoy. Se guarda el código y su nombre (para el Resumen, que no carga el
+// catálogo), nunca se envía. «#/zona?area=» (vacío) es la página sin lugar, aunque haya uno guardado.
+export const PLACE_KEY = 'enso-mi-lugar';
+
+/** El lugar guardado, {code, name}, o null si no hay o lo guardado no tiene la forma esperada. */
+export function savedPlace() {
+  try {
+    const s = JSON.parse(storage(PLACE_KEY) || 'null');
+    return s && typeof s.code === 'string' && CODE_RE.test(s.code) && typeof s.name === 'string' && s.name ? { code: s.code, name: s.name } : null;
+  } catch { return null; }
+}
+export const savePlace = (code, name) => storage(PLACE_KEY, JSON.stringify({ code, name }));
+export const forgetPlace = () => storage(PLACE_KEY, null);
+
+/** El lugar de la ruta: el de ``?area=``; sin ``area``, el guardado; con ``area`` vacío o sin forma de código, ninguno. */
+export function readArea(hash = location.hash) {
+  const p = new URLSearchParams(hash.split('?')[1] || '');
+  if (!p.has('area')) return { area: savedPlace()?.code || '', saved: true };
+  const a = p.get('area') || '';
+  return { area: CODE_RE.test(a) ? a : '', saved: false };
+}
+
+const levelRank = (a) => (a.severity && Number.isFinite(a.severity.rank) ? a.severity.rank : -1);
+
+/** El aviso de nivel más alto de una lista (el primero, entre iguales), o null si ninguno trae nivel. */
+export function worstAlert(list) {
+  return list.reduce((w, a) => (levelRank(a) > (w ? levelRank(w) : -1) ? a : w), null);
+}
+
+const plural = (n, one, many) => `${F.fmtNumber(n)} ${n === 1 ? one : many}`;
+
+/** Una línea: cuántos avisos oficiales vigentes y próximos tocan el lugar, con el nivel más alto. */
+export function placeSummary(items, code, now) {
+  const { now: live, soon } = currentAlerts(items.filter((a) => touches(a, code)), now);
+  if (!live.length && !soon.length) return { n: 0, text: 'Ninguna fuente oficial tiene hoy un aviso vigente ni próximo que toque este lugar. Eso no quiere decir que no haya peligro.', worst: null };
+  const parts = [live.length ? plural(live.length, 'aviso oficial vigente', 'avisos oficiales vigentes') : '', soon.length ? plural(soon.length, 'próximo', 'próximos') : ''].filter(Boolean);
+  const n = live.length + soon.length;
+  return { n, text: `${parts.join(' y ')} ${n === 1 ? 'toca' : 'tocan'} este lugar.`, worst: worstAlert([...live, ...soon]) };
+}
+
+/** La tarjeta del Resumen: el lugar guardado y sus avisos de hoy, o una línea que lleva a Mi zona. ``feed``:
+ * undefined mientras se lee, null si no se pudo leer. */
+export function placeCard(feed, now = Date.now()) {
+  const p = savedPlace();
+  if (!p) {
+    return html`<p class="mine-cta">${raw(ICON.pin)}<span><strong>¿Y en su lugar?</strong> <a href="#/zona">Mi zona</a> reúne los avisos oficiales de hoy, el riesgo esperado por lluvias y la historia de su departamento, provincia o distrito. Guárdelo allí y aparecerá aquí.</span></p>`;
+  }
+  return html`<section class="card mine-card" aria-labelledby="mine-h" data-place="${p.code}">
+    <div class="section-head"><h2 id="mine-h">Mi lugar: ${p.name}</h2><a href="#/zona?area=${p.code}">Ver Mi zona</a></div>
+    <p>${placeLine(feed, p.code, now)}</p>
+    <p class="muted small">Incluye los avisos de su provincia y su departamento. Guardado solo en este navegador. El observatorio no emite alertas: siga al INDECI y a su municipalidad.</p>
+  </section>`;
+}
+
+/** La línea de avisos de la tarjeta: leyendo, no se pudo leer, o la cuenta con el nivel más alto. */
+function placeLine(feed, code, now) {
+  if (feed === undefined) return html`<span class="muted">Leyendo los avisos oficiales de hoy…</span>`;
+  const items = feed?.groups?.find((g) => g.id === 'alertas')?.items;
+  if (!items) return 'No se pudieron leer los avisos oficiales en esta actualización: ábralos en Mi zona o en Noticias.';
+  const s = placeSummary(items, code, now);
+  const w = s.worst;
+  return html`${s.text}${w ? html` Nivel más alto: <span class="lvl lvl-r${w.severity.rank}" title="${w.severity.scaleLabel || ''}">${w.severity.label}</span> (${w.institution}).` : ''}`;
+}
+
+/** El botón que guarda o quita el lugar que se ve. */
+function mineButton(area, label) {
+  const p = savedPlace();
+  const on = p?.code === area;
+  const other = p && !on ? html` <span class="muted small">Ahora está guardado <a href="#/zona?area=${p.code}">${p.name}</a>; guardar este lo reemplaza.</span>` : '';
+  return html`<button type="button" class="btn ghost" id="zn-save" aria-pressed="${String(on)}" data-name="${label}">${raw(ICON.pin)}<span>Guardar como mi lugar</span></button>
+    <span class="muted small" id="zn-save-st" role="status">${on ? 'Guardado en este navegador: Mi zona lo abre directo y el Resumen dice sus avisos de hoy.' : ''}</span>${other}`;
+}
+
+function wireMine(box, area, label) {
+  box.innerHTML = String(mineButton(area, label));
+  $('#zn-save', box).addEventListener('click', () => {
+    if (savedPlace()?.code === area) forgetPlace(); else savePlace(area, label);
+    wireMine(box, area, label);
+    $('#zn-save', box).focus();
+  });
 }
 
 /** Avisos que tocan el lugar, separados con las mismas reglas de vigencia que el mapa de alertas (``phaseOf``):
@@ -350,6 +431,7 @@ export const zonaView = {
           <button type="button" id="zn-geo" class="btn ghost" hidden>Usar mi ubicación</button>
         </div>
         <p id="zn-msg" class="muted small" role="status"></p>
+        <div id="zn-mine" class="zn-mine"></div>
         <div id="zn-near" aria-live="polite"></div></div>
       <div id="zn-root" data-tour-id="zona" aria-live="polite"></div>
       <section class="card zn-faq" aria-labelledby="zn-faq-h"><h2 id="zn-faq-h">Preguntas frecuentes sobre esta página</h2>
@@ -388,20 +470,26 @@ export const zonaView = {
     const go = (code) => { if (code) location.hash = `#/zona?area=${code}`; };
     // «Elija…» quita el lugar de la ruta, no solo de las listas: así volver a elegir el mismo departamento cambia la
     // ruta y la página se arma de nuevo.
-    sel.dep.addEventListener('change', () => { location.hash = sel.dep.value ? `#/zona?area=${sel.dep.value}` : '#/zona'; });
+    // «#/zona?area=» y no «#/zona»: sin ``area`` se abriría el lugar guardado.
+    sel.dep.addEventListener('change', () => { location.hash = `#/zona?area=${sel.dep.value}`; });
     sel.prov.addEventListener('change', () => go(sel.prov.value || sel.dep.value));
     sel.dist.addEventListener('change', () => go(sel.dist.value || sel.prov.value));
+    const mine = $('#zn-mine');
     const show = () => {
-      const area = readArea();
+      const { area, saved } = readArea();
       if (!area || !byCode.has(area)) {
+        // Un lugar guardado que ya no está en el catálogo (cambió un ubigeo) se olvida en silencio.
+        if (area && saved) forgetPlace();
         root.innerHTML = '';
+        mine.innerHTML = '';
         syncPick('');
-        msg.textContent = area ? 'Ese código no existe en el catálogo.' : '';
+        msg.textContent = area && !saved ? 'Ese código no existe en el catálogo.' : '';
         return;
       }
       q.value = byCode.get(area);
       syncPick(area);
       msg.textContent = `${placeName(names, area)} · ${LEVEL[area.length]}`;
+      wireMine(mine, area, placeName(names, area));
       root.innerHTML = String(report(D, feed, area, Date.now(), K, S));
       $('#zn-csv', root)?.addEventListener('click', async (e) => {
         const btn = e.currentTarget;

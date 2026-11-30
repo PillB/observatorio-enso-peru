@@ -29,7 +29,7 @@ Los diagramas son Mermaid (GitHub los dibuja). Las rutas de archivo son del repo
 | 11 | [Pestañas y filtros de Noticias](#11-pestañas-y-filtros-de-noticias) | `app.js` `VIEWS.noticias` | oficial · Perú · mundo, con tipo, departamento y peligro | el enlace (`replaceState`) | la persona, el mapa |
 | 12 | [Memoria de desastres](#12-memoria-de-desastres) | `public/assets/js/historico.js` `mount` | vista (resumen, cuencas, puntos, riesgo), área, filtros; datos de detalle sin pedir → cargando → listos · fallaron | el enlace (`#/memoria?…`), `ab('memoria')` | la persona, el tutorial |
 | 13 | [Animación del mapa](#13-animación-del-mapa) | `public/assets/js/map.js` | en pausa · reproduciendo | el temporizador | la persona, la ruta, el fin de la serie |
-| 14 | [Mi zona](#14-mi-zona) | `public/assets/js/zona.js` | sin lugar · lugar · código que no existe; ubicación: pidiendo → cercanos · error | el enlace (`#/zona?area=`) | la persona, el GPS |
+| 14 | [Mi zona](#14-mi-zona) | `public/assets/js/zona.js` | sin lugar · lugar · código que no existe; ubicación: pidiendo → cercanos · error; mi lugar: no guardado · guardado | el enlace (`#/zona?area=`; sin `area`, el guardado), `localStorage` `enso-mi-lugar` | la persona, el GPS |
 | 15 | [Boletín](#15-boletín) | `public/assets/js/boletin.js` | mapa · mosaico; departamento elegido | `ab('boletin')`, memoria | la persona |
 | 16 | [Tema](#16-tema) | `app.js` `shell` | sistema · claro · oscuro | `localStorage` `enso-theme`, `data-theme` | el botón |
 | 17 | [Consola: sesión y vista](#17-consola-sesión-y-vista) | `public/admin/admin.js` | sin API · sin sesión → ingresando → en la consola; pestaña; filtros | cookie `HttpOnly`, memoria | la persona, el vencimiento de la sesión |
@@ -335,10 +335,17 @@ escribiendo la fecha y la tabla en el mapa nuevo (E3).
 
 ```mermaid
 stateDiagram-v2
-  [*] --> SinLugar
+  [*] --> SinLugar: #/zona sin lugar guardado, o #/zona?area= vacío
+  [*] --> Lugar: #/zona con lugar guardado (enso-mi-lugar)
   SinLugar --> Lugar: buscador, listas, enlace o ubicación
   Lugar --> Lugar: otro lugar (cambia la ruta y la página se arma de nuevo)
-  Lugar --> SinLugar: «Elija…»
+  Lugar --> SinLugar: «Elija…» (lleva a ?area= vacío: no reabre el guardado)
+  state "Mi lugar" as ML {
+    [*] --> NoGuardado
+    NoGuardado --> Guardado: «Guardar como mi lugar»
+    Guardado --> NoGuardado: pulsarlo otra vez, o el código ya no está en el catálogo
+    Guardado --> Guardado: guardar otro lugar (lo reemplaza)
+  }
   [*] --> CodigoInexistente: ?area= que no está en el catálogo
   state "Ubicación" as G {
     [*] --> Libre

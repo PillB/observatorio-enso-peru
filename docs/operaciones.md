@@ -226,6 +226,24 @@ y revisar en el diff que la climatología no haya cambiado más de 1–2 m.
 CPC responde 403 a algunos índices `.grb.inv` (2024-09, 2024-10); por eso
 el código no los usa y recorre los mensajes del propio GRIB.
 
+## Barrido del sitio con un navegador
+
+`python -m tools.barrido --base https://enso-peru.pages.dev/` abre cada pestaña en las versiones A y B, en
+escritorio y en teléfono, y toca cada control (enlaces internos, botones, plegables, listas, campos). Informa un
+control que lanza un error de JavaScript, uno que no se puede tocar porque otro elemento lo tapa (aun centrado en la
+pantalla), uno que no hace nada (ni cambia la página, ni la ruta, ni lleva el foco a otro lado, ni abre un diálogo,
+una ventana o una descarga), las peticiones que fallan y, en el teléfono, lo que se toca y mide menos de 24 × 24 px
+(WCAG 2.2, 2.5.8; los enlaces dentro de una frase y las formas de los mapas, que tienen su tabla al lado, están
+exentos).
+
+- No toca lo que manda correo, inicia sesión o escribe datos, ni los enlaces externos (los cuenta).
+- No se mide a sí mismo: marca «No participar en la medición» y corta `/api/ab/e` y `/api/uso/e`.
+- Salida: 0 sin problemas, 1 con problemas (listados), 2 no se pudo hacer (sitio caído, sin navegador).
+- Toda la matriz tarda cerca de una hora en serie; `--rutas zona,boletin --versiones B --pantallas telefono`
+  acota. `--json` guarda el detalle.
+- Pruebas: `python/tests/test_barrido.py` (controles rotos puestos a propósito: uno que lanza, uno sin efecto, uno
+  tapado y uno de 16 px; y páginas que andan, donde no debe informar nada).
+
 ## Recuperación
 
 - **Relanzar a mano:** Actions → `observatory` → Run workflow. La opción

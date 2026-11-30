@@ -24,6 +24,27 @@ lo que la plataforma ya sabe de ese lugar. No calcula nada propio.
   La posición no se envía a ningún servidor ni se guarda. A más de 150 km del distrito más cercano dice que la
   posición no parece estar en el Perú. El botón solo aparece si el navegador ofrece la ubicación.
 
+## Mi lugar (guardado en el navegador)
+
+Quien vuelve a ver su distrito no tiene que buscarlo cada vez:
+
+- **Guardar como mi lugar** (botón bajo el buscador, `aria-pressed`) guarda el código y el nombre del lugar que se ve
+  en `localStorage` (`enso-mi-lugar`). Nunca se envía. Pulsarlo otra vez lo quita; si hay otro guardado, la página lo
+  nombra y guardar este lo reemplaza.
+- **`#/zona` sin `area` abre el lugar guardado** (una pestaña desde cualquier parte, en vez de pestaña + buscar +
+  elegir). `#/zona?area=` vacío es la página sin lugar: «Elija…» del departamento lleva ahí, para poder elegir otro
+  sin olvidar el guardado.
+- **El Resumen** muestra, después de los estados oficiales, «Mi lugar: …» con cuántos avisos oficiales vigentes y
+  próximos lo tocan hoy y el nivel más alto, con las mismas reglas que el bloque «Hoy» de esta página
+  (`placeSummary` usa `touches` y `currentAlerts`, así que las dos cuentas no pueden diferir). Cero avisos dice que
+  eso no quiere decir que no haya peligro; un `feed.json` que no se pudo leer lo dice en vez de mostrar cero. Sin lugar
+  guardado, una sola línea lleva a Mi zona.
+- Un lugar guardado que ya no está en el catálogo (cambió un ubigeo) se olvida en silencio al abrir Mi zona; uno sin
+  la forma esperada no se usa.
+
+Límites, dichos: es por navegador (otro teléfono no lo sabe); el nombre es el del día en que se guardó; la tarjeta
+del Resumen de otra pestaña abierta no se actualiza hasta que se vuelve a pintar.
+
 ## Preguntas frecuentes
 
 Al pie, siete preguntas (`FAQ` en `zona.js`) que la página debe responder sin que nadie la explique: que no es una
