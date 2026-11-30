@@ -428,6 +428,17 @@ function tokenPanel(kind) {
     <div class="bol-sub-row"><button type="button" class="btn" id="bol-token-go">${T[2]}</button><span class="small" id="bol-token-st" role="status" aria-live="polite"></span></div></section>`;
 }
 
+/** Quita el enlace del correo de la dirección cuando ya se usó (confirmar, dar de baja). Sin esto, al recargar volvía
+ * a pedir «Falta un paso: confirme…» a quien ya confirmó, o «¿Dejar de recibir?» a quien ya se dio de baja, y la
+ * clave de su suscripción quedaba en el historial y en lo que se copia de la barra (con la de baja, cualquiera que
+ * la reciba da de baja a esa persona). Las preferencias se quedan: se pueden volver a cambiar. */
+function dropToken(kind) {
+  const p = params();
+  p.delete(kind);
+  const s = p.toString();
+  try { history.replaceState(null, '', `#/boletin${s ? `?${s}` : ''}`); } catch { /* sin historial */ }
+}
+
 async function wireToken(kind, token, doc) {
   const go = $('#bol-token-go');
   const st = $('#bol-token-st');
@@ -447,6 +458,7 @@ async function wireToken(kind, token, doc) {
     go.disabled = false;
     $('#bol-token-del')?.addEventListener('click', async () => {
       const r = await api('baja', { t: token });
+      if (r.ok) dropToken(kind);
       st.textContent = r.ok ? 'Listo: se borró su correo de la lista.' : r.error || 'No se pudo.';
       if (r.ok) { go.disabled = true; body.innerHTML = ''; }
     });
@@ -460,6 +472,7 @@ async function wireToken(kind, token, doc) {
       payload.deps = $$('input[name="deps"]:checked', body).map((i) => i.value);
     }
     const r = await api(kind, payload);
+    if (r.ok && kind !== 'preferencias') dropToken(kind);
     st.textContent = r.ok ? ({ confirmar: 'Suscripción confirmada. Le llegará el próximo boletín.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: 'Preferencias guardadas.' })[kind] : r.error || 'No se pudo. Inténtelo de nuevo.';
     go.disabled = r.ok && kind !== 'preferencias';
   });
