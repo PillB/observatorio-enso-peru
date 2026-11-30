@@ -97,8 +97,9 @@ def _fold(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", s.lower())
 
 
-_ROWS_VAR_RE = re.compile(r"\bvar\s+AVMET_FILAS\s*=\s*(\[.*?\])\s*;\s*\n", re.S)
-_LEVELS_VAR_RE = re.compile(r"\bvar\s+AVMET_NIVELES\s*=\s*(\{.*?\})\s*;", re.S)
+_ROWS_VAR_RE = re.compile(r"\bvar\s+AVMET_FILAS\s*=\s*")
+_LEVELS_VAR_RE = re.compile(r"\bvar\s+AVMET_NIVELES\s*=\s*")
+_JSON = json.JSONDecoder()
 _CANCELLED_RE = re.compile(r"\(\s*AVISO CANCELADO\s*\)", re.I)
 
 
@@ -121,10 +122,10 @@ def _script_levels(text: str, shape: Shape) -> Optional[dict]:
         shape.problem = "la página trae AVMET_FILAS pero no AVMET_NIVELES, la escala de sus niveles"
         return None
     try:
-        raw = json.loads(m.group(1))
+        raw = _JSON.raw_decode(text, m.end())[0]
         return {str(k): str(v.get("etiqueta", "")).strip().upper() for k, v in raw.items()}
     except (ValueError, AttributeError) as exc:
-        shape.problem = f"AVMET_NIVELES no es la escala esperada ({type(exc).__name__}): {m.group(1)[:80]}"
+        shape.problem = f"AVMET_NIVELES no es la escala esperada ({type(exc).__name__}): {text[m.end():m.end() + 80]}"
         return None
 
 
@@ -168,13 +169,17 @@ def _script_rows(text: str, shape: Shape) -> Optional[list[Aviso]]:
         return None
     shape.form = "script"
     try:
-        rows = json.loads(m.group(1))
+        # Un literal JSON desde el «[»: no depende de cómo termine la línea (minificado, «];» en un título).
+        rows = _JSON.raw_decode(text, m.end())[0]
     except ValueError as exc:
         shape.problem = f"AVMET_FILAS no es una lista JSON ({exc.msg} en la posición {exc.pos})"
         return []
-    shape.rows = len(rows) if isinstance(rows, list) else 0
+    if not isinstance(rows, list):
+        shape.problem = f"AVMET_FILAS no es una lista JSON (es {type(rows).__name__})"
+        return []
+    shape.rows = len(rows)
     labels = _script_levels(text, shape)
-    if labels is None or not isinstance(rows, list):
+    if labels is None:
         return []
     return [a for a in (_script_row(f, labels, shape) for f in rows) if a is not None]
 

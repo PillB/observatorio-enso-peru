@@ -226,3 +226,10 @@ for (const name of ['items.jsonl', 'eventos-noticias.csv']) {{
     assert r.returncode == 0, r.stderr
     got = dict(json.loads(line) for line in r.stdout.split("\n") if line)  # no splitlines: U+2028
     assert got == {"items.jsonl": contents["news/items.jsonl"], "eventos-noticias.csv": contents["news/eventos-noticias.csv"]}
+
+
+def test_without_a_previous_publication_the_history_is_missing_not_unreachable():
+    """Primera publicación (``--previous ''``): «unreachable» haría que acquire_news anotara un error
+    news-history-missing en una corrida que no tiene nada que leer."""
+    for prev in (obs.PreviousPublication(None), obs.PreviousPublication("https://sitio.example/data", None)):
+        assert prev.get_text("news/items.jsonl") is None and "news/items.jsonl" not in prev.state

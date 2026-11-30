@@ -273,6 +273,7 @@ def test_script_form_with_a_new_level_word_is_loud_and_keeps_the_rest(tmp_path):
     ((b"var AVMET_FILAS", b"var AVMET_DATOS"), "otra variable de script (AVMET_DATOS)"),
     ((b"var AVMET_NIVELES", b"var AVMET_ESCALA"), "no AVMET_NIVELES"),
     ((b'var AVMET_FILAS = [["e","29423",2026', b'var AVMET_FILAS = [["e",29423,"2026"'), "1 con campos"),
+    ((b'var AVMET_FILAS = [', b'var AVMET_FILAS = {'), "AVMET_FILAS no es una lista JSON"),
 ])
 def test_script_form_drift_says_what_changed(tmp_path, mutation, says):
     body = SCRIPT_TABLE.replace(*mutation)
@@ -295,3 +296,11 @@ def _codes_at(relay) -> tuple[object, list[str]]:
     log = obs.EventLog()
     t = sourcefeed.levels_table(relay, log, now=datetime.now(timezone.utc))
     return t, [e.code for e in log.events]
+
+
+def test_script_form_does_not_depend_on_how_the_line_ends():
+    """Minificado (sin salto de línea tras «;») o con «];» dentro de un título: el literal se lee igual."""
+    mini = SCRIPT_TABLE.replace(b"]];\n", b"]];", 1).replace(b"LLUVIA EN LA SELVA\",491", b"LLUVIA EN LA SELVA];\",491", 1)
+    assert mini != SCRIPT_TABLE
+    t = SA.Table(SA.parse(mini))
+    assert len(t) == 961 and t.by_num[(2026, 491)][0].title == "LLUVIA EN LA SELVA];"

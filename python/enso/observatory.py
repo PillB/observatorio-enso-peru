@@ -468,6 +468,8 @@ class PreviousPublication:
         """Un archivo publicado en partes: el índice ``partes.INDEX`` y cada parte, comprobada contra él. Sin índice
         (404: una publicación de antes de las partes) se lee el archivo entero. Si el índice o una parte no se puede
         leer, ``state[name]`` queda «unreachable»: el que llama no lo toma por un histórico vacío o más corto."""
+        if not self.base or (self.base.startswith("http") and self.fetcher is None):
+            return None  # sin publicación anterior: como cualquier otro archivo, sin estado («missing» por omisión)
         index = self.get(partes.INDEX, tries=tries)
         if self.state.get(partes.INDEX) == "missing":
             return self._read(name, tries, 5.0, binary=False)
