@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Cutivalú Piura</title>
+	<atom:link href="https://www.cutivalu.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.cutivalu.pe/</link>
+	<description>Somos más que radio</description>
+	<lastBuildDate>Mon, 30 Nov 2026 16:51:50 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://www.cutivalu.pe/wp-content/uploads/2017/10/cropped-favicon-32x32.png</url>
+	<title>Cutivalú Piura</title>
+	<link>https://www.cutivalu.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Piura bajo el agua: Una responsabilidad compartida</title>
+		<link>https://www.cutivalu.pe/piura-bajo-el-agua-una-responsabilidad-compartida/</link>
+		
+		<dc:creator><![CDATA[Gabriela Campos]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 16:51:49 +0000</pubDate>
+				<category><![CDATA[Featured]]></category>
+		<category><![CDATA[Piura]]></category>
+		<category><![CDATA[Región]]></category>
+		<category><![CDATA[comentario del día]]></category>
+		<category><![CDATA[FEN]]></category>
+		<category><![CDATA[Fenómeno El Niño]]></category>
+		<category><![CDATA[Inundación]]></category>
+		<category><![CDATA[Lluvias]]></category>
+		<guid isPermaLink="false">https://www.cutivalu.pe/?p=195375</guid>
+
+					<description><![CDATA[<p>En la urbanización Ignacio Merino, vecinos quedaron atrapados por el agua y debieron ser rescatados con botes y kayaks. En plena ciudad de Piura. No fue un hecho aislado: el Ejército del Perú y la Policía de Salvataje evacuaron a más de 400 personas afectadas por las intensas lluvias asociadas al Fenómeno El Niño. Piura [&#8230;]</p>
+<p>La entrada <a href="https://www.cutivalu.pe/piura-bajo-el-agua-una-responsabilidad-compartida/">Piura bajo el agua: Una responsabilidad compartida</a> se publicó primero en <a href="https://www.cutivalu.pe">Cutivalú Piura</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>
