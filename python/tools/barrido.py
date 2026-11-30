@@ -154,7 +154,8 @@ def _tapado(loc) -> dict | None:
     """Si el control sigue tapado con el centro en la pantalla, qué lo tapa; None si estaba tapado solo por el borde."""
     return loc.evaluate("""el => { el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect();
         const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-        return (t === el || el.contains(t)) ? null : { por: t ? t.tagName + '.' + t.className : 'nada' }; }""")
+        const quien = (x) => x.tagName + (x.id ? '#' + x.id : '') + '.' + [...x.classList].join('.');
+        return (t === el || el.contains(t)) ? null : { por: !t ? 'nada' : t.parentElement ? quien(t) + ' en ' + quien(t.parentElement) : quien(t) }; }""")
 
 
 def _probar(page, it: dict, espera: int = 350) -> dict | None:
@@ -162,8 +163,9 @@ def _probar(page, it: dict, espera: int = 350) -> dict | None:
     loc = page.locator(f'[data-barrido="{it["i"]}"]')
     if not loc.count() or not loc.is_visible():
         return None
-    # El navegador lleva el control a la pantalla antes del clic: ese desplazamiento no es efecto del control.
-    loc.evaluate("el => el.scrollIntoView({ block: 'nearest' })")
+    # El navegador lleva el control a la pantalla antes del clic: ese desplazamiento no es efecto del control. Al centro,
+    # lejos de la cabecera fija (con «lo más cerca», un control de arriba quedaba bajo ella).
+    loc.evaluate("el => el.scrollIntoView({ block: 'center' })")
     antes = page.evaluate(ESTADO, it["i"])
     try:
         nota = _tocar(page, loc, it)
