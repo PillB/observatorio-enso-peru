@@ -1902,3 +1902,24 @@ def test_a_tab_focused_with_the_keyboard_is_never_under_the_faded_edge(site, bro
         assert not bad, bad
     finally:
         ctx.close()
+
+
+def test_tapping_a_tab_at_the_edge_of_the_phone_tab_row_opens_it(site, browser):
+    """Un toque enfoca la pestaña: si eso moviera la fila (lo que se hace para el teclado), el dedo se levantaría sobre la
+    pestaña de al lado y el toque no abriría ninguna. Se toca cada pestaña, desde el Resumen, con la fila en su lugar."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        go(pg, base)
+        rutas = pg.eval_on_selector_all("#nav a[data-route]", "as => as.map((a) => a.dataset.route)")
+        sin_abrir = []
+        for ruta in rutas[1:]:
+            go(pg, base)
+            pg.locator(f'#nav a[data-route="{ruta}"]').click()
+            pg.wait_for_timeout(300)
+            if not pg.url.split("#/")[-1].startswith(ruta):
+                sin_abrir.append(f"{ruta} → {pg.url}")
+        assert not sin_abrir, sin_abrir
+    finally:
+        ctx.close()

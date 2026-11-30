@@ -90,3 +90,26 @@ def test_a_slow_control_is_confirmed_before_it_is_called_dead(site, browser):  #
     pag = barrido.barrer_pagina(browser, base, "A", "escritorio", "", maximo=6, extra=LENTO)
     assert "Lento" not in _fallas(pag), pag.fallas
     assert pag.tocados >= 1
+
+
+RECUERDA = """
+addEventListener('DOMContentLoaded', () => {
+  const box = document.createElement('div');
+  box.innerHTML = '<button type="button" id="b-recordar">Recordar</button> <button type="button" id="b-bajar">Bajar</button>'
+    + (localStorage.getItem('barrido-prueba') ? '' : ' <button type="button" id="b-nada">Nada</button>');
+  document.body.prepend(box);
+  document.getElementById('b-recordar').addEventListener('click', () => {
+    localStorage.setItem('barrido-prueba', '1'); location.hash = '#/costero';
+  });
+  document.getElementById('b-bajar').addEventListener('click', () => scrollTo(0, document.body.scrollHeight));
+});
+"""
+
+
+def test_what_a_tap_leaves_behind_does_not_hide_the_next_control(site, browser):  # noqa: F811
+    """Un toque que guarda algo en el navegador (como la vista elegida en la Memoria) y otro que baja por la página no
+    hacen que el barrido pierda los controles siguientes: «Nada» se sigue probando (y se informa) aunque, sin reponer el
+    localStorage, ya no se pintaría, y aunque quede arriba, fuera de la pantalla."""
+    base, _ = site
+    pag = barrido.barrer_pagina(browser, base, "A", "escritorio", "", maximo=6, extra=RECUERDA)
+    assert _fallas(pag).get("Nada") == "no hace nada", pag.fallas

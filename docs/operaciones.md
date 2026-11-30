@@ -242,6 +242,10 @@ exentos).
   etiqueta, texto y destino (los números se corren cuando cambia lo que se pinta) y se toca otra vez con 1,5 s de
   espera. Sin eso, un sitio lento o el estado que dejó el toque anterior daban falsos «sin efecto». Un botón ya
   pulsado de un grupo de opciones (`aria-pressed`, `aria-selected`) y la pestaña actual no se juzgan.
+- Cada recarga abre la página como la primera vez: repone el `localStorage` de la primera carga (lo que un toque
+  guardó, como la vista elegida en la Memoria, abriría otra cosa) y vuelve arriba. Lo que quedó arriba de la pantalla
+  después de bajar se sigue tocando, y el desplazamiento que hace el navegador para llegar a un control no cuenta como
+  su efecto. Sin eso, la primera versión perdía la pista: en la Memoria tocaba 18 de 139 controles.
 - No toca lo que manda correo, inicia sesión o escribe datos, ni los enlaces externos (los cuenta).
 - No se mide a sí mismo: marca «No participar en la medición» y corta `/api/ab/e` y `/api/uso/e`.
 - Salida: 0 sin problemas, 1 con problemas (listados), 2 no se pudo hacer (sitio caído, sin navegador).

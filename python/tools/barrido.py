@@ -34,7 +34,8 @@ PELIGRO = re.compile(r"suscrib|enviar|ingresar|salir|borrar|eliminar|guardar los
 MEDICION = re.compile(r"/api/(ab/e|uso/e)\b")
 
 INIT = """
-try { localStorage.setItem('enso-medicion-no', '1'); } catch {}
+try { localStorage.setItem('enso-medicion-no', '1'); localStorage.removeItem('enso-tour'); } catch {}  // el tutorial
+// que se abrió con «Cómo se usa esta pestaña» volvería solo en cada recarga y dejaría la página detrás de él
 window.__mut = 0; window.__errs = [];
 addEventListener('error', (e) => window.__errs.push(String(e.message)));
 addEventListener('unhandledrejection', (e) => window.__errs.push('promesa: ' + String(e.reason && e.reason.message || e.reason)));
@@ -53,7 +54,8 @@ MARCAR = """() => {
     // Lo que queda en una sección plegada de la versión B se alcanza con «Mostrar toda la sección» (que sí se toca).
     if (el.closest('.folded') && !el.matches('.fold-btn')) continue;
     const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0 || r.bottom < -1 || r.right < 0) continue;  // «Saltar al contenido» vive arriba, fuera
+    // «Saltar al contenido» vive arriba, fuera de la página; lo que solo quedó arriba de la pantalla (se bajó) sí cuenta.
+    if (r.width === 0 || r.height === 0 || r.bottom + scrollY < -1 || r.right + scrollX < 0) continue;
     // Una casilla dentro de su etiqueta se toca por la etiqueta: el objetivo que se mide es la etiqueta.
     const lab = el.matches('input[type=checkbox], input[type=radio]') && el.closest('label');
     const t = lab ? lab.getBoundingClientRect() : r;
@@ -89,6 +91,7 @@ class Pagina:
     consola: list = field(default_factory=list)
     pequenos: list = field(default_factory=list)
     externos: list = field(default_factory=list)
+    guardado: str = ""  # el localStorage de la primera carga (JSON), que se repone en cada recarga
 
     def etiqueta(self) -> str:
         return f"{self.version} {self.pantalla} #/{self.ruta}"
@@ -159,6 +162,8 @@ def _probar(page, it: dict, espera: int = 350) -> dict | None:
     loc = page.locator(f'[data-barrido="{it["i"]}"]')
     if not loc.count() or not loc.is_visible():
         return None
+    # El navegador lleva el control a la pantalla antes del clic: ese desplazamiento no es efecto del control.
+    loc.evaluate("el => el.scrollIntoView({ block: 'nearest' })")
     antes = page.evaluate(ESTADO, it["i"])
     try:
         nota = _tocar(page, loc, it)
@@ -186,14 +191,60 @@ def _efecto(page, it: dict, antes: dict, nota: str) -> dict | None:
     return None
 
 
-def _abrir(page, base: str, version: str, ruta: str) -> None:
-    page.goto(f"{base}?sitio={version}#/{ruta}", wait_until="domcontentloaded", timeout=45000)
+#: Repone el localStorage de la primera carga. Devuelve si había cambiado.
+REPONER = """(s) => { const o = JSON.parse(s), ahora = { ...localStorage };
+  const igual = Object.keys(o).length === Object.keys(ahora).length && Object.keys(o).every((k) => ahora[k] === o[k]);
+  if (!igual) { localStorage.clear(); for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); }
+  return !igual; }"""
+
+
+def _cargar(page, base: str, pag: "Pagina") -> None:
+    # Primero una página vacía: si solo cambiara el «#», el navegador no recargaría y quedaría el estado del toque
+    # anterior (un área elegida, un filtro, una ficha abierta).
+    page.goto("about:blank")
+    page.goto(f"{base}?sitio={pag.version}#/{pag.ruta}", wait_until="domcontentloaded", timeout=45000)
+
+
+def _abrir(page, base: str, pag: "Pagina") -> None:
+    """Abre la página como la primera vez. Lo que un toque guardó en el navegador (la vista elegida en la Memoria, un
+    lugar) haría abrir otra cosa y perder la pista de los controles: se repone el localStorage de la primera carga
+    (tomado ya armada la página, con las versiones de los experimentos sorteadas) y se vuelve a cargar."""
+    _cargar(page, base, pag)
+    _esperar(page)
+    if not pag.guardado:
+        pag.guardado = page.evaluate("() => JSON.stringify({ ...localStorage })")
+    elif page.evaluate(REPONER, pag.guardado):
+        _cargar(page, base, pag)
+        _esperar(page)
+
+
+def _esperar(page) -> None:
     page.locator("main h1").first.wait_for(timeout=30000)
     try:
         page.wait_for_load_state("networkidle", timeout=15000)
     except Exception:  # noqa: BLE001 — un sitio con sondeos largos nunca queda «idle»: se sigue igual
         pass
-    page.wait_for_timeout(500)
+    # Un toque que bajó por la página (un enlace «al final») deja la posición, que el navegador repone al recargar: lo
+    # que quedara arriba, fuera de la pantalla, no se marcaría.
+    page.evaluate("() => scrollTo(0, 0)")
+    _quieta(page)
+
+
+#: Cuántos controles visibles hay (sin marcarlos).
+CONTAR = """() => [...document.querySelectorAll('a[href], button, select, input, summary')].filter((e) => e.checkVisibility()).length"""
+
+
+def _quieta(page, tope_ms: int = 15000) -> None:
+    """Espera a que la página deje de pintar controles: la Memoria y Noticias arman sus mapas y listas después de
+    cargar (el catálogo, los avisos), y marcar antes deja la mitad de los controles fuera."""
+    previo, quieta = -1, 0
+    for _ in range(tope_ms // 500):
+        n = page.evaluate(CONTAR)
+        quieta = quieta + 1 if n == previo else 0
+        if quieta >= 2:
+            return
+        previo = n
+        page.wait_for_timeout(500)
 
 
 #: Formas de un mapa SVG: cada departamento también está en la tabla o la lista de al lado (excepción «equivalente» de
@@ -221,7 +272,7 @@ def _confirmar(page, pag: Pagina, base: str, it: dict, falla: dict) -> dict | No
     dejó el toque anterior (un panel abierto, un filtro puesto) un control que anda puede parecer muerto."""
     if falla["falla"] != "no hace nada":
         return falla
-    _abrir(page, base, pag.version, pag.ruta)
+    _abrir(page, base, pag)
     otra = _volver_a_marcar(page, it)
     return _probar(page, otra, espera=1500) if otra else None
 
@@ -256,7 +307,7 @@ def _uno(page, pag: Pagina, base: str, it: dict) -> bool:
     if page.url == antes and not page.locator("dialog[open]").count() and not falla:
         return False
     page.keyboard.press("Escape")
-    _abrir(page, base, pag.version, pag.ruta)
+    _abrir(page, base, pag)
     return True
 
 
@@ -271,7 +322,8 @@ def barrer_pagina(browser, base: str, version: str, pantalla: str, ruta: str, ma
     """Una página. ``extra``: un guion más que corre en cada carga (las pruebas lo usan para poner controles rotos)."""
     pag = Pagina(version, pantalla, ruta)
     ctx = browser.new_context(**PANTALLAS[pantalla], locale="es-PE", accept_downloads=True)
-    ctx.add_init_script(INIT + extra)
+    # Solo en el sitio: la página vacía que se abre entre cargas no tiene localStorage (lo de ``extra`` fallaría ahí).
+    ctx.add_init_script("if (location.protocol.startsWith('http')) {\n" + INIT + extra + "\n}")
     ctx.route(MEDICION, lambda r: r.fulfill(status=204, body=""))
     page = ctx.new_page()
     page.on("response", lambda r: r.status >= 400 and not MEDICION.search(r.url) and pag.red.append(f"{r.status} {r.url}"))
@@ -279,7 +331,7 @@ def barrer_pagina(browser, base: str, version: str, pantalla: str, ruta: str, ma
     page.on("console", lambda m: m.type == "error" and pag.consola.append(m.text[:300]))
     page.on("pageerror", lambda e: pag.consola.append(str(e)[:300]))
     try:
-        _abrir(page, base, version, ruta)
+        _abrir(page, base, pag)
         _recorrer(page, pag, base, maximo)
     finally:
         ctx.close()

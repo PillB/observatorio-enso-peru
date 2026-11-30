@@ -173,7 +173,9 @@ function watchRow(row) {
   row.dataset.edge = '1';
   row.addEventListener('scroll', () => edgeHint(row), { passive: true });
   // Con el teclado, la pestaña enfocada sale del borde desvanecido (WCAG 2.2, 2.4.11: el foco no queda tapado).
-  row.addEventListener('focusin', (e) => keepInView(row, e.target.closest('a')));
+  // Solo con el teclado (:focus-visible): un toque también enfoca, y mover la fila entre el «bajar» y el «subir» del dedo
+  // deja el «subir» sobre la pestaña de al lado, y el toque no abre ninguna.
+  row.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) keepInView(row, e.target.closest('a')); });
 }
 
 /** Marca la pestaña actual (las dos versiones) y, en la B, su sección y la barra de sus pestañas. */
