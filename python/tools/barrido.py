@@ -120,6 +120,11 @@ def _tocar(page, loc, it: dict) -> str:
         loc.fill("3" if it["type"] == "number" else "Piura", timeout=3000)
         loc.press("Enter")
         return ""
+    if it["tag"] in _FORMAS:
+        # Una forma de un mapa no es un rectángulo: el centro de su caja (donde hace clic el navegador) puede caer en la
+        # forma vecina (la caja de Lima cae sobre el Callao). Se le manda el clic a ella.
+        loc.dispatch_event("click")
+        return ""
     return _clic(page, loc)
 
 
@@ -251,7 +256,8 @@ def _quieta(page, tope_ms: int = 15000) -> None:
 
 #: Formas de un mapa SVG: cada departamento también está en la tabla o la lista de al lado (excepción «equivalente» de
 #: 2.5.8), y un enlace va dentro de un texto (excepción «en línea»).
-_EXENTOS = {"a", "path", "circle", "g", "rect", "polygon"}
+_FORMAS = {"path", "circle", "g", "rect", "polygon"}
+_EXENTOS = {"a"} | _FORMAS
 
 
 def _pequeno(x: dict) -> bool:
@@ -306,11 +312,18 @@ def _uno(page, pag: Pagina, base: str, it: dict) -> bool:
     if falla:
         pag.fallas.append(falla)
     _cerrar_tutorial(page)
+    page.evaluate(CERRAR, it["i"])
     if page.url == antes and not page.locator("dialog[open]").count() and not falla:
         return False
     page.keyboard.press("Escape")
     _abrir(page, base, pag)
     return True
+
+
+#: Un plegable que el toque abrió se vuelve a cerrar: un menú que se abre encima («Más» del Boletín) taparía los
+#: controles siguientes, y cada control se prueba con la página como estaba.
+CERRAR = """(i) => { const s = document.querySelector(`summary[data-barrido="${i}"]`);
+  if (s && s.parentElement.open) s.parentElement.open = false; }"""
 
 
 def _cerrar_tutorial(page) -> None:

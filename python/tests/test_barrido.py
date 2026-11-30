@@ -113,3 +113,45 @@ def test_what_a_tap_leaves_behind_does_not_hide_the_next_control(site, browser):
     base, _ = site
     pag = barrido.barrer_pagina(browser, base, "A", "escritorio", "", maximo=6, extra=RECUERDA)
     assert _fallas(pag).get("Nada") == "no hace nada", pag.fallas
+
+
+ENCIMA = """
+addEventListener('DOMContentLoaded', () => {
+  const box = document.createElement('div');
+  box.style.position = 'relative';
+  box.innerHTML = '<details><summary>Menú</summary><div style="position:absolute;top:0;left:0;width:300px;height:120px;'
+    + 'background:#fff;z-index:9">opciones</div></details><button type="button" id="b-debajo">Debajo</button>';
+  document.body.prepend(box);
+  document.getElementById('b-debajo').addEventListener('click', (e) => { e.target.textContent = 'Tocado'; });
+});
+"""
+
+
+def test_a_menu_opened_by_a_tap_does_not_cover_the_next_control(site, browser):  # noqa: F811
+    """Un plegable que se abre encima de lo que sigue (como «Más» del Boletín) se vuelve a cerrar después de tocarlo: si
+    no, el control de abajo quedaba tapado y el barrido lo informaba como «no se puede tocar» (en CI, con otras letras)."""
+    base, _ = site
+    pag = barrido.barrer_pagina(browser, base, "A", "escritorio", "", maximo=4, extra=ENCIMA)
+    assert pag.tocados >= 2
+    assert "Debajo" not in _fallas(pag), pag.fallas
+
+
+FORMAS = """
+addEventListener('DOMContentLoaded', () => {
+  const box = document.createElement('div');
+  box.innerHTML = '<svg width="200" height="200" viewBox="0 0 200 200">'
+    + '<path id="f-ele" role="button" tabindex="0" aria-label="Ele" d="M0 0H200V40H40V200H0Z" fill="#888"></path>'
+    + '<rect x="60" y="60" width="140" height="140" fill="#ccc"></rect></svg>';
+  document.body.prepend(box);
+  document.getElementById('f-ele').addEventListener('click', (e) => e.target.setAttribute('fill', '#c00'));
+});
+"""
+
+
+def test_a_map_shape_whose_box_centre_is_on_its_neighbour_is_still_tapped(site, browser):  # noqa: F811
+    """Una forma en «L» (como un departamento) tiene el centro de su caja sobre la forma vecina: el barrido en vivo
+    informaba 22 departamentos del mapa de Noticias como «no se puede tocar». Se toca la forma misma."""
+    base, _ = site
+    pag = barrido.barrer_pagina(browser, base, "A", "escritorio", "", maximo=3, extra=FORMAS)
+    assert pag.tocados >= 1
+    assert "Ele" not in _fallas(pag), pag.fallas

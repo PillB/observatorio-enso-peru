@@ -246,6 +246,8 @@ exentos).
   guardó, como la vista elegida en la Memoria, abriría otra cosa) y vuelve arriba. Lo que quedó arriba de la pantalla
   después de bajar se sigue tocando, y el desplazamiento que hace el navegador para llegar a un control no cuenta como
   su efecto. Sin eso, la primera versión perdía la pista: en la Memoria tocaba 18 de 139 controles.
+- Un plegable que el toque abrió se vuelve a cerrar: un menú que se abre encima (como «Más» del Boletín) taparía
+  los controles siguientes.
 - No toca lo que manda correo, inicia sesión o escribe datos, ni los enlaces externos (los cuenta).
 - No se mide a sí mismo: marca «No participar en la medición» y corta `/api/ab/e` y `/api/uso/e`.
 - Salida: 0 sin problemas, 1 con problemas (listados), 2 no se pudo hacer (sitio caído, sin navegador).

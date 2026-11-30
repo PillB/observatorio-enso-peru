@@ -489,6 +489,23 @@ function diagReport(r) {
     <p class="small">Para comparar una huella con un valor de n8n, en una terminal: <code>printf %s 'VALOR' | shasum -a 256 | cut -c1-12</code></p>`;
 }
 
+/** «Más» se abre encima de lo que sigue (el botón del tutorial, en un teléfono): se cierra al tocar fuera y con Escape,
+ * como los menús de la versión B. Sin eso, quedaba abierto tapando la página hasta volver a tocar «Más». */
+function wireMoreMenu(d) {
+  if (!d) return;
+  const outside = (e) => {
+    if (!d.isConnected) document.removeEventListener('click', outside);
+    else if (d.open && !d.contains(e.target)) d.open = false;
+  };
+  document.addEventListener('click', outside);
+  d.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !d.open) return;
+    d.open = false;
+    d.querySelector('summary').focus();
+    e.stopPropagation();
+  });
+}
+
 function wireDiag() {
   const f = $('#bol-diag-f');
   const out = $('#bol-diag-out');
@@ -684,6 +701,7 @@ export const boletinView = {
       });
     }
     $('#bol-print')?.addEventListener('click', () => window.print());
+    wireMoreMenu($('.bol-more-act'));
     $('#bol-copy')?.addEventListener('click', async () => {
       const msg = $('#bol-st');
       const text = doc.whatsapp || '';

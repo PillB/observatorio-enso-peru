@@ -1923,3 +1923,24 @@ def test_tapping_a_tab_at_the_edge_of_the_phone_tab_row_opens_it(site, browser):
         assert not sin_abrir, sin_abrir
     finally:
         ctx.close()
+
+
+def test_boletin_more_menu_closes_on_a_tap_outside_and_on_escape(site, browser, bol):
+    """«Más» se abre encima de lo que sigue (en un teléfono, el botón «Cómo se usa esta pestaña»). El barrido lo encontró
+    abierto tapando ese botón: no se cerraba sino volviendo a tocar «Más». Se cierra al tocar fuera y con Escape, y
+    Escape devuelve el foco a «Más»; un toque dentro (un enlace del menú) no lo cierra antes de tiempo."""
+    ctx, pg = _bol_page(browser, site, bol, viewport={"width": 390, "height": 844})
+    try:
+        more = pg.locator("details.bol-more-act")
+        more.locator("summary").click()
+        expect(more).to_have_attribute("open", "")
+        more.locator("div").dispatch_event("click")
+        expect(more).to_have_attribute("open", "")
+        pg.locator("main h1").first.click()
+        expect(more).not_to_have_attribute("open", "")
+        more.locator("summary").click()
+        pg.keyboard.press("Escape")
+        expect(more).not_to_have_attribute("open", "")
+        assert pg.evaluate("document.activeElement.matches('.bol-more-act > summary')")
+    finally:
+        ctx.close()
