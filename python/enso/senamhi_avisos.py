@@ -2,8 +2,15 @@
 
 Los avisos meteorológicos llegan al sitio por el canal de Telegram del SENAMHI y por el COEN del INDECI,
 sin su nivel. La tabla de ``?p=aviso-meteorologico`` lo tiene (columna «Nivel»: AMARILLO, NARANJA o
-ROJO, en ``<span class="dos|tres|cuatro">``), con la emisión, el inicio y el fin de cada aviso desde
-2021. La página solo responde desde el Perú: el recolector la guarda cada noche en la rama
+ROJO), con la emisión, el inicio y el fin de cada aviso. La página ha servido la tabla de dos formas y se
+leen las dos:
+
+* hasta el 28 de noviembre de 2026, filas ``<tr>`` ya escritas en el HTML, con el nivel en
+  ``<span class="dos|tres|cuatro">`` (avisos desde 2021, 1,3 MB);
+* desde el 29 de noviembre de 2026, un ``<tbody>`` vacío que DataTables llena en el navegador con
+  ``var AVMET_FILAS = [[estado, id, año, título, número, emisión, inicio, fin, horas, nivel], …]``, y la
+  escala en ``var AVMET_NIVELES = {"2": {"etiqueta": "AMARILLO"}, …}`` (avisos desde 2025, 182 kB). El
+  nivel se toma de esa escala de la propia página, no de una tabla de números escrita aquí. La página solo responde desde el Perú: el recolector la guarda cada noche en la rama
 ``data-peru`` y aquí se lee de esa copia (``from_relay``). Un aviso emitido después de la última copia
 queda sin nivel hasta la copia siguiente; nunca se le pone uno que la tabla no tenga.
 
@@ -25,6 +32,7 @@ copia, porque la página solo responde desde el Perú.
 from __future__ import annotations
 
 import html
+import json
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -39,6 +47,11 @@ STALE_HOURS = 36
 LEVEL_CLASS = {"dos": "amarillo", "tres": "naranja", "cuatro": "rojo"}
 LEVEL_NAME = {"AMARILLO": "amarillo", "NARANJA": "naranja", "ROJO": "rojo"}
 DETAIL = "https://www.senamhi.gob.pe/?p=aviso-meteorologico-vigente&a={year}&b={id}&c=00&d=SENA"
+#: Página de un aviso que ya no está vigente (la forma de 2026-11-29 la enlaza así; la de antes, siempre «vigente»).
+PAST = "https://www.senamhi.gob.pe/?p=aviso-meteorologico-detalle&a={year}&b={id}&c=00&d=SENA"
+#: Etiquetas de la escala de la página que significan «sin aviso»: se omiten sin avisar. Cualquier otra que no
+#: esté en ``LEVEL_NAME`` es vocabulario nuevo y se avisa (``Table.unknown``).
+NO_WARNING = {"NIVEL 1", "VERDE"}
 
 _ROW_RE = re.compile(r"<tr>(.*?)</tr>", re.S)
 _TD_RE = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
@@ -60,10 +73,12 @@ class Aviso:
     end: date
     level: str  # amarillo, naranja o rojo
     cancelled: bool = False
+    #: ``False`` si la página dice que ya no está vigente ni emitido (solo la forma con ``AVMET_FILAS`` lo dice).
+    current: Optional[bool] = None
 
     @property
     def url(self) -> str:
-        return DETAIL.format(year=self.year, id=self.id)
+        return (PAST if self.current is False else DETAIL).format(year=self.year, id=self.id)
 
 
 def _text(cell: str) -> str:
@@ -82,34 +97,144 @@ def _fold(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", s.lower())
 
 
-def parse(body: str | bytes) -> list[Aviso]:
-    """Las filas de la tabla con nivel y fechas legibles; las demás se omiten."""
+_ROWS_VAR_RE = re.compile(r"\bvar\s+AVMET_FILAS\s*=\s*(\[.*?\])\s*;\s*\n", re.S)
+_LEVELS_VAR_RE = re.compile(r"\bvar\s+AVMET_NIVELES\s*=\s*(\{.*?\})\s*;", re.S)
+_CANCELLED_RE = re.compile(r"\(\s*AVISO CANCELADO\s*\)", re.I)
+
+
+@dataclass
+class Shape:
+    """Lo que se pudo reconocer de la página, para decir por qué no hay filas o por qué faltan algunas."""
+    form: str = "html"  # «html» (filas <tr>) o «script» (AVMET_FILAS)
+    rows: int = 0  # filas que la página trae
+    unknown: dict = None  # etiqueta de nivel que no está en la escala conocida → filas con ella
+    bad: int = 0  # filas con otra forma (campos, fechas o número ilegibles)
+    problem: str = ""  # por qué no se pudo leer ninguna fila
+
+    def __post_init__(self):
+        self.unknown = self.unknown or {}
+
+
+def _script_levels(text: str, shape: Shape) -> Optional[dict]:
+    m = _LEVELS_VAR_RE.search(text)
+    if not m:
+        shape.problem = "la página trae AVMET_FILAS pero no AVMET_NIVELES, la escala de sus niveles"
+        return None
+    try:
+        raw = json.loads(m.group(1))
+        return {str(k): str(v.get("etiqueta", "")).strip().upper() for k, v in raw.items()}
+    except (ValueError, AttributeError) as exc:
+        shape.problem = f"AVMET_NIVELES no es la escala esperada ({type(exc).__name__}): {m.group(1)[:80]}"
+        return None
+
+
+def _script_shape_ok(f) -> bool:
+    """``[estado, id, año, título, número, …, nivel]``: id en cifras, año y número enteros, título en texto."""
+    return (isinstance(f, list) and len(f) >= 10 and str(f[1]).isdigit() and isinstance(f[2], int)
+            and isinstance(f[4], int) and isinstance(f[3], str))
+
+
+def _level_or_note(key: str, label: str, shape: Shape, known: Optional[str] = None) -> Optional[str]:
+    """El color de una etiqueta de la escala de la página; si no la conoce y no es «sin aviso», la anota en
+    ``shape.unknown`` (bajo ``key``) para que la incidencia la nombre."""
+    level = known or LEVEL_NAME.get(label)
+    if level is None and label not in NO_WARNING:
+        shape.unknown[key] = shape.unknown.get(key, 0) + 1
+    return level
+
+
+def _script_row(f, labels: dict, shape: Shape) -> Optional[Aviso]:
+    """Una fila ``[estado, id, año, título, número, emisión, inicio, fin, horas, nivel]`` de ``AVMET_FILAS``."""
+    if not _script_shape_ok(f):
+        shape.bad += 1
+        return None
+    label = labels.get(str(f[9]), "")
+    level = _level_or_note(label or f"código {f[9]!r} sin etiqueta", label, shape)
+    if level is None:
+        return None
+    issued, start, end = _day(str(f[5])), _day(str(f[6])), _day(str(f[7]))
+    if not (issued and start and end):
+        shape.bad += 1
+        return None
+    title = re.sub(r"\s+", " ", f[3]).strip()
+    return Aviso(id=int(f[1]), year=f[2], num=f[4], title=title, issued=issued, start=start, end=end, level=level,
+                 cancelled=bool(_CANCELLED_RE.search(title)), current=bool(f[0]))
+
+
+def _script_rows(text: str, shape: Shape) -> Optional[list[Aviso]]:
+    """Las filas de ``AVMET_FILAS`` (forma del 29 de noviembre de 2026), o ``None`` si la página no la usa."""
+    m = _ROWS_VAR_RE.search(text)
+    if not m:
+        return None
+    shape.form = "script"
+    try:
+        rows = json.loads(m.group(1))
+    except ValueError as exc:
+        shape.problem = f"AVMET_FILAS no es una lista JSON ({exc.msg} en la posición {exc.pos})"
+        return []
+    shape.rows = len(rows) if isinstance(rows, list) else 0
+    labels = _script_levels(text, shape)
+    if labels is None or not isinstance(rows, list):
+        return []
+    return [a for a in (_script_row(f, labels, shape) for f in rows) if a is not None]
+
+
+def describe(body: str | bytes) -> Shape:
+    """La forma de la página (``parse`` la llena): qué se reconoció y qué no, para el mensaje de la incidencia."""
+    shape = Shape()
+    parse(body, shape)
+    if not shape.problem and shape.rows == 0:
+        text = body.decode("utf-8", errors="replace") if isinstance(body, bytes) else body
+        script = re.search(r"\bvar\s+(\w+)\s*=\s*\[\s*\[", text)
+        shape.problem = (f"la tabla llega vacía y los datos vienen en otra variable de script ({script.group(1)})"
+                         if script else
+                         f"no hay filas <tr> de 7 columnas ni AVMET_FILAS ({len(text.encode('utf-8')) // 1024} kB, "
+                         f"{text.count('<tr')} <tr>)")
+    return shape
+
+
+def parse(body: str | bytes, shape: Optional[Shape] = None) -> list[Aviso]:
+    """Las filas de la tabla con nivel y fechas legibles; las demás se omiten (``shape`` cuenta cuáles y por qué)."""
     text = body.decode("utf-8", errors="replace") if isinstance(body, bytes) else body
-    out = []
-    for row in _ROW_RE.findall(text):
-        tds = _TD_RE.findall(row)
-        if len(tds) != 7:
-            continue
-        link = _LINK_RE.search(tds[0]) or _LINK_RE.search(tds[1])
-        num = re.match(r"\s*(\d+)", _text(tds[1]))
-        span = _SPAN_RE.search(tds[6])
-        level = (LEVEL_CLASS.get(span.group(1)) or LEVEL_NAME.get(span.group(2).upper())) if span else \
-            LEVEL_NAME.get(_text(tds[6]).upper())
-        issued, start, end = _day(_text(tds[2])), _day(_text(tds[3])), _day(_text(tds[4]))
-        if not (link and num and level and issued and start and end):
-            continue
-        title = _text(tds[0])
-        out.append(Aviso(id=int(link.group(2)), year=int(link.group(1)), num=int(num.group(1)), title=title,
-                         issued=issued, start=start, end=end, level=level,
-                         cancelled=bool(re.search(r"\(\s*AVISO CANCELADO\s*\)", title, re.I))))
-    return out
+    shape = shape if shape is not None else Shape()
+    script = _script_rows(text, shape)
+    if script is not None:
+        return script
+    rows = [_html_row(tds, shape) for tds in (_TD_RE.findall(r) for r in _ROW_RE.findall(text)) if len(tds) == 7]
+    return [a for a in rows if a is not None]
+
+
+def _html_ids(tds: list[str]):
+    """El enlace del aviso (año e id) y su número, de las dos primeras columnas."""
+    return _LINK_RE.search(tds[0]) or _LINK_RE.search(tds[1]), re.match(r"\s*(\d+)", _text(tds[1]))
+
+
+def _html_row(tds: list[str], shape: Shape) -> Optional[Aviso]:
+    """Una fila ``<tr>`` de 7 columnas (forma de la página hasta el 28 de noviembre de 2026)."""
+    shape.rows += 1
+    link, num = _html_ids(tds)
+    span = _SPAN_RE.search(tds[6])
+    label = span.group(2).upper() if span else _text(tds[6]).upper()
+    level = _level_or_note(label, label or "NIVEL 1", shape, LEVEL_CLASS.get(span.group(1)) if span else None)
+    if level is None:
+        return None
+    issued, start, end = _day(_text(tds[2])), _day(_text(tds[3])), _day(_text(tds[4]))
+    if not (link and num and issued and start and end):
+        shape.bad += 1
+        return None
+    title = _text(tds[0])
+    return Aviso(id=int(link.group(2)), year=int(link.group(1)), num=int(num.group(1)), title=title,
+                 issued=issued, start=start, end=end, level=level, cancelled=bool(_CANCELLED_RE.search(title)))
 
 
 class Table:
     """Los avisos de la tabla, por ``id`` y por año y número."""
 
-    def __init__(self, avisos: list[Aviso], copy_at: Optional[str] = None, body: bytes = b""):
+    def __init__(self, avisos: list[Aviso], copy_at: Optional[str] = None, body: bytes = b"",
+                 shape: Optional[Shape] = None):
         self.avisos = avisos
+        #: Qué filas de la página no se pudieron leer y por qué (``partial`` lo resume para la incidencia).
+        self.shape = shape or Shape(rows=len(avisos))
         #: Cuándo bajó la página el recolector del Perú, y la página tal cual (para el archivo del sitio).
         self.copy_at = copy_at
         self.body = body
@@ -120,6 +245,15 @@ class Table:
 
     def __len__(self) -> int:
         return len(self.avisos)
+
+    def partial(self) -> str:
+        """Por qué faltan filas de la tabla («» si se leyeron todas las que tienen un nivel de aviso)."""
+        sh = self.shape
+        parts = [f"{n} con el nivel «{k}», que no está en la escala conocida (AMARILLO, NARANJA, ROJO)"
+                 for k, n in sorted(sh.unknown.items())]
+        if sh.bad:
+            parts.append(f"{sh.bad} con campos, número o fechas ilegibles")
+        return "; ".join(parts)
 
     def age_hours(self, now: Optional[datetime] = None) -> Optional[float]:
         when = _when(self.copy_at)
@@ -185,14 +319,17 @@ def load(relay) -> tuple[Optional[Table], str]:
         return None, f"no se pudo leer la copia ({type(exc).__name__}: {exc})"[:200]
     if r is None:
         return None, "la copia del Perú no la trae (no respondió, pidió verificación o tiene más de 7 días)"
+    shape = Shape()
     try:
-        avisos = parse(r.body)
+        avisos = parse(r.body, shape)
     except Exception as exc:  # noqa: BLE001
-        return None, f"no se pudo leer la página ({type(exc).__name__})"
+        return None, f"no se pudo leer la página ({type(exc).__name__}: {exc})"[:200]
     if not avisos:
+        detail = shape.problem or describe(r.body).problem or (
+            f"{shape.rows} filas ({shape.form}) y ninguna con nivel y fechas legibles: {Table([], shape=shape).partial()}")
         return None, ("la página no trae filas de avisos legibles: puede haber cambiado de formato o haber "
-                      "respondido una página de mantenimiento")
-    return Table(avisos, getattr(r, "archived_at", None), r.body), ""
+                      f"respondido una página de mantenimiento ({detail})")
+    return Table(avisos, getattr(r, "archived_at", None), r.body, shape), ""
 
 
 def from_relay(relay) -> Optional[Table]:
