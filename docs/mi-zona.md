@@ -24,6 +24,11 @@ lo que la plataforma ya sabe de ese lugar. No calcula nada propio.
   La posición no se envía a ningún servidor ni se guarda. A más de 150 km del distrito más cercano dice que la
   posición no parece estar en el Perú. El botón solo aparece si el navegador ofrece la ubicación.
 
+- **Su último lugar**: el último lugar abierto se guarda solo en este navegador (`localStorage` `enso-mi-zona`,
+  nunca se manda). Al volver a «Mi zona» sin lugar en el enlace aparece «Volver a <lugar>» (un clic, en vez de
+  elegir otra vez departamento, provincia y distrito) y «Olvidarlo». No se abre solo: «Elija…» y un enlace sin lugar
+  traen aquí a propósito. El lugar de ejemplo del tutorial (Lima) no reemplaza al de la persona.
+
 ## Preguntas frecuentes
 
 Al pie, siete preguntas (`FAQ` en `zona.js`) que la página debe responder sin que nadie la explique: que no es una
