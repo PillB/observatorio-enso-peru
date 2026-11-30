@@ -47,9 +47,13 @@ jobs:
           python -m enso.observatory --out "$RUNNER_TEMP/pub/data" --previous '' --raw-dir tests/fixtures/live-run/raw --fail-on never || true
           mkdir -p tests/fixtures/live-run
           mkdir -p tests/fixtures/live-run/news
-          for f in dashboard.json run-report.json sources.json feed.json news/feeds.json news/clusters.json news/items.csv; do
+          for f in dashboard.json run-report.json sources.json feed.json news/feeds.json news/clusters.json; do
             [ -f "$RUNNER_TEMP/pub/data/$f" ] && cp "$RUNNER_TEMP/pub/data/$f" "tests/fixtures/live-run/$f"
           done
+          # El histórico se publica en partes (enso/partes.py): se reúne en el archivo de siempre.
+          if [ -f "$RUNNER_TEMP/pub/data/news/partes.json" ]; then
+            python -m enso.partes "$RUNNER_TEMP/pub/data" news/items.csv > tests/fixtures/live-run/news/items.csv
+          fi
       - name: Commit fixtures
         run: |
           git config user.name "github-actions[bot]"

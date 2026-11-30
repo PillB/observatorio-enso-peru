@@ -182,6 +182,25 @@ def test_pdf_read_without_threshold_is_unread_not_pending():
     assert a["levelStatus"]["code"] == "no-leido" and a["levelStatus"]["loud"]
 
 
+def test_a_meteorological_pdf_that_lists_places_is_pending_not_unread():
+    """Incidencias #148 y #149 (30 de noviembre de 2026): el PDF del COEN del aviso meteorológico N° 492 se leyó a
+    mano y no trae nivel (solo tema, vigencia, departamentos y recomendaciones; el nivel está en la tabla del
+    SENAMHI). Su resumen nombra los lugares «Según el PDF del COEN (…)»; eso no es «el PDF no dice el umbral»."""
+    title = "Aviso meteorológico N° 492 del SENAMHI: incremento de la velocidad del viento en la costa centro y sur"
+    # El texto publicado esa noche (data/feed.json de enso-peru.pages.dev, publicación 20261130T0215Z-a6163b51).
+    summary = ("Aviso meteorológico N° 492: Incremento de la velocidad del viento en la costa centro y sur. Vigencia: "
+               "desde el martes 01 al miércoles 02 de diciembre. Del martes 1 al miércoles 2 de diciembre, se prevé el "
+               "incremento de la velocidad del viento, de hasta moderada intensidad, en la costa centro y sur. Según el "
+               "PDF del COEN (departamentos expuestos del boletín del COEN): Áncash, Arequipa, Ica, Lima, Callao. "
+               "Difundido por el COEN del INDECI en su")
+    st = SV.level_status("indeci-coen-boletines", "pronostico", title, summary, None)
+    assert st["code"] == "pendiente" and not st["loud"]
+    # El hidrológico con el mismo tipo de frase sí es «no leído»: su PDF trae el umbral de la estación.
+    hidro = SV.level_status("indeci-coen-boletines", "en-curso", "Aviso hidrológico N° 1654 del SENAMHI: río",
+                            "Según el PDF del COEN (estación del boletín): Raimondi.", None)
+    assert hidro["code"] == "no-leido" and hidro["loud"]
+
+
 def test_cached_reads_from_before_the_threshold_are_read_again_once():
     hidro = {"title": "Aviso hidrológico N° 1704 del SENAMHI: descenso del nivel"}
     assert D._needs_read(hidro, {"status": "ok", "tries": 1})  # leído con la versión 1: sin umbral

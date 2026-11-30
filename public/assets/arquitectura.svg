@@ -507,7 +507,7 @@
     <text class="ar-t" x="1032" y="831.8" font-size="10.5" text-anchor="middle">61</text>
   </g>
   <g class="ar-edge" id="af-e-62" data-edge="62" data-from="news-collect" data-to="event-log" tabindex="0">
-    <title>62. Noticias y alertas: lectura y filtro → Registro de incidencias: noticias e histórico. En la etapa de noticias se anotan feeds-reader-unknown, news-degraded, news-history-missing (error si tampoco hay copia), news-history-restored y news-history-large. También pasan a issues.</title>
+    <title>62. Noticias y alertas: lectura y filtro → Registro de incidencias: noticias e histórico. En la etapa de noticias se anotan feeds-reader-unknown, news-degraded, news-history-missing (error si tampoco hay copia), news-history-restored y site-file-large (cualquier archivo publicado desde 20 MiB). También pasan a issues.</title>
     <path class="ar-e ar-e-control" d="M1321 600 L1356 600 Q1362 600 1362 606 L1362 1302 Q1362 1308 1356 1308 L1321 1308" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
     <circle class="ar-badge ar-e-control" cx="1341.5" cy="600" r="9"/>
     <text class="ar-t" x="1341.5" y="603.8" font-size="10.5" text-anchor="middle">62</text>
@@ -1911,8 +1911,8 @@
   <text class="ar-t" x="619.3" y="5200.7" font-size="11.5">noticias e histórico</text>
   <text class="ar-m" x="619.3" y="5214.7" font-size="10.5">Noticias y alertas: lectura y filtro → Registro de incidencias</text>
   <text class="ar-s" x="619.3" y="5229.7" font-size="11">En la etapa de noticias se anotan feeds-reader-unknown, news-degraded,</text>
-  <text class="ar-s" x="619.3" y="5244.7" font-size="11">news-history-missing (error si tampoco hay copia), news-history-restored y</text>
-  <text class="ar-s" x="619.3" y="5259.7" font-size="11">news-history-large. También pasan a issues.</text>
+  <text class="ar-s" x="619.3" y="5244.7" font-size="11">news-history-missing (error si tampoco hay copia), news-history-restored y site-file-large</text>
+  <text class="ar-s" x="619.3" y="5259.7" font-size="11">(cualquier archivo publicado desde 20 MiB). También pasan a issues.</text>
   <circle class="ar-badge ar-e-control" cx="599.3" cy="5282.7" r="9"/>
   <text class="ar-t" x="599.3" y="5286.5" font-size="10.5" text-anchor="middle">63</text>
   <text class="ar-t" x="619.3" y="5286.7" font-size="11.5">correcciones fallidas</text>
