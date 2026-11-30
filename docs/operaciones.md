@@ -236,6 +236,8 @@ una ventana o una descarga), las peticiones que fallan y, en el teléfono, lo qu
 (WCAG 2.2, 2.5.8; los enlaces dentro de una frase y las formas de los mapas, que tienen su tabla al lado, están
 exentos).
 
+- «No hace nada» se juzga solo en botones, enlaces y plegables: una lista o una casilla puede guardar un ajuste que
+  se usa después (la velocidad del mapa se aplica al pulsar «Reproducir»), así que en ellas solo cuentan los errores.
 - No toca lo que manda correo, inicia sesión o escribe datos, ni los enlaces externos (los cuenta).
 - No se mide a sí mismo: marca «No participar en la medición» y corta `/api/ab/e` y `/api/uso/e`.
 - Salida: 0 sin problemas, 1 con problemas (listados), 2 no se pudo hacer (sitio caído, sin navegador).

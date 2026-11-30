@@ -173,7 +173,10 @@ def _efecto(page, it: dict, antes: dict, nota: str) -> dict | None:
     if errores:
         return {**it, "falla": "error de JavaScript: " + "; ".join(errores)[:300]}
     foco = despues["f"] not in ("propio", antes["f"])
-    if not nota and not foco and not it["actual"] and all(antes[k] == despues[k] for k in ("h", "m", "d")) and abs(antes["y"] - despues["y"]) <= 5:
+    # Un campo (lista, casilla, texto) puede guardar un ajuste que se usa después (la velocidad del mapa se aplica al
+    # pulsar «Reproducir»): su efecto no siempre se ve al cambiarlo, así que solo se juzgan botones, enlaces y plegables.
+    campo = it["tag"] in ("select", "input", "textarea")
+    if not nota and not foco and not campo and not it["actual"] and all(antes[k] == despues[k] for k in ("h", "m", "d")) and abs(antes["y"] - despues["y"]) <= 5:
         return {**it, "falla": "no hace nada"}
     return None
 
