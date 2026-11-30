@@ -1695,7 +1695,7 @@
     "kind": "trigger",
     "label_es": "PR, ramas claude/** o a mano",
     "label_en": "PRs, claude/** branches, manual",
-    "explain_es": "ci.yml corre en cada PR y push a claude/**; n8n.yml, cuando cambia n8n/. Sondeos y capturas: a mano o al cambiar su herramienta en claude/**. Sus resultados se traen a mano de las ramas bot/.",
+    "explain_es": "ci.yml corre en cada PR y en cada push a claude/** sin PR abierto (con PR, la corrida del push se salta y queda la del PR); n8n.yml, cuando cambia n8n/. Sondeos y capturas: a mano o al cambiar su herramienta en claude/**. Sus resultados se traen a mano de las ramas bot/.",
     "explain_en": "ci.yml runs on every PR and claude/** push; n8n.yml when n8n/ changes. Probes and captures: by hand or when their tool changes on claude/**. Their results are pulled by hand from the bot/ branches.",
     "evidence": ".github/workflows/ci.yml:6-10; .github/workflows/n8n.yml; .github/workflows/probe-feeds.yml:7-14; .github/workflows/capture-fixtures.yml:53-65"
    },
