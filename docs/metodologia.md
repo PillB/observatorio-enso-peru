@@ -208,10 +208,21 @@ Reglas:
 
 ## 9. Frescura
 
-Cada fuente tiene una cadencia y una antigüedad máxima aceptable del
-último periodo observado (por ejemplo, 16 días para el semanal OISST y
-100 días para el ICEN, que se publica con un trimestre de retraso). Pasado
-ese límite el valor se marca vencido y se registra una incidencia.
+Cada serie tiene una antigüedad máxima aceptable de su último dato,
+contada en días desde el **último día** del periodo observado (el mes, o
+el trimestre móvil por su mes central; la fecha exacta en el semanal):
+
+| Serie | Límite | Por qué |
+|---|---|---|
+| OISST semanal (Niño 1+2, 3, 3.4 y 4) | 16 días | Sale cada semana con unos días de retraso |
+| Mensuales: OISST y ERSSTv6 por región, SOI (NOAA y escala Troup), alisios de 850 hPa, contenido de calor, D20 de GODAS | 50 días | El mes sale a inicios del siguiente |
+| RONI y ONI | 80 días | Trimestre móvil: el mes central espera al mes siguiente |
+| ICEN | 110 días | Media de 3 meses centrada: el ENFEN lo publica cuando tiene el mes siguiente, a veces con semanas de retraso |
+
+Pasado ese límite el valor se marca vencido (`stale`), no recibe color en
+la señal GRD (§8) y se registra una incidencia `stale-<serie>` (en el
+semanal, `stale-weekly`). Los límites están en `python/enso/observatory.py`
+(`slo_days` de cada serie).
 
 ## 10. Memoria de desastres
 

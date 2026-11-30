@@ -450,3 +450,45 @@ def test_subscription_api_with_node():
     r = subprocess.run([node, "--test", str(Path(__file__).parent / "js" / "boletin-subs.test.mjs")], capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stdout[-4000:] + r.stderr[-2000:]
     assert re.search(r"# fail 0", r.stdout), r.stdout[-2000:]
+
+
+def _new_aviso_text(it: dict) -> str:
+    """El texto del cambio «aviso-nuevo» cuando ``it`` aparece en una edición que no lo tenía."""
+    before = B.build({"groups": [{"id": "alertas", "items": []}]}, {}, None, NOW)
+    after = B.build({"groups": [{"id": "alertas", "items": [it]}]}, {}, None, NOW, before)
+    return next(c["text"] for c in after["changes"] if c["rule"] == "aviso-nuevo")
+
+
+def _aviso(institution: str, title: str, label: str, rank: int) -> dict:
+    return {"id": "n", "institution": institution, "kind": "pronostico", "title": title, "hazards": ["lluvias"],
+            "date": "2026-11-10T10:00:00Z", "severity": {"rank": rank, "label": label},
+            "valid": {"from": "2026-11-10T05:00:00Z", "until": "2026-11-12T04:59:00Z"},
+            "geo": {"places": [{"code": "24", "level": "departamento"}]}}
+
+
+@pytest.mark.parametrize("institution,title,label,rank,start", [
+    # Títulos de la publicación del 30 de noviembre de 2026.
+    ("INDECI", "Aviso meteorológico N° 490 del SENAMHI: precipitaciones en la costa norte y sierra", "Rojo", 3,
+     "Nuevo aviso rojo del SENAMHI, difundido por el INDECI: "),
+    ("SENAMHI", "SENAMHI · aviso de precipitaciones para 24 horas, nivel 4: Piura, Cajamarca y Tumbes", "Nivel 4", 3,
+     "Nuevo aviso del SENAMHI (nivel 4): "),
+    ("INDECI", "Aviso de corto plazo ante lluvias intensas (boletín N° 333 del COEN)", "Varios niveles", 2,
+     "Nuevo aviso del INDECI (con zonas de distintos niveles): "),
+    ("DHN", "Aviso especial de oleaje N° 52: oleaje de ligera a fuerte intensidad", "Sin escala de niveles", 1,
+     "Nuevo aviso de la DHN: "),
+])
+def test_new_aviso_names_who_issued_it_and_reads_as_a_sentence(institution, title, label, rank, start):
+    """El nivel va en minúscula y como palabra de la frase; «Varios niveles» y las etiquetas que no son un nivel no
+    se pegan a «aviso»; un aviso del SENAMHI difundido por el INDECI es del SENAMHI."""
+    assert _new_aviso_text(_aviso(institution, title, label, rank)).startswith(start)
+
+
+def test_headline_names_the_issuer_and_never_says_nivel_varios_niveles():
+    it = _aviso("INDECI", "Aviso de corto plazo ante lluvias intensas (boletín N° 333 del COEN)", "Varios niveles", 2)
+    brief = next(h for h in B.build({"groups": [{"id": "alertas", "items": [it]}]}, {}, None, NOW)["headline"]
+                 if h["id"] == "avisos")["brief"]
+    assert brief.startswith("El aviso más alto es el del INDECI (con zonas de distintos niveles): ")
+    it = _aviso("INDECI", "Aviso meteorológico N° 490 del SENAMHI: precipitaciones", "Rojo", 3)
+    brief = next(h for h in B.build({"groups": [{"id": "alertas", "items": [it]}]}, {}, None, NOW)["headline"]
+                 if h["id"] == "avisos")["brief"]
+    assert brief.startswith("El aviso más alto es el rojo del SENAMHI, difundido por el INDECI: ")

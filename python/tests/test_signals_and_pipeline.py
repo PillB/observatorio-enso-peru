@@ -70,6 +70,15 @@ def test_grd_transcription():
     assert grd(coastal_sst=1.3)["coastal_sst"]["level"] == "watch"
 
 
+@pytest.mark.parametrize("v,level", [(2.0, "watch"), (2.1, "unclassified"), (2.11, "alert")])
+def test_grd_coastal_red_is_strictly_above_2_1(v, level):
+    """La imagen dice «Mayor a +2.1 °C» (como «> +1.5» en la cuenca y «Mayor +50 m» en la termoclina): +2,1 justo
+    no es rojo, y la base que muestra el sitio («rojo > +2,1 °C») dice lo mismo que la regla."""
+    s = grd(coastal_sst=v)["coastal_sst"]
+    assert s["level"] == level
+    assert "rojo > +2,1" in s["basis"]
+
+
 @pytest.mark.parametrize("key,v", [("coastal_sst", 1.0), ("coastal_sst", 2.05), ("coastal_sst", -0.9),
                                    ("basin_sst", 0.8), ("basin_sst", -0.6), ("soi_troup", 9.0)])
 def test_grd_gaps_are_never_green(key, v):
