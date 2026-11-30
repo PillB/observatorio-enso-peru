@@ -237,6 +237,36 @@ y revisar en el diff que la climatología no haya cambiado más de 1–2 m.
 CPC responde 403 a algunos índices `.grb.inv` (2024-09, 2024-10); por eso
 el código no los usa y recorre los mensajes del propio GRIB.
 
+## Barrido del sitio con un navegador
+
+`python -m tools.barrido --base https://enso-peru.pages.dev/` abre cada pestaña en las versiones A y B, en
+escritorio y en teléfono, y toca cada control (enlaces internos, botones, plegables, listas, campos). Informa un
+control que lanza un error de JavaScript, uno que no se puede tocar porque otro elemento lo tapa (aun centrado en la
+pantalla), uno que no hace nada (ni cambia la página, ni la ruta, ni lleva el foco a otro lado, ni abre un diálogo,
+una ventana o una descarga), las peticiones que fallan y, en el teléfono, lo que se toca y mide menos de 24 × 24 px
+(WCAG 2.2, 2.5.8; los enlaces dentro de una frase y las formas de los mapas, que tienen su tabla al lado, están
+exentos).
+
+- «No hace nada» se juzga solo en botones, enlaces y plegables: una lista o una casilla puede guardar un ajuste que
+  se usa después (la velocidad del mapa se aplica al pulsar «Reproducir»), así que en ellas solo cuentan los errores.
+- Un «no hace nada» se confirma antes de informarlo: se vuelve a abrir la página, se busca el mismo control por su
+  etiqueta, texto y destino (los números se corren cuando cambia lo que se pinta) y se toca otra vez con 1,5 s de
+  espera. Sin eso, un sitio lento o el estado que dejó el toque anterior daban falsos «sin efecto». Un botón ya
+  pulsado de un grupo de opciones (`aria-pressed`, `aria-selected`) y la pestaña actual no se juzgan.
+- Cada recarga abre la página como la primera vez: repone el `localStorage` de la primera carga (lo que un toque
+  guardó, como la vista elegida en la Memoria, abriría otra cosa) y vuelve arriba. Lo que quedó arriba de la pantalla
+  después de bajar se sigue tocando, y el desplazamiento que hace el navegador para llegar a un control no cuenta como
+  su efecto. Sin eso, la primera versión perdía la pista: en la Memoria tocaba 18 de 139 controles.
+- Un plegable que el toque abrió se vuelve a cerrar: un menú que se abre encima (como «Más» del Boletín) taparía
+  los controles siguientes.
+- No toca lo que manda correo, inicia sesión o escribe datos, ni los enlaces externos (los cuenta).
+- No se mide a sí mismo: marca «No participar en la medición» y corta `/api/ab/e` y `/api/uso/e`.
+- Salida: 0 sin problemas, 1 con problemas (listados), 2 no se pudo hacer (sitio caído, sin navegador).
+- Toda la matriz tarda cerca de una hora en serie; `--rutas zona,boletin --versiones B --pantallas telefono`
+  acota. `--json` guarda el detalle.
+- Pruebas: `python/tests/test_barrido.py` (controles rotos puestos a propósito: uno que lanza, uno sin efecto, uno
+  tapado y uno de 16 px; y páginas que andan, donde no debe informar nada).
+
 ## Recuperación
 
 - **Relanzar a mano:** Actions → `observatory` → Run workflow. La opción

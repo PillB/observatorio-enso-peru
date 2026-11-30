@@ -192,6 +192,59 @@ export const heat = (v, max) => (v > 0 && max > 0 ? Math.min(4, 1 + Math.floor((
 
 /** El último lugar que la persona abrió, solo en este navegador (no se manda a ningún servidor). */
 export const PLACE_KEY = 'enso-mi-zona';
+/** Su nombre, para la tarjeta del Resumen (que no carga el catálogo de lugares). */
+export const PLACE_NAME_KEY = 'enso-mi-zona-nombre';
+
+/** El último lugar abierto, {code, name}, o null. ``name`` es '' si se guardó antes de que se guardara el nombre. */
+export function savedPlace() {
+  const code = storage(PLACE_KEY) || '';
+  return CODE_RE.test(code) ? { code, name: storage(PLACE_NAME_KEY) || '' } : null;
+}
+export function rememberPlace(code, name) { storage(PLACE_KEY, code); storage(PLACE_NAME_KEY, name); }
+export function forgetPlace() { storage(PLACE_KEY, null); storage(PLACE_NAME_KEY, null); }
+
+const levelRank = (a) => (a.severity && Number.isFinite(a.severity.rank) ? a.severity.rank : -1);
+
+/** El aviso de nivel más alto de una lista (el primero, entre iguales), o null si ninguno trae nivel. */
+export function worstAlert(list) {
+  return list.reduce((w, a) => (levelRank(a) > (w ? levelRank(w) : -1) ? a : w), null);
+}
+
+const plural = (n, one, many) => `${F.fmtNumber(n)} ${n === 1 ? one : many}`;
+
+/** Una línea: cuántos avisos oficiales vigentes y próximos tocan el lugar, con el nivel más alto. Las mismas reglas
+ * que el bloque «Hoy» de Mi zona (``touches`` y ``currentAlerts``): las dos cuentas no pueden diferir. */
+export function placeSummary(items, code, now) {
+  const { now: live, soon } = currentAlerts(items.filter((a) => touches(a, code)), now);
+  if (!live.length && !soon.length) return { n: 0, text: 'Ninguna fuente oficial tiene hoy un aviso vigente ni próximo que toque este lugar. Eso no quiere decir que no haya peligro.', worst: null };
+  const parts = [live.length ? plural(live.length, 'aviso oficial vigente', 'avisos oficiales vigentes') : '', soon.length ? plural(soon.length, 'próximo', 'próximos') : ''].filter(Boolean);
+  const n = live.length + soon.length;
+  return { n, text: `${parts.join(' y ')} ${n === 1 ? 'toca' : 'tocan'} este lugar.`, worst: worstAlert([...live, ...soon]) };
+}
+
+/** La tarjeta del Resumen: su último lugar y sus avisos de hoy, o una línea que lleva a Mi zona. ``feed``: undefined
+ * mientras se lee, null si no se pudo leer. */
+export function placeCard(feed, now = Date.now()) {
+  const p = savedPlace();
+  if (!p) {
+    return html`<p class="mine-cta">${raw(ICON.pin)}<span><strong>¿Y en su lugar?</strong> <a href="#/zona">Mi zona</a> reúne los avisos oficiales de hoy, el riesgo esperado por lluvias y la historia de su departamento, provincia o distrito. El último lugar que abra allí aparecerá aquí.</span></p>`;
+  }
+  return html`<section class="card mine-card" aria-labelledby="mine-h" data-place="${p.code}">
+    <div class="section-head"><h2 id="mine-h">Su lugar${p.name ? `: ${p.name}` : ''}</h2><a href="#/zona?area=${p.code}">Ver Mi zona</a></div>
+    <p>${placeLine(feed, p.code, now)}</p>
+    <p class="muted small">Incluye los avisos de su provincia y su departamento. Es el último lugar que abrió en Mi zona, guardado solo en este navegador. El observatorio no emite alertas: siga al INDECI y a su municipalidad.</p>
+  </section>`;
+}
+
+/** La línea de avisos de la tarjeta: leyendo, no se pudo leer, o la cuenta con el nivel más alto. */
+function placeLine(feed, code, now) {
+  if (feed === undefined) return html`<span class="muted">Leyendo los avisos oficiales de hoy…</span>`;
+  const items = feed?.groups?.find((g) => g.id === 'alertas')?.items;
+  if (!items) return 'No se pudieron leer los avisos oficiales en esta actualización: ábralos en Mi zona o en Noticias.';
+  const s = placeSummary(items, code, now);
+  const w = s.worst;
+  return html`${s.text}${w ? html` Nivel más alto: <span class="lvl lvl-r${w.severity.rank}" title="${w.severity.scaleLabel || ''}">${w.severity.label}</span> (${w.institution}).` : ''}`;
+}
 
 function readArea() {
   const a = new URLSearchParams(location.hash.split('?')[1] || '').get('area') || '';
@@ -413,12 +466,12 @@ export const zonaView = {
         const saved = storage(PLACE_KEY);
         if (!area && saved && byCode.has(saved)) {
           msg.innerHTML = String(html`<a class="btn" id="zn-last" href="#/zona?area=${saved}">Volver a ${placeName(names, saved)}</a> <button type="button" class="linkish" id="zn-forget">Olvidarlo</button>`);
-          $('#zn-forget', msg)?.addEventListener('click', () => { storage(PLACE_KEY, null); msg.textContent = ''; });
+          $('#zn-forget', msg)?.addEventListener('click', () => { forgetPlace(); msg.textContent = ''; });
         }
         return;
       }
       // El tutorial muestra un lugar de ejemplo: ese no pasa a ser «su lugar».
-      if (!document.documentElement.classList.contains('tour-on')) storage(PLACE_KEY, area);
+      if (!document.documentElement.classList.contains('tour-on')) rememberPlace(area, placeName(names, area));
       q.value = byCode.get(area);
       syncPick(area);
       msg.textContent = `${placeName(names, area)} · ${LEVEL[area.length]}`;

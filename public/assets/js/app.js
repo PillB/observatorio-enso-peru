@@ -17,7 +17,7 @@ import { ICON } from './icons.js';
 import * as AM from './alertmap.js';
 import { stats as abStats } from './ab.js';
 import { memoriaView } from './historico.js';
-import { zonaView } from './zona.js';
+import { zonaView, placeCard } from './zona.js';
 import { boletinView } from './boletin.js';
 import { initSite, enterView, viewReady } from './sitio.js';
 
@@ -442,10 +442,13 @@ VIEWS[''] = {
     const ph = phaseNow();
     const impacts = PERU_IMPACTS[ph || 'neutral'];
     return html`
+      <!-- Primero la respuesta (los estados oficiales, cada uno con su fecha y «Dato actual no disponible» si venció);
+           después el panel de vigencia: en un teléfono de 390 px, con el panel antes, el estado empezaba a 570 px. -->
       <div class="page-head"><div class="eyebrow">Resumen</div><h1>¿Cómo está El Niño hoy?</h1>
         <p>Estados oficiales, mediciones más recientes y la señal operativa del equipo GRD, actualizados cada día con fuentes públicas.</p></div>
-      ${freshnessPanel('')}
       <div class="hero" data-tour-id="official-status">${statusCard('enfen')}${statusCard('noaa')}</div>
+      <div id="mine-slot">${placeCard(undefined)}</div>
+      ${freshnessPanel('')}
       ${freshestStrip()}
       <section aria-labelledby="ind-h" data-tour-id="indicators">
         <div class="section-head"><h2 id="ind-h">Indicadores clave</h2><a href="#/oceano">Ver todos</a></div>
@@ -470,6 +473,17 @@ VIEWS[''] = {
       <section class="card" aria-labelledby="links-h"><h2 id="links-h">Fuentes oficiales para tomar decisiones</h2>
         <ul class="link-list">${OFFICIAL_LINKS.map((l) => html`<li><a href="${safeUrl(l.url)}" rel="noopener" target="_blank">${l.name}</a><span class="muted"> — ${l.note}</span></li>`)}</ul>
       </section>`;
+  },
+  after() {
+    // Mi lugar: los avisos de hoy del lugar guardado. Sin lugar guardado no hace falta leer nada. No se espera: la
+    // vista queda lista (y el tutorial sigue) aunque el feed tarde; la tarjeta dice «Leyendo…» hasta entonces.
+    const slot = $('#mine-slot');
+    const place = $('[data-place]', slot || document)?.dataset.place;
+    if (!place) return;
+    load('feed.json').then((feed) => {
+      // Si la persona ya se fue o cambió de lugar en otra pestaña, esta tarjeta no es la que hay que llenar.
+      if (slot.isConnected && $('[data-place]', slot)?.dataset.place === place) slot.innerHTML = String(placeCard(feed));
+    });
   },
 };
 

@@ -90,9 +90,10 @@ export const TOURS = [
   {
     id: 'resumen', tab: '', next: 'boletin', title: 'Resumen', desc: 'Estados oficiales, vigencia de los datos e indicadores.',
     steps: [
-      { route: '#/', target: '[data-tour-id="freshness"]', ensure: [opened('[data-tour-id="freshness"]', false)], title: '¿Qué tan recientes son estos datos?', text: 'Cada pestaña empieza con este panel: dice si sus datos están al día. Ábralo para ver la fecha y el estado de cada uno.',
-        demo: [{ click: '[data-tour-id="freshness"] > summary', say: 'Se abre el panel con cada dato, su fecha y su estado.', target: '[data-tour-id="freshness"]', pause: 900 }] },
       { route: '#/', target: '[data-tour-id="official-status"]', ensure: [opened('[data-tour-id="freshness"]', false)], title: 'Estados oficiales', text: 'Lo que declaran el ENFEN (costa del Perú) y NOAA (Pacífico central), con la fecha del comunicado vigente y la del próximo.' },
+      { route: '#/', target: '#mine-slot', title: 'Su lugar', text: 'El último departamento, provincia o distrito que abra en Mi zona aparece aquí, con cuántos avisos oficiales lo tocan hoy y el nivel más alto. Se guarda solo en este navegador.' },
+      { route: '#/', target: '[data-tour-id="freshness"]', ensure: [opened('[data-tour-id="freshness"]', false)], title: '¿Qué tan recientes son estos datos?', text: 'Cada pestaña tiene este panel arriba (en el Resumen, después de los estados oficiales): dice si sus datos están al día. Ábralo para ver la fecha y el estado de cada uno.',
+        demo: [{ click: '[data-tour-id="freshness"] > summary', say: 'Se abre el panel con cada dato, su fecha y su estado.', target: '[data-tour-id="freshness"]', pause: 900 }] },
       { route: '#/', target: '[data-tour-id="freshest"]', title: 'Lo más reciente', text: 'La temperatura del mar de la última semana en cada región Niño, con su tendencia. Es una observación: no equivale al ICEN ni a una declaración oficial.' },
       { route: '#/', target: '[data-tour-id="indicators"] .grid > :first-child', title: 'Indicadores clave', text: 'Ocho indicadores con su periodo y su fuente. Toque una tarjeta para ir a la pestaña que la explica con su gráfico.' },
       { route: '#/', target: '[data-tour-id="enfen-outlook"]', optional: true, title: 'Perspectiva del ENFEN', text: 'Lo que el ENFEN espera para los próximos meses, citado textualmente de su comunicado.' },
