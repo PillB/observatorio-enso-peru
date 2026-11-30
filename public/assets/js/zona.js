@@ -304,13 +304,21 @@ export const FAQ = [
   ['¿Qué debo hacer ante una emergencia?', 'Siga las indicaciones del INDECI, del SENAMHI y de su municipalidad. Esta página ayuda a entender el lugar; no reemplaza a esas instituciones.'],
 ];
 
-function report(D, feed, area, now, K, S) {
+/** El ICEN de la publicación del día (el mismo de Resumen y El Niño Costero) como [periodo, valor]; el del catálogo
+ * histórico, que se reconstruye de vez en cuando, solo si la publicación no lo trae. Antes Mi zona leía siempre el
+ * del catálogo y, cuando este quedaba atrás, mostraba otro ICEN que las demás pestañas. */
+export function lastIcen(icenNow, fromCatalog) {
+  if (icenNow && !icenNow.stale && Number.isFinite(icenNow.value)) return [icenNow.period, icenNow.value];
+  return fromCatalog || [];
+}
+
+function report(D, feed, area, now, K, S, icenNow = null) {
   const names = D.sum.nombres;
   const recs = D.recs.filter((r) => r.u.startsWith(area));
   const years = M.coverageYears(D.sum.cobertura.homogenea, 0, 0);
   const st = M.summarize(recs, years, D.nino, D.great, D.hom, area.length);
   const alerts = (feed?.groups?.find((g) => g.id === 'alertas')?.items || []).filter((a) => touches(a, area));
-  const [period, icen] = D.sum.icenUltimo || [];
+  const [period, icen] = lastIcen(icenNow, D.sum.icenUltimo);
   const fmtP = (v) => (v === null || v === undefined ? '—' : `${F.fmtNumber(v * 100, 0)} %`);
   const ic = (a, f) => (a && a[0] !== null ? `${f(a[0])}–${f(a[1])}` : '—');
   const last = st.ultimo;
@@ -358,7 +366,7 @@ export const zonaView = {
       <section class="card zn-faq" aria-labelledby="zn-faq-h"><h2 id="zn-faq-h">Preguntas frecuentes sobre esta página</h2>
         ${FAQ.map(([q, a]) => html`<details class="more"><summary>${q}</summary><p>${a}</p></details>`)}</section>`;
   },
-  async after(load) {
+  async after(load, icenNow = null) {
     const root = $('#zn-root');
     root.innerHTML = String(html`<div class="skeleton"></div><p class="muted">Cargando el catálogo histórico…</p>`);
     let D;
@@ -414,7 +422,7 @@ export const zonaView = {
       q.value = byCode.get(area);
       syncPick(area);
       msg.textContent = `${placeName(names, area)} · ${LEVEL[area.length]}`;
-      root.innerHTML = String(report(D, feed, area, Date.now(), K, S));
+      root.innerHTML = String(report(D, feed, area, Date.now(), K, S, icenNow));
       $('#zn-csv', root)?.addEventListener('click', async (e) => {
         const btn = e.currentTarget;
         if (btn.disabled) return;

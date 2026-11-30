@@ -686,7 +686,7 @@ VIEWS.historia = {
 
 VIEWS.memoria = memoriaView;
 VIEWS.boletin = { title: boletinView.title, render: () => boletinView.render(), after: () => boletinView.after(load) };
-VIEWS.zona = { title: zonaView.title, render: () => html`${raw(String(zonaView.render()))}${freshnessPanel('zona')}`, after: () => zonaView.after(load) };
+VIEWS.zona = { title: zonaView.title, render: () => html`${raw(String(zonaView.render()))}${freshnessPanel('zona')}`, after: () => zonaView.after(load, latest('icen')) };
 
 VIEWS.datos = {
   title: 'Datos',
