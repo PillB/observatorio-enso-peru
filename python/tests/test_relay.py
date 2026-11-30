@@ -747,12 +747,26 @@ def test_each_redirect_hop_is_checked_against_robots_txt_from_peru():
     assert got["https://a.pe/x"]["robots"] == "disallowed" and got["https://a.pe/y"]["robots"] == "unreachable"
 
 
+def _registry_with_enfen_in_peru() -> dict:
+    """El registro del repositorio, con el ENFEN en el servidor del Perú como cuando estaba geobloqueado: la ruta
+    la decide la medición de cada lunes (desde el 23 de noviembre de 2026 responde a Actions), y la regla ``follow``
+    se prueba igual. El resto de las fuentes, como las midió la sonda."""
+    reg = json.loads((Path(pc.__file__).resolve().parents[2] / "registry" / "sources.json").read_text(encoding="utf-8"))
+    enfen = next(s for s in reg["sources"] if s["id"] == "enfen-comunicados")
+    assert enfen.get("follow"), "el ENFEN ya no tiene regla follow en el registro: revisar esta prueba"
+    enfen["channels"] = sorted({*enfen["channels"], "peru-server"})
+    for url, state in enfen["by_url"].items():
+        if url.startswith("https://enfen.imarpe.gob.pe/"):
+            state.update(status="geoblocked", channels=["peru-server"])
+    return reg
+
+
 def test_registry_sources_are_fetched_once_and_enfen_pdfs_are_followed(tmp_path, monkeypatch):
     """Con el registro del repositorio: ninguna URL se pide dos veces (lista fija, registro, documentos
     del ENFEN y enlaces ``follow``) y la regla ``follow`` del ENFEN baja los PDF de la API de WordPress."""
     from collections import Counter
 
-    monkeypatch.setenv("ENSO_REGISTRY_FILE", str(Path(pc.__file__).resolve().parents[2] / "registry" / "sources.json"))
+    reg = _registry_with_enfen_in_peru()
     monkeypatch.setenv("ENSO_PERU_PROBES", "0")
     pdf_up = "https://enfen.imarpe.gob.pe/wp-content/uploads/2026/10/CO-17-2026.pdf"
     dhn17 = "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/17-2026.pdf"
@@ -776,7 +790,7 @@ def test_registry_sources_are_fetched_once_and_enfen_pdfs_are_followed(tmp_path,
                 f'?wpdmdl=2161&amp;refresh=x">Descargar</a> <a href="{dhn17}">DHN</a>'))
         return _peru_only(req)
 
-    idx = _collect(tmp_path, monkeypatch, peru)
+    idx = _collect(tmp_path, monkeypatch, peru, registry=reg)
     assert [u for u, n in asked.items() if n > 1] == []
     linked = [e for e in idx["entries"] if e["group"] == "enlaces"]
     assert [e["url"] for e in linked] == [pdf_up] and pc.usable(linked[0])
