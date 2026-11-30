@@ -1,0 +1,918 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Mon, 30 Nov 2026 02:11:26 GMT</lastBuildDate>
+    <pubDate>Sun, 29 Nov 2026 11:50:05 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Sedapal ejecutó el corte de agua del sábado 28 en Carabayllo y cerró el del Callao</title>
+    <link>https://ahora.com.pe/nacional/sedapal-corte-agua-carabayllo-callao-28-noviembre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/sedapal-corte-agua-carabayllo-callao-28-noviembre</guid>
+    <pubDate>Sun, 29 Nov 2026 11:50:05 GMT</pubDate>
+    <description><![CDATA[Sedapal programó y ejecutó la interrupción del servicio de agua potable para el sábado 28 de noviembre en el sector 382 de Carabayllo y la culminación del corte iniciado el viernes en los sectores 108 y 109 del Callao. Las restricciones abarcaron zonas delimitadas, no distritos completos.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Sedapal]]></category>
+    <category><![CDATA[corte de agua]]></category>
+    <category><![CDATA[Carabayllo]]></category>
+    <category><![CDATA[Callao]]></category>
+    <category><![CDATA[sectores 108 y 109]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/e10a218f38b4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/e10a218f38b4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/e10a218f38b4.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>ADA Cajabamba campeón de la Copa Perú 2026 tras vencer 3-1 a Viagorca FC</title>
+    <link>https://ahora.com.pe/deportes/ada-cajabamba-campeon-copa-peru-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/ada-cajabamba-campeon-copa-peru-2026</guid>
+    <pubDate>Mon, 30 Nov 2026 01:30:09 GMT</pubDate>
+    <description><![CDATA[ADA Cajabamba conquistó la Copa Perú 2026 al vencer 3-1 a Viagorca FC y ascenderá a la Liga 2 en 2027; el cuadro arequipeño competirá en Liga 3.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Copa Perú 2026]]></category>
+    <category><![CDATA[ADA Cajabamba]]></category>
+    <category><![CDATA[Viagorca FC]]></category>
+    <category><![CDATA[Liga 2]]></category>
+    <category><![CDATA[Liga 3]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/a2160b439091.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/a2160b439091.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/a2160b439091.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Piero Magallanes expulsado en la semifinal de ida entre Universitario y Sport Huancayo</title>
+    <link>https://ahora.com.pe/deportes/piero-magallanes-expulsado-semifinal-ida-sport-huancayo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/piero-magallanes-expulsado-semifinal-ida-sport-huancayo</guid>
+    <pubDate>Mon, 30 Nov 2026 01:20:06 GMT</pubDate>
+    <description><![CDATA[Piero Magallanes fue expulsado en el Universitario vs Sport Huancayo por la semifinal de ida de la Liga 1 2026, tras una revisión del VAR; se perderá el partido de vuelta en el Monumental.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Piero Magallanes]]></category>
+    <category><![CDATA[Sport Huancayo]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <category><![CDATA[semifinal]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/78d4c6da0402.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/78d4c6da0402.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/78d4c6da0402.jpg"/>
+    <media:description type="plain"><![CDATA[A los 45+7', el árbitro expulsó a Piero Magallanes tras previa revisión de la jugada en el VAR. El 'Rojo Matador' se queda con 9 hombres. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Sutran reporta cinco vías interrumpidas y nueve restringidas en la red nacional</title>
+    <link>https://ahora.com.pe/nacional/sutran-vias-interrumpidas-restringidas-red-nacional</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/sutran-vias-interrumpidas-restringidas-red-nacional</guid>
+    <pubDate>Mon, 30 Nov 2026 00:30:09 GMT</pubDate>
+    <description><![CDATA[La Sutran informó que cinco puntos de la red vial nacional siguen con tránsito interrumpido y nueve con circulación restringida por lluvias, huaicos, deslizamientos y obras. El reporte contabiliza 35 alertas, la mayoría de origen climatológico.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Sutran]]></category>
+    <category><![CDATA[red vial nacional]]></category>
+    <category><![CDATA[tránsito interrumpido]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[fenómeno El Niño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/01b1eac6a32d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/01b1eac6a32d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/01b1eac6a32d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Farfán sobre Raziel García: &quot;Tiene mucho talento, pero se agrandó mucho&quot;</title>
+    <link>https://ahora.com.pe/deportes/farfan-raziel-garcia-se-agrando-mucho</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/farfan-raziel-garcia-se-agrando-mucho</guid>
+    <pubDate>Sun, 29 Nov 2026 23:50:05 GMT</pubDate>
+    <description><![CDATA[Jefferson Farfán criticó a Raziel García en el programa &apos;Enfocados&apos; y consideró que las comparaciones con Christian Cueva le hicieron daño al futbolista, hoy en la Liga 2.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Jefferson Farfán]]></category>
+    <category><![CDATA[Raziel García]]></category>
+    <category><![CDATA[selección peruana]]></category>
+    <category><![CDATA[Christian Cueva]]></category>
+    <category><![CDATA[Enfocados]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/7a7f3a3f6771.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/7a7f3a3f6771.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/7a7f3a3f6771.jpg"/>
+    <media:description type="plain"><![CDATA[Jefferson Farfán no se guardó nada al recordar a una exfigura de la selección peruana y dar una contundente opinión sobre cómo dirigió su carrera. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Giráldez califica de cruel la derrota del Celta ante el Villarreal en Balaídos</title>
+    <link>https://ahora.com.pe/deportes/giraldez-celta-villarreal-balaidos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/giraldez-celta-villarreal-balaidos</guid>
+    <pubDate>Sun, 29 Nov 2026 23:40:06 GMT</pubDate>
+    <description><![CDATA[El Celta cayó 2-1 ante el Villarreal en la jornada 14 de LaLiga y su entrenador, Claudio Giráldez, cuestionó la dureza del fútbol con su equipo y el penalti señalado por mano.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Celta]]></category>
+    <category><![CDATA[Villarreal]]></category>
+    <category><![CDATA[Claudio Giráldez]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <category><![CDATA[Balaídos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/6d7e3aa78ea0.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/6d7e3aa78ea0.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/6d7e3aa78ea0.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Arsenal y City empatan 2-2 en el Emirates con polémica arbitral</title>
+    <link>https://ahora.com.pe/deportes/arsenal-city-empatan-2-2-polemica-var</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/arsenal-city-empatan-2-2-polemica-var</guid>
+    <pubDate>Sun, 29 Nov 2026 22:00:10 GMT</pubDate>
+    <description><![CDATA[Arsenal y Manchester City igualaron 2-2 en el Emirates Stadium en un partido marcado por las decisiones del VAR en los minutos finales.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Arsenal]]></category>
+    <category><![CDATA[Manchester City]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[VAR]]></category>
+    <category><![CDATA[Timber]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/675092196fc1.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/675092196fc1.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/675092196fc1.webp"/>
+    <media:description type="plain"><![CDATA[La Premier League queda como estaba tras un apasionante <b>Arsenal-City (2-2).</b> Un empate no exento de polémica ya que, en el tramo final y en sendos córners, el VAR concedió el gol definitivo a <b>Jurriën Timber</b> tras una posible falta a <b>Gianluigi Donnarumma</b> y posteriormente no conside — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Perú Femenina vence 2-0 a República Dominicana y cierra invicta su serie en Chincha</title>
+    <link>https://ahora.com.pe/deportes/peru-femenina-vence-republica-dominicana-chincha</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/peru-femenina-vence-republica-dominicana-chincha</guid>
+    <pubDate>Sun, 29 Nov 2026 20:30:09 GMT</pubDate>
+    <description><![CDATA[La Selección Peruana Femenina venció 2-0 a República Dominicana en Chincha, con doblete de Cherrie Cox, y cerró sin derrotas su serie de amistosos de noviembre.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Selección Peruana Femenina]]></category>
+    <category><![CDATA[República Dominicana]]></category>
+    <category><![CDATA[Cherrie Cox]]></category>
+    <category><![CDATA[Chincha]]></category>
+    <category><![CDATA[Antonio Spinelli]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/4bd318c61ce7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/4bd318c61ce7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/4bd318c61ce7.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Valencia se fija en Fidalgo, con más minutos en México que en el Betis</title>
+    <link>https://ahora.com.pe/deportes/valencia-fidalgo-mercado-invierno</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/valencia-fidalgo-mercado-invierno</guid>
+    <pubDate>Sun, 29 Nov 2026 20:20:05 GMT</pubDate>
+    <description><![CDATA[Álvaro Fidalgo, con 122 minutos en el Betis esta temporada y más del doble con México, interesa al Valencia de Javier Aguirre para el mercado de invierno, según ABC.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Álvaro Fidalgo]]></category>
+    <category><![CDATA[Valencia]]></category>
+    <category><![CDATA[Real Betis]]></category>
+    <category><![CDATA[Javier Aguirre]]></category>
+    <category><![CDATA[mercado de invierno]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/d865818fc3d8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/d865818fc3d8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/d865818fc3d8.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>686 distritos en riesgo de huaicos por lluvias extremas desde este lunes</title>
+    <link>https://ahora.com.pe/sociedad/686-distritos-riesgo-huaicos-lluvias-extremas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/686-distritos-riesgo-huaicos-lluvias-extremas</guid>
+    <pubDate>Sun, 29 Nov 2026 19:00:10 GMT</pubDate>
+    <description><![CDATA[El Cenepred identificó 686 distritos de la costa norte y la sierra en riesgo de huaicos y deslizamientos por lluvias de moderada a extrema intensidad previstas del 30 de noviembre al 2 de diciembre, según el Aviso Meteorológico N.º 490 del Senamhi. Cajamarca concentra 65 distritos en riesgo muy alto y Huánuco registra cuatro.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Cenepred]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[Indeci]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/abedd13a4ce8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/abedd13a4ce8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/abedd13a4ce8.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Olmo vuelve a la titularidad y marca para poner por delante al Barça</title>
+    <link>https://ahora.com.pe/deportes/olmo-titularidad-gol-barca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/olmo-titularidad-gol-barca</guid>
+    <pubDate>Sun, 29 Nov 2026 18:40:06 GMT</pubDate>
+    <description><![CDATA[Dani Olmo regresó a la titularidad del FC Barcelona y fue clave para poner por delante al equipo, con participación en el gol de Lamine y un tanto de cabeza en el minuto 20.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Dani Olmo]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Lamine Yamal]]></category>
+    <category><![CDATA[Fermín López]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/babdfccbc712.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/babdfccbc712.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/babdfccbc712.webp"/>
+    <media:description type="plain"><![CDATA[<b>Dani Olmo</b> <a href="https://www.mundodeportivo.com/futbol/fc-barcelona/20261129/1004256664/deportivo-barcelona-directo-laliga-ea-sports-primera-division-futbol.html">aprovechó al máximo su regreso a la titularidad.</a> Coincidiendo con la baja de <b>Fermín López</b>, que cumple el primero de s — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Palmeiras venció 1-0 a Estudiantes y conquistó su cuarta Copa Libertadores</title>
+    <link>https://ahora.com.pe/deportes/palmeiras-campeon-copa-libertadores-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/palmeiras-campeon-copa-libertadores-2026</guid>
+    <pubDate>Sun, 29 Nov 2026 17:10:05 GMT</pubDate>
+    <description><![CDATA[Palmeiras superó 1-0 a Estudiantes de La Plata en la final de la Copa Libertadores 2026 disputada en Montevideo y sumó su cuarto título continental.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Palmeiras]]></category>
+    <category><![CDATA[Copa Libertadores]]></category>
+    <category><![CDATA[Estudiantes de La Plata]]></category>
+    <category><![CDATA[Ramón Sosa]]></category>
+    <category><![CDATA[Abel Ferreira]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/f954bc9a3dde.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/f954bc9a3dde.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/f954bc9a3dde.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Magdeburgo de Felipe Chávez venció 2-1 al Energie Cottbus y es segundo en la 2. Bundesliga</title>
+    <link>https://ahora.com.pe/deportes/magdeburgo-felipe-chavez-vencio-energie-cottbus-2-bundesliga</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/magdeburgo-felipe-chavez-vencio-energie-cottbus-2-bundesliga</guid>
+    <pubDate>Sun, 29 Nov 2026 17:00:10 GMT</pubDate>
+    <description><![CDATA[El Magdeburgo, con Felipe Chávez como titular, derrotó 2-1 al Energie Cottbus y escaló al segundo lugar de la Segunda División de Alemania con 26 puntos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Felipe Chávez]]></category>
+    <category><![CDATA[Magdeburgo]]></category>
+    <category><![CDATA[2. Bundesliga]]></category>
+    <category><![CDATA[Energie Cottbus]]></category>
+    <category><![CDATA[peruanos en el exterior]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/be1246a7749b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/be1246a7749b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/be1246a7749b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Bordalás avisa del peligro del Espanyol y pide responsabilidad a la afición del Getafe</title>
+    <link>https://ahora.com.pe/deportes/bordalas-peligro-espanyol-getafe</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/bordalas-peligro-espanyol-getafe</guid>
+    <pubDate>Sun, 29 Nov 2026 15:20:06 GMT</pubDate>
+    <description><![CDATA[José Bordalás advirtió sobre la dificultad de medirse al Espanyol de Eder Sarabia y reconoció la delicada situación del Getafe, hundido en descenso y con cuatro derrotas consecutivas.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Bordalás]]></category>
+    <category><![CDATA[Getafe]]></category>
+    <category><![CDATA[Espanyol]]></category>
+    <category><![CDATA[Eder Sarabia]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/627b13dca318.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/627b13dca318.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/627b13dca318.webp"/>
+    <media:description type="plain"><![CDATA[El Getafe vive semanas delicadas inmerso en una crisis sin precedentes e<b> inédita desde que José Bordalás</b> asumió las riendas del equipo azulón.&nbsp;La derrota de este pasado jueves <b>ante el Iberia 1999 (1-0), en Tbilisi </b>ha sido el último capítulo de una temporada que empieza a ser dramá — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Chang plantea top 100 mundial y anuncia pago a universidades por becarios de Beca 18</title>
+    <link>https://ahora.com.pe/regional/chang-top-100-universidades-beca-18</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/chang-top-100-universidades-beca-18</guid>
+    <pubDate>Sun, 29 Nov 2026 13:50:09 GMT</pubDate>
+    <description><![CDATA[El ministro de Educación, José Antonio Chang, planteó que tres o cuatro universidades públicas figuren entre las 100 mejores del mundo y anunció un pago a las estatales por cada becario de Beca 18. También admitió que se crearon 55 universidades públicas en cinco años sin planificación adecuada.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[José Antonio Chang]]></category>
+    <category><![CDATA[universidades públicas]]></category>
+    <category><![CDATA[Beca 18]]></category>
+    <category><![CDATA[top 100 mundial]]></category>
+    <category><![CDATA[Minedu]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/df8023358534.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/df8023358534.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/df8023358534.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Sport Huancayo y Universitario abren la semifinal de la Liga 1 en el IPD</title>
+    <link>https://ahora.com.pe/deportes/sport-huancayo-universitario-semifinal-ida-liga-1</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sport-huancayo-universitario-semifinal-ida-liga-1</guid>
+    <pubDate>Sun, 29 Nov 2026 13:50:08 GMT</pubDate>
+    <description><![CDATA[Sport Huancayo y Universitario disputan este domingo la ida de las semifinales de la Liga 1 2026 en el Estadio IPD Huancayo, con arbitraje de Edwin Ordóñez y transmisión de L1 Max.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sport Huancayo]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <category><![CDATA[semifinal]]></category>
+    <category><![CDATA[IPD Huancayo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/5500d6f637c1.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/5500d6f637c1.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/5500d6f637c1.webp"/>
+    <media:description type="plain"><![CDATA[Sport Huancayo y Universitario de Deportes disputan este domingo  (15:00 horas) el partido de ida de las semifinales de la Liga 1 2026, en el Estadio IPD Huancayo, donde se volverán a ver las caras después de una semana. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Matthäus: &quot;Todo lo que sucede en el Bayern va por mal camino&quot;</title>
+    <link>https://ahora.com.pe/deportes/matthaus-crisis-bayern-munich</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/matthaus-crisis-bayern-munich</guid>
+    <pubDate>Sun, 29 Nov 2026 13:40:06 GMT</pubDate>
+    <description><![CDATA[Lothar Matthäus criticó la situación del Bayern de Múnich tras la expulsión de Kimmich y el debate público sobre Jamal Musiala, y afirmó que el club atraviesa un momento negativo.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Bayern de Múnich]]></category>
+    <category><![CDATA[Lothar Matthäus]]></category>
+    <category><![CDATA[Joshua Kimmich]]></category>
+    <category><![CDATA[Jamal Musiala]]></category>
+    <category><![CDATA[Bundesliga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/fed6358a49be.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/fed6358a49be.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/fed6358a49be.webp"/>
+    <media:description type="plain"><![CDATA[Que el <b>Bayern de Múnich</b> atraviesa su peor momento en tiempo no es un secreto. La pérdida del liderato del equipo en la Bundesliga a costa del Dortmund, después de dos empates en los dos últimos partidos, viene acompañada por una crisis institucional casi sin precedentes en la que parte de la — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>¿Cómo evitar los problemas de conexión durante una videollamada?</title>
+    <link>https://ahora.com.pe/tecnologia/como-evitar-los-problemas-de-conexion-durante-una-videollamada</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/como-evitar-los-problemas-de-conexion-durante-una-videollamada</guid>
+    <pubDate>Sun, 29 Nov 2026 12:47:34 GMT</pubDate>
+    <description><![CDATA[Todos hemos pasado por eso. Estás a mitad de una frase importante y la imagen se congela. La voz suena a robot y la otra persona desaparece.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/468fddbab364.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/468fddbab364.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/468fddbab364.jpg"/>
+  </item>
+  <item>
+    <title>Oscar Reto defiende imparcialidad ante el Reinfo y pide celeridad a comisión de Energía y Minas</title>
+    <link>https://ahora.com.pe/politica/oscar-reto-imparcialidad-reinfo-celeridad-comision-energia-minas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/oscar-reto-imparcialidad-reinfo-celeridad-comision-energia-minas</guid>
+    <pubDate>Sun, 29 Nov 2026 12:30:09 GMT</pubDate>
+    <description><![CDATA[Oscar Reto, presidente de la Cámara de Diputados, sostuvo que debe mantener la imparcialidad frente al Reinfo y no emitió opinión sobre su continuidad o eliminación. Pidió celeridad a la Comisión de Energía y Minas y descartó que Buen Gobierno ejerza obstruccionismo.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Oscar Reto]]></category>
+    <category><![CDATA[Reinfo]]></category>
+    <category><![CDATA[Cámara de Diputados]]></category>
+    <category><![CDATA[Yenifer Paredes]]></category>
+    <category><![CDATA[Tribunal Constitucional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/f11706f08719.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/f11706f08719.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/f11706f08719.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Real Madrid vs. Alavés: canales y horarios de la jornada 14 de LaLiga</title>
+    <link>https://ahora.com.pe/deportes/real-madrid-alaves-laliga-canales-horarios</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/real-madrid-alaves-laliga-canales-horarios</guid>
+    <pubDate>Sun, 29 Nov 2026 12:10:06 GMT</pubDate>
+    <description><![CDATA[Guía de canales y horarios del Real Madrid vs. Alavés por la jornada 14 de LaLiga EA Sports 2026-27, con señales en España, México, Estados Unidos y Latinoamérica, según la información de previa difundida por medios especializados.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[Alavés]]></category>
+    <category><![CDATA[LaLiga EA Sports]]></category>
+    <category><![CDATA[Movistar LaLiga TV]]></category>
+    <category><![CDATA[ESPN]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/566a1596dec7.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/566a1596dec7.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/566a1596dec7.webp"/>
+    <media:description type="plain"><![CDATA[Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Macy Schultz sorprende en la Champions con un saque de banda acrobático</title>
+    <link>https://ahora.com.pe/deportes/macy-schultz-saque-banda-acrobatico-champions</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/macy-schultz-saque-banda-acrobatico-champions</guid>
+    <pubDate>Sun, 29 Nov 2026 12:00:11 GMT</pubDate>
+    <description><![CDATA[Macy Schultz, del HB Køge, protagonizó un espectacular saque de banda con voltereta en la UEFA Women&apos;s Champions League ante el Paris FC, en un partido que su equipo perdió 2-1.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Macy Schultz]]></category>
+    <category><![CDATA[HB Køge]]></category>
+    <category><![CDATA[Paris FC]]></category>
+    <category><![CDATA[UEFA Women's Champions League]]></category>
+    <category><![CDATA[saque de banda acrobático]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/629ca82ff057.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/629ca82ff057.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/629ca82ff057.webp"/>
+    <media:description type="plain"><![CDATA[La <b>UEFA Women's Champions League</b> ha dejado una de sus imágenes más curiosas de la temporada. <b>Macy Schultz,</b> futbolista del <b>HB Køge</b>, protagonizó un espectacular saque de banda acrobático en el encuentro ante el Paris FC, correspondiente a la quinta jornada de la competición. — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Sedapal suspende el agua el sábado 28 en Carabayllo y cierra el corte del Callao</title>
+    <link>https://ahora.com.pe/regional/sedapal-corte-agua-sabado-28-carabayllo-callao</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/sedapal-corte-agua-sabado-28-carabayllo-callao</guid>
+    <pubDate>Sun, 29 Nov 2026 11:30:12 GMT</pubDate>
+    <description><![CDATA[Sedapal programó cortes de agua para el sábado 28 de noviembre en Carabayllo y el cierre del corte iniciado el viernes en el Callao. Las suspensiones responden a limpieza de reservorio y cambio de válvula anular, con duraciones de hasta doce horas.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Sedapal]]></category>
+    <category><![CDATA[corte de agua]]></category>
+    <category><![CDATA[Carabayllo]]></category>
+    <category><![CDATA[Callao]]></category>
+    <category><![CDATA[suspensión del servicio]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/2ea2f133f5ec.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/2ea2f133f5ec.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/2ea2f133f5ec.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Sporting Cristal renovó a Roberto Mosquera para la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/sporting-cristal-renueva-roberto-mosquera-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sporting-cristal-renueva-roberto-mosquera-2027</guid>
+    <pubDate>Sun, 29 Nov 2026 10:30:10 GMT</pubDate>
+    <description><![CDATA[Sporting Cristal oficializó la renovación de Roberto Mosquera como director técnico para 2027, tras 18 victorias, 4 empates y 5 derrotas en 27 partidos y el título de la Copa de la Liga 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Roberto Mosquera]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Copa de la Liga]]></category>
+    <category><![CDATA[Copa Sudamericana]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/4f912b8166f5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/4f912b8166f5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/4f912b8166f5.jpg"/>
+    <media:description type="plain"><![CDATA[El entrenador Robert Mosquera seguirá en Sporting Cristal de cara a la Liga 1 y la Copa Sudamericana del próximo año. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Universitario recibe multa de 1 UIT antes de las semifinales de la Liga 1 2026</title>
+    <link>https://ahora.com.pe/deportes/universitario-multa-comision-disciplinaria-semifinales-liga-1</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-multa-comision-disciplinaria-semifinales-liga-1</guid>
+    <pubDate>Sun, 29 Nov 2026 10:20:06 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes deberá pagar 1 UIT por una infracción registrada ante Sport Boys, según la Resolución N.° 02 del Expediente L1.0-111-26. El club juega este domingo ante Sport Huancayo por las semifinales de la Liga 1 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Comisión Disciplinaria]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <category><![CDATA[Sport Boys]]></category>
+    <category><![CDATA[Sport Huancayo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/161b09d96176.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/161b09d96176.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/161b09d96176.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Mano Menezes elogia a Jairo Vélez: &quot;Tiene definición casi como un delantero&quot;</title>
+    <link>https://ahora.com.pe/deportes/mano-menezes-jairo-velez-seleccion-peruana</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/mano-menezes-jairo-velez-seleccion-peruana</guid>
+    <pubDate>Sun, 29 Nov 2026 08:50:06 GMT</pubDate>
+    <description><![CDATA[Mano Menezes destacó a Jairo Vélez como el jugador que más lo sorprendió en la selección peruana y resaltó su capacidad de definición. El volante de Alianza Lima es el máximo goleador de su ciclo con cinco tantos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Mano Menezes]]></category>
+    <category><![CDATA[Jairo Vélez]]></category>
+    <category><![CDATA[selección peruana]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Perú vs Panamá]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/34525a634134.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/34525a634134.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/34525a634134.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Arsenal destituye a Renée Slegers tras mal inicio en la WSL</title>
+    <link>https://ahora.com.pe/deportes/arsenal-destituye-renee-slegers-wsl</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/arsenal-destituye-renee-slegers-wsl</guid>
+    <pubDate>Sun, 29 Nov 2026 08:40:06 GMT</pubDate>
+    <description><![CDATA[El Arsenal despidió a Renée Slegers tras un inicio desastroso en la Women&apos;s Super League, donde el equipo marcha sexto a 12 puntos del Chelsea y acumula cinco partidos sin ganar en liga.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Arsenal]]></category>
+    <category><![CDATA[Renée Slegers]]></category>
+    <category><![CDATA[Women's Super League]]></category>
+    <category><![CDATA[Champions League]]></category>
+    <category><![CDATA[destitución]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/77d4145cb6ed.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/77d4145cb6ed.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/77d4145cb6ed.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Belletti recupera a Pedro Villar para el duelo ante el Terrassa, pero pierde a Hamza</title>
+    <link>https://ahora.com.pe/deportes/belletti-pedro-villar-terrassa-hamza</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/belletti-pedro-villar-terrassa-hamza</guid>
+    <pubDate>Sun, 29 Nov 2026 07:00:10 GMT</pubDate>
+    <description><![CDATA[El filial de Belletti recibe al Terrassa, su perseguidor en la tabla, con el regreso de Pedro Villar y la ausencia de Hamza Abdelkarim por molestias.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Pedro Villar]]></category>
+    <category><![CDATA[Hamza Abdelkarim]]></category>
+    <category><![CDATA[Belletti]]></category>
+    <category><![CDATA[Terrassa]]></category>
+    <category><![CDATA[filial]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/855e24e78623.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/855e24e78623.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/855e24e78623.webp"/>
+    <media:description type="plain"><![CDATA[<b>Juliano Belletti</b> podrá contar para el importante partido de esta tarde ante el Terrassa, su perseguidor en la tabla, con <b>Pedro Villar</b>. En MD ya avanzamos que esta semana se había reincorporado con el grupo y que <a href="https://www.mundodeportivo.com/futbol/fc-barcelona/20261123/10042 — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>El Reinfo sin margen de maniobra: el Ejecutivo depende del Congreso para cerrarlo</title>
+    <link>https://ahora.com.pe/politica/reinfo-sin-margen-de-maniobra-ejecutivo-congreso</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/reinfo-sin-margen-de-maniobra-ejecutivo-congreso</guid>
+    <pubDate>Sun, 29 Nov 2026 06:00:09 GMT</pubDate>
+    <description><![CDATA[El Reinfo, registro que permite operar a mineros en proceso de formalización, afronta su fecha límite el 31 de diciembre de 2026. El IIMP reportó 31,590 inscripciones a setiembre y pidió al Congreso aprobar una nueva Ley MAPE sin ampliar el régimen.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Reinfo]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[Ley MAPE]]></category>
+    <category><![CDATA[Congreso]]></category>
+    <category><![CDATA[IIMP]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/415797878932.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/415797878932.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/415797878932.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Ángelo Campos interesa a CD Moquegua tras descender con UTC en la Liga 1</title>
+    <link>https://ahora.com.pe/deportes/angelo-campos-interesa-cd-moquegua-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/angelo-campos-interesa-cd-moquegua-2027</guid>
+    <pubDate>Sun, 29 Nov 2026 05:30:08 GMT</pubDate>
+    <description><![CDATA[Ángelo Campos, exarquero de Alianza Lima que descendió con UTC, despertó el interés de CD Moquegua para la temporada 2027 de la Liga 1, según el periodista Ernesto Macedo.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Ángelo Campos]]></category>
+    <category><![CDATA[CD Moquegua]]></category>
+    <category><![CDATA[UTC]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[mercado de fichajes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/1fcd9b510e3b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/1fcd9b510e3b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/1fcd9b510e3b.jpg"/>
+    <media:description type="plain"><![CDATA[Ángelo Campos podría continuar en la Liga 1 pese al descenso de UTC. El arquero nacional despertó el interés de un equipo que busca reforzarse para el 2027. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Australia venció 3-1 a Colombia en amistoso con golazo de Linda Caicedo</title>
+    <link>https://ahora.com.pe/deportes/australia-3-1-colombia-golazo-linda-caicedo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/australia-3-1-colombia-golazo-linda-caicedo</guid>
+    <pubDate>Sun, 29 Nov 2026 05:20:06 GMT</pubDate>
+    <description><![CDATA[Australia derrotó 3-1 a Colombia en amistoso en Canberra. Linda Caicedo anotó un golazo; Daniela Arias marcó en propia meta y Foord cerró la cuenta.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Linda Caicedo]]></category>
+    <category><![CDATA[Colombia]]></category>
+    <category><![CDATA[Australia]]></category>
+    <category><![CDATA[amistoso femenino]]></category>
+    <category><![CDATA[Mundial de Brasil]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/dfa0b1d5238e.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/dfa0b1d5238e.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/dfa0b1d5238e.webp"/>
+    <media:description type="plain"><![CDATA[La <b>selección australiana</b> de fútbol femenino derrotó este sábado a <b>Colombia </b>por 3-1 en un amistoso celebrado en Canberra, en el que las 'cafeteras' no pudieron iniciar con buen pie su preparación con vistas al Mundial de Brasil del próximo año a pesar del golazo firmado por la delantera — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Rodrigo De Paul revela sus perfumes favoritos en entrevista con Tini</title>
+    <link>https://ahora.com.pe/entretenimiento/rodrigo-de-paul-perfumes-favoritos-tini</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/rodrigo-de-paul-perfumes-favoritos-tini</guid>
+    <pubDate>Sun, 29 Nov 2026 05:10:08 GMT</pubDate>
+    <description><![CDATA[Rodrigo De Paul y Tini Stoessel compartieron en una entrevista de moda los perfumes que llevan en sus bolsos. El futbolista reveló dos fragancias y la cantante mostró su elección.]]></description>
+    <dc:creator><![CDATA[Ahora Entretenimiento]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <category><![CDATA[Rodrigo De Paul]]></category>
+    <category><![CDATA[Tini Stoessel]]></category>
+    <category><![CDATA[perfumes]]></category>
+    <category><![CDATA[Xerjoff]]></category>
+    <category><![CDATA[Roja Parfums]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/d28656efbc34.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/d28656efbc34.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/d28656efbc34.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>PNP interdicta logística de minería ilegal por S/ 5.6 millones en Cajamarca y Madre de Dios</title>
+    <link>https://ahora.com.pe/policiales/pnp-golpea-mineria-ilegal-5-6-millones-cajamarca-madre-de-dios</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/pnp-golpea-mineria-ilegal-5-6-millones-cajamarca-madre-de-dios</guid>
+    <pubDate>Sun, 29 Nov 2026 05:10:07 GMT</pubDate>
+    <description><![CDATA[La Policía Nacional ejecutó dos megaoperativos contra la logística de la minería ilegal en Cajamarca y Madre de Dios, con bienes interdictados valorizados en S/ 5 684 400. En Sorochuco se inutilizaron 10 socavones y en Manu se intervinieron 13 balsas traca y motores. El contexto incluye otros operativos del Comando Unificado por S/ 36 millones y el estado de emergencia en 16 distritos.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[Comando Unificado]]></category>
+    <category><![CDATA[PNP]]></category>
+    <category><![CDATA[Cajamarca]]></category>
+    <category><![CDATA[Madre de Dios]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/cb1b9e6e22a3.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/cb1b9e6e22a3.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/cb1b9e6e22a3.webp"/>
+    <media:description type="plain"><![CDATA[Un golpe valorizado en más de S/ 5.6 millones contra la logística de la minería ilegal asestó la Policía Nacional del Perú (PNP) mediante dos megaoperativos ejecutados en los departamentos de Cajamarca y Madre de Dios, como parte de las acciones del Comando Unificado para combatir las economías ilíc — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Más de 1.100 migrantes llegan a Creta y Gavdos en dos días; hallan dos cadáveres</title>
+    <link>https://ahora.com.pe/mundo/migrantes-grecia-creta-gavdos-dos-cadaveres</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/migrantes-grecia-creta-gavdos-dos-cadaveres</guid>
+    <pubDate>Sun, 29 Nov 2026 05:00:10 GMT</pubDate>
+    <description><![CDATA[Más de 1.100 migrantes arribaron en embarcaciones desde el norte de África a las islas griegas de Creta y Gavdos en los últimos dos días, según la Guardia Costera. Este sábado se recuperaron dos cadáveres en una zona rocosa de Gavdos, donde también se rescató a 41 supervivientes.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[migrantes]]></category>
+    <category><![CDATA[Grecia]]></category>
+    <category><![CDATA[Guardia Costera]]></category>
+    <category><![CDATA[Gavdos]]></category>
+    <category><![CDATA[Creta]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/1e4f4837c1d1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/1e4f4837c1d1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/1e4f4837c1d1.jpg"/>
+    <media:description type="plain"><![CDATA[Banderas de dominio público · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Fiscal pide investigar transferencia de AFA a su presidente Claudio Tapia</title>
+    <link>https://ahora.com.pe/deportes/fiscal-pide-investigar-transferencia-afa-tapia</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fiscal-pide-investigar-transferencia-afa-tapia</guid>
+    <pubDate>Sun, 29 Nov 2026 05:00:09 GMT</pubDate>
+    <description><![CDATA[Un fiscal argentino pidió investigar una transferencia de 160.000 dólares de la AFA a su presidente, Claudio Tapia, en una causa por enriquecimiento ilícito. También solicita indagar otras 74 transferencias y los pagos al dirigente entre 2016 y 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Claudio Tapia]]></category>
+    <category><![CDATA[AFA]]></category>
+    <category><![CDATA[enriquecimiento ilícito]]></category>
+    <category><![CDATA[Gerardo Pollicita]]></category>
+    <category><![CDATA[Ariel Lijo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/dab479cb7bbc.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/dab479cb7bbc.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/dab479cb7bbc.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Operativo en el Alto Nanay destruye 22 dragas y causa pérdidas de S/4 millones a minería ilegal</title>
+    <link>https://ahora.com.pe/policiales/alto-nanay-destruyen-22-dragas-mineria-ilegal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/alto-nanay-destruyen-22-dragas-mineria-ilegal</guid>
+    <pubDate>Sun, 29 Nov 2026 04:50:05 GMT</pubDate>
+    <description><![CDATA[Un operativo conjunto de la Marina, la Fiscalía Ambiental de Loreto y el Sernanp destruyó 22 dragas y cuatro campamentos de minería ilegal en la cuenca alta del río Nanay. Las autoridades estimaron pérdidas de S/4.129.270 para las redes dedicadas a la extracción ilícita.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[río Nanay]]></category>
+    <category><![CDATA[Loreto]]></category>
+    <category><![CDATA[dragas]]></category>
+    <category><![CDATA[operativo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/e6f0ee18c96b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/e6f0ee18c96b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/e6f0ee18c96b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Ocho militares mueren al caer helicóptero FAP en el VRAEM: entre ellos el capitán Bruno Rivas</title>
+    <link>https://ahora.com.pe/policiales/ocho-militares-mueren-helicoptero-fap-vraem-bruno-rivas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/ocho-militares-mueren-helicoptero-fap-vraem-bruno-rivas</guid>
+    <pubDate>Sun, 29 Nov 2026 04:30:09 GMT</pubDate>
+    <description><![CDATA[Un helicóptero Mi-17 de la FAP se siniestró en el VRAEM durante una misión de extracción de una patrulla militar. Ocho militares murieron y el comandante FAP Enzo Espinoza Roque sobrevivió. Entre las víctimas está el capitán Bruno Rivas Zegarra, tripulante del &apos;papacóptero&apos;.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[VRAEM]]></category>
+    <category><![CDATA[helicóptero FAP]]></category>
+    <category><![CDATA[Bruno Rivas Zegarra]]></category>
+    <category><![CDATA[accidente aéreo Ayacucho]]></category>
+    <category><![CDATA[Enzo Espinoza Roque]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/ed8000ad8d0b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/ed8000ad8d0b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/ed8000ad8d0b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Yaranga: minería ilegal de oro movería US$ 18 mil millones y alerta posible ataque a FF. AA. y PNP</title>
+    <link>https://ahora.com.pe/policiales/yaranga-mineria-ilegal-oro-18-mil-millones-ataques-ffaa-pnp</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/yaranga-mineria-ilegal-oro-18-mil-millones-ataques-ffaa-pnp</guid>
+    <pubDate>Sun, 29 Nov 2026 04:20:07 GMT</pubDate>
+    <description><![CDATA[Pedro Yaranga alertó que la minería ilegal de oro, calculada por el IPE en US$ 18 mil millones para este año, podría derivar en ataques a las Fuerzas Armadas y la Policía, y criticó la falta de avance de la Ley MAPE en la Cámara de Diputados.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[Pedro Yaranga]]></category>
+    <category><![CDATA[oro ilegal]]></category>
+    <category><![CDATA[IPE]]></category>
+    <category><![CDATA[Ley MAPE]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/589e15098779.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/589e15098779.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/589e15098779.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Magallanes elogia a Lapadula y resalta el plantel de la U para la semifinal</title>
+    <link>https://ahora.com.pe/deportes/magallanes-elogia-lapadula-plantel-universitario</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/magallanes-elogia-lapadula-plantel-universitario</guid>
+    <pubDate>Sun, 29 Nov 2026 03:50:06 GMT</pubDate>
+    <description><![CDATA[Piero Magallanes, figura de Sport Huancayo, elogió a Gianluca Lapadula pero advirtió que Universitario tiene jugadores de buen nivel para suplir su ausencia en la semifinal de ida de la Liga 1 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sport Huancayo]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Piero Magallanes]]></category>
+    <category><![CDATA[Gianluca Lapadula]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/4e4f1855bee3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/4e4f1855bee3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/4e4f1855bee3.jpg"/>
+    <media:description type="plain"><![CDATA[Piero Magallanes, figura de Sport Huancayo, se rindió en elogios ante futbolista de Universitario de Deportes, de cara a la semifinal de ida de la Liga 1 2026. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Muslera se retira del fútbol tras perder la final de la Libertadores con Estudiantes</title>
+    <link>https://ahora.com.pe/deportes/muslera-retiro-final-libertadores-estudiantes-palmeiras</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/muslera-retiro-final-libertadores-estudiantes-palmeiras</guid>
+    <pubDate>Sun, 29 Nov 2026 02:10:05 GMT</pubDate>
+    <description><![CDATA[Fernando Muslera anunció su retiro del fútbol profesional tras la derrota 1-0 de Estudiantes ante Palmeiras en la final de la Copa Libertadores 2026, disputada en el estadio Centenario de Montevideo.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Fernando Muslera]]></category>
+    <category><![CDATA[retiro]]></category>
+    <category><![CDATA[Copa Libertadores 2026]]></category>
+    <category><![CDATA[Estudiantes de La Plata]]></category>
+    <category><![CDATA[Palmeiras]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/270dc6d88a17.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/270dc6d88a17.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/270dc6d88a17.jpg"/>
+    <media:description type="plain"><![CDATA[El arquero uruguayo afirmó que es una decisión que ya manifestó a la directiva de Estudiantes y que fue este mismo sábado que se despidió de cada uno de sus compañeros tras la derrota ante Palmeiras. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Barcelona visita a La Coruña por la fecha 14: hora y canales en Perú</title>
+    <link>https://ahora.com.pe/deportes/barcelona-deportivo-la-coruna-fecha-14-laliga</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/barcelona-deportivo-la-coruna-fecha-14-laliga</guid>
+    <pubDate>Sun, 29 Nov 2026 00:30:09 GMT</pubDate>
+    <description><![CDATA[Barcelona visita a Deportivo La Coruña este domingo 29 de noviembre por la fecha 14 de LaLiga, con 36 puntos y el regreso de Lamine Yamal. El partido se juega a las 10:15 a. m. hora peruana en Riazor.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Barcelona]]></category>
+    <category><![CDATA[Deportivo La Coruña]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <category><![CDATA[Lamine Yamal]]></category>
+    <category><![CDATA[Riazor]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/a27ac0492f30.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/a27ac0492f30.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/a27ac0492f30.jpg"/>
+    <media:description type="plain"><![CDATA[Revisa los horarios y en qué canal pasan el partido de Barcelona vs. Deportivo La Coruña, válido por la fecha 14 de LaLiga EA Sports 2026-27. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Flick descarta a Bernal y Balde para el partido ante el Depor</title>
+    <link>https://ahora.com.pe/deportes/flick-descarta-bernal-baldo-depor</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/flick-descarta-bernal-baldo-depor</guid>
+    <pubDate>Sun, 29 Nov 2026 00:20:06 GMT</pubDate>
+    <description><![CDATA[Hansi Flick informó que Marc Bernal y Balde causan baja para el duelo ante el Depor por LaLiga; Rodri y Christensen estarán disponibles.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Hansi Flick]]></category>
+    <category><![CDATA[Marc Bernal]]></category>
+    <category><![CDATA[Balde]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/933db322121a.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/933db322121a.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/933db322121a.webp"/>
+    <media:description type="plain"><![CDATA[Días después de su holgado triunfo ante el <b>Sabah</b> en<b> Bakú</b>, en la quinta jornada de la <b>Champions League</b>, <b>Hansi Flick </b>se ha visto obligado a hacer un parte médico sobre la enfermería del <b>Barça</b> en la previa del partido ante el <b>Depor</b> de la 14ª jornada de <b>LaLig — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Conferencia Episcopal expresa condolencias por accidente de helicóptero en el Vraem</title>
+    <link>https://ahora.com.pe/politica/cep-condolencias-accidente-helicoptero-vraem</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/cep-condolencias-accidente-helicoptero-vraem</guid>
+    <pubDate>Sat, 28 Nov 2026 23:30:11 GMT</pubDate>
+    <description><![CDATA[La Conferencia Episcopal Peruana expresó sus condolencias por el fallecimiento de militares en un accidente de helicóptero en el Vraem y resaltó la labor de las Fuerzas Armadas. Las causas del siniestro son investigadas por las autoridades competentes.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Conferencia Episcopal Peruana]]></category>
+    <category><![CDATA[accidente de helicóptero]]></category>
+    <category><![CDATA[Vraem]]></category>
+    <category><![CDATA[Fuerzas Armadas]]></category>
+    <category><![CDATA[Rafael Belaunde]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/9b3a05f43b25.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/9b3a05f43b25.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/9b3a05f43b25.webp"/>
+    <media:description type="plain"><![CDATA[La Conferencia Episcopal Peruana (CEP) expresó sus condolencias por el fallecimiento de miembros de las Fuerzas Armadas en un accidente de helicóptero ocurrido en el Valle de los Ríos Apurímac, Ene y Mantaro (Vraem). — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Ramón Sosa marcó el 1-0 de Palmeiras ante Estudiantes en la final de la Libertadores</title>
+    <link>https://ahora.com.pe/deportes/ramon-sosa-gol-palmeiras-estudiantes-final-libertadores-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/ramon-sosa-gol-palmeiras-estudiantes-final-libertadores-2026</guid>
+    <pubDate>Sat, 28 Nov 2026 23:00:11 GMT</pubDate>
+    <description><![CDATA[Ramón Sosa anotó al minuto 52 el 1-0 de Palmeiras ante Estudiantes en la final de la Copa Libertadores 2026, jugada en el Estadio Centenario de Montevideo.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Ramón Sosa]]></category>
+    <category><![CDATA[Palmeiras]]></category>
+    <category><![CDATA[Estudiantes]]></category>
+    <category><![CDATA[Copa Libertadores 2026]]></category>
+    <category><![CDATA[final]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/e0bca8d7e684.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/e0bca8d7e684.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/e0bca8d7e684.jpg"/>
+    <media:description type="plain"><![CDATA[El paraguayo Ramón Sosa rompió la igualdad a favor de Palmeiras en la final de la Copa Libertadores 2026. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Andrés Vombergar, ex pretendido por Alianza Lima, rescindió con Aldosivi</title>
+    <link>https://ahora.com.pe/deportes/vombergar-rescindio-aldosivi-agente-libre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/vombergar-rescindio-aldosivi-agente-libre</guid>
+    <pubDate>Sat, 28 Nov 2026 22:40:06 GMT</pubDate>
+    <description><![CDATA[Andrés Vombergar rescindió su contrato con Aldosivi y quedó con el pase en su poder; Alianza Lima lo había pretendido a fines de 2025.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Andrés Vombergar]]></category>
+    <category><![CDATA[Aldosivi]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[agente libre]]></category>
+    <category><![CDATA[mercado de pases]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/5be97e720aa4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/5be97e720aa4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/5be97e720aa4.jpg"/>
+    <media:description type="plain"><![CDATA[Este talentoso jugador estuvo en el radar de Alianza Lima y ahora sorprendió a los hinchas luego de rescindir contrato con su club y quedar como agente libre, — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Universitario y Géminis cierran la fecha 7 de la Liga Peruana de Vóley</title>
+    <link>https://ahora.com.pe/deportes/universitario-vs-geminis-fecha-7-liga-voley</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-vs-geminis-fecha-7-liga-voley</guid>
+    <pubDate>Sat, 28 Nov 2026 21:20:06 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes y Deportivo Géminis se miden este domingo 29 de noviembre por la fecha 7 de la primera fase de la Liga Peruana de Vóley 2026-2027 en el Coliseo Lucha Fuentes, con transmisión de Latina.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Liga Peruana de Vóley]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Deportivo Géminis]]></category>
+    <category><![CDATA[Coliseo Lucha Fuentes]]></category>
+    <category><![CDATA[fecha 7]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/b4530dcb3e5d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/b4530dcb3e5d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/b4530dcb3e5d.jpg"/>
+    <media:description type="plain"><![CDATA[Universitario vs Géminis EN VIVO: sigue el partido Coliseo Lucha Fuentes de Villa El Salvador por la fecha 7 de la Liga Peruana de Vóley 2026-2027. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Rafael Rey es nombrado embajador del Perú en España</title>
+    <link>https://ahora.com.pe/politica/rafael-rey-embajador-peru-espana</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/rafael-rey-embajador-peru-espana</guid>
+    <pubDate>Sat, 28 Nov 2026 21:10:05 GMT</pubDate>
+    <description><![CDATA[El Gobierno designó a Rafael Rey como embajador extraordinario y plenipotenciario en España mediante una Resolución Suprema publicada en El Peruano. En la misma jornada se oficializaron los nombramientos de Martín Santiváñez ante la Santa Sede y de Madeleine Osterling en el Reino Unido.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Rafael Rey]]></category>
+    <category><![CDATA[embajador Perú España]]></category>
+    <category><![CDATA[Martín Santiváñez]]></category>
+    <category><![CDATA[Madeleine Osterling]]></category>
+    <category><![CDATA[nombramientos diplomáticos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/a798d5adae42.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/a798d5adae42.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/a798d5adae42.jpg"/>
+    <media:description type="plain"><![CDATA[La medida fue oficializada a través de una Resolución Suprema publicada este sábado, 28 de noviembre, en el diario oficial El Peruano. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Manchester United cae 4-0 ante Brentford y queda al borde del último lugar</title>
+    <link>https://ahora.com.pe/deportes/manchester-united-derrota-brentford-old-trafford</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/manchester-united-derrota-brentford-old-trafford</guid>
+    <pubDate>Sat, 28 Nov 2026 19:40:06 GMT</pubDate>
+    <description><![CDATA[Manchester United perdió 4-0 ante Brentford en Old Trafford por la jornada 12 de la Premier League, con doblete de Callum Wilson. Pochettino suma dos derrotas y un empate desde su llegada y el equipo es penúltimo con ocho puntos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Manchester United]]></category>
+    <category><![CDATA[Brentford]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Mauricio Pochettino]]></category>
+    <category><![CDATA[Callum Wilson]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/2ddfa13f104d.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/2ddfa13f104d.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/2ddfa13f104d.webp"/>
+    <media:description type="plain"><![CDATA[El Manchester United continuó su caída libre con una humillante derrota 4-0 ante el Brentford este sábado en el primer partido en casa de su nuevo entrenador, Mauricio Pochettino, en la duodécima jornada de Premier League. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Lester Quiñones confirma el interés del Barça: &quot;Me llamó la semana pasada&quot;</title>
+    <link>https://ahora.com.pe/deportes/lester-quinones-interes-barca-madrid</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/lester-quinones-interes-barca-madrid</guid>
+    <pubDate>Sat, 28 Nov 2026 19:20:06 GMT</pubDate>
+    <description><![CDATA[Lester Quiñones reconoce que el Barça lo llamó la semana pasada y que el Real Madrid lleva años tras él, aunque su prioridad es la NBA.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Lester Quiñones]]></category>
+    <category><![CDATA[Barça baloncesto]]></category>
+    <category><![CDATA[Real Madrid baloncesto]]></category>
+    <category><![CDATA[G-League]]></category>
+    <category><![CDATA[selección dominicana]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/73e4e962506d.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/73e4e962506d.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/73e4e962506d.webp"/>
+    <media:description type="plain"><![CDATA[El baloncesto dominicano está de moda últimamente con <b>Andrés Feliz y Jean Montero</b> como principales exponentes en Europa. Además, <b>Karl-Anthony Towns</b>, campeón de la NBA con los New York Knicks, es el jugador más importante, mientras que hay un nombre propio que está dando mucho que habla — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Palmeiras y Estudiantes definen la Libertadores 2026 y el campeón ganará USD 25 millones</title>
+    <link>https://ahora.com.pe/deportes/final-libertadores-2026-palmeiras-estudiantes-premio-25-millones</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/final-libertadores-2026-palmeiras-estudiantes-premio-25-millones</guid>
+    <pubDate>Sat, 28 Nov 2026 18:00:10 GMT</pubDate>
+    <description><![CDATA[Palmeiras y Estudiantes disputan este sábado la final de la Copa Libertadores 2026 en Montevideo. El campeón recibirá 25 millones de dólares y el subcampeón 7 millones.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Copa Libertadores 2026]]></category>
+    <category><![CDATA[Palmeiras]]></category>
+    <category><![CDATA[Estudiantes]]></category>
+    <category><![CDATA[final Montevideo]]></category>
+    <category><![CDATA[premios Conmebol]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/e94dc46f3259.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/e94dc46f3259.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/e94dc46f3259.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Eldense 2-1 Girona: doblete de Roberto López y remontada local</title>
+    <link>https://ahora.com.pe/deportes/eldense-2-1-girona-roberto-lopez-doblete</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/eldense-2-1-girona-roberto-lopez-doblete</guid>
+    <pubDate>Sat, 28 Nov 2026 17:40:07 GMT</pubDate>
+    <description><![CDATA[El Eldense remontó 2-1 al Girona en el Nuevo Pepico Amat por la jornada 16 de LaLiga Hypermotion, con doblete de Roberto López tras el gol inicial de Vladyslav Vanat.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Eldense]]></category>
+    <category><![CDATA[Girona]]></category>
+    <category><![CDATA[LaLiga Hypermotion]]></category>
+    <category><![CDATA[Roberto López]]></category>
+    <category><![CDATA[Vladyslav Vanat]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/68b6a4a9c799.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/68b6a4a9c799.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/68b6a4a9c799.webp"/>
+    <media:description type="plain"><![CDATA[Buenas tardes y bienvenidos a la narración, en directo, del partido de fútbol de la LaLiga Hypermotion que enfrenta al Eldense contra el Girona correspondiente a Jornada 16. Desde Mundo Deportivo, te ofrecemos toda la cobertura minuto a minuto, la previa, las alineaciones, las mejores jugadas y gole — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  </channel>
+</rss>
