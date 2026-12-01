@@ -507,7 +507,7 @@
     <text class="ar-t" x="1001" y="357.8" font-size="10.5" text-anchor="middle">61</text>
   </g>
   <g class="ar-edge" id="af-e-62" data-edge="62" data-from="news-collect" data-to="event-log" tabindex="0">
-    <title>62. News and alerts: reading and filtering → Incident log: news and history. The news stage logs feeds-reader-unknown, news-degraded, news-history-missing (error if there is no copy either), news-history-restored and news-history-large. They also become issues.</title>
+    <title>62. News and alerts: reading and filtering → Incident log: news and history. The news stage logs feeds-reader-unknown, news-degraded, news-history-missing (error if there is no copy either), news-history-restored and site-file-large (any published file from 20 MiB). They also become issues.</title>
     <path class="ar-e ar-e-control" d="M1321 576 L1356 576 Q1362 576 1362 582 L1362 1272 Q1362 1278 1356 1278 L1321 1278" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
     <circle class="ar-badge ar-e-control" cx="1341.5" cy="576" r="9"/>
     <text class="ar-t" x="1341.5" y="579.8" font-size="10.5" text-anchor="middle">62</text>
@@ -1889,8 +1889,8 @@
   <text class="ar-t" x="619.3" y="5187.1" font-size="11.5">news and history</text>
   <text class="ar-m" x="619.3" y="5201.1" font-size="10.5">News and alerts: reading and filtering → Incident log</text>
   <text class="ar-s" x="619.3" y="5216.1" font-size="11">The news stage logs feeds-reader-unknown, news-degraded, news-history-missing (error if</text>
-  <text class="ar-s" x="619.3" y="5231.1" font-size="11">there is no copy either), news-history-restored and news-history-large. They also become</text>
-  <text class="ar-s" x="619.3" y="5246.1" font-size="11">issues.</text>
+  <text class="ar-s" x="619.3" y="5231.1" font-size="11">there is no copy either), news-history-restored and site-file-large (any published file from 20</text>
+  <text class="ar-s" x="619.3" y="5246.1" font-size="11">MiB). They also become issues.</text>
   <circle class="ar-badge ar-e-control" cx="599.3" cy="5269.1" r="9"/>
   <text class="ar-t" x="599.3" y="5272.9" font-size="10.5" text-anchor="middle">63</text>
   <text class="ar-t" x="619.3" y="5273.1" font-size="11.5">failed corrections</text>

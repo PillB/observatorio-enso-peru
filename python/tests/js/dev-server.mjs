@@ -27,7 +27,29 @@ async function asset(pathname) {
   }
 }
 
-const env = { GEO_DB: new FakeD1(), GEO_USERS: process.env.GEO_USERS || '{}', BOLETIN_SECRET: process.env.BOLETIN_SECRET, BOLETIN_LIST_TOKEN: process.env.BOLETIN_LIST_TOKEN, BOLETIN_MAIL_WEBHOOK: process.env.BOLETIN_MAIL_WEBHOOK, BOLETIN_MAIL_WEBHOOK_SECRET: process.env.BOLETIN_MAIL_WEBHOOK_SECRET, ASSETS: { fetch: (u) => asset(new URL(u).pathname) } };
+// BOLETIN_MAIL_WEBHOOK=local: el correo de confirmación no sale; se guarda y se lee en GET /__correos (las pruebas de
+// navegador siguen el enlace del correo como lo haría la persona).
+const MAILS = [];
+if (process.env.BOLETIN_MAIL_WEBHOOK === 'local') {
+  process.env.BOLETIN_MAIL_WEBHOOK = 'https://correo.local/webhook/enso-boletin-confirmar';
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).startsWith('https://correo.local/')) return real(url, init);
+    const b = JSON.parse(init.body);
+    const dec = (k) => Buffer.from(b[`${k}_b64`] || '', 'base64').toString('utf8');
+    MAILS.push({ to: b.to, subject: dec('subject'), html: dec('html') });
+    return new Response('{"ok":true}', { status: 202 });
+  };
+}
+
+const env = { GEO_DB: new FakeD1(), GEO_USERS: process.env.GEO_USERS || '{}', BOLETIN_SECRET: process.env.BOLETIN_SECRET, BOLETIN_LIST_TOKEN: process.env.BOLETIN_LIST_TOKEN, BOLETIN_MAIL_WEBHOOK: process.env.BOLETIN_MAIL_WEBHOOK, BOLETIN_MAIL_WEBHOOK_SECRET: process.env.BOLETIN_MAIL_WEBHOOK_SECRET, SITE_URL: process.env.SITE_URL, ASSETS: { fetch: (u) => asset(new URL(u).pathname) } };
+
+/** Qué atiende cada ruta: las Functions, el buzón de prueba o (null) los archivos del sitio. */
+function apiFor(pathname) {
+  if (pathname === '/__correos') return async () => new Response(JSON.stringify(MAILS), { headers: { 'Content-Type': 'application/json' } });
+  const routes = [['/api/geo/', handle], ['/api/ab/', handleAb], ['/api/uso/', handleUso], ['/api/boletin/', handleBol]];
+  return (routes.find(([p]) => pathname.startsWith(p)) || [])[1] || null;
+}
 
 http.createServer(async (req, res) => {
   const chunks = [];
@@ -38,7 +60,7 @@ http.createServer(async (req, res) => {
   headers.set('CF-Connecting-IP', req.socket.remoteAddress || '');
   const request = new Request(url, { method: req.method, headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
   const pathname = new URL(url).pathname;
-  const api = pathname.startsWith('/api/geo/') ? handle : pathname.startsWith('/api/ab/') ? handleAb : pathname.startsWith('/api/uso/') ? handleUso : pathname.startsWith('/api/boletin/') ? handleBol : null;
+  const api = apiFor(pathname);
   const r = api ? await api(request, env) : await asset(pathname);
   res.writeHead(r.status, Object.fromEntries(r.headers));
   res.end(Buffer.from(await r.arrayBuffer()));

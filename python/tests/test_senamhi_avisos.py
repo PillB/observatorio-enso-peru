@@ -200,3 +200,107 @@ def test_the_level_links_the_aviso_and_the_published_copy_of_the_table(tmp_path,
     bare = sourcefeed.build({}, {}, None, {}, news_items=items, now=NOW, avisos=None)
     assert "levelsFrom" not in next(g for g in bare["groups"] if g["id"] == "alertas")
     assert obs.archive_levels(archive.Writer(tmp_path / "pub2"), bare, None) is None
+
+
+# ---------------------------------------------------------------------------
+# Forma del 29 de noviembre de 2026: la tabla llega vacía y las filas vienen en un script (AVMET_FILAS)
+# ---------------------------------------------------------------------------
+#: La página real tal como la bajó el recolector del Perú el 2026-11-30 02:00 UTC (data-peru, files/0a36df5f77cf0e42).
+SCRIPT_TABLE = (FIX / "senamhi-aviso-meteorologico-20261129.html").read_bytes()
+SCRIPT_NOW = datetime(2026, 11, 30, 2, 15, tzinfo=timezone.utc)
+
+
+def test_script_form_reads_every_row_with_the_scale_the_page_declares():
+    """Verdad independiente: la tabla HTML que la misma página servía el 27 de noviembre (columna «Nivel» escrita,
+    p. ej. 482 «AMARILLO», 481 «ROJO», 474 «NARANJA») y el PDF del COEN del aviso 492 (vigencia del 1 al 2 de diciembre).
+    En la copia completa de ese día, los 958 avisos que están en las dos formas coinciden en nivel, fechas y título."""
+    shape = SA.Shape()
+    t = SA.Table(SA.parse(SCRIPT_TABLE, shape))
+    assert (shape.form, shape.rows, shape.unknown, shape.bad) == ("script", 961, {}, 0)
+    assert len(t) == 961 and t.partial() == ""
+    a = t.by_num[(2026, 492)][0]
+    assert (a.id, a.level, a.issued, a.start, a.end, a.cancelled, a.current) == (
+        29423, "amarillo", date(2026, 11, 29), date(2026, 12, 1), date(2026, 12, 2), False, True)
+    assert a.title == "INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR"
+    assert [t.by_num[(2026, n)][0].level for n in (482, 481, 474, 491, 490)] == [
+        "amarillo", "rojo", "naranja", "naranja", "rojo"]
+    assert t.by_num[(2026, 455)][0].cancelled  # «PRECIPITACIONES EN LA SIERRA SUR (AVISO CANCELADO)»
+
+
+def test_script_form_links_past_avisos_to_their_detail_page():
+    """Un aviso que ya no está vigente enlaza la página de detalle (como la página nueva); uno vigente, la de vigentes."""
+    t = SA.Table(SA.parse(SCRIPT_TABLE))
+    assert t.by_num[(2026, 482)][0].url.endswith("?p=aviso-meteorologico-detalle&a=2026&b=29382&c=00&d=SENA")
+    assert t.by_num[(2026, 492)][0].url.endswith("?p=aviso-meteorologico-vigente&a=2026&b=29423&c=00&d=SENA")
+
+
+def test_script_form_agrees_with_the_html_form_on_the_rows_both_carry():
+    """Las dos formas de la página, a un mes de distancia: las filas de octubre de 2026 del extracto HTML del 21 de
+    octubre son las mismas en la forma con script (id, número, nivel, fechas, título y cancelación)."""
+    old = SA.Table(SA.parse(TABLE))
+    new = SA.Table(SA.parse(SCRIPT_TABLE))
+    both = [i for i in old.by_id if i in new.by_id]
+    assert len(both) == 22  # las 24 del extracto menos las dos de 2021, que la forma nueva ya no lista
+    for i in both:
+        o, n = old.by_id[i], new.by_id[i]
+        assert (o.year, o.num, o.level, o.issued, o.start, o.end, o.title, o.cancelled) == (
+            n.year, n.num, n.level, n.issued, n.start, n.end, n.title, n.cancelled), i
+
+
+def test_script_form_takes_the_level_from_avmet_niveles_not_from_its_code():
+    """Si la página cambia qué código es cada color, el nivel sigue a la escala de la página."""
+    swapped = SCRIPT_TABLE.replace(b'"2":{"bg":"#ffff00","fg":"#000000","etiqueta":"AMARILLO"}',
+                                   b'"2":{"bg":"#ff0000","fg":"#ffffff","etiqueta":"ROJO"}')
+    assert swapped != SCRIPT_TABLE
+    t = SA.Table(SA.parse(swapped))
+    assert t.by_num[(2026, 492)][0].level == "rojo" and t.by_num[(2026, 491)][0].level == "naranja"
+
+
+def test_script_form_with_a_new_level_word_is_loud_and_keeps_the_rest(tmp_path):
+    renamed = SCRIPT_TABLE.replace(b'"etiqueta":"NARANJA"', b'"etiqueta":"ANARANJADO"')
+    t, codes = _codes_at(_relay(tmp_path / "vocab", renamed))
+    assert len(t) == 961 - 538 and codes == ["senamhi-avisos-partial"]
+    assert "538 con el nivel «ANARANJADO»" in t.partial()
+    # «NIVEL 1» es la etiqueta de la página para «sin aviso»: se omite sin avisar.
+    level1 = SCRIPT_TABLE.replace(b'"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",490,"2026-11-28","2026-11-30","2026-12-02",72,4]',
+                                  b'"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",490,"2026-11-28","2026-11-30","2026-12-02",72,1]')
+    assert level1 != SCRIPT_TABLE
+    t, codes = _codes_at(_relay(tmp_path / "n1", level1))
+    assert len(t) == 960 and codes == [] and (2026, 490) not in t.by_num
+
+
+@pytest.mark.parametrize("mutation, says", [
+    ((b"var AVMET_FILAS", b"var AVMET_DATOS"), "otra variable de script (AVMET_DATOS)"),
+    ((b"var AVMET_NIVELES", b"var AVMET_ESCALA"), "no AVMET_NIVELES"),
+    ((b'var AVMET_FILAS = [["e","29423",2026', b'var AVMET_FILAS = [["e",29423,"2026"'), "1 con campos"),
+    ((b'var AVMET_FILAS = [', b'var AVMET_FILAS = {'), "AVMET_FILAS no es una lista JSON"),
+])
+def test_script_form_drift_says_what_changed(tmp_path, mutation, says):
+    body = SCRIPT_TABLE.replace(*mutation)
+    assert body != SCRIPT_TABLE
+    t, why = SA.load(_relay(tmp_path, body))
+    msg = why or t.partial()
+    assert says in msg, msg
+
+
+def test_the_coen_492_wind_aviso_gets_its_level_from_the_script_form(tmp_path):
+    """El caso de la incidencia del 30 de noviembre: el aviso 492 del COEN quedó «Nivel no leído» porque la tabla
+    del SENAMHI había cambiado de forma. Con la forma nueva leída, el nivel es el de la tabla: AMARILLO."""
+    t = SA.from_relay(_relay(tmp_path, SCRIPT_TABLE))
+    title = "Aviso meteorológico N° 492 del SENAMHI: incremento de la velocidad del viento en la costa centro y sur"
+    a = SV.assess("indeci-coen", title, "Difundido por el COEN del INDECI.", "2026-11-29T20:00:00Z", SCRIPT_NOW, t)
+    assert a["severity"]["label"] == "Amarillo" and a["aviso"]["num"] == 492 and "levelStatus" not in a
+
+
+def _codes_at(relay) -> tuple[object, list[str]]:
+    log = obs.EventLog()
+    t = sourcefeed.levels_table(relay, log, now=datetime.now(timezone.utc))
+    return t, [e.code for e in log.events]
+
+
+def test_script_form_does_not_depend_on_how_the_line_ends():
+    """Minificado (sin salto de línea tras «;») o con «];» dentro de un título: el literal se lee igual."""
+    mini = SCRIPT_TABLE.replace(b"]];\n", b"]];", 1).replace(b"LLUVIA EN LA SELVA\",491", b"LLUVIA EN LA SELVA];\",491", 1)
+    assert mini != SCRIPT_TABLE
+    t = SA.Table(SA.parse(mini))
+    assert len(t) == 961 and t.by_num[(2026, 491)][0].title == "LLUVIA EN LA SELVA];"

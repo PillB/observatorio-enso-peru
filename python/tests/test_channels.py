@@ -91,6 +91,18 @@ def test_probe_measures_with_the_pipeline_user_agent():
     assert probe_sources.UA == enso.fetch.UA
 
 
+def _assert_routes_follow_the_measurement(reg: dict) -> None:
+    """El ENFEN fue geobloqueado hasta el 23 de noviembre de 2026 y desde entonces responde a Actions: la ruta sigue
+    a la medición, en las dos direcciones. Una URL que va al Perú pone a su fuente en ese canal (el recolector del
+    Perú elige fuentes por ``channels``, tools/peru_collector.py:peru_sources), y una abierta no va solo al Perú."""
+    enfen = next(s for s in reg["sources"] if s["id"] == "enfen-comunicados")["by_url"][ENFEN]
+    blocked = enfen["status"] in ("geoblocked", "suspected-geoblock")
+    assert (enfen["channels"] == ["peru-server"]) == blocked, enfen
+    unrouted = [s["id"] for s in reg["sources"] if "peru-server" not in s["channels"]
+                and any("peru-server" in r["channels"] for r in s["by_url"].values())]
+    assert unrouted == [], "una URL va al servidor del Perú pero su fuente no: el recolector no la pediría"
+
+
 def test_registry_file_routes_measured_peru_only_sources():
     """El registro publicado: lo que no responde desde ninguna red de EE. UU. lo pide solo el servidor del Perú."""
     reg = json.loads(registry.REGISTRY.read_text(encoding="utf-8"))
@@ -100,8 +112,7 @@ def test_registry_file_routes_measured_peru_only_sources():
     peru_only = [(s["id"], u, r) for s in reg["sources"] for u, r in s["by_url"].items()
                  if r["status"] in ("geoblocked", "suspected-geoblock")]
     assert peru_only and all(r["channels"] == ["peru-server"] for _, _, r in peru_only), peru_only
-    enfen = by_id["enfen-comunicados"]
-    assert enfen["by_url"][ENFEN]["channels"] == ["peru-server"] and "peru-server" in enfen["channels"]
+    _assert_routes_follow_the_measurement(reg)
     # Lo que el pipeline lee a diario no pasa al Perú solo porque n8n no lo alcanzó: hace falta la
     # medición del propio pipeline en GitHub Actions (probe-sources.yml).
     daily = {s.id for s in obs.SOURCES} | {f"news-{f.id}" for f in __import__("enso.news").news.FEEDS}
@@ -613,20 +624,13 @@ def test_history_takes_the_notes_of_a_run_that_did_not_publish(tmp_path, monkeyp
                for e in log.events)
 
 
-def test_large_history_warns_before_the_hosting_limit(tmp_path, monkeypatch):
-    fetcher = _one_feed(monkeypatch)
-    monkeypatch.setattr(obs, "NEWS_HISTORY_WARN_BYTES", 500)
-    site = _history_site(tmp_path, _notes("pub", 10))
-    log = obs.EventLog()
-    obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log, NOW, None)
-    assert any(e.code == "news-history-large" and "25 MiB" in e.message for e in log.events)
-
-
 def test_previous_history_is_retried_on_server_errors(monkeypatch):
     monkeypatch.setattr(obs.time, "sleep", lambda s: None)
     calls = []
 
     def net(req):
+        if req.url.path.endswith("/news/partes.json"):
+            return httpx.Response(404)  # una publicación de antes de las partes (enso.partes): el archivo entero
         calls.append(req.url.path)
         if req.url.path.endswith("missing.jsonl"):
             return httpx.Response(404)
@@ -754,7 +758,8 @@ def test_a_failed_read_that_is_not_carried_does_not_cut_the_retries(monkeypatch)
     calls = []
     script = {"imarpe-bsobp.json": ["timeout"], "manual-needed.json": ["timeout"],
               "news/feeds.json": ["503", "200"], "archive/sources/enfen-comunicados/c.pdf": ["503", "200"],
-              "sources/x.json": ["timeout"] * 3, "news/items.jsonl": ["timeout", "200"]}
+              "sources/x.json": ["timeout"] * 3, "news/items.jsonl": ["timeout", "200"],
+              "news/partes.json": ["404"]}  # sin índice de partes (enso.partes): se lee el archivo entero
 
     def net(req):
         name = req.url.path.removeprefix("/data/")
@@ -762,7 +767,7 @@ def test_a_failed_read_that_is_not_carried_does_not_cut_the_retries(monkeypatch)
         step = script[name].pop(0)
         if step == "timeout":
             raise httpx.ConnectTimeout("sin respuesta", request=req)
-        return httpx.Response(503) if step == "503" else httpx.Response(200, content=b'{"feeds": {}}')
+        return httpx.Response(int(step)) if step != "200" else httpx.Response(200, content=b'{"feeds": {}}')
 
     fetcher = Fetcher(polite_delay=0)
     fetcher.client = httpx.Client(transport=httpx.MockTransport(net))

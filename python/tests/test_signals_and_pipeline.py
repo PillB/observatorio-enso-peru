@@ -70,6 +70,15 @@ def test_grd_transcription():
     assert grd(coastal_sst=1.3)["coastal_sst"]["level"] == "watch"
 
 
+@pytest.mark.parametrize("v,level", [(2.0, "watch"), (2.1, "unclassified"), (2.11, "alert")])
+def test_grd_coastal_red_is_strictly_above_2_1(v, level):
+    """La imagen dice «Mayor a +2.1 °C» (como «> +1.5» en la cuenca y «Mayor +50 m» en la termoclina): +2,1 justo
+    no es rojo, y la base que muestra el sitio («rojo > +2,1 °C») dice lo mismo que la regla."""
+    s = grd(coastal_sst=v)["coastal_sst"]
+    assert s["level"] == level
+    assert "rojo > +2,1" in s["basis"]
+
+
 @pytest.mark.parametrize("key,v", [("coastal_sst", 1.0), ("coastal_sst", 2.05), ("coastal_sst", -0.9),
                                    ("basin_sst", 0.8), ("basin_sst", -0.6), ("soi_troup", 9.0)])
 def test_grd_gaps_are_never_green(key, v):
@@ -320,14 +329,28 @@ def test_an_archived_copy_that_cannot_be_read_again_is_reported(pub, tmp_path):
     assert d["series"]["roni"]["latest"]["carried"] is True  # el dato sí se arrastra
 
 
+def _parts_index(d: Path) -> dict:
+    return json.loads((d / "news" / "partes.json").read_text(encoding="utf-8"))["files"]
+
+
+def _same_parts(out: Path, prev: Path) -> None:
+    """El histórico y sus CSV, en partes (enso.partes): las mismas partes, byte a byte, y ningún archivo entero."""
+    idx_out, idx_prev = _parts_index(out), _parts_index(prev)
+    assert idx_out == idx_prev and set(idx_out) >= {"news/items.jsonl", "news/items.csv"}
+    paths = [e["path"] for f in idx_out.values() for e in f["parts"]]
+    assert paths
+    for p in paths:
+        assert (out / p).read_bytes() == (prev / p).read_bytes(), p
+    assert not (out / "news" / "items.jsonl").exists() and not (out / "news" / "items.csv").exists()
+
+
 def test_a_run_without_news_serves_the_previous_news(pub, tmp_path):
     """Si las noticias no se leyeron (aquí, con --only), la publicación no se cae y sirve las anteriores:
     la siguiente corrida encuentra el histórico donde siempre."""
     prev, _ = pub
     out = tmp_path / "data"
     obs.run(out, str(prev), fixtures=FIX, only=["cpc-roni"])
-    for name in ("items.jsonl", "items.csv"):
-        assert (out / "news" / name).read_bytes() == (prev / "news" / name).read_bytes(), name
+    _same_parts(out, prev)
     stamp = ("schema", "publicationId", "generatedAt")
     for name in ("geo/overrides.json", "geo/items.json"):
         a, b = (json.loads((d / name).read_text(encoding="utf-8")) for d in (out, prev))
@@ -344,7 +367,7 @@ def test_a_run_without_news_serves_the_previous_news(pub, tmp_path):
     d = json.loads((out / "dashboard.json").read_text(encoding="utf-8"))
     assert d["news"]["items"] == json.loads((prev / "dashboard.json").read_text(encoding="utf-8"))["news"]["items"]
     man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-    assert "news/items.jsonl" in man["files"]
+    assert {"news/partes.json", "news/partes/items-001.jsonl", "news/partes/items-001.csv"} <= set(man["files"])
 
 
 def test_a_run_whose_news_failed_keeps_the_last_alerts_and_says_no_source_was_read(pub, tmp_path, monkeypatch):

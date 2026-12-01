@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { currentAlerts, heat, placeLabels, placeName, seasonality, touches } from '../../../public/assets/js/zona.js';
+import { currentAlerts, heat, lastIcen, placeLabels, placeName, seasonality, touches } from '../../../public/assets/js/zona.js';
 
 const names = {
   departamento: { 15: 'Lima', 20: 'Piura' },
@@ -225,4 +225,13 @@ it('la fuente del escenario dice de cuándo es la copia y qué pasa si no se pud
   assert.match(scenarioFreshness({ ...base, bundled: true }, '2026-11'), /copia incluida en el sitio/);
   assert.match(scenarioFreshness({ ...base, seed: true, retrievedAt: null }, '2026-11'), /copia incluida en el sitio/);
   assert.match(scenarioFreshness({ ...base, retrievedAt: '2026-11-10' }, '2027-02'), /Su vigencia terminó en enero de 2027/);
+});
+
+it('E22: Mi zona toma el ICEN de la publicación del día, el mismo de Resumen; el del catálogo solo si falta', () => {
+  // La corrida de CI lo mostró: publicación con el ICEN de agosto (+3,98) y catálogo histórico con el de setiembre
+  // (+4,50). Mi zona decía +4,50 y Resumen +3,98.
+  assert.deepEqual(lastIcen({ period: '2026-08', value: 3.98, stale: false }, ['2026-09', 4.5]), ['2026-08', 3.98]);
+  assert.deepEqual(lastIcen({ period: '2026-08', value: 3.98, stale: true }, ['2026-09', 4.5]), ['2026-09', 4.5]);
+  assert.deepEqual(lastIcen(null, ['2026-09', 4.5]), ['2026-09', 4.5]);
+  assert.deepEqual(lastIcen({ period: '2026-08', value: null }, null), []);
 });

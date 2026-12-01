@@ -147,15 +147,56 @@ function drawNav() {
   if (b && !nav.dataset.wired) { wireNavB(nav); nav.dataset.wired = '1'; }
 }
 
+/**
+ * En una fila de pestañas que se desliza (la A en el teléfono, la barra de la B), que la pestaña actual quede a la
+ * vista: sin esto, en un teléfono de 390 px «Asistente» quedaba a 1 300 px a la derecha y nada decía dónde se estaba.
+ * Mueve solo la fila, nunca la página (scrollIntoView también desplazaría la página en vertical).
+ */
+export function keepInView(row, el, pad = 48) {
+  if (!row || !el || row.scrollWidth <= row.clientWidth + 1) return;
+  const r = row.getBoundingClientRect(), e = el.getBoundingClientRect();
+  if (e.left < r.left + pad) row.scrollLeft -= r.left + pad - e.left;
+  else if (e.right > r.right - pad) row.scrollLeft += e.right - (r.right - pad);
+}
+
+/** Marca el borde por el que la fila tiene pestañas ocultas: ese borde se desvanece («hay más a la derecha»). */
+export function edgeHint(row) {
+  if (!row) return;
+  // (La fila agrupada de la B se parte en líneas y no se desliza: aquí nunca le sobra ancho, ni con un menú abierto.)
+  const more = row.scrollWidth > row.clientWidth + 1;
+  row.classList.toggle('more-left', more && row.scrollLeft > 1);
+  row.classList.toggle('more-right', more && row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+}
+
+function watchRow(row) {
+  if (!row || row.dataset.edge) return;
+  row.dataset.edge = '1';
+  row.addEventListener('scroll', () => edgeHint(row), { passive: true });
+  // Con el teclado, la pestaña enfocada sale del borde desvanecido (WCAG 2.2, 2.4.11: el foco no queda tapado).
+  // Solo con el teclado (:focus-visible): un toque también enfoca, y mover la fila entre el «bajar» y el «subir» del dedo
+  // deja el «subir» sobre la pestaña de al lado, y el toque no abre ninguna.
+  row.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) keepInView(row, e.target.closest('a')); });
+}
+
 /** Marca la pestaña actual (las dos versiones) y, en la B, su sección y la barra de sus pestañas. */
 export function syncNav(route) {
   $$('#nav a[data-route]').forEach((a) => a.setAttribute('aria-current', a.dataset.route === route ? 'page' : 'false'));
-  if (version() !== 'B') return;
+  const nav = $('#nav');
+  if (version() !== 'B') {
+    keepInView(nav, $('a[aria-current="page"]', nav));
+    edgeHint(nav);
+    return;
+  }
   const g = groupOf(route);
   $$('#nav [data-group]').forEach((el) => el.classList.toggle('active', el.dataset.group === g.id));
   const sub = $('#subnav');
   sub.hidden = g.tabs.length < 2;
   sub.innerHTML = g.tabs.length < 2 ? '' : `<div class="subnav-inner"><span class="subnav-h">${esc(g.label)}</span>${g.tabs.map(([r]) => `<a href="#/${r}" data-route="${r}" aria-current="${r === route ? 'page' : 'false'}">${esc(NAME[r])}</a>`).join('')}</div>`;
+  const row = $('.subnav-inner', sub);
+  if (!row) return; // sección de una sola pestaña (Asistente): no hay barra
+  watchRow(row);
+  keepInView(row, $('a[aria-current="page"]', row));
+  edgeHint(row);
 }
 
 // ---------------------------------------------------------------------------
@@ -540,6 +581,10 @@ export function initSite(opts = {}) {
   rerender = opts.rerender || rerender;
   applyVersion();
   drawNav();
+  watchRow($('#nav'));
+  addEventListener('resize', () => { edgeHint($('#nav')); edgeHint($('#subnav .subnav-inner')); }, { passive: true });
+  // Las letras llegan después del primer dibujo y cambian el ancho de cada pestaña.
+  document.fonts?.ready.then(() => syncNav(currentRoute));
   mountSwitcher();
   site().mark('view');
   usage.start();

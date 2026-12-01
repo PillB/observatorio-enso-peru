@@ -403,8 +403,8 @@
     "name_en": "Append-only news history",
     "what_es": "Toma el histórico de la publicación anterior y le agrega al final las notas nuevas, sin borrar nada. Si le faltan notas, las completa con la copia de data-archive.",
     "what_en": "Takes the previous publication's history and appends the new items, deleting nothing. If it is missing items, it fills them from the data-archive copy.",
-    "details_es": "news/items.jsonl, una nota por id (sha256 del enlace y el titular). Si no puede leerlo ni rehacerlo, publica solo las de hoy marcado «restarted». Aviso news-history-large a los 20 MiB (Cloudflare sirve hasta 25 MiB por archivo).",
-    "details_en": "news/items.jsonl, one item per id (sha256 of the link and headline). If it can neither read nor rebuild it, it publishes only today's items, flagged 'restarted'. news-history-large warning at 20 MiB (Cloudflare serves up to 25 MiB per file).",
+    "details_es": "news/items.jsonl, una nota por id (sha256 del enlace y el titular), publicado en partes de hasta 10 MiB (news/partes.json; Cloudflare sirve hasta 25 MiB por archivo) que una función de Pages vuelve a unir en la URL de siempre. Si no puede leerlo ni rehacerlo, publica solo las de hoy marcado «restarted». Aviso site-file-large desde 20 MiB en cualquier archivo publicado.",
+    "details_en": "news/items.jsonl, one item per id (sha256 of the link and headline), published in parts of up to 10 MiB (news/partes.json; Cloudflare serves up to 25 MiB per file) that a Pages Function joins back at the usual URL. If it can neither read nor rebuild it, it publishes only today's items, flagged 'restarted'. site-file-large warning from 20 MiB on any published file.",
     "evidence": "python/enso/observatory.py#read_history_backup, #acquire_news; python/enso/news.py#item_id, #read_jsonl, #new_lines"
    },
    {
@@ -1407,8 +1407,8 @@
     "kind": "control",
     "label_es": "noticias e histórico",
     "label_en": "news and history",
-    "explain_es": "En la etapa de noticias se anotan feeds-reader-unknown, news-degraded, news-history-missing (error si tampoco hay copia), news-history-restored y news-history-large. También pasan a issues.",
-    "explain_en": "The news stage logs feeds-reader-unknown, news-degraded, news-history-missing (error if there is no copy either), news-history-restored and news-history-large. They also become issues.",
+    "explain_es": "En la etapa de noticias se anotan feeds-reader-unknown, news-degraded, news-history-missing (error si tampoco hay copia), news-history-restored y site-file-large (cualquier archivo publicado desde 20 MiB). También pasan a issues.",
+    "explain_en": "The news stage logs feeds-reader-unknown, news-degraded, news-history-missing (error if there is no copy either), news-history-restored and site-file-large (any published file from 20 MiB). They also become issues.",
     "evidence": "python/enso/observatory.py#acquire_news"
    },
    {
@@ -1695,7 +1695,7 @@
     "kind": "trigger",
     "label_es": "PR, ramas claude/** o a mano",
     "label_en": "PRs, claude/** branches, manual",
-    "explain_es": "ci.yml corre en cada PR y push a claude/**; n8n.yml, cuando cambia n8n/. Sondeos y capturas: a mano o al cambiar su herramienta en claude/**. Sus resultados se traen a mano de las ramas bot/.",
+    "explain_es": "ci.yml corre en cada PR y en cada push a claude/** sin PR abierto (con PR, la corrida del push se salta y queda la del PR); n8n.yml, cuando cambia n8n/. Sondeos y capturas: a mano o al cambiar su herramienta en claude/**. Sus resultados se traen a mano de las ramas bot/.",
     "explain_en": "ci.yml runs on every PR and claude/** push; n8n.yml when n8n/ changes. Probes and captures: by hand or when their tool changes on claude/**. Their results are pulled by hand from the bot/ branches.",
     "evidence": ".github/workflows/ci.yml:6-10; .github/workflows/n8n.yml; .github/workflows/probe-feeds.yml:7-14; .github/workflows/capture-fixtures.yml:53-65"
    },

@@ -17,6 +17,10 @@ class FakeGitHub:
     def open_issues(self) -> list[dict]:
         return [dict(i) for i in self.issues.values() if i.get("state", "open") == "open"]
 
+    def acknowledged(self) -> list[dict]:
+        return [dict(i) for i in self.issues.values()
+                if i.get("state") == "closed" and i.get("state_reason") == "not_planned"]
+
     def req(self, method: str, path: str, **kw):
         self.calls.append((method, path, kw.get("json") or {}))
         if method == "POST" and path == "/issues":
@@ -51,7 +55,7 @@ def test_format_drift_stays_open_until_a_person_closes_it():
     los valores. Ahora se comenta una sola vez y queda abierto; un aviso común se cierra como siempre."""
     gh = FakeGitHub([_issue(29, DRIFT), _issue(30, STALE)])
     res = S.sync(gh, {"publicationId": "pub-2", "events": []}, "https://run/2")
-    assert res == {"created": 0, "updated": 0, "closed": 1, "noted": 1, "again": 0}
+    assert res == {"created": 0, "updated": 0, "closed": 1, "noted": 1, "again": 0, "acknowledged": 0, "reopened": 0}
     assert gh.issues[29]["state"] == "open" and gh.issues[30]["state"] == "closed"
     comment = next(j["body"] for m, p, j in gh.calls if p == "/issues/29/comments")
     assert "pub-2" in comment and "ciérrelo a mano" in comment and "https://run/2" in comment
@@ -77,7 +81,7 @@ def test_a_format_drift_that_comes_back_on_an_open_issue_is_commented():
     S.sync(gh, {"publicationId": "pub-2", "events": []}, "")
     gh.calls.clear()
     res = S.sync(gh, {"publicationId": "pub-3", "events": [DRIFT]}, "https://run/3")
-    assert res == {"created": 0, "updated": 1, "closed": 0, "noted": 0, "again": 1}
+    assert res == {"created": 0, "updated": 1, "closed": 0, "noted": 0, "again": 1, "acknowledged": 0, "reopened": 0}
     assert [(m, p) for m, p, _ in gh.calls] == [("POST", "/issues/29/comments"), ("PATCH", "/issues/29")]
     comment = gh.calls[0][2]["body"]
     assert "volvió a detectarse" in comment and "pub-3" in comment and DRIFT["message"] in comment
@@ -109,7 +113,7 @@ def test_dry_run_reads_but_never_writes_and_prints_the_plan(capsys):
     gh = FakeGitHub([_issue(29, DRIFT), _issue(30, STALE), _issue(31, _event("igp-icen", "unreachable", "fetch"))])
     report = {"publicationId": "pub-2", "events": [_event("igp-icen", "unreachable", "fetch"), _event("dhn", "nuevo")]}
     res = S.sync(gh, report, "", dry=True)
-    assert res == {"created": 1, "updated": 1, "closed": 1, "noted": 1, "again": 0}
+    assert res == {"created": 1, "updated": 1, "closed": 1, "noted": 1, "again": 0, "acknowledged": 0, "reopened": 0}
     assert gh.calls == []
     out = capsys.readouterr().out
     assert "abrir [datos] dhn: nuevo" in out and "actualizar #31" in out and "cerrar #30" in out
@@ -135,3 +139,53 @@ def test_dry_run_shows_a_format_drift_that_comes_back(capsys):
     res = S.sync(gh, {"publicationId": "pub-2", "events": [DRIFT]}, "", dry=True)
     assert res["again"] == 1 and gh.calls == []
     assert "comentar #29 [datos] cpc-roni: format-drift (volvió a aparecer)" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------------------
+# Incidencias reconocidas: cerradas como «no planeado» mientras el detalle no cambie
+# ---------------------------------------------------------------------------
+def _icen(sep: str = "+4.98", igp: str = "+4.50") -> dict:
+    """El aviso real de #116 (publicación 20261130T0215Z-a6163b51), con los valores como parámetro."""
+    from enso.observatory import Event
+
+    msg = (f"El ICEN de 2026-09 del informe técnico ({sep}) difiere del archivo del IGP ({igp}). El temporal de 2026-10 "
+           "del mismo informe (+4.69) está más cerca del IGP: probable errata en la tabla del informe; el sitio publica "
+           "el valor del IGP.")
+    return Event("warning", "enfen-informe", "validate", "informe-icen-mismatch", msg).as_dict()
+
+
+def _closed(number: int, ev: dict, reason: str) -> dict:
+    return {**_issue(number, ev, count=46), "state": "closed", "state_reason": reason}
+
+
+def test_an_acknowledged_incident_does_not_open_a_new_issue_while_it_stays_the_same():
+    gh = FakeGitHub([_closed(116, _icen(), "not_planned")])
+    res = S.sync(gh, {"publicationId": "pub-2", "events": [_icen()]}, "")
+    assert (res["created"], res["acknowledged"], res["reopened"]) == (0, 1, 0)
+    assert gh.writes(116) == ["PATCH"] and gh.issues[116]["state"] == "closed"  # solo el cuerpo: no avisa
+    assert "<!-- enso-count:47 -->" in gh.issues[116]["body"]
+
+
+def test_an_acknowledged_incident_whose_values_change_reopens_the_same_issue():
+    gh = FakeGitHub([_closed(116, _icen(), "not_planned")])
+    res = S.sync(gh, {"publicationId": "pub-2", "events": [_icen("+5.10")]}, "https://run/2")
+    assert (res["created"], res["acknowledged"], res["reopened"]) == (0, 0, 1)
+    assert gh.writes(116) == ["POST", "PATCH"] and gh.issues[116]["state"] == "open"
+    comment = next(kw for m, p, kw in gh.calls if m == "POST")["body"]
+    assert "(+5.10)" in comment and "no planeado" in comment
+    # Al día siguiente el issue está abierto: se actualiza como cualquier otro.
+    assert S.sync(gh, {"publicationId": "pub-3", "events": [_icen("+5.10")]}, "")["updated"] == 1
+
+
+def test_an_issue_closed_as_completed_acknowledges_nothing():
+    gh = FakeGitHub([_closed(116, _icen(), "completed")])
+    res = S.sync(gh, {"publicationId": "pub-2", "events": [_icen()]}, "")
+    assert (res["created"], res["acknowledged"]) == (1, 0) and gh.writes(116) == []
+
+
+def test_an_issue_closed_before_the_detail_hash_existed_is_not_taken_as_acknowledged():
+    old = _closed(116, _icen(), "not_planned")
+    old["body"] = S.MSG_RE.sub("", old["body"])
+    gh = FakeGitHub([old])
+    res = S.sync(gh, {"publicationId": "pub-2", "events": [_icen()]}, "")
+    assert res["reopened"] == 1 and gh.issues[116]["state"] == "open"

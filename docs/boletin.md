@@ -113,13 +113,23 @@ pierde ninguno si salieron dos entre dos revisiones. Si el boletín publicado ti
 
 El flujo es `n8n/dist/enso-n8n-boletin.json`: **Cada hora** → **Configuración** → **Leer boletín** → **¿Con lista?**
 (→ **Leer suscripciones**) → **Decidir envío** → **¿Enviar?** → **Repartir correos** → **Enviar por Gmail** →
-**Guardar estado**. El estado se guarda solo después de que Gmail respondió bien: si Gmail falla, la hora siguiente
-lo vuelve a intentar.
+**Guardar estado**. Los punteros (la última edición enviada por cada vía) avanzan solo cuando Gmail contestó por
+cada correo. Si Gmail manda unos y falla otros, **Guardar estado** anota los que salieron (bandeja de salida: cada
+correo lleva un id de vía, suscripción y edición), la ejecución termina en error para que avise el «Error workflow»,
+y la hora siguiente solo se reintentan los que faltan: nadie recibe dos veces el mismo correo. Un correo que falla
+3 revisiones seguidas se da por perdido (queda en `dead`, con el motivo) y los punteros avanzan, para que una
+dirección que Gmail no acepta no detenga a los demás. Cada resumen (el diario de los cambios menores, la vía diaria y
+la semanal) se revisa una vez por período a su hora: si a esa hora no hay nada nuevo, el período queda revisado y lo
+que llegue más tarde va en el resumen siguiente (no sale un «resumen» a las 15:00 ni el semanal un martes). El estado
+de la máquina completa está en [maquinas-de-estado.md](maquinas-de-estado.md#20-envío-del-boletín-n8n).
 
 Cada correo sale por el nodo Gmail de n8n (*Send a message*, sin la firma de n8n), con la credencial Gmail OAuth2
 como cualquier nodo Gmail. Ese nodo no deja poner cabeceras propias, así que no lleva `List-Unsubscribe` (la baja en
 un clic que Gmail y Yahoo exigen a quien manda más de 5000 correos al día): la baja es el enlace del pie de cada
 correo. A cada suscriptor le llega su propio correo, con su enlace de baja y solo lo que pidió:
+
+Una frecuencia que no está en la tabla (por ejemplo «mensual») se rechaza con 422 al suscribirse o al cambiar las
+preferencias; antes se guardaba «todo», la más frecuente.
 
 | Frecuencia | Qué recibe |
 | --- | --- |
@@ -153,9 +163,9 @@ Quien recibe varios correos al día no debe leer cinco veces lo mismo. Por eso:
   que salió y se canceló, o el ENFEN que cambió y volvió, no se cuentan; de dos comunicados seguidos queda el último;
   con un cambio de estado del ENFEN no se repite su comunicado (`consolidate` en `n8n/lib/boletin.js`).
 - **Una línea por aviso.** Un aviso nuevo para quince departamentos era una línea del aviso y quince de «sube a
-  naranja»; ahora es una: «Nuevo aviso naranja de SENAMHI: … (suben a naranja: Piura, Tumbes y …)» (`fold_departments`
+  naranja»; ahora es una: «Nuevo aviso naranja del SENAMHI: … (suben a naranja: Piura, Tumbes y …)» (`fold_departments`
   en `python/enso/boletin.py`). Igual con un aviso cancelado y los departamentos que bajan.
-- **El asunto dice el cambio**, no el estado de siempre: «[Aviso] Nuevo aviso rojo de SENAMHI: … (+1 cambio) ·
+- **El asunto dice el cambio**, no el estado de siempre: «[Aviso] Nuevo aviso rojo del SENAMHI: … (+1 cambio) ·
   Boletín El Niño N° 6». «Importante» solo marca cuando el correo mezcla cambios importantes y menores.
 - **Sin repetir dentro del correo.** «Qué se viene» ya no repite el estado del ENFEN, el comunicado y las
   probabilidades (están en su recuadro) ni los conteos por nivel (están en la frase y los contadores): cada línea
@@ -206,7 +216,7 @@ fila al momento.
 | Programas que llenan formularios | Campo trampa invisible, tiempo mínimo de llenado, 5 pedidos por conexión al día y un tope diario total |
 | Enlaces falsificados | Cada enlace lleva una firma (HMAC) con su uso (confirmar, baja, preferencias); uno alterado o de otro uso no sirve |
 | Pedidos desde otra web | Confirmar y cambiar preferencias exigen el mismo origen; la baja en un clic no (así funciona en Gmail) |
-| Datos personales (Ley 29733 y su reglamento, DS 016-2024-JUS) | Solo se guarda el correo, las preferencias y las fechas; se usan solo para el boletín; las pendientes se borran a los 7 días; el aviso de privacidad está junto al formulario |
+| Datos personales (Ley 29733 y su reglamento, DS 016-2024-JUS) | Solo se guarda el correo, las preferencias y las fechas; se usan solo para el boletín; las pendientes se borran a los 7 días (al suscribirse alguien y cada vez que n8n lee la lista, cada hora; un enlace de confirmación vencido ya no confirma aunque la fila siga); pedir de nuevo el correo renueva el plazo; el aviso de privacidad está junto al formulario |
 
 ### Puesta en marcha (una vez)
 

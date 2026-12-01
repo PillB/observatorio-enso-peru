@@ -17,14 +17,14 @@ import { ICON } from './icons.js';
 import * as AM from './alertmap.js';
 import { stats as abStats } from './ab.js';
 import { memoriaView } from './historico.js';
-import { zonaView } from './zona.js';
+import { zonaView, placeCard } from './zona.js';
 import { boletinView } from './boletin.js';
 import { initSite, enterView, viewReady } from './sitio.js';
 
 const DATA = 'data/';
 // files: lo ya leído de cada archivo (null si no es de esta publicación); pending: lo que se está pidiendo, para que
 // dos vistas que piden lo mismo a la vez compartan una sola descarga.
-export const S = { dash: null, files: {}, pending: {}, pub: null, mismatch: [], navigated: false };
+export const S = { dash: null, files: {}, pending: {}, pub: null, mismatch: [], navigated: false, newer: null, checkedAt: 0 };
 
 // ---------------------------------------------------------------------------
 // Datos
@@ -220,6 +220,19 @@ function freshWhy(it) {
 }
 
 /** Qué tan recientes son los datos de esta vista: un resumen y, al abrirlo, cada dato con su fecha y estado. */
+/** La línea del panel de vigencia: cuántos datos no están al día o faltan, y desde cuándo vale lo que dice. */
+function freshSummary(counted, asOf) {
+  const late = counted.filter((r) => r.state === 'atrasado' || r.state === 'vencido');
+  const missing = counted.filter((r) => r.state === 'sin-dato');
+  const parts = [];
+  if (late.length) parts.push(`${late.length} de ${counted.length} datos de esta vista no están al día: ${late.map((r) => r.label).join(', ')}.`);
+  if (missing.length) parts.push(`Sin dato en esta publicación: ${missing.map((r) => r.label).join(', ')}.`);
+  if (!parts.length) parts.push(`Los ${counted.length} datos de esta vista son los más recientes que publicaron sus fuentes.`);
+  else if (!late.length) parts.unshift(`${counted.length - missing.length} de ${counted.length} datos están al día.`);
+  if (asOf) parts.unshift(`Según la publicación del ${F.fmtDateTime(S.dash.generatedAt)}, que no se actualizó desde entonces:`);
+  return parts.join(' ');
+}
+
 function freshnessPanel(view) {
   const f = S.dash.freshness;
   const v = f?.views?.[view];
@@ -228,16 +241,13 @@ function freshnessPanel(view) {
   const counted = rows.filter((r) => !r.optional);
   // Sin datos que cuenten (todos «no aplica») el panel diría «Al día» de «los 0 datos»: no se muestra.
   if (!counted.length) return '';
-  const late = counted.filter((r) => r.state === 'atrasado' || r.state === 'vencido');
-  const missing = counted.filter((r) => r.state === 'sin-dato');
-  const [lv, txt] = FRESH[v.worst] || FRESH['sin-dato'];
-  const parts = [];
-  if (late.length) parts.push(`${late.length} de ${counted.length} datos de esta vista no están al día: ${late.map((r) => r.label).join(', ')}.`);
-  if (missing.length) parts.push(`Sin dato en esta publicación: ${missing.map((r) => r.label).join(', ')}.`);
-  if (!parts.length) parts.push(`Los ${counted.length} datos de esta vista son los más recientes que publicaron sus fuentes.`);
-  else if (!late.length) parts.unshift(`${counted.length - missing.length} de ${counted.length} datos están al día.`);
-  const head = parts.join(' ');
-  return html`<details class="card fresh-panel" data-tour-id="freshness" data-state="${v.worst}">
+  // El estado se calculó al publicar. Si la publicación ya tiene más de 36 horas (la franja de arriba lo dice), «Al
+  // día» ya no se puede afirmar: las fuentes pudieron publicar algo nuevo desde entonces. Antes, la franja decía
+  // «8 días sin actualizarse» y este panel, «Al día».
+  const asOf = pubAgeHours() > 36;
+  const [lv, txt] = asOf && v.worst === 'al-dia' ? ['watch', 'Sin revisar'] : FRESH[v.worst] || FRESH['sin-dato'];
+  const head = freshSummary(counted, asOf);
+  return html`<details class="card fresh-panel" data-tour-id="freshness" data-state="${v.worst}" data-as-of="${asOf ? 'publicacion' : 'actual'}">
     <summary><span class="fresh-sum">${chip(lv, txt)} <span>¿Qué tan recientes son estos datos?</span></span><span class="muted small">${head}</span></summary>
     <div class="table-wrap"><table class="grd fresh-table"><thead><tr><th scope="col">Dato</th><th scope="col">Estado</th><th scope="col">Fecha del dato</th><th scope="col">Bajado por el observatorio</th><th scope="col">Detalle</th></tr></thead><tbody>
     ${rows.map((r) => html`<tr data-fresh="${r.id}"><th scope="row">${r.label}${r.document ? html`<div class="muted small">${r.document}</div>` : ''}</th>
@@ -432,10 +442,13 @@ VIEWS[''] = {
     const ph = phaseNow();
     const impacts = PERU_IMPACTS[ph || 'neutral'];
     return html`
+      <!-- Primero la respuesta (los estados oficiales, cada uno con su fecha y «Dato actual no disponible» si venció);
+           después el panel de vigencia: en un teléfono de 390 px, con el panel antes, el estado empezaba a 570 px. -->
       <div class="page-head"><div class="eyebrow">Resumen</div><h1>¿Cómo está El Niño hoy?</h1>
         <p>Estados oficiales, mediciones más recientes y la señal operativa del equipo GRD, actualizados cada día con fuentes públicas.</p></div>
-      ${freshnessPanel('')}
       <div class="hero" data-tour-id="official-status">${statusCard('enfen')}${statusCard('noaa')}</div>
+      <div id="mine-slot">${placeCard(undefined)}</div>
+      ${freshnessPanel('')}
       ${freshestStrip()}
       <section aria-labelledby="ind-h" data-tour-id="indicators">
         <div class="section-head"><h2 id="ind-h">Indicadores clave</h2><a href="#/oceano">Ver todos</a></div>
@@ -460,6 +473,17 @@ VIEWS[''] = {
       <section class="card" aria-labelledby="links-h"><h2 id="links-h">Fuentes oficiales para tomar decisiones</h2>
         <ul class="link-list">${OFFICIAL_LINKS.map((l) => html`<li><a href="${safeUrl(l.url)}" rel="noopener" target="_blank">${l.name}</a><span class="muted"> — ${l.note}</span></li>`)}</ul>
       </section>`;
+  },
+  after() {
+    // Mi lugar: los avisos de hoy del lugar guardado. Sin lugar guardado no hace falta leer nada. No se espera: la
+    // vista queda lista (y el tutorial sigue) aunque el feed tarde; la tarjeta dice «Leyendo…» hasta entonces.
+    const slot = $('#mine-slot');
+    const place = $('[data-place]', slot || document)?.dataset.place;
+    if (!place) return;
+    load('feed.json').then((feed) => {
+      // Si la persona ya se fue o cambió de lugar en otra pestaña, esta tarjeta no es la que hay que llenar.
+      if (slot.isConnected && $('[data-place]', slot)?.dataset.place === place) slot.innerHTML = String(placeCard(feed));
+    });
   },
 };
 
@@ -676,7 +700,7 @@ VIEWS.historia = {
 
 VIEWS.memoria = memoriaView;
 VIEWS.boletin = { title: boletinView.title, render: () => boletinView.render(), after: () => boletinView.after(load) };
-VIEWS.zona = { title: zonaView.title, render: () => html`${raw(String(zonaView.render()))}${freshnessPanel('zona')}`, after: () => zonaView.after(load) };
+VIEWS.zona = { title: zonaView.title, render: () => html`${raw(String(zonaView.render()))}${freshnessPanel('zona')}`, after: () => zonaView.after(load, latest('icen')) };
 
 VIEWS.datos = {
   title: 'Datos',
@@ -1131,15 +1155,47 @@ async function render() {
   document.dispatchEvent(new CustomEvent('view:ready', { detail: name }));
 }
 
+/** Horas desde que se generó la publicación que muestra la página. */
+const pubAgeHours = () => (S.dash ? (Date.now() - new Date(S.dash.generatedAt).getTime()) / 36e5 : 0);
+
+/** Horas sin actualizarse en palabras: «40 horas», «3 días» (antes, 37 horas eran «2 días»). */
+function ageText(hours) {
+  return hours < 72 ? `${Math.floor(hours)} horas` : `${Math.floor(hours / 24)} días`;
+}
+
 function renderBanner() {
   const b = $('#banner');
   const parts = [];
-  if (S.mismatch.length) parts.push(html`<div class="notice notice-alert" role="alert">${raw(ICON.octagon)}<p>Algunos archivos (${S.mismatch.join(', ')}) pertenecen a otra publicación y no se muestran. Recargue la página en unos minutos.</p></div>`);
+  // Una publicación nueva salió mientras la página estaba abierta: un botón la trae (antes, la página seguía con la
+  // vieja para siempre, y la primera pestaña que pedía un archivo nuevo mostraba «pertenecen a otra publicación»).
+  if (S.newer) parts.push(html`<div class="notice notice-info" role="status">${raw(ICON.info)}<p>Hay una actualización más reciente (${F.fmtDateTime(S.newer.generatedAt)}). <button type="button" class="linkish" id="pub-reload">Ver los datos nuevos</button></p></div>`);
+  if (S.mismatch.length && !S.newer) parts.push(html`<div class="notice notice-alert" role="alert">${raw(ICON.octagon)}<p>Algunos archivos (${S.mismatch.join(', ')}) pertenecen a otra publicación y no se muestran. <button type="button" class="linkish" id="pub-reload">Recargar la página</button></p></div>`);
   const h = S.dash?.health;
   if (h && ['error', 'critical'].includes(h.worst)) parts.push(html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>En la última actualización ${h.sourcesTotal - h.sourcesOk} de ${h.sourcesTotal} fuentes no respondieron con normalidad. Los datos afectados muestran su fecha real. <a href="#/metodologia">Ver detalle</a></p></div>`);
-  const age = S.dash ? (Date.now() - new Date(S.dash.generatedAt).getTime()) / 36e5 : 0;
-  if (age > 36) parts.push(html`<div class="notice notice-warn">${raw(ICON.clock)}<p>La publicación tiene ${Math.round(age / 24)} días sin actualizarse. Las fechas de cada dato siguen siendo correctas.</p></div>`);
+  const age = pubAgeHours();
+  if (age > 36 && !S.newer) parts.push(html`<div class="notice notice-warn">${raw(ICON.clock)}<p>La publicación tiene ${ageText(age)} sin actualizarse. Las fechas de cada dato siguen siendo correctas.</p></div>`);
   b.innerHTML = parts.map(String).join('');
+  $('#pub-reload', b)?.addEventListener('click', () => location.reload());
+}
+
+/** Cada cuánto, con la página a la vista, se mira si salió otra publicación. */
+const CHECK_MS = 15 * 60 * 1000;
+/**
+ * La página abierta de un día para otro (la pantalla de un equipo de turno): al volver a la pestaña y cada 15
+ * minutos mientras se ve, pregunta por dashboard.json. Si es otra publicación, lo avisa con un botón; si no, al
+ * menos rehace la franja, que dice cuántas horas lleva sin actualizarse (antes solo se calculaba al abrir).
+ */
+async function checkPublication() {
+  if (document.hidden || Date.now() - S.checkedAt < CHECK_MS - 1000) return;
+  S.checkedAt = Date.now();
+  try {
+    // Siempre la misma dirección, con «no-cache»: el navegador pregunta con If-None-Match y, sin publicación nueva,
+    // el servidor contesta 304 sin cuerpo (una pantalla abierta todo el día no baja 66 KB cada 15 minutos).
+    const r = await fetch(`${DATA}dashboard.json`, { cache: 'no-cache' });
+    const d = r.ok ? await r.json() : null;
+    if (d && d.publicationId && d.publicationId !== S.pub) S.newer = { id: d.publicationId, generatedAt: d.generatedAt };
+  } catch { /* sin red: se reintenta en la próxima */ }
+  renderBanner();
 }
 
 function shell() {
@@ -1177,6 +1233,9 @@ async function boot() {
   }
   $('#pub-info').textContent = `Actualizado: ${F.fmtDateTime(S.dash.generatedAt)} · Publicación ${S.pub}`;
   renderBanner();
+  S.checkedAt = Date.now();
+  document.addEventListener('visibilitychange', checkPublication);
+  setInterval(checkPublication, CHECK_MS);
   window.addEventListener('hashchange', render);
   // Antes de la primera vista, para que su botón entre con la cabecera (view:painted).
   const tour = new Tour({ getData: () => S.dash, navigate: (r) => { if (location.hash !== r) location.hash = r; } });

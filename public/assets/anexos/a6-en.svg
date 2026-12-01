@@ -548,6 +548,7 @@
   <text class="ar-s" x="1002" y="1352.9" font-size="11">The corrections already published in geo/overrides.json are applied.</text>
   <g class="ar-warn" transform="translate(972 1364.9) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="1002" y="1379.9" font-size="11.5">The history grows too large</text>
-  <text class="ar-s" x="1002" y="1394.9" font-size="11">news-history-large warning at 20 MiB (Cloudflare serves up to 25 MiB per</text>
-  <text class="ar-s" x="1002" y="1409.9" font-size="11">file); the compressed copy stops growing, with a warning, before 90 MiB.</text>
+  <text class="ar-s" x="1002" y="1394.9" font-size="11">The history is published in parts of up to 10 MiB (enso/partes.py) and</text>
+  <text class="ar-s" x="1002" y="1409.9" font-size="11">site-file-large warns about any file from 20 MiB (Cloudflare serves up to 25</text>
+  <text class="ar-s" x="1002" y="1424.9" font-size="11">MiB); the compressed copy stops growing, with a warning, before 90 MiB.</text>
 </svg>

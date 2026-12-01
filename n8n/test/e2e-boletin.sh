@@ -2,8 +2,8 @@
 # Prueba de punta a punta del flujo del boletín con n8n de verdad: un sitio falso sirve data/boletin.json (armado
 # con python/enso/boletin.py, con el corte de ahora), y el flujo se corre dos veces:
 #   1. «send» = false (como se importa): arma el correo del primer boletín y no lo manda.
-#   2. «send» = true con una credencial de Gmail falsa: llega al envío por la API de Gmail, que falla al autenticarse, y
-#      «Guardar estado» no corre (un envío fallido no se da por hecho).
+#   2. «send» = true con una credencial de Gmail falsa: llega al envío por la API de Gmail, que falla al autenticarse;
+#      «Guardar estado» no da la edición por enviada (solo anota la bandeja de salida) y termina en error.
 # Nunca se manda un correo de verdad.
 #
 #   n8n/test/e2e-boletin.sh <imagen de n8n | local> <carpeta de trabajo>
@@ -75,10 +75,21 @@ n8n "n8n import:workflow --input=/w/envio.json"
 if n8n "n8n execute --id=EnsoBoletin00001 --rawOutput > /w/envio.out" > "$WORK/envio.log" 2>&1; then
   sed -n '/^{/,$p' "$WORK/envio.out" > "$WORK/envio-run.json" || true
   # Algunas versiones terminan con código 0 aunque un nodo falle: el error queda en la ejecución.
-  jq -e '.data.resultData.error != null and (.data.resultData.lastNodeExecuted == "Enviar por Gmail")' "$WORK/envio-run.json" \
-    || { echo "Se esperaba que Gmail fallara con la credencial falsa"; tail -40 "$WORK/envio.out"; exit 1; }
+  # Gmail falla con la credencial falsa y sigue (onError: continueRegularOutput); «Guardar estado» anota la bandeja de
+  # salida y «Avisar fallas» termina en error para que avise.
+  jq -e '.data.resultData.error != null and (.data.resultData.lastNodeExecuted == "Avisar fallas")
+    and (.data.resultData.runData["Enviar por Gmail"][0].data.main[0][0].json.error != null)
+    and (.data.resultData.error.message | test("correos no salieron"))' "$WORK/envio-run.json" \
+    || { echo "Se esperaba que Gmail fallara con la credencial falsa y que «Guardar estado» lo dijera"; tail -40 "$WORK/envio.out"; exit 1; }
 else
-  grep -q "Enviar por Gmail" "$WORK/envio.out" "$WORK/envio.log" || { tail -40 "$WORK/envio.log"; tail -40 "$WORK/envio.out"; exit 1; }
+  grep -q "correos no salieron" "$WORK/envio.out" "$WORK/envio.log" || { tail -40 "$WORK/envio.log"; tail -40 "$WORK/envio.out"; exit 1; }
 fi
 ! grep -q "Enviado:" "$WORK/envio.out"
-echo "✓ envío: llega a Gmail con «send» = true y no guarda estado si Gmail falla"
+# Lo que anotó «Guardar estado» quedó guardado aunque la ejecución terminó en error (un nodo Code que lanza un error
+# pierde sus datos estáticos; por eso el error lo lanza otro nodo): la bandeja con un intento fallido, sin la edición
+# dada por enviada.
+n8n "n8n export:workflow --id=EnsoBoletin00001 --output=/w/exportado.json" > "$WORK/export.log" 2>&1 || { tail -20 "$WORK/export.log"; exit 1; }
+jq -e '(if type == "array" then .[0] else . end).staticData.global
+  | (.outbox.tries | to_entries | length == 1 and .[0].value == 1) and (.lastEdition == null)' "$WORK/exportado.json" \
+  || { echo "Los datos estáticos no guardaron la bandeja de salida"; jq '(if type == "array" then .[0] else . end).staticData' "$WORK/exportado.json"; exit 1; }
+echo "✓ envío: llega a Gmail con «send» = true; si Gmail falla, no da la edición por enviada y lo dice"

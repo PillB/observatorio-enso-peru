@@ -108,6 +108,22 @@ con una versión, hacia cuál se cambian quienes prueban las dos, y si en la B
 alguna pestaña se abre menos que en la A (lo que el menú esconde) o alguna
 sección plegada se abre casi siempre (lo que no debería plegarse).
 
+## Cambios aplicados a las dos versiones (30 de noviembre de 2026)
+
+Un barrido del sitio en vivo con Playwright (13 pestañas × versiones A y B × escritorio y teléfono, con la medición
+apagada en el navegador del barrido) tocó 2 008 controles: ningún error de JavaScript, ninguna petición fallida y
+ningún botón sin efecto. Lo que sí encontró, y se cambió **en las dos versiones a la vez** (así no sesga la
+comparación del experimento `sitio`, pero sí puede mover su métrica `use` en las dos: quien ve los avisos de su
+lugar en el Resumen abre menos veces una segunda pestaña; al comparar con datos de antes del cambio, cortar en esa
+fecha):
+
+| Problema | Cambio |
+|---|---|
+| En el teléfono, versión A, la pestaña actual quedaba fuera de la fila (en `#/asistente`, a 1 320 px de una pantalla de 390) | La fila se desliza hasta la pestaña actual al cambiar de pestaña y al enfocarla con el teclado (solo con el teclado: moverla al tocar haría que el dedo se levante sobre la pestaña de al lado); el borde con pestañas ocultas se desvanece (`keepInView`, `edgeHint` en `sitio.js`) |
+| En el Resumen, la respuesta (estados del ENFEN y de NOAA) empezaba a 570 px en un teléfono de 664 px de alto | Los estados van antes del panel de vigencia; cada tarjeta de estado ya lleva su fecha y «Dato actual no disponible» si venció |
+| Quien vuelve a ver su distrito tenía que buscarlo cada vez (pestaña, escribir, elegir) | El Resumen dice los avisos de hoy de su último lugar de Mi zona ([mi-zona](mi-zona.md)), que ya se guardaba solo (#152) |
+| Nombres de departamento y resúmenes de avisos del boletín a 22 px de alto; casillas de 13 px | Mínimo de 24 × 24 px (WCAG 2.2, 2.5.8) |
+
 ## Pruebas
 
 `python/tests/test_uso.py` y `python/tests/js/uso.test.mjs`: la API con una

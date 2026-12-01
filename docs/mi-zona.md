@@ -24,6 +24,17 @@ lo que la plataforma ya sabe de ese lugar. No calcula nada propio.
   La posición no se envía a ningún servidor ni se guarda. A más de 150 km del distrito más cercano dice que la
   posición no parece estar en el Perú. El botón solo aparece si el navegador ofrece la ubicación.
 
+- **Su último lugar**: el último lugar abierto se guarda solo en este navegador (`localStorage` `enso-mi-zona`,
+  nunca se manda). Al volver a «Mi zona» sin lugar en el enlace aparece «Volver a <lugar>» (un clic, en vez de
+  elegir otra vez departamento, provincia y distrito) y «Olvidarlo». No se abre solo: «Elija…» y un enlace sin lugar
+  traen aquí a propósito. El lugar de ejemplo del tutorial (Lima) no reemplaza al de la persona.
+- **En el Resumen**, después de los estados oficiales, «Su lugar: …» dice cuántos avisos oficiales vigentes y
+  próximos tocan ese último lugar hoy y el nivel más alto, con las mismas reglas que el bloque «Hoy» de esta página
+  (`placeSummary` usa `touches` y `currentAlerts`: las dos cuentas no pueden diferir). Cero avisos dice que eso no
+  quiere decir que no haya peligro; un `feed.json` que no se pudo leer lo dice en vez de mostrar cero. Sin lugar, una
+  línea lleva a Mi zona. El nombre se guarda junto al código (`enso-mi-zona-nombre`) porque el Resumen no carga el
+  catálogo de lugares; uno guardado antes de eso se muestra sin nombre hasta que se vuelve a abrir.
+
 ## Preguntas frecuentes
 
 Al pie, siete preguntas (`FAQ` en `zona.js`) que la página debe responder sin que nadie la explique: que no es una

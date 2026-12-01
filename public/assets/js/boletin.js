@@ -428,6 +428,17 @@ function tokenPanel(kind) {
     <div class="bol-sub-row"><button type="button" class="btn" id="bol-token-go">${T[2]}</button><span class="small" id="bol-token-st" role="status" aria-live="polite"></span></div></section>`;
 }
 
+/** Quita el enlace del correo de la dirección cuando ya se usó (confirmar, dar de baja). Sin esto, al recargar volvía
+ * a pedir «Falta un paso: confirme…» a quien ya confirmó, o «¿Dejar de recibir?» a quien ya se dio de baja, y la
+ * clave de su suscripción quedaba en el historial y en lo que se copia de la barra (con la de baja, cualquiera que
+ * la reciba da de baja a esa persona). Las preferencias se quedan: se pueden volver a cambiar. */
+function dropToken(kind) {
+  const p = params();
+  p.delete(kind);
+  const s = p.toString();
+  try { history.replaceState(null, '', `#/boletin${s ? `?${s}` : ''}`); } catch { /* sin historial */ }
+}
+
 async function wireToken(kind, token, doc) {
   const go = $('#bol-token-go');
   const st = $('#bol-token-st');
@@ -447,6 +458,7 @@ async function wireToken(kind, token, doc) {
     go.disabled = false;
     $('#bol-token-del')?.addEventListener('click', async () => {
       const r = await api('baja', { t: token });
+      if (r.ok) dropToken(kind);
       st.textContent = r.ok ? 'Listo: se borró su correo de la lista.' : r.error || 'No se pudo.';
       if (r.ok) { go.disabled = true; body.innerHTML = ''; }
     });
@@ -460,6 +472,7 @@ async function wireToken(kind, token, doc) {
       payload.deps = $$('input[name="deps"]:checked', body).map((i) => i.value);
     }
     const r = await api(kind, payload);
+    if (r.ok && kind !== 'preferencias') dropToken(kind);
     st.textContent = r.ok ? ({ confirmar: 'Suscripción confirmada. Le llegará el próximo boletín.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: 'Preferencias guardadas.' })[kind] : r.error || 'No se pudo. Inténtelo de nuevo.';
     go.disabled = r.ok && kind !== 'preferencias';
   });
@@ -487,6 +500,23 @@ function diagReport(r) {
       <p class="small">Sin secreto: HTTP ${w.sin_secreto.status} · secreto falso: HTTP ${w.secreto_falso.status} · secreto de Cloudflare: HTTP ${w.con_secreto.status} ${w.con_secreto.body}</p>` : ''}
     ${r.prueba ? html`<p><strong>${r.prueba.sent ? 'Correo de prueba enviado: revise la bandeja (y spam).' : 'El correo de prueba no salió.'}</strong> <span class="small">${r.prueba.detail}</span></p>` : ''}
     <p class="small">Para comparar una huella con un valor de n8n, en una terminal: <code>printf %s 'VALOR' | shasum -a 256 | cut -c1-12</code></p>`;
+}
+
+/** «Más» se abre encima de lo que sigue (el botón del tutorial, en un teléfono): se cierra al tocar fuera y con Escape,
+ * como los menús de la versión B. Sin eso, quedaba abierto tapando la página hasta volver a tocar «Más». */
+function wireMoreMenu(d) {
+  if (!d) return;
+  const outside = (e) => {
+    if (!d.isConnected) document.removeEventListener('click', outside);
+    else if (d.open && !d.contains(e.target)) d.open = false;
+  };
+  document.addEventListener('click', outside);
+  d.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !d.open) return;
+    d.open = false;
+    d.querySelector('summary').focus();
+    e.stopPropagation();
+  });
 }
 
 function wireDiag() {
@@ -684,6 +714,7 @@ export const boletinView = {
       });
     }
     $('#bol-print')?.addEventListener('click', () => window.print());
+    wireMoreMenu($('.bol-more-act'));
     $('#bol-copy')?.addEventListener('click', async () => {
       const msg = $('#bol-st');
       const text = doc.whatsapp || '';

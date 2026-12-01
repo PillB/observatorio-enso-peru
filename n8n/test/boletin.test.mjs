@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { libSource, nodeCode, WORKFLOWS } from '../build.mjs';
 
-const L = new Function(`${libSource('boletin')}\nreturn { toB64, fromB64, parseRecipients, limaClock, pendingChanges, consolidate, changesHtml, relevantChanges, mime, encHeader, cleanSubs, decide, nextState };`)();
+const L = new Function(`${libSource('boletin')}\nreturn { toB64, fromB64, parseRecipients, limaClock, pendingChanges, consolidate, changesHtml, relevantChanges, mime, encHeader, cleanSubs, decide, nextState, settle, MAX_TRIES };`)();
 const H = 3600000;
 const NOW = Date.parse('2026-11-11T15:00:00Z'); // 10:00 en Lima
 
@@ -156,9 +156,16 @@ test('el estado guarda la edición enviada y el día del resumen', () => {
 });
 
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-function runNode(name, { cfg, input, prior = {}, decided, list }) {
+function runNode(name, { cfg, input, prior = {}, decided, list, gmail = null }) {
   const st = { ...prior };
-  const $ = (n) => ({ first: () => ({ json: n === 'Configuración' ? cfg : n === 'Leer boletín' || n === 'Pedido del sitio' ? input : n === 'Leer suscripciones' ? list : decided }) });
+  // «Repartir correos» (un ítem por correo, como boletin-repartir.js) y lo que contestó «Enviar por Gmail» por cada
+  // uno: ``gmail`` es una lista de errores (null = salió); sin ella, todos salieron.
+  const items = () => ((decided && decided.messages) || []).map((m) => ({ json: { id: m.id, to: m.to, kind: m.kind } }));
+  const outs = () => items().map((_, i) => ({ json: gmail && gmail[i] ? { error: gmail[i] } : { id: `gm${i}` }, pairedItem: { item: i } }));
+  const $ = (n) => ({
+    first: () => ({ json: n === 'Configuración' ? cfg : n === 'Leer boletín' || n === 'Pedido del sitio' ? input : n === 'Leer suscripciones' ? list : decided }),
+    all: () => (n === 'Repartir correos' ? items() : n === 'Enviar por Gmail' ? outs() : []),
+  });
   const fn = new AsyncFunction('$', '$input', '$getWorkflowStaticData', nodeCode(name, { VERSION: 'test' }));
   // Como en el flujo: «Armar correo» va después de «Configuración» (un Set que no deja pasar el pedido), así que su
   // entrada no trae el cuerpo; el pedido se lee del disparador.
@@ -400,4 +407,141 @@ test('el nodo de confirmación arma un correo para una sola dirección válida',
   const nb = await noBuffer((n) => ({ first: () => ({ json: n === 'Pedido del sitio' ? hook : cfg }) }), { first: () => ({ json: cfg }) });
   assert.equal(nb[0].json.subject, 'Perú ñ');
   assert.equal(nb[0].json.html, '<p>á</p>');
+});
+
+// ------------------------------------------------------------------- máquina de estados del envío (E18, E19)
+// docs/maquinas-de-estado.md §20. Cada prueba falla con el código de antes del arreglo.
+const MON = Date.parse('2026-11-16T13:00:00Z'); // lunes 8:00 en Lima
+const subsOf = (freqs) => freqs.map((f, i) => ({ id: `${String(i).padStart(2, '0')}${'a'.repeat(30)}`, email: `${f}${i}@x.pe`, frecuencia: f, deps: [], baja: `https://s/#/boletin?baja=b${i}`, bajaPost: `https://s/api/boletin/baja?t=b${i}`, preferencias: `https://s/#/boletin?preferencias=p${i}` }));
+const welcomedAll = (subs) => ({ welcomed: Object.fromEntries(subs.map((x) => [x.id, 0])) });
+
+test('E18: la vía semanal sale el lunes; un lunes sin novedades no la pasa al martes', async () => {
+  const subs = subsOf(['semanal']);
+  const d9 = doc(9, [{ edition: 9, changes: [dig('a')] }], { cutoff: new Date(MON - H).toISOString() });
+  // Lunes 8:00, el puntero semanal ya está en la N° 9: nada que mandar, pero la semana queda revisada.
+  const prior = { lastEdition: 9, weeklyEdition: 9, weeklyWeek: '2026-11-09', lastDigestDay: '2026-11-16', ...welcomedAll(subs) };
+  const mon = L.decide(d9, LATE, prior, MON, subs);
+  assert.equal(mon.messages.length, 0);
+  const st = L.nextState(prior, { ...mon, at: MON });
+  assert.equal(st.weeklyWeek, '2026-11-16');
+  // Martes 15:00 sale la N° 10 con un cambio importante: el semanal no se manda hasta el lunes 23.
+  const tue = MON + 31 * H;
+  const d10 = doc(10, [{ edition: 10, changes: [imm('Piura sube a rojo.')] }, ...d9.recent], { cutoff: new Date(tue - H).toISOString() });
+  assert.deepEqual(L.decide(d10, LATE, { ...st, lastEdition: 10 }, tue, subs).messages.map((m) => m.kind), []);
+  // El lunes siguiente sí, con el cambio del martes.
+  const next = MON + 7 * 24 * H;
+  const due = L.decide({ ...d10, cutoff: new Date(next - H).toISOString() }, LATE, { ...st, lastEdition: 10 }, next, subs);
+  assert.deepEqual(due.messages.map((m) => m.kind), ['Resumen semanal']);
+  assert.match(due.messages[0].subject, /Piura sube a rojo/);
+});
+
+test('E18: el resumen diario de los menores sale a su hora, no a las 15:00 si a las 7:00 no había nada', async () => {
+  const subs = subsOf(['todo', 'diario']);
+  const at7 = Date.parse('2026-11-11T12:30:00Z'); // 7:30 en Lima
+  const d5 = doc(5, [{ edition: 5, changes: [dig('a')] }], { cutoff: new Date(at7 - H).toISOString() });
+  const prior = { lastEdition: 5, lastDigestDay: '2026-11-10', dailyEdition: 5, dailyDay: '2026-11-10', ...welcomedAll(subs) };
+  const r7 = L.decide(d5, LATE, prior, at7, subs);
+  assert.equal(r7.messages.length, 0);
+  const st = L.nextState(prior, { ...r7, at: at7 });
+  assert.equal(st.lastDigestDay, '2026-11-11');
+  assert.equal(st.dailyDay, '2026-11-11');
+  // 15:00: un cambio menor (no inmediato). Espera al resumen de mañana, para «todo» y para «diario».
+  const at15 = at7 + 7.5 * H;
+  const d6 = doc(6, [{ edition: 6, changes: [dig('Nuevo aviso amarillo en Loreto.')] }, ...d5.recent], { cutoff: new Date(at15 - H).toISOString() });
+  const r15 = L.decide(d6, LATE, { ...st, lastEdition: 5 }, at15, subs);
+  assert.deepEqual(r15.messages, []);
+  assert.match(r15.reason, /se mandan a las 7:00/);
+  // Mañana a las 7:30, los dos.
+  const r7b = L.decide({ ...d6, cutoff: new Date(at7 + 23 * H).toISOString() }, LATE, { ...st, lastEdition: 5 }, at7 + 24 * H, subs);
+  assert.deepEqual(r7b.messages.map((m) => m.kind).sort(), ['Resumen diario', 'Resumen diario']);
+});
+
+test('E18: «Decidir envío» anota lo revisado sin correos; en simulacro no anota nada', async () => {
+  const at7 = Date.now();
+  const body = JSON.stringify(doc(5, [{ edition: 5, changes: [dig('a')] }], { cutoff: new Date(at7 - H).toISOString() }));
+  const prior = { lastEdition: 5, lastDigestDay: '2000-01-01' };
+  const cfg = { ...CFG, site: 'https://ejemplo/', digest_hour: 0 };
+  const real = await runNode('boletin', { cfg, input: { statusCode: 200, data: body }, prior });
+  assert.equal(real.out[0].json.send, false);
+  assert.equal(real.st.lastDigestDay, L.limaClock(at7).day);
+  const sim = await runNode('boletin', { cfg: { ...cfg, send: false }, input: { statusCode: 200, data: body }, prior });
+  assert.equal(sim.st.lastDigestDay, '2000-01-01');
+});
+
+test('E19: bandeja de salida: tras un envío parcial solo se reintenta lo que falta, y nadie lo recibe dos veces', async () => {
+  const subs = subsOf(['todo', 'todo', 'importantes']);
+  const body = JSON.stringify(doc(2, [{ edition: 2, changes: [imm('Piura sube a rojo.')] }], { cutoff: new Date(Date.now() - H).toISOString() }));
+  const cfg = { ...CFG, site: 'https://ejemplo/', use_list: true };
+  const list = { statusCode: 200, data: JSON.stringify({ subs }) };
+  const prior = { lastEdition: 1, ...welcomedAll(subs) };
+  const d1 = await runNode('boletin', { cfg, input: { statusCode: 200, data: body }, prior, list });
+  const m1 = d1.out[0].json.messages;
+  assert.equal(m1.length, 4); // la lista fija y las tres suscripciones
+  assert.equal(new Set(m1.map((m) => m.id)).size, 4);
+  // Gmail manda la lista y la primera suscripción, y falla la segunda.
+  const g1 = await runNode('boletin-guardar', { cfg, decided: d1.out[0].json, prior, gmail: [null, null, 'Daily user sending limit exceeded', null] });
+  assert.match(g1.out[0].json.aviso, /1 de 4 correos no salieron.*la hora siguiente se reintentan solo los que faltan/);
+  const st1 = g1.st;
+  assert.equal(st1.lastEdition, 1, 'los punteros no se mueven');
+  assert.deepEqual(st1.outbox.sent.sort(), [m1[0].id, m1[1].id, m1[3].id].sort());
+  // La hora siguiente: solo el que faltaba.
+  const d2 = await runNode('boletin', { cfg, input: { statusCode: 200, data: body }, prior: st1, list });
+  assert.deepEqual(d2.out[0].json.messages.map((m) => m.id), [m1[2].id]);
+  assert.match(d2.out[0].json.reason, /3 correos ya habían salido/);
+  const g2 = await runNode('boletin-guardar', { cfg, decided: d2.out[0].json, prior: st1 });
+  assert.equal(g2.st.lastEdition, 2);
+  assert.equal(g2.st.outbox, undefined);
+});
+
+test('E19: «Guardar estado» no falla (perdería los datos estáticos); «Avisar fallas» sí, después', async () => {
+  const subs = subsOf(['todo']);
+  const body = JSON.stringify(doc(2, [{ edition: 2, changes: [imm('x')] }], { cutoff: new Date(Date.now() - H).toISOString() }));
+  const cfg = { ...CFG, site: 'https://ejemplo/', use_list: true };
+  const list = { statusCode: 200, data: JSON.stringify({ subs }) };
+  const d = (await runNode('boletin', { cfg, input: { statusCode: 200, data: body }, prior: { lastEdition: 1, ...welcomedAll(subs) }, list })).out[0].json;
+  // Un nodo Code de n8n 2.x que lanza un error pierde lo que escribió en los datos estáticos (medido con 2.44.4):
+  // «Guardar estado» tiene que terminar bien aunque Gmail haya fallado.
+  const st = { lastEdition: 1 };
+  const fn = new AsyncFunction('$', '$input', '$getWorkflowStaticData', nodeCode('boletin-guardar', { VERSION: 'test' }));
+  const items = d.messages.map((m) => ({ json: { id: m.id, kind: m.kind } }));
+  const $ = (n) => ({ first: () => ({ json: d }), all: () => (n === 'Repartir correos' ? items : items.map((_, i) => ({ json: i === 1 ? { error: { message: 'Bad Request' } } : {}, pairedItem: { item: i } }))) });
+  const out = await fn($, null, () => st);
+  assert.deepEqual(st.outbox.sent, [d.messages[0].id]);
+  assert.equal(st.outbox.tries[d.messages[1].id], 1);
+  assert.equal(st.lastEdition, 1);
+  assert.equal(out[0].json.fallas, 1);
+  const avisar = new AsyncFunction('$input', nodeCode('boletin-avisar', { VERSION: 'test' }));
+  await assert.rejects(avisar({ first: () => out[0], all: () => out }), /1 de 2 correos no salieron.*Bad Request/);
+  // Todo salió: «Avisar fallas» deja pasar.
+  const ok = await fn($, null, () => ({ lastEdition: 1 }));
+  assert.ok(ok);
+  const clean = [{ json: { aviso: '', fallas: 0 } }];
+  assert.deepEqual(await avisar({ first: () => clean[0], all: () => clean }), clean);
+});
+
+test('E19: en el flujo, Gmail sigue ante un fallo solo en el boletín; en la confirmación, un fallo corta antes de «Responder»', () => {
+  const bol = WORKFLOWS['enso-n8n-boletin.json'];
+  assert.equal(bol.nodes.find((n) => n.name === 'Enviar por Gmail').onError, 'continueRegularOutput');
+  assert.deepEqual(bol.connections['Enviar por Gmail'].main[0], [{ node: 'Guardar estado', type: 'main', index: 0 }]);
+  assert.deepEqual(bol.connections['Guardar estado'].main[0], [{ node: 'Avisar fallas', type: 'main', index: 0 }]);
+  // El sitio da el correo de confirmación por enviado solo con el 202 de «Responder»: si Gmail fallara y el flujo
+  // siguiera, la persona leería «le llegó un correo» sin que le llegara nada.
+  const conf = WORKFLOWS['enso-n8n-boletin-confirmar.json'];
+  assert.equal(conf.nodes.find((n) => n.name === 'Enviar por Gmail').onError, undefined);
+});
+
+test('E19: un correo que falla MAX_TRIES revisiones seguidas se da por perdido y no detiene a los demás', () => {
+  const sent = { edition: 4, editionAt: 'x', mainSent: true, digest: false, digestDay: '2026-11-11', at: NOW };
+  let st = { lastEdition: 3 };
+  for (let i = 1; i < L.MAX_TRIES; i++) {
+    const r = L.settle(st, sent, [{ id: 'a', ok: false, error: 'rebotó' }]);
+    assert.equal(r.state.lastEdition, 3, `intento ${i}`);
+    assert.equal(r.gaveUp.length, 0);
+    st = r.state;
+  }
+  const r = L.settle(st, sent, [{ id: 'a', ok: false, error: 'rebotó' }]);
+  assert.equal(r.state.lastEdition, 4);
+  assert.equal(r.state.outbox, undefined);
+  assert.deepEqual(r.state.dead.map((x) => [x.id, x.error]), [['a', 'rebotó']]);
+  assert.equal(r.gaveUp.length, 1);
 });

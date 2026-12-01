@@ -1409,6 +1409,11 @@ table.data.bol-table td.num { text-align: right; white-space: nowrap; }
 .subnav a { white-space: nowrap; padding: 6px 12px; min-height: 36px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 0.86rem; font-weight: 600; color: var(--fg-2); text-decoration: none; border: 1px solid transparent; }
 .subnav a:hover { color: var(--fg); border-color: var(--line); }
 .subnav a[aria-current='page'] { background: var(--brand); color: var(--brand-ink); }
+/* Fila de pestañas que se desliza: el borde con pestañas ocultas se desvanece, para que se vea que hay más. */
+.nav-inner.more-right, .subnav-inner.more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.nav-inner.more-left, .subnav-inner.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
+.nav-inner.more-left.more-right, .subnav-inner.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+@media print { .nav-inner, .subnav-inner { -webkit-mask-image: none !important; mask-image: none !important; } }
 @media (max-width: 560px) {
   .nav-grouped .nav-gbtn > svg:first-child { display: none; }
   .nav-grouped .nav-solo > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -1449,3 +1454,17 @@ ul.feed.clipped > li:nth-child(n + 13) { display: none; }
 .lsw-seq { background: linear-gradient(to right, #dbe9ee, #4a7f99); }
 .leer-ojo { margin-bottom: 0 !important; padding: 8px 10px; border-radius: 6px; background: var(--watch-bg); color: var(--fg); }
 @media print { .leer { display: none; } }
+
+/* Mi lugar: la tarjeta del Resumen y el botón de Mi zona */
+.mine-cta { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 20px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: var(--radius-s); color: var(--fg-2); }
+.mine-cta svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--brand); }
+.mine-card { margin-bottom: 20px; }
+.mine-card .section-head h2 { overflow-wrap: anywhere; }
+
+/* Tamaño mínimo de lo que se toca (WCAG 2.2, 2.5.8, AA: 24 × 24 px). El barrido del sitio en vivo con un teléfono
+   encontró los nombres de departamento del boletín (22 px de alto), el resumen de avisos de cada fila (22 px) y las
+   casillas de departamentos de la suscripción (13 px). */
+.bol-name { min-height: 24px; min-width: 24px; }
+.bol-evs > summary, .bol-abbr > summary { min-height: 24px; display: list-item; }
+.bol-deps-grid label { display: flex; align-items: center; gap: 6px; min-height: 24px; }
+.bol-deps-grid input[type='checkbox'] { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--brand); }

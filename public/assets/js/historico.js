@@ -407,10 +407,14 @@ export const memoriaView = {
     const root = $('#hz-root');
     let D;
     try { D = await loadAll(); } catch (e) {
+      if (!root.isConnected) return;
       console.error(e);
       root.innerHTML = String(html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>No se pudo cargar el catálogo histórico. Puede descargarlo directamente: <a href="${BASE}eventos.zip" download>CSV (en un ZIP)</a>.</p></div>`);
       return;
     }
+    // La persona ya se fue a otra pestaña mientras llegaba el catálogo (E25): montar ahora reescribiría la dirección
+    // con «#/memoria» (writeState) sobre la pestaña que está viendo.
+    if (!root.isConnected) return;
     const date = $('#hz-get-date');
     if (date && D.sum.generatedAt) date.textContent = `, al ${F.fmtDate(D.sum.generatedAt.slice(0, 10))}`;
     $('[data-go-table]')?.addEventListener('click', () => {
@@ -438,6 +442,7 @@ async function mount(root, D) {
   const N = D.sum.nombres;
   if (s.area && !(N.departamento[s.area] || N.provincia[s.area] || N.distrito[s.area])) s.area = '';
   await abReady();
+  if (!root.isConnected) return; // se fue durante el reparto A/B (E25)
   const session = (SESSION = ab('memoria'));
   // La vista: la del enlace; si el enlace trae filtros pero no la vista (un enlace de antes de las vistas), el
   // resumen; si no trae nada, la de esta persona (al azar, la que más se usa o la que eligió). Una vista distinta de
@@ -448,6 +453,7 @@ async function mount(root, D) {
   const set = (partial, sel) => { s = { ...s, ...partial }; draw(sel); };
   let detailPending = false;
   const draw = (focusSel) => {
+    if (!root.isConnected) return; // un redibujo tardío (datos de detalle) con otra pestaña en pantalla (E25)
     writeState(s);
     if (s.vista !== 'resumen' && !DETAIL_DATA && !detailPending) {
       // Un solo redibujo cuando llegan los datos, aunque la persona cambie filtros mientras tanto.
