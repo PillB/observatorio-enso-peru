@@ -1,42 +1,24 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-11-30T02:02:47+00:00",
+ "at": "2026-12-01T02:02:09+00:00",
  "result": "ok",
- "reachable": "51/58",
+ "reachable": "54/60",
  "summary": {
-  "enfen": "4/4",
+  "enfen": "3/3",
   "igp": "1/1",
   "senamhi": "9/9",
   "ana": "3/3",
   "imarpe": "5/5",
   "cenepred": "2/2",
-  "archive": "0/1",
   "bnp": "1/1",
   "contraloria": "1/1",
   "midagri": "1/1",
   "unsa": "1/1",
-  "enfen-docs": "2/8",
-  "imarpe-repo": "18/18",
+  "enfen-docs": "3/9",
+  "imarpe-repo": "21/21",
   "enlaces": "3/3"
  },
  "failures": [
-  {
-   "url": "https://web.archive.org/cdx/search/cdx?url=elcomercio.com.pe/*&from=1997&to=1998&limit=5&output=json",
-   "status": 503,
-   "class": "http-5xx"
-  },
-  {
-   "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/20-2026.pdf",
-   "status": 200,
-   "class": "challenge",
-   "error": "página de verificación antirobots: no se guarda (no se evade)"
-  },
-  {
-   "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/19-2026.pdf",
-   "status": 200,
-   "class": "challenge",
-   "error": "página de verificación antirobots: no se guarda (no se evade)"
-  },
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/21-2026.pdf",
    "status": 200,
@@ -44,9 +26,10 @@
    "error": "página de verificación antirobots: no se guarda (no se evade)"
   },
   {
-   "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-21-2026/",
-   "status": 404,
-   "class": "http-4xx"
+   "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/20-2026.pdf",
+   "status": 200,
+   "class": "challenge",
+   "error": "página de verificación antirobots: no se guarda (no se evade)"
   },
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/22-2026.pdf",
@@ -56,6 +39,17 @@
   },
   {
    "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-22-2026/",
+   "status": 404,
+   "class": "http-4xx"
+  },
+  {
+   "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/23-2026.pdf",
+   "status": 200,
+   "class": "challenge",
+   "error": "página de verificación antirobots: no se guarda (no se evade)"
+  },
+  {
+   "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-23-2026/",
    "status": 404,
    "class": "http-4xx"
   }
@@ -74,15 +68,14 @@
  },
  "registry": {
   "origin": "github",
-  "generated_at": "2026-11-21T04:39:16+00:00",
+  "generated_at": "2026-11-30T22:45:12+00:00",
   "sources": 220,
-  "peru_server": 19
+  "peru_server": 18
  },
  "probes": {
   "dns": 5,
   "empty": 1,
-  "http-403": 1,
-  "ok": 1,
-  "tls": 1
- }
+  "http-403": 2
+ },
+ "carried": 1
 }
