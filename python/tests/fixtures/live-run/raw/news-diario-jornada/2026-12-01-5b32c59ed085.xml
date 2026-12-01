@@ -1,0 +1,964 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:media="http://search.yahoo.com/mrss/"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Diario Jornada</title>
+	<atom:link href="https://jornada.com.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://jornada.com.pe</link>
+	<description>iÚnete a nuestra comunidad de lectores y mantente informado con Diario Jornada! • EI diario judicial de la región de Ayacucho • Contáctenos: +51 944 233 745</description>
+	<lastBuildDate>Tue, 01 Dec 2026 00:20:53 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://jornada.com.pe/wp-content/uploads/2024/06/cropped-logoRedondeadoJORNADA-150x150.webp</url>
+	<title>Diario Jornada</title>
+	<link>https://jornada.com.pe</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Senamhi advierte lluvias intensas, granizo y nevadas para el 1 y 2 de diciembre</title>
+		<link>https://jornada.com.pe/senamhi-advierte-lluvias-intensas-granizo-y-nevadas-para-el-1-y-2-de-diciembre/</link>
+		
+		<dc:creator><![CDATA[Iyari Gomez Castro]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 00:20:53 +0000</pubDate>
+				<category><![CDATA[MEDIO AMBIENTE]]></category>
+		<category><![CDATA[REGIONAL]]></category>
+		<category><![CDATA[alerta meteorológica]]></category>
+		<category><![CDATA[Ayacucho]]></category>
+		<category><![CDATA[clima en Perú]]></category>
+		<category><![CDATA[granizo]]></category>
+		<category><![CDATA[lluvias intensas]]></category>
+		<category><![CDATA[nevadas]]></category>
+		<category><![CDATA[precipitaciones]]></category>
+		<category><![CDATA[Senamhi]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107230</guid>
+
+					<description><![CDATA[<p>SENAMHI advierte lluvias intensas, descargas eléctricas, vientos de hasta 45 km/h, granizo y nevadas para el 1 y 2 de diciembre</p>
+<p>The post <a href="https://jornada.com.pe/senamhi-advierte-lluvias-intensas-granizo-y-nevadas-para-el-1-y-2-de-diciembre/">Senamhi advierte lluvias intensas, granizo y nevadas para el 1 y 2 de diciembre</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p>El Servicio Nacional de Meteorología e Hidrología del Perú (Senamhi) pronosticó la continuidad de las precipitaciones de moderada a extrema intensidad para el 1 y 2 de diciembre en distintas regiones del país. El aviso meteorológico advierte que las lluvias estarán acompañadas de descargas eléctricas y ráfagas de viento cercanas a los 45 km/h.</p>
+<p>En la sierra centro y sur se prevé la ocurrencia de granizo en localidades ubicadas por encima de los 2800 metros sobre el nivel del mar (m s. n. m.) y nevadas en zonas que superan los 3800 m s. n. m. Estas condiciones podrían afectar principalmente a las localidades de mayor altitud.</p>
+<p>El pronóstico también contempla lluvias de moderada a extrema intensidad en la costa norte, especialmente en Tumbes y sectores de la costa interior de Piura. Asimismo, no se descarta la presencia de lloviznas en distritos cercanos al litoral de la costa centro y sur.</p>
+<p>Como referencia, para el lunes 30 de noviembre, el Senamhi estimó acumulados de lluvia de entre 10 y 100 milímetros por día en la costa norte; de 5 a 55 mm/día en la sierra norte; de 5 a 25 mm/día en la sierra centro y valores cercanos a 20 mm/día en la sierra sur.</p>
+<p>Ante estas condiciones, la entidad recomienda a la población tomar precauciones, mantenerse informada sobre la evolución de las condiciones meteorológicas y seguir las indicaciones de las autoridades para prevenir situaciones de riesgo.</p>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/senamhi-advierte-lluvias-intensas-granizo-y-nevadas-para-el-1-y-2-de-diciembre/">Senamhi advierte lluvias intensas, granizo y nevadas para el 1 y 2 de diciembre</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/11/30/30-11-Senamhi-advierte-lluvias-intensas-granizo-y-nevadas-para-el-1-y-2-de-diciembre.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Reinfo podría extenderse hasta 2028, pero un censo definiría qué mineros podrán permanecer</title>
+		<link>https://jornada.com.pe/reinfo-podria-extenderse-hasta-2028-pero-un-censo-definiria-que-mineros-podran-permanecer/</link>
+		
+		<dc:creator><![CDATA[Iyari Gomez Castro]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 00:08:21 +0000</pubDate>
+				<category><![CDATA[NACIONAL]]></category>
+		<category><![CDATA[ampliación del reinfo]]></category>
+		<category><![CDATA[censo minero]]></category>
+		<category><![CDATA[Confemin]]></category>
+		<category><![CDATA[Congreso del Perú]]></category>
+		<category><![CDATA[formalización minera]]></category>
+		<category><![CDATA[MAPEA]]></category>
+		<category><![CDATA[MINEM]]></category>
+		<category><![CDATA[minería artesanal]]></category>
+		<category><![CDATA[minería ilegal]]></category>
+		<category><![CDATA[pequeña mineria]]></category>
+		<category><![CDATA[Reinfo]]></category>
+		<category><![CDATA[SNMPE]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107227</guid>
+
+					<description><![CDATA[<p>El Congreso debatirá ampliar el Reinfo hasta 2028. Un censo nacional determinaría qué mineros podrán continuar y quiénes quedarían excluidos</p>
+<p>The post <a href="https://jornada.com.pe/reinfo-podria-extenderse-hasta-2028-pero-un-censo-definiria-que-mineros-podran-permanecer/">Reinfo podría extenderse hasta 2028, pero un censo definiría qué mineros podrán permanecer</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p>El Registro Integral de Formalización Minera (<a href="https://jornada.com.pe/nuevo-pacto-mafioso-congreso-quiere-ampliar-el-reinfo-hasta-el-2030-informe/">Reinfo</a>) podría ampliar su vigencia hasta el 31 de diciembre de 2028. Un predictamen favorable de la Comisión de Energía y Minas del Congreso plantea extender por dos años el proceso de formalización minera, pero incorpora nuevas condiciones para que los operadores continúen en el registro.</p>
+<p>La propuesta forma parte de un predictamen que reúne cuatro proyectos de ley para crear la Ley de la Pequeña Minería, Minería Artesanal y Minería Ancestral (MAPEA). Entre sus principales medidas figura un censo nacional que permitirá identificar a quienes realizan actividades mineras, verificar su situación y determinar quiénes cumplen los requisitos para permanecer en el proceso de formalización.</p>
+<p>La ampliación alcanzaría a las personas naturales y jurídicas que mantengan una inscripción vigente o suspendida al 31 de diciembre de 2026, así como a quienes puedan reincorporarse bajo las condiciones establecidas en la iniciativa. El plazo sería improrrogable, aunque contempla una extensión excepcional de hasta seis meses en zonas afectadas por situaciones de fuerza mayor, como desastres naturales.</p>
+<h2><strong>Censo nacional definirá quiénes podrán continuar en el Reinfo</strong></h2>
+<p>El predictamen establece tres etapas para completar el proceso. La primera comprende el censo y el sinceramiento de información, que se desarrollarán hasta el 31 de diciembre de 2027. Durante este periodo se recogerán datos de los operadores mineros y se verificará la ubicación real de sus actividades.</p>
+<p>La segunda etapa irá del 1 de enero al 31 de marzo de 2028 y estará destinada a adecuar el reglamento de la nueva ley según los resultados del censo. Finalmente, entre el 1 de abril y el 31 de diciembre de 2028, los mineros deberán completar los requisitos pendientes para incorporarse al régimen ordinario.</p>
+<p>El levantamiento de información estará a cargo del Instituto Nacional de Estadística e Informática (INEI), en coordinación con el Ministerio de Energía y Minas (Minem), el Instituto Geológico, Minero y Metalúrgico (Ingemmet) y los gobiernos regionales y locales.</p>
+<p>El censo incluirá tanto a los inscritos en el Reinfo como a quienes desarrollan actividades de pequeña minería o minería artesanal sin figurar en el registro. Se recogerá información sobre la identidad del operador, ubicación de la actividad, mineral extraído, producción, ventas y número de trabajadores. Para los inscritos, participar será obligatorio.</p>
+<p>Los resultados oficiales se publicarán el 31 de diciembre de 2027 y servirán para elaborar el Padrón Censal MAPEA. Este documento permitirá contrastar la información de los inscritos con los operadores identificados durante el levantamiento de datos.</p>
+<p>De acuerdo con la propuesta, podrán ser excluidos quienes no sean identificados realizando actividades mineras durante el censo y no justifiquen su ausencia, quienes operen en zonas de exclusión y aquellos que incurran en otras causales establecidas en las normas de formalización. La exclusión deberá realizarse mediante un procedimiento que garantice el derecho de defensa.</p>
+<h2><strong>Confemin y SNMPE cuestionan la propuesta desde posiciones distintas</strong></h2>
+<p>El predictamen ha generado posiciones contrapuestas entre los representantes de la pequeña minería y el sector empresarial. Máximo Franco Béquer, presidente de la Confederación Nacional de Pequeña Minería y Minería Artesanal del Perú (Confemin), sostuvo que el censo debe incluir a todos los operadores, independientemente de que estén inscritos o no en el Reinfo.</p>
+<p>El dirigente señaló que la información permitirá al Gobierno diseñar políticas públicas para atender a todo el sector y establecer mecanismos de formalización, regularización y legalización de las actividades mineras.</p>
+<p>Asimismo, anunció que Confemin realizará una movilización nacional el 1 de diciembre, fecha en la que la Comisión de Energía y Minas debatirá el predictamen. Franco Béquer manifestó que su organización busca alcanzar la formalización, pero cuestionó que las nuevas disposiciones puedan favorecer principalmente a las grandes empresas mineras.</p>
+<p>En contraste, Julia Torreblanca, presidenta de la Sociedad Nacional de Minería, Petróleo y Energía (SNMPE), rechazó la ampliación y advirtió que prolongar el Reinfo hasta 2028 podría extender la impunidad vinculada a la minería ilegal.</p>
+<p>La representante empresarial cuestionó que la iniciativa contemple la reincorporación de determinados mineros excluidos y suspendidos, incluso mediante el silencio administrativo positivo. Según explicó, algunas suspensiones responden al incumplimiento de obligaciones como mantener activo el Registro Único de Contribuyentes (RUC), presentar el instrumento de gestión ambiental y declarar la producción semestral.</p>
+<p>También advirtió que vincular el cierre del proceso de formalización con los resultados del censo podría abrir la posibilidad de nuevas ampliaciones.</p>
+<h2><strong>Propuesta contempla reincorporación de mineros excluidos</strong></h2>
+<p>Otro de los cambios planteados permitirá la reincorporación, por única vez, de determinados operadores que fueron excluidos del Reinfo. Para solicitarla tendrán un plazo de 90 días calendario desde la publicación del padrón y deberán acreditar que su salida respondió a una causa formal o demora administrativa.</p>
+<p>Además, deberán demostrar que el censo los identificó realizando actividades fuera de zonas de exclusión y que no cuentan con una sentencia condenatoria por minería ilegal o delitos relacionados.</p>
+<p>Esta posibilidad no alcanzará a quienes fueron excluidos por operar en zonas prohibidas, utilizar dragas en cuerpos de agua o mantener vínculos con organizaciones criminales.</p>
+<p>Por otro lado, las personas identificadas durante el censo que nunca estuvieron inscritas en el Reinfo no ingresarán automáticamente al registro. La propuesta contempla que puedan acceder al régimen ordinario con asistencia técnica.</p>
+<p>Mientras dure la eventual ampliación, los operadores inscritos deberán trabajar en las coordenadas validadas, declarar su producción y ventas, participar en el censo y permitir las labores de fiscalización. Impedir las inspecciones sin justificación también podría convertirse en una causal de exclusión.</p>
+<p>El futuro del Reinfo dependerá del debate y la aprobación de la iniciativa en el Congreso. Por ahora, la propuesta plantea ampliar el plazo de formalización, pero también establecer mecanismos de identificación, fiscalización y exclusión para quienes no cumplan las condiciones.</p>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/reinfo-podria-extenderse-hasta-2028-pero-un-censo-definiria-que-mineros-podran-permanecer/">Reinfo podría extenderse hasta 2028, pero un censo definiría qué mineros podrán permanecer</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/11/30/30-11-Reinfo-podria-extenderse-hasta-2028-pero-un-censo-definiria-que-mineros-podran-permanecer.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Ingeniero advierte que viviendas autoconstruidas en La Picota necesitan refuerzo ante sismos</title>
+		<link>https://jornada.com.pe/ingeniero-advierte-que-viviendas-autoconstruidas-en-la-picota-necesitan-refuerzo-ante-sismos/</link>
+		
+		<dc:creator><![CDATA[Iyari Gomez Castro]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 23:16:09 +0000</pubDate>
+				<category><![CDATA[LOCAL]]></category>
+		<category><![CDATA[#Unsch]]></category>
+		<category><![CDATA[autoconstrucción en Ayacucho]]></category>
+		<category><![CDATA[construcciones informales]]></category>
+		<category><![CDATA[ingeniería sismorresistente]]></category>
+		<category><![CDATA[inteligencia artificial en ingeniería]]></category>
+		<category><![CDATA[riesgo sísmico]]></category>
+		<category><![CDATA[viviendas en La Picota]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107223</guid>
+
+					<description><![CDATA[<p>Director de Ingeniería Civil de la Unsch advierte sobre las viviendas autoconstruidas en La Picota y pide evaluar sus estructuras ante posibles sismos</p>
+<p>The post <a href="https://jornada.com.pe/ingeniero-advierte-que-viviendas-autoconstruidas-en-la-picota-necesitan-refuerzo-ante-sismos/">Ingeniero advierte que viviendas autoconstruidas en La Picota necesitan refuerzo ante sismos</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p>La construcción informal de viviendas en el sector de La <a href="https://jornada.com.pe/derrumbe-y-barro-afectan-via-recien-inaugurada-en-picota-y-vecinos-denuncian-falta-de-atencion-municipal/">Picota</a>, en Ayacucho, genera preocupación por su comportamiento ante posibles movimientos sísmicos. El director de la Escuela Profesional de Ingeniería Civil de la Universidad Nacional de San Cristóbal de Huamanga (Unsch), Rubén Américo Yachapa Condeña, advirtió que varias edificaciones de esta zona se levantaron sin intervención técnica y señaló la necesidad de evaluar y reforzar sus estructuras para evitar posibles colapsos.</p>
+<p>Durante una entrevista con Jornada, el ingeniero sostuvo que estas construcciones requieren la intervención de especialistas en ingeniería sismorresistente, disciplina encargada de diseñar y evaluar estructuras para que tengan un comportamiento adecuado frente a los movimientos del suelo.</p>
+<p>«En La Picota está construido todo informalmente. La gente no ha hecho caso y ha construido», manifestó Yachapa Condeña, quien planteó la necesidad de reforzar las edificaciones para reducir el riesgo de pérdidas humanas ante un eventual sismo.</p>
+<p>El especialista también recomendó a las familias que proyectan construir una vivienda contratar a un ingeniero civil para elaborar el diseño estructural correspondiente. Advirtió que levantar edificaciones sin asesoramiento profesional puede comprometer su seguridad.</p>
+<p>La preocupación también tiene alcance nacional. Según información difundida por el Servicio Nacional de Capacitación para la Industria de la Construcción (Sencico), con base en investigaciones del Grupo de Análisis para el Desarrollo (GRADE), siete de cada diez viviendas del área urbana nacional son autoconstruidas. Además, cuatro de cada cinco viviendas levantadas bajo esta modalidad no cumplen con las normas y buenas prácticas constructivas.</p>
+<p>En ese contexto, el Ministerio de Vivienda, Construcción y Saneamiento modificó en mayo de 2026 la Norma Técnica E.030 de Diseño Sismorresistente, que forma parte del Reglamento Nacional de Edificaciones. La actualización incorpora criterios técnicos para fortalecer la seguridad de las construcciones frente a los movimientos sísmicos.</p>
+<p><strong>Inteligencia artificial y construcción</strong></p>
+<p>Las declaraciones del director se dieron durante el inicio de las actividades por el aniversario de la Escuela Profesional de Ingeniería Civil y la inauguración del Seminario Internacional UNH 2026 en Ingeniería Civil, encuentro académico que contempla temas relacionados con el diseño de puentes, presas y edificaciones.</p>
+<p>Durante la entrevista, Yachapa Condeña también señaló que la inteligencia artificial ya se utiliza en actividades vinculadas con la ingeniería, la arquitectura y la construcción. Indicó que esta tecnología permite incorporar nuevas herramientas al ejercicio profesional, aunque consideró que la toma de decisiones y la responsabilidad ética seguirán dependiendo del ingeniero civil.</p>
+<p>Asimismo, sostuvo que el crecimiento de las ciudades incrementa la necesidad de profesionales capaces de diseñar infraestructura, como carreteras, puentes y edificios, bajo criterios de seguridad y sostenibilidad.</p>
+<p>El director explicó que las exigencias académicas de la carrera, especialmente en matemática, física y computación, representan una dificultad para algunos postulantes, pero señaló que la preparación permite afrontar esa formación profesional.</p>
+<style>
+  .lt-social {<br />
+    width: 100%;<br />
+    max-width: 400px;<br />
+    margin: 30px auto;<br />
+    border-collapse: collapse;<br />
+    text-align: left;<br />
+    font-family: "Helvetica", Arial, sans-serif;<br />
+    background-color: #fff;<br />
+    border-radius: 8px;<br />
+    overflow: hidden;<br />
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);<br />
+  }</p>
+<p>  .lt-social caption {<br />
+    caption-side: top;<br />
+    font-weight: bold;<br />
+    font-size: 1.1rem;<br />
+    padding: 12px 10px;<br />
+    text-align: left;<br />
+    color: #fff;<br />
+    background: #334b8c;<br />
+  }</p>
+<p>  .lt-social td {<br />
+    padding: 8px 6px;<br />
+    vertical-align: middle;<br />
+    border-top: 1px solid #ddd;<br />
+    color: #000;<br />
+  }</p>
+<p>  /* CELDA DEL ÍCONO */<br />
+  .lt-social td.icon {<br />
+    width: 42px;<br />
+    text-align: center;<br />
+    background-color: #334b8c; /* azul estándar */<br />
+  }</p>
+<p>  /* ÍCONO */<br />
+  .lt-social td.icon img {<br />
+    width: 20px;<br />
+    height: 20px;<br />
+    filter: invert(1); /* blanco puro */<br />
+  }</p>
+<p>  .lt-social a {<br />
+    color: #000;<br />
+    text-decoration: none;<br />
+  }</p>
+<p>  .lt-social a:hover {<br />
+    text-decoration: underline;<br />
+  }</p>
+<p>  @media (max-width: 600px) {<br />
+    .lt-social {<br />
+      font-size: 0.95rem;<br />
+    }<br />
+  }<br />
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/ingeniero-advierte-que-viviendas-autoconstruidas-en-la-picota-necesitan-refuerzo-ante-sismos/">Ingeniero advierte que viviendas autoconstruidas en La Picota necesitan refuerzo ante sismos</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/11/30/30-11-Ingeniero-advierte-que-viviendas-autoconstruidas-en-La-Picota-necesitan-refuerzo-ante-sismos.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Veredas del mercadillo de Andrés Avelino Cáceres pierden espacio por productos de comercios</title>
+		<link>https://jornada.com.pe/veredas-del-mercadillo-de-andres-avelino-caceres-pierden-espacio-por-productos-de-comercios/</link>
+		
+		<dc:creator><![CDATA[Iyari Gomez Castro]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 23:00:54 +0000</pubDate>
+				<category><![CDATA[LOCAL]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107217</guid>
+
+					<description><![CDATA[<p>Comerciantes exhiben productos en las veredas del mercadillo de Andrés Avelino Cáceres y reducen el espacio para el tránsito peatonal</p>
+<p>The post <a href="https://jornada.com.pe/veredas-del-mercadillo-de-andres-avelino-caceres-pierden-espacio-por-productos-de-comercios/">Veredas del mercadillo de Andrés Avelino Cáceres pierden espacio por productos de comercios</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">La exhibición de productos en las veredas de los establecimientos comerciales del distrito de Andrés Avelino Cáceres, en Ayacucho, reduce el espacio destinado al tránsito peatonal en algunos sectores del mercadillo, donde las aceras tienen dimensiones más estrechas.</p>
+<p>Durante un recorrido por la zona del control, se observó que varios comerciantes colocan parte de sus mercaderías fuera de sus establecimientos y ocupan una franja de las veredas. La situación presenta diferencias entre los sectores: mientras en algunos tramos todavía queda espacio suficiente para caminar, en otros los productos disminuyen considerablemente el área disponible para los peatones.</p>
+<p>La ocupación resulta más evidente en las veredas estrechas, donde la mercadería exhibida limita el desplazamiento de los transeúntes. Esta situación puede representar una dificultad para adultos mayores, personas con discapacidad y quienes utilizan ayudas para movilizarse.</p>
+<p>Durante las consultas realizadas en el lugar, algunos usuarios manifestaron estar de acuerdo con que los comerciantes exhiban sus productos frente a sus establecimientos, pero señalaron que esta práctica no debería extenderse hasta reducir el espacio destinado a la circulación pública.</p>
+<p>En declaraciones previas, representantes de la Municipalidad Distrital de Andrés Avelino Cáceres señalaron que evaluaban alternativas para evitar que los comerciantes utilicen las veredas como espacios de exhibición. Sin embargo, el recorrido permitió identificar que esta práctica continúa en determinados puntos del <a href="https://jornada.com.pe/comerciantes-ocupan-veredas-y-obligan-a-peatones-a-bajar-a-la-pista-en-el-mercadillo-aviacion-en-andres-avelino-caceres/">mercadillo</a>.</p>
+<p>La Ley N.° 31199, Ley de Gestión y Protección de los Espacios Públicos, establece que estos espacios deben conservar su finalidad de uso público. Su reglamento, aprobado mediante el Decreto Supremo N.° 001-2023-VIVIENDA, contempla competencias municipales para su administración y protección.</p>
+<p>Ante esta situación, la fiscalización municipal resulta necesaria para verificar la ocupación de las veredas y evitar que la exhibición de mercadería reduzca el espacio destinado al desplazamiento de los peatones.</p>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/veredas-del-mercadillo-de-andres-avelino-caceres-pierden-espacio-por-productos-de-comercios/">Veredas del mercadillo de Andrés Avelino Cáceres pierden espacio por productos de comercios</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/11/30/30-11-Veredas-del-mercadillo-de-Andres-Avelino-Caceres-pierden-espacio-por-productos-de-comercios.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Chapla Rock celebrará 40 años de historia con un concierto que busca impulsar la escena musical ayacuchana</title>
+		<link>https://jornada.com.pe/chapla-rock-celebrara-40-anos-de-historia-con-un-concierto-que-busca-impulsar-la-escena-musical-ayacuchana/</link>
+		
+		<dc:creator><![CDATA[Keily Cordero Guillén]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 22:53:51 +0000</pubDate>
+				<category><![CDATA[CULTURAL]]></category>
+		<category><![CDATA[Chapla rock]]></category>
+		<category><![CDATA[concierto]]></category>
+		<category><![CDATA[escena musical]]></category>
+		<category><![CDATA[rock]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107216</guid>
+
+					<description><![CDATA[<p>Cuatro décadas después de su primera edición, Chapla Rock volverá a reunir a músicos y seguidores del rock ayacuchano en un concierto conmemorativo que busca recuperar su historia e impulsar a las nuevas generaciones de bandas locales. El evento se realizará el lunes 7 de diciembre en el Centro de Convenciones Arena Ayacucho, ubicado en [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/chapla-rock-celebrara-40-anos-de-historia-con-un-concierto-que-busca-impulsar-la-escena-musical-ayacuchana/">Chapla Rock celebrará 40 años de historia con un concierto que busca impulsar la escena musical ayacuchana</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p>Cuatro décadas después de su primera edición, <a href="https://www.facebook.com/reel/1032472686553506">Chapla Rock</a> volverá a reunir a músicos y seguidores del rock ayacuchano en un concierto conmemorativo que busca recuperar su historia e impulsar a las nuevas generaciones de bandas locales. El evento se realizará el lunes 7 de diciembre en el Centro de Convenciones Arena Ayacucho, ubicado en la avenida Independencia N.° 502, frente a la compañía de bomberos.</p>
+<p>La primera edición se desarrolló el 7 de diciembre de 1986, en el Cine Teatro Municipal de Huamanga, con la participación de 13 agrupaciones que presentaron composiciones propias. En aquel contexto de violencia que atravesaba Ayacucho, el encuentro se convirtió en una expresión de resistencia cultural. Ahora, sus organizadores buscan recuperar ese espíritu y convertir Chapla Rock en un espacio permanente para la música regional.</p>
+<p><a href="https://www.facebook.com/reel/1766819567726536">Manuel Cavero, coordinador del proyecto</a>, y <em>Piero Parra, productor,</em> informaron que el concierto reunirá a bandas de rock, punk y otros géneros. Entre las agrupaciones anunciadas figura Eutanasia. Además, se rendirá un homenaje en vida a Los Siderals y Los Beltons por su aporte a la historia musical de Ayacucho.</p>
+<h3 style="text-align: center;"><strong><em>Concierto también formará parte de un documental</em></strong></h3>
+<p>La presentación será la escena final de un documental sobre los 40 años de Chapla Rock, cuyo estreno está previsto para fines de abril de 2027. La producción cuenta con la participación de Abril Visual Studio, de Jaime Pacheco.</p>
+<p>El proyecto también contempla iniciativas para fortalecer la industria musical local, como Chapla Records, un estudio de grabación; Chapla Ediciones, dedicado a publicar biografías y memorias de agrupaciones; Chapla Clothing, una propuesta de vestuario e identidad gráfica; y el Canal Oficial Chapla Rock, destinado a generar entrevistas y contenidos musicales.</p>
+<p>La jornada incluirá una zona dedicada a la chapla, pan tradicional ayacuchano, así como la participación de cervecerías artesanales y emprendimientos gastronómicos de la región.</p>
+<h3 style="text-align: center;"><em><strong>Concierto tendrá un componente solidario</strong></em></h3>
+<p><em>Los organizadores informaron que un porcentaje de lo recaudado será destinado al asilo, el puericultorio y un albergue de perritos. Asimismo, Seminare Perú donará 160 canastas navideñas para adultos mayores.</em></p>
+<p>Las entradas en preventa costarán S/ 40 para campo A y S/ 30 para campo B. El día del evento, los precios serán de S/ 50 y S/ 40, respectivamente. Los puntos de venta serán anunciados en las redes sociales oficiales de Chapla Rock.</p>
+<p>La organización convocó a empresas, marcas y ciudadanía a respaldar esta iniciativa cultural, que busca mantener viva la memoria musical de Ayacucho y generar nuevas oportunidades para sus artistas.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<table class="lt-social">
+<caption>Jornada – Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/chapla-rock-celebrara-40-anos-de-historia-con-un-concierto-que-busca-impulsar-la-escena-musical-ayacuchana/">Chapla Rock celebrará 40 años de historia con un concierto que busca impulsar la escena musical ayacuchana</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/11/30/30-11-Chapla-Rock-celebrara-40-anos-de-historia-con-un-concierto-que-busca-impulsar-la-escena-musical-ayacuchana.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Ayacucho proyecta forestar 200 hectáreas con queñual, colle y pino en diciembre</title>
+		<link>https://jornada.com.pe/ayacucho-proyecta-forestar-200-hectareas-con-quenual-colle-y-pino-en-diciembre/</link>
+		
+		<dc:creator><![CDATA[Iyari Gomez Castro]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 22:47:23 +0000</pubDate>
+				<category><![CDATA[REGIONAL]]></category>
+		<category><![CDATA[Alcamenca]]></category>
+		<category><![CDATA[Cambio climático]]></category>
+		<category><![CDATA[colle]]></category>
+		<category><![CDATA[forestación en Ayacucho]]></category>
+		<category><![CDATA[Pescs]]></category>
+		<category><![CDATA[pino]]></category>
+		<category><![CDATA[plantaciones forestales]]></category>
+		<category><![CDATA[Proyecto Especial Sierra Centro Sur]]></category>
+		<category><![CDATA[queñual]]></category>
+		<category><![CDATA[reforestación]]></category>
+		<category><![CDATA[Saurama]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107204</guid>
+
+					<description><![CDATA[<p>El Proyecto Especial Sierra Centro Sur prevé instalar 200 hectáreas de queñual, colle y pino en dos distritos de Ayacucho durante diciembre</p>
+<p>The post <a href="https://jornada.com.pe/ayacucho-proyecta-forestar-200-hectareas-con-quenual-colle-y-pino-en-diciembre/">Ayacucho proyecta forestar 200 hectáreas con queñual, colle y pino en diciembre</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">La campaña contempla intervenciones en dos distritos de la región. El Proyecto Especial Sierra Centro Sur (<a href="https://jornada.com.pe/pescss-incumple-registro-de-ordenes-de-compra-y-servicios-en-el-seace/">Pescs</a>) prevé instalar plantaciones forestales con tres especies y estima que los resultados de los nuevos bosques se observarán dentro de 10 a 15 años.</p>
+<p>Alrededor de 200 hectáreas de plantaciones forestales contempla la campaña anunciada por el Proyecto Especial Sierra Centro Sur (Pescs) para diciembre en Ayacucho. La intervención incluye especies como queñual, colle y pino, y se desarrollará en los distritos de Saurama y Alcamenca, según la información proporcionada por un representante de la institución.</p>
+<p>Las jornadas están programadas desde los primeros días de diciembre hasta el día 20. Además de Ayacucho, el proyecto contempla actividades similares en Huancavelica y Apurímac.</p>
+<p>El representante explicó que estas campañas buscan dar a conocer los proyectos forestales que la institución ejecuta en distintos distritos y promover la participación de la población en actividades de forestación.</p>
+<p><strong>Los resultados se verán dentro de 10 a 15 años</strong></p>
+<p>Uno de los aspectos señalados durante la entrevista es el tiempo que necesitarán las plantaciones para convertirse en bosques. El representante indicó que los resultados de las nuevas plantaciones se observarán dentro de 10 a 15 años. También mencionó que existen experiencias anteriores en otros distritos donde ya se establecieron bosques mediante proyectos forestales.</p>
+<p>Asimismo, señaló que la institución coordinó con alcaldes y otras autoridades con dos años de anticipación para impulsar proyectos de reforestación y sistemas de riego. Según explicó, estas gestiones permitieron que actualmente se ejecuten intervenciones en campo.</p>
+<p><strong>La forestación frente a los problemas ambientales</strong></p>
+<p>La campaña se desarrolla en un contexto nacional marcado por la pérdida de cobertura forestal. De acuerdo con el Ministerio del Ambiente, Perú registró la pérdida de 150 602 hectáreas de bosque húmedo amazónico durante 2024, frente a las 132 210 hectáreas reportadas en 2023.</p>
+<p>Respecto a los escenarios de lluvias intensas y déficit hídrico previstos para Ayacucho, el representante manifestó que los plantones aprovecharán las precipitaciones y que no requieren riego continuo como los cultivos agrícolas.</p>
+<p>También señaló que la forestación busca contribuir a la conservación de los suelos y las fuentes de agua, así como generar cobertura vegetal frente a los efectos del cambio climático.</p>
+<p>Finalmente, hizo un llamado a la población y a las instituciones educativas para participar en las campañas y cuidar los plantones después de su instalación.</p>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/ayacucho-proyecta-forestar-200-hectareas-con-quenual-colle-y-pino-en-diciembre/">Ayacucho proyecta forestar 200 hectáreas con queñual, colle y pino en diciembre</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/11/30/30-11-Ayacucho-proyecta-forestar-200-hectareas-con-quenual-colle-y-pino-en-diciembre.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>¿Nuevo pacto mafioso? Congreso quiere ampliar el REINFO hasta el 2030 (Informe)</title>
+		<link>https://jornada.com.pe/nuevo-pacto-mafioso-congreso-quiere-ampliar-el-reinfo-hasta-el-2030-informe/</link>
+		
+		<dc:creator><![CDATA[Redacción &#124; Jornada]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 22:46:38 +0000</pubDate>
+				<category><![CDATA[NACIONAL]]></category>
+		<category><![CDATA[POLÍTICA]]></category>
+		<category><![CDATA[Congreso]]></category>
+		<category><![CDATA[pacto mafioso]]></category>
+		<category><![CDATA[Proyectos]]></category>
+		<category><![CDATA[Reinfo]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107211</guid>
+
+					<description><![CDATA[<p>Escribe: Roy Ayala Huaman De izquierda a derecha, todos quieren lo mismo: ampliación del Registro Integral de Formalización Minera (REINFO), así en el Congreso, la Comisión de Energía y Minas y parlamentarios de distintas bancadas impulsan un predictamen de la Ley MAPE y proyectos individuales para ampliar el Registro Integral de Formalización Minera (REINFO) hasta [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/nuevo-pacto-mafioso-congreso-quiere-ampliar-el-reinfo-hasta-el-2030-informe/">¿Nuevo pacto mafioso? Congreso quiere ampliar el REINFO hasta el 2030 (Informe)</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<h6 style="text-align: right;"><em><strong>Escribe: Roy Ayala Huaman</strong></em></h6>
+<p>De izquierda a derecha, todos quieren lo mismo: ampliación del Registro Integral de Formalización Minera (REINFO), así en el Congreso, la Comisión de Energía y Minas y parlamentarios de distintas bancadas impulsan un predictamen de la Ley MAPE y proyectos individuales para ampliar el Registro Integral de Formalización Minera <strong>(REINFO)</strong> hasta el 2028, e incluso 2030, bajo el argumento de evitar un <strong>vacío legal</strong> y culminar un censo pendiente antes de aplicar un régimen permanente.</p>
+<p>La Comisión de Energía y Minas, presidida por <strong>Juntos por el Perú</strong>, elaboró un <a href="https://x.com/martinhidalgo/status/2127391915897163798">predictamen favorable</a> sobre los proyectos <a href="https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/520"><strong>520</strong></a><strong>, </strong><a href="https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/608"><strong>608</strong></a><strong>, </strong><a href="https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/929"><strong>929</strong></a><strong> y </strong><a href="https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/933"><strong>933</strong></a> que propone ampliar el REINFO hasta el <strong>31 de diciembre de 2028</strong>, el cual, en el artículo 19.1 del texto ordena; «<em>Prorrógase la vigencia del Proceso de Formalización Minera Integral y del REINFO (&#8230;) hasta el 31 de diciembre de 2028, bajo las reglas del presente título</em>«.</p>
+<p>Según el predictamen, la medida beneficiará a quienes mantengan su inscripción vigente o suspendida al <strong>31 de diciembre de 2026</strong>, e incluso permite reincorporaciones y una <strong>ampliación excepcional </strong>de seis meses por fuerza mayor; además, el artículo 19.4 establece que si la ley se publica después del 31 de diciembre de este año, surtirá efecto desde el 1 de enero de 2027 restituyendo las inscripciones sin trámite alguno.</p>
+<h4 style="text-align: center;"><strong>¿Cómo es la jugada?</strong></h4>
+<p>Ante el inminente debate de al menos tres proyectos sobre la Ley MAPE y el REINFO este martes <strong>1 de diciembre</strong> en la Comisión de Energía y Minas, el diputado <a href="https://x.com/canalN_/status/2127421153253982252">Raúl Camargo condicionó</a> (OBRAS) el cierre del registro a la aprobación de la nueva norma.</p>
+<p>«<em>Si sale la Ley MAPE antes, entonces automáticamente se extingue el REINFO. </em><em>Pero si es que no sale la Ley MAPE, entonces necesariamente tenemos que continuar con el REINFO</em>«, advirtió este 30 de noviembre en Canal N, recordando que la legislatura cierra el <strong>15 de diciembre</strong> y el plazo actual caduca el 31 de diciembre.</p>
+<p>Camargo culpó al Poder Ejecutivo por el fracaso de la última prórroga, denunciando que «<em>nada más se han formalizado cuatro o cinco de los 31 mil</em>» mineros inscritos en el padrón; además, justificó que la nueva ley no saldrá en dos meses porque, tras más de 40 días y seis audiencias en costa, sierra y selva escuchando a pallaqueros y mineros informales, aún falta levantar un inventario real sobre cuántos operadores existen y en qué regiones trabajan.</p>
+<h4 style="text-align: center;"><strong>¿Qué quiere el fujimorismo?</strong></h4>
+<p>El diputado de Fuerza Popular, <a href="https://x.com/canalN_/status/2127436444117430299">César Revilla</a>, calificó este 30 de noviembre, como «irresponsable» el predictamen de la <a href="https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/608">Comisión de Energía y Minas</a> que amplía el Reinfo hasta el 2028 con opción de seis meses extra.</p>
+<p>«<em>Es irresponsable, lo que tenía la ley MAPE es poner <strong>reglas claras</strong> para el reingreso al sistema formal (&#8230;); en este tema de abrirlo solo [ampliar el reinfo] y aperturarlo para que vaya hasta el 2028 y después poder seguir prorrogando, lo que hace es seguir manteniendo la incertidumbre</em>«, declaró en Canal N, vinculando la falta de control sobre el oro con asaltos como el ocurrido recientemente en la Costa Verde.</p>
+<p>Revilla acusó directamente a Juntos por el Perú de fomentar el crimen organizado mediante un dictamen apresurado que permite reincorporar a operadores excluidos; «<em>Es lo más irresponsable que pueda haber, que empieces a revivir muertos, personas que nunca se han formalizado porque no tenían las condiciones adecuadas y estaban claramente en ilegalidad, que ahora puedan regresar</em>«.</p>
+<p>Finalmente, advirtió que los plazos parlamentarios resultan «<em>muy, muy complicados</em>» para aprobar una reforma seria antes del cierre legislativo.</p>
+<h4 style="text-align: center;"><strong>¿Qué quiere Juntos Por el Perú?</strong></h4>
+<p>El diputado de Juntos por el Perú, Marlon Aguirre, confirmó el pasado 24 de noviembre que, toda su bancada respaldó extender el Registro Integral de Formalización Minera (REINFO), dejando relegada la discusión de la Ley MAPE a pocos días de cerrar la legislatura el <strong>15 de diciembre.</strong></p>
+<p>«<em>Ha sido una propuesta de bancada que hemos firmado todos los integrantes de JP, que ha sido una ampliación en el tema de una formalización (&#8230;); sobre la Ley MAPE no se ha nombrado nada</em>«, <a href="https://x.com/canalN_/status/2125260590096548186">declaró en Canal N</a>, admitiendo además que el proceso fracasó entre 2025 y 2026 y que el debate lleva 35 días estancado en la Comisión de Energía y Minas presidida por su colega Yenifer Paredes.</p>
+<h4 style="text-align: center;"><strong>¿Qué posición tiene Buen Gobierno?</strong></h4>
+<p>Durante su participación en CADE 2026 este noviembre, el presidente de la Cámara de Diputados, Oscar Reto (Buen Gobierno), <a href="https://x.com/Shebas07/status/2125393304795627787">fue pifiado por empresarios</a> tras evitar pronunciarse contra una eventual ampliación del Reinfo más allá del 31 de diciembre y sobre la Ley MAPE.</p>
+<p>«<em>Mire señor, yo como presidente, me van a decir sí, la posición cómoda, claro, pero es la que me toca, ser presidente y ser imparcial en estos aspectos, no puedo yo ir para un lado o para el otro</em>«, justificó alegando desconocer si dirigentes de Confederación Nacional de Pequeña Minería y Minería Artesanal del Perú (Confemin) buscan volver permanente el Reinfo y aseguró que, aunque debe haber trazabilidad sobre explosivos y mercurio, no puede intervenir en los dictámenes de la Comisión de Energía y Minas.</p>
+<h4 style="text-align: center;"><strong>¿Por qué la ley MAPE no es buena idea?</strong></h4>
+<p>Según Cooperacción el proyecto de ley MAPE presentado por el Ejecutivo en octubre de 2026 <a href="https://cooperaccion.org.pe/boletines/boletin-actualidad-minera-del-peru-octubre-2026-no-328/">difícilmente resolverá la informalidad</a> y la ilegalidad porque no aborda el acaparamiento de concesiones ni las distintas realidades regionales, al igual que ocurrió en 2024 cuando el exministro Rómulo Mucho renunció tras ser interpelado por su propuesta.</p>
+<p>Además, el régimen de consolidación del REINFO genera críticas opuestas, mientras unos lo ven como una prórroga encubierta, la Confemin lo considera insuficiente y su aprobación antes de fin de legislatura luce cuesta arriba.</p>
+<p>La misma organización revela que, más de <strong>10 millones</strong> de peruanos en riesgo por metales pesados podrían quedar <strong>sin atención</strong> tras vencer en diciembre de 2026 el Plan Especial Multisectorial (creado en 2021), pese al compromiso asumido en abril de 2026 por la PCM y a que en 2025 se destinaron poco más de S/ 20 millones (unos S/ 2 por persona al año).</p>
+<p>Sin un registro nacional de afectados ni norma que prorrogue el plan, las familias y mujeres que asumen el cuidado crónico enfrentan el abandono estatal justo cuando la exposición tóxica exige respuestas urgentes.</p>
+<h4 style="text-align: center;"><strong>¿Qué proyectos de Ley amplían el Reinfo?</strong></h4>
+<p>Las iniciativas individuales en el Parlamento buscan alargar aún más la transitoriedad sin importar diferencias ideológicas; así el proyecto más extremo es el <a href="https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/786">PL 786-2026</a>, del legislador Jesús Pérez Alccahuamán (Juntos por el Perú), que pretende extender el REINFO hasta el <strong>31 de diciembre de 2030</strong> o hasta que rija la nueva Ley MAPE.</p>
+<p>En esa misma línea de prórrogas, la congresista Amalia Palomino Pacheco (Juntos por el Perú) presentó el <a href="https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/930">PL 930-2026</a> para ampliar el registro hasta el <strong>31 de diciembre de 2029</strong>, pidiendo simplificar trámites y dar asistencia técnica.</p>
+<p>Por su parte, Analí Márquez (Juntos por el Perú) impulsó el <a href="https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/744">PL 744-2026</a> para llegar al <strong>31 de diciembre de 2028</strong> vinculando el cierre a un censo minero, iniciativa a la que se adhirió Raúl Camargo (OBRAS) tras retirar su <a href="https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/692">PL 692-2026</a>.</p>
+<h4 style="text-align: center;"><strong>¿Pelea por regular la minería informa?</strong></h4>
+<p>Estas propuestas parlamentarias chocan con el planteamiento original del Poder Ejecutivo en el <a href="https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/608">PL 608-2026</a>, que buscaba crear un marco permanente para la pequeña minería y minería artesanal (MAPE) y cerrar la transición el 30 de junio de 2028; así el Ejecutivo propuso crear el organismo FORMAPE y reforzar la trazabilidad del mineral para frenar el ingreso de oro ilícito y dejar atrás las prórrogas interminables.</p>
+<p>De esta manera, mientras el Gobierno planteaba poner fin al registro transitorio, el Congreso vuelve a abrir la puerta para postergar por años la fiscalización definitiva de la minería informal; por otro lado, aunque el predictamen asegura que la protección legal no será ilimitada y dependerá de un censo, la sucesión de plazos <strong>hasta 2028 o 2030</strong> amenaza con perpetuar la informalidad bajo el amparo estatal.</p>
+<table class="lt-social">
+<caption>Jornada – Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/nuevo-pacto-mafioso-congreso-quiere-ampliar-el-reinfo-hasta-el-2030-informe/">¿Nuevo pacto mafioso? Congreso quiere ampliar el REINFO hasta el 2030 (Informe)</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/11/30/30-11-Nuevo-pacto-mafioso-Congreso-quiere-ampliar-el-REINFO-hasta-el-2030.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Ajedrecista ayacuchana de 10 años representará al Perú en el Sudamericano de Chile</title>
+		<link>https://jornada.com.pe/ajedrecista-ayacuchana-de-10-anos-representara-al-peru-en-el-sudamericano-de-chile/</link>
+		
+		<dc:creator><![CDATA[Sharay Anaya]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 22:40:12 +0000</pubDate>
+				<category><![CDATA[DEPORTES]]></category>
+		<category><![CDATA[ajedrecista]]></category>
+		<category><![CDATA[ajedrecista ayacuchana]]></category>
+		<category><![CDATA[Chile]]></category>
+		<category><![CDATA[competencia internacional]]></category>
+		<category><![CDATA[sudamericano]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107207</guid>
+
+					<description><![CDATA[<p>La joven ajedrecista ayacuchana Valeria Flores, de apenas 10 años, representará al Perú en el XXII Festival Sudamericano de Ajedrez de la Juventud 2026, que se realizará del 2 al 9 de diciembre en Chile. La competencia reunirá a más de 500 deportistas de 10 países. Para apoyar su participación, se organizó una jornada de [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/ajedrecista-ayacuchana-de-10-anos-representara-al-peru-en-el-sudamericano-de-chile/">Ajedrecista ayacuchana de 10 años representará al Perú en el Sudamericano de Chile</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p><strong>La joven ajedrecista ayacuchana Valeria Flores, de apenas 10 años,</strong> representará al Perú en el XXII Festival Sudamericano de Ajedrez de la Juventud 2026, que se realizará <strong>del 2 al 9 de diciembre en Chile.</strong> La competencia reunirá a más de 500 deportistas de 10 países.</p>
+<p>Para apoyar su participación, se organizó una jornada de recaudación de fondos en el colegio Leonardo Da Vinci, con el objetivo de cubrir parte de los gastos que implica su viaje y competencia internacional.</p>
+<p>Según destacó su entrenador, Valeria ha sido campeona regional en varias oportunidades y figura entre las diez mejores ajedrecistas de su categoría a nivel nacional. La deportista expresó su emoción por representar al país y aseguró que continúa preparándose para afrontar este importante desafío.</p>
+<p>Su entrenador hizo un llamado a instituciones, empresas y ciudadanía para colaborar económicamente y evitar que las dificultades financieras limiten su desarrollo deportivo.</p>
+<p>Valeria busca llevar el talento ayacuchano al escenario sudamericano. Quienes deseen apoyarla pueden sumarse a la campaña de colaboración para hacer posible su participación en Chile.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<table class="lt-social">
+<caption>Jornada – Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/ajedrecista-ayacuchana-de-10-anos-representara-al-peru-en-el-sudamericano-de-chile/">Ajedrecista ayacuchana de 10 años representará al Perú en el Sudamericano de Chile</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/11/30/30-11-Ajedrecista-ayacuchana-de-10-anos-representara-al-Peru-en-el-Sudamericano-de-Chile.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Arango redujo el presupuesto de la MPH y no cumplió sus promesas</title>
+		<link>https://jornada.com.pe/arango-redujo-el-presupuesto-de-la-mph-y-no-cumplio-sus-promesas/</link>
+		
+		<dc:creator><![CDATA[Redacción &#124; Jornada]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 22:33:45 +0000</pubDate>
+				<category><![CDATA[LOCAL]]></category>
+		<category><![CDATA[TEMA DEL DÍA]]></category>
+		<category><![CDATA[#Huamanga]]></category>
+		<category><![CDATA[#Presupuesto]]></category>
+		<category><![CDATA[Arango]]></category>
+		<category><![CDATA[promesas]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107201</guid>
+
+					<description><![CDATA[<p>La gestión del alcalde de la Municipalidad Provincial de Huamanga, Juan Carlos Arango Claudio, redujo el presupuesto institucional en los últimos cuatro años. Según información de Consulta Amigable del Ministerio de Economía y Finanzas (MEF), la autoridad provincial inició su gestión en el 2023, con un PIA (presupuesto inicial de apertura) de 78 millones 418 mil [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/arango-redujo-el-presupuesto-de-la-mph-y-no-cumplio-sus-promesas/">Arango redujo el presupuesto de la MPH y no cumplió sus promesas</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p>La gestión del alcalde de la Municipalidad Provincial de Huamanga, Juan Carlos Arango Claudio, redujo el presupuesto institucional en los últimos cuatro años. Según información de Consulta Amigable del Ministerio de Economía y Finanzas (MEF), la autoridad provincial inició su gestión en el 2023, con un PIA (presupuesto inicial de apertura) de 78 millones 418 mil soles y un PIM (presupuesto inicial modificado) de 112 millones 480 mil soles. Sin embargo, para el 2026 el PIM asignado fue de 111 millones 168 mil soles, es decir 1. 3 millones de soles, menos que al inicio de la gestión municipal.</p>
+<p>A pesar de esta situación, Arango Claudio aseguró en su última audiencia pública de rendición de cuentas, fue la gestión que ‘más obras ejecutó en la historia de la provincia de Huamanga’. En estos años, el presupuesto destinado para la ejecución de proyectos de inversión pública fue de 129 millones 457 mil soles y para gastos de actividad (pagos institucionales) más de 241 millones 468 mil soles.</p>
+<h4 style="text-align: center;"><strong>COMPROMISOS DE CAMPAÑA.</strong></h4>
+<p>Durante campaña electoral, el 2022, Juan Carlos Arango Claudio propuso la construcción del puente Bicentenario, reubicación del relleno sanitario de Uchuypampa, reflotar e implementar las juntas vecinales y la Unidad de Serenazgo, construcción de mercados modelos, recuperar el ordenamiento de espacios públicos, agenda turística local, entre otros.</p>
+<p>Estos compromisos, solo fueron propuestas y no se lograron a concretizar en estos 4 años. En el tema de ordenamiento y seguridad se ha reducido el presupuesto en los últimos años, pasando de más de 4 millones de soles (en el 2023), 3 millones (2024), 1.3 millones (2025) y 274 mil 632 soles para el 2026. Mientras que, en el sector de turismo, la inversión financiera solo fue de 733 mil soles, educación el presupuesto solo llegó a poco más de 278 mil soles.</p>
+<p>La actual gestión prioriza obras de transporte con la construcción de pistas y veredas, ninguna que sea considerada una obra emblemática, con una inversión de más de 23 millones de soles. Ante ello, Arango Claudio justificó la falta de proyectos de inversión pública, asegurando que la gestión de Yuri Gutierrez, dejó una cartera de 80 proyectos inviables.</p>
+<blockquote class="td_pull_quote td_pull_center"><p>“Heredé más de 80 fichas técnicas inservibles, ninguna se ha concretizado en expediente técnico. Muchos de estos fueron utilizados como ‘caja chica’ para gastos de x situaciones. Pero nosotros hemos reformulado los estudios y expedientes, por eso se han hecho realidad todas las obras, como muros de contención”, precisó.</p></blockquote>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<table class="lt-social">
+<caption> </caption>
+<p>Jornada – Redes sociales</p>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="328px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+<tbody>
+<tr>
+<td></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/arango-redujo-el-presupuesto-de-la-mph-y-no-cumplio-sus-promesas/">Arango redujo el presupuesto de la MPH y no cumplió sus promesas</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/11/30/30-11-Arango-redujo-el-presupuesto-de-la-MPH-y-no-cumplio-sus-promesas.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Estudiantes de la Unsch exigen garantías para denunciar el acoso sexual sin temor a represalias</title>
+		<link>https://jornada.com.pe/estudiantes-de-la-unsch-exigen-garantias-para-denunciar-el-acoso-sexual-sin-temor-a-represalias/</link>
+		
+		<dc:creator><![CDATA[Iyari Gomez Castro]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 22:29:11 +0000</pubDate>
+				<category><![CDATA[LOCAL]]></category>
+		<category><![CDATA[#Unsch]]></category>
+		<category><![CDATA[acoso sexual]]></category>
+		<category><![CDATA[Ayacucho]]></category>
+		<category><![CDATA[denuncias universitarias]]></category>
+		<category><![CDATA[estudiantes universitarios]]></category>
+		<category><![CDATA[Hostigamiento Sexual.]]></category>
+		<category><![CDATA[Lady Gómez Rodríguez]]></category>
+		<category><![CDATA[protocolos de atención]]></category>
+		<category><![CDATA[Universidad Nacional San Cristóbal de Huamanga]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107194</guid>
+
+					<description><![CDATA[<p>Estudiantes de la Unsch piden denuncias confidenciales, capacitación y garantías para evitar represalias tras los resultados del estudio sobre acoso sexual</p>
+<p>The post <a href="https://jornada.com.pe/estudiantes-de-la-unsch-exigen-garantias-para-denunciar-el-acoso-sexual-sin-temor-a-represalias/">Estudiantes de la Unsch exigen garantías para denunciar el acoso sexual sin temor a represalias</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">Tras la presentación de un estudio sobre acoso y hostigamiento sexual en la Universidad Nacional de San Cristóbal de Huamanga (<a href="https://jornada.com.pe/karatecas-de-la-unsch-obtienen-oros-y-tercer-lugar-en-andahuaylas/">Unsch</a>), representantes estudiantiles pidieron a las autoridades universitarias fortalecer los mecanismos de denuncia, garantizar la confidencialidad de las víctimas y desarrollar capacitaciones para que los alumnos conozcan dónde y cómo reportar estos casos.</p>
+<p>Leydi Gómez Rodríguez, dirigente estudiantil de la Escuela Profesional de Trabajo Social, señaló que uno de los principales problemas identificados es el desconocimiento de las rutas de atención. Según los resultados de la investigación, el 82 % de las estudiantes mujeres y el 70 % de los varones encuestados no conoce los mecanismos o protocolos que pueden utilizar para denunciar situaciones de acoso y hostigamiento sexual.</p>
+<p>La representante estudiantil manifestó que el silencio de las víctimas puede estar relacionado con el temor a no ser creídas, sufrir revictimización o enfrentar posibles represalias académicas. Entre sus preocupaciones mencionó que algunos estudiantes podrían evitar denunciar por miedo a que los docentes involucrados afecten sus calificaciones.</p>
+<p>«Muchas veces está en papeles nada más, mas no vemos las acciones que se nos da», expresó Gómez Rodríguez al referirse a los mecanismos institucionales de atención.</p>
+<p>Ante este escenario, planteó que la universidad impulse jornadas de sensibilización dirigidas no solo a estudiantes, sino también a docentes, trabajadores administrativos y tutores. Consideró que estos espacios permitirían informar sobre los derechos de los universitarios y los procedimientos disponibles para comunicar situaciones de hostigamiento.</p>
+<p>Asimismo, pidió que las autoridades habiliten espacios confidenciales para recibir denuncias y eviten que las víctimas atraviesen procesos de revictimización. También señaló que los estudiantes deben acompañar a quienes enfrenten estas situaciones y orientarlos para que puedan acceder a los canales institucionales de atención.</p>
+<p><strong>Los resultados del estudio</strong></p>
+<p>La investigación recopiló 328 encuestas voluntarias y anónimas en siete facultades de la UNSCH, entre mayo y la primera quincena de agosto de 2026. Además del desconocimiento de los protocolos, identificó testimonios sobre presuntas situaciones de hostigamiento sexual relacionadas con el ejercicio de autoridad académica.</p>
+<p>El problema también forma parte de la agenda nacional. La Superintendencia Nacional de Educación Superior Universitaria (Sunedu) informó que, entre 2020 y 2024, recibió 108 denuncias relacionadas con hostigamiento sexual en universidades públicas y privadas, según su Plan de Supervisión 2025.</p>
+<p>La Ley N.° 27942, Ley de Prevención y Sanción del Hostigamiento Sexual, establece disposiciones para prevenir, investigar y sancionar estas conductas.</p>
+<p>Tras la presentación de los resultados, el pedido de la representación estudiantil se centra en que los mecanismos de atención no se limiten a su existencia formal, sino que sean conocidos y accesibles para quienes necesiten utilizarlos.</p>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/estudiantes-de-la-unsch-exigen-garantias-para-denunciar-el-acoso-sexual-sin-temor-a-represalias/">Estudiantes de la Unsch exigen garantías para denunciar el acoso sexual sin temor a represalias</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/11/30/30-11-Estudiantes-de-la-Unsch-exigen-garantias-para-denunciar-el-acoso-sexual-sin-temor-a-represalias.webp" medium="image"></media:content>
+	</item>
+	</channel>
+</rss>

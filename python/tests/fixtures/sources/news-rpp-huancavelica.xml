@@ -6,7 +6,7 @@
   <description><![CDATA[ RPP Noticias tiene las &uacute;ltimas noticias sobre pol&iacute;tica, futbol y far&aacute;ndula nacional e internacional. Ediciones regionales y de todo el Peru ]]></description>
   <language>es</language>
   <copyright>RPP NOTICIAS</copyright>
-  <lastBuildDate>Tue, 20 Oct 2026 20:25:25 -0500</lastBuildDate>
+  <lastBuildDate>Mon, 30 Nov 2026 21:46:36 -0500</lastBuildDate>
   <ttl>15</ttl>
 
     <image>
@@ -15,6 +15,28 @@
   		<link>https://rpp.pe</link>
     </image>
 
+           <item>
+        <title><![CDATA[Huancavelica: granizadas afectan cultivos en el distrito de Seclla en Angaraes]]></title>
+        <description><![CDATA[Las intensas<strong> granizadas</strong> afectaron cultivos de maíz y haba, importantes para la economía local.]]></description>
+        <pubDate>Thu, 26 Nov 2026 17:03:13 -0500</pubDate>
+        <link>https://rpp.pe/peru/huancavelica/huancavelica-granizadas-afectan-cultivos-en-el-distrito-de-seclla-en-angaraes-noticia-1720024</link>
+        <guid>1720024</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/26/140214_1933434.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Huancavelica, Distrito de Seclla, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Huancavelica: tres policías murieron tras el despiste y vuelco de un patrullero a un abismo en Tayacaja]]></title>
+        <description><![CDATA[Los agentes de la <strong>comisaría rural de Tintay Puncu</strong> se dirigían en comisión de servicio hacia <a data-mce-href="https://rpp.pe/peru/junin/junin-dos-sismos-remecieron-la-region-esta-madrugada-noticia-1717366" href="https://rpp.pe/peru/junin/junin-dos-sismos-remecieron-la-region-esta-madrugada-noticia-1717366">Huancayo </a>para abastecerse de combustible cuando el vehículo policial se despistó en el sector de <strong>Pamuri</strong>. Un cuarto suboficial sobrevivió al accidente y permanece internado en el <strong>Hospital de Pampas</strong>.<!----><!----><!---->]]></description>
+        <pubDate>Tue, 24 Nov 2026 13:04:33 -0500</pubDate>
+        <link>https://rpp.pe/peru/huancavelica/huancavelica-tres-policias-murieron-tras-el-despiste-y-vuelco-de-un-patrullero-a-un-abismo-en-tayacaja-noticia-1719499</link>
+        <guid>1719499</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/24/ancavelica-2026-11-24-12-44-32-32155-1932538mp4_1932539.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Huancavelica, Noticias Última Hora]]></media:keywords>
+      </item>
            <item>
         <title><![CDATA[Huancavelica: adulto mayor que se quemó por intentar apagar un incendio forestal requiere traslado urgente a Lima]]></title>
         <description><![CDATA[Rotafono de RPP | Sabino Sullcaray, de 76 años tiene el 70% de su cuerpo con quemaduras a causa del <a data-mce-href="https://rpp.pe/noticias/incendio-forestal" href="https://rpp.pe/noticias/incendio-forestal" target="_blank" rel="noopener">incendio forestal</a> y se encuentra en UCI del <strong>Hospital Departamental de Huancavelica</strong>.]]></description>
@@ -542,28 +564,6 @@
         <media:content url="https://f.rpp-noticias.io/2025/03/02/511051_1712317.jpg?imgdimension=look" type="image/jpeg">
         <media:description/></media:content>
         <media:keywords><![CDATA[ Huancavelica, Lluvias, Noticias Última Hora]]></media:keywords>
-      </item>
-           <item>
-        <title><![CDATA[Huancavelica: intensas lluvias y densas neblinas causaron filtración de techos en establecimientos de salud de Huaytará]]></title>
-        <description><![CDATA[Los <a data-mce-href="https://rpp.pe/noticias/centros-de-salud" href="https://rpp.pe/noticias/centros-de-salud" target="_blank" rel="noopener">establecimientos de salud</a> afectados pertenecen a las localidades de Córdova, San Miguel de Curis, San Luis de Corerac de Santiago de Chocorvos y Santa Rosa de Tambo Ayavi.]]></description>
-        <pubDate>Mon, 17 Feb 2025 12:22:53 -0500</pubDate>
-        <link>https://rpp.pe/peru/huancavelica/huancavelica-intensas-lluvias-y-densas-neblinas-causaron-filtracion-de-techos-en-establecimientos-de-salud-de-huaytara-noticia-1616684</link>
-        <guid>1616684</guid>
-        <dc:type>Artículo</dc:type>
-        <media:content url="https://f.rpp-noticias.io/2025/02/17/25-02-17-11-53-43-11537-1706626mp4_1706627.jpg?imgdimension=look" type="image/jpeg">
-        <media:description/></media:content>
-        <media:keywords><![CDATA[ Huancavelica, Huaytará, Centros de salud, Lluvias, Neblinas, Noticias Última Hora]]></media:keywords>
-      </item>
-           <item>
-        <title><![CDATA[Huancavelica: alcalde distrital pide la declaratoria de emergencia en carretera afectada por huaicos]]></title>
-        <description><![CDATA[El alcalde distrital de <strong>Villa de Arma</strong> informó que ocho distritos se encuentran en riesgo de quedar aislados por los huaicos que interrumpen el tránsito en la carretera Chincha - Villa de Arma - Huancavelica.]]></description>
-        <pubDate>Fri, 14 Feb 2025 23:17:55 -0500</pubDate>
-        <link>https://rpp.pe/peru/actualidad/huancavelica-ocho-distritos-en-riesgo-de-quedar-aislados-por-huaicos-que-interrumpen-el-transito-en-carretera-noticia-1616409</link>
-        <guid>1616409</guid>
-        <dc:type>Artículo</dc:type>
-        <media:content url="https://f.rpp-noticias.io/2025/02/14/582858_1705918.jpg?imgdimension=look" type="image/jpeg">
-        <media:description/></media:content>
-        <media:keywords><![CDATA[ lluvias, Noticias Última Hora]]></media:keywords>
       </item>
      </channel>
 </rss>

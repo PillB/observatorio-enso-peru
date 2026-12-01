@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Cutivalú Piura</title>
+	<atom:link href="https://www.cutivalu.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.cutivalu.pe/</link>
+	<description>Somos más que radio</description>
+	<lastBuildDate>Mon, 30 Nov 2026 17:52:56 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://www.cutivalu.pe/wp-content/uploads/2017/10/cropped-favicon-32x32.png</url>
+	<title>Cutivalú Piura</title>
+	<link>https://www.cutivalu.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Paralizan obra millonaria de la carretera Cruceta &#8211; Puente San Francisco y agricultores exigen su reinicio de manera urgente</title>
+		<link>https://www.cutivalu.pe/paralizan-obra-millonaria-de-la-carretera-cruceta-puente-san-francisco-y-agricultores-exigen-su-reinicio-de-manera-urgente/</link>
+		
+		<dc:creator><![CDATA[Gabriela Campos]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 17:52:55 +0000</pubDate>
+				<category><![CDATA[Featured]]></category>
+		<category><![CDATA[Piura]]></category>
+		<category><![CDATA[Región]]></category>
+		<category><![CDATA[Agricultores]]></category>
+		<category><![CDATA[CARRETERA CRUCETA]]></category>
+		<category><![CDATA[OBRA MILLONARIA]]></category>
+		<category><![CDATA[PUENTE SAN FRANCISCO]]></category>
+		<category><![CDATA[REINICIO DE LA OBRA]]></category>
+		<guid isPermaLink="false">https://www.cutivalu.pe/?p=195380</guid>
+
+					<description><![CDATA[<p>Agricultores y pobladores del centro poblado Cruceta, en el distrito de Tambogrande, denunciaron la paralización de la construcción de la carretera Cruceta–Puente San Francisco, de cuatro kilómetros de extensión y valorizada en S/64 millones. Según los afectados, la empresa contratista Viviana SRL retiró su maquinaria el pasado 11 de octubre, dejando la vía intervenida y [&#8230;]</p>
+<p>La entrada <a href="https://www.cutivalu.pe/paralizan-obra-millonaria-de-la-carretera-cruceta-puente-san-francisco-y-agricultores-exigen-su-reinicio-de-manera-urgente/">Paralizan obra millonaria de la carretera Cruceta &#8211; Puente San Francisco y agricultores exigen su reinicio de manera urgente</a> se publicó primero en <a href="https://www.cutivalu.pe">Cutivalú Piura</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>
