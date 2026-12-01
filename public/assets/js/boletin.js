@@ -82,7 +82,7 @@ const lvChip = (rank, label) => html`<span class="lvl lvl-s lvl-${LV[rank]}">${l
 
 function counters(c, level) {
   const box = (r, n, t) => html`<button type="button" class="bol-count bc-${LV[r]}" data-level="${r}" aria-pressed="${String(level === r)}" ${n ? '' : 'disabled'}
-    aria-label="${n} ${n === 1 ? 'departamento' : 'departamentos'} ${LEVEL_WORD[r]}${n ? ': mostrar solo esos' : ''}"><strong>${n}</strong><span>${t}</span></button>`;
+    aria-label="${n} ${t}: ${n === 1 ? 'departamento' : 'departamentos'}${r === -1 ? ' sin avisos de El Niño' : ''}${n ? ', mostrar solo esos' : ''}"><strong>${n}</strong> <span>${t}</span></button>`;
   return html`<div class="bol-counts" role="group" aria-label="Departamentos por nivel (de 25). Toque uno para ver solo esos">
     ${box(3, c.rojo, 'en rojo')}${box(2, c.naranja, 'en naranja')}${box(1, c.amarillo, 'en amarillo')}${box(0, c.sinNivel, 'sin nivel')}${box(-1, c.verde, 'sin avisos')}</div>`;
 }
@@ -111,7 +111,7 @@ function tileMap(segs, sel, now, small = false) {
     const s = by[code];
     if (!s) return '';
     const soon = s.rank >= 0 && !s.now;
-    return html`<button type="button" class="bol-tile d-${LV[s.rank]}${soon ? ' soon' : ''}${segExpired(s, now) ? ' gone' : ''}${sel === code ? ' sel' : ''}" style="grid-row:${r + 1};grid-column:${c + 1}" data-dep="${code}" data-r="${r}" data-c="${c}" tabindex="${code === focus ? '0' : '-1'}" aria-pressed="${String(sel === code)}" aria-label="${s.name}: ${s.rank < 0 ? 'sin avisos' : `${s.label}, ${segWhen(s, now)}`}"><span>${ABBR[code]}</span>${soon ? html`<i aria-hidden="true">próx.</i>` : ''}</button>`;
+    return html`<button type="button" class="bol-tile d-${LV[s.rank]}${soon ? ' soon' : ''}${segExpired(s, now) ? ' gone' : ''}${sel === code ? ' sel' : ''}" style="grid-row:${r + 1};grid-column:${c + 1}" data-dep="${code}" data-r="${r}" data-c="${c}" tabindex="${code === focus ? '0' : '-1'}" aria-pressed="${String(sel === code)}" aria-label="${ABBR[code]}, ${s.name}: ${s.rank < 0 ? 'sin avisos' : `${s.label}, ${segWhen(s, now)}`}"><span>${ABBR[code]}</span>${soon ? html`<i aria-hidden="true">próx.</i>` : ''}</button>`;
   });
   return html`<div class="bol-tiles${small ? ' bol-tiles-s' : ''}" role="group" aria-label="Mosaico de departamentos del Perú, norte arriba y la costa a la izquierda. Use las flechas para moverse">${cells}</div>
     <p class="bol-compass small muted" aria-hidden="true">↑ norte · ← costa</p>`;

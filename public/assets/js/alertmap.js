@@ -449,8 +449,8 @@ function depRanking(alerts, f, limit = 10) {
   return html`<ol class="amap-rank">${rows.map(({ d, list, st }) => {
     const seg = (cls, n) => (n ? html`<span class="seg-${cls}" style="width:${(100 * n) / max}%"></span>` : '');
     const by3 = (r) => list.filter((a) => ACTIVE.has(a.phase) && rankOf(a) === r).length;
-    return html`<li><button type="button" class="rank-row${f.dep === d ? ' on' : ''}" data-dep="${d}" aria-pressed="${String(f.dep === d)}" aria-label="${depLabel(d, list)}">
-      <span class="rank-name">${DEP_NAMES[d]}</span><span class="rank-bar">${seg('r3', by3(3))}${seg('r2', by3(2))}${seg('r1', by3(1))}${seg('un', by3(0))}${seg('rep', list.filter((a) => !ACTIVE.has(a.phase)).length)}</span><span class="rank-n">${list.length}</span></button></li>`;
+    return html`<li><button type="button" class="rank-row${f.dep === d ? ' on' : ''}" data-dep="${d}" aria-pressed="${String(f.dep === d)}" aria-label="${DEP_NAMES[d]} ${list.length}: ${stateText(list)}">
+      <span class="rank-name">${DEP_NAMES[d]}</span> <span class="rank-bar">${seg('r3', by3(3))}${seg('r2', by3(2))}${seg('r1', by3(1))}${seg('un', by3(0))}${seg('rep', list.filter((a) => !ACTIVE.has(a.phase)).length)}</span> <span class="rank-n">${list.length}</span></button></li>`;
   })}</ol>`;
 }
 
@@ -661,8 +661,8 @@ export function detailView(kind, geo, vis, f, ctx, sel = '') {
       ${rows.length ? html`<ol class="amap-rank amap-rank-det">${rows.slice(0, 12).map(({ code, list, st }) => {
         const h = memo(code);
         const freq = h ? (h.aniosCobertura ? `${pct0(h.aniosConEvento / h.aniosCobertura)} de los años con daños` : `${h.aniosConEvento} temporadas con registros`) : 'sin registros';
-        return html`<li><button type="button" class="rank-row" data-${kind === 'cuencas' ? 'basin' : 'dist'}="${code}" aria-label="${nameOf(code)}: ${stateText(list)} Memoria: ${freq}.">
-          <span class="rank-name">${nameOf(code)}<small class="muted">${freq}</small></span><span class="lvl-dot d-${st.cls}" aria-hidden="true"></span><span class="rank-n">${list.length}</span></button></li>`;
+        return html`<li><button type="button" class="rank-row" data-${kind === 'cuencas' ? 'basin' : 'dist'}="${code}" aria-label="${nameOf(code)} ${freq} ${list.length}: ${stateText(list)}">
+          <span class="rank-name">${nameOf(code)} <small class="muted">${freq}</small></span><span class="lvl-dot d-${st.cls}" aria-hidden="true"></span> <span class="rank-n">${list.length}</span></button></li>`;
       })}</ol>${rows.length > 12 ? html`<p class="muted small">y ${rows.length - 12} ${unit} más.</p>` : ''}` : html`<p class="muted small">Ningún aviso de este filtro nombra un lugar más fino que el departamento.</p>`}
       <p class="muted small">${kind === 'cuencas' ? 'Color: el nivel más alto de los avisos que tocan la cuenca (sus distritos, si el 80 % o más de cada uno cae en ella, o los lugares que nombran).' : 'Relleno: la parte de los años de DesInventar (1970-2015) con daños en el distrito; borde: el nivel más alto de sus avisos.'} La memoria es lo que pasó antes, no un pronóstico.</p></div>`;
   }
