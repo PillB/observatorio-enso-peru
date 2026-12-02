@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-01T02:02:09+00:00",
+ "at": "2026-12-02T02:01:40+00:00",
  "result": "ok",
- "reachable": "54/60",
+ "reachable": "51/58",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -14,8 +14,8 @@
   "contraloria": "1/1",
   "midagri": "1/1",
   "unsa": "1/1",
-  "enfen-docs": "3/9",
-  "imarpe-repo": "21/21",
+  "enfen-docs": "2/9",
+  "imarpe-repo": "19/19",
   "enlaces": "3/3"
  },
  "failures": [
@@ -52,6 +52,11 @@
    "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-23-2026/",
    "status": 404,
    "class": "http-4xx"
+  },
+  {
+   "url": "https://enfen.imarpe.gob.pe/informes-tecnicos/",
+   "class": "empty",
+   "error": "el listado no trae informes"
   }
  ],
  "collector": {
@@ -77,5 +82,5 @@
   "empty": 1,
   "http-403": 2
  },
- "carried": 1
+ "carried": 7
 }
