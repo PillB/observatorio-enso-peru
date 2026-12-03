@@ -1187,7 +1187,7 @@ table.grd .chip { white-space: normal; }
 .bol-order { margin-top: 8px; }
 .bol-foot { border-top: 1px solid var(--line); padding-top: 6px; }
 .bol-recent { padding-left: 18px; }
-@media (max-width: 760px) {
+@media screen and (max-width: 760px) {
   .bol-half { grid-template-columns: 1fr; }
   .bol-svg { max-height: 360px; }
   .bol-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -1203,7 +1203,8 @@ table.grd .chip { white-space: normal; }
   @page { size: A4 portrait; margin: 9mm; }
   body:has(#bol-sheet) .page-head, body:has(#bol-sheet) .no-print, body:has(#bol-sheet) .notice, body:has(#bol-sheet) #banner,
   body:has(#bol-sheet) .freshness, body:has(#bol-sheet) .bol-variant, body:has(#bol-sheet) .tour-ui { display: none !important; }
-  body:has(#bol-sheet) main { max-width: none; margin: 0; }
+  body:has(#bol-sheet) .subnav { display: none !important; }
+  body:has(#bol-sheet) main { max-width: none; margin: 0; padding: 0; min-height: 0; }
   .bol-sheet { box-shadow: none; border: 0; padding: 0; gap: 6px; font-size: 9.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .bol-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .bol-top h2 { font-size: 15pt; }
@@ -1318,7 +1319,7 @@ table.grd .chip { white-space: normal; }
 .fc-what { margin: 0; font-size: 0.9rem; }
 .fc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 0; }
 .fc-facts dt { color: var(--fg-3); font-size: 0.75rem; } .fc-facts dd { margin: 0; }
-@media (max-width: 760px) {
+@media screen and (max-width: 760px) {
   .bol-deliver-grid, .fc-grid, .fc-grid2, .fc-status { grid-template-columns: 1fr; }
   .fc-ladder li span { display: none; }
   .bol-count { min-width: 0; flex: 1 1 54px; padding: 5px 4px; }
@@ -1334,7 +1335,9 @@ table.grd .chip { white-space: normal; }
   /* En papel sobra lo que explica la pantalla (el orden está en el sitio): deja aire para letras más anchas. */
   .bol-sheet .bol-order, .bol-sheet .bol-tie, .bol-ficha .fc-tl .muted { display: none !important; }
   .bol-ficha .fc-lead { font-size: 9pt; margin-bottom: 3px; } .bol-ficha .fc-key ul { gap: 1px; }
-  .bol-ficha .bol-tiles { max-width: 190px; gap: 2px; } .bol-ficha .bol-tile { min-height: 0; }
+  /* Ocho filas: el mínimo de 34px de pantalla no cabe siempre en A4. También aplica al mapa de respaldo. */
+  .bol-sheet .bol-tiles { max-width: 190px; gap: 2px; }
+  .bol-sheet .bol-tile { min-height: 0; }
   .bol-ficha .fc-status { padding: 4px 8px; gap: 8px; grid-template-columns: 1fr 1.3fr; }
   .bol-ficha .fc-ladder li { padding: 3px 6px; }
   .bol-ficha .fc-grid, .bol-ficha .fc-grid2 { grid-template-columns: 1.4fr 1fr; gap: 8px; }
@@ -1413,8 +1416,10 @@ table.data.bol-table td.num { text-align: right; white-space: nowrap; }
   .nav-grouped .nav-gbtn > svg:first-child { display: none; }
   .nav-grouped .nav-solo > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .nav-grouped .nav-gbtn, .nav-grouped a.nav-solo { padding: 10px 8px; font-size: 0.88rem; }
-  .nav-grouped { gap: 0; justify-content: space-between; }
-  .nav-menu { position: fixed; left: 8px !important; right: 8px; top: auto; min-width: 0; max-width: none; }
+  .nav-grouped { gap: 0; justify-content: space-between; position: relative; }
+  /* El menú cuelga de toda la fila (que puede ocupar varias líneas), no del botón. No tapa Asistente. */
+  .nav-grouped .nav-group { position: static; }
+  .nav-grouped .nav-menu { position: absolute; left: 8px !important; right: 8px; top: 100%; min-width: 0; max-width: none; }
 }
 
 /* Secciones plegadas y listas cortadas (versión B) */
