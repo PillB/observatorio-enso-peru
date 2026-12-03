@@ -255,10 +255,10 @@ jobs:
       # abrir esos motores no debe detener la publicación de los datos oficiales.
       - name: Browser checks against the built site
         timeout-minutes: 40
-        working-directory: python
-        run: |
-          python -m playwright install --with-deps chromium
-          python -m pytest -q -m browser --site-dir=../public -k "not webkit and not firefox"
+        # En la misma imagen de Playwright y con el mismo guion que el PR (ci.yml): con «playwright install
+        # --with-deps» en el runner, las letras del sistema eran otras y tres pruebas que pasaron en el PR #153
+        # detuvieron la publicación tres días (docs/rca-build-47033467026.md).
+        run: scripts/ci/browser-checks.sh -m browser --site-dir=../public -k "not webkit and not firefox"
 
       - name: Upload browser failure evidence
         if: failure()

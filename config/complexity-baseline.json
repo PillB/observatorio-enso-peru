@@ -436,7 +436,7 @@
   "python/tests/test_channels.py::test_registry_file_routes_measured_peru_only_sources": 15,
   "python/tests/test_channels.py::test_retry_after_dates_and_jittered_backoff": 11,
   "python/tests/test_channels.py::test_the_probe_commit_rebuilds_dist_when_n8n_changed_on_main_meanwhile": 15,
-  "python/tests/test_channels.py::test_the_publishing_run_checks_only_what_it_installs_and_reports_every_failure": 15,
+  "python/tests/test_channels.py::test_the_publishing_run_checks_only_what_it_installs_and_reports_every_failure": 12,
   "python/tests/test_channels.py::test_the_weekly_probe_rebuilds_the_n8n_flows_with_the_registry": 19,
   "python/tests/test_channels.py::test_urls_n8n_did_not_request_for_their_robots_txt_are_measurements": 14,
   "python/tests/test_collector_service.py::test_check_probe_checks_each_redirect_hop_against_robots_txt": 12,
