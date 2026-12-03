@@ -1011,9 +1011,9 @@ def test_the_publishing_run_checks_only_what_it_installs_and_reports_every_failu
 
     wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / "observatory.yml").read_text(encoding="utf-8"))
     run = next(s for s in wf["jobs"]["build"]["steps"] if s.get("name") == "Browser checks against the built site")["run"]
-    install = next(line for line in run.splitlines() if "playwright install" in line)
+    # La imagen de Playwright trae los tres motores; la publicación solo corre Chromium.
     for engine in ("webkit", "firefox"):
-        assert engine in install or f"not {engine}" in run, engine
+        assert f"not {engine}" in run, engine
     assert "event_name" not in wf["jobs"]["incidents"]["if"]
     for path in (obs.REPO / "n8n" / "test" / "e2e.sh", obs.REPO / ".github" / "workflows" / "n8n.yml"):
         lines = [line for line in path.read_text(encoding="utf-8").splitlines() if "--rawOutput" in line]
@@ -1901,3 +1901,36 @@ def test_retry_after_dates_and_jittered_backoff():
     assert backoff_s(0, 2, rand=lambda: 0.0) == 1.0 and backoff_s(0, 2, rand=lambda: 0.999999) < 2.0
     assert backoff_s(2, 3, rand=lambda: 1.0) == 12.0
     assert backoff_s(10, 3, rand=lambda: 1.0) == 30.0  # con tope
+
+
+GUION_NAVEGADOR = "scripts/ci/browser-checks.sh"
+
+
+def _corridas(nombre):
+    import yaml
+
+    wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / nombre).read_text(encoding="utf-8"))
+    return [st.get("run", "") for job in wf["jobs"].values() for st in job.get("steps", [])]
+
+
+def _args_navegador(nombre):
+    """Los argumentos de pytest del único paso que llama al guion, sin el filtro de motores (-k)."""
+    corridas = _corridas(nombre)
+    propias = [r for r in corridas if "playwright install" in r or "pytest -q -m browser" in r]
+    assert not propias, (nombre, propias)
+    pasos = [r for r in corridas if GUION_NAVEGADOR in r]
+    assert len(pasos) == 1, (nombre, pasos)
+    return pasos[0].split(GUION_NAVEGADOR, 1)[1].split(" -k ", 1)[0].strip()
+
+
+def test_the_pr_and_the_publishing_run_check_the_browser_in_the_same_environment():
+    """RCA de la corrida 47033467026 (docs/rca-build-47033467026.md): el PR #153 pasó sus pruebas de navegador en la
+    imagen de Playwright y la publicación las repitió en el runner de Ubuntu, con otra letra del sistema; tres pruebas
+    de diseño detuvieron la publicación tres días. Los dos flujos llaman al mismo guion, ninguno instala navegadores
+    por su cuenta, y el guion asegura la letra ancha que necesitan las pruebas de tests/test_letras_anchas.py."""
+    assert _args_navegador("ci.yml") == _args_navegador("observatory.yml") == "-m browser --site-dir=../public"
+    guion = obs.REPO / GUION_NAVEGADOR
+    texto = guion.read_text(encoding="utf-8")
+    assert "mcr.microsoft.com/playwright/python:v$pw-noble" in texto and "fonts-dejavu-core" in texto
+    assert guion.stat().st_mode & 0o111, "el guion tiene que ser ejecutable"
+    assert (obs.REPO / "python" / "tests" / "test_letras_anchas.py").exists()
