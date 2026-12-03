@@ -47,13 +47,56 @@ def test_a_failed_lookup_runs_the_tests_anyway(tmp_path):
     assert _gate(tmp_path, "echo boom >&2; exit 1") == {"skip": "false"}
 
 
-def test_only_push_runs_are_gated_and_every_job_waits_for_the_gate():
+def test_only_push_runs_are_gated_and_every_suite_waits_for_the_gate():
     jobs = WF["jobs"]
     assert jobs["gate"]["if"] == "github.event_name == 'push'"
     assert jobs["gate"]["permissions"] == {"pull-requests": "read"}
-    for name, job in jobs.items():
-        if name == "gate":
-            continue
-        # Sin !cancelled() un gate saltado (pull_request) saltaría también las pruebas.
+    assert set(jobs) == {"gate", "lint", "non_browser", "browser", "test"}
+    for name in ("lint", "non_browser", "browser"):
+        job = jobs[name]
         assert job.get("needs") == "gate", name
         assert job.get("if") == "${{ !cancelled() && needs.gate.outputs.skip != 'true' }}", name
+    assert jobs["browser"]["strategy"] == {"fail-fast": False, "matrix": {"suite": ["journeys", "accessibility"]}}
+
+
+def test_aggregate_check_requires_every_suite_and_is_distinct_from_push():
+    job = WF["jobs"]["test"]
+    assert set(job["needs"]) == {"gate", "lint", "non_browser", "browser"}
+    assert job["if"] == "${{ always() && (github.event_name != 'push' || needs.gate.outputs.skip != 'true') }}"
+    assert job["name"] == "${{ github.event_name == 'push' && 'test (push)' || 'test' }}"
+    assert job["steps"][0]["env"] == {
+        "EVENT": "${{ github.event_name }}", "GATE": "${{ needs.gate.result }}",
+        "LINT": "${{ needs.lint.result }}", "NON_BROWSER": "${{ needs.non_browser.result }}",
+        "BROWSER": "${{ needs.browser.result }}",
+    }
+
+
+def _aggregate(event: str, gate: str, overrides: dict[str, str]):
+    if not shutil.which("bash"):
+        pytest.skip("requiere bash")
+    env = {**os.environ, "EVENT": event, "GATE": gate, "LINT": "success",
+           "NON_BROWSER": "success", "BROWSER": "success", **overrides}
+    script = WF["jobs"]["test"]["steps"][0]["run"]
+    return subprocess.run(["bash", "-e", "-c", script], env=env, capture_output=True, text=True, timeout=30)
+
+
+@pytest.mark.parametrize("event,gate", [("pull_request", "skipped"), ("workflow_dispatch", "skipped"), ("push", "success")])
+def test_aggregate_succeeds_only_after_all_suites_pass(event, gate):
+    result = _aggregate(event, gate, {})
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("event,gate", [("pull_request", "skipped"), ("workflow_dispatch", "skipped"), ("push", "success")])
+@pytest.mark.parametrize("suite", ["LINT", "NON_BROWSER", "BROWSER"])
+@pytest.mark.parametrize("state", ["failure", "cancelled", "skipped", ""])
+def test_aggregate_fails_closed_when_any_suite_is_incomplete(event, gate, suite, state):
+    result = _aggregate(event, gate, {suite: state})
+    assert result.returncode != 0
+    assert "CI incomplete" in result.stdout
+
+
+@pytest.mark.parametrize("gate", ["failure", "cancelled", "skipped", ""])
+def test_aggregate_fails_closed_when_push_gate_is_incomplete(gate):
+    result = _aggregate("push", gate, {})
+    assert result.returncode != 0
+    assert "CI incomplete" in result.stdout

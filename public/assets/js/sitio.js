@@ -260,10 +260,31 @@ function clipLists(main) {
   }
 }
 
+/**
+ * Una tabla más ancha que la pantalla se desplaza a los lados: sin foco, quien usa solo el teclado no puede verla
+ * entera (WCAG 2.1.1; axe «scrollable-region-focusable»). Solo la que de verdad se desplaza entra en el orden de
+ * tabulación, con un nombre (su leyenda); si deja de desplazarse (pantalla más ancha), sale.
+ */
+const SCROLL_ATTRS = ['tabindex', 'role', 'aria-label', 'data-scroll-focus'];
+function scrollables(root) {
+  $$('.table-wrap', root).forEach((w) => {
+    const scrolls = w.scrollWidth > w.clientWidth + 1;
+    if (scrolls && !w.hasAttribute('tabindex')) {
+      w.tabIndex = 0;
+      w.dataset.scrollFocus = '1';
+      w.setAttribute('role', 'region');
+      w.setAttribute('aria-label', `${w.querySelector('caption')?.textContent.trim() || 'Tabla'} (se desplaza a los lados)`);
+    } else if (!scrolls && w.dataset.scrollFocus) {
+      SCROLL_ATTRS.forEach((a) => w.toggleAttribute(a, false));
+    }
+  });
+}
+
 function compactNow() {
   const main = $('#main');
   if (!main) return;
   applyGuides(main); // «Cómo leer esto», en las dos versiones
+  scrollables(main);
   if (version() !== 'B') return;
   foldSections(main);
   clipLists(main);
@@ -295,8 +316,8 @@ function verLabel() {
   const b = $('#ver-btn');
   if (!b) return;
   const v = version();
-  b.innerHTML = `<span class="ver-badge" aria-hidden="true">${v}</span><span class="hide-xs">Versión ${v} · ${vName(v)}</span>${chevron}`;
-  b.setAttribute('aria-label', `Versión del sitio: ${v}, ${vName(v)}. Cambiar de versión`);
+  b.innerHTML = `<span class="ver-badge" data-v="${v}" aria-hidden="true"></span><span class="hide-xs">Versión ${v} · ${vName(v)}</span>${chevron}`;
+  b.setAttribute('aria-label', `Versión ${v} · ${vName(v)}: cambiar la versión del sitio`);
   b.title = site().preview ? 'Vista de un enlace: su versión elegida no cambia' : 'Cambiar la versión del sitio o de esta pestaña';
 }
 
@@ -569,6 +590,7 @@ export function initSite(opts = {}) {
   usage.start();
   document.addEventListener('fold:reveal', (e) => reveal(e.detail));
   new MutationObserver(compact).observe($('#main'), { childList: true, subtree: true });
+  addEventListener('resize', compact);
 }
 
 /** Llamada en cada cambio de vista (antes de pintar). */
