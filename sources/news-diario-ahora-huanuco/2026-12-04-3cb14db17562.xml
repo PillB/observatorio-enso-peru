@@ -1,0 +1,881 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Fri, 04 Dec 2026 05:39:49 GMT</lastBuildDate>
+    <pubDate>Thu, 03 Dec 2026 21:40:06 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Piura: 22.827 casos de dengue, 23 muertes y dos camas UCI</title>
+    <link>https://ahora.com.pe/regional/piura-dengue-22827-casos-camas-uci</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/piura-dengue-22827-casos-camas-uci</guid>
+    <pubDate>Thu, 03 Dec 2026 21:40:06 GMT</pubDate>
+    <description><![CDATA[Piura acumula 22.827 casos de dengue y 23 fallecimientos, de los cuales 14 están confirmados y nueve en investigación, según el médico Julio Barrena. La región solo tiene dos camas UCI disponibles del Minsa y ninguna de la Diresa, mientras la leptospirosis supera los 3.700 casos.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[dengue Piura]]></category>
+    <category><![CDATA[leptospirosis Piura]]></category>
+    <category><![CDATA[camas UCI]]></category>
+    <category><![CDATA[Julio Barrena]]></category>
+    <category><![CDATA[Minsa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d08a07913d0c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d08a07913d0c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d08a07913d0c.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Marco Saravia, cerca de Atlético Grau para la Liga 1 2027</title>
+    <link>https://ahora.com.pe/deportes/marco-saravia-atletico-grau-liga-1-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/marco-saravia-atletico-grau-liga-1-2027</guid>
+    <pubDate>Fri, 04 Dec 2026 05:20:08 GMT</pubDate>
+    <description><![CDATA[Marco Saravia, exjugador de Universitario, está cerca de fichar por Atlético Grau para la temporada 2027 de la Liga 1, según información periodística.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Marco Saravia]]></category>
+    <category><![CDATA[Atlético Grau]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[fichaje]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/33da6e4b34d1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/33da6e4b34d1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/33da6e4b34d1.jpg"/>
+    <media:description type="plain"><![CDATA[Marco Saravia, exfutbolista de Universitario de Deportes, se perfila a fichar por club de la Liga 1 de cara a la temporada 2027. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Perú vs. Alemania: la selección femenina cierra el año ante su primer rival europeo</title>
+    <link>https://ahora.com.pe/deportes/peru-alemania-amistoso-femenino-rio-janeiro</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/peru-alemania-amistoso-femenino-rio-janeiro</guid>
+    <pubDate>Fri, 04 Dec 2026 05:20:07 GMT</pubDate>
+    <description><![CDATA[La selección femenina de Perú enfrenta a Alemania este viernes 4 de diciembre en el estadio Sao Januario de Río de Janeiro, en su primer duelo ante un rival europeo.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[selección femenina Perú]]></category>
+    <category><![CDATA[Perú vs Alemania]]></category>
+    <category><![CDATA[fútbol femenino]]></category>
+    <category><![CDATA[Antonio Spinelli]]></category>
+    <category><![CDATA[Cherrie Cox]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e25e0d4c3ab7.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e25e0d4c3ab7.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e25e0d4c3ab7.webp"/>
+    <media:description type="plain"><![CDATA[La selección femenina de fútbol de Perú se mide este viernes 4 de diciembre (16:15 horas de Perú) en Río de Janeiro con la de Alemania, el primer rival europeo de su historia, lo que marcará un hito en la trayectoria de la Bicolor, que ha emprendido un proceso de renovación con la incorporación de j — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Senamhi: decimosexto friaje ingresa al Perú este viernes y alerta a Huánuco</title>
+    <link>https://ahora.com.pe/regional/senamhi-decimosexto-friaje-huanuco-alerta</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/senamhi-decimosexto-friaje-huanuco-alerta</guid>
+    <pubDate>Fri, 04 Dec 2026 05:10:09 GMT</pubDate>
+    <description><![CDATA[El Senamhi informó que el decimosexto friaje del año ingresará al Perú el viernes 4 de diciembre y se extenderá hasta el sábado 5. Huánuco figura entre las siete regiones con alerta por incremento de viento en la selva central y sur.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[friaje]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[selva central]]></category>
+    <category><![CDATA[aviso meteorológico]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ac0501fcd55b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ac0501fcd55b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ac0501fcd55b.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Mesa de Concertación advierte vacíos en planes de gobierno de candidatos a Puno</title>
+    <link>https://ahora.com.pe/elecciones-2026/mesa-concertacion-vacios-planes-gobierno-puno</link>
+    <guid isPermaLink="true">https://ahora.com.pe/elecciones-2026/mesa-concertacion-vacios-planes-gobierno-puno</guid>
+    <pubDate>Fri, 04 Dec 2026 05:10:08 GMT</pubDate>
+    <description><![CDATA[La Mesa de Concertación para la Lucha contra la Pobreza de Puno advirtió que los planes de gobierno de los candidatos a gobernador regional carecen de estrategias concretas en anemia, hospitales y lago Titicaca. La coordinadora Hiliana Uribe pidió a la ciudadanía revisar las propuestas antes de votar.]]></description>
+    <dc:creator><![CDATA[Ahora Elecciones]]></dc:creator>
+    <category><![CDATA[Elecciones 2026]]></category>
+    <category><![CDATA[Puno]]></category>
+    <category><![CDATA[segunda vuelta regional]]></category>
+    <category><![CDATA[Mesa de Concertación]]></category>
+    <category><![CDATA[anemia infantil]]></category>
+    <category><![CDATA[lago Titicaca]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/78f6edc4be84.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/78f6edc4be84.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/78f6edc4be84.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Acuicultura en el Vraem supera las 600 toneladas de paco y trucha en 2026</title>
+    <link>https://ahora.com.pe/economia/acuicultura-vraem-600-toneladas-paco-trucha</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/acuicultura-vraem-600-toneladas-paco-trucha</guid>
+    <pubDate>Fri, 04 Dec 2026 05:10:07 GMT</pubDate>
+    <description><![CDATA[La acuicultura en el Vraem superó las 600 toneladas de producción de paco y trucha en 2026, según Devida. La entidad brinda asistencia técnica a 735 familias de cuatro regiones y a piscicultores de 39 comunidades nativas.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[acuicultura]]></category>
+    <category><![CDATA[Vraem]]></category>
+    <category><![CDATA[paco]]></category>
+    <category><![CDATA[trucha]]></category>
+    <category><![CDATA[Devida]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/709a2dc9a9f0.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/709a2dc9a9f0.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/709a2dc9a9f0.webp"/>
+    <media:description type="plain"><![CDATA[La acuicultura sigue consolidándose como una alternativa productiva que contribuye a la economía familiar y la seguridad alimentaria en el VRAEM. En 2026, la producción de paco y trucha alcanzó los 631 752 kilogramos, de los cuales 430 066 corresponden a paco y 201 686 a trucha. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Contraloría halla 29 motobombas de S/122.5 millones inoperativas en Piura</title>
+    <link>https://ahora.com.pe/regional/motobombas-122-millones-inoperativas-piura</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/motobombas-122-millones-inoperativas-piura</guid>
+    <pubDate>Fri, 04 Dec 2026 04:20:07 GMT</pubDate>
+    <description><![CDATA[La Contraloría General de la República detectó que 29 motobombas adquiridas por S/122.5 millones en el distrito piurano de Veintiséis de Octubre estaban inoperativas y sin mantenimiento. Pese a las advertencias de octubre, ninguna se usó durante las lluvias que comenzaron el 26 de noviembre.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Contraloría]]></category>
+    <category><![CDATA[motobombas]]></category>
+    <category><![CDATA[Piura]]></category>
+    <category><![CDATA[Veintiséis de Octubre]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4ecc0382a91d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4ecc0382a91d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4ecc0382a91d.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Beto da Silva vuelve a la selección peruana tras su mejor temporada en la Liga 1 2026</title>
+    <link>https://ahora.com.pe/deportes/beto-da-silva-seleccion-peruana-liga-1-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/beto-da-silva-seleccion-peruana-liga-1-2026</guid>
+    <pubDate>Fri, 04 Dec 2026 03:40:07 GMT</pubDate>
+    <description><![CDATA[Beto da Silva regresa a la selección peruana luego de una temporada regular con Deportivo Garcilaso en la Liga 1 2026, donde anotó 11 goles y acumuló 2.415 minutos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Beto da Silva]]></category>
+    <category><![CDATA[selección peruana]]></category>
+    <category><![CDATA[Deportivo Garcilaso]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <category><![CDATA[Mano Menezes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/dc47e41482ee.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/dc47e41482ee.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/dc47e41482ee.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Operación Enjambre detiene a 13 funcionarios en México, entre ellos cuatro alcaldes</title>
+    <link>https://ahora.com.pe/mundo/operacion-enjambre-detiene-13-funcionarios-mexico</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/operacion-enjambre-detiene-13-funcionarios-mexico</guid>
+    <pubDate>Fri, 04 Dec 2026 03:20:06 GMT</pubDate>
+    <description><![CDATA[La Operación Enjambre detuvo a 13 funcionarios y exfuncionarios del Estado de México, incluidos cuatro alcaldes, por presuntos vínculos con el crimen organizado. Morena anunció que evalúa expulsar a Michelle Núñez, alcaldesa de Valle de Bravo.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Operación Enjambre]]></category>
+    <category><![CDATA[Michelle Núñez]]></category>
+    <category><![CDATA[Morena]]></category>
+    <category><![CDATA[Estado de México]]></category>
+    <category><![CDATA[Claudia Sheinbaum]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8ccebe83be54.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8ccebe83be54.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8ccebe83be54.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>BBVA prevé canalizar más de S/ 556.000 millones en créditos en Perú hasta 2030</title>
+    <link>https://ahora.com.pe/economia/bbva-creditos-peru-2030-inversion</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/bbva-creditos-peru-2030-inversion</guid>
+    <pubDate>Fri, 04 Dec 2026 02:20:06 GMT</pubDate>
+    <description><![CDATA[BBVA anunció que canalizará más de S/ 556.000 millones en créditos en Perú hasta 2030 e invertirá S/ 4.000 millones en el país. El presidente del grupo, Carlos Torres Vila, presentó el plan en Palacio de Gobierno y detalló medidas de apoyo frente al fenómeno El Niño.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[BBVA]]></category>
+    <category><![CDATA[créditos]]></category>
+    <category><![CDATA[inversión]]></category>
+    <category><![CDATA[Carlos Torres Vila]]></category>
+    <category><![CDATA[El Niño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d977200404a9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d977200404a9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d977200404a9.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>El Camp Nou ovaciona a Julián Álvarez y entona &apos;¡Julián es culé!&apos;</title>
+    <link>https://ahora.com.pe/deportes/julian-alvarez-ovacionado-camp-nou</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/julian-alvarez-ovacionado-camp-nou</guid>
+    <pubDate>Fri, 04 Dec 2026 02:00:11 GMT</pubDate>
+    <description><![CDATA[Julián Álvarez fue ovacionado en el Spotify Camp Nou en su primera visita desde el interés del Barça el pasado verano, con cánticos de &apos;¡Julián es culé!&apos; durante el partido.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Julián Álvarez]]></category>
+    <category><![CDATA[Spotify Camp Nou]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Lamine Yamal]]></category>
+    <category><![CDATA[Atlético de Madrid]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/407049d889ed.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/407049d889ed.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/407049d889ed.webp"/>
+    <media:description type="plain"><![CDATA[El <b>Spotify Camp Nou</b> volvió a dejar un mensaje muy significativo sobre&nbsp;<b>Julián Álvarez</b>. El delantero argentino, que visitaba por primera vez el estadio del conjunto azulgrana desde que su nombre protagonizara uno de los grandes culebrones del pasado mercado de fichajes, fue ovaciona — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Christian Cueva responde a Vanessa Pumarica: &quot;Si vas a hablar de mí, lávate la boca&quot;</title>
+    <link>https://ahora.com.pe/entretenimiento/christian-cueva-responde-vanessa-pumarica-lavate-la-boca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/christian-cueva-responde-vanessa-pumarica-lavate-la-boca</guid>
+    <pubDate>Fri, 04 Dec 2026 01:20:06 GMT</pubDate>
+    <description><![CDATA[Christian Cueva respondió a Vanessa Pumarica tras sus publicaciones en redes sociales y declaró que no ofrecerá explicaciones públicas sobre su vida sentimental con Pamela Franco.]]></description>
+    <dc:creator><![CDATA[Ahora Entretenimiento]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <category><![CDATA[Christian Cueva]]></category>
+    <category><![CDATA[Vanessa Pumarica]]></category>
+    <category><![CDATA[Pamela Franco]]></category>
+    <category><![CDATA[Amor y Fuego]]></category>
+    <category><![CDATA[farándula peruana]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4715c2c3c61a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4715c2c3c61a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4715c2c3c61a.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Gobierno anuncia bonos de S/200 y S/500 para familias afectadas por El Niño</title>
+    <link>https://ahora.com.pe/sociedad/gobierno-bonos-fen-familias-afectadas-nino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/gobierno-bonos-fen-familias-afectadas-nino</guid>
+    <pubDate>Fri, 04 Dec 2026 00:50:05 GMT</pubDate>
+    <description><![CDATA[El Gobierno de Keiko Fujimori anunció el Bono Preventivo FEN de S/200 para 2,6 millones de personas en pobreza y el Bono FEN de S/500 por hogar damnificado. El MIDIS pagará ambos beneficios a través de Pensión 65.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Bono Preventivo FEN]]></category>
+    <category><![CDATA[Bono FEN]]></category>
+    <category><![CDATA[fenómeno El Niño]]></category>
+    <category><![CDATA[Keiko Fujimori]]></category>
+    <category><![CDATA[MIDIS]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a0f40e9dd01e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a0f40e9dd01e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a0f40e9dd01e.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima ve más cerca a Oslimg Mora por crisis de Sport Boys</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-oslimg-mora-sport-boys-crisis-licencia</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-oslimg-mora-sport-boys-crisis-licencia</guid>
+    <pubDate>Fri, 04 Dec 2026 00:20:09 GMT</pubDate>
+    <description><![CDATA[Sport Boys, sin licencia para la Liga 1 2027 y con una deuda tributaria de S/1.3 millones, podría facilitar el traspaso de Oslimg Mora a Alianza Lima, según versiones periodísticas.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Oslimg Mora]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Sport Boys]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Diego Melián]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/89dd249f7b76.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/89dd249f7b76.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/89dd249f7b76.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Sport Huancayo: Pellejero define reemplazantes de Porozo y Magallanes para la semifinal</title>
+    <link>https://ahora.com.pe/deportes/sport-huancayo-reemplazantes-porozo-magallanes-semifinal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sport-huancayo-reemplazantes-porozo-magallanes-semifinal</guid>
+    <pubDate>Fri, 04 Dec 2026 00:20:09 GMT</pubDate>
+    <description><![CDATA[Sport Huancayo visitará a Universitario en la semifinal vuelta de la Liga 1 2026 con Rick Campodónico y Juan Martínez como reemplazantes de Daniel Porozo y Piero Magallanes, expulsados en la ida. El partido se jugará el viernes en el estadio Monumental.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sport Huancayo]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <category><![CDATA[Rick Campodónico]]></category>
+    <category><![CDATA[Juan Martínez]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/15d437ec31e4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/15d437ec31e4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/15d437ec31e4.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Huaico arrasa vivienda y diez cabezas de ganado en Mache, Otuzco</title>
+    <link>https://ahora.com.pe/policiales/huaico-mache-otuzco-vivienda-ganado</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/huaico-mache-otuzco-vivienda-ganado</guid>
+    <pubDate>Fri, 04 Dec 2026 00:20:08 GMT</pubDate>
+    <description><![CDATA[Un huaico destruyó una vivienda e inundó otras en el caserío Huamanmarca, distrito de Mache (Otuzco), y afectó diez cabezas de ganado y 80 metros de vía vecinal, según el COER La Libertad. Otros deslizamientos golpearon Sayapullo y Chicama.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[Mache]]></category>
+    <category><![CDATA[Otuzco]]></category>
+    <category><![CDATA[La Libertad]]></category>
+    <category><![CDATA[COER]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/da6d092d5cf4.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/da6d092d5cf4.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/da6d092d5cf4.webp"/>
+    <media:description type="plain"><![CDATA[Las lluvias intensas provocaron nuevos huaicos que dejaron un rastro de destrucción en diferentes provincias de la zona andina de la región La Libertad, alertó el Centro de Operaciones de Emergencia Regional (COER). — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Rondas de San Ignacio declaran persona no grata a Yenifer Paredes por el Reinfo</title>
+    <link>https://ahora.com.pe/regional/rondas-san-ignacio-persona-no-grata-yenifer-paredes-reinfo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/rondas-san-ignacio-persona-no-grata-yenifer-paredes-reinfo</guid>
+    <pubDate>Thu, 03 Dec 2026 23:40:07 GMT</pubDate>
+    <description><![CDATA[Organizaciones ronderas de San Ignacio declararon persona no grata a la diputada Yenifer Paredes por apoyar la prórroga del Reinfo hasta 2030 y una nueva Ley MAPE. Le exigieron explicar el sustento técnico de los proyectos y calificaron su postura de traición a las demandas históricas de las comunidades.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Yenifer Paredes]]></category>
+    <category><![CDATA[Reinfo]]></category>
+    <category><![CDATA[rondas campesinas]]></category>
+    <category><![CDATA[San Ignacio]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9a0f46a51ce2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9a0f46a51ce2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9a0f46a51ce2.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Brittany Raphino, la heroína inesperada de Haití que sueña con el Mundial</title>
+    <link>https://ahora.com.pe/deportes/brittany-raphino-haiti-mundial-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/brittany-raphino-haiti-mundial-2027</guid>
+    <pubDate>Thu, 03 Dec 2026 23:20:09 GMT</pubDate>
+    <description><![CDATA[Brittany Raphino marcó tres goles ante Panamá en la repesca del Campeonato Femenino de la CONCACAF y llevó a Haití a la repesca intercontinental por un boleto al Mundial de Brasil 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Brittany Raphino]]></category>
+    <category><![CDATA[Haití]]></category>
+    <category><![CDATA[Panamá]]></category>
+    <category><![CDATA[repesca CONCACAF]]></category>
+    <category><![CDATA[Mundial Femenino 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/54ed13e2bb6b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/54ed13e2bb6b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/54ed13e2bb6b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Manchester United: tres derrotas seguidas con Pochettino y el descenso acecha</title>
+    <link>https://ahora.com.pe/deportes/manchester-united-tres-derrotas-pochettino-descenso</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/manchester-united-tres-derrotas-pochettino-descenso</guid>
+    <pubDate>Thu, 03 Dec 2026 22:40:06 GMT</pubDate>
+    <description><![CDATA[Manchester United perdió 2-1 ante Newcastle y encadena tres derrotas consecutivas con Pochettino, instalado en zona de descenso de la Premier League.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Manchester United]]></category>
+    <category><![CDATA[Mauricio Pochettino]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Newcastle]]></category>
+    <category><![CDATA[descenso]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/55c7ece6bc1e.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/55c7ece6bc1e.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/55c7ece6bc1e.webp"/>
+    <media:description type="plain"><![CDATA[El Manchester United de Pochettino va de mal en peor y sigue en el pozo. Los 'red devils' volvieron a perder y a ofrecer una triste imagen, esta vez ante el Newcastle en St Jame's Park con doblete de Barnes (2-1), y encadenó once jornadas sin ganar, en una crisis histórica que parece no tener fin. S — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Sport Boys abriría la venta de Mora y Melián a Alianza y Cristal para pagar deuda</title>
+    <link>https://ahora.com.pe/deportes/sport-boys-venta-mora-melian-deuda-liga-1-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sport-boys-venta-mora-melian-deuda-liga-1-2027</guid>
+    <pubDate>Thu, 03 Dec 2026 22:30:16 GMT</pubDate>
+    <description><![CDATA[Sport Boys analiza vender a Oslimg Mora y Diego Melián a Alianza Lima y Sporting Cristal para cancelar una deuda tributaria de S/1,3 millones con la SUNAT y recuperar la Licencia A para la Liga 1 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sport Boys]]></category>
+    <category><![CDATA[Oslimg Mora]]></category>
+    <category><![CDATA[Diego Melián]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/473d909f0366.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/473d909f0366.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/473d909f0366.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>BARÇA LIVE llega a Maremagnum para vivir el Barcelona-Manchester City</title>
+    <link>https://ahora.com.pe/deportes/barca-live-maremagnum-barcelona-manchester-city</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/barca-live-maremagnum-barcelona-manchester-city</guid>
+    <pubDate>Thu, 03 Dec 2026 21:20:06 GMT</pubDate>
+    <description><![CDATA[BARÇA LIVE reunirá a los aficionados culés el 8 de diciembre en Time Out Market Barcelona, en Maremagnum, para seguir el Barcelona-Manchester City con tertulia, sorteos y gastronomía.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[BARÇA LIVE]]></category>
+    <category><![CDATA[Barcelona Manchester City]]></category>
+    <category><![CDATA[Maremagnum]]></category>
+    <category><![CDATA[Time Out Market Barcelona]]></category>
+    <category><![CDATA[Mundo Deportivo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/62f2cc3f0516.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/62f2cc3f0516.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/62f2cc3f0516.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Claudio Biaggio: Cienciano sumará entre seis y siete refuerzos para 2027</title>
+    <link>https://ahora.com.pe/deportes/cienciano-refuerzos-2027-biaggio</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/cienciano-refuerzos-2027-biaggio</guid>
+    <pubDate>Thu, 03 Dec 2026 21:00:13 GMT</pubDate>
+    <description><![CDATA[Claudio Biaggio detalló que Cienciano sumará entre seis y siete refuerzos para la temporada 2027, en la que disputará la Liga 1 y la Copa Sudamericana.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Cienciano]]></category>
+    <category><![CDATA[Claudio Biaggio]]></category>
+    <category><![CDATA[refuerzos 2027]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[Copa Sudamericana]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bddb7e034d17.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bddb7e034d17.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bddb7e034d17.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Jordi Espinoza dirigirá Universitario vs Sport Huancayo por la semifinal de vuelta</title>
+    <link>https://ahora.com.pe/deportes/jordi-espinoza-arbitro-universitario-sport-huancayo-semifinal-vuelta</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/jordi-espinoza-arbitro-universitario-sport-huancayo-semifinal-vuelta</guid>
+    <pubDate>Thu, 03 Dec 2026 21:00:11 GMT</pubDate>
+    <description><![CDATA[Jordi Espinoza será el árbitro principal de la semifinal de vuelta entre Universitario y Sport Huancayo, tras el 0-0 de la ida. Acumula 132 amarillas en 24 partidos de la Liga 1 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Jordi Espinoza]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Sport Huancayo]]></category>
+    <category><![CDATA[semifinal Liga 1 2026]]></category>
+    <category><![CDATA[Conar]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ebe1514c4447.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ebe1514c4447.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ebe1514c4447.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Taylor Swift explicó por qué prohibió celulares en su boda con Travis Kelce</title>
+    <link>https://ahora.com.pe/entretenimiento/taylor-swift-prohibio-celulares-boda-travis-kelce</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/taylor-swift-prohibio-celulares-boda-travis-kelce</guid>
+    <pubDate>Thu, 03 Dec 2026 19:50:05 GMT</pubDate>
+    <description><![CDATA[Taylor Swift reveló en una entrevista con Julia Roberts los motivos de la prohibición de celulares en su boda con Travis Kelce y reflexionó sobre la exposición mediática de las mujeres.]]></description>
+    <dc:creator><![CDATA[Ahora Entretenimiento]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <category><![CDATA[Taylor Swift]]></category>
+    <category><![CDATA[Julia Roberts]]></category>
+    <category><![CDATA[boda]]></category>
+    <category><![CDATA[Travis Kelce]]></category>
+    <category><![CDATA[The Hollywood Reporter]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/edc6e0f67eb3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/edc6e0f67eb3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/edc6e0f67eb3.jpg"/>
+    <media:description type="plain"><![CDATA[La ganadora del Oscar contó que el único momento en el que extrañó su celular en la ceremonia fue cuando se encontró con George Kittle, un jugador de fútbol americano. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Sport Huancayo define su pase a la final ante Universitario en el Monumental</title>
+    <link>https://ahora.com.pe/deportes/sport-huancayo-universitario-semifinal-vuelta-monumental</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sport-huancayo-universitario-semifinal-vuelta-monumental</guid>
+    <pubDate>Thu, 03 Dec 2026 19:20:08 GMT</pubDate>
+    <description><![CDATA[Sport Huancayo visita a Universitario en el Monumental por la semifinal vuelta de la Liga 1 2026, tras el 0-0 de la ida jugado en Huancayo. El ganador enfrentará a Alianza Lima en la final.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sport Huancayo]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <category><![CDATA[semifinal vuelta]]></category>
+    <category><![CDATA[Estadio Monumental]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3d9266ec2d58.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3d9266ec2d58.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3d9266ec2d58.jpg"/>
+    <media:description type="plain"><![CDATA[Universitario recibe a Sport Huancayo por un boleto a la gran final de la Liga1 2026. El ganador juega contra Alianza Lima. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Muere Alessandro Scialanga, exjugador del Lecce, a los 23 años</title>
+    <link>https://ahora.com.pe/deportes/muere-alessandro-scialanga-exjugador-lecce</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/muere-alessandro-scialanga-exjugador-lecce</guid>
+    <pubDate>Thu, 03 Dec 2026 19:20:07 GMT</pubDate>
+    <description><![CDATA[Alessandro Scialanga, de 23 años y formado en la cantera del Lecce, murió en Sutri mientras disputaba un partido de tenis con amigos. El club italiano expresó su pesar en un comunicado.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alessandro Scialanga]]></category>
+    <category><![CDATA[Lecce]]></category>
+    <category><![CDATA[muerte súbita]]></category>
+    <category><![CDATA[fútbol italiano]]></category>
+    <category><![CDATA[Sutri]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f7379cb741e2.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f7379cb741e2.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f7379cb741e2.webp"/>
+    <media:description type="plain"><![CDATA[Tragedia en el fútbol italiano.&nbsp;<b>Alessandro Scialanga</b>, de <b>23 años</b>, y exjugador de las categorías inferiores del Lecce, murió este pasado miércoles en Sutri, en la provincia de Viterbo, mientras disputaba un partido de tenis con sus amigos.&nbsp; — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Vacuna gratuita contra el dengue: va para niños y jóvenes de 10 a 20 años y evalúan bajar la edad mínima</title>
+    <link>https://ahora.com.pe/sociedad/vacuna-gratuita-dengue-edades-dosis-donde-recibirla</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/vacuna-gratuita-dengue-edades-dosis-donde-recibirla</guid>
+    <pubDate>Thu, 03 Dec 2026 15:20:09 GMT</pubDate>
+    <description><![CDATA[El Minsa vacuna gratis contra el dengue a personas de 10 a 20 años en colegios y establecimientos de salud de zonas endémicas. Son dos dosis separadas por tres meses y la protección alcanza hasta cuatro años y medio.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[vacuna contra el dengue]]></category>
+    <category><![CDATA[Minsa]]></category>
+    <category><![CDATA[dengue]]></category>
+    <category><![CDATA[vacunación gratuita]]></category>
+    <category><![CDATA[César Munayco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/186e4254599c.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/186e4254599c.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/186e4254599c.webp"/>
+    <media:description type="plain"><![CDATA[El Ministerio de Salud (Minsa) continúa la campaña de vacunación gratuita contra el dengue en las zonas priorizadas del país, con el fin de reducir las complicaciones y hospitalizaciones por esta enfermedad, que aparece tras la picadura del mosquito Aedes aegypti infectado. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Friaje 16 llega a la selva: lluvias, rayos y vientos de 50 km/h desde el viernes 4</title>
+    <link>https://ahora.com.pe/regional/friaje-16-selva-lluvias-vientos-huanuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/friaje-16-selva-lluvias-vientos-huanuco</guid>
+    <pubDate>Thu, 03 Dec 2026 15:20:07 GMT</pubDate>
+    <description><![CDATA[El Senamhi informó que el décimo sexto friaje del año ingresará por la selva sur desde la madrugada del viernes 4 y se desplazará hacia la Amazonía central y norte. Se esperan lluvias con descargas eléctricas, ráfagas de viento de hasta 50 km/h y un descenso de las temperaturas diurnas y nocturnas en siete departamentos, entre ellos Huánuco.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[friaje 16]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[selva peruana]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/52a349934013.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/52a349934013.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/52a349934013.jpg"/>
+    <media:description type="plain"><![CDATA[Rainy Day — Foto: Milin John (unsplash-free)]]></media:description>
+  </item>
+  <item>
+    <title>PUCP desarrolla IA con drones térmicos para buscar personas tras huaicos</title>
+    <link>https://ahora.com.pe/tecnologia/pucp-ia-drones-termicos-busqueda-personas-huaicos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/pucp-ia-drones-termicos-busqueda-personas-huaicos</guid>
+    <pubDate>Thu, 03 Dec 2026 13:50:07 GMT</pubDate>
+    <description><![CDATA[Investigadores de la PUCP crearon un software de inteligencia artificial que, instalado en drones térmicos, detecta personas y las ubica en un mapa durante el vuelo. El sistema busca apoyar la búsqueda y rescate en zonas afectadas por huaicos asociados al Fenómeno El Niño.]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[PUCP]]></category>
+    <category><![CDATA[inteligencia artificial]]></category>
+    <category><![CDATA[drones térmicos]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/772e8c3cf015.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/772e8c3cf015.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/772e8c3cf015.webp"/>
+    <media:description type="plain"><![CDATA[Un equipo de investigadores de la Pontificia Universidad Católica del Perú (PUCP) ha desarrollado un software de inteligencia artificial que permite detectar personas mediante drones térmicos y conocer su ubicación aproximada en tiempo real en zonas afectadas por desastres naturales, como un huaico. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Senamhi: decimosexto friaje del año llegará este viernes y afectará la selva</title>
+    <link>https://ahora.com.pe/sociedad/senamhi-decimosexto-friaje-selva-peru</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/senamhi-decimosexto-friaje-selva-peru</guid>
+    <pubDate>Thu, 03 Dec 2026 12:50:07 GMT</pubDate>
+    <description><![CDATA[El Senamhi anunció que el decimosexto friaje del año ingresará al país este viernes 4 de diciembre por la selva sur, con lluvias, descargas eléctricas y ráfagas de viento cercanas a los 50 km/h. El fenómeno se desplazará hacia la Amazonía central y norte hasta el sábado 5.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[friaje]]></category>
+    <category><![CDATA[selva peruana]]></category>
+    <category><![CDATA[masa de aire frío]]></category>
+    <category><![CDATA[Puno]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/908526392b83.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/908526392b83.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/908526392b83.jpg"/>
+    <media:description type="plain"><![CDATA[Una mujer vestida con ropa de invierno camina por los Andes de Cusco, Perú, rodeada de picos nevados. — Foto: Alvaro Palacios (pexels-free)]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima inicia plan de 17 días para la final de la Liga 1</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-plan-17-dias-final-liga-1</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-plan-17-dias-final-liga-1</guid>
+    <pubDate>Thu, 03 Dec 2026 11:50:06 GMT</pubDate>
+    <description><![CDATA[Alianza Lima puso en marcha su preparación de 17 días para las finales de la Liga 1, que disputará ante Sport Huancayo o Universitario el 8 y 13 de diciembre, según informó El Comercio.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <category><![CDATA[final Liga 1]]></category>
+    <category><![CDATA[Sport Huancayo]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1a06fdc901c1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1a06fdc901c1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1a06fdc901c1.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Segunda vuelta regional en 15 regiones bajo riesgo por lluvias de El Niño</title>
+    <link>https://ahora.com.pe/politica/segunda-vuelta-regional-riesgo-lluvias-el-nino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/segunda-vuelta-regional-riesgo-lluvias-el-nino</guid>
+    <pubDate>Thu, 03 Dec 2026 11:50:06 GMT</pubDate>
+    <description><![CDATA[La segunda vuelta de las elecciones regionales se realizará el domingo 6 de diciembre en 15 departamentos. La ONPE informó que siete regiones tienen riesgo alto por lluvias asociadas al Fenómeno El Niño y ya se reasignaron locales en Piura. El Senamhi prevé precipitaciones menos intensas para el fin de semana.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[segunda vuelta regional]]></category>
+    <category><![CDATA[ONPE]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <category><![CDATA[Piura]]></category>
+    <category><![CDATA[Tumbes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0d288a4b9bb4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0d288a4b9bb4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0d288a4b9bb4.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Sevilla reclama una semifinal del Mundial 2030 para La Cartuja</title>
+    <link>https://ahora.com.pe/deportes/sevilla-semifinal-mundial-2030-la-cartuja</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sevilla-semifinal-mundial-2030-la-cartuja</guid>
+    <pubDate>Thu, 03 Dec 2026 11:30:13 GMT</pubDate>
+    <description><![CDATA[La Real Federación Andaluza de Fútbol propone a la FIFA que La Cartuja, con aforo para 72.000 espectadores, sea sede de una semifinal del Mundial 2030.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Mundial 2030]]></category>
+    <category><![CDATA[La Cartuja]]></category>
+    <category><![CDATA[Sevilla]]></category>
+    <category><![CDATA[FIFA]]></category>
+    <category><![CDATA[semifinal]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/af429ba02ea3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/af429ba02ea3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/af429ba02ea3.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Nintendo Switch 2 sigue a 439,99 euros en Amazon tras el Black Friday</title>
+    <link>https://ahora.com.pe/tecnologia/nintendo-switch-2-amazon-439-euros</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/nintendo-switch-2-amazon-439-euros</guid>
+    <pubDate>Thu, 03 Dec 2026 11:20:08 GMT</pubDate>
+    <description><![CDATA[Amazon mantiene la Nintendo Switch 2 a 439,99 euros después del Black Friday, por debajo de los 499,99 euros que alcanzó la versión con batería extraíble. La consola hereda el catálogo de la Switch original y suma exclusivos y los Joy-Con 2 con función de ratón.]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[Nintendo Switch 2]]></category>
+    <category><![CDATA[Amazon]]></category>
+    <category><![CDATA[Black Friday]]></category>
+    <category><![CDATA[videojuegos]]></category>
+    <category><![CDATA[Joy-Con 2]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/14657bcd46c6.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/14657bcd46c6.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/14657bcd46c6.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Chaclacayo: cuatro armados asaltan grifo Primax de la Carretera Central</title>
+    <link>https://ahora.com.pe/policiales/chaclacayo-asalto-grifo-primax-carretera-central</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/chaclacayo-asalto-grifo-primax-carretera-central</guid>
+    <pubDate>Thu, 03 Dec 2026 11:20:07 GMT</pubDate>
+    <description><![CDATA[Cuatro presuntos asaltantes armados irrumpieron en un grifo Primax de la Carretera Central, en Chaclacayo, y se llevaron las ganancias del día tras encañonar y amenazar a los trabajadores. La PNP investiga el caso con apoyo de las cámaras de seguridad.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Chaclacayo]]></category>
+    <category><![CDATA[asalto a grifo]]></category>
+    <category><![CDATA[Primax]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[PNP]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/92e38c4fa72c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/92e38c4fa72c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/92e38c4fa72c.jpg"/>
+    <media:description type="plain"><![CDATA[Según versiones preliminares, fueron cuatro asaltantes los que irrumpieron en la estación de servicio y encañonaron a los trabajadores, para obligarlos a entregar el dinero de las cajas registradoras. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>FURIA, el equipo de Neymar en la Kings League, se alía con el Novorizontino</title>
+    <link>https://ahora.com.pe/deportes/furia-neymar-kings-league-novorizontino-brasileirao</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/furia-neymar-kings-league-novorizontino-brasileirao</guid>
+    <pubDate>Thu, 03 Dec 2026 11:00:13 GMT</pubDate>
+    <description><![CDATA[FURIA, el equipo de Neymar en la Kings League Brazil, presentó su alianza con el Grêmio Novorizontino, campeón de la Série B 2026 y debutante en el Brasileirao, que desde 2027 llevará el nombre FURIA Novorizontino.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Kings League]]></category>
+    <category><![CDATA[Neymar]]></category>
+    <category><![CDATA[FURIA]]></category>
+    <category><![CDATA[Novorizontino]]></category>
+    <category><![CDATA[Brasileirao]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ae8f9eecfa7f.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ae8f9eecfa7f.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ae8f9eecfa7f.webp"/>
+    <media:description type="plain"><![CDATA[La <b>Kings League</b> sigue tendiendo puentes con el fútbol profesional en <b>Brasil</b>. <b>FURIA</b>, la organización detrás de <b>Furia FC</b>, el equipo que <b>Neymar Jr </b>preside en la <b>Kings League Brazil</b> junto a<b> Cris Guedes</b>, presentó oficialmente el pasado lunes 30 de noviembr — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Hakimi, elegido mejor jugador africano del año por segunda vez consecutiva</title>
+    <link>https://ahora.com.pe/deportes/hakimi-mejor-jugador-africano-del-ano</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/hakimi-mejor-jugador-africano-del-ano</guid>
+    <pubDate>Thu, 03 Dec 2026 09:20:09 GMT</pubDate>
+    <description><![CDATA[Achraf Hakimi fue galardonado este miércoles como mejor jugador africano del año por segunda temporada consecutiva, tras conquistar la Champions League con el PSG y el subcampeonato de la Copa de África con Marruecos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Achraf Hakimi]]></category>
+    <category><![CDATA[mejor jugador africano]]></category>
+    <category><![CDATA[PSG]]></category>
+    <category><![CDATA[Marruecos]]></category>
+    <category><![CDATA[Copa de África]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2069c90bc792.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2069c90bc792.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2069c90bc792.webp"/>
+    <media:description type="plain"><![CDATA[Achraf Hakimi fue galardonado este miércoles con el premio de mejor jugador africano del año por segunda temporada consecutiva, coronando una campaña en la que alzó la Champions League con el Paris Saint-Germain y fue subcampeón de la Copa de África con Marruecos. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>El metro de Madrid rebautiza una estación como Los Espartales-Coliseum en homenaje al Getafe</title>
+    <link>https://ahora.com.pe/deportes/metro-madrid-estacion-los-espartales-coliseum-getafe</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/metro-madrid-estacion-los-espartales-coliseum-getafe</guid>
+    <pubDate>Thu, 03 Dec 2026 09:20:06 GMT</pubDate>
+    <description><![CDATA[La estación de Los Espartales, en la Línea 12 de MetroSur, pasa a llamarse Los Espartales-Coliseum en homenaje al Getafe y a su estadio, con nueva decoración e himno del club en las escaleras.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Getafe]]></category>
+    <category><![CDATA[MetroSur]]></category>
+    <category><![CDATA[Los Espartales-Coliseum]]></category>
+    <category><![CDATA[Coliseum]]></category>
+    <category><![CDATA[Metro de Madrid]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f8f9298ac92d.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f8f9298ac92d.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f8f9298ac92d.webp"/>
+    <media:description type="plain"><![CDATA[La Comunidad de Madrid ha renombrado desde este miércoles la estación de Los Espartales, en la Línea 12 de <b>MetroSur</b>, como <b>Los Espartales-Coliseum</b> en homenaje al Getafe, de LaLiga EA Sports, y a su estadio, el Coliseum, que se encuentra a pocos metros de la estación. — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Corinthians golea 3-0 a Remo y clasifica a la Sudamericana 2027</title>
+    <link>https://ahora.com.pe/deportes/corinthians-golea-remo-clasifica-sudamericana-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/corinthians-golea-remo-clasifica-sudamericana-2027</guid>
+    <pubDate>Thu, 03 Dec 2026 09:10:06 GMT</pubDate>
+    <description><![CDATA[Corinthians, sin André Carrillo, venció 3-0 a Remo en la última jornada del Brasileirao y aseguró su clasificación a la Copa Sudamericana 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Corinthians]]></category>
+    <category><![CDATA[André Carrillo]]></category>
+    <category><![CDATA[Remo]]></category>
+    <category><![CDATA[Brasileirao]]></category>
+    <category><![CDATA[Copa Sudamericana 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bf781aa65bb7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bf781aa65bb7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bf781aa65bb7.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>El Niño amenaza la Tradición Copera</title>
+    <link>https://ahora.com.pe/deportes/el-nino-amenaza-la-tradicion-copera</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/el-nino-amenaza-la-tradicion-copera</guid>
+    <pubDate>Thu, 03 Dec 2026 09:02:20 GMT</pubDate>
+    <description><![CDATA[Los estragos que viene causando el fenómeno de El Niño en diferentes regiones del país podrían obligar a la Liga Nacional de Fútbol Aficionado (LINFA) a modificar la programación de la sexta fecha]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Niño]]></category>
+    <category><![CDATA[Tradición Copera]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/98035e71b1c6.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/98035e71b1c6.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/98035e71b1c6.jpg"/>
+    <media:description type="plain"><![CDATA[El Niño amenaza la Tradición Copera — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Barcelona gana y consolida su liderato</title>
+    <link>https://ahora.com.pe/deportes/barcelona-gana-y-consolida-su-liderato</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/barcelona-gana-y-consolida-su-liderato</guid>
+    <pubDate>Thu, 03 Dec 2026 09:02:16 GMT</pubDate>
+    <description><![CDATA[Barcelona reafirmó su condición de líder del campeonato español tras derrotar por 2-1 al Atlético de Madrid en el estadio Camp Nou, en un encuentro que terminó con emociones y suspenso.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/dc2eadebe283.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/dc2eadebe283.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/dc2eadebe283.jpg"/>
+    <media:description type="plain"><![CDATA[Barcelona gana y consolida su liderato — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Real Madrid aplasta a la Real Sociedad</title>
+    <link>https://ahora.com.pe/deportes/real-madrid-aplasta-a-la-real-sociedad</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/real-madrid-aplasta-a-la-real-sociedad</guid>
+    <pubDate>Thu, 03 Dec 2026 09:02:13 GMT</pubDate>
+    <description><![CDATA[Real Madrid consiguió una contundente victoria por 4-0 frente a la Real Sociedad en el estadio de Anoeta, resultado que le permitió recuperar terreno en la lucha por el campeonato español.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[Real Sociedad]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/537b057957bf.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/537b057957bf.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/537b057957bf.jpg"/>
+    <media:description type="plain"><![CDATA[Real Madrid aplasta a la Real Sociedad — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Boca conquista su quinta Copa Argentina</title>
+    <link>https://ahora.com.pe/deportes/boca-conquista-su-quinta-copa-argentina</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/boca-conquista-su-quinta-copa-argentina</guid>
+    <pubDate>Thu, 03 Dec 2026 09:02:09 GMT</pubDate>
+    <description><![CDATA[Boca Juniors consiguió una nueva consagración al derrotar contundentemente por 3-0 a Platense en la final de la Copa Argentina 2026, disputada en el estadio Único Madre de Ciudades, en Santiago del]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Boca]]></category>
+    <category><![CDATA[Copa Argentina]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8a97755bb3c3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8a97755bb3c3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8a97755bb3c3.jpg"/>
+    <media:description type="plain"><![CDATA[Boca conquista su quinta Copa Argentina — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Alianza definirá futuro de Guede tras final</title>
+    <link>https://ahora.com.pe/deportes/alianza-definira-futuro-de-guede-tras-final</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-definira-futuro-de-guede-tras-final</guid>
+    <pubDate>Thu, 03 Dec 2026 09:02:06 GMT</pubDate>
+    <description><![CDATA[La continuidad de Pablo Guede como entrenador de Alianza Lima permanece en suspenso. Alfredo Arosemena, gerente general de la institución blanquiazul, informó que las conversaciones sobre la]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza]]></category>
+    <category><![CDATA[Guede]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/855c35b7ccbf.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/855c35b7ccbf.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/855c35b7ccbf.jpg"/>
+    <media:description type="plain"><![CDATA[Alianza definirá futuro de Guede tras final — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Cuestionan fallo en campeonato juvenil</title>
+    <link>https://ahora.com.pe/deportes/cuestionan-fallo-en-campeonato-juvenil</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/cuestionan-fallo-en-campeonato-juvenil</guid>
+    <pubDate>Thu, 03 Dec 2026 09:02:03 GMT</pubDate>
+    <description><![CDATA[La resolución de la Comisión de Justicia de la Liga Departamental de Fútbol de Huánuco generó cuestionamientos entre padres de familia y seguidores del equipo de Juan Tintaya, que venció por 1-0 a]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/39369b9fc00a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/39369b9fc00a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/39369b9fc00a.jpg"/>
+    <media:description type="plain"><![CDATA[Cuestionan fallo en campeonato juvenil — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Zanabria sigue formando campeones</title>
+    <link>https://ahora.com.pe/deportes/zanabria-sigue-formando-campeones</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/zanabria-sigue-formando-campeones</guid>
+    <pubDate>Thu, 03 Dec 2026 09:01:59 GMT</pubDate>
+    <description><![CDATA[El entrenador Ronel Zanabria Bernuy, integrante del histórico plantel de León de Huánuco que clasificó al fútbol profesional en 1972, continúa cosechando importantes resultados en la formación de]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Zanabria]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9f4dfc604e8d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9f4dfc604e8d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9f4dfc604e8d.jpg"/>
+    <media:description type="plain"><![CDATA[Zanabria sigue formando campeones — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Barristas exigen cambios en León</title>
+    <link>https://ahora.com.pe/deportes/barristas-exigen-cambios-en-leon</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/barristas-exigen-cambios-en-leon</guid>
+    <pubDate>Thu, 03 Dec 2026 09:01:56 GMT</pubDate>
+    <description><![CDATA[Integrantes de las barras N.° 12 y de Oriente de León de Huánuco, junto con numerosos hinchas y representantes de medios de comunicación locales, solicitaron la renuncia del presidente del club, Joel]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[León]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ccbfffc7ce93.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ccbfffc7ce93.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ccbfffc7ce93.jpg"/>
+    <media:description type="plain"><![CDATA[Barristas exigen cambios en León — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Investigan a dos detenidos por asalto y robo de S/69 mil</title>
+    <link>https://ahora.com.pe/policiales/investigan-a-dos-detenidos-por-asalto-y-robo-de-s-69-mil</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/investigan-a-dos-detenidos-por-asalto-y-robo-de-s-69-mil</guid>
+    <pubDate>Thu, 03 Dec 2026 09:01:52 GMT</pubDate>
+    <description><![CDATA[Dos hombres detenidos por su presunta vinculación con el asalto y robo de S/69 mil participaron en una inspección técnica policial y un recorrido por lugares relacionados con el caso.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2cf668752dcd.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2cf668752dcd.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2cf668752dcd.jpg"/>
+    <media:description type="plain"><![CDATA[Investigan a dos detenidos por asalto y robo de S/69 mil — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Detienen a hombre con presunta droga cerca del parque San Pedro</title>
+    <link>https://ahora.com.pe/policiales/detienen-a-hombre-con-presunta-droga-cerca-del-parque-san-pedro</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/detienen-a-hombre-con-presunta-droga-cerca-del-parque-san-pedro</guid>
+    <pubDate>Thu, 03 Dec 2026 09:01:49 GMT</pubDate>
+    <description><![CDATA[Un hombre de 33 años fue detenido por agentes del Escuadrón Verde–TERNA en las inmediaciones del parque San Pedro, en Huánuco, tras encontrársele envoltorios con sustancias que serían pasta básica de]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[San Pedro]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b9867bd3858d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b9867bd3858d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b9867bd3858d.jpg"/>
+    <media:description type="plain"><![CDATA[Detienen a hombre con presunta droga cerca del parque San Pedro — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Joven huanuqueño de 19 años fue hallado muerto dentro de un costal en Huachipa</title>
+    <link>https://ahora.com.pe/policiales/joven-huanuqueno-de-19-anos-fue-hallado-muerto-dentro-de-un-costal-en-huachipa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/joven-huanuqueno-de-19-anos-fue-hallado-muerto-dentro-de-un-costal-en-huachipa</guid>
+    <pubDate>Thu, 03 Dec 2026 09:01:45 GMT</pubDate>
+    <description><![CDATA[Patrick Jhoao Zevallos Vargas, de 19 años, había llegado a Lima buscando oportunidades. Su familia lo reconoció por sus tatuajes y solicita apoyo económico mientras las autoridades investigan su muerte]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Huachipa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fb656ead5c44.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fb656ead5c44.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fb656ead5c44.jpg"/>
+    <media:description type="plain"><![CDATA[Joven huanuqueño de 19 años fue hallado muerto dentro de un costal en Huachipa — Licencia: propia]]></media:description>
+  </item>
+  </channel>
+</rss>
