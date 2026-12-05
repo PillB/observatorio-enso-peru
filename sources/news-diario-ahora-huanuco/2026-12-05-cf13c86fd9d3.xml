@@ -1,0 +1,832 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Sat, 05 Dec 2026 02:18:25 GMT</lastBuildDate>
+    <pubDate>Fri, 04 Dec 2026 17:20:08 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>INEI presenta mapa de vulnerabilidad ante El Niño con 13 millones de viviendas</title>
+    <link>https://ahora.com.pe/nacional/inei-mapa-vulnerabilidad-fenomeno-nino-censo-2025</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/inei-mapa-vulnerabilidad-fenomeno-nino-censo-2025</guid>
+    <pubDate>Fri, 04 Dec 2026 17:20:08 GMT</pubDate>
+    <description><![CDATA[El INEI presentó un sistema que cruza datos del Censo 2025 con información histórica de El Niño de 1997, 2017 y el ciclón Yaku para identificar viviendas y población expuestas. Más de 13 millones de viviendas fueron georreferenciadas y 11 territorios concentran a más de 10 millones de habitantes en riesgo medio-alto.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[INEI]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <category><![CDATA[Censos Nacionales 2025]]></category>
+    <category><![CDATA[vulnerabilidad territorial]]></category>
+    <category><![CDATA[Piura]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/afaee6824c23.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/afaee6824c23.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/afaee6824c23.jpg"/>
+    <media:description type="plain"><![CDATA[En Ampliación de Noticias, el jefe del INEI, Gaspar Morán, indicó que el nuevo sistema permite identificar zonas históricamente afectadas por inundaciones y huaicos, así como ubicar viviendas y población vulnerable para facilitar la atención ante posibles emergencias. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Yordi Vílchez, bicampeón con Alianza Lima, interesa a CD Moquegua para la Liga 1 2027</title>
+    <link>https://ahora.com.pe/deportes/yordi-vilchez-interesa-cd-moquegua-liga-1-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/yordi-vilchez-interesa-cd-moquegua-liga-1-2027</guid>
+    <pubDate>Sat, 05 Dec 2026 01:20:07 GMT</pubDate>
+    <description><![CDATA[CD Moquegua analiza el fichaje de Yordi Vílchez, bicampeón con Alianza Lima, para reforzar su defensa en la Liga 1 2027. El zaguero viene de jugar en FC Cajamarca.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Yordi Vílchez]]></category>
+    <category><![CDATA[CD Moquegua]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[FC Cajamarca]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/80d2341897b9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/80d2341897b9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/80d2341897b9.jpg"/>
+    <media:description type="plain"><![CDATA[El equipo sureño, que analiza opciones para la próxima temporada, tiene como objetivo asegurar el fichaje de un exjugador de Alianza Lima para la Liga 1 2027. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Norris lidera los libres en Abu Dhabi y Verstappen queda a 141 milésimas</title>
+    <link>https://ahora.com.pe/deportes/norris-lidera-libres-abu-dhabi-verstappen-segundo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/norris-lidera-libres-abu-dhabi-verstappen-segundo</guid>
+    <pubDate>Sat, 05 Dec 2026 01:20:06 GMT</pubDate>
+    <description><![CDATA[Lando Norris fue el más rápido en los segundos entrenamientos libres del GP de Abu Dhabi de F1 2026, con Max Verstappen a 0.141 y George Russell tercero a 0.592. Aston Martin sufrió otro problema con Lance Stroll.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Fórmula 1]]></category>
+    <category><![CDATA[GP Abu Dhabi]]></category>
+    <category><![CDATA[Lando Norris]]></category>
+    <category><![CDATA[Max Verstappen]]></category>
+    <category><![CDATA[Aston Martin]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7923a5865e02.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7923a5865e02.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7923a5865e02.webp"/>
+    <media:description type="plain"><![CDATA[Llega el momento de las despedidas en la F1. <b>El GP de Abu Dhabi de Fórmula 1</b>, la última carrera del año 2026, entre otras cosas, es la última cita de <b>Lando Norris</b> con el dorsal número 1 de campeón del pasado año, y también la última carrera de uno de los binomios ingeniero de pista-pil — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Alcalde del Callao pide a la FPF rectificar y que Sport Boys siga en Liga 1</title>
+    <link>https://ahora.com.pe/deportes/alcalde-callao-pide-fpf-rectificar-sport-boys</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alcalde-callao-pide-fpf-rectificar-sport-boys</guid>
+    <pubDate>Fri, 04 Dec 2026 23:40:07 GMT</pubDate>
+    <description><![CDATA[El alcalde provincial del Callao, César Pérez, pidió al presidente de la FPF, Agustín Lozano, rectificarse y dejar que Sport Boys siga en primera división, luego de que se le denegara la Licencia A para la Liga 1 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sport Boys]]></category>
+    <category><![CDATA[Licencia A]]></category>
+    <category><![CDATA[FPF]]></category>
+    <category><![CDATA[Callao]]></category>
+    <category><![CDATA[Sunat]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/eed47bd9baa1.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/eed47bd9baa1.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/eed47bd9baa1.webp"/>
+    <media:description type="plain"><![CDATA[El alcalde provincial del Callao, César Pérez, anunció que viene realizando gestiones para apoyar a Sport Boys, luego de que la Federación Peruana de Fútbol (FPF) le denegara la Licencia A, requisito para participar en la Liga 1 durante la temporada 2027. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Doce meses</title>
+    <link>https://ahora.com.pe/noticia/don-vedoco-doce-meses</link>
+    <guid isPermaLink="true">https://ahora.com.pe/noticia/don-vedoco-doce-meses</guid>
+    <pubDate>Fri, 04 Dec 2026 22:20:58 GMT</pubDate>
+    <description><![CDATA[Por Israel Tolentino. Nadie está hecho para las despedidas, nadie. Siempre habías contado sonriendo ese sueño donde la muerte te perseguía, intentaba alcanzarte, se posaba junto a ti en tus viajes, tus peripecias. Luego sonreías, refrendabas: ¡Jamás me alcanzará, soy más rápido que ella! En otros mo]]></description>
+    <dc:creator><![CDATA[Diario Ahora]]></dc:creator>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0bc648593ee3.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0bc648593ee3.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0bc648593ee3.png"/>
+  </item>
+  <item>
+    <title>Senegal denuncia ante la CAF &quot;graves irregularidades&quot; en premios que favorecieron a Marruecos</title>
+    <link>https://ahora.com.pe/deportes/senegal-denuncia-irregularidades-premios-caf-marruecos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/senegal-denuncia-irregularidades-premios-caf-marruecos</guid>
+    <pubDate>Fri, 04 Dec 2026 22:00:10 GMT</pubDate>
+    <description><![CDATA[Senegal denunció ante la CAF &quot;graves irregularidades&quot; en la votación que atribuyó a Marruecos la mayoría de premios de la gala de Lagos, incluido el de mejor jugador para Achraf Hakimi.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Senegal]]></category>
+    <category><![CDATA[CAF]]></category>
+    <category><![CDATA[Marruecos]]></category>
+    <category><![CDATA[Achraf Hakimi]]></category>
+    <category><![CDATA[Premios CAF]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/33e0ae0aad6f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/33e0ae0aad6f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/33e0ae0aad6f.jpg"/>
+    <media:description type="plain"><![CDATA[Senegal Flag — Foto: Victor Rutka (unsplash-free)]]></media:description>
+  </item>
+  <item>
+    <title>Una burla de seis años</title>
+    <link>https://ahora.com.pe/opinion/una-burla-de-seis-anos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/una-burla-de-seis-anos</guid>
+    <pubDate>Fri, 04 Dec 2026 21:34:02 GMT</pubDate>
+    <description><![CDATA[El malecón Walker Soberón de Pillco Marca lleva seis años sin terminar y ya cuesta más de 51,4 millones de soles.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[editorial]]></category>
+    <category><![CDATA[malecón Walker Soberón]]></category>
+    <category><![CDATA[Pillco Marca]]></category>
+    <category><![CDATA[Gorehco]]></category>
+    <category><![CDATA[Antonio Pulgar Lucas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c2c73f7c72f9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c2c73f7c72f9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c2c73f7c72f9.jpg"/>
+    <media:title type="plain"><![CDATA[Editorial del Diario Ahora: Una burla de seis años]]></media:title>
+  </item>
+  <item>
+    <title>El sueño de unir el Perú vialmente</title>
+    <link>https://ahora.com.pe/opinion/el-sueno-de-unir-el-peru-vialmente</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/el-sueno-de-unir-el-peru-vialmente</guid>
+    <pubDate>Fri, 04 Dec 2026 21:33:06 GMT</pubDate>
+    <description><![CDATA[La carretera Huánuco–La Unión–Huallanca lleva ocho años y ningún tramo llega al 70 % de avance. Los problemas son de gestión, no de ingeniería.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Denesy Palacios]]></category>
+    <category><![CDATA[La voz de la mujer]]></category>
+    <category><![CDATA[carretera Huánuco-La Unión-Huallanca]]></category>
+    <category><![CDATA[Rancho-Panao]]></category>
+    <category><![CDATA[Cerro de Pasco-Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9eaaf965d124.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9eaaf965d124.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9eaaf965d124.jpg"/>
+    <media:title type="plain"><![CDATA[Columna de opinión de Denesy Palacios J.: El sueño de unir el Perú vialmente]]></media:title>
+  </item>
+  <item>
+    <title>El país sin segundo piso</title>
+    <link>https://ahora.com.pe/opinion/el-pais-sin-segundo-piso</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/el-pais-sin-segundo-piso</guid>
+    <pubDate>Fri, 04 Dec 2026 21:30:00 GMT</pubDate>
+    <description><![CDATA[El ministro de Vivienda pidió a los damnificados de Piura subir sus cosas al segundo piso. Huánuco también espera obras suyas.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[editorial]]></category>
+    <category><![CDATA[Ministerio de Vivienda]]></category>
+    <category><![CDATA[Mauricio Arnillas]]></category>
+    <category><![CDATA[Piura]]></category>
+    <category><![CDATA[El Niño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/bfb3c9a506a2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/bfb3c9a506a2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/bfb3c9a506a2.jpg"/>
+    <media:title type="plain"><![CDATA[Editorial del Diario Ahora: El país sin segundo piso]]></media:title>
+  </item>
+  <item>
+    <title>El agua no puede depender del peso político</title>
+    <link>https://ahora.com.pe/opinion/el-agua-no-puede-depender-del-peso-politico</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/el-agua-no-puede-depender-del-peso-politico</guid>
+    <pubDate>Fri, 04 Dec 2026 21:29:30 GMT</pubDate>
+    <description><![CDATA[Huánuco necesita una mesa técnica con acta pública, responsables, plazos y financiamiento verificable para asegurar el agua.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[editorial]]></category>
+    <category><![CDATA[agua]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Seda Huánuco]]></category>
+    <category><![CDATA[OTASS]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/11/3fbac7d800bb.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/11/3fbac7d800bb.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/11/3fbac7d800bb.jpg"/>
+    <media:title type="plain"><![CDATA[Editorial del Diario Ahora: El agua no puede depender del peso político]]></media:title>
+  </item>
+  <item>
+    <title>Melgar lamenta muerte de cuatro futbolistas en accidente en Arequipa</title>
+    <link>https://ahora.com.pe/deportes/melgar-lamenta-muerte-futbolistas-accidente-arequipa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/melgar-lamenta-muerte-futbolistas-accidente-arequipa</guid>
+    <pubDate>Fri, 04 Dec 2026 20:20:07 GMT</pubDate>
+    <description><![CDATA[FBC Melgar lamentó el fallecimiento de cuatro futbolistas de Copa Perú tras el despiste de una camioneta en Charcana, provincia de La Unión, Arequipa.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Melgar]]></category>
+    <category><![CDATA[accidente Arequipa]]></category>
+    <category><![CDATA[futbolistas fallecidos]]></category>
+    <category><![CDATA[Copa Perú]]></category>
+    <category><![CDATA[Charcana]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fa547ed5e782.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fa547ed5e782.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fa547ed5e782.jpg"/>
+    <media:description type="plain"><![CDATA[Melgar expresó sus condolencias en redes sociales tras confirmarse el fallecimiento de cuatro futbolistas en la ciudad de Arequipa. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Chelsea y Liverpool chocan en duelo de banquillos españoles en la Premier</title>
+    <link>https://ahora.com.pe/deportes/chelsea-liverpool-duelo-banquillos-espanoles-premier</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/chelsea-liverpool-duelo-banquillos-espanoles-premier</guid>
+    <pubDate>Fri, 04 Dec 2026 20:20:06 GMT</pubDate>
+    <description><![CDATA[Chelsea y Liverpool se miden este sábado en la Premier League en un duelo de entrenadores vascos: Xabi Alonso busca confirmar la reacción del Chelsea e Iraola consolidar al Liverpool.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Chelsea]]></category>
+    <category><![CDATA[Liverpool]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Xabi Alonso]]></category>
+    <category><![CDATA[Andoni Iraola]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/26985721aeb8.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/26985721aeb8.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/26985721aeb8.webp"/>
+    <media:description type="plain"><![CDATA[Este sábado (13:30) se disputa uno de los partidos más importantes de la <b>Premier League</b>. <b>Chelsea </b>y <b>Liverpool </b>se verán las caras aunque la situación de ambos equipos es completamente diferente, además que será un duelo de banquillos españoles. Los de <b>Xabi Alonso </b>quieren co — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Iniesta y Alba Redondo impulsan la Iniesta Cup Soliss con fútbol femenino</title>
+    <link>https://ahora.com.pe/deportes/iniesta-alba-redondo-iniesta-cup-soliss-futbol-femenino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/iniesta-alba-redondo-iniesta-cup-soliss-futbol-femenino</guid>
+    <pubDate>Fri, 04 Dec 2026 18:40:06 GMT</pubDate>
+    <description><![CDATA[Andrés Iniesta y Alba Redondo presentan la tercera edición de la Iniesta Cup Soliss en Albacete, que por primera vez incluye ocho equipos femeninos y más de 500 niños y niñas participantes.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Iniesta Cup Soliss]]></category>
+    <category><![CDATA[Andrés Iniesta]]></category>
+    <category><![CDATA[Alba Redondo]]></category>
+    <category><![CDATA[fútbol femenino]]></category>
+    <category><![CDATA[Albacete]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8e19a2496aec.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8e19a2496aec.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8e19a2496aec.webp"/>
+    <media:description type="plain"><![CDATA[Dos campeones del mundo, <b>Andrés Iniesta y Alba Redondo,</b> presentan una nueva aventura en una firme apuesta por el futuro del fútbol femenino. Los dos jugadores unen fuerzas en la tercera edición de <b>la Iniesta Cup Soliss, </b>en los campos municipales <b>Alba Redondo de Albacete</b>&nbsp;que — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Falleció Leonardo Herrera, futbolista de Domingo Dianderas, tras accidente en Arequipa</title>
+    <link>https://ahora.com.pe/policiales/fallecio-leonardo-herrera-domingo-dianderas-accidente-arequipa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/fallecio-leonardo-herrera-domingo-dianderas-accidente-arequipa</guid>
+    <pubDate>Fri, 04 Dec 2026 18:20:07 GMT</pubDate>
+    <description><![CDATA[Leonardo Herrera, futbolista de Domingo Dianderas, club vinculado al comediante Jorge Luna que jugó la Copa Perú 2026, falleció tras un accidente de tránsito en Arequipa. La institución lo despidió en redes sociales.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Leonardo Herrera]]></category>
+    <category><![CDATA[Domingo Dianderas]]></category>
+    <category><![CDATA[Copa Perú 2026]]></category>
+    <category><![CDATA[Jorge Luna]]></category>
+    <category><![CDATA[accidente de tránsito Arequipa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d0c6f1af3a1a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d0c6f1af3a1a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d0c6f1af3a1a.jpg"/>
+    <media:description type="plain"><![CDATA[Domingo Dianderas, equipo del conocido comediante Jorge Luna y que jugó Copa Perú, lamentó el sensible fallecimiento de su futbolista Leonardo Herrera. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Napoli recibe a Lecce por la fecha 14 de la Serie A en el Maradona</title>
+    <link>https://ahora.com.pe/deportes/napoli-lecce-fecha-14-serie-a</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/napoli-lecce-fecha-14-serie-a</guid>
+    <pubDate>Fri, 04 Dec 2026 17:00:17 GMT</pubDate>
+    <description><![CDATA[Napoli y Lecce se enfrentan por la fecha 14 de la Serie A en el estadio Diego Armando Maradona, con arbitraje de Luca Zufferli. El local es octavo con 19 puntos y la visita decimoquinta con 10.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Napoli]]></category>
+    <category><![CDATA[Lecce]]></category>
+    <category><![CDATA[Serie A]]></category>
+    <category><![CDATA[fecha 14]]></category>
+    <category><![CDATA[Diego Armando Maradona]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bf093486fbe8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bf093486fbe8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bf093486fbe8.jpg"/>
+    <media:description type="plain"><![CDATA[Todos los detalles de la previa del partido entre Napoli y Lecce, que se jugará mañana desde las 14:45 horas en el estadio Diego Armando Maradona. Dirige Luca Zufferli. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Maresca defiende a Enzo Fernández: &quot;No juzguen al futbolista por lo que se pagó por él&quot;</title>
+    <link>https://ahora.com.pe/deportes/maresca-defiende-enzo-fernandez-precio-fichajes</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/maresca-defiende-enzo-fernandez-precio-fichajes</guid>
+    <pubDate>Fri, 04 Dec 2026 17:00:15 GMT</pubDate>
+    <description><![CDATA[Enzo Maresca elogió a Enzo Fernández y pidió no juzgar a los futbolistas por el costo de sus fichajes. También habló de Haaland, Cherki, Foden, el mercado de enero y la mano de Gyökeres.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Enzo Maresca]]></category>
+    <category><![CDATA[Manchester City]]></category>
+    <category><![CDATA[Enzo Fernández]]></category>
+    <category><![CDATA[Haaland]]></category>
+    <category><![CDATA[Gyökeres]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a7028b1c33a1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a7028b1c33a1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a7028b1c33a1.jpg"/>
+    <media:description type="plain"><![CDATA[El italiano zanjó el tema de las manos de Gyokeres en el duelo ante el Arsenal y destacó la reacción de Rayan Cherki además de valorar sustancialmente el trabajo de Enzo Fernández — Foto: Marca]]></media:description>
+  </item>
+  <item>
+    <title>Motociclista es arrastrado por huaico al intentar cruzar vía bloqueada en Santa María del Valle</title>
+    <link>https://ahora.com.pe/regional/motociclista-arrastrado-huaico-santa-maria-valle</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/motociclista-arrastrado-huaico-santa-maria-valle</guid>
+    <pubDate>Fri, 04 Dec 2026 16:50:08 GMT</pubDate>
+    <description><![CDATA[Un motociclista fue arrastrado por un huaico cuando intentaba cruzar la carretera Huánuco-Tingo María, bloqueada en Santa María del Valle por las lluvias. Provías Nacional realiza labores de limpieza para restablecer el tránsito.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[Santa María del Valle]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[motociclista]]></category>
+    <category><![CDATA[Provías Nacional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7db3656fa487.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7db3656fa487.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7db3656fa487.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Huaico en Santa María del Valle arrastra a motociclista en la vía a Tingo María</title>
+    <link>https://ahora.com.pe/regional/huaico-utegmayo-motociclista-santa-maria-del-valle</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huaico-utegmayo-motociclista-santa-maria-del-valle</guid>
+    <pubDate>Fri, 04 Dec 2026 16:50:07 GMT</pubDate>
+    <description><![CDATA[Un motociclista fue arrastrado por un huaico en la quebrada Utegmayo, en Santa María del Valle (Huánuco), y auxiliado por testigos. Provías Nacional retiró piedras y lodo del badén La Despensa, en el kilómetro 14 de la PE-18A, y el MTC mantuvo el tránsito restringido.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[quebrada Utegmayo]]></category>
+    <category><![CDATA[Santa María del Valle]]></category>
+    <category><![CDATA[carretera Huánuco-Tingo María]]></category>
+    <category><![CDATA[Provías Nacional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8fd8a124144c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8fd8a124144c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8fd8a124144c.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima, Cristal, Ecosem Pasco y Valle Sagrado definen a los finalistas de la Liga 3</title>
+    <link>https://ahora.com.pe/deportes/liga-3-2026-semifinales-vuelta-finalistas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/liga-3-2026-semifinales-vuelta-finalistas</guid>
+    <pubDate>Fri, 04 Dec 2026 15:20:08 GMT</pubDate>
+    <description><![CDATA[La Liga 3 2026 define este domingo a sus dos finalistas: Alianza Lima recibe a Sporting Cristal con ventaja de 1-0 y Ecosem Pasco enfrenta a Valle Sagrado, que igualaron 1-1 en la ida. Solo el campeón asciende a la Liga 2 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Liga 3 2026]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Ecosem Pasco]]></category>
+    <category><![CDATA[Valle Sagrado]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6e5d5ff8814d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6e5d5ff8814d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6e5d5ff8814d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>El Atlético de Simeone visitará al Arosa en los dieciseisavos de la Copa del Rey</title>
+    <link>https://ahora.com.pe/deportes/atletico-arosa-dieciseisavos-copa-rey</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/atletico-arosa-dieciseisavos-copa-rey</guid>
+    <pubDate>Fri, 04 Dec 2026 15:20:07 GMT</pubDate>
+    <description><![CDATA[El Atlético de Madrid se medirá al Arosa en los dieciseisavos de final de la Copa del Rey, eliminatoria a partido único que se jugará entre el 15 y el 17 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Copa del Rey]]></category>
+    <category><![CDATA[Atlético de Madrid]]></category>
+    <category><![CDATA[Arosa]]></category>
+    <category><![CDATA[dieciseisavos]]></category>
+    <category><![CDATA[Simeone]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/cc3dfb36178c.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/cc3dfb36178c.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/cc3dfb36178c.webp"/>
+    <media:description type="plain"><![CDATA[El <b>Atlético de Madrid</b> se medirá al <b>Arosa</b> en lo<a href="https://www.mundodeportivo.com/futbol/copa-del-rey/20261204/1004259144/asi-quedan-dieciseisavos-copa-rey.html">s dieciseisavos de final de la <b>Copa del Rey Mapfre</b></a>. El equipo de <b>Diego Pablo Simeone</b> visitará a uno de — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Villarreal recibe a Real Sociedad por la fecha 15 de LaLiga</title>
+    <link>https://ahora.com.pe/deportes/villarreal-real-sociedad-fecha-15-laliga</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/villarreal-real-sociedad-fecha-15-laliga</guid>
+    <pubDate>Fri, 04 Dec 2026 13:40:08 GMT</pubDate>
+    <description><![CDATA[Villarreal y Real Sociedad se enfrentan mañana por la fecha 15 de LaLiga en el Estadio de la Cerámica, con el local en el décimo puesto y la visita en el sexto.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Villarreal]]></category>
+    <category><![CDATA[Real Sociedad]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <category><![CDATA[fecha 15]]></category>
+    <category><![CDATA[Estadio de la Cerámica]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/237fd079fe06.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/237fd079fe06.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/237fd079fe06.jpg"/>
+    <media:description type="plain"><![CDATA[Toda la previa del duelo entre Villarreal y Real Sociedad. El partido se jugará en el Estadio de la Cerámica mañana a las 12:30 horas. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Cómo organizar tus gastos de suscripciones y entretenimiento digitalCómo organizar tus gastos de suscripciones y entretenimiento digital</title>
+    <link>https://ahora.com.pe/deportes/como-organizar-tus-gastos-de-suscripciones-y-entretenimiento-digitalcomo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/como-organizar-tus-gastos-de-suscripciones-y-entretenimiento-digitalcomo</guid>
+    <pubDate>Fri, 04 Dec 2026 13:24:10 GMT</pubDate>
+    <description><![CDATA[Salud financiera: cómo organizar tus gastos digitales]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4c1f94e27a0c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4c1f94e27a0c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4c1f94e27a0c.jpg"/>
+  </item>
+  <item>
+    <title>Rayo Vallecano y Levante abren la fecha 15 en Vallecas: hora y cómo llegan</title>
+    <link>https://ahora.com.pe/deportes/rayo-vallecano-levante-fecha-15-laliga</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/rayo-vallecano-levante-fecha-15-laliga</guid>
+    <pubDate>Fri, 04 Dec 2026 12:00:14 GMT</pubDate>
+    <description><![CDATA[Rayo Vallecano y Levante se enfrentan este sábado 5 de diciembre por la fecha 15 de LaLiga en Vallecas, con el local 14º (15 puntos) y el visitante 18º (12 unidades).]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Rayo Vallecano]]></category>
+    <category><![CDATA[Levante]]></category>
+    <category><![CDATA[LaLiga fecha 15]]></category>
+    <category><![CDATA[Vallecas]]></category>
+    <category><![CDATA[horarios LaLiga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0fa1c2631fb8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0fa1c2631fb8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0fa1c2631fb8.jpg"/>
+    <media:description type="plain"><![CDATA[Palpitamos la previa del choque entre Rayo Vallecano y Levante. Cuándo, dónde y a qué hora juegan. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Mourinho y su discurso arbitral desatan críticas tras el 0-4 del Real Madrid en Anoeta</title>
+    <link>https://ahora.com.pe/deportes/mourinho-criticas-discurso-arbitral-real-madrid-anoeta</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/mourinho-criticas-discurso-arbitral-real-madrid-anoeta</guid>
+    <pubDate>Fri, 04 Dec 2026 12:00:12 GMT</pubDate>
+    <description><![CDATA[José Mourinho recibió duras críticas del entorno periodístico tras su rueda de prensa posterior al 0-4 del Real Madrid ante la Real Sociedad en Anoeta, en la que arremetió contra el árbitro del partido previo ante el Alavés.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Mourinho]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[Real Sociedad]]></category>
+    <category><![CDATA[Anoeta]]></category>
+    <category><![CDATA[críticas arbitraje]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5f1cd2a593bd.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5f1cd2a593bd.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5f1cd2a593bd.webp"/>
+    <media:description type="plain"><![CDATA[Las reacciones a la rueda de prensa posterior a la victoria del <b>Real Madrid</b> en <b>Anoeta</b> (0-4) fueron duras.<b> José Mourinnho</b> se dejó ir de nuevo, arremetió contra el árbitro del partido anterior ante el <b>Alavés </b>y volvió a rescatar su referencia a los "gatos escondidos", aludie — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Monza recibe a Como 1907 por la fecha 14 de la Serie A</title>
+    <link>https://ahora.com.pe/deportes/monza-como-1907-fecha-14-serie-a</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/monza-como-1907-fecha-14-serie-a</guid>
+    <pubDate>Fri, 04 Dec 2026 10:20:08 GMT</pubDate>
+    <description><![CDATA[Monza y Como 1907 se enfrentan este sábado 5 de diciembre por la fecha 14 de la Serie A en el estadio Brianteo, con el local necesitado de puntos y el visitante afianzado en el quinto puesto.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Monza]]></category>
+    <category><![CDATA[Como 1907]]></category>
+    <category><![CDATA[Serie A]]></category>
+    <category><![CDATA[fecha 14]]></category>
+    <category><![CDATA[Brianteo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/42bc7b12e9c5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/42bc7b12e9c5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/42bc7b12e9c5.jpg"/>
+    <media:description type="plain"><![CDATA[Te contamos la previa del duelo Monza vs Como 1907, que se enfrentarán en el estadio Brianteo el próximo sábado 5 de diciembre a las 09:00 horas. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Sarabia: «Me gusta que estén todos con las orejas tiesas»</title>
+    <link>https://ahora.com.pe/deportes/sarabia-orejas-tiesas-espanyol-alaves</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sarabia-orejas-tiesas-espanyol-alaves</guid>
+    <pubDate>Fri, 04 Dec 2026 10:20:07 GMT</pubDate>
+    <description><![CDATA[Eder Sarabia atendió a los medios antes del Alavés-Espanyol y habló de la competencia interna, de la portería y de su primer mes en el club.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Eder Sarabia]]></category>
+    <category><![CDATA[Espanyol]]></category>
+    <category><![CDATA[Alavés]]></category>
+    <category><![CDATA[Fortuño]]></category>
+    <category><![CDATA[Dmitrovic]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/df8a0657940e.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/df8a0657940e.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/df8a0657940e.webp"/>
+    <media:description type="plain"><![CDATA[Tercera comparecencia de <b>Eder Sarabia</b> en seis días, al haber jugado el <b>RCD Espanyol</b> el pasado lunes, ante el <b>Getafe </b>(0-0), y esta noche, en Mendizorroza. El técnico perico empezó quitándole hierro al asunto y celebrando que <a href="https://www.mundodeportivo.com/futbol/rcd-espa — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Huanuqueño hace historia en Cristal</title>
+    <link>https://ahora.com.pe/deportes/huanuqueno-hace-historia-en-cristal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/huanuqueno-hace-historia-en-cristal</guid>
+    <pubDate>Fri, 04 Dec 2026 09:02:22 GMT</pubDate>
+    <description><![CDATA[El futuro futbolístico del delantero huanuqueño Irven Ávila está por definirse. A sus 36 años, uno de los jugadores más representativos de Sporting Cristal deberá decidir si continúa defendiendo la]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Cristal]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e6afd3f02032.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e6afd3f02032.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e6afd3f02032.jpg"/>
+    <media:description type="plain"><![CDATA[Huanuqueño hace historia en Cristal — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Noriega y Carrillo evitan el descenso</title>
+    <link>https://ahora.com.pe/deportes/noriega-y-carrillo-evitan-el-descenso</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/noriega-y-carrillo-evitan-el-descenso</guid>
+    <pubDate>Fri, 04 Dec 2026 09:02:19 GMT</pubDate>
+    <description><![CDATA[Los futbolistas peruanos Erick Noriega y André Carrillo consiguieron mantener la categoría con sus respectivos equipos en el Brasileirao 2026, tras disputarse una emocionante última jornada del]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Noriega]]></category>
+    <category><![CDATA[Carrillo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5e4b8003a81a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5e4b8003a81a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5e4b8003a81a.jpg"/>
+    <media:description type="plain"><![CDATA[Noriega y Carrillo evitan el descenso — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Cienciano ficha al experimentado Carlos Cáceda</title>
+    <link>https://ahora.com.pe/deportes/cienciano-ficha-al-experimentado-carlos-caceda</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/cienciano-ficha-al-experimentado-carlos-caceda</guid>
+    <pubDate>Fri, 04 Dec 2026 09:02:15 GMT</pubDate>
+    <description><![CDATA[Cienciano del Cusco anunció oficialmente la incorporación del guardameta nacional Carlos Cáceda como nuevo integrante de su plantel para la temporada 2027, en la que afrontará el campeonato de la]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Cienciano]]></category>
+    <category><![CDATA[Carlos Cáceda]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f6980a539f37.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f6980a539f37.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f6980a539f37.jpg"/>
+    <media:description type="plain"><![CDATA[Cienciano ficha al experimentado Carlos Cáceda — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima insiste por Pedro Gallese</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-insiste-por-pedro-gallese</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-insiste-por-pedro-gallese</guid>
+    <pubDate>Fri, 04 Dec 2026 09:02:12 GMT</pubDate>
+    <description><![CDATA[Alianza Lima continúa trabajando en la conformación de su plantel para la temporada 2027 y mantiene su interés en incorporar al arquero de la selección peruana, Pedro Gallese, actualmente vinculado]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Pedro Gallese]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/94282fcad2c1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/94282fcad2c1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/94282fcad2c1.jpg"/>
+    <media:description type="plain"><![CDATA[Alianza Lima insiste por Pedro Gallese — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Santamaría y Lapadula vuelven a Universitario</title>
+    <link>https://ahora.com.pe/deportes/santamaria-y-lapadula-vuelven-a-universitario</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/santamaria-y-lapadula-vuelven-a-universitario</guid>
+    <pubDate>Fri, 04 Dec 2026 09:02:08 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes afrontará este viernes 4 de diciembre un encuentro decisivo frente a Sport Huancayo, por la semifinal de vuelta de los play-offs de la Liga 1 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Santamaría]]></category>
+    <category><![CDATA[Lapadula]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bcfde23ff64e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bcfde23ff64e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bcfde23ff64e.jpg"/>
+    <media:description type="plain"><![CDATA[Santamaría y Lapadula vuelven a Universitario — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Umari celebró aniversario con torneo intercomunidades</title>
+    <link>https://ahora.com.pe/deportes/umari-celebro-aniversario-con-torneo-intercomunidades</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/umari-celebro-aniversario-con-torneo-intercomunidades</guid>
+    <pubDate>Fri, 04 Dec 2026 09:02:05 GMT</pubDate>
+    <description><![CDATA[Con motivo del 108.º aniversario de creación política del distrito de Umari, provincia de Pachitea, la municipalidad distrital organizó un campeonato de fútbol intercomunidades que reunió a más de]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Umari]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c1791e2171df.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c1791e2171df.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c1791e2171df.jpg"/>
+    <media:description type="plain"><![CDATA[Umari celebró aniversario con torneo intercomunidades — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Chacos defenderá su invicto en Pucallpa</title>
+    <link>https://ahora.com.pe/deportes/chacos-defendera-su-invicto-en-pucallpa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/chacos-defendera-su-invicto-en-pucallpa</guid>
+    <pubDate>Fri, 04 Dec 2026 09:02:02 GMT</pubDate>
+    <description><![CDATA[Municipal de Chacos iniciará la rueda de revanchas del torneo Tradición Copera enfrentando al Colegio Comercio N.° 64 de Pucallpa, este domingo 6 de diciembre, desde las 3:00 de la tarde, en el]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Chacos]]></category>
+    <category><![CDATA[Pucallpa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/55c961475a97.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/55c961475a97.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/55c961475a97.jpg"/>
+    <media:description type="plain"><![CDATA[Chacos defenderá su invicto en Pucallpa — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Copa Total Sport Máster define campeones</title>
+    <link>https://ahora.com.pe/deportes/copa-total-sport-master-define-campeones</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/copa-total-sport-master-define-campeones</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:58 GMT</pubDate>
+    <description><![CDATA[Este domingo 6 de diciembre se disputarán las finales de la quinta edición de la Copa Total Sport Máster, campeonato de fútbol que congrega a experimentados jugadores de Huánuco.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Copa Total Sport Máster]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4f5396e1d036.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4f5396e1d036.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4f5396e1d036.jpg"/>
+    <media:description type="plain"><![CDATA[Copa Total Sport Máster define campeones — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Fiscalía realiza armado de restos óseos de ocho víctimas de la violencia en Huánuco</title>
+    <link>https://ahora.com.pe/policiales/fiscalia-realiza-armado-de-restos-oseos-de-ocho-victimas-de-la-violencia-en</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/fiscalia-realiza-armado-de-restos-oseos-de-ocho-victimas-de-la-violencia-en</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:55 GMT</pubDate>
+    <description><![CDATA[La Fiscalía Penal Supraprovincial Especializada en Derechos Humanos y Contra el Terrorismo de Pasco y Huánuco realizó esta mañana la diligencia de armado de restos óseos de ocho personas víctimas del]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Fiscalía]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1bd180c69632.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1bd180c69632.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1bd180c69632.jpg"/>
+    <media:description type="plain"><![CDATA[Fiscalía realiza armado de restos óseos de ocho víctimas de la violencia en Huánuco — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Accidente entre camioneta y motokar de carga deja un herido en Laguna Viña del Río</title>
+    <link>https://ahora.com.pe/policiales/accidente-entre-camioneta-y-motokar-de-carga-deja-un-herido-en-laguna-vina-del</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/accidente-entre-camioneta-y-motokar-de-carga-deja-un-herido-en-laguna-vina-del</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:52 GMT</pubDate>
+    <description><![CDATA[Un accidente de tránsito registrado la tarde del miércoles en el sector de la Laguna Viña del Río dejó como saldo a Roger Salis Tomas herido y provocó la detención del conductor de una camioneta]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Laguna Viña del Río]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/183b16f311fc.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/183b16f311fc.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/183b16f311fc.jpg"/>
+    <media:description type="plain"><![CDATA[Accidente entre camioneta y motokar de carga deja un herido en Laguna Viña del Río — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Desarticulan presunta banda “Los Elegantes de la Cachina” y detienen a cuatro personas en Huánuco</title>
+    <link>https://ahora.com.pe/policiales/desarticulan-presunta-banda-los-elegantes-de-la-cachina-y-detienen-a-cuatro</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/desarticulan-presunta-banda-los-elegantes-de-la-cachina-y-detienen-a-cuatro</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:43 GMT</pubDate>
+    <description><![CDATA[Agentes del Departamento de Investigación Criminal (Depincri) de la Policía Nacional de Huánuco, a través del Área de Policía Fiscal y en coordinación con representantes de la Superintendencia]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Elegantes de la Cachina]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/272e728c1436.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/272e728c1436.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/272e728c1436.jpg"/>
+    <media:description type="plain"><![CDATA[Desarticulan presunta banda “Los Elegantes de la Cachina” y detienen a cuatro personas en Huánuco — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Ponen a disposición del juzgado a ocho detenidos por usurpación en Colpa Baja</title>
+    <link>https://ahora.com.pe/policiales/ponen-a-disposicion-del-juzgado-a-ocho-detenidos-por-usurpacion-en-colpa-baja</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/ponen-a-disposicion-del-juzgado-a-ocho-detenidos-por-usurpacion-en-colpa-baja</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:39 GMT</pubDate>
+    <description><![CDATA[Tras cumplirse los siete días de detención preliminar dispuestos por el Primer Juzgado de Investigación Preparatoria de Huánuco, ocho personas investigadas por presunta usurpación agravada y]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Colpa Baja]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/263e155194f2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/263e155194f2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/263e155194f2.jpg"/>
+    <media:description type="plain"><![CDATA[Ponen a disposición del juzgado a ocho detenidos por usurpación en Colpa Baja — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Intervienen a sujeto acusado de hurtar pertenencias a su hijastra en Tingo María</title>
+    <link>https://ahora.com.pe/policiales/intervienen-a-sujeto-acusado-de-hurtar-pertenencias-a-su-hijastra-en-tingo-maria</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/intervienen-a-sujeto-acusado-de-hurtar-pertenencias-a-su-hijastra-en-tingo-maria</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:35 GMT</pubDate>
+    <description><![CDATA[Un hombre identificado con las iniciales Benabel J. H. Z., de 39 años, fue detenido en la ciudad de Tingo María, provincia de Leoncio Prado, departamento de Huánuco, tras ser sindicado como el]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/96ab4b4e034d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/96ab4b4e034d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/96ab4b4e034d.jpg"/>
+    <media:description type="plain"><![CDATA[Intervienen a sujeto acusado de hurtar pertenencias a su hijastra en Tingo María — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Solicitan hasta 12 años de cárcel para exjefe de Seguridad Ciudadana de Pasco por acoso y tocamientos</title>
+    <link>https://ahora.com.pe/policiales/solicitan-hasta-12-anos-de-carcel-para-exjefe-de-seguridad-ciudadana-de-pasco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/solicitan-hasta-12-anos-de-carcel-para-exjefe-de-seguridad-ciudadana-de-pasco</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:31 GMT</pubDate>
+    <description><![CDATA[El Ministerio Público formuló acusación formal y solicitó una pena privativa de libertad efectiva de hasta 12 años contra Yosmel Miranda López, exjefe de Seguridad Ciudadana de la Honorable]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Seguridad Ciudadana de Pasco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c533cbedfe3d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c533cbedfe3d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c533cbedfe3d.jpg"/>
+    <media:description type="plain"><![CDATA[Solicitan hasta 12 años de cárcel para exjefe de Seguridad Ciudadana de Pasco por acoso y tocamientos — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Jensen Huang promete reforzar seguridad de Nvidia tras interrogatorio en el Senado de EE. UU.</title>
+    <link>https://ahora.com.pe/tecnologia/jensen-huang-promete-reforzar-seguridad-de-nvidia-tras-interrogatorio-en-el</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/jensen-huang-promete-reforzar-seguridad-de-nvidia-tras-interrogatorio-en-el</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:28 GMT</pubDate>
+    <description><![CDATA[El director ejecutivo de Nvidia, Jensen Huang, prometió reforzar los controles y medidas de seguridad de la compañía durante una tensa audiencia pública de tres horas ante el Comité Bancario del]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[Jensen Huang]]></category>
+    <category><![CDATA[Nvidia]]></category>
+    <category><![CDATA[Senado de EE]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b2035cd153a8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b2035cd153a8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b2035cd153a8.jpg"/>
+    <media:description type="plain"><![CDATA[Jensen Huang promete reforzar seguridad de Nvidia tras interrogatorio en el Senado de EE. UU. — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Cisco y Thales Alenia Space proyectan una red de computación orbital para inicios de 2030</title>
+    <link>https://ahora.com.pe/tecnologia/cisco-y-thales-alenia-space-proyectan-una-red-de-computacion-orbital-para</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/cisco-y-thales-alenia-space-proyectan-una-red-de-computacion-orbital-para</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:25 GMT</pubDate>
+    <description><![CDATA[Cisco y Thales Alenia Space anunciaron una cooperación estratégica para diseñar una infraestructura informática en órbita integrada con las redes terrestres, con el objetivo de alcanzar plena]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[Cisco]]></category>
+    <category><![CDATA[Thales Alenia Space]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0260c3cc2bbd.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0260c3cc2bbd.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0260c3cc2bbd.jpg"/>
+    <media:description type="plain"><![CDATA[Cisco y Thales Alenia Space proyectan una red de computación orbital para inicios de 2030 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>De Echave cuestiona que debate sobre el Reinfo se reduzca a plazos</title>
+    <link>https://ahora.com.pe/politica/de-echave-cuestiona-que-debate-sobre-el-reinfo-se-reduzca-a-plazos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/de-echave-cuestiona-que-debate-sobre-el-reinfo-se-reduzca-a-plazos</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:22 GMT</pubDate>
+    <description><![CDATA[El exviceministro de Gestión Ambiental y analista José de Echave advirtió que ni el dictamen de la Comisión de Energía y Minas del Congreso ni el proyecto del Poder Ejecutivo resuelven el problema]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Echave]]></category>
+    <category><![CDATA[Reinfo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/097dfdfe187e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/097dfdfe187e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/097dfdfe187e.jpg"/>
+    <media:description type="plain"><![CDATA[De Echave cuestiona que debate sobre el Reinfo se reduzca a plazos — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Sunat recaudó S/ 18.398 millones en noviembre e ingresos tributarios crecieron 16,4 %</title>
+    <link>https://ahora.com.pe/economia/sunat-recaudo-s-18-398-millones-en-noviembre-e-ingresos-tributarios-crecieron-16</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/sunat-recaudo-s-18-398-millones-en-noviembre-e-ingresos-tributarios-crecieron-16</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:18 GMT</pubDate>
+    <description><![CDATA[Los ingresos tributarios del Gobierno central ascendieron a S/ 18.398 millones durante noviembre, registrando un crecimiento real del 16,4 % en comparación con el mismo mes del año anterior, según]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[Sunat]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0317846f908a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0317846f908a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0317846f908a.jpg"/>
+    <media:description type="plain"><![CDATA[Sunat recaudó S/ 18.398 millones en noviembre e ingresos tributarios crecieron 16,4 % — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Piura: MIMP entrega ayuda humanitaria a más de 300 familias afectadas por El Niño</title>
+    <link>https://ahora.com.pe/sociedad/piura-mimp-entrega-ayuda-humanitaria-a-mas-de-300-familias-afectadas-por-el-nino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/piura-mimp-entrega-ayuda-humanitaria-a-mas-de-300-familias-afectadas-por-el-nino</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:15 GMT</pubDate>
+    <description><![CDATA[Con el objetivo de mitigar el impacto de las intensas precipitaciones y garantizar el bienestar de las poblaciones más vulnerables del norte del país, el Ministerio de la Mujer y Poblaciones]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Piura]]></category>
+    <category><![CDATA[MIMP]]></category>
+    <category><![CDATA[Niño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2aab5b830fcd.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2aab5b830fcd.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2aab5b830fcd.jpg"/>
+    <media:description type="plain"><![CDATA[Piura: MIMP entrega ayuda humanitaria a más de 300 familias afectadas por El Niño — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Escolares de Pitumama, campeones regionales, recibieron sus medallas</title>
+    <link>https://ahora.com.pe/regional/escolares-de-pitumama-campeones-regionales-recibieron-sus-medallas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/escolares-de-pitumama-campeones-regionales-recibieron-sus-medallas</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:11 GMT</pubDate>
+    <description><![CDATA[El director regional de Educación entregó medallas el jueves 3 a alumnos de primaria de El Gran Maestro, campeones regionales de los Juegos Florales]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Escolares de Pitumama]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9e1218873c0f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9e1218873c0f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9e1218873c0f.jpg"/>
+    <media:description type="plain"><![CDATA[Escolares de Pitumama, campeones regionales, recibieron sus medallas — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>El puente La Muyuna necesitaría tres semanas más</title>
+    <link>https://ahora.com.pe/regional/el-puente-la-muyuna-necesitaria-tres-semanas-mas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/el-puente-la-muyuna-necesitaria-tres-semanas-mas</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:08 GMT</pubDate>
+    <description><![CDATA[El tramo mayor del puente entre Luyando y Castillo Grande lleva montado entre 20 y 25 %, según un especialista de la obra; el gobernador la visitó el jueves 3]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Muyuna]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/99b70e887337.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/99b70e887337.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/99b70e887337.jpg"/>
+    <media:description type="plain"><![CDATA[El puente La Muyuna necesitaría tres semanas más — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Programa médico funcional del Oncológico, logra aprobación del Minsa</title>
+    <link>https://ahora.com.pe/regional/programa-medico-funcional-del-oncologico-logra-aprobacion-del-minsa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/programa-medico-funcional-del-oncologico-logra-aprobacion-del-minsa</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:05 GMT</pubDate>
+    <description><![CDATA[Según el Gobierno Regional de Huánuco, la conformidad fue comunicada a la Anin mediante el Informe N.º D001286-2026. El documento orientará las siguientes etapas de planificación del establecimiento.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Programa]]></category>
+    <category><![CDATA[Oncológico]]></category>
+    <category><![CDATA[Minsa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/51d9c6f41c7f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/51d9c6f41c7f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/51d9c6f41c7f.jpg"/>
+    <media:description type="plain"><![CDATA[Programa médico funcional del Oncológico, logra aprobación del Minsa — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Tingo María: Pista del aeropuerto aún continua pendiente</title>
+    <link>https://ahora.com.pe/regional/tingo-maria-pista-del-aeropuerto-aun-continua-pendiente</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/tingo-maria-pista-del-aeropuerto-aun-continua-pendiente</guid>
+    <pubDate>Fri, 04 Dec 2026 09:01:02 GMT</pubDate>
+    <description><![CDATA[La obra del Gobierno Regional de Huánuco estaba prevista para el 15 de octubre, según su cronograma; el alcalde de Leoncio Prado espera los vuelos para Navidad]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/884652875b12.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/884652875b12.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/884652875b12.png"/>
+    <media:description type="plain"><![CDATA[Tingo María: Pista del aeropuerto aún continua pendiente — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Supervisan trabajos en aeropuerto de Tingo María, puente Muyuna y hospital</title>
+    <link>https://ahora.com.pe/regional/supervisan-trabajos-en-aeropuerto-de-tingo-maria-puente-muyuna-y-hospital</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/supervisan-trabajos-en-aeropuerto-de-tingo-maria-puente-muyuna-y-hospital</guid>
+    <pubDate>Fri, 04 Dec 2026 09:00:59 GMT</pubDate>
+    <description><![CDATA[Según el Gobierno Regional de Huánuco, el asfaltado de la pista ingresa a su etapa final y el hospital supera el 90 % de avance físico.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <category><![CDATA[Muyuna]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c7141da504a8.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c7141da504a8.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c7141da504a8.png"/>
+    <media:description type="plain"><![CDATA[Supervisan trabajos en aeropuerto de Tingo María, puente Muyuna y hospital — Licencia: propia]]></media:description>
+  </item>
+  </channel>
+</rss>
