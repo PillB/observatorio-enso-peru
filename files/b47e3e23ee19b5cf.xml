@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0" xml:base="https://rpp.pe">
+<channel>
+  <title>RPP NOTICIAS</title>
+  <link>https://rpp.pe</link>
+  <description><![CDATA[ RPP Noticias tiene las &uacute;ltimas noticias sobre pol&iacute;tica, futbol y far&aacute;ndula nacional e internacional. Ediciones regionales y de todo el Peru ]]></description>
+  <language>es</language>
+  <copyright>RPP NOTICIAS</copyright>
+  <lastBuildDate>Fri, 04 Dec 2026 22:51:39 -0500</lastBuildDate>
+  <ttl>15</ttl>
+
+    <image>
+      <title>RPP NOTICIAS.</title>
+  		<url>//s2.rpp-noticias.io/images/rpp-noticias.png</url>
+  		<link>https://rpp.pe</link>
+    </image>
+
+           <item>
+        <title><![CDATA[Confiep sobre la suspensión perfecta de labores: "Es una medida que está protegiendo el empleo"]]></title>
+        <description><![CDATA[El titular de la Confiep, <strong>Jorge Zapata</strong>, rechazó también que la suspensión perfecta sea una manera de realizar despidos encubiertos.]]></description>
+        <pubDate>Fri, 04 Dec 2026 22:08:42 -0500</pubDate>
+        <link>https://rpp.pe/economia/economia/confiep-sobre-la-suspension-perfecta-de-labores-es-una-medida-para-proteger-el-empleo-noticia-1721367</link>
+        <guid>1721367</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/nfiep-2026-12-04-22-01-17-15942-1936366mp4_1936367.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Confiep, Economía, MEF, Videos más vistos, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Chorrillos: alcalde reconoce problemas en recojo de basura y deuda de S/ 1,3 millones con empresa de disposición final de residuos]]></title>
+        <description><![CDATA[El alcalde <strong>Richard Cortez </strong>anunció que desde el martes 7 de diciembre operarán 20 compactadoras para recuperar el desfase en la recolección, que generó la acumulación de mil toneladas de basura.]]></description>
+        <pubDate>Fri, 04 Dec 2026 16:54:37 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/chorrillos-alcalde-reconoce-problemas-en-recojo-de-basura-y-deuda-de-s-13-millones-con-empresa-de-disposicion-final-de-residuos-noticia-1721317</link>
+        <guid>1721317</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/orrillos-2026-12-04-15-13-06-1662-video-convertercom-1936249mp4_1936250.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Chorrillos, Basura, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Metropolitano: ATU realiza trabajos preventivos en nueve estaciones ante posibles lluvias intensas en la capital]]></title>
+        <description><![CDATA[La institución informó que se mejorarán la infraestructuras de la estaciones que hay en <strong>Lima Norte </strong>para reducir el riesgo de filtraciones.]]></description>
+        <pubDate>Fri, 04 Dec 2026 16:54:20 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/metropolitano-atu-realiza-trabajos-preventivos-en-nueve-estaciones-ante-posibles-lluvias-intensas-en-la-capital-noticia-1721327</link>
+        <guid>1721327</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/033503_1936256.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Metropolitano, ATU, Fenómeno El Niño, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Claves para afrontar la presión e incertidumbre en el último año de secundaria: ¿qué hacer después del colegio?]]></title>
+        <description><![CDATA[Aunque algunos estudiantes tienen clara su siguiente etapa, otros todavía exploran sus intereses y posibilidades.]]></description>
+        <pubDate>Fri, 04 Dec 2026 15:09:47 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/claves-para-afrontar-la-presion-e-incertidumbre-en-el-ultimo-ano-de-secundaria-que-hacer-despues-del-colegio-noticia-1721306</link>
+        <guid>1721306</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/portada_3225672.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Familia y justicia, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[¿Qué es el radar meteorológico SOPHy y cómo permitirá monitorear las lluvias en la costa de Lima ante el Fenómeno El Niño?]]></title>
+        <description><![CDATA[<strong>Hernando Tavera</strong>, jefe del <a data-mce-href="https://rpp.pe/noticias/igp" href="https://rpp.pe/noticias/igp" target="_blank" rel="noopener">IGP</a>, resaltó la precisión de <strong>SOPHy</strong> para investigar el origen y desarrollo de las lluvias que llegarían a Lima a consecuencia de El Niño.]]></description>
+        <pubDate>Fri, 04 Dec 2026 10:55:03 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/radar-meteorologico-sophy-monitoreara-las-lluvias-en-lima-durante-fenomeno-el-nino-noticia-1721250</link>
+        <guid>1721250</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/174417_1936131.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Fenomeno el niño costero, IGP, lluvias intensas, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Adulta mayor lleva meses sin cobrar su pensión por tener su tarjeta vencida: familiares piden apoyo]]></title>
+        <description><![CDATA[A través de <em>RPP</em>, la hija de la señora de <strong>93 años</strong> pidió la intervención de las autoridades, para que su madre pueda cobrar su pensión; luego de permanecer dos meses sin acceso al dinero por tener vencida su tarjeta de débito.]]></description>
+        <pubDate>Fri, 04 Dec 2026 09:15:56 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/san-miguel-adulta-mayor-lleva-meses-sin-cobrar-su-pension-por-tener-su-tarjeta-vencida-noticia-1721236</link>
+        <guid>1721236</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/mita-2026-12-04-08-34-21-25279-1936046mp4_1936047.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ San Miguel, Adulta Mayor, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Un suboficial PNP fue asesinado dentro de su automóvil en San Martín de Porres [VIDEO]]]></title>
+        <description><![CDATA[El <a data-mce-href="https://rpp.pe/noticias/inseguridad-ciudadana" href="https://rpp.pe/noticias/inseguridad-ciudadana">crimen</a> ocurrió en el cruce de la avenida Chuquitanta y la calle Las Dunas, cerca del patio maniobras de <strong>la empresa de transportes El Rápido.</strong>]]></description>
+        <pubDate>Fri, 04 Dec 2026 07:00:07 -0500</pubDate>
+        <link>https://rpp.pe/lima/policiales/smp-suboficial-pnp-fue-asesinado-dentro-de-su-automovil-noticia-1721217</link>
+        <guid>1721217</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/licia-2026-12-04-06-59-05-26647-1936008mp4_1936009.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ SMP, San Martín de Porres, Inseguridad ciudadana, PNP, Policía Nacional, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Ate: hombre murió en el Hospital de Huaycán tras ser hallado en la calle con heridas de arma blanca]]></title>
+        <description><![CDATA[Según versiones preliminares recabadas por <em>RPP</em>, la víctima -que estaba maniatada con una soga- fue llevada en una motocicleta hasta <a data-mce-href="https://rpp.pe/noticias/ate" href="https://rpp.pe/noticias/ate">una calle de Huaycán</a>, <strong>donde fue arrojada.</strong>]]></description>
+        <pubDate>Fri, 04 Dec 2026 06:45:25 -0500</pubDate>
+        <link>https://rpp.pe/lima/policiales/ate-hombre-murio-en-el-hospital-de-huaycan-tras-ser-hallado-en-la-calle-con-heridas-de-arma-blanca-noticia-1721215</link>
+        <guid>1721215</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/045104_1936005.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Ate, Huaycán, Inseguridad ciudadana, PNP, Policía Nacional, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Y aún no llega el verano: sensación térmica en Lima volvió a alcanzar picos de 37 grados centígrados]]></title>
+        <description><![CDATA[El <a data-mce-href="https://rpp.pe/noticias/senamhi" href="https://rpp.pe/noticias/senamhi">Senamhi</a> detalló que estos picos de sensación térmica se alcanzaron <strong>en distritos del norte, centro y este de la capital.</strong>]]></description>
+        <pubDate>Fri, 04 Dec 2026 06:00:50 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/senamhi-sensacion-termica-en-lima-volvio-a-alcanzar-picos-de-37-grados-centigrados-noticia-1721212</link>
+        <guid>1721212</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/301030_1936002.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lima, Senamhi, Ola de calor, Sensación térmica, Fenómeno El Niño, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[En megaoperativo en Lima y Callao, intervienen a más de 700 ciudadanos extranjeros, la mayoría venezolanos]]></title>
+        <description><![CDATA[Del total de intervenidos, <strong>unos 160 se encontrarían en situación irregular </strong>y “son susceptibles de un procedimiento administrativo de expulsión”, dijo a RPP el superintendente de <a data-mce-href="https://rpp.pe/noticias/migraciones" href="https://rpp.pe/noticias/migraciones">Migraciones</a>, <strong>Luis Yunis.</strong>]]></description>
+        <pubDate>Fri, 04 Dec 2026 05:15:32 -0500</pubDate>
+        <link>https://rpp.pe/lima/policiales/en-megaoperativo-en-lima-y-callao-intervienen-a-mas-de-700-ciudadanos-extranjeros-la-mayoria-venezolanos-noticia-1721206</link>
+        <guid>1721206</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/202520_1935995.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Migraciones, Inseguridad ciudadana, PNP, Policía Nacional, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Fiscalía allana Municipalidad de San Juan de Miraflores por presuntos delitos contra la administración pública]]></title>
+        <description><![CDATA[El Ministerio Público informó que la alcaldesa del distrito, <strong>Delia Castro Pichihua</strong>, es investigada por los presuntos delitos de colusión agravada, cohecho pasivo propio, tráfico de influencias, negociación incompatible, entre otros.]]></description>
+        <pubDate>Thu, 03 Dec 2026 18:36:52 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/san-juan-de-miraflores-fiscalia-allana-sede-municipal-e-interviene-a-la-alcaldesa-por-presunta-red-criminal-noticia-1721160</link>
+        <guid>1721160</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/282728_1935908.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ San Juan de Miraflores, Fiscalía, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Regidores electos de Renovación Popular no asistirán a entrega de credenciales en respaldo a Rafael López Aliaga]]></title>
+        <description><![CDATA[Los 21 concejales electos de <strong>Renovación Popular </strong>anunciaron que no acudirán este viernes 4 de diciembre al Colegio de Abogados de Lima en respaldo a <a data-mce-href="https://rpp.pe/noticias/rafael-lopez-aliaga" href="https://rpp.pe/noticias/rafael-lopez-aliaga">Rafael López Aliaga</a>.]]></description>
+        <pubDate>Thu, 03 Dec 2026 16:28:28 -0500</pubDate>
+        <link>https://rpp.pe/politica/actualidad/regidores-de-renovacion-popular-boicotean-entrega-de-credenciales-por-caso-lopez-aliaga-noticia-1721134</link>
+        <guid>1721134</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/522452_1935857.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Renovación Popular, Rafael López Aliaga, El poder en tus manos, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Ciclista perdió la vida en trágico accidente en San Juan de Miraflores]]></title>
+        <description><![CDATA[El hombre fue embestido por <strong>un bus de transporte público</strong> en <a data-mce-href="https://rpp.pe/noticias/sjm" href="https://rpp.pe/noticias/sjm">la avenida Salvador Allende</a> en circunstancias no esclarecidas.]]></description>
+        <pubDate>Thu, 03 Dec 2026 14:57:38 -0500</pubDate>
+        <link>https://rpp.pe/lima/accidentes/sjm-ciclista-perdio-la-vida-en-tragico-accidente-noticia-1721116</link>
+        <guid>1721116</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/025302_1935823.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ San Juan de Miraflores, Accidente de tránsito, PNP, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Operación Navidad Segura: este es el plan de Sedapal para prevenir incendios durante las fiestas de fin de año]]></title>
+        <description><![CDATA[Germán Ramos, gerente de Servicios Centro de <a data-mce-href="https://rpp.pe/noticias/sedapal" href="https://rpp.pe/noticias/sedapal" target="_blank" rel="noopener">Sedapal</a>, explicó en RPP cómo funcionará este medida para mitigar los <strong>incedios</strong> que se presenten en Lima a fin de año.]]></description>
+        <pubDate>Thu, 03 Dec 2026 13:37:47 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/sedapal-presente-el-plan-operacion-navidad-segura-para-afrontar-incedios-por-fiestas-de-fin-de-ano-noticia-1721078</link>
+        <guid>1721078</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/392739_1935775.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Bomberos, Incendios, Sedapal, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[SMP: un adolescente fue interceptado y acuchillado cuando iba a ingresar a su colegio]]></title>
+        <description><![CDATA[Un <strong>joven</strong> redujo por la espalda al estudiante, mientras que otro aprovechó para acuchillarlo por la espalda. De momento, se desconocen las causas del ataque.]]></description>
+        <pubDate>Thu, 03 Dec 2026 12:59:16 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/smp-un-adolescente-fue-interceptado-y-acuchillado-cuando-iba-a-ingresar-a-su-colegio-noticia-1721085</link>
+        <guid>1721085</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/p-2026-12-03-11-52-51-32049-1935760mp4_1935761.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ SMP, San Martín de Porres, escolar, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Largas filas: venezolanos pasan la noche afuera de su Embajada en Lima para conseguir atención consular [VIDEO]]]></title>
+        <description><![CDATA[Los <a data-mce-href="https://rpp.pe/noticias/embajada-de-venezuela" href="https://rpp.pe/noticias/embajada-de-venezuela">extranjeros</a> llegan <strong>desde varios puntos de Lima y hasta de provincias</strong>, constató un equipo de <em>RPP </em>durante un recorrido.]]></description>
+        <pubDate>Thu, 03 Dec 2026 10:41:11 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/venezolanos-pasan-la-noche-afuera-de-su-embajada-en-lima-para-conseguir-atencion-consular-video-noticia-1721052</link>
+        <guid>1721052</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/113311_1935681.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Embajada de Venezuela, Venezolanos en Lima, Lima, Cercado de Lima, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Minam declara en emergencia el manejo de residuos sólidos en Chorrillos ante deficiencias en la recolección de basura]]></title>
+        <description><![CDATA[De acuerdo con la resolución, la problemática se originó tras la resolución de un contrato con la empresa <strong>Servicios Generales Rambell E.I.R.L.,</strong> encargada de la transferencia de los residuos sólidos, debido a una deuda pendiente.]]></description>
+        <pubDate>Thu, 03 Dec 2026 07:00:34 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/minam-declara-en-emergencia-el-manejo-de-residuos-solidos-en-chorrillos-ante-deficiencias-en-la-recoleccion-de-basura-noticia-1721021</link>
+        <guid>1721021</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/335233_1935622.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Minam, residuos sólidos, Chorrillos, Municipalidad de Lima, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Alarma en el Rímac por incendio en almacén colindante a un grifo]]></title>
+        <description><![CDATA[Hasta 11 unidades del <a data-mce-href="https://rpp.pe/noticias/cuerpo-de-bomberos" href="https://rpp.pe/noticias/cuerpo-de-bomberos">Cuerpo de Bomberos</a> acudieron a atender la emergencia, reportada en horas de la madrugada. <strong>Una persona resultó herida </strong>y tuvo que ser evacuada de emergencia.]]></description>
+        <pubDate>Thu, 03 Dec 2026 06:40:04 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/rimac-alarma-por-incendio-en-almacen-colindante-a-un-grifo-noticia-1721020</link>
+        <guid>1721020</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/454045_1935614.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Rímac, Incendio, Cuerpo de Bomberos, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Chaclacayo: delincuentes armados asaltaron grifo de la Carretera Central y se llevaron ganancias del día]]></title>
+        <description><![CDATA[Según versiones preliminares, fueron <strong>cuatro asaltantes</strong> los que irrumpieron en la estación de servicio y <a data-mce-href="https://rpp.pe/noticias/inseguridad-ciudadana" href="https://rpp.pe/noticias/inseguridad-ciudadana">encañonaron a los trabajadores</a>, para obligarlos a <strong>entregar el dinero </strong>de las cajas registradoras.]]></description>
+        <pubDate>Thu, 03 Dec 2026 05:30:22 -0500</pubDate>
+        <link>https://rpp.pe/lima/policiales/chaclacayo-delincuentes-armados-asaltaron-grifo-de-la-carretera-central-y-se-llevaron-ganancias-del-dia-noticia-1721011</link>
+        <guid>1721011</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/523552_1935597.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Chaclacayo, Inseguridad ciudadana, PNP, Policía Nacional, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Joven de 26 años muere tras ser atropellada por bus de transporte público en la avenida Alfonso Ugarte]]></title>
+        <description><![CDATA[La <strong>Policía </strong>informó que el conductor fue detenido y conducido a la comisaría de Alfonso Ugarte para las diligencias del caso.]]></description>
+        <pubDate>Wed, 02 Dec 2026 22:03:24 -0500</pubDate>
+        <link>https://rpp.pe/lima/accidentes/cercado-de-lima-joven-muere-tras-ser-atropellada-por-bus-de-transporte-publico-en-la-avenida-alfonso-ugarte-noticia-1721003</link>
+        <guid>1721003</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/250125_1935577.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Policía Nacional, Accidente de tránsito, Cercado de Lima, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Poder Judicial condenó 22 años y seis meses de prisión a expolicía que asaltó tienda en Los Olivos]]></title>
+        <description><![CDATA[El exagente fue encontrado culpable de los delitos de<strong> robo agravado y tenencia ilegal de municiones</strong>, informó el <a data-mce-href="https://rpp.pe/noticias/ministerio-publico" href="https://rpp.pe/noticias/ministerio-publico">Ministerio Público</a>.]]></description>
+        <pubDate>Wed, 02 Dec 2026 13:19:22 -0500</pubDate>
+        <link>https://rpp.pe/lima/policiales/los-olivos-poder-judicial-condeno-22-anos-y-seis-meses-de-prision-a-expolicia-que-asalto-tienda-noticia-1720920</link>
+        <guid>1720920</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/515951_1935371.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Ministerio Público, Poder Judicial, Inseguridad ciudadana, PNP, Policía Nacional, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Camioneta embistió triciclo donde viajaba familia de recicladores en Lince: hay al menos tres heridos]]></title>
+        <description><![CDATA[Según testigos, el conductor del automóvil <strong>se encontraba bajo los efectos del alcohol</strong>. Los <a data-mce-href="https://rpp.pe/noticias/accidente-de-transito" href="https://rpp.pe/noticias/accidente-de-transito">heridos</a>, entre ellos un menor de edad, fueron trasladados de emergencia al <strong>Hospital Loayza.</strong>]]></description>
+        <pubDate>Wed, 02 Dec 2026 06:55:23 -0500</pubDate>
+        <link>https://rpp.pe/lima/accidentes/lince-camioneta-embistio-triciclo-donde-viajaba-familia-de-recicladores-hay-al-menos-tres-heridos-noticia-1720851</link>
+        <guid>1720851</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/595559_1935231.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lince, Accidente de tránsito, PNP, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Tragedia en El Agustino: una niña de 12 años falleció en incendio que consumió una vivienda de madera y quincha]]></title>
+        <description><![CDATA[El <strong>siniestro </strong>ocurrió en una casa de madera y quincha, ubicada en un pasaje de la calle Salcedo. Diez unidades de los bomberos atendieron la emergencia y nueve personas resultaron afectadas.]]></description>
+        <pubDate>Wed, 02 Dec 2026 00:05:37 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/incendio-en-el-agustino-deja-una-nina-de-12-anos-fallecida-y-tres-familias-damnificadas-noticia-1720839</link>
+        <guid>1720839</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/01/405140_1935204.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ El Agustino, Incendio, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[JNE ratificó proclamación de Jeanette Alonzo como alcaldesa de Lima tras rechazar la apelación de Renovación Popular]]></title>
+        <description><![CDATA[El partido<strong> Renovación Popular</strong> pretendía que el exalcalde <strong>Rafael López Aliaga</strong> fuera proclamado nuevamente como burgomaestre capitalino.]]></description>
+        <pubDate>Tue, 01 Dec 2026 20:50:03 -0500</pubDate>
+        <link>https://rpp.pe/politica/elecciones/jne-ratifico-proclamacion-de-jeanette-alonzo-como-alcaldesa-de-lima-tras-rechazar-la-apelacion-de-renovacion-popular-noticia-1720826</link>
+        <guid>1720826</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/01/595859_1935160.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ JNE, Rafael López Aliaga, Renovación Popular, El poder en tus manos, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Sismo de magnitud 3.5 se registró esta noche en Lima, reportó el IGP]]></title>
+        <description><![CDATA[El movimiento sísmico ocurrió a las 8:29 p. m. de este martes 1 de diciembre, a 2 kilómetros al sureste de Lima, y tuvo una profundidad de 74 kilómetros.]]></description>
+        <pubDate>Tue, 01 Dec 2026 20:37:52 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/sismo-en-lima-de-magnitud-35-se-registro-noche-1-de-diciembre-reporto-el-igp-noticia-1720823</link>
+        <guid>1720823</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/01/294029_1935155.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ sismo, temblor, IGP, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[¿Cómo tramitar el anticipo de herencia?]]></title>
+        <description><![CDATA[El trámite del <a href="https://rpp.pe/lima/actualidad/que-es-el-anticipo-de-herencia-o-anticipo-de-legitima-noticia-1649863" data-mce-href="https://rpp.pe/lima/actualidad/que-es-el-anticipo-de-herencia-o-anticipo-de-legitima-noticia-1649863"><strong>anticipo de herencia</strong></a> debe seguirse, en primer lugar, ante la notaría y luego la <strong>Sunarp.</strong>]]></description>
+        <pubDate>Tue, 01 Dec 2026 16:13:21 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/como-tramitar-el-anticipo-de-herencia-estas-son-las-claves-noticia-1720770</link>
+        <guid>1720770</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/01/portada_1105679.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Familia y justicia, Anticipo de herencia, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Hallan dos cadáveres dentro de costales en Chosica: esto es lo que se sabe del caso]]></title>
+        <description><![CDATA[Los cuerpos <strong>fueron encontrados esta mañana</strong> por personal de limpieza del distrito. Uno de los <a data-mce-href="https://rpp.pe/noticias/inseguridad-ciudadana" href="https://rpp.pe/noticias/inseguridad-ciudadana">fallecidos</a> fue identificado como <strong>un ciudadano venezolano.</strong>]]></description>
+        <pubDate>Tue, 01 Dec 2026 13:44:54 -0500</pubDate>
+        <link>https://rpp.pe/lima/policiales/lurigancho-chosica-hallan-dos-cadaveres-dentro-de-costales-en-plena-via-publica-noticia-1720730</link>
+        <guid>1720730</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/01/osica-2026-12-01-12-57-05-26891-1934997mp4_1934998.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lurigancho-Chosica, Chosica, Inseguridad ciudadana, PNP, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Mineros mantienen cerrada la avenida Abancay mientras se debate predictamen de Ley Mape en el Congreso]]></title>
+        <description><![CDATA[Un grupo de trabajadores ocupó uno de los carriles frente a la <a data-mce-href="https://rpp.pe/politica/congreso/ley-mape-diputado-abensur-dice-que-predictamen-impulsado-por-comision-de-energia-y-minas-garantiza-impunidad-total-a-mineros-ilegales-noticia-1720623" href="https://rpp.pe/politica/congreso/ley-mape-diputado-abensur-dice-que-predictamen-impulsado-por-comision-de-energia-y-minas-garantiza-impunidad-total-a-mineros-ilegales-noticia-1720623">sede del Parlamento</a> a la espera de los resultados de la sesión en la <strong>Comisión de Energía y Minas de la Cámara de Diputados</strong>. El texto en discusión propone <a data-mce-href="https://rpp.pe/economia/economia/reinfo-hasta-diciembre-de-2028-comision-de-energia-y-minas-plantea-extender-su-vigencia-con-una-prorroga-de-seis-meses-por-fuerza-mayor-noticia-1720483" href="https://rpp.pe/economia/economia/reinfo-hasta-diciembre-de-2028-comision-de-energia-y-minas-plantea-extender-su-vigencia-con-una-prorroga-de-seis-meses-por-fuerza-mayor-noticia-1720483">ampliar la vigencia del Reinfo hasta el 31 de diciembre de 2028</a>, con posibilidad de una prórroga excepcional adicional de hasta seis meses.]]></description>
+        <pubDate>Tue, 01 Dec 2026 12:35:16 -0500</pubDate>
+        <link>https://rpp.pe/politica/congreso/mineros-mantienen-cerrada-la-avenida-abancay-mientras-se-debate-predictamen-de-ley-mape-en-el-congreso-noticia-1720717</link>
+        <guid>1720717</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/01/nero-2026-12-01-11-57-03-3448-1-1934961mp4_1934962.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Congreso, Ley Mape, Mineros, av. Abancay, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Ventanilla: joven de 19 años fue asesinado a balazos cuando se desplazaba en un automóvil]]></title>
+        <description><![CDATA[La víctima<strong> fue balaceada </strong>por <a data-mce-href="https://rpp.pe/noticias/inseguridad-ciudadana" href="https://rpp.pe/noticias/inseguridad-ciudadana">sujetos armados</a> a bordo de una motocicleta, según versiones preliminares recabadas por <em>RPP</em>.]]></description>
+        <pubDate>Tue, 01 Dec 2026 09:40:34 -0500</pubDate>
+        <link>https://rpp.pe/peru/callao/ventanilla-joven-de-19-anos-fue-asesinado-a-balazos-cuando-se-desplazaba-en-un-automovil-noticia-1720659</link>
+        <guid>1720659</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/01/392139_1934854.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Ventanilla, Callao, Inseguridad ciudadana, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Comas: ladrones irrumpieron en agencia de viajes y robaron equipos, dinero y hasta los víveres de las canastas navideñas]]></title>
+        <description><![CDATA[El monto de lo robado <strong>asciende aproximadamente a 25 mil soles</strong>, según la propietaria del negocio. Lo más indignante es que <a data-mce-href="https://rpp.pe/noticias/inseguridad-ciudadana" href="https://rpp.pe/noticias/inseguridad-ciudadana">los malvivientes</a> se llevaron también <strong>donaciones que iban a ser distribuidas en actividades sociales.</strong>]]></description>
+        <pubDate>Tue, 01 Dec 2026 09:04:11 -0500</pubDate>
+        <link>https://rpp.pe/lima/policiales/comas-ladrones-irrumpieron-en-agencia-de-viajes-y-robaron-equipos-dinero-y-hasta-los-viveres-de-las-canastas-navidenas-noticia-1720653</link>
+        <guid>1720653</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/01/584558_1934838.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Comas, PNP, Inseguridad ciudadana, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Una historia de nunca acabar: el baipás Nueva Esperanza volvió a anegarse tras intensa garúa de la madrugada [VIDEO]]]></title>
+        <description><![CDATA[Un equipo de <em>RPP</em> llegó esta mañana hasta el distrito de<strong> Villa María del Triunfo</strong>, uno de los más afectados por <a data-mce-href="https://rpp.pe/lima/actualidad/lima-amanecio-con-una-intensa-llovizna-a-que-se-debe-este-fenomeno-noticia-1720631" href="https://rpp.pe/lima/actualidad/lima-amanecio-con-una-intensa-llovizna-a-que-se-debe-este-fenomeno-noticia-1720631">la intensa llovizna que cayó en Lima</a> desde la madrugada <strong>hasta el amanecer.</strong>]]></description>
+        <pubDate>Tue, 01 Dec 2026 08:10:54 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/vmt-baipas-nueva-esperanza-volvio-a-anegarse-tras-intensa-garua-de-la-madrugada-video-noticia-1720646</link>
+        <guid>1720646</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/01/045804_1934828.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Villa María del Triunfo, VMT, Llovizna, Garúa, Senamhi, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Dos hermanos fueron asesinados dentro de su casa en Puente Piedra]]></title>
+        <description><![CDATA[El <a data-mce-href="https://rpp.pe/noticias/inseguridad-ciudadana" href="https://rpp.pe/noticias/inseguridad-ciudadana">doble homicidio</a> ocurrió en una vivienda del <strong>sector Alborada</strong>, cerca del límite con el distrito chalaco de <strong>Mi Perú</strong>.]]></description>
+        <pubDate>Tue, 01 Dec 2026 05:30:15 -0500</pubDate>
+        <link>https://rpp.pe/lima/policiales/puente-piedra-dos-hermanos-fueron-asesinados-dentro-de-su-casa-en-el-sector-alborada-noticia-1720632</link>
+        <guid>1720632</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/01/244324_1934795.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Puente Piedra, Inseguridad ciudadana, PNP, Policía Nacional, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Lima amaneció con una intensa llovizna: ¿a qué se debe este fenómeno?]]></title>
+        <description><![CDATA[Distintos distritos de <a data-mce-href="https://rpp.pe/noticias/lima" href="https://rpp.pe/noticias/lima">la capital</a> registraron <strong>copiosas garúas</strong>, por lo que las calles <strong>están mojadas</strong>.]]></description>
+        <pubDate>Tue, 01 Dec 2026 05:15:04 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/lima-amanecio-con-una-intensa-llovizna-a-que-se-debe-este-fenomeno-noticia-1720631</link>
+        <guid>1720631</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/01/402240_1934794.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lima, Lluvia, Llovizna, Senamhi, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Chorrillos: Municipalidad de Lima pide evaluar emergencia sanitaria por acumulación de basura]]></title>
+        <description><![CDATA[La comuna metropolitana identificó 14 puntos críticos de residuos sólidos y constató que el 81,82 % de la flota de limpieza pública del distrito estaba inoperativa.]]></description>
+        <pubDate>Mon, 30 Nov 2026 21:50:08 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/chorrillos-municipalidad-de-lima-pide-evaluar-emergencia-sanitaria-por-acumulacion-de-basura-noticia-1720618</link>
+        <guid>1720618</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/30/545354_1934781.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Chorrillos, Municipalidad de Lima, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Puente Piedra: entierros hallados en óvalo Zapallal tienen más de mil años y pertenecen a cultura Chancay [FOTOS]]]></title>
+        <description><![CDATA[La municipalidad de Puente Piedra informó en vísperas, que el hallazgo fue realizado por trabajadores que realizaban obras de conexión de gas natural para la empresa Cálidda. Ahora desde dicha compañía indicaron que se seguirán las excavaciones para recuperar el material y proceder con la investigación.]]></description>
+        <pubDate>Mon, 30 Nov 2026 18:16:51 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/puente-piedra-entierros-hallados-en-ovalo-zapallal-tienen-mas-de-mil-anos-y-pertenecen-a-cultura-chancay-fotos-noticia-1720588</link>
+        <guid>1720588</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/30/portada_1603766.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Puente Piedra, Arqueología, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Murió Enrique Niquín Castillo, investigador de la cultura colli que hizo de su casa un museo]]></title>
+        <description><![CDATA[La <a data-mce-href="https://rpp.pe/lima/actualidad/comas-estudiantes-de-instituto-danado-por-sismos-exigen-clases-virtuales-ante-riesgo-de-colapso-noticia-1719418" href="https://rpp.pe/lima/actualidad/comas-estudiantes-de-instituto-danado-por-sismos-exigen-clases-virtuales-ante-riesgo-de-colapso-noticia-1719418">Municipalidad de Comas</a> reconoció su trabajo de décadas para difundir la historia de la<strong> cultura colli</strong> y generar identidad en el distrito.]]></description>
+        <pubDate>Mon, 30 Nov 2026 16:58:57 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/murio-enrique-niquin-castillo-investigador-de-la-cultura-colli-que-hizo-de-su-casa-un-museo-noticia-1720561</link>
+        <guid>1720561</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/30/122312_1934701.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Municipalidad de Comas, Enrique Niquín Castillo, Cultura colli, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[ATU instala ductos de ventilación en techos de buses del Metropolitano para mitigar el calor]]></title>
+        <description><![CDATA[La intervención comprende la colocación de cuatro ductos de ventilación en el techo de cada unidad, como una medida para mejorar las condiciones de ventilación de los buses.]]></description>
+        <pubDate>Mon, 30 Nov 2026 16:41:38 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/mtc-atu-instala-ductos-de-ventilacion-en-techos-de-buses-del-metropolitano-para-mitigar-calor-noticia-1720560</link>
+        <guid>1720560</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/30/463546_1934707.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ ATU, Metropolitano, Calor en Lima, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Conozca los requisitos para presentar una demanda por alimentos]]></title>
+        <description><![CDATA[Es necesario contar con una estrategia con el fin de obtener una <a href="https://rpp.pe/lima/actualidad/cuando-procede-una-exoneracion-de-la-pension-de-alimentos-noticia-1715063" data-mce-href="https://rpp.pe/lima/actualidad/cuando-procede-una-exoneracion-de-la-pension-de-alimentos-noticia-1715063">pensión de alimentos</a> justa en el menor tiempo posible en beneficio de los menores.]]></description>
+        <pubDate>Mon, 30 Nov 2026 16:41:19 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/conozca-los-requisitos-para-presentar-una-demanda-por-alimentos-noticia-1720563</link>
+        <guid>1720563</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/30/portada_3408509.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Familia y justicia, Pensión de alimentos, Demanda por alimentos, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Buses actuales del Metropolitano no tendrán aire acondicionado: ATU anuncia que colocará más ductos de ventilación en sus techos]]></title>
+        <description><![CDATA[Desde <strong>ATU </strong>explicaron que la antigüedad de los buses impide la instalación de sistemas de climatización, por lo que <a data-mce-href="https://rpp.pe/lima/actualidad/metropolitano-se-prepara-para-el-fenomeno-el-nino-buses-tendran-mas-deflectores-y-ventanas-con-mayor-apertura-noticia-1714296" href="https://rpp.pe/lima/actualidad/metropolitano-se-prepara-para-el-fenomeno-el-nino-buses-tendran-mas-deflectores-y-ventanas-con-mayor-apertura-noticia-1714296">implementarán esta medida</a>. Asimismo, estimaron para fin de año la firma de una adenda que permita traer una nueva flota.]]></description>
+        <pubDate>Mon, 30 Nov 2026 00:17:42 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/buses-actuales-del-metropolitano-no-tendran-aire-acondicionado-atu-anuncia-que-colocara-mas-ductos-de-ventilacion-en-sus-techos-noticia-1720451</link>
+        <guid>1720451</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/30/223222_1934519.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Metropolitano, Autoridad de Transporte Urbano para Lima y Callao, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Renovación Popular exige al JNE convocar a audiencia pública antes de decidir sobre apelación contra proclamación de Jeanette Alonzo como alcaldesa de Lima]]></title>
+        <description><![CDATA[El partido <strong>Renovación Popular </strong>advirtió que sus regidores electos no asistirán a la entrega de credenciales si la apelación contra el acta de proclamación de la elección municipal de Lima se resuelve sin audiencia pública.]]></description>
+        <pubDate>Sun, 29 Nov 2026 18:27:25 -0500</pubDate>
+        <link>https://rpp.pe/politica/actualidad/renovacion-popular-exige-al-jne-convocar-a-audiencia-publica-antes-de-decidir-sobre-apelacion-contra-proclamacion-de-jeanette-alonzo-como-alcaldesa-de-lima-noticia-1720430</link>
+        <guid>1720430</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/29/101410_1934466.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Renovación Popular, JNE, Jeanette Alonzo, Rafael López Aliaga, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Puente Piedra: hallan dos entierros prehispánicos en óvalo Zapallal durante obras de conexión de gas]]></title>
+        <description><![CDATA[Desde la <strong>Municipalidad de Puente Piedra</strong> indicaron que estos objetos estarían vinculados al Periodo Intermedio Tardío (1000 d.C. – 1450 d.C.) y que trabajan para su puesta en valor.]]></description>
+        <pubDate>Sun, 29 Nov 2026 17:31:43 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/puente-piedra-hallan-dos-entierros-prehispanicos-en-ovalo-zapallal-durante-obras-de-conexion-de-gas-noticia-1720426</link>
+        <guid>1720426</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/29/163916_1934450.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Puente Piedra, Arqueología, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Lurín: presentan crías de suricata nacidas por reproducción no asistida en refugio de conservación]]></title>
+        <description><![CDATA[Estas crías se desarrollan de forma saludable sin ningún contratiempo al igual que lo hicieron en su oportunidad sus hermanos.]]></description>
+        <pubDate>Sat, 28 Nov 2026 16:14:17 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/lurin-presentan-crias-de-suricata-nacidas-de-reproduccion-no-asistida-en-refugio-de-conservacion-noticia-1720319</link>
+        <guid>1720319</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/28/102210_1934146.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lurín, Suricatas, Conservación de fauna, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Al menos cuatro heridos en un accidente de tránsito en la avenida Abancay]]></title>
+        <description><![CDATA[Hasta cinco unidades del <a data-mce-href="https://rpp.pe/noticias/cuerpo-de-bomberos" href="https://rpp.pe/noticias/cuerpo-de-bomberos">Cuerpo de Bomberos</a> acudieron a atender la emergencia, reportada <strong>al promediar las 10:00 a.m. </strong>de este sábado.]]></description>
+        <pubDate>Sat, 28 Nov 2026 15:45:13 -0500</pubDate>
+        <link>https://rpp.pe/lima/accidentes/cercado-de-lima-cuatro-heridos-en-un-accidente-de-transito-en-la-avenida-abancay-noticia-1720316</link>
+        <guid>1720316</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/28/244424_1934134.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Accidente de tránsito, Lima, Cercado de Lima, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Fue barbero y vivió ocho años en Perú: PNP dio detalles de la detención de ‘Lalangui’, prontuariado criminal ecuatoriano]]></title>
+        <description><![CDATA[Tras su detención, <strong>Edward Washington Lalangui Vega </strong>(25) fue entregado a las autoridades ecuatorianas para que <a data-mce-href="https://rpp.pe/lima/policiales/capturan-en-peru-a-alias-lalangui-prontuariado-delincuente-ecuatoriano-noticia-1720253" href="https://rpp.pe/lima/policiales/capturan-en-peru-a-alias-lalangui-prontuariado-delincuente-ecuatoriano-noticia-1720253">responda por los delitos que se le imputan</a>.]]></description>
+        <pubDate>Sat, 28 Nov 2026 14:45:14 -0500</pubDate>
+        <link>https://rpp.pe/lima/policiales/fue-barbero-y-vivio-ocho-anos-en-peru-pnp-dio-detalles-de-la-detencion-de-lalangui-prontuariado-criminal-ecuatoriano-noticia-1720300</link>
+        <guid>1720300</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/28/uatoriano-2026-11-28-13-49-19-11325-1934091mp4_1934092.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ PNP, Policía Nacional, Ecuador, Inseguridad ciudadana, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[El efecto de El Niño: ola de calor nocturna afectará a Lima y al litoral peruano con registros propios del día]]></title>
+        <description><![CDATA[El <a data-mce-href="https://rpp.pe/noticias/senamhi" href="https://rpp.pe/noticias/senamhi">Senamhi</a> ha activado una <strong>alerta roja para toda la costa peruana</strong>, incluida <a data-mce-href="https://rpp.pe/noticias/lima" href="https://rpp.pe/noticias/lima">Lima</a>. En algunas zonas, se registrarán picos nocturnos de <strong>hasta 26 grados centígrados</strong>.]]></description>
+        <pubDate>Sat, 28 Nov 2026 12:45:35 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/senamhi-ola-de-calor-nocturna-afectara-a-lima-y-al-litoral-peruano-con-registros-propios-del-dia-noticia-1720295</link>
+        <guid>1720295</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/28/125212_1934077.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Senamhi, Ola de calor, Fenómeno El Niño, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Tuneladora Micaela se despide tras culminar excavaciones de la Línea 2 y el ramal de la Línea 4 del Metro de Lima]]></title>
+        <description><![CDATA[La <a data-mce-href="https://rpp.pe/lima/actualidad/tuneladora-micaela-llego-a-carmen-de-la-legua-y-culmino-excavaciones-de-la-linea-2-y-el-ramal-de-la-linea-4-del-metro-de-lima-y-callao-noticia-1713974" href="https://rpp.pe/lima/actualidad/tuneladora-micaela-llego-a-carmen-de-la-legua-y-culmino-excavaciones-de-la-linea-2-y-el-ramal-de-la-linea-4-del-metro-de-lima-y-callao-noticia-1713974"><strong>tuneladora Micaela</strong></a> culminó la excavación de 7,2 kilómetros del ramal de la Línea 4 y otros 4 kilómetros de la Línea 2 del <strong>Metro de Lima y Callao</strong>. Tras completar su trabajo, fue desmontada y extraída por un pozo de ventilación ubicado en la avenida <strong>Faucett</strong>, en el <strong>Callao</strong>.]]></description>
+        <pubDate>Sat, 28 Nov 2026 11:50:43 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/tuneladora-micaela-se-despide-tras-culminar-excavaciones-de-la-linea-2-y-el-ramal-de-la-linea-4-del-metro-de-lima-noticia-1719944</link>
+        <guid>1719944</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/26/203820_1933286.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Tuneladora Micaela, Micaela, Metro de Lima y Callao, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[SJL: detienen a tres sospechosos de estafar por S/44 mil a un adulto mayor]]></title>
+        <description><![CDATA[Los intervenidos habrían engañado a un adulto mayor con una falsa oferta de venta de una camioneta a bajo precio y lograron que les depositara <strong>S/ 44 mil</strong>.]]></description>
+        <pubDate>Sat, 28 Nov 2026 09:00:09 -0500</pubDate>
+        <link>https://rpp.pe/lima/policiales/sjl-detienen-a-tres-sospechosos-de-estafar-por-s-44-mil-a-un-adulto-mayor-noticia-1720257</link>
+        <guid>1720257</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/28/022602_1933988.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ SJL, Inseguridad ciudadana, Estafas, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Capturan en Perú a alias ‘Lalangui’, prontuariado delincuente ecuatoriano]]></title>
+        <description><![CDATA[El ministro del Interior de <a data-mce-href="https://rpp.pe/noticias/ecuador" href="https://rpp.pe/noticias/ecuador">Ecuador</a>, <strong>John Reimberg</strong>, destacó la detención de <a data-mce-href="https://rpp.pe/noticias/inseguridad-ciudadana" href="https://rpp.pe/noticias/inseguridad-ciudadana">este malviviente</a>. <strong>“Escóndanse donde se escondan, los vamos a encontrar y atrapar”</strong>, señaló.]]></description>
+        <pubDate>Sat, 28 Nov 2026 07:45:43 -0500</pubDate>
+        <link>https://rpp.pe/lima/policiales/capturan-en-peru-a-alias-lalangui-prontuariado-delincuente-ecuatoriano-noticia-1720253</link>
+        <guid>1720253</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/28/065506_1933978.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Ecuador, Mininter, Inseguridad ciudadana, Policía Nacional, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[¿Por qué podemos sentirnos solos incluso estando acompañados?]]></title>
+        <description><![CDATA[El <a href="https://rpp.pe/lima/actualidad/vinculos-seguros-y-la-pertenencia-social-son-claves-para-el-bienestar-emocional-noticia-1719130" data-mce-href="https://rpp.pe/lima/actualidad/vinculos-seguros-y-la-pertenencia-social-son-claves-para-el-bienestar-emocional-noticia-1719130">bienestar psicológico</a> no depende exclusivamente de las capacidades individuales, sino también de las condiciones sociales, familiares y comunitarias que permiten a las personas desarrollar vínculos significativos y acceder a apoyo oportuno.]]></description>
+        <pubDate>Fri, 27 Nov 2026 17:33:27 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/por-que-podemos-sentirnos-solos-incluso-estando-acompanados-noticia-1720193</link>
+        <guid>1720193</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/27/portada_3100776.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Familia y justicia, Salud mental, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Miraflores: bañistas y surfistas ingresaron a playa Waikiki pese a restricción por oleajes anómalos]]></title>
+        <description><![CDATA[Bañistas y surfistas ingresaron a la playa pese a la restricción temporal dispuesta por la<strong> Municipalidad</strong> debido a los <a data-mce-href="https://rpp.pe/peru/actualidad/oleajes-anomalos-podrian-triplicar-la-altura-habitual-de-las-olas-advierte-marina-que-zonas-seran-las-mas-afectadas-noticia-1720138" href="https://rpp.pe/peru/actualidad/oleajes-anomalos-podrian-triplicar-la-altura-habitual-de-las-olas-advierte-marina-que-zonas-seran-las-mas-afectadas-noticia-1720138" target="_blank" rel="noopener"><strong>oleajes anómalos</strong></a>. La<strong> Marina</strong> advirtió que las olas podrían alcanzar hasta el triple de su altura habitual entre este viernes y el sábado.]]></description>
+        <pubDate>Fri, 27 Nov 2026 16:31:27 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/miraflores-banistas-y-surfistas-ingresaron-a-playa-waikiki-pese-a-restriccion-por-oleajes-anomalos-noticia-1720175</link>
+        <guid>1720175</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/11/27/nistas-2026-11-27-16-00-43-17521-1933811mp4_1933812.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Miraflores, playa Waikiki, Oleajes anómalos, Noticias Última Hora]]></media:keywords>
+      </item>
+     </channel>
+</rss>
