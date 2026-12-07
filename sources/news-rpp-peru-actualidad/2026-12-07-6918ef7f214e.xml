@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0" xml:base="https://rpp.pe">
+<channel>
+  <title>RPP NOTICIAS</title>
+  <link>https://rpp.pe</link>
+  <description><![CDATA[ RPP Noticias tiene las &uacute;ltimas noticias sobre pol&iacute;tica, futbol y far&aacute;ndula nacional e internacional. Ediciones regionales y de todo el Peru ]]></description>
+  <language>es</language>
+  <copyright>RPP NOTICIAS</copyright>
+  <lastBuildDate>Sun, 06 Dec 2026 21:18:28 -0500</lastBuildDate>
+  <ttl>15</ttl>
+
+    <image>
+      <title>RPP NOTICIAS.</title>
+  		<url>//s2.rpp-noticias.io/images/rpp-noticias.png</url>
+  		<link>https://rpp.pe</link>
+    </image>
+
+           <item>
+        <title><![CDATA[La Libertad: capturan a dos presuntos implicados en el asesinato de un adolescente en el distrito de Guadalupe]]></title>
+        <description><![CDATA[Los jóvenes detenidos formarían parte de una red criminal denominada 'Los socios del mal'.]]></description>
+        <pubDate>Sun, 06 Dec 2026 19:35:21 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/la-libertad-capturan-a-dos-presuntos-implicados-en-el-asesinato-de-un-adolescente-en-el-distrito-de-guadalupe-noticia-1721583</link>
+        <guid>1721583</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/06/021502_1936867.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ La Libertad, Extorsión, Sicariato, Distrito de Guadalupe, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Fuertes lluvias golpean varias provincias de las regiones de Lambayeque y Piura]]></title>
+        <description><![CDATA[El Senamhi reportó, además, que diferentes sectores de las regiones de La Libertad, Áncash y Lima, así como en zonas altoandinas de la sierra sur, soportan lluvias de ligera a moderada intensidad.]]></description>
+        <pubDate>Sun, 06 Dec 2026 17:15:52 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/fuertes-lluvias-golpean-varias-provincias-de-las-regiones-de-lambayeque-y-piura-noticia-1721570</link>
+        <guid>1721570</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/06/090709_1936853.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Piura, Lambayeque, Lluvias en Perú, Senamhi, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Confemin anuncia movilización nacional tras aprobación del dictamen de la Ley MAPE que plantea cerrar el Reinfo]]></title>
+        <description><![CDATA[La movilización nacional convocada por <a data-mce-href="https://rpp.pe/noticias/confemin" href="https://rpp.pe/noticias/confemin" target="_blank" rel="noopener">Confemin</a> está pactada para este <strong>martes 8 de diciembre</strong>.]]></description>
+        <pubDate>Sun, 06 Dec 2026 14:38:30 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/confemin-anuncia-movilizacion-nacional-tras-aprobacion-del-dictamen-de-la-ley-mape-que-plantea-cerrar-el-reinfo-noticia-1721549</link>
+        <guid>1721549</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/06/232223_1936808.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Confemin, mineros, Ley MAPE, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Oxapampa: un fallecido, un adolescente grave y ocho heridos tras disturbios e incendio en comisaría]]></title>
+        <description><![CDATA[Los disturbios iniciaron porque en la comisaría de la ciudad estaban los presuntos implicados en el asesinato del empresario turístico Roberto Mallma.]]></description>
+        <pubDate>Sun, 06 Dec 2026 10:50:26 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/oxapampa-un-fallecido-un-adolescente-grave-y-ocho-heridos-tras-disturbios-e-incendio-en-comisaria-noticia-1721525</link>
+        <guid>1721525</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/06/345734_1936746.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Comisaría, Oxapampa, Pasco, Roberto Mallma, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Incendian una parte de la comisaría de Oxapampa tras asesinato de empresario turístico Roberto Mallma]]></title>
+        <description><![CDATA[La turba atacó la comisaría al conocer que adentro estaban dos presuntos implicados en el asesinato del empresario turístico.]]></description>
+        <pubDate>Sun, 06 Dec 2026 09:26:47 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/incendian-una-parte-de-la-comisaria-de-oxapampa-tras-asesinato-de-empresario-turistico-roberto-mallma-noticia-1721516</link>
+        <guid>1721516</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/06/442244_1936720.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Roberto Mallma, Oxapampa, Policía, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[SENAMHI: Pronóstico del clima hoy domingo 06 de diciembre 2026]]></title>
+        <description><![CDATA[Consulta el pronóstico del <a href="https://rpp.pe/noticias/clima-hoy">clima hoy</a> en <a href="https://rpp.pe/noticias/lima">Lima</a> y ciudades del Perú: temperatura actual, sensación térmica, radiación UV, probabilidad de lluvia y reporte oficial del <a href="https://rpp.pe/noticias/senamhi">Senamhi</a> actualizado.]]></description>
+        <pubDate>Sun, 06 Dec 2026 04:00:45 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/senamhi-pronostico-del-clima-hoy-domingo-06-de-diciembre-2026-noticia-1721504</link>
+        <guid>1721504</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2025/12/03/143814_1818093.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lima, Senamhi, Temperatura, Peru, Clima hoy, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Segunda vuelta electoral: más de 12 millones de peruanos eligen este domingo a sus gobernadores en 15 regiones]]></title>
+        <description><![CDATA[Para cubrir la jornada, la ONPE dispuso la instalación de 42 929 mesas de sufragio distribuidas en 5 417 locales de votación, con un horario de apertura al público fijado desde las 7:00 a. m. hasta las 5:00 p. m.]]></description>
+        <pubDate>Sun, 06 Dec 2026 00:55:18 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/segunda-vuelta-electoral-mas-de-124-millones-de-peruanos-eligen-a-sus-gobernadores-en-15-regiones-noticia-1721503</link>
+        <guid>1721503</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/06/544954_1936696.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ El poder en tus manos, Segunda elección regional, ONPE, Reniec, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[La Libertad: lluvias intensas elevan el caudal del río Chicama e inundan cultivos en Ascope]]></title>
+        <description><![CDATA[La Municipalidad Distrital de Casa Grande dispuso el envío de cinco volquetes con tierra amarilla para contener el avance del agua.]]></description>
+        <pubDate>Sat, 05 Dec 2026 23:15:50 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/la-libertad-lluvias-intensas-elevan-el-caudal-del-rio-chicama-e-inundan-cultivos-en-ascope-noticia-1721500</link>
+        <guid>1721500</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/05/092209_1936688.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lluvias en La Libertad, Ascope, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Lambayeque: lluvias y desbordes de ríos y quebradas dejan unos 150 damnificados y 400 viviendas afectadas en Jayanca]]></title>
+        <description><![CDATA[Desde la Secretaría Técnica de Defensa Civil también confirmaron pérdidas de cultivos.]]></description>
+        <pubDate>Sat, 05 Dec 2026 23:00:49 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/lambayeque-lluvias-y-desbordes-de-rios-y-quebradas-dejan-unos-150-damnificados-y-400-viviendas-afectadas-en-jayanca-noticia-1721498</link>
+        <guid>1721498</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/05/h45m-mp3cutnet-1-1936680mp3_1936681.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lluvias en Lambayeque, Jayanca, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[ONPE: Material que se usará en la segunda elección regional se encuentra en los locales de votación]]></title>
+        <description><![CDATA[En estos centros de sufragio, la jornada contempla la instalación de 42 929 mesas de votación destinadas a la elección de gobernadores y vicegobernadores en 15 regiones.]]></description>
+        <pubDate>Sat, 05 Dec 2026 22:45:33 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/onpe-material-que-se-usara-en-la-segunda-eleccion-regional-se-encuentra-en-los-locales-de-votacion-noticia-1721496</link>
+        <guid>1721496</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/05/194419_1936679.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ ONPE, Segunda elección regional, Locales de votación, El poder en tus manos, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA["Estamos a la deriva": lluvias y colapso de desagües dejan a familias aisladas y expuestas a aguas servidas en Piura y Huancayo]]></title>
+        <description><![CDATA[Las fuertes lluvias siguen causando estragos en diversas regiones del país. Ciudadanas denunciaron en <em>RPP</em> la inacción de los gobiernos locales y regionales, así como del Ejecutivo.]]></description>
+        <pubDate>Sat, 05 Dec 2026 21:45:27 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/emergencia-en-piura-y-huancayo-lluvias-y-colapso-de-desagues-dejan-a-familias-aisladas-y-expuestas-a-aguas-servidas-noticia-1721495</link>
+        <guid>1721495</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/05/x-9m11s-audio-joinercom-1936672mp3_1936673.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lluvias en Piura, Lluvias en Huancayo, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Senamhi advierte variabilidad climática y plagas en la campaña agrícola 2026-2027 de la sierra peruana]]></title>
+        <description><![CDATA[Ante el exceso de humedad en el norte y el déficit hídrico en sectores del centro y sur del país, el organismo recomienda medidas preventivas para proteger los cultivos y el ganado.]]></description>
+        <pubDate>Sat, 05 Dec 2026 20:00:41 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/senamhi-advierte-variabilidad-climatica-y-plagas-en-la-campana-agricola-2026-2027-de-la-sierra-peruana-noticia-1721490</link>
+        <guid>1721490</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/05/283628_1936665.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Senamhi, Campaña agrícola 2026-2027, Sierra peruana, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Emergencia por lluvias: río Zurita se desborda y afecta a familias, viviendas y cultivos en la región de Lambayeque]]></title>
+        <description><![CDATA[Desde la madrugada, las autoridades de <strong>Lambayeque</strong> alertaron a la población con bocinas sobre el inminente <a href="https://rpp.pe/peru/actualidad/rio-chipillico-en-piura-se-desborda-y-lluvias-intensas-avanzan-en-la-costa-norte-noticia-1721334" target="_blank" rel="noopener" data-mce-href="https://rpp.pe/peru/actualidad/rio-chipillico-en-piura-se-desborda-y-lluvias-intensas-avanzan-en-la-costa-norte-noticia-1721334">desborde del río Zurita</a>.]]></description>
+        <pubDate>Sat, 05 Dec 2026 14:14:19 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/lambayeque-rio-zurita-se-desborda-y-afecta-a-familias-viviendas-y-cultivos-en-la-region-noticia-1721445</link>
+        <guid>1721445</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/05/portada_2006677.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lambayeque, desborde de rios, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[¿Cómo prevenir el dengue? Especialistas brindan recomendaciones para evitar el contagio de la enfermedad]]></title>
+        <description><![CDATA[En <em>Enfoque de los Sábados</em>, especialistas recomendaron tapar los recipientes para evitar que los <strong>mosquitos hembra</strong> depositen sus huevos e incremente la posibilidad de que el <a href="https://rpp.pe/noticias/dengue" target="_blank" rel="noopener" data-mce-href="https://rpp.pe/noticias/dengue">dengue</a> se siga reproduciendo.]]></description>
+        <pubDate>Sat, 05 Dec 2026 12:30:04 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/como-prevenir-el-dengue-especialistas-brindan-recomendaciones-para-evitar-el-contagio-de-la-enfermedad-noticia-1721427</link>
+        <guid>1721427</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/05/portada_4452081.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ dengue, Minsa, Dengue en Perú, Piura, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Dengue en Perú: automedicarse puede provocar hemorragias, advierte el director regional de Salud del Callao]]></title>
+        <description><![CDATA[En <em>Enfoque de los Sábados</em>, el doctor <a data-mce-href="https://rpp.pe/audio/podcast/entrevistas-adn/reparacion-de-danos-por-derrame-de-petroleo-demandara-al-menos-tres-anos-senala-pescador-11985" href="https://rpp.pe/audio/podcast/entrevistas-adn/reparacion-de-danos-por-derrame-de-petroleo-demandara-al-menos-tres-anos-senala-pescador-11985">Roberto Espinoza Atoche</a> advirtió que medicamentos como el <strong>ibuprofeno</strong>, el <strong>naproxeno</strong> y la <strong>aspirina </strong>están contraindicados ante sospecha de la enfermedad, pues <strong>alteran la coagulación y generan sangrados.</strong>]]></description>
+        <pubDate>Sat, 05 Dec 2026 11:00:24 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/dengue-en-el-peru-automedicarse-puede-provocar-hemorragias-advierte-el-director-regional-de-salud-del-callao-noticia-1721425</link>
+        <guid>1721425</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/05/portada_2725161.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Dirección Regional de Salud, Callao, Roberto Espinoza, Dengue, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[SENAMHI: Pronóstico del clima hoy sábado 05 de diciembre 2026]]></title>
+        <description><![CDATA[Consulta el pronóstico del <a href="https://rpp.pe/noticias/clima-hoy">clima hoy</a> en <a href="https://rpp.pe/noticias/lima">Lima</a> y ciudades del Perú: temperatura actual, sensación térmica, radiación UV, probabilidad de lluvia y reporte oficial del <a href="https://rpp.pe/noticias/senamhi">Senamhi</a> actualizado.]]></description>
+        <pubDate>Sat, 05 Dec 2026 04:00:45 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/senamhi-pronostico-del-clima-hoy-sabado-05-de-diciembre-2026-noticia-1721380</link>
+        <guid>1721380</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2025/12/03/543554_1818092.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lima, Senamhi, Temperatura, Peru, Clima hoy, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Cenares: empresas privadas asumirán el almacenamiento y distribución de medicamentos, anuncia ministro de Salud]]></title>
+        <description><![CDATA[En exclusiva a <strong>RPP Data</strong>, el ministro de Salud, Luis Dyer, adelantó que la <strong>tercerización de estas funciones será progresiva </strong>y no descartó que, en una siguiente etapa,<a data-mce-href="https://rpp.pe/peru/actualidad/dengue-sube-41-en-peru-regiones-enfrentan-problemas-para-asegurar-medicamentos-noticia-1701328" href="https://rpp.pe/peru/actualidad/dengue-sube-41-en-peru-regiones-enfrentan-problemas-para-asegurar-medicamentos-noticia-1701328"> también se aplique a las compras de medicamentos</a>. El anuncio se da en medio de cuestionamientos al manejo de los almacenes del Cenares y dificultades para <strong><a data-mce-href="https://rpp.pe/peru/actualidad/dengue-sube-41-en-peru-regiones-enfrentan-problemas-para-asegurar-medicamentos-noticia-1701328" href="https://rpp.pe/peru/actualidad/dengue-sube-41-en-peru-regiones-enfrentan-problemas-para-asegurar-medicamentos-noticia-1701328">abastecer a los establecimientos de salud </a></strong>de las zonas más alejadas del país.]]></description>
+        <pubDate>Fri, 04 Dec 2026 22:32:18 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/cenares-empresas-privadas-se-encargaran-de-los-almacenes-anuncio-ministro-luis-dyer-noticia-1721344</link>
+        <guid>1721344</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/021702_1936372.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ RPP Data, CENARES, minsa, medicamentos, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Indeci: Lluvias torrenciales inundan 14 cuencas ciegas en Piura tras alcanzar niveles críticos]]></title>
+        <description><![CDATA[En RPP, Luis Enrique Vásquez señaló que personal de Indeci y de las municipalidades distritales de Piura, Castilla y Veintiséis de Octubre se desplegaron para operar los Sistemas Alternativos de Recolección y Evacuación de aguas pluviales (SARE) y motobombas.]]></description>
+        <pubDate>Fri, 04 Dec 2026 21:53:58 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/indeci-lluvias-torrenciales-inundan-14-cuencas-ciegas-en-piura-tras-alcanzar-niveles-criticos-noticia-1721368</link>
+        <guid>1721368</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/2026-12-04-21-20-00-12739-1936352mp4_1936353.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Indeci, Cuencas ciegas, Lluvias en Piura, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Piura: Minsa realiza fumigaciones y control larvario ante emergencia por lluvias y dengue]]></title>
+        <description><![CDATA[La viceministra de Salud Pública, Sofía Cuba, informó que se desplegaron equipos en la región para realizar acciones de prevención y supervisar los establecimientos de salud.]]></description>
+        <pubDate>Fri, 04 Dec 2026 21:46:41 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/piura-minsa-realiza-fumigaciones-y-control-larvario-ante-emergencia-por-lluvias-y-dengue-noticia-1721371</link>
+        <guid>1721371</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/nsa-1936358mp4_1936359.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ dengue, lluvias, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Inundaciones en Piura: vecinos denuncian falta de personal para operar motobombas en El Chilcal]]></title>
+        <description><![CDATA[En una entrevista con <em>RPP</em>, un residente calificó el hecho como "una crónica de una inundación anunciada".]]></description>
+        <pubDate>Fri, 04 Dec 2026 20:03:13 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/inundaciones-en-piura-vecinos-denuncian-falta-de-personal-para-operar-motobombas-en-el-chilcal-noticia-1721361</link>
+        <guid>1721361</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/atsapp-video-2026-12-04-at-75319-pm-1-1936317mp4_1936318.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lluvias en Piura, Inundaciones en Piura, El Chilcal, Keiko Fujimori, Mauricio Arnillas, Ministerio de Vivienda, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Piura: fuertes lluvias inundan calles y generan preocupación entre vecinos de la ciudad]]></title>
+        <description><![CDATA[Los vecinos han comenzado a tomar medidas para evitar que el agua ingrese a sus viviendas. Algunos han colocado sacos de arena y levantado pequeños muros en las puertas, mientras que otros intentan retirar el agua acumulada utilizando baldes.]]></description>
+        <pubDate>Fri, 04 Dec 2026 18:23:41 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/piura-fuertes-lluvias-inundan-calles-y-generan-preocupacion-entre-vecinos-de-la-ciudad-noticia-1721345</link>
+        <guid>1721345</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/portada_0958778.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lluvias en Piura, Senamhi, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Río Chipillico en Piura se desborda y lluvias intensas avanzan en la costa norte]]></title>
+        <description><![CDATA[Las precipitaciones también comenzaron a registrarse en otras regiones de la costa norte. En Tumbes y Lambayeque se reporta el inicio de lluvias, mientras que en la ciudad de Piura, así como en Castilla y Veintiséis de Octubre, se presentan precipitaciones de ligera a moderada intensidad.]]></description>
+        <pubDate>Fri, 04 Dec 2026 17:33:46 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/rio-chipillico-en-piura-se-desborda-y-lluvias-intensas-avanzan-en-la-costa-norte-noticia-1721334</link>
+        <guid>1721334</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/h30m-mp3cutnet-1936274mp3_1936275.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Río Chipillico, Lluvias en Piura, Lluvias en la costa norte, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[¿Cómo funciona Wolbachia? El proyecto con zancudos que busca prevenir el dengue]]></title>
+        <description><![CDATA[A un mes de culminar las liberaciones en Comas, siete de cada diez zancudos de la zona intervenida ya portan la bacteria que bloquea el virus. Especialistas del CDC de EE. UU. explicaron en Lima cómo opera esta estrategia biológica y qué se requiere para ampliarla a otras regiones del país.]]></description>
+        <pubDate>Fri, 04 Dec 2026 17:15:32 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/comas-libero-mosquitos-con-wolbachia-contra-el-dengue-asi-salio-el-primer-proyecto-del-pais-noticia-1721332</link>
+        <guid>1721332</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/054405_1936260.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Wolbachia, dengue, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Gobierno Regional de Junín se pronuncia tras detención de Zósimo Cárdenas por manejar en estado de ebriedad]]></title>
+        <description><![CDATA[La institución expresó sus disculpas a la población de Junín por los hechos ocurridos. Sin embargo, recalcó que el incidente se produjo "<strong>fuera de la sede institucional</strong>" y del horario laboral.]]></description>
+        <pubDate>Fri, 04 Dec 2026 13:33:40 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/gobernador-regional-de-junin-rompe-su-silencio-tras-ser-detenido-por-manejar-en-estado-de-ebriedad-noticia-1721297</link>
+        <guid>1721297</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/492749_1936208.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Junín, estado de ebriedad, Fiscalía Perú, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Gobernador Regional de Junín conducía su camioneta en estado de ebriedad, confirmó la Fiscalía]]></title>
+        <description><![CDATA[<strong>Zósimo Cárdenas</strong>, gobernador regional de <strong>Junín</strong>, tuvo que ser <a data-mce-href="https://rpp.pe/peru/junin/junin-gobernador-zosimo-cardenas-es-detenido-por-presuntamente-conducir-en-estado-de-ebriedad-noticia-1721191" href="https://rpp.pe/peru/junin/junin-gobernador-zosimo-cardenas-es-detenido-por-presuntamente-conducir-en-estado-de-ebriedad-noticia-1721191" target="_blank" rel="noopener">trasladado enmarrocado a la comisaría</a> tras no acatar las órdenes de los agentes policiales.]]></description>
+        <pubDate>Fri, 04 Dec 2026 12:12:36 -0500</pubDate>
+        <link>https://rpp.pe/peru/junin/gobernador-regional-de-junin-conducia-su-camioneta-en-estado-de-ebriedad-confirmo-la-fiscalia-noticia-1721268</link>
+        <guid>1721268</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/nin-2026-12-04-12-01-52-16616-1936171mp4_1936172.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Junín, estado de ebriedad, Zósimo Cárdenas, Fiscalía Perú, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[¿Qué zonas del Perú están más expuestas al Fenómeno El Niño? INEI presenta nuevo mapa de vulnerabilidad]]></title>
+        <description><![CDATA[En <em>Ampliación de Noticias</em>, el jefe del <strong>INEI</strong>, <a data-mce-href="https://rpp.pe/noticias/gaspar-moran" href="https://rpp.pe/noticias/gaspar-moran" target="_blank" rel="noopener"><strong>Gaspar Morán</strong></a>, indicó que el nuevo sistema permite identificar zonas históricamente afectadas por inundaciones y huaicos, así como ubicar viviendas y población vulnerable para facilitar la atención ante posibles emergencias.]]></description>
+        <pubDate>Fri, 04 Dec 2026 11:40:34 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/que-zonas-del-peru-estan-mas-expuestas-al-fenomeno-el-nino-inei-presenta-nuevo-mapa-de-vulnerabilidad-noticia-1721265</link>
+        <guid>1721265</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/003500_1936152.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ INEI, Fenómeno El Niño, El Niño, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[¿Qué es el radar meteorológico SOPHy y cómo permitirá monitorear las lluvias en la costa de Lima ante el Fenómeno El Niño?]]></title>
+        <description><![CDATA[<strong>Hernando Tavera</strong>, jefe del <a data-mce-href="https://rpp.pe/noticias/igp" href="https://rpp.pe/noticias/igp" target="_blank" rel="noopener">IGP</a>, resaltó la precisión de <strong>SOPHy</strong> para investigar el origen y desarrollo de las lluvias que llegarían a Lima a consecuencia de El Niño.]]></description>
+        <pubDate>Fri, 04 Dec 2026 10:55:03 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/radar-meteorologico-sophy-monitoreara-las-lluvias-en-lima-durante-fenomeno-el-nino-noticia-1721250</link>
+        <guid>1721250</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/174417_1936131.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Fenomeno el niño costero, IGP, lluvias intensas, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[¿Cómo acceder al bono preventivo de S/ 200 y al bono FEN de S/ 500 ante el Fenómeno El Niño?]]></title>
+        <description><![CDATA[En <em>La Rotativa del Aire</em>, el viceministro de Haciendo, <strong>Erick Lahura</strong>, explicó sobre cómo acceder al <a data-mce-href="https://rpp.pe/economia/economia/gobierno-entregara-bono-preventivo-de-s-200-por-persona-y-bono-fen-de-s-500-por-familia-que-sea-afectada-por-el-nino-noticia-1721137?ref=rpp" href="https://rpp.pe/economia/economia/gobierno-entregara-bono-preventivo-de-s-200-por-persona-y-bono-fen-de-s-500-por-familia-que-sea-afectada-por-el-nino-noticia-1721137?ref=rpp" target="_blank" rel="noopener">bono preventivo y bono FEN</a>.]]></description>
+        <pubDate>Fri, 04 Dec 2026 09:09:50 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/bono-fenomeno-el-nino-conoce-como-acceder-al-beneficio-para-familias-vulnerables-y-afectadas-noticia-1721225</link>
+        <guid>1721225</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/nos-2026-12-04-07-28-43-9493-1936040mp4_1936041.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Fenomeno el niño costero, Bono, El Niño Costero, lluvias intensas, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Senamhi advierte posible aparición de trombas marinas por el Fenómeno El Niño: ¿qué son y dónde se forman?]]></title>
+        <description><![CDATA[En <em>La Rotativa del Aire</em>, la subdirectora de <strong>Vigilancia Meteorológica </strong>del <strong>Senamhi</strong>, Rosario Julca, explicó cómo se forman las <a data-mce-href="https://rpp.pe/peru/actualidad/tumbes-senamhi-advierte-posible-formacion-de-trombas-marinas-frente-a-la-costa-por-el-mar-calido-noticia-1721183" href="https://rpp.pe/peru/actualidad/tumbes-senamhi-advierte-posible-formacion-de-trombas-marinas-frente-a-la-costa-por-el-mar-calido-noticia-1721183" target="_blank" rel="noopener"><strong>trombas marinas</strong></a> y dónde podrían aparecer en el contexto del <strong>Fenómeno El Niño</strong>.]]></description>
+        <pubDate>Fri, 04 Dec 2026 08:15:30 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/senamhi-advierte-posible-formacion-de-trombas-marinas-por-el-fenomeno-el-nino-que-son-y-donde-se-forman-noticia-1721224</link>
+        <guid>1721224</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/04/namhi-2026-12-04-07-25-41-32603-1936023mp4_1936024.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ trombas marinas, Senamhi, Fenómeno El Niño, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[SENAMHI: Pronóstico del clima hoy viernes 04 de diciembre 2026]]></title>
+        <description><![CDATA[Consulta el pronóstico del <a href="https://rpp.pe/noticias/clima-hoy">clima hoy</a> en <a href="https://rpp.pe/noticias/lima">Lima</a> y ciudades del Perú: temperatura actual, sensación térmica, radiación UV, probabilidad de lluvia y reporte oficial del <a href="https://rpp.pe/noticias/senamhi">Senamhi</a> actualizado.]]></description>
+        <pubDate>Fri, 04 Dec 2026 04:00:45 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/senamhi-pronostico-del-clima-hoy-viernes-04-de-diciembre-2026-noticia-1721198</link>
+        <guid>1721198</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2025/12/03/413441_1818088.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lima, Senamhi, Temperatura, Peru, Clima hoy, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Tumbes: Senamhi advierte posible formación de trombas marinas frente a la costa por el mar cálido]]></title>
+        <description><![CDATA[La especialista Angie Flores explicó que las estructuras nubosas observadas tienen forma de pequeños embudos y podrían representar un peligro para las personas que se acerquen al mar y las embarcaciones. El fenómeno está asociado a las condiciones del actual Niño Costero.]]></description>
+        <pubDate>Thu, 03 Dec 2026 21:38:17 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/tumbes-senamhi-advierte-posible-formacion-de-trombas-marinas-frente-a-la-costa-por-el-mar-calido-noticia-1721183</link>
+        <guid>1721183</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/184418_1935953.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ trombas marinas, Senamhi, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Dengue en Perú: ¿cómo prevenir la reproducción del zancudo y cuáles son los síntomas de alarma?]]></title>
+        <description><![CDATA[El infectólogo Leslie Soto recomendó en RPP eliminar los recipientes que acumulen agua, mantener tapados los depósitos y permitir las fumigaciones. También explicó cuáles son los signos de alarma que requieren atención hospitalaria.]]></description>
+        <pubDate>Thu, 03 Dec 2026 16:43:25 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/dengue-en-peru-como-prevenir-la-reproduccion-del-zancudo-y-cuales-son-los-sintomas-de-alarma-noticia-1721142</link>
+        <guid>1721142</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/214721_1935868.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ dengue, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Dengue en Perú: infectólogo advierte que el calor acelera la reproducción del zancudo y pide eliminar recipientes con agua]]></title>
+        <description><![CDATA[El médico Leslie Soto explicó en RPP que las altas temperaturas reducen el tiempo de desarrollo del mosquito de 10 u 11 días a solo cinco. También recomendó acudir a un establecimiento de salud ante la fiebre y evitar la automedicación con antiinflamatorios.]]></description>
+        <pubDate>Thu, 03 Dec 2026 16:24:02 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/dengue-infectologo-advierte-que-el-calor-acelera-la-reproduccion-del-zancudo-y-pide-eliminar-recipientes-con-agua-noticia-1721136</link>
+        <guid>1721136</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/172717_1935861.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ dengue, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Ministro de Salud confirma la llegada de un nuevo lote de vacunas contra el dengue al país]]></title>
+        <description><![CDATA[Luis Dyer, <a data-mce-href="https://rpp.pe/noticias/minsa" href="https://rpp.pe/noticias/minsa" target="_blank" rel="noopener">ministro de Salud</a>, anunció que se ha importado 450 mil vacunas y que está por llegar un nuevo lote de 1 millón 100 mil dosis contra el <strong>dengue</strong>.]]></description>
+        <pubDate>Thu, 03 Dec 2026 16:23:06 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/luis-dyer-ministro-de-salud-confirma-la-llegada-de-nuevo-lote-de-vacunas-contra-el-dengue-al-peru-noticia-1721129</link>
+        <guid>1721129</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/er-2026-12-03-16-14-05-15172-1935852mp4_1935853.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ dengue, luis dyer, Minsa, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[SMP: un adolescente fue interceptado y acuchillado cuando iba a ingresar a su colegio]]></title>
+        <description><![CDATA[Un <strong>joven</strong> redujo por la espalda al estudiante, mientras que otro aprovechó para acuchillarlo por la espalda. De momento, se desconocen las causas del ataque.]]></description>
+        <pubDate>Thu, 03 Dec 2026 12:59:16 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/smp-un-adolescente-fue-interceptado-y-acuchillado-cuando-iba-a-ingresar-a-su-colegio-noticia-1721085</link>
+        <guid>1721085</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/p-2026-12-03-11-52-51-32049-1935760mp4_1935761.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ SMP, San Martín de Porres, escolar, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[B.A.P. Paita llegó a Piura con hidrojets y vehículos militares para atender emergencias por lluvias [FOTOS]]]></title>
+        <description><![CDATA[El titular de <a data-mce-href="https://rpp.pe/noticias/mindef" href="https://rpp.pe/noticias/mindef">Ministerio de Defensa</a>, <strong>Rafael Belaunde</strong>, supervisó la llegada del buque en <strong>el terminal portuario Euroandinos.</strong>]]></description>
+        <pubDate>Thu, 03 Dec 2026 12:30:47 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/bap-paita-llego-a-piura-con-hidrojets-y-vehiculos-militares-para-atender-emergencias-por-lluvias-fotos-noticia-1721082</link>
+        <guid>1721082</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/portada_3812443.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Piura, Fuertes lluvias, Mindef, Ministerio de Defensa, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Peces guppies: los pequeños, pero grandes aliados que contribuyen en la lucha contra el dengue]]></title>
+        <description><![CDATA[La <a data-mce-href="https://rpp.pe/noticias/municipalidad-de-san-isidro" href="https://rpp.pe/noticias/municipalidad-de-san-isidro" target="_blank" rel="noopener"><strong>Municipalidad de San Isidro</strong></a> utiliza peces guppies como aliados naturales para controlar las larvas del mosquito transmisor del dengue en espacios con agua estancada.]]></description>
+        <pubDate>Thu, 03 Dec 2026 12:26:31 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/peces-guppies-los-pequenos-pero-grandes-aliados-que-contribuyen-en-la-lucha-contra-el-dengue-noticia-1721072</link>
+        <guid>1721072</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/021502_1935727.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Peces guppies, dengue, larvas, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Peruanos podrán viajar a China sin necesidad de visa hasta el 2028]]></title>
+        <description><![CDATA[El Gobierno chino explicó que la decisión tiene como objetivo "ampliar aún más la apertura al exterior de alto nivel y seguir facilitando los desplazamientos de personas<strong> entre China y otros países</strong>".]]></description>
+        <pubDate>Thu, 03 Dec 2026 11:11:59 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/peruanos-podran-viajar-a-china-sin-necesidad-de-visa-hasta-el-2028-noticia-1721061</link>
+        <guid>1721061</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/030303_1935701.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ China, visado, visa, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Decimosexto friaje del año se aproxima al Perú: fenómeno alterará drásticamente el clima en varias regiones]]></title>
+        <description><![CDATA[El <a data-mce-href="https://rpp.pe/noticias/senamhi" href="https://rpp.pe/noticias/senamhi">Senamhi</a> reportó que <strong>una masa de aire frío</strong> se aproxima al territorio nacional, lo que provocará una alteración significativa en el clima de varias regiones.]]></description>
+        <pubDate>Thu, 03 Dec 2026 07:07:59 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/decimosexto-friaje-del-ano-se-aproxima-al-peru-fenomeno-alterara-drasticamente-el-clima-en-varias-regiones-noticia-1721022</link>
+        <guid>1721022</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/490849_1935625.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Friaje en Perú, Friaje, Senamhi, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Minam declara en emergencia el manejo de residuos sólidos en Chorrillos ante deficiencias en la recolección de basura]]></title>
+        <description><![CDATA[De acuerdo con la resolución, la problemática se originó tras la resolución de un contrato con la empresa <strong>Servicios Generales Rambell E.I.R.L.,</strong> encargada de la transferencia de los residuos sólidos, debido a una deuda pendiente.]]></description>
+        <pubDate>Thu, 03 Dec 2026 07:00:34 -0500</pubDate>
+        <link>https://rpp.pe/lima/actualidad/minam-declara-en-emergencia-el-manejo-de-residuos-solidos-en-chorrillos-ante-deficiencias-en-la-recoleccion-de-basura-noticia-1721021</link>
+        <guid>1721021</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/03/335233_1935622.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Minam, residuos sólidos, Chorrillos, Municipalidad de Lima, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[SENAMHI: Pronóstico del clima hoy jueves 03 de diciembre 2026]]></title>
+        <description><![CDATA[Consulta el pronóstico del <a href="https://rpp.pe/noticias/clima-hoy">clima hoy</a> en <a href="https://rpp.pe/noticias/lima">Lima</a> y ciudades del Perú: temperatura actual, sensación térmica, radiación UV, probabilidad de lluvia y reporte oficial del <a href="https://rpp.pe/noticias/senamhi">Senamhi</a> actualizado.]]></description>
+        <pubDate>Thu, 03 Dec 2026 04:00:45 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/senamhi-pronostico-del-clima-hoy-jueves-03-de-diciembre-2026-noticia-1721010</link>
+        <guid>1721010</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2025/12/03/313331_1818087.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lima, Senamhi, Temperatura, Peru, Clima hoy, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Alerta Roja para Tumbes y Piura: Senamhi prevé lluvias de fuerte a extrema intensidad para el viernes 4 de diciembre]]></title>
+        <description><![CDATA[El <strong>Aviso Meteorológico </strong>del <a data-mce-href="https://rpp.pe/noticias/senamhi" href="https://rpp.pe/noticias/senamhi">Senamhi</a> advierte que los acumulados superarán los 100 mm/día en el norte, con tormentas y descargas eléctricas durante la noche y la madrugada.]]></description>
+        <pubDate>Wed, 02 Dec 2026 20:12:06 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/senamhi-pronostica-lluvias-extremas-en-tumbes-y-piura-este-viernes-4-de-diciembre-noticia-1720993</link>
+        <guid>1720993</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/550755_1935557.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Senamhi, Piura, Tumbes, Lluvias, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Dengue en Perú: casos superan los 135 mil y reportan 143 fallecidos, según el Minsa]]></title>
+        <description><![CDATA[El director del CDC Perú, <strong>César Munayco</strong>, informó en <em><strong>RPP</strong></em> que <strong>93 050 contagios están confirmados</strong>. <a data-mce-href="https://rpp.pe/peru/la-libertad" href="https://rpp.pe/peru/la-libertad" rel="follow noopener" target="_blank">La Libertad</a>, <a data-mce-href="https://rpp.pe/peru/lambayeque" href="https://rpp.pe/peru/lambayeque" rel="follow noopener" target="_blank">Lambayeque</a> y <a data-mce-href="https://rpp.pe/noticias/piura" href="https://rpp.pe/noticias/piura" rel="follow noopener" target="_blank">Piura</a> concentran la mayor cantidad de casos.]]></description>
+        <pubDate>Wed, 02 Dec 2026 19:46:57 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/dengue-en-peru-cual-es-la-situacion-actual-y-que-regiones-registran-mas-casos-noticia-1720984</link>
+        <guid>1720984</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/033103_1935546.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Dengue en Perú, Dengue, Lima, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Minsa prepara ampliación de la vacunación contra el dengue a la población de 6 a 20 años, anuncia ministro]]></title>
+        <description><![CDATA[El ministro de Salud, Luis Dyer, informó que la ampliación de la vacunación contra el dengue está en evaluación y que el sustento científico disponible permite extenderla al grupo de 6 a 20 años.]]></description>
+        <pubDate>Wed, 02 Dec 2026 17:39:11 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/minsa-prepara-ampliacion-de-la-vacunacion-contra-el-dengue-a-la-poblacion-de-6-a-20-anos-anuncia-ministro-noticia-1720970</link>
+        <guid>1720970</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/072707_1935504.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Minsa, dengue, vacunación, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Keiko Fujmori inaugura nueva planta industrial de placas de yeso en Huarochirí]]></title>
+        <description><![CDATA[La planta tiene capacidad para fabricar 15 millones de metros cuadrados de placas de yeso al año, lo que permitirá duplicar la capacidad productiva de la empresa.]]></description>
+        <pubDate>Wed, 02 Dec 2026 13:11:25 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/keiko-fujmori-inaugura-nueva-planta-industrial-de-placas-de-yeso-en-huarochiri-noticia-1720918</link>
+        <guid>1720918</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/iko-2026-12-02-12-57-23-32608-1935369mp4_1935370.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Keiko Fujimori, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[“Me dio mucho miedo”: influencer surcoreano dice que pagó a policías para evitar multa y decomiso de su moto]]></title>
+        <description><![CDATA[El <em>influencer</em> Lee Sang-hyuk dijo que efectuó el pago de 200 dólares, pues indicó que los agentes policiales lo coaccionaron diciéndole que su moto iba a ser incautada por no contar con el SOAT.]]></description>
+        <pubDate>Wed, 02 Dec 2026 10:46:57 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/lee-sang-hyuk-influencer-surcoreano-dice-que-pago-a-policias-para-evitar-multa-y-decomiso-de-su-moto-noticia-1720883</link>
+        <guid>1720883</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/502950_1935298.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Lee Sang-hyuk, Panamericana Sur, Policía Nacional, PNP, influencer, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Plantean reemplazar exención penal del Reinfo por una "suspensión condicionada": ¿a qué se refiere?]]></title>
+        <description><![CDATA[En <em>Ampliación de Noticias</em>, el politólogo colombiano<strong> Jairo García Guerrero</strong> compartió los resultados de su estudio, que alerta sobre <strong>la infiltración de redes criminales </strong>en <a data-mce-href="https://rpp.pe/noticias/cobre" href="https://rpp.pe/noticias/cobre">la minería de cobre</a> en el Perú.]]></description>
+        <pubDate>Wed, 02 Dec 2026 10:35:53 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/reinfo-plantean-reemplazar-exencion-penal-por-suspension-condicionada-a-que-se-refiere-noticia-1720881</link>
+        <guid>1720881</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/info-2026-12-02-09-39-19-20813-1935294mp4_1935295.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Reinfo, Ley Mape, Cobre, Minería informal, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Juan Manuel Arribas advierte sobre El Niño: "Nunca antes en la historia ha habido tal nivel de calentamiento frente al mar peruano"]]></title>
+        <description><![CDATA[El <strong>director ejecutivo de Hombro a Hombro</strong> señaló que los monitoreos técnicos muestran un fenómeno climático más rápido y destructivo que los registros históricos, con impactos simultáneos de <a data-mce-href="https://rpp.pe/peru/actualidad/senamhi-emite-nueva-alerta-roja-en-piura-y-tumbes-por-lluvias-de-moderada-a-extrema-intensidad-noticia-1720843" href="https://rpp.pe/peru/actualidad/senamhi-emite-nueva-alerta-roja-en-piura-y-tumbes-por-lluvias-de-moderada-a-extrema-intensidad-noticia-1720843">lluvias intensas en el norte</a> y estrés hídrico en el <strong>sur </strong>y la <strong>selva</strong>.]]></description>
+        <pubDate>Wed, 02 Dec 2026 10:11:19 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/juan-manuel-arribas-advierte-sobre-el-nino-nunca-antes-en-la-historia-ha-habido-tal-nivel-de-calentamiento-frente-al-mar-peruano-noticia-1720876</link>
+        <guid>1720876</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/ribas-1-2026-12-02-09-34-52-13252-1-1935286mp4_1935287.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Juan Manuel Arribas, Fenómeno El Niño, Hombro a Hombro, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[Verano 2027: temperaturas en la costa peruana bordearían los 40 grados, según especialista del Senamhi]]></title>
+        <description><![CDATA[En <em>La Rotativa del Aire</em>, la ingeniera <strong>Rosario Julca</strong> recordó que hace unos días la costa norte <a data-mce-href="https://rpp.pe/peru/actualidad/senamhi-ola-de-calor-extremo-golpea-toda-la-costa-peruana-piura-soporto-temperatura-record-de-385-0c-noticia-1719678" href="https://rpp.pe/peru/actualidad/senamhi-ola-de-calor-extremo-golpea-toda-la-costa-peruana-piura-soporto-temperatura-record-de-385-0c-noticia-1719678">alcanzó picos históricos de 38.5 grados</a>, algo que <strong>podría superarse fácilmente </strong>en los próximos meses.]]></description>
+        <pubDate>Wed, 02 Dec 2026 08:20:44 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/verano-2027-temperaturas-en-la-costa-peruana-bordearian-los-40-grados-segun-especialista-del-senamhi-noticia-1720855</link>
+        <guid>1720855</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/namhi-2026-12-02-07-23-51-29629-1935246mp3_1935247.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ Senamhi, Fenómeno El Niño, Altas temperaturas, Rosario Julca, Noticias Última Hora]]></media:keywords>
+      </item>
+           <item>
+        <title><![CDATA[En su audiencia general en el Vaticano, León XIV expresó su cercanía a los afectados por las inundaciones en Perú]]></title>
+        <description><![CDATA[El <a data-mce-href="https://rpp.pe/noticias/leon-xiv" href="https://rpp.pe/noticias/leon-xiv">sumo pontífice</a> dijo está <strong>“vivamente apenado” </strong>por las noticias que llegan <a data-mce-href="https://rpp.pe/peru/actualidad/senamhi-emite-nueva-alerta-roja-en-piura-y-tumbes-por-lluvias-de-moderada-a-extrema-intensidad-noticia-1720843" href="https://rpp.pe/peru/actualidad/senamhi-emite-nueva-alerta-roja-en-piura-y-tumbes-por-lluvias-de-moderada-a-extrema-intensidad-noticia-1720843">desde el norte del Perú</a>. “Aseguro a todos los afectados <strong>mis oraciones y mi cercanía</strong>”, señaló en plena audiencia general.]]></description>
+        <pubDate>Wed, 02 Dec 2026 05:45:56 -0500</pubDate>
+        <link>https://rpp.pe/peru/actualidad/leon-xiv-expreso-su-cercania-a-los-afectados-por-las-inundaciones-en-peru-durante-su-audiencia-general-en-noticia-1720845</link>
+        <guid>1720845</guid>
+        <dc:type>Artículo</dc:type>
+        <media:content url="https://f.rpp-noticias.io/2026/12/02/225722_1935222.jpg?imgdimension=look" type="image/jpeg">
+        <media:description/></media:content>
+        <media:keywords><![CDATA[ León XIV, Papa León XIV, Vaticano, Lluvias, Piura, Tumbes, Noticias Última Hora]]></media:keywords>
+      </item>
+     </channel>
+</rss>

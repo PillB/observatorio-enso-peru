@@ -1,0 +1,941 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:media="http://search.yahoo.com/mrss/"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Diario Jornada</title>
+	<atom:link href="https://jornada.com.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://jornada.com.pe</link>
+	<description>iÚnete a nuestra comunidad de lectores y mantente informado con Diario Jornada! • EI diario judicial de la región de Ayacucho • Contáctenos: +51 944 233 745</description>
+	<lastBuildDate>Sun, 06 Dec 2026 18:38:20 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://jornada.com.pe/wp-content/uploads/2024/06/cropped-logoRedondeadoJORNADA-150x150.webp</url>
+	<title>Diario Jornada</title>
+	<link>https://jornada.com.pe</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Aldo Corzo anuncia su retiro del fútbol tras las finales entre Universitario y Alianza Lima</title>
+		<link>https://jornada.com.pe/aldo-corzo-anuncia-su-retiro-del-futbol-tras-las-finales-entre-universitario-y-alianza-lima/</link>
+		
+		<dc:creator><![CDATA[Sharay Anaya]]></dc:creator>
+		<pubDate>Sun, 06 Dec 2026 18:38:20 +0000</pubDate>
+				<category><![CDATA[DEPORTES]]></category>
+		<category><![CDATA[aldo corzo]]></category>
+		<category><![CDATA[Alianza Lima]]></category>
+		<category><![CDATA[capitán de Universitario]]></category>
+		<category><![CDATA[carrera deportiva]]></category>
+		<category><![CDATA[equipo crema]]></category>
+		<category><![CDATA[finales de la Liga 1]]></category>
+		<category><![CDATA[fútbol peruano]]></category>
+		<category><![CDATA[Liga 1]]></category>
+		<category><![CDATA[retiro del fútbol]]></category>
+		<category><![CDATA[Universitario de Deportes]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107625</guid>
+
+					<description><![CDATA[<p>El capitán de Universitario, Aldo Corzo, anunció que se retirará del fútbol profesional después de disputar las finales ante Alianza Lima</p>
+<p>The post <a href="https://jornada.com.pe/aldo-corzo-anuncia-su-retiro-del-futbol-tras-las-finales-entre-universitario-y-alianza-lima/">Aldo Corzo anuncia su retiro del fútbol tras las finales entre Universitario y Alianza Lima</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">Aldo Corzo anunció que dejará el fútbol profesional después de disputar las dos finales de la Liga 1 entre Universitario de Deportes y <a href="https://jornada.com.pe/alianza-lima-vencio-a-universitario-por-la-liga-peruana-de-voley/">Alianza Lima</a>. El capitán crema pondrá fin a una carrera de 19 años, de los cuales diez estuvo vinculado al equipo merengue.</p>
+<p>El defensor comunicó su decisión durante una conferencia de prensa y explicó que la había evaluado durante varios meses junto a su familia. También señaló que eligió anunciarla ante los hinchas de Universitario porque consideró que era el momento adecuado para despedirse del club.</p>
+<p>Corzo recordó su llegada a la institución como un hincha que soñaba con vestir la camiseta crema. Durante su etapa en el equipo, asumió la capitanía y consiguió títulos, experiencias que destacó como algunos de los momentos más importantes de su trayectoria.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/aldo-corzo-anuncia-su-retiro-del-futbol-tras-las-finales-entre-universitario-y-alianza-lima/">Aldo Corzo anuncia su retiro del fútbol tras las finales entre Universitario y Alianza Lima</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/06/06-12-Aldo-Corzo-anuncia-su-retiro-del-futbol-tras-las-finales-entre-Universitario-y-Alianza-Lima.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Alianza Lima venció a Universitario por la Liga Peruana de Vóley</title>
+		<link>https://jornada.com.pe/alianza-lima-vencio-a-universitario-por-la-liga-peruana-de-voley/</link>
+		
+		<dc:creator><![CDATA[Sharay Anaya]]></dc:creator>
+		<pubDate>Sun, 06 Dec 2026 18:30:45 +0000</pubDate>
+				<category><![CDATA[DEPORTES]]></category>
+		<category><![CDATA[#Deportes]]></category>
+		<category><![CDATA[Alianza Lima]]></category>
+		<category><![CDATA[Atenea]]></category>
+		<category><![CDATA[Circolo]]></category>
+		<category><![CDATA[clásico del vóley]]></category>
+		<category><![CDATA[Deportivo Wanka]]></category>
+		<category><![CDATA[Liga Peruana de Vóley]]></category>
+		<category><![CDATA[octava victoria]]></category>
+		<category><![CDATA[resultados de vóley]]></category>
+		<category><![CDATA[tabla de posiciones]]></category>
+		<category><![CDATA[Universitario de Deportes]]></category>
+		<category><![CDATA[voley peruano]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107622</guid>
+
+					<description><![CDATA[<p>Alianza Lima derrotó 3-0 a Universitario, sumó su octava victoria y alcanzó los 23 puntos en la Liga Peruana de Vóley</p>
+<p>The post <a href="https://jornada.com.pe/alianza-lima-vencio-a-universitario-por-la-liga-peruana-de-voley/">Alianza Lima venció a Universitario por la Liga Peruana de Vóley</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []"><a href="https://jornada.com.pe/alianza-lima-aplasta-5-0-a-fc-cajamarca-y-queda-a-la-espera-de-la-definicion-del-clausura/">Alianza Lima</a> se impuso por 3-0 ante Universitario en una nueva jornada de la Liga Peruana de Vóley y consiguió su octava victoria de la temporada. El resultado también amplió la diferencia entre ambos equipos en la tabla de posiciones.</p>
+<p>El encuentro comenzó con un primer set disputado. Universitario mantuvo la ventaja durante buena parte del parcial, pero el conjunto blanquiazul remontó en el tramo final y se llevó el juego por 25-21.</p>
+<p>En los dos sets siguientes, Alianza Lima sostuvo el dominio y encontró menos resistencia del equipo crema. Los parciales terminaron 25-15 y 25-14, con lo que selló la victoria en sets corridos.</p>
+<p>Con este resultado, Alianza Lima llegó a los 23 puntos y ocupa el segundo lugar de la clasificación. Universitario, por su parte, permanece en la cuarta posición con 15 unidades.</p>
+<p>La jornada también dejó los triunfos de Atenea por 3-0 ante Perú Sub 19 y de Circolo por 3-1 frente a Deportivo Wanka. La programación de la fecha contempla los encuentros entre Deportivo Soan y Deportivo Géminis, Olva Latino y Regatas Lima, así como San Martín y Rebaza Acosta.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/alianza-lima-vencio-a-universitario-por-la-liga-peruana-de-voley/">Alianza Lima venció a Universitario por la Liga Peruana de Vóley</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/06/06-12-Alianza-Lima-vencio-a-Universitario-por-la-Liga-Peruana-de-Voley.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Carlos Herencia anuncia coordinaciones con Cofopri para titular predios en asentamientos humanos de Huamanga</title>
+		<link>https://jornada.com.pe/carlos-herencia-anuncia-coordinaciones-con-cofopri-para-titular-predios-en-asentamientos-humanos-de-huamanga/</link>
+		
+		<dc:creator><![CDATA[Juan Camborda Ledesma]]></dc:creator>
+		<pubDate>Sun, 06 Dec 2026 18:22:15 +0000</pubDate>
+				<category><![CDATA[LOCAL]]></category>
+		<category><![CDATA[#Huamanga]]></category>
+		<category><![CDATA[#Municipalidad Provincial de Huamanga]]></category>
+		<category><![CDATA[alcalde electo]]></category>
+		<category><![CDATA[asentamientos humanos]]></category>
+		<category><![CDATA[Ayacucho]]></category>
+		<category><![CDATA[Carlos Herencia]]></category>
+		<category><![CDATA[Cofopri]]></category>
+		<category><![CDATA[formalización de terrenos]]></category>
+		<category><![CDATA[propiedad predial]]></category>
+		<category><![CDATA[Titulación de Predios]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107619</guid>
+
+					<description><![CDATA[<p>El alcalde electo de Huamanga plantea impulsar la titulación de predios en asentamientos humanos y anuncia coordinaciones con Cofopri</p>
+<p>The post <a href="https://jornada.com.pe/carlos-herencia-anuncia-coordinaciones-con-cofopri-para-titular-predios-en-asentamientos-humanos-de-huamanga/">Carlos Herencia anuncia coordinaciones con Cofopri para titular predios en asentamientos humanos de Huamanga</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">El alcalde electo de la provincia de Huamanga, Carlos Herencia, anunció que una de las prioridades de su próxima gestión será atender la situación de los asentamientos humanos que todavía no cuentan con títulos de propiedad ni con la formalización legal de sus terrenos. Según afirmó, ya inició coordinaciones con la presidenta del Organismo de Formalización de la Propiedad Informal (COFOPRI) para avanzar en el cumplimiento de los compromisos asumidos durante la campaña electoral.</p>
+<p>En entrevista con el periodista Juan Camborda, Herencia señaló que la falta de títulos de propiedad genera incertidumbre en numerosas familias que esperan regularizar sus terrenos. Por ello, indicó que buscará trabajar con COFOPRI desde el inicio de su administración y adelantó que invitará a la titular de esta institución a la ceremonia de juramentación y asunción del cargo, con la finalidad de establecer una agenda de trabajo.</p>
+<p>El alcalde electo sostuvo que la formalización de los predios forma parte de las propuestas sociales que presentó a la población durante la campaña. Sin embargo, no precisó cuántos asentamientos humanos serán atendidos, cuántas familias podrían beneficiarse ni los plazos previstos para avanzar con los procesos de titulación.</p>
+<p><strong>Coordinación con el Gobierno Regional</strong></p>
+<p>Herencia también destacó que mantiene conversaciones con el gobernador regional, Pabel Miranda, con quien, según indicó, existe disposición para coordinar proyectos y atender las necesidades básicas de la población. Señaló que buscará establecer una relación de trabajo entre ambas autoridades para impulsar iniciativas en beneficio de la provincia.</p>
+<p>En su mensaje por Navidad y la llegada del Año Nuevo, pidió a los vecinos mantener la confianza en la nueva administración y aseguró que asumirá sus funciones con la intención de cumplir los compromisos ofrecidos. Asimismo, mencionó que cuenta con un equipo de regidores con voluntad de trabajar en la gestión municipal.</p>
+<p>El alcalde electo convocó a la ciudadanía a participar en su ceremonia de juramentación y asunción del cargo, programada para el 4 de enero en la Plaza de Armas de Huamanga. Señaló que busca realizar este acto junto a la población y, especialmente, con representantes de los asentamientos humanos que esperan la formalización de sus terrenos.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/carlos-herencia-anuncia-coordinaciones-con-cofopri-para-titular-predios-en-asentamientos-humanos-de-huamanga/">Carlos Herencia anuncia coordinaciones con Cofopri para titular predios en asentamientos humanos de Huamanga</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/06/06-12-Carlos-Herencia-anuncia-revision-de-la-Municipalidad-de-Huamanga-y-apunta-a-deuda-de-S-34-millones.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Carlos Herencia anuncia revisión de la Municipalidad de Huamanga y apunta a deuda de S/ 34 millones</title>
+		<link>https://jornada.com.pe/carlos-herencia-anuncia-revision-de-la-municipalidad-de-huamanga-y-apunta-a-deuda-de-s-34-millones/</link>
+		
+		<dc:creator><![CDATA[Juan Camborda Ledesma]]></dc:creator>
+		<pubDate>Sun, 06 Dec 2026 18:14:50 +0000</pubDate>
+				<category><![CDATA[LOCAL]]></category>
+		<category><![CDATA[#Huamanga]]></category>
+		<category><![CDATA[#Ministerio de Cultura]]></category>
+		<category><![CDATA[#Municipalidad Provincial de Huamanga]]></category>
+		<category><![CDATA[alcalde electo]]></category>
+		<category><![CDATA[aniversario de Huamanga 2040]]></category>
+		<category><![CDATA[Ayacucho]]></category>
+		<category><![CDATA[Carlos Herencia]]></category>
+		<category><![CDATA[catastro municipal]]></category>
+		<category><![CDATA[Centro Histórico]]></category>
+		<category><![CDATA[cobros indebidos]]></category>
+		<category><![CDATA[Deuda municipal]]></category>
+		<category><![CDATA[deuda social]]></category>
+		<category><![CDATA[impuesto predial]]></category>
+		<category><![CDATA[trabajadores municipales]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107616</guid>
+
+					<description><![CDATA[<p>El alcalde electo Carlos Herencia anuncia una evaluación municipal, revisión de una deuda de S/ 34 millones y medidas contra presuntos cobros indebidos</p>
+<p>The post <a href="https://jornada.com.pe/carlos-herencia-anuncia-revision-de-la-municipalidad-de-huamanga-y-apunta-a-deuda-de-s-34-millones/">Carlos Herencia anuncia revisión de la Municipalidad de Huamanga y apunta a deuda de S/ 34 millones</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">El alcalde electo también relacionó las dificultades financieras de la comuna con los bajos ingresos por tributos municipales. En ese contexto, planteó ampliar la base tributaria mediante una fiscalización del impuesto predial y la actualización del catastro, sin crear nuevos impuestos para los vecinos.</p>
+<p>Herencia afirmó que existen propietarios que, según su versión, declaran sus inmuebles como terrenos pese a contar con edificaciones de varios pisos. También mencionó construcciones en zonas urbano-marginales y asentamientos que tendrían beneficios tributarios, pero que presentarían características que deberían ser verificadas por la municipalidad.</p>
+<p>El objetivo, explicó, sería identificar diferencias entre las características reales de los predios y la información registrada para determinar si corresponde actualizar las declaraciones tributarias. La propuesta abre un desafío para la próxima administración: mejorar la recaudación sin afectar a los contribuyentes que cumplen con sus obligaciones.</p>
+<p><strong>Promete denunciar cobros indebidos</strong></p>
+<p>Otro de los puntos abordados durante la entrevista fue la denuncia de presuntos cobros irregulares a trabajadores municipales. Herencia aseguró que no tolerará que funcionarios condicionen el acceso a un puesto o la continuidad laboral al pago de dinero.</p>
+<p>El alcalde electo mencionó versiones sobre supuestos cobros por asignación de cargos y pagos mensuales equivalentes a un porcentaje del sueldo de algunos trabajadores. Incluso señaló que habría casos en los que se exigirían entre S/ 100 y S/ 200 a empleados que perciben remuneraciones de S/ 1,200 o S/ 2,000. Estas afirmaciones corresponden a lo manifestado por Herencia durante la entrevista y deberán ser verificadas por las instancias competentes.</p>
+<p>En caso de detectar estas prácticas, anunció que denunciará a los responsables y los pondrá a disposición de la justicia. Su planteamiento se suma a la evaluación administrativa que, según adelantó, realizará al inicio de su gestión.</p>
+<p><strong>Centro histórico y proyección al 2040</strong></p>
+<p>En materia urbana, Herencia señaló que su propuesta apunta a construir una ciudad limpia, segura, saludable, turística y artesanal, pero con prioridad en las necesidades de quienes viven en Huamanga. Mencionó especialmente las barreras que enfrentan las personas con discapacidad, los adultos mayores y los niños para desplazarse por veredas y calles en condiciones adecuadas.</p>
+<p>También anunció coordinaciones con el Ministerio de Cultura para trabajar en la rehabilitación del centro histórico y la conservación del patrimonio arquitectónico. Según indicó, sostuvo reuniones con la arquitecta Rubí Luis Bustamante, jefa nacional de dicha institución, y adelantó que buscarán suscribir un convenio de colaboración interinstitucional.</p>
+<p>La iniciativa se vincula con la conmemoración de los 500 años de fundación de Huamanga, prevista para 2040. Herencia sostuvo que su administración deberá sentar las bases para recuperar el patrimonio y mejorar las condiciones urbanas tanto para los residentes como para los visitantes.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/carlos-herencia-anuncia-revision-de-la-municipalidad-de-huamanga-y-apunta-a-deuda-de-s-34-millones/">Carlos Herencia anuncia revisión de la Municipalidad de Huamanga y apunta a deuda de S/ 34 millones</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/06/06-12-Carlos-Herencia-anuncia-revision-de-la-Municipalidad-de-Huamanga-y-apunta-a-deuda-de-S-34-millones.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Transparencia desplegará observadores electorales en 15 regiones durante la segunda vuelta</title>
+		<link>https://jornada.com.pe/transparencia-desplegara-observadores-electorales-en-15-regiones-durante-la-segunda-vuelta-2/</link>
+		
+		<dc:creator><![CDATA[Redacción &#124; Jornada]]></dc:creator>
+		<pubDate>Sun, 06 Dec 2026 18:02:19 +0000</pubDate>
+				<category><![CDATA[NACIONAL]]></category>
+		<category><![CDATA[Asociación Civil Transparencia]]></category>
+		<category><![CDATA[candidatos regionales]]></category>
+		<category><![CDATA[democracia]]></category>
+		<category><![CDATA[elecciones regionales]]></category>
+		<category><![CDATA[escrutinio]]></category>
+		<category><![CDATA[Fenómeno El Niño]]></category>
+		<category><![CDATA[locales de votación]]></category>
+		<category><![CDATA[observación electoral]]></category>
+		<category><![CDATA[Perú]]></category>
+		<category><![CDATA[Revisa tu Candidato]]></category>
+		<category><![CDATA[segunda vuelta regional 2026]]></category>
+		<category><![CDATA[Vigilancia Ciudadana]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107613</guid>
+
+					<description><![CDATA[<p>Transparencia desplegará observadores en 150 locales de 15 regiones para vigilar la segunda vuelta regional y reportar incidencias electorales</p>
+<p>The post <a href="https://jornada.com.pe/transparencia-desplegara-observadores-electorales-en-15-regiones-durante-la-segunda-vuelta-2/">Transparencia desplegará observadores electorales en 15 regiones durante la segunda vuelta</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">La Asociación Civil Transparencia desplegará este domingo 6 de diciembre una red de observación electoral en 15 regiones donde se realizará la Segunda Elección Regional 2026. La organización tendrá presencia en 150 locales de votación distribuidos en 71 provincias del país, con el objetivo de hacer seguimiento al desarrollo de la jornada y reportar posibles incidencias.</p>
+<p>Los observadores acompañarán las distintas etapas del proceso electoral, desde la instalación de las mesas de sufragio y el inicio de la votación hasta el cierre de los locales y la culminación del escrutinio. De esta manera, la vigilancia ciudadana abarcará tanto la apertura de las mesas como las actividades posteriores al sufragio.</p>
+<p>Según informó la asociación, el 60 % de las personas que integrarán esta red de observación serán mujeres. Su participación formará parte del despliegue previsto para supervisar el desarrollo de la jornada en las regiones que acudirán a las urnas.</p>
+<p><strong>Tres reportes durante la jornada electoral</strong></p>
+<p>Transparencia difundirá información sobre el proceso a través de sus redes sociales en tres momentos del domingo. El primer reporte está previsto para las 11:00 a. m. y dará cuenta de la instalación de las mesas y el inicio de la votación. A las 2:00 p. m. informará sobre el desarrollo del sufragio y el cierre del primer turno de observación. Finalmente, a las 6:00 p. m. publicará un balance del cierre de la jornada.</p>
+<p>La organización también comunicará los incidentes que requieran atención, con especial seguimiento a posibles dificultades relacionadas con las condiciones climáticas y los efectos del Fenómeno El Niño. Estos factores podrían afectar el acceso de los ciudadanos a los locales de votación o interferir en el normal desarrollo de las elecciones.</p>
+<p><strong>Plataforma para revisar a los candidatos</strong></p>
+<p>Como parte de sus actividades de información electoral, Transparencia mantiene disponible la plataforma digital Revisa tu Candidato (<a href="http://www.revisatucandidato.pe">www.revisatucandidato.pe</a>), que reúne más de 30 bases de datos con información pública de los postulantes que participan en la segunda vuelta de las 15 regiones.</p>
+<p>La herramienta permite a los ciudadanos consultar antecedentes y propuestas de los candidatos antes de emitir su voto. La asociación promueve su uso como una forma de facilitar el acceso a información pública y aportar elementos para una decisión electoral informada.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/transparencia-desplegara-observadores-electorales-en-15-regiones-durante-la-segunda-vuelta-2/">Transparencia desplegará observadores electorales en 15 regiones durante la segunda vuelta</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/06/06-12-Transparencia-desplegara-observadores-electorales-en-15-regiones-durante-la-segunda-vuelta.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Reniec atenderá este domingo 6 en varias regiones del Perú ante segunda elección regional</title>
+		<link>https://jornada.com.pe/reniec-atendera-este-domingo-6-en-varias-regiones-del-peru-ante-segunda-eleccion-regional/</link>
+		
+		<dc:creator><![CDATA[Redactor Jornada]]></dc:creator>
+		<pubDate>Sun, 06 Dec 2026 17:50:41 +0000</pubDate>
+				<category><![CDATA[NACIONAL]]></category>
+		<category><![CDATA[DNI]]></category>
+		<category><![CDATA[elecciones regionales]]></category>
+		<category><![CDATA[horarios Reniec]]></category>
+		<category><![CDATA[oficinas Reniec]]></category>
+		<category><![CDATA[Perú]]></category>
+		<category><![CDATA[recojo de DNI]]></category>
+		<category><![CDATA[Reniec]]></category>
+		<category><![CDATA[Segunda Elección Regional]]></category>
+		<category><![CDATA[segunda vuelta regional 2026]]></category>
+		<category><![CDATA[trámites de DNI]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=107610</guid>
+
+					<description><![CDATA[<p>Reniec abrirá oficinas el 5 y 6 de diciembre para trámites y recojo de DNI en las 15 regiones que participarán en la segunda vuelta regional</p>
+<p>The post <a href="https://jornada.com.pe/reniec-atendera-este-domingo-6-en-varias-regiones-del-peru-ante-segunda-eleccion-regional/">Reniec atenderá este domingo 6 en varias regiones del Perú ante segunda elección regional</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">Si el porcentaje todavía es menor,El Registro Nacional de Identificación y Estado Civil (Reniec) atenderá este sábado 5 y domingo 6 de diciembre en distintas oficinas del país para facilitar los trámites relacionados con el Documento Nacional de Identidad (DNI) y la entrega de documentos que ya se encuentran listos para el recojo. La medida se adopta en el marco de la Segunda Elección Regional 2026, que se realizará en 15 regiones del Perú.</p>
+<p>La atención incluirá sedes ubicadas en Amazonas, Áncash, Arequipa, Cajamarca, Junín, La Libertad, Lambayeque, Lima Provincia, Loreto, Moquegua, Pasco, Piura, Puno, Tacna y Tumbes. Además, la institución informó que también abrirá oficinas en otras regiones donde no habrá segunda vuelta, con el propósito de continuar brindando servicios de identificación.</p>
+<p>Sin embargo, los horarios no serán iguales en todas las sedes. Algunas oficinas atenderán desde las 8:00 de la mañana hasta el mediodía, mientras que otras extenderán sus labores hasta las 4:00 de la tarde. Por ello, Reniec recomendó verificar previamente la dirección, el horario y los servicios disponibles en cada establecimiento antes de acudir.</p>
+<p><strong>¿Cómo saber si el DNI está listo para recoger?</strong></p>
+<p>Antes de trasladarse a una oficina, los ciudadanos deben consultar el estado de su trámite en la plataforma habilitada por Reniec. Para realizar la verificación, deben ingresar su número de DNI o el número de solicitud y seleccionar la opción «Consultar».</p>
+<p>El sistema muestra el porcentaje de avance del documento. Cuando el trámite alcanza el 100 %, significa que el DNI está listo en cuanto a su proceso de elaboración; no obstante, el ciudadano debe confirmar que la sede elegida ya lo tiene disponible para la entrega y que atenderá durante el fin de semana. el documento continúa en proceso de validación de datos o impresión, por lo que corresponde esperar antes de acudir a recogerlo.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/reniec-atendera-este-domingo-6-en-varias-regiones-del-peru-ante-segunda-eleccion-regional/">Reniec atenderá este domingo 6 en varias regiones del Perú ante segunda elección regional</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/06/06-12-Reniec-atendera-este-domingo-6-en-varias-regiones-del-Peru-ante-segunda-eleccion-regional.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>López Chau llega a Tacna a respaldar a Anchapuri, pero a Pandia lo ignora: ¿por qué?</title>
+		<link>https://jornada.com.pe/lopez-chau-llega-a-tacna-a-respaldar-a-anchapuri-pero-a-pandia-lo-ignora-por-que/</link>
+		
+		<dc:creator><![CDATA[La Red de Medios]]></dc:creator>
+		<pubDate>Sun, 06 Dec 2026 16:42:19 +0000</pubDate>
+				<category><![CDATA[RED DE MEDIOS REGIONALES]]></category>
+		<category><![CDATA[Ahora nación]]></category>
+		<category><![CDATA[Alfonso López Chau]]></category>
+		<category><![CDATA[deudas]]></category>
+		<category><![CDATA[Eduardo Quispe Pandia]]></category>
+		<category><![CDATA[elecciones regionales]]></category>
+		<category><![CDATA[Política Peruana]]></category>
+		<category><![CDATA[Puno]]></category>
+		<category><![CDATA[segunda vuelta]]></category>
+		<category><![CDATA[Tacna]]></category>
+		<category><![CDATA[Titular]]></category>
+		<category><![CDATA[Walter Anchapuri]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/lopez-chau-llega-a-tacna-a-respaldar-a-anchapuri-pero-a-pandia-lo-ignora-por-que/</guid>
+
+					<description><![CDATA[<p>Tacna: respaldo con presencia y reunión El senador y máximo representante de Ahora Nación, Alfonso López Chau, llegó a Tacna y se reunió con el candidato regional Walter Anchapuri. Durante su visita, ambos sostuvieron una reunión y participaron juntos en actividades de campaña. El respaldo fue público, visible y con presencia directa. Puno: silencio total [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/lopez-chau-llega-a-tacna-a-respaldar-a-anchapuri-pero-a-pandia-lo-ignora-por-que/">López Chau llega a Tacna a respaldar a Anchapuri, pero a Pandia lo ignora: ¿por qué?</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<h3 style="text-align: justify"><strong>Tacna: respaldo con presencia y reunión</strong></h3>
+<p style="text-align: justify">El senador y máximo representante de Ahora Nación, Alfonso López Chau, llegó a Tacna y se reunió con el candidato regional Walter Anchapuri. Durante su visita, ambos sostuvieron una reunión y participaron juntos en actividades de campaña. El respaldo fue público, visible y con presencia directa.</p>
+<h3 style="text-align: justify"><strong>Puno: silencio total hacia Pandia</strong></h3>
+<p style="text-align: justify">En cambio, en Puno la situación es distinta. Eduardo Quispe Pandia no recibió el respaldo de López Chau. Ni siquiera le envió un mensaje de saludo para la segunda vuelta regional. El silencio del líder de Ahora Nación llama la atención, sobre todo porque en la campaña de la primera vuelta regional, López Chau sí respaldó a Pandia.</p>
+<h3 style="text-align: justify"><strong>¿Por qué el silencio? Las deudas de Pandia</strong></h3>
+<p style="text-align: justify">Todo apunta a que López Chau tiene reparos o sospechas sobre la situación financiera de Pandia. Según información crediticia y judicial, las obligaciones de Pandia superarían los diez millones de soles, incluyendo deudas con el BBVA y demandas por incumplimientos de pago.</p>
+<p style="text-align: justify">Eduardo Quispe Pandia se perfila como favorito en la segunda vuelta en Puno, pero sus deudas bancarias, procesos judiciales y compromisos vencidos generan interrogantes sobre su situación financiera. Esa sería la razón por la que López Chau prefiere mantener distancia y no respaldarlo públicamente.</p>
+<h3 style="text-align: justify"><strong>Dos candidatos, dos actitudes</strong></h3>
+<p style="text-align: justify">Así, el líder de Ahora Nación muestra dos caras: respaldo activo y visible a Anchapuri en Tacna, y silencio total hacia Pandia en Puno. La diferencia tiene una explicación: las deudas millonarias del candidato puneño generan desconfianza en su propio partido.</p>
+<p style="text-align: justify">La pregunta queda abierta: ¿el silencio de López Chau afectará la candidatura de Pandia en la recta final hacia la gobernación de Puno?</p>
+<p>Lea la nota original <a href="http://www.elobjetivo.pe?p=71966">aquí</a> o visita el medio <a href="http://www.elobjetivo.pe">El Objetivo</a></p>
+<p><p>The post <a href="https://jornada.com.pe/lopez-chau-llega-a-tacna-a-respaldar-a-anchapuri-pero-a-pandia-lo-ignora-por-que/">López Chau llega a Tacna a respaldar a Anchapuri, pero a Pandia lo ignora: ¿por qué?</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://jornada.com.pe/wp-content/uploads/2026/12/Compress_20261205_204748_8579.jpg" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Tras coima a coreano, policías de Carreteras lucirán lema «Cero corrupción» en uniformes y patrulleros</title>
+		<link>https://jornada.com.pe/tras-coima-a-coreano-policias-de-carreteras-luciran-lema-cero-corrupcion-en-uniformes-y-patrulleros/</link>
+		
+		<dc:creator><![CDATA[La Red de Medios]]></dc:creator>
+		<pubDate>Sun, 06 Dec 2026 16:34:50 +0000</pubDate>
+				<category><![CDATA[RED DE MEDIOS REGIONALES]]></category>
+		<category><![CDATA[Banda Cero corrupción]]></category>
+		<category><![CDATA[Cero corrupción]]></category>
+		<category><![CDATA[Ciudadano surcoreano]]></category>
+		<category><![CDATA[coreano]]></category>
+		<category><![CDATA[coreano intervenido]]></category>
+		<category><![CDATA[Corrupción Policial]]></category>
+		<category><![CDATA[Policía de Carreteras]]></category>
+		<category><![CDATA[Policía Nacional del Perú]]></category>
+		<category><![CDATA[policía pide coima]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/tras-coima-a-coreano-policias-de-carreteras-luciran-lema-cero-corrupcion-en-uniformes-y-patrulleros/</guid>
+
+					<description><![CDATA[<p>Como si la corrupción pudiera desaparecer con una inscripción en el uniforme, la Policía Nacional dispuso que todos los efectivos de Protección de Carreteras del país lleven una banda con el mensaje «Cero corrupción» en el brazo derecho. La medida también alcanza a las camionetas policiales, que deberán lucir el mismo lema mediante un ploteo [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/tras-coima-a-coreano-policias-de-carreteras-luciran-lema-cero-corrupcion-en-uniformes-y-patrulleros/">Tras coima a coreano, policías de Carreteras lucirán lema «Cero corrupción» en uniformes y patrulleros</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p class="wp-block-paragraph">Como si la corrupción pudiera desaparecer con una inscripción en el uniforme, la Policía Nacional dispuso que todos los efectivos de<strong> Protección de Carreteras </strong>del país lleven una banda con el mensaje <strong><em>«Cero corrupción»</em></strong> en el brazo derecho. La medida también alcanza a las camionetas policiales, que deberán lucir el mismo lema mediante un ploteo en la parte posterior de sus tolvas.</p>
+
+
+
+<p class="wp-block-paragraph">La disposición, emitida por orden superior, no deja nada al azar. No se trata de una simple recomendación: establece incluso las especificaciones técnicas para que los agentes y vehículos exhiban el mensaje anticorrupción.</p>
+
+
+
+<p class="wp-block-paragraph">En el caso de los policías, deberán portar obligatoriamente una banda verde fluorescente, <strong>similar a la que utiliza el capitán de un equipo de fútbol</strong>, en el brazo derecho, a la altura del tercio superior y por encima del codo. La cinta tendrá un ancho de entre 8 y 10 centímetros y llevará la inscripción<strong> «Cero Corrupción»</strong>, en letras mayúsculas negras, gruesas y ligeramente inclinadas, distribuidas en dos líneas.</p>
+
+
+
+<p class="wp-block-paragraph">La banda deberá estar bien ajustada y permanecer visible, sin quedar cubierta por los pliegues de la manga ni por el equipo policial. Incluso se adjuntó una ficha técnica con instrucciones para su correcta colocación. Que no haya dudas sobre cómo llevar el mensaje.</p>
+
+
+
+<figure class="wp-block-image size-full"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1" fifu-data-srcset="https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1&amp;w=75&amp;resize=75&amp;ssl=1 75w, https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1&amp;w=100&amp;resize=100&amp;ssl=1 100w, https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1&amp;w=150&amp;resize=150&amp;ssl=1 150w, https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1&amp;w=240&amp;resize=240&amp;ssl=1 240w, https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1&amp;w=320&amp;resize=320&amp;ssl=1 320w, https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1&amp;w=500&amp;resize=500&amp;ssl=1 500w, https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1&amp;w=640&amp;resize=640&amp;ssl=1 640w, https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1&amp;w=800&amp;resize=800&amp;ssl=1 800w, https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1&amp;w=1024&amp;resize=1024&amp;ssl=1 1024w, https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1&amp;w=1280&amp;resize=1280&amp;ssl=1 1280w, https://i2.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-de-la-cinta-CERO-CORRUPCION-que-los-policias-de-Carreteras-deberan-llevar-obligatoriamente-en-el-brazo-derecho-por-encima-del-codo.jpg?ssl=1&amp;w=1600&amp;resize=1600&amp;ssl=1 1600w" fifu-lazy="1"  alt="" class="wp-image-78426" /><figcaption class="wp-element-caption">Estas son las especificaciones técnicas de la cinta «CERO CORRUPCIÓN» que los policías de Carreteras deberán llevar obligatoriamente en el brazo derecho, por encima del codo.</figcaption></figure>
+
+
+
+<p class="has-large-font-size wp-block-paragraph"><strong>Patrulleros también tendrán su mensaje anticorrupción</strong></p>
+
+
+
+<p class="wp-block-paragraph">Pero la campaña no termina en los uniformes. Las camionetas de la Policía de Carreteras también deberán lucir el lema «Cero corrupción», mediante un ploteo en ambos lados de la parte posterior de la tolva.</p>
+
+
+
+<p class="wp-block-paragraph">Las especificaciones establecen que el mensaje tendrá 75 centímetros de ancho y 8.5 centímetros de alto. Debajo se colocará un recuadro negro de 57 centímetros de ancho y 5.2 centímetros de alto, con la inscripción «Llamar al 980122344», también en mayúsculas.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>¿Y quién asumirá el costo de esta implementación?</strong> Los propios efectivos policiales, faltó precisar en la disposición.</p>
+
+
+
+<p class="wp-block-paragraph">Entre ambos elementos habrá una separación vertical de un centímetro y el conjunto tendrá una altura total de 15.5 centímetros. La Policía incluso adjuntó un diseño referencial para que todas las camionetas utilicen el mismo formato.</p>
+
+
+
+<p class="wp-block-paragraph">Así, los patrulleros circularán con un mensaje contra la corrupción y un número telefónico para denunciar posibles irregularidades. La institución ha precisado hasta el último centímetro del diseño, como si el problema de los cobros ilegales pudiera resolverse con una correcta presentación gráfica.</p>
+
+
+
+<figure class="wp-block-image size-full"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1" fifu-data-srcset="https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1&amp;w=75&amp;resize=75&amp;ssl=1 75w, https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1&amp;w=100&amp;resize=100&amp;ssl=1 100w, https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1&amp;w=150&amp;resize=150&amp;ssl=1 150w, https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1&amp;w=240&amp;resize=240&amp;ssl=1 240w, https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1&amp;w=320&amp;resize=320&amp;ssl=1 320w, https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1&amp;w=500&amp;resize=500&amp;ssl=1 500w, https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1&amp;w=640&amp;resize=640&amp;ssl=1 640w, https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1&amp;w=800&amp;resize=800&amp;ssl=1 800w, https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1&amp;w=1024&amp;resize=1024&amp;ssl=1 1024w, https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1&amp;w=1280&amp;resize=1280&amp;ssl=1 1280w, https://i0.wp.com/hytimes.pe/wp-content/uploads/2026/12/Estas-son-las-especificaciones-tecnicas-del-ploteo-que-deberan-llevar-los-patrulleros-de-Carreteras-con-el-lema-CERO-CORRUPCION-y-un-numero-telefonico-para-denuncias.jpg?ssl=1&amp;w=1600&amp;resize=1600&amp;ssl=1 1600w" fifu-lazy="1"  alt="" class="wp-image-78427" /><figcaption class="wp-element-caption"><strong>Estas son las especificaciones técnicas del ploteo que deberán llevar los patrulleros de Carreteras, con el lema «CERO CORRUPCIÓN» y un número telefónico para denuncias.</strong></figcaption></figure>
+
+
+
+<p class="has-large-font-size wp-block-paragraph"><strong>El ministro revisará uniformes y patrulleros por Zoom</strong></p>
+
+
+
+<p class="wp-block-paragraph">La campaña tendrá incluso una supervisión de alto nivel. Una segunda disposición, fechada el 5 de diciembre y suscrita por el jefe encargado de la División de Protección de Carreteras, establece que el propio ministro del Interior presidirá una revista policial.</p>
+
+
+
+<p class="wp-block-paragraph">La actividad está programada para el lunes 7 de diciembre, a las 8:00 de la mañana, mediante la plataforma Zoom. Los jefes de destacamento deberán presentarse con su personal en formación, todos portando la banda «Cero corrupción» y con las camionetas debidamente ploteadas.</p>
+
+
+
+<p class="wp-block-paragraph">Las instrucciones son bastante específicas: los efectivos deberán conectarse 15 minutos antes, utilizar un equipo móvil para conseguir una mejor visualización del personal en formación e identificarse con su grado, nombres, apellidos y unidad policial.</p>
+
+
+
+<p class="wp-block-paragraph">Además, los jefes de departamento y destacamento deberán supervisar que sus subordinados estén correctamente uniformados y que los vehículos cumplan con las especificaciones del ploteo.</p>
+
+
+
+<p class="wp-block-paragraph">En otras palabras, <strong>el ministro verificará a través de una pantalla que los policías lleven sus cintas verdes y que las camionetas exhiban sus mensajes anticorrupción. </strong>Una revista virtual para comprobar que el lema esté bien puesto.</p>
+
+
+
+<p class="has-large-font-size wp-block-paragraph"><strong>¿Y la corrupción?</strong></p>
+
+
+
+<p class="wp-block-paragraph">La disposición aparece después del escándalo provocado por un ciudadano surcoreano que grabó y difundió una intervención de policías de Carreteras, durante la cual le solicitaron dinero para evitar una sanción por no contar con SOAT.</p>
+
+
+
+<p class="wp-block-paragraph">Frente a este episodio, la respuesta institucional es una campaña de distintivos: cintas verdes en los brazos, mensajes en las camionetas y una revista policial virtual para comprobar que todos exhiban el lema. Creen que la corrupción se combate con una cinta fluorescente y con un ploteo de 75 centímetros.</p>
+<p>Lea la nota original <a href="https://hytimes.pe?p=78422">aquí</a> o visita el medio <a href="https://hytimes.pe">HYTIMES.PE</a><p><p>The post <a href="https://jornada.com.pe/tras-coima-a-coreano-policias-de-carreteras-luciran-lema-cero-corrupcion-en-uniformes-y-patrulleros/">Tras coima a coreano, policías de Carreteras lucirán lema «Cero corrupción» en uniformes y patrulleros</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://jornada.com.pe/wp-content/uploads/2026/12/cero-1.jpg" medium="image"></media:content>
+	</item>
+		<item>
+		<title>¡Atención! Organizaciones cafetaleras rechazan ampliación del REINFO y alertan sobre riesgos ambiental</title>
+		<link>https://jornada.com.pe/atencion-organizaciones-cafetaleras-rechazan-ampliacion-del-reinfo-y-alertan-sobre-riesgos-ambiental/</link>
+		
+		<dc:creator><![CDATA[La Red de Medios]]></dc:creator>
+		<pubDate>Sun, 06 Dec 2026 16:32:48 +0000</pubDate>
+				<category><![CDATA[RED DE MEDIOS REGIONALES]]></category>
+		<category><![CDATA[#RadioMarañón]]></category>
+		<category><![CDATA[#UNOCAFE]]></category>
+		<category><![CDATA[comunicado]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/atencion-organizaciones-cafetaleras-rechazan-ampliacion-del-reinfo-y-alertan-sobre-riesgos-ambiental/</guid>
+
+					<description><![CDATA[<p>La Alianza del Café de Cajamarca (ACC), integrada por la Plataforma Multiactor del Café de Cajamarca, el Clúster Café de Cajamarca, la Junta Nacional del Café (JNC) – Filial Cajamarca y la Asociación Unión de Organizaciones Cafetaleras del Nororiente Peruano (UNOCafé Perú), expresó su rechazo a una nueva ampliación del Registro Integral de Formalización Minera [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/atencion-organizaciones-cafetaleras-rechazan-ampliacion-del-reinfo-y-alertan-sobre-riesgos-ambiental/">¡Atención! Organizaciones cafetaleras rechazan ampliación del REINFO y alertan sobre riesgos ambiental</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p class="wp-block-paragraph">La Alianza del Café de Cajamarca (ACC), integrada por la Plataforma Multiactor del Café de Cajamarca, el Clúster Café de Cajamarca, la Junta Nacional del Café (JNC) – Filial Cajamarca y la Asociación Unión de Organizaciones Cafetaleras del Nororiente Peruano (UNOCafé Perú), expresó su rechazo a una nueva ampliación del Registro Integral de Formalización Minera (Reinfo), al advertir que esta medida podría prolongar las actividades de la minería informal e ilegal en la región.</p>
+
+
+
+<p class="wp-block-paragraph">A través de un pronunciamiento público, las organizaciones alertaron que las fuentes de agua, especialmente en la cuenca del río Chinchipe y otras vertientes del nororiente, se encuentran en riesgo por el avance de estas actividades. Asimismo, señalaron que la contaminación y afectación de los ecosistemas amenazan los territorios de miles de familias agricultoras y cafetaleras.</p>
+
+
+
+<figure class="wp-block-image size-full"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1" fifu-data-srcset="https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1&amp;w=75&amp;resize=75&amp;ssl=1 75w, https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1&amp;w=100&amp;resize=100&amp;ssl=1 100w, https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1&amp;w=150&amp;resize=150&amp;ssl=1 150w, https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1&amp;w=240&amp;resize=240&amp;ssl=1 240w, https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1&amp;w=320&amp;resize=320&amp;ssl=1 320w, https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1&amp;w=500&amp;resize=500&amp;ssl=1 500w, https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1&amp;w=640&amp;resize=640&amp;ssl=1 640w, https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1&amp;w=800&amp;resize=800&amp;ssl=1 800w, https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1&amp;w=1024&amp;resize=1024&amp;ssl=1 1024w, https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1&amp;w=1280&amp;resize=1280&amp;ssl=1 1280w, https://i0.wp.com/radiomaranon.org.pe/wp-content/uploads/2026/12/UNOCAFE.jpg-1.jpeg?ssl=1&amp;w=1600&amp;resize=1600&amp;ssl=1 1600w" fifu-lazy="1"  alt="" class="wp-image-37473" /></figure>
+
+
+
+<p class="wp-block-paragraph">El gremio también exigió a los representantes de Cajamarca en el Congreso defender los intereses de la población y transparentar sus posiciones y votaciones frente a cualquier iniciativa que busque ampliar el REINFO. Además, demandó una política efectiva de formalización minera, fiscalización y protección ambiental, al considerar que la minería informal e ilegal pone en riesgo la competitividad del café cajamarquino en los mercados internacionales.</p>
+
+
+
+<p class="wp-block-paragraph">La Alianza del Café de Cajamarca, que representa a cerca de 12 mil familias productoras agrupadas en 28 organizaciones, advirtió que está en juego el futuro de la caficultura regional. Por ello, exhortó al Congreso y al Ejecutivo a priorizar la protección de las fuentes de agua, los recursos naturales y las actividades productivas sostenibles del nororiente peruano.</p>
+
+
+
+<p class="wp-block-paragraph"><em>Redacción: Pamela Valderrama</em></p>
+<p>Lea la nota original <a href="https://radiomaranon.org.pe?p=37471">aquí</a> o visita el medio <a href="https://radiomaranon.org.pe">::Radio Marañón::</a><p><p>The post <a href="https://jornada.com.pe/atencion-organizaciones-cafetaleras-rechazan-ampliacion-del-reinfo-y-alertan-sobre-riesgos-ambiental/">¡Atención! Organizaciones cafetaleras rechazan ampliación del REINFO y alertan sobre riesgos ambiental</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://jornada.com.pe/wp-content/uploads/2026/12/Copia-de-POST-50-ANOS-2026-12-05T123912.853.png" medium="image"></media:content>
+	</item>
+		<item>
+		<title>JNE recoge portadas impresas de un candidato cerca de local de votación en Puno</title>
+		<link>https://jornada.com.pe/jne-recoge-portadas-impresas-de-un-candidato-cerca-de-local-de-votacion-en-puno/</link>
+		
+		<dc:creator><![CDATA[La Red de Medios]]></dc:creator>
+		<pubDate>Sun, 06 Dec 2026 16:27:32 +0000</pubDate>
+				<category><![CDATA[RED DE MEDIOS REGIONALES]]></category>
+		<category><![CDATA[Elecciones Puno 2026]]></category>
+		<category><![CDATA[JNE Puno]]></category>
+		<category><![CDATA[Noticias Puno Perú]]></category>
+		<category><![CDATA[portadas impresas]]></category>
+		<category><![CDATA[San Ignacio de Loyola]]></category>
+		<category><![CDATA[segunda vuelta regional]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/jne-recoge-portadas-impresas-de-un-candidato-cerca-de-local-de-votacion-en-puno/</guid>
+
+					<description><![CDATA[<p>El Jurado Nacional de Elecciones (JNE) recogió portadas impresas de un candidato que estaban alrededor de la Institución Educativa Privada San Ignacio de Loyola, en Puno, tras el reporte de material en la avenida 4 de Noviembre. El JNE informó que vigila la zona porque en la elección anterior fue donde se registró la mayor [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/jne-recoge-portadas-impresas-de-un-candidato-cerca-de-local-de-votacion-en-puno/">JNE recoge portadas impresas de un candidato cerca de local de votación en Puno</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p>El Jurado Nacional de Elecciones (JNE) <strong>recogió portadas impresas</strong> de un candidato que estaban alrededor de la Institución Educativa Privada San Ignacio de Loyola, en Puno, tras el reporte de material en la avenida 4 de Noviembre.</p>
+<p>El JNE informó que vigila la zona porque en la elección anterior fue donde se registró la <strong>mayor distribución</strong> de este tipo de material, por lo que su personal retira las impresiones de manera constante.</p>
+<p>Las portadas recogidas estaban aproximadamente a <strong>siete cuadras</strong> antes del local de votación, pero el JNE confirmó que aún hay más impresiones, aunque a mayor distancia del local.</p>
+<h3><strong>¿Qué hará el JNE con las impresiones restantes?</strong></h3>
+<p>El JNE señaló que su personal debe permanecer <strong>dentro de los locales</strong> durante sus funciones, pero se mantiene atento a este tipo de reportes y denuncias en la vía pública.</p>
+<p>La institución educativa registra 5 400 electores distribuidos en 18 mesas de sufragio, es decir, <strong>300 electores por mesa</strong>, y es uno de los locales con mayor número de mesas en la zona.</p>
+<p>Hasta el cierre de esta nota, el JNE continúa atento a <strong>nuevos reportes o denuncias</strong> sobre material en la zona, mientras los electores acuden a votar en el local.</p>
+<p>Lea la nota original <a href="https://pachamamaradio.org?p=199299">aquí</a> o visita el medio <a href="https://pachamamaradio.org">Pachamama Radio</a></p>
+<p><p>The post <a href="https://jornada.com.pe/jne-recoge-portadas-impresas-de-un-candidato-cerca-de-local-de-votacion-en-puno/">JNE recoge portadas impresas de un candidato cerca de local de votación en Puno</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://jornada.com.pe/wp-content/uploads/2026/12/JNE-recoge-portadas-impresas-de-un-candidato-DF.jpg" medium="image"></media:content>
+	</item>
+	</channel>
+</rss>
