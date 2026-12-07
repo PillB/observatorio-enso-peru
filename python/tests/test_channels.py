@@ -1928,7 +1928,15 @@ def test_the_pr_and_the_publishing_run_check_the_browser_in_the_same_environment
     imagen de Playwright y la publicación las repitió en el runner de Ubuntu, con otra letra del sistema; tres pruebas
     de diseño detuvieron la publicación tres días. Los dos flujos llaman al mismo guion, ninguno instala navegadores
     por su cuenta, y el guion asegura la letra ancha que necesitan las pruebas de tests/test_letras_anchas.py."""
-    assert _args_navegador("ci.yml") == _args_navegador("observatory.yml") == "-m browser --site-dir=../public"
+    base = "-m browser --site-dir=../public"
+    assert _args_navegador("observatory.yml") == base
+    # El PR parte la suite en dos trabajos (recorridos y accesibilidad) y pide diagnóstico por prueba: lo que agrega
+    # solo elige pruebas o informa, nunca cambia el entorno (ni navegadores, ni imagen, ni letras).
+    pr = _args_navegador("ci.yml")
+    assert pr.startswith(base), pr
+    extra = [t for t in pr[len(base):].split() if t != "\\"]
+    assert set(extra) <= {"-vv", "--durations=30", "-o", "faulthandler_timeout=120",
+                          "--junitxml=test-results/browser.xml", '"${selection[@]}"'}, extra
     guion = obs.REPO / GUION_NAVEGADOR
     texto = guion.read_text(encoding="utf-8")
     assert "mcr.microsoft.com/playwright/python:v$pw-noble" in texto and "fonts-dejavu-core" in texto

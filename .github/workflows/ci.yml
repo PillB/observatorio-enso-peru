@@ -155,7 +155,7 @@ jobs:
             accessibility) selection=(tests/test_accesibilidad_axe.py) ;;
             *) echo "::error::Unknown browser suite: $SUITE"; exit 1 ;;
           esac
-          scripts/ci/browser-checks.sh -vv -m browser --site-dir=../public --durations=30 -o faulthandler_timeout=120 \
+          scripts/ci/browser-checks.sh -m browser --site-dir=../public -vv --durations=30 -o faulthandler_timeout=120 \
             --junitxml=test-results/browser.xml "${selection[@]}"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
