@@ -25,6 +25,7 @@ import functools
 import http.server
 import importlib.util
 import json
+import re
 import threading
 from pathlib import Path
 
@@ -196,5 +197,84 @@ def test_cls_en_celular_lento(browser, site, route):
         assert cls <= 0.1, (f"#/{route}: CLS {cls:.3f} > 0,1 (umbral «bueno» de web.dev). Desplazamientos "
                             f"[ms, valor, elementos movidos]: {shifts}. Reserve el alto de lo que llega tarde o "
                             "insértelo con la cabecera (evento view:painted).")
+    finally:
+        ctx.close()
+
+
+# --- Con avisos -----------------------------------------------------------------------------------------------------
+# La publicación del sitio de prueba no tiene avisos vigentes (todo verde), así que las 98 pasadas de arriba no veían
+# los cuadros rojos, los «sin nivel», los «próx.» ni las filas de la línea de tiempo del mapa: el 7 de diciembre la
+# corrida que publica los encontró con los datos del día (corrida 47892078804, 9 fallas) y detuvo la publicación.
+# Aquí se sirve el boletín y el canal de avisos de la fixture del 10 de noviembre, corridos en el tiempo para que
+# caigan alrededor de ahora, con un departamento rojo y uno amarillo que solo se esperan (próximos).
+
+BOL_FIX = Path(__file__).parent / "fixtures" / "boletin"
+ISO = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$")
+
+
+def _shift(o, delta):
+    """Corre ``delta`` cada fecha y hora ISO del documento (con zona: las que la fixture escribe así)."""
+    from datetime import datetime
+
+    if isinstance(o, dict):
+        return {k: _shift(v, delta) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_shift(v, delta) for v in o]
+    if isinstance(o, str) and ISO.match(o):
+        return (datetime.fromisoformat(o.replace("Z", "+00:00")) + delta).isoformat()
+    return o
+
+
+def _con_avisos(root: Path) -> tuple[str, str]:
+    from datetime import datetime, timedelta, timezone
+
+    from enso import boletin as B
+
+    rd = lambda n: json.loads((BOL_FIX / n).read_text(encoding="utf-8"))  # noqa: E731
+    cut = datetime(2026, 11, 10, 15, 31, 50, tzinfo=timezone.utc)
+    off = rd("oficial-2026-11-10.json")
+    feed = rd("feed-alertas-2026-11-10.json")
+    delta = datetime.now(timezone.utc) - cut
+    doc = _shift(B.build(feed, off["official"], rd("escenario-distritos-2026-11-10.json"), cut, None, off["freshness"]), delta)
+    soon = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+    for rank in (3, 1):  # un rojo y un amarillo que solo se esperan: los cuadros «próx.» y el rayado
+        seg = next(s for s in doc["segments"] if s["rank"] == rank and s["now"])
+        seg.update(now=False, since=soon)
+    site_feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
+    alertas = _shift(next(g for g in feed["groups"] if g["id"] == "alertas"), delta)
+    site_feed["groups"] = [alertas if g["id"] == "alertas" else g for g in site_feed["groups"]]
+    pub = json.loads((root / "data" / "dashboard.json").read_text(encoding="utf-8"))["publicationId"]
+    doc["publicationId"] = site_feed["publicationId"] = pub
+    return json.dumps(doc, ensure_ascii=False), json.dumps(site_feed, ensure_ascii=False)
+
+
+@pytest.fixture(scope="module")
+def avisos(site, request):
+    return _con_avisos(Path(request.config.getoption("--site-dir")).resolve())
+
+
+AVISO_CASES = [("boletin", "enso-vista-boletin", v, scheme, w) for v in ("mapa", "mosaico", "ficha")
+               for scheme in ("light", "dark") for w in (390, 1280)] + \
+              [("noticias", "enso-mapa-version", v, scheme, w) for v in ("A", "B", "C", "D")
+               for (scheme, w) in (("light", 390), ("dark", 1280))]
+
+
+@pytest.mark.parametrize("case", AVISO_CASES, ids=[f"{r}-{v}-{s}-{w}" for (r, _, v, s, w) in AVISO_CASES])
+def test_axe_con_avisos(browser, site, avisos, case):
+    """Las mismas reglas con avisos rojos, naranjas, amarillos, sin nivel y próximos, como un día de alerta."""
+    route, key, v, scheme, width = case
+    bol, feed = avisos
+    ctx = browser.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme, locale="es-PE",
+                              reduced_motion="reduce")
+    ctx.add_init_script(_pin({**BASE, key: v}))
+    ctx.route("**/data/boletin.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=bol))
+    ctx.route("**/data/feed.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=feed))
+    try:
+        page = ctx.new_page()
+        _load(page, site, route)
+        n = page.evaluate("document.querySelectorAll('.bol-tile.d-r3, .bol-dep.d-r3, .tl-row, .amap-shape, .amap-svg .d-r3, .amap-svg .s-r3, .rank-row').length")
+        assert n, f"{route} {key}={v}: no se pintó ningún aviso; la prueba no estaría midiendo nada"
+        vs = _violations(page, _axe_source())
+        assert not vs, _report(f"{route}-{key}={v}-{scheme}-{width} con avisos", vs)
     finally:
         ctx.close()

@@ -471,10 +471,12 @@ function timeline(alerts, f, now) {
     if (mid.getTime() >= t0 && mid.getTime() <= t1) days.push(mid.getTime());
   }
   const shown = rows.slice(0, 14);
+  // El nombre accesible empieza por lo que se ve en la fila (departamentos e institución), WCAG 2.5.3.
+  const tlWhere = (a) => (a.deps.length ? a.deps.slice(0, 2).map((d) => DEP_NAMES[d]).join(', ') + (a.deps.length > 2 ? ` +${a.deps.length - 2}` : '') : 'Sin departamento');
   return html`<div class="amap-tl" role="group" aria-label="Avisos entre ayer y los próximos cuatro días">
     <div class="tl-axis" aria-hidden="true">${days.map((d) => html`<span style="left:${pos(d)}%">${fmtDay.format(new Date(d + 12 * H))}</span>`)}<span class="tl-now" style="left:${pos(now)}%">ahora</span></div>
-    <ol class="tl-rows">${shown.length ? shown.map(({ a, a0, a1 }) => html`<li><button type="button" title="${a.title}" class="tl-row${f.dep && a.deps.includes(f.dep) ? ' on' : ''}" data-dep="${a.deps[0] || ''}" data-id="${a.id}" aria-label="${a.title}. ${a.inst}. ${phaseText(a)}">
-      <span class="tl-lbl">${a.deps.length ? a.deps.slice(0, 2).map((d) => DEP_NAMES[d]).join(', ') + (a.deps.length > 2 ? ` +${a.deps.length - 2}` : '') : 'Sin departamento'}<small>${a.inst}</small></span>
+    <ol class="tl-rows">${shown.length ? shown.map(({ a, a0, a1 }) => html`<li><button type="button" title="${a.title}" class="tl-row${f.dep && a.deps.includes(f.dep) ? ' on' : ''}" data-dep="${a.deps[0] || ''}" data-id="${a.id}" aria-label="${tlWhere(a)} ${a.inst}: ${a.title}. ${phaseText(a)}">
+      <span class="tl-lbl">${tlWhere(a)} <small>${a.inst}</small></span>
       <span class="tl-track"><span class="tl-bar b-${rankOf(a) ? `r${rankOf(a)}` : 'un'}${a.phase === 'vencida' ? ' past' : ''}${a.kind !== 'pronostico' && !a.valid ? ' state' : ''}" style="left:${pos(a0)}%;width:${Math.max(1.2, pos(a1) - pos(a0))}%"></span><span class="tl-nowline" style="left:${pos(now)}%"></span></span></button></li>`)
       : html`<li class="muted small">Ningún aviso con vigencia entre ayer y los próximos cuatro días con este filtro.</li>`}</ol>
     ${rows.length > shown.length ? html`<p class="muted small">y ${rows.length - shown.length} avisos más; use los filtros para verlos.</p>` : ''}</div>`;
