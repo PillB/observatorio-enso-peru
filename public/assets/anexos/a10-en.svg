@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1771.5" role="img" aria-labelledby="a10-t a10-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1771.5" role="group" aria-labelledby="a10-t a10-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
   <title id="a10-t">Annex A10 · Monitoring, alerts and maintenance</title>
   <desc id="a10-d">Run report, collectors&#x27; heartbeats, issues by fingerprint, watchdogs, email, keeping scheduled workflows alive and the development tools.</desc>
   <style>

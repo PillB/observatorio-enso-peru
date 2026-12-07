@@ -528,7 +528,7 @@ export function riskView(ctx) {
   const svg = `${svgOpen(vb, label)}<g>${paths}</g>${outline(D)}${blockLayer}${s.area ? H.selRing(H.areaShape(D, s.area)) : ''}</svg>`;
   const count = (x, y) => [...cells.values()].filter((c) => c.x === x && c.y === y).length;
   const grid = html`<div class="hz-bv" role="group" aria-label="Leyenda bivariada: toque una casilla para resaltar sus distritos">
-    <div class="hz-bv-grid">${[2, 1, 0].map((y) => [0, 1, 2].map((x) => html`<button type="button" class="hz-bv-c hz-b${x}${y}${s.celda === `${x}${y}` ? ' on' : ''}" data-celda="${x}${y}" aria-pressed="${String(s.celda === `${x}${y}`)}" aria-label="Frecuencia de daños ${xl[x]}, pobreza ${yl[y]}: ${count(x, y)} distritos">${count(x, y)}</button>`))}</div>
+    <div class="hz-bv-grid">${[2, 1, 0].map((y) => [0, 1, 2].map((x) => html`<button type="button" class="hz-bv-c hz-b${x}${y}${s.celda === `${x}${y}` ? ' on' : ''}" data-celda="${x}${y}" aria-pressed="${String(s.celda === `${x}${y}`)}" aria-label="Frecuencia de daños ${xl[x]}, pobreza ${yl[y]}: ${count(x, y)} distritos"><span>${count(x, y)}</span></button>`))}</div>
     <span class="hz-bv-y">Pobreza →</span><span class="hz-bv-x">Años con daños →</span></div>`;
   const legend = html`<div class="hz-legend hz-legend-bv"><span class="hz-legend-t">Daños frecuentes y pobreza, por distrito (terciles)</span>${grid}
     <p class="muted small">Años con daños: bajo hasta ${pctTxt(bx[0])}, medio hasta ${pctTxt(bx[1])} de los años de DesInventar (1970-2015). Pobreza monetaria (INEI): baja hasta ${F.fmtNumber(by[0], 0)} %, media hasta ${F.fmtNumber(by[1], 0)} %. Gris: sin uno de los dos datos.</p>

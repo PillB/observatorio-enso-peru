@@ -1275,3 +1275,7 @@ disponible», nunca como vigente.
 - `test_browser.py`: recorridos en Chromium a 320, 390, 820 y 1366 px
   (errores, desbordes, paridad de valores, teclado, tema, tutorial, mapa,
   descargas, publicación mezclada y caída de datos).
+- `test_accesibilidad_axe.py`: axe-core (WCAG 2.2 A y AA) en las 13 vistas,
+  en claro y oscuro, a 390 y 1280 px y con cada versión de las vistas que
+  sortea el sitio (98 casos, ninguna violación admitida); y el CLS de cuatro
+  vistas en un celular lento emulado (≤ 0,1, el umbral «bueno» de web.dev).

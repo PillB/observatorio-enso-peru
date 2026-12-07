@@ -777,7 +777,9 @@ def _legend(entries: list[tuple[str, str, str, str, str]], x: float, y: float, w
 
 
 def _svg(prefix: str, width: float, height: float, title: str, desc: str, body: list[str]) -> str:
-    head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_n(width)} {_n(height)}" role="img" '
+    # Con enlaces dentro, «img» los esconde de la tecnología asistiva (WCAG 4.1.2, axe nested-interactive): «group».
+    role = "group" if any("<a " in line for line in body) else "img"
+    head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_n(width)} {_n(height)}" role="{role}" '
             f'aria-labelledby="{prefix}-t {prefix}-d" font-family="system-ui, -apple-system, \'Segoe UI\', Roboto, Arial, sans-serif">')
     return "\n".join([
         head,

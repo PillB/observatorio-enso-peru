@@ -89,6 +89,7 @@ export class Tour {
       // En el mismo cuadro del cambio de tamaño (antes de pintarse) la ventana ya va a una posición válida.
       if (this.ui) this.layout(true);
       clearTimeout(this.resizeT); this.resizeT = setTimeout(() => this.replan(), 200); };
+    document.addEventListener('view:painted', () => this.decorate());
     document.addEventListener('view:ready', () => this.decorate());
   }
 
@@ -109,7 +110,7 @@ export class Tour {
     b.type = 'button';
     b.className = 'btn ghost tab-tour';
     b.innerHTML = `${ICON.play || ''}<span>Cómo se usa esta pestaña</span>`;
-    b.setAttribute('aria-label', `Recorrido guiado: ${t.title} (${t.steps.length} pasos)`);
+    b.setAttribute('aria-label', `Cómo se usa esta pestaña: recorrido guiado de ${t.title} (${t.steps.length} pasos)`);
     b.addEventListener('click', () => this.start(t.id));
     head.append(b);
   }

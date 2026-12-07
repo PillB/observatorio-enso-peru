@@ -505,7 +505,7 @@ VIEWS.costero = {
       ${freshnessPanel('costero')}
       <div class="grid g2">
         <div data-tour-id="coastal-status">${statusCard('enfen')}
-          ${e?.summary ? html`<div class="card"><h3>Resumen del comunicado</h3><p>${e.summary}</p><p class="muted small">Texto del comunicado oficial N° ${e.number} de ENFEN.</p></div>` : ''}
+          ${e?.summary ? html`<div class="card"><h2 class="h3">Resumen del comunicado</h2><p>${e.summary}</p><p class="muted small">Texto del comunicado oficial N° ${e.number} de ENFEN.</p></div>` : ''}
         </div>
         <div class="card">
           <h3>Evento en curso</h3>
@@ -551,7 +551,7 @@ VIEWS.pacifico = {
       ${freshnessPanel('pacifico')}
       <div class="grid g2">
         <div data-tour-id="basin-status">${statusCard('noaa')}</div>
-        ${n?.synopsis ? html`<div class="card"><h3>Síntesis de NOAA</h3><blockquote lang="en">${n.synopsis}</blockquote><p class="muted small">Texto original de la discusión diagnóstica de NOAA/CPC del ${F.fmtDate(n.issued)} (en inglés).</p></div>` : ''}
+        ${n?.synopsis ? html`<div class="card"><h2 class="h3">Síntesis de NOAA</h2><blockquote lang="en">${n.synopsis}</blockquote><p class="muted small">Texto original de la discusión diagnóstica de NOAA/CPC del ${F.fmtDate(n.issued)} (en inglés).</p></div>` : ''}
       </div>
       ${chartCard('ch-roni', { title: 'RONI y ONI', tour: 'basin-roni', range: '15', desc: 'Trimestres móviles. Umbral de El Niño: +0,5 °C; de La Niña: −0,5 °C. Desde febrero de 2026 el RONI es el índice oficial de NOAA.', foot: 'Fuente: NOAA/CPC. RONI: Niño 3.4 menos el promedio tropical (20°N–20°S), reescalado; base 1991–2020. ONI: bases de 30 años actualizadas cada 5 años.' })}
       ${chartCard('ch-regions', { title: 'Regiones Niño (mensual)', tour: 'basin-regions', range: '5', desc: 'Anomalía mensual de TSM por región (NOAA OISST v2.1, base 1991–2020).' })}
@@ -990,7 +990,7 @@ VIEWS.noticias = {
         <p class="small" data-tour-id="news-team-csv">${raw(ICON.download)} <strong>Descargar</strong>: <a href="${DATA}news/eventos-noticias.csv" download>las noticias en el esquema del tablero del equipo de prevención (CSV)</a>, una fila por nota y lugar, con las 13 columnas Date, DangerType, Ubicacion, Distrito, Provincia, Departamento, Descripción, DuraciónEvento, Ubigeo, TipoEvento, Fuente, Latitud y Longitud; se actualiza cada día. Los desastres pasados, completos o filtrados, con las mismas columnas: <a href="#/memoria">Memoria de desastres</a>. Más archivos, abajo en «Descargas».</p></div>
       ${freshnessPanel('noticias')}
       <div id="alert-map" class="amap-slot"></div>
-      <div class="seg" role="tablist" aria-label="Tipo de novedades" data-tour-id="news-tabs">${NEWS_TABS.map(([k, l]) => html`<button type="button" role="tab" data-tab="${k}" aria-selected="${String(k === cur)}" aria-pressed="${String(k === cur)}">${l}</button>`)}</div>
+      <div class="seg" role="tablist" aria-label="Tipo de novedades" data-tour-id="news-tabs">${NEWS_TABS.map(([k, l]) => html`<button type="button" role="tab" data-tab="${k}" aria-selected="${String(k === cur)}">${l}</button>`)}</div>
       <p id="news-live" class="visually-hidden" aria-live="polite"></p>
       <div id="news-body" class="news-body"><div class="skeleton"></div></div>
       <section class="card" aria-labelledby="nd-h" data-tour-id="news-downloads"><h2 id="nd-h">Descargas y estado de los feeds</h2>
@@ -1025,7 +1025,7 @@ VIEWS.noticias = {
       cur = p;
       map?.update();
       const { tab } = p;
-      $$('[data-tab]').forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); });
+      $$('[data-tab]').forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); });
       if (tab === 'oficial') {
         const f = AM.readFilter(p);
         const group = (g) => {
@@ -1140,6 +1140,9 @@ async function render() {
   if (!S.dash) return;
   main.innerHTML = String(view.render());
   viewReady(); // la versión B pliega antes de que lleguen los gráficos: sin salto de la página
+  // La cabecera ya está: lo que se le agrega (el botón del recorrido) entra ahora y no cuando llegan los datos de la
+  // vista, segundos después, empujando todo hacia abajo (CLS 0,14 en Mapa y 0,24 en Noticias en un celular lento).
+  document.dispatchEvent(new CustomEvent('view:painted', { detail: name }));
   document.title = `${view.title} · ${SITE.name}`;
   if (S.navigated) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   S.navigated = true;
@@ -1234,8 +1237,9 @@ async function boot() {
   document.addEventListener('visibilitychange', checkPublication);
   setInterval(checkPublication, CHECK_MS);
   window.addEventListener('hashchange', render);
-  await render();
+  // Antes de la primera vista, para que su botón entre con la cabecera (view:painted).
   const tour = new Tour({ getData: () => S.dash, navigate: (r) => { if (location.hash !== r) location.hash = r; } });
+  await render();
   $('#help-btn').addEventListener('click', () => tour.openMenu());
   tour.maybeResume();
   tour.decorate();
