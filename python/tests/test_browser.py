@@ -1296,7 +1296,7 @@ def bol(site):
     return _boletin_doc(site[1])
 
 
-def _bol_page(browser, site, doc, *, variant="mapa", wide=False, **ctx_kw):
+def _bol_page(browser, site, doc, *, variant="mapa", wide=False, site_version=None, **ctx_kw):
     base, _ = site
     ctx = browser.new_context(**{"viewport": {"width": 1280, "height": 900}, "locale": "es-PE", **ctx_kw})
     if wide:  # las letras del runner de la corrida diaria (DejaVu Sans) son más anchas que las de aquí
@@ -1309,7 +1309,7 @@ def _bol_page(browser, site, doc, *, variant="mapa", wide=False, **ctx_kw):
     pg.on("console", lambda m: pg.errors.append(m.text) if m.type == "error" else None)
     body = json.dumps(doc, ensure_ascii=False)
     pg.route("**/data/boletin.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=body))
-    go(pg, base, "boletin")
+    go(pg, base, "boletin" + (f"?sitio={site_version}" if site_version else ""))
     expect(pg.locator("#bol-sheet")).to_be_visible(timeout=15000)
     return ctx, pg
 
@@ -1398,14 +1398,25 @@ def test_boletin_fits_phones_in_both_themes(site, browser, bol, w, scheme):
     ctx.close()
 
 
+@pytest.mark.parametrize("site_version", ["A", "B"])
 @pytest.mark.parametrize("variant", ["mapa", "mosaico", "ficha"])
-def test_boletin_each_form_prints_on_one_a4_page(site, browser, bol, variant):
-    ctx, pg = _bol_page(browser, site, bol, variant=variant, wide=True)
-    expect(pg.locator("#bol-sheet")).to_have_attribute("data-form", variant)
-    pdf = pg.pdf(format="A4", print_background=True)
-    assert len(re.findall(rb"/Type\s*/Page[^s]", pdf)) == 1, f"{variant}: más de una hoja"
-    assert not pg.errors, pg.errors
-    ctx.close()
+def test_boletin_each_form_prints_on_one_a4_page(site, browser, bol, variant, site_version):
+    ctx, pg = _bol_page(browser, site, bol, variant=variant, wide=True, site_version=site_version)
+    try:
+        expect(pg.locator("html")).to_have_attribute("data-sitio", site_version)
+        expect(pg.locator("#bol-sheet")).to_have_attribute("data-form", variant)
+        if variant in ("mosaico", "ficha"):
+            expect(pg.locator("#bol-sheet .bol-tile")).to_have_count(25)
+        pdf = pg.pdf(format="A4", print_background=True)
+        pages = len(re.findall(rb"/Type\s*/Page[^s]", pdf))
+        if pages != 1:
+            out = Path("test-results")
+            out.mkdir(exist_ok=True)
+            (out / f"boletin-{site_version}-{variant}.pdf").write_bytes(pdf)
+        assert pages == 1, f"{site_version}/{variant}: {pages} hojas, se esperaba una"
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
 
 
 def test_boletin_impact_sheet_reads_in_thirty_seconds(site, browser, bol):
@@ -1664,6 +1675,29 @@ def test_grouped_version_keeps_its_menus_unmasked_and_the_section_tab_visible(si
         expect(pg.locator(".nav-menu:not([hidden])")).to_have_count(1)
         assert not pg.evaluate("document.getElementById('nav').classList.contains('more-right')")
         assert not pg.evaluate("document.getElementById('nav').classList.contains('more-left')")
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("width", [320, 390, 560])
+def test_grouped_mobile_menu_does_not_cover_assistant(site, browser, width):
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": width, "height": 844}, locale="es-PE",
+                              is_mobile=True, has_touch=True)
+    ctx.add_init_script(f"addEventListener('DOMContentLoaded', () => document.head.append(Object.assign("
+                        f"document.createElement('style'), {{textContent: {json.dumps(WIDE_TEXT)}}})));")
+    pg = ctx.new_page()
+    try:
+        for route in ("boletin", "zona"):
+            for group in ("inicio", "nino", "lugares", "datos"):
+                go(pg, base, f"{route}?sitio=B")
+                expect(pg.locator("html")).to_have_attribute("data-sitio", "B")
+                pg.locator(f'#nav [data-group="{group}"] .nav-gbtn').click()
+                expect(pg.locator("#nav .nav-menu:not([hidden])")).to_have_count(1)
+                # Clic real, sin force ni dispatch_event: comprueba hit-testing y el cambio de ruta.
+                pg.locator('#nav a[data-route="asistente"]').click(timeout=4000)
+                expect(pg.locator('#nav a[data-route="asistente"]')).to_have_attribute("aria-current", "page")
+                expect(pg.locator("#nav .nav-menu:not([hidden])")).to_have_count(0)
     finally:
         ctx.close()
 

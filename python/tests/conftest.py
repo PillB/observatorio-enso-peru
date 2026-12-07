@@ -80,3 +80,45 @@ def browser(playwright):
     yield b
     b.close()
 
+
+# Letras anchas: Chromium con DejaVu Sans como única letra del sistema (RCA de la corrida 47033467026). Con
+# ``system-ui`` al frente de la pila de letras, el sitio se ve con la letra que tenga cada máquina: en el runner de
+# Ubuntu era DejaVu Sans, más ancha que la de la imagen de Playwright, y el PR #153 pasó en una y falló en la otra.
+
+DEJAVU = "DejaVuSans.ttf"
+
+
+def _carpeta_dejavu():
+    import shutil
+    import subprocess
+
+    if shutil.which("fc-match"):
+        r = subprocess.run(["fc-match", "-f", "%{file}", "DejaVu Sans"], capture_output=True, text=True, check=False)
+        if r.stdout.endswith(DEJAVU):
+            return Path(r.stdout).parent
+    for d in ("/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu", "/usr/share/fonts/TTF"):
+        if (Path(d) / DEJAVU).exists():
+            return Path(d)
+    return None
+
+
+@pytest.fixture(scope="session")
+def browser_letras_anchas(playwright, tmp_path_factory):
+    """Chromium que solo ve DejaVu Sans. Falla (no se omite) si la letra no está: sin ella, esta prueba no
+    probaría nada y la corrida diaria volvería a ser la primera en ver una letra ancha."""
+    import os
+
+    carpeta = _carpeta_dejavu()
+    if carpeta is None:
+        pytest.fail("No está DejaVu Sans (fonts-dejavu-core): las pruebas de letras anchas no pueden correr. "
+                    "En CI la instala scripts/ci/browser-checks.sh; en otra máquina: apt-get install fonts-dejavu-core.")
+    tmp = tmp_path_factory.mktemp("letras")
+    conf = tmp / "fonts.conf"
+    conf.write_text(f'<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>'
+                    f"<dir>{carpeta}</dir><cachedir>{tmp / 'cache'}</cachedir></fontconfig>\n", encoding="utf-8")
+    env = {**os.environ, "FONTCONFIG_FILE": str(conf)}
+    exe = os.environ.get("PW_CHROMIUM")
+    b = playwright.chromium.launch(executable_path=exe, env=env) if exe else playwright.chromium.launch(env=env)
+    yield b
+    b.close()
+

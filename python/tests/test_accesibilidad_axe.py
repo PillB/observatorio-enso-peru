@@ -79,7 +79,9 @@ def _pin(pins: dict[str, str]) -> str:
     """Script de inicio que fija la versión de cada experimento (mismo formato que ab.js guarda)."""
     body = json.dumps({k: {"v": v, "chosen": True, "at": "2000-01-01"} for k, v in pins.items()})
     return (f"(() => {{ const p = {body}; for (const [k, v] of Object.entries(p)) localStorage.setItem(k, JSON.stringify(v)); "
-            "window.__ready = false; document.addEventListener('view:ready', () => { window.__ready = true; }); })();")
+            "window.__ready = false; document.addEventListener('view:ready', () => { window.__ready = true; }); "
+            "window.__lastMut = performance.now(); addEventListener('DOMContentLoaded', () => new MutationObserver(() => "
+            "{ window.__lastMut = performance.now(); }).observe(document.body, {childList: true, subtree: true, attributes: true})); })();")
 
 
 def _wait_ready(page, timeout_ms: int) -> None:
@@ -96,6 +98,18 @@ def _load(page, base: str, route: str) -> None:
     page.goto(f"{base}#/{route}")
     _wait_ready(page, 30000)
     page.wait_for_load_state("networkidle")
+    _wait_settled(page)
+
+
+def _wait_settled(page, quiet_ms: int = 500, max_ms: int = 8000) -> None:
+    """Espera a que la página deje de cambiar (500 ms sin mutaciones del DOM, hasta 8 s). Algunas secciones llegan
+    después de «view:ready» (la validación de la memoria, que se calcula aparte) y el repaso de la vista (sitio.js
+    compact: guías, tablas que se desplazan) corre 80 ms después de ellas: medir antes es medir una página a medio
+    pintar. Una página que nunca se aquieta se mide igual a los 8 s."""
+    for _ in range(max_ms // 100):
+        if page.evaluate(f"performance.now() - window.__lastMut > {quiet_ms}"):
+            return
+        page.wait_for_timeout(100)
 
 
 # Única excepción, y solo de «target-size» (WCAG 2.5.8): en la versión B, una sección plegada termina en un botón
