@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-07T02:01:46+00:00",
+ "at": "2026-12-08T02:01:52+00:00",
  "result": "ok",
- "reachable": "50/58",
+ "reachable": "52/59",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -13,17 +13,11 @@
   "bnp": "1/1",
   "contraloria": "1/1",
   "midagri": "1/1",
-  "unsa": "0/1",
   "enfen-docs": "2/9",
-  "imarpe-repo": "19/19",
+  "imarpe-repo": "21/21",
   "enlaces": "3/3"
  },
  "failures": [
-  {
-   "url": "https://repositorio.unsa.edu.pe/",
-   "class": "tls",
-   "error": "robots.txt sin respuesta (tls): no se pide nada a este servidor"
-  },
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/21-2026.pdf",
    "status": 200,
@@ -78,14 +72,16 @@
  },
  "registry": {
   "origin": "github",
-  "generated_at": "2026-11-30T22:45:12+00:00",
+  "generated_at": "2026-12-07T23:00:19+00:00",
   "sources": 220,
-  "peru_server": 18
+  "peru_server": 14
  },
  "probes": {
   "dns": 5,
   "empty": 1,
-  "http-403": 2
+  "http-403": 2,
+  "http-5xx": 1,
+  "ok": 1
  },
- "carried": 2
+ "carried": 1
 }
