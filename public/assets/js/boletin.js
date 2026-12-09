@@ -111,7 +111,7 @@ function tileMap(segs, sel, now, small = false) {
     const s = by[code];
     if (!s) return '';
     const soon = s.rank >= 0 && !s.now;
-    return html`<button type="button" class="bol-tile d-${LV[s.rank]}${soon ? ' soon' : ''}${segExpired(s, now) ? ' gone' : ''}${sel === code ? ' sel' : ''}" style="grid-row:${r + 1};grid-column:${c + 1}" data-dep="${code}" data-r="${r}" data-c="${c}" tabindex="${code === focus ? '0' : '-1'}" aria-pressed="${String(sel === code)}" aria-label="${ABBR[code]}, ${s.name}: ${s.rank < 0 ? 'sin avisos' : `${s.label}, ${segWhen(s, now)}`}"><span>${ABBR[code]}</span>${soon ? html`<i aria-hidden="true">próx.</i>` : ''}</button>`;
+    return html`<button type="button" class="bol-tile d-${LV[s.rank]}${soon ? ' soon' : ''}${segExpired(s, now) ? ' gone' : ''}${sel === code ? ' sel' : ''}" style="grid-row:${r + 1};grid-column:${c + 1}" data-dep="${code}" data-r="${r}" data-c="${c}" tabindex="${code === focus ? '0' : '-1'}" aria-pressed="${String(sel === code)}" aria-label="${ABBR[code]}${soon ? ' próx.' : ''}, ${s.name}: ${s.rank < 0 ? 'sin avisos' : `${s.label}, ${segWhen(s, now)}`}"><span>${ABBR[code]}</span>${soon ? html` <i>próx.</i>` : ''}</button>`;
   });
   return html`<div class="bol-tiles${small ? ' bol-tiles-s' : ''}" role="group" aria-label="Mosaico de departamentos del Perú, norte arriba y la costa a la izquierda. Use las flechas para moverse">${cells}</div>
     <p class="bol-compass small muted" aria-hidden="true">↑ norte · ← costa</p>`;

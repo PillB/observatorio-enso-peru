@@ -1279,3 +1279,6 @@ disponible», nunca como vigente.
   en claro y oscuro, a 390 y 1280 px y con cada versión de las vistas que
   sortea el sitio (98 casos, ninguna violación admitida); y el CLS de cuatro
   vistas en un celular lento emulado (≤ 0,1, el umbral «bueno» de web.dev).
+  Más 20 casos del boletín y del mapa de avisos con un día de alerta (la
+  fixture del 10 de noviembre corrida a hoy), porque la publicación de prueba
+  está toda en verde y no pinta cuadros rojos, «próx.» ni la línea de tiempo.
