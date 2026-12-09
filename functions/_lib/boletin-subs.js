@@ -32,7 +32,7 @@
 export const FREQS = ['todo', 'importantes', 'diario', 'semanal'];
 export const DEPS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25'];
 export const PENDING_DAYS = 7;
-export const PER_ADDRESS = 3; // correos de confirmación por dirección y día
+export const PER_ADDRESS = 3; // intentos de correo de confirmación por dirección y día
 export const PER_CONN = 5; // intentos de suscripción por conexión y día
 export const MIN_MS = 1500; // un formulario llenado en menos tiempo es de un programa
 const DAILY_CAP = 200;
@@ -282,12 +282,10 @@ async function subscribe(request, env, url, db) {
   await purge(db);
   if (!(await bump(db, day, `c:${conn}`, PER_CONN))) return fail(429, 'Demasiados intentos desde esta conexión. Inténtelo mañana.');
   const deps = cleanDeps(b.deps).join(',');
-  const row = await upsertPending(db, email, freq, deps);
-  // Una dirección recibe a lo sumo PER_ADDRESS correos de este tipo al día: nadie puede usar el formulario para
-  // inundar el buzón de otra persona.
-  const n = row.mail_day === day ? Number(row.mail_n || 0) : 0;
-  // El tope se cuenta en la fila: dos pedidos a la vez leen el mismo «n», y el UPDATE de abajo suma sobre lo guardado.
-  if (n >= PER_ADDRESS) return done;
+  const pending = await upsertPending(db, email, freq, deps);
+  if (!pending) return done;
+  const row = await reserveAddressMail(db, pending.id, day);
+  if (!row) return done;
   if (!(await bump(db, day, 'enviados', Number(env.BOLETIN_DAILY_CAP) || DAILY_CAP))) return fail(503, 'Hoy ya se mandaron muchos correos de confirmación. Inténtelo mañana.');
   const base = site(env, url);
   const msg = row.status === 'activa'
@@ -295,7 +293,6 @@ async function subscribe(request, env, url, db) {
     : shortMail({ title: 'Confirme su suscripción', lead: 'Recibimos un pedido para mandar el Boletín de eventos El Niño a esta dirección. Para empezar a recibirlo, confírmelo.', button: 'Confirmar mi suscripción', href: `${base}#/boletin?confirmar=${await token(env, 'confirmar', row.id, email)}`, note: `Si no lo pidió, ignore este correo: no recibirá nada y la dirección se borra en ${PENDING_DAYS} días.` });
   const { ok } = await sendMail(env, { to: email, subject: row.status === 'activa' ? 'Ya está suscrito al Boletín El Niño · Perú' : 'Confirme su suscripción al Boletín El Niño · Perú', ...msg });
   if (!ok) return fail(502, 'No se pudo mandar el correo de confirmación. Inténtelo de nuevo en unos minutos.');
-  await db.prepare("UPDATE boletin_subs SET mail_n = CASE WHEN mail_day = ?1 THEN mail_n + 1 ELSE 1 END, mail_day = ?1 WHERE id = ?2").bind(day, row.id).run();
   return done;
 }
 
@@ -306,14 +303,21 @@ async function subscribe(request, env, url, db) {
  * con solo saber su correo). */
 async function upsertPending(db, email, freq, deps) {
   const t = nowIso();
-  await db.prepare(`INSERT INTO boletin_subs (id, email, status, freq, deps, consent, created_at, updated_at, mail_day, mail_n)
-    VALUES (?, ?, 'pendiente', ?, ?, ?, ?, ?, ?, 0) ON CONFLICT(email) DO NOTHING`).bind(randomId(), email, freq, deps, `${CONSENT} · ${t}`, t, t, today()).run();
-  const row = await db.prepare('SELECT * FROM boletin_subs WHERE email = ?').bind(email).first();
-  if (row.status === 'pendiente' && row.created_at !== t) {
-    await db.prepare('UPDATE boletin_subs SET freq = ?, deps = ?, consent = ?, created_at = ?, updated_at = ? WHERE id = ?').bind(freq, deps, `${CONSENT} · ${t}`, t, t, row.id).run();
-    Object.assign(row, { freq, deps, created_at: t });
-  }
-  return row;
+  const row = await db.prepare(`INSERT INTO boletin_subs (id, email, status, freq, deps, consent, created_at, updated_at, mail_day, mail_n)
+    VALUES (?, ?, 'pendiente', ?, ?, ?, ?, ?, ?, 0)
+    ON CONFLICT(email) DO UPDATE SET freq = excluded.freq, deps = excluded.deps, consent = excluded.consent,
+      created_at = excluded.created_at, updated_at = excluded.updated_at
+    WHERE boletin_subs.status = 'pendiente' RETURNING *`).bind(randomId(), email, freq, deps, `${CONSENT} · ${t}`, t, t, today()).first();
+  return row || db.prepare('SELECT * FROM boletin_subs WHERE email = ?').bind(email).first();
+}
+
+/** Reserva atómica antes de Gmail/n8n: un timeout puede haber enviado el correo. No devolver el cupo en ese caso.
+ * La reserva fallida o el tope global alcanzado no produce un correo. Un pedido atrasado no reinicia el día nuevo. */
+async function reserveAddressMail(db, id, day) {
+  return db.prepare(`UPDATE boletin_subs
+    SET mail_n = CASE WHEN mail_day = ?1 THEN mail_n + 1 ELSE 1 END, mail_day = ?1
+    WHERE id = ?2 AND (mail_day IS NULL OR mail_day < ?1 OR (mail_day = ?1 AND mail_n < ?3))
+    RETURNING *`).bind(day, id, PER_ADDRESS).first();
 }
 
 async function confirm(request, env, url, db) {
