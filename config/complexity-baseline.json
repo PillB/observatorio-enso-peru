@@ -14,7 +14,7 @@
   "functions/_lib/boletin-subs.js::handle": 17,
   "functions/_lib/boletin-subs.js::mailFailure": 12,
   "functions/_lib/boletin-subs.js::sendMail": 18,
-  "functions/_lib/boletin-subs.js::subscribe": 18,
+  "functions/_lib/boletin-subs.js::subscribe": 17,
   "functions/_lib/doc-uploads.js::commitUpload": 26,
   "functions/_lib/doc-uploads.js::handle": 15,
   "functions/_lib/doc-uploads.js::streamBlob": 13,

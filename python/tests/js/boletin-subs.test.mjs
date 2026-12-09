@@ -351,6 +351,27 @@ describe('suscripción al boletín', () => {
     assert.equal(env.GEO_DB.sqlite.prepare('SELECT mail_n FROM boletin_subs').get().mail_n, 2);
   });
 
+  it('reserva el tope por dirección antes de enviar, incluso con ocho solicitudes simultáneas', async () => {
+    const responses = await Promise.all(Array.from({ length: 8 }, (_, i) =>
+      subscribe('victima@example.pe', {}, { ip: `10.0.0.${i + 1}` })));
+    assert.deepEqual(responses.map(r => r.status), Array(8).fill(202));
+    assert.equal(sent.length, PER_ADDRESS);
+    assert.equal(env.GEO_DB.sqlite.prepare('SELECT mail_n FROM boletin_subs').get().mail_n, PER_ADDRESS);
+  });
+
+  it('el cupo diario cuenta intentos de entrega ambiguos, pero se renueva al día siguiente', async () => {
+    env.EMPTY_200 = true;
+    for (let i = 0; i < PER_ADDRESS; i++) {
+      assert.equal((await subscribe('eva@example.pe', {}, { ip: `10.0.1.${i + 1}` })).status, 502);
+    }
+    env.EMPTY_200 = false;
+    assert.equal((await subscribe('eva@example.pe', {}, { ip: '10.0.2.1' })).status, 202);
+    assert.equal(sent.length, PER_ADDRESS);
+    env.GEO_DB.sqlite.prepare("UPDATE boletin_subs SET mail_day = '2000-01-01'").run();
+    assert.equal((await subscribe('eva@example.pe', {}, { ip: '10.0.2.2' })).status, 202);
+    assert.equal(sent.length, PER_ADDRESS + 1);
+  });
+
   it('una frecuencia que no existe no se cambia en silencio por «todo»', async () => {
     assert.equal((await subscribe('m@example.pe', { frecuencia: 'mensual' })).status, 422);
     assert.deepEqual(rows(), []);
