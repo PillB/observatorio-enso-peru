@@ -641,3 +641,26 @@ mañana, en una semana o en un mes, o deja la pestaña abierta? ¿Si dos pedidos
 el primero? ¿Qué pasa en un período (día, semana) en que no hay nada nuevo? Las pruebas de
 `python/tests/test_maquinas_estado.py` y `python/tests/test_flujos_usuario.py` reproducen esos casos y sirven de
 modelo.
+
+
+## 22. Publicación candidata y puerta de accesibilidad (RCA 48372173832)
+
+La corrida programada del 9 de diciembre generó los datos, pero falló 9 de 389 pruebas del navegador: contraste de Boletín (5), contraste de matriz C (2) y nombre accesible de la línea de tiempo D (2). No se desplegó ni archivó. La caché de adquisición de feeds se guardó antes de validar; no debe interpretarse como puntero de publicación. La corrida no guardó capturas de navegador: los contextos de axe son manuales.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Candidata
+    Candidata --> Validando
+    Validando --> Rechazada: falla el navegador
+    Validando --> Aprobada: todas las puertas pasan
+    Aprobada --> Desplegando
+    Desplegando --> Publicada: verificación pública correcta
+    Desplegando --> FalloDespliegue: fallo o versión incorrecta
+    Rechazada --> [*]: conservar publicación anterior
+    Publicada --> [*]
+    FalloDespliegue --> [*]: investigar y reconciliar
+```
+
+Invariante: una matriz con avisos debe mantener contraste de texto >= 4,5:1 en todos los niveles, temas y estados de selección. Las rayas de próximos no deben aclarar el rojo bajo texto blanco. Las pruebas con avisos cruzan ambos temas y anchos; una prueba de CSS fuerza los cinco niveles de matriz aun con datos vacíos. Los fallos axe guardan JSON y captura antes de cerrar el contexto.
+
+Riesgos pendientes, no corregidos por este PR: en `boletin-subs.js` el límite por dirección se comprueba antes del envío y se incrementa después; dos solicitudes simultáneas pueden superar el límite. El UPDATE de preferencias pendientes tampoco condiciona el estado a pendiente, por lo que puede intercalarse con una confirmación. En n8n el outbox de datos estáticos no garantiza exclusión mutua ni atomicidad con Gmail. Separar estos cambios del desbloqueo de publicación; exigir pruebas de concurrencia y migraciones antes de cambiar producción.

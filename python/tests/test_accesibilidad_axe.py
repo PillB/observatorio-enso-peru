@@ -136,6 +136,19 @@ def _violations(page, axe: str) -> list[dict]:
     return keep
 
 
+def _assert_axe(page, where: str, vs: list[dict]) -> None:
+    """Los contextos se crean a mano; pytest-playwright no captura sus artefactos automáticamente."""
+    if vs:
+        target = Path(__file__).resolve().parents[1] / "test-results" / re.sub(r"[^\w.-]+", "_", where)
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "axe.json").write_text(json.dumps(vs, ensure_ascii=False, indent=2), encoding="utf-8")
+        try:
+            page.screenshot(path=str(target / "page.png"), full_page=True, timeout=5000)
+        except pw.Error as exc:
+            print(f"No se pudo capturar {page.url}: {exc}")
+        pytest.fail(_report(where, vs))
+
+
 def _report(where: str, vs: list[dict]) -> str:
     """Qué falla, dónde, con un extracto y cómo se arregla (AGENT.md §7)."""
     out = [f"{where}: {len(vs)} reglas de axe-core en falta (WCAG 2.2 AA, requisito P0 del propietario):"]
@@ -169,7 +182,7 @@ def test_axe_sin_violaciones(browser, site, case):
         page = ctx.new_page()
         _load(page, site, route)
         vs = _violations(page, _axe_source())
-        assert not vs, _report(_case_id(case), vs)
+        _assert_axe(page, _case_id(case), vs)
     finally:
         ctx.close()
 
@@ -256,7 +269,7 @@ def avisos(site, request):
 AVISO_CASES = [("boletin", "enso-vista-boletin", v, scheme, w) for v in ("mapa", "mosaico", "ficha")
                for scheme in ("light", "dark") for w in (390, 1280)] + \
               [("noticias", "enso-mapa-version", v, scheme, w) for v in ("A", "B", "C", "D")
-               for (scheme, w) in (("light", 390), ("dark", 1280))]
+               for scheme in ("light", "dark") for w in (390, 1280)]
 
 
 @pytest.mark.parametrize("case", AVISO_CASES, ids=[f"{r}-{v}-{s}-{w}" for (r, _, v, s, w) in AVISO_CASES])
@@ -275,6 +288,43 @@ def test_axe_con_avisos(browser, site, avisos, case):
         n = page.evaluate("document.querySelectorAll('.bol-tile.d-r3, .bol-dep.d-r3, .tl-row, .amap-shape, .amap-svg .d-r3, .amap-svg .s-r3, .rank-row').length")
         assert n, f"{route} {key}={v}: no se pintó ningún aviso; la prueba no estaría midiendo nada"
         vs = _violations(page, _axe_source())
-        assert not vs, _report(f"{route}-{key}={v}-{scheme}-{width} con avisos", vs)
+        _assert_axe(page, f"{route}-{key}={v}-{scheme}-{width} con avisos", vs)
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_matrix_contrast_all_levels(browser, theme):
+    """Fuerza cada combinación de color de matriz C, incluso si el feed no contiene ese nivel."""
+    css = Path(__file__).resolve().parents[2] / "public" / "assets" / "css" / "app.css"
+    ctx = browser.new_context(color_scheme=theme)
+    try:
+        page = ctx.new_page()
+        cells = "".join(
+            f'<button class="cell c-{level}{selected}" style="--a:{alpha}">10</button>'
+            for level, alpha in (("r1", .75), ("r2", .9), ("r3", .9), ("r0", .45), ("un", .45))
+            for selected in ("", " on")
+        )
+        page.set_content(f'<html data-theme="{theme}"><body>{cells}</body></html>')
+        page.add_style_tag(path=str(css))
+        ratios = page.evaluate("""() => {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 1;
+          const ctx = canvas.getContext('2d', {willReadFrequently: true});
+          const lum = (color) => {
+            ctx.fillStyle = color;
+            ctx.fillRect(0, 0, 1, 1);
+            return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3)
+              .map(x => x / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)
+              .reduce((sum, x, i) => sum + x * [.2126, .7152, .0722][i], 0);
+          };
+          return [...document.querySelectorAll('.cell')].map(el => {
+            const s = getComputedStyle(el);
+            const a = lum(s.color), b = lum(s.backgroundColor);
+            return {cell: el.className, ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05)};
+          });
+        }""")
+        assert len(ratios) == 10
+        assert all(item["ratio"] >= 4.5 for item in ratios), f"{theme}: {ratios}"
     finally:
         ctx.close()
