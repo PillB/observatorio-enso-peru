@@ -297,8 +297,8 @@ async function subscribe(request, env, url, db) {
 }
 
 /** La fila de esta dirección, creada si no existe. Dos pedidos a la vez para la misma dirección nueva (doble clic,
- * dos pestañas) chocaban en el UNIQUE del correo y el segundo respondía 500: ahora el INSERT no hace nada si la fila
- * ya está, y se lee la que quedó. Una suscripción pendiente que se vuelve a pedir renueva su plazo de 7 días (el
+ * dos pestañas) chocaban en el UNIQUE del correo y el segundo respondía 500: ahora el UPSERT es atómico y solo
+ * actualiza una fila pendiente. Una suscripción pendiente que se vuelve a pedir renueva su plazo de 7 días (el
  * correo nuevo lo promete) y el consentimiento; una activa no cambia (nadie puede cambiar las preferencias de otro
  * con solo saber su correo). */
 async function upsertPending(db, email, freq, deps) {
