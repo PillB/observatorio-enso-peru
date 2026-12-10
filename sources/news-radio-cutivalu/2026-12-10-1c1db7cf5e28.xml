@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Cutivalú Piura</title>
+	<atom:link href="https://www.cutivalu.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.cutivalu.pe/</link>
+	<description>Somos más que radio</description>
+	<lastBuildDate>Thu, 10 Dec 2026 18:35:37 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://www.cutivalu.pe/wp-content/uploads/2017/10/cropped-favicon-32x32.png</url>
+	<title>Cutivalú Piura</title>
+	<link>https://www.cutivalu.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Transportistas colocan muebles viejos en la avenida Grau de Castilla para alertar sobre peligrosos huecos</title>
+		<link>https://www.cutivalu.pe/transportistas-colocan-muebles-viejos-en-la-avenida-grau-de-castilla-para-alertar-sobre-peligrosos-huecos/</link>
+		
+		<dc:creator><![CDATA[Gabriela Campos]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 18:35:36 +0000</pubDate>
+				<category><![CDATA[Castilla]]></category>
+		<category><![CDATA[Featured]]></category>
+		<category><![CDATA[Piura]]></category>
+		<category><![CDATA[Región]]></category>
+		<category><![CDATA[avenida Grau]]></category>
+		<category><![CDATA[HUECOS PELIGROSOS]]></category>
+		<category><![CDATA[transporte]]></category>
+		<guid isPermaLink="false">https://www.cutivalu.pe/?p=195478</guid>
+
+					<description><![CDATA[<p>Los conductores y vecinos de la intersección entre la avenida Grau y la calle Hipólito Unanue, en el distrito de Castilla, colocaron muebles y sofás viejos en medio de la calzada para advertir a los transportistas sobre el grave deterioro de las pistas El colapso del pavimento presenta tramos rotos, lodo acumulado por las lluvias [&#8230;]</p>
+<p>La entrada <a href="https://www.cutivalu.pe/transportistas-colocan-muebles-viejos-en-la-avenida-grau-de-castilla-para-alertar-sobre-peligrosos-huecos/">Transportistas colocan muebles viejos en la avenida Grau de Castilla para alertar sobre peligrosos huecos</a> se publicó primero en <a href="https://www.cutivalu.pe">Cutivalú Piura</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>
