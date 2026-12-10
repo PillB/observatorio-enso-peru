@@ -1,0 +1,912 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Thu, 10 Dec 2026 02:19:32 GMT</lastBuildDate>
+    <pubDate>Wed, 09 Dec 2026 20:50:09 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Lluvias desbordan ríos en Lambayeque: un desaparecido y 52 centros poblados afectados</title>
+    <link>https://ahora.com.pe/nacional/lluvias-desbordan-rios-lambayeque-desaparecido-52-centros-poblados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/lluvias-desbordan-rios-lambayeque-desaparecido-52-centros-poblados</guid>
+    <pubDate>Wed, 09 Dec 2026 20:50:09 GMT</pubDate>
+    <description><![CDATA[Las lluvias de las últimas horas desbordaron ríos y canales en Lambayeque, con un desaparecido en el río Chotoque y 52 centros poblados afectados en Jayanca. El Senamhi mantiene un aviso rojo por 72 horas.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Lambayeque]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <category><![CDATA[desborde]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[Pacora]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9dbc95a1c2e3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9dbc95a1c2e3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9dbc95a1c2e3.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>FC Andorra 1-0 Mallorca al descanso: Hugo López adelanta al colista en Encamp</title>
+    <link>https://ahora.com.pe/deportes/fc-andorra-1-0-mallorca-descanso</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fc-andorra-1-0-mallorca-descanso</guid>
+    <pubDate>Thu, 10 Dec 2026 01:30:13 GMT</pubDate>
+    <description><![CDATA[El FC Andorra vence 1-0 al Mallorca al descanso de la jornada 13 de LaLiga Hypermotion, con gol de Hugo López tras asistencia de Lautaro de León en un contraataque en el Nuevo Estadio de Encamp.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[FC Andorra]]></category>
+    <category><![CDATA[Mallorca]]></category>
+    <category><![CDATA[LaLiga Hypermotion]]></category>
+    <category><![CDATA[Hugo López]]></category>
+    <category><![CDATA[Hugo Solozábal]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1e6d0241ccde.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1e6d0241ccde.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1e6d0241ccde.webp"/>
+    <media:description type="plain"><![CDATA[Buenas tardes y bienvenidos a la narración, en directo, del partido de fútbol de la LaLiga Hypermotion que enfrenta al FC Andorra contra el Mallorca correspondiente a Jornada 13. Desde Mundo Deportivo, te ofrecemos toda la cobertura minuto a minuto, la previa, las alineaciones, las mejores jugadas y — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Conmebol fija para el 17 de diciembre el sorteo de la fase preliminar de la Libertadores 2027</title>
+    <link>https://ahora.com.pe/deportes/sorteo-fase-preliminar-libertadores-2027-huancayo-melgar</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sorteo-fase-preliminar-libertadores-2027-huancayo-melgar</guid>
+    <pubDate>Thu, 10 Dec 2026 00:40:11 GMT</pubDate>
+    <description><![CDATA[La Conmebol confirmó que el sorteo de las fases preliminares de la Copa Libertadores 2027 será el jueves 17 de diciembre a las 10:00 a. m. hora peruana. Sport Huancayo y Melgar serán los representantes peruanos en esa instancia.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Copa Libertadores 2027]]></category>
+    <category><![CDATA[sorteo fase preliminar]]></category>
+    <category><![CDATA[Sport Huancayo]]></category>
+    <category><![CDATA[Melgar]]></category>
+    <category><![CDATA[Conmebol]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/cd308e4e0279.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/cd308e4e0279.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/cd308e4e0279.jpg"/>
+    <media:description type="plain"><![CDATA[Sport Huancayo y Melgar ya saben la fecha en la que conocerán a sus próximos rivales para las fases preliminares de la Libertadores. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Garcés respalda a Kevin Ortega por el penal no cobrado a Universitario</title>
+    <link>https://ahora.com.pe/deportes/garces-respalda-ortega-penal-universitario</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/garces-respalda-ortega-penal-universitario</guid>
+    <pubDate>Wed, 09 Dec 2026 23:50:08 GMT</pubDate>
+    <description><![CDATA[Renzo Garcés respaldó la decisión del árbitro Kevin Ortega de no sancionar penal para Universitario en la final de ida, que Alianza Lima ganó 1-0. El defensor pidió cerrar la serie en Matute.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Renzo Garcés]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Kevin Ortega]]></category>
+    <category><![CDATA[final Liga 1 2026]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2eb3ea85c424.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2eb3ea85c424.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2eb3ea85c424.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Universitario protesta ante la CONAR por arbitraje de Kevin Ortega en la final de ida</title>
+    <link>https://ahora.com.pe/deportes/universitario-protesta-conar-arbitraje-final-ida</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-protesta-conar-arbitraje-final-ida</guid>
+    <pubDate>Wed, 09 Dec 2026 23:00:17 GMT</pubDate>
+    <description><![CDATA[Universitario formalizó una protesta ante la CONAR por el arbitraje de Kevin Ortega y Michael Espinoza en el partido de ida del Play Off Final de la Liga 1 2026, en el que cuestiona la expulsión de Alex Valera, dos penales no cobrados y un penal anulado en el descuento.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[CONAR]]></category>
+    <category><![CDATA[Kevin Ortega]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Play Off Final]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5eec8c9d0202.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5eec8c9d0202.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5eec8c9d0202.jpg"/>
+    <media:description type="plain"><![CDATA[Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Dimensionamiento de redes para IA y cargas en la nube en PYMEs LATAM</title>
+    <link>https://ahora.com.pe/tecnologia/dimensionamiento-de-redes-para-ia-y-cargas-en-la-nube-en-pymes-latam</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/dimensionamiento-de-redes-para-ia-y-cargas-en-la-nube-en-pymes-latam</guid>
+    <pubDate>Wed, 09 Dec 2026 22:45:47 GMT</pubDate>
+    <description><![CDATA[En el panorama actual, la transformación digital ya no es una opción, sino una necesidad operativa para empresas de todos los tamaños.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7adf8090524d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7adf8090524d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7adf8090524d.jpg"/>
+  </item>
+  <item>
+    <title>Castellón 2-0 Eibar al descanso en LaLiga Hypermotion</title>
+    <link>https://ahora.com.pe/deportes/castellon-2-0-eibar-descanso-laliga-hypermotion</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/castellon-2-0-eibar-descanso-laliga-hypermotion</guid>
+    <pubDate>Wed, 09 Dec 2026 22:10:11 GMT</pubDate>
+    <description><![CDATA[El Castellón gana 2-0 al Eibar al descanso de la jornada 13 de LaLiga Hypermotion 2026/27 en el SkyFi Castalia, con goles de Israel Suero y Antonio Gala.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Castellón]]></category>
+    <category><![CDATA[Eibar]]></category>
+    <category><![CDATA[LaLiga Hypermotion]]></category>
+    <category><![CDATA[jornada 13]]></category>
+    <category><![CDATA[SkyFi Castalia]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0b53ce28d042.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0b53ce28d042.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0b53ce28d042.webp"/>
+    <media:description type="plain"><![CDATA[Buenas tardes y bienvenidos a la narración, en directo, del partido de fútbol de la LaLiga Hypermotion que enfrenta al Castellón contra el Eibar correspondiente a Jornada 13. Desde Mundo Deportivo, te ofrecemos toda la cobertura minuto a minuto, la previa, las alineaciones, las mejores jugadas y gol — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Real Madrid gana 3-1 al Arsenal con doblete de Mbappé en la Champions</title>
+    <link>https://ahora.com.pe/deportes/real-madrid-arsenal-champions-mbappe-doblete</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/real-madrid-arsenal-champions-mbappe-doblete</guid>
+    <pubDate>Wed, 09 Dec 2026 21:20:11 GMT</pubDate>
+    <description><![CDATA[Real Madrid venció 3-1 al Arsenal en el Emirates Stadium por la fecha 6 de la Champions League, con doblete de Kylian Mbappé y un gol de Yan Diomandé en los primeros minutos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[Arsenal]]></category>
+    <category><![CDATA[Champions League]]></category>
+    <category><![CDATA[Kylian Mbappé]]></category>
+    <category><![CDATA[Yan Diomandé]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fadafc4a2037.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fadafc4a2037.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fadafc4a2037.jpg"/>
+    <media:description type="plain"><![CDATA[Mbappé, incluso, se dio el lujo de marcarle un doblete al Arsenal en el partido por la Champions League. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Huaico restringe tránsito en la Federico Basadre entre Puente Chino y Aguaytía</title>
+    <link>https://ahora.com.pe/policiales/huaico-restringe-transito-carretera-federico-basadre-ucayali</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/huaico-restringe-transito-carretera-federico-basadre-ucayali</guid>
+    <pubDate>Wed, 09 Dec 2026 21:20:10 GMT</pubDate>
+    <description><![CDATA[Un huaico registrado esta madrugada restringe el tránsito entre los km 441+100 y 441+330 de la carretera Federico Basadre, en Ucayali. Provías Nacional ejecuta labores de limpieza con dos cargadores frontales. El MTC también atiende una emergencia vial en San Martín y la Sutran reporta 22 alertas viales en el país.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[carretera Federico Basadre]]></category>
+    <category><![CDATA[Ucayali]]></category>
+    <category><![CDATA[Padre Abad]]></category>
+    <category><![CDATA[Provías Nacional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5ba957b019a1.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5ba957b019a1.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5ba957b019a1.webp"/>
+    <media:description type="plain"><![CDATA[El Ministerio de Transportes y Comunicaciones (MTC), a través de Provías Nacional, atiende la emergencia ocasionada por un huaico registrado durante esta madrugada en la carretera Federico Basadre, en la región Ucayali, que mantiene restringido el tránsito vehicular entre los km 441+100 y 441+330 de — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Rayo y Athletic reanudan su partido pendiente en Vallecas y a puerta cerrada</title>
+    <link>https://ahora.com.pe/deportes/rayo-vallecano-athletic-reanudacion-vallecas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/rayo-vallecano-athletic-reanudacion-vallecas</guid>
+    <pubDate>Wed, 09 Dec 2026 20:30:14 GMT</pubDate>
+    <description><![CDATA[Rayo Vallecano y Athletic Club completan este miércoles el partido de la jornada 8 de LaLiga EA Sports que quedó suspendido en octubre, desde el minuto 24, con 0-0 y sin público en Vallecas.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Rayo Vallecano]]></category>
+    <category><![CDATA[Athletic Club]]></category>
+    <category><![CDATA[LaLiga EA Sports]]></category>
+    <category><![CDATA[Vallecas]]></category>
+    <category><![CDATA[partido aplazado]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f3b3475a3763.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f3b3475a3763.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f3b3475a3763.webp"/>
+    <media:description type="plain"><![CDATA[<b>Rayo Vallecano - Athletic Club | LaLiga EA Sports</b> — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Artistas y asociaciones presentan primera brigada de veterinarios para rescatar animales en desastres</title>
+    <link>https://ahora.com.pe/sociedad/brigada-veterinarios-rescate-animales-desastres</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/brigada-veterinarios-rescate-animales-desastres</guid>
+    <pubDate>Wed, 09 Dec 2026 20:20:10 GMT</pubDate>
+    <description><![CDATA[Asociaciones de protección animal y artistas presentaron la primera Brigada de Veterinarios en Desastres del Perú, con 12 organizaciones y puntos de atención en Piura, Arequipa e Iquitos. La campaña estima que seis millones de animales podrían verse afectados por el Fenómeno El Niño 2026-2027.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[brigada de veterinarios]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <category><![CDATA[protección animal]]></category>
+    <category><![CDATA[ASPPA]]></category>
+    <category><![CDATA[Juntos por los Animales en Desastres]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/22fd316d3a0b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/22fd316d3a0b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/22fd316d3a0b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Keiko Fujimori: el Estado no puede responder de forma fragmentada ante minería ilegal</title>
+    <link>https://ahora.com.pe/politica/fujimori-estado-respuesta-fragmentada-mineria-ilegal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/fujimori-estado-respuesta-fragmentada-mineria-ilegal</guid>
+    <pubDate>Wed, 09 Dec 2026 18:50:10 GMT</pubDate>
+    <description><![CDATA[La presidenta Keiko Fujimori advirtió que las organizaciones criminales vinculadas a la minería ilegal buscan control territorial y amenazan a mineros artesanales e informales. Pidió una respuesta articulada del Estado y destacó el rol del Ejército ante El Niño.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Keiko Fujimori]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[Día del Ejército]]></category>
+    <category><![CDATA[Batalla de Ayacucho]]></category>
+    <category><![CDATA[comando unificado]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3c9ca21dca0b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3c9ca21dca0b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3c9ca21dca0b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Robinson guía al Barça ante el Lleida con 30 puntos y revela su consejo a Hayes</title>
+    <link>https://ahora.com.pe/deportes/robinson-barca-lleida-30-puntos-hayes</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/robinson-barca-lleida-30-puntos-hayes</guid>
+    <pubDate>Wed, 09 Dec 2026 18:50:09 GMT</pubDate>
+    <description><![CDATA[Justin Robinson anotó 30 puntos y sumó 37 de valoración en el triunfo del Barça 105-75 sobre el iLERNA Lleida y reveló la conversación con Killian Hayes para ayudarlo a adaptarse.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Justin Robinson]]></category>
+    <category><![CDATA[Barça baloncesto]]></category>
+    <category><![CDATA[Killian Hayes]]></category>
+    <category><![CDATA[Liga Endesa]]></category>
+    <category><![CDATA[iLERNA Lleida]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/056873a44938.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/056873a44938.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/056873a44938.webp"/>
+    <media:description type="plain"><![CDATA[Justin <b>Robinson </b>volvió a ser el hombre de moda en el Palau Blaugrana este martes, en la sólida victoria del <b><a href="https://www.mundodeportivo.com/baloncesto/acb/20261208/1004260528/barca-recupera-sonrisa-lleida.html" target="_blank">Barça </a></b>ante el iLERNA <b>Lleida</b>. El conjunto — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>MVCS moviliza motobomba a La Unión para evacuar aguas pluviales en Piura</title>
+    <link>https://ahora.com.pe/nacional/mvcs-motobomba-la-union-piura-aguas-pluviales</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/mvcs-motobomba-la-union-piura-aguas-pluviales</guid>
+    <pubDate>Wed, 09 Dec 2026 18:20:13 GMT</pubDate>
+    <description><![CDATA[El Ministerio de Vivienda movilizó una motobomba de ocho pulgadas al distrito de La Unión, en Piura, para evacuar aguas pluviales en sectores afectados por lluvias intensas. La municipalidad distrital empadronará a las familias damnificadas y elaborará una ficha técnica para trabajos de emergencia.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[La Unión]]></category>
+    <category><![CDATA[Piura]]></category>
+    <category><![CDATA[MVCS]]></category>
+    <category><![CDATA[motobomba]]></category>
+    <category><![CDATA[aguas pluviales]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/64972bcff6c9.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/64972bcff6c9.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/64972bcff6c9.webp"/>
+    <media:description type="plain"><![CDATA[El Ministerio de Vivienda, Construcción y Saneamiento (MVCS) movilizó una motobomba al distrito de La Unión, ubicado en la provincia y región Piura, para reforzar los trabajos de evacuación de aguas pluviales en los sectores afectados por las lluvias de fuerte intensidad registradas en dicha jurisdi — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Mateo Antoni reapareció tras el golpe en la final y Alianza Lima recupera tranquilidad</title>
+    <link>https://ahora.com.pe/deportes/mateo-antoni-reaparece-alianza-lima-final</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/mateo-antoni-reaparece-alianza-lima-final</guid>
+    <pubDate>Wed, 09 Dec 2026 18:10:10 GMT</pubDate>
+    <description><![CDATA[Mateo Antoni reapareció y llevó tranquilidad a Alianza Lima tras el fuerte golpe sufrido en la primera final ante Universitario; la vuelta se jugará el domingo 13 de diciembre en Matute.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Mateo Antoni]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[final Liga 1 2026]]></category>
+    <category><![CDATA[choque de cabezas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6bc3501896be.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6bc3501896be.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6bc3501896be.jpg"/>
+    <media:description type="plain"><![CDATA[Mateo Antoni reapareció y agradeció las muestras de preocupación tras el golpe sufrido ante Universitario en la primera final. — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>FIBA confirma NBA Europa para 2027-2028 y anuncia cupo en la Intercontinental</title>
+    <link>https://ahora.com.pe/deportes/fiba-confirma-nba-europa-2027-2028</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fiba-confirma-nba-europa-2027-2028</guid>
+    <pubDate>Wed, 09 Dec 2026 17:20:12 GMT</pubDate>
+    <description><![CDATA[La FIBA ratifica el lanzamiento de NBA Europa en la temporada 2027-2028 y confirma que el nuevo torneo enviará un equipo a la Copa Intercontinental desde 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[NBA Europa]]></category>
+    <category><![CDATA[FIBA]]></category>
+    <category><![CDATA[Andreas Zagklis]]></category>
+    <category><![CDATA[Euroliga]]></category>
+    <category><![CDATA[Copa Intercontinental]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/257aaaae459d.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/257aaaae459d.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/257aaaae459d.webp"/>
+    <media:description type="plain"><![CDATA[El secretario general de la FIBA, Andreas <b>Zagklis</b>, situó el proyecto de <b>NBA</b> <b>Europa</b> en el centro de su balance anual y confirmó que el lanzamiento en la temporada 2027-2028 sigue en pie. "Nuestros equipos tienen reuniones operativas semanales, así que desde el punto de vista oper — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Todos a bordo del PIN-UP Express: Tu boleto festivo para 880.000 € en premios</title>
+    <link>https://ahora.com.pe/entretenimiento/todos-a-bordo-del-pin-up-express-tu-boleto-festivo-para-880-000-en-premios</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/todos-a-bordo-del-pin-up-express-tu-boleto-festivo-para-880-000-en-premios</guid>
+    <pubDate>Wed, 09 Dec 2026 16:59:40 GMT</pubDate>
+    <description><![CDATA[Torneo de Año Nuevo PIN-UP Express: Gana parte de 880.000 € y 1,5 millones de giros gratis]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/db951ed7e592.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/db951ed7e592.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/db951ed7e592.jpg"/>
+  </item>
+  <item>
+    <title>Feriado nacional por Batalla de Ayacucho: quiénes descansan y cuánto se paga si trabajan</title>
+    <link>https://ahora.com.pe/sociedad/feriado-nacional-batalla-ayacucho-9-diciembre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/feriado-nacional-batalla-ayacucho-9-diciembre</guid>
+    <pubDate>Wed, 09 Dec 2026 16:50:08 GMT</pubDate>
+    <description><![CDATA[El 9 de diciembre es feriado nacional en Perú por la Batalla de Ayacucho, según la Ley 31381. Los trabajadores públicos y privados descansan con goce de haber. Quienes laboren sin descanso sustitutorio reciben una remuneración triple por esa jornada.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[feriado nacional]]></category>
+    <category><![CDATA[Batalla de Ayacucho]]></category>
+    <category><![CDATA[9 de diciembre]]></category>
+    <category><![CDATA[descanso remunerado]]></category>
+    <category><![CDATA[Decreto Legislativo 713]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5660b05aeabd.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5660b05aeabd.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5660b05aeabd.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Hoy es feriado nacional por la Batalla de Ayacucho: quiénes descansan y cuánto pagan si trabajan</title>
+    <link>https://ahora.com.pe/nacional/feriado-9-diciembre-batalla-ayacucho-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/feriado-9-diciembre-batalla-ayacucho-2026</guid>
+    <pubDate>Wed, 09 Dec 2026 15:50:08 GMT</pubDate>
+    <description><![CDATA[Este miércoles 9 de diciembre es feriado nacional en Perú por la Batalla de Ayacucho, según la Ley 31381. Los trabajadores del sector público y privado descansan con goce de haber; quienes laboren sin descanso sustitutorio reciben el triple por esa jornada.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[feriado 9 de diciembre]]></category>
+    <category><![CDATA[Batalla de Ayacucho]]></category>
+    <category><![CDATA[feriado nacional Perú]]></category>
+    <category><![CDATA[descanso remunerado]]></category>
+    <category><![CDATA[Decreto Legislativo 713]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1fb2662420aa.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1fb2662420aa.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1fb2662420aa.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Lambayeque: lluvias desbordan ríos, inundan viviendas y aíslan a pobladores</title>
+    <link>https://ahora.com.pe/policiales/lambayeque-lluvias-desbordan-rios-inundan-viviendas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/lambayeque-lluvias-desbordan-rios-inundan-viviendas</guid>
+    <pubDate>Wed, 09 Dec 2026 15:20:09 GMT</pubDate>
+    <description><![CDATA[Las lluvias de las últimas horas desbordaron ríos y canales en Lambayeque, inundaron viviendas y campos desde Mórrope hasta el valle de Zaña y dejaron a pobladores aislados. El Senamhi emitió un aviso rojo de 72 horas y Motupe registró 140 mm de precipitación en un día.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Lambayeque]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <category><![CDATA[desborde]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[Motupe]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c40f5efcc855.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c40f5efcc855.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c40f5efcc855.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima venció 1-0 a Universitario en la final de ida con gol de Guerrero</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-vencio-universitario-final-ida-liga1-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-vencio-universitario-final-ida-liga1-2026</guid>
+    <pubDate>Wed, 09 Dec 2026 14:50:08 GMT</pubDate>
+    <description><![CDATA[Alianza Lima se impuso 1-0 a Universitario en la final de ida de la Liga1 2026 con gol de Paolo Guerrero en los minutos finales. El plantel íntimo no declaró tras el partido.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[final Liga1 2026]]></category>
+    <category><![CDATA[Paolo Guerrero]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d67aea2462bc.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d67aea2462bc.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d67aea2462bc.jpg"/>
+    <media:description type="plain"><![CDATA[Únicamente Garcés y Vélez hablaron en zona mixta. Después, los jugadores de Alianza Lima no declararon en conferencia ni en zona mixta. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Jirón de la Unión: comercios esperan que Navidad aporte hasta 30% de ventas anuales</title>
+    <link>https://ahora.com.pe/economia/jiron-de-la-union-navidad-ventas-anuales</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/jiron-de-la-union-navidad-ventas-anuales</guid>
+    <pubDate>Wed, 09 Dec 2026 14:20:10 GMT</pubDate>
+    <description><![CDATA[Los comercios del Jirón de la Unión y el Centro Histórico de Lima se preparan para la campaña navideña, que puede representar entre 25% y 30% de sus ventas anuales, con un ticket promedio de S/ 120 a S/ 150 y una afluencia que crecería alrededor de 30%.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[Jirón de la Unión]]></category>
+    <category><![CDATA[campaña navideña]]></category>
+    <category><![CDATA[Centro Histórico de Lima]]></category>
+    <category><![CDATA[comercio]]></category>
+    <category><![CDATA[CAMTUR]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6d160e496f13.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6d160e496f13.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6d160e496f13.jpg"/>
+    <media:description type="plain"><![CDATA[Un acogedor puesto de mercado invernal en medio de la nevada, decorado con alegría navideña. — Foto: Elmir Jafarov (pexels-free)]]></media:description>
+  </item>
+  <item>
+    <title>Raphinha marca el 2-1 ante el City y deja al Barça a las puertas de octavos</title>
+    <link>https://ahora.com.pe/deportes/raphinha-gol-barcelona-manchester-city-champions</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/raphinha-gol-barcelona-manchester-city-champions</guid>
+    <pubDate>Wed, 09 Dec 2026 14:00:15 GMT</pubDate>
+    <description><![CDATA[Raphinha anotó el 2-1 parcial del Barcelona ante Manchester City en la sexta jornada de la Champions League y llegó a 26 goles en la temporada.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Raphinha]]></category>
+    <category><![CDATA[Barcelona]]></category>
+    <category><![CDATA[Manchester City]]></category>
+    <category><![CDATA[Champions League]]></category>
+    <category><![CDATA[Hansi Flick]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0c06979121d1.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0c06979121d1.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0c06979121d1.webp"/>
+    <media:description type="plain"><![CDATA[Hay goles que explican una victoria, que revelan la dificultad de una batalla engorrosa y exigente, y que a la vez retratan el perfil de su autor. <b>Raphinha </b>es el gran capitán del <b>Barça</b> que supo salir al rescate en la emergencia, cuando peor pintaba el guion, cuando el equipo se veía má — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Mundial 2026, elecciones y BTS lideraron las búsquedas de peruanos en Google</title>
+    <link>https://ahora.com.pe/tecnologia/google-ano-busquedas-2026-peru-mundial-elecciones-bts</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/google-ano-busquedas-2026-peru-mundial-elecciones-bts</guid>
+    <pubDate>Wed, 09 Dec 2026 13:10:10 GMT</pubDate>
+    <description><![CDATA[Google presentó &apos;El Año en Búsquedas 2026&apos; en Perú: el Mundial, Keiko Fujimori y BTS encabezaron el ranking general, con fuerte presencia de la política y fenómenos virales como &apos;67&apos; y &apos;Therian&apos;.]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[Google]]></category>
+    <category><![CDATA[El Año en Búsquedas 2026]]></category>
+    <category><![CDATA[Mundial 2026]]></category>
+    <category><![CDATA[elecciones Perú]]></category>
+    <category><![CDATA[BTS]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bd740d1edcc7.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bd740d1edcc7.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bd740d1edcc7.webp"/>
+    <media:description type="plain"><![CDATA[La Copa Mundial de Fútbol 2026, las elecciones generales y el grupo surcoreano BTS estuvieron entre los temas que registraron mayor crecimiento de búsquedas en Google durante este año en Perú, según el balance anual denominado “El Año en Búsquedas 2026”, presentado por la compañía tecnológica. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Zunini reconoce que empujón a Alayza fue un exceso y le pide disculpas</title>
+    <link>https://ahora.com.pe/politica/zunini-exceso-disculpas-alayza</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/zunini-exceso-disculpas-alayza</guid>
+    <pubDate>Wed, 09 Dec 2026 12:50:08 GMT</pubDate>
+    <description><![CDATA[Ernesto Zunini, diputado de Juntos por el Perú, reconoció que empujar a Rossana Alayza fue un exceso y le pidió disculpas. El incidente ocurrió tras el debate sobre la ampliación del Reinfo.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Ernesto Zunini]]></category>
+    <category><![CDATA[Rossana Alayza]]></category>
+    <category><![CDATA[Juntos por el Perú]]></category>
+    <category><![CDATA[Reinfo]]></category>
+    <category><![CDATA[Cámara de Diputados]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/05cc419380bd.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/05cc419380bd.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/05cc419380bd.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Movistar abre la Champions a clientes de otros operadores con una tarjeta de regalo de 49 euros</title>
+    <link>https://ahora.com.pe/deportes/movistar-tarjeta-futbol-champions-otros-operadores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/movistar-tarjeta-futbol-champions-otros-operadores</guid>
+    <pubDate>Wed, 09 Dec 2026 12:20:11 GMT</pubDate>
+    <description><![CDATA[Movistar lanza la Tarjeta Fútbol Movistar, un código de 49 euros con el que sus clientes con todo el fútbol pueden regalar las competiciones europeas a usuarios de cualquier operador hasta el 30 de junio de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Movistar]]></category>
+    <category><![CDATA[Champions League]]></category>
+    <category><![CDATA[Tarjeta Fútbol Movistar]]></category>
+    <category><![CDATA[Movistar Plus]]></category>
+    <category><![CDATA[Europa League]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/54cd94c43015.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/54cd94c43015.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/54cd94c43015.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Zunini confirma voto de Juntos por el Perú a favor de censurar a Espá</title>
+    <link>https://ahora.com.pe/politica/zunini-confirma-voto-juntos-peru-censura-espa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/zunini-confirma-voto-juntos-peru-censura-espa</guid>
+    <pubDate>Wed, 09 Dec 2026 12:20:10 GMT</pubDate>
+    <description><![CDATA[Juntos por el Perú respaldará la moción de censura contra el canciller Carlos Espá, confirmó el diputado Ernesto Zunini, quien descartó negociación con el Ejecutivo. La Moción de Orden del Día 1259 se debatirá este jueves 10 de diciembre en el Pleno de la Cámara de Diputados.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[censura]]></category>
+    <category><![CDATA[Carlos Espá]]></category>
+    <category><![CDATA[Ernesto Zunini]]></category>
+    <category><![CDATA[Juntos por el Perú]]></category>
+    <category><![CDATA[Cámara de Diputados]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b11bdd875dbe.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b11bdd875dbe.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b11bdd875dbe.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Balacera, ataques y saqueo de presuntos barristas tras el clásico en San Martín de Porres</title>
+    <link>https://ahora.com.pe/policiales/balacera-saqueo-barristas-san-martin-porres</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/balacera-saqueo-barristas-san-martin-porres</guid>
+    <pubDate>Wed, 09 Dec 2026 12:20:09 GMT</pubDate>
+    <description><![CDATA[Un grupo de más de 60 presuntos barristas protagonizó una balacera y saqueos en la avenida Zarumilla, San Martín de Porres, tras el clásico entre Universitario y Alianza Lima. Los trabajadores de un grifo se ocultaron y denunciaron que solo llegó un patrullero. Hasta el cierre de la información disponible no se había difundido un parte oficial de la PNP.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[San Martín de Porres]]></category>
+    <category><![CDATA[barristas]]></category>
+    <category><![CDATA[balacera]]></category>
+    <category><![CDATA[saqueo]]></category>
+    <category><![CDATA[avenida Zarumilla]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/41a7df526117.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/41a7df526117.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/41a7df526117.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Feriado del 8 y 9 de diciembre: los seis destinos de Lima accesibles por la Línea 1</title>
+    <link>https://ahora.com.pe/regional/feriado-8-9-diciembre-destinos-lima-linea-1</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/feriado-8-9-diciembre-destinos-lima-linea-1</guid>
+    <pubDate>Wed, 09 Dec 2026 12:00:20 GMT</pubDate>
+    <description><![CDATA[La Línea 1 del Metro de Lima difundió seis destinos para visitar durante el feriado del 8 y 9 de diciembre, entre parques zonales, museos, el Centro Histórico y una ruta de trekking, con tarifas y condiciones que conviene verificar antes de acudir.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Línea 1 del Metro de Lima]]></category>
+    <category><![CDATA[feriado 8 y 9 de diciembre]]></category>
+    <category><![CDATA[destinos en Lima]]></category>
+    <category><![CDATA[Club Zonal Huiracocha]]></category>
+    <category><![CDATA[Centro Histórico de Lima]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3e78e18634b9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3e78e18634b9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3e78e18634b9.jpg"/>
+    <media:description type="plain"><![CDATA[Miraflores - Lima, Perú — Foto: Aarom Ore (unsplash-free)]]></media:description>
+  </item>
+  <item>
+    <title>Lluvias extremas ponen en riesgo a 305 distritos de la costa norte y la sierra</title>
+    <link>https://ahora.com.pe/sociedad/305-distritos-riesgo-lluvias-huaicos-indeci</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/305-distritos-riesgo-lluvias-huaicos-indeci</guid>
+    <pubDate>Wed, 09 Dec 2026 11:50:09 GMT</pubDate>
+    <description><![CDATA[El Cenepred identificó 305 distritos en riesgo por lluvias de moderada a extrema intensidad previstas del 9 al 11 de diciembre. Áncash, Cajamarca y La Libertad concentran la mayor cantidad de jurisdicciones en riesgo muy alto, según Indeci.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Indeci]]></category>
+    <category><![CDATA[Cenepred]]></category>
+    <category><![CDATA[Áncash]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c35d767ea47a.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c35d767ea47a.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c35d767ea47a.webp"/>
+    <media:description type="plain"><![CDATA[Un total de 305 distritos de la costa norte y sierra del país se encuentran en riesgo de resultar afectados por deslizamientos, huaicos y otros movimientos en masa debido a las lluvias de moderada a extrema intensidad previstas desde hoyl miércoles 9 al viernes 11 de diciembre, informó el Instituto — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Universitario y Alianza Lima empatan 0-0 en el primer tiempo de la final con expulsión de Valera</title>
+    <link>https://ahora.com.pe/deportes/universitario-alianza-lima-final-liga1-2026-expulsion-valera</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-alianza-lima-final-liga1-2026-expulsion-valera</guid>
+    <pubDate>Wed, 09 Dec 2026 11:30:16 GMT</pubDate>
+    <description><![CDATA[La primera final de la Liga 1 2026 entre Universitario y Alianza Lima se fue al descanso 0-0 en el Monumental de Ate, con la expulsión de Alex Valera al minuto 45 por una infracción sobre Nicolás Díaz tras revisión del VAR.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[final Liga 1 2026]]></category>
+    <category><![CDATA[Alex Valera]]></category>
+    <category><![CDATA[expulsión]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4bb8b1367aa6.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4bb8b1367aa6.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4bb8b1367aa6.webp"/>
+    <media:description type="plain"><![CDATA[En la primera final de la Liga 1 2026, Universitario de Deportes empata 0-0 con Alianza Lima en estadio Monumental de Ate. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Juntos por el Perú votará a favor de censurar al canciller Espá este jueves</title>
+    <link>https://ahora.com.pe/politica/juntos-por-el-peru-votara-censurar-espa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/juntos-por-el-peru-votara-censurar-espa</guid>
+    <pubDate>Wed, 09 Dec 2026 11:30:14 GMT</pubDate>
+    <description><![CDATA[Juntos por el Perú respaldará la moción de censura contra el canciller Carlos Espá, según confirmó el diputado Ernesto Zunini. El debate se realizará este jueves 10 de diciembre en el Pleno de la Cámara de Diputados, tras postergarse un día. La moción se sustenta en fallas durante la visita papal y la adhesión al Escudo de las Américas sin precisar costos.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[censura]]></category>
+    <category><![CDATA[Carlos Espá]]></category>
+    <category><![CDATA[Juntos por el Perú]]></category>
+    <category><![CDATA[Ernesto Zunini]]></category>
+    <category><![CDATA[Cámara de Diputados]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bfe3df21cf3d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bfe3df21cf3d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bfe3df21cf3d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>El Sabadell suma siete puntos más que el Cádiz pese a marcar casi la mitad de goles</title>
+    <link>https://ahora.com.pe/deportes/sabadell-cadiz-rendimiento-goles-clasificacion</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sabadell-cadiz-rendimiento-goles-clasificacion</guid>
+    <pubDate>Wed, 09 Dec 2026 10:50:07 GMT</pubDate>
+    <description><![CDATA[El Sabadell acumula siete puntos más que el Cádiz en la liga pese a haber marcado casi la mitad de goles, gracias a una defensa más sólida.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sabadell]]></category>
+    <category><![CDATA[Cádiz]]></category>
+    <category><![CDATA[clasificación]]></category>
+    <category><![CDATA[goles]]></category>
+    <category><![CDATA[Liga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8c5b0df976f1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8c5b0df976f1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8c5b0df976f1.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Vanessa Pumarica responde a Christian Cueva: &quot;Aquí cojeamos todos&quot;</title>
+    <link>https://ahora.com.pe/entretenimiento/vanessa-pumarica-responde-christian-cueva</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/vanessa-pumarica-responde-christian-cueva</guid>
+    <pubDate>Wed, 09 Dec 2026 09:20:08 GMT</pubDate>
+    <description><![CDATA[Vanessa Pumarica respondió a las advertencias de Christian Cueva en una entrevista con Magaly Medina. Dijo tener información no revelada y relatos de terceros sobre reuniones del futbolista. También cuestionó el empoderamiento de Pamela Franco.]]></description>
+    <dc:creator><![CDATA[Ahora Entretenimiento]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <category><![CDATA[Vanessa Pumarica]]></category>
+    <category><![CDATA[Christian Cueva]]></category>
+    <category><![CDATA[Pamela Franco]]></category>
+    <category><![CDATA[Magaly Medina]]></category>
+    <category><![CDATA[Magaly TV La Firme]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c1e298085b30.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c1e298085b30.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c1e298085b30.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Google revela lo más buscado en España en 2026: Mundial, Ceuta y La Bola Negra</title>
+    <link>https://ahora.com.pe/tecnologia/google-lo-mas-buscado-espana-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/google-lo-mas-buscado-espana-2026</guid>
+    <pubDate>Wed, 09 Dec 2026 09:10:09 GMT</pubDate>
+    <description><![CDATA[Google publicó los listados de lo más buscado en España en 2026, encabezados por el Mundial que ganó La Roja y los Juegos Olímpicos de Invierno, junto a temas sociales y fenómenos virales.]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[Google España 2026]]></category>
+    <category><![CDATA[lo más buscado 2026]]></category>
+    <category><![CDATA[Mundial 2026]]></category>
+    <category><![CDATA[La Roja]]></category>
+    <category><![CDATA[tendencias Google]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/056c40d94696.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/056c40d94696.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/056c40d94696.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Día de la Inmaculada Concepción: por qué la Iglesia lo celebra cada 8 de diciembre</title>
+    <link>https://ahora.com.pe/cultura/inmaculada-concepcion-8-diciembre-oraciones</link>
+    <guid isPermaLink="true">https://ahora.com.pe/cultura/inmaculada-concepcion-8-diciembre-oraciones</guid>
+    <pubDate>Wed, 09 Dec 2026 08:40:08 GMT</pubDate>
+    <description><![CDATA[Cada 8 de diciembre la Iglesia católica conmemora la Inmaculada Concepción de la Virgen María, dogma proclamado por el papa Pío IX en 1854. La fecha se eligió nueve meses antes del nacimiento de la Virgen, el 8 de septiembre, y suele acompañarse con oraciones y el armado del árbol de Navidad.]]></description>
+    <dc:creator><![CDATA[Ahora Cultura]]></dc:creator>
+    <category><![CDATA[Cultura]]></category>
+    <category><![CDATA[Inmaculada Concepción]]></category>
+    <category><![CDATA[Virgen María]]></category>
+    <category><![CDATA[8 de diciembre]]></category>
+    <category><![CDATA[oraciones]]></category>
+    <category><![CDATA[Iglesia católica]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/32c10dbe8a50.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/32c10dbe8a50.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/32c10dbe8a50.jpg"/>
+    <media:description type="plain"><![CDATA[Virgin of the Immaculate Conception, San Cristóbal Hill. — Foto: Rjcastillo (wikimedia-cc by-sa 4.0)]]></media:description>
+  </item>
+  <item>
+    <title>Vanessa Pumarica revela frase de Pamela Franco sobre Christian Cueva</title>
+    <link>https://ahora.com.pe/entretenimiento/vanessa-pumarica-pamela-franco-christian-cueva-conversacion</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/vanessa-pumarica-pamela-franco-christian-cueva-conversacion</guid>
+    <pubDate>Wed, 09 Dec 2026 07:20:08 GMT</pubDate>
+    <description><![CDATA[Vanessa Pumarica reveló en Magaly TV La Firme una conversación privada con Pamela Franco en la que la cantante habría bromeado sobre Christian Cueva, y respondió al futbolista tras sus declaraciones.]]></description>
+    <dc:creator><![CDATA[Ahora Entretenimiento]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <category><![CDATA[Vanessa Pumarica]]></category>
+    <category><![CDATA[Pamela Franco]]></category>
+    <category><![CDATA[Christian Cueva]]></category>
+    <category><![CDATA[Magaly TV La Firme]]></category>
+    <category><![CDATA[constelaciones familiares]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a6689e85c618.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a6689e85c618.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a6689e85c618.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>España apuesta por el coche chino mientras Alemania pierde fábricas y empleos</title>
+    <link>https://ahora.com.pe/mundo/espana-coche-chino-fabricas-alemania</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/espana-coche-chino-fabricas-alemania</guid>
+    <pubDate>Wed, 09 Dec 2026 07:10:08 GMT</pubDate>
+    <description><![CDATA[España atrae inversiones de fabricantes chinos como Chery, Leapmotor, MG y CATL, mientras la industria automotriz alemana afronta despidos y cierres de plantas. El mercado español ya suma 35 marcas chinas, según ANFAC.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[coche chino]]></category>
+    <category><![CDATA[España]]></category>
+    <category><![CDATA[industria automotriz]]></category>
+    <category><![CDATA[Volkswagen]]></category>
+    <category><![CDATA[marcas chinas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/875e97b2397d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/875e97b2397d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/875e97b2397d.jpg"/>
+    <media:description type="plain"><![CDATA[Banderas de dominio público · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Sheinbaum rechaza injerencia extranjera antes de reunirse con Trump en el G20</title>
+    <link>https://ahora.com.pe/mundo/sheinbaum-rechazo-injerencia-extranjera-g20-trump</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/sheinbaum-rechazo-injerencia-extranjera-g20-trump</guid>
+    <pubDate>Wed, 09 Dec 2026 06:30:13 GMT</pubDate>
+    <description><![CDATA[Claudia Sheinbaum rechazó cualquier intervención extranjera en territorio mexicano y relacionó la violencia en Sinaloa con la injerencia externa en seguridad, antes de su prevista reunión con Donald Trump en la cumbre del G20 en Miami.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Sheinbaum]]></category>
+    <category><![CDATA[Trump]]></category>
+    <category><![CDATA[G20 Miami]]></category>
+    <category><![CDATA[Sinaloa]]></category>
+    <category><![CDATA[injerencia extranjera]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/85d59272e4e3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/85d59272e4e3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/85d59272e4e3.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Paolo Guerrero anotó el 0-1 de Alianza ante la &apos;U&apos; en la final de ida</title>
+    <link>https://ahora.com.pe/deportes/paolo-guerrero-gol-alianza-universitario-final-ida</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/paolo-guerrero-gol-alianza-universitario-final-ida</guid>
+    <pubDate>Wed, 09 Dec 2026 06:30:12 GMT</pubDate>
+    <description><![CDATA[Paolo Guerrero marcó el único gol de la final de ida entre Universitario y Alianza Lima en el Monumental. La revancha se jugará este domingo en Matute y Guede aún no define si el delantero será titular.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Paolo Guerrero]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[final de ida]]></category>
+    <category><![CDATA[Matute]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9f577f02dc6c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9f577f02dc6c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9f577f02dc6c.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Atalanta cambia de mando en Rota tras 82 casos de piratería en tres años</title>
+    <link>https://ahora.com.pe/mundo/atalanta-cambia-mando-rota-82-casos-pirateria</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/atalanta-cambia-mando-rota-82-casos-pirateria</guid>
+    <pubDate>Wed, 09 Dec 2026 05:50:09 GMT</pubDate>
+    <description><![CDATA[La operación Atalanta de la UE relevó mando en la Base Naval de Rota tras tres años del vicealmirante Villanueva, periodo en el que se registraron 82 casos de piratería, según el Estado Mayor de la Defensa. El contralmirante Alvargonzález asume la misión, que incluye nuevas tareas como la vigilancia de la &apos;flota en la sombra&apos;.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Operación Atalanta]]></category>
+    <category><![CDATA[Base Naval de Rota]]></category>
+    <category><![CDATA[piratería]]></category>
+    <category><![CDATA[Unión Europea]]></category>
+    <category><![CDATA[EUNAVFOR]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5a4d59de1743.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5a4d59de1743.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5a4d59de1743.webp"/>
+    <media:description type="plain"><![CDATA[Ceremonia de relevo en el Cuartel General de la operación 'Atalanta' en la Base Naval de Rota.  <b>El acto ha estado presidido por el Jefe de Estado Mayor de la Defensa (JEMAD), almirante general Teodoro Esteban López Calderón</b>. Entre las autoridades militares y civiles asistentes se encontraban — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Kiruna: la ciudad sueca que se mudó tres kilómetros para no cerrar su mina de hierro</title>
+    <link>https://ahora.com.pe/mundo/kiruna-ciudad-trasladada-mina-hierro-suecia</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/kiruna-ciudad-trasladada-mina-hierro-suecia</guid>
+    <pubDate>Wed, 09 Dec 2026 05:50:08 GMT</pubDate>
+    <description><![CDATA[Kiruna, en el norte de Suecia, traslada su ciudad tres kilómetros para seguir explotando la mina de hierro de LKAB, que emplea a 1.000 personas y acumula una inversión de miles de millones de euros.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Kiruna]]></category>
+    <category><![CDATA[LKAB]]></category>
+    <category><![CDATA[mina de hierro]]></category>
+    <category><![CDATA[Suecia]]></category>
+    <category><![CDATA[tierras raras]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/65fefce2be3c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/65fefce2be3c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/65fefce2be3c.jpg"/>
+    <media:description type="plain"><![CDATA[Banderas de dominio público · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Ayoze marca doblete y el Villarreal domina al Sabah en La Cerámica</title>
+    <link>https://ahora.com.pe/deportes/villarreal-sabah-ayoze-doblete-champions</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/villarreal-sabah-ayoze-doblete-champions</guid>
+    <pubDate>Wed, 09 Dec 2026 05:50:07 GMT</pubDate>
+    <description><![CDATA[Ayoze Pérez anotó dos goles en tres minutos para el Villarreal ante el Sabah en la Champions League, en un partido clave para las aspiraciones del equipo amarillo, que al descanso dominaba 2-0.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Villarreal]]></category>
+    <category><![CDATA[Sabah]]></category>
+    <category><![CDATA[Ayoze Pérez]]></category>
+    <category><![CDATA[Champions League]]></category>
+    <category><![CDATA[La Cerámica]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d68c7e942437.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d68c7e942437.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d68c7e942437.webp"/>
+    <media:description type="plain"><![CDATA[Buenas tardes y bienvenidos a la narración, en directo, del partido de fútbol de la Champions League que enfrenta al Villarreal contra el Sabah correspondiente a Fase Grupos J-6. Desde Mundo Deportivo, te ofrecemos toda la cobertura minuto a minuto, la previa, las alineaciones, las mejores jugadas y — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>PROVRAEM impulsa cosecha de maíz para alimentar aves en comunidad nativa de Pangoa</title>
+    <link>https://ahora.com.pe/policiales/provraem-cosecha-maiz-pangoa-shora-alto-coriri</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/provraem-cosecha-maiz-pangoa-shora-alto-coriri</guid>
+    <pubDate>Wed, 09 Dec 2026 05:30:10 GMT</pubDate>
+    <description><![CDATA[El PROVRAEM acompañó la recolección de maíz en la comunidad nativa Shora de Alto Coriri, en Pangoa, Junín. El grano servirá como insumo para la crianza de aves de corral entregadas a las familias. La comunidad también integra la cadena de cacao orgánico que exporta a Francia.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[PROVRAEM]]></category>
+    <category><![CDATA[Pangoa]]></category>
+    <category><![CDATA[Shora de Alto Coriri]]></category>
+    <category><![CDATA[maíz]]></category>
+    <category><![CDATA[crianza avícola]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9d0e2d6f304f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9d0e2d6f304f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9d0e2d6f304f.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>La Victoria: bloqueos a cuentas municipales ponen en riesgo seguridad y limpieza en Navidad</title>
+    <link>https://ahora.com.pe/deportes/la-victoria-bloqueos-cuentas-municipales-riesgo-seguridad-gamarra</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/la-victoria-bloqueos-cuentas-municipales-riesgo-seguridad-gamarra</guid>
+    <pubDate>Wed, 09 Dec 2026 05:20:07 GMT</pubDate>
+    <description><![CDATA[La Municipalidad de La Victoria enfrenta cuatro bloqueos de su Cuenta Única del Tesoro desde octubre por embargos laborales de gestiones anteriores, lo que compromete la seguridad en Gamarra y la limpieza pública en Navidad, según alertó el alcalde Rubén Cano.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[La Victoria]]></category>
+    <category><![CDATA[Rubén Cano]]></category>
+    <category><![CDATA[bloqueo de cuentas]]></category>
+    <category><![CDATA[Gamarra]]></category>
+    <category><![CDATA[limpieza pública]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d8dd14565096.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d8dd14565096.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d8dd14565096.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Falleció Antonio Cuba Badiola, expresidente de Sport Boys y gestor de sus años internacionales</title>
+    <link>https://ahora.com.pe/deportes/fallecio-antonio-cuba-badiola-sport-boys</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fallecio-antonio-cuba-badiola-sport-boys</guid>
+    <pubDate>Wed, 09 Dec 2026 05:10:09 GMT</pubDate>
+    <description><![CDATA[Antonio Cuba Badiola, expresidente de Sport Boys, falleció el 8 de diciembre de 2026. Dirigió al club chalaco en tres periodos y lo llevó a la Copa Libertadores y la Copa Conmebol.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Antonio Cuba Badiola]]></category>
+    <category><![CDATA[Sport Boys]]></category>
+    <category><![CDATA[Callao]]></category>
+    <category><![CDATA[Copa Libertadores]]></category>
+    <category><![CDATA[fallecimiento]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5a9eed5d704b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5a9eed5d704b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5a9eed5d704b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Meta lanza Muse en la UE: agente de IA gratuito que compra y gestiona correos</title>
+    <link>https://ahora.com.pe/tecnologia/meta-muse-agente-ia-union-europea</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/meta-muse-agente-ia-union-europea</guid>
+    <pubDate>Wed, 09 Dec 2026 05:10:09 GMT</pubDate>
+    <description><![CDATA[Meta lanzó Muse, su agente personal de IA, en la Unión Europea desde el 7 de diciembre. El servicio es gratuito para empezar, requiere cuenta de Meta y puede gestionar correos, compras y reservas.]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[Meta]]></category>
+    <category><![CDATA[Muse]]></category>
+    <category><![CDATA[inteligencia artificial]]></category>
+    <category><![CDATA[agente de IA]]></category>
+    <category><![CDATA[Unión Europea]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/cd18bae5d9a3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/cd18bae5d9a3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/cd18bae5d9a3.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Vertederos de ropa en Atacama se multiplican por más de 185 y amenazan con llegar a Bolivia</title>
+    <link>https://ahora.com.pe/mundo/vertederos-ropa-atacama-amenazan-bolivia</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/vertederos-ropa-atacama-amenazan-bolivia</guid>
+    <pubDate>Wed, 09 Dec 2026 05:10:08 GMT</pubDate>
+    <description><![CDATA[Investigación de la Universidad San Sebastián revela que los vertederos ilegales de ropa en el desierto de Atacama se multiplicaron por más de 185 en 17 años y que el aire contaminado podría llegar hasta el Salar de Uyuni, en Bolivia.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[vertederos de ropa]]></category>
+    <category><![CDATA[Atacama]]></category>
+    <category><![CDATA[contaminación textil]]></category>
+    <category><![CDATA[Salar de Uyuni]]></category>
+    <category><![CDATA[moda rápida]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/16abd4af8709.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/16abd4af8709.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/16abd4af8709.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima 1-0 Universitario: Guede terminó con dolor por herida de apendicitis</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-1-0-universitario-final-ida-guede-dolor</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-1-0-universitario-final-ida-guede-dolor</guid>
+    <pubDate>Wed, 09 Dec 2026 04:20:08 GMT</pubDate>
+    <description><![CDATA[Alianza Lima venció 1-0 a Universitario en la final de ida de la Liga 1 2026 con gol de Paolo Guerrero; Pablo Guede terminó el compromiso con dolor por la herida de su apendicitis.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[final Liga 1 2026]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <category><![CDATA[Paolo Guerrero]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9e9e26be6fb8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9e9e26be6fb8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9e9e26be6fb8.jpg"/>
+    <media:description type="plain"><![CDATA[El entrenador de Alianza Lima no estuvo en su mejor forma física en el partido ante Universitario de Deportes. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>La Victoria: bloqueos de cuentas amenazan seguridad y limpieza en Navidad</title>
+    <link>https://ahora.com.pe/regional/la-victoria-bloqueos-cuentas-navidad</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/la-victoria-bloqueos-cuentas-navidad</guid>
+    <pubDate>Wed, 09 Dec 2026 04:10:08 GMT</pubDate>
+    <description><![CDATA[La Municipalidad de La Victoria registró cuatro bloqueos de su Cuenta Única del Tesoro desde octubre por embargos laborales de años anteriores, lo que compromete seguridad ciudadana y limpieza pública en plena campaña navideña.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[La Victoria]]></category>
+    <category><![CDATA[Rubén Cano]]></category>
+    <category><![CDATA[Gamarra]]></category>
+    <category><![CDATA[bloqueo de cuentas]]></category>
+    <category><![CDATA[embargos laborales]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a754f4792273.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a754f4792273.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a754f4792273.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  </channel>
+</rss>
