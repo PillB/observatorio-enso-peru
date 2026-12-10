@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Servicio Nacional de Meteorolog&iacute;a e Hidrolog&iacute;a del Per&uacute; - SENAMHI">
+    <link rel="icon" href="favicon.ico">
+    <title>SENAMHI - Aviso Meteorologico</title>
+    <link href="https://fonts.googleapis.com/css?family=Raleway:400,500,600,700,800,900" rel="stylesheet">
+    <link href="public/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="public/css/style.css" rel="stylesheet">
+    <script src="public/lib/jquery/jquery-3.2.1.min.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8407SG8D31"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+        gtag('config', 'G-8407SG8D31');
+        gtag('config', 'G-7G3WVK3HHH');
+    </script>
+    <script>
+        (function (w, d, s, l, i) {
+            w[l] = w[l] || [];
+            w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+            var f = d.getElementsByTagName(s)[0],
+                j = d.createElement(s),
+                dl = l != 'dataLayer' ? '&l=' + l : '';
+            j.async = true;
+            j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+            f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'GTM-W2TVBHD');
+    </script>
+</head>
+<body>
+<noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W2TVBHD" height="0" width="0" style="display:none;visibility:hidden"></iframe>
+</noscript>
+<div id="cabeweb" class="container bg-header d-none d-sm-block cabe-web">
+    <div class="row">
+        <div class="col-sm-8">
+            <a class="navbar-brand" href="https://www.gob.pe/minam" target="_blank" rel="noopener"><img
+                        src="public/images/logo-minam.png" height="45px" class="logo d-inline-block align-middle"
+                        alt="logo MINAM"/></a>
+            <a class="navbar-brand" href="https://www.senamhi.gob.pe"><img src="public/images/logo-senamhi.svg"
+                                                                           height="48px"
+                                                                           class="logo align-middle d-none d-xl-inline-block"
+                                                                           alt="logo SENAMHI"/></a>
+        </div>
+        <div class="col-sm-4 text-right">
+            <a class="navbar-brand" href="https://www.transparencia.gob.pe/enlaces/pte_transparencia_enlaces.aspx?id_entidad=87" target="_blank" rel="noopener"><img src="public/images/logo-portal-pte.png" height="39px"
+                                    class="logo d-inline-block align-middle" alt="Portal de Transparencia"/></a>
+        </div>
+    </div>
+</div>
+
+<!DOCTYPE html>
+<html>
+<style>
+        :root {
+                --snm-bg: #e6e6e6;
+                --snm-text: #4a4a4a;
+                --snm-hover-text: #1a1a1a;
+                --snm-border: #cccccc;
+                --snm-dropdown-bg: #ffffff;
+                --snm-dropdown-text: #505050;
+                --snm-dropdown-hover-bg: #f5f8fc;
+                --snm-dropdown-hover-text: #0056b3;
+                --snm-speed: 0.25s;
+        }
+
+        .snm-nav *,
+        .snm-nav *::before,
+        .snm-nav *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+        }
+
+        .snm-nav {
+                background-color: var(--snm-bg);
+                border-bottom: 1px solid var(--snm-border);
+                position: relative;
+                z-index: 1002;
+        }
+
+        .snm-nav__container {
+                max-width: 1200px;
+                margin: 0 auto;
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                padding: 0 16px;
+        }
+
+        .snm-nav__brand {
+                display: none;
+        }
+
+        .snm-nav__brand img {
+                height: 44px;
+                width: auto;
+        }
+
+        .snm-nav__toggle {
+                display: none;
+                background: transparent;
+                border: none;
+                box-shadow: none;
+                cursor: pointer;
+                padding: 16px;
+                flex-direction: column;
+                gap: 5px;
+                margin-right: auto;
+                margin-left: 0;
+                outline: none !important;
+                -webkit-tap-highlight-color: transparent;
+                align-items: flex-start;
+                text-decoration: none;
+        }
+
+        .snm-nav__toggle-bar {
+                display: block;
+                width: 26px;
+                height: 3px;
+                background-color: var(--snm-text);
+                border-radius: 2px;
+                transition: all 0.3s ease-in-out;
+        }
+
+        .snm-nav__toggle.snm-is-active .snm-nav__toggle-bar:nth-child(1) {
+                transform: translateY(8px) rotate(45deg);
+        }
+
+        .snm-nav__toggle.snm-is-active .snm-nav__toggle-bar:nth-child(2) {
+                opacity: 0;
+        }
+
+        .snm-nav__toggle.snm-is-active .snm-nav__toggle-bar:nth-child(3) {
+                transform: translateY(-8px) rotate(-45deg);
+        }
+
+        .snm-nav__list {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                width: 100%;
+        }
+
+        .snm-nav__item {
+                position: relative;
+                display: flex;
+        }
+
+
+
+        .snm-nav__item--select {
+                display: flex;
+                align-items: center;
+                margin-left: 0.5rem;
+                margin-right: 0.25rem;
+                padding: 12px 0;
+        }
+
+        .snm-select {
+                appearance: none;
+                -webkit-appearance: none;
+                background-color: #ffffff;
+                border: 1px solid #ced4da;
+                border-radius: 6px;
+                padding: 6px 28px 6px 10px;
+                font-size: 13.5px;
+                font-weight: 500;
+                color: #495057;
+                cursor: pointer;
+                outline: none;
+                transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+                background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="%236c757d"><path d="M7 10l5 5 5-5z"/></svg>');
+                background-repeat: no-repeat;
+                background-position: right 10px center;
+                background-size: 18px;
+        }
+
+        .snm-select:hover {
+                border-color: #3b82f6;
+        }
+
+        .snm-select:focus {
+                outline: 0 none;
+                box-shadow: 0 0 0 0.2rem #bfdbfe;
+                border-color: #3b82f6;
+        }
+
+        .snm-nav__link {
+                display: flex;
+                align-items: center;
+                padding: 18px 10px;
+                color: var(--snm-text);
+                text-decoration: none !important;
+                outline: none !important;
+                font-size: 13.5px;
+                font-weight: 500;
+                white-space: nowrap;
+                transition: color var(--snm-speed);
+        }
+
+        .snm-nav__link:hover {
+                color: var(--snm-hover-text);
+                text-decoration: none !important;
+        }
+
+        .snm-nav__arrow {
+                margin-left: 4px;
+                font-size: 18px;
+                line-height: 1;
+                transition: transform 0.3s ease;
+                opacity: 0.9;
+        }
+
+        .snm-nav__dropdown {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                background-color: var(--snm-dropdown-bg);
+                min-width: 280px;
+                border: 1px solid var(--snm-border);
+                border-radius: 0 0 6px 6px;
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(12px);
+                transition: opacity var(--snm-speed) ease, transform var(--snm-speed) ease, visibility var(--snm-speed);
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                z-index: 99999;
+        }
+
+        .snm-nav__item:nth-last-child(-n+3) .snm-nav__dropdown {
+                left: auto;
+                right: 0;
+        }
+
+        .snm-nav__item--has-dropdown::after {
+                content: '';
+                position: absolute;
+                bottom: -12px;
+                left: 0;
+                width: 100%;
+                height: 12px;
+        }
+
+        @media screen and (min-width: 1201px) {
+                .snm-nav__item--has-dropdown:hover .snm-nav__dropdown {
+                        opacity: 1;
+                        visibility: visible;
+                        transform: translateY(0);
+                }
+
+                .snm-nav__item--has-dropdown:hover .snm-nav__arrow {
+                        transform: rotate(180deg);
+                }
+        }
+
+        .snm-nav__dropdown-item {
+                border-bottom: 1px solid #f2f2f2;
+        }
+
+        .snm-nav__dropdown-item:last-child {
+                border-bottom: none;
+        }
+
+        .snm-nav__dropdown-link {
+                display: block;
+                padding: 11px 20px;
+                color: var(--snm-dropdown-text);
+                text-decoration: none !important;
+                outline: none !important;
+                font-size: 13.5px;
+                transition: all var(--snm-speed);
+        }
+
+        .snm-nav__dropdown-link:hover {
+                background-color: var(--snm-dropdown-hover-bg);
+                color: var(--snm-dropdown-hover-text);
+                text-decoration: none !important;
+        }
+
+        @media screen and (max-width: 1200px) {
+                .snm-nav__brand {
+                        display: flex;
+                        align-items: center;
+                        position: absolute;
+                        top: 0;
+                        height: 51px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        pointer-events: none;
+                }
+
+                .snm-nav__container {
+                        position: relative;
+                }
+
+                .snm-nav__toggle {
+                        display: flex;
+                }
+
+                .snm-nav__list {
+                        display: none;
+                        width: 100%;
+                        flex-direction: column;
+                        background-color: #ffffff;
+                        border-top: 1px solid var(--snm-border);
+                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+                }
+
+                .snm-nav__list.snm-is-active {
+                        display: flex;
+                }
+
+                .snm-nav__item {
+                        width: 100%;
+                        flex-direction: column;
+                        border-bottom: 1px solid #eeeeee;
+                }
+
+                .snm-nav__item:last-child {
+                        border-bottom: none;
+                }
+
+                .snm-nav__item--select {
+                        margin: 0;
+                        padding: 16px 24px;
+                        background-color: #fdfdfd;
+                        border-left: 4px solid #2a2a2a;
+                        border-bottom: 1px solid #eeeeee;
+                }
+
+                .snm-select {
+                        width: 100%;
+                }
+
+                .snm-nav__link {
+                        padding: 14px 20px;
+                        justify-content: space-between;
+                        text-align: left;
+                        width: 100%;
+                }
+
+                .snm-nav__dropdown {
+                        position: static;
+                        width: 100%;
+                        box-shadow: none;
+                        border: none;
+                        border-top: 1px solid #f0f0f0;
+                        border-radius: 0;
+                        background-color: #f8fbff;
+                        display: none;
+                        opacity: 1;
+                        visibility: visible;
+                        transform: none;
+                }
+
+                .snm-nav__item.snm-is-open .snm-nav__dropdown {
+                        display: block;
+                }
+
+                .snm-nav__item.snm-is-open .snm-nav__arrow {
+                        transform: rotate(180deg);
+                }
+
+                .snm-nav__item.snm-is-open .snm-nav__link {
+                        background-color: #f2f7fc;
+                        color: var(--snm-dropdown-hover-text);
+                }
+
+                .snm-nav__dropdown-link {
+                        padding: 12px 24px 12px 32px;
+                }
+
+                .snm-nav__dropdown-link:hover {
+                        background-color: #ebf2fa;
+                }
+
+                .snm-nav__item--has-dropdown::after {
+                        display: none;
+                }
+        }
+
+        .alert
+        {
+            margin-bottom: 2px !important;
+        }        
+</style>
+
+<style>
+        .snm-avisos {
+                background: #e8f1fb;
+                border-bottom: 1px solid #c9dcf1;
+                color: #12324f;
+                font-size: .9rem;
+        }
+
+        .snm-avisos[hidden] {
+                display: none;
+        }
+
+        .snm-avisos__fila {
+                display: flex;
+                align-items: center;
+                gap: .75rem;
+                min-height: 44px;
+        }
+
+        .snm-avisos__icono {
+                flex: 0 0 auto;
+                display: flex;
+        }
+
+        .snm-avisos__ventana {
+                flex: 1 1 auto;
+                min-width: 0;
+                overflow: hidden;
+                touch-action: pan-y;
+        }
+
+        .snm-avisos__pista {
+                display: flex;
+                margin: 0;
+                padding: 0;
+                list-style: none;
+                transition: transform .45s ease;
+        }
+
+        .snm-avisos__item {
+                display: flex;
+                align-items: center;
+                gap: .5rem;
+                flex: 0 0 100%;
+                min-width: 0;
+                padding: .55rem 0;
+                line-height: 1.35;
+        }
+
+        .snm-avisos__texto {
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+        }
+
+        .snm-avisos__item a {
+                display: inline-flex;
+                align-items: center;
+                gap: .35rem;
+                flex: 0 0 auto;
+                padding: .3rem .85rem;
+                border-radius: 999px;
+                background: #0056ac;
+                color: #fff;
+                font-size: .72rem;
+                font-weight: 700;
+                letter-spacing: .06em;
+                line-height: 1.2;
+                text-transform: uppercase;
+                text-decoration: none;
+                white-space: nowrap;
+                box-shadow: 0 1px 2px rgba(0, 40, 90, .2);
+                transition: background-color .15s ease, transform .15s ease;
+        }
+
+        .snm-avisos__item a::after {
+                content: "\203A";
+                font-size: 1rem;
+                line-height: 1;
+        }
+
+        .snm-avisos__item a:hover,
+        .snm-avisos__item a:focus-visible {
+                background: #003c78;
+                color: #fff;
+                text-decoration: none;
+                transform: translateX(2px);
+                outline: none;
+        }
+
+        .snm-avisos__controles {
+                flex: 0 0 auto;
+                display: flex;
+                align-items: center;
+                gap: .35rem;
+        }
+
+        .snm-avisos__boton {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 28px;
+                height: 28px;
+                padding: 0;
+                border: 0;
+                border-radius: 50%;
+                background: transparent;
+                color: #0056ac;
+                cursor: pointer;
+        }
+
+        .snm-avisos__boton:hover,
+        .snm-avisos__boton:focus-visible {
+                background: #d3e4f7;
+                outline: none;
+        }
+
+        .snm-avisos__puntos {
+                display: flex;
+                gap: 6px;
+                margin: 0 .25rem;
+        }
+
+        .snm-avisos__punto {
+                width: 8px;
+                height: 8px;
+                padding: 0;
+                border: 0;
+                border-radius: 50%;
+                background: #a9c5e6;
+                cursor: pointer;
+        }
+
+        .snm-avisos__punto[aria-current="true"] {
+                width: 20px;
+                border-radius: 4px;
+                background: #0056ac;
+        }
+
+        .snm-avisos--uno .snm-avisos__nav {
+                display: none;
+        }
+
+        @media (max-width: 575.98px) {
+                .snm-avisos__fila {
+                        gap: .5rem;
+                }
+
+                .snm-avisos__icono,
+                .snm-avisos__boton--flecha {
+                        display: none;
+                }
+
+                .snm-avisos {
+                        font-size: .85rem;
+                }
+
+                .snm-avisos__item {
+                        display: block;
+                        padding: .45rem 0;
+                }
+
+                .snm-avisos__texto {
+                        white-space: normal;
+                }
+
+                .snm-avisos__item a {
+                        margin-top: .35rem;
+                }
+        }
+</style>
+
+<section class="snm-avisos" id="snm-avisos" aria-label="Avisos" aria-roledescription="carrusel">
+        <div class="container">
+                <div class="snm-avisos__fila">
+                        <span class="snm-avisos__icono" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
+                                        <path d="M11 0C4.928 0 0 4.928 0 11C0 17.072 4.928 22 11 22C17.072 22 22 17.072 22 11C22 4.928 17.072 0 11 0ZM12.1 16.5H9.9V9.9H12.1V16.5ZM12.1 7.7H9.9V5.5H12.1V7.7Z" fill="#0056AC"></path>
+                                </svg>
+                        </span>
+                        <div class="snm-avisos__ventana">
+                                <ul class="snm-avisos__pista">
+                                        <li class="snm-avisos__item" aria-roledescription="aviso">
+                                                <span class="snm-avisos__texto">Accede a nuestros productos y servicios en el Observatorio Nacional del Tiempo, Agua y Clima del Perú.</span>
+                                                <a href="https://observatorio.senamhi.gob.pe/" target="_blank" rel="noopener">Ir al Observatorio</a>
+                                        </li>
+                                        <li class="snm-avisos__item" aria-roledescription="aviso">
+                                                <span class="snm-avisos__texto">Infórmate sobre el Fenómeno El Niño 2026-2027.</span>
+                                                <a href="?p=fenomeno-el-nino">Ver más</a>
+                                        </li>
+                                </ul>
+                        </div>
+                        <div class="snm-avisos__controles">
+                                <button type="button" class="snm-avisos__boton snm-avisos__boton--flecha snm-avisos__nav" data-avisos="anterior" aria-label="Aviso anterior">
+                                        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M10.8 1.6 4.4 8l6.4 6.4 1.2-1.2L6.8 8 12 2.8z"/></svg>
+                                </button>
+                                <div class="snm-avisos__puntos snm-avisos__nav" role="tablist" aria-label="Elegir aviso"></div>
+                                <button type="button" class="snm-avisos__boton snm-avisos__boton--flecha snm-avisos__nav" data-avisos="siguiente" aria-label="Aviso siguiente">
+                                        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5.2 1.6 4 2.8 9.2 8 4 13.2l1.2 1.2L11.6 8z"/></svg>
+                                </button>
+                                <button type="button" class="snm-avisos__boton" data-avisos="cerrar" aria-label="Cerrar avisos">
+                                        <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M14.4 2.8 13.2 1.6 8 6.8 2.8 1.6 1.6 2.8 6.8 8l-5.2 5.2 1.2 1.2L8 9.2l5.2 5.2 1.2-1.2L9.2 8z"/></svg>
+                                </button>
+                        </div>
+                </div>
+        </div>
+</section>
+
+<script>
+        (function () {
+                var raiz = document.getElementById('snm-avisos');
+                if (!raiz) {
+                        return;
+                }
+                try {
+                        if (sessionStorage.getItem('snm-avisos-cerrados') === '1') {
+                                raiz.hidden = true;
+                                return;
+                        }
+                } catch (e) {
+                }
+                var pista = raiz.querySelector('.snm-avisos__pista');
+                var items = raiz.querySelectorAll('.snm-avisos__item');
+                var puntos = raiz.querySelector('.snm-avisos__puntos');
+                var total = items.length;
+                var actual = 0;
+                var temporizador = null;
+                var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                if (total < 2) {
+                        raiz.classList.add('snm-avisos--uno');
+                }
+
+                for (var i = 0; i < total; i++) {
+                        var punto = document.createElement('button');
+                        punto.type = 'button';
+                        punto.className = 'snm-avisos__punto';
+                        punto.setAttribute('aria-label', 'Aviso ' + (i + 1) + ' de ' + total);
+                        punto.setAttribute('data-indice', i);
+                        puntos.appendChild(punto);
+                }
+
+                function mostrar(indice) {
+                        actual = (indice + total) % total;
+                        pista.style.transform = 'translateX(' + (-100 * actual) + '%)';
+                        Array.prototype.forEach.call(items, function (item, n) {
+                                item.setAttribute('aria-hidden', n === actual ? 'false' : 'true');
+                                Array.prototype.forEach.call(item.querySelectorAll('a'), function (a) {
+                                        a.tabIndex = n === actual ? 0 : -1;
+                                });
+                        });
+                        Array.prototype.forEach.call(puntos.children, function (p, n) {
+                                p.setAttribute('aria-current', n === actual ? 'true' : 'false');
+                        });
+                }
+
+                function detener() {
+                        clearInterval(temporizador);
+                        temporizador = null;
+                }
+
+                function iniciar() {
+                        detener();
+                        if (total > 1 && !reducido) {
+                                temporizador = setInterval(function () {
+                                        mostrar(actual + 1);
+                                }, 3000);
+                        }
+                }
+
+                raiz.addEventListener('click', function (e) {
+                        var boton = e.target.closest('button');
+                        if (!boton) {
+                                return;
+                        }
+                        var accion = boton.getAttribute('data-avisos');
+                        if (accion === 'anterior') {
+                                mostrar(actual - 1);
+                                iniciar();
+                        } else if (accion === 'siguiente') {
+                                mostrar(actual + 1);
+                                iniciar();
+                        } else if (accion === 'cerrar') {
+                                detener();
+                                raiz.hidden = true;
+                                try {
+                                        sessionStorage.setItem('snm-avisos-cerrados', '1');
+                                } catch (err) {
+                                }
+                        } else if (boton.hasAttribute('data-indice')) {
+                                mostrar(parseInt(boton.getAttribute('data-indice'), 10));
+                                iniciar();
+                        }
+                });
+
+                raiz.addEventListener('mouseenter', detener);
+                raiz.addEventListener('mouseleave', iniciar);
+                raiz.addEventListener('focusin', detener);
+                raiz.addEventListener('focusout', iniciar);
+
+                var inicioX = null;
+                var ventana = raiz.querySelector('.snm-avisos__ventana');
+                ventana.addEventListener('touchstart', function (e) {
+                        inicioX = e.touches[0].clientX;
+                        detener();
+                }, {passive: true});
+                ventana.addEventListener('touchend', function (e) {
+                        if (inicioX === null) {
+                                return;
+                        }
+                        var dx = e.changedTouches[0].clientX - inicioX;
+                        if (Math.abs(dx) > 40) {
+                                mostrar(actual + (dx < 0 ? 1 : -1));
+                        }
+                        inicioX = null;
+                        iniciar();
+                });
+
+                mostrar(0);
+                iniciar();
+        })();
+</script>
+
+
+<nav class="snm-nav">
+        <div class="snm-nav__container">
+                <button class="snm-nav__toggle" id="snm-toggle" aria-label="Alternar menú">
+                        <span class="snm-nav__toggle-bar"></span>
+                        <span class="snm-nav__toggle-bar"></span>
+                        <span class="snm-nav__toggle-bar"></span>
+                </button>
+                <a href="#" class="snm-nav__brand">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c0/Logo_SENAMHI.svg" alt="SENAMHI">
+                </a>
+                <ul class="snm-nav__list" id="snm-menu-list">
+                        <li class="snm-nav__item snm-nav__item--select">
+                                <select class="snm-select" id="snm-region-select" aria-label="Seleccionar departamento">
+                                </select>
+                        </li>
+                </ul>
+        </div>
+</nav>
+
+<script>
+        const BASE_URL = 'https://www.senamhi.gob.pe/';
+
+        const regions = [
+                { value: '', label: 'Perú' },
+                { value: 'amazonas', label: 'Amazonas' },
+                { value: 'ancash', label: 'Áncash' },
+                { value: 'apurimac', label: 'Apurímac' },
+                { value: 'arequipa', label: 'Arequipa' },
+                { value: 'ayacucho', label: 'Ayacucho' },
+                { value: 'cajamarca', label: 'Cajamarca' },
+                { value: 'cusco', label: 'Cusco' },
+                { value: 'huancavelica', label: 'Huancavelica' },
+                { value: 'huanuco', label: 'Huánuco' },
+                { value: 'ica', label: 'Ica' },
+                { value: 'junin', label: 'Junín' },
+                { value: 'la-libertad', label: 'La Libertad' },
+                { value: 'lambayeque', label: 'Lambayeque' },
+                { value: 'lima', label: 'Lima / Callao' },
+                { value: 'loreto', label: 'Loreto' },
+                { value: 'madre-de-dios', label: 'Madre de Dios' },
+                { value: 'moquegua', label: 'Moquegua' },
+                { value: 'pasco', label: 'Pasco' },
+                { value: 'piura', label: 'Piura' },
+                { value: 'puno', label: 'Puno' },
+                { value: 'san-martin', label: 'San Martín' },
+                { value: 'tacna', label: 'Tacna' },
+                { value: 'tumbes', label: 'Tumbes' },
+                { value: 'ucayali', label: 'Ucayali' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+                const menuList = document.getElementById('snm-menu-list');
+                const regionSelect = document.getElementById('snm-region-select');
+                const hamburger = document.getElementById('snm-toggle');
+
+                // Populate region select
+                const currentRegion = new URLSearchParams(window.location.search).get('dp') || '';
+                regions.forEach(region => {
+                        const option = document.createElement('option');
+                        option.value = region.value;
+                        option.textContent = region.label;
+                        if (region.value === currentRegion) option.selected = true;
+                        regionSelect.appendChild(option);
+                });
+
+                regionSelect.addEventListener('change', () => {
+                        const params = new URLSearchParams(window.location.search);
+                        if (regionSelect.value) {
+                                params.set('dp', regionSelect.value);
+                        } else {
+                                params.delete('dp');
+                        }
+                        const queryString = params.toString();
+                        window.location.href = window.location.pathname + (queryString ? '?' + queryString : '');
+                });
+
+                const menuData = [
+                        { title: 'Avisos', url: BASE_URL + '?p=monitoreo-regional' },
+                        {
+                                title: 'Tiempo', url: null,
+                                dropdown: [
+                                        { title: 'Monitoreo de temperatura', url: BASE_URL + '?p=monitoreo-de-temperatura' },
+                                        { title: 'Pronóstico meteorológico', url: BASE_URL + '?p=pronostico-meteorologico' },
+                                        { title: 'Pronóstico y tiempo actual Lima', url: BASE_URL + '?p=pronostico-lima' },
+                                        { title: 'Monitoreo meteorológico', url: BASE_URL + '?p=monitoreo-meteorologico' },
+                                        { title: 'Aviso de lluvia a muy corto plazo', url: BASE_URL + '?p=reportes-nowcasting' },
+                                        { title: 'Aviso de lluvia a corto plazo (24 H)', url: BASE_URL + '?p=aviso-24H' },
+                                        { title: 'Aviso meteorológico', url: BASE_URL + '?p=aviso-meteorologico' },
+                                        { title: 'Radiación UV', url: BASE_URL + '?p=radiacion-uv-monitoreo' },
+                                        { title: 'Calidad del aire', url: BASE_URL + '?p=calidad-del-aire' },
+                                        { title: 'Imágenes de satélites, radares y sondajes', url: BASE_URL + '?p=satelites-goes19' },
+                                        { title: 'Vigilancia de volcanes', url: BASE_URL + 'site/volcan/' },
+                                        { title: 'Incendios forestales', url: BASE_URL + 'site/incendio/' },
+                                        { title: 'Aviso ambiental atmosférico', url: BASE_URL + '?p=incendio-urbano' }
+                                ]
+                        },
+                        { title: 'Clima', url: BASE_URL + 'site/vigilancia-climatica' },
+                        {
+                                title: 'Predicción numérica', url: null,
+                                dropdown: [
+                                        { title: 'Predicción numérica del tiempo', url: BASE_URL + '?p=prediccion-tiempo' },
+                                        { title: 'Predicción numérica del clima', url: BASE_URL + '?p=prediccion-clima' },
+                                        { title: 'Predicción numérica de calidad del aire', url: BASE_URL + '?p=pronostico-numerico-calidad-de-aire' },
+                                        { title: 'HPC - NUNA', url: BASE_URL + 'hpcnuna/' },
+                                        { title: 'IUV', url: BASE_URL + '?p=pronostico-radiacion-uv-numerico' },
+                                        { title: 'Volcanes', url: BASE_URL + 'site/volcan/?p=___Sabancaya' },
+                                        { title: 'Tendhis', url: BASE_URL + 'tendenciashistoricas/' },
+                                        { title: 'Cambio climático', url: 'https://idesep.senamhi.gob.pe/geovisoridesep/go?accion=06.13.001.03.001.513.0000.00.00' }
+                                ]
+                        },
+                        {
+                                title: 'Hidrología', url: null,
+                                dropdown: [
+                                        { title: 'Aviso hidrológico - PHISIS', url: BASE_URL + '?p=avisos-hidrologicos' },
+                                        { title: 'Monitoreo hidrológico - PHISIS', url: BASE_URL + '?p=monitoreo-hidrologico' },
+                                        { title: 'Pronóstico de caudales - PHISIS', url: BASE_URL + '?p=pronostico-hidrologico' },
+                                        { title: 'Anomalías de caudal', url: BASE_URL + '?p=mapa-anomalias' },
+                                        { title: 'Reservorios - PHISIS', url: BASE_URL + '?p=mapa-reservorios' },
+                                        { title: 'CHIRILU - PHISIS', url: BASE_URL + '?p=monitoreo-chirilu' },
+                                        { title: 'Urubamba - PHISIS', url: BASE_URL + '?p=monitoreo-urubamba' },
+                                        { title: 'Piura - PHISIS', url: BASE_URL + '?p=monitoreo-piura' },
+                                        { title: 'Aviso ante posible activación de quebradas', url: BASE_URL + '?p=aviso-activacion-quebrada' },
+                                        { title: 'Pronóstico de inundaciones fluviales - SONICS-PBI', url: BASE_URL + '?p=sonics-pbi' },
+                                        { title: 'Pronóstico de inundaciones urbanas - ARES', url: BASE_URL + '?p=ares' },
+                                        { title: 'Indicadores de sequías', url: BASE_URL + '?p=sequias' },
+                                        { title: 'Visor (curvas de intensidad-duración-frecuencia)', url: 'https://idesep.senamhi.gob.pe/dhi-idf/' }
+                                ]
+                        },
+                        {
+                                title: 'Agrometeorología', url: null,
+                                dropdown: [
+                                        { title: 'Monitoreo agroclimático', url: BASE_URL + '?p=boletin-agro' },
+                                        { title: 'Pronóstico y monitoreo agrometeorológico', url: BASE_URL + '?p=impacto-en-la-agricultura' },
+                                        { title: 'Pronóstico de riesgo agroclimático', url: BASE_URL + '?p=riesgo-agro' },
+                                        { title: 'Sistema de información agrometeorológica - SIA', url: 'http://sia.senamhi.gob.pe/' }
+                                ]
+                        },
+                        {
+                                title: 'Datos', url: null,
+                                dropdown: [
+                                        { title: 'Datos espaciales - IDESEP', url: 'https://idesep.senamhi.gob.pe/portalidesep/' },
+                                        { title: 'Datos de radiosondeo', url: BASE_URL + '?p=estaciones-radiosondeo' },
+                                        { title: 'Datos hidrometeorológicos', url: BASE_URL + '?p=estaciones' },
+                                        { title: 'Descarga de datos', url: BASE_URL + 'site/descarga-datos/' },
+                                        { title: 'Solicitud de datos', url: BASE_URL + '?p=solicitud-servicio' }
+                                ]
+                        },
+                        {
+                                title: 'Servicios al ciudadano', url: null,
+                                dropdown: [
+                                        { title: 'Servicios (TUSNE)', url: BASE_URL + '?p=tusne' },
+                                        { title: 'Servicios con fines académicos', url: BASE_URL + '?p=tusne-tesis' },
+                                        { title: 'Evaluación de documentos técnicos', url: BASE_URL + '?p=servicios-sea' },
+                                        { title: 'TUPA', url: BASE_URL + '?p=tupa' },
+                                        // { title: 'Libro de reclamaciones', url: 'https://reclamos.servicios.gob.pe/?institution_id=203' },
+                                        { title: 'Libro de reclamaciones', url: BASE_URL + '?p=libro-reclamaciones' },
+                                        { title: 'Consulta tu trámite', url: 'https://www.senamhi.gob.pe/consultatutramite/inicio.do' },
+                                        { title: 'Estudios e investigaciones', url: BASE_URL + '?p=estudios' },
+                                        { title: 'Boletines', url: BASE_URL + '?p=boletines' },
+                                        { title: 'Material gráfico', url: BASE_URL + '?p=material-grafico' },
+                                        { title: 'Repositorio institucional', url: 'https://repositorio.senamhi.gob.pe/' }
+                                ]
+                        }
+                ];
+
+                const menuHTML = menuData.map(menuItem => {
+                        if (menuItem.dropdown) {
+                                const parentHref = menuItem.url || 'javascript:void(0)';
+                                return `
+                                <li class="snm-nav__item snm-nav__item--has-dropdown">
+                                        <a href="${parentHref}" class="snm-nav__link">${menuItem.title} <span class="snm-nav__arrow">▾</span></a>
+                                        <ul class="snm-nav__dropdown">
+                                                ${menuItem.dropdown.map(subItem => `
+                                                        <li class="snm-nav__dropdown-item"><a href="${subItem.url}" class="snm-nav__dropdown-link">${subItem.title}</a></li>
+                                                `).join('')}
+                                        </ul>
+                                </li>`;
+                        }
+                        return `<li class="snm-nav__item"><a href="${menuItem.url}" class="snm-nav__link">${menuItem.title}</a></li>`;
+                }).join('');
+
+                menuList.insertAdjacentHTML('beforeend', menuHTML);
+
+                const dropdownItems = document.querySelectorAll('.snm-nav__item--has-dropdown');
+
+                hamburger.addEventListener('click', () => {
+                        hamburger.classList.toggle('snm-is-active');
+                        menuList.classList.toggle('snm-is-active');
+                });
+
+                dropdownItems.forEach(dropdownItem => {
+                        const trigger = dropdownItem.querySelector('.snm-nav__link');
+                        trigger.addEventListener('click', (e) => {
+                                if (window.innerWidth <= 1200) {
+                                        e.preventDefault();
+                                        dropdownItems.forEach(other => {
+                                                if (other !== dropdownItem) other.classList.remove('snm-is-open');
+                                        });
+                                        dropdownItem.classList.toggle('snm-is-open');
+                                }
+                        });
+                });
+
+                window.addEventListener('resize', () => {
+                        if (window.innerWidth > 1200) {
+                                hamburger.classList.remove('snm-is-active');
+                                menuList.classList.remove('snm-is-active');
+                                dropdownItems.forEach(dropdownItem => dropdownItem.classList.remove('snm-is-open'));
+                        }
+                });
+        });
+</script>
+<style>
+    .modal-body{
+        color: #0f1217;
+    }
+
+</style>
+
+<div class="modal" tabindex="-1" role="dialog" id="ModalAvisosMeteorologicos">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><strong>COMUNICADO</strong></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Producto experimental en etapa de evaluaci&oacute;n.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(window).on('load',function(){
+        // $('#ModalNowcasting').modal('show');
+    });
+
+
+    $(document).ready(function () {
+        //$('#ModalAvisosMeteorologicos').modal('show');
+        //$('#myModal').modal('show');
+    });
+
+    /*$(window).on('load',function(){
+        $('#myModal').modal('show');
+    });*/
+</script>
+
+<div class="container-fluid box-bg box-bg-tiempo-color">
+    <div class="row">
+
+        <div class="container">
+            <div class="row box-conten-int">
+                <h1>Tiempo / Aviso Meteorol&oacute;gico</h1>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="container box-conten-int">
+    <div class="row">
+        <div class="col-12">
+            <!--inicio contenido-->
+            <div class="col-12 col-md-12 col-lg-12">                
+                                <h2>Avisos Meteorol&oacute;gicos a nivel nacional<!-- - (Producto Experimental)--></h2>
+            </div>
+            <p>
+                Los Avisos Meteorol&oacute;gicos son pron&oacute;sticos de car&aacute;cter preventivo 
+                ante eventos severos, indicando 
+                las &aacute;reas que podr&iacute;an verse afectadas y el nivel de peligrosidad.            
+            </p>
+            <br />
+            <link rel="stylesheet" type="text/css" href="public/lib/dataTable/css/dataTables.bootstrap4.min.css">
+<link rel="stylesheet" type="text/css" href="public/lib/dataTable/css/responsive.dataTables.min.css">
+<link rel="stylesheet" href="public/css/transparencia-portal.css">
+<link href="public/css/avisos.css" rel="stylesheet" type="text/css"/>
+<style>
+    @media screen and (max-width: 576px) {
+        div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+            white-space: normal;
+        }
+        .dataTables_info {
+            display: inline;
+            padding: 0;
+            white-space: normal;
+        }
+        li.paginate_button {
+            display: inline;
+        }
+        .pagination {
+            display: inline-block;
+        }
+        .page-link {
+            display: inline-block;
+        }
+    }
+
+    /* El color de la letra indica el estado: rojo = vigente, oscuro = emitido (como avisos.css). */
+    .tp td.vigente, .tp td.vigente a {
+        color: #d9534f;
+        font-weight: bold;
+    }
+
+    .tp td.emitido {
+        color: #333;
+        font-weight: bold;
+    }
+
+    .tp td.emitido a {
+        color: #000;
+    }
+
+    /* Fechas (emision, inicio, fin) y duracion en una sola linea. */
+    .tp-tabla td:nth-child(n+3):nth-child(-n+6) {
+        white-space: nowrap;
+    }
+</style>
+<script type="text/javascript" src="public/lib/dataTable/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="public/lib/dataTable/js/dataTables.bootstrap4.min.js"></script>
+<script type="text/javascript" src="public/lib/dataTable/js/dataTables.responsive.min.js"></script>
+
+<div class="tp">
+    <form class="filter-form tp-filtros" method="get" action="./">
+        <input type="hidden" name="p" value="aviso-meteorologico">
+        <div class="form-row">
+            <div class="form-group col-6 col-md-3">
+                <label for="cboAnioAviso">A&ntilde;o</label>
+                <select id="cboAnioAviso" name="anio" class="form-control" onchange="this.form.submit()">
+                    <option value="">Recientes</option>
+                                            <option value="2026">2026</option>
+                                            <option value="2025">2025</option>
+                                            <option value="2024">2024</option>
+                                            <option value="2023">2023</option>
+                                            <option value="2022">2022</option>
+                                            <option value="2021">2021</option>
+                                    </select>
+            </div>
+            <div class="form-group col-6 col-md-3">
+                <label for="cboDepAviso">Departamento</label>
+                <select id="cboDepAviso" name="dp" class="form-control" onchange="this.form.submit()">
+                    <option value="">Todos</option>
+                                            <option value="amazonas">Amazonas</option>
+                                            <option value="ancash">&Aacute;ncash</option>
+                                            <option value="apurimac">Apur&iacute;mac</option>
+                                            <option value="arequipa">Arequipa</option>
+                                            <option value="ayacucho">Ayacucho</option>
+                                            <option value="cajamarca">Cajamarca</option>
+                                            <option value="callao">Callao</option>
+                                            <option value="cusco">Cusco</option>
+                                            <option value="huancavelica">Huancavelica</option>
+                                            <option value="huanuco">Hu&aacute;nuco</option>
+                                            <option value="ica">Ica</option>
+                                            <option value="junin">Jun&iacute;n</option>
+                                            <option value="la-libertad">La Libertad</option>
+                                            <option value="lambayeque">Lambayeque</option>
+                                            <option value="lima">Lima</option>
+                                            <option value="loreto">Loreto</option>
+                                            <option value="madre-de-dios">Madre de Dios</option>
+                                            <option value="moquegua">Moquegua</option>
+                                            <option value="pasco">Pasco</option>
+                                            <option value="piura">Piura</option>
+                                            <option value="puno">Puno</option>
+                                            <option value="san-martin">San Mart&iacute;n</option>
+                                            <option value="tacna">Tacna</option>
+                                            <option value="tumbes">Tumbes</option>
+                                            <option value="ucayali">Ucayali</option>
+                                    </select>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="txtAviso">N&uacute;mero o t&iacute;tulo del aviso</label>
+                <input id="txtAviso" type="search" class="form-control" placeholder="Ej.: 490 o precipitaciones" autocomplete="off">
+            </div>
+        </div>
+    </form>
+
+    
+    <table id="table_id" class="table table-striped display compact table-bordered table-hover tp-tabla" cellspacing="0" width="100%">
+        <thead>
+        <tr>
+            <th>Aviso</th>
+            <th>Nro.</th>
+            <th>Emisi&oacute;n</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th>Duraci&oacute;n</th>
+            <th>Nivel</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script type="text/javascript">
+    var AVMET_FILAS = [["e","29440",2026,"INCREMENTO DE TEMPERATURA NOCTURNA EN LA COSTA Y SIERRA",509,"2026-12-09","2026-12-11","2026-12-14",96,4],["e","29439",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",508,"2026-12-09","2026-12-11","2026-12-14",96,4],["v","29438",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",507,"2026-12-08","2026-12-09","2026-12-11",72,2],["v","29437",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",506,"2026-12-07","2026-12-09","2026-12-11",72,4],["v","29436",2026,"LLOVIZNA EN LA COSTA CENTRO Y SUR",505,"2026-12-06","2026-12-08","2026-12-10",72,2],["v","29435",2026,"INCREMENTO DE TEMPERATURA NOCTURNA EN LA COSTA Y SIERRA",504,"2026-12-04","2026-12-07","2026-12-10",96,4],["v","29434",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA  Y SIERRA",503,"2026-12-04","2026-12-07","2026-12-10",96,4],["","29433",2026,"INCREMENTO DE VIENTO EN LA COSTA",502,"2026-12-04","2026-12-06","2026-12-08",62,2],["","29432",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",501,"2026-12-04","2026-12-06","2026-12-08",72,4],["","29431",2026,"INCREMENTO DE VIENTO EN LA SELVA CENTRO Y SUR - DÉCIMO SEXTO FRIAJE",500,"2026-12-02","2026-12-04","2026-12-05",48,2],["","29430",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - DÉCIMO SEXTO FRIAJE",499,"2026-12-02","2026-12-04","2026-12-05",48,3],["","29429",2026,"LLOVIZNA EN LA COSTA CENTRO Y SUR",498,"2026-12-02","2026-12-03","2026-12-05",72,3],["","29428",2026,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 491)",497,"2026-12-01","2026-12-03","2026-12-05",72,3],["","29427",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 490)",496,"2026-12-01","2026-12-03","2026-12-05",72,4],["","29426",2026,"INCREMENTO DE TEMPERATURA NOCTURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 489)",495,"2026-12-01","2026-12-03","2026-12-06",96,4],["","29425",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 488)",494,"2026-11-30","2026-12-03","2026-12-06",96,4],["","29424",2026,"LLOVIZNA EN LA COSTA SUR (EXTENSIÓN DEL AVISO 487)",493,"2026-11-30","2026-12-01","2026-12-02",48,3],["","29423",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",492,"2026-11-29","2026-12-01","2026-12-02",48,2],["","29422",2026,"LLUVIA EN LA SELVA",491,"2026-11-29","2026-12-01","2026-12-02",48,3],["","29421",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",490,"2026-11-28","2026-11-30","2026-12-02",72,4],["","29407",2026,"INCREMENTO DE TEMPERATURA NOCTURNA EN LA COSTA Y SIERRA",489,"2026-11-27","2026-11-29","2026-12-02",96,4],["","29406",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",488,"2026-11-27","2026-11-29","2026-12-02",86,4],["","29405",2026,"LLOVIZNA EN LA COSTA SUR",487,"2026-11-26","2026-11-28","2026-11-30",72,4],["","29404",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",486,"2026-11-25","2026-11-27","2026-11-29",72,4],["","29403",2026,"INCREMENTO DE TEMPERATURA NOCTURNA EN LA COSTA Y SIERRA",485,"2026-11-24","2026-11-25","2026-11-28",96,4],["","29402",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",484,"2026-11-23","2026-11-25","2026-11-28",86,4],["","29401",2026,"INCREMENTO DE VIENTO EN LA COSTA",483,"2026-11-23","2026-11-25","2026-11-27",72,2],["","29382",2026,"LLOVIZNA EN LA COSTA CENTRO Y SUR",482,"2026-11-22","2026-11-24","2026-11-26",72,2],["","29381",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 477)",481,"2026-11-22","2026-11-24","2026-11-26",72,4],["","29380",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",480,"2026-11-20","2026-11-22","2026-11-24",72,4],["","29379",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR (EXTENSIÓN DEL AVISO 475)",479,"2026-11-20","2026-11-22","2026-11-24",72,2],["","29378",2026,"LLOVIZNA EN LA COSTA CENTRO Y SUR (EXTENSIÓN DEL AVISO 473)",478,"2026-11-19","2026-11-21","2026-11-23",72,2],["","29377",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",477,"2026-11-19","2026-11-21","2026-11-23",72,4],["","29376",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y EN LA SIERRA (EXTENSIÓN DEL AVISO 471)",476,"2026-11-19","2026-11-21","2026-11-24",96,4],["","29375",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",475,"2026-11-17","2026-11-19","2026-11-21",62,2],["","29374",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA (EXTENSIÓN DEL AVISO 469)",474,"2026-11-17","2026-11-19","2026-11-21",72,3],["","29373",2026,"LLOVIZNA EN LA COSTA CENTRO Y SUR",473,"2026-11-16","2026-11-18","2026-11-20",72,2],["","29372",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 467)",472,"2026-11-16","2026-11-18","2026-11-20",72,3],["","29371",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y EN LA SIERRA",471,"2026-11-15","2026-11-17","2026-11-20",86,4],["","29370",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",470,"2026-11-14","2026-11-16","2026-11-18",60,3],["","29369",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",469,"2026-11-14","2026-11-16","2026-11-18",62,4],["","29368",2026,"INCREMENTO DE VIENTO EN LA SELVA",468,"2026-11-14","2026-11-16","2026-11-18",72,3],["","29367",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",467,"2026-11-13","2026-11-15","2026-11-17",72,3],["","29363",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA (EXTENSIÓN DEL AVISO 463)",466,"2026-11-11","2026-11-12","2026-11-14",72,3],["","29362",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 458)",465,"2026-11-11","2026-11-13","2026-11-16",96,4],["","29361",2026,"PRECIPITACIONES EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 462)",464,"2026-11-10","2026-11-12","2026-11-14",72,4],["","29360",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",463,"2026-11-09","2026-11-10","2026-11-11",38,3],["","29359",2026,"PRECIPITACIONES EN LA COSTA Y SIERRA",462,"2026-11-07","2026-11-09","2026-11-11",72,4],["","29358",2026,"INCREMENTO DE VIENTO EN LA SELVA CENTRO Y SUR - DECIMO QUINTO FRIAJE",461,"2026-11-06","2026-11-08","2026-11-09",48,3],["","29357",2026,"DECIMO QUINTO FRIAJE",460,"2026-11-06","2026-11-09","2026-11-09",24,2],["","29356",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA CENTRO Y SUR - DECIMO QUINTO FRIAJE",459,"2026-11-06","2026-11-08","2026-11-09",48,3],["","29355",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",458,"2026-11-06","2026-11-09","2026-11-12",96,4],["","29354",2026,"LLUVIA EN LA SELVA - DÉCIMO QUINTO FRIAJE",457,"2026-11-05","2026-11-08","2026-11-09",48,2],["","29353",2026,"PRECIPITACIONES EN LA COSTA Y SIERRA",456,"2026-11-05","2026-11-06","2026-11-08",72,4],["","29352",2026,"PRECIPITACIONES EN LA SIERRA SUR (AVISO CANCELADO)",455,"2026-11-04","2026-11-06","2026-11-08",72,3],["","29351",2026,"PRECIPITACIONES EN LA COSTA CENTRO Y SUR (EXTENSIÓN DEL AVISO N 450)",454,"2026-11-04","2026-11-05","2026-11-06",48,2],["","29350",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSION DEL AVISO 447)",453,"2026-11-03","2026-11-05","2026-11-08",96,4],["","29349",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",452,"2026-11-02","2026-11-04","2026-11-05",48,3],["","29348",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",451,"2026-11-02","2026-11-04","2026-11-06",60,4],["","29347",2026,"PRECIPITACIONES EN LA COSTA CENTRO Y SUR",450,"2026-10-31","2026-11-02","2026-11-04",72,3],["","29329",2026,"INCREMENTO DE VIENTO EN LA COSTA",449,"2026-10-30","2026-11-02","2026-11-04",72,3],["","29328",2026,"PRECIPITACIONES EN LA SIERRA",448,"2026-10-30","2026-11-01","2026-11-03",72,3],["","29327",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",447,"2026-10-30","2026-11-01","2026-11-04",96,4],["","29313",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",446,"2026-10-28","2026-10-30","2026-11-01",72,2],["","29312",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA NORTE (EXTENSIÓN DEL AVISO 440)",445,"2026-10-27","2026-10-30","2026-11-01",72,4],["","29311",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",444,"2026-10-27","2026-10-29","2026-10-31",72,3],["","29310",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",443,"2026-10-27","2026-10-29","2026-10-31",72,4],["","29309",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA SUR - DÉCIMO CUARTO FRIAJE",442,"2026-10-27","2026-10-29","2026-10-29",16,3],["","29308",2026,"LLUVIA EN LA SELVA - DÉCIMO CUARTO FRIAJE",441,"2026-10-27","2026-10-28","2026-10-29",48,2],["","29307",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",440,"2026-10-25","2026-10-27","2026-10-29",72,4],["","29306",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA CENTRO Y SUR (DÉCIMO TERCER FRIAJE)",439,"2026-10-24","2026-10-26","2026-10-27",38,2],["","29305",2026,"LLUVIA EN LA SELVA CENTRO Y SUR (DÉCIMO TERCER FRIAJE)",438,"2026-10-24","2026-10-25","2026-10-26",36,2],["","29304",2026,"INCREMENTO DE VIENTO EN LA SIERRA SUR",437,"2026-10-24","2026-10-26","2026-10-28",60,2],["","29303",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA NORTE Y CENTRO",436,"2026-10-24","2026-10-26","2026-10-28",62,4],["","29302",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 432)",435,"2026-10-24","2026-10-26","2026-10-26",24,4],["","29301",2026,"INCREMENTO DE VIENTO EN LA SELVA",434,"2026-10-23","2026-10-24","2026-10-25",48,2],["","29300",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",433,"2026-10-22","2026-10-24","2026-10-26",62,4],["","29299",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",432,"2026-10-22","2026-10-23","2026-10-25",72,4],["","29298",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA  Y SIERRA",431,"2026-10-21","2026-10-23","2026-10-25",72,4],["","29297",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 426) (AVISO CANCELADO)",430,"2026-10-21","2026-10-23","2026-10-25",72,3],["","29296",2026,"PRECIPITACIONES EN LA COSTA CENTRO Y SUR",429,"2026-10-20","2026-10-22","2026-10-24",43,4],["","29295",2026,"NEVADA EN LA SIERRA SUR",428,"2026-10-20","2026-10-22","2026-10-24",72,3],["","29292",2026,"INCREMENTO DE VIENTO EN LA COSTA",427,"2026-10-19","2026-10-21","2026-10-23",72,4],["","29291",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (ACTUALIZACIÓN DEL AVISO 425)",426,"2026-10-19","2026-10-20","2026-10-22",72,3],["","29290",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (AVISO CANCELADO)",425,"2026-10-18","2026-10-20","2026-10-21",48,3],["","29289",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA CENTRO Y SUR",424,"2026-10-18","2026-10-20","2026-10-22",72,4],["","29288",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR  Y SIERRA SUR",423,"2026-10-16","2026-10-18","2026-10-20",72,3],["","29287",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",422,"2026-10-16","2026-10-18","2026-10-19",34,2],["","29267",2026,"PRECIPITACIONES EN LA SIERRA NORTE Y COSTA NORTE",421,"2026-10-15","2026-10-17","2026-10-19",72,3],["","29266",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",420,"2026-10-15","2026-10-17","2026-10-18",48,2],["","29265",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA  Y SIERRA",419,"2026-10-15","2026-10-17","2026-10-19",72,4],["","29264",2026,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 411)",418,"2026-10-14","2026-10-17","2026-10-17",24,2],["","29263",2026,"INCREMENTO DE VIENTO EN LA SELVA CENTRO Y SUR (DECIMO SEGUNDO FRIAJE)",417,"2026-10-14","2026-10-16","2026-10-17",48,2],["","29262",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA CENTRO Y SUR - DÉCIMO SEGUNDO FRIAJE",416,"2026-10-13","2026-10-15","2026-10-16",48,2],["","29261",2026,"LLUVIA EN LA SELVA - DÉCIMO SEGUNDO FRIAJE",415,"2026-10-13","2026-10-15","2026-10-17",72,3],["","29260",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR (EXTENSION DEL AVISO 410)",414,"2026-10-13","2026-10-15","2026-10-16",48,2],["","29259",2026,"INCREMENTO DE VIENTO EN LA SIERRA SUR (EXTENSIÓN DEL AVISO 407)",413,"2026-10-12","2026-10-14","2026-10-15",48,3],["","29258",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 404)",412,"2026-10-12","2026-10-14","2026-10-16",72,4],["","29257",2026,"INCREMENTO DE VIENTO EN LA COSTA",411,"2026-10-12","2026-10-13","2026-10-16",96,3],["","29256",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",410,"2026-10-11","2026-10-13","2026-10-14",48,3],["","29255",2026,"PRECIPITACIONES EN LA SIERRA NORTE Y COSTA NORTE (EXTENSIÓN DEL AVISO 403)",409,"2026-10-10","2026-10-12","2026-10-13",48,2],["","29254",2026,"LLOVIZNA EN LA COSTA",408,"2026-10-10","2026-10-12","2026-10-14",72,3],["","29253",2026,"INCREMENTO DE VIENTO EN LA SIERRA SUR",407,"2026-10-09","2026-10-11","2026-10-13",72,3],["","29252",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",406,"2026-10-09","2026-10-10","2026-10-12",72,2],["","29251",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 401)",405,"2026-10-09","2026-10-10","2026-10-12",72,3],["","29249",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",404,"2026-10-08","2026-10-10","2026-10-13",96,4],["","29248",2026,"PRECIPITACIONES EN LA SIERRA NORTE Y COSTA NORTE",403,"2026-10-07","2026-10-09","2026-10-11",72,3],["","29247",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",402,"2026-10-07","2026-10-08","2026-10-09",36,2],["","29227",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",401,"2026-10-06","2026-10-08","2026-10-09",48,2],["","29208",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 391)",400,"2026-10-04","2026-10-06","2026-10-09",96,4],["","29188",2026,"PRECIPITACIONES EN LA SIERRA NORTE Y COSTA NORTE (EXTENSIÓN DEL AVISO 392)",399,"2026-10-03","2026-10-05","2026-10-07",72,3],["","29187",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",398,"2026-10-03","2026-10-05","2026-10-07",72,4],["","29168",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",397,"2026-10-02","2026-10-04","2026-10-06",62,4],["","29167",2026,"INCREMENTO DE VIENTO EN LA COSTA DE MOQUEGUA Y TACNA (AVISO REGIONAL)",396,"2026-10-02","2026-10-03","2026-10-03",24,2],["","29149",2026,"INCREMENTO DE VIENTO EN LA SELVA",395,"2026-10-01","2026-10-03","2026-10-05",72,3],["","29148",2026,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",394,"2026-10-01","2026-10-03","2026-10-05",72,2],["","29147",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 388)",393,"2026-10-01","2026-10-03","2026-10-04",48,3],["","29128",2026,"PRECIPITACIONES EN LA SIERRA NORTE Y COSTA NORTE",392,"2026-09-30","2026-10-02","2026-10-04",72,3],["","29127",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",391,"2026-09-30","2026-10-02","2026-10-05",96,4],["","29110",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",390,"2026-09-28","2026-09-30","2026-10-01",48,3],["","29109",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - UNDÉCIMO FRIAJE",389,"2026-09-28","2026-09-30","2026-10-02",72,2],["","29108",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",388,"2026-09-28","2026-09-30","2026-10-02",72,3],["","29089",2026,"LLUVIA EN LA SELVA - UNDÉCIMO FRIAJE",387,"2026-09-27","2026-09-30","2026-10-02",72,3],["","29088",2026,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",386,"2026-09-27","2026-09-29","2026-09-30",48,3],["","29087",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",385,"2026-09-27","2026-09-29","2026-10-01",72,4],["","29069",2026,"NEVADA EN LA SIERRA SUR",384,"2026-09-26","2026-09-28","2026-09-29",48,3],["","29068",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",383,"2026-09-26","2026-09-28","2026-09-29",48,3],["","29067",2026,"LLOVIZNA EN LA COSTA CENTRO Y SUR",382,"2026-09-26","2026-09-28","2026-09-30",72,3],["","29047",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",381,"2026-09-25","2026-09-27","2026-09-29",72,3],["","29028",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 375)",380,"2026-09-24","2026-09-26","2026-09-28",72,4],["","29027",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",379,"2026-09-24","2026-09-26","2026-09-27",48,2],["","29007",2026,"INCREMENTO DE VIENTO EN LA SIERRA",378,"2026-09-23","2026-09-25","2026-09-26",48,3],["","28987",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",377,"2026-09-22","2026-09-24","2026-09-26",62,2],["","28968",2026,"PRECIPITACIONES EN LA SIERRA NORTE Y COSTA NORTE",376,"2026-09-21","2026-09-23","2026-09-24",48,2],["","28967",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",375,"2026-09-21","2026-09-23","2026-09-25",72,4],["","28947",2026,"LLOVIZNA EN LA COSTA CENTRO Y SUR",374,"2026-09-19","2026-09-20","2026-09-22",72,3],["","28927",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",373,"2026-09-18","2026-09-20","2026-09-22",72,4],["","28926",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",372,"2026-09-17","2026-09-19","2026-09-21",62,3],["","28925",2026,"NEVADA EN LA SIERRA SUR",371,"2026-09-17","2026-09-19","2026-09-19",24,2],["","28909",2026,"INCREMENTO DE VIENTO EN LA COSTA",370,"2026-09-15","2026-09-17","2026-09-19",72,3],["","28908",2026,"NEVADA EN LA SIERRA CENTRO Y SUR",369,"2026-09-15","2026-09-17","2026-09-18",48,3],["","28907",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR Y LA COSTA SUR",368,"2026-09-15","2026-09-17","2026-09-18",48,4],["","28906",2026,"INCREMENTO DE VIENTO EN LA SIERRA",367,"2026-09-14","2026-09-16","2026-09-18",72,3],["","28905",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 361)",366,"2026-09-14","2026-09-16","2026-09-19",96,4],["","28889",2026,"PRECIPITACIONES EN LA SIERRA",365,"2026-09-13","2026-09-14","2026-09-16",72,3],["","28888",2026,"DÉCIMO FRIAJE EN LA SELVA",364,"2026-09-12","2026-09-14","2026-09-15",48,2],["","28887",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - DECIMO FRIAJE",363,"2026-09-11","2026-09-13","2026-09-14",48,3],["","28886",2026,"INCREMENTO DE VIENTO EN LA SELVA - DECIMO FRIAJE",362,"2026-09-11","2026-09-13","2026-09-14",48,3],["","28885",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",361,"2026-09-11","2026-09-13","2026-09-15",62,4],["","28866",2026,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 355)",360,"2026-09-10","2026-09-12","2026-09-13",48,3],["","28865",2026,"INCREMENTO DE VIENTO EN LA SIERRA SUR (EXTENSIÓN DEL AVISO 354)",359,"2026-09-10","2026-09-12","2026-09-13",48,3],["","28845",2026,"LLUVIA EN LA SELVA - DECIMO FRIAJE",358,"2026-09-09","2026-09-13","2026-09-14",48,2],["","28826",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA NORTE Y CENTRO",357,"2026-09-08","2026-09-10","2026-09-12",62,3],["","28825",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 352)",356,"2026-09-08","2026-09-10","2026-09-12",72,4],["","28806",2026,"INCREMENTO DE VIENTO EN LA COSTA",355,"2026-09-07","2026-09-09","2026-09-11",62,3],["","28805",2026,"INCREMENTO DE VIENTO EN LA SIERRA SUR",354,"2026-09-07","2026-09-09","2026-09-11",72,3],["","28785",2026,"PRECIPITACIONES EN LA SIERRA",353,"2026-09-06","2026-09-08","2026-09-10",72,3],["","28765",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",352,"2026-09-05","2026-09-07","2026-09-09",62,4],["","28745",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",351,"2026-09-04","2026-09-05","2026-09-07",62,2],["","28729",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",350,"2026-09-03","2026-09-05","2026-09-07",72,2],["","28728",2026,"NOVENO FRIAJE EN LA SELVA",349,"2026-09-03","2026-09-07","2026-09-08",48,2],["","28727",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - NOVENO FRIAJE",348,"2026-09-03","2026-09-06","2026-09-07",48,3],["","28726",2026,"LLUVIA EN LA SELVA - NOVENO FRIAJE",347,"2026-09-03","2026-09-06","2026-09-07",48,3],["","28725",2026,"INCREMENTO DE VIENTO EN LA SELVA - NOVENO FRIAJE",346,"2026-09-03","2026-09-06","2026-09-07",48,3],["","28705",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",345,"2026-09-02","2026-09-04","2026-09-06",72,4],["","28685",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",344,"2026-09-01","2026-09-03","2026-09-05",62,3],["","28667",2026,"INCREMENTO DE TEMPERATURA  DIURNA EN LA SELVA NORTE Y CENTRO",343,"2026-08-30","2026-09-01","2026-09-02",38,3],["","28666",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",342,"2026-08-30","2026-09-01","2026-09-03",72,4],["","28665",2026,"LLUVIA EN LA SELVA CENTRO Y SUR - OCTAVO FRIAJE",341,"2026-08-30","2026-09-01","2026-09-01",24,2],["","28647",2026,"INCREMENTO DE VIENTO EN LA COSTA",340,"2026-08-28","2026-08-30","2026-08-31",48,2],["","28646",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA (EXTENSIÓN DEL AVISO 336)",339,"2026-08-27","2026-08-29","2026-08-31",72,3],["","28645",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 335)",338,"2026-08-27","2026-08-29","2026-08-31",72,4],["","28607",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",337,"2026-08-24","2026-08-25","2026-08-26",48,2],["","28606",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",336,"2026-08-24","2026-08-26","2026-08-28",62,3],["","28605",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",335,"2026-08-24","2026-08-26","2026-08-28",72,4],["","28587",2026,"NEVADA EN LA SIERRA CENTRO Y SUR",334,"2026-08-22","2026-08-23","2026-08-24",48,3],["","28586",2026,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",333,"2026-08-22","2026-08-23","2026-08-24",38,3],["","28585",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",332,"2026-08-22","2026-08-23","2026-08-25",72,4],["","28567",2026,"PRECIPITACIONES EN LA SIERRA",331,"2026-08-20","2026-08-22","2026-08-24",72,3],["","28566",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - SÉPTIMO FRIAJE",330,"2026-08-19","2026-08-21","2026-08-22",38,3],["","28565",2026,"LLUVIA EN LA SELVA - SÉPTIMO FRIAJE",329,"2026-08-19","2026-08-21","2026-08-22",48,2],["","28547",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 322)",328,"2026-08-18","2026-08-20","2026-08-22",72,4],["","28546",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",327,"2026-08-17","2026-08-19","2026-08-21",72,3],["","28545",2026,"INCREMENTO DE VIENTO EN LA COSTA",326,"2026-08-17","2026-08-19","2026-08-20",48,3],["","28531",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",325,"2026-08-15","2026-08-17","2026-08-18",48,3],["","28530",2026,"LLUVIA EN LA SELVA",324,"2026-08-15","2026-08-17","2026-08-19",62,3],["","28529",2026,"LLOVIZNA EN LA COSTA (EXTENSIÓN DEL AVISO 318)",323,"2026-08-15","2026-08-17","2026-08-19",72,4],["","28528",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",322,"2026-08-15","2026-08-17","2026-08-19",72,4],["","28527",2026,"NEVADA EN LA SIERRA CENTRO Y SUR",321,"2026-08-14","2026-08-16","2026-08-18",54,2],["","28526",2026,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",320,"2026-08-14","2026-08-16","2026-08-18",72,4],["","28525",2026,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 314)",319,"2026-08-14","2026-08-16","2026-08-18",72,3],["","28508",2026,"LLOVIZNA EN LA COSTA",318,"2026-08-13","2026-08-14","2026-08-16",72,4],["","28506",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE Y SUR",317,"2026-08-12","2026-08-14","2026-08-15",38,2],["","28505",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 312)",316,"2026-08-12","2026-08-14","2026-08-16",72,4],["","28488",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",315,"2026-08-11","2026-08-13","2026-08-15",62,2],["","28487",2026,"INCREMENTO DE VIENTO EN LA COSTA",314,"2026-08-11","2026-08-12","2026-08-15",96,3],["","28486",2026,"INCREMENTO DE VIENTO EN LA SIERRA (EXTENSIÓN DEL AVISO 308)",313,"2026-08-10","2026-08-12","2026-08-13",48,3],["","28485",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",312,"2026-08-10","2026-08-12","2026-08-13",38,4],["","28467",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",311,"2026-08-09","2026-08-11","2026-08-12",48,4],["","28466",2026,"LLOVIZNA EN LA COSTA CENTRO Y SUR",310,"2026-08-08","2026-08-10","2026-08-11",48,2],["","28465",2026,"NEVADA EN LA SIERRA CENTRO Y SUR",309,"2026-08-08","2026-08-10","2026-08-11",48,3],["","28448",2026,"INCREMENTO DE VIENTO EN LA SIERRA",308,"2026-08-07","2026-08-09","2026-08-11",62,4],["","28447",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",307,"2026-08-07","2026-08-09","2026-08-11",60,3],["","28446",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",306,"2026-08-06","2026-08-08","2026-08-10",72,4],["","28445",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",305,"2026-08-06","2026-08-07","2026-08-09",58,3],["","28425",2026,"INCREMENTO DE VIENTO EN LA COSTA",304,"2026-08-05","2026-08-07","2026-08-08",38,2],["","28408",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA CENTRO Y SUR",303,"2026-08-04","2026-08-06","2026-08-08",62,3],["","28407",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",302,"2026-08-03","2026-08-05","2026-08-07",72,3],["","28406",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR Y CENTRO",301,"2026-08-03","2026-08-04","2026-08-06",72,3],["","28386",2026,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 297)",300,"2026-07-31","2026-08-02","2026-08-02",24,2],["","28385",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 296)",299,"2026-07-31","2026-08-02","2026-08-04",72,4],["","28365",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",298,"2026-07-30","2026-08-01","2026-08-03",72,3],["","28346",2026,"INCREMENTO DE VIENTO EN LA COSTA",297,"2026-07-28","2026-07-30","2026-08-01",62,3],["","28345",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",296,"2026-07-28","2026-07-30","2026-08-01",72,4],["","28326",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",295,"2026-07-26","2026-07-27","2026-07-29",60,2],["","28325",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA (EXTENSIÓN DEL AVISO 292)",294,"2026-07-26","2026-07-28","2026-07-29",48,2],["","28305",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 290)",293,"2026-07-25","2026-07-27","2026-07-29",72,4],["","28285",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",292,"2026-07-23","2026-07-25","2026-07-27",62,3],["","28266",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",291,"2026-07-22","2026-07-24","2026-07-26",62,2],["","28265",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",290,"2026-07-22","2026-07-24","2026-07-26",72,4],["","28246",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",289,"2026-07-20","2026-07-22","2026-07-24",72,3],["","28245",2026,"LLUVIA EN LA SELVA CENTRO Y SUR",288,"2026-07-20","2026-07-22","2026-07-23",48,2],["","28226",2026,"INCREMENTO DE VIENTO EN LA COSTA",287,"2026-07-19","2026-07-21","2026-07-23",62,3],["","28225",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 282)",286,"2026-07-19","2026-07-21","2026-07-23",72,4],["","28205",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA NORTE Y CENTRO",285,"2026-07-19","2026-07-20","2026-07-21",38,2],["","28204",2026,"INCREMENTO DE VIENTO EN LA SIERRA SUR",284,"2026-07-17","2026-07-18","2026-07-19",38,3],["","28202",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",283,"2026-07-17","2026-07-19","2026-07-20",48,3],["","28182",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",282,"2026-07-16","2026-07-18","2026-07-20",62,4],["","28163",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE (EXTENSIÓN DEL AVISO 277)",281,"2026-07-15","2026-07-17","2026-07-17",24,2],["","28162",2026,"INCREMENTO DE VIENTO EN LA COSTA (ACTUALIZACIÓN DEL AVISO 278)",280,"2026-07-15","2026-07-16","2026-07-18",64,2],["","28143",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",279,"2026-07-14","2026-07-16","2026-07-19",86,2],["","28142",2026,"INCREMENTO DE VIENTO EN LA COSTA",278,"2026-07-14","2026-07-16","2026-07-18",64,2],["","28123",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",277,"2026-07-13","2026-07-14","2026-07-16",58,2],["","28122",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",276,"2026-07-13","2026-07-15","2026-07-17",62,4],["","28102",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 270)",275,"2026-07-11","2026-07-13","2026-07-14",38,3],["","28082",2026,"LLUVIA EN LA SELVA - SEXTO FRIAJE",274,"2026-07-10","2026-07-12","2026-07-13",48,2],["","28062",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",273,"2026-07-09","2026-07-11","2026-07-12",48,3],["","28044",2026,"LLUVIA EN LA SELVA NORTE Y CENTRO",272,"2026-07-08","2026-07-10","2026-07-11",48,2],["","28043",2026,"PRECIPITACIONES EN LA SIERRA NORTE Y CENTRO",271,"2026-07-08","2026-07-10","2026-07-11",48,2],["","28042",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",270,"2026-07-08","2026-07-10","2026-07-12",72,3],["","28022",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",269,"2026-07-06","2026-07-07","2026-07-09",72,3],["","28002",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 266)",268,"2026-07-05","2026-07-07","2026-07-09",72,3],["","27984",2026,"NEVADA EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 261)",267,"2026-07-03","2026-07-04","2026-07-04",24,2],["","27983",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",266,"2026-07-02","2026-07-04","2026-07-06",62,3],["","27982",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",265,"2026-07-02","2026-07-05","2026-07-06",48,3],["","27968",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - QUINTO FRIAJE",264,"2026-06-30","2026-07-03","2026-07-04",38,3],["","27967",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",263,"2026-06-30","2026-07-03","2026-07-04",48,3],["","27966",2026,"LLUVIA EN LA SELVA - QUINTO FRIAJE",262,"2026-06-30","2026-07-02","2026-07-03",48,2],["","27965",2026,"NEVADA EN LA SIERRA CENTRO Y SUR",261,"2026-06-30","2026-07-02","2026-07-03",48,3],["","27964",2026,"INCREMENTO DE VIENTO EN LA SIERRA",260,"2026-06-30","2026-07-01","2026-07-03",72,2],["","27963",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 257)",259,"2026-06-29","2026-07-01","2026-07-03",72,3],["","27962",2026,"INCREMENTO DE VIENTO EN LA SELVA CENTRO Y SUR",258,"2026-06-29","2026-07-02","2026-07-03",48,3],["","27942",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",257,"2026-06-26","2026-06-28","2026-06-30",72,4],["","27924",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA SUR",256,"2026-06-25","2026-06-27","2026-06-29",62,2],["","27923",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",255,"2026-06-25","2026-06-27","2026-06-29",72,3],["","27922",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",254,"2026-06-25","2026-06-27","2026-06-28",48,2],["","27902",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",253,"2026-06-24","2026-06-26","2026-06-27",48,2],["","27882",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",252,"2026-06-23","2026-06-25","2026-06-27",72,3],["","27862",2026,"CUARTO FRIAJE EN LA SELVA",251,"2026-06-22","2026-06-24","2026-06-26",72,3],["","27848",2026,"INCREMENTO DE VIENTO EN LA COSTA",250,"2026-06-21","2026-06-23","2026-06-24",48,3],["","27847",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",249,"2026-06-21","2026-06-23","2026-06-25",72,3],["","27846",2026,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",248,"2026-06-20","2026-06-22","2026-06-24",72,3],["","27845",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA-CUARTO FRIAJE",247,"2026-06-20","2026-06-23","2026-06-26",86,4],["","27844",2026,"INCREMENTO DE VIENTO EN LA SELVA-CUARTO FRIAJE",246,"2026-06-20","2026-06-23","2026-06-25",62,3],["","27843",2026,"LLUVIA EN LA SELVA - CUARTO FRIAJE",245,"2026-06-20","2026-06-23","2026-06-25",72,3],["","27842",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y EN LA SIERRA (EXTENSIÓN DEL AVISO 239)",244,"2026-06-20","2026-06-22","2026-06-24",72,3],["","27823",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",243,"2026-06-19","2026-06-21","2026-06-22",48,3],["","27822",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",242,"2026-06-19","2026-06-21","2026-06-22",48,2],["","27803",2026,"INCREMENTO DE VIENTO EN LA SELVA SUR - TERCER FRIAJE",241,"2026-06-18","2026-06-20","2026-06-20",24,2],["","27802",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",240,"2026-06-18","2026-06-20","2026-06-20",24,2],["","27783",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y EN LA SIERRA",239,"2026-06-17","2026-06-19","2026-06-21",72,3],["","27782",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",238,"2026-06-17","2026-06-18","2026-06-20",72,3],["","27763",2026,"INCREMENTO DE VIENTO EN LA COSTA",237,"2026-06-16","2026-06-18","2026-06-20",72,2],["","27762",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE Y SIERRA SUR",236,"2026-06-16","2026-06-17","2026-06-19",72,3],["","27745",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",235,"2026-06-14","2026-06-15","2026-06-16",48,2],["","27744",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",234,"2026-06-14","2026-06-16","2026-06-18",72,3],["","27743",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA NORTE Y CENTRO",233,"2026-06-13","2026-06-15","2026-06-15",24,2],["","27742",2026,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 228)",232,"2026-06-13","2026-06-14","2026-06-14",24,2],["","27724",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 227)",231,"2026-06-11","2026-06-13","2026-06-15",72,3],["","27723",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",230,"2026-06-11","2026-06-13","2026-06-14",48,4],["","27722",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA NORTE",229,"2026-06-11","2026-06-12","2026-06-14",72,2],["","27702",2026,"LLUVIA EN LA SELVA",228,"2026-06-10","2026-06-12","2026-06-13",48,2],["","27684",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",227,"2026-06-08","2026-06-10","2026-06-12",62,4],["","27683",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",226,"2026-06-08","2026-06-10","2026-06-12",72,3],["","27682",2026,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA NORTE",225,"2026-06-08","2026-06-09","2026-06-09",24,2],["","27666",2026,"INCREMENTO DE VIENTO EN LA COSTA",224,"2026-06-07","2026-06-09","2026-06-11",58,3],["","27665",2026,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 218)",223,"2026-06-07","2026-06-09","2026-06-10",48,3],["","27664",2026,"LLUVIA EN LA SELVA",222,"2026-06-07","2026-06-08","2026-06-09",48,2],["","27663",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",221,"2026-06-06","2026-06-08","2026-06-09",48,2],["","27662",2026,"LLUVIA EN TUMBES Y PIURA",220,"2026-06-06","2026-06-07","2026-06-08",48,2],["","27643",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",219,"2026-06-05","2026-06-07","2026-06-08",48,3],["","27642",2026,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",218,"2026-06-05","2026-06-06","2026-06-08",72,2],["","27624",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",217,"2026-06-03","2026-06-05","2026-06-08",86,3],["","27623",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",216,"2026-06-03","2026-06-05","2026-06-05",24,2],["","27622",2026,"INCREMENTO DE VIENTO EN LA COSTA",215,"2026-06-03","2026-06-05","2026-06-07",59,2],["","27602",2026,"PRECIPITACIONES EN LA SIERRA NORTE",214,"2026-06-02","2026-06-04","2026-06-05",48,2],["","27584",2026,"INCREMENTO DE VIENTO EN LA SIERRA",213,"2026-06-01","2026-06-02","2026-06-04",72,2],["","27583",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",212,"2026-05-31","2026-06-02","2026-06-03",48,3],["","27582",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 209)",211,"2026-05-31","2026-06-02","2026-06-04",72,3],["","27562",2026,"INCREMENTO DE VIENTO EN LA COSTA",210,"2026-05-29","2026-05-31","2026-06-02",72,3],["","27542",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",209,"2026-05-28","2026-05-30","2026-06-01",72,3],["","27523",2026,"INCREMENTO DE VIENTO EN LA SIERRA",208,"2026-05-27","2026-05-29","2026-05-31",72,2],["","27522",2026,"PRECIPITACIONES EN LA SIERRA",207,"2026-05-27","2026-05-28","2026-05-29",48,2],["","27502",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",206,"2026-05-26","2026-05-27","2026-05-28",48,2],["","27483",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",205,"2026-05-25","2026-05-27","2026-05-29",72,3],["","27482",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",204,"2026-05-25","2026-05-26","2026-05-27",48,2],["","27462",2026,"INCREMENTO DE VIENTO EN LA SELVA",203,"2026-05-24","2026-05-26","2026-05-27",48,2],["","27442",2026,"NEVADA EN LA SIERRA SUR",202,"2026-05-23","2026-05-24","2026-05-25",48,2],["","27422",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",201,"2026-05-22","2026-05-24","2026-05-26",62,3],["","27403",2026,"INCREMENTO DE VIENTO EN LA COSTA",200,"2026-05-21","2026-05-23","2026-05-24",48,3],["","27402",2026,"INCREMENTO DE VIENTO EN LA SELVA - SEGUNDO FRIAJE (EXTENSIÓN DEL AVISO 194)",199,"2026-05-21","2026-05-22","2026-05-23",48,3],["","27382",2026,"SEGUNDO FRIAJE EN LA SELVA (EXTENSIÓN DEL AVISO 191)",198,"2026-05-20","2026-05-21","2026-05-22",48,2],["","27363",2026,"NEVADA EN LA SIERRA CENTRO Y SUR",197,"2026-05-19","2026-05-21","2026-05-23",54,3],["","27362",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA NORTE Y CENTRO Y SIERRA",196,"2026-05-19","2026-05-21","2026-05-23",62,3],["","27344",2026,"INCREMENTO DE VIENTO EN LA SIERRA",195,"2026-05-18","2026-05-20","2026-05-22",72,3],["","27343",2026,"INCREMENTO DE VIENTO EN LA SELVA - SEGUNDO FRIAJE",194,"2026-05-18","2026-05-19","2026-05-21",72,3],["","27342",2026,"INCREMENTO DE VIENTO EN LA COSTA",193,"2026-05-18","2026-05-19","2026-05-19",24,2],["","27326",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",192,"2026-05-17","2026-05-19","2026-05-20",48,3],["","27325",2026,"SEGUNDO FRIAJE EN LA SELVA",191,"2026-05-16","2026-05-19","2026-05-20",48,2],["","27324",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA (EXTENSIÓN DEL AVISO 186)",190,"2026-05-16","2026-05-18","2026-05-20",72,3],["","27323",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - SEGUNDO FRIAJE",189,"2026-05-16","2026-05-18","2026-05-20",62,4],["","27322",2026,"LLUVIA EN LA SELVA - SEGUNDO FRIAJE",188,"2026-05-16","2026-05-18","2026-05-20",72,3],["","27302",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 185)",187,"2026-05-15","2026-05-17","2026-05-18",48,3],["","27282",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA",186,"2026-05-13","2026-05-15","2026-05-17",62,3],["","27262",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",185,"2026-05-12","2026-05-15","2026-05-16",48,3],["","27245",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA (ACTUALIZACIÓN DEL AVISO 183)",184,"2026-05-11","2026-05-12","2026-05-14",72,3],["","27244",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",183,"2026-05-10","2026-05-12","2026-05-14",72,3],["","27243",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA (EXTENSIÓN DEL AVISO 178)",182,"2026-05-10","2026-05-12","2026-05-14",72,3],["","27242",2026,"INCREMENTO DE VIENTO EN LA SELVA-PRIMER FRIAJE (EXTENSIÓN DEL AVISO 174)",181,"2026-05-10","2026-05-11","2026-05-11",24,3],["","27222",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",180,"2026-05-09","2026-05-10","2026-05-11",48,2],["","27205",2026,"LLUVIA EN LA SELVA-PRIMER FRIAJE (ACTUALIZACIÓN DEL AVISO 171)",179,"2026-05-07","2026-05-08","2026-05-11",81,4],["","27204",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA",178,"2026-05-07","2026-05-09","2026-05-11",72,3],["","27203",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA NORTE Y SUR",177,"2026-05-06","2026-05-08","2026-05-10",72,3],["","27202",2026,"PRIMER FRIAJE EN LA SELVA",176,"2026-05-06","2026-05-10","2026-05-12",72,4],["","27187",2026,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA-PRIMER FRIAJE",175,"2026-05-05","2026-05-09","2026-05-11",62,4],["","27186",2026,"INCREMENTO DE VIENTO EN LA SELVA-PRIMER FRIAJE",174,"2026-05-05","2026-05-08","2026-05-10",72,3],["","27185",2026,"INCREMENTO DE VIENTO EN LA SIERRA SUR",173,"2026-05-05","2026-05-07","2026-05-07",24,2],["","27184",2026,"INCREMENTO DE VIENTO EN LA COSTA",172,"2026-05-05","2026-05-07","2026-05-08",48,2],["","27183",2026,"LLUVIA EN LA SELVA-PRIMER FRIAJE",171,"2026-05-04","2026-05-08","2026-05-10",53,3],["","27182",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA (EXTENSIÓN DEL AVISO 168)",170,"2026-05-04","2026-05-06","2026-05-08",72,3],["","27162",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA CENTRO Y SUR",169,"2026-05-02","2026-05-04","2026-05-05",38,2],["","27142",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",168,"2026-05-01","2026-05-03","2026-05-05",62,3],["","27122",2026,"LLUVIA EN LA SELVA",167,"2026-04-30","2026-05-02","2026-05-03",48,3],["","27103",2026,"INCREMENTO DE VIENTO EN LA SIERRA",166,"2026-04-29","2026-05-01","2026-05-03",64,3],["","27102",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA SUR",165,"2026-04-29","2026-05-01","2026-05-03",62,4],["","27082",2026,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 162)",164,"2026-04-27","2026-04-29","2026-05-01",72,3],["","27064",2026,"PRECIPITACIONES EN LA SIERRA NORTE Y CENTRO",163,"2026-04-26","2026-04-28","2026-04-30",72,3],["","27063",2026,"LLUVIA EN LA SELVA",162,"2026-04-25","2026-04-27","2026-04-28",48,2],["","27062",2026,"INCREMENTO DE VIENTO EN LA COSTA",161,"2026-04-25","2026-04-26","2026-04-27",48,3],["","27042",2026,"INCREMENTO DE TEMPERATURA EN LA SIERRA CENTRO Y SUR",160,"2026-04-24","2026-04-26","2026-04-27",38,2],["","27022",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",159,"2026-04-23","2026-04-24","2026-04-25",48,3],["","27002",2026,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 153)",158,"2026-04-22","2026-04-24","2026-04-25",48,3],["","26982",2026,"LLUVIA EN LA SELVA",157,"2026-04-21","2026-04-23","2026-04-24",48,3],["","26964",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 151)",156,"2026-04-20","2026-04-21","2026-04-23",72,3],["","26963",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE Y CENTRO (EXTENSIÓN DEL AVISO 152)",155,"2026-04-20","2026-04-22","2026-04-23",48,3],["","26962",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 150)",154,"2026-04-20","2026-04-22","2026-04-23",48,3],["","26942",2026,"INCREMENTO DE VIENTO EN LA COSTA",153,"2026-04-19","2026-04-21","2026-04-23",62,3],["","26924",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE Y CENTRO",152,"2026-04-18","2026-04-20","2026-04-21",38,3],["","26923",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",151,"2026-04-17","2026-04-19","2026-04-20",48,2],["","26922",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",150,"2026-04-17","2026-04-19","2026-04-21",72,3],["","26902",2026,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 146)",149,"2026-04-16","2026-04-18","2026-04-19",48,3],["","26882",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",148,"2026-04-15","2026-04-17","2026-04-19",62,3],["","26862",2026,"PRECIPITACIONES EN LA SIERRA",147,"2026-04-14","2026-04-16","2026-04-17",48,3],["","26844",2026,"LLUVIA EN LA SELVA",146,"2026-04-13","2026-04-15","2026-04-17",72,3],["","26843",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",145,"2026-04-13","2026-04-15","2026-04-17",72,2],["","26842",2026,"INCREMENTO DE TEMPERATURA DIURNA  EN LA SIERRA",144,"2026-04-13","2026-04-14","2026-04-15",38,2],["","26825",2026,"PRECIPITACIONES EN LA SIERRA NORTE, CENTRO Y COSTA NORTE",143,"2026-04-12","2026-04-14","2026-04-15",48,3],["","26824",2026,"INCREMENTO DE VIENTO EN LA SIERRA SUR",142,"2026-04-12","2026-04-13","2026-04-14",38,3],["","26823",2026,"LLUVIA EN LA COSTA NORTE",141,"2026-04-11","2026-04-13","2026-04-13",24,2],["","26822",2026,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 137)",140,"2026-04-11","2026-04-13","2026-04-13",24,3],["","26805",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA CENTRO Y SUR",139,"2026-04-09","2026-04-11","2026-04-13",62,3],["","26804",2026,"INCREMENTO DE VIENTO EN LA COSTA",138,"2026-04-09","2026-04-11","2026-04-13",62,2],["","26803",2026,"PRECIPITACIONES EN LA SIERRA",137,"2026-04-09","2026-04-10","2026-04-12",72,3],["","26802",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE (EXTENSIÓN DEL AVISO 133)",136,"2026-04-09","2026-04-10","2026-04-11",48,2],["","26782",2026,"LLUVIA EN LA SELVA",135,"2026-04-07","2026-04-09","2026-04-11",72,3],["","26764",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE Y CENTRO",134,"2026-04-06","2026-04-08","2026-04-10",62,2],["","26763",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",133,"2026-04-06","2026-04-08","2026-04-09",38,2],["","26762",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 129)",132,"2026-04-06","2026-04-08","2026-04-09",48,2],["","26742",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA (EXTENSIÓN DEL AVISO 127)",131,"2026-04-05","2026-04-07","2026-04-08",48,2],["","26724",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA CENTRO Y SUR",130,"2026-04-04","2026-04-06","2026-04-08",62,2],["","26723",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",129,"2026-04-04","2026-04-06","2026-04-07",48,2],["","26722",2026,"LLUVIA EN LA SELVA",128,"2026-04-04","2026-04-06","2026-04-07",48,3],["","26703",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",127,"2026-04-03","2026-04-05","2026-04-06",38,2],["","26702",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",126,"2026-04-03","2026-04-04","2026-04-05",48,2],["","26685",2026,"INCREMENTO DE VIENTO EN LA SIERRA NORTE Y CENTRO",125,"2026-04-02","2026-04-04","2026-04-06",72,3],["","26684",2026,"LLUVIA EN LA SELVA",124,"2026-04-02","2026-04-04","2026-04-05",48,2],["","26683",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",123,"2026-04-01","2026-04-03","2026-04-05",62,3],["","26682",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",122,"2026-04-01","2026-04-02","2026-04-04",62,3],["","26662",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 116)",121,"2026-03-31","2026-04-02","2026-04-02",24,2],["","26644",2026,"LLUVIA EN LA SELVA",120,"2026-03-30","2026-04-01","2026-04-03",62,2],["","26643",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE Y CENTRO",119,"2026-03-30","2026-04-01","2026-04-02",38,3],["","26642",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA NORTE Y CENTRO",118,"2026-03-30","2026-04-01","2026-04-02",48,2],["","26624",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA NORTE Y CENTRO",117,"2026-03-29","2026-03-31","2026-04-01",38,2],["","26623",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",116,"2026-03-29","2026-03-31","2026-04-01",48,3],["","26622",2026,"INCREMENTO DE VIENTO EN LA COSTA",115,"2026-03-28","2026-03-29","2026-03-30",38,2],["","26604",2026,"LLUVIA EN LA SELVA",114,"2026-03-27","2026-03-29","2026-03-31",72,3],["","26603",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 110)",113,"2026-03-27","2026-03-29","2026-03-30",48,3],["","26602",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",112,"2026-03-27","2026-03-29","2026-03-30",38,2],["","26583",2026,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 103)",111,"2026-03-25","2026-03-27","2026-03-28",48,3],["","26582",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",110,"2026-03-25","2026-03-27","2026-03-28",48,3],["","26564",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA NORTE Y CENTRO",109,"2026-03-24","2026-03-26","2026-03-28",72,2],["","26563",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE",108,"2026-03-24","2026-03-25","2026-03-25",24,3],["","26562",2026,"PRECIPITACIONES EN LA SIERRA",107,"2026-03-24","2026-03-25","2026-03-26",48,3],["","26546",2026,"PRECIPITACIONES EN LA SIERRA (AVISO CANCELADO)",106,"2026-03-23","2026-03-25","2026-03-26",48,3],["","26545",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA NORTE (EXTENSIÓN DEL AVISO 100)",105,"2026-03-22","2026-03-24","2026-03-25",48,2],["","26544",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE (EXTENSIÓN DEL AVISO 098)",104,"2026-03-22","2026-03-24","2026-03-24",16,3],["","26543",2026,"LLUVIA EN LA SELVA",103,"2026-03-22","2026-03-24","2026-03-26",72,3],["","26542",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 097)",102,"2026-03-22","2026-03-23","2026-03-24",48,2],["","26522",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA NORTE Y CENTRO",101,"2026-03-21","2026-03-23","2026-03-25",57,3],["","26506",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA NORTE",100,"2026-03-20","2026-03-22","2026-03-23",38,2],["","26505",2026,"INCREMENTO DE VIENTO EN LA COSTA",99,"2026-03-19","2026-03-22","2026-03-24",72,4],["","26504",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE",98,"2026-03-19","2026-03-21","2026-03-23",62,3],["","26503",2026,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",97,"2026-03-19","2026-03-21","2026-03-22",48,2],["","26502",2026,"LLUVIA EN LA SELVA",96,"2026-03-19","2026-03-21","2026-03-22",48,3],["","26482",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",95,"2026-03-18","2026-03-20","2026-03-22",72,3],["","26463",2026,"LLUVIA EN LA SELVA CENTRO Y SUR",94,"2026-03-17","2026-03-19","2026-03-20",48,2],["","26462",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",93,"2026-03-17","2026-03-19","2026-03-21",72,2],["","26442",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA CENTRO Y SUR Y EN LA SIERRA",92,"2026-03-16","2026-03-18","2026-03-20",62,3],["","26423",2026,"INCREMENTO DE VIENTO EN LA COSTA",91,"2026-03-15","2026-03-17","2026-03-18",48,2],["","26422",2026,"INCREMENTO DE VIENTO EN LA SELVA",90,"2026-03-14","2026-03-16","2026-03-17",48,2],["","26404",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR (EXTENSIÓN DEL AVISO 085)",89,"2026-03-13","2026-03-15","2026-03-16",48,2],["","26403",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA SUR Y SIERRA SUR",88,"2026-03-13","2026-03-15","2026-03-17",62,4],["","26402",2026,"PRECIPITACIONES EN LA SIERRA",87,"2026-03-13","2026-03-15","2026-03-16",48,2],["","26382",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",86,"2026-03-12","2026-03-14","2026-03-14",24,2],["","26364",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",85,"2026-03-11","2026-03-13","2026-03-14",48,3],["","26363",2026,"LLUVIA EN LA SELVA",84,"2026-03-11","2026-03-13","2026-03-14",48,3],["","26362",2026,"PRECIPITACIONES EN LA COSTA Y SIERRA",83,"2026-03-11","2026-03-12","2026-03-13",48,3],["","26343",2026,"LLUVIA EN LA SELVA",82,"2026-03-08","2026-03-10","2026-03-12",72,3],["","26342",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",81,"2026-03-08","2026-03-10","2026-03-12",72,3],["","26323",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE (EXTENSIÓN DEL AVISO 075)",80,"2026-03-06","2026-03-08","2026-03-09",48,3],["","26322",2026,"INCREMENTO DE VIENTO EN LA COSTA",79,"2026-03-06","2026-03-08","2026-03-09",36,2],["","26303",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y EN LA SIERRA CENTRO Y SUR",78,"2026-03-05","2026-03-07","2026-03-09",72,3],["","26302",2026,"LLUVIA EN LA SELVA",77,"2026-03-05","2026-03-07","2026-03-09",72,3],["","26283",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",76,"2026-03-03","2026-03-04","2026-03-06",62,4],["","26282",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",75,"2026-03-03","2026-03-05","2026-03-07",72,3],["","26268",2026,"LLUVIA EN LA SELVA",74,"2026-03-02","2026-03-04","2026-03-06",72,3],["","26267",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA SUR",73,"2026-03-02","2026-03-04","2026-03-05",48,2],["","26266",2026,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",72,"2026-03-01","2026-03-02","2026-03-03",48,2],["","26265",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE (EXTENSIÓN DEL AVISO 066)",71,"2026-03-01","2026-03-03","2026-03-04",48,3],["","26264",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA (EXTENSIÓN DEL AVISO 065)",70,"2026-03-01","2026-03-02","2026-03-03",48,3],["","26263",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",69,"2026-03-01","2026-03-02","2026-03-03",48,3],["","26262",2026,"INCREMENTO DE VIENTO EN LA COSTA",68,"2026-03-01","2026-03-02","2026-03-03",48,2],["","26243",2026,"LLUVIA EN LA SELVA CENTRO Y SUR (EXTENSIÓN DEL AVISO 062)",67,"2026-02-27","2026-03-01","2026-03-02",48,2],["","26242",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",66,"2026-02-27","2026-03-01","2026-03-02",48,3],["","26224",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",65,"2026-02-26","2026-02-28","2026-03-01",38,3],["","26223",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",64,"2026-02-26","2026-02-27","2026-03-01",62,3],["","26222",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",63,"2026-02-26","2026-02-27","2026-03-01",72,3],["","26204",2026,"LLUVIA EN LA SELVA CENTRO Y SUR",62,"2026-02-24","2026-02-27","2026-02-28",48,3],["","26203",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",61,"2026-02-24","2026-02-26","2026-02-27",38,4],["","26202",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",60,"2026-02-24","2026-02-26","2026-02-27",48,3],["","26182",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE (EXTENSIÓN DEL AVISO 055)",59,"2026-02-22","2026-02-24","2026-02-25",48,3],["","26162",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",58,"2026-02-21","2026-02-23","2026-02-25",62,4],["","26142",2026,"LLUVIA EN LA SELVA",57,"2026-02-20","2026-02-23","2026-02-25",72,3],["","26123",2026,"INCREMENTO DE TEMPERATURA  DIURNA EN LA COSTA SUR",56,"2026-02-19","2026-02-20","2026-02-22",64,4],["","26122",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",55,"2026-02-19","2026-02-22","2026-02-23",48,3],["","26102",2026,"LLUVIA EN LA COSTA",54,"2026-02-18","2026-02-20","2026-02-22",72,3],["","26082",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",53,"2026-02-17","2026-02-19","2026-02-21",72,3],["","26062",2026,"LLUVIA EN LA COSTA",52,"2026-02-16","2026-02-18","2026-02-19",48,4],["","26044",2026,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 046 )",51,"2026-02-15","2026-02-17","2026-02-18",48,3],["","26043",2026,"LLUVIA EN LA SELVA",50,"2026-02-14","2026-02-16","2026-02-18",72,3],["","26042",2026,"LLUVIA EN LA COSTA",49,"2026-02-14","2026-02-16","2026-02-17",48,3],["","26022",2026,"LLUVIA EN LA COSTA NORTE",48,"2026-02-13","2026-02-15","2026-02-15",24,2],["","26003",2026,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 044)",47,"2026-02-12","2026-02-14","2026-02-15",48,3],["","26002",2026,"PRECIPITACIONES EN LA SIERRA",46,"2026-02-12","2026-02-14","2026-02-16",72,3],["","25984",2026,"LLUVIA EN LA COSTA",45,"2026-02-10","2026-02-12","2026-02-14",72,2],["","25983",2026,"LLUVIA EN LA SELVA",44,"2026-02-09","2026-02-11","2026-02-13",72,3],["","25982",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",43,"2026-02-09","2026-02-11","2026-02-13",72,3],["","25964",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",42,"2026-02-08","2026-02-09","2026-02-10",38,2],["","25963",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA SUR",41,"2026-02-07","2026-02-09","2026-02-10",38,3],["","25962",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",40,"2026-02-07","2026-02-09","2026-02-10",48,2],["","25942",2026,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",39,"2026-02-06","2026-02-07","2026-02-07",16,2],["","25922",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE (EXTENSIÓN DEL AVISO 034)",38,"2026-02-05","2026-02-07","2026-02-08",48,3],["","25905",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA SUR",37,"2026-02-04","2026-02-06","2026-02-07",38,2],["","25904",2026,"INCREMENTO DE VIENTO EN LA COSTA",36,"2026-02-04","2026-02-05","2026-02-07",60,2],["","25903",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",35,"2026-02-03","2026-02-05","2026-02-06",38,3],["","25902",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",34,"2026-02-03","2026-02-05","2026-02-06",48,3],["","25885",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",33,"2026-02-01","2026-02-03","2026-02-04",48,2],["","25884",2026,"LLUVIA EN LA SELVA",32,"2026-02-01","2026-02-03","2026-02-04",48,2],["","25883",2026,"INCREMENTO DE VIENTO EN LA SELVA",31,"2026-01-31","2026-02-02","2026-02-03",48,3],["","25882",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE (EXTENSIÓN DEL AVISO 029)",30,"2026-01-31","2026-02-02","2026-02-02",24,3],["","25862",2026,"PRECIPITACIONES EN LA SIERRA Y COSTA NORTE",29,"2026-01-29","2026-01-30","2026-02-01",72,3],["","25843",2026,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 023)",28,"2026-01-27","2026-01-29","2026-01-30",48,2],["","25842",2026,"PRECIPITACIONES EN LA SIERRA (EXTENSION DEL AVISO 025 )",27,"2026-01-27","2026-01-29","2026-01-29",24,3],["","25826",2026,"LLUVIA EN LA SELVA",26,"2026-01-25","2026-01-27","2026-01-29",72,3],["","25825",2026,"PRECIPITACIONES EN LA SIERRA",25,"2026-01-25","2026-01-27","2026-01-28",48,3],["","25824",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA CENTRO Y SUR",24,"2026-01-24","2026-01-26","2026-01-27",38,3],["","25823",2026,"INCREMENTO DE VIENTO EN LA COSTA",23,"2026-01-24","2026-01-26","2026-01-28",60,2],["","25822",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA (EXTENSIÓN DEL AVISO 020)",22,"2026-01-24","2026-01-26","2026-01-28",72,3],["","25802",2026,"PRECIPITACIONES EN LA SIERRA",21,"2026-01-22","2026-01-24","2026-01-25",48,3],["","25782",2026,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",20,"2026-01-21","2026-01-23","2026-01-25",62,3],["","25762",2026,"LLUVIA EN LA SELVA - (EXTENSIÓN DEL AVISO N017)",19,"2026-01-20","2026-01-22","2026-01-23",48,3],["","25742",2026,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO N 016)",18,"2026-01-19","2026-01-21","2026-01-23",72,3],["","25722",2026,"LLUVIA EN LA SELVA",17,"2026-01-18","2026-01-20","2026-01-21",48,3],["","25702",2026,"PRECIPITACIONES EN LA SIERRA",16,"2026-01-17","2026-01-19","2026-01-20",48,3],["","25683",2026,"LLUVIA EN LA SELVA",15,"2026-01-16","2026-01-17","2026-01-18",48,3],["","25682",2026,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 010)",14,"2026-01-16","2026-01-17","2026-01-18",48,3],["","25662",2026,"INCREMENTO DE VIENTO EN LA COSTA CENTRO",13,"2026-01-15","2026-01-16","2026-01-17",34,2],["","25642",2026,"LLUVIA EN LA SELVA",12,"2026-01-13","2026-01-15","2026-01-16",48,3],["","25623",2026,"LLUVIA EN LA COSTA",11,"2026-01-12","2026-01-14","2026-01-15",48,2],["","25622",2026,"PRECIPITACIONES EN LA SIERRA",10,"2026-01-12","2026-01-14","2026-01-16",72,3],["","25602",2026,"LLUVIA EN LA SELVA",9,"2026-01-11","2026-01-13","2026-01-14",48,3],["","25582",2026,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 005)",8,"2026-01-10","2026-01-11","2026-01-13",72,3],["","25544",2026,"LLUVIA EN LA COSTA CENTRO Y SUR",7,"2026-01-07","2026-01-09","2026-01-10",33,2],["","25543",2026,"LLUVIA EN LA SELVA",6,"2026-01-06","2026-01-08","2026-01-09",48,3],["","25542",2026,"PRECIPITACIONES EN LA SIERRA",5,"2026-01-06","2026-01-08","2026-01-10",72,3],["","25522",2026,"LLUVIA EN LA SELVA",4,"2026-01-05","2026-01-06","2026-01-06",24,2],["","25502",2026,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 001)",3,"2026-01-04","2026-01-06","2026-01-07",48,3],["","25483",2026,"LLUVIA EN LA SELVA",2,"2026-01-01","2026-01-03","2026-01-05",72,3],["","25482",2026,"PRECIPITACIONES EN LA SIERRA",1,"2026-01-01","2026-01-03","2026-01-05",72,3],["","25462",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA NORTE",469,"2025-12-31","2026-01-01","2026-01-02",48,2],["","25443",2025,"LLUVIA EN LA SELVA",468,"2025-12-29","2025-12-31","2026-01-01",48,3],["","25442",2025,"PRECIPITACIONES EN LA SIERRA",467,"2025-12-29","2025-12-31","2026-01-02",72,3],["","25425",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA SUR",466,"2025-12-27","2025-12-29","2025-12-31",62,3],["","25424",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",465,"2025-12-27","2025-12-29","2025-12-29",10,2],["","25423",2025,"INCREMENTO DE VIENTO EN LA COSTA",464,"2025-12-27","2025-12-28","2025-12-30",56,2],["","25422",2025,"LLUVIA EN LA SELVA",463,"2025-12-26","2025-12-27","2025-12-27",24,3],["","25404",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA NORTE",462,"2025-12-24","2025-12-26","2025-12-28",62,3],["","25403",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",461,"2025-12-24","2025-12-26","2025-12-28",72,3],["","25402",2025,"PRECIPITACIONES EN LA SIERRA SUR",460,"2025-12-24","2025-12-25","2025-12-27",60,3],["","25365",2025,"LLUVIA EN LA SELVA CENTRO Y SUR",459,"2025-12-22","2025-12-24","2025-12-26",72,3],["","25364",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA (EXTENSIÓN DEL AVISO 455)",458,"2025-12-21","2025-12-23","2025-12-24",48,3],["","25363",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA Y COSTA SUR",457,"2025-12-21","2025-12-23","2025-12-25",72,4],["","25362",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA NORTE",456,"2025-12-21","2025-12-23","2025-12-25",72,4],["","25323",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",455,"2025-12-18","2025-12-20","2025-12-22",62,3],["","25322",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",454,"2025-12-18","2025-12-20","2025-12-22",72,3],["","25305",2025,"INCREMENTO DE VIENTO EN LA COSTA",453,"2025-12-17","2025-12-20","2025-12-22",60,2],["","25304",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",452,"2025-12-17","2025-12-20","2025-12-22",62,4],["","25303",2025,"PRECIPITACIONES EN LA SIERRA",451,"2025-12-17","2025-12-19","2025-12-19",24,2],["","25302",2025,"LLUVIA EN LA SELVA",450,"2025-12-17","2025-12-19","2025-12-19",24,2],["","25282",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - TRIGÉSIMO FRIAJE",449,"2025-12-15","2025-12-17","2025-12-18",38,4],["","25267",2025,"TRIGÉSIMO FRIAJE EN LA SELVA",448,"2025-12-14","2025-12-17","2025-12-18",48,4],["","25266",2025,"LLUVIA EN LA SELVA - TRIGÉSIMO FRIAJE",447,"2025-12-14","2025-12-16","2025-12-18",54,3],["","25265",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",446,"2025-12-14","2025-12-16","2025-12-17",48,3],["","25264",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",445,"2025-12-14","2025-12-15","2025-12-15",24,4],["","25263",2025,"LLUVIA EN LA SELVA",444,"2025-12-13","2025-12-14","2025-12-15",48,3],["","25243",2025,"INCREMENTO DE VIENTO EN LA SELVA CENTRO Y SUR",443,"2025-12-11","2025-12-13","2025-12-14",38,2],["","25242",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 440)",442,"2025-12-11","2025-12-13","2025-12-14",48,4],["","25223",2025,"LLUVIA EN LA SELVA",441,"2025-12-08","2025-12-10","2025-12-12",72,3],["","25222",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",440,"2025-12-08","2025-12-10","2025-12-12",62,4],["","25202",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",439,"2025-12-07","2025-12-09","2025-12-11",72,2],["","25186",2025,"LLUVIA EN LA SELVA",438,"2025-12-05","2025-12-08","2025-12-09",48,2],["","25185",2025,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",437,"2025-12-05","2025-12-07","2025-12-08",36,3],["","25184",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA",436,"2025-12-05","2025-12-07","2025-12-09",62,4],["","25183",2025,"INCREMENTO DE VIENTO EN LA SIERRA",435,"2025-12-04","2025-12-06","2025-12-07",48,2],["","25182",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",434,"2025-12-04","2025-12-06","2025-12-08",72,4],["","25162",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA NORTE",433,"2025-12-02","2025-12-04","2025-12-06",62,3],["","25145",2025,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",432,"2025-12-01","2025-12-03","2025-12-05",60,2],["","25144",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",431,"2025-12-01","2025-12-03","2025-12-05",60,2],["","25143",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",430,"2025-12-01","2025-12-03","2025-12-05",72,3],["","25142",2025,"LLUVIA EN LA SELVA",429,"2025-12-01","2025-12-03","2025-12-05",72,3],["","25123",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA NORTE",428,"2025-11-29","2025-12-01","2025-12-03",60,3],["","25122",2025,"INCREMENTO DE VIENTO EN LA COSTA NORTE Y SUR",427,"2025-11-29","2025-11-30","2025-12-01",36,2],["","25102",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",426,"2025-11-28","2025-11-30","2025-12-02",72,3],["","25082",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y  COSTA NORTE Y SUR",425,"2025-11-27","2025-11-28","2025-11-30",62,3],["","25062",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",424,"2025-11-25","2025-11-27","2025-11-28",48,2],["","25042",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y COSTA SUR",423,"2025-11-24","2025-11-25","2025-11-27",62,4],["","25022",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",422,"2025-11-21","2025-11-23","2025-11-24",40,3],["","25002",2025,"LLUVIA EN LA SELVA - VIGÉSIMO NOVENO FRIAJE",421,"2025-11-20","2025-11-22","2025-11-24",72,3],["","24983",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",420,"2025-11-19","2025-11-21","2025-11-22",40,3],["","24982",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",419,"2025-11-19","2025-11-21","2025-11-22",48,3],["","24963",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA CENTRO Y SUR Y COSTA SUR",418,"2025-11-16","2025-11-18","2025-11-20",62,3],["","24962",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",417,"2025-11-16","2025-11-18","2025-11-20",72,3],["","24948",2025,"VIGÉSIMO OCTAVO FRIAJE EN LA SELVA",416,"2025-11-15","2025-11-18","2025-11-18",24,2],["","24947",2025,"PRECIPITACIONES EN LA SIERRA",415,"2025-11-15","2025-11-17","2025-11-18",36,3],["","24946",2025,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",414,"2025-11-15","2025-11-17","2025-11-19",72,3],["","24945",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA CENTRO Y SUR-VIGÉSIMO OCTAVO FRIAJE",413,"2025-11-14","2025-11-18","2025-11-18",16,3],["","24944",2025,"LLUVIA EN LA SELVA-VIGÉSIMO OCTAVO FRIAJE",412,"2025-11-14","2025-11-17","2025-11-18",28,3],["","24943",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA CENTRO Y SUR",411,"2025-11-14","2025-11-16","2025-11-17",38,3],["","24942",2025,"INCREMENTO DE VIENTO EN LA COSTA SUR",410,"2025-11-14","2025-11-16","2025-11-16",14,2],["","24924",2025,"PRECIPITACIONES EN LA SIERRA NORTE Y CENTRO",409,"2025-11-13","2025-11-15","2025-11-17",60,3],["","24923",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",408,"2025-11-13","2025-11-14","2025-11-14",10,2],["","24904",2025,"DESCENSO DE LA TEMPERATURA DIURNA EN LA SELVA - VIGÉSIMO SÉPTIMO FRIAJE",407,"2025-11-12","2025-11-14","2025-11-15",38,2],["","24903",2025,"LLUVIA EN LA SELVA - VIGÉSIMO SÉPTIMO FRIAJE",406,"2025-11-11","2025-11-14","2025-11-16",62,3],["","24902",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",405,"2025-11-11","2025-11-13","2025-11-15",62,3],["","24886",2025,"INCREMENTO DE VIENTO EN LA COSTA",404,"2025-11-09","2025-11-11","2025-11-13",60,2],["","24885",2025,"PRECIPITACIONES EN LA SIERRA NORTE Y CENTRO",403,"2025-11-09","2025-11-11","2025-11-12",48,2],["","24884",2025,"LLUVIA EN LA SELVA NORTE Y CENTRO",402,"2025-11-09","2025-11-10","2025-11-11",48,2],["","24883",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",401,"2025-11-07","2025-11-09","2025-11-11",72,3],["","24882",2025,"INCREMENTO DE VIENTO EN LA COSTA",400,"2025-11-07","2025-11-09","2025-11-10",38,2],["","24869",2025,"LLUVIA EN LA SELVA CENTRO Y SUR - VIGÉSIMO SEXTO FRIAJE",399,"2025-11-06","2025-11-08","2025-11-09",33,2],["","24867",2025,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 394)",398,"2025-11-06","2025-11-08","2025-11-10",72,3],["","24866",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA NORTE Y CENTRO",397,"2025-11-05","2025-11-07","2025-11-08",38,2],["","24865",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 393)",396,"2025-11-05","2025-11-07","2025-11-08",48,3],["","24864",2025,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 392)",395,"2025-11-05","2025-11-07","2025-11-07",24,3],["","24863",2025,"PRECIPITACIONES EN LA SIERRA",394,"2025-11-03","2025-11-05","2025-11-07",72,3],["","24862",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA CENTRO Y SUR",393,"2025-11-03","2025-11-04","2025-11-06",62,3],["","24846",2025,"INCREMENTO DE VIENTO EN LA COSTA",392,"2025-11-02","2025-11-04","2025-11-06",62,3],["","24845",2025,"LLUVIA EN LA SELVA",391,"2025-11-02","2025-11-04","2025-11-05",48,3],["","24844",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",390,"2025-11-01","2025-11-03","2025-11-04",48,2],["","24843",2025,"PRECIPITACIONES EN LA SIERRA NORTE Y CENTRO",389,"2025-10-31","2025-11-02","2025-11-04",72,3],["","24842",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",388,"2025-10-31","2025-11-01","2025-11-03",62,2],["","24823",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",387,"2025-10-29","2025-10-31","2025-11-02",72,2],["","24822",2025,"INCREMENTO DE VIENTO EN LA SIERRA SUR (EXTENSIÓN DEL AVISO 383)",386,"2025-10-29","2025-10-31","2025-11-02",72,2],["","24805",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA SUR Y SIERRA CENTRO Y SUR",385,"2025-10-28","2025-10-29","2025-10-31",62,3],["","24804",2025,"PRECIPITACIONES EN LA SIERRA",384,"2025-10-28","2025-10-29","2025-10-31",72,3],["","24803",2025,"INCREMENTO DE VIENTO EN LA SIERRA SUR",383,"2025-10-27","2025-10-28","2025-10-30",60,2],["","24802",2025,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 377)",382,"2025-10-27","2025-10-28","2025-10-28",24,3],["","24782",2025,"VIGÉSIMO QUINTO FRIAJE EN LA SELVA",381,"2025-10-27","2025-10-29","2025-10-30",48,2],["","24764",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - VIGÉSIMO QUINTO FRIAJE",380,"2025-10-25","2025-10-27","2025-10-29",62,3],["","24762",2025,"LLUVIA EN LA SELVA - VIGÉSIMO QUINTO FRIAJE",379,"2025-10-25","2025-10-28","2025-10-29",48,3],["","24745",2025,"LLUVIA EN LA SELVA",378,"2025-10-24","2025-10-26","2025-10-27",36,3],["","24744",2025,"PRECIPITACIONES EN LA SIERRA",377,"2025-10-24","2025-10-26","2025-10-27",48,3],["","24743",2025,"INCREMENTO DE VIENTO EN LA SIERRA SUR",376,"2025-10-23","2025-10-25","2025-10-26",48,2],["","24742",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",375,"2025-10-23","2025-10-25","2025-10-27",72,2],["","24723",2025,"INCREMENTO DE VIENTO EN LA COSTA",374,"2025-10-22","2025-10-24","2025-10-25",48,2],["","24722",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA Y EN LA COSTA SUR",373,"2025-10-22","2025-10-24","2025-10-25",38,3],["","24702",2025,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 369)",372,"2025-10-21","2025-10-23","2025-10-24",48,3],["","24682",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",371,"2025-10-20","2025-10-22","2025-10-24",62,2],["","24663",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE Y CENTRO",370,"2025-10-18","2025-10-20","2025-10-20",14,3],["","24662",2025,"PRECIPITACIONES EN LA SIERRA",369,"2025-10-18","2025-10-20","2025-10-22",72,3],["","24647",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA SUR",368,"2025-10-16","2025-10-18","2025-10-20",62,3],["","24646",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - VIGÉSIMO CUARTO FRIAJE",367,"2025-10-16","2025-10-19","2025-10-19",14,3],["","24645",2025,"VIGÉSIMO CUARTO FRIAJE EN LA SELVA",366,"2025-10-16","2025-10-19","2025-10-20",48,2],["","24644",2025,"LLUVIA EN LA SELVA - VIGÉSIMO CUARTO FRIAJE",365,"2025-10-16","2025-10-18","2025-10-20",50,3],["","24643",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",364,"2025-10-16","2025-10-18","2025-10-19",38,2],["","24642",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",363,"2025-10-16","2025-10-18","2025-10-19",48,3],["","24622",2025,"INCREMENTO DE VIENTO EN LA COSTA",362,"2025-10-14","2025-10-15","2025-10-16",48,2],["","24602",2025,"PRECIPITACIONES EN LA SIERRA",361,"2025-10-13","2025-10-15","2025-10-17",72,3],["","24584",2025,"PRECIPITACIONES EN LA SIERRA NORTE Y CENTRO",360,"2025-10-12","2025-10-13","2025-10-13",24,3],["","24583",2025,"LLUVIA EN LA SELVA",359,"2025-10-11","2025-10-13","2025-10-14",48,3],["","24582",2025,"INCREMENTO DE VIENTO EN LA SELVA CENTRO Y SUR",358,"2025-10-11","2025-10-12","2025-10-12",24,2],["","24562",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA CENTRO Y SUR",357,"2025-10-10","2025-10-12","2025-10-13",38,3],["","24542",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",356,"2025-10-09","2025-10-11","2025-10-12",48,2],["","24522",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA NORTE Y CENTRO",355,"2025-10-09","2025-10-11","2025-10-12",48,2],["","24502",2025,"PRECIPITACIONES EN LA SIERRA",354,"2025-10-06","2025-10-08","2025-10-10",72,3],["","24485",2025,"VIGÉSIMO TERCER FRIAJE EN LA SELVA",353,"2025-10-05","2025-10-08","2025-10-09",48,2],["","24484",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - VIGÉSIMO TERCER FRIAJE",352,"2025-10-04","2025-10-07","2025-10-09",60,2],["","24483",2025,"INCREMENTO DE VIENTO EN LA SELVA SUR - VIGÉSIMO TERCER FRIAJE",351,"2025-10-04","2025-10-07","2025-10-08",38,2],["","24482",2025,"LLUVIA EN LA SELVA - VIGÉSIMO TERCER FRIAJE",350,"2025-10-04","2025-10-07","2025-10-09",72,3],["","24462",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",349,"2025-10-03","2025-10-05","2025-10-06",36,3],["","24442",2025,"INCREMENTO DE VIENTO EN LA COSTA",348,"2025-10-02","2025-10-04","2025-10-06",60,3],["","24423",2025,"LLUVIA EN LA SELVA",347,"2025-09-30","2025-10-02","2025-10-03",38,3],["","24422",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",346,"2025-09-30","2025-10-02","2025-10-04",72,2],["","24402",2025,"PRECIPITACIONES EN LA SIERRA",345,"2025-09-29","2025-10-01","2025-10-03",72,3],["","24382",2025,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 343)",344,"2025-09-28","2025-09-29","2025-09-30",48,3],["","24363",2025,"PRECIPITACIONES EN LA SIERRA",343,"2025-09-24","2025-09-26","2025-09-28",72,3],["","24362",2025,"INCREMENTO DE VIENTO EN LA COSTA",342,"2025-09-24","2025-09-26","2025-09-27",36,3],["","24342",2025,"PRECIPITACIONES EN LA SIERRA (ACTUALIZACIÓN DEL AVISO 338)",341,"2025-09-22","2025-09-23","2025-09-25",72,3],["","24322",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA SUR",340,"2025-09-22","2025-09-23","2025-09-25",62,3],["","24302",2025,"INCREMENTO DE VIENTO EN LA SIERRA",339,"2025-09-22","2025-09-23","2025-09-25",64,2],["","24283",2025,"PRECIPITACIONES EN LA SIERRA",338,"2025-09-21","2025-09-23","2025-09-25",72,3],["","24282",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",337,"2025-09-21","2025-09-22","2025-09-23",32,3],["","24264",2025,"INCREMENTO DE VIENTO EN LA SELVA - VIGÉSIMO SEGUNDO FRIAJE",336,"2025-09-20","2025-09-23","2025-09-25",62,3],["","24263",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - VIGÉSIMO SEGUNDO FRIAJE",335,"2025-09-20","2025-09-23","2025-09-25",62,3],["","24262",2025,"VIGÉSIMO SEGUNDO FRIAJE EN LA SELVA",334,"2025-09-20","2025-09-23","2025-09-24",48,3],["","24243",2025,"LLUVIA EN LA SELVA - VIGÉSIMO SEGUNDO FRIAJE",333,"2025-09-19","2025-09-23","2025-09-25",72,3],["","24242",2025,"PRECIPITACIONES EN LA SIERRA NORTE Y CENTRO",332,"2025-09-19","2025-09-21","2025-09-22",48,3],["","24222",2025,"INCREMENTO DE VIENTO EN LA COSTA",331,"2025-09-18","2025-09-20","2025-09-21",36,2],["","24203",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",330,"2025-09-17","2025-09-19","2025-09-21",62,2],["","24202",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",329,"2025-09-17","2025-09-19","2025-09-21",60,3],["","24183",2025,"LLUVIA EN LA SELVA CENTRO Y SUR",328,"2025-09-15","2025-09-17","2025-09-17",24,2],["","24182",2025,"PRECIPITACIONES EN LA SIERRA NORTE Y CENTRO",327,"2025-09-15","2025-09-17","2025-09-18",48,2],["","24163",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA CENTRO Y SUR",326,"2025-09-14","2025-09-16","2025-09-17",36,2],["","24162",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA SUR",325,"2025-09-14","2025-09-15","2025-09-15",14,2],["","24142",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 323)",324,"2025-09-13","2025-09-15","2025-09-16",48,2],["","24122",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",323,"2025-09-12","2025-09-13","2025-09-14",48,2],["","24104",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",322,"2025-09-11","2025-09-13","2025-09-14",38,2],["","24103",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",321,"2025-09-11","2025-09-13","2025-09-14",36,2],["","24102",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",320,"2025-09-11","2025-09-13","2025-09-15",60,2],["","24082",2025,"LLUVIA EN LA SELVA NORTE Y CENTRO",319,"2025-09-10","2025-09-11","2025-09-12",48,2],["","24064",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE (EXTENSIÓN DEL AVISO 316)",318,"2025-09-09","2025-09-11","2025-09-12",48,2],["","24062",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 315)",317,"2025-09-09","2025-09-11","2025-09-12",48,3],["","24042",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",316,"2025-09-07","2025-09-09","2025-09-10",48,2],["","24023",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",315,"2025-09-06","2025-09-08","2025-09-10",62,3],["","24022",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",314,"2025-09-06","2025-09-08","2025-09-09",48,2],["","24002",2025,"INCREMENTO DE VIENTO EN LA COSTA",313,"2025-09-05","2025-09-07","2025-09-09",60,2],["","24001",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",312,"2025-09-03","2025-09-05","2025-09-07",72,3],["","23994",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - VIGÉSIMO PRIMER FRIAJE",311,"2025-09-02","2025-09-05","2025-09-06",38,2],["","23993",2025,"LLUVIA EN LA SELVA - VIGÉSIMO PRIMER FRIAJE",310,"2025-09-02","2025-09-05","2025-09-06",48,2],["","23992",2025,"PRECIPITACIONES EN LA SIERRA",309,"2025-08-31","2025-09-02","2025-09-04",72,3],["","23991",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",308,"2025-08-30","2025-09-01","2025-09-01",14,2],["","23990",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",307,"2025-08-30","2025-09-01","2025-09-01",24,3],["","23989",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",306,"2025-08-29","2025-08-31","2025-09-02",72,2],["","23988",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 299)",305,"2025-08-28","2025-08-30","2025-08-31",48,3],["","23987",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 298)",304,"2025-08-28","2025-08-29","2025-08-31",72,3],["","23985",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",303,"2025-08-27","2025-08-29","2025-08-31",62,3],["","23984",2025,"INCREMENTO DE VIENTO EN LA COSTA",302,"2025-08-27","2025-08-29","2025-08-31",72,2],["","23983",2025,"INCREMENTO DE VIENTO EN LA SIERRA",301,"2025-08-27","2025-08-29","2025-08-30",48,2],["","23982",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SELVA CENTRO Y SUR",300,"2025-08-26","2025-08-28","2025-08-29",32,2],["","23981",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",299,"2025-08-26","2025-08-28","2025-08-29",48,2],["","23962",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",298,"2025-08-25","2025-08-27","2025-08-28",38,3],["","23961",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE (EXTENSIÓN DEL AVISO 292)",297,"2025-08-25","2025-08-27","2025-08-28",48,3],["","23943",2025,"INCREMENTO DE VIENTO EN LA SIERRA SUR (EXTENSIÓN DEL AVISO 287)",296,"2025-08-23","2025-08-25","2025-08-26",48,3],["","23942",2025,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 285)",295,"2025-08-23","2025-08-25","2025-08-25",24,2],["","23941",2025,"VIGÉSIMO FRIAJE EN LA SELVA (ACTUALIZACIÓN DEL AVISO 293)",294,"2025-08-23","2025-08-25","2025-08-27",72,3],["","23922",2025,"VIGESIMO FRIAJE EN LA SELVA",293,"2025-08-22","2025-08-25","2025-08-27",72,2],["","23921",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",292,"2025-08-22","2025-08-24","2025-08-26",72,2],["","23904",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA-VIGESIMO FRIAJE",291,"2025-08-21","2025-08-24","2025-08-26",62,3],["","23903",2025,"INCREMENTO DE VIENTO EN LA SELVA-VIGESIMO FRIAJE",290,"2025-08-21","2025-08-24","2025-08-26",62,3],["","23902",2025,"LLUVIA EN LA SELVA-VIGESIMO FRIAJE",289,"2025-08-21","2025-08-24","2025-08-26",72,3],["","23901",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA DE MOQUEGUA Y TACNA (AVISO REGIONAL)",288,"2025-08-21","2025-08-22","2025-08-23",48,2],["","23882",2025,"INCREMENTO DE VIENTO EN LA SIERRA SUR",287,"2025-08-20","2025-08-23","2025-08-24",48,2],["","23881",2025,"LLOVIZNA EN LA COSTA SUR",286,"2025-08-20","2025-08-22","2025-08-24",72,3],["","23861",2025,"INCREMENTO DE VIENTO EN LA COSTA",285,"2025-08-19","2025-08-22","2025-08-24",72,4],["","23841",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE Y CENTRO",284,"2025-08-18","2025-08-20","2025-08-22",62,3],["","23821",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",283,"2025-08-17","2025-08-19","2025-08-20",48,4],["","23801",2025,"INCREMENTO DE VIENTO EN LA SIERRA SUR",282,"2025-08-16","2025-08-19","2025-08-19",24,2],["","23783",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",281,"2025-08-15","2025-08-17","2025-08-19",62,2],["","23782",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",280,"2025-08-15","2025-08-17","2025-08-19",72,2],["","23781",2025,"INCREMENTO DE VIENTO EN LA COSTA",279,"2025-08-15","2025-08-17","2025-08-19",72,4],["","23761",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE Y SUR",278,"2025-08-13","2025-08-16","2025-08-18",72,3],["","23741",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",277,"2025-08-12","2025-08-14","2025-08-15",48,2],["","23722",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - DÉCIMO NOVENO FRIAJE",276,"2025-08-10","2025-08-14","2025-08-15",38,3],["","23721",2025,"LLUVIA EN LA SELVA - DÉCIMO NOVENO FRIAJE",275,"2025-08-10","2025-08-14","2025-08-15",48,3],["","23701",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",274,"2025-08-09","2025-08-11","2025-08-13",72,3],["","23681",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",273,"2025-08-08","2025-08-10","2025-08-12",62,2],["","23662",2025,"DÉCIMO OCTAVO FRIAJE EN LA SELVA",272,"2025-08-07","2025-08-10","2025-08-11",48,2],["","23661",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR (EXTENSIÓN DEL AVISO 267)",271,"2025-08-07","2025-08-08","2025-08-10",72,2],["","23642",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - DÉCIMO OCTAVO FRIAJE",270,"2025-08-06","2025-08-09","2025-08-10",38,3],["","23641",2025,"LLUVIA EN LA SELVA - DÉCIMO OCTAVO FRIAJE",269,"2025-08-06","2025-08-09","2025-08-10",48,3],["","23621",2025,"INCREMENTO DE VIENTO EN LA SELVA CENTRO Y SUR - DÉCIMO OCTAVO FRIAJE",268,"2025-08-05","2025-08-09","2025-08-09",14,2],["","23601",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",267,"2025-08-04","2025-08-05","2025-08-07",72,3],["","23582",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",266,"2025-08-02","2025-08-04","2025-08-05",48,2],["","23581",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 262)",265,"2025-08-02","2025-08-04","2025-08-04",24,3],["","23562",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - DÉCIMO SÉPTIMO FRIAJE",264,"2025-08-01","2025-08-04","2025-08-06",62,3],["","23561",2025,"LLUVIA EN LA SELVA - DÉCIMO SÉPTIMO FRIAJE",263,"2025-08-01","2025-08-04","2025-08-06",60,3],["","23542",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",262,"2025-07-30","2025-08-01","2025-08-03",72,4],["","23541",2025,"INCREMENTO DE VIENTO EN LA COSTA",261,"2025-07-30","2025-08-01","2025-08-03",58,3],["","23521",2025,"LLUVIA EN LA SELVA - DÉCIMO SEXTO FRIAJE (EXTENSIÓN DEL AVISO 258)",260,"2025-07-29","2025-07-30","2025-07-30",24,2],["","23501",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - DÉCIMO SEXTO FRIAJE",259,"2025-07-28","2025-07-29","2025-07-30",40,2],["","23482",2025,"LLUVIA EN LA SELVA - DÉCIMO SEXTO FRIAJE",258,"2025-07-25","2025-07-28","2025-07-29",48,3],["","23481",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",257,"2025-07-25","2025-07-27","2025-07-27",24,2],["","23463",2025,"INCREMENTO DE VIENTO EN LA SIERRA SUR",256,"2025-07-24","2025-07-26","2025-07-27",36,2],["","23462",2025,"INCREMENTO DE VIENTO EN LA COSTA NORTE Y CENTRO",255,"2025-07-24","2025-07-26","2025-07-27",32,2],["","23461",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE Y CENTRO",254,"2025-07-24","2025-07-26","2025-07-28",62,2],["","23442",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA NORTE Y CENTRO",253,"2025-07-22","2025-07-24","2025-07-25",48,2],["","23441",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",252,"2025-07-22","2025-07-24","2025-07-26",62,3],["","23422",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA (ACTUALIZACIÓN DEL AVISO 249)",251,"2025-07-21","2025-07-22","2025-07-23",48,3],["","23421",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 247)",250,"2025-07-21","2025-07-23","2025-07-23",24,3],["","23401",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",249,"2025-07-20","2025-07-22","2025-07-23",48,3],["","23381",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE Y CENTRO",248,"2025-07-19","2025-07-21","2025-07-23",72,3],["","23361",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",247,"2025-07-18","2025-07-20","2025-07-22",62,3],["","23341",2025,"INCREMENTO DE VIENTO EN LA SIERRA (EXTENSIÓN DEL AVISO 242)",246,"2025-07-16","2025-07-18","2025-07-20",72,3],["","23322",2025,"LLUVIA EN LA SELVA - DÉCIMO QUINTO FRIAJE",245,"2025-07-15","2025-07-17","2025-07-19",72,2],["","23321",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",244,"2025-07-15","2025-07-17","2025-07-19",60,2],["","23302",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE Y CENTRO",243,"2025-07-14","2025-07-16","2025-07-17",38,3],["","23301",2025,"INCREMENTO DE VIENTO EN LA SIERRA",242,"2025-07-14","2025-07-15","2025-07-17",62,3],["","23281",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",241,"2025-07-13","2025-07-15","2025-07-16",48,2],["","23261",2025,"INCREMENTO DE VIENTO EN LA COSTA",240,"2025-07-12","2025-07-14","2025-07-16",58,3],["","23241",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",239,"2025-07-11","2025-07-13","2025-07-15",62,3],["","23222",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",238,"2025-07-10","2025-07-12","2025-07-14",62,3],["","23221",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",237,"2025-07-10","2025-07-12","2025-07-13",48,3],["","23181",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE (EXTENSIÓN DEL AVISO 232)",236,"2025-07-08","2025-07-09","2025-07-11",72,3],["","23161",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",235,"2025-07-07","2025-07-09","2025-07-11",72,3],["","23141",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",234,"2025-07-06","2025-07-09","2025-07-11",62,3],["","23121",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 229)",233,"2025-07-05","2025-07-07","2025-07-08",48,3],["","23102",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",232,"2025-07-04","2025-07-06","2025-07-08",62,3],["","23101",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 228)",231,"2025-07-04","2025-07-06","2025-07-08",72,3],["","23063",2025,"DÉCIMO CUARTO FRIAJE EN LA SELVA (EXTENSIÓN DEL AVISO 226)",230,"2025-07-02","2025-07-04","2025-07-05",48,3],["","23062",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",229,"2025-07-02","2025-07-04","2025-07-06",72,3],["","23061",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",228,"2025-07-02","2025-07-03","2025-07-05",60,3],["","23041",2025,"INCREMENTO DE VIENTO EN LA SIERRA",227,"2025-07-01","2025-07-03","2025-07-05",62,3],["","23022",2025,"DÉCIMO CUARTO FRIAJE EN LA SELVA",226,"2025-06-28","2025-07-01","2025-07-03",72,3],["","23021",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE Y CENTRO",225,"2025-06-28","2025-06-30","2025-07-02",62,3],["","23003",2025,"INCREMENTO DE VIENTO EN LA SELVA - DÉCIMO CUARTO FRIAJE",224,"2025-06-27","2025-06-30","2025-07-02",62,3],["","23002",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - DÉCIMO CUARTO FRIAJE",223,"2025-06-27","2025-06-30","2025-07-02",62,4],["","23001",2025,"LLUVIA EN LA SELVA - DÉCIMO CUARTO FRIAJE",222,"2025-06-27","2025-06-30","2025-07-02",72,3],["","22983",2025,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 216)",221,"2025-06-26","2025-06-28","2025-06-29",48,3],["","22982",2025,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 218)",220,"2025-06-26","2025-06-28","2025-06-28",24,2],["","22981",2025,"INCREMENTO DE VIENTO EN LA SIERRA (EXTENSIÓN DEL AVISO 217)",219,"2025-06-26","2025-06-28","2025-06-29",48,3],["","22961",2025,"PRECIPITACIONES EN LA SIERRA",218,"2025-06-24","2025-06-26","2025-06-27",48,2],["","22942",2025,"INCREMENTO DE VIENTO EN LA SIERRA",217,"2025-06-23","2025-06-25","2025-06-27",62,3],["","22941",2025,"INCREMENTO DE VIENTO EN LA COSTA",216,"2025-06-23","2025-06-25","2025-06-27",60,3],["","22921",2025,"DÉCIMO TERCER FRIAJE EN LA SELVA",215,"2025-06-22","2025-06-24","2025-06-25",48,3],["","22904",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - DÉCIMO TERCER FRIAJE",214,"2025-06-21","2025-06-24","2025-06-25",40,4],["","22903",2025,"INCREMENTO DE VIENTO EN LA SELVA - DÉCIMO TERCER FRIAJE",213,"2025-06-21","2025-06-24","2025-06-25",48,3],["","22902",2025,"LLUVIA EN LA SELVA - DÉCIMO TERCER FRIAJE",212,"2025-06-21","2025-06-24","2025-06-25",48,3],["","22901",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",211,"2025-06-21","2025-06-24","2025-06-24",24,3],["","22881",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 207)",210,"2025-06-20","2025-06-23","2025-06-23",24,3],["","22862",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA NORTE Y CENTRO",209,"2025-06-19","2025-06-22","2025-06-23",38,2],["","22861",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",208,"2025-06-19","2025-06-21","2025-06-23",72,3],["","22841",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",207,"2025-06-18","2025-06-20","2025-06-22",62,3],["","22822",2025,"INCREMENTO DE VIENTO EN LA SIERRA",206,"2025-06-17","2025-06-18","2025-06-20",62,2],["","22821",2025,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",205,"2025-06-17","2025-06-19","2025-06-19",24,2],["","22801",2025,"PRECIPITACIONES EN LA SIERRA",204,"2025-06-16","2025-06-17","2025-06-18",48,2],["","22781",2025,"INCREMENTO DE VIENTO EN LA COSTA",203,"2025-06-15","2025-06-17","2025-06-18",36,3],["","22761",2025,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 198)",202,"2025-06-14","2025-06-16","2025-06-16",24,3],["","22742",2025,"LLUVIA EN LA SELVA",201,"2025-06-13","2025-06-15","2025-06-17",72,2],["","22741",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 197)",200,"2025-06-13","2025-06-15","2025-06-15",24,2],["","22721",2025,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 196)",199,"2025-06-12","2025-06-14","2025-06-16",72,2],["","22701",2025,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",198,"2025-06-11","2025-06-13","2025-06-15",62,3],["","22681",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",197,"2025-06-10","2025-06-12","2025-06-14",72,3],["","22661",2025,"INCREMENTO DE VIENTO EN LA COSTA",196,"2025-06-09","2025-06-11","2025-06-13",58,2],["","22642",2025,"UNDÉCIMO FRIAJE EN LA SELVA",195,"2025-06-07","2025-06-10","2025-06-12",72,2],["","22641",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - UNDÉCIMO FRIAJE",194,"2025-06-07","2025-06-09","2025-06-11",62,2],["","22622",2025,"INCREMENTO DE VIENTO EN LA SELVA - UNDECIMO FRIAJE",193,"2025-06-06","2025-06-09","2025-06-11",62,3],["","22621",2025,"LLUVIA EN LA SELVA - UNDÉCIMO FRIAJE",192,"2025-06-06","2025-06-09","2025-06-11",72,3],["","22602",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",191,"2025-06-05","2025-06-07","2025-06-09",62,2],["","22601",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE Y CENTRO",190,"2025-06-05","2025-06-07","2025-06-09",72,2],["","22581",2025,"INCREMENTO DE VIENTO EN LA COSTA",189,"2025-06-04","2025-06-06","2025-06-08",72,2],["","22561",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA  CENTRO Y SUR",188,"2025-06-03","2025-06-05","2025-06-06",48,2],["","22542",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 184)",187,"2025-06-02","2025-06-04","2025-06-06",72,3],["","22541",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",186,"2025-06-02","2025-06-04","2025-06-06",62,2],["","22521",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",185,"2025-06-01","2025-06-03","2025-06-04",48,2],["","22503",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",184,"2025-05-30","2025-06-01","2025-06-03",62,3],["","22502",2025,"INCREMENTO DE VIENTO EN LA COSTA",183,"2025-05-30","2025-06-01","2025-06-03",62,2],["","22501",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA SUR",182,"2025-05-30","2025-06-01","2025-06-03",72,3],["","22481",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE Y CENTRO",181,"2025-05-29","2025-06-01","2025-06-03",72,2],["","22461",2025,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 171)",180,"2025-05-28","2025-05-29","2025-05-29",24,2],["","22442",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",179,"2025-05-27","2025-05-29","2025-05-31",62,3],["","22441",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 174)",178,"2025-05-27","2025-05-29","2025-05-31",72,3],["","22421",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",177,"2025-05-26","2025-05-28","2025-05-30",62,3],["","22403",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - DÉCIMO FRIAJE",176,"2025-05-25","2025-05-29","2025-05-30",38,3],["","22402",2025,"DÉCIMO FRIAJE EN LA SELVA",175,"2025-05-25","2025-05-29","2025-05-31",72,3],["","22401",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",174,"2025-05-25","2025-05-27","2025-05-28",48,3],["","22382",2025,"INCREMENTO DE VIENTO EN LA SELVA-DÉCIMO FRIAJE",173,"2025-05-24","2025-05-28","2025-05-29",36,3],["","22381",2025,"LLUVIA EN LA SELVA - DÉCIMO FRIAJE",172,"2025-05-24","2025-05-28","2025-05-30",61,3],["","22361",2025,"INCREMENTO DE VIENTO EN LA COSTA",171,"2025-05-23","2025-05-26","2025-05-28",58,2],["","22342",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE (EXTENSIÓN DEL AVISO 168)",170,"2025-05-22","2025-05-24","2025-05-25",48,2],["","22341",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 167)",169,"2025-05-22","2025-05-24","2025-05-26",72,3],["","22321",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",168,"2025-05-20","2025-05-21","2025-05-23",62,3],["","22301",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",167,"2025-05-19","2025-05-21","2025-05-23",62,3],["","22282",2025,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 163)",166,"2025-05-18","2025-05-20","2025-05-21",48,2],["","22281",2025,"LLUVIA EN LA SELVA",165,"2025-05-18","2025-05-20","2025-05-21",48,3],["","22261",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",164,"2025-05-16","2025-05-17","2025-05-18",48,2],["","22242",2025,"INCREMENTO DE VIENTO EN LA COSTA",163,"2025-05-15","2025-05-17","2025-05-19",58,2],["","22241",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",162,"2025-05-15","2025-05-17","2025-05-18",48,3],["","22221",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 157)",161,"2025-05-12","2025-05-14","2025-05-16",72,3],["","22201",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",160,"2025-05-11","2025-05-13","2025-05-15",62,3],["","22182",2025,"INCREMENTO DE VIENTO EN LA SIERRA (EXTENSIÓN DEL AVISO 152)",159,"2025-05-10","2025-05-12","2025-05-13",48,3],["","22181",2025,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 150)",158,"2025-05-10","2025-05-11","2025-05-11",24,3],["","22162",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",157,"2025-05-09","2025-05-11","2025-05-13",62,3],["","22161",2025,"INCREMENTO DE VIENTO EN LA SELVA - NOVENO FRIAJE",156,"2025-05-09","2025-05-11","2025-05-12",48,2],["","22143",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - NOVENO FRIAJE",155,"2025-05-08","2025-05-10","2025-05-11",38,2],["","22142",2025,"LLUVIA EN LA SELVA - NOVENO FRIAJE",154,"2025-05-08","2025-05-10","2025-05-12",72,3],["","22141",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 149)",153,"2025-05-08","2025-05-10","2025-05-10",24,3],["","22122",2025,"INCREMENTO DE VIENTO EN LA SIERRA",152,"2025-05-07","2025-05-09","2025-05-11",62,3],["","22121",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA (EXTENSIÓN DEL AVISO 147)",151,"2025-05-07","2025-05-09","2025-05-09",24,2],["","22101",2025,"INCREMENTO DE VIENTO EN LA COSTA",150,"2025-05-06","2025-05-08","2025-05-10",58,3],["","22082",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",149,"2025-05-05","2025-05-07","2025-05-09",62,3],["","22081",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",148,"2025-05-05","2025-05-07","2025-05-09",72,2],["","22061",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",147,"2025-05-04","2025-05-06","2025-05-08",62,3],["","22042",2025,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 144)",146,"2025-05-03","2025-05-05","2025-05-05",24,2],["","22041",2025,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 142)",145,"2025-05-03","2025-05-05","2025-05-06",48,2],["","22021",2025,"LLUVIA EN LA SELVA",144,"2025-05-01","2025-05-03","2025-05-04",36,3],["","22002",2025,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 141)",143,"2025-04-30","2025-05-03","2025-05-03",24,2],["","22001",2025,"PRECIPITACIONES EN LA SIERRA",142,"2025-04-30","2025-05-02","2025-05-04",72,2],["","21981",2025,"INCREMENTO DE VIENTO EN LA COSTA",141,"2025-04-28","2025-04-30","2025-05-02",60,3],["","21961",2025,"PRECIPITACIONES EN LA SIERRA",140,"2025-04-27","2025-04-29","2025-05-01",72,3],["","21941",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA CENTRO Y SUR - OCTAVO FRIAJE",139,"2025-04-26","2025-04-29","2025-04-30",38,3],["","21922",2025,"LLUVIA EN LA SELVA - OCTAVO FRIAJE",138,"2025-04-25","2025-04-27","2025-04-29",60,3],["","21921",2025,"PRECIPITACIONES EN LA SIERRA NORTE Y CENTRO (EXTENSIÓN DEL AVISO 133)",137,"2025-04-25","2025-04-27","2025-04-28",48,2],["","21903",2025,"INCREMENTO DE VIENTO EN LA COSTA",136,"2025-04-24","2025-04-26","2025-04-28",60,2],["","21902",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 132)",135,"2025-04-24","2025-04-26","2025-04-27",48,2],["","21901",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 131)",134,"2025-04-24","2025-04-26","2025-04-26",24,2],["","21881",2025,"PRECIPITACIONES EN LA SIERRA NORTE Y CENTRO",133,"2025-04-23","2025-04-25","2025-04-26",48,3],["","21863",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",132,"2025-04-21","2025-04-23","2025-04-25",62,2],["","21862",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",131,"2025-04-21","2025-04-23","2025-04-25",72,3],["","21861",2025,"INCREMENTO DE VIENTO EN LA COSTA",130,"2025-04-21","2025-04-22","2025-04-23",36,3],["","21842",2025,"NEVADA EN LA SIERRA CENTRO Y SUR",129,"2025-04-18","2025-04-20","2025-04-22",72,4],["","21841",2025,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",128,"2025-04-18","2025-04-20","2025-04-22",72,3],["","21821",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",127,"2025-04-17","2025-04-19","2025-04-21",72,3],["","21801",2025,"INCREMENTO DE VIENTO EN LA COSTA",126,"2025-04-16","2025-04-17","2025-04-18",36,2],["","21782",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE Y CENTRO",125,"2025-04-15","2025-04-17","2025-04-19",60,2],["","21781",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 122)",124,"2025-04-15","2025-04-17","2025-04-19",72,3],["","21761",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 119)",123,"2025-04-14","2025-04-16","2025-04-16",24,2],["","21741",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",122,"2025-04-13","2025-04-15","2025-04-16",38,3],["","21721",2025,"PRECIPITACIONES EN LA SIERRA",121,"2025-04-13","2025-04-14","2025-04-14",24,2],["","21701",2025,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 115)",120,"2025-04-12","2025-04-14","2025-04-16",72,3],["","21682",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",119,"2025-04-11","2025-04-13","2025-04-15",72,2],["","21681",2025,"LLUVIA EN LA SELVA",118,"2025-04-11","2025-04-13","2025-04-14",48,3],["","21662",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA CENTRO Y SUR",117,"2025-04-10","2025-04-12","2025-04-14",60,3],["","21661",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",116,"2025-04-10","2025-04-11","2025-04-13",72,2],["","21641",2025,"INCREMENTO DE VIENTO EN LA COSTA",115,"2025-04-09","2025-04-11","2025-04-13",60,2],["","21621",2025,"LLUVIA EN LA SELVA",114,"2025-04-09","2025-04-11","2025-04-12",48,2],["","21601",2025,"DESCENSO DE LA TEMPERATURA NOCTURNA EN LA SIERRA",113,"2025-04-08","2025-04-10","2025-04-12",72,3],["","21581",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 108)",112,"2025-04-06","2025-04-08","2025-04-10",72,3],["","21562",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",111,"2025-04-05","2025-04-07","2025-04-08",38,3],["","21561",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",110,"2025-04-05","2025-04-07","2025-04-09",62,4],["","21542",2025,"INCREMENTO DE VIENTO EN LA COSTA",109,"2025-04-03","2025-04-05","2025-04-07",60,2],["","21541",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",108,"2025-04-03","2025-04-05","2025-04-07",72,3],["","21524",2025,"INCREMENTO DE VIENTO EN LA SELVA - SEXTO FRIAJE",107,"2025-04-02","2025-04-04","2025-04-06",58,3],["","21523",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - SEXTO FRIAJE",106,"2025-04-02","2025-04-05","2025-04-06",38,3],["","21522",2025,"SEXTO FRIAJE EN LA SELVA",105,"2025-04-02","2025-04-05","2025-04-07",72,3],["","21521",2025,"LLUVIA EN LA SELVA - SEXTO FRIAJE",104,"2025-04-02","2025-04-04","2025-04-06",58,3],["","21501",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 102)",103,"2025-04-01","2025-04-03","2025-04-04",48,3],["","21481",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",102,"2025-03-31","2025-04-01","2025-04-02",48,3],["","21461",2025,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 096)",101,"2025-03-30","2025-03-31","2025-04-02",72,3],["","21443",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA - QUINTO FRIAJE",100,"2025-03-29","2025-04-01","2025-04-02",40,3],["","21442",2025,"QUINTO FRIAJE EN LA SELVA",99,"2025-03-29","2025-04-01","2025-04-03",72,3],["","21441",2025,"LLUVIA EN LA SELVA - QUINTO FRIAJE",98,"2025-03-29","2025-04-01","2025-04-02",48,3],["","21421",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 094)",97,"2025-03-27","2025-03-29","2025-03-31",72,3],["","21402",2025,"INCREMENTO DE VIENTO EN LA COSTA",96,"2025-03-26","2025-03-28","2025-03-30",72,3],["","21401",2025,"LLUVIA EN LA SELVA",95,"2025-03-26","2025-03-28","2025-03-30",72,3],["","21381",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",94,"2025-03-24","2025-03-26","2025-03-28",72,3],["","21361",2025,"PRECIPITACIONES EN LA SIERRA (ACTUALIZACIÓN DEL AVISO 090)",93,"2025-03-23","2025-03-25","2025-03-25",24,2],["","21342",2025,"LLUVIA EN LA SELVA CENTRO Y SUR - CUARTO FRIAJE",92,"2025-03-22","2025-03-25","2025-03-27",60,3],["","21341",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA CENTRO Y SUR - CUARTO FRIAJE",91,"2025-03-22","2025-03-26","2025-03-27",40,3],["","21321",2025,"PRECIPITACIONES EN LA SIERRA",90,"2025-03-21","2025-03-23","2025-03-25",60,2],["","21302",2025,"INCREMENTO DE VIENTO EN LA COSTA NORTE Y CENTRO",89,"2025-03-20","2025-03-22","2025-03-23",35,2],["","21301",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE Y CENTRO",88,"2025-03-20","2025-03-22","2025-03-23",48,2],["","21281",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 085)",87,"2025-03-19","2025-03-21","2025-03-23",72,3],["","21261",2025,"INCREMENTO DE VIENTO EN LA COSTA",86,"2025-03-18","2025-03-19","2025-03-20",35,2],["","21242",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",85,"2025-03-17","2025-03-19","2025-03-20",38,2],["","21241",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA CENTRO Y SUR - TERCER FRIAJE",84,"2025-03-17","2025-03-19","2025-03-20",38,2],["","21221",2025,"LLUVIA EN LA SELVA - TERCER FRIAJE",83,"2025-03-16","2025-03-19","2025-03-20",48,3],["","21202",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 076)",82,"2025-03-15","2025-03-17","2025-03-18",48,3],["","21201",2025,"LLUVIA EN LA SELVA",81,"2025-03-15","2025-03-16","2025-03-16",24,3],["","21181",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA CENTRO Y SUR",80,"2025-03-14","2025-03-16","2025-03-17",38,3],["","21162",2025,"LLUVIA EN LA SELVA NORTE Y CENTRO",79,"2025-03-13","2025-03-15","2025-03-15",24,3],["","21161",2025,"INCREMENTO DE VIENTO EN LA COSTA",78,"2025-03-13","2025-03-15","2025-03-17",59,4],["","21142",2025,"NEVADA EN LA SIERRA CENTRO Y SUR",77,"2025-03-12","2025-03-14","2025-03-15",48,3],["","21141",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",76,"2025-03-12","2025-03-14","2025-03-16",72,3],["","21121",2025,"DESCENSO DE TEMPERATURA DIURNA EN LA SELVA- SEGUNDO FRIAJE",75,"2025-03-12","2025-03-13","2025-03-14",38,3],["","21101",2025,"INCREMENTO DE VIENTO EN LA COSTA NORTE",74,"2025-03-11","2025-03-13","2025-03-13",24,2],["","21081",2025,"LLUVIA EN LA SELVA",73,"2025-03-10","2025-03-13","2025-03-14",48,3],["","21061",2025,"PRECIPITACIONES EN LA SIERRA",72,"2025-03-10","2025-03-11","2025-03-13",58,3],["","21041",2025,"INCREMENTO DE VIENTO EN LA COSTA",71,"2025-03-09","2025-03-10","2025-03-12",59,3],["","21021",2025,"LLUVIA EN LA SELVA - PRIMER FRIAJE",70,"2025-03-08","2025-03-10","2025-03-11",48,3],["","21001",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",69,"2025-03-07","2025-03-09","2025-03-10",48,3],["","20981",2025,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 065)",68,"2025-03-06","2025-03-08","2025-03-09",48,3],["","20961",2025,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",67,"2025-03-05","2025-03-07","2025-03-09",72,3],["","20941",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",66,"2025-03-04","2025-03-06","2025-03-08",72,3],["","20921",2025,"LLUVIA EN LA SELVA",65,"2025-03-03","2025-03-05","2025-03-07",72,4],["","20901",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 061)",64,"2025-03-02","2025-03-03","2025-03-05",72,3],["","20881",2025,"INCREMENTO DE VIENTO EN LA COSTA CENTRO Y SUR",63,"2025-02-28","2025-03-02","2025-03-04",58,3],["","20861",2025,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 060)",62,"2025-02-27","2025-03-02","2025-03-03",48,3],["","20841",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",61,"2025-02-26","2025-02-28","2025-03-02",72,3],["","20821",2025,"LLUVIA EN LA SELVA",60,"2025-02-25","2025-02-27","2025-03-01",72,3],["","20801",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 058)",59,"2025-02-23","2025-02-25","2025-02-27",72,3],["","20781",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",58,"2025-02-20","2025-02-22","2025-02-24",72,3],["","20762",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",57,"2025-02-19","2025-02-21","2025-02-22",48,2],["","20761",2025,"LLUVIA EN LA SELVA",56,"2025-02-19","2025-02-21","2025-02-23",72,2],["","20741",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA (EXTENSIÓN DEL AVISO 053)",55,"2025-02-17","2025-02-19","2025-02-21",72,3],["","20721",2025,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 052)",54,"2025-02-16","2025-02-18","2025-02-19",48,3],["","20701",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",53,"2025-02-14","2025-02-16","2025-02-18",72,3],["","20681",2025,"LLUVIA EN LA SELVA",52,"2025-02-13","2025-02-15","2025-02-17",72,3],["","20661",2025,"PRECIPITACIONES EN LA SIERRA",51,"2025-02-12","2025-02-14","2025-02-15",48,3],["","20641",2025,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 048)",50,"2025-02-10","2025-02-11","2025-02-13",72,3],["","20621",2025,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 047)",49,"2025-02-09","2025-02-11","2025-02-13",72,3],["","20601",2025,"LLUVIA EN LA SELVA",48,"2025-02-07","2025-02-08","2025-02-10",58,3],["","20581",2025,"PRECIPITACIONES EN LA SIERRA",47,"2025-02-06","2025-02-08","2025-02-10",72,3],["","20561",2025,"LLUVIA EN LA COSTA NORTE",46,"2025-02-05","2025-02-06","2025-02-07",29,3],["","20542",2025,"LLUVIA EN LA SELVA",45,"2025-02-03","2025-02-05","2025-02-06",48,3],["","20541",2025,"PRECIPITACIONES EN LA SIERRA (EXTENSIÓN DEL AVISO 041)",44,"2025-02-03","2025-02-05","2025-02-07",72,3],["","20521",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA NORTE",43,"2025-02-02","2025-02-04","2025-02-05",38,3],["","20501",2025,"LLUVIA EN LA SELVA",42,"2025-02-01","2025-02-03","2025-02-04",48,3],["","20482",2025,"PRECIPITACIONES EN LA SIERRA",41,"2025-01-31","2025-02-02","2025-02-04",72,3],["","20481",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA NORTE Y CENTRO",40,"2025-01-31","2025-02-01","2025-02-03",62,3],["","20461",2025,"LLUVIA EN LA SELVA",39,"2025-01-30","2025-02-01","2025-02-02",36,3],["","20442",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",38,"2025-01-29","2025-01-31","2025-02-01",48,3],["","20441",2025,"INCREMENTO DE VIENTO EN LA SIERRA NORTE",37,"2025-01-29","2025-01-31","2025-01-31",24,2],["","20422",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA NORTE Y CENTRO",36,"2025-01-28","2025-01-30","2025-01-31",38,2],["","20421",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA NORTE Y CENTRO (EXTENSIÓN DEL AVISO 032)",35,"2025-01-28","2025-01-30","2025-01-31",48,3],["","20401",2025,"INCREMENTO DE VIENTO EN LA SIERRA",34,"2025-01-26","2025-01-28","2025-01-30",62,2],["","20381",2025,"PRECIPITACIONES EN LA SIERRA",33,"2025-01-26","2025-01-28","2025-01-29",48,3],["","20361",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA NORTE Y CENTRO",32,"2025-01-25","2025-01-27","2025-01-29",72,3],["","20341",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",31,"2025-01-23","2025-01-25","2025-01-27",62,2],["","20321",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA",30,"2025-01-22","2025-01-24","2025-01-26",60,3],["","20301",2025,"PRECIPITACIONES EN LA SIERRA",29,"2025-01-22","2025-01-24","2025-01-25",48,3],["","20281",2025,"INCREMENTO DE VIENTO EN LA COSTA",28,"2025-01-21","2025-01-23","2025-01-25",72,2],["","20261",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA NORTE",27,"2025-01-20","2025-01-21","2025-01-23",60,3],["","20241",2025,"LLUVIA EN LA SELVA CENTRO Y SUR (EXTENSIÓN DEL AVISO 024)",26,"2025-01-20","2025-01-23","2025-01-23",24,2],["","20222",2025,"PRECIPITACIONES EN LA SIERRA",25,"2025-01-18","2025-01-21","2025-01-23",72,3],["","20221",2025,"LLUVIA EN LA SELVA CENTRO Y SUR",24,"2025-01-18","2025-01-20","2025-01-22",72,3],["","20201",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA NORTE Y CENTRO",23,"2025-01-18","2025-01-20","2025-01-21",48,3],["","20181",2025,"INCREMENTO DE VIENTO EN LA SELVA",22,"2025-01-17","2025-01-19","2025-01-21",72,3],["","20161",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA NORTE Y CENTRO",21,"2025-01-17","2025-01-18","2025-01-19",48,2],["","20142",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",20,"2025-01-16","2025-01-18","2025-01-20",72,3],["","20141",2025,"INCREMENTO DE VIENTO EN LA COSTA",19,"2025-01-16","2025-01-18","2025-01-20",72,3],["","20121",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",18,"2025-01-16","2025-01-17","2025-01-19",60,3],["","20101",2025,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR (EXTENSIÓN DEL AVISO 012)",17,"2025-01-15","2025-01-16","2025-01-16",24,2],["","20081",2025,"INCREMENTO DE VIENTO EN LA SELVA",16,"2025-01-14","2025-01-15","2025-01-17",60,3],["","20061",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA",15,"2025-01-13","2025-01-15","2025-01-17",72,3],["","20041",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA (EXTENSIÓN DEL AVISO 009)",14,"2025-01-13","2025-01-15","2025-01-16",48,3],["","20021",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA NORTE Y CENTRO",13,"2025-01-12","2025-01-14","2025-01-16",62,3],["","20001",2025,"INCREMENTO DE VIENTO EN LA SIERRA CENTRO Y SUR",12,"2025-01-11","2025-01-13","2025-01-15",62,3],["","19981",2025,"LLUVIA EN LA SELVA (EXTENSIÓN DEL AVISO 008)",11,"2025-01-11","2025-01-12","2025-01-12",24,3],["","19962",2025,"DESCENSO DE TEMPERATURA NOCTURNA EN LA SIERRA CENTRO Y SUR",10,"2025-01-10","2025-01-13","2025-01-14",48,3],["","19961",2025,"INCREMENTO DE TEMPERATURA DIURNA EN LA SIERRA",9,"2025-01-10","2025-01-12","2025-01-14",62,3],["","19942",2025,"LLUVIA EN LA SELVA",8,"2025-01-08","2025-01-09","2025-01-11",72,2],["","19941",2025,"PRECIPITACIONES EN LA COSTA NORTE Y SIERRA",7,"2025-01-08","2025-01-09","2025-01-10",48,2],["","19921",2025,"INCREMENTO DE VIENTO EN LA COSTA (EXTENSIÓN DEL AVISO 004)",6,"2025-01-08","2025-01-09","2025-01-09",24,2],["","19901",2025,"LLUVIA EN LA SELVA CENTRO Y SUR (EXTENSIÓN DEL AVISO 002)",5,"2025-01-06","2025-01-08","2025-01-08",24,3],["","19881",2025,"INCREMENTO DE VIENTO EN LA COSTA",4,"2025-01-06","2025-01-07","2025-01-08",36,2],["","19861",2025,"PRECIPITACIONES EN LA SIERRA",3,"2025-01-04","2025-01-06","2025-01-08",72,3],["","19841",2025,"LLUVIA EN LA SELVA CENTRO Y SUR",2,"2025-01-03","2025-01-05","2025-01-07",72,3],["","19821",2025,"PRECIPITACIONES EN LA SIERRA CENTRO Y SUR",1,"2025-01-02","2025-01-04","2025-01-04",24,3]];
+    var AVMET_NIVELES = {"1":{"bg":"#ffffff","fg":"#000000","etiqueta":"NIVEL 1"},"2":{"bg":"#ffff00","fg":"#000000","etiqueta":"AMARILLO"},"3":{"bg":"#ffa500","fg":"#ffffff","etiqueta":"NARANJA"},"4":{"bg":"#ff0000","fg":"#ffffff","etiqueta":"ROJO"}};
+    var AVMET_NOMBRES_NIVEL = {"4":"Extrema","2":"Moderada","3":"Fuerte"};
+    var AVMET_DP = "";
+
+    $(document).ready(function () {
+        function esc(t) {
+            return String(t).replace(/[&<>"']/g, function (c) {
+                return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+            });
+        }
+
+        function enlace(f) {
+            var pag = f[0] ? 'aviso-meteorologico-vigente' : 'aviso-meteorologico-detalle';
+            return './?p=' + pag + '&amp;a=' + f[2] + '&amp;b=' + encodeURIComponent(f[1]) + '&amp;c=00&amp;d=SENA'
+                + (AVMET_DP ? '&amp;dp=' + encodeURIComponent(AVMET_DP) : '');
+        }
+
+        function nro3(n) {
+            return typeof n === 'number' ? ('00' + n).slice(-Math.max(3, String(n).length)) : esc(n);
+        }
+
+        var palabra = {v: ' (vigente) ', e: ' (emitido) ', '': ' '};
+        var tabla = $('#table_id').DataTable({
+            "data": AVMET_FILAS,
+            "deferRender": true,
+            "columns": [
+                {"render": function (d, t, f) { return '<a href="' + enlace(f) + '">' + esc(f[3]) + '</a>'; }},
+                {"render": function (d, t, f) { return '<a href="' + enlace(f) + '">' + nro3(f[4]) + palabra[f[0]] + '</a>'; }},
+                {"render": function (d, t, f) { return esc(f[5]); }},
+                {"render": function (d, t, f) { return esc(f[6]); }},
+                {"render": function (d, t, f) { return esc(f[7]); }},
+                {"render": function (d, t, f) { return f[8] === '' ? '' : f[8] + ' Hrs. '; }},
+                {"render": function (d, t, f) {
+                    var n = AVMET_NIVELES[f[9]];
+                    var tt = AVMET_NOMBRES_NIVEL[f[9]] ? ' title="' + esc(AVMET_NOMBRES_NIVEL[f[9]]) + '"' : '';
+                    return n ? '<span class="avmet-nivel avmet-nivel-' + f[9] + '"' + tt + ' style="background:' + n.bg + ';color:' + n.fg
+                        + ';border:1px solid #999;padding:2px 6px;font-size:.8em;">' + n.etiqueta + '</span>' : '';
+                }}
+            ],
+            "createdRow": function (tr, f) {
+                if (f[0]) {
+                    $(tr).children('td').addClass(f[0] === 'v' ? 'vigente' : 'emitido');
+                }
+            },
+            "language": {
+                "decimal": "",
+                "emptyTable": "Ning&uacute;n aviso disponible",
+                "info": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                "infoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                "infoFiltered": "(filtrado de un total de _MAX_ registros)",
+                "infoPostFix": "",
+                "thousands": ",",
+                "lengthMenu": "Mostrar _MENU_ registros",
+                "loadingRecords": "Cargando...",
+                "processing": "Procesando...",
+                "search": "Buscar:",
+                "zeroRecords": "No se encontraron resultados",
+                "paginate": {
+                    "first": "primero",
+                    "last": "&uacute;ltimo",
+                    "next": "siguiente",
+                    "previous": "anterior"
+                }
+            },
+            responsive: {details: false},
+            "ordering": false,
+            "dom": 'lrtip',
+            "autoWidth": false,
+            "pageLength": 25,
+            "lengthMenu": [[25, 50, 100], [25, 50, 100]],
+            "columnDefs": [
+                {"targets": [0], "width": "40%"}
+            ]
+        });
+
+        var temporizador;
+        $('#txtAviso').on('keyup search', function () {
+            var valor = this.value;
+            clearTimeout(temporizador);
+            temporizador = setTimeout(function () {
+                tabla.search(valor).draw();
+            }, 300);
+        });
+
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function () {
+            $.fn.dataTable.tables({visible: true, api: true}).columns.adjust();
+        });
+    });
+</script>
+                <!-- INI Medicion -->
+                <div class="">
+                    <link href="include/mgs/mgs.css" rel="stylesheet">
+                            <div class="border rounded text-center" id="feedback" style="padding:10px; margin:10px 0px;">
+        <form id="feedback_id4">
+            <input id="prod" name="prod" type="hidden" value="P/dibdJQxkZ0SGGybBFE6WhSTnBMZ0orcmVaWmtkQXQyQTAvQnc9PQ==" />
+            <input id="like" name="like" type="hidden" />
+            <div class="col-sm-12"> 
+                <div class="title-gusta">¿ Te sirvió este contenido ?</div>
+            </div>
+            <div class="col-sm-12"> 
+
+                <div class="row justify-content-md-center" id="justify-content-md-center">
+                    <div class="col-sm-4"> 
+                        <div class="row justify-content-md-center">
+                            <div >
+                                <button type="button" class="btn yes feedback_yes" id="feedback_yes" like="RDJjkD29J9Y9iHS3YFcQ6mR1TTVucHFrajhQNTU0N2RGZjZvdFE9PQ==" item="#feedback_id4">
+                                <div class="img-radius">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" class="bi bi-hand-thumbs-up" viewBox="0 0 16 16">
+                                        <path d="M8.864.046C7.908-.193 7.02.53 6.956 1.466c-.072 1.051-.23 2.016-.428 2.59-.125.36-.479 1.013-1.04 1.639-.557.623-1.282 1.178-2.131 1.41C2.685 7.288 2 7.87 2 8.72v4.001c0 .845.682 1.464 1.448 1.545 1.07.114 1.564.415 2.068.723l.048.03c.272.165.578.348.97.484.397.136.861.217 1.466.217h3.5c.937 0 1.599-.477 1.934-1.064a1.86 1.86 0 0 0 .254-.912c0-.152-.023-.312-.077-.464.201-.263.38-.578.488-.901.11-.33.172-.762.004-1.149.069-.13.12-.269.159-.403.077-.27.113-.568.113-.857 0-.288-.036-.585-.113-.856a2 2 0 0 0-.138-.362 1.9 1.9 0 0 0 .234-1.734c-.206-.592-.682-1.1-1.2-1.272-.847-.282-1.803-.276-2.516-.211a10 10 0 0 0-.443.05 9.4 9.4 0 0 0-.062-4.509A1.38 1.38 0 0 0 9.125.111zM11.5 14.721H8c-.51 0-.863-.069-1.14-.164-.281-.097-.506-.228-.776-.393l-.04-.024c-.555-.339-1.198-.731-2.49-.868-.333-.036-.554-.29-.554-.55V8.72c0-.254.226-.543.62-.65 1.095-.3 1.977-.996 2.614-1.708.635-.71 1.064-1.475 1.238-1.978.243-.7.407-1.768.482-2.85.025-.362.36-.594.667-.518l.262.066c.16.04.258.143.288.255a8.34 8.34 0 0 1-.145 4.725.5.5 0 0 0 .595.644l.003-.001.014-.003.058-.014a9 9 0 0 1 1.036-.157c.663-.06 1.457-.054 2.11.164.175.058.45.3.57.65.107.308.087.67-.266 1.022l-.353.353.353.354c.043.043.105.141.154.315.048.167.075.37.075.581 0 .212-.027.414-.075.582-.05.174-.111.272-.154.315l-.353.353.353.354c.047.047.109.177.005.488a2.2 2.2 0 0 1-.505.805l-.353.353.353.354c.006.005.041.05.041.17a.9.9 0 0 1-.121.416c-.165.288-.503.56-1.066.56z"/>
+                                    </svg>
+                                </div>
+                                <div id="megusta" class="megusta">580<br></div>
+                                </button>
+                            </div> 
+                            <div >
+                                <button type="button" class="btn no feedback_no" id="feedback_no" like="dERxidGek3zpCw+ZzArJpi9LNldRcXhSQ0lML3N5UHVERWdmdXc9PQ==" item="#feedback_id4">
+                                <div class="img-radius">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" class="bi bi-hand-thumbs-down" viewBox="0 0 16 16">
+                                        <path d="M8.864 15.674c-.956.24-1.843-.484-1.908-1.42-.072-1.05-.23-2.015-.428-2.59-.125-.36-.479-1.012-1.04-1.638-.557-.624-1.282-1.179-2.131-1.41C2.685 8.432 2 7.85 2 7V3c0-.845.682-1.464 1.448-1.546 1.07-.113 1.564-.415 2.068-.723l.048-.029c.272-.166.578-.349.97-.484C6.931.08 7.395 0 8 0h3.5c.937 0 1.599.478 1.934 1.064.164.287.254.607.254.913 0 .152-.023.312-.077.464.201.262.38.577.488.9.11.33.172.762.004 1.15.069.13.12.268.159.403.077.27.113.567.113.856s-.036.586-.113.856c-.035.12-.08.244-.138.363.394.571.418 1.2.234 1.733-.206.592-.682 1.1-1.2 1.272-.847.283-1.803.276-2.516.211a10 10 0 0 1-.443-.05 9.36 9.36 0 0 1-.062 4.51c-.138.508-.55.848-1.012.964zM11.5 1H8c-.51 0-.863.068-1.14.163-.281.097-.506.229-.776.393l-.04.025c-.555.338-1.198.73-2.49.868-.333.035-.554.29-.554.55V7c0 .255.226.543.62.65 1.095.3 1.977.997 2.614 1.709.635.71 1.064 1.475 1.238 1.977.243.7.407 1.768.482 2.85.025.362.36.595.667.518l.262-.065c.16-.04.258-.144.288-.255a8.34 8.34 0 0 0-.145-4.726.5.5 0 0 1 .595-.643h.003l.014.004.058.013a9 9 0 0 0 1.036.157c.663.06 1.457.054 2.11-.163.175-.059.45-.301.57-.651.107-.308.087-.67-.266-1.021L12.793 7l.353-.354c.043-.042.105-.14.154-.315.048-.167.075-.37.075-.581s-.027-.414-.075-.581c-.05-.174-.111-.273-.154-.315l-.353-.354.353-.354c.047-.047.109-.176.005-.488a2.2 2.2 0 0 0-.505-.804l-.353-.354.353-.354c.006-.005.041-.05.041-.17a.9.9 0 0 0-.121-.415C12.4 1.272 12.063 1 11.5 1"/>
+                                    </svg>
+                                </div>
+                                <div id="nomegusta" class="nomegusta">61<br></div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-8 text-left d-none " id="feedback_form"> 
+                        <div class="row">
+                            <div class="col-sm-5"> 
+                            <label> Seleccione una opción:</label>
+                                                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="feedback_rbtOpc" id="fe_opc41" value="1" >
+                                <label class="form-check-label" for="fe_opc41">
+                                    Algo aquí no funciona                                </label>
+                                </div>
+                                                                <div class="form-check">
+                                <input class="form-check-input" type="radio" name="feedback_rbtOpc" id="fe_opc42" value="2" >
+                                <label class="form-check-label" for="fe_opc42">
+                                    Falta información                                </label>
+                                </div>
+                                                                <div class="form-check">
+                                <input class="form-check-input" type="radio" name="feedback_rbtOpc" id="fe_opc43" value="3" >
+                                <label class="form-check-label" for="fe_opc43">
+                                    Hay información incorrecta                                </label>
+                                </div>
+                                                                <div class="form-check">
+                                <input class="form-check-input" type="radio" name="feedback_rbtOpc" id="fe_opc44" value="4" >
+                                <label class="form-check-label" for="fe_opc44">
+                                    No es fácil de entender                                </label>
+                                </div>
+                                                                <div class="form-check">
+                                <input class="form-check-input" type="radio" name="feedback_rbtOpc" id="fe_opc45" value="5" >
+                                <label class="form-check-label" for="fe_opc45">
+                                    Otra razón                                </label>
+                                </div>
+                                                            <div id="feedback_msgOpc"></div>
+                            </div>
+                            <div class="col-sm-6"> 
+                                <div class="form-group">
+                                    <label for="detalle">Indíquenos porque:</label>
+                                    <textarea class="form-control" id="feedback_txtDet" name="feedback_txtDet" rows="3" maxlength="350" ></textarea>
+                                    <div id="feedback_msgDet"></div>
+                                </div>
+                                <div class="text-center">
+                                    <button type="button" class="btn btn-primary center-block feedback_no_form" id="feedback_no_form" item="#feedback_id4">Enviar</button>   
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    </div>                                        
+                    <script src="include/mgs/mgs.js"></script>
+                </div>
+                <!-- FIN Medicion -->              
+            <!--fin contenido-->
+        </div>
+    </div>
+</div>
+<footer class="container-fluid box-bg box-bg-footer footer-web">
+    <div class="row">
+        <div class="container pt-5" id="footer-contacto" data-dz="">
+    <div class="row">
+        <div class="col-lg-6 col-md-12 col-sm-12 py-5">
+            <section>
+                <div id="footer-mapa" data-mapa-sede="SEDE-CENTRAL" data-titulo="SENAMHI - Sede Central" style="width:100%;height:450px;"></div>
+            </section>
+        </div>
+        <div class="col-lg-6 col-md-12 col-sm-12">
+            <div class="box-conten-footer">
+                <div class="col-12 col-md-12 col-lg-12">
+                    <h2 class="tittle-line">Cont&aacute;ctenos</h2>
+                </div>
+                <div id="footer-sedes">
+                    <address>
+                        <strong class="black">SENAMHI - Sede Central</strong><br/>
+                        <span>Jr. Cahuide 785, Jes&uacute;s Mar&iacute;a - Lima</span><br/>
+                        <a href="https://www.senamhi.gob.pe/?p=sedes">Ver sedes y contactos</a>
+                    </address>
+                </div>
+                <address>
+                    <abbr title="working" class="black">Registra tus documentos: </abbr>
+                    <a href="https://www.senamhi.gob.pe/mesadepartesdigital/inicio.do" target="_blank" rel="noopener">https://www.senamhi.gob.pe/mesadepartesdigital/inicio.do</a><br/>
+                    <abbr title="mail" class="black">Consulta tu tr&aacute;mite: </abbr>
+                    <a href="https://www.senamhi.gob.pe/consultatutramite/inicio.do" target="_blank" rel="noopener">https://www.senamhi.gob.pe/consultatutramite/inicio.do</a>
+                </address>
+                <div class="row">
+                    <div class="col-8">
+                        <aside>
+                            <a href="https://www.facebook.com/senamhiperu" target="_blank" rel="noopener" title="Facebook del SENAMHI">
+                               <img src="https://www.senamhi.gob.pe/public/images/logo-bn-rs-facebook.svg" height="25px" class="mr-3" alt="Facebook"/></a>
+                            <a href="https://twitter.com/senamhiperu" target="_blank" rel="noopener" title="X del SENAMHI">
+                               <img src="https://www.senamhi.gob.pe/public/images/logo-bn-rs-twitter.svg" height="25px" class="ml-2 mr-3" alt="X"/></a>
+                            <a href="https://www.youtube.com/channel/UCSy_etV_nlGLFlq7KTx1e9Q" target="_blank" rel="noopener" title="YouTube del SENAMHI">
+                               <img src="https://www.senamhi.gob.pe/public/images/logo-bn-rs-youtube.svg" height="25px" class="ml-2 mr-3" alt="YouTube"/></a>
+                            <a href="https://www.flickr.com/photos/senamhiperu/" target="_blank" rel="noopener" title="Flickr del SENAMHI">
+                               <img src="https://www.senamhi.gob.pe/public/images/logo-bn-rs-flickr.svg" height="15px" class="ml-2 mr-3" alt="Flickr"/></a>
+                            <a href="https://issuu.com/senamhi_peru" target="_blank" rel="noopener" title="Issuu del SENAMHI">
+                               <img src="https://www.senamhi.gob.pe/public/images/logo-bn-rs-issuu.svg" height="25px" class="ml-3" alt="Issuu"/></a>
+                        </aside>
+                    </div>
+                    <div class="col-4 pt-4 m-0">
+                        <a href="https://www.senamhi.gob.pe/?p=libro-reclamaciones">
+                            <img class="img-thumbnail" src="https://www.senamhi.gob.pe/public/images/logo-libro-reclamaciones.jpg" width="120" alt="Libro de reclamaciones">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/public/js/mapa-sede.js" defer></script>
+<script src="/public/js/footer-contacto.js" defer></script>
+        
+<div class="container-fluid box-bg-footer" style="padding: 50px 0 35px 0; background: #062243; min-height: 400px;">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12 col-md-4 col-lg-4">
+                <div class="box-conten-footer">
+                    <div class="col-12 col-md-12 col-lg-12">
+                        <h3 class="tittle-line">Institución</h3>
+                    </div>
+                    <ul>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=senamhi">&iquest;Quienes Somos?</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=organigrama">Organigrama</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=funcionarios">Funcionarios</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=sedes">Sedes</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=transparencia">Portal de Transparencia Est&aacute;ndar</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=normas">Normas Emitidas</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=control-interno">Control Interno</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=codigo-de-etica">Codigo de ética</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=convocatorias">Convocatorias de Empleo</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=programas-y-proyectos">Programas y Proyectos</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=prensa">Prensa</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/intranetsenamhi/login.php" target="_blank">Intranet</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-4 col-lg-4">
+                <div class="box-conten-footer">
+                    <div class="col-12 col-md-12 col-lg-12">
+                        <h3 class="tittle-line">Herramientas</h3>
+                    </div>
+                    <ul>
+                    	<li><a href="https://idesep.senamhi.gob.pe/" title="IDESEP" target="_blank"><strong>Infraestructura de Datos Espaciales del SENAMHI PERú - IDESEP</a></strong></li>
+                        <li><a href="https://idesep.senamhi.gob.pe/dhi-idf/" target="_blank">VISOR (Curvas de Intensidad-Duración-Frecuencia)</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=sinoptica" title="Análisis Meteorológico">Análisis Meteorológico</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=aviso-meteorologico-historico" title="Análisis Meteorológico">Avisos Meteorológicos anteriores</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=articulos" title="Art&iacute;culos Cient&iacute;ficos">Art&iacute;culos Cient&iacute;ficos</a></li>
+                        <li><a href="site/incendio" target="_blank" title="Incendios Forestales">Vigilancia Atmosférica de Incendios Forestales</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/site/volcan/" target="_blank" title="Vigilancia de Volcanes">Vigilancia de Volcanes</a></li>
+                        <li><a href="https://www.senamhi.gob.pe/?&p=cambio-climatico" target="_parent" title="Cambio Climático">Cambio Climático</a></li>
+                        <li><a href="http://idesep.senamhi.gob.pe/indicadores/" target="_blank" title="Indicadores Climáticos">Indicadores Climáticos</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-4 col-lg-4">
+                <div class="box-conten-footer">
+                    <div class="col-12 col-md-12 col-lg-12">
+                        <h3 class="tittle-line">Enlaces de Interés</h3>
+                    </div>
+                    <ul>
+                        <li><a href="https://www.gob.pe/8901" target="_blank">Integridad y Transparencia durante la emergencia sanitaria</a></li>
+                        <li><a href="https://www.minam.gob.pe/" target="_blank">Ministerio del Ambiente</a></li>
+                        <li><a href="https://www.wmo.int/pages/index_es.html" target="_blank">OMM</a></li>
+                        <li><a href="https://erecruit.wmo.int/public/" target="_blank">Anuncios OMM</a></li>
+                        <li><a href="https://www.peru.gob.pe/" target="_blank">Portal del Estado Peruano</a></li>
+                        <li><a href="https://www.congreso.gob.pe/" target="_blank">Congreso de la República</a></li>
+                        <li><a href="https://www.sanciones.gob.pe:8081/transparencia/" target="_blank">RNSDD</a></li>
+                        <li><a href="https://cloudatlas.wmo.int/es/home.html" target="_blank">Atlas Internacional de Nubes - Manual de Observación de nubes y otros meteoros</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>    </div>
+</footer>
+
+<script src="public/lib/vendor/popper.min.js"></script>
+<script src="public/lib/bootstrap/js/bootstrap.min.js"></script>
+</body>
+</html>
