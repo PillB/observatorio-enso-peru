@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-10T02:01:56+00:00",
+ "at": "2026-12-11T02:01:56+00:00",
  "result": "ok",
- "reachable": "51/59",
+ "reachable": "52/59",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -11,18 +11,13 @@
   "imarpe": "5/5",
   "cenepred": "2/2",
   "bnp": "1/1",
-  "contraloria": "0/1",
+  "contraloria": "1/1",
   "midagri": "1/1",
   "enfen-docs": "2/9",
   "imarpe-repo": "21/21",
   "enlaces": "3/3"
  },
  "failures": [
-  {
-   "url": "https://apps.contraloria.gob.pe/",
-   "status": 504,
-   "class": "http-5xx"
-  },
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/21-2026.pdf",
    "status": 200,
@@ -85,7 +80,8 @@
   "dns": 5,
   "empty": 1,
   "http-403": 2,
-  "ok": 2
+  "ok": 1,
+  "timeout": 1
  },
- "carried": 1
+ "carried": 3
 }
