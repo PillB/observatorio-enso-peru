@@ -1,7 +1,7 @@
 {
   "id" : null,
   "scope" : null,
-  "query" : "\"Informe Técnico ENFEN\" N°19, 2026",
+  "query" : "\"Informe Técnico ENFEN\" N°21, 2026",
   "appliedFilters" : null,
   "sort" : {
     "by" : "dc.date.issued",
@@ -11,7 +11,7 @@
   "type" : "discover",
   "_links" : {
     "self" : {
-      "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM"
+      "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM"
     }
   },
   "_embedded" : {
@@ -19,20 +19,20 @@
       "_embedded" : {
         "objects" : [ {
           "hitHighlights" : {
-            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°<em>19</em>, <em>2026</em>" ]
+            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°<em>21</em>, <em>2026</em>" ]
           },
           "type" : "discover",
           "_links" : {
             "indexableObject" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac"
             }
           },
           "_embedded" : {
             "indexableObject" : {
-              "id" : "6e021637-cf79-47b8-ab64-baa3abe5f4c3",
-              "uuid" : "6e021637-cf79-47b8-ab64-baa3abe5f4c3",
-              "name" : "Informe Técnico ENFEN Año 12 N°19, 2026",
-              "handle" : "20.500.12958/11423",
+              "id" : "d695f545-0562-4da6-b8db-9818a0c755ac",
+              "uuid" : "d695f545-0562-4da6-b8db-9818a0c755ac",
+              "name" : "Informe Técnico ENFEN Año 12 N°21, 2026",
+              "handle" : "20.500.12958/11458",
               "metadata" : {
                 "dc.contributor.author" : [ {
                   "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
@@ -42,28 +42,28 @@
                   "place" : 0
                 } ],
                 "dc.date.accessioned" : [ {
-                  "value" : "2026-11-23T00:28:16Z",
+                  "value" : "2026-12-10T19:53:46Z",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
                   "place" : 0
                 } ],
                 "dc.date.available" : [ {
-                  "value" : "2026-11-23T00:28:16Z",
+                  "value" : "2026-12-10T19:53:46Z",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
                   "place" : 0
                 } ],
                 "dc.date.issued" : [ {
-                  "value" : "2026-10-30",
+                  "value" : "2026-11-13",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
                   "place" : 0
                 } ],
                 "dc.description.abstract" : [ {
-                  "value" : "Luego de analizar la evolución reciente de las condiciones oceánicas y atmosféricas\nen el Pacífico Tropical y los pronósticos climáticos tanto nacionales como\ninternacionales, se mantiene el estado de “Alerta de El Niño Costero” y sostiene, a\nla fecha, lo siguiente:\nEl calentamiento oceánico persiste en gran parte del Pacífico tropical, con\nincrementos progresivos, registrando la máxima intensidad frente a la costa\nperuana, desde el inicio del evento (Figura 1).\nEl Niño costero (región Niño 1+2), mantendría una magnitud extraordinaria hasta\nfebrero de 2027; luego, disminuiría gradualmente hasta junio de 2027.\nEl Niño en el Pacífico ecuatorial central (región Niño 3.4), mantendría una magnitud\nde muy fuerte hasta febrero de 2027, disminuyendo hacia una condición neutra en\njunio de 2027. Se recomienda a la población ubicada en zonas expuestas a lluvias intensas,\ninundaciones, movimientos en masa y peligros asociados, reforzar la protección de\nsus viviendas y estar alerta de la información de las autoridades locales\nAnte un posible escenario de déficit de precipitaciones en la sierra sur y sur-centro\noriental, la situación de las reservas hídricas podrían verse afectadas para la\npróxima campaña agrícola del 2027.\nAnte los incrementos de nivel del mar, y probable ocurrencia de oleajes irregulares,\nse recomienda a la población mantenerse informada de los Avisos Especiales de\nOleajes publicados por la Dirección de Hidrografía y Navegación de la Marina de\nGuerra del Perú.\nAnte las altas temperaturas y el incremento y/o déficit de las precipitaciones, en\ngran parte del Perú es necesario tomar en cuenta el impacto y los posibles daños\nque esto pueda causar en los diferentes cultivos.\nSe exhorta a los tomadores de decisiones considerar los estudios de escenarios de\nriesgo4 actualizados, tomando como base los avisos meteorológicos y pronósticos\nestacionales para la reducción del riesgo de desastres y la preparación ante peligros\ninminentes.\nSe insta a las autoridades y a la ciudadanía a consultar los canales oficiales del\nENFEN y de sus entidades técnico-científicas adscritas. Se pone a disposición de\nlos tres niveles de gobierno el Visor5\nINDECI, una herramienta de soporte técnico\nclave para la gestión de emergencias.\nEsta Comisión mantiene el monitoreo continuo de las condiciones oceánicas,\natmosféricas, hidrológicas y biológicas-pesqueras para actualizar sus perspectivas.",
+                  "value" : "Luego de analizar la evolución reciente de las condiciones oceánicas y atmosféricas\nen el Pacífico Tropical y los pronósticos climáticos tanto nacionales como\ninternacionales, se mantiene el estado de “Alerta de El Niño Costero” y sostiene, a\nla fecha, lo siguiente: (I) El calentamiento del mar persiste en gran parte del Pacífico tropical,\nregistrando la máxima intensidad frente a la costa peruana.\n(II) El Niño costero (región Niño 1+2), mantendría la categoría extraordinaria\nhasta febrero de 2027; luego, disminuiría gradualmente hasta julio de 2027.\n(III) El Niño en el Pacífico ecuatorial central (región Niño 3.4), mantendría la\ncategoría de muy fuerte hasta enero de 2027, iniciando posteriormente un\ndeclive que llevaría a una condición neutra durante el otoño de 2027. Se recomienda a la población ubicada en zonas expuestas a lluvias intensas,\ninundaciones, movimientos en masa y peligros asociados, reforzar la protección de\nsus viviendas y estar alerta de la información de las autoridades locales\nSe exhorta a los tomadores de decisiones considerar los estudios de escenarios de\nriesgo6 actualizados, tomando como base los avisos meteorológicos y pronósticos\nestacionales para la reducción del riesgo de desastres y la preparación ante peligros\ninminentes.\nSe insta a las autoridades y a la ciudadanía a consultar los canales oficiales del\nENFEN y de sus entidades técnico-científicas adscritas. Se pone a disposición de\nlos tres niveles de gobierno el Visor7\nINDECI, una herramienta de soporte técnico\nclave para la gestión de emergencias.\nEsta Comisión mantiene el monitoreo continuo de las condiciones oceánicas,\natmosféricas, hidrológicas y biológicas-pesqueras para actualizar sus perspectivas.",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
@@ -77,7 +77,7 @@
                   "place" : 0
                 } ],
                 "dc.identifier.uri" : [ {
-                  "value" : "https://hdl.handle.net/20.500.12958/11423",
+                  "value" : "https://hdl.handle.net/20.500.12958/11458",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
@@ -151,14 +151,14 @@
                   "place" : 0
                 } ],
                 "dc.title" : [ {
-                  "value" : "Informe Técnico ENFEN Año 12 N°19, 2026",
+                  "value" : "Informe Técnico ENFEN Año 12 N°21, 2026",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
                   "place" : 0
                 } ],
                 "dc.title.alternative" : [ {
-                  "value" : "Diagnóstico Climático y Previsión de El Niño-Oscilación del Sur en el Perú al 28 de octubre del 2026",
+                  "value" : "Diagnóstico Climático y Previsión de El Niño-Oscilación del Sur en el Perú al 27 de noviembre del 2026",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
@@ -175,60 +175,60 @@
               "inArchive" : true,
               "discoverable" : true,
               "withdrawn" : false,
-              "lastModified" : "2026-11-23T04:01:31.406+00:00",
+              "lastModified" : "2026-12-11T04:01:32.619+00:00",
               "entityType" : null,
               "type" : "item",
               "_links" : {
                 "accessStatus" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3/accessStatus"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac/accessStatus"
                 },
                 "bundles" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3/bundles"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac/bundles"
                 },
                 "identifiers" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3/identifiers"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac/identifiers"
                 },
                 "mappedCollections" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3/mappedCollections"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac/mappedCollections"
                 },
                 "owningCollection" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3/owningCollection"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac/owningCollection"
                 },
                 "relationships" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3/relationships"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac/relationships"
                 },
                 "version" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3/version"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac/version"
                 },
                 "templateItemOf" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3/templateItemOf"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac/templateItemOf"
                 },
                 "thumbnail" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3/thumbnail"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac/thumbnail"
                 },
                 "self" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac"
                 }
               }
             }
           }
         }, {
           "hitHighlights" : {
-            "dc.description.abstract" : [ ", atmosféricas, hidrológicas y biológicas-pesqueras para actualizar sus perspectivas. El próximo Comunicado Oficial se emitirá el viernes 30 de octubre de <em>2026</em>." ],
-            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°18, <em>2026</em>" ]
+            "dc.description.abstract" : [ " agosto y\nseptiembre, y muy fuerte entre octubre y enero de 2027. Para el próximo\nverano (diciembre <em>2026</em> – marzo 2027), el evento presentaría una magnitud\nentre fuerte y muy fuerte. Para el trimestre agosto–octubre se prevé la continuidad de temperaturas", " normal.\nRespecto a las condiciones hidrológicas, se espera que en los ríos de la Región Hidrográfica del Pacífico se registren, predominantemente, caudales dentro de sus valores normales. Para el verano <em>2026</em>–2027, el escenario más probable es la presencia" ],
+            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°14, <em>2026</em>" ]
           },
           "type" : "discover",
           "_links" : {
             "indexableObject" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/85c14664-3733-425a-a101-e51c4df1c2ca"
             }
           },
           "_embedded" : {
             "indexableObject" : {
-              "id" : "f379fb0d-b212-43e8-b67e-2121b8fab461",
-              "uuid" : "f379fb0d-b212-43e8-b67e-2121b8fab461",
-              "name" : "Informe Técnico ENFEN Año 12 N°18, 2026",
-              "handle" : "20.500.12958/11357",
+              "id" : "85c14664-3733-425a-a101-e51c4df1c2ca",
+              "uuid" : "85c14664-3733-425a-a101-e51c4df1c2ca",
+              "name" : "Informe Técnico ENFEN Año 12 N°14, 2026",
+              "handle" : "20.500.12958/11062",
               "metadata" : {
                 "dc.contributor.author" : [ {
                   "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
@@ -238,28 +238,28 @@
                   "place" : 0
                 } ],
                 "dc.date.accessioned" : [ {
-                  "value" : "2026-10-19T00:17:52Z",
+                  "value" : "2026-08-21T17:10:41Z",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
                   "place" : 0
                 } ],
                 "dc.date.available" : [ {
-                  "value" : "2026-10-19T00:17:52Z",
+                  "value" : "2026-08-21T17:10:41Z",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
                   "place" : 0
                 } ],
                 "dc.date.issued" : [ {
-                  "value" : "2026-10-17",
+                  "value" : "2026-08-14",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
                   "place" : 0
                 } ],
                 "dc.description.abstract" : [ {
-                  "value" : "La Comisión Multisectorial encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN), luego de analizar la evolución reciente de las condiciones oceánicas y atmosféricas en el Pacífico Tropical y los pronósticos climáticos tanto nacionales como internacionales, mantiene el estado de “Alerta de El Niño Costero” y sostiene, a la fecha, lo siguiente: La temperatura superficial del mar del Pacifico continúa presentando anomalías positivas con tendencia ascendente. Frente a la costa peruana (región Niño 1+2) es más probable que calentamiento del mar (El Niño costero) se mantenga con una magnitud de extraordinaria5 hasta enero de 2027, para luego disminuir a fuerte hasta inicios del otoño de 2027. Asimismo, en el Pacífico central (región Niño 3.4) la temperatura del mar se mantendría con una magnitud de muy fuerte hasta febrero de 2027, reduciendo su magnitud hacia el otoño de dicho año. Se exhorta a los tomadores de decisiones considerar los estudios de escenarios de riesgo actualizados, tomando como base los avisos meteorológicos y pronósticos estacionales para la reducción del riesgo de desastres y la preparación ante peligros inminentes.\nSe insta a las autoridades y a la ciudadanía a consultar los canales oficiales del ENFEN y de sus entidades técnico-científicas adscritas. Se pone a disposición de los tres niveles de gobierno el Visor INDECI, una herramienta de soporte técnico clave para la gestión de emergencias. Esta Comisión mantiene el monitoreo continuo de las condiciones oceánicas, atmosféricas, hidrológicas y biológicas-pesqueras para actualizar sus perspectivas. El próximo Comunicado Oficial se emitirá el viernes 30 de octubre de 2026.",
+                  "value" : "La Comisión Multisectorial encargada del Estudio Nacional del Fenómeno “El\nNiño” (ENFEN), luego de analizar la evolución reciente de las condiciones\noceánicas y atmosféricas en el Pacífico Tropical (Figura 1) y los últimos resultados de los modelos de pronósticos climático, tanto nacionales como internacionales, mantiene el estado de “Alerta de El Niño Costero” y concluye que: En la región Niño 1+2, se prevé la continuación de El Niño Costero con una magnitud más probable entre fuerte y extraordinaria5 hasta el verano.\nPosteriormente, se espera una transición hacia la condición neutra durante el\notoño. Para la región Niño 3.4 (Pacífico ecuatorial central), se prevé que El Niño se extienda hasta inicios de otoño. Su magnitud sería fuerte en agosto y\nseptiembre, y muy fuerte entre octubre y enero de 2027. Para el próximo\nverano (diciembre 2026 – marzo 2027), el evento presentaría una magnitud\nentre fuerte y muy fuerte. Para el trimestre agosto–octubre se prevé la continuidad de temperaturas del aire muy por encima de lo normal en toda la costa. En la costa norte, las precipitaciones se presentarían entre normal y superior a lo normal, con episodios localizados de lluvias, mientras que, en la sierra suroriental, lluvias inferiores a lo normal.\nRespecto a las condiciones hidrológicas, se espera que en los ríos de la Región Hidrográfica del Pacífico se registren, predominantemente, caudales dentro de sus valores normales. Para el verano 2026–2027, el escenario más probable es la presencia de lluvias por encima de lo normal en la costa norte y central, en contraste con la región andina sur, donde se prevé lluvias inferiores a lo normal Se recomienda a los tomadores de decisiones considerar los escenarios de riesgo basados en los avisos meteorológicos; y pronósticos estacionales, vigentes, a fin de adoptar las medidas correspondientes para la reducción del riesgo de desastres, así como acciones de preparación para la respuesta ante los peligros inminentes, debido a la continuidad de El Niño Costero y El Niño (Pacífico ecuatorial central) y ante la próxima temporada de lluvias (septiembre 2026 - abril 2027). Asimismo, se exhorta a las autoridades y ciudadanía a seguir la información oficial emitida por el ENFEN y el Sistema Nacional de Gestión del Riesgo de Desastres (SINAGERD). La Comisión Multisectorial del ENFEN continuará monitoreando la evolución de\nlas condiciones oceánicas, atmosféricas, hidrológicas y biológicas-pesqueras, y actualizando las perspectivas.",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
@@ -273,7 +273,7 @@
                   "place" : 0
                 } ],
                 "dc.identifier.uri" : [ {
-                  "value" : "https://hdl.handle.net/20.500.12958/11357",
+                  "value" : "https://hdl.handle.net/20.500.12958/11062",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
@@ -347,601 +347,7 @@
                   "place" : 0
                 } ],
                 "dc.title" : [ {
-                  "value" : "Informe Técnico ENFEN Año 12 N°18, 2026",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.title.alternative" : [ {
-                  "value" : "Diagnóstico Climático y Previsión de El Niño-Oscilación del Sur en el Perú al 13 de octubre del 2026",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.type" : [ {
-                  "value" : "http://purl.org/coar/resource_type/c_18gh",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ]
-              },
-              "inArchive" : true,
-              "discoverable" : true,
-              "withdrawn" : false,
-              "lastModified" : "2026-10-19T04:01:51.460+00:00",
-              "entityType" : null,
-              "type" : "item",
-              "_links" : {
-                "accessStatus" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461/accessStatus"
-                },
-                "bundles" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461/bundles"
-                },
-                "identifiers" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461/identifiers"
-                },
-                "mappedCollections" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461/mappedCollections"
-                },
-                "owningCollection" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461/owningCollection"
-                },
-                "relationships" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461/relationships"
-                },
-                "version" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461/version"
-                },
-                "templateItemOf" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461/templateItemOf"
-                },
-                "thumbnail" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461/thumbnail"
-                },
-                "self" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461"
-                }
-              }
-            }
-          }
-        }, {
-          "hitHighlights" : {
-            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°17, <em>2026</em>" ]
-          },
-          "type" : "discover",
-          "_links" : {
-            "indexableObject" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/0f77c5b1-25cd-4d89-9a6a-66a1639d1d36"
-            }
-          },
-          "_embedded" : {
-            "indexableObject" : {
-              "id" : "0f77c5b1-25cd-4d89-9a6a-66a1639d1d36",
-              "uuid" : "0f77c5b1-25cd-4d89-9a6a-66a1639d1d36",
-              "name" : "Informe Técnico ENFEN Año 12 N°17, 2026",
-              "handle" : "20.500.12958/11307",
-              "metadata" : {
-                "dc.contributor.author" : [ {
-                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.accessioned" : [ {
-                  "value" : "2026-10-06T13:53:19Z",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.available" : [ {
-                  "value" : "2026-10-06T13:53:19Z",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.issued" : [ {
-                  "value" : "2026-09-28",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.description.abstract" : [ {
-                  "value" : "La Comisión Multisectorial encargada del Estudio Nacional del Fenómeno “El\nNiño” (ENFEN), luego de analizar la evolución reciente de las condiciones\noceánicas y atmosféricas en el Pacífico Tropical y los pronósticos climáticos tanto\nnacionales como internacionales, mantiene el estado de “Alerta de El Niño\nCostero” y sostiene, a la fecha, lo siguiente:\n· El Niño Costero (región Niño 1+2), se mantendría con una magnitud\nextraordinaria, respecto al calentamiento del mar, hasta enero 2027,\nreduciendo su magnitud hacia el otoño de 2027.\n· El Niño (región Niño 3.4), se mantendría con una magnitud muy fuerte hasta\nenero de 2027, reduciendo su magnitud hacia el otoño de dicho año. \nPara el verano 2027, se prevé lluvias superiores a lo normal en la costa norte,\ncosta central y sierra norte occidental, y condiciones deficitarias o normales en la\nsierra sur oriental y la región amazónica.\nSe recomienda a los tomadores de decisiones considerar los escenarios de riesgo\nactualizados en base a los avisos meteorológicos y los pronósticos estacionales,\na fin de adoptar las medidas correspondientes para la reducción del riesgo de\ndesastres y preparación ante el peligro inminente. Asimismo, se exhorta a las\nautoridades y a la ciudadanía a consultar la información oficial del ENFEN y de las\nentidades técnico-científicas. En ese marco, se pone a disposición el Visor\nINDECI, herramienta de apoyo técnico para las autoridades en los tres niveles de\ngobierno.\nEsta Comisión mantendrá el monitoreo continuo de las condiciones oceánicas,\natmosféricas, hidrológicas y biológicas-pesqueras para actualizar sus\nperspectivas.",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.format" : [ {
-                  "value" : "application/pdf",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.identifier.uri" : [ {
-                  "value" : "https://hdl.handle.net/20.500.12958/11307",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.language.iso" : [ {
-                  "value" : "spa",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.publisher" : [ {
-                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.publisher.country" : [ {
-                  "value" : "PE",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.rights" : [ {
-                  "value" : "http://purl.org/coar/access_right/c_abf2",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.rights.uri" : [ {
-                  "value" : "https://creativecommons.org/licenses/by/4.0/",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.subject" : [ {
-                  "value" : "Fenómeno El Niño",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                }, {
-                  "value" : "Oceanografía",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 1
-                }, {
-                  "value" : "Condiciones meteorológicas",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 2
-                }, {
-                  "value" : "Temperatura del mar",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 3
-                } ],
-                "dc.subject.ocde" : [ {
-                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.title" : [ {
-                  "value" : "Informe Técnico ENFEN Año 12 N°17, 2026",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.title.alternative" : [ {
-                  "value" : "Diagnóstico Climático y Previsión de El Niño-Oscilación del Sur en el Perú al 25 de setiembre del 2026",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.type" : [ {
-                  "value" : "http://purl.org/coar/resource_type/c_18gh",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ]
-              },
-              "inArchive" : true,
-              "discoverable" : true,
-              "withdrawn" : false,
-              "lastModified" : "2026-10-07T04:01:42.053+00:00",
-              "entityType" : null,
-              "type" : "item",
-              "_links" : {
-                "accessStatus" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/0f77c5b1-25cd-4d89-9a6a-66a1639d1d36/accessStatus"
-                },
-                "bundles" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/0f77c5b1-25cd-4d89-9a6a-66a1639d1d36/bundles"
-                },
-                "identifiers" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/0f77c5b1-25cd-4d89-9a6a-66a1639d1d36/identifiers"
-                },
-                "mappedCollections" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/0f77c5b1-25cd-4d89-9a6a-66a1639d1d36/mappedCollections"
-                },
-                "owningCollection" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/0f77c5b1-25cd-4d89-9a6a-66a1639d1d36/owningCollection"
-                },
-                "relationships" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/0f77c5b1-25cd-4d89-9a6a-66a1639d1d36/relationships"
-                },
-                "version" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/0f77c5b1-25cd-4d89-9a6a-66a1639d1d36/version"
-                },
-                "templateItemOf" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/0f77c5b1-25cd-4d89-9a6a-66a1639d1d36/templateItemOf"
-                },
-                "thumbnail" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/0f77c5b1-25cd-4d89-9a6a-66a1639d1d36/thumbnail"
-                },
-                "self" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/0f77c5b1-25cd-4d89-9a6a-66a1639d1d36"
-                }
-              }
-            }
-          }
-        }, {
-          "hitHighlights" : {
-            "dc.description.abstract" : [ " magnitud\nextraordinaria5 de septiembre <em>2026</em> a enero de 2027. Entre febrero y marzo,\nel evento se mantendría entre la magnitud fuerte y extraordinaria.\nPosteriormente, declinaría gradualmente hacia la condición neutra.\n El Niño (región Niño 3.4) presentaría", " una magnitud muy fuerte de septiembre\nde <em>2026</em> a enero de 2027. Entre febrero y marzo, la magnitud más probable cambiaría a fuerte, para luego continuar debilitándose durante el otoño hacia una condición neutra.\nPara el verano 2027, se prevé la" ],
-            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°16, <em>2026</em>" ]
-          },
-          "type" : "discover",
-          "_links" : {
-            "indexableObject" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624"
-            }
-          },
-          "_embedded" : {
-            "indexableObject" : {
-              "id" : "20a9d19f-632c-4b3d-93c9-a9e62c78d624",
-              "uuid" : "20a9d19f-632c-4b3d-93c9-a9e62c78d624",
-              "name" : "Informe Técnico ENFEN Año 12 N°16, 2026",
-              "handle" : "20.500.12958/11291",
-              "metadata" : {
-                "dc.contributor.author" : [ {
-                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.accessioned" : [ {
-                  "value" : "2026-09-28T14:58:12Z",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.available" : [ {
-                  "value" : "2026-09-28T14:58:12Z",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.issued" : [ {
-                  "value" : "2026-09-15",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.description.abstract" : [ {
-                  "value" : "La Comisión Multisectorial encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN), luego de analizar la evolución reciente de las condiciones oceánicas y atmosféricas en el Pacífico Tropical (Figura 1) y los pronósticos climáticos tanto nacionales como internacionales, mantiene el estado de “Alerta\nde El Niño Costero” y sostiene, a la fecha, lo siguiente:\n El Niño Costero (región Niño 1+2) continuaría hasta mediados de otoño de\n2027, por lo pronto, con la más alta probabilidad de una magnitud\nextraordinaria5 de septiembre 2026 a enero de 2027. Entre febrero y marzo,\nel evento se mantendría entre la magnitud fuerte y extraordinaria.\nPosteriormente, declinaría gradualmente hacia la condición neutra.\n El Niño (región Niño 3.4) presentaría una magnitud muy fuerte de septiembre\nde 2026 a enero de 2027. Entre febrero y marzo, la magnitud más probable cambiaría a fuerte, para luego continuar debilitándose durante el otoño hacia una condición neutra.\nPara el verano 2027, se prevé la continuidad de precipitaciones superiores a los promedios históricos en la costa norte, costa central y la sierra norte occidental.\nPor el contrario, escenarios de lluvias normales a inferiores en la sierra sur y\námbitos de la Amazonía.\nSe recomienda a los tomadores de decisiones considerar los escenarios de riesgo7\nactualizados en base a los avisos meteorológicos8 y pronósticos estacionales9, a\nfin de adoptar las medidas correspondientes para la reducción del riesgo de desastres y la preparación para la respuesta ante los peligros inminentes. Esto a razón de la presencia y evolución de El Niño 2026-2027 y la temporada de lluvias\n(septiembre 2026 - abril 2027). Asimismo, se exhorta a las autoridades y\nciudadanía a seguir la información oficial emitida por el ENFEN.\nLa Comisión Multisectorial del ENFEN mantendrá el monitoreo continuo de las\ncondiciones oceánicas, atmosféricas, hidrológicas y biológicas-pesqueras para\nactualizar sus pronósticos.",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.format" : [ {
-                  "value" : "application/pdf",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.identifier.uri" : [ {
-                  "value" : "https://hdl.handle.net/20.500.12958/11291",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.language.iso" : [ {
-                  "value" : "spa",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.publisher" : [ {
-                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.publisher.country" : [ {
-                  "value" : "PE",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.rights" : [ {
-                  "value" : "http://purl.org/coar/access_right/c_abf2",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.rights.uri" : [ {
-                  "value" : "https://creativecommons.org/licenses/by/4.0/",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.subject" : [ {
-                  "value" : "Fenómeno El Niño",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                }, {
-                  "value" : "Oceanografía",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 1
-                }, {
-                  "value" : "Condiciones meteorológicas",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 2
-                }, {
-                  "value" : "Temperatura del mar",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 3
-                } ],
-                "dc.subject.ocde" : [ {
-                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.title" : [ {
-                  "value" : "Informe Técnico ENFEN Año 12 N°16, 2026",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.title.alternative" : [ {
-                  "value" : "Diagnóstico Climático y Previsión de El Niño-Oscilación del Sur en el Perú al 11 de septiembre del 2026",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.type" : [ {
-                  "value" : "http://purl.org/coar/resource_type/c_18gh",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ]
-              },
-              "inArchive" : true,
-              "discoverable" : true,
-              "withdrawn" : false,
-              "lastModified" : "2026-09-29T04:01:42.091+00:00",
-              "entityType" : null,
-              "type" : "item",
-              "_links" : {
-                "accessStatus" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/accessStatus"
-                },
-                "bundles" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/bundles"
-                },
-                "identifiers" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/identifiers"
-                },
-                "mappedCollections" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/mappedCollections"
-                },
-                "owningCollection" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/owningCollection"
-                },
-                "relationships" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/relationships"
-                },
-                "version" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/version"
-                },
-                "templateItemOf" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/templateItemOf"
-                },
-                "thumbnail" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/thumbnail"
-                },
-                "self" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624"
-                }
-              }
-            }
-          }
-        }, {
-          "hitHighlights" : {
-            "dc.description.abstract" : [ " evento\ncontinúe de magnitud fuerte; sin embargo, no se descarta la magnitud\nextraordinaria, hacia finales de <em>2026</em>.\n· Para la región Niño 3.4 (Pacífico ecuatorial central), El Niño podría extenderse\nhasta abril de 2027 y alcanzaría la magnitud muy fuerte", " en noviembre y\ndiciembre de <em>2026</em>. Para el próximo verano (diciembre <em>2026</em> – marzo 2027)\nes más probable que el evento alcance una magnitud fuerte.\nPara el trimestre julio–septiembre las temperaturas del aire se mantendrían muy\npor encima de sus valores" ],
-            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°13, <em>2026</em>" ]
-          },
-          "type" : "discover",
-          "_links" : {
-            "indexableObject" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/3f4039b5-d955-4894-962a-1b5bd51b4cbb"
-            }
-          },
-          "_embedded" : {
-            "indexableObject" : {
-              "id" : "3f4039b5-d955-4894-962a-1b5bd51b4cbb",
-              "uuid" : "3f4039b5-d955-4894-962a-1b5bd51b4cbb",
-              "name" : "Informe Técnico ENFEN Año 12 N°13, 2026",
-              "handle" : "20.500.12958/11027",
-              "metadata" : {
-                "dc.contributor.author" : [ {
-                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.accessioned" : [ {
-                  "value" : "2026-08-07T19:46:47Z",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.available" : [ {
-                  "value" : "2026-08-07T19:46:47Z",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.issued" : [ {
-                  "value" : "2026-07-17",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.description.abstract" : [ {
-                  "value" : "La Comisión Multisectorial encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN), luego de analizar la evolución reciente del acoplamiento entre las condiciones oceánicas y atmosféricas en el Pacífico Tropical, así como los últimos pronósticos climáticos nacionales e internacionales, mantiene el estado de “Alerta de El Niño Costero” y concluye, que:\n· En la región Niño 1+2, es probable la continuación de El Niño Costero hasta\nabril de 2027, por lo pronto. Asimismo, es más probable que el evento\ncontinúe de magnitud fuerte; sin embargo, no se descarta la magnitud\nextraordinaria, hacia finales de 2026.\n· Para la región Niño 3.4 (Pacífico ecuatorial central), El Niño podría extenderse\nhasta abril de 2027 y alcanzaría la magnitud muy fuerte en noviembre y\ndiciembre de 2026. Para el próximo verano (diciembre 2026 – marzo 2027)\nes más probable que el evento alcance una magnitud fuerte.\nPara el trimestre julio–septiembre las temperaturas del aire se mantendrían muy\npor encima de sus valores habituales en toda la costa. La costa norte presentaría\nlluvias de normales a por encima de lo normal, con episodios localizados; por otro\nlado, los ríos de la vertiente del Pacífico mantendrían caudales dentro de sus\nrangos normales. Para el verano 2026–2027, el escenario de lluvias más probable\nes superior a lo normal en la costa norte y central; mientras que, en la región\nandina central y sur se presentarían condiciones normales a inferiores. Se recomienda a los tomadores de decisiones considerar los escenarios de riesgo basados en los avisos meteorológicos; y pronósticos estacionales, vigentes, a fin de adoptar las medidas correspondientes para la reducción del riesgo de\ndesastres, así como acciones de preparación para la respuesta ante los peligros\ninminentes, debido a la continuidad de El Niño Costero y El Niño (Pacífico\necuatorial central) y ante la próxima temporada de lluvias (setiembre 2026 - abril\n2027). Asimismo, se exhorta a las autoridades y ciudadanía a seguir la información oficial\nemitida por el ENFEN y el Sistema Nacional de Gestión del Riesgo de Desastres\n(SINAGERD). La Comisión Multisectorial del ENFEN continuará monitoreando la evolución de\nlas condiciones oceánicas, atmosféricas, hidrológicas y biológicas-pesqueras, y\nactualizando las perspectivas.",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.format" : [ {
-                  "value" : "application/pdf",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.identifier.uri" : [ {
-                  "value" : "https://hdl.handle.net/20.500.12958/11027",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.language.iso" : [ {
-                  "value" : "spa",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.publisher" : [ {
-                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.publisher.country" : [ {
-                  "value" : "PE",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.rights" : [ {
-                  "value" : "http://purl.org/coar/access_right/c_abf2",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.rights.uri" : [ {
-                  "value" : "https://creativecommons.org/licenses/by/4.0/",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.subject" : [ {
-                  "value" : "Fenómeno El Niño",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                }, {
-                  "value" : "Oceanografía",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 1
-                }, {
-                  "value" : "Condiciones meteorológicas",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 2
-                }, {
-                  "value" : "Temperatura del mar",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 3
-                } ],
-                "dc.subject.ocde" : [ {
-                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.title" : [ {
-                  "value" : "Informe Técnico ENFEN Año 12 N°13, 2026",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.title.alternative" : [ {
-                  "value" : "Diagnóstico Climático y\nPrevisión de El\nNiño-Oscilación del Sur en el\nPerú al 15 de julio del 2026",
+                  "value" : "Informe Técnico ENFEN Año 12 N°14, 2026",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
@@ -958,39 +364,627 @@
               "inArchive" : true,
               "discoverable" : true,
               "withdrawn" : false,
-              "lastModified" : "2026-08-08T04:01:42.936+00:00",
+              "lastModified" : "2026-08-31T13:31:49.474+00:00",
               "entityType" : null,
               "type" : "item",
               "_links" : {
                 "accessStatus" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/3f4039b5-d955-4894-962a-1b5bd51b4cbb/accessStatus"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/85c14664-3733-425a-a101-e51c4df1c2ca/accessStatus"
                 },
                 "bundles" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/3f4039b5-d955-4894-962a-1b5bd51b4cbb/bundles"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/85c14664-3733-425a-a101-e51c4df1c2ca/bundles"
                 },
                 "identifiers" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/3f4039b5-d955-4894-962a-1b5bd51b4cbb/identifiers"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/85c14664-3733-425a-a101-e51c4df1c2ca/identifiers"
                 },
                 "mappedCollections" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/3f4039b5-d955-4894-962a-1b5bd51b4cbb/mappedCollections"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/85c14664-3733-425a-a101-e51c4df1c2ca/mappedCollections"
                 },
                 "owningCollection" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/3f4039b5-d955-4894-962a-1b5bd51b4cbb/owningCollection"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/85c14664-3733-425a-a101-e51c4df1c2ca/owningCollection"
                 },
                 "relationships" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/3f4039b5-d955-4894-962a-1b5bd51b4cbb/relationships"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/85c14664-3733-425a-a101-e51c4df1c2ca/relationships"
                 },
                 "version" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/3f4039b5-d955-4894-962a-1b5bd51b4cbb/version"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/85c14664-3733-425a-a101-e51c4df1c2ca/version"
                 },
                 "templateItemOf" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/3f4039b5-d955-4894-962a-1b5bd51b4cbb/templateItemOf"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/85c14664-3733-425a-a101-e51c4df1c2ca/templateItemOf"
                 },
                 "thumbnail" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/3f4039b5-d955-4894-962a-1b5bd51b4cbb/thumbnail"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/85c14664-3733-425a-a101-e51c4df1c2ca/thumbnail"
                 },
                 "self" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/3f4039b5-d955-4894-962a-1b5bd51b4cbb"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/85c14664-3733-425a-a101-e51c4df1c2ca"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.description.abstract" : [ " (Figura 1), así como los últimos pronósticos climáticos de los\nmodelos nacionales e internacionales, el ENFEN considera que:\n· Para la región Niño 1+2, el Niño Costero iniciado en marzo de <em>2026</em> se\nprolongaría hasta el próximo verano de 2027, con una mayor", " probabilidad de\npresentar una magnitud fuerte5 entre junio y septiembre, para luego disminuir\na moderado hasta diciembre. Para el verano <em>2026</em> - 2027, se prevé que el\nevento alcance una magnitud entre fuerte (48 %) y moderada5\n(46%).\n· Para la región Niño 3" ],
+            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°11, <em>2026</em>" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/af4922e4-19b7-44bc-bfb1-9c9e9f153bb7"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "af4922e4-19b7-44bc-bfb1-9c9e9f153bb7",
+              "uuid" : "af4922e4-19b7-44bc-bfb1-9c9e9f153bb7",
+              "name" : "Informe Técnico ENFEN Año 12 N°11, 2026",
+              "handle" : "20.500.12958/10945",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-06-30T17:21:45Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-06-30T17:21:45Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-06-15",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "La Comisión Multisectorial encargada del Estudio Nacional del Fenómeno “El\nNiño” (ENFEN), mantiene el estado de “Alerta de El Niño Costero”. Tras analizar\nla persistencia de las condiciones anómalas del océano y la atmósfera en el\nPacífico Tropical (Figura 1), así como los últimos pronósticos climáticos de los\nmodelos nacionales e internacionales, el ENFEN considera que:\n· Para la región Niño 1+2, el Niño Costero iniciado en marzo de 2026 se\nprolongaría hasta el próximo verano de 2027, con una mayor probabilidad de\npresentar una magnitud fuerte5 entre junio y septiembre, para luego disminuir\na moderado hasta diciembre. Para el verano 2026 - 2027, se prevé que el\nevento alcance una magnitud entre fuerte (48 %) y moderada5\n(46%).\n· Para la región Niño 3.4 (Pacífico ecuatorial central), El Niño se desarrollaría\ndesde junio de 2026 hasta marzo de 2027, inclusive, con mayor probabilidad\nde alcanzar una magnitud fuerte de noviembre a diciembre del presente año.\nPara el verano 2026 - 2027 se estima que el evento alcance una magnitud\nentre fuerte (44 %) y moderada (36 %).\nPara el trimestre junio – agosto se prevé que, las temperaturas del aire se\nmantengan por encima de sus valores climatológicos a lo largo de la costa peruana\ndebido a la persistencia del calentamiento del mar en el litoral. En cuanto a las\nlluvias en la costa, se espera un comportamiento dentro de lo habitual durante el\ninvierno, considerando episodios de lluvias ligeras especialmente en la costa\nnorte. En cuanto al pronóstico hidrológico, se prevé el predominio de caudales\nnormales en la Región Hidrográfica del Pacífico.\nEn relación a los recursos pesqueros, para las próximas semanas, se espera que\nla intensificación de las condiciones cálidas continúe alterando la distribución\nvertical y latitudinal de la anchoveta del stock norte-centro. Además, en la zona\nnorte y centro del litoral peruano continuaría la presencia inusual de especies de\npeces asociadas a aguas cálidas y oceánicas.\nSe recomienda a los tomadores de decisiones tener en cuenta los escenarios de\nriesgo basados en los avisos meteorológicos y pronósticos estacionales,\nvigentes a fin de adoptar las medidas correspondientes para la reducción del\nriesgo de desastres, así como acciones de preparación para la respuesta ante\npeligros inminentes, debido a la continuidad de El Niño Costero y el desarrollo de\nEl Niño (Pacífico ecuatorial central), ante la próxima temporada de lluvias\n(setiembre 2026 a abril 2027). Asimismo, se exhorta a las autoridades y población\nen general a mantenerse informados por las entidades competentes oficiales del\nENFEN, así por los organismos del Sistema Nacional de Gestión del Riesgo de\nDesastres (SINAGERD).\nLa Comisión Multisectorial del ENFEN continuará monitoreando la evolución de\nlas condiciones oceánicas, atmosféricas, hidrológicas y biológicas-pesqueras, y\nactualizando las perspectivas.",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/10945",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "https://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Fenómeno El Niño",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                }, {
+                  "value" : "Condiciones meteorológicas",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 2
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 3
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Informe Técnico ENFEN Año 12 N°11, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title.alternative" : [ {
+                  "value" : "Diagnóstico Climático y Previsión de El Niño-Oscilación del Sur en el Perú al 12 de junio del 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-07-02T13:52:38.273+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/af4922e4-19b7-44bc-bfb1-9c9e9f153bb7/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/af4922e4-19b7-44bc-bfb1-9c9e9f153bb7/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/af4922e4-19b7-44bc-bfb1-9c9e9f153bb7/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/af4922e4-19b7-44bc-bfb1-9c9e9f153bb7/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/af4922e4-19b7-44bc-bfb1-9c9e9f153bb7/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/af4922e4-19b7-44bc-bfb1-9c9e9f153bb7/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/af4922e4-19b7-44bc-bfb1-9c9e9f153bb7/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/af4922e4-19b7-44bc-bfb1-9c9e9f153bb7/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/af4922e4-19b7-44bc-bfb1-9c9e9f153bb7/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/af4922e4-19b7-44bc-bfb1-9c9e9f153bb7"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.description.abstract" : [ " 3.4, Figura 1) desde junio de <em>2026</em> hasta febrero de 2027.\nAsimismo, es más probable que este evento sea de magnitud débil, aunque no se\ndescarta que alcance una intensidad moderada hacia fines de año (noviembre a\ndiciembre). Para el trimestre junio", " como acciones de preparación para la respuesta ante peligros inminentes,\ndebido a la continuidad de El Niño Costero y el probable desarrollo de El Niño para\nla próxima temporada de lluvias (septiembre <em>2026</em> a abril 2027). Asimismo, se insta\na la" ],
+            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°10, <em>2026</em>" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6d76d4d9-ccee-49ac-b657-2d21fb4a2c83"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "6d76d4d9-ccee-49ac-b657-2d21fb4a2c83",
+              "uuid" : "6d76d4d9-ccee-49ac-b657-2d21fb4a2c83",
+              "name" : "Informe Técnico ENFEN Año 12 N°10, 2026",
+              "handle" : "20.500.12958/10899",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-06-03T15:42:09Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-06-03T15:42:09Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-05-29",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "La Comisión Multisectorial encargada del Estudio Nacional del Fenómeno “El\nNiño” (ENFEN), mantiene el estado de “Alerta de El Niño Costero”. Tras analizar\nlas condiciones oceánicas y atmosféricas actuales y los últimos pronósticos\nclimáticos para la región Niño 1+2, la Comisión prevé que El Niño Costero se\nprolongaría, por lo pronto, hasta febrero de 2027, con mayor probabilidad de\nmagnitud moderada.\nPor otra parte, también prevé el desarrollo de El Niño en el Pacífico ecuatorial\ncentral (región Niño 3.4, Figura 1) desde junio de 2026 hasta febrero de 2027.\nAsimismo, es más probable que este evento sea de magnitud débil, aunque no se\ndescarta que alcance una intensidad moderada hacia fines de año (noviembre a\ndiciembre). Para el trimestre junio – agosto se prevé precipitación normal en la costa norte;\nasimismo, se espera que las temperaturas del aire se mantengan por encima de\nsus valores climatológicos a lo largo de la costa, asociados a la persistencia del\ncalentamiento del mar en el litoral costero. En cuanto al pronóstico hidrológico,\nse prevé el predominio de caudales normales en la Región Hidrográfica del\nPacífico.\nEn relación a los recursos pesqueros, para las próximas semanas, la\nintensificación de las condiciones cálidas continuará modificando el hábitat de la\nanchoveta, ocasionando su desplazamiento hacia zonas más profundas y en\nsentido sur. Además, se espera que, en la zona norte y centro de la costa continúe\nregistrándose la presencia inusual de especies de peces asociadas a aguas\ncálidas.\nSe recomienda a los tomadores de decisiones tener en cuenta los escenarios de riesgo basados en los avisos meteorológicos3 y pronósticos estacionales, a fin de adoptar las medidas correspondientes para la reducción del riesgo de desastres, así como acciones de preparación para la respuesta ante peligros inminentes,\ndebido a la continuidad de El Niño Costero y el probable desarrollo de El Niño para\nla próxima temporada de lluvias (septiembre 2026 a abril 2027). Asimismo, se insta\na la población a mantenerse informada a través de las fuentes oficiales del\nENFEN.\nLa Comisión Multisectorial del ENFEN continuará monitoreando la evolución de\nlas condiciones oceánicas, atmosféricas, hidrológicas y biológicas-pesqueras, y\nactualizando las perspectivas.",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/10899",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "https://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Fenómeno El Niño",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                }, {
+                  "value" : "Condiciones meteorológicas",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 2
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 3
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Informe Técnico ENFEN Año 12 N°10, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title.alternative" : [ {
+                  "value" : "Diagnóstico Climático y Previsión de El Niño-Oscilación del Sur en el Perú al 27 de mayo del 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-06-04T04:01:51.263+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6d76d4d9-ccee-49ac-b657-2d21fb4a2c83/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6d76d4d9-ccee-49ac-b657-2d21fb4a2c83/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6d76d4d9-ccee-49ac-b657-2d21fb4a2c83/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6d76d4d9-ccee-49ac-b657-2d21fb4a2c83/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6d76d4d9-ccee-49ac-b657-2d21fb4a2c83/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6d76d4d9-ccee-49ac-b657-2d21fb4a2c83/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6d76d4d9-ccee-49ac-b657-2d21fb4a2c83/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6d76d4d9-ccee-49ac-b657-2d21fb4a2c83/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6d76d4d9-ccee-49ac-b657-2d21fb4a2c83/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/6d76d4d9-ccee-49ac-b657-2d21fb4a2c83"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.description.abstract" : [ " presente año. (Tabla 9). Por otro lado, en el Pacífico central (región Niño 3.4, Figura 1), es más probable que predomine la condición neutra entre mayo y junio de <em>2026</em>. A partir de julio, por lo pronto tiene mayor probabilidad el desarrollo del evento El" ],
+            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°07, <em>2026</em>" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/de480bac-72ed-4278-9c01-8aff88976c95"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "de480bac-72ed-4278-9c01-8aff88976c95",
+              "uuid" : "de480bac-72ed-4278-9c01-8aff88976c95",
+              "name" : "Informe Técnico ENFEN Año 12 N°07, 2026",
+              "handle" : "20.500.12958/10825",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-04-20T13:52:44Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-04-20T13:52:44Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-04-16",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "La Comisión Multisectorial encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN), tras analizar las condiciones oceánicas y atmosféricas observadas hasta la fecha, así como los nuevos resultados de los pronósticos climáticos nacionales e internacionales para la región Niño 1+2, mantiene el estado de “Alerta de El Niño Costero5, Esto debido a que es más probable que El Niño costero continúe hasta enero de 2027 con una magnitud débil6, pudiendo alcanzar una magnitud moderada entre junio y julio del presente año. (Tabla 9). Por otro lado, en el Pacífico central (región Niño 3.4, Figura 1), es más probable que predomine la condición neutra entre mayo y junio de 2026. A partir de julio, por lo pronto tiene mayor probabilidad el desarrollo del evento El Niño hasta enero 2027. Es posible que el evento de magnitud débil alcance su mayor intensidad entre noviembre y diciembre por ahora. (Tabla 10)\nEl pronóstico para los meses de abril – junio3, indica lluvias desde normales a superiores en la costa norte, principalmente en abril. No obstante, al encontrarnos en el término del periodo de lluvias, se prevén sólo episodios localizados. Asimismo, persistirán temperaturas del aire por encima de lo normal en toda la costa. En cuanto\nal pronóstico hidrológico4, se anticipa que los caudales de los ríos de la Región Hidrográfica del Pacífico presentan caudales dentro del rango normal, con la posibilidad de incrementos puntuales en los ríos de la zona norte.\nEn cuanto a los recursos pesqueros, se prevé que en las próximas semanas la anchoveta del stock norte-centro presente una distribución principalmente dentro de las 30 millas de la costa. Por otro lado, es probable que el bonito continúe disponible a lo largo del litoral. Se recomienda a los tomadores de decisiones tener en cuenta los escenarios de riesgo basados en los avisos meteorológicos7 y pronósticos estacionales8, a fin de adoptar las medidas correspondientes para la reducción del riesgo de desastres, así como acciones de preparación para la respuesta ante peligros inminentes, emergencias o desastres. Por otro lado, se exhorta a la población a mantenerse informada a través de las fuentes oficiales del ENFEN. La Comisión Multisectorial del ENFEN continuará monitoreando la evolución de las\ncondiciones oceánicas, hidrológicas, atmosféricas y biológicas-pesqueras, y actualizando las perspectivas.",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/10825",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "https://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Fenómeno El Niño",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                }, {
+                  "value" : "Condiciones meteorológicas",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 2
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 3
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Informe Técnico ENFEN Año 12 N°07, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title.alternative" : [ {
+                  "value" : "Diagnóstico Climático y Previsión de El Niño-Oscilación del Sur en el Perú al 14 de abril del 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-04-21T04:01:46.344+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/de480bac-72ed-4278-9c01-8aff88976c95/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/de480bac-72ed-4278-9c01-8aff88976c95/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/de480bac-72ed-4278-9c01-8aff88976c95/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/de480bac-72ed-4278-9c01-8aff88976c95/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/de480bac-72ed-4278-9c01-8aff88976c95/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/de480bac-72ed-4278-9c01-8aff88976c95/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/de480bac-72ed-4278-9c01-8aff88976c95/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/de480bac-72ed-4278-9c01-8aff88976c95/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/de480bac-72ed-4278-9c01-8aff88976c95/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/de480bac-72ed-4278-9c01-8aff88976c95"
                 }
               }
             }
@@ -1000,18 +994,18 @@
       "page" : {
         "number" : 0,
         "size" : 5,
-        "totalPages" : 50,
-        "totalElements" : 248
+        "totalPages" : 52,
+        "totalElements" : 257
       },
       "_links" : {
         "next" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&sort=dc.date.issued,DESC&page=1&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B021%2C%202026&dsoType=ITEM&sort=dc.date.issued,DESC&page=1&size=5"
         },
         "last" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&sort=dc.date.issued,DESC&page=49&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B021%2C%202026&dsoType=ITEM&sort=dc.date.issued,DESC&page=51&size=5"
         },
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&sort=dc.date.issued,DESC&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B021%2C%202026&dsoType=ITEM&sort=dc.date.issued,DESC&size=5"
         }
       }
     },
@@ -1027,41 +1021,41 @@
       },
       "_links" : {
         "next" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/author?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&page=1&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/author?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B021%2C%202026&dsoType=ITEM&page=1&size=5"
         },
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/author?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/author?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B021%2C%202026&dsoType=ITEM&size=5"
         }
       },
       "_embedded" : {
         "values" : [ {
           "label" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
-          "count" : 152,
+          "count" : 158,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.author=Comisi%C3%B3n%20Multisectorial%20Encargada%20del%20Estudio%20Nacional%20del%20Fen%C3%B3meno%20%E2%80%9CEl%20Ni%C3%B1o%E2%80%9D%20(ENFEN),equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.author=Comisi%C3%B3n%20Multisectorial%20Encargada%20del%20Estudio%20Nacional%20del%20Fen%C3%B3meno%20%E2%80%9CEl%20Ni%C3%B1o%E2%80%9D%20(ENFEN),equals"
             }
           }
         }, {
           "label" : "Instituto del Mar del Perú. Dirección General de Investigaciones Oceanográficas y Cambio Climático",
-          "count" : 78,
+          "count" : 81,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.author=Instituto%20del%20Mar%20del%20Per%C3%BA.%20Direcci%C3%B3n%20General%20de%20Investigaciones%20Oceanogr%C3%A1ficas%20y%20Cambio%20Clim%C3%A1tico,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.author=Instituto%20del%20Mar%20del%20Per%C3%BA.%20Direcci%C3%B3n%20General%20de%20Investigaciones%20Oceanogr%C3%A1ficas%20y%20Cambio%20Clim%C3%A1tico,equals"
             }
           }
         }, {
           "label" : "Instituto del Mar del Perú",
-          "count" : 6,
+          "count" : 7,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.author=Instituto%20del%20Mar%20del%20Per%C3%BA,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.author=Instituto%20del%20Mar%20del%20Per%C3%BA,equals"
             }
           }
         }, {
@@ -1071,7 +1065,7 @@
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.author=Alfaro%20Mudarra,%20Santos,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.author=Alfaro%20Mudarra,%20Santos,equals"
             }
           }
         }, {
@@ -1081,7 +1075,7 @@
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.author=Ay%C3%B3n%20Dejo,%20Patricia,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.author=Ay%C3%B3n%20Dejo,%20Patricia,equals"
             }
           }
         } ]
@@ -1096,61 +1090,61 @@
       },
       "_links" : {
         "next" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/subject?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&page=1&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/subject?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B021%2C%202026&dsoType=ITEM&page=1&size=5"
         },
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/subject?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/subject?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B021%2C%202026&dsoType=ITEM&size=5"
         }
       },
       "_embedded" : {
         "values" : [ {
           "label" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
-          "count" : 242,
+          "count" : 252,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.subject=http://purl.org/pe-repo/ocde/ford%231.05.11,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.subject=http://purl.org/pe-repo/ocde/ford%231.05.11,equals"
             }
           }
         }, {
           "label" : "Oceanografía",
-          "count" : 236,
+          "count" : 246,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.subject=Oceanograf%C3%ADa,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.subject=Oceanograf%C3%ADa,equals"
             }
           }
         }, {
           "label" : "Temperatura del mar",
-          "count" : 236,
+          "count" : 246,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.subject=Temperatura%20del%20mar,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.subject=Temperatura%20del%20mar,equals"
             }
           }
         }, {
           "label" : "Fenómeno El Niño",
-          "count" : 152,
+          "count" : 158,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.subject=Fen%C3%B3meno%20El%20Ni%C3%B1o,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.subject=Fen%C3%B3meno%20El%20Ni%C3%B1o,equals"
             }
           }
         }, {
           "label" : "Condiciones meteorológicas",
-          "count" : 139,
+          "count" : 153,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.subject=Condiciones%20meteorol%C3%B3gicas,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.subject=Condiciones%20meteorol%C3%B3gicas,equals"
             }
           }
         } ]
@@ -1167,18 +1161,18 @@
       },
       "_links" : {
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/dateIssued?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/dateIssued?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B021%2C%202026&dsoType=ITEM&size=5"
         }
       },
       "_embedded" : {
         "values" : [ {
           "label" : "2010 - 2027",
-          "count" : 248,
+          "count" : 257,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.dateIssued=%5B2010%20TO%202027%5D,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.dateIssued=%5B2010%20TO%202027%5D,equals"
             }
           }
         } ]
@@ -1193,18 +1187,18 @@
       },
       "_links" : {
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/has_content_in_original_bundle?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&size=2"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/has_content_in_original_bundle?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B021%2C%202026&dsoType=ITEM&size=2"
         }
       },
       "_embedded" : {
         "values" : [ {
           "label" : "true",
-          "count" : 248,
+          "count" : 257,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.has_content_in_original_bundle=true,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B021%252C%25202026&dsoType=ITEM&f.has_content_in_original_bundle=true,equals"
             }
           }
         } ]
@@ -1215,7 +1209,7 @@
       "facetLimit" : 5,
       "_links" : {
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/entityType?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/entityType?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B021%2C%202026&dsoType=ITEM"
         }
       },
       "_embedded" : {

@@ -1,7 +1,7 @@
 {
   "id" : null,
   "scope" : null,
-  "query" : "\"Informe Técnico ENFEN\"",
+  "query" : "\"Informe Técnico ENFEN\" N°19, 2026",
   "appliedFilters" : null,
   "sort" : {
     "by" : "dc.date.issued",
@@ -11,7 +11,7 @@
   "type" : "discover",
   "_links" : {
     "self" : {
-      "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM"
+      "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM"
     }
   },
   "_embedded" : {
@@ -19,7 +19,7 @@
       "_embedded" : {
         "objects" : [ {
           "hitHighlights" : {
-            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 N°21, 2026" ]
+            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°21, <em>2026</em>" ]
           },
           "type" : "discover",
           "_links" : {
@@ -42,6 +42,13 @@
                   "place" : 0
                 } ],
                 "dc.date.accessioned" : [ {
+                  "value" : "2026-12-10T19:53:46Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
                   "value" : "2026-12-10T19:53:46Z",
                   "language" : null,
                   "authority" : null,
@@ -168,7 +175,7 @@
               "inArchive" : true,
               "discoverable" : true,
               "withdrawn" : false,
-              "lastModified" : "2026-12-10T19:53:50.591+00:00",
+              "lastModified" : "2026-12-11T04:01:32.619+00:00",
               "entityType" : null,
               "type" : "item",
               "_links" : {
@@ -207,7 +214,7 @@
           }
         }, {
           "hitHighlights" : {
-            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 N°19, 2026" ]
+            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°<em>19</em>, <em>2026</em>" ]
           },
           "type" : "discover",
           "_links" : {
@@ -402,7 +409,8 @@
           }
         }, {
           "hitHighlights" : {
-            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 N°18, 2026" ]
+            "dc.description.abstract" : [ ", atmosféricas, hidrológicas y biológicas-pesqueras para actualizar sus perspectivas. El próximo Comunicado Oficial se emitirá el viernes 30 de octubre de <em>2026</em>." ],
+            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°18, <em>2026</em>" ]
           },
           "type" : "discover",
           "_links" : {
@@ -597,7 +605,7 @@
           }
         }, {
           "hitHighlights" : {
-            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 N°17, 2026" ]
+            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°17, <em>2026</em>" ]
           },
           "type" : "discover",
           "_links" : {
@@ -790,23 +798,219 @@
               }
             }
           }
+        }, {
+          "hitHighlights" : {
+            "dc.description.abstract" : [ " magnitud\nextraordinaria5 de septiembre <em>2026</em> a enero de 2027. Entre febrero y marzo,\nel evento se mantendría entre la magnitud fuerte y extraordinaria.\nPosteriormente, declinaría gradualmente hacia la condición neutra.\n El Niño (región Niño 3.4) presentaría", " una magnitud muy fuerte de septiembre\nde <em>2026</em> a enero de 2027. Entre febrero y marzo, la magnitud más probable cambiaría a fuerte, para luego continuar debilitándose durante el otoño hacia una condición neutra.\nPara el verano 2027, se prevé la" ],
+            "dc.title" : [ "<em>Informe</em> <em>Técnico</em> <em>ENFEN</em> Año 12 <em>N</em>°16, <em>2026</em>" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "20a9d19f-632c-4b3d-93c9-a9e62c78d624",
+              "uuid" : "20a9d19f-632c-4b3d-93c9-a9e62c78d624",
+              "name" : "Informe Técnico ENFEN Año 12 N°16, 2026",
+              "handle" : "20.500.12958/11291",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-09-28T14:58:12Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-09-28T14:58:12Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-09-15",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "La Comisión Multisectorial encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN), luego de analizar la evolución reciente de las condiciones oceánicas y atmosféricas en el Pacífico Tropical (Figura 1) y los pronósticos climáticos tanto nacionales como internacionales, mantiene el estado de “Alerta\nde El Niño Costero” y sostiene, a la fecha, lo siguiente:\n El Niño Costero (región Niño 1+2) continuaría hasta mediados de otoño de\n2027, por lo pronto, con la más alta probabilidad de una magnitud\nextraordinaria5 de septiembre 2026 a enero de 2027. Entre febrero y marzo,\nel evento se mantendría entre la magnitud fuerte y extraordinaria.\nPosteriormente, declinaría gradualmente hacia la condición neutra.\n El Niño (región Niño 3.4) presentaría una magnitud muy fuerte de septiembre\nde 2026 a enero de 2027. Entre febrero y marzo, la magnitud más probable cambiaría a fuerte, para luego continuar debilitándose durante el otoño hacia una condición neutra.\nPara el verano 2027, se prevé la continuidad de precipitaciones superiores a los promedios históricos en la costa norte, costa central y la sierra norte occidental.\nPor el contrario, escenarios de lluvias normales a inferiores en la sierra sur y\námbitos de la Amazonía.\nSe recomienda a los tomadores de decisiones considerar los escenarios de riesgo7\nactualizados en base a los avisos meteorológicos8 y pronósticos estacionales9, a\nfin de adoptar las medidas correspondientes para la reducción del riesgo de desastres y la preparación para la respuesta ante los peligros inminentes. Esto a razón de la presencia y evolución de El Niño 2026-2027 y la temporada de lluvias\n(septiembre 2026 - abril 2027). Asimismo, se exhorta a las autoridades y\nciudadanía a seguir la información oficial emitida por el ENFEN.\nLa Comisión Multisectorial del ENFEN mantendrá el monitoreo continuo de las\ncondiciones oceánicas, atmosféricas, hidrológicas y biológicas-pesqueras para\nactualizar sus pronósticos.",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/11291",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "http://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Fenómeno El Niño",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                }, {
+                  "value" : "Condiciones meteorológicas",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 2
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 3
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Informe Técnico ENFEN Año 12 N°16, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title.alternative" : [ {
+                  "value" : "Diagnóstico Climático y Previsión de El Niño-Oscilación del Sur en el Perú al 11 de septiembre del 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "http://purl.org/coar/resource_type/c_18gh",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-09-29T04:01:42.091+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624"
+                }
+              }
+            }
+          }
         } ]
       },
       "page" : {
         "number" : 0,
-        "size" : 4,
-        "totalPages" : 86,
-        "totalElements" : 341
+        "size" : 5,
+        "totalPages" : 50,
+        "totalElements" : 249
       },
       "_links" : {
         "next" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22&dsoType=ITEM&sort=dc.date.issued,DESC&page=1&size=4"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&sort=dc.date.issued,DESC&page=1&size=5"
         },
         "last" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22&dsoType=ITEM&sort=dc.date.issued,DESC&page=85&size=4"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&sort=dc.date.issued,DESC&page=49&size=5"
         },
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22&dsoType=ITEM&sort=dc.date.issued,DESC&size=4"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&sort=dc.date.issued,DESC&size=5"
         }
       }
     },
@@ -822,41 +1026,41 @@
       },
       "_links" : {
         "next" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/author?query=%22Informe%20T%C3%A9cnico%20ENFEN%22&dsoType=ITEM&page=1&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/author?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&page=1&size=5"
         },
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/author?query=%22Informe%20T%C3%A9cnico%20ENFEN%22&dsoType=ITEM&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/author?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&size=5"
         }
       },
       "_embedded" : {
         "values" : [ {
           "label" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
-          "count" : 226,
+          "count" : 153,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.author=Comisi%C3%B3n%20Multisectorial%20Encargada%20del%20Estudio%20Nacional%20del%20Fen%C3%B3meno%20%E2%80%9CEl%20Ni%C3%B1o%E2%80%9D%20(ENFEN),equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.author=Comisi%C3%B3n%20Multisectorial%20Encargada%20del%20Estudio%20Nacional%20del%20Fen%C3%B3meno%20%E2%80%9CEl%20Ni%C3%B1o%E2%80%9D%20(ENFEN),equals"
             }
           }
         }, {
           "label" : "Instituto del Mar del Perú. Dirección General de Investigaciones Oceanográficas y Cambio Climático",
-          "count" : 88,
+          "count" : 78,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.author=Instituto%20del%20Mar%20del%20Per%C3%BA.%20Direcci%C3%B3n%20General%20de%20Investigaciones%20Oceanogr%C3%A1ficas%20y%20Cambio%20Clim%C3%A1tico,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.author=Instituto%20del%20Mar%20del%20Per%C3%BA.%20Direcci%C3%B3n%20General%20de%20Investigaciones%20Oceanogr%C3%A1ficas%20y%20Cambio%20Clim%C3%A1tico,equals"
             }
           }
         }, {
           "label" : "Instituto del Mar del Perú",
-          "count" : 7,
+          "count" : 6,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.author=Instituto%20del%20Mar%20del%20Per%C3%BA,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.author=Instituto%20del%20Mar%20del%20Per%C3%BA,equals"
             }
           }
         }, {
@@ -866,17 +1070,17 @@
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.author=Alfaro%20Mudarra,%20Santos,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.author=Alfaro%20Mudarra,%20Santos,equals"
             }
           }
         }, {
-          "label" : "Sarmiento, Miguel",
-          "count" : 3,
+          "label" : "Ayón Dejo, Patricia",
+          "count" : 2,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.author=Sarmiento,%20Miguel,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.author=Ay%C3%B3n%20Dejo,%20Patricia,equals"
             }
           }
         } ]
@@ -891,61 +1095,61 @@
       },
       "_links" : {
         "next" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/subject?query=%22Informe%20T%C3%A9cnico%20ENFEN%22&dsoType=ITEM&page=1&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/subject?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&page=1&size=5"
         },
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/subject?query=%22Informe%20T%C3%A9cnico%20ENFEN%22&dsoType=ITEM&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/subject?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&size=5"
         }
       },
       "_embedded" : {
         "values" : [ {
           "label" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
-          "count" : 328,
+          "count" : 243,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.subject=http://purl.org/pe-repo/ocde/ford%231.05.11,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.subject=http://purl.org/pe-repo/ocde/ford%231.05.11,equals"
             }
           }
         }, {
           "label" : "Oceanografía",
-          "count" : 321,
+          "count" : 237,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.subject=Oceanograf%C3%ADa,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.subject=Oceanograf%C3%ADa,equals"
             }
           }
         }, {
           "label" : "Temperatura del mar",
-          "count" : 321,
+          "count" : 237,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.subject=Temperatura%20del%20mar,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.subject=Temperatura%20del%20mar,equals"
             }
           }
         }, {
           "label" : "Fenómeno El Niño",
-          "count" : 227,
+          "count" : 153,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.subject=Fen%C3%B3meno%20El%20Ni%C3%B1o,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.subject=Fen%C3%B3meno%20El%20Ni%C3%B1o,equals"
             }
           }
         }, {
           "label" : "Condiciones meteorológicas",
-          "count" : 212,
+          "count" : 140,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.subject=Condiciones%20meteorol%C3%B3gicas,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.subject=Condiciones%20meteorol%C3%B3gicas,equals"
             }
           }
         } ]
@@ -962,18 +1166,18 @@
       },
       "_links" : {
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/dateIssued?query=%22Informe%20T%C3%A9cnico%20ENFEN%22&dsoType=ITEM&size=5"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/dateIssued?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&size=5"
         }
       },
       "_embedded" : {
         "values" : [ {
           "label" : "2010 - 2027",
-          "count" : 341,
+          "count" : 249,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.dateIssued=%5B2010%20TO%202027%5D,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.dateIssued=%5B2010%20TO%202027%5D,equals"
             }
           }
         } ]
@@ -988,18 +1192,18 @@
       },
       "_links" : {
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/has_content_in_original_bundle?query=%22Informe%20T%C3%A9cnico%20ENFEN%22&dsoType=ITEM&size=2"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/has_content_in_original_bundle?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM&size=2"
         }
       },
       "_embedded" : {
         "values" : [ {
           "label" : "true",
-          "count" : 341,
+          "count" : 249,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
             "search" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522&dsoType=ITEM&f.has_content_in_original_bundle=true,equals"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Informe%2520T%25C3%25A9cnico%2520ENFEN%2522%2520N%25C2%25B019%252C%25202026&dsoType=ITEM&f.has_content_in_original_bundle=true,equals"
             }
           }
         } ]
@@ -1010,7 +1214,7 @@
       "facetLimit" : 5,
       "_links" : {
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/entityType?query=%22Informe%20T%C3%A9cnico%20ENFEN%22&dsoType=ITEM"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/entityType?query=%22Informe%20T%C3%A9cnico%20ENFEN%22%20N%C2%B019%2C%202026&dsoType=ITEM"
         }
       },
       "_embedded" : {
