@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>El Tiempo</title>
+	<atom:link href="https://eltiempo.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://eltiempo.pe</link>
+	<description></description>
+	<lastBuildDate>Fri, 11 Dec 2026 22:45:59 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.3</generator>
+
+<image>
+	<url>https://eltiempo.pe/wp-content/uploads/2025/03/cropped-et-32x32.jpg</url>
+	<title>El Tiempo</title>
+	<link>https://eltiempo.pe</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>PECHP: Río Piura registra 900 m³/s en el puente Sánchez Cerro y se prevé un incremento para esta noche</title>
+		<link>https://eltiempo.pe/local/rio-piura-registra-900-m%c2%b3-s-en-el-puente-sanchez-cerro-y-se-preve-un-incremento-para-esta-noche/</link>
+		
+		<dc:creator><![CDATA[Liang Ramos]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 22:45:19 +0000</pubDate>
+				<category><![CDATA[Anclado]]></category>
+		<category><![CDATA[Fenómeno El Niño]]></category>
+		<category><![CDATA[Local]]></category>
+		<guid isPermaLink="false">https://eltiempo.pe/?p=1324118</guid>
+
+					<description><![CDATA[El Proyecto Especial Chira Piura (PECHP), a través de su División de Hidrometeorología, informa que el río Piura registra un caudal de 900 m³/s en la estación de medición del puente Sánchez Cerro, según el reporte del 11 de diciembre de 2026, correspondiente a las 4:00 p. m. De acuerdo con las proyecciones hidrológicas, se [&#8230;]]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Envían ayuda humanitaria a familias afectadas por huaico en Pampa Verde, Ayabaca</title>
+		<link>https://eltiempo.pe/local/envian-ayuda-humanitaria-a-familias-afectadas-por-huaico-en-pampa-verde-ayabaca/</link>
+		
+		<dc:creator><![CDATA[SEO El Tiempo]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 21:58:42 +0000</pubDate>
+				<category><![CDATA[Fenómeno El Niño]]></category>
+		<category><![CDATA[Local]]></category>
+		<category><![CDATA[Ayabaca]]></category>
+		<guid isPermaLink="false">https://eltiempo.pe/?p=1324096</guid>
+
+					<description><![CDATA[Un cargamento de ayuda humanitaria fue enviado al caserío Pampa Verde, ubicado en el distrito de Sapillica, provincia de Ayabaca, en la región Piura, tras el huaico que afectó a esta localidad. La asistencia busca atender las necesidades más urgentes de las familias perjudicadas por la emergencia. El envío fue coordinado por el Comando FEN, [&#8230;]]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Julio Velarde advierte que El Niño será “fuertísimo” y BCRP revisará sus proyecciones económicas</title>
+		<link>https://eltiempo.pe/economia/julio-velarde-advierte-que-el-nino-sera-fuertisimo-y-bcrp-revisara-sus-proyecciones-economicas/</link>
+		
+		<dc:creator><![CDATA[SEO El Tiempo]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 16:52:18 +0000</pubDate>
+				<category><![CDATA[Economía]]></category>
+		<category><![CDATA[Fenómeno El Niño]]></category>
+		<guid isPermaLink="false">https://eltiempo.pe/?p=1323955</guid>
+
+					<description><![CDATA[El fenómeno El Niño podría ocasionar pérdidas económicas mayores a las previstas inicialmente en el Perú. El presidente del Banco Central de Reserva del Perú (BCRP), Julio Velarde, advirtió que el calentamiento del mar frente a las costas peruanas alcanza niveles extraordinarios y que sus efectos tendrán un impacto importante en la producción nacional durante [&#8230;]]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Salud en alerta por dengue en Perú: más de 149 mil casos y alerta por ocupación de camas UCI en varias regiones</title>
+		<link>https://eltiempo.pe/nacional/dengue-en-peru-mas-de-149-mil-casos-y-alerta-por-ocupacion-de-camas-uci-en-varias-regiones/</link>
+		
+		<dc:creator><![CDATA[SEO El Tiempo]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 16:47:56 +0000</pubDate>
+				<category><![CDATA[Fenómeno El Niño]]></category>
+		<category><![CDATA[Nacional]]></category>
+		<category><![CDATA[Salud]]></category>
+		<guid isPermaLink="false">https://eltiempo.pe/?p=1323949</guid>
+
+					<description><![CDATA[La epidemia de dengue en el Perú mantiene en alerta a las autoridades sanitarias. El número de contagios supera los 149 mil a nivel nacional y la capacidad hospitalaria enfrenta una situación preocupante: varias regiones reportan una ocupación de camas en las unidades de cuidados intensivos (UCI) superior al 90 %, mientras que algunas jurisdicciones [&#8230;]]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>PTAP Sullana paraliza temporalmente por fallas en red de energía eléctrica producto de las lluvias</title>
+		<link>https://eltiempo.pe/local/ptap-sullana-paraliza-temporalmente-por-fallas-en-red-de-energia-electrica-producto-de-las-lluvias/</link>
+		
+		<dc:creator><![CDATA[SEO El Tiempo]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 16:42:22 +0000</pubDate>
+				<category><![CDATA[Fenómeno El Niño]]></category>
+		<category><![CDATA[Local]]></category>
+		<category><![CDATA[Sullana]]></category>
+		<guid isPermaLink="false">https://eltiempo.pe/?p=1323944</guid>
+
+					<description><![CDATA[La EPS Grau informa que, debido a fallas registradas en el sistema de energía eléctrica producto de las lluvias, se ha paralizado temporalmente las operaciones de la Planta de Tratamiento de Agua Potable (PTAP) Sullana. La empresa detalló que la emergencia se ha registrado desde las 07:00 pm de ayer jueves, por lo cual ya [&#8230;]]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Precios del petróleo bajan tras señales de distensión entre Estados Unidos, Israel e Irán</title>
+		<link>https://eltiempo.pe/local/precios-del-petroleo-bajan-tras-senales-de-distension-entre-estados-unidos-israel-e-iran/</link>
+		
+		<dc:creator><![CDATA[SEO El Tiempo]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 16:41:07 +0000</pubDate>
+				<category><![CDATA[Local]]></category>
+		<guid isPermaLink="false">https://eltiempo.pe/?p=1323931</guid>
+
+					<description><![CDATA[Los precios del petróleo registraron una fuerte caída este viernes 11 de diciembre, luego de que dos acontecimientos políticos redujeran la preocupación de los inversionistas por una mayor escalada del conflicto en Oriente Medio. La Cámara de Representantes de Estados Unidos respaldó una iniciativa para limitar la participación del país en la guerra contra Irán, [&#8230;]]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Senamhi: Piura soportó un día «extremadamente lluvioso» con acumulados de hasta 150.4 mm en Castilla</title>
+		<link>https://eltiempo.pe/local/senamhi-piura-soporto-un-dia-extremadamente-lluvioso-con-acumulados-de-hasta-150-4-mm-en-castilla/</link>
+		
+		<dc:creator><![CDATA[SEO El Tiempo]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 16:40:53 +0000</pubDate>
+				<category><![CDATA[Fenómeno El Niño]]></category>
+		<category><![CDATA[Local]]></category>
+		<category><![CDATA[Castilla]]></category>
+		<guid isPermaLink="false">https://eltiempo.pe/?p=1323935</guid>
+
+					<description><![CDATA[Las lluvias registradas en las últimas 24 horas dejaron importantes acumulados de agua en diferentes provincias de Piura. El mayor registro correspondió a la estación convencional de Miraflores, donde se reportaron 150.4 milímetros de precipitación, una cifra que fue clasificada por el Servicio Nacional de Meteorología e Hidrología del Perú (Senamhi) como un día extremadamente [&#8230;]]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>El Niño: ¿Cuál es la diferencia entre el bono preventivo de S/200 y el Bono FEN de S/500?</title>
+		<link>https://eltiempo.pe/economia/el-nino-cual-es-la-diferencia-entre-el-bono-preventivo-de-s-200-y-el-bono-fen-de-s-500/</link>
+		
+		<dc:creator><![CDATA[SEO El Tiempo]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 16:36:47 +0000</pubDate>
+				<category><![CDATA[Bonos Y Subsidios]]></category>
+		<category><![CDATA[Economía]]></category>
+		<category><![CDATA[Fenómeno El Niño]]></category>
+		<guid isPermaLink="false">https://eltiempo.pe/?p=1323924</guid>
+
+					<description><![CDATA[Aunque ambos subsidios forman parte de las medidas económicas frente al fenómeno El Niño 2026-2027, están dirigidos a poblaciones diferentes y tienen requisitos específicos. El bono preventivo de S/200 está destinado a personas mayores de 18 años que se encuentren en situación de pobreza o pobreza extrema y residan en distritos priorizados por el riesgo [&#8230;]]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>El Niño: Diluvio azota la región dejando calles y viviendas inundadas y vías destruidas</title>
+		<link>https://eltiempo.pe/local/el-nino-diluvio-azota-la-region-dejando-calles-y-viviendas-inundadas-y-vias-destruidas/</link>
+		
+		<dc:creator><![CDATA[SEO El Tiempo]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 16:19:36 +0000</pubDate>
+				<category><![CDATA[Fenómeno El Niño]]></category>
+		<category><![CDATA[Local]]></category>
+		<guid isPermaLink="false">https://eltiempo.pe/?p=1323909</guid>
+
+					<description><![CDATA[La furia del fenómeno El Niño castigó fuerte ayer a la región Piura. Diluvios registrados en Piura, Sullana, Tambogrande, Chulucanas, entre otras localidades, volvieron a dejar viviendas inundadas, calles y avenidas convertidas en ríos y un tránsito paralizado por activación de quebradas y lagunas acumuladas. Los truenos y relámpagos ya avizoraban lo que le esperaban [&#8230;]]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Huaico golpea Pampa Verde en Sapillica: reportan viviendas afectadas y familias necesitan ayuda urgente</title>
+		<link>https://eltiempo.pe/local/huaico-golpea-pampa-verde-en-sapillica-reportan-viviendas-afectadas-y-familias-necesitan-ayuda-urgente/</link>
+		
+		<dc:creator><![CDATA[SEO El Tiempo]]></dc:creator>
+		<pubDate>Fri, 11 Dec 2026 15:51:37 +0000</pubDate>
+				<category><![CDATA[Fenómeno El Niño]]></category>
+		<category><![CDATA[Local]]></category>
+		<guid isPermaLink="false">https://eltiempo.pe/?p=1323878</guid>
+
+					<description><![CDATA[Una grave emergencia se reporta en el caserío Pampa Verde, en el distrito de Sapillica, provincia de Ayabaca, región Piura, tras la caída de un huaico provocado por las intensas lluvias. Según los reportes de pobladores difundidos por CRISVA Noticias, el deslizamiento habría causado graves daños en las viviendas y dejado a varias familias en [&#8230;]]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>
+
+<!-- plugin=object-cache-pro client=phpredis metric#hits=2556 metric#misses=69 metric#hit-ratio=97.4 metric#bytes=877113 metric#prefetches=0 metric#store-reads=126 metric#store-writes=3 metric#store-hits=140 metric#store-misses=51 metric#sql-queries=14 metric#ms-total=255.43 metric#ms-cache=39.11 metric#ms-cache-avg=0.3056 metric#ms-cache-ratio=15.3 -->
