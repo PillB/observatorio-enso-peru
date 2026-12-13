@@ -1,0 +1,924 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Sun, 13 Dec 2026 19:38:27 GMT</lastBuildDate>
+    <pubDate>Sat, 12 Dec 2026 18:20:05 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Defensoría pide reforzar fiscalización en Mesa Redonda tras incendio en almacén</title>
+    <link>https://ahora.com.pe/nacional/defensoria-fiscalizacion-mesa-redonda-incendio</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/defensoria-fiscalizacion-mesa-redonda-incendio</guid>
+    <pubDate>Sat, 12 Dec 2026 18:20:05 GMT</pubDate>
+    <description><![CDATA[Un incendio de grandes proporciones se registró la noche del viernes 11 de diciembre en las inmediaciones de Mesa Redonda, en el Cercado de Lima. La Defensoría del Pueblo exhortó a la Municipalidad Metropolitana de Lima a intensificar la fiscalización y prevención de riesgos durante la campaña navideña.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Mesa Redonda]]></category>
+    <category><![CDATA[incendio]]></category>
+    <category><![CDATA[Defensoría del Pueblo]]></category>
+    <category><![CDATA[Municipalidad Metropolitana de Lima]]></category>
+    <category><![CDATA[fiscalización]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5928547067bd.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5928547067bd.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5928547067bd.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>San Martín y Regatas Lima cierran la fecha 10 de la Liga Peruana de Vóley</title>
+    <link>https://ahora.com.pe/deportes/san-martin-regatas-lima-fecha-10-liga-voley</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/san-martin-regatas-lima-fecha-10-liga-voley</guid>
+    <pubDate>Sun, 13 Dec 2026 19:30:08 GMT</pubDate>
+    <description><![CDATA[Universidad San Martín, líder invicta con 27 puntos, enfrenta a Regatas Lima (21) este domingo 13 en la fecha 10 de la Liga Peruana de Vóley 2026/27, con transmisión de Latina TV.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[San Martín]]></category>
+    <category><![CDATA[Regatas Lima]]></category>
+    <category><![CDATA[Liga Peruana de Vóley]]></category>
+    <category><![CDATA[fecha 10]]></category>
+    <category><![CDATA[Fase 1]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fbdebd9420b9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fbdebd9420b9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fbdebd9420b9.jpg"/>
+    <media:description type="plain"><![CDATA[Las blanquiazules adelantaron su partido por la fecha 10 de la Liga Peruana de Vóley ante Deportivo Wanka. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Real Sociedad y Getafe se miden por la jornada 16 de LaLiga</title>
+    <link>https://ahora.com.pe/deportes/real-sociedad-getafe-jornada-16-laliga</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/real-sociedad-getafe-jornada-16-laliga</guid>
+    <pubDate>Sun, 13 Dec 2026 19:00:11 GMT</pubDate>
+    <description><![CDATA[Real Sociedad y Getafe se enfrentan este domingo 13 de diciembre en el Reale Arena por la jornada 16 de LaLiga EA Sports, con onces confirmados y rachas adversas para ambos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Real Sociedad]]></category>
+    <category><![CDATA[Getafe]]></category>
+    <category><![CDATA[LaLiga EA Sports]]></category>
+    <category><![CDATA[Reale Arena]]></category>
+    <category><![CDATA[jornada 16]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ae12923b7118.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ae12923b7118.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ae12923b7118.webp"/>
+    <media:description type="plain"><![CDATA[<b>Real Sociedad - Getafe | LaLiga EA Sports</b> — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Huánuco: proyecto del Paquete País conservará más de 45 000 hectáreas de bosques</title>
+    <link>https://ahora.com.pe/regional/huanuco-paquete-pais-conservara-45000-hectareas-bosques</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huanuco-paquete-pais-conservara-45000-hectareas-bosques</guid>
+    <pubDate>Sun, 13 Dec 2026 18:20:08 GMT</pubDate>
+    <description><![CDATA[El Ministerio del Ambiente y el Gobierno Regional de Huánuco ejecutarán el primer proyecto del Paquete País en las áreas de conservación regional Bosque Montano de Carpish y Codo del Pozuzo, que suman más de 45 000 hectáreas de bosque y almacenan unos 23,7 millones de toneladas de CO₂ equivalente.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Paquete País]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[conservación de bosques]]></category>
+    <category><![CDATA[Carpish]]></category>
+    <category><![CDATA[Codo del Pozuzo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/20ad5d554fe1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/20ad5d554fe1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/20ad5d554fe1.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Inacal difunde norma técnica para planificar evacuaciones masivas ante El Niño</title>
+    <link>https://ahora.com.pe/politica/inacal-norma-evacuaciones-masivas-fenomeno-el-nino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/inacal-norma-evacuaciones-masivas-fenomeno-el-nino</guid>
+    <pubDate>Sun, 13 Dec 2026 18:20:07 GMT</pubDate>
+    <description><![CDATA[El Inacal promueve la Norma Técnica Peruana NTP-ISO 22315:2018 para planificar evacuaciones masivas ante lluvias intensas, huaicos e inundaciones asociados al Fenómeno El Niño. La norma detalla criterios de evaluación de riesgos, rutas, alertas y preparación familiar.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Inacal]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <category><![CDATA[evacuación masiva]]></category>
+    <category><![CDATA[NTP-ISO 22315]]></category>
+    <category><![CDATA[gestión del riesgo de desastres]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4584b940a335.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4584b940a335.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4584b940a335.webp"/>
+    <media:description type="plain"><![CDATA[Ante la posibilidad de eventos climáticos extremos asociados al Fenómeno El Niño (FEN), como lluvias intensas, huaicos e inundaciones, el Instituto Nacional de Calidad (Inacal), organismo adscrito al Ministerio de la Producción, promueve la aplicación de una norma técnica para planificar evacuacione — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Poder Judicial rechaza prisión preventiva para Pedro Mo y la impone a Tapullima</title>
+    <link>https://ahora.com.pe/politica/pedro-mo-rechazan-prision-preventiva-tapullima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/pedro-mo-rechazan-prision-preventiva-tapullima</guid>
+    <pubDate>Sun, 13 Dec 2026 17:40:06 GMT</pubDate>
+    <description><![CDATA[El Poder Judicial rechazó el pedido de 18 meses de prisión preventiva contra Pedro Mo por presunta afiliación a una organización terrorista vinculada al MRTA. En su lugar, deberá cumplir comparecencia con restricciones, impedimento de salida del país y pagar una caución de S/50.000. Para David Tapullima, el juez sí declaró fundado el pedido de prisión preventiva por 18 meses.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Pedro Mo]]></category>
+    <category><![CDATA[prisión preventiva]]></category>
+    <category><![CDATA[MRTA]]></category>
+    <category><![CDATA[Escuela Rebelde Saturnino Huillca]]></category>
+    <category><![CDATA[David Tapullima]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1b3d621cd7fe.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1b3d621cd7fe.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1b3d621cd7fe.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Raúl González, antes del Oviedo-Real Sociedad B: &quot;Lo que entrenamos no lo hacemos en los partidos&quot;</title>
+    <link>https://ahora.com.pe/deportes/raul-gonzalez-oviedo-real-sociedad-b-previa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/raul-gonzalez-oviedo-real-sociedad-b-previa</guid>
+    <pubDate>Sun, 13 Dec 2026 17:20:05 GMT</pubDate>
+    <description><![CDATA[Raúl González admitió en la previa del Real Oviedo-Real Sociedad B que el rendimiento de los entrenamientos no se refleja en los partidos y que el equipo suma un punto en cuatro jornadas.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Real Oviedo]]></category>
+    <category><![CDATA[Raúl González]]></category>
+    <category><![CDATA[Real Sociedad B]]></category>
+    <category><![CDATA[LaLiga Hypermotion]]></category>
+    <category><![CDATA[Carlos Tartiere]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5aa428e46039.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5aa428e46039.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5aa428e46039.webp"/>
+    <media:description type="plain"><![CDATA[<b>Raúl González</b>, técnico del <b>Real Oviedo</b>, dijo antes del fundamental partido de este sábado (Carlos Tartiere, 18.30 horas) ante la Real Sociedad B que intenta que "los futbolistas se suelten, jueguen hacia delante y presionen". — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Hull City y Tottenham se enfrentan por la fecha 15 de la Premier League</title>
+    <link>https://ahora.com.pe/deportes/hull-city-tottenham-fecha-15-premier-league</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/hull-city-tottenham-fecha-15-premier-league</guid>
+    <pubDate>Sun, 13 Dec 2026 16:10:05 GMT</pubDate>
+    <description><![CDATA[Hull City y Tottenham se enfrentan por la fecha 15 de la Premier League en el MKM Stadium, con Tony Harrington como árbitro. El local es décimo con 21 puntos y el visitante undécimo con 20.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Hull City]]></category>
+    <category><![CDATA[Tottenham]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[fecha 15]]></category>
+    <category><![CDATA[MKM Stadium]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/05cd5249fadf.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/05cd5249fadf.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/05cd5249fadf.jpg"/>
+    <media:description type="plain"><![CDATA[Todo lo que tienes que saber en la previa de Hull City vs Tottenham. El duelo, a disputarse  en el MKM Stadium mañana, comenzará  a las 15:00 horas y será dirigido por Tony Harrington. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>CCL celebra fin del Reinfo: Senado aprueba Ley MAPE con cierre al 31 de diciembre de 2026</title>
+    <link>https://ahora.com.pe/economia/ccl-celebra-fin-reinfo-ley-mape</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/ccl-celebra-fin-reinfo-ley-mape</guid>
+    <pubDate>Sun, 13 Dec 2026 15:50:06 GMT</pubDate>
+    <description><![CDATA[La Cámara de Comercio de Lima celebró la aprobación de la Ley MAPE, que pone fin al Reinfo con cierre definitivo al 31 de diciembre de 2026. El Senado aprobó la norma con 40 votos a favor, 13 en contra y dos abstenciones. La CCL pidió una reglamentación firme sin resquicios de impunidad.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[Reinfo]]></category>
+    <category><![CDATA[Ley MAPE]]></category>
+    <category><![CDATA[Cámara de Comercio de Lima]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[Senado]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4859c800581a.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4859c800581a.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4859c800581a.webp"/>
+    <media:description type="plain"><![CDATA[La Cámara de Comercio de Lima (CCL) expresó hoy su saludo y celebración por  la aprobación de la Ley de la Pequeña Minería y Minería Artesanal (Ley MAPE), que pone fin al Registro Integral de Formalización Minera (REINFO) en lo que constituye un “duro golpe” a la minería ilegal. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>La Lazio gana 2-1 el derbi romano y sigue líder invicto de la Serie A</title>
+    <link>https://ahora.com.pe/deportes/lazio-gana-derbi-romano-lider-serie-a</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/lazio-gana-derbi-romano-lider-serie-a</guid>
+    <pubDate>Sun, 13 Dec 2026 15:40:06 GMT</pubDate>
+    <description><![CDATA[La Lazio venció 2-1 a la Roma en el derbi de la capital italiana, se mantiene líder invicto de la Serie A tras quince jornadas y firma el mejor arranque de su historia.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Lazio]]></category>
+    <category><![CDATA[Roma]]></category>
+    <category><![CDATA[Serie A]]></category>
+    <category><![CDATA[derbi romano]]></category>
+    <category><![CDATA[Gattuso]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ca8b36905cdb.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ca8b36905cdb.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ca8b36905cdb.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Atalanta y Genoa se miden por la fecha 15 de la Serie A</title>
+    <link>https://ahora.com.pe/deportes/atalanta-genoa-fecha-15-serie-a</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/atalanta-genoa-fecha-15-serie-a</guid>
+    <pubDate>Sun, 13 Dec 2026 14:30:09 GMT</pubDate>
+    <description><![CDATA[Atalanta y Genoa se enfrentan por la fecha 15 de la Serie A en el New Balance Arena, con Luca Pairetto como árbitro, en un duelo entre el décimo y el undécimo de la tabla.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Atalanta]]></category>
+    <category><![CDATA[Genoa]]></category>
+    <category><![CDATA[Serie A]]></category>
+    <category><![CDATA[fecha 15]]></category>
+    <category><![CDATA[New Balance Arena]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ffabad19045e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ffabad19045e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ffabad19045e.jpg"/>
+    <media:description type="plain"><![CDATA[En la previa de Atalanta vs Genoa, todo lo que tienes que saber de la cita que está prevista para mañana desde las 12:30 horas en el estadio New Balance Arena. El árbitro designado será Luca Pairetto. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Áncash: PNP incauta 12 312 cartuchos de dinamita y detiene a dos en Tauca</title>
+    <link>https://ahora.com.pe/policiales/ancash-pnp-incauta-dinamita-tauca-pallasca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/ancash-pnp-incauta-dinamita-tauca-pallasca</guid>
+    <pubDate>Sun, 13 Dec 2026 14:20:07 GMT</pubDate>
+    <description><![CDATA[La PNP incautó 12 312 cartuchos de dinamita y dos escopetas sin documentación en el caserío La Galgada, distrito de Tauca (Pallasca, Áncash). Dos hombres fueron detenidos; uno tenía tres requisitorias vigentes del Juzgado Unipersonal de Chimbote.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[Áncash]]></category>
+    <category><![CDATA[Pallasca]]></category>
+    <category><![CDATA[dinamita]]></category>
+    <category><![CDATA[PNP]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e7cec2e3759b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e7cec2e3759b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e7cec2e3759b.jpg"/>
+    <media:description type="plain"><![CDATA[Los hechos ocurrieron durante un operativo policial en el caserío de La Galgada, en el distrito de Tauca. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Huánuco entra en doble aviso rojo del Senamhi por lluvias y calor del 15 al 18 de diciembre</title>
+    <link>https://ahora.com.pe/regional/huanuco-doble-aviso-rojo-senamhi-15-18-diciembre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huanuco-doble-aviso-rojo-senamhi-15-18-diciembre</guid>
+    <pubDate>Sun, 13 Dec 2026 14:20:06 GMT</pubDate>
+    <description><![CDATA[El Senamhi incluyó a Huánuco en avisos de nivel rojo por lluvias del 15 al 17 y por aumento de temperatura del 15 al 18 de diciembre. Indeci pidió a gobiernos locales revisar rutas de evacuación y sistemas de alerta temprana.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[aviso rojo]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <category><![CDATA[Indeci]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b35095cf7711.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b35095cf7711.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b35095cf7711.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Sporting Cristal cumple 71 años: la alianza en el Rímac que lo fundó en 1955</title>
+    <link>https://ahora.com.pe/deportes/sporting-cristal-71-anos-fundacion-rimac</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sporting-cristal-71-anos-fundacion-rimac</guid>
+    <pubDate>Sun, 13 Dec 2026 12:50:07 GMT</pubDate>
+    <description><![CDATA[Sporting Cristal conmemora 71 años de su fundación, surgida el 13 de diciembre de 1955 de la alianza entre Sporting Tabaco y Backus &amp; Johnston en el Rímac.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Sporting Tabaco]]></category>
+    <category><![CDATA[Backus & Johnston]]></category>
+    <category><![CDATA[Rímac]]></category>
+    <category><![CDATA[aniversario]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/00ace6cebaa5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/00ace6cebaa5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/00ace6cebaa5.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Radar peruano en Huarochirí vigila lluvias que activan huaicos en Lima</title>
+    <link>https://ahora.com.pe/regional/radar-peruano-huarochiri-huaicos-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/radar-peruano-huarochiri-huaicos-lima</guid>
+    <pubDate>Sun, 13 Dec 2026 12:50:06 GMT</pubDate>
+    <description><![CDATA[El Instituto Geofísico del Perú presentó un radar meteorológico construido íntegramente en el país, instalado en Suchen (Huarochirí), que vigila lluvias sobre las cuencas del Chillón, Rímac y Lurín para anticipar huaicos e inundaciones en Lima.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[radar meteorológico]]></category>
+    <category><![CDATA[IGP]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <category><![CDATA[cuenca del Rímac]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0e53c9e7b30d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0e53c9e7b30d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0e53c9e7b30d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Francis Bravo: &quot;Si tenemos que morir, moriremos nadando&quot; ante el Barça</title>
+    <link>https://ahora.com.pe/deportes/francis-bravo-moriremos-nadando-ante-barca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/francis-bravo-moriremos-nadando-ante-barca</guid>
+    <pubDate>Sun, 13 Dec 2026 12:20:06 GMT</pubDate>
+    <description><![CDATA[Francis Bravo, entrenador interino del Málaga, afirmó en rueda de prensa que el partido ante el Barcelona es &quot;el debut soñado&quot; y que su equipo morirá &quot;nadando&quot; si es necesario.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Francis Bravo]]></category>
+    <category><![CDATA[Málaga]]></category>
+    <category><![CDATA[Barcelona]]></category>
+    <category><![CDATA[LaLiga EA Sports]]></category>
+    <category><![CDATA[La Rosaleda]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/054ed5c559fe.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/054ed5c559fe.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/054ed5c559fe.webp"/>
+    <media:description type="plain"><![CDATA[El técnico del <b>Málaga</b>, <b>Francis Bravo</b>, ha afirmado sobre el encuentro de este sábado de la decimosexta jornada de LaLiga EA Sports ante el <b>Barcelona</b>, que "en condiciones normales es el debut soñado" porque "es en tu campo y ante uno de los mejores equipos del mundo". — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Audios de &apos;Pedro Mo&apos; revelan plan de atentados contra comandos de Chavín de Huántar</title>
+    <link>https://ahora.com.pe/policiales/audios-pedro-mo-atentados-chavin-huantar</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/audios-pedro-mo-atentados-chavin-huantar</guid>
+    <pubDate>Sun, 13 Dec 2026 11:50:06 GMT</pubDate>
+    <description><![CDATA[Audiencias judiciales evalúan audios de &apos;Pedro Mo&apos; sobre presuntos ataques a comandos de Chavín de Huántar y coordinaciones para infiltrar cargos públicos. La Fiscalía investiga a Mosqueira y Tapullima por presunta afiliación terrorista al MRTA.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Pedro Mo]]></category>
+    <category><![CDATA[MRTA]]></category>
+    <category><![CDATA[Chavín de Huántar]]></category>
+    <category><![CDATA[prisión preventiva]]></category>
+    <category><![CDATA[Jacqueline Tapullima]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8d54f14edbac.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8d54f14edbac.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8d54f14edbac.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Lluvias inundan calles de Cerro de Pasco y dañan el Hospital II de EsSalud</title>
+    <link>https://ahora.com.pe/policiales/lluvias-cerro-de-pasco-hospital-essalud-inundado</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/lluvias-cerro-de-pasco-hospital-essalud-inundado</guid>
+    <pubDate>Sun, 13 Dec 2026 11:20:07 GMT</pubDate>
+    <description><![CDATA[Las lluvias del viernes 11 de diciembre inundaron calles de Cerro de Pasco y afectaron el Hospital II de EsSalud, donde el agua llegó al sótano y colapsó parte del cerco perimétrico. El COER Pasco reportó 11 viviendas inundadas y EsSalud activó medidas de contingencia.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Cerro de Pasco]]></category>
+    <category><![CDATA[Hospital II de EsSalud]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <category><![CDATA[inundaciones]]></category>
+    <category><![CDATA[COER Pasco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/00592d79b4a2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/00592d79b4a2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/00592d79b4a2.jpg"/>
+    <media:description type="plain"><![CDATA[Personas atraviesan calles inundadas en Buenos Aires, Argentina, después de fuertes lluvias. — Foto: Juan Moccagatta (pexels-free)]]></media:description>
+  </item>
+  <item>
+    <title>La UE planea un carnet de conducir único y digital para 2028</title>
+    <link>https://ahora.com.pe/mundo/ue-carnet-conducir-unico-digital-2028</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/ue-carnet-conducir-unico-digital-2028</guid>
+    <pubDate>Sun, 13 Dec 2026 11:20:06 GMT</pubDate>
+    <description><![CDATA[La Comisión Europea trabaja en una reforma de la Directiva del permiso de conducción para crear un carnet único y digital, con reconocimiento automático de sanciones graves y criterios comunes de renovación, con 2028 como plazo para su incorporación por los Estados miembros.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[carnet de conducir]]></category>
+    <category><![CDATA[Unión Europea]]></category>
+    <category><![CDATA[Comisión Europea]]></category>
+    <category><![CDATA[Ursula von der Leyen]]></category>
+    <category><![CDATA[Directiva europea]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8ddd1157b881.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8ddd1157b881.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8ddd1157b881.jpg"/>
+    <media:description type="plain"><![CDATA[<b>En España hay más de 27 millones de personas con carnet de conducir</b>, y en el conjunto de la Unión Europea la cifra supera los <b>250 millones </b>de conductores. Aunque todos circulan por las mismas carreteras europeas y comparten normas básicas de tráfico,<b> cada país gestiona el permiso de — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Mr. Peet: &quot;Lo que haría especial este título es que se lo ganas al rival de toda tu vida&quot;</title>
+    <link>https://ahora.com.pe/deportes/mr-peet-alianza-lima-titulo-ante-universitario</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/mr-peet-alianza-lima-titulo-ante-universitario</guid>
+    <pubDate>Sun, 13 Dec 2026 11:10:07 GMT</pubDate>
+    <description><![CDATA[En la previa de la final de vuelta en Matute, Mr. Peet argumentó que Alianza Lima fue más regular que Universitario y destacó el proyecto de Pablo Guede y el gol de Paolo Guerrero en el Monumental.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Mr. Peet]]></category>
+    <category><![CDATA[final Liga 1]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/51a092d6ed39.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/51a092d6ed39.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/51a092d6ed39.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Universitario es campeón del Futsal Pro 2026 por fallo disciplinario ante Panta Walon</title>
+    <link>https://ahora.com.pe/deportes/universitario-campeon-futsal-pro-2026-fallo-disciplinario</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-campeon-futsal-pro-2026-fallo-disciplinario</guid>
+    <pubDate>Sun, 13 Dec 2026 10:40:06 GMT</pubDate>
+    <description><![CDATA[Universitario fue declarado campeón del Futsal Pro 2026 con un 5-0 por resolución disciplinaria tras la final suspendida ante Panta Walon y jugará la Copa Libertadores de Futsal 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Futsal Pro 2026]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Panta Walon]]></category>
+    <category><![CDATA[Marcelo Parra]]></category>
+    <category><![CDATA[Copa Libertadores de Futsal 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e61484bbfb5d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e61484bbfb5d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e61484bbfb5d.jpg"/>
+    <media:description type="plain"><![CDATA[Los cremas aseguraron su clasificación a la Copa Libertadores de Futsal 2027 luego de que la resolución disciplinaria estableciera un marcador de 5-0 a su favor. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima y Universitario definen el título de la Liga 1 2026 en Matute</title>
+    <link>https://ahora.com.pe/deportes/alianza-universitario-final-liga-1-matute</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-universitario-final-liga-1-matute</guid>
+    <pubDate>Sun, 13 Dec 2026 09:30:09 GMT</pubDate>
+    <description><![CDATA[Alianza Lima recibe a Universitario este domingo en Matute por la final de vuelta de la Liga 1 2026, con ventaja de 1-0 para los locales y tres bajas confirmadas en la U.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[final Liga 1 2026]]></category>
+    <category><![CDATA[Matute]]></category>
+    <category><![CDATA[clásico peruano]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f2138814a14e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f2138814a14e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f2138814a14e.jpg"/>
+    <media:description type="plain"><![CDATA[Alianza y Universitario se miden este domingo por el título nacional de la temporada 2026. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>La &apos;U&apos; busca el tetra en Matute sin Valera ni Lapadula: las claves de la remontada</title>
+    <link>https://ahora.com.pe/deportes/universitario-remontada-matute-sin-valera-lapadula</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-remontada-matute-sin-valera-lapadula</guid>
+    <pubDate>Sun, 13 Dec 2026 07:50:05 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes necesita remontar el 1-0 ante Alianza Lima en Matute para lograr el tetracampeonato, pero afronta la definición sin Alex Valera, expulsado, ni Gianluca Lapadula, lesionado.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[tetracampeonato]]></category>
+    <category><![CDATA[Matute]]></category>
+    <category><![CDATA[Alex Valera]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6985e6f18e12.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6985e6f18e12.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6985e6f18e12.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Andrea Ampuero se descompensó por golpe de calor en el Polideportivo de Villa El Salvador</title>
+    <link>https://ahora.com.pe/deportes/andrea-ampuero-descompenso-calor-polideportivo-villa-el-salvador</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/andrea-ampuero-descompenso-calor-polideportivo-villa-el-salvador</guid>
+    <pubDate>Sun, 13 Dec 2026 06:10:07 GMT</pubDate>
+    <description><![CDATA[Andrea Ampuero se descompensó por el calor en el Polideportivo Lucha Fuentes durante el partido entre Atlético Atenea y Deportivo Soan. Es el segundo caso de la temporada en un recinto sin aire acondicionado.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Andrea Ampuero]]></category>
+    <category><![CDATA[Liga Peruana de Vóley]]></category>
+    <category><![CDATA[Polideportivo Lucha Fuentes]]></category>
+    <category><![CDATA[golpe de calor]]></category>
+    <category><![CDATA[Atlético Atenea]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fe083db80256.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fe083db80256.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fe083db80256.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Raphinha amplía su ventaja en el Pichichi con un penal sin fallo en La Rosaleda</title>
+    <link>https://ahora.com.pe/deportes/raphinha-pichichi-penal-malaga</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/raphinha-pichichi-penal-malaga</guid>
+    <pubDate>Sun, 13 Dec 2026 05:50:06 GMT</pubDate>
+    <description><![CDATA[Raphinha convirtió un penal en el 0-3 del Barcelona ante el Málaga y llegó a 22 goles en LaLiga, ampliando su ventaja en el Pichichi.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Raphinha]]></category>
+    <category><![CDATA[Pichichi]]></category>
+    <category><![CDATA[Barcelona]]></category>
+    <category><![CDATA[Málaga]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2cde755655b1.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2cde755655b1.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2cde755655b1.webp"/>
+    <media:description type="plain"><![CDATA[<b>Raphinha </b>(29 años) no faltó a su cita con el gol en La Rosaleda. El brasileño marcó el 0-3 desde el punto de penalti contra el <b>Málaga </b>y sumó su tanto 22 en LaLiga, unas cifras de lujo tras las primeras 17 jornadas del campeonato y que amplían su ventaja en el <b>Pichichi</b>.&nbsp; — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>FF.AA. y PNP interdicen minería ilegal en Madre de Dios con daño de S/ 9.5 millones</title>
+    <link>https://ahora.com.pe/policiales/interdiccion-mineria-ilegal-madre-de-dios-ffaa-pnp</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/interdiccion-mineria-ilegal-madre-de-dios-ffaa-pnp</guid>
+    <pubDate>Sun, 13 Dec 2026 04:20:07 GMT</pubDate>
+    <description><![CDATA[El Comando Conjunto de las Fuerzas Armadas y la Policía Nacional ejecutaron un operativo helitransportado contra la minería ilegal en Madre de Dios, con una afectación económica valorizada en S/ 9 540 770. Se intervinieron 15 balsas dragas, 16 campamentos y más de mil galones de diésel.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[Madre de Dios]]></category>
+    <category><![CDATA[interdicción]]></category>
+    <category><![CDATA[Fuerzas Armadas]]></category>
+    <category><![CDATA[Inambari]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/40640f30c735.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/40640f30c735.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/40640f30c735.webp"/>
+    <media:description type="plain"><![CDATA[En el marco de las acciones que desarrolla el sector Defensa contra las economías ilícitas, el Comando Conjunto de las Fuerzas Armadas, mediante el Comando Operacional del Sur, a través de la 2.ª Brigada de Selva de Protección de la Amazonía, ejecutó junto a la Policía Nacional del Perú; acciones mi — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima vuelve a la Liga Peruana de vóley el domingo 20 ante Olva Latino</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-vuelve-liga-voley-20-diciembre-olva-latino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-vuelve-liga-voley-20-diciembre-olva-latino</guid>
+    <pubDate>Sun, 13 Dec 2026 04:10:05 GMT</pubDate>
+    <description><![CDATA[Alianza Lima regresó al Perú tras el Mundial de Clubes de vóley 2026 y volverá a la Liga Peruana el domingo 20 de diciembre ante Olva Latino por la fecha 11, con transmisión de Latina TV.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Liga Peruana de vóley]]></category>
+    <category><![CDATA[Olva Latino]]></category>
+    <category><![CDATA[Mundial de Clubes de vóley]]></category>
+    <category><![CDATA[fecha 11]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9b9e7b7dc9ed.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9b9e7b7dc9ed.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9b9e7b7dc9ed.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Barcelona goleó 6-0 al Málaga en La Rosaleda por la jornada 16 de LaLiga</title>
+    <link>https://ahora.com.pe/deportes/barcelona-goleo-malaga-laliga-jornada-16</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/barcelona-goleo-malaga-laliga-jornada-16</guid>
+    <pubDate>Sun, 13 Dec 2026 02:50:05 GMT</pubDate>
+    <description><![CDATA[Barcelona goleó 6-0 al Málaga en La Rosaleda por la fecha 16 de LaLiga EA Sports 2026-27, con doblete de Fermín López, gol de penal de Raphinha y tres tantos en el complemento.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Barcelona]]></category>
+    <category><![CDATA[Málaga]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <category><![CDATA[Fermín López]]></category>
+    <category><![CDATA[Raphinha]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c99bb8124b1a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c99bb8124b1a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c99bb8124b1a.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Huánuco será incluido en decreto de emergencia por dengue, anuncia Diresa</title>
+    <link>https://ahora.com.pe/regional/huanuco-emergencia-dengue-decreto-diresa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huanuco-emergencia-dengue-decreto-diresa</guid>
+    <pubDate>Sun, 13 Dec 2026 02:50:05 GMT</pubDate>
+    <description><![CDATA[Huánuco será incluido en el próximo Decreto Supremo de emergencia por dengue, con más de 8 millones de soles para la Diresa en 2027. El director regional de Salud afirmó que la etapa crítica fue controlada y que el Hospital de Tingo María tiene camas disponibles.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[dengue Huánuco]]></category>
+    <category><![CDATA[estado de emergencia]]></category>
+    <category><![CDATA[Diresa]]></category>
+    <category><![CDATA[Luis Macha Aiquipa]]></category>
+    <category><![CDATA[Hospital de Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fc0e52078df3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fc0e52078df3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fc0e52078df3.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Suspenden la 4ta fecha de la Segunda División de Huancayo por falta de escenario</title>
+    <link>https://ahora.com.pe/deportes/suspenden-cuarta-fecha-segunda-division-huancayo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/suspenden-cuarta-fecha-segunda-division-huancayo</guid>
+    <pubDate>Sun, 13 Dec 2026 01:20:06 GMT</pubDate>
+    <description><![CDATA[La Liga Distrital de Fútbol de Huancayo suspendió la cuarta fecha de la Segunda División por falta de escenario y el alto costo de alquiler del estadio Patarcocha de Pilcomayo.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Segunda División Huancayo]]></category>
+    <category><![CDATA[Liga Distrital de Fútbol]]></category>
+    <category><![CDATA[estadio Patarcocha]]></category>
+    <category><![CDATA[suspensión de fecha]]></category>
+    <category><![CDATA[fútbol de Huancayo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ab4f01825e98.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ab4f01825e98.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ab4f01825e98.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Fallece el comandante FAP Enzo Espinoza, único sobreviviente del accidente de helicóptero en el Vraem</title>
+    <link>https://ahora.com.pe/policiales/fallece-comandante-fap-enzo-espinoza-sobreviviente-vraem</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/fallece-comandante-fap-enzo-espinoza-sobreviviente-vraem</guid>
+    <pubDate>Sun, 13 Dec 2026 00:20:05 GMT</pubDate>
+    <description><![CDATA[El comandante FAP Enzo Espinoza Roque, único sobreviviente del accidente de un helicóptero MI-17 en el Vraem, falleció este sábado 12 de diciembre tras dos semanas hospitalizado. Con su muerte suman nueve los militares fallecidos en el siniestro.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Enzo Espinoza Roque]]></category>
+    <category><![CDATA[accidente helicóptero Vraem]]></category>
+    <category><![CDATA[Fuerza Aérea del Perú]]></category>
+    <category><![CDATA[Sanabamba]]></category>
+    <category><![CDATA[Canayre]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f0f054f60f10.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f0f054f60f10.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f0f054f60f10.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Rogers y Palmer marcan y simulan estar esposados en el 3-3 del Chelsea con el City</title>
+    <link>https://ahora.com.pe/deportes/rogers-palmer-esposados-empate-chelsea-city</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/rogers-palmer-esposados-empate-chelsea-city</guid>
+    <pubDate>Sat, 12 Dec 2026 23:10:06 GMT</pubDate>
+    <description><![CDATA[Morgan Rogers y Cole Palmer marcaron en el empate 3-3 entre Manchester City y Chelsea y celebraron sus goles simulando estar esposados, en alusión al escándalo del hotel que protagonizaron esta semana.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Chelsea]]></category>
+    <category><![CDATA[Manchester City]]></category>
+    <category><![CDATA[Morgan Rogers]]></category>
+    <category><![CDATA[Cole Palmer]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b75d7024d635.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b75d7024d635.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b75d7024d635.webp"/>
+    <media:description type="plain"><![CDATA[Protagonistas a lo largo de la semana tras el escándalo que destapó el diario 'The Sun', que publicó que los jugadores del Chelsea <b>Morgan Rogers y Cole Palmer</b><a href="https://www.mundodeportivo.com/futbol/premier-league/20261209/1004260827/escandalo-chelsea-cole-palmer-morgan-rogers-desalojad — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Huánuco: el Senamhi prevé lluvia moderada este sábado</title>
+    <link>https://ahora.com.pe/regional/huanuco-el-senamhi-preve-lluvia-moderada-este-sabado</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huanuco-el-senamhi-preve-lluvia-moderada-este-sabado</guid>
+    <pubDate>Sat, 12 Dec 2026 22:43:40 GMT</pubDate>
+    <description><![CDATA[El pronóstico oficial da 28 °C de máxima, y dos aplicaciones ponen la lluvia en la ciudad desde la primera hora de la tarde]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <category><![CDATA[pronóstico del tiempo]]></category>
+    <category><![CDATA[Amarilis]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/03/481c08014098.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/03/481c08014098.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/03/481c08014098.jpg"/>
+    <media:title type="plain"><![CDATA[h -, según Senamhi-lluvias.jpg]]></media:title>
+  </item>
+  <item>
+    <title>Anthony Joshua venció a Tyson Fury y es campeón mundial AMB de peso pesado</title>
+    <link>https://ahora.com.pe/deportes/anthony-joshua-vencio-tyson-fury-campeon-amb-peso-pesado</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/anthony-joshua-vencio-tyson-fury-campeon-amb-peso-pesado</guid>
+    <pubDate>Sat, 12 Dec 2026 22:00:10 GMT</pubDate>
+    <description><![CDATA[Anthony Joshua derrotó a Tyson Fury por decisión mayoritaria (116-112, 116-112 y 114-114) y conquistó el título mundial de peso pesado de la AMB en Cardiff. El combate fue criticado por su escasa acción y terminó con Joshua hospitalizado por una presunta fractura de mandíbula.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Anthony Joshua]]></category>
+    <category><![CDATA[Tyson Fury]]></category>
+    <category><![CDATA[título AMB]]></category>
+    <category><![CDATA[peso pesado]]></category>
+    <category><![CDATA[boxeo británico]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/44dcdebc8e83.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/44dcdebc8e83.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/44dcdebc8e83.jpg"/>
+    <media:description type="plain"><![CDATA[Anthony Joshua se impuso a Tyson Fury en un esperado combate entre púgiles británicos por el título mundial de los pesos pesados de la Asociación Mundial de Boxeo (AMB). — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Bivol venció por decisión unánime a Smith y retuvo los títulos semipesados</title>
+    <link>https://ahora.com.pe/deportes/bivol-vence-smith-retiene-titulos-semipesados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/bivol-vence-smith-retiene-titulos-semipesados</guid>
+    <pubDate>Sat, 12 Dec 2026 21:30:09 GMT</pubDate>
+    <description><![CDATA[Dmitry Bivol derrotó por decisión unánime a Callum Smith en Ekaterimburgo y retuvo los títulos mundiales semipesados de la AMB, OMB y FIB.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Dmitry Bivol]]></category>
+    <category><![CDATA[Callum Smith]]></category>
+    <category><![CDATA[boxeo]]></category>
+    <category><![CDATA[peso semipesado]]></category>
+    <category><![CDATA[UMMC Arena]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f09ea5dd54f2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f09ea5dd54f2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f09ea5dd54f2.jpg"/>
+    <media:description type="plain"><![CDATA[La pelea Dmitry Bivol vs. Callum Smith se pudo ver gracias a DAZN. — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Senado aprueba prórroga de estados de emergencia en Lima, Callao y otras cinco regiones</title>
+    <link>https://ahora.com.pe/politica/senado-prorroga-estados-emergencia-lima-callao-regiones</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/senado-prorroga-estados-emergencia-lima-callao-regiones</guid>
+    <pubDate>Sat, 12 Dec 2026 21:20:06 GMT</pubDate>
+    <description><![CDATA[El Senado aprobó este sábado 12 de diciembre la prórroga de estados de emergencia en Lima Metropolitana, el Callao y zonas de Piura, Madre de Dios, Cajamarca, Junín, Cusco y Ayacucho, mediante cinco decretos supremos con vigencias entre el 26 de diciembre de 2026 y el 3 de enero de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[estado de emergencia]]></category>
+    <category><![CDATA[Senado]]></category>
+    <category><![CDATA[Lima y Callao]]></category>
+    <category><![CDATA[prórroga]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d8c63659433b.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d8c63659433b.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d8c63659433b.webp"/>
+    <media:description type="plain"><![CDATA[El pleno del Senado de la República aprobó las prórrogas del plazo de estado de emergencia solicitadas por la Presidencia de la República, dictados en Lima y el Callao, y en zonas de Madre de Dios, Junín, Cusco, Ayacucho y Piura. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Mujeres asháninkas del Ene llevan su agenda de 10 demandas a congreso en Pangoa</title>
+    <link>https://ahora.com.pe/politica/mujeres-ashaninkas-ene-congreso-pangoa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/mujeres-ashaninkas-ene-congreso-pangoa</guid>
+    <pubDate>Sat, 12 Dec 2026 20:50:05 GMT</pubDate>
+    <description><![CDATA[El III Congreso de Acción Mujer Asháninka del Ene (AMA ENE) reunió a más de 200 mujeres de 45 comunidades de la cuenca del río Ene en Potsoteni, Pangoa (Satipo), para presentar su agenda de 10 demandas y buscar compromisos de las autoridades.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[mujeres asháninkas]]></category>
+    <category><![CDATA[AMA ENE]]></category>
+    <category><![CDATA[cuenca del río Ene]]></category>
+    <category><![CDATA[Pangoa]]></category>
+    <category><![CDATA[Satipo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a1d7eda09e0d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a1d7eda09e0d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a1d7eda09e0d.jpg"/>
+    <media:description type="plain"><![CDATA[Indigenous Woman — Foto: Hamner_Fotos (openverse-by)]]></media:description>
+  </item>
+  <item>
+    <title>Manchester City remonta al Chelsea 2-1 con gol de Ndiaye y Haaland marca</title>
+    <link>https://ahora.com.pe/deportes/manchester-city-2-1-chelsea-haaland-ndiaye-premier</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/manchester-city-2-1-chelsea-haaland-ndiaye-premier</guid>
+    <pubDate>Sat, 12 Dec 2026 19:50:05 GMT</pubDate>
+    <description><![CDATA[Manchester City venció 2-1 al Chelsea en la jornada 15 de la Premier League, con goles de Erling Haaland e Iliman Ndiaye tras el tanto inicial de Levi Colwill.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Manchester City]]></category>
+    <category><![CDATA[Chelsea]]></category>
+    <category><![CDATA[Erling Haaland]]></category>
+    <category><![CDATA[Iliman Ndiaye]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d392d826146f.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d392d826146f.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d392d826146f.webp"/>
+    <media:description type="plain"><![CDATA[Buenas tardes y bienvenidos a la narración, en directo, del partido de fútbol de la Premier League que enfrenta al Manchester City contra el Chelsea correspondiente a Jornada 15. Desde Mundo Deportivo, te ofrecemos toda la cobertura minuto a minuto, la previa, las alineaciones, las mejores jugadas y — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos en Motupe destruyen puentes y aíslan al caserío El Zapote</title>
+    <link>https://ahora.com.pe/policiales/huaicos-motupe-el-zapote-puentes-danados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/huaicos-motupe-el-zapote-puentes-danados</guid>
+    <pubDate>Sat, 12 Dec 2026 18:50:06 GMT</pubDate>
+    <description><![CDATA[Huaicos y lluvias en el distrito de Motupe, Lambayeque, afectaron viviendas, comercios y puentes del caserío El Zapote. Una adulta mayor fue evacuada y se entregaron 70 desayunos a los damnificados.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Motupe]]></category>
+    <category><![CDATA[El Zapote]]></category>
+    <category><![CDATA[Lambayeque]]></category>
+    <category><![CDATA[puentes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bd645de4a445.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bd645de4a445.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bd645de4a445.webp"/>
+    <media:description type="plain"><![CDATA[El caserío El Zapote, en el distrito de Motupe, enfrenta una situación de emergencia tras la activación de quebradas y la caida de huaicos que afectaron a viviendas, establecimientos comerciales y destruyeron parcialmente puentes, poniendo en riesgo la conexión de decenas de familias con la ciudad. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Arturo Vidal no descarta llegar a Alianza Lima en 2027: &quot;El futuro nadie lo sabe&quot;</title>
+    <link>https://ahora.com.pe/deportes/arturo-vidal-alianza-lima-futuro-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/arturo-vidal-alianza-lima-futuro-2027</guid>
+    <pubDate>Sat, 12 Dec 2026 18:40:05 GMT</pubDate>
+    <description><![CDATA[Arturo Vidal dejó abierta la posibilidad de jugar en Alianza Lima en 2027 durante una transmisión en TikTok y envió un mensaje al equipo de Pablo Guede de cara a la final de la Liga 1 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Arturo Vidal]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <category><![CDATA[Colo Colo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2f4e84fe7a6e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2f4e84fe7a6e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2f4e84fe7a6e.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Defensoría del Pueblo pide reforzar fiscalización tras incendio en Mesa Redonda</title>
+    <link>https://ahora.com.pe/nacional/defensoria-fiscalizacion-incendio-mesa-redonda</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/defensoria-fiscalizacion-incendio-mesa-redonda</guid>
+    <pubDate>Sat, 12 Dec 2026 17:30:09 GMT</pubDate>
+    <description><![CDATA[La Defensoría del Pueblo exhortó a la Municipalidad Metropolitana de Lima a intensificar la fiscalización y prevención de riesgos tras el incendio registrado la noche del viernes 11 de diciembre en las inmediaciones de Mesa Redonda, en el Cercado de Lima.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Mesa Redonda]]></category>
+    <category><![CDATA[incendio]]></category>
+    <category><![CDATA[Defensoría del Pueblo]]></category>
+    <category><![CDATA[Municipalidad Metropolitana de Lima]]></category>
+    <category><![CDATA[fiscalización]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0ed6fa12d425.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0ed6fa12d425.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0ed6fa12d425.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>CONAR revela audios del VAR por penal anulado a Universitario ante Alianza</title>
+    <link>https://ahora.com.pe/deportes/audios-var-penal-anulado-universitario-alianza-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/audios-var-penal-anulado-universitario-alianza-lima</guid>
+    <pubDate>Sat, 12 Dec 2026 17:00:10 GMT</pubDate>
+    <description><![CDATA[La CONAR difundió los audios del VAR de la revisión que derivó en la anulación de un penal a Universitario ante Alianza Lima en la primera final de la Liga 1 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[VAR]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[CONAR]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f7fe2b5ac6c5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f7fe2b5ac6c5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f7fe2b5ac6c5.jpg"/>
+    <media:description type="plain"><![CDATA[Se conocieron los diálogos de los árbitros durante la revisión del polémico penal anulado a Universitario en los últimos minutos del encuentro contra Alianza Lima. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Cádiz 2-0 Sabadell: Antoñito Cordero sella la victoria en Nuevo Mirandilla</title>
+    <link>https://ahora.com.pe/deportes/cadiz-2-0-sabadell-jornada-18-laliga-hypermotion</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/cadiz-2-0-sabadell-jornada-18-laliga-hypermotion</guid>
+    <pubDate>Sat, 12 Dec 2026 16:30:08 GMT</pubDate>
+    <description><![CDATA[El Cádiz venció 2-0 al Sabadell en Nuevo Mirandilla con goles de Ibon Sánchez y Antoñito Cordero, en un partido de la jornada 18 de LaLiga Hypermotion.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Cádiz]]></category>
+    <category><![CDATA[Sabadell]]></category>
+    <category><![CDATA[LaLiga Hypermotion]]></category>
+    <category><![CDATA[Antoñito Cordero]]></category>
+    <category><![CDATA[Ibon Sánchez]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8d0768e09415.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8d0768e09415.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8d0768e09415.webp"/>
+    <media:description type="plain"><![CDATA[Buenas tardes y bienvenidos a la narración, en directo, del partido de fútbol de la LaLiga Hypermotion que enfrenta al Cádiz contra el Sabadell correspondiente a Jornada 18. Desde Mundo Deportivo, te ofrecemos toda la cobertura minuto a minuto, la previa, las alineaciones, las mejores jugadas y gole — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Minería ilegal se consolida en nueve regiones amazónicas, incluida Huánuco</title>
+    <link>https://ahora.com.pe/regional/mineria-ilegal-nueve-regiones-amazonicas-huanuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/mineria-ilegal-nueve-regiones-amazonicas-huanuco</guid>
+    <pubDate>Sat, 12 Dec 2026 15:50:05 GMT</pubDate>
+    <description><![CDATA[La minería ilegal del oro se consolidó en nueve regiones amazónicas del Perú, entre ellas Huánuco, según un monitoreo satelital de Conservación Amazónica-ACCA. El informe reporta 152.897 hectáreas deforestadas y unos 2.300 dragas en cinco regiones entre 2017 y 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[deforestación]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Amazonía]]></category>
+    <category><![CDATA[Conservación Amazónica-ACCA]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/437bfb357d7f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/437bfb357d7f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/437bfb357d7f.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Un doctorando halla con Claude un candidato a planeta enano en cinco horas</title>
+    <link>https://ahora.com.pe/tecnologia/claude-candidato-planeta-enano-tess-tno-2</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/claude-candidato-planeta-enano-tess-tno-2</guid>
+    <pubDate>Sat, 12 Dec 2026 15:20:06 GMT</pubDate>
+    <description><![CDATA[Un doctorando de la Universidad de Toronto utilizó Claude para analizar imágenes de telescopios y encontró un candidato a planeta enano, el TESS TNO-2, en cinco horas. El hallazgo fue paralelo a un artículo del MIT y derivó en una colaboración con autoría compartida.]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[Claude]]></category>
+    <category><![CDATA[planeta enano]]></category>
+    <category><![CDATA[TESS TNO-2]]></category>
+    <category><![CDATA[inteligencia artificial]]></category>
+    <category><![CDATA[astronomía]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/16f57ea2a381.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/16f57ea2a381.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/16f57ea2a381.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Napoli y Milan se miden en el Maradona por la fecha 15 de la Serie A</title>
+    <link>https://ahora.com.pe/deportes/napoli-milan-fecha-15-serie-a</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/napoli-milan-fecha-15-serie-a</guid>
+    <pubDate>Sat, 12 Dec 2026 15:20:05 GMT</pubDate>
+    <description><![CDATA[Napoli y Milan se enfrentan este domingo en el estadio Diego Armando Maradona por la fecha 15 de la Serie A, con el Milan cuarto y el Napoli noveno en la tabla.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Napoli]]></category>
+    <category><![CDATA[Milan]]></category>
+    <category><![CDATA[Serie A]]></category>
+    <category><![CDATA[fecha 15]]></category>
+    <category><![CDATA[Diego Armando Maradona]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7c4f1fa4f383.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7c4f1fa4f383.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7c4f1fa4f383.jpg"/>
+    <media:description type="plain"><![CDATA[Te contamos la previa del duelo Napoli vs Milan, que se enfrentarán en el estadio Diego Armando Maradona mañana a las 14:45 horas. Matteo Marcenaro será el árbitro del partido. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Lumumba Vea, el hincha más viral de la Copa África, sufre agresión en Kinshasa</title>
+    <link>https://ahora.com.pe/deportes/lumumba-vea-agresion-kinshasa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/lumumba-vea-agresion-kinshasa</guid>
+    <pubDate>Sat, 12 Dec 2026 14:50:04 GMT</pubDate>
+    <description><![CDATA[Michel Kuka Mboladinga, conocido como &apos;Lumumba Vea&apos;, sufrió una agresión en Kinshasa presuntamente a manos de seguidores del AS Vita Club; fue llevado a un centro médico y se desconoce el alcance de las lesiones.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Lumumba Vea]]></category>
+    <category><![CDATA[Michel Kuka Mboladinga]]></category>
+    <category><![CDATA[Copa África]]></category>
+    <category><![CDATA[AS Vita Club]]></category>
+    <category><![CDATA[Kinshasa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e183878c8536.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e183878c8536.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e183878c8536.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Francisco Arancibia y Sporting Cristal avanzan para cerrar su fichaje</title>
+    <link>https://ahora.com.pe/deportes/arancibia-sporting-cristal-acuerdo-fichaje</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/arancibia-sporting-cristal-acuerdo-fichaje</guid>
+    <pubDate>Sat, 12 Dec 2026 06:10:05 GMT</pubDate>
+    <description><![CDATA[Francisco Arancibia llegó a un acuerdo de palabra con Sporting Cristal y se espera que firme en los próximos días para sumarse al plantel 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Francisco Arancibia]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Deportivo Garcilaso]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[fichaje 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8993b867236e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8993b867236e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8993b867236e.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Gabriel Costa: &quot;Hincho un poquito más&quot; por Universitario pese a su paso por Alianza Lima</title>
+    <link>https://ahora.com.pe/deportes/gabriel-costa-universitario-alianza-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/gabriel-costa-universitario-alianza-lima</guid>
+    <pubDate>Fri, 11 Dec 2026 23:00:13 GMT</pubDate>
+    <description><![CDATA[Gabriel Costa contó que fue invitado por Universitario a la final de ida ante Alianza Lima y admitió que su vínculo con amigos del club lo lleva a hinchar por los cremas.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Gabriel Costa]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7c942e2e8863.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7c942e2e8863.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7c942e2e8863.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Arsenal vs Bournemouth: pronósticos ven valor en el empate</title>
+    <link>https://ahora.com.pe/deportes/arsenal-vs-bournemouth-pronosticos-emirates</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/arsenal-vs-bournemouth-pronosticos-emirates</guid>
+    <pubDate>Fri, 11 Dec 2026 22:30:10 GMT</pubDate>
+    <description><![CDATA[Arsenal y Bournemouth se enfrentan este domingo 13 en el Emirates por la jornada 15 de la Premier League, con pronósticos que favorecen el empate y el mercado de ambos equipos anotan.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Arsenal]]></category>
+    <category><![CDATA[Bournemouth]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[pronósticos]]></category>
+    <category><![CDATA[Emirates Stadium]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1b387c9df1da.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1b387c9df1da.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1b387c9df1da.jpg"/>
+    <media:description type="plain"><![CDATA[Vista amplia de un Emirates Stadium vacío, hogar del Arsenal FC, en el Norte de Londres, Inglaterra. — Foto: Mario Spencer (pexels-free)]]></media:description>
+  </item>
+  </channel>
+</rss>
