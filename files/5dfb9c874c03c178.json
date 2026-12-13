@@ -1,7 +1,7 @@
 {
   "_embedded" : {
     "bundles" : [ {
-      "uuid" : "b29c53ac-031d-4991-8372-154f1da7574c",
+      "uuid" : "75c0958e-c977-490e-9551-dc6d2fdb7fad",
       "name" : "ORIGINAL",
       "handle" : null,
       "metadata" : {
@@ -16,36 +16,36 @@
       "type" : "bundle",
       "_links" : {
         "item" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/b29c53ac-031d-4991-8372-154f1da7574c/item"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/75c0958e-c977-490e-9551-dc6d2fdb7fad/item"
         },
         "bitstreams" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/b29c53ac-031d-4991-8372-154f1da7574c/bitstreams"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/75c0958e-c977-490e-9551-dc6d2fdb7fad/bitstreams"
         },
         "primaryBitstream" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/b29c53ac-031d-4991-8372-154f1da7574c/primaryBitstream"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/75c0958e-c977-490e-9551-dc6d2fdb7fad/primaryBitstream"
         },
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/b29c53ac-031d-4991-8372-154f1da7574c"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/75c0958e-c977-490e-9551-dc6d2fdb7fad"
         }
       },
       "_embedded" : {
         "bitstreams" : {
           "_embedded" : {
             "bitstreams" : [ {
-              "id" : "862294fd-4fde-49d9-9750-4f6efbcc7449",
-              "uuid" : "862294fd-4fde-49d9-9750-4f6efbcc7449",
-              "name" : "Informe Tecnico ENFEN Año 12 N°16 al 11 septiembre 2026.pdf",
+              "id" : "657a6a1d-8a6e-4abe-80b4-c6dfe520f126",
+              "uuid" : "657a6a1d-8a6e-4abe-80b4-c6dfe520f126",
+              "name" : "BSOBP_2026_N°49.pdf",
               "handle" : null,
               "metadata" : {
                 "dc.source" : [ {
-                  "value" : "Informe Tecnico ENFEN Año 12 N°16 al 11 septiembre 2026.pdf",
+                  "value" : "BSOBP_2026_N°49.pdf",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
                   "place" : 0
                 } ],
                 "dc.title" : [ {
-                  "value" : "Informe Tecnico ENFEN Año 12 N°16 al 11 septiembre 2026.pdf",
+                  "value" : "BSOBP_2026_N°49.pdf",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
@@ -53,28 +53,28 @@
                 } ]
               },
               "bundleName" : "ORIGINAL",
-              "sizeBytes" : 17186810,
+              "sizeBytes" : 4723362,
               "checkSum" : {
                 "checkSumAlgorithm" : "MD5",
-                "value" : "fae67371f8c70bd1e80f82dce44c4066"
+                "value" : "346b3ae14e732bec703e5e6c7d3250c7"
               },
               "sequenceId" : 1,
               "type" : "bitstream",
               "_links" : {
                 "content" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/862294fd-4fde-49d9-9750-4f6efbcc7449/content"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/657a6a1d-8a6e-4abe-80b4-c6dfe520f126/content"
                 },
                 "bundle" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/862294fd-4fde-49d9-9750-4f6efbcc7449/bundle"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/657a6a1d-8a6e-4abe-80b4-c6dfe520f126/bundle"
                 },
                 "format" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/862294fd-4fde-49d9-9750-4f6efbcc7449/format"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/657a6a1d-8a6e-4abe-80b4-c6dfe520f126/format"
                 },
                 "thumbnail" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/862294fd-4fde-49d9-9750-4f6efbcc7449/thumbnail"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/657a6a1d-8a6e-4abe-80b4-c6dfe520f126/thumbnail"
                 },
                 "self" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/862294fd-4fde-49d9-9750-4f6efbcc7449"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/657a6a1d-8a6e-4abe-80b4-c6dfe520f126"
                 }
               }
             } ]
@@ -87,13 +87,13 @@
           },
           "_links" : {
             "self" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/b29c53ac-031d-4991-8372-154f1da7574c/bitstreams"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/75c0958e-c977-490e-9551-dc6d2fdb7fad/bitstreams"
             }
           }
         }
       }
     }, {
-      "uuid" : "e1e4270e-bb5b-4d51-b7be-a69ba26d2a0f",
+      "uuid" : "d93ac59a-93c1-4880-acdf-ee04fe4f1ba0",
       "name" : "LICENSE",
       "handle" : null,
       "metadata" : {
@@ -108,24 +108,24 @@
       "type" : "bundle",
       "_links" : {
         "item" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/e1e4270e-bb5b-4d51-b7be-a69ba26d2a0f/item"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/d93ac59a-93c1-4880-acdf-ee04fe4f1ba0/item"
         },
         "bitstreams" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/e1e4270e-bb5b-4d51-b7be-a69ba26d2a0f/bitstreams"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/d93ac59a-93c1-4880-acdf-ee04fe4f1ba0/bitstreams"
         },
         "primaryBitstream" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/e1e4270e-bb5b-4d51-b7be-a69ba26d2a0f/primaryBitstream"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/d93ac59a-93c1-4880-acdf-ee04fe4f1ba0/primaryBitstream"
         },
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/e1e4270e-bb5b-4d51-b7be-a69ba26d2a0f"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/d93ac59a-93c1-4880-acdf-ee04fe4f1ba0"
         }
       },
       "_embedded" : {
         "bitstreams" : {
           "_embedded" : {
             "bitstreams" : [ {
-              "id" : "6fcdc993-c122-4c9d-9e76-ed96224cd0e9",
-              "uuid" : "6fcdc993-c122-4c9d-9e76-ed96224cd0e9",
+              "id" : "6c4c3b04-a18c-4fca-8901-df780d6c0829",
+              "uuid" : "6c4c3b04-a18c-4fca-8901-df780d6c0829",
               "name" : "license.txt",
               "handle" : null,
               "metadata" : {
@@ -144,7 +144,7 @@
                   "place" : 0
                 } ],
                 "dcterms.accessRights" : [ {
-                  "value" : "2026-09-28T14:58:12Z",
+                  "value" : "2026-12-11T18:34:50Z",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
@@ -161,19 +161,19 @@
               "type" : "bitstream",
               "_links" : {
                 "content" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/6fcdc993-c122-4c9d-9e76-ed96224cd0e9/content"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/6c4c3b04-a18c-4fca-8901-df780d6c0829/content"
                 },
                 "bundle" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/6fcdc993-c122-4c9d-9e76-ed96224cd0e9/bundle"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/6c4c3b04-a18c-4fca-8901-df780d6c0829/bundle"
                 },
                 "format" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/6fcdc993-c122-4c9d-9e76-ed96224cd0e9/format"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/6c4c3b04-a18c-4fca-8901-df780d6c0829/format"
                 },
                 "thumbnail" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/6fcdc993-c122-4c9d-9e76-ed96224cd0e9/thumbnail"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/6c4c3b04-a18c-4fca-8901-df780d6c0829/thumbnail"
                 },
                 "self" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/6fcdc993-c122-4c9d-9e76-ed96224cd0e9"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/6c4c3b04-a18c-4fca-8901-df780d6c0829"
                 }
               }
             } ]
@@ -186,13 +186,13 @@
           },
           "_links" : {
             "self" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/e1e4270e-bb5b-4d51-b7be-a69ba26d2a0f/bitstreams"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/d93ac59a-93c1-4880-acdf-ee04fe4f1ba0/bitstreams"
             }
           }
         }
       }
     }, {
-      "uuid" : "68ffa543-16c9-42eb-a32a-e3bde8eecf80",
+      "uuid" : "4d3e98ff-6622-418c-a3a8-051eaf840dad",
       "name" : "THUMBNAIL",
       "handle" : null,
       "metadata" : {
@@ -207,25 +207,25 @@
       "type" : "bundle",
       "_links" : {
         "item" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/68ffa543-16c9-42eb-a32a-e3bde8eecf80/item"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/4d3e98ff-6622-418c-a3a8-051eaf840dad/item"
         },
         "bitstreams" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/68ffa543-16c9-42eb-a32a-e3bde8eecf80/bitstreams"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/4d3e98ff-6622-418c-a3a8-051eaf840dad/bitstreams"
         },
         "primaryBitstream" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/68ffa543-16c9-42eb-a32a-e3bde8eecf80/primaryBitstream"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/4d3e98ff-6622-418c-a3a8-051eaf840dad/primaryBitstream"
         },
         "self" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/68ffa543-16c9-42eb-a32a-e3bde8eecf80"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/4d3e98ff-6622-418c-a3a8-051eaf840dad"
         }
       },
       "_embedded" : {
         "bitstreams" : {
           "_embedded" : {
             "bitstreams" : [ {
-              "id" : "10dd562d-aae9-4770-9229-5acf35c82ad1",
-              "uuid" : "10dd562d-aae9-4770-9229-5acf35c82ad1",
-              "name" : "Informe Tecnico ENFEN Año 12 N°16 al 11 septiembre 2026.pdf.jpg",
+              "id" : "2d865725-a327-4cb3-8310-32f6199569ce",
+              "uuid" : "2d865725-a327-4cb3-8310-32f6199569ce",
+              "name" : "BSOBP_2026_N°49.pdf.jpg",
               "handle" : null,
               "metadata" : {
                 "dc.description" : [ {
@@ -236,14 +236,14 @@
                   "place" : 0
                 } ],
                 "dc.source" : [ {
-                  "value" : "Written by FormatFilter org.dspace.app.mediafilter.PDFBoxThumbnail on 2026-09-29T03:00:41Z (GMT).",
+                  "value" : "Written by FormatFilter org.dspace.app.mediafilter.PDFBoxThumbnail on 2026-12-12T03:00:40Z (GMT).",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
                   "place" : 0
                 } ],
                 "dc.title" : [ {
-                  "value" : "Informe Tecnico ENFEN Año 12 N°16 al 11 septiembre 2026.pdf.jpg",
+                  "value" : "BSOBP_2026_N°49.pdf.jpg",
                   "language" : null,
                   "authority" : null,
                   "confidence" : -1,
@@ -251,28 +251,28 @@
                 } ]
               },
               "bundleName" : "THUMBNAIL",
-              "sizeBytes" : 4892,
+              "sizeBytes" : 6477,
               "checkSum" : {
                 "checkSumAlgorithm" : "MD5",
-                "value" : "39632b39e984e96745d24d1099252961"
+                "value" : "c3b032632f97554e167db4f7a49f2157"
               },
               "sequenceId" : 3,
               "type" : "bitstream",
               "_links" : {
                 "content" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/10dd562d-aae9-4770-9229-5acf35c82ad1/content"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/2d865725-a327-4cb3-8310-32f6199569ce/content"
                 },
                 "bundle" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/10dd562d-aae9-4770-9229-5acf35c82ad1/bundle"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/2d865725-a327-4cb3-8310-32f6199569ce/bundle"
                 },
                 "format" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/10dd562d-aae9-4770-9229-5acf35c82ad1/format"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/2d865725-a327-4cb3-8310-32f6199569ce/format"
                 },
                 "thumbnail" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/10dd562d-aae9-4770-9229-5acf35c82ad1/thumbnail"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/2d865725-a327-4cb3-8310-32f6199569ce/thumbnail"
                 },
                 "self" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/10dd562d-aae9-4770-9229-5acf35c82ad1"
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/2d865725-a327-4cb3-8310-32f6199569ce"
                 }
               }
             } ]
@@ -285,7 +285,7 @@
           },
           "_links" : {
             "self" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/68ffa543-16c9-42eb-a32a-e3bde8eecf80/bitstreams"
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/bundles/4d3e98ff-6622-418c-a3a8-051eaf840dad/bitstreams"
             }
           }
         }
@@ -300,7 +300,7 @@
   },
   "_links" : {
     "self" : {
-      "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/20a9d19f-632c-4b3d-93c9-a9e62c78d624/bundles?embed=bitstreams"
+      "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc/bundles?embed=bitstreams"
     }
   }
 }
