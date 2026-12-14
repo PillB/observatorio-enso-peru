@@ -159,6 +159,27 @@ def offset_breaks(a: list[dict], b: list[dict]) -> list[tuple[str, float, float]
     return out
 
 
+#: Media mensual máxima admitida de una anomalía en su propio periodo base. Una anomalía bien rotulada promedia
+#: cero en su base (redondeo y años faltantes dan centésimas); los alisios de CPC, rotulados 1991–2020 cuando su base
+#: es 1981–2010, promediaban hasta 1,11 m/s.
+BASE_TOLERANCE = 0.15
+BASE_COVERAGE = 0.8
+
+
+def base_offsets(points: list[dict], base: tuple[int, int]) -> list[tuple[int, float]]:
+    """(mes, media) de los meses del calendario cuya anomalía media en ``base`` se aparta de cero más de
+    ``BASE_TOLERANCE``: la serie no está en la base que dice. Un mes con menos del ``BASE_COVERAGE`` de los años de
+    la base no se juzga."""
+    by_m: dict[int, list[float]] = {}
+    for p in points:
+        k, v = _key(p), _value(p)
+        if k and v is not None and base[0] <= int(k[:4]) <= base[1]:
+            by_m.setdefault(int(k[5:7]), []).append(v)
+    need = BASE_COVERAGE * (base[1] - base[0] + 1)
+    means = {m: sum(v) / len(v) for m, v in sorted(by_m.items()) if len(v) >= need}
+    return [(m, round(mu, 2)) for m, mu in means.items() if round(abs(mu), 6) > BASE_TOLERANCE]
+
+
 def _differences(a: list[dict], b: list[dict]) -> dict[str, float]:
     """``b − a`` en los periodos que las dos series tienen con valor."""
     va = {_key(p): _value(p) for p in a}

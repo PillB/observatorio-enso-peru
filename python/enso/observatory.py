@@ -1081,6 +1081,14 @@ MOVING_BASE = "móvil de 30 años centrados, renovada cada 5 años (la vigente, 
 #: (JFM 26,78 frente a 26,90 de 1991–2020), y la de 2006–2010 sigue en 1991–2020. El ICEN del IGP aún cuadra con
 #: ERSSTv5 y 1991–2020. Por eso cada índice declara la suya (``tests/test_ready_science_ux.py`` la deduce de los datos).
 ONI_BASE = "móvil de 30 años centrados, renovada cada 5 años (la vigente, 1996–2025)"
+#: Desde marzo de 2026 el NCEP dejó de correr el CDAS (extensión en tiempo real del reanálisis NCEP/NCAR R1) y lo
+#: reemplazó por el CORe (aviso SCN 26-12 del NWS; PSL, «R1 updates to end»). CPC siguió publicando los índices de
+#: alisios sin anotar el cambio: la serie empalma R1 hasta febrero de 2026 con CORe después.
+WIND_SOURCE = ("Desde marzo de 2026 NOAA calcula estos vientos con el reanálisis CORe, que reemplazó al CDAS/R1; "
+               "los meses anteriores vienen de R1 y el empalme puede tener un pequeño salto.")
+#: Diferencia máxima admitida entre el ICEN y la media de 3 meses de Niño 1+2 OISST (``Builder._corroborate_icen``).
+ICEN_OISST_TOLERANCE = 1.0
+WIND_NOTE = "CPC la publica en base 1981–2010; el observatorio la lleva a 1991–2020. " + WIND_SOURCE
 
 
 def centered_mean3(points: list[dict]) -> list[dict]:
@@ -1253,15 +1261,62 @@ class Builder:
             d = self.data(sid)
             if not d:
                 continue
-            if d.get("anomaly"):
-                self.add_series(f"{key}_anom", d["anomaly"], label=f"{label} (anomalía)", units="m_per_s", scope="basin",
+            anom = self._wind_anomaly(sid, d.get("anomaly"))
+            if anom:
+                self.add_series(f"{key}_anom", anom, label=f"{label} (anomalía)", units="m_per_s", scope="basin",
                                 source=sid, frequency="mensual", slo_days=50, climatology="1991–2020", history_from="1979-01",
                                 category=lambda v: {"tone": "warm" if v <= -1 else "cool" if v >= 1 else "neutral"},
-                                description=f"Anomalía del índice de vientos alisios a 850 hPa ({region}, 5°N–5°S). Negativa = alisios más débiles o vientos del oeste (favorece El Niño); positiva = alisios más fuertes.")
+                                description=f"Anomalía del índice de vientos alisios a 850 hPa ({region}, 5°N–5°S). Negativa = alisios más débiles o vientos del oeste (favorece El Niño); positiva = alisios más fuertes. {WIND_NOTE}")
             if d.get("original"):
                 self.add_series(key, d["original"], label=label, units="m_per_s", scope="basin", source=sid,
                                 frequency="mensual", slo_days=50, history_from="1979-01",
-                                description=f"Índice de vientos alisios a 850 hPa ({region}, 5°N–5°S) de NOAA/CPC, en m/s con signo invertido: positivo = viento del este (alisios normales); negativo = flujo de oeste a este.")
+                                description=f"Índice de vientos alisios a 850 hPa ({region}, 5°N–5°S) de NOAA/CPC, en m/s con signo invertido: positivo = viento del este (alisios normales); negativo = flujo de oeste a este. {WIND_SOURCE}")
+
+    def _wind_anomaly(self, sid: str, pts: Optional[list[dict]]) -> Optional[list[dict]]:
+        """La anomalía de CPC viene en la base 1981–2010 (``Readme.index.shtml``); se lleva a 1991–2020 como el resto
+        del sitio. Hasta diciembre de 2026 se publicaba con el rótulo 1991–2020 sin cambiarla (hasta 1,1 m/s de
+        diferencia en el Pacífico occidental en noviembre y diciembre)."""
+        if not pts:
+            return None
+        try:
+            return cpc.rebase_anomalies(pts, (1991, 2020))
+        except FormatChanged as exc:
+            self.log.add("error", sid, "derive", "rebase-failed", str(exc))
+            return None
+
+    def _corroborate_icen(self) -> None:
+        """El último ICEN del IGP frente a la media de 3 meses centrada de Niño 1+2 OISST (CPC), que es otra medida
+        del mismo mar. En 1982–2026 se apartaron a lo sumo 1,03 °C (1983, con pocos datos de satélite; desde 2000,
+        0,71 °C en mayo de 2007): más de ``ICEN_OISST_TOLERANCE`` dice que uno de los dos trae un error. Así un valor récord del
+        ICEN (``value-beyond-record``, que se publica) queda corroborado o en duda sin revisarlo a mano."""
+        icen, oi = self.series.get("icen"), self.series.get("nino12_oisst")
+        lv = icen and icen["latest"]
+        if not lv or lv.get("value") is None or not oi:
+            return
+        vals = {p["period"]: p["value"] for p in oi["points"]}
+        y, m = int(lv["period"][:4]), int(lv["period"][5:7])
+        months = [f"{(y * 12 + m - 1 + d) // 12:04d}-{(y * 12 + m - 1 + d) % 12 + 1:02d}" for d in (-1, 0, 1)]
+        got = [vals.get(k) for k in months]
+        if None in got:
+            return
+        mean = sum(got) / 3
+        if round(abs(lv["value"] - mean), 6) > ICEN_OISST_TOLERANCE:
+            self.log.add("warning", "igp-icen", "validate", "icen-uncorroborated",
+                         f"ICEN de {lv['period']} = {lv['value']:+.2f} °C y Niño 1+2 OISST (media de {months[0]} a "
+                         f"{months[2]}) = {mean:+.2f} °C: se apartan {lv['value'] - mean:+.2f} °C, más que nunca desde 1982. "
+                         "Revisar ICEN.txt y sstoi.indices.")
+
+    def _verify_bases(self) -> None:
+        """Toda serie con una base fija («1991–2020») debe promediar cero en esa base (``drift.base_offsets``). Si no,
+        el rótulo miente: la fuente cambió de base o el sitio la rotuló mal."""
+        for key, s in self.series.items():
+            m = re.fullmatch(r"(\d{4})–(\d{4})", s.get("climatology") or "")
+            bad = drift.base_offsets(s["points"], (int(m[1]), int(m[2]))) if m else []
+            if bad:
+                worst = max(bad, key=lambda b: abs(b[1]))
+                self.log.add("warning", s["source"], "validate", "base-mismatch",
+                             f"{s['label']}: dice base {s['climatology']}, pero en ese periodo su media no es cero en "
+                             f"{len(bad)} meses del año (mes {worst[0]}: {worst[1]:+.2f}). Revisar la base de la fuente.")
 
     def build_series(self) -> None:
         self._ersst_series()
@@ -1328,6 +1383,9 @@ class Builder:
                                     description=f"Anomalía de la profundidad de la isoterma de 20 °C (D20) en {region}: promedio de área "
                                                 "del D20 de cada punto de NCEP GODAS menos su media 1991–2020 del mismo mes, calculado "
                                                 "por el observatorio. Positiva = termoclina más profunda (agua cálida más gruesa).")
+
+        self._verify_bases()
+        self._corroborate_icen()
 
     def events(self) -> list[dict]:
         s = self.series.get("icen")

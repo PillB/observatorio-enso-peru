@@ -53,31 +53,56 @@ def pdf_text(data: bytes) -> str:
     return "\n".join((p.extract_text() or "") for p in reader.pages)
 
 
+_CAPS_RE = re.compile(r"[A-ZÁÉÍÓÚÑ]{3}")
+
+
+def _caps_line(line: str) -> bool:
+    return bool(line) and line == line.upper() and bool(_CAPS_RE.search(line))
+
+
+def _headline_end(lines: list[str], k: int) -> int:
+    """El titular puede seguir en el renglón siguiente (comunicado N° 22-2026: «… EL NIÑO COSTERO PODRÍA» /
+    «EXTENDERSE HASTA MARZO 2027»); sin juntarlo quedaba «… podría. EXTENDERSE HASTA MARZO 2027 …»."""
+    end = k + 1
+    while end < len(lines) and _caps_line(lines[end]):
+        end += 1
+    return end
+
+
+def _headline_text(lines: list[str]) -> str:
+    head = " ".join(lines).rstrip(" .").capitalize()
+    for x in ("el niño", "la niña", "niño costero", "niña costera", "perú"):
+        head = head.replace(x, x.title()).replace(x.capitalize(), x.title())
+    return head
+
+
+def _first_sentences(lines: list[str]) -> str:
+    rest = re.sub(r"\s+", " ", " ".join(lines))
+    rest = re.sub(r"(?<=[a-záéíóúñ)])\d+(?=[\s(.,]|$)", "", rest)
+    rest = re.sub(r"\b(20\d\d)\d{1,2}(?=[\s(.,]|$)", r"\1", rest)
+    # El texto del PDF a veces parte «del» y «al» («de l Mar»).
+    rest = re.sub(r"\b([Dd]e|[Aa]) l (?=[A-Za-záéíóúñÁÉÍÓÚÑ])", r"\1l ", rest)
+    sentences = re.findall(r".+?\.(?=\s|$)", rest)
+    return " ".join(x.strip() for x in sentences[:2])
+
+
 def _headline_summary(text: str, nm: re.Match) -> str:
     """Formato 2026: titular en mayúsculas seguido del párrafo principal.
 
     Se toma la primera línea en mayúsculas (cuatro o más palabras) después
-    del número del comunicado y el texto que le sigue hasta completar dos
-    oraciones; se quitan las llamadas de nota pegadas a las palabras.
+    del número del comunicado (y las que la siguen en mayúsculas) y el texto
+    que le sigue hasta completar dos oraciones; se quitan las llamadas de nota
+    pegadas a las palabras.
     """
     lines = [l.strip() for l in text.splitlines()]
-    flat_pos, start = 0, None
-    for k, l in enumerate(lines):
-        if start is None and NUMBER_RE.search(re.sub(r"\s+", " ", l)):
-            start = k
-            continue
-        if start is not None and len(l.split()) >= 4 and l == l.upper() and re.search(r"[A-ZÁÉÍÓÚÑ]{3}", l):
-            head = l.rstrip(" .").capitalize()
-            for x in ("el niño", "la niña", "niño costero", "niña costera", "perú"):
-                head = head.replace(x, x.title()).replace(x.capitalize(), x.title())
-            rest = re.sub(r"\s+", " ", " ".join(lines[k + 1: k + 12]))
-            rest = re.sub(r"(?<=[a-záéíóúñ)])\d+(?=[\s(.,]|$)", "", rest)
-            rest = re.sub(r"\b(20\d\d)\d{1,2}(?=[\s(.,]|$)", r"\1", rest)
-            # El texto del PDF a veces parte «del» y «al» («de l Mar»).
-            rest = re.sub(r"\b([Dd]e|[Aa]) l (?=[A-Za-záéíóúñÁÉÍÓÚÑ])", r"\1l ", rest)
-            sentences = re.findall(r".+?\.(?=\s|$)", rest)
-            para = " ".join(x.strip() for x in sentences[:2])
-            return re.sub(r"\s+([,.])", r"\1", f"{head}. {para}")[:700]
+    start = next((k for k, l in enumerate(lines) if NUMBER_RE.search(re.sub(r"\s+", " ", l))), None)
+    if start is None:
+        return ""
+    for k in range(start + 1, len(lines)):
+        if len(lines[k].split()) >= 4 and _caps_line(lines[k]):
+            end = _headline_end(lines, k)
+            para = _first_sentences(lines[end: end + 11])
+            return re.sub(r"\s+([,.])", r"\1", f"{_headline_text(lines[k:end])}. {para}")[:700]
     return ""
 
 

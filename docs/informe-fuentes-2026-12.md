@@ -120,10 +120,93 @@ productos públicos, así que conviene que el IGP documente la fuente en el arch
   de navegación del sitio, no del dato.
 - Índices de NOAA (ONI, RONI, SOI, vientos a 850 hPa, contenido de calor, D20 de GODAS) contra sus archivos: iguales.
   Los vientos del Pacífico central (−8,4 m/s de anomalía en noviembre) son extremos pero son los del archivo de CPC.
+  La base de las anomalías de vientos, en cambio, estaba mal rotulada en el sitio (punto 10).
 - CENVUL: la última alerta vulcanológica publicada es del 1 jun 2026 (Sabancaya); los boletines siguen al día.
 - PTWC: el último mensaje es la prueba mensual de comunicaciones del 1 dic 2026, que el lector reconoce como prueba.
 - Capa de peligro de incendios (FWI) del SENAMHI en GEOSINPAD: vacía desde el 10 dic, coherente con la temporada de
   lluvias; las capas de lluvias, quebradas e hidrológica traen avisos del 14 dic.
+
+## 9. ENFEN · Informe Técnico N° 21 (27 nov 2026): el título de las tablas 6 y 7 no corresponde a sus columnas
+
+![Tabla 6 del informe del 27 de noviembre: el título dice «entre noviembre de 2026 y agosto de 2027», las columnas empiezan en diciembre y terminan con «Verano»](img/informe-fuentes-2026-12/enfen-informe-27nov-tabla6.png)
+
+El título de las tablas 6 (Niño 3.4) y 7 (Niño 1+2) dice «entre noviembre de 2026 y agosto de 2027», como en el informe
+del 11 de noviembre, pero las columnas son **diciembre a agosto más «Verano»**. El sitio tomaba los meses del título:
+publicó las probabilidades corridas un mes (el 92 % de «cálida muy fuerte» de diciembre como si fuera de noviembre) y
+la columna de verano como si fuera agosto (54 % de «cálida muy fuerte» en agosto de 2027, cuando la de agosto es 0 %).
+Las columnas sumaban 100, así que ningún control lo veía. Además, el lector buscaba «VERANO» en mayúsculas y perdía
+esa columna también en el informe del 11 de noviembre.
+
+**Para el ENFEN:** actualizar el título de la tabla cuando cambian sus columnas.
+
+**En el observatorio:** los meses salen del encabezado de la tabla (que rotula cada columna); si el título dice otra cosa
+queda un aviso `informe-probability-row`, y la columna de verano se reconoce en mayúsculas o minúsculas.
+
+## 10. NOAA CPC · los índices de vientos a 850 hPa cambiaron de reanálisis sin aviso, y el sitio rotulaba mal su base
+
+![Readme de los índices de CPC: dice que los vientos salen del CDAS/reanálisis NCEP/NCAR con base 1981–2010](img/informe-fuentes-2026-12/cpc-readme-cdas.png)
+
+- **Cambio de origen.** El NCEP dejó de correr el CDAS, la extensión en tiempo real del reanálisis NCEP/NCAR (R1), el 18
+  de marzo de 2026 y lo reemplazó por el CORe ([aviso SCN 26-12 del NWS](https://www.weather.gov/media/notification/pdf_2026/scn26-12_Updated_CDAS_COReUpdate_aaa.pdf);
+  [PSL: R1 dejó de actualizarse el 17 de marzo](https://psl.noaa.gov/data/notices/); [CPC: CORe](https://www.cpc.ncep.noaa.gov/products/CORe/index.html)).
+  Los índices de alisios `wpac850`, `cpac850` y `epac850` siguieron saliendo cada mes, pero el
+  [Readme de CPC](https://www.cpc.ncep.noaa.gov/data/indices/Readme.index.shtml) todavía dice que vienen del CDAS. La serie
+  empalma R1 (hasta febrero) con CORe (desde marzo o abril) y nadie documentó el empalme. CORe no asimila radiancias de
+  satélite, a diferencia del CDAS: puede haber un salto pequeño en la media.
+- **Valores para revisar.** En el Pacífico occidental, enero, marzo y abril de 2026 valen exactamente «−0,0» m/s (en 1979–2025
+  eso pasó 4 veces en 564 meses), y setiembre se corrigió de −2,1 a −1,0 m/s en la publicación de noviembre (el
+  Pacífico oriental, de 3,8 a 4,2). Las anomalías son coherentes con esos valores, así que no son un error de cálculo,
+  pero conviene que CPC confirme que no son meses sin dato del cambio de sistema.
+
+![wpac850 de CPC: enero, marzo y abril de 2026 en −0,0](img/informe-fuentes-2026-12/cpc-wpac850-2026.png)
+
+- **Error del observatorio.** Las anomalías de CPC están en base 1981–2010 (lo dice el Readme y se comprueba: su media
+  en 1981–2010 es 0,00 ± 0,05 en cada mes del año). El sitio las mostraba rotuladas «1991–2020» sin cambiarlas. En
+  1991–2020 promedian hasta **+1,11 m/s** (Pacífico occidental, diciembre) y **−0,78 m/s** (Pacífico oriental, enero):
+  la tarjeta «Alisios hacia la costa» de noviembre de 2026 decía −5,5 m/s y en base 1991–2020 es −4,9 m/s.
+
+**Para CPC:** actualizar el Readme (origen CORe desde marzo de 2026, fecha del empalme y si se recalculó la
+climatología) y confirmar los «−0,0» de 2026 en `wpac850`.
+
+**En el observatorio:** las anomalías de vientos se llevan a 1991–2020 como ERSSTv6, la descripción de cada serie dice
+de dónde salen y, para que no se repita, toda serie con una base fija se comprueba en cada corrida: si no promedia
+cero en su base, aviso `base-mismatch`. El control revisó las 18 series con base fija del sitio; solo los vientos
+fallaban.
+
+## 11. ENFEN · Comunicado N° 22-2026 (14 dic 2026): perspectiva costera con otra redacción
+
+El comunicado de hoy no dice «magnitud extraordinaria hasta …» sino «El Niño Costero (región Niño 1+2) durante el
+próximo verano alcanzaría una **intensidad superior a otros eventos extraordinarios**. Se espera que el evento
+**disminuya a una magnitud fuerte** entre abril y mayo, finalizando entre julio y agosto de 2027». El titular ocupa
+dos renglones («… PODRÍA / EXTENDERSE HASTA MARZO 2027»). No es un error del ENFEN, pero el sitio:
+
+- no leía la perspectiva costera, la más importante para el Perú, y **no avisaba**: el detector de perspectivas sin
+  leer buscaba «evento» en singular;
+- publicaba el resumen como «… El Niño Costero podría. EXTENDERSE HASTA MARZO 2027 …».
+
+**En el observatorio:** se lee «intensidad (superior a otros eventos) extraordinaria», «durante el próximo verano» como
+hasta marzo (con el año que dice el texto, como el titular: «hasta marzo 2027»; sin año escrito no se adivina) y el
+cambio de magnitud de la oración siguiente si no habla de otra región. El detector reconoce «eventos» e «intensidad».
+Resultado: Niño 1+2 extraordinaria hasta marzo de 2027 y luego fuerte; Niño 3.4 muy fuerte hasta enero de 2027.
+
+## 12. Contrastes automáticos nuevos
+
+- **ICEN frente a OISST.** El último ICEN del IGP se compara con la media de 3 meses centrada de Niño 1+2 OISST de CPC.
+  En 1982–2026 nunca se apartaron más de 1,03 °C (1983) y desde 2000, 0,71 °C (mayo de 2007); el ICEN de setiembre de
+  2026 (+4,50) queda 0,17 °C por debajo (+4,67). Más de 1,0 °C da `icen-uncorroborated`: así un ICEN récord queda
+  corroborado sin revisarlo a mano, y un signo perdido (−4,50) se detecta.
+- **Niño 3.4 de PSL frente al de CPC** dentro de la corrida (punto 6): en la corrida de hoy, octubre de 2026 sigue
+  0,14 °C fuera de la diferencia habitual (PSL − CPC = −0,19 °C frente a −0,05 °C).
+
+## 13. Cobertura de esta revisión
+
+Se pidieron en vivo las 226 URL del registro (222 fuentes) el 14 de diciembre de 2026. De las 23 que no respondieron, 22 ya
+estaban marcadas en el registro: 12 solo responden desde el Perú (SENAMHI, ANA, repositorios) y 10 están caídas para
+todos (DNS de `www.indeci.gob.pe`, `repositorio.bnp.gob.pe`, `www.rcc.gob.pe`; 403 de TV Perú y Radio Nacional). La
+otra, el índice de Common Crawl, responde desde GitHub Actions; el corte fue de la red de esta revisión. Se buscaron avisos de
+cambio de NOAA (PSL, NCEI, NWS, CPC), del NCEP (GODAS: el sucesor NG-GODAS aún no tiene fecha operativa) y del ENFEN
+(sistema de alerta de la Nota Técnica 02-2026). Quedan fuera de esta revisión los pronósticos de modelos (IRI, NMME,
+Copernicus, BoM), que el observatorio no publica.
 
 ## Lo que cambió en el observatorio por esta revisión
 
@@ -136,3 +219,8 @@ productos públicos, así que conviene que el IGP documente la fuente en el arch
 | El esquema del informe técnico rechazaba un ICEN > 6,0 °C | Un ICEN temporal récord habría bloqueado toda la tabla de índices del informe | El ICEN usa el límite físico costero; ONI y RONI conservan el suyo |
 | La perspectiva del comunicado N° 21 se publicó sin «hasta febrero de 2027» ni «luego fuerte» | Dato oficial omitido en silencio | Se lee «del mismo año», «de ese año» y «cambiar/pasar a»; un «hasta <mes>» que no se lee marca la perspectiva como no leída (aviso) |
 | Dos informes «N° 20» | Cita ambigua | `informe-number-mismatch` y `numberUrl` |
+| Las probabilidades del informe N° 21 se publicaban corridas un mes y el verano como agosto | Probabilidades oficiales equivocadas, sin aviso | Los meses salen del encabezado de la tabla; título distinto da `informe-probability-row`; «Verano» en cualquier mayúscula |
+| Anomalías de alisios en base 1981–2010 rotuladas 1991–2020 | Hasta 1,1 m/s de error en la tarjeta de inicio | Se llevan a 1991–2020; `base-mismatch` comprueba la base de toda serie |
+| La perspectiva costera del comunicado N° 22 no se leía y nada avisaba | La perspectiva más importante para el Perú omitida | Se lee «intensidad superior a otros eventos extraordinarios», «durante el próximo verano» y el cambio de la oración siguiente; el detector reconoce plurales |
+| El titular de dos renglones salía partido | Resumen ilegible | Se juntan los renglones en mayúsculas del titular |
+| Un ICEN récord se confirmaba a mano | Un error del IGP pasaría como récord | `icen-uncorroborated` frente a OISST |

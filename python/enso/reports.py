@@ -384,9 +384,72 @@ def _month_range(title: str) -> list[str]:
     return out
 
 
+_HEAD_MONTH_RE = re.compile(r"\b(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)[a-z]*\b\.?")
+_ABBR = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "sep": 9, "oct": 10,
+         "nov": 11, "dic": 12}
+
+
+def _header(body: str) -> tuple[list[int], Optional[bool]]:
+    """Meses de las columnas y si hay columna de verano, del encabezado de la tabla: lo que hay entre el rango del
+    título («entre … y agosto de 2027») y la primera categoría («Fría fuerte»). Sirve igual para «Dic. Ene. … Ago
+    Verano» en un renglón que para «Diciembre (%) Enero (%) …» partido en varios. Si no hay tres o más meses seguidos,
+    ``([], None)``."""
+    r = _RANGE_RE.search(body)
+    start = r.end() if r else 0
+    c = _CAT_RE.search(body, start)
+    plain = _plain(body[start: c.start() if c else start + 400])
+    found = [_ABBR[m.group(1)] for m in _HEAD_MONTH_RE.finditer(plain)]
+    if len(found) < 3 or any((b - a) % 12 != 1 for a, b in zip(found, found[1:])):
+        return [], None
+    return found, bool(re.search(r"\bverano\b", plain))
+
+
+def _column_months(title_months: list[str], head: list[int]) -> list[str]:
+    """Los meses de las columnas. Manda el encabezado, que es el que rotula cada columna: el informe N° 21 de 2026
+    copió el título del N° 20 («entre noviembre … y agosto») pero sus columnas empiezan en diciembre. El año del primer
+    mes del encabezado es el que lo deja más cerca del primer mes del título."""
+    if not head:
+        return title_months
+    start = int(title_months[0][:4]) * 12 + int(title_months[0][5:7]) - 1
+    first = min(((y * 12 + head[0] - 1) for y in range(start // 12 - 1, start // 12 + 2)), key=lambda k: abs(k - start))
+    return [f"{(first + i) // 12:04d}-{(first + i) % 12 + 1:02d}" for i in range(len(head))]
+
+
 def _table_body(doc: Paged, start: int) -> str:
     end = re.search(r"Tabla\s+\d+\.|Figura\s+\d+\.|\n\s*\d\.\d\.\s+Figuras", doc.text[start:])
     return doc.text[start: start + (end.start() if end else 3000)]
+
+
+def _columns(body: str, region: str, months: list[str], problems: list[str]) -> tuple[list[str], bool]:
+    """Meses de las columnas y si hay columna de verano. La columna de verano decía «VERANO» en setiembre de 2026 y
+    «Verano» desde noviembre: el «\\bVERANO\\b» de antes la perdía y, en el N° 21, tomaba el verano como agosto."""
+    head, summer = _header(body)
+    if summer is None:
+        summer = bool(re.search(r"\bverano\b", body, re.I))
+    cols = _column_months(months, head)
+    if cols != months:
+        problems.append(f"{region}: el título dice {months[0]} a {months[-1]} y el encabezado de la tabla, "
+                        f"{cols[0]} a {cols[-1]}; se usan los meses del encabezado")
+    return cols, summer
+
+
+def _fill_rows(table: dict, body: str, summer: bool, problems: list[str]) -> None:
+    region, months = table["region"], table["months"]
+    cats = list(_CAT_RE.finditer(body))
+    want = len(months) + (1 if summer else 0)
+    for i, c in enumerate(cats):
+        seg = body[c.end(): cats[i + 1].start() if i + 1 < len(cats) else len(body)]
+        seg = re.split(r"\[\[|\f", seg)[0]
+        nums = [int(x) for x in re.findall(r"(?<![\d.,])(\d{1,3})(?![\d.,%])", seg)]
+        code = _cat_code(c)
+        if len(nums) < want:
+            problems.append(f"{region} {code}: {len(nums)} valores para {want} columnas")
+        elif code in table["categories"]:
+            problems.append(f"{region} {code}: categoría repetida")
+        else:
+            table["categories"][code] = nums[: len(months)]
+            if summer:
+                table["summer"] = {**(table["summer"] or {}), code: nums[len(months)]}
 
 
 def parse_probability_tables(doc: Paged) -> tuple[list[dict], list[str]]:
@@ -399,27 +462,12 @@ def parse_probability_tables(doc: Paged) -> tuple[list[dict], list[str]]:
         if not region or not months:
             problems.append(f"tabla de probabilidades sin región o meses legibles: «{_flat(title)[:120]}»")
             continue
-        summer = bool(re.search(r"\bVERANO\b", body))
-        cats = list(_CAT_RE.finditer(body))
+        months, summer = _columns(body, region, months, problems)
         table: dict[str, Any] = {"region": region, "months": months, "categories": {}, "summer": None,
                                  "evidence": {"quote": re.split(r"\s*Fuente\b", _flat(title))[0].rstrip(" .")[:240],
                                               "page": doc.page(m.start())},
                                  "review": "revisar los valores" in _plain(_flat(title + body[:400]))}
-        for i, c in enumerate(cats):
-            seg = body[c.end(): cats[i + 1].start() if i + 1 < len(cats) else len(body)]
-            seg = re.split(r"\[\[|\f", seg)[0]
-            nums = [int(x) for x in re.findall(r"(?<![\d.,])(\d{1,3})(?![\d.,%])", seg)]
-            code = _cat_code(c)
-            want = len(months) + (1 if summer else 0)
-            if len(nums) < want:
-                problems.append(f"{region} {code}: {len(nums)} valores para {want} columnas")
-                continue
-            if code in table["categories"]:
-                problems.append(f"{region} {code}: categoría repetida")
-                continue
-            table["categories"][code] = nums[: len(months)]
-            if summer:
-                table["summer"] = {**(table["summer"] or {}), code: nums[len(months)]}
+        _fill_rows(table, body, summer, problems)
         tables.append(table)
     return tables, problems
 
@@ -691,7 +739,10 @@ def _mindex(period: str) -> int:
 # ---------------------------------------------------------------------------
 _MAG_RE = r"(extraordinari[oa]|muy\s+fuerte|fuerte|moderad[oa]|d[eé]bil)"
 _OUTLOOK_RE = re.compile(
-    rf"(?P<region>Ni[ñn]o\s*(?:1\s*\+\s*2|3[.,]4))[^.]{{0,260}}?magnitud\s+(?:de\s+)?{_MAG_RE}\d?"
+    rf"(?P<region>Ni[ñn]o\s*(?:1\s*\+\s*2|3[.,]4))[^.]{{0,260}}?(?:magnitud|intensidad)\s+(?:de\s+)?"
+    # «alcanzaría una intensidad superior a otros eventos extraordinarios» (comunicado N° 22-2026): por encima de la
+    # categoría más alta, que es la que se publica.
+    rf"(?:superior\s+a\s+(?:la\s+de\s+)?(?:otros\s+|los\s+)?(?:eventos\s+)?)?{_MAG_RE}s?\d?"
     rf"(?P<rest>[^.]{{0,240}})", re.I)
 
 
@@ -728,20 +779,64 @@ def _subject_phase(clause: str) -> Optional[str]:
 _UNTIL_RE = re.compile(rf"hasta\s+(?:inicios\s+de(?:l)?\s+|fines\s+de(?:l)?\s+)?({_MONTHS_RE})\b"
                        rf"(?:\s*(?:de(?:l)?\s+)?(\d{{4}})|\s+(del\s+mismo\s+a[ñn]o|de\s+ese\s+(?:mismo\s+)?a[ñn]o))?", re.I)
 #: «para luego disminuir a fuerte», y también «cambiar a fuerte» o «pasar a moderada» (comunicado N° 21-2026).
-_THEN_RE = re.compile(rf"(?:disminuir|reducir|bajar|cambiar|pasar|descender)\w*\s+a\s+(?:una\s+magnitud\s+)?{_MAG_RE}", re.I)
+#: «que el evento disminuya a una magnitud fuerte» (N° 22-2026): cualquier forma del verbo, no solo el infinitivo.
+_THEN_RE = re.compile(rf"\b(?:disminu|reduc|baj|cambi|pas|descend)\w*\s+a\s+(?:una\s+magnitud\s+)?{_MAG_RE}", re.I)
+#: «durante el próximo verano» sin mes: el verano austral termina en marzo (el titular del N° 22-2026 lo dice:
+#: «podría extenderse hasta marzo 2027»).
+_SUMMER_RE = re.compile(r"(?:durante|en|hasta)\s+el\s+(?:pr[oó]ximo\s+)?verano(?:\s+(?:de(?:l)?\s+)?(20\d\d))?", re.I)
 _YEAR_RE = re.compile(r"\b(20\d\d)\b")
 
 
-def _outlook_until(rest: str, before: str) -> Optional[str]:
+def _outlook_until(rest: str, before: str, after: str = "") -> Optional[str]:
     """Mes «hasta» el que dura la magnitud. Sin año escrito («hasta febrero del mismo año», comunicado N° 21-2026:
     «se extendería hasta julio de 2027, con una magnitud extraordinaria hasta febrero del mismo año»), el año es el
     último que la oración nombra antes de la magnitud; si no nombra ninguno, o si el mes va solo («hasta mayo»), no
     se adivina."""
     um = _UNTIL_RE.search(rest)
     if not um:
-        return None
+        return _summer_end(f"{before} {rest} {after}")
     year = um.group(2) or (um.group(3) and next(iter(_YEAR_RE.findall(before)[::-1]), None))
     return f"{int(year):04d}-{MONTHS_ES[_plain(um.group(1))]:02d}" if year else None
+
+
+def _summer_end(sentence: str) -> Optional[str]:
+    """«durante el próximo verano (de 2027)»: marzo de ese año. Sin año escrito, el primer año que la oración nombra
+    después; si no nombra ninguno, no se adivina."""
+    sm = _SUMMER_RE.search(sentence)
+    year = sm and (sm.group(1) or next(iter(_YEAR_RE.findall(sentence[sm.end():])), None))
+    return f"{int(year):04d}-03" if year else None
+
+
+def _next_sentence(flat: str, end: int) -> str:
+    """La oración que sigue, si no nombra otra región: ahí sigue la misma (N° 22-2026: «… intensidad superior a otros
+    eventos extraordinarios. Se espera que el evento disminuya a una magnitud fuerte entre abril y mayo, finalizando
+    entre julio y agosto de 2027»)."""
+    tail = flat[end:]
+    tail = tail[re.match(r"[^.]*\.?\s*", tail).end():]
+    # El punto de «Niño 3.4» no cierra la oración: sin esto, «… región Niño 3.4 pasaría a moderada» se cortaba en
+    # «Niño 3» y la otra región no se veía.
+    cut = re.search(r"(?<!\d)\.(?!\d)", tail)
+    sentence = tail[: cut.end() if cut else 240][:300]
+    return "" if _REGION_RE.search(sentence) else sentence
+
+
+def _outlook_item(flat: str, m: re.Match, region: str, status: Optional[str]) -> dict:
+    rest = m.group("rest")
+    dot = flat.rfind(". ", 0, m.start())
+    start = dot + 2 if dot >= 0 else 0  # desde el principio de la oración (o del texto)
+    after = _next_sentence(flat, m.end())
+    until = _outlook_until(rest, flat[start: m.start("rest")], after)
+    then = _THEN_RE.search(rest) or _THEN_RE.search(after)
+    if not (then and then.string is after) and not (until and until[:4] not in flat[start: m.end()]):
+        after = ""  # la cita lleva la oración siguiente solo si de ahí salió algo
+    # Lo que va antes de la región en la misma oración, desde la última coma o «mientras que» (que separa la otra
+    # región): ahí puede estar el sujeto.
+    before = re.split(r"[,;:]|mientras\s+que", flat[max(start, m.start() - 120): m.start()])[-1]
+    return {"region": region, "phase": _phase(flat[m.start(): m.start(2)], status, before),
+            "magnitude": _mag(m.group(2)), "until": until, "then": _mag(then.group(1)) if then else None,
+            # Sin las llamadas de nota pegadas a las palabras («extraordinaria2»).
+            "quote": re.sub(r"(?<=[a-záéíóúñ])\d{1,2}(?=[\s(.,;]|$)", "",
+                            f"{flat[start: m.end() + 1].strip()} {after}".strip())[:420]}
 
 
 def communique_outlook(text: str, status: Optional[str] = None) -> list[dict]:
@@ -753,23 +848,8 @@ def communique_outlook(text: str, status: Optional[str] = None) -> list[dict]:
     out: dict[str, dict] = {}
     for m in _OUTLOOK_RE.finditer(flat):
         region = "nino12" if "1" in re.sub(r"\s", "", m.group("region"))[4:6] or "+" in m.group("region") else "nino34"
-        if region in out:
-            continue
-        rest = m.group("rest")
-        dot = flat.rfind(". ", 0, m.start())
-        start = dot + 2 if dot >= 0 else 0  # desde el principio de la oración (o del texto)
-        until = _outlook_until(rest, flat[start: m.start("rest")])
-        then = _THEN_RE.search(rest)
-        clause = flat[m.start(): m.start(2)]
-        # Lo que va antes de la región en la misma oración, desde la última coma o «mientras que» (que separa la
-        # otra región): ahí puede estar el sujeto.
-        before = flat[max(start, m.start() - 120): m.start()]
-        before = re.split(r"[,;:]|mientras\s+que", before)[-1]
-        phase = _phase(clause, status, before)
-        out[region] = {"region": region, "phase": phase, "magnitude": _mag(m.group(2)), "until": until,
-                       "then": _mag(then.group(1)) if then else None,
-                       # Sin las llamadas de nota pegadas a las palabras («extraordinaria2»).
-                       "quote": re.sub(r"(?<=[a-záéíóúñ])\d{1,2}(?=[\s(.,;]|$)", "", flat[start: m.end() + 1].strip())[:420]}
+        if region not in out:
+            out[region] = _outlook_item(flat, m, region, status)
     res = list(out.values())
     if check(SCHEMAS["enfen-perspectiva"], res):
         return []
@@ -777,7 +857,7 @@ def communique_outlook(text: str, status: Optional[str] = None) -> list[dict]:
 
 
 _MAG_WORDING_RE = re.compile(
-    r"\b(?:magnitud|categor[ií]a|evento|condiciones\s+(?:c[aá]lidas|fr[ií]as))\b\W+(?:\w+\W+){0,3}?"
+    r"\b(?:magnitud|intensidad|categor[ií]a|eventos?|condiciones\s+(?:c[aá]lidas|fr[ií]as))\b\W+(?:\w+\W+){0,3}?"
     r"(?:extraordinari|muy\s+fuerte|fuerte|moderad|d[eé]bil)", re.I)
 _REGION_RE = re.compile(r"Ni[ñn]o\s*(1\s*\+\s*2|3[.,]4)", re.I)
 
