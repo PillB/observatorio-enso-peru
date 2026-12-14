@@ -89,6 +89,8 @@ def compare(previous: Any, current: Any, source: str = "") -> list[tuple[str, st
         keys = sorted(k for k in prev_vals if k)
         cutoff = keys[-RECENT_POINTS] if len(keys) > RECENT_POINTS else None
         out += _mirrored(prev_vals, after, label, name)
+        out += _holes(before, after, label, name)
+        out += _point_changes(prev_vals, after, keys, label, name)
         if cutoff is None:
             continue
         old_pts = changed = 0
@@ -111,6 +113,51 @@ def compare(previous: Any, current: Any, source: str = "") -> list[tuple[str, st
             out.append(("history-rewritten", f"{label}{changed} de {old_pts} valores antiguos de «{name}» cambiaron más "
                                              f"de {REWRITE_DELTA} (el mayor: {k}, {pv:+.2f} → {v:+.2f}): columna corrida, "
                                              "otra base climática u otra variable. Revisar antes de confiar en la serie."))
+    return out
+
+
+#: Un solo valor antiguo que cambia más que esto (en las unidades de la serie: °C, m/s, hPa o desviaciones estándar)
+#: no es una revisión: en el archivo de 2026 de las fuentes, las revisiones de meses antiguos no pasaron de 0,6. La
+#: regla de ``history-rewritten`` pide varios puntos (una columna corrida); esta ve una edición suelta (prueba de
+#: estrés del 14 dic 2026: un ICEN antiguo (noviembre de 1972, +1,94) subido entre 1,2 y 3 °C pasaba sin aviso).
+POINT_DELTA = 1.0
+#: Los últimos periodos sí pueden moverse más (un mes preliminar: CPC corrigió el viento de setiembre de 2026 en el
+#: Pacífico occidental de −2,1 a −1,0 m/s al publicar octubre).
+POINT_RECENT = 3
+
+
+def _point_changes(prev_vals: dict, after: list[dict], keys: list[str], label: str,
+                   name: str) -> list[tuple[str, str]]:
+    """``history-point-changed``: valores (salvo los ``POINT_RECENT`` últimos) que cambiaron más de ``POINT_DELTA``."""
+    if len(keys) <= POINT_RECENT:
+        return []
+    cutoff = keys[-POINT_RECENT]
+    big = [(k, prev_vals[k], v) for p in after if (k := _key(p)) and k < cutoff and (v := _value(p)) is not None
+           and prev_vals.get(k) is not None and round(abs(v - prev_vals[k]), 6) > POINT_DELTA]
+    if not big:
+        return []
+    k, pv, v = max(big, key=lambda b: abs(b[2] - b[1]))
+    out: list[tuple[str, str]] = []
+    out.append(("history-point-changed", f"{label}{len(big)} valor(es) antiguo(s) de «{name}» cambiaron más de "
+                                      f"{POINT_DELTA} (el mayor: {k}, {pv:+.2f} → {v:+.2f}). Una revisión no mueve "
+                                      "tanto un mes viejo: revisar el archivo de la fuente."))
+    return out
+
+
+def _holes(before: list[dict], after: list[dict], label: str, name: str) -> list[tuple[str, str]]:
+    """``series-hole``: periodos que ayer estaban y hoy faltan en medio de la serie (no en las puntas, que la fuente
+    reacomoda). Un renglón que el lector ya no entiende (un «−» tipográfico, un número cortado) se saltaba en
+    silencio y la serie perdía ese mes sin que ``series-shrunk`` (tolerancia de 2) lo viera."""
+    now = {k for p in after if (k := _key(p))}
+    if not now:
+        return []
+    lo, hi = min(now), max(now)
+    gone = sorted(k for p in before if (k := _key(p)) and lo < k < hi and k not in now)
+    if not gone:
+        return []
+    out: list[tuple[str, str]] = []
+    out.append(("series-hole", f"{label}faltan {len(gone)} periodo(s) en medio de «{name}» que la publicación anterior "
+                            f"tenía (p. ej. {gone[0]}): un renglón que no se leyó o que la fuente quitó."))
     return out
 
 
@@ -189,4 +236,28 @@ def _differences(a: list[dict], b: list[dict]) -> dict[str, float]:
         if va.get(k) is not None and v is not None:
             out[k] = round(v - va[k], 6)
     return out
+
+
+def drop_future(data: Any, limit: str) -> list[str]:
+    """Quita de cada serie los puntos con periodo o fecha posterior a ``limit`` («AAAA-MM-DD»; un periodo «AAAA-MM»
+    cuenta por su mes) y devuelve los quitados. Un renglón con el año mal escrito (2032 por 2026) se volvía el «último
+    dato» de la serie y el sitio lo publicaba como actual."""
+    dropped: list[str] = []
+    for _, pts in series(data):
+        late = [p for p in pts if (k := _key(p)) and k[:len(limit)] > limit[:len(k)]]
+        if late:
+            dropped += [_key(p) for p in late]
+            _remove(data, late)
+    return dropped
+
+
+def _remove(data: Any, late: list[dict]) -> None:
+    ids = {id(p) for p in late}
+    if isinstance(data, list):
+        data[:] = [p for p in data if id(p) not in ids]
+        for p in data:
+            _remove(p, late)
+    elif isinstance(data, dict):
+        for v in data.values():
+            _remove(v, late)
 

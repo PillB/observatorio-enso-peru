@@ -120,7 +120,26 @@ def parse_seasonal(text: str, *, name: str = "roni") -> Parsed:
         raise FormatChanged(f"{name}: falta la cabecera SEAS/YR/ANOM")
     pts = trim_missing(pts)
     warnings = check_series(pts, lo=-4.5, hi=4.5, name=name)
-    return Parsed(pts, fingerprint(name, " ".join(header)), warnings, {"header": header})
+    return Parsed(pts, fingerprint(name, " ".join(header)), warnings, {"header": header, **_unread_seasons(text, name)})
+
+
+def _unread_seasons(text: str, name: str) -> dict:
+    """``unread-row`` (en ``meta["events"]``) por los renglones con un trimestre desconocido."""
+    unread = [l.strip() for l in text.splitlines() if _unknown_season(l.split())]
+    if not unread:
+        return {}
+    events: list[tuple[str, str, str]] = []
+    events.append(("parse", "unread-row", f"{name}: {len(unread)} renglón(es) con año y valor pero con un "
+                                          f"trimestre desconocido («{unread[0][:40]}»): no se leyeron."))
+    return {"events": events}
+
+
+def _unknown_season(parts: list[str]) -> bool:
+    """«SNO 2026 1.20»: tres letras, un año y un número, pero no un trimestre móvil conocido. Antes el renglón se
+    saltaba en silencio y, si era el primero o el último, la serie perdía ese mes sin aviso (prueba de estrés del
+    14 dic 2026)."""
+    return (len(parts) >= 3 and len(parts[0]) == 3 and parts[0].isalpha() and parts[0].upper() not in SEASON_CENTER
+            and parts[1].isdigit() and len(parts[1]) == 4)
 
 
 # ---------------------------------------------------------------------------

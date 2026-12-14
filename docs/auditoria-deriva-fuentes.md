@@ -227,9 +227,10 @@ git fetch --shallow-since="$(date -u -d '12 days ago' +%F)" origin data-archive 
 python -m tools.drift_audit --ref FETCH_HEAD          # 0: nada nuevo; 1: hallazgos; 2: no pudo auditar
 python -m tools.drift_audit --ref FETCH_HEAD --all    # también los ya revisados (39 al 21-11-2026)
 python -m tools.drift_sim                              # simulador: 0 sin SILENT-WRONG nuevos; --all-feeds, --json
+python -m tools.estres_lectura --n 40 --seed 2026      # estrés de los lectores de tablas: 0 problemas sin revisar
 python -m pytest tests/test_drift.py tests/test_drift_followup.py tests/test_drift_audit.py tests/test_block_pages.py \
   tests/test_cross_checks.py tests/test_reports.py tests/test_reach_parity.py tests/test_guard_thresholds.py \
-  tests/test_drift_sim.py
+  tests/test_drift_sim.py tests/test_estres_lectura.py
 node --test ../n8n/test/lib.test.mjs   # las mismas firmas en n8n
 ```
 

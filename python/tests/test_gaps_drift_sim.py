@@ -83,9 +83,11 @@ def test_header_reorder_verdict_positional_month_tables(reorder, sid):
     # Estos lectores leen los meses por posición: con la cabecera y los datos movidos, en «enero» queda el valor de
     # noviembre (SOI 1951: -1.3 en lugar de 2.5) y la guardia de regresión ve la historia reescrita. Es un aviso
     # (no un error): la fuente se publica con aviso, no se pierde. Entre cientos de meses cambiados de lugar, algunos
-    # caen sobre su propio espejo (+x → −x) y también avisa recent-sign-flip (enso/drift.py, diciembre de 2026).
+    # caen sobre su propio espejo (+x → −x) y también avisa recent-sign-flip (enso/drift.py, diciembre de 2026). Los
+    # meses que cambian de lugar entre estaciones difieren en más de 1 unidad: history-point-changed (ronda 4).
     r = reorder[sid]
-    assert (r.verdict, r.signals) == (D.NOISY, ("warning:history-rewritten", "warning:recent-sign-flip"))
+    assert (r.verdict, r.signals) == (D.NOISY, ("warning:history-point-changed", "warning:history-rewritten",
+                                               "warning:recent-sign-flip"))
 
 
 @pytest.mark.parametrize("sid", BY_NAME)

@@ -58,6 +58,10 @@ MON3 = {m[:3]: i for m, i in MONTHS_EN.items()}
 
 
 def period(year: int, month: int) -> str:
+    """«AAAA-MM». Un mes fuera de 1–12 es un renglón mal escrito: «2026-13» pasaba por un periodo posterior a
+    diciembre y se publicaba como el último dato (prueba de estrés del 14 dic 2026)."""
+    if not 1 <= month <= 12:
+        raise FormatChanged(f"mes imposible: {year}-{month}")
     return f"{year:04d}-{month:02d}"
 
 

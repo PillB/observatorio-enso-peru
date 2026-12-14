@@ -208,6 +208,43 @@ cambio de NOAA (PSL, NCEI, NWS, CPC), del NCEP (GODAS: el sucesor NG-GODAS aún 
 (sistema de alerta de la Nota Técnica 02-2026). Quedan fuera de esta revisión los pronósticos de modelos (IRI, NMME,
 Copernicus, BoM), que el observatorio no publica.
 
+## 14. Prueba de estrés de la lectura (ronda 4)
+
+Para adelantarse a errores que las fuentes aún no han cometido, `python -m tools.estres_lectura` toma el archivo real de
+cada tabla de texto (CPC, PSL e IGP: 16 fuentes) y lo corrompe de 15 maneras con semillas fijas: un valor histórico
+editado, un renglón que falta o se repite, dos renglones cambiados de orden, un año mal escrito (2032 por 2026 o 2015
+por 2016), un mes 13 o 0, un trimestre mal escrito («SNO»), el signo menos tipográfico (−, U+2212), la descarga
+cortada a mitad de renglón, una línea basura o enorme y un punto decimal corrido. Cada variante pasa por el lector y
+por la guardia de regresión contra la publicación anterior; se clasifica como avisada, inocua, error o valor erróneo
+sin aviso.
+
+La primera pasada dio **232 de 993 variantes con un valor erróneo publicado sin ningún aviso**, y ninguna caída del
+programa. Lo que pasaba:
+
+- Un valor antiguo editado (el ICEN de noviembre de 1972, +1,94, subido entre 1,2 y 3 °C) pasaba, porque la regla de historia reescrita pide
+  varios puntos cambiados. Ahora un solo valor que no sea de los 3 últimos y cambie más de 1,0 da `history-point-changed`.
+  En el archivo de 2026 ninguna revisión real de un mes antiguo pasó de 0,6.
+- Un renglón ilegible en medio de la serie (por ejemplo «−0.42» con el signo tipográfico) se saltaba y la serie perdía
+  ese mes. Ahora el signo tipográfico y el espacio duro se leen. Un periodo que falta en medio da `series-hole`.
+- Un año mal escrito hacia adelante se volvía el «último dato». Los periodos de más de 45 días después de hoy se quitan
+  y avisan (`future-period`).
+- Una descarga cortada en «3.» se leía como 3,0 y se publicaba como el dato del mes. Si el último renglón no termina en
+  salto de línea y sus números no tienen la forma del anterior, se descarta (`cut-last-line`).
+- Un mes 13 en el último renglón se publicaba como «2026-13», un periodo posterior a diciembre. Ahora un mes fuera de
+  1–12 detiene la lectura de esa fuente (se usa la publicación anterior y se avisa).
+- Un trimestre mal escrito en el primer o el último renglón de ONI o RONI se perdía sin aviso (`unread-row`).
+
+Después de los arreglos, 4 semillas y unas 20.000 variantes dan **0 problemas sin revisar**. Quedan 2 casos aceptados
+con su razón en la herramienta, los dos en la TSM semanal de CPC:
+
+- Un punto decimal corrido en el último valor (1,1 → 0,1) sigue siendo un valor plausible: sin otra fuente de la misma
+  semana, nada lo distingue de un dato real.
+- Una edición en la columna de TSM absoluta no se ve, porque la guardia compara la anomalía, que es lo que el sitio
+  grafica.
+
+Las reglas nuevas se probaron contra todas las copias archivadas de 2026: dan los mismos 39 hallazgos ya conocidos y
+ninguna falsa alarma.
+
 ## Lo que cambió en el observatorio por esta revisión
 
 | Hallazgo | Riesgo | Arreglo |
@@ -224,3 +261,8 @@ Copernicus, BoM), que el observatorio no publica.
 | La perspectiva costera del comunicado N° 22 no se leía y nada avisaba | La perspectiva más importante para el Perú omitida | Se lee «intensidad superior a otros eventos extraordinarios», «durante el próximo verano» y el cambio de la oración siguiente; el detector reconoce plurales |
 | El titular de dos renglones salía partido | Resumen ilegible | Se juntan los renglones en mayúsculas del titular |
 | Un ICEN récord se confirmaba a mano | Un error del IGP pasaría como récord | `icen-uncorroborated` frente a OISST |
+| Un valor antiguo editado en la fuente (ICEN de noviembre de 1972) | Historia falsa publicada sin aviso | `history-point-changed`: más de 1,0 en un mes que no sea de los 3 últimos |
+| Un renglón ilegible en medio de la serie | Un mes perdido sin aviso | El signo menos tipográfico se lee; `series-hole` |
+| Año mal escrito hacia adelante o mes 13 | Un dato inventado publicado como el más reciente | `future-period` (más de 45 días adelante); un mes fuera de 1–12 detiene la lectura |
+| Descarga cortada a mitad del último renglón | «3.» publicado como 3,0 | `cut-last-line`: se lee sin ese renglón |
+| Trimestre mal escrito en ONI o RONI | Un mes perdido sin aviso | `unread-row` |

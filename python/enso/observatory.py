@@ -111,8 +111,45 @@ class Source:
     fetch: Optional[Callable[[Any, Optional[dict]], Any]] = None
 
 
+#: «−» (U+2212, el signo menos tipográfico) y el espacio duro (U+00A0) que deja un procesador de texto: sin esto, un
+#: renglón con «−0.42» no se leía y la serie perdía ese mes en silencio (prueba de estrés del 14 dic 2026).
+_TYPO = str.maketrans({"\u2212": "-", "\u00a0": " "})
+
+
 def _txt(fn):
-    return lambda resp: fn(resp.text)
+    return lambda resp: _read_table(fn, resp.text.translate(_TYPO))
+
+
+def _shape(line: str) -> list[int]:
+    """Cuántos decimales tiene cada número del renglón («2026  9  4.50» → [0, 0, 2])."""
+    return [len(t.split(".")[1]) if "." in t else 0 for t in re.findall(r"-?\d+(?:\.\d*)?", line)]
+
+
+def _cut_last_line(text: str) -> Optional[str]:
+    """El último renglón si la descarga se cortó dentro de él: no termina en salto de línea y sus números no tienen la
+    forma del renglón anterior («1.69» → «1.», «3.98» → «3.»). Un renglón final completo sin salto de línea se acepta."""
+    if not text or text.endswith("\n"):
+        return None
+    lines = text.split("\n")
+    if len(lines) < 2 or not _shape(lines[-1]):
+        return None
+    prev = next((l for l in reversed(lines[:-1]) if _shape(l)), "")
+    a, b = _shape(lines[-1]), _shape(prev)
+    return lines[-1] if a != b[: len(a)] or len(a) < len(b) else None
+
+
+def _read_table(fn, text: str) -> Parsed:
+    """Lee la tabla sin un último renglón cortado (``cut-last-line``): «1.» o «3.» se leían como 1,0 y 3,0 y se
+    publicaban como el dato del mes (prueba de estrés del 14 dic 2026)."""
+    cut = _cut_last_line(text)
+    if cut is None:
+        return fn(text)
+    parsed = fn(text[: len(text) - len(cut)])
+    events = parsed.meta.setdefault("events", [])
+    events.append(
+        ("parse", "cut-last-line", f"La respuesta termina en medio de un renglón («{cut.strip()[:60]}»): descarga "
+                                   "cortada. Se leyó sin ese renglón; el dato más reciente puede faltar."))
+    return parsed
 
 
 def _utc_today() -> date:
@@ -576,6 +613,7 @@ def acquire(src: Source, fetcher, fixtures: Optional[Path], previous: PreviousPu
         if odd:
             raise FormatChanged(odd)
         parsed = src.parse(resp)
+        _drop_future(src, parsed, log)
         acq.data = parsed.data
         acq.ok = True
         acq.channel, acq.url = resp.channel, resp.url
@@ -612,6 +650,21 @@ def acquire(src: Source, fetcher, fixtures: Optional[Path], previous: PreviousPu
     if not acq.ok:
         _carry_previous(acq, src, prev, previous, prev_name, log)
     return acq
+
+
+#: Días hacia adelante que un periodo puede tener: el mes en curso y el siguiente (un trimestre móvil se rotula por su
+#: mes central; la semana de OISST, por su miércoles).
+FUTURE_DAYS = 45
+
+
+def _drop_future(src: Source, parsed: Parsed, log: EventLog) -> None:
+    """Quita los periodos posteriores a hoy + ``FUTURE_DAYS`` (un año mal escrito en la fuente) y avisa."""
+    limit = (_utc_today() + timedelta(days=FUTURE_DAYS)).isoformat()
+    gone = drift.drop_future(parsed.data, limit)
+    if gone:
+        log.add("warning", src.id, "validate", "future-period",
+                f"{len(gone)} dato(s) con fecha posterior al {limit} (p. ej. {gone[0]}): un año mal escrito en la "
+                "fuente. Se quitaron para que no se publiquen como el dato más reciente.")
 
 
 def _drift_events(src: Source, prev: Optional[dict], parsed: Parsed, previous: PreviousPublication, prev_name: str,
