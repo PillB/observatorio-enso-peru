@@ -92,5 +92,17 @@ function deriveEnfenTargets(pages, now = new Date()) {
   return [...new Set(urls)];
 }
 
+/**
+ * Con el registro repartido en partes («shard»), cada servidor va entero a una sola parte. Los PDF que se deducen
+ * del listado de un servidor pueden estar en otro (el portal del ENFEN lleva a la réplica de la DHN): se piden solo
+ * en la parte de su servidor. Sin esto, el 14 dic 2026 dos partes pidieron los mismos PDF de la DHN y el informe
+ * conjunto falló por URL repetidas.
+ */
+function ownHostsOnly(urls, ownUrls) {
+  const hostOf = (u) => ((/^https?:\/\/([^/?#]+)/i.exec(u) || [])[1] || '').toLowerCase();
+  const own = new Set(ownUrls.map(hostOf).filter(Boolean));
+  return urls.filter((u) => own.has(hostOf(u)));
+}
+
 // @export
-if (typeof module !== 'undefined') module.exports = { deriveEnfenTargets, parseListing, parseWpPosts, cleanWpdm, dhnPdf, DHN_BASE, ENFEN_BASE };
+if (typeof module !== 'undefined') module.exports = { deriveEnfenTargets, parseListing, parseWpPosts, cleanWpdm, ownHostsOnly, dhnPdf, DHN_BASE, ENFEN_BASE };

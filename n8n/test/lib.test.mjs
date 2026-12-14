@@ -27,7 +27,7 @@ function loadWith(shadow, ...names) {
   const exportsList = {
     hash: ['sha256Hex', 'sha1Hex', 'gitBlobSha', 'toBase64'],
     classify: ['classify', 'reachClass', 'detectFormat', 'feedStats', 'fileExtension', 'utf8Decode', 'utf8Encode'],
-    enfen: ['deriveEnfenTargets', 'parseListing', 'parseWpPosts', 'cleanWpdm'],
+    enfen: ['deriveEnfenTargets', 'parseListing', 'parseWpPosts', 'cleanWpdm', 'ownHostsOnly'],
     relay: ['buildSnapshot', 'pickResults', 'heartbeat', 'parseTokenExpiry', 'notRequested'],
     robots: ['robotRules', 'robotsAllowed', 'robotsVerdicts', 'robotsFetch', 'publicPeru', 'pacing', 'robotGroup'],
   };
@@ -38,7 +38,7 @@ function loadWith(shadow, ...names) {
 
 const { sha256Hex, sha1Hex, gitBlobSha, toBase64 } = load('hash');
 const { classify, reachClass, detectFormat, fileExtension } = load('classify');
-const { deriveEnfenTargets, parseListing, cleanWpdm } = load('enfen');
+const { deriveEnfenTargets, parseListing, cleanWpdm, ownHostsOnly } = load('enfen');
 const { buildSnapshot, heartbeat, parseTokenExpiry } = load('hash', 'classify', 'relay');
 
 const enc = (s) => new TextEncoder().encode(s);
@@ -154,6 +154,19 @@ test('PDF del ENFEN deducidos de los listados reales', () => {
   assert.ok(urls.includes(`https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/${pad(top.number)}-${top.year}.pdf`));
   assert.ok(urls.includes(`https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/${pad(top.number + 2)}-${top.year}.pdf`));
   assert.equal(new Set(urls).size, urls.length);
+});
+
+test('cada parte pide solo los PDF deducidos de sus propios servidores', () => {
+  // 14 dic 2026: el portal del ENFEN (parte 2) dedujo los PDF de la DHN, que estaban en la parte 3.
+  const derived = [
+    'https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-22-2026/?wpdmdl=2250',
+    'https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/22-2026.pdf',
+  ];
+  const enfenPart = ['https://enfen.imarpe.gob.pe/comunicados/', 'https://enfen.imarpe.gob.pe/robots.txt'];
+  const dhnPart = ['https://www.dhn.mil.pe/portal/comunicados-oficiales-enfen'];
+  assert.deepEqual(ownHostsOnly(derived, enfenPart), [derived[0]]);
+  assert.deepEqual(ownHostsOnly(derived, dhnPart), [derived[1]]);
+  assert.deepEqual(ownHostsOnly(derived, ['https://WWW.DHN.MIL.PE/x', 'https://enfen.imarpe.gob.pe/']), derived);
 });
 
 test('enlaces de descarga del ENFEN sin el token «refresh» y n.º 01 en enero', () => {
@@ -546,6 +559,20 @@ test('Segunda pasada: «follow» solo sigue enlaces del mismo servidor que la p�
     binary: { data: {} } };
   const out = await fn.call({ helpers: { getBinaryDataBuffer: async () => html } }, () => ({}), { all: () => [item] }, undefined);
   assert.deepEqual(out.map((i) => i.json.url), ['https://www.dhn.mil.pe/a/01-2026.pdf']);
+});
+
+test('Segunda pasada en partes: el portal del ENFEN no pide los PDF de la DHN, que son de otra parte', async () => {
+  const html = Buffer.from('<a href="https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-22-2026/?wpdmdl=2250">22</a>');
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+  const fn = new AsyncFunction('$', '$input', 'URL', nodeCode('segunda', { VERSION: 'test' }));
+  const item = { json: { id: 'enfen-comunicados#2', group: 'enfen', name: 'L', url: 'https://enfen.imarpe.gob.pe/comunicados/', cls: { ok: true } },
+    binary: { data: {} } };
+  const run = (shard) => fn.call({ helpers: { getBinaryDataBuffer: async () => html } },
+    (n) => ({ first: () => ({ json: n === 'Configuración' ? { shard } : {} }) }), { all: () => [item] }, undefined);
+  const hosts = (out) => [...new Set(out.map((i) => new globalThis.URL(i.json.url).host))];
+  assert.deepEqual(hosts(await run('2/4')), ['enfen.imarpe.gob.pe']);
+  // Sin partes se piden todos, como antes.
+  assert.deepEqual(hosts(await run('')).sort(), ['enfen.imarpe.gob.pe', 'www.dhn.mil.pe']);
 });
 
 test('Segunda pasada: «follow» con «template» arma el ZIP de cada escenario del CENEPRED, los de número mayor primero', async () => {

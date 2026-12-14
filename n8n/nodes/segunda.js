@@ -59,7 +59,12 @@ for (let i = 0; i < items.length; i++) {
     }
   }
 }
-for (const url of deriveEnfenTargets(pages)) {
+// Con el registro en partes, solo los servidores de esta parte (``ownHostsOnly``).
+let shardCfg = '';
+try { shardCfg = String($('Configuración').first().json.shard || '').trim(); } catch (e) { shardCfg = ''; } // sin ese nodo: sin partes
+const sharded = /^\d+\/\d+$/.test(shardCfg);
+const derived = deriveEnfenTargets(pages);
+for (const url of sharded ? ownHostsOnly(derived, items.map((it) => it.json.url || '')) : derived) {
   // Desde la API de WordPress llega la página de la entrada (HTML), no el PDF.
   const pdf = /\.pdf(?:[?#]|$)|wpdmdl=/i.test(url);
   add({ id: 'enfen-pdf', group: 'enfen', name: `Comunicado oficial del ENFEN (${pdf ? 'PDF' : 'página'})`, url, expect: pdf ? 'pdf' : 'any' });
