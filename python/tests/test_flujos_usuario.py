@@ -198,6 +198,101 @@ def test_a_view_finishing_late_never_rewrites_another_tabs_address(site, browser
         ctx.close()
 
 
+def test_going_back_while_memoria_loads_returns_to_the_previous_tab(site, browser):
+    """E26 con el botón Atrás: El Niño Costero → Memoria → Atrás mientras llega el catálogo. ``history.back()`` también
+    cambia la dirección antes del ``hashchange`` (el evento se encola como tarea, HTML «update document for history
+    step application»): Memoria no puede reescribirla en ese hueco. (Desde Mi zona no serviría: Mi zona ya cargó el
+    catálogo que comparte con Memoria, y Memoria se monta sin esperar.)"""
+    base, _ = site
+    ctx = _ctx(browser)
+    ctx.add_init_script(HOLD_HASHCHANGE)
+    try:
+        pg = _page(ctx)
+        _open(pg, base, "costero")
+        title = pg.locator("main h1").inner_text()
+        held = []
+        pg.route(re.compile(r".*/eventos\.json.*"), lambda r: held.append(r))
+        pg.evaluate("location.hash = '#/memoria'")
+        expect(pg.locator("#hz-root .skeleton")).to_have_count(1)
+        pg.wait_for_timeout(300)
+        assert held, "Memoria no pidió su catálogo"
+        pg.evaluate("window.__holdHash = true; history.back()")
+        pg.wait_for_timeout(300)
+        assert pg.evaluate("location.hash") == "#/costero", "Atrás no volvió a El Niño Costero"
+        with pg.expect_response(re.compile(r".*/eventos\.json.*")) as resp:
+            for r in held:
+                r.continue_()
+        resp.value.finished()
+        pg.unroute(re.compile(r".*/eventos\.json.*"))
+        pg.wait_for_timeout(3000)
+        assert pg.evaluate("location.hash") == "#/costero", "Memoria reescribió la dirección al volver atrás"
+        pg.evaluate("window.__releaseHash()")
+        expect(pg.locator("main h1")).to_have_text(title, timeout=20000)
+        expect(pg.locator("#hz-root")).to_have_count(0)
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+def test_a_new_memoria_link_wins_over_the_memoria_that_was_loading(site, browser):
+    """E26 dentro de la misma pestaña: Memoria leyó su estado («#/memoria») y espera el reparto A/B (con servidor,
+    hasta 1,2 s); en ese hueco la persona sigue un enlace a otra Memoria (el tutorial va a «#/memoria?vista=resumen»,
+    el mapa de alertas a «#/memoria?nivel=distrito&area=…»). Mirar solo la pestaña no basta: las dos son «memoria», y
+    la vieja escribía su estado sobre el enlace nuevo. La vista escribe solo si la dirección sigue siendo la que vio."""
+    base, _ = site
+    ctx = _ctx(browser)
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true;")
+    ctx.add_init_script(HOLD_HASHCHANGE)
+    try:
+        pg = _page(ctx)
+        ab = []
+        pg.route(re.compile(r".*/api/ab/defaults.*"), lambda r: ab.append(r))
+        pg.route(re.compile(r".*/api/(?!ab/defaults).*"), lambda r: r.fulfill(status=404, body=""))
+        with pg.expect_response(re.compile(r".*/eventos\.json.*")) as resp:
+            pg.goto(f"{base}#/memoria")
+        resp.value.finished()
+        pg.wait_for_timeout(500)
+        assert ab, "Memoria no esperó el reparto A/B: la prueba no abre el hueco"
+        pg.evaluate("window.__holdHash = true; location.hash = '#/memoria?nivel=distrito&area=200104'")
+        for r in ab:
+            r.fulfill(status=404, body="")
+        pg.wait_for_timeout(1500)
+        assert pg.evaluate("location.hash") == "#/memoria?nivel=distrito&area=200104", "la Memoria vieja pisó el enlace nuevo"
+        pg.evaluate("window.__releaseHash()")
+        expect(pg.locator("#hz-root")).to_contain_text("Castilla", timeout=20000)
+        assert "area=200104" in pg.evaluate("location.hash")
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+def test_confirming_and_leaving_the_bulletin_before_the_server_answers_keeps_the_new_tab(site, browser):
+    """E26 en el Boletín: «Confirmar» en el enlace del correo espera al servidor; quien pasa a Mi zona mientras tanto
+    volvía a tener «#/boletin» en la barra cuando llegaba la respuesta (``dropToken``): al recargar o compartir el
+    enlace, el Boletín. La respuesta llega con la persona ya en otra pestaña y no toca su dirección."""
+    base, _ = site
+    ctx = _ctx(browser)
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true;")
+    try:
+        pg = _page(ctx)
+        held = []
+        pg.route(re.compile(r".*/api/boletin/confirmar.*"), lambda r: held.append(r))
+        pg.route(re.compile(r".*/api/(?!boletin/confirmar).*"), lambda r: r.fulfill(status=404, body=""))
+        _open(pg, base, "boletin?confirmar=" + "a" * 32)
+        pg.locator("#bol-token-go").click()
+        pg.wait_for_timeout(300)
+        assert held, "el Boletín no llamó al servidor para confirmar"
+        _open(pg, base, "zona?area=20")
+        for r in held:
+            r.fulfill(status=200, content_type="application/json", body='{"ok": true}')
+        pg.wait_for_timeout(1000)
+        assert pg.evaluate("location.hash") == "#/zona?area=20", "la respuesta del Boletín reescribió la dirección"
+        expect(pg.locator("main")).to_contain_text("Último ICEN publicado", timeout=20000)
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
 @pytest.mark.parametrize("hours,old", [(1, False), (30, False), (8 * 24, True), (31 * 24, True)], ids=["mismo-dia", "dia-siguiente", "semana", "mes"])
 def test_a_returning_visitor_sees_the_same_age_on_every_tab(site, browser, hours, old):
     """Vuelve al día siguiente, a la semana o al mes y el sitio sigue con la misma publicación (la actualización no

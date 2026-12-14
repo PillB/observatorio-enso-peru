@@ -44,28 +44,83 @@ la dirección, y durante ese hueco las dos no coinciden.
 **El mismo patrón en otra vista.** `boletin.js dropToken` escribía `#/boletin…` tras la respuesta del servidor al
 confirmar o dar de baja una suscripción: quien cambiaba de pestaña mientras esperaba volvía al Boletín.
 
+## Lo que dice la norma
+
+En el estándar HTML, cambiar el fragmento (asignar `location.hash`, seguir un enlace `#…`, Atrás/Adelante) cambia la
+dirección **en el acto** y encola el `hashchange` como una tarea aparte: «queue a global task on the DOM manipulation
+task source … to fire an event named hashchange» ([HTML, *update document for history step
+application*](https://html.spec.whatwg.org/multipage/browsing-the-web.html#update-document-for-history-step-application)).
+`history.replaceState` cambia la dirección y, por norma, «does not cause a hashchange event to be fired»
+([HTML, *URL and history update steps*](https://html.spec.whatwg.org/multipage/browsing-the-web.html#url-and-history-update-steps)).
+Entre las dos cosas corre cualquier tarea ya encolada (la respuesta del catálogo, el reparto A/B). La dirección es la
+única verdad disponible en ese hueco: el DOM todavía es el de la vista vieja.
+
+La práctica de los enrutadores actuales es la misma idea con otra forma: cada navegación lleva una señal que se aborta
+cuando empieza otra, y el trabajo asíncrono de la vista vieja la consulta antes de escribir
+([`NavigateEvent.signal`, Navigation API](https://developer.mozilla.org/docs/Web/API/NavigateEvent/signal);
+[Chrome: *Modern client-side routing*](https://developer.chrome.com/docs/web-platform/navigation-api)). La Navigation
+API es *Baseline 2026, newly available*: los teléfonos con navegadores de antes de 2026 no la tienen, por eso aquí la
+señal se construye a mano sobre la dirección.
+
 ## Arreglo
 
-- `lib/dom.js`: `routeOf(hash)` y `replaceRoute(route, query)`, que **solo escribe si la dirección sigue siendo de
-  esa pestaña**. Memoria (`writeState`), Boletín (`dropToken`, `keepHash`) y Noticias (`setUrl`) pasan por ahí.
-- `historico.js`: `stillHere(root)` = la vista está en el documento **y** la dirección es `#/memoria`. Se mira antes
-  de montar, después del reparto A/B y en cada redibujo: Memoria ya no se monta con los filtros de otra pestaña.
+- `lib/dom.js`: `routeOwner(route)`. Cada vista que escribe su dirección (Memoria, Boletín, Noticias) crea un dueño
+  al pintarse; el dueño recuerda la dirección que vio y escribe **solo si la dirección sigue siendo esa o la que él
+  mismo escribió**. Cualquier cambio que no hizo la vista (otra pestaña, otro enlace a la misma pestaña, Atrás, el
+  tutorial, el selector de versiones) la deja sin dueño. Es la «señal abortada» de la Navigation API, sin la API.
+- `historico.js`: `here()` = la vista está en el documento (E25) **y** su dueño sigue siéndolo. Se mira antes de
+  montar, después del reparto A/B y en cada redibujo: Memoria tampoco se monta con los filtros de otra dirección.
+- `boletin.js`: `dropToken` (tras la respuesta del servidor al confirmar o dar de baja) y `keepHash` usan el dueño.
+- `app.js` (Noticias): `setUrl` usa el dueño.
+
+## Validación
+
+**La carrera, sin trucos.** Un guion abre `#/memoria`, espera un tiempo al azar (0–1,2 s), pasa a `#/zona?area=20`
+como la prueba de CI, con la CPU 4 veces más lenta (CDP `Emulation.setCPUThrottlingRate`) y el catálogo retrasado al
+azar (0–1,5 s) en el servidor; mira el título y la dirección 4 s después.
+
+| Código | Pruebas | Terminó en Memoria con «#/memoria?area=20» |
+|---|---|---|
+| `main` (efac37f) | 120 | **23** (19 %) |
+| Primer arreglo (solo la pestaña) | 120 | 0 |
+| Arreglo final (dueño de la dirección) | 60 | 0 |
+
+(Prueba exacta de Fisher, 23/120 frente a 0/120: p < 10⁻⁷.) En CI la carrera salió 2 de 10 veces: el mismo orden de
+magnitud.
+
+## Red team: cinco maneras en que el primer arreglo podía estar mal
+
+| # | Hipótesis | Prueba | Resultado |
+|---|---|---|---|
+| 1 | Otro enlace a la **misma** pestaña en el hueco (el tutorial va de `#/memoria` a `#/memoria?vista=resumen`; el mapa de alertas enlaza `#/memoria?nivel=distrito&area=…`): mirar solo la pestaña lo deja pasar | `test_a_new_memoria_link_wins_over_the_memoria_that_was_loading`: con servidor (reparto A/B retenido), cambia la dirección y suelta el reparto | **Agujero real**: el primer arreglo dejaba «#/memoria» sobre el enlace nuevo. Arreglado con `routeOwner`; la prueba falla en `main` y en el primer arreglo |
+| 2 | El botón **Atrás** abre el mismo hueco | `test_going_back_while_memoria_loads_returns_to_the_previous_tab` | Se sostenía; la prueba falla en `main` (`'#/memoria' == '#/costero'`) |
+| 3 | El **Boletín** escribe su dirección tras la respuesta del servidor | `test_confirming_and_leaving_the_bulletin_before_the_server_answers_keeps_the_new_tab` | Falla en `main` (`'#/boletin?area=20'`: además leía los filtros de Mi zona); pasa |
+| 4 | Otras vistas leen la dirección después de esperar datos (`zona.js readArea`, `app.js newsParams`, Datos `serie`, Boletín `params`) | Lectura del código | Benigno: solo pintan en su propio DOM, que el enrutador reemplaza; ninguna escribe la dirección. La guarda estática impide que una escritura nueva entre sin dueño |
+| 5 | La prueba determinista es inestable o no prueba nada | 15 repeticiones de las 5 pruebas de E25/E26 (75 corridas): 0 fallas; cada una falla en `main`; mutaciones de `routeOwner` (sin comparar la dirección vista, sin recordar lo escrito) hacen fallar `dom-route.test.mjs` | Se sostiene |
 
 ## Guardas
 
 | Guarda | Qué atrapa | Mutación con la que se probó |
 |---|---|---|
-| `test_a_view_finishing_late_never_rewrites_another_tabs_address` (navegador) | Reproduce la carrera de forma determinista: retiene los `hashchange` de `window` (un envoltorio de `addEventListener`), suelta el catálogo, espera el reparto A/B y recién entonces entrega el `hashchange`. Comprueba que la dirección sigue en Mi zona, que Memoria no se montó y que Mi zona se pinta | Código de `main`: falla con `'#/memoria?area=20' == '#/zona?area=20'`. Sin la mirada a la dirección en `stillHere`: falla («Cargando el catálogo» ya no está) |
-| `tests/js/dom-route.test.mjs` (`test_direccion_pestanas.py`) | `replaceRoute` no escribe sobre otra pestaña ni sobre una que empiece igual; escribe sin «?» si no hay filtros | Quitar la comparación de pestaña; comparar por prefijo |
-| `test_no_view_rewrites_the_address_with_a_fixed_route` | Una llamada nueva a `history.replaceState`/`pushState` fuera de `lib/dom.js` y `sitio.js` (que conserva la pestaña actual) | — (estática) |
+| `test_a_view_finishing_late_never_rewrites_another_tabs_address` (navegador) | La carrera de CI, determinista: retiene los `hashchange` de `window` (envuelve `addEventListener`), suelta el catálogo, espera el reparto A/B y recién entonces entrega el evento | `main`: `'#/memoria?area=20' == '#/zona?area=20'`, el síntoma de CI. Sin la mirada a la dirección en `here()`: falla |
+| Las tres pruebas del red team (arriba) | Misma pestaña, Atrás, Boletín | Fallan en `main` |
+| `tests/js/dom-route.test.mjs` (`test_direccion_pestanas.py`) | `routeOwner` no escribe sobre otra pestaña, otro enlace a la misma, ni una pestaña que empiece igual; sigue siendo dueño de lo que escribió | Sin comparar la dirección vista; sin actualizar lo escrito: fallan |
+| `test_no_view_rewrites_the_address_with_a_fixed_route` | Una llamada nueva a `history.replaceState`/`pushState` fuera de `lib/dom.js` y `sitio.js` (que conserva la pestaña actual, `${path}`, y una prueba lo fija) | — (estática) |
 
-Un oyente de `hashchange` en captura sobre `window` no sirve para retener el evento: en Chromium 1243 corre después
-de los oyentes normales de `window` (medido), por eso la prueba envuelve `addEventListener`.
+Un oyente de `hashchange` en captura sobre `window` no sirve para retener el evento: en Chromium 1243 corrió después
+de un oyente normal registrado antes (medido), por eso la prueba envuelve `addEventListener`. Y la prueba espera las
+respuestas con `expect_response`, no con `wait_for_function`, que evalúa texto y la CSP del sitio lo bloquea.
 
 ## Lo que queda (compromisos)
 
-- La prueba depende del orden «catálogo → reparto A/B (≤ 1,2 s) → dibujo»; espera 3 s después de que el catálogo llegó.
-  Si el reparto A/B creciera por encima de eso, la prueba pasaría sin probar nada en el código viejo; el umbral está
-  escrito en el comentario de la prueba.
-- `sitio.js` sigue llamando a `replaceState` directamente: arma la dirección con la pestaña que ya está (`${path}`),
-  y una prueba comprueba que siga siendo así.
+- No se usa la Navigation API (`navigate` + `signal`), que sería la solución de la plataforma: no está en los
+  navegadores de antes de 2026, que el sitio debe atender en teléfonos viejos. Cuando lo esté, `routeOwner` puede
+  apoyarse en ella.
+- El enrutador sigue escuchando `hashchange`, no `popstate` (que la norma dispara sin tarea de por medio y cerraría el
+  hueco desde el enrutador): Safari viejo disparaba `popstate` al cargar la página, y un cambio de enrutador toca todas
+  las vistas. El dueño de la dirección cierra el hueco desde las vistas, que son las que escriben.
+- Las pruebas esperan 3 s (Memoria) o 1–1,5 s tras soltar lo retenido; el reparto A/B espera hasta 1,2 s. Si creciera
+  por encima, las pruebas dejarían de abrir el hueco en el código viejo; está dicho en sus comentarios.
+- La publicación sigue detenida si una prueba de navegador falla: es lo correcto (AGENT.md §7, preferir no publicar lo
+  que no se puede avalar). El costo es que una carrera rara en una prueba detiene el sitio unas 18 h; lo que lo baja es
+  que las carreras de este tipo ya no pasen por el código, no reintentar la prueba.

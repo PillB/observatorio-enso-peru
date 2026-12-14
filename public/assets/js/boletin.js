@@ -15,7 +15,7 @@
 //
 // La suscripción por correo (doble confirmación, baja en un clic) habla con /api/boletin/ (functions/_lib/boletin-subs.js).
 
-import { html, raw, safeUrl, $, $$, replaceRoute } from './lib/dom.js';
+import { html, raw, safeUrl, $, $$, routeOwner } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import { ab, abReady, hasBackend } from './ab.js';
@@ -432,10 +432,13 @@ function tokenPanel(kind) {
  * a pedir «Falta un paso: confirme…» a quien ya confirmó, o «¿Dejar de recibir?» a quien ya se dio de baja, y la
  * clave de su suscripción quedaba en el historial y en lo que se copia de la barra (con la de baja, cualquiera que
  * la reciba da de baja a esa persona). Las preferencias se quedan: se pueden volver a cambiar. */
+/** Dueño de la dirección del Boletín pintado (se renueva en cada pintado, ``after``). */
+let OWNER = null;
+
 function dropToken(kind) {
   const p = params();
   p.delete(kind);
-  replaceRoute('boletin', p); // tras la respuesta del servidor, la persona puede estar ya en otra pestaña (E26)
+  OWNER?.replace(p); // tras la respuesta del servidor, la persona puede estar ya en otra pestaña (E26)
 }
 
 async function wireToken(kind, token, doc) {
@@ -584,6 +587,7 @@ export const boletinView = {
       <div id="bol-root" data-tour-id="boletin"><div class="skeleton"></div></div>`;
   },
   async after(load) {
+    OWNER = routeOwner('boletin');
     const root = $('#bol-root');
     const doc = await load('boletin.json');
     if (!root.isConnected) return;
@@ -628,7 +632,7 @@ export const boletinView = {
     const keepHash = () => {
       const p = params();
       if (st.sel) p.set('dep', st.sel); else p.delete('dep');
-      replaceRoute('boletin', p);
+      OWNER?.replace(p);
     };
     const pick = (code, scroll = true) => {
       st.sel = st.sel === code ? '' : code;

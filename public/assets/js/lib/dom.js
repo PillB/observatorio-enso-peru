@@ -50,18 +50,32 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const routeOf = (hash) => String(hash || '').replace(/^#\/?/, '').split('?')[0];
 
 /**
- * Reescribe la dirección de la pestaña ``route`` (sus filtros) solo si la persona sigue en esa pestaña. Una vista
- * que termina tarde (un catálogo lento, el reparto A/B) puede correr cuando la dirección ya es la de otra pestaña
- * pero el enrutador todavía no la pintó: el «hashchange» llega después. Escribir ahí «#/memoria…» hacía que el
- * enrutador leyera la dirección reescrita y volviera a pintar Memoria en lugar de Mi zona (E26). Devuelve si escribió.
+ * El dueño de la dirección de una vista pintada (E26). Se crea cuando la vista se pinta y recuerda la dirección que
+ * vio; la vista solo la reescribe (sus filtros) mientras la dirección siga siendo esa, o la que ella misma escribió.
+ *
+ * Por qué no basta con mirar la pestaña: el navegador cambia la dirección en el acto y encola el «hashchange» como una
+ * tarea aparte (HTML, «update document for history step application»), y ``replaceState`` no dispara ninguno. En ese
+ * hueco la vista vieja sigue en el documento; si escribe, el enrutador lee lo escrito y la vuelve a pintar. Pasó con
+ * otra pestaña (Memoria sobre Mi zona: las publicaciones del 11 y 14 dic 2026) y pasa con la misma (un enlace a otra
+ * Memoria mientras la anterior espera el reparto A/B). Cualquier cambio que no hizo la vista la deja sin dueño.
  */
-export function replaceRoute(route, query = '', loc = location, hist = history) {
-  if (routeOf(loc.hash) !== route) return false;
-  const q = String(query);
-  const h = `#/${route}${q ? `?${q}` : ''}`;
-  if (loc.hash === h) return true;
-  try { hist.replaceState(null, '', h); } catch { return false; } // sin historial (un marco de pruebas)
-  return true;
+export function routeOwner(route, loc = location, hist = history) {
+  let seen = loc.hash;
+  const owns = () => routeOf(loc.hash) === route && loc.hash === seen;
+  return {
+    owns,
+    /** Escribe «#/route?query» si la vista sigue siendo dueña. Devuelve si la dirección quedó así. */
+    replace(query = '') {
+      if (!owns()) return false;
+      const q = String(query);
+      const h = `#/${route}${q ? `?${q}` : ''}`;
+      if (loc.hash !== h) {
+        try { hist.replaceState(null, '', h); } catch { return false; } // sin historial (un marco de pruebas)
+      }
+      seen = loc.hash;
+      return true;
+    },
+  };
 }
 
 export function storage(key, value) {

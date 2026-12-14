@@ -3,7 +3,7 @@
 Las corridas de publicación del 11 y del 14 de diciembre de 2026 fallaron porque Memoria, al terminar de montarse
 tarde, escribió «#/memoria…» con ``history.replaceState`` cuando la dirección ya era la de Mi zona: el enrutador pintó
 Memoria otra vez y el sitio no se publicó. Toda reescritura de la dirección con una pestaña fija pasa por
-``replaceRoute`` (lib/dom.js), que no escribe si la persona ya está en otra pestaña.
+``routeOwner`` (lib/dom.js), que no escribe si la dirección ya no es la que la vista vio o escribió.
 """
 
 import re
@@ -24,7 +24,7 @@ def test_route_helpers_with_node():
 
 def test_no_view_rewrites_the_address_with_a_fixed_route():
     """Una llamada nueva a ``history.replaceState``/``pushState`` en una vista reabre la carrera: debe usar
-    ``replaceRoute``. Si la llamada de verdad conserva la pestaña actual, agréguela a ALLOWED con la razón."""
+    ``routeOwner``. Si la llamada de verdad conserva la pestaña actual, agréguela a ALLOWED con la razón."""
     found = []
     for f in sorted(SITE_JS.rglob("*.js")):
         rel = f.relative_to(SITE_JS).as_posix()
@@ -33,7 +33,7 @@ def test_no_view_rewrites_the_address_with_a_fixed_route():
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             if re.search(r"\b(replaceState|pushState)\s*\(", line):
                 found.append(f"{rel}:{n}: {line.strip()[:120]}")
-    assert not found, "Reescriben la dirección sin replaceRoute (lib/dom.js), ver E26:\n" + "\n".join(found)
+    assert not found, "Reescriben la dirección sin routeOwner (lib/dom.js), ver E26:\n" + "\n".join(found)
 
 
 def test_sitio_keeps_whatever_route_is_in_the_address():

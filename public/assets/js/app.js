@@ -6,7 +6,7 @@
 // de una publicación no coinciden entre sí (publicationId distinto), se
 // muestra un aviso y no se mezclan.
 
-import { html, raw, esc, safeUrl, $, $$, storage, replaceRoute } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, storage, routeOwner } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { timeChart, toXY, sparkline, dataTable } from './lib/charts.js';
 import { SITE, DISCLAIMER, OFFICIAL_LINKS, PERU_IMPACTS, PAST_IMPACTS, GLOSSARY } from './content.js';
@@ -1008,13 +1008,14 @@ VIEWS.noticias = {
   },
   async after() {
     const body = $('#news-body');
+    const owner = routeOwner('noticias'); // E26: la dirección que vio esta vista al pintarse
     const hasNews = Boolean(S.dash.news);
     const [feed, clusters, feeds] = await Promise.all([load('feed.json'), hasNews ? load('news/clusters.json') : null, hasNews ? load('news/feeds.json') : null]);
     const deps = clusters?.departmentNames || AM.DEP_NAMES;
     let cur = newsParams();
     let map = null;
-    // La primera llamada llega tras cargar el feed: si la persona ya se fue, no se escribe sobre su pestaña (E26).
-    const setUrl = (p) => replaceRoute('noticias', new URLSearchParams(Object.entries(p).filter(([, v]) => v)));
+    // Llega tras cargar el feed: si la persona ya se fue o siguió otro enlace, no se escribe sobre él (E26).
+    const setUrl = (p) => owner.replace(new URLSearchParams(Object.entries(p).filter(([, v]) => v)));
     const show = (p) => {
       // Parámetros de la URL validados: un valor desconocido no deja la lista vacía sin explicación.
       p = { ...p };
