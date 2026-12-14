@@ -104,5 +104,10 @@ function ownHostsOnly(urls, ownUrls) {
   return urls.filter((u) => own.has(hostOf(u)));
 }
 
+/** Los PDF deducidos que esta parte debe pedir: todos sin partes; con «i/n», los de sus servidores. */
+function ownDerived(derived, ownUrls, shard) {
+  return /^\d+\/\d+$/.test(String(shard || '').trim()) ? ownHostsOnly(derived, ownUrls.map((u) => u || '')) : derived;
+}
+
 // @export
-if (typeof module !== 'undefined') module.exports = { deriveEnfenTargets, parseListing, parseWpPosts, cleanWpdm, ownHostsOnly, dhnPdf, DHN_BASE, ENFEN_BASE };
+if (typeof module !== 'undefined') module.exports = { deriveEnfenTargets, parseListing, parseWpPosts, cleanWpdm, ownHostsOnly, ownDerived, dhnPdf, DHN_BASE, ENFEN_BASE };
