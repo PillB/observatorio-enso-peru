@@ -11,7 +11,7 @@
 // del resumen, dos vistas de detalle (botones en la cabecera del mapa) cruzan los avisos con la memoria de desastres:
 // los avisos por cuenca de la ANA y los distritos en aviso con su historia (assets/historico/historia.json).
 
-import { html, raw, esc, safeUrl, $, $$, clearOfTour } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, clearOfTour, pointerMoved } from './lib/dom.js';
 import { ICON } from './icons.js';
 import { ab, abReady, EXPERIMENTS, VARIANTS } from './ab.js';
 import { fmtDate, fmtNumber } from './lib/format.js';
@@ -841,7 +841,7 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
     const hideTip = () => { if (tip) tip.hidden = true; };
     const svg = $('.amap-svg', root);
     if (svg) {
-      svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') showTip(e.target, e.clientX, e.clientY); });
+      svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && pointerMoved(e)) showTip(e.target, e.clientX, e.clientY); });
       svg.addEventListener('pointerleave', hideTip);
       svg.addEventListener('click', (e) => {
         const u = e.target.closest('[data-basin], [data-dist]');

@@ -124,3 +124,30 @@ respuestas con `expect_response`, no con `wait_for_function`, que evalúa texto 
 - La publicación sigue detenida si una prueba de navegador falla: es lo correcto (AGENT.md §7, preferir no publicar lo
   que no se puede avalar). El costo es que una carrera rara en una prueba detiene el sitio unas 18 h; lo que lo baja es
   que las carreras de este tipo ya no pasen por el código, no reintentar la prueba.
+
+## Anexo: la falla de WebKit que apareció en este PR
+
+La corrida de CI de este PR (49389055565, `journeys`) falló en
+`test_tours_fit_every_reference_device[webkit]`: «iPhone SE (3.ª generación): Memoria de desastres · paso 7 de 20:
+tooltip», el tooltip del mapa encima de la ventana del tutorial. **No la causó este PR**: la misma falla salió el mismo
+día en otra rama sin cambios en el código del sitio (`claude/project-thread-3fa7dm`, 6dd03bb y fa6180f), y es
+intermitente (pasó en `e1a1e38`).
+
+**Causa raíz** (medida con WebKit local y un espía de eventos): el tooltip se abría con un `pointermove` **de verdad**
+(`isTrusted`, `pointerType` «mouse») en el punto exacto donde la prueba tocó «Siguiente» (304, 627). Tras el toque, el
+tutorial mueve su ventana y el mapa se redibuja debajo del puntero quieto; WebKit (y Chromium ante un movimiento sin
+desplazamiento) manda entonces un `pointermove` al elemento nuevo bajo el puntero, y el mapa lo tomaba como «pasar el
+puntero». Con el código anterior, 2 de 4 recorridos abrieron el tooltip en el paso 7; con el arreglo, 0 de 5.
+
+**Arreglo**: `pointerMoved(e)` (lib/dom.js) anota en captura dónde estaba el puntero en cada evento y devuelve falso si
+un evento llega al mismo punto que el anterior (el puntero no se movió); los eventos que arma la página (la
+demostración del tutorial, `isTrusted` falso) siempre cuentan. Lo usan los tooltips de la Memoria y del mapa de
+alertas, y la analítica «pasó el cursor» del Boletín, que contaba esos mismos eventos como pasadas.
+
+**Pruebas**: `tests/js/dom-pointer.test.mjs` (casos a mano) y `test_a_still_pointer_does_not_open_the_memoria_tooltip`
+(Chromium: llegar moviendo abre el tooltip; tocar y repetir el mismo punto no; mover 3 px lo vuelve a abrir). Falla
+con el código de `main`.
+
+**Compromisos**: el tooltip del mapa de alertas usa el mismo código pero no tiene su propia prueba de navegador (sus
+puntos dependen de la fecha de los avisos); lo cubre la prueba de la función. Un puntero que de verdad vuelve
+exactamente al mismo píxel entre dos eventos no abriría el tooltip hasta moverse un píxel más.

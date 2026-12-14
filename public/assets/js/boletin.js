@@ -15,7 +15,7 @@
 //
 // La suscripción por correo (doble confirmación, baja en un clic) habla con /api/boletin/ (functions/_lib/boletin-subs.js).
 
-import { html, raw, safeUrl, $, $$, routeOwner } from './lib/dom.js';
+import { html, raw, safeUrl, $, $$, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import { ab, abReady, hasBackend } from './ab.js';
@@ -683,7 +683,7 @@ export const boletinView = {
       }
     });
     // La analítica de «pasó el cursor» cuenta solo el mapa o el mosaico, no la tabla ni las tarjetas.
-    root.addEventListener('mouseover', (ev) => { if (ev.target.closest?.('.bol-svg [data-dep], .bol-tiles [data-dep]')) exp.mark('hover'); }, { passive: true });
+    root.addEventListener('mouseover', (ev) => { if (pointerMoved(ev) && ev.target.closest?.('.bol-svg [data-dep], .bol-tiles [data-dep]')) exp.mark('hover'); }, { passive: true });
     // Tres partes: el enlace del correo (si lo hay), la hoja (se redibuja al elegir) y la suscripción, que no se
     // redibuja para no borrar lo que la persona está escribiendo.
     root.innerHTML = String(html`${q.has('diagnostico') ? diagPanel() : ''}${tokenKind ? tokenPanel(tokenKind) : ''}<div id="bol-main"></div>${deliveryCard(doc, enabled)}`);

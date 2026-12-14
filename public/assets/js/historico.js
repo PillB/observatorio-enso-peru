@@ -6,7 +6,7 @@
 // explican en docs/memoria-desastres.md. Toda cifra de impacto es la que reporta la fuente; el
 // navegador solo cuenta y filtra (historico-model.js, el mismo cálculo que los CSV del equipo).
 
-import { html, raw, esc, safeUrl, $, $$, clearOfTour, routeOwner } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, clearOfTour, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
@@ -1399,7 +1399,7 @@ function wire(root, D, s, set) {
     clearOfTour(tip, x, y);
   };
   const hide = () => { if (tip) tip.hidden = true; };
-  svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') show(e.target.closest('[data-tip]') || e.target.closest('[data-code]'), e.clientX, e.clientY); });
+  svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && pointerMoved(e)) show(e.target.closest('[data-tip]') || e.target.closest('[data-code]'), e.clientX, e.clientY); });
   svg.addEventListener('pointerleave', hide);
   const pick = (code) => { hide(); SESSION?.mark('select'); set({ area: s.area === code ? '' : code, foco: '' }, '#hz-side'); };
   svg.addEventListener('click', (e) => {

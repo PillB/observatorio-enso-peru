@@ -78,6 +78,29 @@ export function routeOwner(route, loc = location, hist = history) {
   };
 }
 
+// Dónde estaba el puntero en el evento anterior y en el último (ver ``pointerMoved``). Lo anota un oyente en captura
+// sobre el documento, que corre antes que el de cualquier mapa.
+const PTR = { px: NaN, py: NaN, x: NaN, y: NaN };
+/** Anota cada evento de puntero en ``ptr``. Exportada para probarla sin navegador. */
+export function trackPointer(ptr, e) {
+  ptr.px = ptr.x; ptr.py = ptr.y; ptr.x = e.clientX; ptr.y = e.clientY;
+}
+if (typeof document !== 'undefined') {
+  for (const t of ['pointermove', 'pointerdown', 'pointerup']) document.addEventListener(t, (e) => trackPointer(PTR, e), { capture: true, passive: true });
+}
+
+/**
+ * Si un ``pointermove``/``mouseover`` viene de que la persona movió el puntero, y no de que la página se movió debajo
+ * de un puntero quieto. WebKit (y Chromium al desplazar) mandan un ``pointermove`` cuando el contenido cambia bajo el
+ * puntero: tras tocar «Siguiente» en el tutorial de un iPhone, el mapa que se redibujó debajo abría su tooltip donde
+ * estaba el botón, encima de la ventana del tutorial (CI de PR #183, 14 dic 2026). Mismo lugar que el evento anterior
+ * = no se movió. Un evento que arma la página (la demostración del tutorial, ``isTrusted`` falso) siempre cuenta: si
+ * no, repetir la demostración en el mismo punto no volvería a abrir el tooltip. ``ptr`` es para las pruebas.
+ */
+export function pointerMoved(e, ptr = PTR) {
+  return !e.isTrusted || !(e.clientX === ptr.px && e.clientY === ptr.py);
+}
+
 export function storage(key, value) {
   try {
     if (value === undefined) return localStorage.getItem(key);
