@@ -15,7 +15,7 @@
 //
 // La suscripción por correo (doble confirmación, baja en un clic) habla con /api/boletin/ (functions/_lib/boletin-subs.js).
 
-import { html, raw, safeUrl, $, $$ } from './lib/dom.js';
+import { html, raw, safeUrl, $, $$, replaceRoute } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import { ab, abReady, hasBackend } from './ab.js';
@@ -435,8 +435,7 @@ function tokenPanel(kind) {
 function dropToken(kind) {
   const p = params();
   p.delete(kind);
-  const s = p.toString();
-  try { history.replaceState(null, '', `#/boletin${s ? `?${s}` : ''}`); } catch { /* sin historial */ }
+  replaceRoute('boletin', p); // tras la respuesta del servidor, la persona puede estar ya en otra pestaña (E26)
 }
 
 async function wireToken(kind, token, doc) {
@@ -629,8 +628,7 @@ export const boletinView = {
     const keepHash = () => {
       const p = params();
       if (st.sel) p.set('dep', st.sel); else p.delete('dep');
-      const s = p.toString();
-      try { history.replaceState(null, '', `#/boletin${s ? `?${s}` : ''}`); } catch { /* sin historial */ }
+      replaceRoute('boletin', p);
     };
     const pick = (code, scroll = true) => {
       st.sel = st.sel === code ? '' : code;

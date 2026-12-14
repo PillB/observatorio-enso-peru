@@ -139,6 +139,65 @@ def test_leaving_memoria_before_its_catalog_arrives_keeps_the_new_tab(site, brow
         ctx.close()
 
 
+# Retiene los «hashchange» de window mientras ``__holdHash`` sea verdadero y los entrega con ``__releaseHash()``: así
+# una prueba puede abrir a voluntad el hueco entre el cambio de dirección y la reacción del enrutador. (Un oyente en
+# captura sobre window no sirve: en Chromium corre después de los oyentes normales de window.)
+HOLD_HASHCHANGE = """(() => {
+  const add = window.addEventListener.bind(window);
+  const queue = [];
+  const wrapped = [];
+  window.__holdHash = false;
+  window.__releaseHash = () => { window.__holdHash = false; for (const e of queue.splice(0)) for (const f of wrapped) f(e); };
+  window.addEventListener = function (type, fn, opts) {
+    if (type !== 'hashchange') return add(type, fn, opts);
+    const f = (e) => (typeof fn === 'function' ? fn.call(window, e) : fn.handleEvent(e));
+    wrapped.push(f);
+    return add(type, (e) => { if (window.__holdHash) { if (!queue.includes(e)) queue.push(e); } else f(e); }, opts);
+  };
+})();"""
+
+
+def test_a_view_finishing_late_never_rewrites_another_tabs_address(site, browser):
+    """E26: entre el cambio de dirección y el «hashchange» que pinta la pestaña nueva, Memoria terminaba de montarse
+    (su vista seguía en el DOM, así que la guarda de E25, ``root.isConnected``, no la paraba) y escribía
+    «#/memoria?…» con ``replaceState`` sobre «#/zona?area=20». El ``hashchange`` llegaba después, leía la dirección
+    ya reescrita y volvía a pintar Memoria: Mi zona no aparecía nunca. Así fallaron las corridas de publicación del
+    11 y del 14 de diciembre de 2026 (48696001895 y 49196205041) y el sitio se quedó en la publicación anterior.
+
+    La carrera se vuelve determinista reteniendo el ``hashchange`` hasta que Memoria terminó de dibujarse."""
+    base, _ = site
+    ctx = _ctx(browser)
+    ctx.add_init_script(HOLD_HASHCHANGE)
+    try:
+        pg = _page(ctx)
+        held = []
+        pg.route(re.compile(r".*/eventos\.json.*"), lambda r: held.append(r))
+        pg.goto(f"{base}#/memoria")
+        expect(pg.locator("#hz-root .skeleton")).to_have_count(1)
+        pg.wait_for_timeout(300)
+        assert held, "Memoria no pidió su catálogo"
+        pg.evaluate("window.__holdHash = true; location.hash = '#/zona?area=20'")
+        # El catálogo llega entero; después Memoria espera el reparto A/B de la vista (hasta 1,2 s) y se dibuja. Con el
+        # código de antes, ahí reescribía la dirección; con el de ahora, ve que la dirección ya no es suya y no monta.
+        # (Sin wait_for_function: la CSP del sitio no permite evaluar texto.)
+        with pg.expect_response(re.compile(r".*/eventos\.json.*")) as resp:
+            for r in held:
+                r.continue_()
+        resp.value.finished()
+        pg.unroute(re.compile(r".*/eventos\.json.*"))
+        pg.wait_for_timeout(3000)
+        assert pg.evaluate("location.hash") == "#/zona?area=20", "Memoria reescribió la dirección de otra pestaña"
+        # Tampoco se montó con los filtros de Mi zona («?area=20» leído como un lugar de la memoria).
+        expect(pg.locator("#hz-root")).to_contain_text("Cargando el catálogo")
+        pg.evaluate("window.__releaseHash()")
+        expect(pg.locator("main h1")).to_contain_text("en mi lugar", timeout=20000)
+        expect(pg.locator("main")).to_contain_text("Último ICEN publicado", timeout=20000)
+        expect(pg.locator("#hz-root")).to_have_count(0)
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
 @pytest.mark.parametrize("hours,old", [(1, False), (30, False), (8 * 24, True), (31 * 24, True)], ids=["mismo-dia", "dia-siguiente", "semana", "mes"])
 def test_a_returning_visitor_sees_the_same_age_on_every_tab(site, browser, hours, old):
     """Vuelve al día siguiente, a la semana o al mes y el sitio sigue con la misma publicación (la actualización no

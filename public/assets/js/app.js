@@ -6,7 +6,7 @@
 // de una publicación no coinciden entre sí (publicationId distinto), se
 // muestra un aviso y no se mezclan.
 
-import { html, raw, esc, safeUrl, $, $$, storage } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, storage, replaceRoute } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { timeChart, toXY, sparkline, dataTable } from './lib/charts.js';
 import { SITE, DISCLAIMER, OFFICIAL_LINKS, PERU_IMPACTS, PAST_IMPACTS, GLOSSARY } from './content.js';
@@ -1013,7 +1013,8 @@ VIEWS.noticias = {
     const deps = clusters?.departmentNames || AM.DEP_NAMES;
     let cur = newsParams();
     let map = null;
-    const setUrl = (p) => history.replaceState(null, '', `#/noticias?${new URLSearchParams(Object.entries(p).filter(([, v]) => v)).toString()}`);
+    // La primera llamada llega tras cargar el feed: si la persona ya se fue, no se escribe sobre su pestaña (E26).
+    const setUrl = (p) => replaceRoute('noticias', new URLSearchParams(Object.entries(p).filter(([, v]) => v)));
     const show = (p) => {
       // Parámetros de la URL validados: un valor desconocido no deja la lista vacía sin explicación.
       p = { ...p };

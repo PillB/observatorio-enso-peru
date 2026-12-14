@@ -46,6 +46,24 @@ export function safeUrl(u) {
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+/** La pestaña de una dirección: «#/memoria?area=20» → «memoria», «#/» y «» → «». */
+export const routeOf = (hash) => String(hash || '').replace(/^#\/?/, '').split('?')[0];
+
+/**
+ * Reescribe la dirección de la pestaña ``route`` (sus filtros) solo si la persona sigue en esa pestaña. Una vista
+ * que termina tarde (un catálogo lento, el reparto A/B) puede correr cuando la dirección ya es la de otra pestaña
+ * pero el enrutador todavía no la pintó: el «hashchange» llega después. Escribir ahí «#/memoria…» hacía que el
+ * enrutador leyera la dirección reescrita y volviera a pintar Memoria en lugar de Mi zona (E26). Devuelve si escribió.
+ */
+export function replaceRoute(route, query = '', loc = location, hist = history) {
+  if (routeOf(loc.hash) !== route) return false;
+  const q = String(query);
+  const h = `#/${route}${q ? `?${q}` : ''}`;
+  if (loc.hash === h) return true;
+  try { hist.replaceState(null, '', h); } catch { return false; } // sin historial (un marco de pruebas)
+  return true;
+}
+
 export function storage(key, value) {
   try {
     if (value === undefined) return localStorage.getItem(key);
