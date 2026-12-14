@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from .feeds import BEYOND_RECORD, FormatChanged, Parsed
+from .feeds import BEYOND_RECORD, STEP_BEYOND, ZERO_FILL, FormatChanged, Parsed
 from .feeds import cpc, godas, gobpe_enfen, imarpe_repo, peru
 from . import archive
 from . import partes
@@ -283,6 +283,14 @@ SOURCES: list[Source] = [
            ["https://psl.noaa.gov/data/correlation/nina34.anom.data"],
            _txt(lambda t: cpc.parse_psl_matrix(t, name="ersst6-nino34")), 31, 50, "index", "psl-nina34.anom.data",
            docs="https://psl.noaa.gov/data/timeseries/month/DS/NINO34/"),
+    Source("cpc-nino34-detrend", "NOAA / CPC", "Anomalía mensual de TSM Niño 3.4 (ERSSTv6, climatología del ONI)",
+           ["https://www.cpc.ncep.noaa.gov/data/indices/detrend.nino34.ascii.txt"],
+           _txt(lambda t: cpc.parse_monthly_anom(t, name="nino34-detrend")), 31, 50, "index", "cpc-detrend-nino34.txt",
+           docs="https://www.cpc.ncep.noaa.gov/data/indices/"),
+    Source("cpc-rnino34", "NOAA / CPC", "Anomalía mensual relativa de TSM Niño 3.4 (ERSSTv6, serie mensual del RONI)",
+           ["https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt"],
+           _txt(lambda t: cpc.parse_monthly_anom(t, name="rnino34")), 31, 50, "index", "cpc-rnino34.txt",
+           docs="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php"),
     Source("cpc-roni", "NOAA / CPC", "RONI — Índice Oceánico Relativo de El Niño (oficial)",
            ["https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"], _txt(lambda t: cpc.parse_seasonal(t, name="roni")),
            31, 80, "index", "cpc-roni.txt", critical=True,
@@ -1206,6 +1214,20 @@ class Builder:
                             else (lambda v: {"tone": sig.anomaly_tone(v)}),
                             description=f"Anomalía mensual de TSM en la región {region}. NOAA ERSSTv6, llevada a la base 1991–2020.")
 
+    def _cross_nino34(self) -> None:
+        """Niño 3.4 ERSSTv6 de PSL frente al de CPC (``detrend.nino34``): el mismo producto con otra climatología. Si un
+        mes reciente se aparta de su diferencia habitual, uno de los dos está mal (``drift.offset_breaks``)."""
+        psl, cpc_ = self.series.get("nino34"), self.data("cpc-nino34-detrend")
+        if not psl or not cpc_:
+            return
+        breaks = drift.offset_breaks(cpc_, psl["points"])
+        if breaks:
+            k, d, usual = breaks[-1]
+            self.log.add("warning", "psl-ersst6-nino34", "validate", "nino34-products-disagree",
+                         f"Niño 3.4 ERSSTv6 de PSL y de CPC (detrend.nino34) no cuadran en {len(breaks)} meses recientes "
+                         f"(el último: {k}, PSL − CPC = {d:+.2f} °C frente a {usual:+.2f} °C habitual para ese mes). "
+                         "Es el mismo producto con otra base: comparar los dos archivos y ver cuál cambió.")
+
     def _oisst_series(self) -> None:
         """Las cuatro regiones Niño del análisis OISST v2.1 (CPC)."""
         oi = self.data("cpc-sstoi")
@@ -1243,6 +1265,7 @@ class Builder:
 
     def build_series(self) -> None:
         self._ersst_series()
+        self._cross_nino34()
         self._oisst_series()
         icen = self.data("igp-icen")
         if icen:
@@ -2999,6 +3022,10 @@ def _log_parser_warnings(log: EventLog, source_id: str, warnings: list[str]) -> 
     for w in warnings:
         if BEYOND_RECORD in w:
             log.add("warning", source_id, "validate", "value-beyond-record", w)
+        elif STEP_BEYOND in w:
+            log.add("warning", source_id, "validate", "step-beyond-record", w)
+        elif ZERO_FILL in w:
+            log.add("warning", source_id, "validate", "zero-fill", w)
         else:
             log.add("warning", source_id, "validate", "implausible-value", w)
 

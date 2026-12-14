@@ -5,8 +5,9 @@ qué se vio, dónde (documento, página, dirección y fecha de lectura), la evid
 Las copias de los documentos citados están en la rama `data-archive` del repositorio (la huella SHA-256 identifica
 el archivo exacto). Revisión del 14 de diciembre de 2026.
 
-Resumen: **3 errores en documentos oficiales** (dos del ENFEN, uno de NOAA PSL) y **2 observaciones de método** para
-los expertos. El valor del ICEN de setiembre de 2026 que publica el sitio (+4,50 °C) **es correcto**: es el del
+Resumen: **4 errores en documentos y archivos oficiales** (dos del ENFEN, uno de NOAA PSL en su texto y uno en un
+valor de octubre de 2026), **2 observaciones de método** para los expertos y **2 cambios de fuentes** que el sitio ya
+adaptó. El valor del ICEN de setiembre de 2026 que publica el sitio (+4,50 °C) **es correcto**: es el del
 archivo oficial del IGP y lo confirman OISST y el propio informe del ENFEN del 27 de noviembre.
 
 ## 1. ENFEN · dos informes técnicos con el número «AÑO 12 N° 20»
@@ -85,7 +86,35 @@ más frío en los picos. ICEN oficial de setiembre de 2026: 4,50; con ERSSTv6 da
   La Nota Técnica ENFEN 01-2024 define ERSSTv5; un cambio de producto debería constar en el archivo (`ICEN.txt`
   solo dice «Versión oficial»).
 
-## 6. Lo que se revisó y estaba bien
+## 6. NOAA PSL · Niño 3.4 ERSSTv6 de octubre de 2026 no coincide con el de CPC
+
+PSL (`nina34.anom.data`) y CPC (`detrend.nino34.ascii.txt`) publican el **mismo** producto, Niño 3.4 de ERSSTv6, con
+otra climatología (PSL 1981–2010; CPC la del ONI). Por eso su diferencia es una constante por mes del calendario: en
+2015–2026, octubre siempre da PSL − CPC = −0,04 o −0,05 °C (PSL llevado a 1991–2020). En octubre de 2026 da
+**−0,19 °C**: PSL 2,72 °C (base 1981–2010) frente a CPC 2,83 °C (leídos el 14 dic 2026; noviembre vuelve a cuadrar).
+
+- **Cuál es coherente**: el ONI oficial de CPC para SON 2026 (2,73) es la media de CPC de setiembre, octubre y
+  noviembre (2,54 + 2,83 + 2,82) / 3 = 2,73. Y OISST (`sstoi.indices`) da octubre ≈ noviembre (3,25 y 3,20), como CPC
+  (2,83 y 2,82), no una subida de 0,17 °C como PSL (2,72 → 2,89). Lo más probable es que PSL no haya tomado la
+  revisión de octubre que NCEI publica con el mes siguiente.
+- **Sugerencia a PSL**: regenerar `nina34.anom.data` (y revisar `nina1.anom.data`, que se arma igual).
+- **En el sitio**: la corrida diaria compara los dos archivos y avisa `nino34-products-disagree` cuando un mes reciente
+  se aparta más de 0,10 °C de su diferencia habitual (`drift.offset_breaks`).
+
+## 7. Cambios en las fuentes (diciembre de 2026)
+
+| Fuente | Cambio | Qué hace ahora el sitio |
+|---|---|---|
+| NOAA NCEI · ERSSTv5 | Retirado en junio de 2026 (aviso de PSL del 26 abr 2026); ERSSTv6 es el oficial para la fase ENSO desde el 3 ago 2026. `ersst5.nino.mth.91-20.ascii` de CPC quedó en junio de 2026 y ya no figura en el índice de CPC | El sitio ya usaba ERSSTv6. Suma los dos archivos mensuales de ERSSTv6 que CPC publica en su lugar: `detrend.nino34.ascii.txt` (Niño 3.4 con la climatología del ONI) y `Rnino34.ascii.txt` (Niño 3.4 relativo, la serie mensual del RONI: su media de setiembre a noviembre, 2,15, es el RONI de SON), para contrastar PSL |
+| Andina | `andina.pe/agencia/rss/3.xml` responde 404 desde el 11 dic 2026 (5 corridas caídas) | Lee el feed general `andina.pe/agencia/rss` |
+
+**Lo que implica para el ICEN (pregunta del punto 5)**: con ERSSTv5 retirado en junio, el ICEN de junio en adelante
+no puede salir de ERSSTv5 de NCEI. Despejando la media de 3 meses del `ICEN.txt` desde mayo (que sí cuadra con
+ERSSTv5: (1,31 + 1,82 + 2,82) / 3 = 1,98), los meses que usa el IGP serían julio 3,34, agosto 3,98, setiembre 4,62 y
+octubre 4,90 °C: entre 0,07 y 0,35 °C por debajo de OISST y entre 0,5 y 0,8 °C por encima de ERSSTv6. No es ninguno de los dos
+productos públicos, así que conviene que el IGP documente la fuente en el archivo.
+
+## 8. Lo que se revisó y estaba bien
 
 - **ICEN +4,50 °C** (aviso de las corridas del 11 y 14 dic): es el valor del IGP; las fallas de esas corridas fueron
   de navegación del sitio, no del dato.
@@ -100,6 +129,9 @@ más frío en los picos. ICEN oficial de setiembre de 2026: 4,50; con ERSSTv6 da
 
 | Hallazgo | Riesgo | Arreglo |
 |---|---|---|
+| Un signo perdido solo en el mes nuevo (+3,98 → −3,98) pasaba sin aviso en 13 fuentes (simulador de deriva) | El sitio publicaría el contrario del dato | `step-beyond-record`: el salto del último mes frente al mayor de toda la serie; `recent-sign-flip`: un valor publicado que vuelve como su espejo |
+| Meses finales rellenados con 0,00 se publicaban como datos | Un ICEN «neutro» inventado en plena alerta | `zero-fill`: dos o más 0,00 exactos al final se quitan, como el centinela |
+| PSL y CPC dan Niño 3.4 distinto en octubre de 2026 | Un error de una fuente sin contraste | `nino34-products-disagree` con los archivos nuevos de CPC |
 | Los lectores descartaban un ICEN > 6,0 °C y un Niño 1+2 mensual > 7,0 °C como «implausibles» | Con Niño 1+2 semanal en +6,4 °C, el pico del evento habría desaparecido y el sitio habría mostrado el mes anterior como «último» | Control en dos niveles: fuera del límite físico (−8 a +12 °C) se descarta; entre el récord y ese límite se **publica** y se avisa con `value-beyond-record` para comprobarlo con otra fuente |
 | El esquema del informe técnico rechazaba un ICEN > 6,0 °C | Un ICEN temporal récord habría bloqueado toda la tabla de índices del informe | El ICEN usa el límite físico costero; ONI y RONI conservan el suyo |
 | La perspectiva del comunicado N° 21 se publicó sin «hasta febrero de 2027» ni «luego fuerte» | Dato oficial omitido en silencio | Se lee «del mismo año», «de ese año» y «cambiar/pasar a»; un «hasta <mes>» que no se lee marca la perspectiva como no leída (aviso) |

@@ -204,7 +204,6 @@
   "python/enso/feedparse.py::_rss_item": 19,
   "python/enso/feedparse.py::_salvage": 22,
   "python/enso/feedparse.py::parse": 25,
-  "python/enso/feeds/__init__.py::check_series": 11,
   "python/enso/feeds/cpc.py::parse_heat_content": 18,
   "python/enso/feeds/cpc.py::parse_seasonal": 11,
   "python/enso/feeds/cpc.py::parse_weekly": 24,

@@ -72,7 +72,9 @@ def test_warning_codes_tell_a_kept_record_from_a_dropped_value():
     log = obs.EventLog()
     obs._log_parser_warnings(log, "igp-icen", peru.parse_icen_txt(_icen_with_last("6.40")).warnings)
     obs._log_parser_warnings(log, "igp-icen", peru.parse_icen_txt(_icen_with_last("13.00")).warnings)
+    # 6,40 tras 4,50 es también un salto mayor que cualquiera de la historia (test_ataques_lectura.py).
     assert [(e.severity, e.code) for e in log.events] == [("warning", "value-beyond-record"),
+                                                          ("warning", "step-beyond-record"),
                                                           ("warning", "implausible-value")]
 
 

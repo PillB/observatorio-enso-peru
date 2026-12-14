@@ -124,6 +124,38 @@ def parse_seasonal(text: str, *, name: str = "roni") -> Parsed:
 
 
 # ---------------------------------------------------------------------------
+# Niño 3.4 mensual de CPC con ERSSTv6 (detrend.nino34.ascii.txt, Rnino34.ascii.txt)
+# ---------------------------------------------------------------------------
+def parse_monthly_anom(text: str, *, name: str) -> Parsed:
+    """Serie mensual «YR MON … ANOM» de CPC: ``detrend.nino34.ascii.txt`` (Niño 3.4 ERSSTv6 con la climatología
+    del ONI, ``YR MON TOTAL ClimAdjust ANOM``) y ``Rnino34.ascii.txt`` (Niño 3.4 relativo, la serie mensual del RONI,
+    ``YR MTH ANOM``). La columna se busca por el nombre «ANOM» en la cabecera, no por posición. Desde 2026 son los
+    reemplazos de ``ersst5.nino.mth.91-20.ascii``, que CPC dejó de actualizar en junio y quitó de su índice."""
+    cols, pts = None, []
+    for raw in text.splitlines():
+        parts = raw.split()
+        if parts and parts[0].upper() in ("YR", "YEAR"):
+            cols = [c.upper() for c in parts]
+            continue
+        if cols is None or len(parts) != len(cols) or not re.fullmatch(r"\d{4}", parts[0]):
+            continue
+        pts.append({"period": period(int(parts[0]), int(parts[1])),
+                    "value": norm_missing(_num_or_fail(parts[cols.index("ANOM")], name), -99.0)})
+    if not cols or "ANOM" not in cols:
+        raise FormatChanged(f"{name}: falta la cabecera «YR MON … ANOM»")
+    pts = trim_missing(pts)
+    warnings = check_series(pts, lo=-4.5, hi=4.5, name=name)
+    return Parsed(pts, fingerprint(name, " ".join(cols)), warnings, {"columns": cols})
+
+
+def _num_or_fail(tok: str, name: str) -> float:
+    try:
+        return float(tok)
+    except ValueError:
+        raise FormatChanged(f"{name}: valor no numérico «{tok}» (¿coma decimal u otro centinela?)") from None
+
+
+# ---------------------------------------------------------------------------
 # Tablas mensuales de regiones Niño (ersst5.nino.mth.91-20.ascii, sstoi.indices)
 # ---------------------------------------------------------------------------
 REGION_ALIASES = {

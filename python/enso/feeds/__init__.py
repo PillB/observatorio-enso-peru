@@ -73,8 +73,49 @@ BEYOND_RECORD = "valor fuera del rango histórico, conservado"
 COASTAL_SST_HARD = (-8.0, 12.0)
 
 
+#: Comienzo del aviso de un salto del último mes mayor que cualquiera de la historia de la serie: un signo
+#: perdido en el mes nuevo (+3,98 → −3,98) cae dentro del rango y solo se ve así. ``acquire`` lo anota como
+#: ``step-beyond-record``. El umbral sale de la propia serie (su mayor cambio mensual), no de un número fijo.
+STEP_BEYOND = "salto del último mes mayor que cualquiera de su historia"
+#: Comienzo del aviso de meses finales rellenados con 0,00 en lugar del centinela (dos o más ceros exactos al final):
+#: el mes sin dato se publicaría como «neutro». ``acquire`` lo anota como ``zero-fill``.
+ZERO_FILL = "meses finales rellenados con 0,00"
+
+
+def _zero_fill(points: list[dict], name: str) -> list[str]:
+    """Dos o más 0,00 exactos al final son relleno, no datos (la probabilidad de dos ceros exactos seguidos en una
+    serie con dos decimales es ~1/40 000): se quitan de la serie, como el centinela, y se avisa."""
+    tail = 0
+    while tail < len(points) and points[-1 - tail]["value"] == 0:
+        tail += 1
+    if tail < 2:
+        return []
+    msg = f"{name}: {ZERO_FILL} ({points[-tail]['period']} a {points[-1]['period']}): se quitan como faltantes"
+    del points[-tail:]
+    return [msg]
+
+
+def _step_check(points: list[dict], name: str) -> list[str]:
+    """El cambio entre los dos últimos meses consecutivos con dato frente al mayor cambio mensual de toda la serie
+    anterior. Solo el último: el aviso dura lo que tarda en llegar el mes siguiente."""
+    vals = [(p["period"], p["value"]) for p in points if p["value"] is not None]
+    steps = [(b[0], round(b[1] - a[1], 6)) for a, b in zip(vals, vals[1:]) if _next_month(a[0]) == b[0]]
+    if len(steps) < 24 or steps[-1][0] != vals[-1][0]:
+        return []
+    record = max(abs(d) for _, d in steps[:-1])
+    per, d = steps[-1]
+    if abs(d) <= record:
+        return []
+    return [f"{name}: {STEP_BEYOND} {per} ({d:+.2f}; el mayor antes: {record:.2f}); comprobar el signo y la unidad"]
+
+
+def _next_month(per: str) -> str:
+    y, m = int(per[:4]), int(per[5:7])
+    return period(y + m // 12, m % 12 + 1)
+
+
 def check_series(points: list[dict], *, lo: float, hi: float, name: str,
-                 min_points: int = 12, hard: Optional[tuple[float, float]] = None) -> list[str]:
+                 min_points: int = 12, hard: Optional[tuple[float, float]] = None, step: bool = True) -> list[str]:
     """Valida una serie mensual. Lanza FormatChanged si es inutilizable.
 
     ``lo``/``hi`` es el rango que la serie no ha dejado nunca (el «histórico»); ``hard``, el límite físico.
@@ -82,20 +123,29 @@ def check_series(points: list[dict], *, lo: float, hi: float, name: str,
     descarta lo que cae fuera del límite físico; lo que queda entre los dos se **conserva** y se avisa
     (``BEYOND_RECORD``): un evento récord es justo el valor que el sitio no puede esconder (El Niño costero de 2026
     llevó Niño 1+2 OISST a +5,7 °C mensual y +6,4 °C semanal, más allá de 1983 y 1998). Es la prueba de rango en dos
-    niveles del control de calidad de la OMM (WMO-No. 488, límites físicos frente a climatológicos)."""
+    niveles del control de calidad de la OMM (WMO-No. 488, límites físicos frente a climatológicos).
+
+    ``step``: avisa si el último cambio mensual supera todos los de la historia (``STEP_BEYOND``). GODAS lo apaga: su
+    último mes sale de un cálculo propio sobre los campos del mes, no del archivo, y se valida aparte."""
     _check_periods(points, name, min_points)
+    zeros = _zero_fill(points, name)
     hlo, hhi = hard if hard else (lo, hi)
     vals = [p for p in points if p["value"] is not None]
-    warnings = [f"{name}: {BEYOND_RECORD} {p['period']}={p['value']} (rango histórico [{lo}, {hi}], límite físico "
-                f"[{hlo}, {hhi}]); comprobar con otra fuente"
-                for p in vals if hlo <= p["value"] <= hhi and not lo <= p["value"] <= hi]
+    warnings = _beyond_record(vals, name, (lo, hi), (hlo, hhi))
     bad = [p for p in vals if not hlo <= p["value"] <= hhi]
     if len(bad) > max(3, len(points) // 50):
         raise FormatChanged(f"{name}: {len(bad)} valores fuera de rango [{hlo}, {hhi}]")
     for p in bad:
         warnings.append(f"{name}: valor implausible descartado {p['period']}={p['value']}")
         p["value"] = None
-    return warnings
+    return zeros + warnings + (_step_check(points, name) if step else [])
+
+
+def _beyond_record(vals: list[dict], name: str, rec: tuple[float, float], phys: tuple[float, float]) -> list[str]:
+    """Avisos de los valores fuera del rango histórico ``rec`` y dentro del físico ``phys`` (se conservan)."""
+    return [f"{name}: {BEYOND_RECORD} {p['period']}={p['value']} (rango histórico [{rec[0]}, {rec[1]}], límite físico "
+            f"[{phys[0]}, {phys[1]}]); comprobar con otra fuente"
+            for p in vals if phys[0] <= p["value"] <= phys[1] and not rec[0] <= p["value"] <= rec[1]]
 
 
 def _check_periods(points: list[dict], name: str, min_points: int) -> None:
