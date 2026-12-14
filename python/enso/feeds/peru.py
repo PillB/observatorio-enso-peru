@@ -7,7 +7,7 @@ import re
 from datetime import date
 from typing import Optional
 
-from . import MONTHS_ES, FormatChanged, Parsed, check_series, fingerprint, period, trim_missing
+from . import COASTAL_SST_HARD, MONTHS_ES, FormatChanged, Parsed, check_series, fingerprint, period, trim_missing
 from .cpc import html_to_text
 
 # Estados del «Sistema de alerta ante El Niño Costero / La Niña Costera».
@@ -260,6 +260,6 @@ def parse_icen_txt(text: str) -> Parsed:
     pts = trim_missing(pts)
     if not pts:
         raise FormatChanged("icen: sin filas «año mes valor»")
-    warnings = check_series(pts, lo=-4.0, hi=6.0, name="icen-igp")
+    warnings = check_series(pts, lo=-4.0, hi=6.0, name="icen-igp", hard=COASTAL_SST_HARD)
     version = next((h for h in header if "ICEN" in h), "")
     return Parsed(pts, fingerprint("icen-igp", version), warnings, {"header": header, "version": version})

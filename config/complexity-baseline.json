@@ -325,7 +325,7 @@
   "python/enso/observatory.py::_fetch_godas": 43,
   "python/enso/observatory.py::_get_communique": 13,
   "python/enso/observatory.py::_parse_enfen": 12,
-  "python/enso/observatory.py::acquire": 19,
+  "python/enso/observatory.py::acquire": 18,
   "python/enso/observatory.py::acquire_news": 157,
   "python/enso/observatory.py::acquire_news.fetch #2": 11,
   "python/enso/observatory.py::acquire_news.on_result": 16,

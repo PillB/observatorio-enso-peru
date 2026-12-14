@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from .feeds import FormatChanged, Parsed
+from .feeds import BEYOND_RECORD, FormatChanged, Parsed
 from .feeds import cpc, godas, gobpe_enfen, imarpe_repo, peru
 from . import archive
 from . import partes
@@ -574,8 +574,7 @@ def acquire(src: Source, fetcher, fixtures: Optional[Path], previous: PreviousPu
         acq.retrieved_at, acq.archived_at, acq.sha256 = resp.retrieved_at, resp.archived_at, resp.sha256
         acq.fingerprint = parsed.fingerprint
         acq.warnings = parsed.warnings
-        for w in parsed.warnings:
-            log.add("warning", src.id, "validate", "implausible-value", w)
+        _log_parser_warnings(log, src.id, parsed.warnings)
         # Avisos del lector (meses no leídos, servidor sin respuesta con el histórico publicado, histórico viejo).
         for stage, code, msg in (parsed.meta or {}).get("events") or []:
             log.add("warning", src.id, stage, code, msg)
@@ -2992,6 +2991,16 @@ def load_n8n_relay(n8n_dir: Path, log: EventLog):
     _warn_token_expiring(log, "relay-n8n", "de la credencial de n8n", collector,
                          "crear otro token y actualizar la credencial «GitHub ENSO (n8n)» (docs/n8n.md, pasos 2 y 3).")
     return relay
+
+
+def _log_parser_warnings(log: EventLog, source_id: str, warnings: list[str]) -> None:
+    """Avisos de un parser. Un valor récord conservado (``feeds.BEYOND_RECORD``) no es un valor descartado: tiene su
+    propio código, para que la incidencia diga «comprobar con otra fuente» y no «se descartó»."""
+    for w in warnings:
+        if BEYOND_RECORD in w:
+            log.add("warning", source_id, "validate", "value-beyond-record", w)
+        else:
+            log.add("warning", source_id, "validate", "implausible-value", w)
 
 
 def _fixture_date(fixtures: Path) -> Optional[date]:

@@ -55,10 +55,14 @@ THERMOCLINE_STATES = ["somera", "somera_normal", "normal", "normal_profunda", "p
 _PERIOD = {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"}
 _DAY = {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"}
 _INDEX = {"type": ["number", "null"], "minimum": -4.0, "maximum": 6.0}
+#: El ICEN es una media de Niño 1+2: su límite es el físico de la TSM costera (``feeds.COASTAL_SST_HARD``), no el
+#: del ONI. Con el máximo de 6,0 °C, el ICEN temporal de un evento récord (+5,0 °C en octubre de 2026 y subiendo)
+#: habría bloqueado toda la tabla de índices del informe con «informe-schema».
+_ICEN = {"type": ["number", "null"], "minimum": -8.0, "maximum": 12.0}
 _EVIDENCE = {"type": "object", "required": ["quote"], "properties": {
     "quote": {"type": "string", "minLength": 3}, "page": {"type": ["integer", "null"], "minimum": 1}}}
 _ROW = {"type": "object", "required": ["period", "icen"], "properties": {
-    "period": _PERIOD, "icen": _INDEX, "roni": _INDEX, "oni": _INDEX, "evidence": _EVIDENCE}}
+    "period": _PERIOD, "icen": _ICEN, "roni": _INDEX, "oni": _INDEX, "evidence": _EVIDENCE}}
 _PCT = {"type": "integer", "minimum": 0, "maximum": 100}
 _PROB = {"type": "object", "required": ["region", "months", "categories"], "properties": {
     "region": {"type": "string", "enum": REGIONS},
@@ -558,6 +562,20 @@ class Extraction:
         return not any(i.severity == "error" for i in self.issues)
 
 
+def _number_mismatch(data: dict, url: str) -> list[Issue]:
+    """La portada y la dirección del informe dan números distintos. Pasó el 27 nov 2026: la portada dice «AÑO 12
+    N° 20», como la del informe del 11 nov, y la dirección del ENFEN dice «…-ano-12-n21». El sitio publicaba dos
+    informes «N° 20». Se publica el número de la portada (con el que se cita el documento), se guarda el de la
+    dirección y se avisa: la portada repetida es un error de la fuente (docs/informe-fuentes-2026-12.md)."""
+    m = _SLUG.search(url or "")
+    if not m or int(m.group(2)) == data["number"]:
+        return []
+    data["numberUrl"] = int(m.group(2))
+    return [Issue("warning", "informe-number-mismatch",
+                  f"la portada del informe dice N° {data['number']} y su dirección dice N° {data['numberUrl']} "
+                  f"({url}); con datos al {data.get('dataTo') or '?'}. Revisar cuál sigue la numeración del ENFEN")]
+
+
 def parse_informe(pages: list[str], url: str = "") -> Extraction:
     """Lee el informe técnico del ENFEN (texto por página)."""
     doc = Paged(pages)
@@ -567,6 +585,7 @@ def parse_informe(pages: list[str], url: str = "") -> Extraction:
         raise FormatChanged("informe ENFEN: no se encontró el número («AÑO 12 N° 18»)")
     data: dict[str, Any] = {"number": int(nm.group(1)), "dataTo": _date_es(head)}
     issues: list[Issue] = []
+    issues += _number_mismatch(data, url)
     data["indices"] = parse_index_table(doc)
     for p in data["indices"].pop("problems"):
         issues.append(Issue("warning", "informe-index-row", p))
@@ -706,6 +725,25 @@ def _subject_phase(clause: str) -> Optional[str]:
     return None
 
 
+_UNTIL_RE = re.compile(rf"hasta\s+(?:inicios\s+de(?:l)?\s+|fines\s+de(?:l)?\s+)?({_MONTHS_RE})\b"
+                       rf"(?:\s*(?:de(?:l)?\s+)?(\d{{4}})|\s+(del\s+mismo\s+a[ñn]o|de\s+ese\s+(?:mismo\s+)?a[ñn]o))?", re.I)
+#: «para luego disminuir a fuerte», y también «cambiar a fuerte» o «pasar a moderada» (comunicado N° 21-2026).
+_THEN_RE = re.compile(rf"(?:disminuir|reducir|bajar|cambiar|pasar|descender)\w*\s+a\s+(?:una\s+magnitud\s+)?{_MAG_RE}", re.I)
+_YEAR_RE = re.compile(r"\b(20\d\d)\b")
+
+
+def _outlook_until(rest: str, before: str) -> Optional[str]:
+    """Mes «hasta» el que dura la magnitud. Sin año escrito («hasta febrero del mismo año», comunicado N° 21-2026:
+    «se extendería hasta julio de 2027, con una magnitud extraordinaria hasta febrero del mismo año»), el año es el
+    último que la oración nombra antes de la magnitud; si no nombra ninguno, o si el mes va solo («hasta mayo»), no
+    se adivina."""
+    um = _UNTIL_RE.search(rest)
+    if not um:
+        return None
+    year = um.group(2) or (um.group(3) and next(iter(_YEAR_RE.findall(before)[::-1]), None))
+    return f"{int(year):04d}-{MONTHS_ES[_plain(um.group(1))]:02d}" if year else None
+
+
 def communique_outlook(text: str, status: Optional[str] = None) -> list[dict]:
     """Magnitud esperada por región y hasta cuándo, con la oración de donde sale.
 
@@ -718,13 +756,10 @@ def communique_outlook(text: str, status: Optional[str] = None) -> list[dict]:
         if region in out:
             continue
         rest = m.group("rest")
-        until = None
-        um = re.search(rf"hasta\s+(?:inicios\s+de(?:l)?\s+|fines\s+de(?:l)?\s+)?({_MONTHS_RE})\s*(?:de(?:l)?\s+)?(\d{{4}})", rest, re.I)
-        if um:
-            until = f"{int(um.group(2)):04d}-{MONTHS_ES[_plain(um.group(1))]:02d}"
-        then = re.search(rf"(?:disminuir|reducir|bajar)\w*\s+a\s+{_MAG_RE}", rest, re.I)
         dot = flat.rfind(". ", 0, m.start())
         start = dot + 2 if dot >= 0 else 0  # desde el principio de la oración (o del texto)
+        until = _outlook_until(rest, flat[start: m.start("rest")])
+        then = _THEN_RE.search(rest)
         clause = flat[m.start(): m.start(2)]
         # Lo que va antes de la región en la misma oración, desde la última coma o «mientras que» (que separa la
         # otra región): ahí puede estar el sujeto.
@@ -747,6 +782,18 @@ _MAG_WORDING_RE = re.compile(
 _REGION_RE = re.compile(r"Ni[ñn]o\s*(1\s*\+\s*2|3[.,]4)", re.I)
 
 
+def until_unread(outlook: list[dict]) -> set[str]:
+    """Regiones leídas cuya oración dice «hasta <mes>» después de la magnitud y de las que no salió ``until``: el
+    comunicado N° 21-2026 escribió «hasta febrero del mismo año» y el sitio publicó la perspectiva sin fecha, sin
+    ningún aviso. Así la próxima redacción nueva no pasa en silencio."""
+    out = set()
+    for o in outlook or []:
+        after = re.split(r"magnitud", _plain(o.get("quote") or ""), maxsplit=1)[-1]
+        if o.get("until") is None and re.search(rf"hasta\s+(?:inicios\s+de\s+|fines\s+de\s+)?(?:{_MONTHS_RE})\b", after):
+            out.add(o["region"])
+    return out
+
+
 def outlook_unread(text: str, outlook: list[dict]) -> list[str]:
     """Regiones de las que el comunicado habla con una magnitud esperada y que ``communique_outlook`` no leyó.
 
@@ -760,7 +807,7 @@ def outlook_unread(text: str, outlook: list[dict]) -> list[str]:
             continue
         regions = {"nino12" if "+" in m.group(1) else "nino34" for m in _REGION_RE.finditer(sentence)}
         want |= regions or {"general"}
-    missing = sorted(want - read - {"general"})
+    missing = sorted((want - read - {"general"}) | until_unread(outlook))
     if "general" in want and not read and not missing:
         missing = ["general"]
     return missing
@@ -857,7 +904,8 @@ def informe_summary(ext: Extraction) -> dict:
             tmp = ind["provisional"][0]
     probs = [t for t in d.get("probabilities") or [] if not t.get("invalid")]
     return {
-        "number": d.get("number"), "dataTo": d.get("dataTo"), "url": ext.url, "method": ext.method,
+        "number": d.get("number"), "numberUrl": d.get("numberUrl"), "dataTo": d.get("dataTo"), "url": ext.url,
+        "method": ext.method,
         "icenProvisional": tmp, "lastOfficial": (ind.get("official") or [None])[-1],
         "probabilities": probs if not blocked & {"informe-schema", "informe-other-communique"} else [],
         "seasonal": [s for s in d.get("seasonal") or [] if not s.get("invalid")],

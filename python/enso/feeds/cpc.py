@@ -8,7 +8,7 @@ from datetime import date
 from typing import Optional
 
 from . import (
-    FLOAT, MON3, MONTHS_EN, FormatChanged, Parsed, check_series, fingerprint,
+    COASTAL_SST_HARD, FLOAT, MON3, MONTHS_EN, FormatChanged, Parsed, check_series, fingerprint,
     norm_missing, period, trim_missing,
 )
 
@@ -183,7 +183,8 @@ def _trim_nino_series(out: dict[str, list[dict]], sst: dict[str, list[dict]], na
     warnings: list[str] = []
     for k in list(out):
         out[k] = trim_missing(out[k])
-        warnings += check_series(out[k], lo=-6.0, hi=7.0, name=f"{name}/{k}")
+        warnings += check_series(out[k], lo=-6.0, hi=7.0, name=f"{name}/{k}",
+                                 hard=COASTAL_SST_HARD if k == "nino12" else None)
     for k in list(sst):
         sst[k] = trim_missing(sst[k])
     return warnings
@@ -283,7 +284,7 @@ def parse_psl_matrix(text: str, *, name: str) -> Parsed:
     pts = trim_missing(pts)
     if not pts or pts[0]["period"][:4] != str(y0) or int(pts[-1]["period"][:4]) != y1:
         raise FormatChanged(f"{name}: los años de las filas no coinciden con la cabecera {y0}-{y1}")
-    warnings = check_series(pts, lo=-6, hi=8, name=name)
+    warnings = check_series(pts, lo=-6, hi=8, name=name, hard=COASTAL_SST_HARD if name.endswith("nino12") else None)
     return Parsed(pts, fingerprint(name, "psl-matrix", meta["product"]), warnings, meta)
 
 
