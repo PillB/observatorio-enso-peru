@@ -121,6 +121,7 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 - [Fiabilidad de las escrituras y de la red](docs/fiabilidad-datos.md): qué pasa si una escritura se repite, choca con otra o se corta a la mitad (bloqueo optimista, idempotencia, bandeja de salida, reintentos) y qué patrones no aplican
 - [Techo de complejidad ciclomática](docs/complejidad.md): por qué 10, cómo se mide en Python y JavaScript, el trinquete de la lista de excepciones y qué hacer cuando falla
 - [RCA: el sitio sin publicar del 30 de noviembre al 3 de diciembre](docs/rca-build-47033467026.md): letras del sistema distintas entre el PR y la publicación, el arreglo y las guardas
+- [RCA: las publicaciones del 11 y 14 de diciembre](docs/rca-carrera-direccion-memoria.md): Memoria reescribía la dirección de Mi zona entre el cambio de pestaña y el `hashchange`, el arreglo y las guardas
 - [Limitaciones conocidas](docs/limitaciones.md)
 - [Atribución y licencias](docs/atribucion-licencias.md)
 - [Requisitos del propietario](docs/requisitos-del-propietario.md)
