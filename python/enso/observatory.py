@@ -2204,6 +2204,7 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     if news is None and not only:
         news_items, feed_status = _previous_alerts(fetcher, fixtures, offline, prev, log)
     levels = sourcefeed.levels_table(relay, log, started)  # el nivel de los avisos del SENAMHI
+    rain_layer_vs_table(feed_status, levels, today, log)
     feed_now = started if fixtures is None else datetime.combine(today, datetime.min.time(), timezone.utc)
     feed = sourcefeed.build(official, b.series, weekly, meta, relay, news_items=news_items, now=feed_now,
                             feed_status=feed_status, avisos=levels)
@@ -2519,6 +2520,40 @@ def _mark_empty_layer(st: dict, feed, before: dict) -> None:
         # y la fecha lo deja a la vista; se borra al volver a traer avisos).
         st["emptySince"] = (before.get("emptySince") if before.get("ok") and not before.get("items") else None) \
             or st.get("checkedAt")
+
+
+#: Avisos de la tabla del SENAMHI que la capa de precipitaciones de 24 h (``senamhi-lluvias``) debería mostrar
+#: («PRECIPITACIONES EN LA COSTA NORTE Y SIERRA», «LLUVIA EN LA SELVA»; no la llovizna, que esa capa no trae).
+RAIN_TITLE_RE = re.compile(r"PRECIPITACI|LLUVIA", re.I)
+
+
+def _empty_layer(st: Optional[dict]) -> bool:
+    """La capa respondió bien en esta corrida y sin ningún aviso."""
+    return bool(st) and st.get("ok") and not st.get("items") and not st.get("skipped") and not st.get("carried")
+
+
+def _rain_live(avisos: list, today: date) -> list:
+    """Avisos de lluvias no cancelados, vigentes hoy y emitidos para empezar ayer o antes."""
+    return [a for a in avisos if RAIN_TITLE_RE.search(a.title) and not a.cancelled and a.current is not False
+            and a.start < today <= a.end]
+
+
+def rain_layer_vs_table(feed_status: Optional[list], levels, today: date, log: EventLog) -> None:
+    """``rain-layer-empty``: la tabla de avisos del SENAMHI tiene un aviso de lluvias vigente desde ayer o antes y la
+    capa de 24 h del GEOSINPAD responde vacía. Una capa vacía es lo normal sin avisos y, sola, no se distingue de una
+    capa que el servidor dejó de llenar (simulador de cambios, ``json-empty-valid``); la tabla es la prueba
+    independiente. Se pide un día de margen para que la capa alcance a un aviso recién emitido."""
+    st = next((x for x in feed_status or [] if x.get("id") == "senamhi-lluvias"), None)
+    if levels is None or not _empty_layer(st):
+        return
+    live = _rain_live(levels.avisos, today)
+    if not live:
+        return
+    a = max(live, key=lambda x: x.num)
+    log.add("warning", "news-senamhi-lluvias", "validate", "rain-layer-empty",
+            f"La tabla del SENAMHI tiene {len(live)} aviso(s) de lluvias vigente(s) hoy (p. ej. N° {a.num}, {a.level}, "
+            f"del {a.start} al {a.end}: «{a.title[:60]}») y la capa de precipitaciones de 24 h del GEOSINPAD responde "
+            "vacía. El mapa no muestra ese aviso: revisar la capa en el servidor del INDECI.")
 
 
 def _log_feed_inactive(st: dict, log: EventLog) -> None:

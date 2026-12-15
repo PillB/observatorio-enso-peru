@@ -1217,8 +1217,9 @@ ALLOWLIST: dict[tuple[str, str], str] = {
         "Una capa de avisos vacía es la respuesta normal cuando no hay avisos vigentes y no se distingue, desde la "
         "respuesta, de una capa que el servidor dejó de llenar. Lo que se puede comprobar se comprueba: que la capa "
         "del URL sigue siendo la de esos avisos (news.check_layer, mutación arcgis-renumbered) y desde cuándo está "
-        "vacía (emptySince en news/feeds.json). Costo: una capa que deja de llenarse no avisa; el contraste con la "
-        "tabla de avisos vigentes del SENAMHI (senamhi_avisos) sería la prueba independiente y queda pendiente."),
+        "vacía (emptySince en news/feeds.json). La prueba independiente está fuera de la respuesta: para la capa de "
+        "lluvias, observatory.rain_layer_vs_table la contrasta con la tabla de avisos vigentes del SENAMHI "
+        "(rain-layer-empty). Las capas de quebradas, hidrológicos e incendios no tienen una tabla con qué contrastarse."),
 }
 
 

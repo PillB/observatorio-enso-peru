@@ -234,13 +234,15 @@ programa. Lo que pasaba:
   1–12 detiene la lectura de esa fuente (se usa la publicación anterior y se avisa).
 - Un trimestre mal escrito en el primer o el último renglón de ONI o RONI se perdía sin aviso (`unread-row`).
 
-Después de los arreglos, 4 semillas y unas 20.000 variantes dan **0 problemas sin revisar**. Quedan 2 casos aceptados
-con su razón en la herramienta, los dos en la TSM semanal de CPC:
+Después de los arreglos, 4 semillas y unas 18.000 variantes dan **0 valores erróneos sin aviso**, sin ningún caso
+aceptado. Los dos últimos estaban en la TSM semanal de CPC: un punto decimal corrido en el último valor (1,1 → 0,1) y
+una TSM editada sin su anomalía. Los dos rompen la climatología de esa semana (TSM − anomalía), que en 1981–2026 nunca
+se movió más de 0,5 °C de una semana a la siguiente: más de 0,7 da `weekly-clim-break`.
 
-- Un punto decimal corrido en el último valor (1,1 → 0,1) sigue siendo un valor plausible: sin otra fuente de la misma
-  semana, nada lo distingue de un dato real.
-- Una edición en la columna de TSM absoluta no se ve, porque la guardia compara la anomalía, que es lo que el sitio
-  grafica.
+El simulador de cambios de formato tenía un caso pendiente: una capa de avisos del GEOSINPAD que el servidor deja de
+llenar se ve igual que «sin avisos». Para la capa de lluvias de 24 h hay una prueba independiente, la tabla de avisos
+vigentes del SENAMHI. Si un aviso de lluvias rige desde ayer o antes y la capa responde vacía, se avisa
+(`rain-layer-empty`). Las capas de quebradas, hidrológicos e incendios no tienen una tabla con qué compararse.
 
 Las reglas nuevas se probaron contra todas las copias archivadas de 2026: dan los mismos 39 hallazgos ya conocidos y
 ninguna falsa alarma.
@@ -266,3 +268,5 @@ ninguna falsa alarma.
 | Año mal escrito hacia adelante o mes 13 | Un dato inventado publicado como el más reciente | `future-period` (más de 45 días adelante); un mes fuera de 1–12 detiene la lectura |
 | Descarga cortada a mitad del último renglón | «3.» publicado como 3,0 | `cut-last-line`: se lee sin ese renglón |
 | Trimestre mal escrito en ONI o RONI | Un mes perdido sin aviso | `unread-row` |
+| Punto decimal corrido o TSM editada en la TSM semanal | Un valor plausible pero falso | `weekly-clim-break`: la climatología de la semana salta más de 0,7 °C |
+| Capa de lluvias del GEOSINPAD vacía con un aviso vigente del SENAMHI | El mapa sin el aviso, y nada avisaba | `rain-layer-empty`: contraste con la tabla de avisos del SENAMHI |

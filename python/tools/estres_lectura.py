@@ -262,10 +262,6 @@ MUTS: list[Mut] = [
 
 #: SILENT-WRONG revisados: (fuente, mutación) → por qué se acepta.
 ALLOWLIST: dict[tuple[str, str], str] = {
-    ("cpc-wksst", "digits-shift"): "el último valor semanal con el punto corrido (1.1 → 0.1) sigue siendo plausible: "
-                                   "ninguna regla lo distingue de un dato real sin otra fuente de la misma semana",
-    ("cpc-wksst", "history-edit"): "cuando la edición cae en la columna de TSM absoluta: la guardia compara la anomalía, "
-                                   "que es lo que el sitio grafica; la TSM solo va en el CSV",
 }
 
 

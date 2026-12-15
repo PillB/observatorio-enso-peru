@@ -296,7 +296,32 @@ def parse_weekly(text: str, *, name: str = "wksst") -> Parsed:
         for p in pts:
             if not (-6 <= p["anom"] <= 8 and 10 <= p["sst"] <= 35):
                 warnings.append(f"{name}/{region}: valor implausible {p}")
-    return Parsed(out, fingerprint(name, head, "weekly"), warnings, {"base": base, "regions": order})
+    return Parsed(out, fingerprint(name, head, "weekly"), warnings,
+                  {"base": base, "regions": order, **_clim_breaks(out, name)})
+
+
+#: La climatología semanal (TSM − anomalía) de una semana a la siguiente: en 1981–2026 nunca se movió más de 0,5 °C
+#: (Niño 1+2, enero; 0,3 en las otras regiones), con los dos valores redondeados a 0,1. Más que esto es un renglón
+#: editado: un punto decimal corrido en la anomalía (1.1 → 0.1) o una TSM cambiada sin su anomalía, que la guardia de
+#: regresión (que compara la anomalía) no veía (prueba de estrés del 14 dic 2026).
+WEEKLY_CLIM_STEP = 0.7
+
+
+def _clim_breaks(out: dict[str, list[dict]], name: str) -> dict:
+    """``weekly-clim-break`` (en ``meta["events"]``) por las semanas cuya climatología salta respecto de la anterior."""
+    bad = [(r, b["date"], a["sst"] - a["anom"], b["sst"] - b["anom"]) for r, pts in out.items()
+           for a, b in zip(pts, pts[1:])
+           if (date.fromisoformat(b["date"]) - date.fromisoformat(a["date"])).days == 7
+           and round(abs((b["sst"] - b["anom"]) - (a["sst"] - a["anom"])), 6) > WEEKLY_CLIM_STEP]
+    if not bad:
+        return {}
+    r, d, ca, cb = bad[-1]
+    events: list[tuple[str, str, str]] = []
+    events.append(("validate", "weekly-clim-break", f"{name}: en {len(bad)} semana(s) la TSM y la anomalía no cuadran "
+                                                    f"con la semana anterior (la última: {r} {d}, climatología "
+                                                    f"{ca:.1f} → {cb:.1f} °C). Un renglón editado o un punto decimal "
+                                                    "corrido: revisar el archivo de CPC."))
+    return {"events": events}
 
 
 # ---------------------------------------------------------------------------
