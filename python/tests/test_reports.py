@@ -131,7 +131,8 @@ def test_implausible_provisional_icen_goes_to_review():
 
 def test_out_of_range_value_fails_the_schema():
     ext = _n18()
-    ext.data["indices"]["official"][3]["icen"] = 9.9
+    # Fuera del límite físico de la TSM costera (−8 a +12 °C; antes el límite era 6,0, ver test_valores_record.py).
+    ext.data["indices"]["official"][3]["icen"] = 12.5
     errs = R.check(R.SCHEMAS["enfen-informe"], ext.data)
     assert errs and "official[3].icen" in errs[0]
 
@@ -413,15 +414,15 @@ def test_llm_output_is_schema_checked(monkeypatch):
 
     def handler(req):
         sent.update(json.loads(req.content))
-        bad = {"number": 18, "indices": {"official": [{"period": "2026-08", "icen": 12.0}], "provisional": []},
+        bad = {"number": 18, "indices": {"official": [{"period": "2026-08", "icen": 12.5}], "provisional": []},
                "probabilities": []}
         return httpx.Response(200, json={"data": bad, "model": "modelo-x",
-                                              "evidence": {"indices.official.0.icen": "ICEN 12,0"}})
+                                              "evidence": {"indices.official.0.icen": "ICEN 12,5"}})
 
     res = R.llm_extract(httpx.Client(transport=httpx.MockTransport(handler)), "enfen-informe", "texto", url="u")
     assert sent["schema"] == R.SCHEMAS["enfen-informe"] and sent["kind"] == "enfen-informe"
     assert res["ok"] and res["model"] == "modelo-x" and any("icen" in e for e in res["schemaErrors"])
-    assert res["evidence"] == {"indices.official.0.icen": "ICEN 12,0"}
+    assert res["evidence"] == {"indices.official.0.icen": "ICEN 12,5"}
 
 
 @pytest.mark.parametrize("reply", [[{"data": {}, "model": "m"}], "ok", 5])
