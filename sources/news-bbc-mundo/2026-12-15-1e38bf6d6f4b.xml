@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+    <channel>
+        <title><![CDATA[BBC Mundo]]></title>
+        <description><![CDATA[BBC Mundo - Noticias - BBC News Mundo]]></description>
+        <link>https://www.bbc.com/mundo</link>
+        <image>
+            <url>http://www.bbc.co.uk/mundo/images/gel/rss_logo.gif</url>
+            <title>BBC Mundo</title>
+            <link>https://www.bbc.com/mundo</link>
+        </image>
+        <generator>RSS for Node</generator>
+        <lastBuildDate>Tue, 15 Dec 2026 00:13:16 GMT</lastBuildDate>
+        <atom:link href="https://feeds.bbci.co.uk/mundo/rss.xml" rel="self" type="application/rss+xml"/>
+        <copyright><![CDATA[Derechos Reservados de la British Broadcasting Corporation (Corporación Británica de Radiodifusión) ]]></copyright>
+        <language><![CDATA[es]]></language>
+        <ttl>15</ttl>
+        <item>
+            <title><![CDATA[Putin asegura que la guerra de Ucrania "no es una invasión ilegal" en una desafiante intervención en la cumbre del G-20]]></title>
+            <description><![CDATA[El presidente Vladimir Putin negó que Rusia hubiera invadido Ucrania, en una desafiante intervención durante la cumbre del G-20, organizada por Trump en su complejo de golf en Florida.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c6z0kzvm27dyo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c6z0kzvm27dyo#0</guid>
+            <pubDate>Mon, 14 Dec 2026 22:15:43 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/06d1/live/cda717b0-f809-11f1-906d-7944bd3fb881.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Cumbre del G-20: cómo Trump convirtió a Miami en el centro de la política mundial]]></title>
+            <description><![CDATA[Desde el regreso de Trump a la Casa Blanca, el sur de Florida se ha convertido en un centro del poder político y diplomático estadounidense.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c61742jl2l8yo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c61742jl2l8yo#0</guid>
+            <pubDate>Mon, 14 Dec 2026 14:13:25 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/9372/live/6a6445b0-f804-11f1-8c8f-abeebef60fff.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Me infectaron con VIH en el hospital cuando tenía 7 años y ahora me quedan semanas de vida]]></title>
+            <description><![CDATA[El músico y activista escocés recibió una transfusión de sangre infectada en un hospital infantil cuando tenía 7 años.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cky86z246d6go?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cky86z246d6go#0</guid>
+            <pubDate>Mon, 14 Dec 2026 18:41:28 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/0854/live/31e8fa10-f7d6-11f1-b390-bfacab8ed0b3.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Muere a los 94 años el cacique Raoni Metuktire, el líder indígena que hizo que al mundo le importara la Amazonía]]></title>
+            <description><![CDATA[Raoni se convirtió en un ícono dentro y fuera de Brasil de la lucha de las comunidades indígenas por su territorio.]]></description>
+            <link>https://www.bbc.com/mundo/articles/ckz74zzxgrpno?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/ckz74zzxgrpno#0</guid>
+            <pubDate>Mon, 14 Dec 2026 22:08:49 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/7e91/live/157ac860-f801-11f1-a11e-7d1d67700488.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Ohitorisama: el arte japonés de comer a solas y por qué es algo que merece la pena disfrutar]]></title>
+            <description><![CDATA[En Japón, sentirse bienvenido en un restaurante cuando se acude sin compañía suele empezar en la puerta.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c6z74g1850q2o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c6z74g1850q2o#0</guid>
+            <pubDate>Mon, 14 Dec 2026 10:47:59 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/c134/live/d12b9a40-f7ab-11f1-b26d-ad117c60d271.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Los gráficos que muestran cómo el número de argentinos que viven en Brasil se duplicó durante el gobierno de Javier Milei]]></title>
+            <description><![CDATA[El deterioro del mercado laboral argentino y una mayor movilidad de personas entre los países figuran entre las causas señaladas por expertos consultados por la BBC.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c9vg2jgrj4l6o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c9vg2jgrj4l6o#1</guid>
+            <pubDate>Mon, 14 Dec 2026 12:28:23 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/1f61/live/ec20a000-f7ad-11f1-b26d-ad117c60d271.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[El jefe de Anthropic dice que "no sabemos cómo funcionan" los modelos de IA]]></title>
+            <description><![CDATA["Se parece un poco más a cultivar una planta que a diseñar un puente", le dijo Amodei a CBS, socio informativo estadounidense de la BBC.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c6074lld43xgo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c6074lld43xgo#1</guid>
+            <pubDate>Mon, 14 Dec 2026 21:58:28 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/e35b/live/069a9b00-f800-11f1-b9c2-6b9bf4080ae0.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[El testamento de Warren Buffett revela cómo se distribuirá la fortuna del fallecido multimillonario]]></title>
+            <description><![CDATA[Buffett deja una fortuna estimada en US$157.000 millones y sus tres hijos heredarán solo una fracción.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c62klwlg5y5ko?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c62klwlg5y5ko#1</guid>
+            <pubDate>Tue, 15 Dec 2026 00:06:04 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/e256/live/a209fc50-ef33-11f1-a793-e34931e6e386.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Intenté reducir 10 años de mi edad biológica en 10 semanas: esto fue lo que pasó]]></title>
+            <description><![CDATA[La periodista de la BBC Chloe Hayward se sometió a diversos tratamientos y modificó su alimentación y sus hábitos durante 10 semanas para comprobar si podía reducir su edad biológica.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cm752gw3n0wno?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cm752gw3n0wno#1</guid>
+            <pubDate>Mon, 14 Dec 2026 12:40:38 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/182d/live/a7655270-f5bf-11f1-a2b5-31d76796c1ed.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA["Aún era una niña y me obligaron a tener sexo con un hombre": la isla donde las adolescentes son obligadas a tener hijos para ser "esclavizados"]]></title>
+            <description><![CDATA[En la isla indonesia de Sumba, muchos sufren abusos horribles debido a un antiguo sistema de creencias que hace que algunos sean tratados como poco más que posesiones de los ricos.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cmze76j0518jo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cmze76j0518jo#3</guid>
+            <pubDate>Mon, 14 Dec 2026 04:36:41 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/5e10/live/d12b7410-c854-11f1-8965-5da449ed1a42.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[El nuevo gobierno de Israel aprueba investigar posibles fallas de seguridad en el ataque de Hamás del 7 de octubre de 2023]]></title>
+            <description><![CDATA[Es la primera vez que Israel investigará los errores de las autoridades que no lograron impedir el mortal ataque liderado por Hamás.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cw5y1mednv51o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cw5y1mednv51o#3</guid>
+            <pubDate>Mon, 14 Dec 2026 18:19:26 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/c9f7/live/de9fe650-f7d2-11f1-8195-9b194497d3ab.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[500 aplicaciones y cero ofertas: el drama de los jóvenes chinos que no encuentran trabajo tras acabar la universidad ]]></title>
+            <description><![CDATA[Para los graduados chinos, la creencia de que un título universitario les brindará una vida mejor se está desmoronando en una economía en plena desaceleración.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cjy5xzrz0kygo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cjy5xzrz0kygo#3</guid>
+            <pubDate>Mon, 14 Dec 2026 01:43:39 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/5425/live/63aaf7f0-f633-11f1-a11e-7d1d67700488.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA["Los niños no deben morir en guerras de adultos": el nuevo canciller de Israel reconoce la "tragedia humana" en Gaza]]></title>
+            <description><![CDATA[En su primer discurso importante, Yair Lapid afirma que la difícil situación de los palestinos en la Franja "no contribuyó en nada a la seguridad de Israel".]]></description>
+            <link>https://www.bbc.com/mundo/articles/c6g7lkym5gvvo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c6g7lkym5gvvo#3</guid>
+            <pubDate>Mon, 14 Dec 2026 12:27:08 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/d3cf/live/00c13d20-f7c8-11f1-9beb-5dcf2a719a57.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Mueren al menos 61 personas tras un terremoto de magnitud 5,8 en China]]></title>
+            <description><![CDATA[Se cree que decenas de personas quedaron atrapadas tras el derrumbe de edificios y viviendas provocado por el terremoto en Gansu.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cr894j8jv35eo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cr894j8jv35eo#3</guid>
+            <pubDate>Mon, 14 Dec 2026 10:42:52 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/0c69/live/792a4350-f760-11f1-8606-dbcf1cda6cae.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Nicosia, la última capital del mundo que sigue dividida y separada por alambres de púas y torres de vigilancia]]></title>
+            <description><![CDATA[Décadas después de la caída del Muro de Berlín, la capital de Chipre sigue dividida en dos... ¿qué pasó y qué sigue pasando?]]></description>
+            <link>https://www.bbc.com/mundo/articles/c5vgjzk3d0nmo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c5vgjzk3d0nmo#4</guid>
+            <pubDate>Sun, 13 Dec 2026 05:19:41 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/7bfd/live/c535bdd0-f6f5-11f1-8356-f92457f632dc.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA["Me estoy borrando uno a uno los 250 tatuajes que mi abusiva expareja me hizo en todo el cuerpo"]]></title>
+            <description><![CDATA[Según Joke, los cerca de 250 tatuajes que tenía en la cara y el cuerpo la hacían sentir como "una especie de propiedad" y "sucia".]]></description>
+            <link>https://www.bbc.com/mundo/articles/c3qj51nw5k4jo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c3qj51nw5k4jo#4</guid>
+            <pubDate>Sun, 13 Dec 2026 11:04:09 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/47c3/live/e4ed3770-f3f3-11f1-a177-cdd300155b36.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Esta psiquiatra condenada por asesinato escapó de prisión haciéndose pasar por su hija... después desapareció]]></title>
+            <description><![CDATA[Jessica Lancini cumplía una condena de 30 años de prisión cerca de Bruselas por el asesinato de su marido en 2019.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cqn0dnyk44x8o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cqn0dnyk44x8o#4</guid>
+            <pubDate>Sat, 12 Dec 2026 01:23:38 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/18e0/live/62016780-f53f-11f1-8195-9b194497d3ab.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[4 consejos de expertos para protegerte del "apocalipsis de hackeos" impulsado por la IA]]></title>
+            <description><![CDATA[Gracias a la IA, los sistemas que han permitido que nuestro mundo funcione sin grandes sobresaltos durante décadas están empezando a resquebrajarse. Te ofrecemos 4 consejos prácticos para que estés preparado.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c6wy0lpxyl9jo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c6wy0lpxyl9jo#4</guid>
+            <pubDate>Fri, 11 Dec 2026 10:35:52 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/a2be/live/cc1bbf00-f4e3-11f1-a177-cdd300155b36.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[John McCarthy, el científico estadounidense que hace más de 70 años acuñó el término "inteligencia artificial" y predijo la actual revolución de la IA]]></title>
+            <description><![CDATA[McCarthy imaginó máquinas capaces de razonar y aprender; hoy, en plena revolución de la IA, una de sus grandes preguntas sigue sin respuesta: ¿qué significa realmente ser inteligente?]]></description>
+            <link>https://www.bbc.com/mundo/articles/cqm2dml7xv2wo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cqm2dml7xv2wo#4</guid>
+            <pubDate>Sun, 13 Dec 2026 18:11:56 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/dd08/live/ee82cbc0-dcfa-11f1-9ef0-4b5930e2f80e.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA["Nunca les dije que mamá había fallecido": habla por primera vez la niña colombiana que sobrevivió 40 días en la selva junto a sus tres hermanos menores ]]></title>
+            <description><![CDATA[Cuatro años después de la tragedia, Lesly habló públicamente por primera vez ante las cámaras de Noticias Caracol, junto a su tía y el esposo de esta, quienes recibieron la custodia de los cuatro hermanos luego de un complejo proceso legal.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cm702vp288n2o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cm702vp288n2o#5</guid>
+            <pubDate>Wed, 09 Dec 2026 22:57:45 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/e465/live/b2db2fd0-f40c-11f1-a11e-7d1d67700488.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Medio millón de muertos, 130.000 desaparecidos y un país militarizado: el alto costo de la guerra contra el narco iniciada hace 20 años en México]]></title>
+            <description><![CDATA[Hace 20 años el gobierno mexicano puso al ejército en las calles para combatir el narcotráfico con resultados que todavía causan un fuerte debate en el país. ]]></description>
+            <link>https://www.bbc.com/mundo/articles/cq9vw2ggj2lno?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cq9vw2ggj2lno#5</guid>
+            <pubDate>Thu, 10 Dec 2026 17:57:10 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/4fd4/live/07dac260-f4ae-11f1-99bd-dd77511731ba.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA["Nos dijeron que nos iban a desaparecer": sindicalistas en Venezuela denuncian una detención que abre interrogantes sobre la apertura política]]></title>
+            <description><![CDATA[Un grupo de dirigentes sindicales dicen que fue detenido por hombres armados y encapuchados en medio de una huelga en Ferrominera Orinoco.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cw0k6y1453k0o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cw0k6y1453k0o#5</guid>
+            <pubDate>Fri, 11 Dec 2026 12:20:21 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/8ce9/live/2eecea60-f560-11f1-a67a-55122d942ca0.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Qué se sabe de las explosiones en una fábrica de municiones en Serbia que dejaron 14 muertos y más de 1.700 heridos]]></title>
+            <description><![CDATA[El suceso sigue bajo investigación y autoridades no han descartado que un acto de sabotaje haya provocado las múltiples explosiones que arrasaron la planta y la localidad vecina.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cjx2rz47d2qyo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cjx2rz47d2qyo#6</guid>
+            <pubDate>Sun, 13 Dec 2026 21:36:14 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/1eaf/live/f1fc2800-f6f9-11f1-8356-f92457f632dc.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA["Es más fácil imaginar el fin del mundo que el fin del capitalismo": el activista medioambiental para el que la protesta pacífica ya no es suficiente]]></title>
+            <description><![CDATA[Deportado por Francia y vetado por Reino Unido, el académico y activista sueco Andreas Malm aboga por la idea controversial de que los grupos ambientalistas incorporen actos de sabotaje contra instalaciones o bienes que sirvan a la industria de los combustibles fósiles.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c6regpx42zd8o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c6regpx42zd8o#6</guid>
+            <pubDate>Sat, 12 Dec 2026 16:21:35 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/f3e2/live/c3aae340-f430-11f1-a8ec-9dbf11b7281e.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA["Él piensa que su misión en la vida es ser primer ministro de Israel": derrocado y en la oposición, Netanyahu ya trama su regreso]]></title>
+            <description><![CDATA[Después de décadas en la política, el lema "no renunciamos, luchamos" sigue definiendo su espíritu de la época, escribe el corresponsal jefe internacional de la BBC.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cmjeqgeyx5l7o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cmjeqgeyx5l7o#6</guid>
+            <pubDate>Sat, 12 Dec 2026 04:44:06 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/193b/live/34c77f60-f559-11f1-a3b0-edb0cfb0b68a.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[El sextante, el utensilio de hace 300 años clave en el espacio si falla la tecnología más sofisticada]]></title>
+            <description><![CDATA[Un antiguo instrumento de navegación marítima ha resultado ser una alternativa para los astronautas en sus misiones cada vez más lejanas y peligrosas.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cr50vzm6e3no?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cr50vzm6e3no#8</guid>
+            <pubDate>Sat, 12 Dec 2026 11:39:31 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/18d5/live/57e7f730-aad2-11f1-a291-b542ee92de7c.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Mi hijo murió por los consejos de ChatGPT: la preocupación de padres y médicos por el uso de la IA para diagnósticos de salud]]></title>
+            <description><![CDATA[Las familias de dos adolescentes quieren crear conciencia sobre los riesgos a los que se pueden enfrentar los jóvenes si tratan a la IA como una amiga, mentora o terapeuta.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cwdd1pjnz1j0o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cwdd1pjnz1j0o#8</guid>
+            <pubDate>Wed, 09 Dec 2026 18:50:50 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/bd73/live/7a4b72f0-f24b-11f1-a094-5fdc692f3e33.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Giana Monami, la doctora que examina científicamente los milagros del santuario de Lourdes]]></title>
+            <description><![CDATA[La doctora italiana Giana Monami se dedica a aplicar la ciencia para poner a prueba las afirmaciones de curaciones instantáneas, inexplicables y permanentes.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c539gd1dddj3o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c539gd1dddj3o#8</guid>
+            <pubDate>Sat, 12 Dec 2026 10:14:22 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/ffb5/live/15b1a010-ea7d-11f1-9358-491ec7031642.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Por qué viven células de otros seres humanos en nuestro cuerpo y cómo pueden estar moldeando nuestra salud]]></title>
+            <description><![CDATA[Las llamadas células quiméricas podrían dar nuevas pistas sobre nuestra herencia genética y sobre cómo funcionan nuestros cuerpos.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c62kl721y3eko?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c62kl721y3eko#9</guid>
+            <pubDate>Sun, 13 Dec 2026 16:43:57 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/179e/live/8e73d3e0-f678-11f1-8195-9b194497d3ab.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Cómo se reconfigura el cerebro tras el parto y cómo esos cambios se mantienen durante años]]></title>
+            <description><![CDATA[Las madres experimentan profundos cambios en su cerebro durante el embarazo y después del parto, que despejan su materia gris para prepararlas para la maternidad.]]></description>
+            <link>https://www.bbc.com/mundo/articles/cmy0xdw90q0wo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/cmy0xdw90q0wo#9</guid>
+            <pubDate>Fri, 11 Dec 2026 11:21:20 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/f103/live/f9f46f00-f554-11f1-a3b0-edb0cfb0b68a.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA["Tengo 21 años y me diagnosticaron un cáncer incurable en el intestino. Nunca se es demasiado joven para esta enfermedad"]]></title>
+            <description><![CDATA[Sophie es una de las personas jóvenes, cada vez más numerosas, a las que se les ha diagnosticado cáncer de intestino.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c61wr4lr94jwo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c61wr4lr94jwo#9</guid>
+            <pubDate>Mon, 07 Dec 2026 19:31:19 GMT</pubDate>
+            <media:thumbnail width="240" height="134" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/2b21/live/d90ee810-f234-11f1-9cef-c73695e27e64.png"/>
+        </item>
+        <item>
+            <title><![CDATA[De "El gran debut" a "La bola negra": las 26 mejores películas de 2026, según los críticos de la BBC]]></title>
+            <description><![CDATA[Los críticos de cine de la BBC Caryn James y Nicholas Barber eligen lo más destacado del año en el ámbito cinematográfico: desde una comedia dramática con Julianne Moore que ha cautivado al público, hasta una épica histórica española de temática gay y el audaz "documental" del que todo el mundo habla.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c6j9mg9ermrdo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c6j9mg9ermrdo#11</guid>
+            <pubDate>Sun, 13 Dec 2026 16:30:21 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/dcb6/live/da7610c0-f577-11f1-a177-cdd300155b36.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Qué era la xenía, la obligación griega de tratar bien a los extraños que se contrapone a la xenofobia]]></title>
+            <description><![CDATA[La ley sagrada de la hospitalidad, pasó de desatar la guerra de Troya en Homero a convertirse en pilar de la ciudad ideal de Platón.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c7839k9rydpo?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c7839k9rydpo#11</guid>
+            <pubDate>Sun, 13 Dec 2026 12:03:36 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/f9aa/live/0718ce00-aad8-11f1-aed2-8d6da8d75094.jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Muere Punch, el mono que se hizo viral por abrazar un peluche tras ser abandonado por su madre]]></title>
+            <description><![CDATA[Según los responsables del zoológico japonés donde nació, el animal murió a causa de una infección.]]></description>
+            <link>https://www.bbc.com/mundo/articles/c65y1zn090v4o?at_medium=RSS&amp;at_campaign=rss</link>
+            <guid isPermaLink="false">https://www.bbc.com/mundo/articles/c65y1zn090v4o#11</guid>
+            <pubDate>Fri, 11 Dec 2026 15:41:57 GMT</pubDate>
+            <media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/8a30/live/3e4a7890-f576-11f1-bfbb-f7af3aca34ba.jpg"/>
+        </item>
+    </channel>
+</rss>
