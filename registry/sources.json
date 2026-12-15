@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-14T18:59:46+00:00",
+ "generated_at": "2026-12-15T07:16:04+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -3273,16 +3273,19 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
+     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200
+     "http": 200,
+     "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "timeout",
-     "robots": "unreachable"
+     "class": "ok",
+     "http": 200,
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -3290,6 +3293,7 @@
     }
    },
    "channels": [
+    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -3297,6 +3301,7 @@
     "https://diariosinfronteras.com.pe/category/arequipa/feed/": {
      "status": "open",
      "channels": [
+      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -6931,13 +6936,13 @@
     "us": {
      "class": "ok",
      "http": 200,
-     "robots": "absent"
+     "robots": "allowed"
     },
     "peru": null,
     "actions": {
      "class": "ok",
      "http": 200,
-     "robots": "absent"
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -7701,16 +7706,19 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
+     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200
+     "http": 200,
+     "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "timeout",
-     "robots": "unreachable"
+     "class": "ok",
+     "http": 200,
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -7718,6 +7726,7 @@
     }
    },
    "channels": [
+    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -7725,6 +7734,7 @@
     "https://diariosinfronteras.com.pe/category/puno/feed/": {
      "status": "open",
      "channels": [
+      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -8233,16 +8243,19 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
+     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200
+     "http": 200,
+     "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "timeout",
-     "robots": "unreachable"
+     "class": "ok",
+     "http": 200,
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -8250,6 +8263,7 @@
     }
    },
    "channels": [
+    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -8257,6 +8271,7 @@
     "https://diariosinfronteras.com.pe/category/tacna/feed/": {
      "status": "open",
      "channels": [
+      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -8837,14 +8852,12 @@
      "peru-server"
     ],
     "open_from": [
-     "actions",
      "n8n",
      "peru"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -8852,8 +8865,7 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "timeout",
      "robots": "allowed"
     },
     "n8n": {
@@ -8862,7 +8874,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -8870,7 +8881,6 @@
     "https://portal.indeci.gob.pe/emergencias/feed/?paged=1": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -8909,18 +8919,15 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "timeout",
      "robots": "allowed"
     },
     "n8n": {
@@ -8929,7 +8936,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -8937,7 +8943,6 @@
     "https://portal.indeci.gob.pe/emergencias/feed/?s=boletin+informativo": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -8968,24 +8973,21 @@
    "geoblock": {
     "status": "open",
     "from": [
-     "claude-cloud-us",
      "github-actions",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "class": "http-5xx",
+     "http": 503,
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -8993,7 +8995,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9001,7 +9002,6 @@
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -9036,19 +9036,17 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "class": "http-5xx",
+     "http": 503,
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -9056,7 +9054,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9064,7 +9061,6 @@
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -9098,19 +9094,17 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "class": "http-5xx",
+     "http": 503,
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -9118,7 +9112,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9126,7 +9119,6 @@
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -9161,14 +9153,12 @@
      "peru-server"
     ],
     "open_from": [
-     "actions",
      "n8n",
      "peru"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -9176,9 +9166,9 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "class": "http-5xx",
+     "http": 503,
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -9186,7 +9176,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9194,7 +9183,6 @@
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -9541,19 +9529,16 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "class": "timeout",
+     "robots": "unreachable"
     },
     "n8n": {
      "class": "ok",
@@ -9561,7 +9546,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9569,7 +9553,6 @@
     "https://tgftp.nws.noaa.gov/data/raw/we/wepa40.pheb.tsu.pac.txt": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -11316,7 +11299,8 @@
     ],
     "open_from": [
      "actions",
-     "n8n"
+     "n8n",
+     "peru"
     ],
     "us": {
      "class": "ok",
@@ -11324,7 +11308,8 @@
      "robots": "allowed"
     },
     "peru": {
-     "class": "empty",
+     "class": "ok",
+     "http": 200,
      "robots": "allowed"
     },
     "actions": {
@@ -11662,16 +11647,18 @@
     ],
     "open_from": [],
     "us": {
-     "class": "timeout",
+     "class": "http-5xx",
+     "http": 503,
      "robots": "absent"
     },
     "peru": {
      "class": "http-5xx",
      "http": 503,
-     "robots": "allowed"
+     "robots": "absent"
     },
     "actions": {
-     "class": "timeout",
+     "class": "http-5xx",
+     "http": 503,
      "robots": "absent"
     },
     "n8n": null
@@ -12526,19 +12513,22 @@
    "n8n": false,
    "tier": 2,
    "geoblock": {
-    "status": "down",
+    "status": "geoblocked",
     "from": [
      "github-actions",
      "peru-server"
     ],
-    "open_from": [],
+    "open_from": [
+     "peru"
+    ],
     "us": {
      "class": "timeout",
      "robots": "unreachable"
     },
     "peru": {
-     "class": "tls",
-     "robots": "unreachable"
+     "class": "ok",
+     "http": 200,
+     "robots": "allowed"
     },
     "actions": {
      "class": "timeout",
@@ -12547,14 +12537,14 @@
     "n8n": null
    },
    "channels": [
-    "actions"
+    "peru-server"
    ],
-   "geoblocked": null,
+   "geoblocked": true,
    "by_url": {
     "https://repositorio.unsa.edu.pe/": {
-     "status": "down",
+     "status": "geoblocked",
      "channels": [
-      "actions"
+      "peru-server"
      ],
      "robots": "allowed"
     }
@@ -12871,10 +12861,12 @@
     "status": "open",
     "from": [
      "github-actions",
+     "n8n-aws-us-east-1",
      "peru-server"
     ],
     "open_from": [
      "actions",
+     "n8n",
      "peru"
     ],
     "us": {
@@ -12892,7 +12884,10 @@
      "http": 200,
      "robots": "absent"
     },
-    "n8n": null
+    "n8n": {
+     "class": "ok",
+     "http": 200
+    }
    },
    "channels": [
     "actions",
@@ -12931,10 +12926,12 @@
     "status": "open",
     "from": [
      "github-actions",
+     "n8n-aws-us-east-1",
      "peru-server"
     ],
     "open_from": [
      "actions",
+     "n8n",
      "peru"
     ],
     "us": {
@@ -12952,7 +12949,10 @@
      "http": 200,
      "robots": "absent"
     },
-    "n8n": null
+    "n8n": {
+     "class": "ok",
+     "http": 200
+    }
    },
    "channels": [
     "actions",
@@ -12991,10 +12991,12 @@
     "status": "open",
     "from": [
      "github-actions",
+     "n8n-aws-us-east-1",
      "peru-server"
     ],
     "open_from": [
      "actions",
+     "n8n",
      "peru"
     ],
     "us": {
@@ -13012,7 +13014,10 @@
      "http": 200,
      "robots": "absent"
     },
-    "n8n": null
+    "n8n": {
+     "class": "ok",
+     "http": 200
+    }
    },
    "channels": [
     "actions",
