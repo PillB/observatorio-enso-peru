@@ -1,0 +1,795 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Wed, 16 Dec 2026 15:44:20 GMT</lastBuildDate>
+    <pubDate>Wed, 16 Dec 2026 09:00:30 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>71 distritos en emergencia, sin dinero nuevo</title>
+    <link>https://ahora.com.pe/regional/71-distritos-en-emergencia-sin-dinero-nuevo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/71-distritos-en-emergencia-sin-dinero-nuevo</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:30 GMT</pubDate>
+    <description><![CDATA[El decreto no trae recursos; el Senamhi prevé lluvias entre normales e inferiores en la sierra de Huánuco en diciembre y enero, e inferiores en febrero y marzo]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/492b02706eeb.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/492b02706eeb.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/492b02706eeb.jpg"/>
+    <media:description type="plain"><![CDATA[71 distritos en emergencia, sin dinero nuevo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>EE.UU. impulsa plan nuclear civil en Perú y la región rumbo a 2027</title>
+    <link>https://ahora.com.pe/nacional/eeuu-plan-nuclear-civil-peru-america-latina-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/eeuu-plan-nuclear-civil-peru-america-latina-2027</guid>
+    <pubDate>Tue, 15 Dec 2026 20:20:07 GMT</pubDate>
+    <description><![CDATA[Estados Unidos despliega una estrategia de cooperación nuclear civil en América Latina que incluye a Perú, con acuerdos de asistencia técnica y capacitación, además de inversiones en infraestructura y minerales críticos.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Estados Unidos]]></category>
+    <category><![CDATA[Perú]]></category>
+    <category><![CDATA[energía nuclear]]></category>
+    <category><![CDATA[América Latina]]></category>
+    <category><![CDATA[cooperación nuclear civil]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/63250d2385d5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/63250d2385d5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/63250d2385d5.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Cyber Monday: Qué deja la temporada de ofertas y qué aprender para 2027</title>
+    <link>https://ahora.com.pe/economia/cyber-monday-que-deja-la-temporada-de-ofertas-y-que-aprender-para-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/cyber-monday-que-deja-la-temporada-de-ofertas-y-que-aprender-para-2027</guid>
+    <pubDate>Wed, 16 Dec 2026 14:48:57 GMT</pubDate>
+    <description><![CDATA[Con el Cyber Monday terminó una de las temporadas de descuentos más intensas del año]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ce7df17d5724.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ce7df17d5724.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ce7df17d5724.jpg"/>
+  </item>
+  <item>
+    <title>La madera que la norma prohíbe</title>
+    <link>https://ahora.com.pe/opinion/la-madera-que-la-norma-prohibe</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/la-madera-que-la-norma-prohibe</guid>
+    <pubDate>Wed, 16 Dec 2026 14:41:54 GMT</pubDate>
+    <description><![CDATA[La norma sanitaria de 2023 prohíbe la madera en los puestos de alimentos. En el Mercado Modelo sigue a la vista, pese a decomisos y advertencias.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Mercado Modelo]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Municipalidad Provincial de Huánuco]]></category>
+    <category><![CDATA[Ministerio de Salud]]></category>
+    <category><![CDATA[Defensoría del Pueblo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9e63fcb166cb.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9e63fcb166cb.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9e63fcb166cb.jpg"/>
+    <media:title type="plain"><![CDATA[Editorial: La madera que la norma prohíbe]]></media:title>
+    <media:description type="plain"><![CDATA[Editorial del Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>LA SIMBIOSIS FUJITERRORISTA</title>
+    <link>https://ahora.com.pe/opinion/la-simbiosis-fujiterrorista</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/la-simbiosis-fujiterrorista</guid>
+    <pubDate>Wed, 16 Dec 2026 14:41:36 GMT</pubDate>
+    <description><![CDATA[El columnista sostiene que el fujimorismo invoca el fantasma del terrorismo cada vez que necesita poder, en una relación que describe como simbiótica.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Dustin Rubina Montoya]]></category>
+    <category><![CDATA[fujimorismo]]></category>
+    <category><![CDATA[Keiko Fujimori]]></category>
+    <category><![CDATA[Sendero Luminoso]]></category>
+    <category><![CDATA[MRTA]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d2811ec5bb9b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d2811ec5bb9b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d2811ec5bb9b.jpg"/>
+    <media:title type="plain"><![CDATA[Columna de Dustin Rubina Montoya: La simbiosis fujiterrorista]]></media:title>
+    <media:description type="plain"><![CDATA[Dustin Rubina Montoya]]></media:description>
+  </item>
+  <item>
+    <title>La vigésima primera edición del Encuentro Nacional o Internacional de Escritores “Manuel Jesús Baquerizo” y las necesidades artísticas</title>
+    <link>https://ahora.com.pe/opinion/la-vigesima-primera-edicion-del-encuentro-nacional-o-internacional-de-escritores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/la-vigesima-primera-edicion-del-encuentro-nacional-o-internacional-de-escritores</guid>
+    <pubDate>Wed, 16 Dec 2026 14:40:36 GMT</pubDate>
+    <description><![CDATA[J. Miguel Vargas Rosas repasa el XXI Encuentro de Escritores «Manuel Jesús Baquerizo» y reclama unir a los artistas para defender la libertad literaria.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[J. Miguel Vargas Rosas]]></category>
+    <category><![CDATA[Encuentro de Escritores Manuel Jesús Baquerizo]]></category>
+    <category><![CDATA[literatura peruana]]></category>
+    <category><![CDATA[Casa de la Literatura Peruana]]></category>
+    <category><![CDATA[Ministerio de Cultura]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8cb6afa18b4b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8cb6afa18b4b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8cb6afa18b4b.jpg"/>
+    <media:title type="plain"><![CDATA[Plantilla de opinión de Diario Ahora con la foto de J. Miguel Vargas Rosas]]></media:title>
+    <media:description type="plain"><![CDATA[Columna de J. Miguel Vargas Rosas]]></media:description>
+  </item>
+  <item>
+    <title>Medio millón y «Sin logros»</title>
+    <link>https://ahora.com.pe/opinion/medio-millon-y-sin-logros</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/medio-millon-y-sin-logros</guid>
+    <pubDate>Wed, 16 Dec 2026 14:40:00 GMT</pubDate>
+    <description><![CDATA[Los once regidores de Leoncio Prado tienen S/ 500 000 para fiscalizar en 2026 y su último balance publicado repite «Sin logros».]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Leoncio Prado]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <category><![CDATA[Marx Enderson Fuentes Reynoso]]></category>
+    <category><![CDATA[regidores]]></category>
+    <category><![CDATA[fiscalización]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/94f4b3c90e04.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/94f4b3c90e04.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/94f4b3c90e04.jpg"/>
+    <media:title type="plain"><![CDATA[Plantilla de editorial de Diario Ahora con el título Medio millón y «Sin logros»]]></media:title>
+    <media:description type="plain"><![CDATA[Editorial de Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Ocho policías de Vitarte condenados por cobrar coimas de S/10 a S/150 en la Carretera Central</title>
+    <link>https://ahora.com.pe/policiales/condenan-ocho-policias-coimas-carretera-central-ate</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/condenan-ocho-policias-coimas-carretera-central-ate</guid>
+    <pubDate>Wed, 16 Dec 2026 14:20:09 GMT</pubDate>
+    <description><![CDATA[Ocho suboficiales de la PNP fueron condenados por exigir pagos ilegales a transportistas en la Carretera Central durante operativos irregulares en el distrito de Ate. Deberán pagar S/10.000 cada uno por reparación civil.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Policía Nacional del Perú]]></category>
+    <category><![CDATA[coimas]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[comisaría de Vitarte]]></category>
+    <category><![CDATA[Ate]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5418c903281f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5418c903281f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5418c903281f.jpg"/>
+    <media:description type="plain"><![CDATA[El Poder Judicial dictó cuatro años y tres meses de prisión suspendida contra los suboficiales de la Comisaría de Vitarte, quienes exigían coimas de entre 10 y 150 soles en la Carretera Central. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Calor intenso agrava síntomas de anemia en niños, advierte pediatra de EsSalud</title>
+    <link>https://ahora.com.pe/sociedad/calor-agrava-anemia-infantil-pediatra-essalud</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/calor-agrava-anemia-infantil-pediatra-essalud</guid>
+    <pubDate>Wed, 16 Dec 2026 14:20:08 GMT</pubDate>
+    <description><![CDATA[El pediatra Renato Sánchez, del Hospital Rebagliati de EsSalud, advirtió que las altas temperaturas intensifican el cansancio y la fatiga en niños con anemia. Recomendó hidratación frecuente, frutas cítricas y no abandonar el tratamiento.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[anemia infantil]]></category>
+    <category><![CDATA[altas temperaturas]]></category>
+    <category><![CDATA[EsSalud]]></category>
+    <category><![CDATA[Renato Sánchez]]></category>
+    <category><![CDATA[hidratación]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c9b1fd558060.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c9b1fd558060.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c9b1fd558060.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Viñas advierte que en 20 años España tendrá veranos como los del golfo Pérsico</title>
+    <link>https://ahora.com.pe/mundo/vinas-veranos-golfo-persico-espana</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/vinas-veranos-golfo-persico-espana</guid>
+    <pubDate>Wed, 16 Dec 2026 14:20:07 GMT</pubDate>
+    <description><![CDATA[El meteorólogo José Miguel Viñas advierte que en 20 años España tendrá veranos como los del golfo Pérsico, con temperaturas de bulbo húmedo que harían difícil salir a la calle. Valencia ya ganó 0,9 °C de bulbo húmedo entre 1991-2020 y 2022-2026.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[José Miguel Viñas]]></category>
+    <category><![CDATA[cambio climático]]></category>
+    <category><![CDATA[golfo Pérsico]]></category>
+    <category><![CDATA[temperatura de bulbo húmedo]]></category>
+    <category><![CDATA[Valencia]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9b3262ab9777.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9b3262ab9777.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9b3262ab9777.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Gianfranco Chávez revela cómo Guede lo convirtió en volante y lo alejó de las redes</title>
+    <link>https://ahora.com.pe/deportes/gianfranco-chavez-guede-volante-redes-sociales</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/gianfranco-chavez-guede-volante-redes-sociales</guid>
+    <pubDate>Wed, 16 Dec 2026 13:30:12 GMT</pubDate>
+    <description><![CDATA[Gianfranco Chávez confesó en RPP que Pablo Guede lo reconvirtió a volante central por la lesión de Pedro Aquino y le recomendó videos de Rodri y Busquets. También destacó la medida de alejar al plantel de las redes sociales durante tres meses.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Gianfranco Chávez]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <category><![CDATA[volante central]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/014b210a0432.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/014b210a0432.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/014b210a0432.jpg"/>
+    <media:description type="plain"><![CDATA[El futbolista de Alianza Lima reveló cómo fue su adaptación al mediocampo tras el pedido del técnico argentino y destacó las medidas internas que los llevaron a conquistar el título nacional. — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Mateo Antoni quiere seguir en Alianza Lima para la Liga 1 2027</title>
+    <link>https://ahora.com.pe/deportes/mateo-antoni-alianza-lima-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/mateo-antoni-alianza-lima-2027</guid>
+    <pubDate>Wed, 16 Dec 2026 12:00:13 GMT</pubDate>
+    <description><![CDATA[Mateo Antoni, defensor uruguayo de Alianza Lima, manifestó su deseo de seguir en el equipo para la temporada 2027 de la Liga 1, pero su continuidad depende de un acuerdo con Argentinos Juniors, dueño de su pase.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Mateo Antoni]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Argentinos Juniors]]></category>
+    <category><![CDATA[Copa Libertadores]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1ce2f31e183c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1ce2f31e183c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1ce2f31e183c.jpg"/>
+    <media:description type="plain"><![CDATA[Futbolista que jugó en la selección de Uruguay confesó su deseo de jugar en Alianza Lima de cara a la temporada 2027 de la Liga 1. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Balacera en centro comercial de San Miguel: presuntos asaltantes huyen tras intentar robar tienda de celulares</title>
+    <link>https://ahora.com.pe/policiales/balacera-san-miguel-shopping-center-asalto-celulares</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/balacera-san-miguel-shopping-center-asalto-celulares</guid>
+    <pubDate>Wed, 16 Dec 2026 11:30:12 GMT</pubDate>
+    <description><![CDATA[Una balacera se registró en el centro comercial Shopping Center, cerca de Plaza San Miguel, cuando presuntos delincuentes intentaron asaltar una tienda de celulares y huyeron en motocicleta. Se hallaron alrededor de 20 casquillos y no se reportaron heridos.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[balacera San Miguel]]></category>
+    <category><![CDATA[Shopping Center]]></category>
+    <category><![CDATA[Plaza San Miguel]]></category>
+    <category><![CDATA[asalto tienda celulares]]></category>
+    <category><![CDATA[PNP]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b5b803020111.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b5b803020111.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b5b803020111.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Cumbre del G20 en Florida arranca sin acuerdo comercial entre Trump y Sheinbaum</title>
+    <link>https://ahora.com.pe/mundo/g20-florida-sin-acuerdo-trump-sheinbaum</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/g20-florida-sin-acuerdo-trump-sheinbaum</guid>
+    <pubDate>Wed, 16 Dec 2026 11:20:06 GMT</pubDate>
+    <description><![CDATA[La cumbre del G20 en Florida se inauguró sin el esperado encuentro entre Donald Trump y Claudia Sheinbaum para un acuerdo comercial. La sede en propiedades privadas del mandatario estadounidense también generó polémica.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[G20]]></category>
+    <category><![CDATA[Trump]]></category>
+    <category><![CDATA[Sheinbaum]]></category>
+    <category><![CDATA[acuerdo comercial]]></category>
+    <category><![CDATA[Florida]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2e66a18b92ba.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2e66a18b92ba.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2e66a18b92ba.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Joel Priego deja abierta su continuidad en el Sabadell: &quot;Nunca se sabe&quot;</title>
+    <link>https://ahora.com.pe/deportes/joel-priego-continuidad-sabadell</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/joel-priego-continuidad-sabadell</guid>
+    <pubDate>Wed, 16 Dec 2026 11:00:13 GMT</pubDate>
+    <description><![CDATA[Joel Priego, del Sabadell, aseguró que las negociaciones para su renovación continúan abiertas, aunque no interviene directamente en ellas y no despejó las dudas sobre su futuro.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Joel Priego]]></category>
+    <category><![CDATA[Sabadell]]></category>
+    <category><![CDATA[renovación]]></category>
+    <category><![CDATA[fútbol profesional]]></category>
+    <category><![CDATA[mercado de invierno]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/63dfd52e0439.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/63dfd52e0439.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/63dfd52e0439.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Marco Huamán, campeón con Alianza Lima: &quot;Iba a ir con la responsabilidad necesaria&quot;</title>
+    <link>https://ahora.com.pe/deportes/marco-huaman-tanda-penales-alianza-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/marco-huaman-tanda-penales-alianza-lima</guid>
+    <pubDate>Wed, 16 Dec 2026 10:20:05 GMT</pubDate>
+    <description><![CDATA[Marco Huamán habló de la tanda de penales que definió la Liga 1 2026 entre Alianza Lima y Universitario. El lateral huancaíno dijo que estaba listo para patear si el comando técnico lo elegía.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Marco Huamán]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <category><![CDATA[tanda de penales]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/df5d639a3e28.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/df5d639a3e28.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/df5d639a3e28.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Cubarsí recibe el Golden Boy desde Barcelona y se acuerda de Messi: &quot;Me ha inspirado&quot;</title>
+    <link>https://ahora.com.pe/deportes/cubarsi-golden-boy-messi-barcelona</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/cubarsi-golden-boy-messi-barcelona</guid>
+    <pubDate>Wed, 16 Dec 2026 09:20:06 GMT</pubDate>
+    <description><![CDATA[Pau Cubarsí recibió el Golden Boy de forma telemática desde la Ciutat Esportiva del FC Barcelona y dedicó el premio a su familia, compañeros y a Lionel Messi, a quien señaló como uno de sus ídolos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Pau Cubarsí]]></category>
+    <category><![CDATA[Golden Boy]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Lionel Messi]]></category>
+    <category><![CDATA[Joan Laporta]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/982095870575.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/982095870575.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/982095870575.webp"/>
+    <media:description type="plain"><![CDATA[<b>Pau Cubarsí </b>ya tiene su <b>Golden Boy</b>. El central del FC Barcelona, que no pudo viajar a Turín para asistir a la gala organizada por Tuttosport, recibió el galardón de forma telemática desde la Ciutat Esportiva. Visiblemente feliz, el defensa azulgrana quiso compartir el reconocimiento co — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Alianza UDH conoce a sus rivales</title>
+    <link>https://ahora.com.pe/deportes/alianza-udh-conoce-a-sus-rivales</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-udh-conoce-a-sus-rivales</guid>
+    <pubDate>Wed, 16 Dec 2026 09:02:11 GMT</pubDate>
+    <description><![CDATA[La Liga 2 definió la lista de los 18 clubes que participarán en el campeonato de ascenso correspondiente a la temporada 2027, entre los que figura Alianza Universidad de Huánuco, único representante]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza UDH]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f227e712a29d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f227e712a29d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f227e712a29d.jpg"/>
+    <media:description type="plain"><![CDATA[Alianza UDH conoce a sus rivales — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Fluminense y Gremio muestran interés por Carrillo</title>
+    <link>https://ahora.com.pe/deportes/fluminense-y-gremio-muestran-interes-por-carrillo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fluminense-y-gremio-muestran-interes-por-carrillo</guid>
+    <pubDate>Wed, 16 Dec 2026 09:02:08 GMT</pubDate>
+    <description><![CDATA[El futuro de André Carrillo continúa sin definirse tras conocerse que Corinthians no renovará su contrato, cuyo vencimiento está previsto para el 31 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Fluminense]]></category>
+    <category><![CDATA[Gremio]]></category>
+    <category><![CDATA[Carrillo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/03f88dc6be68.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/03f88dc6be68.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/03f88dc6be68.jpg"/>
+    <media:description type="plain"><![CDATA[Fluminense y Gremio muestran interés por Carrillo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Martín Cauteruccio apunta a regresar a Quilmes</title>
+    <link>https://ahora.com.pe/deportes/martin-cauteruccio-apunta-a-regresar-a-quilmes</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/martin-cauteruccio-apunta-a-regresar-a-quilmes</guid>
+    <pubDate>Wed, 16 Dec 2026 09:02:05 GMT</pubDate>
+    <description><![CDATA[El delantero uruguayo Martín Cauteruccio regresaría a Quilmes de Argentina para disputar la temporada 2027, después de finalizar su etapa en Bolívar de La Paz.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Martín Cauteruccio]]></category>
+    <category><![CDATA[Quilmes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/16c3a81c34f7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/16c3a81c34f7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/16c3a81c34f7.jpg"/>
+    <media:description type="plain"><![CDATA[Martín Cauteruccio apunta a regresar a Quilmes — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Universitario ficha a mundialista</title>
+    <link>https://ahora.com.pe/deportes/universitario-ficha-a-mundialista</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-ficha-a-mundialista</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:59 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes confirmó la contratación del mediocampista ecuatoriano Carlos Gruezo, quien reforzará al conjunto merengue durante las próximas dos temporadas.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/504d3e3261f2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/504d3e3261f2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/504d3e3261f2.jpg"/>
+    <media:description type="plain"><![CDATA[Universitario ficha a mundialista — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Huánuco celebrará torneo navideño de ajedrez</title>
+    <link>https://ahora.com.pe/deportes/huanuco-celebrara-torneo-navideno-de-ajedrez</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/huanuco-celebrara-torneo-navideno-de-ajedrez</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:56 GMT</pubDate>
+    <description><![CDATA[La Liga de Ajedrez de Huánuco cerrará su calendario deportivo de 2026 con la realización del torneo denominado «Un regalo de Navidad», que se desarrollará este sábado 19 y domingo 20 de diciembre]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ebdc138b1e7d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ebdc138b1e7d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ebdc138b1e7d.jpg"/>
+    <media:description type="plain"><![CDATA[Huánuco celebrará torneo navideño de ajedrez — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Municipal de Chacos cambia de escenario deportivo</title>
+    <link>https://ahora.com.pe/deportes/municipal-de-chacos-cambia-de-escenario-deportivo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/municipal-de-chacos-cambia-de-escenario-deportivo</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:53 GMT</pubDate>
+    <description><![CDATA[Municipal de Chacos disputará sus encuentros como local en el estadio Heraclio Tapia León de Huánuco, luego de que la LINFA dispusiera que el estadio municipal de Ambo dejara de ser utilizado para]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Municipal de Chacos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f6ba697c755d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f6ba697c755d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f6ba697c755d.jpg"/>
+    <media:description type="plain"><![CDATA[Municipal de Chacos cambia de escenario deportivo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Shairicancha y Bebeluz campeones de la Copa Chinchao</title>
+    <link>https://ahora.com.pe/deportes/shairicancha-y-bebeluz-campeones-de-la-copa-chinchao</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/shairicancha-y-bebeluz-campeones-de-la-copa-chinchao</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:50 GMT</pubDate>
+    <description><![CDATA[La Copa Municipal Chinchao 2026 llegó a su fin el domingo con la consagración de Defensor Shairicancha y Bebeluz Chinchao como campeones de las categorías masculina y femenina, respectivamente.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Shairicancha]]></category>
+    <category><![CDATA[Bebeluz]]></category>
+    <category><![CDATA[Copa Chinchao]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/10a25ffc7a58.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/10a25ffc7a58.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/10a25ffc7a58.jpg"/>
+    <media:description type="plain"><![CDATA[Shairicancha y Bebeluz campeones de la Copa Chinchao — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Recuperan motocicleta con requisitoria por hurto desde 2021 en Pillco Marca</title>
+    <link>https://ahora.com.pe/policiales/recuperan-motocicleta-con-requisitoria-por-hurto-desde-2021-en-pillco-marca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/recuperan-motocicleta-con-requisitoria-por-hurto-desde-2021-en-pillco-marca</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:47 GMT</pubDate>
+    <description><![CDATA[La unidad vehicular fue ubicada en las inmediaciones del Cementerio Municipal de Andabamba y trasladada a la dependencia especializada.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Pillco Marca]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b8b73486c797.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b8b73486c797.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b8b73486c797.jpg"/>
+    <media:description type="plain"><![CDATA[Recuperan motocicleta con requisitoria por hurto desde 2021 en Pillco Marca — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Inseguridad ciudadana: grescas y presencia de armas blancas generan preocupación</title>
+    <link>https://ahora.com.pe/policiales/inseguridad-ciudadana-grescas-y-presencia-de-armas-blancas-generan-preocupacion</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/inseguridad-ciudadana-grescas-y-presencia-de-armas-blancas-generan-preocupacion</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:44 GMT</pubDate>
+    <description><![CDATA[Dos hombres fueron auxiliados tras una agresión con arma blanca, mientras que tres menores fueron intervenidos en posesión de objetos punzocortantes. Otro incidente de tránsito terminó en una gresca.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/748d291b82a7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/748d291b82a7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/748d291b82a7.jpg"/>
+    <media:description type="plain"><![CDATA[Inseguridad ciudadana: grescas y presencia de armas blancas generan preocupación — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Incautan mercadería valorizada en más de S/ 41 mil en Ambo</title>
+    <link>https://ahora.com.pe/policiales/incautan-mercaderia-valorizada-en-mas-de-s-41-mil-en-ambo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/incautan-mercaderia-valorizada-en-mas-de-s-41-mil-en-ambo</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:41 GMT</pubDate>
+    <description><![CDATA[Productos presuntamente vinculados al delito de contrabando eran trasladados en tres vehículos de transporte intervenidos a la altura del peaje de Ambo]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Ambo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5f5576e4731a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5f5576e4731a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5f5576e4731a.jpg"/>
+    <media:description type="plain"><![CDATA[Incautan mercadería valorizada en más de S/ 41 mil en Ambo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Hallan en Pillco Marca motocicleta buscada desde hace más de cinco años</title>
+    <link>https://ahora.com.pe/policiales/hallan-en-pillco-marca-motocicleta-buscada-desde-hace-mas-de-cinco-anos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/hallan-en-pillco-marca-motocicleta-buscada-desde-hace-mas-de-cinco-anos</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:37 GMT</pubDate>
+    <description><![CDATA[La unidad registraba una requisitoria vigente por hurto y fue localizada cerca del Cementerio Municipal de Andabamba.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Pillco Marca]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/98d4fa48ff5e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/98d4fa48ff5e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/98d4fa48ff5e.jpg"/>
+    <media:description type="plain"><![CDATA[Hallan en Pillco Marca motocicleta buscada desde hace más de cinco años — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Comerciantes denuncian hurto de mercadería y dificultades para presentar denuncia en Pasco</title>
+    <link>https://ahora.com.pe/policiales/comerciantes-denuncian-hurto-de-mercaderia-y-dificultades-para-presentar</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/comerciantes-denuncian-hurto-de-mercaderia-y-dificultades-para-presentar</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:34 GMT</pubDate>
+    <description><![CDATA[Agraviados aseguran que les habrían solicitado identificar a los presuntos responsables de la sustracción de prendas valorizadas en S/ 2000.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Pasco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a625641bfcf8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a625641bfcf8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a625641bfcf8.jpg"/>
+    <media:description type="plain"><![CDATA[Comerciantes denuncian hurto de mercadería y dificultades para presentar denuncia en Pasco — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Confirman condena de 15 años de prisión por tráfico de drogas en Leoncio Prado</title>
+    <link>https://ahora.com.pe/policiales/confirman-condena-de-15-anos-de-prision-por-trafico-de-drogas-en-leoncio-prado</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/confirman-condena-de-15-anos-de-prision-por-trafico-de-drogas-en-leoncio-prado</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:30 GMT</pubDate>
+    <description><![CDATA[Sentenciado deberá pagar S/ 40 mil de reparación civil al Estado, además de una multa de S/ 1350]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Leoncio Prado]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/30e0efd147e5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/30e0efd147e5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/30e0efd147e5.jpg"/>
+    <media:description type="plain"><![CDATA[Confirman condena de 15 años de prisión por tráfico de drogas en Leoncio Prado — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Francia multa a Meta con 275 millones de euros por prácticas publicitarias</title>
+    <link>https://ahora.com.pe/sociedad/francia-multa-a-meta-con-275-millones-de-euros-por-practicas-publicitarias</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/francia-multa-a-meta-con-275-millones-de-euros-por-practicas-publicitarias</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:27 GMT</pubDate>
+    <description><![CDATA[La sanción se produce en un contexto de creciente vigilancia europea sobre las grandes empresas tecnológicas y sus actividades comerciales.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Meta]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a777dced559d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a777dced559d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a777dced559d.jpg"/>
+    <media:description type="plain"><![CDATA[Francia multa a Meta con 275 millones de euros por prácticas publicitarias — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Cofundador de Anthropic afirma que la singularidad de la inteligencia artificial ya comenzó</title>
+    <link>https://ahora.com.pe/tecnologia/cofundador-de-anthropic-afirma-que-la-singularidad-de-la-inteligencia-artificial</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/cofundador-de-anthropic-afirma-que-la-singularidad-de-la-inteligencia-artificial</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:24 GMT</pubDate>
+    <description><![CDATA[El acelerado desarrollo de esta tecnología plantea interrogantes sobre la capacidad humana para seguir el ritmo de los avances informáticos]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[Anthropic]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/737f9de7a8bd.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/737f9de7a8bd.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/737f9de7a8bd.jpg"/>
+    <media:description type="plain"><![CDATA[Cofundador de Anthropic afirma que la singularidad de la inteligencia artificial ya comenzó — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Incautan maquinaria y productos valorizados en S/ 1,8 millones en Callao</title>
+    <link>https://ahora.com.pe/policiales/incautan-maquinaria-y-productos-valorizados-en-s-1-8-millones-en-callao</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/incautan-maquinaria-y-productos-valorizados-en-s-1-8-millones-en-callao</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:21 GMT</pubDate>
+    <description><![CDATA[Tres personas fueron detenidas por su presunta implicación en el delito contra la propiedad industrial.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Callao]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/dde6dc3f813f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/dde6dc3f813f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/dde6dc3f813f.jpg"/>
+    <media:description type="plain"><![CDATA[Incautan maquinaria y productos valorizados en S/ 1,8 millones en Callao — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Importación de combustibles aumenta 35 % y compras de diésel B2 se disparan</title>
+    <link>https://ahora.com.pe/economia/importacion-de-combustibles-aumenta-35-y-compras-de-diesel-b2-se-disparan</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/importacion-de-combustibles-aumenta-35-y-compras-de-diesel-b2-se-disparan</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:17 GMT</pubDate>
+    <description><![CDATA[Adquisiciones de hidrocarburos registran un crecimiento en medio del encarecimiento de los precios internacionales del petróleo.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3069344aa92a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3069344aa92a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3069344aa92a.jpg"/>
+    <media:description type="plain"><![CDATA[Importación de combustibles aumenta 35 % y compras de diésel B2 se disparan — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Crisis pesquera amenaza el sustento económico de miles de familias peruanas</title>
+    <link>https://ahora.com.pe/economia/crisis-pesquera-amenaza-el-sustento-economico-de-miles-de-familias-peruanas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/crisis-pesquera-amenaza-el-sustento-economico-de-miles-de-familias-peruanas</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:14 GMT</pubDate>
+    <description><![CDATA[Gremio empresarial advierte que la paralización de la pesca industrial desde mayo ha provocado la peor crisis del sector en más de cinco décadas]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2dcdaad58acc.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2dcdaad58acc.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2dcdaad58acc.jpg"/>
+    <media:description type="plain"><![CDATA[Crisis pesquera amenaza el sustento económico de miles de familias peruanas — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Habilitan pase de camionetas entre Uchiza y Huacrachuco</title>
+    <link>https://ahora.com.pe/regional/habilitan-pase-de-camionetas-entre-uchiza-y-huacrachuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/habilitan-pase-de-camionetas-entre-uchiza-y-huacrachuco</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:11 GMT</pubDate>
+    <description><![CDATA[El pase controlado en el sector del puente Crisnejas se abrió tras los daños de las lluvias, según una nota de prensa del 15 de diciembre]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Uchiza]]></category>
+    <category><![CDATA[Huacrachuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e240c3eb5c2d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e240c3eb5c2d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e240c3eb5c2d.jpg"/>
+    <media:description type="plain"><![CDATA[Habilitan pase de camionetas entre Uchiza y Huacrachuco — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Amarilis inaugura pistas y veredas en tres jirones de San Luis</title>
+    <link>https://ahora.com.pe/regional/amarilis-inaugura-pistas-y-veredas-en-tres-jirones-de-san-luis</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/amarilis-inaugura-pistas-y-veredas-en-tres-jirones-de-san-luis</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:08 GMT</pubDate>
+    <description><![CDATA[La obra del sector 1 tiene S/ 637 948 del canon y de un fondo estatal; el alcalde de Amarilis la liga a una recaudación que, según él, bordea el millón al mes]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Amarilis]]></category>
+    <category><![CDATA[San Luis]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/71da090aba11.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/71da090aba11.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/71da090aba11.png"/>
+    <media:description type="plain"><![CDATA[Amarilis inaugura pistas y veredas en tres jirones de San Luis — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>La Senaju reúne a más de 135 jóvenes</title>
+    <link>https://ahora.com.pe/regional/la-senaju-reune-a-mas-de-135-jovenes</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/la-senaju-reune-a-mas-de-135-jovenes</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:05 GMT</pubDate>
+    <description><![CDATA[La Secretaría Nacional de la Juventud (Senaju) convocó en la Villa Deportiva Nacional a más de 135 jóvenes de todo el Perú]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Senaju]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/131066fc33eb.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/131066fc33eb.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/131066fc33eb.jpg"/>
+    <media:description type="plain"><![CDATA[La Senaju reúne a más de 135 jóvenes — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>El tramo Chacayán–Ambo tendría S/ 36 millones para 2027</title>
+    <link>https://ahora.com.pe/regional/el-tramo-chacayanambo-tendria-s-36-millones-para-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/el-tramo-chacayanambo-tendria-s-36-millones-para-2027</guid>
+    <pubDate>Wed, 16 Dec 2026 09:01:02 GMT</pubDate>
+    <description><![CDATA[Alejandro Romero Orna, del comité que fiscaliza el tramo, dijo que costaría unos S/ 740 millones y que, si se licita en febrero, podría empezar en abril o mayo]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Chacayán]]></category>
+    <category><![CDATA[Ambo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3b028bb4921c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3b028bb4921c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3b028bb4921c.jpg"/>
+    <media:description type="plain"><![CDATA[El tramo Chacayán–Ambo tendría S/ 36 millones para 2027 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Niegan la inspección judicial en Viña del Río</title>
+    <link>https://ahora.com.pe/regional/niegan-la-inspeccion-judicial-en-vina-del-rio</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/niegan-la-inspeccion-judicial-en-vina-del-rio</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:59 GMT</pubDate>
+    <description><![CDATA[El Colegio de Abogados apoyó la apelación por la inspección; el Gobierno Regional dice que la obra sigue con normalidad y lleva cerca de 12 % de avance]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Viña del Río]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/356ae720be09.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/356ae720be09.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/356ae720be09.png"/>
+    <media:description type="plain"><![CDATA[Niegan la inspección judicial en Viña del Río — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Aparicio Pomares: El anillo vial seguiría hasta marzo</title>
+    <link>https://ahora.com.pe/regional/aparicio-pomares-el-anillo-vial-seguiria-hasta-marzo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/aparicio-pomares-el-anillo-vial-seguiria-hasta-marzo</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:56 GMT</pubDate>
+    <description><![CDATA[Un dirigente dice que el contrato y el dinero llegan hasta marzo; la presidenta del comité 7 de Aparicio Pomares duda de ese plazo]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Aparicio Pomares]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ac447de1de0c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ac447de1de0c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ac447de1de0c.jpg"/>
+    <media:description type="plain"><![CDATA[Aparicio Pomares: El anillo vial seguiría hasta marzo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Gorehco informa avances en proyectos viales Puente Tingo–Las Moras y Amarilis–Molino</title>
+    <link>https://ahora.com.pe/regional/gorehco-informa-avances-en-proyectos-viales-puente-tingolas-moras-y</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/gorehco-informa-avances-en-proyectos-viales-puente-tingolas-moras-y</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:53 GMT</pubDate>
+    <description><![CDATA[Según la Dirección Regional de Transportes, el primer proyecto tiene un entregable en revisión y el segundo cuenta con estudio de preinversión aprobado. La entidad también reportó la llegada de maquinaria]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Gorehco]]></category>
+    <category><![CDATA[Puente Tingo]]></category>
+    <category><![CDATA[Moras]]></category>
+    <category><![CDATA[Amarilis]]></category>
+    <category><![CDATA[Molino]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9fb7dca58505.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9fb7dca58505.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9fb7dca58505.jpg"/>
+    <media:description type="plain"><![CDATA[Gorehco informa avances en proyectos viales Puente Tingo–Las Moras y Amarilis–Molino — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>El Comité de Lucha de Leoncio Prado pide auditar la gestión de Fuentes Reynoso</title>
+    <link>https://ahora.com.pe/regional/el-comite-de-lucha-de-leoncio-prado-pide-auditar-la-gestion-de-fuentes-reynoso</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/el-comite-de-lucha-de-leoncio-prado-pide-auditar-la-gestion-de-fuentes-reynoso</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:49 GMT</pubDate>
+    <description><![CDATA[El Comité de Lucha alega presuntas sobrevaloraciones en obras rurales de Leoncio Prado; el alcalde saliente es uno de los once regidores electos]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Comité de Lucha de Leoncio Prado]]></category>
+    <category><![CDATA[Fuentes Reynoso]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8b54e90f3aa0.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8b54e90f3aa0.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8b54e90f3aa0.png"/>
+    <media:description type="plain"><![CDATA[El Comité de Lucha de Leoncio Prado pide auditar la gestión de Fuentes Reynoso — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Vecinos de Nauyán piden proclamar a Carmelo Reynoso</title>
+    <link>https://ahora.com.pe/regional/vecinos-de-nauyan-piden-proclamar-a-carmelo-reynoso</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/vecinos-de-nauyan-piden-proclamar-a-carmelo-reynoso</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:46 GMT</pubDate>
+    <description><![CDATA[Un vecino advierte que el mandato del alcalde de Nauyán vence el 31 de diciembre; el profesor Carmelo Reynoso Noreña dice que ganó y pide su credencial]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Nauyán]]></category>
+    <category><![CDATA[Carmelo Reynoso]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9608bc6610ae.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9608bc6610ae.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9608bc6610ae.png"/>
+    <media:description type="plain"><![CDATA[Vecinos de Nauyán piden proclamar a Carmelo Reynoso — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>La Florida denuncia cortes de agua desde julio</title>
+    <link>https://ahora.com.pe/regional/la-florida-denuncia-cortes-de-agua-desde-julio</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/la-florida-denuncia-cortes-de-agua-desde-julio</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:43 GMT</pubDate>
+    <description><![CDATA[Seda Huánuco atribuye la restricción en Las Moras a daños por la obra del puente Nuevo Progreso; una dirigente dice que el recibo no descuenta días sin agua]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Florida]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5fb753152317.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5fb753152317.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5fb753152317.png"/>
+    <media:description type="plain"><![CDATA[La Florida denuncia cortes de agua desde julio — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Piden ampliar el padrón del arroz en Pachitea</title>
+    <link>https://ahora.com.pe/regional/piden-ampliar-el-padron-del-arroz-en-pachitea</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/piden-ampliar-el-padron-del-arroz-en-pachitea</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:40 GMT</pubDate>
+    <description><![CDATA[Según una publicación en Facebook, pobladores de Tipsa, Tomayrica y otras localidades no figurarían en el padrón; el decreto da el arroz a los más pobres]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Pachitea]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a2657a907cf4.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a2657a907cf4.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a2657a907cf4.png"/>
+    <media:description type="plain"><![CDATA[Piden ampliar el padrón del arroz en Pachitea — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Abren salón cultural con 21 cuadros ganadores</title>
+    <link>https://ahora.com.pe/regional/abren-salon-cultural-con-21-cuadros-ganadores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/abren-salon-cultural-con-21-cuadros-ganadores</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:37 GMT</pubDate>
+    <description><![CDATA[El salón lleva el nombre de Andrés Fernández Garrido, fundador de Radio Huánuco, y busca promover la expresión artística y preservar el legado cultural de la ciudad]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d54a94579a50.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d54a94579a50.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d54a94579a50.png"/>
+    <media:description type="plain"><![CDATA[Abren salón cultural con 21 cuadros ganadores — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Huánuco: Más del 70 % de pacientes del IREN Centro llega con cáncer avanzado</title>
+    <link>https://ahora.com.pe/regional/huanuco-mas-del-70-de-pacientes-del-iren-centro-llega-con-cancer-avanzado</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huanuco-mas-del-70-de-pacientes-del-iren-centro-llega-con-cancer-avanzado</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:33 GMT</pubDate>
+    <description><![CDATA[Huánuco tuvo en 2016 la mayor mortalidad por cáncer del país y no da radioterapia; su oncológico se construiría desde 2027, según el director regional de Salud]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[IREN Centro]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c45c70a4138e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c45c70a4138e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c45c70a4138e.jpg"/>
+    <media:description type="plain"><![CDATA[Huánuco: Más del 70 % de pacientes del IREN Centro llega con cáncer avanzado — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Walker Soberón y Vía Cozo pasan inconclusos a la siguiente gestión regional</title>
+    <link>https://ahora.com.pe/regional/walker-soberon-y-via-cozo-pasan-inconclusos-a-la-siguiente-gestion-regional</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/walker-soberon-y-via-cozo-pasan-inconclusos-a-la-siguiente-gestion-regional</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:26 GMT</pubDate>
+    <description><![CDATA[Transportes prevé llegar a 52,26 % en la vía a Cozo; el Gobierno Regional declaró 45,45 % al Ministerio de Economía y Finanzas]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Walker Soberón]]></category>
+    <category><![CDATA[Cozo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e0a79a6c7437.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e0a79a6c7437.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e0a79a6c7437.png"/>
+    <media:description type="plain"><![CDATA[Walker Soberón y Vía Cozo pasan inconclusos a la siguiente gestión regional — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>El oncológico se construiría desde marzo o abril</title>
+    <link>https://ahora.com.pe/regional/el-oncologico-se-construiria-desde-marzo-o-abril</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/el-oncologico-se-construiria-desde-marzo-o-abril</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:21 GMT</pubDate>
+    <description><![CDATA[El director regional de Salud dice que ahora toca el plan arquitectónico; el 4 de noviembre, el gobernador Antonio Pulgar Lucas habló de empezar en diciembre]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/61ecb10e7f33.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/61ecb10e7f33.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/61ecb10e7f33.jpg"/>
+    <media:description type="plain"><![CDATA[El oncológico se construiría desde marzo o abril — Licencia: propia]]></media:description>
+  </item>
+  </channel>
+</rss>
