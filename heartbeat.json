@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-15T02:02:02+00:00",
+ "at": "2026-12-16T02:01:54+00:00",
  "result": "ok",
- "reachable": "59/66",
+ "reachable": "60/67",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -13,6 +13,7 @@
   "bnp": "1/1",
   "contraloria": "1/1",
   "midagri": "1/1",
+  "unsa": "1/1",
   "enfen-docs": "4/11",
   "imarpe-repo": "26/26",
   "enlaces": "3/3"
@@ -73,16 +74,16 @@
  },
  "registry": {
   "origin": "github",
-  "generated_at": "2026-12-07T23:00:19+00:00",
-  "sources": 220,
-  "peru_server": 14
+  "generated_at": "2026-12-15T07:16:04+00:00",
+  "sources": 222,
+  "peru_server": 15
  },
  "probes": {
   "dns": 5,
   "empty": 1,
   "http-403": 2,
   "http-5xx": 1,
-  "ok": 1
+  "ok": 3
  },
  "carried": 1
 }

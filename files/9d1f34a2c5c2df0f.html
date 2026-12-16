@@ -1,0 +1,260 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang="es">
+	<head>
+		<title>Repositorio Institucional - Página principal</title>
+		
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta http-equiv="X-UA-Compatible" content="ie=edge" />
+		<meta name="google" content="notranslate" />
+		<link rel="icon" type="image/png" href="/img/favicon.png" />
+		<link href="/beercss/beer.min.css" rel="stylesheet">
+		<link href="/css/theme.css" rel="stylesheet" />
+		
+		<script type="module" src="/beercss/beer.min.js"></script>
+		<script src="/js/htmx.min.js"></script>
+		<script defer src="/js/alpine.min.js"></script>
+		
+	</head>
+	<body>
+		<main class="responsive">
+			<header class="surface-container-lowest small-elevate">
+				<nav class="small-padding">
+					<a href="/">
+						<img class="m l" src="/img/logo-cabecera.png" height="56" alt="Repositorio Institucional" fetchpriority="high" />
+						<img class="s" src="/img/logo-cabecera.png" height="40" alt="Repositorio Institucional" />
+					</a>
+					<hr class="vertical primary l" />
+					<a href="/" class="l">
+						<h6 class="small bold primary-text">Repositorio Institucional</h6>
+					</a>
+					<div class="max"></div>
+					
+					
+						
+						<a class="button transparent primary-text bold l" href="#" target="_blank">
+							
+							<span>Manual</span>
+						</a>
+						
+						<a class="button transparent primary-text bold l" href="#" target="_blank">
+							
+							<span>Política</span>
+						</a>
+						
+						<a class="button transparent primary-text bold l" href="https://plausible.intelego.pe/repositorio.senamhi.gob.pe" target="_blank">
+							
+							<span>Estadísticas</span>
+						</a>
+						
+						<a class="button transparent primary-text bold l" href="#" target="_blank">
+							
+							<span>Biblioteca</span>
+						</a>
+						
+					
+					
+					<button class="circle large transparent primary-text s m" data-ui="#dialogo-cabecera">
+						<i>menu</i>
+					</button>
+					<dialog id="dialogo-cabecera" class="right">
+						<h5>Repositorio Institucional</h5>
+						<div class="small-space"></div>
+						
+						
+							<ul class="list border">
+							
+								<li>
+									<a class="s m" href="#" target="_blank">
+										
+										<span>Manual</span>
+									</a>
+								</li>
+							
+								<li>
+									<a class="s m" href="#" target="_blank">
+										
+										<span>Política</span>
+									</a>
+								</li>
+							
+								<li>
+									<a class="s m" href="https://plausible.intelego.pe/repositorio.senamhi.gob.pe" target="_blank">
+										
+										<span>Estadísticas</span>
+									</a>
+								</li>
+							
+								<li>
+									<a class="s m" href="#" target="_blank">
+										
+										<span>Biblioteca</span>
+									</a>
+								</li>
+							
+							</ul>
+						
+						
+					</dialog>
+				</nav>
+			</header>
+			
+				
+
+
+<section class="no-margin">
+	<article class="primary no-elevate no-round no-padding">
+		<img class="responsive extra" src="/img/banner.jpg" alt="" />
+		<div class="grid large-padding absolute top left right bottom">
+			<div class="l1"></div>
+			<form method="get" action="/busqueda" class="s12 l10 row vertical">
+				<div class="max"></div>
+				<h6 class="s small center-align white-text wrap">Brinda acceso de información científica a fin de contribuir en la generación del conocimiento, propiciando la preservación, conservación y visibilidad de la producción científica de la institución</h6>
+				<h6 class="m l center-align white-text wrap">Brinda acceso de información científica a fin de contribuir en la generación del conocimiento, propiciando la preservación, conservación y visibilidad de la producción científica de la institución</h6>
+				<div class="max"></div>
+				
+				
+				<div class="large-padding small-round primary responsive">
+					<nav class="no-space small-round no-scroll">
+						<div class="field max no-margin white black-text no-round">
+							<input type="text" size="1" name="q" placeholder="Buscar en todo el repositorio..." aria-label="Buscar..." />
+						</div>
+						<button type="submit" class="large blue4 white-text no-round no-margin">
+							<i>search</i>
+							<span class="m l">Buscar</span>
+						</button>
+					</nav>
+				</div>
+			</form>
+		</div>
+	</article>
+</section>
+
+			
+			
+			
+	
+	<div class="medium-space"></div>
+	<div class="grid">
+		
+		<div class="s12 m4 l3">
+			
+			<section hx-get="/indice/lista?vista=LISTA" hx-trigger="load">
+				<progress class="circle htmx-indicator"></progress>
+			</section>
+			
+			
+			<section hx-get="/estadisticas/vistas/item/top?color=secondary" hx-trigger="load"></section>
+			<section hx-get="/estadisticas/descargas/item/top?color=primary" hx-trigger="load"></section>
+			
+		</div>
+		
+		<div class="s12 m8 l9">
+			
+			<section>
+				<h5 class="bold upper primary-text">
+					
+					Comunidades
+				</h5>
+				
+				<p class="no-margin">Seleccione una comunidad para explorar sus colecciones</p>
+				
+				
+				<section hx-get="/comunidad/top?vista=FILA" hx-trigger="load">
+					<progress class="circle htmx-indicator"></progress>
+				</section>
+				
+			</section>
+			
+			
+			<section id="recientes-cabecera" hx-get="/busqueda/recientes?miniatura=3" hx-trigger="load" hx-swap="outerHTML">
+				<progress class="circle htmx-indicator"></progress>
+			</section>
+			
+		</div>
+	</div>
+	
+	
+			<div class="medium-space"></div>
+		</main>
+		<footer class="responsive">
+			
+				
+				<hr />
+				<nav class="wrap padding">
+					
+					<a class="max center-align" href="https://alicia.concytec.gob.pe" target="_blank" rel="noopener noreferrer">
+						<img src="/img/alicia.png" height="56" alt="ALICIA" />
+					</a>
+					
+					<a class="max center-align" href="https://scholar.google.com" target="_blank" rel="noopener noreferrer">
+						<img src="/img/google-academico.png" height="56" alt="Google Académico" />
+					</a>
+					
+					<a class="max center-align" href="https://roar.eprints.org" target="_blank" rel="noopener noreferrer">
+						<img src="/img/roar.png" height="56" alt="ROAR" />
+					</a>
+					
+					<a class="max center-align" href="https://duraspace.org" target="_blank" rel="noopener noreferrer">
+						<img src="/img/duraspace.png" height="56" alt="DuraSpace" />
+					</a>
+					
+					<a class="max center-align" href="https://v2.sherpa.ac.uk/opendoar" target="_blank" rel="noopener noreferrer">
+						<img src="/img/opendoar.png" height="56" alt="OpenDOAR" />
+					</a>
+					
+					<a class="max center-align" href="https://www.lareferencia.info" target="_blank" rel="noopener noreferrer">
+						<img src="/img/lareferencia.png" height="56" alt="LA Referencia" />
+					</a>
+					
+				</nav>
+				
+			
+				
+				<hr />
+				<nav class="wrap padding">
+					
+					<a class="max center-align" href="https://idesep.senamhi.gob.pe" target="_blank" rel="noopener noreferrer">
+						<img src="/img/idesep.png" height="56" alt="IDESEP" />
+					</a>
+					
+					<a class="max center-align" href="https://wmo.int" target="_blank" rel="noopener noreferrer">
+						<img src="/img/wmo.png" height="56" alt="World Meteorological Organization" />
+					</a>
+					
+					<a class="max center-align" href="https://www.senamhi.gob.pe" target="_blank" rel="noopener noreferrer">
+						<img src="/img/tendhis.png" height="56" alt="Tendhis" />
+					</a>
+					
+					<a class="max center-align" href="https://www.senamhi.gob.pe" target="_blank" rel="noopener noreferrer">
+						<img src="/img/ares.png" height="56" alt="Ares SENAMHI" />
+					</a>
+					
+				</nav>
+				
+			
+			<hr />
+			<div class="grid padding primary-text">
+				<div class="l2"></div>
+				<div class="s12 m6 l5">
+					<h6 class="small bold">Sede central</h6>
+					<p class="no-margin"><i class="small">location_on</i> Jr. Cahuide 785, Jesús María — Lima</p>
+				</div>
+				<div class="s12 m6 l5">
+					<h6 class="small bold">Contacto</h6>
+					<p class="no-margin"><i class="small">mail</i> <a href="mailto:Biblioteca@senamhi.gob.pe">Biblioteca@senamhi.gob.pe</a></p>
+					<p class="no-margin"><i class="small">call</i> 614-1414 Anexo 462</p>
+				</div>
+			</div>
+			<div class="small-padding center-align">
+				<small>dspace-jte desarrollado por</small>
+				<a href="https://intelego.pe" target="_blank">Intelego</a>
+			</div>
+		</footer>
+	</body>
+</html>
+
