@@ -260,10 +260,44 @@ function clipLists(main) {
   }
 }
 
+/**
+ * Una tabla más ancha que la pantalla se desplaza a los lados: sin foco, quien usa solo el teclado no puede verla
+ * entera (WCAG 2.1.1; axe «scrollable-region-focusable»). Solo la que de verdad se desplaza entra en el orden de
+ * tabulación, con un nombre (su leyenda); si deja de desplazarse (pantalla más ancha), sale.
+ */
+const SCROLL_ATTRS = ['tabindex', 'role', 'aria-label', 'data-scroll-focus'];
+function markScroll(w) {
+  const scrolls = w.scrollWidth > w.clientWidth + 1;
+  if (scrolls && !w.hasAttribute('tabindex')) {
+    w.tabIndex = 0;
+    w.dataset.scrollFocus = '1';
+    w.setAttribute('role', 'region');
+    w.setAttribute('aria-label', `${w.querySelector('caption')?.textContent.trim() || 'Tabla'} (se desplaza a los lados)`);
+  } else if (!scrolls && w.dataset.scrollFocus) {
+    SCROLL_ATTRS.forEach((a) => w.toggleAttribute(a, false));
+  }
+}
+// Una tabla puede volverse más ancha sin que cambie el DOM (llegan las letras, se abre un detalle, cambia el
+// ancho): se vigila el tamaño de la caja y de su tabla, no solo las mutaciones.
+const scrollWatch = typeof ResizeObserver === 'function'
+  ? new ResizeObserver((es) => es.forEach((e) => { const w = e.target.closest('.table-wrap'); if (w) markScroll(w); }))
+  : null;
+function scrollables(root) {
+  $$('.table-wrap', root).forEach((w) => {
+    if (scrollWatch && !w.dataset.scrollWatch) {
+      w.dataset.scrollWatch = '1';
+      scrollWatch.observe(w);
+      if (w.firstElementChild) scrollWatch.observe(w.firstElementChild);
+    }
+    markScroll(w);
+  });
+}
+
 function compactNow() {
   const main = $('#main');
   if (!main) return;
   applyGuides(main); // «Cómo leer esto», en las dos versiones
+  scrollables(main);
   if (version() !== 'B') return;
   foldSections(main);
   clipLists(main);
@@ -271,10 +305,16 @@ function compactNow() {
 
 // Lo que la vista pinta después (una lista que se filtra, un gráfico que llega): con una pausa corta, para que el
 // globo de un gráfico que sigue al puntero no dispare el repaso en cada movimiento.
+// Con un tope: una vista que cambia sin parar (el mapa de la memoria pinta por partes) posponía el repaso para
+// siempre, y sus tablas anchas quedaban sin foco de teclado. A los 250 ms del primer cambio pendiente, corre igual.
 let pending = 0;
+let pendingSince = 0;
 function compact() {
+  const now = performance.now();
+  if (pending && now - pendingSince >= 250) return;
+  if (!pending) pendingSince = now;
   clearTimeout(pending);
-  pending = setTimeout(compactNow, 80);
+  pending = setTimeout(() => { pending = 0; compactNow(); }, 80);
 }
 
 /** Muestra un elemento que quedó en una sección plegada o en una lista cortada (el tutorial lo usa). */
@@ -295,8 +335,8 @@ function verLabel() {
   const b = $('#ver-btn');
   if (!b) return;
   const v = version();
-  b.innerHTML = `<span class="ver-badge" aria-hidden="true">${v}</span><span class="hide-xs">Versión ${v} · ${vName(v)}</span>${chevron}`;
-  b.setAttribute('aria-label', `Versión del sitio: ${v}, ${vName(v)}. Cambiar de versión`);
+  b.innerHTML = `<span class="ver-badge" data-v="${v}" aria-hidden="true"></span><span class="hide-xs">Versión ${v} · ${vName(v)}</span>${chevron}`;
+  b.setAttribute('aria-label', `Versión ${v} · ${vName(v)}: cambiar la versión del sitio`);
   b.title = site().preview ? 'Vista de un enlace: su versión elegida no cambia' : 'Cambiar la versión del sitio o de esta pestaña';
 }
 
@@ -569,6 +609,7 @@ export function initSite(opts = {}) {
   usage.start();
   document.addEventListener('fold:reveal', (e) => reveal(e.detail));
   new MutationObserver(compact).observe($('#main'), { childList: true, subtree: true });
+  addEventListener('resize', compact);
 }
 
 /** Llamada en cada cambio de vista (antes de pintar). */

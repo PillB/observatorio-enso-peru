@@ -316,6 +316,11 @@ def _uno(page, pag: Pagina, base: str, it: dict) -> bool:
         pag.fallas.append(falla)
     _cerrar_tutorial(page)
     page.evaluate(CERRAR, it["i"])
+    # Los menús de navegación B son divs, no details: no dejar su capa encima del siguiente control.
+    # Reabrir restaura también el foco, las marcas y el estado local, sin forzar clics a través de la capa.
+    if page.locator('#nav .nav-menu:not([hidden])').count():
+        _abrir(page, base, pag)
+        return True
     if page.url == antes and not page.locator("dialog[open]").count() and not falla:
         return False
     page.keyboard.press("Escape")

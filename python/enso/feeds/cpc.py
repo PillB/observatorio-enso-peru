@@ -8,7 +8,7 @@ from datetime import date
 from typing import Optional
 
 from . import (
-    FLOAT, MON3, MONTHS_EN, FormatChanged, Parsed, check_series, fingerprint,
+    COASTAL_SST_HARD, FLOAT, MON3, MONTHS_EN, FormatChanged, Parsed, check_series, fingerprint,
     norm_missing, period, trim_missing,
 )
 
@@ -120,7 +120,58 @@ def parse_seasonal(text: str, *, name: str = "roni") -> Parsed:
         raise FormatChanged(f"{name}: falta la cabecera SEAS/YR/ANOM")
     pts = trim_missing(pts)
     warnings = check_series(pts, lo=-4.5, hi=4.5, name=name)
-    return Parsed(pts, fingerprint(name, " ".join(header)), warnings, {"header": header})
+    return Parsed(pts, fingerprint(name, " ".join(header)), warnings, {"header": header, **_unread_seasons(text, name)})
+
+
+def _unread_seasons(text: str, name: str) -> dict:
+    """``unread-row`` (en ``meta["events"]``) por los renglones con un trimestre desconocido."""
+    unread = [l.strip() for l in text.splitlines() if _unknown_season(l.split())]
+    if not unread:
+        return {}
+    events: list[tuple[str, str, str]] = []
+    events.append(("parse", "unread-row", f"{name}: {len(unread)} renglón(es) con año y valor pero con un "
+                                          f"trimestre desconocido («{unread[0][:40]}»): no se leyeron."))
+    return {"events": events}
+
+
+def _unknown_season(parts: list[str]) -> bool:
+    """«SNO 2026 1.20»: tres letras, un año y un número, pero no un trimestre móvil conocido. Antes el renglón se
+    saltaba en silencio y, si era el primero o el último, la serie perdía ese mes sin aviso (prueba de estrés del
+    14 dic 2026)."""
+    return (len(parts) >= 3 and len(parts[0]) == 3 and parts[0].isalpha() and parts[0].upper() not in SEASON_CENTER
+            and parts[1].isdigit() and len(parts[1]) == 4)
+
+
+# ---------------------------------------------------------------------------
+# Niño 3.4 mensual de CPC con ERSSTv6 (detrend.nino34.ascii.txt, Rnino34.ascii.txt)
+# ---------------------------------------------------------------------------
+def parse_monthly_anom(text: str, *, name: str) -> Parsed:
+    """Serie mensual «YR MON … ANOM» de CPC: ``detrend.nino34.ascii.txt`` (Niño 3.4 ERSSTv6 con la climatología
+    del ONI, ``YR MON TOTAL ClimAdjust ANOM``) y ``Rnino34.ascii.txt`` (Niño 3.4 relativo, la serie mensual del RONI,
+    ``YR MTH ANOM``). La columna se busca por el nombre «ANOM» en la cabecera, no por posición. Desde 2026 son los
+    reemplazos de ``ersst5.nino.mth.91-20.ascii``, que CPC dejó de actualizar en junio y quitó de su índice."""
+    cols, pts = None, []
+    for raw in text.splitlines():
+        parts = raw.split()
+        if parts and parts[0].upper() in ("YR", "YEAR"):
+            cols = [c.upper() for c in parts]
+            continue
+        if cols is None or len(parts) != len(cols) or not re.fullmatch(r"\d{4}", parts[0]):
+            continue
+        pts.append({"period": period(int(parts[0]), int(parts[1])),
+                    "value": norm_missing(_num_or_fail(parts[cols.index("ANOM")], name), -99.0)})
+    if not cols or "ANOM" not in cols:
+        raise FormatChanged(f"{name}: falta la cabecera «YR MON … ANOM»")
+    pts = trim_missing(pts)
+    warnings = check_series(pts, lo=-4.5, hi=4.5, name=name)
+    return Parsed(pts, fingerprint(name, " ".join(cols)), warnings, {"columns": cols})
+
+
+def _num_or_fail(tok: str, name: str) -> float:
+    try:
+        return float(tok)
+    except ValueError:
+        raise FormatChanged(f"{name}: valor no numérico «{tok}» (¿coma decimal u otro centinela?)") from None
 
 
 # ---------------------------------------------------------------------------
@@ -183,7 +234,8 @@ def _trim_nino_series(out: dict[str, list[dict]], sst: dict[str, list[dict]], na
     warnings: list[str] = []
     for k in list(out):
         out[k] = trim_missing(out[k])
-        warnings += check_series(out[k], lo=-6.0, hi=7.0, name=f"{name}/{k}")
+        warnings += check_series(out[k], lo=-6.0, hi=7.0, name=f"{name}/{k}",
+                                 hard=COASTAL_SST_HARD if k == "nino12" else None)
     for k in list(sst):
         sst[k] = trim_missing(sst[k])
     return warnings
@@ -244,7 +296,32 @@ def parse_weekly(text: str, *, name: str = "wksst") -> Parsed:
         for p in pts:
             if not (-6 <= p["anom"] <= 8 and 10 <= p["sst"] <= 35):
                 warnings.append(f"{name}/{region}: valor implausible {p}")
-    return Parsed(out, fingerprint(name, head, "weekly"), warnings, {"base": base, "regions": order})
+    return Parsed(out, fingerprint(name, head, "weekly"), warnings,
+                  {"base": base, "regions": order, **_clim_breaks(out, name)})
+
+
+#: La climatología semanal (TSM − anomalía) de una semana a la siguiente: en 1981–2026 nunca se movió más de 0,5 °C
+#: (Niño 1+2, enero; 0,3 en las otras regiones), con los dos valores redondeados a 0,1. Más que esto es un renglón
+#: editado: un punto decimal corrido en la anomalía (1.1 → 0.1) o una TSM cambiada sin su anomalía, que la guardia de
+#: regresión (que compara la anomalía) no veía (prueba de estrés del 14 dic 2026).
+WEEKLY_CLIM_STEP = 0.7
+
+
+def _clim_breaks(out: dict[str, list[dict]], name: str) -> dict:
+    """``weekly-clim-break`` (en ``meta["events"]``) por las semanas cuya climatología salta respecto de la anterior."""
+    bad = [(r, b["date"], a["sst"] - a["anom"], b["sst"] - b["anom"]) for r, pts in out.items()
+           for a, b in zip(pts, pts[1:])
+           if (date.fromisoformat(b["date"]) - date.fromisoformat(a["date"])).days == 7
+           and round(abs((b["sst"] - b["anom"]) - (a["sst"] - a["anom"])), 6) > WEEKLY_CLIM_STEP]
+    if not bad:
+        return {}
+    r, d, ca, cb = bad[-1]
+    events: list[tuple[str, str, str]] = []
+    events.append(("validate", "weekly-clim-break", f"{name}: en {len(bad)} semana(s) la TSM y la anomalía no cuadran "
+                                                    f"con la semana anterior (la última: {r} {d}, climatología "
+                                                    f"{ca:.1f} → {cb:.1f} °C). Un renglón editado o un punto decimal "
+                                                    "corrido: revisar el archivo de CPC."))
+    return {"events": events}
 
 
 # ---------------------------------------------------------------------------
@@ -283,7 +360,7 @@ def parse_psl_matrix(text: str, *, name: str) -> Parsed:
     pts = trim_missing(pts)
     if not pts or pts[0]["period"][:4] != str(y0) or int(pts[-1]["period"][:4]) != y1:
         raise FormatChanged(f"{name}: los años de las filas no coinciden con la cabecera {y0}-{y1}")
-    warnings = check_series(pts, lo=-6, hi=8, name=name)
+    warnings = check_series(pts, lo=-6, hi=8, name=name, hard=COASTAL_SST_HARD if name.endswith("nino12") else None)
     return Parsed(pts, fingerprint(name, "psl-matrix", meta["product"]), warnings, meta)
 
 

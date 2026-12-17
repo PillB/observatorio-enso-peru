@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-11-30T22:45:12+00:00",
+ "generated_at": "2026-12-15T07:16:04+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -26,7 +26,7 @@
    "group": "andina-agencia-estatal",
    "name": "Andina (agencia estatal)",
    "institution": "Andina (agencia estatal)",
-   "url": "https://andina.pe/agencia/rss/3.xml",
+   "url": "https://andina.pe/agencia/rss",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
@@ -42,46 +42,27 @@
    "notes": "tipo de medio: gobierno; alcance: general",
    "tier": 1,
    "geoblock": {
-    "status": "open",
-    "from": [
-     "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
-     "n8n-aws-us-east-1"
-    ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
-    "us": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
-    },
+    "status": "unknown",
+    "from": [],
+    "open_from": [],
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "ok",
-     "http": 200
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
-    "https://andina.pe/agencia/rss/3.xml": {
-     "status": "open",
+    "https://andina.pe/agencia/rss": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -233,8 +214,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -297,8 +276,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -361,8 +338,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -487,8 +462,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -551,8 +524,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -613,8 +584,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -671,8 +640,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -1329,8 +1296,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -1391,8 +1356,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -1451,8 +1414,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -1515,8 +1476,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -1575,8 +1534,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -1637,8 +1594,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -1701,8 +1656,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -1765,8 +1718,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -1825,8 +1776,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -1885,8 +1834,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -1949,8 +1896,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2013,8 +1958,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2077,8 +2020,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2141,8 +2082,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2265,8 +2204,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2324,8 +2261,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2383,8 +2318,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2446,8 +2379,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2509,8 +2440,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2568,8 +2497,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2627,8 +2554,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2690,8 +2615,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2814,8 +2737,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2873,8 +2794,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2932,8 +2851,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -2995,8 +2912,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3054,8 +2969,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3178,8 +3091,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3237,8 +3148,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3300,8 +3209,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3363,8 +3270,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3426,8 +3331,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3550,8 +3453,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3609,8 +3510,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3672,8 +3571,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3735,8 +3632,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3794,8 +3689,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3857,8 +3750,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -3920,8 +3811,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4040,8 +3929,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4099,8 +3986,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4162,8 +4047,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4225,8 +4108,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4349,8 +4230,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4408,8 +4287,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4471,8 +4348,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4534,8 +4409,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4658,8 +4531,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4717,8 +4588,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4780,8 +4649,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4904,8 +4771,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -4963,8 +4828,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5026,8 +4889,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5089,8 +4950,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5152,8 +5011,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5211,8 +5068,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5274,8 +5129,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5333,8 +5186,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5396,8 +5247,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5520,8 +5369,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5579,8 +5426,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5642,8 +5487,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5766,8 +5609,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5825,8 +5666,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -5888,8 +5727,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6012,8 +5849,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6071,8 +5906,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6195,8 +6028,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6254,8 +6085,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6317,8 +6146,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6502,8 +6329,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6561,8 +6386,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6624,8 +6447,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6748,8 +6569,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6807,8 +6626,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6870,8 +6687,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -6994,8 +6809,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7053,8 +6866,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7116,8 +6927,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7127,13 +6936,13 @@
     "us": {
      "class": "ok",
      "http": 200,
-     "robots": "absent"
+     "robots": "allowed"
     },
     "peru": null,
     "actions": {
      "class": "ok",
      "http": 200,
-     "robots": "absent"
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -7240,8 +7049,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7299,8 +7106,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7362,8 +7167,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7425,8 +7228,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7488,8 +7289,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7612,8 +7411,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7671,8 +7468,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7725,8 +7520,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7788,8 +7581,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7851,8 +7642,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -7914,8 +7703,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8038,8 +7825,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8097,8 +7882,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8160,8 +7943,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8219,8 +8000,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8282,8 +8061,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8341,8 +8118,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8404,8 +8179,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8467,8 +8240,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8591,8 +8362,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8650,8 +8419,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8713,8 +8480,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8833,8 +8598,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8892,8 +8655,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -8955,8 +8716,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -9017,8 +8776,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -9095,14 +8852,12 @@
      "peru-server"
     ],
     "open_from": [
-     "actions",
      "n8n",
      "peru"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -9110,8 +8865,7 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "timeout",
      "robots": "allowed"
     },
     "n8n": {
@@ -9120,7 +8874,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9128,7 +8881,6 @@
     "https://portal.indeci.gob.pe/emergencias/feed/?paged=1": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -9167,18 +8919,15 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "timeout",
      "robots": "allowed"
     },
     "n8n": {
@@ -9187,7 +8936,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9195,7 +8943,6 @@
     "https://portal.indeci.gob.pe/emergencias/feed/?s=boletin+informativo": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -9226,24 +8973,21 @@
    "geoblock": {
     "status": "open",
     "from": [
-     "claude-cloud-us",
      "github-actions",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "class": "http-5xx",
+     "http": 503,
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -9251,7 +8995,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9259,7 +9002,6 @@
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -9294,19 +9036,17 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "class": "http-5xx",
+     "http": 503,
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -9314,7 +9054,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9322,7 +9061,6 @@
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -9356,19 +9094,17 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "class": "http-5xx",
+     "http": 503,
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -9376,7 +9112,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9384,7 +9119,6 @@
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -9419,14 +9153,12 @@
      "peru-server"
     ],
     "open_from": [
-     "actions",
      "n8n",
      "peru"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -9434,9 +9166,9 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "class": "http-5xx",
+     "http": 503,
+     "robots": "allowed"
     },
     "n8n": {
      "class": "ok",
@@ -9444,7 +9176,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9452,7 +9183,6 @@
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -9799,19 +9529,16 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "class": "timeout",
+     "robots": "unreachable"
     },
     "n8n": {
      "class": "ok",
@@ -9819,7 +9546,6 @@
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9827,7 +9553,6 @@
     "https://tgftp.nws.noaa.gov/data/raw/we/wepa40.pheb.tsu.pac.txt": {
      "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -10048,8 +9773,6 @@
     "status": "robots-disallowed",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10108,8 +9831,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10170,8 +9891,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10290,8 +10009,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10352,8 +10069,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10476,8 +10191,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10539,8 +10252,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10602,8 +10313,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10643,6 +10352,94 @@
    }
   },
   {
+   "id": "cpc-nino34-detrend",
+   "group": "noaa",
+   "name": "Anomalía mensual de TSM Niño 3.4 (ERSSTv6, climatología del ONI)",
+   "institution": "NOAA / CPC",
+   "url": "https://www.cpc.ncep.noaa.gov/data/indices/detrend.nino34.ascii.txt",
+   "expect": "text",
+   "method": "download",
+   "kind": "dataset",
+   "home": "https://www.cpc.ncep.noaa.gov/data/indices/",
+   "alt_urls": [],
+   "hazards": [
+    "enso"
+   ],
+   "interval_minutes": 1440,
+   "parser": "enso.observatory:cpc-nino34-detrend",
+   "needs_browser": false,
+   "archive": true,
+   "tier": 1,
+   "geoblock": {
+    "status": "unknown",
+    "from": [],
+    "open_from": [],
+    "us": null,
+    "peru": null,
+    "actions": null,
+    "n8n": null
+   },
+   "channels": [
+    "actions",
+    "n8n"
+   ],
+   "geoblocked": null,
+   "by_url": {
+    "https://www.cpc.ncep.noaa.gov/data/indices/detrend.nino34.ascii.txt": {
+     "status": "unknown",
+     "channels": [
+      "actions",
+      "n8n"
+     ],
+     "robots": "unknown"
+    }
+   }
+  },
+  {
+   "id": "cpc-rnino34",
+   "group": "noaa",
+   "name": "Anomalía mensual relativa de TSM Niño 3.4 (ERSSTv6, serie mensual del RONI)",
+   "institution": "NOAA / CPC",
+   "url": "https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt",
+   "expect": "text",
+   "method": "download",
+   "kind": "dataset",
+   "home": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php",
+   "alt_urls": [],
+   "hazards": [
+    "enso"
+   ],
+   "interval_minutes": 1440,
+   "parser": "enso.observatory:cpc-rnino34",
+   "needs_browser": false,
+   "archive": true,
+   "tier": 1,
+   "geoblock": {
+    "status": "unknown",
+    "from": [],
+    "open_from": [],
+    "us": null,
+    "peru": null,
+    "actions": null,
+    "n8n": null
+   },
+   "channels": [
+    "actions",
+    "n8n"
+   ],
+   "geoblocked": null,
+   "by_url": {
+    "https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt": {
+     "status": "unknown",
+     "channels": [
+      "actions",
+      "n8n"
+     ],
+     "robots": "unknown"
+    }
+   }
+  },
+  {
    "id": "cpc-roni",
    "group": "noaa",
    "name": "RONI — Índice Oceánico Relativo de El Niño (oficial)",
@@ -10665,8 +10462,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10728,8 +10523,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10791,8 +10584,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10854,8 +10645,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10917,8 +10706,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -10980,8 +10767,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -11043,8 +10828,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -11106,8 +10889,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -11169,8 +10950,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -11292,8 +11071,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
@@ -11361,8 +11138,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1"
     ],
     "open_from": [
@@ -11435,8 +11210,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
@@ -11521,10 +11294,12 @@
     "status": "open",
     "from": [
      "github-actions",
+     "n8n-aws-us-east-1",
      "peru-server"
     ],
     "open_from": [
      "actions",
+     "n8n",
      "peru"
     ],
     "us": {
@@ -11542,7 +11317,10 @@
      "http": 200,
      "robots": "allowed"
     },
-    "n8n": null
+    "n8n": {
+     "class": "ok",
+     "http": 200
+    }
    },
    "channels": [
     "actions",
@@ -11862,27 +11640,25 @@
    "n8n": false,
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "peru-server"
     ],
-    "open_from": [
-     "actions"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-5xx",
+     "http": 503,
      "robots": "absent"
     },
     "peru": {
      "class": "http-5xx",
      "http": 503,
-     "robots": "allowed"
+     "robots": "absent"
     },
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-5xx",
+     "http": 503,
      "robots": "absent"
     },
     "n8n": null
@@ -11890,10 +11666,10 @@
    "channels": [
     "actions"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://web.archive.org/cdx/search/cdx?url=elcomercio.com.pe/*&from=1997&to=1998&limit=5&output=json": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions"
      ],
@@ -12640,8 +12416,9 @@
      "robots": "absent"
     },
     "peru": {
-     "class": "tls",
-     "robots": "allowed"
+     "class": "http-403",
+     "http": 403,
+     "robots": "absent"
     },
     "actions": {
      "class": "http-403",
@@ -12794,8 +12571,6 @@
     "status": "geoblocked",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
@@ -12857,8 +12632,6 @@
     "status": "geoblocked",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
@@ -12917,8 +12690,6 @@
     "status": "geoblocked",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
@@ -12977,8 +12748,6 @@
     "status": "geoblocked",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
@@ -13089,17 +12858,21 @@
    "notes": "se archiva desde el Perú; aún sin intérprete en el pipeline",
    "tier": 1,
    "geoblock": {
-    "status": "geoblocked",
+    "status": "open",
     "from": [
      "github-actions",
+     "n8n-aws-us-east-1",
      "peru-server"
     ],
     "open_from": [
+     "actions",
+     "n8n",
      "peru"
     ],
     "us": {
-     "class": "timeout",
-     "robots": "allowed"
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
     },
     "peru": {
      "class": "ok",
@@ -13107,20 +12880,26 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "timeout",
-     "robots": "allowed"
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
     },
-    "n8n": null
+    "n8n": {
+     "class": "ok",
+     "http": 200
+    }
    },
    "channels": [
-    "peru-server"
+    "actions",
+    "n8n"
    ],
-   "geoblocked": true,
+   "geoblocked": false,
    "by_url": {
     "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities": {
-     "status": "geoblocked",
+     "status": "open",
      "channels": [
-      "peru-server"
+      "actions",
+      "n8n"
      ],
      "robots": "allowed"
     }
@@ -13144,17 +12923,21 @@
    "notes": "se archiva desde el Perú; aún sin intérprete en el pipeline",
    "tier": 1,
    "geoblock": {
-    "status": "geoblocked",
+    "status": "open",
     "from": [
      "github-actions",
+     "n8n-aws-us-east-1",
      "peru-server"
     ],
     "open_from": [
+     "actions",
+     "n8n",
      "peru"
     ],
     "us": {
-     "class": "timeout",
-     "robots": "allowed"
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
     },
     "peru": {
      "class": "ok",
@@ -13162,20 +12945,26 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "timeout",
-     "robots": "allowed"
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
     },
-    "n8n": null
+    "n8n": {
+     "class": "ok",
+     "http": 200
+    }
    },
    "channels": [
-    "peru-server"
+    "actions",
+    "n8n"
    ],
-   "geoblocked": true,
+   "geoblocked": false,
    "by_url": {
     "https://idesep.senamhi.gob.pe/geoserver/g_100_01/ows?service=WFS&version=1.0.0&typeName=g_100_01:view_aviso_24horas_5dias_ultimos&request=GetFeature&maxFeatures=1000&outputFormat=application/json": {
-     "status": "geoblocked",
+     "status": "open",
      "channels": [
-      "peru-server"
+      "actions",
+      "n8n"
      ],
      "robots": "allowed"
     }
@@ -13199,17 +12988,21 @@
    "notes": "se archiva desde el Perú; aún sin intérprete en el pipeline",
    "tier": 1,
    "geoblock": {
-    "status": "geoblocked",
+    "status": "open",
     "from": [
      "github-actions",
+     "n8n-aws-us-east-1",
      "peru-server"
     ],
     "open_from": [
+     "actions",
+     "n8n",
      "peru"
     ],
     "us": {
-     "class": "timeout",
-     "robots": "allowed"
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
     },
     "peru": {
      "class": "ok",
@@ -13217,20 +13010,26 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "timeout",
-     "robots": "allowed"
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
     },
-    "n8n": null
+    "n8n": {
+     "class": "ok",
+     "http": 200
+    }
    },
    "channels": [
-    "peru-server"
+    "actions",
+    "n8n"
    ],
-   "geoblocked": true,
+   "geoblocked": false,
    "by_url": {
     "https://idesep.senamhi.gob.pe/geoserver/g_100_01/ows?service=WFS&version=1.0.0&typeName=g_100_01:view_aviso_24horas_5dias_ultimos&request=DescribeFeatureType": {
-     "status": "geoblocked",
+     "status": "open",
      "channels": [
-      "peru-server"
+      "actions",
+      "n8n"
      ],
      "robots": "allowed"
     }
@@ -13257,8 +13056,6 @@
     "status": "geoblocked",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
@@ -13317,8 +13114,6 @@
     "status": "geoblocked",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
@@ -13377,8 +13172,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
@@ -13444,8 +13237,6 @@
     "status": "open",
     "from": [
      "github-actions",
-     "n8n-actions-azure",
-     "n8n-aws",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
