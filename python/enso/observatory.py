@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from .feeds import FormatChanged, Parsed
+from .feeds import BEYOND_RECORD, STEP_BEYOND, ZERO_FILL, FormatChanged, Parsed
 from .feeds import cpc, godas, gobpe_enfen, imarpe_repo, peru
 from . import archive
 from . import partes
@@ -111,8 +111,45 @@ class Source:
     fetch: Optional[Callable[[Any, Optional[dict]], Any]] = None
 
 
+#: «−» (U+2212, el signo menos tipográfico) y el espacio duro (U+00A0) que deja un procesador de texto: sin esto, un
+#: renglón con «−0.42» no se leía y la serie perdía ese mes en silencio (prueba de estrés del 14 dic 2026).
+_TYPO = str.maketrans({"\u2212": "-", "\u00a0": " "})
+
+
 def _txt(fn):
-    return lambda resp: fn(resp.text)
+    return lambda resp: _read_table(fn, resp.text.translate(_TYPO))
+
+
+def _shape(line: str) -> list[int]:
+    """Cuántos decimales tiene cada número del renglón («2026  9  4.50» → [0, 0, 2])."""
+    return [len(t.split(".")[1]) if "." in t else 0 for t in re.findall(r"-?\d+(?:\.\d*)?", line)]
+
+
+def _cut_last_line(text: str) -> Optional[str]:
+    """El último renglón si la descarga se cortó dentro de él: no termina en salto de línea y sus números no tienen la
+    forma del renglón anterior («1.69» → «1.», «3.98» → «3.»). Un renglón final completo sin salto de línea se acepta."""
+    if not text or text.endswith("\n"):
+        return None
+    lines = text.split("\n")
+    if len(lines) < 2 or not _shape(lines[-1]):
+        return None
+    prev = next((l for l in reversed(lines[:-1]) if _shape(l)), "")
+    a, b = _shape(lines[-1]), _shape(prev)
+    return lines[-1] if a != b[: len(a)] or len(a) < len(b) else None
+
+
+def _read_table(fn, text: str) -> Parsed:
+    """Lee la tabla sin un último renglón cortado (``cut-last-line``): «1.» o «3.» se leían como 1,0 y 3,0 y se
+    publicaban como el dato del mes (prueba de estrés del 14 dic 2026)."""
+    cut = _cut_last_line(text)
+    if cut is None:
+        return fn(text)
+    parsed = fn(text[: len(text) - len(cut)])
+    events = parsed.meta.setdefault("events", [])
+    events.append(
+        ("parse", "cut-last-line", f"La respuesta termina en medio de un renglón («{cut.strip()[:60]}»): descarga "
+                                   "cortada. Se leyó sin ese renglón; el dato más reciente puede faltar."))
+    return parsed
 
 
 def _utc_today() -> date:
@@ -283,6 +320,14 @@ SOURCES: list[Source] = [
            ["https://psl.noaa.gov/data/correlation/nina34.anom.data"],
            _txt(lambda t: cpc.parse_psl_matrix(t, name="ersst6-nino34")), 31, 50, "index", "psl-nina34.anom.data",
            docs="https://psl.noaa.gov/data/timeseries/month/DS/NINO34/"),
+    Source("cpc-nino34-detrend", "NOAA / CPC", "Anomalía mensual de TSM Niño 3.4 (ERSSTv6, climatología del ONI)",
+           ["https://www.cpc.ncep.noaa.gov/data/indices/detrend.nino34.ascii.txt"],
+           _txt(lambda t: cpc.parse_monthly_anom(t, name="nino34-detrend")), 31, 50, "index", "cpc-detrend-nino34.txt",
+           docs="https://www.cpc.ncep.noaa.gov/data/indices/"),
+    Source("cpc-rnino34", "NOAA / CPC", "Anomalía mensual relativa de TSM Niño 3.4 (ERSSTv6, serie mensual del RONI)",
+           ["https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt"],
+           _txt(lambda t: cpc.parse_monthly_anom(t, name="rnino34")), 31, 50, "index", "cpc-rnino34.txt",
+           docs="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php"),
     Source("cpc-roni", "NOAA / CPC", "RONI — Índice Oceánico Relativo de El Niño (oficial)",
            ["https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"], _txt(lambda t: cpc.parse_seasonal(t, name="roni")),
            31, 80, "index", "cpc-roni.txt", critical=True,
@@ -568,14 +613,14 @@ def acquire(src: Source, fetcher, fixtures: Optional[Path], previous: PreviousPu
         if odd:
             raise FormatChanged(odd)
         parsed = src.parse(resp)
+        _drop_future(src, parsed, log)
         acq.data = parsed.data
         acq.ok = True
         acq.channel, acq.url = resp.channel, resp.url
         acq.retrieved_at, acq.archived_at, acq.sha256 = resp.retrieved_at, resp.archived_at, resp.sha256
         acq.fingerprint = parsed.fingerprint
         acq.warnings = parsed.warnings
-        for w in parsed.warnings:
-            log.add("warning", src.id, "validate", "implausible-value", w)
+        _log_parser_warnings(log, src.id, parsed.warnings)
         # Avisos del lector (meses no leídos, servidor sin respuesta con el histórico publicado, histórico viejo).
         for stage, code, msg in (parsed.meta or {}).get("events") or []:
             log.add("warning", src.id, stage, code, msg)
@@ -605,6 +650,21 @@ def acquire(src: Source, fetcher, fixtures: Optional[Path], previous: PreviousPu
     if not acq.ok:
         _carry_previous(acq, src, prev, previous, prev_name, log)
     return acq
+
+
+#: Días hacia adelante que un periodo puede tener: el mes en curso y el siguiente (un trimestre móvil se rotula por su
+#: mes central; la semana de OISST, por su miércoles).
+FUTURE_DAYS = 45
+
+
+def _drop_future(src: Source, parsed: Parsed, log: EventLog) -> None:
+    """Quita los periodos posteriores a hoy + ``FUTURE_DAYS`` (un año mal escrito en la fuente) y avisa."""
+    limit = (_utc_today() + timedelta(days=FUTURE_DAYS)).isoformat()
+    gone = drift.drop_future(parsed.data, limit)
+    if gone:
+        log.add("warning", src.id, "validate", "future-period",
+                f"{len(gone)} dato(s) con fecha posterior al {limit} (p. ej. {gone[0]}): un año mal escrito en la "
+                "fuente. Se quitaron para que no se publiquen como el dato más reciente.")
 
 
 def _drift_events(src: Source, prev: Optional[dict], parsed: Parsed, previous: PreviousPublication, prev_name: str,
@@ -1074,6 +1134,14 @@ MOVING_BASE = "móvil de 30 años centrados, renovada cada 5 años (la vigente, 
 #: (JFM 26,78 frente a 26,90 de 1991–2020), y la de 2006–2010 sigue en 1991–2020. El ICEN del IGP aún cuadra con
 #: ERSSTv5 y 1991–2020. Por eso cada índice declara la suya (``tests/test_ready_science_ux.py`` la deduce de los datos).
 ONI_BASE = "móvil de 30 años centrados, renovada cada 5 años (la vigente, 1996–2025)"
+#: Desde marzo de 2026 el NCEP dejó de correr el CDAS (extensión en tiempo real del reanálisis NCEP/NCAR R1) y lo
+#: reemplazó por el CORe (aviso SCN 26-12 del NWS; PSL, «R1 updates to end»). CPC siguió publicando los índices de
+#: alisios sin anotar el cambio: la serie empalma R1 hasta febrero de 2026 con CORe después.
+WIND_SOURCE = ("Desde marzo de 2026 NOAA calcula estos vientos con el reanálisis CORe, que reemplazó al CDAS/R1; "
+               "los meses anteriores vienen de R1 y el empalme puede tener un pequeño salto.")
+#: Diferencia máxima admitida entre el ICEN y la media de 3 meses de Niño 1+2 OISST (``Builder._corroborate_icen``).
+ICEN_OISST_TOLERANCE = 1.0
+WIND_NOTE = "CPC la publica en base 1981–2010; el observatorio la lleva a 1991–2020. " + WIND_SOURCE
 
 
 def centered_mean3(points: list[dict]) -> list[dict]:
@@ -1207,6 +1275,20 @@ class Builder:
                             else (lambda v: {"tone": sig.anomaly_tone(v)}),
                             description=f"Anomalía mensual de TSM en la región {region}. NOAA ERSSTv6, llevada a la base 1991–2020.")
 
+    def _cross_nino34(self) -> None:
+        """Niño 3.4 ERSSTv6 de PSL frente al de CPC (``detrend.nino34``): el mismo producto con otra climatología. Si un
+        mes reciente se aparta de su diferencia habitual, uno de los dos está mal (``drift.offset_breaks``)."""
+        psl, cpc_ = self.series.get("nino34"), self.data("cpc-nino34-detrend")
+        if not psl or not cpc_:
+            return
+        breaks = drift.offset_breaks(cpc_, psl["points"])
+        if breaks:
+            k, d, usual = breaks[-1]
+            self.log.add("warning", "psl-ersst6-nino34", "validate", "nino34-products-disagree",
+                         f"Niño 3.4 ERSSTv6 de PSL y de CPC (detrend.nino34) no cuadran en {len(breaks)} meses recientes "
+                         f"(el último: {k}, PSL − CPC = {d:+.2f} °C frente a {usual:+.2f} °C habitual para ese mes). "
+                         "Es el mismo producto con otra base: comparar los dos archivos y ver cuál cambió.")
+
     def _oisst_series(self) -> None:
         """Las cuatro regiones Niño del análisis OISST v2.1 (CPC)."""
         oi = self.data("cpc-sstoi")
@@ -1232,18 +1314,66 @@ class Builder:
             d = self.data(sid)
             if not d:
                 continue
-            if d.get("anomaly"):
-                self.add_series(f"{key}_anom", d["anomaly"], label=f"{label} (anomalía)", units="m_per_s", scope="basin",
+            anom = self._wind_anomaly(sid, d.get("anomaly"))
+            if anom:
+                self.add_series(f"{key}_anom", anom, label=f"{label} (anomalía)", units="m_per_s", scope="basin",
                                 source=sid, frequency="mensual", slo_days=50, climatology="1991–2020", history_from="1979-01",
                                 category=lambda v: {"tone": "warm" if v <= -1 else "cool" if v >= 1 else "neutral"},
-                                description=f"Anomalía del índice de vientos alisios a 850 hPa ({region}, 5°N–5°S). Negativa = alisios más débiles o vientos del oeste (favorece El Niño); positiva = alisios más fuertes.")
+                                description=f"Anomalía del índice de vientos alisios a 850 hPa ({region}, 5°N–5°S). Negativa = alisios más débiles o vientos del oeste (favorece El Niño); positiva = alisios más fuertes. {WIND_NOTE}")
             if d.get("original"):
                 self.add_series(key, d["original"], label=label, units="m_per_s", scope="basin", source=sid,
                                 frequency="mensual", slo_days=50, history_from="1979-01",
-                                description=f"Índice de vientos alisios a 850 hPa ({region}, 5°N–5°S) de NOAA/CPC, en m/s con signo invertido: positivo = viento del este (alisios normales); negativo = flujo de oeste a este.")
+                                description=f"Índice de vientos alisios a 850 hPa ({region}, 5°N–5°S) de NOAA/CPC, en m/s con signo invertido: positivo = viento del este (alisios normales); negativo = flujo de oeste a este. {WIND_SOURCE}")
+
+    def _wind_anomaly(self, sid: str, pts: Optional[list[dict]]) -> Optional[list[dict]]:
+        """La anomalía de CPC viene en la base 1981–2010 (``Readme.index.shtml``); se lleva a 1991–2020 como el resto
+        del sitio. Hasta diciembre de 2026 se publicaba con el rótulo 1991–2020 sin cambiarla (hasta 1,1 m/s de
+        diferencia en el Pacífico occidental en noviembre y diciembre)."""
+        if not pts:
+            return None
+        try:
+            return cpc.rebase_anomalies(pts, (1991, 2020))
+        except FormatChanged as exc:
+            self.log.add("error", sid, "derive", "rebase-failed", str(exc))
+            return None
+
+    def _corroborate_icen(self) -> None:
+        """El último ICEN del IGP frente a la media de 3 meses centrada de Niño 1+2 OISST (CPC), que es otra medida
+        del mismo mar. En 1982–2026 se apartaron a lo sumo 1,03 °C (1983, con pocos datos de satélite; desde 2000,
+        0,71 °C en mayo de 2007): más de ``ICEN_OISST_TOLERANCE`` dice que uno de los dos trae un error. Así un valor récord del
+        ICEN (``value-beyond-record``, que se publica) queda corroborado o en duda sin revisarlo a mano."""
+        icen, oi = self.series.get("icen"), self.series.get("nino12_oisst")
+        lv = icen and icen["latest"]
+        if not lv or lv.get("value") is None or not oi:
+            return
+        vals = {p["period"]: p["value"] for p in oi["points"]}
+        y, m = int(lv["period"][:4]), int(lv["period"][5:7])
+        months = [f"{(y * 12 + m - 1 + d) // 12:04d}-{(y * 12 + m - 1 + d) % 12 + 1:02d}" for d in (-1, 0, 1)]
+        got = [vals.get(k) for k in months]
+        if None in got:
+            return
+        mean = sum(got) / 3
+        if round(abs(lv["value"] - mean), 6) > ICEN_OISST_TOLERANCE:
+            self.log.add("warning", "igp-icen", "validate", "icen-uncorroborated",
+                         f"ICEN de {lv['period']} = {lv['value']:+.2f} °C y Niño 1+2 OISST (media de {months[0]} a "
+                         f"{months[2]}) = {mean:+.2f} °C: se apartan {lv['value'] - mean:+.2f} °C, más que nunca desde 1982. "
+                         "Revisar ICEN.txt y sstoi.indices.")
+
+    def _verify_bases(self) -> None:
+        """Toda serie con una base fija («1991–2020») debe promediar cero en esa base (``drift.base_offsets``). Si no,
+        el rótulo miente: la fuente cambió de base o el sitio la rotuló mal."""
+        for key, s in self.series.items():
+            m = re.fullmatch(r"(\d{4})–(\d{4})", s.get("climatology") or "")
+            bad = drift.base_offsets(s["points"], (int(m[1]), int(m[2]))) if m else []
+            if bad:
+                worst = max(bad, key=lambda b: abs(b[1]))
+                self.log.add("warning", s["source"], "validate", "base-mismatch",
+                             f"{s['label']}: dice base {s['climatology']}, pero en ese periodo su media no es cero en "
+                             f"{len(bad)} meses del año (mes {worst[0]}: {worst[1]:+.2f}). Revisar la base de la fuente.")
 
     def build_series(self) -> None:
         self._ersst_series()
+        self._cross_nino34()
         self._oisst_series()
         icen = self.data("igp-icen")
         if icen:
@@ -1306,6 +1436,9 @@ class Builder:
                                     description=f"Anomalía de la profundidad de la isoterma de 20 °C (D20) en {region}: promedio de área "
                                                 "del D20 de cada punto de NCEP GODAS menos su media 1991–2020 del mismo mes, calculado "
                                                 "por el observatorio. Positiva = termoclina más profunda (agua cálida más gruesa).")
+
+        self._verify_bases()
+        self._corroborate_icen()
 
     def events(self) -> list[dict]:
         s = self.series.get("icen")
@@ -2071,6 +2204,7 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     if news is None and not only:
         news_items, feed_status = _previous_alerts(fetcher, fixtures, offline, prev, log)
     levels = sourcefeed.levels_table(relay, log, started)  # el nivel de los avisos del SENAMHI
+    rain_layer_vs_table(feed_status, levels, today, log)
     feed_now = started if fixtures is None else datetime.combine(today, datetime.min.time(), timezone.utc)
     feed = sourcefeed.build(official, b.series, weekly, meta, relay, news_items=news_items, now=feed_now,
                             feed_status=feed_status, avisos=levels)
@@ -2386,6 +2520,40 @@ def _mark_empty_layer(st: dict, feed, before: dict) -> None:
         # y la fecha lo deja a la vista; se borra al volver a traer avisos).
         st["emptySince"] = (before.get("emptySince") if before.get("ok") and not before.get("items") else None) \
             or st.get("checkedAt")
+
+
+#: Avisos de la tabla del SENAMHI que la capa de precipitaciones de 24 h (``senamhi-lluvias``) debería mostrar
+#: («PRECIPITACIONES EN LA COSTA NORTE Y SIERRA», «LLUVIA EN LA SELVA»; no la llovizna, que esa capa no trae).
+RAIN_TITLE_RE = re.compile(r"PRECIPITACI|LLUVIA", re.I)
+
+
+def _empty_layer(st: Optional[dict]) -> bool:
+    """La capa respondió bien en esta corrida y sin ningún aviso."""
+    return bool(st) and st.get("ok") and not st.get("items") and not st.get("skipped") and not st.get("carried")
+
+
+def _rain_live(avisos: list, today: date) -> list:
+    """Avisos de lluvias no cancelados, vigentes hoy y emitidos para empezar ayer o antes."""
+    return [a for a in avisos if RAIN_TITLE_RE.search(a.title) and not a.cancelled and a.current is not False
+            and a.start < today <= a.end]
+
+
+def rain_layer_vs_table(feed_status: Optional[list], levels, today: date, log: EventLog) -> None:
+    """``rain-layer-empty``: la tabla de avisos del SENAMHI tiene un aviso de lluvias vigente desde ayer o antes y la
+    capa de 24 h del GEOSINPAD responde vacía. Una capa vacía es lo normal sin avisos y, sola, no se distingue de una
+    capa que el servidor dejó de llenar (simulador de cambios, ``json-empty-valid``); la tabla es la prueba
+    independiente. Se pide un día de margen para que la capa alcance a un aviso recién emitido."""
+    st = next((x for x in feed_status or [] if x.get("id") == "senamhi-lluvias"), None)
+    if levels is None or not _empty_layer(st):
+        return
+    live = _rain_live(levels.avisos, today)
+    if not live:
+        return
+    a = max(live, key=lambda x: x.num)
+    log.add("warning", "news-senamhi-lluvias", "validate", "rain-layer-empty",
+            f"La tabla del SENAMHI tiene {len(live)} aviso(s) de lluvias vigente(s) hoy (p. ej. N° {a.num}, {a.level}, "
+            f"del {a.start} al {a.end}: «{a.title[:60]}») y la capa de precipitaciones de 24 h del GEOSINPAD responde "
+            "vacía. El mapa no muestra ese aviso: revisar la capa en el servidor del INDECI.")
 
 
 def _log_feed_inactive(st: dict, log: EventLog) -> None:
@@ -2992,6 +3160,20 @@ def load_n8n_relay(n8n_dir: Path, log: EventLog):
     _warn_token_expiring(log, "relay-n8n", "de la credencial de n8n", collector,
                          "crear otro token y actualizar la credencial «GitHub ENSO (n8n)» (docs/n8n.md, pasos 2 y 3).")
     return relay
+
+
+def _log_parser_warnings(log: EventLog, source_id: str, warnings: list[str]) -> None:
+    """Avisos de un parser. Un valor récord conservado (``feeds.BEYOND_RECORD``) no es un valor descartado: tiene su
+    propio código, para que la incidencia diga «comprobar con otra fuente» y no «se descartó»."""
+    for w in warnings:
+        if BEYOND_RECORD in w:
+            log.add("warning", source_id, "validate", "value-beyond-record", w)
+        elif STEP_BEYOND in w:
+            log.add("warning", source_id, "validate", "step-beyond-record", w)
+        elif ZERO_FILL in w:
+            log.add("warning", source_id, "validate", "zero-fill", w)
+        else:
+            log.add("warning", source_id, "validate", "implausible-value", w)
 
 
 def _fixture_date(fixtures: Path) -> Optional[date]:

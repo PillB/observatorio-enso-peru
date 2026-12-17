@@ -389,6 +389,38 @@ mutation("rows-reversed", {"table"}, True, "filas en orden inverso (lo más nuev
 mutation("row-duplicated", {"table"}, False, "una fila repetida")(_row_op(_dup))
 mutation("rows-drop-last", {"table"}, False, "faltan las tres últimas filas (espejo o copia atrasada)")(_row_op(_drop_last))
 mutation("rows-drop-first", {"table"}, False, "falta el primer 30 % de la historia")(_row_op(_drop_first))
+
+
+def _last_real(lines, idx) -> Optional[int]:
+    real = [i for i in idx if any(not _sentinel(t) for t in _split(lines[i])[1])]
+    return real[-1] if real else None
+
+
+def _last_row(fn: Callable[[list[str]], list[str]]):
+    """Cambia solo la última fila con datos: lo que una edición a mano o un proceso a medias deja en el mes nuevo."""
+    def op(lines, idx):
+        k = _last_real(lines, idx)
+        if k is None:
+            return None
+        lead, toks, eol = _split(lines[k])
+        new = fn(toks)
+        if new is None:
+            return None
+        out = list(lines)
+        out[k] = lead + "".join(f"{t:>8}" for t in new) + eol
+        return out
+    return op
+
+
+def _flip(toks):
+    return [t if _sentinel(t) or float(t) == 0 else (t[1:] if t.startswith("-") else "-" + t) for t in toks]
+
+
+mutation("last-row-comma", {"table"}, False, "solo la última fila con coma decimal (el mes nuevo, cargado a mano)")(
+    _row_op(_last_row(lambda toks: [t if _sentinel(t) else t.replace(".", ",") for t in toks])))
+mutation("last-row-text", {"table"}, False, "el último valor dice «n/d» en lugar de un número")(
+    _row_op(_last_row(lambda toks: None if _sentinel(toks[-1]) else toks[:-1] + ["n/d"])))
+mutation("last-row-sign", {"table"}, False, "signo invertido solo en la última fila")(_row_op(_last_row(_flip)))
 mutation("header-only", {"table"}, False, "archivo válido sin filas de datos")(_row_op(_header_only))
 mutation("blank-lines", {"table"}, True, "línea en blanco entre filas")(_row_op(_blank_lines))
 
@@ -1185,8 +1217,9 @@ ALLOWLIST: dict[tuple[str, str], str] = {
         "Una capa de avisos vacía es la respuesta normal cuando no hay avisos vigentes y no se distingue, desde la "
         "respuesta, de una capa que el servidor dejó de llenar. Lo que se puede comprobar se comprueba: que la capa "
         "del URL sigue siendo la de esos avisos (news.check_layer, mutación arcgis-renumbered) y desde cuándo está "
-        "vacía (emptySince en news/feeds.json). Costo: una capa que deja de llenarse no avisa; el contraste con la "
-        "tabla de avisos vigentes del SENAMHI (senamhi_avisos) sería la prueba independiente y queda pendiente."),
+        "vacía (emptySince en news/feeds.json). La prueba independiente está fuera de la respuesta: para la capa de "
+        "lluvias, observatory.rain_layer_vs_table la contrasta con la tabla de avisos vigentes del SENAMHI "
+        "(rain-layer-empty). Las capas de quebradas, hidrológicos e incendios no tienen una tabla con qué contrastarse."),
 }
 
 
