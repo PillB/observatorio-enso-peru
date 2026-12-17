@@ -101,6 +101,7 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 - [Metodología e indicadores](docs/metodologia.md)
 - [Catálogo de fuentes](docs/catalogo-fuentes.md)
 - [Auditoría de deriva de las fuentes (noviembre de 2026)](docs/auditoria-deriva-fuentes.md): cada fuente leída en vivo contra su lector, qué había cambiado sin avisar y qué guardias lo detectan ahora
+- [Errores y observaciones en las fuentes (diciembre de 2026)](docs/informe-fuentes-2026-12.md): errores en documentos del ENFEN y de NOAA PSL, con capturas, para el equipo técnico y para informar a cada institución
 - [Niveles de aviso (noviembre de 2026)](docs/niveles-de-aviso.md): por qué un aviso del mapa queda sin nivel, cuándo eso es un error de lectura y la incidencia que lo avisa
 - [Informes en texto libre y vigencia de los datos](docs/informes-texto.md): comunicado e informe técnico del ENFEN leídos del PDF, con su validación y procedencia
 - [Operación diaria, incidencias y recuperación](docs/operaciones.md)
@@ -119,6 +120,8 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 - [Máquinas de estado implícitas](docs/maquinas-de-estado.md): cada estado que guarda el sitio (ruta, versiones, tutorial, mapas, consola), sus diagramas, los estados errados que se encontraron y su corrección
 - [Fiabilidad de las escrituras y de la red](docs/fiabilidad-datos.md): qué pasa si una escritura se repite, choca con otra o se corta a la mitad (bloqueo optimista, idempotencia, bandeja de salida, reintentos) y qué patrones no aplican
 - [Techo de complejidad ciclomática](docs/complejidad.md): por qué 10, cómo se mide en Python y JavaScript, el trinquete de la lista de excepciones y qué hacer cuando falla
+- [RCA: el sitio sin publicar del 30 de noviembre al 3 de diciembre](docs/rca-build-47033467026.md): letras del sistema distintas entre el PR y la publicación, el arreglo y las guardas
+- [RCA: las publicaciones del 11 y 14 de diciembre](docs/rca-carrera-direccion-memoria.md): Memoria reescribía la dirección de Mi zona entre el cambio de pestaña y el `hashchange`, el arreglo y las guardas
 - [Limitaciones conocidas](docs/limitaciones.md)
 - [Atribución y licencias](docs/atribucion-licencias.md)
 - [Requisitos del propietario](docs/requisitos-del-propietario.md)

@@ -6,7 +6,7 @@
 // explican en docs/memoria-desastres.md. Toda cifra de impacto es la que reporta la fuente; el
 // navegador solo cuenta y filtra (historico-model.js, el mismo cálculo que los CSV del equipo).
 
-import { html, raw, esc, safeUrl, $, $$, clearOfTour } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, clearOfTour, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
@@ -138,11 +138,13 @@ export function readState() {
   return s;
 }
 
+/** Dueño de la dirección de la Memoria pintada (se renueva en cada pintado, ``after``). */
+let OWNER = null;
+
 function writeState(s) {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(s)) if (v && v !== DEFAULTS[k]) q.set(k, v);
-  const h = `#/memoria${q.toString() ? `?${q}` : ''}`;
-  if (location.hash !== h) history.replaceState(null, '', h);
+  OWNER?.replace(q); // nunca sobre una dirección que no escribió esta Memoria (E26)
 }
 
 // ---------------------------------------------------------------------------
@@ -405,6 +407,8 @@ export const memoriaView = {
   },
   async after() {
     const root = $('#hz-root');
+    const owner = (OWNER = routeOwner('memoria'));
+    const here = () => root.isConnected && owner.owns();
     let D;
     try { D = await loadAll(); } catch (e) {
       if (!root.isConnected) return;
@@ -414,7 +418,7 @@ export const memoriaView = {
     }
     // La persona ya se fue a otra pestaña mientras llegaba el catálogo (E25): montar ahora reescribiría la dirección
     // con «#/memoria» (writeState) sobre la pestaña que está viendo.
-    if (!root.isConnected) return;
+    if (!here()) return;
     const date = $('#hz-get-date');
     if (date && D.sum.generatedAt) date.textContent = `, al ${F.fmtDate(D.sum.generatedAt.slice(0, 10))}`;
     $('[data-go-table]')?.addEventListener('click', () => {
@@ -424,7 +428,7 @@ export const memoriaView = {
       h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       h.focus({ preventScroll: true });
     });
-    mount(root, D);
+    mount(root, D, here);
   },
 };
 
@@ -436,13 +440,19 @@ function detailData() {
 /** La sesión del experimento de la vista (ab.js «memoria»): cuenta qué vista abre la gente y cuál usa. */
 let SESSION = null;
 
-async function mount(root, D) {
+/**
+ * ``here()``: esta Memoria sigue siendo lo que la persona ve: su vista está en el DOM (E25) y la dirección es la que
+ * vio o escribió (E26). Entre el cambio de dirección y el «hashchange» que pinta la vista nueva, la vieja sigue en el
+ * DOM: sin mirar la dirección leía los filtros de otra pestaña («?area=20» de Mi zona) o de otro enlace a la Memoria,
+ * y la reescribía con los suyos.
+ */
+async function mount(root, D, here) {
   let s = readState();
   // Un código con la forma de un ubigeo pero que no existe (un enlace mal copiado) no abre una ficha vacía.
   const N = D.sum.nombres;
   if (s.area && !(N.departamento[s.area] || N.provincia[s.area] || N.distrito[s.area])) s.area = '';
   await abReady();
-  if (!root.isConnected) return; // se fue durante el reparto A/B (E25)
+  if (!here()) return; // se fue durante el reparto A/B (E25, E26)
   const session = (SESSION = ab('memoria'));
   // La vista: la del enlace; si el enlace trae filtros pero no la vista (un enlace de antes de las vistas), el
   // resumen; si no trae nada, la de esta persona (al azar, la que más se usa o la que eligió). Una vista distinta de
@@ -453,7 +463,7 @@ async function mount(root, D) {
   const set = (partial, sel) => { s = { ...s, ...partial }; draw(sel); };
   let detailPending = false;
   const draw = (focusSel) => {
-    if (!root.isConnected) return; // un redibujo tardío (datos de detalle) con otra pestaña en pantalla (E25)
+    if (!here()) return; // un redibujo tardío (datos de detalle) con otra vista en pantalla (E25, E26)
     writeState(s);
     if (s.vista !== 'resumen' && !DETAIL_DATA && !detailPending) {
       // Un solo redibujo cuando llegan los datos, aunque la persona cambie filtros mientras tanto.
@@ -1389,7 +1399,7 @@ function wire(root, D, s, set) {
     clearOfTour(tip, x, y);
   };
   const hide = () => { if (tip) tip.hidden = true; };
-  svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') show(e.target.closest('[data-tip]') || e.target.closest('[data-code]'), e.clientX, e.clientY); });
+  svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && pointerMoved(e)) show(e.target.closest('[data-tip]') || e.target.closest('[data-code]'), e.clientX, e.clientY); });
   svg.addEventListener('pointerleave', hide);
   const pick = (code) => { hide(); SESSION?.mark('select'); set({ area: s.area === code ? '' : code, foco: '' }, '#hz-side'); };
   svg.addEventListener('click', (e) => {

@@ -528,6 +528,7 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 | E23 | 19 Suscripción | Al recargar tras confirmar, «Falta un paso: confirme…»; la clave de baja en la barra de direcciones | El enlace del correo quedaba en la dirección | Confusión («¿no se guardó?») y quien copia la barra comparte la baja de esa persona | `dropToken` con `replaceState` al terminar | `test_subscribe_confirm_change_to_weekly_and_leave` |
 | E24 | 14 Mi zona | Quien mira su lugar cada día lo elige de nuevo cada vez (tres listas) | El lugar solo vivía en el enlace | Tres pasos por visita para la tarea más repetida | El último lugar se guarda en el navegador y «Volver a…» lo abre en un clic; no se abre solo («Elija…» lleva a propósito a la página sin lugar) y el tutorial no lo cambia | `test_the_daily_visitor_returns_to_their_place_in_one_click` |
 | E25 | 12 Memoria, 2 Ruta | Con el catálogo lento, quien pasaba de Memoria a Mi zona veía la barra volver a «#/memoria?area=20»; al recargar o copiar el enlace, Memoria. En CI, Mi zona llegó a mostrar el texto de Memoria | `mount` seguía tras `loadAll` y `abReady` aunque la vista ya no estuviera en pantalla, y `writeState` escribe la dirección sin mirar qué pestaña se ve | Dos dueños de la dirección: la vista que se fue y la que llegó | `after`, `mount` y `draw` se detienen si su raíz ya no está en el documento (`root.isConnected`) | `test_leaving_memoria_before_its_catalog_arrives_keeps_the_new_tab`: retiene `eventos.json`, pasa a Mi zona, lo suelta; falla con el código anterior. Noticias y Boletín escriben la dirección solo tras un clic de la persona en su propia vista: no se tocaron |
+| E26 | 12 Memoria, 2 Ruta | Las publicaciones del 11 y 14 dic 2026 no salieron: en `#/zona?area=20` se veía Memoria filtrada por Piura. Igual con Atrás, con otro enlace a la Memoria (tutorial, mapa de alertas) y al confirmar en el Boletín | Entre el cambio de dirección y el `hashchange` (que la norma encola como tarea aparte), la vista vieja seguía en el documento (la guarda de E25 la dejaba pasar): leía los filtros de la dirección nueva y la reescribía; el enrutador pintaba lo reescrito | La guarda miraba el DOM, no la dirección | `routeOwner` (lib/dom.js): cada vista que escribe su dirección recuerda la que vio y escribe solo si sigue siendo esa o la que ella escribió; `here()` en Memoria exige DOM y dueño; Boletín y Noticias también | `test_a_view_finishing_late_never_rewrites_another_tabs_address`, `test_going_back_while_memoria_loads_returns_to_the_previous_tab`, `test_a_new_memoria_link_wins_over_the_memoria_that_was_loading`, `test_confirming_and_leaving_the_bulletin_before_the_server_answers_keeps_the_new_tab`, `dom-route.test.mjs`, guarda estática. Ver `docs/rca-carrera-direccion-memoria.md` |
 
 ## Lo que se revisó y se deja así
 
@@ -641,3 +642,26 @@ mañana, en una semana o en un mes, o deja la pestaña abierta? ¿Si dos pedidos
 el primero? ¿Qué pasa en un período (día, semana) en que no hay nada nuevo? Las pruebas de
 `python/tests/test_maquinas_estado.py` y `python/tests/test_flujos_usuario.py` reproducen esos casos y sirven de
 modelo.
+
+
+## 22. Publicación candidata y puerta de accesibilidad (RCA 48372173832)
+
+La corrida programada del 9 de diciembre generó los datos, pero falló 9 de 389 pruebas del navegador: contraste de Boletín (5), contraste de matriz C (2) y nombre accesible de la línea de tiempo D (2). No se desplegó ni archivó. La caché de adquisición de feeds se guardó antes de validar; no debe interpretarse como puntero de publicación. La corrida no guardó capturas de navegador: los contextos de axe son manuales.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Candidata
+    Candidata --> Validando
+    Validando --> Rechazada: falla el navegador
+    Validando --> Aprobada: todas las puertas pasan
+    Aprobada --> Desplegando
+    Desplegando --> Publicada: verificación pública correcta
+    Desplegando --> FalloDespliegue: fallo o versión incorrecta
+    Rechazada --> [*]: conservar publicación anterior
+    Publicada --> [*]
+    FalloDespliegue --> [*]: investigar y reconciliar
+```
+
+Invariante: una matriz con avisos debe mantener contraste de texto >= 4,5:1 en todos los niveles, temas y estados de selección. Las rayas de próximos no deben aclarar el rojo bajo texto blanco. Las pruebas con avisos cruzan ambos temas y anchos; una prueba de CSS fuerza los cinco niveles de matriz aun con datos vacíos. Los fallos axe guardan JSON y captura antes de cerrar el contexto.
+
+Riesgos pendientes, no corregidos por este PR: en `boletin-subs.js` el límite por dirección se comprueba antes del envío y se incrementa después; dos solicitudes simultáneas pueden superar el límite. El UPDATE de preferencias pendientes tampoco condiciona el estado a pendiente, por lo que puede intercalarse con una confirmación. En n8n el outbox de datos estáticos no garantiza exclusión mutua ni atomicidad con Gmail. Separar estos cambios del desbloqueo de publicación; exigir pruebas de concurrencia y migraciones antes de cambiar producción.

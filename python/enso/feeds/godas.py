@@ -356,7 +356,7 @@ def build_series(live: dict, history: dict) -> Parsed:
                 continue
             pts.append({"period": per, "value": round(d - clim[key][int(per[5:]) - 1], 1),
                         "d20": round(d, 1), "outcrop": by[per]["outcrop"]})
-        warnings += check_series(pts, lo=-150, hi=150, name=key)
+        warnings += check_series(pts, lo=-150, hi=150, name=key, step=False)
         data[key] = pts
     errors = live.get("errors") or {}
     # Avisos para el registro de incidencias (``acquire`` los anota como advertencias): (etapa, código, mensaje).
