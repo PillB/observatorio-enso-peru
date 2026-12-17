@@ -15,7 +15,7 @@
 //
 // La suscripción por correo (doble confirmación, baja en un clic) habla con /api/boletin/ (functions/_lib/boletin-subs.js).
 
-import { html, raw, safeUrl, $, $$ } from './lib/dom.js';
+import { html, raw, safeUrl, $, $$, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import { ab, abReady, hasBackend } from './ab.js';
@@ -82,7 +82,7 @@ const lvChip = (rank, label) => html`<span class="lvl lvl-s lvl-${LV[rank]}">${l
 
 function counters(c, level) {
   const box = (r, n, t) => html`<button type="button" class="bol-count bc-${LV[r]}" data-level="${r}" aria-pressed="${String(level === r)}" ${n ? '' : 'disabled'}
-    aria-label="${n} ${n === 1 ? 'departamento' : 'departamentos'} ${LEVEL_WORD[r]}${n ? ': mostrar solo esos' : ''}"><strong>${n}</strong><span>${t}</span></button>`;
+    aria-label="${n} ${t}: ${n === 1 ? 'departamento' : 'departamentos'}${r === -1 ? ' sin avisos de El Niño' : ''}${n ? ', mostrar solo esos' : ''}"><strong>${n}</strong> <span>${t}</span></button>`;
   return html`<div class="bol-counts" role="group" aria-label="Departamentos por nivel (de 25). Toque uno para ver solo esos">
     ${box(3, c.rojo, 'en rojo')}${box(2, c.naranja, 'en naranja')}${box(1, c.amarillo, 'en amarillo')}${box(0, c.sinNivel, 'sin nivel')}${box(-1, c.verde, 'sin avisos')}</div>`;
 }
@@ -111,7 +111,7 @@ function tileMap(segs, sel, now, small = false) {
     const s = by[code];
     if (!s) return '';
     const soon = s.rank >= 0 && !s.now;
-    return html`<button type="button" class="bol-tile d-${LV[s.rank]}${soon ? ' soon' : ''}${segExpired(s, now) ? ' gone' : ''}${sel === code ? ' sel' : ''}" style="grid-row:${r + 1};grid-column:${c + 1}" data-dep="${code}" data-r="${r}" data-c="${c}" tabindex="${code === focus ? '0' : '-1'}" aria-pressed="${String(sel === code)}" aria-label="${s.name}: ${s.rank < 0 ? 'sin avisos' : `${s.label}, ${segWhen(s, now)}`}"><span>${ABBR[code]}</span>${soon ? html`<i aria-hidden="true">próx.</i>` : ''}</button>`;
+    return html`<button type="button" class="bol-tile d-${LV[s.rank]}${soon ? ' soon' : ''}${segExpired(s, now) ? ' gone' : ''}${sel === code ? ' sel' : ''}" style="grid-row:${r + 1};grid-column:${c + 1}" data-dep="${code}" data-r="${r}" data-c="${c}" tabindex="${code === focus ? '0' : '-1'}" aria-pressed="${String(sel === code)}" aria-label="${ABBR[code]}${soon ? ' próx.' : ''}, ${s.name}: ${s.rank < 0 ? 'sin avisos' : `${s.label}, ${segWhen(s, now)}`}"><span>${ABBR[code]}</span>${soon ? html` <i>próx.</i>` : ''}</button>`;
   });
   return html`<div class="bol-tiles${small ? ' bol-tiles-s' : ''}" role="group" aria-label="Mosaico de departamentos del Perú, norte arriba y la costa a la izquierda. Use las flechas para moverse">${cells}</div>
     <p class="bol-compass small muted" aria-hidden="true">↑ norte · ← costa</p>`;
@@ -432,11 +432,13 @@ function tokenPanel(kind) {
  * a pedir «Falta un paso: confirme…» a quien ya confirmó, o «¿Dejar de recibir?» a quien ya se dio de baja, y la
  * clave de su suscripción quedaba en el historial y en lo que se copia de la barra (con la de baja, cualquiera que
  * la reciba da de baja a esa persona). Las preferencias se quedan: se pueden volver a cambiar. */
+/** Dueño de la dirección del Boletín pintado (se renueva en cada pintado, ``after``). */
+let OWNER = null;
+
 function dropToken(kind) {
   const p = params();
   p.delete(kind);
-  const s = p.toString();
-  try { history.replaceState(null, '', `#/boletin${s ? `?${s}` : ''}`); } catch { /* sin historial */ }
+  OWNER?.replace(p); // tras la respuesta del servidor, la persona puede estar ya en otra pestaña (E26)
 }
 
 async function wireToken(kind, token, doc) {
@@ -585,6 +587,7 @@ export const boletinView = {
       <div id="bol-root" data-tour-id="boletin"><div class="skeleton"></div></div>`;
   },
   async after(load) {
+    OWNER = routeOwner('boletin');
     const root = $('#bol-root');
     const doc = await load('boletin.json');
     if (!root.isConnected) return;
@@ -629,8 +632,7 @@ export const boletinView = {
     const keepHash = () => {
       const p = params();
       if (st.sel) p.set('dep', st.sel); else p.delete('dep');
-      const s = p.toString();
-      try { history.replaceState(null, '', `#/boletin${s ? `?${s}` : ''}`); } catch { /* sin historial */ }
+      OWNER?.replace(p);
     };
     const pick = (code, scroll = true) => {
       st.sel = st.sel === code ? '' : code;
@@ -681,7 +683,7 @@ export const boletinView = {
       }
     });
     // La analítica de «pasó el cursor» cuenta solo el mapa o el mosaico, no la tabla ni las tarjetas.
-    root.addEventListener('mouseover', (ev) => { if (ev.target.closest?.('.bol-svg [data-dep], .bol-tiles [data-dep]')) exp.mark('hover'); }, { passive: true });
+    root.addEventListener('mouseover', (ev) => { if (pointerMoved(ev) && ev.target.closest?.('.bol-svg [data-dep], .bol-tiles [data-dep]')) exp.mark('hover'); }, { passive: true });
     // Tres partes: el enlace del correo (si lo hay), la hoja (se redibuja al elegir) y la suscripción, que no se
     // redibuja para no borrar lo que la persona está escribiendo.
     root.innerHTML = String(html`${q.has('diagnostico') ? diagPanel() : ''}${tokenKind ? tokenPanel(tokenKind) : ''}<div id="bol-main"></div>${deliveryCard(doc, enabled)}`);
