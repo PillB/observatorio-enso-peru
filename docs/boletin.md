@@ -321,3 +321,7 @@ plantilla de «utilidad» y se cobra ([precios de Meta](https://developers.faceb
 n8n tiene el nodo «WhatsApp Business Cloud» para cuando se decida: se agregaría a este mismo flujo detrás de
 **¿Enviar?**, con el mismo texto. Las vías no oficiales (bots con WhatsApp Web) incumplen las condiciones de WhatsApp
 y pueden bloquear el número, así que no se usan.
+
+### Tope atómico de intentos de confirmación
+
+El cupo por dirección se reserva con un UPDATE condicional antes de llamar a Gmail/n8n. Tres intentos por día (UTC) como máximo por fila, incluso si llegan ocho solicitudes al mismo tiempo. Una respuesta ambigua o el agotamiento del cupo global consume la reserva: no se devuelve porque el proveedor podría haber aceptado el correo. El día nuevo vuelve a habilitar los intentos; una petición atrasada no reinicia el contador nuevo. El UPSERT de una suscripción solo cambia preferencias mientras esté pendiente; la confirmación concurrente no permite escribir preferencias sin autorización. No es una garantía de entrega exactamente una vez; la reconciliación de envíos queda fuera de este cambio.
