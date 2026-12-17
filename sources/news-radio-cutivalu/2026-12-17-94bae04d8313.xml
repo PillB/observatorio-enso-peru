@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Cutivalú Piura</title>
+	<atom:link href="https://www.cutivalu.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.cutivalu.pe/</link>
+	<description>Somos más que radio</description>
+	<lastBuildDate>Wed, 16 Dec 2026 23:06:28 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://www.cutivalu.pe/wp-content/uploads/2017/10/cropped-favicon-32x32.png</url>
+	<title>Cutivalú Piura</title>
+	<link>https://www.cutivalu.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Cutivalú impulsa compromisos de hombres y mujeres para fortalecer la prevención de la violencia en Morropón</title>
+		<link>https://www.cutivalu.pe/cutivalu-impulsa-compromisos-de-hombres-y-mujeres-para-fortalecer-la-prevencion-de-la-violencia-en-morropon/</link>
+		
+		<dc:creator><![CDATA[Diego Castro]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 23:06:27 +0000</pubDate>
+				<category><![CDATA[Featured]]></category>
+		<category><![CDATA[Morropón]]></category>
+		<category><![CDATA[MORROPÓN]]></category>
+		<category><![CDATA[Piura]]></category>
+		<category><![CDATA[sembrando libertad]]></category>
+		<guid isPermaLink="false">https://www.cutivalu.pe/?p=195603</guid>
+
+					<description><![CDATA[<p>En el marco del proyecto Sembrando Libertad, Radio Cutivalú realizó el encuentro “Suma Igualdad para Sembrar Libertad”, un espacio de diálogo y reflexión que reunió a mujeres integrantes de la Red de Mujeres de Morropón y a hombres participantes de la estrategia «Entre Amigos». La jornada estuvo orientada a fortalecer la corresponsabilidad entre hombres y [&#8230;]</p>
+<p>La entrada <a href="https://www.cutivalu.pe/cutivalu-impulsa-compromisos-de-hombres-y-mujeres-para-fortalecer-la-prevencion-de-la-violencia-en-morropon/">Cutivalú impulsa compromisos de hombres y mujeres para fortalecer la prevención de la violencia en Morropón</a> se publicó primero en <a href="https://www.cutivalu.pe">Cutivalú Piura</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>
