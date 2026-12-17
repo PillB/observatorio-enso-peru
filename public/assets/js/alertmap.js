@@ -11,7 +11,7 @@
 // del resumen, dos vistas de detalle (botones en la cabecera del mapa) cruzan los avisos con la memoria de desastres:
 // los avisos por cuenca de la ANA y los distritos en aviso con su historia (assets/historico/historia.json).
 
-import { html, raw, esc, safeUrl, $, $$, clearOfTour } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, clearOfTour, pointerMoved } from './lib/dom.js';
 import { ICON } from './icons.js';
 import { ab, abReady, EXPERIMENTS, VARIANTS } from './ab.js';
 import { fmtDate, fmtNumber } from './lib/format.js';
@@ -449,8 +449,8 @@ function depRanking(alerts, f, limit = 10) {
   return html`<ol class="amap-rank">${rows.map(({ d, list, st }) => {
     const seg = (cls, n) => (n ? html`<span class="seg-${cls}" style="width:${(100 * n) / max}%"></span>` : '');
     const by3 = (r) => list.filter((a) => ACTIVE.has(a.phase) && rankOf(a) === r).length;
-    return html`<li><button type="button" class="rank-row${f.dep === d ? ' on' : ''}" data-dep="${d}" aria-pressed="${String(f.dep === d)}" aria-label="${depLabel(d, list)}">
-      <span class="rank-name">${DEP_NAMES[d]}</span><span class="rank-bar">${seg('r3', by3(3))}${seg('r2', by3(2))}${seg('r1', by3(1))}${seg('un', by3(0))}${seg('rep', list.filter((a) => !ACTIVE.has(a.phase)).length)}</span><span class="rank-n">${list.length}</span></button></li>`;
+    return html`<li><button type="button" class="rank-row${f.dep === d ? ' on' : ''}" data-dep="${d}" aria-pressed="${String(f.dep === d)}" aria-label="${DEP_NAMES[d]} ${list.length}: ${stateText(list)}">
+      <span class="rank-name">${DEP_NAMES[d]}</span> <span class="rank-bar">${seg('r3', by3(3))}${seg('r2', by3(2))}${seg('r1', by3(1))}${seg('un', by3(0))}${seg('rep', list.filter((a) => !ACTIVE.has(a.phase)).length)}</span> <span class="rank-n">${list.length}</span></button></li>`;
   })}</ol>`;
 }
 
@@ -471,10 +471,12 @@ function timeline(alerts, f, now) {
     if (mid.getTime() >= t0 && mid.getTime() <= t1) days.push(mid.getTime());
   }
   const shown = rows.slice(0, 14);
+  // El nombre accesible empieza por lo que se ve en la fila (departamentos e institución), WCAG 2.5.3.
+  const tlWhere = (a) => (a.deps.length ? a.deps.slice(0, 2).map((d) => DEP_NAMES[d]).join(', ') + (a.deps.length > 2 ? ` +${a.deps.length - 2}` : '') : 'Sin departamento');
   return html`<div class="amap-tl" role="group" aria-label="Avisos entre ayer y los próximos cuatro días">
     <div class="tl-axis" aria-hidden="true">${days.map((d) => html`<span style="left:${pos(d)}%">${fmtDay.format(new Date(d + 12 * H))}</span>`)}<span class="tl-now" style="left:${pos(now)}%">ahora</span></div>
-    <ol class="tl-rows">${shown.length ? shown.map(({ a, a0, a1 }) => html`<li><button type="button" title="${a.title}" class="tl-row${f.dep && a.deps.includes(f.dep) ? ' on' : ''}" data-dep="${a.deps[0] || ''}" data-id="${a.id}" aria-label="${a.title}. ${a.inst}. ${phaseText(a)}">
-      <span class="tl-lbl">${a.deps.length ? a.deps.slice(0, 2).map((d) => DEP_NAMES[d]).join(', ') + (a.deps.length > 2 ? ` +${a.deps.length - 2}` : '') : 'Sin departamento'}<small>${a.inst}</small></span>
+    <ol class="tl-rows">${shown.length ? shown.map(({ a, a0, a1 }) => html`<li><button type="button" title="${a.title}" class="tl-row${f.dep && a.deps.includes(f.dep) ? ' on' : ''}" data-dep="${a.deps[0] || ''}" data-id="${a.id}" aria-label="${tlWhere(a)} ${a.inst}: ${a.title}. ${phaseText(a)}">
+      <span class="tl-lbl">${tlWhere(a)} <small>${a.inst}</small></span>
       <span class="tl-track"><span class="tl-bar b-${rankOf(a) ? `r${rankOf(a)}` : 'un'}${a.phase === 'vencida' ? ' past' : ''}${a.kind !== 'pronostico' && !a.valid ? ' state' : ''}" style="left:${pos(a0)}%;width:${Math.max(1.2, pos(a1) - pos(a0))}%"></span><span class="tl-nowline" style="left:${pos(now)}%"></span></span></button></li>`)
       : html`<li class="muted small">Ningún aviso con vigencia entre ayer y los próximos cuatro días con este filtro.</li>`}</ol>
     ${rows.length > shown.length ? html`<p class="muted small">y ${rows.length - shown.length} avisos más; use los filtros para verlos.</p>` : ''}</div>`;
@@ -661,8 +663,8 @@ export function detailView(kind, geo, vis, f, ctx, sel = '') {
       ${rows.length ? html`<ol class="amap-rank amap-rank-det">${rows.slice(0, 12).map(({ code, list, st }) => {
         const h = memo(code);
         const freq = h ? (h.aniosCobertura ? `${pct0(h.aniosConEvento / h.aniosCobertura)} de los años con daños` : `${h.aniosConEvento} temporadas con registros`) : 'sin registros';
-        return html`<li><button type="button" class="rank-row" data-${kind === 'cuencas' ? 'basin' : 'dist'}="${code}" aria-label="${nameOf(code)}: ${stateText(list)} Memoria: ${freq}.">
-          <span class="rank-name">${nameOf(code)}<small class="muted">${freq}</small></span><span class="lvl-dot d-${st.cls}" aria-hidden="true"></span><span class="rank-n">${list.length}</span></button></li>`;
+        return html`<li><button type="button" class="rank-row" data-${kind === 'cuencas' ? 'basin' : 'dist'}="${code}" aria-label="${nameOf(code)} ${freq} ${list.length}: ${stateText(list)}">
+          <span class="rank-name">${nameOf(code)} <small class="muted">${freq}</small></span><span class="lvl-dot d-${st.cls}" aria-hidden="true"></span> <span class="rank-n">${list.length}</span></button></li>`;
       })}</ol>${rows.length > 12 ? html`<p class="muted small">y ${rows.length - 12} ${unit} más.</p>` : ''}` : html`<p class="muted small">Ningún aviso de este filtro nombra un lugar más fino que el departamento.</p>`}
       <p class="muted small">${kind === 'cuencas' ? 'Color: el nivel más alto de los avisos que tocan la cuenca (sus distritos, si el 80 % o más de cada uno cae en ella, o los lugares que nombran).' : 'Relleno: la parte de los años de DesInventar (1970-2015) con daños en el distrito; borde: el nivel más alto de sus avisos.'} La memoria es lo que pasó antes, no un pronóstico.</p></div>`;
   }
@@ -839,7 +841,7 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
     const hideTip = () => { if (tip) tip.hidden = true; };
     const svg = $('.amap-svg', root);
     if (svg) {
-      svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') showTip(e.target, e.clientX, e.clientY); });
+      svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && pointerMoved(e)) showTip(e.target, e.clientX, e.clientY); });
       svg.addEventListener('pointerleave', hideTip);
       svg.addEventListener('click', (e) => {
         const u = e.target.closest('[data-basin], [data-dist]');

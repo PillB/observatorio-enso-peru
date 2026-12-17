@@ -89,7 +89,8 @@ _GN = "https://news.google.com/rss/search?q="
 #: (los que se leen una vez al día, ``registry.reader_urls``, repiten su última lectura).
 FEEDS: list[Feed] = [
     # Perú
-    Feed("andina", "Andina (agencia estatal)", "peru", "https://andina.pe/agencia/rss/3.xml", kind="gobierno"),
+    # El 11 dic 2026 Andina retiró «/agencia/rss/3.xml» (HTTP 404); el feed general sigue en «/agencia/rss».
+    Feed("andina", "Andina (agencia estatal)", "peru", "https://andina.pe/agencia/rss", kind="gobierno"),
     Feed("elcomercio", "El Comercio", "peru", "https://elcomercio.pe/arcio/rss/"),
     Feed("gestion", "Gestión", "peru", "https://gestion.pe/arcio/rss/"),
     Feed("correo", "Diario Correo", "peru", "https://diariocorreo.pe/arcio/rss/"),

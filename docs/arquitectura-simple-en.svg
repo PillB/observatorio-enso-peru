@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 2556.4" role="img" aria-labelledby="as-t as-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 2556.4" role="group" aria-labelledby="as-t as-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
   <title id="as-t">Peru ENSO Observatory architecture: simplified diagram</title>
   <desc id="as-d">Official ENSO sources, hazard alerts and news feeds are fetched every night by three collectors: a machine in Peru (21:00), n8n in the cloud (22:50) and GitHub Actions (23:37), following a registry measured every Monday. When a source does not answer, the Peru and n8n copies, the Internet Archive or the previous publication are used. The Python pipeline reads, validates, places news by location and publishes everything at once; the site shows each value with links to the live source and the archived copy. Two watchdogs check the site every 6 hours and incidents become issues.</desc>
   <style>
@@ -243,13 +243,13 @@
   
   <!-- cajas -->
   <g class="ar-node-g" id="as-n-s-fuentes" data-node="s-fuentes">
-    <title>Official sources and alerts. What we watch: the ENFEN communiqué, IGP&#x27;s ICEN, 15 NOAA products and 15 alert services (INDECI, SENAMHI, DHN, IGP, USGS, PTWC and NASA). Also government pages we only keep as an archive.</title>
+    <title>Official sources and alerts. What we watch: the ENFEN communiqué, IGP&#x27;s ICEN, 17 NOAA products and 15 alert services (INDECI, SENAMHI, DHN, IGP, USGS, PTWC and NASA). Also government pages we only keep as an archive.</title>
     <rect class="ar-node ar-g-sources" x="150" y="128" width="400" height="112.2" rx="8"/>
     <rect class="ar-f-sources" x="150" y="136" width="4" height="96.2" rx="2"/>
     <circle class="ar-step" cx="171" cy="149" r="10"/>
     <text class="ar-step-n" x="171" y="153.2" font-size="12" text-anchor="middle">1</text>
     <text class="ar-t" x="188" y="154" font-size="14">Official sources and alerts</text>
-    <text class="ar-s" x="162" y="176.4" font-size="12">What we watch: the ENFEN communiqué, IGP&#x27;s ICEN, 15</text>
+    <text class="ar-s" x="162" y="176.4" font-size="12">What we watch: the ENFEN communiqué, IGP&#x27;s ICEN, 17</text>
     <text class="ar-s" x="162" y="192.9" font-size="12">NOAA products and 15 alert services (INDECI, SENAMHI, DHN,</text>
     <text class="ar-s" x="162" y="209.5" font-size="12">IGP, USGS, PTWC and NASA). Also government pages we only</text>
     <text class="ar-s" x="162" y="226" font-size="12">keep as an archive.</text>
