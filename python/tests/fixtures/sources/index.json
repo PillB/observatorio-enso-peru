@@ -4543,6 +4543,34 @@
    "name": "news-senamhi-incendios.json",
    "sha256": "99931fc2c1c3302845a76e6c988393435472605444182d18a33353342e90ca56",
    "captured_by": "tools.scrape_ladder desde GitHub Actions, 2026-10-21T03:09:36+00:00 (commit a1688c45)"
+  },
+  {
+   "url": "https://www.cpc.ncep.noaa.gov/data/indices/detrend.nino34.ascii.txt",
+   "final_url": "https://www.cpc.ncep.noaa.gov/data/indices/detrend.nino34.ascii.txt",
+   "status": 200,
+   "content_type": "text/plain",
+   "last_modified": null,
+   "bytes": 30525,
+   "truncated": false,
+   "elapsed_s": 0.2,
+   "file": "cpc-detrend-nino34.txt",
+   "sha256": "6d07d63d9d621906f4ec5e8fc72af354d80b4c331ae8cc6da7f0719e253c6da0",
+   "name": "cpc-detrend-nino34.txt",
+   "captured_note": "capturado el 2026-12-14 (auditoría de fuentes)"
+  },
+  {
+   "url": "https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt",
+   "final_url": "https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt",
+   "status": 200,
+   "content_type": "text/plain",
+   "last_modified": null,
+   "bytes": 14800,
+   "truncated": false,
+   "elapsed_s": 0.2,
+   "file": "cpc-rnino34.txt",
+   "sha256": "725a721fc9e5913672f4adfd1c140d4c5a92a5350aae9e42a7c241fffb45f39a",
+   "name": "cpc-rnino34.txt",
+   "captured_note": "capturado el 2026-12-14 (auditoría de fuentes)"
   }
  ]
 }
