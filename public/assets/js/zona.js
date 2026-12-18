@@ -20,6 +20,7 @@ import * as M from './historico-model.js';
 import { loadAll, downloadTeamCsv } from './historico.js';
 import { blocks } from './historico-detalle.js';
 import { phaseOf } from './alertmap.js';
+import { zoneLevels, rankAt } from './lib/zones.js';
 
 const CODE_RE = /^\d{2}(\d{2}){0,2}$/;
 const LEVEL = { 2: 'departamento', 4: 'provincia', 6: 'distrito' };
@@ -172,8 +173,21 @@ export function scenarioFreshness(S, today = new Date().toISOString().slice(0, 7
 }
 
 /** Si un aviso toca el lugar: un código del aviso es el lugar, lo contiene o está dentro de él. */
-export function touches(alert, code) {
+export function touches(alert, code, now = Date.now()) {
+  // Un aviso por zonas (detail.zones) toca solo los distritos de sus zonas que siguen vigentes: los lugares del texto
+  // nombran regiones enteras («la sierra centro») y la zona dice cuáles (docs/niveles-de-aviso.md).
+  const z = zoneLevels(alert, now);
+  if (z.size) return rankAt(z, code) > 0;
   return (alert.geo?.places || []).some((p) => p.code && (p.code.startsWith(code) || code.startsWith(p.code)));
+}
+
+const ZONE_LABEL = { 1: 'Amarillo', 2: 'Naranja', 3: 'Rojo' };
+/** El nivel de un aviso en el lugar: el de sus zonas allí (el más alto de sus distritos) o el del aviso. */
+export function levelHere(a, code, now = Date.now()) {
+  const z = code ? zoneLevels(a, now) : new Map();
+  if (!z.size) return a.severity && Number.isFinite(a.severity.rank) ? { rank: a.severity.rank, label: a.severity.label, title: a.severity.scaleLabel || '' } : null;
+  const r = rankAt(z, code);
+  return { rank: r, label: `${ZONE_LABEL[r]} aquí`, title: `Nivel más alto de las zonas del aviso en este lugar${a.severity ? `; el aviso llega a ${a.severity.label}` : ''}` };
 }
 
 /** Registros por peligro y mes: {peligro: [12 cuentas]} de los registros con mes conocido, y el total por peligro. */
@@ -203,11 +217,11 @@ export function savedPlace() {
 export function rememberPlace(code, name) { storage(PLACE_KEY, code); storage(PLACE_NAME_KEY, name); }
 export function forgetPlace() { storage(PLACE_KEY, null); storage(PLACE_NAME_KEY, null); }
 
-const levelRank = (a) => (a.severity && Number.isFinite(a.severity.rank) ? a.severity.rank : -1);
-
-/** El aviso de nivel más alto de una lista (el primero, entre iguales), o null si ninguno trae nivel. */
-export function worstAlert(list) {
-  return list.reduce((w, a) => (levelRank(a) > (w ? levelRank(w) : -1) ? a : w), null);
+/** El aviso de nivel más alto de una lista en el lugar ``code`` (el primero, entre iguales), o null si ninguno trae
+ * nivel. */
+export function worstAlert(list, code = '', now = Date.now()) {
+  const rank = (a) => levelHere(a, code, now)?.rank ?? -1;
+  return list.reduce((w, a) => (rank(a) > (w ? rank(w) : -1) ? a : w), null);
 }
 
 const plural = (n, one, many) => `${F.fmtNumber(n)} ${n === 1 ? one : many}`;
@@ -215,11 +229,11 @@ const plural = (n, one, many) => `${F.fmtNumber(n)} ${n === 1 ? one : many}`;
 /** Una línea: cuántos avisos oficiales vigentes y próximos tocan el lugar, con el nivel más alto. Las mismas reglas
  * que el bloque «Hoy» de Mi zona (``touches`` y ``currentAlerts``): las dos cuentas no pueden diferir. */
 export function placeSummary(items, code, now) {
-  const { now: live, soon } = currentAlerts(items.filter((a) => touches(a, code)), now);
+  const { now: live, soon } = currentAlerts(items.filter((a) => touches(a, code, now)), now);
   if (!live.length && !soon.length) return { n: 0, text: 'Ninguna fuente oficial tiene hoy un aviso vigente ni próximo que toque este lugar. Eso no quiere decir que no haya peligro.', worst: null };
   const parts = [live.length ? plural(live.length, 'aviso oficial vigente', 'avisos oficiales vigentes') : '', soon.length ? plural(soon.length, 'próximo', 'próximos') : ''].filter(Boolean);
   const n = live.length + soon.length;
-  return { n, text: `${parts.join(' y ')} ${n === 1 ? 'toca' : 'tocan'} este lugar.`, worst: worstAlert([...live, ...soon]) };
+  return { n, text: `${parts.join(' y ')} ${n === 1 ? 'toca' : 'tocan'} este lugar.`, worst: worstAlert([...live, ...soon], code, now) };
 }
 
 /** La tarjeta del Resumen: su último lugar y sus avisos de hoy, o una línea que lleva a Mi zona. ``feed``: undefined
@@ -242,8 +256,8 @@ function placeLine(feed, code, now) {
   const items = feed?.groups?.find((g) => g.id === 'alertas')?.items;
   if (!items) return 'No se pudieron leer los avisos oficiales en esta actualización: ábralos en Mi zona o en Noticias.';
   const s = placeSummary(items, code, now);
-  const w = s.worst;
-  return html`${s.text}${w ? html` Nivel más alto: <span class="lvl lvl-r${w.severity.rank}" title="${w.severity.scaleLabel || ''}">${w.severity.label}</span> (${w.institution}).` : ''}`;
+  const w = s.worst && levelHere(s.worst, code, now);
+  return html`${s.text}${w ? html` Nivel más alto: <span class="lvl lvl-r${w.rank}" title="${w.title}">${w.label}</span> (${s.worst.institution}).` : ''}`;
 }
 
 function readArea() {
@@ -261,17 +275,17 @@ export function currentAlerts(items, now) {
   };
 }
 
-function alertList(list) {
-  return html`<ul class="link-list">${list.slice(0, 8).map((a) => html`<li>
-    <strong>${a.institution}</strong>${a.severity ? html` · <span class="lvl lvl-r${a.severity.rank}" title="${a.severity.scaleLabel}">${a.severity.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}
-    — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${F.fmtDate(a.date)}</span></li>`)}</ul>
+function alertList(list, code, now) {
+  return html`<ul class="link-list">${list.slice(0, 8).map((a) => { const l = levelHere(a, code, now); return html`<li>
+    <strong>${a.institution}</strong>${l ? html` · <span class="lvl lvl-r${l.rank}" title="${l.title}">${l.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}
+    — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${F.fmtDate(a.date)}</span></li>`; })}</ul>
     ${list.length > 8 ? html`<p class="muted small">Y ${list.length - 8} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
 }
 
-function alertsCard(items, now) {
+function alertsCard(items, now, code) {
   const { now: live, soon } = currentAlerts(items, now);
   if (!live.length && !soon.length) return html`<p class="muted">Ninguna fuente oficial tiene un aviso vigente ni próximo que toque este lugar. Eso no quiere decir que no haya peligro: revise también el departamento y las <a href="#/noticias">noticias</a>.</p>`;
-  return html`${live.length ? html`<h4>Vigentes ahora</h4>${alertList(live)}` : ''}${soon.length ? html`<h4>Próximos</h4>${alertList(soon)}` : ''}`;
+  return html`${live.length ? html`<h4>Vigentes ahora</h4>${alertList(live, code, now)}` : ''}${soon.length ? html`<h4>Próximos</h4>${alertList(soon, code, now)}` : ''}`;
 }
 
 function statCard(label, value, note) {
@@ -370,7 +384,7 @@ function report(D, feed, area, now, K, S, icenNow = null) {
   const recs = D.recs.filter((r) => r.u.startsWith(area));
   const years = M.coverageYears(D.sum.cobertura.homogenea, 0, 0);
   const st = M.summarize(recs, years, D.nino, D.great, D.hom, area.length);
-  const alerts = (feed?.groups?.find((g) => g.id === 'alertas')?.items || []).filter((a) => touches(a, area));
+  const alerts = (feed?.groups?.find((g) => g.id === 'alertas')?.items || []).filter((a) => touches(a, area, now));
   const [period, icen] = lastIcen(icenNow, D.sum.icenUltimo);
   const fmtP = (v) => (v === null || v === undefined ? '—' : `${F.fmtNumber(v * 100, 0)} %`);
   const ic = (a, f) => (a && a[0] !== null ? `${f(a[0])}–${f(a[1])}` : '—');
@@ -388,7 +402,7 @@ function report(D, feed, area, now, K, S, icenNow = null) {
     ${small ? html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>Pocos años con registros: los intervalos son muy anchos. Mire también la provincia y el departamento.</p></div>` : ''}
     <section class="card" aria-labelledby="zn-hoy"><h2 id="zn-hoy">Hoy</h2>
       <p>${D.ongoing ? html`Evento en curso en el catálogo: <strong>${D.ongoing}</strong>.` : 'Sin un evento ENSO en curso en el catálogo.'}${period ? html` Último ICEN publicado: <strong>${F.fmtValue(icen, 'degC')}</strong> (${F.fmtMonth(period)}).` : ''}</p>
-      <h3>Avisos oficiales que tocan este lugar</h3><p class="muted small">Incluye los que nombran su provincia o su departamento.</p>${alertsCard(alerts, now)}</section>
+      <h3>Avisos oficiales que tocan este lugar</h3><p class="muted small">Incluye los que nombran su provincia o su departamento.</p>${alertsCard(alerts, now, area)}</section>
     ${riskCard(S, K, area)}
     <section class="card" aria-labelledby="zn-est"><h2 id="zn-est">Qué meses suelen ser los peores</h2>${seasonTable(seasonality(recs))}</section>
     <section class="card" aria-labelledby="zn-des"><h2 id="zn-des">Seguir</h2>

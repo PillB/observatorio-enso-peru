@@ -98,7 +98,7 @@ def test_hazard_types():
 
 def _collect(bodies):
     def fetch(url):
-        fid = next(f.id for f in N.FEEDS if f.url == url)
+        fid = next(f.id for f in N.FEEDS if url in (f.url, *f.alt))  # ``alt``: la otra copia del mismo aviso
         return (200, bodies[fid], "", "") if fid in bodies else (503, b"", "", "HTTP 503")
     return N.collect(fetch, NOW)
 

@@ -277,6 +277,48 @@ def audit_feed_levels(feed: dict, log, now: datetime) -> dict[str, int]:
     return audit_levels([i for g in feed.get("groups") or [] if g.get("id") == "alertas" for i in g["items"]], log, now)
 
 
+#: Avisos de pronóstico vigentes o próximos sin nivel ni zonas, como parte del total, desde los que el mapa se ve gris.
+GREY_SHARE = 0.5
+GREY_MIN = 4
+
+
+def _live_forecast(a: dict) -> bool:
+    return a.get("kind") == "pronostico" and a.get("phaseAtPublication") in ("vigente", "proxima")
+
+
+def _uncoloured(a: dict) -> bool:
+    return not a.get("severity") and not (a.get("detail") or {}).get("zones")
+
+
+def grey_map(items: list[dict]) -> tuple[int, int, dict[str, int]]:
+    """(sin color, total, sin color por razón) de los avisos de pronóstico vigentes o próximos al publicar: los que el
+    mapa pinta. Sin color: sin nivel (``severity``) y sin zonas por nivel (``detail.zones``)."""
+    live = [a for a in items if _live_forecast(a)]
+    grey = [a for a in live if _uncoloured(a)]
+    why: dict[str, int] = {}
+    for a in grey:
+        code = (a.get("levelStatus") or {}).get("code") or "sin-razon"
+        why[code] = why.get(code, 0) + 1
+    return len(grey), len(live), why
+
+
+def audit_grey_map(feed: dict, log) -> None:
+    """``alert-map-grey``: la mitad o más de los avisos de pronóstico vigentes o próximos (al menos ``GREY_MIN``) no
+    tienen nivel ni zonas, así que el mapa de alertas se ve gris. Cada fuente ya avisa de lo suyo
+    (``alert-source-down``, ``senamhi-avisos-unread``…); esta incidencia mira lo que ve quien abre el sitio: en
+    diciembre de 2026 cuatro incidencias de fuentes abiertas a la vez dejaron el mapa gris dos días sin que ninguna lo
+    dijera (docs/niveles-de-aviso.md)."""
+    items = [i for g in feed.get("groups") or [] if g.get("id") == "alertas" for i in g.get("items") or []]
+    n, total, why = grey_map(items)
+    if total < GREY_MIN or n < GREY_SHARE * total:
+        return
+    reasons = ", ".join(f"{k} {v}" for k, v in sorted(why.items(), key=lambda x: -x[1]))
+    log.add("warning", "alertas", "validate", "alert-map-grey",
+            f"{n} de {total} avisos de pronóstico vigentes o próximos no tienen nivel ni zonas: el mapa de alertas se ve "
+            f"gris. Razones: {reasons}. Revisar las incidencias abiertas de las fuentes de niveles (capas del SENAMHI en "
+            "IDESEP y GEOSINPAD, tabla de avisos del SENAMHI, PDF del COEN) y docs/niveles-de-aviso.md.")
+
+
 def _brief_places(codes: list[str], confidence: float, method: str) -> list[dict]:
     from .geo import gazetteer
 

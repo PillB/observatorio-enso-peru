@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import replace
 from datetime import datetime, timezone
 
 import pytest
@@ -20,11 +21,20 @@ from enso.feedparse import FeedError
 NOW = datetime(2026, 10, 21, 3, 30, tzinfo=timezone.utc)
 
 
+def _geosinpad_url(f) -> str:
+    """El URL de GEOSINPAD de un feed (el principal o, en las capas del SENAMHI, la alternativa a IDESEP)."""
+    return next((u for u in (f.url, *f.alt) if "geosinpad.indeci.gob.pe" in u), f.url)
+
+
 def _collect(*ids):
+    """Los feeds leídos de su respuesta archivada. Las capas del SENAMHI archivadas son las de GEOSINPAD: se piden como
+    alternativa, con el GeoServer del SENAMHI (IDESEP, el principal) sin responder, como el 17 y 18-12-2026."""
     feeds = [N.FEED_BY_ID[i] for i in ids]
-    by_url = {f.url: f for f in feeds}
+    by_url = {_geosinpad_url(f): f for f in feeds}
 
     def fetch(url):
+        if url not in by_url:
+            return None, b"", "", "ConnectTimeout: timed out"
         return 200, (FIX / by_url[url].fixture).read_bytes(), "", ""
 
     found, status, _ = N.collect(fetch, NOW, feeds=feeds)
@@ -205,7 +215,7 @@ def test_arcgis_ravines_without_districts_count_by_department():
     """La consulta de antes (sin NOMBDIST, captura del 21 de octubre de 2026): solo cuántas quebradas por
     departamento, sin distritos."""
     body = (FIX / "history" / "news-senamhi-quebradas-20261021030936.json").read_bytes()
-    items = H.parse(body, N.FEED_BY_ID["senamhi-quebradas"].url, "arcgis").items
+    items = H.parse(body, _geosinpad_url(N.FEED_BY_ID["senamhi-quebradas"]), "arcgis").items
     n3 = next(i for i in items if "nivel 3" in i["title"])
     assert "12 quebradas de Piura y Cajamarca" in n3["title"] and "areas" not in n3
 
@@ -339,7 +349,7 @@ def test_rain_warning_polygons_are_split_among_departments():
             assert all(-82.5 < x < -67.5 and -19.5 < y < 1.5 and round(x, 2) == x for x, y in r)
     only_green = b'{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"NIVEL":"Nivel 1","FECHA":1792540800000},' \
                  b'"geometry":{"type":"Polygon","coordinates":[[[-75,-10],[-74,-10],[-74,-9],[-75,-9],[-75,-10]]]}}]}'
-    p = H.parse(only_green, N.FEED_BY_ID["senamhi-lluvias"].url, "arcgis")
+    p = H.parse(only_green, _geosinpad_url(N.FEED_BY_ID["senamhi-lluvias"]), "arcgis")
     assert p.items == [] and "nivel 2 o más" in p.repairs[-1]
 
 
@@ -375,10 +385,10 @@ def _fetch_with_listing(listing: bytes | None):
 def test_geosinpad_feeds_name_the_layer_of_their_url():
     """Cada feed de GEOSINPAD apunta a la capa con el nombre que declara (listado real del servidor)."""
     names = {x["id"]: x["name"] for x in json.loads(LISTING.read_bytes())["layers"]}
-    geos = [f for f in N.FEEDS if "geosinpad.indeci.gob.pe" in f.url and f.adapter == "arcgis"]
+    geos = [f for f in N.FEEDS if "geosinpad.indeci.gob.pe" in _geosinpad_url(f) and f.adapter == "arcgis"]
     assert {f.id for f in geos} == {"senamhi-quebradas", "senamhi-hidrologicos", "senamhi-incendios", "senamhi-lluvias"}
     for f in geos:
-        lid = int(re.search(r"/MapServer/(\d+)/query", f.url).group(1))
+        lid = int(re.search(r"/MapServer/(\d+)/query", _geosinpad_url(f)).group(1))
         assert f.layer and names[lid] == f.layer, f.id
     assert N.FEED_BY_ID["senamhi-incendios"].layer == "SDE.SENAMHI_AvisoFWI24H"
 
@@ -481,7 +491,8 @@ def test_renumbered_fire_layer_twice_is_a_warning(tmp_path, monkeypatch):
 
 def test_one_listing_request_for_several_empty_layers_of_the_same_service():
     """Varias capas vacías del mismo servicio (o un listado que no responde) cuestan un solo pedido por corrida."""
-    geos = [N.FEED_BY_ID[i] for i in ("senamhi-hidrologicos", "senamhi-incendios", "senamhi-lluvias")]
+    geos = [replace(N.FEED_BY_ID[i], url=_geosinpad_url(N.FEED_BY_ID[i]), alt=())
+            for i in ("senamhi-hidrologicos", "senamhi-incendios", "senamhi-lluvias")]
     for listing in (LISTING.read_bytes(), None):
         fetch, asked = _fetch_with_listing(listing)
         _, status, _ = N.collect(fetch, NOW, feeds=geos, host_failures=99)

@@ -34,6 +34,47 @@ Incidencias #147 (`senamhi-avisos-unread`), #148 y #149 (`alert-level-unread` de
 | El 29 de noviembre `?p=aviso-meteorologico` dejó de escribir las filas en el HTML (1,3 MB, 2166 filas `<tr>` desde 2021) y pasó a un `<tbody>` vacío que DataTables llena en el navegador desde `var AVMET_FILAS = [[estado, id, año, título, número, emisión, inicio, fin, horas, nivel], …]`, con la escala en `var AVMET_NIVELES` (182 kB, 961 avisos desde 2025). El parser no encontraba filas | Copias del recolector del Perú en `data-peru` del 27 y del 30 de noviembre: los 958 avisos que están en las dos formas coinciden en nivel, fechas, título y cancelación | `senamhi_avisos` lee las dos formas; el nivel sale de la escala que declara la página (`AVMET_NIVELES`), no de una tabla de códigos escrita aquí. Una etiqueta nueva abre `senamhi-avisos-partial` y la incidencia dice qué variable o qué campo cambió |
 | Sin la tabla, los avisos meteorológicos del COEN tenían que quedar «Nivel pendiente» y quedaban «Nivel no leído» al instante: `_coen_reason` tomaba la frase de los lugares del PDF («Según el PDF del COEN (departamentos expuestos…)») por la del umbral, que solo traen los avisos hidrológicos | El PDF del aviso 492, leído a mano: tema, vigencia, departamentos y recomendaciones; ningún nivel | La regla «PDF leído sin umbral → no leído» vale solo para el aviso hidrológico. El meteorológico sigue «pendiente» y se escala a las 48 h, como ya hacía `audit_levels` |
 
+## 17–18 de diciembre de 2026: el mapa casi todo gris («Nivel pendiente» y «Varios niveles»)
+
+Quien probó el sitio vio el mapa de alertas casi todo gris durante días: la mayoría de departamentos con avisos
+«Nivel pendiente» o «Varios niveles». En `data/feed.json` del 18-12 a las 10:59 UTC, **0 de 19** avisos de pronóstico
+vigentes o próximos tenían nivel (13 «pendiente», 3 «varios niveles», 2 «sin escala», 1 «no leído»).
+
+| Qué pasó | Cómo se comprobó | Corrección |
+|---|---|---|
+| El 17 de diciembre `?p=aviso-meteorologico` pasó a redirigir a la aplicación `observatorio.senamhi.gob.pe` (Angular): el HTML ya no trae filas ni `AVMET_FILAS`, y los avisos llegan de `servicios.senamhi.gob.pe/api/risks/weather-warnings`, que solo responde desde el Perú. `senamhi_avisos` leyó 0 avisos y todos los meteorológicos quedaron «Nivel pendiente» (#193, #195) | Copia del Perú del 18-12 en `data-peru` (200 kB, sin filas); la API leída desde el Perú da, para el aviso 528, su nivel y sus provincias por mapa | `enso/senamhi_idesep.py`: el nivel y las zonas salen de la capa `g_aviso:view_aviso` del GeoServer del SENAMHI (IDESEP), que responde desde fuera del Perú y es la descarga «GeoJSON» de la propia página del aviso. Antes de usar un mapa se comprueba que empieza el primer día de la vigencia del aviso citado (el número vuelve a 1 cada año) |
+| La copia de las capas del SENAMHI en GEOSINPAD (INDECI) no responde desde Actions ni desde n8n desde el 17-12 (#189, #196–#199): sin capas de quebradas ni de lluvias del día | Tiempo agotado en todas las corridas; el GeoServer del SENAMHI sirve las mismas capas (`view_av_activ_qdra`, `view_aviso24h`, `aviso_hidro_pub`) | Las tres capas se leen primero del GeoServer del SENAMHI y, si no responde, de GEOSINPAD (`Feed.alt`); el estado guarda el error del principal (`primaryError`) para que la falla no se calle |
+| Los boletines de corto plazo del COEN son «Varios niveles» por diseño: su mapa por zonas es una imagen en el PDF | PDF del boletín 252: un mapa por niveles, sin texto que lo diga | Toman las zonas de la capa del SENAMHI del mismo día y tipo (quebradas o lluvias): `detail.zones`, sin un nivel único |
+| Cada fuente abrió su incidencia, pero nada decía lo que veía quien abría el sitio | Cuatro incidencias abiertas a la vez y el mapa gris dos días | `alert-map-grey`: la mitad o más (y al menos 4) de los avisos de pronóstico vigentes o próximos sin nivel ni zonas |
+
+### Un aviso, varios niveles: cada lugar con el más alto que le toca
+
+Un aviso del SENAMHI tiene zonas de nivel 2, 3 y 4 el mismo día (el 522: rojo en la costa de Piura y Tumbes, amarillo
+en buena parte de la sierra). Pintar todos sus departamentos con el nivel del aviso exageraba (Junín en rojo sin zona
+roja); dejarlos grises escondía el aviso. La regla, la de Meteoalarm y de los avisos por condado del NWS:
+
+- **Distrito**: el nivel más alto que cubre al menos el 5 % de su superficie (`zonas.MIN_SHARE`), medido en una
+  grilla de 0,02° (≈2,2 km) sobre los límites del INDECI. Menos que eso son astillas de borde entre los polígonos del
+  SENAMHI y los límites simplificados (en los avisos de diciembre, menos del 2 %). Un distrito más chico que una celda
+  se mira en su punto representativo.
+- **Provincia y departamento**: el más alto de sus distritos.
+- **Por día**: cada mapa diario guarda su inicio y fin; un día terminado deja de pintar (un aviso rojo solo el
+  primer día es amarillo desde el segundo).
+- Las zonas mandan sobre los lugares del texto: «la sierra centro» del titular no pinta Lima si el mapa no la cubre.
+
+En el sitio, el departamento lleva ese color; al pasar el cursor se ven sus provincias con su nivel y cuántos
+distritos hay de cada color; al elegirlo, cada provincia se abre en sus distritos y el mapa dibuja los distritos con
+su nivel. El boletín y Mi zona usan la misma regla (`zonas.active_levels` en Python y `lib/zones.js` en el navegador,
+con pruebas de los mismos casos).
+
+Comprobación con verdad independiente (`tests/test_idesep.py`): las provincias que da la grilla para el mapa 1 del
+aviso 528 son exactamente las 13 que lista el SENAMHI en su aplicación para ese mapa.
+
+Alternativas descartadas: el centro del distrito dentro del polígono (lo que hacía el mapa de detalle; un distrito
+cubierto en un 40 % de rojo quedaba fuera si su centro caía en amarillo), cualquier contacto (cada vecino entraba
+por una astilla) e intersección exacta con shapely (una dependencia compilada para el recolector del Perú y Actions,
+por una diferencia menor que el error de los límites simplificados).
+
 ## Leer el nivel con su forma, no con su grafía (`enso/textnorm.py`)
 
 Cada lector de nivel trabaja sobre el texto plegado y toma la palabra del nivel contra el vocabulario de su escala:
@@ -90,6 +131,11 @@ Después del arreglo, de los 1178 avisos: 365 con nivel de color, 15 verdes y 79
   trae niveles.
 - `alert-level-conflict`: el PDF del COEN y la capa del SENAMHI dan otro umbral al mismo aviso hidrológico. El mapa
   muestra el del PDF y la ficha marca «≠» con el otro.
+
+`sourcefeed.audit_grey_map` mira el resultado, no las fuentes: `alert-map-grey` si la mitad o más de los avisos de
+pronóstico vigentes o próximos (al menos `GREY_MIN` = 4) no tienen nivel ni zonas. `observatory.zone_levels` registra
+`idesep-unread` (avisos que citan su número y cuyos mapas no se pudieron leer o no coinciden con su vigencia) e
+`idesep-level-vocab` (un nivel fuera de «Nivel 1» a «Nivel 4» en los mapas).
 
 El mensaje dice cuántos avisos, los primeros cuatro con su enlace y su razón, y qué revisar. En el mapa esos avisos
 figuran «Nivel no leído» con borde de aviso, nunca como verdes ni como «sin nivel».
