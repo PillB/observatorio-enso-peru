@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-17T02:02:16+00:00",
+ "at": "2026-12-18T02:02:27+00:00",
  "result": "ok",
- "reachable": "60/67",
+ "reachable": "59/66",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -15,7 +15,7 @@
   "midagri": "1/1",
   "unsa": "1/1",
   "enfen-docs": "4/11",
-  "imarpe-repo": "26/26",
+  "imarpe-repo": "25/25",
   "enlaces": "3/3"
  },
  "failures": [
@@ -85,5 +85,5 @@
   "ok": 3,
   "timeout": 1
  },
- "carried": 1
+ "carried": 7
 }

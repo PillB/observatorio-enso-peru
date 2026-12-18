@@ -803,16 +803,16 @@
                         {
                                 title: 'Tiempo', url: null,
                                 dropdown: [
-                                        { title: 'Monitoreo de temperatura', url: BASE_URL + '?p=monitoreo-de-temperatura' },
-                                        { title: 'Pronóstico meteorológico', url: BASE_URL + '?p=pronostico-meteorologico' },
-                                        { title: 'Pronóstico y tiempo actual Lima', url: BASE_URL + '?p=pronostico-lima' },
-                                        { title: 'Monitoreo meteorológico', url: BASE_URL + '?p=monitoreo-meteorologico' },
-                                        { title: 'Aviso de lluvia a muy corto plazo', url: BASE_URL + '?p=reportes-nowcasting' },
-                                        { title: 'Aviso de lluvia a corto plazo (24 H)', url: BASE_URL + '?p=aviso-24H' },
-                                        { title: 'Aviso meteorológico', url: BASE_URL + '?p=aviso-meteorologico' },
+                                        { title: 'Monitoreo de temperatura', url: 'https://observatorio.senamhi.gob.pe/investigadores/tiempo/temperatura' },
+                                        { title: 'Pronóstico meteorológico', url: 'https://observatorio.senamhi.gob.pe/investigadores/tiempo/pronosticos' },
+                                        { title: 'Pronóstico y tiempo actual Lima', url: 'https://observatorio.senamhi.gob.pe/investigadores/tiempo/lima-callao' },
+                                        { title: 'Monitoreo meteorológico', url: 'https://observatorio.senamhi.gob.pe/investigadores/tiempo/monitoreo-meteorologico' },
+                                        { title: 'Aviso de lluvia a muy corto plazo', url: 'https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/aviso-lluvia-muy-corto-plazo' },
+                                        { title: 'Aviso de lluvia a corto plazo (24 H)', url: 'https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/aviso-lluvias-intensas-24h' },
+                                        { title: 'Aviso meteorológico', url: 'https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos' },
                                         { title: 'Radiación UV', url: BASE_URL + '?p=radiacion-uv-monitoreo' },
                                         { title: 'Calidad del aire', url: BASE_URL + '?p=calidad-del-aire' },
-                                        { title: 'Imágenes de satélites, radares y sondajes', url: BASE_URL + '?p=satelites-goes19' },
+                                        { title: 'Imágenes de satélites, radares y sondajes', url: 'https://observatorio.senamhi.gob.pe/investigadores/tiempo/satelite' },
                                         { title: 'Vigilancia de volcanes', url: BASE_URL + 'site/volcan/' },
                                         { title: 'Incendios forestales', url: BASE_URL + 'site/incendio/' },
                                         { title: 'Aviso ambiental atmosférico', url: BASE_URL + '?p=incendio-urbano' }
@@ -835,11 +835,11 @@
                         {
                                 title: 'Hidrología', url: null,
                                 dropdown: [
-                                        { title: 'Aviso hidrológico - PHISIS', url: BASE_URL + '?p=avisos-hidrologicos' },
+                                        { title: 'Aviso hidrológico - PHISIS', url: 'https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-hidrologicos' },
                                         { title: 'Monitoreo hidrológico - PHISIS', url: BASE_URL + '?p=monitoreo-hidrologico' },
                                         { title: 'Pronóstico de caudales - PHISIS', url: BASE_URL + '?p=pronostico-hidrologico' },
-                                        { title: 'Anomalías de caudal', url: BASE_URL + '?p=mapa-anomalias' },
-                                        { title: 'Reservorios - PHISIS', url: BASE_URL + '?p=mapa-reservorios' },
+                                        { title: 'Anomalías de caudal', url: 'https://observatorio.senamhi.gob.pe/investigadores/agua/anomalias-caudal' },
+                                        { title: 'Reservorios - PHISIS', url: 'https://observatorio.senamhi.gob.pe/investigadores/agua/reservorios' },
                                         { title: 'CHIRILU - PHISIS', url: BASE_URL + '?p=monitoreo-chirilu' },
                                         { title: 'Urubamba - PHISIS', url: BASE_URL + '?p=monitoreo-urubamba' },
                                         { title: 'Piura - PHISIS', url: BASE_URL + '?p=monitoreo-piura' },
@@ -863,8 +863,8 @@
                                 title: 'Datos', url: null,
                                 dropdown: [
                                         { title: 'Datos espaciales - IDESEP', url: 'https://idesep.senamhi.gob.pe/portalidesep/' },
-                                        { title: 'Datos de radiosondeo', url: BASE_URL + '?p=estaciones-radiosondeo' },
-                                        { title: 'Datos hidrometeorológicos', url: BASE_URL + '?p=estaciones' },
+                                        { title: 'Datos de radiosondeo', url: 'https://observatorio.senamhi.gob.pe/investigadores/tiempo/radiosondeo' },
+                                        { title: 'Datos hidrometeorológicos', url: 'https://observatorio.senamhi.gob.pe/investigadores/red-estaciones' },
                                         { title: 'Descarga de datos', url: BASE_URL + 'site/descarga-datos/' },
                                         { title: 'Solicitud de datos', url: BASE_URL + '?p=solicitud-servicio' }
                                 ]
@@ -880,7 +880,7 @@
                                         { title: 'Libro de reclamaciones', url: BASE_URL + '?p=libro-reclamaciones' },
                                         { title: 'Consulta tu trámite', url: 'https://www.senamhi.gob.pe/consultatutramite/inicio.do' },
                                         { title: 'Estudios e investigaciones', url: BASE_URL + '?p=estudios' },
-                                        { title: 'Boletines', url: BASE_URL + '?p=boletines' },
+                                        { title: 'Boletines', url: 'https://observatorio.senamhi.gob.pe/investigadores/boletines' },
                                         { title: 'Material gráfico', url: BASE_URL + '?p=material-grafico' },
                                         { title: 'Repositorio institucional', url: 'https://repositorio.senamhi.gob.pe/' }
                                 ]
@@ -1344,7 +1344,7 @@
         </div>
     </div>
 </div>
-<script src="/public/js/mapa-sede.js?v=1797434055" defer></script>
+<script src="/public/js/mapa-sede.js?v=1797434052" defer></script>
 <script src="/public/js/footer-contacto.js" defer></script>
         
 <div class="container-fluid box-bg-footer" style="padding: 50px 0 35px 0; background: #062243; min-height: 400px;">

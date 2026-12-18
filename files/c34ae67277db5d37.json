@@ -19,6 +19,181 @@
       "_embedded" : {
         "objects" : [ {
           "hitHighlights" : {
+            "dc.title" : [ "<em>Comunicado</em> <em>Oficial</em> <em>ENFEN</em> N° 22-2026" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "24f6153b-1330-443b-880d-21603b334260",
+              "uuid" : "24f6153b-1330-443b-880d-21603b334260",
+              "name" : "Comunicado Oficial ENFEN N° 22-2026",
+              "handle" : "20.500.12958/11471",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-12-17T13:42:47Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-12-14",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "El calentamiento del mar continúa superando los registros históricos, especialmente frente a la costa peruana . En este contexto, El Niño Costero (región Niño 1+2) durante el próximo verano alcanzaría una intensidad superior a otros eventos extraordinarios. Se espera que el evento disminuya a una magnitud fuerte entre abril y mayo, finalizando entre julio y agosto de 2027. Por otro lado, El Niño en el Pacífico central (región Niño 3.4) mantendría una magnitud muy fuerte hasta enero de 2027, iniciando posteriormente un debilitamiento gradual hacia una condición neutra a partir de mayo.",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/11471",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "http://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Fenómeno El Niño",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 2
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Comunicado Oficial ENFEN N° 22-2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-12-17T13:42:50.232+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
             "dc.title" : [ "<em>Comunicado</em> <em>Oficial</em> <em>ENFEN</em> N° 21-2026" ]
           },
           "type" : "discover",
@@ -927,202 +1102,20 @@
               }
             }
           }
-        }, {
-          "hitHighlights" : {
-            "dc.title" : [ "<em>Comunicado</em> <em>Oficial</em> <em>ENFEN</em> N° 16-2026" ]
-          },
-          "type" : "discover",
-          "_links" : {
-            "indexableObject" : {
-              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d1eadaba-d087-487e-a0a2-9f894e37a9f1"
-            }
-          },
-          "_embedded" : {
-            "indexableObject" : {
-              "id" : "d1eadaba-d087-487e-a0a2-9f894e37a9f1",
-              "uuid" : "d1eadaba-d087-487e-a0a2-9f894e37a9f1",
-              "name" : "Comunicado Oficial ENFEN N° 16-2026",
-              "handle" : "20.500.12958/11229",
-              "metadata" : {
-                "dc.contributor.author" : [ {
-                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.accessioned" : [ {
-                  "value" : "2026-09-15T04:21:03Z",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.available" : [ {
-                  "value" : "2026-09-15T04:21:03Z",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.date.issued" : [ {
-                  "value" : "2026-09-14",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.description.abstract" : [ {
-                  "value" : "ENFEN sostiene que El Niño Costero (región Niño 1+2) continuaría hasta mediados de otoño de 2027,\ncon la más alta probabilidad de una magnitud extraordinaria de setiembre 2026 a enero de 2027.\nEl Niño (región Niño 3.4) presentaría una magnitud muy fuerte de setiembre de 2026 a enero de 2027.\nEntre febrero y marzo, cambiaría a fuerte, para continuar debilitándose durante el otoño hacia una\ncondición neutra.\nPara el trimestre setiembre–noviembre se prevé que las temperaturas del aire se mantengan muy\nsuperiores a las habituales en la costa peruana, registrando nuevos récords. Con relación a las lluvias,\nse esperan condiciones por encima de lo normal en la costa norte, con posibles episodios de lluvias de\nmoderada a fuerte intensidad desde noviembre. En la sierra sur y sectores de la Amazonía se prevé\ncondiciones de lluvias de normal a inferior.\nLos ríos en la región hidrográfica del Pacífico presentarían en promedio caudales sobre lo normal en el\nnorte principalmente desde noviembre, mientras que, las zonas centro y sur, incluyendo las regiones\nhidrográficas del Amazonas y Titicaca, predominaría condiciones de normal a inferior.\nEn relación a los recursos pesqueros, se espera que en las próximas semanas la anchoveta de la región\nnorte centro permanezca profundizada y replegada en la zona costera. Frente a la costa central, se\nmantendrá la disponibilidad de especies asociadas a aguas ecuatoriales (peces sierra y samasa) y\noceánicas (perico, barrilete, melva y atún aleta amarilla), entre otros.\nSe recomienda a los tomadores de decisiones tener en cuenta los escenarios de riesgo basados en los\navisos meteorológicos y pronósticos estacionales vigentes a fin de adoptar las medidas para la reducción\ndel riesgo de desastres, así como acciones para la respuesta ante peligros inminentes.",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.format" : [ {
-                  "value" : "application/pdf",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.identifier.uri" : [ {
-                  "value" : "https://hdl.handle.net/20.500.12958/11229",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.language.iso" : [ {
-                  "value" : "spa",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.publisher" : [ {
-                  "value" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.publisher.country" : [ {
-                  "value" : "PE",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.rights" : [ {
-                  "value" : "http://purl.org/coar/access_right/c_abf2",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.rights.uri" : [ {
-                  "value" : "https://creativecommons.org/licenses/by/4.0/",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.subject" : [ {
-                  "value" : "Fenómeno El Niño",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                }, {
-                  "value" : "Oceanografía",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 1
-                }, {
-                  "value" : "Temperatura del mar",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 2
-                } ],
-                "dc.subject.ocde" : [ {
-                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.title" : [ {
-                  "value" : "Comunicado Oficial ENFEN N° 16-2026",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ],
-                "dc.type" : [ {
-                  "value" : "https://purl.org/coar/resource_type/c_93fc",
-                  "language" : null,
-                  "authority" : null,
-                  "confidence" : -1,
-                  "place" : 0
-                } ]
-              },
-              "inArchive" : true,
-              "discoverable" : true,
-              "withdrawn" : false,
-              "lastModified" : "2026-09-16T04:01:46.177+00:00",
-              "entityType" : null,
-              "type" : "item",
-              "_links" : {
-                "accessStatus" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d1eadaba-d087-487e-a0a2-9f894e37a9f1/accessStatus"
-                },
-                "bundles" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d1eadaba-d087-487e-a0a2-9f894e37a9f1/bundles"
-                },
-                "identifiers" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d1eadaba-d087-487e-a0a2-9f894e37a9f1/identifiers"
-                },
-                "mappedCollections" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d1eadaba-d087-487e-a0a2-9f894e37a9f1/mappedCollections"
-                },
-                "owningCollection" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d1eadaba-d087-487e-a0a2-9f894e37a9f1/owningCollection"
-                },
-                "relationships" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d1eadaba-d087-487e-a0a2-9f894e37a9f1/relationships"
-                },
-                "version" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d1eadaba-d087-487e-a0a2-9f894e37a9f1/version"
-                },
-                "templateItemOf" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d1eadaba-d087-487e-a0a2-9f894e37a9f1/templateItemOf"
-                },
-                "thumbnail" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d1eadaba-d087-487e-a0a2-9f894e37a9f1/thumbnail"
-                },
-                "self" : {
-                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/d1eadaba-d087-487e-a0a2-9f894e37a9f1"
-                }
-              }
-            }
-          }
         } ]
       },
       "page" : {
         "number" : 0,
         "size" : 6,
-        "totalPages" : 43,
-        "totalElements" : 258
+        "totalPages" : 44,
+        "totalElements" : 259
       },
       "_links" : {
         "next" : {
           "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Comunicado%20Oficial%20ENFEN%22&dsoType=ITEM&sort=dc.date.issued,DESC&page=1&size=6"
         },
         "last" : {
-          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Comunicado%20Oficial%20ENFEN%22&dsoType=ITEM&sort=dc.date.issued,DESC&page=42&size=6"
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Comunicado%20Oficial%20ENFEN%22&dsoType=ITEM&sort=dc.date.issued,DESC&page=43&size=6"
         },
         "self" : {
           "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Comunicado%20Oficial%20ENFEN%22&dsoType=ITEM&sort=dc.date.issued,DESC&size=6"
@@ -1150,7 +1143,7 @@
       "_embedded" : {
         "values" : [ {
           "label" : "Comisión Multisectorial Encargada del Estudio Nacional del Fenómeno “El Niño” (ENFEN)",
-          "count" : 196,
+          "count" : 197,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
@@ -1219,7 +1212,7 @@
       "_embedded" : {
         "values" : [ {
           "label" : "Oceanografía",
-          "count" : 212,
+          "count" : 213,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
@@ -1229,7 +1222,7 @@
           }
         }, {
           "label" : "Fenómeno El Niño",
-          "count" : 204,
+          "count" : 205,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
@@ -1239,7 +1232,7 @@
           }
         }, {
           "label" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
-          "count" : 203,
+          "count" : 204,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
@@ -1249,7 +1242,7 @@
           }
         }, {
           "label" : "Temperatura del mar",
-          "count" : 195,
+          "count" : 196,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
@@ -1287,7 +1280,7 @@
       "_embedded" : {
         "values" : [ {
           "label" : "2010 - 2027",
-          "count" : 258,
+          "count" : 259,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
@@ -1313,7 +1306,7 @@
       "_embedded" : {
         "values" : [ {
           "label" : "true",
-          "count" : 258,
+          "count" : 259,
           "authorityKey" : null,
           "type" : "discover",
           "_links" : {
