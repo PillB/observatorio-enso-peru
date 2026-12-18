@@ -106,7 +106,9 @@ def read_maps(get: Get, num: int, year: int) -> tuple[list[dict], str]:
     for k in range(1, MAX_MAPS + 1):
         feats = _features(get(map_url(num, year, k, geometry=False)))
         if feats is None:
-            return maps, (f"el GeoServer del SENAMHI no respondió el mapa {k} del aviso {num}-{year}" if k == 1 else "")
+            # Un mapa que no respondió no es el fin del aviso: con los días leídos hasta ahí se perdería un nivel más
+            # alto de los días siguientes sin aviso. Se descarta todo y se dice por qué (``idesep-unread``).
+            return [], f"el GeoServer del SENAMHI no respondió el mapa {k} del aviso {num}-{year}"
         if not feats:
             break
         maps.append(_map_meta(k, feats))

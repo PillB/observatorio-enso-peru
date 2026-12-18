@@ -311,3 +311,13 @@ def _check_segments(evs: list[dict]) -> None:
     assert rows["20"]["rank"] == 3 and rows["12"]["rank"] == 1 and rows["15"]["rank"] == -1
     assert rows["12"]["places"] == ["Huancayo", "Concepción"]
     assert rows["20"]["places"] == ["Piura"]
+
+
+def test_a_later_map_that_does_not_answer_invalidates_the_aviso():
+    # El mapa 1 responde y el 2 no: con solo el primer día se perdería un nivel más alto de los siguientes.
+    served = _get({(528, 1): _map(528)})
+    a = _coen(528, "2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")
+    res = S.apply([a], lambda url: None if "qry:528_2_2026&" in url else served(url))
+    assert res["skipped"] == 1
+    assert "mapa 2" in res["problems"][0]
+    assert "severity" not in a

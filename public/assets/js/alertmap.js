@@ -433,8 +433,8 @@ function zoneAreas(area, a, dep, districts) {
 }
 
 function zoneArea(area, a, c, r) {
+  // Un distrito con quebradas ya tiene su trazo: se reusa y toma el nivel más alto de los dos avisos.
   const at = (area[c] ||= { code: c, kind: 'zonas', a, rank: 0, dim: '', lines: [] });
-  if (at.kind !== 'zonas') return;  // un distrito con quebradas ya tiene su trazo
   if (r > at.rank) Object.assign(at, { a, rank: r });
   at.lines.push(`${RANK_LABEL[r]} · ${shortTitle(a.title, 140)}`);
 }

@@ -330,3 +330,17 @@ it('un aviso por zonas pinta cada departamento con el nivel más alto de sus dis
   assert.equal(gone.zones.size, 0);
   assert.deepEqual(gone.deps, ['15']);
 });
+
+it('un distrito con quebradas amarillas dentro de una zona roja se dibuja rojo', async () => {
+  const { detailMarkup } = await import('../../../public/assets/js/alertmap.js');
+  const NOW = Date.parse('2026-12-18T20:00:00Z');
+  const valid = { from: '2026-12-18T05:00:00Z', until: '2026-12-20T04:59:59Z' };
+  const q = { ...AVISO, id: 'q', title: 'Quebradas', valid, severity: { rank: 1, label: 'Nivel 2' }, detail: { areas: [{ code: '240105', n: 3 }] } };
+  const z = { ...AVISO, id: 'z', title: 'Lluvias', valid, severity: { rank: 3, label: 'Nivel 4' }, detail: { zones: [{ until: valid.until, levels: { 3: ['240105'] } }] } };
+  const { alerts } = prepare({ groups: [{ id: 'alertas', items: [q, z] }] }, NOW);
+  const geo = { lonLat: { lon0: -82, lat1: 0, cos: 1, k: 1 } };
+  const out = detailMarkup(geo, alerts, { dep: '24' }, { districts: { 240105: { d: 'M0 0Z' } } });
+  assert.equal((out.match(/class="amap-area/g) || []).length, 1, 'un solo trazo por distrito');
+  assert.match(out, /amap-area s-r3/);
+  assert.match(out, /Rojo · Lluvias/);
+});
