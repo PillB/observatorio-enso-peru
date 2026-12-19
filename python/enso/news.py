@@ -26,7 +26,7 @@ import io
 import json
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from typing import Iterable, Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -66,6 +66,10 @@ class Feed:
     #: El enlace de cada entrada identifica la nota (``identity_key``). ``False`` en un feed que pone el mismo enlace
     #: a entradas distintas (FIRMS: el resumen del día siempre enlaza al mismo mapa).
     link_is_id: bool = True
+    #: Otros URL del mismo aviso, en orden de preferencia: se piden solo si el anterior no respondió o no se pudo leer
+    #: (``_read_feed``). Las capas de avisos del SENAMHI están en su GeoServer (IDESEP) y en la copia del INDECI
+    #: (GEOSINPAD): cuando una de las dos no responde desde fuera del Perú, la otra trae el mismo aviso.
+    alt: tuple[str, ...] = ()
 
     @property
     def fixture(self) -> str:
@@ -79,6 +83,9 @@ ADAPTER_EXT = {"gobpe": "html", "dhn": "html", "dhn-avisos": "html", "cenvul": "
 
 
 _GN = "https://news.google.com/rss/search?q="
+#: Pedido WFS al GeoServer del SENAMHI (IDESEP) en GeoJSON; cada feed agrega la capa y los campos.
+IDESEP_WFS = ("https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature"
+              "&outputFormat=application/json")
 
 #: Catálogo de feeds verificado en vivo desde GitHub Actions el 21 de octubre
 #: de 2026 (los nacionales y del mundo con ``tools.capture_sources``; los de
@@ -424,23 +431,29 @@ FEEDS: list[Feed] = [
          "https://portal.indeci.gob.pe/emergencias/feed/?s=boletin+informativo",
          kind="gobierno", scope="hazard", stale_days=4, adapter="indeci-coen",
          covers=("lluvias", "huaico", "frio", "calor", "viento", "oleaje")),
-    Feed("senamhi-quebradas", "SENAMHI · avisos de activación de quebradas (servidor GEOSINPAD del INDECI)", "peru",
-         "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2"
-         "/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json",
+    # Las capas de avisos del SENAMHI: primero su GeoServer (IDESEP, el servidor del SENAMHI, que responde desde fuera
+    # del Perú), luego la copia del INDECI en GEOSINPAD (sin respuesta desde Actions ni n8n desde el 17-12-2026).
+    # Los dos dan el mismo aviso (``hazardparse._WFS_FIELDS``; ``tests/test_idesep.py``).
+    Feed("senamhi-quebradas", "SENAMHI · avisos de activación de quebradas (GeoServer IDESEP del SENAMHI)", "peru",
+         IDESEP_WFS + "&typeName=g_acti_quebrada:view_av_activ_qdra&propertyName=nivel,fecha,nombdep,nombprov,nombdist",
          kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoActQuebrada24H",
-         covers=("huaico", "lluvias")),
-    Feed("senamhi-hidrologicos", "SENAMHI · avisos hidrológicos (servidor GEOSINPAD del INDECI)", "peru",
-         "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+         covers=("huaico", "lluvias"),
+         alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2"
+              "/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json",)),
+    Feed("senamhi-hidrologicos", "SENAMHI · avisos hidrológicos (GeoServer IDESEP del SENAMHI)", "peru",
+         IDESEP_WFS + "&typeName=g_dbphisis:aviso_hidro_pub",
          kind="gobierno", scope="hazard", stale_days=10, adapter="arcgis", layer="SDE.SENAMHI_AvisoHidrologico24H",
-         covers=("inundacion", "sequia")),
+         covers=("inundacion", "sequia"),
+         alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",)),
     Feed("senamhi-incendios", "SENAMHI · peligro de incendios forestales, índice FWI (servidor GEOSINPAD del INDECI)", "peru",
          "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1"
          "&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",
          kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoFWI24H", covers=("incendio",)),
-    Feed("senamhi-lluvias", "SENAMHI · avisos de precipitaciones para 24 horas (servidor GEOSINPAD del INDECI)", "peru",
-         "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1"
-         "&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",
-         kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoPP24H", covers=("lluvias",)),
+    Feed("senamhi-lluvias", "SENAMHI · avisos de precipitaciones para 24 horas (GeoServer IDESEP del SENAMHI)", "peru",
+         IDESEP_WFS + "&typeName=g_prono_pp_24h:view_aviso24h&propertyName=nivel,fecha,geom",
+         kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoPP24H", covers=("lluvias",),
+         alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1"
+              "&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",)),
     Feed("firms-focos", "NASA FIRMS · focos de calor (VIIRS, NOAA-20)", "peru",
          "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_24h.csv",
          kind="organismo", scope="hazard", stale_days=2, adapter="firms", covers=("incendio",), link_is_id=False),
@@ -1265,7 +1278,40 @@ def _entry_item(f: Feed, e: dict, st: dict, seen_at: str, future: str, oldest: s
     return item
 
 
-def _read_feed(f: Feed, fetch, now: datetime, listings: Optional[dict] = None) -> tuple[dict, list[dict], Optional[bytes]]:
+def _host_down(f: Feed, fetch, now: datetime, listings: Optional[dict]) -> tuple[dict, list[dict], Optional[bytes]]:
+    """Un feed cuyo servidor ya no respondió en esta corrida: omitido o, con otro servidor para el mismo aviso
+    (``alt``), leído de ese."""
+    why = "omitido: el servidor no respondió a los feeds anteriores"
+    if f.alt:
+        return _read_feed(f, fetch, now, listings, skip_primary=why)
+    return _status(f, now, why) | {"omitted": "host"}, [], None
+
+
+def _read_feed(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
+               skip_primary: str = "") -> tuple[dict, list[dict], Optional[bytes]]:
+    """Lee el feed por su URL y, si no respondió o no se pudo leer, por cada URL de ``f.alt`` en orden. El estado
+    es el del URL que sirvió (``url``), con el error del principal en ``primaryError`` para que la falla no se calle;
+    si ninguno sirvió, el del principal con el de cada alternativa en ``altErrors``. ``skip_primary``: el principal no
+    se pide (su servidor ya falló en esta corrida) y este es el motivo."""
+    if skip_primary:
+        res = (_status(f, now, skip_primary) | {"omitted": "host"}, [], None)
+    else:
+        res = _read_one(f, fetch, now, listings)
+    errors = []
+    for url in f.alt:
+        if res[0]["ok"]:
+            break
+        st2, found2, body2 = _read_one(replace(f, url=url, alt=()), fetch, now, listings)
+        if st2["ok"]:
+            st2["primaryUrl"], st2["primaryError"] = f.url, res[0].get("error") or "sin respuesta"
+            return st2, found2, body2
+        errors.append({"url": url, "error": st2.get("error") or "sin respuesta"})
+    if errors:
+        res[0]["altErrors"] = errors
+    return res
+
+
+def _read_one(f: Feed, fetch, now: datetime, listings: Optional[dict] = None) -> tuple[dict, list[dict], Optional[bytes]]:
     seen_at = now.isoformat(timespec="seconds")
     st = _status(f, now)
     got = fetch(f.url)
@@ -1316,8 +1362,7 @@ def collect(fetch, now: datetime, feeds: Optional[list[Feed]] = None, workers: i
         fails = 0
         for f in group:
             if fails >= host_failures:
-                results[f.id] = (_status(f, now, "omitido: el servidor no respondió a los feeds anteriores")
-                                 | {"omitted": "host"}, [], None)
+                results[f.id] = _host_down(f, fetch, now, listings)
                 continue
             if deadline is not None and time.monotonic() - started > deadline:
                 results[f.id] = (_status(f, now, "omitido: se agotó el tiempo de la recolección de noticias")

@@ -1044,6 +1044,7 @@ _In English: [anexos/a11-en.svg](anexos/a11-en.svg)._
 | `severity.py` | Nivel, vigencia y tipo de cada aviso de peligro para el mapa de alertas: el nivel es el que dio la institución en su escala (un aviso sin nivel queda «sin nivel»), nunca uno calculado; el sitio solo compara la vigencia con la hora |
 | `textnorm.py` | Forma del texto antes de leer un nivel: plegado (tildes, mayúsculas, guiones de corte del PDF), raíz de flexión del español, números romanos y en palabras, y lectura aproximada marcada de una errata; nunca traduce ni adivina (docs/niveles-de-aviso.md) |
 | `senamhi_avisos.py` | Tabla de avisos meteorológicos del SENAMHI (`?p=aviso-meteorologico`), leída de la copia de `data-peru` en sus dos formas (filas `<tr>` hasta el 28-11-2026; `AVMET_FILAS` con la escala de `AVMET_NIVELES` desde el 29-11): número, emisión, inicio, fin y nivel de cada aviso, para los que llegan por Telegram y por el COEN |
+| `senamhi_idesep.py`, `zonas.py` | Nivel y zonas de cada aviso meteorológico del SENAMHI desde su GeoServer (IDESEP, capa `g_aviso:view_aviso`, que responde fuera del Perú): el nivel más alto de sus mapas diarios y, por día, el nivel de cada distrito (el más alto que cubre al menos el 5 % de su superficie, en una grilla de 0,02°). También las zonas de los boletines de corto plazo del COEN («Varios niveles») desde la capa del SENAMHI del mismo día. El mapa, el boletín y Mi zona pintan cada departamento con el nivel más alto de sus distritos (docs/niveles-de-aviso.md) |
 | `partes.py` | Archivos que crecen cada día (`news/items.jsonl`, `items.csv`, `eventos-noticias.csv`) publicados en partes de hasta 10 MiB con un índice (`news/partes.json`, sha256 por parte), bajo el límite de 25 MiB por archivo de Cloudflare Pages; la publicación anterior se reúne y comprueba parte por parte, y `functions/data/news/*.js` las une en la URL de siempre |
 | `registry.py` | Registro único de fuentes (`registry/sources.json`): junta los catálogos del código con las mediciones de `registry/reachability.json` y da a cada URL su estado, sus canales (`actions`, `n8n`, `peru-server`) y lo que se sabe de su `robots.txt` (`allowed`, `disallowed` o `unknown`); ver «Canales por URL» |
 | `reports.py` | Informes en texto libre del ENFEN: el informe técnico de cada comunicado (ICEN temporal y probabilidades mensuales, con la página y la cita) y la perspectiva por región del comunicado. Si el lector fijo falla y está `ENSO_LLM_EXTRACT_URL`, pide al extractor de n8n una propuesta, que solo queda para revisión |
@@ -1270,6 +1271,10 @@ disponible», nunca como vigente.
   cambios de formato.
 - `test_hazards.py`: cada lector de alertas sobre respuestas reales del
   21 de octubre de 2026 y sobre formatos anteriores o mal formados.
+- `test_idesep.py`: niveles y zonas de los avisos del SENAMHI desde su
+  GeoServer, con los mapas reales del 18 de diciembre de 2026 frente a la
+  lista de provincias que publica el propio SENAMHI; el respaldo de las
+  capas en GEOSINPAD y la vigilancia del mapa gris.
 - `test_geopoly.py`: la ubicación por departamento frente a la que asigna
   el INPE de Brasil a los mismos focos de calor.
 - `test_browser.py`: recorridos en Chromium a 320, 390, 820 y 1366 px

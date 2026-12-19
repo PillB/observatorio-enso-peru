@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-15T07:16:04+00:00",
+ "generated_at": "2026-12-18T23:00:21+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -8952,14 +8952,19 @@
   {
    "id": "news-senamhi-quebradas",
    "group": "senamhi",
-   "name": "SENAMHI · avisos de activación de quebradas (servidor GEOSINPAD del INDECI)",
+   "name": "SENAMHI · avisos de activación de quebradas (GeoServer IDESEP del SENAMHI)",
    "institution": "SENAMHI",
-   "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_acti_quebrada:view_av_activ_qdra&propertyName=nivel,fecha,nombdep,nombprov,nombdist",
    "expect": "json",
    "method": "api",
    "kind": "feed",
-   "home": "https://geosinpad.indeci.gob.pe/",
-   "alt_urls": [],
+   "home": "https://idesep.senamhi.gob.pe/",
+   "alt_urls": [
+    "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json"
+   ],
+   "alt_expect": [
+    "json"
+   ],
    "hazards": [
     "huaico",
     "lluvias"
@@ -8971,34 +8976,28 @@
    "notes": "tipo de medio: gobierno; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "open",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
-    "open_from": [
-     "n8n"
-    ],
-    "us": {
-     "class": "ok",
-     "http": 200
-    },
+    "status": "unknown",
+    "from": [],
+    "open_from": [],
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-5xx",
-     "http": 503,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "ok",
-     "http": 200
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
+    "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
+    "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_acti_quebrada:view_av_activ_qdra&propertyName=nivel,fecha,nombdep,nombprov,nombdist": {
+     "status": "unknown",
+     "channels": [
+      "actions",
+      "n8n"
+     ],
+     "robots": "allowed"
+    },
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json": {
      "status": "open",
      "channels": [
@@ -9011,14 +9010,19 @@
   {
    "id": "news-senamhi-hidrologicos",
    "group": "senamhi",
-   "name": "SENAMHI · avisos hidrológicos (servidor GEOSINPAD del INDECI)",
+   "name": "SENAMHI · avisos hidrológicos (GeoServer IDESEP del SENAMHI)",
    "institution": "SENAMHI",
-   "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_dbphisis:aviso_hidro_pub",
    "expect": "json",
    "method": "api",
    "kind": "feed",
-   "home": "https://geosinpad.indeci.gob.pe/",
-   "alt_urls": [],
+   "home": "https://idesep.senamhi.gob.pe/",
+   "alt_urls": [
+    "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json"
+   ],
+   "alt_expect": [
+    "json"
+   ],
    "hazards": [
     "inundacion",
     "sequia"
@@ -9030,34 +9034,28 @@
    "notes": "tipo de medio: gobierno; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "open",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
-    "open_from": [
-     "n8n"
-    ],
-    "us": {
-     "class": "ok",
-     "http": 200
-    },
+    "status": "unknown",
+    "from": [],
+    "open_from": [],
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-5xx",
-     "http": 503,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "ok",
-     "http": 200
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
+    "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
+    "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_dbphisis:aviso_hidro_pub": {
+     "status": "unknown",
+     "channels": [
+      "actions",
+      "n8n"
+     ],
+     "robots": "allowed"
+    },
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json": {
      "status": "open",
      "channels": [
@@ -9128,14 +9126,19 @@
   {
    "id": "news-senamhi-lluvias",
    "group": "senamhi",
-   "name": "SENAMHI · avisos de precipitaciones para 24 horas (servidor GEOSINPAD del INDECI)",
+   "name": "SENAMHI · avisos de precipitaciones para 24 horas (GeoServer IDESEP del SENAMHI)",
    "institution": "SENAMHI",
-   "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_prono_pp_24h:view_aviso24h&propertyName=nivel,fecha,geom",
    "expect": "json",
    "method": "api",
    "kind": "feed",
-   "home": "https://geosinpad.indeci.gob.pe/",
-   "alt_urls": [],
+   "home": "https://idesep.senamhi.gob.pe/",
+   "alt_urls": [
+    "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson"
+   ],
+   "alt_expect": [
+    "json"
+   ],
    "hazards": [
     "lluvias"
    ],
@@ -9146,40 +9149,28 @@
    "notes": "tipo de medio: gobierno; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "open",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1",
-     "peru-server"
-    ],
-    "open_from": [
-     "n8n",
-     "peru"
-    ],
-    "us": {
-     "class": "ok",
-     "http": 200
-    },
-    "peru": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
-    },
-    "actions": {
-     "class": "http-5xx",
-     "http": 503,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "ok",
-     "http": 200
-    }
+    "status": "unknown",
+    "from": [],
+    "open_from": [],
+    "us": null,
+    "peru": null,
+    "actions": null,
+    "n8n": null
    },
    "channels": [
+    "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
+    "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_prono_pp_24h:view_aviso24h&propertyName=nivel,fecha,geom": {
+     "status": "unknown",
+     "channels": [
+      "actions",
+      "n8n"
+     ],
+     "robots": "allowed"
+    },
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson": {
      "status": "open",
      "channels": [

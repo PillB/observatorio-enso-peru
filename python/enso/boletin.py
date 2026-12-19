@@ -36,7 +36,10 @@ import json
 import re
 import urllib.parse
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from typing import Any, Optional
+
+from .zonas import active_levels, by_unit
 
 SCHEMA = "enso-boletin/1"
 SITE = "https://enso-peru.pages.dev/"
@@ -187,6 +190,51 @@ def rank_of(it: dict) -> int:
     return r if isinstance(r, int) and r > 0 else 0
 
 
+def rank_in(ev: dict, dep: str) -> int:
+    """El nivel de un aviso en un departamento: el de sus zonas allí si es por zonas, si no el del aviso."""
+    ranks = ev.get("depRanks") or {}
+    return ranks.get(dep, 0) if ranks else ev["rank"]
+
+
+def _zone_deps(levels: dict[str, int], deps: list[str]) -> list[str]:
+    """Los departamentos de un aviso: los de sus zonas si es por zonas (docs/niveles-de-aviso.md: cada uno con el nivel
+    más alto de sus distritos), si no los de su texto."""
+    return sorted(by_unit(levels, 2)) if levels else deps
+
+
+def _where(ev: dict, dep: str, rank: int) -> list[str]:
+    return top_provinces(ev, dep, rank) or ev["places"]
+
+
+def zone_provinces(levels: dict[str, int]) -> dict[str, int]:
+    """{provincia: nivel más alto} de las zonas de un aviso (``zonas.by_unit`` con 4 dígitos)."""
+    return by_unit(levels, 4)
+
+
+def merge_zone_ranks(main: dict, other: dict) -> None:
+    """El mismo aviso por dos fuentes (el SENAMHI y el COEN): las zonas de la que las tenga, el más alto por unidad."""
+    for k in ("depRanks", "zoneProvinces"):
+        a, b = main.get(k) or {}, other.get(k) or {}
+        main[k] = {c: max(a.get(c, 0), b.get(c, 0)) for c in {*a, *b}}
+    if main["depRanks"]:
+        main["deps"] = sorted(main["depRanks"])
+
+
+def top_provinces(ev: dict, dep: str, rank: int) -> list[str]:
+    """Las provincias de un departamento donde el aviso alcanza su nivel más alto allí (para «dónde» del boletín)."""
+    names = province_names()
+    return [names.get(p, p) for p, r in sorted((ev.get("zoneProvinces") or {}).items())
+            if p.startswith(dep) and r == rank][:6]
+
+
+@lru_cache(maxsize=1)
+def province_names() -> dict[str, str]:
+    from pathlib import Path
+
+    ub = json.loads((Path(__file__).resolve().parent / "data" / "ubigeo.json").read_text(encoding="utf-8"))
+    return {p["ubigeo"]: p["name"] for p in ub.get("provinces") or []}
+
+
 def _places(it: dict) -> tuple[list[str], list[str], bool]:
     """Departamentos, nombres más finos (provincia o distrito) y si todos los lugares son aproximados."""
     deps, fine, approx = [], [], True
@@ -322,6 +370,8 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             continue
         av = it.get("aviso") or {}
         key = f"senamhi-aviso-{av.get('year')}-{av.get('num')}" if av.get("num") else str(it.get("id"))
+        zl = active_levels(it, now)
+        deps = _zone_deps(zl, deps)
         sev = it.get("severity") or {}
         ev = {
             "key": key, "id": it.get("id"), "institution": it.get("institution"), "issuer": issuer_of(it), "alsoBy": [],
@@ -332,6 +382,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             "kind": it.get("kind"), "phase": ph, "from": iso((it.get("valid") or {}).get("from")),
             "until": iso((it.get("valid") or {}).get("until")), "date": iso(it.get("date")), "deps": deps,
             "places": fine[:8], "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
+            "depRanks": by_unit(zl, 2), "zoneProvinces": zone_provinces(zl),
         }
         old = merged.get(key)
         if old is None:
@@ -344,6 +395,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         if not main["level"] and other["level"]:
             main["level"], main["scale"] = other["level"], other["scale"]
         main["deps"] = list(dict.fromkeys(main["deps"] + other["deps"]))
+        merge_zone_ranks(main, other)
         main["places"] = list(dict.fromkeys(main["places"] + other["places"]))[:8]
         if "cancelado" in (main["phase"], other["phase"]):
             main["phase"] = "cancelado"
@@ -382,8 +434,8 @@ def segments(evs: list[dict], reports: list[dict], esc: Optional[dict]) -> list[
         mine = [e for e in evs if code in e["deps"] and e["phase"] in ACTIVE]
         rep = [r for r in reports if code in r["deps"]]
         if mine:
-            top = max(e["rank"] for e in mine)
-            at_top = [e for e in mine if e["rank"] == top]
+            top = max(rank_in(e, code) for e in mine)
+            at_top = [e for e in mine if rank_in(e, code) == top]
             now_ = any(e["phase"] != "proxima" for e in at_top)
         else:
             top, at_top, now_ = -1, [], False
@@ -396,7 +448,7 @@ def segments(evs: list[dict], reports: list[dict], esc: Optional[dict]) -> list[
                     hz.append(w)
         places = []
         for e in at_top:
-            for p in e["places"]:
+            for p in _where(e, code, top):
                 if p not in places:
                     places.append(p)
         cls, label, _ = LEVELS[top]
