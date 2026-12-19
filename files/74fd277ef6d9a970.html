@@ -36,12 +36,12 @@
 					
 					
 						
-						<a class="button transparent primary-text bold l" href="#" target="_blank">
+						<a class="button transparent primary-text bold l" href="/docs/manual.pdf" target="_blank">
 							
 							<span>Manual</span>
 						</a>
 						
-						<a class="button transparent primary-text bold l" href="#" target="_blank">
+						<a class="button transparent primary-text bold l" href="/docs/politica.pdf" target="_blank">
 							
 							<span>Política</span>
 						</a>
@@ -51,7 +51,7 @@
 							<span>Estadísticas</span>
 						</a>
 						
-						<a class="button transparent primary-text bold l" href="#" target="_blank">
+						<a class="button transparent primary-text bold l" href="https://biblioteca.senamhi.gob.pe/portal/" target="_blank">
 							
 							<span>Biblioteca</span>
 						</a>
@@ -69,14 +69,14 @@
 							<ul class="list border">
 							
 								<li>
-									<a class="s m" href="#" target="_blank">
+									<a class="s m" href="/docs/manual.pdf" target="_blank">
 										
 										<span>Manual</span>
 									</a>
 								</li>
 							
 								<li>
-									<a class="s m" href="#" target="_blank">
+									<a class="s m" href="/docs/politica.pdf" target="_blank">
 										
 										<span>Política</span>
 									</a>
@@ -90,7 +90,7 @@
 								</li>
 							
 								<li>
-									<a class="s m" href="#" target="_blank">
+									<a class="s m" href="https://biblioteca.senamhi.gob.pe/portal/" target="_blank">
 										
 										<span>Biblioteca</span>
 									</a>
@@ -107,8 +107,21 @@
 
 
 <section class="no-margin">
-	<article class="primary no-elevate no-round no-padding">
-		<img class="responsive extra" src="/img/banner.jpg" alt="" />
+	<article class="primary no-elevate no-round no-padding no-scroll" style="--speed4: 1s" x-data="{ actual: 0, anterior: 0, saliendo: false }" x-init="setInterval(() => { saliendo = false; anterior = actual; setTimeout(() => { saliendo = true; actual = (actual + 1) % 4 }, 50) }, 5000)">
+		
+		<img class="responsive extra" src="/img/banner.jpg" alt="" :src="$refs.banners.children[anterior].src" :style="saliendo ? 'transform: translateX(-100%); transition: transform 1s' : 'transition: none'" />
+		<div class="absolute top left right" x-ref="banners">
+			
+			<img class="page responsive extra" src="/img/banner.jpg" alt="" style="--_transform: translateX(100%)" :class="{ active: saliendo && actual === 0 }" />
+			
+			<img class="page responsive extra" src="/img/banner-1.jpg" alt="" style="--_transform: translateX(100%)" :class="{ active: saliendo && actual === 1 }" />
+			
+			<img class="page responsive extra" src="/img/banner-2.jpg" alt="" style="--_transform: translateX(100%)" :class="{ active: saliendo && actual === 2 }" />
+			
+			<img class="page responsive extra" src="/img/banner-3.jpg" alt="" style="--_transform: translateX(100%)" :class="{ active: saliendo && actual === 3 }" />
+			
+		</div>
+		
 		<div class="grid large-padding absolute top left right bottom">
 			<div class="l1"></div>
 			<form method="get" action="/busqueda" class="s12 l10 row vertical">
@@ -148,8 +161,10 @@
 			</section>
 			
 			
-			<section hx-get="/estadisticas/vistas/item/top?color=secondary" hx-trigger="load"></section>
-			<section hx-get="/estadisticas/descargas/item/top?color=primary" hx-trigger="load"></section>
+			<section class="m l">
+				<section hx-get="/estadisticas/vistas/item/top?color=secondary" hx-trigger="intersect once"></section>
+				<section hx-get="/estadisticas/descargas/item/top?color=primary" hx-trigger="intersect once"></section>
+			</section>
 			
 		</div>
 		
@@ -171,6 +186,13 @@
 			</section>
 			
 			
+			<div class="s">
+				<div class="medium-space"></div>
+				<section hx-get="/estadisticas/vistas/item/top?color=secondary" hx-trigger="intersect once"></section>
+				<section hx-get="/estadisticas/descargas/item/top?color=primary" hx-trigger="intersect once"></section>
+			</div>
+			
+			
 			<section id="recientes-cabecera" hx-get="/busqueda/recientes?miniatura=3" hx-trigger="load" hx-swap="outerHTML">
 				<progress class="circle htmx-indicator"></progress>
 			</section>
@@ -188,27 +210,27 @@
 				<nav class="wrap padding">
 					
 					<a class="max center-align" href="https://alicia.concytec.gob.pe" target="_blank" rel="noopener noreferrer">
-						<img src="/img/alicia.png" height="56" alt="ALICIA" />
+						<img src="/img/alicia.png" width="160" height="56" style="object-fit: contain;" alt="ALICIA" />
 					</a>
 					
 					<a class="max center-align" href="https://scholar.google.com" target="_blank" rel="noopener noreferrer">
-						<img src="/img/google-academico.png" height="56" alt="Google Académico" />
+						<img src="/img/google-academico.png" width="160" height="56" style="object-fit: contain;" alt="Google Académico" />
 					</a>
 					
 					<a class="max center-align" href="https://roar.eprints.org" target="_blank" rel="noopener noreferrer">
-						<img src="/img/roar.png" height="56" alt="ROAR" />
+						<img src="/img/roar.png" width="160" height="56" style="object-fit: contain;" alt="ROAR" />
 					</a>
 					
 					<a class="max center-align" href="https://duraspace.org" target="_blank" rel="noopener noreferrer">
-						<img src="/img/duraspace.png" height="56" alt="DuraSpace" />
+						<img src="/img/duraspace.png" width="160" height="56" style="object-fit: contain;" alt="DuraSpace" />
 					</a>
 					
 					<a class="max center-align" href="https://v2.sherpa.ac.uk/opendoar" target="_blank" rel="noopener noreferrer">
-						<img src="/img/opendoar.png" height="56" alt="OpenDOAR" />
+						<img src="/img/opendoar.png" width="160" height="56" style="object-fit: contain;" alt="OpenDOAR" />
 					</a>
 					
 					<a class="max center-align" href="https://www.lareferencia.info" target="_blank" rel="noopener noreferrer">
-						<img src="/img/lareferencia.png" height="56" alt="LA Referencia" />
+						<img src="/img/lareferencia.png" width="160" height="56" style="object-fit: contain;" alt="LA Referencia" />
 					</a>
 					
 				</nav>
@@ -219,19 +241,19 @@
 				<nav class="wrap padding">
 					
 					<a class="max center-align" href="https://idesep.senamhi.gob.pe" target="_blank" rel="noopener noreferrer">
-						<img src="/img/idesep.png" height="56" alt="IDESEP" />
+						<img src="/img/idesep.png" width="160" height="56" style="object-fit: contain;" alt="IDESEP" />
 					</a>
 					
 					<a class="max center-align" href="https://wmo.int" target="_blank" rel="noopener noreferrer">
-						<img src="/img/wmo.png" height="56" alt="World Meteorological Organization" />
+						<img src="/img/wmo.png" width="160" height="56" style="object-fit: contain;" alt="World Meteorological Organization" />
 					</a>
 					
-					<a class="max center-align" href="https://www.senamhi.gob.pe" target="_blank" rel="noopener noreferrer">
-						<img src="/img/tendhis.png" height="56" alt="Tendhis" />
+					<a class="max center-align" href="https://www.senamhi.gob.pe/tendenciashistoricas/" target="_blank" rel="noopener noreferrer">
+						<img src="/img/tendhis.png" width="160" height="56" style="object-fit: contain;" alt="Tendhis" />
 					</a>
 					
-					<a class="max center-align" href="https://www.senamhi.gob.pe" target="_blank" rel="noopener noreferrer">
-						<img src="/img/ares.png" height="56" alt="Ares SENAMHI" />
+					<a class="max center-align" href="https://observatorio.senamhi.gob.pe/investigadores/agua/inundaciones-urbanas" target="_blank" rel="noopener noreferrer">
+						<img src="/img/ares.png" width="160" height="56" style="object-fit: contain;" alt="Ares SENAMHI" />
 					</a>
 					
 				</nav>
