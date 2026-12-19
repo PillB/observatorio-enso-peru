@@ -286,13 +286,19 @@ def _live_forecast(a: dict) -> bool:
     return a.get("kind") == "pronostico" and a.get("phaseAtPublication") in ("vigente", "proxima")
 
 
+#: Sin nivel por diseño (la institución no los asigna: oleaje de la DHN, reportes): grises en el mapa, pero no una falla.
+BY_DESIGN = ("sin-escala", "no-aplica")
+
+
 def _uncoloured(a: dict) -> bool:
-    return not a.get("severity") and not (a.get("detail") or {}).get("zones")
+    return (not a.get("severity") and not (a.get("detail") or {}).get("zones")
+            and (a.get("levelStatus") or {}).get("code") not in BY_DESIGN)
 
 
 def grey_map(items: list[dict]) -> tuple[int, int, dict[str, int]]:
     """(sin color, total, sin color por razón) de los avisos de pronóstico vigentes o próximos al publicar: los que el
-    mapa pinta. Sin color: sin nivel (``severity``) y sin zonas por nivel (``detail.zones``)."""
+    mapa pinta. Sin color: sin nivel (``severity``) ni zonas por nivel (``detail.zones``), salvo los que no tienen
+    escala por diseño (``BY_DESIGN``)."""
     live = [a for a in items if _live_forecast(a)]
     grey = [a for a in live if _uncoloured(a)]
     why: dict[str, int] = {}

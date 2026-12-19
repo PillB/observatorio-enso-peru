@@ -321,3 +321,84 @@ def test_a_later_map_that_does_not_answer_invalidates_the_aviso():
     assert res["skipped"] == 1
     assert "mapa 2" in res["problems"][0]
     assert "severity" not in a
+
+
+# ---------------------------------------------------------------------------
+# Revisión del 18-12-2026 (los 4 avisos que seguían grises)
+# ---------------------------------------------------------------------------
+def _meta_server(avisos: dict, calls: list | None = None):
+    """GeoServer de mentira: ``avisos`` {número: (fen, [(inicio, fin, nivel), …])}, un mapa por día. Lo que no está
+    responde vacío, como el real con un número que no existe."""
+    import re
+
+    def get(url):
+        if calls is not None:
+            calls.append(url)
+        num, k = map(int, re.search(r"qry:(\d+)_(\d+)_2026", url).groups())
+        fen, days = avisos.get(num, ("", []))
+        if k > len(days):
+            return b'{"type":"FeatureCollection","totalFeatures":0,"features":[]}'
+        a, b, lvl = days[k - 1]
+        props = {"nro_aviso": num, "nro_mapa": k, "nivel": lvl, "fech_ini": a, "fech_fin": b, "cod_fen": fen}
+        return json.dumps({"type": "FeatureCollection", "features": [{"properties": props, "geometry": None}]}).encode()
+    return get
+
+
+D18, D19, D20 = (("2026-12-18T05:00:00Z", "2026-12-19T04:59:59Z"), ("2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z"),
+                 ("2026-12-20T05:00:00Z", "2026-12-21T04:59:59Z"))
+# Lo que publica el SENAMHI (observatorio.senamhi.gob.pe, 18-12-2026): 522 precipitaciones 18-20, Extrema; 523 llovizna
+# en la costa sur 18-20, Fuerte (Nivel 3); 524 viento 19-21.
+SERVER = {522: ("1", [(*D18, "Nivel 4"), (*D19, "Nivel 4"), (*D20, "Nivel 3")]),
+          523: ("3", [(*D18, "Nivel 3"), (*D19, "Nivel 3"), (*D20, "Nivel 2")]),
+          524: ("10", [(*D19, "Nivel 2")])}
+
+
+def _tg(title: str, until: str = "2026-12-21T04:59:00Z") -> dict:
+    return {"id": "tg", "source": "news-senamhi-telegram", "kind": "pronostico", "phaseAtPublication": "vigente",
+            "title": title, "valid": {"from": "2026-12-18T05:00:00Z", "until": until},
+            "levelStatus": {"code": "pendiente"}}
+
+
+def test_telegram_aviso_without_coen_bulletin_finds_its_number_by_dates_and_phenomenon():
+    # Dos avisos (522 y 523) tienen las mismas fechas: decide el fenómeno que nombra el titular.
+    coen = _coen(524, *D19)
+    tg = _tg("Aviso del SENAMHI: del 18 al 20 de diciembre, se prevén lloviznas en la costa sur.")
+    res = S.apply([coen, tg], _meta_server(SERVER))
+    assert res["read"] == 2
+    assert tg["severity"]["label"] == "Nivel 3"
+    assert "N° 523-2026" in tg["severity"]["basis"]
+
+
+def test_telegram_aviso_stays_pending_when_two_avisos_fit_or_none_does():
+    coen = _coen(524, *D19)
+    # Fenómenos sin palabra conocida (no descartan): 522 y 523 caben los dos, ninguno se elige.
+    unknown = {n: ("99", days) for n, (_, days) in SERVER.items()}
+    vague = _tg("Aviso del SENAMHI: del 18 al 20 de diciembre, se espera mal tiempo.")
+    other = _tg("Aviso del SENAMHI: del 18 al 20 de diciembre, se prevén lloviznas.", until="2026-12-22T04:59:00Z")
+    S.apply([coen, vague], _meta_server(unknown))
+    S.apply([coen, other], _meta_server(SERVER))      # otro último día: ninguno
+    assert "severity" not in vague
+    assert "severity" not in other
+
+
+def test_a_server_that_stops_answering_is_not_asked_again_in_the_run():
+    calls: list[str] = []
+    tg = _tg("Aviso del SENAMHI: del 18 al 20 de diciembre, se prevén lloviznas.")
+    res = S.apply([_coen(522, *D18), _coen(524, *D19), tg], lambda u: calls.append(u))
+    assert len(calls) == 1          # sin esto: un pedido por aviso y ~20 de la búsqueda, cada uno con su tiempo límite
+    assert res["skipped"] == 2
+
+
+def test_duplicate_bulletin_borrows_dates_and_uses_only_the_layer_of_its_first_day():
+    dup = _bulletin(valid=None)
+    old = _bulletin(valid={"from": "2026-12-17T18:00:00Z", "until": "2026-12-18T18:00:00Z"}, title=dup["title"].replace("252", "251"))
+    assert S.fill_bulletin_dates([dup, _bulletin()]) == 1
+    assert dup["valid"]["from"] == "2026-12-18T17:00:00Z"
+    # El boletín que empieza el 17 no toma la capa del 18 (es el aviso siguiente), aunque su vigencia llegue al 18.
+    assert S.short_term([old, _layer(3, ["240105"])]) == 0
+    assert "detail" not in old
+
+
+def test_avisos_without_a_scale_by_design_are_not_a_grey_map_fault():
+    wave = {"kind": "pronostico", "phaseAtPublication": "vigente", "levelStatus": {"code": "sin-escala"}}
+    assert sourcefeed.grey_map([wave] * 3 + _live(1, 0)) == (1, 4, {"pendiente": 1})

@@ -70,6 +70,17 @@ con pruebas de los mismos casos).
 Comprobación con verdad independiente (`tests/test_idesep.py`): las provincias que da la grilla para el mapa 1 del
 aviso 528 son exactamente las 13 que lista el SENAMHI en su aplicación para ese mapa.
 
+Revisión del 18-12-2026 por la noche, con los datos del día: los 8 avisos vigentes o próximos (521 a 528) dan el
+mismo nivel y los mismos departamentos que lista el SENAMHI en `observatorio.senamhi.gob.pe`. De los 4 que seguían
+grises: dos eran avisos de oleaje (la DHN y el COEN no les dan escala: grises por diseño, ya no cuentan para
+`alert-map-grey`); uno era un mensaje de Telegram sin boletín del COEN (el aviso 523, «llovizna en la costa sur»,
+Fuerte), que ahora se busca en el GeoServer por sus fechas y su fenómeno (`find_number`, `FEN_WORDS`); y uno era el
+boletín 252 del COEN publicado dos veces, la segunda con otro PDF y sin vigencia, que ahora toma la de la primera. Un
+boletín de corto plazo toma solo la capa del día en que empieza: la del día siguiente es el aviso siguiente. Frente a
+la prensa del 18-12 (El Comercio, Caretas, Macronorte): Piura, Tumbes, Lambayeque y Cajamarca en rojo por lluvias y
+Amazonas, Loreto y Tacna en rojo por quebradas coinciden; la prensa pone «alerta roja» a las 15 regiones del aviso
+522, pero el mapa del SENAMHI deja La Libertad en naranja y diez regiones en amarillo, que es lo que pinta el sitio.
+
 Alternativas descartadas: el centro del distrito dentro del polígono (lo que hacía el mapa de detalle; un distrito
 cubierto en un 40 % de rojo quedaba fuera si su centro caía en amarillo), cualquier contacto (cada vecino entraba
 por una astilla) e intersección exacta con shapely (una dependencia compilada para el recolector del Perú y Actions,

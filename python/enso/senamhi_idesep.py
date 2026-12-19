@@ -28,7 +28,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Callable, Optional
 from urllib.parse import quote
 
-from .textnorm import level_number
+from .textnorm import fold, level_number
 
 WFS = ("https://idesep.senamhi.gob.pe/geoserver/g_aviso/ows?service=WFS&version=1.0.0&request=GetFeature"
        "&typeName=g_aviso:view_aviso&outputFormat=application/json")
@@ -38,7 +38,7 @@ BASE_FILTER = "cod_even<>13"
 PAGE = "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos"
 #: Un aviso meteorológico del SENAMHI dura hasta 7 días (un mapa por día).
 MAX_MAPS = 7
-_META = "nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin"
+_META = "nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin,cod_fen"
 LIMA = timezone(timedelta(hours=-5))
 
 _COEN_NUM_RE = re.compile(r"^Aviso meteorol[óo]gico N° (\d+) del SENAMHI", re.I)
@@ -94,7 +94,8 @@ def _map_meta(k: int, feats: list) -> dict:
     """Un mapa del aviso: su número, inicio y fin, los niveles que trae y los que no se pudieron leer."""
     props = [_props(f) for f in feats]
     ranks = [_rank(p.get("nivel")) for p in props]
-    return {"k": k, "from": min(_times(props, "fech_ini"), default=None),
+    return {"k": k, "fen": str(props[0].get("cod_fen") or "") if props else "",
+            "from": min(_times(props, "fech_ini"), default=None),
             "until": max(_times(props, "fech_fin"), default=None),
             "ranks": sorted({r for r in ranks if r is not None}),
             "unread": sorted({str(p.get("nivel")) for p, r in zip(props, ranks) if r is None})}
@@ -192,6 +193,53 @@ def borrow_numbers(alerts: list[dict]) -> dict[str, int]:
     return out
 
 
+#: Código del fenómeno de los mapas (``cod_fen``) → la raíz con que el titular lo nombra. Medido en los avisos 518 a 528
+#: de 2026 frente a los títulos que publica el SENAMHI: precipitaciones (519, 520, 522), lluvia (528), llovizna (523),
+#: temperatura (521, 525-527), viento (518, 524). Solo descarta candidatos: un código que no está aquí no descarta nada.
+FEN_WORDS = {"1": "precipitacion", "2": "lluvia", "3": "llovizna", "5": "temperatura", "10": "viento"}
+#: Números que se prueban alrededor de los que citan los boletines del COEN de la corrida.
+SCAN_BACK, SCAN_AHEAD = 15, 5
+
+
+def _same_days(maps: list[dict], valid: dict) -> bool:
+    """El primer mapa empieza el primer día de la vigencia y el último termina el último día (en Lima)."""
+    end = _when((valid or {}).get("until"))
+    last = maps[-1]["until"] if maps else None
+    return matches(maps, valid) and bool(end and last) and end.astimezone(LIMA).date() == last.astimezone(LIMA).date()
+
+
+def _fen_fits(maps: list[dict], title: str) -> bool:
+    word = FEN_WORDS.get(maps[0].get("fen") or "") if maps else None
+    return word is None or word in fold(title)
+
+
+def find_number(reader: "Reader", alert: dict, known: list[int]) -> Optional[int]:
+    """Número de un aviso de Telegram que ningún boletín del COEN cita («Aviso del SENAMHI: del 18 al 20 de diciembre, se
+    prevén lloviznas en la costa sur»): el único aviso del GeoServer, entre los números cercanos a los del COEN, con su
+    mismo primer y último día y un fenómeno que el titular nombra. Si hay dos o ninguno, ninguno."""
+    start = _when((alert.get("valid") or {}).get("from"))
+    if not known or start is None:
+        return None
+    year = start.astimezone(LIMA).year
+    title = alert.get("title") or ""
+    hits = []
+    for n in range(max(1, min(known) - SCAN_BACK), max(known) + SCAN_AHEAD + 1):
+        if reader.down:
+            return None
+        maps = reader.maps_for(n, year)[0]
+        if _same_days(maps, alert["valid"]) and _fen_fits(maps, title):
+            hits.append(n)
+    return hits[0] if len(hits) == 1 else None
+
+
+def scan_numbers(alerts: list[dict], reader: "Reader", borrowed: dict[str, int]) -> None:
+    """Completa ``borrowed`` con ``find_number`` para los mensajes de Telegram sin número ni boletín del COEN."""
+    known = sorted({n for a in alerts if (n := aviso_number(a))})
+    for a in alerts:
+        if _wants_number(a) and a["id"] not in borrowed and (n := find_number(reader, a, known)):
+            borrowed[a["id"]] = n
+
+
 # ---------------------------------------------------------------------------
 # Aplicar a los avisos de feed.json
 # ---------------------------------------------------------------------------
@@ -221,10 +269,15 @@ class Reader:
         self.maps: dict[tuple[int, int], tuple[list[dict], str]] = {}
         self.zones: dict[tuple[int, int, int], Optional[dict[str, int]]] = {}
         self.problems: list[str] = []
+        #: El GeoServer ya no respondió en esta corrida: no se le pide más (cada pedido esperaría su tiempo límite).
+        self.down = False
 
     def maps_for(self, num: int, year: int) -> tuple[list[dict], str]:
         if (num, year) not in self.maps:
-            self.maps[(num, year)] = read_maps(self.get, num, year)
+            if self.down:
+                return [], "omitido: el GeoServer del SENAMHI no respondió antes en esta corrida"
+            self.maps[(num, year)] = got = read_maps(self.get, num, year)
+            self.down = "no respondió" in got[1]
         return self.maps[(num, year)]
 
     def zones_for(self, num: int, year: int, k: int) -> Optional[dict[str, int]]:
@@ -293,6 +346,7 @@ def apply(alerts: list[dict], get: Get) -> dict:
     y próximos (los demás no se pintan). Devuelve un resumen: cuántos se leyeron, cuántos no y por qué."""
     reader = Reader(get)
     borrowed = borrow_numbers(alerts)
+    scan_numbers(alerts, reader, borrowed)
     results = [_apply_one(a, reader, borrowed) for a in alerts]
     unread = sorted({u for v in reader.maps.values() for m in v[0] for u in m["unread"]})
     return {"read": sum(1 for r in results if r is True), "skipped": sum(1 for r in results if r is False),
@@ -341,9 +395,25 @@ def _layer_levels(layer: list[dict]) -> dict[str, int]:
     return out
 
 
-def _bulletin_days(a: dict) -> set[str]:
-    v = a.get("valid") or {}
-    return {d.astimezone(LIMA).date().isoformat() for d in (_when(v.get("from")), _when(v.get("until"))) if d}
+def _bulletin_day(a: dict) -> Optional[str]:
+    """El día (en Lima) en que empieza la vigencia del boletín: el de la capa del SENAMHI del mismo aviso. La capa del
+    día siguiente es el aviso siguiente (el boletín que lo difunde es otro), aunque la vigencia de este llegue a ese día."""
+    d = _when((a.get("valid") or {}).get("from"))
+    return d.astimezone(LIMA).date().isoformat() if d else None
+
+
+def fill_bulletin_dates(alerts: list[dict]) -> int:
+    """Un boletín del COEN publicado dos veces («…-n252-16-12-2026-2/», con otro PDF adjunto) toma la vigencia de la otra
+    publicación con el mismo título. Devuelve cuántos la tomaron."""
+    by_title = {a.get("title"): a["valid"] for a in alerts
+                if a.get("source") == "news-indeci-coen-boletines" and (a.get("valid") or {}).get("from")}
+    done = 0
+    for a in alerts:
+        v = by_title.get(a.get("title")) if a.get("source") == "news-indeci-coen-boletines" else None
+        if v and not a.get("valid"):
+            a["valid"] = {**v, "basis": "vigencia de la otra publicación del mismo boletín del COEN"}
+            done += 1
+    return done
 
 
 def _layers_by_day(alerts: list[dict], feed: str) -> dict[str, list[dict]]:
@@ -364,8 +434,8 @@ def _wants_zones(a: dict, words: str) -> bool:
 def _give_zones(a: dict, by_day: dict[str, list[dict]]) -> bool:
     from .zonas import pack, top_rank
 
-    day = max((d for d in _bulletin_days(a) if d in by_day), default=None)
-    levels = _layer_levels(by_day[day]) if day else {}
+    day = _bulletin_day(a)
+    levels = _layer_levels(by_day[day]) if day in by_day else {}
     if not levels:
         return False
     st, v = a.get("levelStatus") or {}, a.get("valid") or {}
@@ -382,6 +452,7 @@ def short_term(alerts: list[dict]) -> int:
     del SENAMHI del mismo día: su mapa por zonas es una imagen en el PDF, y la capa es el mismo aviso. El boletín no
     toma un nivel único (pintaría de rojo lo que está en amarillo): toma ``zones`` y el mapa pinta cada departamento
     con el más alto de sus distritos. Devuelve cuántos boletines recibieron zonas."""
+    fill_bulletin_dates(alerts)
     done = 0
     for words, feed in SHORT_TERM:
         by_day = _layers_by_day(alerts, feed)
