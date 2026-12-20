@@ -2208,8 +2208,12 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     feed_now = started if fixtures is None else datetime.combine(today, datetime.min.time(), timezone.utc)
     feed = sourcefeed.build(official, b.series, weekly, meta, relay, news_items=news_items, now=feed_now,
                             feed_status=feed_status, avisos=levels)
+    # Nivel y zonas de los avisos del SENAMHI desde su GeoServer (IDESEP): responde desde fuera del Perú, a diferencia
+    # de la tabla de avisos y de la copia del INDECI (docs/niveles-de-aviso.md, «diciembre de 2026»).
+    zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log)
     # Un aviso sin nivel de una fuente que sí los asigna es un cambio de formato, no «sin nivel» (docs/niveles-de-aviso.md).
     sourcefeed.audit_feed_levels(feed, log, feed_now)
+    sourcefeed.audit_grey_map(feed, log)
     from . import freshness
     fresh = freshness.build(b.series, weekly, official, meta, feed, feed_status, today, feed_now, escenario=escenario)
     freshness.log_late(fresh, log)
@@ -2536,6 +2540,58 @@ def _rain_live(avisos: list, today: date) -> list:
     """Avisos de lluvias no cancelados, vigentes hoy y emitidos para empezar ayer o antes."""
     return [a for a in avisos if RAIN_TITLE_RE.search(a.title) and not a.cancelled and a.current is not False
             and a.start < today <= a.end]
+
+
+def _live_fetcher(fetcher, fixtures, offline: bool):
+    """El ``Fetcher`` de la corrida si sale a la red; ``None`` con fixtures o sin conexión."""
+    return fetcher if fixtures is None and not offline else None
+
+
+def _idesep_get(fetcher):
+    """``get(url) -> bytes | None`` sobre el ``Fetcher`` de la corrida (sin archivo: una respuesta vieja daría el nivel
+    de otro día)."""
+    from .fetch import FetchError
+
+    def get(url: str) -> Optional[bytes]:
+        try:
+            return fetcher.get([url], archive=False, accept=("json",)).body
+        except FetchError:
+            return None
+    return get
+
+
+def zone_levels(feed: dict, fetcher, log: EventLog) -> None:
+    """Nivel y zonas por distrito de los avisos meteorológicos del SENAMHI (``senamhi_idesep.apply``) y zonas de los
+    boletines de corto plazo del COEN (``senamhi_idesep.short_term``). Sin conexión (pruebas, fixtures) solo lo
+    segundo, que sale de las capas ya leídas."""
+    from . import senamhi_idesep as idesep
+
+    group = next((g for g in feed.get("groups") or [] if g.get("id") == "alertas"), None)
+    if not group:
+        return
+    items = group.get("items") or []
+    if fetcher is not None:
+        try:
+            res = idesep.apply(items, _idesep_get(fetcher))
+        except Exception as exc:  # noqa: BLE001 — sin zonas, los avisos quedan con lo que tenían
+            res = {"read": 0, "skipped": 0, "problems": [f"{type(exc).__name__}: {exc}"[:200]], "unread": []}
+        group["zonesFrom"] = {"source": "idesep", "read": res["read"], "skipped": res["skipped"]}
+        _log_idesep(res, log)
+    idesep.short_term(items)
+
+
+def _log_idesep(res: dict, log: EventLog) -> None:
+    """``idesep-unread``: avisos que citan su número y cuyos mapas no se pudieron leer o no coinciden con su vigencia;
+    ``idesep-level-vocab``: un nivel fuera de la escala (``Nivel 1`` a ``Nivel 4``)."""
+    if res["problems"] or res["skipped"]:
+        log.add("warning", "senamhi-idesep", "parse", "idesep-unread",
+                f"{res['skipped']} aviso(s) meteorológico(s) del SENAMHI sin mapas legibles en su GeoServer (IDESEP), "
+                f"{res['read']} leídos. " + "; ".join(res["problems"]) + ". Esos avisos quedan «Nivel pendiente» en el "
+                "mapa. Revisar la capa g_aviso:view_aviso (enso/senamhi_idesep.py, docs/niveles-de-aviso.md).")
+    if res["unread"]:
+        log.add("warning", "senamhi-idesep", "parse", "idesep-level-vocab",
+                f"Los mapas de avisos del SENAMHI traen niveles fuera de la escala «Nivel 1» a «Nivel 4»: "
+                f"{', '.join(res['unread'][:5])}. Esas zonas no se pintan: revisar enso/senamhi_idesep.py.")
 
 
 def rain_layer_vs_table(feed_status: Optional[list], levels, today: date, log: EventLog) -> None:

@@ -77,7 +77,13 @@ export const isOld = (doc, now = Date.now()) => {
 /** Parámetros del enlace (#/boletin?dep=20&confirmar=…). */
 const params = () => new URLSearchParams(location.hash.split('?')[1] || '');
 
-const chip = (s, small = false) => html`<span class="lvl lvl-${LV[s.rank]}${small ? ' lvl-s' : ''}">${s.rank === 3 ? raw(ICON.octagon) : s.rank > 0 ? raw(ICON.triangle) : ''}${s.label}</span>`;
+const chip = (s, small = false) => html`<span class="lvl lvl-${LV[s.rank]}${small ? ' lvl-s' : ''}">${s.rank === 3 ? raw(ICON.octagon) : s.rank > 0 ? raw(ICON.triangle) : ''}${s.label}</span>${s.rankLater ? html` <span class="lvl lvl-${LV[s.rankLater]} lvl-s lvl-up" title="Nivel más alto en los próximos días">luego ${s.labelLater}</span>` : ''}`;
+/** «, luego Rojo» si en los próximos días sube (el mapa lo raya encima del color de hoy). */
+const laterText = (s) => (s.rankLater ? `, luego ${s.labelLater}` : '');
+const tileText = (s, now) => `${s.name}: ${s.rank < 0 ? 'sin avisos' : `${s.label}${laterText(s)}, ${segWhen(s, now)}`}`;
+const upMark = (s) => (s.rankLater ? html` <i class="bol-up bol-up-${LV[s.rankLater]}" title="Luego ${s.labelLater}">↑</i>` : '');
+/** Rayas del nivel que viene sobre el color de hoy. */
+const upFill = (s) => (s.rankLater ? raw(` style="fill:url(#bol-up-${LV[s.rank]}-${LV[s.rankLater]})"`) : '');
 const lvChip = (rank, label) => html`<span class="lvl lvl-s lvl-${LV[rank]}">${label}</span>`;
 
 function counters(c, level) {
@@ -89,18 +95,20 @@ function counters(c, level) {
 
 function svgMap(geo, segs, sel, now) {
   const by = Object.fromEntries(segs.map((s) => [s.code, s]));
-  const label = (s) => `${s.name}: ${s.rank < 0 ? 'sin avisos' : `${s.label}, ${segWhen(s, now)}`}`;
+  const label = (s) => `${s.name}: ${s.rank < 0 ? 'sin avisos' : `${s.label}${laterText(s)}, ${segWhen(s, now)}`}`;
   const paths = geo.departments.map((d) => {
     const s = by[d.code];
     if (!s) return '';
     const soon = s.rank >= 0 && !s.now;
-    return html`<path class="bol-dep d-${LV[s.rank]}${soon ? ' soon' : ''}${segExpired(s, now) ? ' gone' : ''}${sel === d.code ? ' sel' : ''}" d="${d.d}" data-dep="${d.code}" tabindex="0" role="button" aria-pressed="${String(sel === d.code)}" aria-label="${label(s)}"><title>${label(s)}</title></path>`;
+    return html`<path class="bol-dep d-${LV[s.rank]}${soon ? ' soon' : ''}${segExpired(s, now) ? ' gone' : ''}${sel === d.code ? ' sel' : ''}" d="${d.d}"${upFill(s)} data-dep="${d.code}" tabindex="0" role="button" aria-pressed="${String(sel === d.code)}" aria-label="${label(s)}"><title>${label(s)}</title></path>`;
   });
   // Callao es muy chico para tocarlo en el mapa: un punto con su propio nombre y foco de teclado.
   const cal = geo.departments.find((d) => d.code === '07');
   const dot = cal && by['07'] ? html`<circle class="bol-dep bol-dot d-${LV[by['07'].rank]}${sel === '07' ? ' sel' : ''}" cx="${cal.label[0] - 4}" cy="${cal.label[1]}" r="7" data-dep="07" tabindex="0" role="button" aria-pressed="${String(sel === '07')}" aria-label="${label(by['07'])}"><title>${label(by['07'])}</title></circle>` : '';
   const labels = geo.departments.filter((d) => by[d.code]?.rank >= 2 && d.code !== '07').map((d) => html`<text class="bol-lbl" x="${d.label[0]}" y="${d.label[1]}" aria-hidden="true">${ABBR[d.code]}</text>`);
-  const defs = html`<defs>${['r3', 'r2', 'r1', 'un'].map((k) => html`<pattern id="bol-soon-${k}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="pt-bg"/><rect width="3.2" height="7" class="pt-${k}"/></pattern>`)}</defs>`;
+  const stripe = (id, bg, fg) => html`<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="pt-${bg}"/><rect width="3.2" height="7" class="pt-${fg}"/></pattern>`;
+  const up = [['un', 0], ['r1', 1], ['r2', 2]].flatMap(([bg, n]) => [1, 2, 3].filter((r) => r > n).map((r) => stripe(`bol-up-${bg}-r${r}`, bg, `r${r}`)));
+  const defs = html`<defs>${['r3', 'r2', 'r1', 'un'].map((k) => stripe(`bol-soon-${k}`, 'bg', k))}${up}</defs>`;
   return html`<svg class="bol-svg" viewBox="0 0 ${geo.width} ${geo.height}" role="group" aria-label="Mapa del Perú: cada departamento con el nivel más alto de sus avisos oficiales. Tóquelo para ver sus avisos" preserveAspectRatio="xMidYMid meet">${defs}${paths}${dot}${labels}</svg>`;
 }
 
@@ -111,7 +119,7 @@ function tileMap(segs, sel, now, small = false) {
     const s = by[code];
     if (!s) return '';
     const soon = s.rank >= 0 && !s.now;
-    return html`<button type="button" class="bol-tile d-${LV[s.rank]}${soon ? ' soon' : ''}${segExpired(s, now) ? ' gone' : ''}${sel === code ? ' sel' : ''}" style="grid-row:${r + 1};grid-column:${c + 1}" data-dep="${code}" data-r="${r}" data-c="${c}" tabindex="${code === focus ? '0' : '-1'}" aria-pressed="${String(sel === code)}" aria-label="${ABBR[code]}${soon ? ' próx.' : ''}, ${s.name}: ${s.rank < 0 ? 'sin avisos' : `${s.label}, ${segWhen(s, now)}`}"><span>${ABBR[code]}</span>${soon ? html` <i>próx.</i>` : ''}</button>`;
+    return html`<button type="button" class="bol-tile d-${LV[s.rank]}${soon ? ' soon' : ''}${segExpired(s, now) ? ' gone' : ''}${sel === code ? ' sel' : ''}" style="grid-row:${r + 1};grid-column:${c + 1}" data-dep="${code}" data-r="${r}" data-c="${c}" tabindex="${code === focus ? '0' : '-1'}" aria-pressed="${String(sel === code)}" aria-label="${ABBR[code]}${soon ? ' próx.' : ''}, ${tileText(s, now)}"><span>${ABBR[code]}</span>${soon ? html` <i>próx.</i>` : ''}${upMark(s)}</button>`;
   });
   return html`<div class="bol-tiles${small ? ' bol-tiles-s' : ''}" role="group" aria-label="Mosaico de departamentos del Perú, norte arriba y la costa a la izquierda. Use las flechas para moverse">${cells}</div>
     <p class="bol-compass small muted" aria-hidden="true">↑ norte · ← costa</p>`;
@@ -125,6 +133,7 @@ function legend(doc, now) {
   const gone = doc.segments.some((s) => segExpired(s, now));
   return html`<ul class="bol-legend">${(doc.legend || []).map((l) => html`<li><span class="sw sw-${LV[l.rank]}"></span><span>${l.text}</span></li>`)}
     <li><span class="sw sw-r2 sw-striped"></span><span>Rayado o «próx.»: ese nivel solo se espera (aviso próximo).</span></li>
+    ${doc.segments.some((s) => s.rankLater) ? html`<li><span class="sw sw-up"></span><span>Rayas sobre el color, «↑» o «luego …»: el color es el de hoy y en los próximos días sube a ese nivel.</span></li>` : ''}
     ${gone ? html`<li><span class="sw sw-r3 sw-gone"></span><span>Más claro: los avisos de ese nivel vencieron después del corte.</span></li>` : ''}</ul>`;
 }
 

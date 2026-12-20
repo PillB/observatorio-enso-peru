@@ -639,6 +639,10 @@ table.grd .chip { white-space: normal; }
 .amap-svg .amap-pt.k-cuerpo-de-agua .amap-reach { fill: none; stroke: var(--cool); stroke-width: 1.2; stroke-dasharray: 3 2; pointer-events: none; }
 /* Provincias expuestas de un aviso de corto plazo: más tenues que los distritos con quebradas, que van encima. */
 .amap-svg .amap-area.amap-prov { fill-opacity: 0.45; stroke-width: 0.8; }
+.amap-svg .amap-area.amap-zone { fill-opacity: 0.8; stroke-width: 0.35; }
+.amap-svg .amap-area.amap-zone.s-r1 { fill: var(--amap-r1); }
+.amap-svg .amap-area.amap-zone.s-r2 { fill: var(--amap-r2); }
+.amap-svg .amap-area.amap-zone.s-r3 { fill: var(--amap-r3); }
 .amap-svg .amap-pt:hover, .amap-svg .amap-area:hover { stroke: var(--focus); stroke-width: 2.4; }
 .amap-svg .amap-detail .dim { opacity: 0.3; }
 .amap-layers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
@@ -672,6 +676,13 @@ table.grd .chip { white-space: normal; }
 .amap-tip-f { margin: 6px 0 0; color: var(--fg-3); font-size: 0.76rem; }
 .amap-tip p { margin: 4px 0 0; }
 .amap-sel { font-size: 0.88rem; }
+.amap-zones { margin: 6px 0; }
+.amap-zones > p { margin: 4px 0; }
+.amap-tip .amap-zones li, .amap-sel .amap-zones li { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; padding: 3px 0; }
+.amap-zones details { border-top: 1px solid var(--line-2); padding: 4px 0; }
+.amap-zones summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.amap-zones .amap-zone-d { max-height: 14rem; overflow: auto; margin: 4px 0 0 14px; }
+.amap-h4 { font-size: 0.9rem; margin: 8px 0 4px; }
 .amap-side { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .amap-h3 { font-size: 0.95rem; margin: 0; }
 /* Etiqueta de nivel: color, icono y texto (nunca solo color) */
@@ -697,6 +708,8 @@ table.grd .chip { white-space: normal; }
 .sw-r1 { background: var(--amap-r1); } .sw-r2 { background: var(--amap-r2); } .sw-r3 { background: var(--amap-r3); }
 .sw-un { background: var(--amap-un); } .sw-rep { background: var(--amap-rep); } .sw-r0 { background: var(--ok); }
 .sw-striped { background: repeating-linear-gradient(45deg, var(--amap-r2) 0 3px, var(--amap-base) 3px 7px); }
+.sw-up { background: repeating-linear-gradient(45deg, var(--amap-r3) 0 3px, var(--amap-r2) 3px 7px); }
+.lvl-up { border-style: dashed; }
 .sw-soon { border-radius: 50%; width: 13px; height: 13px; border: 1.6px dashed var(--fg-2); background: transparent; }
 .sw-size { border-radius: 50%; width: 13px; height: 13px; background: var(--amap-un); box-shadow: 6px 0 0 -2px var(--amap-un); }
 .sw-badge { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 0.68rem; font-weight: 700; background: var(--bg-elev); border: 1.2px solid var(--fg-2); }

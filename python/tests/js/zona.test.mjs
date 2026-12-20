@@ -235,3 +235,36 @@ it('E22: Mi zona toma el ICEN de la publicación del día, el mismo de Resumen; 
   assert.deepEqual(lastIcen(null, ['2026-09', 4.5]), ['2026-09', 4.5]);
   assert.deepEqual(lastIcen({ period: '2026-08', value: null }, null), []);
 });
+
+it('un aviso por zonas toca solo los distritos de sus zonas vigentes y da el nivel de cada lugar', async () => {
+  const { levelHere, worstAlert } = await import('../../../public/assets/js/zona.js');
+  const NOW = Date.parse('2026-12-18T20:00:00Z');
+  // Aviso nivel 4 de la costa norte: rojo en Piura (200101), amarillo en Huancayo (120101); el texto nombra Lima.
+  const a = { severity: { rank: 3, label: 'Nivel 4' }, geo: { places: [{ code: '15' }] },
+    detail: { zones: [{ until: '2026-12-19T04:59:59Z', levels: { 3: ['200101'], 1: ['120101'] } }] } };
+  assert.ok(touches(a, '200101', NOW) && touches(a, '12', NOW) && touches(a, '1201', NOW));
+  assert.ok(!touches(a, '15', NOW), 'las zonas mandan sobre los lugares del texto');
+  assert.ok(!touches(a, '1202', NOW));
+  assert.deepEqual([levelHere(a, '12', NOW).rank, levelHere(a, '12', NOW).label], [1, 'Amarillo aquí']);
+  assert.equal(levelHere(a, '20', NOW).rank, 3);
+  // Pasado el día de las zonas, vuelve a los lugares del texto y al nivel del aviso.
+  const later = Date.parse('2026-12-19T12:00:00Z');
+  assert.ok(touches(a, '15', later) && !touches(a, '12', later));
+  assert.equal(levelHere(a, '15', later).label, 'Nivel 4');
+  // El peor aviso en Junín es el naranja propio, no el nivel 4 que solo es amarillo allí.
+  const b = { severity: { rank: 2, label: 'Naranja' }, geo: { places: [{ code: '12' }] } };
+  assert.equal(worstAlert([a, b], '12', NOW), b);
+  assert.equal(worstAlert([a, b], '20', NOW), a);
+});
+
+it('Mi zona dice el nivel de hoy y, si sube en los próximos días, «luego …»', async () => {
+  const { levelHere } = await import('../../../public/assets/js/zona.js');
+  const NOW = Date.parse('2026-12-18T20:00:00Z');
+  const a = { severity: { rank: 3, label: 'Nivel 4' }, detail: { zones: [
+    { from: '2026-12-18T05:00:00Z', until: '2026-12-19T04:59:59Z', levels: { 2: ['140101'] } },
+    { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['140101'], 1: ['200101'] } }] } };
+  assert.deepEqual([levelHere(a, '14', NOW).rank, levelHere(a, '14', NOW).label], [2, 'Naranja aquí, luego Rojo']);
+  assert.deepEqual([levelHere(a, '20', NOW).rank, levelHere(a, '20', NOW).label], [1, 'Amarillo próximo aquí']);
+  assert.equal(levelHere(a, '14', Date.parse('2026-12-19T05:00:00Z')).label, 'Rojo aquí');
+  assert.ok(touches(a, '20', NOW), 'un lugar que solo tiene zonas mañana sigue tocado: el aviso ya está vigente');
+});

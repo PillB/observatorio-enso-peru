@@ -154,6 +154,8 @@ def _feed_entries() -> list[Entry]:
         out.append(Entry(
             id=f"news-{f.id}", group=_slug(f.name.split("·")[0]) or host, name=f.name,
             institution=f.name.split("·")[0].strip(), url=f.url, expect=expect,
+            # La otra copia del mismo aviso (``news.Feed.alt``): los recolectores también la miden y la llevan.
+            alt_urls=list(f.alt), alt_expect=[expect for _ in f.alt],
             method=method, kind="feed", home=f"https://{host}/",
             hazards=list(f.covers) or (["enso"] if f.scope == "general" else []), interval_minutes=1440,
             parser=parser + (f" (adapter={f.adapter})" if f.adapter != "feed" else ""), department=f.department,

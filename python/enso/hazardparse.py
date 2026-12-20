@@ -669,9 +669,26 @@ def _river_title(t: str) -> str:
     return f"{m.group('a').lower()} {_proper(m.group('rio'))}, estación {_proper(m.group('est'))}"
 
 
+def _server_name(base_url: str) -> str:
+    """De qué servidor sale una capa de avisos del SENAMHI, para el resumen del aviso."""
+    return "el GeoServer del SENAMHI (IDESEP)" if "/geoserver/" in base_url else "el servidor GEOSINPAD del INDECI"
+
+
 def _layer_link(base_url: str, where: str) -> str:
+    """El enlace del aviso a su capa, filtrada como en la consulta. En ArcGIS, la consulta en HTML; en un GeoServer, el
+    mismo pedido WFS con el filtro CQL (los nombres de campo en minúsculas, como los publica el GeoServer)."""
     from urllib.parse import quote
 
+    if "/geoserver/" in base_url:
+        from urllib.parse import parse_qs, urlsplit
+
+        q = parse_qs(urlsplit(base_url).query)
+        layer = (q.get("typeName") or q.get("typename") or q.get("typeNames") or [""])[0]
+        cql = re.sub(r"\b([A-Z_]{3,})\b(?=\s*(?:=|IN\b))", lambda m: m.group(1).lower(), where)
+        cql = re.sub(r"DATE '(\d{4}-\d{2}-\d{2})'", r"'\1'", cql)
+        root = base_url.split("?")[0]
+        return (f"{root}?service=WFS&version=1.0.0&request=GetFeature&typeName={quote(layer)}"
+                f"&outputFormat=application/json&cql_filter={quote(cql)}")
     layer = base_url.split("/query")[0].rstrip("/")
     return f"{layer}/query?where={quote(where)}&outFields=*&returnGeometry=false&f=html"
 
@@ -780,18 +797,85 @@ def _arcgis_off_peru(feats: list, rows: list[dict]) -> str:
             f"lat {lat:g}, lon {lon:g}): ¿otra proyección (falta outSR=4326) o latitud y longitud intercambiadas?")
 
 
-def _arcgis_features(body: bytes) -> list:
-    """La lista ``features`` de una respuesta de ArcGIS; ``FeedError`` si no es JSON, es un error o no la trae."""
+#: Campos de las capas de avisos del GeoServer del SENAMHI (IDESEP, WFS) con el nombre que tienen las mismas capas en
+#: GEOSINPAD del INDECI (ArcGIS), que es lo que lee ``parse_arcgis``. Los dos servidores publican el mismo aviso del
+#: SENAMHI: IDESEP es el del SENAMHI y responde desde fuera del Perú; GEOSINPAD es la copia del INDECI (sin respuesta
+#: desde Actions ni n8n desde el 17-12-2026, incidencias #189 y #196–#199). Una capa que trae un campo con otro nombre
+#: no se lee a medias: ``parse_arcgis`` no encuentra los campos de un aviso conocido y falla (``FeedError``).
+_WFS_FIELDS = {
+    "nivel": "NIVEL", "fecha": "FECHA", "nombdep": "NOMBDEP", "nombprov": "NOMBPROV", "nombdist": "NOMBDIST",
+    "descripcion": "DESCRIPCIO", "descripcio": "DESCRIPCIO", "recomendacion": "RECOMENDAC", "recomendac": "RECOMENDAC",
+    # Avisos hidrológicos (g_dbphisis:aviso_hidro_pub): una estación por fila.
+    "num_aviso": "NUM_AVISO", "id_aviso": "ID_AVISO", "nom_estacion": "NOM_ESTACI", "latitud": "LATITUD",
+    "longitud": "LONGITUD", "fecha_hora": "FECHA_HORA", "color_text": "COLOR_TEXT", "titulo": "TITULO",
+    "peligro_nivel": "PELIGRO_NI", "recomendacion_nivel": "RECOMENDAC", "nom_departamento": "NOMBDEP",
+    "nom_provincia": "NOMBPROV", "nom_distrito": "NOMBDIST", "cod_cuenca": "COD_CUENCA", "nom_cuenca": "NOM_CUENCA",
+}
+_WFS_DAY_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:Z|[+-]\d{2}:?\d{2})?$")
+
+
+def _wfs_day_ms(v) -> Optional[int]:
+    """«2026-12-18Z» (un ``xsd:date`` de GeoServer) → el día a las 00:00 UTC en milisegundos, como las fechas de
+    GEOSINPAD (``_day_ms`` las lee como el día local). «2026-12-18T11:00:00Z» (``xsd:dateTime``) → el día en Lima."""
+    s = str(v or "").strip()
+    m = _WFS_DAY_RE.match(s)
     try:
-        data = json.loads(body.decode("utf-8-sig"))
+        if m:
+            d = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), tzinfo=timezone.utc)
+        else:
+            t = datetime.fromisoformat(s.replace("Z", "+00:00"))
+            loc = (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).astimezone(LIMA)
+            d = datetime(loc.year, loc.month, loc.day, tzinfo=timezone.utc)
+    except ValueError:
+        return None
+    return int(d.timestamp() * 1000)
+
+
+def _wfs_row(props: dict) -> dict:
+    """Una fila de la capa WFS con los nombres y las fechas de GEOSINPAD; los campos que no tienen par quedan tal cual."""
+    out = {}
+    for k, v in props.items():
+        name = _WFS_FIELDS.get(str(k).lower(), str(k))
+        if name in ("FECHA", "FECHA_HORA") and isinstance(v, str):
+            ms = _wfs_day_ms(v)
+            if ms is None:
+                out[name] = v  # ilegible: ``parse_arcgis`` lo trata como una fecha que falta
+                continue
+            name, v = "FECHA", ms
+        out[name] = v
+    return out
+
+
+def is_wfs(data) -> bool:
+    """Una respuesta GeoJSON de un GeoServer (WFS): trae ``totalFeatures`` o ``numberMatched``, que ArcGIS no da."""
+    return isinstance(data, dict) and data.get("type") == "FeatureCollection" and \
+        ("totalFeatures" in data or "numberMatched" in data)
+
+
+def _json_body(body: bytes):
+    """El JSON de la respuesta; ``FeedError`` si no lo es (con el mensaje del GeoServer si respondió su XML de error)."""
+    try:
+        return json.loads(body.decode("utf-8-sig"))
     except (UnicodeDecodeError, ValueError) as exc:
+        head = body[:300].decode("utf-8", "replace")
+        if "ServiceException" in head:
+            raise FeedError(f"el GeoServer respondió un error: {clean_text(head, 200)}") from exc
         raise FeedError(f"JSON inválido: {exc}") from exc
+
+
+def _arcgis_features(body: bytes) -> list:
+    """La lista ``features`` de una respuesta de ArcGIS o de un GeoServer (WFS en GeoJSON, con los campos traducidos a
+    los de GEOSINPAD); ``FeedError`` si no es JSON, es un error o no la trae. Un GeoServer que no encuentra la capa
+    responde un XML ``ServiceExceptionReport``: no es JSON y falla igual."""
+    data = _json_body(body)
     if isinstance(data, dict) and data.get("error"):
         err = data["error"]
         raise FeedError(f"ArcGIS respondió con un error: {err.get('code', '')} {err.get('message', '')}".strip())
     feats = (data or {}).get("features") if isinstance(data, dict) else None
     if not isinstance(feats, list):
         raise FeedError("respuesta de ArcGIS sin lista de elementos")
+    if is_wfs(data):
+        feats = [{**f, "properties": _wfs_row((f or {}).get("properties") or {})} for f in feats]
     return feats
 
 
@@ -967,7 +1051,7 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
                                               + (f" AND FECHA=DATE '{when.date().isoformat()}'" if when else "")),
                           "published": _iso(when) if when else None,
                           "summary": clean_text(f"Zonas con aviso de precipitaciones de {shown.lower()} para las próximas "
-                                                "24 horas, según la capa del SENAMHI en el servidor GEOSINPAD del INDECI. "
+                                                f"24 horas, según la capa del SENAMHI en {_server_name(base_url)}. "
                                                 + (f"Departamentos, de mayor a menor área: {', '.join(deps)}." if deps else ""), 600),
                           "categories": ["lluvias", shown], "ubigeo": codes,
                           "geo": [", ".join(f"departamento de {d}" for d in deps)] if deps else [],

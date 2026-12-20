@@ -286,3 +286,124 @@ it('un nivel leído por aproximación se marca «≈» y dice qué escribió la 
   assert.match(out, /title="SENAMHI · lectura aproximada: la fuente escribió «amarrillo»">.*Rojo ≈</);
   assert.doesNotMatch(String(itemBadges(RATED, NOW)), /≈/);
 });
+
+it('un aviso por zonas pinta cada departamento con el nivel más alto de sus distritos y lo desglosa', async () => {
+  const { depState, rankIn, nivelKey, zoneBreakdown, mergedZones } = await import('../../../public/assets/js/alertmap.js');
+  const { zoneLevels, byUnit, rankAt, breakdown } = await import('../../../public/assets/js/lib/zones.js');
+  const NOW = Date.parse('2026-12-18T20:00:00Z');
+  const zones = [{ until: '2026-12-19T04:59:59Z', levels: { 3: ['200101'], 2: ['120601'], 1: ['120101', '120102', '050401'] } },
+    { until: '2026-12-20T04:59:59Z', levels: { 1: ['200101', '1201', '120601'], 7: ['150101'] } }];
+  const it_ = { ...AVISO, id: 'z', title: 'Aviso N° 522', valid: { from: '2026-12-18T05:00:00Z', until: '2026-12-20T04:59:59Z' },
+    severity: { rank: 3, label: 'Nivel 4', scaleLabel: 'SENAMHI' }, geo: { places: [{ code: '15', confidence: 1 }] }, detail: { zones } };
+  const lv = zoneLevels(it_, NOW);
+  assert.deepEqual([...lv].sort(), [['050401', 1], ['120101', 1], ['120102', 1], ['120601', 2], ['200101', 3]]);
+  assert.deepEqual([...byUnit(lv, 2)].sort(), [['05', 1], ['12', 2], ['20', 3]]);
+  assert.equal(rankAt(lv, '1201'), 1);
+  assert.equal(rankAt(lv, '15'), 0);
+  // Al día siguiente el rojo ya pasó: Piura baja a amarillo.
+  assert.equal(rankAt(zoneLevels(it_, Date.parse('2026-12-19T12:00:00Z')), '20'), 1);
+
+  const { alerts } = prepare({ groups: [{ id: 'alertas', items: [it_] }] }, NOW);
+  const [a] = alerts;
+  assert.deepEqual(a.deps, ['05', '12', '20'], 'las zonas mandan sobre los lugares del texto (Lima)');
+  assert.deepEqual(['05', '12', '20'].map((d) => depState([a], d).cls), ['r1', 'r2', 'r3']);
+  assert.equal(depState([a]).cls, 'r3');           // sin lugar: el nivel del aviso
+  assert.equal(rankIn(a, '120101'), 1);
+  // Sin nivel propio (boletín de varios niveles) filtra por su zona más alta y se pinta por zonas, no gris.
+  const multi = { ...a, sev: null, status: { code: 'multinivel', label: 'Varios niveles' } };
+  assert.equal(nivelKey(multi), '3');
+  assert.equal(depState([multi], '12').cls, 'r2');
+  assert.equal(nivelKey({ ...multi, zones: new Map() }), 'sin');
+
+  const rows = breakdown(mergedZones([a]), '12');
+  assert.deepEqual(rows.map((p) => [p.code, p.rank, p.districts.map((d) => d.code)]), [['1206', 2, ['120601']], ['1201', 1, ['120101', '120102']]]);
+  const hover = String(zoneBreakdown([a], '12'));
+  assert.match(hover, /lvl-r2[^>]*>Naranja<\/span> ubigeo 1206 <span class="muted small">1 distrito: 1 naranja/);
+  assert.doesNotMatch(hover, /<details>/);
+  const open = String(zoneBreakdown([a], '12', { open: true }));
+  assert.equal((open.match(/<details>/g) || []).length, 2);
+  assert.match(open, /5 % de su superficie/);
+  assert.equal(String(zoneBreakdown([a], '15')), '');
+  assert.equal(String(zoneBreakdown([{ ...a, phase: 'vencida' }], '12')), '', 'lo vencido no se desglosa');
+  // Un aviso vencido (o cancelado) no pinta por zonas aunque sus zonas digan otra cosa: vuelve a sus lugares.
+  const [gone] = prepare({ groups: [{ id: 'alertas', items: [{ ...it_, aviso: { num: 522, cancelled: true } }] }] }, NOW).alerts;
+  assert.equal(gone.zones.size, 0);
+  assert.deepEqual(gone.deps, ['15']);
+});
+
+it('un distrito con quebradas amarillas dentro de una zona roja se dibuja rojo', async () => {
+  const { detailMarkup } = await import('../../../public/assets/js/alertmap.js');
+  const NOW = Date.parse('2026-12-18T20:00:00Z');
+  const valid = { from: '2026-12-18T05:00:00Z', until: '2026-12-20T04:59:59Z' };
+  const q = { ...AVISO, id: 'q', title: 'Quebradas', valid, severity: { rank: 1, label: 'Nivel 2' }, detail: { areas: [{ code: '240105', n: 3 }] } };
+  const z = { ...AVISO, id: 'z', title: 'Lluvias', valid, severity: { rank: 3, label: 'Nivel 4' }, detail: { zones: [{ until: valid.until, levels: { 3: ['240105'] } }] } };
+  const { alerts } = prepare({ groups: [{ id: 'alertas', items: [q, z] }] }, NOW);
+  const geo = { lonLat: { lon0: -82, lat1: 0, cos: 1, k: 1 } };
+  const out = detailMarkup(geo, alerts, { dep: '24' }, { districts: { 240105: { d: 'M0 0Z' } } });
+  assert.equal((out.match(/class="amap-area/g) || []).length, 1, 'un solo trazo por distrito');
+  assert.match(out, /amap-area s-r3/);
+  assert.match(out, /Rojo · Lluvias/);
+});
+
+it('el color es el nivel de hoy y las rayas el nivel más alto que viene (Lambayeque naranja hoy, rojo mañana)', async () => {
+  const { depState, fillOf, DEFS, zoneBreakdown, rankNow, rankLater } = await import('../../../public/assets/js/alertmap.js');
+  const { zoneSplit } = await import('../../../public/assets/js/lib/zones.js');
+  // Lima 18-12: el día 18 empezó a las 05:00 UTC y el 19 empieza a las 05:00 UTC del 19.
+  const d18 = { from: '2026-12-18T05:00:00Z', until: '2026-12-19T04:59:59Z' };
+  const d19 = { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z' };
+  const zones = [{ ...d18, levels: { 2: ['140101'], 1: ['140201'] } }, { ...d19, levels: { 3: ['140101'], 1: ['200101'] } }];
+  const item = { ...AVISO, id: 'l', title: 'Aviso N° 526', valid: { from: d18.from, until: d19.until }, severity: { rank: 3, label: 'Nivel 4' }, detail: { zones } };
+  const at = (now) => prepare({ groups: [{ id: 'alertas', items: [item] }] }, Date.parse(now)).alerts[0];
+
+  // Un segundo antes de la medianoche de Lima: aún es el día 18.
+  const night = at('2026-12-19T04:59:58Z');
+  assert.deepEqual([...zoneSplit(item, Date.parse('2026-12-19T04:59:58Z')).later].sort(), [['140101', 3], ['200101', 1]]);
+  assert.deepEqual(depState([night], '14'), { cls: 'r2', rank: 2, soon: false, later: 3 });
+  assert.equal(fillOf(depState([night], '14')), 'url(#amap-up-r2-r3)');
+  assert.deepEqual([rankNow(night, '1401'), rankLater(night, '1401')], [2, 3]);
+  // Piura: nada hoy, amarillo mañana: rayas sobre gris, como lo solo próximo.
+  assert.deepEqual(depState([night], '20'), { cls: 'r1', rank: 1, soon: true, later: 0 });
+  assert.equal(fillOf(depState([night], '20')), 'url(#amap-soon-r1)');
+  // Mañana sube a la par que lo dicho: ya es rojo, sin rayas.
+  const day19 = at('2026-12-19T05:00:00Z');
+  assert.deepEqual(depState([day19], '14'), { cls: 'r3', rank: 3, soon: false, later: 0 });
+  assert.equal(fillOf(depState([day19], '14')), '');
+  // Un nivel que baja no se raya: rojo hoy, amarillo mañana sigue rojo liso.
+  const down = { ...item, detail: { zones: [{ ...d18, levels: { 3: ['140101'] } }, { ...d19, levels: { 1: ['140101'] } }] } };
+  const [dn] = prepare({ groups: [{ id: 'alertas', items: [down] }] }, Date.parse('2026-12-18T20:00:00Z')).alerts;
+  assert.deepEqual(depState([dn], '14'), { cls: 'r3', rank: 3, soon: false, later: 0 });
+
+  // El desglose: la provincia naranja hoy, «luego Rojo»; el distrito de Ferreñafe solo amarillo.
+  const hover = String(zoneBreakdown([night], '14'));
+  assert.match(hover, /lvl-r2[^>]*>Naranja<\/span> <span class="lvl lvl-r3 lvl-s lvl-up"[^>]*>luego Rojo<\/span> ubigeo 1401/);
+  assert.doesNotMatch(hover.split('ubigeo 1401')[1], /luego/);
+  assert.match(hover, /ubigeo 1401 <span class="muted small">1 distrito: 1 naranja<\/span>/, 'la cuenta es la de hoy, como el chip');
+  const piura = String(zoneBreakdown([night], '20'));
+  assert.match(piura, /lvl-r1 lvl-s lvl-up[^>]*>Amarillo próximo<\/span> ubigeo 2001/);
+
+  // Todo relleno que puede salir existe en las definiciones del mapa.
+  const defs = String(DEFS);
+  for (const cls of ['un', 'r1', 'r2']) {
+    for (const later of [1, 2, 3]) {
+      const n = cls === 'un' ? 0 : Number(cls[1]);
+      if (later <= n) continue;
+      const id = fillOf({ cls, rank: n, soon: false, later }).slice(5, -1);
+      assert.ok(defs.includes(`id="${id}"`), id);
+    }
+  }
+});
+
+it('un aviso sin nivel vigente hoy con uno rojo próximo: gris con rayas rojas; un aviso amarillo con uno rojo próximo: amarillo con rayas', () => {
+  const NOW_ = Date.parse('2026-10-21T20:40:00Z');
+  const now = { ...AVISO, id: 'n', title: 'Ahora', geo: { places: [{ code: '14', confidence: 1 }] } };
+  const soon = { ...now, id: 's', title: 'Mañana', valid: { from: '2026-10-22T05:00:00Z', until: '2026-10-23T04:59:00Z' }, severity: { rank: 3, label: 'Nivel 4' } };
+  return import('../../../public/assets/js/alertmap.js').then(({ depState, fillOf }) => {
+    const st = (items) => depState(prepare({ groups: [{ id: 'alertas', items }] }, NOW_).alerts, '14');
+    assert.deepEqual(st([now, soon]), { cls: 'un', rank: 0, soon: false, later: 3 });
+    assert.equal(fillOf(st([now, soon])), 'url(#amap-up-un-r3)');
+    const yellow = { ...now, severity: { rank: 1, label: 'Nivel 2' } };
+    assert.deepEqual(st([yellow, soon]), { cls: 'r1', rank: 1, soon: false, later: 3 });
+    assert.deepEqual(st([soon]), { cls: 'r3', rank: 3, soon: true, later: 0 });
+    assert.deepEqual(st([now]), { cls: 'un', rank: 0, soon: false, later: 0 });
+  });
+});
