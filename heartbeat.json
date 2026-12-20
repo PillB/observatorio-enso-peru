@@ -1,6 +1,6 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-19T02:02:14+00:00",
+ "at": "2026-12-20T02:01:50+00:00",
  "result": "ok",
  "reachable": "61/68",
  "summary": {
@@ -82,8 +82,7 @@
   "dns": 5,
   "empty": 1,
   "http-403": 2,
-  "ok": 3,
-  "timeout": 1
- },
- "carried": 6
+  "http-5xx": 1,
+  "ok": 3
+ }
 }
