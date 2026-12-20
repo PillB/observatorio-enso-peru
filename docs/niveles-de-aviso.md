@@ -61,6 +61,13 @@ roja); dejarlos grises escondía el aviso. La regla, la de Meteoalarm y de los a
 - **Por día**: cada mapa diario guarda su inicio y fin; un día terminado deja de pintar (un aviso rojo solo el
   primer día es amarillo desde el segundo).
 - Las zonas mandan sobre los lugares del texto: «la sierra centro» del titular no pinta Lima si el mapa no la cubre.
+- **Hoy, con rayas de lo que viene** (desde el 19-12-2026): el color es el nivel de los días ya empezados (hora de
+  Lima: el día del SENAMHI va de 00:00 a 23:59). Si un día siguiente del aviso, o un aviso próximo, trae un nivel más
+  alto, el lugar lleva rayas de ese nivel sobre su color (Lambayeque naranja el 18 y rojo el 19: naranja con rayas
+  rojas el 18, rojo liso el 19). Si hoy no hay nada, rayas sobre gris («próximo»), como antes. Un nivel que baja no se
+  raya. Antes se pintaba el más alto de todos los días que quedaban, y Lambayeque se veía rojo un día antes de lo que
+  dice el SENAMHI. El desglose dice «Naranja · luego Rojo»; Mi zona, «Naranja aquí, luego Rojo»; el boletín, «luego
+  Rojo» y «↑» en el mosaico del correo (`zonas.split_levels` en Python y `zoneSplit` en `lib/zones.js`).
 
 En el sitio, el departamento lleva ese color; al pasar el cursor se ven sus provincias con su nivel y cuántos
 distritos hay de cada color; al elegirlo, cada provincia se abre en sus distritos y el mapa dibuja los distritos con

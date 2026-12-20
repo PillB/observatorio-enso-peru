@@ -21,7 +21,7 @@ from enso import news as N
 from enso import senamhi_idesep as S
 from enso import sourcefeed
 from enso import zonas as Z
-from enso.boletin import events, segments
+from enso.boletin import email_text, events, segments, tile_map
 
 IDESEP = FIX.parent / "idesep"
 UBIGEO = json.loads((ROOT / "enso" / "data" / "ubigeo.json").read_text(encoding="utf-8"))
@@ -311,6 +311,52 @@ def _check_segments(evs: list[dict]) -> None:
     assert rows["20"]["rank"] == 3 and rows["12"]["rank"] == 1 and rows["15"]["rank"] == -1
     assert rows["12"]["places"] == ["Huancayo", "Concepción"]
     assert rows["20"]["places"] == ["Piura"]
+
+
+def _two_day_aviso() -> dict:
+    """Aviso N° 526 como el del 18-12-2026: Lambayeque (Chiclayo) naranja el 18 y rojo el 19; Piura solo el 19."""
+    return {"id": "l", "kind": "pronostico", "institution": "SENAMHI", "hazards": ["lluvias"], "date": "2026-12-17T03:00:00Z",
+            "title": "Aviso meteorológico N° 526 del SENAMHI: lluvias en la costa norte",
+            "valid": {"from": "2026-12-18T05:00:00Z", "until": "2026-12-20T04:59:59Z"}, "severity": {"rank": 3, "label": "Nivel 4"},
+            "detail": {"zones": [
+                {"from": "2026-12-18T05:00:00Z", "until": "2026-12-19T04:59:59Z", "levels": {"2": ["140101"], "1": ["140201"]}},
+                {"from": "2026-12-19T05:00:00Z", "until": "2026-12-20T04:59:59Z", "levels": {"3": ["140101"], "1": ["200101"]}}]}}
+
+
+def test_bulletin_paints_todays_level_and_carries_a_higher_one_coming_later():
+    feed = {"groups": [{"id": "alertas", "items": [_two_day_aviso()]}]}
+    # Un segundo antes de la medianoche de Lima del 18 al 19: aún es el 18.
+    rows = {r["code"]: r for r in segments(events(feed, datetime(2026, 12, 19, 4, 59, 58, tzinfo=timezone.utc))[0], [], None)}
+    lam, piu = rows["14"], rows["20"]
+    assert (lam["rank"], lam["now"], lam["rankLater"], lam["labelLater"]) == (2, True, 3, "Rojo")
+    assert lam["places"] == ["Chiclayo"]  # la provincia naranja hoy; Ferreñafe solo es amarilla
+    # Piura: nada hoy, amarillo mañana: próximo, desde el inicio de su día en las zonas (no el del aviso, ya vigente).
+    assert (piu["rank"], piu["now"], piu["rankLater"], piu["since"]) == (1, False, 0, "2026-12-19T05:00:00+00:00")
+    # Al empezar el 19 Lambayeque ya es rojo, sin «luego».
+    rows = {r["code"]: r for r in segments(events(feed, datetime(2026, 12, 19, 5, tzinfo=timezone.utc))[0], [], None)}
+    assert (rows["14"]["rank"], rows["14"]["now"], rows["14"]["rankLater"]) == (3, True, 0)
+    assert (rows["20"]["rank"], rows["20"]["now"]) == (1, True)
+
+
+
+def test_bulletin_email_says_luego_and_marks_the_tile():
+    feed = {"groups": [{"id": "alertas", "items": [_two_day_aviso()]}]}
+    segs = segments(events(feed, datetime(2026, 12, 18, 20, tzinfo=timezone.utc))[0], [], None)
+    for i, r in enumerate(segs, 1):
+        r["position"] = i
+    tiles = tile_map(segs)
+    assert 'title="Lambayeque: Naranja, luego Rojo"' in tiles and "&uarr;" in tiles
+    doc = {"edition": 1, "cutoff": "2026-12-18T20:00:00Z", "headline": [], "segments": segs}
+    assert "Lambayeque — Naranja, luego Rojo —" in email_text(doc, "https://x.pe")
+
+
+def test_split_levels_parts_started_and_coming_days_and_a_zone_without_start_is_today():
+    it = _two_day_aviso()
+    today, later = Z.split_levels(it, datetime(2026, 12, 18, 20, tzinfo=timezone.utc))
+    assert today == {"140101": 2, "140201": 1} and later == {"140101": 3, "200101": 1}
+    assert Z.later_starts(it, datetime(2026, 12, 18, 20, tzinfo=timezone.utc)) == {"14": "2026-12-19T05:00:00Z", "20": "2026-12-19T05:00:00Z"}
+    it["detail"]["zones"][1].pop("from")
+    assert Z.split_levels(it, datetime(2026, 12, 18, 20, tzinfo=timezone.utc))[1] == {}
 
 
 def test_a_later_map_that_does_not_answer_invalidates_the_aviso():

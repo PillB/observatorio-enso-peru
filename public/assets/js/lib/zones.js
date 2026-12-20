@@ -14,13 +14,26 @@ function zoneRanks(levels) {
     .flatMap(([key, codes]) => codes.filter(isDistrict).map((c) => [c, Number(key)]));
 }
 
+/** Sube en ``m`` cada distrito de los niveles de un día al nivel más alto visto. */
+function addRanks(m, levels) {
+  for (const [c, rank] of zoneRanks(levels)) if ((m.get(c) || 0) < rank) m.set(c, rank);
+}
+
 /** Map(distrito → nivel 1 a 3) de las zonas de un aviso que aún no terminan a la hora ``now``. */
 export function zoneLevels(it, now = Date.now()) {
   const out = new Map();
-  for (const z of it?.detail?.zones || []) {
-    if (!live(z, now)) continue;
-    for (const [c, rank] of zoneRanks(z.levels)) if ((out.get(c) || 0) < rank) out.set(c, rank);
-  }
+  for (const z of it?.detail?.zones || []) if (live(z, now)) addRanks(out, z.levels);
+  return out;
+}
+
+const started = (z, now) => !z.from || !(Date.parse(z.from) > now);
+
+/** Las zonas de un aviso partidas en lo de hoy y lo que viene: ``now`` es Map(distrito → nivel) de los días ya
+ * empezados (el de hoy), ``later`` el de los días que aún no empiezan. Un distrito naranja hoy y rojo mañana se pinta
+ * naranja con rayas rojas (docs/niveles-de-aviso.md). Una zona sin fecha de inicio cuenta como de hoy. */
+export function zoneSplit(it, now = Date.now()) {
+  const out = { now: new Map(), later: new Map() };
+  for (const z of it?.detail?.zones || []) if (live(z, now)) addRanks(started(z, now) ? out.now : out.later, z.levels);
   return out;
 }
 

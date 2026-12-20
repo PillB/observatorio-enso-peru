@@ -39,7 +39,7 @@ from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any, Optional
 
-from .zonas import active_levels, by_unit
+from .zonas import active_levels, by_unit, later_starts, split_levels
 
 SCHEMA = "enso-boletin/1"
 SITE = "https://enso-peru.pages.dev/"
@@ -196,14 +196,39 @@ def rank_in(ev: dict, dep: str) -> int:
     return ranks.get(dep, 0) if ranks else ev["rank"]
 
 
+def rank_now_in(ev: dict, dep: str) -> int:
+    """El nivel de hoy de un aviso en un departamento: el de sus zonas de los días ya empezados, o el del aviso si ya
+    está vigente (uno próximo no tiene nivel hoy)."""
+    if ev.get("depRanks"):
+        return (ev.get("depRanksNow") or {}).get(dep, 0)
+    return 0 if ev["phase"] == "proxima" else ev["rank"]
+
+
+def rank_later_in(ev: dict, dep: str) -> int:
+    """El nivel más alto que viene: el de sus zonas de los días que aún no empiezan, o el de un aviso próximo."""
+    if ev.get("depRanks"):
+        return (ev.get("depRanksLater") or {}).get(dep, 0)
+    return ev["rank"] if ev["phase"] == "proxima" else 0
+
+
+def zone_fields(it: dict, now) -> dict:
+    """Los campos de zonas de un aviso para el boletín: nivel por departamento y provincia (todos sus días que no
+    terminaron, y solo hoy), el que viene por departamento y cuándo empieza en cada uno. ``_levels``: los distritos."""
+    zl = active_levels(it, now)
+    today, later = split_levels(it, now)
+    return {"_levels": zl, "depRanks": by_unit(zl, 2), "zoneProvinces": zone_provinces(zl),
+            "depRanksNow": by_unit(today, 2), "depRanksLater": by_unit(later, 2), "zoneProvincesNow": zone_provinces(today),
+            "zoneStarts": {d: iso(t) for d, t in later_starts(it, now).items()}}
+
+
 def _zone_deps(levels: dict[str, int], deps: list[str]) -> list[str]:
     """Los departamentos de un aviso: los de sus zonas si es por zonas (docs/niveles-de-aviso.md: cada uno con el nivel
     más alto de sus distritos), si no los de su texto."""
     return sorted(by_unit(levels, 2)) if levels else deps
 
 
-def _where(ev: dict, dep: str, rank: int) -> list[str]:
-    return top_provinces(ev, dep, rank) or ev["places"]
+def _where(ev: dict, dep: str, rank: int, key: str = "zoneProvinces") -> list[str]:
+    return top_provinces(ev, dep, rank, key) or ev["places"]
 
 
 def zone_provinces(levels: dict[str, int]) -> dict[str, int]:
@@ -211,19 +236,26 @@ def zone_provinces(levels: dict[str, int]) -> dict[str, int]:
     return by_unit(levels, 4)
 
 
+def _merge(a: Optional[dict], b: Optional[dict], pick) -> dict:
+    """Une dos dicts por clave: ``pick`` (max o min) de los valores que haya."""
+    a, b = a or {}, b or {}
+    return {c: pick(x for x in (a.get(c), b.get(c)) if x is not None) for c in {*a, *b}}
+
+
 def merge_zone_ranks(main: dict, other: dict) -> None:
     """El mismo aviso por dos fuentes (el SENAMHI y el COEN): las zonas de la que las tenga, el más alto por unidad."""
-    for k in ("depRanks", "zoneProvinces"):
-        a, b = main.get(k) or {}, other.get(k) or {}
-        main[k] = {c: max(a.get(c, 0), b.get(c, 0)) for c in {*a, *b}}
+    for k in ("depRanks", "zoneProvinces", "depRanksNow", "depRanksLater", "zoneProvincesNow"):
+        main[k] = _merge(main.get(k), other.get(k), max)
+    main["zoneStarts"] = _merge(main.get("zoneStarts"), other.get("zoneStarts"), min)
     if main["depRanks"]:
         main["deps"] = sorted(main["depRanks"])
 
 
-def top_provinces(ev: dict, dep: str, rank: int) -> list[str]:
-    """Las provincias de un departamento donde el aviso alcanza su nivel más alto allí (para «dónde» del boletín)."""
+def top_provinces(ev: dict, dep: str, rank: int, key: str = "zoneProvinces") -> list[str]:
+    """Las provincias de un departamento donde el aviso alcanza su nivel más alto allí (para «dónde» del boletín);
+    ``key`` ``zoneProvincesNow``: solo las zonas de hoy."""
     names = province_names()
-    return [names.get(p, p) for p, r in sorted((ev.get("zoneProvinces") or {}).items())
+    return [names.get(p, p) for p, r in sorted((ev.get(key) or {}).items())
             if p.startswith(dep) and r == rank][:6]
 
 
@@ -370,8 +402,8 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             continue
         av = it.get("aviso") or {}
         key = f"senamhi-aviso-{av.get('year')}-{av.get('num')}" if av.get("num") else str(it.get("id"))
-        zl = active_levels(it, now)
-        deps = _zone_deps(zl, deps)
+        zf = zone_fields(it, now)
+        deps = _zone_deps(zf.pop("_levels"), deps)
         sev = it.get("severity") or {}
         ev = {
             "key": key, "id": it.get("id"), "institution": it.get("institution"), "issuer": issuer_of(it), "alsoBy": [],
@@ -382,7 +414,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             "kind": it.get("kind"), "phase": ph, "from": iso((it.get("valid") or {}).get("from")),
             "until": iso((it.get("valid") or {}).get("until")), "date": iso(it.get("date")), "deps": deps,
             "places": fine[:8], "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
-            "depRanks": by_unit(zl, 2), "zoneProvinces": zone_provinces(zl),
+            **zf,
         }
         old = merged.get(key)
         if old is None:
@@ -427,19 +459,55 @@ def scenario_by_dep(esc: Optional[dict]) -> dict[str, dict]:
     return out
 
 
+def _dep_level(mine: list[dict], code: str) -> tuple[int, list[dict], bool, int]:
+    """(nivel, avisos de ese nivel, si es de hoy, nivel más alto que viene si es mayor) de un departamento. El color es
+    el de hoy; sin nivel hoy, el de lo próximo («Desde …»), como el mapa de alertas (docs/niveles-de-aviso.md)."""
+    if not mine:
+        return -1, [], False, 0
+    today, up = _ranks_here(mine, code)
+    if today > 0:
+        return today, [e for e in mine if rank_now_in(e, code) == today], True, up
+    unrated_now = [e for e in mine if _unrated_now(e)]
+    if unrated_now:
+        return 0, unrated_now, True, up
+    return _coming(mine, code)
+
+
+def _ranks_here(mine: list[dict], code: str) -> tuple[int, int]:
+    """(nivel de hoy, nivel más alto que viene si es mayor que el de hoy, o 0) de los avisos de un departamento."""
+    today = max(rank_now_in(e, code) for e in mine)
+    up = max(rank_later_in(e, code) for e in mine)
+    return today, up if up > today else 0
+
+
+def _unrated_now(e: dict) -> bool:
+    """Un aviso vigente sin nivel ni zonas (verde, sin escala, pendiente): pinta «sin nivel» hoy."""
+    return e["phase"] != "proxima" and not e["rank"] and not e.get("depRanks")
+
+
+def _coming(mine: list[dict], code: str) -> tuple[int, list[dict], bool, int]:
+    """Nada hoy: lo que viene, rayado sobre el fondo. Un aviso por zonas ya vigente que llega aquí mañana es próximo
+    aquí aunque esté vigente en otra parte."""
+    top = max(rank_in(e, code) for e in mine)
+    at_top = [e for e in mine if rank_in(e, code) == top]
+    return top, at_top, any(e["phase"] != "proxima" and not e.get("depRanks") for e in at_top), 0
+
+
+def _start_in(ev: dict, code: str) -> Optional[str]:
+    """Cuándo empieza un aviso en un departamento: su primer día por zonas allí, o el inicio de un aviso próximo."""
+    if ev.get("depRanks") and code in (ev.get("zoneStarts") or {}):
+        return ev["zoneStarts"][code]
+    return ev["from"] if ev["phase"] == "proxima" else None
+
+
 def segments(evs: list[dict], reports: list[dict], esc: Optional[dict]) -> list[dict]:
     sc = scenario_by_dep(esc)
     rows = []
     for code, name in DEP_NAMES.items():
         mine = [e for e in evs if code in e["deps"] and e["phase"] in ACTIVE]
         rep = [r for r in reports if code in r["deps"]]
-        if mine:
-            top = max(rank_in(e, code) for e in mine)
-            at_top = [e for e in mine if rank_in(e, code) == top]
-            now_ = any(e["phase"] != "proxima" for e in at_top)
-        else:
-            top, at_top, now_ = -1, [], False
-        starts = [e["from"] for e in at_top if e["phase"] == "proxima" and e["from"]]
+        top, at_top, now_, later = _dep_level(mine, code)
+        starts = [s for s in (_start_in(e, code) for e in at_top) if s]
         ends = [e["until"] for e in at_top if e["phase"] != "proxima" and e["until"]]
         hz = []
         for e in mine:
@@ -448,12 +516,14 @@ def segments(evs: list[dict], reports: list[dict], esc: Optional[dict]) -> list[
                     hz.append(w)
         places = []
         for e in at_top:
-            for p in _where(e, code, top):
+            for p in _where(e, code, top, "zoneProvincesNow" if now_ else "zoneProvinces"):
                 if p not in places:
                     places.append(p)
         cls, label, _ = LEVELS[top]
         rows.append({
             "code": code, "name": name, "rank": top, "color": cls, "label": label, "now": now_,
+            # El nivel más alto de los próximos días si es mayor que el de hoy (0 si no): el mapa lo raya encima.
+            "rankLater": later, "labelLater": LEVELS[later][1] if later else None,
             "since": min(starts) if starts and not now_ else None, "until": max(ends) if ends else None,
             "events": [e["key"] for e in sorted(mine, key=lambda e: (-e["rank"], e["phase"] == "proxima"))],
             "eventsActive": len(mine),
@@ -857,10 +927,10 @@ def tile_map(segs: list[dict]) -> str:
             bg, ink = LEVELS[s["rank"]][2], INK[s["rank"]]
             soon = s["rank"] >= 0 and not s["now"]
             border = f"2px dashed {ink}" if soon else "2px solid #ffffff"
-            cells.append(f'<td width="16%" bgcolor="{bg}" title="{_e(s["name"])}: {_e(s["label"])}{" (se espera)" if soon else ""}" '
+            cells.append(f'<td width="16%" bgcolor="{bg}" title="{_e(s["name"])}: {_e(s["label"])}{_e(later_text(s))}{" (se espera)" if soon else ""}" '
                          f'style="width:16.66%;height:30px;padding:0;background-color:{bg};color:{ink};'
                          f'font:700 11px/30px {FONT};text-align:center;border:{border}">'
-                         f'{ABBR[code]}{"&middot;" if soon else ""}</td>')
+                         f'{ABBR[code]}{"&middot;" if soon else ""}{_up_mark(s)}</td>')
         rows.append(f"<tr>{''.join(cells)}</tr>")
     return ('<table role="img" aria-label="Mapa de cuadros de los departamentos del Perú, norte arriba y costa a la '
             'izquierda, cada uno con el color del nivel más alto de sus avisos" width="100%" cellspacing="0" '
@@ -868,7 +938,7 @@ def tile_map(segs: list[dict]) -> str:
 
 
 LEGEND = [
-    (3, "Rojo: aviso de nivel más alto (SENAMHI nivel 4 o rojo) vigente o próximo."),
+    (3, "Rojo: aviso de nivel más alto (SENAMHI nivel 4 o rojo) hoy, o próximo si hoy no hay ninguno."),
     (2, "Naranja: aviso de nivel 3 o naranja."),
     (1, "Amarillo: aviso de nivel 2 o amarillo."),
     (0, "Gris: avisos cuya institución no les da nivel."),
@@ -888,6 +958,25 @@ def _when_seg(s: dict) -> str:
 def _chip(r: int) -> str:
     return (f'<span style="display:inline-block;padding:1px 8px;border-radius:9px;background-color:{LEVELS[r][2]};'
             f'color:{INK[r]};font:700 12px/18px {FONT};white-space:nowrap">{LEVELS[r][1]}</span>')
+
+
+def later_text(s: dict) -> str:
+    """«, luego Rojo» si en los próximos días el departamento sube de nivel; si no, nada."""
+    return f", luego {s['labelLater']}" if s.get("rankLater") else ""
+
+
+def _up_mark(s: dict) -> str:
+    return "&uarr;" if s.get("rankLater") else ""
+
+
+def _later_chip(s: dict) -> str:
+    """« luego Rojo», si en los próximos días el departamento sube de nivel (la flecha ↑ del mosaico)."""
+    r = s.get("rankLater") or 0
+    if not r:
+        return ""
+    return (f' <span style="display:inline-block;padding:1px 8px;border-radius:9px;border:1px dashed {INK[r]};'
+            f'background-color:{LEVELS[r][2]};color:{INK[r]};font:700 12px/18px {FONT};white-space:nowrap">'
+            f'luego {LEVELS[r][1]}</span>')
 
 
 def _p(text: str, size: int = 15, color: str = "#1f1f1f", margin: str = "0 0 10px", weight: int = 400) -> str:
@@ -926,7 +1015,8 @@ def email_html(doc: dict, site: str) -> str:
     legend = "".join(f'<div class="tx" style="font:12px/1.45 {FONT};color:#333333;margin:0 0 3px"><span style="display:inline-block;'
                      f'width:10px;height:10px;background-color:{LEVELS[r][2]};margin-right:6px"></span>{_e(t)}</div>'
                      for r, t in LEGEND) + (f'<div class="tx" style="font:12px/1.45 {FONT};color:#333333">Con «&middot;» y borde '
-                                            f'punteado: ese nivel solo se espera (aviso próximo).</div>')
+                                            f'punteado: ese nivel solo se espera (aviso próximo). Con «&uarr;» y «luego …»: el color es el de hoy y '
+                                            f'en los próximos días sube a ese nivel.</div>')
     events = {e["key"]: e for e in doc.get("events") or []}
 
     def card(s: dict) -> str:
@@ -938,7 +1028,7 @@ def email_html(doc: dict, site: str) -> str:
         first = next((e for e in evs if e.get("url")), None)
         src_html = (f'<a href="{_e(first["url"])}" style="color:{BRAND}">{_e(src)}</a>' if first else _e(src))
         return (f'<tr><td style="padding:10px 0;border-top:1px solid #e3e7eb">'
-                f'<div class="tx" style="font:700 15px/1.4 {FONT};color:#1f1f1f">{s["position"]}. {_e(s["name"])} &nbsp;{_chip(s["rank"])}</div>'
+                f'<div class="tx" style="font:700 15px/1.4 {FONT};color:#1f1f1f">{s["position"]}. {_e(s["name"])} &nbsp;{_chip(s["rank"])}{_later_chip(s)}</div>'
                 f'<div class="tx" style="font:14px/1.45 {FONT};color:#1f1f1f">{_e(join_es(s["hazards"][:3]) or "—")}'
                 f'{" · " + _e(join_es(s["places"][:4])) if s["places"] else ""}</div>'
                 f'<div class="tx" style="font:13px/1.45 {FONT};color:{MUTED}"><strong>Cuándo:</strong> {_e(_when_seg(s))} · '
@@ -1102,7 +1192,7 @@ def email_text(doc: dict, site: str) -> str:
     out += [f"{x['title']}: {x.get('brief', x['text']) if x['id'] == 'avisos' else x['text']}" for x in doc["headline"]
             if x["id"] != "avisos" or x.get("brief", x["text"])] + ["", "Los más críticos:"]
     for s in [s for s in doc["segments"] if s["rank"] >= 0][:TOP]:
-        out.append(f"{s['position']}. {s['name']} — {s['label']} — {join_es(s['hazards'][:3])} — {_when_seg(s)}")
+        out.append(f"{s['position']}. {s['name']} — {s['label']}{later_text(s)} — {join_es(s['hazards'][:3])} — {_when_seg(s)}")
     out += ["", f"Detalle: {site.rstrip('/')}/#/boletin",
             "Este boletín no es una alerta oficial: los niveles son los de cada institución."]
     return "\n".join(out)

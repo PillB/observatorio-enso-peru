@@ -256,3 +256,15 @@ it('un aviso por zonas toca solo los distritos de sus zonas vigentes y da el niv
   assert.equal(worstAlert([a, b], '12', NOW), b);
   assert.equal(worstAlert([a, b], '20', NOW), a);
 });
+
+it('Mi zona dice el nivel de hoy y, si sube en los próximos días, «luego …»', async () => {
+  const { levelHere } = await import('../../../public/assets/js/zona.js');
+  const NOW = Date.parse('2026-12-18T20:00:00Z');
+  const a = { severity: { rank: 3, label: 'Nivel 4' }, detail: { zones: [
+    { from: '2026-12-18T05:00:00Z', until: '2026-12-19T04:59:59Z', levels: { 2: ['140101'] } },
+    { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['140101'], 1: ['200101'] } }] } };
+  assert.deepEqual([levelHere(a, '14', NOW).rank, levelHere(a, '14', NOW).label], [2, 'Naranja aquí, luego Rojo']);
+  assert.deepEqual([levelHere(a, '20', NOW).rank, levelHere(a, '20', NOW).label], [1, 'Amarillo próximo aquí']);
+  assert.equal(levelHere(a, '14', Date.parse('2026-12-19T05:00:00Z')).label, 'Rojo aquí');
+  assert.ok(touches(a, '20', NOW), 'un lugar que solo tiene zonas mañana sigue tocado: el aviso ya está vigente');
+});

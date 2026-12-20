@@ -15,7 +15,7 @@ import { html, raw, esc, safeUrl, $, $$, clearOfTour, pointerMoved } from './lib
 import { ICON } from './icons.js';
 import { ab, abReady, EXPERIMENTS, VARIANTS } from './ab.js';
 import { fmtDate, fmtNumber } from './lib/format.js';
-import { zoneLevels, byUnit, rankAt, breakdown } from './lib/zones.js';
+import { zoneLevels, zoneSplit, byUnit, rankAt, breakdown } from './lib/zones.js';
 
 export const DEP_NAMES = { '01': 'Amazonas', '02': 'Áncash', '03': 'Apurímac', '04': 'Arequipa', '05': 'Ayacucho', '06': 'Cajamarca', '07': 'Callao', '08': 'Cusco', '09': 'Huancavelica', 10: 'Huánuco', 11: 'Ica', 12: 'Junín', 13: 'La Libertad', 14: 'Lambayeque', 15: 'Lima', 16: 'Loreto', 17: 'Madre de Dios', 18: 'Moquegua', 19: 'Pasco', 20: 'Piura', 21: 'Puno', 22: 'San Martín', 23: 'Tacna', 24: 'Tumbes', 25: 'Ucayali' };
 
@@ -58,6 +58,12 @@ const zoneTop = (a) => Math.max(0, ...(a.zones?.values() || []));
  * distritos allí (un aviso rojo en Satipo y amarillo en Huanta pinta Junín de rojo y Ayacucho de amarillo); si no,
  * el del aviso. */
 export const rankIn = (a, code) => (code && a.zones?.size ? rankAt(a.zones, code) : rankOf(a));
+/** El nivel de hoy en un lugar: el de las zonas de los días ya empezados, o el del aviso si ya está vigente. */
+export const rankNow = (a, code) => (a.zones?.size ? rankAt(a.zonesNow, code) : a.phase === 'proxima' ? 0 : rankOf(a));
+/** El nivel más alto que viene en un lugar: el de las zonas de los días que aún no empiezan, o el de un aviso próximo. */
+export const rankLater = (a, code) => (a.zones?.size ? rankAt(a.zonesLater, code) : a.phase === 'proxima' ? rankOf(a) : 0);
+/** Un aviso sin nivel ni zonas (verde, sin escala, pendiente): pinta «sin nivel». */
+const unrated = (a) => !rankOf(a) && !a.zones?.size;
 /** El nivel para filtrar: «0» es verde (la fuente dice que no hay peligro), «sin» es que no tiene nivel. Hasta
  * noviembre de 2026 los dos contaban como «sin nivel». Un boletín de varios niveles con zonas filtra por la más alta. */
 export const nivelKey = (a) => (a.sev ? String(Math.max(0, a.sev.rank || 0)) : zoneTop(a) ? String(zoneTop(a)) : 'sin');
@@ -68,16 +74,23 @@ const levelOf = (it) => ({ sev: it.severity || null, status: it.levelStatus || n
 const alertDeps = (places, zones) => (zones.size ? [...byUnit(zones, 2).keys()].filter((d) => DEP_NAMES[d]).sort()
   : [...new Set(places.map((p) => p.code.slice(0, 2)))]);
 
+/** Las zonas de un aviso vigente o próximo: todas sus días (``zones``) y partidas en hoy y lo que viene (``split``). */
+function zoneParts(it, phase, now) {
+  if (!ACTIVE.has(phase)) return { zones: new Map(), split: { now: new Map(), later: new Map() } };
+  return { zones: zoneLevels(it, now), split: zoneSplit(it, now) };
+}
+
 function toAlert(it, now) {
   const places = (it.geo?.places || []).filter((p) => p.code && DEP_NAMES[p.code.slice(0, 2)]);
   const phase = phaseOf(it, now);
   // Las zonas por nivel de un aviso vigente o próximo (lib/zones.js): mandan sobre los lugares del texto.
-  const zones = ACTIVE.has(phase) ? zoneLevels(it, now) : new Map();
+  const { zones, split } = zoneParts(it, phase, now);
   const deps = alertDeps(places, zones);
   return {
     // url: el informe (PDF) que ofrece la página de la publicación, si lo hay; es lo que se abre desde el mapa.
     id: it.id, it, title: it.title, inst: it.institution, url: it.document || it.url, date: it.date, ...levelOf(it),
     kind: it.kind || null, valid: it.valid || null, occurred: it.occurred || null, phase, places, deps, zones,
+    zonesNow: split.now, zonesLater: split.later,
     hazards: it.hazards || [], detail: it.detail || null,
   };
 }
@@ -125,19 +138,27 @@ function aggregate(alerts) {
   return by;
 }
 
-/** Cómo se pinta un departamento (o una provincia, un distrito: ``code``): el nivel más alto de lo vigente o próximo
- * allí; rayado si solo es próximo. */
+/** Cómo se pinta un departamento (o una provincia, un distrito: ``code``): el color es el nivel de hoy; si viene uno
+ * más alto (otro día del aviso, o un aviso próximo), ``later`` y el mapa lo raya encima. Solo lo próximo: rayado sobre
+ * el fondo (``soon``). ``rank`` es el nivel de hoy, o el próximo si hoy no hay. */
 export function depState(list = [], code = '') {
   const act = list.filter((a) => ACTIVE.has(a.phase));
-  const rk = (a) => rankIn(a, code);
-  const rated = act.filter(rk);
-  if (rated.length) {
-    const r = Math.max(...rated.map(rk));
-    return { cls: `r${r}`, rank: r, soon: !rated.some((a) => rk(a) === r && a.phase !== 'proxima') };
-  }
-  if (act.length) return { cls: 'un', rank: 0, soon: act.every((a) => a.phase === 'proxima') };
-  if (list.length) return { cls: 'rep', rank: -1, soon: false };
-  return { cls: 'base', rank: -2, soon: false };
+  const top = (fn) => Math.max(0, ...act.map((a) => fn(a, code)));
+  const now = top(rankNow), later = top(rankLater);
+  const up = later > now ? later : 0;
+  if (now) return { cls: `r${now}`, rank: now, soon: false, later: up };
+  const unNow = act.some((a) => a.phase !== 'proxima' && unrated(a));
+  if (up && !unNow) return { cls: `r${up}`, rank: up, soon: true, later: 0 };
+  if (act.length) return { cls: 'un', rank: 0, soon: !unNow, later: up };
+  if (list.length) return { cls: 'rep', rank: -1, soon: false, later: 0 };
+  return { cls: 'base', rank: -2, soon: false, later: 0 };
+}
+
+/** El relleno de un estado: rayas del nivel que viene sobre el color de hoy, o rayas sobre el fondo si solo es próximo. */
+export function fillOf(st) {
+  if (st.later) return `url(#amap-up-${st.cls}-r${st.later})`;
+  if (st.soon && st.rank >= 0) return `url(#amap-soon-${st.rank > 0 ? `r${st.rank}` : 'un'})`;
+  return '';
 }
 
 // ---------------------------------------------------------------------------
@@ -248,8 +269,9 @@ function summary(m, alerts) {
 function stateText(list, code = '') {
   const st = depState(list, code);
   const n = (ph) => list.filter((a) => ph.includes(a.phase)).length;
-  const lvl = st.rank > 0 ? `nivel ${RANK_NAME[st.rank]}${st.soon ? ' próximo' : ''}` : st.rank === 0 ? 'avisos sin nivel' : list.length ? 'solo reportes' : 'sin avisos';
-  return `${lvl}. ${n(['vigente', 'en-curso'])} vigentes, ${n(['proxima'])} próximos, ${n(['ocurrido', 'reciente', 'vencida'])} reportes o pasados.`;
+  const lvl = st.rank > 0 ? `nivel ${RANK_NAME[st.rank]}${st.soon ? ' próximo' : ' hoy'}` : st.rank === 0 ? 'avisos sin nivel' : list.length ? 'solo reportes' : 'sin avisos';
+  const up = st.later ? `, ${RANK_NAME[st.later]} en los próximos días` : '';
+  return `${lvl}${up}. ${n(['vigente', 'en-curso'])} vigentes, ${n(['proxima'])} próximos, ${n(['ocurrido', 'reciente', 'vencida'])} reportes o pasados.`;
 }
 const depLabel = (code, list) => `${DEP_NAMES[code]}: ${stateText(list, code)}`;
 
@@ -261,31 +283,54 @@ const unitName = (code) => (code.length === 4 ? NAMES?.provincias?.get(code)?.no
 const RANK_LABEL = { 1: 'Amarillo', 2: 'Naranja', 3: 'Rojo' };
 const zoneChip = (r) => html`<span class="lvl lvl-r${r} lvl-s">${RANK_LABEL[r]}</span>`;
 
-/** Las zonas de los avisos vigentes o próximos de una lista, juntas: el nivel más alto de cada distrito. */
-export function mergedZones(list) {
+/** Las zonas de los avisos vigentes o próximos de una lista, juntas: el nivel más alto de cada distrito. ``part``:
+ * ``zones`` (todos los días), ``zonesNow`` (hoy) o ``zonesLater`` (los días que aún no empiezan). */
+export function mergedZones(list, part = 'zones') {
   const out = new Map();
   for (const a of list) {
     if (!ACTIVE.has(a.phase)) continue;
-    for (const [c, r] of a.zones || []) if ((out.get(c) || 0) < r) out.set(c, r);
+    for (const [c, r] of a[part] || []) if ((out.get(c) || 0) < r) out.set(c, r);
   }
   return out;
 }
 
-const zoneCount = (p) => [3, 2, 1].map((r) => [r, p.districts.filter((d) => d.rank === r).length]).filter(([, n]) => n)
-  .map(([r, n]) => `${n} ${RANK_NAME[r]}`).join(', ');
-const ZONE_NOTE = 'Un distrito toma el nivel más alto que cubre al menos el 5 % de su superficie en los mapas del SENAMHI; la provincia y el departamento, el más alto de sus distritos.';
+/** El nivel de una provincia o un distrito en el desglose: el de hoy y, si viene uno más alto, «luego …» rayado. */
+function unitChip(code, now, later) {
+  const n = rankAt(now, code), l = rankAt(later, code);
+  if (!n) return html`<span class="lvl lvl-r${l} lvl-s lvl-up" title="Aún no empieza: nivel de los próximos días">${RANK_LABEL[l]} próximo</span>`;
+  return html`${zoneChip(n)}${l > n ? html` <span class="lvl lvl-r${l} lvl-s lvl-up" title="Nivel más alto en los próximos días">luego ${RANK_LABEL[l]}</span>` : ''}`;
+}
+
+/** Cuántos distritos de una provincia hay de cada color hoy («3 naranja, 1 próximo»): lo mismo que su chip. */
+const zoneCount = (p, now) => {
+  const today = p.districts.map((d) => rankAt(now, d.code));
+  const parts = [3, 2, 1].map((r) => [r, today.filter((x) => x === r).length]).filter(([, n]) => n).map(([r, n]) => `${n} ${RANK_NAME[r]}`);
+  const soon = today.filter((x) => !x).length;
+  return [...parts, ...(soon ? [`${soon} ${soon === 1 ? 'próximo' : 'próximos'}`] : [])].join(', ');
+};
+const ZONE_NOTE = 'Un distrito toma el nivel más alto que cubre al menos el 5 % de su superficie en el mapa del SENAMHI de hoy; la provincia y el departamento, el más alto de sus distritos. «Luego» es el nivel más alto de los días siguientes del aviso.';
 
 /** El desglose de un departamento: al pasar, sus provincias con su nivel; elegido (``open``), cada provincia se
  * abre en sus distritos. Vacío si ningún aviso de la lista es por zonas allí. */
 export function zoneBreakdown(list, dep, { open = false } = {}) {
   const rows = breakdown(mergedZones(list), dep);
   if (!rows.length) return '';
-  const head = (p) => html`${zoneChip(p.rank)} ${unitName(p.code)} <span class="muted small">${p.districts.length} ${p.districts.length === 1 ? 'distrito' : 'distritos'}: ${zoneCount(p)}</span>`;
+  const now = mergedZones(list, 'zonesNow'), later = mergedZones(list, 'zonesLater');
+  const chip = (code) => unitChip(code, now, later);
+  const head = (p) => html`${chip(p.code)} ${unitName(p.code)} <span class="muted small">${p.districts.length} ${p.districts.length === 1 ? 'distrito' : 'distritos'}: ${zoneCount(p, now)}</span>`;
   if (!open) {
     return html`<div class="amap-zones"><p class="muted">Por provincia, el nivel más alto de sus distritos:</p><ul>${rows.slice(0, 6).map((p) => html`<li>${head(p)}</li>`)}</ul>${rows.length > 6 ? html`<p class="muted">y ${rows.length - 6} provincias más</p>` : ''}</div>`;
   }
-  return html`<div class="amap-zones"><h4 class="amap-h4">Por provincia y distrito</h4>${rows.map((p) => html`<details><summary>${head(p)}</summary><ul class="amap-zone-d">${p.districts.map((d) => html`<li>${zoneChip(d.rank)} ${unitName(d.code)}</li>`)}</ul></details>`)}
+  return html`<div class="amap-zones"><h4 class="amap-h4">Por provincia y distrito</h4>${rows.map((p) => html`<details><summary>${head(p)}</summary><ul class="amap-zone-d">${p.districts.map((d) => html`<li>${chip(d.code)} ${unitName(d.code)}</li>`)}</ul></details>`)}
     <p class="muted small">${ZONE_NOTE}</p></div>`;
+}
+
+/** El nivel de un aviso por zonas en un lugar, hoy y en sus próximos días. */
+function hereText(a, code) {
+  const n = rankNow(a, code), l = rankLater(a, code);
+  if (!n && !l) return 'fuera de sus zonas';
+  if (!n) return `${RANK_NAME[l]} en los próximos días`;
+  return `${RANK_NAME[n]} hoy${l > n ? `, ${RANK_NAME[l]} en los próximos días` : ''}`;
 }
 
 function tipHtml(title, list, { foot = 'Clic o Enter: ver sus avisos y noticias abajo', code = '', open = false } = {}) {
@@ -295,7 +340,7 @@ function tipHtml(title, list, { foot = 'Clic o Enter: ver sus avisos y noticias 
   return html`${title ? html`<div class="amap-tip-h"><strong>${title}</strong></div>` : ''}
     <div class="amap-tip-n"><span><b>${n(['vigente', 'en-curso'])}</b> vigentes</span><span><b>${n(['proxima'])}</b> próximos</span><span><b>${n(['ocurrido', 'reciente', 'vencida'])}</b> reportes y pasados</span></div>
     ${code ? zoneBreakdown(items, code, { open }) : ''}
-    ${items.length ? html`<ul>${items.slice(0, 3).map((a) => html`<li>${levelChip(a, { small: true })}${code && a.zones?.size ? html` <span class="muted small">aquí: ${RANK_NAME[rankIn(a, code)] || 'fuera de sus zonas'}</span>` : ''} <span class="amap-tip-t">${shortTitle(a.title, 110)}</span>
+    ${items.length ? html`<ul>${items.slice(0, 3).map((a) => html`<li>${levelChip(a, { small: true })}${code && a.zones?.size ? html` <span class="muted small">aquí: ${hereText(a, code)}</span>` : ''} <span class="amap-tip-t">${shortTitle(a.title, 110)}</span>
       <span class="muted">${a.inst} · ${phaseText(a)}${approx(a) ? ' · ≈ lugar aproximado' : a.it.geo?.reviewed ? ' · lugar revisado' : ''}</span></li>`)}</ul>${items.length > 3 ? html`<p class="muted">y ${items.length - 3} más</p>` : ''}` : html`<p class="muted">Sin avisos ni reportes con este filtro.</p>`}
     <p class="amap-tip-f">${foot}</p>`;
 }
@@ -311,8 +356,10 @@ async function geometry() {
   return GEO;
 }
 
-const DEFS = html`<defs>${[1, 2, 3].map((r) => html`<pattern id="amap-soon-r${r}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="pt-bg"/><rect width="3.2" height="7" class="pt-r${r}"/></pattern>`)}
-  <pattern id="amap-soon-un" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="pt-bg"/><rect width="3.2" height="7" class="pt-un"/></pattern></defs>`;
+const stripes = (id, bg, fg) => html`<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="pt-${bg}"/><rect width="3.2" height="7" class="pt-${fg}"/></pattern>`;
+// Rayas del nivel que viene sobre el color de hoy: sobre «sin nivel», amarillo o naranja, de un nivel más alto.
+const UP = [['un', 0], ['r1', 1], ['r2', 2]].flatMap(([bg, n]) => [1, 2, 3].filter((r) => r > n).map((r) => stripes(`amap-up-${bg}-r${r}`, bg, `r${r}`)));
+export const DEFS = html`<defs>${[1, 2, 3].map((r) => stripes(`amap-soon-r${r}`, 'bg', `r${r}`))}${stripes('amap-soon-un', 'bg', 'un')}${UP}</defs>`;
 
 // Anillo del departamento elegido. Va después de todas las formas para que
 // ningún borde vecino lo tape; en el Callao rodea también su círculo.
@@ -327,7 +374,7 @@ function depShapes(geo, by, f, { badges = false, overlay = '' } = {}) {
   const shapes = geo.departments.map((d) => {
     const list = by[d.code] || [];
     const st = depState(list, d.code);
-    const fill = st.soon && (st.rank > 0 || st.rank === 0) ? `url(#amap-soon-${st.rank > 0 ? `r${st.rank}` : 'un'})` : '';
+    const fill = fillOf(st);
     const cls = `dep d-${st.cls}${f.dep === d.code ? ' sel' : ''}${f.dep && f.dep !== d.code ? ' dim' : ''}`;
     return html`<path class="${cls}" d="${d.d}" data-dep="${d.code}" ${raw(fill ? `style="fill:${fill}"` : '')} tabindex="0" role="button" aria-pressed="${String(f.dep === d.code)}" aria-label="${depLabel(d.code, list)}"></path>`;
   });
@@ -413,7 +460,7 @@ export function detailMarkup(geo, alerts, f, { districts = null, unit = 1 } = {}
   const areas = Object.values(area).sort((x, y) => (x.code.length - y.code.length) || (x.rank - y.rank)).map((at) => {
     const g = districts[at.code];
     const head = AREA_HEAD[at.kind] ? AREA_HEAD[at.kind](at) : `${at.name ? `${at.name}: ` : ''}quebradas con probable activación`;
-    return `<path class="amap-area${at.kind === 'provincia' ? ' amap-prov' : ''}${at.kind === 'zonas' ? ' amap-zone' : ''} s-${at.rank ? `r${at.rank}` : 'un'}${at.dim}" d="${g.d}" data-dep="${esc(at.code.slice(0, 2))}" data-tip="${esc([head, ...at.lines.reverse()].join('\n'))}"></path>`;
+    return `<path class="amap-area${at.kind === 'provincia' ? ' amap-prov' : ''}${at.kind === 'zonas' ? ' amap-zone' : ''} s-${at.rank ? `r${at.rank}` : 'un'}${at.dim}"${areaFill(at)} d="${g.d}" data-dep="${esc(at.code.slice(0, 2))}" data-tip="${esc([head, ...at.lines.reverse()].join('\n'))}"></path>`;
   });
   if (!shapes.length && !areas.length && !points.length) return '';
   return `<g class="amap-detail" aria-hidden="true">${shapes.join('')}${areas.join('')}${points.join('')}</g>`;
@@ -433,11 +480,17 @@ function zoneAreas(area, a, dep, districts) {
 }
 
 function zoneArea(area, a, c, r) {
-  // Un distrito con quebradas ya tiene su trazo: se reusa y toma el nivel más alto de los dos avisos.
+  // Un distrito con quebradas ya tiene su trazo: se reusa y toma el nivel más alto de los dos avisos. El color es
+  // el de hoy; si en los próximos días sube, se raya con ese nivel (como el mapa por departamento).
   const at = (area[c] ||= { code: c, kind: 'zonas', a, rank: 0, dim: '', lines: [] });
-  if (r > at.rank) Object.assign(at, { a, rank: r });
-  at.lines.push(`${RANK_LABEL[r]} · ${shortTitle(a.title, 140)}`);
+  const n = rankNow(a, c), l = rankLater(a, c);
+  if (n > at.rank) Object.assign(at, { a, rank: n });
+  at.later = Math.max(at.later || 0, l);
+  at.lines.push(`${RANK_LABEL[r]} · ${shortTitle(a.title, 140)} (${hereText(a, c)})`);
 }
+
+/** Rayas sobre el trazo de un distrito cuyo nivel sube en los próximos días. */
+const areaFill = (at) => (at.later > at.rank ? ` style="fill:url(#${at.rank ? `amap-up-r${at.rank}-r${at.later}` : `amap-soon-r${at.later}`})"` : '');
 
 /** Las cuencas de la ANA (assets/cuencas-mapa.json), debajo del detalle. */
 export function basinsMarkup(B) {
@@ -482,16 +535,16 @@ function svgMap(geo, inner, label) {
 }
 
 const LEGEND_NOTE = {
-  A: 'Color: el nivel más alto de un aviso vigente o próximo en algún lugar del departamento, en la escala de la institución que lo emitió (rojo es el más alto); un aviso por zonas da a cada departamento el nivel más alto de sus distritos. Pase el cursor para ver sus provincias y elíjalo para ver sus distritos. El número: cuántos avisos vigentes o próximos tiene.',
+  A: 'Color: el nivel más alto de hoy en algún lugar del departamento, en la escala de la institución que lo emitió (rojo es el más alto); un aviso por zonas da a cada departamento el nivel más alto de sus distritos en el mapa de hoy. Si en los próximos días sube, lleva rayas de ese nivel; si hoy no tiene nada, rayas sobre gris. Pase el cursor para ver sus provincias y elíjalo para ver sus distritos. El número: cuántos avisos vigentes o próximos tiene.',
   B: 'Cada círculo es un lugar con avisos (distrito, provincia o departamento, según lo que dice la fuente); el tamaño es la cantidad. El anillo que late: un aviso rojo vigente ahora.',
-  C: 'Color del mapa: el nivel más alto vigente o próximo en el departamento. Toque una celda de la matriz para filtrar por nivel y momento.',
+  C: 'Color del mapa: el nivel más alto de hoy en el departamento; rayas: el nivel más alto que viene, si es mayor. Toque una celda de la matriz para filtrar por nivel y momento.',
   D: 'Barra: la vigencia que declara la institución. Barra que se desvanece: un estado actual sin fecha de fin (un río, un volcán). La línea vertical marca este momento.',
 };
 function legend(kind) {
   const sw = (cls, txt) => html`<li><span class="sw sw-${cls}"></span>${txt}</li>`;
   const extra = kind === 'B' ? html`<li><span class="sw sw-soon"></span>Punteado: próximo</li><li><span class="sw sw-approx"></span>Más claro: ≈ lugar aproximado</li>`
     : kind === 'D' ? html`<li><span class="sw sw-fade"></span>Estado actual</li>`
-      : html`<li><span class="sw sw-r2 sw-striped"></span>Rayado: próximo</li>${kind === 'A' ? html`<li><span class="sw sw-badge">3</span>Avisos activos</li>` : ''}`;
+      : html`<li><span class="sw sw-r2 sw-striped"></span>Rayado sobre gris: solo próximo</li><li><span class="sw sw-up"></span>Rayado sobre el color: el de hoy, con rayas del nivel más alto que viene</li>${kind === 'A' ? html`<li><span class="sw sw-badge">3</span>Avisos activos</li>` : ''}`;
   return html`<div class="amap-legend-box"><ul class="amap-legend">${sw('r3', 'Rojo')}${sw('r2', 'Naranja')}${sw('r1', 'Amarillo')}${sw('un', 'Sin nivel de aviso (verde, reporte, sin escala o varios niveles)')}${sw('rep', 'Solo reportes o pasados')}${extra}</ul>
     <p class="muted small">${LEGEND_NOTE[kind]}</p></div>`;
 }
@@ -705,7 +758,7 @@ export function detailView(kind, geo, vis, f, ctx, sel = '') {
     shapes = Object.entries(B.units).map(([code, u]) => {
       const list = map.get(code) || [];
       const st = depState(list);
-      const fill = st.soon && st.rank >= 0 ? `url(#amap-soon-${st.rank > 0 ? `r${st.rank}` : 'un'})` : '';
+      const fill = fillOf(st);
       const tip = `${u.n}\n${list.length ? `${list.filter((a) => ACTIVE.has(a.phase)).length} avisos vigentes o próximos, ${list.filter((a) => !ACTIVE.has(a.phase)).length} reportes o pasados` : 'Sin avisos con este filtro'}\n${memoryLine(memo(code), H, { basin: true })}`;
       return `<path class="bas d-${st.cls}${sel === code ? ' sel' : ''}${f.dep && list.length && !list.some((a) => a.deps.includes(f.dep)) ? ' dim' : ''}" d="${u.d}" data-basin="${code}" data-tip="${esc(tip)}"${fill ? ` style="fill:${fill}"` : ''}></path>`;
     }).join('');
@@ -745,7 +798,7 @@ export function detailView(kind, geo, vis, f, ctx, sel = '') {
       <p class="muted small">${kind === 'cuencas' ? 'Color: el nivel más alto de los avisos que tocan la cuenca (sus distritos, si el 80 % o más de cada uno cae en ella, o los lugares que nombran).' : 'Relleno: la parte de los años de DesInventar (1970-2015) con daños en el distrito; borde: el nivel más alto de sus avisos.'} La memoria es lo que pasó antes, no un pronóstico.</p></div>`;
   }
   const legend = kind === 'cuencas'
-    ? html`<div class="amap-legend-box"><ul class="amap-legend"><li><span class="sw sw-r3"></span>Rojo</li><li><span class="sw sw-r2"></span>Naranja</li><li><span class="sw sw-r1"></span>Amarillo</li><li><span class="sw sw-un"></span>Sin nivel en la fuente</li><li><span class="sw sw-rep"></span>Solo reportes o pasados</li><li><span class="sw sw-r2 sw-striped"></span>Rayado: próximo</li></ul></div>`
+    ? html`<div class="amap-legend-box"><ul class="amap-legend"><li><span class="sw sw-r3"></span>Rojo</li><li><span class="sw sw-r2"></span>Naranja</li><li><span class="sw sw-r1"></span>Amarillo</li><li><span class="sw sw-un"></span>Sin nivel en la fuente</li><li><span class="sw sw-rep"></span>Solo reportes o pasados</li><li><span class="sw sw-r2 sw-striped"></span>Rayado sobre gris: solo próximo</li><li><span class="sw sw-up"></span>Rayado sobre el color: el de hoy, con rayas del nivel más alto que viene</li></ul></div>`
     : html`<div class="amap-legend-box"><ul class="amap-legend"><li><span class="sw hz-none"></span>Sin daños registrados</li><li><span class="sw hz-q0"></span>Menos del 5 % de los años</li><li><span class="sw hz-q1"></span>5–10 %</li><li><span class="sw hz-q2"></span>10–20 %</li><li><span class="sw hz-q3"></span>20–35 %</li><li><span class="sw hz-q4"></span>35 % o más</li></ul>
       <ul class="amap-legend"><li><span class="sw sw-ring r3"></span>Borde rojo</li><li><span class="sw sw-ring r2"></span>Naranja</li><li><span class="sw sw-ring r1"></span>Amarillo</li><li><span class="sw sw-ring un"></span>Sin nivel</li></ul></div>`;
   return { svg, side, legend };

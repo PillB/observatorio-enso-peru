@@ -237,3 +237,42 @@ def by_unit(levels: dict[str, int], digits: int) -> dict[str, int]:
         if out.get(k, 0) < rank:
             out[k] = rank
     return out
+
+
+def _started(z: dict, now) -> bool:
+    start = _when(z.get("from")) if z.get("from") else None
+    return start is None or start <= now
+
+
+def split_levels(item: dict, now) -> tuple[dict[str, int], dict[str, int]]:
+    """Las zonas de un aviso partidas en (hoy, lo que viene): distrito → nivel más alto de los días ya empezados, y de
+    los días que aún no empiezan. El mapa pinta el de hoy y raya el que viene si es más alto (la misma regla que
+    ``zoneSplit`` de public/assets/js/lib/zones.js). Una zona sin fecha de inicio cuenta como de hoy."""
+    today: dict[str, int] = {}
+    later: dict[str, int] = {}
+    for z in (item.get("detail") or {}).get("zones") or []:
+        if not isinstance(z, dict) or not _zone_live(z, now):
+            continue
+        out = today if _started(z, now) else later
+        for c, rank in _zone_ranks(z.get("levels") or {}):
+            if out.get(c, 0) < rank:
+                out[c] = rank
+    return today, later
+
+
+def later_starts(item: dict, now) -> dict[str, str]:
+    """Departamento → inicio (ISO, como lo trae la zona) del primer día que aún no empieza en que el aviso lo toca:
+    el «Desde …» de un departamento al que el aviso llega mañana y no hoy."""
+    out: dict[str, str] = {}
+    for z in (item.get("detail") or {}).get("zones") or []:
+        if not isinstance(z, dict) or not _zone_live(z, now) or _started(z, now):
+            continue
+        _keep_first(out, z)
+    return out
+
+
+def _keep_first(out: dict[str, str], z: dict) -> None:
+    start = _when(z.get("from"))
+    for dep in {c[:2] for c, _rank in _zone_ranks(z.get("levels") or {})}:
+        if start and (dep not in out or start < _when(out[dep])):
+            out[dep] = z["from"]

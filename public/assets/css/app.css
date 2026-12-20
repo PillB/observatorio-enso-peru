@@ -708,6 +708,8 @@ table.grd .chip { white-space: normal; }
 .sw-r1 { background: var(--amap-r1); } .sw-r2 { background: var(--amap-r2); } .sw-r3 { background: var(--amap-r3); }
 .sw-un { background: var(--amap-un); } .sw-rep { background: var(--amap-rep); } .sw-r0 { background: var(--ok); }
 .sw-striped { background: repeating-linear-gradient(45deg, var(--amap-r2) 0 3px, var(--amap-base) 3px 7px); }
+.sw-up { background: repeating-linear-gradient(45deg, var(--amap-r3) 0 3px, var(--amap-r2) 3px 7px); }
+.lvl-up { border-style: dashed; }
 .sw-soon { border-radius: 50%; width: 13px; height: 13px; border: 1.6px dashed var(--fg-2); background: transparent; }
 .sw-size { border-radius: 50%; width: 13px; height: 13px; background: var(--amap-un); box-shadow: 6px 0 0 -2px var(--amap-un); }
 .sw-badge { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 0.68rem; font-weight: 700; background: var(--bg-elev); border: 1.2px solid var(--fg-2); }

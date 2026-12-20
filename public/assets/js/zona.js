@@ -20,7 +20,7 @@ import * as M from './historico-model.js';
 import { loadAll, downloadTeamCsv } from './historico.js';
 import { blocks } from './historico-detalle.js';
 import { phaseOf } from './alertmap.js';
-import { zoneLevels, rankAt } from './lib/zones.js';
+import { zoneLevels, zoneSplit, rankAt } from './lib/zones.js';
 
 const CODE_RE = /^\d{2}(\d{2}){0,2}$/;
 const LEVEL = { 2: 'departamento', 4: 'provincia', 6: 'distrito' };
@@ -182,12 +182,20 @@ export function touches(alert, code, now = Date.now()) {
 }
 
 const ZONE_LABEL = { 1: 'Amarillo', 2: 'Naranja', 3: 'Rojo' };
-/** El nivel de un aviso en el lugar: el de sus zonas allí (el más alto de sus distritos) o el del aviso. */
+/** El nivel de un aviso en el lugar: el de sus zonas de hoy allí (el más alto de sus distritos) o el del aviso. Si en
+ * los días siguientes del aviso sube, lo dice («luego Rojo»), como las rayas del mapa; si hoy no llega, el próximo. */
 export function levelHere(a, code, now = Date.now()) {
   const z = code ? zoneLevels(a, now) : new Map();
   if (!z.size) return a.severity && Number.isFinite(a.severity.rank) ? { rank: a.severity.rank, label: a.severity.label, title: a.severity.scaleLabel || '' } : null;
-  const r = rankAt(z, code);
-  return { rank: r, label: `${ZONE_LABEL[r]} aquí`, title: `Nivel más alto de las zonas del aviso en este lugar${a.severity ? `; el aviso llega a ${a.severity.label}` : ''}` };
+  return zoneLevelHere(a, code, now);
+}
+
+function zoneLevelHere(a, code, now) {
+  const { now: today, later } = zoneSplit(a, now);
+  const n = rankAt(today, code), l = rankAt(later, code);
+  const title = `Nivel más alto de las zonas del aviso en este lugar${a.severity ? `; el aviso llega a ${a.severity.label}` : ''}`;
+  if (!n) return { rank: l, label: `${ZONE_LABEL[l]} próximo aquí`, title: `${title}. Hoy no llega aquí; es el de sus próximos días.`, later: 0 };
+  return { rank: n, label: `${ZONE_LABEL[n]} aquí${l > n ? `, luego ${ZONE_LABEL[l]}` : ''}`, title, later: l > n ? l : 0 };
 }
 
 /** Registros por peligro y mes: {peligro: [12 cuentas]} de los registros con mes conocido, y el total por peligro. */
