@@ -1,0 +1,225 @@
+[
+ {
+  "group": "alertas",
+  "id": "alert-56c59e199c6f57f0",
+  "source": "news-senamhi-telegram",
+  "institution": "SENAMHI",
+  "kind": "pronostico",
+  "title": "Aviso del SENAMHI: del 19 al 21 de diciembre, se prevé el incremento de la temperatura diurna en la selva.",
+  "text": "Asimismo, se espera escasa cobertura nubosa durante el día, incremento de la radiación UV y ráfagas de viento. Utiliza sombreros de ala ancha, sombrillas, lentes de sol, prendas de manga larga y protectores solares. Detalle en el sitio del SENAMHI (aviso meteorológico 29470).",
+  "date": "2026-12-18T04:54:02Z",
+  "url": "https://t.me/Senamhi_Peru/24115",
+  "archive": "archive/news/2026-12-18.html#56c59e199c6f57f0",
+  "hazards": [
+   "calor",
+   "viento"
+  ],
+  "where": [
+   "Amazonas",
+   "Loreto",
+   "San Martín"
+  ],
+  "stale": false,
+  "severity": {
+   "rank": 2,
+   "label": "Nivel 3",
+   "color": "naranja",
+   "scale": "senamhi-niveles",
+   "scaleLabel": "SENAMHI, niveles de aviso (1 a 4)",
+   "basis": "nivel más alto de los 3 mapas del aviso N° 527-2026 en el GeoServer del SENAMHI (IDESEP)",
+   "basisUrl": "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos"
+  },
+  "valid": {
+   "from": "2026-12-19T05:00:00Z",
+   "until": "2026-12-22T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "phaseAtPublication": "vigente"
+ },
+ {
+  "group": "alertas",
+  "id": "alert-01027dc8ff12df4e",
+  "source": "news-senamhi-telegram",
+  "institution": "SENAMHI",
+  "kind": "pronostico",
+  "title": "Aviso del SENAMHI: del 19 al 22 de diciembre, se espera el incremento de la temperatura nocturna en la costa y la sierra del país.",
+  "text": "Además, se esperan ráfagas de viento. Hidrátate, refréscate antes de acostarte, usa ropa ligera y holgada, y ventila tu habitación. Detalle en el sitio del SENAMHI (aviso meteorológico 29469).",
+  "date": "2026-12-18T04:41:24Z",
+  "url": "https://t.me/Senamhi_Peru/24114",
+  "archive": "archive/news/2026-12-18.html#01027dc8ff12df4e",
+  "hazards": [
+   "calor",
+   "viento"
+  ],
+  "where": [
+   "Tumbes",
+   "Piura",
+   "Lambayeque"
+  ],
+  "stale": false,
+  "severity": {
+   "rank": 3,
+   "label": "Nivel 4",
+   "color": "rojo",
+   "scale": "senamhi-niveles",
+   "scaleLabel": "SENAMHI, niveles de aviso (1 a 4)",
+   "basis": "nivel más alto de los 4 mapas del aviso N° 526-2026 en el GeoServer del SENAMHI (IDESEP)",
+   "basisUrl": "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos"
+  },
+  "valid": {
+   "from": "2026-12-19T05:00:00Z",
+   "until": "2026-12-23T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "phaseAtPublication": "vigente"
+ },
+ {
+  "group": "alertas",
+  "id": "alert-48a3f6bccae2240b",
+  "source": "news-senamhi-telegram",
+  "institution": "SENAMHI",
+  "kind": "pronostico",
+  "title": "Aviso del SENAMHI: del 19 al 22 de diciembre, se espera el incremento de la temperatura diurna en la costa y la sierra del país.",
+  "text": "Además, se esperan ráfagas de viento. Utiliza sombreros de ala ancha, sombrillas, lentes de sol, prendas de manga larga y protectores solares. Detalle en el sitio del SENAMHI (aviso meteorológico 29468).",
+  "date": "2026-12-18T04:31:34Z",
+  "url": "https://t.me/Senamhi_Peru/24113",
+  "archive": "archive/news/2026-12-18.html#48a3f6bccae2240b",
+  "hazards": [
+   "calor",
+   "viento"
+  ],
+  "where": [
+   "Tumbes",
+   "Piura",
+   "Lambayeque"
+  ],
+  "stale": false,
+  "severity": {
+   "rank": 3,
+   "label": "Nivel 4",
+   "color": "rojo",
+   "scale": "senamhi-niveles",
+   "scaleLabel": "SENAMHI, niveles de aviso (1 a 4)",
+   "basis": "nivel más alto de los 4 mapas del aviso N° 525-2026 en el GeoServer del SENAMHI (IDESEP)",
+   "basisUrl": "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos"
+  },
+  "valid": {
+   "from": "2026-12-19T05:00:00Z",
+   "until": "2026-12-23T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "phaseAtPublication": "vigente"
+ },
+ {
+  "group": "alertas",
+  "id": "alert-67273e0c8076031c",
+  "source": "news-indeci-coen",
+  "institution": "INDECI",
+  "kind": "pronostico",
+  "title": "Aviso meteorológico N° 527 del SENAMHI: incremento de la temperatura diurna en la selva (vigencia: desde el sábado 19 al lunes 21 de diciembre)",
+  "text": "Aviso meteorológico N° 527: Incremento de la temperatura diurna en la selva. Vigencia: desde el sábado 19 al lunes 21 de diciembre. Desde el sábado 19 al lunes 21 de diciembre, se prevé el incremento de la temperatura diurna de moderada a fuerte intensidad, en la selva. Se prevén temperaturas máximas entre 32°C y 39°C en la selva norte, entre 32°C y 38°C en la selva centro, y valores entre 31°C y 36°C en la selva sur. Según el PDF del COEN (departamentos expuestos del boletín del COEN): Cusco, Huánuco, Junín, Loreto, Madre de Dios, Pasco, Puno, San Martín, Ucayali. Difundido por el COEN del IN",
+  "date": "2026-12-18T03:35:22+00:00",
+  "url": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n527-2026-del-17-12-2026/",
+  "archive": "archive/news/2026-12-18.html#67273e0c8076031c",
+  "hazards": [
+   "calor"
+  ],
+  "where": [
+   "Cusco",
+   "Huánuco",
+   "Junín"
+  ],
+  "stale": false,
+  "document": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-METEOROLOGICO-N%C2%B0527-2026-DEL-17-12-2026.pdf",
+  "severity": {
+   "rank": 2,
+   "label": "Nivel 3",
+   "color": "naranja",
+   "scale": "senamhi-niveles",
+   "scaleLabel": "SENAMHI, niveles de aviso (1 a 4)",
+   "basis": "nivel más alto de los 3 mapas del aviso N° 527-2026 en el GeoServer del SENAMHI (IDESEP)",
+   "basisUrl": "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos"
+  },
+  "valid": {
+   "from": "2026-12-19T05:00:00Z",
+   "until": "2026-12-22T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "phaseAtPublication": "vigente",
+  "snapshot": "archive/feeds/indeci-coen-boletines.txt"
+ },
+ {
+  "group": "alertas",
+  "id": "alert-1fee27fada62af46",
+  "source": "news-indeci-coen-boletines",
+  "institution": "INDECI",
+  "kind": "pronostico",
+  "title": "Aviso meteorológico N° 526 del SENAMHI: incremento de temperatura nocturna en la costa y sierra (vigencia: desde el sabado 19 al martes 22 de diciembre)",
+  "text": "Aviso meteorológico N° 526: Incremento de temperatura nocturna en la costa y sierra. Vigencia: desde el sabado 19 al martes 22 de diciembre. Desde el sábado 19 hasta el martes 22 de diciembre, continuará el incremento de la temperatura nocturna, de moderada a extrema intensidad, en la costa y sierra del país. se prevén temperaturas mínimas entre 22 °C y 28 °C en la costa norte, entre 20 °C y 26 °C en la costa centro y valores entre 19 °C y 22 °C en la costa sur. Según el PDF del COEN (departamentos expuestos del boletín del COEN): Áncash, Arequipa, Cajamarca, Ica, La Libertad, Lambayeque, Lima",
+  "date": "2026-12-18T01:37:36+00:00",
+  "url": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n526-2026-del-17-12-2026/",
+  "archive": "archive/news/2026-12-18.html#1fee27fada62af46",
+  "hazards": [
+   "calor"
+  ],
+  "where": [
+   "Áncash",
+   "Arequipa",
+   "Cajamarca"
+  ],
+  "stale": false,
+  "document": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-METEOROLOGICO-N%C2%B0526-2026-DEL-17-12-2026.pdf",
+  "severity": {
+   "rank": 3,
+   "label": "Nivel 4",
+   "color": "rojo",
+   "scale": "senamhi-niveles",
+   "scaleLabel": "SENAMHI, niveles de aviso (1 a 4)",
+   "basis": "nivel más alto de los 4 mapas del aviso N° 526-2026 en el GeoServer del SENAMHI (IDESEP)",
+   "basisUrl": "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos"
+  },
+  "valid": {
+   "from": "2026-12-19T05:00:00Z",
+   "until": "2026-12-23T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "phaseAtPublication": "vigente"
+ },
+ {
+  "group": "alertas",
+  "id": "alert-95477675e1fb9d2d",
+  "source": "news-indeci-coen-boletines",
+  "institution": "INDECI",
+  "kind": "pronostico",
+  "title": "Aviso meteorológico N° 525 del SENAMHI: incremento de la temperatura diurna en la costa y sierra (vigencia: desde el sábado 19 al martes 22 de diciembre)",
+  "text": "Aviso meteorológico N° 525: Incremento de la temperatura diurna en la costa y sierra. Vigencia: desde el sábado 19 al martes 22 de diciembre. Desde el sábado 19 hasta el martes 22 de diciembre, continuará el incremento de la temperatura diurna de moderada a extrema intensidad en la costa, y de moderada a fuerte intensidad en la sierra del país. Se prevén temperaturas máximas entre 26°C y 37°C en la costa norte, entre 25°C y 32°C en la costa centro y valores entre 24°C y 32°C en la costa sur. Según el PDF del COEN (departamentos expuestos del boletín del COEN): Áncash, Apurímac, Arequipa, Ayacu",
+  "date": "2026-12-18T01:32:20+00:00",
+  "url": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n525-2026-del-17-12-2026/",
+  "archive": "archive/news/2026-12-18.html#95477675e1fb9d2d",
+  "hazards": [
+   "calor"
+  ],
+  "where": [
+   "Áncash",
+   "Apurímac",
+   "Arequipa"
+  ],
+  "stale": false,
+  "document": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-METEOROLOGICO-N%C2%B0525-2026-DEL-17-12-2026.pdf",
+  "severity": {
+   "rank": 3,
+   "label": "Nivel 4",
+   "color": "rojo",
+   "scale": "senamhi-niveles",
+   "scaleLabel": "SENAMHI, niveles de aviso (1 a 4)",
+   "basis": "nivel más alto de los 4 mapas del aviso N° 525-2026 en el GeoServer del SENAMHI (IDESEP)",
+   "basisUrl": "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos"
+  },
+  "valid": {
+   "from": "2026-12-19T05:00:00Z",
+   "until": "2026-12-23T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "phaseAtPublication": "vigente"
+ }
+]

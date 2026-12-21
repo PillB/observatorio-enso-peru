@@ -56,6 +56,44 @@ export function placeLabels(names) {
   return out;
 }
 
+/** Sin mayúsculas, tildes ni espacios de más: «  piúra » → «piura». */
+const foldName = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const LEVEL_ORDER = (a, b) => a[1].length - b[1].length || collator.compare(a[0], b[0]);
+/** Candidatos de ``labels`` cuyo nombre (antes de « · ») cumple ``test``, del departamento al distrito. */
+const pickBy = (labels, test) => [...labels].filter(([l]) => test(foldName(l.split(' · ')[0]))).sort(LEVEL_ORDER);
+
+/** Lo que escribió la persona, sin elegirlo de la lista: «piura» + Enter. Devuelve ``{ code }`` si hay un lugar que
+ * tomar, ``{ choices: [[etiqueta, código], …] }`` si hay que elegir, o ``{}`` si nada se parece.
+ * Un nombre que es a la vez departamento, provincia y distrito (Piura, Lima, Cusco) toma el más grande: es lo que
+ * pide quien escribe solo «Piura»; la provincia y el distrito quedan a un paso en las listas. Un nombre de lugares
+ * distintos (Castilla en Arequipa y en Piura, los varios distritos «Santa Rosa») pide elegir. Sin nombre exacto, los
+ * que empiezan así (desde 3 letras, hasta 8). */
+export function matchPlace(labels, text) {
+  const raw = String(text || '').trim();
+  if (labels.has(raw)) return { code: labels.get(raw) };
+  const q = foldName(raw);
+  if (q.length < 2) return {};
+  return exactMatch(pickBy(labels, (n) => n === q)) || prefixMatch(q.length >= 3 ? pickBy(labels, (n) => n.startsWith(q)) : []);
+}
+
+/** Piura departamento, provincia y distrito son el mismo lugar visto de más lejos o de más cerca: se toma el más
+ * grande. Castilla provincia (Arequipa) y Castilla distrito (Piura) no: entonces se pregunta. */
+function exactMatch(exact) {
+  if (!exact.length) return null;
+  const top = exact.filter(([, c]) => c.length === exact[0][1].length);
+  if (top.length === 1 && exact.every(([, c]) => c.startsWith(top[0][1]))) return { code: top[0][1] };
+  return { choices: exact.slice(0, 8) };
+}
+
+const prefixMatch = (pre) => (pre.length === 1 ? { code: pre[0][1] } : pre.length ? { choices: pre.slice(0, 8) } : {});
+
+/** El mensaje bajo el buscador cuando lo escrito no es un lugar de la lista: los parecidos, como enlaces. */
+export function pickMessage(text, choices = []) {
+  if (!String(text || '').trim()) return '';
+  if (!choices?.length) return html`No encontramos «${String(text).trim()}». Revise el nombre o elija en las listas de abajo.`;
+  return html`¿Cuál de estos? ${choices.map(([l, c], i) => html`${i ? ' · ' : ''}<a href="#/zona?area=${c}">${l}</a>`)}`;
+}
+
 /** Nombre completo de un código: «Lurigancho, Lima, Lima». */
 export function placeName(names, code) {
   const parts = [names.distrito[code], names.provincia[code.slice(0, 4)], names.departamento[code.slice(0, 2)]];
@@ -275,8 +313,26 @@ function readArea() {
 
 /** Avisos que tocan el lugar, separados con las mismas reglas de vigencia que el mapa de alertas (``phaseOf``):
  * vigentes o en curso, y próximos. Los vencidos y los reportes pasados no se muestran aquí. */
+/** El aviso del SENAMHI del que sale el nivel de una publicación («aviso N° 526-2026»): el SENAMHI lo publica en
+ * Telegram y el INDECI lo difunde como «Aviso meteorológico N° 526 del SENAMHI»; son el mismo aviso. */
+export const avisoKey = (a) => { const m = /\baviso N° (\d+)-(\d{4})\b/.exec(a?.severity?.basis || ''); return m ? `${m[2]}-${m[1]}` : null; };
+
+/** Un aviso una sola vez: la publicación del SENAMHI (o la primera), con ``alsoBy`` = las otras instituciones que lo
+ * difundieron. Sin número de aviso, cada publicación queda como está. */
+export function mergeCopies(list) {
+  const out = [], byKey = new Map();
+  for (const a of list) {
+    const k = avisoKey(a), first = k && byKey.get(k);
+    if (!first) { const x = { ...a, alsoBy: [] }; out.push(x); if (k) byKey.set(k, x); continue; }
+    const keepNew = a.institution === 'SENAMHI' && first.institution !== 'SENAMHI';
+    const [main, copy] = keepNew ? [a, first] : [first, a];
+    Object.assign(first, { ...main, alsoBy: [...new Set([...first.alsoBy, copy.institution])].filter((i) => i !== main.institution) });
+  }
+  return out;
+}
+
 export function currentAlerts(items, now) {
-  const withPhase = items.map((a) => ({ a, phase: phaseOf(a, now) }));
+  const withPhase = mergeCopies(items).map((a) => ({ a, phase: phaseOf(a, now) }));
   return {
     now: withPhase.filter((x) => x.phase === 'vigente' || x.phase === 'en-curso').map((x) => x.a),
     soon: withPhase.filter((x) => x.phase === 'proxima').map((x) => x.a),
@@ -285,7 +341,7 @@ export function currentAlerts(items, now) {
 
 function alertList(list, code, now) {
   return html`<ul class="link-list">${list.slice(0, 8).map((a) => { const l = levelHere(a, code, now); return html`<li>
-    <strong>${a.institution}</strong>${l ? html` · <span class="lvl lvl-r${l.rank}" title="${l.title}">${l.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}
+    <strong>${a.institution}</strong>${a.alsoBy?.length ? html` <span class="muted small">(también lo difundió ${joinEs(a.alsoBy)})</span>` : ''}${l ? html` · <span class="lvl lvl-r${l.rank}" title="${l.title}">${l.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}
     — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${F.fmtDate(a.date)}</span></li>`; })}</ul>
     ${list.length > 8 ? html`<p class="muted small">Y ${list.length - 8} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
 }
@@ -427,7 +483,7 @@ export const zonaView = {
     return html`<div class="page-head"><div class="eyebrow">Mi zona</div><h1>¿Qué pasó antes en mi lugar, y qué hay hoy?</h1>
       <p>Elija un departamento, una provincia o un distrito. Verá cuántas veces hubo daños, qué meses suelen ser los peores, cuánto cambia con El Niño, los avisos oficiales de hoy y el riesgo esperado por lluvias según el CENEPRED.</p></div>
       <div class="card"><label for="zn-q"><strong>Lugar</strong></label>
-        <input id="zn-q" class="input" type="search" list="zn-list" autocomplete="off" placeholder="Escriba un nombre, por ejemplo Chosica" style="width:100%;max-width:520px">
+        <input id="zn-q" class="input" type="search" list="zn-list" autocomplete="off" placeholder="Distrito, provincia o departamento, por ejemplo Catacaos" style="width:100%;max-width:520px">
         <datalist id="zn-list"></datalist>
         <div class="zn-pick" role="group" aria-label="O elija por pasos">
           <label>Departamento <select id="zn-dep" class="input"></select></label>
@@ -512,9 +568,9 @@ export const zonaView = {
       });
     };
     q.addEventListener('change', () => {
-      const code = labels.get(q.value.trim());
-      if (code) location.hash = `#/zona?area=${code}`;
-      else msg.textContent = q.value.trim() ? 'Elija un lugar de la lista.' : '';
+      const m = matchPlace(labels, q.value);
+      if (m.code) location.hash = `#/zona?area=${m.code}`;
+      else msg.innerHTML = String(pickMessage(q.value, m.choices));
     });
     // Ubicación: solo si el navegador la ofrece. La posición se usa aquí y se descarta; nunca se envía ni se guarda.
     if (navigator.geolocation) {

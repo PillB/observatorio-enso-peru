@@ -268,3 +268,50 @@ it('Mi zona dice el nivel de hoy y, si sube en los próximos días, «luego …�
   assert.equal(levelHere(a, '14', Date.parse('2026-12-19T05:00:00Z')).label, 'Rojo aquí');
   assert.ok(touches(a, '20', NOW), 'un lugar que solo tiene zonas mañana sigue tocado: el aviso ya está vigente');
 });
+
+// Escribir un nombre y pulsar Enter, sin tomarlo de la lista (lo que hace casi todo el mundo). Nombres del catálogo
+// publicado (assets/historico/resumen.json), comprobados a mano: Piura es departamento (20), provincia (2001) y
+// distrito (200101); Castilla es provincia de Arequipa (0404) y distrito de Piura (200104).
+it('el buscador toma un nombre escrito a mano, sin tildes ni mayúsculas, y pregunta si hay dos lugares', async () => {
+  const { matchPlace, pickMessage } = await import('../../../public/assets/js/zona.js');
+  const { readFile } = await import('node:fs/promises');
+  const names = JSON.parse(await readFile(new URL('../../../public/assets/historico/resumen.json', import.meta.url), 'utf8')).nombres;
+  const L = placeLabels(names);
+  assert.deepEqual(matchPlace(L, 'Piura'), { code: '20' });
+  assert.deepEqual(matchPlace(L, '  PIÚRA '), { code: '20' });
+  assert.deepEqual(matchPlace(L, 'Piura · Piura, Piura'), { code: '200101' }); // la etiqueta exacta manda
+  assert.deepEqual(matchPlace(L, 'ancash'), { code: '02' });
+  assert.deepEqual(matchPlace(L, 'castilla').choices.map(([, c]) => c), ['0404', '200104']);
+  assert.equal(matchPlace(L, 'santa rosa').choices.length, 8); // hay más de ocho distritos con ese nombre
+  assert.ok(matchPlace(L, 'santa rosa').choices.every(([l]) => l.startsWith('Santa Rosa · ')));
+  assert.deepEqual(matchPlace(L, 'catacaos'), { code: '200105' });
+  assert.deepEqual(matchPlace(L, 'cataca'), { code: '200105' }); // un solo nombre empieza así
+  assert.deepEqual(matchPlace(L, 'ca'), {}); // dos letras no bastan para adivinar
+  assert.deepEqual(matchPlace(L, 'zzzz'), {});
+  assert.match(String(pickMessage('castilla', matchPlace(L, 'castilla').choices)), /href="#\/zona\?area=200104">Castilla · Piura, Piura<\/a>/);
+  assert.match(String(pickMessage('zzzz', [])), /No encontramos «zzzz»/);
+  assert.equal(String(pickMessage('  ', [])), '');
+});
+
+// Los avisos de calor N° 525, 526 y 527-2026 tal como los publicó el sitio el 20 de diciembre de 2026: cada uno llegó
+// dos veces, por el Telegram del SENAMHI y por el COEN del INDECI («Aviso meteorológico N° 526 del SENAMHI»), y Mi zona
+// los listaba dos veces. El número de aviso está en la base del nivel de cada publicación.
+it('Mi zona muestra cada aviso del SENAMHI una vez, aunque el INDECI también lo difunda', async () => {
+  const { mergeCopies, avisoKey } = await import('../../../public/assets/js/zona.js');
+  const { readFile } = await import('node:fs/promises');
+  const items = JSON.parse(await readFile(new URL('../fixtures/alertas-mapa/avisos-calor-senamhi-indeci-2026-12-20.json', import.meta.url), 'utf8'));
+  assert.equal(items.length, 6);
+  assert.deepEqual(items.map(avisoKey).sort(), ['2026-525', '2026-525', '2026-526', '2026-526', '2026-527', '2026-527']);
+  const merged = mergeCopies(items);
+  assert.equal(merged.length, 3);
+  assert.ok(merged.every((a) => a.institution === 'SENAMHI' && a.alsoBy.join() === 'INDECI'));
+  assert.ok(merged.every((a) => a.title.startsWith('Aviso del SENAMHI')));
+  // Si el INDECI llega primero, igual queda la publicación del SENAMHI.
+  const rev = mergeCopies([...items].reverse());
+  assert.ok(rev.every((a) => a.institution === 'SENAMHI' && a.alsoBy.join() === 'INDECI'));
+  // Sin número de aviso no se junta nada.
+  const plain = items.map((a) => ({ ...a, severity: { ...a.severity, basis: 'tabla de avisos' } }));
+  assert.equal(mergeCopies(plain).length, 6);
+  const now = Date.parse('2026-12-21T01:50:00Z');
+  assert.equal(currentAlerts(items, now).now.length, 3);
+});
