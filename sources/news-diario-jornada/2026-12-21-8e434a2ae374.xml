@@ -1,0 +1,803 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:media="http://search.yahoo.com/mrss/"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Diario Jornada</title>
+	<atom:link href="https://jornada.com.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://jornada.com.pe</link>
+	<description>iÚnete a nuestra comunidad de lectores y mantente informado con Diario Jornada! • EI diario judicial de la región de Ayacucho • Contáctenos: +51 944 233 745</description>
+	<lastBuildDate>Mon, 21 Dec 2026 15:19:41 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.2</generator>
+
+<image>
+	<url>https://jornada.com.pe/wp-content/uploads/2024/06/cropped-logoRedondeadoJORNADA-150x150.webp</url>
+	<title>Diario Jornada</title>
+	<link>https://jornada.com.pe</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Tesis y trabajos universitarios: cómo no perder meses de avance</title>
+		<link>https://jornada.com.pe/tesis-y-trabajos-universitarios-como-no-perder-meses-de-avance/</link>
+		
+		<dc:creator><![CDATA[Redacción &#124; Jornada]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 15:19:41 +0000</pubDate>
+				<category><![CDATA[REDES]]></category>
+		<category><![CDATA[Archivo]]></category>
+		<category><![CDATA[ciberseguridad]]></category>
+		<category><![CDATA[disco duro]]></category>
+		<category><![CDATA[Tesis]]></category>
+		<category><![CDATA[trabajos universitarios]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=108541</guid>
+
+					<description><![CDATA[<p>El Centro Canadiense de Ciberseguridad recomienda conservar tres copias de la información importante, en dos tipos de soporte y con una copia fuera del lugar habitual. Aplicada a una tesis, esta regla evita que un problema con la laptop se lleve también las entrevistas, las correcciones y los capítulos terminados. Perder avances no siempre significa [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/tesis-y-trabajos-universitarios-como-no-perder-meses-de-avance/">Tesis y trabajos universitarios: cómo no perder meses de avance</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p>El Centro Canadiense de Ciberseguridad recomienda conservar tres copias de la información importante, en dos tipos de soporte y con una copia fuera del lugar habitual. Aplicada a una tesis, esta regla evita que un problema con la laptop se lleve también las entrevistas, las correcciones y los capítulos terminados.</p>
+<p>Perder avances no siempre significa que desaparezca todo el documento. También ocurre cuando sobrescribes una tabla, confundes dos borradores o descubres que el respaldo quedó desactualizado. Estos errores se previenen con una rutina que permita recuperar tanto el archivo como sus cambios.</p>
+<h2>Un solo archivo deja todo el avance expuesto</h2>
+<p>Guardar la tesis únicamente en el escritorio concentra el trabajo en un punto vulnerable. Si la computadora falla o te la roban, necesitas otra copia para continuar. Crear una segunda carpeta dentro del mismo equipo ayuda a ordenar, pero ambas siguen dependiendo de ese dispositivo.</p>
+<p>El problema empieza incluso antes de una falla: puedes reemplazar el documento correcto por otro antiguo o eliminar páginas sin advertirlo. <strong>Guardar registra los cambios; respaldar permite recuperarlos desde otra copia.</strong> Son tareas relacionadas, pero una no sustituye a la otra.</p>
+<h3><strong>La investigación ocupa más que el documento principal</strong></h3>
+<p>La carpeta de respaldo debe incluir los materiales necesarios para reconstruir el trabajo: bases de datos, audios, transcripciones, imágenes, referencias y observaciones del asesor. Una tesis recuperada sin los archivos que sustentan sus resultados puede quedar incompleta.</p>
+<p>Ordenar esos materiales en subcarpetas facilita comprobar qué estás protegiendo. Por ejemplo, separa capítulos, fuentes, datos y entregas. Si utilizas un gestor bibliográfico, revisa su procedimiento de respaldo: conservar solamente el texto no garantiza recuperar la biblioteca ni sus adjuntos.</p>
+<h2>El USB sirve para trasladar archivos, pero necesita compañía</h2>
+<p>Una memoria USB resulta práctica para llevar una presentación o imprimir un trabajo. Sin embargo, si contiene la única versión actualizada, perderla también significa perder el avance. El tamaño del dispositivo no cambia esa dependencia.</p>
+<p>Trabajar directamente sobre la memoria añade otro cuidado. Microsoft advierte que desconectar un dispositivo USB mientras está en uso puede dañar los archivos. Termina de guardar, cierra los documentos y utiliza la expulsión segura antes de retirarlo.</p>
+<p>También conviene verificar la copia después de trasladarla. Abre el archivo desde su destino y comprueba que corresponde al avance esperado. Encontrar el nombre correcto en una carpeta no demuestra que el contenido esté completo.</p>
+<p>Para una exposición, llevar el documento editable y una exportación en PDF permite resolver necesidades distintas. El PDF conserva una entrega para consulta, pero no reemplaza los archivos editables ni los datos originales cuando necesitas hacer correcciones.</p>
+<h2>Sobrescribir todo impide volver a una versión útil</h2>
+<p>El nombre «tesis_final_final» puede parecer inofensivo hasta que aparecen varios documentos casi iguales. Sin una convención clara, resulta difícil identificar cuál incluye las observaciones del asesor y cuál conserva un apartado que después decidiste eliminar.</p>
+<p>Una alternativa es usar fecha, capítulo y estado: «2026-08-15_capitulo-2_revision». El nombre describe el contenido sin obligarte a abrir cada archivo. Mantén un documento de trabajo identificable y conserva versiones en momentos relevantes, como una entrega o una revisión extensa.</p>
+<h3><strong>Autoguardado e historial cumplen funciones distintas</strong></h3>
+<p>Según la documentación de Microsoft, el autoguardado de Microsoft 365 funciona con archivos almacenados en OneDrive o SharePoint. El historial permite consultar y restaurar versiones anteriores. <strong>Tener activado el autoguardado no elimina la necesidad de revisar cómo recuperar cambios.</strong></p>
+<p>La autorrecuperación puede ayudar cuando el programa se cierra inesperadamente, pero tampoco equivale a un respaldo independiente. Comprueba qué funciones ofrece tu aplicación y realiza una prueba con un documento secundario antes de necesitarlas en la tesis.</p>
+<p>En trabajos grupales, acuerden además dónde está el archivo principal y quién integra las correcciones. Intercambiar adjuntos sin una referencia común puede producir avances paralelos que luego resultan difíciles de reunir.</p>
+<h2>Las copias automáticas necesitan configuración y comprobaciones</h2>
+<p>Una rutina posible combina el archivo de trabajo en la laptop, una copia en la nube y un respaldo en una unidad externa. Así, la continuidad depende de varios lugares y puedes conservar estados anteriores del proyecto.</p>
+<p>Entre las decisiones para organizar ese respaldo están definir las carpetas, programar las copias y <a href="https://listado.mercadolibre.com.pe/disco-duro-externo">elegir un disco duro externo</a> u otro soporte compatible con la computadora. El dispositivo cumple una función dentro del sistema; comprarlo, por sí solo, no protege ningún avance.</p>
+<p>En Windows, el Historial de archivos permite respaldar bibliotecas y recuperar versiones desde una unidad externa o una ubicación de red. En macOS, Time Machine permite automatizar copias en almacenamiento externo. Revisa que la carpeta de la investigación esté incluida y que el respaldo termine correctamente.</p>
+<h3><strong>Sincronizar también puede propagar errores</strong></h3>
+<p>La nube facilita acceder al trabajo desde distintos equipos, pero sincronizar significa trasladar cambios. Microsoft explica que, en OneDrive, las modificaciones y eliminaciones de una carpeta sincronizada también se reflejan en la nube.</p>
+<p>Por eso conviene comprobar el historial disponible y las opciones de recuperación del servicio. Si trabajas sin internet, verifica después que los cambios se hayan subido. Un icono de error o una cuenta sin espacio requieren atención antes de considerar terminada la copia.</p>
+<p>El Centro Canadiense de Ciberseguridad también recomienda probar los respaldos. Recupera periódicamente un capítulo en otra carpeta y ábrelo. Si utilizas un <strong>disco duro externo</strong>, desconéctalo de forma segura cuando termine la copia y guárdalo separado de la laptop.</p>
+<p>Si guardas entrevistas o datos personales, protege las copias con cifrado y conserva la contraseña en un lugar seguro. El respaldo debe permitir recuperar la investigación sin dejar expuesta la información de quienes participaron.</p>
+<p>En un proyecto compartido, asigna también quién comprobará las copias. Una tarea sin responsable puede quedar pendiente, aunque todos crean que otra persona ya la realizó.</p>
+<p>La frecuencia puede ajustarse al ritmo del trabajo. Si perder una jornada completa sería un problema, una copia semanal deja demasiado avance expuesto. Define la rutina según lo que necesitas poder recuperar.</p>
+<h2>Si el archivo se daña, conserva el original antes de intervenir</h2>
+<p>Cuando un documento deja de abrir, evita reemplazarlo de inmediato. Haz una copia y trabaja sobre ella para conservar el archivo original mientras pruebas alternativas. Anota también cuándo funcionó por última vez: esa referencia ayuda a buscar una versión anterior.</p>
+<p>En Word, Microsoft ofrece la opción «Abrir y reparar», disponible desde el cuadro de apertura de archivos. Puede recuperar algunos documentos dañados, aunque no garantiza resolver todos los casos. Antes de insistir, comprueba también el historial, las copias externas y los archivos de autorrecuperación disponibles.</p>
+<p>Si logras abrirlo, guárdalo con otro nombre y revisa contenido, tablas, imágenes y referencias. Que aparezca la primera página no confirma que <a href="https://jornada.com.pe/ciencia-y-quechua-investigadora-ayacuchana-sustenta-tesis-sobre-cabras/">toda la investigación</a> esté intacta. Compara el resultado con una entrega previa cuando sea posible.</p>
+<p>Si el problema afecta a toda la unidad y los archivos son irremplazables, evita seguir guardando información en ella y busca asistencia especializada. La posibilidad de recuperación dependerá del daño; tener respaldos permite continuar sin esperar ese resultado.</p><p>The post <a href="https://jornada.com.pe/tesis-y-trabajos-universitarios-como-no-perder-meses-de-avance/">Tesis y trabajos universitarios: cómo no perder meses de avance</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/21/21-12-Tesis-y-trabajos-universitarios----como-no-perder-meses-de-avance.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Estafas en citas y anuncios por internet: cómo detectarlas y dónde denunciar en el Perú</title>
+		<link>https://jornada.com.pe/estafas-en-citas-y-anuncios-por-internet-como-detectarlas-y-donde-denunciar-en-el-peru/</link>
+		
+		<dc:creator><![CDATA[Diario Jornada]]></dc:creator>
+		<pubDate>Mon, 21 Dec 2026 00:56:00 +0000</pubDate>
+				<category><![CDATA[REDES]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=108535</guid>
+
+					<description><![CDATA[<p>Una conversación que empieza en una aplicación de citas o en un anuncio publicado en redes sociales puede terminar con un Yape a un desconocido que ya no vuelve a responder. Estas estafas no exigen conocimientos técnicos. Se apoyan en la confianza, en la prisa y en la vergüenza de la víctima, que muchas veces [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/estafas-en-citas-y-anuncios-por-internet-como-detectarlas-y-donde-denunciar-en-el-peru/">Estafas en citas y anuncios por internet: cómo detectarlas y dónde denunciar en el Perú</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p><span style="font-weight: 400;">Una conversación que empieza en una aplicación de citas o en un anuncio publicado en redes sociales puede terminar con un Yape a un desconocido que ya no vuelve a responder. Estas estafas no exigen conocimientos técnicos. Se apoyan en la confianza, en la prisa y en la vergüenza de la víctima, que muchas veces prefiere quedarse callada.</span></p>
+<p><span style="font-weight: 400;">Saber cómo operan permite cortar la conversación a tiempo y, si el daño ya está hecho, presentar una denuncia con pruebas. El </span><b>fraude informático</b><span style="font-weight: 400;"> y la </span><b>suplantación de identidad</b><span style="font-weight: 400;"> están tipificados en la </span><b>Ley 30096, Ley de Delitos Informáticos</b><span style="font-weight: 400;">, y según el Ministerio Público figuran entre los delitos informáticos más denunciados del país.</span></p>
+<h2><span style="font-weight: 400;">Las estafas más comunes</span></h2>
+<p><span style="font-weight: 400;">La más extendida empieza con un </span><b>perfil falso</b><span style="font-weight: 400;">. Los estafadores toman fotos de otra persona, a menudo de cuentas públicas de redes sociales, y arman un perfil atractivo. La conversación avanza rápido, con mucha atención y halagos, hasta que aparece el primer pedido de dinero.</span></p>
+<p><span style="font-weight: 400;">Ese pedido suele llegar como un </span><b>pago por adelantado</b><span style="font-weight: 400;">. Le piden un monto por </span><b>Yape o Plin</b><span style="font-weight: 400;"> para «separar» la cita, cubrir un pasaje o dejar una supuesta garantía. Cuando la transferencia se hace, la cuenta desaparece o llega un segundo pedido con una nueva excusa.</span></p>
+<p><span style="font-weight: 400;">La modalidad más grave es la </span><b>sextorsión</b><span style="font-weight: 400;">. Después de ganarse la confianza de la víctima, el estafador le pide fotos o videos íntimos, o graba una videollamada sin avisar. Luego amenaza con enviar ese material a sus contactos, a su familia o a su trabajo si no le paga. Es una extorsión y debe tratarse como tal.</span></p>
+<p><span style="font-weight: 400;">También se da la </span><b>suplantación de identidad</b><span style="font-weight: 400;">: alguien usa el nombre, las fotos o los datos de otra persona para pedir dinero a terceros o abrir cuentas a su nombre. La Ley 30096 la sanciona en su artículo 9.</span></p>
+<h2><span style="font-weight: 400;">Señales de alerta</span></h2>
+<p><span style="font-weight: 400;">La primera señal es la </span><b>prisa por el dinero</b><span style="font-weight: 400;">. Si le piden pagar algo antes del primer encuentro, por cualquier motivo, lo más probable es que el encuentro nunca se produzca.</span></p>
+<p><span style="font-weight: 400;">Desconfíe también de quien </span><b>se niega a hacer una videollamada</b><span style="font-weight: 400;"> o la posterga siempre con excusas: la cámara malograda, la mala señal, el trabajo. Una persona real que quiere conocerle no tiene problema en mostrarse unos segundos.</span></p>
+<p><span style="font-weight: 400;">Otras alertas:</span></p>
+<ul>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">fotos demasiado cuidadas, de estudio o con aspecto de publicidad;</span></li>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">insistencia en pasar enseguida a WhatsApp o a otra aplicación fuera de la plataforma donde se conocieron;</span></li>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">historias de urgencias económicas, como un familiar enfermo, una deuda o un robo, que aparecen justo cuando la relación parece avanzar.</span></li>
+</ul>
+<h2><span style="font-weight: 400;">Cómo protegerse</span></h2>
+<p><span style="font-weight: 400;">Antes de citarse con alguien, </span><b>verifique el perfil</b><span style="font-weight: 400;">. Una búsqueda inversa de imágenes, con Google Lens u otra herramienta similar, muestra si las fotos aparecen en otras cuentas con otros nombres. Una videollamada breve resuelve casi todas las dudas.</span></p>
+<p><b>No adelante dinero</b><span style="font-weight: 400;"> bajo ningún concepto. Para el primer encuentro, elija un lugar público y concurrido, y avise a alguien de confianza dónde estará y con quién.</span></p>
+<p><span style="font-weight: 400;">Con los anuncios para adultos rige el mismo criterio: es más prudente buscarlos en un portal conocido, como </span><a href="https://erosguia.pe/"><span style="font-weight: 400;">EROSGUIA</span></a><span style="font-weight: 400;">, que responder a un número desconocido que le escribe por Facebook o Instagram.</span></p>
+<p><span style="font-weight: 400;">Ningún sitio web elimina por sí solo el riesgo, así que las reglas anteriores siguen valiendo. No comparta su DNI, su dirección, sus datos bancarios ni fotos comprometedoras con alguien a quien no conoce en persona. Y tome con especial cautela los mensajes de contactos que llegan por redes sin que nadie se los haya presentado.</span></p>
+<h2><span style="font-weight: 400;">Qué hacer si ya fue víctima</span></h2>
+<p><span style="font-weight: 400;">Lo primero es </span><b>no pagar más</b><span style="font-weight: 400;">. En la extorsión, pagar no pone fin a las amenazas: suele abrir la puerta a nuevos pedidos.</span></p>
+<p><span style="font-weight: 400;">Lo segundo es </span><b>no borrar nada</b><span style="font-weight: 400;">. Antes de bloquear a nadie, guarde:</span></p>
+<ul>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">capturas de pantalla de las conversaciones, en las que se vean la fecha y el número o el usuario;</span></li>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">el enlace o el nombre del perfil;</span></li>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">las constancias de los pagos hechos por Yape, Plin o transferencia, con el número de celular y el nombre que mostró la aplicación;</span></li>
+<li style="font-weight: 400;" aria-level="1"><span style="font-weight: 400;">los números de cuenta que le hayan dado.</span></li>
+</ul>
+<p><span style="font-weight: 400;">Si hizo algún pago, comuníquese cuanto antes con su banco o con su billetera digital para reportarlo. Recién después </span><b>bloquee y reporte el perfil</b><span style="font-weight: 400;"> en la plataforma, para que no siga contactando a otras personas.</span></p>
+<h2><span style="font-weight: 400;">Dónde denunciar en el Perú</span></h2>
+<p><span style="font-weight: 400;">Puede presentar la denuncia en </span><b>cualquier comisaría de la Policía Nacional del Perú</b><span style="font-weight: 400;">. Lleve sus pruebas impresas o en el celular. En Lima, la </span><b>División de Investigación de Delitos de Alta Tecnología (Divindat)</b><span style="font-weight: 400;"> de la PNP, que forma parte de la Dirincri, es la unidad especializada en este tipo de delitos.</span></p>
+<p><span style="font-weight: 400;">También puede acudir directamente al </span><b>Ministerio Público</b><span style="font-weight: 400;">. La Fiscalía cuenta desde 2020 con una </span><b>Unidad Fiscal Especializada en Ciberdelincuencia</b><span style="font-weight: 400;">, que brinda apoyo técnico a los fiscales que investigan estos casos.</span></p>
+<p><span style="font-weight: 400;">El marco legal principal es la </span><b>Ley 30096</b><span style="font-weight: 400;">, que sanciona el fraude informático y la suplantación de identidad, entre otros delitos. La extorsión, incluida la que se comete con material íntimo, está penada en el Código Penal.</span></p>
+<p><span style="font-weight: 400;">Denunciar puede resultar incómodo, sobre todo cuando hay imágenes de por medio. Aun así, la denuncia es lo que permite abrir una investigación y deja registrados los números y las cuentas que usaron los estafadores.</span></p><p>The post <a href="https://jornada.com.pe/estafas-en-citas-y-anuncios-por-internet-como-detectarlas-y-donde-denunciar-en-el-peru/">Estafas en citas y anuncios por internet: cómo detectarlas y dónde denunciar en el Perú</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://jornada.com.pe/wp-content/uploads/2026/12/Screenshot_1-1.png" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Tablas de Sarhua: su verdadero nombre y el anhelo de un museo de arte popular en Ayacucho</title>
+		<link>https://jornada.com.pe/tablas-de-sarhua-su-verdadero-nombre-y-el-anhelo-de-un-museo-de-arte-popular-en-ayacucho/</link>
+		
+		<dc:creator><![CDATA[Keily Cordero Guillén]]></dc:creator>
+		<pubDate>Sun, 20 Dec 2026 16:40:22 +0000</pubDate>
+				<category><![CDATA[CULTURAL]]></category>
+		<category><![CDATA[arte popular]]></category>
+		<category><![CDATA[artesanía ayacuchana]]></category>
+		<category><![CDATA[Ayacucho]]></category>
+		<category><![CDATA[Marcial Berrocal]]></category>
+		<category><![CDATA[museo de arte popular]]></category>
+		<category><![CDATA[patrimonio cultural]]></category>
+		<category><![CDATA[Salvador Palomino]]></category>
+		<category><![CDATA[Sarhua]]></category>
+		<category><![CDATA[tabla pacuicui]]></category>
+		<category><![CDATA[Tablas de Sarhua]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=108526</guid>
+
+					<description><![CDATA[<p>El artesano Marcial Berrocal explica el origen de las Tablas de Sarhua y plantea crear un museo de arte popular en Ayacucho</p>
+<p>The post <a href="https://jornada.com.pe/tablas-de-sarhua-su-verdadero-nombre-y-el-anhelo-de-un-museo-de-arte-popular-en-ayacucho/">Tablas de Sarhua: su verdadero nombre y el anhelo de un museo de arte popular en Ayacucho</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">Las conocidas Tablas de Sarhua tienen un nombre originario que pocos conocen: <em>tabla pacuicui</em>. Así lo explicó Marcial Berrocal, maestro artesano nacido en Sarhua, quien recordó que esta expresión artística fue bautizada como “<a href="http://jornada.com.pe/escolares-incorporan-la-pintura-de-tablas-de-sarhua-en-sus-trabajos-artisticos/">Tablas de Sarhua</a>” por el antropólogo Salvador Palomino, luego de conocerla durante sus prácticas en la comunidad, en 1966.</p>
+<p>En una nueva edición de <em>La Charla de los Sábados</em>, conducida por el periodista Juan Camborda, Berrocal compartió detalles sobre el origen, los significados y las transformaciones de esta tradición, reconocida como patrimonio cultural del país. Desde su taller ubicado en Vista Alegre, en el distrito de Carmen Alto, el artesano continúa difundiendo este conocimiento y enseñando a nuevas generaciones a elaborar y pintar estas piezas.</p>
+<p>Berrocal explicó que las tablas tradicionales no se transmitían necesariamente de padres a hijos. Los maestros aprendían observando los dibujos que se conservaban en las viviendas y reproduciendo las escenas que formaban parte de la vida cotidiana de las familias. También recordó que su difusión fuera de Sarhua permitió que esta expresión artística alcanzara nuevos espacios y adquiriera reconocimiento.</p>
+<p><strong>Una tradición que cuenta la vida de las familias</strong></p>
+<p>El maestro artesano detalló que las tablas tienen una forma particular de lectura: se interpretan de abajo hacia arriba. En la base aparece la dedicatoria de quien entrega la pieza, generalmente un compadre, a la familia que construye una vivienda. Los recuadros siguientes representan a los integrantes del hogar, sus actividades, ocupaciones, animales y costumbres.</p>
+<p>Estas pinturas también reflejan elementos de la vida comunitaria y la espiritualidad de Sarhua. Berrocal explicó que en una misma tabla pueden aparecer la Virgen de la Asunción, patrona de la comunidad, y el sol como representación de los dioses andinos. La pieza se coloca tradicionalmente en el techo interior de la vivienda durante la ceremonia de entrega.</p>
+<p>El artesano también aclaró algunos aspectos sobre los materiales utilizados. Contrario a la idea de que las tablas originales siempre fueron elaboradas en maguey, señaló que antiguamente se trabajaban sobre maderas como aliso, pauca, sauce, molle y pati. La incorporación del maguey, explicó, comenzó recién en el año 2000, cuando presentó piezas elaboradas con ese material durante una feria organizada por la llegada de la carretera a Sarhua.</p>
+<p><strong>El arte de Sarhua busca nuevas generaciones</strong></p>
+<p>La tradición también ha incorporado nuevos formatos y temáticas. Berrocal señaló que, desde la década de 1960, los artesanos comenzaron a elaborar piezas que ya no representaban únicamente escenas genealógicas familiares, sino también encargos de empresas y otras instituciones. Entre sus trabajos recordó una tabla dedicada al papa Francisco, que fue entregada por monseñor Salvador Piñeiro durante un viaje a Roma.</p>
+<p>Actualmente, el maestro desarrolla actividades de enseñanza en su taller de Carmen Alto y promueve la denominada Cultura Viva junto con el amauta Máximo Laura. Allí utiliza pequeñas tablas como modelos para que los participantes aprendan a reproducir los dibujos. También invitó a instituciones públicas y privadas a acercarse para conocer esta expresión artística.</p>
+<p><strong>Un museo que sigue pendiente</strong></p>
+<p>Uno de los principales planteamientos de Berrocal es la creación de un Museo de Arte Popular en Ayacucho. Consideró que la región cuenta con una importante diversidad de expresiones artísticas, como los retablos, las Tablas de Sarhua, los textiles de Santa Ana y los trabajos en piedra de Huamanga, pero carece de un espacio que reúna y permita apreciar estas obras.</p>
+<p>El artesano sostuvo que algunas piezas emblemáticas permanecen en viviendas o lugares que no reúnen las condiciones adecuadas para su conservación y exhibición. Por ello, planteó que las autoridades electas coordinen con los maestros artesanos para impulsar un proyecto que permita reunir el patrimonio artístico ayacuchano y otras expresiones del arte popular peruano.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/tablas-de-sarhua-su-verdadero-nombre-y-el-anhelo-de-un-museo-de-arte-popular-en-ayacucho/">Tablas de Sarhua: su verdadero nombre y el anhelo de un museo de arte popular en Ayacucho</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/20/20-12-Tablas-de-Sarhua-su-verdadero-nombre-y-el-anhelo-de-un-museo-de-arte-popular-en-Ayacucho.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Destituyen a fiscal de Ayacucho tras denuncia por presunta violación sexual</title>
+		<link>https://jornada.com.pe/destituyen-a-fiscal-de-ayacucho-tras-denuncia-por-presunta-violacion-sexual/</link>
+		
+		<dc:creator><![CDATA[Imasumacc Vargas Ruíz]]></dc:creator>
+		<pubDate>Sun, 20 Dec 2026 16:37:45 +0000</pubDate>
+				<category><![CDATA[LOCAL]]></category>
+		<category><![CDATA[#Ministerio Público]]></category>
+		<category><![CDATA[Autoridad Desconcentrada de Control]]></category>
+		<category><![CDATA[Ayacucho]]></category>
+		<category><![CDATA[denuncia por violación sexual]]></category>
+		<category><![CDATA[destitución de fiscal]]></category>
+		<category><![CDATA[Edher Rusbel Chipana Huacce]]></category>
+		<category><![CDATA[El Peruano]]></category>
+		<category><![CDATA[Fiscalía de la Nación]]></category>
+		<category><![CDATA[presunta violación sexual]]></category>
+		<category><![CDATA[Tomás Aladino Gálvez]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=108522</guid>
+
+					<description><![CDATA[<p>Fiscalía de la Nación destituyó a Edher Chipana, denunciado por presunta violación sexual a una abogada de 26 años en Ayacucho</p>
+<p>The post <a href="https://jornada.com.pe/destituyen-a-fiscal-de-ayacucho-tras-denuncia-por-presunta-violacion-sexual/">Destituyen a fiscal de Ayacucho tras denuncia por presunta violación sexual</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">Un fiscal adjunto provincial del Distrito <a href="https://jornada.com.pe/fiscalia-vuelve-a-intervenir-la-mph-por-obra-de-s-48-millones/">Fiscal</a> de Ayacucho fue destituido de su cargo luego de ser denunciado por la presunta comisión del delito de violación sexual en agravio de una joven abogada de 26 años, quien también era su compañera de trabajo. La decisión fue oficializada mediante una resolución de la Fiscalía de la Nación, mientras continúan las investigaciones para esclarecer los hechos.</p>
+<p>El representante del Ministerio Público fue identificado como Edher Rusbel Chipana Huacce, de 39 años. Su separación quedó establecida en la Resolución N.° 3968-2026, suscrita por el fiscal de la Nación, Tomás Aladino Gálvez, y publicada el viernes 18 de diciembre de 2026 en el diario oficial El Peruano.</p>
+<p>El documento considera los hechos materia de investigación contra el ahora exfiscal y dispone su destitución del cargo. La medida administrativa se adoptó luego de que la denuncia fuera comunicada a las instancias correspondientes del Ministerio Público.</p>
+<p><strong>Denuncia fue comunicada a la sede central</strong></p>
+<p>De acuerdo con información proporcionada por representantes de la Autoridad Desconcentrada de Control del Ministerio Público en Ayacucho, los hechos denunciados habrían ocurrido el sábado 12 de diciembre. Posteriormente, el fiscal investigado no se habría presentado a su centro de labores el lunes siguiente.</p>
+<p>Esta situación fue comunicada a las instancias de la sede central del Ministerio Público, en Lima, desde donde se realizaron las acciones administrativas correspondientes que derivaron en su separación.</p>
+<p>La destitución se produce mientras las autoridades competentes desarrollan las investigaciones para determinar las circunstancias de lo ocurrido y establecer las responsabilidades que correspondan. La denuncia constituye una imputación que deberá ser esclarecida por las instancias de justicia y control.</p>
+<style>
+  .lt-social {<br />
+    width: 100%;<br />
+    max-width: 400px;<br />
+    margin: 30px auto;<br />
+    border-collapse: collapse;<br />
+    text-align: left;<br />
+    font-family: "Helvetica", Arial, sans-serif;<br />
+    background-color: #fff;<br />
+    border-radius: 8px;<br />
+    overflow: hidden;<br />
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);<br />
+  }</p>
+<p>  .lt-social caption {<br />
+    caption-side: top;<br />
+    font-weight: bold;<br />
+    font-size: 1.1rem;<br />
+    padding: 12px 10px;<br />
+    text-align: left;<br />
+    color: #fff;<br />
+    background: #334b8c;<br />
+  }</p>
+<p>  .lt-social td {<br />
+    padding: 8px 6px;<br />
+    vertical-align: middle;<br />
+    border-top: 1px solid #ddd;<br />
+    color: #000;<br />
+  }</p>
+<p>  /* CELDA DEL ÍCONO */<br />
+  .lt-social td.icon {<br />
+    width: 42px;<br />
+    text-align: center;<br />
+    background-color: #334b8c; /* azul estándar */<br />
+  }</p>
+<p>  /* ÍCONO */<br />
+  .lt-social td.icon img {<br />
+    width: 20px;<br />
+    height: 20px;<br />
+    filter: invert(1); /* blanco puro */<br />
+  }</p>
+<p>  .lt-social a {<br />
+    color: #000;<br />
+    text-decoration: none;<br />
+  }</p>
+<p>  .lt-social a:hover {<br />
+    text-decoration: underline;<br />
+  }</p>
+<p>  @media (max-width: 600px) {<br />
+    .lt-social {<br />
+      font-size: 0.95rem;<br />
+    }<br />
+  }<br />
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/destituyen-a-fiscal-de-ayacucho-tras-denuncia-por-presunta-violacion-sexual/">Destituyen a fiscal de Ayacucho tras denuncia por presunta violación sexual</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/20/20-12-Destituyen-a-fiscal-de-Ayacucho-tras-denuncia-por-presunta-violacion-sexual-1.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Regidor advierte que problemas ambientales de Huamanga pasarán a la próxima gestión municipal</title>
+		<link>https://jornada.com.pe/regidor-advierte-que-problemas-ambientales-de-huamanga-pasaran-a-la-proxima-gestion-municipal/</link>
+		
+		<dc:creator><![CDATA[Imasumacc Vargas Ruíz]]></dc:creator>
+		<pubDate>Sun, 20 Dec 2026 16:22:23 +0000</pubDate>
+				<category><![CDATA[LOCAL]]></category>
+		<category><![CDATA[#Juan Carlos Arango]]></category>
+		<category><![CDATA[#Municipalidad Provincial de Huamanga]]></category>
+		<category><![CDATA[#Residuos Sólidos]]></category>
+		<category><![CDATA[Ayacucho]]></category>
+		<category><![CDATA[César Augusto Murillo Calderón]]></category>
+		<category><![CDATA[Fiscalización municipal]]></category>
+		<category><![CDATA[Gestión Ambiental.]]></category>
+		<category><![CDATA[recojo de basura]]></category>
+		<category><![CDATA[relleno sanitario de Uchuypampa]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=108529</guid>
+
+					<description><![CDATA[<p>El regidor César Murillo advierte que los problemas del relleno sanitario de Uchuypampa y el recojo de basura pasarán a la próxima gestión.</p>
+<p>The post <a href="https://jornada.com.pe/regidor-advierte-que-problemas-ambientales-de-huamanga-pasaran-a-la-proxima-gestion-municipal/">Regidor advierte que problemas ambientales de Huamanga pasarán a la próxima gestión municipal</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">La gestión ambiental es una de las principales tareas pendientes que dejaría la Municipalidad Provincial de Huamanga al concluir la administración del alcalde Juan Carlos Arango. Así lo advirtió el regidor saliente César Augusto <a href="https://jornada.com.pe/cesar-murillo-cuestiona-ultima-audiencia-publica-municipal-y-senala-incumplimientos-de-gestion/">Murillo</a> Calderón, quien cuestionó la falta de medidas para atender los problemas del relleno sanitario de Uchuypampa y el manejo de residuos sólidos en la ciudad.</p>
+<p>Murillo señaló que durante la gestión se realizaron visitas y dos acciones de fiscalización relacionadas con el tratamiento de lixiviados y la impermeabilización del relleno sanitario. Sin embargo, afirmó que las recomendaciones formuladas por los regidores no fueron implementadas y que las intervenciones ejecutadas solo atendieron parcialmente las deficiencias.</p>
+<p>El concejal también cuestionó la acumulación de basura en distintos puntos de Huamanga y advirtió que los problemas ambientales deberán ser asumidos por la próxima administración municipal. A su juicio, el balance de la gestión saliente también presenta deficiencias en la ejecución de obras y el cumplimiento de resultados.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<style>
+  .lt-social {<br />
+    width: 100%;<br />
+    max-width: 400px;<br />
+    margin: 30px auto;<br />
+    border-collapse: collapse;<br />
+    text-align: left;<br />
+    font-family: "Helvetica", Arial, sans-serif;<br />
+    background-color: #fff;<br />
+    border-radius: 8px;<br />
+    overflow: hidden;<br />
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);<br />
+  }</p>
+<p>  .lt-social caption {<br />
+    caption-side: top;<br />
+    font-weight: bold;<br />
+    font-size: 1.1rem;<br />
+    padding: 12px 10px;<br />
+    text-align: left;<br />
+    color: #fff;<br />
+    background: #334b8c;<br />
+  }</p>
+<p>  .lt-social td {<br />
+    padding: 8px 6px;<br />
+    vertical-align: middle;<br />
+    border-top: 1px solid #ddd;<br />
+    color: #000;<br />
+  }</p>
+<p>  /* CELDA DEL ÍCONO */<br />
+  .lt-social td.icon {<br />
+    width: 42px;<br />
+    text-align: center;<br />
+    background-color: #334b8c; /* azul estándar */<br />
+  }</p>
+<p>  /* ÍCONO */<br />
+  .lt-social td.icon img {<br />
+    width: 20px;<br />
+    height: 20px;<br />
+    filter: invert(1); /* blanco puro */<br />
+  }</p>
+<p>  .lt-social a {<br />
+    color: #000;<br />
+    text-decoration: none;<br />
+  }</p>
+<p>  .lt-social a:hover {<br />
+    text-decoration: underline;<br />
+  }</p>
+<p>  @media (max-width: 600px) {<br />
+    .lt-social {<br />
+      font-size: 0.95rem;<br />
+    }<br />
+  }<br />
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/regidor-advierte-que-problemas-ambientales-de-huamanga-pasaran-a-la-proxima-gestion-municipal/">Regidor advierte que problemas ambientales de Huamanga pasarán a la próxima gestión municipal</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/20/20-12-Regidor-advierte-que-problemas-ambientales-de-Huamanga-pasaran-a-la-proxima-gestion-municipal-1.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Vecinos alertan sobre contaminación del río Alameda y posibles casos de leptospirosis</title>
+		<link>https://jornada.com.pe/vecinos-alertan-sobre-contaminacion-del-rio-alameda-y-posibles-casos-de-leptospirosis/</link>
+		
+		<dc:creator><![CDATA[Imasumacc Vargas Ruíz]]></dc:creator>
+		<pubDate>Sun, 20 Dec 2026 16:00:51 +0000</pubDate>
+				<category><![CDATA[LOCAL]]></category>
+		<category><![CDATA[#Carmen Alto]]></category>
+		<category><![CDATA[#Huamanga]]></category>
+		<category><![CDATA[aguas residuales]]></category>
+		<category><![CDATA[Ayacucho]]></category>
+		<category><![CDATA[contaminación Ambiental]]></category>
+		<category><![CDATA[contaminación del agua]]></category>
+		<category><![CDATA[Dirección Regional de Salud]]></category>
+		<category><![CDATA[fiscalía ambiental]]></category>
+		<category><![CDATA[Leptospirosis]]></category>
+		<category><![CDATA[Moraspampa]]></category>
+		<category><![CDATA[Municipalidad de Carmen Alto]]></category>
+		<category><![CDATA[río Alameda]]></category>
+		<category><![CDATA[salud publica]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=108519</guid>
+
+					<description><![CDATA[<p>Vecinos denuncian presuntos vertimientos al río Alameda y alertan sobre posibles casos de leptospirosis en Moraspampa y Carmen Alto</p>
+<p>The post <a href="https://jornada.com.pe/vecinos-alertan-sobre-contaminacion-del-rio-alameda-y-posibles-casos-de-leptospirosis/">Vecinos alertan sobre contaminación del río Alameda y posibles casos de leptospirosis</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">La contaminación del <a href="https://jornada.com.pe/menor-de-17-anos-es-intervenido-por-serenos-con-bolsitas-de-presunta-marihuana-a-orillas-del-rio-alameda-en-huamanga/">río Alameda</a> y la advertencia sobre posibles casos de leptospirosis en sectores de Moraspampa y Carmen Alto mantienen preocupados a los vecinos de Huamanga. Una dirigente vecinal del sector 1 denunció presuntas descargas de aguas residuales que estarían afectando el cauce y pidió la intervención de las autoridades sanitarias y ambientales para determinar el alcance del problema.</p>
+<p>Según la denuncia, la situación no sería reciente y los reclamos de la población no habrían recibido una respuesta concreta por parte de las autoridades municipales. La dirigente señaló que uno de los factores que agravaría el escenario sería el presunto vertimiento de aguas residuales provenientes de la jurisdicción de Carmen Alto hacia el río Alameda.</p>
+<p>A esta situación se sumarían la proliferación de roedores, la presencia de perros callejeros y otras condiciones de insalubridad en zonas cercanas al cauce. Los residentes temen que estos factores representen un riesgo para las familias que viven en los alrededores, especialmente para niños y adultos mayores.</p>
+<p><strong>Piden investigar posibles casos de leptospirosis</strong></p>
+<p>La mayor preocupación de los vecinos está relacionada con los reportes de posibles brotes de leptospirosis en Moraspampa y la zona 1 de Carmen Alto. La dirigente sostuvo que existen alertas sobre esta enfermedad y pidió que la Dirección Regional de Salud de Ayacucho se traslade a los sectores señalados para verificar si hay personas afectadas y evaluar las condiciones sanitarias.</p>
+<p>La leptospirosis es una enfermedad infecciosa que puede transmitirse a las personas por contacto con agua o suelo contaminado con orina de animales infectados. Por ello, la población considera urgente establecer si las condiciones denunciadas representan un riesgo real de transmisión. Hasta el momento, la información proporcionada por la dirigente no confirma un brote ni acredita casos diagnosticados en esos sectores.</p>
+<p>“Necesitamos que Salud intervenga, que se acerquen a las zonas afectadas, que investiguen y que nos digan qué está pasando. No podemos esperar a que aparezcan más personas enfermas para recién reaccionar. La prevención tiene que ser una prioridad”, manifestó.</p>
+<p><strong>Cuestionan fiscalización municipal</strong></p>
+<p>La denunciante también cuestionó la actuación de la Municipalidad Distrital de Carmen Alto y pidió que sus áreas de Desarrollo Económico y Medio Ambiente realicen inspecciones para identificar el origen de las presuntas descargas contaminantes. Asimismo, solicitó que se determinen responsabilidades y se establezcan medidas para evitar que las aguas residuales continúen llegando al río.</p>
+<p>A este pedido se suma la intervención de la Fiscalía Especializada en Materia Ambiental, a fin de que evalúe los hechos denunciados y determine si existen responsabilidades por una posible afectación ambiental.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<style> 
+  .lt-social {
+    width: 100%;
+    max-width: 400px;
+    margin: 30px auto;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: "Helvetica", Arial, sans-serif;
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }</p>
+<p>  .lt-social caption {
+    caption-side: top;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 12px 10px;
+    text-align: left;
+    color: #fff;
+    background: #334b8c;
+  }</p>
+<p>  .lt-social td {
+    padding: 8px 6px;
+    vertical-align: middle;
+    border-top: 1px solid #ddd;
+    color: #000;
+  }</p>
+<p>  /* CELDA DEL ÍCONO */
+  .lt-social td.icon {
+    width: 42px;
+    text-align: center;
+    background-color: #334b8c; /* azul estándar */
+  }</p>
+<p>  /* ÍCONO */
+  .lt-social td.icon img {
+    width: 20px;
+    height: 20px;
+    filter: invert(1); /* blanco puro */
+  }</p>
+<p>  .lt-social a {
+    color: #000;
+    text-decoration: none;
+  }</p>
+<p>  .lt-social a:hover {
+    text-decoration: underline;
+  }</p>
+<p>  @media (max-width: 600px) {
+    .lt-social {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+<table class="lt-social">
+<caption>Jornada &#8211; Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1"  alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1"  alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1"  alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1"  alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1"  alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/vecinos-alertan-sobre-contaminacion-del-rio-alameda-y-posibles-casos-de-leptospirosis/">Vecinos alertan sobre contaminación del río Alameda y posibles casos de leptospirosis</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/20/20-12-Vecinos-alertan-sobre-contaminacion-del-rio-Alameda-y-posibles-casos-de-leptospirosis.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Niños con autismo enfrentan barreras para recibir terapias y educación inclusiva en Ayacucho</title>
+		<link>https://jornada.com.pe/ninos-con-autismo-enfrentan-barreras-para-recibir-terapias-y-educacion-inclusiva-en-ayacucho/</link>
+		
+		<dc:creator><![CDATA[Imasumacc Vargas Ruíz]]></dc:creator>
+		<pubDate>Sun, 20 Dec 2026 15:37:29 +0000</pubDate>
+				<category><![CDATA[LOCAL]]></category>
+		<category><![CDATA[#Discapacidad]]></category>
+		<category><![CDATA[#Hospital Regional de Ayacucho]]></category>
+		<category><![CDATA[autismo]]></category>
+		<category><![CDATA[Ayacucho]]></category>
+		<category><![CDATA[DREA]]></category>
+		<category><![CDATA[EsSalud]]></category>
+		<category><![CDATA[inclusión educativa]]></category>
+		<category><![CDATA[Instituto Regional de Rehabilitación]]></category>
+		<category><![CDATA[Maribel Machaca]]></category>
+		<category><![CDATA[Mentes de Colores]]></category>
+		<category><![CDATA[Pabel Bellido]]></category>
+		<category><![CDATA[TEA]]></category>
+		<category><![CDATA[terapias especializadas]]></category>
+		<category><![CDATA[Trastorno del Espectro Autista]]></category>
+		<category><![CDATA[UGEL]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=108517</guid>
+
+					<description><![CDATA[<p>Familias de Ayacucho denuncian falta de especialistas y docentes capacitados para atender a niños con autismo y piden un instituto de rehabilitación</p>
+<p>The post <a href="https://jornada.com.pe/ninos-con-autismo-enfrentan-barreras-para-recibir-terapias-y-educacion-inclusiva-en-ayacucho/">Niños con autismo enfrentan barreras para recibir terapias y educación inclusiva en Ayacucho</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p data-pm-slice="1 1 []">La falta de especialistas para terapias, las limitaciones en los servicios de salud y la escasa capacitación docente para atender a estudiantes con trastorno del espectro autista (TEA) mantienen pendientes las demandas de las familias en Ayacucho. Maribel Machaca, representante de la asociación <a href="https://jornada.com.pe/asociacion-mentes-de-colores-pide-que-lopez-aliaga-se-disculpe-tras-declaraciones-sobre-autismo/">Mentes de Colores</a>, cuestionó que durante la gestión regional saliente de Wilfredo Oscorima no se haya dado suficiente atención a estas necesidades y sostuvo que las prioridades estuvieron centradas principalmente en obras de infraestructura.</p>
+<blockquote class="td_pull_quote td_pull_center">
+<p style="text-align: left;">“No han hecho trabajos sociales, solamente se han encargado de hacer trabajos de infraestructura, cemento, ladrillo, y eso no es. La parte social la han tenido bastante abandonada”, manifestó Machaca.</p>
+</blockquote>
+<p>La representante explicó que las familias encuentran dificultades para acceder a una atención especializada y continua. Según indicó, el Hospital Regional de Ayacucho no cuenta con suficientes profesionales para responder a la demanda, mientras que EsSalud también presenta limitaciones por la falta de personal especializado en terapias. Esta situación afecta las posibilidades de desarrollo de niños y adolescentes que requieren acompañamiento permanente.</p>
+<p>Las dificultades también se presentan en las instituciones educativas. Machaca advirtió que algunos docentes no cuentan con la preparación necesaria para trabajar con estudiantes con autismo y cuestionó la falta de intervención de las instancias responsables, como la Unidad de Gestión Educativa Local (UGEL) y la Dirección Regional de Educación de Ayacucho (DREA).</p>
+<p><strong>Un caso que expone las dificultades en las escuelas</strong></p>
+<p>Como ejemplo, relató el caso de un escolar de Vilcas Huamán que sufrió agresiones en su institución educativa. Según su versión, la asociación y la madre del menor tuvieron que insistir para que las entidades correspondientes atendieran la situación. El estudiante logró reincorporarse a sus actividades escolares durante la última semana del año académico y necesitó el acompañamiento de su progenitora para superar el temor de volver a sufrir agresiones.</p>
+<p>Machaca también señaló que las familias de comunidades alejadas enfrentan prejuicios y falta de información sobre el autismo. Por ello, consideró necesario que los establecimientos de salud cuenten con personal preparado para orientar a los padres y promover una mayor comprensión de esta condición.</p>
+<p><strong>Un compromiso pendiente para la próxima gestión</strong></p>
+<p>Frente a este panorama, la representante de Mentes de Colores informó que participó en una reunión con Pabel Bellido Miranda, entonces candidato al Gobierno Regional, junto con otras organizaciones de personas con discapacidad. En ese encuentro, según indicó, se suscribió un acta de compromiso para impulsar la creación de un Instituto Regional de Rehabilitación en Ayacucho.</p>
+<p>La propuesta busca brindar atención a personas con diferentes tipos de discapacidad y evitar que las familias tengan que trasladarse hasta Lima para acceder a servicios especializados. Machaca espera reunirse con el gobernador electo y la vicegobernadora para conocer qué acciones se adoptarán y cómo se cumplirá el compromiso.</p>
+<p>La representante recordó que durante la campaña de la gestión saliente también recibieron ofrecimientos para construir un centro de rehabilitación dirigido a niños con autismo e implementar terapias de lenguaje y ocupacionales. Sin embargo, afirmó que esas propuestas no llegaron a concretarse.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<blockquote class="wp-embedded-content" data-secret="6jmg7nDIV1"><p><a href="https://jornada.com.pe/asociacion-mentes-de-colores-pide-que-lopez-aliaga-se-disculpe-tras-declaraciones-sobre-autismo/">Asociación Mentes de Colores pide que López Aliaga se disculpe tras declaraciones sobre autismo</a></p></blockquote>
+<p><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="6jmg7nDIV1" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://jornada.com.pe/asociacion-mentes-de-colores-pide-que-lopez-aliaga-se-disculpe-tras-declaraciones-sobre-autismo/embed/#?secret=sWkhIvbfW3#?secret=6jmg7nDIV1" title="«Asociación Mentes de Colores pide que López Aliaga se disculpe tras declaraciones sobre autismo» — Diario Jornada" width="600"></iframe></p><p>The post <a href="https://jornada.com.pe/ninos-con-autismo-enfrentan-barreras-para-recibir-terapias-y-educacion-inclusiva-en-ayacucho/">Niños con autismo enfrentan barreras para recibir terapias y educación inclusiva en Ayacucho</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/20/20-12-Ninos-con-autismo-enfrentan-barreras-para-recibir-terapias-y-educacion-inclusiva-en-Ayacucho-1.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Cierre del ciclo académico: Bellas Artes lleva el talento de sus estudiantes a las calles</title>
+		<link>https://jornada.com.pe/cierre-del-ciclo-academico-bellas-artes-lleva-el-talento-de-sus-estudiantes-a-las-calles/</link>
+		
+		<dc:creator><![CDATA[Keily Cordero Guillén]]></dc:creator>
+		<pubDate>Sat, 19 Dec 2026 17:22:49 +0000</pubDate>
+				<category><![CDATA[CULTURAL]]></category>
+		<category><![CDATA[Bellas Artes]]></category>
+		<category><![CDATA[Exposición]]></category>
+		<category><![CDATA[Felipe Guamán Poma de Ayala]]></category>
+		<category><![CDATA[Pintura]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=108514</guid>
+
+					<description><![CDATA[<p>El arte salió de las aulas para encontrarse con el público. Estudiantes de la Escuela Superior de Formación Artística Pública Felipe Guamán Poma de Ayala de Ayacucho presentaron el pasado viernes 18 de diciembre una exposición con los trabajos desarrollados durante el ciclo académico 2026, como muestra de sus aprendizajes, propuestas creativas y exploraciones en [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/cierre-del-ciclo-academico-bellas-artes-lleva-el-talento-de-sus-estudiantes-a-las-calles/">Cierre del ciclo académico: Bellas Artes lleva el talento de sus estudiantes a las calles</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p dir="ltr">El arte salió de las aulas para encontrarse con el público. Estudiantes de la Escuela Superior de Formación Artística Pública Felipe Guamán Poma de Ayala de Ayacucho presentaron el pasado viernes 18 de diciembre una exposición con los trabajos desarrollados durante el ciclo académico 2026, como muestra de sus aprendizajes, propuestas creativas y exploraciones en distintas disciplinas. La jornada se desarrolló en la primera cuadra del jirón 28 de Julio, desde las 8:00 a. m. hasta las 5:00 p. m., y congregó las producciones de las carreras de Educación Artística y Artista Profesional, esta última con las menciones de pintura, escultura y grabado-diseño gráfico.</p>
+<p dir="ltr">El docente Juan Chuchón Feria explicó que la muestra incluyó diversas técnicas y manifestaciones, entre ellas pintura, escultura, grabado, performances y propuestas de diseño gráfico, especialidad que también presentó productos interactivos, multimedia y souvenirs. La iniciativa buscó compartir con la ciudadanía los contenidos visuales y las experiencias creativas desarrolladas por los estudiantes durante su formación. Según se destacó, la educación superior artística cumple un papel fundamental en la formación de profesionales capaces de desarrollar propuestas propias, investigar lenguajes visuales y aportar a la conservación, renovación y difusión de las expresiones culturales.</p>
+<p dir="ltr">Chuchón Feria señaló que uno de los principales desafíos de la institución es la limitada disponibilidad de espacios adecuados para exhibir las obras de sus estudiantes. Indicó que existe un proyecto pendiente de viabilización y expresó su expectativa de que pueda concretarse con la próxima gestión de autoridades. El docente también hizo un llamado a las instituciones públicas y privadas para trabajar de manera articulada y promover iniciativas que generen mayores oportunidades para los artistas en formación. Así, la jornada marcó el cierre de las actividades académicas de 2026.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<table class="lt-social">
+<caption>Jornada – Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/cierre-del-ciclo-academico-bellas-artes-lleva-el-talento-de-sus-estudiantes-a-las-calles/">Cierre del ciclo académico: Bellas Artes lleva el talento de sus estudiantes a las calles</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/19/19-12-Cierre-del-ciclo-academico-Bellas-Artes-lleva-el-talento-de-sus-estudiantes-a-las-calles.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>Ayacucho busca ser sede de los Juegos Bolivarianos de la Juventud 2030</title>
+		<link>https://jornada.com.pe/ayacucho-busca-ser-sede-de-los-juegos-bolivarianos-de-la-juventud-2030/</link>
+		
+		<dc:creator><![CDATA[Sharay Anaya]]></dc:creator>
+		<pubDate>Sat, 19 Dec 2026 17:12:21 +0000</pubDate>
+				<category><![CDATA[DEPORTES]]></category>
+		<category><![CDATA[Ayacucho]]></category>
+		<category><![CDATA[IPD]]></category>
+		<category><![CDATA[Jeenny Samanez]]></category>
+		<category><![CDATA[Juegos Bolivarianos de la Juventud 2030]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=108511</guid>
+
+					<description><![CDATA[<p>Ayacucho busca convertirse en sede de los III Juegos Bolivarianos de la Juventud 2030; sin embargo, la aspiración de albergar esta competencia internacional contrasta con las obras deportivas que todavía permanecen inconclusas en la región. Durante una conferencia de prensa, en la que participaron autoridades y representantes vinculados al deporte, entre ellos el gobernador regional [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/ayacucho-busca-ser-sede-de-los-juegos-bolivarianos-de-la-juventud-2030/">Ayacucho busca ser sede de los Juegos Bolivarianos de la Juventud 2030</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p dir="ltr">Ayacucho busca convertirse en sede de los III Juegos Bolivarianos de la Juventud 2030; sin embargo, la aspiración de albergar esta competencia internacional contrasta con las obras deportivas que todavía permanecen inconclusas en la región. Durante una conferencia de prensa, en la que participaron autoridades y representantes vinculados al deporte, entre ellos el gobernador regional electo, Pabel Bellido, se expusieron los avances de las gestiones para conseguir la sede y los desafíos que deberá afrontar la región. El director del IPD Ayacucho informó que ya se realizaron reuniones con el Comité Olímpico Peruano, cuyo presidente, Renzo Manyari Velazco, habría expresado su respaldo a la postulación, y señaló que existen compromisos de autoridades regionales y locales para conseguir el aval del Congreso y de la Presidencia de la República. No obstante, reconoció que se trata de un proceso que demandará tiempo y coordinación.</p>
+<p dir="ltr">Uno de los planteamientos del funcionario es que la administración económica de los juegos no se centralice en Lima, como ocurrió en anteriores ediciones, sino que pueda manejarse desde Ayacucho, con participación del Gobierno Regional y los municipios. Según sostuvo, el evento permitiría dinamizar la economía mediante el turismo, el transporte y otras actividades comerciales. Por su parte, la diputada Jeenny Samanez destacó que la llegada de deportistas extranjeros y sus familiares representaría una oportunidad para impulsar la gastronomía, el turismo y la proyección internacional de la región.</p>
+<p dir="ltr">Sin embargo, la congresista también cuestionó el estado de las obras deportivas en Ayacucho. Tras señalar que realizó labores de fiscalización, manifestó que para culminar el estadio Los Vencedores faltarían S/ 14 millones, mientras que para concluir el Centro de Alto Rendimiento se necesitarían S/ 200 millones. Afirmó que los recursos correspondientes ya habrían sido transferidos y cuestionó que las infraestructuras continúen inconclusas. Indicó además que citó a las autoridades responsables ante la Comisión de Educación, Cultura y Deporte del Congreso, de la que forma parte, pero que estas no acudieron. Sus declaraciones ponen sobre la mesa la necesidad de esclarecer el destino de los presupuestos, conocer cuánto se ha ejecutado y determinar qué falta para culminar los proyectos deportivos fundamentales para una eventual organización de la competencia.</p>
+<p dir="ltr">Por otro lado, ambos representantes señalaron la importancia de fortalecer el deporte regional. El director del IPD planteó que Ayacucho pueda contar con deportistas en las selecciones nacionales de 2030, en disciplinas como judo, karate, kickboxing, atletismo, fútbol, básquet y vóley, y Samanez reconoció los reclamos de los atletas por mejores condiciones de entrenamiento, infraestructura adecuada y acompañamiento de especialistas, como psicólogos deportivos.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<table class="lt-social">
+<caption>Jornada – Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/ayacucho-busca-ser-sede-de-los-juegos-bolivarianos-de-la-juventud-2030/">Ayacucho busca ser sede de los Juegos Bolivarianos de la Juventud 2030</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/19/19-12-Ayacucho-busca-ser-sede-de-los-Juegos-Bolivarianos-de-la-Juventud-2030.webp" medium="image"></media:content>
+	</item>
+		<item>
+		<title>¡Ayacucho rumbo a Colombia! La sub-9 del colegio Luis Carranza se corona campeón</title>
+		<link>https://jornada.com.pe/ayacucho-rumbo-a-colombia-la-sub-9-del-colegio-luis-carranza-se-corona-campeon/</link>
+		
+		<dc:creator><![CDATA[Sharay Anaya]]></dc:creator>
+		<pubDate>Sat, 19 Dec 2026 16:49:55 +0000</pubDate>
+				<category><![CDATA[DEPORTES]]></category>
+		<category><![CDATA[#Fútbol Portugués]]></category>
+		<category><![CDATA[Luis Carranza]]></category>
+		<category><![CDATA[sub-9]]></category>
+		<guid isPermaLink="false">https://jornada.com.pe/?p=108508</guid>
+
+					<description><![CDATA[<p>La institución educativa Luis Carranza se consagró campeona de la categoría Calichín (sub-9) del Torneo Departamental de Fútbol Impactando Vidas Ayacucho Adidas Kids 2026, resultado que le permitió obtener su clasificación a la Gran Finalísima. El equipo ayacuchano destacó en la competencia y consiguió avanzar tras imponerse al representante de Pisco en la etapa disputada [&#8230;]</p>
+<p>The post <a href="https://jornada.com.pe/ayacucho-rumbo-a-colombia-la-sub-9-del-colegio-luis-carranza-se-corona-campeon/">¡Ayacucho rumbo a Colombia! La sub-9 del colegio Luis Carranza se corona campeón</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></description>
+										<content:encoded><![CDATA[<p dir="ltr">La institución educativa Luis Carranza se consagró campeona de la categoría Calichín (sub-9) del Torneo Departamental de Fútbol Impactando Vidas Ayacucho Adidas Kids 2026, resultado que le permitió obtener su clasificación a la Gran Finalísima. El equipo ayacuchano destacó en la competencia y consiguió avanzar tras imponerse al representante de Pisco en la etapa disputada en Lima.</p>
+<p dir="ltr">Los pequeños futbolistas tendrán ahora un nuevo desafío: viajar a Colombia para representar a Ayacucho en una competencia internacional. La clasificación es resultado de su participación en el programa Impactando Vidas, iniciativa liderada por Mónica Liyau que promueve el fútbol escolar y la formación integral de niños de instituciones educativas públicas, mediante actividades deportivas y orientación complementaria.</p>
+<p dir="ltr">Con este logro, los estudiantes del colegio Luis Carranza llevarán el nombre de su institución y de Ayacucho fuera del país. Su participación en Colombia representa una oportunidad para mostrar su talento futbolístico y adquirir experiencia competitiva desde temprana edad.</p>
+<ul>
+<li><strong>Versión resumida, lee la información completa en la edición impresa y la edición digital de <a href="https://pro.jornada.com.pe/"><em>Jornada</em></a></strong></li>
+</ul>
+<table class="lt-social">
+<caption>Jornada – Redes sociales</caption>
+<tbody>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg 1600w" alt="Facebook" /></td>
+<td><a href="https://www.facebook.com/diariojornada" target="_blank" rel="noopener">Facebook</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg 1600w" alt="Instagram" /></td>
+<td><a href="https://www.instagram.com/diariojornada.ayac/" target="_blank" rel="noopener">Instagram</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/tiktok.svg 1600w" alt="TikTok" /></td>
+<td><a href="https://www.tiktok.com/@diario.jornada" target="_blank" rel="noopener">TikTok</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/x.svg 1600w" alt="X" /></td>
+<td><a href="https://x.com/diariojornada" target="_blank" rel="noopener">X (Twitter)</a></td>
+</tr>
+<tr>
+<td class="icon"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" fifu-data-sizes="auto" fifu-data-src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg" fifu-data-srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" fifu-lazy="1" class="td-animation-stack-type0-2"  sizes="244px" srcset="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 75w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 100w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 150w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 240w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 320w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 500w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 640w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 800w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1024w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1280w, https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg 1600w" alt="WhatsApp" /></td>
+<td><a href="https://www.whatsapp.com/channel/0029Va1rjhJBFLgNh5iBHM3V" target="_blank" rel="noopener">Canal de WhatsApp</a></td>
+</tr>
+</tbody>
+</table><p>The post <a href="https://jornada.com.pe/ayacucho-rumbo-a-colombia-la-sub-9-del-colegio-luis-carranza-se-corona-campeon/">¡Ayacucho rumbo a Colombia! La sub-9 del colegio Luis Carranza se corona campeón</a> first appeared on <a href="https://jornada.com.pe">Diario Jornada</a>.</p>]]></content:encoded>
+					
+		
+		
+		<media:content url="https://biblioteca.jornada.com.pe/images/2026/12/19/19-12-Ayacucho-rumbo-a-Colombia-La-sub-9-del-colegio-Luis-Carranza-se-corona-campeon.webp" medium="image"></media:content>
+	</item>
+	</channel>
+</rss>
