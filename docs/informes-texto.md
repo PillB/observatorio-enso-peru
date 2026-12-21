@@ -11,7 +11,7 @@ muestra cada vista.
 | Comunicado oficial del ENFEN | PDF (texto) | Sí | Estado, número, fecha de emisión, próximo comunicado y la **perspectiva** por región (magnitud esperada y hasta cuándo). Las probabilidades del comunicado son imágenes: se toman del informe técnico. |
 | Informe técnico del ENFEN | PDF de 10–17 MB (texto) | Sí | **ICEN temporal** (estimado del ENFEN antes del ICEN oficial del IGP) y **probabilidades mensuales** por región (Niño 1+2 y Niño 3.4). |
 | ICEN del IGP | `ICEN.txt` | Sí, ya estructurado | Serie mensual oficial. |
-| Avisos del SENAMHI | Telegram y capa ArcGIS (GEOSINPAD) | Sí, ya estructurado | Se leen como alertas con su vigencia. |
+| Avisos del SENAMHI | Telegram, capas WFS del GeoServer del SENAMHI (IDESEP) y, de respaldo, ArcGIS de GEOSINPAD | Sí, ya estructurado | Se leen como alertas con su vigencia; el nivel y las zonas por día de los avisos meteorológicos salen de la capa `g_aviso:view_aviso` ([niveles-de-aviso](niveles-de-aviso.md)). |
 | COEN / INDECI | RSS | Sí, ya estructurado | Alertas y reportes. |
 | Escenarios de riesgo del CENEPRED | PDF | No como dato | El comunicado los cita; el sitio enlaza el comunicado. |
 | Boletines de la ANA y del SENAMHI (hidrológicos) | PDF, solo desde el Perú | No como dato | Fuera del alcance de las vistas actuales; si se agregan, van por el recolector del Perú. |

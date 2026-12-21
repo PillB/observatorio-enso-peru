@@ -188,21 +188,21 @@
   </g>
   <g class="ar-edge" id="a2-e-8" data-edge="8" data-from="src-enfen" data-to="collect" tabindex="0">
     <title>8. ENFEN portal → Download: API, listing and PDFs. The official communiqué arrives even though the portal does not answer the cloud.</title>
-    <path class="ar-e ar-e-data" d="M758 396 L714 396 Q708 396 708 402 L708 642 Q708 648 702 648 L682 648" marker-end="url(#a2-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="708" cy="522" r="9"/>
-    <text class="ar-t" x="708" y="525.8" font-size="10.5" text-anchor="middle">8</text>
+    <path class="ar-e ar-e-data" d="M758 396 L720 396 Q714 396 714 402 L714 642 Q714 648 708 648 L682 648" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="714" cy="522" r="9"/>
+    <text class="ar-t" x="714" y="525.8" font-size="10.5" text-anchor="middle">8</text>
   </g>
   <g class="ar-edge" id="a2-e-9" data-edge="9" data-from="src-icen" data-to="collect" tabindex="0">
     <title>9. ICEN over http (IGP) → Download: ICEN http. Kept like the rest, in case Actions&#x27; request fails.</title>
-    <path class="ar-e ar-e-data" d="M758 534 L720 534 Q714 534 714 540 L714 678 Q714 684 708 684 L682 684" marker-end="url(#a2-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="714" cy="609" r="9"/>
-    <text class="ar-t" x="714" y="612.8" font-size="10.5" text-anchor="middle">9</text>
+    <path class="ar-e ar-e-data" d="M758 534 L714 534 Q708 534 708 540 L708 678 Q708 684 702 684 L682 684" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="708" cy="609" r="9"/>
+    <text class="ar-t" x="708" y="612.8" font-size="10.5" text-anchor="middle">9</text>
   </g>
   <g class="ar-edge" id="a2-e-10" data-edge="10" data-from="src-pages" data-to="collect" tabindex="0">
     <title>10. SENAMHI, ANA, IMARPE… → Download: archive pages. The original is kept as a backup for when a reader exists.</title>
-    <path class="ar-e ar-e-data" d="M758 678 L714 678 Q708 678 708 684 L708 720 Q708 726 702 726 L682 726" marker-end="url(#a2-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="733" cy="678" r="9"/>
-    <text class="ar-t" x="733" y="681.8" font-size="10.5" text-anchor="middle">10</text>
+    <path class="ar-e ar-e-data" d="M758 690 L714 690 Q708 690 708 696 L708 720 Q708 726 702 726 L682 726" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="733" cy="690" r="9"/>
+    <text class="ar-t" x="733" y="693.8" font-size="10.5" text-anchor="middle">10</text>
   </g>
   <g class="ar-edge" id="a2-e-11" data-edge="11" data-from="collect" data-to="pdfs" tabindex="0">
     <title>11. Download → ENFEN PDFs and links: listings → PDFs. The PDFs are looked up in the listings that answered tonight.</title>
@@ -457,16 +457,20 @@
     <text class="ar-s" x="770" y="571.9" font-size="11">Over https it does not answer even from Peru.</text>
   </g>
   <g class="ar-node-g" id="a2-n-src-pages" data-node="src-pages">
-    <title>SENAMHI, ANA, IMARPE…. The 13 pages on its fixed list, kept as a backup; those the registry marks geoblocked only arrive this way. The SENAMHI warning table gives its warnings their level.</title>
-    <rect class="ar-node ar-g-sources" x="758" y="615.6" width="280" height="120.7" rx="8"/>
-    <rect class="ar-f-sources" x="758" y="623.6" width="4" height="104.7" rx="2"/>
+    <title>SENAMHI, ANA, IMARPE…. The 13 pages on its fixed list, kept as a backup; those the registry marks geoblocked only arrive this way. The SENAMHI warning table is a fallback for its warnings&#x27; level: since 17-12-2026 it is an app with no rows and the level comes from the GeoServer (A12).</title>
+    <rect class="ar-node ar-g-sources" x="758" y="615.6" width="280" height="151.1" rx="8"/>
+    <rect class="ar-f-sources" x="758" y="623.6" width="4" height="135.1" rx="2"/>
     <rect class="ar-tile ar-f-sources" x="770" y="625.6" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-sources" transform="translate(773 628.6)"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></g>
-    <text class="ar-t" x="808" y="645.1" font-size="12.5">SENAMHI, ANA, IMARPE…</text>
+    <text class="ar-t" x="808" y="640.1" font-size="12.5">SENAMHI, ANA,</text>
+    <text class="ar-t" x="808" y="656.4" font-size="12.5">IMARPE…</text>
     <text class="ar-s" x="770" y="677" font-size="11">The 13 pages on its fixed list, kept as a</text>
     <text class="ar-s" x="770" y="692.2" font-size="11">backup; those the registry marks geoblocked</text>
     <text class="ar-s" x="770" y="707.4" font-size="11">only arrive this way. The SENAMHI warning</text>
-    <text class="ar-s" x="770" y="722.6" font-size="11">table gives its warnings their level.</text>
+    <text class="ar-s" x="770" y="722.6" font-size="11">table is a fallback for its warnings&#x27; level: since</text>
+    <text class="ar-s" x="770" y="737.8" font-size="11">17-12-2026 it is an app with no rows and the</text>
+    <text class="ar-s" x="770" y="752.9" font-size="11">level comes from the GeoServer (A12).</text>
+    <a class="ar-annex" href="a12-en.svg" data-annex="a12"><title>Annex A12: Alert map: each warning&#x27;s level and zones</title><rect class="ar-tag" x="995.3" y="622.6" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1012.6" y="635.1" font-size="10.5" text-anchor="middle">A12</text></a>
   </g>
   <g class="ar-node-g" id="a2-n-branch" data-node="branch">
     <title>data-peru branch. Each push replaces the contents; git history keeps the previous ones. The pipeline uses copies up to 7 days old and warns at 36 h. Technology: git push, enso-relay/1.</title>

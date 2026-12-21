@@ -28,12 +28,18 @@ Código:
 | Naranja | Nivel 2 | Peligro: prepararse |
 | Amarillo | Nivel 1 | Estar atento |
 | Verde | Sin avisos de El Niño vigentes | Que no haya aviso no quiere decir que no haya riesgo |
-| Rayado | El aviso todavía no empieza | Se espera, aún no rige |
+| Rayado (o punteado en el correo) sin color de hoy | El aviso todavía no empieza | Se espera, aún no rige |
+| Color de hoy con «luego …» (y «↑» en el mosaico del correo) | Un día siguiente del mismo aviso, u otro aviso próximo, trae un nivel más alto (`zonas.split_levels`, `boletin.later_text`) | El color es el nivel de hoy; «luego Rojo» dice a qué sube. Desde el 19-12-2026: antes se pintaba el más alto de todos los días y el departamento se veía rojo un día antes |
 | Qué se viene | Estado del ENFEN y su comunicado | Las probabilidades salen **solo** de la tabla del informe técnico del ENFEN, con su página; si el informe está vencido o no se leyó, no se muestra ninguna |
 | Riesgo de fondo | Escenario de riesgo por lluvias del CENEPRED | Distritos en riesgo muy alto y alto, sin cambios |
 | Daños | Reportes del INDECI de las últimas 72 horas | Se cuentan, con su enlace |
 
-Un mismo aviso del SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»). Los avisos que no son de
+Un aviso del SENAMHI por zonas (nivel 2, 3 y 4 el mismo día, leído del GeoServer del SENAMHI) da a cada departamento
+el nivel más alto que le toca en el mapa del día, no el nivel del aviso: la misma regla del mapa de alertas
+([mapa-alertas](mapa-alertas.md#zonas-por-distrito-un-aviso-varios-niveles), `zonas.active_levels`). Un mismo aviso del
+SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»). El mapa de alertas del sitio cuenta los
+avisos de todos los peligros; el boletín, solo los de El Niño: por eso un departamento puede tener color en el sitio y
+verde en el boletín (el pie del mapa de alertas lo aclara). Los avisos que no son de
 El Niño (heladas, friaje, calor en la selva, volcanes) se cuentan aparte y no pintan el mapa.
 
 ### Orden de los departamentos

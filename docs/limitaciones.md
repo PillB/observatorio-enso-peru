@@ -58,11 +58,16 @@ queda pendiente en la consola de documentos.
 
 Las páginas web del SENAMHI y de la ANA no responden a servidores fuera
 del Perú; el recolector desde el Perú las descarga cada día a las 21:00 si
-está instalado. De ellas el sitio usa hoy solo la tabla de avisos
-meteorológicos del SENAMHI (`?p=aviso-meteorologico`): da el nivel y la
-vigencia de esos avisos en el mapa de alertas ([mapa-alertas](mapa-alertas.md)).
-Sin la copia del Perú, un aviso meteorológico queda «Sin nivel» salvo que
-su texto cite el color, y con la vigencia que diga su texto. Las demás
+está instalado. De ellas el sitio usa solo la tabla de avisos
+meteorológicos del SENAMHI (`?p=aviso-meteorologico`), y desde el 17-12-2026
+solo como respaldo: ese día la página pasó a ser una aplicación sin filas en
+el HTML, y el nivel, la vigencia por día y las zonas por distrito de esos
+avisos salen del GeoServer del SENAMHI (IDESEP), que sí responde fuera del
+Perú ([mapa-alertas](mapa-alertas.md), [niveles-de-aviso](niveles-de-aviso.md)).
+Si el GeoServer no responde o sus mapas no coinciden con el aviso, el aviso
+queda «Nivel pendiente» (incidencia `idesep-unread`). La capa de peligro de
+incendios forestales del SENAMHI solo se lee de GEOSINPAD (INDECI), que no
+responde desde Actions ni desde n8n desde el 17-12-2026: mientras tanto falta. Las demás
 páginas del SENAMHI y de la ANA se archivan, pero todavía no alimentan
 indicadores. Del IMARPE, el repositorio no responde a GitHub Actions desde
 el 22 de octubre de 2026 (desde el Perú aún no se midió): la sonda semanal

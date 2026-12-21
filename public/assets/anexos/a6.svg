@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1492.1" role="group" aria-labelledby="a6-t a6-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1522.4" role="group" aria-labelledby="a6-t a6-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
   <title id="a6-t">Anexo A6 · Noticias y alertas: lectura, filtro, histórico y lugar</title>
   <desc id="a6-d">Las noticias y alertas en la corrida diaria: descarga, lectura tolerante, filtro de relevancia y peligros, histórico de solo anexar con su copia y ubicación por UBIGEO con las correcciones de la consola.</desc>
   <style>
@@ -113,7 +113,7 @@
     <marker id="a6-m-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-control" d="M0 0L10 5L0 10z"/></marker>
     <marker id="a6-m-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-human" d="M0 0L10 5L0 10z"/></marker>
   </defs>
-  <rect class="ar-bg" x="0" y="0" width="1440" height="1492.1" rx="14"/>
+  <rect class="ar-bg" x="0" y="0" width="1440" height="1522.4" rx="14"/>
   <text class="ar-big" x="20" y="38" font-size="20">Anexo A6 · Noticias y alertas: lectura, filtro, histórico y lugar</text>
   <a class="ar-annex" href="../arquitectura.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Volver al diagrama completo</text></a>
   <text class="ar-s" x="20" y="60" font-size="12">Cada corrida lee 168 feeds, se queda con las notas sobre El Niño o sobre un peligro en el Perú, las suma a un histórico que nunca borra y ubica cada una en su departamento, provincia y distrito. Los revisores corrigen el lugar en la</text>
@@ -128,16 +128,16 @@
   <text class="ar-s" x="330" y="121" font-size="11.5">disparo o control</text>
   <path class="ar-e ar-e-human" d="M449.1 117 L483.1 117" stroke-dasharray="8 3 2 3" marker-end="url(#a6-m-human)"/>
   <text class="ar-s" x="491.1" y="121" font-size="11.5">paso manual</text>
-  <rect class="ar-col" x="36" y="141" width="300" height="704.1" rx="10"/>
+  <rect class="ar-col" x="36" y="141" width="300" height="734.4" rx="10"/>
   <text class="ar-h" x="48" y="166" font-size="15">Lectura</text>
   <text class="ar-m" x="48" y="183" font-size="10.5">8 hilos · en serie por servidor · 60 s por feed</text>
-  <rect class="ar-col" x="392" y="141" width="300" height="704.1" rx="10"/>
+  <rect class="ar-col" x="392" y="141" width="300" height="734.4" rx="10"/>
   <text class="ar-h" x="404" y="166" font-size="15">Filtro y peligros</text>
   <text class="ar-m" x="404" y="183" font-size="10.5">news.py · feedparse.py · hazardparse.py</text>
-  <rect class="ar-col" x="748" y="141" width="300" height="704.1" rx="10"/>
+  <rect class="ar-col" x="748" y="141" width="300" height="734.4" rx="10"/>
   <text class="ar-h" x="760" y="166" font-size="15">Histórico</text>
   <text class="ar-m" x="760" y="183" font-size="10.5">solo anexar · copia en data-archive</text>
-  <rect class="ar-col" x="1104" y="141" width="300" height="704.1" rx="10"/>
+  <rect class="ar-col" x="1104" y="141" width="300" height="734.4" rx="10"/>
   <text class="ar-h" x="1116" y="166" font-size="15">Lugar y grupos</text>
   <text class="ar-m" x="1116" y="183" font-size="10.5">geo.py · limites.py · geopoly.py · geo_overrides.py</text>
   
@@ -174,33 +174,33 @@
   </g>
   <g class="ar-edge" id="a6-e-6" data-edge="6" data-from="fetch" data-to="hazards" tabindex="0">
     <title>6. Descarga de feeds → Alertas sin RSS: fuentes de alertas. Cada fuente de alertas con su formato propio.</title>
-    <path class="ar-e ar-e-data" d="M326 606 L372 606 Q378 606 378 600 L378 438 Q378 432 384 432 L402 432" marker-end="url(#a6-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="519" r="9"/>
-    <text class="ar-t" x="378" y="522.8" font-size="10.5" text-anchor="middle">6</text>
+    <path class="ar-e ar-e-data" d="M326 606 L372 606 Q378 606 378 600 L378 456 Q378 450 384 450 L402 450" marker-end="url(#a6-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="528" r="9"/>
+    <text class="ar-t" x="378" y="531.8" font-size="10.5" text-anchor="middle">6</text>
   </g>
   <g class="ar-edge" id="a6-e-7" data-edge="7" data-from="parse" data-to="relevance" tabindex="0">
     <title>7. Lectura tolerante → Relevancia: entradas. Titular, resumen, fecha y enlace.</title>
-    <path class="ar-e ar-e-data" d="M682 258 L702 258 Q708 258 708 264 L708 606 Q708 612 702 612 L682 612" marker-end="url(#a6-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="708" cy="435" r="9"/>
-    <text class="ar-t" x="708" y="438.8" font-size="10.5" text-anchor="middle">7</text>
+    <path class="ar-e ar-e-data" d="M682 258 L702 258 Q708 258 708 264 L708 636 Q708 642 702 642 L682 642" marker-end="url(#a6-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="708" cy="450" r="9"/>
+    <text class="ar-t" x="708" y="453.8" font-size="10.5" text-anchor="middle">7</text>
   </g>
   <g class="ar-edge" id="a6-e-8" data-edge="8" data-from="hazards" data-to="relevance" tabindex="0">
     <title>8. Alertas sin RSS → Relevancia: avisos con lugar. Los avisos traen su lugar y severidad desde la fuente.</title>
-    <path class="ar-e ar-e-data" d="M540 514.4 L540 544.4" marker-end="url(#a6-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="540" cy="529.4" r="9"/>
-    <text class="ar-t" x="540" y="533.2" font-size="10.5" text-anchor="middle">8</text>
+    <path class="ar-e ar-e-data" d="M540 544.8 L540 574.8" marker-end="url(#a6-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="559.8" r="9"/>
+    <text class="ar-t" x="540" y="563.6" font-size="10.5" text-anchor="middle">8</text>
   </g>
   <g class="ar-edge" id="a6-e-9" data-edge="9" data-from="relevance" data-to="tags" tabindex="0">
     <title>9. Relevancia → 13 tipos de peligro: notas relevantes. Solo las que pasan el filtro.</title>
-    <path class="ar-e ar-e-data" d="M540 680.3 L540 710.3" marker-end="url(#a6-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="540" cy="695.3" r="9"/>
-    <text class="ar-t" x="540" y="699.1" font-size="10.5" text-anchor="middle">9</text>
+    <path class="ar-e ar-e-data" d="M540 710.7 L540 740.7" marker-end="url(#a6-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="725.7" r="9"/>
+    <text class="ar-t" x="540" y="729.5" font-size="10.5" text-anchor="middle">9</text>
   </g>
   <g class="ar-edge" id="a6-e-10" data-edge="10" data-from="tags" data-to="append" tabindex="0">
     <title>10. 13 tipos de peligro → Solo anexar: notas nuevas. Una nota ya vista no se agrega otra vez.</title>
-    <path class="ar-e ar-e-data" d="M682 768 L726 768 Q732 768 732 762 L732 576 Q732 570 738 570 L758 570" marker-end="url(#a6-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="732" cy="669" r="9"/>
-    <text class="ar-t" x="732" y="672.8" font-size="10.5" text-anchor="middle">10</text>
+    <path class="ar-e ar-e-data" d="M682 804 L726 804 Q732 804 732 798 L732 576 Q732 570 738 570 L758 570" marker-end="url(#a6-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="732" cy="687" r="9"/>
+    <text class="ar-t" x="732" y="690.8" font-size="10.5" text-anchor="middle">10</text>
   </g>
   <g class="ar-edge" id="a6-e-11" data-edge="11" data-from="prev" data-to="append" tabindex="0">
     <title>11. Histórico publicado → Solo anexar: histórico anterior. La base sobre la que se anexa.</title>
@@ -307,46 +307,49 @@
     <text class="ar-chip-t" x="420" y="308.5" font-size="10">feedparse.py</text>
   </g>
   <g class="ar-node-g" id="a6-n-hazards" data-node="hazards">
-    <title>Alertas sin RSS. Convierte USGS (GeoJSON), DHN, PTWC, CENVUL, Telegram y capas ArcGIS del SENAMHI, el COEN del INDECI y los focos de calor de FIRMS en notas con lugar y severidad. Tecnología: hazardparse.py, severity.py.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="354.5" width="280" height="159.9" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="362.5" width="4" height="143.9" rx="2"/>
+    <title>Alertas sin RSS. Convierte USGS (GeoJSON), DHN, PTWC, CENVUL, Telegram y capas del SENAMHI (GeoServer IDESEP o GEOSINPAD), el COEN del INDECI y los focos de calor de FIRMS en notas con lugar y severidad. El nivel y las zonas de los avisos del SENAMHI se completan después (A12). Tecnología: hazardparse.py, severity.py.</title>
+    <rect class="ar-node ar-g-pipeline" x="402" y="354.5" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="362.5" width="4" height="174.3" rx="2"/>
     <rect class="ar-tile ar-f-pipeline" x="414" y="364.5" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-pipeline" transform="translate(417 367.5)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
     <text class="ar-t" x="452" y="384" font-size="12.5">Alertas sin RSS</text>
     <text class="ar-s" x="414" y="416" font-size="11">Convierte USGS (GeoJSON), DHN, PTWC,</text>
-    <text class="ar-s" x="414" y="431.1" font-size="11">CENVUL, Telegram y capas ArcGIS del</text>
-    <text class="ar-s" x="414" y="446.3" font-size="11">SENAMHI, el COEN del INDECI y los focos de</text>
-    <text class="ar-s" x="414" y="461.5" font-size="11">calor de FIRMS en notas con lugar y</text>
-    <text class="ar-s" x="414" y="476.7" font-size="11">severidad.</text>
-    <rect class="ar-chip" x="414" y="486.4" width="89.7" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="498.4" font-size="10">hazardparse.py</text>
-    <rect class="ar-chip" x="508.7" y="486.4" width="67.6" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="514.7" y="498.4" font-size="10">severity.py</text>
+    <text class="ar-s" x="414" y="431.1" font-size="11">CENVUL, Telegram y capas del SENAMHI</text>
+    <text class="ar-s" x="414" y="446.3" font-size="11">(GeoServer IDESEP o GEOSINPAD), el COEN</text>
+    <text class="ar-s" x="414" y="461.5" font-size="11">del INDECI y los focos de calor de FIRMS en</text>
+    <text class="ar-s" x="414" y="476.7" font-size="11">notas con lugar y severidad. El nivel y las</text>
+    <text class="ar-s" x="414" y="491.9" font-size="11">zonas de los avisos del SENAMHI se</text>
+    <text class="ar-s" x="414" y="507.1" font-size="11">completan después (A12).</text>
+    <rect class="ar-chip" x="414" y="516.8" width="89.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="528.8" font-size="10">hazardparse.py</text>
+    <rect class="ar-chip" x="508.7" y="516.8" width="67.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="514.7" y="528.8" font-size="10">severity.py</text>
+    <a class="ar-annex" href="a12.svg" data-annex="a12"><title>Anexo A12: Mapa de alertas: nivel y zonas de cada aviso</title><rect class="ar-tag" x="639.3" y="361.5" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="656.6" y="374" font-size="10.5" text-anchor="middle">A12</text></a>
   </g>
   <g class="ar-node-g" id="a6-n-relevance" data-node="relevance">
     <title>Relevancia. Medios generales: un término del ENSO o el peligro en el titular. Medios locales, del Estado y de peligros del Perú: basta un peligro. Descarta empleo, accidentes, sismos menores de 4 y simulacros.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="544.4" width="280" height="135.9" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="552.4" width="4" height="119.9" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="554.4" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 557.4)"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/></g>
-    <text class="ar-t" x="452" y="573.9" font-size="12.5">Relevancia</text>
-    <text class="ar-s" x="414" y="605.9" font-size="11">Medios generales: un término del ENSO o el</text>
-    <text class="ar-s" x="414" y="621" font-size="11">peligro en el titular. Medios locales, del</text>
-    <text class="ar-s" x="414" y="636.2" font-size="11">Estado y de peligros del Perú: basta un</text>
-    <text class="ar-s" x="414" y="651.4" font-size="11">peligro. Descarta empleo, accidentes, sismos</text>
-    <text class="ar-s" x="414" y="666.6" font-size="11">menores de 4 y simulacros.</text>
+    <rect class="ar-node ar-g-pipeline" x="402" y="574.8" width="280" height="135.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="582.8" width="4" height="119.9" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="584.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 587.8)"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/></g>
+    <text class="ar-t" x="452" y="604.3" font-size="12.5">Relevancia</text>
+    <text class="ar-s" x="414" y="636.2" font-size="11">Medios generales: un término del ENSO o el</text>
+    <text class="ar-s" x="414" y="651.4" font-size="11">peligro en el titular. Medios locales, del</text>
+    <text class="ar-s" x="414" y="666.6" font-size="11">Estado y de peligros del Perú: basta un</text>
+    <text class="ar-s" x="414" y="681.8" font-size="11">peligro. Descarta empleo, accidentes, sismos</text>
+    <text class="ar-s" x="414" y="696.9" font-size="11">menores de 4 y simulacros.</text>
   </g>
   <g class="ar-node-g" id="a6-n-tags" data-node="tags">
     <title>13 tipos de peligro. Lluvias, inundación, huaico, sequía, calor, frío, viento, oleaje, sismo, volcán, incendio, emergencia y salud, además de El Niño o La Niña.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="710.3" width="280" height="120.7" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="718.3" width="4" height="104.7" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="720.3" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 723.3)"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></g>
-    <text class="ar-t" x="452" y="739.8" font-size="12.5">13 tipos de peligro</text>
-    <text class="ar-s" x="414" y="771.8" font-size="11">Lluvias, inundación, huaico, sequía, calor, frío,</text>
-    <text class="ar-s" x="414" y="786.9" font-size="11">viento, oleaje, sismo, volcán, incendio,</text>
-    <text class="ar-s" x="414" y="802.1" font-size="11">emergencia y salud, además de El Niño o La</text>
-    <text class="ar-s" x="414" y="817.3" font-size="11">Niña.</text>
+    <rect class="ar-node ar-g-pipeline" x="402" y="740.7" width="280" height="120.7" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="748.7" width="4" height="104.7" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="750.7" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 753.7)"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></g>
+    <text class="ar-t" x="452" y="770.2" font-size="12.5">13 tipos de peligro</text>
+    <text class="ar-s" x="414" y="802.1" font-size="11">Lluvias, inundación, huaico, sequía, calor, frío,</text>
+    <text class="ar-s" x="414" y="817.3" font-size="11">viento, oleaje, sismo, volcán, incendio,</text>
+    <text class="ar-s" x="414" y="832.5" font-size="11">emergencia y salud, además de El Niño o La</text>
+    <text class="ar-s" x="414" y="847.7" font-size="11">Niña.</text>
   </g>
   <g class="ar-node-g" id="a6-n-prev" data-node="prev">
     <title>Histórico publicado. news/items.jsonl de la publicación anterior (3 intentos). Solo con 404 en el sitio y en data-archive se trata como primera publicación.</title>
@@ -444,118 +447,118 @@
     <text class="ar-s" x="1126" y="762.9" font-size="11">la misma región: titular más temprano,</text>
     <text class="ar-s" x="1126" y="778.1" font-size="11">medios, resumen y enlaces.</text>
   </g>
-  <line class="ar-rule" x1="20" y1="885.1" x2="1420" y2="885.1"/>
-  <text class="ar-h" x="20" y="915.1" font-size="15">Pasos y conexiones: qué viaja por cada línea, cuándo y por qué</text>
-  <circle class="ar-badge ar-e-trigger" cx="30" cy="943.1" r="9"/>
-  <text class="ar-t" x="30" y="946.9" font-size="10.5" text-anchor="middle">1</text>
-  <text class="ar-t" x="50" y="947.1" font-size="11.5">prohibidos por robots.txt</text>
-  <text class="ar-m" x="50" y="961.1" font-size="10.5">168 feeds → Feeds reader</text>
-  <text class="ar-s" x="50" y="976.1" font-size="11">Los feeds reader siguen su propio ritmo; los demás se piden en cada</text>
-  <text class="ar-s" x="50" y="991.1" font-size="11">corrida.</text>
-  <circle class="ar-badge ar-e-trigger" cx="30" cy="1014.1" r="9"/>
-  <text class="ar-t" x="30" y="1017.9" font-size="10.5" text-anchor="middle">2</text>
-  <text class="ar-t" x="50" y="1018.1" font-size="11.5">cuando toca</text>
-  <text class="ar-m" x="50" y="1032.1" font-size="10.5">Feeds reader → Descarga de feeds</text>
-  <text class="ar-s" x="50" y="1047.1" font-size="11">Si no pasaron 20 h desde el último pedido, no se piden y queda su estado</text>
-  <text class="ar-s" x="50" y="1062.1" font-size="11">anterior.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1085.1" r="9"/>
-  <text class="ar-t" x="30" y="1088.9" font-size="10.5" text-anchor="middle">3</text>
-  <text class="ar-t" x="50" y="1089.1" font-size="11.5">127 feeds en cada corrida</text>
-  <text class="ar-m" x="50" y="1103.1" font-size="10.5">168 feeds → Descarga de feeds</text>
-  <text class="ar-s" x="50" y="1118.1" font-size="11">Uno tras otro por servidor, por cortesía; 10 minutos para empezar todos.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1141.1" r="9"/>
-  <text class="ar-t" x="30" y="1144.9" font-size="10.5" text-anchor="middle">4</text>
-  <text class="ar-t" x="50" y="1145.1" font-size="11.5">resultado por feed</text>
-  <text class="ar-m" x="50" y="1159.1" font-size="10.5">Descarga de feeds → Estado de cada feed</text>
-  <text class="ar-s" x="50" y="1174.1" font-size="11">Un feed sin entradas nuevas en mucho tiempo se marca inactivo.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1197.1" r="9"/>
-  <text class="ar-t" x="30" y="1200.9" font-size="10.5" text-anchor="middle">5</text>
-  <text class="ar-t" x="50" y="1201.1" font-size="11.5">feeds de noticias</text>
-  <text class="ar-m" x="50" y="1215.1" font-size="10.5">Descarga de feeds → Lectura tolerante</text>
-  <text class="ar-s" x="50" y="1230.1" font-size="11">XML, JSON o HTML tal como llegaron.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="943.1" r="9"/>
-  <text class="ar-t" x="506" y="946.9" font-size="10.5" text-anchor="middle">6</text>
-  <text class="ar-t" x="526" y="947.1" font-size="11.5">fuentes de alertas</text>
-  <text class="ar-m" x="526" y="961.1" font-size="10.5">Descarga de feeds → Alertas sin RSS</text>
-  <text class="ar-s" x="526" y="976.1" font-size="11">Cada fuente de alertas con su formato propio.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="999.1" r="9"/>
-  <text class="ar-t" x="506" y="1002.9" font-size="10.5" text-anchor="middle">7</text>
-  <text class="ar-t" x="526" y="1003.1" font-size="11.5">entradas</text>
-  <text class="ar-m" x="526" y="1017.1" font-size="10.5">Lectura tolerante → Relevancia</text>
-  <text class="ar-s" x="526" y="1032.1" font-size="11">Titular, resumen, fecha y enlace.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1055.1" r="9"/>
-  <text class="ar-t" x="506" y="1058.9" font-size="10.5" text-anchor="middle">8</text>
-  <text class="ar-t" x="526" y="1059.1" font-size="11.5">avisos con lugar</text>
-  <text class="ar-m" x="526" y="1073.1" font-size="10.5">Alertas sin RSS → Relevancia</text>
-  <text class="ar-s" x="526" y="1088.1" font-size="11">Los avisos traen su lugar y severidad desde la fuente.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1111.1" r="9"/>
-  <text class="ar-t" x="506" y="1114.9" font-size="10.5" text-anchor="middle">9</text>
-  <text class="ar-t" x="526" y="1115.1" font-size="11.5">notas relevantes</text>
-  <text class="ar-m" x="526" y="1129.1" font-size="10.5">Relevancia → 13 tipos de peligro</text>
-  <text class="ar-s" x="526" y="1144.1" font-size="11">Solo las que pasan el filtro.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1167.1" r="9"/>
-  <text class="ar-t" x="506" y="1170.9" font-size="10.5" text-anchor="middle">10</text>
-  <text class="ar-t" x="526" y="1171.1" font-size="11.5">notas nuevas</text>
-  <text class="ar-m" x="526" y="1185.1" font-size="10.5">13 tipos de peligro → Solo anexar</text>
-  <text class="ar-s" x="526" y="1200.1" font-size="11">Una nota ya vista no se agrega otra vez.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1223.1" r="9"/>
-  <text class="ar-t" x="506" y="1226.9" font-size="10.5" text-anchor="middle">11</text>
-  <text class="ar-t" x="526" y="1227.1" font-size="11.5">histórico anterior</text>
-  <text class="ar-m" x="526" y="1241.1" font-size="10.5">Histórico publicado → Solo anexar</text>
-  <text class="ar-s" x="526" y="1256.1" font-size="11">La base sobre la que se anexa.</text>
-  <circle class="ar-badge ar-e-fallback" cx="982" cy="943.1" r="9"/>
-  <text class="ar-t" x="982" y="946.9" font-size="10.5" text-anchor="middle">12</text>
-  <text class="ar-t" x="1002" y="947.1" font-size="11.5">notas que falten o rehacer</text>
-  <text class="ar-m" x="1002" y="961.1" font-size="10.5">Copia en data-archive → Solo anexar</text>
-  <text class="ar-s" x="1002" y="976.1" font-size="11">news-history-restored si suma notas; news-history-missing si tiene que</text>
-  <text class="ar-s" x="1002" y="991.1" font-size="11">rehacerlo.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1014.1" r="9"/>
-  <text class="ar-t" x="982" y="1017.9" font-size="10.5" text-anchor="middle">13</text>
-  <text class="ar-t" x="1002" y="1018.1" font-size="11.5">todo el histórico</text>
-  <text class="ar-m" x="1002" y="1032.1" font-size="10.5">Solo anexar → Ubicación (UBIGEO)</text>
-  <text class="ar-s" x="1002" y="1047.1" font-size="11">Se vuelve a ubicar todo con las reglas actuales: una mejora vale también</text>
-  <text class="ar-s" x="1002" y="1062.1" font-size="11">para las notas viejas.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1085.1" r="9"/>
-  <text class="ar-t" x="982" y="1088.9" font-size="10.5" text-anchor="middle">14</text>
-  <text class="ar-t" x="1002" y="1089.1" font-size="11.5">lugar automático</text>
-  <text class="ar-m" x="1002" y="1103.1" font-size="10.5">Ubicación (UBIGEO) → Correcciones de la consola</text>
-  <text class="ar-s" x="1002" y="1118.1" font-size="11">Con su método, confianza y evidencia.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1141.1" r="9"/>
-  <text class="ar-t" x="982" y="1144.9" font-size="10.5" text-anchor="middle">15</text>
-  <text class="ar-t" x="1002" y="1145.1" font-size="11.5">lugar final</text>
-  <text class="ar-m" x="1002" y="1159.1" font-size="10.5">Correcciones de la consola → Qué se publica</text>
-  <text class="ar-s" x="1002" y="1174.1" font-size="11">Gana la corrección con la revisión mayor.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1197.1" r="9"/>
-  <text class="ar-t" x="982" y="1200.9" font-size="10.5" text-anchor="middle">16</text>
-  <text class="ar-t" x="1002" y="1201.1" font-size="11.5">notas ubicadas</text>
-  <text class="ar-m" x="1002" y="1215.1" font-size="10.5">Qué se publica → Grupos de notas</text>
-  <text class="ar-s" x="1002" y="1230.1" font-size="11">Los grupos se arman con las notas recientes.</text>
-  <line class="ar-rule" x1="20" y1="1291.1" x2="1420" y2="1291.1"/>
-  <text class="ar-h" x="20" y="1321.1" font-size="15">Si algo falla: qué pasa y qué respaldo entra</text>
-  <g class="ar-warn" transform="translate(20 1338.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1353.1" font-size="11.5">Un feed no responde o llega roto</text>
-  <text class="ar-s" x="50" y="1368.1" font-size="11">Se usa la copia más reciente del Perú o de n8n; si no hay, queda como</text>
-  <text class="ar-s" x="50" y="1383.1" font-size="11">caído en news/feeds.json y la corrida sigue.</text>
-  <g class="ar-warn" transform="translate(20 1395.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1410.1" font-size="11.5">Falla toda la lectura de noticias</text>
-  <text class="ar-s" x="50" y="1425.1" font-size="11">Se sirven las notas anteriores y las últimas alertas conocidas; las 15</text>
-  <text class="ar-s" x="50" y="1440.1" font-size="11">fuentes de alertas figuran como no leídas, para que el silencio no parezca</text>
-  <text class="ar-s" x="50" y="1455.1" font-size="11">calma.</text>
-  <g class="ar-warn" transform="translate(496 1338.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="1353.1" font-size="11.5">El histórico publicado no se puede leer</text>
-  <text class="ar-s" x="526" y="1368.1" font-size="11">Se rehace con la copia de data-archive; sin copia, se publican solo las de</text>
-  <text class="ar-s" x="526" y="1383.1" font-size="11">hoy marcadas restarted y la corrida siguiente lo completa.</text>
-  <g class="ar-warn" transform="translate(496 1395.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="1410.1" font-size="11.5">Una corrida pidió los feeds reader y no publicó</text>
-  <text class="ar-s" x="526" y="1425.1" font-size="11">Su estado y sus notas quedan en la caché de Actions: la siguiente no los</text>
-  <text class="ar-s" x="526" y="1440.1" font-size="11">pide antes de 20 h y no pierde esas notas.</text>
-  <g class="ar-warn" transform="translate(972 1338.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="1353.1" font-size="11.5">La consola no responde o el sitio está en GitHub Pages</text>
-  <text class="ar-s" x="1002" y="1368.1" font-size="11">Se aplican las correcciones ya publicadas en geo/overrides.json.</text>
-  <g class="ar-warn" transform="translate(972 1380.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="1395.1" font-size="11.5">El histórico crece demasiado</text>
-  <text class="ar-s" x="1002" y="1410.1" font-size="11">El histórico se publica en partes de hasta 10 MiB (enso/partes.py) y</text>
-  <text class="ar-s" x="1002" y="1425.1" font-size="11">site-file-large avisa de cualquier archivo desde 20 MiB (Cloudflare sirve</text>
-  <text class="ar-s" x="1002" y="1440.1" font-size="11">hasta 25 MiB); la copia comprimida deja de crecer, con aviso, antes de 90</text>
-  <text class="ar-s" x="1002" y="1455.1" font-size="11">MiB.</text>
+  <line class="ar-rule" x1="20" y1="915.4" x2="1420" y2="915.4"/>
+  <text class="ar-h" x="20" y="945.4" font-size="15">Pasos y conexiones: qué viaja por cada línea, cuándo y por qué</text>
+  <circle class="ar-badge ar-e-trigger" cx="30" cy="973.4" r="9"/>
+  <text class="ar-t" x="30" y="977.2" font-size="10.5" text-anchor="middle">1</text>
+  <text class="ar-t" x="50" y="977.4" font-size="11.5">prohibidos por robots.txt</text>
+  <text class="ar-m" x="50" y="991.4" font-size="10.5">168 feeds → Feeds reader</text>
+  <text class="ar-s" x="50" y="1006.4" font-size="11">Los feeds reader siguen su propio ritmo; los demás se piden en cada</text>
+  <text class="ar-s" x="50" y="1021.4" font-size="11">corrida.</text>
+  <circle class="ar-badge ar-e-trigger" cx="30" cy="1044.4" r="9"/>
+  <text class="ar-t" x="30" y="1048.2" font-size="10.5" text-anchor="middle">2</text>
+  <text class="ar-t" x="50" y="1048.4" font-size="11.5">cuando toca</text>
+  <text class="ar-m" x="50" y="1062.4" font-size="10.5">Feeds reader → Descarga de feeds</text>
+  <text class="ar-s" x="50" y="1077.4" font-size="11">Si no pasaron 20 h desde el último pedido, no se piden y queda su estado</text>
+  <text class="ar-s" x="50" y="1092.4" font-size="11">anterior.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1115.4" r="9"/>
+  <text class="ar-t" x="30" y="1119.2" font-size="10.5" text-anchor="middle">3</text>
+  <text class="ar-t" x="50" y="1119.4" font-size="11.5">127 feeds en cada corrida</text>
+  <text class="ar-m" x="50" y="1133.4" font-size="10.5">168 feeds → Descarga de feeds</text>
+  <text class="ar-s" x="50" y="1148.4" font-size="11">Uno tras otro por servidor, por cortesía; 10 minutos para empezar todos.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1171.4" r="9"/>
+  <text class="ar-t" x="30" y="1175.2" font-size="10.5" text-anchor="middle">4</text>
+  <text class="ar-t" x="50" y="1175.4" font-size="11.5">resultado por feed</text>
+  <text class="ar-m" x="50" y="1189.4" font-size="10.5">Descarga de feeds → Estado de cada feed</text>
+  <text class="ar-s" x="50" y="1204.4" font-size="11">Un feed sin entradas nuevas en mucho tiempo se marca inactivo.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1227.4" r="9"/>
+  <text class="ar-t" x="30" y="1231.2" font-size="10.5" text-anchor="middle">5</text>
+  <text class="ar-t" x="50" y="1231.4" font-size="11.5">feeds de noticias</text>
+  <text class="ar-m" x="50" y="1245.4" font-size="10.5">Descarga de feeds → Lectura tolerante</text>
+  <text class="ar-s" x="50" y="1260.4" font-size="11">XML, JSON o HTML tal como llegaron.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="973.4" r="9"/>
+  <text class="ar-t" x="506" y="977.2" font-size="10.5" text-anchor="middle">6</text>
+  <text class="ar-t" x="526" y="977.4" font-size="11.5">fuentes de alertas</text>
+  <text class="ar-m" x="526" y="991.4" font-size="10.5">Descarga de feeds → Alertas sin RSS</text>
+  <text class="ar-s" x="526" y="1006.4" font-size="11">Cada fuente de alertas con su formato propio.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1029.4" r="9"/>
+  <text class="ar-t" x="506" y="1033.2" font-size="10.5" text-anchor="middle">7</text>
+  <text class="ar-t" x="526" y="1033.4" font-size="11.5">entradas</text>
+  <text class="ar-m" x="526" y="1047.4" font-size="10.5">Lectura tolerante → Relevancia</text>
+  <text class="ar-s" x="526" y="1062.4" font-size="11">Titular, resumen, fecha y enlace.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1085.4" r="9"/>
+  <text class="ar-t" x="506" y="1089.2" font-size="10.5" text-anchor="middle">8</text>
+  <text class="ar-t" x="526" y="1089.4" font-size="11.5">avisos con lugar</text>
+  <text class="ar-m" x="526" y="1103.4" font-size="10.5">Alertas sin RSS → Relevancia</text>
+  <text class="ar-s" x="526" y="1118.4" font-size="11">Los avisos traen su lugar y severidad desde la fuente.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1141.4" r="9"/>
+  <text class="ar-t" x="506" y="1145.2" font-size="10.5" text-anchor="middle">9</text>
+  <text class="ar-t" x="526" y="1145.4" font-size="11.5">notas relevantes</text>
+  <text class="ar-m" x="526" y="1159.4" font-size="10.5">Relevancia → 13 tipos de peligro</text>
+  <text class="ar-s" x="526" y="1174.4" font-size="11">Solo las que pasan el filtro.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1197.4" r="9"/>
+  <text class="ar-t" x="506" y="1201.2" font-size="10.5" text-anchor="middle">10</text>
+  <text class="ar-t" x="526" y="1201.4" font-size="11.5">notas nuevas</text>
+  <text class="ar-m" x="526" y="1215.4" font-size="10.5">13 tipos de peligro → Solo anexar</text>
+  <text class="ar-s" x="526" y="1230.4" font-size="11">Una nota ya vista no se agrega otra vez.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1253.4" r="9"/>
+  <text class="ar-t" x="506" y="1257.2" font-size="10.5" text-anchor="middle">11</text>
+  <text class="ar-t" x="526" y="1257.4" font-size="11.5">histórico anterior</text>
+  <text class="ar-m" x="526" y="1271.4" font-size="10.5">Histórico publicado → Solo anexar</text>
+  <text class="ar-s" x="526" y="1286.4" font-size="11">La base sobre la que se anexa.</text>
+  <circle class="ar-badge ar-e-fallback" cx="982" cy="973.4" r="9"/>
+  <text class="ar-t" x="982" y="977.2" font-size="10.5" text-anchor="middle">12</text>
+  <text class="ar-t" x="1002" y="977.4" font-size="11.5">notas que falten o rehacer</text>
+  <text class="ar-m" x="1002" y="991.4" font-size="10.5">Copia en data-archive → Solo anexar</text>
+  <text class="ar-s" x="1002" y="1006.4" font-size="11">news-history-restored si suma notas; news-history-missing si tiene que</text>
+  <text class="ar-s" x="1002" y="1021.4" font-size="11">rehacerlo.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1044.4" r="9"/>
+  <text class="ar-t" x="982" y="1048.2" font-size="10.5" text-anchor="middle">13</text>
+  <text class="ar-t" x="1002" y="1048.4" font-size="11.5">todo el histórico</text>
+  <text class="ar-m" x="1002" y="1062.4" font-size="10.5">Solo anexar → Ubicación (UBIGEO)</text>
+  <text class="ar-s" x="1002" y="1077.4" font-size="11">Se vuelve a ubicar todo con las reglas actuales: una mejora vale también</text>
+  <text class="ar-s" x="1002" y="1092.4" font-size="11">para las notas viejas.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1115.4" r="9"/>
+  <text class="ar-t" x="982" y="1119.2" font-size="10.5" text-anchor="middle">14</text>
+  <text class="ar-t" x="1002" y="1119.4" font-size="11.5">lugar automático</text>
+  <text class="ar-m" x="1002" y="1133.4" font-size="10.5">Ubicación (UBIGEO) → Correcciones de la consola</text>
+  <text class="ar-s" x="1002" y="1148.4" font-size="11">Con su método, confianza y evidencia.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1171.4" r="9"/>
+  <text class="ar-t" x="982" y="1175.2" font-size="10.5" text-anchor="middle">15</text>
+  <text class="ar-t" x="1002" y="1175.4" font-size="11.5">lugar final</text>
+  <text class="ar-m" x="1002" y="1189.4" font-size="10.5">Correcciones de la consola → Qué se publica</text>
+  <text class="ar-s" x="1002" y="1204.4" font-size="11">Gana la corrección con la revisión mayor.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1227.4" r="9"/>
+  <text class="ar-t" x="982" y="1231.2" font-size="10.5" text-anchor="middle">16</text>
+  <text class="ar-t" x="1002" y="1231.4" font-size="11.5">notas ubicadas</text>
+  <text class="ar-m" x="1002" y="1245.4" font-size="10.5">Qué se publica → Grupos de notas</text>
+  <text class="ar-s" x="1002" y="1260.4" font-size="11">Los grupos se arman con las notas recientes.</text>
+  <line class="ar-rule" x1="20" y1="1321.4" x2="1420" y2="1321.4"/>
+  <text class="ar-h" x="20" y="1351.4" font-size="15">Si algo falla: qué pasa y qué respaldo entra</text>
+  <g class="ar-warn" transform="translate(20 1368.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1383.4" font-size="11.5">Un feed no responde o llega roto</text>
+  <text class="ar-s" x="50" y="1398.4" font-size="11">Se usa la copia más reciente del Perú o de n8n; si no hay, queda como</text>
+  <text class="ar-s" x="50" y="1413.4" font-size="11">caído en news/feeds.json y la corrida sigue.</text>
+  <g class="ar-warn" transform="translate(20 1425.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1440.4" font-size="11.5">Falla toda la lectura de noticias</text>
+  <text class="ar-s" x="50" y="1455.4" font-size="11">Se sirven las notas anteriores y las últimas alertas conocidas; las 15</text>
+  <text class="ar-s" x="50" y="1470.4" font-size="11">fuentes de alertas figuran como no leídas, para que el silencio no parezca</text>
+  <text class="ar-s" x="50" y="1485.4" font-size="11">calma.</text>
+  <g class="ar-warn" transform="translate(496 1368.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1383.4" font-size="11.5">El histórico publicado no se puede leer</text>
+  <text class="ar-s" x="526" y="1398.4" font-size="11">Se rehace con la copia de data-archive; sin copia, se publican solo las de</text>
+  <text class="ar-s" x="526" y="1413.4" font-size="11">hoy marcadas restarted y la corrida siguiente lo completa.</text>
+  <g class="ar-warn" transform="translate(496 1425.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1440.4" font-size="11.5">Una corrida pidió los feeds reader y no publicó</text>
+  <text class="ar-s" x="526" y="1455.4" font-size="11">Su estado y sus notas quedan en la caché de Actions: la siguiente no los</text>
+  <text class="ar-s" x="526" y="1470.4" font-size="11">pide antes de 20 h y no pierde esas notas.</text>
+  <g class="ar-warn" transform="translate(972 1368.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1383.4" font-size="11.5">La consola no responde o el sitio está en GitHub Pages</text>
+  <text class="ar-s" x="1002" y="1398.4" font-size="11">Se aplican las correcciones ya publicadas en geo/overrides.json.</text>
+  <g class="ar-warn" transform="translate(972 1410.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1425.4" font-size="11.5">El histórico crece demasiado</text>
+  <text class="ar-s" x="1002" y="1440.4" font-size="11">El histórico se publica en partes de hasta 10 MiB (enso/partes.py) y</text>
+  <text class="ar-s" x="1002" y="1455.4" font-size="11">site-file-large avisa de cualquier archivo desde 20 MiB (Cloudflare sirve</text>
+  <text class="ar-s" x="1002" y="1470.4" font-size="11">hasta 25 MiB); la copia comprimida deja de crecer, con aviso, antes de 90</text>
+  <text class="ar-s" x="1002" y="1485.4" font-size="11">MiB.</text>
 </svg>
