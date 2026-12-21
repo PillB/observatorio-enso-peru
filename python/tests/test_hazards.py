@@ -26,6 +26,10 @@ def _geosinpad_url(f) -> str:
     return next((u for u in (f.url, *f.alt) if "geosinpad.indeci.gob.pe" in u), f.url)
 
 
+#: La capa FWI en GEOSINPAD (la alternativa desde diciembre de 2026, #198): la que se comprueba en el listado del servicio.
+FWI_GEOS = replace(N.FEED_BY_ID["senamhi-incendios"], url=_geosinpad_url(N.FEED_BY_ID["senamhi-incendios"]), alt=())
+
+
 def _collect(*ids):
     """Los feeds leídos de su respuesta archivada. Las capas del SENAMHI archivadas son las de GEOSINPAD: se piden como
     alternativa, con el GeoServer del SENAMHI (IDESEP, el principal) sin responder, como el 17 y 18-12-2026."""
@@ -394,7 +398,7 @@ def test_geosinpad_feeds_name_the_layer_of_their_url():
 
 
 def test_empty_fire_layer_is_no_warning_when_the_layer_still_matches():
-    feed = N.FEED_BY_ID["senamhi-incendios"]
+    feed = FWI_GEOS
     fetch, asked = _fetch_with_listing(LISTING.read_bytes())
     st, items, _ = N._read_feed(feed, fetch, NOW)
     assert st["ok"] and not items and not st["error"] and st["layerCheck"] == "ok"
@@ -408,7 +412,7 @@ def test_empty_layer_that_was_renumbered_fails_loudly_and_names_the_new_id():
             x["name"] = "SDE.SENAMHI_AvisoHeladas24H"
     listing["layers"].append({"id": 6, "name": "SDE.SENAMHI_AvisoFWI24H", "type": "Feature Layer"})
     fetch, _ = _fetch_with_listing(json.dumps(listing).encode())
-    st, items, _ = N._read_feed(N.FEED_BY_ID["senamhi-incendios"], fetch, NOW)
+    st, items, _ = N._read_feed(FWI_GEOS, fetch, NOW)
     assert not st["ok"] and st["formatError"] and not items and st["layerCheck"] == "distinta"
     assert "ya no es «SDE.SENAMHI_AvisoFWI24H»" in st["error"] and "está ahora en la capa 6" in st["error"]
     from enso.observatory import hazard_down
@@ -416,14 +420,14 @@ def test_empty_layer_that_was_renumbered_fails_loudly_and_names_the_new_id():
     # Retirada: ni en su número ni en otro.
     listing["layers"] = [x for x in listing["layers"] if x["id"] not in (3, 6)]
     fetch, _ = _fetch_with_listing(json.dumps(listing).encode())
-    st, _, _ = N._read_feed(N.FEED_BY_ID["senamhi-incendios"], fetch, NOW)
+    st, _, _ = N._read_feed(FWI_GEOS, fetch, NOW)
     assert not st["ok"] and "es «inexistente»" in st["error"] and "no figura en el listado" in st["error"]
 
 
 @pytest.mark.parametrize("listing", [None, b"<html>mantenimiento</html>", b'{"error":{"code":500}}'])
 def test_unverifiable_layer_listing_keeps_an_empty_layer_as_no_warnings(listing):
     fetch, _ = _fetch_with_listing(listing)
-    st, items, _ = N._read_feed(N.FEED_BY_ID["senamhi-incendios"], fetch, NOW)
+    st, items, _ = N._read_feed(FWI_GEOS, fetch, NOW)
     assert st["ok"] and not items and not st["error"] and st["layerCheck"].startswith("no verificado")
 
 
@@ -448,7 +452,7 @@ def _fire_run(tmp_path, monkeypatch, listing: bytes, prev: dict):
     from enso import observatory as obs
     from enso.fetch import Fetcher
 
-    feed = N.FEED_BY_ID["senamhi-incendios"]
+    feed = FWI_GEOS
     monkeypatch.setattr(N, "FEEDS", [feed])
     real = httpx.Client
 
@@ -507,7 +511,7 @@ def test_layer_republished_under_another_schema_is_not_a_move():
         if x["id"] == 3:
             x["name"] = "GEO.senamhi_avisofwi24h"  # otra base, otras mayúsculas: la misma capa
     fetch, _ = _fetch_with_listing(json.dumps(listing).encode())
-    st, _, _ = N._read_feed(N.FEED_BY_ID["senamhi-incendios"], fetch, NOW)
+    st, _, _ = N._read_feed(FWI_GEOS, fetch, NOW)
     assert st["ok"] and st["layerCheck"] == "ok"
 
 

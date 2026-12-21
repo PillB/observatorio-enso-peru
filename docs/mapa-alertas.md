@@ -74,7 +74,8 @@ incertidumbre. En la lista de alertas, cada aviso con un centro poblado, un río
   página no abre fuera del Perú. El grupo de alertas de `feed.json` dice de qué copia salen los niveles
   (`levelsFrom`: `copyAt`, `archive`, cuántos avisos trae) y el pie del mapa lo muestra; si la copia tiene
   más de 36 horas, el pie lo advierte y el pipeline anota `senamhi-avisos-stale`. Sin tabla legible anota
-  `senamhi-avisos-unread`.
+  `senamhi-avisos-unread` como nota (no incidencia): desde el 17-12-2026 la página es una aplicación sin filas y el
+  nivel sale del GeoServer del SENAMHI (IDESEP), que tiene su propia incidencia, `idesep-unread` (#193).
 - Los avisos meteorológicos traen regiones («costa norte y sierra»), no departamentos. Los departamentos están
   en el **PDF** que el COEN enlaza en la página de cada boletín (ver «Del aviso al documento»). El mensaje de
   Telegram del mismo aviso (mismo año y número, por la tabla del SENAMHI) toma esos departamentos

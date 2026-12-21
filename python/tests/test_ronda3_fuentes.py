@@ -211,14 +211,27 @@ def test_icen_against_oisst_exactly_at_the_limit_is_not_flagged():
     assert "icen-uncorroborated" in _codes(_icen_oisst(5.68, oi_sep=4.68))
 
 
-def test_psl_and_cpc_nino34_disagreement_is_logged_by_the_builder():
+def _nino34(**data) -> tuple[dict, obs.Builder]:
+    b = _builder(**data)
+    b._ersst_series()
+    return {p["period"]: p["value"] for p in b.series["nino34"]["points"]}, b
+
+
+def test_psl_nino34_that_breaks_from_cpc_follows_cpc_and_says_so():
+    """PSL publicó octubre de 2026 en 2,72 (base 1981–2010) y CPC en 2,83, cuando cada mes los dos archivos difieren en
+    una cantidad fija: el sitio publica el valor de CPC llevado a la base de PSL (con él calcula CPC el ONI y el RONI)
+    y lo deja anotado sin abrir un aviso cada día (#188). Los demás meses no cambian."""
     psl = cpc.parse_psl_matrix((SRC / "psl-nina34-20261214.anom.data").read_text(), name="ersst6-nino34").data
     det = cpc.parse_monthly_anom((SRC / "cpc-detrend-nino34.txt").read_text(), name="nino34-detrend").data
-    b = _builder(**{"psl-ersst6-nino34": psl, "cpc-nino34-detrend": det})
-    b._ersst_series()
-    b._cross_nino34()
-    ev = [e for e in b.log.events if e.code == "nino34-products-disagree"]
-    assert len(ev) == 1 and "2026-10" in ev[0].message and ev[0].source == "psl-ersst6-nino34"
+    before, _ = _nino34(**{"psl-ersst6-nino34": psl})
+    after, b = _nino34(**{"psl-ersst6-nino34": psl, "cpc-nino34-detrend": det})
+    (ev,) = [e for e in b.log.events if e.code == "nino34-products-disagree"]
+    assert "2026-10" in ev.message and ev.source == "psl-ersst6-nino34" and ev.severity == "info"
+    assert "Se publica el valor de CPC" in ev.message
+    # PSL (llevado a 1991–2020) − CPC en octubre: −0,05 °C habitual en 2016–2025, −0,19 °C en 2026.
+    assert (before["2026-10"], after["2026-10"]) == (2.64, 2.78)
+    after.pop("2026-10"), before.pop("2026-10")
+    assert after == before
 
 
 def test_build_series_flags_a_source_that_silently_changes_its_base():

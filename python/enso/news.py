@@ -32,7 +32,7 @@ from typing import Iterable, Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from .archive import news_page
-from .feedparse import LIMA, FeedError, parse as parse_any, truncated
+from .feedparse import LIMA, MAX_FEED_BYTES, FeedError, parse as parse_any, truncated
 from .geo import FOREIGN_RE, PERU_RE as PERU_WORD_RE
 
 
@@ -57,6 +57,8 @@ class Feed:
     adapter: str = "feed"
     #: Las entradas más antiguas se ignoran (listados que acumulan años de boletines).
     max_age_days: Optional[int] = None
+    #: Tamaño máximo de la respuesta (``feedparse.parse``).
+    max_bytes: int = MAX_FEED_BYTES
     #: Peligros que cubre una fuente oficial de alertas (para el registro de fuentes).
     covers: tuple[str, ...] = ()
     #: Capa de ArcGIS (``adapter="arcgis"``): el nombre que la capa del URL tiene en el servidor. Una capa vacía no
@@ -331,14 +333,16 @@ FEEDS: list[Feed] = [
          kind="agregador", scope="local", stale_days=3, department="17"),
     Feed("radio-madre-de-dios", "Radio Madre de Dios", "peru", "https://noticias.madrededios.com/rss/",
          kind="radio", scope="local", stale_days=21, department="17"),
-    Feed("rpp-madre-de-dios", "RPP Noticias · Madre de Dios", "peru", "https://rpp.pe/feed/peru/madre-de-dios",
+    # RPP retiró los feeds de sección de Madre de Dios (404 desde el 2026-11-28) y Moquegua (desde el 2026-12-05); sus
+    # notas se leen por la búsqueda de Google Noticias en rpp.pe (#202).
+    Feed("rpp-madre-de-dios", "RPP Noticias · Madre de Dios", "peru", "https://news.google.com/rss/search?q=site%3Arpp.pe%20%22Madre%20de%20Dios%22%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
          kind="radio", scope="local", stale_days=30, department="17"),
     # Moquegua
     Feed("gobpe-regionmoquegua", "Gobierno Regional de Moquegua (gob.pe)", "peru", "https://www.gob.pe/busquedas.rss?contenido[]=noticias&institucion[]=regionmoquegua&sort_by=recent",
          kind="gobierno", scope="local", stale_days=45, department="18"),
     Feed("gnews-18", "Google Noticias · Moquegua", "peru", "https://news.google.com/rss/search?q=%28Moquegua%20OR%20Ilo%29%20%28lluvias%20OR%20huaico%20OR%20inundaci%C3%B3n%20OR%20desborde%20OR%20%22El%20Ni%C3%B1o%22%20OR%20sequ%C3%ADa%20OR%20helada%20OR%20emergencia%20OR%20Senamhi%20OR%20Indeci%29%20when%3A7d&hl=es-419&gl=PE&ceid=PE:es-419",
          kind="agregador", scope="local", stale_days=3, department="18"),
-    Feed("rpp-moquegua", "RPP Noticias · Moquegua", "peru", "https://rpp.pe/feed/peru/moquegua",
+    Feed("rpp-moquegua", "RPP Noticias · Moquegua", "peru", "https://news.google.com/rss/search?q=site%3Arpp.pe%20Moquegua%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
          kind="radio", scope="local", stale_days=30, department="18"),
     Feed("prensa-regional", "La Prensa Regional (Moquegua)", "peru", "https://prensaregional.pe/feed/",
          kind="diario", scope="local", stale_days=21, department="18"),
@@ -445,10 +449,15 @@ FEEDS: list[Feed] = [
          kind="gobierno", scope="hazard", stale_days=10, adapter="arcgis", layer="SDE.SENAMHI_AvisoHidrologico24H",
          covers=("inundacion", "sequia"),
          alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",)),
-    Feed("senamhi-incendios", "SENAMHI · peligro de incendios forestales, índice FWI (servidor GEOSINPAD del INDECI)", "peru",
-         "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1"
-         "&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",
-         kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoFWI24H", covers=("incendio",)),
+    # El índice FWI del día (bajo a extremo) está en la capa «FWI actual» del GeoServer del SENAMHI, con los mismos
+    # campos (rango, intensidad, fecha) que la copia de GEOSINPAD; se pide sin el nivel bajo (transparente en el mapa,
+    # 4 de los 10 MB de la capa). Con geometría completa pesa unos 6 MB (diciembre de 2026): más en temporada seca.
+    Feed("senamhi-incendios", "SENAMHI · peligro de incendios forestales, índice FWI (GeoServer IDESEP del SENAMHI)", "peru",
+         IDESEP_WFS + "&typeName=g_09_03:09_03_999_03_001_513_0000_00_00&CQL_FILTER=intensidad%3C%3E%27BAJO%27",
+         kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoFWI24H", covers=("incendio",),
+         max_bytes=20_000_000,
+         alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1"
+              "&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",)),
     Feed("senamhi-lluvias", "SENAMHI · avisos de precipitaciones para 24 horas (GeoServer IDESEP del SENAMHI)", "peru",
          IDESEP_WFS + "&typeName=g_prono_pp_24h:view_aviso24h&propertyName=nivel,fecha,geom",
          kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoPP24H", covers=("lluvias",),
@@ -1141,7 +1150,7 @@ def _parse_body(f: Feed, body: bytes, now: datetime, st: dict):
     """El feed leído, o None si no se pudo leer (el motivo queda en ``st``)."""
     try:
         parsed = parse_any(body, base_url=f.url, default_tz=LIMA if f.region == "peru" else timezone.utc, now=now,
-                           adapter=f.adapter)
+                           adapter=f.adapter, max_bytes=f.max_bytes)
     except FeedError as exc:
         st["error"] = str(exc)
         st["formatError"] = True  # respondió, pero con otra forma (una capa renumerada, otro formato)

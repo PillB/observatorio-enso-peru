@@ -608,18 +608,19 @@ _ENTITY_DECL_RE = re.compile(r"<!ENTITY", re.I)
 
 
 def parse(body: bytes, base_url: str = "", default_tz: timezone = timezone.utc,
-          now: Optional[datetime] = None, adapter: str = "feed") -> Parsed:
+          now: Optional[datetime] = None, adapter: str = "feed", max_bytes: int = MAX_FEED_BYTES) -> Parsed:
     """Lee un feed en cualquiera de los formatos admitidos, reparando lo reparable.
 
     ``adapter="gobpe"`` lee en cambio un listado de noticias de gob.pe, y los de
-    ``hazardparse.ADAPTERS`` (más ``geojson``) las fuentes de peligros sin RSS."""
+    ``hazardparse.ADAPTERS`` (más ``geojson``) las fuentes de peligros sin RSS. ``max_bytes`` acota esas fuentes
+    (una capa de polígonos de todo el Perú pesa más que un feed)."""
     now = now or datetime.now(timezone.utc)
     if adapter == "gobpe":
         return parse_gobpe(body, base_url, now)
     if adapter != "feed":
         from . import hazardparse  # sismos, tsunamis, volcanes y avisos sin RSS
 
-        if len(body) > MAX_FEED_BYTES:
+        if len(body) > max_bytes:
             raise FeedError("respuesta demasiado grande")
         return hazardparse.parse(body, base_url, adapter)
     if len(body) > MAX_FEED_BYTES:

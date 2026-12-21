@@ -810,6 +810,8 @@ _WFS_FIELDS = {
     "longitud": "LONGITUD", "fecha_hora": "FECHA_HORA", "color_text": "COLOR_TEXT", "titulo": "TITULO",
     "peligro_nivel": "PELIGRO_NI", "recomendacion_nivel": "RECOMENDAC", "nom_departamento": "NOMBDEP",
     "nom_provincia": "NOMBPROV", "nom_distrito": "NOMBDIST", "cod_cuenca": "COD_CUENCA", "nom_cuenca": "NOM_CUENCA",
+    # Índice FWI de incendios forestales (g_09_03:09_03_999_03_001_513_0000_00_00, «FWI actual»).
+    "intensidad": "INTENSIDAD", "rango": "RANGO",
 }
 _WFS_DAY_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:Z|[+-]\d{2}:?\d{2})?$")
 

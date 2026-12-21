@@ -179,6 +179,16 @@ def test_a_missing_or_old_table_is_logged_so_grey_warnings_do_not_go_unnoticed(t
     assert _codes(None) == (None, [])
 
 
+def test_an_unreadable_table_is_a_note_because_the_level_comes_from_idesep(tmp_path):
+    """Desde el 17-12-2026 la página es la aplicación del observatorio del SENAMHI, sin filas (#193): el nivel sale
+    del GeoServer, que tiene su propia incidencia (``idesep-unread``). La tabla ilegible queda anotada, sin abrir un
+    issue cada día."""
+    log = obs.EventLog()
+    sourcefeed.levels_table(_relay(tmp_path / "app", b"<html><body><app-root></app-root></body></html>"), log)
+    (ev,) = log.events
+    assert ev.code == "senamhi-avisos-unread" and ev.severity == "info" and "IDESEP" in ev.message
+
+
 def test_the_level_links_the_aviso_and_the_published_copy_of_the_table(tmp_path, telegram):
     t = SA.from_relay(_relay(tmp_path / "relay", TABLE))
     items = [dict(i, id=f"tg{n}", feed="senamhi-telegram", first_seen=i["published"], hazards=["lluvias"])

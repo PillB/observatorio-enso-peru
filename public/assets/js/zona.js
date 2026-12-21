@@ -20,6 +20,9 @@ import * as M from './historico-model.js';
 import { loadAll, downloadTeamCsv } from './historico.js';
 import { blocks } from './historico-detalle.js';
 import { phaseOf } from './alertmap.js';
+import { avisoKey, mergeCopies } from './lib/avisos.js';
+
+export { avisoKey, mergeCopies };
 import { zoneLevels, zoneSplit, rankAt } from './lib/zones.js';
 
 const CODE_RE = /^\d{2}(\d{2}){0,2}$/;
@@ -313,24 +316,6 @@ function readArea() {
 
 /** Avisos que tocan el lugar, separados con las mismas reglas de vigencia que el mapa de alertas (``phaseOf``):
  * vigentes o en curso, y próximos. Los vencidos y los reportes pasados no se muestran aquí. */
-/** El aviso del SENAMHI del que sale el nivel de una publicación («aviso N° 526-2026»): el SENAMHI lo publica en
- * Telegram y el INDECI lo difunde como «Aviso meteorológico N° 526 del SENAMHI»; son el mismo aviso. */
-export const avisoKey = (a) => { const m = /\baviso N° (\d+)-(\d{4})\b/.exec(a?.severity?.basis || ''); return m ? `${m[2]}-${m[1]}` : null; };
-
-/** Un aviso una sola vez: la publicación del SENAMHI (o la primera), con ``alsoBy`` = las otras instituciones que lo
- * difundieron. Sin número de aviso, cada publicación queda como está. */
-export function mergeCopies(list) {
-  const out = [], byKey = new Map();
-  for (const a of list) {
-    const k = avisoKey(a), first = k && byKey.get(k);
-    if (!first) { const x = { ...a, alsoBy: [] }; out.push(x); if (k) byKey.set(k, x); continue; }
-    const keepNew = a.institution === 'SENAMHI' && first.institution !== 'SENAMHI';
-    const [main, copy] = keepNew ? [a, first] : [first, a];
-    Object.assign(first, { ...main, alsoBy: [...new Set([...first.alsoBy, copy.institution])].filter((i) => i !== main.institution) });
-  }
-  return out;
-}
-
 export function currentAlerts(items, now) {
   const withPhase = mergeCopies(items).map((a) => ({ a, phase: phaseOf(a, now) }));
   return {

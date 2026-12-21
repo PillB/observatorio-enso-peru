@@ -447,3 +447,18 @@ it('bajo el resumen: hace cuánto se revisaron las fuentes y que el mapa cuenta 
   assert.match(String(scopeNote(gen, Date.parse(gen) + 12 * 36e5 + 1000)), /amap-old/);
   assert.doesNotMatch(String(scopeNote(null)), /revisadas/);
 });
+
+// Los avisos de calor N° 525 a 527-2026 del 20-12-2026 llegaron dos veces, por el SENAMHI y por el COEN del INDECI:
+// el mapa los contaba dos veces y nombraba solo los lugares de cada copia. Ahora cuenta uno por aviso, con los
+// departamentos que nombra cualquiera de las dos.
+it('el mapa de alertas cuenta una vez el aviso del SENAMHI y su copia del INDECI, con los lugares de las dos', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const items = JSON.parse(await readFile(new URL('../fixtures/alertas-mapa/avisos-calor-senamhi-indeci-2026-12-20.json', import.meta.url), 'utf8'));
+  const place = (code) => ({ code, level: 'departamento', confidence: 0.9, method: 'texto' });
+  const withPlaces = items.map((it) => ({ ...it, zones: undefined,
+    geo: { places: [place(it.institution === 'SENAMHI' ? '20' : '14')] } }));
+  const now = Date.parse('2026-12-21T01:50:00Z');
+  const m = prepare({ groups: [{ id: 'alertas', items: withPlaces }] }, now);
+  assert.equal(m.alerts.length, 3);
+  assert.ok(m.alerts.every((a) => a.inst === 'SENAMHI' && [...a.deps].sort().join() === '14,20'), JSON.stringify(m.alerts.map((a) => [a.inst, a.deps])));
+});

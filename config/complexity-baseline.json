@@ -318,7 +318,7 @@
   "python/enso/observatory.py::Builder.informe": 30,
   "python/enso/observatory.py::Builder.official": 39,
   "python/enso/observatory.py::PreviousPublication._read": 20,
-  "python/enso/observatory.py::_enfen_latest": 73,
+  "python/enso/observatory.py::_enfen_latest": 71,
   "python/enso/observatory.py::_fetch_godas": 43,
   "python/enso/observatory.py::_get_communique": 13,
   "python/enso/observatory.py::_parse_enfen": 12,

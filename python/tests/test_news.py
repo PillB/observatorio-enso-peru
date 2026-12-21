@@ -649,3 +649,28 @@ def test_cluster_does_not_chain_or_mix_departments():
     y = _it(6, "Incendio forestal en el distrito de Lampa (Puno)", deps=["21"], minute=5)
     z = _it(7, "Incendio forestal en el distrito de Yanama (Áncash)", deps=["02"], minute=6)
     assert sorted(g["count"] for g in N.cluster([x, y, z], now)) == [1, 2]
+
+
+def _rpp_moquegua_run():
+    """El feed de RPP Moquegua leído de su respuesta archivada (21-12-2026), con los demás caídos."""
+    from conftest import FIX
+
+    body = (FIX.parent / "news-probe" / "gnews-rpp-moquegua.xml").read_bytes()
+    url = N.FEED_BY_ID["rpp-moquegua"].url
+    now = datetime(2026, 12, 21, 17, 0, tzinfo=timezone.utc)
+    found, status, _ = N.collect(lambda u: (200, body, "", "") if u == url else (503, b"", "", "HTTP 503"), now)
+    return [i for i in found if i["feed"] == "rpp-moquegua"], next(s for s in status if s["id"] == "rpp-moquegua")
+
+
+@pytest.mark.parametrize("fid, place", [("rpp-madre-de-dios", "%22Madre%20de%20Dios%22"), ("rpp-moquegua", "Moquegua")])
+def test_rpp_sections_retired_by_rpp_are_read_through_google_news(fid, place):
+    """RPP retiró sus feeds de sección de Madre de Dios y Moquegua (HTTP 404, #202): se leen por la búsqueda de Google
+    Noticias en rpp.pe de los últimos 30 días (sin ``when:`` la búsqueda devuelve notas de 2012)."""
+    assert N.FEED_BY_ID[fid].url.startswith(f"https://news.google.com/rss/search?q=site%3Arpp.pe%20{place}%20when%3A30d&")
+
+
+def test_rpp_search_brings_recent_rpp_notes():
+    mine, st = _rpp_moquegua_run()
+    assert st["ok"] and st["items"] == 15 and st["active"] and mine
+    assert {i["outlet"] for i in mine} == {"RPP Noticias"}
+    assert min(i["published"] for i in mine) >= "2026-11-21"

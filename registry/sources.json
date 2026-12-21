@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-18T23:00:21+00:00",
+ "generated_at": "2026-12-21T17:07:46+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -6429,11 +6429,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Madre de Dios",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/madre-de-dios",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%20%22Madre%20de%20Dios%22%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://news.google.com/",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -6444,44 +6444,27 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
-    "us": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
-    },
+    "status": "unknown",
+    "from": [],
+    "open_from": [],
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "ok",
-     "http": 200
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/madre-de-dios": {
-     "status": "open",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%20%22Madre%20de%20Dios%22%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -6608,11 +6591,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Moquegua",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/moquegua",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%20Moquegua%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://news.google.com/",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -6623,44 +6606,27 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
-    "us": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
-    },
+    "status": "unknown",
+    "from": [],
+    "open_from": [],
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "ok",
-     "http": 200,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "ok",
-     "http": 200
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/moquegua": {
-     "status": "open",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%20Moquegua%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -9068,14 +9034,19 @@
   {
    "id": "news-senamhi-incendios",
    "group": "senamhi",
-   "name": "SENAMHI · peligro de incendios forestales, índice FWI (servidor GEOSINPAD del INDECI)",
+   "name": "SENAMHI · peligro de incendios forestales, índice FWI (GeoServer IDESEP del SENAMHI)",
    "institution": "SENAMHI",
-   "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_09_03:09_03_999_03_001_513_0000_00_00&CQL_FILTER=intensidad%3C%3E%27BAJO%27",
    "expect": "json",
    "method": "api",
    "kind": "feed",
-   "home": "https://geosinpad.indeci.gob.pe/",
-   "alt_urls": [],
+   "home": "https://idesep.senamhi.gob.pe/",
+   "alt_urls": [
+    "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson"
+   ],
+   "alt_expect": [
+    "json"
+   ],
    "hazards": [
     "incendio"
    ],
@@ -9086,34 +9057,28 @@
    "notes": "tipo de medio: gobierno; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "open",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
-    "open_from": [
-     "n8n"
-    ],
-    "us": {
-     "class": "ok",
-     "http": 200
-    },
+    "status": "unknown",
+    "from": [],
+    "open_from": [],
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-5xx",
-     "http": 503,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "ok",
-     "http": 200
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
+    "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
+    "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_09_03:09_03_999_03_001_513_0000_00_00&CQL_FILTER=intensidad%3C%3E%27BAJO%27": {
+     "status": "unknown",
+     "channels": [
+      "actions",
+      "n8n"
+     ],
+     "robots": "allowed"
+    },
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson": {
      "status": "open",
      "channels": [

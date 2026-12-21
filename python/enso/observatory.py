@@ -936,6 +936,18 @@ def enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: Pre
         gobpe_enfen.log_problems(log, gob_problems, "los comunicados del ENFEN")
 
 
+def _same_reader(latest: Optional[dict]) -> Optional[dict]:
+    """El comunicado de la publicación anterior si se leyó con la lectura actual (``peru.COMMUNIQUE_READER``); si no,
+    None: se vuelve a leer su PDF."""
+    return latest if latest and latest.get("reader") == peru.COMMUNIQUE_READER else None
+
+
+def _keep_previous(data: dict, prev_latest: Optional[dict], stored: Optional[dict]) -> None:
+    """Si hoy no se leyó ningún comunicado, el anterior (el que se iba a releer, si tampoco se pudo)."""
+    if not data.get("latest") and (prev_latest or stored):
+        data["latest"] = prev_latest or stored
+
+
 def _enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: PreviousPublication,
                   log: EventLog, today: date, needs: Optional["manual.ManualNeeds"], repo_problems: list,
                   gob_problems: Optional[list] = None) -> None:
@@ -961,7 +973,9 @@ def _enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: Pr
     data = acq.data if isinstance(acq.data, dict) else {}
     listing = list(data.get("listing") or [])
     prev_src = previous.get("sources/enfen-comunicados.json") or {}
-    prev_latest = (prev_src.get("data") or {}).get("latest")
+    stored = (prev_src.get("data") or {}).get("latest")
+    # Solo se reutiliza sin releer un comunicado leído con la lectura de hoy; el anterior queda de respaldo.
+    prev_latest = _same_reader(stored)
     # Comunicado leído de la entrada de WordPress: es un candidato, no el último. Desde el N° 14-2026 el ENFEN
     # publica los comunicados solo como PDF en el listado del portal y la API se quedó en el N° 13 (julio), así
     # que se compara con el listado del portal y con la publicación anterior antes de darlo por vigente.
@@ -982,7 +996,7 @@ def _enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: Pr
         except Exception as exc:  # noqa: BLE001 — una ruta más nunca detiene la corrida
             repo_problems.append(f"{type(exc).__name__}")
     known = [(i["year"], i["number"]) for i in listing if i.get("kind", "oficial") == "oficial"]
-    for c in (prev_latest, candidate):
+    for c in (stored, candidate):
         if c:
             known.append((c["year"], c["number"]))
     if not known and fixtures is None:
@@ -1105,8 +1119,7 @@ def _enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: Pr
     if failures:
         log.add("error", "enfen-comunicados", "fetch", "communique-unread",
                 "No se pudo leer el PDF del comunicado " + "; ".join(failures)[:1500])
-    if not data.get("latest") and prev_latest:
-        data["latest"] = prev_latest
+    _keep_previous(data, prev_latest, stored)
     data["listing"] = listing[:6]
     acq.data = data
     if not acq.ok and data.get("latest"):
@@ -1269,25 +1282,31 @@ class Builder:
             except FormatChanged as exc:
                 self.log.add("error", sid, "derive", "rebase-failed", str(exc))
                 continue
+            pts = self._follow_cpc(key, pts)
             self.add_series(key, pts, label=f"{label} (ERSSTv6)", units="degC", scope="coastal" if key == "nino12" else "basin",
                             source=sid, frequency="mensual", slo_days=50, climatology="1991–2020",
                             category=(lambda v: {"tone": sig.coastal_tone(v)}) if key == "nino12"
                             else (lambda v: {"tone": sig.anomaly_tone(v)}),
                             description=f"Anomalía mensual de TSM en la región {region}. NOAA ERSSTv6, llevada a la base 1991–2020.")
 
-    def _cross_nino34(self) -> None:
-        """Niño 3.4 ERSSTv6 de PSL frente al de CPC (``detrend.nino34``): el mismo producto con otra climatología. Si un
-        mes reciente se aparta de su diferencia habitual, uno de los dos está mal (``drift.offset_breaks``)."""
-        psl, cpc_ = self.series.get("nino34"), self.data("cpc-nino34-detrend")
-        if not psl or not cpc_:
-            return
-        breaks = drift.offset_breaks(cpc_, psl["points"])
-        if breaks:
-            k, d, usual = breaks[-1]
-            self.log.add("warning", "psl-ersst6-nino34", "validate", "nino34-products-disagree",
-                         f"Niño 3.4 ERSSTv6 de PSL y de CPC (detrend.nino34) no cuadran en {len(breaks)} meses recientes "
-                         f"(el último: {k}, PSL − CPC = {d:+.2f} °C frente a {usual:+.2f} °C habitual para ese mes). "
-                         "Es el mismo producto con otra base: comparar los dos archivos y ver cuál cambió.")
+    def _follow_cpc(self, key: str, pts: list[dict]) -> list[dict]:
+        """Niño 3.4 ERSSTv6 de PSL frente al de CPC (``detrend.nino34``): el mismo producto con otra climatología, que
+        en cada mes del año difieren en una cantidad fija. Si un mes reciente se aparta de esa diferencia habitual
+        (``drift.offset_breaks``), se publica el valor de CPC más la diferencia habitual: con ese archivo calcula CPC el
+        ONI y el RONI oficiales, y el sitio no debe dar para el mismo mes otro Niño 3.4. Así pasó con octubre de 2026
+        (PSL 2,72 frente a CPC 2,83, cuando el resto de los meses difieren en ±0,02 de lo habitual; el OISST de CPC
+        y el ONI siguen a CPC)."""
+        cpc_ = self.data("cpc-nino34-detrend") if key == "nino34" else None
+        breaks = drift.offset_breaks(cpc_, pts) if cpc_ else []
+        if not breaks:
+            return pts
+        fix = {k: d - usual for k, d, usual in breaks}
+        k, d, usual = breaks[-1]
+        self.log.add("info", "psl-ersst6-nino34", "validate", "nino34-products-disagree",
+                     f"Niño 3.4 ERSSTv6 de PSL y de CPC (detrend.nino34) no cuadran en {len(breaks)} meses recientes "
+                     f"(el último: {k}, PSL − CPC = {d:+.2f} °C frente a {usual:+.2f} °C habitual para ese mes). Se "
+                     "publica el valor de CPC llevado a la base de PSL, porque CPC calcula con él el ONI y el RONI.")
+        return [{**p, "value": round(p["value"] - fix[p["period"]], 2)} if p["period"] in fix else p for p in pts]
 
     def _oisst_series(self) -> None:
         """Las cuatro regiones Niño del análisis OISST v2.1 (CPC)."""
@@ -1373,7 +1392,6 @@ class Builder:
 
     def build_series(self) -> None:
         self._ersst_series()
-        self._cross_nino34()
         self._oisst_series()
         icen = self.data("igp-icen")
         if icen:
