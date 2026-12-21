@@ -18,17 +18,36 @@ const REGIONS = [
 // RdBu de ColorBrewer (apta para daltonismo), centrada en 0, pasos de 0,5 °C.
 const STEPS = [-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 3, 4];
 const COLORS = ['#053061', '#2166ac', '#4393c3', '#92c5de', '#f7f7f7', '#fddbc7', '#f4a582', '#d6604d', '#b2182b', '#67001f', '#3f0010'];
-function color(v) {
+export function color(v) {
   if (!F.isNum(v)) return 'none';
   let i = 0;
   while (i < STEPS.length && v > STEPS[i]) i++;
   return COLORS[i];
 }
 
+const signed = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${String(Math.abs(v)).replace('.', ',')}`;
+/** La leyenda con los mismos pasos y colores que pintan las cajas (antes, un degradado de −2 a +4 °C que no tenía el
+ * tono de «más de +4 °C»: en diciembre de 2026, con Niño 1+2 en +6,4 °C, la caja no se encontraba en la barra). */
+export function legendHtml() {
+  const range = (i) => (i === 0 ? `${signed(STEPS[0])} °C o menos` : i === STEPS.length ? `más de ${signed(STEPS[i - 1])} °C`
+    : `de ${signed(STEPS[i - 1])} a ${signed(STEPS[i])} °C`);
+  return html`<div class="colorbar" role="img" aria-label="Escala de colores: de azul (${range(0)}) a granate oscuro (${range(STEPS.length)}), en pasos de 0,5 °C hasta +2 °C y de 1 °C después">
+    <span>${signed(STEPS[0])} °C</span><span class="bar">${COLORS.map((c, i) => html`<i style="background:${c}" title="${range(i)}"></i>`)}</span><span>más de ${signed(STEPS[STEPS.length - 1])} °C</span></div>`;
+}
+
+/** El encuadre del Pacífico: en una pantalla angosta, solo la franja de las cajas (de 150°E a la costa de América),
+ * para que los rótulos se lean; en una ancha, todo el mapa. */
+const pacificBox = (narrow) => (narrow ? `${px(150)} ${py(16)} ${px(292) - px(150)} ${py(-24) - py(16)}` : `0 0 ${GEO.width} ${GEO.height}`);
+
 const px = (lon) => (lon - GEO.LON0) * GEO.K;
 const py = (lat) => (GEO.LAT1 - lat) * GEO.K;
 
-const VIEWS = { pacifico: `0 0 ${GEO.width} ${GEO.height}`, peru: `${px(250)} ${py(8)} ${px(290) - px(250)} ${py(-22) - py(8)}` };
+/** Dónde va el rótulo de cada caja. En pantalla angosta los rótulos son más grandes: el de Niño 1+2 termina en su
+ * caja, no sobre el Perú. */
+const labelsAt = (narrow) => ({ nino4: [175, 7.5, 'middle'], nino3: [255, 7.5, 'middle'], nino34: [215, -8.5, 'middle'],
+  nino12: narrow ? [281, -13.5, 'end'] : [275, -13.5, 'middle'] });
+
+const VIEWS = { pacifico: pacificBox(false), peru: `${px(250)} ${py(8)} ${px(290) - px(250)} ${py(-22) - py(8)}` };
 
 export const mapView = {
   render() {
@@ -39,7 +58,7 @@ export const mapView = {
         <div class="section-head"><h2 id="map-h">Semana del <span id="map-date">—</span></h2>
           <div class="seg" role="group" aria-label="Encuadre del mapa"><button type="button" data-view="pacifico" aria-pressed="true">Pacífico</button><button type="button" data-view="peru" aria-pressed="false">Costa del Perú</button></div></div>
         <div id="map-svg"></div>
-        <div class="colorbar" aria-hidden="true"><span>−2 °C</span><span class="bar"></span><span>+4 °C</span></div>
+        ${legendHtml()}
         <div class="map-controls" data-tour-id="map-controls">
           <button type="button" class="btn ghost" id="map-play" aria-label="Reproducir animación">${raw(ICON.play)}<span>Reproducir</span></button>
           <label for="map-range" class="visually-hidden">Semana</label>
@@ -74,7 +93,8 @@ export const mapView = {
       for (const lat of [-20, -10, 0, 10, 20]) grid.push(`<line class="gridline" x1="0" x2="${GEO.width}" y1="${py(lat)}" y2="${py(lat)}"/><text class="gridlabel" x="3" y="${py(lat) - 3}">${lat === 0 ? 'Ecuador' : lat > 0 ? `${lat}°N` : `${-lat}°S`}</text>`);
       // Niño 3.4 se superpone con Niño 3 y Niño 4: se dibujan primero las
       // cajas 4 y 3 rellenas y encima Niño 3.4 con borde discontinuo.
-      const labelAt = { nino4: [175, 7.5, 'middle'], nino3: [255, 7.5, 'middle'], nino34: [215, -8.5, 'middle'], nino12: [275, -13.5, 'middle'] };
+      const narrow = view === 'pacifico' && host.clientWidth > 0 && host.clientWidth < 600;
+      const labelAt = labelsAt(narrow);
       const order = ['nino4', 'nino3', 'nino34', 'nino12'];
       const boxes = order.map((id) => {
         const r = REGIONS.find((x) => x.id === id);
@@ -85,7 +105,8 @@ export const mapView = {
         return `<g><rect class="region ${id === 'nino34' ? 'region-overlay' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" ${fill}><title>${esc(r.name)}: ${esc(F.fmtValue(v, 'degC'))}</title></rect>
           <text class="region-label" x="${px(lx)}" y="${py(ly)}" text-anchor="${anchor}">${esc(r.name)} <tspan class="region-value">${esc(F.fmtValue(v, 'degC'))}</tspan></text></g>`;
       }).join('');
-      host.innerHTML = `<svg viewBox="${VIEWS[view]}" role="img" aria-labelledby="map-t"><title id="map-t">Mapa del Pacífico ecuatorial con las regiones Niño y su anomalía semanal del ${esc(F.fmtDate(d))}.</title>
+      const box = narrow ? pacificBox(true) : VIEWS[view];
+      host.innerHTML = `<svg viewBox="${box}" class="${box === VIEWS[view] ? '' : 'map-narrow'}" role="img" aria-labelledby="map-t"><title id="map-t">Mapa del Pacífico ecuatorial con las regiones Niño y su anomalía semanal del ${esc(F.fmtDate(d))}.</title>
         <defs><clipPath id="map-clip"><rect x="0" y="0" width="${GEO.width}" height="${GEO.height}"/></clipPath></defs>
         <g clip-path="url(#map-clip)"><rect class="ocean" x="0" y="0" width="${GEO.width}" height="${GEO.height}"/>${grid.join('')}
         <path class="land" d="${GEO.land}"/><path class="peru" d="${GEO.peru}"/></g>
