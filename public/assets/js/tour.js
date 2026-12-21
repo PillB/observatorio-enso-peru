@@ -705,10 +705,8 @@ function visibleUnderHeader(r, vp) {
 
 function isFixed(el) {
   for (let e = el; e && e !== document.body; e = e.parentElement) {
-    const cs = getComputedStyle(e);
-    // Pegado con «top» negativo (la cabecera en el teléfono, app.js trackHeaderRow): su parte de arriba sube con la
-    // página, así que no siempre está a la vista y hay que desplazarse hasta ella como a cualquier otra.
-    if (cs.position === 'fixed' || (cs.position === 'sticky' && !(parseFloat(cs.top) < 0))) return true;
+    const p = getComputedStyle(e).position;
+    if (p === 'fixed' || p === 'sticky') return true;
   }
   return false;
 }

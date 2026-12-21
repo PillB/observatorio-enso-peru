@@ -1202,8 +1202,8 @@ async function checkPublication() {
 
 /** En el teléfono la cabecera fija ocupaba 115 px (marca y botones, 66; menú, 49) de unos 650 visibles. La fila de la
  * marca sube con la página y queda fijo solo el menú: la cabecera se pega con un ``top`` negativo del alto de esa fila
- * (``--hdr-row``, que cambia si el nombre ocupa dos líneas). El recorrido guiado mide el borde inferior de la
- * cabecera (tour.js, ``viewport``), así que ve lo que de verdad tapa. */
+ * (``--hdr-row``, que cambia si el nombre ocupa dos líneas). Durante el tutorial (``html.tour-on``) la cabecera
+ * entera vuelve a quedar fija (app.css). */
 export function trackHeaderRow(doc = document) {
   const row = doc.querySelector('.header-inner');
   if (!row || typeof ResizeObserver === 'undefined') return null;
