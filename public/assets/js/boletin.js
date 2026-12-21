@@ -250,6 +250,7 @@ function topHeader(doc, st, lead = true) {
   return html`<header class="bol-top"><div><div class="eyebrow">Boletín de eventos El Niño · Perú</div><h2 id="bol-h">Edición N° ${doc.edition}${same ? html` <span class="bol-ed-date">del ${when(doc.editionAt)}</span>` : ''}</h2>
       <p class="muted small">${same ? 'Sin cambios desde entonces · revisado' : 'Corte:'} ${when(doc.cutoff)} (hora de Lima) · ${sourcesLine(doc)}</p></div>
       ${counters(doc.counts, st.level)}</header>
+    <p class="bol-scope small muted no-print">Cuenta solo los avisos de lluvias, huaicos, inundaciones y oleaje. El <a href="#/noticias">mapa de alertas</a> suma calor, viento, incendios y sismos, por eso puede tener más departamentos en rojo.</p>
     ${lead && doc.summary ? html`<p class="bol-summary"><strong>En una frase:</strong> ${doc.summary}</p>` : ''}`;
 }
 

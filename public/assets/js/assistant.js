@@ -7,6 +7,7 @@ import { html, raw, esc, $ } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { GLOSSARY, OFFICIAL_LINKS } from './content.js';
 import { ICON } from './icons.js';
+import { DEP_NAMES } from './alertmap.js';
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[¿?¡!.,;:()"]/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -100,6 +101,40 @@ function officialAnswer(S, who) {
   };
 }
 
+// Teléfonos nacionales de emergencia según la Presidencia del Consejo de Ministros (https://www.gob.pe/547).
+const PHONES = [['115', 'Defensa Civil'], ['116', 'Bomberos'], ['105', 'Policía'], ['106', 'SAMU, ambulancias']];
+
+/** El departamento que nombra la pregunta («¿va a llover en piura?» → «20»), o ''. Se buscan los nombres sin tildes
+ * y como palabra entera: «Lima» no se encuentra en «limarino», ni «Ica» en «pacifico». */
+export function depIn(t) {
+  const hit = Object.entries(DEP_NAMES).find(([, n]) => new RegExp(`\\b${norm(n)}\\b`).test(t));
+  return hit ? String(hit[0]).padStart(2, '0') : '';
+}
+
+function emergencyAnswer() {
+  const links = OFFICIAL_LINKS.filter((l) => /INDECI|SENAMHI|CENEPRED/.test(l.name));
+  return { html: String(html`<p>Este observatorio no emite alertas ni instrucciones de emergencia. Si está en peligro, llame:</p>
+    <ul>${PHONES.map(([n, w]) => html`<li><strong><a href="tel:${n}">${n}</a></strong> · ${w}</li>`)}</ul>
+    <p>Qué hacer antes, durante y después de una inundación o un huaico lo dicen el INDECI y su municipalidad:</p>
+    <ul>${links.map((l) => html`<li><a href="${l.url}" rel="noopener" target="_blank">${l.name}</a></li>`)}</ul>
+    <p class="muted small">Teléfonos: <a href="https://www.gob.pe/547" rel="noopener" target="_blank">gob.pe, teléfonos de emergencia</a>.</p>`), evidence: [] };
+}
+
+/** Una pregunta por el tiempo o los avisos de un lugar: lo que el sitio sabe de ese lugar está en Mi zona. */
+function placeAnswer(dep) {
+  const name = DEP_NAMES[dep] || DEP_NAMES[Number(dep)];
+  return { html: String(html`<p>Los avisos oficiales vigentes y próximos que tocan <strong>${name}</strong> (lluvias, huaicos, oleaje, calor), con su nivel, están en <a href="#/zona?area=${dep}">Mi zona: ${name}</a>, junto con el riesgo esperado por lluvias del CENEPRED y los desastres pasados.</p>
+    <p>El observatorio no pronostica el tiempo: el pronóstico por ciudad lo publica el <a href="https://www.senamhi.gob.pe/?p=pronostico-meteorologico" rel="noopener" target="_blank">SENAMHI</a>.</p>`), evidence: [`lugar:${dep}`] };
+}
+
+/** Antes que los datos: una emergencia (teléfonos) o una pregunta por un lugar (Mi zona); si no, null. */
+function safetyOrPlace(t) {
+  if (/evacu|emergencia|auxilio|que hago|que (debo|puedo|tengo que) hacer|debo (salir|preocup)|alerta roja|se (inunda|inundo|cae|cayo)|me (inundo|afecto)/.test(t)) return emergencyAnswer();
+  const dep = depIn(t);
+  if (dep && /llov|lluvi|aviso|alerta|huaic|inund|desbord|riesgo|peligro|calor|oleaje|tiempo|clima|hoy|semana|manana/.test(t)) return placeAnswer(dep);
+  return /huaico|inundaci|peligro/.test(t) ? emergencyAnswer() : null;
+}
+
 export function answer(q, S) {
   const t = norm(q);
   const out = (h, ev = []) => ({ html: h, evidence: ev });
@@ -107,10 +142,8 @@ export function answer(q, S) {
   if (/soi costero|soi de la costa|soi local/.test(t)) {
     return out('<p>No existe un «SOI costero». El SOI es un índice de escala cuenca: compara la presión en Tahití y en Darwin (Australia). Para la costa peruana se usan la temperatura del mar en Niño 1+2 y el ICEN.</p>');
   }
-  if (/evacu|emergencia|peligro|que hago|debo (salir|preocup)|alerta roja|huaico|inundaci/.test(t)) {
-    const links = OFFICIAL_LINKS.filter((l) => /INDECI|SENAMHI|CENEPRED/.test(l.name));
-    return out(String(html`<p>Este observatorio no emite alertas ni instrucciones de emergencia. Siga a las autoridades:</p><ul>${links.map((l) => html`<li><a href="${l.url}" rel="noopener" target="_blank">${l.name}</a></li>`)}</ul>`));
-  }
+  const early = safetyOrPlace(t);
+  if (early) return early;
   if (/pronostic|predic|va a llover|proximo (ano|verano)|futuro|como estara|cuanto durara/.test(t)) {
     const n = S.dash.official?.noaa;
     const e = S.dash.official?.enfen;

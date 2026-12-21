@@ -223,14 +223,23 @@ def _day_html(day: str, items: list[dict], feeds: dict, snapshots: dict[str, str
 
 def write_news_days(w: Writer, items: Iterable[dict], feeds: dict, snapshots: dict[str, str],
                     live_ids: set[str], today: date, days: int = NEWS_DAYS) -> list[str]:
+    """Una página por día en que se vio por primera vez una noticia (``news_page``), de los últimos ``days`` días.
+
+    Un día más viejo se escribe igual si alguna de sus noticias se publicó dentro de la ventana: el mapa de alertas
+    elige por la fecha de publicación (``sourcefeed.alerts``) y enlaza la página del día en que se vio, así que un
+    aviso visto hace más de ``days`` días y publicado o revisado después quedaría con su copia rota."""
     since = (today - timedelta(days=days)).isoformat()
     by_day: dict[str, list[dict]] = {}
+    keep: set[str] = set()
     for i in items:
         d = (i.get("first_seen") or "")[:10]
-        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) and d >= since:
-            by_day.setdefault(d, []).append(i)
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
+            continue
+        by_day.setdefault(d, []).append(i)
+        if max(d, (i.get("published") or "")[:10]) >= since:
+            keep.add(d)
     return [w.add_text(f"{ROOT}/news/{d}.html", _day_html(d, its, feeds, snapshots, live_ids), news=len(its))
-            for d, its in sorted(by_day.items())]
+            for d, its in sorted(by_day.items()) if d in keep]
 
 
 def _is_archive_path(rel: str) -> bool:

@@ -186,7 +186,7 @@ function grdPanel() {
     </tr>`;
   });
   return html`<section class="card" data-tour-id="grd" aria-labelledby="grd-h">
-    <div class="section-head"><h2 id="grd-h">Señal operativa del equipo GRD</h2><span class="tag">Política ${g.policy_id} · ${g.approval_status === 'DRAFT' ? 'borrador' : g.approval_status}</span></div>
+    <div class="section-head"><h2 id="grd-h">Señal operativa del equipo GRD</h2><span class="tag" title="Política ${g.policy_id}">${g.approval_status === 'DRAFT' ? 'Tabla del equipo GRD, aún en borrador' : 'Tabla del equipo GRD'}</span></div>
     <p class="notice notice-info">${raw(ICON.info)}<span>${g.disclaimer}</span></p>
     <div class="table-wrap"><table class="grd"><thead><tr><th scope="col">Indicador</th><th scope="col">Señal</th><th scope="col">Valor</th><th scope="col">Periodo y fuente</th><th scope="col">Umbrales de la tabla GRD</th></tr></thead><tbody>${rows}</tbody></table></div>
   </section>`;

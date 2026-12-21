@@ -176,6 +176,15 @@ export function ago(iso, now = Date.now()) {
   return `hace ${Math.round(h / 24)} días`;
 }
 
+/** Bajo el resumen: cuándo se revisaron las fuentes (lo que el mapa sabe es de esa hora, no de ahora) y qué peligros
+ * cuenta. El Boletín cuenta solo lluvias, huaicos, inundaciones y oleaje (``boletin.FEN_HAZARDS``); el mapa, todos,
+ * así que con un aviso de calor rojo el mapa tiene más departamentos en rojo que el Boletín del mismo día. */
+export function scopeNote(generatedAt, now = Date.now()) {
+  const age = generatedAt ? (now - Date.parse(generatedAt)) / H : NaN;
+  const checked = Number.isFinite(age) ? html`<strong${age > 12 ? html` class="amap-old"` : ''}>Fuentes revisadas ${ago(generatedAt, now)}</strong> (${when(generatedAt)}, hora de Lima): lo emitido después aún no está aquí. ` : '';
+  return html`${checked}Cuenta todos los peligros que avisan las instituciones, también calor, frío, viento, incendios y sismos; el <a href="#/boletin">Boletín</a> cuenta solo lluvias, huaicos, inundaciones y oleaje, por eso puede tener menos departamentos en rojo.`;
+}
+
 function phaseText(a) {
   if (a.phase === 'proxima') return `desde ${when(a.valid.from)}`;
   if (a.phase === 'vigente' && a.valid?.until) return `vigente hasta ${when(a.valid.until)}`;
@@ -262,9 +271,22 @@ function summary(m, alerts) {
   parts.push(html`<strong>${now.length}</strong> ${now.length === 1 ? 'aviso vigente o situación en curso' : 'avisos vigentes o situaciones en curso'}`);
   parts.push(html`<strong>${soon.length}</strong> ${soon.length === 1 ? 'próximo' : 'próximos'}`);
   parts.push(html`<strong>${rep.length}</strong> ${rep.length === 1 ? 'reporte de daños' : 'reportes de daños'}`);
-  const topTxt = top ? html` El nivel más alto ${top.phase === 'proxima' ? 'que se espera' : 'ahora'}: ${levelChip(top, { small: true })} de ${top.inst}${top.deps.length ? ` en ${top.deps.slice(0, 3).map((d) => DEP_NAMES[d]).join(', ')}${top.deps.length > 3 ? ` y ${top.deps.length - 3} más` : ''}` : ''}.` : '';
-  return html`${parts[0]}, ${parts[1]} y ${parts[2]}.${topTxt}`;
+  return html`${parts[0]}, ${parts[1]} y ${parts[2]}.${top ? topText(top) : ''}`;
 }
+
+/** Los departamentos donde un aviso llega a su nivel más alto: hoy si está vigente, en los próximos días si es
+ * próximo. Un aviso por zonas que es rojo en Piura y amarillo en Amazonas no se anuncia como rojo en Amazonas. */
+export function peakDeps(a) {
+  const at = a.phase === 'proxima' ? rankLater : rankNow;
+  const ranks = a.deps.map((d) => [d, at(a, d)]);
+  const peak = Math.max(0, ...ranks.map(([, n]) => n));
+  return ranks.filter(([, n]) => n === peak).map(([d]) => d);
+}
+
+const namedDeps = (deps) => (deps.length ? ` en ${deps.slice(0, 3).map((d) => DEP_NAMES[d]).join(', ')}${deps.length > 3 ? ` y ${deps.length - 3} más` : ''}` : '');
+
+/** «El nivel más alto ahora: Nivel 4 de SENAMHI en Piura, Tumbes…»: solo donde el aviso tiene ese nivel. */
+export const topText = (top) => html` El nivel más alto ${top.phase === 'proxima' ? 'que se espera' : 'ahora'}: ${levelChip(top, { small: true })} de ${top.inst}${namedDeps(peakDeps(top))}.`;
 
 function stateText(list, code = '') {
   const st = depState(list, code);
@@ -910,7 +932,8 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
       : act.dataset.f ? `[data-f="${act.dataset.f}"][data-v="${act.dataset.v}"]` : act.id ? `#${act.id}` : act.dataset.fase ? `.cell[data-fase="${act.dataset.fase}"][data-nivel="${act.dataset.nivel}"]` : '');
     el.innerHTML = String(html`<section class="card amap amap-v${vista === 'resumen' ? v : vista}" aria-labelledby="amap-h" data-tour-id="alert-map">
       <div class="amap-head"><div><h2 id="amap-h">Mapa de alertas y avisos oficiales</h2>
-        <p class="amap-sum" aria-live="polite">${summary(model, vis.filter((a) => !f.dep || a.deps.includes(f.dep)))}</p></div>
+        <p class="amap-sum" aria-live="polite">${summary(model, vis.filter((a) => !f.dep || a.deps.includes(f.dep)))}</p>
+        <p class="amap-scope small">${scopeNote(model.generatedAt)}</p></div>
         <div class="amap-tools"><div class="hz-views amap-views" role="group" aria-label="Vista del mapa"><div class="seg">${viewBtn('resumen')}</div><span class="hz-views-l" aria-hidden="true">Detalle</span><div class="seg">${VIDS.slice(1).map(viewBtn)}</div></div>
         ${vista === 'resumen' ? html`<label class="amap-ver"><span>Versión del mapa</span><select id="amap-ver">${VARIANTS.map(([k, l]) => html`<option value="${k}" ${k === v ? 'selected' : ''}>Versión ${k}: ${l}</option>`)}</select></label>` : ''}</div></div>
       ${model.sources.total && !model.sources.ok ? html`<p class="notice notice-alert">${raw(ICON.octagon)}<span>Ninguna fuente de alertas respondió en la última actualización: el mapa muestra los últimos avisos conocidos y puede faltar lo más reciente. Consulte directamente al SENAMHI y al INDECI.</span></p>` : ''}

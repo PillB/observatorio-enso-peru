@@ -280,7 +280,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--brand) 4%, transparent); }
 .scale-dot { width: 14px; height: 14px; border-radius: 4px; }
 
 /* Mapa */
-.map svg { display: block; width: 100%; height: auto; }
+#map-svg svg { display: block; width: 100%; height: auto; }
+
 .map .ocean { fill: color-mix(in srgb, var(--cool) 6%, var(--bg-elev)); }
 .map .land { fill: color-mix(in srgb, var(--fg-3) 28%, var(--bg-elev)); stroke: var(--fg-3); stroke-width: 0.5; }
 .map .peru { fill: color-mix(in srgb, var(--brand) 30%, var(--bg-elev)); stroke: var(--brand); stroke-width: 0.8; }
@@ -290,7 +291,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--brand) 4%, transparent); }
 .map .region-label { font-size: 12px; font-weight: 700; fill: var(--fg); paint-order: stroke; stroke: var(--bg-elev); stroke-width: 3px; }
 .map .region-value { font-size: 13px; font-weight: 800; paint-order: stroke; stroke: var(--bg-elev); stroke-width: 3px; }
 .colorbar { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--fg-3); margin-top: 8px; }
-.colorbar .bar { flex: 1; max-width: 320px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #2166ac, #67a9cf, #d1e5f0, #f7f7f7, #fddbc7, #ef8a62, #b2182b); }
+.colorbar .bar { flex: 1; max-width: 320px; height: 12px; border-radius: 5px; overflow: hidden; display: flex; outline: 1px solid var(--line); }
+.colorbar .bar i { flex: 1; }
 
 /* Asistente */
 .qa-log { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
@@ -465,9 +467,10 @@ select.input { max-width: 100%; }
 table.grd .chip { white-space: normal; }
 @media (max-width: 640px) {
   .map .region-label { font-size: 30px; stroke-width: 6px; }
+  .map .region-value { font-size: 30px; stroke-width: 6px; }
   .map .gridlabel { font-size: 24px; }
   .map .country-label { font-size: 24px; }
-  .map svg { min-height: 160px; }
+  #map-svg svg:not(.map-narrow) { min-height: 160px; }
 }
 
 /* Noticias y novedades */
@@ -572,6 +575,8 @@ table.grd .chip { white-space: normal; }
 .amap-head h2 { margin: 0 0 4px; font-size: 1.2rem; }
 .amap-sum { margin: 0; color: var(--fg-2); max-width: 70ch; }
 .amap-sum strong { color: var(--fg); }
+.amap-scope { margin: .35rem 0 0; color: var(--fg-2); max-width: 70ch; }
+.amap-scope .amap-old { color: var(--alert); }
 .amap-ver { display: inline-flex; flex-direction: column; gap: 3px; font-size: 0.8rem; color: var(--fg-3); font-weight: 600; }
 .amap-ver select { font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--fg); min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-elev); max-width: 100%; }
 .amap-ver select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -1260,6 +1265,7 @@ table.grd .chip { white-space: normal; }
 }
 
 /* Boletín: mejoras de la revisión (docs/boletin-revision.md) y versión C, ficha de impacto. */
+.bol-scope { margin: 0 0 8px; }
 .bol-summary { margin: 0; padding: 8px 12px; border-radius: var(--radius-s); background: var(--bg-sunk); font-size: 1rem; line-height: 1.45; }
 .bol-ed-date { font-size: 0.9rem; font-weight: 600; color: var(--fg-3); }
 .bol-noaa { margin-left: 4px; }
