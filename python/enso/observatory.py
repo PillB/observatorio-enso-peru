@@ -1703,8 +1703,11 @@ def write_publication(out: Path, acquired: dict[str, Acquired], b: Builder, offi
                       feed: Optional[dict] = None, previous: Optional["PreviousPublication"] = None,
                       freshness: Optional[dict] = None, manual_needed: Optional[dict] = None,
                       imarpe_bsobp: Optional[dict] = None, levels=None, escenario: Optional[dict] = None,
-                      degraded: Optional[dict] = None) -> dict:
-    """``degraded``: la cuenta de degradación persistente (``track_degradation``), base de la corrida siguiente.
+                      degraded: Optional[dict] = None, *, news_day: date) -> dict:
+    """``news_day``: el día desde el que se cuentan los días del archivo de noticias, el mismo reloj del mapa de
+    alertas (``feed_now``): con fixtures es el día de las fixtures, no el de hoy, así los avisos del mapa y sus páginas
+    del archivo salen de la misma ventana (si no, a los 60 días de capturadas las fixtures las copias quedaban rotas).
+    ``degraded``: la cuenta de degradación persistente (``track_degradation``), base de la corrida siguiente.
     ``levels``: la tabla de avisos del SENAMHI con que se dio nivel a los avisos (``sourcefeed.levels_table``).
     ``escenario``: el escenario de riesgo por distrito del CENEPRED (``cenepred_escenario.acquire``)."""
     now = datetime.now(timezone.utc)
@@ -1802,7 +1805,7 @@ def write_publication(out: Path, acquired: dict[str, Acquired], b: Builder, offi
         from .news import FEED_BY_ID
         snapshots = archive.write_feeds(aw, news.get("raw") or {}, FEED_BY_ID, now.isoformat(timespec="seconds"))
         archive.write_news_days(aw, news.get("items") or [], FEED_BY_ID, snapshots, set(news.get("live") or {}),
-                                now.date())
+                                news_day)
         for c in news["clusters"]["clusters"]:
             for link in c["links"]:
                 fid = (news.get("live") or {}).get(link.get("id"))
@@ -1837,7 +1840,7 @@ def write_publication(out: Path, acquired: dict[str, Acquired], b: Builder, offi
         # anterior, para que la siguiente encuentre el histórico (y las correcciones de lugar de la consola,
         # geo/overrides.json, que se usan si la consola no responde) y no los dé por perdidos.
         carried: dict[str, dict] = {}
-        grown = _carry_grown(previous, aw, now)
+        grown = _carry_grown(previous, aw, news_day)
         if grown:
             (tmp / "news").mkdir(exist_ok=True)
             dump(partes.INDEX, partes.write(tmp, grown))
@@ -1987,7 +1990,7 @@ def _third_party(rel: Path) -> bool:
     return rel.parts[0] == archive.ROOT and rel.as_posix() != f"{archive.ROOT}/index.json"
 
 
-def _carry_grown(previous: "PreviousPublication", aw, now: datetime) -> dict[str, str]:
+def _carry_grown(previous: "PreviousPublication", aw, news_day: date) -> dict[str, str]:
     """Los archivos en partes de la publicación anterior (``partes.SEGMENTED``), reunidos para volver a partirlos
     con esta publicación. Uno que no se pueda reunir entero no se publica: mejor que falte (la corrida siguiente lo
     rehace desde data-archive, ``news-history-missing``) que publicar un histórico más corto."""
@@ -1999,7 +2002,7 @@ def _carry_grown(previous: "PreviousPublication", aw, now: datetime) -> dict[str
     if "news/items.jsonl" in out:
         # Las páginas de cada día del archivo de noticias, a las que enlazan los grupos.
         from .news import FEED_BY_ID, read_jsonl
-        archive.write_news_days(aw, read_jsonl(out["news/items.jsonl"]), FEED_BY_ID, {}, set(), now.date())
+        archive.write_news_days(aw, read_jsonl(out["news/items.jsonl"]), FEED_BY_ID, {}, set(), news_day)
     return out
 
 
@@ -2234,7 +2237,8 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
                                  started if fixtures is None else datetime.combine(today, datetime.min.time(), timezone.utc))
     res = write_publication(out, acquired, b, official, weekly, grd, log, started, news=news, feed=feed, previous=prev,
                             freshness=fresh, manual_needed=needs.as_json(prev.get("manual-needed.json"), today),
-                            imarpe_bsobp=bsobp, levels=levels, escenario=escenario, degraded=degraded)
+                            imarpe_bsobp=bsobp, levels=levels, escenario=escenario, degraded=degraded,
+                            news_day=feed_now.date())
     if raw_dir is not None:
         res["rawArchived"] = archive_raw(raw_dir, acquired, raw_day)
     fetcher.close()

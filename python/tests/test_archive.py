@@ -48,3 +48,26 @@ def test_news_day_page_escapes_feed_text(tmp_path):
     assert 'href="../feeds/f1.txt"' in text
     assert "Content-Security-Policy" in text
     assert archive.news_page(items[0]) == "archive/news/2026-10-20.html#abc123"
+
+
+def test_news_day_older_than_the_window_is_kept_when_an_item_in_it_was_published_inside(tmp_path):
+    """El mapa de alertas elige los avisos por su fecha de publicación (7 días) y enlaza la página del día en que se
+    vieron por primera vez. Un aviso visto el 1 de octubre y publicado (revisado) el 18 de diciembre está en el mapa
+    del 21 de diciembre: su página tiene que existir aunque tenga 81 días (la ventana es de 60)."""
+    from datetime import date
+
+    from enso.archive import NEWS_DAYS, Writer, news_page, write_news_days
+
+    assert NEWS_DAYS == 60
+    old_revised = {"id": "a1", "title": "Aviso revisado", "first_seen": "2026-10-01T10:00:00Z",
+                   "published": "2026-12-18T10:00:00Z", "link": "https://x/a1"}
+    old_only = {"id": "b2", "title": "Nota vieja", "first_seen": "2026-09-30T10:00:00Z",
+                "published": "2026-09-30T09:00:00Z", "link": "https://x/b2"}
+    # Borde: el 22 de octubre está justo dentro (21 dic − 60 días = 22 oct); el 21 de octubre, justo fuera.
+    edge_in = {"id": "c3", "title": "En el borde", "first_seen": "2026-10-22T00:00:00Z", "link": "https://x/c3"}
+    edge_out = {"id": "d4", "title": "Fuera del borde", "first_seen": "2026-10-21T23:59:59Z", "link": "https://x/d4"}
+    w = Writer(tmp_path)
+    written = write_news_days(w, [old_revised, old_only, edge_in, edge_out], {}, {}, set(), date(2026, 12, 21))
+    assert written == ["archive/news/2026-10-01.html", "archive/news/2026-10-22.html"]
+    assert news_page(old_revised).split("#")[0] in written
+    assert 'id="a1"' in (tmp_path / "archive/news/2026-10-01.html").read_text(encoding="utf-8")
