@@ -315,3 +315,28 @@ it('Mi zona muestra cada aviso del SENAMHI una vez, aunque el INDECI también lo
   const now = Date.parse('2026-12-21T01:50:00Z');
   assert.equal(currentAlerts(items, now).now.length, 3);
 });
+
+// «Inundacion fluvial» y «Desborde de rio» son los códigos del catálogo (esquema del tablero del equipo, sin tildes):
+// Mi zona los mostraba tal cual en la tabla de meses (informe UX del 21-12-2026).
+it('Mi zona nombra los peligros con tildes', async () => {
+  const { seasonTable, seasonality } = await import('../../../public/assets/js/zona.js');
+  const recs = [{ t: 'Desborde de rio', m: 2 }, { t: 'Inundacion fluvial', m: 3 }, { t: 'Inundacion fluvial', m: 3 }];
+  const out = String(seasonTable(seasonality(recs)));
+  assert.match(out, />Inundación fluvial</);
+  assert.match(out, />Desborde de río</);
+  assert.doesNotMatch(out, /Inundacion|de rio/);
+});
+
+// Las tarjetas de Mi zona decían «72 %» y «×6,5»: se leían como pronósticos (informe UX del 21-12-2026).
+it('Mi zona dice sus cifras en palabras', async () => {
+  const { plainEvery, plainNino } = await import('../../../public/assets/js/zona.js');
+  const years = [1970, 2015];
+  assert.equal(plainEvery(4.4, years), 'más o menos uno de cada 4 años, temporadas 1970-2015 (DesInventar)');
+  assert.equal(plainEvery(1.1, years), 'casi todos los años, temporadas 1970-2015 (DesInventar)');
+  assert.equal(plainEvery(null, years), 'temporadas 1970-2015 (DesInventar)');
+  assert.equal(plainNino(6.5), 'Unas 7 veces más');
+  assert.equal(plainNino(1.5), 'Algo más');
+  assert.equal(plainNino(1.1), 'Parecido');
+  assert.equal(plainNino(0.5), 'Menos');
+  assert.equal(plainNino(null), '—');
+});

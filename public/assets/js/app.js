@@ -335,7 +335,7 @@ function freshestStrip() {
   const d = w.nino12?.latest?.date;
   return html`<section class="card fresh" data-tour-id="freshest" aria-labelledby="fresh-h">
     <div class="section-head"><h2 id="fresh-h">Lo más reciente: temperatura del mar semanal</h2>
-    <span class="muted small">Semana centrada en el ${F.fmtDate(d)} · NOAA OISST v2.1 · ${F.relativeDays(F.daysBetween(d))}</span></div>
+    <span class="muted small">Semana centrada en el ${F.fmtDate(d)} · NOAA OISST v2.1 · ${F.weekAge(F.daysBetween(d))}</span></div>
     <div class="fresh-grid">${items}</div>
     <p class="muted small">Anomalía frente a 1991–2020. Es una observación semanal: no equivale al ICEN ni a una declaración oficial.</p>
   </section>`;
@@ -1200,8 +1200,23 @@ async function checkPublication() {
   renderBanner();
 }
 
+/** En el teléfono la cabecera fija ocupaba 115 px (marca y botones, 66; menú, 49) de unos 650 visibles. La fila de la
+ * marca sube con la página y queda fijo solo el menú: la cabecera se pega con un ``top`` negativo del alto de esa fila
+ * (``--hdr-row``, que cambia si el nombre ocupa dos líneas). El recorrido guiado mide el borde inferior de la
+ * cabecera (tour.js, ``viewport``), así que ve lo que de verdad tapa. */
+export function trackHeaderRow(doc = document) {
+  const row = doc.querySelector('.header-inner');
+  if (!row || typeof ResizeObserver === 'undefined') return null;
+  const set = () => doc.documentElement.style.setProperty('--hdr-row', `${row.offsetHeight}px`);
+  const ro = new ResizeObserver(set);
+  ro.observe(row);
+  set();
+  return ro;
+}
+
 function shell() {
   initSite({ rerender: () => render() });
+  trackHeaderRow();
   $('#disclaimer').textContent = DISCLAIMER;
   const theme = storage('enso-theme');
   if (theme) document.documentElement.dataset.theme = theme;

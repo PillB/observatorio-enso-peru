@@ -226,7 +226,7 @@ export const TOURS = [
     id: 'zona', tab: 'zona', next: 'noticias', title: 'Mi zona', desc: 'La historia, los meses críticos y los avisos de un lugar.',
     steps: [
       { route: '#/zona?area=150110', target: '#zn-q', title: 'Elija su lugar', text: 'Escriba el nombre de un distrito, una provincia o un departamento y elija uno de la lista.' },
-      { route: '#/zona?area=150110', target: '#zn-root .grid', title: 'Qué pasó antes', text: 'Cuántos años hubo daños, cada cuánto tiempo, la probabilidad en los próximos 5 años y cuánto cambia con El Niño costero, con su intervalo de confianza. Es historia, no pronóstico.' },
+      { route: '#/zona?area=150110', target: '#zn-root .grid', title: 'Qué pasó antes', text: 'Cuántos años hubo daños, cada cuánto tiempo y cuánto más con El Niño costero, en palabras; las cifras con su margen de error están debajo. Es historia, no pronóstico.' },
       { route: '#/zona?area=150110', target: '#zn-hoy', title: 'Hoy', text: 'La fase del ENSO y los avisos oficiales vigentes que tocan este lugar, con el nivel que dio cada institución.' },
       { route: '#/zona?area=150110', target: '.zn-season', title: 'Meses críticos', text: 'Cuántos registros hubo de cada peligro en cada mes: los más oscuros son los peores meses de ese peligro en este lugar.' },
       { route: '#/zona?area=150110', target: '#zn-csv', title: 'Descargar', text: 'Los registros del lugar en CSV, con las 13 columnas del tablero del equipo de prevención y los metadatos de la Memoria: el mismo archivo que da la tabla de la Memoria con este lugar elegido.' },
