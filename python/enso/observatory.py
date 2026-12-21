@@ -943,9 +943,13 @@ def _same_reader(latest: Optional[dict]) -> Optional[dict]:
 
 
 def _keep_previous(data: dict, prev_latest: Optional[dict], stored: Optional[dict]) -> None:
-    """Si hoy no se leyó ningún comunicado, el anterior (el que se iba a releer, si tampoco se pudo)."""
-    if not data.get("latest") and (prev_latest or stored):
-        data["latest"] = prev_latest or stored
+    """El comunicado más reciente (año y número) entre lo leído hoy, el candidato ya leído y el de la publicación
+    anterior. Si el de la publicación anterior se iba a releer y no se pudo, se conserva: ni el N° 13 de WordPress ni
+    un comunicado anterior leído en su lugar lo reemplazan (eso retrocedería el estado oficial). A igual número, la
+    lectura de hoy."""
+    read = [c for c in (data.get("latest"), prev_latest, stored) if c]
+    if read:
+        data["latest"] = max(read, key=lambda c: (c["year"], c["number"]))
 
 
 def _enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: PreviousPublication,

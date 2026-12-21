@@ -368,7 +368,7 @@ C22_OLD = {"id": "22-2026", "year": 2026, "number": 22, "status": "Alerta de El 
            "summary": "La magnitud extraordinaria sin precedentes de El Niño Costero podría. EXTENDERSE HASTA MARZO 2027"}
 
 
-def _c22_run(monkeypatch, previous, pdf):
+def _c22_run(monkeypatch, previous, pdf, candidate=None):
     """Una corrida con el N° 22-2026 en el listado del portal y la publicación anterior ``previous``. ``pdf``: lo
     que devuelve su descarga (bytes o una excepción). Devuelve el comunicado publicado y las descargas pedidas."""
     from enso.fetch import Response
@@ -386,7 +386,8 @@ def _c22_run(monkeypatch, previous, pdf):
     monkeypatch.setattr(imarpe_repo, "communiques", lambda f, problems=None: [])
     monkeypatch.setattr(obs, "_probe_communique", lambda f, y, n, log: None)
     monkeypatch.setattr(obs, "_get_communique", get_communique)
-    acq = obs.Acquired("enfen-comunicados", ok=True, data={"listing": []})
+    data = {"listing": [], **({"latest": candidate} if candidate else {})}
+    acq = obs.Acquired("enfen-comunicados", ok=True, data=data)
     obs.enfen_latest(acq, _RepoFetcher(b"{}"), None, _Prev(previous), obs.EventLog(), date(2026, 12, 21))
     return acq.data["latest"], asked
 
@@ -405,4 +406,13 @@ def test_communique_read_by_an_older_reader_is_read_again(monkeypatch):
 
 def test_communique_that_cannot_be_read_again_keeps_the_previous_reading(monkeypatch):
     latest, asked = _c22_run(monkeypatch, C22_OLD, FetchError("sin respuesta", [{"url": C22["url"], "status": 503}]))
+    assert asked == ["22-2026"] and latest == C22_OLD
+
+
+def test_a_stale_reading_that_cannot_be_reread_is_not_replaced_by_an_older_communique(monkeypatch):
+    """La entrada de WordPress se quedó en el N° 13 (julio): si el N° 22 no se puede releer, sigue el N° 22, no el 13
+    (eso retrocedería el estado oficial que ve la gente)."""
+    c13 = {"id": "13-2026", "year": 2026, "number": 13, "status": "Vigilancia de El Niño Costero",
+           "reader": obs.peru.COMMUNIQUE_READER}
+    latest, asked = _c22_run(monkeypatch, C22_OLD, FetchError("sin respuesta", [{"url": C22["url"], "status": 503}]), c13)
     assert asked == ["22-2026"] and latest == C22_OLD
