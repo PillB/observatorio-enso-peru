@@ -641,7 +641,7 @@ function howToSection(D) {
   const prov = v?.discriminacion?.find((d) => d.nivel === 'provincia' && d.peligros === 'todos');
   const dist = v?.discriminacion?.find((d) => d.nivel === 'distrito' && d.peligros === 'todos');
   const auc = (d) => (d ? F.fmtNumber(d.auc, 2) : 'N/D');
-  return html`<details class="card hz-card hz-howto" open><summary><h2 class="hz-howto-h">Cómo usar esta pestaña</h2></summary>
+  return html`<details class="card hz-card hz-howto"><summary><h2 class="hz-howto-h">Cómo usar esta pestaña</h2></summary>
     <div class="grid g2">
       <div>
         <h3 class="hz-h3">Para qué sirve</h3>
