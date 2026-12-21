@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-18T23:00:21+00:00",
+ "generated_at": "2026-12-21T19:06:12+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -42,27 +42,51 @@
    "notes": "tipo de medio: gobierno; alcance: general",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
-    "open_from": [],
-    "us": null,
-    "peru": null,
-    "actions": null,
-    "n8n": null
+    "status": "open",
+    "from": [
+     "github-actions",
+     "n8n-aws-us-east-1",
+     "peru-server"
+    ],
+    "open_from": [
+     "actions",
+     "n8n",
+     "peru"
+    ],
+    "us": {
+     "class": "ok",
+     "http": 200,
+     "robots": "allowed"
+    },
+    "peru": {
+     "class": "ok",
+     "http": 200,
+     "robots": "allowed"
+    },
+    "actions": {
+     "class": "ok",
+     "http": 200,
+     "robots": "allowed"
+    },
+    "n8n": {
+     "class": "ok",
+     "http": 200,
+     "robots": "allowed"
+    }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": null,
+   "geoblocked": false,
    "by_url": {
     "https://andina.pe/agencia/rss": {
-     "status": "unknown",
+     "status": "open",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "unknown"
+     "robots": "allowed"
     }
    }
   },
@@ -93,8 +117,7 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
-     "n8n"
+     "actions"
     ],
     "us": {
      "class": "ok",
@@ -108,21 +131,18 @@
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "tls"
     }
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": false,
    "by_url": {
     "https://elcomercio.pe/arcio/rss/": {
      "status": "open",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
      "robots": "allowed"
     }
@@ -1591,39 +1611,36 @@
    "notes": "tipo de medio: radio; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/actualidad": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -2376,39 +2393,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/amazonas": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -2551,39 +2565,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/ancash": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -2848,39 +2859,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/apurimac": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -3206,39 +3214,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/arequipa": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -3507,39 +3512,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/ayacucho": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -3686,39 +3688,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/cajamarca": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -3983,39 +3982,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/callao": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -4284,39 +4280,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/cusco": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -4585,39 +4578,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/huancavelica": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -4825,39 +4815,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/huanuco": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -5065,39 +5052,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/ica": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -5244,39 +5228,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/junin": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -5423,39 +5404,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/la-libertad": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -5663,39 +5641,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/lambayeque": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -5903,39 +5878,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/lima/actualidad": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -6082,39 +6054,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/loreto": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -6444,39 +6413,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/madre-de-dios": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -6623,39 +6589,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/moquegua": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -6863,39 +6826,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/pasco": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -6936,13 +6896,13 @@
     "us": {
      "class": "ok",
      "http": 200,
-     "robots": "allowed"
+     "robots": "absent"
     },
     "peru": null,
     "actions": {
      "class": "ok",
      "http": 200,
-     "robots": "allowed"
+     "robots": "absent"
     },
     "n8n": {
      "class": "ok",
@@ -7164,39 +7124,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/piura": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -7523,8 +7480,7 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
-     "actions",
-     "n8n"
+     "actions"
     ],
     "us": {
      "class": "ok",
@@ -7538,21 +7494,18 @@
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "timeout"
     }
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": false,
    "by_url": {
     "https://radioondaazul.com/feed/": {
      "status": "open",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
      "robots": "allowed"
     }
@@ -7578,39 +7531,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/puno": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -7879,39 +7829,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/san-martin": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -8176,39 +8123,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/tacna": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -8416,39 +8360,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/tumbes": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -8652,39 +8593,36 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-4xx",
+     "http": 404,
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "http-4xx",
+     "http": 404
     }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://rpp.pe/feed/peru/ucayali": {
-     "status": "open",
+     "status": "down",
      "channels": [
       "actions",
       "n8n"
@@ -8852,12 +8790,14 @@
      "peru-server"
     ],
     "open_from": [
+     "actions",
      "n8n",
      "peru"
     ],
     "us": {
      "class": "ok",
-     "http": 200
+     "http": 200,
+     "robots": "allowed"
     },
     "peru": {
      "class": "ok",
@@ -8865,7 +8805,8 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "timeout",
+     "class": "ok",
+     "http": 200,
      "robots": "allowed"
     },
     "n8n": {
@@ -8874,6 +8815,7 @@
     }
    },
    "channels": [
+    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -8881,6 +8823,7 @@
     "https://portal.indeci.gob.pe/emergencias/feed/?paged=1": {
      "status": "open",
      "channels": [
+      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -8919,15 +8862,18 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
+     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200
+     "http": 200,
+     "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "timeout",
+     "class": "ok",
+     "http": 200,
      "robots": "allowed"
     },
     "n8n": {
@@ -8936,6 +8882,7 @@
     }
    },
    "channels": [
+    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -8943,6 +8890,7 @@
     "https://portal.indeci.gob.pe/emergencias/feed/?s=boletin+informativo": {
      "status": "open",
      "channels": [
+      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -8976,22 +8924,46 @@
    "notes": "tipo de medio: gobierno; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
-    "open_from": [],
-    "us": null,
-    "peru": null,
-    "actions": null,
-    "n8n": null
+    "status": "open",
+    "from": [
+     "github-actions",
+     "n8n-aws-us-east-1",
+     "peru-server"
+    ],
+    "open_from": [
+     "actions",
+     "n8n",
+     "peru"
+    ],
+    "us": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "peru": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "actions": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "n8n": {
+     "class": "ok",
+     "http": 200
+    }
    },
    "channels": [
     "actions",
-    "n8n"
+    "n8n",
+    "peru-server"
    ],
-   "geoblocked": null,
+   "geoblocked": true,
    "by_url": {
     "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_acti_quebrada:view_av_activ_qdra&propertyName=nivel,fecha,nombdep,nombprov,nombdist": {
-     "status": "unknown",
+     "status": "open",
      "channels": [
       "actions",
       "n8n"
@@ -8999,9 +8971,9 @@
      "robots": "allowed"
     },
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json": {
-     "status": "open",
+     "status": "suspected-geoblock",
      "channels": [
-      "n8n"
+      "peru-server"
      ],
      "robots": "allowed"
     }
@@ -9034,22 +9006,46 @@
    "notes": "tipo de medio: gobierno; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
-    "open_from": [],
-    "us": null,
-    "peru": null,
-    "actions": null,
-    "n8n": null
+    "status": "open",
+    "from": [
+     "github-actions",
+     "n8n-aws-us-east-1",
+     "peru-server"
+    ],
+    "open_from": [
+     "actions",
+     "n8n",
+     "peru"
+    ],
+    "us": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "peru": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "actions": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "n8n": {
+     "class": "ok",
+     "http": 200
+    }
    },
    "channels": [
     "actions",
-    "n8n"
+    "n8n",
+    "peru-server"
    ],
-   "geoblocked": null,
+   "geoblocked": true,
    "by_url": {
     "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_dbphisis:aviso_hidro_pub": {
-     "status": "unknown",
+     "status": "open",
      "channels": [
       "actions",
       "n8n"
@@ -9057,9 +9053,9 @@
      "robots": "allowed"
     },
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json": {
-     "status": "open",
+     "status": "suspected-geoblock",
      "channels": [
-      "n8n"
+      "peru-server"
      ],
      "robots": "allowed"
     }
@@ -9086,38 +9082,34 @@
    "notes": "tipo de medio: gobierno; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "suspected-geoblock",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200
+     "class": "timeout",
+     "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "http-5xx",
-     "http": 503,
+     "class": "timeout",
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "timeout"
     }
    },
    "channels": [
-    "n8n"
+    "peru-server"
    ],
-   "geoblocked": false,
+   "geoblocked": true,
    "by_url": {
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson": {
-     "status": "open",
+     "status": "suspected-geoblock",
      "channels": [
-      "n8n"
+      "peru-server"
      ],
      "robots": "allowed"
     }
@@ -9149,22 +9141,46 @@
    "notes": "tipo de medio: gobierno; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
-    "open_from": [],
-    "us": null,
-    "peru": null,
-    "actions": null,
-    "n8n": null
+    "status": "open",
+    "from": [
+     "github-actions",
+     "n8n-aws-us-east-1",
+     "peru-server"
+    ],
+    "open_from": [
+     "actions",
+     "n8n",
+     "peru"
+    ],
+    "us": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "peru": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "actions": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "n8n": {
+     "class": "ok",
+     "http": 200
+    }
    },
    "channels": [
     "actions",
-    "n8n"
+    "n8n",
+    "peru-server"
    ],
-   "geoblocked": null,
+   "geoblocked": true,
    "by_url": {
     "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_prono_pp_24h:view_aviso24h&propertyName=nivel,fecha,geom": {
-     "status": "unknown",
+     "status": "open",
      "channels": [
       "actions",
       "n8n"
@@ -9172,9 +9188,9 @@
      "robots": "allowed"
     },
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson": {
-     "status": "open",
+     "status": "geoblocked",
      "channels": [
-      "n8n"
+      "peru-server"
      ],
      "robots": "allowed"
     }
@@ -9520,16 +9536,19 @@
      "n8n-aws-us-east-1"
     ],
     "open_from": [
+     "actions",
      "n8n"
     ],
     "us": {
      "class": "ok",
-     "http": 200
+     "http": 200,
+     "robots": "absent"
     },
     "peru": null,
     "actions": {
-     "class": "timeout",
-     "robots": "unreachable"
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
     },
     "n8n": {
      "class": "ok",
@@ -9537,6 +9556,7 @@
     }
    },
    "channels": [
+    "actions",
     "n8n"
    ],
    "geoblocked": false,
@@ -9544,6 +9564,7 @@
     "https://tgftp.nws.noaa.gov/data/raw/we/wepa40.pheb.tsu.pac.txt": {
      "status": "open",
      "channels": [
+      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -10362,27 +10383,51 @@
    "archive": true,
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
-    "open_from": [],
-    "us": null,
-    "peru": null,
-    "actions": null,
-    "n8n": null
+    "status": "open",
+    "from": [
+     "github-actions",
+     "n8n-aws-us-east-1",
+     "peru-server"
+    ],
+    "open_from": [
+     "actions",
+     "n8n",
+     "peru"
+    ],
+    "us": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "peru": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "actions": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "n8n": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": null,
+   "geoblocked": false,
    "by_url": {
     "https://www.cpc.ncep.noaa.gov/data/indices/detrend.nino34.ascii.txt": {
-     "status": "unknown",
+     "status": "open",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "unknown"
+     "robots": "allowed"
     }
    }
   },
@@ -10406,27 +10451,51 @@
    "archive": true,
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
-    "open_from": [],
-    "us": null,
-    "peru": null,
-    "actions": null,
-    "n8n": null
+    "status": "open",
+    "from": [
+     "github-actions",
+     "n8n-aws-us-east-1",
+     "peru-server"
+    ],
+    "open_from": [
+     "actions",
+     "n8n",
+     "peru"
+    ],
+    "us": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "peru": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "actions": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    },
+    "n8n": {
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
+    }
    },
    "channels": [
     "actions",
     "n8n"
    ],
-   "geoblocked": null,
+   "geoblocked": false,
    "by_url": {
     "https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt": {
-     "status": "unknown",
+     "status": "open",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "unknown"
+     "robots": "allowed"
     }
    }
   },
@@ -11638,8 +11707,7 @@
     ],
     "open_from": [],
     "us": {
-     "class": "http-5xx",
-     "http": 503,
+     "class": "timeout",
      "robots": "absent"
     },
     "peru": {
@@ -11648,8 +11716,7 @@
      "robots": "absent"
     },
     "actions": {
-     "class": "http-5xx",
-     "http": 503,
+     "class": "timeout",
      "robots": "absent"
     },
     "n8n": null
