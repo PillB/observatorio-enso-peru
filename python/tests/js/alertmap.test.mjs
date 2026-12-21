@@ -407,3 +407,43 @@ it('un aviso sin nivel vigente hoy con uno rojo próximo: gris con rayas rojas; 
     assert.deepEqual(st([now]), { cls: 'un', rank: 0, soon: false, later: 0 });
   });
 });
+
+// El aviso N° 522-2026 del SENAMHI tal como lo publicó el sitio el 20 de diciembre de 2026 (data/feed.json): un aviso
+// por zonas, rojo (nivel 4) solo en parte del norte y amarillo u naranja en otros 11 departamentos. Las zonas rojas del
+// 20 de diciembre (hora de Lima), leídas a mano en el archivo: 06 Cajamarca, 14 Lambayeque, 20 Piura, 24 Tumbes.
+const { peakDeps, topText, scopeNote } = await import('../../../public/assets/js/alertmap.js');
+const fs = await import('node:fs');
+const A522 = JSON.parse(fs.readFileSync(new URL('../fixtures/alertas-mapa/aviso-senamhi-522-2026-zonas.json', import.meta.url)));
+
+it('el resumen del mapa nombra solo los departamentos donde el aviso llega a su nivel más alto', () => {
+  const now = Date.parse('2026-12-21T01:50:00Z'); // 20:50 del 20 de diciembre en Lima
+  const a = prepare({ groups: [{ id: 'alertas', items: [A522] }] }, now).alerts[0];
+  assert.equal(a.deps.length, 15); // el aviso toca 15 departamentos
+  assert.deepEqual(peakDeps(a), ['06', '14', '20', '24']);
+  const txt = String(topText(a));
+  assert.match(txt, / en Cajamarca, Lambayeque, Piura y 1 más\./);
+  assert.doesNotMatch(txt, /Áncash|Apurímac|y 12 más/);
+});
+
+it('un aviso próximo se resume por el nivel más alto que viene', () => {
+  const now = Date.parse('2026-12-18T04:00:00Z'); // antes de que empiece: todo es «lo que viene»
+  const a = prepare({ groups: [{ id: 'alertas', items: [A522] }] }, now).alerts[0];
+  assert.equal(a.phase, 'proxima');
+  assert.deepEqual(peakDeps(a), ['06', '14', '20', '24']);
+  // Sin zonas, todos los departamentos del aviso tienen su nivel.
+  const plain = { ...a, zones: new Map(), zonesNow: new Map(), zonesLater: new Map(), deps: ['15', '11'] };
+  assert.deepEqual(peakDeps(plain), ['15', '11']);
+});
+
+it('bajo el resumen: hace cuánto se revisaron las fuentes y que el mapa cuenta más peligros que el Boletín', () => {
+  const gen = '2026-12-20T10:36:50Z'; // 05:36 en Lima
+  const late = String(scopeNote(gen, Date.parse('2026-12-21T01:50:00Z'))); // 20:50 en Lima: 15,2 h después
+  assert.match(late, /<strong class="amap-old">Fuentes revisadas hace 15 h<\/strong>/);
+  assert.match(late, /05:36/);
+  assert.match(late, /href="#\/boletin">Boletín<\/a> cuenta solo lluvias, huaicos, inundaciones y oleaje/);
+  // A las 3 h no se resalta (12 h es el borde: 12 h exactas tampoco).
+  assert.match(String(scopeNote(gen, Date.parse(gen) + 3 * 36e5)), /<strong>Fuentes revisadas hace 3 h<\/strong>/);
+  assert.doesNotMatch(String(scopeNote(gen, Date.parse(gen) + 12 * 36e5)), /amap-old/);
+  assert.match(String(scopeNote(gen, Date.parse(gen) + 12 * 36e5 + 1000)), /amap-old/);
+  assert.doesNotMatch(String(scopeNote(null)), /revisadas/);
+});
