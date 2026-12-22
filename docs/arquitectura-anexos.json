@@ -169,8 +169,8 @@
      "col": "c2",
      "icon": "search",
      "group": "sources",
-     "name_es": "Google Noticias: 38 búsquedas",
-     "name_en": "Google News: 38 searches",
+     "name_es": "Google Noticias: 64 búsquedas",
+     "name_en": "Google News: 64 searches",
      "what_es": "Por departamento (25), nacionales (2), mundial (1) y de medios sin feed propio (10). Su robots.txt las prohíbe: se leen como un lector de feeds.",
      "what_en": "By department (25), national (2), world (1) and for outlets without their own feed (10). Their robots.txt forbids them: they are read as a feed reader.",
      "meta_es": "como mucho cada 20 h, solo desde main",
@@ -2396,7 +2396,7 @@
      "group": "sources",
      "name_es": "168 feeds",
      "name_en": "168 feeds",
-     "what_es": "115 de medios y del Estado, 38 búsquedas de Google Noticias y 15 fuentes de alertas, con el plan del registro.",
+     "what_es": "115 de medios y del Estado, 64 búsquedas de Google Noticias y 15 fuentes de alertas, con el plan del registro.",
      "what_en": "115 media and government feeds, 38 Google News searches and 15 alert sources, with the registry's plan.",
      "see": [
       "a1"

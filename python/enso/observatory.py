@@ -2274,10 +2274,10 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     if news is None and not only:
         news_items, feed_status = _previous_alerts(fetcher, fixtures, offline, prev, log)
     levels = sourcefeed.levels_table(relay, log, started)  # el nivel de los avisos del SENAMHI
-    rain_layer_vs_table(feed_status, levels, today, log)
     feed_now = started if fixtures is None else datetime.combine(today, datetime.min.time(), timezone.utc)
     feed = sourcefeed.build(official, b.series, weekly, meta, relay, news_items=news_items, now=feed_now,
                             feed_status=feed_status, avisos=levels)
+    rain_layer_vs_table(feed_status, levels, today, log, _alert_items(feed))
     # Nivel y zonas de los avisos del SENAMHI desde su GeoServer (IDESEP): responde desde fuera del Perú, a diferencia
     # de la tabla de avisos y de la copia del INDECI (docs/niveles-de-aviso.md, «diciembre de 2026»).
     zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log)
@@ -2665,13 +2665,54 @@ def _log_idesep(res: dict, log: EventLog) -> None:
                 f"{', '.join(res['unread'][:5])}. Esas zonas no se pintan: revisar enso/senamhi_idesep.py.")
 
 
-def rain_layer_vs_table(feed_status: Optional[list], levels, today: date, log: EventLog) -> None:
+def _alert_items(feed: Optional[dict]) -> list[dict]:
+    """Las entradas del grupo de alertas del feed armado (vacío si no hay)."""
+    group = next((g for g in (feed or {}).get("groups") or [] if g.get("id") == "alertas"), None)
+    return (group or {}).get("items") or []
+
+
+#: Avisos meteorológicos del SENAMHI tal como llegan sin la tabla: por su canal de Telegram («Aviso del SENAMHI: del
+#: 23 al 25 de diciembre, se esperan precipitaciones…») y por el COEN («Aviso meteorológico N° 529 del SENAMHI: …»).
+#: No los avisos de corto plazo del COEN (24 h), que la capa no trae.
+_SENAMHI_AVISO_RE = re.compile(r"^Aviso (?:del SENAMHI|meteorol[óo]gico N° \d+ del SENAMHI)\b")
+
+
+def _lima_day(iso: Optional[str]) -> Optional[date]:
+    """El día en Lima (UTC−5) de un instante ISO; None si no se puede leer."""
+    try:
+        return (datetime.fromisoformat(str(iso).replace("Z", "+00:00")) - timedelta(hours=5)).date()
+    except ValueError:
+        return None
+
+
+def _rain_live_items(items: list[dict], today: date) -> list[dict]:
+    """Avisos meteorológicos de lluvias del SENAMHI (Telegram o COEN) vigentes hoy que empezaron ayer o antes, según su
+    vigencia (``valid``): la prueba independiente cuando la tabla de avisos no se puede leer."""
+    out = []
+    for i in items:
+        valid = i.get("valid") or {}
+        start, end = _lima_day(valid.get("from")), _lima_day(valid.get("until"))
+        if (start and end and _SENAMHI_AVISO_RE.match(i.get("title") or "") and RAIN_TITLE_RE.search(i["title"])
+                and start < today <= end):
+            out.append(i)
+    return out
+
+
+def rain_layer_vs_table(feed_status: Optional[list], levels, today: date, log: EventLog,
+                        items: Optional[list[dict]] = None) -> None:
     """``rain-layer-empty``: la tabla de avisos del SENAMHI tiene un aviso de lluvias vigente desde ayer o antes y la
     capa de 24 h del GEOSINPAD responde vacía. Una capa vacía es lo normal sin avisos y, sola, no se distingue de una
     capa que el servidor dejó de llenar (simulador de cambios, ``json-empty-valid``); la tabla es la prueba
-    independiente. Se pide un día de margen para que la capa alcance a un aviso recién emitido."""
+    independiente. Se pide un día de margen para que la capa alcance a un aviso recién emitido.
+
+    Sin la tabla (desde el 17 de diciembre de 2026 la página es una aplicación que pide sus filas a un servicio que solo
+    responde desde el Perú, ``senamhi-avisos-unread``), la prueba son los mismos avisos tal como llegan por Telegram y
+    por el COEN (``items``, el grupo de alertas): sin esto el control quedaba ciego en silencio."""
     st = next((x for x in feed_status or [] if x.get("id") == "senamhi-lluvias"), None)
-    if levels is None or not _empty_layer(st):
+    if not _empty_layer(st):
+        return
+    if levels is None:
+        _rain_vs_items(items or [], today, log)
         return
     live = _rain_live(levels.avisos, today)
     if not live:
@@ -2681,6 +2722,18 @@ def rain_layer_vs_table(feed_status: Optional[list], levels, today: date, log: E
             f"La tabla del SENAMHI tiene {len(live)} aviso(s) de lluvias vigente(s) hoy (p. ej. N° {a.num}, {a.level}, "
             f"del {a.start} al {a.end}: «{a.title[:60]}») y la capa de precipitaciones de 24 h del GEOSINPAD responde "
             "vacía. El mapa no muestra ese aviso: revisar la capa en el servidor del INDECI.")
+
+
+def _rain_vs_items(items: list[dict], today: date, log: EventLog) -> None:
+    live = _rain_live_items(items, today)
+    if not live:
+        return
+    a = max(live, key=lambda i: str((i.get("valid") or {}).get("from")))
+    log.add("warning", "news-senamhi-lluvias", "validate", "rain-layer-empty",
+            f"{len(live)} aviso(s) de lluvias del SENAMHI vigente(s) hoy según Telegram y el COEN (la tabla de avisos no "
+            f"se pudo leer; p. ej. «{a['title'][:140]}», del {_lima_day(a['valid']['from'])} al "
+            f"{_lima_day(a['valid']['until'])}) y la capa de precipitaciones de 24 h del GEOSINPAD responde vacía. El "
+            "mapa no muestra ese aviso: revisar la capa en el servidor del INDECI.")
 
 
 def _log_feed_inactive(st: dict, log: EventLog) -> None:

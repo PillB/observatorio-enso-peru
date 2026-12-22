@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-22T21:41:43+00:00",
+ "generated_at": "2026-12-22T21:54:00+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -1597,11 +1597,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Perú/Actualidad",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/actualidad",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Factualidad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/actualidad",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -1611,27 +1611,13 @@
    "notes": "tipo de medio: radio; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -1639,13 +1625,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/actualidad": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Factualidad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -2378,11 +2364,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Amazonas",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/amazonas",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Famazonas%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/amazonas",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -2393,27 +2379,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -2421,13 +2393,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/amazonas": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Famazonas%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -2550,11 +2522,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Áncash",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/ancash",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fancash%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/ancash",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -2565,27 +2537,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -2593,13 +2551,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/ancash": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fancash%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -2844,11 +2802,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Apurímac",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/apurimac",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fapurimac%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/apurimac",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -2859,27 +2817,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -2887,13 +2831,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/apurimac": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fapurimac%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -3199,11 +3143,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Arequipa",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/arequipa",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Farequipa%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/arequipa",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -3214,27 +3158,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -3242,13 +3172,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/arequipa": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Farequipa%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -3497,11 +3427,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Ayacucho",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/ayacucho",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fayacucho%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/ayacucho",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -3512,27 +3442,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -3540,13 +3456,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/ayacucho": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fayacucho%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -3673,11 +3589,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Cajamarca",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/cajamarca",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcajamarca%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/cajamarca",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -3688,27 +3604,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -3716,13 +3618,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/cajamarca": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcajamarca%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -3967,11 +3869,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Callao",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/callao",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcallao%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/callao",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -3982,27 +3884,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -4010,13 +3898,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/callao": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcallao%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -4265,11 +4153,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Cusco",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/cusco",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcusco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/cusco",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -4280,27 +4168,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -4308,13 +4182,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/cusco": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcusco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -4563,11 +4437,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Huancavelica",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/huancavelica",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fhuancavelica%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/huancavelica",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -4578,27 +4452,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -4606,13 +4466,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/huancavelica": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fhuancavelica%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -4800,11 +4660,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Huánuco",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/huanuco",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fhuanuco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/huanuco",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -4815,27 +4675,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -4843,13 +4689,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/huanuco": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fhuanuco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -5037,11 +4883,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Ica",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/ica",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fica%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/ica",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -5052,27 +4898,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -5080,13 +4912,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/ica": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fica%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -5213,11 +5045,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Junín",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/junin",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fjunin%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/junin",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -5228,27 +5060,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -5256,13 +5074,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/junin": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fjunin%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -5389,11 +5207,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · La Libertad",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/la-libertad",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fla-libertad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/la-libertad",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -5404,27 +5222,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -5432,13 +5236,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/la-libertad": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fla-libertad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -5626,11 +5430,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Lambayeque",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/lambayeque",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Flambayeque%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/lambayeque",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -5641,27 +5445,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -5669,13 +5459,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/lambayeque": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Flambayeque%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -5863,11 +5653,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Lima/Actualidad",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/lima/actualidad",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Flima%2Factualidad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/lima/actualidad",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -5878,27 +5668,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -5906,13 +5682,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/lima/actualidad": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Flima%2Factualidad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -6039,11 +5815,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Loreto",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/loreto",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Floreto%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/loreto",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -6054,27 +5830,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -6082,13 +5844,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/loreto": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Floreto%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -6398,11 +6160,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Madre de Dios",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/madre-de-dios",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fmadre-de-dios%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/madre-de-dios",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -6413,27 +6175,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -6441,13 +6189,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/madre-de-dios": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fmadre-de-dios%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -6574,11 +6322,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Moquegua",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/moquegua",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fmoquegua%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/moquegua",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -6589,27 +6337,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -6617,13 +6351,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/moquegua": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fmoquegua%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -6811,11 +6545,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Pasco",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/pasco",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpasco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/pasco",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -6826,27 +6560,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -6854,13 +6574,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/pasco": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpasco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -7109,11 +6829,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Piura",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/piura",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpiura%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/piura",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -7124,27 +6844,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -7152,13 +6858,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/piura": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpiura%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -7516,11 +7222,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Puno",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/puno",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpuno%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/puno",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -7531,27 +7237,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -7559,13 +7251,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/puno": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpuno%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -7814,11 +7506,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · San Martín",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/san-martin",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fsan-martin%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/san-martin",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -7829,27 +7521,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -7857,13 +7535,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/san-martin": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fsan-martin%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -8108,11 +7786,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Tacna",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/tacna",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Ftacna%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/tacna",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -8123,27 +7801,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -8151,13 +7815,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/tacna": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Ftacna%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -8345,11 +8009,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Tumbes",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/tumbes",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Ftumbes%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/tumbes",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -8360,27 +8024,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -8388,13 +8038,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/tumbes": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Ftumbes%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
@@ -8578,11 +8228,11 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Ucayali",
    "institution": "RPP Noticias",
-   "url": "https://rpp.pe/feed/peru/ucayali",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fucayali%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://rpp.pe/",
+   "home": "https://rpp.pe/peru/ucayali",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,
@@ -8593,27 +8243,13 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
-    "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
-    ],
+    "status": "unknown",
+    "from": [],
     "open_from": [],
-    "us": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
+    "us": null,
     "peru": null,
-    "actions": {
-     "class": "http-4xx",
-     "http": 404,
-     "robots": "allowed"
-    },
-    "n8n": {
-     "class": "http-4xx",
-     "http": 404
-    }
+    "actions": null,
+    "n8n": null
    },
    "channels": [
     "actions",
@@ -8621,13 +8257,13 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://rpp.pe/feed/peru/ucayali": {
-     "status": "down",
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fucayali%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+     "status": "unknown",
      "channels": [
       "actions",
       "n8n"
      ],
-     "robots": "allowed"
+     "robots": "unknown"
     }
    }
   },
