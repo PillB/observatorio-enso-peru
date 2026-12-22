@@ -298,7 +298,9 @@ roto no rompe ningún dato, así que nadie lo veía: la documentación de PSL pa
 `roto` (404/410 u otro 4xx que no es un bloqueo), `soft-404` (HTTP 200 con «no encontrada» en el `<title>` o el primer
 `<h1>`, o una página de documentación que no nombra el archivo que documenta, `MENTIONS`), y los que no dicen nada
 (`bloqueo`, `5xx`, `sin-respuesta`: las páginas del Estado peruano no responden fuera del Perú). Sale con 0, 1 (hay
-rotos: abre o actualiza el issue «[datos] Enlaces rotos en las fuentes», que se cierra solo) o 2 (no respondió nada).
+rotos: abre o actualiza el issue «[datos] Enlaces rotos en las fuentes») o 2 (no respondió nada). El issue se cierra solo
+cuando una corrida sale con 0 y ninguno de los enlaces que reportó quedó «sin comprobar»: un 5xx, un bloqueo o un
+timeout no prueban que el enlace se arregló, así que el issue sigue abierto hasta que responda.
 
 Para corregir uno: el `docs` de la fuente (`observatory.py`) o el `home` del feed (`Feed.home` en `python/enso/news.py`;
 sin él, la portada del servidor del feed), luego `python -m tools.build_registry` y `node n8n/build.mjs`. Límite

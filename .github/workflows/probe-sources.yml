@@ -247,8 +247,17 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
+            // Cerrar solo con evidencia: cada enlace que el issue reportó como ROTO tiene que no figurar como
+            // «NO SE SABE» en esta corrida (un 5xx, un bloqueo o un timeout no prueban que se arregló).
+            const fs = require('fs');
+            const unknown = new Set(fs.readFileSync(`${process.env.RUNNER_TEMP}/links.txt`, 'utf8').split('\n')
+              .filter(l => l.startsWith('NO SE SABE')).map(l => l.split(/\s+/)[3].replace(/:$/, '')));
+            const reported = t => [...(t || '').matchAll(/ROTO\s+(\S+):\s/g)].map(m => m[1]);
             const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'incidente-datos', per_page: 100 });
             for (const i of open.filter(i => (i.body || '').includes('enso-fp:links'))) {
-              await github.rest.issues.createComment({ ...context.repo, issue_number: i.number, body: 'Los enlaces volvieron a responder. Se cierra automáticamente.' });
+              const { data: comments } = await github.rest.issues.listComments({ ...context.repo, issue_number: i.number, per_page: 100 });
+              const pending = [...new Set([i.body, ...comments.map(c => c.body)].flatMap(reported))].filter(u => unknown.has(u));
+              if (pending.length) { core.info(`Sin comprobar todavía: ${pending.join(', ')}; el issue sigue abierto.`); continue; }
+              await github.rest.issues.createComment({ ...context.repo, issue_number: i.number, body: 'Los enlaces reportados volvieron a responder. Se cierra automáticamente.' });
               await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: 'closed', state_reason: 'completed' });
             }
