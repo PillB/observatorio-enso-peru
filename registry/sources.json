@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-22T21:54:00+00:00",
+ "generated_at": "2026-12-22T22:20:33+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -1611,27 +1611,34 @@
    "notes": "tipo de medio: radio; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Factualidad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -2379,27 +2386,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Famazonas%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -2537,27 +2551,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fancash%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -2817,27 +2838,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fapurimac%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -3158,27 +3186,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Farequipa%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -3442,27 +3477,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fayacucho%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -3604,27 +3646,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcajamarca%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -3884,27 +3933,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcallao%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -4168,27 +4224,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcusco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -4452,27 +4515,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fhuancavelica%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -4675,27 +4745,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fhuanuco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -4898,27 +4975,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fica%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -5060,27 +5144,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fjunin%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -5222,27 +5313,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fla-libertad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -5445,27 +5543,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Flambayeque%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -5668,27 +5773,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Flima%2Factualidad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -5830,27 +5942,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Floreto%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -6175,27 +6294,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fmadre-de-dios%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -6337,27 +6463,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fmoquegua%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -6560,27 +6693,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpasco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -6844,27 +6984,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpiura%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -7237,27 +7384,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpuno%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -7521,27 +7675,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fsan-martin%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -7801,27 +7962,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Ftacna%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -8024,27 +8192,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Ftumbes%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -8243,27 +8418,34 @@
    "notes": "tipo de medio: radio; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "robots-disallowed",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "robots",
+     "robots": "disallowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "actions"
    ],
    "geoblocked": null,
    "by_url": {
     "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fucayali%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
-     "status": "unknown",
+     "status": "robots-disallowed",
      "channels": [
-      "actions",
-      "n8n"
+      "actions"
      ],
-     "robots": "unknown"
+     "robots": "disallowed",
+     "reader": true
     }
    }
   },
@@ -9526,7 +9708,7 @@
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://news.un.org/",
+   "home": "https://news.un.org/es/news/topic/climate-change",
    "alt_urls": [],
    "hazards": [],
    "interval_minutes": 1440,

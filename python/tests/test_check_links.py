@@ -36,9 +36,13 @@ def test_psl_docs_point_to_the_row_of_the_file_that_is_read(sid, anchor, data):
     assert C.judge(s.docs, 200, PSL_LIST) == ("ok", "HTTP 200")
 
 
-def test_bbc_home_is_the_outlet_not_the_feed_server_root():
-    home = next(e["home"] for e in registry.build(reach={})["sources"] if e["id"] == "news-bbc-mundo")
-    assert home == "https://www.bbc.com/mundo"
+@pytest.mark.parametrize("sid, home", [
+    ("news-bbc-mundo", "https://www.bbc.com/mundo"),                                 # feeds.bbci.co.uk/ da 404
+    ("news-un-news-clima", "https://news.un.org/es/news/topic/climate-change"),     # news.un.org/ da 404 (Actions)
+    ("news-rpp-piura", "https://rpp.pe/peru/piura"),                                 # la sección, no Google Noticias
+])
+def test_home_is_a_page_for_people_not_the_feed_server_root(sid, home):
+    assert next(e["home"] for e in registry.build(reach={})["sources"] if e["id"] == sid) == home
 
 
 @pytest.mark.parametrize("status, body, verdict", [

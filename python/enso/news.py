@@ -507,7 +507,8 @@ FEEDS: list[Feed] = [
     Feed("bbc-mundo", "BBC News Mundo", "mundo", "https://feeds.bbci.co.uk/mundo/rss.xml", kind="digital",
          home="https://www.bbc.com/mundo"),
     Feed("un-news-clima", "Noticias ONU · Clima", "mundo",
-         "https://news.un.org/feed/subscribe/es/news/topic/climate-change/feed/rss.xml", scope="hazard", stale_days=14, kind="organismo"),
+         "https://news.un.org/feed/subscribe/es/news/topic/climate-change/feed/rss.xml", scope="hazard", stale_days=14, kind="organismo",
+         home="https://news.un.org/es/news/topic/climate-change"),  # la raíz news.un.org/ da 404 desde Actions
     Feed("gdacs", "GDACS (alertas de desastres)", "mundo", "https://www.gdacs.org/xml/rss.xml", lang="en", scope="hazard",
          kind="organismo"),
     Feed("carbonbrief", "Carbon Brief", "mundo", "https://www.carbonbrief.org/feed/", lang="en", stale_days=14, kind="digital"),
