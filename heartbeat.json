@@ -1,12 +1,12 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-21T02:02:15+00:00",
+ "at": "2026-12-22T02:02:48+00:00",
  "result": "ok",
- "reachable": "61/68",
+ "reachable": "63/72",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
-  "senamhi": "9/9",
+  "senamhi": "11/13",
   "ana": "3/3",
   "imarpe": "5/5",
   "cenepred": "2/2",
@@ -19,6 +19,16 @@
   "enlaces": "3/3"
  },
  "failures": [
+  {
+   "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",
+   "status": 500,
+   "class": "http-5xx"
+  },
+  {
+   "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",
+   "status": 500,
+   "class": "http-5xx"
+  },
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/22-2026.pdf",
    "status": 200,
@@ -74,15 +84,15 @@
  },
  "registry": {
   "origin": "github",
-  "generated_at": "2026-12-18T23:00:21+00:00",
+  "generated_at": "2026-12-21T19:06:12+00:00",
   "sources": 222,
-  "peru_server": 15
+  "peru_server": 19
  },
  "probes": {
   "dns": 5,
   "empty": 1,
   "http-403": 2,
-  "http-5xx": 1,
-  "ok": 6
+  "http-4xx": 10,
+  "timeout": 1
  }
 }
