@@ -143,6 +143,11 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:40]
 
 
+def _feed_home(f, host: str) -> str:
+    """La página para personas de un feed: la suya (``Feed.home``) o la portada de su servidor."""
+    return f.home or f"https://{host}/"
+
+
 def _feed_entries() -> list[Entry]:
     from . import news
 
@@ -156,7 +161,7 @@ def _feed_entries() -> list[Entry]:
             institution=f.name.split("·")[0].strip(), url=f.url, expect=expect,
             # La otra copia del mismo aviso (``news.Feed.alt``): los recolectores también la miden y la llevan.
             alt_urls=list(f.alt), alt_expect=[expect for _ in f.alt],
-            method=method, kind="feed", home=f"https://{host}/",
+            method=method, kind="feed", home=_feed_home(f, host),
             hazards=list(f.covers) or (["enso"] if f.scope == "general" else []), interval_minutes=1440,
             parser=parser + (f" (adapter={f.adapter})" if f.adapter != "feed" else ""), department=f.department,
             notes=f"tipo de medio: {f.kind}; alcance: {f.scope}",

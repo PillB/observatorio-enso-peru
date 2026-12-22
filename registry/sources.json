@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-21T19:06:12+00:00",
+ "generated_at": "2026-12-22T21:41:43+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -9828,7 +9828,7 @@
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
-   "home": "https://feeds.bbci.co.uk/",
+   "home": "https://www.bbc.com/mundo",
    "alt_urls": [],
    "hazards": [
     "enso"
@@ -10250,7 +10250,7 @@
    "expect": "text",
    "method": "download",
    "kind": "dataset",
-   "home": "https://psl.noaa.gov/data/timeseries/month/DS/NINO12/",
+   "home": "https://psl.noaa.gov/data/climateindices/list/#Nina12",
    "alt_urls": [],
    "hazards": [
     "enso"
@@ -10311,7 +10311,7 @@
    "expect": "text",
    "method": "download",
    "kind": "dataset",
-   "home": "https://psl.noaa.gov/data/timeseries/month/DS/NINO34/",
+   "home": "https://psl.noaa.gov/data/climateindices/list/#Nina34",
    "alt_urls": [],
    "hazards": [
     "enso"

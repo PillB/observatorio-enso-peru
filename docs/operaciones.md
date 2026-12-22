@@ -200,6 +200,9 @@ código que registra el pipeline esté en esta tabla. `archive-channel`,
 | `latest-exception` | La búsqueda del último comunicado falló por un error de programa; queda lo que dio el listado o el comunicado anterior | Revisar la traza de la corrida y `enfen_latest` en `python/enso/observatory.py` |
 | `status-unknown` | No se pudo determinar el estado del sistema de alerta del ENFEN en esta corrida | Ver las incidencias del ENFEN de la misma corrida (`unreachable`, `communique-unread`) y el comunicado vigente en la fuente |
 | `outlook-unread` | El comunicado trae una perspectiva con magnitud que no se pudo leer (toda o una región): la vista El Niño costero no la muestra. Se repite en cada corrida mientras siga ese comunicado | Revisar la oración en el PDF y las reglas de `python/enso/reports.py` ([informes-texto](informes-texto.md)); con el modelo de lenguaje configurado queda una propuesta para revisión |
+| `communique-reread-failed` | El comunicado vigente se leyó con un lector anterior (su `reader` en `sources/enfen-comunicados.json` no es la huella de hoy, `reports.reader_version`: el código de `python/enso/feeds/peru.py`, `python/enso/reports.py`, `python/enso/textnorm.py` y la versión de pypdf) y no se pudo releer desde su copia archivada: la copia no respondió, no es un PDF o es otro comunicado. Se publica la lectura anterior, a la que le puede faltar lo que el lector de hoy sí lee (perspectiva, resumen). Sin este control un comunicado se leía una sola vez: el N° 22-2026 siguió con el resumen roto y sin la perspectiva de Niño 1+2 una semana después de corregido el lector | Abrir la copia archivada que nombra el mensaje (`/data/archive/sources/enfen-comunicados/…`); si falta, subir el PDF del comunicado en la consola de documentos o esperar al próximo comunicado; si es otro número, revisar `latest.archive` |
+| `informe-reread-failed` | Lo mismo para el informe técnico que se reutiliza (`informe.reader`): no se pudo releer desde su copia archivada o la relectura no dio ningún valor que pase la validación. Se publica la lectura anterior | Abrir la copia archivada y probar el lector (`python -m pytest -q tests/test_relectura_enfen.py`); si la relectura no valida, ver qué regla la rechaza en `python/enso/reports.py` |
+| `feed-titles-unread` | Un feed respondió, pero algunas entradas que su lector reconoce como suyas (un reporte de emergencia del COEN: «REPORTE …», «INFORME DE EMERGENCIA …») tienen un titular de otra forma: salen con el titular tal cual, sin el peligro ni el lugar leídos, y un peligro inducido por el hombre (incendio urbano) podría no filtrarse. El 20 de diciembre de 2026 el COEN pasó a titular con el nombre del archivo («… – 20DIC2026 – … – APURÍMAC (2).pdf») y nada avisó. La fuente del issue es `news-<feed>`; `news/feeds.json` lleva `unreadTitles` y `unreadSample` | Ver los titulares del mensaje y ampliar `_COEN_TITLE_RE` en `python/enso/hazardparse.py` con la forma nueva, con una prueba que use el titular real (`tests/test_hazards.py`) |
 | `informe-*` (`informe-unread`, `informe-exception`, `informe-icen-mismatch`, `informe-probability-sum`, `informe-period-*`, `informe-schema*`…) | El informe técnico del ENFEN no se encontró, no se bajó o no se leyó (`informe-unread`, `informe-exception`), o una parte no pasó la validación (sumas de probabilidades, meses, periodo, saltos, el ICEN del IGP). Solo se retiene la parte afectada; sin informe nuevo se conserva el último leído, marcado atrasado | Revisar el PDF (el mensaje da la URL) y `python/enso/reports.py` ([informes-texto](informes-texto.md)); si el PDF no llega por ninguna ruta, subirlo en la consola de documentos |
 | `bsobp-unreadable` | El repositorio del IMARPE listó un boletín semanal (BS-OBP) cuyo PDF no se pudo bajar o leer, o que dice otro número. Queda también en la consola de documentos | Abrir la página del boletín que trae el mensaje, bajar el PDF y subirlo en la consola de documentos; la actualización siguiente lo lee. El issue se cierra solo |
 | `bsobp-overdue` | Más de 12 días sin un boletín semanal nuevo en el repositorio del IMARPE (sale cada domingo) | Ver si el IMARPE dejó de depositarlo o cambió el título; si cambió, ajustar `QUERY`/`TITLE_RE` en `python/enso/feeds/imarpe_bsobp.py` |
@@ -283,6 +286,24 @@ exentos).
   acota. `--json` guarda el detalle.
 - Pruebas: `python/tests/test_barrido.py` (controles rotos puestos a propósito: uno que lanza, uno sin efecto, uno
   tapado y uno de 16 px; y páginas que andan, donde no debe informar nada).
+
+## Enlaces de las fuentes
+
+Junto a cada fuente el sitio muestra un enlace para personas: la página de la fuente («fuente en vivo», `home` en
+`registry/sources.json`) o su documentación (`docs` de cada fuente oficial en `python/enso/observatory.py`). Un enlace
+roto no rompe ningún dato, así que nadie lo veía: la documentación de PSL para Niño 1+2 y Niño 3.4
+(`/data/timeseries/month/DS/NINO12/`) respondía HTTP 200 con «Page Not Found» y la portada de `feeds.bbci.co.uk`, 404.
+
+`python -m tools.check_links` (cada lunes, job `links` de `probe-sources.yml`) pide cada enlace y lo clasifica: `ok`,
+`roto` (404/410 u otro 4xx que no es un bloqueo), `soft-404` (HTTP 200 con «no encontrada» en el `<title>` o el primer
+`<h1>`, o una página de documentación que no nombra el archivo que documenta, `MENTIONS`), y los que no dicen nada
+(`bloqueo`, `5xx`, `sin-respuesta`: las páginas del Estado peruano no responden fuera del Perú). Sale con 0, 1 (hay
+rotos: abre o actualiza el issue «[datos] Enlaces rotos en las fuentes», que se cierra solo) o 2 (no respondió nada).
+
+Para corregir uno: el `docs` de la fuente (`observatory.py`) o el `home` del feed (`Feed.home` en `python/enso/news.py`;
+sin él, la portada del servidor del feed), luego `python -m tools.build_registry` y `node n8n/build.mjs`. Límite
+conocido: una página que se arma en el navegador y muestra «no encontrada» solo después (la de PSL) no se ve en el
+HTML; para esas, `MENTIONS` exige que el HTML nombre el archivo documentado.
 
 ## Recuperación
 

@@ -1,0 +1,321 @@
+{
+ "latest": {
+  "number": 22,
+  "year": 2026,
+  "id": "22-2026",
+  "issued": "2026-12-14",
+  "status": "Alerta de El Niño Costero",
+  "status_code": "alerta_nino",
+  "level": "alert",
+  "next_issue": "2026-12-30",
+  "summary": "La magnitud extraordinaria sin precedentes de El Niño Costero podría. EXTENDERSE HASTA MARZO 2027 El calentamiento del mar continúa superando los registros históricos, especialmente frente a la costa peruana (Figura 1). En este contexto, El Niño Costero (región Niño 1+2) durante el próximo verano alcanzaría una intensidad superior a otros eventos extraordinarios.",
+  "source": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-22-2026/?wpdmdl=2250",
+  "outlook": [
+   {
+    "region": "nino34",
+    "phase": "calida",
+    "magnitude": "muy_fuerte",
+    "until": "2027-01",
+    "then": null,
+    "quote": "Por otro lado, El Niño en el Pacífico central (región Niño 3.4) mantendría una magnitud muy fuerte hasta enero de 2027, iniciando posteriormente un debilitamiento gradual hacia una condición neutra a partir de mayo (Figura 2)."
+   }
+  ],
+  "informe_url": null,
+  "channel": "direct",
+  "archived_at": null,
+  "archive": "archive/sources/enfen-comunicados/3e76cc0bea25.pdf"
+ },
+ "informe": {
+  "number": 22,
+  "numberUrl": null,
+  "dataTo": "2026-12-11",
+  "url": "https://cdn.www.gob.pe/uploads/document/file/11138003/8943964-informe-tecnico-del-enfen-n-22-2026.pdf",
+  "method": "deterministic",
+  "icenProvisional": {
+   "period": "2026-11",
+   "icen": 5.2,
+   "roni": 2.19,
+   "oni": 2.94,
+   "evidence": {
+    "quote": "Nov-26 5.20 Cálida Extraordinaria 2.19 Cálida Muy Fuerte 2.94 Cálida Muy Fuerte",
+    "page": 29
+   }
+  },
+  "lastOfficial": {
+   "period": "2026-10",
+   "icen": 5.08,
+   "roni": 2.15,
+   "oni": 2.73,
+   "evidence": {
+    "quote": "Oct-26 5.08 Cálida Extraordinaria 2.15 Cálida Muy Fuerte 2.73 Cálida Muy Fuerte",
+    "page": 29
+   }
+  },
+  "probabilities": [
+   {
+    "region": "nino34",
+    "months": [
+     "2026-12",
+     "2027-01",
+     "2027-02",
+     "2027-03",
+     "2027-04",
+     "2027-05",
+     "2027-06",
+     "2027-07",
+     "2027-08",
+     "2027-09"
+    ],
+    "categories": {
+     "fria_fuerte": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      3,
+      5
+     ],
+     "fria_moderada": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      8,
+      10,
+      12,
+      15
+     ],
+     "fria_debil": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      13,
+      19,
+      25,
+      28,
+      31
+     ],
+     "neutro": [
+      0,
+      0,
+      0,
+      1,
+      15,
+      37,
+      47,
+      46,
+      44,
+      41
+     ],
+     "calida_debil": [
+      0,
+      0,
+      0,
+      8,
+      34,
+      31,
+      14,
+      11,
+      10,
+      7
+     ],
+     "calida_moderada": [
+      0,
+      1,
+      7,
+      38,
+      30,
+      15,
+      10,
+      7,
+      3,
+      1
+     ],
+     "calida_fuerte": [
+      3,
+      19,
+      48,
+      33,
+      15,
+      3,
+      1,
+      0,
+      0,
+      0
+     ],
+     "calida_muy_fuerte": [
+      97,
+      80,
+      45,
+      20,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "summer": {
+     "fria_fuerte": 0,
+     "fria_moderada": 0,
+     "fria_debil": 0,
+     "neutro": 0,
+     "calida_debil": 0,
+     "calida_moderada": 6,
+     "calida_fuerte": 39,
+     "calida_muy_fuerte": 55
+    },
+    "evidence": {
+     "quote": "Tabla 9. Probabilidades mensuales estimadas de las condiciones cálidas y frías anómalas en el Pacífico central (región Niño 3.4) entre diciembre de 2026 y septiembre de 2027",
+     "page": 35
+    },
+    "review": false
+   },
+   {
+    "region": "nino12",
+    "months": [
+     "2026-12",
+     "2027-01",
+     "2027-02",
+     "2027-03",
+     "2027-04",
+     "2027-05",
+     "2027-06",
+     "2027-07",
+     "2027-08",
+     "2027-09"
+    ],
+    "categories": {
+     "fria_fuerte": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+     ],
+     "fria_moderada": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      3,
+      6,
+      10
+     ],
+     "fria_debil": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      8,
+      10,
+      15,
+      24
+     ],
+     "neutro": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      4,
+      10,
+      20,
+      29,
+      27
+     ],
+     "calida_debil": [
+      0,
+      0,
+      0,
+      0,
+      8,
+      10,
+      16,
+      23,
+      25,
+      23
+     ],
+     "calida_moderada": [
+      0,
+      0,
+      1,
+      4,
+      18,
+      19,
+      24,
+      20,
+      15,
+      10
+     ],
+     "calida_fuerte": [
+      0,
+      7,
+      34,
+      48,
+      40,
+      35,
+      23,
+      16,
+      8,
+      5
+     ],
+     "calida_extraordinaria": [
+      100,
+      93,
+      65,
+      48,
+      33,
+      31,
+      18,
+      7,
+      1,
+      0
+     ]
+    },
+    "summer": {
+     "fria_fuerte": 0,
+     "fria_moderada": 0,
+     "fria_debil": 0,
+     "neutro": 0,
+     "calida_debil": 0,
+     "calida_moderada": 0,
+     "calida_fuerte": 22,
+     "calida_extraordinaria": 78
+    },
+    "evidence": {
+     "quote": "Tabla 10. Probabilidades mensuales estimadas de las condiciones cálidas y frías anómalas en el Pacífico oriental (región Niño 1+2) entre diciembre de 2026 y septiembre de 2027",
+     "page": 35
+    },
+    "review": false
+   }
+  ],
+  "seasonal": [],
+  "thermocline": null,
+  "issues": [],
+  "retrievedAt": "2026-12-17T02:13:45+00:00",
+  "channel": "mirror",
+  "communique": "22-2026",
+  "pages": 85,
+  "archive": "archive/sources/enfen-comunicados/a6d6a99509c9.pdf"
+ }
+}

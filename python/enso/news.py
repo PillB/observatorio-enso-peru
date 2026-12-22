@@ -70,6 +70,9 @@ class Feed:
     #: (``_read_feed``). Las capas de avisos del SENAMHI están en su GeoServer (IDESEP) y en la copia del INDECI
     #: (GEOSINPAD): cuando una de las dos no responde desde fuera del Perú, la otra trae el mismo aviso.
     alt: tuple[str, ...] = ()
+    #: Página para personas (el enlace «fuente en vivo» del registro). Sin ella, la portada del servidor del feed, que
+    #: no siempre existe (``feeds.bbci.co.uk/`` responde 404; ``tools.check_links``).
+    home: str = ""
 
     @property
     def fixture(self) -> str:
@@ -490,7 +493,9 @@ FEEDS: list[Feed] = [
     Feed("gnews-world", "Google News (search El Niño)", "mundo",
          _GN + "%22El%20Ni%C3%B1o%22%20OR%20%22La%20Ni%C3%B1a%22%20OR%20ENSO&hl=en-US&gl=US&ceid=US:en",
          lang="en", scope="hazard", stale_days=3, kind="agregador"),
-    Feed("bbc-mundo", "BBC News Mundo", "mundo", "https://feeds.bbci.co.uk/mundo/rss.xml", kind="digital"),
+    # La portada del servidor de feeds (feeds.bbci.co.uk/) responde 404: el enlace para personas es la del medio.
+    Feed("bbc-mundo", "BBC News Mundo", "mundo", "https://feeds.bbci.co.uk/mundo/rss.xml", kind="digital",
+         home="https://www.bbc.com/mundo"),
     Feed("un-news-clima", "Noticias ONU · Clima", "mundo",
          "https://news.un.org/feed/subscribe/es/news/topic/climate-change/feed/rss.xml", scope="hazard", stale_days=14, kind="organismo"),
     Feed("gdacs", "GDACS (alertas de desastres)", "mundo", "https://www.gdacs.org/xml/rss.xml", lang="en", scope="hazard",
@@ -1169,6 +1174,10 @@ def _note_entries(st: dict, f: Feed, parsed, body: bytes, now: datetime) -> None
     st.update({"ok": True, "items": len(entries), "latest": max(dates) if dates else None,
                "format": parsed.format, "repairs": parsed.repairs})
     st["active"] = bool(st["latest"]) and st["latest"] >= (now - timedelta(days=f.stale_days)).isoformat()
+    if getattr(parsed, "unread", None):
+        # Entradas que el lector reconoce pero no pudo leer (otra forma de titular): ``feed-titles-unread``.
+        st["unreadTitles"] = len(parsed.unread)
+        st["unreadSample"] = parsed.unread[:3]
     gap = longest_gap_days(dates)
     if gap is not None:
         st["longestGapDays"] = gap  # el hueco más largo entre dos entradas del feed: lo que el medio suele callar
