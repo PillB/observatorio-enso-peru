@@ -171,6 +171,11 @@ Every upstream here has already changed silently at least once (section 6). Rule
   plural "tsunamis" turned the DHN's own name ("Sistema Nacional de Alerta de Tsunamis") into an alert. Every
   tolerated form needs a drift mutation that must stay BENIGN (`level-forms`), and every refused one a mutation that
   must stay LOUD (`level-vocab`).
+- **A reading is keyed by its reader.** Anything parsed once and reused (the ENFEN communiqué and informe) carries
+  the fingerprint of the code that read it (`reports.reader_version`) and is re-read from its archived copy when the
+  reader changes; a parser fix must reach the value on the site, not only the next document.
+- **Links shown to people are data too.** Every `docs`/`home` link is checked weekly by `tools.check_links`, which
+  treats a 200 page titled "not found" as broken.
 - When adding a source: archive a real response under `python/tests/fixtures/sources/`, add a parser test against it,
   a fingerprint, a plausibility range, a `stale_days` measured from its real publishing gaps (not guessed), and its
   block/variant behaviour.
@@ -205,6 +210,8 @@ Every upstream here has already changed silently at least once (section 6). Rule
 | On 14 Dec 2026 `test_tours_fit_every_reference_device[webkit]` failed intermittently on two branches (one with no site code change): on the iPhone SE the Memoria map tooltip covered the tour window at step 7 | WebKit sends a trusted `pointermove` at the spot of the last tap when content moves under a still pointer; the maps treated it as hover. It needs WebKit, which no local check ran | A pointer event is hover only if the pointer moved (`pointerMoved` in `lib/dom.js`); reproduce engine-specific CI failures with that engine (install WebKit locally) and an event spy, instead of calling them flaky |
 | 17–18 Dec 2026: the alert map went nearly all grey for two days (0 of 19 active forecast avisos with a level): SENAMHI's aviso table became an Angular app with no rows and a Peru-only API, the INDECI copy of SENAMHI's layers timed out, and COEN short-term bulletins are "varios niveles" by design | Four source issues were open (#189, #193, #195–#199), each correct, and none described what users saw; and one level per aviso could not express an aviso that is red on the coast and yellow in the highlands | Watch the user-visible outcome, not only each source (`alert-map-grey`); prefer the institution's own open service (SENAMHI's GeoServer) with the mirror as fallback (`Feed.alt`); a multi-level aviso carries per-district zones and each unit takes its highest level (`docs/niveles-de-aviso.md`), validated against the institution's own list |
 | 18 Dec 2026, after the grey-map fix: Lambayeque showed red on the 18th although SENAMHI had it orange that day and red only on the 19th | Each unit took the highest level over all remaining days of the aviso, so a future day coloured today | A colour means today: the map paints the level of days already started and stripes a higher coming level on top (`zonas.split_levels`, `zoneSplit`); tests cross the Lima-midnight boundary to the second |
+
+| 22 Dec 2026, building the sources deck: communiqué N° 22 was still published with the broken summary ("podría. EXTENDERSE…") and without its Niño 1+2 outlook a week after the reader was fixed; the PSL Niño 1+2 and 3.4 docs links answered HTTP 200 "Page Not Found"; since 20 Dec every COEN headline was published raw ("… – APURÍMAC (2).pdf") and urban fires reached the alert map | A communiqué was read once and reused while no newer one existed, so reader fixes never reached it; nobody checked links that carry no data; the COEN parser fell through to the raw title without any signal | Key every reused reading by its reader and re-read it from the archive (`communique-reread*`, `informe-reread*`); check every link the site shows, including soft-404s (`tools.check_links`); a parser that recognises an item but cannot read it says so (`Parsed.unread`, `feed-titles-unread`) instead of publishing it as is |
 
 ## 7. Fail verbose, with clear diagnostics
 

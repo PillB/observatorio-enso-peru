@@ -29,7 +29,14 @@ muestra cada vista.
    portal, el del repositorio del IMARPE (con la fecha de corte del nombre del archivo); sin él, el número más
    alto del año entre la réplica de la DHN y gob.pe (publicaciones del SENAMHI, `feeds/gobpe_enfen.py`), juntos para
    que el que se atrasó no elija el informe anterior (a igual número, la URL de la DHN), que la validación descarta
-   si es de otro periodo. Un informe ya leído no se vuelve a bajar mientras siga el mismo comunicado.
+   si es de otro periodo. Un informe ya leído no se vuelve a bajar mientras siga el mismo comunicado, pero sí se
+   **vuelve a leer** desde su copia archivada si el lector cambió: cada lectura (comunicado e informe) lleva la huella
+   del lector (`reader`, `reports.reader_version`: el código de `feeds/peru.py`, `reports.py`, `textnorm.py` y la
+   versión de pypdf), y una lectura con otra huella se rehace (`observatory._reread_communique`,
+   `reports._reuse_informe`). Si no se puede, queda la lectura anterior con `communique-reread-failed` o
+   `informe-reread-failed`. Antes un comunicado se leía una sola vez: el N° 22-2026 siguió publicado con el resumen
+   cortado («podría. EXTENDERSE…») y sin la perspectiva de Niño 1+2 del 14 al 22 de diciembre de 2026, aunque el
+   lector ya los leía bien desde el 14.
 3. **De dónde se baja.** El portal del ENFEN no responde desde GitHub Actions ni desde n8n (DNS). Se prueba,
    en orden: cada URL del informe (el portal y la réplica de la DHN, `informe-tecnico/NN-AAAA.pdf`), primero
    directa y luego su copia del recolector del Perú, de n8n o de la consola (una URL que el registro no da a

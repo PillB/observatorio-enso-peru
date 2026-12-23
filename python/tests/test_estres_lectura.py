@@ -300,3 +300,56 @@ def test_aviso_cancelado_o_ya_no_vigente_no_cuenta():
     assert _rain(date(2026, 12, 2), EMPTY, t) == []
     t.avisos = [replace(a, current=None) if a.num in (490, 491) else a for a in t.avisos]  # la forma HTML no lo dice
     assert len(_rain(date(2026, 12, 2), EMPTY, t)) == 1
+
+
+# --- sin la tabla: los avisos del SENAMHI tal como llegan por Telegram y el COEN (22-12-2026) ----------------------
+
+def _items():
+    import json
+    return json.loads((Path(__file__).parent / "fixtures" / "alertas-mapa"
+                       / "avisos-senamhi-telegram-coen-20261222.json").read_text(encoding="utf-8"))
+
+
+def _rain_items(today: date, st: dict = EMPTY) -> list:
+    log = obs.EventLog()
+    obs.rain_layer_vs_table([st], None, today, log, _items())
+    return [e for e in log.events if e.code == "rain-layer-empty"]
+
+
+def test_sin_tabla_avisa_con_el_aviso_del_coen_vigente():
+    # «Aviso meteorológico N° 529 del SENAMHI: precipitaciones en la costa norte y sierra», válido del 21-12 05:00Z al
+    # 24-12 04:59Z: en Lima, del 21 al 23. El 22 empezó ayer y sigue: avisa.
+    ev = _rain_items(date(2026, 12, 22))
+    assert len(ev) == 1 and ev[0].severity == "warning" and "N° 529" in ev[0].message
+    assert "del 2026-12-21 al 2026-12-23" in ev[0].message and "1 aviso(s)" in ev[0].message
+
+
+def test_sin_tabla_el_borde_de_cada_dia():
+    assert _rain_items(date(2026, 12, 21)) != []    # «lluvias en la selva» (19–21, Telegram), su último día
+    assert _rain_items(date(2026, 12, 23)) != []    # el N° 529, su último día
+    # El 24: el N° 529 venció; «precipitaciones en la costa centro y sur» (23–25) empezó ayer: avisa por ese.
+    ev = _rain_items(date(2026, 12, 24))
+    assert len(ev) == 1 and "costa centro y sur" in ev[0].message
+    assert _rain_items(date(2026, 12, 27)) == []    # todos vencieron
+
+
+def test_sin_tabla_no_cuentan_los_avisos_de_corto_plazo_ni_los_de_temperatura():
+    items = [i for i in _items() if not i["title"].startswith("Aviso meteorológico N° 529")
+             and "lluvias en la selva" not in i["title"]]
+    log = obs.EventLog()
+    # El 21 el corto plazo «ante lluvias intensas» del COEN (boletín N° 353, del 20 a las 13:00 al 21 a las 13:00 en
+    # Lima) empezó ayer y sigue, y hay avisos de temperatura vigentes: ninguno cuenta.
+    obs.rain_layer_vs_table([EMPTY], None, date(2026, 12, 21), log, items)
+    assert not log.events
+
+
+def test_sin_tabla_el_dia_que_empieza_el_aviso_no_avisa():
+    # El 23 solo «precipitaciones en la costa centro y sur» (23–25), que empieza ese día: la capa tiene un día.
+    items = [i for i in _items() if not i["title"].startswith("Aviso meteorológico N° 529")]
+    log = obs.EventLog()
+    obs.rain_layer_vs_table([EMPTY], None, date(2026, 12, 23), log, items)
+    assert not log.events
+
+
+def test_sin_tabla_y_con_la_capa_llena_no_avisa():
+    assert _rain_items(date(2026, 12, 22), {**EMPTY, "items": 2}) == []

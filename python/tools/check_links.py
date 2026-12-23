@@ -1,0 +1,153 @@
+"""Comprueba los enlaces «fuente en vivo» y «documentación» que el sitio muestra junto a cada fuente.
+
+Un enlace roto no rompe ningún dato, así que nadie lo veía: la página de documentación de PSL para Niño 1+2
+(``/data/timeseries/month/DS/NINO12/``) respondía HTTP 200 con «Page Not Found» (el identificador correcto distingue
+mayúsculas: ``Nino12``) y estuvo así semanas; la portada de ``feeds.bbci.co.uk`` responde 404. Esta herramienta pide
+cada enlace del registro (``home``) y de las fuentes oficiales (``Source.docs``) y lo clasifica:
+
+* ``ok``: respondió con contenido;
+* ``roto``: 404/410, u otro 4xx que no es un bloqueo;
+* ``soft-404``: HTTP 200 con una página de «no encontrada» en su ``<title>`` o su primer ``<h1>`` (español e inglés),
+  o una página de documentación que no nombra el archivo que documenta (``MENTIONS``: la de PSL se arma en el
+  navegador, así que su «Page Not Found» no está en el HTML; la lista de índices sí nombra ``nina1.anom.data``);
+* ``bloqueo`` (verificación antirobots, ``enso.reach.classify``), ``5xx`` y ``sin-respuesta``: no se sabe si el
+  enlace sirve; se informan aparte y no hacen fallar (las páginas del Estado peruano no responden fuera del Perú).
+
+Uso::
+
+    python -m tools.check_links [--only url ...] [--json salida.json]
+
+Sale con 0 si ningún enlace está roto, 1 si hay alguno ``roto`` o ``soft-404`` (los lista, con qué fuente lo usa y
+qué se vio) y 2 si no se pudo comprobar nada. Corre cada semana en ``probe-sources.yml``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import httpx
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from enso.fetch import UA, ssl_context  # noqa: E402
+from enso.reach import classify  # noqa: E402
+
+#: Frases de una página «no encontrada» en el título o el primer encabezado (minúsculas, sin tildes).
+NOT_FOUND_RE = re.compile(r"page not found|not found|\b404\b|pagina no encontrada|no se encuentra disponible|"
+                          r"no existe|algo anda mal|error 404|no encontrad[oa]", re.I)
+_TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+_H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.I | re.S)
+_TAG_RE = re.compile(r"<[^>]+>")
+
+#: Páginas de documentación que se arman en el navegador: su HTML debe nombrar el archivo que documentan.
+MENTIONS = {
+    "https://psl.noaa.gov/data/climateindices/list/#Nina12": "/data/correlation/nina1.anom.data",
+    "https://psl.noaa.gov/data/climateindices/list/#Nina34": "/data/correlation/nina34.anom.data",
+}
+#: Clases de ``classify`` que no dicen si el enlace sirve.
+UNKNOWN = {"challenge": "bloqueo", "http-5xx": "5xx", "timeout": "sin-respuesta", "connect": "sin-respuesta",
+           "dns": "sin-respuesta", "tls": "sin-respuesta", "http-403": "bloqueo"}
+
+
+def links() -> dict[str, list[str]]:
+    """``{url: [fuentes que lo muestran]}``: el ``home`` de cada entrada del registro y el ``docs`` de cada fuente
+    oficial."""
+    from enso import registry
+    from enso.observatory import SOURCES
+
+    out: dict[str, list[str]] = {}
+    for e in registry.build(reach={})["sources"]:
+        if e.get("home"):
+            out.setdefault(e["home"], []).append(e["id"])
+    for s in SOURCES:
+        if s.docs:
+            out.setdefault(s.docs, []).append(s.id)
+    return out
+
+
+def _plain(s: str) -> str:
+    import unicodedata
+
+    s = html.unescape(_TAG_RE.sub(" ", s))
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").strip()
+
+
+def soft_404(body: str) -> str:
+    """El título o el primer ``<h1>`` de una página «no encontrada», o ``""``."""
+    for rx in (_TITLE_RE, _H1_RE):
+        m = rx.search(body[:200_000])
+        if m and NOT_FOUND_RE.search(_plain(m.group(1))):
+            return _plain(m.group(1))[:120]
+    return ""
+
+
+def judge(url: str, status, body: bytes, error: str = "", headers=None) -> tuple[str, str]:
+    """(veredicto, detalle) de una respuesta: ``ok``, ``roto``, ``soft-404`` o una de ``UNKNOWN``."""
+    cls = classify(status, body, error, headers)
+    if cls == "http-4xx" and status in (404, 410):
+        return "roto", f"HTTP {status}"
+    if cls in UNKNOWN:
+        return UNKNOWN[cls], error[:120] or f"HTTP {status}"
+    if cls != "ok":
+        return "roto", f"HTTP {status} ({cls})"
+    text = body.decode("utf-8", "replace")
+    seen = soft_404(text)
+    if seen:
+        return "soft-404", f"HTTP {status} con la página «{seen}»"
+    need = MENTIONS.get(url)
+    if need and need not in text:
+        return "soft-404", f"la página no nombra {need}, el archivo que documenta"
+    return "ok", f"HTTP {status}"
+
+
+def check(url: str, client: httpx.Client) -> tuple[str, str]:
+    try:
+        r = client.get(url)
+    except httpx.HTTPError as exc:
+        return judge(url, None, b"", f"{type(exc).__name__}: {exc}")
+    return judge(url, r.status_code, r.content, headers=r.headers)
+
+
+def run(urls: dict[str, list[str]], workers: int = 8) -> dict[str, dict]:
+    client = httpx.Client(timeout=30, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())
+    with client, ThreadPoolExecutor(workers) as pool:
+        verdicts = dict(zip(urls, pool.map(lambda u: check(u, client), urls)))
+    return {u: {"verdict": v, "detail": d, "sources": urls[u]} for u, (v, d) in verdicts.items()}
+
+
+def report(res: dict[str, dict]) -> int:
+    bad = {u: r for u, r in res.items() if r["verdict"] in ("roto", "soft-404")}
+    unknown = {u: r for u, r in res.items() if r["verdict"] not in ("ok", "roto", "soft-404")}
+    for u, r in sorted(bad.items()):
+        print(f"ROTO  {u}: {r['verdict']}, {r['detail']}. Lo muestran: {', '.join(r['sources'][:5])}. Corregir el "
+              "«docs» de la fuente (enso/observatory.py) o el «home» del feed (enso/news.py).")
+    for u, r in sorted(unknown.items()):
+        print(f"NO SE SABE  {u}: {r['verdict']}, {r['detail']}")
+    ok = len(res) - len(bad) - len(unknown)
+    print(f"{ok} enlaces bien, {len(bad)} rotos, {len(unknown)} sin comprobar (bloqueo, 5xx o sin respuesta).")
+    if not ok and not bad:
+        return 2  # nada respondió: no se pudo comprobar, no es «todo bien»
+    return 1 if bad else 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--only", nargs="*", help="comprobar solo estos URL")
+    ap.add_argument("--json", type=Path, help="guardar el resultado en este archivo")
+    args = ap.parse_args(argv)
+    urls = links()
+    if args.only:
+        urls = {u: urls.get(u, ["(a mano)"]) for u in args.only}
+    res = run(urls)
+    if args.json:
+        args.json.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    return report(res)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
