@@ -115,6 +115,13 @@ El signo sigue la convención del CPC: **positivo = viento del este**
 (alisios reforzados); negativo = viento del oeste, típico del inicio o
 refuerzo de El Niño.
 
+CPC publica las anomalías de estos índices en base 1981–2010, aunque el resto del sitio usa 1991–2020: se llevan a
+1991–2020 restando, para cada mes del año, su media en ese periodo (`cpc.rebase_anomalies`), para que «normal» quiera
+decir lo mismo en todas las series. Antes de publicar se comprueba que cada serie de base fija promedie cero en su
+base declarada (`drift.base_offsets`, incidencia `base-mismatch`): así se encontró el desfase. Desde marzo de 2026
+NOAA calcula estos vientos con el reanálisis CORe, que reemplazó al CDAS/R1; CPC no anotó el cambio, y la serie
+empalma R1 hasta febrero de 2026 con CORe después (puede haber un pequeño salto; la ficha de cada serie lo dice).
+
 ## 7. Contenido de calor del océano
 
 Índice del CPC (GODAS): anomalía de la temperatura media de los 300 m

@@ -2,7 +2,7 @@
 
 ## Vista general
 
-Hay dos diagramas principales y once anexos, y todos se dibujan desde
+Hay dos diagramas principales y catorce anexos, y todos se dibujan desde
 dos modelos: `docs/arquitectura.json` (los principales) y
 `docs/arquitectura-anexos.json` (los anexos). Cada caja y cada conexión
 tiene ahí su texto en español e inglés, cuándo ocurre y en qué parte del
@@ -26,21 +26,21 @@ listas fijas) y una prueba los vuelve a contar; lo que sale de una medición
 (cuántas URL responden o qué canal tiene cada una) no se escribe: está en
 `registry/` y el sitio lo muestra en Metodología y en Noticias.
 
-- **Simplificado** (`arquitectura-simple.svg`): 10 cajas para explicar el
+- **Simplificado** (`arquitectura-simple.svg`): 11 cajas para explicar el
   sistema a cualquier persona, de arriba abajo. Las cajas llevan el número
   del paso del recorrido que las presenta y las líneas una letra con lo que
   viaja por ellas.
-- **Completo** (`arquitectura.svg`): 51 cajas y 102 conexiones numeradas,
+- **Completo** (`arquitectura.svg`): 57 cajas y 117 conexiones numeradas,
   en seis bloques (fuentes, recolectores, copias y respaldo, pipeline,
   publicación y sitio, y debajo operación, vigilancia y personas). Debajo
   del dibujo, cada número dice qué viaja, cuándo y por qué.
-- **Anexos A1 a A11** (`anexos/a1.svg` … `anexos/a11.svg`): el detalle de
+- **Anexos A1 a A14** (`anexos/a1.svg` … `anexos/a14.svg`): el detalle de
   cada parte, con el mismo estilo: dónde corre cada paso (GitHub Actions,
   n8n en AWS, el equipo en el Perú, Cloudflare, el navegador), con qué
   tecnología (Python, n8n, git, D1…), las conexiones numeradas y, abajo,
   qué pasa y qué respaldo entra si algo falla. Cada caja del completo está
   en exactamente un anexo; en los dos diagramas principales, la etiqueta
-  A1 a A11 de cada caja abre su anexo, y cada anexo tiene un enlace para
+  A1 a A14 de cada caja abre su anexo, y cada anexo tiene un enlace para
   volver al completo y etiquetas hacia los anexos vecinos.
 - **Explorador** (`public/arquitectura.html`, en el sitio como
   `arquitectura.html`): recorre los diagramas y los anexos con un clic.
@@ -56,11 +56,11 @@ muestra su explicación completa.
 
 ### Diagrama simplificado
 
-![Arquitectura simplificada: fuentes, recolectores, respaldo, pipeline, consola, publicación, sitio y operación](arquitectura-simple.svg)
+![Arquitectura simplificada: fuentes, recolectores, respaldo, pipeline, consola, publicación, sitio, boletín por correo, operación y memoria de desastres](arquitectura-simple.svg)
 
 ### Diagrama completo
 
-![Arquitectura completa: 51 partes y 102 conexiones numeradas](arquitectura.svg)
+![Arquitectura completa: 57 partes y 117 conexiones numeradas](arquitectura.svg)
 
 ### Cómo se recorre
 
@@ -72,12 +72,13 @@ muestra su explicación completa.
 2. **Tres recolectores cada noche.** A las 21:00 una computadora en el Perú baja lo bloqueado, a las 22:50 n8n en la nube guarda una segunda copia y a las 23:37 GitHub Actions baja lo que alcanza y usa esas copias si algo falla. _Cajas: Recolectores (Actions, n8n, Perú) (2), Fuentes oficiales y alertas (1), Noticias (1)._
 3. **Un registro dice quién baja qué.** Algunas páginas del Estado no responden fuera del Perú. Cada lunes se mide qué responde desde dónde y se actualiza un registro que asigna cada dirección a un recolector. _Cajas: Recolectores (Actions, n8n, Perú) (2), Operación y vigilancia (9)._
 4. **Cuando algo falla.** Si una fuente no responde, se usa la copia del Perú, la de n8n o la que un administrador subió a la consola, una copia del Internet Archive o el último dato bueno ya publicado. Cada dato muestra su fecha real, así nada viejo se hace pasar por nuevo. _Cajas: Respaldo (4), Pipeline diario (5), Recolectores (Actions, n8n, Perú) (2)._
-5. **El pipeline diario.** Lee y revisa cada dato, arma las series, lee el estado oficial del ENFEN, calcula la señal GRD, filtra las noticias por peligro y las ubica por departamento. Anota cada problema. _Cajas: Pipeline diario (5)._
+5. **El pipeline diario.** Lee y revisa cada dato, arma las series, lee el estado oficial del ENFEN, calcula la señal GRD, filtra las noticias por peligro y las ubica por departamento, y da a cada aviso del SENAMHI el nivel de hoy en cada distrito desde su GeoServer. Anota cada problema. _Cajas: Pipeline diario (5)._
 6. **Las consolas de lugares y de documentos.** Con el sitio en Cloudflare, cuando el sistema duda dónde ocurrió una noticia, un revisor la corrige en la consola de lugares; la corrección se aplica desde la corrida siguiente y queda guardada. Si ninguna ruta automática trae un documento oficial, un administrador lo baja en su navegador y lo sube en la consola de documentos, y la actualización empieza al momento. _Cajas: Consola de lugares y documentos (6), Publicación (7), Pipeline diario (5), Recolectores (Actions, n8n, Perú) (2)._
 7. **Publicar sin romper nada.** Todos los archivos se arman y validan juntos, el sitio se prueba en un navegador y se sube completo. Si hay un problema grave, se queda el sitio de ayer. _Cajas: Publicación (7), Sitio (8)._
 8. **Lo que ve la gente.** El sitio muestra 13 vistas, un mapa de alertas con el nivel que dio cada institución y descargas abiertas, con el enlace a la fuente original y a la copia archivada junto a cada dato. Lo de hoy será el respaldo de mañana. _Cajas: Sitio (8), Respaldo (4)._
 9. **Vigilancia y avisos.** Dos vigilantes revisan el sitio cada 6 horas; el de GitHub relanza la actualización si se atrasa y avisa si un recolector deja de dar señales. Cada problema se vuelve un aviso en GitHub que se cierra solo al resolverse, salvo un cambio de formato, que cierra una persona tras revisar los valores. _Cajas: Operación y vigilancia (9), Sitio (8), Pipeline diario (5)._
 10. **La memoria de desastres.** Aparte de la corrida diaria, una cosecha cada 6 horas junta los desastres pasados de 66 fuentes, los ubica por distrito y calcula cada cuánto se repiten y cuánto más daño trae El Niño. El resultado entra al sitio por un PR que revisa una persona. _Cajas: Memoria de desastres (10), Sitio (8)._
+11. **El boletín por correo.** Con lo publicado se arma cada día un boletín: el nivel de hoy de cada departamento por peligros de El Niño, qué se viene según el ENFEN y qué cambió. n8n lo revisa cada hora y lo manda por Gmail a quien se suscribió, al momento si algo sube a naranja o rojo y si no en un resumen. _Cajas: Boletín por correo (11), Publicación (7), Sitio (8)._
 
 **Conexiones del diagrama simplificado:**
 
@@ -100,6 +101,8 @@ muestra su explicación completa.
 | O | Operación y vigilancia → Pipeline diario | **Relanza o corre a mano.** Si el sitio está atrasado, el vigilante relanza la actualización. Las personas también la lanzan al aprobar cambios o a mano. |
 | P | Publicación → Operación y vigilancia | **Avisos de problemas.** Cada problema de la corrida se vuelve un aviso en GitHub, que se cierra solo cuando el problema desaparece; un cambio de formato lo cierra una persona tras revisar los valores. |
 | Q | Memoria de desastres → Sitio | **Catálogo e indicadores por PR.** Cuando la cosecha termina, abre un PR con el catálogo y sus indicadores; al fusionarlo, el sitio los publica en la vista Memoria de desastres. |
+| R | Publicación → Boletín por correo | **Boletín del día.** La publicación incluye el boletín, su correo, su imagen y su canal Atom; n8n lee el boletín publicado cada hora y manda solo lo que cambió. |
+| S | Sitio → Boletín por correo | **Suscripción.** En la pestaña Boletín cualquiera pide recibirlo por correo; se activa al confirmar desde el correo y cada envío trae la baja en un clic. |
 
 **Qué cubre cada caja del simplificado en el completo:**
 
@@ -107,14 +110,15 @@ muestra su explicación completa.
 - **Noticias:** Medios y Estado: 89 feeds de noticias, Google Noticias: 64 búsquedas.
 - **Recolectores (Actions, n8n, Perú):** Descarga en GitHub Actions (Fetcher), Recolector en el Perú, Recolector n8n (nube AWS), Rama data-peru, Rama data-n8n, Registro de fuentes (registry/), Armado del registro, Rama data-manual, Extractor de informes n8n (opcional).
 - **Respaldo:** Internet Archive (Wayback), Publicación anterior (data/ en vivo), Rama data-archive, Job archive.
-- **Pipeline diario:** Actualización diaria (observatory.yml), Lectura de fuentes oficiales, Series, estados y señal GRD, Noticias y alertas: lectura y filtro, Histórico de noticias (solo anexar), Ubicación y correcciones de lugar, Registro de incidencias, Datos de referencia: lugares y umbrales, Caché de Actions: feeds reader.
+- **Pipeline diario:** Actualización diaria (observatory.yml), Lectura de fuentes oficiales, Series, estados y señal GRD, Noticias y alertas: lectura y filtro, Histórico de noticias (solo anexar), Ubicación y correcciones de lugar, Registro de incidencias, Datos de referencia: lugares y umbrales, Caché de Actions: feeds reader, Nivel y zonas de los avisos.
 - **Publicación:** Escritura y validación de la publicación, Archivos publicados (data/), Despliegue y verificación.
-- **Sitio:** Sitio en vivo (SITE_URL), Sitio web (13 vistas), Público.
-- **Operación y vigilancia:** Vigilante de GitHub (watchdog.yml), Vigilante n8n (fuera de GitHub), Issues de incidencias (incidente-datos), Sondeo semanal de alcance, Herramientas de desarrollo, Kit y verificación del recolector, Mantenedores y propietario, Responsable del equipo en el Perú, Colega que opera n8n.
+- **Sitio:** Sitio en vivo (SITE_URL), Sitio web (13 vistas), Público, Analítica anónima (/api/ab y /api/uso).
+- **Operación y vigilancia:** Vigilante de GitHub (watchdog.yml), Vigilante n8n (fuera de GitHub), Issues de incidencias (incidente-datos), Sondeo semanal de alcance, Herramientas de desarrollo, Kit y verificación del recolector, Mantenedores y propietario, Responsable del equipo en el Perú, Colega que opera n8n, Auditoría semanal de deriva (drift-audit.yml).
 - **Consola de lugares y documentos:** Consola de lugares (/admin/), Revisores de lugares, Consola de documentos (/admin/documentos.html).
 - **Memoria de desastres:** Archivos de desastres pasados (66 fuentes), Cosecha del catálogo histórico (memoria-cosecha.yml), Catálogo histórico e indicadores (build_historico).
+- **Boletín por correo:** Boletín de eventos El Niño, Suscripción al boletín (/api/boletin/*), Correo del boletín (n8n y Gmail).
 
-<details><summary>Las 102 conexiones del diagrama completo, en texto</summary>
+<details><summary>Las 117 conexiones del diagrama completo, en texto</summary>
 
 | N.º | De → a | Cuándo | Qué viaja y por qué |
 |---|---|---|---|
@@ -126,7 +130,7 @@ muestra su explicación completa.
 | 6 | Alertas oficiales de peligros (15 fuentes) → Descarga en GitHub Actions (Fetcher) | diario 23:37 Lima | **15 fuentes de alertas.** Junto con las noticias, Actions lee los avisos del INDECI, SENAMHI, DHN, IGP, USGS, PTWC y NASA FIRMS, cada uno en su formato (RSS, JSON, HTML, CSV o texto). |
 | 7 | Alertas oficiales de peligros (15 fuentes) → Recolector n8n (nube AWS) | diario 22:50 Lima | **copia de respaldo.** n8n guarda una copia de las fuentes de alertas que el registro le asigna, por si Actions no las alcanza esa noche. |
 | 8 | Páginas del Estado que guarda el Perú → Recolector en el Perú | diario 21:00 Lima | **solo archivo, desde el Perú.** Cada noche el recolector baja las 13 páginas de su lista fija para guardar el original. Las que no responden desde EE. UU. (peru-server en el registro) solo llegan por aquí. |
-| 9 | Páginas del Estado que guarda el Perú → Recolector n8n (nube AWS) | diario 22:50 Lima | **las del canal n8n.** Las que el registro no marca geobloqueadas (abiertas o sin medir) llevan el canal n8n por regla, así que n8n también las baja. La corrida diaria no las pide: de estas páginas solo la tabla de avisos del SENAMHI tiene lector, y se lee de la copia del Perú. |
+| 9 | Páginas del Estado que guarda el Perú → Recolector n8n (nube AWS) | diario 22:50 Lima | **las del canal n8n.** Las que el registro no marca geobloqueadas (abiertas o sin medir) llevan el canal n8n por regla, así que n8n también las baja. La corrida diaria no las pide: de estas páginas solo la tabla de avisos del SENAMHI tiene lector (hoy un respaldo: el nivel sale del GeoServer del SENAMHI), y se lee de la copia del Perú. |
 | 10 | Escenario de riesgo por lluvias del CENEPRED (SIGRID) → Descarga en GitHub Actions (Fetcher) | diario 23:37 Lima | **lista y ZIP vigente.** La corrida diaria pide la lista de escenarios, elige el vigente hoy (entre varios, el elaborado más recientemente) y baja su ZIP. Si no llega, usa la copia de n8n o del Perú de esa misma URL y, si tampoco, conserva el escenario publicado. |
 | 11 | Escenario de riesgo por lluvias del CENEPRED (SIGRID) → Recolector n8n (nube AWS) | diario 22:50 Lima | **lista y 3 ZIP.** n8n baja la lista y, en su segunda pasada, el ZIP de los tres escenarios de número más alto (regla follow con template y order desc), con el Crawl-delay del SIGRID entre pedidos. |
 | 12 | Escenario de riesgo por lluvias del CENEPRED (SIGRID) → Recolector en el Perú | diario 21:00 Lima | **lista y 3 ZIP (kit 3).** El recolector del Perú tiene la lista en su lista fija y sigue la misma regla para bajar los ZIP: un respaldo por si el SIGRID deja de responder fuera del país. |
@@ -215,15 +219,30 @@ muestra su explicación completa.
 | 95 | Extractor de informes n8n (opcional) → Lectura de fuentes oficiales |  | **propuesta para revisión.** La respuesta se vuelve a validar con el esquema y queda como propuesta, con sus errores de esquema, en informe.review u outlookReview de dashboard.json. Nunca reemplaza un dato ni se publica como tal, y el sitio no la muestra. Si el flujo no responde, se anota llm-extract-unavailable. |
 | 96 | Colega que opera n8n → Extractor de informes n8n (opcional) |  | **importa y crea credenciales.** Si se usa, la persona importa n8n/dist/enso-n8n-extractor.json, crea las credenciales «Token del extractor ENSO» y «OpenAI ENSO (n8n)» y lo activa; su Production URL y el token van a los secretos ENSO_LLM_EXTRACT_URL y ENSO_LLM_EXTRACT_TOKEN del repositorio. |
 | 97 | Rama data-manual → Registro de incidencias | cada corrida de observatory.yml | **salud de la copia subida.** Al empezar, el pipeline abre la rama data-manual: si existe y no se pudo bajar o leer, anota manual-unreadable (advertencia) y las subidas no se usan en esta corrida; si la leyó, manual-ok (info). Que la rama no exista no se anota. |
-| 98 | Rama data-peru → Noticias y alertas: lectura y filtro | cada corrida de observatory.yml | **nivel de los avisos del SENAMHI.** La tabla de avisos del SENAMHI de la copia del Perú da el nivel (amarillo, naranja o rojo) y el inicio y fin a los avisos que llegan por Telegram y por el COEN. El sitio publica esa copia y cada nivel la enlaza. |
+| 98 | Rama data-peru → Noticias y alertas: lectura y filtro | cada corrida de observatory.yml | **nivel de los avisos del SENAMHI.** La tabla de avisos del SENAMHI de la copia del Perú daba el nivel (amarillo, naranja o rojo) y el inicio y fin a los avisos que llegan por Telegram y por el COEN; desde el 17-12-2026 la página no trae filas y es un respaldo del GeoServer (anexo A12). También llegan aquí las copias del Perú de los feeds que no responden a Actions. El sitio publica esa copia y cada nivel la enlaza. |
 | 99 | Archivos de desastres pasados (66 fuentes) → Cosecha del catálogo histórico (memoria-cosecha.yml) |  | **descargas largas, con pausa.** Con al menos 5 s entre pedidos a cada servidor (o su Crawl-delay, si es mayor) y respetando su robots.txt, salvo los Disallow de las instituciones públicas peruanas, que autorizaron la descarga. Nunca se salta una verificación antirobots, un muro de pago ni un inicio de sesión. |
 | 100 | Cosecha del catálogo histórico (memoria-cosecha.yml) → Catálogo histórico e indicadores (build_historico) |  | **lo bajado, desde la caché.** Cuando no falta ninguna fuente, build_historico --sin-red --parcial lee los archivos de la caché, compara su SHA-256 con el manifiesto y anota en el PR qué cambió en cada fuente. |
 | 101 | Catálogo histórico e indicadores (build_historico) → Despliegue y verificación |  | **catálogo por PR a main.** El PR de la cosecha cambia public/assets/historico/ y data/historico/; al fusionarlo, el despliegue lo publica y la vista Memoria de desastres lo lee (historico.js). |
 | 102 | Mantenedores y propietario → Cosecha del catálogo histórico (memoria-cosecha.yml) |  | **revisan y fusionan el PR del catálogo.** Una persona revisa la tabla de cambios por fuente del PR antes de fusionarlo. También puede pedir a mano «reconstruir» (PR con lo bajado hasta ahora) o «renovar» (cosecha nueva desde cero). |
+| 103 | Noticias y alertas: lectura y filtro → Nivel y zonas de los avisos |  | **avisos de 7 días.** Los avisos de peligro ya leídos, filtrados y ubicados, con su vigencia; los del SENAMHI que llegan por Telegram y por el COEN, sin nivel propio, esperan aquí el suyo. |
+| 104 | Alertas oficiales de peligros (15 fuentes) → Nivel y zonas de los avisos | en la corrida diaria, después de las noticias | **mapas diarios del aviso (IDESEP).** Por cada aviso que cita su número, la corrida pide en vivo al GeoServer del SENAMHI sus mapas diarios (g_aviso:view_aviso): primero sin geometría, para saber sus días y niveles, y luego los polígonos de los niveles 2 a 4 de cada día. |
+| 105 | Datos de referencia: lugares y umbrales → Nivel y zonas de los avisos |  | **límites distritales.** Los polígonos de los 1891 distritos del INDECI, pasados a una grilla de 0,02°, para medir qué parte de cada distrito cubre cada nivel. |
+| 106 | Nivel y zonas de los avisos → Escritura y validación de la publicación |  | **nivel, zonas y su base.** Cada aviso sale en feed.json con el nivel de la institución, la base que lo justifica (capa y número del aviso), las zonas por distrito y día (detail.zones) y, en el grupo, de dónde salieron (zonesFrom). |
+| 107 | Nivel y zonas de los avisos → Registro de incidencias |  | **mapa gris y mapas ilegibles.** Anota idesep-unread (mapas que no se leyeron o no son del aviso), idesep-level-vocab (un nivel fuera de la escala) y alert-map-grey (lo que ve quien abre el sitio: la mitad o más de los avisos sin color). |
+| 108 | Escritura y validación de la publicación → Boletín de eventos El Niño |  | **lo publicado de hoy.** feed.json, el estado oficial del ENFEN y el escenario del CENEPRED, y el boletín anterior de la publicación en vivo para comparar. |
+| 109 | Boletín de eventos El Niño → Archivos publicados (data/) |  | **boletín, correo, imagen y Atom.** boletin.json, boletin-correo.html, boletin.png, boletin-compartir.html, boletin.xml y csv/boletin-*.csv entran en la misma carpeta, con el mismo publicationId. |
+| 110 | Archivos publicados (data/) → Correo del boletín (n8n y Gmail) | cada hora; resumen a las 07:00 Lima | **boletin.json del sitio.** n8n no lee ninguna fuente: solo el boletín ya publicado, así no depende de los geobloqueos. |
+| 111 | Suscripción al boletín (/api/boletin/*) → Correo del boletín (n8n y Gmail) |  | **lista y pedido de confirmación.** El flujo del boletín pide /api/boletin/lista con su token y recibe las suscripciones confirmadas con su frecuencia, sus departamentos y su enlace de baja; para una suscripción nueva, el sitio llama al webhook del flujo de confirmación. |
+| 112 | Correo del boletín (n8n y Gmail) → Público |  | **correo por Gmail.** Cada suscriptor recibe solo lo que pidió (todo, importantes, diario o semanal, y sus departamentos), sin repetir lo que ya le llegó. |
+| 113 | Público → Suscripción al boletín (/api/boletin/*) |  | **se suscribe o se da de baja.** Desde la pestaña Boletín: correo, frecuencia y departamentos; nada se activa hasta pulsar Confirmar en el correo. |
+| 114 | Sitio web (13 vistas) → Analítica anónima (/api/ab y /api/uso) |  | **avisos anónimos al salir.** Un aviso por experimento (/api/ab/e) y un resumen de la visita (/api/uso/e) al ocultarse la página; contadores por día, sin IP ni identificadores. |
+| 115 | Analítica anónima (/api/ab y /api/uso) → Sitio web (13 vistas) |  | **versión por omisión.** /api/ab/defaults (una hora en el borde) da la ganadora de cada experimento o ninguna; el navegador la pide una vez al día y nunca espera más de 1,2 s. |
+| 116 | Rama data-archive → Auditoría semanal de deriva (drift-audit.yml) | lunes 05:43 Lima | **copias crudas de la semana.** La auditoría baja data-archive con la historia de 12 días y relee cada copia con el código de hoy, ordenada por la hora del commit que la agregó. |
+| 117 | Auditoría semanal de deriva (drift-audit.yml) → Issues de incidencias (incidente-datos) |  | **hallazgos nuevos.** Abre o comenta «[datos] La auditoría semanal de deriva encontró algo» (incidente-datos) con la lista; lo revisado se agrega a drift_audit_known.json. |
 
 </details>
 
-<details><summary>Las 51 cajas del diagrama completo, en texto</summary>
+<details><summary>Las 57 cajas del diagrama completo, en texto</summary>
 
 **1 · Fuentes**
 
@@ -231,8 +250,8 @@ muestra su explicación completa.
 |---|---|---|
 | **ENFEN e IGP: fuentes oficiales del Perú** | El comunicado oficial del ENFEN (portal y su réplica en la DHN de la Marina), que trae el estado de alerta El Niño o La Niña Costero, y el ICEN mensual del IGP. | 3 URL del ENFEN: wp-json y /comunicados/ las baja el Perú (su DNS no resuelve desde EE. UU.); sin esa copia, Actions hace un solo intento. Los PDF de la réplica de la DHN piden verificación humana a los servidores (su listado responde): se anota y nunca se evade. El repositorio del IMARPE (DSpace, /server/api) recibe cada comunicado e informe técnico unos 3 días después: es la ruta oficial sin verificación humana (feeds/imarpe_repo.py). gob.pe, donde el SENAMHI publica el mismo PDF del comunicado y del informe el mismo día en un CDN público, es la ruta directa que Actions sí alcanza (feeds/gobpe_enfen.py, registro gobpe-senamhi-enfen); si ningún listado responde en vivo y la copia del Perú tiene más de 36 h, queda listing-stale. Sus búsquedas están en el registro (imarpe-repositorio-enfen e -bsobp) y van por los canales que les da, nunca por n8n, que no verifica su certificado; los paquetes y PDF que encuentran se piden directo, tras leer su robots.txt, y como Actions no alcanza el servidor se leen de la copia del Perú, que los guarda con las mismas URL (kit 2). El listado de informes técnicos y su réplica en la DHN también están en el registro (enfen-informes). Por la misma API se lee cada domingo el boletín semanal del IMARPE (BS-OBP: anomalía subsuperficial frente a Paita y Chicama, con su cita; feeds/imarpe_bsobp.py → imarpe-bsobp.json). La API se quedó en el N° 13-2026 (desde el 14 el ENFEN publica solo el PDF en el listado): su entrada es apenas un candidato, se contrasta con el listado del portal o de la DHN y se sondean los números siguientes al último conocido mientras aparezcan (hasta 6; dos ausencias seguidas cortan). ICEN: solo por http; por https no responde desde ninguna red. Se piden primero (OFFICIAL_FIRST). Solo el ENFEN usa Save Page Now, y solo si robots.txt lo permite. |
 | **NOAA (CPC y PSL)** | 17 productos de NOAA: OISST semanal y mensual, RONI, ONI, SOI, presión en Tahití y Darwin, vientos a 850 hPa, contenido de calor, D20 calculado de GODAS y la discusión ENSO en HTML (CPC), y ERSSTv6 Niño 1+2 y 3.4 (PSL). | Críticos: cpc-wksst, cpc-roni y cpc-ensodisc. Si uno falla y no hay dato anterior, la corrida termina en critical y no se despliega. cpc-godas-d20 va solo por actions (el registro se lo fija porque tiene su propia descarga): pide por rangos los GRIB mensuales de GODAS, con la misma regla de robots.txt que los demás pedidos directos (el directorio y cada GRIB), y no tiene copia de n8n, del Perú ni del Internet Archive; si CPC no responde se mantiene el dato anterior o el histórico python/enso/data/godas-d20.json. |
-| **Alertas oficiales de peligros (15 fuentes)** | Avisos del COEN del INDECI, del SENAMHI (Telegram y 4 capas en GEOSINPAD), focos de calor de NASA FIRMS, sismos del USGS, boletines de la DHN, mensajes del PTWC y alertas volcánicas del IGP (CENVUL). | Son 15 de los 168 feeds (los que tienen covers): indeci-coen, indeci-coen-boletines, senamhi-quebradas, senamhi-hidrologicos, senamhi-incendios, senamhi-lluvias, senamhi-telegram, firms-focos, usgs-sismos, dhn-tsunamis, dhn-avisos, ptwc-mensajes, ptwc-wepa40, igp-cenvul-boletines, igp-cenvul-alertas. Las piden los canales que les da el registro. El nivel de los avisos meteorológicos del SENAMHI que llegan por Telegram y por el COEN sale de su tabla de avisos, que solo responde desde el Perú (copia de data-peru de hasta 7 días). Se omiten los simulacros de la DHN y del COEN. Los PDF de boletines de la DHN tienen verificación antirobots y no se piden. |
-| **Páginas del Estado que guarda el Perú** | Web del SENAMHI, el GeoServer IDESEP, el SNIRH de la ANA, dos páginas del IMARPE y el catálogo del CENEPRED. Se guardan como respaldo; de ellas el pipeline solo lee la tabla de avisos del SENAMHI, que da el nivel a sus avisos. | 13 URL de la lista fija del recolector del Perú. Las que el registro marca geobloqueadas o sospechosas (peru-server) solo las baja el Perú; las abiertas o sin medir llevan también el canal n8n y n8n las baja. Cuáles son hoy lo dice registry/sources.json. La tabla ?p=aviso-meteorologico la lee enso/senamhi_avisos.py desde data-peru (nivel, inicio y fin de cada aviso); sin ella o con una copia de más de 36 h, el pipeline anota senamhi-avisos-unread o -stale. Las demás no tienen lector y la corrida diaria no las pide; el sondeo semanal sí las mide. Lo que robots.txt prohibía se vuelve a comprobar cada noche (robots_recheck). |
+| **Alertas oficiales de peligros (15 fuentes)** | Avisos del COEN del INDECI, del SENAMHI (Telegram, su GeoServer IDESEP y 4 capas: quebradas, lluvias e hidrológica en IDESEP con GEOSINPAD de respaldo, e incendios en GEOSINPAD), focos de calor de NASA FIRMS, sismos del USGS, boletines de la DHN, mensajes del PTWC y alertas volcánicas del IGP (CENVUL). | Son 15 de los 168 feeds (los que tienen covers): indeci-coen, indeci-coen-boletines, senamhi-quebradas, senamhi-hidrologicos, senamhi-incendios, senamhi-lluvias, senamhi-telegram, firms-focos, usgs-sismos, dhn-tsunamis, dhn-avisos, ptwc-mensajes, ptwc-wepa40, igp-cenvul-boletines, igp-cenvul-alertas. Las piden los canales que les da el registro. El nivel y las zonas por distrito de los avisos meteorológicos del SENAMHI que llegan por Telegram y por el COEN salen, desde el 17-12-2026, de la capa g_aviso:view_aviso del GeoServer del SENAMHI (IDESEP), que responde desde fuera del Perú (anexo A12); su tabla de avisos, que solo responde desde el Perú y pasó a ser una aplicación sin filas en el HTML, queda como respaldo leído de la copia de data-peru. Las capas de quebradas, lluvias e hidrológica se piden primero al GeoServer del SENAMHI y, si no responde, a su copia en GEOSINPAD del INDECI (Feed.alt; el estado guarda primaryError, para que la falla del principal no se calle). Se omiten los simulacros de la DHN y del COEN. Los PDF de boletines de la DHN tienen verificación antirobots y no se piden. |
+| **Páginas del Estado que guarda el Perú** | Web del SENAMHI, el GeoServer IDESEP, el SNIRH de la ANA, dos páginas del IMARPE y el catálogo del CENEPRED. Se guardan como respaldo; de ellas el pipeline solo lee la tabla de avisos del SENAMHI, hoy un respaldo del nivel de sus avisos (desde el 17-12-2026 el nivel sale del GeoServer: anexo A12). | 13 URL de la lista fija del recolector del Perú. Las que el registro marca geobloqueadas o sospechosas (peru-server) solo las baja el Perú; las abiertas o sin medir llevan también el canal n8n y n8n las baja. Cuáles son hoy lo dice registry/sources.json. La tabla ?p=aviso-meteorologico la lee enso/senamhi_avisos.py desde data-peru (nivel, inicio y fin de cada aviso, en sus dos formas: filas &lt;tr> hasta el 28-11-2026 y AVMET_FILAS hasta el 16-12; desde el 17-12 la página es la aplicación observatorio.senamhi.gob.pe y su API solo responde desde el Perú, así que el nivel sale del GeoServer); sin ella o con una copia de más de 36 h, el pipeline anota senamhi-avisos-unread o -stale. Las demás no tienen lector y la corrida diaria no las pide; el sondeo semanal sí las mide. Lo que robots.txt prohibía se vuelve a comprobar cada noche (robots_recheck). |
 | **Escenario de riesgo por lluvias del CENEPRED (SIGRID)** | La lista pública de escenarios trimestrales del SIGRID y, de cada uno, un ZIP con dos libros de Excel: el nivel de riesgo por huaicos y por inundaciones de cada distrito y lo expuesto en sus áreas de mayor susceptibilidad. | Página https://sigrid.cenepred.gob.pe/sigridv3/escenarios, sin inicio de sesión. La lista (escenario-trimestral/data-mm, JSON) no viene ordenada; el ZIP es storage/escenario_trimestral/&lt;número>_tabla.zip. Actions pide la lista y el ZIP del escenario vigente hoy (dos pedidos, con el Crawl-delay de 5 s del SIGRID); n8n y el Perú bajan la lista y, por la regla follow con template del registro, el ZIP de los 3 escenarios de número más alto. robots.txt prohíbe /sigridv3/storage/: se pide igual por ser una entidad pública del Perú (decisión del 26 de octubre de 2026). Los servicios /arcgis/ piden token (499) y no se usan. |
 | **Medios y Estado: 89 feeds de noticias** | Feeds RSS del Estado (33, sobre todo búsquedas en gob.pe), medios nacionales (13), medios regionales de 19 departamentos (27), radios (11, 1 de RPP) e internacionales (5). | Medios generales (Andina incluida): la nota cuenta si habla del ENSO o trae el peligro en el titular. Medios locales, del Estado y feeds de peligros del Perú: basta un peligro. Feeds temáticos del mundo: si no tratan del ENSO, solo si nombran al Perú. Si su robots.txt lo prohíbe (lo dice el registro), un feed queda sin canales, salvo Google Noticias, Noticias ONU y Sin Rodeos: se leen como lector de feeds, solo desde Actions. El robots.txt de gob.pe solo prohíbe /admin/ y las URL con sheet=. |
 | **Google Noticias: 64 búsquedas** | Búsquedas RSS por departamento (25), nacionales (2), mundial (1) y de medios sin feed propio (36, como El Peruano, Radio Nacional, TV Perú o las 26 secciones de RPP, que retiró sus feeds el 18-12-2026). _como mucho cada 20 h._ | El robots.txt de news.google.com prohíbe estos feeds. Desde la decisión del 21-10-2026 se leen como un lector de feeds: solo en corridas de main con --reader-state, un intento y como mucho una vez cada 20 h. n8n y el Perú no los piden. |
@@ -268,26 +287,30 @@ muestra su explicación completa.
 
 | Caja | Qué es y qué hace | Detalle |
 |---|---|---|
-| **Lectura de fuentes oficiales** | Pasa cada respuesta a su lector, valida rangos y compara la huella del formato con la de la publicación anterior. Busca el último comunicado del ENFEN y lee su PDF. Si una fuente falla, reutiliza su último dato válido. | acquire, feeds/cpc.py, feeds/peru.py y enfen_latest. ENFEN, ICEN y la discusión ENSO van primero. Del PDF saca número, estado (Alerta, Vigilancia, No activo), nivel, fechas y resumen. Un dato reutilizado se marca carried con su fecha real. Códigos: format-drift, format-changed, unreachable, carried-forward, probe-found, communique-unread. Del comunicado también lee la perspectiva por región (magnitud y hasta cuándo). Con el comunicado nuevo baja una vez su informe técnico (reports.py; portal, repositorio del IMARPE, réplica de la DHN, copia del Perú o de la consola, o Internet Archive), elegido por fecha y no por número: ICEN temporal y probabilidades mensuales, validados con esquema, sumas al 100 %, saltos y el ICEN del IGP, con la página y la cita de origen; si falla, conserva el último bueno (enfen-informe). Si el lector fijo no puede con el informe o con la perspectiva y está ENSO_LLM_EXTRACT_URL, le pasa el texto al extractor de n8n, que solo deja una propuesta para revisión. |
-| **Series, estados y señal GRD** | Arma 23 series con último valor y antigüedad (20 con categoría), el semanal por región Niño, los estados de ENFEN y NOAA y la señal GRD: normal, amarillo, rojo, sin clasificar o sin dato. | Builder y signals.py. Evento costero: ICEN sobre +0,5 o bajo −0,7 al menos 3 meses seguidos. Las categorías, los estados y la señal GRD salen de Python; el navegador solo agrega ayudas de lectura: colores por umbral o por signo (franja semanal ±0,5, escala del mapa de −2 a +4 °C, minigráficos, áreas de los gráficos y valor del viento), la dirección del viento y N/D si el dato semanal tiene más de 16 días. La termoclina usa la anomalía de D20 que el observatorio calcula con GODAS en Niño 1+2 y Niño 3.4. freshness.py da a cada dato su vigencia (al día, atrasado, vencido, sin dato) según el calendario de su institución y la agrupa por vista en dashboard.json. |
-| **Noticias y alertas: lectura y filtro** | Lee los 168 feeds, guarda solo las notas sobre el ENSO o sobre un peligro en el Perú, las etiqueta con 13 tipos de peligro y ubica cada una en su lugar. | feedparse lee RSS, Atom, JSON Feed y listados de gob.pe; hazardparse convierte USGS, DHN, PTWC, CENVUL, Telegram, ArcGIS, COEN y FIRMS. Descarta empleo, accidentes, sismos menores de 4 y los simulacros de la DHN y del COEN. Feeds reader: como mucho cada 20 h. Si toda la lectura falla, se usan las alertas de la publicación anterior y las 15 fuentes figuran como no leídas, para que el silencio no parezca calma. |
+| **Lectura de fuentes oficiales** | Pasa cada respuesta a su lector, valida rangos y compara la huella del formato con la de la publicación anterior. Busca el último comunicado del ENFEN y lee su PDF. Si una fuente falla, reutiliza su último dato válido. | acquire, feeds/cpc.py, feeds/peru.py y enfen_latest. ENFEN, ICEN y la discusión ENSO van primero. Del PDF saca número, estado (Alerta, Vigilancia, No activo), nivel, fechas y resumen. Un dato reutilizado se marca carried con su fecha real. Códigos: format-drift, format-changed, unreachable, carried-forward, probe-found, communique-unread. Del comunicado también lee la perspectiva por región (magnitud y hasta cuándo). Con el comunicado nuevo baja una vez su informe técnico (reports.py; portal, repositorio del IMARPE, réplica de la DHN, copia del Perú o de la consola, o Internet Archive), elegido por fecha y no por número: ICEN temporal y probabilidades mensuales, validados con esquema, sumas al 100 %, saltos y el ICEN del IGP, con la página y la cita de origen; si falla, conserva el último bueno (enfen-informe). Si el lector fijo no puede con el informe o con la perspectiva y está ENSO_LLM_EXTRACT_URL, le pasa el texto al extractor de n8n, que solo deja una propuesta para revisión. Cada serie pasa un control de rango en dos niveles (WMO-No. 488): solo se descarta lo físicamente imposible (ICEN y Niño 1+2 fuera de −8 a +12 °C) y un valor más allá del récord histórico se publica con value-beyond-record; además step-beyond-record (un salto mayor que cualquiera de la serie), zero-fill (ceros finales de relleno), un periodo de más de 45 días adelante o un mes 13 se quitan, y drift.compare la compara con la publicación anterior (history-point-changed, series-hole, recent-sign-flip). Anexo A14. |
+| **Series, estados y señal GRD** | Arma 23 series con último valor y antigüedad (20 con categoría), el semanal por región Niño, los estados de ENFEN y NOAA y la señal GRD: normal, amarillo, rojo, sin clasificar o sin dato. | Builder y signals.py. Evento costero: ICEN sobre +0,5 o bajo −0,7 al menos 3 meses seguidos. Las categorías, los estados y la señal GRD salen de Python; el navegador solo agrega ayudas de lectura: colores por umbral o por signo (franja semanal ±0,5, escala del mapa de −2 a +4 °C, minigráficos, áreas de los gráficos y valor del viento), la dirección del viento y N/D si el dato semanal tiene más de 16 días. La termoclina usa la anomalía de D20 que el observatorio calcula con GODAS en Niño 1+2 y Niño 3.4. freshness.py da a cada dato su vigencia (al día, atrasado, vencido, sin dato) según el calendario de su institución y la agrupa por vista en dashboard.json. Antes de publicar, la verdad de lo declarado se comprueba con los datos: toda serie de base fija debe promediar cero en esa base (base-mismatch; los vientos a 850 hPa de CPC, en base 1981–2010 y calculados con CORe desde 2026, se llevan a 1991–2020), Niño 3.4 de PSL se coteja con el de CPC (nino34-products-disagree) y el último ICEN con la media de 3 meses de Niño 1+2 OISST (icen-uncorroborated). |
+| **Noticias y alertas: lectura y filtro** | Lee los 168 feeds, guarda solo las notas sobre el ENSO o sobre un peligro en el Perú, las etiqueta con 13 tipos de peligro y ubica cada una en su lugar. | feedparse lee RSS, Atom, JSON Feed y listados de gob.pe; hazardparse convierte USGS, DHN, PTWC, CENVUL, Telegram, ArcGIS, COEN y FIRMS. Descarta empleo, accidentes, sismos menores de 4 y los simulacros de la DHN y del COEN. Feeds reader: como mucho cada 20 h. Si toda la lectura falla, se usan las alertas de la publicación anterior y las 15 fuentes figuran como no leídas, para que el silencio no parezca calma. El nivel y las zonas por distrito de los avisos del SENAMHI se completan después, con su GeoServer (anexo A12). |
 | **Histórico de noticias (solo anexar)** | Toma el histórico de la publicación anterior y le agrega al final las notas nuevas, sin borrar nada. Si le faltan notas, las completa con la copia de data-archive. | news/items.jsonl, una nota por id (sha256 del enlace y el titular), publicado en partes de hasta 10 MiB (news/partes.json; Cloudflare sirve hasta 25 MiB por archivo) que una función de Pages vuelve a unir en la URL de siempre. Si no puede leerlo ni rehacerlo, publica solo las de hoy marcado «restarted». Aviso site-file-large desde 20 MiB en cualquier archivo publicado. |
 | **Ubicación y correcciones de lugar** | Vuelve a ubicar todo el histórico con las reglas actuales y aplica las correcciones de la consola (solo con Cloudflare), que tienen la última palabra. Luego agrupa las notas de los últimos 14 días. | geo.py, limites.py, geopoly.py y geo_overrides.py. Confianza de 0,35 a 0,97 (1 con set o confirm); se publica desde 0,5 y va a revisión lo menor a 0,8. Acciones: set, confirm, none y foreign; gana el rev mayor. Grupos: 3 palabras en común y 60 % del titular más corto. |
+| **Nivel y zonas de los avisos** | Da a cada aviso meteorológico del SENAMHI el nivel y las zonas por distrito y día de su GeoServer (IDESEP), y a los boletines de corto plazo del COEN las zonas de la capa del mismo día. Vigila que el mapa no quede gris. | senamhi_idesep.apply: número del aviso por su texto, por el boletín del COEN del mismo aviso o, si nada lo cita, por sus fechas y su fenómeno (find_number); hasta 7 mapas diarios de g_aviso:view_aviso, usados solo si el primero empieza el primer día de la vigencia (el número vuelve a 1 cada año); un mapa que no responde descarta el aviso entero y un GeoServer caído no se vuelve a pedir en la corrida. zonas.py: cada distrito toma el nivel más alto que cubre al menos el 5 % de su superficie en una grilla de 0,02° sobre los límites del INDECI; provincia y departamento, el más alto de sus distritos. El mapa, el boletín y Mi zona pintan el nivel de los días ya empezados (hora de Lima) y rayan uno más alto que viene (split_levels). Incidencias: idesep-unread, idesep-level-vocab, alert-level-unread, -norule, -conflict, -approx y alert-map-grey (la mitad o más, y al menos 4, de los avisos vigentes o próximos sin nivel ni zonas, sin contar los sin escala por diseño). |
 | **Catálogo histórico e indicadores (build_historico)** | Lee cada fuente, clasifica el peligro y el evento ENSO, ubica cada registro por UBIGEO, une los reportes y las notas que cuentan el mismo evento y calcula los indicadores de recurrencia y de El Niño por área. | Escribe public/assets/historico/ (eventos.zip con las 13 columnas del tablero del equipo de prevención y 50 de metadatos (con el centro poblado y la cuenca de cada registro), la versión para el navegador, el detalle por departamento, el contexto y la prevención) y data/historico/indicadores-*.csv. Corre en la cosecha, no en la actualización diaria: el catálogo llega al sitio cuando se fusiona su PR. |
 | **Registro de incidencias** | Cada etapa anota sus problemas con severidad (info, warning, error, critical), fuente, código y una huella. Si una fuente crítica no tiene dato ni anterior, la corrida es critical y no se despliega. | Incluye la salud de las copias: relay-missing, relay-stale (más de 36 h), relay-sources-down, relay-goal-missed (falta el PDF del comunicado o del informe más reciente; dice por qué, según lo que anotó el recolector), relay-kit-outdated (el kit no tiene el contrato mínimo), relay-n8n-missing, -stale y -sources-down, relay-token-expiring (el token del Perú o la credencial de n8n vencen en menos de 21 días), y manual-unreadable (la rama data-manual existe pero no se pudo bajar o leer). Huella: sha1 de fuente\|etapa\|código. |
-| **Escritura y validación de la publicación** | Escribe todos los archivos de data/ en una carpeta temporal con un publicationId común, valida que sean coherentes y reemplaza public/data de una sola vez. Si la validación falla, queda la publicación anterior. | write_publication y validate_publication. También arma feed.json con sourcefeed.build sin descargar nada, con el estado de las 15 fuentes de alertas y, en cada aviso, el nivel que dio su institución, su vigencia y su tipo (severity.assess; sin nivel si la fuente no lo da), y guarda en raw/ las respuestas nuevas para data-archive (archive_raw). |
+| **Escritura y validación de la publicación** | Escribe todos los archivos de data/ en una carpeta temporal con un publicationId común, valida que sean coherentes y reemplaza public/data de una sola vez. Si la validación falla, queda la publicación anterior. | write_publication y validate_publication. También arma feed.json con sourcefeed.build sin descargar nada, con el estado de las 15 fuentes de alertas y, en cada aviso, el nivel que dio su institución, su vigencia y su tipo (severity.assess; sin nivel si la fuente no lo da), agrega el nivel y las zonas por distrito de los avisos del SENAMHI (anexo A12) y guarda en raw/ las respuestas nuevas para data-archive (archive_raw). Las páginas diarias del archivo de noticias se cuentan desde el mismo reloj del mapa de alertas (news_day): con fixtures, su día, no el de hoy. Al final arma el boletín de eventos El Niño (anexo A13); si falla, la publicación sigue sin él (boletin-exception). |
+| **Boletín de eventos El Niño** | Al final de la publicación arma, con lo que ya publica el sitio, el boletín del día: el nivel de hoy de cada departamento por peligros de El Niño, los diez más críticos, qué se viene según el ENFEN, la edición y qué cambió desde la anterior. | boletin.build: lee feed.json (avisos con nivel y zonas), dashboard.json (estado, perspectiva y probabilidades del informe técnico del ENFEN) y el escenario del CENEPRED; un aviso del SENAMHI difundido por el INDECI cuenta una vez. Compara con el boletín anterior (state, diff, fold_departments) y da a cada cambio su regla: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado y aviso-cancelado son inmediatos; lo demás va al resumen. Escribe boletin.json, boletin-correo.html, boletin.xml (Atom), boletin.png y boletin-compartir.html (boletin_img.py, sin dependencias) y dos CSV. Si no pudo leer el anterior, la serie vuelve al N° 1 (boletin-sin-anterior); si falla, la publicación sigue sin boletín (boletin-exception). |
 
 **5 · Publicación y sitio**
 
 | Caja | Qué es y qué hace | Detalle |
 |---|---|---|
-| **Archivos publicados (data/)** | Lo que se publica: dashboard.json, series y CSV, estado de las 19 fuentes, feed.json, news/, geo/, manual-needed.json, imarpe-bsobp.json, escenario-distritos.json (el escenario del CENEPRED por distrito, para «Mi zona»), run-report.json, manifest.json y data/archive/ con las copias archivadas. | Cada JSON propio (no las copias de terceros) lleva schema observatorio-enso/4, publicationId y generatedAt. data/archive/: respuesta original y PDF de cada fuente oficial (archive/sources/; cpc-godas-d20 archiva el D20 calculado por mes en JSON, con las URL de los GRIB leídos; cenepred-escenario, el ZIP del escenario del CENEPRED), cada feed bajado (archive/feeds/) y una página por día de noticias (60 días); máx. 20 MiB por copia. geo/items.json: 120 días, máx. 4000 notas. |
+| **Archivos publicados (data/)** | Lo que se publica: dashboard.json, series y CSV, estado de las 19 fuentes, feed.json, news/, geo/, manual-needed.json, imarpe-bsobp.json, escenario-distritos.json (el escenario del CENEPRED por distrito, para «Mi zona»), boletin.json con su correo, imagen, canal Atom y CSV, degraded.json, run-report.json, manifest.json y data/archive/ con las copias archivadas. | Cada JSON propio (no las copias de terceros) lleva schema observatorio-enso/4, publicationId y generatedAt. data/archive/: respuesta original y PDF de cada fuente oficial (archive/sources/; cpc-godas-d20 archiva el D20 calculado por mes en JSON, con las URL de los GRIB leídos; cenepred-escenario, el ZIP del escenario del CENEPRED), cada feed bajado (archive/feeds/) y una página por día de noticias (60 días); máx. 20 MiB por copia. geo/items.json: 120 días, máx. 4000 notas. |
 | **Despliegue y verificación** | Adapta el sitio a su dirección, lo prueba en Chromium, lo publica en GitHub Pages (por omisión) o Cloudflare Pages y comprueba que el sitio en vivo ya sirve la publicación nueva. | prepare_site.py (con Cloudflare quita los enlaces al repositorio y escribe _headers), pytest -m browser, deploy-pages o wrangler (que sube también functions/), verify_live cada 20 s hasta 10 min. El destino lo fija la variable DEPLOY_TARGET; con Cloudflare, cloudflare_pages.py crea el proyecto si falta. Solo desde main: una corrida de prueba en otra rama construye y prueba, pero no despliega. |
-| **Sitio en vivo (SITE_URL)** | La dirección pública que sirve el sitio y su carpeta data/. Por omisión es https://pillb.github.io/observatorio-enso-peru/. | Con Cloudflare: &lt;proyecto>.pages.dev o SITE_URL, más /api/geo/*, /api/docs/*, /api/ab/* y /api/uso/* y CORS abierto en /data/*. Lo leen el público, la corrida siguiente, verify_live, los dos vigilantes y las consolas. Qué destino está activo depende de una variable del repositorio que no está en el código. |
-| **Sitio web (13 vistas)** | Página estática sin compilación: Resumen, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias (con el mapa de alertas), Datos, Metodología y Asistente. Junto a cada dato enlaza la fuente en vivo y la copia archivada. | Carga primero dashboard.json; su publicationId es la referencia y no muestra archivos de otra publicación. Avisa si la publicación tiene más de 36 h o si worst es error o critical. El Asistente usa reglas fijas, no un modelo de lenguaje. Metodología muestra el diagrama simplificado y, con un botón, el completo (copias de docs/). El mapa de alertas pinta cada departamento con el nivel que dio la institución (severity.py en el pipeline; un aviso sin nivel queda «sin nivel»); el navegador solo calcula si cada aviso está vigente, es próximo o venció según su vigencia (valid). Tiene cuatro versiones (A a D) y, como el mapa de la memoria, vistas de detalle (por cuenca, por distrito con su historia) que se eligen arriba del mapa: con Cloudflare, al salir de la página se manda un aviso anónimo por experimento a /api/ab/e (contadores por día en D1, sin IP ni cookies; nada con «No rastrear» o Global Privacy Control); /api/ab/defaults da la versión que más se usa (intervalo de Wilson, 200 visitas por versión como mínimo), que se muestra a 4 de cada 5 primeras visitas, y la vista #variantes, fuera del menú, muestra los resultados. Todo el sitio tiene además dos versiones (A, clásica; B, agrupada en cinco secciones) que se eligen en la cabecera: /api/uso/e suma sesiones, vistas y segundos por pestaña y cambios de versión, con las mismas reglas de privacidad, y la consola los muestra en /admin/analitica.html (docs/analitica-uso.md). |
+| **Sitio en vivo (SITE_URL)** | La dirección pública que sirve el sitio y su carpeta data/. Por omisión es https://pillb.github.io/observatorio-enso-peru/. | Con Cloudflare: &lt;proyecto>.pages.dev o SITE_URL, más /api/geo/*, /api/docs/*, /api/boletin/*, /api/ab/* y /api/uso/* y CORS abierto en /data/*. Lo leen el público, la corrida siguiente, verify_live, los dos vigilantes y las consolas. Qué destino está activo depende de una variable del repositorio que no está en el código. |
+| **Sitio web (13 vistas)** | Página estática sin compilación: Resumen, Boletín, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias (con el mapa de alertas), Datos, Metodología y Asistente. Junto a cada dato enlaza la fuente en vivo y la copia archivada. | Carga primero dashboard.json; su publicationId es la referencia y no muestra archivos de otra publicación. Avisa si la publicación tiene más de 36 h o si worst es error o critical. El Asistente usa reglas fijas, no un modelo de lenguaje. Metodología muestra el diagrama simplificado y, con un botón, el completo (copias de docs/). El mapa de alertas pinta cada departamento con el nivel que dio la institución para hoy (severity.py y las zonas por distrito del pipeline; un aviso sin nivel queda «sin nivel» con su razón) y raya encima un nivel más alto que viene (lib/zones.js, anexo A12); el navegador solo calcula si cada aviso está vigente, es próximo o venció según su vigencia (valid) y qué día de sus zonas ya empezó en Lima. Cada vista reescribe la dirección solo mientras sigue siendo la que vio o escribió (routeOwner en lib/dom.js) y un puntero quieto no abre tooltips (pointerMoved). El Asistente da los teléfonos de emergencia (115, 116, 105, 106) y lleva las preguntas de un lugar a Mi zona. Tiene cuatro versiones (A a D) y, como el mapa de la memoria, vistas de detalle (por cuenca, por distrito con su historia) que se eligen arriba del mapa: con Cloudflare, al salir de la página se manda un aviso anónimo por experimento a /api/ab/e (contadores por día en D1, sin IP ni cookies; nada con «No rastrear» o Global Privacy Control); /api/ab/defaults da la versión que más se usa (intervalo de Wilson, 200 visitas por versión como mínimo), que se muestra a 4 de cada 5 primeras visitas, y la vista #variantes, fuera del menú, muestra los resultados. Todo el sitio tiene además dos versiones (A, clásica; B, agrupada en cinco secciones) que se eligen en la cabecera: /api/uso/e suma sesiones, vistas y segundos por pestaña y cambios de versión, con las mismas reglas de privacidad, y la consola los muestra en /admin/analitica.html (docs/analitica-uso.md). |
+| **Analítica anónima (/api/ab y /api/uso)** | Solo en Cloudflare: cuenta por día, sin IP, cookies ni identificadores, qué versión del sitio, de los mapas y del boletín se vio y se usó, y qué pestañas se abren. Decide qué versión dar por omisión. | Cinco experimentos (mapa A–D, vista de Noticias, vista de la Memoria, forma del boletín y versión del sitio). Al ocultarse la página se manda un aviso por experimento a /api/ab/e (tabla ab_exp de D1 GEO_DB); decide solo la primera visita sorteada de cada navegador (rview, ruse; intención de tratar). /api/ab/defaults da una ganadora solo con 200 primeras visitas por versión, sin desajuste de reparto (SRM, χ² p &lt; 0,0005) y con el límite inferior de Wilson al 95 % por encima de los demás; con ganadora, 4 de cada 5 primeras visitas la reciben. /api/uso/e suma sesiones, vistas y segundos por pestaña (uso_daily) y la consola los muestra en /admin/analitica.html. Nada con «No rastrear» o Global Privacy Control; tope de 20 000 sumas por día. Informe: tools.ab_report. |
 | **Público** | Personas, equipos de gestión del riesgo y usuarios de datos abiertos que abren el sitio o descargan los CSV y JSON de data/. |  |
 | **Consola de lugares (/admin/)** | Página para revisores con su API en Cloudflare (Pages Function) y una base D1, donde se confirma o corrige el lugar de cada nota. Cada cambio queda con usuario y hora. | /api/geo/*: login, corrections, audit y overrides (pública, sin usuarios ni comentarios). Base D1 GEO_DB (nunca borra correcciones) y secreto GEO_USERS con hashes PBKDF2; tools.geo_users crea un admin y revisor01 a revisor10, y el propietario carga el secreto en el panel. Solo funciona con Cloudflare; en GitHub Pages la página existe pero no tiene API. |
 | **Consola de documentos (/admin/documentos.html)** | Página de la consola donde un administrador sube el PDF de un documento que ninguna ruta automática trae (la DHN pide verificación humana). Usa la sesión y el registro de la consola de lugares. | /api/docs/status y /api/docs/upload. Solo acepta documentos de data/manual-needed.json, PDF que empiezan con %PDF- y terminan con %%EOF, hasta 20 MB y 10 por hora; por omisión solo el rol admin (DOCS_UPLOAD_ROLES). El PDF pasa en flujo a GitHub sin decodificarse (10 ms de CPU del plan gratuito). Secreto DOCS_GITHUB_TOKEN (Contents: Read and write solo en este repositorio). |
+| **Suscripción al boletín (/api/boletin/*)** | Solo en Cloudflare: quien quiere recibir el boletín por correo se suscribe en la pestaña Boletín, con doble confirmación, frecuencia y departamentos; cada correo trae su baja en un clic. | functions/_lib/boletin-subs.js con las tablas boletin_subs y boletin_limits de D1 GEO_DB: enlaces firmados con HMAC por uso (confirmar, baja, preferencias), la misma respuesta para una dirección nueva y una ya suscrita, campo trampa, tiempo mínimo de 1,5 s, 5 pedidos por conexión y 3 correos de confirmación por dirección y día (reservados con un UPDATE condicional antes de llamar al correo), pendientes borradas a los 7 días. Solo se guarda el correo, las preferencias y las fechas (Ley 29733). El correo de confirmación sale por el webhook de n8n con secreto (BOLETIN_MAIL_WEBHOOK, X-Enso-Secret) o por Resend. /api/boletin/lista da a n8n las confirmadas con un token Bearer (BOLETIN_LIST_TOKEN); /api/boletin/estado dice si está habilitada y #/boletin?diagnostico revisa los secretos sin mostrarlos. |
 | **Revisores de lugares** | Personas autorizadas que en la consola revisan las notas dudosas (p. ej. confianza menor a 0,8) y fijan, confirman o descartan su lugar. |  |
 
 **6 · Operación, vigilancia y personas**
@@ -299,12 +322,14 @@ muestra su explicación completa.
 | **Job archive** | Tras un build exitoso en main, agrega a data-archive las respuestas originales nuevas y une el histórico de noticias. Rechaza cualquier commit que borre archivos. | Baja el artefacto raw-sources (7 días). No repite fuente + sha12. merge_history.py: una nota por id, límite 90 MiB. 3 intentos de push. Corre en paralelo con el despliegue. |
 | **Actualización diaria (observatory.yml)** | El único flujo que publica el sitio: corre pruebas, prepara las copias, ejecuta el pipeline, despliega y archiva. Si algo falla antes del despliegue, sigue el sitio anterior. _23:37 y 12:17 Lima (04:37 y 17:17 UTC)._ | 23:37 Lima (cron 37 4 * * *, 04:37 UTC) y 12:17 Lima (cron 17 17 * * *, para que los avisos no lleguen a tener un día), al fusionar en main (salvo .md y docs/), a mano, por enso-refresh y a pedido del vigilante. En main, una corrida a la vez y una en espera (grupo enso-production-publication; la que está en curso no se cancela); una de prueba en otra rama va a su propio grupo (enso-test-&lt;ref>). Jobs: build 36 min (pipeline 26), deploy 15 y archive (solo en main), incidents (fuera de main solo muestra lo que haría con los issues) y keepalive, que reactiva 3 flujos programados. El paso del pipeline recibe los secretos ENSO_LLM_EXTRACT_URL y ENSO_LLM_EXTRACT_TOKEN (opcionales: el extractor de informes de n8n). |
 | **Vigilante de GitHub (watchdog.yml)** | Cada 6 horas revisa el sitio en vivo, el latido de los recolectores y el sondeo semanal. Si el sitio tiene más de 30 h, relanza la actualización diaria y abre un issue; además reactiva 3 flujos programados. _19:17, 01:17, 07:17 y 13:17 Lima._ | 19:17, 01:17, 07:17 y 13:17 Lima (cron 17 */6 * * *); la lógica está en .github/scripts/watchdog.cjs y un error en una revisión no impide las otras. Sitio: lee data/dashboard.json; con más de 30 h relanza la actualización en main, salvo que haya una corrida de main en curso o una lanzada a mano o por él en las últimas 6 h, y abre o comenta «El sitio publicado está desactualizado»; con Cloudflare exige la variable SITE_URL. Recolectores: lee heartbeat.json de data-peru y data-n8n; con más de 36 h abre «… no da señales (&lt;rama>)», lo recuerda una vez al día y lo cierra cuando el recolector vuelve a latir; una rama sin latido (404) no se revisa. Sondeo: si probe-sources.yml no terminó bien en la rama principal en 8 días, lo relanza, como mucho una vez al día y sin issue. Reactiva observatory, watchdog y probe-sources para que GitHub no los apague tras 60 días sin actividad (el job keepalive del flujo diario hace lo mismo). Al final, tools.alert_email manda el correo si sus issues cambiaron. |
-| **Herramientas de desarrollo** | Flujos que no publican: pruebas (ci.yml, n8n.yml), sondeo de feeds candidatos, escalera de extracción, captura de fixtures y capturas por dispositivo. Dejan resultados en ramas bot/ y artefactos. | probe-feeds: 170 candidatos. scrape-ladder: 50 candidatos sin feed; prueba robots.txt, GET simple, cabeceras de navegador, Chromium y Firecrawl (si hay clave, y solo tras un Chromium que no tocó rutas prohibidas); consulta robots.txt también en cada redirección y en lo que carga la página (sin pedir imágenes) y se detiene ante cualquier verificación antirobots. device-screens: 16 dispositivos. n8n.yml prueba los flujos en n8n real y corre la validación de fuentes los lunes 08:17 Lima; ese cron no lo reactiva nadie. Ningún paso del pipeline diario los llama. |
+| **Herramientas de desarrollo** | Flujos que no publican: pruebas (ci.yml, n8n.yml), sondeo de feeds candidatos, escalera de extracción, captura de fixtures y capturas por dispositivo. Dejan resultados en ramas bot/ y artefactos. | probe-feeds: 170 candidatos. scrape-ladder: 50 candidatos sin feed; prueba robots.txt, GET simple, cabeceras de navegador, Chromium y Firecrawl (si hay clave, y solo tras un Chromium que no tocó rutas prohibidas); consulta robots.txt también en cada redirección y en lo que carga la página (sin pedir imágenes) y se detiene ante cualquier verificación antirobots. device-screens: 16 dispositivos. n8n.yml prueba los flujos en n8n real y corre la validación de fuentes los lunes 08:17 Lima; ese cron no lo reactiva nadie. ci.yml corre además, en el job lint, el techo de complejidad (v(G) ≤ 10, tools.complexity) y, con las pruebas, el simulador de deriva y la prueba de estrés de los lectores (anexo A14). Ningún paso del pipeline diario los llama. |
 | **Responsable del equipo en el Perú** | Instala el kit con un token de GitHub de grano fino (solo este repositorio), corre VERIFICAR, deja el equipo encendido a la hora de recolección y renueva el token cuando vence. |  |
 | **Colega que opera n8n** | Importa los 6 flujos de n8n/dist (recolector, vigilante, validación, el extractor opcional de informes, «ENSO · Boletín de eventos El Niño por correo (Gmail)» y «ENSO · Boletín: correo de confirmación de la suscripción») en su n8n de AWS, elige las credenciales de GitHub y de Gmail y activa los programados; asignarles un Error workflow es opcional. |  |
-| **Issues de incidencias (incidente-datos)** | Al final de cada corrida de main, el job incidents convierte cada aviso, error o falla crítica de run-report.json en un issue de GitHub, uno por huella, que se cierra solo cuando el problema desaparece (un cambio de formato lo cierra una persona). | tools.sync_issues ignora info y los códigos esperados (archive-channel, carried-forward, probe-found). Mientras una incidencia sigue, actualiza el cuerpo de su issue sin comentar. Un cambio de formato (format-drift) no se cierra solo: cuando deja de aparecer se comenta una vez (marca enso-gone) y lo cierra una persona tras revisar los valores; si vuelve con el issue abierto, se comenta y esa corrida el cuerpo lleva la marca enso-again. Solo en main: en otra rama, --dry-run muestra lo que haría. Avisos de documentos: manual-download-needed y, del boletín del IMARPE, bsobp-unreadable (también en la consola de documentos), bsobp-overdue (12 días sin boletín) y bsobp-unreachable. Issues fijos, que se comentan en vez de repetirse: «La actualización diaria falló» (build, deploy o archive fallan o se cancelan en main; se cierra tras una corrida buena) y, del vigilante, «El sitio publicado está desactualizado» y «… no da señales (&lt;rama>)» por cada recolector callado. tools.alert_email (al final del job incidents en main y del vigilante) manda un correo a ALERT_EMAILS con lo nuevo, lo resuelto y lo que volvió: un comentario nuevo en un issue fijo (también el recordatorio diario de un recolector callado) o un format-drift que volvió (SMTP en secretos). |
+| **Issues de incidencias (incidente-datos)** | Al final de cada corrida de main, el job incidents convierte cada aviso, error o falla crítica de run-report.json en un issue de GitHub, uno por huella, que se cierra solo cuando el problema desaparece (un cambio de formato lo cierra una persona). | tools.sync_issues ignora info y los códigos esperados (archive-channel, carried-forward, probe-found). Mientras una incidencia sigue, actualiza el cuerpo de su issue sin comentar. Un cambio de formato (format-drift) no se cierra solo: cuando deja de aparecer se comenta una vez (marca enso-gone) y lo cierra una persona tras revisar los valores; si vuelve con el issue abierto, se comenta y esa corrida el cuerpo lleva la marca enso-again. Solo en main: en otra rama, --dry-run muestra lo que haría. Avisos de documentos: manual-download-needed y, del boletín del IMARPE, bsobp-unreadable (también en la consola de documentos), bsobp-overdue (12 días sin boletín) y bsobp-unreachable. Del mapa de alertas: alert-map-grey (lo que ve quien abre el sitio), idesep-unread e idesep-level-vocab (anexo A12). La auditoría semanal de deriva abre o comenta su propio issue (anexo A14). Issues fijos, que se comentan en vez de repetirse: «La actualización diaria falló» (build, deploy o archive fallan o se cancelan en main; se cierra tras una corrida buena) y, del vigilante, «El sitio publicado está desactualizado» y «… no da señales (&lt;rama>)» por cada recolector callado. tools.alert_email (al final del job incidents en main y del vigilante) manda un correo a ALERT_EMAILS con lo nuevo, lo resuelto y lo que volvió: un comentario nuevo en un issue fijo (también el recordatorio diario de un recolector callado) o un format-drift que volvió (SMTP en secretos). |
 | **Vigilante n8n (fuera de GitHub)** | Flujo de n8n que cada 6 horas lee data/manifest.json del sitio. Si no responde o tiene más de 30 h, la ejecución falla y avisa el Error workflow que se le asigne en n8n, aunque GitHub esté apagado. _cada 6 h._ | Flujo «ENSO · Vigilante del sitio publicado» (enso-n8n-vigilante.json). Revisa la dirección de su nodo Configuración: por omisión https://enso-peru.pages.dev/; otra se fija con N8N_SITE_URL al construir o cambiando ese campo tras importarlo. No relanza nada en GitHub. |
 | **Mantenedores y propietario** | Quienes fusionan en main, lanzan flujos a mano, eligen el destino del sitio, crean las cuentas de la consola y revisan los issues y los resultados de las ramas bot/. |  |
+| **Correo del boletín (n8n y Gmail)** | Cada hora, el flujo «ENSO · Boletín de eventos El Niño por correo (Gmail)» lee boletin.json del sitio y la lista de suscripciones y manda, a cada una, lo que pidió: primer boletín, [Aviso] al momento o [Resumen] diario o semanal. | Compara con la última edición que ese n8n mandó y junta los cambios netos de todas las nuevas (consolidate en n8n/lib/boletin.js). Falla si el boletín tiene más de 36 h (la actualización diaria no corrió) y lo ve el Error workflow. Un correo por suscriptor con su enlace de baja; bandeja de salida por id: si Gmail falla con unos, solo esos se reintentan la hora siguiente y, tras 3 revisiones, quedan en dead. Los punteros (dailyEdition, weeklyEdition, welcomed) avanzan solo con la respuesta de Gmail. Viene con send = false (simulacro). El flujo «ENSO · Boletín: correo de confirmación de la suscripción» es el webhook que el sitio llama para la doble confirmación. |
+| **Auditoría semanal de deriva (drift-audit.yml)** | Cada lunes relee, con los lectores y las firmas de bloqueo de hoy, las copias crudas de la última semana en data-archive y las compara de a pares, sin pedir nada a las fuentes. Si encuentra algo nuevo, falla y abre un issue. | python -m tools.drift_audit --days 7 (8 días con el lunes anterior): un lector cambiado que ya no lee una copia reciente, una página de verificación archivada como fuente o una serie reescrita entre dos versiones (drift.compare). Lo ya revisado está en tools/drift_audit_known.json con una nota. Salida 0 nada nuevo, 1 hallazgos, 2 no pudo auditar. Es la tercera defensa contra los cambios silenciosos de las fuentes, después de los controles de cada corrida y de las pruebas que corren antes de fusionar un cambio: el simulador de deriva (tools.drift_sim) y la prueba de estrés de los lectores (tools.estres_lectura). Anexo A14. |
 
 </details>
 
@@ -324,9 +349,12 @@ muestra su explicación completa.
 | [A6 · Noticias y alertas: lectura, filtro, histórico y lugar](#a6) | Las noticias y alertas en la corrida diaria: descarga, lectura tolerante, filtro de relevancia y peligros, histórico de solo anexar con su copia y ubicación por UBIGEO con las correcciones de la consola. | Noticias y alertas: lectura y filtro, Histórico de noticias (solo anexar), Ubicación y correcciones de lugar | Noticias, Pipeline diario |
 | [A7 · Consolas de revisión en Cloudflare](#a7) | Cuentas y sesión, correcciones de lugares guardadas en D1 y leídas por el pipeline, y la subida de PDF a la rama data-manual con su aviso de actualización. | Consola de lugares (/admin/), Consola de documentos (/admin/documentos.html), Revisores de lugares, Rama data-manual | Consola de lugares y documentos |
 | [A8 · Publicación, despliegue y archivo](#a8) | Escritura y validación de data/, pruebas en el navegador, artefactos, despliegue y verificación, y el job archive que solo agrega a data-archive. | Escritura y validación de la publicación, Archivos publicados (data/), Despliegue y verificación, Job archive, Rama data-archive | Publicación, Respaldo |
-| [A9 · El sitio en el navegador](#a9) | Dónde se aloja, cómo carga los datos y comprueba su coherencia, sus 13 vistas con la procedencia de cada valor y quién lo usa. | Sitio en vivo (SITE_URL), Sitio web (13 vistas), Público | Sitio |
+| [A9 · El sitio en el navegador](#a9) | Dónde se aloja, cómo carga los datos y comprueba su coherencia, sus 13 vistas con la procedencia de cada valor y quién lo usa. | Sitio en vivo (SITE_URL), Sitio web (13 vistas), Público, Analítica anónima (/api/ab y /api/uso) | Sitio |
 | [A10 · Vigilancia, avisos y mantenimiento](#a10) | Informe de la corrida, latido de los recolectores, issues por huella, vigilantes, correo, mantenimiento de los flujos programados y las herramientas de desarrollo. | Vigilante de GitHub (watchdog.yml), Vigilante n8n (fuera de GitHub), Issues de incidencias (incidente-datos), Herramientas de desarrollo, Mantenedores y propietario | Operación y vigilancia |
 | [A11 · Memoria de desastres: catálogo histórico, indicadores y pestaña](#a11) | Fuentes de desastres pasados, cosecha reanudable en GitHub Actions, lectura, clasificación, ubicación y enlace de registros, indicadores por área, archivos publicados y la pestaña. | Archivos de desastres pasados (66 fuentes), Cosecha del catálogo histórico (memoria-cosecha.yml), Catálogo histórico e indicadores (build_historico) | Memoria de desastres |
+| [A12 · Mapa de alertas: nivel y zonas de cada aviso](#a12) | El nivel y las zonas de los avisos: número del aviso, mapas diarios del GeoServer del SENAMHI, nivel por distrito en una grilla, boletines de corto plazo del COEN, el color de hoy con rayas de lo que viene y la vigilancia del mapa gris. | Nivel y zonas de los avisos | Pipeline diario, Sitio |
+| [A13 · Boletín de eventos El Niño: armado, suscripción y correo](#a13) | El boletín: entradas, departamentos y orden, ediciones y reglas de aviso, archivos publicados, la pestaña, la suscripción con doble confirmación en Cloudflare y el envío por n8n y Gmail. | Boletín de eventos El Niño, Suscripción al boletín (/api/boletin/*), Correo del boletín (n8n y Gmail) | Boletín por correo, Publicación |
+| [A14 · Calidad de los datos: deriva, rangos, contrastes y auditoría](#a14) | Las defensas contra los cambios silenciosos de las fuentes: páginas de verificación, huella del formato, rangos en dos niveles, comparación con lo publicado, base declarada, contraste entre fuentes, simulador de deriva, prueba de estrés, techo de complejidad y la auditoría semanal. | Auditoría semanal de deriva (drift-audit.yml) | Operación y vigilancia, Pipeline diario |
 
 <a id="a1"></a>
 
@@ -346,8 +374,8 @@ _In English: [anexos/a1-en.svg](anexos/a1-en.svg)._
 | **IGP: ICEN mensual** | Fuentes oficiales | El Índice Costero El Niño en texto, solo por http: por https no responde desde ninguna red. | ICEN.txt |
 | **NOAA: 17 productos** | Fuentes oficiales | OISST semanal y mensual, RONI, ONI, SOI, presiones de Tahití y Darwin, vientos a 850 hPa, contenido de calor, D20 de GODAS, la discusión ENSO y Niño 3.4 ERSSTv6 mensual (detrend y relativo, para contrastar con PSL) (CPC); ERSSTv6 Niño 1+2 y 3.4 (PSL). _críticos: OISST semanal, RONI y discusión ENSO._ | texto, HTML, GRIB1 |
 | **IMARPE: boletín semanal** | Fuentes oficiales | Anomalía de temperatura bajo la superficie frente a Paita y Chicama (BS-OBP), con su cita. Se lee los domingos por la API del repositorio del IMARPE. | DSpace API, PDF |
-| **13 páginas del Perú** | Fuentes oficiales | Web del SENAMHI, GeoServer IDESEP, SNIRH de la ANA, IMARPE y CENEPRED: se guardan como respaldo; de ellas solo se lee la tabla de avisos del SENAMHI. Las geobloqueadas solo las baja el Perú. |  |
-| **15 fuentes de alertas** | Alertas y noticias | COEN del INDECI, SENAMHI (Telegram y 4 capas ArcGIS), NASA FIRMS, USGS, DHN, PTWC e IGP (CENVUL), cada una en su formato. | RSS, GeoJSON, ArcGIS, CSV, HTML |
+| **13 páginas del Perú** | Fuentes oficiales | Web del SENAMHI, GeoServer IDESEP, SNIRH de la ANA, IMARPE y CENEPRED: se guardan como respaldo; de ellas solo se lee la tabla de avisos del SENAMHI, hoy un respaldo (el nivel sale del GeoServer: A12). Las geobloqueadas solo las baja el Perú. |  |
+| **15 fuentes de alertas** | Alertas y noticias | COEN del INDECI, SENAMHI (Telegram, 3 capas en su GeoServer IDESEP con GEOSINPAD de respaldo y la de incendios en GEOSINPAD), NASA FIRMS, USGS, DHN, PTWC e IGP (CENVUL), cada una en su formato. Ver [A12](#a12). | RSS, GeoJSON, ArcGIS, CSV, HTML |
 | **115 feeds de medios y del Estado** | Alertas y noticias | Estado (33, sobre todo búsquedas en gob.pe), medios nacionales (13), regionales de 19 departamentos (27), radios (37) e internacionales (5). | RSS, Atom, JSON Feed, gob.pe |
 | **Google Noticias: 64 búsquedas** | Alertas y noticias | Por departamento (25), nacionales (2), mundial (1) y de medios sin feed propio (10). Su robots.txt las prohíbe: se leen como un lector de feeds. _como mucho cada 20 h, solo desde main._ |  |
 | **robots.txt de cada servidor** | Alertas y noticias | Las reglas de cada sitio para robots, leídas según la RFC 9309: gana la regla más larga y, en un empate, Allow. | reach.py |
@@ -362,7 +390,7 @@ _In English: [anexos/a1-en.svg](anexos/a1-en.svg)._
 |---|---|---|
 | 1 | robots.txt de cada servidor → Sondeo de alcance | **robots.txt primero.** Antes de medir, el sondeo lee el robots.txt de cada servidor. Una ruta prohibida queda robots-disallowed y no se pide. |
 | 2 | ENFEN: comunicado oficial → Sondeo de alcance | **URL oficiales y espejos.** Se mide cada URL de las fuentes oficiales, también las de respaldo (réplica de la DHN, repositorio del IMARPE). _lunes 04:17 Lima._ |
-| 3 | 13 páginas del Perú → Sondeo de alcance | **páginas de archivo.** Las 13 páginas del Perú no se piden en la corrida diaria (la tabla de avisos del SENAMHI se lee de la copia del Perú), pero el sondeo sí las mide. |
+| 3 | 13 páginas del Perú → Sondeo de alcance | **páginas de archivo.** Las 13 páginas del Perú no se piden en la corrida diaria (la tabla de avisos del SENAMHI, respaldo del nivel, se lee de la copia del Perú), pero el sondeo sí las mide. |
 | 4 | 15 fuentes de alertas → Sondeo de alcance | **feeds de alertas y noticias.** Los 168 feeds se miden igual: así se sabe cuáles responden desde Actions y desde n8n. |
 | 5 | Lo medido por n8n y el Perú → reachability.json | **mediciones de n8n y del Perú.** El último intento de n8n cuenta como medición de la red n8n; una copia arrastrada cuenta como su último fallo. Del Perú, el resultado de cada URL y sus mediciones extra. |
 | 6 | Sondeo de alcance → reachability.json | **mediciones de Actions.** El sondeo escribe lo medido desde GitHub Actions, por red y punto de medición. |
@@ -410,7 +438,7 @@ _In English: [anexos/a2-en.svg](anexos/a2-en.svg)._
 | **robots.txt en vivo** | Fuentes en el Perú | Se lee antes de pedir: no se pide una ruta prohibida, y si el robots.txt no responde no se le pide nada a ese servidor. |  |
 | **Portal del ENFEN** | Fuentes en el Perú | API de WordPress y listado /comunicados/, con los PDF. Su DNS no resuelve desde EE. UU. |  |
 | **ICEN por http (IGP)** | Fuentes en el Perú | Copia propia del ICEN: si el IGP deja de responder a la nube, sigue llegando desde el Perú. Por https no responde ni desde el Perú. |  |
-| **SENAMHI, ANA, IMARPE…** | Fuentes en el Perú | Las 13 páginas de su lista fija, guardadas como respaldo; las geobloqueadas según el registro solo llegan por aquí. La tabla de avisos del SENAMHI da el nivel a sus avisos. |  |
+| **SENAMHI, ANA, IMARPE…** | Fuentes en el Perú | Las 13 páginas de su lista fija, guardadas como respaldo; las geobloqueadas según el registro solo llegan por aquí. La tabla de avisos del SENAMHI es un respaldo del nivel de sus avisos: desde el 17-12-2026 es una aplicación sin filas y el nivel sale del GeoServer (A12). Ver [A12](#a12). |  |
 | **Rama data-peru** | En GitHub | Cada subida reemplaza el contenido; el historial de git guarda las anteriores. El pipeline usa copias de hasta 7 días y avisa a las 36 h. Ver [A4](#a4). | git push, enso-relay/1 |
 | **Solo el latido** | En GitHub | Si ninguna fuente respondió, sube solo heartbeat.json («sin-fuentes») y deja intacta la última copia buena: así se distingue un equipo apagado de unas fuentes caídas. |  |
 | **Pide actualizar el sitio** | En GitHub | Tras subir una copia manda repository_dispatch enso-refresh: la actualización diaria corre enseguida en vez de esperar a las 23:37. Ver [A5](#a5). | GitHub API |
@@ -596,9 +624,9 @@ _In English: [anexos/a5-en.svg](anexos/a5-en.svg)._
 | **Informe técnico** | Fuentes oficiales | Una vez por comunicado (10 a 20 MB): ICEN temporal y probabilidades mensuales, con página y cita. Se valida con un esquema, sumas al 100 % y el ICEN del IGP; si no llega por ninguna ruta, queda pendiente en la consola. Ver [A7](#a7). | reports.py |
 | **Segunda lectura opcional** | Fuentes oficiales | Solo si el lector determinista falla y hay ENSO_LLM_EXTRACT_URL: el extractor de n8n propone, el esquema revisa y nada se publica sin revisión. Ver [A3](#a3). |  |
 | **NOAA, IGP e IMARPE** | Fuentes oficiales | Lectores por encabezados, no por posiciones: CPC y PSL en texto, la discusión ENSO en HTML, el ICEN, el D20 de GODAS (rango HTTP del GRIB) y el boletín del IMARPE (domingos). | cpc.py, godas.py, imarpe_bsobp.py |
-| **Huella del formato** | Fuentes oficiales | Cada lector devuelve una huella (cabeceras, columnas, patrón). Si cambia respecto de ayer queda format-drift; si ya no se puede leer, FormatChanged y el dato no se publica. |  |
+| **Huella del formato** | Fuentes oficiales | Cada lector devuelve una huella (cabeceras, columnas, patrón). Si cambia respecto de ayer queda format-drift; si ya no se puede leer, FormatChanged y el dato no se publica. Además: rango en dos niveles (lo imposible se descarta, lo récord se publica con aviso), comparación con la publicación anterior y contraste entre fuentes (A14). Ver [A14](#a14). |  |
 | **Datos de referencia** | Series, señales e incidencias | Categorías ICEN (Nota Técnica ENFEN 01-2024), umbrales del equipo GRD (borrador transcrito), UBIGEO y límites del IGN. | YAML, JSON |
-| **Series y estados** | Series, señales e incidencias | 23 series con último valor, antigüedad y categoría, el semanal por región Niño, los estados de ENFEN y NOAA y los eventos ICEN (+0,5 o −0,7 al menos 3 meses). | Builder, signals.py |
+| **Series y estados** | Series, señales e incidencias | 23 series con último valor, antigüedad y categoría, el semanal por región Niño, los estados de ENFEN y NOAA y los eventos ICEN (+0,5 o −0,7 al menos 3 meses). Cada serie de base fija debe promediar cero en esa base (base-mismatch). | Builder, signals.py |
 | **Señal GRD** | Series, señales e incidencias | Normal, amarillo, rojo, sin clasificar o sin dato para cada indicador: TSM costera y de cuenca, vientos, termoclina (D20 de GODAS) y SOI. |  |
 | **Vigencia de cada dato** | Series, señales e incidencias | freshness.py marca cada dato al día, atrasado o vencido según el calendario de su institución; un vencido nunca se muestra como vigente. |  |
 | **Registro de incidencias** | Series, señales e incidencias | Cada problema con severidad (info, warning, error, critical), fuente, etapa, código y huella; incluye la salud de las copias del Perú y de n8n. Ver [A10](#a10). |  |
@@ -655,7 +683,7 @@ _In English: [anexos/a6-en.svg](anexos/a6-en.svg)._
 | **Descarga de feeds** | Lectura | Cliente propio con menos espera que el de las fuentes oficiales: 2 intentos, 1 s entre pedidos al mismo servidor, 60 s por feed. Si un feed falla, usa la copia más reciente del Perú o de n8n. | httpx, Fetcher |
 | **Estado de cada feed** | Lectura | Responde o no, entradas, relevantes, fecha de la más reciente y si sigue activo (news/feeds.json). |  |
 | **Lectura tolerante** | Filtro y peligros | RSS 2.0 y 1.0, Atom, JSON Feed y listados de gob.pe: repara XML mal formado, fechas y codificaciones; tope de 5 MB por feed. | feedparse.py |
-| **Alertas sin RSS** | Filtro y peligros | Convierte USGS (GeoJSON), DHN, PTWC, CENVUL, Telegram y capas ArcGIS del SENAMHI, el COEN del INDECI y los focos de calor de FIRMS en notas con lugar y severidad. | hazardparse.py, severity.py |
+| **Alertas sin RSS** | Filtro y peligros | Convierte USGS (GeoJSON), DHN, PTWC, CENVUL, Telegram y capas del SENAMHI (GeoServer IDESEP o GEOSINPAD), el COEN del INDECI y los focos de calor de FIRMS en notas con lugar y severidad. El nivel y las zonas de los avisos del SENAMHI se completan después (A12). Ver [A12](#a12). | hazardparse.py, severity.py |
 | **Relevancia** | Filtro y peligros | Medios generales: un término del ENSO o el peligro en el titular. Medios locales, del Estado y de peligros del Perú: basta un peligro. Descarta empleo, accidentes, sismos menores de 4 y simulacros. |  |
 | **13 tipos de peligro** | Filtro y peligros | Lluvias, inundación, huaico, sequía, calor, frío, viento, oleaje, sismo, volcán, incendio, emergencia y salud, además de El Niño o La Niña. |  |
 | **Histórico publicado** | Histórico | news/items.jsonl de la publicación anterior (3 intentos). Solo con 404 en el sitio y en data-archive se trata como primera publicación. Ver [A9](#a9). |  |
@@ -765,8 +793,8 @@ _In English: [anexos/a8-en.svg](anexos/a8-en.svg)._
 
 | Paso | Dónde | Qué hace | Tecnología |
 |---|---|---|---|
-| **Escribir en una carpeta aparte** | Escritura (job build) | Todos los JSON y CSV salen con el mismo publicationId y generatedAt; lo que no se pudo renovar se conserva de la publicación anterior, con el identificador nuevo. Ver [A5](#a5). |  |
-| **Archivos de data/** | Escritura (job build) | dashboard.json, series.json y CSV, sources.json, feed.json, news/, geo/, run-report.json, data/archive/ con las copias archivadas y manifest.json con la lista y un hash del contenido. |  |
+| **Escribir en una carpeta aparte** | Escritura (job build) | Todos los JSON y CSV salen con el mismo publicationId y generatedAt; lo que no se pudo renovar se conserva de la publicación anterior, con el identificador nuevo. Las páginas diarias del archivo de noticias se cuentan desde el reloj del mapa de alertas (news_day). Ver [A5](#a5). |  |
+| **Archivos de data/** | Escritura (job build) | dashboard.json, series.json y CSV, sources.json, feed.json, boletin.json y sus derivados (A13), news/, geo/, run-report.json, data/archive/ con las copias archivadas y manifest.json con la lista y un hash del contenido. Ver [A13](#a13). |  |
 | **Validar** | Escritura (job build) | Todos los JSON comparten publicationId, las series no tienen periodos repetidos ni desordenados y dashboard.json trae lo oficial, las series y la señal GRD. |  |
 | **Reemplazo de una vez** | Escritura (job build) | public/data pasa a data.old y la carpeta nueva toma su lugar con dos rename; si algo falló antes, queda la publicación anterior intacta. |  |
 | **Respuestas originales** | Escritura (job build) | Cada respuesta descargada se guarda como fuente/fecha-sha256 y las notas del día en news/. |  |
@@ -823,19 +851,19 @@ El sitio es una página estática, sin compilación ni servidor propio: todo lo 
 
 _In English: [anexos/a9-en.svg](anexos/a9-en.svg)._
 
-<details><summary>A9 en texto: 12 pasos, 12 conexiones y 4 casos de falla</summary>
+<details><summary>A9 en texto: 12 pasos, 12 conexiones y 5 casos de falla</summary>
 
 | Paso | Dónde | Qué hace | Tecnología |
 |---|---|---|---|
 | **Sitio en vivo (SITE_URL)** | Alojamiento | Sirve index.html, assets/ y data/. Por omisión https://pillb.github.io/observatorio-enso-peru/; con DEPLOY_TARGET=cloudflare, la dirección de Cloudflare Pages. Ver [A8](#a8). | GitHub Pages, Cloudflare Pages |
 | **Publicación (data/)** | Alojamiento | dashboard.json lleva el publicationId; el resto de los archivos se piden con ese identificador para no mezclar dos publicaciones. |  |
-| **Analítica A/B del mapa** | Alojamiento | Solo en Cloudflare: /api/ab suma 1 por día, experimento (versión A a D del mapa de alertas, vista de los mapas de Noticias y de la memoria), versión y evento, y da la que más se usa. Sin IP, sin cookies ni identificador. | Pages Functions, D1 |
+| **Analítica anónima (A/B y uso)** | Alojamiento | Solo en Cloudflare: /api/ab suma 1 por día, experimento (mapa A a D, vista de Noticias y de la Memoria, forma del boletín y versión del sitio), versión y evento, y da la ganadora solo con 200 primeras visitas sorteadas por versión, sin desajuste de reparto (SRM) y con Wilson al 95 %; /api/uso cuenta sesiones, vistas y segundos por pestaña. Sin IP, sin cookies ni identificador. | Pages Functions, D1, ab.js, sitio.js |
 | **Arranque** | Carga en el navegador | Lee dashboard.json sin caché y muestra «Actualizado: … · Publicación …». Si no puede, explica que los datos están en validación y enlaza al ENFEN. | app.js, fetch |
 | **Coherencia de la publicación** | Carga en el navegador | Si un archivo trae otro publicationId lo vuelve a pedir sin caché; si sigue distinto, no lo usa y avisa con un aviso visible. |  |
 | **Accesibilidad y vigencia** | Carga en el navegador | Teclado, roles ARIA y tema claro u oscuro, probados con Playwright en Chromium, WebKit y Firefox. Cada dato muestra su periodo y se marca si está vencido. | Playwright |
-| **13 vistas** | Vistas | Resumen, Boletín, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias, Datos, Metodología y Asistente; cada una tiene un recorrido guiado que la usa delante de la persona. | app.js, tour.js, tour-pasos.js, tour-geo.js |
+| **13 vistas** | Vistas | Resumen, Boletín, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias, Datos, Metodología y Asistente; cada una tiene un recorrido guiado que la usa delante de la persona. Cada vista reescribe la dirección solo mientras sigue siendo la suya (routeOwner) y un puntero quieto no abre tooltips (pointerMoved). | app.js, tour.js, tour-pasos.js, tour-geo.js, lib/dom.js |
 | **Procedencia de cada valor** | Vistas | Junto a cada dato: la fuente en vivo y la copia archivada en data/archive/, por si la fuente cambia o cae. |  |
-| **Asistente de datos** | Vistas | No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación. | assistant.js |
+| **Asistente de datos** | Vistas | No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación. Ante una emergencia da los teléfonos 115, 116, 105 y 106; una pregunta de un lugar lleva a Mi zona. | assistant.js |
 | **Metodología y arquitectura** | Vistas | Explica los métodos y muestra estos diagramas; cada caja explica su parte y las etiquetas A1 a A11 abren su anexo. |  |
 | **Público** | Personas | Personas, equipos de gestión del riesgo y medios que consultan el estado de El Niño y sus fuentes. |  |
 | **Usuarios de datos abiertos** | Personas | Descargan los CSV y JSON de data/ o los leen desde sus programas; manifest.json lista cada archivo. |  |
@@ -851,7 +879,7 @@ _In English: [anexos/a9-en.svg](anexos/a9-en.svg)._
 | 7 | 13 vistas → Procedencia de cada valor | **cada valor.** |
 | 8 | 13 vistas → Asistente de datos | **misma publicación.** |
 | 9 | 13 vistas → Metodología y arquitectura | **diagramas.** |
-| 10 | 13 vistas → Analítica A/B del mapa | **versión del mapa y eventos.** Una sola solicitud al salir de la página; en GitHub Pages no se manda nada. |
+| 10 | 13 vistas → Analítica anónima (A/B y uso) | **versiones, eventos y pestañas.** Un aviso por experimento y un resumen de la visita al ocultarse la página; con «No rastrear» o GPC y en GitHub Pages no se manda nada. La versión por omisión vuelve por /api/ab/defaults. |
 | 11 | 13 vistas → Público | **consultan.** |
 | 12 | Publicación (data/) → Usuarios de datos abiertos | **CSV y JSON.** |
 
@@ -861,6 +889,7 @@ _In English: [anexos/a9-en.svg](anexos/a9-en.svg)._
 - **Un archivo es de otra publicación (caché a medias).** Se vuelve a pedir; si sigue distinto, esa parte queda vacía con un aviso, sin mezclar publicaciones.
 - **Un dato está vencido o se arrastró de un día anterior.** Se muestra con su periodo y una marca de vencido o conservado, y la procedencia indica de qué copia salió.
 - **La fuente oficial cambió o cayó.** La copia archivada en data/archive/ permite ver lo que se leyó.
+- **Una vista termina de cargar cuando la persona ya abrió otra pestaña.** No reescribe la dirección: solo lo hace mientras sigue siendo la que vio o escribió (routeOwner, docs/rca-carrera-direccion-memoria.md).
 
 </details>
 
@@ -882,7 +911,7 @@ _In English: [anexos/a10-en.svg](anexos/a10-en.svg)._
 | **Resultado de los jobs** | Señales | Si build, deploy o archive fallan o se cancelan, eso mismo es una señal, aunque no haya informe. |  |
 | **Sitio en vivo** | Señales | data/dashboard.json y data/manifest.json dicen qué publicación se sirve y cuándo se generó. Ver [A9](#a9). |  |
 | **Latido de los recolectores** | Señales | heartbeat.json de las ramas data-peru y data-n8n: cuándo latió cada recolector por última vez, en qué equipo y con qué resultado. Ver [A2](#a2), [A3](#a3). |  |
-| **Issues por huella (sync_issues)** | Automático en GitHub | Un issue incidente-datos por huella (fuente + etapa + código), con la huella oculta; mientras sigue, se actualiza sin comentar y se cierra solo cuando desaparece. Un format-drift no: se comenta una vez, lo cierra una persona y, si vuelve, se comenta. Solo en main. | Python, GitHub API |
+| **Issues por huella (sync_issues)** | Automático en GitHub | Un issue incidente-datos por huella (fuente + etapa + código), con la huella oculta; mientras sigue, se actualiza sin comentar y se cierra solo cuando desaparece. Un format-drift no: se comenta una vez, lo cierra una persona y, si vuelve, se comenta. Solo en main. Del mapa de alertas, alert-map-grey dice lo que ve quien abre el sitio (A12); la auditoría semanal de deriva tiene su propio issue (A14). Ver [A12](#a12), [A14](#a14). | Python, GitHub API |
 | **«La actualización diaria falló»** | Automático en GitHub | Issue que se abre o comenta cuando un job de main falla o se cancela, y se cierra tras una corrida buena. | github-script |
 | **Vigilante (watchdog.yml)** | Automático en GitHub | Cada 6 h (minuto 17) lee dashboard.json del sitio y el latido de cada recolector. Con más de 30 h relanza la actualización de main una vez cada 6 h y abre «El sitio publicado está desactualizado»; con un recolector callado más de 36 h abre «… no da señales» y lo recuerda una vez al día. | GitHub Actions, github-script, cron 17 */6 |
 | **Mantener vivos los flujos** | Automático en GitHub | GitHub apaga los flujos programados tras 60 días sin actividad: el job keepalive y el vigilante reactivan observatory, watchdog y probe-sources. | API de Actions |
@@ -892,7 +921,7 @@ _In English: [anexos/a10-en.svg](anexos/a10-en.svg)._
 | **Error workflow de n8n** | Fuera de GitHub | El flujo de error que el colega asigne en n8n (correo, chat) avisa cuando falla el vigilante o el recolector. |  |
 | **Destinatarios del correo** | Personas | Personas sin cuenta de GitHub que deben enterarse: equipos de gestión del riesgo o responsables del sitio. |  |
 | **Mantenedores y propietario** | Personas | Siguen el repositorio (los issues les llegan por GitHub), fusionan en main, lanzan flujos a mano, eligen el destino del sitio y crean las cuentas de la consola. |  |
-| **Herramientas de desarrollo** | Personas | ci.yml y n8n.yml (pruebas), probe-feeds, scrape-ladder, capture-fixtures, device-screens y recolector-kit: no publican; dejan ramas bot/ y artefactos. | GitHub Actions, pytest, node --test |
+| **Herramientas de desarrollo** | Personas | ci.yml y n8n.yml (pruebas), probe-feeds, scrape-ladder, capture-fixtures, device-screens, recolector-kit y drift-audit (A14): no publican; dejan ramas bot/ y artefactos. | GitHub Actions, pytest, node --test |
 
 | N.º | De → a | Qué viaja, cuándo y por qué |
 |---|---|---|
@@ -986,6 +1015,174 @@ _In English: [anexos/a11-en.svg](anexos/a11-en.svg)._
 
 </details>
 
+<a id="a12"></a>
+
+#### Anexo A12 · Mapa de alertas: nivel y zonas de cada aviso
+
+De dónde sale el color de cada departamento, provincia y distrito. El nivel es siempre el que dio la institución: el de los avisos meteorológicos del SENAMHI, desde el 17-12-2026, sale de su GeoServer (IDESEP), mapa por mapa y día por día; el sitio pinta el nivel de hoy y raya encima uno más alto que viene.
+
+![Anexo A12: Mapa de alertas: nivel y zonas de cada aviso](anexos/a12.svg)
+
+_In English: [anexos/a12-en.svg](anexos/a12-en.svg)._
+
+<details><summary>A12 en texto: 15 pasos, 17 conexiones y 6 casos de falla</summary>
+
+| Paso | Dónde | Qué hace | Tecnología |
+|---|---|---|---|
+| **Avisos de 7 días** | Avisos y fuentes del nivel | Los avisos del SENAMHI que llegan por su canal de Telegram y por el COEN del INDECI (boletines informativos y de corto plazo), ya leídos y ubicados, sin nivel propio: el mensaje cita el número del aviso o solo sus fechas. Ver [A6](#a6). | sourcefeed.py |
+| **GeoServer del SENAMHI (IDESEP)** | Avisos y fuentes del nivel | Capa g_aviso:view_aviso: un polígono por nivel (Nivel 1 a 4) en cada mapa diario del aviso, con su inicio y su fin y el código del fenómeno. Es la descarga «GeoJSON» de la página del aviso y responde desde fuera del Perú. _en vivo, en cada corrida._ | WFS 1.0.0, GeoJSON |
+| **Capas de quebradas, lluvias e hidrológica** | Avisos y fuentes del nivel | Primero del GeoServer del SENAMHI y, si no responde, de su copia en GEOSINPAD del INDECI (Feed.alt); el estado de la fuente guarda el error del principal (primaryError). Las quebradas dan distritos por nivel; las lluvias, polígonos. Ver [A1](#a1). | WFS, ArcGIS REST |
+| **Tabla de avisos (copia del Perú)** | Avisos y fuentes del nivel | ?p=aviso-meteorologico solo responde desde el Perú. Desde el 17-12-2026 es la aplicación observatorio.senamhi.gob.pe, sin filas en el HTML: queda como respaldo (senamhi_avisos lee sus dos formas anteriores) y avisa senamhi-avisos-unread o -stale. Ver [A2](#a2). | senamhi_avisos.py |
+| **PDF del COEN** | Avisos y fuentes del nivel | Departamentos expuestos, vigencia y, en los avisos hidrológicos, el umbral de la estación («ubicándose en el umbral amarillo»). Ver [A6](#a6). | documentos.py, pypdf |
+| **Número del aviso** | Número y mapas del aviso | Del texto («Aviso meteorológico N° 528 del SENAMHI»); si el mensaje de Telegram no lo trae, del boletín del COEN del mismo aviso (borrow_numbers); si nada lo cita, el único aviso del GeoServer, cerca de los números conocidos, con su mismo primer y último día y un fenómeno que el titular nombra (find_number). Dos candidatos o ninguno: ninguno. | FEN_WORDS |
+| **Mapas por día** | Número y mapas del aviso | Hasta 7 mapas por aviso, uno por día. Se usan solo si el primero empieza el primer día de la vigencia del aviso (el número vuelve a 1 cada año). Si un mapa posterior no responde, se descarta el aviso entero; un GeoServer caído no se vuelve a pedir en la corrida (Reader.down). | read_maps, matches |
+| **Nivel de la institución** | Número y mapas del aviso | La escala del SENAMHI (el nivel 2 es amarillo, el 4 rojo, el 1 no es aviso), leída por su forma (Nivel IV, nivel: 4). Un aviso sin nivel lleva su razón (levelStatus): reporte, sin escala, varios niveles, pendiente, no leído, sin regla. | severity.py, textnorm.py |
+| **Nivel por distrito** | Zonas por distrito | Cada distrito toma el nivel más alto que cubre al menos el 5 % de su superficie (MIN_SHARE) en una grilla de 0,02° sobre los límites del INDECI; uno más chico que una celda, el de su punto representativo. Provincia y departamento: el más alto de sus distritos. Validado: las 13 provincias del mapa 1 del aviso 528 son las que lista el SENAMHI. | district_levels, pack |
+| **Boletines de corto plazo del COEN** | Zonas por distrito | Su mapa por zonas es una imagen en el PDF: toman las zonas de la capa del SENAMHI del mismo tipo (quebradas o lluvias) y del día en que empieza su vigencia, sin un nivel único. Uno publicado dos veces sin vigencia toma la de la otra publicación. | short_term, fill_bulletin_dates |
+| **feed.json** | Publicación, mapa y vigilancia | Cada aviso con su nivel y la base que lo justifica (capa y número), detail.zones (distritos por nivel y día, con inicio y fin) y, en el grupo de alertas, zonesFrom (cuántos se leyeron y cuántos no). Ver [A8](#a8). |  |
+| **Hoy y lo que viene** | Publicación, mapa y vigilancia | El color es el nivel de los días ya empezados (día de Lima, 00:00 a 23:59); si un día siguiente o un aviso próximo trae uno más alto, rayas de ese nivel encima (naranja con rayas rojas). Un nivel que baja no se raya; un día terminado deja de pintar. | zonas.split_levels, zoneSplit |
+| **Mapa de alertas** | Publicación, mapa y vigilancia | Departamento con el nivel de hoy y rayas de lo que viene; al pasar, sus provincias y cuántos distritos de cada color; al elegirlo, los distritos. El resumen nombra solo donde el aviso llega a su nivel más alto, y debajo dice cuándo se revisaron las fuentes. Ver [A9](#a9). | alertmap.js, lib/zones.js |
+| **Boletín y Mi zona** | Publicación, mapa y vigilancia | La misma regla, con pruebas de los mismos casos en Python y en el navegador: «Naranja aquí, luego Rojo», «luego Rojo» y ↑ en el mosaico del correo. Un aviso difundido por el SENAMHI y por el INDECI sale una vez. Ver [A13](#a13). | zonas.active_levels, zona.js, boletin.js |
+| **Incidencias** | Publicación, mapa y vigilancia | idesep-unread e idesep-level-vocab; alert-level-unread, -norule, -conflict y -approx; alert-map-grey cuando la mitad o más (y al menos 4) de los avisos vigentes o próximos quedan sin nivel ni zonas, sin contar los que no tienen escala por diseño (oleaje, reportes). Ver [A10](#a10). | audit_levels, audit_grey_map |
+
+| N.º | De → a | Qué viaja, cuándo y por qué |
+|---|---|---|
+| 1 | Avisos de 7 días → Número del aviso | **número o fechas.** El texto del aviso y su vigencia; los mensajes de Telegram que empiezan «Aviso del SENAMHI» sin número traen solo fechas. |
+| 2 | GeoServer del SENAMHI (IDESEP) → Número del aviso | **candidatos cercanos.** Para un aviso sin número, se prueban los números de 15 antes a 5 después de los que citan los boletines del COEN de la corrida. |
+| 3 | GeoServer del SENAMHI (IDESEP) → Mapas por día | **mapas del aviso.** Primero sin geometría (días, niveles, fenómeno) y luego los polígonos de los niveles 2 a 4 de cada día. _en vivo, en cada corrida._ |
+| 4 | Número del aviso → Mapas por día | **aviso y año.** |
+| 5 | Mapas por día → Nivel de la institución | **niveles de cada mapa.** El nivel del aviso es el más alto de sus mapas; la base cita la capa y el número. |
+| 6 | Tabla de avisos (copia del Perú) → Nivel de la institución | **respaldo.** Si la copia del Perú trae filas, la tabla da nivel, inicio, fin y cancelación. |
+| 7 | PDF del COEN → Nivel de la institución | **umbral hidrológico.** Si el PDF y la capa hidrológica del SENAMHI dan otro umbral al mismo aviso: alert-level-conflict. |
+| 8 | Mapas por día → Nivel por distrito | **polígonos por nivel.** |
+| 9 | Capas de quebradas, lluvias e hidrológica → Boletines de corto plazo del COEN | **capa del mismo día.** |
+| 10 | Nivel de la institución → feed.json | **nivel y su base.** |
+| 11 | Nivel por distrito → feed.json | **zonas por día.** |
+| 12 | Boletines de corto plazo del COEN → feed.json | **zonas del boletín.** |
+| 13 | feed.json → Hoy y lo que viene | **al dibujar.** Se calcula al momento con la hora de quien mira, no al publicar: un aviso que empieza a medianoche cambia de rayas a color sin esperar otra corrida. |
+| 14 | Hoy y lo que viene → Mapa de alertas | **color y rayas.** |
+| 15 | Hoy y lo que viene → Boletín y Mi zona | **misma regla.** |
+| 16 | Nivel de la institución → Incidencias | **sin nivel o fuera de escala.** |
+| 17 | feed.json → Incidencias | **mapa gris.** Mira el resultado, no cada fuente: lo que ve quien abre el sitio. |
+
+**Si algo falla:**
+
+- **El GeoServer del SENAMHI no responde.** Los avisos quedan «Nivel pendiente» e idesep-unread lo dice; no se le vuelve a pedir en la corrida. Si sigue más de 48 h, alert-level-unread; si el mapa queda gris, alert-map-grey.
+- **El primer mapa no empieza el primer día de la vigencia.** Es otro aviso (número mal leído o de otro año): no se usa y el aviso queda como estaba, con la razón anotada.
+- **Un mapa posterior al primero no responde.** Se descarta el aviso entero: usar solo los días leídos podría esconder un nivel más alto.
+- **Un mapa trae un nivel fuera de «Nivel 1» a «Nivel 4».** idesep-level-vocab; esas zonas no se pintan y nunca se adivina el color.
+- **La capa principal de quebradas, lluvias o hidrológica no responde.** Se lee la copia en GEOSINPAD (Feed.alt) y el estado guarda primaryError; si las dos fallan, la fuente figura como no leída.
+- **Un mensaje de Telegram sin número da dos candidatos o ninguno.** No toma ninguno: queda pendiente sin incidencia, porque algunos son comunicados y no avisos.
+
+</details>
+
+<a id="a13"></a>
+
+#### Anexo A13 · Boletín de eventos El Niño: armado, suscripción y correo
+
+Una hoja con lo que pasa hoy por El Niño en el Perú, armada en cada publicación con lo que el sitio ya publica, y el camino que hace hasta el correo de quien se suscribió: doble confirmación en Cloudflare y envío cada hora con n8n y Gmail, solo cuando hay algo nuevo.
+
+![Anexo A13: Boletín de eventos El Niño: armado, suscripción y correo](anexos/a13.svg)
+
+_In English: [anexos/a13-en.svg](anexos/a13-en.svg)._
+
+<details><summary>A13 en texto: 13 pasos, 13 conexiones y 6 casos de falla</summary>
+
+| Paso | Dónde | Qué hace | Tecnología |
+|---|---|---|---|
+| **Lo que ya publica el sitio** | Armado | feed.json (avisos con nivel y zonas), dashboard.json (estado y perspectiva del ENFEN, probabilidades del informe técnico solo si está al día) y el escenario de riesgo del CENEPRED. Ver [A12](#a12), [A5](#a5). |  |
+| **Departamentos y orden** | Armado | Solo peligros de El Niño (lluvias, huaicos, inundaciones, oleaje, sequía, emergencia): el nivel de hoy que dio la institución, con «luego» si viene uno más alto; orden en 6 criterios; un aviso del SENAMHI difundido por el INDECI cuenta una vez. | segments, ORDER |
+| **Ediciones y reglas de aviso** | Armado | Compara con el boletín anterior: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado y aviso-cancelado son inmediatos; lo demás va al resumen; duplicado, nada. Guarda las últimas 14 ediciones y una línea por aviso (fold_departments). | diff, RULES |
+| **boletin.json** | Publicado en data/ | Segmentos por departamento, eventos, ENFEN, cambios con su regla, ediciones recientes, el correo y el texto para WhatsApp. Esquema enso-boletin/1. |  |
+| **Correo, imagen, Atom y CSV** | Publicado en data/ | boletin-correo.html (una columna de 600 px, modo oscuro, muy por debajo de los 102 KB que Gmail corta), boletin.png 1200 × 630 y boletin-compartir.html con Open Graph, boletin.xml (Atom) y dos CSV. | boletin_img.py |
+| **Pestaña Boletín** | Publicado en data/ | #/boletin: tres formas (mapa, mosaico y ficha) sorteadas (experimento boletin), una hoja A4 al imprimir y compartir por WhatsApp. No calcula nada: presenta el JSON. Ver [A9](#a9). | boletin.js |
+| **Quien se suscribe** | Suscripción | Correo, frecuencia (todo, importantes, diario o semanal) y, si quiere, departamentos; acepta el aviso de privacidad (Ley 29733). |  |
+| **/api/boletin/*** | Suscripción | Doble confirmación con enlaces firmados (HMAC por uso); la misma respuesta para una dirección nueva y una ya suscrita; campo trampa, tiempo mínimo, 5 pedidos por conexión y 3 correos de confirmación por dirección y día, reservados con un UPDATE condicional; baja en un clic. | Pages Functions, boletin-subs.js |
+| **D1: boletin_subs y boletin_limits** | Suscripción | Solo el correo, las preferencias y las fechas; las pendientes se borran a los 7 días. Misma base que la consola (GEO_DB). Ver [A7](#a7). | D1, SQLite |
+| **Correo de confirmación** | Envío | Flujo «ENSO · Boletín: correo de confirmación de la suscripción»: webhook con secreto (X-Enso-Secret); el sitio manda asunto y HTML en base64 con User-Agent propio. Alternativa: Resend. | n8n webhook, Gmail |
+| **Decidir envío** | Envío | Flujo «ENSO · Boletín de eventos El Niño por correo (Gmail)», cada hora: lee boletin.json (falla si tiene más de 36 h) y la lista; por suscripción, primer boletín, [Aviso] al momento o [Resumen] a las 07:00 (diario) o los lunes (semanal), con los cambios netos desde su último correo. Ver [A3](#a3). | n8n, lib/boletin.js |
+| **Envío por Gmail y estado** | Envío | Un correo por suscriptor con su enlace de baja; bandeja de salida por id: si Gmail falla con unos, solo esos se reintentan y, tras 3 revisiones, quedan en dead. Los punteros avanzan solo con la respuesta de Gmail. send = false es simulacro. | Gmail OAuth2 |
+| **Suscriptores y lista fija** | Envío | Reciben solo lo que pidieron y solo los cambios de sus departamentos (los del ENFEN siempre); la lista fija (to, bcc) recibe todo. |  |
+
+| N.º | De → a | Qué viaja, cuándo y por qué |
+|---|---|---|
+| 1 | Lo que ya publica el sitio → Departamentos y orden | **avisos y ENFEN.** |
+| 2 | Departamentos y orden → Ediciones y reglas de aviso | **boletín de hoy.** |
+| 3 | Ediciones y reglas de aviso → boletin.json | **edición nueva o sin cambios.** Sin cambios, la edición sigue igual («sin cambios desde …»); sin el anterior legible, serie nueva N° 1 (boletin-sin-anterior). |
+| 4 | boletin.json → Correo, imagen, Atom y CSV | **mismo contenido.** |
+| 5 | boletin.json → Pestaña Boletín | **lo presenta.** |
+| 6 | Quien se suscribe → /api/boletin/* | **pide suscribirse.** |
+| 7 | /api/boletin/* → D1: boletin_subs y boletin_limits | **fila pendiente.** |
+| 8 | /api/boletin/* → Correo de confirmación | **pide el correo.** Solo si quedó cupo para esa dirección ese día; una respuesta ambigua consume el cupo. |
+| 9 | Correo de confirmación → Suscriptores y lista fija | **enlace «Confirmar».** |
+| 10 | D1: boletin_subs y boletin_limits → Decidir envío | **confirmadas (/api/boletin/lista).** Con un token Bearer (BOLETIN_LIST_TOKEN); cada lectura borra las pendientes vencidas. _cada hora._ |
+| 11 | boletin.json → Decidir envío | **boletin.json del sitio.** _cada hora._ |
+| 12 | Decidir envío → Envío por Gmail y estado | **correos por suscripción.** |
+| 13 | Envío por Gmail y estado → Suscriptores y lista fija | **[Aviso] o [Resumen].** |
+
+**Si algo falla:**
+
+- **boletin.py falla en la corrida.** La publicación sigue sin boletín nuevo (boletin-exception); el sitio y n8n conservan el anterior.
+- **No se pudo leer el boletín anterior.** La serie vuelve al N° 1 (boletin-sin-anterior); n8n la reconoce por su fecha (editionAt) y la manda completa.
+- **El boletín publicado tiene más de 36 h.** La ejecución de n8n falla y lo ve el Error workflow: la actualización diaria no corrió.
+- **Gmail manda unos correos y falla otros.** Se anotan los que salieron; la hora siguiente solo se reintentan los que faltan, y tras 3 revisiones quedan en dead para no detener a los demás.
+- **Faltan secretos en Cloudflare.** /api/boletin/estado responde enabled: false, el formulario no aparece y la lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin mostrar valores.
+- **El sitio está en GitHub Pages.** No hay backend: el formulario no aparece y se ofrecen el canal Atom y el correo de ejemplo.
+
+</details>
+
+<a id="a14"></a>
+
+#### Anexo A14 · Calidad de los datos: deriva, rangos, contrastes y auditoría
+
+Toda fuente cambia alguna vez sin avisar. Que una lectura funcione no prueba que sea correcta: cada corrida compara, contrasta y controla rangos; antes de fusionar un cambio se corrompen a propósito las respuestas reales, y cada lunes se releen las copias de la semana con el código de hoy.
+
+![Anexo A14: Calidad de los datos: deriva, rangos, contrastes y auditoría](anexos/a14.svg)
+
+_In English: [anexos/a14-en.svg](anexos/a14-en.svg)._
+
+<details><summary>A14 en texto: 13 pasos, 11 conexiones y 5 casos de falla</summary>
+
+| Paso | Dónde | Qué hace | Tecnología |
+|---|---|---|---|
+| **Página de verificación ≠ dato** | Al leer (cada corrida) | reach.py y n8n/lib/classify.js reconocen Imunify360, Cloudflare, Sucuri, Turnstile… con firmas en paridad (reach-parity.json): un HTTP 200 con esa página es una falla, nunca se evade. Ver [A4](#a4). | reach.py, classify.js |
+| **Huella del formato** | Al leer (cada corrida) | Cada lector devuelve una huella (cabeceras, columnas, patrón): format-drift si cambia respecto de la publicación anterior, FormatChanged y nada publicado si ya no se puede leer. Ver [A5](#a5). |  |
+| **Rangos en dos niveles** | Al leer (cada corrida) | WMO-No. 488: se descarta solo lo físicamente imposible (ICEN y Niño 1+2 fuera de −8 a +12 °C); lo más allá del récord se publica con value-beyond-record. También step-beyond-record, zero-fill, un periodo 45 días adelante, un renglón cortado y el mes 13. | check_series |
+| **Contra lo ya publicado** | Al comparar (cada corrida) | drift.compare: history-point-changed (un valor viejo que cambia más de 1,0), series-hole, recent-sign-flip (un valor que vuelve como su espejo), history-rewritten y series-shrunk. | drift.py |
+| **Base declarada vs. datos** | Al comparar (cada corrida) | Toda serie de base fija debe promediar cero en esa base (base-mismatch). Así se vio que los alisios a 850 hPa de CPC estaban en 1981–2010 (y en CORe desde 2026): se llevan a 1991–2020. | base_offsets, rebase_anomalies |
+| **Contraste entre fuentes** | Al comparar (cada corrida) | Niño 3.4 de PSL frente a CPC (nino34-products-disagree), el ICEN frente a 3 meses de Niño 1+2 OISST (icen-uncorroborated), el ICEN del IGP frente al del informe del ENFEN, y el PDF del COEN frente a la capa del SENAMHI. Cada uno dice qué lado es coherente y por qué. | Builder |
+| **Simulador de deriva** | Antes de fusionar un cambio | python -m tools.drift_sim muta las respuestas archivadas (BOM, latin-1, gzip sin cabecera, página de verificación, columnas reordenadas, otro vocabulario de niveles…): cada par fuente × mutación debe terminar LOUD o BENIGN; SILENT-WRONG solo con razón en ALLOWLIST. | test_drift_sim.py |
+| **Prueba de estrés de los lectores** | Antes de fusionar un cambio | python -m tools.estres_lectura corrompe el archivo real de cada fuente de texto de 15 maneras con semilla (un valor viejo editado, una fila que falta, un año con errata, el mes 13, el menos tipográfico, una descarga cortada…): ningún CRASH, SLOW (> 5 s) ni SILENT-WRONG. | estres_lectura.py |
+| **Techo de complejidad** | Antes de fusionar un cambio | v(G) ≤ 10 por función (NIST SP 500-235); las 734 que ya lo pasaban quedan en una línea base que solo puede bajar. Job lint de ci.yml. | tools.complexity, ESLint |
+| **Auditoría semanal** | Cada semana y después | drift-audit.yml, lunes 05:43 Lima: relee con los lectores y las firmas de hoy las copias crudas de 8 días de data-archive y las compara de a pares, sin pedir nada a las fuentes. Lo revisado está en drift_audit_known.json. Salida 0, 1 o 2 (no pudo auditar). Ver [A8](#a8). | tools.drift_audit |
+| **Lo que persiste escala** | Cada semana y después | persistent.py con los umbrales de enso/data/degradacion.json (medidos de los huecos reales de cada fuente): una fuente o un feed que sigue caído, copiado o inactivo pasa a degraded-persistent. | persistent.py |
+| **Issues incidente-datos** | Cada semana y después | Los avisos de cada corrida van por sync_issues, uno por huella; la auditoría abre o comenta «[datos] La auditoría semanal de deriva encontró algo». Ver [A10](#a10). |  |
+| **Informe a las instituciones** | Cada semana y después | Los errores que son de la fuente (un informe con número repetido, una tabla con los meses corridos) van con capturas a docs/informe-fuentes-2026-12.md, para el ENFEN, el IGP, NOAA y el SENAMHI. |  |
+
+| N.º | De → a | Qué viaja, cuándo y por qué |
+|---|---|---|
+| 1 | Página de verificación ≠ dato → Huella del formato | **respuesta real.** |
+| 2 | Huella del formato → Rangos en dos niveles | **valores leídos.** |
+| 3 | Rangos en dos niveles → Contra lo ya publicado | **serie validada.** |
+| 4 | Contra lo ya publicado → Base declarada vs. datos | **serie nueva.** |
+| 5 | Base declarada vs. datos → Contraste entre fuentes | **series del día.** |
+| 6 | Contraste entre fuentes → Issues incidente-datos | **avisos de la corrida.** Por run-report.json y el job incidents, solo en main. |
+| 7 | Contraste entre fuentes → Informe a las instituciones | **error de la fuente.** |
+| 8 | Simulador de deriva → Huella del formato | **mutaciones.** Prueba que cada lector y cada firma terminan en un código, no en un valor equivocado. |
+| 9 | Prueba de estrés de los lectores → Rangos en dos niveles | **variantes corruptas.** |
+| 10 | Auditoría semanal → Issues incidente-datos | **hallazgos nuevos.** _lunes 05:43 Lima._ |
+| 11 | Lo que persiste escala → Issues incidente-datos | **escala.** |
+
+**Si algo falla:**
+
+- **La auditoría no encuentra copias de la semana.** Sale con 2 y el issue dice que no pudo correr: «no se pudo revisar» nunca se informa como «nada encontrado».
+- **Un hallazgo ya revisado vuelve a salir.** Está en drift_audit_known.json con su nota y no abre nada.
+- **El simulador o la prueba de estrés encuentra un SILENT-WRONG.** La prueba falla y el cambio no se fusiona hasta que el caso termine en un código.
+- **Un valor pasa el récord histórico.** Se publica marcado (value-beyond-record) y se coteja con otra fuente; solo lo físicamente imposible se descarta.
+- **Dos fuentes no coinciden en el mismo dato.** Se publica lo de la fuente oficial y la incidencia dice cuál es coherente con un tercer producto y por qué.
+
+</details>
+
 <!-- anexos:fin -->
 
 ### Lo esencial
@@ -1008,22 +1205,40 @@ _In English: [anexos/a11-en.svg](anexos/a11-en.svg)._
   investigar fuentes nuevas, no un paso de la corrida.
 - **Nada se publica a medias.** Si algo falla antes del despliegue sigue
   publicado el sitio anterior, y cada dato muestra su fecha real.
-- **Servidor y base de datos, solo para las consolas y los contadores del
-  mapa.** El sitio es estático. Con el sitio en Cloudflare, funciones de
-  Cloudflare Pages atienden la consola de lugares (`/api/geo/`, con la base
-  D1 `GEO_DB`), la consola de documentos (`/api/docs/`: guarda el PDF subido
-  en la rama `data-manual` con el secreto `DOCS_GITHUB_TOKEN` y pide una
-  actualización con `repository_dispatch` `enso-refresh`) y los contadores
-  anónimos de las versiones del mapa de alertas (`/api/ab/`, en la misma
-  base D1, sin IP ni cookies). En GitHub Pages no hay API: las consolas
-  quedan sin servidor y el mapa no manda nada.
+- **Servidor y base de datos, solo para las consolas, el boletín por correo
+  y los contadores anónimos.** El sitio es estático. Con el sitio en
+  Cloudflare, funciones de Cloudflare Pages atienden la consola de lugares
+  (`/api/geo/`, con la base D1 `GEO_DB`), la consola de documentos
+  (`/api/docs/`: guarda el PDF subido en la rama `data-manual` con el
+  secreto `DOCS_GITHUB_TOKEN` y pide una actualización con
+  `repository_dispatch` `enso-refresh`), la suscripción al boletín
+  (`/api/boletin/`: doble confirmación, preferencias y baja, en la misma base;
+  el correo lo manda n8n con Gmail, [anexo A13](#a13)) y los contadores
+  anónimos de las versiones de los mapas, del boletín y del sitio y del uso de
+  cada pestaña (`/api/ab/` y `/api/uso/`, en la misma base, sin IP ni
+  cookies). En GitHub Pages no hay API: las consolas quedan sin servidor, el
+  boletín no ofrece suscripción y el sitio no manda nada.
+- **El color de un aviso es el nivel que dio su institución, para hoy.** El
+  observatorio no asigna niveles: el de los avisos meteorológicos del SENAMHI
+  sale, desde el 17 de diciembre de 2026, de los mapas diarios de su GeoServer
+  (IDESEP), distrito por distrito; el sitio pinta el nivel de los días ya
+  empezados en Lima y raya encima uno más alto que viene. Un aviso sin nivel
+  dice por qué ([anexo A12](#a12), [niveles de aviso](niveles-de-aviso.md)).
+- **Una lectura que funciona no prueba que sea correcta.** Cada corrida
+  compara cada serie con la publicación anterior, controla rangos en dos
+  niveles (lo imposible se descarta, lo récord se publica con aviso),
+  comprueba la base declarada y contrasta las fuentes entre sí; antes de
+  fusionar un cambio, el simulador de deriva y la prueba de estrés corrompen a
+  propósito las respuestas reales; y cada lunes la auditoría de deriva relee
+  las copias de la semana con el código de hoy ([anexo A14](#a14)).
 
 ## Pipeline (`python/enso/`)
 
 | Módulo | Función |
 |---|---|
-| `drift.py` | Guardia de regresión entre corridas: compara cada lectura de una fuente con su publicación anterior y anota `history-rewritten` (valores antiguos reescritos; no se cierra solo), `series-shrunk`, `series-regressed` y `series-missing`. Función pura; `tools/drift_audit.py` la aplica a todas las versiones de `data-archive` ([auditoría de deriva](auditoria-deriva-fuentes.md)) |
+| `drift.py` | Guardia de regresión entre corridas: compara cada lectura de una fuente con su publicación anterior y anota `history-rewritten` (valores antiguos reescritos; no se cierra solo), `history-point-changed` (un valor antiguo que cambia más de 1,0), `series-hole` (un periodo que falta en medio), `recent-sign-flip` (un valor publicado que vuelve como su espejo), `series-shrunk`, `series-regressed` y `series-missing`; `base_offsets` comprueba que una serie de base fija promedie cero en esa base (`base-mismatch`) y `drop_future` quita los periodos de más de 45 días adelante. Función pura; `tools/drift_audit.py` la aplica a todas las versiones de `data-archive` ([auditoría de deriva](auditoria-deriva-fuentes.md)) |
 | `fetch.py` | Descarga con reintentos, plazos de tiempo (no de tamaño: el tope de 5 MB por feed lo aplica `feedparse.py` al leer y el de 20 MiB por copia, `archive.py`) y respaldo en el Internet Archive (CDX y, si se activa con `ENSO_ARCHIVE_SAVE=1`, Save Page Now, solo para una URL que su `robots.txt` permite: `Fetcher._may_save`). Antes de pedir directo una URL que el sondeo semanal no cubrió (fuera del registro, asignada a otro canal o con `robots.txt` `unknown`), lee su `robots.txt` (15 s y un reintento si falla): si no la permite, o no responde y el registro no la da por permitida, no la pide (`Fetcher._robots_skip`). El tiempo está acotado: conectar, 15 s; cada pedido, 5 min las fuentes oficiales y 1 min cada feed en total (el plazo del cliente es por lectura y un servidor que manda la respuesta de a pocos bytes no lo agota), sin reintento si se agota; cada servidor lleva la cuenta de sus fallos seguidos (un pedido sin respuesta suma uno, una respuesta que no termina a tiempo dos, una URL que solo recibió 429 o 5xx uno, y cualquier otra respuesta la pone en cero; Save Page Now lleva la suya): con 3 recibe un solo intento por URL, y con 5 ya no se le pide nada en la corrida; tras el último intento no se espera. Todas las fuentes oficiales juntas, 8 min (`OFFICIAL_BUDGET_S`), empezando por el ENFEN (listado y último comunicado), el ICEN y la ENSO Diagnostic Discussion (`OFFICIAL_FIRST`); pasado ese tiempo, las que falten siguen solo con las copias del Perú y de n8n o con su dato anterior (ya no se pide al Internet Archive). Una respuesta rota (gzip mal declarado, redirecciones sin fin) es una URL fallida más, no un error que detenga la corrida |
+| `feeds/__init__.py` | Lo común a los lectores: la huella del formato (`fingerprint`, `FormatChanged`), tablas de meses sin depender del idioma del sistema y el control de rango en dos niveles (`check_series`, WMO-No. 488): solo se descarta lo físicamente imposible (ICEN y Niño 1+2 fuera de −8 a +12 °C, `COASTAL_SST_HARD`); un valor más allá del récord se conserva con `value-beyond-record`, y también avisan `step-beyond-record` (un salto mayor que cualquiera de la serie) y `zero-fill` (ceros finales de relleno, que se quitan) |
 | `feeds/cpc.py` | Lectores de los archivos de texto de NOAA/CPC: semanal OISST, mensual por región, RONI/ONI, matrices año×mes (SOI, presiones, vientos), contenido de calor y la ENSO Diagnostic Discussion |
 | `feeds/peru.py` | Lectores del ICEN del IGP, del listado de comunicados del ENFEN (HTML y WordPress JSON) y del texto de cada comunicado (PDF) |
 | `signals.py` | Categorías ICEN 2024, eventos ICEN, categorías ONI/RONI y la señal del equipo GRD |
@@ -1033,18 +1248,18 @@ _In English: [anexos/a11-en.svg](anexos/a11-en.svg)._
 | `boletin_img.py` | La imagen del boletín para compartir (`boletin.png`, 1200 × 630: mosaico, contadores, ENFEN y qué cambió), dibujada sin dependencias, y su página con Open Graph (`boletin-compartir.html`) para la vista previa en WhatsApp, Slack o Teams ([boletin](boletin.md#imagen-para-compartir-y-vista-previa)) |
 | `reach.py` | `robots.txt` según RFC 9309 (la regla más larga gana), que leen el sondeo semanal y, antes de pedir directo lo que el sondeo no cubrió, la corrida diaria; y clases de alcance por red (Actions, n8n, Perú): `judge` sigue a `n8n/lib/classify.js` y `tests/fixtures/reach-parity.json` lo comprueba en los dos |
 | `feedparse.py` | Lector tolerante de RSS 2.0/1.0, Atom, JSON Feed y listados de gob.pe: repara XML mal formado, fechas y codificaciones |
-| `hazardparse.py` | Lectores de alertas sin RSS: GeoJSON de USGS, boletines y avisos especiales de la DHN, mensajes del PTWC, boletines del CENVUL, canal de Telegram y capas ArcGIS del SENAMHI (copia del INDECI), reportes del COEN y focos de calor de FIRMS |
+| `hazardparse.py` | Lectores de alertas sin RSS: GeoJSON de USGS, boletines y avisos especiales de la DHN, mensajes del PTWC, boletines del CENVUL, canal de Telegram y capas del SENAMHI (su GeoServer IDESEP por WFS y, de respaldo, la copia del INDECI en GEOSINPAD por ArcGIS REST: `Feed.alt` en `news.py`, con `primaryError` en el estado de la fuente), reportes del COEN y focos de calor de FIRMS |
 | `documentos.py` | Del aviso a su documento: sigue cada publicación del COEN a su PDF y lee los departamentos, provincias o distritos expuestos, la estación de los avisos hidrológicos, la vigencia y el texto; descarta el PDF de otra publicación ([mapa-alertas](mapa-alertas.md), [prueba hacia atrás](documentos-backtest.md)) |
 | `geo.py`, `limites.py`, `geopoly.py`, `geo_overrides.py` | Ubicación por distrito, provincia y departamento (UBIGEO del INEI): por el texto, por los campos de la fuente o por coordenadas (límites del IGN en `limites.py`; departamentos del INDECI en `geopoly.py` para focos de calor y polígonos), más las correcciones de la consola |
 | `lugares.py` | Más fino que el distrito: los 103 mil centros poblados del INEI, el IGN y la SDOT (`data/lugares.json.gz`) y las 231 cuencas de la ANA (`data/cuencas.json.gz`), los dos de la IDEP; busca el centro poblado que nombra un texto solo dentro de su distrito y da la cuenca de un punto o de un distrito ([georreferenciación](georreferenciacion.md#más-fino-que-el-distrito-centros-poblados-y-cuencas-pythonensolugarespy)) |
 | `aguas.py` | Un paso más fino que el distrito cuando la fuente no nombra un centro poblado: los 47 mil ríos, quebradas, lagunas, nevados y abras con nombre de la Carta Nacional 1:100 000 del IGN (`data/aguas.json.gz`, de la IDEP), por distrito; busca el que nombra un texto («desborde del río Chiguata») solo dentro de su distrito y da su punto, si su tramo es corto, o su cuenca ([georreferenciación](georreferenciacion.md#ríos-quebradas-y-lagunas-pythonensoaguaspy)) |
 | `news.py` | Feeds RSS/Atom de noticias: estado de cada feed, filtro de relevancia, agrupación de notas similares, histórico de solo anexar y CSV |
 | `news_equipo.py` | Las notas con un peligro de clima y un lugar, en el esquema del equipo de prevención (`news/eventos-noticias.csv`): una fila por nota y UBIGEO, con el tipo de peligro fino sacado del texto |
-| `sourcefeed.py` | Alertas y reportes de peligros de los últimos 7 días (con las fuentes de alertas que no respondieron) y la última novedad de cada fuente oficial, agrupada por tipo |
+| `sourcefeed.py` | Alertas y reportes de peligros de los últimos 7 días (con las fuentes de alertas que no respondieron) y la última novedad de cada fuente oficial, agrupada por tipo. Vigila los niveles: `audit_levels` (`alert-level-unread`, `-norule`, `-conflict`, `-approx`) y `audit_grey_map` (`alert-map-grey`: la mitad o más, y al menos 4, de los avisos de pronóstico vigentes o próximos sin nivel ni zonas, sin contar los que no tienen escala por diseño) |
 | `severity.py` | Nivel, vigencia y tipo de cada aviso de peligro para el mapa de alertas: el nivel es el que dio la institución en su escala (un aviso sin nivel queda «sin nivel»), nunca uno calculado; el sitio solo compara la vigencia con la hora |
 | `textnorm.py` | Forma del texto antes de leer un nivel: plegado (tildes, mayúsculas, guiones de corte del PDF), raíz de flexión del español, números romanos y en palabras, y lectura aproximada marcada de una errata; nunca traduce ni adivina (docs/niveles-de-aviso.md) |
-| `senamhi_avisos.py` | Tabla de avisos meteorológicos del SENAMHI (`?p=aviso-meteorologico`), leída de la copia de `data-peru` en sus dos formas (filas `<tr>` hasta el 28-11-2026; `AVMET_FILAS` con la escala de `AVMET_NIVELES` desde el 29-11): número, emisión, inicio, fin y nivel de cada aviso, para los que llegan por Telegram y por el COEN |
-| `senamhi_idesep.py`, `zonas.py` | Nivel y zonas de cada aviso meteorológico del SENAMHI desde su GeoServer (IDESEP, capa `g_aviso:view_aviso`, que responde fuera del Perú): el nivel más alto de sus mapas diarios y, por día, el nivel de cada distrito (el más alto que cubre al menos el 5 % de su superficie, en una grilla de 0,02°). También las zonas de los boletines de corto plazo del COEN («Varios niveles») desde la capa del SENAMHI del mismo día. El mapa, el boletín y Mi zona pintan cada departamento con el nivel más alto de sus distritos (docs/niveles-de-aviso.md) |
+| `senamhi_avisos.py` | Tabla de avisos meteorológicos del SENAMHI (`?p=aviso-meteorologico`), leída de la copia de `data-peru` en sus dos formas (filas `<tr>` hasta el 28-11-2026; `AVMET_FILAS` con la escala de `AVMET_NIVELES` del 29-11 al 16-12): número, emisión, inicio, fin y nivel de cada aviso, para los que llegan por Telegram y por el COEN. Desde el 17-12-2026 la página es la aplicación `observatorio.senamhi.gob.pe`, sin filas en el HTML (su API solo responde desde el Perú): la tabla queda como respaldo y el nivel sale de `senamhi_idesep.py` |
+| `senamhi_idesep.py`, `zonas.py` | Nivel y zonas de cada aviso meteorológico del SENAMHI desde su GeoServer (IDESEP, capa `g_aviso:view_aviso`, que responde fuera del Perú): el nivel más alto de sus mapas diarios y, por día, el nivel de cada distrito (el más alto que cubre al menos el 5 % de su superficie, en una grilla de 0,02°). También las zonas de los boletines de corto plazo del COEN («Varios niveles») desde la capa del SENAMHI del mismo día. El número de un mensaje de Telegram que no lo cita sale del boletín del COEN del mismo aviso o de sus fechas y su fenómeno (`find_number`); un mapa que no responde descarta el aviso entero. El mapa, el boletín y Mi zona pintan cada departamento con el nivel más alto de sus distritos para los días ya empezados (hora de Lima) y rayan uno más alto que viene (`split_levels`; `zoneSplit` en `public/assets/js/lib/zones.js`) ([anexo A12](#a12), docs/niveles-de-aviso.md) |
 | `partes.py` | Archivos que crecen cada día (`news/items.jsonl`, `items.csv`, `eventos-noticias.csv`) publicados en partes de hasta 10 MiB con un índice (`news/partes.json`, sha256 por parte), bajo el límite de 25 MiB por archivo de Cloudflare Pages; la publicación anterior se reúne y comprueba parte por parte, y `functions/data/news/*.js` las une en la URL de siempre |
 | `registry.py` | Registro único de fuentes (`registry/sources.json`): junta los catálogos del código con las mediciones de `registry/reachability.json` y da a cada URL su estado, sus canales (`actions`, `n8n`, `peru-server`) y lo que se sabe de su `robots.txt` (`allowed`, `disallowed` o `unknown`); ver «Canales por URL» |
 | `reports.py` | Informes en texto libre del ENFEN: el informe técnico de cada comunicado (ICEN temporal y probabilidades mensuales, con la página y la cita) y la perspectiva por región del comunicado. Si el lector fijo falla y está `ENSO_LLM_EXTRACT_URL`, pide al extractor de n8n una propuesta, que solo queda para revisión |
@@ -1163,10 +1378,14 @@ si no coinciden, muestra un aviso en lugar de mezclar datos.
 | `run-report.json` | Todas las incidencias de la corrida con severidad, etapa, código y huella |
 | `health.json` | Resumen de la corrida (ningún vigilante lo lee hoy: el de GitHub lee `dashboard.json` y el de n8n `manifest.json`) |
 | `manifest.json` | Lista de archivos, versión del pipeline, commit (`gitSha`), series y `contentHash` |
-| `feed.json` | Alertas de peligros (últimos 7 días, con el estado de cada fuente de alertas) y novedades de las fuentes oficiales agrupadas por tipo: título, fecha, valor, categoría, cambio, enlace en vivo, copia archivada y respuesta original |
+| `feed.json` | Alertas de peligros (últimos 7 días, con el estado de cada fuente de alertas) y novedades de las fuentes oficiales agrupadas por tipo: título, fecha, valor, categoría, cambio, enlace en vivo, copia archivada y respuesta original. Cada aviso lleva el nivel que dio su institución con su base (`severity`), o la razón de no tenerlo (`levelStatus`), su vigencia (`valid`) y, en `detail`, lo que dice con más precisión: zonas por distrito y día (`zones`), distritos con quebradas, estaciones, epicentros, volcanes, focos y centros poblados. El grupo de alertas dice de dónde salieron los niveles (`levelsFrom`) y las zonas (`zonesFrom`) ([anexo A12](#a12)) |
+| `boletin.json`, `boletin-correo.html`, `boletin.png`, `boletin-compartir.html`, `boletin.xml`, `csv/boletin-*.csv` | Boletín de eventos El Niño (esquema `enso-boletin/1`): nivel de hoy de cada departamento por peligros de El Niño, los diez más críticos, ENFEN, edición, cambios con su regla y las últimas 14 ediciones; su correo, la imagen para compartir con su página Open Graph, el canal Atom y dos CSV ([boletin](boletin.md), [anexo A13](#a13)) |
+| `escenario-distritos.json` | El escenario de riesgo por lluvias del CENEPRED vigente, por distrito («Mi zona» y el boletín) |
+| `degraded.json` | Desde cuándo y en cuántas corridas cada fuente o feed está degradado; lo lee la corrida siguiente para escalar lo que persiste (`persistent.py`) |
 | `news/feeds.json` | Estado de cada feed de noticias en esta corrida: responde, entradas, relevantes, fecha de la más reciente, activo |
 | `news/clusters.json` | Notas de los últimos 14 días agrupadas por similitud del titular: titular más temprano, medios, resumen y enlaces |
-| `news/items.jsonl` | Histórico de noticias de solo anexar: cada corrida agrega las notas nuevas al final y nunca reescribe las anteriores |
+| `news/items.jsonl` | Histórico de noticias de solo anexar: cada corrida agrega las notas nuevas al final y nunca reescribe las anteriores. Se publica en partes de hasta 10 MiB con su índice `news/partes.json` (sha256 por parte) y `functions/data/news/` las une en la URL de siempre |
+| `news/documentos.json` | Lo leído en el PDF de cada publicación del COEN de los últimos 21 días (lugares, vigencia, umbral de la estación o `no-coincide`), para no volver a pedirlo ([mapa-alertas](mapa-alertas.md#del-aviso-al-documento-pythonensodocumentospy)) |
 | `news/items.csv` | El mismo histórico en CSV, protegido contra fórmulas |
 | `news/eventos-noticias.csv` | Las notas con un peligro de clima y un lugar, en el esquema del equipo de prevención: una fila por nota y UBIGEO, con las 13 columnas del tablero (Date … Longitud), los metadatos del catálogo histórico y los de la nota (`NoticiaId`, `Medio`, `Relevancia`…). La fecha es la de la nota (`FechaTipo = publicacion`); sin duración, dirección ni punto fino, porque una nota no los da. Lo arma `python/enso/news_equipo.py` |
 | `geo/items.json`, `geo/ubigeo.json` | Notas recientes con su lugar (hasta 120 días y 4000 notas) y el nomenclátor de departamentos, provincias y distritos, para la consola de lugares |
@@ -1186,8 +1405,13 @@ disponible», nunca como vigente.
 - HTML, CSS y módulos ES sin dependencias ni paso de compilación.
 - Política de seguridad de contenido estricta (`script-src 'self'`), sin
   scripts en línea; las respuestas del asistente escapan todo el texto.
-- Rutas por hash: Resumen, El Niño Costero, Pacífico, Océano y atmósfera,
-  Mapa, Historia, Noticias, Datos, Metodología y Asistente.
+- Rutas por hash, 13 vistas: Resumen, Boletín, El Niño Costero, Pacífico,
+  Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona,
+  Noticias, Datos, Metodología y Asistente (más `#variantes`, fuera del menú).
+  Cada vista reescribe la dirección solo mientras sigue siendo la que vio o
+  escribió (`routeOwner` en `assets/js/lib/dom.js`, el equivalente hecho a
+  mano de `NavigateEvent.signal`; [RCA](rca-carrera-direccion-memoria.md)) y
+  un puntero quieto no abre tooltips de mapa (`pointerMoved`, por WebKit).
 - Consola de lugares (`public/admin/`): los revisores corrigen el lugar de
   una nota. En Cloudflare Pages la atiende una función
   (`functions/api/geo/`) con una base D1; en GitHub Pages no hay API y
@@ -1201,20 +1425,38 @@ disponible», nunca como vigente.
   así que la actualización empieza enseguida. Solo funciona en Cloudflare
   Pages.
 - Mapa de alertas (Noticias, `assets/js/alertmap.js`): pinta cada
-  departamento con el nivel que dio la institución (`severity.py` en el
-  pipeline; un aviso sin nivel queda «sin nivel»); el navegador solo
+  departamento con el nivel que dio la institución para hoy (`severity.py` y
+  las zonas por distrito del pipeline; un aviso sin nivel queda «sin nivel»
+  con su razón) y raya encima un nivel más alto que viene; el navegador solo
   calcula si cada aviso está vigente, es próximo o venció, comparando su
-  vigencia (`valid`) con la hora. Tiene cuatro versiones (A a D,
-  `assets/js/ab.js`): en Cloudflare, al salir de la página se manda un solo
-  aviso anónimo a `/api/ab/e` (`functions/_lib/ab.js`: contadores por día
-  en D1, sin IP ni cookies; nada con «No rastrear» o Global Privacy
-  Control). La vista `#variantes`, fuera del menú, muestra los resultados.
+  vigencia (`valid`) con la hora, y qué días de sus zonas ya empezaron en
+  Lima (`assets/js/lib/zones.js`, la misma regla que `zonas.py`; la usan
+  también el Boletín y Mi zona). El resumen nombra solo donde el aviso llega
+  a su nivel más alto ([anexo A12](#a12)). Tiene cuatro versiones (A a D,
+  `assets/js/ab.js`).
+- Analítica anónima (solo en Cloudflare): al ocultarse la página se manda un
+  aviso por experimento a `/api/ab/e` (mapa, vistas de Noticias y de la
+  Memoria, forma del boletín y versión del sitio) y un resumen de la visita a
+  `/api/uso/e` (`functions/_lib/ab.js` y `uso.js`: contadores por día en D1,
+  sin IP ni cookies; nada con «No rastrear» o Global Privacy Control).
+  `/api/ab/defaults` da la versión ganadora, si la hay
+  ([mapa-alertas](mapa-alertas.md#analítica-anónima-y-decisión),
+  [analitica-uso](analitica-uso.md)); la vista `#variantes` muestra los
+  resultados.
+- Boletín (`assets/js/boletin.js`): presenta `data/boletin.json` en tres
+  formas y ofrece la suscripción por correo cuando `/api/boletin/estado` dice
+  que está habilitada ([boletin](boletin.md)).
+- Mi zona (`assets/js/zona.js`): los avisos, el escenario del CENEPRED y la
+  memoria de un lugar; un aviso difundido por el SENAMHI y por el INDECI sale
+  una vez ([mi-zona](mi-zona.md)).
 - Español del Perú, coma decimal, tema claro y oscuro, navegación por
   teclado, enlace para saltar al contenido, tablas alternativas a cada
   gráfico y al mapa.
 - `assets/js/assistant.js` responde con reglas deterministas a partir de
   la publicación y cita la evidencia de cada respuesta; no usa un modelo
-  de lenguaje ni inventa valores.
+  de lenguaje ni inventa valores. Ante una emergencia da los teléfonos
+  (115 Defensa Civil, 116 Bomberos, 105, 106) y lleva las preguntas de un
+  lugar a Mi zona.
 - `assets/js/geo.js` contiene la costa de Natural Earth ya proyectada; se
   regenera con `scripts/geo/gen.mjs`.
 
@@ -1275,6 +1517,22 @@ disponible», nunca como vigente.
   GeoServer, con los mapas reales del 18 de diciembre de 2026 frente a la
   lista de provincias que publica el propio SENAMHI; el respaldo de las
   capas en GEOSINPAD y la vigilancia del mapa gris.
+- `test_niveles_de_aviso.py`, `test_textnorm.py`, `test_zona.py`: el nivel de
+  cada fuente por su forma y no por su grafía, las razones de «sin nivel» y
+  la regla del color de hoy con rayas de lo que viene, cruzando la medianoche
+  de Lima al segundo.
+- `test_boletin.py` (y `tests/js/boletin-subs.test.mjs`,
+  `n8n/test/boletin.test.mjs`): el boletín con la publicación real del 10 de
+  noviembre de 2026, sus reglas de aviso, el correo a cinco anchos en claro y
+  oscuro, y la suscripción (doble confirmación, tope atómico, firmas).
+- `test_drift.py`, `test_drift_sim.py`, `test_estres_lectura.py`,
+  `test_drift_audit.py`, `test_valores_record.py`: la guardia de regresión, el
+  simulador de deriva (cada par fuente × mutación termina LOUD o BENIGN), la
+  prueba de estrés de los lectores, la auditoría semanal y los valores récord
+  ([anexo A14](#a14)).
+- `test_complexity.py`: el techo de complejidad ciclomática (v(G) ≤ 10) y su
+  línea base, contra radon como oráculo independiente
+  ([complejidad](complejidad.md)).
 - `test_geopoly.py`: la ubicación por departamento frente a la que asigna
   el INPE de Brasil a los mismos focos de calor.
 - `test_browser.py`: recorridos en Chromium a 320, 390, 820 y 1366 px

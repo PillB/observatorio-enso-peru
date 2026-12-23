@@ -66,7 +66,7 @@ código:
 |---|---|---|---|
 | `/api/geo/*` | Consola de lugares (`/admin/`): correcciones de georreferencia que lee el pipeline | `corrections`, `current`, `sessions`, `attempts`, `audit` | `GEO_USERS` |
 | `/api/docs/*` | Consola de documentos (`/admin/documentos.html`): sube a `data-manual` el PDF que ninguna ruta automática trae | `uploads` | `DOCS_GITHUB_TOKEN`, `DOCS_GITHUB_REPO`, `DOCS_UPLOAD_ROLES` |
-| `/api/ab/*` | Contadores anónimos de las versiones del mapa de alertas | `ab_daily`, `ab_exp` | — |
+| `/api/ab/*` | Contadores anónimos de los cinco experimentos A/B (mapa de alertas, vista de Noticias, vista de la memoria, forma del boletín y versión del sitio; ver [mapa-alertas](mapa-alertas.md#analítica-anónima-y-decisión)) | `ab_daily`, `ab_exp` | — |
 | `/api/uso/*` | Medición anónima del uso por versión del sitio; tablero en `/admin/analitica.html` | `uso_daily` | `GEO_USERS` (para leer) |
 | `/api/boletin/*` | Suscripción al boletín por correo | `boletin_subs`, `boletin_limits` | `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET`, `RESEND_API_KEY`, `BOLETIN_FROM`, `BOLETIN_DAILY_CAP`, `SITE_URL` |
 

@@ -81,11 +81,11 @@
     "col": "sources",
     "name_es": "Alertas oficiales de peligros (15 fuentes)",
     "name_en": "Official hazard alerts (15 sources)",
-    "what_es": "Avisos del COEN del INDECI, del SENAMHI (Telegram y 4 capas en GEOSINPAD), focos de calor de NASA FIRMS, sismos del USGS, boletines de la DHN, mensajes del PTWC y alertas volcánicas del IGP (CENVUL).",
-    "what_en": "Warnings from INDECI's COEN, SENAMHI (Telegram and 4 GEOSINPAD layers), NASA FIRMS hotspots, USGS earthquakes, DHN bulletins, PTWC messages and IGP volcano alerts (CENVUL).",
-    "details_es": "Son 15 de los 168 feeds (los que tienen covers): indeci-coen, indeci-coen-boletines, senamhi-quebradas, senamhi-hidrologicos, senamhi-incendios, senamhi-lluvias, senamhi-telegram, firms-focos, usgs-sismos, dhn-tsunamis, dhn-avisos, ptwc-mensajes, ptwc-wepa40, igp-cenvul-boletines, igp-cenvul-alertas. Las piden los canales que les da el registro. El nivel de los avisos meteorológicos del SENAMHI que llegan por Telegram y por el COEN sale de su tabla de avisos, que solo responde desde el Perú (copia de data-peru de hasta 7 días). Se omiten los simulacros de la DHN y del COEN. Los PDF de boletines de la DHN tienen verificación antirobots y no se piden.",
-    "details_en": "These are 15 of the 168 feeds (the ones with covers): indeci-coen, indeci-coen-boletines, senamhi-quebradas, senamhi-hidrologicos, senamhi-incendios, senamhi-lluvias, senamhi-telegram, firms-focos, usgs-sismos, dhn-tsunamis, dhn-avisos, ptwc-mensajes, ptwc-wepa40, igp-cenvul-boletines, igp-cenvul-alertas. They are requested by the channels the registry gives them. The level of SENAMHI weather warnings arriving by Telegram and COEN comes from its warning table, which only answers from Peru (data-peru copy up to 7 days old). DHN and COEN drills are skipped. DHN bulletin PDFs sit behind an anti-bot check and are not requested.",
-    "evidence": "python/enso/news.py#FEEDS; python/enso/hazardparse.py; python/enso/senamhi_avisos.py#load; python/enso/registry.py#channels_for"
+    "what_es": "Avisos del COEN del INDECI, del SENAMHI (Telegram, su GeoServer IDESEP y 4 capas: quebradas, lluvias e hidrológica en IDESEP con GEOSINPAD de respaldo, e incendios en GEOSINPAD), focos de calor de NASA FIRMS, sismos del USGS, boletines de la DHN, mensajes del PTWC y alertas volcánicas del IGP (CENVUL).",
+    "what_en": "Warnings from INDECI's COEN, SENAMHI (Telegram, its IDESEP GeoServer and 4 layers: debris flows, rain and river warnings on IDESEP with GEOSINPAD as fallback, and wildfires on GEOSINPAD), NASA FIRMS hotspots, USGS earthquakes, DHN bulletins, PTWC messages and IGP volcano alerts (CENVUL).",
+    "details_es": "Son 15 de los 168 feeds (los que tienen covers): indeci-coen, indeci-coen-boletines, senamhi-quebradas, senamhi-hidrologicos, senamhi-incendios, senamhi-lluvias, senamhi-telegram, firms-focos, usgs-sismos, dhn-tsunamis, dhn-avisos, ptwc-mensajes, ptwc-wepa40, igp-cenvul-boletines, igp-cenvul-alertas. Las piden los canales que les da el registro. El nivel y las zonas por distrito de los avisos meteorológicos del SENAMHI que llegan por Telegram y por el COEN salen, desde el 17-12-2026, de la capa g_aviso:view_aviso del GeoServer del SENAMHI (IDESEP), que responde desde fuera del Perú (anexo A12); su tabla de avisos, que solo responde desde el Perú y pasó a ser una aplicación sin filas en el HTML, queda como respaldo leído de la copia de data-peru. Las capas de quebradas, lluvias e hidrológica se piden primero al GeoServer del SENAMHI y, si no responde, a su copia en GEOSINPAD del INDECI (Feed.alt; el estado guarda primaryError, para que la falla del principal no se calle). Se omiten los simulacros de la DHN y del COEN. Los PDF de boletines de la DHN tienen verificación antirobots y no se piden.",
+    "details_en": "These are 15 of the 168 feeds (the ones with covers): indeci-coen, indeci-coen-boletines, senamhi-quebradas, senamhi-hidrologicos, senamhi-incendios, senamhi-lluvias, senamhi-telegram, firms-focos, usgs-sismos, dhn-tsunamis, dhn-avisos, ptwc-mensajes, ptwc-wepa40, igp-cenvul-boletines, igp-cenvul-alertas. They are requested by the channels the registry gives them. The level and per-district zones of SENAMHI weather warnings arriving by Telegram and COEN come, since 17-12-2026, from the g_aviso:view_aviso layer of SENAMHI's GeoServer (IDESEP), which answers from outside Peru (annex A12); its warning table, which only answers from Peru and became an app with no rows in the HTML, stays as a fallback read from the data-peru copy. The debris-flow, rain and river layers are requested from SENAMHI's GeoServer first and, if it does not answer, from its copy on INDECI's GEOSINPAD (Feed.alt; the status keeps primaryError, so the primary's failure is not silent). DHN and COEN drills are skipped. DHN bulletin PDFs sit behind an anti-bot check and are not requested.",
+    "evidence": "python/enso/news.py#FEEDS; python/enso/hazardparse.py; python/enso/senamhi_avisos.py#load; python/enso/registry.py#channels_for; python/enso/news.py#Feed, #_read_feed; python/enso/senamhi_idesep.py#WFS"
    },
    {
     "id": "peru-archive-pages",
@@ -93,10 +93,10 @@
     "col": "sources",
     "name_es": "Páginas del Estado que guarda el Perú",
     "name_en": "Government pages kept from Peru",
-    "what_es": "Web del SENAMHI, el GeoServer IDESEP, el SNIRH de la ANA, dos páginas del IMARPE y el catálogo del CENEPRED. Se guardan como respaldo; de ellas el pipeline solo lee la tabla de avisos del SENAMHI, que da el nivel a sus avisos.",
-    "what_en": "SENAMHI's website, the IDESEP GeoServer, ANA's SNIRH, two IMARPE pages and CENEPRED's catalogue. They are kept as a backup; the pipeline only reads SENAMHI's warning table from them, which gives its warnings their level.",
-    "details_es": "13 URL de la lista fija del recolector del Perú. Las que el registro marca geobloqueadas o sospechosas (peru-server) solo las baja el Perú; las abiertas o sin medir llevan también el canal n8n y n8n las baja. Cuáles son hoy lo dice registry/sources.json. La tabla ?p=aviso-meteorologico la lee enso/senamhi_avisos.py desde data-peru (nivel, inicio y fin de cada aviso); sin ella o con una copia de más de 36 h, el pipeline anota senamhi-avisos-unread o -stale. Las demás no tienen lector y la corrida diaria no las pide; el sondeo semanal sí las mide. Lo que robots.txt prohibía se vuelve a comprobar cada noche (robots_recheck).",
-    "details_en": "13 URLs on the Peru collector's fixed list. Those the registry marks geoblocked or suspected (peru-server) only Peru fetches; open or unmeasured ones also carry the n8n channel and n8n fetches them. Which ones they are today is in registry/sources.json. The ?p=aviso-meteorologico table is read by enso/senamhi_avisos.py from data-peru (level, start and end of each warning); without it, or with a copy over 36 h old, the pipeline logs senamhi-avisos-unread or -stale. The rest have no parser and the daily run does not request them; the weekly probe does measure them. What robots.txt forbade is rechecked every night (robots_recheck).",
+    "what_es": "Web del SENAMHI, el GeoServer IDESEP, el SNIRH de la ANA, dos páginas del IMARPE y el catálogo del CENEPRED. Se guardan como respaldo; de ellas el pipeline solo lee la tabla de avisos del SENAMHI, hoy un respaldo del nivel de sus avisos (desde el 17-12-2026 el nivel sale del GeoServer: anexo A12).",
+    "what_en": "SENAMHI's website, the IDESEP GeoServer, ANA's SNIRH, two IMARPE pages and CENEPRED's catalogue. They are kept as a backup; the pipeline only reads SENAMHI's warning table from them, now a fallback for its warnings' level (since 17-12-2026 the level comes from the GeoServer: annex A12).",
+    "details_es": "13 URL de la lista fija del recolector del Perú. Las que el registro marca geobloqueadas o sospechosas (peru-server) solo las baja el Perú; las abiertas o sin medir llevan también el canal n8n y n8n las baja. Cuáles son hoy lo dice registry/sources.json. La tabla ?p=aviso-meteorologico la lee enso/senamhi_avisos.py desde data-peru (nivel, inicio y fin de cada aviso, en sus dos formas: filas <tr> hasta el 28-11-2026 y AVMET_FILAS hasta el 16-12; desde el 17-12 la página es la aplicación observatorio.senamhi.gob.pe y su API solo responde desde el Perú, así que el nivel sale del GeoServer); sin ella o con una copia de más de 36 h, el pipeline anota senamhi-avisos-unread o -stale. Las demás no tienen lector y la corrida diaria no las pide; el sondeo semanal sí las mide. Lo que robots.txt prohibía se vuelve a comprobar cada noche (robots_recheck).",
+    "details_en": "13 URLs on the Peru collector's fixed list. Those the registry marks geoblocked or suspected (peru-server) only Peru fetches; open or unmeasured ones also carry the n8n channel and n8n fetches them. Which ones they are today is in registry/sources.json. The ?p=aviso-meteorologico table is read by enso/senamhi_avisos.py from data-peru (level, start and end of each warning, in both of its forms: <tr> rows until 28-11-2026 and AVMET_FILAS until 16-12; since 17-12 the page is the observatorio.senamhi.gob.pe app and its API only answers from Peru, so the level comes from the GeoServer); without it, or with a copy over 36 h old, the pipeline logs senamhi-avisos-unread or -stale. The rest have no parser and the daily run does not request them; the weekly probe does measure them. What robots.txt forbade is rechecked every night (robots_recheck).",
     "evidence": "python/tools/peru_collector.py#SOURCES, #plan; python/enso/registry.py#_COLLECTOR_READERS, #_collector_entries, #channels_for; python/enso/senamhi_avisos.py#load, #from_relay; python/enso/sourcefeed.py#levels_table"
    },
    {
@@ -367,9 +367,9 @@
     "name_en": "Official source reading",
     "what_es": "Pasa cada respuesta a su lector, valida rangos y compara la huella del formato con la de la publicación anterior. Busca el último comunicado del ENFEN y lee su PDF. Si una fuente falla, reutiliza su último dato válido.",
     "what_en": "Hands each response to its parser, checks ranges and compares the format fingerprint with the previous publication's. It finds the latest ENFEN communiqué and reads its PDF. If a source fails, it reuses its last valid value.",
-    "details_es": "acquire, feeds/cpc.py, feeds/peru.py y enfen_latest. ENFEN, ICEN y la discusión ENSO van primero. Del PDF saca número, estado (Alerta, Vigilancia, No activo), nivel, fechas y resumen. Un dato reutilizado se marca carried con su fecha real. Códigos: format-drift, format-changed, unreachable, carried-forward, probe-found, communique-unread. Del comunicado también lee la perspectiva por región (magnitud y hasta cuándo). Con el comunicado nuevo baja una vez su informe técnico (reports.py; portal, repositorio del IMARPE, réplica de la DHN, copia del Perú o de la consola, o Internet Archive), elegido por fecha y no por número: ICEN temporal y probabilidades mensuales, validados con esquema, sumas al 100 %, saltos y el ICEN del IGP, con la página y la cita de origen; si falla, conserva el último bueno (enfen-informe). Si el lector fijo no puede con el informe o con la perspectiva y está ENSO_LLM_EXTRACT_URL, le pasa el texto al extractor de n8n, que solo deja una propuesta para revisión.",
-    "details_en": "acquire, feeds/cpc.py, feeds/peru.py and enfen_latest. ENFEN, ICEN and the ENSO discussion go first. From the PDF it takes the number, status (Alerta, Vigilancia, No activo), level, dates and summary. A reused value is flagged carried with its real date. Codes: format-drift, format-changed, unreachable, carried-forward, probe-found, communique-unread. From the communiqué it also reads the per-region outlook (magnitude and until when). With a new communiqué it downloads its technical report once (reports.py; portal, IMARPE repository, DHN mirror, Peru or console copy, or Internet Archive), chosen by date rather than number: provisional ICEN and monthly probabilities, validated with a schema, 100 % sums, jumps and IGP's ICEN, with the source page and quote; if it fails it keeps the last good one (enfen-informe). If the fixed parser cannot read the report or the outlook and ENSO_LLM_EXTRACT_URL is set, it sends the text to the n8n extractor, which only leaves a proposal for review.",
-    "evidence": "python/enso/observatory.py#acquire, #OFFICIAL_FIRST, #enfen_latest, #_enfen_latest; python/enso/feeds/__init__.py#FormatChanged, #fingerprint; python/enso/feeds/peru.py#parse_enfen_communique, #parse_enfen_listing, #parse_enfen_wp_posts, #parse_icen_txt; python/enso/feeds/cpc.py; python/enso/reports.py#acquire_informe, #communique_outlook, #llm_extract"
+    "details_es": "acquire, feeds/cpc.py, feeds/peru.py y enfen_latest. ENFEN, ICEN y la discusión ENSO van primero. Del PDF saca número, estado (Alerta, Vigilancia, No activo), nivel, fechas y resumen. Un dato reutilizado se marca carried con su fecha real. Códigos: format-drift, format-changed, unreachable, carried-forward, probe-found, communique-unread. Del comunicado también lee la perspectiva por región (magnitud y hasta cuándo). Con el comunicado nuevo baja una vez su informe técnico (reports.py; portal, repositorio del IMARPE, réplica de la DHN, copia del Perú o de la consola, o Internet Archive), elegido por fecha y no por número: ICEN temporal y probabilidades mensuales, validados con esquema, sumas al 100 %, saltos y el ICEN del IGP, con la página y la cita de origen; si falla, conserva el último bueno (enfen-informe). Si el lector fijo no puede con el informe o con la perspectiva y está ENSO_LLM_EXTRACT_URL, le pasa el texto al extractor de n8n, que solo deja una propuesta para revisión. Cada serie pasa un control de rango en dos niveles (WMO-No. 488): solo se descarta lo físicamente imposible (ICEN y Niño 1+2 fuera de −8 a +12 °C) y un valor más allá del récord histórico se publica con value-beyond-record; además step-beyond-record (un salto mayor que cualquiera de la serie), zero-fill (ceros finales de relleno), un periodo de más de 45 días adelante o un mes 13 se quitan, y drift.compare la compara con la publicación anterior (history-point-changed, series-hole, recent-sign-flip). Anexo A14.",
+    "details_en": "acquire, feeds/cpc.py, feeds/peru.py and enfen_latest. ENFEN, ICEN and the ENSO discussion go first. From the PDF it takes the number, status (Alerta, Vigilancia, No activo), level, dates and summary. A reused value is flagged carried with its real date. Codes: format-drift, format-changed, unreachable, carried-forward, probe-found, communique-unread. From the communiqué it also reads the per-region outlook (magnitude and until when). With a new communiqué it downloads its technical report once (reports.py; portal, IMARPE repository, DHN mirror, Peru or console copy, or Internet Archive), chosen by date rather than number: provisional ICEN and monthly probabilities, validated with a schema, 100 % sums, jumps and IGP's ICEN, with the source page and quote; if it fails it keeps the last good one (enfen-informe). If the fixed parser cannot read the report or the outlook and ENSO_LLM_EXTRACT_URL is set, it sends the text to the n8n extractor, which only leaves a proposal for review. Every series goes through a two-tier range check (WMO-No. 488): only the physically impossible is dropped (ICEN and Niño 1+2 outside −8 to +12 °C) and a value beyond the historical record is published with value-beyond-record; also step-beyond-record (a jump larger than any in the series), zero-fill (trailing filler zeros), a period over 45 days ahead or a month 13 are removed, and drift.compare compares it with the previous publication (history-point-changed, series-hole, recent-sign-flip). Annex A14.",
+    "evidence": "python/enso/observatory.py#acquire, #OFFICIAL_FIRST, #enfen_latest, #_enfen_latest; python/enso/feeds/__init__.py#FormatChanged, #fingerprint; python/enso/feeds/peru.py#parse_enfen_communique, #parse_enfen_listing, #parse_enfen_wp_posts, #parse_icen_txt; python/enso/feeds/cpc.py; python/enso/reports.py#acquire_informe, #communique_outlook, #llm_extract; python/enso/feeds/__init__.py#check_series, #BEYOND_RECORD, #COASTAL_SST_HARD; python/enso/drift.py#compare"
    },
    {
     "id": "builder",
@@ -379,9 +379,9 @@
     "name_en": "Series, statuses and GRD signal",
     "what_es": "Arma 23 series con último valor y antigüedad (20 con categoría), el semanal por región Niño, los estados de ENFEN y NOAA y la señal GRD: normal, amarillo, rojo, sin clasificar o sin dato.",
     "what_en": "Builds 23 series with latest value and age (20 with a category), weekly data per Niño region, the ENFEN and NOAA statuses and the GRD signal: normal, yellow, red, unclassified or no data.",
-    "details_es": "Builder y signals.py. Evento costero: ICEN sobre +0,5 o bajo −0,7 al menos 3 meses seguidos. Las categorías, los estados y la señal GRD salen de Python; el navegador solo agrega ayudas de lectura: colores por umbral o por signo (franja semanal ±0,5, escala del mapa de −2 a +4 °C, minigráficos, áreas de los gráficos y valor del viento), la dirección del viento y N/D si el dato semanal tiene más de 16 días. La termoclina usa la anomalía de D20 que el observatorio calcula con GODAS en Niño 1+2 y Niño 3.4. freshness.py da a cada dato su vigencia (al día, atrasado, vencido, sin dato) según el calendario de su institución y la agrupa por vista en dashboard.json.",
-    "details_en": "Builder and signals.py. Coastal event: ICEN above +0.5 or below −0.7 for at least 3 months in a row. Categories, statuses and the GRD signal come from Python; the browser only adds reading aids: colours by threshold or sign (weekly strip ±0.5, map scale from −2 to +4 °C, sparklines, chart areas and the wind value), the wind direction and N/D when the weekly value is over 16 days old. The thermocline uses the D20 anomaly the observatory computes from GODAS in Niño 1+2 and Niño 3.4. freshness.py gives every datum its freshness (on time, late, expired, no data) from its institution's calendar and groups it per view in dashboard.json.",
-    "evidence": "python/enso/observatory.py#Builder, #troup_soi; python/enso/signals.py#grd_signals, #icen_events, #icen_category; python/enso/freshness.py#build"
+    "details_es": "Builder y signals.py. Evento costero: ICEN sobre +0,5 o bajo −0,7 al menos 3 meses seguidos. Las categorías, los estados y la señal GRD salen de Python; el navegador solo agrega ayudas de lectura: colores por umbral o por signo (franja semanal ±0,5, escala del mapa de −2 a +4 °C, minigráficos, áreas de los gráficos y valor del viento), la dirección del viento y N/D si el dato semanal tiene más de 16 días. La termoclina usa la anomalía de D20 que el observatorio calcula con GODAS en Niño 1+2 y Niño 3.4. freshness.py da a cada dato su vigencia (al día, atrasado, vencido, sin dato) según el calendario de su institución y la agrupa por vista en dashboard.json. Antes de publicar, la verdad de lo declarado se comprueba con los datos: toda serie de base fija debe promediar cero en esa base (base-mismatch; los vientos a 850 hPa de CPC, en base 1981–2010 y calculados con CORe desde 2026, se llevan a 1991–2020), Niño 3.4 de PSL se coteja con el de CPC (nino34-products-disagree) y el último ICEN con la media de 3 meses de Niño 1+2 OISST (icen-uncorroborated).",
+    "details_en": "Builder and signals.py. Coastal event: ICEN above +0.5 or below −0.7 for at least 3 months in a row. Categories, statuses and the GRD signal come from Python; the browser only adds reading aids: colours by threshold or sign (weekly strip ±0.5, map scale from −2 to +4 °C, sparklines, chart areas and the wind value), the wind direction and N/D when the weekly value is over 16 days old. The thermocline uses the D20 anomaly the observatory computes from GODAS in Niño 1+2 and Niño 3.4. freshness.py gives every datum its freshness (on time, late, expired, no data) from its institution's calendar and groups it per view in dashboard.json. Before publishing, what is declared is checked against the data: every fixed-base series must average zero on that base (base-mismatch; CPC 850 hPa winds, on a 1981–2010 base and computed with CORe since 2026, are brought to 1991–2020), PSL Niño 3.4 is compared with CPC's (nino34-products-disagree) and the latest ICEN with the 3-month mean of Niño 1+2 OISST (icen-uncorroborated).",
+    "evidence": "python/enso/observatory.py#Builder, #troup_soi; python/enso/signals.py#grd_signals, #icen_events, #icen_category; python/enso/freshness.py#build; python/enso/observatory.py#Builder._follow_cpc, #Builder._corroborate_icen, #Builder._verify_bases; python/enso/drift.py#base_offsets"
    },
    {
     "id": "news-collect",
@@ -391,8 +391,8 @@
     "name_en": "News and alerts: reading and filtering",
     "what_es": "Lee los 168 feeds, guarda solo las notas sobre el ENSO o sobre un peligro en el Perú, las etiqueta con 13 tipos de peligro y ubica cada una en su lugar.",
     "what_en": "Reads the 168 feeds, keeps only items about ENSO or about a hazard in Peru, tags them with 13 hazard types and places each one.",
-    "details_es": "feedparse lee RSS, Atom, JSON Feed y listados de gob.pe; hazardparse convierte USGS, DHN, PTWC, CENVUL, Telegram, ArcGIS, COEN y FIRMS. Descarta empleo, accidentes, sismos menores de 4 y los simulacros de la DHN y del COEN. Feeds reader: como mucho cada 20 h. Si toda la lectura falla, se usan las alertas de la publicación anterior y las 15 fuentes figuran como no leídas, para que el silencio no parezca calma.",
-    "details_en": "feedparse reads RSS, Atom, JSON Feed and gob.pe listings; hazardparse converts USGS, DHN, PTWC, CENVUL, Telegram, ArcGIS, COEN and FIRMS. It drops job ads, accidents, quakes under 4 and DHN and COEN drills. Reader feeds: at most every 20 h. If all reading fails, the previous publication's alerts are used and the 15 sources show as unread, so silence is not taken for calm.",
+    "details_es": "feedparse lee RSS, Atom, JSON Feed y listados de gob.pe; hazardparse convierte USGS, DHN, PTWC, CENVUL, Telegram, ArcGIS, COEN y FIRMS. Descarta empleo, accidentes, sismos menores de 4 y los simulacros de la DHN y del COEN. Feeds reader: como mucho cada 20 h. Si toda la lectura falla, se usan las alertas de la publicación anterior y las 15 fuentes figuran como no leídas, para que el silencio no parezca calma. El nivel y las zonas por distrito de los avisos del SENAMHI se completan después, con su GeoServer (anexo A12).",
+    "details_en": "feedparse reads RSS, Atom, JSON Feed and gob.pe listings; hazardparse converts USGS, DHN, PTWC, CENVUL, Telegram, ArcGIS, COEN and FIRMS. It drops job ads, accidents, quakes under 4 and DHN and COEN drills. Reader feeds: at most every 20 h. If all reading fails, the previous publication's alerts are used and the 15 sources show as unread, so silence is not taken for calm. The level and per-district zones of SENAMHI's warnings are filled in afterwards, from its GeoServer (annex A12).",
     "evidence": "python/enso/observatory.py#acquire_news; python/enso/news.py#hazards, #relevance, #collect; python/enso/feedparse.py; python/enso/hazardparse.py"
    },
    {
@@ -418,6 +418,18 @@
     "details_es": "geo.py, limites.py, geopoly.py y geo_overrides.py. Confianza de 0,35 a 0,97 (1 con set o confirm); se publica desde 0,5 y va a revisión lo menor a 0,8. Acciones: set, confirm, none y foreign; gana el rev mayor. Grupos: 3 palabras en común y 60 % del titular más corto.",
     "details_en": "geo.py, limites.py, geopoly.py and geo_overrides.py. Confidence from 0.35 to 0.97 (1 with set or confirm); published from 0.5 and anything under 0.8 goes to review. Actions: set, confirm, none and foreign; the highest rev wins. Clusters: 3 words in common and 60 % of the shorter headline.",
     "evidence": "python/enso/geo.py#locate_item, #PUBLISH_MIN; python/enso/geo_overrides.py#REVIEW_BELOW, #fetch_overrides, #apply_all, #relocate; python/enso/news.py#cluster; python/enso/observatory.py#acquire_news"
+   },
+   {
+    "id": "alert-levels",
+    "group": "pipeline",
+    "col": "pipeline",
+    "name_es": "Nivel y zonas de los avisos",
+    "name_en": "Warning levels and zones",
+    "what_es": "Da a cada aviso meteorológico del SENAMHI el nivel y las zonas por distrito y día de su GeoServer (IDESEP), y a los boletines de corto plazo del COEN las zonas de la capa del mismo día. Vigila que el mapa no quede gris.",
+    "what_en": "Gives each SENAMHI weather warning the level and per-district, per-day zones from its GeoServer (IDESEP), and COEN short-term bulletins the zones of the same day's layer. Watches that the map does not go grey.",
+    "details_es": "senamhi_idesep.apply: número del aviso por su texto, por el boletín del COEN del mismo aviso o, si nada lo cita, por sus fechas y su fenómeno (find_number); hasta 7 mapas diarios de g_aviso:view_aviso, usados solo si el primero empieza el primer día de la vigencia (el número vuelve a 1 cada año); un mapa que no responde descarta el aviso entero y un GeoServer caído no se vuelve a pedir en la corrida. zonas.py: cada distrito toma el nivel más alto que cubre al menos el 5 % de su superficie en una grilla de 0,02° sobre los límites del INDECI; provincia y departamento, el más alto de sus distritos. El mapa, el boletín y Mi zona pintan el nivel de los días ya empezados (hora de Lima) y rayan uno más alto que viene (split_levels). Incidencias: idesep-unread, idesep-level-vocab, alert-level-unread, -norule, -conflict, -approx y alert-map-grey (la mitad o más, y al menos 4, de los avisos vigentes o próximos sin nivel ni zonas, sin contar los sin escala por diseño).",
+    "details_en": "senamhi_idesep.apply: the warning number from its text, from the COEN bulletin of the same warning or, if nothing cites it, from its dates and phenomenon (find_number); up to 7 daily maps from g_aviso:view_aviso, used only if the first starts on the first day of the validity (numbers restart at 1 each year); a map that does not answer discards the whole warning and a down GeoServer is not asked again in the run. zonas.py: each district takes the highest level covering at least 5 % of its area on a 0.02° grid over INDECI's boundaries; province and department, the highest of their districts. The map, the bulletin and My area paint the level of days already started (Lima time) and stripe a higher coming one (split_levels). Incidents: idesep-unread, idesep-level-vocab, alert-level-unread, -norule, -conflict, -approx and alert-map-grey (half or more, and at least 4, of the current or upcoming warnings with neither level nor zones, not counting those with no scale by design).",
+    "evidence": "python/enso/observatory.py#zone_levels, #_log_idesep, #_idesep_get; python/enso/senamhi_idesep.py#apply, #read_maps, #find_number, #borrow_numbers, #short_term, #Reader; python/enso/zonas.py#district_levels, #MIN_SHARE, #CELL, #split_levels, #active_levels; python/enso/sourcefeed.py#audit_feed_levels, #audit_grey_map, #grey_map, #BY_DESIGN"
    },
    {
     "id": "memoria-build",
@@ -451,9 +463,21 @@
     "name_en": "Publication write and validation",
     "what_es": "Escribe todos los archivos de data/ en una carpeta temporal con un publicationId común, valida que sean coherentes y reemplaza public/data de una sola vez. Si la validación falla, queda la publicación anterior.",
     "what_en": "Writes every data/ file into a temp folder with one shared publicationId, checks they are consistent and swaps public/data in one move. If validation fails, the previous publication stays.",
-    "details_es": "write_publication y validate_publication. También arma feed.json con sourcefeed.build sin descargar nada, con el estado de las 15 fuentes de alertas y, en cada aviso, el nivel que dio su institución, su vigencia y su tipo (severity.assess; sin nivel si la fuente no lo da), y guarda en raw/ las respuestas nuevas para data-archive (archive_raw).",
-    "details_en": "write_publication and validate_publication. It also builds feed.json with sourcefeed.build without downloading anything, with the status of the 15 alert sources and, on each warning, the level its agency gave, its validity and its kind (severity.assess; no level if the source gives none), and saves the new responses for data-archive in raw/ (archive_raw).",
-    "evidence": "python/enso/observatory.py#write_publication, #validate_publication, #archive_raw; python/enso/sourcefeed.py#build, #alerts; python/enso/severity.py#assess"
+    "details_es": "write_publication y validate_publication. También arma feed.json con sourcefeed.build sin descargar nada, con el estado de las 15 fuentes de alertas y, en cada aviso, el nivel que dio su institución, su vigencia y su tipo (severity.assess; sin nivel si la fuente no lo da), agrega el nivel y las zonas por distrito de los avisos del SENAMHI (anexo A12) y guarda en raw/ las respuestas nuevas para data-archive (archive_raw). Las páginas diarias del archivo de noticias se cuentan desde el mismo reloj del mapa de alertas (news_day): con fixtures, su día, no el de hoy. Al final arma el boletín de eventos El Niño (anexo A13); si falla, la publicación sigue sin él (boletin-exception).",
+    "details_en": "write_publication and validate_publication. It also builds feed.json with sourcefeed.build without downloading anything, with the status of the 15 alert sources and, on each warning, the level its agency gave, its validity and its kind (severity.assess; no level if the source gives none), adds the level and per-district zones of SENAMHI's warnings (annex A12) and saves the new responses for data-archive in raw/ (archive_raw). The daily news-archive pages are counted from the same clock as the alert map (news_day): with fixtures, their day, not today. At the end it builds the El Niño events bulletin (annex A13); if that fails, the publication goes on without it (boletin-exception).",
+    "evidence": "python/enso/observatory.py#write_publication, #validate_publication, #archive_raw; python/enso/sourcefeed.py#build, #alerts; python/enso/severity.py#assess; python/enso/archive.py#write_news_days"
+   },
+   {
+    "id": "boletin-build",
+    "group": "pipeline",
+    "col": "pipeline",
+    "name_es": "Boletín de eventos El Niño",
+    "name_en": "El Niño events bulletin",
+    "what_es": "Al final de la publicación arma, con lo que ya publica el sitio, el boletín del día: el nivel de hoy de cada departamento por peligros de El Niño, los diez más críticos, qué se viene según el ENFEN, la edición y qué cambió desde la anterior.",
+    "what_en": "At the end of the publication it builds the day's bulletin from what the site already publishes: each department's level today for El Niño hazards, the ten most critical, what is coming according to ENFEN, the edition and what changed since the last one.",
+    "details_es": "boletin.build: lee feed.json (avisos con nivel y zonas), dashboard.json (estado, perspectiva y probabilidades del informe técnico del ENFEN) y el escenario del CENEPRED; un aviso del SENAMHI difundido por el INDECI cuenta una vez. Compara con el boletín anterior (state, diff, fold_departments) y da a cada cambio su regla: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado y aviso-cancelado son inmediatos; lo demás va al resumen. Escribe boletin.json, boletin-correo.html, boletin.xml (Atom), boletin.png y boletin-compartir.html (boletin_img.py, sin dependencias) y dos CSV. Si no pudo leer el anterior, la serie vuelve al N° 1 (boletin-sin-anterior); si falla, la publicación sigue sin boletín (boletin-exception).",
+    "details_en": "boletin.build: reads feed.json (warnings with level and zones), dashboard.json (ENFEN's status, outlook and technical-report probabilities) and CENEPRED's scenario; a SENAMHI warning also spread by INDECI counts once. It compares with the previous bulletin (state, diff, fold_departments) and gives each change its rule: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado and aviso-cancelado are immediate; the rest go to the digest. It writes boletin.json, boletin-correo.html, boletin.xml (Atom), boletin.png and boletin-compartir.html (boletin_img.py, no dependencies) and two CSVs. If it could not read the previous one, the series restarts at N° 1 (boletin-sin-anterior); if it fails, the publication goes on without a bulletin (boletin-exception).",
+    "evidence": "python/enso/boletin.py#build, #segments, #diff, #state, #fold_departments, #email_html, #atom_feed, #RULES; python/enso/boletin_img.py#share_png, #share_page; python/enso/observatory.py#write_publication"
    },
    {
     "id": "publication-data",
@@ -461,8 +485,8 @@
     "col": "site",
     "name_es": "Archivos publicados (data/)",
     "name_en": "Published files (data/)",
-    "what_es": "Lo que se publica: dashboard.json, series y CSV, estado de las 19 fuentes, feed.json, news/, geo/, manual-needed.json, imarpe-bsobp.json, escenario-distritos.json (el escenario del CENEPRED por distrito, para «Mi zona»), run-report.json, manifest.json y data/archive/ con las copias archivadas.",
-    "what_en": "What gets published: dashboard.json, series and CSVs, the status of the 19 sources, feed.json, news/, geo/, manual-needed.json, imarpe-bsobp.json, escenario-distritos.json (CENEPRED's scenario by district, for «Mi zona»), run-report.json, manifest.json and data/archive/ with the archived copies.",
+    "what_es": "Lo que se publica: dashboard.json, series y CSV, estado de las 19 fuentes, feed.json, news/, geo/, manual-needed.json, imarpe-bsobp.json, escenario-distritos.json (el escenario del CENEPRED por distrito, para «Mi zona»), boletin.json con su correo, imagen, canal Atom y CSV, degraded.json, run-report.json, manifest.json y data/archive/ con las copias archivadas.",
+    "what_en": "What gets published: dashboard.json, series and CSVs, the status of the 19 sources, feed.json, news/, geo/, manual-needed.json, imarpe-bsobp.json, escenario-distritos.json (CENEPRED's scenario by district, for «Mi zona»), boletin.json with its email, image, Atom feed and CSVs, degraded.json, run-report.json, manifest.json and data/archive/ with the archived copies.",
     "details_es": "Cada JSON propio (no las copias de terceros) lleva schema observatorio-enso/4, publicationId y generatedAt. data/archive/: respuesta original y PDF de cada fuente oficial (archive/sources/; cpc-godas-d20 archiva el D20 calculado por mes en JSON, con las URL de los GRIB leídos; cenepred-escenario, el ZIP del escenario del CENEPRED), cada feed bajado (archive/feeds/) y una página por día de noticias (60 días); máx. 20 MiB por copia. geo/items.json: 120 días, máx. 4000 notas.",
     "details_en": "Every own JSON (not the third-party copies) carries schema observatorio-enso/4, publicationId and generatedAt. data/archive/: original response and PDF of each official source (archive/sources/; cpc-godas-d20 archives the computed monthly D20 as JSON, with the URLs of the GRIB files read), each downloaded feed (archive/feeds/) and one page per news day (60 days); max 20 MiB per copy. geo/items.json: 120 days, max 4000 items.",
     "evidence": "python/enso/observatory.py#write_publication; python/enso/archive.py#Writer, #write_sources, #write_feeds, #write_news_days, #MAX_BYTES; python/enso/geo_overrides.py#console_items, #console_gazetteer; python/enso/manual.py#ManualNeeds, #dump"
@@ -487,9 +511,9 @@
     "name_en": "Live site (SITE_URL)",
     "what_es": "La dirección pública que sirve el sitio y su carpeta data/. Por omisión es https://pillb.github.io/observatorio-enso-peru/.",
     "what_en": "The public address that serves the site and its data/ folder. By default it is https://pillb.github.io/observatorio-enso-peru/.",
-    "details_es": "Con Cloudflare: <proyecto>.pages.dev o SITE_URL, más /api/geo/*, /api/docs/*, /api/ab/* y /api/uso/* y CORS abierto en /data/*. Lo leen el público, la corrida siguiente, verify_live, los dos vigilantes y las consolas. Qué destino está activo depende de una variable del repositorio que no está en el código.",
-    "details_en": "With Cloudflare: <project>.pages.dev or SITE_URL, plus /api/geo/*, /api/docs/*, /api/ab/* and /api/uso/* and open CORS on /data/*. Read by the public, the next run, verify_live, both watchdogs and the consoles. Which target is active depends on a repository variable that is not in the code.",
-    "evidence": ".github/workflows/observatory.yml:43-46, 70-96; python/tools/prepare_site.py#HEADERS; functions/api/geo/[[path]].js; functions/api/docs/[[path]].js; functions/api/ab/[[path]].js; functions/api/uso/[[path]].js"
+    "details_es": "Con Cloudflare: <proyecto>.pages.dev o SITE_URL, más /api/geo/*, /api/docs/*, /api/boletin/*, /api/ab/* y /api/uso/* y CORS abierto en /data/*. Lo leen el público, la corrida siguiente, verify_live, los dos vigilantes y las consolas. Qué destino está activo depende de una variable del repositorio que no está en el código.",
+    "details_en": "With Cloudflare: <project>.pages.dev or SITE_URL, plus /api/geo/*, /api/docs/*, /api/boletin/*, /api/ab/* and /api/uso/* and open CORS on /data/*. Read by the public, the next run, verify_live, both watchdogs and the consoles. Which target is active depends on a repository variable that is not in the code.",
+    "evidence": ".github/workflows/observatory.yml:43-46, 70-96; python/tools/prepare_site.py#HEADERS; functions/api/geo/[[path]].js; functions/api/docs/[[path]].js; functions/api/ab/[[path]].js; functions/api/uso/[[path]].js; functions/api/boletin/[[path]].js"
    },
    {
     "id": "site-app",
@@ -497,11 +521,23 @@
     "col": "site",
     "name_es": "Sitio web (13 vistas)",
     "name_en": "Website (13 views)",
-    "what_es": "Página estática sin compilación: Resumen, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias (con el mapa de alertas), Datos, Metodología y Asistente. Junto a cada dato enlaza la fuente en vivo y la copia archivada.",
-    "what_en": "Static page with no build step: Summary, Coastal El Niño, Pacific, Ocean and atmosphere, Map, History, Disaster memory, My area, News (with the alert map), Data, Methodology and Assistant. Next to each value it links the live source and the archived copy.",
-    "details_es": "Carga primero dashboard.json; su publicationId es la referencia y no muestra archivos de otra publicación. Avisa si la publicación tiene más de 36 h o si worst es error o critical. El Asistente usa reglas fijas, no un modelo de lenguaje. Metodología muestra el diagrama simplificado y, con un botón, el completo (copias de docs/). El mapa de alertas pinta cada departamento con el nivel que dio la institución (severity.py en el pipeline; un aviso sin nivel queda «sin nivel»); el navegador solo calcula si cada aviso está vigente, es próximo o venció según su vigencia (valid). Tiene cuatro versiones (A a D) y, como el mapa de la memoria, vistas de detalle (por cuenca, por distrito con su historia) que se eligen arriba del mapa: con Cloudflare, al salir de la página se manda un aviso anónimo por experimento a /api/ab/e (contadores por día en D1, sin IP ni cookies; nada con «No rastrear» o Global Privacy Control); /api/ab/defaults da la versión que más se usa (intervalo de Wilson, 200 visitas por versión como mínimo), que se muestra a 4 de cada 5 primeras visitas, y la vista #variantes, fuera del menú, muestra los resultados. Todo el sitio tiene además dos versiones (A, clásica; B, agrupada en cinco secciones) que se eligen en la cabecera: /api/uso/e suma sesiones, vistas y segundos por pestaña y cambios de versión, con las mismas reglas de privacidad, y la consola los muestra en /admin/analitica.html (docs/analitica-uso.md).",
-    "details_en": "Loads dashboard.json first; its publicationId is the reference and files from another publication are not shown. Warns if the publication is over 36 h old or worst is error or critical. The Assistant uses fixed rules, not a language model. Methodology shows the simplified diagram and, with a button, the full one (copies from docs/). The alert map colours each department with the level its agency gave (severity.py in the pipeline; a warning with no level shows «sin nivel»); the browser only works out whether each warning is current, upcoming or expired from its validity (valid). It has four versions (A to D) and, like the disaster memory map, detail views (by watershed, by district with its history) chosen above the map: with Cloudflare, leaving the page sends one anonymous beacon per experiment to /api/ab/e (daily counters in D1, no IP or cookies; nothing with Do Not Track or Global Privacy Control); /api/ab/defaults gives the most used version (Wilson interval, at least 200 visits per version), shown to 4 in 5 first visits, and the #variantes view, not in the menu, shows the results. The whole site also has two versions (A, classic; B, grouped into five sections) chosen in the header: /api/uso/e adds up sessions, views and seconds per tab and version changes, under the same privacy rules, and the console shows them at /admin/analitica.html (docs/analitica-uso.md).",
-    "evidence": "public/assets/js/app.js:1-48, 236-239, 911-1046, 1053, 1076-1085, 1111-1127; public/assets/js/alertmap.js; public/assets/js/ab.js; public/assets/js/historico-detalle.js; public/assets/js/assistant.js:1-4; public/index.html; python/enso/severity.py#assess; functions/api/ab/[[path]].js; functions/_lib/ab.js; public/assets/js/sitio.js; functions/_lib/uso.js; public/admin/analitica.js"
+    "what_es": "Página estática sin compilación: Resumen, Boletín, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias (con el mapa de alertas), Datos, Metodología y Asistente. Junto a cada dato enlaza la fuente en vivo y la copia archivada.",
+    "what_en": "Static page with no build step: Summary, Bulletin, Coastal El Niño, Pacific, Ocean and atmosphere, Map, History, Disaster memory, My area, News (with the alert map), Data, Methodology and Assistant. Next to each value it links the live source and the archived copy.",
+    "details_es": "Carga primero dashboard.json; su publicationId es la referencia y no muestra archivos de otra publicación. Avisa si la publicación tiene más de 36 h o si worst es error o critical. El Asistente usa reglas fijas, no un modelo de lenguaje. Metodología muestra el diagrama simplificado y, con un botón, el completo (copias de docs/). El mapa de alertas pinta cada departamento con el nivel que dio la institución para hoy (severity.py y las zonas por distrito del pipeline; un aviso sin nivel queda «sin nivel» con su razón) y raya encima un nivel más alto que viene (lib/zones.js, anexo A12); el navegador solo calcula si cada aviso está vigente, es próximo o venció según su vigencia (valid) y qué día de sus zonas ya empezó en Lima. Cada vista reescribe la dirección solo mientras sigue siendo la que vio o escribió (routeOwner en lib/dom.js) y un puntero quieto no abre tooltips (pointerMoved). El Asistente da los teléfonos de emergencia (115, 116, 105, 106) y lleva las preguntas de un lugar a Mi zona. Tiene cuatro versiones (A a D) y, como el mapa de la memoria, vistas de detalle (por cuenca, por distrito con su historia) que se eligen arriba del mapa: con Cloudflare, al salir de la página se manda un aviso anónimo por experimento a /api/ab/e (contadores por día en D1, sin IP ni cookies; nada con «No rastrear» o Global Privacy Control); /api/ab/defaults da la versión que más se usa (intervalo de Wilson, 200 visitas por versión como mínimo), que se muestra a 4 de cada 5 primeras visitas, y la vista #variantes, fuera del menú, muestra los resultados. Todo el sitio tiene además dos versiones (A, clásica; B, agrupada en cinco secciones) que se eligen en la cabecera: /api/uso/e suma sesiones, vistas y segundos por pestaña y cambios de versión, con las mismas reglas de privacidad, y la consola los muestra en /admin/analitica.html (docs/analitica-uso.md).",
+    "details_en": "Loads dashboard.json first; its publicationId is the reference and files from another publication are not shown. Warns if the publication is over 36 h old or worst is error or critical. The Assistant uses fixed rules, not a language model. Methodology shows the simplified diagram and, with a button, the full one (copies from docs/). The alert map colours each department with the level its agency gave for today (severity.py and the pipeline's per-district zones; a warning with no level shows «sin nivel» with its reason) and stripes a higher coming level on top (lib/zones.js, annex A12); the browser only works out whether each warning is current, upcoming or expired from its validity (valid) and which day of its zones has started in Lima. Each view rewrites the address only while it is still the one it saw or wrote (routeOwner in lib/dom.js) and a still pointer opens no tooltips (pointerMoved). The Assistant gives the emergency numbers (115, 116, 105, 106) and takes questions about a place to My area. It has four versions (A to D) and, like the disaster memory map, detail views (by watershed, by district with its history) chosen above the map: with Cloudflare, leaving the page sends one anonymous beacon per experiment to /api/ab/e (daily counters in D1, no IP or cookies; nothing with Do Not Track or Global Privacy Control); /api/ab/defaults gives the most used version (Wilson interval, at least 200 visits per version), shown to 4 in 5 first visits, and the #variantes view, not in the menu, shows the results. The whole site also has two versions (A, classic; B, grouped into five sections) chosen in the header: /api/uso/e adds up sessions, views and seconds per tab and version changes, under the same privacy rules, and the console shows them at /admin/analitica.html (docs/analitica-uso.md).",
+    "evidence": "public/assets/js/app.js:1-48, 236-239, 911-1046, 1053, 1076-1085, 1111-1127; public/assets/js/alertmap.js; public/assets/js/ab.js; public/assets/js/historico-detalle.js; public/assets/js/assistant.js:1-4; public/index.html; python/enso/severity.py#assess; public/assets/js/sitio.js; public/assets/js/lib/zones.js; public/assets/js/lib/dom.js:62-103"
+   },
+   {
+    "id": "site-analytics",
+    "group": "site",
+    "col": "site",
+    "name_es": "Analítica anónima (/api/ab y /api/uso)",
+    "name_en": "Anonymous analytics (/api/ab and /api/uso)",
+    "what_es": "Solo en Cloudflare: cuenta por día, sin IP, cookies ni identificadores, qué versión del sitio, de los mapas y del boletín se vio y se usó, y qué pestañas se abren. Decide qué versión dar por omisión.",
+    "what_en": "Cloudflare only: counts per day, with no IP, cookies or identifiers, which version of the site, the maps and the bulletin was seen and used, and which tabs are opened. It decides which version to give by default.",
+    "details_es": "Cinco experimentos (mapa A–D, vista de Noticias, vista de la Memoria, forma del boletín y versión del sitio). Al ocultarse la página se manda un aviso por experimento a /api/ab/e (tabla ab_exp de D1 GEO_DB); decide solo la primera visita sorteada de cada navegador (rview, ruse; intención de tratar). /api/ab/defaults da una ganadora solo con 200 primeras visitas por versión, sin desajuste de reparto (SRM, χ² p < 0,0005) y con el límite inferior de Wilson al 95 % por encima de los demás; con ganadora, 4 de cada 5 primeras visitas la reciben. /api/uso/e suma sesiones, vistas y segundos por pestaña (uso_daily) y la consola los muestra en /admin/analitica.html. Nada con «No rastrear» o Global Privacy Control; tope de 20 000 sumas por día. Informe: tools.ab_report.",
+    "details_en": "Five experiments (map A–D, News view, Memory view, bulletin form and site version). When the page is hidden one beacon per experiment goes to /api/ab/e (ab_exp table in D1 GEO_DB); only each browser's first randomised visit decides (rview, ruse; intention to treat). /api/ab/defaults names a winner only with 200 first visits per version, no sample ratio mismatch (SRM, χ² p < 0.0005) and the 95 % Wilson lower bound above all others; with a winner, 4 in 5 first visits get it. /api/uso/e adds up sessions, views and seconds per tab (uso_daily) and the console shows them at /admin/analitica.html. Nothing with Do Not Track or Global Privacy Control; a cap of 20,000 increments a day. Report: tools.ab_report.",
+    "evidence": "functions/api/ab/[[path]].js; functions/_lib/ab.js; functions/api/uso/[[path]].js; functions/_lib/uso.js; public/assets/js/ab.js; public/admin/analitica.js; python/tools/ab_report.py#main"
    },
    {
     "id": "public",
@@ -536,6 +572,18 @@
     "details_es": "/api/docs/status y /api/docs/upload. Solo acepta documentos de data/manual-needed.json, PDF que empiezan con %PDF- y terminan con %%EOF, hasta 20 MB y 10 por hora; por omisión solo el rol admin (DOCS_UPLOAD_ROLES). El PDF pasa en flujo a GitHub sin decodificarse (10 ms de CPU del plan gratuito). Secreto DOCS_GITHUB_TOKEN (Contents: Read and write solo en este repositorio).",
     "details_en": "/api/docs/status and /api/docs/upload. It only accepts documents listed in data/manual-needed.json, PDFs that start with %PDF- and end with %%EOF, up to 20 MB and 10 an hour; by default only the admin role (DOCS_UPLOAD_ROLES). The PDF streams to GitHub without being decoded (the free plan's 10 ms of CPU). Secret DOCS_GITHUB_TOKEN (Contents: Read and write on this repository only).",
     "evidence": "public/admin/documentos.html; public/admin/documentos.js:59-153; functions/api/docs/[[path]].js; functions/_lib/doc-uploads.js:1-37, 55-140, 297-362"
+   },
+   {
+    "id": "boletin-subs",
+    "group": "site",
+    "col": "site",
+    "name_es": "Suscripción al boletín (/api/boletin/*)",
+    "name_en": "Bulletin subscription (/api/boletin/*)",
+    "what_es": "Solo en Cloudflare: quien quiere recibir el boletín por correo se suscribe en la pestaña Boletín, con doble confirmación, frecuencia y departamentos; cada correo trae su baja en un clic.",
+    "what_en": "Cloudflare only: whoever wants the bulletin by email subscribes on the Bulletin tab, with double opt-in, frequency and departments; every email carries its one-click unsubscribe.",
+    "details_es": "functions/_lib/boletin-subs.js con las tablas boletin_subs y boletin_limits de D1 GEO_DB: enlaces firmados con HMAC por uso (confirmar, baja, preferencias), la misma respuesta para una dirección nueva y una ya suscrita, campo trampa, tiempo mínimo de 1,5 s, 5 pedidos por conexión y 3 correos de confirmación por dirección y día (reservados con un UPDATE condicional antes de llamar al correo), pendientes borradas a los 7 días. Solo se guarda el correo, las preferencias y las fechas (Ley 29733). El correo de confirmación sale por el webhook de n8n con secreto (BOLETIN_MAIL_WEBHOOK, X-Enso-Secret) o por Resend. /api/boletin/lista da a n8n las confirmadas con un token Bearer (BOLETIN_LIST_TOKEN); /api/boletin/estado dice si está habilitada y #/boletin?diagnostico revisa los secretos sin mostrarlos.",
+    "details_en": "functions/_lib/boletin-subs.js with the boletin_subs and boletin_limits tables in D1 GEO_DB: links signed with HMAC per purpose (confirm, unsubscribe, preferences), the same answer for a new and an already subscribed address, honeypot field, 1.5 s minimum fill time, 5 requests per connection and 3 confirmation emails per address and day (reserved with a conditional UPDATE before calling the mailer), pending rows deleted after 7 days. Only the address, preferences and dates are kept (Law 29733). The confirmation email goes out through the n8n webhook with a secret (BOLETIN_MAIL_WEBHOOK, X-Enso-Secret) or through Resend. /api/boletin/lista gives n8n the confirmed ones with a Bearer token (BOLETIN_LIST_TOKEN); /api/boletin/estado says whether it is enabled and #/boletin?diagnostico checks the secrets without showing them.",
+    "evidence": "functions/api/boletin/[[path]].js; functions/_lib/boletin-subs.js; public/assets/js/boletin.js"
    },
    {
     "id": "reviewers",
@@ -633,9 +681,9 @@
     "name_en": "Development tools",
     "what_es": "Flujos que no publican: pruebas (ci.yml, n8n.yml), sondeo de feeds candidatos, escalera de extracción, captura de fixtures y capturas por dispositivo. Dejan resultados en ramas bot/ y artefactos.",
     "what_en": "Workflows that do not publish: tests (ci.yml, n8n.yml), candidate feed probe, scrape ladder, fixture capture and device screenshots. They leave results on bot/ branches and artifacts.",
-    "details_es": "probe-feeds: 170 candidatos. scrape-ladder: 50 candidatos sin feed; prueba robots.txt, GET simple, cabeceras de navegador, Chromium y Firecrawl (si hay clave, y solo tras un Chromium que no tocó rutas prohibidas); consulta robots.txt también en cada redirección y en lo que carga la página (sin pedir imágenes) y se detiene ante cualquier verificación antirobots. device-screens: 16 dispositivos. n8n.yml prueba los flujos en n8n real y corre la validación de fuentes los lunes 08:17 Lima; ese cron no lo reactiva nadie. Ningún paso del pipeline diario los llama.",
-    "details_en": "probe-feeds: 170 candidates. scrape-ladder: 50 candidates with no feed; tries robots.txt, a plain GET, browser headers, Chromium and Firecrawl (with a key, and only after a Chromium run that touched no forbidden path); it checks robots.txt on every redirect and on what the page loads (requesting no images) and stops at any anti-bot check. device-screens: 16 devices. n8n.yml tests the flows on a real n8n and runs the source validation on Mondays 08:17 Lima; nobody re-enables that cron. No step of the daily pipeline calls them.",
-    "evidence": ".github/workflows/ci.yml; .github/workflows/n8n.yml; .github/workflows/probe-feeds.yml; .github/workflows/scrape-ladder.yml; .github/workflows/capture-fixtures.yml; .github/workflows/device-screens.yml; python/tools/scrape_ladder.py"
+    "details_es": "probe-feeds: 170 candidatos. scrape-ladder: 50 candidatos sin feed; prueba robots.txt, GET simple, cabeceras de navegador, Chromium y Firecrawl (si hay clave, y solo tras un Chromium que no tocó rutas prohibidas); consulta robots.txt también en cada redirección y en lo que carga la página (sin pedir imágenes) y se detiene ante cualquier verificación antirobots. device-screens: 16 dispositivos. n8n.yml prueba los flujos en n8n real y corre la validación de fuentes los lunes 08:17 Lima; ese cron no lo reactiva nadie. ci.yml corre además, en el job lint, el techo de complejidad (v(G) ≤ 10, tools.complexity) y, con las pruebas, el simulador de deriva y la prueba de estrés de los lectores (anexo A14). Ningún paso del pipeline diario los llama.",
+    "details_en": "probe-feeds: 170 candidates. scrape-ladder: 50 candidates with no feed; tries robots.txt, a plain GET, browser headers, Chromium and Firecrawl (with a key, and only after a Chromium run that touched no forbidden path); it checks robots.txt on every redirect and on what the page loads (requesting no images) and stops at any anti-bot check. device-screens: 16 devices. n8n.yml tests the flows on a real n8n and runs the source validation on Mondays 08:17 Lima; nobody re-enables that cron. ci.yml also runs, in the lint job, the complexity ceiling (v(G) ≤ 10, tools.complexity) and, with the tests, the drift simulator and the reader stress test (annex A14). No step of the daily pipeline calls them.",
+    "evidence": ".github/workflows/ci.yml; .github/workflows/n8n.yml; .github/workflows/probe-feeds.yml; .github/workflows/scrape-ladder.yml; .github/workflows/capture-fixtures.yml; .github/workflows/device-screens.yml; python/tools/scrape_ladder.py; python/tools/complexity.py#main"
    },
    {
     "id": "peru-operator",
@@ -671,8 +719,8 @@
     "name_en": "Incident issues (incidente-datos)",
     "what_es": "Al final de cada corrida de main, el job incidents convierte cada aviso, error o falla crítica de run-report.json en un issue de GitHub, uno por huella, que se cierra solo cuando el problema desaparece (un cambio de formato lo cierra una persona).",
     "what_en": "At the end of each main run, the incidents job turns each warning, error or critical event in run-report.json into a GitHub issue, one per fingerprint, which closes itself once the problem goes away (a person closes a format change).",
-    "details_es": "tools.sync_issues ignora info y los códigos esperados (archive-channel, carried-forward, probe-found). Mientras una incidencia sigue, actualiza el cuerpo de su issue sin comentar. Un cambio de formato (format-drift) no se cierra solo: cuando deja de aparecer se comenta una vez (marca enso-gone) y lo cierra una persona tras revisar los valores; si vuelve con el issue abierto, se comenta y esa corrida el cuerpo lleva la marca enso-again. Solo en main: en otra rama, --dry-run muestra lo que haría. Avisos de documentos: manual-download-needed y, del boletín del IMARPE, bsobp-unreadable (también en la consola de documentos), bsobp-overdue (12 días sin boletín) y bsobp-unreachable. Issues fijos, que se comentan en vez de repetirse: «La actualización diaria falló» (build, deploy o archive fallan o se cancelan en main; se cierra tras una corrida buena) y, del vigilante, «El sitio publicado está desactualizado» y «… no da señales (<rama>)» por cada recolector callado. tools.alert_email (al final del job incidents en main y del vigilante) manda un correo a ALERT_EMAILS con lo nuevo, lo resuelto y lo que volvió: un comentario nuevo en un issue fijo (también el recordatorio diario de un recolector callado) o un format-drift que volvió (SMTP en secretos).",
-    "details_en": "tools.sync_issues ignores info and the expected codes (archive-channel, carried-forward, probe-found). While an incident persists, it updates its issue's body without commenting. A format change (format-drift) does not close itself: when it stops appearing it is commented once (enso-gone marker) and a person closes it after checking the values; if it comes back while the issue is open, it is commented and that run the body carries the enso-again marker. Main only: on another branch, --dry-run shows what it would do. Document alerts: manual-download-needed and, for IMARPE's bulletin, bsobp-unreadable (also in the documents console), bsobp-overdue (12 days without a bulletin) and bsobp-unreachable. Fixed issues, commented instead of repeated: 'La actualización diaria falló' (build, deploy or archive fail or are cancelled on main; closed after a good run) and, from the watchdog, 'El sitio publicado está desactualizado' and '… no da señales (<branch>)' for each silent collector. tools.alert_email (at the end of the incidents job on main and of the watchdog) emails ALERT_EMAILS what is new, resolved or back: a new comment on a fixed issue (including a silent collector's daily reminder) or a format-drift that came back (SMTP in secrets).",
+    "details_es": "tools.sync_issues ignora info y los códigos esperados (archive-channel, carried-forward, probe-found). Mientras una incidencia sigue, actualiza el cuerpo de su issue sin comentar. Un cambio de formato (format-drift) no se cierra solo: cuando deja de aparecer se comenta una vez (marca enso-gone) y lo cierra una persona tras revisar los valores; si vuelve con el issue abierto, se comenta y esa corrida el cuerpo lleva la marca enso-again. Solo en main: en otra rama, --dry-run muestra lo que haría. Avisos de documentos: manual-download-needed y, del boletín del IMARPE, bsobp-unreadable (también en la consola de documentos), bsobp-overdue (12 días sin boletín) y bsobp-unreachable. Del mapa de alertas: alert-map-grey (lo que ve quien abre el sitio), idesep-unread e idesep-level-vocab (anexo A12). La auditoría semanal de deriva abre o comenta su propio issue (anexo A14). Issues fijos, que se comentan en vez de repetirse: «La actualización diaria falló» (build, deploy o archive fallan o se cancelan en main; se cierra tras una corrida buena) y, del vigilante, «El sitio publicado está desactualizado» y «… no da señales (<rama>)» por cada recolector callado. tools.alert_email (al final del job incidents en main y del vigilante) manda un correo a ALERT_EMAILS con lo nuevo, lo resuelto y lo que volvió: un comentario nuevo en un issue fijo (también el recordatorio diario de un recolector callado) o un format-drift que volvió (SMTP en secretos).",
+    "details_en": "tools.sync_issues ignores info and the expected codes (archive-channel, carried-forward, probe-found). While an incident persists, it updates its issue's body without commenting. A format change (format-drift) does not close itself: when it stops appearing it is commented once (enso-gone marker) and a person closes it after checking the values; if it comes back while the issue is open, it is commented and that run the body carries the enso-again marker. Main only: on another branch, --dry-run shows what it would do. Document alerts: manual-download-needed and, for IMARPE's bulletin, bsobp-unreadable (also in the documents console), bsobp-overdue (12 days without a bulletin) and bsobp-unreachable. From the alert map: alert-map-grey (what a visitor sees), idesep-unread and idesep-level-vocab (annex A12). The weekly drift audit opens or comments its own issue (annex A14). Fixed issues, commented instead of repeated: 'La actualización diaria falló' (build, deploy or archive fail or are cancelled on main; closed after a good run) and, from the watchdog, 'El sitio publicado está desactualizado' and '… no da señales (<branch>)' for each silent collector. tools.alert_email (at the end of the incidents job on main and of the watchdog) emails ALERT_EMAILS what is new, resolved or back: a new comment on a fixed issue (including a silent collector's daily reminder) or a format-drift that came back (SMTP in secrets).",
     "evidence": "python/tools/sync_issues.py#IGNORE, #STICKY, #GONE, #code_of, #sync, #main; python/tools/alert_email.py#RECURRING, #AGAIN, #changes; .github/workflows/observatory.yml:351-437; .github/scripts/watchdog.cjs:62-80, 98-136; .github/workflows/watchdog.yml:46-70"
    },
    {
@@ -702,6 +750,34 @@
     "what_es": "Quienes fusionan en main, lanzan flujos a mano, eligen el destino del sitio, crean las cuentas de la consola y revisan los issues y los resultados de las ramas bot/.",
     "what_en": "Those who merge to main, run workflows by hand, choose the site's host, create the console accounts and review the issues and the bot/ branch results.",
     "evidence": ".github/workflows/observatory.yml:12-16, 25-30; .github/workflows/ci.yml:6-10; python/tools/geo_users.py"
+   },
+   {
+    "id": "boletin-mailer",
+    "group": "channels",
+    "col": "band",
+    "slot": "site",
+    "row": 2,
+    "name_es": "Correo del boletín (n8n y Gmail)",
+    "name_en": "Bulletin email (n8n and Gmail)",
+    "what_es": "Cada hora, el flujo «ENSO · Boletín de eventos El Niño por correo (Gmail)» lee boletin.json del sitio y la lista de suscripciones y manda, a cada una, lo que pidió: primer boletín, [Aviso] al momento o [Resumen] diario o semanal.",
+    "what_en": "Every hour, the «ENSO · Boletín de eventos El Niño por correo (Gmail)» flow reads the site's boletin.json and the subscription list and sends each one what it asked for: first bulletin, an immediate [Aviso] or a daily or weekly [Resumen].",
+    "details_es": "Compara con la última edición que ese n8n mandó y junta los cambios netos de todas las nuevas (consolidate en n8n/lib/boletin.js). Falla si el boletín tiene más de 36 h (la actualización diaria no corrió) y lo ve el Error workflow. Un correo por suscriptor con su enlace de baja; bandeja de salida por id: si Gmail falla con unos, solo esos se reintentan la hora siguiente y, tras 3 revisiones, quedan en dead. Los punteros (dailyEdition, weeklyEdition, welcomed) avanzan solo con la respuesta de Gmail. Viene con send = false (simulacro). El flujo «ENSO · Boletín: correo de confirmación de la suscripción» es el webhook que el sitio llama para la doble confirmación.",
+    "details_en": "It compares with the last edition that n8n sent and joins the net changes of every new one (consolidate in n8n/lib/boletin.js). It fails if the bulletin is over 36 h old (the daily update did not run) and the Error workflow sees it. One email per subscriber with its unsubscribe link; outbox keyed by id: if Gmail fails for some, only those are retried the next hour and, after 3 checks, they go to dead. The pointers (dailyEdition, weeklyEdition, welcomed) only advance with Gmail's answer. It ships with send = false (dry run). The «ENSO · Boletín: correo de confirmación de la suscripción» flow is the webhook the site calls for double opt-in.",
+    "evidence": "n8n/lib/boletin.js; n8n/nodes/boletin.js; n8n/nodes/boletin-repartir.js; n8n/nodes/boletin-guardar.js; n8n/nodes/boletin-confirmar.js; n8n/dist/enso-n8n-boletin.json; n8n/dist/enso-n8n-boletin-confirmar.json"
+   },
+   {
+    "id": "data-quality",
+    "group": "operations",
+    "col": "band",
+    "slot": "copies",
+    "row": 2,
+    "name_es": "Auditoría semanal de deriva (drift-audit.yml)",
+    "name_en": "Weekly drift audit (drift-audit.yml)",
+    "what_es": "Cada lunes relee, con los lectores y las firmas de bloqueo de hoy, las copias crudas de la última semana en data-archive y las compara de a pares, sin pedir nada a las fuentes. Si encuentra algo nuevo, falla y abre un issue.",
+    "what_en": "Every Monday it re-reads, with today's parsers and block signatures, last week's raw copies in data-archive and compares them pairwise, without requesting anything from the sources. If it finds something new, it fails and opens an issue.",
+    "details_es": "python -m tools.drift_audit --days 7 (8 días con el lunes anterior): un lector cambiado que ya no lee una copia reciente, una página de verificación archivada como fuente o una serie reescrita entre dos versiones (drift.compare). Lo ya revisado está en tools/drift_audit_known.json con una nota. Salida 0 nada nuevo, 1 hallazgos, 2 no pudo auditar. Es la tercera defensa contra los cambios silenciosos de las fuentes, después de los controles de cada corrida y de las pruebas que corren antes de fusionar un cambio: el simulador de deriva (tools.drift_sim) y la prueba de estrés de los lectores (tools.estres_lectura). Anexo A14.",
+    "details_en": "python -m tools.drift_audit --days 7 (8 days with the previous Monday): a changed parser that no longer reads a recent copy, a check page archived as a source or a series rewritten between two versions (drift.compare). What was already reviewed is in tools/drift_audit_known.json with a note. Exit 0 nothing new, 1 findings, 2 could not audit. It is the third defence against silent source changes, after the checks of every run and the tests that run before a change is merged: the drift simulator (tools.drift_sim) and the reader stress test (tools.estres_lectura). Annex A14.",
+    "evidence": ".github/workflows/drift-audit.yml; python/tools/drift_audit.py#audit, #known, #main; python/enso/drift.py#compare; python/tools/drift_sim.py#simulate, #ALLOWLIST; python/tools/estres_lectura.py#run"
    }
   ],
   "edges": [
@@ -807,8 +883,8 @@
     "kind": "data",
     "label_es": "las del canal n8n",
     "label_en": "those on n8n",
-    "explain_es": "Las que el registro no marca geobloqueadas (abiertas o sin medir) llevan el canal n8n por regla, así que n8n también las baja. La corrida diaria no las pide: de estas páginas solo la tabla de avisos del SENAMHI tiene lector, y se lee de la copia del Perú.",
-    "explain_en": "Those the registry does not mark geoblocked (open or unmeasured) carry the n8n channel by rule, so n8n downloads them too. The daily run does not request them: of these pages only SENAMHI's warning table has a parser, and it is read from the Peru copy.",
+    "explain_es": "Las que el registro no marca geobloqueadas (abiertas o sin medir) llevan el canal n8n por regla, así que n8n también las baja. La corrida diaria no las pide: de estas páginas solo la tabla de avisos del SENAMHI tiene lector (hoy un respaldo: el nivel sale del GeoServer del SENAMHI), y se lee de la copia del Perú.",
+    "explain_en": "Those the registry does not mark geoblocked (open or unmeasured) carry the n8n channel by rule, so n8n downloads them too. The daily run does not request them: of these pages only SENAMHI's warning table has a parser (now a fallback: the level comes from SENAMHI's GeoServer), and it is read from the Peru copy.",
     "when_es": "diario 22:50 Lima",
     "when_en": "daily 22:50 Lima",
     "evidence": "python/enso/registry.py#_collector_entries, #channels_for; n8n/nodes/fuentes.js; python/enso/senamhi_avisos.py#load"
@@ -1807,8 +1883,8 @@
     "kind": "data",
     "label_es": "nivel de los avisos del SENAMHI",
     "label_en": "SENAMHI warning levels",
-    "explain_es": "La tabla de avisos del SENAMHI de la copia del Perú da el nivel (amarillo, naranja o rojo) y el inicio y fin a los avisos que llegan por Telegram y por el COEN. El sitio publica esa copia y cada nivel la enlaza.",
-    "explain_en": "SENAMHI's warning table in the Peru copy gives the warnings that arrive by Telegram and COEN their level (yellow, orange or red) and their start and end. The site publishes that copy and each level links to it.",
+    "explain_es": "La tabla de avisos del SENAMHI de la copia del Perú daba el nivel (amarillo, naranja o rojo) y el inicio y fin a los avisos que llegan por Telegram y por el COEN; desde el 17-12-2026 la página no trae filas y es un respaldo del GeoServer (anexo A12). También llegan aquí las copias del Perú de los feeds que no responden a Actions. El sitio publica esa copia y cada nivel la enlaza.",
+    "explain_en": "SENAMHI's warning table in the Peru copy gave the warnings that arrive by Telegram and COEN their level (yellow, orange or red) and their start and end; since 17-12-2026 the page has no rows and is a fallback for the GeoServer (annex A12). The Peru copies of feeds that do not answer Actions also arrive here. The site publishes that copy and each level links to it.",
     "when_es": "cada corrida de observatory.yml",
     "when_en": "every observatory.yml run",
     "evidence": "python/enso/sourcefeed.py#levels_table; python/enso/severity.py#assess; python/enso/senamhi_avisos.py#load; python/enso/observatory.py#archive_levels"
@@ -1852,6 +1928,162 @@
     "explain_es": "Una persona revisa la tabla de cambios por fuente del PR antes de fusionarlo. También puede pedir a mano «reconstruir» (PR con lo bajado hasta ahora) o «renovar» (cosecha nueva desde cero).",
     "explain_en": "A person reviews the PR's per-source change table before merging it. They can also ask by hand to «rebuild» (a PR with what has been fetched so far) or «renew» (a fresh harvest from scratch).",
     "evidence": ".github/workflows/memoria-cosecha.yml"
+   },
+   {
+    "from": "news-collect",
+    "to": "alert-levels",
+    "kind": "data",
+    "label_es": "avisos de 7 días",
+    "label_en": "7-day warnings",
+    "explain_es": "Los avisos de peligro ya leídos, filtrados y ubicados, con su vigencia; los del SENAMHI que llegan por Telegram y por el COEN, sin nivel propio, esperan aquí el suyo.",
+    "explain_en": "The hazard warnings already read, filtered and placed, with their validity; SENAMHI's, arriving by Telegram and COEN without a level of their own, get theirs here.",
+    "evidence": "python/enso/observatory.py#zone_levels; python/enso/sourcefeed.py#build"
+   },
+   {
+    "from": "hazard-alerts",
+    "to": "alert-levels",
+    "kind": "data",
+    "label_es": "mapas diarios del aviso (IDESEP)",
+    "label_en": "the warning's daily maps (IDESEP)",
+    "explain_es": "Por cada aviso que cita su número, la corrida pide en vivo al GeoServer del SENAMHI sus mapas diarios (g_aviso:view_aviso): primero sin geometría, para saber sus días y niveles, y luego los polígonos de los niveles 2 a 4 de cada día.",
+    "explain_en": "For every warning that cites its number, the run asks SENAMHI's GeoServer live for its daily maps (g_aviso:view_aviso): first without geometry, to learn its days and levels, then the level 2 to 4 polygons of each day.",
+    "when_es": "en la corrida diaria, después de las noticias",
+    "when_en": "in the daily run, after the news",
+    "evidence": "python/enso/senamhi_idesep.py#map_url, #read_maps, #zones_of; python/enso/observatory.py#_idesep_get"
+   },
+   {
+    "from": "reference-data",
+    "to": "alert-levels",
+    "kind": "data",
+    "label_es": "límites distritales",
+    "label_en": "district boundaries",
+    "explain_es": "Los polígonos de los 1891 distritos del INDECI, pasados a una grilla de 0,02°, para medir qué parte de cada distrito cubre cada nivel.",
+    "explain_en": "INDECI's 1891 district polygons, rasterised to a 0.02° grid, to measure how much of each district each level covers.",
+    "evidence": "python/enso/zonas.py#grid, #district_levels"
+   },
+   {
+    "from": "alert-levels",
+    "to": "write-publication",
+    "kind": "data",
+    "label_es": "nivel, zonas y su base",
+    "label_en": "level, zones and their basis",
+    "explain_es": "Cada aviso sale en feed.json con el nivel de la institución, la base que lo justifica (capa y número del aviso), las zonas por distrito y día (detail.zones) y, en el grupo, de dónde salieron (zonesFrom).",
+    "explain_en": "Each warning goes into feed.json with the agency's level, the basis behind it (layer and warning number), the per-district, per-day zones (detail.zones) and, on the group, where they came from (zonesFrom).",
+    "evidence": "python/enso/senamhi_idesep.py#_set_level, #_set_zones; python/enso/observatory.py#zone_levels"
+   },
+   {
+    "from": "alert-levels",
+    "to": "event-log",
+    "kind": "control",
+    "label_es": "mapa gris y mapas ilegibles",
+    "label_en": "grey map and unreadable maps",
+    "explain_es": "Anota idesep-unread (mapas que no se leyeron o no son del aviso), idesep-level-vocab (un nivel fuera de la escala) y alert-map-grey (lo que ve quien abre el sitio: la mitad o más de los avisos sin color).",
+    "explain_en": "Logs idesep-unread (maps not read or not of the warning), idesep-level-vocab (a level outside the scale) and alert-map-grey (what a visitor sees: half or more of the warnings without colour).",
+    "evidence": "python/enso/observatory.py#_log_idesep; python/enso/sourcefeed.py#audit_grey_map, #audit_levels"
+   },
+   {
+    "from": "write-publication",
+    "to": "boletin-build",
+    "kind": "data",
+    "label_es": "lo publicado de hoy",
+    "label_en": "today's publication",
+    "explain_es": "feed.json, el estado oficial del ENFEN y el escenario del CENEPRED, y el boletín anterior de la publicación en vivo para comparar.",
+    "explain_en": "feed.json, ENFEN's official status and CENEPRED's scenario, plus the previous bulletin from the live publication to compare.",
+    "evidence": "python/enso/observatory.py#write_publication; python/enso/boletin.py#build"
+   },
+   {
+    "from": "boletin-build",
+    "to": "publication-data",
+    "kind": "data",
+    "label_es": "boletín, correo, imagen y Atom",
+    "label_en": "bulletin, email, image and Atom",
+    "explain_es": "boletin.json, boletin-correo.html, boletin.png, boletin-compartir.html, boletin.xml y csv/boletin-*.csv entran en la misma carpeta, con el mismo publicationId.",
+    "explain_en": "boletin.json, boletin-correo.html, boletin.png, boletin-compartir.html, boletin.xml and csv/boletin-*.csv go into the same folder, with the same publicationId.",
+    "evidence": "python/enso/observatory.py#write_publication; python/enso/boletin.py#csv_segments, #csv_events"
+   },
+   {
+    "from": "publication-data",
+    "to": "boletin-mailer",
+    "kind": "data",
+    "label_es": "boletin.json del sitio",
+    "label_en": "the site's boletin.json",
+    "explain_es": "n8n no lee ninguna fuente: solo el boletín ya publicado, así no depende de los geobloqueos.",
+    "explain_en": "n8n reads no source: only the bulletin already published, so it does not depend on geoblocks.",
+    "when_es": "cada hora; resumen a las 07:00 Lima",
+    "when_en": "hourly; digest at 07:00 Lima",
+    "evidence": "n8n/dist/enso-n8n-boletin.json; n8n/nodes/boletin.js"
+   },
+   {
+    "from": "boletin-subs",
+    "to": "boletin-mailer",
+    "kind": "data",
+    "label_es": "lista y pedido de confirmación",
+    "label_en": "list and confirmation request",
+    "explain_es": "El flujo del boletín pide /api/boletin/lista con su token y recibe las suscripciones confirmadas con su frecuencia, sus departamentos y su enlace de baja; para una suscripción nueva, el sitio llama al webhook del flujo de confirmación.",
+    "explain_en": "The bulletin flow requests /api/boletin/lista with its token and gets the confirmed subscriptions with their frequency, departments and unsubscribe link; for a new subscription, the site calls the confirmation flow's webhook.",
+    "evidence": "functions/_lib/boletin-subs.js; n8n/nodes/boletin-confirmar.js; n8n/dist/enso-n8n-boletin-confirmar.json"
+   },
+   {
+    "from": "boletin-mailer",
+    "to": "public",
+    "kind": "data",
+    "label_es": "correo por Gmail",
+    "label_en": "email by Gmail",
+    "explain_es": "Cada suscriptor recibe solo lo que pidió (todo, importantes, diario o semanal, y sus departamentos), sin repetir lo que ya le llegó.",
+    "explain_en": "Each subscriber gets only what they asked for (all, important, daily or weekly, and their departments), without repeating what already reached them.",
+    "evidence": "n8n/lib/boletin.js; n8n/nodes/boletin-repartir.js"
+   },
+   {
+    "from": "public",
+    "to": "boletin-subs",
+    "kind": "human",
+    "label_es": "se suscribe o se da de baja",
+    "label_en": "subscribes or unsubscribes",
+    "explain_es": "Desde la pestaña Boletín: correo, frecuencia y departamentos; nada se activa hasta pulsar Confirmar en el correo.",
+    "explain_en": "From the Bulletin tab: address, frequency and departments; nothing is active until Confirm is pressed in the email.",
+    "evidence": "public/assets/js/boletin.js; functions/_lib/boletin-subs.js"
+   },
+   {
+    "from": "site-app",
+    "to": "site-analytics",
+    "kind": "data",
+    "label_es": "avisos anónimos al salir",
+    "label_en": "anonymous beacons on leaving",
+    "explain_es": "Un aviso por experimento (/api/ab/e) y un resumen de la visita (/api/uso/e) al ocultarse la página; contadores por día, sin IP ni identificadores.",
+    "explain_en": "One beacon per experiment (/api/ab/e) and a visit summary (/api/uso/e) when the page is hidden; daily counters, no IP or identifiers.",
+    "evidence": "public/assets/js/ab.js; public/assets/js/sitio.js; functions/_lib/ab.js; functions/_lib/uso.js"
+   },
+   {
+    "from": "site-analytics",
+    "to": "site-app",
+    "kind": "control",
+    "label_es": "versión por omisión",
+    "label_en": "default version",
+    "explain_es": "/api/ab/defaults (una hora en el borde) da la ganadora de cada experimento o ninguna; el navegador la pide una vez al día y nunca espera más de 1,2 s.",
+    "explain_en": "/api/ab/defaults (an hour at the edge) gives each experiment's winner or none; the browser asks once a day and never waits more than 1.2 s.",
+    "evidence": "functions/_lib/ab.js; public/assets/js/ab.js"
+   },
+   {
+    "from": "data-archive-branch",
+    "to": "data-quality",
+    "kind": "data",
+    "label_es": "copias crudas de la semana",
+    "label_en": "the week's raw copies",
+    "explain_es": "La auditoría baja data-archive con la historia de 12 días y relee cada copia con el código de hoy, ordenada por la hora del commit que la agregó.",
+    "explain_en": "The audit fetches data-archive with 12 days of history and re-reads every copy with today's code, ordered by the time of the commit that added it.",
+    "when_es": "lunes 05:43 Lima",
+    "when_en": "Mondays 05:43 Lima",
+    "evidence": ".github/workflows/drift-audit.yml:1-40; python/tools/drift_audit.py#added_times, #audit"
+   },
+   {
+    "from": "data-quality",
+    "to": "github-issues",
+    "kind": "trigger",
+    "label_es": "hallazgos nuevos",
+    "label_en": "new findings",
+    "explain_es": "Abre o comenta «[datos] La auditoría semanal de deriva encontró algo» (incidente-datos) con la lista; lo revisado se agrega a drift_audit_known.json.",
+    "explain_en": "Opens or comments «[datos] La auditoría semanal de deriva encontró algo» (incidente-datos) with the list; what is reviewed is added to drift_audit_known.json.",
+    "evidence": ".github/workflows/drift-audit.yml:41-63"
    }
   ]
  },
@@ -1945,8 +2177,8 @@
     "w": 360,
     "name_es": "Pipeline diario",
     "name_en": "Daily pipeline",
-    "what_es": "Cada noche revisa los datos, arma las series, lee los estados oficiales, calcula la señal GRD, filtra las noticias y ubica cada una en su departamento. Anota cada problema que encuentra.",
-    "what_en": "Every night it checks the data, builds the series, reads the official statuses, computes the GRD signal, filters the news and places each item in its department. It logs every problem it finds.",
+    "what_es": "Cada noche revisa los datos, arma las series, lee los estados oficiales, calcula la señal GRD, filtra las noticias, ubica cada una en su departamento y da a cada aviso del SENAMHI el nivel de hoy por distrito. Anota cada problema que encuentra.",
+    "what_en": "Every night it checks the data, builds the series, reads the official statuses, computes the GRD signal, filters the news, places each item in its department and gives each SENAMHI warning today's level per district. It logs every problem it finds.",
     "covers": [
      "observatory-workflow",
      "official-parse",
@@ -1956,7 +2188,8 @@
      "geo-place",
      "event-log",
      "reference-data",
-     "reader-state-cache"
+     "reader-state-cache",
+     "alert-levels"
     ]
    },
    {
@@ -1988,7 +2221,8 @@
     "covers": [
      "live-site",
      "site-app",
-     "public"
+     "public",
+     "site-analytics"
     ]
    },
    {
@@ -2010,7 +2244,8 @@
      "collector-kit",
      "maintainers",
      "peru-operator",
-     "n8n-colleague"
+     "n8n-colleague",
+     "data-quality"
     ]
    },
    {
@@ -2043,6 +2278,22 @@
      "memoria-sources",
      "memoria-harvest",
      "memoria-build"
+    ]
+   },
+   {
+    "id": "s-boletin",
+    "group": "publication",
+    "x": 900,
+    "y": 730,
+    "w": 280,
+    "name_es": "Boletín por correo",
+    "name_en": "Bulletin by email",
+    "what_es": "Cada día se arma un boletín con el nivel de hoy de cada departamento por El Niño y qué cambió. n8n lo manda cada hora por Gmail a quien se suscribió en el sitio, solo cuando hay algo nuevo.",
+    "what_en": "Every day a bulletin is built with each department's level today for El Niño and what changed. n8n emails it hourly through Gmail to whoever subscribed on the site, only when there is something new.",
+    "covers": [
+     "boletin-build",
+     "boletin-subs",
+     "boletin-mailer"
     ]
    }
   ],
@@ -2240,6 +2491,28 @@
     "when_es": "al terminar la cosecha",
     "when_en": "when the harvest finishes",
     "evidence": "full edges memoria-sources→memoria-harvest, memoria-harvest→memoria-build, memoria-build→deploy; .github/workflows/memoria-cosecha.yml"
+   },
+   {
+    "from": "s-publicacion",
+    "to": "s-boletin",
+    "kind": "data",
+    "label_es": "Boletín del día",
+    "label_en": "The day's bulletin",
+    "explain_es": "La publicación incluye el boletín, su correo, su imagen y su canal Atom; n8n lee el boletín publicado cada hora y manda solo lo que cambió.",
+    "explain_en": "The publication includes the bulletin, its email, its image and its Atom feed; n8n reads the published bulletin every hour and sends only what changed.",
+    "when_es": "cada hora",
+    "when_en": "hourly",
+    "evidence": "full edges write-publication→boletin-build, boletin-build→publication-data, publication-data→boletin-mailer"
+   },
+   {
+    "from": "s-sitio",
+    "to": "s-boletin",
+    "kind": "human",
+    "label_es": "Suscripción",
+    "label_en": "Subscription",
+    "explain_es": "En la pestaña Boletín cualquiera pide recibirlo por correo; se activa al confirmar desde el correo y cada envío trae la baja en un clic.",
+    "explain_en": "On the Bulletin tab anyone can ask to get it by email; it is activated by confirming from the email and every send carries a one-click unsubscribe.",
+    "evidence": "full edges public→boletin-subs, boletin-subs→boletin-mailer, boletin-mailer→public"
    }
   ]
  },
@@ -2289,8 +2562,8 @@
   {
    "title_es": "El pipeline diario",
    "title_en": "The daily pipeline",
-   "text_es": "Lee y revisa cada dato, arma las series, lee el estado oficial del ENFEN, calcula la señal GRD, filtra las noticias por peligro y las ubica por departamento. Anota cada problema.",
-   "text_en": "It reads and checks each value, builds the series, reads ENFEN's official status, computes the GRD signal, filters the news by hazard and places it by department. It logs every problem.",
+   "text_es": "Lee y revisa cada dato, arma las series, lee el estado oficial del ENFEN, calcula la señal GRD, filtra las noticias por peligro y las ubica por departamento, y da a cada aviso del SENAMHI el nivel de hoy en cada distrito desde su GeoServer. Anota cada problema.",
+   "text_en": "It reads and checks each value, builds the series, reads ENFEN's official status, computes the GRD signal, filters the news by hazard and places it by department, and gives each SENAMHI warning today's level in each district from its GeoServer. It logs every problem.",
    "nodes": [
     "s-pipeline"
    ]
@@ -2345,6 +2618,17 @@
    "text_en": "Apart from the daily run, a harvest every 6 hours gathers past disasters from 66 sources, places them by district and works out how often they recur and how much more damage El Niño brings. The result reaches the site through a PR a person reviews.",
    "nodes": [
     "s-memoria",
+    "s-sitio"
+   ]
+  },
+  {
+   "title_es": "El boletín por correo",
+   "title_en": "The bulletin by email",
+   "text_es": "Con lo publicado se arma cada día un boletín: el nivel de hoy de cada departamento por peligros de El Niño, qué se viene según el ENFEN y qué cambió. n8n lo revisa cada hora y lo manda por Gmail a quien se suscribió, al momento si algo sube a naranja o rojo y si no en un resumen.",
+   "text_en": "Every day a bulletin is built from the publication: each department's level today for El Niño hazards, what is coming according to ENFEN and what changed. n8n checks it every hour and emails it through Gmail to subscribers, right away if something rises to orange or red and otherwise in a digest.",
+   "nodes": [
+    "s-boletin",
+    "s-publicacion",
     "s-sitio"
    ]
   }

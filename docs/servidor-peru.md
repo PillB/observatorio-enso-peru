@@ -31,16 +31,22 @@ usan. Si la rama `data-peru` no existe, el sitio funciona igual que antes.
 
 Las páginas de SENAMHI, ANA, IMARPE y CENEPRED quedan guardadas para
 construir y probar sus lectores; todavía no alimentan indicadores del sitio.
-El nivel oficial de cada aviso del SENAMHI (amarillo, naranja o rojo) y su
-inicio y fin están en la tabla de `?p=aviso-meteorologico`: el sitio la lee
-de esta copia para dar su nivel a los avisos que llegan por Telegram y por
-el COEN (`enso/senamhi_avisos.py`); sin el recolector, un aviso nuevo queda
-«sin nivel» en el mapa. Si esa tabla falta en la copia o no trae filas
+Hasta el 17 de diciembre de 2026 el nivel oficial de cada aviso del SENAMHI
+(amarillo, naranja o rojo) y su inicio y fin salían de la tabla de
+`?p=aviso-meteorologico`, leída de esta copia (`enso/senamhi_avisos.py`). Ese
+día la página pasó a ser la aplicación `observatorio.senamhi.gob.pe` (sin filas
+en el HTML; su API `servicios.senamhi.gob.pe` tampoco responde fuera del Perú).
+Desde entonces el nivel y las zonas por distrito salen del GeoServer del
+SENAMHI (capa `g_aviso:view_aviso`, `enso/senamhi_idesep.py`), que sí responde
+desde Actions: **el mapa de alertas ya no depende del recolector**. La copia
+de la página se sigue guardando y leyendo como respaldo
+([niveles-de-aviso](niveles-de-aviso.md)). Si esa tabla falta en la copia o no trae filas
 legibles, la corrida diaria anota `senamhi-avisos-unread`; si es de hace
 más de 36 horas (esa noche no se pudo bajar y se usa la anterior),
-`senamhi-avisos-stale`. El sitio publica la copia de la tabla que usó y
-cada nivel enlaza el aviso en el SENAMHI y esa copia; el pie del mapa dice
-de cuándo es.
+`senamhi-avisos-stale` (desde el 17-12 `senamhi-avisos-unread` es esperable:
+la página no trae filas). Cuando la tabla da niveles, el sitio publica la
+copia que usó y cada nivel enlaza el aviso en el SENAMHI y esa copia; el pie
+del mapa dice de cuándo es.
 
 La capa de IDESEP se guarda con su esquema (`DescribeFeatureType`) para
 saber qué campos trae, y el registro dice cuántos avisos trajo y, si el

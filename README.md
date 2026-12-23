@@ -96,13 +96,13 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 ## Documentación
 
 - [Dónde corre cada cosa](docs/infraestructura.md): el sitio, el backend, la base D1, los trabajos programados, los recolectores, las ramas de datos y dónde está cada secreto, en una página
-- [Arquitectura y contrato de datos](docs/arquitectura.md)
+- [Arquitectura y contrato de datos](docs/arquitectura.md): diagrama simple, completo y catorce anexos de detalle (A1 a A14, entre ellos el nivel y las zonas de cada aviso, el boletín por correo y la calidad de los datos), en estático y en el explorador interactivo (`/arquitectura.html`)
 - [Versiones A y B del sitio, selector y analítica de uso](docs/analitica-uso.md)
 - [Metodología e indicadores](docs/metodologia.md)
 - [Catálogo de fuentes](docs/catalogo-fuentes.md)
 - [Auditoría de deriva de las fuentes (noviembre de 2026)](docs/auditoria-deriva-fuentes.md): cada fuente leída en vivo contra su lector, qué había cambiado sin avisar y qué guardias lo detectan ahora
 - [Errores y observaciones en las fuentes (diciembre de 2026)](docs/informe-fuentes-2026-12.md): errores en documentos del ENFEN y de NOAA PSL, con capturas, para el equipo técnico y para informar a cada institución
-- [Niveles de aviso (noviembre de 2026)](docs/niveles-de-aviso.md): por qué un aviso del mapa queda sin nivel, cuándo eso es un error de lectura y la incidencia que lo avisa
+- [Niveles de aviso (noviembre y diciembre de 2026)](docs/niveles-de-aviso.md): por qué un aviso del mapa queda sin nivel, cuándo eso es un error de lectura y la incidencia que lo avisa; desde el 17-12-2026, nivel y zonas por distrito leídos del GeoServer del SENAMHI y el color de hoy con rayas de lo que viene
 - [Informes en texto libre y vigencia de los datos](docs/informes-texto.md): comunicado e informe técnico del ENFEN leídos del PDF, con su validación y procedencia
 - [Operación diaria, incidencias y recuperación](docs/operaciones.md)
 - [Recolector desde el Perú (mini servidor)](docs/servidor-peru.md): kit descargable, instalación en Windows y macOS, verificación y alarmas
@@ -111,7 +111,7 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 - [Publicar en Cloudflare Pages sin enlace al repositorio](docs/despliegue-cloudflare.md)
 - [Georreferenciación y consola de lugares](docs/georreferenciacion.md): dónde ocurre cada noticia, con qué confianza, y cómo corregirlo
 - [Lugares de los PDF del COEN: prueba hacia atrás](docs/documentos-backtest.md): qué tan bien se leen los lugares de los avisos y reportes del COEN, y qué se corrigió
-- [Mapa de alertas](docs/mapa-alertas.md): nivel y vigencia de cada aviso según su institución, versiones A–D y su analítica anónima
+- [Mapa de alertas](docs/mapa-alertas.md): nivel y vigencia de cada aviso según su institución, zonas por distrito, versiones A–D y su analítica anónima
 - [Memoria de desastres](docs/memoria-desastres.md): catálogo de desastres de origen climático desde 1970 por distrito, con fuentes, indicadores de recurrencia y la evidencia sobre la prevención desde los años 90
 - [Boletín de eventos El Niño](docs/boletin.md): una hoja en tres formas (mapa, mosaico y ficha de impacto) con el mapa por nivel, qué se viene y los diez departamentos más críticos; la suscripción por correo con doble confirmación, el correo por n8n y Gmail, sus reglas de aviso, el canal Atom y la decisión sobre WhatsApp
 - [Revisión del boletín](docs/boletin-revision.md): seis problemas por sección con su arreglo, y la investigación (NOAA, BoM, Met Office, OMM, Gmail) que dio la forma C
