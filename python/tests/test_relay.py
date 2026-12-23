@@ -610,7 +610,7 @@ def test_registry_origin_and_version_are_logged_and_reported(tmp_path, monkeypat
 PROBE_REGISTRY = {
     "schema": "enso-source-registry/1", "generated_at": "2026-10-21T00:00:00+00:00",
     "sources": [
-        {"id": "news-indeci-coen", "group": "indeci", "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=1",
+        {"id": "news-indeci-coen-2", "group": "indeci", "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=2",
          "expect": "rss", "channels": ["actions", "n8n"], "geoblock": {"status": "unknown"}},
         {"id": "news-andina", "group": "andina", "url": "https://andina.pe/agencia/rss/3.xml",
          "expect": "rss", "channels": ["actions", "n8n"], "geoblock": {"status": "open"}},
@@ -1612,3 +1612,25 @@ def test_production_fetchers_read_robots_txt(monkeypatch, tmp_path):
     news, reader = built
     assert news["robots"] is True and news["robots_known"] is known
     assert not reader.get("robots") and not reader.get("robots_known")
+
+
+def _coen_from_peru(req):
+    if "portal.indeci.gob.pe/emergencias/feed" in str(req.url):
+        return httpx.Response(200, headers={"content-type": "application/rss+xml"},
+                              text="<rss><channel><item><title>Lluvias</title></item></channel></rss>")
+    return _peru_only(req)
+
+
+@pytest.mark.usefixtures("no_public_peru")
+def test_coen_feeds_are_kept_from_peru_whatever_the_registry_says(tmp_path, monkeypatch):
+    """21-12-2026: los dos feeds del COEN dejaron de responder a Actions y a n8n a la vez y solo quedó una copia de
+    n8n del día anterior. El recolector del Perú guarda su propia copia cada noche aunque el registro los dé a Actions
+    y n8n, con las mismas URL que el registro (la corrida diaria busca la copia por la URL que pidió)."""
+    reg = json.loads((Path(__file__).resolve().parents[2] / "registry" / "sources.json").read_text(encoding="utf-8"))
+    # Como el 22-12-2026: la sonda daba los dos feeds a Actions y n8n (el 23-12 ya los medía geobloqueados).
+    coen = {s["id"]: {**s, "channels": ["actions", "n8n"], "by_url": {}} for s in reg["sources"]
+            if s["id"].startswith("news-indeci-coen")}
+    assert set(coen) == {"news-indeci-coen", "news-indeci-coen-boletines"}
+    idx = _collect(tmp_path, monkeypatch, _coen_from_peru, {**reg, "sources": list(coen.values())})
+    got = {e["url"]: (e["class"], bool(e["file"])) for e in idx["entries"] if e["group"] == "indeci-coen"}
+    assert got == {s["url"]: ("ok", True) for s in coen.values()}

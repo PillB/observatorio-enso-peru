@@ -1207,6 +1207,26 @@ WIND_SOURCE = ("Desde marzo de 2026 NOAA calcula estos vientos con el reanálisi
                "los meses anteriores vienen de R1 y el empalme puede tener un pequeño salto.")
 #: Diferencia máxima admitida entre el ICEN y la media de 3 meses de Niño 1+2 OISST (``Builder._corroborate_icen``).
 ICEN_OISST_TOLERANCE = 1.0
+#: Lo más que el ICEN oficial cambió de un mes al siguiente en 1950–2026: 1,06 °C (marzo de 2023); en 2026, 0,72.
+ICEN_MONTHLY_STEP = 1.2
+#: Errores del informe que invalidan su tabla de índices (los mismos que retienen el ICEN temporal en
+#: ``reports.informe_summary``): con ellos el último oficial de esa tabla no se publica.
+INFORME_INDEX_BLOCKERS = frozenset({"informe-index-months", "informe-schema", "informe-other-communique"})
+
+
+def _index_table_rejected(inf: dict) -> bool:
+    """Si el informe trae un error que invalida su tabla de índices (``INFORME_INDEX_BLOCKERS``)."""
+    return bool(INFORME_INDEX_BLOCKERS & {i.get("code") for i in inf.get("issues") or []
+                                          if isinstance(i, dict) and i.get("severity") == "error"})
+
+
+def _shift_month(period: str, d: int) -> str:
+    k = int(period[:4]) * 12 + int(period[5:7]) - 1 + d
+    return f"{k // 12:04d}-{k % 12 + 1:02d}"
+
+
+def _months_between(a: str, b: str) -> int:
+    return (int(b[:4]) * 12 + int(b[5:7])) - (int(a[:4]) * 12 + int(a[5:7]))
 WIND_NOTE = "CPC la publica en base 1981–2010; el observatorio la lleva a 1991–2020. " + WIND_SOURCE
 
 
@@ -1682,6 +1702,7 @@ class Builder:
                              f"de NOAA/CPC hoy ({noaa[last['period']]:+.2f}): NOAA revisó el valor después del informe o el lector "
                              "tomó otra columna; revisar la tabla de índices.")
         if icen:
+            self._icen_from_informe(icen, inf, last)
             if tmp and icen["latest"]["period"] and tmp["period"] <= icen["latest"]["period"]:
                 inf["icenSuperseded"] = tmp["period"]
                 tmp = inf["icenProvisional"] = None  # el IGP ya publicó el oficial de ese mes
@@ -1692,6 +1713,50 @@ class Builder:
                     "quote": (tmp.get("evidence") or {}).get("quote"), "dataTo": inf.get("dataTo"),
                     "informe": inf.get("number")}
         return inf
+
+    def _icen_from_informe(self, icen: dict, inf: dict, last: Optional[dict]) -> None:
+        """El ICEN oficial de un mes que el informe técnico ya trae y el archivo del IGP todavía no.
+
+        El 22-12-2026 el informe N° 22 daba el oficial de octubre (+5,08) y el archivo del IGP seguía en setiembre: el
+        sitio mostraba setiembre como «último oficial». Se publica aparte (``latest.informeOfficial``), con su cita, y
+        no entra a la serie: el informe trajo erratas en su tabla (+4,98 por +4,50 en el N° 20), así que solo se usa si
+        es plausible frente al último del IGP y a Niño 1+2 OISST (``_informe_icen_doubt``)."""
+        lv = icen["latest"]
+        if not (last and isinstance(last.get("icen"), (int, float)) and lv.get("period")
+                and last["period"] > lv["period"]):
+            return
+        if _index_table_rejected(inf):  # el error ya está en la corrida: no se publica de esa tabla
+            return
+        doubt = self._informe_icen_doubt(lv, last)
+        if doubt:
+            self.log.add("warning", "enfen-informe", "validate", "informe-icen-implausible",
+                         f"El informe técnico N° {inf.get('number')} da el ICEN oficial de {last['period']} = "
+                         f"{last['icen']:+.2f} °C, que el archivo del IGP aún no trae, pero {doubt}: no se publica.")
+            return
+        ev = last.get("evidence") or {}
+        lv["informeOfficial"] = {"period": last["period"], "value": last["icen"],
+                                 "category": sig.icen_category(last["icen"]), "source": "enfen-informe",
+                                 "url": inf.get("url"), "page": ev.get("page"), "quote": ev.get("quote"),
+                                 "informe": inf.get("number")}
+        self.log.add("info", "igp-icen", "validate", "icen-from-informe",
+                     f"El archivo del IGP llega hasta {lv['period']}; el ICEN oficial de {last['period']} "
+                     f"({last['icen']:+.2f} °C) se toma del informe técnico N° {inf.get('number')} "
+                     f"(p. {ev.get('page')}) hasta que el IGP lo publique.")
+
+    def _informe_icen_doubt(self, lv: dict, last: dict) -> str:
+        """Por qué el ICEN del informe no es creíble, o ``""``: un salto mayor que ``ICEN_MONTHLY_STEP`` por mes desde el
+        último del IGP, o más que la tolerancia de ``_corroborate_icen`` frente a Niño 1+2 OISST. No atrapa una errata
+        chica (la del N° 20 era de 0,48 °C): por eso el valor va aparte, con su cita, y el del IGP lo reemplaza."""
+        months = _months_between(lv["period"], last["period"])
+        if lv.get("value") is not None and round(abs(last["icen"] - lv["value"]), 6) > ICEN_MONTHLY_STEP * months:
+            return (f"se aparta {last['icen'] - lv['value']:+.2f} °C del último del IGP ({lv['period']}: "
+                    f"{lv['value']:+.2f}) en {months} mes(es)")
+        oi = self.series.get("nino12_oisst")
+        vals = {p["period"]: p["value"] for p in (oi or {}).get("points", [])}
+        around = [vals.get(_shift_month(last["period"], d)) for d in (-1, 0, 1)]
+        if None not in around and round(abs(last["icen"] - sum(around) / 3), 6) > ICEN_OISST_TOLERANCE:
+            return f"se aparta {last['icen'] - sum(around) / 3:+.2f} °C de Niño 1+2 OISST (media de 3 meses)"
+        return ""
 
     def grd(self) -> dict:
         def pick(key, stale_days=None):
@@ -2318,6 +2383,11 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     return res
 
 
+def _feed_urls(feeds) -> dict[str, str]:
+    """La URL actual de cada feed del catálogo, por clave de ``degraded.json``."""
+    return {f"feed:{f.id}": f.url for f in feeds}
+
+
 def track_degradation(prev: "PreviousPublication", acquired: dict[str, "Acquired"], news: Optional[dict],
                       plan: Optional[dict], log: EventLog, now: datetime) -> Optional[dict]:
     """Cuenta de corridas seguidas con cada fuente o feed degradado (``enso.persistent``, ``degraded-persistent``):
@@ -2335,6 +2405,7 @@ def track_degradation(prev: "PreviousPublication", acquired: dict[str, "Acquired
         catalog = {f"source:{s.id}" for s in SOURCES} | {f"feed:{f.id}" for f in N.FEEDS}
         return persistent.update(before, now, log, sources=[(a.source, a) for a in acquired.values()], feeds=feeds,
                                  plan=plan or {}, official=official_alerts, catalog=catalog,
+                                 urls=_feed_urls(N.FEEDS),
                                  prev_state=prev.state.get(persistent.FILE, "ok") if prev.base else "missing")
     except Exception as exc:  # noqa: BLE001 — la cuenta nunca detiene la publicación
         log.add("warning", "degraded", "validate", "degraded-exception",

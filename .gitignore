@@ -29,3 +29,11 @@ node_modules/
 # Cloudflare (pruebas locales de Functions): secretos y estado local
 .dev.vars
 .wrangler/
+
+# Restos de una fusión con conflictos (git mergetool, patch): nunca se versionan.
+*.orig
+*.rej
+*.BACKUP.*
+*.BASE.*
+*.LOCAL.*
+*.REMOTE.*

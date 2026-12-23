@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-23T02:18:58+00:00",
+ "generated_at": "2026-12-23T15:27:30+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -70,8 +70,7 @@
     },
     "n8n": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     }
    },
    "channels": [
@@ -6279,7 +6278,7 @@
    "group": "rpp-noticias",
    "name": "RPP Noticias · Madre de Dios",
    "institution": "RPP Noticias",
-   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fmadre-de-dios%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
+   "url": "https://news.google.com/rss/search?q=site%3Arpp.pe%20%22Madre%20de%20Dios%22%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419",
    "expect": "rss",
    "method": "feed",
    "kind": "feed",
@@ -6315,7 +6314,7 @@
    ],
    "geoblocked": null,
    "by_url": {
-    "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fmadre-de-dios%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+    "https://news.google.com/rss/search?q=site%3Arpp.pe%20%22Madre%20de%20Dios%22%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
      "status": "robots-disallowed",
      "channels": [
       "actions"
@@ -8601,20 +8600,17 @@
    "notes": "tipo de medio: gobierno; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "geoblocked",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
     "open_from": [
-     "actions",
-     "n8n",
      "peru"
     ],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "timeout",
      "robots": "allowed"
     },
     "peru": {
@@ -8623,26 +8619,22 @@
      "robots": "allowed"
     },
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "timeout",
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "timeout"
     }
    },
    "channels": [
-    "actions",
-    "n8n"
+    "peru-server"
    ],
-   "geoblocked": false,
+   "geoblocked": true,
    "by_url": {
     "https://portal.indeci.gob.pe/emergencias/feed/?paged=1": {
-     "status": "open",
+     "status": "geoblocked",
      "channels": [
-      "actions",
-      "n8n"
+      "peru-server"
      ],
      "robots": "allowed"
     }
@@ -8674,42 +8666,34 @@
    "notes": "tipo de medio: gobierno; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "suspected-geoblock",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [
-     "actions",
-     "n8n"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
-     "http": 200,
+     "class": "timeout",
      "robots": "allowed"
     },
     "peru": null,
     "actions": {
-     "class": "ok",
-     "http": 200,
+     "class": "timeout",
      "robots": "allowed"
     },
     "n8n": {
-     "class": "ok",
-     "http": 200
+     "class": "timeout"
     }
    },
    "channels": [
-    "actions",
-    "n8n"
+    "peru-server"
    ],
-   "geoblocked": false,
+   "geoblocked": true,
    "by_url": {
     "https://portal.indeci.gob.pe/emergencias/feed/?s=boletin+informativo": {
-     "status": "open",
+     "status": "suspected-geoblock",
      "channels": [
-      "actions",
-      "n8n"
+      "peru-server"
      ],
      "robots": "allowed"
     }
@@ -8789,7 +8773,7 @@
      "robots": "allowed"
     },
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json": {
-     "status": "suspected-geoblock",
+     "status": "geoblocked",
      "channels": [
       "peru-server"
      ],
@@ -8871,7 +8855,7 @@
      "robots": "allowed"
     },
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json": {
-     "status": "suspected-geoblock",
+     "status": "geoblocked",
      "channels": [
       "peru-server"
      ],
@@ -8941,7 +8925,7 @@
      "robots": "allowed"
     },
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson": {
-     "status": "suspected-geoblock",
+     "status": "geoblocked",
      "channels": [
       "peru-server"
      ],
@@ -10245,8 +10229,7 @@
     },
     "n8n": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     }
    },
    "channels": [
@@ -10313,8 +10296,7 @@
     },
     "n8n": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     }
    },
    "channels": [
@@ -11541,7 +11523,8 @@
     ],
     "open_from": [],
     "us": {
-     "class": "timeout",
+     "class": "http-5xx",
+     "http": 503,
      "robots": "absent"
     },
     "peru": {
@@ -11550,7 +11533,8 @@
      "robots": "absent"
     },
     "actions": {
-     "class": "timeout",
+     "class": "http-5xx",
+     "http": 503,
      "robots": "absent"
     },
     "n8n": null

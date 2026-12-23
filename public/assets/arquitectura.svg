@@ -148,87 +148,87 @@
   </g>
   <g class="ar-edge" id="af-e-2" data-edge="2" data-from="peru-official" data-to="fetch" tabindex="0">
     <title>2. ENFEN e IGP: fuentes oficiales del Perú → Descarga en GitHub Actions (Fetcher): réplica DHN e ICEN, directo. Actions pide el ICEN por http y el listado de la réplica de la DHN. Los PDF de la DHN le devuelven una verificación humana, que se anota y nunca se evade. Para la API y el listado del portal usa primero la copia del Perú; si no hay, los pide una vez. Las búsquedas del repositorio del IMARPE siguen el canal que les da el registro, y sus PDF se piden directo tras leer el robots.txt.</title>
-    <path class="ar-e ar-e-data" d="M286 270 L330 270 Q336 270 336 276 L336 720 Q336 726 342 726 L399 726" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="336" cy="498" r="9"/>
-    <text class="ar-t" x="336" y="501.8" font-size="10.5" text-anchor="middle">2</text>
+    <path class="ar-e ar-e-data" d="M286 270 L330 270 Q336 270 336 276 L336 738 Q336 744 342 744 L399 744" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="336" cy="507" r="9"/>
+    <text class="ar-t" x="336" y="510.8" font-size="10.5" text-anchor="middle">2</text>
   </g>
   <g class="ar-edge" id="af-e-3" data-edge="3" data-from="peru-official" data-to="n8n-collector" tabindex="0">
     <title>3. ENFEN e IGP: fuentes oficiales del Perú → Recolector n8n (nube AWS): ICEN y listado de la DHN. n8n baja el ICEN por http y el listado de la réplica de la DHN, y deja una segunda copia por si Actions no obtiene una respuesta válida. Los PDF de la DHN le responden con una verificación humana, que se anota y nunca se evade: el PDF llega del Perú, del repositorio del IMARPE, de la consola de documentos o del Internet Archive. n8n no pide el repositorio del IMARPE: no verifica su certificado.</title>
-    <path class="ar-e ar-e-data" d="M286 234 L354 234 Q360 234 360 240 L360 534 Q360 540 366 540 L369 540 Q372 540 372 543 L372 543 Q372 546 375 546 L399 546" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="360" cy="387" r="9"/>
-    <text class="ar-t" x="360" y="390.8" font-size="10.5" text-anchor="middle">3</text>
+    <path class="ar-e ar-e-data" d="M286 234 L354 234 Q360 234 360 240 L360 552 Q360 558 366 558 L399 558" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="360" cy="396" r="9"/>
+    <text class="ar-t" x="360" y="399.8" font-size="10.5" text-anchor="middle">3</text>
   </g>
   <g class="ar-edge" id="af-e-4" data-edge="4" data-from="noaa" data-to="fetch" tabindex="0">
     <title>4. NOAA (CPC y PSL) → Descarga en GitHub Actions (Fetcher): 17 productos, directo. Actions baja cada noche los índices, la temperatura del mar, el calor bajo la superficie y la discusión ENSO de NOAA. Si un producto crítico falla y no hay dato anterior, no se despliega.</title>
-    <path class="ar-e ar-e-data" d="M286 432 L348 432 Q354 432 354 438 L354 744 Q354 750 360 750 L399 750" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="354" cy="591" r="9"/>
-    <text class="ar-t" x="354" y="594.8" font-size="10.5" text-anchor="middle">4</text>
+    <path class="ar-e ar-e-data" d="M286 432 L342 432 Q348 432 348 438 L348 762 Q348 768 354 768 L399 768" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="348" cy="600" r="9"/>
+    <text class="ar-t" x="348" y="603.8" font-size="10.5" text-anchor="middle">4</text>
   </g>
   <g class="ar-edge" id="af-e-5" data-edge="5" data-from="noaa" data-to="n8n-collector" tabindex="0">
     <title>5. NOAA (CPC y PSL) → Recolector n8n (nube AWS): copia de respaldo. n8n baja cada noche las URL de NOAA que el registro le asigna; si el pedido directo de Actions falla, el pipeline usa esa copia. cpc-godas-d20 nunca: el registro la deja solo en actions y el flujo de validación de n8n solo mide si su listado responde.</title>
-    <path class="ar-e ar-e-data" d="M286 366 L360 366 Q366 366 366 372 L366 564 Q366 570 372 570 L399 570" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="366" cy="468" r="9"/>
-    <text class="ar-t" x="366" y="471.8" font-size="10.5" text-anchor="middle">5</text>
+    <path class="ar-e ar-e-data" d="M286 366 L360 366 Q366 366 366 372 L366 576 Q366 582 372 582 L399 582" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="366" cy="474" r="9"/>
+    <text class="ar-t" x="366" y="477.8" font-size="10.5" text-anchor="middle">5</text>
   </g>
   <g class="ar-edge" id="af-e-6" data-edge="6" data-from="hazard-alerts" data-to="fetch" tabindex="0">
     <title>6. Alertas oficiales de peligros (15 fuentes) → Descarga en GitHub Actions (Fetcher): 15 fuentes de alertas. Junto con las noticias, Actions lee los avisos del INDECI, SENAMHI, DHN, IGP, USGS, PTWC y NASA FIRMS, cada uno en su formato (RSS, JSON, HTML, CSV o texto).</title>
-    <path class="ar-e ar-e-data" d="M286 606 L366 606 Q372 606 372 612 L372 774 Q372 780 378 780 L399 780" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="372" cy="693" r="9"/>
-    <text class="ar-t" x="372" y="696.8" font-size="10.5" text-anchor="middle">6</text>
+    <path class="ar-e ar-e-data" d="M286 606 L360 606 Q366 606 366 612 L366 786 Q366 792 372 792 L399 792" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="366" cy="699" r="9"/>
+    <text class="ar-t" x="366" y="702.8" font-size="10.5" text-anchor="middle">6</text>
   </g>
   <g class="ar-edge" id="af-e-7" data-edge="7" data-from="hazard-alerts" data-to="n8n-collector" tabindex="0">
     <title>7. Alertas oficiales de peligros (15 fuentes) → Recolector n8n (nube AWS): copia de respaldo. n8n guarda una copia de las fuentes de alertas que el registro le asigna, por si Actions no las alcanza esa noche.</title>
-    <path class="ar-e ar-e-data" d="M286 546 L366 546 Q372 546 372 552 L372 582 Q372 588 378 588 L399 588" marker-end="url(#af-m-data)"/>
+    <path class="ar-e ar-e-data" d="M286 546 L366 546 Q372 546 372 552 L372 600 Q372 606 378 606 L399 606" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="329" cy="546" r="9"/>
     <text class="ar-t" x="329" y="549.8" font-size="10.5" text-anchor="middle">7</text>
   </g>
   <g class="ar-edge" id="af-e-8" data-edge="8" data-from="peru-archive-pages" data-to="peru-collector" tabindex="0">
     <title>8. Páginas del Estado que guarda el Perú → Recolector en el Perú: solo archivo, desde el Perú. Cada noche el recolector baja las 13 páginas de su lista fija para guardar el original. Las que no responden desde EE. UU. (peru-server en el registro) solo llegan por aquí.</title>
-    <path class="ar-e ar-e-data" d="M286 792 L342 792 Q348 792 348 786 L348 408 Q348 402 354 402 L399 402" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="317" cy="792" r="9"/>
-    <text class="ar-t" x="317" y="795.8" font-size="10.5" text-anchor="middle">8</text>
+    <path class="ar-e ar-e-data" d="M286 792 L348 792 Q354 792 354 786 L354 414 Q354 408 360 408 L399 408" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="320" cy="792" r="9"/>
+    <text class="ar-t" x="320" y="795.8" font-size="10.5" text-anchor="middle">8</text>
   </g>
   <g class="ar-edge" id="af-e-9" data-edge="9" data-from="peru-archive-pages" data-to="n8n-collector" tabindex="0">
     <title>9. Páginas del Estado que guarda el Perú → Recolector n8n (nube AWS): las del canal n8n. Las que el registro no marca geobloqueadas (abiertas o sin medir) llevan el canal n8n por regla, así que n8n también las baja. La corrida diaria no las pide: de estas páginas solo la tabla de avisos del SENAMHI tiene lector (hoy un respaldo: el nivel sale del GeoServer del SENAMHI), y se lee de la copia del Perú.</title>
-    <path class="ar-e ar-e-data" d="M286 882 L360 882 Q366 882 366 876 L366 618 Q366 612 372 612 L399 612" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="366" cy="747" r="9"/>
-    <text class="ar-t" x="366" y="750.8" font-size="10.5" text-anchor="middle">9</text>
+    <path class="ar-e ar-e-data" d="M286 882 L366 882 Q372 882 372 876 L372 636 Q372 630 378 630 L399 630" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="372" cy="756" r="9"/>
+    <text class="ar-t" x="372" y="759.8" font-size="10.5" text-anchor="middle">9</text>
   </g>
   <g class="ar-edge" id="af-e-10" data-edge="10" data-from="cenepred-scenarios" data-to="fetch" tabindex="0">
     <title>10. Escenario de riesgo por lluvias del CENEPRED (SIGRID) → Descarga en GitHub Actions (Fetcher): lista y ZIP vigente. La corrida diaria pide la lista de escenarios, elige el vigente hoy (entre varios, el elaborado más recientemente) y baja su ZIP. Si no llega, usa la copia de n8n o del Perú de esa misma URL y, si tampoco, conserva el escenario publicado.</title>
-    <path class="ar-e ar-e-data" d="M286 1104 L366 1104 Q372 1104 372 1098 L372 810 Q372 804 378 804 L399 804" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="372" cy="954" r="9"/>
-    <text class="ar-t" x="372" y="957.8" font-size="10.5" text-anchor="middle">10</text>
+    <path class="ar-e ar-e-data" d="M286 1104 L360 1104 Q366 1104 366 1098 L366 822 Q366 816 372 816 L399 816" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="366" cy="960" r="9"/>
+    <text class="ar-t" x="366" y="963.8" font-size="10.5" text-anchor="middle">10</text>
   </g>
   <g class="ar-edge" id="af-e-11" data-edge="11" data-from="cenepred-scenarios" data-to="n8n-collector" tabindex="0">
     <title>11. Escenario de riesgo por lluvias del CENEPRED (SIGRID) → Recolector n8n (nube AWS): lista y 3 ZIP. n8n baja la lista y, en su segunda pasada, el ZIP de los tres escenarios de número más alto (regla follow con template y order desc), con el Crawl-delay del SIGRID entre pedidos.</title>
-    <path class="ar-e ar-e-data" d="M286 1050 L336 1050 Q342 1050 342 1044 L342 642 Q342 636 348 636 L399 636" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="342" cy="843" r="9"/>
-    <text class="ar-t" x="342" y="846.8" font-size="10.5" text-anchor="middle">11</text>
+    <path class="ar-e ar-e-data" d="M286 1050 L336 1050 Q342 1050 342 1044 L342 654 Q342 648 348 648 L399 648" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="342" cy="849" r="9"/>
+    <text class="ar-t" x="342" y="852.8" font-size="10.5" text-anchor="middle">11</text>
   </g>
   <g class="ar-edge" id="af-e-12" data-edge="12" data-from="cenepred-scenarios" data-to="peru-collector" tabindex="0">
     <title>12. Escenario de riesgo por lluvias del CENEPRED (SIGRID) → Recolector en el Perú: lista y 3 ZIP (kit 3). El recolector del Perú tiene la lista en su lista fija y sigue la misma regla para bajar los ZIP: un respaldo por si el SIGRID deja de responder fuera del país.</title>
-    <path class="ar-e ar-e-data" d="M286 996 L324 996 Q330 996 330 990 L330 444 Q330 438 336 438 L399 438" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="330" cy="717" r="9"/>
-    <text class="ar-t" x="330" y="720.8" font-size="10.5" text-anchor="middle">12</text>
+    <path class="ar-e ar-e-data" d="M286 996 L318 996 Q324 996 324 990 L324 456 Q324 450 330 450 L399 450" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="324" cy="723" r="9"/>
+    <text class="ar-t" x="324" y="726.8" font-size="10.5" text-anchor="middle">12</text>
   </g>
   <g class="ar-edge" id="af-e-13" data-edge="13" data-from="news-feeds" data-to="fetch" tabindex="0">
     <title>13. Medios y Estado: 89 feeds de noticias → Descarga en GitHub Actions (Fetcher): 89 feeds de noticias. Actions lee cada noche los feeds del Estado, medios nacionales y regionales, radios e internacionales, uno tras otro por servidor por cortesía. De los que su robots.txt prohíbe, solo Google Noticias, Noticias ONU y Sin Rodeos se piden, como lector de feeds.</title>
-    <path class="ar-e ar-e-data" d="M286 1260 L354 1260 Q360 1260 360 1254 L360 834 Q360 828 366 828 L399 828" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="360" cy="1044" r="9"/>
-    <text class="ar-t" x="360" y="1047.8" font-size="10.5" text-anchor="middle">13</text>
+    <path class="ar-e ar-e-data" d="M286 1260 L354 1260 Q360 1260 360 1254 L360 852 Q360 846 366 846 L399 846" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="360" cy="1053" r="9"/>
+    <text class="ar-t" x="360" y="1056.8" font-size="10.5" text-anchor="middle">13</text>
   </g>
   <g class="ar-edge" id="af-e-14" data-edge="14" data-from="news-feeds" data-to="n8n-collector" tabindex="0">
     <title>14. Medios y Estado: 89 feeds de noticias → Recolector n8n (nube AWS): copia de respaldo. n8n baja los mismos feeds menos los de lector de feeds; si uno falla desde Actions, el pipeline usa la copia más reciente.</title>
-    <path class="ar-e ar-e-data" d="M286 1206 L318 1206 Q324 1206 324 1200 L324 660 Q324 654 330 654 L399 654" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="324" cy="930" r="9"/>
-    <text class="ar-t" x="324" y="933.8" font-size="10.5" text-anchor="middle">14</text>
+    <path class="ar-e ar-e-data" d="M286 1206 L324 1206 Q330 1206 330 1200 L330 678 Q330 672 336 672 L399 672" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="330" cy="939" r="9"/>
+    <text class="ar-t" x="330" y="942.8" font-size="10.5" text-anchor="middle">14</text>
   </g>
   <g class="ar-edge" id="af-e-15" data-edge="15" data-from="news-google" data-to="fetch" tabindex="0">
     <title>15. Google Noticias: 64 búsquedas → Descarga en GitHub Actions (Fetcher): lector de feeds, 1 cada 20 h. Como su robots.txt prohíbe estos 64 feeds, Actions los pide como un lector de RSS: solo en main, sin reintento y como mucho una vez cada 20 h. Entre lecturas se repite la última.</title>
-    <path class="ar-e ar-e-data" d="M286 1410 L348 1410 Q354 1410 354 1404 L354 858 Q354 852 360 852 L399 852" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="354" cy="1131" r="9"/>
-    <text class="ar-t" x="354" y="1134.8" font-size="10.5" text-anchor="middle">15</text>
+    <path class="ar-e ar-e-data" d="M286 1410 L348 1410 Q354 1410 354 1404 L354 876 Q354 870 360 870 L399 870" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="354" cy="1140" r="9"/>
+    <text class="ar-t" x="354" y="1143.8" font-size="10.5" text-anchor="middle">15</text>
   </g>
   <g class="ar-edge" id="af-e-16" data-edge="16" data-from="robots-txt" data-to="probe-sources" tabindex="0">
     <title>16. robots.txt de cada servidor → Sondeo semanal de alcance: regla más larga gana. Cada semana el sondeo lee el robots.txt de cada servidor antes de medir. Una ruta prohibida queda como robots-disallowed y pierde sus canales, salvo los feeds reader; una que nadie pudo leer queda con robots unknown.</title>
@@ -238,15 +238,15 @@
   </g>
   <g class="ar-edge" id="af-e-17" data-edge="17" data-from="robots-txt" data-to="peru-collector" tabindex="0">
     <title>17. robots.txt de cada servidor → Recolector en el Perú: se respeta en vivo. Cada noche el recolector lee el robots.txt antes de pedir. No pide una ruta prohibida, y si el robots.txt no responde no le pide nada a ese servidor.</title>
-    <path class="ar-e ar-e-control" d="M286 1566 L306 1566 Q312 1566 312 1560 L312 480 Q312 474 318 474 L399 474" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="312" cy="1020" r="9"/>
-    <text class="ar-t" x="312" y="1023.8" font-size="10.5" text-anchor="middle">17</text>
+    <path class="ar-e ar-e-control" d="M286 1566 L306 1566 Q312 1566 312 1560 L312 492 Q312 486 318 486 L399 486" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="312" cy="1026" r="9"/>
+    <text class="ar-t" x="312" y="1029.8" font-size="10.5" text-anchor="middle">17</text>
   </g>
   <g class="ar-edge" id="af-e-18" data-edge="18" data-from="robots-txt" data-to="fetch" tabindex="0">
     <title>18. robots.txt de cada servidor → Descarga en GitHub Actions (Fetcher): lo que la sonda no leyó. Antes del pedido directo a una URL cuyo robots.txt no leyó la sonda semanal (fuera del registro, asignada a otro canal o unknown), la corrida lo lee (15 s, un reintento ante un fallo pasajero). Si no permite la ruta, o no responde y el registro no la daba por permitida, no se pide. Save Page Now y cada GRIB de GODAS siguen la misma regla; los feeds reader no lo consultan.</title>
-    <path class="ar-e ar-e-control" d="M286 1626 L360 1626 Q366 1626 366 1620 L366 888 Q366 882 372 882 L399 882" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="366" cy="1254" r="9"/>
-    <text class="ar-t" x="366" y="1257.8" font-size="10.5" text-anchor="middle">18</text>
+    <path class="ar-e ar-e-control" d="M286 1626 L342 1626 Q348 1626 348 1620 L348 900 Q348 894 354 894 L399 894" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="348" cy="1260" r="9"/>
+    <text class="ar-t" x="348" y="1263.8" font-size="10.5" text-anchor="middle">18</text>
   </g>
   <g class="ar-edge" id="af-e-19" data-edge="19" data-from="probe-sources" data-to="registry-builder" tabindex="0">
     <title>19. Sondeo semanal de alcance → Armado del registro: mide y regenera. El sondeo escribe reachability.json con lo medido desde Actions, el Perú y n8n, y enseguida corre build_registry para que los canales sigan las mediciones nuevas.</title>
@@ -274,15 +274,15 @@
   </g>
   <g class="ar-edge" id="af-e-23" data-edge="23" data-from="registry" data-to="fetch" tabindex="0">
     <title>23. Registro de fuentes (registry/) → Descarga en GitHub Actions (Fetcher): plan de canales por URL. En cada corrida el pipeline lee quién pide cada URL. Lo que el registro no da a Actions se lee de las copias (sin copia, se pide directo una vez), lo prohibido no se pide y los feeds reader se piden como mucho cada 20 h, solo en main. Una URL cuyo robots.txt nadie pudo leer (unknown) se lee primero de las copias y, antes de pedirla directo, se lee su robots.txt.</title>
-    <path class="ar-e ar-e-control" d="M631 276 L654 276 Q660 276 660 282 L660 738 Q660 744 654 744 L631 744" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="660" cy="510" r="9"/>
-    <text class="ar-t" x="660" y="513.8" font-size="10.5" text-anchor="middle">23</text>
+    <path class="ar-e ar-e-control" d="M631 276 L654 276 Q660 276 660 282 L660 756 Q660 762 654 762 L631 762" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="660" cy="519" r="9"/>
+    <text class="ar-t" x="660" y="522.8" font-size="10.5" text-anchor="middle">23</text>
   </g>
   <g class="ar-edge" id="af-e-24" data-edge="24" data-from="registry" data-to="n8n-collector" tabindex="0">
     <title>24. Registro de fuentes (registry/) → Recolector n8n (nube AWS): URL del canal n8n. Al empezar, n8n lee el registro de main en GitHub (o la copia incluida en el flujo, que el sondeo semanal regenera) y pide solo las URL asignadas a n8n, menos las de robots unknown y las fuentes con n8n: false.</title>
-    <path class="ar-e ar-e-control" d="M631 210 L648 210 Q654 210 654 216 L654 546 Q654 552 648 552 L631 552" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="654" cy="381" r="9"/>
-    <text class="ar-t" x="654" y="384.8" font-size="10.5" text-anchor="middle">24</text>
+    <path class="ar-e ar-e-control" d="M631 210 L648 210 Q654 210 654 216 L654 558 Q654 564 648 564 L631 564" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="654" cy="387" r="9"/>
+    <text class="ar-t" x="654" y="390.8" font-size="10.5" text-anchor="middle">24</text>
   </g>
   <g class="ar-edge" id="af-e-25" data-edge="25" data-from="registry" data-to="peru-collector" tabindex="0">
     <title>25. Registro de fuentes (registry/) → Recolector en el Perú: URL peru-server y PDF. El recolector lee el registro de GitHub con su token (o la copia del kit), suma a su lista fija las URL peru-server y sus reglas para seguir PDF, y mide hasta 60 URL unknown, suspected-geoblock o down que esta corrida no pidió.</title>
@@ -304,27 +304,27 @@
   </g>
   <g class="ar-edge" id="af-e-28" data-edge="28" data-from="data-peru-branch" data-to="peru-collector" tabindex="0">
     <title>28. Rama data-peru → Recolector en el Perú: copia anterior. Antes de subir, el recolector lee su copia anterior y conserva hasta 72 h las URL que esta noche fallaron, marcadas carried.</title>
-    <path class="ar-e ar-e-data" d="M744 222 L732 222 Q726 222 726 228 L726 396 Q726 402 720 402 L631 402" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="726" cy="312" r="9"/>
-    <text class="ar-t" x="726" y="315.8" font-size="10.5" text-anchor="middle">28</text>
+    <path class="ar-e ar-e-data" d="M744 222 L732 222 Q726 222 726 228 L726 402 Q726 408 720 408 L631 408" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="726" cy="315" r="9"/>
+    <text class="ar-t" x="726" y="318.8" font-size="10.5" text-anchor="middle">28</text>
   </g>
   <g class="ar-edge" id="af-e-29" data-edge="29" data-from="peru-collector" data-to="observatory-workflow" tabindex="0">
     <title>29. Recolector en el Perú → Actualización diaria (observatory.yml): pide actualizar (enso-refresh). Tras subir la copia envía repository_dispatch enso-refresh para que el sitio se actualice sin esperar a las 23:37. Si hay una corrida en curso, queda en cola. Viene activo en el kit.</title>
-    <path class="ar-e ar-e-trigger" d="M631 438 L702 438 Q708 438 708 444 L708 2220 Q708 2226 714 2226 L1134 2226 Q1140 2226 1140 2232 L1140 2251.7" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
+    <path class="ar-e ar-e-trigger" d="M631 450 L702 450 Q708 450 708 456 L708 2220 Q708 2226 714 2226 L1134 2226 Q1140 2226 1140 2232 L1140 2251.7" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
     <circle class="ar-badge ar-e-trigger" cx="924" cy="2226" r="9"/>
     <text class="ar-t" x="924" y="2229.8" font-size="10.5" text-anchor="middle">29</text>
   </g>
   <g class="ar-edge" id="af-e-30" data-edge="30" data-from="n8n-collector" data-to="data-n8n-branch" tabindex="0">
     <title>30. Recolector n8n (nube AWS) → Rama data-n8n: commit que reemplaza la rama. n8n sube los archivos nuevos por la API de GitHub, arma un commit sin padre y mueve data-n8n. index.json y heartbeat.json van siempre, aunque nada responda.</title>
-    <path class="ar-e ar-e-data" d="M631 582 L708 582 Q714 582 714 576 L714 360 Q714 354 720 354 L744 354" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="714" cy="468" r="9"/>
-    <text class="ar-t" x="714" y="471.8" font-size="10.5" text-anchor="middle">30</text>
+    <path class="ar-e ar-e-data" d="M631 600 L708 600 Q714 600 714 594 L714 360 Q714 354 720 354 L744 354" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="714" cy="477" r="9"/>
+    <text class="ar-t" x="714" y="480.8" font-size="10.5" text-anchor="middle">30</text>
   </g>
   <g class="ar-edge" id="af-e-31" data-edge="31" data-from="data-n8n-branch" data-to="n8n-collector" tabindex="0">
     <title>31. Rama data-n8n → Recolector n8n (nube AWS): copia anterior. Su nodo «Leer copia anterior» lee el index.json de data-n8n y conserva hasta 72 h las URL que esta noche fallaron, marcadas carried.</title>
-    <path class="ar-e ar-e-data" d="M744 378 L726 378 Q720 378 720 384 L720 612 Q720 618 714 618 L631 618" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="720" cy="498" r="9"/>
-    <text class="ar-t" x="720" y="501.8" font-size="10.5" text-anchor="middle">31</text>
+    <path class="ar-e ar-e-data" d="M744 378 L726 378 Q720 378 720 384 L720 624 Q720 630 714 630 L631 630" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="720" cy="504" r="9"/>
+    <text class="ar-t" x="720" y="507.8" font-size="10.5" text-anchor="middle">31</text>
   </g>
   <g class="ar-edge" id="af-e-32" data-edge="32" data-from="collector-kit" data-to="peru-operator" tabindex="0">
     <title>32. Kit y verificación del recolector → Responsable del equipo en el Perú: kit .zip y VERIFICAR. La persona baja recolector-peru.zip de la versión recolector-kit y corre VERIFICAR (el informe queda en logs/ para enviarlo). El equipo no se actualiza solo: un kit nuevo se instala con ACTUALIZAR.</title>
@@ -334,9 +334,9 @@
   </g>
   <g class="ar-edge" id="af-e-33" data-edge="33" data-from="peru-operator" data-to="peru-collector" tabindex="0">
     <title>33. Responsable del equipo en el Perú → Recolector en el Perú: instala, token y tarea. Al ejecutar INSTALAR con el token queda registrada la tarea programada de las 21:00. El recolector le avisa en el escritorio tras 2 fallas o si el token vence en menos de 21 días.</title>
-    <path class="ar-e ar-e-human" d="M564 2459.8 L564 2442 Q564 2436 570 2436 L672 2436 Q678 2436 678 2430 L678 480 Q678 474 672 474 L631 474" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="678" cy="1455" r="9"/>
-    <text class="ar-t" x="678" y="1458.8" font-size="10.5" text-anchor="middle">33</text>
+    <path class="ar-e ar-e-human" d="M564 2459.8 L564 2442 Q564 2436 570 2436 L672 2436 Q678 2436 678 2430 L678 492 Q678 486 672 486 L631 486" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="678" cy="1461" r="9"/>
+    <text class="ar-t" x="678" y="1464.8" font-size="10.5" text-anchor="middle">33</text>
   </g>
   <g class="ar-edge" id="af-e-34" data-edge="34" data-from="maintainers" data-to="peru-operator" tabindex="0">
     <title>34. Mantenedores y propietario → Responsable del equipo en el Perú: token y kit. Le dan un token de GitHub de grano fino (solo este repositorio) y el kit, y uno nuevo cuando el recolector avisa que vence.</title>
@@ -346,9 +346,9 @@
   </g>
   <g class="ar-edge" id="af-e-35" data-edge="35" data-from="n8n-colleague" data-to="n8n-collector" tabindex="0">
     <title>35. Colega que opera n8n → Recolector n8n (nube AWS): importa y activa. La persona importa n8n/dist/enso-n8n-recolector.json en su n8n, elige la credencial de GitHub y lo activa. Los nodos se regeneran con build.mjs, no se editan en n8n.</title>
-    <path class="ar-e ar-e-human" d="M810 2459.8 L810 2406 Q810 2400 804 2400 L690 2400 Q684 2400 684 2394 L684 654 Q684 648 678 648 L631 648" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="684" cy="1524" r="9"/>
-    <text class="ar-t" x="684" y="1527.8" font-size="10.5" text-anchor="middle">35</text>
+    <path class="ar-e ar-e-human" d="M810 2459.8 L810 2406 Q810 2400 804 2400 L690 2400 Q684 2400 684 2394 L684 672 Q684 666 678 666 L631 666" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="684" cy="1533" r="9"/>
+    <text class="ar-t" x="684" y="1536.8" font-size="10.5" text-anchor="middle">35</text>
   </g>
   <g class="ar-edge" id="af-e-36" data-edge="36" data-from="maintainers" data-to="n8n-colleague" tabindex="0">
     <title>36. Mantenedores y propietario → Colega que opera n8n: token de GitHub. Le dan un token de grano fino (solo este repositorio, Contents de lectura y escritura, 1 año) para la credencial de n8n. n8n anota cuándo vence y la actualización diaria avisa desde 21 días antes (relay-token-expiring); si vence, la copia deja de subir y sale relay-n8n-stale.</title>
@@ -358,33 +358,33 @@
   </g>
   <g class="ar-edge" id="af-e-37" data-edge="37" data-from="observatory-workflow" data-to="fetch" tabindex="0">
     <title>37. Actualización diaria (observatory.yml) → Descarga en GitHub Actions (Fetcher): lanza el pipeline. El paso «Fetch, validate and build» corre python -m enso.observatory con las copias del Perú, de n8n y de la consola de documentos, el histórico y el estado reader ya bajados, con 26 min de límite.</title>
-    <path class="ar-e ar-e-trigger" d="M1206 2251.7 L1206 1938 Q1206 1932 1200 1932 L672 1932 Q666 1932 666 1926 L666 888 Q666 882 660 882 L631 882" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="666" cy="1407" r="9"/>
-    <text class="ar-t" x="666" y="1410.8" font-size="10.5" text-anchor="middle">37</text>
+    <path class="ar-e ar-e-trigger" d="M1206 2251.7 L1206 1938 Q1206 1932 1200 1932 L672 1932 Q666 1932 666 1926 L666 900 Q666 894 660 894 L631 894" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="666" cy="1413" r="9"/>
+    <text class="ar-t" x="666" y="1416.8" font-size="10.5" text-anchor="middle">37</text>
   </g>
   <g class="ar-edge" id="af-e-38" data-edge="38" data-from="data-peru-branch" data-to="fetch" tabindex="0">
     <title>38. Rama data-peru → Descarga en GitHub Actions (Fetcher): copia del Perú (relay-peru). Si Actions no obtiene respuesta válida, o la URL es solo del Perú, usa la copia de data-peru: hasta 7 días de antigüedad, estado 200 y sha256 verificado.</title>
-    <path class="ar-e ar-e-fallback" d="M744 252 L678 252 Q672 252 672 258 L672 720 Q672 726 666 726 L631 726" stroke-dasharray="6 4" marker-end="url(#af-m-fallback)"/>
-    <circle class="ar-badge ar-e-fallback" cx="708" cy="252" r="9"/>
-    <text class="ar-t" x="708" y="255.8" font-size="10.5" text-anchor="middle">38</text>
+    <path class="ar-e ar-e-fallback" d="M744 252 L678 252 Q672 252 672 258 L672 732 Q672 738 666 738 L631 738" stroke-dasharray="6 4" marker-end="url(#af-m-fallback)"/>
+    <circle class="ar-badge ar-e-fallback" cx="672" cy="495" r="9"/>
+    <text class="ar-t" x="672" y="498.8" font-size="10.5" text-anchor="middle">38</text>
   </g>
   <g class="ar-edge" id="af-e-39" data-edge="39" data-from="data-n8n-branch" data-to="fetch" tabindex="0">
     <title>39. Rama data-n8n → Descarga en GitHub Actions (Fetcher): copia de n8n (relay-n8n). Lo mismo con las copias de n8n, válidas hasta 72 h. Si el Perú y n8n tienen copia de la misma URL, gana la más reciente.</title>
-    <path class="ar-e ar-e-fallback" d="M744 408 L672 408 Q666 408 666 414 L666 786 Q666 792 660 792 L631 792" stroke-dasharray="6 4" marker-end="url(#af-m-fallback)"/>
-    <circle class="ar-badge ar-e-fallback" cx="666" cy="600" r="9"/>
-    <text class="ar-t" x="666" y="603.8" font-size="10.5" text-anchor="middle">39</text>
+    <path class="ar-e ar-e-fallback" d="M744 408 L732 408 Q726 408 726 414 L726 540 Q726 546 720 546 L672 546 Q666 546 666 552 L666 798 Q666 804 660 804 L631 804" stroke-dasharray="6 4" marker-end="url(#af-m-fallback)"/>
+    <circle class="ar-badge ar-e-fallback" cx="666" cy="675" r="9"/>
+    <text class="ar-t" x="666" y="678.8" font-size="10.5" text-anchor="middle">39</text>
   </g>
   <g class="ar-edge" id="af-e-40" data-edge="40" data-from="internet-archive" data-to="fetch" tabindex="0">
     <title>40. Internet Archive (Wayback) → Descarga en GitHub Actions (Fetcher): copia archivada. Si la URL, la réplica y las copias fallan, se usa la última copia del Wayback, con su fecha. Para el ENFEN (listado y PDF) se pide una nueva si no hay o si la que hay tiene más de un día, y robots.txt lo permite.</title>
-    <path class="ar-e ar-e-fallback" d="M744 720 L660 720 Q654 720 654 726 L654 852 Q654 858 648 858 L631 858" stroke-dasharray="6 4" marker-end="url(#af-m-fallback)"/>
-    <circle class="ar-badge ar-e-fallback" cx="654" cy="789" r="9"/>
-    <text class="ar-t" x="654" y="792.8" font-size="10.5" text-anchor="middle">40</text>
+    <path class="ar-e ar-e-fallback" d="M744 720 L660 720 Q654 720 654 726 L654 870 Q654 876 648 876 L631 876" stroke-dasharray="6 4" marker-end="url(#af-m-fallback)"/>
+    <circle class="ar-badge ar-e-fallback" cx="654" cy="798" r="9"/>
+    <text class="ar-t" x="654" y="801.8" font-size="10.5" text-anchor="middle">40</text>
   </g>
   <g class="ar-edge" id="af-e-41" data-edge="41" data-from="fetch" data-to="official-parse" tabindex="0">
     <title>41. Descarga en GitHub Actions (Fetcher) → Lectura de fuentes oficiales: respuesta con procedencia. Cada respuesta llega con cuerpo, canal, URL, fecha de copia, sha256 e intentos; si todo falló, llega el error con los intentos.</title>
-    <path class="ar-e ar-e-data" d="M631 768 L714 768 Q720 768 720 762 L720 636 Q720 630 726 630 L1056 630 Q1062 630 1062 624 L1062 198 Q1062 192 1068 192 L1089 192" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1062" cy="411" r="9"/>
-    <text class="ar-t" x="1062" y="414.8" font-size="10.5" text-anchor="middle">41</text>
+    <path class="ar-e ar-e-data" d="M631 786 L714 786 Q720 786 720 780 L720 642 Q720 636 726 636 L1056 636 Q1062 636 1062 630 L1062 198 Q1062 192 1068 192 L1089 192" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1062" cy="414" r="9"/>
+    <text class="ar-t" x="1062" y="417.8" font-size="10.5" text-anchor="middle">41</text>
   </g>
   <g class="ar-edge" id="af-e-42" data-edge="42" data-from="previous-publication" data-to="official-parse" tabindex="0">
     <title>42. Publicación anterior (data/ en vivo) → Lectura de fuentes oficiales: último dato válido. Se lee sources/&lt;id&gt;.json de la publicación anterior para comparar la huella del formato. Si la fuente falla, se reutiliza ese dato con su fecha real, marcado carried. Si la fuente falla y ese archivo tampoco se pudo leer, se anota previous-unreachable: la publicación sale sin dato de la fuente.</title>
@@ -412,7 +412,7 @@
   </g>
   <g class="ar-edge" id="af-e-46" data-edge="46" data-from="fetch" data-to="news-collect" tabindex="0">
     <title>46. Descarga en GitHub Actions (Fetcher) → Noticias y alertas: lectura y filtro: cuerpos de los feeds. Los feeds se bajan con dos clientes propios (normal, y de un solo intento para los reader) que comparten las copias del Perú y de n8n, pero nunca usan el Internet Archive.</title>
-    <path class="ar-e ar-e-data" d="M631 834 L714 834 Q720 834 720 828 L720 810 Q720 804 726 804 L1038 804 Q1044 804 1044 798 L1044 588 Q1044 582 1050 582 L1089 582" marker-end="url(#af-m-data)"/>
+    <path class="ar-e ar-e-data" d="M631 852 L714 852 Q720 852 720 846 L720 810 Q720 804 726 804 L1038 804 Q1044 804 1044 798 L1044 588 Q1044 582 1050 582 L1089 582" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="1044" cy="693" r="9"/>
     <text class="ar-t" x="1044" y="696.8" font-size="10.5" text-anchor="middle">46</text>
   </g>
@@ -580,9 +580,9 @@
   </g>
   <g class="ar-edge" id="af-e-74" data-edge="74" data-from="publication-data" data-to="github-issues" tabindex="0">
     <title>74. Archivos publicados (data/) → Issues de incidencias (incidente-datos): run-report a issues. El job incidents baja run-report.json y abre, actualiza o cierra un issue por huella; un format-drift no lo cierra: lo comenta una vez y espera a una persona. Si build, deploy o archive fallan, abre además «La actualización diaria falló». Todo esto solo en main; en otra rama muestra lo que haría.</title>
-    <path class="ar-e ar-e-control" d="M1434 360 L1368 360 Q1362 360 1362 366 L1362 678 Q1362 684 1356 684 L1014 684 Q1008 684 1008 690 L1008 1494 Q1008 1500 1014 1500 L1026 1500 Q1032 1500 1032 1506 L1032 2430 Q1032 2436 1038 2436 L1146 2436 Q1152 2436 1152 2442 L1152 2459.8" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="1032" cy="1968" r="9"/>
-    <text class="ar-t" x="1032" y="1971.8" font-size="10.5" text-anchor="middle">74</text>
+    <path class="ar-e ar-e-control" d="M1434 360 L1374 360 Q1368 360 1368 366 L1368 828 Q1368 834 1362 834 L1050 834 Q1044 834 1044 840 L1044 942 Q1044 948 1038 948 L1026 948 Q1020 948 1020 954 L1020 2430 Q1020 2436 1026 2436 L1146 2436 Q1152 2436 1152 2442 L1152 2459.8" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="1020" cy="1692" r="9"/>
+    <text class="ar-t" x="1020" y="1695.8" font-size="10.5" text-anchor="middle">74</text>
   </g>
   <g class="ar-edge" id="af-e-75" data-edge="75" data-from="github-issues" data-to="maintainers" tabindex="0">
     <title>75. Issues de incidencias (incidente-datos) → Mantenedores y propietario: avisos para revisar. Los mantenedores ven las incidencias abiertas con la etiqueta incidente-datos; se cierran solas cuando el problema deja de aparecer, salvo un format-drift: ese lo cierra una persona después de revisar que los valores publicados sean coherentes.</title>
@@ -610,15 +610,15 @@
   </g>
   <g class="ar-edge" id="af-e-79" data-edge="79" data-from="data-peru-branch" data-to="watchdog" tabindex="0">
     <title>79. Rama data-peru → Vigilante de GitHub (watchdog.yml): latido del Perú. Cada 6 horas el vigilante lee heartbeat.json de data-peru por la API de GitHub. Más de 36 h sin latido es un recolector callado, aunque el flujo diario esté fallando y no llegue a sincronizar sus incidencias. Si la rama no existe, no se revisa.</title>
-    <path class="ar-e ar-e-data" d="M976 276 L1002 276 Q1008 276 1008 282 L1008 468 Q1008 474 1002 474 L708 474 Q702 474 702 480 L702 2202 Q702 2208 708 2208 L1476 2208 Q1482 2208 1482 2214 L1482 2251.7" marker-end="url(#af-m-data)"/>
+    <path class="ar-e ar-e-data" d="M976 276 L996 276 Q1002 276 1002 282 L1002 468 Q1002 474 996 474 L708 474 Q702 474 702 480 L702 2202 Q702 2208 708 2208 L1476 2208 Q1482 2208 1482 2214 L1482 2251.7" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="1092" cy="2208" r="9"/>
     <text class="ar-t" x="1092" y="2211.8" font-size="10.5" text-anchor="middle">79</text>
   </g>
   <g class="ar-edge" id="af-e-80" data-edge="80" data-from="data-n8n-branch" data-to="watchdog" tabindex="0">
     <title>80. Rama data-n8n → Vigilante de GitHub (watchdog.yml): latido de n8n. Lo mismo con heartbeat.json de data-n8n: así se ve un flujo de n8n detenido aunque la actualización diaria no corra.</title>
-    <path class="ar-e ar-e-data" d="M976 420 L1044 420 Q1050 420 1050 426 L1050 795 Q1050 798 1047 798 L1047 798 Q1044 798 1044 801 L1044 942 Q1044 948 1038 948 L1026 948 Q1020 948 1020 954 L1020 2208 Q1020 2214 1026 2214 L1542 2214 Q1548 2214 1548 2220 L1548 2251.7" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1020" cy="1581" r="9"/>
-    <text class="ar-t" x="1020" y="1584.8" font-size="10.5" text-anchor="middle">80</text>
+    <path class="ar-e ar-e-data" d="M976 420 L1044 420 Q1050 420 1050 426 L1050 774 Q1050 780 1044 780 L996 780 Q990 780 990 786 L990 960 Q990 966 996 966 L1002 966 Q1008 966 1008 972 L1008 1494 Q1008 1500 1014 1500 L1026 1500 Q1032 1500 1032 1506 L1032 2208 Q1032 2214 1038 2214 L1542 2214 Q1548 2214 1548 2220 L1548 2251.7" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1032" cy="1857" r="9"/>
+    <text class="ar-t" x="1032" y="1860.8" font-size="10.5" text-anchor="middle">80</text>
   </g>
   <g class="ar-edge" id="af-e-81" data-edge="81" data-from="watchdog" data-to="probe-sources" tabindex="0">
     <title>81. Vigilante de GitHub (watchdog.yml) → Sondeo semanal de alcance: relanza el sondeo. Si probe-sources.yml no tiene una corrida buena en la rama principal en 8 días (GitHub puede saltarse una programada), lo relanza, como mucho una vez al día y sin abrir issue. Sin sondeo, las URL nuevas quedan unknown y los canales no siguen a los servidores que dejan de responder.</title>
@@ -682,7 +682,7 @@
   </g>
   <g class="ar-edge" id="af-e-91" data-edge="91" data-from="doc-console" data-to="data-manual-branch" tabindex="0">
     <title>91. Consola de documentos (/admin/documentos.html) → Rama data-manual: commit con el PDF. Blob del PDF en flujo, árbol con index.json nuevo, commit y avance de la rama sin forzar; si otra subida la movió, se rehace una vez.</title>
-    <path class="ar-e ar-e-data" d="M1434 1434 L1404 1434 Q1398 1434 1398 1428 L1398 678 Q1398 672 1392 672 L1014 672 Q1008 672 1008 666 L1008 588 Q1008 582 1002 582 L976 582" marker-end="url(#af-m-data)"/>
+    <path class="ar-e ar-e-data" d="M1434 1434 L1404 1434 Q1398 1434 1398 1428 L1398 678 Q1398 672 1392 672 L1008 672 Q1002 672 1002 666 L1002 588 Q1002 582 996 582 L976 582" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="1416" cy="1434" r="9"/>
     <text class="ar-t" x="1416" y="1437.8" font-size="10.5" text-anchor="middle">91</text>
   </g>
@@ -694,27 +694,27 @@
   </g>
   <g class="ar-edge" id="af-e-93" data-edge="93" data-from="data-manual-branch" data-to="fetch" tabindex="0">
     <title>93. Rama data-manual → Descarga en GitHub Actions (Fetcher): copia subida (relay-manual). El pipeline la busca con la misma URL que el documento (o manual://enfen-informe/&lt;id&gt; si no se conoce). Se valida como cualquier otra copia: otro número u otro periodo no se publica y el documento sigue pendiente con el motivo.</title>
-    <path class="ar-e ar-e-fallback" d="M744 552 L732 552 Q726 552 726 558 L726 810 Q726 816 720 816 L631 816" stroke-dasharray="6 4" marker-end="url(#af-m-fallback)"/>
-    <circle class="ar-badge ar-e-fallback" cx="726" cy="684" r="9"/>
-    <text class="ar-t" x="726" y="687.8" font-size="10.5" text-anchor="middle">93</text>
+    <path class="ar-e ar-e-fallback" d="M744 552 L732 552 Q726 552 726 558 L726 822 Q726 828 720 828 L631 828" stroke-dasharray="6 4" marker-end="url(#af-m-fallback)"/>
+    <circle class="ar-badge ar-e-fallback" cx="726" cy="690" r="9"/>
+    <text class="ar-t" x="726" y="693.8" font-size="10.5" text-anchor="middle">93</text>
   </g>
   <g class="ar-edge" id="af-e-94" data-edge="94" data-from="official-parse" data-to="n8n-extractor" tabindex="0">
     <title>94. Lectura de fuentes oficiales → Extractor de informes n8n (opcional): texto sin leer (opcional). Solo si el lector fijo falla (el informe técnico cambió de formato o la perspectiva del comunicado no se pudo leer) y está el secreto ENSO_LLM_EXTRACT_URL: el pipeline manda kind, el esquema y el texto (hasta 120 000 caracteres) con el token ENSO_LLM_EXTRACT_TOKEN. Del informe, el mismo PDF no se vuelve a consultar si el modelo ya respondió.</title>
-    <path class="ar-e ar-e-fallback" d="M1089 228 L1008 228 Q1002 228 1002 234 L1002 810 Q1002 816 996 816 L732 816 Q726 816 726 822 L726 960 Q726 966 720 966 L631 966" stroke-dasharray="6 4" marker-end="url(#af-m-fallback)"/>
-    <circle class="ar-badge ar-e-fallback" cx="1002" cy="522" r="9"/>
-    <text class="ar-t" x="1002" y="525.8" font-size="10.5" text-anchor="middle">94</text>
+    <path class="ar-e ar-e-fallback" d="M1089 228 L1014 228 Q1008 228 1008 234 L1008 954 Q1008 960 1002 960 L660 960 Q654 960 654 966 L654 978 Q654 984 648 984 L631 984" stroke-dasharray="6 4" marker-end="url(#af-m-fallback)"/>
+    <circle class="ar-badge ar-e-fallback" cx="1008" cy="594" r="9"/>
+    <text class="ar-t" x="1008" y="597.8" font-size="10.5" text-anchor="middle">94</text>
   </g>
   <g class="ar-edge" id="af-e-95" data-edge="95" data-from="n8n-extractor" data-to="official-parse" tabindex="0">
     <title>95. Extractor de informes n8n (opcional) → Lectura de fuentes oficiales: propuesta para revisión. La respuesta se vuelve a validar con el esquema y queda como propuesta, con sus errores de esquema, en informe.review u outlookReview de dashboard.json. Nunca reemplaza un dato ni se publica como tal, y el sitio no la muestra. Si el flujo no responde, se anota llm-extract-unavailable.</title>
-    <path class="ar-e ar-e-data" d="M631 1026 L714 1026 Q720 1026 720 1020 L720 960 Q720 954 726 954 L1014 954 Q1020 954 1020 948 L1020 270 Q1020 264 1026 264 L1089 264" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1020" cy="609" r="9"/>
-    <text class="ar-t" x="1020" y="612.8" font-size="10.5" text-anchor="middle">95</text>
+    <path class="ar-e ar-e-data" d="M631 1044 L720 1044 Q726 1044 726 1038 L726 960 Q726 954 732 954 L1014 954 Q1020 954 1020 948 L1020 270 Q1020 264 1026 264 L1089 264" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="873" cy="954" r="9"/>
+    <text class="ar-t" x="873" y="957.8" font-size="10.5" text-anchor="middle">95</text>
   </g>
   <g class="ar-edge" id="af-e-96" data-edge="96" data-from="n8n-colleague" data-to="n8n-extractor" tabindex="0">
     <title>96. Colega que opera n8n → Extractor de informes n8n (opcional): importa y crea credenciales. Si se usa, la persona importa n8n/dist/enso-n8n-extractor.json, crea las credenciales «Token del extractor ENSO» y «OpenAI ENSO (n8n)» y lo activa; su Production URL y el token van a los secretos ENSO_LLM_EXTRACT_URL y ENSO_LLM_EXTRACT_TOKEN del repositorio.</title>
-    <path class="ar-e ar-e-human" d="M912 2459.8 L912 2400 Q912 2394 906 2394 L660 2394 Q654 2394 654 2388 L654 1092 Q654 1086 648 1086 L631 1086" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="654" cy="1740" r="9"/>
-    <text class="ar-t" x="654" y="1743.8" font-size="10.5" text-anchor="middle">96</text>
+    <path class="ar-e ar-e-human" d="M912 2459.8 L912 2400 Q912 2394 906 2394 L660 2394 Q654 2394 654 2388 L654 1110 Q654 1104 648 1104 L631 1104" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="654" cy="1749" r="9"/>
+    <text class="ar-t" x="654" y="1752.8" font-size="10.5" text-anchor="middle">96</text>
   </g>
   <g class="ar-edge" id="af-e-97" data-edge="97" data-from="data-manual-branch" data-to="event-log" tabindex="0">
     <title>97. Rama data-manual → Registro de incidencias: salud de la copia subida. Al empezar, el pipeline abre la rama data-manual: si existe y no se pudo bajar o leer, anota manual-unreadable (advertencia) y las subidas no se usan en esta corrida; si la leyó, manual-ok (info). Que la rama no exista no se anota.</title>
@@ -730,13 +730,13 @@
   </g>
   <g class="ar-edge" id="af-e-99" data-edge="99" data-from="memoria-sources" data-to="memoria-harvest" tabindex="0">
     <title>99. Archivos de desastres pasados (66 fuentes) → Cosecha del catálogo histórico (memoria-cosecha.yml): descargas largas, con pausa. Con al menos 5 s entre pedidos a cada servidor (o su Crawl-delay, si es mayor) y respetando su robots.txt, salvo los Disallow de las instituciones públicas peruanas, que autorizaron la descarga. Nunca se salta una verificación antirobots, un muro de pago ni un inicio de sesión.</title>
-    <path class="ar-e ar-e-data" d="M286 1842 L366 1842 Q372 1842 372 1836 L372 1266 Q372 1260 378 1260 L399 1260" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="372" cy="1551" r="9"/>
-    <text class="ar-t" x="372" y="1554.8" font-size="10.5" text-anchor="middle">99</text>
+    <path class="ar-e ar-e-data" d="M286 1842 L366 1842 Q372 1842 372 1836 L372 1284 Q372 1278 378 1278 L399 1278" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="372" cy="1560" r="9"/>
+    <text class="ar-t" x="372" y="1563.8" font-size="10.5" text-anchor="middle">99</text>
   </g>
   <g class="ar-edge" id="af-e-100" data-edge="100" data-from="memoria-harvest" data-to="memoria-build" tabindex="0">
     <title>100. Cosecha del catálogo histórico (memoria-cosecha.yml) → Catálogo histórico e indicadores (build_historico): lo bajado, desde la caché. Cuando no falta ninguna fuente, build_historico --sin-red --parcial lee los archivos de la caché, compara su SHA-256 con el manifiesto y anota en el PR qué cambió en cada fuente.</title>
-    <path class="ar-e ar-e-data" d="M631 1212 L720 1212 Q726 1212 726 1218 L726 1488 Q726 1494 732 1494 L1056 1494 Q1062 1494 1062 1488 L1062 1308 Q1062 1302 1068 1302 L1089 1302" marker-end="url(#af-m-data)"/>
+    <path class="ar-e ar-e-data" d="M631 1224 L720 1224 Q726 1224 726 1230 L726 1488 Q726 1494 732 1494 L1056 1494 Q1062 1494 1062 1488 L1062 1308 Q1062 1302 1068 1302 L1089 1302" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="894" cy="1494" r="11"/>
     <text class="ar-t" x="894" y="1497.8" font-size="10.5" text-anchor="middle">100</text>
   </g>
@@ -748,7 +748,7 @@
   </g>
   <g class="ar-edge" id="af-e-102" data-edge="102" data-from="maintainers" data-to="memoria-harvest" tabindex="0">
     <title>102. Mantenedores y propietario → Cosecha del catálogo histórico (memoria-cosecha.yml): revisan y fusionan el PR del catálogo. Una persona revisa la tabla de cambios por fuente del PR antes de fusionarlo. También puede pedir a mano «reconstruir» (PR con lo bajado hasta ahora) o «renovar» (cosecha nueva desde cero).</title>
-    <path class="ar-e ar-e-human" d="M1122 2712.8 L1122 2664 Q1122 2658 1116 2658 L1014 2658 Q1008 2658 1008 2652 L1008 1518 Q1008 1512 1002 1512 L666 1512 Q660 1512 660 1506 L660 1314 Q660 1308 654 1308 L631 1308" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <path class="ar-e ar-e-human" d="M1122 2712.8 L1122 2664 Q1122 2658 1116 2658 L1014 2658 Q1008 2658 1008 2652 L1008 1518 Q1008 1512 1002 1512 L666 1512 Q660 1512 660 1506 L660 1332 Q660 1326 654 1326 L631 1326" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
     <circle class="ar-badge ar-e-human" cx="1008" cy="2085" r="11"/>
     <text class="ar-t" x="1008" y="2088.8" font-size="10.5" text-anchor="middle">102</text>
   </g>
@@ -1011,84 +1011,85 @@
     <a class="ar-annex" href="anexos/a1.svg" data-annex="a1"><title>Anexo A1: Fuentes, alcance y registro</title><rect class="ar-tag" x="595.6" y="171" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="183.5" font-size="10.5" text-anchor="middle">A1</text></a>
   </g>
   <g class="ar-node-g" id="af-n-peru-collector" data-node="peru-collector">
-    <title>Recolector en el Perú. Programa en una computadora dentro del Perú que cada noche baja lo que no responde fuera del país (portal del ENFEN, SENAMHI, ANA) y una copia propia del ICEN, y lo sube a la rama data-peru. 21:00 Lima; reintentos hasta las 23:30.</title>
-    <rect class="ar-node ar-g-channels" x="399" y="342.9" width="232" height="155.6" rx="8"/>
-    <rect class="ar-f-channels" x="399" y="350.9" width="4" height="139.6" rx="2"/>
+    <title>Recolector en el Perú. Programa en una computadora dentro del Perú que cada noche baja lo que no responde fuera del país (portal del ENFEN, SENAMHI, ANA) y una copia propia del ICEN y de los feeds del COEN, y lo sube a la rama data-peru. 21:00 Lima; reintentos hasta las 23:30.</title>
+    <rect class="ar-node ar-g-channels" x="399" y="342.9" width="232" height="170.8" rx="8"/>
+    <rect class="ar-f-channels" x="399" y="350.9" width="4" height="154.8" rx="2"/>
     <text class="ar-t" x="411" y="367.4" font-size="12.5">Recolector en el Perú</text>
     <text class="ar-s" x="411" y="390.3" font-size="11">Programa en una computadora</text>
     <text class="ar-s" x="411" y="405.5" font-size="11">dentro del Perú que cada noche baja</text>
     <text class="ar-s" x="411" y="420.7" font-size="11">lo que no responde fuera del país</text>
     <text class="ar-s" x="411" y="435.9" font-size="11">(portal del ENFEN, SENAMHI, ANA) y</text>
-    <text class="ar-s" x="411" y="451" font-size="11">una copia propia del ICEN, y lo sube</text>
-    <text class="ar-s" x="411" y="466.2" font-size="11">a la rama data-peru.</text>
-    <text class="ar-m" x="411" y="485.4" font-size="10.5">21:00 Lima; reintentos hasta las 23:30</text>
+    <text class="ar-s" x="411" y="451" font-size="11">una copia propia del ICEN y de los</text>
+    <text class="ar-s" x="411" y="466.2" font-size="11">feeds del COEN, y lo sube a la rama</text>
+    <text class="ar-s" x="411" y="481.4" font-size="11">data-peru.</text>
+    <text class="ar-m" x="411" y="500.6" font-size="10.5">21:00 Lima; reintentos hasta las 23:30</text>
     <a class="ar-annex" href="anexos/a2.svg" data-annex="a2"><title>Anexo A2: Recolector en el Perú: el servidor local</title><rect class="ar-tag" x="595.6" y="349.9" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="362.4" font-size="10.5" text-anchor="middle">A2</text></a>
   </g>
   <g class="ar-node-g" id="af-n-n8n-collector" data-node="n8n-collector">
     <title>Recolector n8n (nube AWS). Flujo de n8n en AWS que cada noche baja las URL que el registro asigna a n8n y deja una segunda copia en la rama data-n8n, por si GitHub Actions no obtiene respuesta. 22:50 Lima · canal n8n del registro.</title>
-    <rect class="ar-node ar-g-channels" x="399" y="524.5" width="232" height="152.9" rx="8"/>
-    <rect class="ar-f-channels" x="399" y="532.5" width="4" height="136.9" rx="2"/>
-    <text class="ar-t" x="411" y="549" font-size="12.5">Recolector n8n (nube</text>
-    <text class="ar-t" x="411" y="565.2" font-size="12.5">AWS)</text>
-    <text class="ar-s" x="411" y="584.4" font-size="11">Flujo de n8n en AWS que cada noche</text>
-    <text class="ar-s" x="411" y="599.6" font-size="11">baja las URL que el registro asigna a</text>
-    <text class="ar-s" x="411" y="614.7" font-size="11">n8n y deja una segunda copia en la</text>
-    <text class="ar-s" x="411" y="629.9" font-size="11">rama data-n8n, por si GitHub Actions</text>
-    <text class="ar-s" x="411" y="645.1" font-size="11">no obtiene respuesta.</text>
-    <text class="ar-m" x="411" y="664.3" font-size="10.5">22:50 Lima · canal n8n del registro</text>
-    <a class="ar-annex" href="anexos/a3.svg" data-annex="a3"><title>Anexo A3: n8n en la nube (AWS): segunda copia y flujos auxiliares</title><rect class="ar-tag" x="595.6" y="531.5" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="544" font-size="10.5" text-anchor="middle">A3</text></a>
+    <rect class="ar-node ar-g-channels" x="399" y="539.6" width="232" height="152.9" rx="8"/>
+    <rect class="ar-f-channels" x="399" y="547.6" width="4" height="136.9" rx="2"/>
+    <text class="ar-t" x="411" y="564.1" font-size="12.5">Recolector n8n (nube</text>
+    <text class="ar-t" x="411" y="580.4" font-size="12.5">AWS)</text>
+    <text class="ar-s" x="411" y="599.6" font-size="11">Flujo de n8n en AWS que cada noche</text>
+    <text class="ar-s" x="411" y="614.7" font-size="11">baja las URL que el registro asigna a</text>
+    <text class="ar-s" x="411" y="629.9" font-size="11">n8n y deja una segunda copia en la</text>
+    <text class="ar-s" x="411" y="645.1" font-size="11">rama data-n8n, por si GitHub Actions</text>
+    <text class="ar-s" x="411" y="660.3" font-size="11">no obtiene respuesta.</text>
+    <text class="ar-m" x="411" y="679.5" font-size="10.5">22:50 Lima · canal n8n del registro</text>
+    <a class="ar-annex" href="anexos/a3.svg" data-annex="a3"><title>Anexo A3: n8n en la nube (AWS): segunda copia y flujos auxiliares</title><rect class="ar-tag" x="595.6" y="546.6" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="559.1" font-size="10.5" text-anchor="middle">A3</text></a>
   </g>
   <g class="ar-node-g" id="af-n-fetch" data-node="fetch">
     <title>Descarga en GitHub Actions (Fetcher). Pide cada fuente desde servidores de GitHub en EE. UU. y anota canal, URL, fecha y sha256. Si falla, busca la copia más reciente del Perú, de n8n o de la consola de documentos, luego la réplica y al final el Internet Archive (GODAS no tiene esas copias: mantiene el dato anterior). 23:37 Lima · 8 min para las oficiales.</title>
-    <rect class="ar-node ar-g-channels" x="399" y="703.4" width="232" height="198.4" rx="8"/>
-    <rect class="ar-f-channels" x="399" y="711.4" width="4" height="182.4" rx="2"/>
-    <text class="ar-t" x="411" y="727.9" font-size="12.5">Descarga en GitHub</text>
-    <text class="ar-t" x="411" y="744.1" font-size="12.5">Actions (Fetcher)</text>
-    <text class="ar-s" x="411" y="763.3" font-size="11">Pide cada fuente desde servidores de</text>
-    <text class="ar-s" x="411" y="778.5" font-size="11">GitHub en EE. UU. y anota canal,</text>
-    <text class="ar-s" x="411" y="793.6" font-size="11">URL, fecha y sha256. Si falla, busca</text>
-    <text class="ar-s" x="411" y="808.8" font-size="11">la copia más reciente del Perú, de</text>
-    <text class="ar-s" x="411" y="824" font-size="11">n8n o de la consola de documentos,</text>
-    <text class="ar-s" x="411" y="839.2" font-size="11">luego la réplica y al final el Internet</text>
-    <text class="ar-s" x="411" y="854.4" font-size="11">Archive (GODAS no tiene esas</text>
-    <text class="ar-s" x="411" y="869.5" font-size="11">copias: mantiene el dato anterior).</text>
-    <text class="ar-m" x="411" y="888.7" font-size="10.5">23:37 Lima · 8 min para las oficiales</text>
-    <a class="ar-annex" href="anexos/a4.svg" data-annex="a4"><title>Anexo A4: Descarga en GitHub Actions y respaldo por fuente</title><rect class="ar-tag" x="595.6" y="710.4" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="722.9" font-size="10.5" text-anchor="middle">A4</text></a>
+    <rect class="ar-node ar-g-channels" x="399" y="718.5" width="232" height="198.4" rx="8"/>
+    <rect class="ar-f-channels" x="399" y="726.5" width="4" height="182.4" rx="2"/>
+    <text class="ar-t" x="411" y="743" font-size="12.5">Descarga en GitHub</text>
+    <text class="ar-t" x="411" y="759.3" font-size="12.5">Actions (Fetcher)</text>
+    <text class="ar-s" x="411" y="778.5" font-size="11">Pide cada fuente desde servidores de</text>
+    <text class="ar-s" x="411" y="793.6" font-size="11">GitHub en EE. UU. y anota canal,</text>
+    <text class="ar-s" x="411" y="808.8" font-size="11">URL, fecha y sha256. Si falla, busca</text>
+    <text class="ar-s" x="411" y="824" font-size="11">la copia más reciente del Perú, de</text>
+    <text class="ar-s" x="411" y="839.2" font-size="11">n8n o de la consola de documentos,</text>
+    <text class="ar-s" x="411" y="854.4" font-size="11">luego la réplica y al final el Internet</text>
+    <text class="ar-s" x="411" y="869.5" font-size="11">Archive (GODAS no tiene esas</text>
+    <text class="ar-s" x="411" y="884.7" font-size="11">copias: mantiene el dato anterior).</text>
+    <text class="ar-m" x="411" y="903.9" font-size="10.5">23:37 Lima · 8 min para las oficiales</text>
+    <a class="ar-annex" href="anexos/a4.svg" data-annex="a4"><title>Anexo A4: Descarga en GitHub Actions y respaldo por fuente</title><rect class="ar-tag" x="595.6" y="725.5" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="738" font-size="10.5" text-anchor="middle">A4</text></a>
   </g>
   <g class="ar-node-g" id="af-n-n8n-extractor" data-node="n8n-extractor">
     <title>Extractor de informes n8n (opcional). Flujo «ENSO · Extractor de informes (OpenAI)» que lee con un modelo de OpenAI el texto de un informe técnico o de la perspectiva de un comunicado del ENFEN cuando el lector fijo no puede. Solo propone: nada de lo que responde se publica como dato. solo si el pipeline lo llama.</title>
-    <rect class="ar-node ar-g-channels" x="399" y="927.8" width="232" height="198.4" rx="8"/>
-    <rect class="ar-f-channels" x="399" y="935.8" width="4" height="182.4" rx="2"/>
-    <text class="ar-t" x="411" y="952.3" font-size="12.5">Extractor de informes</text>
-    <text class="ar-t" x="411" y="968.5" font-size="12.5">n8n (opcional)</text>
-    <text class="ar-s" x="411" y="987.7" font-size="11">Flujo «ENSO · Extractor de informes</text>
-    <text class="ar-s" x="411" y="1002.9" font-size="11">(OpenAI)» que lee con un modelo de</text>
-    <text class="ar-s" x="411" y="1018.1" font-size="11">OpenAI el texto de un informe</text>
-    <text class="ar-s" x="411" y="1033.2" font-size="11">técnico o de la perspectiva de un</text>
-    <text class="ar-s" x="411" y="1048.4" font-size="11">comunicado del ENFEN cuando el</text>
-    <text class="ar-s" x="411" y="1063.6" font-size="11">lector fijo no puede. Solo propone:</text>
-    <text class="ar-s" x="411" y="1078.8" font-size="11">nada de lo que responde se publica</text>
-    <text class="ar-s" x="411" y="1094" font-size="11">como dato.</text>
-    <text class="ar-m" x="411" y="1113.2" font-size="10.5">solo si el pipeline lo llama</text>
-    <a class="ar-annex" href="anexos/a3.svg" data-annex="a3"><title>Anexo A3: n8n en la nube (AWS): segunda copia y flujos auxiliares</title><rect class="ar-tag" x="595.6" y="934.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="947.3" font-size="10.5" text-anchor="middle">A3</text></a>
+    <rect class="ar-node ar-g-channels" x="399" y="943" width="232" height="198.4" rx="8"/>
+    <rect class="ar-f-channels" x="399" y="951" width="4" height="182.4" rx="2"/>
+    <text class="ar-t" x="411" y="967.5" font-size="12.5">Extractor de informes</text>
+    <text class="ar-t" x="411" y="983.7" font-size="12.5">n8n (opcional)</text>
+    <text class="ar-s" x="411" y="1002.9" font-size="11">Flujo «ENSO · Extractor de informes</text>
+    <text class="ar-s" x="411" y="1018.1" font-size="11">(OpenAI)» que lee con un modelo de</text>
+    <text class="ar-s" x="411" y="1033.2" font-size="11">OpenAI el texto de un informe</text>
+    <text class="ar-s" x="411" y="1048.4" font-size="11">técnico o de la perspectiva de un</text>
+    <text class="ar-s" x="411" y="1063.6" font-size="11">comunicado del ENFEN cuando el</text>
+    <text class="ar-s" x="411" y="1078.8" font-size="11">lector fijo no puede. Solo propone:</text>
+    <text class="ar-s" x="411" y="1094" font-size="11">nada de lo que responde se publica</text>
+    <text class="ar-s" x="411" y="1109.2" font-size="11">como dato.</text>
+    <text class="ar-m" x="411" y="1128.3" font-size="10.5">solo si el pipeline lo llama</text>
+    <a class="ar-annex" href="anexos/a3.svg" data-annex="a3"><title>Anexo A3: n8n en la nube (AWS): segunda copia y flujos auxiliares</title><rect class="ar-tag" x="595.6" y="950" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="962.5" font-size="10.5" text-anchor="middle">A3</text></a>
   </g>
   <g class="ar-node-g" id="af-n-memoria-harvest" data-node="memoria-harvest">
     <title>Cosecha del catálogo histórico (memoria-cosecha.yml). Baja lo que falta de cada fuente de la memoria de desastres, en paralelo por servidor y en serie dentro de cada uno, hasta 300 min por corrida, y guarda lo bajado en la caché de Actions para seguir en la corrida siguiente. cada 6 h (minuto 41).</title>
-    <rect class="ar-node ar-g-channels" x="399" y="1152.2" width="232" height="215.8" rx="8"/>
-    <rect class="ar-f-channels" x="399" y="1160.2" width="4" height="199.8" rx="2"/>
-    <text class="ar-t" x="411" y="1176.7" font-size="12.5">Cosecha del catálogo</text>
-    <text class="ar-t" x="411" y="1193" font-size="12.5">histórico</text>
-    <text class="ar-t" x="411" y="1209.2" font-size="12.5">(memoria-cosecha.</text>
-    <text class="ar-t" x="411" y="1225.5" font-size="12.5">yml)</text>
-    <text class="ar-s" x="411" y="1244.6" font-size="11">Baja lo que falta de cada fuente de la</text>
-    <text class="ar-s" x="411" y="1259.8" font-size="11">memoria de desastres, en paralelo</text>
-    <text class="ar-s" x="411" y="1275" font-size="11">por servidor y en serie dentro de</text>
-    <text class="ar-s" x="411" y="1290.2" font-size="11">cada uno, hasta 300 min por corrida,</text>
-    <text class="ar-s" x="411" y="1305.4" font-size="11">y guarda lo bajado en la caché de</text>
-    <text class="ar-s" x="411" y="1320.5" font-size="11">Actions para seguir en la corrida</text>
-    <text class="ar-s" x="411" y="1335.7" font-size="11">siguiente.</text>
-    <text class="ar-m" x="411" y="1354.9" font-size="10.5">cada 6 h (minuto 41)</text>
-    <a class="ar-annex" href="anexos/a11.svg" data-annex="a11"><title>Anexo A11: Memoria de desastres: catálogo histórico, indicadores y pestaña</title><rect class="ar-tag" x="588.3" y="1159.2" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="605.6" y="1171.7" font-size="10.5" text-anchor="middle">A11</text></a>
+    <rect class="ar-node ar-g-channels" x="399" y="1167.4" width="232" height="215.8" rx="8"/>
+    <rect class="ar-f-channels" x="399" y="1175.4" width="4" height="199.8" rx="2"/>
+    <text class="ar-t" x="411" y="1191.9" font-size="12.5">Cosecha del catálogo</text>
+    <text class="ar-t" x="411" y="1208.1" font-size="12.5">histórico</text>
+    <text class="ar-t" x="411" y="1224.4" font-size="12.5">(memoria-cosecha.</text>
+    <text class="ar-t" x="411" y="1240.6" font-size="12.5">yml)</text>
+    <text class="ar-s" x="411" y="1259.8" font-size="11">Baja lo que falta de cada fuente de la</text>
+    <text class="ar-s" x="411" y="1275" font-size="11">memoria de desastres, en paralelo</text>
+    <text class="ar-s" x="411" y="1290.2" font-size="11">por servidor y en serie dentro de</text>
+    <text class="ar-s" x="411" y="1305.4" font-size="11">cada uno, hasta 300 min por corrida,</text>
+    <text class="ar-s" x="411" y="1320.5" font-size="11">y guarda lo bajado en la caché de</text>
+    <text class="ar-s" x="411" y="1335.7" font-size="11">Actions para seguir en la corrida</text>
+    <text class="ar-s" x="411" y="1350.9" font-size="11">siguiente.</text>
+    <text class="ar-m" x="411" y="1370.1" font-size="10.5">cada 6 h (minuto 41)</text>
+    <a class="ar-annex" href="anexos/a11.svg" data-annex="a11"><title>Anexo A11: Memoria de desastres: catálogo histórico, indicadores y pestaña</title><rect class="ar-tag" x="588.3" y="1174.4" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="605.6" y="1186.9" font-size="10.5" text-anchor="middle">A11</text></a>
   </g>
   <g class="ar-node-g" id="af-n-data-peru-branch" data-node="data-peru-branch">
     <title>Rama data-peru. Copias que sube el recolector del Perú: index.json, files/ y heartbeat.json, que distingue un equipo apagado de unas fuentes caídas. vale hasta 7 días; aviso a las 36 h.</title>

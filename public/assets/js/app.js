@@ -308,10 +308,29 @@ function probabilityCard() {
     ${tables.map(card)}${withheld.length ? html`<p class="muted small">No se muestra la tabla de ${withheld.map((r) => REGION_ES[r] || r).join(' ni la de ')}: no pasó la validación de esta publicación.</p>` : ''}</section>`;
 }
 
+// ICEN oficial de un mes que el informe técnico ya publicó y el archivo del IGP todavía no (Builder._icen_from_informe).
+function icenFromInforme() {
+  const o = latest('icen')?.informeOfficial;
+  if (!o) return '';
+  return html`<p class="metric-desc">ICEN oficial de ${F.fmtMonth(o.period)}: <strong>${F.fmtValue(o.value, 'degC')}</strong>${o.category?.short ? ` (${o.category.short})` : ''}, según el informe técnico N° ${o.informe} del ENFEN; el archivo del IGP todavía no lo trae.</p>`;
+}
+
+function icenInformeRow(ic) {
+  const o = ic?.informeOfficial;
+  if (!o) return '';
+  const cat = o.category?.short ? ` (${o.category.short.toLowerCase()})` : '';
+  return html`<dt>ICEN oficial de ${F.fmtMonth(o.period)}</dt><dd>${F.fmtValue(o.value, 'degC')}${cat}, del informe técnico N° ${o.informe}; el archivo del IGP aún no lo trae</dd>`;
+}
+
+function icenInformeProvenance(ic) {
+  const o = ic?.informeOfficial;
+  return o ? provenance(o.url, o.page, o.quote, `Informe técnico N° ${o.informe}`, S.dash.official?.enfen?.informe?.archive) : '';
+}
+
 function icenProvisional() {
   const p = latest('icen')?.provisional;
-  if (!p || informeExpired('icen-provisional')) return '';
-  return html`<p class="metric-desc">ICEN temporal de ${F.fmtMonth(p.period)}: <strong>${F.fmtValue(p.value, 'degC')}</strong>${p.category?.short ? ` (${p.category.short})` : ''}, estimado por el ENFEN en su informe técnico N° ${p.informe}. El valor oficial llega el mes siguiente.</p>`;
+  if (!p || informeExpired('icen-provisional')) return icenFromInforme();
+  return html`${icenFromInforme()}<p class="metric-desc">ICEN temporal de ${F.fmtMonth(p.period)}: <strong>${F.fmtValue(p.value, 'degC')}</strong>${p.category?.short ? ` (${p.category.short})` : ''}, estimado por el ENFEN en su informe técnico N° ${p.informe}. El valor oficial llega el mes siguiente.</p>`;
 }
 
 function sourceName(id) {
@@ -515,8 +534,10 @@ VIEWS.costero = {
           <dl class="kv">
             <dt>ICEN oficial</dt><dd>${ic ? (ic.stale ? 'Dato actual no disponible' : html`${F.fmtValue(ic.value, 'degC')} (${F.fmtMonth(ic.period)})`) : 'N/D'}</dd>
             <dt>Clasificación</dt><dd>${cur || '—'}</dd>
+            ${icenInformeRow(ic)}
             ${ic?.provisional && !informeExpired('icen-provisional') ? html`<dt>ICEN temporal</dt><dd>${F.fmtValue(ic.provisional.value, 'degC')} (${F.fmtMonth(ic.provisional.period)}${ic.provisional.category?.short ? `, ${ic.provisional.category.short.toLowerCase()}` : ''})</dd>` : ''}
           </dl>
+          ${icenInformeProvenance(ic)}
           ${ic?.provisional && !informeExpired('icen-provisional') ? html`<p class="muted small">El ICEN temporal lo estima el ENFEN antes de que exista el oficial; el oficial lo reemplaza el mes siguiente.</p>${provenance(ic.provisional.url, ic.provisional.page, ic.provisional.quote, ic.provisional.informe ? `Informe técnico N° ${ic.provisional.informe}` : '', S.dash.official?.enfen?.informe?.archive)}` : ''}
         </div>
       </div>

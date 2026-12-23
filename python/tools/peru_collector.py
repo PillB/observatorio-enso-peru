@@ -138,6 +138,13 @@ SOURCES: dict[str, list[str]] = {
         IDESEP_FEATURES,
         IDESEP_SCHEMA,
     ],
+    # Copia propia de los feeds del COEN (las mismas URL que el registro): el 21-12-2026 dejaron de responder a
+    # Actions y a n8n a la vez y el sitio se quedó sin emergencias del INDECI. La corrida diaria pide el feed directo
+    # y, si no le responde, usa esta copia (``Fetcher.get``).
+    "indeci-coen": [
+        "https://portal.indeci.gob.pe/emergencias/feed/?paged=1",
+        "https://portal.indeci.gob.pe/emergencias/feed/?s=boletin+informativo",
+    ],
     "ana": [
         "https://snirh.ana.gob.pe/",
         "https://snirh.ana.gob.pe/onrh/",
