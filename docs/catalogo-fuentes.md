@@ -70,15 +70,21 @@ un PDF): nunca se intenta pasar la verificación.
 El repositorio institucional del IMARPE (`repositorio.imarpe.gob.pe`,
 DSpace; cliente único en `python/enso/feeds/imarpe_repo.py`) recibe cada
 comunicado y cada informe técnico unos 3 días después de publicados: es la
-ruta oficial sin verificación. Su API (`/server/api`) no responde a GitHub
-Actions desde el 22 de octubre de 2026 (el nombre no resuelve; desde el Perú
-aún no se midió), así que la sonda semanal asigna sus tres búsquedas al
-recolector del Perú. La corrida diaria lee de la copia del Perú lo que ese
-equipo bajó: las búsquedas y, desde el kit 2 del recolector, los paquetes y
-PDF de los documentos que encuentran. Lo que no esté en la copia se pide
-desde Actions y hoy falla (`repository-unreachable`): el PDF llega entonces
-por las otras rutas de la lista de abajo. Su listado se suma al del portal y
-de la DHN.
+ruta oficial sin verificación. Si GitHub Actions alcanza su API (`/server/api`)
+lo mide la sonda de cada lunes, y no es estable: dejó de responder el
+22 de octubre de 2026 (el nombre no resolvía) y volvió a responder el 22 de
+diciembre; desde el Perú responde. Según esa medición, el registro asigna sus
+tres búsquedas a Actions, al recolector del Perú o a los dos. La corrida
+diaria lee primero de la copia del Perú lo que ese equipo bajó: las búsquedas
+y, desde el kit 2 del recolector, los paquetes y PDF de los documentos que
+encuentran. Lo que no esté en la copia se pide desde Actions; si Actions no
+alcanza el servidor, falla (`repository-unreachable`) y el PDF llega por las
+otras rutas de la lista de abajo. Su listado se suma al del portal y
+de la DHN. Que la sonda lo asigne a Actions no deja de lado al Perú: el
+recolector baja el repositorio cada noche, lo asigne el registro a quien lo
+asigne, y si el servidor vuelve a cortarse entre dos sondas la corrida diaria
+lee esa copia en cuanto la petición en vivo falla, sin esperar al lunes
+(`tests/test_imarpe_resiliencia.py`).
 
 gob.pe, la plataforma del Estado, es la ruta directa que GitHub Actions sí
 alcanza (cliente único en `python/enso/feeds/gobpe_enfen.py`): el SENAMHI,
@@ -126,9 +132,9 @@ emite durante los eventos con numeración propia.
 
 El IMARPE deposita cada domingo su Boletín Semanal Oceanográfico y
 Biológico-Pesquero (BS-OBP) en su repositorio institucional
-(`repositorio.imarpe.gob.pe`, API REST de DSpace; desde el 22 de octubre de
-2026 no responde a GitHub Actions y se lee de la copia del recolector del
-Perú cuando la trae; SIOFEN, en cambio, está detrás de una verificación de
+(`repositorio.imarpe.gob.pe`, API REST de DSpace; cuando no alcanza a
+Actions, lo que mide la sonda de cada lunes, se lee de la copia del
+recolector del Perú; SIOFEN, en cambio, está detrás de una verificación de
 Cloudflare). La corrida diaria busca los boletines nuevos con el cliente
 único `enso.feeds.imarpe_repo`, baja hasta dos por corrida y los lee con
 `enso.feeds.imarpe_bsobp`; publica `imarpe-bsobp.json` con el último año.
