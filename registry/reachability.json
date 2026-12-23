@@ -9053,6 +9053,370 @@
      "vantage": "peru-server"
     }
    }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Factualidad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Famazonas%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fancash%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fapurimac%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Farequipa%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fayacucho%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcajamarca%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcallao%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fcusco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fhuancavelica%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fhuanuco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fica%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fjunin%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fla-libertad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Flambayeque%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Flima%2Factualidad%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Floreto%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fmadre-de-dios%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fmoquegua%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpasco%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpiura%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fpuno%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fsan-martin%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Ftacna%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Ftumbes%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
+  "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Fucayali%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419": {
+   "actions": {
+    "github-actions": {
+     "class": "robots",
+     "http": null,
+     "bytes": 0,
+     "ms": 0,
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-22T22:08:56+00:00",
+     "vantage": "github-actions"
+    }
+   }
   }
  }
 }

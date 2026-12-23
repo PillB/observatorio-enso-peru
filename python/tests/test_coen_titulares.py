@@ -1,0 +1,134 @@
+"""Titulares del COEN con la forma de diciembre de 2026 (nombre del archivo), y el aviso cuando cambian otra vez.
+
+Desde el 20 de diciembre de 2026 el feed de emergencias del INDECI titula con el nombre del archivo que sube el COEN:
+«REPORTE COMPLEMENTARIO N.º 17665 – 20DIC2026 – GRANIZADA EN EL DISTRITO DE TUMAY HUARACA – APURÍMAC (2).pdf». El
+lector esperaba «… – 20/10/2026 / COEN-INDECI / 21:00 HORAS …»: ningún titular se reescribía, los incendios urbanos
+(que no son peligros naturales) llegaban al mapa de alertas y nada avisaba. ``fixtures/sources/
+news-indeci-coen-20261221.xml`` es el feed tal como lo archivó el sitio el 21 de diciembre.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from enso import hazardparse as H
+from enso import observatory as O
+
+FIX = Path(__file__).parent / "fixtures" / "sources"
+FEED = (FIX / "news-indeci-coen-20261221.xml").read_bytes()
+URL = "https://portal.indeci.gob.pe/emergencias/feed/?paged=1"
+
+
+def _parse(body: bytes = FEED):
+    return H.parse(body, URL, "indeci-coen")
+
+
+def _rss(*titles: str) -> bytes:
+    items = "".join(f"<item><title>{t}</title><link>https://portal.indeci.gob.pe/emergencias/r{k}/</link>"
+                    f"<pubDate>Sun, 20 Dec 2026 2{k % 4}:00:00 +0000</pubDate><description>HECHOS: x</description></item>"
+                    for k, t in enumerate(titles))
+    return f"<?xml version='1.0'?><rss version='2.0'><channel><title>x</title>{items}</channel></rss>".encode()
+
+
+def test_december_titles_are_rewritten():
+    p = _parse()
+    titles = [i["title"] for i in p.items]
+    # Los 9 reportes del feed menos los 2 incendios urbanos (Ventanilla y San Juan de Lurigancho), uno por uno.
+    assert [t for t in titles if not t.startswith("Aviso hidrológico")] == [
+        "Granizada en el distrito de Tumay Huaraca (Apurímac)",
+        "Granizada en el distrito de Matahuasi (Junín)",
+        "Vientos fuertes en el distrito de Ricran (Junín)",
+        "Incendio forestal en el distrito de Chincheros (Apurímac)",
+        "Incendio forestal en el distrito de Lluta (Arequipa)",
+        "Huaico en el distrito de Maca (Arequipa)",
+        "Lluvias intensas en el distrito de Gregorio Pita (Cajamarca)",
+    ]
+    assert p.unread == []
+    assert not [t for t in titles if re.search(r"\.pdf|\(\d\)", t, re.I)]
+
+
+def test_december_report_label_has_the_date_read_from_the_compact_form():
+    tumay = next(i for i in _parse().items if "Tumay Huaraca" in i["title"])
+    # «N.º 17665 – 20DIC2026»; el «(2)» del archivo no es una actualización del reporte.
+    assert tumay["summary"].startswith("Reporte complementario N° 17665 del COEN-INDECI, 20/12/2026. Ocurrió el "
+                                       "28/11/2026 a las 20:00.")
+    assert "actualización" not in tumay["summary"]
+
+
+def test_urban_fires_in_the_new_form_are_not_published():
+    p = _parse()
+    assert not any("Ventanilla" in i["title"] or "Lurigancho" in i["title"] for i in p.items)
+    assert any(r.startswith("2 reportes de emergencias no naturales") for r in p.repairs)
+
+
+@pytest.mark.parametrize("compact, expected", [
+    ("20DIC2026", "20/12/2026"), ("5ENE2027", "05/01/2027"), ("05SET2026", "05/09/2026"),
+    ("05SEPT2026", "05/09/2026"), ("30NOV2026", "30/11/2026"),
+    ("20XYZ2026", None), ("20DICIEMBRE2026", None), ("2026DIC20", None),
+])
+def test_compact_date(compact, expected):
+    assert H._coen_compact_date(compact) == expected
+
+
+def test_a_title_in_yet_another_form_is_published_clean_and_reported():
+    p = _parse(_rss("REPORTE COMPLEMENTARIO N.º 17700 – 21XYZ2026 – HUAICO EN EL DISTRITO DE MACA – AREQUIPA (2).pdf",
+                    "REPORTE COMPLEMENTARIO N.º 17701 :: INCENDIO URBANO EN EL DISTRITO DE ATE :: LIMA",
+                    "INFORME DE EMERGENCIA N.º 2740 / 21-12-2026 / DERRAME DE PETRÓLEO EN EL DISTRITO DE TALARA – PIURA"))
+    # El primero no se pudo leer (mes desconocido): sale con el titular limpio y queda en ``unread``.
+    assert [i["title"] for i in p.items] == [
+        "Reporte complementario n.º 17700 – 21xyz2026 – huaico en el distrito de maca – arequipa",
+        "Reporte complementario n.º 17701 :: incendio urbano en el distrito de ate :: lima"]
+    assert p.unread == [
+        "REPORTE COMPLEMENTARIO N.º 17700 – 21XYZ2026 – HUAICO EN EL DISTRITO DE MACA – AREQUIPA",
+        "REPORTE COMPLEMENTARIO N.º 17701 :: INCENDIO URBANO EN EL DISTRITO DE ATE :: LIMA"]
+    # El derrame (un tramo entre «/») se reconoce como inducido por el hombre aunque el titular no se lea.
+    assert any(r.startswith("1 reportes de emergencias no naturales") for r in p.repairs)
+
+
+def test_old_form_still_reads_the_same():
+    """La forma de octubre sigue igual (la de ``tests/test_hazards.py``), con su hora y su actualización."""
+    p = _parse(_rss("REPORTE COMPLEMENTARIO N.° 14630 – 20/10/2026 / COEN-INDECI / 21:00 HORAS (Reporte N.° 5) "
+                    "INCENDIO FORESTAL EN EL DISTRITO DE CURAHUASI – APURÍMAC"))
+    assert [i["title"] for i in p.items] == ["Incendio forestal en el distrito de Curahuasi (Apurímac)"]
+    assert p.items[0]["summary"].startswith(
+        "Reporte complementario N° 14630 del COEN-INDECI, 20/10/2026 21:00 h (actualización N° 5).")
+    assert p.unread == []
+
+
+class _Log:
+    def __init__(self):
+        self.events = []
+
+    def add(self, *a):
+        self.events.append(a)
+
+
+def test_unread_titles_reach_the_feed_status_and_open_an_issue():
+    from enso import news as N
+
+    body = _rss("REPORTE COMPLEMENTARIO N.º 17700 – 21XYZ2026 – HUAICO EN EL DISTRITO DE MACA – AREQUIPA (2).pdf")
+    feed = N.FEED_BY_ID["indeci-coen"]
+    now = datetime(2026, 12, 21, 12, tzinfo=timezone.utc)
+    _, status, _ = N.collect(lambda url: (200, body, "application/rss+xml", ""), now, feeds=[feed])
+    st = status[0]
+    assert st["unreadTitles"] == 1 and "21XYZ2026" in st["unreadSample"][0]
+    log = _Log()
+    O._feed_status_events(st, feed, {}, now, log)
+    warn = [e for e in log.events if e[3] == "feed-titles-unread"]
+    assert len(warn) == 1 and warn[0][0] == "warning" and warn[0][1] == "news-indeci-coen"
+
+
+def test_a_fully_read_feed_opens_no_issue():
+    from enso import news as N
+
+    feed = N.FEED_BY_ID["indeci-coen"]
+    now = datetime(2026, 12, 21, 12, tzinfo=timezone.utc)
+    _, status, _ = N.collect(lambda url: (200, FEED, "application/rss+xml", ""), now, feeds=[feed])
+    assert "unreadTitles" not in status[0]
+    log = _Log()
+    O._feed_status_events(status[0], feed, {}, now, log)
+    assert not [e for e in log.events if e[3] == "feed-titles-unread"]

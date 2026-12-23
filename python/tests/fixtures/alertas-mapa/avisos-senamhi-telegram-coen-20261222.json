@@ -1,0 +1,138 @@
+[
+ {
+  "source": "news-senamhi-telegram",
+  "title": "Aviso del SENAMHI: del 23 al 25 de diciembre, se esperan precipitaciones en la costa centro y sur.",
+  "valid": {
+   "from": "2026-12-23T05:00:00Z",
+   "until": "2026-12-26T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "date": "2026-12-22T04:12:50Z"
+ },
+ {
+  "source": "news-senamhi-telegram",
+  "title": "Aviso del SENAMHI: del 23 al 26 de diciembre, se espera el incremento de la temperatura nocturna en la costa y la sierra del país.",
+  "valid": {
+   "from": "2026-12-23T05:00:00Z",
+   "until": "2026-12-27T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "date": "2026-12-22T03:52:34Z"
+ },
+ {
+  "source": "news-senamhi-telegram",
+  "title": "Aviso del SENAMHI: del 23 al 26 de diciembre, se espera el incremento de la temperatura diurna en la costa y la sierra del país.",
+  "valid": {
+   "from": "2026-12-23T05:00:00Z",
+   "until": "2026-12-27T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "date": "2026-12-22T03:39:10Z"
+ },
+ {
+  "source": "news-indeci-coen-boletines",
+  "title": "Aviso de corto plazo ante posible activación de quebradas (boletín N° 255 del COEN)",
+  "valid": {
+   "from": "2026-12-20T18:00:00Z",
+   "until": "2026-12-21T18:00:00Z",
+   "basis": "vigencia del boletín del COEN"
+  },
+  "date": "2026-12-20T17:47:31+00:00"
+ },
+ {
+  "source": "news-indeci-coen-boletines",
+  "title": "Aviso de corto plazo ante lluvias intensas (boletín N° 353 del COEN)",
+  "valid": {
+   "from": "2026-12-20T18:00:00Z",
+   "until": "2026-12-21T18:00:00Z",
+   "basis": "vigencia del boletín del COEN"
+  },
+  "date": "2026-12-20T17:42:54+00:00"
+ },
+ {
+  "source": "news-indeci-coen-boletines",
+  "title": "Aviso de corto plazo ante posible activación de quebradas (boletín N° 254 del COEN)",
+  "valid": {
+   "from": "2026-12-19T18:00:00Z",
+   "until": "2026-12-20T18:00:00Z",
+   "basis": "vigencia del boletín del COEN"
+  },
+  "date": "2026-12-20T10:54:09+00:00"
+ },
+ {
+  "source": "news-indeci-coen-boletines",
+  "title": "Aviso meteorológico N° 529 del SENAMHI: precipitaciones en la costa norte y sierra (vigencia: desde el lunes 21 al miércoles 23 de diciembre)",
+  "valid": {
+   "from": "2026-12-21T05:00:00Z",
+   "until": "2026-12-24T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "date": "2026-12-19T21:59:11+00:00"
+ },
+ {
+  "source": "news-indeci-coen-boletines",
+  "title": "Aviso hidrológico N° 1936 del SENAMHI: incremento del caudal del río chira - estación pte. simón rodríguez boletín informativo de aviso hidrológico n°1929-2026-indeci/coen descripción: módulo de monitoreo y análisis (vigencia: [vigencia])",
+  "valid": null,
+  "date": "2026-12-19T21:41:13+00:00"
+ },
+ {
+  "source": "news-indeci-coen-boletines",
+  "title": "Aviso de corto plazo ante posible activación de quebradas (boletín N° 253 del COEN)",
+  "valid": {
+   "from": "2026-12-18T18:00:00Z",
+   "until": "2026-12-19T18:00:00Z",
+   "basis": "vigencia del boletín del COEN"
+  },
+  "date": "2026-12-18T17:45:07+00:00"
+ },
+ {
+  "source": "news-indeci-coen-boletines",
+  "title": "Aviso de corto plazo ante lluvias intensas (boletín N° 351 del COEN)",
+  "valid": {
+   "from": "2026-12-18T18:00:00Z",
+   "until": "2026-12-19T18:00:00Z",
+   "basis": "vigencia del boletín del COEN"
+  },
+  "date": "2026-12-18T16:06:32+00:00"
+ },
+ {
+  "source": "news-senamhi-telegram",
+  "title": "Aviso del SENAMHI: del 19 al 21 de diciembre, se esperan lluvias en la selva.",
+  "valid": {
+   "from": "2026-12-19T05:00:00Z",
+   "until": "2026-12-22T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "date": "2026-12-18T05:08:24Z"
+ },
+ {
+  "source": "news-senamhi-telegram",
+  "title": "Aviso del SENAMHI: del 19 al 21 de diciembre, se prevé el incremento de la temperatura diurna en la selva.",
+  "valid": {
+   "from": "2026-12-19T05:00:00Z",
+   "until": "2026-12-22T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "date": "2026-12-18T04:54:02Z"
+ },
+ {
+  "source": "news-senamhi-telegram",
+  "title": "Aviso del SENAMHI: del 19 al 22 de diciembre, se espera el incremento de la temperatura nocturna en la costa y la sierra del país.",
+  "valid": {
+   "from": "2026-12-19T05:00:00Z",
+   "until": "2026-12-23T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "date": "2026-12-18T04:41:24Z"
+ },
+ {
+  "source": "news-senamhi-telegram",
+  "title": "Aviso del SENAMHI: del 19 al 22 de diciembre, se espera el incremento de la temperatura diurna en la costa y la sierra del país.",
+  "valid": {
+   "from": "2026-12-19T05:00:00Z",
+   "until": "2026-12-23T04:59:00Z",
+   "basis": "fechas que indica el aviso"
+  },
+  "date": "2026-12-18T04:31:34Z"
+ }
+]
