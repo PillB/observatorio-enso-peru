@@ -29,7 +29,8 @@ def test_each_section_searches_its_own_path_in_the_last_30_days():
     for f in RPP:
         q = parse_qs(urlsplit(f.url).query)["q"][0]
         path = f.home.removeprefix("https://rpp.pe/")
-        assert q == f"site:rpp.pe/{path} when:30d", f.id
+        want = 'site:rpp.pe "Madre de Dios" when:30d' if f.id == "rpp-madre-de-dios" else f"site:rpp.pe/{path} when:30d"
+        assert q == want, f.id
         assert f.stale_days >= 7  # una sección regional de RPP publica pocas notas por semana
 
 
@@ -44,3 +45,11 @@ def test_the_search_for_puno_gives_the_huaico_from_rpp():
     # El « - RPP Noticias» que Google Noticias agrega al titular se quita; el medio queda aparte.
     assert all(not t.endswith("RPP Noticias") for t in titles)
     assert {i["outlet"] for i in found} == {"RPP Noticias"}
+
+
+def test_madre_de_dios_searches_the_region_name_because_google_does_not_index_its_section():
+    """23-12-2026: site:rpp.pe/peru/madre-de-dios daba 0 notas en 30 días (la última indexada, del 29-10) con RPP
+    publicando en la sección; site:rpp.pe "Madre de Dios" daba 71."""
+    q = parse_qs(urlsplit(N.FEED_BY_ID["rpp-madre-de-dios"].url).query)["q"][0]
+    assert q == 'site:rpp.pe "Madre de Dios" when:30d'
+    assert N.FEED_BY_ID["rpp-madre-de-dios"].department == "17"
