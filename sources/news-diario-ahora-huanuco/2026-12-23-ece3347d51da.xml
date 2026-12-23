@@ -1,0 +1,837 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Wed, 23 Dec 2026 22:04:18 GMT</lastBuildDate>
+    <pubDate>Wed, 23 Dec 2026 09:01:13 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Gobierno declarará en emergencia el sistema eléctrico nacional desde enero de 2027</title>
+    <link>https://ahora.com.pe/nacional/gobierno-declarara-en-emergencia-el-sistema-electrico-nacional-desde-enero-de</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/gobierno-declarara-en-emergencia-el-sistema-electrico-nacional-desde-enero-de</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:13 GMT</pubDate>
+    <description><![CDATA[Las altas temperaturas provocaron un incremento de hasta el 20 % en la demanda de energía eléctrica en algunas zonas del país.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Gobierno]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1800c2ed84cb.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1800c2ed84cb.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1800c2ed84cb.jpg"/>
+    <media:description type="plain"><![CDATA[Gobierno declarará en emergencia el sistema eléctrico nacional desde enero de 2027 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos en Atico dejan un fallecido, 29 heridos y más de 7 mil afectados en Caravelí</title>
+    <link>https://ahora.com.pe/nacional/huaicos-atico-caraveli-fallecido-heridos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/huaicos-atico-caraveli-fallecido-heridos</guid>
+    <pubDate>Wed, 23 Dec 2026 20:50:05 GMT</pubDate>
+    <description><![CDATA[Un fallecido, 29 heridos y más de 7 mil habitantes afectados dejaron las lluvias y huaicos en el distrito de Atico, provincia de Caravelí, Arequipa. La Panamericana Sur quedó restringida entre Atico y Ocoña, y el alcalde Roberto Soto advirtió dificultades para evacuar a los heridos.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[huaicos Atico]]></category>
+    <category><![CDATA[Caravelí]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[lluvias Senamhi]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/de17cd4eb92d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/de17cd4eb92d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/de17cd4eb92d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Congreso de Argentina cerró 2026 con seis leyes para el agro, el mayor número en cinco años</title>
+    <link>https://ahora.com.pe/mundo/congreso-argentino-seis-leyes-agro-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/congreso-argentino-seis-leyes-agro-2026</guid>
+    <pubDate>Wed, 23 Dec 2026 20:20:06 GMT</pubDate>
+    <description><![CDATA[El Congreso argentino sancionó seis leyes de interés agroindustrial en 2026, según la Fundación Barbechando. La cifra duplica las de 2022 y contrasta con las cero leyes de 2025. Argentina quedó a la par de Uruguay y detrás de Brasil en legislación agropecuaria regional.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Congreso argentino]]></category>
+    <category><![CDATA[leyes agroindustriales]]></category>
+    <category><![CDATA[Fundación Barbechando]]></category>
+    <category><![CDATA[biocombustibles]]></category>
+    <category><![CDATA[Mercosur Unión Europea]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1a04291a0c6b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1a04291a0c6b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1a04291a0c6b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Nico Paz abrazó y firmó la camiseta de Giorgio, un pequeño hincha del Como</title>
+    <link>https://ahora.com.pe/deportes/nico-paz-abrazo-giorgio-hincha-como</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/nico-paz-abrazo-giorgio-hincha-como</guid>
+    <pubDate>Wed, 23 Dec 2026 20:00:12 GMT</pubDate>
+    <description><![CDATA[Nico Paz compartió un emotivo encuentro con Giorgio, un pequeño hincha del Como que lo tiene como ídolo. El argentino le firmó la camiseta, posó para una foto y le enseñó su característico festejo de gol.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Nico Paz]]></category>
+    <category><![CDATA[Como]]></category>
+    <category><![CDATA[Serie A]]></category>
+    <category><![CDATA[Champions League]]></category>
+    <category><![CDATA[Giorgio]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0550ec446d77.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0550ec446d77.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0550ec446d77.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Senamhi: verano 2027 traerá temperaturas muy superiores a lo normal en la costa</title>
+    <link>https://ahora.com.pe/regional/senamhi-verano-2027-temperaturas-superiores-costa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/senamhi-verano-2027-temperaturas-superiores-costa</guid>
+    <pubDate>Wed, 23 Dec 2026 19:50:09 GMT</pubDate>
+    <description><![CDATA[El Senamhi informó que el verano 2027, iniciado el lunes 21 de diciembre, tendrá temperaturas muy superiores a lo normal en la costa por El Niño Costero de magnitud extraordinaria. En el norte se prevén picos de 40 °C y en Lima más de 36 °C, con radiación UV extremadamente alta en todo el país.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[verano 2027]]></category>
+    <category><![CDATA[El Niño Costero]]></category>
+    <category><![CDATA[ola de calor]]></category>
+    <category><![CDATA[radiación ultravioleta]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9efd6740884c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9efd6740884c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9efd6740884c.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Piura: dos niñas mueren al colapsar pared de adobe por lluvias extremas, según Indeci</title>
+    <link>https://ahora.com.pe/nacional/piura-dos-ninas-mueren-pared-adobe-lluvias</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/piura-dos-ninas-mueren-pared-adobe-lluvias</guid>
+    <pubDate>Wed, 23 Dec 2026 19:50:07 GMT</pubDate>
+    <description><![CDATA[Dos niñas de 1 año con 8 meses y 3 años murieron cuando una pared de adobe cedió sobre ellas mientras descansaban en su vivienda en La Unión, Piura, según Indeci. Las lluvias extremas asociadas a El Niño elevan a seis los fallecidos en la región y dejan más de 40 mil afectados.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Piura]]></category>
+    <category><![CDATA[lluvias extremas]]></category>
+    <category><![CDATA[El Niño]]></category>
+    <category><![CDATA[Indeci]]></category>
+    <category><![CDATA[La Unión]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7e3060b0efbd.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7e3060b0efbd.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7e3060b0efbd.webp"/>
+    <media:description type="plain"><![CDATA[Las lluvias de extrema intensidad registradas en la madrugada de hoy miércoles 23 en Piura provocaron una tragedia en el anexo Santa Cruz, distrito piurano de La Unión. Dos niñas perdieron la vida luego que una pared de adobe colapsara sobre ellas mientras descansaban en su vivienda. La estructura s — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Aspas pide tranquilidad al celtismo: &quot;Ya pasamos momentos mucho más difíciles&quot;</title>
+    <link>https://ahora.com.pe/deportes/aspas-tranquilidad-celtismo-racha-celta</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/aspas-tranquilidad-celtismo-racha-celta</guid>
+    <pubDate>Wed, 23 Dec 2026 19:40:07 GMT</pubDate>
+    <description><![CDATA[Iago Aspas pidió tranquilidad al celtismo por la mala racha del Celta, que lleva ocho jornadas sin ganar en LaLiga y cerró el año con un solo punto de ventaja sobre la zona de descenso. El capitán confía en el equipo y en el cuerpo técnico.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Iago Aspas]]></category>
+    <category><![CDATA[Celta de Vigo]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <category><![CDATA[racha sin ganar]]></category>
+    <category><![CDATA[Claudio Giráldez]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/860a3ec92488.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/860a3ec92488.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/860a3ec92488.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Boxing Day 2026: siete partidos de la Premier League este sábado 26 de diciembre</title>
+    <link>https://ahora.com.pe/deportes/boxing-day-2026-premier-league-horarios-peru</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/boxing-day-2026-premier-league-horarios-peru</guid>
+    <pubDate>Wed, 23 Dec 2026 18:20:06 GMT</pubDate>
+    <description><![CDATA[La Premier League disputa este sábado 26 de diciembre el Boxing Day con siete partidos, desde Aston Villa vs. Leeds United hasta Newcastle vs. Manchester City. En Perú se verá por ESPN y Disney+ Premium.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Boxing Day 2026]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[horarios Premier League Perú]]></category>
+    <category><![CDATA[Liverpool]]></category>
+    <category><![CDATA[Manchester City]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/877d2a8444da.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/877d2a8444da.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/877d2a8444da.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Sutran reporta 10 vías interrumpidas y 17 restringidas por lluvias, con dos tramos bloqueados en Huánuco</title>
+    <link>https://ahora.com.pe/regional/sutran-vias-interrumpidas-restringidas-huanuco-lluvias</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/sutran-vias-interrumpidas-restringidas-huanuco-lluvias</guid>
+    <pubDate>Wed, 23 Dec 2026 17:20:08 GMT</pubDate>
+    <description><![CDATA[La Sutran informó que 10 vías tienen el tránsito interrumpido y 17 presentan restricciones en Perú. En Huánuco, el colapso del puente Crisnejas y movimientos en masa bloquean tramos en Cholón y Puerto Inca.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Sutran]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[carreteras bloqueadas]]></category>
+    <category><![CDATA[puente Crisnejas]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e740f6e3ca9f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e740f6e3ca9f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e740f6e3ca9f.jpg"/>
+    <media:description type="plain"><![CDATA[Dusty road with smoke in background near Qenqo, Cusco, Peru — Foto: Ruben Hanssen (unsplash-free)]]></media:description>
+  </item>
+  <item>
+    <title>Dos accidentes en la Carretera Central dejan un muerto y seis heridos</title>
+    <link>https://ahora.com.pe/policiales/carretera-central-dos-accidentes-muerto-seis-heridos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/carretera-central-dos-accidentes-muerto-seis-heridos</guid>
+    <pubDate>Wed, 23 Dec 2026 16:50:07 GMT</pubDate>
+    <description><![CDATA[Dos accidentes de tránsito en la Carretera Central, en Acolla y La Oroya, dejaron una persona fallecida y al menos seis heridas. En el choque frontal de Acolla, ambos conductores quedaron detenidos por presuntos delitos de homicidio culposo y lesiones culposas.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[accidente de tránsito]]></category>
+    <category><![CDATA[Acolla]]></category>
+    <category><![CDATA[La Oroya]]></category>
+    <category><![CDATA[Jauja]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f750d6d78cea.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f750d6d78cea.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f750d6d78cea.webp"/>
+    <media:description type="plain"><![CDATA[Dos accidentes de tránsito se registraron este martes 22 de diciembre en diferentes tramos de la Carretera Central y que dejaron como saldo una persona fallecida y al menos seis personas heridas de consideración, además de daños materiales. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Enjambre de abejas paraliza más de 15 minutos el Espoir FC vs Djeffa FC en Savalou</title>
+    <link>https://ahora.com.pe/deportes/abejas-paralizan-espoir-djeffa-savalou</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/abejas-paralizan-espoir-djeffa-savalou</guid>
+    <pubDate>Wed, 23 Dec 2026 16:40:06 GMT</pubDate>
+    <description><![CDATA[Un enjambre de abejas interrumpió más de 15 minutos el Espoir FC vs Djeffa FC en Savalou, por la jornada 13 de la Ligue 1 de Benín. El partido se reanudó y finalizó 2-2.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Espoir FC]]></category>
+    <category><![CDATA[Djeffa FC]]></category>
+    <category><![CDATA[Ligue 1 Benín]]></category>
+    <category><![CDATA[abejas]]></category>
+    <category><![CDATA[Savalou]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/dd8bc95f0e1b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/dd8bc95f0e1b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/dd8bc95f0e1b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Pulgar presenta flota de maquinaria pesada para las once provincias de Huánuco</title>
+    <link>https://ahora.com.pe/regional/pulgar-presenta-flota-maquinaria-pesada-huanuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/pulgar-presenta-flota-maquinaria-pesada-huanuco</guid>
+    <pubDate>Wed, 23 Dec 2026 16:30:10 GMT</pubDate>
+    <description><![CDATA[El gobernador regional Antonio Pulgar presentó la flota de maquinaria pesada adquirida mediante Obras por Impuestos para las once municipalidades provinciales de Huánuco. Cada provincia recibirá un paquete de 11 equipos y la distribución iniciará cuando concluya la recepción técnica. La compra demandó S/166 664 554,90.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Antonio Pulgar]]></category>
+    <category><![CDATA[maquinaria pesada]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Obras por Impuestos]]></category>
+    <category><![CDATA[Gorehco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/97191db17157.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/97191db17157.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/97191db17157.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Universitario 2027: el once que proyecta Fabián Bustos con tres extranjeros y un sub 23</title>
+    <link>https://ahora.com.pe/deportes/universitario-2027-once-fabian-bustos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-2027-once-fabian-bustos</guid>
+    <pubDate>Wed, 23 Dec 2026 16:20:06 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes rearma su plantel para el 2027 con Fabián Bustos al mando. El posible once incluye a tres extranjeros y un jugador sub 23 obligatorio por reglamento.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Fabián Bustos]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[mercado de pases]]></category>
+    <category><![CDATA[Carlos Gruezo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b0f9fe2687af.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b0f9fe2687af.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b0f9fe2687af.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Sheinbaum respalda a mujeres que denunciaron abuso sexual infantil y coordina apoyo con Fiscalía</title>
+    <link>https://ahora.com.pe/mundo/sheinbaum-respalda-denunciantes-abuso-infantil</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/sheinbaum-respalda-denunciantes-abuso-infantil</guid>
+    <pubDate>Wed, 23 Dec 2026 15:20:06 GMT</pubDate>
+    <description><![CDATA[Claudia Sheinbaum ofreció apoyo a las mujeres que denunciaron abuso sexual infantil y anunció coordinación con la Fiscalía y la Secretaría de las Mujeres para asistir a víctimas y prevenir estos casos.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Claudia Sheinbaum]]></category>
+    <category><![CDATA[abuso sexual infantil]]></category>
+    <category><![CDATA[Fiscalía]]></category>
+    <category><![CDATA[Secretaría de las Mujeres]]></category>
+    <category><![CDATA[denuncias]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/baca08229aac.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/baca08229aac.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/baca08229aac.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima abre este miércoles la venta preferencial del Abono Anual 2027</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-abono-anual-2027-venta-preferencial</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-abono-anual-2027-venta-preferencial</guid>
+    <pubDate>Wed, 23 Dec 2026 15:00:13 GMT</pubDate>
+    <description><![CDATA[Alianza Lima inició este miércoles 23 de diciembre la venta preferencial del Abono Anual 2027, reservada a suscriptores de Íntimo. Los precios y la fecha de venta general siguen pendientes de confirmación.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Abono Anual 2027]]></category>
+    <category><![CDATA[Íntimo]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[Matute]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fd6989ff35ce.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fd6989ff35ce.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fd6989ff35ce.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Gamarra espera ventas por S/ 1,650 millones esta Navidad, según Produce</title>
+    <link>https://ahora.com.pe/economia/gamarra-ventas-navidad-2026-produce</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/gamarra-ventas-navidad-2026-produce</guid>
+    <pubDate>Wed, 23 Dec 2026 14:50:05 GMT</pubDate>
+    <description><![CDATA[Produce estima que la campaña navideña 2026 generará aproximadamente S/ 1,650 millones (US$ 475 millones) en ventas en Gamarra, un 36% más que en 2025, con unos 10,000 empleos temporales. El gasto promedio por persona se ubicaría entre S/ 150 y S/ 350.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[Gamarra]]></category>
+    <category><![CDATA[Navidad 2026]]></category>
+    <category><![CDATA[Produce]]></category>
+    <category><![CDATA[ventas textiles]]></category>
+    <category><![CDATA[empleo temporal]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7d73726dfe4d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7d73726dfe4d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7d73726dfe4d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Operación Centauro desmantela megalaboratorio y decomisa 2.6 toneladas de sulfato de cocaína en Loreto</title>
+    <link>https://ahora.com.pe/policiales/operacion-centauro-megalaboratorio-loreto</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/operacion-centauro-megalaboratorio-loreto</guid>
+    <pubDate>Wed, 23 Dec 2026 14:20:07 GMT</pubDate>
+    <description><![CDATA[La operación Centauro, ejecutada por el Comando Unificado PUMA y la Policía Nacional en la comunidad nativa Achual, Loreto, permitió neutralizar un megalaboratorio y decomisar más de 2.6 toneladas de sulfato de cocaína.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[operación Centauro]]></category>
+    <category><![CDATA[narcotráfico Loreto]]></category>
+    <category><![CDATA[sulfato de cocaína]]></category>
+    <category><![CDATA[Comando Unificado PUMA]]></category>
+    <category><![CDATA[Mariscal Ramón Castilla]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/47391ea9957b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/47391ea9957b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/47391ea9957b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>La emergencia no vence el 31</title>
+    <link>https://ahora.com.pe/opinion/la-emergencia-no-vence-el-31</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/la-emergencia-no-vence-el-31</guid>
+    <pubDate>Wed, 23 Dec 2026 13:59:43 GMT</pubDate>
+    <description><![CDATA[Dieciocho contratos del Hospital Showing Ferrari, nueve de médicos, vencen el 31 de diciembre, en plena emergencia sanitaria que dura hasta marzo.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Hospital Materno Infantil Carlos Showing Ferrari]]></category>
+    <category><![CDATA[Amarilis]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[emergencia sanitaria]]></category>
+    <category><![CDATA[Antonio Pulgar Lucas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b882a4e681be.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b882a4e681be.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b882a4e681be.jpg"/>
+    <media:title type="plain"><![CDATA[Editorial: La emergencia no vence el 31]]></media:title>
+    <media:description type="plain"><![CDATA[Editorial de Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>La vieja y la nueva guardia: Jacobo Ramírez Mayz</title>
+    <link>https://ahora.com.pe/cultura/la-vieja-y-la-nueva-guardia-jacobo-ramirez-mayz</link>
+    <guid isPermaLink="true">https://ahora.com.pe/cultura/la-vieja-y-la-nueva-guardia-jacobo-ramirez-mayz</guid>
+    <pubDate>Wed, 23 Dec 2026 13:58:47 GMT</pubDate>
+    <description><![CDATA[El escritor huanuqueño habla de los libros que abandona, del estado de la literatura local y de los dos poemarios con que se dio a conocer.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Cultura]]></category>
+    <category><![CDATA[Dustin Rubina Montoya]]></category>
+    <category><![CDATA[Jacobo Ramírez Mayz]]></category>
+    <category><![CDATA[literatura huanuqueña]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Juguetes perdidos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/617683015ca9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/617683015ca9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/617683015ca9.jpg"/>
+    <media:title type="plain"><![CDATA[Columna de Dustin Rubina Montoya: La vieja y la nueva guardia, Jacobo Ramírez Mayz]]></media:title>
+    <media:description type="plain"><![CDATA[La vieja y la nueva guardia, por Dustin Rubina Montoya]]></media:description>
+  </item>
+  <item>
+    <title>OEFA pide a la Fiscalía intervenir por acumulación de basura en cuatro distritos de Lima</title>
+    <link>https://ahora.com.pe/regional/oefa-fiscalia-basura-cuatro-distritos-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/oefa-fiscalia-basura-cuatro-distritos-lima</guid>
+    <pubDate>Wed, 23 Dec 2026 13:20:07 GMT</pubDate>
+    <description><![CDATA[El OEFA pidió a la Fiscalía de Prevención del Delito de Lima Centro una actuación preventiva ante la acumulación de basura en cuatro distritos de Lima, invocando el artículo 377 del Código Penal. La solicitud se originó en la mesa interinstitucional que lidera el Minam.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[OEFA]]></category>
+    <category><![CDATA[Fiscalía de Prevención del Delito]]></category>
+    <category><![CDATA[acumulación de basura]]></category>
+    <category><![CDATA[Código Penal artículo 377]]></category>
+    <category><![CDATA[residuos sólidos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0136ea3e5f90.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0136ea3e5f90.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0136ea3e5f90.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Piurano de 12 años representó a Perú en Madrid por los 80 años de UNICEF y reencontró a Sergio Ramos</title>
+    <link>https://ahora.com.pe/deportes/josue-piurano-sergio-ramos-madrid-unicef</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/josue-piurano-sergio-ramos-madrid-unicef</guid>
+    <pubDate>Wed, 23 Dec 2026 13:10:04 GMT</pubDate>
+    <description><![CDATA[Josué, adolescente piurano de 12 años, viajó a Madrid por los 80 años de UNICEF y se reencontró con Sergio Ramos, a quien conoció en 2017 en Cura Mori. UNICEF advierte que el FEN 2026-2027 afectaría a más de 2.5 millones de niños y adolescentes.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sergio Ramos]]></category>
+    <category><![CDATA[UNICEF]]></category>
+    <category><![CDATA[Josué]]></category>
+    <category><![CDATA[Cura Mori]]></category>
+    <category><![CDATA[Piura]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ec00eb9ae867.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ec00eb9ae867.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ec00eb9ae867.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>MEF aprueba cronograma de pagos 2027 para trabajadores y pensionistas del Estado</title>
+    <link>https://ahora.com.pe/economia/mef-cronograma-pagos-2027-trabajadores-pensionistas-estado</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/mef-cronograma-pagos-2027-trabajadores-pensionistas-estado</guid>
+    <pubDate>Wed, 23 Dec 2026 11:50:05 GMT</pubDate>
+    <description><![CDATA[El Ministerio de Economía y Finanzas oficializó el cronograma de pagos 2027 para remuneraciones y pensiones del Estado mediante la Resolución Viceministerial N.° 0012-2026-EF/11.01. La norma exige a las unidades ejecutoras registrar las operaciones en el SIAF-SP y detalla el tratamiento de CTS, gratificaciones e indemnizaciones.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[MEF]]></category>
+    <category><![CDATA[cronograma de pagos 2027]]></category>
+    <category><![CDATA[trabajadores del Estado]]></category>
+    <category><![CDATA[pensionistas]]></category>
+    <category><![CDATA[SIAF-SP]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5af105c6c3db.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5af105c6c3db.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5af105c6c3db.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Natalia Málaga exige anular el fixture de la Fase 2 de la Liga Peruana de Vóley</title>
+    <link>https://ahora.com.pe/deportes/natalia-malaga-anular-fixture-fase-2-liga-voley</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/natalia-malaga-anular-fixture-fase-2-liga-voley</guid>
+    <pubDate>Wed, 23 Dec 2026 11:40:06 GMT</pubDate>
+    <description><![CDATA[Natalia Málaga, entrenadora de Deportivo Géminis, pidió a la Federación Peruana de Vóley anular el fixture de la segunda etapa de la Liga Peruana de Vóley 2026/27 por no cumplir las bases del campeonato.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Natalia Málaga]]></category>
+    <category><![CDATA[Deportivo Géminis]]></category>
+    <category><![CDATA[Liga Peruana de Vóley]]></category>
+    <category><![CDATA[Tabla de Berger]]></category>
+    <category><![CDATA[Federación Peruana de Vóley]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/589df7d01997.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/589df7d01997.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/589df7d01997.jpg"/>
+    <media:description type="plain"><![CDATA[La entrenadora de Deportivo Géminis alzó su voz de protesta y exigió a la Liga Peruana de Vóley que respete sus propias bases para hacer el sorteo de la Segunda Etapa. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Hijos de Maradona piden investigar a Matías Morla y su equipo tras condena a médicos</title>
+    <link>https://ahora.com.pe/policiales/hijos-maradona-piden-investigar-matias-morla</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/hijos-maradona-piden-investigar-matias-morla</guid>
+    <pubDate>Wed, 23 Dec 2026 11:20:06 GMT</pubDate>
+    <description><![CDATA[Tras la condena de seis profesionales de la salud por la muerte de Diego Maradona, dos de sus hijos reclamaron investigar al apoderado Matías Morla y a su equipo de asistentes. La Justicia rechazó los pedidos de apertura de investigaciones paralelas.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Diego Maradona]]></category>
+    <category><![CDATA[Matías Morla]]></category>
+    <category><![CDATA[Jana Maradona]]></category>
+    <category><![CDATA[Leopoldo Luque]]></category>
+    <category><![CDATA[juicio Maradona]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ba12201ecb54.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ba12201ecb54.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ba12201ecb54.jpg"/>
+    <media:description type="plain"><![CDATA[Jana Maradona, una de las hijas del astro argentino, aseguró estar "conforme y contenta" con el veredicto, aunque señaló que "faltan personas", con relación a Matías Morla y a su equipo. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Neidy Romero renueva con Alianza Lima y jugará su séptima temporada en 2027</title>
+    <link>https://ahora.com.pe/deportes/neidy-romero-renueva-alianza-lima-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/neidy-romero-renueva-alianza-lima-2027</guid>
+    <pubDate>Wed, 23 Dec 2026 10:00:09 GMT</pubDate>
+    <description><![CDATA[Alianza Lima anunció la renovación de Neidy Romero para la temporada 2027, la séptima de la defensora en el club. La jugadora ya tiene nacionalidad peruana y no ocupará cupo de extranjera.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Neidy Romero]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Liga Femenina]]></category>
+    <category><![CDATA[Gustavo Pineda]]></category>
+    <category><![CDATA[renovación]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ced20337f5b2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ced20337f5b2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ced20337f5b2.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Evra pide que Bruno Fernandes deje el Manchester United en enero</title>
+    <link>https://ahora.com.pe/deportes/evra-pide-salida-bruno-fernandes-manchester-united</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/evra-pide-salida-bruno-fernandes-manchester-united</guid>
+    <pubDate>Wed, 23 Dec 2026 09:50:07 GMT</pubDate>
+    <description><![CDATA[Patrice Evra, ex jugador del Manchester United, aconsejó a Bruno Fernandes abandonar el club en el mercado de invierno. El francés cuestionó su rol como capitán y afirmó que el portugués es demasiado bueno para el actual equipo.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Patrice Evra]]></category>
+    <category><![CDATA[Bruno Fernandes]]></category>
+    <category><![CDATA[Manchester United]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Mercado de fichajes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3ec996086004.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3ec996086004.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3ec996086004.webp"/>
+    <media:description type="plain"><![CDATA[<b>Patrice Evra</b>, ex lateral francés, ya retirado, fue uno de los integrantes del mítico <b>Manchester United de Sir Alex Ferguson</b> ganador de la Champions 2007-08 y conquistó, entre otros muchos títulos, cinco Premier Leagues con el equipo de Old Trafford. Entre ellas, la última lograda hasta — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Gobierno otorga bono de S/500 a familias damnificadas por El Niño: pagos de S/300 y S/200</title>
+    <link>https://ahora.com.pe/regional/bono-s500-familias-damnificadas-el-nino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/bono-s500-familias-damnificadas-el-nino</guid>
+    <pubDate>Wed, 23 Dec 2026 09:20:05 GMT</pubDate>
+    <description><![CDATA[El Gobierno aprobó el Bono Extraordinario de Atención a las Familias Damnificadas (BEAFD FEN) de S/500, que se pagará en dos desembolsos a través de Pensión 65. Los beneficiarios deben figurar en la EDAN y el SINPAD.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[bono S/500]]></category>
+    <category><![CDATA[fenómeno El Niño]]></category>
+    <category><![CDATA[Pensión 65]]></category>
+    <category><![CDATA[familias damnificadas]]></category>
+    <category><![CDATA[EDAN]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d17d4710868c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d17d4710868c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d17d4710868c.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Tres clubes por un boleto copero</title>
+    <link>https://ahora.com.pe/deportes/tres-clubes-por-un-boleto-copero</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/tres-clubes-por-un-boleto-copero</guid>
+    <pubDate>Wed, 23 Dec 2026 09:02:10 GMT</pubDate>
+    <description><![CDATA[La lucha por el segundo boleto a los cuartos de final del campeonato Tradición Copera se intensificó en el Grupo 4, luego de disputarse los encuentros correspondientes a la octava jornada.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/70e80de8a50e.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/70e80de8a50e.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/70e80de8a50e.png"/>
+    <media:description type="plain"><![CDATA[Diario Ahora - Deportes — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Pablo Guede continuará al mando de Alianza Lima</title>
+    <link>https://ahora.com.pe/deportes/pablo-guede-continuara-al-mando-de-alianza-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/pablo-guede-continuara-al-mando-de-alianza-lima</guid>
+    <pubDate>Wed, 23 Dec 2026 09:02:07 GMT</pubDate>
+    <description><![CDATA[Alianza Lima confirmó la renovación del entrenador argentino Pablo Guede, quien continuará al mando del primer equipo durante toda la temporada 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ed666b7d5bc7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ed666b7d5bc7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ed666b7d5bc7.jpg"/>
+    <media:description type="plain"><![CDATA[Pablo Guede continuará al mando de Alianza Lima — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Universitario toma forma bajo la dirección de Bustos</title>
+    <link>https://ahora.com.pe/deportes/universitario-toma-forma-bajo-la-direccion-de-bustos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-toma-forma-bajo-la-direccion-de-bustos</guid>
+    <pubDate>Wed, 23 Dec 2026 09:02:05 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes continúa trabajando en la conformación de su plantel para la temporada 2027, en la que buscará recuperar el campeonato nacional y afrontar la fase de grupos de la Copa]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Bustos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/df507535328c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/df507535328c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/df507535328c.jpg"/>
+    <media:description type="plain"><![CDATA[Universitario toma forma bajo la dirección de Bustos — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Deportivo Cali establece condiciones para liberar a Gallese</title>
+    <link>https://ahora.com.pe/deportes/deportivo-cali-establece-condiciones-para-liberar-a-gallese</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/deportivo-cali-establece-condiciones-para-liberar-a-gallese</guid>
+    <pubDate>Wed, 23 Dec 2026 09:02:02 GMT</pubDate>
+    <description><![CDATA[Alianza Lima continúa las negociaciones para concretar el retorno de Pedro Gallese, guardameta que mantiene contrato con Deportivo Cali de Colombia hasta diciembre de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Deportivo Cali]]></category>
+    <category><![CDATA[Gallese]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7a09cdfe4860.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7a09cdfe4860.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7a09cdfe4860.jpg"/>
+    <media:description type="plain"><![CDATA[Deportivo Cali establece condiciones para liberar a Gallese — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>André Carrillo prepara su regreso a Alianza Lima</title>
+    <link>https://ahora.com.pe/deportes/andre-carrillo-prepara-su-regreso-a-alianza-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/andre-carrillo-prepara-su-regreso-a-alianza-lima</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:58 GMT</pubDate>
+    <description><![CDATA[André Carrillo está cerca de concretar su retorno a Alianza Lima después de alcanzar un acuerdo verbal con la dirigencia blanquiazul para incorporarse al plantel de la temporada 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Carrillo]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/29f31d325517.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/29f31d325517.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/29f31d325517.jpg"/>
+    <media:description type="plain"><![CDATA[André Carrillo prepara su regreso a Alianza Lima — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Condenan a ocho años de cárcel a dos personas por tráfico de drogas</title>
+    <link>https://ahora.com.pe/policiales/condenan-a-ocho-anos-de-carcel-a-dos-personas-por-trafico-de-drogas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/condenan-a-ocho-anos-de-carcel-a-dos-personas-por-trafico-de-drogas</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:46 GMT</pubDate>
+    <description><![CDATA[Conversaciones de WhatsApp permitieron determinar la participación de una mujer en la comercialización de estupefacientes. Los jueces ordenaron su captura a nivel nacional.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c9110cb976d5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c9110cb976d5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c9110cb976d5.jpg"/>
+    <media:description type="plain"><![CDATA[Condenan a ocho años de cárcel a dos personas por tráfico de drogas — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Capturan en Ambo a joven sentenciado a 30 años por violación sexual</title>
+    <link>https://ahora.com.pe/policiales/capturan-en-ambo-a-joven-sentenciado-a-30-anos-por-violacion-sexual</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/capturan-en-ambo-a-joven-sentenciado-a-30-anos-por-violacion-sexual</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:42 GMT</pubDate>
+    <description><![CDATA[El condenado permanecía con una orden de captura vigente desde mayo. También es investigado por su presunta participación en un asalto ocurrido en Ayancocha.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Ambo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/52967d78680a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/52967d78680a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/52967d78680a.jpg"/>
+    <media:description type="plain"><![CDATA[Capturan en Ambo a joven sentenciado a 30 años por violación sexual — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Policía halla más de diez motocicletas presuntamente robadas en taller de Las Moras</title>
+    <link>https://ahora.com.pe/policiales/policia-halla-mas-de-diez-motocicletas-presuntamente-robadas-en-taller-de-las</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/policia-halla-mas-de-diez-motocicletas-presuntamente-robadas-en-taller-de-las</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:38 GMT</pubDate>
+    <description><![CDATA[Agentes de la Unidad de Emergencia intervinieron un establecimiento de la avenida Circunvalación, donde también encontraron motocicletas parcialmente desarmadas, motores y diversas autopartes]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Policía]]></category>
+    <category><![CDATA[Moras]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/756772bc7b36.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/756772bc7b36.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/756772bc7b36.jpg"/>
+    <media:description type="plain"><![CDATA[Policía halla más de diez motocicletas presuntamente robadas en taller de Las Moras — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Vehículo termina empotrado contra cerco de la UGEL Dos de Mayo</title>
+    <link>https://ahora.com.pe/policiales/vehiculo-termina-empotrado-contra-cerco-de-la-ugel-dos-de-mayo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/vehiculo-termina-empotrado-contra-cerco-de-la-ugel-dos-de-mayo</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:35 GMT</pubDate>
+    <description><![CDATA[Un hombre presuntamente en estado de ebriedad habría tomado un vehículo ajeno y provocado el accidente de tránsito en el sector Ruco Panteón.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[UGEL Dos de Mayo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8d602852298f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8d602852298f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8d602852298f.jpg"/>
+    <media:description type="plain"><![CDATA[Vehículo termina empotrado contra cerco de la UGEL Dos de Mayo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Incendio de gran magnitud consume parte de inmueble en Puerto Inca</title>
+    <link>https://ahora.com.pe/policiales/incendio-de-gran-magnitud-consume-parte-de-inmueble-en-puerto-inca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/incendio-de-gran-magnitud-consume-parte-de-inmueble-en-puerto-inca</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:30 GMT</pubDate>
+    <description><![CDATA[Intensas llamas y enormes columnas de humo negro pusieron en riesgo a las viviendas aledañas en la junta vecinal Las Flores. Las causas del siniestro aún se desconocen.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Puerto Inca]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/91866e62e418.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/91866e62e418.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/91866e62e418.jpg"/>
+    <media:description type="plain"><![CDATA[Incendio de gran magnitud consume parte de inmueble en Puerto Inca — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Cámaras captan a dos hombres intentando hurtar autopartes en Huánuco</title>
+    <link>https://ahora.com.pe/policiales/camaras-captan-a-dos-hombres-intentando-hurtar-autopartes-en-huanuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/camaras-captan-a-dos-hombres-intentando-hurtar-autopartes-en-huanuco</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:27 GMT</pubDate>
+    <description><![CDATA[Agentes de la Policía de Turismo sorprendieron a los sospechosos en plena madrugada, cuando presuntamente intentaban sustraer accesorios de una camioneta estacionada frente a la Sunat. Ambos terminaron detenidos]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ef7e139ebe13.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ef7e139ebe13.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ef7e139ebe13.jpg"/>
+    <media:description type="plain"><![CDATA[Cámaras captan a dos hombres intentando hurtar autopartes en Huánuco — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Hijo de Nicolás Maduro asegura que hubo traición en captura de su padre</title>
+    <link>https://ahora.com.pe/mundo/hijo-de-nicolas-maduro-asegura-que-hubo-traicion-en-captura-de-su-padre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/hijo-de-nicolas-maduro-asegura-que-hubo-traicion-en-captura-de-su-padre</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:24 GMT</pubDate>
+    <description><![CDATA[El diputado venezolano Nicolás Maduro Guerra sostiene que existió algún tipo de traición durante la operación militar estadounidense que terminó con la detención del exmandatario.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Nicolás Maduro]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/394ad3b74485.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/394ad3b74485.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/394ad3b74485.jpg"/>
+    <media:description type="plain"><![CDATA[Hijo de Nicolás Maduro asegura que hubo traición en captura de su padre — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Gobierno israelí acusa a Netanyahu de promover una «intifada civil»</title>
+    <link>https://ahora.com.pe/mundo/gobierno-israeli-acusa-a-netanyahu-de-promover-una-intifada-civil</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/gobierno-israeli-acusa-a-netanyahu-de-promover-una-intifada-civil</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:21 GMT</pubDate>
+    <description><![CDATA[Las protestas contra el nuevo primer ministro, Gadi Eisenkot, dejaron 43 policías heridos y desataron una ola de violencia contra ciudadanos árabes]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Gobierno]]></category>
+    <category><![CDATA[Netanyahu]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d234fb40b0c2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d234fb40b0c2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d234fb40b0c2.jpg"/>
+    <media:description type="plain"><![CDATA[Gobierno israelí acusa a Netanyahu de promover una «intifada civil» — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>El Niño restaría 1,5 puntos al crecimiento económico del Perú en 2027</title>
+    <link>https://ahora.com.pe/economia/el-nino-restaria-1-5-puntos-al-crecimiento-economico-del-peru-en-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/el-nino-restaria-1-5-puntos-al-crecimiento-economico-del-peru-en-2027</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:17 GMT</pubDate>
+    <description><![CDATA[La agricultura y la pesca serían los sectores más afectados. El Gobierno anunció medidas por S/ 18 000 millones para afrontar el impacto climático.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[Niño]]></category>
+    <category><![CDATA[Perú]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9657b371ef30.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9657b371ef30.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9657b371ef30.jpg"/>
+    <media:description type="plain"><![CDATA[El Niño restaría 1,5 puntos al crecimiento económico del Perú en 2027 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Exdecano de abogados ve connotación penal en informes de dos diputados huanuqueños</title>
+    <link>https://ahora.com.pe/regional/exdecano-de-abogados-ve-connotacion-penal-en-informes-de-dos-diputados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/exdecano-de-abogados-ve-connotacion-penal-en-informes-de-dos-diputados</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:06 GMT</pubDate>
+    <description><![CDATA[El exdecano Hernán Cajusol ve posible falsedad en los informes de Yuli Ambrosio y Marco Flores y pide que actúe la Fiscalía; Flores rechaza el reportaje]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e0eec4f4ba53.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e0eec4f4ba53.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e0eec4f4ba53.jpg"/>
+    <media:description type="plain"><![CDATA[Exdecano de abogados ve connotación penal en informes de dos diputados huanuqueños — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Ciencias Sociales de la Unheval presenta revista con investigaciones de autores peruanos y extranjeros</title>
+    <link>https://ahora.com.pe/regional/ciencias-sociales-de-la-unheval-presenta-revista-con-investigaciones-de-autores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/ciencias-sociales-de-la-unheval-presenta-revista-con-investigaciones-de-autores</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:04 GMT</pubDate>
+    <description><![CDATA[Primer número reúne trece artículos y una editorial de acceso gratuito. Su director, Pedro Saquicoray Ávila, planteó que publicación también cuente con edición impresa]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Ciencias Sociales de la Unheval]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/70ffa6dd6871.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/70ffa6dd6871.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/70ffa6dd6871.png"/>
+    <media:description type="plain"><![CDATA[Ciencias Sociales de la Unheval presenta revista con investigaciones de autores peruanos y extranjeros — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>El Hospital Tingo María pone otra vez en funcionamiento su tomógrafo</title>
+    <link>https://ahora.com.pe/regional/el-hospital-tingo-maria-pone-otra-vez-en-funcionamiento-su-tomografo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/el-hospital-tingo-maria-pone-otra-vez-en-funcionamiento-su-tomografo</guid>
+    <pubDate>Wed, 23 Dec 2026 09:01:00 GMT</pubDate>
+    <description><![CDATA[El equipo evitaría el traslado de pacientes de Leoncio Prado a Huánuco; el hospital ya había anunciado su regreso en setiembre de 2025]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Hospital Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/51c79a8e1882.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/51c79a8e1882.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/51c79a8e1882.jpg"/>
+    <media:description type="plain"><![CDATA[El Hospital Tingo María pone otra vez en funcionamiento su tomógrafo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Gorehco presenta maquinaria y anuncia distribución a provincias después de concluir la recepción técnica</title>
+    <link>https://ahora.com.pe/regional/gorehco-presenta-maquinaria-y-anuncia-distribucion-a-provincias-despues-de</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/gorehco-presenta-maquinaria-y-anuncia-distribucion-a-provincias-despues-de</guid>
+    <pubDate>Wed, 23 Dec 2026 09:00:58 GMT</pubDate>
+    <description><![CDATA[Según la entidad, cada municipalidad provincial recibirá once equipos adquiridos mediante Obras por Impuestos. La nota de prensa reporta una inversión de S/166,7 millones.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Gorehco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c97c1395d87b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c97c1395d87b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c97c1395d87b.jpg"/>
+    <media:description type="plain"><![CDATA[Gorehco presenta maquinaria y anuncia distribución a provincias después de concluir la recepción técnica — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Decano de abogados de Huánuco: designar gerentes sin perfil puede ser delito</title>
+    <link>https://ahora.com.pe/regional/decano-de-abogados-de-huanuco-designar-gerentes-sin-perfil-puede-ser-delito</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/decano-de-abogados-de-huanuco-designar-gerentes-sin-perfil-puede-ser-delito</guid>
+    <pubDate>Wed, 23 Dec 2026 09:00:55 GMT</pubDate>
+    <description><![CDATA[El Código Penal castiga con dos a cuatro años de prisión designar a quien no cumple los requisitos; las autoridades electas asumen en enero]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b2865ebbf625.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b2865ebbf625.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b2865ebbf625.png"/>
+    <media:description type="plain"><![CDATA[Decano de abogados de Huánuco: designar gerentes sin perfil puede ser delito — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>PromPerú abrirá en 2027 una oficina de información turística en Tingo María</title>
+    <link>https://ahora.com.pe/regional/promperu-abrira-en-2027-una-oficina-de-informacion-turistica-en-tingo-maria</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/promperu-abrira-en-2027-una-oficina-de-informacion-turistica-en-tingo-maria</guid>
+    <pubDate>Wed, 23 Dec 2026 09:00:52 GMT</pubDate>
+    <description><![CDATA[El servicio gratuito de información al turista de la Comisión de Promoción del Perú para la Exportación y el Turismo funcionará frente a la Alameda Perú]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[PromPerú]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2847b087ae61.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2847b087ae61.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2847b087ae61.jpg"/>
+    <media:description type="plain"><![CDATA[PromPerú abrirá en 2027 una oficina de información turística en Tingo María — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Construcción Civil de Huánuco pide al gobernador electo no paralizar las obras</title>
+    <link>https://ahora.com.pe/regional/construccion-civil-de-huanuco-pide-al-gobernador-electo-no-paralizar-las-obras</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/construccion-civil-de-huanuco-pide-al-gobernador-electo-no-paralizar-las-obras</guid>
+    <pubDate>Wed, 23 Dec 2026 09:00:49 GMT</pubDate>
+    <description><![CDATA[El gremio advierte que estará presente si se detienen obras; la Contraloría General de la República registra 16 paralizadas del Gobierno Regional de Huánuco]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Civil de Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e3f6af2d4f8d.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e3f6af2d4f8d.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e3f6af2d4f8d.png"/>
+    <media:description type="plain"><![CDATA[Construcción Civil de Huánuco pide al gobernador electo no paralizar las obras — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Comerciantes del mercado de Tingo María exigen sincerar el cobro por puesto</title>
+    <link>https://ahora.com.pe/regional/comerciantes-del-mercado-de-tingo-maria-exigen-sincerar-el-cobro-por-puesto</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/comerciantes-del-mercado-de-tingo-maria-exigen-sincerar-el-cobro-por-puesto</guid>
+    <pubDate>Wed, 23 Dec 2026 09:00:46 GMT</pubDate>
+    <description><![CDATA[Dicen aportar medio millón de soles al mes; el alcalde provincial de Leoncio Prado ofreció fijar el monto por resolución antes del 31 de diciembre]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4410a2b830b7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4410a2b830b7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4410a2b830b7.jpg"/>
+    <media:description type="plain"><![CDATA[Comerciantes del mercado de Tingo María exigen sincerar el cobro por puesto — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Huánuco Pampa y Tantamayo carecen de saneamiento legal, advierte exdirector de Cultura</title>
+    <link>https://ahora.com.pe/regional/huanuco-pampa-y-tantamayo-carecen-de-saneamiento-legal-advierte-exdirector-de</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huanuco-pampa-y-tantamayo-carecen-de-saneamiento-legal-advierte-exdirector-de</guid>
+    <pubDate>Wed, 23 Dec 2026 09:00:42 GMT</pubDate>
+    <description><![CDATA[Víctor Nieto Bonilla dice que solo dos zonas tienen saneamiento físico legal; el Ministerio de Cultura anunció el de Kotosh y el de dos sitios de Monzón]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Huánuco Pampa]]></category>
+    <category><![CDATA[Tantamayo]]></category>
+    <category><![CDATA[Cultura]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6aec3b97f3e9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6aec3b97f3e9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6aec3b97f3e9.jpg"/>
+    <media:description type="plain"><![CDATA[Huánuco Pampa y Tantamayo carecen de saneamiento legal, advierte exdirector de Cultura — Licencia: propia]]></media:description>
+  </item>
+  </channel>
+</rss>
