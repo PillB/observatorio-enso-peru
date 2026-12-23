@@ -60,7 +60,8 @@ los avisos sale de la tabla y la capa solo se guarda para ver si vuelve a
 traer datos.
 
 El repositorio institucional del IMARPE (`repositorio.imarpe.gob.pe`,
-DSpace) no responde a GitHub Actions. El recolector le pide lo mismo que
+DSpace) no siempre alcanza a GitHub Actions (lo mide la sonda de cada lunes).
+El recolector le pide lo mismo que
 el sitio, con las mismas URL (`enso/feeds/imarpe_repo.py`), y el sitio lo
 toma de la copia: las búsquedas de comunicados, informes técnicos y
 boletines BS-OBP; los paquetes de archivos (`/bundles?embed=bitstreams`)
