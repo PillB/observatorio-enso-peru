@@ -45,8 +45,8 @@ muestra cada vista.
    el repositorio del IMARPE; y solo al final el Internet
    Archive (`reports._informe_pdf`). El repositorio institucional del IMARPE (`repositorio.imarpe.gob.pe`,
    DSpace; cliente único en `python/enso/feeds/imarpe_repo.py`) recibe cada comunicado e informe unos 3 días
-   después de su publicación; su API (`/server/api`, que robots.txt no prohíbe) no responde a GitHub Actions,
-   así que el recolector del Perú guarda sus búsquedas, los paquetes de archivos y los PDF con las mismas URL
+   después de su publicación; su API (`/server/api`, que robots.txt no prohíbe) no siempre alcanza a GitHub
+   Actions (lo mide la sonda de cada lunes), así que el recolector del Perú guarda sus búsquedas, los paquetes de archivos y los PDF con las mismas URL
    que pide el sitio; solo se acepta el ítem cuyo título tiene el número y año exactos. El servidor no envía el
    certificado intermedio de Sectigo: va en `python/enso/data/ca-intermedios.pem` (público, vence en 2036) y la
    verificación TLS sigue activa. El comunicado usa la misma ruta después de sus URL y sus copias. La DHN hoy
