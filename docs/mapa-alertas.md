@@ -14,10 +14,11 @@ El nivel es siempre **el que publica la institución**; el observatorio no asign
 
 | Fuente | Escala | Campo |
 |---|---|---|
-| SENAMHI, activación de quebradas (GEOSINPAD) | Nivel 1 a 4 (verde, amarillo, naranja, rojo) | `NIVEL` de la capa |
-| SENAMHI, avisos de precipitaciones para 24 horas (GEOSINPAD) | Nivel 2 a 4 (amarillo, naranja, rojo) | `NIVEL` de la capa `SENAMHI_AvisoPP24H` |
-| SENAMHI, avisos hidrológicos (GEOSINPAD) | Umbral amarillo, naranja o rojo de la estación | `COLOR_TEXT` |
-| SENAMHI, avisos meteorológicos (Telegram y COEN) | Amarillo, naranja o rojo | columna «Nivel» de la tabla de avisos del SENAMHI (ver abajo) |
+| SENAMHI, activación de quebradas (GeoServer del SENAMHI, IDESEP; si no responde, su copia en GEOSINPAD) | Nivel 1 a 4 (verde, amarillo, naranja, rojo) | `NIVEL` de la capa `view_av_activ_qdra` |
+| SENAMHI, avisos de precipitaciones para 24 horas (IDESEP; si no, GEOSINPAD) | Nivel 2 a 4 (amarillo, naranja, rojo) | `NIVEL` de la capa `view_aviso24h` (en GEOSINPAD, `SENAMHI_AvisoPP24H`) |
+| SENAMHI, avisos hidrológicos (IDESEP; si no, GEOSINPAD) | Umbral amarillo, naranja o rojo de la estación | `COLOR_TEXT` de la capa `aviso_hidro_pub` |
+| SENAMHI, avisos meteorológicos (Telegram y COEN) | Nivel 2 a 4 (amarillo, naranja, rojo), por zonas y por día | desde el 17-12-2026, los mapas del aviso en la capa `g_aviso:view_aviso` del GeoServer del SENAMHI (`enso/senamhi_idesep.py`, ver «Zonas por distrito»); la tabla de avisos del SENAMHI queda de respaldo |
+| COEN, boletines de corto plazo (lluvias intensas, activación de quebradas) | «Varios niveles»: su mapa es una imagen en el PDF | zonas de la capa del SENAMHI del mismo día y tipo (`senamhi_idesep.short_term`, `detail.zones`) |
 | IGP, CENVUL | Alerta volcánica verde, amarilla, naranja o roja | nivel del boletín |
 | USGS | Alerta PAGER verde, amarilla, naranja o roja (impacto estimado) | solo si USGS la calculó; la magnitud no es un nivel |
 | DHN, boletines de sismo y tsunami | No genera tsunami · alerta · alarma | texto del boletín |
@@ -33,8 +34,43 @@ decir si un aviso es próximo, está vigente o venció. Los estados actuales sin
 volcán, «en este momento») se consideran en curso por unas horas (`CURRENT_HOURS`) y luego recientes; no
 es una vigencia de la fuente y el sitio lo dibuja distinto.
 
+Cuando una capa se lee de GEOSINPAD porque el GeoServer del SENAMHI no respondió, el estado de la fuente guarda el
+error del principal (`primaryError`), así la caída de uno no se calla aunque el mapa siga completo.
+
 **Lugar**: los publicados por la georreferenciación (confianza ≥ 0,5). Los aproximados (< 0,8, sin revisar
 en la consola) se marcan «≈»; los revisados en la consola, «lugar revisado».
+
+## Zonas por distrito: un aviso, varios niveles
+
+Un aviso meteorológico del SENAMHI trae, por cada día, un polígono por nivel (zonas de nivel 2, 3 y 4 el mismo día).
+`enso/senamhi_idesep.py` lee esos mapas de `g_aviso:view_aviso` (la descarga «GeoJSON» de la propia página del aviso,
+que responde desde fuera del Perú) y `enso/zonas.py` decide qué nivel toca a cada distrito. Todo el detalle, con las
+alternativas medidas y la verificación contra el SENAMHI, está en [niveles-de-aviso.md](niveles-de-aviso.md#un-aviso-varios-niveles-cada-lugar-con-el-más-alto-que-le-toca).
+
+- **Qué aviso es**: el número sale del mensaje de Telegram («aviso meteorológico 528») o del «N°» del COEN; un mensaje
+  sin número se busca por sus fechas y su fenómeno (`find_number`, `FEN_WORDS`). Antes de usar los mapas se comprueba
+  que el primero empieza el primer día de la vigencia del aviso (el número vuelve a 1 cada año); si no, el aviso queda
+  como estaba y se registra `idesep-unread`. Un nivel fuera de «Nivel 1» a «Nivel 4» registra `idesep-level-vocab`.
+- **Distrito**: el nivel más alto que cubre al menos el 5 % de su superficie (`zonas.MIN_SHARE`) en una grilla de
+  0,02° (≈2,2 km, `zonas.CELL`) sobre los límites del INDECI. **Provincia y departamento**: el más alto de sus distritos.
+- **Hoy, con rayas de lo que viene**: el color es el nivel de los días ya empezados (hora de Lima). Si un día siguiente
+  del aviso, u otro aviso próximo, trae un nivel más alto, el lugar lleva rayas de ese nivel sobre su color; si hoy no
+  hay nada, rayas sobre gris. Un nivel que baja no se raya (`zonas.split_levels` en Python, `zoneSplit` en
+  `public/assets/js/lib/zones.js`, con pruebas de los mismos casos en ambos lados).
+- **Desglose**: al pasar por un departamento se ven sus provincias con su nivel («Naranja · luego Rojo») y cuántos
+  distritos hay de cada color; al elegirlo, el mapa dibuja cada distrito con su nivel.
+- **Resumen** («El nivel más alto ahora: Nivel 4 de SENAMHI en Piura, Tumbes…»): nombra solo los departamentos donde
+  el aviso llega a ese nivel (`peakDeps`), no todos los que toca.
+- Las zonas mandan sobre los lugares del texto: «la sierra centro» del titular no pinta Lima si el mapa no la cubre.
+- **Mapa gris**: `sourcefeed.audit_grey_map` registra `alert-map-grey` si la mitad o más (y al menos 4, `GREY_MIN`) de
+  los avisos de pronóstico vigentes o próximos no tienen nivel ni zonas. Los avisos grises por diseño (oleaje de la DHN,
+  «sin escala», reportes «no aplica») no cuentan.
+
+El boletín por correo ([boletin.md](boletin.md)) y Mi zona ([mi-zona.md](mi-zona.md)) usan la misma regla. Bajo el
+resumen, una nota (`alertmap.scopeNote`) dice cuándo se revisaron las fuentes («Fuentes revisadas hace 3 h», resaltado
+si pasan de 12 h: lo emitido después aún no está) y que el mapa cuenta todos los peligros (también calor, frío, viento,
+incendios y sismos) mientras el Boletín cuenta solo lluvias, huaicos, inundaciones y oleaje (`boletin.FEN_HAZARDS`):
+por eso el Boletín puede tener menos departamentos en rojo el mismo día.
 
 ## Formas y puntos (más fino que el departamento)
 
@@ -43,7 +79,7 @@ precisión. Viene en `detail` de cada alerta de `feed.json` (`sourcefeed._detail
 
 | Qué | De dónde | Cómo se dibuja |
 |---|---|---|
-| **Zona del aviso** (`shapes`) | Polígonos de las capas del SENAMHI en GEOSINPAD: precipitaciones de 24 horas y peligro de incendios forestales (FWI), simplificados a unos 2 km | Con el color de su nivel, solo si el aviso está vigente o es próximo |
+| **Zona del aviso** (`shapes`) | Polígonos de las capas del SENAMHI (IDESEP, o su copia en GEOSINPAD): precipitaciones de 24 horas y peligro de incendios forestales (FWI), simplificados a unos 2 km | Con el color de su nivel, solo si el aviso está vigente o es próximo |
 | **Distritos con quebradas** (`areas`) | La capa de activación de quebradas trae cada quebrada (unas decenas de hectáreas); la consulta las cuenta por nivel, fecha y distrito | El trazo del distrito con el color del nivel. Un distrito en avisos de varios niveles se dibuja una vez, con el más alto, y su cuadro dice cuántas quebradas trae cada aviso |
 | **Estación hidrológica** (`points`, rombo) | `LATITUD` y `LONGITUD` de la estación en la capa de avisos hidrológicos, con su río y la cuenca que le asigna el SENAMHI | En todas las fases |
 | **Epicentro** (círculo) | El punto de USGS, con su magnitud, su profundidad y la incertidumbre (5 km si lo revisó un sismólogo, si no 10 km) | |
@@ -62,26 +98,25 @@ incertidumbre. En la lista de alertas, cada aviso con un centro poblado, un río
 
 ## Limitaciones conocidas
 
-- Los avisos meteorológicos del SENAMHI llegan por su canal de Telegram y por el COEN sin nivel. El nivel
-  sale de la tabla de `?p=aviso-meteorologico` (`enso/senamhi_avisos.py`): el mensaje de Telegram cita el
-  número interno del aviso («aviso meteorológico 29296», el `b=` de la tabla) y el COEN su «N°» del año. Esa
-  página solo responde desde el Perú: el recolector la guarda cada noche y el pipeline la lee de `data-peru`.
-  Un aviso emitido después de la última copia queda «Sin nivel» hasta la noche siguiente. Si el texto no da
-  fechas, la vigencia es el inicio y el fin de la tabla (días completos en Lima) y `valid.source` vale
-  `"tabla"`. Un aviso que la tabla marca «(AVISO CANCELADO)» lleva `aviso.cancelled: true`.
-  Cada nivel que sale de la tabla enlaza el aviso en el SENAMHI (`severity.basisUrl`) y la copia de la tabla
-  que publica el sitio (`severity.basisArchive`, en `data/archive/sources/senamhi-avisos/`), porque esa
-  página no abre fuera del Perú. El grupo de alertas de `feed.json` dice de qué copia salen los niveles
-  (`levelsFrom`: `copyAt`, `archive`, cuántos avisos trae) y el pie del mapa lo muestra; si la copia tiene
-  más de 36 horas, el pie lo advierte y el pipeline anota `senamhi-avisos-stale`. Sin tabla legible anota
-  `senamhi-avisos-unread`.
+- Los avisos meteorológicos del SENAMHI llegan por su canal de Telegram y por el COEN sin nivel. Desde el 17-12-2026
+  el nivel y las zonas salen del GeoServer del SENAMHI (ver «Zonas por distrito»). Antes salían de la tabla de
+  `?p=aviso-meteorologico` (`enso/senamhi_avisos.py`), que solo responde desde el Perú y ese día pasó a ser la
+  aplicación `observatorio.senamhi.gob.pe` (sin filas en el HTML; su API tampoco responde fuera del Perú). El
+  recolector del Perú sigue guardando la página cada noche y `senamhi_avisos` sigue leyéndola como **respaldo**: si
+  vuelve a traer filas, da el nivel a los avisos que el GeoServer no cubra. En ese caso el grupo de alertas de
+  `feed.json` dice de qué copia salen (`levelsFrom`: `copyAt`, `archive`, cuántos avisos trae), cada nivel enlaza el
+  aviso y la copia archivada (`severity.basisUrl`, `severity.basisArchive`), una copia de más de 36 horas anota
+  `senamhi-avisos-stale` y una sin filas legibles `senamhi-avisos-unread`. Desde el 17-12 la copia no trae filas, así
+  que `senamhi-avisos-unread` es esperable mientras el SENAMHI no cambie de nuevo; lo que importa es `idesep-unread`.
+  Un aviso emitido después de la última corrida del pipeline queda «Nivel pendiente» hasta la corrida siguiente.
 - Los avisos meteorológicos traen regiones («costa norte y sierra»), no departamentos. Los departamentos están
   en el **PDF** que el COEN enlaza en la página de cada boletín (ver «Del aviso al documento»). El mensaje de
-  Telegram del mismo aviso (mismo año y número, por la tabla del SENAMHI) toma esos departamentos
+  Telegram del mismo aviso (mismo año y número) toma esos departamentos
   (`geo.via` dice de qué boletín salen). Si ningún canal trae el PDF, se usan los departamentos de las regiones
   que nombra el aviso (`senamhi_avisos.REGIONS`), con confianza 0,6: el mapa los marca «≈» y la ficha dice
   «lugares: regiones que nombra el aviso». Un aviso sin región reconocible sigue en «avisos sin departamento».
-  La capa de precipitaciones de 24 horas de GEOSINPAD (`senamhi-lluvias`) trae polígonos y colorea los
+  Con zonas del GeoServer, los departamentos salen de ellas y no del texto. La capa de precipitaciones de 24 horas
+  (`senamhi-lluvias`, IDESEP o GEOSINPAD) trae polígonos y colorea los
   departamentos con su nivel desde la nube, sin depender del recolector.
 - Un aviso en unos distritos colorea todo el departamento en las versiones A, C y D (el color dice «en
   algún lugar del departamento»). La versión B dibuja cada lugar.

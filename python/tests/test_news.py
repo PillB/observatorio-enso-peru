@@ -161,7 +161,7 @@ def test_history_is_append_only_and_csv_is_safe():
 
 
 def test_architecture_annexes_detail_every_box_and_stay_in_sync():
-    """Los anexos A1 a A10 (docs/arquitectura-anexos.json): cada caja del completo está en exactamente uno, cada
+    """Los anexos A1 a A14 (docs/arquitectura-anexos.json): cada caja del completo está en exactamente uno, cada
     caja del simplificado enlaza al menos uno, los SVG (español e inglés), el explorador y el texto están al día,
     y nada de lo que va al sitio nombra el repositorio (el despliegue en Cloudflare lo rechazaría)."""
     import re

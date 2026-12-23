@@ -1,0 +1,519 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1491" role="group" aria-labelledby="a13-t a13-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+  <title id="a13-t">Anexo A13 · Boletín de eventos El Niño: armado, suscripción y correo</title>
+  <desc id="a13-d">El boletín: entradas, departamentos y orden, ediciones y reglas de aviso, archivos publicados, la pestaña, la suscripción con doble confirmación en Cloudflare y el envío por n8n y Gmail.</desc>
+  <style>
+    .ar-node { stroke-width: 1.5; }
+    .ar-h { font-weight: 700; }
+    .ar-big, .ar-t, .ar-step-n { font-weight: 700; }
+    .ar-halo { stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+    .ar-badge { stroke-width: 1.5; }
+    .ar-rule { stroke-width: 1; }
+    .ar-e { fill: none; stroke-width: 1.5; }
+    .ar-edge:hover .ar-e, .ar-edge:focus .ar-e { stroke-width: 3; }
+    .ar-node-g:hover .ar-node { stroke-width: 3; }
+    .ar-tile { fill-opacity: 0.13; }
+    .ar-icon, .ar-warn { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ar-chip { stroke-width: 1; }
+    .ar-tag { stroke-width: 1.2; }
+    .ar-tag-t, .ar-link { font-weight: 700; }
+    .ar-annex { cursor: pointer; }
+    .ar-annex:hover .ar-tag, .ar-annex:focus .ar-tag { stroke-width: 2.4; }
+    .ar-bg { fill: var(--bg-elev, #ffffff); }
+    .ar-col { fill: var(--bg-sunk, #eaeef3); }
+    .ar-node { fill: var(--bg-elev, #ffffff); }
+    .ar-h, .ar-big, .ar-t { fill: var(--fg, #0d1b2a); }
+    .ar-s { fill: var(--fg-2, #3c4d61); }
+    .ar-m { fill: var(--fg-3, #5d6e82); }
+    .ar-halo { stroke: var(--bg-elev, #ffffff); }
+    .ar-badge { fill: var(--bg-elev, #ffffff); }
+    .ar-step { fill: var(--brand, #0b4f71); }
+    .ar-step-n { fill: var(--bg-elev, #ffffff); }
+    .ar-rule { stroke: var(--line, #d5dde7); }
+    .ar-chip { fill: var(--bg-sunk, #eaeef3); stroke: var(--line, #d5dde7); }
+    .ar-chip-t { fill: var(--fg-2, #3c4d61); }
+    .ar-tag { fill: var(--bg-elev, #ffffff); stroke: var(--brand-2, #0e7490); }
+    .ar-tag-t, .ar-link { fill: var(--brand-2, #0e7490); }
+    .ar-warn { stroke: var(--watch, #8a5a00); }
+    .ar-g-sources { stroke: var(--cool, #2166ac); }
+    .ar-f-sources { fill: var(--cool, #2166ac); }
+    .ar-g-channels { stroke: var(--s2, #0f766e); }
+    .ar-f-channels { fill: var(--s2, #0f766e); }
+    .ar-g-stores { stroke: var(--watch, #8a5a00); }
+    .ar-f-stores { fill: var(--watch, #8a5a00); }
+    .ar-g-pipeline { stroke: var(--brand, #0b4f71); }
+    .ar-f-pipeline { fill: var(--brand, #0b4f71); }
+    .ar-g-publication { stroke: var(--ok, #1b7a43); }
+    .ar-f-publication { fill: var(--ok, #1b7a43); }
+    .ar-g-site { stroke: var(--s1, #c2410c); }
+    .ar-f-site { fill: var(--s1, #c2410c); }
+    .ar-g-operations { stroke: var(--na, #55657a); }
+    .ar-f-operations { fill: var(--na, #55657a); }
+    .ar-g-people { stroke: var(--warm, #b2182b); }
+    .ar-f-people { fill: var(--warm, #b2182b); }
+    .ar-e-data { stroke: var(--fg-3, #5d6e82); }
+    .ar-k-data { fill: var(--fg-3, #5d6e82); }
+    .ar-e-fallback { stroke: var(--watch, #8a5a00); }
+    .ar-k-fallback { fill: var(--watch, #8a5a00); }
+    .ar-e-trigger { stroke: var(--brand-2, #0e7490); }
+    .ar-k-trigger { fill: var(--brand-2, #0e7490); }
+    .ar-e-control { stroke: var(--brand-2, #0e7490); }
+    .ar-k-control { fill: var(--brand-2, #0e7490); }
+    .ar-e-human { stroke: var(--warm, #b2182b); }
+    .ar-k-human { fill: var(--warm, #b2182b); }
+    /* abierto solo, sigue el tema del sistema; dentro del sitio mandan las variables del tema */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme='light']) .ar-bg { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-col { fill: var(--bg-sunk, #0b1622); }
+      :root:not([data-theme='light']) .ar-node { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-h, :root:not([data-theme='light']) .ar-big, :root:not([data-theme='light']) .ar-t { fill: var(--fg, #e3ebf3); }
+      :root:not([data-theme='light']) .ar-s { fill: var(--fg-2, #b4c2d1); }
+      :root:not([data-theme='light']) .ar-m { fill: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-halo { stroke: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-badge { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-step { fill: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-step-n { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-rule { stroke: var(--line, #22344a); }
+      :root:not([data-theme='light']) .ar-chip { fill: var(--bg-sunk, #0b1622); stroke: var(--line, #22344a); }
+      :root:not([data-theme='light']) .ar-chip-t { fill: var(--fg-2, #b4c2d1); }
+      :root:not([data-theme='light']) .ar-tag { fill: var(--bg-elev, #0f1c2b); stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-tag-t, :root:not([data-theme='light']) .ar-link { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-warn { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-g-sources { stroke: var(--cool, #6cb2e6); }
+      :root:not([data-theme='light']) .ar-f-sources { fill: var(--cool, #6cb2e6); }
+      :root:not([data-theme='light']) .ar-g-channels { stroke: var(--s2, #5eead4); }
+      :root:not([data-theme='light']) .ar-f-channels { fill: var(--s2, #5eead4); }
+      :root:not([data-theme='light']) .ar-g-stores { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-f-stores { fill: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-g-pipeline { stroke: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-f-pipeline { fill: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-g-publication { stroke: var(--ok, #5fd08f); }
+      :root:not([data-theme='light']) .ar-f-publication { fill: var(--ok, #5fd08f); }
+      :root:not([data-theme='light']) .ar-g-site { stroke: var(--s1, #fb923c); }
+      :root:not([data-theme='light']) .ar-f-site { fill: var(--s1, #fb923c); }
+      :root:not([data-theme='light']) .ar-g-operations { stroke: var(--na, #9aabbf); }
+      :root:not([data-theme='light']) .ar-f-operations { fill: var(--na, #9aabbf); }
+      :root:not([data-theme='light']) .ar-g-people { stroke: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-f-people { fill: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-e-data { stroke: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-k-data { fill: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-e-fallback { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-k-fallback { fill: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-e-trigger { stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-k-trigger { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-e-control { stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-k-control { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-e-human { stroke: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-k-human { fill: var(--warm, #f4795f); }
+    }
+  </style>
+  <defs>
+    <marker id="a13-m-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-data" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a13-m-fallback" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-fallback" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a13-m-trigger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-trigger" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a13-m-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-control" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a13-m-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-human" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <rect class="ar-bg" x="0" y="0" width="1440" height="1491" rx="14"/>
+  <text class="ar-big" x="20" y="38" font-size="20">Anexo A13 · Boletín de eventos El Niño: armado, suscripción y correo</text>
+  <a class="ar-annex" href="../arquitectura.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Volver al diagrama completo</text></a>
+  <text class="ar-s" x="20" y="60" font-size="12">Una hoja con lo que pasa hoy por El Niño en el Perú, armada en cada publicación con lo que el sitio ya publica, y el camino que hace hasta el correo de quien se suscribió: doble confirmación en Cloudflare y envío cada hora con n8n</text>
+  <text class="ar-s" x="20" y="77" font-size="12">y Gmail, solo cuando hay algo nuevo.</text>
+  <text class="ar-m" x="20" y="96" font-size="11">Detalla estas cajas del diagrama completo: Boletín de eventos El Niño, Suscripción al boletín (/api/boletin/*), Correo del boletín (n8n y Gmail).</text>
+  <text class="ar-t" x="20" y="121" font-size="11.5">Líneas:</text>
+  <path class="ar-e ar-e-data" d="M78.5 117 L112.5 117" marker-end="url(#a13-m-data)"/>
+  <text class="ar-s" x="120.5" y="121" font-size="11.5">datos</text>
+  <path class="ar-e ar-e-fallback" d="M174.3 117 L208.3 117" stroke-dasharray="6 4" marker-end="url(#a13-m-fallback)"/>
+  <text class="ar-s" x="216.3" y="121" font-size="11.5">respaldo</text>
+  <path class="ar-e ar-e-trigger" d="M288 117 L322 117" stroke-dasharray="2 3" marker-end="url(#a13-m-trigger)"/>
+  <text class="ar-s" x="330" y="121" font-size="11.5">disparo o control</text>
+  <path class="ar-e ar-e-human" d="M449.1 117 L483.1 117" stroke-dasharray="8 3 2 3" marker-end="url(#a13-m-human)"/>
+  <text class="ar-s" x="491.1" y="121" font-size="11.5">paso manual</text>
+  <rect class="ar-col" x="36" y="141" width="300" height="804" rx="10"/>
+  <text class="ar-h" x="48" y="166" font-size="15">Armado</text>
+  <text class="ar-m" x="48" y="183" font-size="10.5">boletin.py · al final de la publicación</text>
+  <rect class="ar-col" x="392" y="141" width="300" height="804" rx="10"/>
+  <text class="ar-h" x="404" y="166" font-size="15">Publicado en data/</text>
+  <text class="ar-m" x="404" y="183" font-size="10.5">JSON · HTML · PNG · Atom · CSV</text>
+  <rect class="ar-col" x="748" y="141" width="300" height="804" rx="10"/>
+  <text class="ar-h" x="760" y="166" font-size="15">Suscripción</text>
+  <text class="ar-m" x="760" y="183" font-size="10.5">Cloudflare Pages Functions · D1 GEO_DB</text>
+  <rect class="ar-col" x="1104" y="141" width="300" height="804" rx="10"/>
+  <text class="ar-h" x="1116" y="166" font-size="15">Envío</text>
+  <text class="ar-m" x="1116" y="183" font-size="10.5">n8n en AWS · Gmail · cada hora</text>
+  
+  <!-- conexiones -->
+  <g class="ar-edge" id="a13-e-1" data-edge="1" data-from="entradas" data-to="armado" tabindex="0">
+    <title>1. Lo que ya publica el sitio → Departamentos y orden: avisos y ENFEN.</title>
+    <path class="ar-e ar-e-data" d="M186 330.9 L186 360.9" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="186" cy="345.9" r="9"/>
+    <text class="ar-t" x="186" y="349.7" font-size="10.5" text-anchor="middle">1</text>
+  </g>
+  <g class="ar-edge" id="a13-e-2" data-edge="2" data-from="armado" data-to="ediciones" tabindex="0">
+    <title>2. Departamentos y orden → Ediciones y reglas de aviso: boletín de hoy.</title>
+    <path class="ar-e ar-e-data" d="M186 536 L186 566" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="186" cy="551" r="9"/>
+    <text class="ar-t" x="186" y="554.8" font-size="10.5" text-anchor="middle">2</text>
+  </g>
+  <g class="ar-edge" id="a13-e-3" data-edge="3" data-from="ediciones" data-to="json" tabindex="0">
+    <title>3. Ediciones y reglas de aviso → boletin.json: edición nueva o sin cambios. Sin cambios, la edición sigue igual («sin cambios desde …»); sin el anterior legible, serie nueva N° 1 (boletin-sin-anterior).</title>
+    <path class="ar-e ar-e-data" d="M326 660 L372 660 Q378 660 378 654 L378 264 Q378 258 384 258 L402 258" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="459" r="9"/>
+    <text class="ar-t" x="378" y="462.8" font-size="10.5" text-anchor="middle">3</text>
+  </g>
+  <g class="ar-edge" id="a13-e-4" data-edge="4" data-from="json" data-to="derivados" tabindex="0">
+    <title>4. boletin.json → Correo, imagen, Atom y CSV: mismo contenido.</title>
+    <path class="ar-e ar-e-data" d="M540 315.7 L540 345.7" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="330.7" r="9"/>
+    <text class="ar-t" x="540" y="334.5" font-size="10.5" text-anchor="middle">4</text>
+  </g>
+  <g class="ar-edge" id="a13-e-5" data-edge="5" data-from="json" data-to="pestana" tabindex="0">
+    <title>5. boletin.json → Pestaña Boletín: lo presenta.</title>
+    <path class="ar-e ar-e-data" d="M682 282 L702 282 Q708 282 708 288 L708 600 Q708 606 702 606 L682 606" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="708" cy="444" r="9"/>
+    <text class="ar-t" x="708" y="447.8" font-size="10.5" text-anchor="middle">5</text>
+  </g>
+  <g class="ar-edge" id="a13-e-6" data-edge="6" data-from="form" data-to="api" tabindex="0">
+    <title>6. Quien se suscribe → /api/boletin/*: pide suscribirse.</title>
+    <path class="ar-e ar-e-human" d="M900 300.5 L900 330.5" stroke-dasharray="8 3 2 3" marker-end="url(#a13-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="900" cy="315.5" r="9"/>
+    <text class="ar-t" x="900" y="319.3" font-size="10.5" text-anchor="middle">6</text>
+  </g>
+  <g class="ar-edge" id="a13-e-7" data-edge="7" data-from="api" data-to="d1" tabindex="0">
+    <title>7. /api/boletin/* → D1: boletin_subs y boletin_limits: fila pendiente.</title>
+    <path class="ar-e ar-e-data" d="M900 520.8 L900 550.8" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="900" cy="535.8" r="9"/>
+    <text class="ar-t" x="900" y="539.6" font-size="10.5" text-anchor="middle">7</text>
+  </g>
+  <g class="ar-edge" id="a13-e-8" data-edge="8" data-from="api" data-to="confirmar" tabindex="0">
+    <title>8. /api/boletin/* → Correo de confirmación: pide el correo. Solo si quedó cupo para esa dirección ese día; una respuesta ambigua consume el cupo.</title>
+    <path class="ar-e ar-e-trigger" d="M1038 426 L1086 426 Q1092 426 1092 420 L1092 282 Q1092 276 1098 276 L1114 276" stroke-dasharray="2 3" marker-end="url(#a13-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="1092" cy="351" r="9"/>
+    <text class="ar-t" x="1092" y="354.8" font-size="10.5" text-anchor="middle">8</text>
+  </g>
+  <g class="ar-edge" id="a13-e-9" data-edge="9" data-from="confirmar" data-to="people" tabindex="0">
+    <title>9. Correo de confirmación → Suscriptores y lista fija: enlace «Confirmar».</title>
+    <path class="ar-e ar-e-data" d="M1394 276 L1410 276 Q1416 276 1416 282 L1416 864 Q1416 870 1410 870 L1394 870" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1416" cy="573" r="9"/>
+    <text class="ar-t" x="1416" y="576.8" font-size="10.5" text-anchor="middle">9</text>
+  </g>
+  <g class="ar-edge" id="a13-e-10" data-edge="10" data-from="d1" data-to="enviar" tabindex="0">
+    <title>10. D1: boletin_subs y boletin_limits → Decidir envío: confirmadas (/api/boletin/lista). Con un token Bearer (BOLETIN_LIST_TOKEN); cada lectura borra las pendientes vencidas.</title>
+    <path class="ar-e ar-e-data" d="M1038 618 L1086 618 Q1092 618 1092 612 L1092 528 Q1092 522 1098 522 L1114 522" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1092" cy="570" r="9"/>
+    <text class="ar-t" x="1092" y="573.8" font-size="10.5" text-anchor="middle">10</text>
+  </g>
+  <g class="ar-edge" id="a13-e-11" data-edge="11" data-from="json" data-to="enviar" tabindex="0">
+    <title>11. boletin.json → Decidir envío: boletin.json del sitio.</title>
+    <path class="ar-e ar-e-data" d="M682 228 L732 228 Q738 228 738 234 L738 696 Q738 702 744 702 L1080 702 Q1086 702 1086 696 L1086 444 Q1086 438 1092 438 L1114 438" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="738" cy="465" r="9"/>
+    <text class="ar-t" x="738" y="468.8" font-size="10.5" text-anchor="middle">11</text>
+  </g>
+  <g class="ar-edge" id="a13-e-12" data-edge="12" data-from="enviar" data-to="gmail" tabindex="0">
+    <title>12. Decidir envío → Envío por Gmail y estado: correos por suscripción.</title>
+    <path class="ar-e ar-e-data" d="M1254 575.2 L1254 605.2" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1254" cy="590.2" r="9"/>
+    <text class="ar-t" x="1254" y="594" font-size="10.5" text-anchor="middle">12</text>
+  </g>
+  <g class="ar-edge" id="a13-e-13" data-edge="13" data-from="gmail" data-to="people" tabindex="0">
+    <title>13. Envío por Gmail y estado → Suscriptores y lista fija: [Aviso] o [Resumen].</title>
+    <path class="ar-e ar-e-data" d="M1254 780.2 L1254 810.2" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1254" cy="795.2" r="9"/>
+    <text class="ar-t" x="1254" y="799" font-size="10.5" text-anchor="middle">13</text>
+  </g>
+  
+  <!-- cajas -->
+  <g class="ar-node-g" id="a13-n-entradas" data-node="entradas">
+    <title>Lo que ya publica el sitio. feed.json (avisos con nivel y zonas), dashboard.json (estado y perspectiva del ENFEN, probabilidades del informe técnico solo si está al día) y el escenario de riesgo del CENEPRED.</title>
+    <rect class="ar-node ar-g-publication" x="46" y="195" width="280" height="135.9" rx="8"/>
+    <rect class="ar-f-publication" x="46" y="203" width="4" height="119.9" rx="2"/>
+    <rect class="ar-tile ar-f-publication" x="58" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-publication" transform="translate(61 208)"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></g>
+    <text class="ar-t" x="96" y="219.5" font-size="12.5">Lo que ya publica el</text>
+    <text class="ar-t" x="96" y="235.8" font-size="12.5">sitio</text>
+    <text class="ar-s" x="58" y="256.4" font-size="11">feed.json (avisos con nivel y zonas),</text>
+    <text class="ar-s" x="58" y="271.6" font-size="11">dashboard.json (estado y perspectiva del</text>
+    <text class="ar-s" x="58" y="286.8" font-size="11">ENFEN, probabilidades del informe técnico</text>
+    <text class="ar-s" x="58" y="302" font-size="11">solo si está al día) y el escenario de riesgo del</text>
+    <text class="ar-s" x="58" y="317.2" font-size="11">CENEPRED.</text>
+    <a class="ar-annex" href="a5.svg" data-annex="a5"><title>Anexo A5: Actualización diaria: fuentes oficiales, series y señales</title><rect class="ar-tag" x="290.6" y="202" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="304.3" y="214.5" font-size="10.5" text-anchor="middle">A5</text></a>
+    <a class="ar-annex" href="a12.svg" data-annex="a12"><title>Anexo A12: Mapa de alertas: nivel y zonas de cada aviso</title><rect class="ar-tag" x="251.8" y="202" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="269.2" y="214.5" font-size="10.5" text-anchor="middle">A12</text></a>
+  </g>
+  <g class="ar-node-g" id="a13-n-armado" data-node="armado">
+    <title>Departamentos y orden. Solo peligros de El Niño (lluvias, huaicos, inundaciones, oleaje, sequía, emergencia): el nivel de hoy que dio la institución, con «luego» si viene uno más alto; orden en 6 criterios; un aviso del SENAMHI difundido por el INDECI cuenta una vez. Tecnología: segments, ORDER.</title>
+    <rect class="ar-node ar-g-pipeline" x="46" y="360.9" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-pipeline" x="46" y="368.9" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="58" y="370.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(61 373.9)"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 6h3a3 3 0 0 1 3 3v0a3 3 0 0 0 3 3M7.5 18h3a3 3 0 0 0 3-3v0a3 3 0 0 1 3-3"/></g>
+    <text class="ar-t" x="96" y="390.4" font-size="12.5">Departamentos y orden</text>
+    <text class="ar-s" x="58" y="422.3" font-size="11">Solo peligros de El Niño (lluvias, huaicos,</text>
+    <text class="ar-s" x="58" y="437.5" font-size="11">inundaciones, oleaje, sequía, emergencia): el</text>
+    <text class="ar-s" x="58" y="452.7" font-size="11">nivel de hoy que dio la institución, con</text>
+    <text class="ar-s" x="58" y="467.9" font-size="11">«luego» si viene uno más alto; orden en 6</text>
+    <text class="ar-s" x="58" y="483.1" font-size="11">criterios; un aviso del SENAMHI difundido por</text>
+    <text class="ar-s" x="58" y="498.2" font-size="11">el INDECI cuenta una vez.</text>
+    <rect class="ar-chip" x="58" y="508" width="61.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="520" font-size="10">segments</text>
+    <rect class="ar-chip" x="124.1" y="508" width="47.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="130.1" y="520" font-size="10">ORDER</text>
+  </g>
+  <g class="ar-node-g" id="a13-n-ediciones" data-node="ediciones">
+    <title>Ediciones y reglas de aviso. Compara con el boletín anterior: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado y aviso-cancelado son inmediatos; lo demás va al resumen; duplicado, nada. Guarda las últimas 14 ediciones y una línea por aviso (fold_departments). Tecnología: diff, RULES.</title>
+    <rect class="ar-node ar-g-pipeline" x="46" y="566" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-pipeline" x="46" y="574" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="58" y="576" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(61 579)"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 4v4.5H8M12 8v4.5l3 2"/></g>
+    <text class="ar-t" x="96" y="595.5" font-size="12.5">Ediciones y reglas de aviso</text>
+    <text class="ar-s" x="58" y="627.4" font-size="11">Compara con el boletín anterior: aviso-nuevo,</text>
+    <text class="ar-s" x="58" y="642.6" font-size="11">departamento-sube, aviso-sube,</text>
+    <text class="ar-s" x="58" y="657.8" font-size="11">aviso-empieza, enfen-estado y</text>
+    <text class="ar-s" x="58" y="672.9" font-size="11">aviso-cancelado son inmediatos; lo demás va</text>
+    <text class="ar-s" x="58" y="688.1" font-size="11">al resumen; duplicado, nada. Guarda las</text>
+    <text class="ar-s" x="58" y="703.3" font-size="11">últimas 14 ediciones y una línea por aviso</text>
+    <text class="ar-s" x="58" y="718.5" font-size="11">(fold_departments).</text>
+    <rect class="ar-chip" x="58" y="728.2" width="28.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="740.2" font-size="10">diff</text>
+    <rect class="ar-chip" x="91.2" y="728.2" width="44.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="97.2" y="740.2" font-size="10">RULES</text>
+  </g>
+  <g class="ar-node-g" id="a13-n-json" data-node="json">
+    <title>boletin.json. Segmentos por departamento, eventos, ENFEN, cambios con su regla, ediciones recientes, el correo y el texto para WhatsApp. Esquema enso-boletin/1.</title>
+    <rect class="ar-node ar-g-publication" x="402" y="195" width="280" height="120.7" rx="8"/>
+    <rect class="ar-f-publication" x="402" y="203" width="4" height="104.7" rx="2"/>
+    <rect class="ar-tile ar-f-publication" x="414" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-publication" transform="translate(417 208)"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></g>
+    <text class="ar-t" x="452" y="224.5" font-size="12.5">boletin.json</text>
+    <text class="ar-s" x="414" y="256.4" font-size="11">Segmentos por departamento, eventos,</text>
+    <text class="ar-s" x="414" y="271.6" font-size="11">ENFEN, cambios con su regla, ediciones</text>
+    <text class="ar-s" x="414" y="286.8" font-size="11">recientes, el correo y el texto para WhatsApp.</text>
+    <text class="ar-s" x="414" y="302" font-size="11">Esquema enso-boletin/1.</text>
+  </g>
+  <g class="ar-node-g" id="a13-n-derivados" data-node="derivados">
+    <title>Correo, imagen, Atom y CSV. boletin-correo.html (una columna de 600 px, modo oscuro, muy por debajo de los 102 KB que Gmail corta), boletin.png 1200 × 630 y boletin-compartir.html con Open Graph, boletin.xml (Atom) y dos CSV. Tecnología: boletin_img.py.</title>
+    <rect class="ar-node ar-g-publication" x="402" y="345.7" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-publication" x="402" y="353.7" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-publication" x="414" y="355.7" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-publication" transform="translate(417 358.7)"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6 8.5-6"/></g>
+    <text class="ar-t" x="452" y="375.2" font-size="12.5">Correo, imagen, Atom y CSV</text>
+    <text class="ar-s" x="414" y="407.2" font-size="11">boletin-correo.html (una columna de 600 px,</text>
+    <text class="ar-s" x="414" y="422.3" font-size="11">modo oscuro, muy por debajo de los 102 KB</text>
+    <text class="ar-s" x="414" y="437.5" font-size="11">que Gmail corta), boletin.png 1200 × 630 y</text>
+    <text class="ar-s" x="414" y="452.7" font-size="11">boletin-compartir.html con Open Graph,</text>
+    <text class="ar-s" x="414" y="467.9" font-size="11">boletin.xml (Atom) y dos CSV.</text>
+    <rect class="ar-chip" x="414" y="477.6" width="85.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="489.6" font-size="10">boletin_img.py</text>
+  </g>
+  <g class="ar-node-g" id="a13-n-pestana" data-node="pestana">
+    <title>Pestaña Boletín. #/boletin: tres formas (mapa, mosaico y ficha) sorteadas (experimento boletin), una hoja A4 al imprimir y compartir por WhatsApp. No calcula nada: presenta el JSON. Tecnología: boletin.js.</title>
+    <rect class="ar-node ar-g-site" x="402" y="535.6" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-site" x="402" y="543.6" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="414" y="545.6" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(417 548.6)"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></g>
+    <text class="ar-t" x="452" y="565.1" font-size="12.5">Pestaña Boletín</text>
+    <text class="ar-s" x="414" y="597" font-size="11">#/boletin: tres formas (mapa, mosaico y</text>
+    <text class="ar-s" x="414" y="612.2" font-size="11">ficha) sorteadas (experimento boletin), una</text>
+    <text class="ar-s" x="414" y="627.4" font-size="11">hoja A4 al imprimir y compartir por</text>
+    <text class="ar-s" x="414" y="642.6" font-size="11">WhatsApp. No calcula nada: presenta el JSON.</text>
+    <rect class="ar-chip" x="414" y="652.3" width="57.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="664.3" font-size="10">boletin.js</text>
+    <a class="ar-annex" href="a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="646.6" y="542.6" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="555.1" font-size="10.5" text-anchor="middle">A9</text></a>
+  </g>
+  <g class="ar-node-g" id="a13-n-form" data-node="form">
+    <title>Quien se suscribe. Correo, frecuencia (todo, importantes, diario o semanal) y, si quiere, departamentos; acepta el aviso de privacidad (Ley 29733).</title>
+    <rect class="ar-node ar-g-people" x="758" y="195" width="280" height="105.5" rx="8"/>
+    <rect class="ar-f-people" x="758" y="203" width="4" height="89.5" rx="2"/>
+    <rect class="ar-tile ar-f-people" x="770" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-people" transform="translate(773 208)"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g>
+    <text class="ar-t" x="808" y="224.5" font-size="12.5">Quien se suscribe</text>
+    <text class="ar-s" x="770" y="256.4" font-size="11">Correo, frecuencia (todo, importantes, diario</text>
+    <text class="ar-s" x="770" y="271.6" font-size="11">o semanal) y, si quiere, departamentos;</text>
+    <text class="ar-s" x="770" y="286.8" font-size="11">acepta el aviso de privacidad (Ley 29733).</text>
+  </g>
+  <g class="ar-node-g" id="a13-n-api" data-node="api">
+    <title>/api/boletin/*. Doble confirmación con enlaces firmados (HMAC por uso); la misma respuesta para una dirección nueva y una ya suscrita; campo trampa, tiempo mínimo, 5 pedidos por conexión y 3 correos de confirmación por dirección y día, reservados con un UPDATE condicional; baja en un clic. Tecnología: Pages Functions, boletin-subs.js.</title>
+    <rect class="ar-node ar-g-site" x="758" y="330.5" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-site" x="758" y="338.5" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="770" y="340.5" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(773 343.5)"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></g>
+    <text class="ar-t" x="808" y="360" font-size="12.5">/api/boletin/*</text>
+    <text class="ar-s" x="770" y="392" font-size="11">Doble confirmación con enlaces firmados</text>
+    <text class="ar-s" x="770" y="407.1" font-size="11">(HMAC por uso); la misma respuesta para una</text>
+    <text class="ar-s" x="770" y="422.3" font-size="11">dirección nueva y una ya suscrita; campo</text>
+    <text class="ar-s" x="770" y="437.5" font-size="11">trampa, tiempo mínimo, 5 pedidos por</text>
+    <text class="ar-s" x="770" y="452.7" font-size="11">conexión y 3 correos de confirmación por</text>
+    <text class="ar-s" x="770" y="467.9" font-size="11">dirección y día, reservados con un UPDATE</text>
+    <text class="ar-s" x="770" y="483.1" font-size="11">condicional; baja en un clic.</text>
+    <rect class="ar-chip" x="770" y="492.8" width="93.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="504.8" font-size="10">Pages Functions</text>
+    <rect class="ar-chip" x="868.4" y="492.8" width="84.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="874.4" y="504.8" font-size="10">boletin-subs.js</text>
+  </g>
+  <g class="ar-node-g" id="a13-n-d1" data-node="d1">
+    <title>D1: boletin_subs y boletin_limits. Solo el correo, las preferencias y las fechas; las pendientes se borran a los 7 días. Misma base que la consola (GEO_DB). Tecnología: D1, SQLite.</title>
+    <rect class="ar-node ar-g-stores" x="758" y="550.8" width="280" height="129.5" rx="8"/>
+    <rect class="ar-f-stores" x="758" y="558.8" width="4" height="113.5" rx="2"/>
+    <rect class="ar-tile ar-f-stores" x="770" y="560.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-stores" transform="translate(773 563.8)"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></g>
+    <text class="ar-t" x="808" y="575.3" font-size="12.5">D1: boletin_subs y</text>
+    <text class="ar-t" x="808" y="591.5" font-size="12.5">boletin_limits</text>
+    <text class="ar-s" x="770" y="612.2" font-size="11">Solo el correo, las preferencias y las fechas;</text>
+    <text class="ar-s" x="770" y="627.4" font-size="11">las pendientes se borran a los 7 días. Misma</text>
+    <text class="ar-s" x="770" y="642.6" font-size="11">base que la consola (GEO_DB).</text>
+    <rect class="ar-chip" x="770" y="652.3" width="26.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="664.3" font-size="10">D1</text>
+    <rect class="ar-chip" x="801.1" y="652.3" width="44.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="807.1" y="664.3" font-size="10">SQLite</text>
+    <a class="ar-annex" href="a7.svg" data-annex="a7"><title>Anexo A7: Consolas de revisión en Cloudflare</title><rect class="ar-tag" x="1002.6" y="557.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="570.3" font-size="10.5" text-anchor="middle">A7</text></a>
+  </g>
+  <g class="ar-node-g" id="a13-n-confirmar" data-node="confirmar">
+    <title>Correo de confirmación. Flujo «ENSO · Boletín: correo de confirmación de la suscripción»: webhook con secreto (X-Enso-Secret); el sitio manda asunto y HTML en base64 con User-Agent propio. Alternativa: Resend. Tecnología: n8n webhook, Gmail.</title>
+    <rect class="ar-node ar-g-channels" x="1114" y="195" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-channels" x="1114" y="203" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-channels" x="1126" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-channels" transform="translate(1129 208)"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6 8.5-6"/></g>
+    <text class="ar-t" x="1164" y="224.5" font-size="12.5">Correo de confirmación</text>
+    <text class="ar-s" x="1126" y="256.4" font-size="11">Flujo «ENSO · Boletín: correo de confirmación</text>
+    <text class="ar-s" x="1126" y="271.6" font-size="11">de la suscripción»: webhook con secreto</text>
+    <text class="ar-s" x="1126" y="286.8" font-size="11">(X-Enso-Secret); el sitio manda asunto y</text>
+    <text class="ar-s" x="1126" y="302" font-size="11">HTML en base64 con User-Agent propio.</text>
+    <text class="ar-s" x="1126" y="317.2" font-size="11">Alternativa: Resend.</text>
+    <rect class="ar-chip" x="1126" y="326.9" width="79.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="338.9" font-size="10">n8n webhook</text>
+    <rect class="ar-chip" x="1210.3" y="326.9" width="41.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1216.3" y="338.9" font-size="10">Gmail</text>
+  </g>
+  <g class="ar-node-g" id="a13-n-enviar" data-node="enviar">
+    <title>Decidir envío. Flujo «ENSO · Boletín de eventos El Niño por correo (Gmail)», cada hora: lee boletin.json (falla si tiene más de 36 h) y la lista; por suscripción, primer boletín, [Aviso] al momento o [Resumen] a las 07:00 (diario) o los lunes (semanal), con los cambios netos desde su último correo. Tecnología: n8n, lib/boletin.js.</title>
+    <rect class="ar-node ar-g-channels" x="1114" y="384.9" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-channels" x="1114" y="392.9" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-channels" x="1126" y="394.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-channels" transform="translate(1129 397.9)"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+    <text class="ar-t" x="1164" y="414.4" font-size="12.5">Decidir envío</text>
+    <text class="ar-s" x="1126" y="446.3" font-size="11">Flujo «ENSO · Boletín de eventos El Niño por</text>
+    <text class="ar-s" x="1126" y="461.5" font-size="11">correo (Gmail)», cada hora: lee boletin.json</text>
+    <text class="ar-s" x="1126" y="476.7" font-size="11">(falla si tiene más de 36 h) y la lista; por</text>
+    <text class="ar-s" x="1126" y="491.9" font-size="11">suscripción, primer boletín, [Aviso] al</text>
+    <text class="ar-s" x="1126" y="507.1" font-size="11">momento o [Resumen] a las 07:00 (diario) o</text>
+    <text class="ar-s" x="1126" y="522.2" font-size="11">los lunes (semanal), con los cambios netos</text>
+    <text class="ar-s" x="1126" y="537.4" font-size="11">desde su último correo.</text>
+    <rect class="ar-chip" x="1126" y="547.2" width="31" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="559.2" font-size="10">n8n</text>
+    <rect class="ar-chip" x="1162" y="547.2" width="72.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1168" y="559.2" font-size="10">lib/boletin.js</text>
+    <a class="ar-annex" href="a3.svg" data-annex="a3"><title>Anexo A3: n8n en la nube (AWS): segunda copia y flujos auxiliares</title><rect class="ar-tag" x="1358.6" y="391.9" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1372.3" y="404.4" font-size="10.5" text-anchor="middle">A3</text></a>
+  </g>
+  <g class="ar-node-g" id="a13-n-gmail" data-node="gmail">
+    <title>Envío por Gmail y estado. Un correo por suscriptor con su enlace de baja; bandeja de salida por id: si Gmail falla con unos, solo esos se reintentan y, tras 3 revisiones, quedan en dead. Los punteros avanzan solo con la respuesta de Gmail. send = false es simulacro. Tecnología: Gmail OAuth2.</title>
+    <rect class="ar-node ar-g-channels" x="1114" y="605.2" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-channels" x="1114" y="613.2" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-channels" x="1126" y="615.2" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-channels" transform="translate(1129 618.2)"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6 8.5-6"/></g>
+    <text class="ar-t" x="1164" y="634.7" font-size="12.5">Envío por Gmail y estado</text>
+    <text class="ar-s" x="1126" y="666.6" font-size="11">Un correo por suscriptor con su enlace de</text>
+    <text class="ar-s" x="1126" y="681.8" font-size="11">baja; bandeja de salida por id: si Gmail falla</text>
+    <text class="ar-s" x="1126" y="696.9" font-size="11">con unos, solo esos se reintentan y, tras 3</text>
+    <text class="ar-s" x="1126" y="712.1" font-size="11">revisiones, quedan en dead. Los punteros</text>
+    <text class="ar-s" x="1126" y="727.3" font-size="11">avanzan solo con la respuesta de Gmail. send</text>
+    <text class="ar-s" x="1126" y="742.5" font-size="11">= false es simulacro.</text>
+    <rect class="ar-chip" x="1126" y="752.2" width="82" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="764.2" font-size="10">Gmail OAuth2</text>
+  </g>
+  <g class="ar-node-g" id="a13-n-people" data-node="people">
+    <title>Suscriptores y lista fija. Reciben solo lo que pidieron y solo los cambios de sus departamentos (los del ENFEN siempre); la lista fija (to, bcc) recibe todo.</title>
+    <rect class="ar-node ar-g-people" x="1114" y="810.2" width="280" height="120.7" rx="8"/>
+    <rect class="ar-f-people" x="1114" y="818.2" width="4" height="104.7" rx="2"/>
+    <rect class="ar-tile ar-f-people" x="1126" y="820.2" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-people" transform="translate(1129 823.2)"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></g>
+    <text class="ar-t" x="1164" y="839.7" font-size="12.5">Suscriptores y lista fija</text>
+    <text class="ar-s" x="1126" y="871.7" font-size="11">Reciben solo lo que pidieron y solo los</text>
+    <text class="ar-s" x="1126" y="886.8" font-size="11">cambios de sus departamentos (los del</text>
+    <text class="ar-s" x="1126" y="902" font-size="11">ENFEN siempre); la lista fija (to, bcc) recibe</text>
+    <text class="ar-s" x="1126" y="917.2" font-size="11">todo.</text>
+  </g>
+  <line class="ar-rule" x1="20" y1="985" x2="1420" y2="985"/>
+  <text class="ar-h" x="20" y="1015" font-size="15">Pasos y conexiones: qué viaja por cada línea, cuándo y por qué</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1043" r="9"/>
+  <text class="ar-t" x="30" y="1046.8" font-size="10.5" text-anchor="middle">1</text>
+  <text class="ar-t" x="50" y="1047" font-size="11.5">avisos y ENFEN</text>
+  <text class="ar-m" x="50" y="1061" font-size="10.5">Lo que ya publica el sitio → Departamentos y orden</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1084" r="9"/>
+  <text class="ar-t" x="30" y="1087.8" font-size="10.5" text-anchor="middle">2</text>
+  <text class="ar-t" x="50" y="1088" font-size="11.5">boletín de hoy</text>
+  <text class="ar-m" x="50" y="1102" font-size="10.5">Departamentos y orden → Ediciones y reglas de aviso</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1125" r="9"/>
+  <text class="ar-t" x="30" y="1128.8" font-size="10.5" text-anchor="middle">3</text>
+  <text class="ar-t" x="50" y="1129" font-size="11.5">edición nueva o sin cambios</text>
+  <text class="ar-m" x="50" y="1143" font-size="10.5">Ediciones y reglas de aviso → boletin.json</text>
+  <text class="ar-s" x="50" y="1158" font-size="11">Sin cambios, la edición sigue igual («sin cambios desde …»); sin el anterior</text>
+  <text class="ar-s" x="50" y="1173" font-size="11">legible, serie nueva N° 1 (boletin-sin-anterior).</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1196" r="9"/>
+  <text class="ar-t" x="30" y="1199.8" font-size="10.5" text-anchor="middle">4</text>
+  <text class="ar-t" x="50" y="1200" font-size="11.5">mismo contenido</text>
+  <text class="ar-m" x="50" y="1214" font-size="10.5">boletin.json → Correo, imagen, Atom y CSV</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1043" r="9"/>
+  <text class="ar-t" x="506" y="1046.8" font-size="10.5" text-anchor="middle">5</text>
+  <text class="ar-t" x="526" y="1047" font-size="11.5">lo presenta</text>
+  <text class="ar-m" x="526" y="1061" font-size="10.5">boletin.json → Pestaña Boletín</text>
+  <circle class="ar-badge ar-e-human" cx="506" cy="1084" r="9"/>
+  <text class="ar-t" x="506" y="1087.8" font-size="10.5" text-anchor="middle">6</text>
+  <text class="ar-t" x="526" y="1088" font-size="11.5">pide suscribirse</text>
+  <text class="ar-m" x="526" y="1102" font-size="10.5">Quien se suscribe → /api/boletin/*</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1125" r="9"/>
+  <text class="ar-t" x="506" y="1128.8" font-size="10.5" text-anchor="middle">7</text>
+  <text class="ar-t" x="526" y="1129" font-size="11.5">fila pendiente</text>
+  <text class="ar-m" x="526" y="1143" font-size="10.5">/api/boletin/* → D1: boletin_subs y boletin_limits</text>
+  <circle class="ar-badge ar-e-trigger" cx="506" cy="1166" r="9"/>
+  <text class="ar-t" x="506" y="1169.8" font-size="10.5" text-anchor="middle">8</text>
+  <text class="ar-t" x="526" y="1170" font-size="11.5">pide el correo</text>
+  <text class="ar-m" x="526" y="1184" font-size="10.5">/api/boletin/* → Correo de confirmación</text>
+  <text class="ar-s" x="526" y="1199" font-size="11">Solo si quedó cupo para esa dirección ese día; una respuesta ambigua</text>
+  <text class="ar-s" x="526" y="1214" font-size="11">consume el cupo.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1043" r="9"/>
+  <text class="ar-t" x="982" y="1046.8" font-size="10.5" text-anchor="middle">9</text>
+  <text class="ar-t" x="1002" y="1047" font-size="11.5">enlace «Confirmar»</text>
+  <text class="ar-m" x="1002" y="1061" font-size="10.5">Correo de confirmación → Suscriptores y lista fija</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1084" r="9"/>
+  <text class="ar-t" x="982" y="1087.8" font-size="10.5" text-anchor="middle">10</text>
+  <text class="ar-t" x="1002" y="1088" font-size="11.5">confirmadas (/api/boletin/lista)</text>
+  <text class="ar-m" x="1002" y="1102" font-size="10.5">D1: boletin_subs y boletin_limits → Decidir envío · cada hora</text>
+  <text class="ar-s" x="1002" y="1117" font-size="11">Con un token Bearer (BOLETIN_LIST_TOKEN); cada lectura borra las</text>
+  <text class="ar-s" x="1002" y="1132" font-size="11">pendientes vencidas.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1155" r="9"/>
+  <text class="ar-t" x="982" y="1158.8" font-size="10.5" text-anchor="middle">11</text>
+  <text class="ar-t" x="1002" y="1159" font-size="11.5">boletin.json del sitio</text>
+  <text class="ar-m" x="1002" y="1173" font-size="10.5">boletin.json → Decidir envío · cada hora</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1196" r="9"/>
+  <text class="ar-t" x="982" y="1199.8" font-size="10.5" text-anchor="middle">12</text>
+  <text class="ar-t" x="1002" y="1200" font-size="11.5">correos por suscripción</text>
+  <text class="ar-m" x="1002" y="1214" font-size="10.5">Decidir envío → Envío por Gmail y estado</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1237" r="9"/>
+  <text class="ar-t" x="982" y="1240.8" font-size="10.5" text-anchor="middle">13</text>
+  <text class="ar-t" x="1002" y="1241" font-size="11.5">[Aviso] o [Resumen]</text>
+  <text class="ar-m" x="1002" y="1255" font-size="10.5">Envío por Gmail y estado → Suscriptores y lista fija</text>
+  <line class="ar-rule" x1="20" y1="1290" x2="1420" y2="1290"/>
+  <text class="ar-h" x="20" y="1320" font-size="15">Si algo falla: qué pasa y qué respaldo entra</text>
+  <g class="ar-warn" transform="translate(20 1337) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1352" font-size="11.5">boletin.py falla en la corrida</text>
+  <text class="ar-s" x="50" y="1367" font-size="11">La publicación sigue sin boletín nuevo (boletin-exception); el sitio y n8n</text>
+  <text class="ar-s" x="50" y="1382" font-size="11">conservan el anterior.</text>
+  <g class="ar-warn" transform="translate(20 1394) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1409" font-size="11.5">No se pudo leer el boletín anterior</text>
+  <text class="ar-s" x="50" y="1424" font-size="11">La serie vuelve al N° 1 (boletin-sin-anterior); n8n la reconoce por su fecha</text>
+  <text class="ar-s" x="50" y="1439" font-size="11">(editionAt) y la manda completa.</text>
+  <g class="ar-warn" transform="translate(496 1337) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1352" font-size="11.5">El boletín publicado tiene más de 36 h</text>
+  <text class="ar-s" x="526" y="1367" font-size="11">La ejecución de n8n falla y lo ve el Error workflow: la actualización diaria</text>
+  <text class="ar-s" x="526" y="1382" font-size="11">no corrió.</text>
+  <g class="ar-warn" transform="translate(496 1394) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1409" font-size="11.5">Gmail manda unos correos y falla otros</text>
+  <text class="ar-s" x="526" y="1424" font-size="11">Se anotan los que salieron; la hora siguiente solo se reintentan los que</text>
+  <text class="ar-s" x="526" y="1439" font-size="11">faltan, y tras 3 revisiones quedan en dead para no detener a los demás.</text>
+  <g class="ar-warn" transform="translate(972 1337) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1352" font-size="11.5">Faltan secretos en Cloudflare</text>
+  <text class="ar-s" x="1002" y="1367" font-size="11">/api/boletin/estado responde enabled: false, el formulario no aparece y la</text>
+  <text class="ar-s" x="1002" y="1382" font-size="11">lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin</text>
+  <text class="ar-s" x="1002" y="1397" font-size="11">mostrar valores.</text>
+  <g class="ar-warn" transform="translate(972 1409) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1424" font-size="11.5">El sitio está en GitHub Pages</text>
+  <text class="ar-s" x="1002" y="1439" font-size="11">No hay backend: el formulario no aparece y se ofrecen el canal Atom y el</text>
+  <text class="ar-s" x="1002" y="1454" font-size="11">correo de ejemplo.</text>
+</svg>

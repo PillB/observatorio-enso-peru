@@ -8,7 +8,7 @@ Uso:
 
 Escribe ``docs/arquitectura.svg`` (completo), ``docs/arquitectura-simple.svg``
 (simplificado), sus versiones en inglés (``-en.svg``) y sus copias en
-``public/assets/``; los anexos A1 a A11 de ``docs/arquitectura-anexos.json``
+``public/assets/``; los anexos (A1 a A14) de ``docs/arquitectura-anexos.json``
 en ``docs/anexos/`` y ``public/assets/anexos/``; el explorador
 ``public/arquitectura.html`` y el texto de ``docs/arquitectura.md``. Las cajas
 y las conexiones salen del modelo; las líneas se trazan solas (rutas

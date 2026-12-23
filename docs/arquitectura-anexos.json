@@ -128,8 +128,8 @@
      "group": "sources",
      "name_es": "13 páginas del Perú",
      "name_en": "13 Peru pages",
-     "what_es": "Web del SENAMHI, GeoServer IDESEP, SNIRH de la ANA, IMARPE y CENEPRED: se guardan como respaldo; de ellas solo se lee la tabla de avisos del SENAMHI. Las geobloqueadas solo las baja el Perú.",
-     "what_en": "SENAMHI web, IDESEP GeoServer, ANA's SNIRH, IMARPE and CENEPRED: kept as a backup; only SENAMHI's warning table is read. Geoblocked ones are fetched only by Peru."
+     "what_es": "Web del SENAMHI, GeoServer IDESEP, SNIRH de la ANA, IMARPE y CENEPRED: se guardan como respaldo; de ellas solo se lee la tabla de avisos del SENAMHI, hoy un respaldo (el nivel sale del GeoServer: A12). Las geobloqueadas solo las baja el Perú.",
+     "what_en": "SENAMHI web, IDESEP GeoServer, ANA's SNIRH, IMARPE and CENEPRED: kept as a backup; only SENAMHI's warning table is read, now a fallback (the level comes from the GeoServer: A12). Geoblocked ones are fetched only by Peru."
     },
     {
      "id": "alerts",
@@ -138,14 +138,17 @@
      "group": "sources",
      "name_es": "15 fuentes de alertas",
      "name_en": "15 alert sources",
-     "what_es": "COEN del INDECI, SENAMHI (Telegram y 4 capas ArcGIS), NASA FIRMS, USGS, DHN, PTWC e IGP (CENVUL), cada una en su formato.",
-     "what_en": "INDECI's COEN, SENAMHI (Telegram and 4 ArcGIS layers), NASA FIRMS, USGS, DHN, PTWC and IGP (CENVUL), each in its own format.",
+     "what_es": "COEN del INDECI, SENAMHI (Telegram, 3 capas en su GeoServer IDESEP con GEOSINPAD de respaldo y la de incendios en GEOSINPAD), NASA FIRMS, USGS, DHN, PTWC e IGP (CENVUL), cada una en su formato.",
+     "what_en": "INDECI's COEN, SENAMHI (Telegram, 3 layers on its IDESEP GeoServer with GEOSINPAD as fallback and the wildfire one on GEOSINPAD), NASA FIRMS, USGS, DHN, PTWC and IGP (CENVUL), each in its own format.",
      "tech": [
       "RSS",
       "GeoJSON",
       "ArcGIS",
       "CSV",
       "HTML"
+     ],
+     "see": [
+      "a12"
      ]
     },
     {
@@ -307,8 +310,8 @@
      "kind": "data",
      "label_es": "páginas de archivo",
      "label_en": "archive pages",
-     "explain_es": "Las 13 páginas del Perú no se piden en la corrida diaria (la tabla de avisos del SENAMHI se lee de la copia del Perú), pero el sondeo sí las mide.",
-     "explain_en": "The daily run does not request the 13 Peru pages (the SENAMHI warning table is read from the Peru copy), but the probe does measure them."
+     "explain_es": "Las 13 páginas del Perú no se piden en la corrida diaria (la tabla de avisos del SENAMHI, respaldo del nivel, se lee de la copia del Perú), pero el sondeo sí las mide.",
+     "explain_en": "The daily run does not request the 13 Peru pages (the SENAMHI warning table, a fallback for the level, is read from the Peru copy), but the probe does measure them."
     },
     {
      "from": "alerts",
@@ -652,8 +655,11 @@
      "group": "sources",
      "name_es": "SENAMHI, ANA, IMARPE…",
      "name_en": "SENAMHI, ANA, IMARPE…",
-     "what_es": "Las 13 páginas de su lista fija, guardadas como respaldo; las geobloqueadas según el registro solo llegan por aquí. La tabla de avisos del SENAMHI da el nivel a sus avisos.",
-     "what_en": "The 13 pages on its fixed list, kept as a backup; those the registry marks geoblocked only arrive this way. The SENAMHI warning table gives its warnings their level."
+     "what_es": "Las 13 páginas de su lista fija, guardadas como respaldo; las geobloqueadas según el registro solo llegan por aquí. La tabla de avisos del SENAMHI es un respaldo del nivel de sus avisos: desde el 17-12-2026 es una aplicación sin filas y el nivel sale del GeoServer (A12).",
+     "what_en": "The 13 pages on its fixed list, kept as a backup; those the registry marks geoblocked only arrive this way. The SENAMHI warning table is a fallback for its warnings' level: since 17-12-2026 it is an app with no rows and the level comes from the GeoServer (A12).",
+     "see": [
+      "a12"
+     ]
     },
     {
      "id": "branch",
@@ -2058,8 +2064,11 @@
      "group": "pipeline",
      "name_es": "Huella del formato",
      "name_en": "Format fingerprint",
-     "what_es": "Cada lector devuelve una huella (cabeceras, columnas, patrón). Si cambia respecto de ayer queda format-drift; si ya no se puede leer, FormatChanged y el dato no se publica.",
-     "what_en": "Each reader returns a fingerprint (headers, columns, pattern). If it changes from yesterday, format-drift; if it can no longer be read, FormatChanged and the value is not published."
+     "what_es": "Cada lector devuelve una huella (cabeceras, columnas, patrón). Si cambia respecto de ayer queda format-drift; si ya no se puede leer, FormatChanged y el dato no se publica. Además: rango en dos niveles (lo imposible se descarta, lo récord se publica con aviso), comparación con la publicación anterior y contraste entre fuentes (A14).",
+     "what_en": "Each reader returns a fingerprint (headers, columns, pattern). If it changes from yesterday, format-drift; if it can no longer be read, FormatChanged and the value is not published. Also: a two-tier range check (the impossible is dropped, a record is published with a warning), comparison with the previous publication and cross-checks between sources (A14).",
+     "see": [
+      "a14"
+     ]
     },
     {
      "id": "ref",
@@ -2082,8 +2091,8 @@
      "group": "pipeline",
      "name_es": "Series y estados",
      "name_en": "Series and statuses",
-     "what_es": "23 series con último valor, antigüedad y categoría, el semanal por región Niño, los estados de ENFEN y NOAA y los eventos ICEN (+0,5 o −0,7 al menos 3 meses).",
-     "what_en": "23 series with latest value, age and category, the weekly data by Niño region, the ENFEN and NOAA statuses and ICEN events (+0.5 or −0.7 for at least 3 months).",
+     "what_es": "23 series con último valor, antigüedad y categoría, el semanal por región Niño, los estados de ENFEN y NOAA y los eventos ICEN (+0,5 o −0,7 al menos 3 meses). Cada serie de base fija debe promediar cero en esa base (base-mismatch).",
+     "what_en": "23 series with latest value, age and category, the weekly data by Niño region, the ENFEN and NOAA statuses and ICEN events (+0.5 or −0.7 for at least 3 months). Every fixed-base series must average zero on that base (base-mismatch).",
      "tech": [
       "Builder",
       "signals.py"
@@ -2459,11 +2468,14 @@
      "group": "pipeline",
      "name_es": "Alertas sin RSS",
      "name_en": "Alerts without RSS",
-     "what_es": "Convierte USGS (GeoJSON), DHN, PTWC, CENVUL, Telegram y capas ArcGIS del SENAMHI, el COEN del INDECI y los focos de calor de FIRMS en notas con lugar y severidad.",
-     "what_en": "Turns USGS (GeoJSON), DHN, PTWC, CENVUL, Telegram and SENAMHI ArcGIS layers, INDECI's COEN and FIRMS hot spots into notes with place and severity.",
+     "what_es": "Convierte USGS (GeoJSON), DHN, PTWC, CENVUL, Telegram y capas del SENAMHI (GeoServer IDESEP o GEOSINPAD), el COEN del INDECI y los focos de calor de FIRMS en notas con lugar y severidad. El nivel y las zonas de los avisos del SENAMHI se completan después (A12).",
+     "what_en": "Turns USGS (GeoJSON), DHN, PTWC, CENVUL, Telegram and SENAMHI layers (IDESEP GeoServer or GEOSINPAD), INDECI's COEN and FIRMS hot spots into notes with place and severity. SENAMHI warnings' level and zones are filled in afterwards (A12).",
      "tech": [
       "hazardparse.py",
       "severity.py"
+     ],
+     "see": [
+      "a12"
      ]
     },
     {
@@ -3207,8 +3219,8 @@
      "group": "publication",
      "name_es": "Escribir en una carpeta aparte",
      "name_en": "Write to a separate folder",
-     "what_es": "Todos los JSON y CSV salen con el mismo publicationId y generatedAt; lo que no se pudo renovar se conserva de la publicación anterior, con el identificador nuevo.",
-     "what_en": "Every JSON and CSV carries the same publicationId and generatedAt; what could not be renewed is kept from the previous publication, with the new identifier.",
+     "what_es": "Todos los JSON y CSV salen con el mismo publicationId y generatedAt; lo que no se pudo renovar se conserva de la publicación anterior, con el identificador nuevo. Las páginas diarias del archivo de noticias se cuentan desde el reloj del mapa de alertas (news_day).",
+     "what_en": "Every JSON and CSV carries the same publicationId and generatedAt; what could not be renewed is kept from the previous publication, with the new identifier. The daily news-archive pages are counted from the alert map's clock (news_day).",
      "see": [
       "a5"
      ]
@@ -3220,8 +3232,11 @@
      "group": "publication",
      "name_es": "Archivos de data/",
      "name_en": "data/ files",
-     "what_es": "dashboard.json, series.json y CSV, sources.json, feed.json, news/, geo/, run-report.json, data/archive/ con las copias archivadas y manifest.json con la lista y un hash del contenido.",
-     "what_en": "dashboard.json, series.json and CSVs, sources.json, feed.json, news/, geo/, run-report.json, data/archive/ with the archived copies and manifest.json with the list and a content hash."
+     "what_es": "dashboard.json, series.json y CSV, sources.json, feed.json, boletin.json y sus derivados (A13), news/, geo/, run-report.json, data/archive/ con las copias archivadas y manifest.json con la lista y un hash del contenido.",
+     "what_en": "dashboard.json, series.json and CSVs, sources.json, feed.json, boletin.json and its derivatives (A13), news/, geo/, run-report.json, data/archive/ with the archived copies and manifest.json with the list and a content hash.",
+     "see": [
+      "a13"
+     ]
     },
     {
      "id": "validate",
@@ -3580,7 +3595,8 @@
    "covers": [
     "live-site",
     "site-app",
-    "public"
+    "public",
+    "site-analytics"
    ],
    "simple": [
     "s-sitio"
@@ -3652,13 +3668,15 @@
      "col": "c1",
      "icon": "chart",
      "group": "operations",
-     "name_es": "Analítica A/B del mapa",
-     "name_en": "Map A/B analytics",
-     "what_es": "Solo en Cloudflare: /api/ab suma 1 por día, experimento (versión A a D del mapa de alertas, vista de los mapas de Noticias y de la memoria), versión y evento, y da la que más se usa. Sin IP, sin cookies ni identificador.",
-     "what_en": "Only on Cloudflare: /api/ab adds 1 per day, experiment (alert map version A to D, view of the News and disaster memory maps), version and event, and gives the most used one. No IP, cookies or identifier.",
+     "name_es": "Analítica anónima (A/B y uso)",
+     "name_en": "Anonymous analytics (A/B and usage)",
+     "what_es": "Solo en Cloudflare: /api/ab suma 1 por día, experimento (mapa A a D, vista de Noticias y de la Memoria, forma del boletín y versión del sitio), versión y evento, y da la ganadora solo con 200 primeras visitas sorteadas por versión, sin desajuste de reparto (SRM) y con Wilson al 95 %; /api/uso cuenta sesiones, vistas y segundos por pestaña. Sin IP, sin cookies ni identificador.",
+     "what_en": "Cloudflare only: /api/ab adds 1 per day, experiment (map A to D, News and Memory view, bulletin form and site version), version and event, and names a winner only with 200 randomised first visits per version, no sample ratio mismatch (SRM) and a 95 % Wilson bound; /api/uso counts sessions, views and seconds per tab. No IP, no cookies or identifier.",
      "tech": [
       "Pages Functions",
-      "D1"
+      "D1",
+      "ab.js",
+      "sitio.js"
      ]
     },
     {
@@ -3705,13 +3723,14 @@
      "group": "site",
      "name_es": "13 vistas",
      "name_en": "13 views",
-     "what_es": "Resumen, Boletín, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias, Datos, Metodología y Asistente; cada una tiene un recorrido guiado que la usa delante de la persona.",
-     "what_en": "Summary, Bulletin, Coastal El Niño, Pacific, Ocean and atmosphere, Map, History, Disaster memory, My area, News, Data, Methodology and Assistant; each has a guided tour that uses it in front of the reader.",
+     "what_es": "Resumen, Boletín, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias, Datos, Metodología y Asistente; cada una tiene un recorrido guiado que la usa delante de la persona. Cada vista reescribe la dirección solo mientras sigue siendo la suya (routeOwner) y un puntero quieto no abre tooltips (pointerMoved).",
+     "what_en": "Summary, Bulletin, Coastal El Niño, Pacific, Ocean and atmosphere, Map, History, Disaster memory, My area, News, Data, Methodology and Assistant; each has a guided tour that uses it in front of the reader. Each view rewrites the address only while it is still its own (routeOwner) and a still pointer opens no tooltips (pointerMoved).",
      "tech": [
       "app.js",
       "tour.js",
       "tour-pasos.js",
-      "tour-geo.js"
+      "tour-geo.js",
+      "lib/dom.js"
      ]
     },
     {
@@ -3731,8 +3750,8 @@
      "group": "site",
      "name_es": "Asistente de datos",
      "name_en": "Data assistant",
-     "what_es": "No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación.",
-     "what_en": "Not a language model: it recognizes the question with rules and answers only with publication values, citing series, period, source and publication.",
+     "what_es": "No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación. Ante una emergencia da los teléfonos 115, 116, 105 y 106; una pregunta de un lugar lleva a Mi zona.",
+     "what_en": "Not a language model: it recognizes the question with rules and answers only with publication values, citing series, period, source and publication. In an emergency it gives the numbers 115, 116, 105 and 106; a question about a place leads to My area.",
      "tech": [
       "assistant.js"
      ]
@@ -3838,10 +3857,10 @@
      "from": "views",
      "to": "ab",
      "kind": "data",
-     "label_es": "versión del mapa y eventos",
-     "label_en": "map version and events",
-     "explain_es": "Una sola solicitud al salir de la página; en GitHub Pages no se manda nada.",
-     "explain_en": "A single request when leaving the page; on GitHub Pages nothing is sent."
+     "label_es": "versiones, eventos y pestañas",
+     "label_en": "versions, events and tabs",
+     "explain_es": "Un aviso por experimento y un resumen de la visita al ocultarse la página; con «No rastrear» o GPC y en GitHub Pages no se manda nada. La versión por omisión vuelve por /api/ab/defaults.",
+     "explain_en": "One beacon per experiment and a visit summary when the page is hidden; with Do Not Track or GPC and on GitHub Pages nothing is sent. The default version comes back through /api/ab/defaults."
     },
     {
      "from": "views",
@@ -3882,6 +3901,12 @@
      "then_es": "La copia archivada en data/archive/ permite ver lo que se leyó.",
      "if_en": "The official source changed or went down",
      "then_en": "The archived copy in data/archive/ shows what was read."
+    },
+    {
+     "if_es": "Una vista termina de cargar cuando la persona ya abrió otra pestaña",
+     "then_es": "No reescribe la dirección: solo lo hace mientras sigue siendo la que vio o escribió (routeOwner, docs/rca-carrera-direccion-memoria.md).",
+     "if_en": "A view finishes loading after the person has opened another tab",
+     "then_en": "It does not rewrite the address: it only does so while it is still the one it saw or wrote (routeOwner, docs/rca-carrera-direccion-memoria.md)."
     }
    ]
   },
@@ -3995,11 +4020,15 @@
      "group": "operations",
      "name_es": "Issues por huella (sync_issues)",
      "name_en": "Issues by fingerprint (sync_issues)",
-     "what_es": "Un issue incidente-datos por huella (fuente + etapa + código), con la huella oculta; mientras sigue, se actualiza sin comentar y se cierra solo cuando desaparece. Un format-drift no: se comenta una vez, lo cierra una persona y, si vuelve, se comenta. Solo en main.",
-     "what_en": "One incidente-datos issue per fingerprint (source + stage + code), with the fingerprint hidden; while it persists it is updated without comments and it closes itself when it disappears. A format-drift does not: it is commented once, a person closes it and, if it comes back, it is commented. Main only.",
+     "what_es": "Un issue incidente-datos por huella (fuente + etapa + código), con la huella oculta; mientras sigue, se actualiza sin comentar y se cierra solo cuando desaparece. Un format-drift no: se comenta una vez, lo cierra una persona y, si vuelve, se comenta. Solo en main. Del mapa de alertas, alert-map-grey dice lo que ve quien abre el sitio (A12); la auditoría semanal de deriva tiene su propio issue (A14).",
+     "what_en": "One incidente-datos issue per fingerprint (source + stage + code), with the fingerprint hidden; while it persists it is updated without comments and it closes itself when it disappears. A format-drift does not: it is commented once, a person closes it and, if it comes back, it is commented. Main only. From the alert map, alert-map-grey says what a visitor sees (A12); the weekly drift audit has its own issue (A14).",
      "tech": [
       "Python",
       "GitHub API"
+     ],
+     "see": [
+      "a12",
+      "a14"
      ]
     },
     {
@@ -4126,8 +4155,8 @@
      "group": "operations",
      "name_es": "Herramientas de desarrollo",
      "name_en": "Development tools",
-     "what_es": "ci.yml y n8n.yml (pruebas), probe-feeds, scrape-ladder, capture-fixtures, device-screens y recolector-kit: no publican; dejan ramas bot/ y artefactos.",
-     "what_en": "ci.yml and n8n.yml (tests), probe-feeds, scrape-ladder, capture-fixtures, device-screens and recolector-kit: they do not publish; they leave bot/ branches and artifacts.",
+     "what_es": "ci.yml y n8n.yml (pruebas), probe-feeds, scrape-ladder, capture-fixtures, device-screens, recolector-kit y drift-audit (A14): no publican; dejan ramas bot/ y artefactos.",
+     "what_en": "ci.yml and n8n.yml (tests), probe-feeds, scrape-ladder, capture-fixtures, device-screens, recolector-kit and drift-audit (A14): they do not publish; they leave bot/ branches and artifacts.",
      "tech": [
       "GitHub Actions",
       "pytest",
@@ -4729,6 +4758,1180 @@
      "then_es": "Se anota y no se evade; la fuente queda documentada como no usable, con el motivo.",
      "if_en": "A site asks for a bot check or a login, or rejects AI use",
      "then_en": "It is noted and not bypassed; the source is documented as unusable, with the reason."
+    }
+   ]
+  },
+  {
+   "id": "a12",
+   "title_es": "Mapa de alertas: nivel y zonas de cada aviso",
+   "title_en": "Alert map: each warning's level and zones",
+   "subtitle_es": "De dónde sale el color de cada departamento, provincia y distrito. El nivel es siempre el que dio la institución: el de los avisos meteorológicos del SENAMHI, desde el 17-12-2026, sale de su GeoServer (IDESEP), mapa por mapa y día por día; el sitio pinta el nivel de hoy y raya encima uno más alto que viene.",
+   "subtitle_en": "Where the colour of each department, province and district comes from. The level is always the one the agency gave: for SENAMHI's weather warnings, since 17-12-2026, it comes from its GeoServer (IDESEP), map by map and day by day; the site paints today's level and stripes a higher coming one on top.",
+   "desc_es": "El nivel y las zonas de los avisos: número del aviso, mapas diarios del GeoServer del SENAMHI, nivel por distrito en una grilla, boletines de corto plazo del COEN, el color de hoy con rayas de lo que viene y la vigilancia del mapa gris.",
+   "desc_en": "Warning levels and zones: warning number, daily maps from SENAMHI's GeoServer, per-district level on a grid, COEN short-term bulletins, today's colour with stripes for what is coming, and the grey-map watch.",
+   "covers": [
+    "alert-levels"
+   ],
+   "simple": [
+    "s-pipeline",
+    "s-sitio"
+   ],
+   "columns": [
+    {
+     "id": "c1",
+     "w": 300,
+     "title_es": "Avisos y fuentes del nivel",
+     "title_en": "Warnings and level sources",
+     "sub_es": "Telegram · COEN · GeoServer IDESEP · GEOSINPAD",
+     "sub_en": "Telegram · COEN · IDESEP GeoServer · GEOSINPAD"
+    },
+    {
+     "id": "c2",
+     "w": 300,
+     "title_es": "Número y mapas del aviso",
+     "title_en": "Warning number and maps",
+     "sub_es": "senamhi_idesep.py · severity.py · textnorm.py",
+     "sub_en": "senamhi_idesep.py · severity.py · textnorm.py"
+    },
+    {
+     "id": "c3",
+     "w": 300,
+     "title_es": "Zonas por distrito",
+     "title_en": "Per-district zones",
+     "sub_es": "zonas.py · grilla de 0,02° (≈2,2 km)",
+     "sub_en": "zonas.py · 0.02° grid (≈2.2 km)"
+    },
+    {
+     "id": "c4",
+     "w": 300,
+     "title_es": "Publicación, mapa y vigilancia",
+     "title_en": "Publication, map and watch",
+     "sub_es": "feed.json · alertmap.js · lib/zones.js",
+     "sub_en": "feed.json · alertmap.js · lib/zones.js"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "avisos",
+     "col": "c1",
+     "icon": "list",
+     "group": "pipeline",
+     "name_es": "Avisos de 7 días",
+     "name_en": "7-day warnings",
+     "what_es": "Los avisos del SENAMHI que llegan por su canal de Telegram y por el COEN del INDECI (boletines informativos y de corto plazo), ya leídos y ubicados, sin nivel propio: el mensaje cita el número del aviso o solo sus fechas.",
+     "what_en": "SENAMHI warnings arriving through its Telegram channel and INDECI's COEN (information and short-term bulletins), already read and placed, with no level of their own: the message cites the warning number or only its dates.",
+     "tech": [
+      "sourcefeed.py"
+     ],
+     "see": [
+      "a6"
+     ]
+    },
+    {
+     "id": "geoserver",
+     "col": "c1",
+     "icon": "map",
+     "group": "sources",
+     "name_es": "GeoServer del SENAMHI (IDESEP)",
+     "name_en": "SENAMHI's GeoServer (IDESEP)",
+     "what_es": "Capa g_aviso:view_aviso: un polígono por nivel (Nivel 1 a 4) en cada mapa diario del aviso, con su inicio y su fin y el código del fenómeno. Es la descarga «GeoJSON» de la página del aviso y responde desde fuera del Perú.",
+     "what_en": "Layer g_aviso:view_aviso: one polygon per level (Nivel 1 to 4) in each daily map of the warning, with its start, end and phenomenon code. It is the «GeoJSON» download of the warning's page and it answers from outside Peru.",
+     "meta_es": "en vivo, en cada corrida",
+     "meta_en": "live, every run",
+     "tech": [
+      "WFS 1.0.0",
+      "GeoJSON"
+     ]
+    },
+    {
+     "id": "capas",
+     "col": "c1",
+     "icon": "layers",
+     "group": "sources",
+     "name_es": "Capas de quebradas, lluvias e hidrológica",
+     "name_en": "Debris-flow, rain and river layers",
+     "what_es": "Primero del GeoServer del SENAMHI y, si no responde, de su copia en GEOSINPAD del INDECI (Feed.alt); el estado de la fuente guarda el error del principal (primaryError). Las quebradas dan distritos por nivel; las lluvias, polígonos.",
+     "what_en": "First from SENAMHI's GeoServer and, if it does not answer, from its copy on INDECI's GEOSINPAD (Feed.alt); the source status keeps the primary's error (primaryError). Debris flows give districts per level; rain, polygons.",
+     "tech": [
+      "WFS",
+      "ArcGIS REST"
+     ],
+     "see": [
+      "a1"
+     ]
+    },
+    {
+     "id": "tabla",
+     "col": "c1",
+     "icon": "archive",
+     "group": "stores",
+     "name_es": "Tabla de avisos (copia del Perú)",
+     "name_en": "Warning table (Peru copy)",
+     "what_es": "?p=aviso-meteorologico solo responde desde el Perú. Desde el 17-12-2026 es la aplicación observatorio.senamhi.gob.pe, sin filas en el HTML: queda como respaldo (senamhi_avisos lee sus dos formas anteriores) y avisa senamhi-avisos-unread o -stale.",
+     "what_en": "?p=aviso-meteorologico only answers from Peru. Since 17-12-2026 it is the observatorio.senamhi.gob.pe app, with no rows in the HTML: it stays as a fallback (senamhi_avisos reads its two earlier forms) and logs senamhi-avisos-unread or -stale.",
+     "tech": [
+      "senamhi_avisos.py"
+     ],
+     "see": [
+      "a2"
+     ]
+    },
+    {
+     "id": "pdf",
+     "col": "c1",
+     "icon": "pdf",
+     "group": "sources",
+     "name_es": "PDF del COEN",
+     "name_en": "COEN PDF",
+     "what_es": "Departamentos expuestos, vigencia y, en los avisos hidrológicos, el umbral de la estación («ubicándose en el umbral amarillo»).",
+     "what_en": "Exposed departments, validity and, in river warnings, the station's threshold («ubicándose en el umbral amarillo»).",
+     "tech": [
+      "documentos.py",
+      "pypdf"
+     ],
+     "see": [
+      "a6"
+     ]
+    },
+    {
+     "id": "numero",
+     "col": "c2",
+     "icon": "search",
+     "group": "pipeline",
+     "name_es": "Número del aviso",
+     "name_en": "Warning number",
+     "what_es": "Del texto («Aviso meteorológico N° 528 del SENAMHI»); si el mensaje de Telegram no lo trae, del boletín del COEN del mismo aviso (borrow_numbers); si nada lo cita, el único aviso del GeoServer, cerca de los números conocidos, con su mismo primer y último día y un fenómeno que el titular nombra (find_number). Dos candidatos o ninguno: ninguno.",
+     "what_en": "From the text («Aviso meteorológico N° 528 del SENAMHI»); if the Telegram message lacks it, from the COEN bulletin of the same warning (borrow_numbers); if nothing cites it, the only GeoServer warning near the known numbers with the same first and last day and a phenomenon the headline names (find_number). Two candidates or none: none.",
+     "tech": [
+      "FEN_WORDS"
+     ]
+    },
+    {
+     "id": "mapas",
+     "col": "c2",
+     "icon": "calendar",
+     "group": "pipeline",
+     "name_es": "Mapas por día",
+     "name_en": "Maps per day",
+     "what_es": "Hasta 7 mapas por aviso, uno por día. Se usan solo si el primero empieza el primer día de la vigencia del aviso (el número vuelve a 1 cada año). Si un mapa posterior no responde, se descarta el aviso entero; un GeoServer caído no se vuelve a pedir en la corrida (Reader.down).",
+     "what_en": "Up to 7 maps per warning, one per day. They are used only if the first starts on the first day of the warning's validity (numbers restart at 1 each year). If a later map does not answer, the whole warning is discarded; a down GeoServer is not asked again in the run (Reader.down).",
+     "tech": [
+      "read_maps",
+      "matches"
+     ]
+    },
+    {
+     "id": "nivel",
+     "col": "c2",
+     "icon": "shield",
+     "group": "pipeline",
+     "name_es": "Nivel de la institución",
+     "name_en": "The agency's level",
+     "what_es": "La escala del SENAMHI (el nivel 2 es amarillo, el 4 rojo, el 1 no es aviso), leída por su forma (Nivel IV, nivel: 4). Un aviso sin nivel lleva su razón (levelStatus): reporte, sin escala, varios niveles, pendiente, no leído, sin regla.",
+     "what_en": "SENAMHI's scale (level 2 is yellow, 4 red, 1 is not a warning), read by its form (Nivel IV, nivel: 4). A warning without a level carries its reason (levelStatus): report, no scale, several levels, pending, unread, no rule.",
+     "tech": [
+      "severity.py",
+      "textnorm.py"
+     ]
+    },
+    {
+     "id": "grilla",
+     "col": "c3",
+     "icon": "map",
+     "group": "pipeline",
+     "name_es": "Nivel por distrito",
+     "name_en": "Level per district",
+     "what_es": "Cada distrito toma el nivel más alto que cubre al menos el 5 % de su superficie (MIN_SHARE) en una grilla de 0,02° sobre los límites del INDECI; uno más chico que una celda, el de su punto representativo. Provincia y departamento: el más alto de sus distritos. Validado: las 13 provincias del mapa 1 del aviso 528 son las que lista el SENAMHI.",
+     "what_en": "Each district takes the highest level covering at least 5 % of its area (MIN_SHARE) on a 0.02° grid over INDECI's boundaries; one smaller than a cell, that of its representative point. Province and department: the highest of their districts. Validated: the 13 provinces of map 1 of warning 528 are those SENAMHI lists.",
+     "tech": [
+      "district_levels",
+      "pack"
+     ]
+    },
+    {
+     "id": "cortoplazo",
+     "col": "c3",
+     "icon": "layers",
+     "group": "pipeline",
+     "name_es": "Boletines de corto plazo del COEN",
+     "name_en": "COEN short-term bulletins",
+     "what_es": "Su mapa por zonas es una imagen en el PDF: toman las zonas de la capa del SENAMHI del mismo tipo (quebradas o lluvias) y del día en que empieza su vigencia, sin un nivel único. Uno publicado dos veces sin vigencia toma la de la otra publicación.",
+     "what_en": "Their zone map is an image in the PDF: they take the zones of the SENAMHI layer of the same kind (debris flows or rain) and of the day their validity starts, with no single level. One published twice without validity takes the other publication's.",
+     "tech": [
+      "short_term",
+      "fill_bulletin_dates"
+     ]
+    },
+    {
+     "id": "feed",
+     "col": "c4",
+     "icon": "database",
+     "group": "publication",
+     "name_es": "feed.json",
+     "name_en": "feed.json",
+     "what_es": "Cada aviso con su nivel y la base que lo justifica (capa y número), detail.zones (distritos por nivel y día, con inicio y fin) y, en el grupo de alertas, zonesFrom (cuántos se leyeron y cuántos no).",
+     "what_en": "Each warning with its level and the basis behind it (layer and number), detail.zones (districts per level and day, with start and end) and, on the alerts group, zonesFrom (how many were read and how many were not).",
+     "see": [
+      "a8"
+     ]
+    },
+    {
+     "id": "hoy",
+     "col": "c4",
+     "icon": "clock",
+     "group": "site",
+     "name_es": "Hoy y lo que viene",
+     "name_en": "Today and what is coming",
+     "what_es": "El color es el nivel de los días ya empezados (día de Lima, 00:00 a 23:59); si un día siguiente o un aviso próximo trae uno más alto, rayas de ese nivel encima (naranja con rayas rojas). Un nivel que baja no se raya; un día terminado deja de pintar.",
+     "what_en": "The colour is the level of days already started (Lima day, 00:00 to 23:59); if a following day or an upcoming warning brings a higher one, stripes of that level on top (orange with red stripes). A falling level is not striped; a finished day stops painting.",
+     "tech": [
+      "zonas.split_levels",
+      "zoneSplit"
+     ]
+    },
+    {
+     "id": "mapa",
+     "col": "c4",
+     "icon": "monitor",
+     "group": "site",
+     "name_es": "Mapa de alertas",
+     "name_en": "Alert map",
+     "what_es": "Departamento con el nivel de hoy y rayas de lo que viene; al pasar, sus provincias y cuántos distritos de cada color; al elegirlo, los distritos. El resumen nombra solo donde el aviso llega a su nivel más alto, y debajo dice cuándo se revisaron las fuentes.",
+     "what_en": "Department with today's level and stripes for what is coming; on hover, its provinces and how many districts of each colour; when chosen, the districts. The summary names only where the warning reaches its highest level, and below it says when the sources were checked.",
+     "tech": [
+      "alertmap.js",
+      "lib/zones.js"
+     ],
+     "see": [
+      "a9"
+     ]
+    },
+    {
+     "id": "otros",
+     "col": "c4",
+     "icon": "users",
+     "group": "site",
+     "name_es": "Boletín y Mi zona",
+     "name_en": "Bulletin and My area",
+     "what_es": "La misma regla, con pruebas de los mismos casos en Python y en el navegador: «Naranja aquí, luego Rojo», «luego Rojo» y ↑ en el mosaico del correo. Un aviso difundido por el SENAMHI y por el INDECI sale una vez.",
+     "what_en": "The same rule, with tests of the same cases in Python and in the browser: «Naranja aquí, luego Rojo», «luego Rojo» and ↑ on the email's tile map. A warning spread by both SENAMHI and INDECI appears once.",
+     "tech": [
+      "zonas.active_levels",
+      "zona.js",
+      "boletin.js"
+     ],
+     "see": [
+      "a13"
+     ]
+    },
+    {
+     "id": "vigilancia",
+     "col": "c4",
+     "icon": "bell",
+     "group": "operations",
+     "name_es": "Incidencias",
+     "name_en": "Incidents",
+     "what_es": "idesep-unread e idesep-level-vocab; alert-level-unread, -norule, -conflict y -approx; alert-map-grey cuando la mitad o más (y al menos 4) de los avisos vigentes o próximos quedan sin nivel ni zonas, sin contar los que no tienen escala por diseño (oleaje, reportes).",
+     "what_en": "idesep-unread and idesep-level-vocab; alert-level-unread, -norule, -conflict and -approx; alert-map-grey when half or more (and at least 4) of the current or upcoming warnings have neither level nor zones, not counting those with no scale by design (swell, reports).",
+     "tech": [
+      "audit_levels",
+      "audit_grey_map"
+     ],
+     "see": [
+      "a10"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "from": "avisos",
+     "to": "numero",
+     "kind": "data",
+     "label_es": "número o fechas",
+     "label_en": "number or dates",
+     "explain_es": "El texto del aviso y su vigencia; los mensajes de Telegram que empiezan «Aviso del SENAMHI» sin número traen solo fechas.",
+     "explain_en": "The warning's text and validity; Telegram messages starting «Aviso del SENAMHI» with no number carry only dates."
+    },
+    {
+     "from": "geoserver",
+     "to": "numero",
+     "kind": "data",
+     "label_es": "candidatos cercanos",
+     "label_en": "nearby candidates",
+     "explain_es": "Para un aviso sin número, se prueban los números de 15 antes a 5 después de los que citan los boletines del COEN de la corrida.",
+     "explain_en": "For a warning without a number, the numbers from 15 before to 5 after those cited by the run's COEN bulletins are tried."
+    },
+    {
+     "from": "geoserver",
+     "to": "mapas",
+     "kind": "data",
+     "label_es": "mapas del aviso",
+     "label_en": "the warning's maps",
+     "explain_es": "Primero sin geometría (días, niveles, fenómeno) y luego los polígonos de los niveles 2 a 4 de cada día.",
+     "explain_en": "First without geometry (days, levels, phenomenon), then the level 2 to 4 polygons of each day.",
+     "when_es": "en vivo, en cada corrida",
+     "when_en": "live, every run"
+    },
+    {
+     "from": "numero",
+     "to": "mapas",
+     "kind": "data",
+     "label_es": "aviso y año",
+     "label_en": "warning and year"
+    },
+    {
+     "from": "mapas",
+     "to": "nivel",
+     "kind": "data",
+     "label_es": "niveles de cada mapa",
+     "label_en": "each map's levels",
+     "explain_es": "El nivel del aviso es el más alto de sus mapas; la base cita la capa y el número.",
+     "explain_en": "The warning's level is the highest of its maps; the basis cites the layer and the number."
+    },
+    {
+     "from": "tabla",
+     "to": "nivel",
+     "kind": "fallback",
+     "label_es": "respaldo",
+     "label_en": "fallback",
+     "explain_es": "Si la copia del Perú trae filas, la tabla da nivel, inicio, fin y cancelación.",
+     "explain_en": "If the Peru copy has rows, the table gives level, start, end and cancellation."
+    },
+    {
+     "from": "pdf",
+     "to": "nivel",
+     "kind": "data",
+     "label_es": "umbral hidrológico",
+     "label_en": "river threshold",
+     "explain_es": "Si el PDF y la capa hidrológica del SENAMHI dan otro umbral al mismo aviso: alert-level-conflict.",
+     "explain_en": "If the PDF and SENAMHI's river layer give the same warning another threshold: alert-level-conflict."
+    },
+    {
+     "from": "mapas",
+     "to": "grilla",
+     "kind": "data",
+     "label_es": "polígonos por nivel",
+     "label_en": "polygons per level"
+    },
+    {
+     "from": "capas",
+     "to": "cortoplazo",
+     "kind": "data",
+     "label_es": "capa del mismo día",
+     "label_en": "same-day layer"
+    },
+    {
+     "from": "nivel",
+     "to": "feed",
+     "kind": "data",
+     "label_es": "nivel y su base",
+     "label_en": "level and its basis"
+    },
+    {
+     "from": "grilla",
+     "to": "feed",
+     "kind": "data",
+     "label_es": "zonas por día",
+     "label_en": "zones per day"
+    },
+    {
+     "from": "cortoplazo",
+     "to": "feed",
+     "kind": "data",
+     "label_es": "zonas del boletín",
+     "label_en": "bulletin zones"
+    },
+    {
+     "from": "feed",
+     "to": "hoy",
+     "kind": "data",
+     "label_es": "al dibujar",
+     "label_en": "when drawing",
+     "explain_es": "Se calcula al momento con la hora de quien mira, no al publicar: un aviso que empieza a medianoche cambia de rayas a color sin esperar otra corrida.",
+     "explain_en": "It is worked out on the fly with the viewer's clock, not at publication: a warning starting at midnight turns from stripes to colour without waiting for another run."
+    },
+    {
+     "from": "hoy",
+     "to": "mapa",
+     "kind": "data",
+     "label_es": "color y rayas",
+     "label_en": "colour and stripes"
+    },
+    {
+     "from": "hoy",
+     "to": "otros",
+     "kind": "data",
+     "label_es": "misma regla",
+     "label_en": "same rule"
+    },
+    {
+     "from": "nivel",
+     "to": "vigilancia",
+     "kind": "control",
+     "label_es": "sin nivel o fuera de escala",
+     "label_en": "no level or off-scale"
+    },
+    {
+     "from": "feed",
+     "to": "vigilancia",
+     "kind": "control",
+     "label_es": "mapa gris",
+     "label_en": "grey map",
+     "explain_es": "Mira el resultado, no cada fuente: lo que ve quien abre el sitio.",
+     "explain_en": "It watches the outcome, not each source: what a visitor sees."
+    }
+   ],
+   "fails": [
+    {
+     "if_es": "El GeoServer del SENAMHI no responde",
+     "then_es": "Los avisos quedan «Nivel pendiente» e idesep-unread lo dice; no se le vuelve a pedir en la corrida. Si sigue más de 48 h, alert-level-unread; si el mapa queda gris, alert-map-grey.",
+     "if_en": "SENAMHI's GeoServer does not answer",
+     "then_en": "The warnings stay «Nivel pendiente» and idesep-unread says so; it is not asked again in the run. If it lasts more than 48 h, alert-level-unread; if the map goes grey, alert-map-grey."
+    },
+    {
+     "if_es": "El primer mapa no empieza el primer día de la vigencia",
+     "then_es": "Es otro aviso (número mal leído o de otro año): no se usa y el aviso queda como estaba, con la razón anotada.",
+     "if_en": "The first map does not start on the first day of the validity",
+     "then_en": "It is another warning (number misread or from another year): it is not used and the warning stays as it was, with the reason logged."
+    },
+    {
+     "if_es": "Un mapa posterior al primero no responde",
+     "then_es": "Se descarta el aviso entero: usar solo los días leídos podría esconder un nivel más alto.",
+     "if_en": "A map after the first does not answer",
+     "then_en": "The whole warning is discarded: using only the days read could hide a higher level."
+    },
+    {
+     "if_es": "Un mapa trae un nivel fuera de «Nivel 1» a «Nivel 4»",
+     "then_es": "idesep-level-vocab; esas zonas no se pintan y nunca se adivina el color.",
+     "if_en": "A map brings a level outside «Nivel 1» to «Nivel 4»",
+     "then_en": "idesep-level-vocab; those zones are not painted and the colour is never guessed."
+    },
+    {
+     "if_es": "La capa principal de quebradas, lluvias o hidrológica no responde",
+     "then_es": "Se lee la copia en GEOSINPAD (Feed.alt) y el estado guarda primaryError; si las dos fallan, la fuente figura como no leída.",
+     "if_en": "The primary debris-flow, rain or river layer does not answer",
+     "then_en": "The GEOSINPAD copy is read (Feed.alt) and the status keeps primaryError; if both fail, the source shows as unread."
+    },
+    {
+     "if_es": "Un mensaje de Telegram sin número da dos candidatos o ninguno",
+     "then_es": "No toma ninguno: queda pendiente sin incidencia, porque algunos son comunicados y no avisos.",
+     "if_en": "A Telegram message without a number gives two candidates or none",
+     "then_en": "It takes none: it stays pending without an incident, because some are statements, not warnings."
+    }
+   ]
+  },
+  {
+   "id": "a13",
+   "title_es": "Boletín de eventos El Niño: armado, suscripción y correo",
+   "title_en": "El Niño events bulletin: build, subscription and email",
+   "subtitle_es": "Una hoja con lo que pasa hoy por El Niño en el Perú, armada en cada publicación con lo que el sitio ya publica, y el camino que hace hasta el correo de quien se suscribió: doble confirmación en Cloudflare y envío cada hora con n8n y Gmail, solo cuando hay algo nuevo.",
+   "subtitle_en": "One sheet with what El Niño is doing in Peru today, built at every publication from what the site already publishes, and its way to subscribers' inboxes: double opt-in on Cloudflare and hourly sending with n8n and Gmail, only when there is something new.",
+   "desc_es": "El boletín: entradas, departamentos y orden, ediciones y reglas de aviso, archivos publicados, la pestaña, la suscripción con doble confirmación en Cloudflare y el envío por n8n y Gmail.",
+   "desc_en": "The bulletin: inputs, departments and order, editions and alert rules, published files, the tab, the double opt-in subscription on Cloudflare and sending through n8n and Gmail.",
+   "covers": [
+    "boletin-build",
+    "boletin-subs",
+    "boletin-mailer"
+   ],
+   "simple": [
+    "s-boletin",
+    "s-publicacion"
+   ],
+   "columns": [
+    {
+     "id": "c1",
+     "w": 300,
+     "title_es": "Armado",
+     "title_en": "Build",
+     "sub_es": "boletin.py · al final de la publicación",
+     "sub_en": "boletin.py · at the end of the publication"
+    },
+    {
+     "id": "c2",
+     "w": 300,
+     "title_es": "Publicado en data/",
+     "title_en": "Published in data/",
+     "sub_es": "JSON · HTML · PNG · Atom · CSV",
+     "sub_en": "JSON · HTML · PNG · Atom · CSV"
+    },
+    {
+     "id": "c3",
+     "w": 300,
+     "title_es": "Suscripción",
+     "title_en": "Subscription",
+     "sub_es": "Cloudflare Pages Functions · D1 GEO_DB",
+     "sub_en": "Cloudflare Pages Functions · D1 GEO_DB"
+    },
+    {
+     "id": "c4",
+     "w": 300,
+     "title_es": "Envío",
+     "title_en": "Sending",
+     "sub_es": "n8n en AWS · Gmail · cada hora",
+     "sub_en": "n8n on AWS · Gmail · hourly"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "entradas",
+     "col": "c1",
+     "icon": "list",
+     "group": "publication",
+     "name_es": "Lo que ya publica el sitio",
+     "name_en": "What the site already publishes",
+     "what_es": "feed.json (avisos con nivel y zonas), dashboard.json (estado y perspectiva del ENFEN, probabilidades del informe técnico solo si está al día) y el escenario de riesgo del CENEPRED.",
+     "what_en": "feed.json (warnings with level and zones), dashboard.json (ENFEN's status and outlook, technical-report probabilities only if current) and CENEPRED's risk scenario.",
+     "see": [
+      "a12",
+      "a5"
+     ]
+    },
+    {
+     "id": "armado",
+     "col": "c1",
+     "icon": "flow",
+     "group": "pipeline",
+     "name_es": "Departamentos y orden",
+     "name_en": "Departments and order",
+     "what_es": "Solo peligros de El Niño (lluvias, huaicos, inundaciones, oleaje, sequía, emergencia): el nivel de hoy que dio la institución, con «luego» si viene uno más alto; orden en 6 criterios; un aviso del SENAMHI difundido por el INDECI cuenta una vez.",
+     "what_en": "Only El Niño hazards (rain, debris flows, floods, swell, drought, emergency): today's level from the agency, with «luego» if a higher one is coming; a 6-criteria order; a SENAMHI warning also spread by INDECI counts once.",
+     "tech": [
+      "segments",
+      "ORDER"
+     ]
+    },
+    {
+     "id": "ediciones",
+     "col": "c1",
+     "icon": "history",
+     "group": "pipeline",
+     "name_es": "Ediciones y reglas de aviso",
+     "name_en": "Editions and alert rules",
+     "what_es": "Compara con el boletín anterior: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado y aviso-cancelado son inmediatos; lo demás va al resumen; duplicado, nada. Guarda las últimas 14 ediciones y una línea por aviso (fold_departments).",
+     "what_en": "Compares with the previous bulletin: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado and aviso-cancelado are immediate; the rest go to the digest; duplicates, nothing. It keeps the last 14 editions and one line per warning (fold_departments).",
+     "tech": [
+      "diff",
+      "RULES"
+     ]
+    },
+    {
+     "id": "json",
+     "col": "c2",
+     "icon": "database",
+     "group": "publication",
+     "name_es": "boletin.json",
+     "name_en": "boletin.json",
+     "what_es": "Segmentos por departamento, eventos, ENFEN, cambios con su regla, ediciones recientes, el correo y el texto para WhatsApp. Esquema enso-boletin/1.",
+     "what_en": "Per-department segments, events, ENFEN, changes with their rule, recent editions, the email and the WhatsApp text. Schema enso-boletin/1."
+    },
+    {
+     "id": "derivados",
+     "col": "c2",
+     "icon": "mail",
+     "group": "publication",
+     "name_es": "Correo, imagen, Atom y CSV",
+     "name_en": "Email, image, Atom and CSV",
+     "what_es": "boletin-correo.html (una columna de 600 px, modo oscuro, muy por debajo de los 102 KB que Gmail corta), boletin.png 1200 × 630 y boletin-compartir.html con Open Graph, boletin.xml (Atom) y dos CSV.",
+     "what_en": "boletin-correo.html (one 600 px column, dark mode, well under the 102 KB Gmail clips), boletin.png 1200 × 630 and boletin-compartir.html with Open Graph, boletin.xml (Atom) and two CSVs.",
+     "tech": [
+      "boletin_img.py"
+     ]
+    },
+    {
+     "id": "pestana",
+     "col": "c2",
+     "icon": "monitor",
+     "group": "site",
+     "name_es": "Pestaña Boletín",
+     "name_en": "Bulletin tab",
+     "what_es": "#/boletin: tres formas (mapa, mosaico y ficha) sorteadas (experimento boletin), una hoja A4 al imprimir y compartir por WhatsApp. No calcula nada: presenta el JSON.",
+     "what_en": "#/boletin: three forms (map, tile map and fact sheet) randomised (boletin experiment), one A4 sheet when printed and WhatsApp sharing. It computes nothing: it presents the JSON.",
+     "tech": [
+      "boletin.js"
+     ],
+     "see": [
+      "a9"
+     ]
+    },
+    {
+     "id": "form",
+     "col": "c3",
+     "icon": "user",
+     "group": "people",
+     "name_es": "Quien se suscribe",
+     "name_en": "Who subscribes",
+     "what_es": "Correo, frecuencia (todo, importantes, diario o semanal) y, si quiere, departamentos; acepta el aviso de privacidad (Ley 29733).",
+     "what_en": "Address, frequency (all, important, daily or weekly) and, optionally, departments; accepts the privacy notice (Law 29733)."
+    },
+    {
+     "id": "api",
+     "col": "c3",
+     "icon": "lock",
+     "group": "site",
+     "name_es": "/api/boletin/*",
+     "name_en": "/api/boletin/*",
+     "what_es": "Doble confirmación con enlaces firmados (HMAC por uso); la misma respuesta para una dirección nueva y una ya suscrita; campo trampa, tiempo mínimo, 5 pedidos por conexión y 3 correos de confirmación por dirección y día, reservados con un UPDATE condicional; baja en un clic.",
+     "what_en": "Double opt-in with signed links (HMAC per purpose); the same answer for a new and an already subscribed address; honeypot, minimum time, 5 requests per connection and 3 confirmation emails per address and day, reserved with a conditional UPDATE; one-click unsubscribe.",
+     "tech": [
+      "Pages Functions",
+      "boletin-subs.js"
+     ]
+    },
+    {
+     "id": "d1",
+     "col": "c3",
+     "icon": "database",
+     "group": "stores",
+     "name_es": "D1: boletin_subs y boletin_limits",
+     "name_en": "D1: boletin_subs and boletin_limits",
+     "what_es": "Solo el correo, las preferencias y las fechas; las pendientes se borran a los 7 días. Misma base que la consola (GEO_DB).",
+     "what_en": "Only the address, preferences and dates; pending rows are deleted after 7 days. Same database as the console (GEO_DB).",
+     "tech": [
+      "D1",
+      "SQLite"
+     ],
+     "see": [
+      "a7"
+     ]
+    },
+    {
+     "id": "confirmar",
+     "col": "c4",
+     "icon": "mail",
+     "group": "channels",
+     "name_es": "Correo de confirmación",
+     "name_en": "Confirmation email",
+     "what_es": "Flujo «ENSO · Boletín: correo de confirmación de la suscripción»: webhook con secreto (X-Enso-Secret); el sitio manda asunto y HTML en base64 con User-Agent propio. Alternativa: Resend.",
+     "what_en": "Flow «ENSO · Boletín: correo de confirmación de la suscripción»: webhook with a secret (X-Enso-Secret); the site sends subject and HTML in base64 with its own User-Agent. Alternative: Resend.",
+     "tech": [
+      "n8n webhook",
+      "Gmail"
+     ]
+    },
+    {
+     "id": "enviar",
+     "col": "c4",
+     "icon": "clock",
+     "group": "channels",
+     "name_es": "Decidir envío",
+     "name_en": "Decide what to send",
+     "what_es": "Flujo «ENSO · Boletín de eventos El Niño por correo (Gmail)», cada hora: lee boletin.json (falla si tiene más de 36 h) y la lista; por suscripción, primer boletín, [Aviso] al momento o [Resumen] a las 07:00 (diario) o los lunes (semanal), con los cambios netos desde su último correo.",
+     "what_en": "Flow «ENSO · Boletín de eventos El Niño por correo (Gmail)», hourly: reads boletin.json (fails if over 36 h old) and the list; per subscription, first bulletin, an immediate [Aviso] or a [Resumen] at 07:00 (daily) or on Mondays (weekly), with the net changes since its last email.",
+     "tech": [
+      "n8n",
+      "lib/boletin.js"
+     ],
+     "see": [
+      "a3"
+     ]
+    },
+    {
+     "id": "gmail",
+     "col": "c4",
+     "icon": "mail",
+     "group": "channels",
+     "name_es": "Envío por Gmail y estado",
+     "name_en": "Gmail sending and state",
+     "what_es": "Un correo por suscriptor con su enlace de baja; bandeja de salida por id: si Gmail falla con unos, solo esos se reintentan y, tras 3 revisiones, quedan en dead. Los punteros avanzan solo con la respuesta de Gmail. send = false es simulacro.",
+     "what_en": "One email per subscriber with its unsubscribe link; outbox keyed by id: if Gmail fails for some, only those are retried and, after 3 checks, go to dead. Pointers only advance with Gmail's answer. send = false is a dry run.",
+     "tech": [
+      "Gmail OAuth2"
+     ]
+    },
+    {
+     "id": "people",
+     "col": "c4",
+     "icon": "users",
+     "group": "people",
+     "name_es": "Suscriptores y lista fija",
+     "name_en": "Subscribers and fixed list",
+     "what_es": "Reciben solo lo que pidieron y solo los cambios de sus departamentos (los del ENFEN siempre); la lista fija (to, bcc) recibe todo.",
+     "what_en": "They get only what they asked for and only their departments' changes (ENFEN's always); the fixed list (to, bcc) gets everything."
+    }
+   ],
+   "edges": [
+    {
+     "from": "entradas",
+     "to": "armado",
+     "kind": "data",
+     "label_es": "avisos y ENFEN",
+     "label_en": "warnings and ENFEN"
+    },
+    {
+     "from": "armado",
+     "to": "ediciones",
+     "kind": "data",
+     "label_es": "boletín de hoy",
+     "label_en": "today's bulletin"
+    },
+    {
+     "from": "ediciones",
+     "to": "json",
+     "kind": "data",
+     "label_es": "edición nueva o sin cambios",
+     "label_en": "new edition or unchanged",
+     "explain_es": "Sin cambios, la edición sigue igual («sin cambios desde …»); sin el anterior legible, serie nueva N° 1 (boletin-sin-anterior).",
+     "explain_en": "With no changes the edition stays («sin cambios desde …»); with no readable previous one, a new series N° 1 (boletin-sin-anterior)."
+    },
+    {
+     "from": "json",
+     "to": "derivados",
+     "kind": "data",
+     "label_es": "mismo contenido",
+     "label_en": "same content"
+    },
+    {
+     "from": "json",
+     "to": "pestana",
+     "kind": "data",
+     "label_es": "lo presenta",
+     "label_en": "presents it"
+    },
+    {
+     "from": "form",
+     "to": "api",
+     "kind": "human",
+     "label_es": "pide suscribirse",
+     "label_en": "asks to subscribe"
+    },
+    {
+     "from": "api",
+     "to": "d1",
+     "kind": "data",
+     "label_es": "fila pendiente",
+     "label_en": "pending row"
+    },
+    {
+     "from": "api",
+     "to": "confirmar",
+     "kind": "trigger",
+     "label_es": "pide el correo",
+     "label_en": "requests the email",
+     "explain_es": "Solo si quedó cupo para esa dirección ese día; una respuesta ambigua consume el cupo.",
+     "explain_en": "Only if that address still has quota that day; an ambiguous answer uses up the quota."
+    },
+    {
+     "from": "confirmar",
+     "to": "people",
+     "kind": "data",
+     "label_es": "enlace «Confirmar»",
+     "label_en": "«Confirm» link"
+    },
+    {
+     "from": "d1",
+     "to": "enviar",
+     "kind": "data",
+     "label_es": "confirmadas (/api/boletin/lista)",
+     "label_en": "confirmed (/api/boletin/lista)",
+     "explain_es": "Con un token Bearer (BOLETIN_LIST_TOKEN); cada lectura borra las pendientes vencidas.",
+     "explain_en": "With a Bearer token (BOLETIN_LIST_TOKEN); every read deletes expired pending rows.",
+     "when_es": "cada hora",
+     "when_en": "hourly"
+    },
+    {
+     "from": "json",
+     "to": "enviar",
+     "kind": "data",
+     "label_es": "boletin.json del sitio",
+     "label_en": "the site's boletin.json",
+     "when_es": "cada hora",
+     "when_en": "hourly"
+    },
+    {
+     "from": "enviar",
+     "to": "gmail",
+     "kind": "data",
+     "label_es": "correos por suscripción",
+     "label_en": "emails per subscription"
+    },
+    {
+     "from": "gmail",
+     "to": "people",
+     "kind": "data",
+     "label_es": "[Aviso] o [Resumen]",
+     "label_en": "[Aviso] or [Resumen]"
+    }
+   ],
+   "fails": [
+    {
+     "if_es": "boletin.py falla en la corrida",
+     "then_es": "La publicación sigue sin boletín nuevo (boletin-exception); el sitio y n8n conservan el anterior.",
+     "if_en": "boletin.py fails in the run",
+     "then_en": "The publication goes on without a new bulletin (boletin-exception); the site and n8n keep the previous one."
+    },
+    {
+     "if_es": "No se pudo leer el boletín anterior",
+     "then_es": "La serie vuelve al N° 1 (boletin-sin-anterior); n8n la reconoce por su fecha (editionAt) y la manda completa.",
+     "if_en": "The previous bulletin could not be read",
+     "then_en": "The series restarts at N° 1 (boletin-sin-anterior); n8n recognises it by its date (editionAt) and sends it in full."
+    },
+    {
+     "if_es": "El boletín publicado tiene más de 36 h",
+     "then_es": "La ejecución de n8n falla y lo ve el Error workflow: la actualización diaria no corrió.",
+     "if_en": "The published bulletin is over 36 h old",
+     "then_en": "The n8n execution fails and the Error workflow sees it: the daily update did not run."
+    },
+    {
+     "if_es": "Gmail manda unos correos y falla otros",
+     "then_es": "Se anotan los que salieron; la hora siguiente solo se reintentan los que faltan, y tras 3 revisiones quedan en dead para no detener a los demás.",
+     "if_en": "Gmail sends some emails and fails others",
+     "then_en": "Those sent are recorded; the next hour only the missing ones are retried, and after 3 checks they go to dead so as not to block the rest."
+    },
+    {
+     "if_es": "Faltan secretos en Cloudflare",
+     "then_es": "/api/boletin/estado responde enabled: false, el formulario no aparece y la lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin mostrar valores.",
+     "if_en": "Secrets are missing on Cloudflare",
+     "then_en": "/api/boletin/estado answers enabled: false, the form does not appear and the list answers 503 naming what is missing; #/boletin?diagnostico checks it without showing values."
+    },
+    {
+     "if_es": "El sitio está en GitHub Pages",
+     "then_es": "No hay backend: el formulario no aparece y se ofrecen el canal Atom y el correo de ejemplo.",
+     "if_en": "The site is on GitHub Pages",
+     "then_en": "There is no backend: the form does not appear and the Atom feed and the sample email are offered."
+    }
+   ]
+  },
+  {
+   "id": "a14",
+   "title_es": "Calidad de los datos: deriva, rangos, contrastes y auditoría",
+   "title_en": "Data quality: drift, ranges, cross-checks and audit",
+   "subtitle_es": "Toda fuente cambia alguna vez sin avisar. Que una lectura funcione no prueba que sea correcta: cada corrida compara, contrasta y controla rangos; antes de fusionar un cambio se corrompen a propósito las respuestas reales, y cada lunes se releen las copias de la semana con el código de hoy.",
+   "subtitle_en": "Every source changes without notice at some point. A parse that works is no proof that it is right: every run compares, cross-checks and range-checks; before a change is merged the real responses are corrupted on purpose, and every Monday the week's copies are re-read with today's code.",
+   "desc_es": "Las defensas contra los cambios silenciosos de las fuentes: páginas de verificación, huella del formato, rangos en dos niveles, comparación con lo publicado, base declarada, contraste entre fuentes, simulador de deriva, prueba de estrés, techo de complejidad y la auditoría semanal.",
+   "desc_en": "The defences against silent source changes: check pages, format fingerprint, two-tier ranges, comparison with what was published, declared base, cross-checks between sources, drift simulator, stress test, complexity ceiling and the weekly audit.",
+   "covers": [
+    "data-quality"
+   ],
+   "simple": [
+    "s-operacion",
+    "s-pipeline"
+   ],
+   "columns": [
+    {
+     "id": "c1",
+     "w": 300,
+     "title_es": "Al leer (cada corrida)",
+     "title_en": "When reading (every run)",
+     "sub_es": "reach.py · feeds/__init__.py",
+     "sub_en": "reach.py · feeds/__init__.py"
+    },
+    {
+     "id": "c2",
+     "w": 300,
+     "title_es": "Al comparar (cada corrida)",
+     "title_en": "When comparing (every run)",
+     "sub_es": "drift.py · Builder",
+     "sub_en": "drift.py · Builder"
+    },
+    {
+     "id": "c3",
+     "w": 300,
+     "title_es": "Antes de fusionar un cambio",
+     "title_en": "Before merging a change",
+     "sub_es": "ci.yml · pytest",
+     "sub_en": "ci.yml · pytest"
+    },
+    {
+     "id": "c4",
+     "w": 300,
+     "title_es": "Cada semana y después",
+     "title_en": "Every week and after",
+     "sub_es": "drift-audit.yml · persistent.py · issues",
+     "sub_en": "drift-audit.yml · persistent.py · issues"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "challenge",
+     "col": "c1",
+     "icon": "shield",
+     "group": "pipeline",
+     "name_es": "Página de verificación ≠ dato",
+     "name_en": "A check page is not data",
+     "what_es": "reach.py y n8n/lib/classify.js reconocen Imunify360, Cloudflare, Sucuri, Turnstile… con firmas en paridad (reach-parity.json): un HTTP 200 con esa página es una falla, nunca se evade.",
+     "what_en": "reach.py and n8n/lib/classify.js recognise Imunify360, Cloudflare, Sucuri, Turnstile… with signatures kept in parity (reach-parity.json): an HTTP 200 with such a page is a failure, never evaded.",
+     "tech": [
+      "reach.py",
+      "classify.js"
+     ],
+     "see": [
+      "a4"
+     ]
+    },
+    {
+     "id": "huella",
+     "col": "c1",
+     "icon": "search",
+     "group": "pipeline",
+     "name_es": "Huella del formato",
+     "name_en": "Format fingerprint",
+     "what_es": "Cada lector devuelve una huella (cabeceras, columnas, patrón): format-drift si cambia respecto de la publicación anterior, FormatChanged y nada publicado si ya no se puede leer.",
+     "what_en": "Every parser returns a fingerprint (headers, columns, pattern): format-drift if it changed since the previous publication, FormatChanged and nothing published if it can no longer be read.",
+     "see": [
+      "a5"
+     ]
+    },
+    {
+     "id": "rango",
+     "col": "c1",
+     "icon": "filter",
+     "group": "pipeline",
+     "name_es": "Rangos en dos niveles",
+     "name_en": "Two-tier ranges",
+     "what_es": "WMO-No. 488: se descarta solo lo físicamente imposible (ICEN y Niño 1+2 fuera de −8 a +12 °C); lo más allá del récord se publica con value-beyond-record. También step-beyond-record, zero-fill, un periodo 45 días adelante, un renglón cortado y el mes 13.",
+     "what_en": "WMO-No. 488: only the physically impossible is dropped (ICEN and Niño 1+2 outside −8 to +12 °C); what lies beyond the record is published with value-beyond-record. Also step-beyond-record, zero-fill, a period 45 days ahead, a cut line and month 13.",
+     "tech": [
+      "check_series"
+     ]
+    },
+    {
+     "id": "historia",
+     "col": "c2",
+     "icon": "history",
+     "group": "pipeline",
+     "name_es": "Contra lo ya publicado",
+     "name_en": "Against what was published",
+     "what_es": "drift.compare: history-point-changed (un valor viejo que cambia más de 1,0), series-hole, recent-sign-flip (un valor que vuelve como su espejo), history-rewritten y series-shrunk.",
+     "what_en": "drift.compare: history-point-changed (an old value changing by more than 1.0), series-hole, recent-sign-flip (a value coming back as its mirror), history-rewritten and series-shrunk.",
+     "tech": [
+      "drift.py"
+     ]
+    },
+    {
+     "id": "base",
+     "col": "c2",
+     "icon": "chart",
+     "group": "pipeline",
+     "name_es": "Base declarada vs. datos",
+     "name_en": "Declared base vs. data",
+     "what_es": "Toda serie de base fija debe promediar cero en esa base (base-mismatch). Así se vio que los alisios a 850 hPa de CPC estaban en 1981–2010 (y en CORe desde 2026): se llevan a 1991–2020.",
+     "what_en": "Every fixed-base series must average zero on that base (base-mismatch). That is how CPC's 850 hPa trade winds were found on 1981–2010 (and on CORe since 2026): they are brought to 1991–2020.",
+     "tech": [
+      "base_offsets",
+      "rebase_anomalies"
+     ]
+    },
+    {
+     "id": "contraste",
+     "col": "c2",
+     "icon": "merge",
+     "group": "pipeline",
+     "name_es": "Contraste entre fuentes",
+     "name_en": "Cross-checks between sources",
+     "what_es": "Niño 3.4 de PSL frente a CPC (nino34-products-disagree), el ICEN frente a 3 meses de Niño 1+2 OISST (icen-uncorroborated), el ICEN del IGP frente al del informe del ENFEN, y el PDF del COEN frente a la capa del SENAMHI. Cada uno dice qué lado es coherente y por qué.",
+     "what_en": "PSL Niño 3.4 against CPC (nino34-products-disagree), the ICEN against 3 months of Niño 1+2 OISST (icen-uncorroborated), IGP's ICEN against ENFEN's report, and the COEN PDF against SENAMHI's layer. Each says which side is consistent and why.",
+     "tech": [
+      "Builder"
+     ]
+    },
+    {
+     "id": "sim",
+     "col": "c3",
+     "icon": "robot",
+     "group": "operations",
+     "name_es": "Simulador de deriva",
+     "name_en": "Drift simulator",
+     "what_es": "python -m tools.drift_sim muta las respuestas archivadas (BOM, latin-1, gzip sin cabecera, página de verificación, columnas reordenadas, otro vocabulario de niveles…): cada par fuente × mutación debe terminar LOUD o BENIGN; SILENT-WRONG solo con razón en ALLOWLIST.",
+     "what_en": "python -m tools.drift_sim mutates the archived responses (BOM, latin-1, gzip with no header, check page, reordered columns, another level vocabulary…): each source × mutation pair must end LOUD or BENIGN; SILENT-WRONG only with a reason in ALLOWLIST.",
+     "tech": [
+      "test_drift_sim.py"
+     ]
+    },
+    {
+     "id": "estres",
+     "col": "c3",
+     "icon": "terminal",
+     "group": "operations",
+     "name_es": "Prueba de estrés de los lectores",
+     "name_en": "Reader stress test",
+     "what_es": "python -m tools.estres_lectura corrompe el archivo real de cada fuente de texto de 15 maneras con semilla (un valor viejo editado, una fila que falta, un año con errata, el mes 13, el menos tipográfico, una descarga cortada…): ningún CRASH, SLOW (> 5 s) ni SILENT-WRONG.",
+     "what_en": "python -m tools.estres_lectura corrupts each text source's real file in 15 seeded ways (an old value edited, a missing row, a year typo, month 13, a typographic minus, a truncated download…): no CRASH, SLOW (> 5 s) or SILENT-WRONG.",
+     "tech": [
+      "estres_lectura.py"
+     ]
+    },
+    {
+     "id": "complejidad",
+     "col": "c3",
+     "icon": "code",
+     "group": "operations",
+     "name_es": "Techo de complejidad",
+     "name_en": "Complexity ceiling",
+     "what_es": "v(G) ≤ 10 por función (NIST SP 500-235); las 734 que ya lo pasaban quedan en una línea base que solo puede bajar. Job lint de ci.yml.",
+     "what_en": "v(G) ≤ 10 per function (NIST SP 500-235); the 734 that already exceeded it are in a baseline that can only go down. ci.yml lint job.",
+     "tech": [
+      "tools.complexity",
+      "ESLint"
+     ]
+    },
+    {
+     "id": "auditoria",
+     "col": "c4",
+     "icon": "calendar",
+     "group": "operations",
+     "name_es": "Auditoría semanal",
+     "name_en": "Weekly audit",
+     "what_es": "drift-audit.yml, lunes 05:43 Lima: relee con los lectores y las firmas de hoy las copias crudas de 8 días de data-archive y las compara de a pares, sin pedir nada a las fuentes. Lo revisado está en drift_audit_known.json. Salida 0, 1 o 2 (no pudo auditar).",
+     "what_en": "drift-audit.yml, Mondays 05:43 Lima: re-reads 8 days of raw copies from data-archive with today's parsers and signatures and compares them pairwise, without asking the sources anything. What was reviewed is in drift_audit_known.json. Exit 0, 1 or 2 (could not audit).",
+     "tech": [
+      "tools.drift_audit"
+     ],
+     "see": [
+      "a8"
+     ]
+    },
+    {
+     "id": "persistente",
+     "col": "c4",
+     "icon": "bell",
+     "group": "operations",
+     "name_es": "Lo que persiste escala",
+     "name_en": "What persists escalates",
+     "what_es": "persistent.py con los umbrales de enso/data/degradacion.json (medidos de los huecos reales de cada fuente): una fuente o un feed que sigue caído, copiado o inactivo pasa a degraded-persistent.",
+     "what_en": "persistent.py with the thresholds in enso/data/degradacion.json (measured from each source's real gaps): a source or feed that stays down, copied or inactive becomes degraded-persistent.",
+     "tech": [
+      "persistent.py"
+     ]
+    },
+    {
+     "id": "issues",
+     "col": "c4",
+     "icon": "alert",
+     "group": "operations",
+     "name_es": "Issues incidente-datos",
+     "name_en": "incidente-datos issues",
+     "what_es": "Los avisos de cada corrida van por sync_issues, uno por huella; la auditoría abre o comenta «[datos] La auditoría semanal de deriva encontró algo».",
+     "what_en": "Each run's warnings go through sync_issues, one per fingerprint; the audit opens or comments «[datos] La auditoría semanal de deriva encontró algo».",
+     "see": [
+      "a10"
+     ]
+    },
+    {
+     "id": "informe",
+     "col": "c4",
+     "icon": "pdf",
+     "group": "people",
+     "name_es": "Informe a las instituciones",
+     "name_en": "Report to the agencies",
+     "what_es": "Los errores que son de la fuente (un informe con número repetido, una tabla con los meses corridos) van con capturas a docs/informe-fuentes-2026-12.md, para el ENFEN, el IGP, NOAA y el SENAMHI.",
+     "what_en": "Errors that belong to the source (a report with a repeated number, a table with shifted months) go with screenshots to docs/informe-fuentes-2026-12.md, for ENFEN, IGP, NOAA and SENAMHI."
+    }
+   ],
+   "edges": [
+    {
+     "from": "challenge",
+     "to": "huella",
+     "kind": "data",
+     "label_es": "respuesta real",
+     "label_en": "real response"
+    },
+    {
+     "from": "huella",
+     "to": "rango",
+     "kind": "data",
+     "label_es": "valores leídos",
+     "label_en": "values read"
+    },
+    {
+     "from": "rango",
+     "to": "historia",
+     "kind": "data",
+     "label_es": "serie validada",
+     "label_en": "validated series"
+    },
+    {
+     "from": "historia",
+     "to": "base",
+     "kind": "data",
+     "label_es": "serie nueva",
+     "label_en": "new series"
+    },
+    {
+     "from": "base",
+     "to": "contraste",
+     "kind": "data",
+     "label_es": "series del día",
+     "label_en": "the day's series"
+    },
+    {
+     "from": "contraste",
+     "to": "issues",
+     "kind": "trigger",
+     "label_es": "avisos de la corrida",
+     "label_en": "the run's warnings",
+     "explain_es": "Por run-report.json y el job incidents, solo en main.",
+     "explain_en": "Through run-report.json and the incidents job, on main only."
+    },
+    {
+     "from": "contraste",
+     "to": "informe",
+     "kind": "human",
+     "label_es": "error de la fuente",
+     "label_en": "source error"
+    },
+    {
+     "from": "sim",
+     "to": "huella",
+     "kind": "control",
+     "label_es": "mutaciones",
+     "label_en": "mutations",
+     "explain_es": "Prueba que cada lector y cada firma terminan en un código, no en un valor equivocado.",
+     "explain_en": "Proves that each parser and each signature ends in a code, not in a wrong value."
+    },
+    {
+     "from": "estres",
+     "to": "rango",
+     "kind": "control",
+     "label_es": "variantes corruptas",
+     "label_en": "corrupted variants"
+    },
+    {
+     "from": "auditoria",
+     "to": "issues",
+     "kind": "trigger",
+     "label_es": "hallazgos nuevos",
+     "label_en": "new findings",
+     "when_es": "lunes 05:43 Lima",
+     "when_en": "Mondays 05:43 Lima"
+    },
+    {
+     "from": "persistente",
+     "to": "issues",
+     "kind": "trigger",
+     "label_es": "escala",
+     "label_en": "escalates"
+    }
+   ],
+   "fails": [
+    {
+     "if_es": "La auditoría no encuentra copias de la semana",
+     "then_es": "Sale con 2 y el issue dice que no pudo correr: «no se pudo revisar» nunca se informa como «nada encontrado».",
+     "if_en": "The audit finds no copies for the week",
+     "then_en": "It exits 2 and the issue says it could not run: «could not check» is never reported as «nothing found»."
+    },
+    {
+     "if_es": "Un hallazgo ya revisado vuelve a salir",
+     "then_es": "Está en drift_audit_known.json con su nota y no abre nada.",
+     "if_en": "An already reviewed finding shows up again",
+     "then_en": "It is in drift_audit_known.json with its note and opens nothing."
+    },
+    {
+     "if_es": "El simulador o la prueba de estrés encuentra un SILENT-WRONG",
+     "then_es": "La prueba falla y el cambio no se fusiona hasta que el caso termine en un código.",
+     "if_en": "The simulator or the stress test finds a SILENT-WRONG",
+     "then_en": "The test fails and the change is not merged until the case ends in a code."
+    },
+    {
+     "if_es": "Un valor pasa el récord histórico",
+     "then_es": "Se publica marcado (value-beyond-record) y se coteja con otra fuente; solo lo físicamente imposible se descarta.",
+     "if_en": "A value goes past the historical record",
+     "then_en": "It is published flagged (value-beyond-record) and checked against another source; only the physically impossible is dropped."
+    },
+    {
+     "if_es": "Dos fuentes no coinciden en el mismo dato",
+     "then_es": "Se publica lo de la fuente oficial y la incidencia dice cuál es coherente con un tercer producto y por qué.",
+     "if_en": "Two sources disagree on the same value",
+     "then_en": "The official source's value is published and the incident says which one is consistent with a third product and why."
     }
    ]
   }

@@ -1,0 +1,486 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1380.8" role="group" aria-labelledby="a14-t a14-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+  <title id="a14-t">Annex A14 · Data quality: drift, ranges, cross-checks and audit</title>
+  <desc id="a14-d">The defences against silent source changes: check pages, format fingerprint, two-tier ranges, comparison with what was published, declared base, cross-checks between sources, drift simulator, stress test, complexity ceiling and the weekly audit.</desc>
+  <style>
+    .ar-node { stroke-width: 1.5; }
+    .ar-h { font-weight: 700; }
+    .ar-big, .ar-t, .ar-step-n { font-weight: 700; }
+    .ar-halo { stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+    .ar-badge { stroke-width: 1.5; }
+    .ar-rule { stroke-width: 1; }
+    .ar-e { fill: none; stroke-width: 1.5; }
+    .ar-edge:hover .ar-e, .ar-edge:focus .ar-e { stroke-width: 3; }
+    .ar-node-g:hover .ar-node { stroke-width: 3; }
+    .ar-tile { fill-opacity: 0.13; }
+    .ar-icon, .ar-warn { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ar-chip { stroke-width: 1; }
+    .ar-tag { stroke-width: 1.2; }
+    .ar-tag-t, .ar-link { font-weight: 700; }
+    .ar-annex { cursor: pointer; }
+    .ar-annex:hover .ar-tag, .ar-annex:focus .ar-tag { stroke-width: 2.4; }
+    .ar-bg { fill: var(--bg-elev, #ffffff); }
+    .ar-col { fill: var(--bg-sunk, #eaeef3); }
+    .ar-node { fill: var(--bg-elev, #ffffff); }
+    .ar-h, .ar-big, .ar-t { fill: var(--fg, #0d1b2a); }
+    .ar-s { fill: var(--fg-2, #3c4d61); }
+    .ar-m { fill: var(--fg-3, #5d6e82); }
+    .ar-halo { stroke: var(--bg-elev, #ffffff); }
+    .ar-badge { fill: var(--bg-elev, #ffffff); }
+    .ar-step { fill: var(--brand, #0b4f71); }
+    .ar-step-n { fill: var(--bg-elev, #ffffff); }
+    .ar-rule { stroke: var(--line, #d5dde7); }
+    .ar-chip { fill: var(--bg-sunk, #eaeef3); stroke: var(--line, #d5dde7); }
+    .ar-chip-t { fill: var(--fg-2, #3c4d61); }
+    .ar-tag { fill: var(--bg-elev, #ffffff); stroke: var(--brand-2, #0e7490); }
+    .ar-tag-t, .ar-link { fill: var(--brand-2, #0e7490); }
+    .ar-warn { stroke: var(--watch, #8a5a00); }
+    .ar-g-sources { stroke: var(--cool, #2166ac); }
+    .ar-f-sources { fill: var(--cool, #2166ac); }
+    .ar-g-channels { stroke: var(--s2, #0f766e); }
+    .ar-f-channels { fill: var(--s2, #0f766e); }
+    .ar-g-stores { stroke: var(--watch, #8a5a00); }
+    .ar-f-stores { fill: var(--watch, #8a5a00); }
+    .ar-g-pipeline { stroke: var(--brand, #0b4f71); }
+    .ar-f-pipeline { fill: var(--brand, #0b4f71); }
+    .ar-g-publication { stroke: var(--ok, #1b7a43); }
+    .ar-f-publication { fill: var(--ok, #1b7a43); }
+    .ar-g-site { stroke: var(--s1, #c2410c); }
+    .ar-f-site { fill: var(--s1, #c2410c); }
+    .ar-g-operations { stroke: var(--na, #55657a); }
+    .ar-f-operations { fill: var(--na, #55657a); }
+    .ar-g-people { stroke: var(--warm, #b2182b); }
+    .ar-f-people { fill: var(--warm, #b2182b); }
+    .ar-e-data { stroke: var(--fg-3, #5d6e82); }
+    .ar-k-data { fill: var(--fg-3, #5d6e82); }
+    .ar-e-fallback { stroke: var(--watch, #8a5a00); }
+    .ar-k-fallback { fill: var(--watch, #8a5a00); }
+    .ar-e-trigger { stroke: var(--brand-2, #0e7490); }
+    .ar-k-trigger { fill: var(--brand-2, #0e7490); }
+    .ar-e-control { stroke: var(--brand-2, #0e7490); }
+    .ar-k-control { fill: var(--brand-2, #0e7490); }
+    .ar-e-human { stroke: var(--warm, #b2182b); }
+    .ar-k-human { fill: var(--warm, #b2182b); }
+    /* abierto solo, sigue el tema del sistema; dentro del sitio mandan las variables del tema */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme='light']) .ar-bg { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-col { fill: var(--bg-sunk, #0b1622); }
+      :root:not([data-theme='light']) .ar-node { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-h, :root:not([data-theme='light']) .ar-big, :root:not([data-theme='light']) .ar-t { fill: var(--fg, #e3ebf3); }
+      :root:not([data-theme='light']) .ar-s { fill: var(--fg-2, #b4c2d1); }
+      :root:not([data-theme='light']) .ar-m { fill: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-halo { stroke: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-badge { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-step { fill: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-step-n { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-rule { stroke: var(--line, #22344a); }
+      :root:not([data-theme='light']) .ar-chip { fill: var(--bg-sunk, #0b1622); stroke: var(--line, #22344a); }
+      :root:not([data-theme='light']) .ar-chip-t { fill: var(--fg-2, #b4c2d1); }
+      :root:not([data-theme='light']) .ar-tag { fill: var(--bg-elev, #0f1c2b); stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-tag-t, :root:not([data-theme='light']) .ar-link { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-warn { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-g-sources { stroke: var(--cool, #6cb2e6); }
+      :root:not([data-theme='light']) .ar-f-sources { fill: var(--cool, #6cb2e6); }
+      :root:not([data-theme='light']) .ar-g-channels { stroke: var(--s2, #5eead4); }
+      :root:not([data-theme='light']) .ar-f-channels { fill: var(--s2, #5eead4); }
+      :root:not([data-theme='light']) .ar-g-stores { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-f-stores { fill: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-g-pipeline { stroke: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-f-pipeline { fill: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-g-publication { stroke: var(--ok, #5fd08f); }
+      :root:not([data-theme='light']) .ar-f-publication { fill: var(--ok, #5fd08f); }
+      :root:not([data-theme='light']) .ar-g-site { stroke: var(--s1, #fb923c); }
+      :root:not([data-theme='light']) .ar-f-site { fill: var(--s1, #fb923c); }
+      :root:not([data-theme='light']) .ar-g-operations { stroke: var(--na, #9aabbf); }
+      :root:not([data-theme='light']) .ar-f-operations { fill: var(--na, #9aabbf); }
+      :root:not([data-theme='light']) .ar-g-people { stroke: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-f-people { fill: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-e-data { stroke: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-k-data { fill: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-e-fallback { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-k-fallback { fill: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-e-trigger { stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-k-trigger { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-e-control { stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-k-control { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-e-human { stroke: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-k-human { fill: var(--warm, #f4795f); }
+    }
+  </style>
+  <defs>
+    <marker id="a14-m-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-data" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a14-m-fallback" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-fallback" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a14-m-trigger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-trigger" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a14-m-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-control" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a14-m-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-human" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <rect class="ar-bg" x="0" y="0" width="1440" height="1380.8" rx="14"/>
+  <text class="ar-big" x="20" y="38" font-size="20">Annex A14 · Data quality: drift, ranges, cross-checks and audit</text>
+  <a class="ar-annex" href="../arquitectura-en.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Back to the full diagram</text></a>
+  <text class="ar-s" x="20" y="60" font-size="12">Every source changes without notice at some point. A parse that works is no proof that it is right: every run compares, cross-checks and range-checks; before a change is merged the real responses are corrupted on purpose, and</text>
+  <text class="ar-s" x="20" y="77" font-size="12">every Monday the week&#x27;s copies are re-read with today&#x27;s code.</text>
+  <text class="ar-m" x="20" y="96" font-size="11">Details these boxes of the full diagram: Weekly drift audit (drift-audit.yml).</text>
+  <text class="ar-t" x="20" y="121" font-size="11.5">Lines:</text>
+  <path class="ar-e ar-e-data" d="M70.7 117 L104.7 117" marker-end="url(#a14-m-data)"/>
+  <text class="ar-s" x="112.7" y="121" font-size="11.5">data</text>
+  <path class="ar-e ar-e-fallback" d="M160.6 117 L194.6 117" stroke-dasharray="6 4" marker-end="url(#a14-m-fallback)"/>
+  <text class="ar-s" x="202.6" y="121" font-size="11.5">fallback</text>
+  <path class="ar-e ar-e-trigger" d="M269.4 117 L303.4 117" stroke-dasharray="2 3" marker-end="url(#a14-m-trigger)"/>
+  <text class="ar-s" x="311.4" y="121" font-size="11.5">trigger or control</text>
+  <path class="ar-e ar-e-human" d="M431.5 117 L465.5 117" stroke-dasharray="8 3 2 3" marker-end="url(#a14-m-human)"/>
+  <text class="ar-s" x="473.5" y="121" font-size="11.5">manual step</text>
+  <rect class="ar-col" x="36" y="141" width="300" height="764.8" rx="10"/>
+  <text class="ar-h" x="48" y="166" font-size="15">When reading (every run)</text>
+  <text class="ar-m" x="48" y="183" font-size="10.5">reach.py · feeds/__init__.py</text>
+  <rect class="ar-col" x="392" y="141" width="300" height="764.8" rx="10"/>
+  <text class="ar-h" x="404" y="166" font-size="15">When comparing (every run)</text>
+  <text class="ar-m" x="404" y="183" font-size="10.5">drift.py · Builder</text>
+  <rect class="ar-col" x="748" y="141" width="300" height="764.8" rx="10"/>
+  <text class="ar-h" x="760" y="166" font-size="15">Before merging a change</text>
+  <text class="ar-m" x="760" y="183" font-size="10.5">ci.yml · pytest</text>
+  <rect class="ar-col" x="1104" y="141" width="300" height="764.8" rx="10"/>
+  <text class="ar-h" x="1116" y="166" font-size="15">Every week and after</text>
+  <text class="ar-m" x="1116" y="183" font-size="10.5">drift-audit.yml · persistent.py · issues</text>
+  
+  <!-- conexiones -->
+  <g class="ar-edge" id="a14-e-1" data-edge="1" data-from="challenge" data-to="huella" tabindex="0">
+    <title>1. A check page is not data → Format fingerprint: real response.</title>
+    <path class="ar-e ar-e-data" d="M186 354.9 L186 384.9" marker-end="url(#a14-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="186" cy="369.9" r="9"/>
+    <text class="ar-t" x="186" y="373.7" font-size="10.5" text-anchor="middle">1</text>
+  </g>
+  <g class="ar-edge" id="a14-e-2" data-edge="2" data-from="huella" data-to="rango" tabindex="0">
+    <title>2. Format fingerprint → Two-tier ranges: values read.</title>
+    <path class="ar-e ar-e-data" d="M186 520.8 L186 550.8" marker-end="url(#a14-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="186" cy="535.8" r="9"/>
+    <text class="ar-t" x="186" y="539.6" font-size="10.5" text-anchor="middle">2</text>
+  </g>
+  <g class="ar-edge" id="a14-e-3" data-edge="3" data-from="rango" data-to="historia" tabindex="0">
+    <title>3. Two-tier ranges → Against what was published: validated series.</title>
+    <path class="ar-e ar-e-data" d="M326 600 L372 600 Q378 600 378 594 L378 282 Q378 276 384 276 L402 276" marker-end="url(#a14-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="438" r="9"/>
+    <text class="ar-t" x="378" y="441.8" font-size="10.5" text-anchor="middle">3</text>
+  </g>
+  <g class="ar-edge" id="a14-e-4" data-edge="4" data-from="historia" data-to="base" tabindex="0">
+    <title>4. Against what was published → Declared base vs. data: new series.</title>
+    <path class="ar-e ar-e-data" d="M540 354.9 L540 384.9" marker-end="url(#a14-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="369.9" r="9"/>
+    <text class="ar-t" x="540" y="373.7" font-size="10.5" text-anchor="middle">4</text>
+  </g>
+  <g class="ar-edge" id="a14-e-5" data-edge="5" data-from="base" data-to="contraste" tabindex="0">
+    <title>5. Declared base vs. data → Cross-checks between sources: the day&#x27;s series.</title>
+    <path class="ar-e ar-e-data" d="M540 544.8 L540 574.8" marker-end="url(#a14-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="559.8" r="9"/>
+    <text class="ar-t" x="540" y="563.6" font-size="10.5" text-anchor="middle">5</text>
+  </g>
+  <g class="ar-edge" id="a14-e-6" data-edge="6" data-from="contraste" data-to="issues" tabindex="0">
+    <title>6. Cross-checks between sources → incidente-datos issues: the run&#x27;s warnings. Through run-report.json and the incidents job, on main only.</title>
+    <path class="ar-e ar-e-trigger" d="M682 630 L732 630 Q738 630 738 636 L738 762 Q738 768 744 768 L1086 768 Q1092 768 1092 762 L1092 672 Q1092 666 1098 666 L1114 666" stroke-dasharray="2 3" marker-end="url(#a14-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="915" cy="768" r="9"/>
+    <text class="ar-t" x="915" y="771.8" font-size="10.5" text-anchor="middle">6</text>
+  </g>
+  <g class="ar-edge" id="a14-e-7" data-edge="7" data-from="contraste" data-to="informe" tabindex="0">
+    <title>7. Cross-checks between sources → Report to the agencies: source error.</title>
+    <path class="ar-e ar-e-human" d="M682 714 L726 714 Q732 714 732 720 L732 816 Q732 822 738 822 L1114 822" stroke-dasharray="8 3 2 3" marker-end="url(#a14-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="923" cy="822" r="9"/>
+    <text class="ar-t" x="923" y="825.8" font-size="10.5" text-anchor="middle">7</text>
+  </g>
+  <g class="ar-edge" id="a14-e-8" data-edge="8" data-from="sim" data-to="huella" tabindex="0">
+    <title>8. Drift simulator → Format fingerprint: mutations. Proves that each parser and each signature ends in a code, not in a wrong value.</title>
+    <path class="ar-e ar-e-control" d="M758 288 L708 288 Q702 288 702 294 L702 372 Q702 378 696 378 L354 378 Q348 378 348 384 L348 444 Q348 450 342 450 L326 450" stroke-dasharray="2 3" marker-end="url(#a14-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="702" cy="333" r="9"/>
+    <text class="ar-t" x="702" y="336.8" font-size="10.5" text-anchor="middle">8</text>
+  </g>
+  <g class="ar-edge" id="a14-e-9" data-edge="9" data-from="estres" data-to="rango" tabindex="0">
+    <title>9. Reader stress test → Two-tier ranges: corrupted variants.</title>
+    <path class="ar-e ar-e-control" d="M758 504 L708 504 Q702 504 702 510 L702 780 Q702 786 696 786 L354 786 Q348 786 348 780 L348 684 Q348 678 342 678 L326 678" stroke-dasharray="2 3" marker-end="url(#a14-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="525" cy="786" r="9"/>
+    <text class="ar-t" x="525" y="789.8" font-size="10.5" text-anchor="middle">9</text>
+  </g>
+  <g class="ar-edge" id="a14-e-10" data-edge="10" data-from="auditoria" data-to="issues" tabindex="0">
+    <title>10. Weekly audit → incidente-datos issues: new findings.</title>
+    <path class="ar-e ar-e-trigger" d="M1394 288 L1410 288 Q1416 288 1416 294 L1416 660 Q1416 666 1410 666 L1394 666" stroke-dasharray="2 3" marker-end="url(#a14-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="1416" cy="477" r="9"/>
+    <text class="ar-t" x="1416" y="480.8" font-size="10.5" text-anchor="middle">10</text>
+  </g>
+  <g class="ar-edge" id="a14-e-11" data-edge="11" data-from="persistente" data-to="issues" tabindex="0">
+    <title>11. What persists escalates → incidente-datos issues: escalates.</title>
+    <path class="ar-e ar-e-trigger" d="M1254 575.2 L1254 605.2" stroke-dasharray="2 3" marker-end="url(#a14-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="1254" cy="590.2" r="9"/>
+    <text class="ar-t" x="1254" y="594" font-size="10.5" text-anchor="middle">11</text>
+  </g>
+  
+  <!-- cajas -->
+  <g class="ar-node-g" id="a14-n-challenge" data-node="challenge">
+    <title>A check page is not data. reach.py and n8n/lib/classify.js recognise Imunify360, Cloudflare, Sucuri, Turnstile… with signatures kept in parity (reach-parity.json): an HTTP 200 with such a page is a failure, never evaded. Technology: reach.py, classify.js.</title>
+    <rect class="ar-node ar-g-pipeline" x="46" y="195" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="46" y="203" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="58" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(61 208)"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g>
+    <text class="ar-t" x="96" y="224.5" font-size="12.5">A check page is not data</text>
+    <text class="ar-s" x="58" y="256.4" font-size="11">reach.py and n8n/lib/classify.js recognise</text>
+    <text class="ar-s" x="58" y="271.6" font-size="11">Imunify360, Cloudflare, Sucuri, Turnstile…</text>
+    <text class="ar-s" x="58" y="286.8" font-size="11">with signatures kept in parity</text>
+    <text class="ar-s" x="58" y="302" font-size="11">(reach-parity.json): an HTTP 200 with such a</text>
+    <text class="ar-s" x="58" y="317.2" font-size="11">page is a failure, never evaded.</text>
+    <rect class="ar-chip" x="58" y="326.9" width="55.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="338.9" font-size="10">reach.py</text>
+    <rect class="ar-chip" x="118.7" y="326.9" width="60.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="124.7" y="338.9" font-size="10">classify.js</text>
+    <a class="ar-annex" href="a4-en.svg" data-annex="a4"><title>Annex A4: Download in GitHub Actions and per-source fallbacks</title><rect class="ar-tag" x="290.6" y="202" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="304.3" y="214.5" font-size="10.5" text-anchor="middle">A4</text></a>
+  </g>
+  <g class="ar-node-g" id="a14-n-huella" data-node="huella">
+    <title>Format fingerprint. Every parser returns a fingerprint (headers, columns, pattern): format-drift if it changed since the previous publication, FormatChanged and nothing published if it can no longer be read.</title>
+    <rect class="ar-node ar-g-pipeline" x="46" y="384.9" width="280" height="135.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="46" y="392.9" width="4" height="119.9" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="58" y="394.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(61 397.9)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g>
+    <text class="ar-t" x="96" y="414.4" font-size="12.5">Format fingerprint</text>
+    <text class="ar-s" x="58" y="446.3" font-size="11">Every parser returns a fingerprint (headers,</text>
+    <text class="ar-s" x="58" y="461.5" font-size="11">columns, pattern): format-drift if it changed</text>
+    <text class="ar-s" x="58" y="476.7" font-size="11">since the previous publication,</text>
+    <text class="ar-s" x="58" y="491.9" font-size="11">FormatChanged and nothing published if it</text>
+    <text class="ar-s" x="58" y="507.1" font-size="11">can no longer be read.</text>
+    <a class="ar-annex" href="a5-en.svg" data-annex="a5"><title>Annex A5: Daily update: official sources, series and signals</title><rect class="ar-tag" x="290.6" y="391.9" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="304.3" y="404.4" font-size="10.5" text-anchor="middle">A5</text></a>
+  </g>
+  <g class="ar-node-g" id="a14-n-rango" data-node="rango">
+    <title>Two-tier ranges. WMO-No. 488: only the physically impossible is dropped (ICEN and Niño 1+2 outside −8 to +12 °C); what lies beyond the record is published with value-beyond-record. Also step-beyond-record, zero-fill, a period 45 days ahead, a cut line and month 13. Technology: check_series.</title>
+    <rect class="ar-node ar-g-pipeline" x="46" y="550.8" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-pipeline" x="46" y="558.8" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="58" y="560.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(61 563.8)"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/></g>
+    <text class="ar-t" x="96" y="580.3" font-size="12.5">Two-tier ranges</text>
+    <text class="ar-s" x="58" y="612.2" font-size="11">WMO-No. 488: only the physically impossible</text>
+    <text class="ar-s" x="58" y="627.4" font-size="11">is dropped (ICEN and Niño 1+2 outside −8 to</text>
+    <text class="ar-s" x="58" y="642.6" font-size="11">+12 °C); what lies beyond the record is</text>
+    <text class="ar-s" x="58" y="657.8" font-size="11">published with value-beyond-record. Also</text>
+    <text class="ar-s" x="58" y="672.9" font-size="11">step-beyond-record, zero-fill, a period 45 days</text>
+    <text class="ar-s" x="58" y="688.1" font-size="11">ahead, a cut line and month 13.</text>
+    <rect class="ar-chip" x="58" y="697.9" width="75.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="709.9" font-size="10">check_series</text>
+  </g>
+  <g class="ar-node-g" id="a14-n-historia" data-node="historia">
+    <title>Against what was published. drift.compare: history-point-changed (an old value changing by more than 1.0), series-hole, recent-sign-flip (a value coming back as its mirror), history-rewritten and series-shrunk. Technology: drift.py.</title>
+    <rect class="ar-node ar-g-pipeline" x="402" y="195" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="203" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 208)"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 4v4.5H8M12 8v4.5l3 2"/></g>
+    <text class="ar-t" x="452" y="224.5" font-size="12.5">Against what was published</text>
+    <text class="ar-s" x="414" y="256.4" font-size="11">drift.compare: history-point-changed (an old</text>
+    <text class="ar-s" x="414" y="271.6" font-size="11">value changing by more than 1.0),</text>
+    <text class="ar-s" x="414" y="286.8" font-size="11">series-hole, recent-sign-flip (a value coming</text>
+    <text class="ar-s" x="414" y="302" font-size="11">back as its mirror), history-rewritten and</text>
+    <text class="ar-s" x="414" y="317.2" font-size="11">series-shrunk.</text>
+    <rect class="ar-chip" x="414" y="326.9" width="48.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="338.9" font-size="10">drift.py</text>
+  </g>
+  <g class="ar-node-g" id="a14-n-base" data-node="base">
+    <title>Declared base vs. data. Every fixed-base series must average zero on that base (base-mismatch). That is how CPC&#x27;s 850 hPa trade winds were found on 1981–2010 (and on CORe since 2026): they are brought to 1991–2020. Technology: base_offsets, rebase_anomalies.</title>
+    <rect class="ar-node ar-g-pipeline" x="402" y="384.9" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="392.9" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="394.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 397.9)"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></g>
+    <text class="ar-t" x="452" y="414.4" font-size="12.5">Declared base vs. data</text>
+    <text class="ar-s" x="414" y="446.3" font-size="11">Every fixed-base series must average zero on</text>
+    <text class="ar-s" x="414" y="461.5" font-size="11">that base (base-mismatch). That is how CPC&#x27;s</text>
+    <text class="ar-s" x="414" y="476.7" font-size="11">850 hPa trade winds were found on</text>
+    <text class="ar-s" x="414" y="491.9" font-size="11">1981–2010 (and on CORe since 2026): they</text>
+    <text class="ar-s" x="414" y="507.1" font-size="11">are brought to 1991–2020.</text>
+    <rect class="ar-chip" x="414" y="516.8" width="74.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="528.8" font-size="10">base_offsets</text>
+    <rect class="ar-chip" x="493.5" y="516.8" width="102.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="499.5" y="528.8" font-size="10">rebase_anomalies</text>
+  </g>
+  <g class="ar-node-g" id="a14-n-contraste" data-node="contraste">
+    <title>Cross-checks between sources. PSL Niño 3.4 against CPC (nino34-products-disagree), the ICEN against 3 months of Niño 1+2 OISST (icen-uncorroborated), IGP&#x27;s ICEN against ENFEN&#x27;s report, and the COEN PDF against SENAMHI&#x27;s layer. Each says which side is consistent and why. Technology: Builder.</title>
+    <rect class="ar-node ar-g-pipeline" x="402" y="574.8" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="582.8" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="584.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 587.8)"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M6 7.2v9.6M7.5 6.6C9 10 12 12 15.8 12"/></g>
+    <text class="ar-t" x="452" y="604.3" font-size="12.5">Cross-checks between sources</text>
+    <text class="ar-s" x="414" y="636.2" font-size="11">PSL Niño 3.4 against CPC</text>
+    <text class="ar-s" x="414" y="651.4" font-size="11">(nino34-products-disagree), the ICEN against</text>
+    <text class="ar-s" x="414" y="666.6" font-size="11">3 months of Niño 1+2 OISST</text>
+    <text class="ar-s" x="414" y="681.8" font-size="11">(icen-uncorroborated), IGP&#x27;s ICEN against</text>
+    <text class="ar-s" x="414" y="696.9" font-size="11">ENFEN&#x27;s report, and the COEN PDF against</text>
+    <text class="ar-s" x="414" y="712.1" font-size="11">SENAMHI&#x27;s layer. Each says which side is</text>
+    <text class="ar-s" x="414" y="727.3" font-size="11">consistent and why.</text>
+    <rect class="ar-chip" x="414" y="737.1" width="47.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="749.1" font-size="10">Builder</text>
+  </g>
+  <g class="ar-node-g" id="a14-n-sim" data-node="sim">
+    <title>Drift simulator. python -m tools.drift_sim mutates the archived responses (BOM, latin-1, gzip with no header, check page, reordered columns, another level vocabulary…): each source × mutation pair must end LOUD or BENIGN; SILENT-WRONG only with a reason in ALLOWLIST. Technology: test_drift_sim.py.</title>
+    <rect class="ar-node ar-g-operations" x="758" y="195" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-operations" x="758" y="203" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="770" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(773 208)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
+    <text class="ar-t" x="808" y="224.5" font-size="12.5">Drift simulator</text>
+    <text class="ar-s" x="770" y="256.4" font-size="11">python -m tools.drift_sim mutates the</text>
+    <text class="ar-s" x="770" y="271.6" font-size="11">archived responses (BOM, latin-1, gzip with</text>
+    <text class="ar-s" x="770" y="286.8" font-size="11">no header, check page, reordered columns,</text>
+    <text class="ar-s" x="770" y="302" font-size="11">another level vocabulary…): each source ×</text>
+    <text class="ar-s" x="770" y="317.2" font-size="11">mutation pair must end LOUD or BENIGN;</text>
+    <text class="ar-s" x="770" y="332.3" font-size="11">SILENT-WRONG only with a reason in</text>
+    <text class="ar-s" x="770" y="347.5" font-size="11">ALLOWLIST.</text>
+    <rect class="ar-chip" x="770" y="357.3" width="95.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="369.3" font-size="10">test_drift_sim.py</text>
+  </g>
+  <g class="ar-node-g" id="a14-n-estres" data-node="estres">
+    <title>Reader stress test. python -m tools.estres_lectura corrupts each text source&#x27;s real file in 15 seeded ways (an old value edited, a missing row, a year typo, month 13, a typographic minus, a truncated download…): no CRASH, SLOW (&gt; 5 s) or SILENT-WRONG. Technology: estres_lectura.py.</title>
+    <rect class="ar-node ar-g-operations" x="758" y="415.3" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-operations" x="758" y="423.3" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="770" y="425.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(773 428.3)"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12.5 15H17"/></g>
+    <text class="ar-t" x="808" y="444.8" font-size="12.5">Reader stress test</text>
+    <text class="ar-s" x="770" y="476.7" font-size="11">python -m tools.estres_lectura corrupts each</text>
+    <text class="ar-s" x="770" y="491.9" font-size="11">text source&#x27;s real file in 15 seeded ways (an</text>
+    <text class="ar-s" x="770" y="507.1" font-size="11">old value edited, a missing row, a year typo,</text>
+    <text class="ar-s" x="770" y="522.2" font-size="11">month 13, a typographic minus, a truncated</text>
+    <text class="ar-s" x="770" y="537.4" font-size="11">download…): no CRASH, SLOW (&gt; 5 s) or</text>
+    <text class="ar-s" x="770" y="552.6" font-size="11">SILENT-WRONG.</text>
+    <rect class="ar-chip" x="770" y="562.3" width="98.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="574.3" font-size="10">estres_lectura.py</text>
+  </g>
+  <g class="ar-node-g" id="a14-n-complejidad" data-node="complejidad">
+    <title>Complexity ceiling. v(G) ≤ 10 per function (NIST SP 500-235); the 734 that already exceeded it are in a baseline that can only go down. ci.yml lint job. Technology: tools.complexity, ESLint.</title>
+    <rect class="ar-node ar-g-operations" x="758" y="620.3" width="280" height="129.5" rx="8"/>
+    <rect class="ar-f-operations" x="758" y="628.3" width="4" height="113.5" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="770" y="630.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(773 633.3)"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/></g>
+    <text class="ar-t" x="808" y="649.8" font-size="12.5">Complexity ceiling</text>
+    <text class="ar-s" x="770" y="681.8" font-size="11">v(G) ≤ 10 per function (NIST SP 500-235); the</text>
+    <text class="ar-s" x="770" y="696.9" font-size="11">734 that already exceeded it are in a baseline</text>
+    <text class="ar-s" x="770" y="712.1" font-size="11">that can only go down. ci.yml lint job.</text>
+    <rect class="ar-chip" x="770" y="721.9" width="94.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="733.9" font-size="10">tools.complexity</text>
+    <rect class="ar-chip" x="869.5" y="721.9" width="43.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="875.5" y="733.9" font-size="10">ESLint</text>
+  </g>
+  <g class="ar-node-g" id="a14-n-auditoria" data-node="auditoria">
+    <title>Weekly audit. drift-audit.yml, Mondays 05:43 Lima: re-reads 8 days of raw copies from data-archive with today&#x27;s parsers and signatures and compares them pairwise, without asking the sources anything. What was reviewed is in drift_audit_known.json. Exit 0, 1 or 2 (could not audit). Technology: tools.drift_audit.</title>
+    <rect class="ar-node ar-g-operations" x="1114" y="195" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-operations" x="1114" y="203" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="1126" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(1129 208)"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></g>
+    <text class="ar-t" x="1164" y="224.5" font-size="12.5">Weekly audit</text>
+    <text class="ar-s" x="1126" y="256.4" font-size="11">drift-audit.yml, Mondays 05:43 Lima: re-reads</text>
+    <text class="ar-s" x="1126" y="271.6" font-size="11">8 days of raw copies from data-archive with</text>
+    <text class="ar-s" x="1126" y="286.8" font-size="11">today&#x27;s parsers and signatures and compares</text>
+    <text class="ar-s" x="1126" y="302" font-size="11">them pairwise, without asking the sources</text>
+    <text class="ar-s" x="1126" y="317.2" font-size="11">anything. What was reviewed is in</text>
+    <text class="ar-s" x="1126" y="332.3" font-size="11">drift_audit_known.json. Exit 0, 1 or 2 (could</text>
+    <text class="ar-s" x="1126" y="347.5" font-size="11">not audit).</text>
+    <rect class="ar-chip" x="1126" y="357.3" width="90.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="369.3" font-size="10">tools.drift_audit</text>
+    <a class="ar-annex" href="a8-en.svg" data-annex="a8"><title>Annex A8: Publication, deployment and archive</title><rect class="ar-tag" x="1358.6" y="202" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1372.3" y="214.5" font-size="10.5" text-anchor="middle">A8</text></a>
+  </g>
+  <g class="ar-node-g" id="a14-n-persistente" data-node="persistente">
+    <title>What persists escalates. persistent.py with the thresholds in enso/data/degradacion.json (measured from each source&#x27;s real gaps): a source or feed that stays down, copied or inactive becomes degraded-persistent. Technology: persistent.py.</title>
+    <rect class="ar-node ar-g-operations" x="1114" y="415.3" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-operations" x="1114" y="423.3" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="1126" y="425.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(1129 428.3)"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></g>
+    <text class="ar-t" x="1164" y="444.8" font-size="12.5">What persists escalates</text>
+    <text class="ar-s" x="1126" y="476.7" font-size="11">persistent.py with the thresholds in</text>
+    <text class="ar-s" x="1126" y="491.9" font-size="11">enso/data/degradacion.json (measured from</text>
+    <text class="ar-s" x="1126" y="507.1" font-size="11">each source&#x27;s real gaps): a source or feed</text>
+    <text class="ar-s" x="1126" y="522.2" font-size="11">that stays down, copied or inactive becomes</text>
+    <text class="ar-s" x="1126" y="537.4" font-size="11">degraded-persistent.</text>
+    <rect class="ar-chip" x="1126" y="547.2" width="77.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="559.2" font-size="10">persistent.py</text>
+  </g>
+  <g class="ar-node-g" id="a14-n-issues" data-node="issues">
+    <title>incidente-datos issues. Each run&#x27;s warnings go through sync_issues, one per fingerprint; the audit opens or comments «[datos] La auditoría semanal de deriva encontró algo».</title>
+    <rect class="ar-node ar-g-operations" x="1114" y="605.2" width="280" height="120.7" rx="8"/>
+    <rect class="ar-f-operations" x="1114" y="613.2" width="4" height="104.7" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="1126" y="615.2" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(1129 618.2)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+    <text class="ar-t" x="1164" y="634.7" font-size="12.5">incidente-datos issues</text>
+    <text class="ar-s" x="1126" y="666.6" font-size="11">Each run&#x27;s warnings go through sync_issues,</text>
+    <text class="ar-s" x="1126" y="681.8" font-size="11">one per fingerprint; the audit opens or</text>
+    <text class="ar-s" x="1126" y="696.9" font-size="11">comments «[datos] La auditoría semanal de</text>
+    <text class="ar-s" x="1126" y="712.1" font-size="11">deriva encontró algo».</text>
+    <a class="ar-annex" href="a10-en.svg" data-annex="a10"><title>Annex A10: Monitoring, alerts and maintenance</title><rect class="ar-tag" x="1351.3" y="612.2" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="624.7" font-size="10.5" text-anchor="middle">A10</text></a>
+  </g>
+  <g class="ar-node-g" id="a14-n-informe" data-node="informe">
+    <title>Report to the agencies. Errors that belong to the source (a report with a repeated number, a table with shifted months) go with screenshots to docs/informe-fuentes-2026-12.md, for ENFEN, IGP, NOAA and SENAMHI.</title>
+    <rect class="ar-node ar-g-people" x="1114" y="755.9" width="280" height="135.9" rx="8"/>
+    <rect class="ar-f-people" x="1114" y="763.9" width="4" height="119.9" rx="2"/>
+    <rect class="ar-tile ar-f-people" x="1126" y="765.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-people" transform="translate(1129 768.9)"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></g>
+    <text class="ar-t" x="1164" y="785.4" font-size="12.5">Report to the agencies</text>
+    <text class="ar-s" x="1126" y="817.3" font-size="11">Errors that belong to the source (a report with</text>
+    <text class="ar-s" x="1126" y="832.5" font-size="11">a repeated number, a table with shifted</text>
+    <text class="ar-s" x="1126" y="847.7" font-size="11">months) go with screenshots to</text>
+    <text class="ar-s" x="1126" y="862.8" font-size="11">docs/informe-fuentes-2026-12.md, for ENFEN,</text>
+    <text class="ar-s" x="1126" y="878" font-size="11">IGP, NOAA and SENAMHI.</text>
+  </g>
+  <line class="ar-rule" x1="20" y1="945.8" x2="1420" y2="945.8"/>
+  <text class="ar-h" x="20" y="975.8" font-size="15">Steps and connections: what travels along each line, when and why</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1003.8" r="9"/>
+  <text class="ar-t" x="30" y="1007.6" font-size="10.5" text-anchor="middle">1</text>
+  <text class="ar-t" x="50" y="1007.8" font-size="11.5">real response</text>
+  <text class="ar-m" x="50" y="1021.8" font-size="10.5">A check page is not data → Format fingerprint</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1044.8" r="9"/>
+  <text class="ar-t" x="30" y="1048.6" font-size="10.5" text-anchor="middle">2</text>
+  <text class="ar-t" x="50" y="1048.8" font-size="11.5">values read</text>
+  <text class="ar-m" x="50" y="1062.8" font-size="10.5">Format fingerprint → Two-tier ranges</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1085.8" r="9"/>
+  <text class="ar-t" x="30" y="1089.6" font-size="10.5" text-anchor="middle">3</text>
+  <text class="ar-t" x="50" y="1089.8" font-size="11.5">validated series</text>
+  <text class="ar-m" x="50" y="1103.8" font-size="10.5">Two-tier ranges → Against what was published</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1126.8" r="9"/>
+  <text class="ar-t" x="30" y="1130.6" font-size="10.5" text-anchor="middle">4</text>
+  <text class="ar-t" x="50" y="1130.8" font-size="11.5">new series</text>
+  <text class="ar-m" x="50" y="1144.8" font-size="10.5">Against what was published → Declared base vs. data</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1003.8" r="9"/>
+  <text class="ar-t" x="506" y="1007.6" font-size="10.5" text-anchor="middle">5</text>
+  <text class="ar-t" x="526" y="1007.8" font-size="11.5">the day&#x27;s series</text>
+  <text class="ar-m" x="526" y="1021.8" font-size="10.5">Declared base vs. data → Cross-checks between sources</text>
+  <circle class="ar-badge ar-e-trigger" cx="506" cy="1044.8" r="9"/>
+  <text class="ar-t" x="506" y="1048.6" font-size="10.5" text-anchor="middle">6</text>
+  <text class="ar-t" x="526" y="1048.8" font-size="11.5">the run&#x27;s warnings</text>
+  <text class="ar-m" x="526" y="1062.8" font-size="10.5">Cross-checks between sources → incidente-datos issues</text>
+  <text class="ar-s" x="526" y="1077.8" font-size="11">Through run-report.json and the incidents job, on main only.</text>
+  <circle class="ar-badge ar-e-human" cx="506" cy="1100.8" r="9"/>
+  <text class="ar-t" x="506" y="1104.6" font-size="10.5" text-anchor="middle">7</text>
+  <text class="ar-t" x="526" y="1104.8" font-size="11.5">source error</text>
+  <text class="ar-m" x="526" y="1118.8" font-size="10.5">Cross-checks between sources → Report to the agencies</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="1003.8" r="9"/>
+  <text class="ar-t" x="982" y="1007.6" font-size="10.5" text-anchor="middle">8</text>
+  <text class="ar-t" x="1002" y="1007.8" font-size="11.5">mutations</text>
+  <text class="ar-m" x="1002" y="1021.8" font-size="10.5">Drift simulator → Format fingerprint</text>
+  <text class="ar-s" x="1002" y="1036.8" font-size="11">Proves that each parser and each signature ends in a code, not in a wrong</text>
+  <text class="ar-s" x="1002" y="1051.8" font-size="11">value.</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="1074.8" r="9"/>
+  <text class="ar-t" x="982" y="1078.6" font-size="10.5" text-anchor="middle">9</text>
+  <text class="ar-t" x="1002" y="1078.8" font-size="11.5">corrupted variants</text>
+  <text class="ar-m" x="1002" y="1092.8" font-size="10.5">Reader stress test → Two-tier ranges</text>
+  <circle class="ar-badge ar-e-trigger" cx="982" cy="1115.8" r="9"/>
+  <text class="ar-t" x="982" y="1119.6" font-size="10.5" text-anchor="middle">10</text>
+  <text class="ar-t" x="1002" y="1119.8" font-size="11.5">new findings</text>
+  <text class="ar-m" x="1002" y="1133.8" font-size="10.5">Weekly audit → incidente-datos issues · Mondays 05:43 Lima</text>
+  <circle class="ar-badge ar-e-trigger" cx="982" cy="1156.8" r="9"/>
+  <text class="ar-t" x="982" y="1160.6" font-size="10.5" text-anchor="middle">11</text>
+  <text class="ar-t" x="1002" y="1160.8" font-size="11.5">escalates</text>
+  <text class="ar-m" x="1002" y="1174.8" font-size="10.5">What persists escalates → incidente-datos issues</text>
+  <line class="ar-rule" x1="20" y1="1209.8" x2="1420" y2="1209.8"/>
+  <text class="ar-h" x="20" y="1239.8" font-size="15">If something fails: what happens and which fallback takes over</text>
+  <g class="ar-warn" transform="translate(20 1256.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1271.8" font-size="11.5">The audit finds no copies for the week</text>
+  <text class="ar-s" x="50" y="1286.8" font-size="11">It exits 2 and the issue says it could not run: «could not check» is never</text>
+  <text class="ar-s" x="50" y="1301.8" font-size="11">reported as «nothing found».</text>
+  <g class="ar-warn" transform="translate(20 1313.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1328.8" font-size="11.5">An already reviewed finding shows up again</text>
+  <text class="ar-s" x="50" y="1343.8" font-size="11">It is in drift_audit_known.json with its note and opens nothing.</text>
+  <g class="ar-warn" transform="translate(496 1256.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1271.8" font-size="11.5">The simulator or the stress test finds a SILENT-WRONG</text>
+  <text class="ar-s" x="526" y="1286.8" font-size="11">The test fails and the change is not merged until the case ends in a code.</text>
+  <g class="ar-warn" transform="translate(496 1298.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1313.8" font-size="11.5">A value goes past the historical record</text>
+  <text class="ar-s" x="526" y="1328.8" font-size="11">It is published flagged (value-beyond-record) and checked against another</text>
+  <text class="ar-s" x="526" y="1343.8" font-size="11">source; only the physically impossible is dropped.</text>
+  <g class="ar-warn" transform="translate(972 1256.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1271.8" font-size="11.5">Two sources disagree on the same value</text>
+  <text class="ar-s" x="1002" y="1286.8" font-size="11">The official source&#x27;s value is published and the incident says which one is</text>
+  <text class="ar-s" x="1002" y="1301.8" font-size="11">consistent with a third product and why.</text>
+</svg>
