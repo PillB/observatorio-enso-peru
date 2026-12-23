@@ -38,35 +38,51 @@ URL_RE = re.compile(r'https?://[A-Za-z0-9.\-]+(?::\d+)?(?:/[^"\'`\s<>\\)]*)?')
 PATH_RE = re.compile(r'["\'`](/(?:api|rest|services|ws|v\d)[A-Za-z0-9_/\-.{}$?=&]*)["\'`]')
 
 
-def main():
-    out = {"pages": {}, "js": {}, "urls": [], "paths": [], "probes": {}}
-    todo, seen = [], set()
+SKIP_RE = re.compile(r"w3\.org|angular\.io|angular\.dev|github\.com|googleapis|gstatic|mozilla|schema\.org")
+KEY_RE = re.compile(r'(?:apiUrl|baseUrl|urlApi|API_URL|apiBase|endpoint)\s*[:=]\s*["\'`]([^"\'`]+)')
+CAND_RE = re.compile(r"api|aviso|rest|servic|json|ws", re.I)
+
+
+def read_pages(out):
+    todo = []
     for p in PAGES:
         st, ct, body = get(p)
         html = body.decode("utf-8", "replace")
         out["pages"][p] = {"status": st, "type": ct, "bytes": len(body), "ng": re.findall(r'ng-version="([^"]+)"', html)}
         todo += sorted(scripts(p, html))
+    return todo
+
+
+def scan_js(out, url, js):
+    out["urls"] += [m for m in URL_RE.findall(js) if not SKIP_RE.search(m)] + KEY_RE.findall(js)
+    out["paths"] += PATH_RE.findall(js)
+
+
+def read_js(out, todo):
+    seen = set()
     while todo and len(seen) < 80:
         u = todo.pop(0)
         if u in seen:
             continue
         seen.add(u)
-        st, ct, body = get(u)
+        st, _, body = get(u)
         js = body.decode("utf-8", "replace")
         out["js"][u] = {"status": st, "bytes": len(body)}
         todo += sorted(chunks(u, js) - seen)
-        for m in URL_RE.findall(js):
-            if not re.search(r"w3\.org|angular\.io|angular\.dev|github\.com|googleapis|gstatic|mozilla|schema\.org", m):
-                out["urls"].append(m)
-        out["paths"] += PATH_RE.findall(js)
-        for k in re.findall(r'(?:apiUrl|baseUrl|urlApi|API_URL|apiBase|endpoint)\s*[:=]\s*["\'`]([^"\'`]+)', js):
-            out["urls"].append(k)
-    out["urls"] = sorted(set(out["urls"]))
-    out["paths"] = sorted(set(out["paths"]))
-    cand = [u for u in out["urls"] if re.search(r"api|aviso|rest|servic|json|ws", u, re.I) and "{" not in u][:40]
-    for u in cand:
+        scan_js(out, u, js)
+
+
+def probe(out):
+    for u in [u for u in out["urls"] if CAND_RE.search(u) and "{" not in u][:40]:
         st, ct, body = get(u, 300_000)
         out["probes"][u] = {"status": st, "type": ct, "bytes": len(body), "head": body[:400].decode("utf-8", "replace")}
+
+
+def main():
+    out = {"pages": {}, "js": {}, "urls": [], "paths": [], "probes": {}}
+    read_js(out, read_pages(out))
+    out["urls"], out["paths"] = sorted(set(out["urls"])), sorted(set(out["paths"]))
+    probe(out)
     dest = Path.home() / "Desktop" / "senamhi-api.json"
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(f"Páginas: {[(p, v['status'], v['bytes']) for p, v in out['pages'].items()]}")
