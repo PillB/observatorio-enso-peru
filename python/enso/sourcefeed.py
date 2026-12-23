@@ -426,7 +426,10 @@ def levels_table(relay, log=None, now: Optional[datetime] = None, get=None):
     es vieja: sin ella esos avisos quedan «sin nivel» y nadie lo notaría."""
     from .senamhi_api import from_relay
 
-    api = api_table(log, now, get) or from_relay(relay)[0]
+    api = api_table(log, now, get)
+    if api is None:  # una respuesta en vivo sin avisos vale: es la verdad de hoy, no se cambia por una copia
+        api = from_relay(relay)[0]
+        _warn_stale(api, relay, log, now)
     if api is not None:
         _partial_table(api, log)
         return api
@@ -451,13 +454,23 @@ def _relay_table(relay, log, now: Optional[datetime]):
                 "tampoco se lee, la publicación anota idesep-unread.")
     if fresh:
         _partial_table(table, log)
-    age = table.age_hours(now) if table is not None else None
-    if age is not None and age > STALE_HOURS and fresh:
+    _warn_stale(table, relay, log, now)
+    return table
+
+
+def _warn_stale(table, relay, log, now: Optional[datetime]) -> None:
+    """La copia del Perú de la tabla (de la página o del servicio de la aplicación) es de más de 36 h aunque la copia
+    del Perú en conjunto sea de esta noche: el recolector conserva 72 h lo último bueno (``senamhi-avisos-stale``)."""
+    from .senamhi_avisos import STALE_HOURS
+
+    if log is None or relay is None or table is None or getattr(relay, "age_hours", 0) > STALE_HOURS:
+        return
+    age = table.age_hours(now)
+    if age is not None and age > STALE_HOURS:
         log.add("warning", "senamhi-avisos", "fetch", "senamhi-avisos-stale",
                 f"La tabla de avisos del SENAMHI que da el nivel a los avisos es del {table.copy_at} (hace {age:.0f} h): "
                 "esta noche el equipo del Perú no la pudo bajar y se usa la copia anterior. Los avisos emitidos "
                 "después quedan sin nivel y una cancelación posterior no se ve.")
-    return table
 
 
 def _partial_table(table, log) -> None:

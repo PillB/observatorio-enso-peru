@@ -124,3 +124,26 @@ def test_a_peru_copy_without_the_api_envelope_falls_back_to_the_page(monkeypatch
     relay = _Relay({u: _Copy(b'{"message":"Unauthorized"}') for u in A.RELAY_URLS})
     table, why = A.from_relay(relay)
     assert table is None and "sin el sobre de la API" in why
+
+
+def test_a_live_answer_with_no_warnings_is_kept_over_an_older_peru_copy(monkeypatch):
+    """Hoy no hay avisos vigentes: eso es lo que vale, no los cuatro de la copia del Perú de anoche."""
+    empty = {"status": True, "message": "OK", "data": []}
+    relay = _Relay({A.RELAY_URLS[0]: _Copy(json.dumps(GUIDE["ww-active"]).encode()),
+                    A.RELAY_URLS[1]: _Copy(json.dumps(GUIDE["ww-issued"]).encode())})
+    monkeypatch.setenv(A.ENV, "k")
+    get, _ = _api({p: empty for p in A.PATHS})
+    table = sourcefeed.levels_table(relay, obs.EventLog(), NOW, get)
+    assert table is not None and len(table) == 0 and A.origin(table)[1] == "direct"
+
+
+def test_an_old_peru_copy_of_the_apps_service_is_flagged_stale(monkeypatch):
+    """El recolector conserva 72 h lo último bueno: una copia de hace 48 h, en una copia del Perú de esta noche."""
+    monkeypatch.delenv(A.ENV, raising=False)
+    old = "2026-12-21T02:10:00+00:00"
+    relay = _Relay({A.RELAY_URLS[0]: _Copy(json.dumps(GUIDE["ww-active"]).encode(), old),
+                    A.RELAY_URLS[1]: _Copy(json.dumps(GUIDE["ww-issued"]).encode(), old)})
+    relay.age_hours = 2
+    log = obs.EventLog()
+    assert len(sourcefeed.levels_table(relay, log, datetime(2026, 12, 23, 3, tzinfo=timezone.utc))) == 4
+    assert "senamhi-avisos-stale" in {e.code for e in log.events}
