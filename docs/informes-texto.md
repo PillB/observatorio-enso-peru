@@ -9,7 +9,7 @@ muestra cada vista.
 | Informe | Formato | ¿Se usa? | Qué se extrae |
 | --- | --- | --- | --- |
 | Comunicado oficial del ENFEN | PDF (texto) | Sí | Estado, número, fecha de emisión, próximo comunicado y la **perspectiva** por región (magnitud esperada y hasta cuándo). Las probabilidades del comunicado son imágenes: se toman del informe técnico. |
-| Informe técnico del ENFEN | PDF de 10–17 MB (texto) | Sí | **ICEN temporal** (estimado del ENFEN antes del ICEN oficial del IGP) y **probabilidades mensuales** por región (Niño 1+2 y Niño 3.4). |
+| Informe técnico del ENFEN | PDF de 10–17 MB (texto) | Sí | **ICEN temporal** (estimado del ENFEN antes del ICEN oficial del IGP), el **último ICEN oficial** de su tabla (se publica aparte, con su cita, mientras el archivo del IGP no trae ese mes: `icen-from-informe`) y **probabilidades mensuales** por región (Niño 1+2 y Niño 3.4). |
 | ICEN del IGP | `ICEN.txt` | Sí, ya estructurado | Serie mensual oficial. |
 | Avisos del SENAMHI | Telegram, capas WFS del GeoServer del SENAMHI (IDESEP) y, de respaldo, ArcGIS de GEOSINPAD | Sí, ya estructurado | Se leen como alertas con su vigencia; el nivel y las zonas por día de los avisos meteorológicos salen de la capa `g_aviso:view_aviso` ([niveles-de-aviso](niveles-de-aviso.md)). |
 | COEN / INDECI | RSS | Sí, ya estructurado | Alertas y reportes. |
