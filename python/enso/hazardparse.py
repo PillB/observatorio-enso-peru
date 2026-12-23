@@ -1222,11 +1222,24 @@ def parse_firms(body: bytes, base_url: str = "") -> Parsed:
 # rótulo pasa al resumen. Las emergencias que no son peligros naturales (incendios
 # urbanos, accidentes, derrames) no son del alcance del observatorio.
 
+# Desde diciembre de 2026 el titular es el nombre del archivo que el COEN sube: «REPORTE COMPLEMENTARIO N.º 17665 –
+# 20DIC2026 – GRANIZADA EN EL DISTRITO DE TUMAY HUARACA – APURÍMAC (2).pdf». La fecha va compacta (20DIC2026), sin
+# «COEN-INDECI» ni la hora, y al final queda el contador de copias del gestor de archivos («(2)») con la extensión, o
+# solo un punto («LIMA (1).»): no es el número de actualización del reporte. Sin leer esa forma, el titular salía tal
+# cual y un incendio urbano (que no es un peligro natural) llegaba al mapa de alertas.
 _COEN_TITLE_RE = re.compile(
     r"^(?P<tipo>REPORTE\s+(?:COMPLEMENTARIO|PRELIMINAR)|INFORME\s+DE\s+EMERGENCIA)\s*N\.?\s*[°º]?\s*(?P<num>\d+)"
-    r"(?:-\d{4}-INDECI/COEN)?\s*[–-]?\s*(?P<fecha>\d{1,2}/\d{1,2}/\d{4})?\s*/?\s*COEN\s*[–-]?\s*INDECI\s*/?\s*"
-    r"(?:(?P<hora>\d{1,2}:\d{2})\s*HORAS)?\s*(?:\((?:Reporte|Informe)\s*N\.?\s*[°º]?\s*(?P<seq>\d+)\))?\s*(?P<evento>.+)$",
+    r"(?:-\d{4}-INDECI/COEN)?\s*[–-]?\s*"
+    r"(?:(?P<compacta>\d{1,2}[A-ZÁÉÍÓÚ]{3,4}\d{4})\s*[–-]\s*|"
+    r"(?P<fecha>\d{1,2}/\d{1,2}/\d{4})?\s*/?\s*COEN\s*[–-]?\s*INDECI\s*/?\s*"
+    r"(?:(?P<hora>\d{1,2}:\d{2})\s*HORAS)?\s*(?:\((?:Reporte|Informe)\s*N\.?\s*[°º]?\s*(?P<seq>\d+)\))?\s*)"
+    r"(?P<evento>.+)$",
     re.I | re.S)
+#: El contador de copias y la extensión del archivo al final del titular («… – APURÍMAC (2).pdf», «… – LIMA (1).»).
+_COEN_FILE_TAIL_RE = re.compile(r"(?:\s*\(\d{1,2}\))?\s*(?:\.pdf|\.)\s*$|\s*\(\d{1,2}\)\s*$", re.I)
+_COEN_COMPACT_RE = re.compile(r"^(?P<d>\d{1,2})(?P<m>[A-ZÁÉÍÓÚ]{3,4})(?P<y>\d{4})$", re.I)
+#: Un titular que empieza así es un reporte de emergencia: si no se lee, se avisa (``Parsed.unread``).
+_COEN_REPORT_START_RE = re.compile(r"^(?:REPORTE|INFORME\s+DE\s+EMERGENCIA)\b", re.I)
 _COEN_WHERE_RE = re.compile(r"^(?P<que>.+?)\s+EN\s+(?P<donde>(?:EL|LOS)\s+DISTRITOS?\s+DE\s+.+|LA\s+PROVINCIA\s+DE\s+.+|"
                             r"LAS\s+PROVINCIAS\s+DE\s+.+|LA\s+REGI[ÓO]N\s+.+|EL\s+DEPARTAMENTO\s+DE\s+.+)$", re.I | re.S)
 _COEN_BULLETIN_RE = re.compile(r"^BOLET[ÍI]N\s+INFORMATIVO\s+DE\s+AVISO\s+(?P<kind>METEOROL[ÓO]GICO|HIDROL[ÓO]GICO)\s*"
@@ -1247,6 +1260,24 @@ COEN_HUMAN_RE = re.compile(r"^(?:INCENDIO\s+(?:URBANO|INDUSTRIAL|VEHICULAR|EN\s+
                            r"CONTAMINACI[ÓO]N|INTOXICACI[ÓO]N|COLAPSO\s+DE\s+(?:ESTRUCTURA|EDIFICACI[ÓO]N)|"
                            r"MATERIALES\s+PELIGROSOS|CONFLICTO|INCENDIO\s+EN\s+(?:MERCADO|ESTABLECIMIENTO))", re.I)
 _LOWER = {"de", "del", "la", "las", "los", "y", "e", "el", "en"}
+
+
+def _coen_compact_date(s: str) -> Optional[str]:
+    """«20DIC2026» → «20/12/2026» (meses en español, también «SET» y «SEPT»); None si el mes no es uno conocido: una
+    fecha que no se entiende no se adivina."""
+    from .feedparse import _ES_MONTHS, _MONTH_NUM
+
+    m = _COEN_COMPACT_RE.match(s or "")
+    month = m and _ES_MONTHS.get(unicodedata.normalize("NFC", m.group("m")).lower())
+    if not month:
+        return None
+    return f"{int(m.group('d')):02d}/{_MONTH_NUM[month]:02d}/{m.group('y')}"
+
+
+def _coen_human(title: str) -> bool:
+    """Un titular de reporte (leído o no) que nombra un peligro inducido por la acción humana en alguno de sus tramos
+    («… – INCENDIO URBANO EN EL DISTRITO DE VENTANILLA – LIMA»)."""
+    return any(COEN_HUMAN_RE.match(part.strip()) for part in re.split(r"\s[–-]\s|/", title))
 
 
 def _cap(s: str) -> str:
@@ -1275,11 +1306,30 @@ def _coen_place(donde: str) -> str:
     return f"{lvl} {names}" + (f" ({dep})" if dep else "")
 
 
+def _coen_report(e: dict, m: re.Match, summary: str) -> Optional[dict]:
+    """La entrada de un reporte de emergencia con su titular reescrito («Granizada en el distrito de Tumay Huaraca
+    (Apurímac)») y el rótulo en el resumen; None si es un peligro inducido por el hombre (no es del alcance)."""
+    evento = re.sub(r"\s+", " ", m.group("evento")).strip()
+    if COEN_HUMAN_RE.match(evento):
+        return None
+    w = _COEN_WHERE_RE.match(evento)
+    new = f"{_cap(w.group('que'))} en {_coen_place(w.group('donde'))}" if w else _cap(evento)
+    fecha = m.group("fecha") or (_coen_compact_date(m.group("compacta")) if m.group("compacta") else None)
+    label = f"{_cap(m.group('tipo'))} N° {m.group('num')} del COEN-INDECI"
+    label += f", {fecha}" if fecha else ""
+    label += f" {m.group('hora')} h" if m.group("hora") else ""
+    label += f" (actualización N° {m.group('seq')})" if m.group("seq") else ""
+    f = _COEN_FACTS_RE.match(re.sub(r"\s+", " ", summary))
+    facts = f"Ocurrió el {f.group('d')} a las {f.group('h')}. {f.group('txt')}" if f else summary
+    return dict(e, title=clean_text(new, 300), summary=clean_text(f"{label}. {facts}", 600),
+                categories=[_cap(w.group("que") if w else evento)])
+
+
 def parse_coen(body: bytes, base_url: str) -> Parsed:
     from .feedparse import parse as parse_feed
 
     p = parse_feed(body, base_url=base_url, default_tz=LIMA)
-    items, human, drills, other = [], 0, 0, 0
+    items, human, drills, other, unread = [], 0, 0, 0, []
     for e in p.items:
         title = re.sub(r"\s+", " ", e["title"]).strip()
         summary = e["summary"]
@@ -1311,6 +1361,8 @@ def parse_coen(body: bytes, base_url: str) -> Parsed:
                      categories=cats)
             items.append(e)
             continue
+        if _COEN_REPORT_START_RE.match(title):
+            title = _COEN_FILE_TAIL_RE.sub("", title)
         m = _COEN_TITLE_RE.match(title)
         if b:  # avisos del SENAMHI que el COEN difunde
             kind = "meteorológico" if b.group("kind").upper().startswith("METEOROL") else "hidrológico"
@@ -1324,23 +1376,21 @@ def parse_coen(body: bytes, base_url: str) -> Parsed:
                                          if what else f"{summary} ")
                                         + f"Difundido por el COEN del INDECI en su {title.split(' N')[0].lower()}.", 600),
                      categories=["aviso " + kind])
-        elif m:
-            evento = re.sub(r"\s+", " ", m.group("evento")).strip()
-            if COEN_HUMAN_RE.match(evento):
+        elif m and (m.group("compacta") is None or _coen_compact_date(m.group("compacta"))):
+            e = _coen_report(e, m, summary)
+            if e is None:
                 human += 1
                 continue
-            w = _COEN_WHERE_RE.match(evento)
-            new = f"{_cap(w.group('que'))} en {_coen_place(w.group('donde'))}" if w else _cap(evento)
-            label = f"{_cap(m.group('tipo'))} N° {m.group('num')} del COEN-INDECI"
-            label += f", {m.group('fecha')}" if m.group("fecha") else ""
-            label += f" {m.group('hora')} h" if m.group("hora") else ""
-            label += f" (actualización N° {m.group('seq')})" if m.group("seq") else ""
-            f = _COEN_FACTS_RE.match(re.sub(r"\s+", " ", summary))
-            facts = f"Ocurrió el {f.group('d')} a las {f.group('h')}. {f.group('txt')}" if f else summary
-            e = dict(e, title=clean_text(new, 300), summary=clean_text(f"{label}. {facts}", 600),
-                     categories=[_cap(w.group("que") if w else evento)])
+        elif _COEN_REPORT_START_RE.match(title):
+            # Un reporte con un titular de otra forma: no se sabe qué peligro es ni dónde. Se publica con el titular
+            # limpio (salvo que nombre un peligro inducido por el hombre) y se avisa (``feed-titles-unread``).
+            if _coen_human(title):
+                human += 1
+                continue
+            unread.append(title[:160])
+            e = dict(e, title=clean_text(_cap(title), 300))
         items.append(e)
-    out = _finish(Parsed(p.format, items, list(p.repairs)))
+    out = _finish(Parsed(p.format, items, list(p.repairs), unread=unread))
     if human:
         out.repairs.append(f"{human} reportes de emergencias no naturales omitidos (incendios urbanos, accidentes…)")
     if drills:

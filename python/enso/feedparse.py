@@ -45,6 +45,9 @@ class Parsed:
     repairs: list[str] = field(default_factory=list)
     title: str = ""
     link: str = ""
+    #: Entradas que el lector reconoce por su forma (un reporte del COEN) pero no pudo leer: se publican con el
+    #: titular limpio y el estado del feed lo dice (``unreadTitles``, incidencia ``feed-titles-unread``).
+    unread: list[str] = field(default_factory=list)
 
 
 #: Coletillas que WordPress y otros gestores agregan al final del resumen.

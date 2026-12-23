@@ -304,6 +304,13 @@ def _parse_enfen(resp) -> Parsed:
     return Parsed({"listing": lst.data[:6]}, lst.fingerprint)
 
 
+#: Documentación de los archivos de PSL: la lista de índices climáticos, cuya fila de cada región enlaza el mismo
+#: archivo que se lee (``nina1.anom.data``) y dice de dónde sale. Antes eran las páginas de series de tiempo
+#: ``/data/timeseries/month/DS/NINO12/`` y ``…/NINO34/``, que responden HTTP 200 con «Page Not Found» (el identificador
+#: distingue mayúsculas: ``Nino12``; y esas páginas, ``Nino12_CPC``, describen otro producto, con base 1981–2010).
+#: ``tools.check_links`` lo comprueba cada semana.
+PSL_DOCS = "https://psl.noaa.gov/data/climateindices/list/"
+
 SOURCES: list[Source] = [
     Source("cpc-wksst", "NOAA / CPC", "Índices semanales de TSM en regiones Niño (OISST v2.1, base 1991–2020)",
            ["https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for"], _txt(cpc.parse_weekly),
@@ -315,11 +322,11 @@ SOURCES: list[Source] = [
     Source("psl-ersst6-nino12", "NOAA / PSL", "Anomalía mensual de TSM Niño 1+2 (ERSSTv6)",
            ["https://psl.noaa.gov/data/correlation/nina1.anom.data"],
            _txt(lambda t: cpc.parse_psl_matrix(t, name="ersst6-nino12")), 31, 50, "index", "psl-nina1.anom.data",
-           docs="https://psl.noaa.gov/data/timeseries/month/DS/NINO12/"),
+           docs=PSL_DOCS + "#Nina12"),
     Source("psl-ersst6-nino34", "NOAA / PSL", "Anomalía mensual de TSM Niño 3.4 (ERSSTv6)",
            ["https://psl.noaa.gov/data/correlation/nina34.anom.data"],
            _txt(lambda t: cpc.parse_psl_matrix(t, name="ersst6-nino34")), 31, 50, "index", "psl-nina34.anom.data",
-           docs="https://psl.noaa.gov/data/timeseries/month/DS/NINO34/"),
+           docs=PSL_DOCS + "#Nina34"),
     Source("cpc-nino34-detrend", "NOAA / CPC", "Anomalía mensual de TSM Niño 3.4 (ERSSTv6, climatología del ONI)",
            ["https://www.cpc.ncep.noaa.gov/data/indices/detrend.nino34.ascii.txt"],
            _txt(lambda t: cpc.parse_monthly_anom(t, name="nino34-detrend")), 31, 50, "index", "cpc-detrend-nino34.txt",
@@ -931,25 +938,11 @@ def enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: Pre
     gob_problems: list = []
     try:
         _enfen_latest(acq, fetcher, fixtures, previous, log, today, needs, repo_problems, gob_problems)
+        if isinstance(acq.data, dict) and acq.data.get("latest"):
+            acq.data["latest"] = _reread_communique(acq.data["latest"], previous, fetcher, log)
     finally:
         imarpe_repo.log_problems(log, repo_problems, "los comunicados del ENFEN")
         gobpe_enfen.log_problems(log, gob_problems, "los comunicados del ENFEN")
-
-
-def _same_reader(latest: Optional[dict]) -> Optional[dict]:
-    """El comunicado de la publicación anterior si se leyó con la lectura actual (``peru.COMMUNIQUE_READER``); si no,
-    None: se vuelve a leer su PDF."""
-    return latest if latest and latest.get("reader") == peru.COMMUNIQUE_READER else None
-
-
-def _keep_previous(data: dict, prev_latest: Optional[dict], stored: Optional[dict]) -> None:
-    """El comunicado más reciente (año y número) entre lo leído hoy, el candidato ya leído y el de la publicación
-    anterior. Si el de la publicación anterior se iba a releer y no se pudo, se conserva: ni el N° 13 de WordPress ni
-    un comunicado anterior leído en su lugar lo reemplazan (eso retrocedería el estado oficial). A igual número, la
-    lectura de hoy."""
-    read = [c for c in (data.get("latest"), prev_latest, stored) if c]
-    if read:
-        data["latest"] = max(read, key=lambda c: (c["year"], c["number"]))
 
 
 def _enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: PreviousPublication,
@@ -977,9 +970,7 @@ def _enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: Pr
     data = acq.data if isinstance(acq.data, dict) else {}
     listing = list(data.get("listing") or [])
     prev_src = previous.get("sources/enfen-comunicados.json") or {}
-    stored = (prev_src.get("data") or {}).get("latest")
-    # Solo se reutiliza sin releer un comunicado leído con la lectura de hoy; el anterior queda de respaldo.
-    prev_latest = _same_reader(stored)
+    prev_latest = (prev_src.get("data") or {}).get("latest")
     # Comunicado leído de la entrada de WordPress: es un candidato, no el último. Desde el N° 14-2026 el ENFEN
     # publica los comunicados solo como PDF en el listado del portal y la API se quedó en el N° 13 (julio), así
     # que se compara con el listado del portal y con la publicación anterior antes de darlo por vigente.
@@ -1000,7 +991,7 @@ def _enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: Pr
         except Exception as exc:  # noqa: BLE001 — una ruta más nunca detiene la corrida
             repo_problems.append(f"{type(exc).__name__}")
     known = [(i["year"], i["number"]) for i in listing if i.get("kind", "oficial") == "oficial"]
-    for c in (stored, candidate):
+    for c in (prev_latest, candidate):
         if c:
             known.append((c["year"], c["number"]))
     if not known and fixtures is None:
@@ -1075,20 +1066,7 @@ def _enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: Pr
                 raise FormatChanged(f"el PDF es el comunicado {got_id[1]:02d}-{got_id[0]}, no el {item['id']} "
                                     f"(canal {resp.channel})")
             acq.documents.append(resp.body)  # solo el comunicado validado se archiva
-            # Perspectiva (magnitud esperada por región, con su oración) y enlace al informe técnico.
-            c.data["outlook"] = reports.communique_outlook(text, c.data.get("status"))
-            unread = reports.outlook_unread(text, c.data["outlook"])
-            if unread:
-                # El comunicado trae una perspectiva con magnitud que no se pudo leer (toda o una región): queda
-                # marcado (la incidencia la anota Builder.official en cada corrida) y, si hay modelo de lenguaje
-                # configurado, una propuesta para revisión (nunca se publica sola).
-                c.data["outlookUnread"] = unread
-                proposal = reports.llm_extract(getattr(fetcher, "client", None), "enfen-perspectiva", text,
-                                               url=_clean_wpdm(item["url"]), published=c.data.get("issued"))
-                if proposal:
-                    c.data["outlookReview"] = proposal
-                reports.llm_unavailable(log, proposal)
-            c.data["informe_url"] = reports.informe_link(text)
+            _communique_extras(c, text, _clean_wpdm(item["url"]), fetcher, log)
         except FetchError as exc:
             failures.append(f"{item['id']}: {exc}")
             _need_communique(need, item, manual.reason_from(exc.attempts, "Ninguna ruta automática dio el PDF."))
@@ -1103,10 +1081,6 @@ def _enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: Pr
             _need_communique(need, item, "La descarga automática no dio un PDF legible del comunicado.",
                              f"{type(exc).__name__}: {exc}" if resp is not None and resp.channel == "relay-manual" else None)
             continue
-        # Las advertencias del comunicado se guardan con él y Builder.official las anota en cada corrida
-        # mientras siga vigente: si no, el issue se cerraría solo en la corrida siguiente.
-        if c.warnings:
-            c.data["warnings"] = list(c.warnings)
         if getattr(resp, "page", None) and "repositorio.imarpe.gob.pe" in resp.url:
             c.data["repositoryUrl"] = resp.page  # la dirección oficial que sí sirvió el PDF
         c.data["channel"] = resp.channel
@@ -1123,11 +1097,86 @@ def _enfen_latest(acq: Acquired, fetcher, fixtures: Optional[Path], previous: Pr
     if failures:
         log.add("error", "enfen-comunicados", "fetch", "communique-unread",
                 "No se pudo leer el PDF del comunicado " + "; ".join(failures)[:1500])
-    _keep_previous(data, prev_latest, stored)
+    if not data.get("latest") and prev_latest:
+        data["latest"] = prev_latest
     data["listing"] = listing[:6]
     acq.data = data
     if not acq.ok and data.get("latest"):
         acq.ok = True
+
+
+def _communique_extras(c, text: str, url: str, fetcher, log: EventLog) -> None:
+    """Lo que se lee del comunicado además de sus campos (``c.data``): la perspectiva (magnitud esperada por región,
+    con su oración), si quedó algo sin leer, el enlace al informe técnico, las advertencias del lector y la huella del
+    lector (``reports.reader_version``)."""
+    c.data["outlook"] = reports.communique_outlook(text, c.data.get("status"))
+    unread = reports.outlook_unread(text, c.data["outlook"])
+    if unread:
+        # El comunicado trae una perspectiva con magnitud que no se pudo leer (toda o una región): queda marcado (la
+        # incidencia la anota Builder.official en cada corrida) y, si hay modelo de lenguaje configurado, una
+        # propuesta para revisión (nunca se publica sola).
+        c.data["outlookUnread"] = unread
+        proposal = reports.llm_extract(getattr(fetcher, "client", None), "enfen-perspectiva", text, url=url,
+                                       published=c.data.get("issued"))
+        if proposal:
+            c.data["outlookReview"] = proposal
+        reports.llm_unavailable(log, proposal)
+    c.data["informe_url"] = reports.informe_link(text)
+    # Las advertencias del comunicado se guardan con él y Builder.official las anota en cada corrida mientras siga
+    # vigente: si no, el issue se cerraría solo en la corrida siguiente.
+    if c.warnings:
+        c.data["warnings"] = list(c.warnings)
+    c.data["reader"] = reports.reader_version()
+
+
+#: Lo que una relectura conserva de la lectura anterior: de dónde y cuándo llegó el PDF, no lo que dice.
+_KEPT_ON_REREAD = ("source", "channel", "archived_at", "archive", "repositoryUrl")
+
+
+def _archived_pdf(previous: Optional[PreviousPublication], rel: str) -> bytes:
+    """La copia archivada ``rel`` de la publicación anterior, si es un PDF; si no, ``FormatChanged``."""
+    body = previous.get_bytes(rel) if previous is not None else None
+    if not body or body[:5] != b"%PDF-":
+        raise FormatChanged(f"la copia archivada {rel} no se pudo leer o no es un PDF")
+    return body
+
+
+def _read_archived_communique(latest: dict, previous: Optional[PreviousPublication], fetcher, log: EventLog) -> dict:
+    """Lo que dice la copia archivada del comunicado ``latest``, leída con el lector de hoy; ``FormatChanged`` si es
+    otro comunicado."""
+    rel = latest["archive"]
+    text = peru.pdf_text(_archived_pdf(previous, rel))
+    c = peru.parse_enfen_communique(text, source=latest.get("source") or "")
+    if (c.data.get("year"), c.data.get("number")) != (latest.get("year"), latest.get("number")):
+        raise FormatChanged(f"la copia archivada {rel} es el comunicado {c.data.get('number')}-{c.data.get('year')}")
+    _communique_extras(c, text, latest.get("source") or "", fetcher, log)
+    return {**c.data, **{k: latest[k] for k in _KEPT_ON_REREAD if k in latest}}
+
+
+def _reread_communique(latest: Optional[dict], previous: Optional[PreviousPublication], fetcher,
+                       log: EventLog) -> Optional[dict]:
+    """El comunicado vigente leído con el lector de hoy, desde su copia archivada, si la lectura publicada es de otro
+    lector (``reader`` distinto de ``reports.reader_version()``, o sin él). Un comunicado ya leído no se vuelve a
+    bajar: sin esto, una mejora del lector no le llegaba nunca (el N° 22-2026 siguió publicado con el resumen roto y
+    sin la perspectiva de Niño 1+2 que el lector ya sabía leer). Si la copia no se puede leer o es otro comunicado,
+    queda la lectura anterior y ``communique-reread-failed``: lo publicado salió de un lector que ya no es el de hoy.
+    Sin PDF archivado (la entrada de WordPress, que se lee de nuevo en cada corrida) no hay de dónde releer."""
+    if not isinstance(latest, dict) or not latest.get("archive") or latest.get("reader") == reports.reader_version():
+        return latest
+    was = latest.get("reader") or "sin huella"
+    try:
+        new = _read_archived_communique(latest, previous, fetcher, log)
+    except Exception as exc:  # noqa: BLE001 — sin relectura queda la lectura anterior, con su incidencia
+        log.add("warning", "enfen-comunicados", "parse", "communique-reread-failed",
+                f"El comunicado {latest.get('id')} se publica con la lectura de un lector anterior ({was}; el de hoy "
+                f"es {reports.reader_version()}) porque no se pudo releer: {type(exc).__name__}: {exc}"[:600]
+                + ". Puede faltarle lo que el lector de hoy sí lee (perspectiva, resumen); revisar la copia archivada "
+                "en sources/enfen-comunicados.json.")
+        return latest
+    log.add("info", "enfen-comunicados", "parse", "communique-reread",
+            f"El comunicado {latest.get('id')} se releyó desde su copia archivada con el lector de hoy "
+            f"({reports.reader_version()}; antes {was}).")
+    return new
 
 
 def _fixture_meta(fixtures: Path, name: str) -> dict:
@@ -2107,7 +2156,8 @@ def _enfen_extras(a: "Acquired", fetcher, fixtures: Optional[Path], prev: "Previ
         prev_inf = ((prev.get("sources/enfen-comunicados.json") or {}).get("data") or {}).get("informe")
         try:
             a.data["informe"] = reports.acquire_informe(a.data.get("latest"), fetcher, prev_inf, log, today,
-                                                        documents=a.documents, needs=needs)
+                                                        documents=a.documents, needs=needs,
+                                                        prev_bytes=prev.get_bytes if prev.base else None)
         except Exception as exc:  # noqa: BLE001 — el informe nunca detiene la publicación
             a.data["informe"] = prev_inf
             log.add("error", "enfen-informe", "parse", "informe-exception",
@@ -2229,10 +2279,10 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     if news is None and not only:
         news_items, feed_status = _previous_alerts(fetcher, fixtures, offline, prev, log)
     levels = sourcefeed.levels_table(relay, log, started)  # el nivel de los avisos del SENAMHI
-    rain_layer_vs_table(feed_status, levels, today, log)
     feed_now = started if fixtures is None else datetime.combine(today, datetime.min.time(), timezone.utc)
     feed = sourcefeed.build(official, b.series, weekly, meta, relay, news_items=news_items, now=feed_now,
                             feed_status=feed_status, avisos=levels)
+    rain_layer_vs_table(feed_status, levels, today, log, _alert_items(feed))
     # Nivel y zonas de los avisos del SENAMHI desde su GeoServer (IDESEP): responde desde fuera del Perú, a diferencia
     # de la tabla de avisos y de la copia del INDECI (docs/niveles-de-aviso.md, «diciembre de 2026»).
     zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log)
@@ -2620,13 +2670,54 @@ def _log_idesep(res: dict, log: EventLog) -> None:
                 f"{', '.join(res['unread'][:5])}. Esas zonas no se pintan: revisar enso/senamhi_idesep.py.")
 
 
-def rain_layer_vs_table(feed_status: Optional[list], levels, today: date, log: EventLog) -> None:
+def _alert_items(feed: Optional[dict]) -> list[dict]:
+    """Las entradas del grupo de alertas del feed armado (vacío si no hay)."""
+    group = next((g for g in (feed or {}).get("groups") or [] if g.get("id") == "alertas"), None)
+    return (group or {}).get("items") or []
+
+
+#: Avisos meteorológicos del SENAMHI tal como llegan sin la tabla: por su canal de Telegram («Aviso del SENAMHI: del
+#: 23 al 25 de diciembre, se esperan precipitaciones…») y por el COEN («Aviso meteorológico N° 529 del SENAMHI: …»).
+#: No los avisos de corto plazo del COEN (24 h), que la capa no trae.
+_SENAMHI_AVISO_RE = re.compile(r"^Aviso (?:del SENAMHI|meteorol[óo]gico N° \d+ del SENAMHI)\b")
+
+
+def _lima_day(iso: Optional[str]) -> Optional[date]:
+    """El día en Lima (UTC−5) de un instante ISO; None si no se puede leer."""
+    try:
+        return (datetime.fromisoformat(str(iso).replace("Z", "+00:00")) - timedelta(hours=5)).date()
+    except ValueError:
+        return None
+
+
+def _rain_live_items(items: list[dict], today: date) -> list[dict]:
+    """Avisos meteorológicos de lluvias del SENAMHI (Telegram o COEN) vigentes hoy que empezaron ayer o antes, según su
+    vigencia (``valid``): la prueba independiente cuando la tabla de avisos no se puede leer."""
+    out = []
+    for i in items:
+        valid = i.get("valid") or {}
+        start, end = _lima_day(valid.get("from")), _lima_day(valid.get("until"))
+        if (start and end and _SENAMHI_AVISO_RE.match(i.get("title") or "") and RAIN_TITLE_RE.search(i["title"])
+                and start < today <= end):
+            out.append(i)
+    return out
+
+
+def rain_layer_vs_table(feed_status: Optional[list], levels, today: date, log: EventLog,
+                        items: Optional[list[dict]] = None) -> None:
     """``rain-layer-empty``: la tabla de avisos del SENAMHI tiene un aviso de lluvias vigente desde ayer o antes y la
     capa de 24 h del GEOSINPAD responde vacía. Una capa vacía es lo normal sin avisos y, sola, no se distingue de una
     capa que el servidor dejó de llenar (simulador de cambios, ``json-empty-valid``); la tabla es la prueba
-    independiente. Se pide un día de margen para que la capa alcance a un aviso recién emitido."""
+    independiente. Se pide un día de margen para que la capa alcance a un aviso recién emitido.
+
+    Sin la tabla (desde el 17 de diciembre de 2026 la página es una aplicación que pide sus filas a un servicio que solo
+    responde desde el Perú, ``senamhi-avisos-unread``), la prueba son los mismos avisos tal como llegan por Telegram y
+    por el COEN (``items``, el grupo de alertas): sin esto el control quedaba ciego en silencio."""
     st = next((x for x in feed_status or [] if x.get("id") == "senamhi-lluvias"), None)
-    if levels is None or not _empty_layer(st):
+    if not _empty_layer(st):
+        return
+    if levels is None:
+        _rain_vs_items(items or [], today, log)
         return
     live = _rain_live(levels.avisos, today)
     if not live:
@@ -2636,6 +2727,18 @@ def rain_layer_vs_table(feed_status: Optional[list], levels, today: date, log: E
             f"La tabla del SENAMHI tiene {len(live)} aviso(s) de lluvias vigente(s) hoy (p. ej. N° {a.num}, {a.level}, "
             f"del {a.start} al {a.end}: «{a.title[:60]}») y la capa de precipitaciones de 24 h del GEOSINPAD responde "
             "vacía. El mapa no muestra ese aviso: revisar la capa en el servidor del INDECI.")
+
+
+def _rain_vs_items(items: list[dict], today: date, log: EventLog) -> None:
+    live = _rain_live_items(items, today)
+    if not live:
+        return
+    a = max(live, key=lambda i: str((i.get("valid") or {}).get("from")))
+    log.add("warning", "news-senamhi-lluvias", "validate", "rain-layer-empty",
+            f"{len(live)} aviso(s) de lluvias del SENAMHI vigente(s) hoy según Telegram y el COEN (la tabla de avisos no "
+            f"se pudo leer; p. ej. «{a['title'][:140]}», del {_lima_day(a['valid']['from'])} al "
+            f"{_lima_day(a['valid']['until'])}) y la capa de precipitaciones de 24 h del GEOSINPAD responde vacía. El "
+            "mapa no muestra ese aviso: revisar la capa en el servidor del INDECI.")
 
 
 def _log_feed_inactive(st: dict, log: EventLog) -> None:
@@ -2649,6 +2752,17 @@ def _log_feed_inactive(st: dict, log: EventLog) -> None:
                                  "avisos vacía es normal si no hay avisos vigentes)." + since + check))
 
 
+def _log_titles_unread(st: dict, log: EventLog) -> None:
+    """``feed-titles-unread``: el feed respondió, pero algunas entradas que el lector reconoce (un reporte del COEN) no
+    se pudieron leer: salen con el titular sin reescribir y sin saber si son un peligro natural. Desde el 20 de
+    diciembre de 2026 el COEN titulaba con el nombre del archivo y eso no avisaba nada."""
+    sample = "; ".join(f"«{t}»" for t in st.get("unreadSample") or [])
+    log.add("warning", f"news-{st['id']}", "parse", "feed-titles-unread",
+            f"{st['name']}: {st['unreadTitles']} entrada(s) con un titular que el lector no reconoce ({sample}). Se "
+            "publican con el titular tal cual, sin el peligro ni el lugar leídos, y un peligro inducido por el hombre "
+            "podría no filtrarse. Revisar la forma del titular en enso/hazardparse.py (parse_coen).")
+
+
 def _feed_status_events(st: dict, feed, before: dict, now: datetime, log: EventLog) -> None:
     """Estado de un feed leído (o pedido) en esta corrida frente al de la anterior: marcas y avisos."""
     stale = _mark_stale(st, feed, before, now, log)
@@ -2660,6 +2774,8 @@ def _feed_status_events(st: dict, feed, before: dict, now: datetime, log: EventL
         log.add("info", "news", "fetch", "feed-down", f"{st['name']}: {st['error']}")
     elif not st["active"] and not stale:
         _log_feed_inactive(st, log)
+    if st.get("unreadTitles"):
+        _log_titles_unread(st, log)
 
 
 def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublication, log: EventLog,

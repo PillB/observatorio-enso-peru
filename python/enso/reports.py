@@ -25,6 +25,7 @@ entra cuando la lectura determinista falla y su resultado no se publica sin revi
 
 from __future__ import annotations
 
+import functools
 import io
 import json
 import os
@@ -175,6 +176,42 @@ class Paged:
 
 def _flat(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
+
+
+_NOTE_LINE_RE = re.compile(r"(?m)^\s*(\d{1,2})\s+https?://")
+
+
+def strip_note_calls(text: str) -> str:
+    """Quita las llamadas de nota separadas de la palabra por un espacio al final de un renglón («una magnitud muy
+    fuerte 3⏎hasta enero», comunicado N° 22-2026, nota 3 = la página del RONI de la NOAA). Solo los números que el
+    propio documento usa como nota al pie (un renglón «3 https://…»): un número suelto al final de un renglón que no
+    es una nota («región Niño 1+2⏎», «hasta el 31⏎de marzo») no se toca."""
+    notes = set(_NOTE_LINE_RE.findall(text))
+    if not notes:
+        return text
+    return re.sub(r"(?m)(?<=[a-záéíóúñ]) (\d{1,2})[ \t]*$",
+                  lambda m: "" if m.group(1) in notes else m.group(0), text)
+
+
+@functools.lru_cache(maxsize=1)
+def reader_version() -> str:
+    """Huella del código que lee los PDF del ENFEN (comunicado e informe): los módulos que los leen y la versión de
+    pypdf, que saca el texto. Va con cada lectura publicada (``reader``); una lectura con otra huella se rehace desde
+    su copia archivada (``observatory._reread_communique``, ``_reuse_informe``). Así una mejora del lector llega al
+    comunicado vigente, que antes se leía una sola vez: el N° 22-2026 siguió con su resumen roto («podría.
+    EXTENDERSE…») y sin la perspectiva de Niño 1+2 una semana después de que el lector aprendiera a leerlos."""
+    import hashlib
+    import sys
+
+    import pypdf
+
+    from . import textnorm
+    from .feeds import peru
+
+    h = hashlib.sha256(pypdf.__version__.encode())
+    for mod in (sys.modules[__name__], peru, sys.modules["enso.feeds"], textnorm):
+        h.update(open(mod.__file__, "rb").read())
+    return h.hexdigest()[:12]
 
 
 def _plain(s: str) -> str:
@@ -844,7 +881,7 @@ def communique_outlook(text: str, status: Optional[str] = None) -> list[dict]:
 
     «Frente a la costa peruana (región Niño 1+2) es más probable que calentamiento del mar (El Niño costero) se
     mantenga con una magnitud de extraordinaria hasta enero de 2027 (Figura 2), para luego disminuir a fuerte»."""
-    flat = _flat(text)
+    flat = _flat(strip_note_calls(text))
     out: dict[str, dict] = {}
     for m in _OUTLOOK_RE.finditer(flat):
         region = "nino12" if "1" in re.sub(r"\s", "", m.group("region"))[4:6] or "+" in m.group("region") else "nino34"
@@ -1065,17 +1102,21 @@ def _informe_pdf(fetcher, url: str, FetchError, archive_prefix, problems: Option
 
 def acquire_informe(latest: Optional[dict], fetcher, previous_informe: Optional[dict], log, today: date,
                     icen_points: Optional[list[dict]] = None, documents: Optional[list] = None,
-                    needs=None) -> Optional[dict]:
+                    needs=None, prev_bytes=None) -> Optional[dict]:
     """Informe técnico del comunicado vigente (``_acquire_informe``). Además, en cada corrida:
 
     - vuelve a anotar las incidencias de validación (``error``) del informe publicado, aunque se reutilice sin
       leerlo de nuevo: lo que no se publica sigue sin publicarse, así que su issue sigue abierto;
-    - anota si el repositorio del IMARPE falló en esta corrida."""
+    - anota si el repositorio del IMARPE falló en esta corrida;
+    - si el informe reutilizado se leyó con otro lector (``reader_version``), lo relee desde su copia archivada
+      (``prev_bytes(ruta)``, la publicación anterior): ``_reuse_informe``."""
     repo_problems: list = []
     gob_problems: list = []
     try:
         out = _acquire_informe(latest, fetcher, previous_informe, log, today, icen_points, documents, needs,
                                repo_problems, gob_problems)
+        if out is not None and previous_informe is not None and out.get("issues") is previous_informe.get("issues"):
+            out = _reuse_informe(out, prev_bytes, log, today, icen_points)
     finally:
         imarpe_repo.log_problems(log, repo_problems, "los informes técnicos del ENFEN")
         gobpe_enfen.log_problems(log, gob_problems, "los informes técnicos del ENFEN")
@@ -1085,6 +1126,51 @@ def acquire_informe(latest: Optional[dict], fetcher, previous_informe: Optional[
             if i.get("severity") == "error":
                 log.add("error", "enfen-informe", "validate", i["code"], i["message"])
     return out
+
+
+#: Lo que la relectura de un informe conserva de la lectura anterior: de dónde y cuándo llegó el PDF.
+_INFORME_KEPT = ("url", "retrievedAt", "channel", "communique", "archive", "repositoryUrl", "numberUrl")
+
+
+def _reread_informe(out: dict, prev_bytes, today: date,
+                    icen_points: Optional[list[dict]]) -> tuple[dict, "Extraction"]:
+    """El resumen y la lectura de la copia archivada del informe ``out``; ``FormatChanged`` si no es un PDF o ningún
+    valor pasa la validación."""
+    body = prev_bytes(out["archive"])
+    if not body or body[:5] != b"%PDF-":
+        raise FormatChanged(f"la copia archivada {out['archive']} no se pudo leer o no es un PDF")
+    pages = pdf_pages(body)
+    ext = parse_informe(pages, out.get("url") or "")
+    # Sin el comunicado: que el informe es el suyo se comprobó la primera vez que se leyó, y un comunicado nuevo que
+    # cita el mismo informe (``trusted`` en ``_acquire_informe``) lo reutiliza aunque su fecha de corte sea anterior.
+    validate_informe(ext, icen_official=icen_points, today=today)
+    summary = informe_summary(ext)
+    if not summary["icenProvisional"] and not summary["probabilities"]:
+        raise FormatChanged("ningún valor de la relectura pasó la validación")
+    return {**summary, "pages": len(pages), "reader": reader_version(),
+            **{k: out[k] for k in _INFORME_KEPT if k in out}}, ext
+
+
+def _reuse_informe(out: dict, prev_bytes, log, today: date, icen_points: Optional[list[dict]]) -> dict:
+    """El informe que se reutiliza (ya leído en una corrida anterior), leído otra vez desde su copia archivada si la
+    lectura publicada es de otro lector (``reader``). Si no se puede releer, o la relectura no da nada que pase la
+    validación, queda la lectura anterior y ``informe-reread-failed``."""
+    if out.get("carried") or out.get("reader") == reader_version() or prev_bytes is None or not out.get("archive"):
+        return out
+    was, cid = out.get("reader") or "sin huella", out.get("communique")
+    try:
+        new, ext = _reread_informe(out, prev_bytes, today, icen_points)
+    except Exception as exc:  # noqa: BLE001 — sin relectura queda la lectura anterior, con su incidencia
+        log.add("warning", "enfen-informe", "parse", "informe-reread-failed",
+                f"El informe técnico del comunicado {cid} se publica con la lectura de un lector anterior ({was}; el "
+                f"de hoy es {reader_version()}) porque no se pudo releer: {type(exc).__name__}: {exc}"[:600] + ".")
+        return out
+    for i in ext.issues:
+        log.add(i.severity, "enfen-informe", "validate", i.code, i.message)
+    log.add("info", "enfen-informe", "parse", "informe-reread",
+            f"El informe técnico del comunicado {cid} se releyó desde su copia archivada con el lector de hoy "
+            f"({reader_version()}; antes {was}).")
+    return new
 
 
 def _acquire_informe(latest: Optional[dict], fetcher, previous_informe: Optional[dict], log, today: date,
@@ -1232,7 +1318,7 @@ def _acquire_informe(latest: Optional[dict], fetcher, previous_informe: Optional
         if r.channel == "direct":
             r.channel = "mirror"
     summary.update({"retrievedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"), "channel": r.channel,
-                    "communique": cid, "pages": len(pages),
+                    "communique": cid, "pages": len(pages), "reader": reader_version(),
                     "archive": archive.source_path("enfen-comunicados", r.body)})
     manual_copy = r.channel == "relay-manual"
     if manual_copy and needs is not None:

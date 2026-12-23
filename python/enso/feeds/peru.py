@@ -24,12 +24,6 @@ DATE_ES = re.compile(
     r"\b(\d{1,2})\s+(?:de\s+)?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|se?tiembre|octubre|noviembre|diciembre)(?:\s+del?)?\s+(\d{4})\b",
     re.I,
 )
-#: Versión de la lectura del comunicado (este ``parse_enfen_communique`` y la perspectiva de ``reports``). Se sube
-#: cada vez que cambia lo que se lee de un PDF: la publicación reutiliza el comunicado ya leído solo si se leyó con
-#: esta versión. El N° 22-2026 se leyó el 14-12-2026, antes de la corrección del titular en dos líneas (#182), y su
-#: resumen «…podría. EXTENDERSE HASTA MARZO 2027…» se arrastró en cada publicación.
-COMMUNIQUE_READER = 2
-
 NUMBER_RE = re.compile(r"COMUNICADO\s+OFICIAL\s+(?:DEL?\s+)?ENFEN\s+N\s*[°ºo.]*\s*(\d{1,2})\s*[-–]\s*(\d{4})", re.I)
 
 
@@ -179,7 +173,7 @@ def parse_enfen_communique(text: str, *, source: str = "") -> Parsed:
         "number": number, "year": year, "id": f"{number:02d}-{year}",
         "issued": issued, "status": status["label"], "status_code": status["code"],
         "level": status["level"], "next_issue": next_date, "summary": summary,
-        "source": source, "reader": COMMUNIQUE_READER,
+        "source": source,
     }
     return Parsed(data, fingerprint("enfen-comunicado", "RESUMEN EJECUTIVO" if rm else "sin-resumen"), warnings)
 

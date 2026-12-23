@@ -89,9 +89,7 @@ def test_stale_wp_api_is_checked_against_the_portal_listing():
 def test_communique_already_read_is_not_downloaded_again():
     asked: list = []
     acq, _ = _acquire_from_wp()
-    # Leído con la lectura actual (``COMMUNIQUE_READER``): uno leído con otra se relee (test_audit_fixes).
-    prev = {"year": 2026, "number": 18, "id": "18-2026", "status": "Alerta de El Niño Costero",
-            "reader": obs.peru.COMMUNIQUE_READER}
+    prev = {"year": 2026, "number": 18, "id": "18-2026", "status": "Alerta de El Niño Costero"}
     f = Fetcher(retries=1, polite_delay=0, allow_archive=False)
     f.client = httpx.Client(transport=httpx.MockTransport(_net(asked)))
     obs.enfen_latest(acq, f, None, _Prev(prev), obs.EventLog(), date(2026, 10, 21))
