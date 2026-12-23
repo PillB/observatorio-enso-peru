@@ -407,10 +407,13 @@ def levels_table(relay, log=None, now: Optional[datetime] = None):
         return table
     fresh = getattr(relay, "age_hours", 0) <= STALE_HOURS  # si toda la copia es vieja, ya avisa «relay-stale»
     if why and fresh:
-        log.add("warning", "senamhi-avisos", "parse", "senamhi-avisos-unread",
-                f"No se pudo usar la tabla de avisos del SENAMHI ({URL}) de la copia del Perú: {why}. Los avisos "
-                "del SENAMHI que llegan por Telegram y por el COEN quedan «sin nivel» en el mapa hasta que haya "
-                "una copia legible; revisar esa URL en logs/recolector.log del equipo del Perú.")
+        # Desde el 17-12-2026 esa página es una aplicación sin filas en el HTML (#193): el nivel y las zonas de esos
+        # avisos salen del GeoServer del SENAMHI (``zone_levels``), que avisa ``idesep-unread`` si no los puede leer.
+        # La tabla ya no es la única fuente del nivel: su falta es una nota, no una incidencia.
+        log.add("info", "senamhi-avisos", "parse", "senamhi-avisos-unread",
+                f"No se pudo usar la tabla de avisos del SENAMHI ({URL}) de la copia del Perú: {why}. El nivel de "
+                "los avisos del SENAMHI que llegan por Telegram y por el COEN sale de su GeoServer (IDESEP); si "
+                "tampoco se lee, la publicación anota idesep-unread.")
     if fresh:
         _partial_table(table, log)
     age = table.age_hours(now) if table is not None else None

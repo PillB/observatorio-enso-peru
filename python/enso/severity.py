@@ -18,7 +18,8 @@ Escalas de las instituciones (``SCALES``):
 * SENAMHI, avisos hidrológicos: umbral amarillo, naranja o rojo de cada estación (``COLOR_TEXT``). Los que difunde
   el COEN: el umbral que dice su PDF («…ubicándose en el umbral amarillo», ``documentos``) o, si no se leyó, el
   del mismo aviso en la capa del SENAMHI (``sourcefeed.alerts``).
-* SENAMHI, peligro de incendios forestales (capa ``SENAMHI_AvisoFWI24H`` de GEOSINPAD, campo ``INTENSIDAD``): bajo,
+* SENAMHI, peligro de incendios forestales (capa «FWI actual» de su GeoServer o ``SENAMHI_AvisoFWI24H`` de GEOSINPAD,
+  campo ``INTENSIDAD``): bajo,
   moderado, alto, muy alto y extremo, con los colores que la capa misma declara en su ``drawingInfo`` (bajo
   transparente, moderado amarillo, alto naranja, muy alto rojo, extremo morado).
 * IGP / CENVUL: alerta volcánica verde, amarilla, naranja o roja.
@@ -218,7 +219,7 @@ def _sev_fwi(feed_id: str, title: str, summary: str) -> Optional[dict]:
     # La capa da palabras (BAJO … EXTREMO), no «Nivel N» ni colores: hasta noviembre de 2026 se buscaban esos y
     # los 9 avisos de peligro extremo de los 60 días anteriores quedaron «sin nivel» (docs/niveles-de-aviso.md).
     hit = _first(_FWI_RE, title, _FWI_WORDS)
-    return _level("senamhi-fwi", hit.key, "campo INTENSIDAD de la capa FWI del SENAMHI en GEOSINPAD", hit) if hit else None
+    return _level("senamhi-fwi", hit.key, "campo INTENSIDAD de la capa FWI del SENAMHI", hit) if hit else None
 
 
 def _sev_volcan(feed_id: str, title: str, summary: str) -> Optional[dict]:

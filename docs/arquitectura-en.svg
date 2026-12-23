@@ -262,9 +262,9 @@
   </g>
   <g class="ar-edge" id="af-e-21" data-edge="21" data-from="data-peru-branch" data-to="probe-sources" tabindex="0">
     <title>21. data-peru branch → Weekly reachability probe: what Peru measured. The probe reads Peru&#x27;s index.json: each URL&#x27;s result there plus extra measurements. So the registry can confirm a geoblock or an outage.</title>
-    <path class="ar-e ar-e-data" d="M744 264 L702 264 Q696 264 696 270 L696 2184 Q696 2190 690 2190 L204 2190 Q198 2190 198 2196 L198 2222.9" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="696" cy="1227" r="9"/>
-    <text class="ar-t" x="696" y="1230.8" font-size="10.5" text-anchor="middle">21</text>
+    <path class="ar-e ar-e-data" d="M744 264 L702 264 Q696 264 696 270 L696 2196 Q696 2202 690 2202 L423 2202 Q420 2202 420 2205 L420 2205 Q420 2208 417 2208 L210 2208 Q204 2208 204 2202 L204 2199 Q204 2196 201 2196 L201 2196 Q198 2196 198 2199 L198 2222.9" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="696" cy="1233" r="9"/>
+    <text class="ar-t" x="696" y="1236.8" font-size="10.5" text-anchor="middle">21</text>
   </g>
   <g class="ar-edge" id="af-e-22" data-edge="22" data-from="data-n8n-branch" data-to="probe-sources" tabindex="0">
     <title>22. data-n8n branch → Weekly reachability probe: what n8n measured. It also adds n8n&#x27;s last attempt on AWS as a measurement for the n8n network. A carried copy counts as its last failure, not as today&#x27;s measurement.</title>
@@ -358,9 +358,9 @@
   </g>
   <g class="ar-edge" id="af-e-37" data-edge="37" data-from="observatory-workflow" data-to="fetch" tabindex="0">
     <title>37. Daily update (observatory.yml) → Download in GitHub Actions (Fetcher): starts the pipeline. The «Fetch, validate and build» step runs python -m enso.observatory with the Peru, n8n and documents-console copies, the history and the reader state already fetched, with a 26-minute limit.</title>
-    <path class="ar-e ar-e-trigger" d="M1206 2222.9 L1206 1914 Q1206 1908 1200 1908 L666 1908 Q660 1908 660 1902 L660 888 Q660 882 654 882 L631 882" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="660" cy="1395" r="9"/>
-    <text class="ar-t" x="660" y="1398.8" font-size="10.5" text-anchor="middle">37</text>
+    <path class="ar-e ar-e-trigger" d="M1206 2222.9 L1206 1914 Q1206 1908 1200 1908 L672 1908 Q666 1908 666 1902 L666 888 Q666 882 660 882 L631 882" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="666" cy="1395" r="9"/>
+    <text class="ar-t" x="666" y="1398.8" font-size="10.5" text-anchor="middle">37</text>
   </g>
   <g class="ar-edge" id="af-e-38" data-edge="38" data-from="data-peru-branch" data-to="fetch" tabindex="0">
     <title>38. data-peru branch → Download in GitHub Actions (Fetcher): Peru copy (relay-peru). If Actions gets no valid response, or the URL is Peru-only, it uses the data-peru copy: up to 7 days old, status 200 and a verified sha256.</title>
@@ -568,9 +568,9 @@
   </g>
   <g class="ar-edge" id="af-e-72" data-edge="72" data-from="observatory-workflow" data-to="archive-job" tabindex="0">
     <title>72. Daily update (observatory.yml) → archive job: after a good build on main. The build leaves the raw-sources artifact (7 days) with the new raw responses and the news history; the archive job downloads it in parallel with deploy.</title>
-    <path class="ar-e ar-e-trigger" d="M1089 2298 L1008 2298 Q1002 2298 1002 2292 L1002 2292 Q1002 2286 996 2286 L976 2286" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="1045.5" cy="2298" r="9"/>
-    <text class="ar-t" x="1045.5" y="2301.8" font-size="10.5" text-anchor="middle">72</text>
+    <path class="ar-e ar-e-trigger" d="M1089 2304 L1008 2304 Q1002 2304 1002 2298 L1002 2292 Q1002 2286 996 2286 L976 2286" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="1045.5" cy="2304" r="9"/>
+    <text class="ar-t" x="1045.5" y="2307.8" font-size="10.5" text-anchor="middle">72</text>
   </g>
   <g class="ar-edge" id="af-e-73" data-edge="73" data-from="archive-job" data-to="data-archive-branch" tabindex="0">
     <title>73. archive job → data-archive branch: append only, never deletes. Adds the responses it lacked, appends the day&#x27;s items and merges the history with merge_history.py. Rejects commits with deletions and tries the push up to 3 times.</title>
@@ -598,33 +598,33 @@
   </g>
   <g class="ar-edge" id="af-e-77" data-edge="77" data-from="watchdog" data-to="observatory-workflow" tabindex="0">
     <title>77. GitHub watchdog (watchdog.yml) → Daily update (observatory.yml): re-runs past 30 h. If the publication is over 30 h old or unreadable, it starts the daily update on main, unless a main run is in progress or one was dispatched, by hand or by it, in the last 6 h.</title>
-    <path class="ar-e ar-e-trigger" d="M1434 2256 L1350 2256 Q1344 2256 1344 2262 L1344 2292 Q1344 2298 1338 2298 L1321 2298" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
+    <path class="ar-e ar-e-trigger" d="M1434 2256 L1350 2256 Q1344 2256 1344 2262 L1344 2298 Q1344 2304 1338 2304 L1321 2304" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
     <circle class="ar-badge ar-e-trigger" cx="1389" cy="2256" r="9"/>
     <text class="ar-t" x="1389" y="2259.8" font-size="10.5" text-anchor="middle">77</text>
   </g>
   <g class="ar-edge" id="af-e-78" data-edge="78" data-from="watchdog" data-to="github-issues" tabindex="0">
     <title>78. GitHub watchdog (watchdog.yml) → Incident issues (incidente-datos): watchdog issues. Opens or comments &#x27;El sitio publicado está desactualizado&#x27; with the action taken, and closes it once the site is current again. With a collector silent for over 36 h it opens &#x27;… no da señales (&lt;branch&gt;)&#x27;, reminds once a day and closes it when the collector beats again. If its issues changed, tools.alert_email sends the email.</title>
-    <path class="ar-e ar-e-data" d="M1434 2358 L1350 2358 Q1344 2358 1344 2364 L1344 2400 Q1344 2406 1338 2406 L1260 2406 Q1254 2406 1254 2412 L1254 2431" marker-end="url(#af-m-data)"/>
+    <path class="ar-e ar-e-data" d="M1434 2358 L1350 2358 Q1344 2358 1344 2364 L1344 2406 Q1344 2412 1338 2412 L1263 2412 Q1260 2412 1260 2409 L1260 2409 Q1260 2406 1257 2406 L1257 2406 Q1254 2406 1254 2409 L1254 2431" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="1389" cy="2358" r="9"/>
     <text class="ar-t" x="1389" y="2361.8" font-size="10.5" text-anchor="middle">78</text>
   </g>
   <g class="ar-edge" id="af-e-79" data-edge="79" data-from="data-peru-branch" data-to="watchdog" tabindex="0">
     <title>79. data-peru branch → GitHub watchdog (watchdog.yml): Peru heartbeat. Every 6 hours the watchdog reads data-peru&#x27;s heartbeat.json through the GitHub API. Over 36 h without a beat is a silent collector, even if the daily workflow is failing and never gets to sync its incidents. If the branch does not exist, it is not checked.</title>
-    <path class="ar-e ar-e-data" d="M976 264 L1050 264 Q1056 264 1056 270 L1056 690 Q1056 696 1062 696 L1074 696 Q1080 696 1080 702 L1080 1398 Q1080 1404 1074 1404 L1074 1404 Q1068 1404 1068 1410 L1068 2178 Q1068 2184 1074 2184 L1476 2184 Q1482 2184 1482 2190 L1482 2222.9" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1068" cy="1794" r="9"/>
-    <text class="ar-t" x="1068" y="1797.8" font-size="10.5" text-anchor="middle">79</text>
+    <path class="ar-e ar-e-data" d="M976 264 L1050 264 Q1056 264 1056 270 L1056 690 Q1056 696 1062 696 L1074 696 Q1080 696 1080 702 L1080 1398 Q1080 1404 1074 1404 L1074 1404 Q1068 1404 1068 1410 L1068 2172 Q1068 2178 1074 2178 L1476 2178 Q1482 2178 1482 2184 L1482 2222.9" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1068" cy="1791" r="9"/>
+    <text class="ar-t" x="1068" y="1794.8" font-size="10.5" text-anchor="middle">79</text>
   </g>
   <g class="ar-edge" id="af-e-80" data-edge="80" data-from="data-n8n-branch" data-to="watchdog" tabindex="0">
     <title>80. data-n8n branch → GitHub watchdog (watchdog.yml): n8n heartbeat. The same with data-n8n&#x27;s heartbeat.json: a stopped n8n flow shows up even if the daily update does not run.</title>
-    <path class="ar-e ar-e-data" d="M976 402 L1044 402 Q1050 402 1050 408 L1050 744 Q1050 750 1056 750 L1062 750 Q1068 750 1068 756 L1068 855 Q1068 858 1071 858 L1071 858 Q1074 858 1074 861 L1074 882 Q1074 888 1068 888 L1068 888 Q1062 888 1062 894 L1062 1248 Q1062 1254 1056 1254 L1056 1254 Q1050 1254 1050 1260 L1050 2184 Q1050 2190 1056 2190 L1542 2190 Q1548 2190 1548 2196 L1548 2222.9" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1050" cy="1722" r="9"/>
-    <text class="ar-t" x="1050" y="1725.8" font-size="10.5" text-anchor="middle">80</text>
+    <path class="ar-e ar-e-data" d="M976 402 L1044 402 Q1050 402 1050 408 L1050 744 Q1050 750 1056 750 L1062 750 Q1068 750 1068 756 L1068 855 Q1068 858 1071 858 L1071 858 Q1074 858 1074 861 L1074 882 Q1074 888 1068 888 L1068 888 Q1062 888 1062 894 L1062 1248 Q1062 1254 1056 1254 L1056 1254 Q1050 1254 1050 1260 L1050 2178 Q1050 2184 1056 2184 L1542 2184 Q1548 2184 1548 2190 L1548 2222.9" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1050" cy="1719" r="9"/>
+    <text class="ar-t" x="1050" y="1722.8" font-size="10.5" text-anchor="middle">80</text>
   </g>
   <g class="ar-edge" id="af-e-81" data-edge="81" data-from="watchdog" data-to="probe-sources" tabindex="0">
     <title>81. GitHub watchdog (watchdog.yml) → Weekly reachability probe: relaunches the probe. If probe-sources.yml has no successful run on the default branch in 8 days (GitHub may skip a scheduled one), it relaunches it, at most once a day and without opening an issue. Without the probe, new URLs stay unknown and channels stop following servers that go quiet.</title>
-    <path class="ar-e ar-e-trigger" d="M1434 2304 L1356 2304 Q1350 2304 1350 2310 L1350 2388 Q1350 2394 1344 2394 L318 2394 Q312 2394 312 2388 L312 2310 Q312 2304 306 2304 L286 2304" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="831" cy="2394" r="9"/>
-    <text class="ar-t" x="831" y="2397.8" font-size="10.5" text-anchor="middle">81</text>
+    <path class="ar-e ar-e-trigger" d="M1434 2304 L1356 2304 Q1350 2304 1350 2298 L1350 2196 Q1350 2190 1344 2190 L384 2190 Q378 2190 378 2196 L378 2298 Q378 2304 372 2304 L286 2304" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="864" cy="2190" r="9"/>
+    <text class="ar-t" x="864" y="2193.8" font-size="10.5" text-anchor="middle">81</text>
   </g>
   <g class="ar-edge" id="af-e-82" data-edge="82" data-from="live-site" data-to="n8n-watchdog" tabindex="0">
     <title>82. Live site (SITE_URL) → n8n watchdog (outside GitHub): reads manifest.json. Every 6 hours, from outside GitHub, n8n fetches data/manifest.json and checks that generatedAt is under 30 h old.</title>
@@ -658,9 +658,9 @@
   </g>
   <g class="ar-edge" id="af-e-87" data-edge="87" data-from="maintainers" data-to="observatory-workflow" tabindex="0">
     <title>87. Maintainers and owner → Daily update (observatory.yml): merge to main or manual. Each push to main publishes right away (unless only .md or docs/ changed). It can also be run by hand, choosing whether to request fresh Internet Archive copies.</title>
-    <path class="ar-e ar-e-trigger" d="M1206 2681.3 L1206 2622 Q1206 2616 1200 2616 L1074 2616 Q1068 2616 1068 2610 L1068 2406 Q1068 2400 1074 2400 L1200 2400 Q1206 2400 1206 2394 L1206 2375.8" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="1068" cy="2508" r="9"/>
-    <text class="ar-t" x="1068" y="2511.8" font-size="10.5" text-anchor="middle">87</text>
+    <path class="ar-e ar-e-trigger" d="M1206 2681.3 L1206 2622 Q1206 2616 1200 2616 L1074 2616 Q1068 2616 1068 2610 L1068 2418 Q1068 2412 1074 2412 L1200 2412 Q1206 2412 1206 2406 L1206 2390.3" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="1068" cy="2514" r="9"/>
+    <text class="ar-t" x="1068" y="2517.8" font-size="10.5" text-anchor="middle">87</text>
   </g>
   <g class="ar-edge" id="af-e-88" data-edge="88" data-from="maintainers" data-to="dev-tools" tabindex="0">
     <title>88. Maintainers and owner → Development tools: PRs, claude/** branches, manual. ci.yml runs on every PR and claude/** push; n8n.yml when n8n/ changes. Probes and captures: by hand or when their tool changes on claude/**. Their results are pulled by hand from the bot/ branches.</title>
@@ -748,7 +748,7 @@
   </g>
   <g class="ar-edge" id="af-e-102" data-edge="102" data-from="maintainers" data-to="memoria-harvest" tabindex="0">
     <title>102. Maintainers and owner → Historical catalogue harvest (memoria-cosecha.yml): review and merge the catalogue PR. A person reviews the PR&#x27;s per-source change table before merging it. They can also ask by hand to «rebuild» (a PR with what has been fetched so far) or «renew» (a fresh harvest from scratch).</title>
-    <path class="ar-e ar-e-human" d="M1122 2681.3 L1122 2640 Q1122 2634 1116 2634 L1014 2634 Q1008 2634 1008 2628 L1008 1470 Q1008 1464 1002 1464 L672 1464 Q666 1464 666 1458 L666 1302 Q666 1296 660 1296 L631 1296" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <path class="ar-e ar-e-human" d="M1122 2681.3 L1122 2640 Q1122 2634 1116 2634 L1014 2634 Q1008 2634 1008 2628 L1008 1470 Q1008 1464 1002 1464 L666 1464 Q660 1464 660 1458 L660 1302 Q660 1296 654 1296 L631 1296" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
     <circle class="ar-badge ar-e-human" cx="1008" cy="2049" r="11"/>
     <text class="ar-t" x="1008" y="2052.8" font-size="10.5" text-anchor="middle">102</text>
   </g>
@@ -1503,9 +1503,9 @@
     <a class="ar-annex" href="anexos/a8-en.svg" data-annex="a8"><title>Annex A8: Publication, deployment and archive</title><rect class="ar-tag" x="940.6" y="2229.9" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="954.3" y="2242.4" font-size="10.5" text-anchor="middle">A8</text></a>
   </g>
   <g class="ar-node-g" id="af-n-observatory-workflow" data-node="observatory-workflow">
-    <title>Daily update (observatory.yml). The only workflow that publishes the site: it runs tests, stages the copies, runs the pipeline, deploys and archives. If anything fails before deploy, the previous site stays up. 23:37 Lima (04:37 UTC).</title>
-    <rect class="ar-node ar-g-operations" x="1089" y="2222.9" width="232" height="152.9" rx="8"/>
-    <rect class="ar-f-operations" x="1089" y="2230.9" width="4" height="136.9" rx="2"/>
+    <title>Daily update (observatory.yml). The only workflow that publishes the site: it runs tests, stages the copies, runs the pipeline, deploys and archives. If anything fails before deploy, the previous site stays up. 23:37 and 12:17 Lima (04:37 and 17:17 UTC).</title>
+    <rect class="ar-node ar-g-operations" x="1089" y="2222.9" width="232" height="167.4" rx="8"/>
+    <rect class="ar-f-operations" x="1089" y="2230.9" width="4" height="151.4" rx="2"/>
     <text class="ar-t" x="1101" y="2247.4" font-size="12.5">Daily update</text>
     <text class="ar-t" x="1101" y="2263.7" font-size="12.5">(observatory.yml)</text>
     <text class="ar-s" x="1101" y="2282.9" font-size="11">The only workflow that publishes the</text>
@@ -1513,7 +1513,8 @@
     <text class="ar-s" x="1101" y="2313.2" font-size="11">runs the pipeline, deploys and</text>
     <text class="ar-s" x="1101" y="2328.4" font-size="11">archives. If anything fails before</text>
     <text class="ar-s" x="1101" y="2343.6" font-size="11">deploy, the previous site stays up.</text>
-    <text class="ar-m" x="1101" y="2362.8" font-size="10.5">23:37 Lima (04:37 UTC)</text>
+    <text class="ar-m" x="1101" y="2362.8" font-size="10.5">23:37 and 12:17 Lima (04:37 and</text>
+    <text class="ar-m" x="1101" y="2377.3" font-size="10.5">17:17 UTC)</text>
     <a class="ar-annex" href="anexos/a5-en.svg" data-annex="a5"><title>Annex A5: Daily update: official sources, series and signals</title><rect class="ar-tag" x="1285.6" y="2229.9" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1299.3" y="2242.4" font-size="10.5" text-anchor="middle">A5</text></a>
   </g>
   <g class="ar-node-g" id="af-n-watchdog" data-node="watchdog">

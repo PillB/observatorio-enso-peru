@@ -80,3 +80,18 @@ def test_the_raw_archive_keeps_the_utc_day_of_the_run(tmp_path, monkeypatch):
     monkeypatch.setattr(obs, "archive_raw", lambda raw_dir, acquired, day: days.append(day) or 0)
     obs.run(tmp_path / "out", None, offline=True, only=["igp-icen"], raw_dir=tmp_path / "raw")
     assert days == [date(2027, 2, 1)]
+
+
+def _crons_lima_hours() -> list[float]:
+    wf = (ROOT.parent / ".github" / "workflows" / "observatory.yml").read_text(encoding="utf-8")
+    utc = [int(h) + int(m) / 60 for m, h in re.findall(r"cron:\s*'(\d+) (\d+) \* \* \*'", wf)]
+    return sorted((h - 5) % 24 for h in utc)
+
+
+def test_scheduled_runs_leave_no_gap_of_a_whole_day_between_publications():
+    """Informe UX: con una sola corrida a las 23:37 (y GitHub empezándola horas tarde), los avisos de la tarde tenían
+    ya 15 horas. Ningún tramo entre corridas programadas pasa de 13 horas, y hay una de día en Lima."""
+    hours = _crons_lima_hours()
+    gaps = [b - a for a, b in zip(hours, hours[1:])] + [24 - hours[-1] + hours[0]]
+    assert max(gaps) <= 13, hours
+    assert any(10 <= h <= 14 for h in hours), "falta la corrida de mediodía en Lima"

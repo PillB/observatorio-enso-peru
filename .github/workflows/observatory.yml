@@ -1,7 +1,8 @@
 # Actualización diaria, validación y despliegue atómico del observatorio.
 #
 # Un solo flujo publica el sitio: cada noche a las 23:37 hora de Lima
-# (04:37 UTC; Perú no tiene horario de verano), al fusionar en main, a
+# (04:37 UTC; Perú no tiene horario de verano) y a mediodía, a las 12:17
+# (17:17 UTC), para que los avisos no lleguen a tener un día; al fusionar en main, a
 # pedido del vigilante o manualmente. Si el pipeline o las pruebas fallan,
 # el sitio anterior sigue publicado. Después de desplegar, comprueba que
 # el sitio en vivo sirve la nueva publicación y sincroniza las incidencias
@@ -18,7 +19,8 @@ name: observatory
 
 on:
   schedule:
-    - cron: '37 4 * * *'
+    - cron: '37 4 * * *'   # 23:37 en Lima: la corrida diaria (la primera, que fija el día de Lima)
+    - cron: '17 17 * * *'  # 12:17 en Lima: avisos y noticias del día (GitHub suele empezarla tarde)
   push:
     branches: [main]
     paths-ignore: ['**.md', 'docs/**']

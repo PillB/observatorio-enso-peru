@@ -218,6 +218,36 @@ def test_idesep_quebradas_wfs_is_read_like_the_geosinpad_layer():
     _check_top_quebradas(p.items[0])
 
 
+def test_idesep_fire_danger_layer_is_read_like_the_geosinpad_layer():
+    """GEOSINPAD dejó de responder desde Actions el 17-12-2026 (#198); el mismo índice FWI del día está en la capa «FWI
+    actual» del GeoServer del SENAMHI (rango, intensidad, fecha), que se pide sin el nivel bajo. Archivo del
+    21-12-2026 con los polígonos recortados a los 6 mayores de cada nivel."""
+    from enso import severity as S
+
+    f = N.FEED_BY_ID["senamhi-incendios"]
+    assert "idesep.senamhi.gob.pe/geoserver" in f.url and "intensidad%3C%3E%27BAJO%27" in f.url
+    assert "geosinpad" in " ".join(f.alt)
+    p = H.parse(gzip.open(IDESEP / "fwi-actual-20261221.json.gz").read(), f.url, "arcgis")
+    now = datetime(2026, 12, 21, 18, 0, tzinfo=timezone.utc)
+    labels = [S.assess(f.id, i["title"], i["summary"], i["published"], now)["severity"]["label"] for i in p.items]
+    assert labels == ["Peligro muy alto", "Peligro moderado", "Peligro extremo", "Peligro alto"]
+    assert {i["published"] for i in p.items} == {"2026-12-21T17:00:00Z"}
+    assert p.items[2]["title"] == "SENAMHI · peligro extremo de incendios forestales (índice FWI > 97): Arequipa"
+    assert "cql_filter=intensidad%3D%27EXTREMO%27%20AND%20fecha%3D%272026-12-21%27" in p.items[2]["link"]
+
+
+def test_fire_danger_layer_fits_the_size_the_feed_allows():
+    """La capa completa sin el nivel bajo pesó 5,99 MB el 21-12-2026: más que el tope de un feed (5 MB)."""
+    from enso.feedparse import MAX_FEED_BYTES, FeedError, parse
+
+    f = N.FEED_BY_ID["senamhi-incendios"]
+    body = gzip.open(IDESEP / "fwi-actual-20261221.json.gz").read()
+    big = body[:-1] + b" " * (5_985_042 - len(body)) + body[-1:]
+    with pytest.raises(FeedError, match="demasiado grande"):
+        parse(big, f.url, adapter="arcgis", max_bytes=MAX_FEED_BYTES)
+    assert len(parse(big, f.url, adapter="arcgis", max_bytes=f.max_bytes).items) == 4
+
+
 def _check_top_quebradas(top: dict) -> None:
     assert top["published"] == "2026-12-18T17:00:00Z"
     assert top["areas"][0] == {"code": "240105", "name": "San Jacinto", "n": 30}
