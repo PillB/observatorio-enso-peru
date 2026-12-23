@@ -80,7 +80,11 @@ y, desde el kit 2 del recolector, los paquetes y PDF de los documentos que
 encuentran. Lo que no esté en la copia se pide desde Actions; si Actions no
 alcanza el servidor, falla (`repository-unreachable`) y el PDF llega por las
 otras rutas de la lista de abajo. Su listado se suma al del portal y
-de la DHN.
+de la DHN. Que la sonda lo asigne a Actions no deja de lado al Perú: el
+recolector baja el repositorio cada noche, lo asigne el registro a quien lo
+asigne, y si el servidor vuelve a cortarse entre dos sondas la corrida diaria
+lee esa copia en cuanto la petición en vivo falla, sin esperar al lunes
+(`tests/test_imarpe_resiliencia.py`).
 
 gob.pe, la plataforma del Estado, es la ruta directa que GitHub Actions sí
 alcanza (cliente único en `python/enso/feeds/gobpe_enfen.py`): el SENAMHI,
