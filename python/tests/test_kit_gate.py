@@ -56,3 +56,20 @@ def test_cli_prints_the_untested_list_for_the_release_notes(tmp_path, capsys):
     p.write_text(json.dumps({"jobs": REAL}), encoding="utf-8")
     assert kit_gate.main(str(p)) == 0
     assert capsys.readouterr().out.strip() == "untested=install (macos-latest), unit (macos-latest)"
+
+
+def test_rerunning_only_the_release_keeps_the_tests_of_the_earlier_attempt(tmp_path):
+    passed = [{**j, "conclusion": "success", "runner_name": "r", "steps": [{"name": "t"}]} for j in REAL]
+    rerun = [{"name": "release", "conclusion": None, "runner_name": "r", "steps": []}]
+    first, second = tmp_path / "jobs-1.json", tmp_path / "jobs-2.json"
+    first.write_text(json.dumps({"jobs": passed}), encoding="utf-8")
+    second.write_text(json.dumps({"jobs": rerun}), encoding="utf-8")
+    assert kit_gate.main(str(second)) == 1  # solo el intento actual: no ve pruebas
+    assert kit_gate.main(str(first), str(second)) == 0
+
+
+def test_a_later_attempt_overrides_the_earlier_result_of_the_same_job():
+    failed = _with("unit (windows-latest)", conclusion="failure", runner_name="r", steps=[{"name": "t"}])
+    fixed = [{"name": "unit (windows-latest)", "conclusion": "success", "runner_name": "r", "steps": [{"name": "t"}]}]
+    assert kit_gate.decide(kit_gate.latest_jobs([failed, fixed]))[0]
+    assert not kit_gate.decide(kit_gate.latest_jobs([fixed, failed]))[0]

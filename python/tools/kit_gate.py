@@ -1,5 +1,5 @@
-"""¿Se publica el kit del recolector? Lee los trabajos de la corrida de ``recolector-kit`` (JSON de
-``GET /repos/{owner}/{repo}/actions/runs/{id}/jobs``) y decide.
+"""¿Se publica el kit del recolector? Lee los trabajos de cada intento de la corrida de ``recolector-kit`` (JSON de
+``GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{n}/jobs``, uno por intento, del primero al actual) y decide.
 
 Desde el 22-12-2026 los trabajos en macOS de GitHub quedan cancelados sin que ningún equipo los tome («The job was
 not acquired by Runner of type hosted even after multiple attempts»: falta de equipos macOS arm64 en GitHub), y con
@@ -38,9 +38,23 @@ def decide(jobs: list[dict]) -> tuple[bool, list[str], list[str]]:
     return not blocking, blocking, untested
 
 
-def main(path: str) -> int:
-    with open(path, encoding="utf-8") as fh:
-        ok, blocking, untested = decide(json.load(fh).get("jobs") or [])
+def latest_jobs(attempts: list[list[dict]]) -> list[dict]:
+    """El último resultado de cada trabajo entre los intentos de la corrida, del primero al actual. Al volver a correr
+    solo ``release`` (por ejemplo, tras un fallo al subir el kit), el intento nuevo no trae las pruebas: GitHub
+    conserva las del intento anterior, y esas son las que cuentan."""
+    by_name: dict[str, dict] = {}
+    for jobs in attempts:
+        for job in jobs:
+            by_name[str(job.get("name") or "")] = job
+    return list(by_name.values())
+
+
+def main(*paths: str) -> int:
+    attempts = []
+    for path in paths:
+        with open(path, encoding="utf-8") as fh:
+            attempts.append(json.load(fh).get("jobs") or [])
+    ok, blocking, untested = decide(latest_jobs(attempts))
     if untested:
         print("untested=" + ", ".join(sorted(untested)))
     if not ok:
@@ -49,4 +63,4 @@ def main(path: str) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1]))
+    raise SystemExit(main(*sys.argv[1:]))

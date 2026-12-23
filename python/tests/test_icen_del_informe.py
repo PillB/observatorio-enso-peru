@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 from datetime import date
 
+import pytest
+
 from conftest import FIX
 from enso import observatory as obs
 
@@ -92,3 +94,20 @@ def test_oisst_in_agreement_lets_it_through():
 def test_month_helpers_cross_the_year():
     assert obs._shift_month("2026-12", 1) == "2027-01" and obs._shift_month("2027-01", -1) == "2026-12"
     assert obs._months_between("2026-11", "2027-02") == 3
+
+
+@pytest.mark.parametrize("code", sorted(obs.INFORME_INDEX_BLOCKERS))
+def test_an_index_table_that_failed_validation_is_not_published(code):
+    inf = _informe()
+    inf["issues"] = [*inf.get("issues", []), {"severity": "error", "code": code, "message": "x"}]
+    b = _builder()
+    b.informe(inf)
+    assert "informeOfficial" not in b.series["icen"]["latest"]
+
+
+def test_an_error_in_another_section_does_not_hold_it_back():
+    inf = _informe()
+    inf["issues"] = [*inf.get("issues", []), {"severity": "error", "code": "informe-schema-thermocline", "message": "x"}]
+    b = _builder()
+    b.informe(inf)
+    assert b.series["icen"]["latest"]["informeOfficial"]["value"] == 5.08

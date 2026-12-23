@@ -1209,6 +1209,15 @@ WIND_SOURCE = ("Desde marzo de 2026 NOAA calcula estos vientos con el reanálisi
 ICEN_OISST_TOLERANCE = 1.0
 #: Lo más que el ICEN oficial cambió de un mes al siguiente en 1950–2026: 1,06 °C (marzo de 2023); en 2026, 0,72.
 ICEN_MONTHLY_STEP = 1.2
+#: Errores del informe que invalidan su tabla de índices (los mismos que retienen el ICEN temporal en
+#: ``reports.informe_summary``): con ellos el último oficial de esa tabla no se publica.
+INFORME_INDEX_BLOCKERS = frozenset({"informe-index-months", "informe-schema", "informe-other-communique"})
+
+
+def _index_table_rejected(inf: dict) -> bool:
+    """Si el informe trae un error que invalida su tabla de índices (``INFORME_INDEX_BLOCKERS``)."""
+    return bool(INFORME_INDEX_BLOCKERS & {i.get("code") for i in inf.get("issues") or []
+                                          if isinstance(i, dict) and i.get("severity") == "error"})
 
 
 def _shift_month(period: str, d: int) -> str:
@@ -1715,6 +1724,8 @@ class Builder:
         lv = icen["latest"]
         if not (last and isinstance(last.get("icen"), (int, float)) and lv.get("period")
                 and last["period"] > lv["period"]):
+            return
+        if _index_table_rejected(inf):  # el error ya está en la corrida: no se publica de esa tabla
             return
         doubt = self._informe_icen_doubt(lv, last)
         if doubt:
