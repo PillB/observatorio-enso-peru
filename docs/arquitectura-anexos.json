@@ -31,8 +31,8 @@
      "w": 300,
      "title_es": "Fuentes oficiales",
      "title_en": "Official sources",
-     "sub_es": "19 fuentes ENSO, 4 listados de documentos y 13 páginas del Perú",
-     "sub_en": "19 ENSO sources, 4 document listings and 13 Peru pages"
+     "sub_es": "19 fuentes ENSO, 4 listados de documentos y 15 páginas del Perú",
+     "sub_en": "19 ENSO sources, 4 document listings and 15 Peru pages"
     },
     {
      "id": "c2",
@@ -126,8 +126,8 @@
      "col": "c1",
      "icon": "archive",
      "group": "sources",
-     "name_es": "13 páginas del Perú",
-     "name_en": "13 Peru pages",
+     "name_es": "15 páginas del Perú",
+     "name_en": "15 Peru pages",
      "what_es": "Web del SENAMHI, GeoServer IDESEP, SNIRH de la ANA, IMARPE y CENEPRED: se guardan como respaldo; de ellas solo se lee la tabla de avisos del SENAMHI, hoy un respaldo (el nivel sale del GeoServer: A12). Las geobloqueadas solo las baja el Perú.",
      "what_en": "SENAMHI web, IDESEP GeoServer, ANA's SNIRH, IMARPE and CENEPRED: kept as a backup; only SENAMHI's warning table is read, now a fallback (the level comes from the GeoServer: A12). Geoblocked ones are fetched only by Peru."
     },
@@ -243,8 +243,8 @@
      "group": "pipeline",
      "name_es": "Armado del registro",
      "name_en": "Registry builder",
-     "what_es": "Junta los catálogos del código (168 feeds, 19 fuentes ENSO, 4 listados de documentos y 13 páginas del Perú) con las mediciones. Regla: solo el Perú pide lo geobloqueado; nadie pide lo prohibido por robots.txt (salvo los feeds reader, solo Actions); lo demás, Actions y n8n, salvo las fuentes con n8n: false.",
-     "what_en": "Joins the code's catalogs (168 feeds, 19 ENSO sources, 4 document listings and 13 Peru pages) with the measurements. Rule: only Peru fetches what is geoblocked; nobody fetches what robots.txt forbids (except reader feeds, Actions only); the rest, Actions and n8n, except sources with n8n: false.",
+     "what_es": "Junta los catálogos del código (168 feeds, 19 fuentes ENSO, 4 listados de documentos y 15 páginas del Perú) con las mediciones. Regla: solo el Perú pide lo geobloqueado; nadie pide lo prohibido por robots.txt (salvo los feeds reader, solo Actions); lo demás, Actions y n8n, salvo las fuentes con n8n: false.",
+     "what_en": "Joins the code's catalogs (168 feeds, 19 ENSO sources, 4 document listings and 15 Peru pages) with the measurements. Rule: only Peru fetches what is geoblocked; nobody fetches what robots.txt forbids (except reader feeds, Actions only); the rest, Actions and n8n, except sources with n8n: false.",
      "meta_es": "--check falla si no está al día",
      "meta_en": "--check fails if out of date",
      "tech": [
@@ -310,8 +310,8 @@
      "kind": "data",
      "label_es": "páginas de archivo",
      "label_en": "archive pages",
-     "explain_es": "Las 13 páginas del Perú no se piden en la corrida diaria (la tabla de avisos del SENAMHI, respaldo del nivel, se lee de la copia del Perú), pero el sondeo sí las mide.",
-     "explain_en": "The daily run does not request the 13 Peru pages (the SENAMHI warning table, a fallback for the level, is read from the Peru copy), but the probe does measure them."
+     "explain_es": "Las 15 páginas del Perú no se piden en la corrida diaria (la tabla de avisos del SENAMHI, respaldo del nivel, se lee de la copia del Perú), pero el sondeo sí las mide.",
+     "explain_en": "The daily run does not request the 15 Peru pages (the SENAMHI warning table, a fallback for the level, is read from the Peru copy), but the probe does measure them."
     },
     {
      "from": "alerts",
@@ -655,8 +655,8 @@
      "group": "sources",
      "name_es": "SENAMHI, ANA, IMARPE…",
      "name_en": "SENAMHI, ANA, IMARPE…",
-     "what_es": "Las 13 páginas de su lista fija, guardadas como respaldo; las geobloqueadas según el registro solo llegan por aquí. La tabla de avisos del SENAMHI es un respaldo del nivel de sus avisos: desde el 17-12-2026 es una aplicación sin filas y el nivel sale del GeoServer (A12).",
-     "what_en": "The 13 pages on its fixed list, kept as a backup; those the registry marks geoblocked only arrive this way. The SENAMHI warning table is a fallback for its warnings' level: since 17-12-2026 it is an app with no rows and the level comes from the GeoServer (A12).",
+     "what_es": "Las 15 páginas de su lista fija, guardadas como respaldo; las geobloqueadas según el registro solo llegan por aquí. La tabla de avisos del SENAMHI es un respaldo del nivel de sus avisos: desde el 17-12-2026 es una aplicación sin filas y el nivel sale del GeoServer (A12).",
+     "what_en": "The 15 pages on its fixed list, kept as a backup; those the registry marks geoblocked only arrive this way. The SENAMHI warning table is a fallback for its warnings' level: since 17-12-2026 it is an app with no rows and the level comes from the GeoServer (A12).",
      "see": [
       "a12"
      ]

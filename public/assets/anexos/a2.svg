@@ -456,14 +456,14 @@
     <text class="ar-s" x="770" y="571.9" font-size="11">Perú. Por https no responde ni desde el Perú.</text>
   </g>
   <g class="ar-node-g" id="a2-n-src-pages" data-node="src-pages">
-    <title>SENAMHI, ANA, IMARPE…. Las 13 páginas de su lista fija, guardadas como respaldo; las geobloqueadas según el registro solo llegan por aquí. La tabla de avisos del SENAMHI es un respaldo del nivel de sus avisos: desde el 17-12-2026 es una aplicación sin filas y el nivel sale del GeoServer (A12).</title>
+    <title>SENAMHI, ANA, IMARPE…. Las 15 páginas de su lista fija, guardadas como respaldo; las geobloqueadas según el registro solo llegan por aquí. La tabla de avisos del SENAMHI es un respaldo del nivel de sus avisos: desde el 17-12-2026 es una aplicación sin filas y el nivel sale del GeoServer (A12).</title>
     <rect class="ar-node ar-g-sources" x="758" y="615.6" width="280" height="166.3" rx="8"/>
     <rect class="ar-f-sources" x="758" y="623.6" width="4" height="150.3" rx="2"/>
     <rect class="ar-tile ar-f-sources" x="770" y="625.6" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-sources" transform="translate(773 628.6)"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></g>
     <text class="ar-t" x="808" y="640.1" font-size="12.5">SENAMHI, ANA,</text>
     <text class="ar-t" x="808" y="656.4" font-size="12.5">IMARPE…</text>
-    <text class="ar-s" x="770" y="677" font-size="11">Las 13 páginas de su lista fija, guardadas</text>
+    <text class="ar-s" x="770" y="677" font-size="11">Las 15 páginas de su lista fija, guardadas</text>
     <text class="ar-s" x="770" y="692.2" font-size="11">como respaldo; las geobloqueadas según el</text>
     <text class="ar-s" x="770" y="707.4" font-size="11">registro solo llegan por aquí. La tabla de</text>
     <text class="ar-s" x="770" y="722.6" font-size="11">avisos del SENAMHI es un respaldo del nivel</text>
