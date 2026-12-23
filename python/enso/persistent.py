@@ -190,15 +190,20 @@ class _Run:
         self.pending: list[tuple[str, str, str]] = []  # escalados que respondieron bien hace poco: su issue sigue abierto
 
     def observe(self, key: str, kind: str, ident: str, label: str, state: Optional[str], cadence: float,
-                since_hint: Optional[datetime] = None, detail: str = "") -> None:
-        """Suma esta corrida a la fuente o feed ``key`` (``state`` None: respondió bien)."""
+                since_hint: Optional[datetime] = None, detail: str = "", url: Optional[str] = None) -> None:
+        """Suma esta corrida a la fuente o feed ``key`` (``state`` None: respondió bien). ``url``: la que se pidió
+        (de un feed): si cambió desde la entrada anterior, la cuenta empieza de nuevo (``_moved``)."""
         self.seen.add(key)
         old = self.prev.get(key) if isinstance(self.prev.get(key), dict) else {}
+        if _moved(old, url):
+            old = {}
         if state is None:
             if old:
                 self._healthy(key, kind, ident, label, old)
             return
         self._degraded(key, kind, ident, label, state, cadence, since_hint, detail, old)
+        if url:
+            self.out[key]["url"] = url
 
     def _healthy(self, key: str, kind: str, ident: str, label: str, old: dict) -> None:
         """Bien en esta corrida. Sale del estado (y su incidencia se cierra) cuando lleva recoverHours y
@@ -284,7 +289,7 @@ def _observe_feeds(run: _Run, feeds: list, plan: dict, now: datetime, cfg: dict,
         detail = _feed_detail(st)
         run.observe(f"feed:{st['id']}", kind, st["id"], st.get("name") or st["id"], state,
                     getattr(feed, "stale_days", 7) if state in ("inactive", "carried", "empty") else 1, hint,
-                    str(detail)[:200])
+                    str(detail)[:200], url=getattr(feed, "url", None))
 
 
 def _log_groups(log, groups: dict[str, list[str]], cfg: dict) -> None:
@@ -307,13 +312,27 @@ def _repeat_unseen(log, old: dict, regroup: dict[str, list[str]]) -> None:
                 "degraded-persistent", msg + ".")
 
 
-def _carry_unseen(run: _Run, catalog: Optional[set]) -> dict[str, list[str]]:
+def _moved(old: dict, url: Optional[str]) -> bool:
+    """Si la entrada anterior es de otra URL que la de ahora: la caída era de la dirección vieja (las secciones de RPP
+    pasaron el 22-12-2026 a Google Noticias y seguían «caídas desde el 18-12» hasta volver a leerse)."""
+    return bool(url and old.get("url") and old["url"] != url)
+
+
+def _not_carried(run: _Run, key: str, old: object, catalog: Optional[set], urls: Optional[dict]) -> bool:
+    """Si una entrada que la corrida no revisó no se conserva: ya revisada, fuera del catálogo o de otra URL."""
+    if key in run.seen or not isinstance(old, dict) or (catalog is not None and key not in catalog):
+        return True
+    return _moved(old, (urls or {}).get(key))
+
+
+def _carry_unseen(run: _Run, catalog: Optional[set], urls: Optional[dict] = None) -> dict[str, list[str]]:
     """Lo que esta corrida no revisó: conserva su cuenta (sin sumar) y, si ya escalaba, la incidencia sigue abierta.
-    Devuelve las líneas de los feeds no revisados por estado."""
+    Lo de una URL que el catálogo ya no usa (``urls``: clave → URL actual) se olvida. Devuelve las líneas de los
+    feeds no revisados por estado."""
     forget = timedelta(days=run.cfg.get("forgetDays", 30))
     regroup: dict[str, list[str]] = {}
     for key, old in run.prev.items():
-        if key in run.seen or not isinstance(old, dict) or (catalog is not None and key not in catalog):
+        if _not_carried(run, key, old, catalog, urls):
             continue
         last = _parse(old.get("lastAt"))
         if last is None or run.now - last > forget:
@@ -334,7 +353,7 @@ def _log_regroup(log, regroup: dict[str, list[str]], groups: dict[str, list[str]
 
 def update(previous: Optional[dict], now: datetime, log, *, sources: Optional[list] = None,
            feeds: Optional[list] = None, plan: Optional[dict] = None, cfg: Optional[dict] = None,
-           official=None, catalog: Optional[set] = None, prev_state: str = "ok") -> dict:
+           official=None, catalog: Optional[set] = None, prev_state: str = "ok", urls: Optional[dict] = None) -> dict:
     """Estado nuevo (lo que se publica en ``degraded.json``) a partir del anterior y de esta corrida.
 
     ``sources``: pares (``Source``, ``Acquired``) revisados en la corrida; ``feeds``: pares (``Feed``, estado de
@@ -353,7 +372,7 @@ def update(previous: Optional[dict], now: datetime, log, *, sources: Optional[li
         _observe_feeds(run, feeds, plan, now, cfg, official)
     run.flush_pending()
     _log_groups(log, run.groups, cfg)
-    _log_regroup(log, _carry_unseen(run, catalog), run.groups)
+    _log_regroup(log, _carry_unseen(run, catalog, urls), run.groups)
     out = run.out
     return {"version": 1, "entities": dict(sorted(out.items())),
             "escalated": sorted(k for k, v in out.items() if v.get("escalated"))}

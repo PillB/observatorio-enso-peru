@@ -261,3 +261,42 @@ def test_publication_carries_the_count_to_the_next_run(pub, tmp_path):
     now = json.loads((out / P.FILE).read_text(encoding="utf-8"))["entities"]
     assert now["source:igp-icen"]["runs"] == 10 and now["source:igp-icen"]["since"] == old["since"]
     assert "source:fuente-retirada" not in now  # ya no está en el catálogo
+
+
+def _rpp_down_escalated():
+    """La sección de RPP caída (404) desde el 18-12-2026, escalada, con la URL vieja del feed de RPP."""
+    old_url = "https://rpp.pe/rss/peru/amazonas"
+    feeds = [(_feed("rpp-amazonas", old_url), _st("rpp-amazonas", ok=False, error="HTTP 404"))]
+    st, log = _runs(10, feeds=feeds)
+    rec = st["entities"]["feed:rpp-amazonas"]
+    assert rec["escalated"] and rec["url"] == old_url and ("feeds-down", "warning") in _codes(log)
+    return st
+
+
+def test_a_feed_whose_url_changed_and_was_not_read_drops_the_old_urls_down_state():
+    """22-12-2026: las secciones de RPP pasaron a Google Noticias; la corrida siguiente no las leyó (una vez cada 20 h)
+    y repetía «caído desde el 18-12, no se revisó en esta corrida» por la URL que ya no se usa."""
+    st = _rpp_down_escalated()
+    log = obs.EventLog()
+    new = "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Famazonas"
+    st2 = P.update(st, T0 + timedelta(days=10), log, feeds=[], plan=PLAN, catalog={"feed:rpp-amazonas"},
+                   urls={"feed:rpp-amazonas": new})
+    assert "feed:rpp-amazonas" not in st2["entities"] and not _codes(log)
+
+
+def test_a_feed_with_the_same_url_not_read_keeps_its_state():
+    st = _rpp_down_escalated()
+    log = obs.EventLog()
+    st2 = P.update(st, T0 + timedelta(days=10), log, feeds=[], plan=PLAN, catalog={"feed:rpp-amazonas"},
+                   urls={"feed:rpp-amazonas": "https://rpp.pe/rss/peru/amazonas"})
+    assert st2["entities"]["feed:rpp-amazonas"]["escalated"] and _codes(log)
+
+
+def test_a_feed_read_at_a_new_url_starts_its_count_again():
+    st = _rpp_down_escalated()
+    log = obs.EventLog()
+    new = "https://news.google.com/rss/search?q=site%3Arpp.pe%2Fperu%2Famazonas"
+    st2 = P.update(st, T0 + timedelta(days=10), log, plan=PLAN,
+                   feeds=[(_feed("rpp-amazonas", new), _st("rpp-amazonas", items=0, active=False))])
+    rec = st2["entities"].get("feed:rpp-amazonas")
+    assert rec is None or (rec["runs"] == 1 and not rec["escalated"] and rec["url"] == new)

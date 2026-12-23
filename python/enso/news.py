@@ -109,6 +109,9 @@ def _rpp_section(path: str) -> str:
             + "%20when%3A30d&hl=es-419&gl=PE&ceid=PE:es-419")
 
 
+RPP_MADRE_DE_DIOS = ("https://news.google.com/rss/search?q=site%3Arpp.pe%20%22Madre%20de%20Dios%22%20when%3A30d"
+                     "&hl=es-419&gl=PE&ceid=PE:es-419")
+
 FEEDS: list[Feed] = [
     # Perú
     # El 11 dic 2026 Andina retiró «/agencia/rss/3.xml» (HTTP 404); el feed general sigue en «/agencia/rss».
@@ -346,7 +349,9 @@ FEEDS: list[Feed] = [
          kind="agregador", scope="local", stale_days=3, department="17"),
     Feed("radio-madre-de-dios", "Radio Madre de Dios", "peru", "https://noticias.madrededios.com/rss/",
          kind="radio", scope="local", stale_days=21, department="17"),
-    Feed("rpp-madre-de-dios", "RPP Noticias · Madre de Dios", "peru", _rpp_section("peru/madre-de-dios"), home="https://rpp.pe/peru/madre-de-dios",
+    # Google Noticias no indexa la sección de Madre de Dios desde el 29-10-2026 (site:rpp.pe/peru/madre-de-dios da 0
+    # notas en 30 días aunque RPP sigue publicando en ella): se buscan las notas de RPP que nombran la región.
+    Feed("rpp-madre-de-dios", "RPP Noticias · Madre de Dios", "peru", RPP_MADRE_DE_DIOS, home="https://rpp.pe/peru/madre-de-dios",
          kind="radio", scope="local", stale_days=30, department="17"),
     # Moquegua
     Feed("gobpe-regionmoquegua", "Gobierno Regional de Moquegua (gob.pe)", "peru", "https://www.gob.pe/busquedas.rss?contenido[]=noticias&institucion[]=regionmoquegua&sort_by=recent",

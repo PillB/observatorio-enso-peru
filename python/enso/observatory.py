@@ -2383,6 +2383,11 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     return res
 
 
+def _feed_urls(feeds) -> dict[str, str]:
+    """La URL actual de cada feed del catálogo, por clave de ``degraded.json``."""
+    return {f"feed:{f.id}": f.url for f in feeds}
+
+
 def track_degradation(prev: "PreviousPublication", acquired: dict[str, "Acquired"], news: Optional[dict],
                       plan: Optional[dict], log: EventLog, now: datetime) -> Optional[dict]:
     """Cuenta de corridas seguidas con cada fuente o feed degradado (``enso.persistent``, ``degraded-persistent``):
@@ -2400,6 +2405,7 @@ def track_degradation(prev: "PreviousPublication", acquired: dict[str, "Acquired
         catalog = {f"source:{s.id}" for s in SOURCES} | {f"feed:{f.id}" for f in N.FEEDS}
         return persistent.update(before, now, log, sources=[(a.source, a) for a in acquired.values()], feeds=feeds,
                                  plan=plan or {}, official=official_alerts, catalog=catalog,
+                                 urls=_feed_urls(N.FEEDS),
                                  prev_state=prev.state.get(persistent.FILE, "ok") if prev.base else "missing")
     except Exception as exc:  # noqa: BLE001 — la cuenta nunca detiene la publicación
         log.add("warning", "degraded", "validate", "degraded-exception",
