@@ -1627,9 +1627,10 @@ def test_coen_feeds_are_kept_from_peru_whatever_the_registry_says(tmp_path, monk
     n8n del día anterior. El recolector del Perú guarda su propia copia cada noche aunque el registro los dé a Actions
     y n8n, con las mismas URL que el registro (la corrida diaria busca la copia por la URL que pidió)."""
     reg = json.loads((Path(__file__).resolve().parents[2] / "registry" / "sources.json").read_text(encoding="utf-8"))
-    coen = {s["id"]: s for s in reg["sources"] if s["id"].startswith("news-indeci-coen")}
-    assert {i: "peru-server" in s["channels"] for i, s in coen.items()} == {
-        "news-indeci-coen": False, "news-indeci-coen-boletines": False}
+    # Como el 22-12-2026: la sonda daba los dos feeds a Actions y n8n (el 23-12 ya los medía geobloqueados).
+    coen = {s["id"]: {**s, "channels": ["actions", "n8n"], "by_url": {}} for s in reg["sources"]
+            if s["id"].startswith("news-indeci-coen")}
+    assert set(coen) == {"news-indeci-coen", "news-indeci-coen-boletines"}
     idx = _collect(tmp_path, monkeypatch, _coen_from_peru, {**reg, "sources": list(coen.values())})
     got = {e["url"]: (e["class"], bool(e["file"])) for e in idx["entries"] if e["group"] == "indeci-coen"}
     assert got == {s["url"]: ("ok", True) for s in coen.values()}
