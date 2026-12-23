@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-22T22:20:33+00:00",
+ "generated_at": "2026-12-23T02:18:58+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -8882,14 +8882,19 @@
   {
    "id": "news-senamhi-incendios",
    "group": "senamhi",
-   "name": "SENAMHI · peligro de incendios forestales, índice FWI (servidor GEOSINPAD del INDECI)",
+   "name": "SENAMHI · peligro de incendios forestales, índice FWI (GeoServer IDESEP del SENAMHI)",
    "institution": "SENAMHI",
-   "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_09_03:09_03_999_03_001_513_0000_00_00&CQL_FILTER=intensidad%3C%3E%27BAJO%27",
    "expect": "json",
    "method": "api",
    "kind": "feed",
-   "home": "https://geosinpad.indeci.gob.pe/",
-   "alt_urls": [],
+   "home": "https://idesep.senamhi.gob.pe/",
+   "alt_urls": [
+    "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson"
+   ],
+   "alt_expect": [
+    "json"
+   ],
    "hazards": [
     "incendio"
    ],
@@ -8900,30 +8905,41 @@
    "notes": "tipo de medio: gobierno; alcance: hazard",
    "tier": 1,
    "geoblock": {
-    "status": "suspected-geoblock",
+    "status": "open",
     "from": [
-     "github-actions",
-     "n8n-aws-us-east-1"
+     "github-actions"
     ],
-    "open_from": [],
+    "open_from": [
+     "actions"
+    ],
     "us": {
-     "class": "timeout",
-     "robots": "allowed"
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
     },
     "peru": null,
     "actions": {
-     "class": "timeout",
-     "robots": "allowed"
+     "class": "ok",
+     "http": 200,
+     "robots": "absent"
     },
-    "n8n": {
-     "class": "timeout"
-    }
+    "n8n": null
    },
    "channels": [
+    "actions",
+    "n8n",
     "peru-server"
    ],
    "geoblocked": true,
    "by_url": {
+    "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_09_03:09_03_999_03_001_513_0000_00_00&CQL_FILTER=intensidad%3C%3E%27BAJO%27": {
+     "status": "open",
+     "channels": [
+      "actions",
+      "n8n"
+     ],
+     "robots": "allowed"
+    },
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson": {
      "status": "suspected-geoblock",
      "channels": [

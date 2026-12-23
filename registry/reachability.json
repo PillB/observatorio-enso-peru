@@ -1774,6 +1774,20 @@
     }
    }
   },
+  "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_09_03:09_03_999_03_001_513_0000_00_00&CQL_FILTER=intensidad%3C%3E%27BAJO%27": {
+   "actions": {
+    "github-actions": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 5985042,
+     "ms": 1496,
+     "detail": "",
+     "robots": "absent",
+     "at": "2026-12-21T17:23:13+00:00",
+     "vantage": "github-actions"
+    }
+   }
+  },
   "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_acti_quebrada:view_av_activ_qdra&propertyName=nivel,fecha,nombdep,nombprov,nombdist": {
    "actions": {
     "github-actions": {

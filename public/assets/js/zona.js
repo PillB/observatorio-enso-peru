@@ -17,9 +17,12 @@ import { html, raw, esc, safeUrl, $, $$, storage } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
-import { loadAll, downloadTeamCsv } from './historico.js';
+import { loadAll, downloadTeamCsv, dl } from './historico.js';
 import { blocks } from './historico-detalle.js';
 import { phaseOf } from './alertmap.js';
+import { avisoKey, mergeCopies } from './lib/avisos.js';
+
+export { avisoKey, mergeCopies };
 import { zoneLevels, zoneSplit, rankAt } from './lib/zones.js';
 
 const CODE_RE = /^\d{2}(\d{2}){0,2}$/;
@@ -313,24 +316,6 @@ function readArea() {
 
 /** Avisos que tocan el lugar, separados con las mismas reglas de vigencia que el mapa de alertas (``phaseOf``):
  * vigentes o en curso, y próximos. Los vencidos y los reportes pasados no se muestran aquí. */
-/** El aviso del SENAMHI del que sale el nivel de una publicación («aviso N° 526-2026»): el SENAMHI lo publica en
- * Telegram y el INDECI lo difunde como «Aviso meteorológico N° 526 del SENAMHI»; son el mismo aviso. */
-export const avisoKey = (a) => { const m = /\baviso N° (\d+)-(\d{4})\b/.exec(a?.severity?.basis || ''); return m ? `${m[2]}-${m[1]}` : null; };
-
-/** Un aviso una sola vez: la publicación del SENAMHI (o la primera), con ``alsoBy`` = las otras instituciones que lo
- * difundieron. Sin número de aviso, cada publicación queda como está. */
-export function mergeCopies(list) {
-  const out = [], byKey = new Map();
-  for (const a of list) {
-    const k = avisoKey(a), first = k && byKey.get(k);
-    if (!first) { const x = { ...a, alsoBy: [] }; out.push(x); if (k) byKey.set(k, x); continue; }
-    const keepNew = a.institution === 'SENAMHI' && first.institution !== 'SENAMHI';
-    const [main, copy] = keepNew ? [a, first] : [first, a];
-    Object.assign(first, { ...main, alsoBy: [...new Set([...first.alsoBy, copy.institution])].filter((i) => i !== main.institution) });
-  }
-  return out;
-}
-
 export function currentAlerts(items, now) {
   const withPhase = mergeCopies(items).map((a) => ({ a, phase: phaseOf(a, now) }));
   return {
@@ -356,11 +341,11 @@ function statCard(label, value, note) {
   return html`<div class="card metric"><div class="metric-name">${label}</div><div class="metric-val" style="font-size:1.6rem;font-weight:700">${value}</div><div class="muted small">${note}</div></div>`;
 }
 
-function seasonTable(rows) {
+export function seasonTable(rows) {
   if (!rows.length) return html`<p class="muted">Ningún registro de este lugar trae el mes.</p>`;
   return html`<div class="table-wrap"><table class="data zn-season"><caption class="visually-hidden">Registros por peligro y mes</caption>
     <thead><tr><th scope="col">Peligro</th>${F.MESES.map((m) => html`<th scope="col" title="${m}">${m.slice(0, 3)}</th>`)}<th scope="col">Total</th></tr></thead>
-    <tbody>${rows.slice(0, 8).map(({ t, m, n }) => { const max = Math.max(...m); return html`<tr><th scope="row">${t}</th>${m.map((v) => html`<td class="zn-h${heat(v, max)}">${v || ''}</td>`)}<td><strong>${F.fmtNumber(n)}</strong></td></tr>`; })}</tbody></table></div>
+    <tbody>${rows.slice(0, 8).map(({ t, m, n }) => { const max = Math.max(...m); return html`<tr><th scope="row">${dl(t)}</th>${m.map((v) => html`<td class="zn-h${heat(v, max)}">${v || ''}</td>`)}<td><strong>${F.fmtNumber(n)}</strong></td></tr>`; })}</tbody></table></div>
     <p class="muted small">Cada fila se colorea respecto de su propio mes más alto. Solo cuenta registros con mes conocido.</p>`;
 }
 
@@ -443,6 +428,22 @@ export function lastIcen(icenNow, fromCatalog) {
   return fromCatalog || [];
 }
 
+/** Las cifras de Mi zona en palabras (informe UX del 21-12-2026): «72 %» y «×6,5» en tarjetas grandes se leían como
+ * pronósticos aunque la página dice que no lo son. Las tasas con su intervalo quedan en «con su margen de error». */
+export function plainEvery(retorno, years) {
+  const span = years.length ? `temporadas ${years[0]}-${years[years.length - 1]} (DesInventar)` : 'DesInventar';
+  if (!retorno) return span;
+  const n = Math.round(retorno);
+  return n <= 1 ? `casi todos los años, ${span}` : `más o menos uno de cada ${n} años, ${span}`;
+}
+
+export function plainNino(razon) {
+  if (!razon) return '—';
+  if (razon < 0.8) return 'Menos';
+  if (razon < 1.25) return 'Parecido';
+  return razon < 1.75 ? 'Algo más' : `Unas ${F.fmtNumber(Math.round(razon))} veces más`;
+}
+
 function report(D, feed, area, now, K, S, icenNow = null) {
   const names = D.sum.nombres;
   const recs = D.recs.filter((r) => r.u.startsWith(area));
@@ -457,12 +458,17 @@ function report(D, feed, area, now, K, S, icenNow = null) {
   return html`
     <div class="grid g3">
       ${statCard('Registros', F.fmtNumber(st.registros), `desde ${recs.length ? recs.reduce((m, r) => (r.d < m ? r.d : m), '9999').slice(0, 4) : '—'}, todas las fuentes`)}
-      ${statCard('Años con daños', `${st.aniosConEvento} de ${st.aniosCobertura}`, `temporadas ${years[0]}-${years[years.length - 1]} (DesInventar)`)}
-      ${statCard('Uno cada', st.periodoRetorno ? `${F.fmtNumber(st.periodoRetorno, 1)} años` : '—', `IC 95 %: ${ic(st.periodoRetornoIC, (v) => F.fmtNumber(v, 1))}`)}
-      ${statCard('En los próximos 5 años', fmtP(st.prob5Anios), `IC 95 %: ${ic(st.prob5AniosIC, fmtP)}`)}
-      ${statCard('Con El Niño costero', st.razonNino ? `×${F.fmtNumber(st.razonNino, 1)}` : '—', st.razonNino ? `lugares con daños por año frente a las demás temporadas (IC ${ic(st.razonNinoIC, (v) => F.fmtNumber(v, 1))})` : 'sin datos suficientes')}
-      ${statCard('Último registro', last ? F.fmtDate(last.d) : '—', last ? `${last.t}` : 'ninguno')}
+      ${statCard('Años con daños', `${st.aniosConEvento} de ${st.aniosCobertura}`, plainEvery(st.periodoRetorno, years))}
+      ${statCard('Con El Niño costero', plainNino(st.razonNino), st.razonNino ? 'más lugares con daños por año que en las demás temporadas' : 'sin datos suficientes')}
+      ${statCard('Último registro', last ? F.fmtDate(last.d) : '—', last ? dl(last.t) : 'ninguno')}
     </div>
+    <details class="more zn-stats"><summary>Las mismas cifras con su margen de error</summary>
+      <p class="muted small">Es la historia del catálogo, no un pronóstico. El intervalo (IC 95 %) dice entre qué valores puede estar cada cifra con los años que hay.</p>
+      <ul>
+        <li>Un año con daños cada ${st.periodoRetorno ? `${F.fmtNumber(st.periodoRetorno, 1)} años` : '—'} (IC 95 %: ${ic(st.periodoRetornoIC, (v) => F.fmtNumber(v, 1))}).</li>
+        <li>Probabilidad de al menos un año con daños en 5 años, si todo sigue como antes: ${fmtP(st.prob5Anios)} (IC 95 %: ${ic(st.prob5AniosIC, fmtP)}).</li>
+        <li>Con El Niño costero: ${st.razonNino ? `×${F.fmtNumber(st.razonNino, 1)}` : '—'} lugares con daños por año frente a las demás temporadas (IC 95 %: ${ic(st.razonNinoIC, (v) => F.fmtNumber(v, 1))}).</li>
+      </ul></details>
     ${small ? html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>Pocos años con registros: los intervalos son muy anchos. Mire también la provincia y el departamento.</p></div>` : ''}
     <section class="card" aria-labelledby="zn-hoy"><h2 id="zn-hoy">Hoy</h2>
       <p>${D.ongoing ? html`Evento en curso en el catálogo: <strong>${D.ongoing}</strong>.` : 'Sin un evento ENSO en curso en el catálogo.'}${period ? html` Último ICEN publicado: <strong>${F.fmtValue(icen, 'degC')}</strong> (${F.fmtMonth(period)}).` : ''}</p>

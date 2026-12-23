@@ -87,6 +87,15 @@ export function relativeDays(n) {
   return m < 18 ? `hace ${m} meses` : `hace ${Math.round(n / 365)} años`;
 }
 
+/** La antigüedad de la semana de OISST: NOAA publica cada lunes la semana centrada en el miércoles anterior, así que
+ * un dato «hace 12 días» puede ser el último que hay. Junto al «Al día» del panel de vigencia, «hace 12 días» solo
+ * parecía atrasado (informe UX del 21-12-2026). Hasta 16 días es la semana vigente (el mismo límite que la marca N/D). */
+export function weekAge(n) {
+  const rel = relativeDays(n);
+  if (n === null || n === undefined) return rel;
+  return n <= 16 ? `${rel}: es la última; NOAA publica cada lunes` : `${rel}: NOAA ya debió publicar una más nueva`;
+}
+
 export function monthIndex(period) {
   const m = /^(\d{4})-(\d{2})/.exec(period || '');
   return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : NaN;

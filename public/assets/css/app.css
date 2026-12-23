@@ -123,6 +123,9 @@ a.icon-btn { text-decoration: none; }
 .icon-btn:hover { border-color: var(--brand); color: var(--brand); }
 .icon-btn svg { width: 18px; height: 18px; }
 @media (max-width: 560px) { .icon-btn .lbl { display: none; } .brand-tag { display: none; } .header-inner { padding: 8px 14px; gap: 8px; } }
+/* Teléfono: solo el menú queda fijo; la fila de la marca sube con la página (app.js, trackHeaderRow). */
+/* Durante el tutorial la cabecera entera queda fija, como antes: su planificador cuenta con una cabecera de alto fijo. */
+@media (max-width: 560px) { html:not(.tour-on) .site-header { top: calc(-1 * var(--hdr-row, 0px)); } html { scroll-padding-top: 60px; } }
 
 /* Navegación */
 .nav { border-top: 1px solid var(--line-2); }

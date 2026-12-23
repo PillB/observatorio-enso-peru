@@ -32,7 +32,7 @@ from typing import Iterable, Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from .archive import news_page
-from .feedparse import LIMA, FeedError, parse as parse_any, truncated
+from .feedparse import LIMA, MAX_FEED_BYTES, FeedError, parse as parse_any, truncated
 from .geo import FOREIGN_RE, PERU_RE as PERU_WORD_RE
 
 
@@ -57,6 +57,8 @@ class Feed:
     adapter: str = "feed"
     #: Las entradas más antiguas se ignoran (listados que acumulan años de boletines).
     max_age_days: Optional[int] = None
+    #: Tamaño máximo de la respuesta (``feedparse.parse``).
+    max_bytes: int = MAX_FEED_BYTES
     #: Peligros que cubre una fuente oficial de alertas (para el registro de fuentes).
     covers: tuple[str, ...] = ()
     #: Capa de ArcGIS (``adapter="arcgis"``): el nombre que la capa del URL tiene en el servidor. Una capa vacía no
@@ -458,10 +460,15 @@ FEEDS: list[Feed] = [
          kind="gobierno", scope="hazard", stale_days=10, adapter="arcgis", layer="SDE.SENAMHI_AvisoHidrologico24H",
          covers=("inundacion", "sequia"),
          alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",)),
-    Feed("senamhi-incendios", "SENAMHI · peligro de incendios forestales, índice FWI (servidor GEOSINPAD del INDECI)", "peru",
-         "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1"
-         "&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",
-         kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoFWI24H", covers=("incendio",)),
+    # El índice FWI del día (bajo a extremo) está en la capa «FWI actual» del GeoServer del SENAMHI, con los mismos
+    # campos (rango, intensidad, fecha) que la copia de GEOSINPAD; se pide sin el nivel bajo (transparente en el mapa,
+    # 4 de los 10 MB de la capa). Con geometría completa pesa unos 6 MB (diciembre de 2026): más en temporada seca.
+    Feed("senamhi-incendios", "SENAMHI · peligro de incendios forestales, índice FWI (GeoServer IDESEP del SENAMHI)", "peru",
+         IDESEP_WFS + "&typeName=g_09_03:09_03_999_03_001_513_0000_00_00&CQL_FILTER=intensidad%3C%3E%27BAJO%27",
+         kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoFWI24H", covers=("incendio",),
+         max_bytes=20_000_000,
+         alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1"
+              "&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",)),
     Feed("senamhi-lluvias", "SENAMHI · avisos de precipitaciones para 24 horas (GeoServer IDESEP del SENAMHI)", "peru",
          IDESEP_WFS + "&typeName=g_prono_pp_24h:view_aviso24h&propertyName=nivel,fecha,geom",
          kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoPP24H", covers=("lluvias",),
@@ -1157,7 +1164,7 @@ def _parse_body(f: Feed, body: bytes, now: datetime, st: dict):
     """El feed leído, o None si no se pudo leer (el motivo queda en ``st``)."""
     try:
         parsed = parse_any(body, base_url=f.url, default_tz=LIMA if f.region == "peru" else timezone.utc, now=now,
-                           adapter=f.adapter)
+                           adapter=f.adapter, max_bytes=f.max_bytes)
     except FeedError as exc:
         st["error"] = str(exc)
         st["formatError"] = True  # respondió, pero con otra forma (una capa renumerada, otro formato)
