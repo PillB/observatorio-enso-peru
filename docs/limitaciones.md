@@ -70,8 +70,9 @@ incendios forestales del SENAMHI solo se lee de GEOSINPAD (INDECI), que no
 responde desde Actions ni desde n8n desde el 17-12-2026: mientras tanto falta. Las demás
 páginas del SENAMHI y de la ANA se archivan, pero todavía no alimentan
 indicadores. Del IMARPE, el repositorio no responde a GitHub Actions desde
-el 22 de octubre de 2026 (desde el Perú aún no se midió): la sonda semanal
-asigna sus búsquedas al recolector del Perú, y desde el kit 2 del recolector
+el 22 de octubre de 2026 (el nombre no resuelve fuera del Perú; desde el Perú
+responde, según las mediciones del recolector de noviembre y diciembre): la
+sonda semanal asigna sus búsquedas al recolector del Perú, y desde el kit 2 del recolector
 también los paquetes y PDF de cada documento van en su copia; sin ellos, los
 PDF llegan por la DHN, el Internet Archive o la consola de documentos. Su
 sitio web responde a n8n; a Actions le pide a veces una verificación
