@@ -140,7 +140,11 @@ instaladores, los lanzadores de doble clic, la verificación y este manual.
 - **Última versión:** [recolector-peru.zip](https://github.com/PillB/observatorio-enso-peru/releases/download/recolector-kit/recolector-peru.zip)
   ([sha256](https://github.com/PillB/observatorio-enso-peru/releases/download/recolector-kit/recolector-peru.zip.sha256)).
   Lo publica el flujo `recolector-kit` en cada cambio de `main` que toca
-  el recolector, después de probarlo en Windows, macOS y Linux. Si el
+  el recolector, después de probarlo en Windows, macOS y Linux. Un sistema
+  que GitHub no llegó a probar porque no tenía equipos libres (desde el
+  22-12-2026 pasa con macOS) no frena la versión: sus notas dicen cuál
+  quedó sin probar (`python/tools/kit_gate.py`). Una prueba que corrió y
+  falló sí la frena. Si el
   repositorio pasa a ser privado, este enlace pide iniciar sesión en
   GitHub: compartir el .zip directamente (`ACTUALIZAR` sigue funcionando,
   porque descarga con el token).

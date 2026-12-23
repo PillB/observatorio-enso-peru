@@ -220,27 +220,44 @@ jobs:
           test ! -e "$dest" && ! crontab -l 2>/dev/null | grep -q observatorio-enso-recolector
 
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # always(): un trabajo de macOS que ningún equipo de GitHub tomó no frena el kit (python/tools/kit_gate.py decide).
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.result == 'success'
     needs: [build, unit, install]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: read
     concurrency:
       group: recolector-kit-release
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: python/tools/kit_gate.py
+      - name: Every test passed, or never got a runner
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100" > "$RUNNER_TEMP/jobs.json"
+          python3 python/tools/kit_gate.py "$RUNNER_TEMP/jobs.json" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v8
         with:
           name: recolector-peru
           path: dist
       - name: Publish the kit to the recolector-kit release
         env:
+          UNTESTED: ${{ steps.gate.outputs.untested }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           notes="Kit del recolector desde el Perú. Instrucciones: https://github.com/${GH_REPO}/blob/main/docs/servidor-peru.md
           Versión del commit ${GITHUB_SHA::7}, probada en Windows, macOS y Linux. sha256: $(cut -d' ' -f1 dist/recolector-peru.zip.sha256)"
+          if [ -n "$UNTESTED" ]; then
+            notes="$notes
+          Sin probar en esta versión, porque GitHub no tenía equipos libres: $UNTESTED. Se prueban de nuevo en la próxima."
+          fi
           if ! gh release view recolector-kit >/dev/null 2>&1; then
             gh release create recolector-kit --target "$GITHUB_SHA" --title "Recolector desde el Perú (kit)" \
               --notes "$notes" --latest=false
