@@ -19,14 +19,17 @@ CTX = ssl.create_default_context()
 def get(url, n=4_000_000):
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30, context=CTX) as r:
-            return r.status, r.headers.get("content-type", ""), r.read(n)
+            return r.status, r.headers.get("content-type", ""), r.read(n), r.geturl()
     except urllib.error.HTTPError as e:
-        return e.code, e.headers.get("content-type", ""), e.read(2000)
+        return e.code, e.headers.get("content-type", ""), e.read(2000), url
     except Exception as e:  # noqa: BLE001 - es un diagnóstico
-        return None, type(e).__name__, str(e).encode()
+        return None, type(e).__name__, str(e).encode(), url
 
 
-def scripts(base, html):
+def scripts(page, html):
+    """Los ``src`` se resuelven contra el ``<base href>`` del documento (Angular usa ``/``), no contra la página."""
+    m = re.search(r'<base[^>]+href="([^"]*)"', html)
+    base = urljoin(page, m.group(1)) if m else page
     return {urljoin(base, s) for s in re.findall(r'<script[^>]+src="([^"]+\.js)"', html)}
 
 
@@ -46,10 +49,11 @@ CAND_RE = re.compile(r"api|aviso|rest|servic|json|ws", re.I)
 def read_pages(out):
     todo = []
     for p in PAGES:
-        st, ct, body = get(p)
+        st, ct, body, final = get(p)
         html = body.decode("utf-8", "replace")
-        out["pages"][p] = {"status": st, "type": ct, "bytes": len(body), "ng": re.findall(r'ng-version="([^"]+)"', html)}
-        todo += sorted(scripts(p, html))
+        out["pages"][p] = {"status": st, "type": ct, "bytes": len(body), "final": final,
+                           "ng": re.findall(r'ng-version="([^"]+)"', html)}
+        todo += sorted(scripts(final, html))
     return todo
 
 
@@ -65,7 +69,7 @@ def read_js(out, todo):
         if u in seen:
             continue
         seen.add(u)
-        st, _, body = get(u)
+        st, _, body, _ = get(u)
         js = body.decode("utf-8", "replace")
         out["js"][u] = {"status": st, "bytes": len(body)}
         todo += sorted(chunks(u, js) - seen)
@@ -74,7 +78,7 @@ def read_js(out, todo):
 
 def probe(out):
     for u in [u for u in out["urls"] if CAND_RE.search(u) and "{" not in u][:40]:
-        st, ct, body = get(u, 300_000)
+        st, ct, body, _ = get(u, 300_000)
         out["probes"][u] = {"status": st, "type": ct, "bytes": len(body), "head": body[:400].decode("utf-8", "replace")}
 
 
