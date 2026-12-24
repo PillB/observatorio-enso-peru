@@ -1,0 +1,24 @@
+[
+ {
+  "file": "dom-dsv-mi-zona-icen.txt",
+  "card": {
+   "role": "DOM+DSV",
+   "gate": "G4",
+   "artifact": "108b62f37187",
+   "prompt-version": "1.1",
+   "level": "D"
+  },
+  "expected": "APPROVE"
+ },
+ {
+  "file": "qre-mi-zona-icen.txt",
+  "card": {
+   "role": "QRE",
+   "gate": "G6",
+   "artifact": "108b62f37187",
+   "prompt-version": "1.1",
+   "level": "D"
+  },
+  "expected": "APPROVE WITH CHANGES"
+ }
+]
