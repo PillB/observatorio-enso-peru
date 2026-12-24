@@ -484,9 +484,10 @@ Why each rule exists is in section 1 (Atil, Cemri and Greshake).
   push. A role called for the first time reviews the change. One that has already reviewed runs again only if the new
   commits touch a row that calls it; it reads `git diff <reviewed-sha>..HEAD` and the callers of what changed. If those
   commits only make the changes that the reviews asked for, one session by QRE checks each against its finding, together
-  with any role whose veto they lift. A merge that only brings `main` in, with nothing in `git show --cc`, reopens
-  nothing, and neither does a commit that only records a review. What that session finds in scope with low severity goes
-  to the follow-ups. Medium or worse means that patching is not working: go back to round 1 of `AGENT.md`.
+  with any role whose veto they lift. A merge that only brings `main` in, with nothing in `git show --remerge-diff`,
+  reopens nothing, and neither does a commit that only records a review. What that session finds with low severity needs
+  no other session: DEV makes the fix it names, with a test, or lists it as a follow-up. Something in scope of medium
+  severity or worse means that patching is not working: go back to round 1 of `AGENT.md`.
 - **Disagreement is a bug in the prompt.** Log the verdicts of repeated runs. If one role's runs disagree in more than
   one review in five over a month, find the ambiguous criterion and fix it instead of adding runs.
 - **Closing the gate.** The block of the role that decides is its own review, written without seeing the others. When
@@ -527,8 +528,8 @@ Run card
 - files in scope: <PATHS, or "every file in the diff">
 - prompt version: 1.4
 - model and version: <MODEL>; sampling settings: <VALUES, or "not shown">
-- tools allowed: read, search, git diff/show/log, the repository's own offline tests, and opening public pages,
-  including the live sources this change reads
+- tools allowed: read, search, git diff/show/log, the repository's own offline tests (not for a pull request from outside
+  the team), and opening public pages, including the live sources this change reads
 - write credentials and mail or chat connectors in this session: <none, or list them; do not use them>
 - budget: <MINUTES OR TURNS>
 
@@ -711,7 +712,7 @@ Alternatives: one block per gate inside the session; or one session per gate, as
 1. One verdict for several gates may hide which one is still open. Fixed: the card gives a level per gate, findings name theirs, and the parser says when one does not (`review-verdict.test.mjs`).
 2. A veto written with other punctuation may be lost. Fixed: a veto that names no gate counts at every gate of the card and goes to the verifier (same test).
 3. DEV writes the line that closes its own gate. Fixed: the ruling comes from a session that ends with its own block; DEV only copies it.
-4. Reviews may never end, because every fix is a new commit. Fixed: section 7 leaves the check of the fixes to one QRE session; what it finds is a follow-up if low, and sends the change back to round 1 if not.
+4. Reviews may never end, because every fix is a new commit. Fixed: section 7 leaves the check of the fixes to one QRE session; what it finds needs no other session if low, and sends the change back to round 1 if not.
 5. A pair holds the higher level of its two roles, so a clause could veto where its own role only approves. Gap: the parser cannot tell; the verifier has to, from the role that the scope line names.
 
 ### D9 — The tests of the process documents do not run when the site is published

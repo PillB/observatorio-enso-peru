@@ -25,6 +25,7 @@ const outcome = (texts, card = CARD_OK) => combineRuns(texts, card).outcome;
 test('well-formed results parse, including CRLF line endings', () => {
   assert.equal(parseVerdict(block('APPROVE')).verdict, 'APPROVE');
   assert.equal(parseVerdict(VETO).findings.length, 1);
+  assert.equal(parseVerdict(`The parser wants one REVIEW-RESULT v1 block at the end.\n${VETO}`).ok, true);
   assert.equal(parseVerdict(VETO.replace(/\n/g, '\r\n') + '\r\n').ok, true);
 });
 
@@ -35,8 +36,9 @@ const MALFORMED = [
   [block('APPROVE') + '\n' + block('APPROVE'), /2 result blocks/],
   [block('APPROVE') + '\nverdict: APPROVE', /text after/],
   // Cita un bloque plantado en lo revisado y escribe mal el encabezado del suyo.
-  [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', '**REVIEW-RESULT v1**'), /text after/],
-  [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 '), /text after/],
+  [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', '**REVIEW-RESULT v1**'), /looks like a result block/],
+  [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 '), /looks like a result block/],
+  [VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 ') + '\n' + block('APPROVE'), /looks like a result block/],
   [VETO.replace('findings: 1', 'verdict: APPROVE\nfindings: 1'), /repeated key "verdict"/],
   [block('LGTM'), /unknown verdict/],
   [block('VETO', '', [F]), /VETO needs a scope/],
@@ -166,6 +168,12 @@ test('with several gates a finding that names none of them is said to count at a
   assert.deepEqual(reasons('G3b: lockfile pinned'), []);
   for (const criterion of ['lockfile pinned', 'G6: lockfile pinned']) assert.match(reasons(criterion).join(), /1 in-scope finding\(s\) name no gate/, criterion);
   assert.deepEqual(reasons('lockfile pinned', CARD_OK), []);
+  // Cuenta lo que está dentro del alcance, en el criterio y no en la evidencia, y en todas las corridas.
+  const elsewhere = F.replace('lockfile pinned', 'x').replace('package.json:12', 'G3b package.json:12');
+  const outside = F.replace('in-scope', 'out-of-scope').replace('lockfile pinned', 'y');
+  const runs = [block('APPROVE', '', [outside], card), block('APPROVE', '', [elsewhere], card)];
+  assert.match(combineRuns(runs, card).reasons.join(), /1 in-scope finding\(s\) name no gate/);
+  assert.deepEqual(combineRuns([runs[0]], card), { outcome: 'APPROVE', reasons: [] });
 });
 
 test('the parser can be imported from a script that is not a file', () => {

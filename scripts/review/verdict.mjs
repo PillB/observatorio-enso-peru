@@ -4,7 +4,7 @@
 // está repetido o mal formado es «no revisado», nunca una aprobación. Los motivos van en inglés porque se le
 // devuelven al revisor, cuyo texto de instrucciones está en inglés.
 //
-// Uso: node scripts/review/verdict.mjs --role SEC --gate G1+G3b --level V+D --artifact <sha> --prompt-version 1.3 corrida1.txt …
+// Uso: node scripts/review/verdict.mjs --role SEC --gate G1+G3b --level V+D --artifact <sha> --prompt-version <versión> corrida1.txt …
 // --level dice qué tiene el rol en cada puerta de --gate, en el mismo orden; una sola letra vale para todas. Escribe {"outcome", "reasons", "findings"} en JSON y sale con 0 (nada que cambie la puerta), 1 (cambios pedidos o un
 // veto por verificar) o 2 (no revisado, o mal uso).
 
@@ -53,13 +53,17 @@ function problems(f, findings) {
   return findingProblems(f, findings);
 }
 
+/** Líneas que son una marca del bloque aunque traigan espacios o negritas: «**REVIEW-RESULT v1**» también es una. */
+const marks = (text) => text.split('\n').filter((l) => /^(END)?REVIEWRESULT(v1)?$/i.test(l.replace(/[^a-z0-9]/gi, ''))).length;
+
 /** El resultado de una corrida: {ok: true, …campos, findings: [líneas]} o {ok: false, reason}. */
 export function parseVerdict(text) {
   const clean = String(text).replace(/\r\n/g, '\n').trimEnd();
   const blocks = [...clean.matchAll(/^REVIEW-RESULT v1\n([\s\S]*?)\nEND-REVIEW-RESULT$/gm)];
   if (blocks.length !== 1) return { ok: false, reason: `${blocks.length} result blocks, need exactly 1` };
-  // El bloque leído es lo último del texto: si solo terminara igual, uno citado taparía al de verdad mal escrito.
-  if (blocks[0].index + blocks[0][0].length !== clean.length) return { ok: false, reason: 'text after the result block' };
+  // Otra marca, aunque mal escrita, es otro bloque: uno citado no puede tapar al de verdad, esté antes o después.
+  if (marks(clean) !== 2) return { ok: false, reason: 'another line looks like a result block' };
+  if (!clean.endsWith(blocks[0][0])) return { ok: false, reason: 'text after the result block' };
   const body = blocks[0][1];
   const f = fields(body);
   const findings = body.split('\n').filter((l) => l.startsWith('- '));

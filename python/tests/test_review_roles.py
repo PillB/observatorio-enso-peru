@@ -256,7 +256,7 @@ def test_doc_matrix_and_roles():
 
 
 @pytest.mark.parametrize("path, needed", [
-    ("python/enso/severity.py", {"DOM", "ADV"}),
+    ("python/enso/severity.py", {"DOM", "ADV", "QRE"}),
     ("python/enso/zonas.py", {"DOM", "ADV"}),
     ("python/enso/freshness.py", {"DOM", "ADV"}),
     ("python/enso/registry.py", {"DOM", "DSV"}),
@@ -264,7 +264,7 @@ def test_doc_matrix_and_roles():
     ("python/enso/reports.py", {"SEC", "PRL"}),
     ("python/enso/observatory.py", {"DOM", "ARC"}),
     ("python/enso/geo_overrides.py", {"ADV", "PRL"}),
-    ("public/assets/js/alertmap.js", {"DOM", "ADV"}),
+    ("public/assets/js/alertmap.js", {"DOM", "ADV", "UXA"}),
     ("collector/instalar.sh", {"SEC", "PRL"}),
     ("public/assets/js/boletin.js", {"PRL", "ADV"}),
     ("public/assets/js/lib/dom.js", {"SEC", "ADV"}),
@@ -282,7 +282,7 @@ def test_doc_critical_files_call_the_roles_that_can_stop_them(path, needed):
 
 def test_only_the_process_documents_are_left_out_of_the_publication():
     """Corren en cada PR. La lista va a mano: la marca puesta en una prueba de datos la sacaría de la publicación."""
-    marked = {p.name for p in (REPO / "python/tests").glob("**/*.py") if "mark.proceso" in p.read_text(encoding="utf-8")}
+    marked = {p.name for p in (REPO / "python/tests").glob("**/*.py") if re.search(r'^[^#"\n]*mark\.proceso', p.read_text(encoding="utf-8"), re.M)}
     assert marked == {"test_agent_md.py", "test_review_roles.py", "test_review_verdict.py"}
     names = ["workflows/ci.yml", "workflows/observatory.yml", "scripts/registry-gate.sh"]
     ci, publish, registry = [re.findall(r'pytest -q (?:-p no:cacheprovider )?-m "([^"]+)"', (REPO / ".github" / n).read_text(encoding="utf-8"))
@@ -310,11 +310,11 @@ def test_doc_trigger_paths_exist():
 
 
 def test_doc_reviewer_prompt_carries_one_version():
-    """El número de versión de la sección 8 y el que el revisor copia en su resultado son el mismo."""
+    """El número de versión de la sección 8, el de la ficha, el que copia el revisor y el del comando son el mismo."""
     text = section(DOC, "Reusable reviewer prompt")
     stated = re.findall(r"\*\*Prompt version:\*\* (\d+\.\d+)", text)
-    copied = re.findall(r"^prompt-version: (\S+)$", text, re.M)
-    assert len(stated) == 1 and copied and set(copied) == set(stated), (stated, copied)
+    copied = [re.findall(p, text, re.M) for p in (r"^- prompt version: (\S+)$", r"^prompt-version: (\S+)$", r"--prompt-version (\S+)")]
+    assert len(stated) == 1 and copied == [stated] * 3, (stated, copied)
 
 
 # ------------------------------------------------------------------------------------- equipo rojo de cada decisión

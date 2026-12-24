@@ -82,12 +82,28 @@ documento quedó igual después de cada una.
 | ADV con el alcance de veto en «none» | Falla `test_doc_matrix_and_roles` |
 | Un punto menos en D3 del equipo rojo | Falla `test_every_decision_red_team_in_docs_process_is_complete` |
 | Un alcance de veto sin cláusulas pasa | Falla `test_doc_matrix_and_roles` y su ejemplo |
-| La marca `proceso` quitada de una prueba de documentos, o puesta en una de datos; la puerta del registro sin su filtro | Falla `test_only_the_process_documents_are_left_out_of_the_publication` |
-| La fila del recolector borrada de la sección 5 | Falla `test_doc_critical_files_call_the_roles_that_can_stop_them` |
-| El analizador, de veinticuatro formas: acepta dos bloques, un bloque citado delante del propio, una línea que no es campo ni hallazgo, una celda vacía, un veto sin alcance o de quien no veta en esa puerta, una ficha distinta, una corrida rota o ninguna, una opción desconocida o repetida, o una ficha sin nivel; pierde un veto que no nombra su puerta; deja que una opinión cierre la puerta; no baja una aprobación con hallazgos ni avisa de los que no nombran puerta; lee solo la primera corrida; sale con 0 sin revisión o desde una carpeta enlazada; revienta al importarse | Las veinticuatro fallan |
+| La marca `proceso` quitada o comentada en una prueba de documentos, o puesta en una de datos; la puerta del registro sin su filtro | Falla `test_only_the_process_documents_are_left_out_of_the_publication` |
+| La fila del recolector o la de QRE borradas de la sección 5 | Falla `test_doc_critical_files_call_the_roles_that_can_stop_them` |
+| El analizador, de veintiocho formas: acepta dos bloques, o uno citado junto al propio mal escrito, texto después del bloque, una línea que no es campo ni hallazgo, una celda vacía, un veto sin alcance o de quien no veta en esa puerta, una ficha distinta, una corrida rota o ninguna, una opción desconocida o repetida, o una ficha sin nivel; pierde un veto que no nombra su puerta; deja que una opinión cierre la puerta; no baja una aprobación con hallazgos ni avisa, sin pasarse, de los que no nombran puerta; lee solo la primera corrida; sale con 0 sin revisión o desde una carpeta enlazada; revienta al importarse | Las veintiocho fallan |
+| Una versión distinta del texto en la ficha o en el comando | Falla `test_doc_reviewer_prompt_carries_one_version` |
 | El techo de complejidad en 11 | Fallan 5 pruebas |
 
-**Revisión de este cambio.** Pendiente: se registra al terminar las sesiones de ARC, QRE y SEC.
+**Revisión de este cambio.** Sesiones nuevas, de solo lectura, con el texto de la sección 8 y una ficha por sesión, que
+dice «not shown» en modelo y ajustes. El analizador leyó todas las respuestas a la primera.
+
+| Pasada | Commit | Rol y puertas (nivel) | Texto | Veredicto |
+|---|---|---|---|---|
+| 1 | `6065ffa8fd16` | ARC en G1 (D) | 1.2 | APPROVE WITH CHANGES, 11 hallazgos |
+| 1 | `6065ffa8fd16` | QRE en G1+G3b+G6 (A+V+D) | 1.2 | VETO, 8 hallazgos |
+| 1 | `6065ffa8fd16` | SEC en G1+G3b (V+D) | 1.2 | APPROVE, 8 fuera de alcance |
+| 2 | `45aafeb118d1` | ARC en G1 (D) | 1.3 | APPROVE WITH CHANGES, 9 hallazgos |
+| 2 | `45aafeb118d1` | QRE en G1+G3b+G6 (A+V+D) | 1.3 | APPROVE WITH CHANGES, 6 hallazgos |
+| 2 | `45aafeb118d1` | SEC en G1+G3b (V+D) | 1.3 | APPROVE, 5 fuera de alcance |
+| 3 | `9a673a296d17` | QRE en G1+G3b+G6 (A+V+D) | 1.4 | APPROVE WITH CHANGES, 8 hallazgos; los 3 de su alcance, leves |
+
+El veto era cierto y se arregló, sin pasar por quien lo verifica: un rol que decide podía solo opinar y contar como
+revisión, y una opción mal escrita en el comando perdía un veto en silencio. Las respuestas de QRE de las pasadas 1 y 3
+están completas en `python/tests/fixtures/review/`.
 
 **Queda pendiente:**
 

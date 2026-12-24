@@ -1,0 +1,75 @@
+**What I checked and how**
+
+I read the QRE block, the G1, G3b and G6 rows and `AGENT.md` from 45aafeb, then the whole diff. I ran tests and mutations in a scratch copy, now deleted. The repository is unchanged and I used no connectors.
+
+- **Tests:** the three process test files give 51 passed. `review-verdict.test.mjs` gives 14 passed. Against the base parser, 4 of those 14 fail, so the new cases catch the old faults.
+- **Selection:** `-m proceso` collects 51 of 3096 tests, all from the three intended files.
+- **Not run:** the full suite, the browser tests, ESLint and the complexity gate.
+
+Previous findings, one by one:
+
+| Finding | State | How I checked |
+|---|---|---|
+| ARC 1, merges of `main` | Mostly fixed | Section 7 now matches the PR's own files. The `git show --cc` test has a hole (below) |
+| ARC 2, ruling session | Fixed | Section 7 gives it a card, prompt and block. It cannot lift another role's veto, and no valid block means no closed gate |
+| ARC 3, D8, D9 and T13 | Fixed | Five resolved points each. T13 names both ways a broken document can arrive |
+| ARC 4 and SEC 3, clause 7 | Fixed | I opened both cited pages; the new wording matches them |
+| ARC 5, finding without a gate | Fixed another way | The parser warns instead of rejecting the run; the outcome stays APPROVE WITH CHANGES |
+| ARC 6, pair veto | Fixed in the prompt | The parser still sends "G1: PRL clause 3" to the verifier, and D8 point 5 says so as a gap |
+| ARC 7 and QRE 5, registry gate | Fixed | Restoring the old filter fails the new test |
+| ARC 8, session counts | Fixed | I also count 13 sessions per pass; "about nineteen" is plausible |
+| ARC 9, calibration and fixture | Half fixed | D4 point 4 states the gap; no multi-gate output was recorded (below) |
+| QRE 1, lost vetoes | Fixed | The three quoted scopes gave NOT REVIEWED on the base and give VERIFY VETO now. A scope that names only a gate without D or V stays NOT REVIEWED |
+| QRE 2 and SEC 4, `proceso` marker | Mostly fixed | Marking `test_idesep.py`, or unmarking `test_agent_md.py` or `test_review_verdict.py`, now fails. Unmarking `test_review_roles.py` does not (below) |
+| QRE 3, section 5 rows | Cases added | The four rows named are now caught. The new docstring still claims too much (below) |
+| QRE 4, crash on import | Fixed | Removing `existsSync` fails its test |
+| QRE 6, T13 | Fixed | Read |
+| SEC 1, quoted block before a malformed veto | Fixed | Both cited cases gave APPROVE on the base and are refused now. The reverse order still passes (below) |
+| SEC 2, connectors and offline tests | Half fixed | The card has the connectors line; the offline tests are still in the template (below) |
+| SEC 5, workflows for outside PRs | Fixed | `ci.yml`, `n8n.yml` and `recolector-kit.yml` have a read-only token on pull requests. The kit's writing job runs only on a push to `main` |
+
+At G3b, none of my three veto clauses is touched. At G1, I hold only A, and I approve with the notes below.
+
+**Findings, most severe first**
+
+1. **Medium, out of scope (G1).** "Nothing in `git show --cc`" does not prove that a merge only brought `main` in. Git omits a conflict resolved by taking one side whole. I built a merge that threw away a fix from `main`: `--cc` printed 0 lines, while `git show --remerge-diff` showed the loss. Under the new rule that merge reopens nothing.
+2. **Low, in scope (G6).** The marker test looks for the text `mark.proceso` anywhere in a file, and its own source contains that text.
+   - Deleting the marker from `test_review_roles.py` leaves 51 passed and puts its 46 tests back into the publishing selection. A stale path there then fails 2 of them.
+   - Commenting the marker out in `test_agent_md.py` also passes.
+   - `docs/ROUNDS.md` says that removing it fails.
+3. **Low, in scope (G6).** The rewritten docstring says that deleting the row of any listed file makes something fail. Deleting the first row (QRE for all code) or the UXA row of the site leaves 46 passed.
+4. **Low, in scope (G6).** The new "names no gate" warning has no hard negative. Three mutations survive: counting out-of-scope findings, reading the whole line instead of the criterion, and reading only the first run. They change only the reason text, never the outcome.
+5. **Low, out of scope (G6, already on the base).** A real veto with a malformed header, followed by a quoted APPROVE block at the very end, still returns APPROVE.
+6. **Low, out of scope (G1).** Section 7 says that tests of outside pull requests never run in the session, but the card template always allows them.
+7. **Low, out of scope (G1).** The usage line of `verdict.mjs` still says version 1.3. The version test reads neither the run card's number nor the command's: setting both to 1.3 leaves 46 passed.
+8. **Low, out of scope (G1).** The recorded reviewer outputs still cover only prompt 1.1 with one gate each.
+
+**Best alternative and strongest objection**
+
+- **Alternative:** ask for JSON with one entry per gate (`gate`, `verdict`, `clause`), checked against a schema. Punctuation could not lose a veto, and each gate would have its own verdict. The cost is a new format and a new calibration.
+- **Strongest objection:** a release engineer would say that the parser now guesses what free text means. It takes any gate name in the scope line, so "code bar; the design at G1 is fine" still loses a G6 veto. It fails closed, so I did not file it.
+
+**Five ways this review could be wrong**
+
+1. I wrote the mutations knowing the earlier findings, so I may have missed faults of another kind.
+2. I rated the marker hole low because someone must remove a line by hand. The earlier review rated the wider fault medium.
+3. The `--cc` case is a small synthetic merge. In a real one, the tests that came with the lost fix might catch it.
+4. I judged the G1 text as an approver; ARC or SEC may weigh the QRE-only check of fixes differently.
+5. The two web pages came as stored copies (29 November and 23 December 2026), and I share a model family with the other reviewers.
+
+REVIEW-RESULT v1
+role: QRE
+gate: G1+G3b+G6
+artifact: 9a673a296d17
+prompt-version: 1.4
+verdict: APPROVE WITH CHANGES
+findings: 8
+- [out-of-scope] medium | G1: bar, five ways it could be wrong are resolved; the rule that a merge with nothing in git show --cc reopens nothing | docs/process/REVIEW_ROLES.md section 7, "When the PR moves on"; in a scratch repository a merge that resolved a conflict with --ours and dropped a fix from main printed 0 lines with git show --cc, while git show --remerge-diff showed the dropped line | Say "nothing in git show --remerge-diff" (git 2.35 or later) instead of git show --cc
+- [in-scope] low | G6: the tests bar, AGENT.md section 3 (mutation proof); QRE finding 2 is still open for one file | python/tests/test_review_roles.py:285 searches the text mark.proceso, which its own source contains: deleting line 17 leaves 51 passed and puts its 46 tests back in the publishing selection; commenting the marker out in test_agent_md.py also passes; docs/ROUNDS.md says that removing it fails | Use re.search(r'^[^#"\n]*mark\.proceso', text, re.M); with it, both mutations fail and the clean file passes
+- [in-scope] low | G6: the tests bar, AGENT.md section 3 (mutation proof) | python/tests/test_review_roles.py:278 says that deleting the row of one of these files makes something fail; deleting the first row of section 5 (QRE) or the public/index.html row (UXA) leaves 46 passed, although they cover severity.py and alertmap.js | Add QRE to the severity.py case and UXA to the alertmap.js case
+- [in-scope] low | G6: the tests bar, AGENT.md section 3 (hard negatives) | scripts/review/verdict.mjs:107-111, ungated(): three mutations survive the 14 tests: dropping the inScope filter, reading the whole line instead of the criterion, and reading only the first run; only the reason text changes, not the outcome | In that test add an out-of-scope finding with no gate, one that names G3b only in its evidence, and a second run
+- [out-of-scope] low | G6: the code bar (wrong result by changing the input), already on the base commit | scripts/review/verdict.mjs:59-62: a VETO whose header has a trailing space, followed by a quoted APPROVE block at the very end, returns APPROVE on 45aafeb118d1 and on 9a673a296d17 | Count header lines after stripping spaces and markdown marks, refuse the run when there is more than one, and add the case to MALFORMED
+- [out-of-scope] low | G1: SEC finding 2 is half fixed; section 7 and the card template disagree | docs/process/REVIEW_ROLES.md section 7 "Read-only" says that tests of an outside pull request never run in the session; the card at :530 always lists "the repository's own offline tests" as allowed | In the card write "the repository's own offline tests (not for a pull request from outside the team)"
+- [out-of-scope] low | G1: AGENT.md section 2 step R6, numbers in documents match | scripts/review/verdict.mjs:7 still shows --prompt-version 1.3; test_doc_reviewer_prompt_carries_one_version reads neither the run card line nor the command: setting both to 1.3 in REVIEW_ROLES.md leaves 46 passed | Write <version> in the comment of verdict.mjs, and make the test compare every prompt version written in section 8
+- [out-of-scope] low | G1: ARC finding 9 is half fixed; the setup request asks for recorded outputs of real reviewers as fixtures | python/tests/fixtures/review/cards.json still holds only two runs of prompt 1.1 with one gate each, so the multi-gate rules are tested only on examples written by the parser's author | Add one raw multi-gate output of this round, with its card and expected outcome
+END-REVIEW-RESULT

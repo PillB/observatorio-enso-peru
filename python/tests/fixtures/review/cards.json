@@ -20,5 +20,27 @@
    "level": "D"
   },
   "expected": "APPROVE WITH CHANGES"
+ },
+ {
+  "file": "qre-politica-primera.txt",
+  "card": {
+   "role": "QRE",
+   "gate": "G1+G3b+G6",
+   "artifact": "6065ffa8fd16",
+   "prompt-version": "1.2",
+   "level": "A+V+D"
+  },
+  "expected": "VERIFY VETO"
+ },
+ {
+  "file": "qre-politica-tercera.txt",
+  "card": {
+   "role": "QRE",
+   "gate": "G1+G3b+G6",
+   "artifact": "9a673a296d17",
+   "prompt-version": "1.4",
+   "level": "A+V+D"
+  },
+  "expected": "APPROVE WITH CHANGES"
  }
 ]
