@@ -6,10 +6,17 @@ quedaron cancelados sin equipo y el kit no se publicó."""
 from __future__ import annotations
 
 import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
 
 import pytest
+import yaml
 
-from conftest import FIX
+from conftest import FIX, ROOT
 from tools import kit_gate
 
 REAL = json.loads((FIX.parent / "ci" / "recolector-kit-sin-macos-20261223.json").read_text(encoding="utf-8"))["jobs"]
@@ -73,3 +80,56 @@ def test_a_later_attempt_overrides_the_earlier_result_of_the_same_job():
     fixed = [{"name": "unit (windows-latest)", "conclusion": "success", "runner_name": "r", "steps": [{"name": "t"}]}]
     assert kit_gate.decide(kit_gate.latest_jobs([failed, fixed]))[0]
     assert not kit_gate.decide(kit_gate.latest_jobs([fixed, failed]))[0]
+
+
+# ---------------------------------------------------------------------------
+# El paso del workflow, corrido como lo corre Actions
+# ---------------------------------------------------------------------------
+WORKFLOWS = ROOT.parent / ".github" / "workflows"
+
+
+def _shell(step: dict) -> list[str]:
+    """La orden con que Actions corre un ``run`` en Linux: solo ``shell: bash`` escrito activa pipefail."""
+    return ["bash", "--noprofile", "--norc", "-eo", "pipefail"] if step.get("shell") == "bash" else ["bash", "-e"]
+
+
+def _run_gate_step(tmp_path, jobs: list[dict]) -> tuple[int, str]:
+    if not shutil.which("bash") or sys.platform == "win32":
+        pytest.skip("requiere bash")
+    wf = yaml.safe_load((WORKFLOWS / "recolector-kit.yml").read_text(encoding="utf-8"))
+    (step,) = [s for s in wf["jobs"]["release"]["steps"] if s.get("id") == "gate"]
+    (tmp_path / "jobs.json").write_text(json.dumps({"jobs": jobs}), encoding="utf-8")
+    gh = tmp_path / "gh"
+    gh.write_text(f'#!/bin/sh\ncat "{tmp_path}/jobs.json"\n', encoding="utf-8")
+    gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
+    out = tmp_path / "out"
+    out.write_text("", encoding="utf-8")
+    script = re.sub(r"\$\{\{ *github\.run_attempt *\}\}", "1", step["run"])
+    script = re.sub(r"\$\{\{[^}]*\}\}", "x", script)
+    env = {**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}", "GITHUB_OUTPUT": str(out),
+           "RUNNER_TEMP": str(tmp_path)}
+    r = subprocess.run([*_shell(step), "-c", script], cwd=ROOT.parent, env=env, capture_output=True, text=True, timeout=60)
+    return r.returncode, out.read_text(encoding="utf-8")
+
+
+def test_the_release_step_stops_when_a_test_failed(tmp_path):
+    # 24-12-2026: «kit_gate.py | tee» sin pipefail devolvía el código de tee y el kit se publicaba igual.
+    failed = _with("unit (windows-latest)", conclusion="failure", runner_name="r", steps=[{"name": "t"}])
+    assert _run_gate_step(tmp_path, failed)[0] != 0
+
+
+def test_the_release_step_passes_the_untested_systems_to_the_notes(tmp_path):
+    assert _run_gate_step(tmp_path, REAL) == (0, "untested=install (macos-latest), unit (macos-latest)\n")
+
+
+def _steps():
+    for path in sorted(WORKFLOWS.glob("*.yml")):
+        for job in yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"].values():
+            for step in job.get("steps") or []:
+                yield path.name, step
+
+
+def test_no_workflow_step_hides_a_failure_behind_tee():
+    hidden = [f"{name}: {s.get('name')}" for name, s in _steps() if re.search(r"\|\s*tee\b", s.get("run") or "")
+              and s.get("shell") != "bash" and "pipefail" not in s["run"] and "PIPESTATUS" not in s["run"]]
+    assert hidden == []
