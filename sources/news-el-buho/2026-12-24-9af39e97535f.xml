@@ -1,0 +1,1395 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>El Búho</title>
+	<atom:link href="https://elbuho.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://elbuho.pe/</link>
+	<description>Política, cultura y noticias desde Arequipa, Perú.</description>
+	<lastBuildDate>Thu, 24 Dec 2026 21:45:16 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://elbuho.pe/wp-content/uploads/2023/02/cropped-logo-buho-1-32x32.jpg</url>
+	<title>El Búho</title>
+	<link>https://elbuho.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Emergencia nacional por dengue: Hay 621 fallecidos, hospitales colapsados y falta de insumos médicos</title>
+		<link>https://elbuho.pe/2026/12/emergencia-nacional-por-dengue-hay-621-fallecidos-hospitales-colapsados-y-falta-de-insumos-medicos/</link>
+		
+		<dc:creator><![CDATA[Martha Valencia]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 21:38:24 +0000</pubDate>
+				<category><![CDATA[Nacional]]></category>
+		<category><![CDATA[capacidad hospitalaria]]></category>
+		<category><![CDATA[CDC Perú]]></category>
+		<category><![CDATA[crisis hospitalaria]]></category>
+		<category><![CDATA[Dengue en el Perú]]></category>
+		<category><![CDATA[hospitales colapsados]]></category>
+		<category><![CDATA[Ministerio de Salud (MINSA)]]></category>
+		<category><![CDATA[Sistema Informático Nacional de Defunciones (SINADEF)]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447254</guid>
+
+					<description><![CDATA[Llegó al Perú el segundo lote de vacunas contra esta enfermedad viral ante el aumento de contagios en el país, pero personal denuncia que hay sobrecarga de trabajo]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El <a href="https://elbuho.pe/2026/12/dengue-en-la-selva-de-puno-38-casos-confirmados-y-una-paciente-hospitalizada/">Perú sufre una emergencia por el dengue</a>, ya hay 621 fallecidos según el SINADEF, mientras que el Minsa registra 393. Los hospitales están colapsados, el personal sufre de sobrecarga de trabajo y al 23 de diciembre de 2026, el país acumula 196.562 casos de contagios de la enfermedad.</p>
+
+
+
+<p class="wp-block-paragraph">De este total nacional, 125.563 casos fueron confirmados y 70.999 permanecen como probables. De estos, 181.063 pacientes se lograron recuperar. Dentro del grupo que contrajeron la enfermedad, 2.993 son gestantes y una falleció.</p>
+
+
+
+<p class="wp-block-paragraph">El Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC-Minsa) tiene reportados 393 fallecidos. Sin embargo, esta cifra es diferente a los registros del Sistema Informático Nacional de Defunciones (SINADEF), que contabiliza 621 muertes asociados al dengue hasta el 22 de diciembre.</p>
+
+
+
+<p class="wp-block-paragraph">Juan Carbajal, analista de datos, quien sigue el desarrollo del dengue en el país, identificó una brecha de 228 fallecimientos entre ambos registros. Esto equivale a un 58,02% más respecto a la cifra del CDC-Minsa. «El 92,54% de esta diferencia se concentra desde la semana epidemiológica 46, lo que evidencia un incremento de las discrepancias en las últimas semanas del año», dice en su análisis.</p>
+
+
+
+<h2 class="wp-block-heading">Hay 181.063 personas recuperadas</h2>
+
+
+
+<p class="wp-block-paragraph">Del total de contagios registrados por el CDC-Minsa, 125.563 corresponden a casos confirmados (63,9%), mientras que otros 70.999 permanecen como probables (36,1%). «La cifra representa un incremento de casi 16.000 casos respecto al reporte del 18 de diciembre, cuando se contabilizaban 180.666 pacientes».</p>
+
+
+
+<p class="wp-block-paragraph">De los 393 fallecidos reportados por el Ministerio de Salud, 296 fueron confirmados como víctimas del dengue, mientras que otros 97 decesos continúan bajo investigación para determinar si estuvieron relacionados con la enfermedad.</p>
+
+
+
+<p class="wp-block-paragraph">Carbajal también advirtió que, al incorporar otros 122 registros identificados mediante texto libre o el código A979, el conteo de SINADEF alcanzaría los 743 fallecidos. Esta cifra representaría una diferencia de 350 muertes frente al reporte del CDC-Minsa, equivalente a un 89,06% más. No obstante, se trata de una ampliación del análisis de registros de defunción y no de un balance oficial de fallecimientos confirmados por dengue.</p>
+
+
+
+<p class="wp-block-paragraph">En cuanto a la evolución de los pacientes, 181.063 personas figuran como recuperadas. Además, el registro epidemiológico contabiliza 2.993 gestantes afectadas por el virus, un grupo que requiere especial vigilancia debido a los posibles riesgos durante el embarazo.</p>
+
+
+
+<h2 class="wp-block-heading">¿Qué regiones tienen la mayor cifra de contagios?</h2>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con los registros del SINADEF y el CDC-Minsa se muestra una concentración geográfica de los casos de dengue. Carbajal Soto refiere que, 195 de los 228 fallecimientos de diferencia, equivalentes al 85,53%, corresponden a tres regiones del norte del país.</p>
+
+
+
+<p class="wp-block-paragraph">«La Libertad presenta la mayor discrepancia, con 91 muertes adicionales en el registro de SINADEF frente al CDC-Minsa. Le sigue Lambayeque, con 82, mientras que Piura registra otras 22. Estas cifras muestran que la mayor parte de la brecha se concentra en territorios especialmente golpeados por la enfermedad», recuerda.</p>
+
+
+
+<p class="wp-block-paragraph">Por otro lado, el balance epidemiológico del CDC-Minsa ubica a La Libertad entre las regiones con mayor cantidad de contagios, con 39.313 casos. Le siguen Lambayeque (33.765), Lima (30.761), Piura (29.401) y San Martín (13.193).</p>
+
+
+
+<p class="wp-block-paragraph">«Estas cinco jurisdicciones concentran una parte importante de los contagios registrados en el territorio nacional. La situación resulta especialmente preocupante en la costa norte, donde las condiciones climáticas y las dificultades para controlar los criaderos del mosquito Aedes aegypti favorecen la transmisión», acota.</p>
+
+
+
+<p class="wp-block-paragraph">El incremento de las temperaturas y las precipitaciones también representa un factor de riesgo. Los recipientes donde se almacena agua sin protección pueden convertirse en espacios propicios para la reproducción del mosquito transmisor.</p>
+
+
+
+<h2 class="wp-block-heading">Casos y muertes por dengue según la región</h2>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con los registros departamentales consolidados hasta la SE 47 muestran que el impacto se concentra sobre todo en la costa norte y la Amazonía.</p>
+
+
+
+<p class="wp-block-paragraph">• La Libertad: 28 181 casos (30 fallecidos en total)</p>
+
+
+
+<p class="wp-block-paragraph">• Lambayeque: 23 171 casos (59 fallecidos en total; reportes locales de diciembre de 2026 mencionan 113 fallecidos y 19 984 confirmados según su Geresa)</p>
+
+
+
+<p class="wp-block-paragraph">• Piura: 22 742 casos (23 fallecidos en total)</p>
+
+
+
+<p class="wp-block-paragraph">• Lima: 14 247 casos (8 fallecidos en total)</p>
+
+
+
+<p class="wp-block-paragraph">• San Martín: 11 383 casos (20 fallecidos en total)</p>
+
+
+
+<p class="wp-block-paragraph">• Otras regiones: Loreto, Áncash, Ucayali, Madre de Dios, Amazonas, Tumbes y el resto del país concentran el saldo restante.</p>
+
+
+
+<p class="wp-block-paragraph">Callao: llega al Perú segundo lote de vacunas contra el dengue ante emergencia nacional</p>
+
+
+
+<p class="wp-block-paragraph">El país recibió el segundo lote de vacunas contra el dengue desde el Callao , lo que ha ocasionado fallecimientos en dis</p>
+
+
+
+<p class="wp-block-paragraph">El Perú recibió el segundo lote de vacunas contra el dengue a través del puerto del Callao, como parte de las acciones adoptadas por las autoridades para hacer frente a la emergencia nacional. Este nuevo cargamento llega en medio del incremento de contagios y fallecimientos en diferentes regiones del país, una situación que se ve agravada por las lluvias y la presencia de focos infecciosos.</p>
+
+
+
+<h2 class="wp-block-heading">Situación de los hospitales del país según la región</h2>
+
+
+
+<p class="wp-block-paragraph">Las autoridades sanitarias ante este escenario, mantienen las recomendaciones para eliminar los depósitos de agua estancada, permitir las inspecciones domiciliarias y acudir oportunamente a los establecimientos de salud ante la aparición de síntomas.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, según las últimas informaciones dadas a conocer por el propio personal de salud, los hospitales se encuentran colapsados y no se dan abasto para atender a tantos pacientes por dengue, a los que se suman los enfermos de otras patologías.</p>
+
+
+
+<p class="wp-block-paragraph">En Lima Metropolitana: Enfermeras del Minsa y FEDEMINSAP alertaron sobre saturación en establecimientos como Puente Piedra (donde se habilitó cochera con techo provisional), San Juan de Lurigancho, Carlos Lanfranco Laoz, el Instituto Nacional de Salud del Niño y el Hospital del Niño de San Borja. En contraste, la dirección del Hospital de San Juan de Lurigancho negó el colapso y sostuvo que mantiene la atención controlada.</p>
+
+
+
+<p class="wp-block-paragraph">Desde Piura: Gremios médicos advirtieron riesgo de colapso inminente ante la presión de lluvias y dengue, señalando brechas de camas UCI en hospitales como Santa Rosa, Cayetano Heredia y Sullana; un monitoreo previo de la Defensoría del Pueblo ya había reportado cero disponibilidad UCI en los establecimientos consultados.</p>
+
+
+
+<p class="wp-block-paragraph">También en Lambayeque: Voceros médicos reportaron saturación generalizada en los hospitales de la región por casos de dengue, en línea con las alertas previas de la Defensoría sobre falta de camas UCI disponibles.</p>
+
+
+
+<p class="wp-block-paragraph">Otras regiones del norte y Amazonía (La Libertad, San Martín, Loreto, Ucayali, Tumbes y Áncash): Reportes de la Defensoría del Pueblo advirtieron disponibilidad muy limitada o condicionada de camas UCI (por ejemplo, cupos puntuales en IREN en La Libertad o unidades sin ventilador mecánico en Tumbes), lo que deja estrecho margen de maniobra ante picos de casos.</p>
+
+
+
+<h2 class="wp-block-heading">Vacunas contra el dengue llegan al Perú</h2>
+
+
+
+<p class="wp-block-paragraph">Dado el avance del brote del dengue y la creciente demanda de atención médica en los establecimientos de salud, se reportó la escasez de camas en las Unidades de Cuidados Intensivos (UCI) y de unidades de vigilancia clínica (Uviclin), destinadas al seguimiento y atención de pacientes con dengue.</p>
+
+
+
+<p class="wp-block-paragraph">Es por esto que, el Ministerio de Salud (Minsa) anunció que, frente a estas condiciones de emergencia que se viven en el país, se adelantó la llegada al Perú 350 mil dosis de vacunas contra el dengue.</p>
+
+
+
+<p class="wp-block-paragraph">La vacuna adquirida corresponde a una fórmula tetravalente, diseñada para brindar protección frente a los cuatro serotipos del virus del dengue. Para completar el proceso de inmunización, se requiere la aplicación de dos dosis, de acuerdo con el esquema establecido por las autoridades sanitarias.</p>
+
+
+
+<p class="wp-block-paragraph">La población objetivo comprende a niños y jóvenes de entre 6 y 20 años, quienes podrán acceder a esta protección en los puntos de vacunación habilitados. Cabe precisar que el fármaco no evita por completo el contagio, pero contribuye a prevenir el desarrollo de cuadros graves y complicaciones que podrían poner en riesgo la vida de los pacientes.</p>
+
+
+
+<p class="wp-block-paragraph">Por ello, se exhorta a los padres de familia a identificar el establecimiento de salud más cercano y llevar a sus hijos que se encuentren dentro del rango de edad establecido para recibir las dosis correspondientes.</p>
+
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex">
+<figure class="wp-block-image size-full"><img fetchpriority="high" decoding="async" width="720" height="90" data-id="397629" src="https://elbuho.pe/wp-content/uploads/2024/03/anuncio-buhocomunidad-pie-de-nota-68b5eab8d06dd.webp" alt="" class="wp-image-397629"/></figure>
+</figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo. También puedes apoyarnos uniéndote a nuestro <a href="https://www.youtube.com/@SemanarioElBuho">canal de YouTube</a>.</em></strong> </p>
+</div></div>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Tragedia en San Gabán: cifra de fallecidos aumenta a 64 y familias claman por puente aéreo y abastecimiento</title>
+		<link>https://elbuho.pe/2026/12/tragedia-en-san-gaban-cifra-de-fallecidos-aumenta-a-64-y-familias-claman-por-puente-aereo-y-abastecimiento/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 21:37:30 +0000</pubDate>
+				<category><![CDATA[Nacional]]></category>
+		<category><![CDATA[´Puno]]></category>
+		<category><![CDATA[San Gabán]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447255</guid>
+
+					<description><![CDATA[La falta de recursos y las dificultades de acceso complican el traslado de los fallecidos, algunos de los cuales ya presentan signos de descomposición.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La cifra de víctimas mortales por el huaico registrado la noche del lunes 21 en el sector Thiuni, distrito de San Gabán, provincia de Carabaya, <strong>ascendió a 64, confirmó el alcalde Antonio Escobar Leonardo. </strong>El Instituto Nacional de Defensa Civil (Indeci) difundió este jueves 24 de diciembre el reporte actualizado: 64 fallecidos, 50 heridos y 60 desaparecidos, además de 19 viviendas destruidas, 52 damnificados y dos kilómetros dañados de la carretera Interoceánica Sur.</p>
+
+
+
+<p class="wp-block-paragraph">Mientras tanto, bomberos, policías y pobladores continúan buscando entre el lodo y las rocas. Según información del regidor distrital Mauro Sucapuca, durante la mañana de este jueves se recuperaron siete cuerpos.<strong> La falta de recursos y las dificultades de acceso complican el traslado de los fallecidos, algunos de los cuales ya presentan signos de descomposición.</strong></p>
+
+
+
+<h2 class="wp-block-heading">Atención médica y puente aéreo</h2>
+
+
+
+<p class="wp-block-paragraph">El colapso del establecimiento de salud de San Gabán obligó a evacuar a los heridos hacia centros médicos de Mazuco, Puerto Maldonado, Cusco y Macusani.<strong> El gobernador regional de Puno, Richard Hancco, dispuso movilizar ambulancias equipadas, unidades del Sistema de Atención Médica de Urgencia, una clínica móvil y brigadas de salud especializadas hacia el centro poblado de Chacaneque.</strong></p>
+
+
+
+<p class="wp-block-paragraph">Escobar criticó que, pese al compromiso del ministro de Transportes de enviar tres helicópteros para el puente aéreo, solo llegaron dos naves. <strong>Bajo intensas lluvias, las brigadas de salud tuvieron que trasladar a pie a tres heridos por un tramo de la vía Interoceánica hasta el hospital de Macusani.</strong></p>
+
+
+
+<p class="wp-block-paragraph">En paralelo, más de 40 cuerpos ya fueron entregados a sus familiares, mientras que los no identificados (NN) son trasladados a la morgue de Macusani para las diligencias de ley.</p>
+
+
+    <div class="related_feed">
+         <h3>También puedes leer</h3>
+    </div>
+    <div class="relacionada-shortcode mb-4">
+        <div class="image_feed">
+                   <a href="https://elbuho.pe/2026/12/atico-no-soporta-mas-dilaciones-alcalde-electo-exige-a-la-pcm-estado-de-emergencia-tras-nuevos-huaicos-en-la-panamericana-sur-en-arequipa/">
+             <img decoding="async" src="https://elbuho.pe/wp-content/uploads/2026/12/atico-caraveli-arequipa-declaratoria-emergencia-derrumbes-panamericana-sur-carretera.webp" class="card-img-top" alt="Atico no soporta más dilaciones: alcalde electo exige a la PCM estado de emergencia tras nuevos huaicos en la Panamericana Sur en Arequipa">
+           </a>
+                </div>
+        <div class="image_body">
+            <h3 class="card-title">
+                <a href="https://elbuho.pe/2026/12/atico-no-soporta-mas-dilaciones-alcalde-electo-exige-a-la-pcm-estado-de-emergencia-tras-nuevos-huaicos-en-la-panamericana-sur-en-arequipa/" class="">
+                    Atico no soporta más dilaciones: alcalde electo exige a la PCM estado de emergencia tras nuevos huaicos en la Panamericana Sur en Arequipa                </a>
+            </h3>
+        </div>
+    </div>
+    
+
+
+
+<h2 class="wp-block-heading">Emergencia total</h2>
+
+
+
+<p class="wp-block-paragraph">El regidor Sucapuca solicitó mantener activo el puente aéreo y garantizar el abastecimiento de combustible y alimentos. «<em><strong>Estamos haciendo ollas comunes, pero no es suficiente»,</strong></em> manifestó, tras advertir que numerosas familias y agricultores perdieron todas sus pertenencias. Los servicios de agua potable, energía eléctrica y telefonía permanecen interrumpidos.<em><strong> «Estamos en una emergencia total»,</strong></em> expresó.</p>
+
+
+
+<p class="wp-block-paragraph">Durante la mañana de este jueves, los equipos de rescate retomaron las labores de búsqueda. A ellos se sumaron pobladores de San Gabán, organizados por barrios, para regresar al sector de Thiuni a buscar a los desaparecidos. Un representante de los ronderos de la zona cuestionó la falta de efectividad de los trabajos oficiales y señaló que han sido los propios habitantes quienes lograron ubicar a la mayoría de las víctimas.</p>
+
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-2 is-layout-flex wp-block-gallery-is-layout-flex">
+<figure class="wp-block-image size-full"><img decoding="async" width="720" height="90" data-id="397629" src="https://elbuho.pe/wp-content/uploads/2024/03/anuncio-buhocomunidad-pie-de-nota-68b5eab8d06dd.webp" alt="" class="wp-image-397629"/></figure>
+</figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo. También puedes apoyarnos uniéndote a nuestro <a href="https://www.youtube.com/@SemanarioElBuho">canal de YouTube</a>.</em></strong> </p>
+</div></div>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Ceiómetro, secuenciador y microtomo: las compras irregulares de la UNSA</title>
+		<link>https://elbuho.pe/2026/12/ceiometro-secuenciador-y-microtomo-las-compras-irregulares-de-la-unsa/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 19:34:51 +0000</pubDate>
+				<category><![CDATA[Nacional]]></category>
+		<category><![CDATA[Arequipa]]></category>
+		<category><![CDATA[Universidad Nacional de San Agustín (UNSA)]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447247</guid>
+
+					<description><![CDATA[Las normas exigen que la entidad contratante cuente con la certificación emitida por los PRONACTI o por el Concytec.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La Contraloría General de la República advirtió que la Universidad Nacional de San Agustín de Arequipa no habría cumplido con el requisito de certificación<strong> exigido por los programas nacionales de ciencia, tecnología e innovación (PRONACTI) o por el Concytec.</strong></p>
+
+
+
+<p class="wp-block-paragraph">El hallazgo aparece en el Informe de Acción de Oficio Posterior N.° 025-2026-2-0210-AOP, del 14 de diciembre de 2026. Según el documento, <strong>esta situación genera un riesgo para la legalidad y transparencia de los procedimientos, así como para el logro de los objetivos institucionales.</strong></p>
+
+
+
+<h2 class="wp-block-heading">El origen de la alerta</h2>
+
+
+
+<p class="wp-block-paragraph">La alerta se remonta al oficio n.° D001609-2026-OECE-DSAT del 9 de junio de 2026. Mediante ese documento, la Dirección de Supervisión y Asistencia Técnica del OECE p<strong>uso en conocimiento del OCI los dictámenes no competitivos emitidos por su Subdirección de Supervisión.</strong> Esos dictámenes detallan los resultados de las acciones de supervisión<strong> a los procedimientos gestionados por la universidad.</strong></p>
+
+
+
+<p class="wp-block-paragraph">Los dictámenes D000310, D000311, D000312 y D000313-2026-OECE-SDNC, <strong>todos del 8 de junio de 2026, corresponden a cuatro adquisiciones vinculadas a UNSA Investiga.</strong></p>
+
+
+
+<p class="wp-block-paragraph">Entre los bienes figuran un ceiómetro lidar para el proyecto de equipamiento de laboratorios en metrología y sistemas de calibración en energías renovables y ciencias atmosféricas.<strong> Además, un secuenciador de lecturas largas para la investigación sobre nuevas variedades de Lupinus sp y Chenopodium sp mediante edición genética con CRISPR/CAS.</strong></p>
+
+
+
+<p class="wp-block-paragraph">También se incluyen un microtomo para el estudio del cariotipo y citohistología del Cryphiops caementarius. También<strong> un analizador portátil por fluorescencia de rayos X para el laboratorio de electroquímica, catálisis y energías renovables.</strong></p>
+
+
+
+<p class="wp-block-paragraph">Según el informe, los informes técnicos de la Unidad de Abastecimiento registrados en el SEACE <strong>solo estarían cumpliendo con las dos primeras condiciones de la norma, pero no con la tercera, relacionada con la certificación.</strong></p>
+
+
+
+<p class="wp-block-paragraph">Los informes técnicos n.° 016-2026, 026-2026, 015-2026 y 023-2026-UA/DIGA-UNSA sostienen que los bienes forman parte de fondos concursables internos de la universidad y que, al no estar subvencionados por un ente externo, no compete la certificación mencionada. <strong>La Oficina de Asesoría Jurídica habría acogido ese criterio en los informes legales n.° 0436, 0463, 0888 y 730-2026-OAJ/V-UNSA.</strong></p>
+
+
+
+<h2 class="wp-block-heading">La posición del Concytec</h2>
+
+
+
+<p class="wp-block-paragraph">La Subdirección de Supervisión del OECE consultó a la Subdirección de Ciencia y Tecnología y Talentos sobre la obligatoriedad de la certificación. El Concytec respondió, <strong>según el numeral 2.22 del dictamen D000312, que la certificación de los PRONACTI (PROINNOVATE y PROCIENCIA) solo opera en el marco de los fondos concursables que administran.</strong></p>
+
+
+
+<p class="wp-block-paragraph">Para los proyectos que no tienen esa naturaleza, precisó<strong>, corresponde al Concytec emitir la certificación siempre que el bien o servicio esté enmarcado en actividades de I+D+i dentro de un proyecto aprobado y en etapa de ejecución</strong>. De ese modo, el organismo concluyó que el requisito sí resulta aplicable a los proyectos financiados mediante fondos concursables internos, sin excepción.</p>
+
+
+    <div class="related_feed">
+         <h3>También puedes leer</h3>
+    </div>
+    <div class="relacionada-shortcode mb-4">
+        <div class="image_feed">
+                   <a href="https://elbuho.pe/2026/12/atico-no-soporta-mas-dilaciones-alcalde-electo-exige-a-la-pcm-estado-de-emergencia-tras-nuevos-huaicos-en-la-panamericana-sur-en-arequipa/">
+             <img decoding="async" src="https://elbuho.pe/wp-content/uploads/2026/12/atico-caraveli-arequipa-declaratoria-emergencia-derrumbes-panamericana-sur-carretera.webp" class="card-img-top" alt="Atico no soporta más dilaciones: alcalde electo exige a la PCM estado de emergencia tras nuevos huaicos en la Panamericana Sur en Arequipa">
+           </a>
+                </div>
+        <div class="image_body">
+            <h3 class="card-title">
+                <a href="https://elbuho.pe/2026/12/atico-no-soporta-mas-dilaciones-alcalde-electo-exige-a-la-pcm-estado-de-emergencia-tras-nuevos-huaicos-en-la-panamericana-sur-en-arequipa/" class="">
+                    Atico no soporta más dilaciones: alcalde electo exige a la PCM estado de emergencia tras nuevos huaicos en la Panamericana Sur en Arequipa                </a>
+            </h3>
+        </div>
+    </div>
+    
+
+
+
+<h2 class="wp-block-heading">Marco legal y comunicación</h2>
+
+
+
+<p class="wp-block-paragraph">El informe cita el literal g) del numeral 55.1 del artículo 55 de la Ley n.° 32069, Ley General de Contrataciones Públicas, y el literal g) del artículo 100 de su reglamento, aprobado por Decreto Supremo n.° 009-2025-EF. <strong>Ambas normas exigen que la entidad contratante cuente con la certificación emitida por los PRONACTI o por el Concytec.</strong></p>
+
+
+
+<p class="wp-block-paragraph">Con base en ello, la Contraloría comunicó al titular de la entidad la existencia de hechos con indicio de irregularidad para que adopte las acciones inmediatas que correspondan en el ámbito de sus competencias.</p>
+
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-3 is-layout-flex wp-block-gallery-is-layout-flex">
+<figure class="wp-block-image size-full"><img decoding="async" width="720" height="90" data-id="397629" src="https://elbuho.pe/wp-content/uploads/2024/03/anuncio-buhocomunidad-pie-de-nota-68b5eab8d06dd.webp" alt="" class="wp-image-397629"/></figure>
+</figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo. También puedes apoyarnos uniéndote a nuestro <a href="https://www.youtube.com/@SemanarioElBuho">canal de YouTube</a>.</em></strong> </p>
+</div></div>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Huamanga cierra gestión con problemas de basura y relleno sanitario bajo cuestionamiento</title>
+		<link>https://elbuho.pe/2026/12/huamanga-cierra-gestion-con-problemas-de-basura-y-relleno-sanitario-bajo-cuestionamiento/</link>
+		
+		<dc:creator><![CDATA[Red de Medios Regionales del Perú]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 15:58:17 +0000</pubDate>
+				<category><![CDATA[La Red]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/2026/12/huamanga-cierra-gestion-con-problemas-de-basura-y-relleno-sanitario-bajo-cuestionamiento/</guid>
+
+					<description><![CDATA[La acumulación de residuos en las calles, las deficiencias en el servicio de recolección y las observaciones al relleno sanitario de Lindipampa–Uchuypampa marcan los problemas ambientales que deberá afrontar la próxima gestión municipal de Huamanga. En San Juan Bautista, la municipalidad identificó alrededor de siete puntos críticos de acumulación de basura. El subgerente de Servicios [&#8230;]]]></description>
+										<content:encoded><![CDATA[<p>La acumulación de residuos en las calles, las deficiencias en el servicio de recolección y las observaciones al relleno sanitario de Lindipampa–Uchuypampa marcan los problemas ambientales que deberá afrontar la próxima gestión municipal de Huamanga. En San Juan Bautista, la municipalidad identificó alrededor de siete puntos críticos de acumulación de basura. El <a href="https://web.facebook.com/reel/3144615005891797">subgerente de Servicios Municipales y Gestión Ambiental, Eddy Armando Laura Rojas,</a> informó que cuentan con siete camiones compactadores y seis rutas principales. Sin embargo, reconoció que algunas zonas reciben el servicio apenas una vez por semana o incluso cada diez días, debido a limitaciones de personal, vehículos y presupuesto. A esta situación se suma la escasa participación ciudadana en la segregación de residuos desde los hogares. Aunque se desarrollan campañas de sensibilización mediante el programa EDUCCA, el funcionario reconoció que estas iniciativas todavía no alcanzan a todos los sectores. Otro foco de preocupación es el relleno sanitario de Lindipampa–Uchuypampa, ubicado en Tambillo y administrado por la Municipalidad Provincial de Huamanga. Pese a los trabajos de ampliación de su capacidad y las intervenciones realizadas durante 2026, persisten cuestionamientos sobre el manejo de lixiviados, la impermeabilización y la capacidad de sus celdas. Los regidores provinciales <i>César Augusto Murillo Calderón</i> y <a href="https://web.facebook.com/reel/2932833013755755">Jhowao Elías Gómez</a> Granados advirtieron sobre estas deficiencias. Este último estimó que la infraestructura tendría aproximadamente dos años y medio de vida útil y planteó la necesidad de identificar un nuevo terreno para la disposición final de los residuos. Asimismo, especialistas del Organismo de Evaluación y Fiscalización Ambiental (OEFA) realizaron una supervisión en octubre para verificar las condiciones de la poza de lixiviados, los drenes de gases, el área de pesaje y la celda de disposición final. <i>A estos problemas se suma la recuperación del área degradada del antiguo botadero de Pampacruz, en Uchuypampa, otro pasivo ambiental que requiere atención.</i> De esta manera, la próxima administración municipal heredará una serie de desafíos: mejorar la frecuencia de recolección, ampliar la cobertura del reciclaje, fortalecer la educación ambiental y garantizar condiciones adecuadas para la disposición final de residuos sólidos.</p>
+<p>Lea la nota original <a href="https://jornada.com.pe?p=108724">aquí</a> o visita el medio <a href="https://jornada.com.pe">Diario Jornada</a></p>
+<p>&nbsp;</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Huancayo tiene 154 rutas de transporte público que se superponen y congestionan sus calles</title>
+		<link>https://elbuho.pe/2026/12/huancayo-tiene-154-rutas-de-transporte-publico-que-se-superponen-y-congestionan-sus-calles/</link>
+		
+		<dc:creator><![CDATA[Red de Medios Regionales del Perú]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 15:56:36 +0000</pubDate>
+				<category><![CDATA[La Red]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/2026/12/huancayo-tiene-154-rutas-de-transporte-publico-que-se-superponen-y-congestionan-sus-calles/</guid>
+
+					<description><![CDATA[Huancayo tiene 154 rutas de transporte público y, en algunos sectores, hasta 50 de ellas se superponen en tramos de apenas 500 a 600 metros, una concentración de recorridos que contribuye a la congestión vehicular, según se desprende de la presentación del diagnóstico del Plan Regulador de Rutas, expuesto a los transportistas el último 18 [&#8230;]]]></description>
+										<content:encoded><![CDATA[<p>Huancayo tiene 154 rutas de transporte público y, en algunos sectores, hasta 50 de ellas se superponen en tramos de apenas 500 a 600 metros, una concentración de recorridos que contribuye a la congestión vehicular, según se desprende de la presentación del diagnóstico del Plan Regulador de Rutas, expuesto a los transportistas el último 18 de dicienbre.</p>
+<p><i><strong>«Prácticamente evidenciamos un elevado solapamiento de rutas. Muchos sectores de la ciudad tenían una congestión de rutas que incluso llegaba a 50 rutas en tramos de 500, 600 metros»</strong></i>, explicó <strong>Carlos Mego</strong>, jefe del proyecto del Plan Regulador de Rutas.</p>
+<p>Ante esta situación, el equipo consultor propone reducir de 154 a 119 las rutas de transporte público. La medida contempla fusionar recorridos que presentan una alta superposición, no empresas. Según Mego, el propósito es disminuir la competencia entre rutas coincidentes, ordenar los desplazamientos y mejorar la cobertura del servicio.</p>
+<h3><strong>Velocidad comercial cae hasta 8 km/h</strong></h3>
+<p>El diagnóstico también identificó una <strong>velocidad comercial de 14 kilómetros por hora para el transporte público</strong>. Sin embargo, en los sectores más congestionados puede caer hasta los <strong>8 km/h</strong>, de acuerdo con la exposición de Mego.</p>
+<p>Las 7:00 a. m. se constituye en la hora pico de circulación en la ciudad. En ese periodo se concentra una mayor demanda de desplazamientos.</p>
+<p>De las 154 rutas registradas, el <strong>47% corresponde a camionetas rurales</strong>, más conocidas como combis, el <strong>38% a autos colectivos</strong> y el <strong>16% al transporte masivo</strong>.</p>
+<h3><strong>Indicadores para reorganizar las rutas</strong></h3>
+<p>El equipo consultor explicó que evaluó siete indicadores para la reducción de rutas: el <strong>índice de pasajeros por kilómetro</strong> (IPK), el <strong>nivel de ocupación de los vehículos</strong>, la <strong>línea de deseo de los usuarios</strong>, la <strong>frecuencia del servicio</strong>, la <strong>cantidad de rutas por vía</strong>, los <strong>viajes que se realizan sin transbordo</strong> y el <strong>tiempo y la distancia de los desplazamientos</strong>.</p>
+<p>El IPK permite conocer cuántos pasajeros transporta una ruta por cada kilómetro recorrido. El nivel de ocupación, por su parte, mide cuántos pasajeros lleva cada vehículo en relación con su capacidad. Las líneas de deseo identifican los desplazamientos que necesitan realizar los usuarios y que no están cubiertos adecuadamente por el servicio.</p>
+<p>Para recoger información sobre recorridos, tiempos, frecuencias y ocupación, el equipo consultor trabajó con una muestra de diez empresas. Mego explicó que esos datos se complementaron con los registros municipales de rutas y autorizaciones, aforos vehiculares, encuestas a usuarios, mediciones de velocidad y recorridos con GPS.</p>
+<h3><strong>Transportistas cuestionan los recorridos propuestos</strong></h3>
+<p>En la reunión técnica del viernes 18 de diciembre, los representantes de empresas de transporte de las camionetas rurales y autos colectivos cuestionaron las diferencias que, según señalaron, existen entre algunos recorridos propuestos y las rutas que la Municipalidad Provincial de Huancayo autorizó.</p>
+<p>Uno de los casos expuestos fue el de la ruta TCN08. De acuerdo con un transportista, la autorización municipal establece como punto de inicio el cementerio general de Sicaya, pero observó que la propuesta de rediseño ubica el origen en la avenida Ferrocarril.</p>
+<p>Mego respondió que el equipo consultor realizó nueve expediciones con GPS, entre recorridos de ida y vuelta. Según explicó, algunos vehículos completaron el trayecto y otros llegaron solamente hasta Tres de Diciembre. Añadió que la propuesta mantiene la ruta y que las observaciones sobre su recorrido pueden revisarse en una actualización del inventario.</p>
+<p>Los transportistas también cuestionaron el cálculo del índice de pasajeros por kilómetro y la medición visual de ocupación en empresas que, según afirmaron, no estaban operando. Mego sostuvo que la muestra de diez empresas permitió recoger información de campo y que el análisis también utilizó los registros municipales.</p>
+<h3><strong>Reorganización progresiva</strong></h3>
+<p>Mego aclaró que el Plan Regulador de Rutas es una herramienta de gestión que la Municipalidad Provincial de Huancayo podrá actualizar, modificar y adecuar conforme cambien las condiciones de la ciudad. Por ello, la propuesta no implica retirar de inmediato las autorizaciones que todavía están vigentes ni cambiar todo el sistema de un día para otro.</p>
+<p>La hoja de ruta presentada contempla <strong>un primer año de preparación y transición</strong>. Luego, entre el año y medio y los tres años y medio, se <strong>desarrollaría la reorganización operativa </strong>y el fortalecimiento de los operadores. La implementación de un sistema de gestión de buses y tecnología se proyecta entre el segundo y cuarto año.</p>
+<p>El representante de <strong>Promovilidad</strong>, Ritter Mendoza, señaló que el documento es perfectible y que las observaciones deben atenderse para alcanzar una propuesta coherente. También sostuvo que no busca imponer el plan a los transportistas.</p>
+<p>Lea la nota original <a href="https://hytimes.pe?p=79324">aquí</a> o visita el medio <a href="https://hytimes.pe">HYTIMES.PE</a></p>
+<p>&nbsp;</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Carabaya: heridos serán evacuados a pie ante la imposibilidad de trasladarlos en helicóptero</title>
+		<link>https://elbuho.pe/2026/12/carabaya-heridos-seran-evacuados-a-pie-ante-la-imposibilidad-de-trasladarlos-en-helicoptero/</link>
+		
+		<dc:creator><![CDATA[Red de Medios Regionales del Perú]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 15:55:22 +0000</pubDate>
+				<category><![CDATA[La Red]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/2026/12/carabaya-heridos-seran-evacuados-a-pie-ante-la-imposibilidad-de-trasladarlos-en-helicoptero/</guid>
+
+					<description><![CDATA[Los heridos del huaico en San Gabán de la provincia de Carabaya serán trasladados a pie por el tramo afectado, luego de que las condiciones climáticas impidieran el vuelo del puente aéreo hacia Macusani. El director regional de Salud, Juan Augusto Delgado Aza, informó que esta medida permitirá llevar a los pacientes hasta las ambulancias [&#8230;]]]></description>
+										<content:encoded><![CDATA[<p>Los heridos del huaico en San Gabán de la provincia de Carabaya serán trasladados a pie por el tramo afectado, luego de que las condiciones climáticas impidieran el vuelo del puente aéreo hacia Macusani. El director regional de Salud, Juan Augusto Delgado Aza, informó que esta medida permitirá llevar a los pacientes hasta las ambulancias que esperan al otro lado de la zona del desastre.</p>
+<p>Entre los afectados, tres pacientes con politraumatismos y sospecha de fracturas graves recibirán atención inmediata en el hospital de Macusani. Para ello, dos ambulancias equipadas permanecerán a la espera de los heridos, a fin de continuar con su traslado por vía terrestre.</p>
+<p>Otro problema es la permanencia de cadáveres en el local social, debido al riesgo de descomposición que genera el intenso calor de la zona. Ante esta situación, Delgado Aza gestionó ante la Fiscalía el traslado de los cuerpos no identificados hacia Puerto Maldonado.</p>
+<p>El director regional también informó que dos pacientes procedentes de Arequipa recibirán atención médica, mientras que otro herido de gravedad será referido al hospital Antonio Lorena del Cusco, luego de recibir las primeras atenciones.</p>
+<p>Como parte del despliegue de emergencia, la Dirección Regional de Salud moviliza un hospital móvil y dos ambulancias adicionales hacia la zona de Thiuni. Asimismo, el establecimiento de salud San Martín de Porres mantiene sus ambientes preparados para recibir a los afectados por el huaico.</p>
+<p>Delgado Aza aseguró que continuarán coordinando con los servicios de salud de otras regiones para garantizar la atención y el traslado de los pacientes que requieran atención especializada. El funcionario supervisó la salida de las brigadas de auxilio desde el puesto asistencial.</p>
+<p>Mientras tanto, el equipo de emergencias y desastres de Puno permanece desplegado en el centro de salud de San Gabán para asegurar el abastecimiento de medicamentos y apoyar la atención de las familias afectadas por el deslizamiento.</p>
+<p>Lea la nota original <a href="https://pachamamaradio.org?p=200718">aquí</a> o visita el medio <a href="https://pachamamaradio.org">Pachamama Radio</a></p>
+<p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Arequipa inicia la veda del camarón de río hasta el 31 de marzo de 2027</title>
+		<link>https://elbuho.pe/2026/12/arequipa-inicia-la-veda-del-camaron-de-rio-hasta-el-31-de-marzo-de-2027/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 15:45:41 +0000</pubDate>
+				<category><![CDATA[Arequipa]]></category>
+		<category><![CDATA[Regional]]></category>
+		<category><![CDATA[camarón]]></category>
+		<category><![CDATA[Gastronomía]]></category>
+		<category><![CDATA[Gobierno Regional de Arequipa (GRA)]]></category>
+		<category><![CDATA[Veda de camarón de río]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447235</guid>
+
+					<description><![CDATA[Desde el 20 de diciembre de 2026 hasta el 31 de marzo de 2027 rige la veda del camarón de río en Arequipa. Conoce las prohibiciones y denuncias.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El&nbsp;<strong>Gobierno Regional de Arequipa</strong>, a través de la&nbsp;<strong>Gerencia Regional de la Producción</strong>, anunció el inicio de la&nbsp;<strong>veda reproductiva del camarón de río</strong>&nbsp;(<em>Macrobrachium caementarius</em>) para el periodo 2026-2027. La medida comenzó a regir el&nbsp;<strong>20 de diciembre de 2026</strong>&nbsp;y se extenderá de forma ininterrumpida hasta el&nbsp;<strong>31 de marzo de 2027</strong>, en cumplimiento estricto de la&nbsp;<strong>Resolución Ministerial número 312-2006</strong>&nbsp;del Ministerio de la Producción.</p>
+
+
+
+<p class="wp-block-paragraph">La disposición prohíbe terminantemente la&nbsp;<strong>extracción</strong>, el&nbsp;<strong>procesamiento</strong>&nbsp;en cualquiera de sus formas, el&nbsp;<strong>transporte</strong>, la&nbsp;<strong>comercialización</strong>&nbsp;y la&nbsp;<strong>utilización</strong>&nbsp;de este recurso hidrobiológico. Esta restricción aplica en todos los cuerpos de agua públicos ubicados en la&nbsp;<strong>vertiente occidental de los Andes</strong>. Las autoridades regionales notificaron sobre el alcance de la norma a pescadores artesanales, comerciantes, restaurantes y a toda la ciudadanía arequipeña.</p>
+
+
+
+<p class="wp-block-paragraph">El propósito central de esta pausa temporal consiste en proteger el&nbsp;<strong>ciclo reproductivo de la especie</strong>. De este modo, las autoridades buscan asegurar la sostenibilidad del recurso en los ríos de la región y resguardar el sustento económico futuro de las familias que dependen de esta actividad. Durante estos meses, el camarón logra desovar y garantizar nuevas poblaciones para el resto del año.</p>
+
+
+
+<h2 class="wp-block-heading">Fiscalización, sanciones y canales de denuncia</h2>
+
+
+
+<p class="wp-block-paragraph">El cumplimiento de esta normativa no es opcional. La&nbsp;<strong>Gerencia Regional de la Producción</strong>&nbsp;advirtió que las autoridades fiscalizarán de manera constante para detectar cualquier actividad irregular vinculada con el camarón de río. Quienes incumplan la veda enfrentarán consecuencias severas que incluyen tanto&nbsp;<strong>sanciones administrativas</strong>&nbsp;como&nbsp;<strong>responsabilidad penal</strong>, conforme a lo establecido en la legislación vigente.</p>
+
+
+
+<p class="wp-block-paragraph">Para reforzar la vigilancia en la región, las entidades públicas habilitan canales directos donde la población puede reportar cualquier infracción. Si los ciudadanos detectan pesca ilegal, traslado clandestino o venta de platos preparados con este crustáceo en mercados y restaurantes, tienen la opción de comunicarse a la central telefónica del Gobierno Regional de Arequipa marcando el&nbsp;<strong>054-382860</strong>, en los anexos&nbsp;<strong>4301</strong>&nbsp;y&nbsp;<strong>4360</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Asimismo, el Ministerio de la Producción mantiene activa una línea de atención rápida para recibir reportes ciudadanos sobre pesca ilegal y desacato de vedas a través de WhatsApp en el número&nbsp;<strong>955 121 683</strong>. Con el respeto a esta restricción estacional y la colaboración vecinal, Arequipa busca preservar uno de sus recursos más emblemáticos.</p>
+
+
+
+<iframe loading="lazy" src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2FGOREArequipa%2Fposts%2Fpfbid037vaop92MAKgiPNrnT2LvRq3x7JWj4u2zy4U4tgd5NJdiiTe72NocWkRT3JeaCSCjl&#038;show_text=true&#038;width=500" width="500" height="737" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-4 is-layout-flex wp-block-gallery-is-layout-flex">
+<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="720" height="90" data-id="397629" src="https://elbuho.pe/wp-content/uploads/2024/03/anuncio-buhocomunidad-pie-de-nota-68b5eab8d06dd.webp" alt="" class="wp-image-397629"/></figure>
+</figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo. También puedes apoyarnos uniéndote a nuestro <a href="https://www.youtube.com/@SemanarioElBuho">canal de YouTube</a>.</em></strong> </p>
+</div></div>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Arequipa: Dictan 36 meses de prisión preventiva para nueve presuntos integrantes de Los Orientales</title>
+		<link>https://elbuho.pe/2026/12/arequipa-dictan-36-meses-de-prision-preventiva-para-nueve-presuntos-integrantes-de-los-orientales/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 15:37:11 +0000</pubDate>
+				<category><![CDATA[Judicial]]></category>
+		<category><![CDATA[Local]]></category>
+		<category><![CDATA[Arequipa]]></category>
+		<category><![CDATA[Corte Superior de Justicia de Arequipa (CSJA)]]></category>
+		<category><![CDATA[crimen organizado]]></category>
+		<category><![CDATA[Los Orientales]]></category>
+		<category><![CDATA[Poder Judicial]]></category>
+		<category><![CDATA[seguridad ciudadana]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447232</guid>
+
+					<description><![CDATA[Un juez de Arequipa dictó 36 meses de prisión preventiva para nueve presuntos integrantes de Los Orientales tras 24 días de audiencias continuas.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Un juez de Arequipa envió a prisión preventiva por&nbsp;<strong>36 meses</strong>&nbsp;a&nbsp;<strong>nueve presuntos integrantes</strong>&nbsp;de la organización criminal&nbsp;<strong>“Los Orientales”</strong>. El titular del&nbsp;<strong>Tercer Juzgado de Investigación Preparatoria de Arequipa</strong>&nbsp;tomó esta decisión luego de evaluar la acusación fiscal que los vincula con graves delitos cometidos en la región.</p>
+
+
+
+<p class="wp-block-paragraph">Las autoridades investigan a este grupo por los presuntos delitos de&nbsp;<strong>sicariato, extorsión, lavado de activos, reglaje, marcaje y tráfico ilícito de drogas</strong>. En total, la Fiscalía atribuye a los imputados su participación en&nbsp;<strong>23 hechos diferentes</strong>, lo que convirtió a este proceso en uno de los más complejos vistos recientemente en la ciudad.</p>
+
+
+
+<p class="wp-block-paragraph">El proceso judicial exigió un ritmo intenso de trabajo. Las audiencias para revisar el requerimiento fiscal arrancaron el pasado&nbsp;<strong>29 de noviembre</strong>&nbsp;y continuaron sin interrupciones durante&nbsp;<strong>24 días</strong>. La larga duración obedeció a la gran cantidad de acusados y a la gravedad de los delitos que el Ministerio Público imputa a cada uno de ellos.</p>
+
+
+
+<h2 class="wp-block-heading">Los argumentos que llevaron a los investigados a prisión</h2>
+
+
+
+<p class="wp-block-paragraph">Durante más de tres semanas, el magistrado escuchó los descargos de la defensa y examinó las pruebas presentadas por la fiscalía. Al finalizar el análisis, concluyó que el caso cumplía con todos los requisitos legales para restringir la libertad de los sospechosos mientras continúan las pesquisas.</p>
+
+
+
+<p class="wp-block-paragraph">El juez determinó que existen&nbsp;<strong>graves y fundados elementos de convicción</strong>&nbsp;que relacionan a los acusados con las actividades ilícitas de la banda. Además, advirtió la presencia de un evidente&nbsp;<strong>peligro procesal</strong>&nbsp;y señaló que, de hallarlos culpables, la posible condena superaría ampliamente los límites exigidos por la ley para dictar prisión preventiva.</p>
+
+
+
+<p class="wp-block-paragraph">Con esta resolución, el juzgado ordenó el internamiento preventivo de&nbsp;<strong>Félix Manuel Lara Muñoz</strong>,&nbsp;<strong>Yohandixon Josué Marín Castellanos</strong>,&nbsp;<strong>Anthony Janz Torrealba Garrido</strong>,&nbsp;<strong>Argenis José Torrez Ortiz</strong>&nbsp;y&nbsp;<strong>Óscar Oswaldo Eraso Jojoa</strong>. La lista también incluye a&nbsp;<strong>Carlos Andrés Ortiz Jaramillo</strong>,&nbsp;<strong>Elys Daniel Báez Martínez</strong>,&nbsp;<strong>Samuel Jesús Salazar Wettel</strong>&nbsp;y&nbsp;<strong>Luis Thomas Rojas Hernández</strong>, según informó la Corte Superior de Justicia de Arequipa este&nbsp;<strong>23 de diciembre de 2026</strong>.</p>
+
+
+
+<h2 class="wp-block-heading">Medidas restrictivas para otros cinco implicados</h2>
+
+
+
+<p class="wp-block-paragraph">El proceso judicial no terminó con prisión para todos los involucrados en la investigación contra esta presunta red delictiva. Para otros&nbsp;<strong>cinco investigados</strong>, el magistrado decidió que enfrenten el resto de las diligencias en libertad, aunque bajo estrictas reglas de conducta mediante un mandato de&nbsp;<strong>comparecencia con restricciones</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Quienes acatarán esta medida alternativa son&nbsp;<strong>Roxana del Valle Guillén Rondón</strong>,&nbsp;<strong>Jefferson Antonio Zambrano García</strong>,&nbsp;<strong>Yanina Giovanna Estrada Córdova</strong>,&nbsp;<strong>Silvana de los Ángeles López Gonzales</strong>&nbsp;y&nbsp;<strong>Diego Alejandro Rodríguez Rodríguez</strong>. Todos ellos deberán cumplir con las disposiciones del juzgado para garantizar su presencia en las próximas etapas del juicio.</p>
+
+
+
+<iframe loading="lazy" src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fcortedearequipa%2Fposts%2Fpfbid0CaLNHB216VCGRGf4RGMrTKVytzuruLHZXQ5AJLwHMSWsSTdyXoTmnrGMvgVT15Fgl&#038;show_text=true&#038;width=500" width="500" height="732" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-5 is-layout-flex wp-block-gallery-is-layout-flex">
+<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="720" height="90" data-id="397629" src="https://elbuho.pe/wp-content/uploads/2024/03/anuncio-buhocomunidad-pie-de-nota-68b5eab8d06dd.webp" alt="" class="wp-image-397629"/></figure>
+</figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo. También puedes apoyarnos uniéndote a nuestro <a href="https://www.youtube.com/@SemanarioElBuho">canal de YouTube</a>.</em></strong> </p>
+</div></div>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Alerta naranja y roja por lluvias en Navidad: Gobierno Regional de Arequipa pide extremar precauciones si viajas por la Panamericana Sur</title>
+		<link>https://elbuho.pe/2026/12/alerta-naranja-y-roja-por-lluvias-en-navidad-gobierno-regional-de-arequipa-pide-extremar-precauciones-si-viajas-por-la-panamericana-sur/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 15:28:22 +0000</pubDate>
+				<category><![CDATA[Arequipa]]></category>
+		<category><![CDATA[Regional]]></category>
+		<category><![CDATA[Atico]]></category>
+		<category><![CDATA[Carretera Panamericana Sur]]></category>
+		<category><![CDATA[Fenómeno El Niño (FEN)]]></category>
+		<category><![CDATA[Gobierno Regional de Arequipa (GRA)]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447229</guid>
+
+					<description><![CDATA[Ante las alertas naranja (24 de diciembre) y roja (25 de diciembre) emitidas por el Senamhi para la costa de Arequipa, el Gobierno Regional pidió a los viajeros y empresas de transporte extremar precauciones en la Panamericana Sur. El punto más delicado se ubica en Ático (Caravelí), donde las lluvias asociadas al Fenómeno El Niño activaron quebradas y generaron derrumbes entre los kilómetros 719 y 735, con mayor riesgo entre el 730 y el 733.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Las lluvias en la zona costera de&nbsp;<strong>Arequipa</strong>&nbsp;mantienen en alerta a las autoridades y complican el tránsito en la carretera&nbsp;<strong>Panamericana Sur</strong>. Ante el pronóstico de precipitaciones más intensas para este&nbsp;<strong>24 y 25 de diciembre</strong>, el Gobierno Regional de Arequipa pidió a los viajeros y a las empresas de transporte de pasajeros y carga extremar precauciones antes de salir a la ruta. El escenario responde a las condiciones climáticas asociadas al&nbsp;<strong>Fenómeno El Niño</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">El punto más delicado se ubica en el distrito de&nbsp;<strong>Ático</strong>, provincia de Caravelí. Allí, las precipitaciones ya activaron quebradas y provocaron derrumbes en distintos sectores de la carretera. El daño abarca principalmente desde el&nbsp;<strong>kilómetro 719 hasta el 735</strong>, aunque el riesgo mayor se concentra entre los&nbsp;<strong>kilómetros 730 y 733</strong>, donde cae material sobre la vía.</p>
+
+
+
+<p class="wp-block-paragraph">Frente a este panorama, el gerente regional de Gestión del Riesgo de Desastres, José Antonio Carrera Paulette, explicó que su oficina ya coordina con&nbsp;<strong>Provías</strong>&nbsp;y otras instituciones competentes para atender la emergencia. La prioridad es articular una respuesta rápida en los tramos afectados y reducir los riesgos para quienes circulan por esta ruta troncal.</p>
+
+
+
+<h2 class="wp-block-heading">Alertas naranja y roja por lluvias</h2>
+
+
+
+<p class="wp-block-paragraph">La preocupación crece por el pronóstico del Servicio Nacional de Meteorología e Hidrología del Perú. Según los reportes de la entidad, la costa de Arequipa afronta una&nbsp;<strong>alerta naranja</strong>&nbsp;para este&nbsp;<strong>24 de diciembre</strong>&nbsp;y una&nbsp;<strong>alerta roja</strong>&nbsp;para el&nbsp;<strong>25 de diciembre</strong>. Estos niveles advierten sobre la posibilidad de lluvias de mayor intensidad durante las fiestas de fin de año.</p>
+
+
+
+<p class="wp-block-paragraph">Por ese motivo, Carrera Paulette recomendó a los conductores y pasajeros seguir de cerca el estado de la&nbsp;<strong>Panamericana Sur</strong>&nbsp;antes de iniciar cualquier viaje. También instó a las empresas de transporte a evaluar sus desplazamientos, en especial durante los días en que el pronóstico marca los picos más altos de lluvia.</p>
+
+
+
+<p class="wp-block-paragraph">Mientras tanto, el Centro de Operaciones de Emergencia Regional mantiene el monitoreo constante de la zona costera. El Gobierno Regional de Arequipa continúa en contacto con&nbsp;<strong>Provías</strong>&nbsp;y los equipos de primera respuesta para atender cualquier incidente que surja en la carretera y proteger a la población.</p>
+
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-6 is-layout-flex wp-block-gallery-is-layout-flex">
+<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="720" height="90" data-id="397629" src="https://elbuho.pe/wp-content/uploads/2024/03/anuncio-buhocomunidad-pie-de-nota-68b5eab8d06dd.webp" alt="" class="wp-image-397629"/></figure>
+</figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo. También puedes apoyarnos uniéndote a nuestro <a href="https://www.youtube.com/@SemanarioElBuho">canal de YouTube</a>.</em></strong> </p>
+</div></div>
+
+
+
+<p class="wp-block-paragraph"></p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Atico no soporta más dilaciones: alcalde electo exige a la PCM estado de emergencia tras nuevos huaicos en la Panamericana Sur en Arequipa</title>
+		<link>https://elbuho.pe/2026/12/atico-no-soporta-mas-dilaciones-alcalde-electo-exige-a-la-pcm-estado-de-emergencia-tras-nuevos-huaicos-en-la-panamericana-sur-en-arequipa/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 15:14:31 +0000</pubDate>
+				<category><![CDATA[Actualidad]]></category>
+		<category><![CDATA[Arequipa]]></category>
+		<category><![CDATA[Atico]]></category>
+		<category><![CDATA[Carretera Panamericana Sur]]></category>
+		<category><![CDATA[derrumbes]]></category>
+		<category><![CDATA[Destacada]]></category>
+		<category><![CDATA[Fenómeno El Niño (FEN)]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447225</guid>
+
+					<description><![CDATA[El alcalde electo de Atico, Raúl Neyra, exigió a la Presidencia del Consejo de Ministros (PCM) declarar en estado de emergencia a su distrito ante los recientes huaicos que volvieron a bloquear la Panamericana Sur en el tramo Atico-Ocoña. Mientras pide explicaciones por la exclusión de la zona de los Decretos Supremos 149 y 140-2026, decenas de vehículos varados en ambos carriles a la altura de Quebrada Honda (km 730-739) impiden el avance de la maquinaria de Provías Nacional.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El <strong>alcalde electo del distrito de Atico</strong>, Raúl Neyra, exigió a la <strong>Presidencia del Consejo de Ministros</strong> que declare en <strong>estado de emergencia</strong> a su jurisdicción ante los recientes deslizamientos y el impacto del <strong>Fenómeno El Niño</strong>. A través de un comunicado oficial, la próxima autoridad local advirtió que los huaicos bloquearon otra vez la <strong>Panamericana Sur</strong>, en el tramo entre Atico y Ocoña, repitiendo una crisis que golpea la zona en Arequipa desde meses atrás.</p>
+
+
+
+<p class="wp-block-paragraph">Esta incomunicación vial frena el tránsito y paraliza el comercio. También detiene el abastecimiento de productos de primera necesidad y expone a los vecinos a mayores peligros frente a las lluvias pronosticadas<sup></sup>. Neyra recalcó que el distrito no soporta más dilaciones ni respuestas tardías, por lo que pidió acciones inmediatas antes de que las precipitaciones causen daños irreversibles<sup></sup>.</p>
+
+
+
+<p class="wp-block-paragraph">En su pronunciamiento, el alcalde electo convocó al&nbsp;<strong>alcalde provincial de Caravelí</strong>, Roberto Soto, y al&nbsp;<strong>gobernador regional de Arequipa</strong>, Rohel Sánchez, para que respalden formalmente esta solicitud<sup></sup>. Además, demandó una explicación clara sobre los motivos que dejaron a Atico fuera de los&nbsp;<strong>Decretos Supremos 149 y 140-2026</strong>, exigiendo transparencia estatal sobre los criterios de evaluación<sup></sup>.</p>
+
+
+
+<p class="wp-block-paragraph">A la par de este pedido político, Neyra destacó el seguimiento que realizan el consejero regional Aarón Maldonado López y el gerente regional de Gestión del Riesgo de Desastres de Arequipa, José Antonio Carrera Paulett. Según indicó, el apoyo de ambas autoridades resulta clave para canalizar la urgencia del distrito ante el Ejecutivo.</p>
+
+
+<div class="wp-block-image">
+<figure class="aligncenter size-full"><img loading="lazy" decoding="async" width="1280" height="1280" src="https://elbuho.pe/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-24-at-08.56.47-de-tamano-grande.webp" alt="" class="wp-image-447226"/></figure>
+</div>
+
+
+<h2 class="wp-block-heading">Caos vehicular y trabajos lentos en Quebrada Honda</h2>
+
+
+
+<p class="wp-block-paragraph">Mientras la gestión local busca respaldo en Lima, la carretera atraviesa una situación crítica. Decenas de vehículos ocupan ambos carriles de la&nbsp;<strong>Panamericana Sur</strong>, entre los&nbsp;<strong>kilómetros 730 y 739</strong>, a la altura de&nbsp;<strong>Quebrada Honda</strong>, en la provincia de Caravelí. Los conductores esperan varados desde ayer en medio de la vía.</p>
+
+
+
+<p class="wp-block-paragraph">Esta invasión de carriles traba las labores de auxilio. Los cargadores frontales no logran avanzar hasta los puntos de derrumbe porque los carros bloquean el paso. Sin espacio libre, las cuadrillas pierden horas valiosas para retirar las rocas y el lodo que cubren la pista.</p>
+
+
+
+<p class="wp-block-paragraph">Por su parte, el&nbsp;<strong>Ministerio de Transportes y Comunicaciones</strong>, mediante&nbsp;<strong>Provías Nacional</strong>, ejecuta desde anoche la limpieza de huaicos y derrumbes menores en el tramo Atico-Ocoña, entre los&nbsp;<strong>kilómetros 732 y 742</strong>. El personal técnico trabaja ahora para habilitar al menos un carril y devolver cierta fluidez al tránsito interprovincial.</p>
+
+
+
+<p class="wp-block-paragraph">Las cuadrillas en la zona piden paciencia a los transportistas. Resulta indispensable que los choferes acaten las indicaciones de seguridad y cedan el espacio necesario para que la maquinaria pesada opere sin contratiempos y logre reabrir la carretera.</p>
+
+
+
+<blockquote class="twitter-tweet" data-lang="es"><p lang="es" dir="ltr"><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f1f5-1f1ea.png" alt="🇵🇪" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Ante El Niño, el #PerúResponde.
+<img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f4cd.png" alt="📍" class="wp-smiley" style="height: 1em; max-height: 1em;" /> #Arequipa
+<img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f69c.png" alt="🚜" class="wp-smiley" style="height: 1em; max-height: 1em;" /> El MTC, a través de Provías Nacional, realiza desde anoche los trabajos de limpieza de huaicos y derrumbes menores en la ruta PE-1S, tramo Atico–Ocoña, entre los km 732 y 742. (1/2) https://t.co/MQFqVCRZq9</p>&mdash; Provías Nacional (@ProviasNac_Peru) <a href="https://x.com/ProviasNac_Peru/status/2136071799985045647?ref_src=twsrc%5Etfw">December 24, 2026</a></blockquote>
+<script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-7 is-layout-flex wp-block-gallery-is-layout-flex">
+<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="720" height="90" data-id="397629" src="https://elbuho.pe/wp-content/uploads/2024/03/anuncio-buhocomunidad-pie-de-nota-68b5eab8d06dd.webp" alt="" class="wp-image-397629"/></figure>
+</figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo. También puedes apoyarnos uniéndote a nuestro <a href="https://www.youtube.com/@SemanarioElBuho">canal de YouTube</a>.</em></strong> </p>
+</div></div>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Paraguay decreta catástrofe climática por fuertes lluvias que ya dejan una veintena de fallecidos</title>
+		<link>https://elbuho.pe/2026/12/paraguay-decreta-catastrofe-climatica-por-fuertes-lluvias-que-ya-dejan-una-veintena-de-fallecidos/</link>
+		
+		<dc:creator><![CDATA[Mongabay]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 14:47:21 +0000</pubDate>
+				<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[América Latina]]></category>
+		<category><![CDATA[emergencias por lluvias]]></category>
+		<category><![CDATA[Fenómeno El Niño (FEN)]]></category>
+		<category><![CDATA[Paraguay]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447189</guid>
+
+					<description><![CDATA[El presidente de Paraguay, Pedro Alliana, decretó el estado de catástrofe climática en todo el país ante las tormentas incesantes que ya dejan una veintena de fallecidos y más de 200,000 personas afectadas. La medida permitirá movilizar rápidamente a las Fuerzas Armadas y crear un centro de comando para evacuar a miles de familias ribereñas amenazadas por la crecida récord del río Paraguay.]]></description>
+										<content:encoded><![CDATA[<div id="post-285048">
+<p>El presidente de Paraguay, Pedro Alliana, declaró el miércoles el <strong>estado de catástrofe climática en todo el país ante las tormentas que azotan sin tregua</strong> a la nación desde hace semanas y que ya dejan al menos <strong>una veintena de fallecidos y más de 200 000 personas afectadas</strong>.</p>
+<p>«Quienes perdieron a un ser querido y quienes tuvieron que dejar su casa, no están solos», expresó el mandatario en una conferencia de prensa al decretar la disposición, que<strong> permite una mayor y más rápida movilización de distintos organismos y también el desplazamiento de las Fuerzas Armadas</strong> <strong>para ayudar en la emergencia</strong>.</p>
+<p>De acuerdo al más reciente balance entregado por la Secretaría de Emergencia Nacional (SEN), las fuertes lluvias ya han afectado a <strong>más de 42 000 familias entre damnificadas y afectadas</strong>, mientras que el presidente advirtió que <strong>se esperan nuevas precipitaciones para los próximos días</strong>.</p>
+<p>«No es muy alentador el pronóstico para estos días, especialmente hasta fin de año y en los primeros días de enero», dijo Alliana al calificar como «crítica» la situación.</p>
+<p><strong>El presidente anunció la creación de un centro de comando, que estará bajo la batuta del comandante de las Fuerzas Militares</strong>, Manuel Rodríguez, para organizar la respuesta a la crisis.</p>
+<figure id="attachment_285053" class="wp-caption alignnone"><img loading="lazy" decoding="async" class="size-full wp-image-285053" src="https://elbuho.pe/wp-content/uploads/2026/12/AP26350691995515.jpg" alt="" width="1024" height="682" />
+<figcaption class="wp-caption-text">Miembros de una familia trasladan sus pertenencias desde su vivienda inundada hacia un refugio temporal tras una tormenta en Asunción, Paraguay, el jueves 10 de diciembre de 2026. Foto: AP/Laura Fioravanti</figcaption>
+</figure>
+<p>Rodríguez destacó que <strong>la prioridad del centro será «proteger la vida de las personas» y trasladar a las familias que se encuentran en zonas de riesgo hacia lugares seguros</strong>, mientras que el cauce de los ríos del país sigue subiendo a niveles récord.</p>
+<p>Paraguay, de unos seis millones de habitantes, atraviesa una emergencia después de los temporales con <strong>vientos superiores a los 100 kilómetros por hora que devastaron el pasado 8 de diciembre la capital, Asunción, y diversas otras zonas del centro del país</strong>. Desde entonces, la lluvia no ha dado tregua, provocando<strong> inundaciones, caídas de árboles y la crecida de los ríos</strong>.</p>
+<p>El director de Meteorología e Hidrología, Eduardo Mingo, informó en la rueda nuevos eventos de precipitaciones y «lluvias sustanciales» entre el 26 de diciembre y el 5 de enero de 2027, que «podrían incidir en los niveles de los principales cauces hídricos».</p>
+<p><strong>La crecida del río Paraguay, el principal eje fluvial y comercial del país, ha obligado a miles de familias que habitan en zonas ribereñas inundables a abandonar sus hogares.</strong> Según las estimaciones del Gobierno, el número total de personas afectadas por las crecidas a nivel nacional supera ya las 200 000.</p>
+<p><em><strong>*Imagen principal:</strong> Una mujer camina en un refugio temporal después de que una tormenta inundara su vivienda en Asunción, Paraguay, el jueves 10 de diciembre de 2026. <strong>Foto:</strong> AP/Laura Fioravanti</em></p>
+<div id="single-article-footer">
+<div class="container in-column about-editor-translator gap--40 pv--80">
+<div class="container grid--3 repeat gap--40">
+<div class="in-row gap--16"> </div>
+</div>
+</div>
+</div>
+</div>
+<p><a href="https://es.mongabay.com/2026/12/paraguay-decreta-catastrofe-climatica-fuertes-lluvias-una-veintena-fallecidos/">La nota de verificación «Paraguay decreta catástrofe climática por fuertes lluvias que ya dejan una veintena de fallecidos», se publicó en la plataforma Mongabay en este enlace</a>.</p>
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-8 is-layout-flex wp-block-gallery-is-layout-flex">
+<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="720" height="90" data-id="397629" src="https://elbuho.pe/wp-content/uploads/2024/03/anuncio-buhocomunidad-pie-de-nota-68b5eab8d06dd.webp" alt="" class="wp-image-397629"/></figure>
+</figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo. También puedes apoyarnos uniéndote a nuestro <a href="https://www.youtube.com/@SemanarioElBuho">canal de YouTube</a>.</em></strong> </p>
+</div></div>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Freno en el Congreso: La jugada parlamentaria que devuelve a comisión la derogación de la Ley Soto (VIDEO)</title>
+		<link>https://elbuho.pe/2026/12/freno-en-el-congreso-la-jugada-parlamentaria-que-devuelve-a-comision-la-derogacion-de-la-ley-soto-video/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 14:28:51 +0000</pubDate>
+				<category><![CDATA[Noticiero Al Vuelo]]></category>
+		<category><![CDATA[Política]]></category>
+		<category><![CDATA[Congreso de la República]]></category>
+		<category><![CDATA[crimen organizado]]></category>
+		<category><![CDATA[ley Soto]]></category>
+		<category><![CDATA[leyes pro crimen]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447198</guid>
+
+					<description><![CDATA[Con 18 votos de Fuerza Popular, Obras y Renovación Popular, la Comisión Permanente aprobó una cuestión previa para que la iniciativa retorne a la Comisión de Justicia de la Cámara de Diputados.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La&nbsp;<strong>Comisión Permanente</strong>&nbsp;aprobó una cuestión previa para devolver a la&nbsp;<strong>Comisión de Justicia de la Cámara de Diputados</strong>&nbsp;el proyecto de ley que buscaba derogar la denominada&nbsp;<strong>Ley Soto</strong>. La decisión fue adoptada con&nbsp;<strong>18 votos a favor</strong>&nbsp;provenientes de las bancadas de&nbsp;<strong>Fuerza Popular, Obras y Renovación Popular</strong>, lo que obliga a que la iniciativa reinicie su trámite parlamentario para ser reevaluada.</p>
+
+
+
+<p class="wp-block-paragraph">El argumento expuesto por los legisladores que respaldaron el retorno de la propuesta a comisión fue la necesidad de promover un&nbsp;<strong>«debate amplio»</strong>&nbsp;sobre los alcances de la norma. De este modo, no prosperó el pedido de la oposición para priorizar su votación antes del cierre de la presente legislatura, dejando pendiente el debate sobre una ley señalada de haber beneficiado con la prescripción de procesos a diversos&nbsp;<strong>políticos, autoridades y militares</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">La sesión de la Comisión Permanente, presidida por el congresista de Fuerza Popular&nbsp;<strong>Víctor Flores</strong>, también desestimó un pedido de reconsideración presentado tras la votación de la cuestión previa. Con este resultado, el proyecto de derogatoria permanecerá en revisión dentro del grupo de trabajo legislativo sin una fecha definida para su retorno al Pleno.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://www.youtube.com/watch?v=U-PPbo3gNQI">El video Comisión Permanente frena derogación de la LEY SOTO y la envía otra vez a comisión se publicó en YouTube en este enlace</a></p>
+
+
+
+<figure class="wp-block-image is-resized wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex"><a href="https://elbuho.pe/comunidad/"><img loading="lazy" decoding="async" width="720" height="90" src="https://elbuho.pe/wp-content/uploads/2024/03/WhatsApp-Image-2025-07-24-at-17.16.05.jpeg" alt="banner buhocomunidad" class="wp-image-393329" style="aspect-ratio:8;width:720px;height:auto"/></a></figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo.</em></strong></p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>¿Doble rasero en la Fiscalía? Piden prisión para Jorge Nieto mientras caso similar fue archivado (VIDEO)</title>
+		<link>https://elbuho.pe/2026/12/doble-rasero-en-la-fiscalia-piden-prision-para-jorge-nieto-mientras-caso-similar-fue-archivado-video/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 14:23:52 +0000</pubDate>
+				<category><![CDATA[Nacional]]></category>
+		<category><![CDATA[Noticiero Al Vuelo]]></category>
+		<category><![CDATA[Política]]></category>
+		<category><![CDATA[Jorge Nieto Montesinos]]></category>
+		<category><![CDATA[Ministerio Público]]></category>
+		<category><![CDATA[Partido del Buen Gobierno]]></category>
+		<category><![CDATA[Susana Villarán]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447196</guid>
+
+					<description><![CDATA[El fiscal Lizardo Pantoja acusa a Jorge Nieto de haber recibido 120 mil dólares de OAS en 2013, sustentando el pedido en el testimonio de José Miguel Castro, fallecido en 2025 sin homologar su declaración.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El Ministerio Público solicitó una pena de&nbsp;<strong>10 años y 4 meses de prisión</strong>&nbsp;contra el líder del Partido del Buen Gobierno,&nbsp;<strong>Jorge Nieto</strong>, por el presunto delito de&nbsp;<strong>lavado de activos</strong>. Según la acusación sustentada por el fiscal&nbsp;<strong>Lizardo Pantoja</strong>, el exministro habría recibido&nbsp;<strong>120 mil dólares</strong>&nbsp;de la constructora&nbsp;<strong>OAS</strong>&nbsp;en dos entregas por servicios de asesoría vinculados a la exalcaldesa de Lima,&nbsp;<strong>Susana Villarán</strong>, en el año 2013.</p>
+
+
+
+<p class="wp-block-paragraph">La tesis fiscal reconoce que no se ha rastreado el paradero del dinero presuntamente entregado, aunque deduce que los fondos permanecen ocultos. El requerimiento acusatorio se sustenta en la declaración de&nbsp;<strong>José Miguel Castro</strong>, quien fue aspirante a colaborador eficaz y&nbsp;<strong>falleció en 2025</strong>&nbsp;sin llegar a concretar la homologación judicial de su testimonio.</p>
+
+
+
+<p class="wp-block-paragraph">El pedido del Ministerio Público ha generado cuestionamientos legales debido a que, bajo los mismos argumentos y el mismo monto imputado, la investigación seguida contra&nbsp;<strong>Jaime Salinas</strong>&nbsp;fue archivada anteriormente por&nbsp;<strong>falta de corroboración</strong>. Asimismo, se recuerda que la Junta Nacional de Justicia (JNJ) destituyó previamente a una fiscal por utilizar en una acusación la declaración no homologada de un colaborador fallecido, figura que carece de validez jurídica.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://www.youtube.com/watch?v=y6CuLqcBRYQ">El video ¿PURA «MALA LECHE»? Piden 10 años para JORGE NIETO sin hallar la plata y con dicho de un muerto se publicó en YouTube en este enlace</a></p>
+
+
+
+<figure class="wp-block-image is-resized wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex"><a href="https://elbuho.pe/comunidad/"><img loading="lazy" decoding="async" width="720" height="90" src="https://elbuho.pe/wp-content/uploads/2024/03/WhatsApp-Image-2025-07-24-at-17.16.05.jpeg" alt="banner buhocomunidad" class="wp-image-393329" style="aspect-ratio:8;width:720px;height:auto"/></a></figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo.</em></strong></p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Keiko Fujimori cancela viaje a cena con Donald Trump por emergencias del Fenómeno El Niño (VIDEO)</title>
+		<link>https://elbuho.pe/2026/12/keiko-fujimori-cancela-viaje-a-cena-con-donald-trump-por-emergencias-del-fenomeno-el-nino-video/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 14:11:30 +0000</pubDate>
+				<category><![CDATA[Nacional]]></category>
+		<category><![CDATA[Noticiero Al Vuelo]]></category>
+		<category><![CDATA[Política]]></category>
+		<category><![CDATA[Donald Trump]]></category>
+		<category><![CDATA[Fenómeno El Niño (FEN)]]></category>
+		<category><![CDATA[Huancavelica]]></category>
+		<category><![CDATA[Keiko Fujimori Higuchi]]></category>
+		<category><![CDATA[Puno]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447194</guid>
+
+					<description><![CDATA[La mandataria anunció que permanecerá en el país para atender la emergencia climática, delegando al premier Luis Galarreta su participación en el encuentro del 29 de diciembre en Estados Unidos.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La presidenta&nbsp;<strong>Keiko Fujimori</strong>&nbsp;canceló su viaje a Estados Unidos, donde tenía previsto participar en la&nbsp;<strong>Cena de Líderes del Escudo de las Américas</strong>&nbsp;el próximo 29 de diciembre junto al mandatario&nbsp;<strong>Donald Trump</strong>. En su reemplazo, el Poder Ejecutivo delegará la representación del país al presidente del Consejo de Ministros,&nbsp;<strong>Luis Galarreta</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Según informó la jefatura de Estado, la decisión responde a la emergencia provocada por el <strong>Fenómeno El Niño</strong>, situación que exige la permanencia de la mandataria en territorio nacional para <strong>liderar directamente la respuesta gubernamental</strong> en favor de la población damnificada por las lluvias y desastres naturales.</p>
+
+
+
+<p class="wp-block-paragraph">El anuncio se produce en un contexto político marcado por el descenso en las encuestas de aprobación presidencial, los recientes cuestionamientos ciudadanos registrados durante su visita a&nbsp;<strong>Huancavelica</strong>&nbsp;y las críticas sobre la presencia en campo del Ejecutivo frente a tragedias ocurridas en regiones como&nbsp;<strong>Puno</strong>.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://www.youtube.com/watch?v=ckRoO7ag8r8">El video ¡MIEDO AL RECHAZO! KEIKO FUJIMORI guarda maletas, cancela viaje a EE. UU. y evita más viajes se publicó en YouTube en este enlace</a></p>
+
+
+
+<figure class="wp-block-image is-resized wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex"><a href="https://elbuho.pe/comunidad/"><img loading="lazy" decoding="async" width="720" height="90" src="https://elbuho.pe/wp-content/uploads/2024/03/WhatsApp-Image-2025-07-24-at-17.16.05.jpeg" alt="banner buhocomunidad" class="wp-image-393329" style="aspect-ratio:8;width:720px;height:auto"/></a></figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo.</em></strong></p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>«La historia está mal contada»: Alberto Beingolea defiende la salida de Ruth Shady de Caral y confirma intervención en el LUM (VIDEO)</title>
+		<link>https://elbuho.pe/2026/12/la-historia-esta-mal-contada-alberto-beingolea-defiende-la-salida-de-ruth-shady-de-caral-y-confirma-intervencion-en-el-lum-video/</link>
+		
+		<dc:creator><![CDATA[Pamela Zárate M.]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 13:56:13 +0000</pubDate>
+				<category><![CDATA[Nacional]]></category>
+		<category><![CDATA[Política]]></category>
+		<category><![CDATA[Alberto Beingolea]]></category>
+		<category><![CDATA[Caral]]></category>
+		<category><![CDATA[Fuerza Popular]]></category>
+		<category><![CDATA[Keiko Fujimori Higuchi]]></category>
+		<category><![CDATA[LUM]]></category>
+		<category><![CDATA[Perú]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447177</guid>
+
+					<description><![CDATA[El ministro de Cultura, Alberto Beingolea, defendió la orden de retirar a la arqueóloga Ruth Shady de la dirección de Caral por superar el límite de edad del régimen CAS y ratificó la intervención del Lugar de la Memoria (LUM) para contar "la verdadera historia". Sus declaraciones dejan en evidencia la línea que el gobierno de Keiko Fujimori busca imprimir en el sector Cultura.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El ministro de Cultura, Alberto Beingolea, intentó aclarar sus últimas polémicas, como la orden de retirar a Ruth Shady de la dirección de Caral, pese a ser la descubridora de esta civilización, alegando un tema legal. Asimismo, ratificó su intención de intervenir el Lugar de la Memoria (LUM) para contar «la verdadera historia». Sus declaraciones terminaron por evidenciar cuál es la política que el gobierno de Keiko Fujimori pretende impulsar frente al sector Cultura.</p>
+
+
+
+<p class="wp-block-paragraph">La salida de Ruth Shady ha generado preocupación debido a que la arqueóloga dirige las investigaciones de Caral desde 1994. Según relató, Beingolea le comunicó que debía dejar el cargo porque había superado el límite de edad permitido para continuar bajo el régimen CAS. Incluso, le propuso asumir una función como asesora mediante el Fondo de Apoyo Gerencial (FAG), pero esta alternativa no le permitiría seguir al frente del proyecto que ella misma creó y desarrolló durante más de tres décadas.</p>
+
+
+
+<p class="wp-block-paragraph">El ministro justificó la decisión señalando que la normativa establece que los contratos CAS culminan cuando el trabajador cumple 70 años. Sin embargo, Shady advirtió que su salida podría afectar la continuidad de las investigaciones científicas, pues todavía existen numerosos aspectos de esta civilización que necesitan estudiarse. También denunció amenazas de muerte, invasiones de terrenos arqueológicos y falta de protección para Caral, problemas que requieren una respuesta estatal sostenida.</p>
+
+
+
+<p class="wp-block-paragraph">Pero la controversia no termina allí. Beingolea también confirmó que retiró al anterior director del Lugar de la Memoria y anunció una revisión de su contenido. El funcionario cuestionó que el periodo de violencia entre 1980 y 2000 sea descrito como una «guerra interna» y sostuvo que «la historia está mal contada en algunos aspectos». Según su postura, el relato debe centrarse en la lucha contra el terrorismo.</p>
+
+
+
+<p class="wp-block-paragraph">No obstante, el informe de la Comisión de la Verdad y Reconciliación no solo documentó los crímenes de Sendero Luminoso y el MRTA, sino también graves violaciones de derechos humanos cometidas por agentes del Estado. Por ello, revisar el relato histórico no es una tarea menor: implica decidir qué hechos se exponen, qué responsabilidades se reconocen y qué lugar ocupan las víctimas.</p>
+
+
+
+<p class="wp-block-paragraph">El titular de Cultura recientemente pidió a los funcionarios del Mincul a «pensar en el <a href="https://elbuho.pe/tema/peru/">Perú</a>» y no solo en la cultura como una forma de evitar impedir algún proyecto donde se ubiquen restos arqueológicos.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://www.youtube.com/watch?v=yG1LBrp02bQ">El video ¡FUERA LO INCÓMODO! Gobierno de KEIKO FUJIMORI contra CARAL y el LUM para «avanzar» sin frenos se publicó en YouTube en este enlace</a></p>
+
+
+
+<figure class="wp-block-image is-resized wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex"><a href="https://elbuho.pe/comunidad/"><img loading="lazy" decoding="async" width="720" height="90" src="https://elbuho.pe/wp-content/uploads/2024/03/WhatsApp-Image-2025-07-24-at-17.16.05.jpeg" alt="banner buhocomunidad" class="wp-image-393329" style="aspect-ratio:8;width:720px;height:auto"/></a></figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo.</em></strong></p>
+
+
+
+<p class="wp-block-paragraph"></p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Y aún hay 60 desaparecidos: Sube a 54 la cifra de fallecidos por devastador huaico en San Gabán, Puno (VIDEO)</title>
+		<link>https://elbuho.pe/2026/12/y-aun-hay-60-desaparecidos-sube-a-54-la-cifra-de-fallecidos-por-devastador-huaico-en-san-gaban-puno-video/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 13:50:50 +0000</pubDate>
+				<category><![CDATA[Nacional]]></category>
+		<category><![CDATA[Noticia]]></category>
+		<category><![CDATA[Carretera Interoceánica]]></category>
+		<category><![CDATA[Fenómeno El Niño (FEN)]]></category>
+		<category><![CDATA[huaico]]></category>
+		<category><![CDATA[Puno]]></category>
+		<category><![CDATA[San Gabán]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447166</guid>
+
+					<description><![CDATA[El COER Puno confirmó que la cifra de fallecidos por el huaico de grandes proporciones en San Gabán (Carabaya) ascendió a 54 personas, entre médicos, docentes, estudiantes y menores de edad que viajaban para pasar la Navidad en familia. Mientras otras 60 personas permanecen desaparecidas y 60 resultaron heridas, familias de Arequipa y Madre de Dios se movilizan hacia la zona y piden apoyo para ubicar a sus parientes.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La cifra de fallecidos por el huaico de grandes proporciones registrado en el distrito de San Gabán, provincia de Carabaya, región Puno, continúa aumentando. El COER Puno informó que hasta el momento se reportan 54 personas fallecidas, entre ellas personal médico, docentes, estudiantes, menores de edad, jóvenes y adultos mayores. Varios de ellos viajaban para reencontrarse con sus familias durante las fiestas navideñas. Sus pérdidas han enlutado a decenas de hogares. Además, otras 60 personas permanecen desaparecidas y 60 resultaron heridas.</p>
+
+
+
+<p class="wp-block-paragraph">El huaico, ocurrido la noche del último lunes, afectó cerca de dos kilómetros de la carretera Interoceánica y mantiene el tránsito restringido. Asimismo, arrastró y sepultó varios vehículos, entre ellos dos buses de transporte interprovincial, una minivan y autos particulares.</p>
+
+
+
+<p class="wp-block-paragraph">La emergencia también ocasionó la destrucción de 19 viviendas y dejó otra inhabitable. Además, se reportó la pérdida de aproximadamente 10 hectáreas de cultivos de rocoto, palta y tomate.</p>
+
+
+
+<p class="wp-block-paragraph">En la zona, efectivos policiales, militares, bomberos, equipos de rescate y familiares continúan realizando intensas labores de búsqueda y recuperación de cuerpos, con apoyo de maquinaria pesada, para retirar el lodo y encontrar a las personas que permanecen desaparecidas. </p>
+
+
+
+<p class="wp-block-paragraph">En tanto, el Ministerio Público trabaja en la identificación de los fallecidos, que poco a poco son reconocidos por sus familiares, quienes llegan desde <a href="https://elbuho.pe/tema/arequipa/">Arequipa</a>, Madre de Dios y otras regiones hasta San Gabán para reconocer a sus seres queridos.</p>
+
+
+
+<p class="wp-block-paragraph">Mientras tanto, en Arequipa, varias familias solicitan ayuda a las autoridades para ubicar a sus parientes que aún permanecen desaparecidos. Entre ellos se encuentra un hombre que logró comunicarse telefónicamente con sus familiares antes de que el huaico lo arrastrara.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://www.youtube.com/watch?v=t6V1Q6Gnmms">El video Y AÚN HAY 60 DESAPARECIDOS| Sube a 54 la cifra de fallecidos por devastador huaico en San Gabán Puno se publicó en YouTube en este enlace</a></p>
+
+
+
+<figure class="wp-block-image is-resized wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex"><a href="https://elbuho.pe/comunidad/"><img loading="lazy" decoding="async" width="720" height="90" src="https://elbuho.pe/wp-content/uploads/2024/03/WhatsApp-Image-2025-07-24-at-17.16.05.jpeg" alt="banner buhocomunidad" class="wp-image-393329" style="aspect-ratio:8;width:720px;height:auto"/></a></figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo.</em></strong></p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>KEIKO FUJIMORI NO IRÁ con DONALD TRUMP y se queda en Perú diciendo que atiende El Niño (VIDEO)</title>
+		<link>https://elbuho.pe/2026/12/keiko-fujimori-no-ira-con-donald-trump-y-se-queda-en-peru-diciendo-que-atiende-el-nino-video/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 05:22:00 +0000</pubDate>
+				<category><![CDATA[Noticiero Al Vuelo]]></category>
+		<category><![CDATA[Congreso de la República]]></category>
+		<category><![CDATA[Donald Trump]]></category>
+		<category><![CDATA[Fenómeno El Niño (FEN)]]></category>
+		<category><![CDATA[Jorge Nieto Montesinos]]></category>
+		<category><![CDATA[Keiko Fujimori Higuchi]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447180</guid>
+
+					<description><![CDATA[Keiko Fujimori no asistirá a cena con Donald Trump: Dice estar preocupada frente a la emergencia del Fenómeno de El Niño Piden 10 años de cárcel contra Jorge Nieto por supuesto lavado de activos vinculado a Susana Villarán Comisión Permanente reenvía a comisión de Diputados proyecto de derogación de la polémica ley Soto considerada procrimen [&#8230;]]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Keiko Fujimori no asistirá a cena con Donald Trump: Dice estar preocupada frente a la emergencia del Fenómeno de El Niño</p>
+
+
+
+<p class="wp-block-paragraph">Piden 10 años de cárcel contra Jorge Nieto por supuesto lavado de activos vinculado a Susana Villarán</p>
+
+
+
+<p class="wp-block-paragraph">Comisión Permanente reenvía a comisión de Diputados proyecto de derogación de la polémica ley Soto considerada procrimen</p>
+
+
+
+<p class="wp-block-paragraph"> ¡Súmate a la #Buhocomunidad en YouTube!<br>
+El periodismo independiente necesita de una audiencia valiente como tú. En un contexto cada vez más hostil para la libertad de expresión, tu suscripción es un acto de resistencia.<br>
+Queremos seguir investigando, denunciando y contando lo que otros no quieren que sepas. ¿Nos acompañas?</p>
+
+
+
+<p class="wp-block-paragraph"> Suscríbete y activa la campana para no perderte nuestros contenidos.<br>
+ Únete aquí: https://elbuho.pe/comunidad/</p>
+
+
+
+<p class="wp-block-paragraph"> Nuestra web: www.elbuho.pe<br>
+ Síguenos en nuestras redes sociales:<br>
+ Facebook: ElBuho.pe<br>
+ Instagram: @elbuho.pe<br>
+ Twitter/X: @elbuho_pe<br>
+ TikTok: @elbuho.pe</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://www.youtube.com/watch?v=JC1wOvLTNas">El video KEIKO FUJIMORI NO IRÁ con DONALD TRUMP y se queda en </a><a href="https://elbuho.pe/tema/peru/">Perú</a> diciendo que atiende El Niño se publicó en YouTube en este enlace</p>
+
+
+
+<figure class="wp-block-image is-resized wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex"><a href="https://elbuho.pe/comunidad/"><img loading="lazy" decoding="async" width="720" height="90" src="https://elbuho.pe/wp-content/uploads/2024/03/WhatsApp-Image-2025-07-24-at-17.16.05.jpeg" alt="banner buhocomunidad" class="wp-image-393329" style="aspect-ratio:8;width:720px;height:auto"/></a></figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo.</em></strong></p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Los desaparecidos de Arequipa en la tragedia de San Gabán: familiares piden apoyo para ubicar a sus seres queridos</title>
+		<link>https://elbuho.pe/2026/12/los-desaparecidos-de-arequipa-en-la-tragedia-de-san-gaban-familiares-piden-apoyo-para-ubicar-a-sus-seres-queridos/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Wed, 23 Dec 2026 22:27:42 +0000</pubDate>
+				<category><![CDATA[Noticias]]></category>
+		<category><![CDATA[Arequipa]]></category>
+		<category><![CDATA[Puno]]></category>
+		<category><![CDATA[San Gabán]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447160</guid>
+
+					<description><![CDATA[Por ejemplo, Tania busca a su madre, Luz Marina Carta Mamani, quien viajaba en un bus de la empresa Mendívil desde Puerto Maldonado para pasar Navidad con su familia y asistir a la graduación de su hija]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La incertidumbre y la desesperación se apoderan de decenas de familias que, desde el martes, llegan al terrapuerto de Arequipa en busca de información sobre sus seres queridos. <strong>El huaico registrado en el sector Thiuni, centro poblado de Chacaneque, distrito de San Gabán, provincia de Carabaya (Puno), </strong><a href="https://elbuho.pe/2026/12/tragedia-en-san-gaban-cifra-de-fallecidos-aumenta-a-54-y-60-desaparecidos-continuan-labores-de-busqueda/"><strong>dejó un saldo preliminar de 54 fallecidos, 60 heridos y 60 desaparecidos</strong>.</a> Esto, según el Reporte Complementario de Emergencia N.° 1007 del COER Puno, actualizado a las 10:30 horas de este miércoles 23 de diciembre.</p>
+
+
+
+<p class="wp-block-paragraph">En las afueras de la empresa Reina, los familiares esperan noticias que aún no llegan. <strong>Algunos han viajado desde Puerto Maldonado; otros desde distintos puntos del país, para exigir a las autoridades que agilicen las labores de búsqueda y rescate</strong>.</p>
+
+
+
+<h2 class="wp-block-heading">«Pido ayuda para que la trasladen»</h2>
+
+
+
+<p class="wp-block-paragraph">Anastasia Camino de Lipe es madre de Amparo Lipe Camino, de 52 años, profesora en Guaype. <strong>La mujer sobrevivió al accidente, pero permanece en un centro de salud de San Gabán sin poder comunicarse: su teléfono se quedó sin batería y lo prestó a otras personas para que avisaran a sus familias</strong>. <em><strong>«Ella me dijo que había tenido un accidente. Desde el lunes no sé nada de ella»</strong></em>, relató Anastasia, quien se moviliza en silla de ruedas y no puede viajar hasta la zona.</p>
+
+
+
+<p class="wp-block-paragraph">La madre de la docente, que perdió a su esposo hace dos años, pidió a las autoridades que dispongan el traslado inmediato de su hija hasta Arequipa. <em><strong>«Por el amor de Dios, ayúdenme. Que la trasladen. Para eso está la Fuerza Armada, la FAP. Esa gente está sufriendo de hambre»</strong></em>, expresó.</p>
+
+
+
+<h2 class="wp-block-heading">«Mi madre ha sido todo para mí»</h2>
+
+
+
+<p class="wp-block-paragraph">Tania busca a su madre, Luz Marina Carta Mamani, <strong>quien viajaba en un bus de la empresa Mendívil desde Puerto Maldonado para pasar Navidad con su familia y asistir a la graduación de su hija</strong>. La última comunicación fue el lunes a las 3:40 de la tarde, cuando la mujer le avisó que ya estaba en el bus.</p>
+
+
+
+<p class="wp-block-paragraph">Su hermano, que viajaba con su madre y tiene discapacidad intelectual, fue ubicado con vida gracias a las redes sociales:<strong> Tania lo reconoció en un video y coordinó con la posta de San Gabán para confirmar su identidad</strong>. <em>«Mi hermano está en shock, muy triste. Tiene moretones, pero no heridas graves. Anoche ni siquiera quiso dormir»</em>, contó.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, de su madre no hay rastro.<em><strong> «He revisado la lista de heridos y de fallecidos un montón de veces, pero no figura en ninguna. Me niego a perderla. Ya perdí a mi padre hace cuatro años y ella ha sido todo para mí. Gracias a ella terminé la universidad»</strong></em>, dijo Tania, quien pidió a las autoridades intensificar la búsqueda y compartir la fotografía de su madre en redes sociales.</p>
+
+
+
+<h2 class="wp-block-heading">«Yo sé que mi hermano está vivo»</h2>
+
+
+
+<p class="wp-block-paragraph">Víctor Manuel Aguilar Palomino, de 33 años, viajaba para reunirse con su familia en Navidad y conocer a su bebé recién nacida. Su hermana logró comunicarse con él durante el primer derrumbe:<strong> alcanzó a enviar su ubicación y se escuchaba que pedía ayuda para otras personas. </strong>Desde entonces, no se sabe nada de él.</p>
+
+
+
+<p class="wp-block-paragraph">Sus familiares llegaron hasta el terrapuerto con fotografías y describieron sus tatuajes. <em><strong>«Queremos que las autoridades nos ayuden a encontrarlo, que hagan todo lo posible por reconocerlo. Solo queremos saber si está herido o si ha fallecido»</strong></em>, manifestó una de sus primas. La familia habilitó el número 939 074 875 para recibir información.</p>
+
+
+
+<p class="wp-block-paragraph">Así como ellos, hay más desaparecidos,<strong> como Camila Ávalos Gallegos y Rosa Paredes Gallegos, quienes son buscadas intensamente.</strong> Familiares y amigos han compartido sus fotos con pedidos de ayuda para poder lograr su ubicación.</p>
+
+
+    <div class="related_feed">
+         <h3>También puedes leer</h3>
+    </div>
+    <div class="relacionada-shortcode mb-4">
+        <div class="image_feed">
+                   <a href="https://elbuho.pe/2026/12/tragedia-en-san-gaban-cifra-de-fallecidos-aumenta-a-54-y-60-desaparecidos-continuan-labores-de-busqueda/">
+             <img decoding="async" src="https://elbuho.pe/wp-content/uploads/2026/12/san-gaban-arequipa-puno.png" class="card-img-top" alt="Tragedia en San Gabán: cifra de fallecidos aumenta a 54 y 60 desaparecidos, continúan labores de búsqueda">
+           </a>
+                </div>
+        <div class="image_body">
+            <h3 class="card-title">
+                <a href="https://elbuho.pe/2026/12/tragedia-en-san-gaban-cifra-de-fallecidos-aumenta-a-54-y-60-desaparecidos-continuan-labores-de-busqueda/" class="">
+                    Tragedia en San Gabán: cifra de fallecidos aumenta a 54 y 60 desaparecidos, continúan labores de búsqueda                </a>
+            </h3>
+        </div>
+    </div>
+    
+
+
+
+<h2 class="wp-block-heading">Emergencia en San Gabán</h2>
+
+
+
+<p class="wp-block-paragraph">El deslizamiento, provocado por las intensas lluvias, afectó aproximadamente 2 kilómetros de la carretera Interoceánica PE-34B, donde el tránsito permanece interrumpido.<strong> Dos buses de las empresas Mendívil y Reyna, cinco vehículos particulares y un miniván interprovincial fueron arrastrados por el material.</strong></p>
+
+
+
+<p class="wp-block-paragraph">La emergencia dejó 19 viviendas destruidas, una inhabitable y 52 personas damnificadas. También se perdieron unas 10 hectáreas de cultivos de rocoto, palta y sachatomate, y los servicios de internet, telefonía, agua potable y energía eléctrica están interrumpidos.</p>
+
+
+
+<p class="wp-block-paragraph">El COER Puno mantiene el monitoreo permanente y precisa que las cifras son preliminares, en proceso de actualización en el SINPAD conforme avance la Evaluación de Daños y Análisis de Necesidades (EDAN) que realiza la Municipalidad Distrital de San Gabán.</p>
+
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-9 is-layout-flex wp-block-gallery-is-layout-flex">
+<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="720" height="90" data-id="397629" src="https://elbuho.pe/wp-content/uploads/2024/03/anuncio-buhocomunidad-pie-de-nota-68b5eab8d06dd.webp" alt="" class="wp-image-397629"/></figure>
+</figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo. También puedes apoyarnos uniéndote a nuestro <a href="https://www.youtube.com/@SemanarioElBuho">canal de YouTube</a>.</em></strong> </p>
+</div></div>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Sin plazos definidos: las respuestas que quedaron pendientes tras la primera reunión del Comité de Crisis de Alfredo Zegarra para Arequipa</title>
+		<link>https://elbuho.pe/2026/12/sin-plazos-definidos-las-respuestas-que-quedaron-pendientes-tras-la-primera-reunion-del-comite-de-crisis-de-alfredo-zegarra-para-arequipa/</link>
+		
+		<dc:creator><![CDATA[Redacción El Búho]]></dc:creator>
+		<pubDate>Wed, 23 Dec 2026 19:49:13 +0000</pubDate>
+				<category><![CDATA[Arequipa]]></category>
+		<category><![CDATA[Regional]]></category>
+		<category><![CDATA[Alfredo Zegarra Tejada]]></category>
+		<category><![CDATA[Fenómeno El Niño (FEN)]]></category>
+		<category><![CDATA[Gobierno Regional de Arequipa (GRA)]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447163</guid>
+
+					<description><![CDATA[El gobernador electo de Arequipa, Alfredo Zegarra Tejada, convocó por primera vez al Comité de Crisis con el objetivo de evitar que la región repita la emergencia del norte del país frente al fenómeno de El Niño. Sin embargo, aunque enumeró severas urgencias en saneamiento y propuso obras como un reservorio de 10 millones de metros cúbicos en el río Chili, las fechas exactas de ejecución, el futuro de la gerencia de gestión de riesgo y posibles cambios en Sedapar quedaron sin respuesta concreta.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El gobernador electo de Arequipa,&nbsp;<strong>Alfredo Zegarra Tejada</strong>, convocó por primera vez al&nbsp;<strong>Comité de Crisis</strong>&nbsp;con la promesa de reunir a todas las autoridades y evitar que la región repita el abandono que enfrenta el norte del país ante el&nbsp;<strong>fenómeno de El Niño</strong>. En su mensaje, dibujó un escenario complejo donde coinciden lluvias, torrenteras en riesgo y un severo&nbsp;<strong>estrés hídrico</strong>. Sin embargo, entre el discurso de unidad y las grandes obras, las respuestas sobre plazos concretos quedaron para más adelante.</p>
+
+
+
+<p class="wp-block-paragraph">Zegarra enumeró un mapa de urgencias que deja en evidencia el atraso en saneamiento básico en las provincias. En&nbsp;<strong>Islay</strong>, el agua contaminada y la falta de una planta de tratamiento reducen el servicio en&nbsp;<strong>Matarani</strong>&nbsp;a apenas dos horas diarias.&nbsp;<strong>Caylloma</strong>&nbsp;y las partes altas de&nbsp;<strong>Castilla</strong>&nbsp;sufren una escasez de agua alarmante, mientras&nbsp;<strong>Condesuyos</strong>&nbsp;espera que se reactive la represa del&nbsp;<strong>río Arma</strong>, un proyecto paralizado que podría irrigar&nbsp;<strong>12.000 hectáreas</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">La capital regional tampoco escapa a ese abandono. Zegarra señaló el caso de&nbsp;<strong>Horacio Zeballos Gámez</strong>, donde una obra iniciada para terminar en&nbsp;<strong>2018</strong>&nbsp;sigue inconclusa y mantiene aguas servidas corriendo por las calles. El gobernador electo emplazó directamente al&nbsp;<strong>Servicio de Agua Potable y Alcantarillado de Arequipa</strong>&nbsp;para resolver el aspecto técnico y garantizar agua las 24 horas. Aun así, cuando la prensa preguntó si habrá cambios en la gerencia o el directorio de esa empresa, evitó fijar postura.</p>
+
+
+
+<h2 class="wp-block-heading">Plazos en borrador y dependencia de Lima</h2>
+
+
+
+<p class="wp-block-paragraph">Aunque Zegarra planteó la construcción de un reservorio de <strong>10 millones de metros cúbicos</strong> en el <strong>río Chili</strong> y <strong>10 pozos tubulares</strong>, todavía no define fechas exactas de ejecución. Aseguró que el plan específico recién estará listo y cuestionó que un hospital o una presa tarden hasta tres años en construirse. Su propuesta apuesta por acortar tiempos para frenar los presupuestos adicionales, una crítica directa a las obras por etapas que deja la gestión saliente.</p>
+
+
+
+<p class="wp-block-paragraph">En el plano técnico, Zegarra anunció que acatará la recomendación del gobierno nacional de mantener a los especialistas en gestión de riesgo durante los primeros tres meses de la emergencia. Pese a ello, dejó en duda la continuidad del actual gerente de esa área al afirmar que todavía evalúan el tema. Con esa respuesta, mantuvo el discurso de que prioriza instituciones sobre personas, aunque sin confirmar quiénes liderarán la respuesta inmediata.</p>
+
+
+
+<p class="wp-block-paragraph">La viabilidad de su agenda depende casi por completo de la billetera de Lima. Zegarra relató que, tras reunirse con el presidente del Consejo de Ministros, el gobierno central le pidió asumir primero el cargo antes de iniciar el trabajo formal. Entre sus pedidos figuran el mantenimiento de vías hacia&nbsp;<strong>Matarani</strong>,&nbsp;<strong>Camaná</strong>,&nbsp;<strong>Cotahuasi</strong>&nbsp;y&nbsp;<strong>Orcopampa</strong>, además de puentes pendientes en la provincia de Arequipa. Frente a los derrumbes en&nbsp;<strong>Ocoña</strong>, adelantó que&nbsp;<strong>Provías Nacional</strong>&nbsp;evalúa construir un túnel definitivo mientras se habilita la&nbsp;<strong>Panamericana Antigua</strong>&nbsp;para vehículos livianos y medianos.</p>
+
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-10 is-layout-flex wp-block-gallery-is-layout-flex">
+<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="720" height="90" data-id="397629" src="https://elbuho.pe/wp-content/uploads/2024/03/anuncio-buhocomunidad-pie-de-nota-68b5eab8d06dd.webp" alt="" class="wp-image-397629"/></figure>
+</figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo. También puedes apoyarnos uniéndote a nuestro <a href="https://www.youtube.com/@SemanarioElBuho">canal de YouTube</a>.</em></strong> </p>
+</div></div>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>TC permite que Ley de Amnistía para policías y militares siga vigente pero cuatro magistrados discrepan totalmente</title>
+		<link>https://elbuho.pe/2026/12/tc-permite-que-ley-de-amnistia-para-policias-y-militares-siga-vigente-pero-cuatro-magistrados-discrepan-totalmente/</link>
+		
+		<dc:creator><![CDATA[Martha Valencia]]></dc:creator>
+		<pubDate>Wed, 23 Dec 2026 18:37:55 +0000</pubDate>
+				<category><![CDATA[Actualidad]]></category>
+		<category><![CDATA[control difuso]]></category>
+		<category><![CDATA[Destacada]]></category>
+		<category><![CDATA[jueces]]></category>
+		<category><![CDATA[Ley de Amnistía]]></category>
+		<category><![CDATA[ley de impunidad]]></category>
+		<category><![CDATA[Poder Judicial]]></category>
+		<category><![CDATA[Tribunal Constitucional (TC)]]></category>
+		<guid isPermaLink="false">https://elbuho.pe/?p=447161</guid>
+
+					<description><![CDATA[Gustavo Gutiérrez Ticse afirma que "no podía convalidar una ley de amnistía por violaciones de los DDHH (Ley 32419), porque es impunidad"]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El Tribunal Constitucional (TC) determinó que la <a href="https://elbuho.pe/2026/01/como-maton-rospigliosi-asiste-a-una-audiencia-para-intimidar-a-jueces-por-ley-de-amnistia-video/">Ley que le otorga amnistía a los miembros de las Fuerzas Armadas, de la Policía Nacional del Perú y de los Comités de Autodefensa</a> que participaron en la lucha contra el terrorismo entre los años 1980 y 2000 siga vigente. El Pleno no llegó a un consenso y declaró infundada la demanda de inconstitucionalidad que interpuso la Defensoría del Pueblo en contra de esta ley llamada «de la impunidad».</p>
+
+
+
+<p class="wp-block-paragraph">Según se informó, en el Pleno no se alcanzaron los cinco votos que exige la ley para declarar la inconstitucionalidad de una norma. Fueron tres magistrados los que votaron por declarar infundada la demanda: Pedro Hernández Chávez, Luz Pacheco Zerga y Francisco Morales Saravia.</p>
+
+
+
+<p class="wp-block-paragraph">En cambio, los otros cuatro, votaron por declararla fundada. Los magistrados Gustavo Gutiérrez Ticse, Helder Domínguez Haro, Manuel Monteagudo Valdez y César Ochoa Cardich, votaron a favor de la demanda e incluso Ocho Cardich fue el ponente de la causa.</p>
+
+
+
+<p class="wp-block-paragraph">Gustavo Gutiérrez Ticse afirma que no podía convalidar una ley de amnistía por violaciones de los DDHH (Ley 32419), porque es impunidad. «Distinto es un indulto o una prescripción, pero una amnistía es ofender a la memoria de un pueblo, y al derecho a la verdad. Debo reconocer la valentía de los magistrados Ochoa, Domínguez y Monteguado, quienes con él suscrito votamos por declarar inconstitucional esta Ley. Faltó un voto. Queda el control de control de convencionalidad como poder-deber de los jueces conforme lo explicó en mi ponencia».</p>
+
+
+
+<p class="wp-block-paragraph">Pese a que fueron mayoría, de acuerdo al artículo 107 del Nuevo Código Procesal Constitucional y al artículo 5 de la Ley Orgánica del TC, cuando no se alcanza la mayoría calificada de cinco votos, corresponde declarar infundada la demanda.</p>
+
+
+
+<h2 class="wp-block-heading">¿Qué decía la ponencia a favor de declarar fundada la demanda de inconstitucionalidad?</h2>
+
+
+
+<p class="wp-block-paragraph">La ponencia a favor de declarar fundada la demanda de inconstitucionalidad contempló que la amnistía es una atribución constitucional del Congreso, pero no irrestricta, «pues debe ser compatible con la Constitución, entre ellas el deber del Estado de garantizar la plena vigencia de los derechos humanos y las obligaciones internacionales del país», informaron desde el TC.</p>
+
+
+
+<p class="wp-block-paragraph">En esa línea refirió que la ley «al comprender hechos que podrían constituir graves violaciones de derechos humanos sin distinguir tipos de delitos, vulnera el derecho a la verdad y dicho deber estatal».</p>
+
+
+
+<p class="wp-block-paragraph">«Esta posición no implica desconocer el sacrificio de militares, policías e integrantes de los comités de autodefensa que combatieron al terrorismo. (&#8230;) Corresponde analizar cada caso en el proceso penal respectivo para distinguir los actos que se enmarcaron en el legítimo combate contra el terrorismo de aquellos que transgredieron sus límites, y las eventuales vulneraciones del plazo razonable deben corregirse mediante los procesos constitucionales de tutela de derechos», dijo Ochoa en la ponencia.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, los tres magistrados que votaron a favor de que la ley siga vigente declarando infundada la demanda, coincidieron «en que la ley responde al ejercicio de una atribución que la Constitución reconoce al Congreso y en que no puede equipararse a las leyes de autoamnistía de 1995, al haber sido aprobada por un Congreso democrático, décadas después de ocurridos los hechos».</p>
+
+
+
+<p class="wp-block-paragraph">Resaltaron la finalidad humanitaria de la norma respecto de los adultos mayores. Y la necesidad de atender el derecho a ser juzgado en un plazo razonable y descartaron que la ley adoleciera de vicios de forma.</p>
+
+
+
+<p class="wp-block-paragraph">Esto porque la exoneración del dictamen de la Comisión de Justicia y Derechos Humanos y la prepublicación del dictamen de la Comisión de Constitución y Reglamento fue acordada por la Junta de Portavoces. Con la votación exigida por el Reglamento del Congreso. «La Comisión Permanente podía aprobar la ley en segunda votación, pues la materia no es indelegable», agregaron.</p>
+
+
+
+<h2 class="wp-block-heading">Norma tendría obligatoria aplicación y no podría aplicarse el control difuso</h2>
+
+
+
+<p class="wp-block-paragraph">«El efecto de la sentencia es la continuación de la ley como integrante del orden jurídico. Goza de presunción de constitucionalidad mantenida por el Tribunal Constitucional. La improcedencia del control concentrado determinada por el TC impide el control difuso de los jueces ordinarios. Este solamente se ejerce cuando no existe sentencia del máximo intérprete de la Constitución».</p>
+
+
+
+<p class="wp-block-paragraph">Así lo explicó el abogado César Nakazaki. «Tras declararse infundada la demanda de inconstitucionalidad contra la ley, esta debe aplicarse por los magistrados del Poder Judicial (PJ)».</p>
+
+
+
+<p class="wp-block-paragraph">«Si el TC no ha expulsado la ley por inconstitucional, se mantiene plenamente la presunción de constitucionalidad de la ley. Realizado el procedimiento de control concentrado por el TC ya no procede procedimientos de control difuso por los jueces ordinarios. El sistema de control constitucional funciona de la siguiente forma; los jueces ordinarios hacen el control difuso. Esto, hasta que el TC realiza el control concentrado como órgano de cierre», explicó.</p>
+
+
+
+<div class="wp-block-group"><div class="wp-block-group__inner-container is-layout-constrained wp-block-group-is-layout-constrained">
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-11 is-layout-flex wp-block-gallery-is-layout-flex">
+<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="720" height="90" data-id="397629" src="https://elbuho.pe/wp-content/uploads/2024/03/anuncio-buhocomunidad-pie-de-nota-68b5eab8d06dd.webp" alt="" class="wp-image-397629"/></figure>
+</figure>
+
+
+
+<p class="has-text-align-center wp-block-paragraph"><strong><em>Si valoras nuestro contenido, <a href="https://elbuho.pe/comunidad/">hazte miembro</a> de la #BúhoComunidad. Así podremos seguir haciendo periodismo. También puedes apoyarnos uniéndote a nuestro <a href="https://www.youtube.com/@SemanarioElBuho">canal de YouTube</a>.</em></strong> </p>
+</div></div>
+
+
+
+<p class="wp-block-paragraph"></p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+	</channel>
+</rss>
