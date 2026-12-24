@@ -18,6 +18,7 @@
      "url": "https://www.gob.pe/institucion/indeci/noticias/1491890-565-distritos-de-la-costa-norte-y-sierra-en-riesgo-por-precipitaciones",
      "corte": "2026-12-24",
      "consultado": "2026-12-24",
+     "maxDias": 2,
      "motivo": null,
      "nota": "Es un escenario de riesgo, no un aviso del SENAMHI. La nota suma otros 273 distritos en riesgo alto, sin repartirlos por departamento.",
      "tabla": "tablas/riesgo_lluvias.csv",
@@ -58,6 +59,7 @@
      "url": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
      "corte": "2026-12-24T17:04:00Z",
      "consultado": "2026-12-24T17:04:00Z",
+     "maxDias": 1,
      "motivo": null,
      "nota": "hora_lima es la hora de cada lectura del 24 de diciembre. Cuatro estaciones de Loreto tienen umbrales de estiaje (rojo menor que naranja): no miden crecida. Las demás solo tienen umbral naranja y rojo: por debajo del naranja no se sabe si hay peligro, y rango queda en null aunque la ANA diga «Normal». En la revisión del PR 225, la capa del SENAMHI daba naranja al Chira en Puente Simón Rodríguez con la lectura de las 09:00; la ANA lo da en rojo a las 11:00.",
      "tabla": "tablas/rios.csv",
@@ -89,7 +91,8 @@
       "23": null,
       "24": null,
       "25": 2
-     }
+     },
+     "motivoSinDato": "ninguna estación pasó su umbral naranja; por debajo, la ANA no publica un nivel de peligro."
     },
     {
      "id": "embalse-poechos",
@@ -102,6 +105,7 @@
      "url": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PEMBALSES",
      "corte": "2026-12-24",
      "consultado": "2026-12-24",
+     "maxDias": 3,
      "motivo": null,
      "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí.",
      "tabla": "tablas/embalses.csv",
@@ -138,6 +142,7 @@
      "url": "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
      "corte": "2026-12-24T15:34:00Z",
      "consultado": "2026-12-24T15:34:00Z",
+     "maxDias": 1,
      "motivo": null,
      "nota": "retorno_previsto es la hora que anuncia la empresa: el registro no confirma que el agua volvió. No figuran abiertos los cortes largos de Piura y Talara (ver situacion_agua). causa es una clasificación propia por palabras clave cuando la ficha dice «Otros». cifra_dudosa marca conexiones que no se deben sumar; horario_dudoso, cortes con la misma hora de inicio y de retorno.",
      "tabla": "tablas/cortes_sunass.csv",
@@ -153,7 +158,7 @@
       "24": 2,
       "25": 1
      },
-     "motivoSinDato": "Hay un corte reportado que el registro no muestra abierto: ver agua-cortes-reportados."
+     "motivoSinDato": "hay un corte reportado que el registro no muestra abierto; ver «Localidades con corte de agua reportado»."
     },
     {
      "id": "agua-cortes-reportados",
@@ -166,6 +171,7 @@
      "url": "",
      "corte": "2026-12-17",
      "consultado": "2026-12-24",
+     "maxDias": 7,
      "motivo": null,
      "nota": "Cada fila vale a su ultimo_dato, no a hoy. afectados mezcla conexiones, usuarios y personas (ver unidad): no se suma.",
      "tabla": "tablas/situacion_agua.csv",
@@ -189,6 +195,7 @@
      "url": "https://cdn.www.gob.pe/uploads/document/file/11170873/8967277-1-ds-n-158-2026-pcm.pdf",
      "corte": "2026-12-14",
      "consultado": "2026-12-24",
+     "maxDias": 60,
      "motivo": null,
      "nota": "Anexo escaneado, leído con reconocimiento de texto y cotejado con los distritos del INEI. Sangani (Junín) no está en el nomenclátor del repositorio y lleva el código de su provincia.",
      "tabla": "tablas/deficit_hidrico_distritos.csv",
@@ -232,6 +239,7 @@
      "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
      "corte": "2026-12-24",
      "consultado": "2026-12-24",
+     "maxDias": 1,
      "motivo": null,
      "nota": "fecha es la del daño: hay restricciones abiertas desde 2020. No todas se deben a El Niño (ver causa y origen).",
      "tabla": "tablas/vias.csv",
@@ -262,6 +270,7 @@
      "url": "https://larepublica.pe/sociedad/2026/12/24/peru-registra-mas-de-196000-casos-de-dengue-y-393-fallecidos-en-medio-de-la-emergencia-sanitaria-2050968",
      "corte": "2026-12-23",
      "consultado": "2026-12-24",
+     "maxDias": 2,
      "motivo": null,
      "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 97 en investigación.",
      "tabla": "tablas/dengue_nacional.csv",
@@ -281,6 +290,7 @@
      "url": "https://www.dge.gob.pe/sala-situacional-dengue",
      "corte": "2026-12-12",
      "consultado": "2026-12-24",
+     "maxDias": 14,
      "motivo": null,
      "nota": "La columna del 23 de diciembre viene de prensa y solo cubre cinco departamentos. Los conteos de 1 a 4 se suprimen.",
      "tabla": "tablas/dengue_departamento.csv",
@@ -312,7 +322,8 @@
       "23": null,
       "18": 0,
       "09": 0
-     }
+     },
+     "motivoSinDato": "de 1 a 4 casos; la cifra se omite para no identificar a nadie."
     }
    ]
   },
@@ -344,6 +355,7 @@
      "url": "https://www.defensoria.gob.pe/wp-content/uploads/2026/11/RCS_272_octubre_2026.html",
      "corte": "2026-10-31",
      "consultado": "2026-12-24",
+     "maxDias": 50,
      "motivo": "El dato es del 2026-10-31; la fuente publica con frecuencia mensual.",
      "nota": "Faltan 13 casos multirregionales (8 activos) y 1 nacional. Los 161 distritos en emergencia por lluvias de Lima se repiten en sus dos filas: no se suman. La inseguridad alimentaria se leyó de un gráfico del INEI. Lambayeque y Callao no figuran en el cuadro por departamento de la Defensoría y quedan vacíos: no es cero (el mapa del mismo reporte les asigna 2 casos y 1).",
      "tabla": "tablas/regiones.csv",
@@ -376,7 +388,7 @@
       "24": 1,
       "25": 5
      },
-     "motivoSinDato": "El cuadro por departamento de la Defensoría no lo trae: no es cero."
+     "motivoSinDato": "el cuadro por departamento de la Defensoría no lo trae; no es cero."
     },
     {
      "id": "protestas-agua",
@@ -389,6 +401,7 @@
      "url": "",
      "corte": "2026-12-23",
      "consultado": "2026-12-24",
+     "maxDias": 7,
      "motivo": null,
      "nota": "origen separa el registro oficial de octubre de las protestas de diciembre que solo reporta la prensa. La selección es propia y puede omitir casos de Amazonas y Apurímac.",
      "tabla": "tablas/conflictos_agua.csv",
@@ -416,6 +429,7 @@
      "url": "https://www.gob.pe/institucion/inei/informes-publicaciones/8883430-informe-de-precios-n-12-diciembre-2026-variacion-de-los-indicadores-de-precios-de-la-economia",
      "corte": "2026-11-30",
      "consultado": "2026-12-24",
+     "maxDias": 35,
      "motivo": null,
      "nota": "",
      "tabla": "tablas/ipc_ciudades.csv",
@@ -433,6 +447,7 @@
      "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/8748807",
      "corte": "2026-12-16",
      "consultado": "2026-12-24",
+     "maxDias": 16,
      "motivo": null,
      "nota": "Valoración preventiva, no una medición de daños.",
      "tabla": "tablas/riesgo_cultivos.csv",

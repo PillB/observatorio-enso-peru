@@ -1,14 +1,14 @@
 # Datos sobre El Niño del 24 de diciembre de 2026
 
 Datos públicos reunidos a mano el 24 de diciembre de 2026 para la mitad externa del tablero: agua, ríos, vías, salud,
-conflictos, precios y cultivos. **Es una foto: no se actualiza sola, no se muestra en el sitio y no es un aviso
-oficial.**
+conflictos, precios y cultivos. **Es una foto: no se actualiza sola y no es un aviso oficial.** La muestra la
+pestaña «Tablero» del sitio, que lee la copia de `public/assets/tablero/fen-2026-12-24/`.
 
 - `data/tablero/fen-2026-12-24/tablas/`: una tabla CSV por tema, con el `ubigeo` más fino que se puede afirmar (2, 4 o 6
   dígitos; léalo como texto).
 - `tablas.json`: de cada tabla, su fuente, enlace, corte, hora de consulta, frecuencia y cautelas (`nota`).
 - `externo-provisional.json`: las diez dimensiones externas del tablero con 13 indicadores calculados desde las tablas.
-  Lo escribe `python -m tools.tablero_fen`; `--check` comprueba que está al día.
+  Lo escribe `python -m tools.tablero_fen`, junto con la copia del sitio; `--check` comprueba que están al día.
 
 ## Cómo leer los indicadores
 
@@ -17,12 +17,13 @@ oficial.**
 - `rango`: 0 a 3, la escala de `python/enso/severity.py`. Solo lo llevan los ríos que pasaron el
   umbral naranja o rojo de la ANA, que no publica umbral amarillo: por debajo queda en `null`, no en 0. Las
   escalas de MIDAGRI y CENEPRED no tienen equivalencia acordada: su nivel queda en `nivelFuente` y `rango` en `null`.
+- En la pestaña, el estado se vuelve a calcular con `maxDias` y la fecha del día en que se mira: pasado el plazo, el dato
+  sale «Atrasado» aunque aquí diga `vigente`.
 - `metodo`: `oficial`, `cálculo propio` o `titulares` (solo prensa).
 
 El formato es **provisional** (`tablero-externo/0-provisional`). El contrato `tablero-externo/1` está en la rama
 `claude/project-thread-3dg271`; al llegar a `main`, hay que convertir el documento y validarlo contra él. En el
-contrato va un indicador por ámbito: `dengue-departamento`, por ejemplo, se separa. Por ser una foto, no se conecta a
-la pantalla.
+contrato va un indicador por ámbito: `dengue-departamento`, por ejemplo, se separa.
 
 ## Tablas
 

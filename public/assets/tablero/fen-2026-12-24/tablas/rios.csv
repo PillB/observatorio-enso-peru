@@ -1,0 +1,127 @@
+ubigeo,departamento,rio,estacion,valor,unidad,umbral_naranja,umbral_rojo,estado_ana,tendencia,hora_lima
+20,Piura,Chira,Puente Simón Rodríguez,1360.4,m³/s,1000.0,1300.0,Rojo,Sube,11:00
+25,Ucayali,Ucayali,Pucallpa,146.3,m s. n. m.,146.0,147.0,Naranja,Estable,07:00
+24,Tumbes,Zarumilla,Palmales,60.71,m³/s,600.0,800.0,Normal,Baja,06:00
+24,Tumbes,Tumbes,El Tigre,187.08,m³/s,700.0,1000.0,Normal,Sube,11:00
+20,Piura,Alamor,Alamor,67.93,m³/s,310.0,423.0,Normal,Baja,11:00
+20,Piura,Chira,La Ardilla,207.79,m³/s,1083.0,1798.0,Normal,Baja,11:00
+20,Piura,Chipillico,Lagartera,3.26,m³/s,280.0,430.0,Normal,Baja,11:00
+20,Piura,Quiroz,Río Quiroz,20.0,m³/s,,,Sin umbral,Baja,06:00
+20,Piura,Macará,Puente Internacional Macará,44.03,m³/s,500.0,580.0,Normal,Sube,11:00
+20,Piura,Chira,El Ciruelo,78.75,m³/s,800.0,1000.0,Normal,Baja,11:00
+20,Piura,Bigote,Hacienda Barrios,6.55,m³/s,300.0,350.0,Normal,Sube,11:00
+20,Piura,Charanal,San Pedro,8.21,m³/s,150.0,200.0,Normal,Baja,11:00
+20,Piura,Piura,Puente Ñácara,160.07,m³/s,830.0,1100.0,Normal,Baja,11:00
+06,Cajamarca,Cañad,Cañad,3.07,m³/s,78.58,122.99,Normal,Baja,04:00
+06,Cajamarca,Chancay Lambayeque,Racarumi,20.91,m³/s,400.0,500.0,Normal,Baja,10:13
+06,Cajamarca,Chancay Lambayeque,Cirato,22.13,m³/s,249.29,283.04,Normal,Baja,11:00
+14,Lambayeque,Zaña,Batán,21.0,m³/s,100.0,200.0,Normal,Baja,06:00
+06,Cajamarca,Jequetepeque,Yónan Gore,45.86,m³/s,200.0,300.0,Normal,Sube,06:00
+13,La Libertad,Chicama,El Tambo,43.71,m³/s,180.0,250.0,Normal,Baja,10:00
+13,La Libertad,Ochape,Puente Palmira,1.35,m³/s,30.0,40.0,Normal,Sube,11:00
+13,La Libertad,Chicama,Salinar,51.6,m³/s,250.0,340.0,Normal,Sube,11:00
+13,La Libertad,Santa,Condorcerro,154.09,m³/s,505.0,635.0,Normal,Sube,11:00
+02,Áncash,Santa,San Pedro,24.37,m³/s,100.0,110.0,Normal,Sube,10:00
+02,Áncash,Pativilca,Cahua,27.04,m³/s,160.0,200.0,Normal,Sube,07:00
+15,Lima,Checras,Picoy,3.24,m³/s,17.3,23.0,Normal,Sube,11:00
+15,Lima,Huaura,Sayán,11.8,m³/s,64.0,75.0,Normal,Sube,11:00
+15,Lima,Chancay Huaral,Santo Domingo,10.27,m³/s,112.0,140.0,Normal,Baja,11:00
+15,Lima,Chancay Huaral,Puente Callantama,8.65,m³/s,112.0,140.0,Normal,Baja,11:00
+15,Lima,Chillón,Pariacancha,3.11,m³/s,10.0,14.3,Normal,Baja,11:00
+15,Lima,Rímac,Puente Huachipa,1.12,m,,,Sin umbral,Baja,11:00
+15,Lima,Chillón,Obrajillo,1.58,m³/s,20.72,27.45,Normal,Baja,11:00
+15,Lima,Rímac,Chosica,28.81,m³/s,90.0,120.0,Normal,Baja,11:00
+15,Lima,Rímac,San Mateo,11.29,m³/s,34.0,41.0,Normal,Sube,11:00
+15,Lima,Mala,La Capilla,9.86,m³/s,94.0,114.0,Normal,Sube,11:00
+11,Ica,Pisco,Letrayoc,11.76,m³/s,140.0,250.0,Normal,Sube,11:00
+11,Ica,Ica,La Achirana,8.9,m³/s,70.0,140.0,Normal,Baja,06:00
+11,Ica,Ica,El Tambo Huamaní,12.54,m³/s,150.0,280.0,Normal,Baja,10:00
+09,Huancavelica,Santiago,Challaca,13.79,m³/s,150.0,280.0,Normal,Baja,10:00
+11,Ica,Ica,Los Molinos,11.48,m³/s,140.0,250.0,Normal,Baja,11:00
+05,Ayacucho,Palpa,Llauta,0.1,m³/s,55.0,65.0,Normal,Baja,10:00
+11,Ica,El Ingenio,Huallpoca,0.53,m³/s,50.0,70.0,Normal,Estable,06:00
+04,Arequipa,Cotahuasi,Cuyau,0.11,m,,,Sin umbral,Sube,11:00
+04,Arequipa,Majes,Huatiapa,27.59,m³/s,320.0,400.0,Normal,Sube,10:00
+04,Arequipa,Camaná,Hacienda Pampata,0.82,m,,,Sin umbral,Sube,10:00
+04,Arequipa,Llapa,Sibayo,0.5,m,,,Sin umbral,Estable,11:00
+04,Arequipa,Chili,Puente el Diablo,6.73,m³/s,110.0,150.0,Normal,Baja,11:00
+04,Arequipa,Socabaya,Tingo Grande,0.14,m³/s,55.0,70.0,Normal,Baja,11:00
+04,Arequipa,Sumbay,Sumbay,3.1,m³/s,60.0,85.0,Normal,Sube,11:00
+04,Arequipa,Vítor,Boyadero,1.2,m,3.25,3.6,Normal,Sube,11:00
+04,Arequipa,Tambo,La Pascana,6.72,m³/s,300.0,370.0,Normal,Sube,10:00
+18,Moquegua,Otora,Otora,2.46,m³/s,25.0,40.0,Normal,Baja,06:00
+18,Moquegua,Tumilaca,Tumilaca,0.93,m³/s,30.0,50.0,Normal,Sube,06:00
+23,Tacna,Locumba,Puente Viejo,2.8,m³/s,36.0,48.0,Normal,Baja,11:00
+23,Tacna,Locumba,Ticapampa,2.23,m³/s,20.0,40.0,Normal,Baja,11:00
+23,Tacna,Callazas,Coranchay,1.85,m³/s,12.0,20.0,Normal,Estable,11:00
+23,Tacna,Sama,Puente Talapalca,1.72,m³/s,20.0,40.0,Normal,Sube,11:00
+23,Tacna,Sama,La Tranca,0.05,m³/s,20.0,40.0,Normal,Sube,11:00
+23,Tacna,Sama,Coruca,1.15,m³/s,30.0,60.0,Normal,Sube,10:00
+23,Tacna,Caplina,Caplina,0.71,m³/s,6.0,10.0,Normal,Sube,11:00
+23,Tacna,Caplina,Challata,0.79,m³/s,15.0,30.0,Normal,Estable,11:00
+23,Tacna,Quilvire,Vilacota,0.21,m³/s,6.0,8.0,Normal,Sube,10:00
+23,Tacna,Uchusuma,Cerro Blanco,1.08,m³/s,2.5,3.0,Normal,Baja,11:00
+23,Tacna,Canopampa,Túnel Kovire,0.34,m³/s,3.0,5.0,Normal,Estable,11:00
+06,Cajamarca,Huancabamba,Sauzal,3.47,m,3.7,4.0,Normal,Baja,11:00
+06,Cajamarca,Marañón,Corral Quemado,9.38,m,12.0,12.8,Normal,Baja,11:00
+06,Cajamarca,Chunchuca,Cacao,0.9,m,2.58,3.11,Normal,Baja,06:00
+06,Cajamarca,Chinchipe,Huallape,6.26,m,7.7,8.6,Normal,Baja,11:00
+06,Cajamarca,Chotano,Chotano Lajas,1.2,m,3.1,4.0,Normal,Baja,10:00
+06,Cajamarca,Llaucano,Llaucano Corellama,6.23,m³/s,82.11,108.0,Normal,Baja,06:00
+06,Cajamarca,Chotano,Túnel Chotano,4.0,m³/s,24.1,28.59,Normal,Baja,11:00
+01,Amazonas,Utcubamba,Los Naranjos,1.65,m,3.91,4.5,Normal,Baja,10:00
+06,Cajamarca,Marañón,Balsas,260.53,m³/s,1400.0,1700.0,Normal,Baja,11:00
+06,Cajamarca,Cajamarca,Jesús Túnel,1.72,m³/s,48.8,65.0,Normal,Estable,10:00
+06,Cajamarca,Mashcón,Mashcón,2.55,m³/s,14.0,18.0,Normal,Baja,10:00
+06,Cajamarca,Namora,Namora Bocatoma,1.73,m³/s,32.0,45.0,Normal,Baja,10:00
+06,Cajamarca,Crisnejas,Puente Crisnejas,51.64,m³/s,210.0,290.0,Normal,Baja,10:00
+12,Junín,Cunas,Cunas,2.47,m³/s,,,Sin umbral,Sube,10:00
+12,Junín,Shullcas,Shullcas,2.23,m³/s,,,Sin umbral,Baja,10:00
+12,Junín,Corpacancha,Santa Ana,0.34,m³/s,,,Sin umbral,Baja,10:00
+08,Cusco,Apurímac,Puente Cunyac,62.36,m³/s,1557.6,2064.7,Normal,Baja,10:00
+03,Apurímac,Pachachaca,Santa Rosa Chapimarca,2.03,m,4.0,4.5,Normal,Baja,11:00
+08,Cusco,Vilcanota,Egemsa Km 105,53.54,m³/s,500.0,580.0,Normal,Baja,06:00
+08,Cusco,Vilcanota,Intihuatana Km 105,54.61,m³/s,517.33,802.75,Normal,Baja,11:00
+08,Cusco,Vilcanota,Pisac,37.51,m³/s,320.0,400.0,Normal,Sube,11:00
+08,Cusco,Mapacho,Paucartambo,72.81,m³/s,110.0,160.0,Normal,Sube,10:00
+08,Cusco,Vilcanota,Chilca,2.84,m,5.5,6.5,Normal,Baja,11:00
+08,Cusco,Salcca,Salcca,0.53,m,1.74,2.31,Normal,Baja,11:00
+16,Loreto,Marañón,San Regis,122.66,m s. n. m.,117.02,115.91,Normal,Sube,10:00
+16,Loreto,Marañón,Nauta,122.28,m s. n. m.,123.25,123.99,Normal,Sube,06:00
+16,Loreto,Nanay,Santa María de Nanay,126.98,m s. n. m.,123.09,122.06,Normal,Sube,06:00
+16,Loreto,Itaya,Enapu Perú,114.86,m s. n. m.,116.5,117.0,Normal,Sube,06:00
+16,Loreto,Napo,Bellavista,88.69,m s. n. m.,86.92,85.81,Normal,Baja,06:00
+16,Loreto,Amazonas,Puerto Alegría,66.51,m s. n. m.,70.0,72.0,Normal,Sube,06:00
+16,Loreto,Marañón,Borja,166.64,m s. n. m.,163.89,163.28,Normal,Baja,06:00
+22,San Martín,Cumbaza,Cumbaza,1.55,m³/s,357.14,471.47,Normal,Baja,10:00
+22,San Martín,Mayo,Shanao,504.28,m³/s,1954.41,3481.47,Normal,Baja,11:00
+22,San Martín,Huayabamba,Huayabamba,772.3,m³/s,3329.6,4019.8,Normal,Sube,11:00
+22,San Martín,Huallaga,Picota,2733.63,m³/s,8130.38,9883.48,Normal,Sube,06:00
+22,San Martín,Huallaga,Puente Tocache,1279.67,m³/s,2587.0,3259.0,Normal,Baja,10:00
+10,Huánuco,Huallaga,Tingo María,463.99,m³/s,1010.0,1178.0,Normal,Baja,11:00
+10,Huánuco,Monzón,Puente Bella,273.09,m³/s,610.6,759.2,Normal,Baja,11:00
+10,Huánuco,Huallaga,Puente Pérez,117.6,m³/s,846.0,1086.0,Normal,Baja,11:00
+10,Huánuco,Higueras,Puente Higueras,5.19,m³/s,36.0,48.0,Normal,Estable,06:00
+10,Huánuco,Huallaga,San Rafael,0.1,m,1.7,2.2,Normal,Estable,10:00
+16,Loreto,Ucayali,Requena,128.59,m s. n. m.,128.7,129.22,Normal,Baja,06:00
+16,Loreto,Ucayali,Contamana,130.91,m s. n. m.,131.78,132.62,Normal,Sube,06:00
+12,Junín,Perené,Puente Chirani,283.96,m³/s,1000.0,1500.0,Normal,Sube,10:00
+12,Junín,Tulumayo,Río Tulumayo,54.02,m³/s,250.0,310.0,Normal,Baja,10:00
+17,Madre de Dios,Madre de Dios,Amaru Mayu,5906.67,m³/s,17000.0,21000.0,Normal,Sube,08:30
+17,Madre de Dios,Inambari,Puente Inambari,1189.07,m³/s,6839.0,10343.0,Normal,Baja,06:00
+21,Puno,Azángaro,Puente Azángaro,7.14,m³/s,350.0,400.0,Normal,Baja,10:00
+21,Puno,Ayaviri,Puente Ayaviri,0.44,m,2.2,3.0,Normal,Estable,10:00
+21,Puno,Ramis,Puente Ramis,4.64,m³/s,320.0,465.0,Normal,Baja,11:00
+21,Puno,Huancané,Puente Huancané,2.66,m³/s,115.0,145.0,Normal,Estable,10:00
+21,Puno,Suches,Huancasaya,0.68,m,1.65,1.8,Normal,Sube,11:00
+21,Puno,Cabanillas,Río Verde,5.42,m³/s,30.3,34.0,Normal,Estable,06:00
+21,Puno,Cabanillas,Puente Isla Cabanillas,4.08,m³/s,270.0,300.0,Normal,Baja,10:00
+21,Puno,Coata,Puente Coata-Unocolla,5.86,m³/s,295.0,400.0,Normal,Baja,10:00
+21,Puno,Lampa,Lampa,0.78,m³/s,150.0,175.0,Normal,Baja,10:00
+21,Puno,Callaccame,Puente Yohoroco,0.17,m³/s,28.5,54.7,Normal,Estable,10:00
+21,Puno,Desaguadero,Puente Desaguadero,8.26,m,9.5,10.0,Normal,Sube,11:00
+21,Puno,Zapatilla,Puente Zapatilla,0.04,m³/s,12.5,17.0,Normal,Estable,10:00
+21,Puno,Ilave,Puente Carretera Ilave,4.1,m³/s,520.0,620.0,Normal,Estable,11:00
+21,Puno,Titicaca (lago),Muelle Enafer,3808.27,m s. n. m.,3809.0,3810.25,Normal,Estable,11:00
+23,Tacna,Uchusuma,Canal Uchusuma,1.39,m³/s,,,Sin umbral,Baja,06:00
+23,Tacna,Mauri,Ancoaque,0.15,m³/s,5.0,7.0,Normal,Estable,10:00

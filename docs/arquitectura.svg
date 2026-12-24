@@ -460,9 +460,9 @@
   </g>
   <g class="ar-edge" id="af-e-54" data-edge="54" data-from="geo-console" data-to="geo-place" tabindex="0">
     <title>54. Consola de lugares (/admin/) → Ubicación y correcciones de lugar: correcciones vigentes. Con Cloudflare, el pipeline pide GET /api/geo/overrides (20 s de plazo) y aplica la última corrección de cada nota. Con GitHub Pages no hay consola y este paso no ocurre.</title>
-    <path class="ar-e ar-e-data" d="M1434 1308 L1374 1308 Q1368 1308 1368 1302 L1368 888 Q1368 882 1362 882 L1321 882" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1368" cy="1095" r="9"/>
-    <text class="ar-t" x="1368" y="1098.8" font-size="10.5" text-anchor="middle">54</text>
+    <path class="ar-e ar-e-data" d="M1434 1326 L1374 1326 Q1368 1326 1368 1320 L1368 888 Q1368 882 1362 882 L1321 882" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1368" cy="1104" r="9"/>
+    <text class="ar-t" x="1368" y="1107.8" font-size="10.5" text-anchor="middle">54</text>
   </g>
   <g class="ar-edge" id="af-e-55" data-edge="55" data-from="previous-publication" data-to="geo-place" tabindex="0">
     <title>55. Publicación anterior (data/ en vivo) → Ubicación y correcciones de lugar: correcciones anteriores. Si la consola no está o no responde, se usan las de geo/overrides.json de la publicación anterior; si tampoco se lee, no se aplica ninguna (siguen guardadas en D1).</title>
@@ -555,16 +555,16 @@
     <text class="ar-t" x="1176" y="843.8" font-size="10.5" text-anchor="middle">69</text>
   </g>
   <g class="ar-edge" id="af-e-70" data-edge="70" data-from="live-site" data-to="site-app" tabindex="0">
-    <title>70. Sitio en vivo (SITE_URL) → Sitio web (13 vistas): sirve páginas y datos. El hosting entrega index.html, assets/ y data/. La página pide primero dashboard.json y luego cada archivo con el mismo publicationId.</title>
+    <title>70. Sitio en vivo (SITE_URL) → Sitio web (14 vistas): sirve páginas y datos. El hosting entrega index.html, assets/ y data/. La página pide primero dashboard.json y luego cada archivo con el mismo publicationId.</title>
     <path class="ar-e ar-e-data" d="M1548 713 L1548 739" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="1548" cy="726" r="9"/>
     <text class="ar-t" x="1548" y="729.8" font-size="10.5" text-anchor="middle">70</text>
   </g>
   <g class="ar-edge" id="af-e-71" data-edge="71" data-from="public" data-to="site-app" tabindex="0">
-    <title>71. Público → Sitio web (13 vistas): abre el sitio o descarga. Cualquier persona abre la página o baja directamente los CSV y JSON de data/; desde cada dato puede ir a la fuente en vivo o a la copia archivada.</title>
-    <path class="ar-e ar-e-human" d="M1666 1134 L1686 1134 Q1692 1134 1692 1128 L1692 828 Q1692 822 1686 822 L1666 822" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="1692" cy="978" r="9"/>
-    <text class="ar-t" x="1692" y="981.8" font-size="10.5" text-anchor="middle">71</text>
+    <title>71. Público → Sitio web (14 vistas): abre el sitio o descarga. Cualquier persona abre la página o baja directamente los CSV y JSON de data/; desde cada dato puede ir a la fuente en vivo o a la copia archivada.</title>
+    <path class="ar-e ar-e-human" d="M1666 1146 L1686 1146 Q1692 1146 1692 1140 L1692 834 Q1692 828 1686 828 L1666 828" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="1692" cy="987" r="9"/>
+    <text class="ar-t" x="1692" y="990.8" font-size="10.5" text-anchor="middle">71</text>
   </g>
   <g class="ar-edge" id="af-e-72" data-edge="72" data-from="observatory-workflow" data-to="archive-job" tabindex="0">
     <title>72. Actualización diaria (observatory.yml) → Job archive: tras build exitoso en main. El build deja el artefacto raw-sources (7 días) con las respuestas originales nuevas y el histórico de noticias; el job archive lo baja en paralelo al despliegue.</title>
@@ -580,7 +580,7 @@
   </g>
   <g class="ar-edge" id="af-e-74" data-edge="74" data-from="publication-data" data-to="github-issues" tabindex="0">
     <title>74. Archivos publicados (data/) → Issues de incidencias (incidente-datos): run-report a issues. El job incidents baja run-report.json y abre, actualiza o cierra un issue por huella; un format-drift no lo cierra: lo comenta una vez y espera a una persona. Si build, deploy o archive fallan, abre además «La actualización diaria falló». Todo esto solo en main; en otra rama muestra lo que haría.</title>
-    <path class="ar-e ar-e-control" d="M1434 360 L1374 360 Q1368 360 1368 366 L1368 828 Q1368 834 1362 834 L1050 834 Q1044 834 1044 840 L1044 942 Q1044 948 1038 948 L1026 948 Q1020 948 1020 954 L1020 2430 Q1020 2436 1026 2436 L1146 2436 Q1152 2436 1152 2442 L1152 2459.8" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
+    <path class="ar-e ar-e-control" d="M1434 360 L1362 360 Q1356 360 1356 366 L1356 828 Q1356 834 1350 834 L1050 834 Q1044 834 1044 840 L1044 942 Q1044 948 1038 948 L1026 948 Q1020 948 1020 954 L1020 2430 Q1020 2436 1026 2436 L1146 2436 Q1152 2436 1152 2442 L1152 2459.8" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
     <circle class="ar-badge ar-e-control" cx="1020" cy="1692" r="9"/>
     <text class="ar-t" x="1020" y="1695.8" font-size="10.5" text-anchor="middle">74</text>
   </g>
@@ -592,9 +592,9 @@
   </g>
   <g class="ar-edge" id="af-e-76" data-edge="76" data-from="live-site" data-to="watchdog" tabindex="0">
     <title>76. Sitio en vivo (SITE_URL) → Vigilante de GitHub (watchdog.yml): lee dashboard.json. Cada 6 horas pide data/dashboard.json sin caché y calcula la edad de la publicación con generatedAt.</title>
-    <path class="ar-e ar-e-data" d="M1666 636 L1680 636 Q1686 636 1686 642 L1686 1179 Q1686 1182 1683 1182 L1683 1182 Q1680 1182 1680 1185 L1680 1482 Q1680 1488 1686 1488 L1698 1488 Q1704 1488 1704 1494 L1704 2220 Q1704 2226 1698 2226 L1626 2226 Q1620 2226 1620 2232 L1620 2251.7" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1704" cy="1857" r="9"/>
-    <text class="ar-t" x="1704" y="1860.8" font-size="10.5" text-anchor="middle">76</text>
+    <path class="ar-e ar-e-data" d="M1666 636 L1680 636 Q1686 636 1686 642 L1686 1197 Q1686 1200 1683 1200 L1683 1200 Q1680 1200 1680 1203 L1680 1500 Q1680 1506 1686 1506 L1698 1506 Q1704 1506 1704 1512 L1704 2220 Q1704 2226 1698 2226 L1626 2226 Q1620 2226 1620 2232 L1620 2251.7" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1704" cy="1866" r="9"/>
+    <text class="ar-t" x="1704" y="1869.8" font-size="10.5" text-anchor="middle">76</text>
   </g>
   <g class="ar-edge" id="af-e-77" data-edge="77" data-from="watchdog" data-to="observatory-workflow" tabindex="0">
     <title>77. Vigilante de GitHub (watchdog.yml) → Actualización diaria (observatory.yml): relanza si pasa 30 h. Si la publicación tiene más de 30 h o no se puede leer, lanza la actualización diaria en main, salvo que haya una corrida de main en curso o una lanzada a mano o por él en las últimas 6 h.</title>
@@ -628,9 +628,9 @@
   </g>
   <g class="ar-edge" id="af-e-82" data-edge="82" data-from="live-site" data-to="n8n-watchdog" tabindex="0">
     <title>82. Sitio en vivo (SITE_URL) → Vigilante n8n (fuera de GitHub): lee manifest.json. Cada 6 horas, desde fuera de GitHub, n8n pide data/manifest.json y revisa que generatedAt tenga menos de 30 h.</title>
-    <path class="ar-e ar-e-data" d="M1666 684 L1686 684 Q1692 684 1692 690 L1692 726 Q1692 732 1686 732 L1368 732 Q1362 732 1362 738 L1362 960 Q1362 966 1356 966 L1356 966 Q1350 966 1350 972 L1350 1146 Q1350 1152 1344 1152 L1344 1152 Q1338 1152 1338 1158 L1338 1308 Q1338 1314 1344 1314 L1362 1314 Q1368 1314 1368 1320 L1368 2430 Q1368 2436 1374 2436 L1542 2436 Q1548 2436 1548 2442 L1548 2459.8" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1368" cy="1875" r="9"/>
-    <text class="ar-t" x="1368" y="1878.8" font-size="10.5" text-anchor="middle">82</text>
+    <path class="ar-e ar-e-data" d="M1666 684 L1686 684 Q1692 684 1692 690 L1692 816 Q1692 822 1686 822 L1680 822 Q1674 822 1674 828 L1674 1836 Q1674 1842 1680 1842 L1692 1842 Q1698 1842 1698 1848 L1698 2430 Q1698 2436 1692 2436 L1554 2436 Q1548 2436 1548 2442 L1548 2459.8" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1698" cy="2139" r="9"/>
+    <text class="ar-t" x="1698" y="2142.8" font-size="10.5" text-anchor="middle">82</text>
   </g>
   <g class="ar-edge" id="af-e-83" data-edge="83" data-from="n8n-watchdog" data-to="n8n-colleague" tabindex="0">
     <title>83. Vigilante n8n (fuera de GitHub) → Colega que opera n8n: Error workflow, si lo hay. Si el colega configuró un Error workflow en n8n (por ejemplo, un correo), una ejecución fallida lo dispara. Sirve aunque GitHub haya apagado sus flujos programados.</title>
@@ -640,21 +640,21 @@
   </g>
   <g class="ar-edge" id="af-e-84" data-edge="84" data-from="publication-data" data-to="geo-console" tabindex="0">
     <title>84. Archivos publicados (data/) → Consola de lugares (/admin/): notas por revisar. La consola carga data/geo/items.json (hasta 4000 notas de 120 días) y ubigeo.json para sus selectores; la API también usa ubigeo.json para rechazar códigos desconocidos.</title>
-    <path class="ar-e ar-e-data" d="M1666 210 L1692 210 Q1698 210 1698 216 L1698 1272 Q1698 1278 1692 1278 L1666 1278" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1698" cy="744" r="9"/>
-    <text class="ar-t" x="1698" y="747.8" font-size="10.5" text-anchor="middle">84</text>
+    <path class="ar-e ar-e-data" d="M1666 210 L1692 210 Q1698 210 1698 216 L1698 1290 Q1698 1296 1692 1296 L1666 1296" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1698" cy="753" r="9"/>
+    <text class="ar-t" x="1698" y="756.8" font-size="10.5" text-anchor="middle">84</text>
   </g>
   <g class="ar-edge" id="af-e-85" data-edge="85" data-from="maintainers" data-to="reviewers" tabindex="0">
     <title>85. Mantenedores y propietario → Revisores de lugares: cuentas de revisor. tools.geo_users crea usuario y clave para cada revisor; el propietario carga el secreto GEO_USERS y vincula la base D1 GEO_DB en Cloudflare.</title>
-    <path class="ar-e ar-e-human" d="M1248 2712.8 L1248 2664 Q1248 2658 1254 2658 L1404 2658 Q1410 2658 1410 2652 L1410 1830 Q1410 1824 1416 1824 L1434 1824" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="1410" cy="2241" r="9"/>
-    <text class="ar-t" x="1410" y="2244.8" font-size="10.5" text-anchor="middle">85</text>
+    <path class="ar-e ar-e-human" d="M1248 2712.8 L1248 2664 Q1248 2658 1254 2658 L1404 2658 Q1410 2658 1410 2652 L1410 1842 Q1410 1836 1416 1836 L1434 1836" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="1410" cy="2247" r="9"/>
+    <text class="ar-t" x="1410" y="2250.8" font-size="10.5" text-anchor="middle">85</text>
   </g>
   <g class="ar-edge" id="af-e-86" data-edge="86" data-from="reviewers" data-to="geo-console" tabindex="0">
     <title>86. Revisores de lugares → Consola de lugares (/admin/): corrigen lugares. Con su usuario fijan, confirman o marcan como nacional o «no es del Perú» cada nota. Cada cambio es una fila nueva en la base D1 y se aplica en la siguiente corrida (la de 23:37 u otra antes).</title>
-    <path class="ar-e ar-e-human" d="M1666 1824 L1692 1824 Q1698 1824 1698 1818 L1698 1344 Q1698 1338 1692 1338 L1666 1338" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="1698" cy="1581" r="9"/>
-    <text class="ar-t" x="1698" y="1584.8" font-size="10.5" text-anchor="middle">86</text>
+    <path class="ar-e ar-e-human" d="M1666 1836 L1692 1836 Q1698 1836 1698 1830 L1698 1356 Q1698 1350 1692 1350 L1666 1350" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="1698" cy="1593" r="9"/>
+    <text class="ar-t" x="1698" y="1596.8" font-size="10.5" text-anchor="middle">86</text>
   </g>
   <g class="ar-edge" id="af-e-87" data-edge="87" data-from="maintainers" data-to="observatory-workflow" tabindex="0">
     <title>87. Mantenedores y propietario → Actualización diaria (observatory.yml): fusión en main o a mano. Cada push a main publica enseguida (salvo cambios solo en .md o docs/). También se puede lanzar a mano y elegir si se piden copias nuevas al Internet Archive.</title>
@@ -670,27 +670,27 @@
   </g>
   <g class="ar-edge" id="af-e-89" data-edge="89" data-from="publication-data" data-to="doc-console" tabindex="0">
     <title>89. Archivos publicados (data/) → Consola de documentos (/admin/documentos.html): documentos pendientes. La consola muestra data/manual-needed.json: cada documento que la corrida no pudo bajar, con los enlaces para abrirlo en un navegador, el motivo y, si una copia subida no sirvió, por qué.</title>
-    <path class="ar-e ar-e-data" d="M1666 282 L1698 282 Q1704 282 1704 288 L1704 1476 Q1704 1482 1698 1482 L1666 1482" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1704" cy="882" r="9"/>
-    <text class="ar-t" x="1704" y="885.8" font-size="10.5" text-anchor="middle">89</text>
+    <path class="ar-e ar-e-data" d="M1666 282 L1698 282 Q1704 282 1704 288 L1704 1494 Q1704 1500 1698 1500 L1666 1500" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1704" cy="891" r="9"/>
+    <text class="ar-t" x="1704" y="894.8" font-size="10.5" text-anchor="middle">89</text>
   </g>
   <g class="ar-edge" id="af-e-90" data-edge="90" data-from="maintainers" data-to="doc-console" tabindex="0">
     <title>90. Mantenedores y propietario → Consola de documentos (/admin/documentos.html): bajan y suben el PDF. Con el issue manual-download-needed, un administrador abre el documento en su navegador, pasa la verificación humana él mismo (el sistema nunca la evade), guarda el PDF y lo sube.</title>
-    <path class="ar-e ar-e-human" d="M1284 2712.8 L1284 2670 Q1284 2664 1290 2664 L1398 2664 Q1404 2664 1404 2658 L1404 1536 Q1404 1530 1410 1530 L1434 1530" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="1404" cy="2097" r="9"/>
-    <text class="ar-t" x="1404" y="2100.8" font-size="10.5" text-anchor="middle">90</text>
+    <path class="ar-e ar-e-human" d="M1284 2712.8 L1284 2670 Q1284 2664 1290 2664 L1398 2664 Q1404 2664 1404 2658 L1404 1554 Q1404 1548 1410 1548 L1434 1548" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="1404" cy="2106" r="9"/>
+    <text class="ar-t" x="1404" y="2109.8" font-size="10.5" text-anchor="middle">90</text>
   </g>
   <g class="ar-edge" id="af-e-91" data-edge="91" data-from="doc-console" data-to="data-manual-branch" tabindex="0">
     <title>91. Consola de documentos (/admin/documentos.html) → Rama data-manual: commit con el PDF. Blob del PDF en flujo, árbol con index.json nuevo, commit y avance de la rama sin forzar; si otra subida la movió, se rehace una vez.</title>
-    <path class="ar-e ar-e-data" d="M1434 1434 L1404 1434 Q1398 1434 1398 1428 L1398 678 Q1398 672 1392 672 L1008 672 Q1002 672 1002 666 L1002 588 Q1002 582 996 582 L976 582" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1416" cy="1434" r="9"/>
-    <text class="ar-t" x="1416" y="1437.8" font-size="10.5" text-anchor="middle">91</text>
+    <path class="ar-e ar-e-data" d="M1434 1452 L1404 1452 Q1398 1452 1398 1446 L1398 678 Q1398 672 1392 672 L1008 672 Q1002 672 1002 666 L1002 588 Q1002 582 996 582 L976 582" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1416" cy="1452" r="9"/>
+    <text class="ar-t" x="1416" y="1455.8" font-size="10.5" text-anchor="middle">91</text>
   </g>
   <g class="ar-edge" id="af-e-92" data-edge="92" data-from="doc-console" data-to="observatory-workflow" tabindex="0">
     <title>92. Consola de documentos (/admin/documentos.html) → Actualización diaria (observatory.yml): pide actualizar (enso-refresh). Tras guardar el PDF, la API manda repository_dispatch enso-refresh: la actualización empieza al momento en vez de esperar a las 23:37.</title>
-    <path class="ar-e ar-e-control" d="M1434 1482 L1386 1482 Q1380 1482 1380 1488 L1380 2220 Q1380 2226 1374 2226 L1278 2226 Q1272 2226 1272 2232 L1272 2251.7" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="1326" cy="2226" r="9"/>
-    <text class="ar-t" x="1326" y="2229.8" font-size="10.5" text-anchor="middle">92</text>
+    <path class="ar-e ar-e-control" d="M1434 1500 L1374 1500 Q1368 1500 1368 1506 L1368 2220 Q1368 2226 1362 2226 L1278 2226 Q1272 2226 1272 2232 L1272 2251.7" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="1368" cy="1863" r="9"/>
+    <text class="ar-t" x="1368" y="1866.8" font-size="10.5" text-anchor="middle">92</text>
   </g>
   <g class="ar-edge" id="af-e-93" data-edge="93" data-from="data-manual-branch" data-to="fetch" tabindex="0">
     <title>93. Rama data-manual → Descarga en GitHub Actions (Fetcher): copia subida (relay-manual). El pipeline la busca con la misma URL que el documento (o manual://enfen-informe/&lt;id&gt; si no se conoce). Se valida como cualquier otra copia: otro número u otro periodo no se publica y el documento sigue pendiente con el motivo.</title>
@@ -790,45 +790,45 @@
   </g>
   <g class="ar-edge" id="af-e-109" data-edge="109" data-from="boletin-build" data-to="publication-data" tabindex="0">
     <title>109. Boletín de eventos El Niño → Archivos publicados (data/): boletín, correo, imagen y Atom. boletin.json, boletin-correo.html, boletin.png, boletin-compartir.html, boletin.xml y csv/boletin-*.csv entran en la misma carpeta, con el mismo publicationId.</title>
-    <path class="ar-e ar-e-data" d="M1321 1830 L1404 1830 Q1410 1830 1410 1824 L1410 1320 Q1410 1314 1416 1314 L1416 1314 Q1422 1314 1422 1308 L1422 924 Q1422 918 1416 918 L1362 918 Q1356 918 1356 912 L1356 288 Q1356 282 1362 282 L1434 282" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1356" cy="600" r="11"/>
-    <text class="ar-t" x="1356" y="603.8" font-size="10.5" text-anchor="middle">109</text>
+    <path class="ar-e ar-e-data" d="M1321 1830 L1404 1830 Q1410 1830 1410 1824 L1410 1314 Q1410 1308 1416 1308 L1416 1308 Q1422 1308 1422 1302 L1422 1158 Q1422 1152 1416 1152 L1356 1152 Q1350 1152 1350 1146 L1350 852 Q1350 846 1356 846 L1362 846 Q1368 846 1368 840 L1368 288 Q1368 282 1374 282 L1434 282" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1368" cy="564" r="11"/>
+    <text class="ar-t" x="1368" y="567.8" font-size="10.5" text-anchor="middle">109</text>
   </g>
   <g class="ar-edge" id="af-e-110" data-edge="110" data-from="publication-data" data-to="boletin-mailer" tabindex="0">
     <title>110. Archivos publicados (data/) → Correo del boletín (n8n y Gmail): boletin.json del sitio. n8n no lee ninguna fuente: solo el boletín ya publicado, así no depende de los geobloqueos.</title>
-    <path class="ar-e ar-e-data" d="M1666 360 L1686 360 Q1692 360 1692 366 L1692 672 Q1692 678 1686 678 L1680 678 Q1674 678 1674 684 L1674 1824 Q1674 1830 1680 1830 L1692 1830 Q1698 1830 1698 1836 L1698 2676 Q1698 2682 1692 2682 L1488 2682 Q1482 2682 1482 2688 L1482 2712.8" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1698" cy="2256" r="11"/>
-    <text class="ar-t" x="1698" y="2259.8" font-size="10.5" text-anchor="middle">110</text>
+    <path class="ar-e ar-e-data" d="M1666 360 L1680 360 Q1686 360 1686 366 L1686 414 Q1686 420 1680 420 L1368 420 Q1362 420 1362 426 L1362 960 Q1362 966 1356 966 L1338 966 Q1332 966 1332 972 L1332 1326 Q1332 1332 1338 1332 L1362 1332 Q1368 1332 1368 1338 L1368 1488 Q1368 1494 1374 1494 L1392 1494 Q1398 1494 1398 1500 L1398 2682 Q1398 2688 1404 2688 L1476 2688 Q1482 2688 1482 2694 L1482 2712.8" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1362" cy="693" r="11"/>
+    <text class="ar-t" x="1362" y="696.8" font-size="10.5" text-anchor="middle">110</text>
   </g>
   <g class="ar-edge" id="af-e-111" data-edge="111" data-from="boletin-subs" data-to="boletin-mailer" tabindex="0">
     <title>111. Suscripción al boletín (/api/boletin/*) → Correo del boletín (n8n y Gmail): lista y pedido de confirmación. El flujo del boletín pide /api/boletin/lista con su token y recibe las suscripciones confirmadas con su frecuencia, sus departamentos y su enlace de baja; para una suscripción nueva, el sitio llama al webhook del flujo de confirmación.</title>
-    <path class="ar-e ar-e-data" d="M1666 1698 L1680 1698 Q1686 1698 1686 1704 L1686 2682 Q1686 2688 1680 2688 L1554 2688 Q1548 2688 1548 2694 L1548 2712.8" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1686" cy="2193" r="11"/>
-    <text class="ar-t" x="1686" y="2196.8" font-size="10.5" text-anchor="middle">111</text>
+    <path class="ar-e ar-e-data" d="M1666 1716 L1680 1716 Q1686 1716 1686 1722 L1686 2682 Q1686 2688 1680 2688 L1554 2688 Q1548 2688 1548 2694 L1548 2712.8" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1686" cy="2202" r="11"/>
+    <text class="ar-t" x="1686" y="2205.8" font-size="10.5" text-anchor="middle">111</text>
   </g>
   <g class="ar-edge" id="af-e-112" data-edge="112" data-from="boletin-mailer" data-to="public" tabindex="0">
     <title>112. Correo del boletín (n8n y Gmail) → Público: correo por Gmail. Cada suscriptor recibe solo lo que pidió (todo, importantes, diario o semanal, y sus departamentos), sin repetir lo que ya le llegó.</title>
-    <path class="ar-e ar-e-data" d="M1620 2712.8 L1620 2700 Q1620 2694 1626 2694 L1686 2694 Q1692 2694 1692 2688 L1692 1647 Q1692 1644 1689 1644 L1689 1644 Q1686 1644 1686 1641 L1686 1197 Q1686 1194 1689 1194 L1689 1194 Q1692 1194 1692 1191 L1692 1191 Q1692 1188 1689 1188 L1666 1188" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1686" cy="1419" r="11"/>
-    <text class="ar-t" x="1686" y="1422.8" font-size="10.5" text-anchor="middle">112</text>
+    <path class="ar-e ar-e-data" d="M1620 2712.8 L1620 2700 Q1620 2694 1626 2694 L1686 2694 Q1692 2694 1692 2688 L1692 1659 Q1692 1656 1689 1656 L1689 1656 Q1686 1656 1686 1653 L1686 1215 Q1686 1212 1689 1212 L1689 1212 Q1692 1212 1692 1209 L1692 1209 Q1692 1206 1689 1206 L1666 1206" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1692" cy="2175" r="11"/>
+    <text class="ar-t" x="1692" y="2178.8" font-size="10.5" text-anchor="middle">112</text>
   </g>
   <g class="ar-edge" id="af-e-113" data-edge="113" data-from="public" data-to="boletin-subs" tabindex="0">
     <title>113. Público → Suscripción al boletín (/api/boletin/*): se suscribe o se da de baja. Desde la pestaña Boletín: correo, frecuencia y departamentos; nada se activa hasta pulsar Confirmar en el correo.</title>
-    <path class="ar-e ar-e-human" d="M1666 1164 L1686 1164 Q1692 1164 1692 1170 L1692 1632 Q1692 1638 1686 1638 L1666 1638" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="1692" cy="1315.7" r="11"/>
-    <text class="ar-t" x="1692" y="1319.5" font-size="10.5" text-anchor="middle">113</text>
+    <path class="ar-e ar-e-human" d="M1666 1176 L1686 1176 Q1692 1176 1692 1182 L1692 1644 Q1692 1650 1686 1650 L1666 1650" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="1692" cy="1413" r="11"/>
+    <text class="ar-t" x="1692" y="1416.8" font-size="10.5" text-anchor="middle">113</text>
   </g>
   <g class="ar-edge" id="af-e-114" data-edge="114" data-from="site-app" data-to="site-analytics" tabindex="0">
-    <title>114. Sitio web (13 vistas) → Analítica anónima (/api/ab y /api/uso): avisos anónimos al salir. Un aviso por experimento (/api/ab/e) y un resumen de la visita (/api/uso/e) al ocultarse la página; contadores por día, sin IP ni identificadores.</title>
-    <path class="ar-e ar-e-data" d="M1500 906.4 L1500 932.4" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1500" cy="919.4" r="11"/>
-    <text class="ar-t" x="1500" y="923.2" font-size="10.5" text-anchor="middle">114</text>
+    <title>114. Sitio web (14 vistas) → Analítica anónima (/api/ab y /api/uso): avisos anónimos al salir. Un aviso por experimento (/api/ab/e) y un resumen de la visita (/api/uso/e) al ocultarse la página; contadores por día, sin IP ni identificadores.</title>
+    <path class="ar-e ar-e-data" d="M1500 921.6 L1500 947.6" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1500" cy="934.6" r="11"/>
+    <text class="ar-t" x="1500" y="938.4" font-size="10.5" text-anchor="middle">114</text>
   </g>
   <g class="ar-edge" id="af-e-115" data-edge="115" data-from="site-analytics" data-to="site-app" tabindex="0">
-    <title>115. Analítica anónima (/api/ab y /api/uso) → Sitio web (13 vistas): versión por omisión. /api/ab/defaults (una hora en el borde) da la ganadora de cada experimento o ninguna; el navegador la pide una vez al día y nunca espera más de 1,2 s.</title>
-    <path class="ar-e ar-e-control" d="M1602 932.4 L1602 906.4" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="1602" cy="919.4" r="11"/>
-    <text class="ar-t" x="1602" y="923.2" font-size="10.5" text-anchor="middle">115</text>
+    <title>115. Analítica anónima (/api/ab y /api/uso) → Sitio web (14 vistas): versión por omisión. /api/ab/defaults (una hora en el borde) da la ganadora de cada experimento o ninguna; el navegador la pide una vez al día y nunca espera más de 1,2 s.</title>
+    <path class="ar-e ar-e-control" d="M1602 947.6 L1602 921.6" stroke-dasharray="2 3" marker-end="url(#af-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="1602" cy="934.6" r="11"/>
+    <text class="ar-t" x="1602" y="938.4" font-size="10.5" text-anchor="middle">115</text>
   </g>
   <g class="ar-edge" id="af-e-116" data-edge="116" data-from="data-archive-branch" data-to="data-quality" tabindex="0">
     <title>116. Rama data-archive → Auditoría semanal de deriva (drift-audit.yml): copias crudas de la semana. La auditoría baja data-archive con la historia de 12 días y relee cada copia con el código de hoy, ordenada por la hora del commit que la agregó.</title>
@@ -1384,97 +1384,98 @@
     <a class="ar-annex" href="anexos/a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="1630.6" y="613.2" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="625.7" font-size="10.5" text-anchor="middle">A9</text></a>
   </g>
   <g class="ar-node-g" id="af-n-site-app" data-node="site-app">
-    <title>Sitio web (13 vistas). Página estática sin compilación: Resumen, Boletín, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias (con el mapa de alertas), Datos, Metodología y Asistente. Junto a cada dato enlaza la fuente en vivo y la copia archivada.</title>
-    <rect class="ar-node ar-g-site" x="1434" y="739" width="232" height="167.4" rx="8"/>
-    <rect class="ar-f-site" x="1434" y="747" width="4" height="151.4" rx="2"/>
-    <text class="ar-t" x="1446" y="763.5" font-size="12.5">Sitio web (13 vistas)</text>
+    <title>Sitio web (14 vistas). Página estática sin compilación: Resumen, Boletín, Tablero, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias (con el mapa de alertas), Datos, Metodología y Asistente. Junto a cada dato enlaza la fuente en vivo y la copia archivada.</title>
+    <rect class="ar-node ar-g-site" x="1434" y="739" width="232" height="182.6" rx="8"/>
+    <rect class="ar-f-site" x="1434" y="747" width="4" height="166.6" rx="2"/>
+    <text class="ar-t" x="1446" y="763.5" font-size="12.5">Sitio web (14 vistas)</text>
     <text class="ar-s" x="1446" y="786.4" font-size="11">Página estática sin compilación:</text>
-    <text class="ar-s" x="1446" y="801.6" font-size="11">Resumen, Boletín, El Niño Costero,</text>
-    <text class="ar-s" x="1446" y="816.7" font-size="11">Pacífico, Océano y atmósfera, Mapa,</text>
-    <text class="ar-s" x="1446" y="831.9" font-size="11">Historia, Memoria de desastres, Mi</text>
-    <text class="ar-s" x="1446" y="847.1" font-size="11">zona, Noticias (con el mapa de</text>
-    <text class="ar-s" x="1446" y="862.3" font-size="11">alertas), Datos, Metodología y</text>
-    <text class="ar-s" x="1446" y="877.5" font-size="11">Asistente. Junto a cada dato enlaza la</text>
-    <text class="ar-s" x="1446" y="892.6" font-size="11">fuente en vivo y la copia archivada.</text>
+    <text class="ar-s" x="1446" y="801.6" font-size="11">Resumen, Boletín, Tablero, El Niño</text>
+    <text class="ar-s" x="1446" y="816.7" font-size="11">Costero, Pacífico, Océano y</text>
+    <text class="ar-s" x="1446" y="831.9" font-size="11">atmósfera, Mapa, Historia, Memoria</text>
+    <text class="ar-s" x="1446" y="847.1" font-size="11">de desastres, Mi zona, Noticias (con</text>
+    <text class="ar-s" x="1446" y="862.3" font-size="11">el mapa de alertas), Datos,</text>
+    <text class="ar-s" x="1446" y="877.5" font-size="11">Metodología y Asistente. Junto a cada</text>
+    <text class="ar-s" x="1446" y="892.6" font-size="11">dato enlaza la fuente en vivo y la</text>
+    <text class="ar-s" x="1446" y="907.8" font-size="11">copia archivada.</text>
     <a class="ar-annex" href="anexos/a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="1630.6" y="746" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="758.5" font-size="10.5" text-anchor="middle">A9</text></a>
   </g>
   <g class="ar-node-g" id="af-n-site-analytics" data-node="site-analytics">
     <title>Analítica anónima (/api/ab y /api/uso). Solo en Cloudflare: cuenta por día, sin IP, cookies ni identificadores, qué versión del sitio, de los mapas y del boletín se vio y se usó, y qué pestañas se abren. Decide qué versión dar por omisión.</title>
-    <rect class="ar-node ar-g-site" x="1434" y="932.4" width="232" height="149.6" rx="8"/>
-    <rect class="ar-f-site" x="1434" y="940.4" width="4" height="133.6" rx="2"/>
-    <text class="ar-t" x="1446" y="956.9" font-size="12.5">Analítica anónima</text>
-    <text class="ar-t" x="1446" y="973.2" font-size="12.5">(/api/ab y /api/uso)</text>
-    <text class="ar-s" x="1446" y="992.3" font-size="11">Solo en Cloudflare: cuenta por día,</text>
-    <text class="ar-s" x="1446" y="1007.5" font-size="11">sin IP, cookies ni identificadores, qué</text>
-    <text class="ar-s" x="1446" y="1022.7" font-size="11">versión del sitio, de los mapas y del</text>
-    <text class="ar-s" x="1446" y="1037.9" font-size="11">boletín se vio y se usó, y qué</text>
-    <text class="ar-s" x="1446" y="1053" font-size="11">pestañas se abren. Decide qué</text>
-    <text class="ar-s" x="1446" y="1068.2" font-size="11">versión dar por omisión.</text>
-    <a class="ar-annex" href="anexos/a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="1630.6" y="939.4" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="951.9" font-size="10.5" text-anchor="middle">A9</text></a>
+    <rect class="ar-node ar-g-site" x="1434" y="947.6" width="232" height="149.6" rx="8"/>
+    <rect class="ar-f-site" x="1434" y="955.6" width="4" height="133.6" rx="2"/>
+    <text class="ar-t" x="1446" y="972.1" font-size="12.5">Analítica anónima</text>
+    <text class="ar-t" x="1446" y="988.3" font-size="12.5">(/api/ab y /api/uso)</text>
+    <text class="ar-s" x="1446" y="1007.5" font-size="11">Solo en Cloudflare: cuenta por día,</text>
+    <text class="ar-s" x="1446" y="1022.7" font-size="11">sin IP, cookies ni identificadores, qué</text>
+    <text class="ar-s" x="1446" y="1037.9" font-size="11">versión del sitio, de los mapas y del</text>
+    <text class="ar-s" x="1446" y="1053" font-size="11">boletín se vio y se usó, y qué</text>
+    <text class="ar-s" x="1446" y="1068.2" font-size="11">pestañas se abren. Decide qué</text>
+    <text class="ar-s" x="1446" y="1083.4" font-size="11">versión dar por omisión.</text>
+    <a class="ar-annex" href="anexos/a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="1630.6" y="954.6" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="967.1" font-size="10.5" text-anchor="middle">A9</text></a>
   </g>
   <g class="ar-node-g" id="af-n-public" data-node="public">
     <title>Público. Personas, equipos de gestión del riesgo y usuarios de datos abiertos que abren el sitio o descargan los CSV y JSON de data/.</title>
-    <rect class="ar-node ar-g-people" x="1434" y="1108" width="232" height="106.7" rx="8"/>
-    <rect class="ar-f-people" x="1434" y="1116" width="4" height="90.7" rx="2"/>
-    <text class="ar-t" x="1446" y="1132.5" font-size="12.5">Público</text>
-    <text class="ar-s" x="1446" y="1155.4" font-size="11">Personas, equipos de gestión del</text>
-    <text class="ar-s" x="1446" y="1170.6" font-size="11">riesgo y usuarios de datos abiertos</text>
-    <text class="ar-s" x="1446" y="1185.8" font-size="11">que abren el sitio o descargan los</text>
-    <text class="ar-s" x="1446" y="1201" font-size="11">CSV y JSON de data/.</text>
-    <a class="ar-annex" href="anexos/a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="1630.6" y="1115" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="1127.5" font-size="10.5" text-anchor="middle">A9</text></a>
+    <rect class="ar-node ar-g-people" x="1434" y="1123.2" width="232" height="106.7" rx="8"/>
+    <rect class="ar-f-people" x="1434" y="1131.2" width="4" height="90.7" rx="2"/>
+    <text class="ar-t" x="1446" y="1147.7" font-size="12.5">Público</text>
+    <text class="ar-s" x="1446" y="1170.6" font-size="11">Personas, equipos de gestión del</text>
+    <text class="ar-s" x="1446" y="1185.8" font-size="11">riesgo y usuarios de datos abiertos</text>
+    <text class="ar-s" x="1446" y="1201" font-size="11">que abren el sitio o descargan los</text>
+    <text class="ar-s" x="1446" y="1216.1" font-size="11">CSV y JSON de data/.</text>
+    <a class="ar-annex" href="anexos/a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="1630.6" y="1130.2" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="1142.7" font-size="10.5" text-anchor="middle">A9</text></a>
   </g>
   <g class="ar-node-g" id="af-n-geo-console" data-node="geo-console">
     <title>Consola de lugares (/admin/). Página para revisores con su API en Cloudflare (Pages Function) y una base D1, donde se confirma o corrige el lugar de cada nota. Cada cambio queda con usuario y hora.</title>
-    <rect class="ar-node ar-g-site" x="1434" y="1240.7" width="232" height="134.4" rx="8"/>
-    <rect class="ar-f-site" x="1434" y="1248.7" width="4" height="118.4" rx="2"/>
-    <text class="ar-t" x="1446" y="1265.2" font-size="12.5">Consola de lugares</text>
-    <text class="ar-t" x="1446" y="1281.5" font-size="12.5">(/admin/)</text>
-    <text class="ar-s" x="1446" y="1300.6" font-size="11">Página para revisores con su API en</text>
-    <text class="ar-s" x="1446" y="1315.8" font-size="11">Cloudflare (Pages Function) y una</text>
-    <text class="ar-s" x="1446" y="1331" font-size="11">base D1, donde se confirma o corrige</text>
-    <text class="ar-s" x="1446" y="1346.2" font-size="11">el lugar de cada nota. Cada cambio</text>
-    <text class="ar-s" x="1446" y="1361.4" font-size="11">queda con usuario y hora.</text>
-    <a class="ar-annex" href="anexos/a7.svg" data-annex="a7"><title>Anexo A7: Consolas de revisión en Cloudflare</title><rect class="ar-tag" x="1630.6" y="1247.7" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="1260.2" font-size="10.5" text-anchor="middle">A7</text></a>
+    <rect class="ar-node ar-g-site" x="1434" y="1255.9" width="232" height="134.4" rx="8"/>
+    <rect class="ar-f-site" x="1434" y="1263.9" width="4" height="118.4" rx="2"/>
+    <text class="ar-t" x="1446" y="1280.4" font-size="12.5">Consola de lugares</text>
+    <text class="ar-t" x="1446" y="1296.6" font-size="12.5">(/admin/)</text>
+    <text class="ar-s" x="1446" y="1315.8" font-size="11">Página para revisores con su API en</text>
+    <text class="ar-s" x="1446" y="1331" font-size="11">Cloudflare (Pages Function) y una</text>
+    <text class="ar-s" x="1446" y="1346.2" font-size="11">base D1, donde se confirma o corrige</text>
+    <text class="ar-s" x="1446" y="1361.4" font-size="11">el lugar de cada nota. Cada cambio</text>
+    <text class="ar-s" x="1446" y="1376.5" font-size="11">queda con usuario y hora.</text>
+    <a class="ar-annex" href="anexos/a7.svg" data-annex="a7"><title>Anexo A7: Consolas de revisión en Cloudflare</title><rect class="ar-tag" x="1630.6" y="1262.9" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="1275.4" font-size="10.5" text-anchor="middle">A7</text></a>
   </g>
   <g class="ar-node-g" id="af-n-doc-console" data-node="doc-console">
     <title>Consola de documentos (/admin/documentos.html). Página de la consola donde un administrador sube el PDF de un documento que ninguna ruta automática trae (la DHN pide verificación humana). Usa la sesión y el registro de la consola de lugares.</title>
-    <rect class="ar-node ar-g-site" x="1434" y="1401.1" width="232" height="165.8" rx="8"/>
-    <rect class="ar-f-site" x="1434" y="1409.1" width="4" height="149.8" rx="2"/>
-    <text class="ar-t" x="1446" y="1425.6" font-size="12.5">Consola de documentos</text>
-    <text class="ar-t" x="1446" y="1441.9" font-size="12.5">(/admin/documentos.</text>
-    <text class="ar-t" x="1446" y="1458.1" font-size="12.5">html)</text>
-    <text class="ar-s" x="1446" y="1477.3" font-size="11">Página de la consola donde un</text>
-    <text class="ar-s" x="1446" y="1492.5" font-size="11">administrador sube el PDF de un</text>
-    <text class="ar-s" x="1446" y="1507.6" font-size="11">documento que ninguna ruta</text>
-    <text class="ar-s" x="1446" y="1522.8" font-size="11">automática trae (la DHN pide</text>
-    <text class="ar-s" x="1446" y="1538" font-size="11">verificación humana). Usa la sesión y</text>
-    <text class="ar-s" x="1446" y="1553.2" font-size="11">el registro de la consola de lugares.</text>
-    <a class="ar-annex" href="anexos/a7.svg" data-annex="a7"><title>Anexo A7: Consolas de revisión en Cloudflare</title><rect class="ar-tag" x="1630.6" y="1408.1" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="1420.6" font-size="10.5" text-anchor="middle">A7</text></a>
+    <rect class="ar-node ar-g-site" x="1434" y="1416.3" width="232" height="165.8" rx="8"/>
+    <rect class="ar-f-site" x="1434" y="1424.3" width="4" height="149.8" rx="2"/>
+    <text class="ar-t" x="1446" y="1440.8" font-size="12.5">Consola de documentos</text>
+    <text class="ar-t" x="1446" y="1457" font-size="12.5">(/admin/documentos.</text>
+    <text class="ar-t" x="1446" y="1473.3" font-size="12.5">html)</text>
+    <text class="ar-s" x="1446" y="1492.5" font-size="11">Página de la consola donde un</text>
+    <text class="ar-s" x="1446" y="1507.6" font-size="11">administrador sube el PDF de un</text>
+    <text class="ar-s" x="1446" y="1522.8" font-size="11">documento que ninguna ruta</text>
+    <text class="ar-s" x="1446" y="1538" font-size="11">automática trae (la DHN pide</text>
+    <text class="ar-s" x="1446" y="1553.2" font-size="11">verificación humana). Usa la sesión y</text>
+    <text class="ar-s" x="1446" y="1568.4" font-size="11">el registro de la consola de lugares.</text>
+    <a class="ar-annex" href="anexos/a7.svg" data-annex="a7"><title>Anexo A7: Consolas de revisión en Cloudflare</title><rect class="ar-tag" x="1630.6" y="1423.3" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="1435.8" font-size="10.5" text-anchor="middle">A7</text></a>
   </g>
   <g class="ar-node-g" id="af-n-boletin-subs" data-node="boletin-subs">
     <title>Suscripción al boletín (/api/boletin/*). Solo en Cloudflare: quien quiere recibir el boletín por correo se suscribe en la pestaña Boletín, con doble confirmación, frecuencia y departamentos; cada correo trae su baja en un clic.</title>
-    <rect class="ar-node ar-g-site" x="1434" y="1592.9" width="232" height="149.6" rx="8"/>
-    <rect class="ar-f-site" x="1434" y="1600.9" width="4" height="133.6" rx="2"/>
-    <text class="ar-t" x="1446" y="1617.4" font-size="12.5">Suscripción al boletín</text>
-    <text class="ar-t" x="1446" y="1633.7" font-size="12.5">(/api/boletin/*)</text>
-    <text class="ar-s" x="1446" y="1652.9" font-size="11">Solo en Cloudflare: quien quiere</text>
-    <text class="ar-s" x="1446" y="1668" font-size="11">recibir el boletín por correo se</text>
-    <text class="ar-s" x="1446" y="1683.2" font-size="11">suscribe en la pestaña Boletín, con</text>
-    <text class="ar-s" x="1446" y="1698.4" font-size="11">doble confirmación, frecuencia y</text>
-    <text class="ar-s" x="1446" y="1713.6" font-size="11">departamentos; cada correo trae su</text>
-    <text class="ar-s" x="1446" y="1728.8" font-size="11">baja en un clic.</text>
-    <a class="ar-annex" href="anexos/a13.svg" data-annex="a13"><title>Anexo A13: Boletín de eventos El Niño: armado, suscripción y correo</title><rect class="ar-tag" x="1623.3" y="1599.9" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1640.6" y="1612.4" font-size="10.5" text-anchor="middle">A13</text></a>
+    <rect class="ar-node ar-g-site" x="1434" y="1608.1" width="232" height="149.6" rx="8"/>
+    <rect class="ar-f-site" x="1434" y="1616.1" width="4" height="133.6" rx="2"/>
+    <text class="ar-t" x="1446" y="1632.6" font-size="12.5">Suscripción al boletín</text>
+    <text class="ar-t" x="1446" y="1648.9" font-size="12.5">(/api/boletin/*)</text>
+    <text class="ar-s" x="1446" y="1668" font-size="11">Solo en Cloudflare: quien quiere</text>
+    <text class="ar-s" x="1446" y="1683.2" font-size="11">recibir el boletín por correo se</text>
+    <text class="ar-s" x="1446" y="1698.4" font-size="11">suscribe en la pestaña Boletín, con</text>
+    <text class="ar-s" x="1446" y="1713.6" font-size="11">doble confirmación, frecuencia y</text>
+    <text class="ar-s" x="1446" y="1728.8" font-size="11">departamentos; cada correo trae su</text>
+    <text class="ar-s" x="1446" y="1743.9" font-size="11">baja en un clic.</text>
+    <a class="ar-annex" href="anexos/a13.svg" data-annex="a13"><title>Anexo A13: Boletín de eventos El Niño: armado, suscripción y correo</title><rect class="ar-tag" x="1623.3" y="1615.1" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1640.6" y="1627.6" font-size="10.5" text-anchor="middle">A13</text></a>
   </g>
   <g class="ar-node-g" id="af-n-reviewers" data-node="reviewers">
     <title>Revisores de lugares. Personas autorizadas que en la consola revisan las notas dudosas (p. ej. confianza menor a 0,8) y fijan, confirman o descartan su lugar.</title>
-    <rect class="ar-node ar-g-people" x="1434" y="1768.5" width="232" height="106.7" rx="8"/>
-    <rect class="ar-f-people" x="1434" y="1776.5" width="4" height="90.7" rx="2"/>
-    <text class="ar-t" x="1446" y="1793" font-size="12.5">Revisores de lugares</text>
-    <text class="ar-s" x="1446" y="1815.9" font-size="11">Personas autorizadas que en la</text>
-    <text class="ar-s" x="1446" y="1831.1" font-size="11">consola revisan las notas dudosas (p.</text>
-    <text class="ar-s" x="1446" y="1846.3" font-size="11">ej. confianza menor a 0,8) y fijan,</text>
-    <text class="ar-s" x="1446" y="1861.5" font-size="11">confirman o descartan su lugar.</text>
-    <a class="ar-annex" href="anexos/a7.svg" data-annex="a7"><title>Anexo A7: Consolas de revisión en Cloudflare</title><rect class="ar-tag" x="1630.6" y="1775.5" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="1788" font-size="10.5" text-anchor="middle">A7</text></a>
+    <rect class="ar-node ar-g-people" x="1434" y="1783.7" width="232" height="106.7" rx="8"/>
+    <rect class="ar-f-people" x="1434" y="1791.7" width="4" height="90.7" rx="2"/>
+    <text class="ar-t" x="1446" y="1808.2" font-size="12.5">Revisores de lugares</text>
+    <text class="ar-s" x="1446" y="1831.1" font-size="11">Personas autorizadas que en la</text>
+    <text class="ar-s" x="1446" y="1846.3" font-size="11">consola revisan las notas dudosas (p.</text>
+    <text class="ar-s" x="1446" y="1861.5" font-size="11">ej. confianza menor a 0,8) y fijan,</text>
+    <text class="ar-s" x="1446" y="1876.7" font-size="11">confirman o descartan su lugar.</text>
+    <a class="ar-annex" href="anexos/a7.svg" data-annex="a7"><title>Anexo A7: Consolas de revisión en Cloudflare</title><rect class="ar-tag" x="1630.6" y="1790.7" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1644.3" y="1803.2" font-size="10.5" text-anchor="middle">A7</text></a>
   </g>
   <g class="ar-node-g" id="af-n-probe-sources" data-node="probe-sources">
     <title>Sondeo semanal de alcance. probe-sources.yml mide desde Actions qué URL del registro responden, con el mismo criterio que usan n8n y el Perú, suma lo que ellos midieron y regenera el registro y los flujos de n8n que lo incluyen. lunes 04:17 Lima.</title>
@@ -2149,13 +2150,13 @@
   <circle class="ar-badge ar-e-data" cx="599.3" cy="5532.5" r="9"/>
   <text class="ar-t" x="599.3" y="5536.3" font-size="10.5" text-anchor="middle">70</text>
   <text class="ar-t" x="619.3" y="5536.5" font-size="11.5">sirve páginas y datos</text>
-  <text class="ar-m" x="619.3" y="5550.5" font-size="10.5">Sitio en vivo (SITE_URL) → Sitio web (13 vistas)</text>
+  <text class="ar-m" x="619.3" y="5550.5" font-size="10.5">Sitio en vivo (SITE_URL) → Sitio web (14 vistas)</text>
   <text class="ar-s" x="619.3" y="5565.5" font-size="11">El hosting entrega index.html, assets/ y data/. La página pide primero dashboard.json y</text>
   <text class="ar-s" x="619.3" y="5580.5" font-size="11">luego cada archivo con el mismo publicationId.</text>
   <circle class="ar-badge ar-e-human" cx="599.3" cy="5603.5" r="9"/>
   <text class="ar-t" x="599.3" y="5607.3" font-size="10.5" text-anchor="middle">71</text>
   <text class="ar-t" x="619.3" y="5607.5" font-size="11.5">abre el sitio o descarga</text>
-  <text class="ar-m" x="619.3" y="5621.5" font-size="10.5">Público → Sitio web (13 vistas)</text>
+  <text class="ar-m" x="619.3" y="5621.5" font-size="10.5">Público → Sitio web (14 vistas)</text>
   <text class="ar-s" x="619.3" y="5636.5" font-size="11">Cualquier persona abre la página o baja directamente los CSV y JSON de data/; desde cada</text>
   <text class="ar-s" x="619.3" y="5651.5" font-size="11">dato puede ir a la fuente en vivo o a la copia archivada.</text>
   <circle class="ar-badge ar-e-trigger" cx="599.3" cy="5674.5" r="9"/>
@@ -2456,13 +2457,13 @@
   <circle class="ar-badge ar-e-data" cx="1168.7" cy="5961.5" r="11"/>
   <text class="ar-t" x="1168.7" y="5965.3" font-size="10.5" text-anchor="middle">114</text>
   <text class="ar-t" x="1188.7" y="5965.5" font-size="11.5">avisos anónimos al salir</text>
-  <text class="ar-m" x="1188.7" y="5979.5" font-size="10.5">Sitio web (13 vistas) → Analítica anónima (/api/ab y /api/uso)</text>
+  <text class="ar-m" x="1188.7" y="5979.5" font-size="10.5">Sitio web (14 vistas) → Analítica anónima (/api/ab y /api/uso)</text>
   <text class="ar-s" x="1188.7" y="5994.5" font-size="11">Un aviso por experimento (/api/ab/e) y un resumen de la visita (/api/uso/e) al ocultarse la</text>
   <text class="ar-s" x="1188.7" y="6009.5" font-size="11">página; contadores por día, sin IP ni identificadores.</text>
   <circle class="ar-badge ar-e-control" cx="1168.7" cy="6032.5" r="11"/>
   <text class="ar-t" x="1168.7" y="6036.3" font-size="10.5" text-anchor="middle">115</text>
   <text class="ar-t" x="1188.7" y="6036.5" font-size="11.5">versión por omisión</text>
-  <text class="ar-m" x="1188.7" y="6050.5" font-size="10.5">Analítica anónima (/api/ab y /api/uso) → Sitio web (13 vistas)</text>
+  <text class="ar-m" x="1188.7" y="6050.5" font-size="10.5">Analítica anónima (/api/ab y /api/uso) → Sitio web (14 vistas)</text>
   <text class="ar-s" x="1188.7" y="6065.5" font-size="11">/api/ab/defaults (una hora en el borde) da la ganadora de cada experimento o ninguna; el</text>
   <text class="ar-s" x="1188.7" y="6080.5" font-size="11">navegador la pide una vez al día y nunca espera más de 1,2 s.</text>
   <circle class="ar-badge ar-e-data" cx="1168.7" cy="6103.5" r="11"/>

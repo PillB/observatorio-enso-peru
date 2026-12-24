@@ -92,7 +92,7 @@ def test_los_rios_cuentan_las_estaciones_con_umbral_aunque_no_tengan_rango():
     ("lluvia-riesgo", {"valor": 292}),                                    # INDECI
     ("embalse-poechos", {"valor": 12.2, "estado": "vigente"}),            # ANA, 24-12-2026
     ("agua-cortes", {"valor": 15, "conexiones": 74686}),                  # Sunass, 24-12-2026 a las 10:34
-    ("agua-cortes-reportados", {"valor": 9, "estado": "vigente"}),
+    ("agua-cortes-reportados", {"valor": 9, "estado": "vigente", "corte": "2026-12-17"}),  # la fila más vieja: Lancones
     ("agua-deficit", {"valor": 904}),                                     # DS 158-2026-PCM
     ("vias-interrumpidas", {"valor": 7}),                                 # MTC
     ("dengue-nacional", {"valor": 196562, "fallecidos": 393, "fallecidosEnInvestigacion": 97}),  # CDC-MINSA
@@ -113,7 +113,7 @@ def test_un_departamento_con_un_corte_reportado_nunca_falta_ni_sale_en_cero():
     assert reportados == {"04": 1, "15": 2, "20": 3, "24": 3}
     assert all(d in registro and registro[d] != 0 for d in reportados)
     assert registro["20"] is None and registro["04"] is None  # Piura y Arequipa: el registro no los muestra abiertos
-    assert "agua-cortes-reportados" in ind["agua-cortes"]["motivoSinDato"]
+    assert ind["agua-cortes-reportados"]["titulo"] in ind["agua-cortes"]["motivoSinDato"]
 
 
 def test_un_corte_con_cifra_dudosa_se_cuenta_pero_no_suma_conexiones():
@@ -185,6 +185,16 @@ def test_un_conteo_suprimido_no_se_puede_restar_ni_leer_como_cero():
     # Tacna: suprimido no es 0. Moquegua sí informa 0.
     dep = _indicadores()["dengue-departamento"]["porDepartamento"]
     assert dep["23"] is None and dep["18"] == 0
+
+
+def test_la_copia_del_sitio_se_comprueba_archivo_por_archivo(tmp_path, monkeypatch):
+    monkeypatch.setattr(T, "PUBLICO", tmp_path)
+    assert T.main([]) == 0 and T.main(["--check"]) == 0
+    (tmp_path / "tablas" / "vias.csv").write_text("vieja\n", encoding="utf-8")
+    (tmp_path / "tablas" / "rios.csv").unlink()
+    (tmp_path / "tablas" / "sobra.csv").write_text("x\n", encoding="utf-8")
+    assert [p.name for p in T.desactualizados()] == ["rios.csv", "sobra.csv", "vias.csv"]
+    assert T.main(["--check"]) == 1
 
 
 def test_no_hay_correos_ni_telefonos_de_personas():

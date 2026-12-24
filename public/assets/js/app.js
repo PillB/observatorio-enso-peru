@@ -1149,6 +1149,22 @@ VIEWS.variantes = {
   },
 };
 
+// Tablero: un módulo aparte que se pide al abrirlo. Si no carga, lo dice en su propia vista y el resto del sitio sigue.
+VIEWS.tablero = {
+  title: 'Tablero',
+  render: () => html`<div class="page-head"><div class="eyebrow">Tablero</div><h1>El Niño en el Perú, tema por tema</h1>
+    <p>Agua, lluvias, ríos, vías, salud, conflictos y alimentos, con la fuente y la fecha de cada dato.</p></div>
+    <div id="tb-root" class="tb-root"><div class="skeleton" aria-hidden="true"></div></div>`,
+  async after() {
+    const root = $('#tb-root');
+    try {
+      await (await import('./tablero.js')).montar(root);
+    } catch (e) {
+      console.warn(e);
+      root.innerHTML = String(html`<div class="card"><p>No se pudo cargar el tablero. Las demás pestañas funcionan con normalidad; intente de nuevo en unos minutos.</p></div>`);
+    }
+  },
+};
 VIEWS.asistente = { title: 'Asistente', render: () => assistantView.render(), after: () => assistantView.after(S, load) };
 
 // ---------------------------------------------------------------------------

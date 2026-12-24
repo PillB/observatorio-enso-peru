@@ -36,7 +36,7 @@ expect = pw.expect
 JS = Path(__file__).parent / "js"
 # Todas las pestañas de la barra, y Mi zona con un lugar (Piura).
 TABS = ["", "boletin", "costero", "pacifico", "oceano", "mapa", "historia", "memoria", "zona?area=20", "noticias",
-        "datos", "metodologia", "asistente"]
+        "datos", "metodologia", "asistente", "tablero", "tablero?tema=agua"]
 # Sin analítica: las pruebas no suman visitas a nada.
 NO_TRACK = "try { localStorage.setItem('enso-medicion-no', '1'); } catch (e) {}"
 

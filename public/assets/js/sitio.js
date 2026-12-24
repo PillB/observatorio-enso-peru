@@ -1,7 +1,7 @@
 // Versión del sitio, selector de versiones y medición anónima del uso.
 //
 // Dos versiones de todo el sitio (experimento «sitio» de ab.js), con el mismo contenido:
-//   A  Clásica: las trece pestañas en una fila y cada sección desplegada.
+//   A  Clásica: las catorce pestañas en una fila y cada sección desplegada.
 //   B  Agrupada: cinco secciones con submenús, una barra con las pestañas de la sección actual, las secciones largas
 //      de consulta plegadas (con una vista previa y «Mostrar toda la sección») y las listas largas cortadas en 12
 //      entradas con «Ver N más». Nada se quita: todo sigue a un clic, y el tutorial abre lo que necesita mostrar.
@@ -23,13 +23,13 @@ import { ab, EXPERIMENTS, OPT_OUT_KEY, optedOut, canSend } from './ab.js';
 import { applyGuides } from './leer.js';
 
 // Pestañas (ruta, nombre, icono). La versión A las muestra todas en este orden.
-export const NAV = [['', 'Resumen', 'home'], ['boletin', 'Boletín', 'bell'], ['costero', 'El Niño Costero', 'wave'], ['pacifico', 'Pacífico', 'globe'], ['oceano', 'Océano y atmósfera', 'layers'], ['mapa', 'Mapa', 'map'], ['historia', 'Historia', 'clock'], ['memoria', 'Memoria de desastres', 'pin'], ['zona', 'Mi zona', 'pin'], ['noticias', 'Noticias', 'news'], ['datos', 'Datos', 'table'], ['metodologia', 'Metodología', 'book'], ['asistente', 'Asistente', 'chat']];
+export const NAV = [['', 'Resumen', 'home'], ['boletin', 'Boletín', 'bell'], ['tablero', 'Tablero', 'table'], ['costero', 'El Niño Costero', 'wave'], ['pacifico', 'Pacífico', 'globe'], ['oceano', 'Océano y atmósfera', 'layers'], ['mapa', 'Mapa', 'map'], ['historia', 'Historia', 'clock'], ['memoria', 'Memoria de desastres', 'pin'], ['zona', 'Mi zona', 'pin'], ['noticias', 'Noticias', 'news'], ['datos', 'Datos', 'table'], ['metodologia', 'Metodología', 'book'], ['asistente', 'Asistente', 'chat']];
 const NAME = Object.fromEntries(NAV.map(([r, l]) => [r, l]));
 const ICONS = Object.fromEntries(NAV.map(([r, , i]) => [r, i]));
 
-// Versión B: las mismas trece pestañas en cinco secciones, con una línea de qué hay en cada una.
+// Versión B: las mismas catorce pestañas en cinco secciones, con una línea de qué hay en cada una.
 export const GROUPS = [
-  { id: 'inicio', label: 'Inicio', icon: 'home', tabs: [['', 'El estado de hoy, de un vistazo'], ['boletin', 'Los cambios del día, en una hoja']] },
+  { id: 'inicio', label: 'Inicio', icon: 'home', tabs: [['', 'El estado de hoy, de un vistazo'], ['boletin', 'Los cambios del día, en una hoja'], ['tablero', 'Agua, vías, salud y precios, por tema']] },
   { id: 'nino', label: 'El Niño', icon: 'wave', tabs: [['costero', 'ICEN y comunicados del ENFEN'], ['pacifico', 'RONI, ONI y las regiones Niño'], ['oceano', 'Mar, vientos, termoclina y SOI'], ['historia', 'Eventos pasados, comparados']] },
   { id: 'lugares', label: 'Lugares', icon: 'pin', tabs: [['zona', 'Historia y avisos de un lugar'], ['noticias', 'Avisos oficiales y noticias'], ['memoria', 'Desastres desde 1970, en el mapa'], ['mapa', 'Temperatura del mar en el mapa']] },
   { id: 'datos', label: 'Datos', icon: 'table', tabs: [['datos', 'Series, gráficos y descargas'], ['metodologia', 'Fuentes, vigencia y método']] },

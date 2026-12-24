@@ -8,8 +8,8 @@ El formato es provisional (``tablero-externo/0-provisional``) porque el contrato
 en ``main``. Cuando esté, solo cambia ``indicador`` y ``documento``.
 
 Uso:
-    python -m tools.tablero_fen            # escribe el documento
-    python -m tools.tablero_fen --check    # 0 al día · 1 el documento no corresponde a las tablas
+    python -m tools.tablero_fen            # escribe el documento y la copia que lee la pestaña «Tablero»
+    python -m tools.tablero_fen --check    # 0 al día · 1 el documento o la copia no corresponden a las tablas
 """
 
 from __future__ import annotations
@@ -25,6 +25,8 @@ from typing import Callable, Iterable, Optional
 
 BASE = Path(__file__).resolve().parents[2] / "data" / "tablero" / "fen-2026-12-24"
 OUT = BASE / "externo-provisional.json"
+#: Copia que lee la pestaña «Tablero» del sitio (``public/assets/js/tablero.js``).
+PUBLICO = BASE.parents[2] / "public" / "assets" / "tablero" / BASE.name
 SCHEMA = "tablero-externo/0-provisional"
 #: Hora de Lima de la consulta del registro de Sunass: separa los cortes en curso de los que ya debían terminar.
 CONSULTA_SUNASS = "2026-12-24 10:34"
@@ -92,7 +94,8 @@ def _rios() -> dict:
             sobre.append((rango, f["estado_ana"]))
     rango, nivel = max(sobre, default=(None, "Normal"))
     return {"valor": len(sobre), "total": len(filas), "unidad": "estaciones sobre su umbral naranja o rojo",
-            "rango": rango, "nivelFuente": nivel, "rangoPorDepartamento": dict(sorted(peor.items()))}
+            "rango": rango, "nivelFuente": nivel, "rangoPorDepartamento": dict(sorted(peor.items())),
+            "motivoSinDato": "ninguna estación pasó su umbral naranja; por debajo, la ANA no publica un nivel de peligro."}
 
 
 def _poechos() -> dict:
@@ -113,7 +116,7 @@ def resumen_cortes(registro: Filas, situacion: Filas) -> dict:
     conexiones = sum(int(f["conexiones"]) for f in filas if f["conexiones"] and f["cifra_dudosa"] == "no")
     return {"valor": len(filas), "unidad": "cortes en curso según su horario anunciado", "metodo": "cálculo propio",
             "conexiones": conexiones, "porDepartamento": dict(sorted({**cuenta, **faltan}.items())),
-            "motivoSinDato": "Hay un corte reportado que el registro no muestra abierto: ver agua-cortes-reportados."}
+            "motivoSinDato": "hay un corte reportado que el registro no muestra abierto; ver «Localidades con corte de agua reportado»."}
 
 
 def _cortes() -> dict:
@@ -148,7 +151,8 @@ def _dengue_departamento() -> dict:
     filas = tabla("dengue_departamento")
     mayor = max(filas, key=lambda f: int(f["casos_12dic"] or 0))
     return {"valor": int(mayor["casos_12dic"]), "unidad": f"casos en {mayor['departamento']}, el departamento con más",
-            "porDepartamento": valores(filas, "casos_12dic")}
+            "porDepartamento": valores(filas, "casos_12dic"),
+            "motivoSinDato": "de 1 a 4 casos; la cifra se omite para no identificar a nadie."}
 
 
 def _conflictos() -> dict:
@@ -158,7 +162,7 @@ def _conflictos() -> dict:
         suma[dep] = (suma.get(dep) or 0) + int(activos) if activos else suma.get(dep)
     return {"valor": sum(n or 0 for n in suma.values()), "unidad": "conflictos activos en un solo departamento",
             "porDepartamento": dict(sorted(suma.items())),
-            "motivoSinDato": "El cuadro por departamento de la Defensoría no lo trae: no es cero."}
+            "motivoSinDato": "el cuadro por departamento de la Defensoría no lo trae; no es cero."}
 
 
 def _protestas() -> dict:
@@ -200,9 +204,9 @@ def indicador(ident: str, titulo: str, meta: dict, campos: dict) -> dict:
     """Un indicador completo. ``rango`` queda en ``None`` si la fuente no da un nivel de la escala común."""
     base = {"id": ident, "titulo": titulo, "valor": None, "unidad": "", "rango": None, "metodo": "oficial",
             "fuente": meta["fuente"], "url": meta["url"], "corte": meta["corte"], "consultado": meta["consultado"],
-            "motivo": None, "nota": meta["nota"], "tabla": f"tablas/{meta['id']}.csv", "anterior": None}
+            "maxDias": meta["maxDias"], "motivo": None, "nota": meta["nota"], "tabla": f"tablas/{meta['id']}.csv", "anterior": None}
     propios = dict(campos)
-    max_dias = propios.pop("maxDias", meta["maxDias"])
+    max_dias = propios.get("maxDias", meta["maxDias"])
     base["estado"] = estado(propios.get("corte", meta["corte"]), meta["consultado"], max_dias)
     base.update(propios)
     if base["estado"] == "atrasado" and not base["motivo"]:
@@ -233,16 +237,33 @@ def texto() -> str:
     return json.dumps(documento(), ensure_ascii=False, indent=1) + "\n"
 
 
+def copia() -> dict[Path, bytes]:
+    """Cada archivo de la copia del sitio con el contenido que debe tener."""
+    fuentes = [BASE / "tablas.json", *sorted((BASE / "tablas").glob("*.csv"))]
+    return {PUBLICO / "externo-provisional.json": texto().encode("utf-8"),
+            **{PUBLICO / p.relative_to(BASE): p.read_bytes() for p in fuentes}}
+
+
+def desactualizados() -> list[Path]:
+    """El documento y los archivos de la copia que faltan, sobran o no dicen lo mismo que las tablas."""
+    debe = {OUT: texto().encode("utf-8"), **copia()}
+    sobran = {p for p in PUBLICO.rglob("*") if p.is_file()} - set(debe)
+    return sorted({p for p, b in debe.items() if not p.exists() or p.read_bytes() != b} | sobran)
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="no escribe: comprueba que el documento está al día")
     args = ap.parse_args(argv)
     if not args.check:
-        OUT.write_text(texto(), encoding="utf-8")
+        (PUBLICO / "tablas").mkdir(parents=True, exist_ok=True)
+        for p, contenido in {OUT: texto().encode("utf-8"), **copia()}.items():
+            p.write_bytes(contenido)
         return 0
-    if OUT.exists() and OUT.read_text(encoding="utf-8") == texto():
+    mal = desactualizados()
+    if not mal:
         return 0
-    print(f"{OUT}: no corresponde a tablas/ y tablas.json. Corra «python -m tools.tablero_fen» y suba el cambio.",
+    print(f"{', '.join(map(str, mal))}: no corresponde a tablas/ y tablas.json. Corra «python -m tools.tablero_fen» y suba el cambio.",
           file=sys.stderr)
     return 1
 

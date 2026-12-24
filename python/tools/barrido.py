@@ -27,7 +27,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 
-RUTAS = ["", "boletin", "costero", "pacifico", "oceano", "mapa", "historia", "memoria", "zona", "noticias", "datos", "metodologia", "asistente"]
+RUTAS = ["", "boletin", "costero", "pacifico", "oceano", "mapa", "historia", "memoria", "zona", "noticias", "datos", "metodologia", "asistente", "tablero"]
 PANTALLAS = {"escritorio": {"viewport": {"width": 1366, "height": 900}}, "telefono": {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True}}
 #: Lo que nunca se toca: manda correo, inicia sesión, escribe o borra datos.
 PELIGRO = re.compile(r"suscrib|enviar|ingresar|salir|borrar|eliminar|guardar los cambios|publicar|darse de baja|probar", re.I)

@@ -36,7 +36,7 @@ pytestmark = pytest.mark.browser
 pw = pytest.importorskip("playwright.sync_api")
 
 ROUTES = ["", "costero", "pacifico", "oceano", "mapa", "historia", "memoria", "noticias", "datos", "metodologia",
-          "asistente", "boletin", "zona"]
+          "asistente", "boletin", "zona", "tablero", "tablero?tema=agua"]
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 WCAG = {"wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"}
 

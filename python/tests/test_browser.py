@@ -23,7 +23,7 @@ pytestmark = pytest.mark.browser
 pw = pytest.importorskip("playwright.sync_api")
 expect = pw.expect
 
-ROUTES = ["", "costero", "pacifico", "oceano", "mapa", "historia", "memoria", "noticias", "datos", "metodologia", "asistente", "boletin"]
+ROUTES = ["", "costero", "pacifico", "oceano", "mapa", "historia", "memoria", "noticias", "datos", "metodologia", "asistente", "boletin", "tablero"]
 VIEWPORTS = {"telefono-320": (320, 640), "telefono-390": (390, 844), "tableta": (820, 1180), "escritorio": (1366, 900)}
 
 
@@ -281,7 +281,7 @@ def test_tutorial_start_pause_resume_and_clear(site, page):
     go(page, base)
     page.get_by_role("button", name="Ayuda y tutorial").click()
     dlg = page.get_by_role("dialog", name="Ayuda y tutorial")
-    expect(dlg.locator(".tour-menu li")).to_have_count(15)
+    expect(dlg.locator(".tour-menu li")).to_have_count(16)
     dlg.get_by_role("button", name=re.compile("^Inicio rápido")).click()
     pop = page.locator(".tour-pop")
     expect(pop.get_by_text("paso 1 de")).to_be_visible()
@@ -1632,7 +1632,7 @@ def test_boletin_warns_when_the_edition_is_old(site, browser, bol):
 
 @pytest.mark.parametrize("route", ["asistente", "metodologia", "noticias", ""])
 def test_the_current_tab_is_visible_in_the_phone_tab_row(site, browser, route):
-    """En la versión A del teléfono la fila de 13 pestañas se desliza. Antes, en #/asistente la pestaña actual quedaba
+    """En la versión A del teléfono la fila de 14 pestañas se desliza. Antes, en #/asistente la pestaña actual quedaba
     a 1 320 px de un teléfono de 390 px: nada decía dónde se estaba. Ahora la fila se mueve hasta ella, sin mover la
     página, y el borde con pestañas ocultas se desvanece (clase more-left / more-right)."""
     base, _ = site

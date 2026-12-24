@@ -22,6 +22,17 @@ export const GUIDES = {
     colores: [['ok', 'Al día: es el último que publicó la fuente.'], ['watch', 'Atrasado: ya debió llegar uno más nuevo, o se leyó de una copia.'], ['alert', 'Vencido: es demasiado antiguo y no se muestra como dato actual.'], ['na', 'Sin dato: la fuente no lo dio en esta actualización.']],
     ojo: 'Un dato mensual no está «atrasado» por tener semanas: cada fuente tiene su propio calendario. Abra el recuadro para ver la fecha de cada dato.',
   },
+  // --- Tablero ----------------------------------------------------------------------------------------------------
+  'tb-ind-h': {
+    que: 'Un dato por tarjeta, con su fuente y su fecha. Son datos públicos reunidos a mano en un solo día.',
+    colores: [['ok', 'Vigente: todavía está dentro del plazo en que la fuente publica uno nuevo.'], ['watch', 'Atrasado: a la fecha de hoy, la fuente ya debió publicar uno más nuevo.'], ['na', 'Sin dato: no se pudo leer o no se recopiló; la tarjeta dice por qué.']],
+    ojo: 'Es una foto: el estado se calcula con la fecha de hoy, así que con el tiempo todos quedarán atrasados.',
+  },
+  'tb-mapa-h': {
+    que: 'Cuánto registra la fuente en cada departamento. Más oscuro es más alto; la lista de al lado da la cifra.',
+    valores: ['Rayado: hay un motivo para no dar la cifra, y se explica junto al mapa.', 'Gris: la fuente no menciona ese departamento.'],
+    ojo: 'Ni el gris ni el rayado quieren decir cero.',
+  },
   // --- Resumen ----------------------------------------------------------------------------------------------------
   '[data-tour-id="official-status"]': {
     que: 'Lo que declaran las dos autoridades: el ENFEN para la costa del Perú y NOAA para el Pacífico central. Son declaraciones oficiales, no cálculos del observatorio.',

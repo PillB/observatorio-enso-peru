@@ -583,7 +583,7 @@ nuevo `data-as-of`) y en `n8n/test/boletin.test.mjs`.
 
 | Paso | Qué hace la persona | Qué se comprueba en todas las pestañas | Hallazgo |
 |---|---|---|---|
-| Primera visita | Abre el sitio sin nada guardado y recorre las 13 pestañas | La misma publicación al pie; el mismo estado del ENFEN en Resumen, El Niño Costero y Boletín; el mismo ICEN en Resumen, El Niño Costero y Mi zona; sin errores en la consola | E22 |
+| Primera visita | Abre el sitio sin nada guardado y recorre las 14 pestañas | La misma publicación al pie; el mismo estado del ENFEN en Resumen, El Niño Costero y Boletín; el mismo ICEN en Resumen, El Niño Costero y Mi zona; sin errores en la consola | E22 |
 | Configuración | Tema oscuro, versión B del sitio, su lugar en Mi zona | El tema y la versión siguen en cada pestaña y al volver otro día | — |
 | Suscripción | Formulario → correo → «Confirmar» → preferencias (semanal) → baja | La clave sale de la dirección; al recargar no vuelve a pedir nada; la lista que lee n8n refleja cada paso | E23 |
 | Uso diario | Vuelve al día siguiente (+30 h) | Sin franja de antigüedad; su lugar a un clic | E24 |

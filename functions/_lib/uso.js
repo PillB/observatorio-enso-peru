@@ -26,7 +26,7 @@ import { currentSession } from './geo-console.js';
 import { EXPERIMENTS } from './ab.js';
 
 export const SITES = ['A', 'B'];
-export const ROUTES = ['resumen', 'boletin', 'costero', 'pacifico', 'oceano', 'mapa', 'historia', 'memoria', 'zona', 'noticias', 'datos', 'metodologia', 'asistente', 'variantes'];
+export const ROUTES = ['resumen', 'boletin', 'costero', 'pacifico', 'oceano', 'mapa', 'historia', 'memoria', 'zona', 'noticias', 'datos', 'metodologia', 'asistente', 'tablero', 'variantes'];
 export const VISITS = ['1', '2', '3-5', '6-10', '11+'];
 export const GAPS = ['hoy', '1-7', '8-30', '31+'];
 export const DIMS = ['sesion', 'visita', 'vuelta', 'vista', 'seg', 'abrir', 'cambio'];
