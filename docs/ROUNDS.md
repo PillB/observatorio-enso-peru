@@ -7,7 +7,7 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 
 Encargo del propietario: roles de revisión, puertas y pruebas que los sostengan. El resultado está en
 [REVIEW_ROLES.md](process/REVIEW_ROLES.md), sus fuentes en [RESEARCH.md](RESEARCH.md) y lo que se pierde en
-[TRADEOFFS.md](TRADEOFFS.md) (T1 a T13).
+[TRADEOFFS.md](TRADEOFFS.md) (T1 a T14).
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -68,8 +68,8 @@ juego de calibración será otro y no se describirá en el repositorio. Las sali
 
 **Sesiones por cambio.** Se pasó la tabla de la sección 5 por los 15 últimos cambios fusionados: el primer borrador
 habría pedido 421 corridas (mediana 30); una sesión por rol, 105 (mediana 8, máximo 12); la versión actual, con pares, 86
-(mediana 5, máximo 9); y la de tres especialistas, 62 (mediana 4, máximo 6). No cuenta las relecturas tras un veto ni las
-tres corridas de G1 cuando cambia un flujo de datos.
+(mediana 5, máximo 9); y la de tres especialistas, 62 (mediana 4, máximo 6). No cuenta las relecturas tras un veto, las que
+comprueban un arreglo, ni las tres corridas de G1 cuando cambia un flujo de datos.
 
 **Mutaciones.** Cada una se hizo sobre el archivo real, se corrió la prueba y se restauró desde una copia; el SHA-256 del
 documento quedó igual después de cada una.
@@ -101,6 +101,9 @@ dice «not shown» en modelo y ajustes. El analizador leyó todas las respuestas
 | 2 | `45aafeb118d1` | SEC en G1+G3b (V+D) | 1.3 | APPROVE, 5 fuera de alcance |
 | 3 | `9a673a296d17` | QRE en G1+G3b+G6 (A+V+D) | 1.4 | APPROVE WITH CHANGES, 8 hallazgos; los 3 de su alcance, leves |
 | 4 | `1da748394a8e` | ARC en G1 (D) | 1.4 | APPROVE WITH CHANGES, 8 hallazgos |
+| 5 | `7583b7523dc8` | ARC en G1 (D) | 1.4 | APPROVE WITH CHANGES, 6 hallazgos |
+| 5 | `7583b7523dc8` | QRE en G1+G3b+G6 (A+V+D) | 1.4 | APPROVE WITH CHANGES, 5 hallazgos |
+| 5 | `7583b7523dc8` | SEC en G1+G3b (V+D) | 1.4 | APPROVE, 4 fuera de alcance |
 
 El veto era cierto y se arregló, sin pasar por quien lo verifica: un rol que decide podía solo opinar y contar como
 revisión, y una opción mal escrita en el comando perdía un veto en silencio. Las respuestas de QRE de las pasadas 1 y 3
@@ -110,6 +113,14 @@ La cuarta pasada halló un defecto de fondo en una regla escrita para terminar l
 arreglos, también los de materias donde no puede frenar nada, y la gravedad que ponía el revisor decidía si hacía falta
 otra sesión. Tras tres intentos de corregir esa regla se cambió de ruta, como pide `AGENT.md`: cada arreglo lo comprueba
 el rol que lo pidió, leyendo solo su hallazgo y el parche. Lo que estaba mal era suponer que la podía cerrar el autor.
+
+La quinta confirmó los arreglos de QRE y dejó dos por hacer: la ficha de quien comprueba un arreglo tiene que comparar
+con `main`, y faltaban casos en el borde del analizador. También mostró la causa de una falta que se había corregido a
+mano: el tablero entró sin que nadie de dominio lo mirara y nada falló. Ahora falla
+`test_doc_every_code_file_calls_someone_besides_quality`.
+
+El texto 1.4 de la tercera pasada no traía «not for a pull request from outside the team»; desde la 1.5, una prueba
+compara el texto con su número.
 
 **Queda pendiente:**
 

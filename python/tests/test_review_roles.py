@@ -7,6 +7,7 @@ También se revisan los equipos rojos de decisiones (``docs/process/``) y que ca
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from functools import cache
 
@@ -24,6 +25,7 @@ LEVELS = set("DVASCP-")
 AUTHOR = "DEV"
 STANDING = {"OWN", "ARC", AUTHOR}  # los tres que existen siempre: no son especialistas
 CORE_GATES = {"G0", "G0b", "G1", "G1b", "G3a", "G3b", "G5b", "G6", "G7", "G8", "G9", "G10"}
+PROMPT = ("1.5", "cc4d6937f6b1")  # versión y huella del texto de la sección 8, sin contar espacios
 ROLE_GATES = {"ADV": "G2", "UXA": "G4", "DSV": "G5"}  # la puerta que existe si existe el rol
 
 
@@ -262,6 +264,9 @@ def test_doc_matrix_and_roles():
     ("python/enso/registry.py", {"DOM", "DSV"}),
     ("python/enso/fetch.py", {"SEC", "DOM"}),
     ("python/enso/reports.py", {"SEC", "PRL"}),
+    ("python/tools/tablero_cuentas.py", {"SEC", "PRL"}),
+    ("public/tablero/index.html", {"SEC", "PRL", "UXA"}),
+    ("scripts/revision-ia/instrucciones.md", {"SEC", "ADV", "PRL"}),
     ("python/enso/tablero/ext_senamhi.py", {"DOM", "DSV"}),
     ("public/assets/js/tablero/reglas.js", {"DOM", "UXA"}),
     ("docs/tablero/contrato/interno.schema.json", {"SEC", "PRL"}),
@@ -281,6 +286,18 @@ def test_doc_critical_files_call_the_roles_that_can_stop_them(path, needed):
     """Escrito a mano: borrar la fila de uno de estos archivos en la sección 5 no pasa sin que falle algo."""
     assert (REPO / path).is_file(), path
     assert needed <= roles_for(DOC, path), (path, roles_for(DOC, path))
+
+
+CODE = ["python/enso/**/*.py", "python/tools/**/*.py", "functions/**/*.js", "public/**/*.js", "public/**/*.html", "public/**/*.css",
+        "n8n/**/*.*js", "scripts/**/*.*", "collector/**/*", ".github/**/*.*"]
+
+
+def test_doc_every_code_file_calls_someone_besides_quality():
+    """El tablero entró con sus lectores sin nadie de dominio ni de datos, y nada falló. Una carpeta nueva falla aquí."""
+    files = sorted({f for g in CODE for f in _files(g) if (REPO / f).is_file() and not re.search(r"node_modules|__pycache__|__init__\.py$", f)})
+    assert len(files) > 250, files
+    alone = [f for f in files if roles_for(DOC, f) <= {"QRE"}]
+    assert alone == [], f"sin rol en la sección 5 de docs/process/REVIEW_ROLES.md: agréguelos a la fila que les toque. {alone}"
 
 
 def test_only_the_process_documents_are_left_out_of_the_publication():
@@ -318,6 +335,15 @@ def test_doc_reviewer_prompt_carries_one_version():
     stated = re.findall(r"\*\*Prompt version:\*\* (\d+\.\d+)", text)
     copied = [re.findall(p, text, re.M) for p in (r"^- prompt version: (\S+)$", r"^prompt-version: (\S+)$", r"--prompt-version (\S+)")]
     assert len(stated) == 1 and copied == [stated] * 3, (stated, copied)
+
+
+def test_doc_reviewer_prompt_does_not_change_without_a_new_version():
+    """Ya pasó: cambió una línea y dos pasadas quedaron registradas con el mismo número. Si cambia el texto, suba los dos."""
+    text = section(DOC, "Reusable reviewer prompt")
+    prompt = re.search(r"^````text\n(.+?)^````$", text, re.M | re.S)[1]
+    version = re.search(r"\*\*Prompt version:\*\* (\d+\.\d+)", text)[1]
+    words = " ".join(prompt.replace(version, "").split())
+    assert (version, hashlib.sha256(words.encode()).hexdigest()[:12]) == PROMPT
 
 
 # ------------------------------------------------------------------------------------- equipo rojo de cada decisión

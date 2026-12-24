@@ -53,8 +53,11 @@ function problems(f, findings) {
   return findingProblems(f, findings);
 }
 
-/** Líneas que son una marca del bloque aunque traigan espacios o negritas: «**REVIEW-RESULT v1**» también es una. */
-const marks = (text) => text.split('\n').filter((l) => /^(ENDREVIEWRESULT|REVIEWRESULTv1)$/i.test(l.replace(/[^a-z0-9]/gi, ''))).length;
+/** Líneas que son una marca del bloque aunque estén mal escritas: «**REVIEW-RESULT v1**», «REVIEW-RESULT», «End-Review-Result
+ *  v1». Un título «Review result», sin versión ni mayúsculas, no lo es. */
+const MARK = [/^(END)?REVIEWRESULT(V?\d+)?$/, /^(REVIEWRESULTV1|ENDREVIEWRESULT(V?\d+)?)$/i];
+const marks = (text) => text.split('\n').map((l) => l.replace(/[^a-z0-9]/gi, ''))
+  .filter((l) => MARK.some((m) => m.test(l.replace(/v(\d+)$/, 'V$1')))).length;
 
 /** El resultado de una corrida: {ok: true, …campos, findings: [líneas]} o {ok: false, reason}. */
 export function parseVerdict(text) {

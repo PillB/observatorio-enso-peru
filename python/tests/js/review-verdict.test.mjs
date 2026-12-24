@@ -39,6 +39,11 @@ const MALFORMED = [
   [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', '**REVIEW-RESULT v1**'), /looks like a result block/],
   [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 '), /looks like a result block/],
   [VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 ') + '\n' + block('APPROVE'), /looks like a result block/],
+  // Una sola marca de más, la versión que falta o sobra, y mayúsculas mezcladas.
+  ['REVIEW-RESULT\n' + block('APPROVE'), /looks like a result block/],
+  ['**END-REVIEW-RESULT v1**\n' + block('APPROVE'), /looks like a result block/],
+  ['Review-Result v1\nverdict: VETO\nEnd-Review-Result\n' + block('APPROVE'), /looks like a result block/],
+  ['REVIEW-RESULT 1\nverdict: VETO\n```\n' + block('APPROVE'), /looks like a result block/],
   [VETO.replace('findings: 1', 'verdict: APPROVE\nfindings: 1'), /repeated key "verdict"/],
   [block('LGTM'), /unknown verdict/],
   [block('VETO', '', [F]), /VETO needs a scope/],
