@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Carga del tablero</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/app.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="tablero.css">
+  <script type="module" src="consola.js"></script>
+  <script type="module" src="tablero.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../" title="Volver al sitio público"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="brand-name">Carga del tablero</span><span class="brand-tag">Observatorio ENSO Perú · datos internos por área</span></span></a>
+      <div class="header-actions" id="t-sesion" hidden>
+        <nav class="gc-nav" aria-label="Consolas"><a href="./">Lugares</a><a href="documentos.html">Documentos</a><a href="analitica.html">Analítica</a><a href="tablero.html" aria-current="page">Tablero</a></nav>
+        <span class="muted small" id="t-quien"></span>
+        <button type="button" class="btn" id="t-salir">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="gc-main">
+    <p id="t-demo" class="tc-demo" hidden><strong>Modo demostración.</strong> Solo datos inventados: no escriba nada real.</p>
+    <p id="t-estado" class="gc-status" role="status" aria-live="polite"></p>
+
+    <section id="t-ingreso" class="gc-card gc-login" hidden>
+      <h1>Ingresar</h1>
+      <p class="muted" id="t-motivo">Una cuenta propia del tablero, distinta de la de lugares. Cada cambio queda con su usuario y la hora.</p>
+      <form id="t-ingreso-form" autocomplete="on" novalidate>
+        <label for="t-usuario">Usuario</label>
+        <input id="t-usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40">
+        <label for="t-clave">Contraseña</label>
+        <input id="t-clave" name="password" type="password" autocomplete="current-password" required maxlength="200">
+        <p id="t-ingreso-error" class="gc-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary">Ingresar</button>
+      </form>
+      <p class="muted small gc-back"><a href="../">Volver al sitio público</a>, que no necesita usuario.</p>
+    </section>
+
+    <div id="t-app" hidden>
+      <nav id="t-tipos" class="gc-tabs" aria-label="Qué va a cargar"></nav>
+      <div id="t-vista"></div>
+    </div>
+  </main>
+  <dialog id="t-dialogo" class="tc-dialogo" aria-labelledby="t-dialogo-titulo"></dialog>
+  <noscript><p>La consola necesita JavaScript.</p></noscript>
+</body>
+</html>

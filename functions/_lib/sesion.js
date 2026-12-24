@@ -1,0 +1,237 @@
+// Sesión de las consolas de administración: cuentas en un secreto, contraseñas PBKDF2, cookie, bloqueo por intentos y
+// auditoría. La usan la consola de lugares (geo-console.js) y la del tablero (tablero.js), cada una con su base, su
+// cookie y su secreto: una sesión de una consola no sirve en la otra.
+//
+// No importa nada de otras carpetas a propósito: el tablero se muda a otro proyecto copiando sus archivos y este.
+
+// El plan gratuito de Workers da 10 ms de CPU por solicitud; en workerd PBKDF2-SHA256 toma ~4 ms con 5 000
+// iteraciones y ~49 ms con 100 000. Las contraseñas son aleatorias de 16 caracteres (~93 bits): con 5 000
+// iteraciones una RTX 4090 prueba ~1,8 millones por segundo y tardaría ~10^14 años en adivinar una. Se aceptan
+// hashes de hasta 8 000 iteraciones para no pasar nunca de los 10 ms (ver docs/georreferenciacion.md).
+export const ITERATIONS = 5000;
+const MAX_ITERATIONS = 8000;
+export const SESSION_HOURS = 12;
+const LOGIN_WINDOW_S = 15 * 60;
+const LOGIN_MAX_USER = 8; // fallos por usuario en la ventana
+const LOGIN_MAX_IP = 30; // fallos por IP en la ventana
+const ATTEMPTS_KEEP_S = 24 * 3600; // contadores viejos que se borran al ingresar
+
+const SECURITY_HEADERS = {
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+  'X-Robots-Tag': 'noindex, nofollow',
+};
+
+const enc = new TextEncoder();
+
+export function json(body, status = 200, extra = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...SECURITY_HEADERS, ...extra },
+  });
+}
+
+export const fail = (status, error, extra) => json({ error }, status, extra);
+export const nowIso = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+export const epoch = () => Math.floor(Date.now() / 1000);
+export const noTable = (e) => /no such table/i.test(String(e && e.message));
+export const clientIp = (request) => request.headers.get('CF-Connecting-IP') || '';
+
+// --- Criptografía --------------------------------------------------------------------
+
+const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const b64url = (bytes) => b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+/** sha256 en hexadecimal de un texto (en UTF-8) o de unos bytes. */
+export async function sha256(data) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', typeof data === 'string' ? enc.encode(data) : data));
+  return [...d].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function pbkdf2(password, salt, iterations) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256);
+  return new Uint8Array(bits);
+}
+
+function sameBytes(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+/** Compara dos secretos en tiempo constante: se comparan sus sha256, así tampoco se filtra el largo. */
+export async function sameSecret(a, b) {
+  const [x, y] = await Promise.all([sha256(String(a)), sha256(String(b))]);
+  return sameBytes(enc.encode(x), enc.encode(y));
+}
+
+/** «pbkdf2-sha256$5000$<sal base64>$<hash base64>», como lo escribe python/tools/geo_users.py. */
+export async function hashPassword(password, salt = crypto.getRandomValues(new Uint8Array(16)), iterations = ITERATIONS) {
+  return `pbkdf2-sha256$${iterations}$${b64(salt)}$${b64(await pbkdf2(password, salt, iterations))}`;
+}
+
+export async function verifyPassword(password, stored) {
+  const parts = String(stored || '').split('$');
+  if (parts.length !== 4 || parts[0] !== 'pbkdf2-sha256') return false;
+  const iterations = Number(parts[1]);
+  if (!Number.isInteger(iterations) || iterations < 1000 || iterations > MAX_ITERATIONS) return false;
+  try {
+    return sameBytes(await pbkdf2(password, unb64(parts[2]), iterations), unb64(parts[3]));
+  } catch {
+    return false;
+  }
+}
+
+// Hash de relleno: un usuario inexistente tarda lo mismo que una contraseña equivocada.
+const DUMMY = 'pbkdf2-sha256$5000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+
+/** Lee un secreto con cuentas, {"usuario": {"hash": "…", …}} o {"usuario": "hash"}; `rol(v)` da lo propio de cada consola. */
+export function readUsers(secret, rol) {
+  let raw;
+  try {
+    raw = JSON.parse(secret || '{}');
+  } catch {
+    return {};
+  }
+  const out = {};
+  for (const [name, v] of Object.entries(raw || {})) {
+    const hash = typeof v === 'string' ? v : v?.hash;
+    if (/^[a-z0-9._-]{3,32}$/.test(name) && hash) out[name] = { hash, ...rol(v) };
+  }
+  return out;
+}
+
+// --- Solicitudes ---------------------------------------------------------------------
+
+/** Escrituras solo desde la propia consola: mismo origen y cuerpo JSON (protección contra CSRF). */
+export function checkWrite(request, url) {
+  const origin = request.headers.get('Origin');
+  const site = request.headers.get('Sec-Fetch-Site');
+  if (origin ? origin !== url.origin : site !== 'same-origin') return fail(403, 'Origen no permitido.');
+  if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) {
+    return fail(415, 'Se espera JSON.');
+  }
+  return null;
+}
+
+/** El cuerpo como objeto JSON. Lanza {status: 413 | 400} sin repetir nada de lo recibido. */
+export async function readJson(request, maxBytes) {
+  if (Number(request.headers.get('Content-Length') || 0) > maxBytes) throw Object.assign(new Error('grande'), { status: 413 });
+  const text = await request.text();
+  if (text.length > maxBytes) throw Object.assign(new Error('grande'), { status: 413 });
+  try {
+    const body = JSON.parse(text || '{}');
+    if (body && typeof body === 'object' && !Array.isArray(body)) return body;
+  } catch { /* abajo */ }
+  throw Object.assign(new Error('json'), { status: 400 });
+}
+
+const live = (row, windowS, now) => (row && now - row.window_start < windowS ? row.count : 0);
+const isLocal = (url) => url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+
+/**
+ * Una consola con sesión propia.
+ *   db(env)      base D1      cookie   nombre de la cookie      users(env)  {usuario: {hash, …}}
+ *   tables       {sessions, attempts, audit}, con las columnas de la consola de lugares
+ *   sessionRole(user) lo que se anota en la fila de la sesión     profile(name, user, env) lo que responde el ingreso
+ */
+export function createConsole({ db, cookie, users, tables, sessionRole, profile }) {
+  const { sessions, attempts, audit } = tables;
+  const cookieRe = new RegExp(`(?:^|;\\s*)${cookie}=([A-Za-z0-9_-]{20,100})`);
+
+  function auditStmt(base, username, event, ip, itemId = null, detail = null) {
+    return base.prepare(`INSERT INTO ${audit} (at, username, event, item_id, detail, ip) VALUES (?, ?, ?, ?, ?, ?)`)
+      .bind(nowIso(), username, event, itemId, detail === null ? null : JSON.stringify(detail).slice(0, 4000), ip);
+  }
+
+  /** Suma `by` al contador `key` (ventana fija de `windowS` segundos que se reinicia al vencer). */
+  function bumpStmt(base, key, windowS, now = epoch(), by = 1) {
+    return base.prepare(`INSERT INTO ${attempts} (key, count, window_start) VALUES (?, ?, ?)
+      ON CONFLICT (key) DO UPDATE SET
+        count = CASE WHEN ? - window_start >= ? THEN excluded.count ELSE count + excluded.count END,
+        window_start = CASE WHEN ? - window_start >= ? THEN ? ELSE window_start END`)
+      .bind(key, by, now, now, windowS, now, windowS, now);
+  }
+
+  async function currentSession(request, env) {
+    const m = (request.headers.get('Cookie') || '').match(cookieRe);
+    if (!m) return null;
+    const tokenHash = await sha256(m[1]);
+    const row = await db(env).prepare(`SELECT username, expires_at FROM ${sessions} WHERE token_hash = ?`).bind(tokenHash).first();
+    if (!row || row.expires_at <= nowIso()) return null;
+    const u = users(env)[row.username];
+    if (!u) return null; // usuario dado de baja: la sesión deja de valer
+    const { hash, ...rest } = u;
+    return { username: row.username, ...rest, tokenHash, expiresAt: row.expires_at };
+  }
+
+  async function readFails(base, ipKey, userKey, now) {
+    const { results } = await base.prepare(`SELECT key, count, window_start FROM ${attempts} WHERE key IN (?, ?)`).bind(ipKey, userKey).all();
+    const of = (k) => live(results.find((r) => r.key === k), LOGIN_WINDOW_S, now);
+    return { ip: of(ipKey), user: of(userKey) };
+  }
+
+  async function rejectLogin(base, t) {
+    const blocked = t.fails.ip + 1 >= LOGIN_MAX_IP || (t.known && t.fails.user + 1 >= LOGIN_MAX_USER);
+    // Solo se cuentan fallos por usuario de cuentas que existen: inventar nombres no llena la tabla.
+    await base.batch([
+      bumpStmt(base, t.ipKey, LOGIN_WINDOW_S, t.now),
+      ...(t.known ? [bumpStmt(base, t.userKey, LOGIN_WINDOW_S, t.now)] : []),
+      auditStmt(base, t.username || null, blocked ? 'login-bloqueado' : 'login-fallido', t.ip),
+    ]);
+    return fail(401, 'Usuario o contraseña incorrectos.');
+  }
+
+  async function openSession(env, url, t, u) {
+    const base = db(env);
+    const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
+    const expires = new Date(Date.now() + SESSION_HOURS * 3600 * 1000);
+    await base.batch([
+      base.prepare(`DELETE FROM ${sessions} WHERE expires_at <= ?`).bind(nowIso()),
+      base.prepare(`DELETE FROM ${attempts} WHERE key = ? OR window_start < ?`).bind(t.userKey, t.now - ATTEMPTS_KEEP_S),
+      base.prepare(`INSERT INTO ${sessions} (token_hash, username, role, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`)
+        .bind(await sha256(token), t.username, sessionRole(u), nowIso(), expires.toISOString().replace(/\.\d{3}Z$/, 'Z')),
+      auditStmt(base, t.username, 'login', t.ip),
+    ]);
+    const secure = url.protocol === 'https:' || isLocal(url);
+    return json({ ...profile(t.username, u, env), expiresAt: expires.toISOString() }, 200, {
+      'Set-Cookie': `${cookie}=${token}; Path=/; HttpOnly; ${secure ? 'Secure; ' : ''}SameSite=Strict; Max-Age=${SESSION_HOURS * 3600}`,
+    });
+  }
+
+  // Ingreso: una lectura (los dos contadores) y una escritura en lote. Un intento bloqueado no escribe nada, para
+  // que una avalancha de intentos no gaste las 100 000 escrituras diarias del plan gratuito; el bloqueo queda en
+  // el registro una vez, con el fallo que lo provoca.
+  async function login(env, url, body, ip) {
+    const username = String(body.username || '').trim().toLowerCase().slice(0, 40);
+    const t = { username, ip, ipKey: `ip:${ip}`, userKey: `user:${username}`, now: epoch() };
+    t.fails = await readFails(db(env), t.ipKey, t.userKey, t.now);
+    if (t.fails.ip >= LOGIN_MAX_IP || t.fails.user >= LOGIN_MAX_USER) {
+      return fail(429, 'Demasiados intentos. Espere 15 minutos.', { 'Retry-After': String(LOGIN_WINDOW_S) });
+    }
+    const all = users(env);
+    const u = Object.hasOwn(all, username) ? all[username] : null;
+    t.known = Boolean(u);
+    const ok = await verifyPassword(String(body.password || '').slice(0, 200), u ? u.hash : DUMMY);
+    return u && ok ? openSession(env, url, t, u) : rejectLogin(db(env), t);
+  }
+
+  async function logout(env, session, ip) {
+    if (session) {
+      const base = db(env);
+      await base.batch([
+        base.prepare(`DELETE FROM ${sessions} WHERE token_hash = ?`).bind(session.tokenHash),
+        auditStmt(base, session.username, 'logout', ip),
+      ]);
+    }
+    return json({ ok: true }, 200, { 'Set-Cookie': `${cookie}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
+  }
+
+  return { auditStmt, bumpStmt, currentSession, login, logout };
+}

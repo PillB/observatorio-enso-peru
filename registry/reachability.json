@@ -6559,30 +6559,16 @@
     }
    }
   },
-  "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active": {
+  "https://servicios.senamhi.gob.pe/api/risks/weather-warnings": {
    "actions": {
     "github-actions": {
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25025,
+     "ms": 25166,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:05+00:00",
-     "vantage": "github-actions"
-    }
-   }
-  },
-  "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/issued": {
-   "actions": {
-    "github-actions": {
-     "class": "timeout",
-     "http": null,
-     "bytes": 0,
-     "ms": 25026,
-     "detail": "ConnectTimeout: timed out",
-     "robots": "allowed",
-     "at": "2026-12-24T15:54:31+00:00",
+     "at": "2026-12-24T19:53:51+00:00",
      "vantage": "github-actions"
     }
    }

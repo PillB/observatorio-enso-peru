@@ -1,0 +1,190 @@
+{
+ "schema": "tablero-prospectiva/1",
+ "demo": true,
+ "generadoEn": "2027-01-04T12:06:00Z",
+ "corridas": [
+  {
+   "fuente": "ecmwf-ens",
+   "modelo": "ECMWF IFS ENS, 0,25°",
+   "corrida": "2027-01-04T00:00:00Z",
+   "licencia": "CC-BY-4.0",
+   "estado": "ok",
+   "detalle": null
+  },
+  {
+   "fuente": "senamhi-sonics",
+   "modelo": "SENAMHI SONICS",
+   "corrida": "2027-01-03T12:00:00Z",
+   "licencia": "ver catálogo",
+   "estado": "ok",
+   "detalle": null
+  }
+ ],
+ "pronosticos": [
+  {
+   "id": "lluvia:20:2027-01-05",
+   "peligro": "lluvia",
+   "ambito": {
+    "nivel": "departamento",
+    "codigo": "20",
+    "nombre": "Piura"
+   },
+   "dia": "2027-01-05",
+   "horizonte": 1,
+   "tramo": "1-3",
+   "clase": "modelo_externo",
+   "fuente": "ecmwf-ens",
+   "nivel": null,
+   "probabilidades": [
+    {
+     "evento": "lluvia24h>20mm",
+     "p": 0.62,
+     "pVecindad": 0.7
+    },
+    {
+     "evento": "lluvia24h>50mm",
+     "p": 0.18,
+     "pVecindad": null
+    }
+   ],
+   "calibrado": false,
+   "lectura": "Más probable que no que llueva más de 20 mm"
+  },
+  {
+   "id": "lluvia:20:2027-01-06",
+   "peligro": "lluvia",
+   "ambito": {
+    "nivel": "departamento",
+    "codigo": "20",
+    "nombre": "Piura"
+   },
+   "dia": "2027-01-06",
+   "horizonte": 2,
+   "tramo": "1-3",
+   "clase": "modelo_externo",
+   "fuente": "ecmwf-ens",
+   "nivel": null,
+   "probabilidades": [
+    {
+     "evento": "lluvia24h>20mm",
+     "p": 0.74,
+     "pVecindad": 0.78
+    },
+    {
+     "evento": "lluvia24h>50mm",
+     "p": 0.27,
+     "pVecindad": null
+    }
+   ],
+   "calibrado": false,
+   "lectura": "Posible lluvia extrema"
+  },
+  {
+   "id": "lluvia:20:2027-01-09",
+   "peligro": "lluvia",
+   "ambito": {
+    "nivel": "departamento",
+    "codigo": "20",
+    "nombre": "Piura"
+   },
+   "dia": "2027-01-09",
+   "horizonte": 5,
+   "tramo": "4-7",
+   "clase": "modelo_externo",
+   "fuente": "ecmwf-ens",
+   "nivel": null,
+   "probabilidades": [
+    {
+     "evento": "lluvia24h>20mm",
+     "p": 0.3,
+     "pVecindad": 0.45
+    },
+    {
+     "evento": "lluvia24h>50mm",
+     "p": 0.06,
+     "pVecindad": null
+    }
+   ],
+   "calibrado": false,
+   "lectura": "Posible"
+  },
+  {
+   "id": "lluvia:20:2027-01-14",
+   "peligro": "lluvia",
+   "ambito": {
+    "nivel": "departamento",
+    "codigo": "20",
+    "nombre": "Piura"
+   },
+   "dia": "2027-01-14",
+   "horizonte": 10,
+   "tramo": "8-14",
+   "clase": "modelo_externo",
+   "fuente": "ecmwf-ens",
+   "nivel": null,
+   "probabilidades": [
+    {
+     "evento": "lluvia24h>20mm",
+     "p": 0.38,
+     "pVecindad": 0.5
+    },
+    {
+     "evento": "lluvia24h>50mm",
+     "p": 0.06,
+     "pVecindad": null
+    }
+   ],
+   "calibrado": false,
+   "lectura": "Tendencia, no día exacto"
+  },
+  {
+   "id": "rio:20:2027-01-06",
+   "peligro": "inundacion_fluvial",
+   "ambito": {
+    "nivel": "departamento",
+    "codigo": "20",
+    "nombre": "Piura"
+   },
+   "dia": "2027-01-06",
+   "horizonte": 2,
+   "tramo": "1-3",
+   "clase": "modelo_oficial",
+   "fuente": "senamhi-sonics",
+   "nivel": {
+    "rango": 3,
+    "texto": "Nivel 3 (rojo)",
+    "escala": "SENAMHI SONICS (1 a 3)",
+    "original": 3
+   },
+   "probabilidades": [],
+   "calibrado": false,
+   "lectura": "Ríos sobre el umbral más alto del modelo"
+  }
+ ],
+ "expuestos": [
+  {
+   "ambito": {
+    "nivel": "departamento",
+    "codigo": "20",
+    "nombre": "Piura"
+   },
+   "dia": "2027-01-06",
+   "que": "establecimientos_salud",
+   "cantidad": 10,
+   "total": 440,
+   "nivelMinimo": 3,
+   "fuente": "senamhi-sonics"
+  }
+ ],
+ "verificacion": [
+  {
+   "evento": "lluvia24h>20mm",
+   "tramo": "1-3",
+   "casos": 0,
+   "brier": null,
+   "brierClimatologia": null,
+   "desde": "2026-12-28",
+   "hasta": "2027-01-04"
+  }
+ ]
+}
