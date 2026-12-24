@@ -49,7 +49,7 @@ def test_la_vista_unica_entra_completa_sin_desplazarse(request, sitio, letra, an
             page.locator("#fen-v-dibujo path").first.wait_for()
             assert page.locator(".fen-panel:visible").count() == 10
             capas = page.locator("#fen-v-capa option").evaluate_all("os => os.map((o) => o.value)")
-            assert len(capas) == 31
+            assert len(capas) == 32  # 31 indicadores y el conteo de alertas
             for dep, capa in product(("", "20", "16"), capas):
                 page.locator("#fen-v-dep").select_option(dep)
                 page.locator("#fen-v-capa").select_option(capa)
@@ -66,6 +66,7 @@ def test_una_fila_pinta_el_mapa_y_un_departamento_cambia_todas_las_filas(abre): 
     page, _, fallas = abre("#/publico/fen", ids=None)
     cifra = lambda ident: page.locator(f'[data-ind="{ident}"] b')  # noqa: E731
     expect(cifra("agua-cortes")).to_have_text("15")
+    expect(page.locator('.fen-panel[data-dim="agua"] .fen-peor')).to_have_text("más en Lima: 10; sin dato en Arequipa y Piura")
     expect(cifra("damnificados")).to_have_text("sin dato")
     page.locator('[data-capa="vias-interrumpidas"]').press("Enter")
     expect(page.locator('[data-capa="vias-interrumpidas"]')).to_be_focused()  # el teclado sigue donde estaba
@@ -94,9 +95,9 @@ def test_la_vista_dice_lo_que_no_cuadra_y_cuanto_esta_al_dia(abre):  # noqa: F81
     page, _, _ = abre("#/publico/fen", ids=None)
     page.clock.set_fixed_time("2026-12-24T18:00:00-05:00")
     page.reload()
-    expect(page.locator(".fen-v-no li")).to_have_count(4)
+    expect(page.locator(".fen-v-no li")).to_have_count(5)
     expect(page.locator(".tb-publica .notice")).to_contain_text("foto del 24 de diciembre de 2026")
-    expect(page.locator(".fen-v-cab p")).to_contain_text("33 de 38 cifras al día")  # 4 atrasadas y 2 sin dato
+    expect(page.locator(".fen-v-cab p")).to_contain_text("34 de 38 cifras al día")
     expect(page.locator('[data-ind="conflictos"] .fen-viejo')).to_have_text("54 d, atrasado")
 
 
@@ -245,7 +246,7 @@ def test_solo_el_tema_abierto_sale_marcado(abre):  # noqa: F811
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("tema", ["agua", "lluvias", "vias", "salud", "social", "alimentos", "fuentes"])
+@pytest.mark.parametrize("tema", ["prioridad", "agua", "lluvias", "vias", "salud", "social", "alimentos", "fuentes"])
 def test_cada_tema_cumple_la_vara_de_las_subpestanas(abre, tema):  # noqa: F811
     assert revisa(abre, f"fen/{tema}", ids=None) == []
 
@@ -288,6 +289,9 @@ def test_alimentos_dice_para_que_decision_sirve_y_compara_alimento_por_alimento(
     expect(page.locator("#fen-v-decide")).to_contain_text("si asegurar arroz")
     page.locator('[data-ind="alimentos-12m"] button').click()  # lleva al mapa la inflación, con la decisión de su fila
     expect(page.locator("#fen-v-decide")).to_contain_text("los apoyos atados")
+    expect(page.locator("#fen-v-decide")).not_to_contain_text("descarta")  # la inflación no lo lleva
+    page.locator('[data-ind="arroz-expuesto"] button').click()
+    expect(page.locator("#fen-v-decide a").first).to_have_attribute("href", re.compile("alerta-n-05.pdf$"))
     page.locator('[data-ind="conflictos"] button').click()
     expect(page.locator("#fen-v-decide")).to_be_empty()
     page.locator('.fen-nav a[href$="/alimentos"]').click()
@@ -295,8 +299,30 @@ def test_alimentos_dice_para_que_decision_sirve_y_compara_alimento_por_alimento(
     expect(filas).to_have_count(12)
     assert [t.split("\t")[0].strip() for t in filas.all_inner_texts()[:4]] == ["Mango", "Limón", "Arroz", "Papa"]
     expect(filas.nth(2)).to_contain_text("15,1 % en departamentos con nivel muy alto")
-    expect(filas.nth(2)).to_contain_text("sin dato")  # el precio del arroz
+    expect(filas.nth(2)).to_contain_text("sin dato")  # el precio del arroz de hace un año
     expect(filas.filter(has_text="Cebolla")).to_contain_text("sin nivel en la alerta; la alerta pide vigilar")
     expect(page.locator("section[aria-labelledby=fen-ali-h] > p").first).to_contain_text("El MIDAGRI descarta escasez")
     expect(page.locator('.card[data-ind="papa-prevista"]')).to_contain_text("1,3 % menos papa en todo 2027")
     expect(page.locator(".fen-decide")).to_have_count(11)
+
+
+@pytest.mark.browser
+def test_la_vista_abre_por_los_departamentos_con_mas_alertas_y_dice_cuales(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, fallas = abre("#/publico/fen", ids=None)
+    expect(page.locator(".fen-prio button")).to_have_text(["Piura 13", "Puno 10", "Lima 9"])
+    expect(page.locator("#fen-v-lista li").first).to_have_text("Piura13")
+    expect(page.locator("#fen-v-lista li").nth(4)).to_have_text("Tumbes7")  # 3 alertas de producción; Pasco, con 7 en total, tiene 1
+    page.locator('.fen-prio [data-prio="21"]').press("Enter")
+    expect(page.locator('.fen-prio [data-prio="21"]')).to_be_focused()
+    expect(page.locator("#fen-v-de")).to_have_text("Puno")
+    expect(page.locator("#fen-v-decide")).to_contain_text("Puno, 10 de 15: huaicos, sequía, embalse bajo")
+    page.locator(".fen-prio a").click()
+    filas = page.locator("section[aria-labelledby=fen-pri-h] tbody tr")
+    expect(filas).to_have_count(25)
+    expect(filas.last).to_contain_text("Callao")
+    expect(filas.last).to_contain_text("río sobre su umbral")  # lo que no se sabe se dice
+    page.locator(".fen-reglas a").first.click()
+    expect(page.locator('[data-ind="lluvia-riesgo"]')).to_be_visible()
+    assert not fallas, fallas

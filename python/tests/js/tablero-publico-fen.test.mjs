@@ -103,3 +103,17 @@ it('un pronóstico en palabras se muestra sin cifra, y al elegir un departamento
   assert.equal(V.cifraDe(i, [i], '20'), 'solo país');
   assert.equal(V.cifraDe({ id: 'x', valor: null }, [], '20'), 'sin dato');
 });
+
+it('quien va primero se dice junto a los departamentos de los que no hay dato', () => {
+  const nombre = { 15: 'Lima', 20: 'Piura', '04': 'Arequipa', '07': 'Callao' };
+  const falta = (por) => V.sinDatoEn({ porDepartamento: por }, nombre);
+  assert.equal(falta({ 15: 10, 20: null, '04': null }), '; sin dato en Arequipa y Piura');
+  assert.equal(falta({ 15: 10, 20: null, '04': null, '07': null }), '; sin dato en 3');
+  assert.equal(falta({ 15: 10, 20: 0 }), ''); // un 0 es un dato
+  assert.equal(V.sinDatoEn({ rangoPorDepartamento: { 20: 3, 15: null } }, nombre), ''); // un río bajo su umbral sí se midió
+});
+
+it('en un empate del mapa de alertas va antes el que el conteo puso antes', () => {
+  const i = { porDepartamento: { 19: 7, 24: 7, '04': 9 }, orden: ['04', '24', '19'] };
+  assert.deepEqual(M.ordenados(i).map(([dep]) => dep), ['04', '24', '19']);
+});

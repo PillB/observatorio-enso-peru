@@ -13,6 +13,7 @@ import re
 import pytest
 from enso import geo
 from tools import tablero_fen as T
+from tools import tablero_fen_peligro as P
 
 TABLAS = {t["id"]: t for t in json.loads((T.BASE / "tablas.json").read_text(encoding="utf-8"))["tablas"]}
 
@@ -42,10 +43,10 @@ def test_las_tablas_suman_lo_que_publica_cada_institucion(nombre, columna, total
 
 
 def test_el_dengue_nacional_cuadra_con_sus_partes():
-    # CDC-MINSA, 23-12-2026: 196 562 casos = 125 563 confirmados + 70 999 probables; 393 = 296 + 97 fallecidos.
+    # CDC-MINSA, 24-12-2026: 200 078 casos = 127 708 confirmados + 72 370 probables; 431 = 315 + 116 fallecidos.
     d = {k: int(v) for k, v in T.tabla("dengue_nacional")[0].items() if v.isdigit()}
-    assert d["casos"] == d["confirmados"] + d["probables"] == 196562
-    assert d["fallecidos"] == d["fallecidos_confirmados"] + d["fallecidos_investigacion"] == 393
+    assert d["casos"] == d["confirmados"] + d["probables"] == 200078
+    assert d["fallecidos"] == d["fallecidos_confirmados"] + d["fallecidos_investigacion"] == 431
 
 
 def test_cada_ubigeo_existe_y_es_del_departamento_que_dice_la_fila():
@@ -96,7 +97,7 @@ def test_los_rios_cuentan_las_estaciones_con_umbral_aunque_no_tengan_rango():
     ("agua-cortes-reportados", {"valor": 9, "estado": "vigente", "corte": "2026-12-17"}),  # la fila más vieja: Lancones
     ("agua-deficit", {"valor": 904}),                                     # DS 158-2026-PCM
     ("vias-interrumpidas", {"valor": 7}),                                 # MTC
-    ("dengue-nacional", {"valor": 196562, "fallecidos": 393, "fallecidosEnInvestigacion": 97}),  # CDC-MINSA
+    ("dengue-nacional", {"valor": 200078, "fallecidos": 431, "fallecidosEnInvestigacion": 116}),  # CDC-MINSA
     ("dengue-departamento", {"valor": 34621}),
     ("conflictos", {"valor": 141}),                                       # Defensoría, reporte 272
     ("protestas-agua", {"valor": 5}),
@@ -108,13 +109,16 @@ def test_los_rios_cuentan_las_estaciones_con_umbral_aunque_no_tengan_rango():
     ("enfen", {"valor": None, "estado": "vigente", "texto": "superior a otros eventos extraordinarios"}),  # comunicado 22-2026
     ("vias-restringidas", {"valor": 119}),                                # MTC: 126 menos las 7 interrumpidas
     ("quebradas-vias", {"valor": 14}),                                    # 10 huaicos y 4 quebradas
-    ("agua-reducido", {"valor": 17, "corte": "2026-08-04"}),              # 14 con servicio reducido y 3 con racionamiento
+    # Con dato del 17 al 24 de diciembre: Sullana, Paita, dos de Cañete, Pisco, Puno y Pucallpa. Las otras 10 son del 11 de diciembre o antes.
+    ("agua-reducido", {"valor": 7, "estado": "vigente", "corte": "2026-12-17", "cambio": "y 10 con dato viejo",
+                       "porDepartamento": {"01": None, "02": None, "03": None, "06": None, "08": None, "10": None, "22": None,
+                                           "11": 1, "15": 2, "20": 2, "21": 1, "25": 1}}),
     ("impacto-fallecidos", {"valor": 92, "porDepartamento": {"21": 61, "09": 25, "20": 6}}),
     ("conflictos-agua", {"valor": 30}),                                   # 35 menos las 5 protestas de diciembre
     ("papa", {"valor": 4.89, "cambio": "hace un año: 0,73"}),             # SISAP
     ("canasta", {"valor": 462}), ("pobreza", {"valor": 25.7}),            # INEI
     ("siembras", {"valor": -9.4}),                                        # MIDAGRI
-    ("urea", {"valor": 2780.0}),
+    ("urea", {"valor": 2780.0}), ("urea-octubre", {"valor": 140}),         # MIDAGRI, setiembre (tonelada) y octubre (saco)
     # Alimentos, a mano. Arroz de las zonas que nombra la alerta: Piura 15,1 + Lambayeque 13,4 + La Libertad 9,5 + San Martín 24,1; Tumbes no está en el cuadro.
     ("arroz-expuesto", {"valor": 62.1, "cambio": "en muy alto, 15,1 (Piura)",
                         "porDepartamento": {"13": 9.5, "14": 13.4, "20": 15.1, "22": 24.1, "24": None}}),
@@ -193,7 +197,7 @@ def test_un_dato_viejo_no_sale_vigente():
     ind = _indicadores()
     # Conflictos: son de octubre y el reporte de noviembre ya debía estar. Urea: es de setiembre. Servicio reducido: la
     # localidad con el dato más viejo es del 4 de agosto (Jaén).
-    assert {k for k, i in ind.items() if i["estado"] == "atrasado"} == {"conflictos", "conflictos-agua", "urea", "agua-reducido"}
+    assert {k for k, i in ind.items() if i["estado"] == "atrasado"} == {"conflictos", "conflictos-agua", "urea"}
     assert ind["rios-umbral"]["rangoPorDepartamento"]["20"] == 3  # Chira en Puente Simón Rodríguez: 1360,4 de 1300
     assert "no confirma que el agua volvió" in ind["agua-cortes"]["nota"]
 
@@ -325,12 +329,13 @@ def test_cada_punto_del_mapa_tiene_lugar_y_es_de_un_departamento_que_cuenta(iden
 
 
 @pytest.mark.parametrize(("dimension", "dice", "tabla", "columna", "escribe"), [
-    ("impacto", "61 fallecidos según Indeci", "impacto_lluvias", "fallecidos", "61"),
-    ("impacto", "64 según la Fiscalía", "impacto_lluvias", "detalle", "La Fiscalía daba 64 fallecidos"),
+    ("impacto", "61 fallecidos (Indeci)", "impacto_lluvias", "fallecidos", "61"),
+    ("impacto", "64 (Fiscalía)", "impacto_lluvias", "detalle", "La Fiscalía daba 64 fallecidos"),
+    ("salud", "431 fallecidos (Minsa) o hasta 743", "dengue_nacional", "fallecidos", "431"),
     ("alimentos", "8 536 en Piura", "danos_agricolas", "cifra", "8 536 ha perdidas"),
     ("alimentos", "1 000 en Piura y Tumbes", "danos_agricolas", "cifra", "1 000 perdidas"),
     ("alimentos", "Papa: 30 a 40 % menos a marzo", "caidas_previstas", "caida", "30 a 40 % menos"),
-    ("alimentos", "1,3 % menos en 2027", "caidas_previstas", "caida", "1,3 %"),
+    ("alimentos", "1,3 % en 2027", "caidas_previstas", "caida", "1,3 %"),
     ("agua", "Arequipa y Piura:", "situacion_agua", "departamento", "Arequipa"),
 ])
 def test_lo_que_no_cuadra_usa_las_cifras_de_las_tablas(dimension, dice, tabla, columna, escribe):
@@ -364,7 +369,7 @@ def test_los_desaparecidos_distinguen_el_cero_del_que_no_informa():
     """Huancavelica terminó la búsqueda (0); Piura no da la cifra. El total es solo de San Gabán, como dice su rótulo."""
     i = _indicadores()["impacto-desaparecidos"]
     assert i["porDepartamento"] == {"21": 60, "09": 0, "20": None}
-    assert (i["valor"], i["corte"], [p[0] for p in i["puntos"]]) == (60, "2026-12-22", ["210309"])
+    assert (i["valor"], i["corte"], [p[0] for p in i["puntos"]]) == (60, "2026-12-24", ["210309"])  # la fecha de San Gabán, que aporta la cifra
     assert "Piura" in i["motivoSinDato"] and "San Gabán" not in i["cortoDepartamento"]
 
 
@@ -378,7 +383,8 @@ def test_los_hogares_golpeados_cumplen_las_dos_condiciones_y_no_una():
 def test_la_matriz_dice_lo_que_falta_y_no_lo_llena():
     filas = {a["alimento"]: a for a in T.documento()["alimentos"]}
     assert len(filas) == 12 == len({f["cultivo"] for f in T.tabla("produccion_2025")})
-    assert filas["Arroz"]["precio"] is None and filas["Cebolla"]["expuesto"] is None
+    assert (filas["Arroz"]["precio"], filas["Arroz"]["veces"]) == (2.67, None)  # MIDAGRI: S/ 130,6 el saco de 49 kg
+    assert filas["Cebolla"]["expuesto"] is None
     assert (filas["Papa"]["expuesto"], filas["Papa"]["precio"], filas["Papa"]["veces"]) == (24.2, 5.0, 6.7)  # Puno 15,8 + Cusco 8,4
     assert [a for a, f in filas.items() if f["viaCortada"]] == ["Limón", "Mango", "Papa", "Cebolla", "Zanahoria", "Camote"]
 
@@ -418,3 +424,52 @@ def test_lo_que_dice_el_ministerio_en_contra_esta_a_la_vista():
     ind = _indicadores()
     assert all("descarta escasez" in ind[k]["contraste"] for k in ("arroz-expuesto", "papa-alza", "papa-prevista"))
     assert "1,3 %" in ind["papa-prevista"]["cambio"] and "1,3 %" in ind["papa-prevista"]["contraste"]
+
+
+def _peligro() -> tuple[dict, dict]:
+    p = T.documento()["peligro"]
+    return p, {d["nombre"]: d for d in p["departamentos"]}
+
+
+def test_las_alertas_de_un_departamento_son_las_que_dicen_sus_fuentes():
+    """Leído fuente por fuente, no del conteo. Piura no está en el decreto de sequía y su inflación no pasa la del país."""
+    p, dep = _peligro()
+    todas = {a["id"] for a in p["alertas"]}
+    assert todas - set(dep["Piura"]["alertas"]) == {"sequia", "inflacion"}
+    # Callao: ni la ANA, ni la Defensoría, ni el MIDAGRI ni el INEI lo traen aparte. No es que no pase nada.
+    assert set(dep["Callao"]["sinDato"]) == {"rio", "conflicto", "siembra", "inflacion"}
+    assert "conflicto" in dep["Lambayeque"]["sinDato"]
+    # Tacna: de 1 a 4 casos de dengue, suprimidos. No se sabe cuántos, pero no son más que el promedio.
+    assert "dengue" not in dep["Tacna"]["alertas"] + dep["Tacna"]["sinDato"]
+
+
+def test_primero_va_quien_tiene_mas_alertas_y_en_empate_mas_de_produccion():
+    p, dep = _peligro()
+    orden = [(d["total"], d["produccion"]) for d in p["departamentos"]]
+    assert len(dep) == 25 and orden == sorted(orden, reverse=True)
+    assert [d["nombre"] for d in p["departamentos"][:3]] == ["Piura", "Puno", "Lima"]
+    assert all(d["total"] == len(set(d["alertas"])) and not set(d["alertas"]) & set(d["sinDato"]) for d in dep.values())
+
+
+def test_cada_alerta_dice_su_regla_y_lleva_a_un_dato_que_existe():
+    p, _ = _peligro()
+    assert len(p["alertas"]) == 15 and {a["indicador"] for a in p["alertas"]} <= set(_indicadores())
+    assert all(a["regla"].endswith(".") for a in p["alertas"])
+    assert next(a for a in p["alertas"] if a["id"] == "pobreza")["regla"].count("25,7 %") == 1
+
+
+@pytest.mark.parametrize(("ident", "datos", "esperado"), [
+    ("embalse", {"20": 49.9}, True), ("embalse", {"20": 50}, False), ("embalse", {}, False),     # sin embalses vigilados
+    ("siembra", {"20": -10}, True), ("siembra", {"20": -9.9}, False), ("siembra", {}, None),
+    ("rio", {"20": 2}, True), ("rio", {"20": None}, False), ("rio", {}, None),                   # sin estación no se sabe
+    ("lluvia", {"20": 0}, False), ("conflicto", {"20": None}, None), ("dengue", {"20": 100}, False), ("dengue", {"20": 101}, True),
+])
+def test_una_alerta_distingue_lo_que_no_pasa_de_lo_que_no_se_sabe(ident, datos, esperado):
+    regla = next(a for a in P.alertas({"pobreza": 25, "inflacion": 5, "dengue": 100}) if a.id == ident)
+    assert P.cumple(regla, datos, "20") is esperado
+
+
+def test_la_tasa_de_dengue_es_por_habitante_y_no_por_tamano():
+    """La Libertad: 34 621 casos entre unos 2 millones de habitantes (INEI). Lima tiene 22 822 y diez millones."""
+    por, pais = T.tasa_dengue()
+    assert 1600 < por["13"] < 1800 and 190 < por["15"] < 240 < pais and por["23"] is None

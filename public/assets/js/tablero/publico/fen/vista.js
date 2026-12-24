@@ -5,6 +5,7 @@
 import { html, raw, $ } from '../../../lib/dom.js';
 import * as F from '../../../lib/format.js';
 import { edad, estadoHoy, ext, sinDato, textoCifra } from './comun.js';
+import { CAPA, cuales, primerosEnPeligro } from './prioridad.js';
 import { dibujo, leyenda, ordenados, textoValor, valoresDe } from './mapa.js';
 
 const COLUMNAS = [['lluvia', 'rios', 'quebradas', 'enfen'], ['agua', 'transporte', 'salud', 'impacto'], ['social', 'alimentos']];
@@ -14,7 +15,7 @@ const NOMBRE = {
 };
 const PRIMEROS = 6;
 
-const elegido = { capa: 'lluvia-riesgo', dep: '' };
+const elegido = { capa: CAPA, dep: '' };
 
 /** El indicador que una fila lleva al mapa: el suyo, o el que diga ``capa``. Null si no hay dato por departamento. */
 export function capaDe(i, inds) {
@@ -78,6 +79,14 @@ function fila(i, { inds, hoy }) {
 /** El nivel que dio la institución para el país, con su palabra. Solo lleva color si está en la escala común (rango). */
 const nivel = (i) => (i.nivelFuente && !elegido.dep ? html`<span class="tb-chip ${i.rango === null ? 'tb-conteo' : `tb-r${i.rango}`}">${i.nivelFuente}</span>` : '');
 
+/** «; sin dato en Arequipa y Piura»: sin esto, el que va primero parecería serlo entre todos. Si pasan de dos, cuántos son.
+ *  En los ríos, null es «no pasa su umbral»: hay lectura, y quien pasa el suyo sí va primero. */
+export function sinDatoEn(capa, nombre) {
+  const deps = Object.entries(capa.porDepartamento || {}).filter(([, v]) => v === null).map(([dep]) => nombre[dep]).sort((a, b) => a.localeCompare(b, 'es'));
+  if (!deps.length) return '';
+  return `; sin dato en ${deps.length > 2 ? deps.length : deps.join(' y ')}`;
+}
+
 /** Quién va primero y con cuánto. Si hay empate se nombran los dos; si son más, se dice cuántos son. */
 export function primeros(capa, nombre) {
   const filas = ordenados(capa);
@@ -90,7 +99,7 @@ export function primeros(capa, nombre) {
 function peor(i, x) {
   const capa = capaDe(i, x.inds);
   if (!capa || elegido.dep) return '';
-  return html`<span class="fen-peor">más en ${primeros(capa, x.nombre)}</span>`;
+  return html`<span class="fen-peor">más en ${primeros(capa, x.nombre)}${sinDatoEn(capa, x.nombre)}</span>`;
 }
 
 function panel(dim, x) {
@@ -110,15 +119,17 @@ function lista(capa, x) {
 
 /** La clave del mapa en una línea; el texto completo está en «Cómo leer este mapa». */
 export function clave(i) {
+  if (i.id === CAPA) return 'Más color: más alertas a la vez. No mide qué tan grave es cada una.';
   const color = i.sentido === 'baja' ? 'más baja la cifra' : 'más alta la cifra';
   const nulos = Object.values(valoresDe(i)).includes(null);
   return `Más color: ${color}. ${nulos ? 'Rayado: sin dato. ' : ''}Gris: sin registros, no es cero.${i.puntos?.length ? ' Puntos: centro del distrito o provincia.' : ''}${i.salvedad ? ` ${i.salvedad}` : ''}`;
 }
 
 /** Para qué decisión sirve lo que está en el mapa. Un detalle (la inflación) toma la de la fila que lo lleva. */
-export function paraDecidir(capa, { inds, ruta, dimDe }) {
-  const { decide, contraste } = capa.decide ? capa : inds.find((i) => i.capa === capa.id) || {};
-  return decide ? html`<strong>Sirve para decidir</strong> ${decide} ${contraste || ''} <a href="${ruta(dimDe[capa.id])}">Ver las demás</a>` : '';
+export function paraDecidir(capa, { inds, ruta, dimDe, doc }) {
+  if (capa.id === CAPA) return cuales(doc.peligro, elegido.dep);
+  const { decide, contraste, contrasteUrl } = capa.decide ? capa : inds.find((i) => i.capa === capa.id) || {};
+  return decide ? html`<strong>Sirve para decidir</strong> ${decide} ${contraste ? ext(contrasteUrl, contraste) : ''} <a href="${ruta(dimDe[capa.id])}">Ver las demás</a>` : '';
 }
 
 function pintaMapa(root, x) {
@@ -134,6 +145,7 @@ function pintaMapa(root, x) {
 
 function pintaPaneles(root, x) {
   $('.fen-paneles', root).innerHTML = String(html`${COLUMNAS.map((dims) => html`<div>${dims.map((d) => panel(d, x))}</div>`)}`);
+  $('.fen-prio', root).innerHTML = String(primerosEnPeligro(x.doc.peligro, x.ruta(), elegido.dep));
   $('#fen-v-de', root).textContent = elegido.dep ? x.nombre[elegido.dep] : 'Todo el país';
 }
 
@@ -148,14 +160,14 @@ export function alDia(inds, hoy) {
 }
 
 function capas(x) {
-  return x.inds.filter(valoresDe).map((i) => [i.id, `${NOMBRE[x.dimDe[i.id]]}: ${i.titulo}`]);
+  return x.inds.filter(valoresDe).map((i) => [i.id, i.id === CAPA ? i.titulo : `${NOMBRE[x.dimDe[i.id]]}: ${i.titulo}`]);
 }
 
 /** El armazón. ``x``: {doc, inds, geo, hoy, ruta(dimensión)}. */
 export function vista(x) {
   const { bien, total } = alDia(x.inds, x.hoy);
   return html`<div class="fen-v" aria-labelledby="fen-v-h">
-    <div class="fen-v-cab"><h2 id="fen-v-h">Todo en una vista: <span id="fen-v-de" role="status"></span></h2><p>${bien} de ${total} cifras al día. Subrayado, «54 d»: el dato tiene 54 días y pasó su plazo. Toque una fila para verla en el mapa, o el nombre de un tema para su detalle.</p></div>
+    <div class="fen-v-cab"><h2 id="fen-v-h">Todo en una vista: <span id="fen-v-de" role="status"></span></h2><p>${bien} de ${total} cifras al día. Subrayado, «54 d»: pasó su plazo. Toque una fila: va al mapa.</p><div class="fen-prio" role="group" aria-label="Departamentos con más alertas"></div></div>
     <div class="fen-paneles"></div>
     <section class="fen-v-mapa" aria-label="Mapa"><div class="fen-v-sel">${selector('fen-v-capa', 'En el mapa', capas(x))}${selector('fen-v-dep', 'Departamento', [['', 'Todo el país'], ...x.geo.departments.map((d) => [d.code, d.name]).sort((a, b) => a[1].localeCompare(b[1], 'es'))])}</div>
       <div class="fen-v-geo"><div id="fen-v-dibujo"></div><div id="fen-v-lista"></div></div>
@@ -176,6 +188,13 @@ export function conectarVista(root, datos) {
     pinta();
     $('.fen-v-mapa', root).scrollIntoView({ block: 'nearest' }); // en el teléfono, el mapa está más abajo
     foco(elegido.capa); // la fila se volvió a pintar: sin esto, el teclado vuelve al principio de la página
+  });
+  $('.fen-prio', root).addEventListener('click', (e) => {
+    const dep = e.target.closest('button[data-prio]')?.dataset.prio;
+    if (!dep) return;
+    Object.assign(elegido, { capa: CAPA, dep: elegido.dep === dep ? '' : dep });
+    pinta();
+    $(`[data-prio="${dep}"]`, root).focus({ preventScroll: true });
   });
   $('#fen-v-dibujo', root).addEventListener('click', (e) => {
     const dep = e.target.closest('[data-dep]')?.dataset.dep;

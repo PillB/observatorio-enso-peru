@@ -16,9 +16,12 @@ export function textoValor(i, v) {
 /** Cuánto color lleva un valor. En ``sentido: baja`` lo grave es lo bajo: un embalse vacío, una siembra que cae. */
 export const peso = (i, v) => (i.sentido === 'baja' ? Math.max(0, i.tope - v) : v);
 
+/** En un empate manda el orden que traiga el indicador, si trae uno. */
+const puesto = (i, dep) => (i.orden ? i.orden.indexOf(dep) : 0);
+
 /** [departamento, valor] de lo más grave a lo menos; lo que no tiene dato, al final. */
 export const ordenados = (i) => Object.entries(valoresDe(i))
-  .sort(([, a], [, b]) => (b === null ? -1 : peso(i, b)) - (a === null ? -1 : peso(i, a)));
+  .sort(([ca, a], [cb, b]) => (b === null ? -1 : peso(i, b)) - (a === null ? -1 : peso(i, a)) || puesto(i, ca) - puesto(i, cb));
 
 /** El color de un departamento, como atributos de SVG: la política de la página bloquea style="…" y lo dejaría negro. */
 function relleno(i, v, max) {

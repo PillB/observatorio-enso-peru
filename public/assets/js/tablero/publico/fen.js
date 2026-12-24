@@ -10,15 +10,18 @@ import * as F from '../../lib/format.js';
 import { ICON } from '../../icons.js';
 import { dias, estadoHoy, ext, numero, sinDato, textoCifra } from './fen/comun.js';
 import { porDepartamento, valoresDe } from './fen/mapa.js';
+import { indicadorAlertas, paginaPrioridad } from './fen/prioridad.js';
 import { conectarVista, vista } from './fen/vista.js';
 
 const DATOS = new URL('../../../tablero/fen-2026-12-24/', import.meta.url);
 const MAPA = new URL('../../../peru-map.json', import.meta.url);
 const RUTA = '#/publico/fen';
 const PAGE = 15;
+const ALERTA = 'https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf';
 
 /** Temas: qué dimensiones del tablero junta cada uno (las diez, sin repetir ninguna). «Fuentes» las lista todas. */
 export const TEMAS = [
+  { id: 'prioridad', nombre: 'Prioridad', dims: [] },
   { id: 'agua', nombre: 'Agua', dims: ['agua'] },
   { id: 'lluvias', nombre: 'Lluvias y ríos', dims: ['lluvia', 'rios', 'quebradas', 'enfen'] },
   { id: 'vias', nombre: 'Vías', dims: ['transporte'] },
@@ -83,7 +86,7 @@ function tarjeta(i, hoy) {
     ${valorGrande(i)}
     ${sinDato(i) ? html`<p class="small">${i.motivo}</p>` : ''}
     ${i.decide ? html`<p class="fen-decide"><strong>Sirve para decidir</strong> ${i.decide}</p>` : ''}
-    ${i.contraste ? html`<p class="small">${i.contraste}</p>` : ''}
+    ${i.contraste ? html`<p class="small">${i.contraste} ${ext(i.contrasteUrl, 'Ver la alerta')}</p>` : ''}
     <p class="muted small">${fecha}Fuente: ${ext(i.url, i.fuente || 'ver enlace')}.</p>
     ${i.nota ? html`<details class="more"><summary>Cautelas</summary><p class="small">${i.nota}</p></details>` : ''}</article>`;
 }
@@ -106,10 +109,10 @@ export function tablaAlimentos(alimentos) {
     <td>${a.veces === null ? pct(null) : `${numero(a.veces)} veces`}</td>
     <td>${a.primero} <span class="small">(${numero(a.peso)} %)</span></td><td>${a.viaCortada ? html`<strong>sí</strong>` : 'no'}</td></tr>`;
   return html`<section class="card" aria-labelledby="fen-ali-h"><h3 id="fen-ali-h">Alimento por alimento</h3>
-    <p class="small"><strong>El MIDAGRI descarta escasez</strong>, aunque del norte llega menos arroz, mango y limón (Alerta Agropecuaria N.° 5, 16 de diciembre). Primero va el alimento con más producción nacional en los departamentos que nombra esa alerta: es producción expuesta, no perdida. Los precios son del mayorista de Lima. Que haya una vía cortada en el departamento no prueba que sea la que usa ese alimento.</p>
+    <p class="small"><strong>El MIDAGRI descarta escasez</strong>, aunque del norte llega menos arroz, mango y limón (${ext(ALERTA, 'Alerta Agropecuaria N.° 5')}, 16 de diciembre). Primero va el alimento con más producción nacional en los departamentos que nombra esa alerta: es producción expuesta, no perdida. Los precios son del mayorista de Lima; el del arroz, el superior en saco de 49 kg. Que haya una vía cortada en el departamento no prueba que sea la que usa ese alimento.</p>
     <div class="table-wrap" role="region" tabindex="0" aria-labelledby="fen-ali-h"><table class="fen-res"><thead><tr><th scope="col">Alimento</th><th scope="col">Producción en departamentos que nombra la alerta</th><th scope="col">Precio por kg, 17 al 23 dic</th><th scope="col">Cambio en la semana</th><th scope="col">Frente a hace un año</th><th scope="col">Mayor productor</th><th scope="col">Vía nacional cortada ahí</th></tr></thead>
     <tbody>${[...alimentos].sort((a, b) => (b.expuesto ?? -1) - (a.expuesto ?? -1)).map(fila)}</tbody></table></div>
-    <p class="small">Falta: el precio del arroz, las existencias y las importaciones de cada alimento, y los precios fuera de Lima.</p></section>`;
+    <p class="small">Falta: las existencias y las importaciones de cada alimento, y los precios fuera de Lima.</p></section>`;
 }
 
 /** Las tarjetas de un tema. Si alguna sirve para decidir, esas van primero y el resto queda como detalle. */
@@ -248,13 +251,15 @@ function indices(doc) {
 }
 
 function montarVista(root, x) {
-  const datos = { ...x, ruta: rutaDim };
+  const alertas = indicadorAlertas(x.doc.peligro, x.doc.corte);
+  const datos = { ...x, inds: [alertas, ...x.inds], ruta: (dim) => (dim ? rutaDim(dim) : `${RUTA}/prioridad`) };
   root.innerHTML = String(html`${subnav(null)}${aviso(x.doc, x.hoy)}${vista(datos)}`);
   conectarVista(root, datos);
 }
 
 /** Qué muestra un tema: sus tarjetas, su mapa y sus tablas. «Fuentes» muestra todo en una tabla, y las tablas sin tema. */
 function partes(tema, { doc, inds, dimDe, manifiesto, hoy }) {
+  if (tema.id === 'prioridad') return { inds: [indicadorAlertas(doc.peligro, doc.corte)], cuerpo: paginaPrioridad(doc.peligro, (id) => rutaDim(dimDe[id])), tablas: [] };
   if (!tema.dims.length) return { inds: [], cuerpo: resumen(inds, hoy, (i) => rutaDim(dimDe[i.id])), tablas: manifiesto.tablas.filter((t) => !t.dimension).reverse() };
   const suyos = inds.filter((i) => tema.dims.includes(dimDe[i.id]));
   return { inds: suyos, cuerpo: html`${tema.id === 'alimentos' ? tablaAlimentos(doc.alimentos) : ''}${tarjetas(suyos, hoy)}`, tablas: manifiesto.tablas.filter((t) => tema.dims.includes(t.dimension)) };
@@ -264,7 +269,7 @@ async function montarTema(root, tema, x) {
   const { inds, cuerpo, tablas } = partes(tema, x);
   root.innerHTML = String(html`${aviso(x.doc, x.hoy)}${subnav(tema)}
     <section aria-labelledby="fen-ind-h"><div class="section-head"><h2 id="fen-ind-h">${tema.nombre}</h2></div>${cuerpo}</section>
-    ${seccionMapa(inds)}${seccionTablas(tablas)}`);
+    ${seccionMapa(inds)}${tablas.length ? seccionTablas(tablas) : ''}`);
   conectarMapa(root, inds, x.geo);
-  await conectarTablas(root, tablas);
+  if (tablas.length) await conectarTablas(root, tablas);
 }

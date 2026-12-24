@@ -6,11 +6,15 @@
  "noCuadra": [
   {
    "dimension": "impacto",
-   "texto": "San Gabán: 61 fallecidos según Indeci y 64 según la Fiscalía, el mismo día."
+   "texto": "San Gabán: 61 fallecidos (Indeci) o 64 (Fiscalía)."
+  },
+  {
+   "dimension": "salud",
+   "texto": "Dengue: 431 fallecidos (Minsa) o hasta 743 (análisis de Sinadef)."
   },
   {
    "dimension": "agua",
-   "texto": "Arequipa y Piura: hay cortes reportados que Sunass no muestra abiertos."
+   "texto": "Arequipa y Piura: cortes que Sunass no muestra abiertos."
   },
   {
    "dimension": "alimentos",
@@ -18,7 +22,7 @@
   },
   {
    "dimension": "alimentos",
-   "texto": "Papa: 30 a 40 % menos a marzo (gremio); 1,3 % menos en 2027 (MIDAGRI)."
+   "texto": "Papa: 30 a 40 % menos a marzo (gremio); 1,3 % en 2027 (MIDAGRI)."
   }
  ],
  "alimentos": [
@@ -31,8 +35,8 @@
    "primero": "San Martín",
    "peso": 24.1,
    "viaCortada": false,
-   "precio": null,
-   "semana": null,
+   "precio": 2.67,
+   "semana": 0.6,
    "veces": null
   },
   {
@@ -179,6 +183,506 @@
    "veces": null
   }
  ],
+ "peligro": {
+  "alertas": [
+   {
+    "id": "lluvia",
+    "tema": "Lluvia y ríos",
+    "nombre": "lluvia en riesgo muy alto",
+    "corto": "lluvia",
+    "regla": "Al menos un distrito en riesgo muy alto por lluvias (CENEPRED e Indeci).",
+    "indicador": "lluvia-riesgo"
+   },
+   {
+    "id": "rio",
+    "tema": "Lluvia y ríos",
+    "nombre": "río sobre su umbral",
+    "corto": "río",
+    "regla": "Al menos una estación pasa su umbral naranja o rojo (ANA).",
+    "indicador": "rios-umbral"
+   },
+   {
+    "id": "quebrada",
+    "tema": "Lluvia y ríos",
+    "nombre": "huaico o quebrada en una vía",
+    "corto": "huaicos",
+    "regla": "Al menos una vía nacional dañada por huaico o quebrada (MTC).",
+    "indicador": "quebradas-vias"
+   },
+   {
+    "id": "sequia",
+    "tema": "Agua",
+    "nombre": "emergencia por sequía",
+    "corto": "sequía",
+    "regla": "Al menos un distrito en emergencia por déficit hídrico (DS 158-2026-PCM).",
+    "indicador": "agua-deficit"
+   },
+   {
+    "id": "embalse",
+    "tema": "Agua",
+    "nombre": "embalse bajo la mitad",
+    "corto": "embalse bajo",
+    "regla": "Su embalse más bajo está por debajo del 50 % (ANA).",
+    "indicador": "embalses-bajos"
+   },
+   {
+    "id": "corte",
+    "tema": "Agua",
+    "nombre": "corte de agua reportado",
+    "corto": "corte de agua",
+    "regla": "Al menos una localidad con corte de agua reportado, además del registro de Sunass.",
+    "indicador": "agua-cortes-reportados"
+   },
+   {
+    "id": "via",
+    "tema": "Vías",
+    "nombre": "vía interrumpida",
+    "corto": "vía cortada",
+    "regla": "Al menos un punto de una vía nacional con el paso interrumpido (MTC).",
+    "indicador": "vias-interrumpidas"
+   },
+   {
+    "id": "dengue",
+    "tema": "Salud",
+    "nombre": "más dengue que el país",
+    "corto": "dengue",
+    "regla": "Más casos por habitante que el país (497 por 100 mil, hasta el 12 de diciembre; CDC).",
+    "indicador": "dengue-departamento"
+   },
+   {
+    "id": "fallecidos",
+    "tema": "Personas",
+    "nombre": "fallecidos por lluvias",
+    "corto": "fallecidos por lluvias",
+    "regla": "Fallecidos en una de las tres emergencias que se recogieron.",
+    "indicador": "impacto-fallecidos"
+   },
+   {
+    "id": "conflicto",
+    "tema": "Conflictos",
+    "nombre": "conflicto o protesta por agua",
+    "corto": "conflicto por agua",
+    "regla": "Al menos un conflicto o protesta por el agua o El Niño (Defensoría y prensa).",
+    "indicador": "conflictos-agua"
+   },
+   {
+    "id": "cultivo",
+    "tema": "Producción",
+    "nombre": "cultivo en riesgo alto",
+    "corto": "cultivo en riesgo",
+    "regla": "La alerta del MIDAGRI lo nombra para un cultivo en riesgo alto o muy alto.",
+    "indicador": "cultivos-riesgo"
+   },
+   {
+    "id": "siembra",
+    "tema": "Producción",
+    "nombre": "siembra bajo lo normal",
+    "corto": "siembra baja",
+    "regla": "Sembró al menos 10 % menos que su promedio de cinco campañas (MIDAGRI).",
+    "indicador": "siembras-normal"
+   },
+   {
+    "id": "perdida",
+    "tema": "Producción",
+    "nombre": "cultivos dañados",
+    "corto": "cultivos dañados",
+    "regla": "Una autoridad o un gremio reportó hectáreas dañadas o perdidas.",
+    "indicador": "hectareas-perdidas"
+   },
+   {
+    "id": "inflacion",
+    "tema": "Hogares",
+    "nombre": "más inflación que el país",
+    "corto": "inflación",
+    "regla": "Inflación en 12 meses mayor que la del país (5,86 %; INEI).",
+    "indicador": "inflacion"
+   },
+   {
+    "id": "pobreza",
+    "tema": "Hogares",
+    "nombre": "más pobreza que el país",
+    "corto": "pobreza",
+    "regla": "Pobreza de 2025 mayor que la del país (25,7 %; INEI).",
+    "indicador": "pobreza"
+   }
+  ],
+  "departamentos": [
+   {
+    "ubigeo": "20",
+    "nombre": "Piura",
+    "total": 13,
+    "produccion": 3,
+    "alertas": [
+     "lluvia",
+     "rio",
+     "quebrada",
+     "embalse",
+     "corte",
+     "via",
+     "dengue",
+     "fallecidos",
+     "conflicto",
+     "cultivo",
+     "siembra",
+     "perdida",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "21",
+    "nombre": "Puno",
+    "total": 10,
+    "produccion": 2,
+    "alertas": [
+     "quebrada",
+     "sequia",
+     "embalse",
+     "via",
+     "fallecidos",
+     "conflicto",
+     "cultivo",
+     "siembra",
+     "inflacion",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "15",
+    "nombre": "Lima",
+    "total": 9,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "sequia",
+     "embalse",
+     "corte",
+     "via",
+     "siembra",
+     "inflacion",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "14",
+    "nombre": "Lambayeque",
+    "total": 7,
+    "produccion": 3,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "via",
+     "dengue",
+     "cultivo",
+     "siembra",
+     "perdida"
+    ],
+    "sinDato": [
+     "conflicto"
+    ]
+   },
+   {
+    "ubigeo": "24",
+    "nombre": "Tumbes",
+    "total": 7,
+    "produccion": 3,
+    "alertas": [
+     "corte",
+     "dengue",
+     "conflicto",
+     "cultivo",
+     "siembra",
+     "perdida",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "08",
+    "nombre": "Cusco",
+    "total": 7,
+    "produccion": 2,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "sequia",
+     "embalse",
+     "cultivo",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "04",
+    "nombre": "Arequipa",
+    "total": 7,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "embalse",
+     "corte",
+     "via",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "05",
+    "nombre": "Ayacucho",
+    "total": 7,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "sequia",
+     "embalse",
+     "conflicto",
+     "siembra",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "09",
+    "nombre": "Huancavelica",
+    "total": 7,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "embalse",
+     "fallecidos",
+     "siembra",
+     "inflacion",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "19",
+    "nombre": "Pasco",
+    "total": 7,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "embalse",
+     "dengue",
+     "siembra",
+     "inflacion",
+     "pobreza"
+    ],
+    "sinDato": [
+     "rio"
+    ]
+   },
+   {
+    "ubigeo": "03",
+    "nombre": "Apurímac",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "sequia",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "06",
+    "nombre": "Cajamarca",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "conflicto",
+     "siembra",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "13",
+    "nombre": "La Libertad",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "dengue",
+     "conflicto",
+     "cultivo"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "17",
+    "nombre": "Madre de Dios",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "sequia",
+     "dengue",
+     "conflicto",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "18",
+    "nombre": "Moquegua",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "conflicto",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "23",
+    "nombre": "Tacna",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "sequia",
+     "embalse",
+     "siembra"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "02",
+    "nombre": "Áncash",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "dengue",
+     "conflicto",
+     "cultivo"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "10",
+    "nombre": "Huánuco",
+    "total": 4,
+    "produccion": 1,
+    "alertas": [
+     "sequia",
+     "conflicto",
+     "siembra",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "16",
+    "nombre": "Loreto",
+    "total": 4,
+    "produccion": 0,
+    "alertas": [
+     "sequia",
+     "dengue",
+     "conflicto",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "25",
+    "nombre": "Ucayali",
+    "total": 4,
+    "produccion": 0,
+    "alertas": [
+     "rio",
+     "quebrada",
+     "sequia",
+     "dengue"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "11",
+    "nombre": "Ica",
+    "total": 3,
+    "produccion": 2,
+    "alertas": [
+     "cultivo",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "12",
+    "nombre": "Junín",
+    "total": 3,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "cultivo"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "22",
+    "nombre": "San Martín",
+    "total": 3,
+    "produccion": 1,
+    "alertas": [
+     "sequia",
+     "dengue",
+     "cultivo"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "01",
+    "nombre": "Amazonas",
+    "total": 2,
+    "produccion": 1,
+    "alertas": [
+     "dengue",
+     "siembra"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "07",
+    "nombre": "Callao",
+    "total": 1,
+    "produccion": 0,
+    "alertas": [
+     "pobreza"
+    ],
+    "sinDato": [
+     "rio",
+     "conflicto",
+     "siembra",
+     "inflacion"
+    ]
+   }
+  ]
+ },
  "dimensiones": [
   {
    "id": "lluvia",
@@ -202,6 +706,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "nivelFuente": "muy alto",
      "porDepartamento": {
@@ -242,6 +747,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
@@ -263,6 +769,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "cuenta": "distritos en emergencia por lluvias",
      "porDepartamento": {
@@ -312,11 +819,12 @@
      "consultado": "2026-12-24T17:04:00Z",
      "maxDias": 0,
      "motivo": null,
-     "nota": "hora_lima es la hora de cada lectura del 24 de diciembre. Cuatro estaciones de Loreto tienen umbrales de estiaje (rojo menor que naranja): no miden crecida. Las demás solo tienen umbral naranja y rojo: por debajo del naranja no se sabe si hay peligro, y rango queda en null aunque la ANA diga «Normal». En la revisión del PR 225, la capa del SENAMHI daba naranja al Chira en Puente Simón Rodríguez con la lectura de las 09:00; la ANA lo da en rojo a las 11:00.",
+     "nota": "hora_lima es la hora de cada lectura del 24 de diciembre. Cuatro estaciones de Loreto tienen umbrales de estiaje (rojo menor que naranja): no miden crecida. Las demás solo tienen umbral naranja y rojo: por debajo del naranja no se sabe si hay peligro, y rango queda en null aunque la ANA diga «Normal». El Chira en Puente Simón Rodríguez está en rojo a las 11:00; a las 09:00 el SENAMHI lo daba en naranja.",
      "tabla": "tablas/rios.csv",
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "total": 113,
      "nivelFuente": "Rojo",
@@ -368,6 +876,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "total": 21,
      "salvedad": "Mezcla capacidad útil y total: el orden es orientativo.",
@@ -409,6 +918,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "lugar": "20"
     },
@@ -431,6 +941,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
@@ -452,6 +963,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
@@ -473,6 +985,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "02": 3,
@@ -508,6 +1021,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "03": 1,
@@ -614,6 +1128,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "conexiones": 74686,
      "porDepartamento": {
@@ -709,6 +1224,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "cuenta": "localidades con corte; las que tienen servicio reducido, racionamiento u otra situación no entran",
      "porDepartamento": {
@@ -760,35 +1276,38 @@
      "id": "agua-reducido",
      "titulo": "Localidades con servicio reducido",
      "corto": "Localidades con servicio reducido",
-     "valor": 17,
-     "unidad": "localidades con servicio reducido o racionado",
+     "valor": 7,
+     "unidad": "localidades con servicio reducido o racionado y dato de los últimos 7 días; otras 10 tienen un dato más viejo y no se cuentan",
      "rango": null,
      "metodo": "titulares",
      "fuente": "varias, en cada fila",
      "url": "",
-     "corte": "2026-08-04",
+     "corte": "2026-12-17",
      "consultado": "2026-12-24",
      "maxDias": 7,
-     "motivo": "El dato es del 2026-08-04; la fuente publica con frecuencia sin periodo fijo.",
+     "motivo": null,
      "nota": "Cada fila vale a su ultimo_dato, no a hoy. afectados mezcla conexiones, usuarios y personas (ver unidad): no se suma.",
      "tabla": "tablas/situacion_agua.csv",
      "anterior": null,
      "decide": null,
      "contraste": null,
-     "estado": "atrasado",
-     "cuenta": "localidades con servicio reducido o racionado, cada una a la fecha de su último dato",
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "cambio": "y 10 con dato viejo",
+     "cuenta": "localidades con servicio reducido o racionado y un dato de los últimos 7 días",
+     "motivoSinDato": "su último dato tiene más de 7 días: no se sabe si el servicio sigue reducido.",
      "porDepartamento": {
-      "01": 2,
-      "02": 1,
-      "03": 1,
-      "06": 2,
-      "08": 1,
-      "10": 1,
+      "01": null,
+      "02": null,
+      "03": null,
+      "06": null,
+      "08": null,
+      "10": null,
       "11": 1,
       "15": 2,
       "20": 2,
       "21": 1,
-      "22": 2,
+      "22": null,
       "25": 1
      },
      "puntos": [
@@ -819,46 +1338,6 @@
       [
        "2501",
        "Pucallpa (Callería), Fallas de las bombas que captan el agua"
-      ],
-      [
-       "2209",
-       "Tarapoto, Morales y La Banda de Shilcayo, Estiaje"
-      ],
-      [
-       "1001",
-       "Huánuco, Infraestructura, turbidez y gestión"
-      ],
-      [
-       "0101",
-       "Chachapoyas, Gestión e infraestructura"
-      ],
-      [
-       "0801",
-       "Cusco, zonas altas, Estiaje"
-      ],
-      [
-       "0601",
-       "Cajamarca, Planta insuficiente"
-      ],
-      [
-       "0301",
-       "Abancay y Tamburco, Derrumbe y turbidez"
-      ],
-      [
-       "0201",
-       "Huaraz, Bajo caudal"
-      ],
-      [
-       "2201",
-       "Moyobamba, Bajo caudal"
-      ],
-      [
-       "0107",
-       "Bagua Grande, Bajo caudal"
-      ],
-      [
-       "0608",
-       "Jaén, Gestión"
       ]
      ]
     },
@@ -881,6 +1360,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "02": 38,
@@ -924,6 +1404,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     }
    ]
@@ -950,6 +1431,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "total": 126,
      "cuenta": "puntos con tránsito interrumpido; los de tránsito restringido no entran",
@@ -1010,6 +1492,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "total": 126,
      "cuenta": "puntos con tránsito restringido; algunos siguen abiertos desde 2020 y no todos son por El Niño",
@@ -1524,24 +2007,25 @@
      "id": "dengue-nacional",
      "titulo": "Dengue en el país",
      "corto": "Casos de dengue en 2026",
-     "valor": 196562,
+     "valor": 200078,
      "unidad": "casos en 2026",
      "rango": null,
      "metodo": "oficial",
      "fuente": "CDC-MINSA, citado por La República",
      "url": "https://larepublica.pe/sociedad/2026/12/24/peru-registra-mas-de-196000-casos-de-dengue-y-393-fallecidos-en-medio-de-la-emergencia-sanitaria-2050968",
-     "corte": "2026-12-23",
+     "corte": "2026-12-24",
      "consultado": "2026-12-24",
      "maxDias": 2,
      "motivo": null,
-     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 97 en investigación.",
+     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 116 en investigación. Un análisis de las actas de defunción (Sinadef) cuenta hasta 743 muertes asociadas al dengue; usa otro criterio y no se compara directamente.",
      "tabla": "tablas/dengue_nacional.csv",
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
-     "fallecidos": 393,
-     "fallecidosEnInvestigacion": 97,
+     "fallecidos": 431,
+     "fallecidosEnInvestigacion": 116,
      "capa": "dengue-departamento"
     },
     {
@@ -1563,6 +2047,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "13": 34621,
@@ -1598,23 +2083,24 @@
      "id": "dengue-fallecidos",
      "titulo": "Fallecidos por dengue",
      "corto": "Fallecidos por dengue",
-     "valor": 393,
-     "unidad": "fallecidos en 2026, 97 de ellos en investigación",
+     "valor": 431,
+     "unidad": "fallecidos en 2026, 116 de ellos en investigación",
      "rango": null,
      "metodo": "oficial",
      "fuente": "CDC-MINSA, citado por La República",
      "url": "https://larepublica.pe/sociedad/2026/12/24/peru-registra-mas-de-196000-casos-de-dengue-y-393-fallecidos-en-medio-de-la-emergencia-sanitaria-2050968",
-     "corte": "2026-12-23",
+     "corte": "2026-12-24",
      "consultado": "2026-12-24",
      "maxDias": 2,
      "motivo": null,
-     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 97 en investigación.",
+     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 116 en investigación. Un análisis de las actas de defunción (Sinadef) cuenta hasta 743 muertes asociadas al dengue; usa otro criterio y no se compara directamente.",
      "tabla": "tablas/dengue_nacional.csv",
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
-     "cambio": "97 en investigación"
+     "cambio": "116 en investigación"
     }
    ]
   },
@@ -1640,6 +2126,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "cortoDepartamento": "Fallecidos reportados",
      "puntos": [
@@ -1669,7 +2156,7 @@
      "metodo": "titulares",
      "fuente": "varias, en cada fila",
      "url": "",
-     "corte": "2026-12-22",
+     "corte": "2026-12-24",
      "consultado": "2026-12-24",
      "maxDias": 2,
      "motivo": null,
@@ -1678,6 +2165,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "cortoDepartamento": "Desaparecidos reportados",
      "porDepartamento": {
@@ -1713,6 +2201,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
@@ -1734,6 +2223,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
@@ -1765,11 +2255,12 @@
      "consultado": "2026-12-24",
      "maxDias": 50,
      "motivo": "El dato es del 2026-10-31; la fuente publica con frecuencia mensual.",
-     "nota": "Faltan 13 casos multirregionales (8 activos) y 1 nacional. Los 161 distritos en emergencia por lluvias de Lima se repiten en sus dos filas: no se suman. La inseguridad alimentaria se leyó de un gráfico del INEI. Lambayeque y Callao no figuran en el cuadro por departamento de la Defensoría y quedan vacíos: no es cero (el mapa del mismo reporte les asigna 2 casos y 1).",
+     "nota": "Faltan 13 casos multirregionales (8 activos) y 1 nacional. Los 161 distritos en emergencia por lluvias de Lima se repiten en sus dos filas (Metropolitana y Provincias): sumar la columna cuenta Lima dos veces y da 1541, no 1380. La inseguridad alimentaria se leyó de un gráfico del INEI. Lambayeque y Callao no figuran en el cuadro por departamento de la Defensoría y quedan vacíos: no es cero (el mapa del mismo reporte les asigna 2 casos y 1).",
      "tabla": "tablas/regiones.csv",
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "atrasado",
      "cuenta": "conflictos activos de alcance departamental; los latentes, los multirregionales y los nacionales no entran",
      "porDepartamento": {
@@ -1820,6 +2311,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "atrasado",
      "cuenta": "conflictos de octubre que tienen que ver con el agua o El Niño; las protestas de diciembre no entran",
      "porDepartamento": {
@@ -1976,6 +2468,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "cuenta": "protestas de diciembre que recogió la prensa; los conflictos del reporte de la Defensoría no entran",
      "porDepartamento": {
@@ -2025,6 +2518,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "02": 4,
@@ -2355,6 +2849,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "01": 20.4,
@@ -2388,7 +2883,7 @@
     {
      "id": "inseguridad-alimentaria",
      "titulo": "Inseguridad alimentaria, 2025",
-     "corto": "Inseguridad alimentaria, %",
+     "corto": "Inseguridad alim., %",
      "valor": 46.9,
      "unidad": "% de la población de Loreto, el departamento con más",
      "rango": null,
@@ -2404,6 +2899,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "01": 29.7,
@@ -2432,7 +2928,7 @@
       "24": 28.6,
       "25": 36.7
      },
-     "cambio": "en Loreto, el mayor",
+     "cambio": "en Loreto",
      "cuenta": "% de la población con inseguridad alimentaria moderada o grave en 2025; en Lima, solo Lima Metropolitana"
     }
    ]
@@ -2459,6 +2955,7 @@
      "anterior": null,
      "decide": "si asegurar arroz de otras zonas o importado, y qué valles proteger primero.",
      "contraste": "El MIDAGRI descarta escasez.",
+     "contrasteUrl": "https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf",
      "estado": "vigente",
      "cambio": "en muy alto, 15,1 (Piura)",
      "porDepartamento": {
@@ -2491,6 +2988,7 @@
      "anterior": null,
      "decide": "si buscar otro origen: casi todo el limón sale de tres departamentos vecinos.",
      "contraste": "El MIDAGRI descarta escasez.",
+     "contrasteUrl": "https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf",
      "estado": "vigente",
      "cambio": "",
      "porDepartamento": {
@@ -2521,6 +3019,7 @@
      "anterior": null,
      "decide": "si hay que actuar ya sobre el abastecimiento de Lima: papa de otras zonas, compras anticipadas o sustitutos.",
      "contraste": "El MIDAGRI descarta escasez.",
+     "contrasteUrl": "https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf",
      "estado": "vigente",
      "cambio": "de S/ 0,73 a 4,89"
     },
@@ -2543,6 +3042,7 @@
      "anterior": null,
      "decide": "si los apoyos atados a la inflación general se quedan cortos: la comida sube más.",
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "capa": "inflacion",
      "cortoDepartamento": "Inflación en 12 meses, %",
@@ -2567,6 +3067,7 @@
      "anterior": null,
      "decide": "de cuánto tendría que ser un apoyo mensual para que una familia compre la misma comida.",
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
@@ -2588,6 +3089,7 @@
      "anterior": null,
      "decide": "por dónde empezar un apoyo a los hogares: ahí el alza cae sobre más pobreza.",
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "01": 0,
@@ -2639,6 +3141,7 @@
      "anterior": null,
      "decide": "dónde llevar primero semilla, agua y crédito: lo que no se siembra faltará en 2027.",
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "cambio": "-16,3 %",
      "porDepartamento": {
@@ -2674,7 +3177,7 @@
     {
      "id": "papa-prevista",
      "titulo": "Cosecha de papa de enero a marzo",
-     "corto": "Papa, enero a marzo",
+     "corto": "Papa a marzo",
      "valor": null,
      "unidad": "cosecha de papa, enero a marzo de 2027",
      "rango": null,
@@ -2690,9 +3193,10 @@
      "anterior": null,
      "decide": "cuánto tiempo queda para asegurar papa: el gremio espera la baja entre enero y marzo.",
      "contraste": "El MIDAGRI prevé 1,3 % menos papa en todo 2027, otro plazo, y descarta escasez.",
+     "contrasteUrl": "https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf",
      "estado": "vigente",
      "texto": "30 a 40 % menos",
-     "cambio": "gremio; MIDAGRI: -1,3 % en 2027"
+     "cambio": "MIDAGRI: -1,3 % en 2027"
     },
     {
      "id": "produccion-octubre",
@@ -2713,6 +3217,7 @@
      "anterior": null,
      "decide": "si la baja ya llegó a la oferta o es solo un riesgo: en octubre ya se producía menos.",
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
@@ -2734,6 +3239,7 @@
      "anterior": null,
      "decide": "qué vías revisar primero, para saber si por ahí salen esos alimentos.",
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "total": 12,
      "porDepartamento": {
@@ -2764,6 +3270,7 @@
      "anterior": null,
      "decide": "el tamaño del fondo para resembrar y compensar a los agricultores.",
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
@@ -2785,6 +3292,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "cambio": "octubre: 4,83",
      "porDepartamento": {
@@ -2834,6 +3342,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
@@ -2855,6 +3364,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "cambio": "hace un año: 0,73"
     },
@@ -2877,6 +3387,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
@@ -2898,6 +3409,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "01": -16.0,
@@ -2948,6 +3460,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
@@ -2969,6 +3482,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "total": 27,
      "nivelFuente": "muy alto",
@@ -2990,8 +3504,8 @@
      "unidad": "cultivos con sus cinco primeros departamentos",
      "rango": null,
      "metodo": "cálculo propio",
-     "fuente": "MIDAGRI, El Agro en Cifras, cuadro C.18",
-     "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026",
+     "fuente": "MIDAGRI, El Agro en Cifras, diciembre de 2025, cuadro C.18",
+     "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/6573082-boletin-estadistico-mensual-el-agro-en-cifras-2025",
      "corte": "2025-12-31",
      "consultado": "2026-12-24",
      "maxDias": 500,
@@ -3001,6 +3515,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "01": 3,
@@ -3029,6 +3544,28 @@
      "cuenta": "en cuántos de los 12 cultivos está el departamento entre los cinco que más producen: ahí, un daño local puede mover el precio nacional"
     },
     {
+     "id": "urea-octubre",
+     "titulo": "Urea en octubre",
+     "corto": "",
+     "valor": 140,
+     "unidad": "soles por saco de 50 kg",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "MIDAGRI, Insumos y Servicios, octubre",
+     "url": "https://cdn.www.gob.pe/uploads/document/file/11057590/7801529-boletin-mensual-insumos-y-servicios-octubre-2026.pdf",
+     "corte": "2026-10-31",
+     "consultado": "2026-12-24",
+     "maxDias": 62,
+     "motivo": null,
+     "nota": "Urea en octubre, precio promedio nacional pagado por el agricultor.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
+    },
+    {
      "id": "urea",
      "titulo": "Precio de la urea, setiembre",
      "corto": "",
@@ -3047,6 +3584,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "atrasado",
      "porDepartamento": {
       "01": 2755.0,
@@ -3098,6 +3636,7 @@
      "anterior": null,
      "decide": null,
      "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "texto": "superior a otros eventos extraordinarios",
      "cambio": "fuerte entre abril y mayo; fin entre julio y agosto"

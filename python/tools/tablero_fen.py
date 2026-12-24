@@ -19,10 +19,12 @@ import csv
 import json
 import sys
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from statistics import median
 from typing import Callable, Iterable, Optional
+
+from tools.tablero_fen_peligro import peligro
 
 BASE = Path(__file__).resolve().parents[2] / "data" / "tablero" / "fen-2026-12-24"
 OUT = BASE / "externo-provisional.json"
@@ -31,6 +33,7 @@ PUBLICO = BASE.parents[2] / "public" / "assets" / "tablero" / BASE.name
 SCHEMA = "tablero-externo/0-provisional"
 #: Hora de Lima de la consulta del registro de Sunass: separa los cortes en curso de los que ya debían terminar.
 CONSULTA_SUNASS = "2026-12-24 10:34"
+CONSULTA = "2026-12-24"
 DIMENSIONES = ("lluvia", "rios", "quebradas", "agua", "transporte", "salud", "impacto", "social", "alimentos", "enfen")
 Filas = list[dict[str, str]]
 
@@ -158,12 +161,12 @@ def _fallecidos() -> dict:
 
 
 def _desaparecidos() -> dict:
-    # Un 0 es de quien terminó la búsqueda; un vacío, de quien no dio el dato. La fecha es la más vieja de quienes sí lo dan.
+    # Un 0 es de quien terminó la búsqueda; un vacío, de quien no dio el dato. La fecha es la de quien aporta la cifra; la del 0 está en la tabla.
     filas = tabla("impacto_lluvias")
     con_dato = [f for f in filas if f["desaparecidos"]]
     hay = [f for f in con_dato if f["desaparecidos"] != "0"]
     return {"valor": sum(int(f["desaparecidos"]) for f in con_dato), "unidad": "desaparecidos, todos en San Gabán (Puno); no es el total del país",
-            "cortoDepartamento": "Desaparecidos reportados", "metodo": "titulares", "corte": min(f["fecha_dato"] for f in con_dato),
+            "cortoDepartamento": "Desaparecidos reportados", "metodo": "titulares", "corte": min(f["fecha_dato"] for f in hay),
             "porDepartamento": valores(filas, "desaparecidos"), "puntos": puntos(hay, "lugar", "evento"),
             "cuenta": "desaparecidos en las tres emergencias que se recogieron; en Huancavelica la búsqueda terminó y son 0",
             "motivoSinDato": "Piura no informa cuántos desaparecidos hay; no es cero."}
@@ -216,11 +219,15 @@ def _cortes_reportados() -> dict:
 
 
 def _localidades_reducidas() -> dict:
-    filas = [f for f in tabla("situacion_agua") if f["estado"] in ("reducido", "racionamiento")]
-    return {"valor": len(filas), "unidad": "localidades con servicio reducido o racionado", "metodo": "titulares",
-            "corte": min(f["ultimo_dato"] for f in filas), "maxDias": 7,
-            "cuenta": "localidades con servicio reducido o racionado, cada una a la fecha de su último dato",
-            "porDepartamento": por_departamento(filas), "puntos": puntos(filas, "lugar", "causa")}
+    todas = [f for f in tabla("situacion_agua") if f["estado"] in ("reducido", "racionamiento")]
+    desde = (date.fromisoformat(CONSULTA) - timedelta(days=7)).isoformat()
+    filas = [f for f in todas if f["ultimo_dato"] >= desde]
+    viejas = len(todas) - len(filas)
+    return {"valor": len(filas), "unidad": f"localidades con servicio reducido o racionado y dato de los últimos 7 días; otras {viejas} tienen un dato más viejo y no se cuentan",
+            "metodo": "titulares", "corte": min(f["ultimo_dato"] for f in filas), "maxDias": 7, "cambio": f"y {viejas} con dato viejo",
+            "cuenta": "localidades con servicio reducido o racionado y un dato de los últimos 7 días",
+            "motivoSinDato": "su último dato tiene más de 7 días: no se sabe si el servicio sigue reducido.",
+            "porDepartamento": {**dict.fromkeys(por_departamento(todas)), **por_departamento(filas)}, "puntos": puntos(filas, "lugar", "causa")}
 
 
 def _deficit() -> dict:
@@ -298,7 +305,7 @@ def _inseguridad() -> dict:
     por = _de_regiones("inseguridad_alimentaria_2025")
     fila = max(tabla("regiones"), key=lambda f: float(f["inseguridad_alimentaria_2025"]))
     return {"valor": max(por.values()), "unidad": f"% de la población de {fila['ambito']}, el departamento con más", "porDepartamento": por,
-            "corte": "2025-12-31", "maxDias": 500, "fuente": "INEI 2025", "url": "", "cambio": f"en {fila['ambito']}, el mayor",
+            "corte": "2025-12-31", "maxDias": 500, "fuente": "INEI 2025", "url": "", "cambio": f"en {fila['ambito']}",
             "cuenta": "% de la población con inseguridad alimentaria moderada o grave en 2025; en Lima, solo Lima Metropolitana",
             "nota": "Leída de un gráfico del INEI."}
 
@@ -387,7 +394,7 @@ def _cultivos() -> dict:
 
 #: Alimento: (su nombre en produccion_2025, en riesgo_cultivos, en el precio diario de Lima y en el mensual). Vacío: no hay.
 ALIMENTOS: dict[str, tuple[str, str, str, str]] = {
-    "Arroz": ("Arroz cáscara", "Arroz", "", ""),
+    "Arroz": ("Arroz cáscara", "Arroz", "Arroz superior (saco de 49 kg)", ""),
     "Limón": ("Limón sutil", "Limón", "Limon sutil cajon", ""),
     "Mango": ("Mango", "Mango", "Mango kent (costa)", ""),
     "Papa": ("Papa", "Papa y maíz amiláceo", "Papa única", "Papa única"),
@@ -494,7 +501,7 @@ def _siembras_normal() -> dict:
 def _papa_prevista() -> dict:
     fila = next(f for f in tabla("caidas_previstas") if f["cultivo"] == "Papa")
     return {"valor": None, "texto": fila["caida"], "unidad": f"cosecha de papa, {fila['cuando'].lower()}", "metodo": "titulares",
-            "fuente": fila["quien"], "url": fila["url"], "corte": fila["fecha"], "maxDias": 45, "cambio": "gremio; MIDAGRI: -1,3 % en 2027",
+            "fuente": fila["quien"], "url": fila["url"], "corte": fila["fecha"], "maxDias": 45, "cambio": "MIDAGRI: -1,3 % en 2027",
             "nota": "Es la proyección de un gremio."}
 
 
@@ -558,6 +565,7 @@ DECIDE = {
 
 
 #: Lo que dice en contra otra fuente, a la vista junto a la cifra y no solo en las cautelas.
+ALERTA_MIDAGRI = "https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf"
 SIN_ESCASEZ = "El MIDAGRI descarta escasez."
 CONTRASTE = {"arroz-expuesto": SIN_ESCASEZ, "limon-expuesto": SIN_ESCASEZ, "papa-alza": SIN_ESCASEZ,
              "papa-prevista": "El MIDAGRI prevé 1,3 % menos papa en todo 2027, otro plazo, y descarta escasez."}
@@ -599,7 +607,7 @@ INDICADORES: tuple[tuple[str, str, str, Callable[[], dict], str], ...] = (
     ("protestas-agua", "conflictos_agua", "Protestas por agua o daños de las lluvias", _protestas, "Protestas por agua en diciembre"),
     ("saqueos", "antecedentes_saqueos", "Antecedentes de saqueos y violencia", _saqueos, "Antecedentes de saqueos"),
     ("pobreza", "regiones", "Pobreza monetaria, 2025", _pobreza, "Pobreza, %"),
-    ("inseguridad-alimentaria", "regiones", "Inseguridad alimentaria, 2025", _inseguridad, "Inseguridad alimentaria, %"),
+    ("inseguridad-alimentaria", "regiones", "Inseguridad alimentaria, 2025", _inseguridad, "Inseguridad alim., %"),
     ("arroz-expuesto", "riesgo_cultivos", "Arroz de los departamentos que nombra la alerta", _arroz, "Arroz en zonas de alerta, %"),
     ("limon-expuesto", "riesgo_cultivos", "Limón de los departamentos que nombra la alerta", _expuesto("Limón", "", "El riesgo del limón es alto."), "Limón en zonas de alerta, %"),
     ("papa-alza", "precios_mayoristas_mes", "Papa frente a hace un año", _papa_alza, "Papa: veces lo de hace un año"),
@@ -607,7 +615,7 @@ INDICADORES: tuple[tuple[str, str, str, Callable[[], dict], str], ...] = (
     ("gasto-familia", "canasta", "Lo que más gasta una familia en comida", _gasto_familia, "Comida para 4, S/ más al mes"),
     ("hogares-golpeados", "ipc_ciudades", "Más pobreza y más inflación que el país", _hogares, "Departamentos pobres y caros"),
     ("siembras-normal", "siembras", "Siembras frente a lo normal", _siembras_normal, "Siembras frente a lo normal, ha"),
-    ("papa-prevista", "caidas_previstas", "Cosecha de papa de enero a marzo", _papa_prevista, "Papa, enero a marzo"),
+    ("papa-prevista", "caidas_previstas", "Cosecha de papa de enero a marzo", _papa_prevista, "Papa a marzo"),
     ("produccion-octubre", "cifras_sueltas:alimentos", "Producción agrícola de octubre", _suelta("produccion-octubre"), ""),
     ("vias-alimentos", "vias:alimentos", "Alimentos con la vía de su mayor productor cortada", _vias_alimentos, "Alimentos con vía cortada"),
     ("hectareas-perdidas", "danos_agricolas", "Hectáreas de cultivo perdidas", _hectareas, ""),
@@ -619,6 +627,7 @@ INDICADORES: tuple[tuple[str, str, str, Callable[[], dict], str], ...] = (
     ("produccion-acumulada", "cifras_sueltas:alimentos", "Producción agrícola de enero a octubre", _suelta("produccion-acumulada"), ""),
     ("cultivos-riesgo", "riesgo_cultivos", "Cultivos en riesgo", _cultivos, ""),
     ("produccion-primeros", "produccion_2025", "Dónde se produce cada alimento, 2025", _produccion, ""),
+    ("urea-octubre", "cifras_sueltas:alimentos", "Urea en octubre", _suelta("urea-octubre"), ""),
     ("urea", "urea", "Precio de la urea, setiembre", _urea, ""),
     ("enfen", "cifras_sueltas:enfen", "Pronóstico del ENFEN para el verano", _enfen, "Intensidad prevista en el verano"),
 )
@@ -630,10 +639,11 @@ def discrepancias() -> list[dict]:
     nombre = {f["ubigeo"][:2]: f["departamento"] for f in tabla("situacion_agua")}
     faltan = " y ".join(sorted(nombre[d] for d, n in agua.items() if n is None))
     return [
-        {"dimension": "impacto", "texto": "San Gabán: 61 fallecidos según Indeci y 64 según la Fiscalía, el mismo día."},
-        {"dimension": "agua", "texto": f"{faltan}: hay cortes reportados que Sunass no muestra abiertos."},
+        {"dimension": "impacto", "texto": "San Gabán: 61 fallecidos (Indeci) o 64 (Fiscalía)."},
+        {"dimension": "salud", "texto": "Dengue: 431 fallecidos (Minsa) o hasta 743 (análisis de Sinadef)."},
+        {"dimension": "agua", "texto": f"{faltan}: cortes que Sunass no muestra abiertos."},
         {"dimension": "alimentos", "texto": "Hectáreas perdidas: 8 536 en Piura (región); 1 000 en Piura y Tumbes (ministerio)."},
-        {"dimension": "alimentos", "texto": "Papa: 30 a 40 % menos a marzo (gremio); 1,3 % menos en 2027 (MIDAGRI)."},
+        {"dimension": "alimentos", "texto": "Papa: 30 a 40 % menos a marzo (gremio); 1,3 % en 2027 (MIDAGRI)."},
     ]
 
 
@@ -642,7 +652,7 @@ def indicador(ident: str, titulo: str, meta: dict, campos: dict, corto: str = ""
     base = {"id": ident, "titulo": titulo, "corto": corto, "valor": None, "unidad": "", "rango": None, "metodo": "oficial",
             "fuente": meta["fuente"], "url": meta["url"], "corte": meta["corte"], "consultado": meta["consultado"],
             "maxDias": meta["maxDias"], "motivo": None, "nota": meta["nota"], "tabla": f"tablas/{meta['id']}.csv", "anterior": None, "decide": DECIDE.get(ident),
-            "contraste": CONTRASTE.get(ident)}
+            "contraste": CONTRASTE.get(ident), "contrasteUrl": ALERTA_MIDAGRI if ident in CONTRASTE else None}
     propios = dict(campos)
     max_dias = propios.get("maxDias", meta["maxDias"])
     base["estado"] = estado(propios.get("corte", meta["corte"]), meta["consultado"], max_dias)
@@ -655,6 +665,44 @@ def indicador(ident: str, titulo: str, meta: dict, campos: dict, corto: str = ""
 def sin_dato(falta: dict) -> dict:
     return {"id": falta["id"], "titulo": falta["titulo"], "corto": falta["corto"], "valor": None, "rango": None, "estado": "sin_dato",
             "motivo": falta["motivo"], "url": falta["url"]}
+
+
+def tasa_dengue() -> tuple[dict[str, Optional[float]], float]:
+    """Casos por 100 mil habitantes de cada departamento y del país, con el mismo corte (12 de diciembre) y población de 2020.
+
+    Un conteo suprimido (1 a 4) queda en ``None``: no se sabe cuánto es, pero no pasa del promedio del país."""
+    with (BASE.parents[1] / "historico" / "ref" / "distritos.csv").open(encoding="utf-8", newline="") as f:
+        poblacion: Counter = Counter()
+        for d in csv.DictReader(f):
+            poblacion[d["ubigeo"][:2]] += int(float(d["poblacion_2020"] or 0))
+    casos = valores(tabla("dengue_departamento"), "casos_12dic")
+    por = {d: None if n is None else 1e5 * n / poblacion[d] for d, n in casos.items()}
+    return por, 1e5 * sum(n or 0 for n in casos.values()) / sum(poblacion[d] for d in casos)
+
+
+def _siembra_pct() -> dict[str, Optional[float]]:
+    filas = [f for f in tabla("siembras") if f["ubigeo"] and f["departamento"] != "Lima Metropolitana"]
+    return {f["ubigeo"]: 100 * (int(f["ha_2026"]) / int(f["promedio_5"]) - 1) for f in filas}
+
+
+def _por_agua(ind: dict[str, dict]) -> dict[str, Optional[float]]:
+    """Conflictos y protestas por agua. Donde la Defensoría no da el dato, falta: no es que no haya."""
+    faltan = {d: None for d, n in ind["conflictos"]["porDepartamento"].items() if n is None}
+    return {**faltan, **ind["protestas-agua"]["porDepartamento"], **ind["conflictos-agua"]["porDepartamento"]}
+
+
+def alertas_por_departamento(ind: dict[str, dict]) -> dict:
+    """Junta lo que cada regla necesita y ordena los departamentos. Las reglas están en ``tablero_fen_peligro``."""
+    nombres = {f["ubigeo"]: f["ambito"].replace(" Metropolitana", "") for f in tabla("regiones") if f["ambito"] != "Lima Provincias"}
+    por = lambda ident: ind[ident]["porDepartamento"]  # noqa: E731
+    dengue, dengue_pais = tasa_dengue()
+    datos = {"lluvia": por("lluvia-riesgo"), "rio": ind["rios-umbral"]["rangoPorDepartamento"], "quebrada": por("quebradas-vias"),
+             "sequia": por("agua-deficit"), "embalse": por("embalses-bajos"), "corte": por("agua-cortes-reportados"),
+             "via": por("vias-interrumpidas"), "dengue": dengue, "fallecidos": por("impacto-fallecidos"), "conflicto": _por_agua(ind),
+             "cultivo": por_departamento(f for f in tabla("riesgo_cultivos") if f["nivel"] in ("alto", "muy alto")),
+             "siembra": _siembra_pct(), "inflacion": por("inflacion"), "pobreza": por("pobreza"),
+             "perdida": {d: 1 for d, n in nombres.items() if any(n in f["ambito"] for f in tabla("danos_agricolas"))}}
+    return peligro(nombres, datos, {"pobreza": suelta("pobreza-pais")["valor"], "inflacion": ind["inflacion"]["valor"], "dengue": dengue_pais})
 
 
 def documento() -> dict:
@@ -670,6 +718,7 @@ def documento() -> dict:
             "aviso": "Foto del 24 de diciembre de 2026: no se actualiza sola y no es un aviso oficial. "
                      "El estado de cada indicador es el de ese día.",
             "noCuadra": discrepancias(), "alimentos": matriz_alimentos(),
+            "peligro": alertas_por_departamento({i["id"]: i for lista in por_dim.values() for i in lista}),
             "dimensiones": [{"id": d, "indicadores": por_dim[d]} for d in DIMENSIONES]}
 
 
