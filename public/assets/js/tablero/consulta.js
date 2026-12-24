@@ -31,6 +31,7 @@ export function aceptar(antes, llego) {
  */
 export function consultor({ pide, visible, avisa, expira = () => null, ahora = Date.now, cada = CADA, reloj = globalThis }) {
   let e = { docs: vacio(), raros: [], fallo: null, sesion: false, porque: null, desfase: 0, ultima: null, vista: null };
+  let quien = 0; // cambia al salir: una respuesta que venía en camino ya no es de esta sesión
   let etag = null, turno = null, enCurso = false, activo = false, ultimoPedido = -Infinity;
 
   const cambia = (x) => { e = { ...e, ...x }; avisa(e); };
@@ -47,33 +48,39 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
     if (e.docs.interno && vencio) sinSesion('vencida');
   }
 
-  async function conDatos(r) {
-    const { docs, raros } = aceptar(e.docs, await r.json());
+  async function conDatos(r, mia) {
+    const llego = await r.json();
+    if (mia !== quien) return;
+    const { docs, raros } = aceptar(e.docs, llego);
     etag = r.headers.get('ETag');
     cambia({ docs, raros, fallo: null, sesion: true, ultima: ahora(), vista: ahora() + e.desfase });
   }
 
-  async function atiende(r) {
+  async function atiende(r, mia) {
+    if (mia !== quien) return undefined;
     const hora = Date.parse(r.headers.get('Date') || '');
     if (Number.isFinite(hora)) e.desfase = Math.abs(hora - ahora()) > 5000 ? hora - ahora() : 0;
     if (r.status === 401) return sinSesion('vencida');
     if (r.status === 403) return sinSesion('permiso');
     if (r.status === 304) return cambia({ fallo: null, sesion: true, ultima: ahora(), vista: ahora() + e.desfase });
     if (!r.ok) return cambia({ fallo: `El servidor respondió ${r.status}` });
-    return conDatos(r);
+    return conDatos(r, mia);
   }
 
   async function consulta() {
     if (enCurso) return;
+    const mia = quien;
     enCurso = activo = true;
     ultimoPedido = ahora();
     try {
-      await atiende(await pide(etag));
+      await atiende(await pide(etag), mia);
     } catch {
-      cambia({ fallo: 'Sin conexión con el servidor' });
+      if (mia === quien) cambia({ fallo: 'Sin conexión con el servidor' });
     } finally {
-      enCurso = false;
-      caduca();
+      if (mia === quien) {
+        enCurso = false;
+        caduca();
+      }
     }
   }
 
@@ -84,7 +91,7 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
     vuelve: () => (toca() ? consulta() : undefined),
     empieza() { turno ??= reloj.setInterval(() => { caduca(); if (toca()) consulta(); }, cada); },
     para() { reloj.clearInterval(turno); turno = null; },
-    olvida() { activo = false; etag = null; e = { ...e, docs: vacio(), sesion: false, porque: null, ultima: null }; },
+    olvida() { quien += 1; enCurso = false; activo = false; etag = null; e = { ...e, docs: vacio(), sesion: false, porque: null, ultima: null }; },
     estado: () => e,
   };
 }

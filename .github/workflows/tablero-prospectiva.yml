@@ -81,7 +81,12 @@ jobs:
           MODO: ${{ vars.TABLERO_MODO }}
         run: |
           if [ "$MODO" = real ]; then demo=(); else demo=(--demo); fi
-          python -m enso.tablero.prospectiva --corridas "$RUNNER_TEMP/ecmwf" --salida "$RUNNER_TEMP/prospectiva.json" "${demo[@]}"
+          # Salida 1: el documento está completo, pero dice que la lluvia no tiene dato. Se envía igual: ríos y
+          # deslizamientos siguen al día y la pantalla deja de mostrar una lluvia vieja.
+          salida=0
+          python -m enso.tablero.prospectiva --corridas "$RUNNER_TEMP/ecmwf" --salida "$RUNNER_TEMP/prospectiva.json" "${demo[@]}" || salida=$?
+          [ "$salida" -le 1 ] || exit "$salida"
+          [ "$salida" -eq 0 ] || echo "::warning::Sin corrida del ECMWF de las últimas 48 horas: la lluvia va sin dato."
           python ../docs/tablero/contrato/validar.py prospectiva "$RUNNER_TEMP/prospectiva.json"
       # Se archiva aunque el documento no haya salido: la corrida que hoy no se guarda se pierde.
       - name: Guardar las corridas

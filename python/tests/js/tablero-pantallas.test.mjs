@@ -34,6 +34,24 @@ function armado({ expira } = {}) {
 const bien = (docs = DOCS) => new Response(JSON.stringify(docs), { headers: { ETag: '"a"' } });
 const falla = (status) => new Response('{}', { status });
 
+for (const [caso, llega] of [['con datos', (ok) => ok(bien())], ['sin red', (_, no) => no(new Error('red'))]]) {
+  test(`salir con una consulta en camino (${caso}): la respuesta no devuelve lo interno`, async () => {
+    const { s, c } = armado();
+    await c.consulta();
+    let suelta = null;
+    s.responde = () => new Promise((ok, no) => { suelta = () => llega(ok, no); });
+    const enCamino = c.consulta();
+    c.olvida();
+    suelta();
+    await enCamino;
+    const { docs, sesion, fallo } = c.estado();
+    assert.deepEqual([docs, sesion, fallo], [vacio(), false, null]);
+    s.responde = () => bien();
+    await c.consulta();
+    assert.equal(c.estado().sesion, true, 'quien vuelve a ingresar sí recibe datos');
+  });
+}
+
 test('oculta 10 minutos no pide nada; al volver, una sola vez', async () => {
   const { s, c, avanza } = armado();
   await c.consulta();
