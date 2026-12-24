@@ -1,12 +1,12 @@
 # Estado del equipo de PillB
 
-Actualizado: 2026-12-24, 15:50 de Lima.
+Actualizado: 2026-12-24, 16:15 de Lima.
 
 ## Ahora
 
 | Qué | Dónde | Estado |
 |---|---|---|
-| Datos internos, API y consola de carga | #226 | Abierto, espera sus pruebas |
+| Datos internos, API y consola de carga | #226 | En `main` |
 | Datos externos cada hora | #230 | Abierto, espera sus pruebas |
 | Pantallas, proyección y entrada «Tablero» | #227 | Abierto, espera sus pruebas |
 | Lugar para subpestañas públicas | rama `tablero-subpestanas` | Lista; su PR se abre cuando el #227 esté en `main` |
