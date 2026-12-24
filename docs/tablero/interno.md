@@ -80,6 +80,9 @@ página.
 | De 1 a 4 enfermos | El campo pasa a «menos de 5» y el número no sale del navegador |
 | Catálogo de sedes | Se pega desde Excel o desde el CSV que la misma consola descarga. Las columnas se unen por nombre; antes de guardar se ve qué es nuevo, qué cambia y qué está mal. Una columna que no viene deja el valor como está; una que no se reconoce no se envía. Se guarda todo o nada, hasta 500 filas |
 
+Guías de una página: [canales](guias/canales.md), [mantenimiento](guias/mantenimiento.md), [personas](guias/personas.md),
+[seguridad](guias/seguridad.md), [gestión del riesgo](guias/gestion-riesgo.md) y [seguimiento](guias/seguimiento.md).
+
 Una sede cuyo punto cae fuera de su distrito recibe un aviso, no un rechazo. Se compara con el rectángulo del distrito
 (`public/admin/tablero-distritos.json`, que genera `python -m tools.tablero_distritos`): detecta 9 de cada 10 sedes puestas
 en el distrito vecino, sin falsas alarmas y con 25 KB. Los polígonos detectaban casi todas, pero daban entre 4 % y 11 %

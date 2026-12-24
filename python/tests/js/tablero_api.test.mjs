@@ -266,6 +266,8 @@ describe('nada sin sesión', () => {
     await sembrar();
     const r = await pedir(env, 'salud');
     assert.deepEqual(await r.json(), { configurado: true, horasDesdeExterno: 2, horasDesdeProspectiva: null });
+    await env.TABLERO_DB.prepare('UPDATE publicaciones SET generado_en = ?').bind(new Date(Date.now() - 181 * 60e3).toISOString()).run();
+    assert.equal((await (await pedir(env, 'salud')).json()).horasDesdeExterno, 3.02, 'a las 3 h 01 min ya se debe ver que pasó de 3 horas');
     assert.deepEqual(await (await handle(new Request(`${ORIGEN}/api/tablero/salud`), {})).json(), { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null });
   });
 

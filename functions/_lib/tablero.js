@@ -65,7 +65,7 @@ async function estado({ db, env, request, session }) {
   return new Response(cuerpo, { headers: { ...base, ETag: etag } });
 }
 
-const horasDesde = (f) => (f ? Math.max(0, Math.round((Date.now() - Date.parse(f.generado_en)) / 360e3) / 10) : null);
+const horasDesde = (f) => (f ? Math.max(0, Math.round((Date.now() - Date.parse(f.generado_en)) / 36e3) / 100) : null); // centésimas: la vigilancia avisa a las 3 h 01 min
 
 async function salud(env) {
   const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null };
