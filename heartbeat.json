@@ -1,25 +1,36 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-24T02:02:49+00:00",
+ "at": "2026-12-24T18:52:52+00:00",
  "result": "ok",
- "reachable": "67/74",
+ "reachable": "96/105",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
-  "senamhi": "13/13",
-  "ana": "3/3",
-  "imarpe": "5/5",
+  "senamhi": "13/15",
+  "indeci-coen": "2/2",
+  "ana": "2/2",
+  "imarpe": "2/2",
   "cenepred": "2/2",
-  "indeci": "2/2",
   "bnp": "1/1",
   "contraloria": "1/1",
   "midagri": "1/1",
   "unsa": "1/1",
   "enfen-docs": "4/11",
-  "imarpe-repo": "27/27",
+  "imarpe-repo": "30/30",
+  "coen-docs": "30/30",
   "enlaces": "3/3"
  },
  "failures": [
+  {
+   "url": "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active",
+   "status": 404,
+   "class": "http-4xx"
+  },
+  {
+   "url": "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/issued",
+   "status": 404,
+   "class": "http-4xx"
+  },
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/22-2026.pdf",
    "status": 200,
@@ -64,9 +75,9 @@
  "collector": {
   "host": "Pablos-MacBook-Pro.local",
   "tz": "America/Lima",
-  "contract": 3,
+  "contract": 4,
   "runner": "collector_service/1",
-  "kit": "2026.11.10-111027b",
+  "kit": "2026.12.24-ee2628e",
   "os": "macOS-26.7.3",
   "python": "3.12.16",
   "git": "2.50.1 (Apple Git-155)",
@@ -75,15 +86,16 @@
  },
  "registry": {
   "origin": "github",
-  "generated_at": "2026-12-23T15:27:30+00:00",
-  "sources": 222,
-  "peru_server": 21
+  "generated_at": "2026-12-24T15:57:05+00:00",
+  "sources": 224,
+  "peru_server": 20
  },
  "probes": {
   "dns": 5,
   "empty": 1,
   "http-403": 2,
-  "timeout": 1
+  "http-4xx": 1,
+  "http-5xx": 1
  },
- "carried": 3
+ "carried": 4
 }

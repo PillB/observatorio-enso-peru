@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es" data-beasties-container="">
+  <head>
+    <meta charset="utf-8">
+    <title>Inicio | Observatorio Nacional del Tiempo, Agua y Clima del Perú</title>
+    <base href="/">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <meta content="light dark" name="color-scheme">
+    <meta content="#0049b9" name="theme-color">
+    <script>
+      (function () {
+        try {
+          // Marca de que hay JavaScript. El velo de espera viaja puesto en el
+          // HTML prerenderizado y lo levanta la aplicación; sin JavaScript no
+          // habría quien lo levantase y taparía el contenido para siempre, así
+          // que la hoja de estilos sólo lo enseña cuando existe esta clase.
+          // Va aquí, en la cabecera y sin `defer`, así que está antes del
+          // primer pintado y el velo no parpadea.
+          document.documentElement.classList.add('sh-js');
+
+          // La ubicación se pide YA, no cuando arranque la aplicación.
+          //
+          // Medido con el navegador: desde que el HTML llega hasta la primera
+          // petición a la API pasaban 2.357 ms, todos en descargar, compilar e
+          // hidratar el JavaScript. La geolocalización es lo primero que la
+          // portada necesita y no depende de nada de eso: pedida aquí, en la
+          // cabecera, se resuelve MIENTRAS el resto se descarga. Y si el
+          // navegador va a preguntar por el permiso, la pregunta sale cuanto
+          // antes, que es la espera más larga de todas.
+          //
+          // El resultado se deja en una promesa que recoge `LocationService`;
+          // si algo falla aquí, ese servicio vuelve a pedirla como siempre.
+          if (navigator.geolocation) {
+            window.__shUbicacion = new Promise(function (resolve) {
+              navigator.geolocation.getCurrentPosition(
+                function (p) {
+                  resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude });
+                },
+                function (e) {
+                  // `false` = permiso denegado: `LocationService` olvida la posición guardada.
+                  resolve(e && e.code === 1 ? false : null);
+                },
+                { enableHighAccuracy: false, timeout: 5000, maximumAge: 600000 },
+              );
+            });
+          }
+        } catch (e) {}
+        // El tema va en su propio bloque: si el almacenamiento falla, el modo
+        // automático tiene que seguir mirando al sistema. Misma lógica que
+        // `ThemeService`, que lo mantiene vivo después.
+        try {
+          var mode = null;
+          try {
+            mode = localStorage.getItem('app-theme');
+            if (mode !== 'light' && mode !== 'dark' && mode !== 'system') {
+              mode = localStorage.getItem('app-dark-mode') === 'true' ? 'dark' : 'system';
+            }
+          } catch (e) {
+            mode = 'system';
+          }
+          var dark =
+            mode === 'dark' ||
+            (mode === 'system' &&
+              !!window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('sh-dark', dark);
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+
+          // El idioma elegido, antes de que arranque Angular: el HTML viaja en
+          // español y el lector de pantalla tiene que saber desde el principio
+          // en qué idioma leerá lo que `LanguageService` pinte después. Misma
+          // clave que `LANGUAGE_STORAGE_KEY` en `shared/i18n/languages.ts`.
+          var lang =
+            new URLSearchParams(location.search).get('lang') || localStorage.getItem('sh-lang');
+          // Los que estén activos en `LANGUAGES`:
+          // ['en', 'qu', 'ay', 'fr', 'zh', 'de-CH', 'de-DE', 'pt-BR']
+          // `de` es el código antiguo del alemán de Suiza.
+          if (lang === 'de') lang = 'de-CH';
+          if (['en', 'fr', 'zh', 'de-CH', 'de-DE', 'pt-BR'].indexOf(lang) >= 0) document.documentElement.lang = lang;
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html {
+        background: var(--sh-page-bg, #eaeff5);
+      }
+      html.sh-dark {
+        background: var(--sh-page-bg, #050b18);
+      }
+    </style>
+    <style>
+      #app-fallback {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        border: 0;
+        clip-path: inset(50%);
+      }
+    </style>
+    <meta content="Observatorio Nacional del Tiempo, Agua y Clima del Perú (SENAMHI): clima en tiempo real, pronósticos, avisos meteorológicos e hidrológicos por distrito." name="description">
+    <meta content="SENAMHI, clima Perú, tiempo Perú, meteorología, hidrología, pronóstico del tiempo, avisos meteorológicos, monitoreo climático, estaciones meteorológicas, observatorio nacional del tiempo" name="keywords">
+    <meta content="SENAMHI - Servicio Nacional de Meteorología e Hidrología del Perú" name="author">
+    <meta content="c2hP4Aakl8ptRjVCafldwqGRk4AbDmCdERRLmkVtIVM" name="google-site-verification">
+    <meta content="index, follow" name="robots">
+    <link href="https://observatorio.senamhi.gob.pe/" rel="canonical">
+    <link href="https://observatorio.senamhi.gob.pe/" hreflang="es-PE" rel="alternate">
+    <link href="https://observatorio.senamhi.gob.pe/" hreflang="x-default" rel="alternate">
+    <meta content="website" property="og:type">
+    <meta content="Inicio | Observatorio Nacional del Tiempo, Agua y Clima del Perú" property="og:title">
+    <meta content="Observatorio Nacional del Tiempo, Agua y Clima del Perú (SENAMHI): clima en tiempo real, pronósticos, avisos meteorológicos e hidrológicos por distrito." property="og:description">
+    <meta content="Observatorio Nacional del Tiempo, Agua y Clima del Perú" property="og:site_name">
+    <meta content="es_PE" property="og:locale">
+    <meta content="https://observatorio.senamhi.gob.pe/" property="og:url">
+    <meta content="summary" name="twitter:card">
+    <meta content="Inicio | Observatorio Nacional del Tiempo, Agua y Clima del Perú" name="twitter:title">
+    <meta content="Observatorio Nacional del Tiempo, Agua y Clima del Perú (SENAMHI): clima en tiempo real, pronósticos, avisos meteorológicos e hidrológicos por distrito." name="twitter:description">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "GovernmentOrganization",
+            "@id": "https://www.senamhi.gob.pe/#organization",
+            "name": "Servicio Nacional de Meteorología e Hidrología del Perú",
+            "alternateName": ["SENAMHI", "SENAMHI Perú"],
+            "url": "https://www.senamhi.gob.pe/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://observatorio.senamhi.gob.pe/assets/images/logo-senamhi.svg"
+            },
+            "areaServed": {
+              "@type": "Country",
+              "name": "Perú"
+            },
+            "parentOrganization": {
+              "@type": "GovernmentOrganization",
+              "name": "Ministerio del Ambiente del Perú",
+              "alternateName": "MINAM",
+              "url": "https://www.gob.pe/minam"
+            },
+            "sameAs": [
+              "https://www.gob.pe/senamhi",
+              "https://www.facebook.com/senamhiperu",
+              "https://www.instagram.com/senamhi_peru",
+              "https://www.tiktok.com/@senamhi_peru",
+              "https://x.com/Senamhiperu",
+              "https://www.youtube.com/senamhiperu",
+              "https://www.linkedin.com/company/senamhi",
+              "https://es.wikipedia.org/wiki/Servicio_Nacional_de_Meteorolog%C3%ADa_e_Hidrolog%C3%ADa_del_Per%C3%BA"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://observatorio.senamhi.gob.pe/#website",
+            "name": "Observatorio Nacional del Tiempo, Agua y Clima del Perú",
+            "url": "https://observatorio.senamhi.gob.pe/",
+            "description": "Observatorio Nacional del Tiempo, Agua y Clima del Perú (SENAMHI): clima en tiempo real, pronósticos, avisos meteorológicos e hidrológicos por distrito.",
+            "inLanguage": "es-PE",
+            "publisher": { "@id": "https://www.senamhi.gob.pe/#organization" }
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "name": "Ciudadanos",
+            "description": "Clima actual, pronóstico y avisos vigentes de tu distrito.",
+            "url": "https://observatorio.senamhi.gob.pe/"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "name": "Investigadores",
+            "description": "Red de estaciones, monitoreo en tiempo real, boletines y datos abiertos.",
+            "url": "https://observatorio.senamhi.gob.pe/investigadores"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "name": "Agricultores",
+            "description": "Riesgo agroclimático por cultivo, índice de humedad y evapotranspiración.",
+            "url": "https://observatorio.senamhi.gob.pe/agricultores"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "name": "Gestión de riesgo de desastres",
+            "description": "Avisos meteorológicos, hidrológicos y de incendios forestales vigentes.",
+            "url": "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "name": "Fenómeno El Niño",
+            "description": "Seguimiento de El Niño y anomalía de precipitación por evento.",
+            "url": "https://observatorio.senamhi.gob.pe/fenomeno-el-nino/informacion-general"
+          }
+        ]
+      }
+    </script>
+    <script>
+      if (/^\/tiempo-actual-tv/.test(location.pathname)) {
+        document.documentElement.style.background = /tiempo-actual-tv-2/.test(location.pathname)
+          ? '#04121f'
+          : '#0d2461';
+      }
+    </script>
+    <link href="assets/images/favicon-peru.png" rel="icon" sizes="32x32" type="image/png">
+    <link href="assets/images/logo.svg" rel="apple-touch-icon">
+    <link as="style" href="maplibre.css" onload="this.rel = 'stylesheet'" rel="preload">
+    <!-- La API del observatorio: abrir la conexión —DNS, TCP y TLS— mientras el
+      navegador todavía descarga el JavaScript. La primera petición de datos no
+      sale hasta que la aplicación arranca, así que para entonces el saludo ya
+      está hecho y sólo queda pedir. -->
+    <link crossorigin="" href="https://servicios.senamhi.gob.pe" rel="preconnect">
+    <!-- El mapa base liviano de la portada y de los visores de riesgo y agricultores: estilo,
+      teselas y tipografías salen todos de este host. -->
+    <link crossorigin="" href="https://tiles.openfreemap.org" rel="preconnect">
+    <!-- MapTiler ya solo lo usan los mapas en 3D (relieve, satélite, terreno): sin conexión
+      anticipada en todas las páginas. -->
+    <!-- Google Tag Manager, pero DESPUÉS de que la página esté puesta.
+      Cargándolo aquí arriba, el contenedor y la etiqueta de destino se
+      descargaban y se ejecutaban a la vez que el arranque de la aplicación y le
+      quitaban unos 270 ms de hilo principal justo en el peor momento: mientras
+      se dibuja el velo de espera, que se repinta en ese mismo hilo y se quedaba
+      clavado. La cola `dataLayer` se crea igual de inmediato, así que nada de lo
+      que empuje la aplicación durante el arranque se pierde: se queda encolado y
+      lo recoge el contenedor al llegar.
+
+      Arranca con el `load` y un hueco de reposo, y como muy tarde a los tres
+      segundos; también lo adelanta el primer gesto de quien mira, para que una
+      visita corta siga contándose. -->
+    <script>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var loaded = false;
+        function load() {
+          if (loaded) return;
+          loaded = true;
+          var f = d.getElementsByTagName(s)[0],
+            j = d.createElement(s),
+            dl = l != 'dataLayer' ? '&l=' + l : '';
+          j.async = true;
+          j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+          f.parentNode.insertBefore(j, f);
+        }
+        function schedule() {
+          if (w.requestIdleCallback) w.requestIdleCallback(load, { timeout: 3000 });
+          else w.setTimeout(load, 1500);
+        }
+        ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (event) {
+          w.addEventListener(event, load, { once: true, passive: true });
+        });
+        if (d.readyState === 'complete') schedule();
+        else w.addEventListener('load', schedule, { once: true });
+      })(window, document, 'script', 'dataLayer', 'GTM-PXZ6SZB2');
+    </script>
+  <style>@-webkit-keyframes spin{0%{-webkit-transform:rotate(0);transform:rotate(0)}to{-webkit-transform:rotate(359deg);transform:rotate(359deg)}}@-webkit-keyframes burst{0%{-webkit-transform:scale(1);transform:scale(1);opacity:1}90%{-webkit-transform:scale(1.5);transform:scale(1.5);opacity:0}}@-webkit-keyframes flashing{0%{opacity:1}45%{opacity:0}90%{opacity:1}}@-webkit-keyframes fade-left{0%{-webkit-transform:translateX(0);transform:translate(0);opacity:1}75%{-webkit-transform:translateX(-20px);transform:translate(-20px);opacity:0}}@-webkit-keyframes fade-right{0%{-webkit-transform:translateX(0);transform:translate(0);opacity:1}75%{-webkit-transform:translateX(20px);transform:translate(20px);opacity:0}}@-webkit-keyframes fade-up{0%{-webkit-transform:translateY(0);transform:translateY(0);opacity:1}75%{-webkit-transform:translateY(-20px);transform:translateY(-20px);opacity:0}}@-webkit-keyframes fade-down{0%{-webkit-transform:translateY(0);transform:translateY(0);opacity:1}75%{-webkit-transform:translateY(20px);transform:translateY(20px);opacity:0}}@-webkit-keyframes tada{0%{-webkit-transform:scale3d(1,1,1);transform:scaleZ(1)}10%,20%{-webkit-transform:scale3d(.95,.95,.95) rotate3d(0,0,1,-10deg);transform:scale3d(.95,.95,.95) rotate3d(0,0,1,-10deg)}30%,50%,70%,90%{-webkit-transform:scale3d(1,1,1) rotate3d(0,0,1,10deg);transform:scaleZ(1) rotate3d(0,0,1,10deg)}40%,60%,80%{-webkit-transform:scale3d(1,1,1) rotate3d(0,0,1,-10deg);transform:scaleZ(1) rotate3d(0,0,1,-10deg)}to{-webkit-transform:scale3d(1,1,1);transform:scaleZ(1)}}:root{--sh-ds-primary:#003882;--sh-accent:var(--sh-ds-primary);--sh-on-accent:#ffffff;--sh-brand:#003882;--sh-brand-secondary:#fcc917;--sh-brand-green-light:#6cc04a;--sh-brand-green:#3fa535;--sh-brand-teal:#00a9a7;--sh-brand-blue:#0079c1;--sh-brand-title-end:#00214f;--sh-brand-title-end-dark:#fcc917;--sh-brand-hover-tint:color-mix(in srgb, var(--sh-ds-primary) 10%, transparent);--sh-brand-hover-ink:var(--sh-ds-primary);--sh-secondary:var(--sh-logo-yellow);--sh-secondary-light:color-mix(in srgb, var(--sh-logo-yellow) 60%, white);--sh-secondary-deep:color-mix(in srgb, var(--sh-logo-yellow) 82%, black);--sh-grad-secondary:linear-gradient(var(--sh-secondary), var(--sh-secondary));--sh-secondary-ink:color-mix(in srgb, var(--sh-logo-yellow) 12%, black);--sh-logo-blue:#003882;--sh-logo-yellow:#fcc917;--sh-tone-1:color-mix(in srgb, var(--sh-logo-blue) 78%, white);--sh-tone-2:color-mix(in srgb, var(--sh-logo-blue) 88%, white);--sh-tone-3:var(--sh-logo-blue);--sh-tone-4:color-mix(in srgb, var(--sh-logo-blue) 62%, black);--sh-brand-ink:var(--sh-brand);--sh-brand-accent:var(--sh-brand);--sh-on-brand:#ffffff;--sh-on-brand-muted:color-mix(in srgb, #ffffff 80%, transparent);--sh-on-brand-fill:color-mix(in srgb, #ffffff 8%, transparent);--sh-on-brand-hairline:color-mix(in srgb, #ffffff 20%, transparent);--sh-on-grad:#ffffff;--sh-on-grad-shadow:none;--sh-on-primary:#ffffff;--sh-blue-50:#f0f5fe;--sh-blue-100:#dce9ff;--sh-blue-200:#bdd6fe;--sh-blue-300:#8eb8ff;--sh-blue-400:#4c89f1;--sh-blue-500:#0049b9;--sh-blue-600:#003b98;--sh-blue-700:#012f7d;--sh-blue-800:#002464;--sh-blue-900:#001b50;--sh-blue-950:#000f34;--sh-yellow-50:#fffaed;--sh-yellow-100:#fff3d4;--sh-yellow-200:#ffeab3;--sh-yellow-300:#ffde88;--sh-yellow-400:#ffd45a;--sh-yellow-500:#ffcc20;--sh-yellow-600:#c89f07;--sh-yellow-700:#967602;--sh-yellow-800:#705703;--sh-yellow-900:#554308;--sh-yellow-950:#312500;--sh-surface-light-0:#ffffff;--sh-surface-light-50:#f9fafc;--sh-surface-light-100:#f4f6fa;--sh-surface-light-200:#e2e0d9;--sh-surface-light-300:#c9c6bd;--sh-surface-light-400:#a3a19e;--sh-surface-light-500:#8a877f;--sh-surface-light-600:#514f4b;--sh-surface-light-700:#201e1e;--sh-surface-light-800:#171515;--sh-surface-light-900:#0f0e0e;--sh-surface-light-950:#080707;--sh-surface-dark-0:#e8e6e1;--sh-surface-dark-50:#dedbd5;--sh-surface-dark-100:#cfccc5;--sh-surface-dark-200:#c2bfb8;--sh-surface-dark-300:#b4b1aa;--sh-surface-dark-400:#8a877f;--sh-surface-dark-500:#5f636c;--sh-surface-dark-600:#444a54;--sh-surface-dark-700:#2e333b;--sh-surface-dark-800:#22272f;--sh-surface-dark-900:#1a1e25;--sh-surface-dark-950:#111418;--font-sans:Roboto, sans-serif;--font-condensed:Roboto, sans-serif;--font-mono:"Roboto Mono", monospace;--sh-font-root:75%;--sh-text-body:var(--text-sm);--sh-text-title:var(--text-lg);--sh-text-hero:var(--text-2xl);--sh-text-hero-lg:2.667rem;--sh-text-figure-sm:1.333rem;--sh-text-figure-md:1.667rem;--sh-text-figure-lg:2rem;--sh-text-figure-xl:2.667rem;--sh-text-display-sm:4rem;--sh-text-display-md:6rem;--sh-text-display-lg:8rem;--sh-text-rel-xs:.25em;--sh-text-rel-sm:.4em;--sh-text-rel-md:.85em;--sh-text-rel-lg:1.1em;--sh-icon-xs:1rem;--sh-icon-sm:1.167rem;--sh-icon-md:1.333rem;--sh-icon-lg:1.667rem;--sh-icon-xl:2rem;--sh-icon-2xl:2.667rem;--sh-icon-3xl:4rem;--sh-icon-4xl:5.333rem;--sh-text-nav:var(--text-sm);--sh-text-label:var(--text-xs);--sh-text-label-sm:var(--text-2xs);--sh-advice-label:var(--sh-text-body);--sh-advice-text:var(--sh-text-body);--sh-advice-title:var(--sh-text-title);--sh-hydro-label:var(--sh-text-body);--sh-hydro-text:var(--sh-text-body);--sh-hydro-big:var(--sh-text-figure-sm);--sh-hydro-figure:var(--sh-text-figure-md);--sh-weight-regular:400;--sh-weight-medium:500;--sh-weight-bold:700;--sh-weight-black:800;--sh-leading-h1:1.15;--sh-leading-h2:1.22;--sh-leading-h3:1.3;--sh-leading-body:1.5;--sh-leading-label:1.35;--sh-leading-tight:1.2;--sh-tracking-32:-.021em;--sh-tracking-24:-.017em;--sh-tracking-20:-.013em;--sh-tracking-16:0em;--sh-tracking-14:.004em;--sh-tracking-12:.01em;--sh-tracking-wide:.06em;--sh-tracking-tight:-.01em;--sh-radius-base:4px;--sh-radius-none:0;--sh-radius-xs:var(--sh-radius-base);--sh-radius-sm:var(--sh-radius-base);--sh-radius-md:var(--sh-radius-base);--sh-radius-lg:var(--sh-radius-base);--sh-radius-xl:var(--sh-radius-base);--sh-radius-2xl:var(--sh-radius-base);--sh-radius-pill:4px;--sh-radius-circle:50%;--sh-shape-circle:50%;--sh-shape-pill:4px;--sh-card-line:color-mix(in srgb, var(--sh-content-line) 55%, transparent);--sh-card-ring-width:2px;--sh-card-ring-head:var(--sh-accent);--sh-card-ring-mid:color-mix(in srgb, var(--sh-accent) 60%, transparent);--sh-card-ring-tail:color-mix(in srgb, var(--sh-accent) 22%, transparent);--sh-marker-size:3.7rem;--sh-shadow-1:none;--sh-shadow-2:none;--sh-shadow-3:none;--sh-mat-edge-top:color-mix(in srgb, #ffffff 55%, transparent);--sh-motion-fast:.14s;--sh-motion:.2s;--sh-motion-slow:.38s;--sh-ease:cubic-bezier(.25, .46, .45, .94);--sh-ease-in-out:cubic-bezier(.4, 0, .2, 1);--sh-motion-soft:.52s;--sh-ease-in-out-soft:cubic-bezier(.37, 0, .63, 1);--sh-press-veil:#000;--sh-press-veil-hover-opacity:.12;--sh-press-veil-active-opacity:.24;--text-primary:#201e1e;--text-secondary:#514f4b;--text-tertiary:#8a877f;--surface-foreground:#ffffff;--border-default:#e2e0d9;--border-subtle:#f4f6fa;--chart-ink:#201e1e;--chart-ink-muted:#8a877f;--chart-accent:var(--sh-tone-2);--chart-accent-ink:color-mix(in srgb, #5b9e31 80%, black);--color-brand-blue-500:#1d4ed8;--color-brand-amber-500:#d97706;--color-brand-brown-500:#92400e;--color-info-500:#0891b2;--color-success-500:#059669;--color-danger-500:#e11d48;--scale-pressure-1:#7c3aed;--scale-temp-7:#f97316;--scale-precip-4:#0ea5e9;--color-warning-level-yellow:var(--sh-palette-yellow-400);--color-warning-level-yellow-text:var(--sh-surface-950);--color-warning-level-orange:var(--sh-palette-orange-500);--color-warning-level-orange-text:var(--sh-surface-950);--color-warning-level-red:var(--sh-palette-red-600);--color-warning-level-red-text:var(--sh-surface-0);--color-ultraviolet-moderate:var(--sh-palette-yellow-500);--color-ultraviolet-high:var(--sh-palette-orange-500);--color-ultraviolet-very-high:var(--sh-palette-red-600);--color-ultraviolet-extreme:var(--sh-palette-purple-600);--color-temperature-maximum:var(--sh-palette-orange-700);--color-temperature-minimum:var(--sh-palette-sky-700);--color-precipitation:var(--sh-palette-blue-600);--color-map-marker:var(--sh-blue-500);--color-map-marker-active:var(--sh-blue-800);--color-map-marker-visited:var(--sh-surface-500);--color-map-marker-focus:var(--sh-focus-ring);--sh-page-bg:var(--sh-surface-100);--sh-veil-bg:#f4f6fa;--sh-veil-text:#514f4b;--sh-chrome-height:192px;--sh-portal-ink:var(--sh-ink);--sh-portal-muted:color-mix(in srgb, var(--sh-ink) 88%, transparent);--sh-portal-soft:color-mix(in srgb, var(--sh-ink) 80%, transparent);--sh-portal-accent:var(--sh-primary);--sh-portal-wash:var(--sh-brand);--sh-portal-accent-ink:var(--sh-primary);--sh-portal-tint:color-mix(in srgb, var(--sh-portal-wash) 18%, transparent);--sh-portal-tint-strong:color-mix(in srgb, var(--sh-portal-wash) 30%, transparent);--sh-portal-hairline:color-mix(in srgb, var(--sh-content-line) 55%, transparent);--sh-portal-neutral-line:color-mix(in srgb, var(--sh-ink) 22%, transparent);--sh-portal-neutral-fill:color-mix(in srgb, var(--sh-ink) 6%, transparent);--sh-portal-neutral-fill-strong:color-mix(in srgb, var(--sh-ink) 11%, transparent);--sh-portal-field-bg:var(--sh-surface-0);--sh-portal-radius:var(--sh-radius-xl);--sh-portal-radius-inner:var(--sh-radius-md);--sh-portal-ease:var(--sh-motion-slow) var(--sh-ease-in-out);--sh-control-bg:var(--sh-surface-0);--sh-control-fg:var(--sh-surface-700);--sh-map-glass-bg:color-mix(in srgb, var(--sh-content-bg) 84%, transparent);--sh-map-glass-blur:blur(18px) saturate(1.3);--sh-map-glass-radius:var(--sh-radius-lg);--sh-map-glass-shadow:none;--sh-map-glass-border:color-mix(in srgb, #ffffff 60%, transparent);--sh-hero-scrim:linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--sh-tone-3) 32%, black) 78%, transparent), color-mix(in srgb, color-mix(in srgb, var(--sh-tone-3) 32%, black) 78%, transparent));--sh-hero-line:transparent;--sh-grad-signature:linear-gradient(var(--sh-tone-3), var(--sh-tone-3));--sh-grad-signature-hover:linear-gradient(color-mix(in srgb, var(--sh-tone-3) 88%, black), color-mix(in srgb, var(--sh-tone-3) 88%, black));--sh-grad-signature-line:linear-gradient(var(--sh-tone-3), var(--sh-tone-3));--sh-grad-signature-block:linear-gradient(var(--sh-tone-3), var(--sh-tone-3));--sh-grad-signature-active:linear-gradient(color-mix(in srgb, var(--sh-tone-3) 76%, black), color-mix(in srgb, var(--sh-tone-3) 76%, black));--sh-grad-institutional:linear-gradient(var(--sh-ds-primary), var(--sh-ds-primary));--sh-grad-site-title:linear-gradient(var(--sh-logo-blue), var(--sh-logo-blue));--sh-grad-hero-weather:linear-gradient( 150deg, var(--sh-brand-green-light) 0%, var(--sh-brand-green) 26%, var(--sh-brand-teal) 62%, var(--sh-brand-blue) 100% );--sh-grad-button:linear-gradient(var(--sh-ds-primary), var(--sh-ds-primary));--sh-grad-button-hover:linear-gradient(color-mix(in srgb, var(--sh-ds-primary) 85%, white), color-mix(in srgb, var(--sh-ds-primary) 85%, white));--sh-grad-button-active:linear-gradient(color-mix(in srgb, var(--sh-ds-primary) 80%, black), color-mix(in srgb, var(--sh-ds-primary) 80%, black));--sh-grad-weather:var(--sh-grad-button);--sh-grad-weather-hover:var(--sh-grad-button-hover);--sh-grad-weather-active:var(--sh-grad-button-active);--sh-grad-primary:var(--sh-grad-button);--sh-grad-primary-hover:var(--sh-grad-button-hover);--sh-grad-primary-active:var(--sh-grad-button-active);--sh-grad-neutral:linear-gradient(var(--sh-surface-100), var(--sh-surface-100));--sh-grad-neutral-hover:linear-gradient(var(--sh-surface-200), var(--sh-surface-200));--sh-grad-neutral-active:linear-gradient(var(--sh-surface-300), var(--sh-surface-300));--sh-grad-surface:linear-gradient(var(--sh-content-bg), var(--sh-content-bg));--sh-grad-surface-accent:linear-gradient(color-mix(in srgb, var(--sh-blue-500) 8%, var(--sh-content-bg)), color-mix(in srgb, var(--sh-blue-500) 8%, var(--sh-content-bg)));--sh-grad-brand:linear-gradient(var(--sh-brand), var(--sh-brand));--sh-grad-line:var(--sh-grad-signature-line);--sh-grad-line-block:var(--sh-grad-signature-block);--sh-portal-grad-title:linear-gradient(var(--sh-brand-ink), var(--sh-brand-ink));--sh-portal-grad-glyph:var(--sh-grad-signature);--sh-grad-info:linear-gradient(var(--sh-palette-sky-700), var(--sh-palette-sky-700));--sh-grad-info-hover:linear-gradient(var(--sh-palette-sky-800), var(--sh-palette-sky-800));--sh-grad-info-active:linear-gradient(var(--sh-palette-sky-900), var(--sh-palette-sky-900));--sh-grad-success:linear-gradient(var(--sh-palette-emerald-700), var(--sh-palette-emerald-700));--sh-grad-success-hover:linear-gradient(var(--sh-palette-emerald-800), var(--sh-palette-emerald-800));--sh-grad-success-active:linear-gradient(var(--sh-palette-emerald-900), var(--sh-palette-emerald-900));--sh-grad-warn:linear-gradient(var(--sh-palette-amber-700), var(--sh-palette-amber-700));--sh-grad-warn-hover:linear-gradient(var(--sh-palette-amber-800), var(--sh-palette-amber-800));--sh-grad-warn-active:linear-gradient(var(--sh-palette-amber-900), var(--sh-palette-amber-900));--sh-grad-danger:linear-gradient(var(--sh-palette-rose-700), var(--sh-palette-rose-700));--sh-grad-danger-hover:linear-gradient(var(--sh-palette-rose-800), var(--sh-palette-rose-800));--sh-grad-danger-active:linear-gradient(var(--sh-palette-rose-900), var(--sh-palette-rose-900));--sh-grad-help:linear-gradient(var(--sh-palette-violet-700), var(--sh-palette-violet-700));--sh-grad-help-hover:linear-gradient(var(--sh-palette-violet-800), var(--sh-palette-violet-800));--sh-grad-help-active:linear-gradient(var(--sh-palette-violet-900), var(--sh-palette-violet-900))}@media screen and (max-width:799px){:root{--sh-text-hero:1.667rem;--sh-text-hero-lg:2rem;--sh-text-figure-lg:1.667rem;--sh-text-figure-xl:2rem}}:root{color-scheme:light;--sh-palette-amber-50:#fffbeb;--sh-palette-amber-100:#fef3c7;--sh-palette-amber-200:#fde68a;--sh-palette-amber-300:#fcd34d;--sh-palette-amber-400:#fbbf24;--sh-palette-amber-500:#f59e0b;--sh-palette-amber-600:#d97706;--sh-palette-amber-700:#b45309;--sh-palette-amber-800:#92400e;--sh-palette-amber-900:#78350f;--sh-palette-amber-950:#451a03;--sh-palette-blue-50:#eff6ff;--sh-palette-blue-100:#dbeafe;--sh-palette-blue-200:#bfdbfe;--sh-palette-blue-300:#93c5fd;--sh-palette-blue-400:#60a5fa;--sh-palette-blue-500:#3b82f6;--sh-palette-blue-600:#2563eb;--sh-palette-blue-700:#1d4ed8;--sh-palette-blue-800:#1e40af;--sh-palette-blue-900:#1e3a8a;--sh-palette-blue-950:#172554;--sh-palette-emerald-50:#ecfdf5;--sh-palette-emerald-100:#d1fae5;--sh-palette-emerald-200:#a7f3d0;--sh-palette-emerald-300:#6ee7b7;--sh-palette-emerald-400:#34d399;--sh-palette-emerald-500:#10b981;--sh-palette-emerald-600:#059669;--sh-palette-emerald-700:#047857;--sh-palette-emerald-800:#065f46;--sh-palette-emerald-900:#064e3b;--sh-palette-emerald-950:#022c22;--sh-palette-green-50:#f0fdf4;--sh-palette-green-100:#dcfce7;--sh-palette-green-200:#bbf7d0;--sh-palette-green-300:#86efac;--sh-palette-green-400:#4ade80;--sh-palette-green-500:#22c55e;--sh-palette-green-600:#16a34a;--sh-palette-green-700:#15803d;--sh-palette-green-800:#166534;--sh-palette-green-900:#14532d;--sh-palette-green-950:#052e16;--sh-palette-orange-50:#fff7ed;--sh-palette-orange-100:#ffedd5;--sh-palette-orange-200:#fed7aa;--sh-palette-orange-300:#fdba74;--sh-palette-orange-400:#fb923c;--sh-palette-orange-500:#f97316;--sh-palette-orange-600:#ea580c;--sh-palette-orange-700:#c2410c;--sh-palette-orange-800:#9a3412;--sh-palette-orange-900:#7c2d12;--sh-palette-orange-950:#431407;--sh-palette-purple-50:#faf5ff;--sh-palette-purple-100:#f3e8ff;--sh-palette-purple-200:#e9d5ff;--sh-palette-purple-300:#d8b4fe;--sh-palette-purple-400:#c084fc;--sh-palette-purple-500:#a855f7;--sh-palette-purple-600:#9333ea;--sh-palette-purple-700:#7e22ce;--sh-palette-purple-800:#6b21a8;--sh-palette-purple-900:#581c87;--sh-palette-purple-950:#3b0764;--sh-palette-red-50:#fef2f2;--sh-palette-red-100:#fee2e2;--sh-palette-red-200:#fecaca;--sh-palette-red-300:#fca5a5;--sh-palette-red-400:#f87171;--sh-palette-red-500:#ef4444;--sh-palette-red-600:#dc2626;--sh-palette-red-700:#b91c1c;--sh-palette-red-800:#991b1b;--sh-palette-red-900:#7f1d1d;--sh-palette-red-950:#450a0a;--sh-palette-rose-50:#fff1f2;--sh-palette-rose-100:#ffe4e6;--sh-palette-rose-200:#fecdd3;--sh-palette-rose-300:#fda4af;--sh-palette-rose-400:#fb7185;--sh-palette-rose-500:#f43f5e;--sh-palette-rose-600:#e11d48;--sh-palette-rose-700:#be123c;--sh-palette-rose-800:#9f1239;--sh-palette-rose-900:#881337;--sh-palette-rose-950:#4c0519;--sh-palette-sky-50:#f0f9ff;--sh-palette-sky-100:#e0f2fe;--sh-palette-sky-200:#bae6fd;--sh-palette-sky-300:#7dd3fc;--sh-palette-sky-400:#38bdf8;--sh-palette-sky-500:#0ea5e9;--sh-palette-sky-600:#0284c7;--sh-palette-sky-700:#0369a1;--sh-palette-sky-800:#075985;--sh-palette-sky-900:#0c4a6e;--sh-palette-sky-950:#082f49;--sh-palette-violet-50:#f5f3ff;--sh-palette-violet-100:#ede9fe;--sh-palette-violet-200:#ddd6fe;--sh-palette-violet-300:#c4b5fd;--sh-palette-violet-400:#a78bfa;--sh-palette-violet-500:#8b5cf6;--sh-palette-violet-600:#7c3aed;--sh-palette-violet-700:#6d28d9;--sh-palette-violet-800:#5b21b6;--sh-palette-violet-900:#4c1d95;--sh-palette-violet-950:#2e1065;--sh-palette-yellow-50:#fefce8;--sh-palette-yellow-100:#fef9c3;--sh-palette-yellow-200:#fef08a;--sh-palette-yellow-300:#fde047;--sh-palette-yellow-400:#facc15;--sh-palette-yellow-500:#eab308;--sh-palette-yellow-600:#ca8a04;--sh-palette-yellow-700:#a16207;--sh-palette-yellow-800:#854d0e;--sh-palette-yellow-900:#713f12;--sh-palette-yellow-950:#422006;--sh-surface-0:var(--sh-surface-light-0);--sh-surface-50:var(--sh-surface-light-50);--sh-surface-100:var(--sh-surface-light-100);--sh-surface-200:var(--sh-surface-light-200);--sh-surface-300:var(--sh-surface-light-300);--sh-surface-400:var(--sh-surface-light-400);--sh-surface-500:var(--sh-surface-light-500);--sh-surface-600:var(--sh-surface-light-600);--sh-surface-700:var(--sh-surface-light-700);--sh-surface-800:var(--sh-surface-light-800);--sh-surface-900:var(--sh-surface-light-900);--sh-surface-950:var(--sh-surface-light-950);--sh-content-bg:var(--sh-surface-0);--sh-content-line:var(--sh-surface-200);--sh-content-hover-bg:var(--sh-surface-100);--sh-focus-ring:var(--sh-primary);--sh-mask-bg:rgb(0 0 0 / 40%);--sh-primary:var(--sh-logo-blue);--sh-primary-contrast:var(--sh-on-primary);--sh-primary-hover:#00214f;--sh-ink:var(--sh-surface-700);--sh-ink-muted:color-mix(in srgb, var(--sh-surface-500) 50%, var(--sh-surface-600))}@property --sh-card-ring-angle{syntax:"<angle>";inherits:true;initial-value:0turn;}:root{--sh-c-amber-100:#fdeeb8;--sh-c-amber-100-a:#ffebbe;--sh-c-amber-100-b:#fff4d2;--sh-c-amber-200:#ffe59a;--sh-c-amber-200-a:#e7d8b1;--sh-c-amber-200-b:#ffcc80;--sh-c-amber-300:#f6d36b;--sh-c-amber-300-a:#ffb84d;--sh-c-amber-300-b:#e3bf7a;--sh-c-amber-300-c:#feda75;--sh-c-amber-300-d:#ffd56d;--sh-c-amber-400:#fbbf24;--sh-c-amber-400-a:#f0c24a;--sh-c-amber-400-b:#f3b13f;--sh-c-amber-400-c:#f9b233;--sh-c-amber-400-d:#c0b078;--sh-c-amber-400-e:#d8a860;--sh-c-amber-400-f:#f2c14e;--sh-c-amber-400-g:#f2d04b;--sh-c-amber-400-h:#fcd34d;--sh-c-amber-400-i:#ffc93c;--sh-c-amber-50:#fffaf0;--sh-c-amber-500:#f59e0b;--sh-c-amber-500-a:#ffa500;--sh-c-amber-500-b:#ffc600;--sh-c-amber-500-c:#d4a017;--sh-c-amber-500-d:#d9a21b;--sh-c-amber-500-e:#eab308;--sh-c-amber-500-f:#facc15;--sh-c-amber-500-g:#fcc917;--sh-c-amber-500-h:#b89552;--sh-c-amber-500-i:#f7b308;--sh-c-amber-500-j:#fab219;--sh-c-amber-500-k:#ff9800;--sh-c-amber-500-l:#ffa000;--sh-c-amber-500-m:#ffb300;--sh-c-amber-600:#ca8a04;--sh-c-amber-600-a:#b3720d;--sh-c-amber-600-b:#b77d08;--sh-c-amber-600-c:#a17518;--sh-c-amber-600-d:#e2a400;--sh-c-amber-600-e:#c8900c;--sh-c-amber-600-f:#e4a500;--sh-c-amber-700:#7d5b10;--sh-c-amber-700-a:#8a6514;--sh-c-amber-700-b:#8a6300;--sh-c-amber-800:#5c430c;--sh-c-amber-800-a:#6b4a00;--sh-c-amber-800-b:#734c00;--sh-c-amber-900:#2a1d00;--sh-c-amber-900-a:#3a2a05;--sh-c-amber-900-b:#4a3200;--sh-c-black:#000000;--sh-c-blue-100:#c8d8f5;--sh-c-blue-100-a:#d7dee7;--sh-c-blue-100-b:#d9e2ec;--sh-c-blue-100-c:#dce5ee;--sh-c-blue-100-d:#d8e2ff;--sh-c-blue-100-e:#e2e8f0;--sh-c-blue-100-f:#d8dfe8;--sh-c-blue-100-g:#dbe2f9;--sh-c-blue-100-h:#e3e9f4;--sh-c-blue-100-i:#eaf0f9;--sh-c-blue-100-j:#bfdbfe;--sh-c-blue-100-k:#cfe3ff;--sh-c-blue-100-l:#d4dae4;--sh-c-blue-100-m:#d7e7ff;--sh-c-blue-100-n:#e3ecf6;--sh-c-blue-200:#a5b4fc;--sh-c-blue-200-a:#adc6ff;--sh-c-blue-200-b:#cbd5e1;--sh-c-blue-200-c:#93c5fd;--sh-c-blue-200-d:#9cc8ff;--sh-c-blue-200-e:#a9c5f5;--sh-c-blue-200-f:#b9cee5;--sh-c-blue-300:#94a3b8;--sh-c-blue-300-a:#60a5fa;--sh-c-blue-300-b:#a7b0be;--sh-c-blue-300-c:#6aa8ff;--sh-c-blue-300-d:#6b8cff;--sh-c-blue-300-e:#7aa7e0;--sh-c-blue-300-f:#8898d0;--sh-c-blue-300-g:#89a9cb;--sh-c-blue-300-h:#8fb3e0;--sh-c-blue-300-i:#9ba6b9;--sh-c-blue-300-j:#9db9d6;--sh-c-blue-300-k:#adbad0;--sh-c-blue-400:#4aa3ff;--sh-c-blue-400-a:#2f80ed;--sh-c-blue-400-b:#3b82f6;--sh-c-blue-400-c:#4b8ad3;--sh-c-blue-400-d:#4c6ef5;--sh-c-blue-400-e:#5b9bea;--sh-c-blue-400-f:#6699cd;--sh-c-blue-400-g:#6d92bb;--sh-c-blue-400-h:#9aa5b1;--sh-c-blue-500:#2563eb;--sh-c-blue-500-a:#64748b;--sh-c-blue-500-b:#1d4ed8;--sh-c-blue-500-c:#1f6fd6;--sh-c-blue-500-d:#1877f2;--sh-c-blue-500-e:#1a73e8;--sh-c-blue-500-f:#1c6dd0;--sh-c-blue-500-g:#3d7ec9;--sh-c-blue-500-h:#4b78ae;--sh-c-blue-500-i:#0050f0;--sh-c-blue-500-j:#005ce6;--sh-c-blue-500-k:#1a6fd1;--sh-c-blue-500-l:#1f6fe5;--sh-c-blue-500-m:#1f78d1;--sh-c-blue-500-n:#2463ce;--sh-c-blue-500-o:#2c7bce;--sh-c-blue-500-p:#2e6bc8;--sh-c-blue-500-q:#2f6fba;--sh-c-blue-500-r:#3a4db0;--sh-c-blue-500-s:#5b81ac;--sh-c-blue-500-t:#6880a8;--sh-c-blue-500-u:#708098;--sh-c-blue-600:#0047ba;--sh-c-blue-600-a:#0049b9;--sh-c-blue-600-b:#1565c0;--sh-c-blue-600-c:#5b7189;--sh-c-blue-600-d:#0057b8;--sh-c-blue-600-e:#005ac1;--sh-c-blue-600-f:#1f5fa6;--sh-c-blue-600-g:#3268a7;--sh-c-blue-600-h:#365d8b;--sh-c-blue-600-i:#005bd7;--sh-c-blue-600-j:#0a5ad1;--sh-c-blue-600-k:#0a66c2;--sh-c-blue-600-l:#1741be;--sh-c-blue-600-m:#1e63b5;--sh-c-blue-600-n:#24439b;--sh-c-blue-600-o:#2c5fa8;--sh-c-blue-600-p:#2f5d9b;--sh-c-blue-600-q:#3a5f8f;--sh-c-blue-700:#475569;--sh-c-blue-700-a:#4b5563;--sh-c-blue-700-b:#334155;--sh-c-blue-700-c:#12349c;--sh-c-blue-700-d:#424a57;--sh-c-blue-700-e:#004494;--sh-c-blue-700-f:#08519c;--sh-c-blue-700-g:#003882;--sh-c-blue-700-h:#003a94;--sh-c-blue-700-i:#0b3a85;--sh-c-blue-700-j:#0b3d91;--sh-c-blue-700-k:#0b4f9c;--sh-c-blue-700-l:#0f3f95;--sh-c-blue-700-m:#1a3a6b;--sh-c-blue-700-n:#1e3a8a;--sh-c-blue-700-o:#244785;--sh-c-blue-700-p:#33415b;--sh-c-blue-700-q:#3f4759;--sh-c-blue-800:#1f2937;--sh-c-blue-800-a:#0d2461;--sh-c-blue-800-b:#23384d;--sh-c-blue-800-c:#08306b;--sh-c-blue-800-d:#1e293b;--sh-c-blue-800-e:#1c273c;--sh-c-blue-800-f:#242d39;--sh-c-blue-800-g:#002e69;--sh-c-blue-800-h:#082a63;--sh-c-blue-800-i:#0a2f6b;--sh-c-blue-800-j:#0b2f74;--sh-c-blue-800-k:#13294b;--sh-c-blue-800-l:#163664;--sh-c-blue-800-m:#17345a;--sh-c-blue-800-n:#18334f;--sh-c-blue-800-o:#1b2434;--sh-c-blue-800-p:#1c3b5c;--sh-c-blue-800-q:#1e2942;--sh-c-blue-800-r:#2a2f3a;--sh-c-blue-900:#0f172a;--sh-c-blue-900-a:#08163b;--sh-c-blue-900-b:#0a1423;--sh-c-blue-900-c:#0b1220;--sh-c-blue-900-d:#111827;--sh-c-blue-900-e:#001028;--sh-c-blue-900-f:#001a41;--sh-c-blue-900-g:#0a0f1c;--sh-c-blue-900-h:#0a101e;--sh-c-blue-900-i:#0a1a2e;--sh-c-blue-900-j:#001a3d;--sh-c-blue-900-k:#060c18;--sh-c-blue-900-l:#0a1630;--sh-c-blue-900-m:#0a1a33;--sh-c-blue-900-n:#0a1a36;--sh-c-blue-900-o:#0b1b3a;--sh-c-blue-900-p:#0c1322;--sh-c-blue-900-q:#0d1829;--sh-c-blue-900-r:#141b2c;--sh-c-blue-900-s:#141c30;--sh-c-blue-950:#020817;--sh-c-blue-950-a:#030a14;--sh-c-blue-950-b:#030712;--sh-c-cyan-300:#67e8f9;--sh-c-cyan-300-a:#73deff;--sh-c-cyan-300-b:#6fdce8;--sh-c-cyan-400:#70b0c0;--sh-c-cyan-500:#00c2f0;--sh-c-cyan-500-a:#38c8da;--sh-c-cyan-600:#0891b2;--sh-c-cyan-600-a:#06b6d4;--sh-c-cyan-600-b:#1b9aaa;--sh-c-cyan-600-c:#00bfdb;--sh-c-cyan-600-d:#0f8ea8;--sh-c-cyan-600-e:#14a4ab;--sh-c-cyan-600-f:#279aab;--sh-c-cyan-700:#0e7c86;--sh-c-cyan-700-a:#1b7d88;--sh-c-cyan-700-b:#007c89;--sh-c-cyan-700-c:#0084a8;--sh-c-cyan-700-d:#008c95;--sh-c-cyan-700-e:#0097a7;--sh-c-cyan-700-f:#0c6f84;--sh-c-cyan-700-g:#0e7490;--sh-c-cyan-800:#005f73;--sh-c-emerald-100:#beffe8;--sh-c-emerald-300:#86efac;--sh-c-emerald-300-a:#8fc9ae;--sh-c-emerald-400:#4ade80;--sh-c-emerald-400-a:#4fd17f;--sh-c-emerald-500:#22c55e;--sh-c-emerald-500-a:#25d366;--sh-c-emerald-500-b:#34d399;--sh-c-emerald-600:#16a34a;--sh-c-emerald-600-a:#00e050;--sh-c-emerald-600-b:#10b981;--sh-c-emerald-600-c:#1f9d6b;--sh-c-emerald-600-d:#2e8a50;--sh-c-emerald-600-e:#00c668;--sh-c-emerald-600-f:#00c85a;--sh-c-emerald-600-g:#02e396;--sh-c-emerald-600-h:#23a87a;--sh-c-emerald-600-i:#3b9a5e;--sh-c-emerald-600-j:#55705f;--sh-c-emerald-700:#059669;--sh-c-emerald-700-a:#078352;--sh-c-emerald-700-b:#15803d;--sh-c-emerald-700-c:#01875f;--sh-c-emerald-700-d:#146c43;--sh-c-emerald-700-e:#1d8348;--sh-c-emerald-700-f:#2c744c;--sh-c-emerald-800:#0a5223;--sh-c-emerald-800-a:#0e5232;--sh-c-fuchsia-100:#fbd7fc;--sh-c-fuchsia-200:#e2cde0;--sh-c-fuchsia-300:#ff5cdf;--sh-c-fuchsia-600:#912c8e;--sh-c-fuchsia-600-a:#d000d0;--sh-c-fuchsia-700:#a80084;--sh-c-fuchsia-900:#29132d;--sh-c-gray-100:#dfdfd8;--sh-c-gray-100-a:#ebebeb;--sh-c-gray-100-b:#e5e3df;--sh-c-gray-100-c:#e6e2de;--sh-c-gray-100-d:#f2f2f2;--sh-c-gray-200:#cccccc;--sh-c-gray-300:#b2b2b2;--sh-c-gray-300-a:#c3c2b7;--sh-c-gray-400:#9e9e9e;--sh-c-gray-400-a:#8e8e8e;--sh-c-gray-400-b:#999999;--sh-c-gray-50:#fafafa;--sh-c-gray-50-a:#f2f4f5;--sh-c-gray-50-b:#fefefe;--sh-c-gray-50-c:#f2f8f5;--sh-c-gray-50-d:#f8fafc;--sh-c-gray-500:#809078;--sh-c-gray-500-a:#8a8a8a;--sh-c-gray-500-b:#8b8b8b;--sh-c-gray-600:#666666;--sh-c-gray-600-a:#686868;--sh-c-gray-700:#4d4d4d;--sh-c-gray-700-a:#555555;--sh-c-gray-800:#333333;--sh-c-gray-800-a:#2b2b2b;--sh-c-gray-900:#111111;--sh-c-gray-900-a:#201e1e;--sh-c-gray-900-b:#1a1a1a;--sh-c-gray-950:#010101;--sh-c-gray-950-a:#0a0a0a;--sh-c-green-100:#c4eed0;--sh-c-green-200:#aef1b0;--sh-c-green-200-a:#cbe3b3;--sh-c-green-300:#8ad79a;--sh-c-green-300-a:#a9d18b;--sh-c-green-400:#7fbf8f;--sh-c-green-500:#2eb84c;--sh-c-green-500-a:#4caf50;--sh-c-green-500-b:#66c430;--sh-c-green-500-c:#6fd62a;--sh-c-green-600:#3fa535;--sh-c-green-600-a:#02db00;--sh-c-green-600-b:#299e4c;--sh-c-green-600-c:#318342;--sh-c-green-600-d:#33a333;--sh-c-green-600-e:#34a853;--sh-c-green-600-f:#3fa54a;--sh-c-green-700:#146c2e;--sh-c-green-700-a:#2e7d32;--sh-c-green-700-b:#008000;--sh-c-green-700-c:#0ca30c;--sh-c-green-700-d:#1e7a1e;--sh-c-green-700-e:#289500;--sh-c-green-900:#0a3d1a;--sh-c-indigo-300:#6366f1;--sh-c-indigo-400:#4f46e5;--sh-c-indigo-400-a:#4f5bd5;--sh-c-indigo-400-b:#5856d6;--sh-c-indigo-500:#0000ff;--sh-c-indigo-500-a:#2b1fd0;--sh-c-indigo-500-b:#5d5a8f;--sh-c-indigo-500-c:#7878a0;--sh-c-indigo-600:#0000cc;--sh-c-indigo-600-a:#2b2e8c;--sh-c-indigo-600-b:#524f86;--sh-c-indigo-700:#1a2472;--sh-c-lime-300:#d9e39a;--sh-c-lime-400:#9ccc65;--sh-c-lime-400-a:#afcc76;--sh-c-lime-400-b:#d4d94a;--sh-c-lime-500:#b0d81e;--sh-c-lime-500-a:#79aa3e;--sh-c-lime-500-b:#7cb342;--sh-c-lime-500-c:#7ed321;--sh-c-lime-500-d:#aaff00;--sh-c-lime-500-e:#c6d92e;--sh-c-lime-600:#c2e000;--sh-c-lime-600-a:#c9e300;--sh-c-lime-700:#4d7c0f;--sh-c-lime-700-a:#65a30d;--sh-c-lime-800:#47700b;--sh-c-orange-100:#fdd9b5;--sh-c-orange-200:#fda882;--sh-c-orange-200-a:#ffc7ae;--sh-c-orange-300:#b9a79a;--sh-c-orange-300-a:#ffa77f;--sh-c-orange-400:#fb923c;--sh-c-orange-400-a:#ed922c;--sh-c-orange-400-b:#c9955a;--sh-c-orange-400-c:#dc8545;--sh-c-orange-400-d:#e09060;--sh-c-orange-400-e:#e66f3d;--sh-c-orange-400-f:#ec835a;--sh-c-orange-400-g:#ef8a3c;--sh-c-orange-400-h:#f07b2a;--sh-c-orange-400-i:#f29a3a;--sh-c-orange-400-j:#f3722c;--sh-c-orange-400-k:#f7a234;--sh-c-orange-400-l:#f9a03f;--sh-c-orange-500:#ea580c;--sh-c-orange-500-a:#f97316;--sh-c-orange-500-b:#ff7a00;--sh-c-orange-500-c:#d6621f;--sh-c-orange-500-d:#f28c00;--sh-c-orange-500-e:#ff9000;--sh-c-orange-500-f:#e58b27;--sh-c-orange-500-g:#ff7f0e;--sh-c-orange-500-h:#a08868;--sh-c-orange-500-i:#a8744a;--sh-c-orange-500-j:#e76d0b;--sh-c-orange-500-k:#e8710a;--sh-c-orange-500-l:#e8841a;--sh-c-orange-500-m:#ef7900;--sh-c-orange-500-n:#f85900;--sh-c-orange-500-o:#f88700;--sh-c-orange-500-p:#fa7e1e;--sh-c-orange-500-q:#fb8c00;--sh-c-orange-500-r:#fe8900;--sh-c-orange-500-s:#ff7308;--sh-c-orange-600:#d97706;--sh-c-orange-600-a:#b45309;--sh-c-orange-600-b:#c2410c;--sh-c-orange-600-c:#895a44;--sh-c-orange-600-d:#9c6644;--sh-c-orange-600-e:#a5661f;--sh-c-orange-600-f:#b34e1f;--sh-c-orange-600-g:#b87924;--sh-c-orange-600-h:#bc4b0a;--sh-c-orange-600-i:#d35400;--sh-c-orange-700:#9e5712;--sh-c-orange-700-a:#5a4a40;--sh-c-orange-700-b:#7e5117;--sh-c-orange-800:#3b2f2a;--sh-c-orange-800-a:#6b4311;--sh-c-pink-200:#f0b0cf;--sh-c-pink-300:#f472b6;--sh-c-pink-300-a:#ff6fb5;--sh-c-pink-400:#ec4899;--sh-c-pink-400-a:#cd6699;--sh-c-pink-400-b:#ff45b8;--sh-c-pink-500:#db2777;--sh-c-pink-500-a:#c04c88;--sh-c-pink-500-b:#9c5e89;--sh-c-pink-500-c:#b13f68;--sh-c-pink-500-d:#d62976;--sh-c-pink-500-e:#d71660;--sh-c-pink-600:#9d3f72;--sh-c-purple-100:#e8beff;--sh-c-purple-300:#c060ff;--sh-c-purple-300-a:#a855f7;--sh-c-purple-400:#9b59d0;--sh-c-purple-400-a:#9333ea;--sh-c-purple-500:#805991;--sh-c-purple-500-a:#962fbf;--sh-c-purple-600:#8e24aa;--sh-c-purple-600-a:#a000d8;--sh-c-purple-700:#573e5c;--sh-c-purple-700-a:#8400a8;--sh-c-red-100:#ffdad6;--sh-c-red-100-a:#fcb9b9;--sh-c-red-200:#e8999c;--sh-c-red-200-a:#ffb4ab;--sh-c-red-300:#f87171;--sh-c-red-300-a:#dfa49f;--sh-c-red-300-b:#e09088;--sh-c-red-300-c:#f57a7a;--sh-c-red-300-d:#fe5252;--sh-c-red-300-e:#ff4d4f;--sh-c-red-400:#ef4444;--sh-c-red-400-a:#ff2020;--sh-c-red-400-b:#e2574c;--sh-c-red-400-c:#e53935;--sh-c-red-400-d:#e8623d;--sh-c-red-400-e:#c7776f;--sh-c-red-400-f:#e0393e;--sh-c-red-400-g:#e0583f;--sh-c-red-400-h:#f44336;--sh-c-red-400-i:#ff5a3c;--sh-c-red-500:#dc2626;--sh-c-red-500-a:#ff0000;--sh-c-red-500-b:#e4572e;--sh-c-red-500-c:#e02020;--sh-c-red-500-d:#dd382f;--sh-c-red-500-e:#d32f2f;--sh-c-red-500-f:#d94a3f;--sh-c-red-500-g:#9f534d;--sh-c-red-500-h:#b24b3c;--sh-c-red-500-i:#cf5a3c;--sh-c-red-500-j:#d92d20;--sh-c-red-500-k:#dc3a3a;--sh-c-red-500-l:#987070;--sh-c-red-500-m:#c2483b;--sh-c-red-500-n:#c62828;--sh-c-red-500-o:#c94e47;--sh-c-red-500-p:#d03b3b;--sh-c-red-500-q:#d42a1f;--sh-c-red-500-r:#d62728;--sh-c-red-500-s:#e53210;--sh-c-red-500-t:#f53000;--sh-c-red-600:#b91c1c;--sh-c-red-600-a:#c1121f;--sh-c-red-600-b:#a52a2a;--sh-c-red-600-c:#a94630;--sh-c-red-600-d:#9b1c1c;--sh-c-red-600-e:#b23b2e;--sh-c-red-600-f:#b3121d;--sh-c-red-600-g:#b42318;--sh-c-red-600-h:#ba1a1a;--sh-c-red-600-i:#c00000;--sh-c-red-600-j:#c5221f;--sh-c-red-700:#8b0000;--sh-c-red-700-a:#7f1d1d;--sh-c-red-700-b:#93000a;--sh-c-red-700-c:#a80000;--sh-c-red-900:#410002;--sh-c-rose-100:#f6c6cc;--sh-c-rose-300:#d88090;--sh-c-rose-400:#d1495b;--sh-c-rose-500:#e11d48;--sh-c-rose-500-a:#c42a52;--sh-c-rose-500-b:#cd233f;--sh-c-rose-500-c:#e8243c;--sh-c-rose-500-d:#ed1745;--sh-c-rose-600:#9b1c2c;--sh-c-rose-600-a:#b80837;--sh-c-rose-600-b:#be123c;--sh-c-rose-600-c:#d8001d;--sh-c-sky-100:#c6dbef;--sh-c-sky-100-a:#d7e0e8;--sh-c-sky-100-b:#bae6fd;--sh-c-sky-100-c:#c7dceb;--sh-c-sky-100-d:#cfe6f2;--sh-c-sky-100-e:#d8e6ef;--sh-c-sky-100-f:#dbe4ed;--sh-c-sky-100-g:#dbe9f4;--sh-c-sky-200:#90caf9;--sh-c-sky-200-a:#9ecae1;--sh-c-sky-200-b:#90cdef;--sh-c-sky-200-c:#a9cdef;--sh-c-sky-200-d:#a9d4f5;--sh-c-sky-200-e:#a9d8ff;--sh-c-sky-200-f:#b3daf8;--sh-c-sky-300:#7ecfff;--sh-c-sky-300-a:#b0bbc1;--sh-c-sky-300-b:#4fc3ff;--sh-c-sky-300-c:#6cb4ee;--sh-c-sky-300-d:#7cb5ec;--sh-c-sky-300-e:#8fb8d8;--sh-c-sky-300-f:#8fc0e0;--sh-c-sky-400:#6baed6;--sh-c-sky-400-a:#38bdf8;--sh-c-sky-400-b:#58a9ca;--sh-c-sky-400-c:#5aa0d0;--sh-c-sky-400-d:#68a8d0;--sh-c-sky-400-e:#7098b8;--sh-c-sky-500:#0ea5e9;--sh-c-sky-500-a:#4292c6;--sh-c-sky-500-b:#3d87bd;--sh-c-sky-500-c:#0090ff;--sh-c-sky-500-d:#009cff;--sh-c-sky-500-e:#1e88e5;--sh-c-sky-500-f:#2196d1;--sh-c-sky-500-g:#2f7fc1;--sh-c-sky-500-h:#35a6e0;--sh-c-sky-500-i:#3a93da;--sh-c-sky-500-j:#3b8fd9;--sh-c-sky-500-k:#4a90c2;--sh-c-sky-500-l:#4d91b8;--sh-c-sky-500-m:#5b8db8;--sh-c-sky-500-n:#6888a0;--sh-c-sky-600:#2a6f97;--sh-c-sky-600-a:#267da6;--sh-c-sky-600-b:#2e86ab;--sh-c-sky-600-c:#2171b5;--sh-c-sky-600-d:#52606d;--sh-c-sky-600-e:#0284c7;--sh-c-sky-600-f:#1f77b4;--sh-c-sky-600-g:#1272b6;--sh-c-sky-600-h:#227799;--sh-c-sky-600-i:#0f5fa8;--sh-c-sky-600-j:#1565b0;--sh-c-sky-600-k:#436280;--sh-c-sky-600-l:#4e626d;--sh-c-sky-700:#0369a1;--sh-c-sky-700-a:#087ba5;--sh-c-sky-700-b:#1b4f72;--sh-c-sky-700-c:#1d6480;--sh-c-sky-700-d:#345564;--sh-c-sky-800:#102a43;--sh-c-sky-800-a:#162d39;--sh-c-sky-800-b:#004c73;--sh-c-sky-800-c:#172a3a;--sh-c-sky-800-d:#173744;--sh-c-sky-800-e:#233d49;--sh-c-sky-900:#04121f;--sh-c-sky-900-a:#0b1620;--sh-c-sky-900-b:#0d222f;--sh-c-slate-100:#e2e2e9;--sh-c-slate-100-a:#e5e7eb;--sh-c-slate-100-b:#d6dde1;--sh-c-slate-100-c:#dfe4ea;--sh-c-slate-100-d:#e1e2e8;--sh-c-slate-100-e:#e7e8ee;--sh-c-slate-100-f:#eaeff5;--sh-c-slate-100-g:#ebf0f5;--sh-c-slate-100-h:#ededf4;--sh-c-slate-200:#c4c6d0;--sh-c-slate-200-a:#d1d5db;--sh-c-slate-300:#b5bcc2;--sh-c-slate-400:#9ca3af;--sh-c-slate-400-a:#87949c;--sh-c-slate-400-b:#8e9099;--sh-c-slate-400-c:#a0a8a8;--sh-c-slate-50:#f1f5f9;--sh-c-slate-50-a:#f0f4f8;--sh-c-slate-50-b:#f1f0f7;--sh-c-slate-50-c:#f3f3fa;--sh-c-slate-50-d:#f3fbfa;--sh-c-slate-50-e:#f4f7fb;--sh-c-slate-50-f:#f7f9fc;--sh-c-slate-50-g:#f9f9ff;--sh-c-slate-500:#6b7280;--sh-c-slate-500-a:#667981;--sh-c-slate-500-b:#6d8a76;--sh-c-slate-500-c:#74777f;--sh-c-slate-500-d:#7b8794;--sh-c-slate-600:#5e6d75;--sh-c-slate-600-a:#626974;--sh-c-slate-700:#44474f;--sh-c-slate-700-a:#3f3f46;--sh-c-slate-800:#2f3036;--sh-c-slate-800-a:#282a2f;--sh-c-slate-800-b:#2f343c;--sh-c-slate-800-c:#33353a;--sh-c-slate-900:#1a1b20;--sh-c-slate-900-a:#0d0f14;--sh-c-slate-900-b:#111318;--sh-c-slate-900-c:#1e1f25;--sh-c-slate-950:#05070d;--sh-c-slate-950-a:#05090f;--sh-c-teal-200:#b5f3f0;--sh-c-teal-300:#7fd8c8;--sh-c-teal-300-a:#88c4c0;--sh-c-teal-400:#1bffff;--sh-c-teal-400-a:#5eead4;--sh-c-teal-400-b:#5fd6c3;--sh-c-teal-500:#2dd4bf;--sh-c-teal-500-a:#1de9c0;--sh-c-teal-600:#14b8a6;--sh-c-teal-600-a:#00d8b0;--sh-c-teal-600-b:#1f9e9b;--sh-c-teal-600-c:#29adad;--sh-c-teal-700:#0d9488;--sh-c-teal-700-a:#007f83;--sh-c-teal-700-b:#008b8b;--sh-c-teal-700-c:#0f766e;--sh-c-teal-700-d:#00897b;--sh-c-teal-700-e:#00a9a7;--sh-c-teal-700-f:#138970;--sh-c-teal-800:#00686b;--sh-c-teal-800-a:#115e59;--sh-c-violet-100:#e6defa;--sh-c-violet-200:#a78bfa;--sh-c-violet-300:#8b5cf6;--sh-c-violet-300-a:#9a85d4;--sh-c-violet-300-b:#b09fdf;--sh-c-violet-300-c:#b39ddb;--sh-c-violet-400:#7c3aed;--sh-c-violet-400-a:#7459c5;--sh-c-violet-400-b:#8064c7;--sh-c-violet-500:#6b55ad;--sh-c-violet-500-a:#6249a8;--sh-c-violet-500-b:#6f58a9;--sh-c-violet-500-c:#7443aa;--sh-c-violet-500-d:#6a47bc;--sh-c-violet-500-e:#6a4fa3;--sh-c-violet-500-f:#7040c0;--sh-c-violet-500-g:#8854bd;--sh-c-violet-600:#5330ae;--sh-c-violet-600-a:#5d478e;--sh-c-violet-600-b:#6a00d8;--sh-c-violet-700:#4d2a7c;--sh-c-white:#ffffff;--sh-c-yellow-200:#e8e2bc;--sh-c-yellow-200-a:#f0e2a0;--sh-c-yellow-200-b:#fdfb9c;--sh-c-yellow-200-c:#fff4a8;--sh-c-yellow-300:#f5e663;--sh-c-yellow-400:#a69f74;--sh-c-yellow-400-a:#d6d957;--sh-c-yellow-400-b:#fbe83c;--sh-c-yellow-400-c:#fdd835;--sh-c-yellow-400-d:#ffeb3b;--sh-c-yellow-500:#ffff00;--sh-c-yellow-500-a:#ffe000;--sh-c-yellow-500-b:#f7d500;--sh-c-yellow-500-c:#ffd200;--sh-c-yellow-500-d:#efe514;--sh-c-yellow-500-e:#f2d60d;--sh-c-yellow-500-f:#fee200;--sh-c-yellow-700:#a8a800;--sh-c-green-600-g:#00b300;--sh-c-orange-500-t:#ff4500;--sh-c-blue-900-t:#16202a;--sh-c-slate-600-b:#5b6672;--sh-c-slate-100-i:#dde3e8;--sh-c-slate-50-h:#f3f6f8;--sh-c-cyan-400-a:#4fc3cc;--sh-c-slate-100-j:#e6edf2;--sh-c-sky-300-g:#9aa7b2;--sh-c-sky-800-f:#2c3740;--sh-c-sky-900-c:#1b242c;--sh-c-sky-900-d:#121a21;--sh-c-blue-800-s:#0b2a5c;--sh-c-red-300-f:#e07a7a;--sh-c-red-500-u:#a94747}:root{--text-2xs:10.88px;--text-xs:11.52px;--text-sm:12.48px;--text-base:13.6px;--text-md:14px;--text-lg:14.4px;--text-xl:16px;--text-2xl:25.6px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--radius-xs:2px;--radius-sm:4px;--radius-md:4px;--radius-lg:4px;--radius-xl:4px;--radius-badge:4px;--radius-chip:4px;--radius-pill:4px;--shadow-card:none;--shadow-card-sm:none;--shadow-focus:0 0 0 3px rgba(0, 73, 185, .25);--shadow-focus-sm:0 0 0 2px rgba(0, 73, 185, .2);--bg-page:var(--sh-page-bg);--bg-card:var(--sh-content-bg);--bg-toolbar:var(--sh-surface-50);--bg-table-hd:var(--sh-surface-200);--bg-subtle:var(--sh-surface-50);--text-heading:var(--sh-ink);--text-body:var(--sh-ink);--text-muted:var(--sh-ink-muted);--text-subtle:var(--sh-ink-muted);--text-unit:var(--sh-ink-muted);--text-strong:var(--sh-ink);--text-table-hd:var(--sh-ink);--row-saved:rgba(34, 197, 94, .1);--row-pending:rgba(245, 158, 11, .1);--row-bulk:rgba(0, 34, 89, .08);--row-modified:rgba(245, 158, 11, .15);--row-selected:rgba(0, 34, 89, .12)}html{--mat-sys-background:light-dark(#faf8ff, #11131a);--mat-sys-error:light-dark(#ba1a1a, #ffb4ab);--mat-sys-error-container:light-dark(#ffdad6, #93000a);--mat-sys-inverse-on-surface:light-dark(#f0f0fa, #2e3038);--mat-sys-inverse-primary:light-dark(#b3c5ff, #2156c9);--mat-sys-inverse-surface:light-dark(#2e3038, #e2e2ec);--mat-sys-on-background:light-dark(#191b22, #e2e2ec);--mat-sys-on-error:light-dark(#ffffff, #690005);--mat-sys-on-error-container:light-dark(#93000a, #ffdad6);--mat-sys-on-primary:light-dark(#ffffff, #002a76);--mat-sys-on-primary-container:light-dark(#003ea6, #dbe1ff);--mat-sys-on-primary-fixed:light-dark(#00174a, #00174a);--mat-sys-on-primary-fixed-variant:light-dark(#003ea6, #003ea6);--mat-sys-on-secondary:light-dark(#ffffff, #1f2e58);--mat-sys-on-secondary-container:light-dark(#364570, #dbe1ff);--mat-sys-on-secondary-fixed:light-dark(#071942, #071942);--mat-sys-on-secondary-fixed-variant:light-dark(#364570, #364570);--mat-sys-on-surface:light-dark(#191b22, #e2e2ec);--mat-sys-on-surface-variant:light-dark(#434653, #dfe2f2);--mat-sys-on-tertiary:light-dark(#ffffff, #3e2e00);--mat-sys-on-tertiary-container:light-dark(#594400, #ffdf96);--mat-sys-on-tertiary-fixed:light-dark(#251a00, #251a00);--mat-sys-on-tertiary-fixed-variant:light-dark(#594400, #594400);--mat-sys-outline:light-dark(#737685, #8d909f);--mat-sys-outline-variant:light-dark(#c3c6d6, #434653);--mat-sys-primary:light-dark(#2156c9, #b3c5ff);--mat-sys-primary-container:light-dark(#dbe1ff, #003ea6);--mat-sys-primary-fixed:light-dark(#dbe1ff, #dbe1ff);--mat-sys-primary-fixed-dim:light-dark(#b3c5ff, #b3c5ff);--mat-sys-scrim:light-dark(#000000, #000000);--mat-sys-secondary:light-dark(#4e5d89, #b6c5f8);--mat-sys-secondary-container:light-dark(#dbe1ff, #364570);--mat-sys-secondary-fixed:light-dark(#dbe1ff, #dbe1ff);--mat-sys-secondary-fixed-dim:light-dark(#b6c5f8, #b6c5f8);--mat-sys-shadow:light-dark(#000000, #000000);--mat-sys-surface:light-dark(#faf8ff, #11131a);--mat-sys-surface-bright:light-dark(#faf8ff, #373941);--mat-sys-surface-container:light-dark(#ededf7, #1d1f26);--mat-sys-surface-container-high:light-dark(#e7e7f1, #282a31);--mat-sys-surface-container-highest:light-dark(#e2e2ec, #33343c);--mat-sys-surface-container-low:light-dark(#f3f3fd, #191b22);--mat-sys-surface-container-lowest:light-dark(#ffffff, #0c0e15);--mat-sys-surface-dim:light-dark(#d9d9e3, #11131a);--mat-sys-surface-tint:light-dark(#2156c9, #b3c5ff);--mat-sys-surface-variant:light-dark(#dfe2f2, #434653);--mat-sys-tertiary:light-dark(#765a00, #f6bf00);--mat-sys-tertiary-container:light-dark(#ffdf96, #594400);--mat-sys-tertiary-fixed:light-dark(#ffdf96, #ffdf96);--mat-sys-tertiary-fixed-dim:light-dark(#f6bf00, #f6bf00);--mat-sys-neutral-variant20:#2d303c;--mat-sys-neutral10:#191b22;--mat-sys-level0:0px 0px 0px 0px rgba(0, 0, 0, .2), 0px 0px 0px 0px rgba(0, 0, 0, .14), 0px 0px 0px 0px rgba(0, 0, 0, .12);--mat-sys-level1:0px 2px 1px -1px rgba(0, 0, 0, .2), 0px 1px 1px 0px rgba(0, 0, 0, .14), 0px 1px 3px 0px rgba(0, 0, 0, .12);--mat-sys-level2:0px 3px 3px -2px rgba(0, 0, 0, .2), 0px 3px 4px 0px rgba(0, 0, 0, .14), 0px 1px 8px 0px rgba(0, 0, 0, .12);--mat-sys-level3:0px 3px 5px -1px rgba(0, 0, 0, .2), 0px 6px 10px 0px rgba(0, 0, 0, .14), 0px 1px 18px 0px rgba(0, 0, 0, .12);--mat-sys-level4:0px 5px 5px -3px rgba(0, 0, 0, .2), 0px 8px 10px 1px rgba(0, 0, 0, .14), 0px 3px 14px 2px rgba(0, 0, 0, .12);--mat-sys-level5:0px 7px 8px -4px rgba(0, 0, 0, .2), 0px 12px 17px 2px rgba(0, 0, 0, .14), 0px 5px 22px 4px rgba(0, 0, 0, .12);--mat-sys-body-large:400 1rem / 1.5rem Roboto;--mat-sys-body-large-font:Roboto;--mat-sys-body-large-line-height:1.5rem;--mat-sys-body-large-size:1rem;--mat-sys-body-large-tracking:.031rem;--mat-sys-body-large-weight:400;--mat-sys-body-medium:400 .875rem / 1.25rem Roboto;--mat-sys-body-medium-font:Roboto;--mat-sys-body-medium-line-height:1.25rem;--mat-sys-body-medium-size:.875rem;--mat-sys-body-medium-tracking:.016rem;--mat-sys-body-medium-weight:400;--mat-sys-body-small:400 .75rem / 1rem Roboto;--mat-sys-body-small-font:Roboto;--mat-sys-body-small-line-height:1rem;--mat-sys-body-small-size:.75rem;--mat-sys-body-small-tracking:.025rem;--mat-sys-body-small-weight:400;--mat-sys-display-large:400 3.562rem / 4rem Roboto;--mat-sys-display-large-font:Roboto;--mat-sys-display-large-line-height:4rem;--mat-sys-display-large-size:3.562rem;--mat-sys-display-large-tracking:-.016rem;--mat-sys-display-large-weight:400;--mat-sys-display-medium:400 2.812rem / 3.25rem Roboto;--mat-sys-display-medium-font:Roboto;--mat-sys-display-medium-line-height:3.25rem;--mat-sys-display-medium-size:2.812rem;--mat-sys-display-medium-tracking:0;--mat-sys-display-medium-weight:400;--mat-sys-display-small:400 2.25rem / 2.75rem Roboto;--mat-sys-display-small-font:Roboto;--mat-sys-display-small-line-height:2.75rem;--mat-sys-display-small-size:2.25rem;--mat-sys-display-small-tracking:0;--mat-sys-display-small-weight:400;--mat-sys-headline-large:400 2rem / 2.5rem Roboto;--mat-sys-headline-large-font:Roboto;--mat-sys-headline-large-line-height:2.5rem;--mat-sys-headline-large-size:2rem;--mat-sys-headline-large-tracking:0;--mat-sys-headline-large-weight:400;--mat-sys-headline-medium:400 1.75rem / 2.25rem Roboto;--mat-sys-headline-medium-font:Roboto;--mat-sys-headline-medium-line-height:2.25rem;--mat-sys-headline-medium-size:1.75rem;--mat-sys-headline-medium-tracking:0;--mat-sys-headline-medium-weight:400;--mat-sys-headline-small:400 1.5rem / 2rem Roboto;--mat-sys-headline-small-font:Roboto;--mat-sys-headline-small-line-height:2rem;--mat-sys-headline-small-size:1.5rem;--mat-sys-headline-small-tracking:0;--mat-sys-headline-small-weight:400;--mat-sys-label-large:500 .875rem / 1.25rem Roboto;--mat-sys-label-large-font:Roboto;--mat-sys-label-large-line-height:1.25rem;--mat-sys-label-large-size:.875rem;--mat-sys-label-large-tracking:.006rem;--mat-sys-label-large-weight:500;--mat-sys-label-large-weight-prominent:700;--mat-sys-label-medium:500 .75rem / 1rem Roboto;--mat-sys-label-medium-font:Roboto;--mat-sys-label-medium-line-height:1rem;--mat-sys-label-medium-size:.75rem;--mat-sys-label-medium-tracking:.031rem;--mat-sys-label-medium-weight:500;--mat-sys-label-medium-weight-prominent:700;--mat-sys-label-small:500 .688rem / 1rem Roboto;--mat-sys-label-small-font:Roboto;--mat-sys-label-small-line-height:1rem;--mat-sys-label-small-size:.688rem;--mat-sys-label-small-tracking:.031rem;--mat-sys-label-small-weight:500;--mat-sys-title-large:400 1.375rem / 1.75rem Roboto;--mat-sys-title-large-font:Roboto;--mat-sys-title-large-line-height:1.75rem;--mat-sys-title-large-size:1.375rem;--mat-sys-title-large-tracking:0;--mat-sys-title-large-weight:400;--mat-sys-title-medium:500 1rem / 1.5rem Roboto;--mat-sys-title-medium-font:Roboto;--mat-sys-title-medium-line-height:1.5rem;--mat-sys-title-medium-size:1rem;--mat-sys-title-medium-tracking:.009rem;--mat-sys-title-medium-weight:500;--mat-sys-title-small:500 .875rem / 1.25rem Roboto;--mat-sys-title-small-font:Roboto;--mat-sys-title-small-line-height:1.25rem;--mat-sys-title-small-size:.875rem;--mat-sys-title-small-tracking:.006rem;--mat-sys-title-small-weight:500;--mat-sys-corner-extra-large:28px;--mat-sys-corner-extra-large-top:28px 28px 0 0;--mat-sys-corner-extra-small:4px;--mat-sys-corner-extra-small-top:4px 4px 0 0;--mat-sys-corner-full:9999px;--mat-sys-corner-large:16px;--mat-sys-corner-large-end:0 16px 16px 0;--mat-sys-corner-large-start:16px 0 0 16px;--mat-sys-corner-large-top:16px 16px 0 0;--mat-sys-corner-medium:12px;--mat-sys-corner-none:0;--mat-sys-corner-small:8px;--mat-sys-dragged-state-layer-opacity:.16;--mat-sys-focus-state-layer-opacity:.12;--mat-sys-hover-state-layer-opacity:.08;--mat-sys-pressed-state-layer-opacity:.12;--mat-sys-primary:var(--sh-portal-accent);--mat-sys-on-primary:var(--sh-on-primary);--mat-sys-title-large-size:22px;--mat-sys-title-large-line-height:28px;--mat-sys-title-medium-size:var(--text-xl);--mat-sys-title-medium-line-height:24px;--mat-sys-title-small-size:var(--text-lg);--mat-sys-title-small-line-height:20px;--mat-sys-body-large-size:var(--text-md);--mat-sys-body-large-line-height:20px;--mat-sys-body-medium-size:var(--text-base);--mat-sys-body-medium-line-height:20px;--mat-sys-body-small-size:var(--text-sm);--mat-sys-body-small-line-height:16px;--mat-sys-label-large-size:var(--text-base);--mat-sys-label-large-line-height:20px;--mat-sys-label-medium-size:var(--text-sm);--mat-sys-label-medium-line-height:16px;--mat-sys-label-small-size:var(--text-xs);--mat-sys-label-small-line-height:16px}*,*:before,*:after{box-sizing:border-box;background-origin:border-box}*:before,*:after{margin:0;padding:0}html,body{width:100%;margin:0;padding:0;font-optical-sizing:auto;font-weight:400;font-style:normal;font-family:var(--font-sans),sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}html{height:100%;font-size:var(--sh-font-root)}body{min-height:100%;overflow-x:hidden;font-size:var(--sh-text-body);background:var(--sh-page-bg);color:var(--sh-ink)}*{caret-color:transparent}a{-webkit-user-select:none;user-select:none}a:focus,a:focus-visible{outline:none}h1,h2{font-family:var(--font-sans),sans-serif;font-weight:var(--sh-weight-bold);font-size:var(--sh-text-title);line-height:var(--sh-leading-h3);text-wrap:balance}p{font-size:var(--sh-text-body);line-height:var(--sh-leading-body);text-wrap:pretty}h1{letter-spacing:var(--sh-tracking-32);line-height:var(--sh-leading-h1)}h2{letter-spacing:var(--sh-tracking-24);line-height:var(--sh-leading-h2)}body,p{letter-spacing:var(--sh-tracking-16)}*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--sh-surface-400) 60%,transparent) transparent}*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-track{background:transparent}*::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--sh-surface-400) 55%,transparent);border-radius:var(--sh-radius-pill);border:3px solid transparent;background-clip:padding-box}*::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--sh-surface-500) 85%,transparent);background-clip:padding-box}*::-webkit-scrollbar-corner{background:transparent}</style><link rel="stylesheet" href="styles-L2E343G6.css" media="print" data-beasties-media="all"><noscript><link rel="stylesheet" href="styles-L2E343G6.css"></noscript></head>
+  <body ngcm="">
+    <noscript>
+      <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PXZ6SZB2" height="0" width="0" style="display: none; visibility: hidden"></iframe>
+    </noscript>
+    <app-root>
+      <div id="app-fallback" role="status" aria-live="polite">
+        <h1>Observatorio Nacional del Tiempo, Agua y Clima del Perú | SENAMHI</h1>
+        <p>
+          SENAMHI: consulta el clima actual, pronósticos y avisos meteorológicos por distrito en el
+          Observatorio Nacional del Tiempo, Agua y Clima del Perú.
+        </p>
+      </div>
+    </app-root>
+    <noscript>
+      <h2>Este sitio necesita JavaScript</h2>
+      <p>
+        Activa JavaScript en tu navegador para ver el monitoreo meteorológico e hidrológico en
+        tiempo real del SENAMHI, con pronósticos, avisos y boletines de la red nacional de
+        estaciones.
+      </p>
+      <nav aria-label="Redes sociales del SENAMHI">
+        <ul>
+          <li><a href="https://www.facebook.com/senamhiperu">Facebook</a></li>
+          <li><a href="https://www.instagram.com/senamhi_peru">Instagram</a></li>
+          <li><a href="https://x.com/Senamhiperu">X (Twitter)</a></li>
+          <li><a href="https://www.youtube.com/senamhiperu">YouTube</a></li>
+          <li><a href="https://www.tiktok.com/@senamhi_peru">TikTok</a></li>
+          <li><a href="https://www.linkedin.com/company/senamhi">LinkedIn</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Secciones principales">
+        <ul>
+          <li>
+            <a href="/investigadores">Investigadores</a>
+            — red de estaciones, monitoreo en tiempo real, boletines y datos abiertos.
+          </li>
+          <li>
+            <a href="/agricultores">Agricultores</a>
+            — riesgo agroclimático por cultivo, índice de humedad y evapotranspiración.
+          </li>
+          <li>
+            <a href="/gestion-riesgo-desastres">Gestión de riesgo de desastres</a>
+            — avisos meteorológicos, hidrológicos y de incendios forestales vigentes.
+          </li>
+          <li>
+            <a href="/fenomeno-el-nino/informacion-general">Fenómeno El Niño</a>
+            — seguimiento del evento y anomalía de precipitación.
+          </li>
+        </ul>
+      </nav>
+      <nav aria-label="Páginas más consultadas">
+        <ul>
+          <li><a href="/investigadores/red-estaciones">Red de estaciones meteorológicas</a></li>
+          <li><a href="/investigadores/tiempo">Monitoreo del tiempo</a></li>
+          <li><a href="/investigadores/datos">Explorador de datos</a></li>
+          <li><a href="/investigadores/boletines">Boletines climáticos</a></li>
+          <li>
+            <a href="/avisos/avisos-meteorologicos">Avisos meteorológicos</a>
+          </li>
+          <li>
+            <a href="/avisos/avisos-hidrologicos">Avisos hidrológicos</a>
+          </li>
+          <li>
+            <a href="/avisos/avisos-incendios-forestales">
+              Avisos de incendios forestales
+            </a>
+          </li>
+          <li>
+            <a href="/avisos/incendio-urbano">Avisos ambientales atmosféricos</a>
+          </li>
+          <li>
+            <a href="/investigadores/clima/pronostico-climatico">Pronóstico climático</a>
+          </li>
+          <li>
+            <a href="/investigadores/clima/normales-climaticas">Normales climáticas 1991-2020</a>
+          </li>
+          <li><a href="/agricultores/riesgo-cultivos">Riesgo por cultivos</a></li>
+        </ul>
+      </nav>
+    </noscript>
+  <script src="main-2TAU3HTI.js" type="module"></script><script>document.querySelectorAll('link[data-beasties-media]').forEach(function(l){l.media=l.getAttribute('data-beasties-media');l.removeAttribute('data-beasties-media')})</script></body>
+</html>
