@@ -13,6 +13,7 @@ import gzip
 import json
 from datetime import datetime, timezone
 
+import httpx
 import pytest
 
 from conftest import FIX, ROOT
@@ -463,6 +464,58 @@ def test_a_server_that_stops_answering_is_not_asked_again_in_the_run():
     res = S.apply([_coen(522, *D18), _coen(524, *D19), tg], lambda u: calls.append(u))
     assert len(calls) == 1          # sin esto: un pedido por aviso y ~20 de la búsqueda, cada uno con su tiempo límite
     assert res["skipped"] == 2
+
+
+def _fetcher(answer, monkeypatch):
+    """El ``Fetcher`` del sitio, sin red ni esperas: ``answer(url)`` da la respuesta o lanza el error de httpx."""
+    from enso import fetch
+
+    monkeypatch.setattr(fetch.time, "sleep", lambda s: None)
+    f = fetch.Fetcher(polite_delay=0)
+    f.client = httpx.Client(transport=httpx.MockTransport(lambda req: answer(str(req.url))))
+    return f
+
+
+def _timeout(url):
+    raise httpx.ConnectTimeout("sin respuesta")
+
+
+XML = "<ServiceExceptionReport><ServiceException>viewparams</ServiceException></ServiceExceptionReport>"
+#: Lo que un GeoServer en pie puede contestar a un mapa que no puede dar: cada caso es solo de ese mapa.
+ANSWERED = {"excepción de GeoServer en XML": lambda u: httpx.Response(200, text=XML, headers={"content-type": "text/xml"}),
+            "404": lambda u: httpx.Response(404, text="no existe"),
+            "JSON sin filas legibles": lambda u: httpx.Response(200, json={"type": "FeatureCollection", "features": [{}]})}
+NOT_ANSWERED = {"tiempo agotado": _timeout, "503": lambda u: httpx.Response(503), "429": lambda u: httpx.Response(429)}
+
+
+def _run_with_bad_522(bad, monkeypatch) -> tuple[dict, dict, dict]:
+    """Dos avisos: el mapa del 522 contesta ``bad`` y el del 528 es la captura real."""
+    from enso.observatory import _idesep_get
+
+    good = _get({(528, 1): _map(528)})
+
+    def answer(url):
+        return bad(url) if "qry:522_" in url else httpx.Response(200, content=good(url),
+                                                                headers={"content-type": "application/json"})
+    a522, a528 = _coen(522, *D18), _coen(528, *D19)
+    return S.apply([a522, a528], _idesep_get(_fetcher(answer, monkeypatch))), a522, a528
+
+
+@pytest.mark.parametrize("bad", ANSWERED.values(), ids=ANSWERED)
+def test_an_unreadable_map_does_not_stop_the_other_avisos(bad, monkeypatch):
+    # 24-12-2026: un solo mapa ilegible marcaba caído al servidor y todos los avisos siguientes quedaban sin nivel.
+    res, a522, a528 = _run_with_bad_522(bad, monkeypatch)
+    assert (res["read"], res["skipped"]) == (1, 1)
+    assert a528["severity"]["label"] == "Nivel 2" and "severity" not in a522
+    (why,) = res["problems"]
+    assert "aviso 522-2026" in why and "no se pueden leer" in why and "no respondió" not in why
+
+
+@pytest.mark.parametrize("bad", NOT_ANSWERED.values(), ids=NOT_ANSWERED)
+def test_a_server_that_does_not_answer_stops_the_run_of_requests(bad, monkeypatch):
+    res, _, a528 = _run_with_bad_522(bad, monkeypatch)
+    assert (res["read"], res["skipped"]) == (0, 2) and "severity" not in a528
+    assert "no respondió" in res["problems"][0]
 
 
 def test_duplicate_bulletin_borrows_dates_and_uses_only_the_layer_of_its_first_day():

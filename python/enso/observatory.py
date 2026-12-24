@@ -2698,16 +2698,24 @@ def _live_fetcher(fetcher, fixtures, offline: bool):
 
 
 def _idesep_get(fetcher):
-    """``get(url) -> bytes | None`` sobre el ``Fetcher`` de la corrida (sin archivo: una respuesta vieja daría el nivel
-    de otro día)."""
+    """``senamhi_idesep.Get`` sobre el ``Fetcher`` de la corrida (sin archivo: una respuesta vieja daría el nivel de
+    otro día): ``None`` si el servidor no respondió, ``b""`` si respondió algo que no sirve (``_answered``)."""
     from .fetch import FetchError
 
     def get(url: str) -> Optional[bytes]:
         try:
             return fetcher.get([url], archive=False, accept=("json",)).body
-        except FetchError:
-            return None
+        except FetchError as exc:
+            return b"" if _answered(exc.attempts) else None
     return get
+
+
+def _answered(attempts: list[dict]) -> bool:
+    """El último intento recibió una respuesta de la aplicación (un 404, un 200 que no es JSON): el servidor está en
+    pie. Un 429, un 5xx o una página de verificación se repetirían con la URL siguiente: cuentan como sin respuesta."""
+    last = attempts[-1] if attempts else {}
+    status = last.get("status")
+    return bool(status) and status != 429 and status < 500 and last.get("class") != "challenge"
 
 
 def zone_levels(feed: dict, fetcher, log: EventLog) -> None:
