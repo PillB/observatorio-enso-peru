@@ -83,7 +83,7 @@ A test earns its place only if it can fail for a plausible bug.
 - **No skipping, xfail-ing or loosening a test to get green.** If a test is wrong, fix it and say why in the commit.
 - Commands:
   ```bash
-  cd python && python -m pytest -q -m "not browser"        # parsers, guards, pipeline (offline)
+  cd python && python -m pytest -q -n auto -m "not browser" # parsers, guards, pipeline (offline)
   node --test n8n/test/*.test.mjs                           # n8n workflow libraries
   node n8n/build.mjs --check                                # n8n/dist matches n8n/lib
   cd python && python -m tools.architecture --check         # generated architecture docs are current
