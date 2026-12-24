@@ -11,6 +11,7 @@ import functools
 import http.server
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -103,6 +104,28 @@ def abre(browser, sitio, request):
     for ctx in contextos:
         ctx.close()
     assert fallas == []
+
+
+def _motor(playwright, cual: str):
+    """Firefox o Safari (WebKit). Se omite solo donde no están; en la CI, la imagen de Playwright los trae y faltar es fallar."""
+    try:
+        return getattr(playwright, cual).launch()
+    except Exception as e:  # noqa: BLE001 — Playwright da el mismo error para «no instalado» y «no arranca»
+        (pytest.fail if os.environ.get("CI") else pytest.skip)(f"{cual} no arranca aquí: {str(e).splitlines()[0]}")
+
+
+@pytest.fixture(scope="module")
+def firefox(playwright):
+    b = _motor(playwright, "firefox")
+    yield b
+    b.close()
+
+
+@pytest.fixture(scope="module")
+def webkit(playwright):
+    b = _motor(playwright, "webkit")
+    yield b
+    b.close()
 
 
 def _solo_demo(cual: str | None) -> dict:
@@ -353,7 +376,7 @@ DESBORDES = """() => {
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas", "firefox", "webkit"])
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
 @pytest.mark.parametrize("ruta", ["", "#/viene"])
 def test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado(abre, request, letra, ancho, alto, ruta):
@@ -362,10 +385,28 @@ def test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado(abre, request, letra, an
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("motor", ["browser", "firefox", "webkit"])
 @pytest.mark.parametrize("ruta", ["", "#/viene"])
-def test_en_el_telefono_no_hay_desplazamiento_horizontal(abre, ruta):
-    page, _ = abre(_lleno(), ruta, ancho=390, alto=844)
+def test_en_el_telefono_no_hay_desplazamiento_horizontal(abre, request, motor, ruta):
+    page, _ = abre(_lleno(), ruta, ancho=390, alto=844, nav=request.getfixturevalue(motor))
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("motor", ["firefox", "webkit"])
+def test_en_firefox_y_safari_se_ingresa_se_recorre_y_se_sale(abre, request, motor):
+    page, _ = abre(nav=request.getfixturevalue(motor))
+    page.locator(".tb-fila").first.click()
+    assert page.locator("#detalle").is_visible() and page.locator("#detalle").inner_text().strip()
+    page.keyboard.press("Escape")
+    page.get_by_role("link", name="Lo que viene").click()
+    page.locator("[data-pantalla='2']:visible").wait_for()
+    page.get_by_role("link", name="Detalle", exact=True).click()
+    page.locator(".tb-sub a", has_text="Agencias").click()
+    page.locator("h2", has_text="Agencias que atienden").wait_for()
+    page.get_by_role("button", name="Salir").click()
+    page.locator("#ingreso").wait_for()
+    assert page.locator("#pantallas").inner_html() == ""
 
 
 # --- En papel -------------------------------------------------------------------------------------------------------

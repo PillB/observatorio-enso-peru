@@ -26,4 +26,6 @@ Página `/tablero/`, con ingreso. Son módulos sin compilación en `public/asset
 
 `test_tablero_pantallas.py` pasa axe (WCAG 2.2 A y AA) por las dos pantallas, siete subpestañas y la ventana de detalle, en claro y oscuro, a 1366 y 390 px. Falta probarlo con un lector de pantalla real.
 
+En la CI, las dos pantallas llenas y el ingreso, el detalle y la salida corren también en Firefox y en Safari (WebKit).
+
 La proyección se explica en [prospectiva.md](prospectiva.md).
