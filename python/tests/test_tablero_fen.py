@@ -347,3 +347,11 @@ def test_el_orden_de_los_embalses_avisa_que_mezcla_capacidades():
 def test_el_boletin_de_peligros_sale_una_sola_vez():
     vistas = [f["fuente"] for f in T.tabla("fuentes")]
     assert vistas.count("Boletín de peligros (COEN-Indeci)") == 1
+
+
+def test_los_desaparecidos_distinguen_el_cero_del_que_no_informa():
+    """Huancavelica terminó la búsqueda (0); Piura no da la cifra. El total es solo de San Gabán, como dice su rótulo."""
+    i = _indicadores()["impacto-desaparecidos"]
+    assert i["porDepartamento"] == {"21": 60, "09": 0, "20": None}
+    assert (i["valor"], i["corte"], [p[0] for p in i["puntos"]]) == (60, "2026-12-22", ["210309"])
+    assert "Piura" in i["motivoSinDato"] and "San Gabán" not in i["cortoDepartamento"]

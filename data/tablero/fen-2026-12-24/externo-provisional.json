@@ -1460,12 +1460,12 @@
      "titulo": "Desaparecidos en San Gabán",
      "corto": "Desaparecidos en San Gabán",
      "valor": 60,
-     "unidad": "desaparecidos en San Gabán (Puno)",
+     "unidad": "desaparecidos, todos en San Gabán (Puno); no es el total del país",
      "rango": null,
      "metodo": "titulares",
-     "fuente": "Indeci, citado por EFE y Andina",
-     "url": "https://andina.pe/agencia/noticia-tragedia-san-gaban-victimas-mortales-suman-61-y-autoridades-locales-piden-ayuda-1104991.aspx",
-     "corte": "2026-12-24",
+     "fuente": "varias, en cada fila",
+     "url": "",
+     "corte": "2026-12-22",
      "consultado": "2026-12-24",
      "maxDias": 2,
      "motivo": null,
@@ -1473,8 +1473,11 @@
      "tabla": "tablas/impacto_lluvias.csv",
      "anterior": null,
      "estado": "vigente",
+     "cortoDepartamento": "Desaparecidos reportados",
      "porDepartamento": {
-      "21": 60
+      "21": 60,
+      "09": 0,
+      "20": null
      },
      "puntos": [
       [
@@ -1482,7 +1485,8 @@
        "San Gabán, vía Interoceánica Sur, Huaico"
       ]
      ],
-     "cuenta": "desaparecidos en San Gabán; las otras dos emergencias no reportan"
+     "cuenta": "desaparecidos en las tres emergencias que se recogieron; en Huancavelica la búsqueda terminó y son 0",
+     "motivoSinDato": "Piura no informa cuántos desaparecidos hay; no es cero."
     },
     {
      "id": "familias-damnificadas",

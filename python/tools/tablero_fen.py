@@ -158,10 +158,15 @@ def _fallecidos() -> dict:
 
 
 def _desaparecidos() -> dict:
-    fila = next(f for f in tabla("impacto_lluvias") if f["lugar"].startswith("San Gabán"))
-    return {"valor": int(fila["desaparecidos"]), "unidad": "desaparecidos en San Gabán (Puno)", "metodo": "titulares", "fuente": fila["quien"],
-            "url": fila["url"].split(" | ")[0], "corte": fila["fecha_dato"], "porDepartamento": {"21": int(fila["desaparecidos"])},
-            "puntos": puntos([fila], "lugar", "evento"), "cuenta": "desaparecidos en San Gabán; las otras dos emergencias no reportan"}
+    # Un 0 es de quien terminó la búsqueda; un vacío, de quien no dio el dato. La fecha es la más vieja de quienes sí lo dan.
+    filas = tabla("impacto_lluvias")
+    con_dato = [f for f in filas if f["desaparecidos"]]
+    hay = [f for f in con_dato if f["desaparecidos"] != "0"]
+    return {"valor": sum(int(f["desaparecidos"]) for f in con_dato), "unidad": "desaparecidos, todos en San Gabán (Puno); no es el total del país",
+            "cortoDepartamento": "Desaparecidos reportados", "metodo": "titulares", "corte": min(f["fecha_dato"] for f in con_dato),
+            "porDepartamento": valores(filas, "desaparecidos"), "puntos": puntos(hay, "lugar", "evento"),
+            "cuenta": "desaparecidos en las tres emergencias que se recogieron; en Huancavelica la búsqueda terminó y son 0",
+            "motivoSinDato": "Piura no informa cuántos desaparecidos hay; no es cero."}
 
 
 def _enfen() -> dict:
