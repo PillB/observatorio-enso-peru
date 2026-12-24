@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Cutivalú Piura</title>
+	<atom:link href="https://www.cutivalu.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.cutivalu.pe/</link>
+	<description>Somos más que radio</description>
+	<lastBuildDate>Thu, 24 Dec 2026 17:22:23 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://www.cutivalu.pe/wp-content/uploads/2017/10/cropped-favicon-32x32.png</url>
+	<title>Cutivalú Piura</title>
+	<link>https://www.cutivalu.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Mar frente a Talara y Paita alcanza temperaturas de hasta 30.8 °C y supera en más de 11 grados su valor normal</title>
+		<link>https://www.cutivalu.pe/mar-frente-a-talara-y-paita-alcanza-temperaturas-de-hasta-30-8-c-y-supera-en-mas-de-11-grados-su-valor-normal/</link>
+		
+		<dc:creator><![CDATA[Gabriela Campos]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 17:22:22 +0000</pubDate>
+				<category><![CDATA[Featured]]></category>
+		<category><![CDATA[Piura]]></category>
+		<category><![CDATA[Región]]></category>
+		<category><![CDATA[Altas temperaturas]]></category>
+		<category><![CDATA[MAR DE PAITA]]></category>
+		<category><![CDATA[MAR DE TALARA]]></category>
+		<category><![CDATA[Senamhi]]></category>
+		<guid isPermaLink="false">https://www.cutivalu.pe/?p=195702</guid>
+
+					<description><![CDATA[<p>El mar frente a las provincias de Talara y Paita continúa registrando un calentamiento extraordinario. De acuerdo con información de la Dirección de Hidrografía y Navegación (DHN), al 23 de diciembre, la temperatura superficial del mar (TSM) alcanzó los 30.8 °C en Talara y 30.2 °C en Paita. Estas cifras representan anomalías térmicas de +11.8 [&#8230;]</p>
+<p>La entrada <a href="https://www.cutivalu.pe/mar-frente-a-talara-y-paita-alcanza-temperaturas-de-hasta-30-8-c-y-supera-en-mas-de-11-grados-su-valor-normal/">Mar frente a Talara y Paita alcanza temperaturas de hasta 30.8 °C y supera en más de 11 grados su valor normal</a> se publicó primero en <a href="https://www.cutivalu.pe">Cutivalú Piura</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>
