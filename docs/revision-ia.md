@@ -86,9 +86,9 @@ Lo que queda:
 - **`main` no está protegida.** Un colaborador con permiso de escritura puede subir o fusionar en `main` un flujo que use
   el entorno `revision-ia` y leer el token. Se cierra con una regla en *Settings → Rules* que solo deje escribir en
   `main` al dueño. Ningún flujo se rompe con ella: `probe-sources.yml`, el único que sube algo ahí, deja entonces el
-  registro de la semana en una rama y abre un issue con el enlace del PR. No actives a la vez *Allow GitHub Actions to
-  create and approve pull requests*: con ese permiso, un flujo en cualquier rama podría aprobar un PR. Si el token se
-  filtra, revócalo en la cuenta de Claude.
+  registro de la semana en una rama y abre un issue con el enlace del PR. Deja apagado *Allow GitHub Actions to create
+  and approve pull requests*: ningún flujo lo necesita y, además de abrir PR, permite aprobarlos. Si el token se filtra,
+  revócalo en la cuenta de Claude.
 - **Un texto hábil en el PR puede lograr que la revisión calle un problema o diga algo falso.** Por eso no cuenta para
   fusionar, y un PR «sin hallazgos» no es un PR seguro.
 - **Un colaborador puede gastar el límite del plan** con muchos PR o muchos push. Cada corrida se detiene a los 20

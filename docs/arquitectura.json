@@ -1007,7 +1007,7 @@
     "explain_en": "The probe writes reachability.json with what Actions, Peru and n8n measured, then runs build_registry right away so the channels follow the new measurements.",
     "when_es": "lunes 04:17 Lima (09:17 UTC)",
     "when_en": "Mondays 04:17 Lima (09:17 UTC)",
-    "evidence": ".github/workflows/probe-sources.yml:68-76; python/tools/probe_sources.py#main, #prune"
+    "evidence": ".github/workflows/probe-sources.yml:67-75; python/tools/probe_sources.py#main, #prune"
    },
    {
     "from": "registry-builder",
@@ -1019,7 +1019,7 @@
     "explain_en": "Writes sources.json with status, channels and robots per URL, and in the same step the n8n/dist flows, which bundle a copy of the registry, are rebuilt (n8n.yml fails if they do not match). On the default branch, the scheduled run included, the probe commits both (if it is protected, they wait for a PR); on other branches the result goes to bot/registry/<branch>.",
     "when_es": "lunes 04:17 Lima",
     "when_en": "Mondays 04:17 Lima",
-    "evidence": "python/tools/build_registry.py#main; .github/workflows/probe-sources.yml:75-97; .github/scripts/registry-pr.cjs; n8n/build.mjs"
+    "evidence": "python/tools/build_registry.py#main; .github/workflows/probe-sources.yml:74-96; .github/scripts/registry-pr.cjs; n8n/build.mjs"
    },
    {
     "from": "data-peru-branch",
@@ -1031,7 +1031,7 @@
     "explain_en": "The probe reads Peru's index.json: each URL's result there plus extra measurements. So the registry can confirm a geoblock or an outage.",
     "when_es": "lunes 04:17 Lima",
     "when_en": "Mondays 04:17 Lima",
-    "evidence": "python/tools/probe_sources.py#from_peru_index; .github/workflows/probe-sources.yml:56-61"
+    "evidence": "python/tools/probe_sources.py#from_peru_index; .github/workflows/probe-sources.yml:55-60"
    },
    {
     "from": "data-n8n-branch",
@@ -1043,7 +1043,7 @@
     "explain_en": "It also adds n8n's last attempt on AWS as a measurement for the n8n network. A carried copy counts as its last failure, not as today's measurement.",
     "when_es": "lunes 04:17 Lima",
     "when_en": "Mondays 04:17 Lima",
-    "evidence": "python/tools/probe_sources.py#from_n8n_index; .github/workflows/probe-sources.yml:62-67"
+    "evidence": "python/tools/probe_sources.py#from_n8n_index; .github/workflows/probe-sources.yml:61-66"
    },
    {
     "from": "registry",
@@ -1067,7 +1067,7 @@
     "explain_en": "At start n8n reads the registry from main on GitHub (or the copy built into the flow, which the weekly probe rebuilds) and requests only the URLs assigned to n8n, minus those with robots unknown and sources with n8n: false.",
     "when_es": "diario 22:50 Lima",
     "when_en": "daily 22:50 Lima",
-    "evidence": "n8n/nodes/fuentes.js; n8n/build.mjs:203-246; .github/workflows/probe-sources.yml:77-79"
+    "evidence": "n8n/nodes/fuentes.js; n8n/build.mjs:203-246; .github/workflows/probe-sources.yml:76-78"
    },
    {
     "from": "registry",

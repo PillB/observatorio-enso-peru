@@ -1,9 +1,10 @@
-// El registro medido que GitHub no dejó escribir en la rama principal (.github/workflows/probe-sources.yml).
+// Lo medido que GitHub no dejó escribir en la rama principal (.github/workflows/probe-sources.yml).
 //
 // Con PR_BRANCH (la rama donde quedó) abre o actualiza el issue enso-fp:registry-pr, con el enlace que abre el PR y, si
-// la medición restringe algo por robots.txt, la lista: n8n lo sigue pidiendo hasta que se fusione. El PR lleva
-// «Closes #n», así que fusionarlo cierra el issue. Sin PR_BRANCH, la corrida sí escribió en la principal (o no había
-// nada nuevo): cierra el que hubiera quedado abierto.
+// la medición restringe algo por robots.txt, la lista: n8n lo sigue pidiendo hasta que se fusione. Con GATE=failure la
+// rama lleva solo esas restricciones, porque el registro entero no pasa las pruebas. El PR lleva «Closes #n», así que
+// fusionarlo cierra el issue. Sin PR_BRANCH, la corrida escribió en la principal (o no había nada nuevo): cierra el
+// que hubiera quedado abierto.
 //
 // Las pruebas (python/tests/js/registry-pr.test.mjs) le pasan un `github` de mentira.
 'use strict';
@@ -14,21 +15,29 @@ const LABEL = 'incidente-datos';
 const MARCA = '<!-- enso-fp:registry-pr -->';
 const TITULO = '[datos] El registro medido espera un pull request';
 
-/** La dirección de GitHub que abre el PR ya escrito; con el número del issue, el PR lo cierra. */
-function enlace(context, rama, issue) {
+/** Lo que cambia de una corrida a otra: dónde está, qué lleva la rama y qué restringe. */
+function medicion(context, env) {
+  const informe = `${env.RUNNER_TEMP}/registry-restricted.md`;
+  const lista = fs.existsSync(informe) ? fs.readFileSync(informe, 'utf8').trim() : '';
+  return {
+    rama: env.PR_BRANCH,
+    corrida: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+    lleva: env.GATE === 'failure'
+      ? 'Con el registro nuevo fallan las pruebas, así que la rama lleva solo lo que la medición restringe por robots.txt'
+      : 'La rama lleva el registro nuevo entero, que pasa las pruebas',
+    urgente: lista ? `\n\n**No conviene dejarlo para después.** n8n pide sin leer robots.txt lo que el registro de la principal da por permitido.\n\n${lista}` : '',
+  };
+}
+
+/** El enlace de GitHub que abre el PR ya escrito. Lleva «Closes #n»: por eso no existe antes que el issue. */
+function abrir(context, rama, issue) {
+  const q = new URLSearchParams({ quick_pull: '1', title: 'Registro de fuentes: medición semanal', body: `Closes #${issue}` });
   const principal = context.ref.replace('refs/heads/', '');
-  const q = new URLSearchParams({ quick_pull: '1', title: 'Actualizar el registro de fuentes con la medición semanal', ...(issue && { body: `Closes #${issue}` }) });
-  return `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/compare/${principal}...${rama}?${q}`;
+  return `[Abrir el pull request](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/compare/${principal}...${rama}?${q}) y fusionarlo cuando pasen sus pruebas; este issue se cierra con él.`;
 }
 
-function cuerpo({ corrida, pr, rama, lista }) {
-  const urgente = lista ? `\n\n**No conviene dejarlo para después.** n8n pide sin leer robots.txt lo que el registro de la principal da por permitido.\n\n${lista}` : '';
-  return `La sonda semanal ${corrida} midió las fuentes y el registro nuevo pasa las pruebas, pero GitHub no aceptó escribirlo en la rama principal, que es lo normal si está protegida. Quedó en \`${rama}\`.\n\n[Abrir el pull request](${pr}) y fusionarlo cuando pasen sus pruebas; este issue se cierra con él. Mientras tanto, el recolector del Perú y n8n siguen con el registro anterior. Si la semana que viene sigue abierto, la medición nueva reemplaza a esta en la misma rama.${urgente}\n\n${MARCA}`;
-}
-
-function restricciones(env) {
-  const f = `${env.RUNNER_TEMP}/registry-restricted.md`;
-  return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : '';
+function cuerpo(m, pasos) {
+  return `La sonda semanal ${m.corrida} midió las fuentes, pero GitHub no aceptó escribir el resultado en la rama principal, que es lo normal si está protegida. Quedó en \`${m.rama}\`. ${m.lleva}.\n\n${pasos} Mientras tanto, el recolector del Perú y n8n siguen con el registro anterior. Si la semana que viene sigue abierto, lo que se mida reemplaza a esto en la misma rama.${m.urgente}\n\n${MARCA}`;
 }
 
 async function abierto(github, context) {
@@ -37,14 +46,14 @@ async function abierto(github, context) {
 }
 
 async function pedir({ github, context, core, env }, previo) {
-  const rama = env.PR_BRANCH;
-  const corrida = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-  const texto = (issue) => cuerpo({ corrida, pr: enlace(context, rama, issue), rama, lista: restricciones(env) });
-  // GitHub manda el correo con el cuerpo de la creación: sale entero, y después se le suma el número al enlace.
-  const { number } = previo || (await github.rest.issues.create({ ...context.repo, title: TITULO, body: texto(), labels: [LABEL] })).data;
+  const m = medicion(context, env);
+  // El correo de un issue nuevo sale con este primer cuerpo, todavía sin enlace: manda a leer el issue.
+  const { number } = previo || (await github.rest.issues.create({ ...context.repo, title: TITULO, body: cuerpo(m, 'El enlace que abre el pull request está en este issue, en GitHub.'), labels: [LABEL] })).data;
   const cual = { ...context.repo, issue_number: number };
-  await github.rest.issues.update({ ...cual, body: texto(number) });
-  if (previo) await github.rest.issues.createComment({ ...cual, body: `Hay una medición más nueva en \`${rama}\`: ${corrida}. Si el PR ya está abierto, la trae, pero sus pruebas no arrancan solas con un cambio hecho por Actions: hay que cerrarlo y volver a abrirlo.` });
+  const pasos = abrir(context, m.rama, number);
+  await github.rest.issues.update({ ...cual, body: cuerpo(m, pasos) });
+  // Editar el cuerpo no avisa a nadie: lo nuevo de otra semana va también en un comentario.
+  if (previo) await github.rest.issues.createComment({ ...cual, body: `Hay una medición más nueva: ${m.corrida}. ${m.lleva}. ${pasos} Si el PR ya está abierto, ya la trae, y sus pruebas esperan un clic en «Approve workflows to run» (si no aparece, cerrarlo y volver a abrirlo).${m.urgente}` });
   core.warning(`El registro medido espera un PR: issue #${number}`);
 }
 
