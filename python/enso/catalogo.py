@@ -120,6 +120,10 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("senamhi-servicio-avisos", "alertas", "Servicio de avisos de la aplicación del SENAMHI (copia hecha desde el Perú)", "SENAMHI",
      "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active", "Nivel y vigencia de cada aviso meteorológico, "
      "cuando la API no se consulta y esa copia existe", _TODO_ALERTA, PUBLICA),
+    ("cdc-dengue", "alertas", "Sala situacional de dengue: casos, muertes y serie semanal por departamento", "MINSA, CDC Perú",
+     "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/", "Salud, en el tablero estratégico, con su fecha de corte", (), PUBLICA),
+    ("defensoria-conflictos", "alertas", "Reporte mensual de conflictos sociales, por departamento", "Defensoría del Pueblo",
+     "https://www.defensoria.gob.pe/adjuntia/prevencion-de-conflictos/", "Contexto social, en el tablero estratégico", (), PUBLICA),
     ("cenepred-coen-fen-2027", "riesgo", "Escenario de riesgo ante El Niño 2026-2027, por manzana (Piura, Tumbes y Lambayeque)",
      "CENEPRED", "https://sigrid.cenepred.gob.pe/sigridv3/", "Manzanas en riesgo, con población y viviendas del censo 2017 "
      "(INEI)", ("memoria", "zona"), PUBLICA),

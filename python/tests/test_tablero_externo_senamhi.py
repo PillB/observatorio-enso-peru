@@ -348,7 +348,7 @@ def test_una_estacion_que_calla_en_rojo_no_baja_a_su_departamento(tmp_path, hora
 
 def test_quebradas_vacia_con_vias_expuestas_hoy_no_es_sin_aviso(tmp_path):
     con_filas(tmp_path, "expuestos-vias", filas_de("expuestos-vias"))
-    with pytest.raises(FuenteCaida, match="llegó vacía, pero 719"):
+    with pytest.raises(FuenteCaida, match="aviso vigente según expuestos-vias"):
         s.quebradas(con_filas(tmp_path, "quebradas", []))
     # Al día siguiente, ya vencido lo expuesto, una capa vacía sí es «ningún aviso».
     mas_tarde = s.quebradas(con_filas(tmp_path, "quebradas", [], ahora="2026-12-25T20:00:00Z"))
@@ -402,3 +402,47 @@ def test_filas_repetidas_cuentan_una_vez(tmp_path):
     otra["properties"]["pp"] = 99
     with pytest.raises(FuenteCaida, match="dos elementos distintos"):
         s.umbrales(con_filas(tmp_path, "umbrales", [*filas, otra]))
+
+
+# --- Un error del servidor no es un aviso que no existe ----------------------------------------------------------------------
+
+@pytest.mark.parametrize("cuerpo", [b'<?xml version="1.0"?><ServiceExceptionReport><ServiceException>x</ServiceException>',
+                                    b"<html>404</html>", b"", b'{"error":1}'])
+def test_un_error_del_servidor_en_un_aviso_no_lo_borra(cuerpo):
+    servidor = Servidor({(2026, 533): "2026-12-24", (2026, 534): "2026-12-24"})
+    estado = {"avisos": {"2026": {"ultimo": 533, "fin": {}}}}
+    ctx = contexto(AHORA, estado=estado)
+    ctx.pedir = lambda clave, url: cuerpo if clave == "avisos/2026-534-1" else servidor(clave, url)
+    with pytest.raises(FuenteCaida):
+        s._Avisos(ctx, 2026).leer()
+
+
+VACIA = b'{"type":"FeatureCollection","features":[]}'
+
+
+def _con_capas(respuestas: dict):
+    def pedir(clave: str, url: str) -> bytes:
+        if clave not in respuestas:
+            raise FuenteCaida("no respondió")
+        return respuestas[clave]
+    ctx = contexto(AHORA)
+    ctx.pedir = pedir
+    return ctx
+
+
+def test_nada_expuesto_con_un_aviso_vigente_es_una_capa_rota():
+    vias = gzip.decompress((FIXTURES / "expuestos-vias.json.gz").read_bytes())
+    with pytest.raises(FuenteCaida, match="según expuestos-vias"):
+        _lector("expuestos-salud")(_con_capas({"expuestos-salud": VACIA, "expuestos-vias": vias}))
+
+
+def test_sin_aviso_en_ninguna_capa_lo_expuesto_es_cero():
+    ctx = _con_capas({k: VACIA for k in s._testigos()})
+    [pais] = _lector("expuestos-salud")(ctx).indicadores
+    assert (pais["id"], pais["valor"], pais["estado"]) == ("expuestos-salud:PE", 0, "vigente")
+
+
+def test_un_numero_que_no_existe_se_pregunta_una_sola_vez():
+    servidor = Servidor({(2026, 533): "2026-12-24"})
+    _numeros(servidor, AHORA, {"avisos": {"2026": {"ultimo": 533, "fin": {}}}})
+    assert len(servidor.pedidos) == len(set(servidor.pedidos))

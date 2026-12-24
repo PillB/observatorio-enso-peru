@@ -188,12 +188,14 @@ class Fuente:
 
 @dataclass
 class Lectura:
-    """Lo que un lector pudo leer. ``avisos``: (código, mensaje) para quien mantiene el robot."""
+    """Lo que un lector pudo leer. ``avisos``: (código, mensaje) para quien mantiene el robot. ``leida``: ``False`` si la
+    fuente es de registro manual y no se le pidió nada."""
     indicadores: list[dict]
     datos_hasta: Optional[datetime]
     censo: Optional[tuple[int, int]] = None
     detalle: Optional[str] = None
     avisos: list[tuple[str, str]] = field(default_factory=list)
+    leida: bool = True
 
 
 def indicador(id_: str, dimension: str, nombre: str, unidad: str, fuente: Fuente, donde: dict, valor, hasta: datetime, *,
@@ -313,7 +315,7 @@ def pedir_de(carpeta: Path) -> Callable[[str, str], bytes]:
         if cuerpo is None and clave.startswith("avisos/") and (carpeta / "avisos").is_dir():
             return VACIA
         if cuerpo is None:
-            raise FuenteCaida(f"sin respuesta archivada para {clave}")
+            raise FuenteCaida(f"sin respuesta archivada para {clave} (HTTP 404)")
         return cuerpo
     return pedir
 

@@ -20,7 +20,7 @@ from typing import Callable, Iterable, Optional
 from .. import senamhi_idesep as idesep
 from ..zonas import by_unit
 from .ext_base import (LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, codigo_distrito,
-                       departamentos, desde_iso, dia_lima, dicho_de, distritos, fila_a_fila, horas, hueco, indicador, iso, nivel,
+                       departamentos, desde_iso, dia_lima, dicho_de, distritos, elementos, fila_a_fila, horas, hueco, indicador, iso, nivel,
                        numero, provincias)
 
 OWS = "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json"
@@ -73,12 +73,16 @@ class _Avisos:
         self.vivos: dict[int, list[dict]] = {}
 
     def pedir(self, url: str) -> bytes:
-        return self.ctx.pedir(clave_aviso(url), url)
+        """La respuesta, si es una colección legible: un error del servidor no es «ese aviso no existe»."""
+        clave = clave_aviso(url)
+        cuerpo = self.ctx.pedir(clave, url)
+        self.ctx.capas[clave] = elementos(cuerpo, clave)
+        return cuerpo
 
     def mapas(self, num: int) -> list[dict]:
         maps, porque = idesep.read_maps(self.pedir, num, self.anio)
-        if not maps and "no respondió" in porque:
-            raise FuenteCaida(porque)
+        if not maps and self.existe(num):
+            raise FuenteCaida(f"aviso {num}-{self.anio}: existe, pero su mapa no se lee ({porque})")
         raros = sorted({u for m in maps for u in m["unread"]})
         if raros or any(m["from"] is None or m["until"] is None for m in maps):
             raise FuenteCaida(f"aviso {num}-{self.anio}: nivel u hora ilegible ({raros or 'sin horas'})")
@@ -216,6 +220,14 @@ UMBRALES = _fuente("senamhi-umbrales", "Umbrales de precipitación por estación
 MM_POSIBLES = (0, 1825)
 
 
+def _codigo(p: dict) -> str:
+    """El código de la estación o del embalse, que viene en el identificador del elemento. Sin él, dos se confundirían."""
+    codigo = p["_id"].rsplit(".", 1)[-1]
+    if not codigo:
+        raise FuenteCaida("la capa ya no trae el identificador de cada elemento")
+    return codigo
+
+
 def _hora_umbral(p: dict) -> datetime:
     """``fecha`` «24/12/2026» y ``hora`` «09:00:00», en hora de Lima (medido: a las 10:08 decía 09:00 y 10:00)."""
     try:
@@ -342,7 +354,7 @@ def _anota(ctx: Contexto, codigo: str, hora: datetime) -> list[str]:
 
 
 def _rio(ctx: Contexto, p: dict) -> dict:
-    codigo, hora = p["_id"].rsplit(".", 1)[-1], desde_iso(campo(p, "fecha_hora"))
+    codigo, hora = _codigo(p), desde_iso(campo(p, "fecha_hora"))
     limite = max_atraso(codigo, _anota(ctx, codigo, hora))
     return {"codigo": codigo, "p": p, "hora": hora, "nivel": nivel("estacion", campo(p, "nivel")),
             "dep": codigo_dep(campo(p, "nom_departamento")), "al_dia": -0.25 <= horas(ctx.ahora, hora) <= limite}
@@ -381,7 +393,7 @@ def _rios_en(codigo: str, filas: list[dict], ahora: datetime) -> dict:
 
 
 def _rio_ilegible(p: dict, motivo: str) -> dict:
-    codigo = p["_id"].rsplit(".", 1)[-1]
+    codigo = _codigo(p)
     donde = {"nivel": "estacion", "codigo": codigo, "nombre": str(p.get("nom_estacion") or codigo).strip().title()}
     return hueco(f"rio-estacion:{codigo}", "rios", "Umbral del río en la estación", "nivel", RIOS, donde, f"La estación {motivo}"
                  if motivo.startswith("llegó") else f"No se pudo leer: {motivo}")
@@ -395,7 +407,7 @@ def rios(ctx: Contexto) -> Lectura:
     por_dep = _agrupa(filas)
     al_dia, mudas = sum(f["al_dia"] for f in filas), len(_mudas(filas, ctx.ahora))
     salida = [_rios_en("PE", filas, ctx.ahora), *(_rios_en(c, por_dep[c], ctx.ahora) for c in departamentos()),
-              *map(_estacion_rio, filas), *(_rio_ilegible(*m) for m in malas)]
+              *map(_estacion_rio, filas), *(_rio_ilegible(*m) for m in malas if m[0]["_id"])]
     total = len(filas) + len(malas)
     detalle = f"{al_dia} de {total} estaciones al día" + (f"; {mudas} callaron sobre su umbral" if mudas else "")
     return Lectura(salida, max(f["hora"] for f in filas), (total, al_dia), detalle, dicho_de(malas, "estaciones de río"))
@@ -410,7 +422,7 @@ EMBALSES = _fuente("senamhi-embalses", "Llenado de embalses", EMBALSES_URL, "obs
 
 
 def _donde_embalse(p: dict) -> dict:
-    codigo = re.sub(r"[^A-Za-z0-9_-]+", "-", p["_id"].rsplit(".", 1)[-1])
+    codigo = re.sub(r"[^A-Za-z0-9_-]+", "-", _codigo(p))
     return {"nivel": "punto", "codigo": codigo,
             "nombre": f"{campo(p, 'nom_reservorio').title()} ({ambito(codigo_dep(campo(p, 'nom_departamento')))['nombre']})"}
 
@@ -433,7 +445,7 @@ def embalses(ctx: Contexto) -> Lectura:
     if not filas:
         raise FuenteCaida("la capa de embalses llegó vacía")
     al_dia = sum(f["estado"] == "vigente" for f in filas)
-    huecos = [hueco(*_base_embalse(p), f"No se pudo leer: {motivo}") for p, motivo in malas]
+    huecos = [hueco(*_base_embalse(p), f"No se pudo leer: {motivo}") for p, motivo in malas if p["_id"]]
     return Lectura(filas + huecos, max(desde_iso(f["datosHasta"]) for f in filas), (len(filas) + len(malas), al_dia),
                    avisos=dicho_de(malas, "embalses"))
 
@@ -485,21 +497,34 @@ def _peor_por_distrito(filas: list[dict]) -> dict[tuple, int]:
     return {d: r for d, r in out.items() if r}
 
 
-def _vacia_de_verdad(ctx: Contexto) -> None:
-    """Una capa de avisos sin elementos es «ningún aviso», salvo que lo expuesto a ese mismo aviso diga lo contrario."""
+def _testigos() -> dict[str, str]:
+    """Las capas que hablan del mismo aviso de quebradas: el aviso y lo que está expuesto a él."""
+    return {"quebradas": QUEBRADAS_URL, **{e[0]: _capa(f"g_acti_quebrada:{e[3]}", e[4]) for e in EXPUESTOS}}
+
+
+def _dice_vigente(ctx: Contexto, clave: str, url: str) -> Optional[bool]:
+    """¿Esa capa tiene un aviso vigente? ``None`` si no se pudo leer."""
     try:
-        expuesto = ctx.elementos("expuestos-vias", _capa("g_acti_quebrada:vial_nacional_filter", CAMPOS_VIAS))
-        _, vencido = _vigencia(expuesto, ctx.ahora)
+        filas = ctx.elementos(clave, url)
+        return bool(filas) and _vigencia(filas, ctx.ahora)[1] is None
     except FuenteCaida:
-        raise FuenteCaida("la capa llegó vacía y no se pudo comprobar que no haya aviso") from None
-    if expuesto and not vencido:
-        raise FuenteCaida(f"la capa llegó vacía, pero {len(expuesto)} tramos de vía figuran expuestos a un aviso de hoy")
+        return None
+
+
+def _vacia_de_verdad(ctx: Contexto, clave: str) -> None:
+    """Una capa sin elementos es «ningún aviso», salvo que otra capa del mismo aviso diga lo contrario."""
+    dichos = {k: _dice_vigente(ctx, k, url) for k, url in _testigos().items() if k != clave}
+    vigentes = [k for k, v in dichos.items() if v]
+    if vigentes:
+        raise FuenteCaida(f"la capa llegó vacía, pero hay un aviso vigente según {vigentes[0]}")
+    if all(v is None for v in dichos.values()):
+        raise FuenteCaida("la capa llegó vacía y no se pudo comprobar que no haya aviso")
 
 
 def quebradas(ctx: Contexto) -> Lectura:
     filas = ctx.elementos("quebradas", QUEBRADAS_URL)
     if not filas:
-        _vacia_de_verdad(ctx)
+        _vacia_de_verdad(ctx, "quebradas")
     dia, tarde = _vigencia(filas, ctx.ahora)
     distritos = _peor_por_distrito(filas)
     salida, sin_codigo = [], []
@@ -561,6 +586,8 @@ def _expuestos(spec: tuple) -> tuple[Fuente, Callable[[Contexto], Lectura]]:
 
     def leer(ctx: Contexto) -> Lectura:
         filas = ctx.elementos(id_, url)
+        if not filas:
+            _vacia_de_verdad(ctx, id_)
         dia, tarde = _vigencia(filas, ctx.ahora)
         por_dep = _por_departamento(filas, dep)
         # Un departamento que no figura en la capa no tiene nada en aviso: no se listan sus ceros.

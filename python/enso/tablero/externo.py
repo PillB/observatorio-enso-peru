@@ -2,10 +2,11 @@
 
 Uso:
     python -m enso.tablero.externo --out DOC.json [--estado ESTADO.json] [--reporte REPORTE.json]
-                                   [--corte ISO] [--ahora ISO] [--fixtures DIR]
+                                   [--corte ISO] [--ahora ISO] [--fixtures DIR] [--modo demo|real]
 
 ``--estado`` es la memoria entre corridas (cortes de la mañana, último número de aviso, lecturas de cada estación).
 ``--fixtures`` lee respuestas archivadas y no usa la red; sin ``--ahora``, la hora es la del corte.
+``--modo demo`` marca el documento con ``demo: true``: la ingesta solo acepta el modo en que está el tablero.
 
 Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe igual y lo dice); 2, no pudo correr.
 """
@@ -21,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import ext_cdc, ext_corte, ext_salud, ext_senamhi
+from . import ext_cdc, ext_corte, ext_defensoria, ext_manual, ext_salud, ext_senamhi, ext_sitio
 from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, pedir_de, pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
@@ -29,7 +30,8 @@ ESQUEMA = "tablero-externo/1"
 PRESUPUESTO_S = 240
 #: La ingesta del tablero no acepta más de 1 MB. Un día con avisos en todo el país pasaría de ahí por los distritos.
 TOPE_BYTES = 900_000
-LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [*ext_senamhi.LECTORES, *ext_salud.LECTORES]
+LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
+    *ext_senamhi.LECTORES, *ext_salud.LECTORES, *ext_defensoria.LECTORES, *ext_sitio.LECTORES, *ext_manual.LECTORES]
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
 DIALOGOS = {"dengue": ext_cdc.lee}
 
@@ -46,7 +48,7 @@ def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], 
     censo = lectura.censo if lectura else None
     hasta = lectura.datos_hasta if lectura else None
     return {"id": f.id, "institucion": f.institucion, "producto": f.producto, "url": f.url, "licencia": f.licencia,
-            "clase": f.clase, "estado": estado, "leidoEn": iso(ahora) if lectura else None,
+            "clase": f.clase, "estado": estado, "leidoEn": iso(ahora) if lectura and lectura.leida else None,
             "datosHasta": iso(hasta) if hasta else None, "maxAtrasoHoras": f.max_horas,
             "censo": {"esperados": censo[0], "recibidos": censo[1]} if censo else None, "detalle": detalle}
 
@@ -123,6 +125,7 @@ def _opciones(argv) -> argparse.Namespace:
     ap.add_argument("--estado", type=Path)
     ap.add_argument("--reporte", type=Path)
     ap.add_argument("--fixtures", type=Path)
+    ap.add_argument("--modo", choices=("demo", "real"), default="real")
     return ap.parse_args(argv)
 
 
@@ -184,6 +187,7 @@ def corre(a: argparse.Namespace) -> int:
     ctx = Contexto(ahora, _pedidor(a.fixtures), _estado(a))
     reloj = time.monotonic()
     doc, eventos = documento(ctx, corte)
+    doc["demo"] = a.modo == "demo"
     recorta(doc, eventos)
     escribe(a.out, doc)
     if a.estado:

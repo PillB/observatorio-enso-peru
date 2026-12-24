@@ -1,0 +1,114 @@
+# Tablero: datos externos
+
+`python -m enso.tablero.externo` arma cada hora el documento `tablero-externo/1` ([contrato](contrato/externo.schema.json)):
+lo que dicen hoy las instituciones, para la mitad izquierda de la pantalla «Cómo amaneció». `tablero.yml` lo comprueba y lo
+envía a `/api/tablero/ingesta/externo`.
+
+```
+cd python
+python -m enso.tablero.externo --out /tmp/externo.json --estado /tmp/estado.json --modo demo
+python ../docs/tablero/contrato/validar.py externo /tmp/externo.json
+```
+
+Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo dice); 2, no pudo correr.
+
+## Reglas
+
+- **Un hueco no es un cero.** Si una fuente no responde o cambió, sus indicadores quedan `sin_dato` con el motivo. Las
+  demás no cambian.
+- **Un nivel fuera de su escala no se adivina.** Hay una sola tabla de traducción (`ext_base.RANGOS`): el SENAMHI publica
+  tres escalas con números parecidos (avisos 1 a 4, SONICS 1 a 3, estaciones −1 a 3).
+- **Un bloqueo es un «no».** Un 403 o una página de verificación no se rodea: la fuente pasa a registro manual.
+- **De 1 a 4 personas no se da el número.**
+- **El color de hoy sale del mapa de hoy.** El de mañana no lo cambia hasta las 00:00 de Lima.
+
+## Fuentes
+
+| Fuente (`id`) | Clase | Vence a las | De dónde sale |
+|---|---|---|---|
+| `senamhi-avisos` | aviso | 3 h | GeoServer, capa `g_aviso:view_aviso`, por número y día |
+| `senamhi-umbrales` | observado | 2 h | GeoServer, `g_umbrales:umbrales_precipitacion` |
+| `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
+| `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios` |
+| `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
+| `senamhi-sonics-vias` | modelo | 36 h sin cambiar | GeoServer, SONICS vial |
+| `cdc-dengue` | reporte | 13 días | Sala situacional del CDC |
+| `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
+| `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
+| `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
+| `sutran`, `indeci-impacto`, `sedapal`, `midagri-precios`, `susalud-camas` | manual | 24 h | Se anotan a mano en la consola |
+
+La consola de datos internos toma la lista de fuentes manuales del propio documento (clase `manual`, con producto y
+enlace): no hay otra copia que mantener.
+
+## Rutas comparadas
+
+Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repetirlo otros dos días.
+
+| Dato | Ruta | Resultado | Decisión |
+|---|---|---|---|
+| Dengue | PDF semanal del CDC (SE 49) | 18,55 MB a 11–15 kB/s: más de 20 minutos, y una semana más viejo | No |
+| Dengue | Sala interactiva del CDC | 60 s para los 25 departamentos, 66 kB, SE 50; los departamentos suman el total nacional | **Sí**, solo cuando cambia su fecha de corte |
+| Impacto humano | Portal del INDECI | No responde fuera del Perú | No |
+| Impacto humano | Copia del recolector del Perú | Trae 6 reportes de hechos sueltos de los cerca de 40 diarios: sumarlos contaría de menos | No |
+| Impacto humano | Seguimiento del CENEPRED | Responde; el último informe es del 6 al 12 de agosto | No |
+| Impacto humano | Acumulados citados en la prensa | Fechas irregulares; el último encontrado es del 20 de marzo | Registro manual |
+| Vías | API de la SUTRAN | 403 | Registro manual, y SONICS como modelo |
+| Conflictos | Reporte de la Defensoría | HTML de 3 MB en 1,5 s | **Sí**, una vez por mes |
+
+El mapa de la portada del reporte de la Defensoría no se actualiza: el de setiembre y el de octubre dicen lo mismo. Se lee la
+tabla por departamento, y solo si sus filas suman el total nacional.
+
+## Titulares
+
+Cuentan notas de prensa de las 24 horas anteriores a la publicación del sitio, no hechos comprobados: un mismo huaico sale en
+varias. No llevan nivel. Una dimensión se publica si su regla acierta en 85 de cada 100 titulares etiquetados a mano
+(`python/tests/fixtures/tablero/titulares-etiquetados.json`). La regla se ajustó con los del 10 al 17 de diciembre y se
+midió con todos los que eligió entre el 18 y el 24:
+
+| Dimensión | Aciertos | ¿Se publica? |
+|---|---|---|
+| Transporte | 41 de 41 | Sí |
+| Agua | 6 de 8 | No |
+| Social, alimentos | Menos de 20 titulares en 14 días | No |
+
+Son 41 y no 100 porque no hubo más. No se midió cuántos titulares válidos deja fuera. Si solo contaran las notas que dicen
+que la vía quedó cerrada, serían 33 de 41 (0,80): por eso el nombre dice «carreteras afectadas» y no «vías bloqueadas».
+
+## Tamaño
+
+La meta era 300 kB y el documento pesa cerca de 570 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
+de diciembre): sin ellos una agencia en amarillo saldría en rojo, porque la provincia lleva el nivel más alto de los suyos.
+Si pasa de 900 kB (la ingesta acepta 1 MB), se quitan esos distritos, se dice en la fuente y se registra `tablero-recortado`.
+
+## Memoria entre corridas
+
+`--estado` guarda el corte de las 07:00 de Lima (para «desde ayer»), el último número de aviso, el ritmo de cada estación, la
+última sala de dengue y el último reporte de conflictos. En Actions vive en la caché. Si se pierde, la corrida siguiente
+tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día.
+
+## Vigilancia
+
+`.github/scripts/tablero-vigila.cjs` pregunta a `/api/tablero/salud` hace cuánto llegó el último documento. Pasadas 3 horas abre
+una incidencia y la cierra cuando vuelve a llegar uno. Lo corren `tablero.yml` cada hora, que ve un envío que falla, y
+`watchdog.yml` cada 6 horas, que ve si `tablero.yml` dejó de correr.
+
+## Eventos
+
+Cada corrida los deja en su resumen y no abren issues: una fuente que falla una hora y vuelve a la siguiente abriría y
+cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
+
+| Código | Significado | Qué hacer |
+|---|---|---|
+| `tablero-fuente-caida` | La fuente no respondió, bloqueó el pedido o cambió de formato | Leer el motivo; si dura un día, abrir la fuente a mano |
+| `tablero-lector-roto` | El lector falló con un error que nadie previó | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
+| `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
+| `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
+| `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
+| `tablero-recortado` | El documento pasaba de 900 kB y se quitaron los distritos | Nada, si fue un día con avisos en todo el país |
+
+## Cambios de formato
+
+`python -m tools.deriva_tablero` aplica cada cambio conocido (una clave renombrada, otra escala, coma decimal, hora sin zona, capa
+vacía, archivo cortado) a cada respuesta archivada. Falla si un indicador vigente cambia de valor sin que nada avise. No puede
+ver un cambio que caiga dentro de la misma escala, por ejemplo que el SENAMHI invierta 2 y 3.

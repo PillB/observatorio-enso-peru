@@ -1,0 +1,164 @@
+"""El robot de cada hora: envío a la ingesta, flujo de GitHub Actions y vigilancia de las 3 horas."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import httpx
+import pytest
+import yaml
+
+from enso.tablero import ext_envio, externo
+from enso.tablero.ext_envio import NoGuardado, destino, envia
+from tests.test_tablero_externo import CORTE, FIXTURES
+
+ROOT = Path(__file__).resolve().parents[2]
+URL = "https://tablero.test/api/tablero/ingesta/externo"
+HORA = "2026-12-24T15:00:00Z"
+CUERPO = json.dumps({"schema": "tablero-externo/1", "generadoEn": HORA}).encode()
+TOKEN = "t" * 40
+
+
+class Ingesta:
+    """Responde en orden lo que se le da: (código, cuerpo) o un error de red. El último se repite."""
+
+    def __init__(self, *respuestas):
+        self.respuestas, self.pedidos = list(respuestas), []
+
+    def __call__(self, pedido: httpx.Request) -> httpx.Response:
+        self.pedidos.append(pedido)
+        r = self.respuestas.pop(0) if len(self.respuestas) > 1 else self.respuestas[0]
+        if isinstance(r, Exception):
+            raise r
+        return httpx.Response(r[0], json=r[1]) if isinstance(r[1], dict) else httpx.Response(r[0], text=r[1])
+
+
+def manda(*respuestas):
+    ingesta, esperas = Ingesta(*respuestas), []
+    with httpx.Client(transport=httpx.MockTransport(ingesta)) as cliente:
+        return envia(CUERPO, URL, TOKEN, cliente, esperas.append), ingesta.pedidos, esperas
+
+
+BIEN = {"ok": True, "generadoEn": HORA}
+
+
+def test_el_envio_lleva_el_token_y_la_huella_del_cuerpo():
+    dicho, pedidos, _ = manda((201, BIEN))
+    assert dicho == "guardado"
+    assert pedidos[0].headers["Authorization"] == f"Bearer {TOKEN}"
+    assert pedidos[0].headers["X-Tablero-Sha256"] == hashlib.sha256(pedidos[0].content).hexdigest()
+    assert pedidos[0].content == CUERPO
+
+
+def test_una_falla_pasajera_se_repite_y_un_repetido_esta_bien():
+    dicho, pedidos, esperas = manda(httpx.ConnectError("x"), (502, "<html>"), (200, {**BIEN, "repetido": True}))
+    assert (dicho, len(pedidos), esperas) == ("ya estaba guardado", 3, [2, 8])
+
+
+@pytest.mark.parametrize("respuesta, porque, veces", [
+    ((409, {"error": "Ya hay un documento igual de nuevo o más nuevo."}), "HTTP 409: Ya hay un documento", 1),
+    ((401, {"error": "No autorizado."}), "HTTP 401", 1),
+    ((503, {"error": "La ingesta no está configurada (TABLERO_INGESTA_TOKEN)."}), "no está configurada", 1),
+    ((200, "<html>Cloudflare</html>"), "no es de la ingesta", 1),
+    ((200, {"ok": True, "generadoEn": "2026-12-24T14:00:00Z"}), "HTTP 200", 1),
+    ((201, {"generadoEn": HORA}), "HTTP 201", 1),
+    ((302, "ingrese"), "HTTP 302", 1),
+    ((500, "x"), "no respondió en 3 intentos", 3)])
+def test_lo_que_no_quedo_guardado_se_dice(respuesta, porque, veces):
+    ingesta = Ingesta(respuesta)
+    with httpx.Client(transport=httpx.MockTransport(ingesta)) as c, pytest.raises(NoGuardado, match=re.escape(porque)):
+        envia(CUERPO, URL, TOKEN, c, lambda s: None)
+    assert len(ingesta.pedidos) == veces
+
+
+def test_el_token_no_viaja_sin_cifrar():
+    with pytest.raises(ValueError, match="https"):
+        destino("http://enso-peru.pages.dev/")
+    assert destino("https://enso-peru.pages.dev/") == "https://enso-peru.pages.dev/api/tablero/ingesta/externo"
+    assert destino("http://127.0.0.1:8788") == "http://127.0.0.1:8788/api/tablero/ingesta/externo"
+
+
+def test_sin_token_no_se_envia_y_no_es_una_falla(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv(ext_envio.TOKEN, raising=False)
+    assert ext_envio.main(["--doc", str(tmp_path / "no-existe"), "--url", "https://x.test"]) == 0
+    assert "no se envía" in capsys.readouterr().out
+
+
+def test_un_error_no_imprime_el_token(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv(ext_envio.TOKEN, TOKEN)
+    assert ext_envio.main(["--doc", str(tmp_path / "no-existe"), "--url", "https://x.test"]) == 2
+    dicho = capsys.readouterr()
+    assert TOKEN not in dicho.out + dicho.err
+
+
+@pytest.mark.parametrize("modo, demo", [("demo", True), ("real", False)])
+def test_el_documento_dice_en_que_modo_se_hizo(tmp_path, modo, demo):
+    out = tmp_path / "d.json"
+    assert externo.main(["--fixtures", str(FIXTURES), "--corte", CORTE, "--out", str(out), "--modo", modo]) == 0
+    assert json.loads(out.read_text(encoding="utf-8"))["demo"] is demo
+
+
+# --- El flujo -------------------------------------------------------------------------------------------------------------
+
+def _flujo(nombre: str) -> dict:
+    return yaml.safe_load((ROOT / ".github/workflows" / nombre).read_text(encoding="utf-8"))
+
+
+def _paso(pasos: list[dict], texto: str) -> int:
+    return next(i for i, p in enumerate(pasos) if texto in json.dumps(p))
+
+
+def test_cada_hora_fuera_del_minuto_cero_y_con_limite():
+    f = _flujo("tablero.yml")
+    minuto, hora = f[True]["schedule"][0]["cron"].split()[:2]
+    assert (minuto != "0", hora) == (True, "*/1")
+    assert f["jobs"]["externo"]["timeout-minutes"] <= 10
+    assert f["concurrency"]["cancel-in-progress"] is False
+
+
+def test_se_comprueba_el_contrato_antes_de_enviar_y_se_falla_despues():
+    pasos = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
+    orden = [_paso(pasos, t) for t in ("enso.tablero.externo", "validar.py externo", "ext_envio", "exit 1", "tablero-vigila")]
+    assert orden == sorted(orden)
+    assert "always()" not in pasos[orden[2]]["if"]  # con el contrato roto no se envía
+    assert "always()" in pasos[orden[4]]["if"]
+
+
+def test_solo_main_envia_y_solo_ese_paso_ve_el_token():
+    pasos = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
+    con_token = [p for p in pasos if "secrets.TABLERO_INGESTA_TOKEN" in json.dumps(p)]
+    assert [p["name"] for p in con_token] == ["Send the document"]
+    assert con_token[0]["if"] == "github.ref == 'refs/heads/main'"
+
+
+def test_el_vigilante_de_cada_seis_horas_tambien_mira_el_tablero():
+    pasos = _flujo("watchdog.yml")["jobs"]["check"]["steps"]
+    p = pasos[_paso(pasos, "tablero-vigila")]
+    assert p["if"] == "always()"
+    assert "SITE_URL" in p["env"]
+
+
+def test_vigilancia_con_node():
+    node = shutil.which("node")
+    if not node:
+        if os.environ.get("CI"):
+            pytest.fail("la prueba de la vigilancia necesita Node")
+        pytest.skip("requiere Node")
+    r = subprocess.run([node, "--test", "--test-reporter=tap", str(Path(__file__).parent / "js/tablero_vigila.test.mjs")],
+                       capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stdout[-4000:]
+    assert "# fail 0" in r.stdout
+
+
+def test_cada_codigo_de_evento_esta_explicado():
+    codigos = {c for f in (ROOT / "python/enso/tablero").glob("ext*.py")
+               for c in re.findall(r'"(tablero-[a-z-]+)"', f.read_text(encoding="utf-8"))}
+    filas = set(re.findall(r"^\| `(tablero-[a-z-]+)` \|", (ROOT / "docs/tablero/externo.md").read_text(encoding="utf-8"), re.M))
+    assert len(codigos) >= 6
+    assert codigos == filas
