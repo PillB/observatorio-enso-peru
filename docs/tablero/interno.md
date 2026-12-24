@@ -73,7 +73,7 @@ página.
 
 | Situación | Qué hace |
 |---|---|
-| La mañana de muchas agencias | «Llenar las N que faltan» guarda lo mismo en todas; se quitan las que están distinto y se llenan aparte. Diez agencias con una cerrada: 10 toques, medidos en `test_tablero_carga.py` |
+| La mañana de muchas agencias | «Llenar las N que faltan» guarda lo mismo en todas; se quitan las que están distinto y se llenan aparte. Diez agencias con una cerrada: 9 acciones solo con teclado, medidas en `test_tablero_carga.py` |
 | Nada cambió | «Sin cambios desde la última carga» enseña cada valor antes de renovar la hora. A la cuarta vez seguida pide abrir el registro y revisarlo |
 | Dos personas a la vez | La segunda ve las dos versiones lado a lado y elige; hasta entonces no se guarda nada |
 | Se cae la red o vence la sesión | Lo escrito sigue en la página. Solo lo recupera la misma cuenta: con otra, se borra |
@@ -113,6 +113,7 @@ La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuent
 | `demo` es parte de la clave de cada tabla | Al pasar a datos reales, lo inventado deja de verse sin borrar nada | Las filas de demostración siguen ocupando espacio |
 | En modo `demo`, los códigos de sede deben empezar con `DEMO-` | La marca `demo: true` la pone la consola: por sí sola no frena a quien escriba una sede real | Nada: es sintético |
 | Un total de enfermos, internados o críticos que deja a menos de 5 personas fuera no se guarda | «6 enfermos de 6» señala a los seis. La ausencia sí se guarda: es lo que se necesita para decidir | En un departamento muy chico el tablero dice «no se sabe» |
+| Un departamento de 1 a 4 personas no guarda ningún total | Con una sola persona, «menos de 5 enfermos» dice que es ella | De ese departamento el tablero solo muestra la dotación |
 | Los textos libres rechazan 8 dígitos seguidos o un celular | Es la forma de un DNI o de un teléfono | No detecta nombres: la ayuda del campo pide no escribirlos |
 | Salud sin nota | Una frase puede señalar a una persona | Se pierde el comentario |
 | El CSV y el historial son solo para quien escribe el tipo | Con una cuenta de lectura robada no se descarga todo ni se comparan días | Quien solo lee pide el CSV al área |

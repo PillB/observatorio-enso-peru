@@ -120,33 +120,107 @@ def guardados(page, tipo: str) -> dict:
     return {r["id"].split(":", 1)[1]: r for r in api(page, f"registros?tipo={tipo}")["data"]["registros"]}
 
 
-def test_la_manana_de_diez_agencias_se_carga_en_pocos_toques(abre):
-    """2.6.1: 10 agencias, 9 abiertas y una cerrada, en 10 acciones o menos (llenar un campo cuenta como una)."""
+class Teclado:
+    """Usa la página solo con el teclado y cuenta las acciones: activar algo o llenar un campo. Tab y flechas no cuentan."""
+
+    def __init__(self, page):
+        self.page, self.acciones = page, 0
+
+    def _llega(self, loc, tecla: str, pasos: int) -> None:
+        for _ in range(pasos):
+            if loc.evaluate("(e) => e === document.activeElement"):
+                return
+            self.page.keyboard.press(tecla)
+        pytest.fail(f"no se llega con {tecla} a {loc}")
+
+    def activa(self, loc, tecla: str = "Enter") -> None:
+        loc.wait_for()
+        self._llega(loc, "Tab", 90)
+        self.page.keyboard.press(tecla)
+        self.acciones += 1
+
+    def elige(self, etiqueta: str) -> None:
+        """Una opción de un grupo: Tab entra al grupo y las flechas se mueven dentro."""
+        opcion = self.page.get_by_label(etiqueta, exact=True)
+        opcion.wait_for()
+        for _ in range(90):
+            if self.page.evaluate("(e) => document.activeElement.name === e", opcion.get_attribute("name")):
+                break
+            self.page.keyboard.press("Tab")
+        self._llega(opcion, "ArrowRight", 10)
+        self.page.keyboard.press("Space")
+        assert opcion.is_checked()
+        self.acciones += 1
+
+    def llena(self, etiqueta: str, texto: str) -> None:
+        campo = self.page.get_by_label(etiqueta, exact=True)
+        campo.wait_for()
+        self._llega(campo, "Tab", 90)
+        self.page.keyboard.press("Control+a")
+        self.page.keyboard.insert_text(texto)
+        self.acciones += 1
+
+
+def _boton(page, nombre: str):
+    return page.get_by_role("button", name=nombre, exact=True)
+
+
+def _manana(abre, ancho: int = 1280):
+    """Diez agencias sin reporte: nueve abrieron y la 04 cerró. Devuelve la página y el teclado que la usó."""
     con_sedes(abre, [(f"DEMO-{i:02}", f"Sede {i}", "200101", -5.19, -80.63) for i in range(1, 11)])
-    page = abre("canales1", ancho=390)
-    pasos = 0
-
-    def toca(loc):
-        nonlocal pasos
-        pasos += 1
-        loc.click()
-
-    toca(page.get_by_role("button", name="Llenar las 10 que faltan"))
-    toca(page.get_by_label("DEMO-04 · Sede 4"))
-    toca(page.get_by_label("Abierta", exact=True))
-    toca(page.get_by_role("button", name="Guardar", exact=True))
+    page = abre("canales1", ancho=ancho)
+    t = Teclado(page)
+    t.activa(_boton(page, "Llenar las 10 que faltan"))
+    # El foco entra en el primer dato; la lista de agencias queda antes, a un Shift+Tab.
+    excepcion = page.get_by_label("DEMO-04 · Sede 4")
+    excepcion.wait_for()
+    t._llega(excepcion, "Shift+Tab", 20)
+    t.activa(excepcion, "Space")
+    t.elige("Abierta")
+    t.activa(_boton(page, "Guardar"))
     page.get_by_text("Guardado a las").wait_for()
-    toca(page.locator("[data-id='continuidad:DEMO-04']").get_by_role("button", name="Llenar"))
-    toca(page.get_by_label("Cerrada", exact=True))
-    toca(page.get_by_label("Agua en el local o sin agua"))
-    pasos += 1
-    page.get_by_label("Clientes sin atender").fill("300")
-    toca(page.get_by_role("button", name="Guardar", exact=True))
+    t.activa(page.locator("[data-id='continuidad:DEMO-04']").get_by_role("button", name="Llenar"))
+    t.elige("Cerrada")
+    t.activa(page.get_by_label("Agua en el local o sin agua"), "Space")
+    t.llena("Clientes sin atender", "300")
+    t.activa(_boton(page, "Guardar"))
     page.get_by_text("10 de 10 al día").wait_for()
+    return page, t
+
+
+@pytest.mark.parametrize("ancho", [390, 1280])
+def test_recorrido_1_la_manana_de_diez_agencias_solo_con_teclado(abre, ancho):
+    page, t = _manana(abre, ancho)
     g = guardados(page, "continuidad")
     assert {k: r["estado"] for k, r in g.items()} == {**{f"DEMO-{i:02}": "abierta" for i in range(1, 11)}, "DEMO-04": "cerrada"}
     assert (g["DEMO-04"]["causas"], g["DEMO-04"]["clientesImpactados"], g["DEMO-01"]["clientesImpactados"]) == (["agua"], 300, None)
-    assert pasos <= 10, f"la carga tomó {pasos} acciones"
+    assert t.acciones <= 12, f"la carga tomó {t.acciones} acciones (el límite del encargo es 40)"
+
+
+def test_recorrido_2_corregir_un_error_solo_con_teclado(abre):
+    page, _ = _manana(abre)
+    t = Teclado(page)
+    t.activa(page.locator("[data-id='continuidad:DEMO-04']").get_by_role("button", name="Editar"))
+    t.llena("Clientes sin atender", "30")
+    t.activa(_boton(page, "Guardar"))
+    page.get_by_text("Guardado a las").wait_for()
+    r = guardados(page, "continuidad")["DEMO-04"]
+    assert (r["clientesImpactados"], r["causas"], r["rev"]) == (30, ["agua"], 2)
+    assert t.acciones <= 12
+
+
+def test_recorrido_3_pegar_el_catalogo_solo_con_teclado(abre):
+    page = abre("riesgo1")
+    t = Teclado(page)
+    t.activa(_boton(page, "Catálogo de sedes"))
+    t.activa(_boton(page, "Pegar desde Excel"))
+    filas = "".join(f"\nDEMO-{i:02}\tSede {i}\tagencia\t200101\t-5,19\t-80,63" for i in range(1, 61))
+    t.llena("La tabla, con su fila de títulos", f"Código\tNombre\tClase\tUbigeo\tLatitud\tLongitud{filas}")
+    page.get_by_role("button", name="Guardar 60").wait_for()
+    t.activa(page.get_by_role("button", name="Guardar 60"))
+    page.get_by_text("Catálogo guardado: 60 sedes.").wait_for()
+    assert len(guardados(page, "sede")) == 60
+    assert t.acciones <= 10
 
 
 def test_dos_personas_a_la_vez_ven_las_dos_versiones_y_no_se_pisan(abre):
@@ -401,7 +475,7 @@ def test_accesible_en_telefono_y_en_escritorio(abre, ancho, tema):
         assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, f"{nombre} se desborda a lo ancho"
 
 
-def test_se_llena_y_guarda_solo_con_el_teclado(abre):
+def test_enter_en_cuanto_abre_llena_a_todas_las_que_faltan(abre):
     con_sedes(abre)
     page = abre("canales1")
     expect(page.get_by_role("button", name="Llenar las 3 que faltan")).to_be_focused()

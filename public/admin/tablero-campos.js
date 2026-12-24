@@ -240,7 +240,11 @@ function fechaExiste(v) {
 
 const senalaATodos = (n, dotacion) => n >= 5 && n <= dotacion && dotacion - n < RESTO_MIN;
 
+/** Con 1 a 4 personas en total, hasta «menos de 5» dice quién: de uno, «menos de 5 enfermos» es esa persona. */
+const equipoMinimo = (r) => r.dotacion > 0 && r.dotacion < 5 && (r.suprimido || CONTEOS.some((k) => r[k] !== null));
+
 function reglasSalud(r) {
+  if (equipoMinimo(r)) return [falla('dotacion', 'Con menos de 5 personas en el departamento, cualquier total señala a alguien. Deje vacíos los demás campos.')];
   // El mensaje no repite el número: la respuesta de error tampoco debe decirlo.
   const chicos = CONTEOS.filter((k) => r[k] !== null && r[k] > 0 && r[k] < 5).map((k) => falla(k, 'Un grupo de 1 a 4 personas se guarda como «menos de 5».'));
   const nulos = CONTEOS.some((k) => r[k] === null);

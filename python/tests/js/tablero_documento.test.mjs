@@ -154,6 +154,11 @@ describe('salud del personal', () => {
     assert.equal(filas(env, 'SELECT COUNT(*) AS n FROM registros_salud')[0].n, 0);
     assert.equal((await de(6, 11)).status, 201, 'quedan 5 sanos');
     assert.equal((await guardar(env, p, 'salud_personal', salud({ dotacion: 6, enfermos: null, internados: 0, criticos: 0, ausentes: 6, suprimido: false }), 1)).status, 201);
+    const vacio = { enfermos: null, internados: null, criticos: null, ausentes: null, suprimido: false };
+    for (const [dotacion, x, estado] of [[1, { ...vacio, internados: 0, suprimido: true }, 400], [4, { ...vacio, suprimido: true }, 400], [4, { ...vacio, enfermos: 0 }, 400], [4, vacio, 201]]) {
+      const r = await guardar(env, p, 'salud_personal', salud({ dotacion, departamento: '14', ...x }));
+      assert.equal(r.status, estado, `equipo de ${dotacion}: ${JSON.stringify(x)}`);
+    }
   });
 
   it('una nota con documento o teléfono se rechaza sin repetirlo; una con cifras de la emergencia no', async () => {
