@@ -143,13 +143,19 @@ def _distintos(registros: list[dict], esperado: list[bool], obtenido: list[bool]
     return [(json.dumps(r, ensure_ascii=False)[:300], e) for r, e, o in zip(registros, esperado, obtenido, strict=True) if e != o]
 
 
+def _un_registro_por_tipo() -> dict[str, dict]:
+    """La primera sede lleva umbral de río; las otras no, y dejarían ese campo sin probar."""
+    tipos = {"sede": EJEMPLO["registros"][0], **{r["tipo"]: r for r in EJEMPLO["registros"][3:]}}
+    assert len(tipos) == 9 and tipos["sede"]["umbralRio"]
+    return tipos
+
+
 def test_paridad_campo_por_campo_con_el_esquema():
-    tipos = {"sede": EJEMPLO["registros"][0], **{r["tipo"]: r for r in EJEMPLO["registros"][3:]}}  # la primera sede lleva umbral
+    tipos = _un_registro_por_tipo()
     registros = [d for r in tipos.values() for d in _danados(r)]
     validadores = {t: Draft202012Validator({"$ref": f"#/$defs/{t}", "$defs": ESQUEMA["$defs"]}) for t in tipos}
     esperado = [_segun_el_esquema(r, validadores) for r in registros]
-    # Nueve tipos, miles de casos y de los dos veredictos: si no, la prueba no compara nada.
-    assert len(tipos) == 9 and tipos["sede"]["umbralRio"]
+    # Miles de casos y de los dos veredictos: si no, la prueba no compara nada.
     assert sum(esperado) > 200 and esperado.count(False) > 5000
     obtenido = _veredictos(registros=registros)["registros"]
     distintos = _distintos(registros, esperado, obtenido)
