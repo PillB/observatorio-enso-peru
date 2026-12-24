@@ -124,12 +124,36 @@ fecha):
 | Quien vuelve a ver su distrito tenía que buscarlo cada vez (pestaña, escribir, elegir) | El Resumen dice los avisos de hoy de su último lugar de Mi zona ([mi-zona](mi-zona.md)), que ya se guardaba solo (#152) |
 | Nombres de departamento y resúmenes de avisos del boletín a 22 px de alto; casillas de 13 px | Mínimo de 24 × 24 px (WCAG 2.2, 2.5.8) |
 
+**Un error de ese cambio, corregido el 24 de diciembre de 2026.** El desvanecido es una máscara, y una máscara no
+pinta nada fuera de la caja de su elemento. Al pasar de la A a la B con el selector, la fila (el mismo elemento)
+conservaba el de la A y los cuatro menús de la B, que cuelgan fuera de ella, se abrían sin verse hasta recargar la
+página o cambiar el tamaño de la ventana. La barra con las pestañas de la sección sí se veía. Lo mismo pasaba en la B
+al angostar la ventana con el menú «Datos» abierto. Ahora la fila agrupada nunca se desvanece (`edgeHint`) y el menú
+abierto se vuelve a medir al cambiar el tamaño o desplazar la página (`placeMenu`). De paso se corrigieron otras tres
+formas de no ver las listas o el selector: las últimas pestañas quedaban bajo la pantalla en un teléfono acostado, la
+ventana del tutorial tapaba lo que se abría desde la cabecera, y el panel de versiones se salía por la izquierda entre
+561 y 680 px.
+
+Para leer el experimento `sitio` entre el 30 de noviembre y la publicación de este arreglo:
+
+- **Visitas de quien eligió la B viniendo de la A.** La vio rota en esa visita. Pueden salir peores de lo que serían el
+  `leave`, el `keep` y el `use` de la B y, en `/api/uso`, sus segundos y pestañas, `cambio` de la B a la A, `visita` y
+  `vuelta`. Para esas medidas, cortar en la fecha del arreglo.
+- **La decisión (`rview`, `ruse`).** A quien le tocó la B abrió la página ya en la B y vio los menús, salvo que en esa
+  visita fuera a la A y volviera o angostara la ventana con «Datos» abierto: esas cuentan en contra de la B. Quien
+  recibió la A y cambió a la B en su primera visita cuenta en contra de la A. No hay un contador de cuántas fueron; los
+  `cambio` de la A a la B son el tope de estas últimas.
+
 ## Pruebas
 
 `python/tests/test_uso.py` y `python/tests/js/uso.test.mjs`: la API con una
 D1 de mentira (validación, origen, topes, sesión para leer), las trece
 pestañas en la B sin desbordes en cuatro anchos, el selector, el teclado, la
 vista previa por enlace, el envío de una visita y el tablero.
+`python/tests/test_browser.py` comprueba que los menús de la B se ven de verdad
+(la pantalla cambia al ocultar cada enlace) al llegar desde la A y al angostar
+la ventana, y que caben en un teléfono acostado; `python/tests/test_tour.py`,
+que la ventana del tutorial no los tapa.
 
 ## «Cómo leer esto»
 

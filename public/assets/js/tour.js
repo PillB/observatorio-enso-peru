@@ -583,7 +583,9 @@ export class Tour {
     const w = popWidth(vp);
     pop.style.width = `${w}px`;
     const F0 = this.focusRect();
-    if (!F0) { this.settling = false; return; }
+    // Sin nada que desplazar se coloca ya, no en el cuadro siguiente: como píldora esto corre cada 250 ms, y mientras
+    // está oculta no recibe el ratón: un botón apretado antes y soltado en ese hueco no respondía.
+    if (!F0) { this.settling = false; this.layout(true); return; }
     // Alto natural (sin el límite del plan anterior), medido sin dejar pasar un cuadro.
     const prevMax = pop.style.maxHeight;
     pop.style.maxHeight = '';
@@ -592,7 +594,7 @@ export class Tour {
     const size = { width: w, height: pop.offsetHeight, min: pop.offsetHeight - (body?.offsetHeight || 0) + 28 };
     pop.style.maxHeight = prevMax;
     const fixed = isFixed(this.target);
-    if (fixed) { this.side = null; pop.style.maxHeight = ''; this.settling = false; return; }
+    if (fixed) { this.side = null; pop.style.maxHeight = ''; this.settling = false; this.layout(true); return; }
     // En coordenadas del documento sin los espacios que agregó el tutorial: lo que no alcanza el desplazamiento de
     // la página se agrega como espacio arriba o abajo mientras dure el paso.
     const de = document.documentElement;
@@ -645,8 +647,9 @@ export class Tour {
     const pop = ui.pop;
     const pill = pop.classList.contains('tour-pill');
     const size = { width: pop.offsetWidth, height: pop.offsetHeight };
-    // Los tooltips de los mapas también se esquivan (están sobre la cabecera: cuentan enteros para la píldora).
-    const tips = [...document.querySelectorAll('.amap-tip:not([hidden]), .hz-tip:not([hidden])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
+    // Los tooltips de los mapas también se esquivan (están sobre la cabecera: cuentan enteros para la píldora). Y lo que
+    // la persona abre desde la cabecera: el paso «Las pestañas» invita a tocar una sección y tapaba la lista que se abría.
+    const tips = [...document.querySelectorAll('.amap-tip:not([hidden]), .hz-tip:not([hidden]), .nav-menu:not([hidden]), .ver-pop:not([hidden])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
     const avoid = [...this.avoidRects(), ...tips];
     let pos;
     if (pill) {
