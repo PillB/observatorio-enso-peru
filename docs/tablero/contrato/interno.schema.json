@@ -1,0 +1,1097 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "tablero-interno/1",
+ "title": "Pantalla 1, mitad interna (la escribe el track 2). Nunca va al repositorio ni a data/: solo sale por la API con sesión",
+ "$defs": {
+  "utc": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+   "description": "UTC, segundos, con Z"
+  },
+  "dia": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+   "description": "día calendario de Lima"
+  },
+  "ambito": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "nivel",
+    "codigo",
+    "nombre"
+   ],
+   "properties": {
+    "nivel": {
+     "enum": [
+      "nacional",
+      "departamento",
+      "provincia",
+      "distrito",
+      "cuenca",
+      "estacion",
+      "punto"
+     ]
+    },
+    "codigo": {
+     "type": "string",
+     "description": "UBIGEO del INEI (2, 4 o 6 dígitos), código de cuenca o de estación; «PE» si es nacional"
+    },
+    "nombre": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "sede": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tipo",
+    "id",
+    "rev",
+    "corte",
+    "autor",
+    "nota",
+    "sede",
+    "nombre",
+    "clase",
+    "ubigeo",
+    "lat",
+    "lon",
+    "clientesDia",
+    "respaldo",
+    "activa",
+    "umbralRio"
+   ],
+   "properties": {
+    "tipo": {
+     "const": "sede"
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rev": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "corte": {
+     "$ref": "#/$defs/utc"
+    },
+    "autor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "nota": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "sede": {
+     "type": "string",
+     "pattern": "^[A-Z0-9-]{2,16}$"
+    },
+    "nombre": {
+     "type": "string",
+     "minLength": 1
+    },
+    "clase": {
+     "enum": [
+      "agencia",
+      "sede",
+      "cajero",
+      "almacen"
+     ]
+    },
+    "ubigeo": {
+     "type": "string",
+     "pattern": "^\\d{6}$"
+    },
+    "lat": {
+     "type": "number",
+     "minimum": -18.5,
+     "maximum": 0.1
+    },
+    "lon": {
+     "type": "number",
+     "minimum": -81.5,
+     "maximum": -68.5
+    },
+    "clientesDia": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "respaldo": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[A-Z0-9-]{2,16}$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "activa": {
+     "type": "boolean"
+    },
+    "umbralRio": {
+     "anyOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "estacion",
+        "caudalAlerta",
+        "caudalDesborde",
+        "unidad",
+        "confirmadoPor"
+       ],
+       "properties": {
+        "estacion": {
+         "type": "string",
+         "minLength": 1
+        },
+        "caudalAlerta": {
+         "type": "number"
+        },
+        "caudalDesborde": {
+         "type": "number"
+        },
+        "unidad": {
+         "const": "m3/s"
+        },
+        "confirmadoPor": {
+         "anyOf": [
+          {
+           "type": "string",
+           "minLength": 1
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "continuidad": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tipo",
+    "id",
+    "rev",
+    "corte",
+    "autor",
+    "nota",
+    "sede",
+    "estado",
+    "causas",
+    "clientesImpactados",
+    "cajerosSinServicio",
+    "reaperturaEstimada",
+    "atiendeEn"
+   ],
+   "properties": {
+    "tipo": {
+     "const": "continuidad"
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rev": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "corte": {
+     "$ref": "#/$defs/utc"
+    },
+    "autor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "nota": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "sede": {
+     "type": "string",
+     "pattern": "^[A-Z0-9-]{2,16}$"
+    },
+    "estado": {
+     "enum": [
+      "abierta",
+      "restringida",
+      "cerrada",
+      "no_aperturo"
+     ]
+    },
+    "causas": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "enum": [
+       "agua",
+       "energia",
+       "comunicaciones",
+       "acceso",
+       "sanitario",
+       "seguridad",
+       "personal",
+       "estructura",
+       "efectivo",
+       "otra"
+      ]
+     }
+    },
+    "clientesImpactados": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "cajerosSinServicio": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reaperturaEstimada": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/utc"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "atiendeEn": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[A-Z0-9-]{2,16}$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "infraestructura": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tipo",
+    "id",
+    "rev",
+    "corte",
+    "autor",
+    "nota",
+    "sede",
+    "dano",
+    "sistemas",
+    "avance",
+    "terminoEstimado"
+   ],
+   "properties": {
+    "tipo": {
+     "const": "infraestructura"
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rev": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "corte": {
+     "$ref": "#/$defs/utc"
+    },
+    "autor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "nota": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "sede": {
+     "type": "string",
+     "pattern": "^[A-Z0-9-]{2,16}$"
+    },
+    "dano": {
+     "enum": [
+      "sin_dano",
+      "leve",
+      "moderado",
+      "severo",
+      "no_evaluado"
+     ]
+    },
+    "sistemas": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "enum": [
+       "electrico",
+       "agua_desague",
+       "techo",
+       "estructura",
+       "boveda",
+       "alarma",
+       "comunicaciones",
+       "climatizacion"
+      ]
+     }
+    },
+    "avance": {
+     "enum": [
+      "sin_iniciar",
+      "en_curso",
+      "terminado",
+      "no_aplica"
+     ]
+    },
+    "terminoEstimado": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/dia"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "salud_personal": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tipo",
+    "id",
+    "rev",
+    "corte",
+    "autor",
+    "nota",
+    "departamento",
+    "dotacion",
+    "enfermos",
+    "internados",
+    "criticos",
+    "ausentes",
+    "suprimido"
+   ],
+   "properties": {
+    "tipo": {
+     "const": "salud_personal"
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rev": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "corte": {
+     "$ref": "#/$defs/utc"
+    },
+    "autor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "nota": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "departamento": {
+     "type": "string",
+     "pattern": "^\\d{2}$"
+    },
+    "dotacion": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "enfermos": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "internados": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "criticos": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ausentes": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "suprimido": {
+     "type": "boolean",
+     "description": "true si algún conteo está entre 1 y 4: se guarda null y se muestra «menos de 5»"
+    }
+   }
+  },
+  "equipo_seguridad": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tipo",
+    "id",
+    "rev",
+    "corte",
+    "autor",
+    "nota",
+    "departamento",
+    "funcion",
+    "turno",
+    "requerido",
+    "disponible",
+    "afectado",
+    "reserva",
+    "sistemasCaidos"
+   ],
+   "properties": {
+    "tipo": {
+     "const": "equipo_seguridad"
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rev": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "corte": {
+     "$ref": "#/$defs/utc"
+    },
+    "autor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "nota": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "departamento": {
+     "type": "string",
+     "pattern": "^\\d{2}$"
+    },
+    "funcion": {
+     "enum": [
+      "monitoreo",
+      "gestion_riesgo",
+      "brigada",
+      "supervision",
+      "vigilancia",
+      "analitica"
+     ]
+    },
+    "turno": {
+     "enum": [
+      "dia",
+      "noche",
+      "unico"
+     ]
+    },
+    "requerido": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "disponible": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "afectado": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "reserva": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "sistemasCaidos": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "enum": [
+       "alarmas",
+       "cctv",
+       "radio",
+       "central"
+      ]
+     }
+    }
+   }
+  },
+  "entorno": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tipo",
+    "id",
+    "rev",
+    "corte",
+    "autor",
+    "nota",
+    "sede",
+    "acceso",
+    "causas",
+    "verificadoPor"
+   ],
+   "properties": {
+    "tipo": {
+     "const": "entorno"
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rev": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "corte": {
+     "$ref": "#/$defs/utc"
+    },
+    "autor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "nota": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "sede": {
+     "type": "string",
+     "pattern": "^[A-Z0-9-]{2,16}$"
+    },
+    "acceso": {
+     "enum": [
+      "libre",
+      "parcial",
+      "isla",
+      "sin_dato"
+     ]
+    },
+    "causas": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "enum": [
+       "inundacion",
+       "via_cortada",
+       "huaico",
+       "desague",
+       "disturbio",
+       "sin_transporte",
+       "otra"
+      ]
+     }
+    },
+    "verificadoPor": {
+     "enum": [
+      "vigilante",
+      "brigada",
+      "regional",
+      "autoridad",
+      "prensa"
+     ]
+    }
+   }
+  },
+  "inspeccion": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tipo",
+    "id",
+    "rev",
+    "corte",
+    "autor",
+    "nota",
+    "sede",
+    "fecha",
+    "resultado",
+    "pendientes",
+    "vence"
+   ],
+   "properties": {
+    "tipo": {
+     "const": "inspeccion"
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rev": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "corte": {
+     "$ref": "#/$defs/utc"
+    },
+    "autor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "nota": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "sede": {
+     "type": "string",
+     "pattern": "^[A-Z0-9-]{2,16}$"
+    },
+    "fecha": {
+     "$ref": "#/$defs/dia"
+    },
+    "resultado": {
+     "enum": [
+      "conforme",
+      "observada",
+      "critica"
+     ]
+    },
+    "pendientes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "vence": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/dia"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "medida": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tipo",
+    "id",
+    "rev",
+    "corte",
+    "autor",
+    "nota",
+    "titulo",
+    "plazo",
+    "area",
+    "estado",
+    "vence",
+    "sedes"
+   ],
+   "properties": {
+    "tipo": {
+     "const": "medida"
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rev": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "corte": {
+     "$ref": "#/$defs/utc"
+    },
+    "autor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "nota": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "titulo": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 160
+    },
+    "plazo": {
+     "enum": [
+      "corto",
+      "mediano",
+      "largo"
+     ]
+    },
+    "area": {
+     "enum": [
+      "seguridad",
+      "canales",
+      "mantenimiento",
+      "personas",
+      "gestion_riesgo",
+      "otra"
+     ]
+    },
+    "estado": {
+     "enum": [
+      "propuesta",
+      "aprobada",
+      "en_curso",
+      "terminada",
+      "descartada"
+     ]
+    },
+    "vence": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/dia"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "sedes": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[A-Z0-9-]{2,16}$"
+     }
+    }
+   }
+  },
+  "registro_externo": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tipo",
+    "id",
+    "rev",
+    "corte",
+    "autor",
+    "nota",
+    "dimension",
+    "ambito",
+    "hecho",
+    "valor",
+    "unidad",
+    "rango",
+    "fuente",
+    "enlace",
+    "vigenteHasta"
+   ],
+   "properties": {
+    "tipo": {
+     "const": "registro_externo"
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rev": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "corte": {
+     "$ref": "#/$defs/utc"
+    },
+    "autor": {
+     "type": "string",
+     "minLength": 1
+    },
+    "nota": {
+     "type": "string",
+     "maxLength": 500
+    },
+    "dimension": {
+     "enum": [
+      "agua",
+      "transporte",
+      "salud",
+      "social",
+      "alimentos",
+      "impacto",
+      "lluvia",
+      "rios"
+     ]
+    },
+    "ambito": {
+     "$ref": "#/$defs/ambito"
+    },
+    "hecho": {
+     "type": "string",
+     "minLength": 5,
+     "maxLength": 280
+    },
+    "valor": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "unidad": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "rango": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 3,
+       "description": "0 sin peligro, 1 amarillo, 2 naranja, 3 rojo: el mismo orden que python/enso/severity.py. null = la fuente no da nivel"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "fuente": {
+     "type": "string",
+     "minLength": 1
+    },
+    "enlace": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^https://"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "vigenteHasta": {
+     "$ref": "#/$defs/utc"
+    }
+   }
+  }
+ },
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "demo",
+  "generadoEn",
+  "configuracion",
+  "registros",
+  "faltantes"
+ ],
+ "properties": {
+  "schema": {
+   "const": "tablero-interno/1"
+  },
+  "demo": {
+   "type": "boolean"
+  },
+  "generadoEn": {
+   "$ref": "#/$defs/utc"
+  },
+  "configuracion": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "maxHoras",
+    "peligros",
+    "reglas"
+   ],
+   "properties": {
+    "maxHoras": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     }
+    },
+    "peligros": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "nombre",
+       "orden",
+       "origen"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1
+       },
+       "nombre": {
+        "type": "string",
+        "minLength": 1
+       },
+       "orden": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "origen": {
+        "enum": [
+         "votacion",
+         "provisional"
+        ]
+       }
+      }
+     }
+    },
+    "reglas": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  "registros": {
+   "type": "array",
+   "items": {
+    "oneOf": [
+     {
+      "$ref": "#/$defs/sede"
+     },
+     {
+      "$ref": "#/$defs/continuidad"
+     },
+     {
+      "$ref": "#/$defs/infraestructura"
+     },
+     {
+      "$ref": "#/$defs/salud_personal"
+     },
+     {
+      "$ref": "#/$defs/equipo_seguridad"
+     },
+     {
+      "$ref": "#/$defs/entorno"
+     },
+     {
+      "$ref": "#/$defs/inspeccion"
+     },
+     {
+      "$ref": "#/$defs/medida"
+     },
+     {
+      "$ref": "#/$defs/registro_externo"
+     }
+    ]
+   }
+  },
+  "faltantes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "tipo",
+     "ambito",
+     "ultimoCorte",
+     "maxHoras"
+    ],
+    "properties": {
+     "tipo": {
+      "enum": [
+       "sede",
+       "continuidad",
+       "infraestructura",
+       "salud_personal",
+       "equipo_seguridad",
+       "entorno",
+       "inspeccion",
+       "medida",
+       "registro_externo"
+      ]
+     },
+     "ambito": {
+      "type": "string",
+      "minLength": 1
+     },
+     "ultimoCorte": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/utc"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "maxHoras": {
+      "type": "number"
+     }
+    }
+   }
+  }
+ }
+}

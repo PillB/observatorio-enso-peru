@@ -1,0 +1,184 @@
+"""Documento ``tablero-externo/1``: lo que dicen hoy las instituciones, listo para la mitad izquierda del tablero.
+
+Uso:
+    python -m enso.tablero.externo --out DOC.json [--estado ESTADO.json] [--reporte REPORTE.json]
+                                   [--corte ISO] [--ahora ISO] [--fixtures DIR]
+
+``--estado`` es la memoria entre corridas (cortes de la mañana, último número de aviso, lecturas de cada estación).
+``--fixtures`` lee respuestas archivadas y no usa la red; sin ``--ahora``, la hora es la del corte.
+
+Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe igual y lo dice); 2, no pudo correr.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Callable, Optional
+
+from . import ext_corte, ext_senamhi
+from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, pedir_de, pedir_en_vivo)
+
+ESQUEMA = "tablero-externo/1"
+#: Tiempo para todos los pedidos de una corrida: el robot tiene 10 minutos y la meta es terminar en menos de 5.
+PRESUPUESTO_S = 240
+LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [*ext_senamhi.LECTORES]
+
+
+def _huecos(fuente: Fuente, estado: dict, motivo: str) -> list[dict]:
+    """Los indicadores que la fuente dio la última vez, ahora sin dato. Si nunca respondió, uno que lo diga."""
+    conocidos = estado.get("catalogo", {}).get(fuente.id) or [[f"{fuente.id}:PE", fuente.dimension, fuente.producto,
+                                                               "sin unidad", dict(PERU), None]]
+    return [hueco(id_, dim, nombre, unidad, fuente, donde, motivo, enlace)
+            for id_, dim, nombre, unidad, donde, enlace in conocidos]
+
+
+def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], detalle: Optional[str]) -> dict:
+    censo = lectura.censo if lectura else None
+    hasta = lectura.datos_hasta if lectura else None
+    return {"id": f.id, "institucion": f.institucion, "producto": f.producto, "url": f.url, "licencia": f.licencia,
+            "clase": f.clase, "estado": estado, "leidoEn": iso(ahora) if lectura else None,
+            "datosHasta": iso(hasta) if hasta else None, "maxAtrasoHoras": f.max_horas,
+            "censo": {"esperados": censo[0], "recibidos": censo[1]} if censo else None, "detalle": detalle}
+
+
+def _estado_de(indicadores: list[dict]) -> str:
+    vistos = {i["estado"] for i in indicadores}
+    return "ok" if "vigente" in vistos else "atrasado" if "atrasado" in vistos else "sin_dato"
+
+
+def _evento(fuente: Fuente, codigo: str, mensaje: str, severidad: str = "warning") -> dict:
+    huella = hashlib.sha256(f"{fuente.id}|tablero|{codigo}".encode()).hexdigest()[:16]
+    return {"source": fuente.id, "stage": "tablero", "code": codigo, "severity": severidad, "message": mensaje,
+            "fingerprint": huella}
+
+
+def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, list[dict], list[dict]]:
+    """(ficha, indicadores, eventos) de una fuente. Una fuente que falla no toca a las demás."""
+    try:
+        lectura = lector(ctx)
+    except FuenteCaida as exc:
+        motivo, codigo = str(exc), "tablero-fuente-caida"
+    except Exception as exc:  # noqa: BLE001 — un error del lector también es un hueco: nunca un valor a medias
+        motivo, codigo = f"no se pudo leer ({type(exc).__name__}: {str(exc)[:120]})", "tablero-lector-roto"
+    else:
+        ctx.estado.setdefault("catalogo", {})[fuente.id] = [
+            [i[k] for k in ("id", "dimension", "nombre", "unidad", "ambito", "enlace")] for i in lectura.indicadores]
+        ficha = _ficha(fuente, _estado_de(lectura.indicadores), ctx.ahora, lectura, lectura.detalle)
+        return ficha, lectura.indicadores, [_evento(fuente, c, m) for c, m in lectura.avisos]
+    filas = _huecos(fuente, ctx.estado, f"{fuente.institucion}: {motivo}")
+    return _ficha(fuente, "error", ctx.ahora, None, motivo), filas, [_evento(fuente, codigo, f"{fuente.producto}: {motivo}")]
+
+
+def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list[dict]]:
+    """El documento del contrato y los eventos de la corrida. Actualiza ``ctx.estado``."""
+    fichas, filas, eventos = [], [], []
+    for fuente, lector in lectores or LECTORES:
+        ficha, suyas, dichos = lee_fuente(fuente, lector, ctx)
+        fichas.append(ficha)
+        filas += suyas
+        eventos += dichos
+    ext_corte.compara(ctx.estado, filas, ctx.ahora)
+    ext_corte.congela(ctx.estado, filas, ctx.ahora)
+    doc = {"schema": ESQUEMA, "demo": False, "generadoEn": iso(ctx.ahora), "corte": iso(corte), "fuentes": fichas,
+           "indicadores": filas}
+    return doc, eventos
+
+
+def _opciones(argv) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--corte")
+    ap.add_argument("--ahora")
+    ap.add_argument("--estado", type=Path)
+    ap.add_argument("--reporte", type=Path)
+    ap.add_argument("--fixtures", type=Path)
+    return ap.parse_args(argv)
+
+
+def _horas(a: argparse.Namespace) -> tuple[datetime, datetime]:
+    """(ahora, corte). El corte por defecto es la hora en punto; con respuestas archivadas, el reloj es el del corte."""
+    corte = desde_iso(a.corte) if a.corte else None
+    if a.ahora:
+        ahora = desde_iso(a.ahora)
+    elif a.fixtures and corte:
+        ahora = corte
+    else:
+        ahora = datetime.now(UTC).replace(microsecond=0)
+    corte = corte or ext_corte.en_punto(ahora)
+    if corte > ahora:
+        raise FuenteCaida(f"el corte {iso(corte)} es posterior a la hora de la corrida {iso(ahora)}")
+    return ahora, corte
+
+
+def _memoria(ruta: Optional[Path]) -> dict:
+    """La memoria de la corrida anterior. Una memoria rota no detiene el tablero: se empieza de cero y se pierde el
+    «desde ayer» hasta el corte siguiente."""
+    if not ruta or not ruta.exists():
+        return {}
+    try:
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+    except ValueError:
+        print(f"aviso: {ruta} no es JSON; se empieza sin memoria", file=sys.stderr)
+        return {}
+    return datos if isinstance(datos, dict) else {}
+
+
+def _estado(a: argparse.Namespace) -> dict:
+    """La memoria de la corrida anterior o, con respuestas archivadas, la que las acompaña."""
+    memoria = _memoria(a.estado)
+    return memoria or _memoria(a.fixtures / "estado-inicial.json" if a.fixtures else None)
+
+
+def escribe(ruta: Path, datos) -> None:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    provisional = ruta.with_name(ruta.name + ".tmp")
+    provisional.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    provisional.replace(ruta)
+
+
+def _pedidor(fixtures: Optional[Path]):
+    if fixtures:
+        if not fixtures.is_dir():
+            raise FuenteCaida(f"no existe la carpeta de respuestas {fixtures}")
+        return pedir_de(fixtures)
+    from ..fetch import Fetcher
+
+    return pedir_en_vivo(Fetcher(timeout=30, retries=2, polite_delay=0.25, allow_archive=False, max_seconds=60,
+                                 budget_s=PRESUPUESTO_S, robots=True))
+
+
+def corre(a: argparse.Namespace) -> int:
+    ahora, corte = _horas(a)
+    ctx = Contexto(ahora, _pedidor(a.fixtures), _estado(a))
+    reloj = time.monotonic()
+    doc, eventos = documento(ctx, corte)
+    escribe(a.out, doc)
+    if a.estado:
+        escribe(a.estado, ctx.estado)
+    if a.reporte:
+        escribe(a.reporte, {"publication": doc["generadoEn"], "events": eventos})
+    vivas = [f for f in doc["fuentes"] if f["estado"] in ("ok", "atrasado")]
+    print(f"{iso(corte)}: {len(vivas)} de {len(doc['fuentes'])} fuentes, {len(doc['indicadores'])} indicadores, "
+          f"{a.out.stat().st_size / 1000:.0f} kB, {time.monotonic() - reloj:.1f} s")
+    for e in eventos:
+        print(f"  {e['code']} {e['source']}: {e['message']}")
+    return 0 if vivas else 1
+
+
+def main(argv=None) -> int:
+    a = _opciones(argv)
+    try:
+        return corre(a)
+    except (FuenteCaida, OSError) as exc:
+        print(f"no pudo correr: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

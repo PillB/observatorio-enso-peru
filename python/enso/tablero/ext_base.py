@@ -1,0 +1,287 @@
+"""Piezas comunes de los indicadores externos del tablero: fuentes, indicadores, horas, escalas y lectura.
+
+Un lector (``ext_senamhi``, ``ext_salud``…) recibe un ``Contexto`` y devuelve una ``Lectura``. Si la fuente no responde o
+cambió, levanta ``FuenteCaida`` con el motivo: ``externo`` deja entonces sus indicadores en ``sin_dato``. Ningún lector
+convierte un hueco en cero: un cero solo sale de una respuesta que se pudo leer y que dice cero.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from functools import lru_cache
+from pathlib import Path
+from typing import Callable, Optional
+
+from ..severity import SCALES
+from ..textnorm import level_number
+
+UTC = timezone.utc
+LIMA = timezone(timedelta(hours=-5))
+#: Peso máximo de una respuesta: una capa que de pronto pesa más es otra cosa (con geometría, sin filtro).
+MAX_BYTES = 40_000_000
+
+
+class FuenteCaida(RuntimeError):
+    """La fuente no respondió, respondió otra cosa o cambió de formato. El texto es el motivo que ve la persona."""
+
+
+# --- Horas ---------------------------------------------------------------------------------------------------------------
+
+def iso(d: datetime) -> str:
+    return d.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def desde_iso(s) -> datetime:
+    """Una hora con zona. Sin zona no se adivina: 5 horas de diferencia cambian el día en Lima."""
+    try:
+        d = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise FuenteCaida(f"hora ilegible: {str(s)[:40]!r}") from exc
+    if d.tzinfo is None:
+        raise FuenteCaida(f"hora sin zona: {str(s)[:40]!r}")
+    return d.astimezone(UTC)
+
+
+def dia_lima(s) -> datetime:
+    """El comienzo (00:00 de Lima) de un día ``AAAA-MM-DD`` (el GeoServer le agrega una «Z» que no es una hora)."""
+    try:
+        d = datetime.strptime(str(s)[:10], "%Y-%m-%d")
+    except ValueError as exc:
+        raise FuenteCaida(f"fecha ilegible: {str(s)[:40]!r}") from exc
+    return d.replace(tzinfo=LIMA).astimezone(UTC)
+
+
+def horas(a: datetime, b: datetime) -> float:
+    return (a - b).total_seconds() / 3600
+
+
+def numero(v, que: str) -> float:
+    """Un número JSON. Un texto («12,22»), un booleano o un hueco no se convierten: la fuente cambió."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
+        raise FuenteCaida(f"{que}: se esperaba un número y llegó {str(v)[:40]!r}")
+    return v
+
+
+def campo(p: dict, clave: str):
+    if clave not in p:
+        raise FuenteCaida(f"la capa ya no trae el campo «{clave}» (trae {sorted(p)[:8]})")
+    return p[clave]
+
+
+# --- Escalas -------------------------------------------------------------------------------------------------------------
+
+_COLOR = ("sin peligro", "amarillo", "naranja", "rojo")
+_ESTACION = {-1: None, 0: 0, 1: 1, 2: 2, 3: 3}
+#: Escala → (nombre, valor de la fuente → rango 0 a 3). La única tabla de traducción: el SENAMHI publica tres escalas
+#: distintas con números parecidos (avisos 1 a 4 con 4 = rojo; SONICS 1 a 3 con 3 = rojo; estaciones −1 a 3).
+RANGOS: dict[str, tuple[str, dict]] = {
+    "aviso": (SCALES["senamhi-niveles"]["label"], {int(k): v[0] for k, v in SCALES["senamhi-niveles"]["levels"].items()}),
+    "sonics": ("SENAMHI, SONICS (1 a 3), modelo", {1: 1, 2: 2, 3: 3}),
+    "estacion": (SCALES["senamhi-umbral"]["label"], _ESTACION),
+}
+
+
+def _entero(original) -> Optional[int]:
+    if isinstance(original, bool):
+        return None
+    if isinstance(original, int):
+        return original
+    return level_number(str(original)) if isinstance(original, str) else None
+
+
+def nivel(escala: str, original) -> dict:
+    """El ``nivel`` del contrato. Un valor fuera de la escala levanta ``FuenteCaida``: la escala cambió."""
+    nombre, tabla = RANGOS[escala]
+    n = _entero(original)
+    if n not in tabla:
+        raise FuenteCaida(f"nivel fuera de la escala «{nombre}»: {str(original)[:40]!r}")
+    rango = tabla[n]
+    texto = "Estación inactiva" if rango is None else f"Nivel {n} ({_COLOR[rango]})"
+    if escala == "estacion" and rango is not None:
+        texto = "Bajo el umbral" if rango == 0 else f"Umbral {_COLOR[rango]}"
+    return {"rango": rango, "texto": texto, "escala": nombre, "original": original}
+
+
+# --- Lugares -------------------------------------------------------------------------------------------------------------
+
+@lru_cache(maxsize=1)
+def _gaz():
+    from ..geo import gazetteer
+
+    return gazetteer()
+
+
+PERU = {"nivel": "nacional", "codigo": "PE", "nombre": "Perú"}
+
+
+@lru_cache(maxsize=None)
+def _lugar(codigo: str) -> tuple:
+    g = _gaz()
+    nivel_, tabla = {2: ("departamento", g.deps), 4: ("provincia", g.provs), 6: ("distrito", g.dists)}[len(codigo)]
+    return nivel_, codigo, tabla[codigo]["name"]
+
+
+def ambito(codigo: str) -> dict:
+    return dict(PERU) if codigo == "PE" else dict(zip(("nivel", "codigo", "nombre"), _lugar(codigo)))
+
+
+def departamentos() -> list[str]:
+    return sorted(_gaz().deps)
+
+
+def provincias() -> list[str]:
+    return sorted(_gaz().provs)
+
+
+@lru_cache(maxsize=None)
+def codigo_dep(nombre: str) -> str:
+    from ..geo import key
+
+    code = _gaz().dep_by_key.get(key(nombre or ""))
+    if code is None:
+        raise FuenteCaida(f"departamento desconocido: {str(nombre)[:40]!r}")
+    return code
+
+
+@lru_cache(maxsize=1)
+def _distritos_por_nombre() -> dict[tuple, str]:
+    from ..geo import key
+
+    g = _gaz()
+    return {(c[:2], key(g.provs[c[:4]]["name"]), key(d["name"])): c for c, d in g.dists.items()}
+
+
+@lru_cache(maxsize=None)
+def codigo_distrito(dep: str, provincia: str, distrito: str) -> Optional[str]:
+    """El UBIGEO de un distrito por sus tres nombres, o ``None``: con un nombre que no figura no se adivina el vecino."""
+    from ..geo import key
+
+    return _distritos_por_nombre().get((dep, key(provincia), key(distrito)))
+
+
+# --- Fuentes, indicadores y lecturas -------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Fuente:
+    id: str
+    institucion: str
+    producto: str
+    url: str
+    licencia: str
+    clase: str
+    max_horas: float
+    dimension: str
+
+
+@dataclass
+class Lectura:
+    """Lo que un lector pudo leer. ``avisos``: (código, mensaje) para quien mantiene el robot."""
+    indicadores: list[dict]
+    datos_hasta: Optional[datetime]
+    censo: Optional[tuple[int, int]] = None
+    detalle: Optional[str] = None
+    avisos: list[tuple[str, str]] = field(default_factory=list)
+
+
+def indicador(id_: str, dimension: str, nombre: str, unidad: str, fuente: Fuente, donde: dict, valor, hasta: datetime, *,
+              denominador=None, nivel_: Optional[dict] = None, enlace: Optional[str] = None,
+              atrasado: Optional[str] = None) -> dict:
+    """Un indicador con dato. ``enlace`` solo si difiere de la página de la fuente (``fuentes[].url``): repetirla en cada
+    uno sumaba 66 kB a cada documento."""
+    return {"id": id_, "dimension": dimension, "nombre": nombre, "unidad": unidad, "fuente": fuente.id, "ambito": donde,
+            "valor": valor, "denominador": denominador, "nivel": nivel_, "datosHasta": iso(hasta),
+            "estado": "atrasado" if atrasado else "vigente", "motivo": atrasado, "anterior": None,
+            "enlace": enlace}
+
+
+def hueco(id_: str, dimension: str, nombre: str, unidad: str, fuente: Fuente, donde: dict, motivo: str,
+          enlace: Optional[str] = None) -> dict:
+    return {"id": id_, "dimension": dimension, "nombre": nombre, "unidad": unidad, "fuente": fuente.id, "ambito": donde,
+            "valor": None, "denominador": None, "nivel": None, "datosHasta": None, "estado": "sin_dato", "motivo": motivo,
+            "anterior": None, "enlace": enlace}
+
+
+@dataclass
+class Contexto:
+    """Lo que un lector necesita: la hora, cómo pedir y lo que dejó la corrida anterior (``estado``)."""
+    ahora: datetime
+    pedir: Callable[[str, str], bytes]
+    estado: dict
+
+    def elementos(self, clave: str, url: str) -> list[dict]:
+        """Las propiedades de cada elemento de una capa GeoJSON (con su ``_id``)."""
+        return elementos(self.pedir(clave, url), clave)
+
+
+def _json(cuerpo: bytes, clave: str) -> dict:
+    if b"<ServiceException" in cuerpo[:2000]:
+        raise FuenteCaida("su servidor de mapas respondió un error interno en esta capa")
+    try:
+        datos = json.loads(cuerpo.decode("utf-8-sig"))
+    except ValueError as exc:
+        raise FuenteCaida(f"{clave}: respondió algo que no son datos: {cuerpo[:60]!r}") from exc
+    return datos if isinstance(datos, dict) else {}
+
+
+def _con_propiedades(fila) -> bool:
+    return isinstance(fila, dict) and isinstance(fila.get("properties"), dict)
+
+
+def elementos(cuerpo: bytes, clave: str) -> list[dict]:
+    """Se rechaza la respuesta entera si no es una colección o si un elemento no se lee: con lo que queda se publicaría
+    un nivel parcial. Una lista vacía bien formada es válida; decidir si eso es normal le toca al lector."""
+    datos = _json(cuerpo, clave)
+    filas, total = datos.get("features"), datos.get("totalFeatures")
+    if not isinstance(filas, list) or not all(map(_con_propiedades, filas)):
+        raise FuenteCaida(f"{clave}: respondió un JSON que no es la capa esperada")
+    if isinstance(total, int) and total != len(filas):
+        raise FuenteCaida(f"{clave}: la capa dice {total} elementos y llegaron {len(filas)}")
+    return [{**f["properties"], "_id": str(f.get("id") or "")} for f in filas]
+
+
+def _de_archivo(ruta: Path) -> Optional[bytes]:
+    if ruta.exists():
+        return ruta.read_bytes()
+    comprimido = ruta.with_name(ruta.name + ".gz")
+    return gzip.decompress(comprimido.read_bytes()) if comprimido.exists() else None
+
+
+VACIA = b'{"type":"FeatureCollection","totalFeatures":0,"features":[]}'
+
+
+def pedir_de(carpeta: Path) -> Callable[[str, str], bytes]:
+    """Lee las respuestas archivadas: ``<clave>.json[.gz]`` (o el nombre de la clave si trae extensión). Un número de
+    aviso que no está en ``avisos/`` responde vacío, como hace el GeoServer con los que aún no existen."""
+    def pedir(clave: str, url: str) -> bytes:
+        cuerpo = _de_archivo(carpeta / (clave if "." in clave.rsplit("/", 1)[-1] else f"{clave}.json"))
+        if cuerpo is None and clave.startswith("avisos/") and (carpeta / "avisos").is_dir():
+            return VACIA
+        if cuerpo is None:
+            raise FuenteCaida(f"sin respuesta archivada para {clave}")
+        return cuerpo
+    return pedir
+
+
+def _por_que(intentos: list[dict]) -> str:
+    """El último intento, en pocas palabras: «HTTP 403», «ReadTimeout: …», «página de verificación…»."""
+    a = intentos[-1] if intentos else {}
+    return str(a.get("error") or (f"HTTP {a['status']}" if a.get("status") else a.get("note")) or "sin respuesta")[:160]
+
+
+def pedir_en_vivo(fetcher) -> Callable[[str, str], bytes]:
+    """Pide a la fuente con el cliente del observatorio (robots.txt, reintentos, páginas de verificación). Un bloqueo
+    es un «no»: no se busca otra ruta."""
+    from ..fetch import FetchError
+
+    def pedir(clave: str, url: str) -> bytes:
+        try:
+            r = fetcher.get([url], archive=False)
+        except FetchError as exc:
+            raise FuenteCaida(f"no respondió ({_por_que(exc.attempts)})") from exc
+        if len(r.body) > MAX_BYTES:
+            raise FuenteCaida(f"respondió {len(r.body)} bytes, más de lo previsto")
+        return r.body
+    return pedir

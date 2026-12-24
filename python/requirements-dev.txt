@@ -5,3 +5,4 @@ axe-playwright-python==0.1.10  # trae axe-core 4.14.1; tests/test_accesibilidad_
 hypothesis==6.170.28  # tests/test_drift_sim.py: invariancia del cambio de base de PSL (propiedades)
 # Oráculo independiente de tests/test_complexity.py (no lo usa la revisión): versión fija, su conteo no debe moverse.
 radon==6.0.1
+jsonschema==4.26.0  # contrato del tablero (docs/tablero/contrato/validar.py)

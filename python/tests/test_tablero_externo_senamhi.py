@@ -1,0 +1,314 @@
+"""Lectores del SENAMHI para el tablero, contra las respuestas archivadas del 24 de diciembre de 2026."""
+
+from __future__ import annotations
+
+import gzip
+import json
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+
+from enso.tablero import ext_senamhi as s
+from enso.tablero.ext_base import FuenteCaida, departamentos, desde_iso
+from tests.test_tablero_externo import FIXTURES, contexto
+
+AHORA = "2026-12-24T15:19:00Z"  # 10:19 de Lima, cuando se guardaron las respuestas
+
+
+def leido(lector, ahora: str = AHORA, estado: dict | None = None) -> dict[str, dict]:
+    return {i["id"]: i for i in lector(contexto(ahora, estado=estado)).indicadores}
+
+
+def filas_de(archivo: str) -> list[dict]:
+    return json.loads(gzip.decompress((FIXTURES / f"{archivo}.json.gz").read_bytes()))["features"]
+
+
+def con_filas(tmp_path: Path, archivo: str, filas: list[dict], ahora: str = AHORA, estado: dict | None = None):
+    """Un contexto cuya única respuesta es ``archivo`` con esas filas."""
+    (tmp_path / f"{archivo}.json").write_text(json.dumps({"type": "FeatureCollection", "features": filas}), encoding="utf-8")
+    return contexto(ahora, tmp_path, estado)
+
+
+# --- 1.1.1: encontrar los avisos nuevos --------------------------------------------------------------------------------------
+
+def _mapa(num: int, k: int, dia: str, nivel: str = "Nivel 2", fen: str = "1") -> bytes:
+    d = desde_iso(f"{dia}T05:00:00Z")
+    p = {"nro_aviso": num, "nro_mapa": k, "nivel": nivel, "cod_fen": fen, "fech_ini": d.isoformat(),
+         "fech_fin": (d + timedelta(days=1, seconds=-1)).isoformat()}
+    return json.dumps({"type": "FeatureCollection", "features": [{"properties": p, "geometry": None}]}).encode()
+
+
+class Servidor:
+    """Un GeoServer que solo conoce los avisos dados: {(año, número): día}. Anota lo que se le pide."""
+
+    def __init__(self, avisos: dict):
+        self.avisos, self.pedidos = avisos, []
+
+    def __call__(self, clave: str, url: str) -> bytes:
+        self.pedidos.append(clave)
+        anio, num, k = map(int, clave.removeprefix("avisos/").removesuffix("-geom").split("-"))
+        dia = self.avisos.get((anio, num))
+        return _mapa(num, 1, dia) if dia and k == 1 else b'{"type":"FeatureCollection","features":[]}'
+
+
+def _numeros(servidor, ahora: str, estado: dict, anio: int = 2026) -> list[int]:
+    ctx = contexto(ahora, estado=estado)
+    ctx.pedir = servidor
+    return sorted(s._Avisos(ctx, anio).leer())
+
+
+HOY = "2026-12-24"
+
+
+def test_encuentra_los_avisos_nuevos_despues_del_ultimo_conocido():
+    estado = {"avisos": {"2026": {"ultimo": 533, "fin": {}}}}
+    assert _numeros(Servidor({(2026, 533): HOY, (2026, 534): HOY}), AHORA, estado) == [533, 534]
+    assert estado["avisos"]["2026"]["ultimo"] == 534
+
+
+def test_un_numero_saltado_no_esconde_al_siguiente():
+    estado = {"avisos": {"2026": {"ultimo": 534, "fin": {}}}}
+    # 541 está a 5 de 536: solo se ve si la búsqueda sigue desde el último hallado
+    servidor = Servidor({(2026, n): HOY for n in (533, 534, 536, 541)})
+    assert _numeros(servidor, AHORA, estado) == [533, 534, 536, 541]
+
+
+def test_sin_memoria_encuentra_el_ultimo_numero_con_pocas_preguntas():
+    servidor = Servidor({(2026, n): HOY for n in range(1, 535) if n != 300})
+    ctx = contexto(AHORA, estado={})
+    ctx.pedir = servidor
+    assert s._Avisos(ctx, 2026).primer_ultimo() == 534
+    assert len(servidor.pedidos) < 45
+
+
+def test_la_capa_que_olvida_los_avisos_conocidos_no_es_ningun_aviso():
+    with pytest.raises(FuenteCaida, match="ya no devuelve"):
+        _numeros(Servidor({}), AHORA, {"avisos": {"2026": {"ultimo": 534, "fin": {}}}})
+
+
+def test_no_encontrar_ningun_aviso_no_es_ningun_peligro():
+    ctx = contexto(AHORA, estado={})
+    ctx.pedir = Servidor({(2026, 534): HOY})  # sin memoria y con la numeración rota, no se llega al 534
+    with pytest.raises(FuenteCaida, match="no se encontró ningún aviso"):
+        s.avisos(ctx)
+
+
+def test_en_ano_nuevo_se_ven_los_avisos_de_los_dos_anos():
+    # 1 de enero de 2027 a las 00:30 de Lima: el 545 de 2026 sigue vigente y el año nuevo empieza en 1.
+    estado = {"avisos": {"2026": {"ultimo": 545, "fin": {}}}}
+    ctx = contexto("2027-01-01T05:30:00Z", estado=estado)
+    ctx.pedir = Servidor({(2026, 545): "2027-01-01", (2027, 1): "2027-01-01"})
+    lluvia, _, _ = s._separa(ctx)
+    assert [(a, n) for a, n, _ in lluvia] == [(2026, 545), (2027, 1)]
+
+
+def test_los_avisos_terminados_no_se_vuelven_a_pedir():
+    ctx = contexto(AHORA)
+    s.avisos(ctx)
+    pedir, claves = ctx.pedir, []
+    ctx.pedir = lambda clave, url: claves.append(clave) or pedir(clave, url)
+    s.avisos(ctx)
+    assert "avisos/2026-529-1" not in claves  # terminó el 23
+    assert "avisos/2026-532-1" in claves  # sigue vigente
+
+
+# --- 1.1.2: el color de hoy ---------------------------------------------------------------------------------------------------
+
+def test_los_niveles_reales_de_hoy_y_de_manana():
+    hoy, manana = leido(s.avisos), leido(s.avisos, "2026-12-25T15:19:00Z")
+    assert hoy["aviso-lluvia:20"]["nivel"]["rango"] == 3 and hoy["aviso-lluvia:20"]["valor"] == 4
+    assert hoy["aviso-lluvia:16"]["nivel"]["rango"] == 0  # Loreto: ninguna zona de lluvia
+    assert {f"aviso-lluvia:{c}" for c in departamentos()} <= set(hoy)
+    assert "aviso-lluvia:2001" in hoy and "aviso-lluvia:1601" not in hoy  # Loreto entero está sin aviso: basta el 16
+    assert any(hoy[k]["valor"] != manana[k]["valor"] for k in set(hoy) & set(manana))  # el mapa del 25 no es el del 24
+
+
+def test_a_medianoche_de_lima_y_no_antes_cambia_el_mapa():
+    maps = [{"k": 1, "from": desde_iso("2026-12-24T05:00:00Z"), "until": desde_iso("2026-12-25T04:59:59Z"), "ranks": [0, 2]},
+            {"k": 2, "from": desde_iso("2026-12-25T05:00:00Z"), "until": desde_iso("2026-12-26T04:59:59Z"), "ranks": [0, 3]}]
+    assert max(s.mapa_de_hoy(maps, desde_iso("2026-12-25T04:59:59Z"))["ranks"]) == 2  # 23:59:59
+    assert max(s.mapa_de_hoy(maps, desde_iso("2026-12-25T05:00:00Z"))["ranks"]) == 3  # 00:00:00
+    assert s.mapa_de_hoy(maps, desde_iso("2026-12-26T05:00:00Z")) is None
+
+
+def test_un_aviso_de_frio_o_de_viento_no_pinta_la_lluvia():
+    lectura = s.avisos(contexto(AHORA))
+    # El 530 y el 531 son de temperatura y rojos en la sierra sur; el 534, de viento.
+    assert lectura.detalle == ("Avisos de lluvia vigentes: N° 532, N° 533. Vigentes que no son de lluvia: "
+                               "N° 530 (temperatura), N° 531 (temperatura), N° 534 (viento)")
+
+
+def test_una_semana_sin_avisos_nuevos_no_se_muestra_como_calma():
+    estado = {"avisos": {"2027": {"ultimo": 1, "fin": {}}}}
+    ctx = contexto("2027-02-20T15:00:00Z", estado=estado)
+    ctx.pedir = Servidor({(2027, 1): "2027-02-10"})
+    fila = s.avisos(ctx).indicadores[0]
+    assert (fila["estado"], fila["valor"]) == ("atrasado", 1) and "7 días" in fila["motivo"]
+
+
+# --- 1.1.3: umbrales de lluvia ----------------------------------------------------------------------------------------------
+
+def test_dos_estaciones_superan_su_umbral_aunque_control_diga_atraso():
+    filas = leido(s.umbrales)
+    estaciones = sorted(k for k in filas if k.startswith("umbral-estacion:"))
+    assert estaciones == ["umbral-estacion:PUENTE-SIMON-RODRIGUEZ-AMOTAPE", "umbral-estacion:SALITRAL-EHA-SALITRAL"]
+    assert filas["umbral-estacion:SALITRAL-EHA-SALITRAL"]["valor"] == 36.2
+    # De 218, dos leyeron por última vez a las 04:00 y tres a las 08:00 (2 h 19 min): las cinco salen del denominador.
+    assert (filas["umbral-lluvia:PE"]["valor"], filas["umbral-lluvia:PE"]["denominador"]) == (2, 213)
+    assert filas["umbral-lluvia-atrasadas:PE"]["valor"] == 5
+    assert filas["umbral-lluvia:20"]["valor"] == 2
+
+
+@pytest.mark.parametrize("pp, acum, espera", [(0, 30, True), (0, 29.9, False), (10, 0, True), (9.9, 0, False),
+                                              (None, 30, True), (None, None, None), (-999, 0, False), (-999, -999, None)])
+def test_la_lluvia_en_el_borde_del_umbral(pp, acum, espera):
+    assert s.superada({"pp": pp, "umbral": 10, "pp_acum": acum, "umb_acum": 30, "control": 1}) is espera
+
+
+def _una_estacion(**cambios) -> dict:
+    base = next(f for f in filas_de("umbrales") if f["properties"]["nombre"] == "SALITRAL EHA")
+    return {**base, "properties": {**base["properties"], **cambios}}
+
+
+def test_dos_horas_de_atraso_es_el_limite(tmp_path):
+    fila = _una_estacion(hora="08:00:00")
+    en = {i["id"]: i for i in s.umbrales(con_filas(tmp_path, "umbrales", [fila], "2026-12-24T15:00:00Z")).indicadores}
+    assert en["umbral-lluvia:20"]["valor"] == 1  # 10:00 − 08:00 = 2 h exactas
+    ctx = con_filas(tmp_path, "umbrales", [fila], "2026-12-24T15:00:01Z")
+    en = {i["id"]: i for i in s.umbrales(ctx).indicadores}
+    assert en["umbral-lluvia:20"]["estado"] == "sin_dato"
+    # La estación que llegó a su umbral y calló no desaparece: se ve, y se ve atrasada.
+    assert en["umbral-estacion:SALITRAL-EHA-SALITRAL"]["estado"] == "atrasado"
+
+
+def test_si_la_capa_pasa_a_hora_utc_no_se_publica(tmp_path):
+    with pytest.raises(FuenteCaida, match="hora futura"):
+        s.umbrales(con_filas(tmp_path, "umbrales", [_una_estacion(hora="15:00:00")]))
+
+
+# --- 1.1.4: ríos -------------------------------------------------------------------------------------------------------------
+
+def test_un_rio_en_nivel_0_con_dato_viejo_no_es_normal():
+    filas = leido(s.rios)
+    assert filas["rio-estacion:47E01126"]["estado"] == "atrasado"  # Cabo Inga, 22 de diciembre
+    assert filas["rio-estacion:230801"]["estado"] == "atrasado"  # Pallanga, 21 de diciembre
+    puente = filas["rio-estacion:47E0B1DE"]  # Pte. Simón Rodríguez
+    assert (puente["estado"], puente["nivel"]["rango"], puente["nivel"]["texto"]) == ("vigente", 2, "Umbral naranja")
+    assert filas["rio-umbral:20"]["nivel"]["rango"] == 2 and filas["rio-umbral:20"]["valor"] == 1
+    # En el país: naranja la de Piura y amarillas Santa María de Nanay y Requena.
+    assert filas["rio-umbral:PE"]["valor"] == 3
+    # Tumbes: cuenta solo las que están al día (Cabo Inga no).
+    assert filas["rio-umbral:24"]["denominador"] < sum(1 for f in filas_de("estaciones")
+                                                       if f["properties"]["nom_departamento"] == "TUMBES")
+
+
+def test_el_atraso_permitido_sale_del_ritmo_de_cada_estacion():
+    cada_hora = [f"2026-12-24T{h:02d}:00:00Z" for h in range(8, 14)]
+    cuatro_al_dia = [f"2026-12-{d}T{h}:00:00Z" for d in (22, 23) for h in ("11", "15", "19", "23")]
+    assert s.max_atraso("230801", cada_hora) == 3  # convencional por su código, pero lee cada hora: 1 + 2
+    assert s.max_atraso("47E01126", cuatro_al_dia) == 14  # de 23:00 a 11:00 son 12, + 2
+    assert s.max_atraso("230801", ["2026-12-20T11:00:00Z", "2026-12-24T11:00:00Z"] * 1) == 26  # poco historial: por tipo
+    assert s.max_atraso("47E01126", []) == 3
+    # Una estación que calló cuatro días no gana por eso el derecho a callar cuatro días.
+    assert s.max_atraso("47E01126", ["2026-12-10T11:00:00Z", *cuatro_al_dia]) == 26
+
+
+def test_una_estacion_inactiva_no_cuenta_como_normal(tmp_path):
+    base = next(f for f in filas_de("estaciones") if f["id"].endswith("47E0B1DE"))
+    fila = {**base, "properties": {**base["properties"], "nivel": -1}}
+    en = {i["id"]: i for i in s.rios(con_filas(tmp_path, "estaciones", [fila])).indicadores}
+    assert en["rio-estacion:47E0B1DE"]["nivel"]["rango"] is None
+    assert en["rio-umbral:20"]["estado"] == "sin_dato"
+
+
+# --- 1.1.5: embalses y quebradas ----------------------------------------------------------------------------------------------
+
+def test_embalses():
+    filas = leido(s.embalses)
+    poechos = filas["embalse:N_POE001"]
+    assert (poechos["valor"], poechos["datosHasta"], poechos["estado"]) == (12.22, "2026-12-23T05:00:00Z", "vigente")
+    # A más de 7 días: El Frayle (12 nov), Sistema de Lagunas (30 nov), Jarumas (15 dic) y Lagunillas (17 dic, 7 d 10 h).
+    viejos = sorted(i["ambito"]["nombre"].split(" (")[0] for i in filas.values() if i["estado"] == "atrasado")
+    assert viejos == ["El Frayle", "Jarumas", "Lagunillas", "Sistema De Lagunas"]
+
+
+def _lector(id_: str):
+    return next(leer for f, leer in s.LECTORES if f.id == f"senamhi-{id_}")
+
+
+def test_lo_expuesto_a_las_quebradas_con_su_total():
+    vias, salud = leido(_lector("expuestos-vias")), leido(_lector("expuestos-salud"))
+    # 909 391,7 m en nivel 3 más 397 237,7 m en nivel 4, de 2 228 756,9 m en aviso: los totales que declara la capa.
+    assert (vias["expuestos-vias:PE"]["valor"], vias["expuestos-vias:PE"]["denominador"]) == (1306.6, 2228.8)
+    assert (salud["expuestos-salud:PE"]["valor"], salud["expuestos-salud:PE"]["denominador"]) == (403, 633)  # 201 + 202
+    for id_ in ("expuestos-vias", "expuestos-salud", "expuestos-escuelas", "expuestos-ccpp"):
+        assert all(i["valor"] <= i["denominador"] for i in leido(_lector(id_)).values())
+
+
+def test_una_respuesta_cortada_no_se_toma_por_el_total(tmp_path):
+    filas = filas_de("expuestos-salud")
+    with pytest.raises(FuenteCaida, match="declara un total"):
+        _lector("expuestos-salud")(con_filas(tmp_path, "expuestos-salud", filas[:len(filas) // 2]))
+
+
+def _rangos_a_mano() -> dict[tuple, int]:
+    """Distrito → nivel más alto, sumado aquí aparte del lector. Son 1060 filas; varias por distrito."""
+    out: dict[tuple, int] = {}
+    for f in filas_de("quebradas"):
+        p = f["properties"]
+        donde = (p["nombdep"], p["nombprov"], p["nombdist"])
+        out[donde] = max(out.get(donde, 0), int(p["nivel"][-1]) - 1)
+    return out
+
+
+def test_quebradas_cuenta_distritos_y_no_filas():
+    filas, a_mano = leido(s.quebradas, "2026-12-18T18:00:00Z"), _rangos_a_mano()
+    pais = filas["quebradas-distritos:PE"]
+    assert (pais["valor"], pais["estado"]) == (sum(r > 0 for r in a_mano.values()), "vigente")
+    por_distrito = [i["nivel"]["rango"] for k, i in filas.items() if k.startswith("aviso-quebradas:")]
+    assert sorted(por_distrito) == sorted(r for r in a_mano.values() if r)  # todos los nombres tienen su UBIGEO
+    imaza = filas["aviso-quebradas:010205"]
+    assert (imaza["ambito"]["nombre"], imaza["nivel"]["rango"]) == ("Imaza", a_mano[("AMAZONAS", "BAGUA", "IMAZA")])
+
+
+def test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy():
+    assert {i["estado"] for i in leido(s.quebradas).values()} == {"atrasado"}
+
+
+@pytest.mark.parametrize("ahora, estado", [("2026-12-19T18:59:59Z", "vigente"), ("2026-12-19T19:00:01Z", "atrasado")])
+def test_el_aviso_de_quebradas_vence_al_dia_siguiente(ahora, estado):
+    assert leido(s.quebradas, ahora)["quebradas-distritos:PE"]["estado"] == estado  # 18 dic 00:00 + 38 h = 19 dic 14:00
+
+
+# --- 1.4.1: vías en ríos con crecida (modelo) -----------------------------------------------------------------------------------
+
+def test_km_de_via_nacional_en_nivel_rojo():
+    filas = leido(s.vias)
+    assert filas["vias-crecida:PE"]["valor"] == 747.1  # la suma suelta de mediciones.md; longitud está en metros
+    assert abs(sum(i["valor"] for k, i in filas.items() if k != "vias-crecida:PE") - 747.1) < 1.5
+    assert filas["vias-crecida:PE"]["nivel"] is None and "modelo" in filas["vias-crecida:PE"]["nombre"]
+
+
+def test_el_modelo_que_no_cambia_en_36_horas_se_ve_atrasado():
+    estado: dict = {}
+    assert leido(s.vias, "2026-12-24T12:00:00Z", estado)["vias-crecida:PE"]["estado"] == "vigente"
+    assert leido(s.vias, "2026-12-26T00:00:00Z", estado)["vias-crecida:PE"]["estado"] == "vigente"  # 36 h
+    assert leido(s.vias, "2026-12-26T00:00:01Z", estado)["vias-crecida:PE"]["estado"] == "atrasado"
+
+
+# --- 1.6.2: los dos ceros -------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("archivo, lector", [("umbrales", s.umbrales), ("estaciones", s.rios), ("embalses", s.embalses),
+                                             ("sonics-vial", s.vias)])
+def test_un_inventario_vacio_es_una_capa_rota(tmp_path, archivo, lector):
+    with pytest.raises(FuenteCaida):
+        lector(con_filas(tmp_path, archivo, []))
+
+
+def test_cero_avisos_con_la_capa_respondiendo_es_normal(tmp_path):
+    # El 27 a las 06:00 de Lima ya terminaron el 532 y el 533: la capa sigue contestando y no hay aviso de lluvia.
+    filas = leido(s.avisos, "2026-12-27T11:00:00Z")
+    assert {(i["estado"], i["nivel"]["rango"]) for i in filas.values()} == {("vigente", 0)}
+    vacio = {i["id"]: i for i in s.quebradas(con_filas(tmp_path, "quebradas", [])).indicadores}
+    assert (vacio["quebradas-distritos:PE"]["estado"], vacio["quebradas-distritos:PE"]["valor"]) == ("vigente", 0)

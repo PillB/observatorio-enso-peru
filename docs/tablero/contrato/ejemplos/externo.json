@@ -1,0 +1,227 @@
+{
+ "schema": "tablero-externo/1",
+ "demo": true,
+ "generadoEn": "2027-01-04T12:06:00Z",
+ "corte": "2027-01-04T12:00:00Z",
+ "fuentes": [
+  {
+   "id": "senamhi-aviso",
+   "institucion": "SENAMHI",
+   "producto": "Aviso meteorológico por día",
+   "url": "https://example.org/senamhi-aviso",
+   "licencia": "ver catálogo",
+   "clase": "aviso",
+   "estado": "ok",
+   "leidoEn": "2027-01-04T12:06:00Z",
+   "datosHasta": "2027-01-04T12:00:00Z",
+   "maxAtrasoHoras": 24,
+   "censo": null,
+   "detalle": null
+  },
+  {
+   "id": "senamhi-umbrales",
+   "institucion": "SENAMHI",
+   "producto": "Umbrales de precipitación por estación",
+   "url": "https://example.org/senamhi-umbrales",
+   "licencia": "ver catálogo",
+   "clase": "observado",
+   "estado": "ok",
+   "leidoEn": "2027-01-04T12:06:00Z",
+   "datosHasta": "2027-01-04T12:00:00Z",
+   "maxAtrasoHoras": 2,
+   "censo": {
+    "esperados": 218,
+    "recibidos": 201
+   },
+   "detalle": null
+  },
+  {
+   "id": "senamhi-phisis",
+   "institucion": "SENAMHI",
+   "producto": "Estaciones hidrológicas",
+   "url": "https://example.org/senamhi-phisis",
+   "licencia": "ver catálogo",
+   "clase": "observado",
+   "estado": "ok",
+   "leidoEn": "2027-01-04T12:06:00Z",
+   "datosHasta": "2027-01-04T12:00:00Z",
+   "maxAtrasoHoras": 3,
+   "censo": {
+    "esperados": 143,
+    "recibidos": 143
+   },
+   "detalle": null
+  },
+  {
+   "id": "cdc-dengue",
+   "institucion": "CDC Perú",
+   "producto": "Sala de dengue",
+   "url": "https://example.org/cdc-dengue",
+   "licencia": "ver catálogo",
+   "clase": "reporte",
+   "estado": "atrasado",
+   "leidoEn": "2027-01-04T12:06:00Z",
+   "datosHasta": "2026-12-12T05:00:00Z",
+   "maxAtrasoHoras": 504,
+   "censo": null,
+   "detalle": "Última semana publicada: 49 de 2026"
+  },
+  {
+   "id": "sutran",
+   "institucion": "SUTRAN",
+   "producto": "Vías restringidas",
+   "url": "https://example.org/sutran",
+   "licencia": "ver catálogo",
+   "clase": "reporte",
+   "estado": "sin_dato",
+   "leidoEn": null,
+   "datosHasta": null,
+   "maxAtrasoHoras": 24,
+   "censo": null,
+   "detalle": "La API responde 403: se usa el registro manual"
+  }
+ ],
+ "indicadores": [
+  {
+   "id": "aviso-lluvia:20",
+   "dimension": "lluvia",
+   "nombre": "Aviso meteorológico vigente",
+   "unidad": "nivel",
+   "fuente": "senamhi-aviso",
+   "ambito": {
+    "nivel": "departamento",
+    "codigo": "20",
+    "nombre": "Piura"
+   },
+   "valor": 4,
+   "denominador": null,
+   "nivel": {
+    "rango": 3,
+    "texto": "Nivel 4 (rojo)",
+    "escala": "SENAMHI, niveles de aviso (1 a 4)",
+    "original": "Nivel 4"
+   },
+   "datosHasta": "2027-01-04T12:00:00Z",
+   "estado": "vigente",
+   "motivo": null,
+   "anterior": null,
+   "enlace": null
+  },
+  {
+   "id": "aviso-lluvia:14",
+   "dimension": "lluvia",
+   "nombre": "Aviso meteorológico vigente",
+   "unidad": "nivel",
+   "fuente": "senamhi-aviso",
+   "ambito": {
+    "nivel": "departamento",
+    "codigo": "14",
+    "nombre": "Lambayeque"
+   },
+   "valor": 3,
+   "denominador": null,
+   "nivel": {
+    "rango": 2,
+    "texto": "Nivel 3 (naranja)",
+    "escala": "SENAMHI, niveles de aviso (1 a 4)",
+    "original": "Nivel 3"
+   },
+   "datosHasta": "2027-01-04T12:00:00Z",
+   "estado": "vigente",
+   "motivo": null,
+   "anterior": null,
+   "enlace": null
+  },
+  {
+   "id": "umbral-lluvia:20",
+   "dimension": "lluvia",
+   "nombre": "Estaciones que superaron su umbral en 24 h",
+   "unidad": "estaciones",
+   "fuente": "senamhi-umbrales",
+   "ambito": {
+    "nivel": "departamento",
+    "codigo": "20",
+    "nombre": "Piura"
+   },
+   "valor": 6,
+   "denominador": 24,
+   "nivel": null,
+   "datosHasta": "2027-01-04T12:00:00Z",
+   "estado": "vigente",
+   "motivo": null,
+   "anterior": {
+    "valor": 2,
+    "datosHasta": "2027-01-03T12:00:00Z"
+   },
+   "enlace": null
+  },
+  {
+   "id": "caudal:EST-DEMO-1",
+   "dimension": "rios",
+   "nombre": "Caudal",
+   "unidad": "m3/s",
+   "fuente": "senamhi-phisis",
+   "ambito": {
+    "nivel": "estacion",
+    "codigo": "EST-DEMO-1",
+    "nombre": "Río de ejemplo"
+   },
+   "valor": 1180,
+   "denominador": null,
+   "nivel": {
+    "rango": 2,
+    "texto": "Umbral naranja",
+    "escala": "SENAMHI, umbral hidrológico de la estación",
+    "original": 2
+   },
+   "datosHasta": "2027-01-04T12:00:00Z",
+   "estado": "vigente",
+   "motivo": null,
+   "anterior": {
+    "valor": 940,
+    "datosHasta": "2027-01-03T12:00:00Z"
+   },
+   "enlace": null
+  },
+  {
+   "id": "dengue-se:20",
+   "dimension": "salud",
+   "nombre": "Casos de dengue notificados en la semana",
+   "unidad": "casos",
+   "fuente": "cdc-dengue",
+   "ambito": {
+    "nivel": "departamento",
+    "codigo": "20",
+    "nombre": "Piura"
+   },
+   "valor": 412,
+   "denominador": null,
+   "nivel": null,
+   "datosHasta": "2026-12-12T05:00:00Z",
+   "estado": "atrasado",
+   "motivo": "Última semana publicada: 49 de 2026",
+   "anterior": null,
+   "enlace": null
+  },
+  {
+   "id": "vias:20",
+   "dimension": "transporte",
+   "nombre": "Vías nacionales interrumpidas",
+   "unidad": "tramos",
+   "fuente": "sutran",
+   "ambito": {
+    "nivel": "departamento",
+    "codigo": "20",
+    "nombre": "Piura"
+   },
+   "valor": null,
+   "denominador": null,
+   "nivel": null,
+   "datosHasta": null,
+   "estado": "sin_dato",
+   "motivo": "La fuente no permite lectura automática",
+   "anterior": null,
+   "enlace": null
+  }
+ ]
+}
