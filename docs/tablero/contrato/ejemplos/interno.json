@@ -1,0 +1,280 @@
+{
+ "schema": "tablero-interno/1",
+ "demo": true,
+ "generadoEn": "2027-01-04T12:06:00Z",
+ "configuracion": {
+  "maxHoras": {
+   "continuidad": 12,
+   "infraestructura": 24,
+   "salud_personal": 24,
+   "equipo_seguridad": 12,
+   "entorno": 6,
+   "inspeccion": 720
+  },
+  "peligros": [
+   {
+    "id": "lluvias",
+    "nombre": "Lluvias extremas",
+    "orden": 1,
+    "origen": "provisional"
+   },
+   {
+    "id": "quebradas",
+    "nombre": "Activación de quebradas",
+    "orden": 2,
+    "origen": "provisional"
+   },
+   {
+    "id": "huaicos",
+    "nombre": "Huaicos",
+    "orden": 3,
+    "origen": "provisional"
+   },
+   {
+    "id": "deslizamientos",
+    "nombre": "Deslizamientos",
+    "orden": 4,
+    "origen": "provisional"
+   },
+   {
+    "id": "derrumbes",
+    "nombre": "Derrumbes",
+    "orden": 5,
+    "origen": "provisional"
+   },
+   {
+    "id": "inundaciones",
+    "nombre": "Inundaciones",
+    "orden": 6,
+    "origen": "provisional"
+   },
+   {
+    "id": "aniegos",
+    "nombre": "Aniegos",
+    "orden": 7,
+    "origen": "provisional"
+   }
+  ],
+  "reglas": {
+   "C2.radioKm": 10,
+   "C5.crecimiento": 0.2,
+   "P.accion": 0.2
+  }
+ },
+ "registros": [
+  {
+   "tipo": "sede",
+   "id": "sede:DEMO-01",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "sede": "DEMO-01",
+   "nombre": "Agencia de ejemplo 1",
+   "clase": "agencia",
+   "ubigeo": "200101",
+   "lat": -5.19,
+   "lon": -80.63,
+   "clientesDia": 900,
+   "respaldo": "DEMO-02",
+   "activa": true,
+   "umbralRio": {
+    "estacion": "EST-DEMO-1",
+    "caudalAlerta": 1300,
+    "caudalDesborde": 3800,
+    "unidad": "m3/s",
+    "confirmadoPor": null
+   }
+  },
+  {
+   "tipo": "sede",
+   "id": "sede:DEMO-02",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "sede": "DEMO-02",
+   "nombre": "Agencia de ejemplo 2",
+   "clase": "agencia",
+   "ubigeo": "200601",
+   "lat": -4.9,
+   "lon": -80.69,
+   "clientesDia": 600,
+   "respaldo": "DEMO-01",
+   "activa": true,
+   "umbralRio": null
+  },
+  {
+   "tipo": "sede",
+   "id": "sede:DEMO-03",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "sede": "DEMO-03",
+   "nombre": "Agencia de ejemplo 3",
+   "clase": "agencia",
+   "ubigeo": "140101",
+   "lat": -6.77,
+   "lon": -79.84,
+   "clientesDia": 750,
+   "respaldo": null,
+   "activa": true,
+   "umbralRio": null
+  },
+  {
+   "tipo": "continuidad",
+   "id": "continuidad:DEMO-01",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "sede": "DEMO-01",
+   "estado": "abierta",
+   "causas": [],
+   "clientesImpactados": 0,
+   "cajerosSinServicio": 0,
+   "reaperturaEstimada": null,
+   "atiendeEn": null
+  },
+  {
+   "tipo": "continuidad",
+   "id": "continuidad:DEMO-02",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "sede": "DEMO-02",
+   "estado": "cerrada",
+   "causas": [
+    "agua",
+    "sanitario"
+   ],
+   "clientesImpactados": 600,
+   "cajerosSinServicio": 2,
+   "reaperturaEstimada": "2027-01-06T13:00:00Z",
+   "atiendeEn": "DEMO-01"
+  },
+  {
+   "tipo": "infraestructura",
+   "id": "infraestructura:DEMO-02",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "sede": "DEMO-02",
+   "dano": "moderado",
+   "sistemas": [
+    "agua_desague",
+    "electrico"
+   ],
+   "avance": "en_curso",
+   "terminoEstimado": "2027-01-06"
+  },
+  {
+   "tipo": "salud_personal",
+   "id": "salud_personal:20",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "departamento": "20",
+   "dotacion": 180,
+   "enfermos": 14,
+   "internados": null,
+   "criticos": null,
+   "ausentes": 21,
+   "suprimido": true
+  },
+  {
+   "tipo": "equipo_seguridad",
+   "id": "equipo_seguridad:20:brigada:dia",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "departamento": "20",
+   "funcion": "brigada",
+   "turno": "dia",
+   "requerido": 8,
+   "disponible": 5,
+   "afectado": 2,
+   "reserva": 1,
+   "sistemasCaidos": [
+    "alarmas"
+   ]
+  },
+  {
+   "tipo": "entorno",
+   "id": "entorno:DEMO-01",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "sede": "DEMO-01",
+   "acceso": "isla",
+   "causas": [
+    "inundacion"
+   ],
+   "verificadoPor": "vigilante"
+  },
+  {
+   "tipo": "inspeccion",
+   "id": "inspeccion:DEMO-01",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "sede": "DEMO-01",
+   "fecha": "2026-12-20",
+   "resultado": "observada",
+   "pendientes": 2,
+   "vence": "2027-01-10"
+  },
+  {
+   "tipo": "medida",
+   "id": "medida:1",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "titulo": "Trasladar la atención de DEMO-02 a DEMO-01",
+   "plazo": "corto",
+   "area": "canales",
+   "estado": "en_curso",
+   "vence": "2027-01-05",
+   "sedes": [
+    "DEMO-02"
+   ]
+  },
+  {
+   "tipo": "registro_externo",
+   "id": "registro_externo:1",
+   "rev": 1,
+   "corte": "2027-01-04T12:00:00Z",
+   "autor": "demo",
+   "nota": "",
+   "dimension": "agua",
+   "ambito": {
+    "nivel": "distrito",
+    "codigo": "200101",
+    "nombre": "Piura"
+   },
+   "hecho": "Corte de agua potable en el distrito (ejemplo)",
+   "valor": null,
+   "unidad": null,
+   "rango": 2,
+   "fuente": "Comunicado de la empresa de agua",
+   "enlace": null,
+   "vigenteHasta": "2027-01-05T05:00:00Z"
+  }
+ ],
+ "faltantes": [
+  {
+   "tipo": "continuidad",
+   "ambito": "DEMO-03",
+   "ultimoCorte": "2027-01-03T02:00:00Z",
+   "maxHoras": 12
+  }
+ ]
+}
