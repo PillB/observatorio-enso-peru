@@ -33,10 +33,12 @@ URL="http://127.0.0.1:$NPORT/webhook/enso-boletin-confirmar"
 ready=
 for _ in $(seq 1 90); do
   code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL" || true)
-  case "$code" in 000|404|5??) ;; *) ready=1; break ;; esac
+  # Solo cuenta el rechazo del propio webhook (sin el secreto): mientras arranca, n8n 1.x contesta a todo
+  # «200 n8n is starting up. Please wait», y después 404 hasta que registra el webhook.
+  case "$code" in 401|403) ready=1; break ;; esac
   sleep 2
 done
-[ -n "$ready" ] || { echo "n8n no registró el webhook (último código: $code)"; exit 1; }
+[ -n "$ready" ] || { echo "el webhook no llegó a exigir el secreto (último código: $code)"; exit 1; }
 
 # El mismo cuerpo que arma el sitio, con el código del sitio.
 node --input-type=module -e "
