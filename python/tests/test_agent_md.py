@@ -58,6 +58,6 @@ def test_agent_md_states_the_rules_it_is_required_to_state():
                  "Mutation proof", "5 ways it could be wrong", "chore(lint)", "10 or less", "Pre-execution", "fail verbose",
                  "Reconsider the approach after 3 failed rounds", "Focus subsequent reviews on newly modified code",
                  "Flag similar bugs together", "This repository and its site are public",
-                 "R0 to R8 in `docs/ROUNDS.md`", "The author never reviews its own change", "A veto counts only inside the role's written scope",
+                 "R0 to R8 in `docs/ROUNDS.md`", "the open pull requests", "Find the root cause", "The author never reviews its own change", "A veto counts only inside the role's written scope",
                  "Raising the ceiling", "absorbed trade-off is a review failure", "Definition of done"):
         assert must.lower() in AGENT.lower(), must

@@ -8,7 +8,7 @@
 // --level dice qué tiene el rol en cada puerta de --gate, en el mismo orden; una sola letra vale para todas. Escribe {"outcome", "reasons", "findings"} en JSON y sale con 0 (nada que cambie la puerta), 1 (cambios pedidos o un
 // veto por verificar) o 2 (no revisado, o mal uso).
 
-import { readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const VERDICTS = new Set(['APPROVE', 'APPROVE WITH CHANGES', 'VETO', 'ADVICE ONLY']);
@@ -58,7 +58,8 @@ export function parseVerdict(text) {
   const clean = String(text).replace(/\r\n/g, '\n').trimEnd();
   const blocks = [...clean.matchAll(/^REVIEW-RESULT v1\n([\s\S]*?)\nEND-REVIEW-RESULT$/gm)];
   if (blocks.length !== 1) return { ok: false, reason: `${blocks.length} result blocks, need exactly 1` };
-  if (!clean.endsWith('END-REVIEW-RESULT')) return { ok: false, reason: 'text after the result block' };
+  // El bloque leído es lo último del texto: si solo terminara igual, uno citado taparía al de verdad mal escrito.
+  if (blocks[0].index + blocks[0][0].length !== clean.length) return { ok: false, reason: 'text after the result block' };
   const body = blocks[0][1];
   const f = fields(body);
   const findings = body.split('\n').filter((l) => l.startsWith('- '));
@@ -90,20 +91,30 @@ function mostSevere(valid, held) {
   const floor = valid.some((r) => r.findings.some(inScope)) ? SEVERITY.indexOf('APPROVE WITH CHANGES') : 0;
   const outcome = SEVERITY[Math.max(...valid.map((r) => SEVERITY.indexOf(r.verdict)), floor)];
   const agree = new Set(valid.map((r) => r.verdict)).size === 1;
-  return { outcome, reasons: agree ? [] : ['runs disagree: the most severe verdict stands'] };
+  return { outcome, reasons: [...(agree ? [] : ['runs disagree: the most severe verdict stands']), ...ungated(valid, held)] };
 }
 
-/** Las puertas que nombra el alcance de un veto («G6: …», «G1+G6: …»). Si la ficha tiene una sola, es esa. */
+/** Las puertas que nombra un texto («G6: …», «G1 SEC: …», «the bar of G6»). */
+const gatesIn = (text) => text.match(/\bG\d+[ab]?\b/g) ?? [];
+
+/** Las de un veto. Si no nombra ninguna vale en todas las de la ficha: ante la duda, se verifica. */
 function vetoGates(run, held) {
-  const named = /^(G\d+[ab]?(?:\+G\d+[ab]?)*):/.exec(run.scope)?.[1].split('+');
-  return named ?? (Object.keys(held).length === 1 ? Object.keys(held) : []);
+  const named = gatesIn(run.scope);
+  return named.length ? named : Object.keys(held);
+}
+
+/** Con varias puertas, un hallazgo que no dice la suya las deja abiertas a todas: se avisa. */
+function ungated(valid, held) {
+  const gates = Object.keys(held);
+  const lost = valid.flatMap((r) => r.findings).filter((l) => inScope(l) && !gatesIn(l.split(' | ')[1]).some((g) => gates.includes(g)));
+  return gates.length > 1 && lost.length ? [`${lost.length} in-scope finding(s) name no gate of the card: they count at all of them`] : [];
 }
 
 /** Un veto pasa a verificación si nombra una puerta donde el rol decide o veta. Si no, no cuenta. */
 function vetoOutcome(vetoes, held, reasons) {
   const counts = (run) => vetoGates(run, held).some((g) => MAY_VETO.includes(held[g]));
   if (vetoes.some(counts)) return { outcome: 'VERIFY VETO', reasons };
-  return notReviewed('VETO needs a scope that starts with a gate where the role holds D or V, such as "G6: …"');
+  return notReviewed('VETO at a gate where the role holds neither D nor V: its scope names the gate, such as "G6: …"');
 }
 
 /** k corridas empezadas con la misma ficha (card), que incluye `level`. Una corrida de otra ficha es una corrida rota.
@@ -153,4 +164,5 @@ function main(argv) {
 }
 
 // Con la ruta real: por una carpeta enlazada (/tmp en macOS) no correría nada y saldría con 0.
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) process.exitCode = main(process.argv.slice(2));
+const called = process.argv[1] && existsSync(process.argv[1]) && pathToFileURL(realpathSync(process.argv[1])).href;
+if (import.meta.url === called) process.exitCode = main(process.argv.slice(2));

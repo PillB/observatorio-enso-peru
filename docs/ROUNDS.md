@@ -7,7 +7,7 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 
 Encargo del propietario: roles de revisión, puertas y pruebas que los sostengan. El resultado está en
 [REVIEW_ROLES.md](process/REVIEW_ROLES.md), sus fuentes en [RESEARCH.md](RESEARCH.md) y lo que se pierde en
-[TRADEOFFS.md](TRADEOFFS.md) (T1 a T12).
+[TRADEOFFS.md](TRADEOFFS.md) (T1 a T13).
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -15,7 +15,7 @@ Encargo del propietario: roles de revisión, puertas y pruebas que los sostengan
 | R1 | Meta: que cada cambio tenga quien lo decida, y que una revisión rota no cuente como aprobada. Puertas de este cambio: G0, G1, G3b (`scripts/`), G6 y G7. Roles: ARC, QRE y SEC | `test_review_roles.py` y `review-verdict.test.mjs`, escritas antes que el documento final y fallando |
 | R2 | Se abrieron las fuentes del encargo. Diez no dicen lo que el encargo les atribuye | `test_the_ceiling_is_the_one_nist_recommends` |
 | R3 | Dos comparaciones: ocho roles o tres, y quién decide. Detalle abajo | Ensayo con defectos plantados, abajo |
-| R4 | Cinco rondas de crítica (50 hallazgos) y siete decisiones con cinco objeciones cada una, en `REVIEW_ROLES.md` secciones 9 y 10 | `test_every_decision_red_team_in_docs_process_is_complete` |
+| R4 | Cinco rondas de crítica (50 hallazgos) y nueve decisiones con cinco objeciones cada una, en `REVIEW_ROLES.md` secciones 9 y 10 | `test_every_decision_red_team_in_docs_process_is_complete` |
 | R5 | Documento, analizador `scripts/review/verdict.mjs`, pruebas y añadidos a `AGENT.md` | Las mismas |
 | R6 | Mutaciones, contador de complejidad, suite completa. Resultados abajo | Abajo |
 | R7 | Qué pasa si una ruta cambia de nombre, si otra rama repite un número de compensación o si un revisor se cae | `test_doc_trigger_paths_exist`, la prueba de números repetidos y el código de salida 2 del analizador |
@@ -82,7 +82,9 @@ documento quedó igual después de cada una.
 | ADV con el alcance de veto en «none» | Falla `test_doc_matrix_and_roles` |
 | Un punto menos en D3 del equipo rojo | Falla `test_every_decision_red_team_in_docs_process_is_complete` |
 | Un alcance de veto sin cláusulas pasa | Falla `test_doc_matrix_and_roles` y su ejemplo |
-| El analizador, de veinte formas: acepta dos bloques, texto después del bloque, una línea que no es campo ni hallazgo, una celda vacía, un veto sin alcance, sin puerta o de quien no veta, una ficha distinta, una corrida rota o ninguna, una opción desconocida o repetida, o una ficha sin nivel; deja que una opinión cierre la puerta; no baja una aprobación con hallazgos; lee solo la primera corrida; sale con 0 sin revisión o desde una carpeta enlazada | Las veinte fallan |
+| La marca `proceso` quitada de una prueba de documentos, o puesta en una de datos; la puerta del registro sin su filtro | Falla `test_only_the_process_documents_are_left_out_of_the_publication` |
+| La fila del recolector borrada de la sección 5 | Falla `test_doc_critical_files_call_the_roles_that_can_stop_them` |
+| El analizador, de veinticuatro formas: acepta dos bloques, un bloque citado delante del propio, una línea que no es campo ni hallazgo, una celda vacía, un veto sin alcance o de quien no veta en esa puerta, una ficha distinta, una corrida rota o ninguna, una opción desconocida o repetida, o una ficha sin nivel; pierde un veto que no nombra su puerta; deja que una opinión cierre la puerta; no baja una aprobación con hallazgos ni avisa de los que no nombran puerta; lee solo la primera corrida; sale con 0 sin revisión o desde una carpeta enlazada; revienta al importarse | Las veinticuatro fallan |
 | El techo de complejidad en 11 | Fallan 5 pruebas |
 
 **Revisión de este cambio.** Pendiente: se registra al terminar las sesiones de ARC, QRE y SEC.

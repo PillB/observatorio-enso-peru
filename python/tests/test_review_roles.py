@@ -262,6 +262,10 @@ def test_doc_matrix_and_roles():
     ("python/enso/registry.py", {"DOM", "DSV"}),
     ("python/enso/fetch.py", {"SEC", "DOM"}),
     ("python/enso/reports.py", {"SEC", "PRL"}),
+    ("python/enso/observatory.py", {"DOM", "ARC"}),
+    ("python/enso/geo_overrides.py", {"ADV", "PRL"}),
+    ("public/assets/js/alertmap.js", {"DOM", "ADV"}),
+    ("collector/instalar.sh", {"SEC", "PRL"}),
     ("public/assets/js/boletin.js", {"PRL", "ADV"}),
     ("public/assets/js/lib/dom.js", {"SEC", "ADV"}),
     ("functions/api/boletin/[[path]].js", {"SEC", "PRL"}),
@@ -271,16 +275,20 @@ def test_doc_matrix_and_roles():
     ("docs/process/REVIEW_ROLES.md", {"SEC", "QRE", "ARC"}),
 ])
 def test_doc_critical_files_call_the_roles_that_can_stop_them(path, needed):
-    """Escrito a mano: borrar una fila de la sección 5 no puede dejar sin revisor a lo que mueve un aviso o un secreto."""
+    """Escrito a mano: borrar la fila de uno de estos archivos en la sección 5 no pasa sin que falle algo."""
     assert (REPO / path).is_file(), path
     assert needed <= roles_for(DOC, path), (path, roles_for(DOC, path))
 
 
-def test_these_tests_run_on_every_pull_request_and_do_not_stop_the_publication():
-    flows = REPO / ".github/workflows"
-    runs = {n: re.findall(r'pytest -q -m "([^"]+)"', (flows / n).read_text(encoding="utf-8")) for n in ("ci.yml", "observatory.yml")}
-    assert "not browser" in runs["ci.yml"], runs
-    assert runs["observatory.yml"] == ["not browser and not proceso"], runs
+def test_only_the_process_documents_are_left_out_of_the_publication():
+    """Corren en cada PR. La lista va a mano: la marca puesta en una prueba de datos la sacaría de la publicación."""
+    marked = {p.name for p in (REPO / "python/tests").glob("**/*.py") if "mark.proceso" in p.read_text(encoding="utf-8")}
+    assert marked == {"test_agent_md.py", "test_review_roles.py", "test_review_verdict.py"}
+    names = ["workflows/ci.yml", "workflows/observatory.yml", "scripts/registry-gate.sh"]
+    ci, publish, registry = [re.findall(r'pytest -q (?:-p no:cacheprovider )?-m "([^"]+)"', (REPO / ".github" / n).read_text(encoding="utf-8"))
+                             for n in names]
+    assert "not browser" in ci, ci
+    assert publish == registry == ["not browser and not proceso"]
 
 
 def test_doc_input_levels_match_the_matrix():

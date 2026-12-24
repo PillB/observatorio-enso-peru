@@ -62,14 +62,14 @@ steps short enough to log, one line each, so the next task can start from them. 
 
 | Step | Round | What you do | The test that proves it |
 |---|---|---|---|
-| R0 Retrospect | 0 | Read `docs/ROUNDS.md`, `docs/TRADEOFFS.md`, section 6 and the open issues; list past failures this task touches | A regression test for each one touched |
+| R0 Retrospect | 0 | Read `docs/ROUNDS.md`, `docs/TRADEOFFS.md`, section 6, the open issues and the open pull requests; list past failures this task touches, and who else is building the same thing | A regression test for each one touched |
 | R1 Plan | 0 | Goal, constraints, definition of done, and the review roles this change triggers (section 10) | An acceptance test, written first and failing |
 | R2 Research | 1 | Authoritative sources, opened; URLs in the doc that records the decision or in `docs/RESEARCH.md` | Fixtures taken from the source, with its URL |
 | R3 Alternatives | 1 | At least two routes and the reason the best expert would reject each; prototype the risky part; keep the one with no nameable rejection | A test that measures the deciding property |
 | R4 Red team | 3 | Before writing the code: how would an attacker, a privacy reviewer, a screen-reader user, a slow phone or a future platform version break it? Five ways per decision | One test per attack or edge case |
 | R5 Implement | 2 | The smallest change that passes; pure logic apart from platform glue | Unit tests on logic, integration or browser tests on glue |
 | R6 Validate | 2, 3 | Every command of section 3 and the gate of section 4; compare with the benchmark of R2 and R3, not with "tests pass" | The named mutation of each new test fails it; numbers in documents match the computed ones |
-| R7 Future-proof | 3 | Simulate drift: a renamed API, a changed format, a new browser, a new attacker, a new model, an official site shipping the same feature | The feature falls to the safe failure state of `docs/process/REVIEW_ROLES.md` section 0, never silently |
+| R7 Future-proof | 3 | Simulate drift: a renamed API, a changed format, a new browser, a new attacker, a new model, an official site shipping the same feature. Find the root cause of whatever it turns up | The feature falls to the safe failure state of `docs/process/REVIEW_ROLES.md` section 0, never silently |
 | R8 Report | 4 | What was done, every trade-off, what is not verified, each review role's verdict or "not reviewed by <role>" | — |
 
 Never skip a step silently: if one does not apply, write why in `docs/ROUNDS.md`. A step that reaches a conclusion about

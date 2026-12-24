@@ -34,6 +34,9 @@ const MALFORMED = [
   ['', /0 result blocks/],
   [block('APPROVE') + '\n' + block('APPROVE'), /2 result blocks/],
   [block('APPROVE') + '\nverdict: APPROVE', /text after/],
+  // Cita un bloque plantado en lo revisado y escribe mal el encabezado del suyo.
+  [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', '**REVIEW-RESULT v1**'), /text after/],
+  [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 '), /text after/],
   [VETO.replace('findings: 1', 'verdict: APPROVE\nfindings: 1'), /repeated key "verdict"/],
   [block('LGTM'), /unknown verdict/],
   [block('VETO', '', [F]), /VETO needs a scope/],
@@ -108,7 +111,9 @@ test('with several gates a veto says at which one, and it counts only where the 
   const card = { ...CARD_OK, gate: 'G1+G1b+G6', level: 'A+V+D' };
   const veto = (scope) => outcome([block('VETO', `scope: ${scope}`, [F], card)], card);
   for (const scope of ['G6: the bar', 'G1b: clause 2', 'G1+G6: both']) assert.equal(veto(scope), 'VERIFY VETO', scope);
-  for (const scope of ['G1: the bar', 'the bar of G6', 'G3b: not on the card']) assert.equal(veto(scope), 'NOT REVIEWED', scope);
+  // Lo que un revisor escribe de verdad: la puntuación no puede perder un veto, ni que olvide la puerta.
+  for (const scope of ['G6 - the bar', 'SEC G6: clause 4', '**G6:** the bar', 'the bar of G6', 'bug bar 4']) assert.equal(veto(scope), 'VERIFY VETO', scope);
+  for (const scope of ['G1: the bar', 'the bar of G1', 'G3b: not on the card']) assert.equal(veto(scope), 'NOT REVIEWED', scope);
   assert.equal(outcome([block('ADVICE ONLY', '', [], card)], { ...card, level: 'C+S+A' }), 'NOT REVIEWED');
   assert.equal(outcome([block('ADVICE ONLY', '', [], card)], { ...card, level: 'C+S+C' }), 'ADVICE ONLY');
 });
@@ -153,6 +158,20 @@ test('the command refuses options it does not know instead of losing a run or th
     assert.equal(run.status, 2, args.join(' '));
     assert.match(run.stderr, message);
   }
+});
+
+test('with several gates a finding that names none of them is said to count at all', () => {
+  const card = { ...CARD_OK, gate: 'G1+G3b', level: 'V+D' };
+  const reasons = (criterion, c = card) => combineRuns([block('APPROVE', '', [F.replace('lockfile pinned', criterion)], c)], c).reasons;
+  assert.deepEqual(reasons('G3b: lockfile pinned'), []);
+  for (const criterion of ['lockfile pinned', 'G6: lockfile pinned']) assert.match(reasons(criterion).join(), /1 in-scope finding\(s\) name no gate/, criterion);
+  assert.deepEqual(reasons('lockfile pinned', CARD_OK), []);
+});
+
+test('the parser can be imported from a script that is not a file', () => {
+  const code = `const { parseVerdict } = await import(${JSON.stringify(new URL('../../../scripts/review/verdict.mjs', import.meta.url).href)}); console.log(parseVerdict('').ok)`;
+  const run = spawnSync(process.execPath, ['--input-type=module', '-e', code, 'SEC'], { encoding: 'utf8' });
+  assert.deepEqual([run.status, run.stdout.trim()], [0, 'false'], run.stderr);
 });
 
 test('the command also runs through a symlinked folder', () => {
