@@ -1,0 +1,226 @@
+"""Las pantallas del tablero: la lógica (con ``node --test``) y lo que solo se ve en un navegador.
+
+Los documentos son los ejemplos sintéticos del contrato, servidos por rutas de mentira; la API real se prueba en
+``test_tablero_integracion.py``.
+"""
+
+from __future__ import annotations
+
+import copy
+import functools
+import http.server
+import json
+import re
+import subprocess
+import sys
+import threading
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+from test_geo_console import _need_node
+
+ROOT = Path(__file__).resolve().parents[2]
+JS = Path(__file__).parent / "js"
+CONTRATO = ROOT / "docs" / "tablero" / "contrato"
+EJEMPLOS = {k: json.loads((CONTRATO / "ejemplos" / f"{k}.json").read_text(encoding="utf-8")) for k in ("externo", "interno", "prospectiva")}
+AHORA = datetime(2027, 1, 4, 12, 10, tzinfo=timezone.utc)
+CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
+
+
+@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs"])
+def test_la_logica_con_node(archivo):
+    r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
+    assert "# fail 0" in r.stdout and "# skipped 0" in r.stdout
+
+
+def test_el_contrato_detecta_sus_danos():
+    r = subprocess.run([sys.executable, str(CONTRATO / "validar.py"), "--prueba"], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
+
+
+# --- En el navegador ----------------------------------------------------------------------------------------------
+
+class _Callado(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture(scope="module")
+def sitio(request):
+    carpeta = request.config.getoption("--site-dir") or str(ROOT / "public")
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Callado, directory=str(Path(carpeta).resolve())))
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{s.server_port}"
+    s.shutdown()
+
+
+class Api:
+    """La API de mentira: qué documentos da y con qué código. Cuenta lo que le piden."""
+
+    def __init__(self, docs: dict, sesion: bool = True):
+        self.docs, self.sesion, self.pedidos = docs, sesion, []
+
+    def atiende(self, route):
+        ruta = route.request.url.split("/api/tablero/")[1]
+        self.pedidos.append(ruta)
+        if not self.sesion:
+            route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
+        elif ruta == "estado":
+            route.fulfill(status=200, headers=CABECERAS, json=self.docs)
+        else:
+            route.fulfill(status=200, headers=CABECERAS, json={"veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"})
+
+
+@pytest.fixture
+def abre(browser, sitio, request):
+    """abre(docs, …) → (página, api). Falla si la página deja un error en la consola o pide algo a un tercero."""
+    contextos, fallas = [], []
+
+    def _abre(docs=None, ruta="", sesion=True, ancho=1366, alto=768, nav=None):
+        ctx = (nav or browser).new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
+        contextos.append(ctx)
+        page, api = ctx.new_page(), Api(copy.deepcopy(EJEMPLOS) if docs is None else docs, sesion)
+        page.on("pageerror", lambda e: fallas.append(str(e)))
+        page.on("request", lambda r: None if r.url.startswith(sitio) else fallas.append(f"pide a un tercero: {r.url}"))
+        page.clock.install(time=AHORA)
+        page.route("**/api/tablero/**", api.atiende)
+        page.goto(f"{sitio}/tablero/{ruta}")
+        page.wait_for_selector(".tb-hoja:not([hidden]) > *" if sesion else "#ingreso:visible")
+        return page, api
+
+    yield _abre
+    for ctx in contextos:
+        ctx.close()
+    assert fallas == []
+
+
+def _solo_demo(cual: str | None) -> dict:
+    return {k: {**d, "demo": k == cual} for k, d in copy.deepcopy(EJEMPLOS).items()}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("cual", ["externo", "interno", "prospectiva", None])
+def test_dice_datos_de_ejemplo_si_lo_es_cualquiera_de_los_tres(abre, cual):
+    page, _ = abre(_solo_demo(cual))
+    assert page.locator(".tb-cab .tb-ejemplo").count() == (1 if cual else 0)
+
+
+def _valores(nodo) -> set[str]:
+    """Los textos propios de un documento, sin los códigos del contrato («equipo_seguridad») que el código sí nombra."""
+    if isinstance(nodo, dict):
+        return set().union(*(_valores(v) for v in nodo.values()), set())
+    if isinstance(nodo, list):
+        return set().union(*(_valores(v) for v in nodo), set())
+    return {nodo} if isinstance(nodo, str) and not re.fullmatch(r"[a-z_]*|.{1,6}", nodo) else set()
+
+
+@pytest.mark.browser
+def test_sin_sesion_solo_el_ingreso_y_ningun_valor(abre, sitio):
+    page, api = abre(sesion=False)
+    page.clock.run_for(180_000)
+    propios = _valores(EJEMPLOS["interno"]["registros"])
+    assert len(propios) > 10
+    servido = page.content() + "".join(p.read_text(encoding="utf-8") for p in (ROOT / "public/assets/js/tablero").glob("*.js"))
+    assert [v for v in propios if v in servido] == []
+    assert set(api.pedidos) == {"me"}
+    assert page.locator("#pantallas").inner_html() == ""
+
+
+@pytest.mark.browser
+def test_al_vencer_la_sesion_el_detalle_abierto_se_cierra_y_se_vacia(abre):
+    page, api = abre()
+    page.click("[data-bloque='continuidad']")
+    assert "DEMO-03" in page.locator("#detalle").inner_text()
+    api.sesion = False
+    page.clock.run_for(61_000)
+    page.wait_for_selector(".tb-avisos p")
+    assert page.locator("#detalle").inner_html() == ""
+    assert "DEMO-" not in page.content()
+    assert "venció" in page.locator(".tb-avisos").inner_text()
+
+
+@pytest.mark.browser
+def test_con_teclado_se_abre_el_detalle_se_lee_la_fuente_y_se_vuelve(abre):
+    page, _ = abre()
+    page.focus("[data-dimension='lluvia']")
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.id") == "detalle-titulo"
+    enlace = page.locator("#detalle a").first
+    assert enlace.get_attribute("href").startswith("https://")
+    assert len(page.context.pages) == 1
+    page.keyboard.press("Escape")
+    assert page.evaluate("document.activeElement.dataset.dimension") == "lluvia"
+    page.clock.run_for(61_000)  # la consulta de cada minuto redibuja y no pierde el sitio
+    assert page.evaluate("document.activeElement.dataset.dimension") == "lluvia"
+
+
+@pytest.mark.browser
+def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
+    docs = copy.deepcopy(EJEMPLOS)
+    for i in docs["externo"]["indicadores"]:
+        if i["dimension"] == "rios":
+            i["nivel"]["rango"] = 0
+    page, _ = abre(docs)
+    estilo = "e => { const c = getComputedStyle(e); return [c.backgroundImage !== 'none', c.borderTopStyle, e.textContent]; }"
+    vistos = {d: page.locator(f"[data-dimension='{d}'] .tb-chip").evaluate(estilo) for d in ("rios", "quebradas", "salud")}
+    assert vistos == {"rios": [False, "solid", "Sin peligro"], "quebradas": [True, "dashed", "Sin dato"], "salud": [True, "dashed", "Atrasado"]}
+
+
+# --- Todo en una vista ----------------------------------------------------------------------------------------------
+
+DEPS = [("20", "Piura"), ("24", "Tumbes"), ("14", "Lambayeque"), ("13", "La Libertad"), ("06", "Cajamarca"), ("02", "Áncash"), ("22", "San Martín"),
+        ("09", "Huancavelica")]
+
+
+DIMENSIONES = ("lluvia", "rios", "quebradas", "transporte", "salud", "impacto", "social", "alimentos", "enfen")
+
+
+def _en_cada_zona(x: dict, **cambios) -> list[dict]:
+    return [{**copy.deepcopy(x), **cambios, "ambito": {"nivel": "departamento", "codigo": c, "nombre": n}} for c, n in DEPS]
+
+
+def _lleno() -> dict:
+    """Un mal día: rojo en ocho departamentos, todas las dimensiones con dato y más zonas de las que caben."""
+    docs = copy.deepcopy(EJEMPLOS)
+    rojo = next(i for i in docs["externo"]["indicadores"] if i["id"] == "aviso-lluvia:20")
+    for dim in DIMENSIONES:
+        docs["externo"]["indicadores"] += _en_cada_zona(rojo, id=f"x-{dim}:0", dimension=dim)
+    for x in [x for x in docs["prospectiva"]["pronosticos"] if x["peligro"] == "lluvia"]:
+        docs["prospectiva"]["pronosticos"] += _en_cada_zona(x)[1:]
+    medida = next(r for r in docs["interno"]["registros"] if r["tipo"] == "medida")
+    docs["interno"]["registros"] += [{**medida, "id": f"medida:m{k}", "titulo": f"{medida['titulo']} y avisar a los clientes ({k})"} for k in range(6)]
+    return docs
+
+
+#: Lo que se sale: de la ventana, de su panel o de una caja que lo recorta.
+DESBORDES = """() => {
+  const malos = [], raiz = document.documentElement;
+  if (raiz.scrollHeight > innerHeight || raiz.scrollWidth > innerWidth) malos.push(['ventana', raiz.scrollWidth, raiz.scrollHeight]);
+  for (const panel of document.querySelectorAll('.tb-hoja:not([hidden]) .tb-panel, .tb-cab')) {
+    const p = panel.getBoundingClientRect();
+    for (const e of panel.querySelectorAll('*:not(.visually-hidden)')) {
+      const r = e.getBoundingClientRect();
+      if (r.width && (r.bottom > p.bottom + 1 || r.right > p.right + 1 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
+        malos.push([panel.className, e.className || e.tagName, e.textContent.slice(0, 40)]);
+    }
+  }
+  return malos.slice(0, 8);
+}"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+def test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado(abre, request, letra, ancho, alto, ruta):
+    page, _ = abre(_lleno(), ruta, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    assert page.evaluate(DESBORDES) == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+def test_en_el_telefono_no_hay_desplazamiento_horizontal(abre, ruta):
+    page, _ = abre(_lleno(), ruta, ancho=390, alto=844)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390

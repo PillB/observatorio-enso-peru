@@ -11,7 +11,7 @@ const une = (...partes) => partes.filter(Boolean).join(' · ');
 
 const filaAfuera = (f, ahora) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">
   ${chip(f.chip, f.palabra)}
-  <span class="tb-fila-txt"><strong>${f.titulo}</strong> <span class="tb-linea">${f.texto}${f.modelo && !f.texto.includes('modelo') ? ' (modelo)' : ''}</span>
+  <span class="tb-fila-txt"><strong>${f.titulo}</strong> <span class="tb-linea">${f.texto}${f.modelo && !f.texto.includes('modelo') ? ' (modelo)' : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}</span>
   ${f.cifra || f.cambio ? html`<span class="tb-linea tb-cifra">${une(f.cifra, f.cambio)}</span>` : ''}</span>
   ${hora(f.hora, ahora)}</button></li>`;
 

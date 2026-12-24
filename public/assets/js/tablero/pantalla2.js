@@ -7,7 +7,7 @@ import { cuando, diaSemana, fechaCorta, hace } from './tiempo.js';
 /** Cuántas zonas y medidas caben sin desplazarse. */
 export const ZONAS_TABLA = 6;
 export const ZONAS_RIESGO = 4;
-export const MEDIDAS = 4;
+export const MEDIDAS = 3;
 
 const num = (v) => (v === null ? 's/d' : v < 0.01 ? '<1 %' : `${Math.round(v * 100)} %`);
 

@@ -41,13 +41,36 @@ const vivo = (i) => i.estado === 'vigente';
 const masNuevo = (l) => l.reduce((a, i) => (i.datosHasta && (!a || i.datosHasta > a) ? i.datosHasta : a), null);
 const daNivel = (i) => i.clase === 'aviso' || i.dimension === 'rios';
 
-/** Los lugares de una lista, por departamento: «Piura» y no también sus ocho provincias. El total nacional no es un
+const esEstacion = (i) => i.ambito.nivel === 'estacion';
+
+/** El nombre de un departamento en ese nivel, con la parte que lo tiene: «Talara (Piura)» o «Piura (3 de 8 provincias)».
+ * El nivel de un departamento es el más alto de sus provincias: decir solo «Piura» mandaría gente al otro extremo. */
+function parte({ ambito }, peores, lista) {
+  const codigo = ambito.codigo.slice(0, 2);
+  const suyas = (l) => l.filter((i) => i.ambito.nivel === 'provincia' && i.ambito.codigo.startsWith(codigo));
+  const enNivel = suyas(peores), todas = suyas(lista);
+  const nombre = lista.find((i) => i.ambito.codigo === codigo)?.ambito.nombre || ambito.nombre;
+  if (enNivel.length === 1 && enNivel[0].ambito.nombre !== nombre) return `${enNivel[0].ambito.nombre} (${nombre})`;
+  if (enNivel.length === 1) return `${nombre}, provincia`;
+  return enNivel.length && enNivel.length < todas.length ? `${nombre} (${enNivel.length} de ${todas.length} provincias)` : nombre;
+}
+
+/** Los lugares de una lista: las estaciones por su nombre o, si no hay, uno por departamento. El total nacional no es un
  * lugar si hay otros más finos. */
 function lugares(peores, lista) {
-  const departamentos = new Map(lista.filter((i) => i.ambito.nivel === 'departamento').map((i) => [i.ambito.codigo, i.ambito.nombre]));
-  const finos = peores.filter((i) => i.ambito.nivel !== 'nacional');
-  const nombre = ({ ambito }) => (['provincia', 'distrito'].includes(ambito.nivel) && departamentos.get(ambito.codigo.slice(0, 2))) || ambito.nombre;
-  return enumera((finos.length ? finos : peores).map(nombre));
+  const estaciones = peores.filter(esEstacion);
+  const finos = estaciones.length ? estaciones : peores.filter((i) => i.ambito.nivel !== 'nacional');
+  const conUbigeo = (i) => /^\d+$/.test(i.ambito.codigo) && !['estacion', 'punto', 'cuenca'].includes(i.ambito.nivel);
+  return enumera((finos.length ? finos : peores).map((i) => (conUbigeo(i) ? parte(i, peores, lista) : i.ambito.nombre)));
+}
+
+/** Lo que no se pudo leer de lo que da nivel. Una estación suelta va en el detalle, salvo que su última lectura fuera
+ * naranja o roja: una crecida es justo lo que deja muda a una estación. */
+function sinLeer(lista) {
+  const faltan = lista.filter((i) => !vivo(i) && daNivel(i) && (!esEstacion(i) || i.rango >= 2));
+  const lugaresQueFaltan = faltan.some((i) => i.ambito.nivel !== 'nacional') ? faltan.filter((i) => i.ambito.nivel !== 'nacional') : faltan;
+  return enumera(lugaresQueFaltan.sort((a, b) => (b.rango ?? 0) - (a.rango ?? 0))
+    .map((i) => (i.rango >= 2 ? `${i.ambito.nombre}, que estaba en ${PALABRA[i.rango].toLowerCase()}` : i.ambito.nombre)));
 }
 
 /** La fila cuando alguna fuente da nivel. Un «sin peligro» con otra fuente de avisos caída no se puede afirmar. */
@@ -59,7 +82,7 @@ function conNivel(lista) {
   if (rango === 0 && caida) return { chip: 'sin_dato', palabra: 'Incompleto', texto: `Falta: ${caida.nombre.toLowerCase()} (${caida.institucion})`, hora: leidos[0].datosHasta };
   const peores = leidos.filter((i) => i.rango === rango);
   const texto = rango === 0 ? 'Ninguna zona con aviso' : lugares(peores, lista);
-  return { chip: `r${rango}`, palabra: PALABRA[rango], texto, hora: masNuevo(peores), peores, modelo: peores.every((i) => i.clase === 'modelo') };
+  return { chip: `r${rango}`, palabra: PALABRA[rango], texto, hora: masNuevo(peores), peores, falta: sinLeer(lista), modelo: peores.every((i) => i.clase === 'modelo') };
 }
 
 const nacionalPrimero = (a, b) => (b.ambito.nivel === 'nacional') - (a.ambito.nivel === 'nacional') || (b.valor ?? 0) - (a.valor ?? 0);
@@ -131,12 +154,10 @@ function agencias(interno, ahora) {
   const cerradas = son('cerrada', 'no_aperturo'), sinDato = estados.filter((c) => !c).length;
   const partes = [cerradas.length && `${n(cerradas.length, 'cerrada', 'cerradas')} por ${enumera(cerradas.flatMap((c) => c.causas.map((x) => CAUSA[x])))}`,
     son('restringida').length && `${n(son('restringida').length, 'con restricciones', 'con restricciones')}`, sinDato && `${fmtNumber(sinDato)} sin dato`];
-  const conocidas = estados.filter(Boolean);
-  const clientes = suma(conocidas, (c) => c.clientesImpactados || 0), cajeros = suma(conocidas, (c) => c.cajerosSinServicio || 0);
   return {
     id: 'continuidad', titulo: 'Agencias que atienden', grande: `${fmtNumber(son('abierta', 'restringida').length)} de ${fmtNumber(estados.length)}`,
     texto: partes.filter(Boolean).join('; ') || 'Ninguna cerrada',
-    extra: `${n(clientes, 'cliente impactado', 'clientes impactados')} al día; ${n(cajeros, 'cajero', 'cajeros')} sin servicio`,
+    extra: `Clientes impactados: ${conteo(estados, 'clientesImpactados')}; cajeros caídos: ${conteo(estados, 'cajerosSinServicio')}`,
   };
 }
 
@@ -150,6 +171,13 @@ function infraestructura(interno) {
     id: 'infraestructura', titulo: 'Infraestructura', grande: n(mal.length, 'sede', 'sedes'), texto: 'con daño moderado o severo',
     extra: [plazo, sinFecha && `${fmtNumber(sinFecha)} sin fecha`, sinEvaluar && `${fmtNumber(sinEvaluar)} sin evaluar`].filter(Boolean).join('; '),
   };
+}
+
+/** «12», «al menos 12» si alguien no lo dijo, o «sin dato». Un hueco no es un cero. */
+function conteo(registros, campo) {
+  const dichos = registros.filter((r) => r && r[campo] !== null);
+  if (!dichos.length) return 'sin dato';
+  return `${dichos.length < registros.length ? 'al menos ' : ''}${fmtNumber(suma(dichos, (r) => r[campo]))}`;
 }
 
 /** Suma de un conteo de personas. Un grupo de 1 a 4 llega suprimido: se lee «menos de 5», nunca cero ni vacío. */
@@ -220,7 +248,8 @@ export function titular(filas, contraste) {
   const niveles = filas.filter((f) => TITULAR.includes(f.id) && /^r[1-3]$/.test(f.chip)).sort((a, b) => b.chip.localeCompare(a.chip));
   const [peor] = niveles;
   const incompleto = filas.some((f) => TITULAR.slice(0, 3).includes(f.id) && !/^r/.test(f.chip));
-  const donde = peor ? `${PALABRA[Number(peor.chip[1])]} en ${peor.texto} por ${peor.titulo.toLowerCase()}`
+  const corto = peor?.texto.replace(/ \(\d+ de \d+ provincias\)/g, '');
+  const donde = peor ? `${PALABRA[Number(peor.chip[1])]} en ${corto === peor.texto ? '' : 'partes de '}${corto} por ${peor.titulo.toLowerCase()}`
     : incompleto ? 'Faltan datos para decir dónde está peor' : 'Ninguna zona con aviso';
   if (contraste.sinInterno) return donde;
   const k = contraste.noCuadran;

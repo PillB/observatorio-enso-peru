@@ -5,6 +5,8 @@
 // con su hora.
 
 export const CADA = 60e3;
+/** Lo que dura una sesión. Sin respuesta del servidor por más tiempo, nadie puede decir que siga abierta. */
+export const SESION = 12 * 3600e3;
 const ESQUEMAS = { externo: 'tablero-externo/1', interno: 'tablero-interno/1', prospectiva: 'tablero-prospectiva/1' };
 export const vacio = () => ({ externo: null, interno: null, prospectiva: null });
 
@@ -22,18 +24,26 @@ export function aceptar(antes, llego) {
 
 /**
  * Un consultor con todo lo del navegador inyectado, para probarlo con reloj simulado.
- *   pide(etag) → Response; visible() → bool; avisa(estado) recibe {docs, raros, fallo, sesion, desfase, ultima}
+ *   pide(etag) → Response; visible() → bool; expira() → hora en que vence la sesión, o null
+ *   avisa(estado) recibe {docs, raros, fallo, sesion, porque, desfase, ultima}; ``porque``: «vencida» o «permiso»
  * ``desfase``: cuánto se adelanta el reloj del servidor al del equipo; el televisor de una sala puede tener mal la hora.
  */
-export function consultor({ pide, visible, avisa, ahora = Date.now, cada = CADA, reloj = globalThis }) {
-  let e = { docs: vacio(), raros: [], fallo: null, sesion: false, desfase: 0, ultima: null };
-  let etag = null, turno = null, enCurso = false, ultimoPedido = -Infinity;
+export function consultor({ pide, visible, avisa, expira = () => null, ahora = Date.now, cada = CADA, reloj = globalThis }) {
+  let e = { docs: vacio(), raros: [], fallo: null, sesion: false, porque: null, desfase: 0, ultima: null };
+  let etag = null, turno = null, enCurso = false, activo = false, ultimoPedido = -Infinity;
 
   const cambia = (x) => { e = { ...e, ...x }; avisa(e); };
 
-  function sinSesion() {
+  function sinSesion(porque) {
+    activo = false; // sin sesión no se pregunta más: vuelve a empezar quien ingresa
     etag = null;
-    cambia({ docs: { ...e.docs, interno: null }, sesion: false, fallo: null });
+    cambia({ docs: { ...e.docs, interno: null }, sesion: false, porque, fallo: null });
+  }
+
+  /** Lo interno se oculta a su hora aunque no haya red o el servidor falle: un televisor puede quedar así toda la noche. */
+  function caduca() {
+    const vencio = ahora() + e.desfase >= (expira() ?? Infinity) || ahora() - (e.ultima ?? Infinity) >= SESION;
+    if (e.docs.interno && vencio) sinSesion('vencida');
   }
 
   async function conDatos(r) {
@@ -45,7 +55,8 @@ export function consultor({ pide, visible, avisa, ahora = Date.now, cada = CADA,
   async function atiende(r) {
     const hora = Date.parse(r.headers.get('Date') || '');
     if (Number.isFinite(hora)) e.desfase = Math.abs(hora - ahora()) > 5000 ? hora - ahora() : 0;
-    if (r.status === 401) return sinSesion();
+    if (r.status === 401) return sinSesion('vencida');
+    if (r.status === 403) return sinSesion('permiso');
     if (r.status === 304) return cambia({ fallo: null, sesion: true, ultima: ahora() });
     if (!r.ok) return cambia({ fallo: `El servidor respondió ${r.status}` });
     return conDatos(r);
@@ -53,7 +64,7 @@ export function consultor({ pide, visible, avisa, ahora = Date.now, cada = CADA,
 
   async function consulta() {
     if (enCurso) return;
-    enCurso = true;
+    enCurso = activo = true;
     ultimoPedido = ahora();
     try {
       await atiende(await pide(etag));
@@ -61,17 +72,18 @@ export function consultor({ pide, visible, avisa, ahora = Date.now, cada = CADA,
       cambia({ fallo: 'Sin conexión con el servidor' });
     } finally {
       enCurso = false;
+      caduca();
     }
   }
 
-  const toca = () => visible() && ahora() - ultimoPedido >= cada - 50;
+  const toca = () => activo && visible() && ahora() - ultimoPedido >= cada - 50;
   return {
     consulta,
     /** Al volver a mirar la pestaña: una consulta, si ya pasó su minuto. */
     vuelve: () => (toca() ? consulta() : undefined),
-    empieza() { turno ??= reloj.setInterval(() => { if (toca()) consulta(); }, cada); },
+    empieza() { turno ??= reloj.setInterval(() => { caduca(); if (toca()) consulta(); }, cada); },
     para() { reloj.clearInterval(turno); turno = null; },
-    olvida() { etag = null; e = { ...e, docs: vacio(), sesion: false, ultima: null }; },
+    olvida() { activo = false; etag = null; e = { ...e, docs: vacio(), sesion: false, porque: null, ultima: null }; },
     estado: () => e,
   };
 }

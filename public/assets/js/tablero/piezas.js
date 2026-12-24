@@ -12,6 +12,12 @@ export const hora = (iso, ahora) => (iso ? html`<time class="tb-hora" datetime="
 
 export const enlace = (url, texto) => (url ? html`<a href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer">${texto}<span class="visually-hidden"> (se abre en otra pestaña)</span></a>` : '');
 
+/** Cierra la ventana y la vacía: lo que mostró no queda en la página. */
+export function cierraDetalle(dialogo) {
+  if (dialogo.open) dialogo.close();
+  dialogo.replaceChildren();
+}
+
 /** Una ventana de detalle: título, contenido y cerrar. Devuelve el foco a donde estaba (``dialog`` modal del navegador). */
 export function abrirDetalle(dialogo, titulo, cuerpo) {
   dialogo.innerHTML = html`

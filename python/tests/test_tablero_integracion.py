@@ -26,6 +26,8 @@ from test_geo_console import _need_node
 
 from tools import geo_users
 
+pytestmark = pytest.mark.browser
+
 ROOT = Path(__file__).resolve().parents[2]
 JS = Path(__file__).parent / "js"
 CORTE = "2026-12-24T15:00:00Z"

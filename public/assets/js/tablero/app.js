@@ -7,7 +7,7 @@ import { adentro, afuera, fuentesAlDia, titular, vencidos } from './modelo1.js';
 import { calibrados, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
 import { CABEN, detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
-import { abrirDetalle } from './piezas.js';
+import { abrirDetalle, cierraDetalle } from './piezas.js';
 import { sala } from './sala.js';
 import { cuando, hace, horasDesde } from './tiempo.js';
 
@@ -23,6 +23,7 @@ const pideJson = (ruta, cuerpo) => fetch(API + ruta, { method: 'POST', headers: 
 const c = consultor({
   pide: (etag) => fetch(`${API}estado`, { headers: etag ? { 'If-None-Match': etag } : {}, credentials: 'same-origin', cache: 'no-store' }),
   visible: () => !document.hidden,
+  expira: () => expira,
   avisa: dibuja,
 });
 const ahora = () => Date.now() + c.estado().desfase;
@@ -48,12 +49,15 @@ function nombreZona(docs, codigo) {
   return lugares.find((a) => a.codigo === codigo)?.nombre || `el departamento ${codigo}`;
 }
 
+const SIN_SESION = { vencida: 'La sesión venció: se ocultó lo interno.', permiso: 'Su cuenta ya no ve el tablero: se ocultó lo interno.' };
+const SIN_PERMISO = 'Su cuenta carga datos, pero no ve el tablero. Para cargar, abra /admin/tablero.html.';
+
 /** Lo que falla ahora mismo y qué sigue valiendo. Nunca reemplaza la pantalla: va encima. */
 function avisos(e, v) {
   const lista = [];
   const ult = e.ultima ? ` Lo que ve es de las ${cuando(new Date(e.ultima + e.desfase).toISOString(), v.t)}.` : '';
   if (e.fallo) lista.push(`${e.fallo}.${ult} Se vuelve a intentar cada minuto.`);
-  if (!e.sesion) lista.push('La sesión venció: se ocultó lo interno. Lo de afuera sigue a la vista con su hora.');
+  if (!e.sesion) lista.push(`${SIN_SESION[e.porque] || SIN_SESION.vencida} Lo de afuera sigue a la vista con su hora.`);
   const NOMBRE = { externo: 'los indicadores externos', interno: 'los datos internos', prospectiva: 'la proyección' };
   for (const r of e.raros) lista.push(`Llegó una versión nueva de ${NOMBRE[r]} que esta página no sabe leer: queda la anterior. Recargue la página.`);
   const x = v.docs.externo, p = v.docs.prospectiva;
@@ -91,6 +95,8 @@ function dibuja(e) {
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   $('#ingreso').hidden = !nadie;
   $('#pantallas').hidden = nadie;
+  if (!e.sesion) cierraDetalle($('#detalle')); // el detalle también es interno
+  if (nadie && e.fallo) $('#ingreso-error').textContent = `${e.fallo}. Se vuelve a intentar cada minuto.`;
   if (nadie) { $('#pantallas').replaceChildren(); vista = null; return; }
   vista = calcula(e);
   const marca = marcaDe(document.activeElement);
@@ -128,6 +134,7 @@ function detalleDeZona(codigo) {
 async function salir() {
   if (c.estado().sesion) await pideJson('logout', {}).catch(() => {});
   c.olvida();
+  expira = null;
   $('#ingreso-motivo').textContent = 'Acceso solo para personas autorizadas.';
   dibuja(c.estado());
   $('#usuario').focus();
@@ -148,13 +155,20 @@ const ACCIONES = {
   pausa: () => modo.pausa(),
   imprimir: () => window.print(),
   salir,
-  cerrar: () => $('#detalle').close(),
+  cerrar: () => cierraDetalle($('#detalle')),
 };
 
 function alTocar(ev) {
   const el = ev.target.closest('button');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
   if (ACCIONES[accion]) ACCIONES[accion](valor);
+}
+
+/** Con la cuenta ya reconocida: a los datos, o por qué no los ve. */
+async function entra(cuenta) {
+  if (cuenta.veTablero === false) { $('#ingreso-error').textContent = SIN_PERMISO; return; }
+  expira = Date.parse(cuenta.expiresAt || '') || null;
+  await c.consulta();
 }
 
 async function ingresar(ev) {
@@ -165,9 +179,8 @@ async function ingresar(ev) {
     const r = await pideJson('login', { username: $('#usuario').value.trim(), password: $('#clave').value });
     const cuerpo = await r.json().catch(() => ({}));
     if (!r.ok) { error.textContent = cuerpo.error || `No se pudo ingresar (${r.status}).`; return; }
-    expira = Date.parse(cuerpo.expiresAt || '') || null;
     $('#clave').value = '';
-    await c.consulta();
+    await entra(cuerpo);
   } catch {
     error.textContent = 'Sin conexión con el servidor. Vuelva a intentar.';
   }
@@ -184,6 +197,7 @@ function usaTema() {
 
 function escucha() {
   document.addEventListener('click', alTocar);
+  $('#detalle').addEventListener('close', () => $('#detalle').replaceChildren());
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
   window.addEventListener('hashchange', () => { if (vista) { dibuja(c.estado()); window.scrollTo(0, 0); } });
@@ -195,8 +209,7 @@ async function retoma() {
     const r = await fetch(`${API}me`, { credentials: 'same-origin', cache: 'no-store' });
     if (r.status === 401) return;
     if (!r.ok) throw new Error(String(r.status));
-    expira = Date.parse((await r.json()).expiresAt || '') || null;
-    await c.consulta();
+    await entra(await r.json());
   } catch {
     $('#ingreso-error').textContent = 'El servidor del tablero no responde. Vuelva a intentar en unos minutos.';
   }

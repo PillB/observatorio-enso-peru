@@ -1,0 +1,298 @@
+// Lo que dicen las dos pantallas y la consulta de cada minuto, sin navegador: node --test python/tests/js/tablero-pantallas.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
+const { aceptar, consultor, vacio } = await import(new URL('consulta.js', JS));
+const { adentro, afuera, fuentesAlDia, personas, titular } = await import(new URL('modelo1.js', JS));
+const { corridaDe, lluvia, medidas, proximo, semana, senales, zonas } = await import(new URL('modelo2.js', JS));
+const { sala } = await import(new URL('sala.js', JS));
+const { pantalla1 } = await import(new URL('pantalla1.js', JS));
+
+const ejemplo = (n) => JSON.parse(readFileSync(new URL(`../../../docs/tablero/contrato/ejemplos/${n}.json`, import.meta.url), 'utf8'));
+const DOCS = { externo: ejemplo('externo'), interno: ejemplo('interno'), prospectiva: ejemplo('prospectiva') };
+const copia = () => structuredClone(DOCS);
+const AHORA = Date.parse('2027-01-04T12:10:00Z');
+const MIN = 60e3, H = 3600e3;
+
+// --- Consulta: 3.0.3 y 3.7.3 ---------------------------------------------------------------------------------------
+
+/** Un consultor con reloj y servidor de mentira. ``avanza`` mueve el reloj minuto a minuto y dispara el turno. */
+function armado({ expira } = {}) {
+  const s = { t: AHORA, visible: true, pedidos: [], turno: null, responde: () => bien() };
+  const reloj = { setInterval: (f) => { s.turno = f; return 1; }, clearInterval: () => { s.turno = null; } };
+  const c = consultor({
+    pide: async (etag) => { s.pedidos.push(etag); return s.responde(etag); },
+    visible: () => s.visible, avisa: () => {}, expira, ahora: () => s.t, reloj,
+  });
+  const avanza = async (min) => { for (let i = 0; i < min; i++) { s.t += MIN; s.turno?.(); await new Promise(setImmediate); } };
+  return { s, c, avanza };
+}
+const bien = (docs = DOCS) => new Response(JSON.stringify(docs), { headers: { ETag: '"a"' } });
+const falla = (status) => new Response('{}', { status });
+
+test('oculta 10 minutos no pide nada; al volver, una sola vez', async () => {
+  const { s, c, avanza } = armado();
+  await c.consulta();
+  c.empieza();
+  await avanza(3);
+  assert.equal(s.pedidos.length, 4);
+  s.visible = false;
+  await avanza(10);
+  assert.equal(s.pedidos.length, 4);
+  s.visible = true;
+  await Promise.all([c.vuelve(), c.vuelve()]);
+  assert.equal(s.pedidos.length, 5);
+});
+
+test('sin sesión no pregunta cada minuto, y sin red en el primer intento vuelve a probar', async () => {
+  const { s, c, avanza } = armado();
+  c.empieza();
+  await avanza(3);
+  assert.equal(s.pedidos.length, 0);
+  s.responde = () => { throw new Error('red'); };
+  await c.consulta();
+  await avanza(1);
+  assert.equal(s.pedidos.length, 2);
+  s.responde = () => falla(401);
+  await avanza(5);
+  assert.equal(s.pedidos.length, 3);
+});
+
+test('manda el ETag y un 304 conserva los documentos', async () => {
+  const { s, c } = armado();
+  await c.consulta();
+  s.responde = () => new Response(null, { status: 304 });
+  s.t += MIN;
+  await c.consulta();
+  assert.deepEqual(s.pedidos, [null, '"a"']);
+  assert.equal(c.estado().docs.interno.schema, 'tablero-interno/1');
+  assert.equal(c.estado().ultima, AHORA + MIN);
+});
+
+for (const [nombre, responde, dice] of [['500', () => falla(500), /500/], ['sin red', () => { throw new Error('red'); }, /conexión/]]) {
+  test(`${nombre}: lo dice y conserva los tres documentos con su hora`, async () => {
+    const { s, c } = armado();
+    await c.consulta();
+    s.responde = responde;
+    s.t += MIN;
+    await c.consulta();
+    const e = c.estado();
+    assert.match(e.fallo, dice);
+    assert.deepEqual([e.docs, e.ultima, e.sesion], [DOCS, AHORA, true]);
+  });
+}
+
+for (const [status, porque] of [[401, 'vencida'], [403, 'permiso']]) {
+  test(`${status}: lo interno sale de la memoria y lo público queda`, async () => {
+    const { s, c } = armado();
+    await c.consulta();
+    s.responde = () => falla(status);
+    await c.consulta();
+    const { docs, sesion, porque: dicho } = c.estado();
+    assert.deepEqual([docs.interno, sesion, dicho], [null, false, porque]);
+    assert.ok(docs.externo && docs.prospectiva);
+  });
+}
+
+test('sin red, lo interno se oculta a la hora en que vence la sesión, no antes', async () => {
+  const { s, c, avanza } = armado({ expira: () => AHORA + 30 * MIN });
+  await c.consulta();
+  c.empieza();
+  s.responde = () => { throw new Error('red'); };
+  await avanza(29);
+  assert.ok(c.estado().docs.interno);
+  await avanza(1);
+  assert.equal(c.estado().docs.interno, null);
+});
+
+test('una pestaña oculta también suelta lo interno al vencer', async () => {
+  const { s, c, avanza } = armado({ expira: () => AHORA + 5 * MIN });
+  await c.consulta();
+  c.empieza();
+  s.visible = false;
+  await avanza(5);
+  assert.equal(c.estado().docs.interno, null);
+});
+
+test('un documento de versión 2 no reemplaza al anterior y se avisa cuál', () => {
+  const nuevo = { ...copia(), externo: { schema: 'tablero-externo/2' }, prospectiva: null };
+  const { docs, raros } = aceptar(DOCS, nuevo);
+  assert.deepEqual(raros, ['externo']);
+  assert.equal(docs.externo, DOCS.externo);
+  assert.equal(docs.prospectiva, DOCS.prospectiva);
+  assert.deepEqual(aceptar(vacio(), nuevo).docs.externo, null);
+});
+
+// --- Pantalla 1: 3.5 -----------------------------------------------------------------------------------------------
+
+const fila = (docs, id, t = AHORA) => afuera(docs, t).find((f) => f.id === id);
+const PLANTILLA = DOCS.externo.indicadores.find((i) => i.id === 'aviso-lluvia:20');
+/** Un aviso de lluvia sintético: [código, nombre, nivel, rango, estado]. */
+function aviso([codigo, nombre, nivel, rango, estado = 'vigente']) {
+  return { ...structuredClone(PLANTILLA), id: `aviso-lluvia:${codigo}`, ambito: { nivel, codigo, nombre }, estado, nivel: rango === null ? null : { ...PLANTILLA.nivel, rango } };
+}
+const conAvisos = (...lista) => { const d = copia(); d.externo.indicadores = lista.map(aviso); return d; };
+
+const TALARA = ['2007', 'Talara', 'provincia', 3], PIURA = ['20', 'Piura', 'departamento', 1], TUMBES = ['24', 'Tumbes', 'departamento', 1];
+const LUGARES = [
+  ['solo una provincia', [PIURA, TALARA], 'Rojo', 'Talara (Piura)'],
+  ['el departamento sale rojo por una provincia', [['20', 'Piura', 'departamento', 3], TALARA, ['2001', 'Piura', 'provincia', 1]], 'Rojo', 'Talara (Piura)'],
+  ['dos de tres provincias', [['20', 'Piura', 'departamento', 3], TALARA, ['2001', 'Piura', 'provincia', 3], ['2002', 'Ayabaca', 'provincia', 1]], 'Rojo', 'Piura (2 de 3 provincias)'],
+  ['todas', [['20', 'Piura', 'departamento', 3], TALARA, ['2001', 'Piura', 'provincia', 3]], 'Rojo', 'Piura'],
+  ['nadie en aviso', [['20', 'Piura', 'departamento', 0]], 'Sin peligro', 'Ninguna zona con aviso'],
+];
+for (const [caso, lista, palabra, texto] of LUGARES) {
+  test(`dónde: ${caso}`, () => {
+    const f = fila(conAvisos(...lista), 'lluvia');
+    assert.deepEqual([f.palabra, f.texto], [palabra, texto]);
+  });
+}
+
+test('un aviso que no se pudo leer se nombra aunque otra zona tenga nivel', () => {
+  const f = fila(conAvisos(TUMBES, ['20', 'Piura', 'departamento', null, 'sin_dato']), 'lluvia');
+  assert.deepEqual([f.texto, f.falta], ['Tumbes', 'Piura']);
+});
+
+test('todo en verde con un aviso sin leer no es «sin peligro»', () => {
+  const f = fila(conAvisos(['24', 'Tumbes', 'departamento', 0], ['20', 'Piura', 'departamento', null, 'sin_dato']), 'lluvia');
+  assert.deepEqual([f.chip, f.palabra], ['sin_dato', 'Incompleto']);
+});
+
+test('una estación de río que calla en rojo no desaparece', () => {
+  const d = copia(), rio = d.externo.indicadores.find((i) => i.dimension === 'rios');
+  const muda = { ...structuredClone(rio), id: 'rio-estacion:X', ambito: { nivel: 'estacion', codigo: 'X', nombre: 'Puente demo' }, nivel: { ...rio.nivel, rango: 3 }, estado: 'atrasado' };
+  d.externo.indicadores.push(muda);
+  assert.equal(fila(d, 'rios').falta, 'Puente demo, que estaba en rojo');
+});
+
+test('el nivel registrado a mano en un lugar no toma el número de otro', () => {
+  const d = copia();
+  d.externo.indicadores = [{ ...structuredClone(PLANTILLA), id: 'embalse:X', dimension: 'agua', unidad: '%', valor: 72.5, nivel: null, ambito: { nivel: 'punto', codigo: 'X', nombre: 'Embalse demo (Arequipa)' } }];
+  const f = fila(d, 'agua');
+  assert.deepEqual([f.palabra, f.cifra], ['Naranja', '']);
+});
+
+test('con la fuente del nivel atrasada, un conteo de otra no la tapa', () => {
+  const d = conAvisos(['20', 'Piura', 'departamento', 3, 'atrasado']);
+  d.externo.indicadores.push({ ...structuredClone(PLANTILLA), id: 'umbral-lluvia:PE', fuente: 'senamhi-umbrales', unidad: 'estaciones', valor: 2, nivel: null, ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' } });
+  assert.equal(fila(d, 'lluvia').chip, 'atrasado');
+});
+
+test('un robot detenido: a las 48 horas ninguna fila conserva color de una fuente automática', () => {
+  const d = { ...copia(), interno: null };
+  assert.ok(afuera(d, AHORA).some((f) => /^r\d/.test(f.chip)));
+  assert.deepEqual(afuera(d, AHORA + 48 * H).filter((f) => /^r\d/.test(f.chip)).map((f) => f.id), []);
+  assert.equal(fuentesAlDia(d.externo, AHORA + 48 * H).bien, 0);
+});
+
+test('clientes y cajeros: un hueco nunca es cero', () => {
+  const con = (valores) => {
+    const d = copia();
+    const l = d.interno.registros.filter((r) => r.tipo === 'continuidad');
+    l.forEach((r, k) => { r.corte = '2027-01-04T12:00:00Z'; r.clientesImpactados = valores[k] ?? null; });
+    return adentro(d.interno, AHORA)[0].extra;
+  };
+  assert.match(con([]), /impactados: sin dato/);
+  assert.match(con([600, null]), /impactados: al menos 600/);
+});
+
+test('salud: suprimido se lee «menos de 5» y desconocido, «sin dato»', () => {
+  const r = (enfermos, suprimido) => ({ enfermos, suprimido });
+  assert.equal(personas([r(null, true)], 'enfermos'), 'menos de 5');
+  assert.equal(personas([r(12, false), r(null, true)], 'enfermos'), 'más de 12');
+  assert.equal(personas([r(null, false)], 'enfermos'), 'sin dato');
+  assert.equal(personas([r(12, false), r(null, false)], 'enfermos'), 'al menos 12');
+  assert.equal(personas([r(0, false)], 'enfermos'), '0');
+});
+
+const frase = (d) => titular(afuera(d, AHORA), { noCuadran: 0 });
+test('el titular dice qué parte está en rojo y no afirma calma sin datos', () => {
+  assert.equal(frase({ ...conAvisos(PIURA, TALARA), interno: null }), 'Rojo en Talara (Piura) por lluvia; nada se contradice');
+  assert.match(frase({ externo: null, interno: null, prospectiva: null }), /^Faltan datos para decir/);
+});
+
+test('las notas y nombres con código adentro salen escapados', () => {
+  const X = '<img src=x onerror=alert(1)>', d = copia();
+  for (const s of d.interno.registros) if (s.tipo === 'sede') s.nombre = X;
+  for (const i of d.externo.indicadores) i.ambito.nombre = X;
+  const linea = { resultado: 'no_cuadra', titulo: X, accion: X, incluye: [1], evidencias: [{ lado: 'Adentro', texto: X, fuente: X, hora: null }] };
+  const html = pantalla1({ filas: afuera(d, AHORA), bloques: adentro(d.interno, AHORA), contraste: { lineas: [linea], cuadran: 0, faltan: 0 }, proximo: null, demo: {} }, AHORA).toString();
+  assert.ok(html.includes('&lt;img') && !html.includes('<img'));
+});
+
+// --- Pantalla 2: 3.6 -----------------------------------------------------------------------------------------------
+
+const BASE = DOCS.prospectiva.pronosticos.find((x) => x.peligro === 'lluvia');
+const pron = (dia, fuerte, extrema, codigo = '20', nombre = 'Piura') => ({
+  ...structuredClone(BASE), dia, ambito: { nivel: 'departamento', codigo, nombre },
+  probabilidades: [['lluvia24h>20mm', fuerte], ['lluvia24h>50mm', extrema]].map(([evento, p]) => ({ evento, p, pVecindad: null })),
+});
+const conPron = (...l) => ({ ...copia(), prospectiva: { ...copia().prospectiva, pronosticos: l } });
+
+test('días 8 a 14: un pico el día 11 se dice como semana, nunca como fecha', () => {
+  const [z] = lluvia(conPron(pron('2027-01-05', 0.1, 0), pron('2027-01-14', 0.1, 0), pron('2027-01-15', 0.7, 0.3)), AHORA);
+  assert.deepEqual(z.semana, { palabra: 'Probable', rango: 'entre 10 y 70 % cada día' });
+  assert.doesNotMatch(JSON.stringify(z.semana), /15|vie/);
+  assert.equal(z.max, 0.1);
+});
+
+test('la semana sin ningún pronóstico no es «poco probable»', () => assert.equal(semana([]), null));
+
+test('un pronóstico de hace dos días no corre los días: ayer ya no se muestra', () => {
+  const d = conPron(pron('2027-01-03', 0.9, 0.9), pron('2027-01-05', 0.3, 0.1));
+  const [z] = lluvia(d, AHORA);
+  assert.deepEqual(z.dias.map((c) => c && c.fuerte), [null, 0.3, null, null, null, null, null, null]);
+});
+
+test('27 % de pasar de 50 mm se marca con el corte provisional de 0,2 y 19 % no', () => {
+  const [z] = lluvia(conPron(pron('2027-01-05', 0.74, 0.27), pron('2027-01-06', 0.74, 0.19)), AHORA);
+  assert.deepEqual(z.dias.slice(1, 3).map((c) => c.actua), [true, false]);
+});
+
+test('zonas: manda la probabilidad y, a igual banda, donde falta más capacidad', () => {
+  const d = conPron(pron('2027-01-05', 0.7, 0, '14', 'Lambayeque'), pron('2027-01-05', 0.25, 0, '24', 'Tumbes'), pron('2027-01-05', 0.21, 0, '20', 'Piura'));
+  d.interno.registros.find((r) => r.tipo === 'continuidad' && r.sede === 'DEMO-01').corte = '2027-01-04T12:00:00Z';
+  const orden = zonas(d, AHORA).map((z) => [z.nombre, z.perdida]);
+  assert.equal(orden[0][0], 'Lambayeque');
+  assert.ok(orden.findIndex(([n]) => n === 'Piura') < orden.findIndex(([n]) => n === 'Tumbes'), JSON.stringify(orden));
+});
+
+test('una medida vence al terminar su día en Lima', () => {
+  const m = DOCS.interno.registros.find((r) => r.tipo === 'medida');
+  const con = (t) => medidas({ registros: [{ ...m, vence: '2027-01-04', estado: 'pendiente' }] }, Date.parse(t))[0].vencida;
+  assert.deepEqual([con('2027-01-05T04:59:59Z'), con('2027-01-05T05:00:00Z')], [false, true]);
+});
+
+test('las señales sin modelo no llevan ningún porcentaje', () => {
+  const d = copia();
+  d.externo.indicadores.push({ ...structuredClone(PLANTILLA), id: 'embalse:X', dimension: 'agua', nombre: 'Llenado del embalse', unidad: '%', valor: 12.2 });
+  assert.doesNotMatch(JSON.stringify(senales(d, AHORA)), /%/);
+});
+
+test('una corrida de hace dos días se dice vieja', () => {
+  const de = (t) => corridaDe(DOCS.prospectiva, 'ecmwf-ens', t).vieja;
+  assert.deepEqual([de(AHORA), de(AHORA + 48 * H)], [false, true]);
+});
+
+test('sin proyección vigente no se inventa un próximo', () => {
+  assert.equal(proximo({ externo: null, interno: null, prospectiva: null }, AHORA), null);
+  assert.equal(proximo(DOCS, AHORA + 30 * 24 * H), null);
+});
+
+// --- Modo sala: 3.7.1 ----------------------------------------------------------------------------------------------
+
+test('doce horas en la sala: avisa desde 15 minutos antes, y la pausa detiene el cambio', () => {
+  const doc = { querySelector: () => null, documentElement: { classList: { toggle() {} } } }, loc = { hash: '#/' };
+  let gira = null;
+  const s = sala({ redibuja() {}, expira: () => AHORA + 12 * H, pantalla: () => (loc.hash === '#/viene' ? 2 : 1), loc, doc, reloj: { setInterval: (f) => { gira = f; }, clearInterval() {} } });
+  s.cambia();
+  gira();
+  assert.equal(loc.hash, '#/viene');
+  s.pausa();
+  gira();
+  assert.equal(loc.hash, '#/viene');
+  const minutos = Array.from({ length: 12 * 60 }, (_, m) => m).filter((m) => s.avisos(AHORA + m * MIN).length);
+  assert.deepEqual([minutos[0], minutos.length], [12 * 60 - 15, 15]);
+});
