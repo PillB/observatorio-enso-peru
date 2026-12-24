@@ -1,0 +1,115 @@
+# Revisión automática con Claude de los PR de los colaboradores de la lista de abajo (docs/revision-ia.md).
+#
+# Corre con pull_request_target para que funcione igual con un PR desde una rama o desde un fork y para que el flujo y
+# el secreto salgan siempre de `main`: quien abre el PR no puede cambiarlos. La regla que lo hace seguro es una sola:
+# NADA del PR se ejecuta ni se descarga como archivo. Solo se lee su diff, como texto.
+#
+#   * «revisar» tiene el secreto de Claude y un token de GitHub que solo lee. Claude no tiene consola ni red.
+#   * «publicar» puede comentar en el PR, pero no tiene el secreto ni corre un modelo.
+#
+# No agregues aquí un checkout del PR, una instalación de sus dependencias, una caché ni un paso que corra su código.
+name: revision-ia
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Número del PR a revisar (de cualquier autor)
+        required: true
+        type: number
+      publicar:
+        description: Comentar en el PR (sin marcar, el resultado queda solo en el resumen de la corrida)
+        type: boolean
+        default: false
+
+permissions: {}
+
+# Un push nuevo cancela la revisión del anterior: se gasta una sola por tanda de commits.
+concurrency:
+  group: revision-ia-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    # La lista de autores: para sumar a alguien, agrega aquí su usuario de GitHub.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(fromJSON('["Mirloct"]'), github.event.pull_request.user.login) && !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: revision-ia
+      deployment: false
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      PR: ${{ github.event.pull_request.number || inputs.pr }}
+    outputs:
+      cabeza: ${{ steps.preparar.outputs.cabeza }}
+      omitidos: ${{ steps.preparar.outputs.omitidos }}
+      resultado: ${{ steps.interpretar.outputs.resultado }}
+    steps:
+      # Sin `ref`: la rama principal, nunca la del PR. Con la historia completa para calcular el diff.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install the pinned Claude Code
+        run: npm ci --prefix scripts/revision-ia --no-audit --no-fund
+      - name: Write the numbered diff of the pull request
+        id: preparar
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        with:
+          script: await require('./scripts/revision-ia/preparar.cjs').run({ github, context, core });
+      - name: Review (read-only tools, no shell, no network, no GitHub token)
+        id: claude
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          MODELO: ${{ vars.REVISION_IA_MODELO }}
+        run: |
+          codigo=0
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+            scripts/revision-ia/revisar.sh "$RUNNER_TEMP/salida.json" "$RUNNER_TEMP/errores.txt" || codigo=$?
+          fi
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+      - name: Turn the answer into findings, or into the reason there are none
+        id: interpretar
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        env:
+          HAY_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          CODIGO: ${{ steps.claude.outputs.codigo }}
+          SALIDA: ${{ runner.temp }}/salida.json
+          ERRORES: ${{ runner.temp }}/errores.txt
+        with:
+          script: require('./scripts/revision-ia/interpretar.cjs').run({ core });
+
+  publicar:
+    needs: revisar
+    if: ${{ !cancelled() && needs.revisar.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/revision-ia
+      - name: Comment on the pull request
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        env:
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          PUBLICAR: ${{ github.event_name == 'pull_request_target' || inputs.publicar }}
+          CABEZA: ${{ needs.revisar.outputs.cabeza }}
+          OMITIDOS: ${{ needs.revisar.outputs.omitidos }}
+          RESULTADO: ${{ needs.revisar.outputs.resultado }}
+        with:
+          script: await require('./scripts/revision-ia/publicar.cjs').run({ github, context, core });

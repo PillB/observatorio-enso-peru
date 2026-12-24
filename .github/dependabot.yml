@@ -13,6 +13,11 @@ updates:
     groups:
       eslint:
         patterns: ["eslint", "espree"]
+  # Claude Code de la revisión automática de PR (docs/revision-ia.md). Después de subirlo, lanza revision-ia.yml a mano
+  # con un PR cualquiera: sus pruebas usan un `claude` de mentira.
+  - package-ecosystem: npm
+    directory: /scripts/revision-ia
+    schedule: { interval: monthly }
   - package-ecosystem: pip
     directory: /python
     schedule: { interval: monthly }
