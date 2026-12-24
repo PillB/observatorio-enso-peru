@@ -264,7 +264,11 @@ def test_copiar_incluye_lo_que_se_estaba_escribiendo(abre):
 
 
 @pytest.mark.browser
-def test_un_bloque_en_la_mano_no_se_pone_sobre_la_propuesta(abre):
+def test_un_bloque_en_la_mano_no_se_pone_sobre_la_propuesta(abre, copia):
+    capturas = mapa.actual()[0]  # con una propuesta de muestra: la de verdad se quita del mapa cuando ya tiene su lugar
+    capturas["propuesta"] = {"commit": "0", "css": "", "ventana": False, "alto": {"escritorio": 768, "telefono": 844}, "puestos": [{"id": "propuesta/mapa"}],
+                             "html": '<main><div data-lugar="propuesta/mapa" style="height:300px">Mapa</div></main>'}
+    copia.write_text(mapa.arma(capturas, mapa.SIN_MARCAS), encoding="utf-8")
     p = abre()
     p.locator(".bandeja").get_by_role("button", name="Agua").click()
     p.evaluate("location.hash = '#/lugar/propuesta/mapa'")

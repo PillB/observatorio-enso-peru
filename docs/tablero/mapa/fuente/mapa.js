@@ -79,10 +79,10 @@ const publicas = () => {
 };
 
 function bandeja() {
-  const mano = e.borrador?.bloques || [], pr = fuente.propuesta.pr;
+  const mano = e.borrador?.bloques || [], pr = fuente.propuesta.pr, hay = colocados(e.doc.marcas, fuente.bloques);
   const ficha = (b) => html`<li><button type="button" class="ficha" data-do="toma" data-id="${b.id}" aria-pressed="${mano.includes(b.id)}">${b.nombre}${b.veces ? html` <small>${b.veces} ${b.veces === 1 ? 'lugar' : 'lugares'}</small>` : ''}</button></li>`;
-  return html`<section class="bandeja" aria-labelledby="t-bandeja"><h2 id="t-bandeja">Bloques del PR ${pr}</h2><p class="nota">Todavía no tienen lugar. Toca uno y luego dónde va: puede ir en varios sitios.</p>${capturas.propuesta ? html`<a class="enlace" href="${hrefDe('propuesta')}">Ver esa vista</a>` : ''}
-    <ul class="fichas">${colocados(e.doc.marcas, fuente.bloques).map(ficha)}</ul></section>`;
+  return html`<section class="bandeja" aria-labelledby="t-bandeja"><h2 id="t-bandeja">Bloques del PR ${pr}</h2><p class="nota">${hay.some((b) => b.veces) ? '' : 'Todavía no tienen lugar. '}Toca uno y luego dónde va: puede ir en varios sitios.</p>${capturas.propuesta ? html`<a class="enlace" href="${hrefDe('propuesta')}">Ver esa vista</a>` : ''}
+    <ul class="fichas">${hay.map(ficha)}</ul></section>`;
 }
 
 const vistaMapa = () => html`<main class="lamina">
