@@ -1942,3 +1942,11 @@ def test_the_pr_and_the_publishing_run_check_the_browser_in_the_same_environment
     assert "mcr.microsoft.com/playwright/python:v$pw-noble" in texto and "fonts-dejavu-core" in texto
     assert guion.stat().st_mode & 0o111, "el guion tiene que ser ejecutable"
     assert (obs.REPO / "python" / "tests" / "test_letras_anchas.py").exists()
+
+
+def test_the_browser_checks_run_in_parallel():
+    """En serie, este paso usaba 34 de los 40 minutos que le da observatory.yml (24-12-2026): unas pocas pruebas más y
+    la publicación se habría cortado. Va en el guion compartido para que el PR y la publicación corran igual."""
+    guion = (obs.REPO / GUION_NAVEGADOR).read_text(encoding="utf-8")
+    assert "pytest -q -n auto --dist worksteal $args" in guion
+    assert "pytest-xdist==" in (obs.REPO / "python" / "requirements-dev.txt").read_text(encoding="utf-8")
