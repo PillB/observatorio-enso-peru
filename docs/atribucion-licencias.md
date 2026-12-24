@@ -25,6 +25,7 @@
 | MTC | Reporte diario del centro de emergencias: tramos de vía nacional interrumpidos y restringidos (tablero) | Información pública (Ley N° 27806); no se copian los nombres ni los teléfonos que trae |
 | SUNASS | Registro de interrupciones: cortes de agua en curso por departamento (tablero) | Información pública (Ley N° 27806) |
 | Global Volcanism Program, Smithsonian Institution | Coordenadas de la cumbre de 14 volcanes del sur del Perú (`python/enso/hazardparse.py`, `VOLCANO_POINTS`) | Se cita «Global Volcanism Program, Volcanoes of the World (Smithsonian Institution)» con el enlace a la ficha de cada volcán |
+| Sunass, ANA, MTC, CDC-MINSA, GERESA Lambayeque, DIRESA Tumbes y Piura, Defensoría del Pueblo, INEI, MIDAGRI, PCM, CENEPRED e INDECI | Foto del 24 de diciembre de 2026 para el tablero (`data/tablero/fen-2026-12-24/`, [detalle](tablero/datos-fen-2026-12.md)): cortes de agua, ríos, vías, dengue, conflictos, precios y cultivos | Información pública (Ley N° 27806); cada tabla cita su institución y su enlace. Los hechos tomados de prensa van resumidos con palabras propias y enlazan la nota (cita, D. Leg. 822, art. 44) |
 
 Dónde aparece la atribución:
 

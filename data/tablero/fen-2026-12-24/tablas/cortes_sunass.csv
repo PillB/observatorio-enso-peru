@@ -1,0 +1,1085 @@
+codigo,ubigeo,departamento,provincia,distrito,inicio,retorno_previsto,tipo,causa,conexiones,cifra_dudosa,horario_dudoso,empresa
+079519,150112,Lima,Lima,Independencia,2027-01-06 14:00,2027-01-07 08:00,programada,"Otra, sin precisar",27920,no,no,SEDAPAL
+079531,150118,Lima,Lima,Lurigancho,2027-01-05 14:00,2027-01-05 23:50,programada,Limpieza y desinfección de reservorio/cisterna,309,no,no,SEDAPAL
+079530,150103,Lima,Lima,Ate,2027-01-05 11:00,2027-01-05 23:00,programada,Limpieza y desinfección de reservorio/cisterna,6960,no,no,SEDAPAL
+079302,150136,Lima,Lima,San Miguel,2027-01-05 10:00,2027-01-05 22:00,programada,Ejecución de empalme,1454,no,no,SEDAPAL
+079529,150103,Lima,Lima,Ate,2027-01-05 07:00,2027-01-05 19:00,programada,Limpieza y desinfección de reservorio/cisterna,873,no,no,SEDAPAL
+079493,150118,Lima,Lima,Lurigancho,2027-01-04 13:00,2027-01-04 23:50,programada,Limpieza y desinfección de reservorio/cisterna,1477,no,no,SEDAPAL
+079540,150106,Lima,Lima,Carabayllo,2027-01-04 12:00,2027-01-04 20:00,programada,Limpieza y desinfección de reservorio/cisterna,40,no,no,SEDAPAL
+079537,150106,Lima,Lima,Carabayllo,2027-01-04 12:00,2027-01-04 20:00,programada,Limpieza y desinfección de reservorio/cisterna,346,no,no,SEDAPAL
+079494,150103,Lima,Lima,Ate,2027-01-04 11:00,2027-01-04 23:00,programada,Limpieza y desinfección de reservorio/cisterna,2693,no,no,SEDAPAL
+079495,150103,Lima,Lima,Ate,2027-01-04 07:00,2027-01-04 19:00,programada,Limpieza y desinfección de reservorio/cisterna,1722,no,no,SEDAPAL
+079516,170103,Madre de Dios,Tambopata,Las Piedras,2027-01-04 00:00,2027-01-04 04:00,programada,"Otra, sin precisar",2372,no,no,EPS EMAPAT
+079448,150103,Lima,Lima,Ate,2027-01-03 13:00,2027-01-03 23:50,programada,Limpieza y desinfección de reservorio/cisterna,6321,no,no,SEDAPAL
+079449,150118,Lima,Lima,Lurigancho,2027-01-03 07:00,2027-01-03 19:00,programada,Limpieza y desinfección de reservorio/cisterna,1578,no,no,SEDAPAL
+079447,150103,Lima,Lima,Ate,2027-01-03 07:00,2027-01-03 19:00,programada,Limpieza y desinfección de reservorio/cisterna,4203,no,no,SEDAPAL
+079399,150111,Lima,Lima,El Agustino,2027-01-02 13:00,2027-01-02 23:50,programada,Limpieza y desinfección de reservorio/cisterna,2412,no,no,SEDAPAL
+079398,150109,Lima,Lima,Cieneguilla,2027-01-02 11:00,2027-01-02 23:00,programada,Limpieza y desinfección de reservorio/cisterna,974,no,no,SEDAPAL
+079397,150109,Lima,Lima,Cieneguilla,2027-01-02 07:00,2027-01-02 19:00,programada,Limpieza y desinfección de reservorio/cisterna,668,no,no,SEDAPAL
+079337,150130,Lima,Lima,San Borja,2026-12-30 12:00,2026-12-30 23:00,programada,Ejecución de empalme,670,no,no,SEDAPAL
+079283,150125,Lima,Lima,Puente Piedra,2026-12-30 12:00,2026-12-30 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1680,no,no,SEDAPAL
+079342,220910,San Martín,San Martín,Morales,2026-12-30 11:00,2026-12-30 16:00,programada,Limpieza y desinfección de reservorio/cisterna,1365,no,no,EMAPA SAN MARTIN
+079527,160501,Loreto,Requena,Requena,2026-12-30 10:00,2026-12-30 16:00,programada,Limpieza y desinfección de reservorio/cisterna,1542,no,no,EPS SEDALORETO
+079296,150811,Lima,Huaura,Sayán,2026-12-30 09:00,2026-12-30 13:00,programada,Limpieza y desinfección de reservorio/cisterna,155,no,no,EPS AGUAS DE LIMA NORTE
+079331,150140,Lima,Lima,Santiago de Surco,2026-12-30 05:00,2026-12-30 21:00,programada,Limpieza y desinfección de reservorio/cisterna,99,no,no,SEDAPAL
+079323,150141,Lima,Lima,Surquillo,2026-12-30 05:00,2026-12-30 21:00,programada,Limpieza y desinfección de reservorio/cisterna,115,no,no,SEDAPAL
+079391,150509,Lima,Cañete,Mala,2026-12-29 14:00,2026-12-29 17:30,programada,Limpieza y desinfección de reservorio/cisterna,1274,no,no,EMAPA CAÑETE
+079387,150513,Lima,Cañete,San Antonio,2026-12-29 14:00,2026-12-29 17:30,programada,Limpieza y desinfección de reservorio/cisterna,402,no,no,EMAPA CAÑETE
+079212,150132,Lima,Lima,San Juan de Lurigancho,2026-12-29 14:00,2026-12-30 08:00,programada,"Otra, sin precisar",47310,no,no,SEDAPAL
+079293,150108,Lima,Lima,Chorrillos,2026-12-29 12:00,2026-12-29 21:00,programada,Limpieza y desinfección de reservorio/cisterna,641,no,no,SEDAPAL
+079235,150106,Lima,Lima,Carabayllo,2026-12-29 12:00,2026-12-29 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1130,no,no,SEDAPAL
+079316,090118,Huancavelica,Huancavelica,Ascensión,2026-12-29 10:00,2026-12-30 04:00,programada,Linea de conduccion de agua cruda,3000,no,no,EPS EMAPA HUANCAVELICA
+079149,020101,Áncash,Huaraz,Huaraz,2026-12-29 10:00,2026-12-29 14:30,programada,Limpieza y desinfección de reservorio/cisterna,315,no,no,EPS CHAVIN
+078993,150136,Lima,Lima,San Miguel,2026-12-29 10:00,2026-12-29 22:00,programada,Cambio de grifo contra incendio,1431,no,no,SEDAPAL
+079388,150509,Lima,Cañete,Mala,2026-12-29 09:00,2026-12-29 13:00,programada,Limpieza y desinfección de reservorio/cisterna,5105,no,no,EMAPA CAÑETE
+079385,150505,Lima,Cañete,Chilca,2026-12-29 09:00,2026-12-29 13:00,programada,Limpieza y desinfección de reservorio/cisterna,895,no,no,EMAPA CAÑETE
+079386,150513,Lima,Cañete,San Antonio,2026-12-29 08:30,2026-12-29 12:00,programada,Limpieza y desinfección de reservorio/cisterna,796,no,no,EMAPA CAÑETE
+079341,220909,San Martín,San Martín,La Banda de Shilcayo,2026-12-29 08:30,2026-12-29 14:30,programada,Limpieza y desinfección de reservorio/cisterna,2450,no,no,EMAPA SAN MARTIN
+079317,040104,Arequipa,Arequipa,Cerro Colorado,2026-12-29 08:00,2026-12-29 11:30,programada,Ejecución de empalme,322,no,no,SEDAPAR
+079265,040129,Arequipa,Arequipa,José Luis Bustamante y Rivero,2026-12-29 08:00,2026-12-29 11:30,programada,Ejecución de empalme,3889,no,no,SEDAPAR
+079237,1204,Junín,Jauja,Jauja; Yauyos,2026-12-29 08:00,2026-12-29 22:00,programada,Cambio de válvula,220,no,no,EPS MUNICIPAL MANTARO
+079294,150811,Lima,Huaura,Sayán,2026-12-29 07:00,2026-12-29 11:00,programada,Limpieza y desinfección de reservorio/cisterna,72,no,no,EPS AGUAS DE LIMA NORTE
+079424,060801,Cajamarca,Jaén,Jaén,2026-12-29 06:00,2026-12-29 18:00,programada,Limpieza y desinfección de reservorio/cisterna,1850,no,no,EPS MARAÑON
+079423,140307,Lambayeque,Lambayeque,Motupe,2026-12-29 06:00,2026-12-29 09:00,programada,Limpieza y desinfección de reservorio/cisterna,5800,no,no,EPSEL
+079292,1501,Lima,Lima,Santiago de Surco; San Juan de Miraflores,2026-12-29 05:00,2026-12-29 21:00,programada,Limpieza y desinfección de reservorio/cisterna,2800,no,no,SEDAPAL
+079148,020105,Áncash,Huaraz,Independencia,2026-12-28 16:00,2026-12-28 19:30,programada,Limpieza y desinfección de reservorio/cisterna,652,no,no,EPS CHAVIN
+079474,170103,Madre de Dios,Tambopata,Las Piedras,2026-12-28 14:00,2026-12-28 17:00,programada,"Otra, sin precisar",500,no,no,EPS EMAPAT
+079384,150502,Lima,Cañete,Asia,2026-12-28 14:00,2026-12-28 17:30,programada,Limpieza y desinfección de reservorio/cisterna,867,no,no,EMAPA CAÑETE
+079236,150125,Lima,Lima,Puente Piedra,2026-12-28 12:00,2026-12-28 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1645,no,no,SEDAPAL
+078928,230101,Tacna,Tacna,Tacna,2026-12-28 12:00,2026-12-29 05:00,programada,Limpieza y desinfección de reservorio/cisterna,8000,no,no,EPS TACNA
+079383,150502,Lima,Cañete,Asia,2026-12-28 09:00,2026-12-28 13:00,programada,Limpieza y desinfección de reservorio/cisterna,231,no,no,EMAPA CAÑETE
+079382,150515,Lima,Cañete,Santa Cruz de Flores,2026-12-28 09:00,2026-12-28 13:00,programada,Limpieza y desinfección de reservorio/cisterna,798,no,no,EMAPA CAÑETE
+079381,150515,Lima,Cañete,Santa Cruz de Flores,2026-12-28 09:00,2026-12-28 13:00,programada,Limpieza y desinfección de reservorio/cisterna,55,no,no,EMAPA CAÑETE
+079291,150811,Lima,Huaura,Sayán,2026-12-28 09:00,2026-12-28 14:00,programada,Limpieza y desinfección de reservorio/cisterna,1774,no,no,EPS AGUAS DE LIMA NORTE
+079135,080101,Cusco,Cusco,Cusco,2026-12-28 09:00,2026-12-28 20:00,programada,Ejecución de empalme,16000,no,no,SEDACUSCO
+079239,150108,Lima,Lima,Chorrillos,2026-12-28 05:00,2026-12-28 21:00,programada,Limpieza y desinfección de reservorio/cisterna,1891,no,no,SEDAPAL
+079489,080901,Cusco,La Convención,Santa Ana (Quillabamba),2026-12-28 00:00,2026-12-29 12:00,programada,"Otra, sin precisar",4943,no,no,EPS EMAQ
+079229,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-25 07:00,2026-12-25 14:00,programada,Trabajos de mejoramiento/rehabilitación,304,no,no,EPS MOQUEGUA
+079542,150112,Lima,Lima,Independencia,2026-12-24 09:20,2026-12-24 17:00,imprevista,Cambio de válvula,25879,no,no,SEDAPAL
+079535,150103,Lima,Lima,Ate,2026-12-24 08:40,2026-12-24 18:00,imprevista,Falta de electricidad,7766,no,no,SEDAPAL
+079538,080101,Cusco,Cusco,Cusco,2026-12-24 08:00,2026-12-24 11:00,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079536,150123,Lima,Lima,Pachacámac,2026-12-24 08:00,2026-12-24 12:00,imprevista,Bajo nivel de reservorio o baja presión,3464,no,no,SEDAPAL
+079534,150103,Lima,Lima,Ate,2026-12-24 07:00,2026-12-24 15:00,imprevista,Fuga en conexión,275,no,no,SEDAPAL
+079228,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-24 07:00,2026-12-24 14:00,programada,Trabajos de mejoramiento/rehabilitación,290,no,no,EPS MOQUEGUA
+079543,150601,Lima,Huaral,Huaral,2026-12-24 06:40,2026-12-24 12:00,imprevista,"Lluvia, huaico o agua turbia",10208,no,no,EMAPA HUARAL
+079533,150103,Lima,Lima,Ate,2026-12-24 06:00,2026-12-24 14:00,imprevista,Rotura de tubería de agua potable,1448,no,no,SEDAPAL
+079532,150143,Lima,Lima,Villa María del Triunfo,2026-12-24 00:40,2026-12-24 06:00,imprevista,Bajo nivel de reservorio o baja presión,41930,no,no,SEDAPAL
+079539,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-23 22:55,2026-12-24 06:30,imprevista,"Lluvia, huaico o agua turbia",4002,no,no,EPS MOQUEGUA
+079541,130101,La Libertad,Trujillo,Trujillo,2026-12-23 21:00,2026-12-24 02:00,imprevista,Falta de electricidad,6786,no,no,SEDALIB
+079528,150141,Lima,Lima,Surquillo,2026-12-23 21:00,2026-12-24 01:00,imprevista,"Otra, sin precisar",23269,no,no,SEDAPAL
+079526,150501,Lima,Cañete,San Vicente de Cañete,2026-12-23 19:00,2026-12-23 22:00,imprevista,Rotura de tubería de agua potable,285,no,no,EMAPA CAÑETE
+079525,150114,Lima,Lima,La Molina,2026-12-23 18:20,2026-12-23 23:55,imprevista,Rotura de tubería de agua potable,1845,no,no,SEDAPAL
+079524,080106,Cusco,Cusco,Santiago,2026-12-23 16:45,2026-12-23 19:45,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079518,080108,Cusco,Cusco,Wanchaq,2026-12-23 15:15,2026-12-23 19:15,imprevista,Rotura de tubería de agua potable,200,no,no,SEDACUSCO
+079517,150137,Lima,Lima,Santa Anita,2026-12-23 15:15,2026-12-23 23:00,imprevista,Rotura de tubería de agua potable,6159,no,no,SEDAPAL
+079515,180301,Moquegua,Ilo,Ilo,2026-12-23 14:30,2026-12-23 18:00,imprevista,Fuga en conexión,374,no,no,EPS ILO
+079514,180301,Moquegua,Ilo,Ilo,2026-12-23 13:30,2026-12-23 16:00,imprevista,Fuga en conexión,2152,no,no,EPS ILO
+079513,150143,Lima,Lima,Villa María del Triunfo,2026-12-23 13:30,2026-12-23 23:00,imprevista,Rotura de tubería por tercero,751,no,no,SEDAPAL
+078932,150118,Lima,Lima,Lurigancho,2026-12-23 13:00,2026-12-23 23:50,programada,Limpieza y desinfección de reservorio/cisterna,5267,no,no,SEDAPAL
+079520,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-23 12:30,2026-12-23 17:30,imprevista,Rotura de tubería de agua potable,125,no,no,EPS MOQUEGUA
+079510,150111,Lima,Lima,El Agustino,2026-12-23 12:00,2026-12-23 20:00,imprevista,Rotura de tubería de agua potable,6426,no,no,SEDAPAL
+079153,150106,Lima,Lima,Carabayllo,2026-12-23 12:00,2026-12-23 20:00,programada,Limpieza y desinfección de reservorio/cisterna,2274,no,no,SEDAPAL
+079508,150136,Lima,Lima,San Miguel,2026-12-23 11:25,2026-12-23 22:00,imprevista,Rotura de tubería de agua potable,24659,no,no,SEDAPAL
+079505,150101,Lima,Lima,Lima,2026-12-23 11:15,2026-12-23 20:00,imprevista,Rotura de tubería de agua potable,5284,no,no,SEDAPAL
+079509,080101,Cusco,Cusco,Cusco,2026-12-23 11:00,2026-12-23 14:00,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079206,070101,Callao,Callao,Callao,2026-12-23 11:00,2026-12-23 18:00,programada,Mantenimiento de redes secundarias,1280,no,no,SEDAPAL
+078930,150118,Lima,Lima,Lurigancho,2026-12-23 11:00,2026-12-23 23:00,programada,Limpieza y desinfección de reservorio/cisterna,3378,no,no,SEDAPAL
+079506,150143,Lima,Lima,Villa María del Triunfo,2026-12-23 10:30,2026-12-23 18:00,imprevista,Bajo nivel de reservorio o baja presión,1338,no,no,SEDAPAL
+079507,150142,Lima,Lima,Villa El Salvador,2026-12-23 10:00,2026-12-23 18:00,imprevista,Fuga en conexión,1066,no,no,SEDAPAL
+079504,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-23 09:50,2026-12-23 13:00,imprevista,Rotura de tubería de agua potable,130,no,no,EPS MOQUEGUA
+079511,050101,Ayacucho,Huamanga,Ayacucho,2026-12-23 09:30,2026-12-23 11:00,imprevista,Rotura de tubería de agua potable,400,no,no,SEDA AYACUCHO
+079503,150133,Lima,Lima,San Juan de Miraflores,2026-12-23 09:30,2026-12-23 14:00,imprevista,Bajo nivel de reservorio o baja presión,1338,no,no,SEDAPAL
+079502,150128,Lima,Lima,Rímac,2026-12-23 09:30,2026-12-23 17:00,imprevista,Falta de electricidad,17992,no,no,SEDAPAL
+079500,150112,Lima,Lima,Independencia,2026-12-23 09:15,2026-12-23 18:00,imprevista,Falta de electricidad,36908,no,no,SEDAPAL
+079521,060101,Cajamarca,Cajamarca,Cajamarca,2026-12-23 09:00,2026-12-23 18:00,imprevista,Rotura de tubería de agua potable,900,no,no,EPS SEDACAJ
+079512,080401,Cusco,Calca,Calca,2026-12-23 09:00,2026-12-23 12:30,imprevista,"Lluvia, huaico o agua turbia",4950,no,no,EMSAPA CALCA
+079499,040116,Arequipa,Arequipa,Sabandía,2026-12-23 09:00,2026-12-23 14:30,imprevista,"Otra, sin precisar",274,no,no,SEDAPAR
+078986,150132,Lima,Lima,San Juan de Lurigancho,2026-12-23 09:00,2026-12-23 22:00,programada,Limpieza y desinfección de reservorio/cisterna,1200,no,no,SEDAPAL
+079498,070106,Callao,Callao,Ventanilla,2026-12-23 08:45,2026-12-23 14:30,imprevista,Bajo nivel de reservorio o baja presión,4556,no,no,SEDAPAL
+079484,030101,Apurímac,Abancay,Abancay,2026-12-23 08:00,2026-12-23 16:05,imprevista,"Otra, sin precisar",22000,no,no,EMUSAP ABANCAY
+079177,040103,Arequipa,Arequipa,Cayma,2026-12-23 08:00,2026-12-23 12:30,programada,Ejecución de empalme,703,no,no,SEDAPAR
+079163,040110,Arequipa,Arequipa,Miraflores,2026-12-23 08:00,2026-12-23 12:30,programada,Ejecución de empalme,996,no,no,SEDAPAR
+078931,150118,Lima,Lima,Lurigancho,2026-12-23 08:00,2026-12-23 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1118,no,no,SEDAPAL
+079227,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-23 07:00,2026-12-23 14:00,programada,Trabajos de mejoramiento/rehabilitación,470,no,no,EPS MOQUEGUA
+079152,110207,Ica,Chincha,Pueblo Nuevo,2026-12-23 07:00,2026-12-23 15:00,programada,Trabajos de mejoramiento/rehabilitación,9268,no,no,EPS SEMAPACH
+079496,150118,Lima,Lima,Lurigancho,2026-12-23 06:15,2026-12-23 14:15,imprevista,Fuga en conexión,646,no,no,SEDAPAL
+079142,150140,Lima,Lima,Santiago de Surco,2026-12-23 05:00,2026-12-23 21:00,programada,Limpieza y desinfección de reservorio/cisterna,347,no,no,SEDAPAL
+079497,150143,Lima,Lima,Villa María del Triunfo,2026-12-23 00:50,2026-12-23 08:00,imprevista,Falta de electricidad,41918,no,no,SEDAPAL
+079490,150130,Lima,Lima,San Borja,2026-12-22 19:00,2026-12-23 03:00,imprevista,Rotura de tubería de agua potable,1679,no,no,SEDAPAL
+079492,150114,Lima,Lima,La Molina,2026-12-22 18:40,2026-12-22 23:55,imprevista,Rotura de tubería de agua potable,1845,no,no,SEDAPAL
+079491,150509,Lima,Cañete,Mala,2026-12-22 18:00,2026-12-24 18:00,imprevista,Falla de bomba o pozo,600,no,no,EMAPA CAÑETE
+079488,150110,Lima,Lima,Comas,2026-12-22 18:00,2026-12-23 01:00,imprevista,"Otra, sin precisar",23736,no,no,SEDAPAL
+079463,140301,Lambayeque,Lambayeque,Lambayeque,2026-12-22 18:00,2026-12-22 18:00,imprevista,Falla de bomba o pozo,7000,no,si,EPSEL
+079241,140301,Lambayeque,Lambayeque,Lambayeque,2026-12-22 18:00,2026-12-23 06:00,programada,Trabajos de mejoramiento/rehabilitación,8000,no,no,EPSEL
+079487,150110,Lima,Lima,Comas,2026-12-22 16:50,2026-12-22 23:00,imprevista,Rotura de tubería de agua potable,2186,no,no,SEDAPAL
+079139,230101,Tacna,Tacna,Tacna,2026-12-22 16:00,2026-12-22 22:10,programada,Ejecución de empalme,985,no,no,EPS TACNA
+079486,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-22 15:20,2026-12-22 18:00,imprevista,Rotura de tubería de agua potable,422,no,no,EPS MOQUEGUA
+079479,080101,Cusco,Cusco,Cusco,2026-12-22 15:00,2026-12-22 17:30,imprevista,Rotura de tubería por tercero,300,no,no,SEDACUSCO
+079146,0201,Áncash,Huaraz,Huaraz; Independencia,2026-12-22 15:00,2026-12-22 20:30,programada,Limpieza y desinfección de reservorio/cisterna,7716,no,no,EPS CHAVIN
+079475,180301,Moquegua,Ilo,Ilo,2026-12-22 14:20,2026-12-22 16:00,imprevista,Fuga en conexión,444,no,no,EPS ILO
+079481,080401,Cusco,Calca,Calca,2026-12-22 14:00,2026-12-22 16:00,imprevista,Linea de conduccion de agua tratada,4950,no,no,EMSAPA CALCA
+079480,150143,Lima,Lima,Villa María del Triunfo,2026-12-22 14:00,2026-12-22 23:00,imprevista,Bajo nivel de reservorio o baja presión,1186,no,no,SEDAPAL
+079119,150112,Lima,Lima,Independencia,2026-12-22 14:00,2026-12-23 08:00,programada,"Otra, sin precisar",27920,no,no,SEDAPAL
+079485,030101,Apurímac,Abancay,Abancay,2026-12-22 13:00,2026-12-22 15:15,imprevista,"Otra, sin precisar",5000,no,no,EMUSAP ABANCAY
+078885,150114,Lima,Lima,La Molina,2026-12-22 13:00,2026-12-22 23:50,programada,Limpieza y desinfección de reservorio/cisterna,2429,no,no,SEDAPAL
+078884,150103,Lima,Lima,Ate,2026-12-22 13:00,2026-12-22 23:50,programada,Limpieza y desinfección de reservorio/cisterna,7038,no,no,SEDAPAL
+079468,150137,Lima,Lima,Santa Anita,2026-12-22 12:45,2026-12-22 19:45,imprevista,Fuga en conexión,8697,no,no,SEDAPAL
+079482,150515,Lima,Cañete,Santa Cruz de Flores,2026-12-22 12:00,2026-12-23 17:00,imprevista,Rotura de línea de impulsión,116,no,no,EMAPA CAÑETE
+079133,100604,Huánuco,Leoncio Prado,José Crespo y Castillo,2026-12-22 12:00,2026-12-22 17:00,programada,"Otra, sin precisar",1955,no,no,SEDA HUANUCO
+079097,150106,Lima,Lima,Carabayllo,2026-12-22 12:00,2026-12-22 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1757,no,no,SEDAPAL
+079019,150139,Lima,Lima,Santa Rosa,2026-12-22 12:00,2026-12-22 18:20,programada,Limpieza y desinfección de reservorio/cisterna,878,no,no,SEDAPAL
+078927,2301,Tacna,Tacna,Ciudad Nueva; Pocollay; Alto de la Alianza; Tacna,2026-12-22 12:00,2026-12-23 05:00,programada,Limpieza y desinfección de reservorio/cisterna,44100,no,no,EPS TACNA
+079471,150142,Lima,Lima,Villa El Salvador,2026-12-22 11:30,2026-12-22 19:00,imprevista,Rotura de tubería de agua potable,546,no,no,SEDAPAL
+079461,150133,Lima,Lima,San Juan de Miraflores,2026-12-22 11:15,2026-12-22 18:00,imprevista,Rotura de tubería de agua potable,5334,no,no,SEDAPAL
+079470,250101,Ucayali,Coronel Portillo,Callería,2026-12-22 11:00,2026-12-24 16:00,imprevista,Falla de bomba o pozo,17971,no,no,EMAPACOP
+079462,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-22 10:55,2026-12-22 13:30,imprevista,Rotura de tubería de agua potable,128,no,no,EPS MOQUEGUA
+079455,060801,Cajamarca,Jaén,Jaén,2026-12-22 10:30,2026-12-22 13:00,imprevista,Rotura de tubería por tercero,1776,no,no,EPS MARAÑON
+079473,180301,Moquegua,Ilo,Ilo,2026-12-22 10:20,2026-12-22 14:30,imprevista,Fuga en conexión,417,no,no,EPS ILO
+079457,070106,Callao,Callao,Ventanilla,2026-12-22 10:20,2026-12-22 16:05,imprevista,Rotura de tubería de agua potable,2368,no,no,SEDAPAL
+079459,070104,Callao,Callao,La Perla,2026-12-22 10:10,2026-12-22 18:30,imprevista,Ejecución de empalme,30127,no,no,SEDAPAL
+079472,180301,Moquegua,Ilo,Ilo,2026-12-22 10:00,2026-12-22 14:00,imprevista,Fuga en conexión,444,no,no,EPS ILO
+079144,150101,Lima,Lima,Lima,2026-12-22 10:00,2026-12-22 22:00,programada,Ejecución de empalme,1847,no,no,SEDAPAL
+079483,120601,Junín,Satipo,Satipo,2026-12-22 09:40,2026-12-22 17:00,imprevista,"Lluvia, huaico o agua turbia",5088,no,no,EPS SELVA CENTRAL
+079456,040107,Arequipa,Arequipa,Jacobo Hunter,2026-12-22 09:00,2026-12-23 12:00,imprevista,Rotura de tubería de agua potable,27890,no,no,SEDAPAR
+079132,060801,Cajamarca,Jaén,Jaén,2026-12-22 09:00,2026-12-22 18:00,programada,Ejecución de empalme,2918,no,no,EPS MARAÑON
+078746,150132,Lima,Lima,San Juan de Lurigancho,2026-12-22 09:00,2026-12-22 22:00,programada,Limpieza y desinfección de reservorio/cisterna,980,no,no,SEDAPAL
+079458,050101,Ayacucho,Huamanga,Ayacucho,2026-12-22 08:30,2026-12-22 10:00,imprevista,Rotura de tubería de agua potable,200,no,no,SEDA AYACUCHO
+079299,100111,Huánuco,Huánuco,Pillco Marca,2026-12-22 08:00,2026-12-22 19:00,programada,"Otra, sin precisar",1652,no,no,SEDA HUANUCO
+079193,160201,Loreto,Alto Amazonas,Yurimaguas,2026-12-22 08:00,2026-12-22 16:00,programada,Limpieza y desinfección de reservorio/cisterna,19095,no,no,EPS SEDALORETO
+079150,150142,Lima,Lima,Villa El Salvador,2026-12-22 08:00,2026-12-22 20:00,programada,Ejecución de empalme,393,no,no,SEDAPAL
+079478,130101,La Libertad,Trujillo,Trujillo,2026-12-22 07:00,2026-12-23 12:00,imprevista,Falla de bomba o pozo,11863,no,no,SEDALIB
+079477,130101,La Libertad,Trujillo,Trujillo,2026-12-22 07:00,2026-12-22 12:00,imprevista,Falta de electricidad,25541,no,no,SEDALIB
+079188,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-22 07:00,2026-12-22 14:00,programada,Trabajos de mejoramiento/rehabilitación,240,no,no,EPS MOQUEGUA
+079453,150133,Lima,Lima,San Juan de Miraflores,2026-12-22 06:50,2026-12-22 13:00,imprevista,Bajo nivel de reservorio o baja presión,5364,no,no,SEDAPAL
+079451,150103,Lima,Lima,Ate,2026-12-22 06:00,2026-12-22 14:00,imprevista,Rotura de tubería de agua potable,357,no,no,SEDAPAL
+079450,150103,Lima,Lima,Ate,2026-12-22 06:00,2026-12-22 14:00,imprevista,Rotura de tubería de agua potable,1350,no,no,SEDAPAL
+079151,110202,Ica,Chincha,Alto Larán,2026-12-22 06:00,2026-12-22 19:00,programada,Trabajos de mejoramiento/rehabilitación,1787,no,no,EPS SEMAPACH
+079501,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-22 05:00,2026-12-22 23:00,imprevista,"Lluvia, huaico o agua turbia",1000,no,no,EMUSAP
+079140,150108,Lima,Lima,Chorrillos,2026-12-22 05:00,2026-12-22 21:00,programada,Limpieza y desinfección de reservorio/cisterna,2800,no,no,SEDAPAL
+079454,150806,Lima,Huaura,Huaura,2026-12-22 04:00,2026-12-22 10:30,imprevista,Falta de electricidad,2216,no,no,EPS AGUAS DE LIMA NORTE
+079452,150143,Lima,Lima,Villa María del Triunfo,2026-12-22 01:45,2026-12-22 08:00,imprevista,Bajo nivel de reservorio o baja presión,19171,no,no,SEDAPAL
+079446,150143,Lima,Lima,Villa María del Triunfo,2026-12-21 23:35,2026-12-22 04:00,imprevista,Bajo nivel de reservorio o baja presión,30809,no,no,SEDAPAL
+079298,100101,Huánuco,Huánuco,Huánuco,2026-12-21 23:00,2026-12-22 03:00,programada,"Otra, sin precisar",3966,no,no,SEDA HUANUCO
+079445,150108,Lima,Lima,Chorrillos,2026-12-21 22:45,2026-12-22 03:00,imprevista,Rotura de tubería de agua potable,3834,no,no,SEDAPAL
+079476,130101,La Libertad,Trujillo,Trujillo,2026-12-21 18:30,2026-12-21 23:30,imprevista,Falla de bomba o pozo,14887,no,no,SEDALIB
+079469,130101,La Libertad,Trujillo,Trujillo,2026-12-21 18:00,2026-12-21 23:00,imprevista,Falta de electricidad,25541,no,no,SEDALIB
+079440,240203,Tumbes,Contralmirante Villar,Canoas de Punta Sal,2026-12-21 18:00,2026-12-28 18:00,imprevista,"Lluvia, huaico o agua turbia",1175,no,no,AGUA TUMBES
+079444,080101,Cusco,Cusco,Cusco,2026-12-21 17:00,2026-12-21 21:30,imprevista,Rotura de tubería por tercero,100,no,no,SEDACUSCO
+079443,150114,Lima,Lima,La Molina,2026-12-21 16:35,2026-12-21 23:55,imprevista,Fuga en conexión,3298,no,no,SEDAPAL
+079442,150112,Lima,Lima,Independencia,2026-12-21 16:00,2026-12-21 23:00,imprevista,Falta de electricidad,4852,no,no,SEDAPAL
+079441,240103,Tumbes,Tumbes,La Cruz,2026-12-21 16:00,2026-12-28 18:00,imprevista,"Lluvia, huaico o agua turbia",4515,no,no,AGUA TUMBES
+079439,150143,Lima,Lima,Villa María del Triunfo,2026-12-21 16:00,2026-12-21 23:00,imprevista,Fuga en conexión,6622,no,no,SEDAPAL
+079438,080108,Cusco,Cusco,Wanchaq,2026-12-21 15:00,2026-12-21 18:30,imprevista,Rotura de tubería de agua potable,200,no,no,SEDACUSCO
+079145,020101,Áncash,Huaraz,Huaraz,2026-12-21 15:00,2026-12-21 20:30,programada,Limpieza y desinfección de reservorio/cisterna,4005,no,no,EPS CHAVIN
+078764,150103,Lima,Lima,Ate,2026-12-21 15:00,2026-12-21 23:50,programada,Limpieza y desinfección de reservorio/cisterna,2571,no,no,SEDAPAL
+079427,150140,Lima,Lima,Santiago de Surco,2026-12-21 14:00,2026-12-21 20:00,imprevista,Rotura de tubería por tercero,9400,no,no,SEDAPAL
+079434,150143,Lima,Lima,Villa María del Triunfo,2026-12-21 13:00,2026-12-21 23:00,imprevista,Mantenimiento de redes secundarias,22661,no,no,SEDAPAL
+079426,150103,Lima,Lima,Ate,2026-12-21 13:00,2026-12-21 18:00,imprevista,Linea de conduccion de agua tratada,1768,no,no,SEDAPAL
+079432,150133,Lima,Lima,San Juan de Miraflores,2026-12-21 12:00,2026-12-21 20:00,imprevista,Rotura de tubería de agua potable,6427,no,no,SEDAPAL
+079032,150125,Lima,Lima,Puente Piedra,2026-12-21 12:00,2026-12-21 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1850,no,no,SEDAPAL
+079015,150139,Lima,Lima,Santa Rosa,2026-12-21 12:00,2026-12-21 18:20,programada,Limpieza y desinfección de reservorio/cisterna,878,no,no,SEDAPAL
+079421,080104,Cusco,Cusco,San Jerónimo,2026-12-21 11:45,2026-12-21 12:45,imprevista,Rotura de tubería de agua potable,50,no,no,SEDACUSCO
+079297,100101,Huánuco,Huánuco,Huánuco,2026-12-21 11:00,2026-12-21 22:00,programada,"Otra, sin precisar",4121,no,no,SEDA HUANUCO
+078763,150103,Lima,Lima,Ate,2026-12-21 11:00,2026-12-21 23:00,programada,Limpieza y desinfección de reservorio/cisterna,577,no,no,SEDAPAL
+079420,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-21 10:55,2026-12-21 14:00,imprevista,Rotura de tubería de agua potable,582,no,no,EPS MOQUEGUA
+079419,150512,Lima,Cañete,Quilmaná,2026-12-21 10:30,2026-12-24 18:00,imprevista,Falla de bomba o pozo,479,no,no,EMAPA CAÑETE
+079425,250101,Ucayali,Coronel Portillo,Callería,2026-12-21 10:00,2026-12-21 11:30,imprevista,Rotura de tubería de agua potable,23653,no,no,EMAPACOP
+079033,170101,Madre de Dios,Tambopata,Tambopata,2026-12-21 10:00,2026-12-21 14:00,programada,"Otra, sin precisar",6450,no,no,EPS EMAPAT
+079415,080105,Cusco,Cusco,San Sebastián,2026-12-21 09:30,2026-12-21 12:30,imprevista,Rotura de tubería de agua potable,150,no,no,SEDACUSCO
+079414,150103,Lima,Lima,Ate,2026-12-21 09:15,2026-12-21 18:00,imprevista,Bajo nivel de reservorio o baja presión,2958,no,no,SEDAPAL
+079422,080401,Cusco,Calca,Calca,2026-12-21 09:00,2026-12-21 12:00,imprevista,"Lluvia, huaico o agua turbia",4950,no,no,EMSAPA CALCA
+079416,030101,Apurímac,Abancay,Abancay,2026-12-21 09:00,2026-12-21 13:00,imprevista,"Otra, sin precisar",2000,no,no,EMUSAP ABANCAY
+078743,150132,Lima,Lima,San Juan de Lurigancho,2026-12-21 09:00,2026-12-21 22:00,programada,Limpieza y desinfección de reservorio/cisterna,1200,no,no,SEDAPAL
+079417,050101,Ayacucho,Huamanga,Ayacucho,2026-12-21 08:50,2026-12-21 12:00,imprevista,Rotura de tubería de agua potable,100,no,no,SEDA AYACUCHO
+079409,080101,Cusco,Cusco,Cusco,2026-12-21 08:10,2026-12-21 11:10,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079408,080105,Cusco,Cusco,San Sebastián,2026-12-21 08:00,2026-12-21 11:00,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079403,070106,Callao,Callao,Ventanilla,2026-12-21 07:40,2026-12-21 15:00,imprevista,Falta de electricidad,4556,no,no,SEDAPAL
+079402,150115,Lima,Lima,La Victoria,2026-12-21 07:15,2026-12-21 10:15,imprevista,"Otra, sin precisar",18569,no,no,SEDAPAL
+079407,040704,Arequipa,Islay,Islay,2026-12-21 07:00,2026-12-22 05:00,imprevista,Rotura de tubería de agua potable,1282,no,no,SEDAPAR
+079406,150133,Lima,Lima,San Juan de Miraflores,2026-12-21 07:00,2026-12-21 15:00,imprevista,Fuga en conexión,878,no,no,SEDAPAL
+078762,150103,Lima,Lima,Ate,2026-12-21 07:00,2026-12-21 19:00,programada,Limpieza y desinfección de reservorio/cisterna,2478,no,no,SEDAPAL
+079404,150133,Lima,Lima,San Juan de Miraflores,2026-12-21 06:25,2026-12-21 13:00,imprevista,Bajo nivel de reservorio o baja presión,5364,no,no,SEDAPAL
+079401,150114,Lima,Lima,La Molina,2026-12-21 06:15,2026-12-21 14:15,imprevista,Fuga en conexión,5452,no,no,SEDAPAL
+079405,150108,Lima,Lima,Chorrillos,2026-12-21 06:00,2026-12-21 14:00,imprevista,Cambio de válvula,11877,no,no,SEDAPAL
+079400,150103,Lima,Lima,Ate,2026-12-21 06:00,2026-12-21 18:00,imprevista,Bajo nivel de reservorio o baja presión,8863,no,no,SEDAPAL
+079141,150140,Lima,Lima,Santiago de Surco,2026-12-21 05:00,2026-12-21 21:00,programada,Limpieza y desinfección de reservorio/cisterna,11,no,no,SEDAPAL
+079027,150140,Lima,Lima,Santiago de Surco,2026-12-21 05:00,2026-12-21 21:00,programada,Limpieza y desinfección de reservorio/cisterna,76,no,no,SEDAPAL
+079418,150601,Lima,Huaral,Huaral,2026-12-21 04:00,2026-12-21 12:00,imprevista,Falta de electricidad,2011,no,no,EMAPA HUARAL
+079396,150142,Lima,Lima,Villa El Salvador,2026-12-20 21:05,2026-12-21 01:00,imprevista,Bajo nivel de reservorio o baja presión,20097,no,no,SEDAPAL
+079464,130101,La Libertad,Trujillo,Trujillo,2026-12-20 18:00,2026-12-20 23:00,imprevista,Falla de bomba o pozo,3223,no,no,SEDALIB
+079394,150143,Lima,Lima,Villa María del Triunfo,2026-12-20 17:40,2026-12-20 21:00,imprevista,Bajo nivel de reservorio o baja presión,15995,no,no,SEDAPAL
+079393,150114,Lima,Lima,La Molina,2026-12-20 17:05,2026-12-20 23:55,imprevista,Bajo nivel de reservorio o baja presión,4656,no,no,SEDAPAL
+079465,130101,La Libertad,Trujillo,Trujillo,2026-12-20 16:00,2026-12-20 21:00,imprevista,Falta de electricidad,951,no,no,SEDALIB
+079460,130101,La Libertad,Trujillo,Trujillo,2026-12-20 16:00,2026-12-20 21:00,imprevista,Falla de bomba o pozo,2063,no,no,SEDALIB
+079395,030101,Apurímac,Abancay,Abancay,2026-12-20 16:00,2026-12-20 18:00,imprevista,"Otra, sin precisar",2000,no,no,EMUSAP ABANCAY
+079392,080105,Cusco,Cusco,San Sebastián,2026-12-20 14:45,2026-12-20 18:15,imprevista,Rotura de tubería por tercero,50,no,no,SEDACUSCO
+079436,130101,La Libertad,Trujillo,Trujillo,2026-12-20 13:00,2026-12-20 18:00,imprevista,Falla de bomba o pozo,3223,no,no,SEDALIB
+079390,140301,Lambayeque,Lambayeque,Lambayeque,2026-12-20 13:00,2026-12-21 06:00,imprevista,Falta de electricidad,7000,no,no,EPSEL
+079413,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-20 12:00,2026-12-20 15:30,imprevista,Rotura de tubería de agua potable,650,no,no,EPS MOQUEGUA
+079380,150132,Lima,Lima,San Juan de Lurigancho,2026-12-20 11:35,2026-12-20 23:55,imprevista,Falta de electricidad,18145,no,no,SEDAPAL
+079389,150142,Lima,Lima,Villa El Salvador,2026-12-20 11:05,2026-12-20 19:00,imprevista,Fuga en conexión,640,no,no,SEDAPAL
+079435,130101,La Libertad,Trujillo,Trujillo,2026-12-20 11:00,2026-12-20 16:00,imprevista,"Otra, sin precisar",16131,no,no,SEDALIB
+079433,130101,La Libertad,Trujillo,Trujillo,2026-12-20 11:00,2026-12-20 16:00,imprevista,Falta de electricidad,951,no,no,SEDALIB
+079431,130101,La Libertad,Trujillo,Trujillo,2026-12-20 11:00,2026-12-20 16:00,imprevista,Falla de bomba o pozo,2063,no,no,SEDALIB
+079378,150132,Lima,Lima,San Juan de Lurigancho,2026-12-20 10:35,2026-12-20 23:55,imprevista,Falta de electricidad,11796,no,no,SEDAPAL
+079379,150101,Lima,Lima,Lima,2026-12-20 10:00,2026-12-20 19:00,imprevista,Rotura de tubería de agua potable,64070,no,no,SEDAPAL
+079376,021809,Áncash,Santa,Nuevo Chimbote,2026-12-20 10:00,2026-12-20 18:00,imprevista,Falla de bomba o pozo,40000,no,no,SEDA CHIMBOTE
+079371,080101,Cusco,Cusco,Cusco,2026-12-20 09:10,2026-12-20 12:10,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079374,150132,Lima,Lima,San Juan de Lurigancho,2026-12-20 09:00,2026-12-20 23:55,imprevista,Falta de electricidad,62081,no,no,SEDAPAL
+079412,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-20 08:40,2026-12-20 14:30,imprevista,Rotura de tubería de agua potable,352,no,no,EPS MOQUEGUA
+079375,150142,Lima,Lima,Villa El Salvador,2026-12-20 08:30,2026-12-20 17:15,imprevista,Fuga en conexión,5629,no,no,SEDAPAL
+079370,150140,Lima,Lima,Santiago de Surco,2026-12-20 08:30,2026-12-20 16:00,imprevista,Cambio de válvula,6750,no,no,SEDAPAL
+079377,150133,Lima,Lima,San Juan de Miraflores,2026-12-20 08:25,2026-12-20 16:00,imprevista,Cambio de válvula,1730,no,no,SEDAPAL
+079369,080101,Cusco,Cusco,Cusco,2026-12-20 08:20,2026-12-20 11:20,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079430,130101,La Libertad,Trujillo,Trujillo,2026-12-20 08:00,2026-12-20 13:00,imprevista,Falla de bomba o pozo,3223,no,no,SEDALIB
+079367,150143,Lima,Lima,Villa María del Triunfo,2026-12-20 07:40,2026-12-20 17:00,imprevista,Fuga en conexión,8538,no,no,SEDAPAL
+079411,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-20 07:00,2026-12-20 12:30,imprevista,Rotura de tubería de agua potable,650,no,no,EPS MOQUEGUA
+079368,150103,Lima,Lima,Ate,2026-12-20 06:40,2026-12-20 15:40,imprevista,Bajo nivel de reservorio o baja presión,10564,no,no,SEDAPAL
+079467,130101,La Libertad,Trujillo,Trujillo,2026-12-20 06:00,2026-12-23 12:00,imprevista,Falla de bomba o pozo,2063,no,no,SEDALIB
+079466,130101,La Libertad,Trujillo,Trujillo,2026-12-20 06:00,2026-12-23 12:00,imprevista,Falla de bomba o pozo,3223,no,no,SEDALIB
+079437,130101,La Libertad,Trujillo,Trujillo,2026-12-20 06:00,2026-12-21 20:00,imprevista,Falla de bomba o pozo,8193,no,no,SEDALIB
+079429,130101,La Libertad,Trujillo,Trujillo,2026-12-20 06:00,2026-12-20 11:00,imprevista,Falta de electricidad,951,no,no,SEDALIB
+079428,130101,La Libertad,Trujillo,Trujillo,2026-12-20 06:00,2026-12-20 11:00,imprevista,Falla de bomba o pozo,2063,no,no,SEDALIB
+079373,140305,Lambayeque,Lambayeque,Mochumí,2026-12-20 06:00,2026-12-20 13:00,imprevista,Falla de bomba o pozo,1000,no,no,EPSEL
+079366,220909,San Martín,San Martín,La Banda de Shilcayo,2026-12-20 03:00,2026-12-20 08:55,imprevista,Baja producción en planta,2845,no,no,EMAPA SAN MARTIN
+079365,070101,Callao,Callao,Callao,2026-12-19 23:05,2026-12-20 10:30,imprevista,Rotura de tubería de agua potable,2407,no,no,SEDAPAL
+079364,150142,Lima,Lima,Villa El Salvador,2026-12-19 18:45,2026-12-19 23:55,imprevista,Fuga en conexión,890,no,no,SEDAPAL
+079363,080104,Cusco,Cusco,San Jerónimo,2026-12-19 17:00,2026-12-19 21:30,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079362,150114,Lima,Lima,La Molina,2026-12-19 16:30,2026-12-19 23:50,imprevista,Fuga en conexión,2306,no,no,SEDAPAL
+079361,080105,Cusco,Cusco,San Sebastián,2026-12-19 15:00,2026-12-19 19:00,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078760,150103,Lima,Lima,Ate,2026-12-19 14:00,2026-12-19 23:50,programada,Limpieza y desinfección de reservorio/cisterna,577,no,no,SEDAPAL
+079358,150142,Lima,Lima,Villa El Salvador,2026-12-19 13:05,2026-12-19 19:00,imprevista,Fuga en conexión,529,no,no,SEDAPAL
+079029,150106,Lima,Lima,Carabayllo,2026-12-19 12:00,2026-12-19 20:00,programada,Limpieza y desinfección de reservorio/cisterna,3012,no,no,SEDAPAL
+078784,070106,Callao,Callao,Ventanilla,2026-12-19 12:00,2026-12-19 19:30,programada,Limpieza y desinfección de reservorio/cisterna,494,no,no,SEDAPAL
+079356,150110,Lima,Lima,Comas,2026-12-19 11:40,2026-12-19 20:00,imprevista,Rotura de tubería de agua potable,48112,no,no,SEDAPAL
+079357,150106,Lima,Lima,Carabayllo,2026-12-19 11:10,2026-12-19 18:00,imprevista,Falta de electricidad,37083,no,no,SEDAPAL
+078761,150111,Lima,Lima,El Agustino,2026-12-19 11:00,2026-12-19 23:00,programada,Limpieza y desinfección de reservorio/cisterna,15206,no,no,SEDAPAL
+079352,150103,Lima,Lima,Ate,2026-12-19 10:00,2026-12-19 19:00,imprevista,Falta de electricidad,18079,no,no,SEDAPAL
+079134,160501,Loreto,Requena,Requena,2026-12-19 10:00,2026-12-19 16:00,programada,Limpieza y desinfección de reservorio/cisterna,1542,no,no,EPS SEDALORETO
+079118,140308,Lambayeque,Lambayeque,Olmos,2026-12-19 10:00,2026-12-19 17:00,programada,Trabajos de mejoramiento/rehabilitación,3200,no,no,EPSEL
+079355,180301,Moquegua,Ilo,Ilo,2026-12-19 09:30,2026-12-19 12:00,imprevista,"Otra, sin precisar",416,no,no,EPS ILO
+079350,150118,Lima,Lima,Lurigancho,2026-12-19 09:30,2026-12-19 17:30,imprevista,Rotura de tubería de agua potable,9635,no,no,SEDAPAL
+079348,080106,Cusco,Cusco,Santiago,2026-12-19 09:30,2026-12-19 12:30,imprevista,Rotura de tubería de agua potable,200,no,no,SEDACUSCO
+079354,180303,Moquegua,Ilo,Pacocha,2026-12-19 09:00,2026-12-19 14:00,imprevista,"Otra, sin precisar",366,no,no,EPS ILO
+079349,150103,Lima,Lima,Ate,2026-12-19 09:00,2026-12-19 19:00,imprevista,Falta de electricidad,17273,no,no,SEDAPAL
+079347,040107,Arequipa,Arequipa,Jacobo Hunter,2026-12-19 08:20,2026-12-19 11:50,imprevista,Rotura de tubería de agua potable,8541,no,no,SEDAPAR
+079360,040706,Arequipa,Islay,Punta de Bombón,2026-12-19 08:00,2026-12-19 17:00,imprevista,Rotura de tubería de agua potable,436,no,no,SEDAPAR
+078759,150103,Lima,Lima,Ate,2026-12-19 08:00,2026-12-19 20:00,programada,Limpieza y desinfección de reservorio/cisterna,170,no,no,SEDAPAL
+079345,150125,Lima,Lima,Puente Piedra,2026-12-19 07:00,2026-12-19 10:00,imprevista,"Otra, sin precisar",8210,no,no,SEDAPAL
+079346,150103,Lima,Lima,Ate,2026-12-19 06:30,2026-12-19 16:30,imprevista,Bajo nivel de reservorio o baja presión,10563,no,no,SEDAPAL
+079344,150106,Lima,Lima,Carabayllo,2026-12-18 23:40,2026-12-19 07:00,imprevista,Rotura de tubería de agua potable,6816,no,no,SEDAPAL
+079343,150142,Lima,Lima,Villa El Salvador,2026-12-18 22:00,2026-12-19 02:00,imprevista,Fuga en conexión,1220,no,no,SEDAPAL
+079359,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-18 18:30,2026-12-19 06:30,imprevista,"Otra, sin precisar",1000,no,no,EMUSAP
+079339,150125,Lima,Lima,Puente Piedra,2026-12-18 18:30,2026-12-19 01:00,imprevista,Rotura de tubería de agua potable,6839,no,no,SEDAPAL
+079338,150125,Lima,Lima,Puente Piedra,2026-12-18 18:25,2026-12-18 23:00,imprevista,Rotura de tubería de agua potable,8210,no,no,SEDAPAL
+079410,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-18 18:00,2026-12-19 11:30,imprevista,Falta de electricidad,1031,no,no,EPS MOQUEGUA
+079334,040101,Arequipa,Arequipa,Arequipa,2026-12-18 17:30,2026-12-18 21:00,imprevista,Rotura de tubería por tercero,18571,no,no,SEDAPAR
+079333,170101,Madre de Dios,Tambopata,Tambopata,2026-12-18 16:30,2026-12-18 18:00,imprevista,Rotura de tubería por tercero,1200,no,no,EPS EMAPAT
+079335,180301,Moquegua,Ilo,Ilo,2026-12-18 16:00,2026-12-18 18:30,imprevista,"Otra, sin precisar",620,no,no,EPS ILO
+079330,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-18 14:30,2026-12-18 18:00,imprevista,Falta de electricidad,1031,no,no,EPS MOQUEGUA
+079326,120305,Junín,Chanchamayo,San Ramón,2026-12-18 14:30,2026-12-18 19:00,imprevista,Rotura de tubería de agua potable,500,no,no,EPS SELVA CENTRAL
+079328,080401,Cusco,Calca,Calca,2026-12-18 14:00,2026-12-18 17:00,imprevista,Ejecución de empalme,4950,no,no,EMSAPA CALCA
+078984,150132,Lima,Lima,San Juan de Lurigancho,2026-12-18 14:00,2026-12-19 08:00,programada,"Otra, sin precisar",39932,no,no,SEDAPAL
+079329,150133,Lima,Lima,San Juan de Miraflores,2026-12-18 13:00,2026-12-18 20:00,imprevista,Fuga en conexión,3203,no,no,SEDAPAL
+078709,150103,Lima,Lima,Ate,2026-12-18 13:00,2026-12-18 23:50,programada,Limpieza y desinfección de reservorio/cisterna,1953,no,no,SEDAPAL
+079327,150114,Lima,Lima,La Molina,2026-12-18 12:45,2026-12-18 20:00,imprevista,Fuga en conexión,1747,no,no,SEDAPAL
+078924,150117,Lima,Lima,Los Olivos,2026-12-18 12:00,2026-12-18 20:00,programada,Limpieza y desinfección de reservorio/cisterna,4811,no,no,SEDAPAL
+078787,070106,Callao,Callao,Ventanilla,2026-12-18 12:00,2026-12-18 18:30,programada,Limpieza y desinfección de reservorio/cisterna,228,no,no,SEDAPAL
+079322,040112,Arequipa,Arequipa,Paucarpata,2026-12-18 11:40,2026-12-18 18:40,imprevista,Rotura de tubería de agua potable,3713,no,no,SEDAPAR
+079336,250101,Ucayali,Coronel Portillo,Callería,2026-12-18 11:30,2026-12-18 14:00,imprevista,Rotura de tubería de agua potable,23653,no,no,EMAPACOP
+079319,080105,Cusco,Cusco,San Sebastián,2026-12-18 11:15,2026-12-18 14:15,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079340,050401,Ayacucho,Huanta,Huanta,2026-12-18 11:00,2026-12-18 17:00,imprevista,"Otra, sin precisar",60,no,no,SEDA AYACUCHO
+079325,150142,Lima,Lima,Villa El Salvador,2026-12-18 11:00,2026-12-18 19:00,imprevista,Fuga en conexión,780,no,no,SEDAPAL
+079324,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-18 11:00,2026-12-18 15:00,imprevista,Rotura de tubería de agua potable,128,no,no,EPS MOQUEGUA
+079321,150110,Lima,Lima,Comas,2026-12-18 10:45,2026-12-18 18:00,imprevista,Rotura de tubería de agua potable,23734,no,no,SEDAPAL
+079320,150112,Lima,Lima,Independencia,2026-12-18 10:10,2026-12-18 18:00,imprevista,Rotura de tubería de agua potable,11209,no,no,SEDAPAL
+079318,150118,Lima,Lima,Lurigancho,2026-12-18 10:00,2026-12-18 18:00,programada,Rotura de tubería de agua potable,1164,no,no,SEDAPAL
+079171,140108,Lambayeque,Chiclayo,Monsefú,2026-12-18 10:00,2026-12-19 06:00,imprevista,Trabajos de mejoramiento/rehabilitación,4000,no,no,EPSEL
+079052,020101,Áncash,Huaraz,Huaraz,2026-12-18 10:00,2026-12-18 14:30,programada,Limpieza y desinfección de reservorio/cisterna,337,no,no,EPS CHAVIN
+078796,150136,Lima,Lima,San Miguel,2026-12-18 10:00,2026-12-18 22:00,programada,Limpieza y desinfección de reservorio/cisterna,1035,no,no,SEDAPAL
+079313,150103,Lima,Lima,Ate,2026-12-18 09:00,2026-12-18 20:55,imprevista,Bajo nivel de reservorio o baja presión,5377,no,no,SEDAPAL
+078985,150132,Lima,Lima,San Juan de Lurigancho,2026-12-18 09:00,2026-12-18 23:00,programada,Ejecución de empalme,754,no,no,SEDAPAL
+078536,150132,Lima,Lima,San Juan de Lurigancho,2026-12-18 09:00,2026-12-18 22:00,programada,Limpieza y desinfección de reservorio/cisterna,510,no,no,SEDAPAL
+079314,040112,Arequipa,Arequipa,Paucarpata,2026-12-18 08:40,2026-12-18 11:10,programada,Rotura de tubería de agua potable,3713,no,no,SEDAPAR
+078708,150103,Lima,Lima,Ate,2026-12-18 08:00,2026-12-18 20:00,programada,Limpieza y desinfección de reservorio/cisterna,120,no,no,SEDAPAL
+079308,150133,Lima,Lima,San Juan de Miraflores,2026-12-18 07:15,2026-12-18 15:00,imprevista,Fuga en conexión,1042,no,no,SEDAPAL
+079307,150103,Lima,Lima,Ate,2026-12-18 06:15,2026-12-18 14:15,imprevista,Fuga en conexión,1058,no,no,SEDAPAL
+079315,140110,Lambayeque,Chiclayo,Oyotún,2026-12-18 06:00,2026-12-18 13:00,imprevista,Falla de bomba o pozo,1200,no,no,EPSEL
+079312,150140,Lima,Lima,Santiago de Surco,2026-12-18 06:00,2026-12-18 13:00,imprevista,Cambio de válvula,10149,no,no,SEDAPAL
+079310,140301,Lambayeque,Lambayeque,Lambayeque,2026-12-18 06:00,2026-12-18 12:00,imprevista,Falta de electricidad,7000,no,no,EPSEL
+079309,110204,Ica,Chincha,Chincha Baja,2026-12-18 06:00,2026-12-18 19:00,imprevista,Falla de bomba o pozo,1542,no,no,EPS SEMAPACH
+079306,150103,Lima,Lima,Ate,2026-12-18 06:00,2026-12-18 14:00,imprevista,Rotura de tubería de agua potable,2157,no,no,SEDAPAL
+079305,150118,Lima,Lima,Lurigancho,2026-12-18 06:00,2026-12-18 14:00,imprevista,Rotura de tubería de agua potable,353,no,no,SEDAPAL
+078981,040112,Arequipa,Arequipa,Paucarpata,2026-12-18 06:00,2026-12-18 23:00,programada,Limpieza y desinfección de reservorio/cisterna,6108,no,no,SEDAPAR
+079304,150125,Lima,Lima,Puente Piedra,2026-12-18 05:45,2026-12-18 13:00,imprevista,Rotura de tubería por tercero,8210,no,no,SEDAPAL
+079023,150140,Lima,Lima,Santiago de Surco,2026-12-18 05:00,2026-12-18 21:00,programada,Limpieza y desinfección de reservorio/cisterna,99,no,no,SEDAPAL
+079080,080901,Cusco,La Convención,Santa Ana (Quillabamba),2026-12-18 00:00,2026-12-19 12:00,programada,"Otra, sin precisar",4943,no,no,EPS EMAQ
+079303,150110,Lima,Lima,Comas,2026-12-17 22:45,2026-12-18 05:00,imprevista,Rotura de tubería de agua potable,15342,no,no,SEDAPAL
+079301,150143,Lima,Lima,Villa María del Triunfo,2026-12-17 19:15,2026-12-18 02:00,imprevista,Rotura de tubería por tercero,227,no,no,SEDAPAL
+079280,240301,Tumbes,Zarumilla,Zarumilla,2026-12-17 18:00,2026-12-19 18:00,imprevista,Falla de bomba o pozo,982,no,no,AGUA TUMBES
+079295,150512,Lima,Cañete,Quilmaná,2026-12-17 17:45,2026-12-19 18:00,imprevista,Falla de bomba o pozo,479,no,no,EMAPA CAÑETE
+079311,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-17 17:20,2026-12-17 20:30,imprevista,Rotura de tubería de agua potable,7,no,no,EPS MOQUEGUA
+079287,150125,Lima,Lima,Puente Piedra,2026-12-17 16:50,2026-12-18 00:00,imprevista,Rotura de tubería de agua potable,8210,no,no,SEDAPAL
+079332,170101,Madre de Dios,Tambopata,Tambopata,2026-12-17 16:30,2026-12-18 18:00,imprevista,Rotura de tubería por tercero,1200,no,no,EPS EMAPAT
+079285,150143,Lima,Lima,Villa María del Triunfo,2026-12-17 16:10,2026-12-17 22:00,imprevista,Bajo nivel de reservorio o baja presión,14811,no,no,SEDAPAL
+079300,180301,Moquegua,Ilo,Ilo,2026-12-17 16:00,2026-12-17 18:30,imprevista,Rotura de tubería por tercero,358,no,no,EPS ILO
+079290,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-17 15:30,2026-12-18 05:30,imprevista,"Otra, sin precisar",1000,no,no,EMUSAP
+079288,150143,Lima,Lima,Villa María del Triunfo,2026-12-17 15:00,2026-12-17 21:00,imprevista,"Otra, sin precisar",5308,no,no,SEDAPAL
+079284,080108,Cusco,Cusco,Wanchaq,2026-12-17 15:00,2026-12-17 18:00,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079051,020105,Áncash,Huaraz,Independencia,2026-12-17 15:00,2026-12-17 20:30,programada,Limpieza y desinfección de reservorio/cisterna,3891,no,no,EPS CHAVIN
+078980,080101,Cusco,Cusco,Cusco,2026-12-17 15:00,2026-12-17 22:00,programada,Ejecución de empalme,70000,no,no,SEDACUSCO
+079278,150111,Lima,Lima,El Agustino,2026-12-17 14:30,2026-12-17 22:30,imprevista,Rotura de tubería de agua potable,1723,no,no,SEDAPAL
+079277,150141,Lima,Lima,Surquillo,2026-12-17 14:10,2026-12-17 20:10,imprevista,Rotura de tubería de agua potable,5648,no,no,SEDAPAL
+079255,081101,Cusco,Paucartambo,Paucartambo,2026-12-17 14:00,2026-12-17 16:00,programada,Limpieza y desinfección de reservorio/cisterna,100,no,no,SEDACUSCO
+079289,150142,Lima,Lima,Villa El Salvador,2026-12-17 13:30,2026-12-17 19:30,imprevista,"Otra, sin precisar",10626,no,no,SEDAPAL
+079003,170103,Madre de Dios,Tambopata,Las Piedras,2026-12-17 13:00,2026-12-17 23:00,programada,Limpieza y desinfección de reservorio/cisterna,2500,no,no,EPS EMAPAT
+078639,150103,Lima,Lima,Ate,2026-12-17 13:00,2026-12-17 23:50,programada,Limpieza y desinfección de reservorio/cisterna,4280,no,no,SEDAPAL
+079275,150103,Lima,Lima,Ate,2026-12-17 12:50,2026-12-17 20:50,imprevista,Fuga en conexión,6021,no,no,SEDAPAL
+079279,140105,Lambayeque,Chiclayo,José Leonardo Ortiz,2026-12-17 12:00,2026-12-17 18:00,imprevista,Rotura de tubería por tercero,15000,no,no,EPSEL
+079261,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-17 12:00,2026-12-17 20:00,programada,Limpieza y desinfección de reservorio/cisterna,10000,no,no,EMUSAP
+078919,150125,Lima,Lima,Puente Piedra,2026-12-17 12:00,2026-12-17 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1881,no,no,SEDAPAL
+079267,150115,Lima,Lima,La Victoria,2026-12-17 11:10,2026-12-17 20:00,imprevista,Rotura de tubería de agua potable,49174,no,no,SEDAPAL
+079276,040706,Arequipa,Islay,Punta de Bombón,2026-12-17 11:00,2026-12-18 11:00,imprevista,Falta de electricidad,540,no,no,SEDAPAR
+079268,060801,Cajamarca,Jaén,Jaén,2026-12-17 11:00,2026-12-17 13:00,imprevista,Rotura de tubería por tercero,1500,no,no,EPS MARAÑON
+078641,150103,Lima,Lima,Ate,2026-12-17 11:00,2026-12-17 23:00,programada,Limpieza y desinfección de reservorio/cisterna,349,no,no,SEDAPAL
+079281,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-17 10:40,2026-12-17 12:00,imprevista,Rotura de tubería de agua potable,329,no,no,EPS MOQUEGUA
+079274,150143,Lima,Lima,Villa María del Triunfo,2026-12-17 10:30,2026-12-17 19:30,imprevista,Fuga en conexión,1433,no,no,SEDAPAL
+078793,150101,Lima,Lima,Lima,2026-12-17 10:00,2026-12-17 22:00,programada,Limpieza y desinfección de reservorio/cisterna,604,no,no,SEDAPAL
+079262,080105,Cusco,Cusco,San Sebastián,2026-12-17 09:55,2026-12-17 12:55,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079263,150103,Lima,Lima,Ate,2026-12-17 09:40,2026-12-17 21:00,imprevista,Bajo nivel de reservorio o baja presión,22075,no,no,SEDAPAL
+079282,090118,Huancavelica,Huancavelica,Ascensión,2026-12-17 09:30,2026-12-19 11:30,imprevista,"Lluvia, huaico o agua turbia",60,no,no,EPS EMAPA HUANCAVELICA
+079259,080105,Cusco,Cusco,San Sebastián,2026-12-17 09:10,2026-12-17 12:10,programada,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079260,150103,Lima,Lima,Ate,2026-12-17 09:05,2026-12-17 21:05,imprevista,Fuga en conexión,3852,no,no,SEDAPAL
+079273,150142,Lima,Lima,Villa El Salvador,2026-12-17 09:00,2026-12-17 13:00,imprevista,Bajo nivel de reservorio o baja presión,20094,no,no,SEDAPAL
+079272,080401,Cusco,Calca,Calca,2026-12-17 09:00,2026-12-17 11:00,imprevista,"Lluvia, huaico o agua turbia",4950,no,no,EMSAPA CALCA
+079271,150142,Lima,Lima,Villa El Salvador,2026-12-17 09:00,2026-12-17 19:00,imprevista,Rotura de tubería de agua potable,2545,no,no,SEDAPAL
+078534,150132,Lima,Lima,San Juan de Lurigancho,2026-12-17 09:00,2026-12-17 22:00,programada,Limpieza y desinfección de reservorio/cisterna,896,no,no,SEDAPAL
+079269,050401,Ayacucho,Huanta,Huanta,2026-12-17 08:30,2026-12-17 13:00,imprevista,Rotura de tubería de agua potable,32,no,no,SEDA AYACUCHO
+079270,150142,Lima,Lima,Villa El Salvador,2026-12-17 08:00,2026-12-17 18:00,imprevista,Fuga en conexión,716,no,no,SEDAPAL
+079191,110101,Ica,Ica,Ica,2026-12-17 08:00,2026-12-17 18:00,programada,Corte de servicio de electricidad,10214,no,no,EMAPICA
+078640,150111,Lima,Lima,El Agustino,2026-12-17 08:00,2026-12-17 20:00,programada,Limpieza y desinfección de reservorio/cisterna,266,no,no,SEDAPAL
+079256,080101,Cusco,Cusco,Cusco,2026-12-17 07:35,2026-12-17 10:35,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079257,150128,Lima,Lima,Rímac,2026-12-17 07:05,2026-12-17 14:00,imprevista,Falta de electricidad,2742,no,no,SEDAPAL
+079286,130101,La Libertad,Trujillo,Trujillo,2026-12-17 06:30,2026-12-17 11:30,imprevista,Falla de bomba o pozo,8381,no,no,SEDALIB
+079258,150509,Lima,Cañete,Mala,2026-12-17 06:30,2026-12-17 11:30,imprevista,Rotura de línea de impulsión,3966,no,no,EMAPA CAÑETE
+079266,140109,Lambayeque,Chiclayo,Nueva Arica,2026-12-17 06:00,2026-12-17 12:10,imprevista,Falla de bomba o pozo,650,no,no,EPSEL
+079264,040704,Arequipa,Islay,Islay,2026-12-17 06:00,2026-12-18 05:00,imprevista,Falta de electricidad,1282,no,no,SEDAPAR
+079254,150114,Lima,Lima,La Molina,2026-12-17 06:00,2026-12-17 14:00,imprevista,Fuga en conexión,2580,no,no,SEDAPAL
+079253,150103,Lima,Lima,Ate,2026-12-17 06:00,2026-12-17 14:00,imprevista,Rotura de tubería de agua potable,178,no,no,SEDAPAL
+079252,150111,Lima,Lima,El Agustino,2026-12-17 06:00,2026-12-17 14:00,imprevista,Fuga en conexión,4111,no,no,SEDAPAL
+078691,040109,Arequipa,Arequipa,Mariano Melgar,2026-12-17 06:00,2026-12-17 23:00,programada,Limpieza y desinfección de reservorio/cisterna,13130,no,no,SEDAPAR
+078829,150140,Lima,Lima,Santiago de Surco,2026-12-17 05:00,2026-12-17 21:00,programada,Limpieza y desinfección de reservorio/cisterna,947,no,no,SEDAPAL
+079184,210201,Puno,Azángaro,Azángaro,2026-12-17 00:00,2026-12-17 09:15,programada,Limpieza y desinfección de reservorio/cisterna,8121,no,no,EPS NOR PUNO
+079251,150135,Lima,Lima,San Martín de Porres,2026-12-16 22:55,2026-12-17 05:00,imprevista,"Otra, sin precisar",16586,no,no,SEDAPAL
+079250,150108,Lima,Lima,Chorrillos,2026-12-16 22:35,2026-12-17 03:00,imprevista,Rotura de tubería por tercero,1734,no,no,SEDAPAL
+079247,070101,Callao,Callao,Callao,2026-12-16 21:40,2026-12-17 03:20,imprevista,Rotura de tubería de agua potable,4188,no,no,SEDAPAL
+079246,150142,Lima,Lima,Villa El Salvador,2026-12-16 21:25,2026-12-17 01:00,imprevista,"Otra, sin precisar",1250,no,no,SEDAPAL
+079244,150137,Lima,Lima,Santa Anita,2026-12-16 18:45,2026-12-16 23:55,imprevista,Fuga en conexión,9254,no,no,SEDAPAL
+079243,070101,Callao,Callao,Callao,2026-12-16 18:40,2026-12-17 00:55,imprevista,Bajo nivel de reservorio o baja presión,5889,no,no,SEDAPAL
+079242,150111,Lima,Lima,El Agustino,2026-12-16 18:20,2026-12-16 23:55,imprevista,Fuga en conexión,4248,no,no,SEDAPAL
+079240,150142,Lima,Lima,Villa El Salvador,2026-12-16 18:10,2026-12-16 23:55,imprevista,Fuga en conexión,988,no,no,SEDAPAL
+079249,110204,Ica,Chincha,Chincha Baja,2026-12-16 18:00,2026-12-17 19:00,imprevista,Falla de bomba o pozo,1542,no,no,EPS SEMAPACH
+079238,150142,Lima,Lima,Villa El Salvador,2026-12-16 18:00,2026-12-16 23:55,imprevista,Fuga en conexión,878,no,no,SEDAPAL
+079231,240301,Tumbes,Zarumilla,Zarumilla,2026-12-16 18:00,2026-12-17 18:00,imprevista,Falla de bomba o pozo,982,no,no,AGUA TUMBES
+078929,140301,Lambayeque,Lambayeque,Lambayeque,2026-12-16 18:00,2026-12-16 22:00,programada,Trabajos de mejoramiento/rehabilitación,8000,no,no,EPSEL
+079245,040104,Arequipa,Arequipa,Cerro Colorado,2026-12-16 17:00,2026-12-16 23:55,imprevista,Rotura de tubería de agua potable,5210,no,no,SEDAPAR
+079233,150125,Lima,Lima,Puente Piedra,2026-12-16 16:25,2026-12-16 23:00,imprevista,Cambio de válvula,8210,no,no,SEDAPAL
+079232,150143,Lima,Lima,Villa María del Triunfo,2026-12-16 15:00,2026-12-16 22:00,imprevista,Mantenimiento de redes secundarias,1786,no,no,SEDAPAL
+079225,150142,Lima,Lima,Villa El Salvador,2026-12-16 14:40,2026-12-16 20:00,imprevista,Fuga en conexión,10625,no,no,SEDAPAL
+079224,080105,Cusco,Cusco,San Sebastián,2026-12-16 14:30,2026-12-16 18:30,imprevista,Rotura de tubería de agua potable,50,no,no,SEDACUSCO
+079220,150121,Lima,Lima,Pueblo Libre,2026-12-16 13:40,2026-12-16 23:55,imprevista,Rotura de tubería de agua potable,793,no,no,SEDAPAL
+079221,180303,Moquegua,Ilo,Pacocha,2026-12-16 13:15,2026-12-16 14:30,imprevista,Fuga en conexión,235,no,no,EPS ILO
+078569,150103,Lima,Lima,Ate,2026-12-16 13:00,2026-12-16 23:50,programada,Limpieza y desinfección de reservorio/cisterna,2520,no,no,SEDAPAL
+079230,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-16 12:40,2026-12-16 16:00,imprevista,Rotura de tubería por tercero,229,no,no,EPS MOQUEGUA
+079222,150143,Lima,Lima,Villa María del Triunfo,2026-12-16 12:00,2026-12-16 17:00,imprevista,Fuga en conexión,2598,no,no,SEDAPAL
+079219,180301,Moquegua,Ilo,Ilo,2026-12-16 12:00,2026-12-16 15:30,imprevista,Fuga en conexión,1443,no,no,EPS ILO
+078925,230105,Tacna,Tacna,Inclán,2026-12-16 12:00,2026-12-17 05:00,programada,Limpieza y desinfección de reservorio/cisterna,10000,no,no,EPS TACNA
+078916,150117,Lima,Lima,Los Olivos,2026-12-16 12:00,2026-12-16 20:00,programada,Limpieza y desinfección de reservorio/cisterna,2478,no,no,SEDAPAL
+078720,070106,Callao,Callao,Ventanilla,2026-12-16 12:00,2026-12-16 18:30,programada,Limpieza y desinfección de reservorio/cisterna,4015,no,no,SEDAPAL
+079226,050115,Ayacucho,Huamanga,Jesús Nazareno,2026-12-16 10:30,2026-12-16 13:40,imprevista,Rotura de tubería de agua potable,600,no,no,SEDA AYACUCHO
+079213,150122,Lima,Lima,Miraflores,2026-12-16 10:10,2026-12-16 16:00,imprevista,Cambio de válvula,6664,no,no,SEDAPAL
+079234,080901,Cusco,La Convención,Santa Ana (Quillabamba),2026-12-16 10:00,2026-12-16 14:00,imprevista,"Otra, sin precisar",2347,no,no,EPS EMAQ
+079216,040706,Arequipa,Islay,Punta de Bombón,2026-12-16 10:00,2026-12-17 09:30,imprevista,Falla de bomba o pozo,540,no,no,SEDAPAR
+079211,150142,Lima,Lima,Villa El Salvador,2026-12-16 10:00,2026-12-16 17:00,imprevista,Bajo nivel de reservorio o baja presión,36754,no,no,SEDAPAL
+078811,150101,Lima,Lima,Lima,2026-12-16 10:00,2026-12-16 22:00,programada,Ejecución de empalme,1022,no,no,SEDAPAL
+078568,150103,Lima,Lima,Ate,2026-12-16 10:00,2026-12-16 22:00,programada,Limpieza y desinfección de reservorio/cisterna,612,no,no,SEDAPAL
+079215,150106,Lima,Lima,Carabayllo,2026-12-16 09:55,2026-12-16 17:00,imprevista,"Otra, sin precisar",7674,no,no,SEDAPAL
+079210,040112,Arequipa,Arequipa,Paucarpata,2026-12-16 09:50,2026-12-16 14:20,imprevista,Rotura de tubería de agua potable,3713,no,no,SEDAPAR
+079218,180303,Moquegua,Ilo,Pacocha,2026-12-16 09:20,2026-12-16 11:30,imprevista,Fuga en conexión,235,no,no,EPS ILO
+079223,150142,Lima,Lima,Villa El Salvador,2026-12-16 09:00,2026-12-16 18:00,imprevista,Fuga en conexión,11758,no,no,SEDAPAL
+078741,150132,Lima,Lima,San Juan de Lurigancho,2026-12-16 09:00,2026-12-16 23:00,programada,Ejecución de empalme,718,no,no,SEDAPAL
+078533,150132,Lima,Lima,San Juan de Lurigancho,2026-12-16 09:00,2026-12-16 22:00,programada,Limpieza y desinfección de reservorio/cisterna,1200,no,no,SEDAPAL
+079208,150103,Lima,Lima,Ate,2026-12-16 08:50,2026-12-16 18:50,imprevista,"Otra, sin precisar",22421,no,no,SEDAPAL
+079205,150133,Lima,Lima,San Juan de Miraflores,2026-12-16 07:15,2026-12-16 17:00,imprevista,"Otra, sin precisar",593,no,no,SEDAPAL
+078567,150103,Lima,Lima,Ate,2026-12-16 07:00,2026-12-16 19:00,programada,Limpieza y desinfección de reservorio/cisterna,179,no,no,SEDAPAL
+079202,150142,Lima,Lima,Villa El Salvador,2026-12-16 06:15,2026-12-16 15:00,imprevista,"Otra, sin precisar",8996,no,no,SEDAPAL
+079201,150114,Lima,Lima,La Molina,2026-12-16 06:15,2026-12-16 14:15,imprevista,Rotura de tubería de agua potable,5557,no,no,SEDAPAL
+079214,040701,Arequipa,Islay,Mollendo,2026-12-16 06:00,2026-12-17 05:00,imprevista,Rotura de tubería de agua potable,1042,no,no,SEDAPAR
+079209,240103,Tumbes,Tumbes,La Cruz,2026-12-16 06:00,2026-12-21 16:00,imprevista,"Lluvia, huaico o agua turbia",4515,no,no,AGUA TUMBES
+079207,240203,Tumbes,Contralmirante Villar,Canoas de Punta Sal,2026-12-16 06:00,2026-12-21 18:00,imprevista,"Lluvia, huaico o agua turbia",1175,no,no,AGUA TUMBES
+079204,180301,Moquegua,Ilo,Ilo,2026-12-16 06:00,2026-12-16 12:00,imprevista,Fuga en conexión,1452,no,no,EPS ILO
+079200,150137,Lima,Lima,Santa Anita,2026-12-16 06:00,2026-12-16 14:00,imprevista,Rotura de tubería de agua potable,3967,no,no,SEDAPAL
+079199,150103,Lima,Lima,Ate,2026-12-16 06:00,2026-12-16 14:00,imprevista,Rotura de tubería de agua potable,178,no,no,SEDAPAL
+078685,0401,Arequipa,Arequipa,Cerro Colorado; Cayma,2026-12-16 06:00,2026-12-16 23:00,programada,Limpieza y desinfección de reservorio/cisterna,16179,no,no,SEDAPAR
+078827,150140,Lima,Lima,Santiago de Surco,2026-12-16 05:00,2026-12-16 21:00,programada,Limpieza y desinfección de reservorio/cisterna,159,no,no,SEDAPAL
+079198,150136,Lima,Lima,San Miguel,2026-12-16 02:45,2026-12-16 13:00,imprevista,Cambio de válvula,2286,no,no,SEDAPAL
+079197,180301,Moquegua,Ilo,Ilo,2026-12-15 22:00,2026-12-16 06:00,imprevista,Fuga en conexión,1443,no,no,EPS ILO
+079196,070101,Callao,Callao,Callao,2026-12-15 19:05,2026-12-16 03:30,imprevista,Rotura de tubería por tercero,4103,no,no,SEDAPAL
+078724,110106,Ica,Ica,Parcona,2026-12-15 19:00,2026-12-16 05:00,programada,Limpieza y desinfección de reservorio/cisterna,250,no,no,EMAPICA
+079195,150142,Lima,Lima,Villa El Salvador,2026-12-15 18:30,2026-12-16 02:00,imprevista,Fuga en conexión,1320,no,no,SEDAPAL
+079194,150111,Lima,Lima,El Agustino,2026-12-15 18:10,2026-12-15 23:55,imprevista,Rotura de tubería de agua potable,4819,no,no,SEDAPAL
+079187,150135,Lima,Lima,San Martín de Porres,2026-12-15 16:05,2026-12-16 00:00,imprevista,Rotura de tubería de agua potable,5384,no,no,SEDAPAL
+079185,060801,Cajamarca,Jaén,Jaén,2026-12-15 16:00,2026-12-15 18:30,imprevista,Rotura de tubería de agua potable,1500,no,no,EPS MARAÑON
+079190,050101,Ayacucho,Huamanga,Ayacucho,2026-12-15 15:35,2026-12-15 18:30,imprevista,Rotura de tubería de agua potable,30,no,no,SEDA AYACUCHO
+079186,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-15 15:30,2026-12-15 18:00,imprevista,Rotura de tubería de agua potable,277,no,no,EPS MOQUEGUA
+079181,150130,Lima,Lima,San Borja,2026-12-15 15:30,2026-12-15 22:00,imprevista,Rotura de tubería de agua potable,3411,no,no,SEDAPAL
+078684,110106,Ica,Ica,Parcona,2026-12-15 15:30,2026-12-15 23:55,programada,Limpieza y desinfección de reservorio/cisterna,262,no,no,EMAPICA
+079182,150119,Lima,Lima,Lurín,2026-12-15 15:00,2026-12-15 23:00,imprevista,Bajo nivel de reservorio o baja presión,3061,no,no,SEDAPAL
+079180,150143,Lima,Lima,Villa María del Triunfo,2026-12-15 15:00,2026-12-15 20:00,imprevista,Mantenimiento de redes secundarias,9373,no,no,SEDAPAL
+079050,020101,Áncash,Huaraz,Huaraz,2026-12-15 15:00,2026-12-15 20:30,programada,Limpieza y desinfección de reservorio/cisterna,3156,no,no,EPS CHAVIN
+079179,150118,Lima,Lima,Lurigancho,2026-12-15 14:55,2026-12-15 21:55,imprevista,Fuga en conexión,1598,no,no,SEDAPAL
+079178,150504,Lima,Cañete,Cerro Azul,2026-12-15 14:15,2027-01-05 18:00,imprevista,Rotura de tubería por tercero,215,no,no,EMAPA CAÑETE
+078682,110106,Ica,Ica,Parcona,2026-12-15 13:15,2026-12-15 23:30,programada,Limpieza y desinfección de reservorio/cisterna,3981,no,no,EMAPICA
+078415,150103,Lima,Lima,Ate,2026-12-15 13:00,2026-12-15 23:50,programada,Limpieza y desinfección de reservorio/cisterna,5151,no,no,SEDAPAL
+079176,150135,Lima,Lima,San Martín de Porres,2026-12-15 12:55,2026-12-15 20:00,imprevista,Rotura de tubería de agua potable,19016,no,no,SEDAPAL
+078823,150125,Lima,Lima,Puente Piedra,2026-12-15 12:00,2026-12-15 20:00,programada,Limpieza y desinfección de reservorio/cisterna,4585,no,no,SEDAPAL
+078779,140304,Lambayeque,Lambayeque,Jayanca,2026-12-15 12:00,2026-12-15 18:00,programada,Trabajos de mejoramiento/rehabilitación,1900,no,no,EPSEL
+078751,150140,Lima,Lima,Santiago de Surco,2026-12-15 12:00,2026-12-15 23:00,programada,Ejecución de empalme,492,no,no,SEDAPAL
+078734,070106,Callao,Callao,Ventanilla,2026-12-15 12:00,2026-12-15 18:30,programada,Limpieza y desinfección de reservorio/cisterna,856,no,no,SEDAPAL
+079175,140301,Lambayeque,Lambayeque,Lambayeque,2026-12-15 11:55,2026-12-15 14:00,imprevista,"Otra, sin precisar",7000,no,no,EPSEL
+079192,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-15 11:00,2026-12-16 05:00,imprevista,"Otra, sin precisar",1000,no,no,EMUSAP
+078417,150103,Lima,Lima,Ate,2026-12-15 11:00,2026-12-15 23:00,programada,Limpieza y desinfección de reservorio/cisterna,24143,no,no,SEDAPAL
+079173,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-15 10:35,2026-12-15 13:00,imprevista,Rotura de tubería por tercero,128,no,no,EPS MOQUEGUA
+079164,150103,Lima,Lima,Ate,2026-12-15 10:15,2026-12-15 19:15,imprevista,Cambio de válvula,4339,no,no,SEDAPAL
+078680,110106,Ica,Ica,Parcona,2026-12-15 10:15,2026-12-15 21:00,programada,Limpieza y desinfección de reservorio/cisterna,3981,no,no,EMAPICA
+079169,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-15 10:00,2026-12-15 12:00,imprevista,Rotura de tubería de agua potable,1028,no,no,EPS MOQUEGUA
+079168,150143,Lima,Lima,Villa María del Triunfo,2026-12-15 10:00,2026-12-15 18:00,imprevista,Fuga en conexión,6176,no,no,SEDAPAL
+079165,040107,Arequipa,Arequipa,Jacobo Hunter,2026-12-15 10:00,2026-12-15 14:30,imprevista,Rotura de tubería de agua potable,8541,no,no,SEDAPAR
+078637,150101,Lima,Lima,Lima,2026-12-15 10:00,2026-12-15 22:00,programada,Cambio de grifo contra incendio,3522,no,no,SEDAPAL
+076323,080103,Cusco,Cusco,Poroy,2026-12-15 10:00,2026-12-15 12:00,programada,Limpieza y desinfección de reservorio/cisterna,50,no,no,SEDACUSCO
+079183,040706,Arequipa,Islay,Punta de Bombón,2026-12-15 09:00,2026-12-16 09:00,imprevista,Falla de bomba o pozo,540,no,no,SEDAPAR
+079172,060101,Cajamarca,Cajamarca,Cajamarca,2026-12-15 09:00,2026-12-15 16:00,imprevista,Rotura de tubería de agua potable,7000,no,no,EPS SEDACAJ
+079167,150142,Lima,Lima,Villa El Salvador,2026-12-15 09:00,2026-12-15 14:00,imprevista,Bajo nivel de reservorio o baja presión,14984,no,no,SEDAPAL
+079166,150133,Lima,Lima,San Juan de Miraflores,2026-12-15 09:00,2026-12-15 19:00,imprevista,Bajo nivel de reservorio o baja presión,2288,no,no,SEDAPAL
+079161,240301,Tumbes,Zarumilla,Zarumilla,2026-12-15 09:00,2026-12-16 18:00,imprevista,Falla de bomba o pozo,982,no,no,AGUA TUMBES
+078532,150132,Lima,Lima,San Juan de Lurigancho,2026-12-15 09:00,2026-12-15 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1260,no,no,SEDAPAL
+079162,180301,Moquegua,Ilo,Ilo,2026-12-15 08:30,2026-12-15 13:00,imprevista,"Otra, sin precisar",434,no,no,EPS ILO
+079159,040706,Arequipa,Islay,Punta de Bombón,2026-12-15 08:00,2026-12-15 12:00,imprevista,Rotura de línea de impulsión,104,no,no,SEDAPAR
+079158,160101,Loreto,Maynas,Iquitos,2026-12-15 08:00,2026-12-15 17:00,imprevista,"Otra, sin precisar",96749,no,no,EPS SEDALORETO
+078677,110106,Ica,Ica,Parcona,2026-12-15 08:00,2026-12-15 18:00,programada,Limpieza y desinfección de reservorio/cisterna,1333,no,no,EMAPICA
+079157,040701,Arequipa,Islay,Mollendo,2026-12-15 07:00,2026-12-15 11:00,imprevista,Rotura de tubería por tercero,899,no,no,SEDAPAR
+079010,211101,Puno,San Román,Juliaca,2026-12-15 07:00,2026-12-16 05:00,programada,"Otra, sin precisar",58588,no,no,EPS SEDAJULIACA
+078416,150103,Lima,Lima,Ate,2026-12-15 07:00,2026-12-15 19:00,programada,Limpieza y desinfección de reservorio/cisterna,1733,no,no,SEDAPAL
+079189,150125,Lima,Lima,Puente Piedra,2026-12-15 06:45,2026-12-15 17:00,imprevista,Rotura de tubería de agua potable,7578,no,no,SEDAPAL
+079155,040101,Arequipa,Arequipa,Arequipa,2026-12-15 06:00,2026-12-15 10:30,imprevista,Rotura de tubería de agua potable,1298,no,no,SEDAPAR
+079154,150103,Lima,Lima,Ate,2026-12-15 06:00,2026-12-15 14:00,imprevista,Rotura de tubería de agua potable,1463,no,no,SEDAPAL
+078669,040102,Arequipa,Arequipa,Alto Selva Alegre,2026-12-15 06:00,2026-12-15 23:00,programada,Limpieza y desinfección de reservorio/cisterna,14018,no,no,SEDAPAR
+079174,150132,Lima,Lima,San Juan de Lurigancho,2026-12-15 05:10,2026-12-15 16:00,imprevista,Rotura de tubería de agua potable,865,no,no,SEDAPAL
+078750,1501,Lima,Lima,Chorrillos; Santiago de Surco,2026-12-15 05:00,2026-12-15 21:00,programada,Limpieza y desinfección de reservorio/cisterna,2476,no,no,SEDAPAL
+078690,040208,Arequipa,Camaná,Samuel Pastor,2026-12-15 05:00,2026-12-15 20:00,programada,Limpieza y desinfección de reservorio/cisterna,2143,no,no,SEDAPAR
+079156,150143,Lima,Lima,Villa María del Triunfo,2026-12-15 00:15,2026-12-15 09:00,imprevista,Rotura de tubería de agua potable,2299,no,no,SEDAPAL
+079160,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-14 19:45,2026-12-14 22:30,imprevista,Rotura de tubería de agua potable,332,no,no,EPS MOQUEGUA
+079147,150110,Lima,Lima,Comas,2026-12-14 19:10,2026-12-15 03:00,imprevista,Rotura de tubería de agua potable,15484,no,no,SEDAPAL
+079143,070101,Callao,Callao,Callao,2026-12-14 18:40,2026-12-15 01:00,imprevista,Bajo nivel de reservorio o baja presión,3669,no,no,SEDAPAL
+079170,130101,La Libertad,Trujillo,Trujillo,2026-12-14 16:00,2026-12-14 21:00,imprevista,Falla de bomba o pozo,2636,no,no,SEDALIB
+079138,150513,Lima,Cañete,San Antonio,2026-12-14 15:30,2026-12-14 17:30,imprevista,Rotura de tubería por tercero,62,no,no,EMAPA CAÑETE
+078676,110101,Ica,Ica,Ica,2026-12-14 15:30,2026-12-14 23:55,programada,Limpieza y desinfección de reservorio/cisterna,616,no,no,EMAPICA
+079131,080401,Cusco,Calca,Calca,2026-12-14 15:00,2026-12-14 16:30,imprevista,Linea de conduccion de agua tratada,950,no,no,EMSAPA CALCA
+079049,020101,Áncash,Huaraz,Huaraz,2026-12-14 15:00,2026-12-14 20:30,programada,Limpieza y desinfección de reservorio/cisterna,4120,no,no,EPS CHAVIN
+078526,170103,Madre de Dios,Tambopata,Las Piedras,2026-12-14 14:00,2026-12-14 16:00,programada,"Otra, sin precisar",2715,no,no,EPS EMAPAT
+076321,080101,Cusco,Cusco,Cusco,2026-12-14 14:00,2026-12-14 17:00,programada,Limpieza y desinfección de reservorio/cisterna,20,no,no,SEDACUSCO
+078673,110101,Ica,Ica,Ica,2026-12-14 13:15,2026-12-14 23:15,programada,Limpieza y desinfección de reservorio/cisterna,572,no,no,EMAPICA
+079124,060801,Cajamarca,Jaén,Jaén,2026-12-14 13:00,2026-12-14 18:30,imprevista,Rotura de tubería de agua potable,3776,no,no,EPS MARAÑON
+078378,150103,Lima,Lima,Ate,2026-12-14 13:00,2026-12-14 23:50,programada,Limpieza y desinfección de reservorio/cisterna,8355,no,no,SEDAPAL
+079126,150130,Lima,Lima,San Borja,2026-12-14 12:50,2026-12-14 19:00,imprevista,Cambio de grifo contra incendio,15680,no,no,SEDAPAL
+079125,150131,Lima,Lima,San Isidro,2026-12-14 12:30,2026-12-14 18:30,imprevista,Cambio de válvula,1859,no,no,SEDAPAL
+079129,150509,Lima,Cañete,Mala,2026-12-14 12:00,2026-12-14 18:00,imprevista,Rotura de tubería de agua potable,129,no,no,EMAPA CAÑETE
+078923,230106,Tacna,Tacna,Pachía,2026-12-14 12:00,2026-12-15 05:00,programada,Limpieza y desinfección de reservorio/cisterna,6000,no,no,EPS TACNA
+078805,100604,Huánuco,Leoncio Prado,José Crespo y Castillo,2026-12-14 12:00,2026-12-14 18:00,programada,"Otra, sin precisar",1900,no,no,SEDA HUANUCO
+078800,150125,Lima,Lima,Puente Piedra,2026-12-14 12:00,2026-12-14 20:00,programada,Limpieza y desinfección de reservorio/cisterna,2493,no,no,SEDAPAL
+078798,150125,Lima,Lima,Puente Piedra,2026-12-14 12:00,2026-12-14 20:00,programada,Limpieza y desinfección de reservorio/cisterna,2493,no,no,SEDAPAL
+078729,070106,Callao,Callao,Ventanilla,2026-12-14 12:00,2026-12-14 18:30,programada,Limpieza y desinfección de reservorio/cisterna,44617,no,no,SEDAPAL
+079130,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-14 11:15,2026-12-14 14:00,imprevista,Rotura de tubería por tercero,333,no,no,EPS MOQUEGUA
+079137,080901,Cusco,La Convención,Santa Ana (Quillabamba),2026-12-14 11:00,2026-12-14 13:30,imprevista,Rotura de tubería de agua potable,2347,no,no,EPS EMAQ
+079136,090118,Huancavelica,Huancavelica,Ascensión,2026-12-14 11:00,2026-12-14 13:30,imprevista,Rotura de tubería por tercero,60,no,no,EPS EMAPA HUANCAVELICA
+079128,150513,Lima,Cañete,San Antonio,2026-12-14 10:30,2026-12-14 15:30,imprevista,Rotura de tubería de agua potable,111,no,no,EMAPA CAÑETE
+078616,110101,Ica,Ica,Ica,2026-12-14 10:15,2026-12-14 21:00,programada,Limpieza y desinfección de reservorio/cisterna,3784,no,no,EMAPICA
+078589,150136,Lima,Lima,San Miguel,2026-12-14 10:00,2026-12-14 22:00,programada,Ejecución de empalme,2286,no,no,SEDAPAL
+078340,180301,Moquegua,Ilo,Ilo,2026-12-14 10:00,2026-12-15 00:00,programada,Limpieza y desinfección de reservorio/cisterna,7429,no,no,EPS ILO
+076322,080108,Cusco,Cusco,Wanchaq,2026-12-14 10:00,2026-12-14 13:00,programada,Limpieza y desinfección de reservorio/cisterna,5,no,no,SEDACUSCO
+079120,150142,Lima,Lima,Villa El Salvador,2026-12-14 09:30,2026-12-14 14:00,imprevista,Bajo nivel de reservorio o baja presión,20094,no,no,SEDAPAL
+079117,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-14 09:30,2026-12-15 03:30,imprevista,"Lluvia, huaico o agua turbia",1000,no,no,EMUSAP
+079114,040701,Arequipa,Islay,Mollendo,2026-12-14 09:00,2026-12-14 12:00,imprevista,Rotura de tubería por tercero,899,no,no,SEDAPAR
+078529,150132,Lima,Lima,San Juan de Lurigancho,2026-12-14 09:00,2026-12-14 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1020,no,no,SEDAPAL
+078822,140201,Lambayeque,Ferreñafe,Ferreñafe,2026-12-14 08:30,2026-12-15 17:30,programada,Trabajos de mejoramiento/rehabilitación,8000,no,no,EPSEL
+078338,180301,Moquegua,Ilo,Ilo,2026-12-14 08:30,2026-12-15 00:00,programada,Limpieza y desinfección de reservorio/cisterna,4703,no,no,EPS ILO
+079127,130101,La Libertad,Trujillo,Trujillo,2026-12-14 08:00,2026-12-14 13:00,imprevista,"Otra, sin precisar",5504,no,no,SEDALIB
+078615,110101,Ica,Ica,Ica,2026-12-14 08:00,2026-12-14 18:00,programada,Limpieza y desinfección de reservorio/cisterna,870,no,no,EMAPICA
+078379,150103,Lima,Lima,Ate,2026-12-14 08:00,2026-12-14 20:00,programada,Limpieza y desinfección de reservorio/cisterna,577,no,no,SEDAPAL
+078377,150103,Lima,Lima,Ate,2026-12-14 08:00,2026-12-14 20:00,programada,Limpieza y desinfección de reservorio/cisterna,2571,no,no,SEDAPAL
+079112,150133,Lima,Lima,San Juan de Miraflores,2026-12-14 07:25,2026-12-14 16:00,imprevista,"Otra, sin precisar",2186,no,no,SEDAPAL
+079111,070101,Callao,Callao,Callao,2026-12-14 07:10,2026-12-14 18:00,imprevista,Falla de bomba o pozo,5889,no,no,SEDAPAL
+079110,150114,Lima,Lima,La Molina,2026-12-14 06:00,2026-12-14 14:00,imprevista,Rotura de tubería de agua potable,4202,no,no,SEDAPAL
+078707,110204,Ica,Chincha,Chincha Baja,2026-12-14 06:00,2026-12-16 19:00,programada,Trabajos de mejoramiento/rehabilitación,1542,no,no,EPS SEMAPACH
+078664,0401,Arequipa,Arequipa,Jacobo Hunter; Paucarpata; José Luis Bustamante y Rivero,2026-12-14 06:00,2026-12-14 23:00,programada,Limpieza y desinfección de reservorio/cisterna,3932,no,no,SEDAPAR
+078625,140309,Lambayeque,Lambayeque,Pacora,2026-12-14 06:00,2026-12-14 11:00,programada,Limpieza y desinfección de reservorio/cisterna,1300,no,no,EPSEL
+078698,150140,Lima,Lima,Santiago de Surco,2026-12-14 05:00,2026-12-14 21:00,programada,Limpieza y desinfección de reservorio/cisterna,313,no,no,SEDAPAL
+078689,040201,Arequipa,Camaná,Camaná,2026-12-14 04:00,2026-12-14 20:00,programada,Limpieza y desinfección de reservorio/cisterna,5489,no,no,SEDAPAR
+078688,040205,Arequipa,Camaná,Nicolás de Piérola,2026-12-14 04:00,2026-12-14 20:00,programada,Limpieza y desinfección de reservorio/cisterna,5489,no,no,SEDAPAR
+079109,150101,Lima,Lima,Lima,2026-12-14 01:50,2026-12-14 14:00,imprevista,Rotura de tubería de agua potable,1148,no,no,SEDAPAL
+079123,130101,La Libertad,Trujillo,Trujillo,2026-12-13 21:50,2026-12-14 02:50,imprevista,"Otra, sin precisar",27494,no,no,SEDALIB
+079108,150142,Lima,Lima,Villa El Salvador,2026-12-13 17:25,2026-12-13 23:00,imprevista,Bajo nivel de reservorio o baja presión,8994,no,no,SEDAPAL
+079107,150142,Lima,Lima,Villa El Salvador,2026-12-13 17:05,2026-12-13 22:00,imprevista,Bajo nivel de reservorio o baja presión,17075,no,no,SEDAPAL
+079122,130101,La Libertad,Trujillo,Trujillo,2026-12-13 16:50,2026-12-13 21:50,imprevista,"Otra, sin precisar",27494,no,no,SEDALIB
+079106,150143,Lima,Lima,Villa María del Triunfo,2026-12-13 16:50,2026-12-13 23:40,imprevista,Bajo nivel de reservorio o baja presión,7582,no,no,SEDAPAL
+079105,150137,Lima,Lima,Santa Anita,2026-12-13 16:30,2026-12-13 23:55,imprevista,"Otra, sin precisar",40253,no,no,SEDAPAL
+078671,110101,Ica,Ica,Ica,2026-12-13 15:30,2026-12-13 23:55,programada,Limpieza y desinfección de reservorio/cisterna,2614,no,no,EMAPICA
+079083,150601,Lima,Huaral,Huaral,2026-12-13 15:00,2026-12-14 05:00,imprevista,Falla de bomba o pozo,359,no,no,EMAPA HUARAL
+079101,180301,Moquegua,Ilo,Ilo,2026-12-13 13:30,2026-12-13 17:00,imprevista,Fuga en conexión,132,no,no,EPS ILO
+079100,150142,Lima,Lima,Villa El Salvador,2026-12-13 13:30,2026-12-13 16:00,imprevista,Problemas en colectores,26069,no,no,SEDAPAL
+078668,110101,Ica,Ica,Ica,2026-12-13 13:15,2026-12-13 23:15,programada,Limpieza y desinfección de reservorio/cisterna,287,no,no,EMAPICA
+079121,130101,La Libertad,Trujillo,Trujillo,2026-12-13 11:50,2026-12-13 16:50,imprevista,"Otra, sin precisar",27494,no,no,SEDALIB
+079099,080101,Cusco,Cusco,Cusco,2026-12-13 11:30,2026-12-13 14:30,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079116,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-13 11:00,2026-12-14 05:00,imprevista,"Lluvia, huaico o agua turbia",1000,no,no,EMUSAP
+079103,150133,Lima,Lima,San Juan de Miraflores,2026-12-13 11:00,2026-12-13 17:00,imprevista,Fuga en conexión,1793,no,no,SEDAPAL
+079104,150142,Lima,Lima,Villa El Salvador,2026-12-13 10:30,2026-12-13 20:00,imprevista,Fuga en conexión,880,no,no,SEDAPAL
+078613,110101,Ica,Ica,Ica,2026-12-13 10:15,2026-12-13 21:00,programada,Limpieza y desinfección de reservorio/cisterna,17562,no,no,EMAPICA
+079102,150142,Lima,Lima,Villa El Salvador,2026-12-13 10:00,2026-12-13 15:00,imprevista,Bajo nivel de reservorio o baja presión,20094,no,no,SEDAPAL
+079096,040116,Arequipa,Arequipa,Sabandía,2026-12-13 10:00,2026-12-13 14:30,imprevista,Falta de electricidad,274,no,no,SEDAPAR
+079092,150125,Lima,Lima,Puente Piedra,2026-12-13 10:00,2026-12-13 15:30,imprevista,Problemas en colectores,35857,no,no,SEDAPAL
+079095,080105,Cusco,Cusco,San Sebastián,2026-12-13 09:45,2026-12-13 12:45,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079094,021801,Áncash,Santa,Chimbote,2026-12-13 09:00,2026-12-13 17:00,imprevista,"Otra, sin precisar",1200,no,no,SEDA CHIMBOTE
+078603,110101,Ica,Ica,Ica,2026-12-13 08:00,2026-12-13 18:00,programada,Limpieza y desinfección de reservorio/cisterna,17562,no,no,EMAPICA
+079091,070101,Callao,Callao,Callao,2026-12-13 07:25,2026-12-13 13:45,imprevista,Bajo nivel de reservorio o baja presión,849,no,no,SEDAPAL
+079089,150137,Lima,Lima,Santa Anita,2026-12-13 06:25,2026-12-13 14:25,imprevista,Rotura de tubería por tercero,2859,no,no,SEDAPAL
+079098,140117,Lambayeque,Chiclayo,Pátapo,2026-12-13 06:00,2026-12-13 17:00,imprevista,Falta de electricidad,1200,no,no,EPSEL
+079090,180301,Moquegua,Ilo,Ilo,2026-12-13 06:00,2026-12-13 14:00,imprevista,Fuga en conexión,700,no,no,EPS ILO
+079088,180303,Moquegua,Ilo,Pacocha,2026-12-13 06:00,2026-12-13 13:00,imprevista,Fuga en conexión,300,no,no,EPS ILO
+079087,150118,Lima,Lima,Lurigancho,2026-12-13 06:00,2026-12-13 14:00,imprevista,Fuga en conexión,461,no,no,SEDAPAL
+079093,150130,Lima,Lima,San Borja,2026-12-13 03:00,2026-12-13 11:00,imprevista,Rotura de tubería de agua potable,3411,no,no,SEDAPAL
+079086,150137,Lima,Lima,Santa Anita,2026-12-13 02:00,2026-12-13 16:00,imprevista,"Otra, sin precisar",40253,no,no,SEDAPAL
+079082,150601,Lima,Huaral,Huaral,2026-12-13 00:00,2026-12-16 22:00,imprevista,Falla de bomba o pozo,9849,no,no,EMAPA HUARAL
+079079,070101,Callao,Callao,Callao,2026-12-12 19:35,2026-12-13 02:30,imprevista,Bajo nivel de reservorio o baja presión,5888,no,no,SEDAPAL
+078666,110101,Ica,Ica,Ica,2026-12-12 17:50,2026-12-13 03:00,programada,Limpieza y desinfección de reservorio/cisterna,9408,no,no,EMAPICA
+079078,040706,Arequipa,Islay,Punta de Bombón,2026-12-12 17:00,2026-12-13 10:00,imprevista,Rotura de tubería de agua potable,1938,no,no,SEDAPAR
+079085,150142,Lima,Lima,Villa El Salvador,2026-12-12 16:50,2026-12-12 23:00,imprevista,Bajo nivel de reservorio o baja presión,17075,no,no,SEDAPAL
+079084,150142,Lima,Lima,Villa El Salvador,2026-12-12 16:15,2026-12-12 23:00,imprevista,Bajo nivel de reservorio o baja presión,8994,no,no,SEDAPAL
+079081,150512,Lima,Cañete,Quilmaná,2026-12-12 16:00,2026-12-17 18:00,imprevista,Falla de bomba o pozo,479,no,no,EMAPA CAÑETE
+078602,110101,Ica,Ica,Ica,2026-12-12 15:00,2026-12-12 23:50,programada,Limpieza y desinfección de reservorio/cisterna,955,no,no,EMAPICA
+079074,150109,Lima,Lima,Cieneguilla,2026-12-12 13:55,2026-12-12 21:55,imprevista,Fuga en conexión,1519,no,no,SEDAPAL
+079072,080106,Cusco,Cusco,Santiago,2026-12-12 13:35,2026-12-12 16:35,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079071,070101,Callao,Callao,Callao,2026-12-12 13:15,2026-12-12 18:20,imprevista,Bajo nivel de reservorio o baja presión,3171,no,no,SEDAPAL
+079076,180303,Moquegua,Ilo,Pacocha,2026-12-12 13:00,2026-12-12 16:00,imprevista,Fuga en conexión,117,no,no,EPS ILO
+078941,200101,Piura,Piura,Piura,2026-12-12 13:00,2026-12-12 17:00,programada,Limpieza y desinfección de reservorio/cisterna,40000,no,no,EPS GRAU
+078331,150103,Lima,Lima,Ate,2026-12-12 13:00,2026-12-12 23:50,programada,Limpieza y desinfección de reservorio/cisterna,6368,no,no,SEDAPAL
+079070,070104,Callao,Callao,La Perla,2026-12-12 12:45,2026-12-12 17:40,imprevista,Rotura de tubería de agua potable,13418,no,no,SEDAPAL
+078702,150125,Lima,Lima,Puente Piedra,2026-12-12 12:00,2026-12-12 20:00,programada,Limpieza y desinfección de reservorio/cisterna,312,no,no,SEDAPAL
+078628,070106,Callao,Callao,Ventanilla,2026-12-12 12:00,2026-12-12 19:00,programada,Limpieza y desinfección de reservorio/cisterna,3147,no,no,SEDAPAL
+078601,110101,Ica,Ica,Ica,2026-12-12 12:00,2026-12-12 22:50,programada,Limpieza y desinfección de reservorio/cisterna,1081,no,no,EMAPICA
+079067,080108,Cusco,Cusco,Wanchaq,2026-12-12 11:45,2026-12-12 14:45,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079069,040703,Arequipa,Islay,Deán Valdivia,2026-12-12 11:30,2026-12-12 15:00,imprevista,Rotura de tubería por tercero,377,no,no,SEDAPAR
+079065,150103,Lima,Lima,Ate,2026-12-12 11:05,2026-12-12 19:00,imprevista,Rotura de tubería de agua potable,575,no,no,SEDAPAL
+079115,130101,La Libertad,Trujillo,Trujillo,2026-12-12 11:00,2026-12-12 16:00,imprevista,"Otra, sin precisar",1611,no,no,SEDALIB
+079075,150143,Lima,Lima,Villa María del Triunfo,2026-12-12 11:00,2026-12-12 19:00,imprevista,Rotura de tubería de agua potable,20966,no,no,SEDAPAL
+079066,150117,Lima,Lima,Los Olivos,2026-12-12 11:00,2026-12-12 18:00,imprevista,Rotura de tubería de agua potable,4191,no,no,SEDAPAL
+078920,140201,Lambayeque,Ferreñafe,Ferreñafe,2026-12-12 11:00,2026-12-12 17:00,imprevista,Trabajos de mejoramiento/rehabilitación,5000,no,no,EPSEL
+078330,150118,Lima,Lima,Lurigancho,2026-12-12 11:00,2026-12-12 23:00,programada,Limpieza y desinfección de reservorio/cisterna,490,no,no,SEDAPAL
+079063,080105,Cusco,Cusco,San Sebastián,2026-12-12 10:25,2026-12-12 13:25,imprevista,Rotura de tubería por tercero,100,no,no,SEDACUSCO
+079068,250101,Ucayali,Coronel Portillo,Callería,2026-12-12 10:00,2026-12-12 14:00,imprevista,Falta de electricidad,3555,no,no,EMAPACOP
+079062,150125,Lima,Lima,Puente Piedra,2026-12-12 10:00,2026-12-12 15:30,imprevista,Problemas en colectores,35857,no,no,SEDAPAL
+079064,180303,Moquegua,Ilo,Pacocha,2026-12-12 09:45,2026-12-12 13:00,imprevista,Fuga en conexión,117,no,no,EPS ILO
+079073,150143,Lima,Lima,Villa María del Triunfo,2026-12-12 09:30,2026-12-12 17:00,imprevista,Rotura de tubería de agua potable,145069,si,no,SEDAPAL
+078940,200111,Piura,Piura,Las Lomas,2026-12-12 08:00,2026-12-12 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1998,no,no,EPS GRAU
+078721,160101,Loreto,Maynas,Iquitos,2026-12-12 08:00,2026-12-12 18:00,programada,Corte de servicio de electricidad,96749,no,no,EPS SEDALORETO
+078600,110101,Ica,Ica,Ica,2026-12-12 08:00,2026-12-12 19:50,programada,Limpieza y desinfección de reservorio/cisterna,17102,no,no,EMAPICA
+079059,070101,Callao,Callao,Callao,2026-12-12 07:35,2026-12-12 15:00,imprevista,"Otra, sin precisar",849,no,no,SEDAPAL
+079058,150142,Lima,Lima,Villa El Salvador,2026-12-12 07:20,2026-12-12 15:00,imprevista,Rotura de tubería de agua potable,988,no,no,SEDAPAL
+078329,150118,Lima,Lima,Lurigancho,2026-12-12 07:00,2026-12-12 19:00,programada,Limpieza y desinfección de reservorio/cisterna,243,no,no,SEDAPAL
+079061,150108,Lima,Lima,Chorrillos,2026-12-12 06:00,2026-12-12 12:30,imprevista,Bajo nivel de reservorio o baja presión,20678,no,no,SEDAPAL
+078881,200111,Piura,Piura,Las Lomas,2026-12-12 06:00,2026-12-12 18:00,programada,Limpieza y desinfección de reservorio/cisterna,1998,no,no,EPS GRAU
+079057,150103,Lima,Lima,Ate,2026-12-12 05:30,2026-12-12 15:30,imprevista,Bajo nivel de reservorio o baja presión,5052,no,no,SEDAPAL
+079060,180303,Moquegua,Ilo,Pacocha,2026-12-12 05:00,2026-12-12 11:00,imprevista,Fuga en conexión,1179,no,no,EPS ILO
+079036,150512,Lima,Cañete,Quilmaná,2026-12-12 05:00,2026-12-12 16:00,programada,Corte de servicio de electricidad,1083,no,no,EMAPA CAÑETE
+079056,040103,Arequipa,Arequipa,Cayma,2026-12-12 02:00,2026-12-12 09:00,imprevista,Rotura de tubería de agua potable,5005,no,no,SEDAPAR
+078635,150136,Lima,Lima,San Miguel,2026-12-11 22:00,2026-12-12 04:00,programada,Ejecución de empalme,1409,no,no,SEDAPAL
+079053,070104,Callao,Callao,La Perla,2026-12-11 19:40,2026-12-12 02:30,imprevista,Rotura de tubería de agua potable,30125,no,no,SEDAPAL
+079048,150133,Lima,Lima,San Juan de Miraflores,2026-12-11 17:55,2026-12-11 23:55,imprevista,Fuga en conexión,1325,no,no,SEDAPAL
+079113,130101,La Libertad,Trujillo,Trujillo,2026-12-11 17:00,2026-12-11 22:00,imprevista,Falla de bomba o pozo,7263,no,no,SEDALIB
+079045,080105,Cusco,Cusco,San Sebastián,2026-12-11 17:00,2026-12-11 22:00,imprevista,Rotura de tubería por tercero,100,no,no,SEDACUSCO
+079043,150118,Lima,Lima,Lurigancho,2026-12-11 17:00,2026-12-11 23:55,imprevista,Fuga en conexión,699,no,no,SEDAPAL
+079026,150515,Lima,Cañete,Santa Cruz de Flores,2026-12-11 17:00,2026-12-16 17:00,imprevista,"Otra, sin precisar",60,no,no,EMAPA CAÑETE
+079040,150136,Lima,Lima,San Miguel,2026-12-11 16:45,2026-12-12 04:00,imprevista,Cambio de válvula,2286,no,no,SEDAPAL
+079077,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-11 15:50,2026-12-12 06:00,imprevista,"Otra, sin precisar",500,no,no,EMUSAP
+078665,110101,Ica,Ica,Ica,2026-12-11 15:30,2026-12-11 23:55,programada,Limpieza y desinfección de reservorio/cisterna,348,no,no,EMAPICA
+079041,180301,Moquegua,Ilo,Ilo,2026-12-11 15:15,2026-12-11 18:30,imprevista,Fuga en conexión,433,no,no,EPS ILO
+079035,150143,Lima,Lima,Villa María del Triunfo,2026-12-11 15:00,2026-12-11 21:00,imprevista,Rotura de tubería de agua potable,15489,no,no,SEDAPAL
+079042,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-11 14:45,2026-12-11 17:30,imprevista,Rotura de tubería por tercero,128,no,no,EPS MOQUEGUA
+079031,080104,Cusco,Cusco,San Jerónimo,2026-12-11 13:50,2026-12-11 18:50,imprevista,Rotura de tubería por tercero,100,no,no,SEDACUSCO
+078663,110101,Ica,Ica,Ica,2026-12-11 13:15,2026-12-11 23:15,programada,Limpieza y desinfección de reservorio/cisterna,8053,no,no,EMAPICA
+078728,140305,Lambayeque,Lambayeque,Mochumí,2026-12-11 13:00,2026-12-12 06:00,programada,Trabajos de mejoramiento/rehabilitación,860,no,no,EPSEL
+079039,020101,Áncash,Huaraz,Huaraz,2026-12-11 12:30,2026-12-11 14:30,imprevista,"Otra, sin precisar",180,no,no,EPS CHAVIN
+079028,150108,Lima,Lima,Chorrillos,2026-12-11 12:30,2026-12-11 19:00,imprevista,Rotura de tubería de agua potable,18233,no,no,SEDAPAL
+079044,150504,Lima,Cañete,Cerro Azul,2026-12-11 12:00,2027-01-11 18:00,imprevista,Bajo nivel de reservorio o baja presión,301,no,no,EMAPA CAÑETE
+079030,130101,La Libertad,Trujillo,Trujillo,2026-12-11 12:00,2026-12-11 17:00,imprevista,Falla de bomba o pozo,7263,no,no,SEDALIB
+079020,080105,Cusco,Cusco,San Sebastián,2026-12-11 12:00,2026-12-11 15:00,imprevista,Rotura de tubería por tercero,100,no,no,SEDACUSCO
+078717,100604,Huánuco,Leoncio Prado,José Crespo y Castillo,2026-12-11 12:00,2026-12-11 19:00,programada,"Otra, sin precisar",1900,no,no,SEDA HUANUCO
+078705,150125,Lima,Lima,Puente Piedra,2026-12-11 12:00,2026-12-11 20:00,programada,Limpieza y desinfección de reservorio/cisterna,628,no,no,SEDAPAL
+078704,150125,Lima,Lima,Puente Piedra,2026-12-11 12:00,2026-12-11 20:00,programada,Limpieza y desinfección de reservorio/cisterna,2556,no,no,SEDAPAL
+078696,080101,Cusco,Cusco,Cusco,2026-12-11 12:00,2026-12-11 16:00,programada,Cambio de válvula,10295,no,no,SEDACUSCO
+078631,150131,Lima,Lima,San Isidro,2026-12-11 12:00,2026-12-11 23:00,programada,Ejecución de empalme,726,no,no,SEDAPAL
+078627,070106,Callao,Callao,Ventanilla,2026-12-11 12:00,2026-12-11 19:00,programada,Limpieza y desinfección de reservorio/cisterna,5305,no,no,SEDAPAL
+079024,150118,Lima,Lima,Lurigancho,2026-12-11 11:55,2026-12-11 19:55,imprevista,Rotura de tubería de agua potable,161,no,no,SEDAPAL
+079022,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-11 11:50,2026-12-11 14:00,imprevista,Rotura de tubería de agua potable,512,no,no,EPS MOQUEGUA
+079021,150103,Lima,Lima,Ate,2026-12-11 11:45,2026-12-11 19:00,imprevista,Cambio de válvula,1464,no,no,SEDAPAL
+079047,050101,Ayacucho,Huamanga,Ayacucho,2026-12-11 11:05,2026-12-11 13:45,imprevista,Rotura de tubería de agua potable,100,no,no,SEDA AYACUCHO
+079046,050101,Ayacucho,Huamanga,Ayacucho,2026-12-11 11:00,2026-12-11 13:00,imprevista,Rotura de tubería de agua potable,100,no,no,SEDA AYACUCHO
+079034,150142,Lima,Lima,Villa El Salvador,2026-12-11 11:00,2026-12-11 20:00,imprevista,Rotura de tubería por tercero,12547,no,no,SEDAPAL
+078661,070102,Callao,Callao,Bellavista,2026-12-11 11:00,2026-12-11 21:30,programada,Ejecución de empalme,7301,no,no,SEDAPAL
+078598,110101,Ica,Ica,Ica,2026-12-11 10:15,2026-12-11 21:00,programada,Limpieza y desinfección de reservorio/cisterna,623,no,no,EMAPICA
+078524,170101,Madre de Dios,Tambopata,Tambopata,2026-12-11 10:00,2026-12-11 14:00,programada,"Otra, sin precisar",6450,no,no,EPS EMAPAT
+079012,080105,Cusco,Cusco,San Sebastián,2026-12-11 09:20,2026-12-11 12:20,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+079038,050401,Ayacucho,Huanta,Huanta,2026-12-11 08:30,2026-12-11 16:00,imprevista,Mantenimiento de redes secundarias,180,no,no,SEDA AYACUCHO
+079055,200701,Piura,Talara,Pariñas,2026-12-11 08:00,2026-12-11 23:00,imprevista,"Lluvia, huaico o agua turbia",220000,si,no,EPS GRAU
+079054,200501,Piura,Paita,Paita,2026-12-11 08:00,2026-12-11 20:00,imprevista,"Lluvia, huaico o agua turbia",126000,si,no,EPS GRAU
+079013,240203,Tumbes,Contralmirante Villar,Canoas de Punta Sal,2026-12-11 08:00,2026-12-15 18:00,imprevista,"Lluvia, huaico o agua turbia",1175,no,no,AGUA TUMBES
+078597,110101,Ica,Ica,Ica,2026-12-11 08:00,2026-12-11 18:00,programada,"Otra, sin precisar",807,no,no,EMAPICA
+078284,150118,Lima,Lima,Lurigancho,2026-12-11 08:00,2026-12-11 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1311,no,no,SEDAPAL
+078283,150103,Lima,Lima,Ate,2026-12-11 08:00,2026-12-11 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1790,no,no,SEDAPAL
+078268,150132,Lima,Lima,San Juan de Lurigancho,2026-12-11 08:00,2026-12-11 16:30,programada,Limpieza y desinfección de reservorio/cisterna,21441,no,no,SEDAPAL
+076839,150123,Lima,Lima,Pachacámac,2026-12-11 08:00,2026-12-11 20:00,programada,Limpieza y desinfección de reservorio/cisterna,3430,no,no,SEDAPAL
+076838,150142,Lima,Lima,Villa El Salvador,2026-12-11 08:00,2026-12-11 20:00,programada,Limpieza y desinfección de reservorio/cisterna,13955,no,no,SEDAPAL
+079008,120303,Junín,Chanchamayo,Pichanaqui,2026-12-11 07:30,2026-12-11 10:30,imprevista,"Lluvia, huaico o agua turbia",5500,no,no,EPS SELVA CENTRAL
+078624,040129,Arequipa,Arequipa,José Luis Bustamante y Rivero,2026-12-11 07:30,2026-12-11 11:30,programada,Ejecución de empalme,40,no,no,SEDAPAR
+079009,150143,Lima,Lima,Villa María del Triunfo,2026-12-11 07:25,2026-12-11 12:00,imprevista,Bajo nivel de reservorio o baja presión,18409,no,no,SEDAPAL
+079018,180301,Moquegua,Ilo,Ilo,2026-12-11 07:00,2026-12-11 23:00,imprevista,Fuga en conexión,359,no,no,EPS ILO
+079007,150140,Lima,Lima,Santiago de Surco,2026-12-11 06:40,2026-12-11 14:00,imprevista,Fuga en conexión,10149,no,no,SEDAPAL
+079006,150114,Lima,Lima,La Molina,2026-12-11 06:40,2026-12-11 14:40,imprevista,Rotura de tubería de agua potable,1746,no,no,SEDAPAL
+079017,180301,Moquegua,Ilo,Ilo,2026-12-11 06:00,2026-12-11 12:00,imprevista,Fuga en conexión,358,no,no,EPS ILO
+079016,130101,La Libertad,Trujillo,Trujillo,2026-12-11 06:00,2026-12-11 11:00,imprevista,"Otra, sin precisar",2366,no,no,SEDALIB
+079014,130101,La Libertad,Trujillo,Trujillo,2026-12-11 06:00,2026-12-11 11:00,imprevista,Falla de bomba o pozo,7263,no,no,SEDALIB
+079005,150103,Lima,Lima,Ate,2026-12-11 06:00,2026-12-11 18:00,imprevista,Rotura de tubería de agua potable,2304,no,no,SEDAPAL
+078987,140101,Lambayeque,Chiclayo,Chiclayo,2026-12-11 06:00,2026-12-11 06:00,imprevista,"Otra, sin precisar",60000,no,si,EPSEL
+078880,200105,Piura,Piura,Catacaos,2026-12-11 06:00,2026-12-11 18:00,programada,Limpieza y desinfección de reservorio/cisterna,5182,no,no,EPS GRAU
+078747,140101,Lambayeque,Chiclayo,Chiclayo,2026-12-11 06:00,2026-12-11 14:30,programada,Trabajos de mejoramiento/rehabilitación,60000,no,no,EPSEL
+078632,150130,Lima,Lima,San Borja,2026-12-11 05:00,2026-12-11 21:00,programada,Limpieza y desinfección de reservorio/cisterna,2655,no,no,SEDAPAL
+079004,040101,Arequipa,Arequipa,Arequipa,2026-12-11 04:00,2026-12-11 11:30,imprevista,Rotura de tubería de agua potable,1988,no,no,SEDAPAR
+079025,200701,Piura,Talara,Pariñas,2026-12-11 00:55,2026-12-12 18:00,imprevista,"Lluvia, huaico o agua turbia",16000,no,no,EPS GRAU
+079002,040122,Arequipa,Arequipa,Socabaya,2026-12-10 23:00,2026-12-11 13:30,imprevista,Rotura de tubería por tercero,14400,no,no,SEDAPAR
+079001,150110,Lima,Lima,Comas,2026-12-10 21:55,2026-12-11 05:00,imprevista,Rotura de tubería de agua potable,8137,no,no,SEDAPAL
+079000,130101,La Libertad,Trujillo,Trujillo,2026-12-10 21:00,2026-12-11 02:00,imprevista,"Otra, sin precisar",2366,no,no,SEDALIB
+078996,150142,Lima,Lima,Villa El Salvador,2026-12-10 20:55,2026-12-11 02:00,imprevista,Bajo nivel de reservorio o baja presión,8992,no,no,SEDAPAL
+078995,150123,Lima,Lima,Pachacámac,2026-12-10 20:50,2026-12-11 02:00,imprevista,Bajo nivel de reservorio o baja presión,18409,no,no,SEDAPAL
+078994,070106,Callao,Callao,Ventanilla,2026-12-10 19:45,2026-12-11 02:20,imprevista,Rotura de tubería de agua potable,1712,no,no,SEDAPAL
+078990,150142,Lima,Lima,Villa El Salvador,2026-12-10 18:50,2026-12-11 01:00,imprevista,"Otra, sin precisar",854,no,no,SEDAPAL
+079011,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-10 18:35,2026-12-10 22:00,imprevista,Rotura de tubería de agua potable,428,no,no,EPS MOQUEGUA
+078991,070101,Callao,Callao,Callao,2026-12-10 18:35,2026-12-10 22:20,imprevista,Rotura de tubería de agua potable,18659,no,no,SEDAPAL
+078999,130101,La Libertad,Trujillo,Trujillo,2026-12-10 18:00,2026-12-10 22:30,imprevista,Falla de bomba o pozo,7263,no,no,SEDALIB
+078989,050115,Ayacucho,Huamanga,Jesús Nazareno,2026-12-10 18:00,2026-12-10 22:00,imprevista,Rotura de tubería de agua potable,1000,no,no,SEDA AYACUCHO
+078988,030101,Apurímac,Abancay,Abancay,2026-12-10 18:00,2026-12-10 22:30,imprevista,Rotura de tubería de agua potable,1200,no,no,EMUSAP ABANCAY
+078992,180301,Moquegua,Ilo,Ilo,2026-12-10 17:00,2026-12-10 20:00,imprevista,"Otra, sin precisar",359,no,no,EPS ILO
+078998,130101,La Libertad,Trujillo,Trujillo,2026-12-10 16:00,2026-12-10 21:00,imprevista,"Otra, sin precisar",2366,no,no,SEDALIB
+078660,110101,Ica,Ica,Ica,2026-12-10 15:30,2026-12-10 23:50,programada,Limpieza y desinfección de reservorio/cisterna,807,no,no,EMAPICA
+078973,060801,Cajamarca,Jaén,Jaén,2026-12-10 15:00,2026-12-10 18:00,imprevista,"Lluvia, huaico o agua turbia",2700,no,no,EPS MARAÑON
+078593,110101,Ica,Ica,Ica,2026-12-10 13:15,2026-12-10 23:15,programada,Limpieza y desinfección de reservorio/cisterna,2245,no,no,EMAPICA
+078997,130101,La Libertad,Trujillo,Trujillo,2026-12-10 13:00,2026-12-10 18:00,imprevista,Falla de bomba o pozo,7263,no,no,SEDALIB
+078982,150142,Lima,Lima,Villa El Salvador,2026-12-10 13:00,2026-12-10 22:00,imprevista,Rotura de tubería por tercero,794,no,no,SEDAPAL
+078687,080101,Cusco,Cusco,Cusco,2026-12-10 13:00,2026-12-10 22:00,programada,Corte de servicio de electricidad,70000,no,no,SEDACUSCO
+078527,150132,Lima,Lima,San Juan de Lurigancho,2026-12-10 13:00,2026-12-10 23:55,programada,Limpieza y desinfección de reservorio/cisterna,7549,no,no,SEDAPAL
+078521,170101,Madre de Dios,Tambopata,Tambopata,2026-12-10 13:00,2026-12-10 23:00,programada,Limpieza y desinfección de reservorio/cisterna,6450,no,no,EPS EMAPAT
+078232,150103,Lima,Lima,Ate,2026-12-10 13:00,2026-12-10 23:50,programada,Limpieza y desinfección de reservorio/cisterna,,si,no,SEDAPAL
+078231,150103,Lima,Lima,Ate,2026-12-10 13:00,2026-12-10 23:50,programada,Limpieza y desinfección de reservorio/cisterna,6610,no,no,SEDAPAL
+078979,080105,Cusco,Cusco,San Sebastián,2026-12-10 12:40,2026-12-10 15:40,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078978,080105,Cusco,Cusco,San Sebastián,2026-12-10 12:10,2026-12-10 15:10,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078983,130101,La Libertad,Trujillo,Trujillo,2026-12-10 12:00,2026-12-10 15:00,imprevista,Falla de bomba o pozo,7263,no,no,SEDALIB
+078976,040520,Arequipa,Caylloma,Majes,2026-12-10 12:00,2026-12-10 20:00,imprevista,Rotura de tubería de agua potable,6000,no,no,SEDAPAR
+078797,2301,Tacna,Tacna,Ciudad Nueva; Pocollay; Alto de la Alianza; Tacna,2026-12-10 12:00,2026-12-11 05:00,programada,Limpieza y desinfección de reservorio/cisterna,41500,no,no,EPS TACNA
+078629,150117,Lima,Lima,Los Olivos,2026-12-10 12:00,2026-12-10 20:00,programada,Limpieza y desinfección de reservorio/cisterna,2791,no,no,SEDAPAL
+078626,150102,Lima,Lima,Ancón,2026-12-10 12:00,2026-12-10 19:00,programada,Limpieza y desinfección de reservorio/cisterna,2401,no,no,SEDAPAL
+078975,150103,Lima,Lima,Ate,2026-12-10 11:00,2026-12-10 19:00,imprevista,Rotura de tubería por tercero,1350,no,no,SEDAPAL
+078974,130101,La Libertad,Trujillo,Trujillo,2026-12-10 11:00,2026-12-10 16:00,imprevista,"Otra, sin precisar",2366,no,no,SEDALIB
+078971,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-10 10:40,2026-12-10 12:30,imprevista,Rotura de tubería de agua potable,194,no,no,EPS MOQUEGUA
+078591,110101,Ica,Ica,Ica,2026-12-10 10:15,2026-12-10 21:00,programada,Limpieza y desinfección de reservorio/cisterna,593,no,no,EMAPICA
+078969,060801,Cajamarca,Jaén,Jaén,2026-12-10 10:00,2026-12-10 14:30,imprevista,"Lluvia, huaico o agua turbia",2911,no,no,EPS MARAÑON
+078451,150136,Lima,Lima,San Miguel,2026-12-10 10:00,2026-12-10 22:00,programada,Cambio de grifo contra incendio,2659,no,no,SEDAPAL
+078977,060801,Cajamarca,Jaén,Jaén,2026-12-10 09:30,2026-12-10 14:30,imprevista,"Lluvia, huaico o agua turbia",3776,no,no,EPS MARAÑON
+078968,150103,Lima,Lima,Ate,2026-12-10 09:05,2026-12-10 20:00,imprevista,"Otra, sin precisar",1131,no,no,SEDAPAL
+078972,080401,Cusco,Calca,Calca,2026-12-10 09:00,2026-12-10 12:00,imprevista,"Lluvia, huaico o agua turbia",2750,no,no,EMSAPA CALCA
+078809,020105,Áncash,Huaraz,Independencia,2026-12-10 09:00,2026-12-10 14:30,programada,"Otra, sin precisar",7716,no,no,EPS CHAVIN
+076320,080106,Cusco,Cusco,Santiago,2026-12-10 09:00,2026-12-10 13:00,programada,Limpieza y desinfección de reservorio/cisterna,100,no,no,SEDACUSCO
+078963,040129,Arequipa,Arequipa,José Luis Bustamante y Rivero,2026-12-10 08:20,2026-12-10 11:50,imprevista,Rotura de tubería de agua potable,3560,no,no,SEDAPAR
+078590,110101,Ica,Ica,Ica,2026-12-10 08:00,2026-12-10 19:50,programada,Limpieza y desinfección de reservorio/cisterna,2245,no,no,EMAPICA
+078588,040102,Arequipa,Arequipa,Alto Selva Alegre,2026-12-10 08:00,2026-12-10 11:30,programada,Trabajos de mejoramiento/rehabilitación,814,no,no,SEDAPAR
+078266,150132,Lima,Lima,San Juan de Lurigancho,2026-12-10 08:00,2026-12-10 16:30,programada,Limpieza y desinfección de reservorio/cisterna,21441,no,no,SEDAPAL
+076837,150142,Lima,Lima,Villa El Salvador,2026-12-10 08:00,2026-12-10 20:00,programada,Limpieza y desinfección de reservorio/cisterna,4605,no,no,SEDAPAL
+076835,150143,Lima,Lima,Villa María del Triunfo,2026-12-10 08:00,2026-12-10 20:00,programada,Limpieza y desinfección de reservorio/cisterna,5817,no,no,SEDAPAL
+078230,150118,Lima,Lima,Lurigancho,2026-12-10 07:00,2026-12-10 19:00,programada,Limpieza y desinfección de reservorio/cisterna,1091,no,no,SEDAPAL
+078970,130101,La Libertad,Trujillo,Trujillo,2026-12-10 06:00,2026-12-10 11:00,imprevista,"Otra, sin precisar",1747,no,no,SEDALIB
+078962,040112,Arequipa,Arequipa,Paucarpata,2026-12-10 06:00,2026-12-10 11:30,imprevista,Rotura de tubería de agua potable,1539,no,no,SEDAPAR
+078961,150109,Lima,Lima,Cieneguilla,2026-12-10 06:00,2026-12-10 14:00,imprevista,Fuga en conexión,324,no,no,SEDAPAL
+078879,200104,Piura,Piura,Castilla,2026-12-10 06:00,2026-12-10 18:00,programada,Limpieza y desinfección de reservorio/cisterna,2457,no,no,EPS GRAU
+078554,150108,Lima,Lima,Chorrillos,2026-12-10 05:00,2026-12-10 21:00,programada,Limpieza y desinfección de reservorio/cisterna,1869,no,no,SEDAPAL
+078960,040102,Arequipa,Arequipa,Alto Selva Alegre,2026-12-09 23:00,2026-12-10 03:30,imprevista,Rotura de tubería de agua potable,288,no,no,SEDAPAR
+078584,110101,Ica,Ica,Ica,2026-12-09 15:00,2026-12-09 23:50,programada,Limpieza y desinfección de reservorio/cisterna,2245,no,no,EMAPICA
+078956,150114,Lima,Lima,La Molina,2026-12-09 13:55,2026-12-09 21:55,imprevista,Fuga en conexión,2687,no,no,SEDAPAL
+078967,130101,La Libertad,Trujillo,Trujillo,2026-12-09 13:00,2026-12-09 19:00,imprevista,"Otra, sin precisar",1605,no,no,SEDALIB
+078582,110101,Ica,Ica,Ica,2026-12-09 13:00,2026-12-09 22:50,programada,Limpieza y desinfección de reservorio/cisterna,1181,no,no,EMAPICA
+078965,130101,La Libertad,Trujillo,Trujillo,2026-12-09 11:00,2026-12-09 16:00,imprevista,Falla de bomba o pozo,3284,no,no,SEDALIB
+078964,130101,La Libertad,Trujillo,Trujillo,2026-12-09 11:00,2026-12-09 16:00,imprevista,"Otra, sin precisar",1747,no,no,SEDALIB
+078955,150122,Lima,Lima,Miraflores,2026-12-09 11:00,2026-12-09 17:00,imprevista,Rotura de tubería de agua potable,6664,no,no,SEDAPAL
+078952,150125,Lima,Lima,Puente Piedra,2026-12-09 10:30,2026-12-09 16:30,imprevista,Problemas en colectores,29710,no,no,SEDAPAL
+078581,110101,Ica,Ica,Ica,2026-12-09 10:30,2026-12-09 20:50,programada,Limpieza y desinfección de reservorio/cisterna,1181,no,no,EMAPICA
+078953,150510,Lima,Cañete,Nuevo Imperial,2026-12-09 10:00,2026-12-15 06:00,imprevista,Bajo nivel de reservorio o baja presión,1136,no,no,EMAPA CAÑETE
+078954,170101,Madre de Dios,Tambopata,Tambopata,2026-12-09 09:00,2026-12-09 12:00,imprevista,Rotura de tubería por tercero,900,no,no,EPS EMAPAT
+078966,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-09 08:50,2026-12-09 11:30,imprevista,Rotura de tubería de agua potable,48,no,no,EPS MOQUEGUA
+078578,110101,Ica,Ica,Ica,2026-12-09 08:00,2026-12-09 18:20,programada,Limpieza y desinfección de reservorio/cisterna,2676,no,no,EMAPICA
+078265,150132,Lima,Lima,San Juan de Lurigancho,2026-12-09 08:00,2026-12-09 16:30,programada,Limpieza y desinfección de reservorio/cisterna,21441,no,no,SEDAPAL
+078951,150114,Lima,Lima,La Molina,2026-12-09 07:40,2026-12-09 17:00,imprevista,Fuga en conexión,700,no,no,SEDAPAL
+078950,150114,Lima,Lima,La Molina,2026-12-09 06:20,2026-12-09 16:00,imprevista,Fuga en conexión,1353,no,no,SEDAPAL
+078959,130101,La Libertad,Trujillo,Trujillo,2026-12-09 06:00,2026-12-09 11:00,imprevista,Falla de bomba o pozo,3284,no,no,SEDALIB
+078878,200104,Piura,Piura,Castilla,2026-12-09 06:00,2026-12-09 18:00,programada,Limpieza y desinfección de reservorio/cisterna,929,no,no,EPS GRAU
+078949,150143,Lima,Lima,Villa María del Triunfo,2026-12-09 00:15,2026-12-09 05:00,imprevista,Bajo nivel de reservorio o baja presión,2560,no,no,SEDAPAL
+078948,070104,Callao,Callao,La Perla,2026-12-08 22:50,2026-12-09 04:15,imprevista,Rotura de tubería de agua potable,4192,no,no,SEDAPAL
+078947,080106,Cusco,Cusco,Santiago,2026-12-08 20:00,2026-12-08 23:55,imprevista,Rotura de tubería por tercero,100,no,no,SEDACUSCO
+078958,130101,La Libertad,Trujillo,Trujillo,2026-12-08 18:00,2026-12-08 23:00,imprevista,Falla de bomba o pozo,3284,no,no,SEDALIB
+078944,070104,Callao,Callao,La Perla,2026-12-08 16:55,2026-12-08 22:15,imprevista,Rotura de tubería de agua potable,4192,no,no,SEDAPAL
+078553,110101,Ica,Ica,Ica,2026-12-08 15:00,2026-12-08 23:00,programada,Limpieza y desinfección de reservorio/cisterna,822,no,no,EMAPICA
+078957,130101,La Libertad,Trujillo,Trujillo,2026-12-08 13:00,2026-12-08 18:00,imprevista,Falla de bomba o pozo,3284,no,no,SEDALIB
+078943,150114,Lima,Lima,La Molina,2026-12-08 12:40,2026-12-08 20:40,imprevista,Rotura de tubería de agua potable,2618,no,no,SEDAPAL
+078552,110101,Ica,Ica,Ica,2026-12-08 12:00,2026-12-08 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1358,no,no,EMAPICA
+078476,150125,Lima,Lima,Puente Piedra,2026-12-08 12:00,2026-12-08 20:00,programada,Limpieza y desinfección de reservorio/cisterna,704,no,no,SEDAPAL
+078475,150125,Lima,Lima,Puente Piedra,2026-12-08 12:00,2026-12-08 20:00,programada,Limpieza y desinfección de reservorio/cisterna,704,no,no,SEDAPAL
+078935,150125,Lima,Lima,Puente Piedra,2026-12-08 10:30,2026-12-08 16:30,imprevista,Problemas en colectores,29710,no,no,SEDAPAL
+078551,110101,Ica,Ica,Ica,2026-12-08 10:30,2026-12-08 19:00,programada,Limpieza y desinfección de reservorio/cisterna,1446,no,no,EMAPICA
+078938,150106,Lima,Lima,Carabayllo,2026-12-08 10:05,2026-12-08 17:00,imprevista,Falta de electricidad,4748,no,no,SEDAPAL
+078946,030101,Apurímac,Abancay,Abancay,2026-12-08 10:00,2026-12-08 13:10,imprevista,Rotura de tubería de agua potable,3000,no,no,EMUSAP ABANCAY
+078945,030101,Apurímac,Abancay,Abancay,2026-12-08 10:00,2026-12-08 17:10,imprevista,"Otra, sin precisar",2500,no,no,EMUSAP ABANCAY
+078541,070104,Callao,Callao,La Perla,2026-12-08 10:00,2026-12-08 18:00,programada,Ejecución de empalme,6887,no,no,SEDAPAL
+078937,150114,Lima,Lima,La Molina,2026-12-08 09:05,2026-12-08 17:05,imprevista,Fuga en conexión,1580,no,no,SEDAPAL
+078426,230101,Tacna,Tacna,Tacna,2026-12-08 09:00,2026-12-08 13:00,programada,Limpieza y desinfección de reservorio/cisterna,45000,no,no,EPS TACNA
+078939,040706,Arequipa,Islay,Punta de Bombón,2026-12-08 08:00,2026-12-09 11:00,imprevista,Falta de electricidad,436,no,no,SEDAPAR
+078549,110101,Ica,Ica,Ica,2026-12-08 08:00,2026-12-08 16:00,programada,Limpieza y desinfección de reservorio/cisterna,194,no,no,EMAPICA
+078264,150132,Lima,Lima,San Juan de Lurigancho,2026-12-08 08:00,2026-12-08 16:30,programada,Limpieza y desinfección de reservorio/cisterna,21441,no,no,SEDAPAL
+078933,080106,Cusco,Cusco,Santiago,2026-12-08 06:40,2026-12-08 09:40,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078934,150118,Lima,Lima,Lurigancho,2026-12-08 06:35,2026-12-08 17:00,imprevista,Fuga en conexión,2069,no,no,SEDAPAL
+078936,180301,Moquegua,Ilo,Ilo,2026-12-08 06:00,2026-12-08 10:30,imprevista,Fuga en conexión,458,no,no,EPS ILO
+078876,200101,Piura,Piura,Piura,2026-12-08 06:00,2026-12-08 18:00,programada,Limpieza y desinfección de reservorio/cisterna,3842,no,no,EPS GRAU
+078942,200101,Piura,Piura,Piura,2026-12-07 22:00,2026-12-08 05:00,imprevista,"Lluvia, huaico o agua turbia",40000,no,no,EPS GRAU
+078922,070101,Callao,Callao,Callao,2026-12-07 18:30,2026-12-07 23:45,imprevista,Rotura de tubería por tercero,10768,no,no,SEDAPAL
+078921,150515,Lima,Cañete,Santa Cruz de Flores,2026-12-07 17:00,2026-12-11 17:00,imprevista,"Otra, sin precisar",60,no,no,EMAPA CAÑETE
+078337,180301,Moquegua,Ilo,Ilo,2026-12-07 17:00,2026-12-08 00:00,programada,Limpieza y desinfección de reservorio/cisterna,3179,no,no,EPS ILO
+078913,170101,Madre de Dios,Tambopata,Tambopata,2026-12-07 16:00,2026-12-07 18:00,imprevista,Rotura de tubería por tercero,592,no,no,EPS EMAPAT
+078912,040102,Arequipa,Arequipa,Alto Selva Alegre,2026-12-07 15:30,2026-12-07 19:00,imprevista,Rotura de tubería por tercero,1378,no,no,SEDAPAR
+078910,080401,Cusco,Calca,Calca,2026-12-07 15:30,2026-12-07 17:00,imprevista,"Lluvia, huaico o agua turbia",2750,no,no,EMSAPA CALCA
+078909,080105,Cusco,Cusco,San Sebastián,2026-12-07 15:15,2026-12-07 18:45,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+076319,080105,Cusco,Cusco,San Sebastián,2026-12-07 15:00,2026-12-07 16:30,programada,Limpieza y desinfección de reservorio/cisterna,20,no,no,SEDACUSCO
+078915,180301,Moquegua,Ilo,Ilo,2026-12-07 14:50,2026-12-07 18:00,imprevista,Fuga en conexión,431,no,no,EPS ILO
+078911,150135,Lima,Lima,San Martín de Porres,2026-12-07 14:30,2026-12-07 21:00,imprevista,Rotura de tubería de agua potable,5383,no,no,SEDAPAL
+078908,150143,Lima,Lima,Villa María del Triunfo,2026-12-07 14:20,2026-12-07 21:00,imprevista,"Otra, sin precisar",22419,no,no,SEDAPAL
+078423,170103,Madre de Dios,Tambopata,Las Piedras,2026-12-07 14:00,2026-12-07 20:00,programada,"Otra, sin precisar",2715,no,no,EPS EMAPAT
+078198,150114,Lima,Lima,La Molina,2026-12-07 14:00,2026-12-07 23:00,programada,Limpieza y desinfección de reservorio/cisterna,1123,no,no,SEDAPAL
+078905,170101,Madre de Dios,Tambopata,Tambopata,2026-12-07 13:30,2026-12-07 15:00,imprevista,Rotura de tubería por tercero,1147,no,no,EPS EMAPAT
+078546,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-07 13:30,2026-12-07 18:30,programada,"Otra, sin precisar",8445,no,no,EPS MOQUEGUA
+078906,150127,Lima,Lima,Punta Negra,2026-12-07 13:25,2026-12-07 19:00,imprevista,Rotura de tubería de agua potable,3748,no,no,SEDAPAL
+078918,040706,Arequipa,Islay,Punta de Bombón,2026-12-07 13:00,2026-12-08 06:00,imprevista,Falta de electricidad,436,no,no,SEDAPAR
+078903,080106,Cusco,Cusco,Santiago,2026-12-07 13:00,2026-12-07 16:00,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078407,150132,Lima,Lima,San Juan de Lurigancho,2026-12-07 13:00,2026-12-07 23:55,programada,Limpieza y desinfección de reservorio/cisterna,14374,no,no,SEDAPAL
+078917,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-07 12:20,2026-12-07 15:30,imprevista,Rotura de tubería de agua potable,153,no,no,EPS MOQUEGUA
+078474,150125,Lima,Lima,Puente Piedra,2026-12-07 12:00,2026-12-07 20:00,programada,Limpieza y desinfección de reservorio/cisterna,2250,no,no,SEDAPAL
+078468,150125,Lima,Lima,Puente Piedra,2026-12-07 12:00,2026-12-07 20:00,programada,Limpieza y desinfección de reservorio/cisterna,460,no,no,SEDAPAL
+078901,180301,Moquegua,Ilo,Ilo,2026-12-07 11:00,2026-12-07 14:00,imprevista,Fuga en conexión,117,no,no,EPS ILO
+078197,150114,Lima,Lima,La Molina,2026-12-07 11:00,2026-12-07 23:00,programada,Limpieza y desinfección de reservorio/cisterna,1123,no,no,SEDAPAL
+078914,140101,Lambayeque,Chiclayo,Chiclayo,2026-12-07 10:30,2026-12-07 18:00,imprevista,Falta de electricidad,1500,no,no,EPSEL
+078904,150143,Lima,Lima,Villa María del Triunfo,2026-12-07 10:00,2026-12-07 18:00,imprevista,Rotura de tubería de agua potable,32386,no,no,SEDAPAL
+078446,150101,Lima,Lima,Lima,2026-12-07 10:00,2026-12-07 22:00,programada,Ejecución de empalme,2238,no,no,SEDAPAL
+078899,150142,Lima,Lima,Villa El Salvador,2026-12-07 09:00,2026-12-07 18:00,imprevista,Fuga en conexión,11744,no,no,SEDAPAL
+078262,150132,Lima,Lima,San Juan de Lurigancho,2026-12-07 08:00,2026-12-07 16:30,programada,Limpieza y desinfección de reservorio/cisterna,21441,no,no,SEDAPAL
+078196,150103,Lima,Lima,Ate,2026-12-07 08:00,2026-12-07 20:00,programada,Limpieza y desinfección de reservorio/cisterna,862,no,no,SEDAPAL
+078528,040103,Arequipa,Arequipa,Cayma,2026-12-07 07:30,2026-12-07 12:00,programada,Ejecución de empalme,354,no,no,SEDAPAR
+078892,150143,Lima,Lima,Villa María del Triunfo,2026-12-07 07:15,2026-12-07 16:00,imprevista,Fuga en conexión,1046,no,no,SEDAPAL
+078890,070106,Callao,Callao,Ventanilla,2026-12-07 07:10,2026-12-07 15:00,imprevista,Fuga en conexión,2483,no,no,SEDAPAL
+078891,150140,Lima,Lima,Santiago de Surco,2026-12-07 07:00,2026-12-07 20:00,imprevista,Rotura de tubería de agua potable,1185,no,no,SEDAPAL
+078757,120434,Junín,Jauja,Yauyos,2026-12-07 07:00,2026-12-07 17:00,imprevista,Trabajos de mejoramiento/rehabilitación,20,no,no,EPS MUNICIPAL MANTARO
+078888,150128,Lima,Lima,Rímac,2026-12-07 06:50,2026-12-07 14:00,imprevista,Rotura de tubería por tercero,1087,no,no,SEDAPAL
+078889,150133,Lima,Lima,San Juan de Miraflores,2026-12-07 06:20,2026-12-07 12:00,imprevista,Bajo nivel de reservorio o baja presión,2214,no,no,SEDAPAL
+078896,140305,Lambayeque,Lambayeque,Mochumí,2026-12-07 06:00,2026-12-07 13:00,imprevista,Falta de electricidad,860,no,no,EPSEL
+078887,150103,Lima,Lima,Ate,2026-12-07 06:00,2026-12-07 14:00,imprevista,Fuga en conexión,2770,no,no,SEDAPAL
+078894,040706,Arequipa,Islay,Punta de Bombón,2026-12-07 05:00,2026-12-07 11:00,imprevista,Falla de bomba o pozo,436,no,no,SEDAPAR
+078886,180301,Moquegua,Ilo,Ilo,2026-12-07 05:00,2026-12-07 11:00,imprevista,Fuga en conexión,117,no,no,EPS ILO
+078456,150108,Lima,Lima,Chorrillos,2026-12-07 05:00,2026-12-07 21:00,programada,Limpieza y desinfección de reservorio/cisterna,3897,no,no,SEDAPAL
+078900,150505,Lima,Cañete,Chilca,2026-12-07 04:00,2026-12-07 17:00,imprevista,Rotura de tubería de agua potable,354,no,no,EMAPA CAÑETE
+078895,150509,Lima,Cañete,Mala,2026-12-07 03:00,2026-12-09 18:00,imprevista,Falla de bomba o pozo,657,no,no,EMAPA CAÑETE
+078902,160201,Loreto,Alto Amazonas,Yurimaguas,2026-12-07 01:00,2026-12-07 13:00,imprevista,"Lluvia, huaico o agua turbia",19095,no,no,EPS SEDALORETO
+078907,050101,Ayacucho,Huamanga,Ayacucho,2026-12-07 00:00,2026-12-07 00:00,programada,Limpieza y desinfección de reservorio/cisterna,,no,si,SEDA AYACUCHO
+078882,150133,Lima,Lima,San Juan de Miraflores,2026-12-06 21:45,2026-12-07 03:00,imprevista,Fuga en conexión,2264,no,no,SEDAPAL
+078874,150103,Lima,Lima,Ate,2026-12-06 18:35,2026-12-06 23:55,imprevista,Fuga en conexión,163,no,no,SEDAPAL
+078877,180301,Moquegua,Ilo,Ilo,2026-12-06 18:00,2026-12-06 19:30,imprevista,Rotura de tubería de agua potable,1895,no,no,EPS ILO
+078868,150125,Lima,Lima,Puente Piedra,2026-12-06 17:30,2026-12-07 01:00,imprevista,Rotura de tubería de agua potable,7199,no,no,SEDAPAL
+078866,080108,Cusco,Cusco,Wanchaq,2026-12-06 15:30,2026-12-06 18:30,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078863,150142,Lima,Lima,Villa El Salvador,2026-12-06 14:25,2026-12-06 22:00,imprevista,Bajo nivel de reservorio o baja presión,3773,no,no,SEDAPAL
+078875,200101,Piura,Piura,Piura,2026-12-06 14:00,2026-12-07 14:00,programada,"Otra, sin precisar",2123,no,no,EPS GRAU
+078862,130101,La Libertad,Trujillo,Trujillo,2026-12-06 13:00,2026-12-06 18:00,imprevista,"Otra, sin precisar",2477,no,no,SEDALIB
+078858,150133,Lima,Lima,San Juan de Miraflores,2026-12-06 12:55,2026-12-06 19:00,imprevista,Rotura de tubería de agua potable,5208,no,no,SEDAPAL
+078855,200701,Piura,Talara,Pariñas,2026-12-06 10:30,2026-12-06 15:00,imprevista,Falla de bomba o pozo,112000,si,no,EPS GRAU
+078854,200501,Piura,Paita,Paita,2026-12-06 10:30,2026-12-06 15:00,imprevista,Falla de bomba o pozo,126000,si,no,EPS GRAU
+078849,150125,Lima,Lima,Puente Piedra,2026-12-06 10:30,2026-12-06 16:30,imprevista,Problemas en colectores,35842,no,no,SEDAPAL
+078853,240203,Tumbes,Contralmirante Villar,Canoas de Punta Sal,2026-12-06 10:00,2026-12-08 18:00,imprevista,"Lluvia, huaico o agua turbia",500,no,no,AGUA TUMBES
+078850,150108,Lima,Lima,Chorrillos,2026-12-06 09:40,2026-12-06 13:30,imprevista,Bajo nivel de reservorio o baja presión,4548,no,no,SEDAPAL
+078869,150515,Lima,Cañete,Santa Cruz de Flores,2026-12-06 09:30,2026-12-07 17:00,imprevista,"Otra, sin precisar",60,no,no,EMAPA CAÑETE
+078857,150143,Lima,Lima,Villa María del Triunfo,2026-12-06 09:10,2026-12-06 15:00,imprevista,Fuga en conexión,1766,no,no,SEDAPAL
+078865,110204,Ica,Chincha,Chincha Baja,2026-12-06 09:00,2026-12-06 17:00,imprevista,"Otra, sin precisar",1542,no,no,EPS SEMAPACH
+078851,240105,Tumbes,Tumbes,San Jacinto,2026-12-06 09:00,2026-12-07 20:00,imprevista,"Lluvia, huaico o agua turbia",1200,no,no,AGUA TUMBES
+078848,180301,Moquegua,Ilo,Ilo,2026-12-06 09:00,2026-12-06 12:00,imprevista,"Otra, sin precisar",2467,no,no,EPS ILO
+078864,110202,Ica,Chincha,Alto Larán,2026-12-06 08:30,2026-12-06 19:00,imprevista,Falla de bomba o pozo,800,no,no,EPS SEMAPACH
+078852,150124,Lima,Lima,Pucusana,2026-12-06 08:10,2026-12-06 12:00,imprevista,Rotura de tubería de agua potable,2184,no,no,SEDAPAL
+078856,150133,Lima,Lima,San Juan de Miraflores,2026-12-06 08:00,2026-12-06 18:00,imprevista,Fuga en conexión,2595,no,no,SEDAPAL
+078846,150137,Lima,Lima,Santa Anita,2026-12-06 06:00,2026-12-06 14:00,imprevista,Fuga en conexión,9763,no,no,SEDAPAL
+078847,180301,Moquegua,Ilo,Ilo,2026-12-06 05:00,2026-12-06 10:00,imprevista,"Otra, sin precisar",654,no,no,EPS ILO
+078842,180302,Moquegua,Ilo,El Algarrobal,2026-12-05 19:00,2026-12-06 05:00,imprevista,Cambio de válvula,2896,no,no,EPS ILO
+078883,030101,Apurímac,Abancay,Abancay,2026-12-05 17:00,2026-12-06 19:10,imprevista,"Otra, sin precisar",10000,no,no,EMUSAP ABANCAY
+078843,030101,Apurímac,Abancay,Abancay,2026-12-05 16:00,2026-12-05 21:10,imprevista,"Lluvia, huaico o agua turbia",2000,no,no,EMUSAP ABANCAY
+078839,150142,Lima,Lima,Villa El Salvador,2026-12-05 15:20,2026-12-05 21:00,imprevista,Bajo nivel de reservorio o baja presión,3773,no,no,SEDAPAL
+078841,120808,Junín,Yauli,Santa Rosa de Sacco,2026-12-05 14:30,2026-12-05 16:00,imprevista,Fuga en conexión,100,no,no,EMSAPA YLO
+078861,130101,La Libertad,Trujillo,Trujillo,2026-12-05 13:00,2026-12-05 18:00,imprevista,"Otra, sin precisar",2477,no,no,SEDALIB
+078113,150103,Lima,Lima,Ate,2026-12-05 13:00,2026-12-05 23:50,programada,Limpieza y desinfección de reservorio/cisterna,3424,no,no,SEDAPAL
+078836,150108,Lima,Lima,Chorrillos,2026-12-05 12:40,2026-12-05 14:40,imprevista,Problemas en colectores,18233,no,no,SEDAPAL
+078840,200601,Piura,Sullana,Sullana,2026-12-05 12:00,2026-12-05 18:00,imprevista,"Lluvia, huaico o agua turbia",3118,no,no,EPS GRAU
+078835,100101,Huánuco,Huánuco,Huánuco,2026-12-05 12:00,2026-12-05 14:00,imprevista,Rotura de tubería de agua potable,328,no,no,SEDA HUANUCO
+078831,140303,Lambayeque,Lambayeque,Íllimo,2026-12-05 12:00,2026-12-05 18:00,imprevista,Falta de electricidad,1000,no,no,EPSEL
+078439,150125,Lima,Lima,Puente Piedra,2026-12-05 12:00,2026-12-05 20:00,programada,Limpieza y desinfección de reservorio/cisterna,356,no,no,SEDAPAL
+078432,150125,Lima,Lima,Puente Piedra,2026-12-05 12:00,2026-12-05 20:00,programada,Limpieza y desinfección de reservorio/cisterna,47,no,no,SEDAPAL
+078834,180301,Moquegua,Ilo,Ilo,2026-12-05 11:00,2026-12-05 14:00,imprevista,"Otra, sin precisar",2010,no,no,EPS ILO
+078833,080105,Cusco,Cusco,San Sebastián,2026-12-05 11:00,2026-12-05 14:00,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078826,150125,Lima,Lima,Puente Piedra,2026-12-05 10:30,2026-12-05 16:30,imprevista,Problemas en colectores,35842,no,no,SEDAPAL
+078838,150132,Lima,Lima,San Juan de Lurigancho,2026-12-05 10:10,2026-12-05 16:00,imprevista,Bajo nivel de reservorio o baja presión,3241,no,no,SEDAPAL
+078837,200604,Piura,Sullana,Lancones,2026-12-05 09:00,2026-12-06 16:00,imprevista,"Lluvia, huaico o agua turbia",411,no,no,EPS GRAU
+078111,150103,Lima,Lima,Ate,2026-12-05 09:00,2026-12-05 21:00,programada,Limpieza y desinfección de reservorio/cisterna,5323,no,no,SEDAPAL
+078110,150103,Lima,Lima,Ate,2026-12-05 09:00,2026-12-05 21:00,programada,Limpieza y desinfección de reservorio/cisterna,3837,no,no,SEDAPAL
+078825,150108,Lima,Lima,Chorrillos,2026-12-05 08:45,2026-12-05 13:30,imprevista,Falta de electricidad,4548,no,no,SEDAPAL
+078828,180301,Moquegua,Ilo,Ilo,2026-12-05 08:30,2026-12-05 12:00,imprevista,Fuga en conexión,416,no,no,EPS ILO
+078821,080101,Cusco,Cusco,Cusco,2026-12-05 08:10,2026-12-05 12:10,imprevista,Rotura de tubería por tercero,150,no,no,SEDACUSCO
+078832,030101,Apurímac,Abancay,Abancay,2026-12-05 08:00,2026-12-05 15:05,imprevista,"Lluvia, huaico o agua turbia",2000,no,no,EMUSAP ABANCAY
+078830,140305,Lambayeque,Lambayeque,Mochumí,2026-12-05 08:00,2026-12-05 13:00,imprevista,Falta de electricidad,1900,no,no,EPSEL
+078819,080101,Cusco,Cusco,Cusco,2026-12-05 08:00,2026-12-05 12:00,imprevista,Rotura de tubería por tercero,100,no,no,SEDACUSCO
+078391,160101,Loreto,Maynas,Iquitos,2026-12-05 08:00,2026-12-05 18:00,programada,Corte de servicio de electricidad,96749,no,no,EPS SEDALORETO
+078860,130101,La Libertad,Trujillo,Trujillo,2026-12-05 07:30,2026-12-05 12:30,imprevista,Falta de electricidad,7105,no,no,SEDALIB
+078859,130101,La Libertad,Trujillo,Trujillo,2026-12-05 07:30,2026-12-05 12:30,imprevista,Falta de electricidad,1831,no,no,SEDALIB
+078820,150133,Lima,Lima,San Juan de Miraflores,2026-12-05 07:05,2026-12-05 12:00,imprevista,Fuga en conexión,1035,no,no,SEDAPAL
+078756,120434,Junín,Jauja,Yauyos,2026-12-05 07:00,2026-12-05 12:00,imprevista,Trabajos de mejoramiento/rehabilitación,20,no,no,EPS MUNICIPAL MANTARO
+078870,200101,Piura,Piura,Piura,2026-12-05 06:00,2026-12-05 23:30,imprevista,"Lluvia, huaico o agua turbia",2123,no,no,EPS GRAU
+078818,150111,Lima,Lima,El Agustino,2026-12-05 06:00,2026-12-05 14:00,imprevista,Fuga en conexión,2163,no,no,SEDAPAL
+078817,150103,Lima,Lima,Ate,2026-12-05 06:00,2026-12-05 14:00,imprevista,Rotura de tubería de agua potable,1812,no,no,SEDAPAL
+078562,200104,Piura,Piura,Castilla,2026-12-05 06:00,2026-12-05 18:00,programada,Limpieza y desinfección de reservorio/cisterna,1857,no,no,EPS GRAU
+078815,180301,Moquegua,Ilo,Ilo,2026-12-05 04:30,2026-12-05 05:00,imprevista,"Otra, sin precisar",803,no,no,EPS ILO
+078844,150505,Lima,Cañete,Chilca,2026-12-04 23:00,2026-12-05 17:00,imprevista,"Otra, sin precisar",354,no,no,EMAPA CAÑETE
+078871,200104,Piura,Piura,Castilla,2026-12-04 22:00,2026-12-05 05:00,imprevista,"Lluvia, huaico o agua turbia",929,no,no,EPS GRAU
+078812,150143,Lima,Lima,Villa María del Triunfo,2026-12-04 21:05,2026-12-05 02:00,imprevista,Fuga en conexión,8537,no,no,SEDAPAL
+078816,080701,Cusco,Chumbivilcas,Santo Tomás,2026-12-04 20:40,2026-12-05 09:05,imprevista,Rotura de tubería por tercero,735,no,no,EMPSSAPAL
+078808,150135,Lima,Lima,San Martín de Porres,2026-12-04 19:20,2026-12-05 03:00,imprevista,Rotura de tubería de agua potable,3872,no,no,SEDAPAL
+078575,060801,Cajamarca,Jaén,Jaén,2026-12-04 19:00,2026-12-05 00:00,programada,Trabajos de mejoramiento/rehabilitación,1176,no,no,EPS MARAÑON
+078807,150101,Lima,Lima,Lima,2026-12-04 18:30,2026-12-05 06:00,imprevista,Rotura de tubería por tercero,418,no,no,SEDAPAL
+078926,200104,Piura,Piura,Castilla,2026-12-04 18:00,2026-12-09 20:00,imprevista,Falla de bomba o pozo,,no,no,EPS GRAU
+078867,200101,Piura,Piura,Piura,2026-12-04 18:00,2026-12-15 22:00,imprevista,Falla de bomba o pozo,2640,no,no,EPS GRAU
+078810,180302,Moquegua,Ilo,El Algarrobal,2026-12-04 17:30,2026-12-04 19:30,imprevista,"Otra, sin precisar",2896,no,no,EPS ILO
+078806,100604,Huánuco,Leoncio Prado,José Crespo y Castillo,2026-12-04 17:00,2026-12-05 19:00,imprevista,"Lluvia, huaico o agua turbia",120,no,no,SEDA HUANUCO
+078801,080106,Cusco,Cusco,Santiago,2026-12-04 16:15,2026-12-04 19:15,imprevista,Rotura de tubería de agua potable,150,no,no,SEDACUSCO
+078799,240101,Tumbes,Tumbes,Tumbes,2026-12-04 16:00,2026-12-06 20:00,imprevista,"Lluvia, huaico o agua turbia",5900,no,no,AGUA TUMBES
+078802,220101,San Martín,Moyobamba,Moyobamba,2026-12-04 15:30,2026-12-04 21:00,imprevista,"Lluvia, huaico o agua turbia",5969,no,no,EPS MOYOBAMBA
+078795,040703,Arequipa,Islay,Deán Valdivia,2026-12-04 15:30,2026-12-04 18:30,imprevista,Rotura de tubería por tercero,754,no,no,SEDAPAR
+078794,120801,Junín,Yauli,La Oroya,2026-12-04 14:00,2026-12-04 19:00,imprevista,Rotura de tubería de agua potable,500,no,no,EMSAPA YLO
+078898,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-04 13:20,2026-12-04 16:00,imprevista,Rotura de tubería de agua potable,1813,no,no,EPS MOQUEGUA
+078044,150103,Lima,Lima,Ate,2026-12-04 13:00,2026-12-04 23:50,programada,Limpieza y desinfección de reservorio/cisterna,3193,no,no,SEDAPAL
+078042,150103,Lima,Lima,Ate,2026-12-04 13:00,2026-12-04 23:50,programada,Limpieza y desinfección de reservorio/cisterna,9138,no,no,SEDAPAL
+078790,180301,Moquegua,Ilo,Ilo,2026-12-04 12:45,2026-12-04 16:30,imprevista,Fuga en conexión,436,no,no,EPS ILO
+078804,120305,Junín,Chanchamayo,San Ramón,2026-12-04 12:00,2026-12-04 17:00,imprevista,Baja producción en planta,3000,no,no,EPS SELVA CENTRAL
+078402,150116,Lima,Lima,Lince,2026-12-04 12:00,2026-12-04 23:00,programada,Ejecución de empalme,588,no,no,SEDAPAL
+078392,150125,Lima,Lima,Puente Piedra,2026-12-04 12:00,2026-12-04 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1148,no,no,SEDAPAL
+078389,150125,Lima,Lima,Puente Piedra,2026-12-04 12:00,2026-12-04 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1218,no,no,SEDAPAL
+076318,080105,Cusco,Cusco,San Sebastián,2026-12-04 12:00,2026-12-04 16:00,programada,Limpieza y desinfección de reservorio/cisterna,200,no,no,SEDACUSCO
+078786,180303,Moquegua,Ilo,Pacocha,2026-12-04 11:45,2026-12-04 15:00,imprevista,Fuga en conexión,489,no,no,EPS ILO
+078785,070101,Callao,Callao,Callao,2026-12-04 11:45,2026-12-04 18:30,imprevista,Falta de electricidad,5889,no,no,SEDAPAL
+078782,150122,Lima,Lima,Miraflores,2026-12-04 11:30,2026-12-04 18:00,imprevista,Rotura de tubería por tercero,39035,no,no,SEDAPAL
+078778,080105,Cusco,Cusco,San Sebastián,2026-12-04 11:05,2026-12-04 14:05,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078781,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-04 11:00,2026-12-05 05:00,imprevista,Baja producción en planta,1000,no,no,EMUSAP
+078780,150142,Lima,Lima,Villa El Salvador,2026-12-04 11:00,2026-12-04 18:00,imprevista,Rotura de tubería de agua potable,3137,no,no,SEDAPAL
+078777,150115,Lima,Lima,La Victoria,2026-12-04 10:15,2026-12-04 20:00,imprevista,Rotura de tubería de agua potable,1249,no,no,SEDAPAL
+078788,050101,Ayacucho,Huamanga,Ayacucho,2026-12-04 10:05,2026-12-04 12:20,imprevista,Rotura de tubería de agua potable,70,no,no,SEDA AYACUCHO
+078354,170101,Madre de Dios,Tambopata,Tambopata,2026-12-04 10:00,2026-12-04 14:00,programada,"Otra, sin precisar",6450,no,no,EPS EMAPAT
+078774,080108,Cusco,Cusco,Wanchaq,2026-12-04 09:50,2026-12-04 12:50,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078803,120305,Junín,Chanchamayo,San Ramón,2026-12-04 09:30,2026-12-04 13:00,imprevista,"Otra, sin precisar",1000,no,no,EPS SELVA CENTRAL
+078775,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-04 09:20,2026-12-04 14:00,imprevista,Rotura de tubería de agua potable,1813,no,no,EPS MOQUEGUA
+078776,190101,Pasco,Pasco,Chaupimarca,2026-12-04 09:00,2026-12-07 09:00,imprevista,Rotura de tubería por tercero,582,no,no,EMAPA PASCO
+078406,150132,Lima,Lima,San Juan de Lurigancho,2026-12-04 09:00,2026-12-04 23:55,programada,Ejecución de empalme,7582,no,no,SEDAPAL
+078791,130101,La Libertad,Trujillo,Trujillo,2026-12-04 08:30,2026-12-04 13:30,imprevista,"Otra, sin precisar",3459,no,no,SEDALIB
+078771,120601,Junín,Satipo,Satipo,2026-12-04 08:10,2026-12-04 17:00,imprevista,"Lluvia, huaico o agua turbia",5088,no,no,EPS SELVA CENTRAL
+076834,1501,Lima,Lima,San Juan de Miraflores; Villa María del Triunfo,2026-12-04 08:00,2026-12-04 20:00,programada,Limpieza y desinfección de reservorio/cisterna,3308,no,no,SEDAPAL
+078770,150143,Lima,Lima,Villa María del Triunfo,2026-12-04 07:20,2026-12-04 16:00,imprevista,Fuga en conexión,1344,no,no,SEDAPAL
+078769,150133,Lima,Lima,San Juan de Miraflores,2026-12-04 07:05,2026-12-04 09:00,imprevista,Bajo nivel de reservorio o baja presión,3308,no,no,SEDAPAL
+078754,120434,Junín,Jauja,Yauyos,2026-12-04 07:00,2026-12-04 17:00,imprevista,Trabajos de mejoramiento/rehabilitación,20,no,no,EPS MUNICIPAL MANTARO
+078043,150103,Lima,Lima,Ate,2026-12-04 07:00,2026-12-04 19:00,programada,Limpieza y desinfección de reservorio/cisterna,912,no,no,SEDAPAL
+078768,150143,Lima,Lima,Villa María del Triunfo,2026-12-04 06:50,2026-12-04 12:00,imprevista,"Otra, sin precisar",2537,no,no,SEDAPAL
+078792,200705,Piura,Talara,Los Órganos,2026-12-04 06:00,2026-12-05 20:00,imprevista,"Lluvia, huaico o agua turbia",2333,no,no,EPS GRAU
+078765,150114,Lima,Lima,La Molina,2026-12-04 06:00,2026-12-04 14:00,imprevista,Fuga en conexión,1185,no,no,SEDAPAL
+078561,200104,Piura,Piura,Castilla,2026-12-04 06:00,2026-12-04 18:00,programada,Limpieza y desinfección de reservorio/cisterna,1117,no,no,EPS GRAU
+078399,040307,Arequipa,Caravelí,Chala,2026-12-04 06:00,2026-12-04 15:00,programada,Limpieza y desinfección de reservorio/cisterna,489,no,no,SEDAPAR
+078404,150108,Lima,Lima,Chorrillos,2026-12-04 05:00,2026-12-05 21:00,programada,Limpieza y desinfección de reservorio/cisterna,3525,no,no,SEDAPAL
+078767,040123,Arequipa,Arequipa,Tiabaya,2026-12-04 04:00,2026-12-04 08:30,imprevista,"Otra, sin precisar",1540,no,no,SEDAPAR
+078766,040520,Arequipa,Caylloma,Majes,2026-12-04 04:00,2026-12-04 13:00,imprevista,Rotura de tubería de agua potable,4221,no,no,SEDAPAR
+078845,150509,Lima,Cañete,Mala,2026-12-04 02:00,2026-12-06 23:55,imprevista,Falta de electricidad,436,no,no,EMAPA CAÑETE
+078753,150142,Lima,Lima,Villa El Salvador,2026-12-03 20:15,2026-12-04 02:00,imprevista,Fuga en conexión,6584,no,no,SEDAPAL
+078752,040703,Arequipa,Islay,Deán Valdivia,2026-12-03 19:30,2026-12-04 09:00,imprevista,Rotura de tubería por tercero,377,no,no,SEDAPAR
+078422,060801,Cajamarca,Jaén,Jaén,2026-12-03 19:00,2026-12-04 00:00,programada,"Otra, sin precisar",1176,no,no,EPS MARAÑON
+078773,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-03 18:05,2026-12-03 19:00,imprevista,Rotura de tubería de agua potable,1028,no,no,EPS MOQUEGUA
+078758,150509,Lima,Cañete,Mala,2026-12-03 18:00,2026-12-05 18:00,imprevista,Falta de electricidad,884,no,no,EMAPA CAÑETE
+078755,130101,La Libertad,Trujillo,Trujillo,2026-12-03 18:00,2026-12-03 23:00,imprevista,"Otra, sin precisar",4073,no,no,SEDALIB
+078749,180302,Moquegua,Ilo,El Algarrobal,2026-12-03 17:30,2026-12-03 21:00,imprevista,Rotura de línea de impulsión,2859,no,no,EPS ILO
+078745,040701,Arequipa,Islay,Mollendo,2026-12-03 16:00,2026-12-03 19:30,imprevista,Rotura de tubería por tercero,827,no,no,SEDAPAR
+078738,080104,Cusco,Cusco,San Jerónimo,2026-12-03 15:45,2026-12-03 18:45,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078737,150140,Lima,Lima,Santiago de Surco,2026-12-03 15:40,2026-12-03 22:00,imprevista,Rotura de tubería por tercero,1044,no,no,SEDAPAL
+078772,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-03 15:30,2026-12-04 05:00,imprevista,Falla de bomba o pozo,1000,no,no,EMUSAP
+078740,030101,Apurímac,Abancay,Abancay,2026-12-03 15:30,2026-12-03 17:10,imprevista,Rotura de tubería de agua potable,1000,no,no,EMUSAP ABANCAY
+078748,050110,Ayacucho,Huamanga,San Juan Bautista,2026-12-03 14:35,2026-12-03 17:20,imprevista,Rotura de tubería de agua potable,50,no,no,SEDA AYACUCHO
+078733,180301,Moquegua,Ilo,Ilo,2026-12-03 14:00,2026-12-03 16:00,imprevista,Fuga en conexión,763,no,no,EPS ILO
+078367,1501,Lima,Lima,Miraflores; Barranco; Santiago de Surco,2026-12-03 14:00,2026-12-04 02:00,programada,"Otra, sin precisar",8001,no,no,SEDAPAL
+078335,180303,Moquegua,Ilo,Pacocha,2026-12-03 14:00,2026-12-04 21:00,programada,Limpieza y desinfección de reservorio/cisterna,497,no,no,EPS ILO
+078736,150143,Lima,Lima,Villa María del Triunfo,2026-12-03 13:15,2026-12-03 21:00,imprevista,Fuga en conexión,8960,no,no,SEDAPAL
+078742,040701,Arequipa,Islay,Mollendo,2026-12-03 13:00,2026-12-04 05:00,imprevista,Rotura de tubería por tercero,1731,no,no,SEDAPAR
+078735,150133,Lima,Lima,San Juan de Miraflores,2026-12-03 13:00,2026-12-03 20:00,imprevista,Rotura de tubería de agua potable,1411,no,no,SEDAPAL
+078727,140305,Lambayeque,Lambayeque,Mochumí,2026-12-03 13:00,2026-12-03 17:00,imprevista,Falta de electricidad,860,no,no,EPSEL
+078471,1204,Junín,Jauja,Jauja; Yauyos; Sausa,2026-12-03 13:00,2026-12-03 20:00,programada,Limpieza y desinfección de reservorio/cisterna,90,no,no,EPS MUNICIPAL MANTARO
+078306,170101,Madre de Dios,Tambopata,Tambopata,2026-12-03 13:00,2026-12-03 23:00,programada,Limpieza y desinfección de reservorio/cisterna,24566,no,no,EPS EMAPAT
+077980,150103,Lima,Lima,Ate,2026-12-03 13:00,2026-12-03 23:50,programada,Limpieza y desinfección de reservorio/cisterna,1802,no,no,SEDAPAL
+078739,030101,Apurímac,Abancay,Abancay,2026-12-03 12:00,2026-12-03 15:25,imprevista,Rotura de tubería de agua potable,400,no,no,EMUSAP ABANCAY
+078731,150127,Lima,Lima,Punta Negra,2026-12-03 12:00,2026-12-03 19:00,imprevista,Rotura de tubería de agua potable,243,no,no,SEDAPAL
+078730,150142,Lima,Lima,Villa El Salvador,2026-12-03 12:00,2026-12-03 20:00,imprevista,Fuga en conexión,6584,no,no,SEDAPAL
+078368,1501,Lima,Lima,Lince; San Isidro,2026-12-03 12:00,2026-12-03 23:00,programada,Ejecución de empalme,1049,no,no,SEDAPAL
+078317,150125,Lima,Lima,Puente Piedra,2026-12-03 12:00,2026-12-03 20:00,programada,Limpieza y desinfección de reservorio/cisterna,3585,no,no,SEDAPAL
+078726,130101,La Libertad,Trujillo,Trujillo,2026-12-03 11:00,2026-12-03 16:00,imprevista,Falta de electricidad,6784,no,no,SEDALIB
+078723,150133,Lima,Lima,San Juan de Miraflores,2026-12-03 11:00,2026-12-03 18:00,imprevista,Bajo nivel de reservorio o baja presión,1857,no,no,SEDAPAL
+076317,080105,Cusco,Cusco,San Sebastián,2026-12-03 11:00,2026-12-03 15:00,programada,Limpieza y desinfección de reservorio/cisterna,50,no,no,SEDACUSCO
+078722,080105,Cusco,Cusco,San Sebastián,2026-12-03 10:50,2026-12-03 13:50,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078732,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-03 10:40,2026-12-03 13:30,imprevista,Rotura de tubería de agua potable,292,no,no,EPS MOQUEGUA
+078725,150142,Lima,Lima,Villa El Salvador,2026-12-03 10:40,2026-12-03 20:00,imprevista,Fuga en conexión,2530,no,no,SEDAPAL
+078719,080104,Cusco,Cusco,San Jerónimo,2026-12-03 10:10,2026-12-03 13:10,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078744,250101,Ucayali,Coronel Portillo,Callería,2026-12-03 10:00,2026-12-03 17:30,imprevista,Rotura de tubería de agua potable,2372,no,no,EMAPACOP
+078348,120701,Junín,Tarma,Tarma,2026-12-03 09:00,2026-12-03 13:45,programada,Trabajos de mejoramiento/rehabilitación,150,no,no,EPS SIERRA CENTRAL
+077982,150103,Lima,Lima,Ate,2026-12-03 09:00,2026-12-03 21:00,programada,Limpieza y desinfección de reservorio/cisterna,10020,no,no,SEDAPAL
+078718,180301,Moquegua,Ilo,Ilo,2026-12-03 08:30,2026-12-03 12:30,imprevista,Fuga en conexión,1895,no,no,EPS ILO
+078362,040112,Arequipa,Arequipa,Paucarpata,2026-12-03 08:30,2026-12-03 19:00,programada,Limpieza y desinfección de reservorio/cisterna,1384,no,no,SEDAPAR
+078715,180301,Moquegua,Ilo,Ilo,2026-12-03 08:15,2026-12-03 11:30,imprevista,Fuga en conexión,115,no,no,EPS ILO
+078384,040313,Arequipa,Caravelí,Yauca,2026-12-03 08:00,2026-12-03 16:00,programada,Limpieza y desinfección de reservorio/cisterna,1364,no,no,SEDAPAR
+076819,150119,Lima,Lima,Lurín,2026-12-03 08:00,2026-12-03 20:00,programada,Limpieza y desinfección de reservorio/cisterna,5629,no,no,SEDAPAL
+078713,080108,Cusco,Cusco,Wanchaq,2026-12-03 07:30,2026-12-03 10:30,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078716,200701,Piura,Talara,Pariñas,2026-12-03 07:20,2026-12-03 11:30,imprevista,Falla de bomba o pozo,7849,no,no,EPS GRAU
+077979,150103,Lima,Lima,Ate,2026-12-03 07:00,2026-12-03 19:00,programada,Limpieza y desinfección de reservorio/cisterna,1694,no,no,SEDAPAL
+078714,040701,Arequipa,Islay,Mollendo,2026-12-03 06:00,2026-12-03 11:00,imprevista,Rotura de tubería de agua potable,1731,no,no,SEDAPAR
+078559,200101,Piura,Piura,Piura,2026-12-03 06:00,2026-12-03 18:00,programada,Limpieza y desinfección de reservorio/cisterna,1857,no,no,EPS GRAU
+078712,040112,Arequipa,Arequipa,Paucarpata,2026-12-03 05:00,2026-12-03 10:30,imprevista,Rotura de tubería de agua potable,993,no,no,SEDAPAR
+078711,150114,Lima,Lima,La Molina,2026-12-03 05:00,2026-12-03 17:00,imprevista,Bajo nivel de reservorio o baja presión,27074,no,no,SEDAPAL
+078457,021801,Áncash,Santa,Chimbote,2026-12-03 05:00,2026-12-03 17:00,imprevista,Falla de bomba o pozo,20000,no,no,SEDA CHIMBOTE
+078371,150108,Lima,Lima,Chorrillos,2026-12-03 05:00,2026-12-03 21:00,programada,Limpieza y desinfección de reservorio/cisterna,608,no,no,SEDAPAL
+078370,150108,Lima,Lima,Chorrillos,2026-12-03 05:00,2026-12-03 21:00,programada,Limpieza y desinfección de reservorio/cisterna,501,no,no,SEDAPAL
+078706,150143,Lima,Lima,Villa María del Triunfo,2026-12-02 21:55,2026-12-03 02:00,imprevista,Bajo nivel de reservorio o baja presión,21487,no,no,SEDAPAL
+078360,060801,Cajamarca,Jaén,Jaén,2026-12-02 19:00,2026-12-03 00:00,programada,"Otra, sin precisar",1776,no,no,EPS MARAÑON
+078699,150135,Lima,Lima,San Martín de Porres,2026-12-02 18:20,2026-12-03 02:00,imprevista,Rotura de tubería de agua potable,22347,no,no,SEDAPAL
+078873,200104,Piura,Piura,Castilla,2026-12-02 18:00,2026-12-04 20:00,imprevista,Falla de bomba o pozo,1338,no,no,EPS GRAU
+078703,080104,Cusco,Cusco,San Jerónimo,2026-12-02 18:00,2026-12-02 23:00,imprevista,Rotura de tubería por tercero,100,no,no,SEDACUSCO
+078789,210601,Puno,Huancané,Huancané,2026-12-02 16:05,2026-12-03 12:00,imprevista,Rotura de tubería por tercero,2500,no,no,EPS NOR PUNO
+078695,150128,Lima,Lima,Rímac,2026-12-02 15:45,2026-12-02 19:00,imprevista,Rotura de tubería de agua potable,4020,no,no,SEDAPAL
+078701,050401,Ayacucho,Huanta,Huanta,2026-12-02 15:30,2026-12-02 17:25,imprevista,Rotura de tubería de agua potable,200,no,no,SEDA AYACUCHO
+078359,150601,Lima,Huaral,Huaral,2026-12-02 15:20,2026-12-02 20:00,programada,Limpieza y desinfección de reservorio/cisterna,150,no,no,EMAPA HUARAL
+078358,150601,Lima,Huaral,Huaral,2026-12-02 15:20,2026-12-02 20:00,programada,Limpieza y desinfección de reservorio/cisterna,200,no,no,EMAPA HUARAL
+078694,150122,Lima,Lima,Miraflores,2026-12-02 15:00,2026-12-02 21:00,imprevista,Rotura de tubería de agua potable,9497,no,no,SEDAPAL
+076313,080104,Cusco,Cusco,San Jerónimo,2026-12-02 15:00,2026-12-02 20:00,programada,Limpieza y desinfección de reservorio/cisterna,50,no,no,SEDACUSCO
+078693,150115,Lima,Lima,La Victoria,2026-12-02 14:50,2026-12-02 17:50,imprevista,"Otra, sin precisar",18127,no,no,SEDAPAL
+078681,120801,Junín,Yauli,La Oroya,2026-12-02 14:30,2026-12-02 19:00,imprevista,Rotura de tubería de agua potable,300,no,no,EMSAPA YLO
+078692,030101,Apurímac,Abancay,Abancay,2026-12-02 14:00,2026-12-02 18:10,imprevista,"Lluvia, huaico o agua turbia",2000,no,no,EMUSAP ABANCAY
+078297,1501,Lima,Lima,Miraflores; San Isidro,2026-12-02 14:00,2026-12-03 02:00,programada,Cambio de válvula,5716,no,no,SEDAPAL
+078710,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-02 13:30,2026-12-03 05:00,imprevista,Falla de bomba o pozo,1000,no,no,EMUSAP
+077915,150103,Lima,Lima,Ate,2026-12-02 13:00,2026-12-02 23:50,programada,Limpieza y desinfección de reservorio/cisterna,13677,no,no,SEDAPAL
+078697,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-02 12:20,2026-12-02 16:00,imprevista,Rotura de tubería por tercero,53,no,no,EPS MOQUEGUA
+078614,190307,Pasco,Oxapampa,Villa Rica,2026-12-02 12:00,2026-12-02 18:00,programada,"Otra, sin precisar",2800,no,no,EPS SELVA CENTRAL
+078605,190307,Pasco,Oxapampa,Villa Rica,2026-12-02 12:00,2026-12-02 20:00,imprevista,"Otra, sin precisar",3300,no,no,EPS SELVA CENTRAL
+078314,150125,Lima,Lima,Puente Piedra,2026-12-02 12:00,2026-12-02 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1878,no,no,SEDAPAL
+078295,150125,Lima,Lima,Puente Piedra,2026-12-02 12:00,2026-12-02 20:00,programada,Limpieza y desinfección de reservorio/cisterna,587,no,no,SEDAPAL
+078252,150122,Lima,Lima,Miraflores,2026-12-02 12:00,2026-12-02 23:00,programada,Ejecución de empalme,382,no,no,SEDAPAL
+078683,150114,Lima,Lima,La Molina,2026-12-02 11:55,2026-12-02 23:55,imprevista,Rotura de tubería de agua potable,2620,no,no,SEDAPAL
+078679,070104,Callao,Callao,La Perla,2026-12-02 11:45,2026-12-02 18:30,imprevista,Rotura de tubería de agua potable,17016,no,no,SEDAPAL
+078678,070101,Callao,Callao,Callao,2026-12-02 11:30,2026-12-02 17:30,imprevista,Bajo nivel de reservorio o baja presión,18645,no,no,SEDAPAL
+078675,080101,Cusco,Cusco,Cusco,2026-12-02 11:30,2026-12-02 14:30,imprevista,Cambio de válvula,200,no,no,SEDACUSCO
+078674,150137,Lima,Lima,Santa Anita,2026-12-02 11:30,2026-12-02 19:30,imprevista,Fuga en conexión,8696,no,no,SEDAPAL
+078667,150133,Lima,Lima,San Juan de Miraflores,2026-12-02 09:40,2026-12-02 18:00,imprevista,Bajo nivel de reservorio o baja presión,8057,no,no,SEDAPAL
+078653,150114,Lima,Lima,La Molina,2026-12-02 09:20,2026-12-02 18:00,imprevista,Fuga en conexión,8898,no,no,SEDAPAL
+078662,060101,Cajamarca,Cajamarca,Cajamarca,2026-12-02 09:00,2026-12-02 16:00,imprevista,Rotura de tubería de agua potable,4000,no,no,EPS SEDACAJ
+078656,060101,Cajamarca,Cajamarca,Cajamarca,2026-12-02 09:00,2026-12-02 16:00,imprevista,Rotura de tubería de agua potable,10000,no,no,EPS SEDACAJ
+078654,060101,Cajamarca,Cajamarca,Cajamarca,2026-12-02 09:00,2026-12-02 16:00,imprevista,Rotura de tubería de agua potable,10000,no,no,EPS SEDACAJ
+078652,060101,Cajamarca,Cajamarca,Cajamarca,2026-12-02 09:00,2026-12-02 16:00,imprevista,Rotura de tubería de agua potable,10000,no,no,EPS SEDACAJ
+078651,040102,Arequipa,Arequipa,Alto Selva Alegre,2026-12-02 09:00,2026-12-02 12:30,imprevista,Rotura de tubería de agua potable,1694,no,no,SEDAPAR
+078650,060101,Cajamarca,Cajamarca,Cajamarca,2026-12-02 09:00,2026-12-02 16:00,imprevista,Rotura de tubería de agua potable,10000,no,no,EPS SEDACAJ
+077917,150103,Lima,Lima,Ate,2026-12-02 08:00,2026-12-02 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1900,no,no,SEDAPAL
+076818,150143,Lima,Lima,Villa María del Triunfo,2026-12-02 08:00,2026-12-02 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1875,no,no,SEDAPAL
+076817,150133,Lima,Lima,San Juan de Miraflores,2026-12-02 08:00,2026-12-02 20:00,programada,Limpieza y desinfección de reservorio/cisterna,1337,no,no,SEDAPAL
+078649,150110,Lima,Lima,Comas,2026-12-02 07:30,2026-12-02 13:00,imprevista,Falta de electricidad,30259,no,no,SEDAPAL
+078670,130101,La Libertad,Trujillo,Trujillo,2026-12-02 07:00,2026-12-02 12:00,imprevista,"Otra, sin precisar",4102,no,no,SEDALIB
+078309,040307,Arequipa,Caravelí,Chala,2026-12-02 07:00,2026-12-02 16:00,programada,Limpieza y desinfección de reservorio/cisterna,300,no,no,SEDAPAR
+078308,040307,Arequipa,Caravelí,Chala,2026-12-02 07:00,2026-12-02 16:00,programada,Limpieza y desinfección de reservorio/cisterna,350,no,no,SEDAPAR
+077916,150103,Lima,Lima,Ate,2026-12-02 07:00,2026-12-02 19:00,programada,Limpieza y desinfección de reservorio/cisterna,14336,no,no,SEDAPAL
+078686,080901,Cusco,La Convención,Santa Ana (Quillabamba),2026-12-02 06:00,2026-12-02 14:15,imprevista,"Lluvia, huaico o agua turbia",1649,no,no,EPS EMAQ
+078672,130101,La Libertad,Trujillo,Trujillo,2026-12-02 06:00,2026-12-02 11:00,imprevista,"Otra, sin precisar",26537,no,no,SEDALIB
+078648,150103,Lima,Lima,Ate,2026-12-02 06:00,2026-12-02 14:00,imprevista,Fuga en conexión,6330,no,no,SEDAPAL
+078558,200101,Piura,Piura,Piura,2026-12-02 06:00,2026-12-02 18:00,programada,Limpieza y desinfección de reservorio/cisterna,7300,no,no,EPS GRAU
+078700,180302,Moquegua,Ilo,El Algarrobal,2026-12-02 05:30,2026-12-02 19:30,imprevista,"Otra, sin precisar",789,no,no,EPS ILO
+078655,250101,Ucayali,Coronel Portillo,Callería,2026-12-02 05:00,2026-12-02 09:00,imprevista,Falta de electricidad,17971,no,no,EMAPACOP
+078315,150108,Lima,Lima,Chorrillos,2026-12-02 05:00,2026-12-02 21:00,programada,Limpieza y desinfección de reservorio/cisterna,1472,no,no,SEDAPAL
+078157,040108,Arequipa,Arequipa,La Joya,2026-12-02 05:00,2026-12-02 23:00,programada,"Otra, sin precisar",2488,no,no,SEDAPAR
+078642,150103,Lima,Lima,Ate,2026-12-02 04:20,2026-12-02 16:45,imprevista,"Otra, sin precisar",25210,no,no,SEDAPAL
+078647,150133,Lima,Lima,San Juan de Miraflores,2026-12-02 04:15,2026-12-02 10:00,imprevista,Bajo nivel de reservorio o baja presión,7487,no,no,SEDAPAL
+078659,130101,La Libertad,Trujillo,Trujillo,2026-12-01 21:00,2026-12-02 02:00,imprevista,"Otra, sin precisar",26537,no,no,SEDALIB
+078638,150106,Lima,Lima,Carabayllo,2026-12-01 20:40,2026-12-02 04:00,imprevista,Rotura de tubería por tercero,14014,no,no,SEDAPAL
+078636,150133,Lima,Lima,San Juan de Miraflores,2026-12-01 20:05,2026-12-02 02:00,imprevista,Bajo nivel de reservorio o baja presión,21487,no,no,SEDAPAL
+078633,150128,Lima,Lima,Rímac,2026-12-01 18:20,2026-12-02 02:00,imprevista,Falta de electricidad,9181,no,no,SEDAPAL
+078634,150507,Lima,Cañete,Imperial,2026-12-01 17:30,2026-12-01 20:00,imprevista,"Otra, sin precisar",10605,no,no,EMAPA CAÑETE
+078630,150142,Lima,Lima,Villa El Salvador,2026-12-01 17:30,2026-12-01 23:00,imprevista,Bajo nivel de reservorio o baja presión,11271,no,no,SEDAPAL
+078275,150601,Lima,Huaral,Huaral,2026-12-01 17:00,2026-12-03 17:00,programada,"Otra, sin precisar",7492,no,no,EMAPA HUARAL
+078623,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-01 15:45,2026-12-01 18:30,imprevista,Rotura de tubería de agua potable,336,no,no,EPS MOQUEGUA
+078621,150106,Lima,Lima,Carabayllo,2026-12-01 15:30,2026-12-01 20:00,imprevista,Rotura de tubería de agua potable,6821,no,no,SEDAPAL
+078619,150133,Lima,Lima,San Juan de Miraflores,2026-12-01 15:05,2026-12-01 23:00,imprevista,Fuga en conexión,6798,no,no,SEDAPAL
+078658,130101,La Libertad,Trujillo,Trujillo,2026-12-01 15:00,2026-12-01 21:00,imprevista,"Otra, sin precisar",26537,no,no,SEDALIB
+078620,150507,Lima,Cañete,Imperial,2026-12-01 15:00,2026-12-01 18:00,imprevista,"Otra, sin precisar",11819,no,no,EMAPA CAÑETE
+078618,030109,Apurímac,Abancay,Tamburco,2026-12-01 15:00,2026-12-01 20:10,imprevista,"Otra, sin precisar",1500,no,no,EMUSAP ABANCAY
+078617,150142,Lima,Lima,Villa El Salvador,2026-12-01 15:00,2026-12-01 23:00,imprevista,Mantenimiento de redes secundarias,6566,no,no,SEDAPAL
+078612,150141,Lima,Lima,Surquillo,2026-12-01 15:00,2026-12-01 21:00,imprevista,Rotura de tubería por tercero,38975,no,no,SEDAPAL
+078608,080105,Cusco,Cusco,San Sebastián,2026-12-01 14:20,2026-12-01 18:20,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078141,170103,Madre de Dios,Tambopata,Las Piedras,2026-12-01 14:00,2026-12-01 22:00,programada,Limpieza y desinfección de reservorio/cisterna,2715,no,no,EPS EMAPAT
+078607,080101,Cusco,Cusco,Cusco,2026-12-01 13:20,2026-12-01 17:20,imprevista,Cambio de válvula,250,no,no,SEDACUSCO
+077861,150103,Lima,Lima,Ate,2026-12-01 13:00,2026-12-01 23:50,programada,Limpieza y desinfección de reservorio/cisterna,680,no,no,SEDAPAL
+078606,150135,Lima,Lima,San Martín de Porres,2026-12-01 12:40,2026-12-01 19:00,imprevista,Rotura de tubería de agua potable,20376,no,no,SEDAPAL
+078586,120801,Junín,Yauli,La Oroya,2026-12-01 12:30,2026-12-01 19:00,imprevista,Rotura de tubería de agua potable,200,no,no,EMSAPA YLO
+078273,150108,Lima,Lima,Chorrillos,2026-12-01 12:00,2026-12-01 23:00,programada,Ejecución de empalme,376,no,no,SEDAPAL
+078251,150108,Lima,Lima,Chorrillos,2026-12-01 12:00,2026-12-01 23:00,programada,Ejecución de empalme,175,no,no,SEDAPAL
+078622,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-01 11:45,2026-12-01 16:00,imprevista,Rotura de tubería de agua potable,147,no,no,EPS MOQUEGUA
+078596,180101,Moquegua,Mariscal Nieto,Moquegua,2026-12-01 11:20,2026-12-01 14:30,imprevista,Rotura de tubería de agua potable,229,no,no,EPS MOQUEGUA
+077862,150103,Lima,Lima,Ate,2026-12-01 11:05,2026-12-01 23:00,programada,Limpieza y desinfección de reservorio/cisterna,294,no,no,SEDAPAL
+078604,010101,Amazonas,Chachapoyas,Chachapoyas,2026-12-01 11:00,2026-12-02 05:00,imprevista,"Lluvia, huaico o agua turbia",1000,no,no,EMUSAP
+078595,150137,Lima,Lima,Santa Anita,2026-12-01 10:50,2026-12-01 18:50,imprevista,Fuga en conexión,8696,no,no,SEDAPAL
+078587,180302,Moquegua,Ilo,El Algarrobal,2026-12-01 10:00,2026-12-01 14:00,imprevista,Cambio de válvula,692,no,no,EPS ILO
+078583,080105,Cusco,Cusco,San Sebastián,2026-12-01 10:00,2026-12-01 13:00,imprevista,Rotura de tubería de agua potable,100,no,no,SEDACUSCO
+078576,020101,Áncash,Huaraz,Huaraz,2026-12-01 10:00,2026-12-01 12:30,imprevista,Cambio de válvula,200,no,no,EPS CHAVIN
+076312,080107,Cusco,Cusco,Saylla,2026-12-01 10:00,2026-12-01 14:00,programada,Limpieza y desinfección de reservorio/cisterna,30,no,no,SEDACUSCO
+078579,180301,Moquegua,Ilo,Ilo,2026-12-01 09:45,2026-12-01 14:00,imprevista,Fuga en conexión,620,no,no,EPS ILO
+078574,110101,Ica,Ica,Ica,2026-12-01 09:15,2026-12-01 10:30,imprevista,Rotura de tubería de agua potable,9408,no,no,EMAPICA
+078580,150504,Lima,Cañete,Cerro Azul,2026-12-01 09:00,2026-12-15 18:00,imprevista,Rotura de tubería de agua potable,215,no,no,EMAPA CAÑETE
+078064,150132,Lima,Lima,San Juan de Lurigancho,2026-12-01 09:00,2026-12-01 22:00,programada,Ejecución de empalme,626,no,no,SEDAPAL
+078609,150143,Lima,Lima,Villa María del Triunfo,2026-12-01 08:35,2026-12-01 18:00,imprevista,Fuga en conexión,8000,no,no,SEDAPAL
+078489,220401,San Martín,Huallaga,Saposoa,2026-12-01 08:00,2026-12-01 08:00,programada,Trabajos de mejoramiento/rehabilitación,2210,no,si,EMAPA SAN MARTIN
+078310,110301,Ica,Nazca,Nazca,2026-12-01 08:00,2026-12-01 22:00,programada,"Otra, sin precisar",500,no,no,EMAPAVIGS
+078269,040301,Arequipa,Caravelí,Caravelí,2026-12-01 08:00,2026-12-01 15:00,programada,Limpieza y desinfección de reservorio/cisterna,1364,no,no,SEDAPAR
+077860,150103,Lima,Lima,Ate,2026-12-01 08:00,2026-12-01 20:00,programada,Limpieza y desinfección de reservorio/cisterna,11860,no,no,SEDAPAL
+076816,150133,Lima,Lima,San Juan de Miraflores,2026-12-01 08:00,2026-12-01 20:00,programada,Limpieza y desinfección de reservorio/cisterna,6262,no,no,SEDAPAL
+076815,150133,Lima,Lima,San Juan de Miraflores,2026-12-01 08:00,2026-12-01 20:00,programada,Limpieza y desinfección de reservorio/cisterna,8121,no,no,SEDAPAL
+078572,021801,Áncash,Santa,Chimbote,2026-12-01 06:00,2026-12-01 14:00,imprevista,Falla de bomba o pozo,20000,no,no,SEDA CHIMBOTE
+078557,200101,Piura,Piura,Piura,2026-12-01 06:00,2026-12-01 17:20,imprevista,Limpieza y desinfección de reservorio/cisterna,2029,no,no,EPS GRAU
+078585,150601,Lima,Huaral,Huaral,2026-12-01 05:00,2026-12-01 13:00,imprevista,"Lluvia, huaico o agua turbia",7439,no,no,EMAPA HUARAL
+078577,120305,Junín,Chanchamayo,San Ramón,2026-12-01 05:00,2026-12-01 14:00,imprevista,Baja producción en planta,4000,no,no,EPS SELVA CENTRAL
+078570,150110,Lima,Lima,Comas,2026-12-01 03:45,2026-12-01 11:00,imprevista,Rotura de tubería de agua potable,9749,no,no,SEDAPAL
+078571,150103,Lima,Lima,Ate,2026-12-01 03:00,2026-12-01 16:00,imprevista,Falta de electricidad,25207,no,no,SEDAPAL
+078610,230110,Tacna,Tacna,Coronel Gregorio Albarracín Lanchipa,2026-12-01 00:00,2026-12-01 20:00,imprevista,Falla de bomba o pozo,25449,no,no,EPS TACNA
