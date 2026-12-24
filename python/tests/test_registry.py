@@ -430,20 +430,21 @@ def test_peru_collector_urls_keep_their_type_in_the_registry():
 
 
 def test_the_registry_says_who_reads_each_peru_only_page():
-    """La tabla de avisos del SENAMHI no es una copia muerta: da el nivel a los avisos (enso.senamhi_avisos)."""
+    """La tabla y el servicio de avisos del SENAMHI no son copias muertas: dan el nivel a los avisos."""
     import importlib
 
-    from enso import senamhi_avisos
+    from enso import senamhi_api, senamhi_avisos
     from tools import peru_collector
 
     by_url = {s["url"]: s for s in registry.build(reach={})["sources"]}
-    table = by_url[senamhi_avisos.URL]
-    assert table["parser"] == "enso.senamhi_avisos:parse" and table["hazards"] == ["lluvias"]
-    mod, fn = table["parser"].split(":")
-    assert getattr(importlib.import_module(mod), fn) is senamhi_avisos.parse
+    readers = {senamhi_avisos.URL: senamhi_avisos.parse, senamhi_api.RELAY_URL: senamhi_api.from_relay}
+    for url, reader in readers.items():
+        assert by_url[url]["hazards"] == ["lluvias"]
+        mod, fn = by_url[url]["parser"].split(":")
+        assert getattr(importlib.import_module(mod), fn) is reader
     # Las demás páginas del recolector siguen sin intérprete, y lo dicen.
     others = [by_url[u] for urls in peru_collector.SOURCES.values() for u in urls
-              if u in by_url and "se archiva desde el Perú" in by_url[u].get("notes", "") and u != senamhi_avisos.URL]
+              if u in by_url and "se archiva desde el Perú" in by_url[u].get("notes", "") and u not in readers]
     assert others and all(not s.get("parser") and "sin intérprete" in s["notes"] for s in others)
 
 
