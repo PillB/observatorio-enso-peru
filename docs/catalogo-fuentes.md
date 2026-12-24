@@ -399,6 +399,12 @@ Evaluadas y pendientes:
 | SENAMHI (`senamhi.gob.pe`, observatorio `observatorio.senamhi.gob.pe` y su API `servicios.senamhi.gob.pe`), SIG del CENEPRED | Tiempo de espera agotado fuera del Perú; quedan para el recolector del Perú. El GeoServer del SENAMHI (`idesep.senamhi.gob.pe/geoserver`) sí responde fuera del Perú desde diciembre de 2026 y se usa (capas de arriba y niveles de los avisos meteorológicos). Los avisos meteorológicos con su nivel salen primero de la API de interoperabilidad del SENAMHI (`interoperabilidad.senamhi.gob.pe/api`, responde fuera del Perú pero pide la cabecera `apikey`; secreto opcional `SENAMHI_API_KEY`) y, si no, de la copia del Perú del servicio de la aplicación (`servicios.senamhi.gob.pe/api/risks/weather-warnings`, confirmada desde el Perú el 24-12-2026; si deja de servir, la nota `senamhi-avisos-unread` dice por qué); la página queda de último respaldo (`python/enso/senamhi_api.py`) |
 | Normas legales de El Peruano (declaratorias de emergencia) | Su API exige fechas y páginas; candidata para un flujo de n8n |
 
+## Fuentes del tablero estratégico
+
+El tablero lee cada hora varias capas del SENAMHI, la sala de dengue y los boletines de diarreas y respiratorias del CDC, el
+reporte de vías del MTC, el registro de cortes de agua de la SUNASS, el boletín del mercado mayorista del MIDAGRI y el reporte de conflictos de la Defensoría.
+Su lista, con clase, vencimiento y las rutas que se compararon, está en [tablero/externo](tablero/externo.md#fuentes).
+
 ## Memoria de desastres (catálogo histórico)
 
 Las 66 fuentes de la pestaña «Memoria de desastres» no pasan por el registro ni por la corrida diaria: la lista está en
@@ -441,6 +447,14 @@ Boletín). No es otra lista escrita a mano:
 que el recolector del Perú solo archiva o mide, porque ningún dato del sitio sale de ellas. El estado es el que midió
 la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió», lo que no se pidió no sale como caído, y lo que no se mide por separado se dice así.
 
+## Prospectiva del tablero estratégico
+
+| Fuente | Qué se lee | Cada cuánto | Detalle |
+|---|---|---|---|
+| ECMWF, `…-enfo-ep` | Probabilidad de pasar de 20, 50 y 100 mm en 24 h, de 07:00 a 07:00 de Lima, 14 días | Dos corridas al día | [prospectiva](tablero/prospectiva.md) |
+| SENAMHI, SONICS | Centros de salud y km de vía nacional junto a ríos con crecida prevista, 7 días | Una vez al día | Escala 1 a 3; 3 es rojo |
+| SENAMHI, SILVIA | Cuencas con peligro de movimientos en masa, 3 días | Una vez al día | Escala 1 a 4; 1 es normal |
+
 ## Fuentes evaluadas y no usadas
 
 | Producto | Motivo |
@@ -455,4 +469,5 @@ la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió
 | ERSSTv5 (`ersst5.nino.mth.91-20.ascii`) | NOAA dejó de actualizarlo en junio de 2026; se conserva solo en las pruebas |
 | ERSSTv6 Niño 1+2 en el CPC | El CPC solo publica Niño 3.4 en v6; Niño 1+2 se toma de PSL |
 | Estado de alerta en la portada del ENFEN | Se toma del comunicado, que es el documento oficial |
+| GloFAS (ríos, vía Open-Meteo) | El 24-12-2026 daba 0,05 a 2,25 m³/s para el río Piura con la ciudad inundada: no sirve en la costa |
 | BoM SOI | Se usa solo para validar el SOI Troup calculado |

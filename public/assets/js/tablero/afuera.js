@@ -1,0 +1,106 @@
+// Lo de afuera visto desde un lugar: qué indicadores tocan a una sede y qué nivel le dan.
+//
+// La vigencia se calcula aquí, con la hora de la consulta y el atraso máximo de cada fuente: «vigente» en el documento
+// quiere decir vigente cuando se armó, y un robot detenido lo dejaría «vigente» para siempre.
+import { horasDesde, ms } from './tiempo.js';
+
+/** Dimensiones cuyo nivel puede cerrar una agencia o su acceso. ENFEN es un estado del clima del país, no del lugar. */
+export const FISICAS = ['lluvia', 'rios', 'quebradas', 'agua', 'transporte'];
+/** Un río o una quebrada en rojo es de un lugar: el máximo de su departamento no dice nada de una sede en otro valle. */
+const LOCALES = ['rios', 'quebradas'];
+const RADIO_KM = 10;
+const PREFIJO = { departamento: 2, provincia: 4, distrito: 6 };
+
+/** Distancia en km sobre la esfera (haversine). */
+export function distanciaKm(a, b) {
+  const rad = Math.PI / 180;
+  const h = Math.sin((b.lat - a.lat) * rad / 2) ** 2
+    + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lon - a.lon) * rad / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+function estadoAhora(i, fuente, ahora) {
+  if (i.estado !== 'vigente') return i.estado;
+  return fuente && horasDesde(i.datosHasta, ahora) <= fuente.maxAtrasoHoras ? 'vigente' : 'atrasado';
+}
+
+function delRobot(i, fuentes, ahora) {
+  const fuente = fuentes.get(i.fuente);
+  const estado = estadoAhora(i, fuente, ahora);
+  const motivo = i.motivo || (estado === 'atrasado' ? 'No llegó un dato más nuevo' : null);
+  return {
+    ...i, estado, motivo, familia: i.id.split(':')[0], rango: i.nivel ? i.nivel.rango : null,
+    institucion: fuente ? fuente.institucion : i.fuente, producto: fuente ? fuente.producto : '',
+    clase: fuente ? fuente.clase : 'reporte', enlace: i.enlace || (fuente ? fuente.url : null),
+  };
+}
+
+/** Un hecho registrado a mano (``registro_externo``) con la misma forma que un indicador del robot. */
+function aMano(r, ahora) {
+  const vivo = ms(r.vigenteHasta) >= ahora;
+  return {
+    id: r.id, familia: r.id, dimension: r.dimension, nombre: r.hecho, unidad: r.unidad || '', ambito: r.ambito,
+    valor: r.valor, denominador: null, anterior: null, rango: r.rango, datosHasta: r.corte, enlace: r.enlace,
+    nivel: r.rango === null ? null : { rango: r.rango, texto: 'Nivel registrado a mano' }, institucion: r.fuente,
+    producto: 'Registro manual', clase: 'manual', estado: vivo ? 'vigente' : 'atrasado', motivo: vivo ? null : 'Venció el registro manual',
+  };
+}
+
+/** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. */
+export function indicadores({ externo, interno }, ahora) {
+  const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
+  const manuales = (interno?.registros || []).filter((r) => r.tipo === 'registro_externo');
+  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora)), ...manuales.map((r) => aMano(r, ahora))];
+}
+
+// --- Qué toca a una sede ------------------------------------------------------------------------------------------
+
+/** Qué tan fino es el dato para esta sede: 6 distrito, 4 provincia, 2 departamento; 7 estación propia o cercana;
+ * 0 si no la toca (otro lugar, una cuenca o todo el país). */
+function cercania(i, sede, estaciones, radio, amplio) {
+  const { nivel, codigo } = i.ambito;
+  const n = PREFIJO[nivel];
+  if (n) return codigo === sede.ubigeo.slice(0, n) && (n > 2 || amplio || !LOCALES.includes(i.dimension)) ? n : 0;
+  return ['estacion', 'punto'].includes(nivel) ? aEstacion(codigo, sede, estaciones, radio) : 0;
+}
+
+function aEstacion(codigo, sede, estaciones, radio) {
+  if (sede.umbralRio?.estacion === codigo) return 7;
+  const lugar = estaciones[codigo];
+  return lugar && distanciaKm(sede, { lat: lugar[0], lon: lugar[1] }) <= radio ? 7 : 0;
+}
+
+/** De cada familia queda lo más fino que toque a la sede: el aviso de la provincia manda sobre el máximo del
+ * departamento. Las estaciones cercanas quedan todas. ``amplio`` admite también ríos y quebradas de todo el departamento. */
+export function tocan(sede, lista, { estaciones = {}, radio = RADIO_KM, amplio = false } = {}) {
+  const mejor = new Map();
+  const conPeso = lista.map((i) => ({ i, peso: cercania(i, sede, estaciones, radio, amplio) })).filter((x) => x.peso);
+  for (const { i, peso } of conPeso) mejor.set(i.familia, Math.max(mejor.get(i.familia) || 0, peso));
+  return conPeso.filter(({ i, peso }) => peso === mejor.get(i.familia)).map(({ i }) => i);
+}
+
+/** El umbral de caudal acordado para la sede, solo si alguien lo confirmó: es un cálculo propio y así se rotula. */
+function porCaudal(sede, i) {
+  const u = sede.umbralRio;
+  if (!u?.confirmadoPor || i.ambito.codigo !== u.estacion || i.unidad !== u.unidad || i.valor === null) return i;
+  const propio = i.valor >= u.caudalDesborde ? 3 : i.valor >= u.caudalAlerta ? 2 : 0;
+  if (propio <= (i.rango ?? -1)) return i;
+  return { ...i, rango: propio, nivel: { rango: propio, texto: 'Sobre el umbral de la sede (cálculo propio)' } };
+}
+
+/** Fuentes que normalmente dan nivel: si una de estas falta, un nivel bajo de las demás no alcanza para decir nada. */
+const daNivel = (i) => i.clase === 'aviso' || i.dimension === 'rios';
+
+/** Lo de afuera para una sede: el indicador más alto y si falta alguno de los que dan nivel. Un modelo no enciende nada. */
+export function afueraDe(sede, lista, opciones) {
+  const suyos = tocan(sede, lista.filter((i) => FISICAS.includes(i.dimension) && i.clase !== 'modelo'), opciones).map((i) => porCaudal(sede, i));
+  const vivos = suyos.filter((i) => i.estado === 'vigente' && i.rango !== null).sort((a, b) => b.rango - a.rango);
+  const falta = suyos.find((i) => i.estado !== 'vigente' && daNivel(i)) || null;
+  return { peor: vivos[0] || null, falta };
+}
+
+/** El rango que se puede afirmar: el más alto si ya alcanza ``decide``; si no, y falta una fuente que da nivel, no se sabe. */
+export function rangoPara({ peor, falta }, decide) {
+  if (!peor) return null;
+  return peor.rango >= decide || !falta ? peor.rango : null;
+}
