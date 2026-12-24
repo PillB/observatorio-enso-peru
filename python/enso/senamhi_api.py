@@ -8,8 +8,10 @@ in request»). Con la clave en el secreto ``SENAMHI_API_KEY``, la corrida lee ``
 ``/weather-warnings/issued`` y arma la misma ``senamhi_avisos.Table`` que daba la página: número, título, vigencia y
 nivel de cada aviso. Sin clave no se pide nada y la tabla sale, como antes, de la copia del recolector del Perú.
 
-El sobre de cada respuesta es ``{status, message, trace, data, validations}``; ``level`` es el nivel del aviso como
-texto (``"2"`` amarillo, ``"3"`` naranja, ``"4"`` rojo; el de un aviso es el mayor entre sus días)."""
+El sobre de cada respuesta es ``{status, message, trace, data}``; ``level`` es el nivel del aviso (2 amarillo, 3
+naranja, 4 rojo; el de un aviso es el mayor entre sus días). Las dos API lo escriben distinto: la de interoperabilidad,
+como texto (``"3"``) y con fechas ISO; el servicio de la aplicación, como objeto (``{"code": 3, "name": "Fuerte"}``) y
+con fechas ``24/12/2026 10:00 horas`` (respuesta real del 24-12-2026 en ``tests/fixtures/senamhi``)."""
 
 from __future__ import annotations
 
@@ -22,12 +24,10 @@ from .senamhi_avisos import Aviso, Shape, Table
 
 BASE = "https://interoperabilidad.senamhi.gob.pe/api"
 PATHS = ("/weather-warnings/active", "/weather-warnings/issued")
-#: El servicio de la propia aplicación (sin clave, solo desde el Perú): el recolector del Perú lo copia cada noche
-#: bajo ``/risks``. Leído desde el Perú solo está ``/risks/weather-warnings/{id}`` (la página de cada aviso); que
-#: ``/active`` y ``/issued`` existan ahí, como en la API pública, es una suposición hasta la primera copia: si no
-#: existen o responden otra cosa, ``from_relay`` lo dice (en la nota ``senamhi-avisos-unread``) y queda la página.
-INTERNAL = "https://servicios.senamhi.gob.pe/api/risks"
-RELAY_URLS = tuple(INTERNAL + p for p in PATHS)
+#: El servicio de la propia aplicación (sin clave, solo desde el Perú), que el recolector del Perú copia cada noche: una
+#: sola lista con los avisos vigentes y los ya emitidos que aún no empiezan. No tiene las rutas de la API pública:
+#: ``/active`` e ``/issued`` responden 404 (24-12-2026).
+RELAY_URL = "https://servicios.senamhi.gob.pe/api/risks/weather-warnings"
 #: Lo que dice la guía de la API (sección «Autenticación») de cada respuesta del gateway: la clave se entrega al
 #: aprobar la cuenta y solo vale desde las IP de origen registradas en ella.
 WHY = {401: " (falta la clave o no existe)",
@@ -42,15 +42,20 @@ Getter = Callable[[str, dict], tuple[int, bytes]]
 
 
 def _day(s: object) -> Optional[date]:
-    try:
-        return datetime.fromisoformat(str(s)).date()
-    except ValueError:
-        return None
+    """El día de una fecha ISO o de una ``dd/mm/aaaa hh:mm horas``."""
+    text = str(s)
+    for read in (datetime.fromisoformat, lambda t: datetime.strptime(t[:10], "%d/%m/%Y")):
+        try:
+            return read(text).date()
+        except ValueError:
+            continue
+    return None
 
 
 def _level(item: dict, shape: Shape) -> Optional[str]:
     """La clase del nivel del aviso, o ``None`` si es verde (no es aviso) o no está en la escala (se cuenta)."""
-    level = str(item.get("level") or "").strip()
+    raw = item.get("level")
+    level = str((raw.get("code") if isinstance(raw, dict) else raw) or "").strip()
     if level in LEVEL or level in ("0", "1"):
         return LEVEL.get(level)
     label = f"level {level or '—'}"
@@ -78,7 +83,8 @@ def _aviso(item: dict, shape: Shape) -> Optional[Aviso]:
         return None
     ident, num, year = ints
     return Aviso(id=ident, year=year, num=num, title=str(item.get("title") or "").strip(),
-                 issued=_day(item.get("publishedDate")) or start, start=start, end=end, level=level, current=True)
+                 issued=_day(item.get("publishedDate") or item.get("emissionDate")) or start, start=start, end=end,
+                 level=level, cancelled=bool(item.get("cancelled")), current=True)
 
 
 def parse(bodies: list[bytes], shape: Optional[Shape] = None) -> list[Aviso]:
@@ -125,25 +131,20 @@ def origin(table) -> Optional[tuple[str, str]]:
     """(URL, canal) de una tabla que salió de una API: la de interoperabilidad (directa) o el servicio de la
     aplicación copiado en el Perú. ``None`` si salió de la página."""
     form = getattr(getattr(table, "shape", None), "form", "")
-    return {"api": (BASE + PATHS[0], "direct"), "api-peru": (RELAY_URLS[0], "relay-peru")}.get(form)
-
-
-def _oldest(copies) -> Optional[str]:
-    return min((str(c.archived_at) for c in copies if getattr(c, "archived_at", None)), default=None)
+    return {"api": (BASE + PATHS[0], "direct"), "api-peru": (RELAY_URL, "relay-peru")}.get(form)
 
 
 def from_relay(relay) -> tuple[Optional[Table], str]:
-    """La tabla de avisos de la copia del Perú del servicio de la aplicación (``RELAY_URLS``) y, si no, por qué («»
-    sin copia del Perú). Si ese servicio pide una sesión, la copia no trae el sobre de la API y se dice."""
+    """La tabla de avisos de la copia del Perú del servicio de la aplicación (``RELAY_URL``) y, si no, por qué («»
+    sin copia del Perú). Si ese servicio cambia o pide una sesión, la copia no trae el sobre de la API y se dice."""
     if relay is None:
         return None, ""
-    got = [relay.get(u) for u in RELAY_URLS]
-    if any(r is None for r in got):
+    copy = relay.get(RELAY_URL)
+    if copy is None:
         return None, "la copia del Perú no trae el servicio de avisos de la aplicación"
     shape = Shape(form="api-peru")
     try:
-        avisos = parse([r.body for r in got], shape)
+        avisos = parse([copy.body], shape)
     except ValueError as exc:
         return None, str(exc)[:200]
-    # La copia es tan vieja como la más vieja de las dos: el recolector conserva cada URL por separado.
-    return Table(avisos, _oldest(got), b"[" + b",".join(r.body for r in got) + b"]", shape), ""
+    return Table(avisos, getattr(copy, "archived_at", None), copy.body, shape), ""
