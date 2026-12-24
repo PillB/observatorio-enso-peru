@@ -285,6 +285,7 @@ exentos).
 - Un plegable que el toque abrió se vuelve a cerrar: un menú que se abre encima (como «Más» del Boletín) taparía
   los controles siguientes.
 - No toca lo que manda correo, inicia sesión o escribe datos, ni los enlaces externos (los cuenta).
+- Sigue el enlace «Tablero» sin cuenta: responde él mismo 401 a `/api/tablero/me` y no lo cuenta como falla.
 - No se mide a sí mismo: marca «No participar en la medición» y corta `/api/ab/e` y `/api/uso/e`.
 - Salida: 0 sin problemas, 1 con problemas (listados), 2 no se pudo hacer (sitio caído, sin navegador).
 - Toda la matriz tarda cerca de una hora en serie; `--rutas zona,boletin --versiones B --pantallas telefono`

@@ -12,6 +12,7 @@ from __future__ import annotations
 import pytest
 
 from tests.test_browser import browser, engine, go, site  # noqa: F401  (fixtures compartidas)
+from tools.devices import DEVICES, context_options
 
 pytestmark = pytest.mark.browser
 
@@ -345,32 +346,28 @@ def test_menu_offers_this_tab_first_and_every_tab(site, browser):
 
 # --- Dispositivos de referencia, cada uno con su motor --------------------------------------------------
 
-def test_tours_fit_every_reference_device(site, engine):
+# Una prueba por dispositivo, no una por motor: la de Chromium duraba casi 5 minutos y, con la suite en paralelo, los
+# demás procesos terminaban y esperaban por ella.
+@pytest.mark.parametrize(("engine", "dev"), [pytest.param(d[2], d, id=f"{d[2]}-{d[0]}") for d in DEVICES],
+                         indirect=["engine"])
+def test_tours_fit_every_reference_device(site, engine, dev):
     """En cada dispositivo de referencia de su motor (KaiOS de 240×320, la pantalla externa de un Z Flip, iPhone,
     iPad, laptops): el recorrido del mapa y el de la memoria sin cruces ni errores."""
-    from tools.devices import DEVICES, context_options
-
     base, _ = site
     p, b = engine
-    name = b.browser_type.name
-    checked = 0
-    for dev_id, label, eng, desc, extra in DEVICES:
-        if eng != name:
-            continue
-        ctx = b.new_context(**{"locale": "es-PE", **context_options(p, name, desc, extra), "reduced_motion": "reduce"})
-        ctx.add_init_script(WATCH)
-        pg = ctx.new_page()
-        errors = []
-        pg.on("pageerror", lambda e: errors.append(str(e)))
-        try:
-            for tour in ("mapa", "memoria"):
-                _start(pg, base, tour)
-                _walk(pg, f"{tour}@{dev_id}")
-            viol = pg.evaluate("window.__viol")
-            assert not viol, f"{label}: {sorted(set(viol))[:8]}"
-            assert not errors, f"{label}: {errors}"
-        finally:
-            ctx.close()
-        checked += 1
-    if not checked:
-        pytest.skip(f"ningún dispositivo de referencia usa {name}")
+    dev_id, label, eng, desc, extra = dev
+    assert b.browser_type.name == eng
+    ctx = b.new_context(**{"locale": "es-PE", **context_options(p, eng, desc, extra), "reduced_motion": "reduce"})
+    ctx.add_init_script(WATCH)
+    pg = ctx.new_page()
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        for tour in ("mapa", "memoria"):
+            _start(pg, base, tour)
+            _walk(pg, f"{tour}@{dev_id}")
+        viol = pg.evaluate("window.__viol")
+        assert not viol, f"{label}: {sorted(set(viol))[:8]}"
+        assert not errors, f"{label}: {errors}"
+    finally:
+        ctx.close()

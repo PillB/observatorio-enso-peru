@@ -43,14 +43,17 @@ def test_version_b_keeps_every_tab_and_the_server_knows_every_route():
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("script", ["", "B"])
-def test_the_dashboard_tab_is_last_in_both_versions_and_opens_its_own_login(site, browser, script):
+@pytest.mark.parametrize("script, antes", [("", "Boletín"), ("B", "Inicio")])
+def test_the_dashboard_tab_follows_the_bulletin_and_opens_its_own_login(site, browser, script, antes):
     base, _ = site
     ctx, pg = _ctx(browser, script=SET_B if script else "")
     try:
         go(pg, base)
-        tab = pg.locator("#nav > a").last
-        assert tab.inner_text().strip() == "Tablero"
+        pg.set_viewport_size({"width": 390, "height": 800})
+        assert pg.locator("#tablero-link span").bounding_box()["width"] > 40, "en el teléfono se lee su nombre, no solo un dibujo"
+        orden = [t.strip() for t in pg.locator("#nav > a, #nav .nav-gbtn").all_inner_texts()]
+        assert orden[orden.index("Tablero") - 1] == antes
+        tab = pg.locator("#nav > a", has_text="Tablero")
         tab.click()
         pg.wait_for_url("**/tablero/")
         assert pg.locator("h1").inner_text() == "Tablero estratégico El Niño"

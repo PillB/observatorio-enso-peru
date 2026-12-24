@@ -32,6 +32,9 @@ PANTALLAS = {"escritorio": {"viewport": {"width": 1366, "height": 900}}, "telefo
 #: Lo que nunca se toca: manda correo, inicia sesión, escribe o borra datos.
 PELIGRO = re.compile(r"suscrib|enviar|ingresar|salir|borrar|eliminar|guardar los cambios|publicar|darse de baja|probar", re.I)
 MEDICION = re.compile(r"/api/(ab/e|uso/e)\b")
+#: «¿Hay sesión?», lo primero que pregunta /tablero/ al seguir su enlace. Sin cuenta, el 401 es la respuesta correcta y el
+#: navegador lo anota como error. El barrido la da él mismo (una copia sin servidor diría 404) y no la cuenta.
+SESION = re.compile(r"/api/tablero/me$")
 
 INIT = """
 try { localStorage.setItem('enso-medicion-no', '1'); localStorage.removeItem('enso-tour'); } catch {}  // el tutorial
@@ -348,10 +351,11 @@ def barrer_pagina(browser, base: str, version: str, pantalla: str, ruta: str, ma
     # Solo en el sitio: la página vacía que se abre entre cargas no tiene localStorage (lo de ``extra`` fallaría ahí).
     ctx.add_init_script("if (location.protocol.startsWith('http')) {\n" + INIT + extra + "\n}")
     ctx.route(MEDICION, lambda r: r.fulfill(status=204, body=""))
+    ctx.route(SESION, lambda r: r.fulfill(status=401, json={"error": "Inicie sesión."}))
     page = ctx.new_page()
-    page.on("response", lambda r: r.status >= 400 and not MEDICION.search(r.url) and pag.red.append(f"{r.status} {r.url}"))
+    page.on("response", lambda r: r.status >= 400 and not MEDICION.search(r.url) and not SESION.search(r.url) and pag.red.append(f"{r.status} {r.url}"))
     page.on("requestfailed", lambda r: "ERR_ABORTED" not in (r.failure or "") and pag.red.append(f"cortada {r.failure} {r.url}"))
-    page.on("console", lambda m: m.type == "error" and pag.consola.append(m.text[:300]))
+    page.on("console", lambda m: m.type == "error" and not SESION.search(m.location["url"]) and pag.consola.append(m.text[:300]))
     page.on("pageerror", lambda e: pag.consola.append(str(e)[:300]))
     try:
         _abrir(page, base, pag)
