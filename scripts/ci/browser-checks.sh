@@ -14,6 +14,10 @@
 # todavía no existe, se usa la versión anterior más nueva que sí la tiene, y el contenedor instala esa misma versión.
 # Las pruebas de letras anchas (tests/test_letras_anchas.py) necesitan DejaVu Sans: si la imagen no la trae, se
 # instala (un paquete de 1 MB) y, si no se puede, la prueba falla diciendo por qué; nunca se omite.
+#
+# En paralelo (pytest-xdist): un proceso por núcleo, cada uno con su navegador y su servidor en un puerto libre. Las
+# mismas pruebas, sin omitir ninguna. En serie, la publicación tardaba 34 de los 40 minutos que tiene este paso y los
+# recorridos del PR 35 (24-12-2026). «worksteal» reparte lo que falta cuando un proceso termina.
 set -euo pipefail
 
 pw=$(python -c 'import importlib.metadata as m; print(m.version("playwright"))')
@@ -39,4 +43,4 @@ docker run --rm --ipc=host -e CI \
     fc-list : family | grep -qx 'DejaVu Sans' || { apt-get update -qq && apt-get install -y -qq --no-install-recommends fonts-dejavu-core > /dev/null; } || echo '::warning::No se pudo instalar DejaVu Sans: las pruebas de letras anchas van a fallar.'
     echo \"Letra del sistema: \$(fc-match -f '%{family}' system-ui 2>/dev/null || echo '?') · sans-serif: \$(fc-match -f '%{family}' sans-serif 2>/dev/null || echo '?')\"
     pip install -q --root-user-action=ignore -r requirements-dev.txt 'playwright==$pw'
-    python -m pytest -q $args"
+    python -m pytest -q -n auto --dist worksteal $args"
