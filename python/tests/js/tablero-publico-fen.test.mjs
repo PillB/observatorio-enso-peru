@@ -8,7 +8,7 @@ const T = await import('../../../public/assets/js/tablero/publico/fen.js');
 it('un dato vigente en la foto sale atrasado al día siguiente de cumplirse su plazo', () => {
   const i = { estado: 'vigente', corte: '2026-12-24T15:34:00Z', maxDias: 2 };
   assert.deepEqual(T.estadoHoy(i, '2026-12-26'), ['ok', 'Vigente']);
-  assert.deepEqual(T.estadoHoy(i, '2026-12-27'), ['watch', 'Atrasado: 3 días']);
+  assert.deepEqual(T.estadoHoy(i, '2026-12-27'), ['watch', 'Atrasado: dato de hace 3 días']);
   assert.deepEqual(T.estadoHoy({ estado: 'sin_dato' }, '2026-12-24'), ['na', 'Sin dato']);
 });
 
@@ -34,6 +34,12 @@ it('un departamento sin dato no se escribe como cero', () => {
   assert.equal(T.textoValor({ porDepartamento: {} }, null), 'sin dato');
   assert.equal(T.textoValor({ porDepartamento: {} }, 0), '0');
   assert.equal(T.textoValor({ rangoPorDepartamento: {} }, 3), 'Rojo');
+});
+
+it('una celda con dos direcciones da las dos, y un texto con una barra no es un enlace', () => {
+  assert.deepEqual(T.direcciones('https://a.pe/x | https://b.pe/y'), ['https://a.pe/x', 'https://b.pe/y']);
+  assert.deepEqual(T.direcciones('https://a.pe/x'), ['https://a.pe/x']);
+  for (const c of ['', 'Piura | Talara', 'ver https://a.pe | nada']) assert.deepEqual(T.direcciones(c), []);
 });
 
 it('un tema que no existe abre el panorama', () => {

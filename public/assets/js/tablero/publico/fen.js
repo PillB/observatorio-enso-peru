@@ -37,7 +37,7 @@ export function estadoHoy(i, hoy) {
   if (i.estado === 'sin_dato') return ['na', 'Sin dato'];
   const n = dias(i.corte.slice(0, 10), hoy);
   if (n <= i.maxDias) return ['ok', 'Vigente'];
-  return ['watch', `Atrasado: ${n} ${n === 1 ? 'día' : 'días'}`];
+  return ['watch', `Atrasado: dato de hace ${n} ${n === 1 ? 'día' : 'días'}`];
 }
 
 /** Un CSV (RFC 4180) como lista de filas. */
@@ -133,10 +133,11 @@ function porDepartamento(i, geo) {
   const nombre = Object.fromEntries(geo.departments.map((d) => [d.code, d.name]));
   const filas = Object.entries(v).sort(([, a], [, b]) => (b ?? -1) - (a ?? -1));
   const nulos = filas.some(([, x]) => x === null);
+  const grises = geo.departments.some((d) => v[d.code] === undefined);
   return html`<div class="fen-map">
     <svg viewBox="0 0 ${geo.width} ${geo.height}" aria-hidden="true" focusable="false"><defs><pattern id="fen-rayas" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="var(--bg-elev)"/><rect width="3" height="9" fill="var(--fg-3)"/></pattern></defs>
-      ${geo.departments.map((d) => html`<path d="${d.d}" ${relleno(v[d.code], max)}><title>${d.name}: ${v[d.code] === undefined ? 'no figura en la fuente' : textoValor(i, v[d.code])}</title></path>`)}</svg>
-    <div><p class="small">${nulos ? html`Rayado, «sin dato»: ${i.motivoSinDato} ` : ''}Los departamentos en gris no figuran en esta fuente; eso no prueba que no tengan casos.</p>
+      ${geo.departments.map((d) => html`<path d="${d.d}" ${relleno(v[d.code], max)}><title>${d.name}: ${v[d.code] === undefined ? 'sin registros que entren en este conteo' : textoValor(i, v[d.code])}</title></path>`)}</svg>
+    <div><p class="small">El mapa muestra ${i.cuenta}. Cuanto más intenso el color, más alta la cifra o el nivel. ${nulos ? html`Rayado, «sin dato»: ${i.motivoSinDato} ` : ''}${grises ? 'En gris, los departamentos sin registros que entren en este conteo: pueden tener otros en la tabla, y eso no prueba que no haya casos.' : ''}</p>
       <div class="table-wrap"><table class="data"><caption class="visually-hidden">${i.titulo}, por departamento</caption><thead><tr><th scope="col">Departamento</th><th scope="col">${i.rangoPorDepartamento ? 'Nivel más alto' : 'Cantidad'}</th></tr></thead>
       <tbody>${filas.map(([c, x]) => html`<tr><th scope="row">${nombre[c]}</th><td>${textoValor(i, x)}</td></tr>`)}</tbody></table></div></div></div>`;
 }
@@ -158,8 +159,15 @@ function seccionTablas(tablas) {
     <div class="row fen-pag"><button type="button" class="btn ghost" id="fen-ant">Anterior</button><button type="button" class="btn ghost" id="fen-sig">Siguiente</button><span id="fen-n" role="status"></span></div></section>`;
 }
 
+/** Las direcciones de una celda: algunas traen dos, separadas por « | ». Lista vacía si la celda no es de enlaces. */
+export function direcciones(c) {
+  const partes = c.split(' | ');
+  return partes.every((p) => /^https?:/.test(p)) ? partes : [];
+}
+
 function celda(c) {
-  if (/^https?:/.test(c)) return ext(c, 'enlace');
+  const urls = direcciones(c);
+  if (urls.length) return urls.map((u, n) => html`${n ? ' ' : ''}${ext(u, urls.length > 1 ? `enlace ${n + 1}` : 'enlace')}`);
   if (/^\d{4}-\d\d-\d\d( |$)/.test(c)) return html`<span class="fen-fecha">${c}</span>`;
   return c;
 }

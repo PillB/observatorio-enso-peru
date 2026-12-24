@@ -197,6 +197,19 @@ def test_los_distritos_que_informan_cero_casos_salen_con_cero():
     assert {u for u, c in conteos.items() if c == ("0", "0", "0")} == {"140202", "140203"}
 
 
+def test_cada_mapa_dice_que_cuenta():
+    con_mapa = [i for i in _indicadores().values() if "porDepartamento" in i or "rangoPorDepartamento" in i]
+    assert len(con_mapa) == 10
+    assert [i["id"] for i in con_mapa if not i.get("cuenta")] == []
+
+
+def test_los_conflictos_del_pais_no_parecen_de_un_departamento():
+    # 141 es la suma del país; el departamento con más es Áncash, con 17.
+    conflictos = _indicadores()["conflictos"]
+    assert max(n or 0 for n in conflictos["porDepartamento"].values()) == conflictos["porDepartamento"]["02"] == 17
+    assert conflictos["unidad"] == "conflictos activos de alcance departamental, sin multirregionales ni nacionales"
+
+
 def test_una_recuperacion_parcial_no_sale_como_resuelta():
     # Televisión Tarapoto, 11-12-2026: «aún existen dificultades en algunos sectores altos de La Banda de Shilcayo».
     agua = T.tabla("situacion_agua")

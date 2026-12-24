@@ -103,7 +103,7 @@ def test_los_cortes_y_los_rios_dejan_de_ser_vigentes_al_dia_siguiente(abre):  # 
     from playwright.sync_api import expect
 
     page, _, _ = abre("#/publico/fen", ids=None)
-    for dia, texto in (("2026-12-24T23:00:00-05:00", "Vigente"), ("2026-12-25T00:01:00-05:00", "Atrasado: 1 día")):
+    for dia, texto in (("2026-12-24T23:00:00-05:00", "Vigente"), ("2026-12-25T00:01:00-05:00", "Atrasado: dato de hace 1 día")):
         page.clock.set_fixed_time(dia)
         page.reload()
         for ident in ("agua-cortes", "rios-umbral"):
@@ -146,3 +146,32 @@ def test_solo_el_tema_abierto_sale_marcado(abre):  # noqa: F811
 @pytest.mark.parametrize("tema", ["agua", "lluvias", "vias", "salud", "social", "alimentos"])
 def test_cada_tema_cumple_la_vara_de_las_subpestanas(abre, tema):  # noqa: F811
     assert revisa(abre, f"fen/{tema}", ids=None) == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("tema", "indicador", "tabla", "excluido"), [
+    # Tacna tiene 6 vías restringidas y un corte programado: figura en las dos fuentes, pero no en esos conteos.
+    ("vias", "vias-interrumpidas", "vias", "los de tránsito restringido no entran"),
+    ("agua", "agua-cortes", "cortes_sunass", "los programados y los terminados no entran"),
+])
+def test_un_departamento_en_gris_no_se_da_por_ausente_de_la_fuente(abre, tema, indicador, tabla, excluido):  # noqa: F811
+    from playwright.sync_api import expect
+
+    assert [f for f in T.tabla(tabla) if f["ubigeo"][:2] == "23"]
+    page, _, _ = abre(f"#/publico/fen/{tema}", ids=None)
+    page.locator("#fen-ind").select_option(indicador)
+    expect(page.locator("#fen-mapa path title", has_text="Tacna")).to_have_text("Tacna: sin registros que entren en este conteo")
+    expect(page.locator("#fen-mapa p")).to_contain_text(excluido)
+    expect(page.locator("#fen-mapa")).not_to_contain_text("no figura")
+
+
+@pytest.mark.browser
+def test_una_celda_con_dos_fuentes_da_dos_enlaces(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, _ = abre("#/publico/fen/alimentos", ids=None)
+    page.locator("#fen-tabla").select_option("ipc_ciudades")
+    page.locator("#fen-q").fill("Huaraz")
+    enlaces = page.locator("#fen-filas tbody a")
+    expect(enlaces).to_have_text(["enlace 1", "enlace 2"])
+    assert not [u for u in enlaces.evaluate_all("as => as.map((a) => a.href)") if "|" in u or "%7C" in u or "%20" in u]

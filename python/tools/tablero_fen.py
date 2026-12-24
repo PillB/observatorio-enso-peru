@@ -80,7 +80,8 @@ def valores(filas: Filas, columna: str) -> dict[str, Optional[int]]:
 def _lluvia() -> dict:
     filas = tabla("riesgo_lluvias")
     return {"valor": sum(int(f["distritos_muy_alto"]) for f in filas), "unidad": "distritos en riesgo muy alto",
-            "nivelFuente": "muy alto", "porDepartamento": valores(filas, "distritos_muy_alto")}
+            "nivelFuente": "muy alto", "porDepartamento": valores(filas, "distritos_muy_alto"),
+            "cuenta": "distritos en riesgo muy alto; los de riesgo alto no entran"}
 
 
 def _rios() -> dict:
@@ -95,6 +96,7 @@ def _rios() -> dict:
     rango, nivel = max(sobre, default=(None, "Normal"))
     return {"valor": len(sobre), "total": len(filas), "unidad": "estaciones sobre su umbral naranja o rojo",
             "rango": rango, "nivelFuente": nivel, "rangoPorDepartamento": dict(sorted(peor.items())),
+            "cuenta": "el nivel más alto entre las estaciones que miden crecida",
             "motivoSinDato": "ninguna estación pasó su umbral naranja; por debajo, la ANA no publica un nivel de peligro."}
 
 
@@ -116,6 +118,7 @@ def resumen_cortes(registro: Filas, situacion: Filas) -> dict:
     conexiones = sum(int(f["conexiones"]) for f in filas if f["conexiones"] and f["cifra_dudosa"] == "no")
     return {"valor": len(filas), "unidad": "cortes en curso según su horario anunciado", "metodo": "cálculo propio",
             "conexiones": conexiones, "porDepartamento": dict(sorted({**cuenta, **faltan}.items())),
+            "cuenta": "cortes en curso el 24 de diciembre a las 10:34, según su horario; los programados y los terminados no entran",
             "motivoSinDato": "hay un corte reportado que el registro no muestra abierto; ver «Localidades con corte de agua reportado»."}
 
 
@@ -127,17 +130,20 @@ def _cortes_reportados() -> dict:
     filas = con_corte_reportado(tabla("situacion_agua"))
     return {"valor": len(filas), "unidad": "localidades con corte, según Sunass, empresas y prensa",
             "metodo": "titulares", "corte": min(f["ultimo_dato"] for f in filas), "maxDias": 7,
+            "cuenta": "localidades con corte; las que tienen servicio reducido, racionamiento u otra situación no entran",
             "porDepartamento": por_departamento(filas)}
 
 
 def _deficit() -> dict:
     filas = tabla("deficit_hidrico_distritos")
-    return {"valor": len(filas), "unidad": "distritos en emergencia", "porDepartamento": por_departamento(filas)}
+    return {"valor": len(filas), "unidad": "distritos en emergencia", "porDepartamento": por_departamento(filas),
+            "cuenta": "distritos en emergencia por el decreto"}
 
 
 def _vias() -> dict:
     filas = [f for f in tabla("vias") if f["estado"] == "Interrumpido"]
     return {"valor": len(filas), "total": len(tabla("vias")), "unidad": "puntos con tránsito interrumpido",
+            "cuenta": "puntos con tránsito interrumpido; los de tránsito restringido no entran",
             "porDepartamento": por_departamento(filas)}
 
 
@@ -152,6 +158,7 @@ def _dengue_departamento() -> dict:
     mayor = max(filas, key=lambda f: int(f["casos_12dic"] or 0))
     return {"valor": int(mayor["casos_12dic"]), "unidad": f"casos en {mayor['departamento']}, el departamento con más",
             "porDepartamento": valores(filas, "casos_12dic"),
+            "cuenta": "casos de 2026 acumulados hasta el 12 de diciembre",
             "motivoSinDato": "de 1 a 4 casos; la cifra se omite para no identificar a nadie."}
 
 
@@ -160,7 +167,9 @@ def _conflictos() -> dict:
     for f in tabla("regiones"):
         activos, dep = f["conflictos_activos_oct2026"], f["ubigeo"][:2]
         suma[dep] = (suma.get(dep) or 0) + int(activos) if activos else suma.get(dep)
-    return {"valor": sum(n or 0 for n in suma.values()), "unidad": "conflictos activos en un solo departamento",
+    return {"valor": sum(n or 0 for n in suma.values()),
+            "unidad": "conflictos activos de alcance departamental, sin multirregionales ni nacionales",
+            "cuenta": "conflictos activos de alcance departamental; los latentes, los multirregionales y los nacionales no entran",
             "porDepartamento": dict(sorted(suma.items())),
             "motivoSinDato": "el cuadro por departamento de la Defensoría no lo trae; no es cero."}
 
@@ -169,6 +178,7 @@ def _protestas() -> dict:
     filas = [f for f in tabla("conflictos_agua") if f["origen"].startswith("Prensa")]
     return {"valor": len(filas), "unidad": "protestas de diciembre", "metodo": "titulares", "fuente": "prensa",
             "url": "", "corte": max(f["fecha"] for f in filas), "maxDias": 7,
+            "cuenta": "protestas de diciembre que recogió la prensa; los conflictos del reporte de la Defensoría no entran",
             "porDepartamento": por_departamento(filas)}
 
 
@@ -180,7 +190,8 @@ def _inflacion() -> dict:
 def _cultivos() -> dict:
     filas = [f for f in tabla("riesgo_cultivos") if f["nivel"] == "muy alto"]
     return {"valor": len(filas), "total": len(tabla("riesgo_cultivos")), "unidad": "cultivos y zonas en riesgo muy alto",
-            "nivelFuente": "muy alto", "porDepartamento": por_departamento(filas)}
+            "nivelFuente": "muy alto", "porDepartamento": por_departamento(filas),
+            "cuenta": "cultivos y zonas en riesgo muy alto; los demás niveles no entran"}
 
 
 INDICADORES: tuple[tuple[str, str, str, Callable[[], dict]], ...] = (

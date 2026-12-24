@@ -41,7 +41,8 @@
       "14": 3,
       "08": 1,
       "18": 1
-     }
+     },
+     "cuenta": "distritos en riesgo muy alto; los de riesgo alto no entran"
     }
    ]
   },
@@ -92,6 +93,7 @@
       "24": null,
       "25": 2
      },
+     "cuenta": "el nivel más alto entre las estaciones que miden crecida",
      "motivoSinDato": "ninguna estación pasó su umbral naranja; por debajo, la ANA no publica un nivel de peligro."
     },
     {
@@ -158,6 +160,7 @@
       "24": 2,
       "25": 1
      },
+     "cuenta": "cortes en curso el 24 de diciembre a las 10:34, según su horario; los programados y los terminados no entran",
      "motivoSinDato": "hay un corte reportado que el registro no muestra abierto; ver «Localidades con corte de agua reportado»."
     },
     {
@@ -177,6 +180,7 @@
      "tabla": "tablas/situacion_agua.csv",
      "anterior": null,
      "estado": "vigente",
+     "cuenta": "localidades con corte; las que tienen servicio reducido, racionamiento u otra situación no entran",
      "porDepartamento": {
       "04": 1,
       "15": 2,
@@ -221,7 +225,8 @@
       "22": 32,
       "23": 28,
       "25": 9
-     }
+     },
+     "cuenta": "distritos en emergencia por el decreto"
     }
    ]
   },
@@ -246,6 +251,7 @@
      "anterior": null,
      "estado": "vigente",
      "total": 126,
+     "cuenta": "puntos con tránsito interrumpido; los de tránsito restringido no entran",
      "porDepartamento": {
       "04": 2,
       "14": 2,
@@ -323,6 +329,7 @@
       "18": 0,
       "09": 0
      },
+     "cuenta": "casos de 2026 acumulados hasta el 12 de diciembre",
      "motivoSinDato": "de 1 a 4 casos; la cifra se omite para no identificar a nadie."
     }
    ]
@@ -348,7 +355,7 @@
      "id": "conflictos",
      "titulo": "Conflictos sociales activos",
      "valor": 141,
-     "unidad": "conflictos activos en un solo departamento",
+     "unidad": "conflictos activos de alcance departamental, sin multirregionales ni nacionales",
      "rango": null,
      "metodo": "oficial",
      "fuente": "Defensoría (reporte 272), INEI 2025 y PCM",
@@ -361,6 +368,7 @@
      "tabla": "tablas/regiones.csv",
      "anterior": null,
      "estado": "atrasado",
+     "cuenta": "conflictos activos de alcance departamental; los latentes, los multirregionales y los nacionales no entran",
      "porDepartamento": {
       "01": 3,
       "02": 17,
@@ -407,6 +415,7 @@
      "tabla": "tablas/conflictos_agua.csv",
      "anterior": null,
      "estado": "vigente",
+     "cuenta": "protestas de diciembre que recogió la prensa; los conflictos del reporte de la Defensoría no entran",
      "porDepartamento": {
       "20": 3,
       "21": 1,
@@ -462,7 +471,8 @@
       "20": 2,
       "22": 1,
       "24": 1
-     }
+     },
+     "cuenta": "cultivos y zonas en riesgo muy alto; los demás niveles no entran"
     }
    ]
   },
