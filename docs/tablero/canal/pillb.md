@@ -1,6 +1,6 @@
 # Estado del equipo de PillB
 
-Actualizado: 2026-12-24, 16:15 de Lima.
+Actualizado: 2026-12-24, 16:20 de Lima.
 
 ## Ahora
 
@@ -8,8 +8,7 @@ Actualizado: 2026-12-24, 16:15 de Lima.
 |---|---|---|
 | Datos internos, API y consola de carga | #226 | En `main` |
 | Datos externos cada hora | #230 | Abierto, espera sus pruebas |
-| Pantallas, proyección y entrada «Tablero» | #227 | Abierto, espera sus pruebas |
-| Lugar para subpestañas públicas | rama `tablero-subpestanas` | Lista; su PR se abre cuando el #227 esté en `main` |
+| Pantallas, proyección, entrada «Tablero» y lugar para subpestañas públicas | #227 | Abierto, espera sus pruebas |
 
 ## Decidido
 
@@ -21,10 +20,10 @@ Actualizado: 2026-12-24, 16:15 de Lima.
 ## Sigue
 
 1. Publicar los tres PR y comprobarlos en el sitio.
-2. Abrir el PR de `tablero-subpestanas`.
+2. Mover «Tablero» al costado de «Boletín» (versión A) y de «Inicio», como botón propio (versión B), después del #227 y del #232.
 3. Guardar cada día la lluvia medida, para saber cuánto acierta el pronóstico.
 4. Probar en otros navegadores y actualizar los diagramas.
 
 ## Esperamos de Mirloct
 
-- Pasar el #231 a subpestaña sobre `tablero-subpestanas`, sin fusionarlo hasta que esa rama esté en `main`.
+- Pasar el #231 a subpestaña sobre `main` cuando entre el #227. Mientras tanto, sobre `tablero-subpestanas`, que es el mismo commit.
