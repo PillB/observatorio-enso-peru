@@ -41,8 +41,13 @@ DAYS = 7
 #: Tope de publicaciones que se leen por corrida (cada una son dos pedidos: la página y el PDF) y de tiempo.
 MAX_PER_RUN = 40
 MAX_SECONDS = 180.0
-#: Intentos por publicación (en corridas distintas) antes de darla por imposible.
+#: Intentos por publicación (en corridas distintas) antes de darla por imposible. Solo cuentan los que el portal
+#: contestó: un PDF ilegible no mejora, pero un portal caído sí vuelve (``_unanswered``).
 MAX_TRIES = 3
+#: Lo que dice quien baja las páginas cuando el portal solo responde desde el Perú y el recolector aún no trae esa.
+NO_COPY = "sin copia del Perú"
+#: Una publicación sin copia sigue siendo noticia (y motivo de aviso) este tiempo: el recolector pasa cada noche.
+WAIT_HOURS = 36
 #: Lo leído se guarda este tiempo (más que ``DAYS``: una nota vieja que vuelve no se pide de nuevo).
 KEEP_DAYS = 21
 MAX_PDF_BYTES = 15 * 2**20
@@ -618,13 +623,13 @@ def follow(items: list[dict], fetch: Callable[[str], tuple], cache: dict, feeds:
            max_items: int = MAX_PER_RUN, max_seconds: float = MAX_SECONDS) -> dict:
     """Lee la página y el PDF de las publicaciones que lo necesitan y aún no se leyeron (los avisos primero, lo
     más nuevo primero). ``fetch(url)`` → (estado, cuerpo, tipo, error). Devuelve cuántas se leyeron, cuántas
-    fallaron y cuántas quedaron para la corrida siguiente."""
+    fallaron, cuántas quedaron para la corrida siguiente y cuántas recientes esperan la copia del Perú."""
     todo = [i for i in items if wanted(i, feeds, now)]
     todo = [i for i in todo if _needs_read(i, cache.get(i["link"]) or {})]
     # Los avisos primero, luego los reportes sin distrito; lo más nuevo primero.
     todo.sort(key=lambda i: (not is_bulletin(i), _placed(i), _neg(i.get("published") or i.get("first_seen") or "")))
     seen: set[str] = set()
-    stats = {"read": 0, "failed": 0, "pending": 0}
+    stats = {"read": 0, "failed": 0, "pending": 0, "waiting": 0}
     started = time.monotonic()
     for it in todo:
         link = it["link"]
@@ -634,15 +639,40 @@ def follow(items: list[dict], fetch: Callable[[str], tuple], cache: dict, feeds:
         if stats["read"] + stats["failed"] >= max_items or time.monotonic() - started > max_seconds:
             stats["pending"] += 1
             continue
-        prev = cache.get(link) or {}
-        entry = {"at": now.isoformat(timespec="seconds"), "tries": int(prev.get("tries") or 0) + 1, "v": READ_VERSION}
-        try:
-            entry.update(_read_one(link, it.get("title") or "", fetch))
-        except Exception as exc:  # noqa: BLE001 — un PDF raro no detiene a los demás
-            entry.update(status="error", error=f"{type(exc).__name__}: {exc}"[:200])
-        cache[link] = entry
-        stats["read" if entry["status"] in ("ok", "sin-datos") else "failed"] += 1
+        entry = cache[link] = _attempt(it, cache.get(link) or {}, fetch, now)
+        outcome = _outcome(entry, it, now)
+        if outcome:
+            stats[outcome] += 1
     return stats
+
+
+def _attempt(item: dict, prev: dict, fetch, now: datetime) -> dict:
+    entry = {"at": now.isoformat(timespec="seconds"), "v": READ_VERSION}
+    try:
+        entry.update(_read_one(item["link"], item.get("title") or "", fetch))
+    except Exception as exc:  # noqa: BLE001 — un PDF raro no detiene a los demás
+        entry.update(status="error", error=f"{type(exc).__name__}: {exc}"[:200])
+    before = 0 if _unanswered(prev) else int(prev.get("tries") or 0)
+    return {**entry, "tries": before + 1}
+
+
+def _outcome(entry: dict, item: dict, now: datetime) -> Optional[str]:
+    """En qué cuenta de ``follow`` va una lectura; ``None``: una publicación vieja que ya no tendrá copia."""
+    if entry["status"] in ("ok", "sin-datos"):
+        return "read"
+    if NO_COPY not in entry.get("error", ""):
+        return "failed"
+    when = _when(item.get("published") or item.get("first_seen"))
+    return "waiting" if when and now - when <= timedelta(hours=WAIT_HOURS) else None
+
+
+#: Errores en que el portal no llegó a contestar: sin conexión, omitido por estar caído, 5xx o sin copia del Perú.
+_UNANSWERED_RE = re.compile(r"^(?:página|PDF): (?:omitido\b|HTTP (?:None|5\d\d)|" + NO_COPY +
+                            r"|\w*(?:Timeout|ConnectError|NetworkError|ReadError|ProtocolError))")
+
+
+def _unanswered(entry: dict) -> bool:
+    return entry.get("status") == "error" and bool(_UNANSWERED_RE.match(entry.get("error") or ""))
 
 
 def _needs_read(item: dict, prev: dict) -> bool:
@@ -650,7 +680,7 @@ def _needs_read(item: dict, prev: dict) -> bool:
     if prev.get("status") in ("ok", "sin-pdf", "sin-datos"):
         stale = int(prev.get("v") or 1) < READ_VERSION and (item.get("title") or "").lower().startswith("aviso hidrol")
         return stale and prev.get("status") == "ok" and not prev.get("umbral")
-    return int(prev.get("tries") or 0) < MAX_TRIES
+    return _unanswered(prev) or int(prev.get("tries") or 0) < MAX_TRIES
 
 
 def _neg(s: str) -> str:

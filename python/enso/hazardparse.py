@@ -1225,14 +1225,15 @@ def parse_firms(body: bytes, base_url: str = "") -> Parsed:
 # Desde diciembre de 2026 el titular es el nombre del archivo que el COEN sube: «REPORTE COMPLEMENTARIO N.º 17665 –
 # 20DIC2026 – GRANIZADA EN EL DISTRITO DE TUMAY HUARACA – APURÍMAC (2).pdf». La fecha va compacta (20DIC2026), sin
 # «COEN-INDECI» ni la hora, y al final queda el contador de copias del gestor de archivos («(2)») con la extensión, o
-# solo un punto («LIMA (1).»): no es el número de actualización del reporte. Sin leer esa forma, el titular salía tal
+# solo un punto («LIMA (1).»): no es el número de actualización del reporte. El rótulo se escribe a mano: «N.°», «N°.»,
+# «N.º», «Nº» y también «EN EL DISTRITO JESÚS», sin el «DE» (23-12-2026). Sin leer esa forma, el titular salía tal
 # cual y un incendio urbano (que no es un peligro natural) llegaba al mapa de alertas.
 _COEN_TITLE_RE = re.compile(
-    r"^(?P<tipo>REPORTE\s+(?:COMPLEMENTARIO|PRELIMINAR)|INFORME\s+DE\s+EMERGENCIA)\s*N\.?\s*[°º]?\s*(?P<num>\d+)"
+    r"^(?P<tipo>REPORTE\s+(?:COMPLEMENTARIO|PRELIMINAR)|INFORME\s+DE\s+EMERGENCIA)\s*N[\s.°º]*(?P<num>\d+)"
     r"(?:-\d{4}-INDECI/COEN)?\s*[–-]?\s*"
     r"(?:(?P<compacta>\d{1,2}[A-ZÁÉÍÓÚ]{3,4}\d{4})\s*[–-]\s*|"
     r"(?P<fecha>\d{1,2}/\d{1,2}/\d{4})?\s*/?\s*COEN\s*[–-]?\s*INDECI\s*/?\s*"
-    r"(?:(?P<hora>\d{1,2}:\d{2})\s*HORAS)?\s*(?:\((?:Reporte|Informe)\s*N\.?\s*[°º]?\s*(?P<seq>\d+)\))?\s*)"
+    r"(?:(?P<hora>\d{1,2}:\d{2})\s*HORAS)?\s*(?:\((?:Reporte|Informe)\s*N[\s.°º]*(?P<seq>\d+)\))?\s*)"
     r"(?P<evento>.+)$",
     re.I | re.S)
 #: El contador de copias y la extensión del archivo al final del titular («… – APURÍMAC (2).pdf», «… – LIMA (1).»).
@@ -1240,19 +1241,19 @@ _COEN_FILE_TAIL_RE = re.compile(r"(?:\s*\(\d{1,2}\))?\s*(?:\.pdf|\.)\s*$|\s*\(\d
 _COEN_COMPACT_RE = re.compile(r"^(?P<d>\d{1,2})(?P<m>[A-ZÁÉÍÓÚ]{3,4})(?P<y>\d{4})$", re.I)
 #: Un titular que empieza así es un reporte de emergencia: si no se lee, se avisa (``Parsed.unread``).
 _COEN_REPORT_START_RE = re.compile(r"^(?:REPORTE|INFORME\s+DE\s+EMERGENCIA)\b", re.I)
-_COEN_WHERE_RE = re.compile(r"^(?P<que>.+?)\s+EN\s+(?P<donde>(?:EL|LOS)\s+DISTRITOS?\s+DE\s+.+|LA\s+PROVINCIA\s+DE\s+.+|"
+_COEN_WHERE_RE = re.compile(r"^(?P<que>.+?)\s+EN\s+(?P<donde>(?:EL|LOS)\s+DISTRITOS?\s+.+|LA\s+PROVINCIA\s+.+|"
                             r"LAS\s+PROVINCIAS\s+DE\s+.+|LA\s+REGI[ÓO]N\s+.+|EL\s+DEPARTAMENTO\s+DE\s+.+)$", re.I | re.S)
 _COEN_BULLETIN_RE = re.compile(r"^BOLET[ÍI]N\s+INFORMATIVO\s+DE\s+AVISO\s+(?P<kind>METEOROL[ÓO]GICO|HIDROL[ÓO]GICO)\s*"
-                               r"N\.?\s*[°º]?\s*(?P<num>\d+)", re.I)
+                               r"N[\s.°º]*(?P<num>\d+)", re.I)
 #: Otros boletines del COEN: avisos de oleaje (de la DHN), avisos de corto plazo (del SENAMHI, para 24 horas) y
 #: boletines que no son avisos (sismos, que llegan del IGP, USGS y la DHN; el resumen diario de peligros).
-_COEN_OLEAJE_RE = re.compile(r"^BOLET[ÍI]N\s+INFORMATIVO\s+DE\s+OLEAJES?\s*N\.?\s*[°º]?\s*(?P<num>\d+)", re.I)
+_COEN_OLEAJE_RE = re.compile(r"^BOLET[ÍI]N\s+INFORMATIVO\s+DE\s+OLEAJES?\s*N[\s.°º]*(?P<num>\d+)", re.I)
 _COEN_CORTO_RE = re.compile(r"^BOLET[ÍI]N\s+INFORMATIVO\s+DE\s+AVISO\s+DE\s+CORTO\s+PLAZO\s+ANTE\s+(?P<what>.+?)\s*"
-                            r"N\.?\s*[°º]?\s*(?P<num>\d+)", re.I)
-_COEN_NOT_AVISO_RE = re.compile(r"^BOLET[ÍI]N\s+INFORMATIVO\s+(?:S[ÍI]SMICO|(?:DE\s+)?MONITOREO)", re.I)
-_COEN_OLEAJE_TXT_RE = re.compile(r"AVISO\s+ESPECIAL\s+DE\s+OLEAJE\s*N\.?\s*[°º]?\s*(?P<num>\d+)\s*:\s*(?P<what>.+?)\s*"
+                            r"N[\s.°º]*(?P<num>\d+)", re.I)
+_COEN_NOT_AVISO_RE = re.compile(r"^BOLET[ÍI]N\s+INFORMATIVO\s+(?:N[\s.°º]*\d+\s+)?(?:S[ÍI]SMICO|(?:DE\s+)?MONITOREO)", re.I)
+_COEN_OLEAJE_TXT_RE = re.compile(r"AVISO\s+ESPECIAL\s+DE\s+OLEAJE\s*N[\s.°º]*(?P<num>\d+)\s*:\s*(?P<what>.+?)\s*"
                                  r"(?:VIGENCIA\s*:\s*(?P<when>.+?))?\s*$", re.I | re.S)
-_COEN_AVISO_RE = re.compile(r"AVISO\s*N\.?\s*[°º]?\s*(?P<num>\d+)\s*:\s*(?P<what>.+?)\s*(?:VIGENCIA\s*:\s*(?P<when>.+?))?\s*$", re.I | re.S)
+_COEN_AVISO_RE = re.compile(r"AVISO\s*N[\s.°º]*(?P<num>\d+)\s*:\s*(?P<what>.+?)\s*(?:VIGENCIA\s*:\s*(?P<when>.+?))?\s*$", re.I | re.S)
 _COEN_FACTS_RE = re.compile(r"HECHOS:\s*Fecha y hora de la ocurrencia\s+Descripci[óo]n\s+(?P<d>\d{1,2}/\d{1,2}/\d{4})\s+"
                             r"(?P<h>\d{1,2}:\d{2})\s*horas\s*(?P<txt>.*)$", re.I | re.S)
 #: Peligros inducidos por la acción humana, según la clasificación del INDECI.
@@ -1294,11 +1295,12 @@ def _proper(s: str) -> str:
 
 def _coen_place(donde: str) -> str:
     donde = re.sub(r"\s+", " ", donde).strip()
-    m = re.match(r"^(?P<lvl>(?:EL|LOS) DISTRITOS? DE|LA PROVINCIA DE|LAS PROVINCIAS DE|LA REGI[ÓO]N|EL DEPARTAMENTO DE)\s+"
+    m = re.match(r"^(?P<lvl>(?:EL|LOS) DISTRITOS?(?: DE)?|LA PROVINCIA(?: DE)?|LAS PROVINCIAS DE|LA REGI[ÓO]N|EL DEPARTAMENTO DE)\s+"
                  r"(?P<names>.+?)(?:\s*[–-]\s*(?P<dep>[^–-]+))?$", donde, re.I)
     if not m:
         return _proper(donde)
     lvl = m.group("lvl").lower().replace("region", "región")
+    lvl += " de" if re.search(r"(?:distritos?|provincia)$", lvl) else ""
     names = _proper(m.group("names"))
     dep = _dep_name(m.group("dep")) if m.group("dep") else ""
     if lvl in ("la región", "el departamento de"):

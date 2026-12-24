@@ -10,6 +10,8 @@ cada enlace del registro (``home``) y de las fuentes oficiales (``Source.docs``)
 * ``soft-404``: HTTP 200 con una página de «no encontrada» en su ``<title>`` o su primer ``<h1>`` (español e inglés),
   o una página de documentación que no nombra el archivo que documenta (``MENTIONS``: la de PSL se arma en el
   navegador, así que su «Page Not Found» no está en el HTML; la lista de índices sí nombra ``nina1.anom.data``);
+* ``404-general``: 404 también en la portada del servidor: así rechaza a la red de GitHub ``news.un.org``, cuyas
+  páginas abren bien desde otras redes (24-12-2026). No se sabe si el enlace sirve;
 * ``bloqueo`` (verificación antirobots, ``enso.reach.classify``), ``5xx`` y ``sin-respuesta``: no se sabe si el
   enlace sirve; se informan aparte y no hacen fallar (las páginas del Estado peruano no responden fuera del Perú).
 
@@ -105,12 +107,26 @@ def judge(url: str, status, body: bytes, error: str = "", headers=None) -> tuple
     return "ok", f"HTTP {status}"
 
 
+def _home_is_404(url: str, client: httpx.Client) -> bool:
+    """La portada del servidor también responde 404 (y el enlace no es la portada)."""
+    home = httpx.URL(url).join("/")
+    if home == httpx.URL(url):
+        return False
+    try:
+        return client.get(home).status_code == 404
+    except httpx.HTTPError:
+        return False
+
+
 def check(url: str, client: httpx.Client) -> tuple[str, str]:
     try:
         r = client.get(url)
     except httpx.HTTPError as exc:
         return judge(url, None, b"", f"{type(exc).__name__}: {exc}")
-    return judge(url, r.status_code, r.content, headers=r.headers)
+    verdict = judge(url, r.status_code, r.content, headers=r.headers)
+    if r.status_code == 404 and _home_is_404(url, client):
+        return "404-general", "HTTP 404, igual que la portada del servidor: puede ser un rechazo a esta red"
+    return verdict
 
 
 def run(urls: dict[str, list[str]], workers: int = 8) -> dict[str, dict]:

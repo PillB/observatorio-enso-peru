@@ -268,7 +268,7 @@ def test_follow_reads_the_pdf_once_and_apply_locates_the_aviso():
                         geo={"places": [{"code": "080608"}]})  # ya tiene su distrito: se pide, pero al final
     cache: dict = {}
     stats = D.follow([report, item, old], fetch, cache, FEED_BY_ID, NOW)
-    assert stats == {"read": 1, "failed": 1, "pending": 0} and asked == [PAGE, PDF_URL, report["link"]]
+    assert stats == {"read": 1, "failed": 1, "pending": 0, "waiting": 0} and asked == [PAGE, PDF_URL, report["link"]]
     entry = cache[PAGE]
     assert entry["status"] == "ok" and entry["pdf"] == PDF_URL and entry["num"] == 435
     assert entry["codes"] == ["01", "02", "03", "20", "21", "22", "24"]
@@ -297,15 +297,20 @@ def test_follow_retries_failures_and_respects_its_budget():
         calls.append(url)
         return None, b"", "", "ConnectTimeout"
 
+    def gone(url):
+        calls.append(url)
+        return 404, b"", "", "HTTP 404"
+
     items = [_coen_item(id=str(n), link=f"{PAGE}{n}/") for n in range(5)]
     cache: dict = {}
     s = D.follow(items, down, cache, FEED_BY_ID, NOW, max_items=3)
-    assert s == {"read": 0, "failed": 3, "pending": 2}
+    assert s == {"read": 0, "failed": 3, "pending": 2, "waiting": 0}
     assert cache[f"{PAGE}0/"]["error"] == "página: ConnectTimeout"
     for _ in range(D.MAX_TRIES):
-        D.follow(items, down, cache, FEED_BY_ID, NOW)
+        D.follow(items, gone, cache, FEED_BY_ID, NOW)
     n = len(calls)
-    assert D.follow(items, down, cache, FEED_BY_ID, NOW) == {"read": 0, "failed": 0, "pending": 0} and len(calls) == n
+    assert D.follow(items, gone, cache, FEED_BY_ID, NOW) == {"read": 0, "failed": 0, "pending": 0, "waiting": 0}
+    assert len(calls) == n
     # Una página sin PDF, o una descarga que no es un PDF, no rompe nada.
     cache = {}
     D.follow(items[:1], lambda u: (200, b"<html>sin enlaces</html>", "text/html", ""), cache, FEED_BY_ID, NOW)
@@ -445,3 +450,29 @@ def test_apply_keeps_report_facts_and_refreshes_hazards():
     assert report["summary"].count("Según el PDF") == 1
     assert report["hazards"] == ["lluvias"]
     assert "lluvias" in aviso["hazards"] and "emergencia" not in aviso["hazards"][:1]
+
+
+# ---------------------------------------------------------------------------
+# El portal que solo responde desde el Perú (21-12-2026, #217)
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("error", [
+    "ConnectTimeout: timed out", "omitido: el servidor suma 5 fallos seguidos en esta corrida", "HTTP 503",
+    f"{D.NO_COPY}: el portal del INDECI no responde fuera del Perú"])
+def test_an_outage_does_not_use_up_the_tries_and_the_pdf_is_read_when_the_copy_arrives(error):
+    """12 publicaciones del 23-12 llevaban 2 de 3 intentos gastados en esperas: a la siguiente se daban por imposibles
+    y la copia del Perú, al llegar, ya no se habría leído."""
+    item = _coen_item()
+    cache = {PAGE: {"status": "error", "error": f"página: {error}", "tries": D.MAX_TRIES, "v": D.READ_VERSION}}
+    for _ in range(D.MAX_TRIES + 1):
+        D.follow([item], lambda u: (None, b"", "", error), cache, FEED_BY_ID, NOW)
+    page = text("pagina-aviso-435.html").encode()
+    copies = {PAGE: (200, page, "text/html", ""), PDF_URL: (200, PDF_435, "application/pdf", "")}
+    assert D.follow([item], copies.__getitem__, cache, FEED_BY_ID, NOW)["read"] == 1
+    assert cache[PAGE]["status"] == "ok" and cache[PAGE]["tries"] == 1
+
+
+def test_only_recent_items_wait_for_the_copy_from_peru():
+    recent = _coen_item(published=(NOW - timedelta(hours=D.WAIT_HOURS - 1)).isoformat())
+    past = _coen_item(id="p", link=f"{PAGE}p/", published=(NOW - timedelta(hours=D.WAIT_HOURS + 1)).isoformat())
+    stats = D.follow([recent, past], lambda u: (None, b"", "", D.NO_COPY), {}, FEED_BY_ID, NOW)
+    assert stats == {"read": 0, "failed": 0, "pending": 0, "waiting": 1}

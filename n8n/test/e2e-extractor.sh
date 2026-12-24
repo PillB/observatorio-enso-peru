@@ -35,12 +35,15 @@ run "n8n import:credentials --input=/w/credenciales.json && n8n import:workflow 
 docker run -d --name "$NAME" --network host -u root -v "$WORK:/w" -e N8N_USER_FOLDER=/w/n8n-home \
   -e N8N_PORT="$NPORT" -e N8N_LISTEN_ADDRESS=0.0.0.0 -e N8N_LOG_LEVEL=${N8N_LOG_LEVEL:-info} -e NO_PROXY=127.0.0.1,localhost --entrypoint sh "$IMG" -c "n8n start" >/dev/null
 URL="http://127.0.0.1:$NPORT/webhook/enso-extraer"
+ready=
 for _ in $(seq 1 90); do
   code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL" || true)
-  # Mientras arranca, n8n puede responder 5xx antes de registrar el webhook (404).
-  case "$code" in 000|404|5??) ;; *) break ;; esac
+  # Solo cuenta el rechazo del propio webhook (sin el token): mientras arranca, n8n 1.x contesta a todo
+  # «200 n8n is starting up. Please wait», y después 404 hasta que registra el webhook.
+  case "$code" in 401|403) ready=1; break ;; esac
   sleep 2
 done
+[ -n "$ready" ] || { echo "el webhook no llegó a exigir el token (último código: $code)"; exit 1; }
 
 body() { jq -n --arg text "$1" '{kind: "enfen-informe", schema: {type: "object", properties: {icen: {type: ["number", "null"]}, estado: {type: ["string", "null"]}}}, text: $text, url: "https://enfen.imarpe.gob.pe/x.pdf", published: "2026-10-10"}'; }
 post() { curl -s -o "$WORK/$1.json" -w '%{http_code}' -X POST "$URL" -H 'content-type: application/json' ${2:+-H "authorization: $2"} --data-binary "$3"; }

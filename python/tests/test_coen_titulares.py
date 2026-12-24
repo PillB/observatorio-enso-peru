@@ -132,3 +132,20 @@ def test_a_fully_read_feed_opens_no_issue():
     log = _Log()
     O._feed_status_events(status[0], feed, {}, now, log)
     assert not [e for e in log.events if e[3] == "feed-titles-unread"]
+
+
+def test_hand_typed_labels_of_23_december_are_read():
+    """Titulares del 23-12-2026 tal como llegaron. El sitio publicaba «(reporte n°. 2) lluvias intensas…» y «Huaico
+    en el distrito jesús – cajamarca», y un incendio urbano con «N°.» pasaba por peligro natural."""
+    p = _parse(_rss(
+        "REPORTE COMPLEMENTARIO N.° 17771 – 23/12/2026 / COEN-INDECI / 16:20 HORAS (Reporte N°. 2)  LLUVIAS INTENSAS "
+        "EN EL DISTRITO DE NAMBALLE – CAJAMARCA",
+        "INFORME DE EMERGENCIA N.º 2744 – 23/12/2026/ COEN – INDECI / 18:45 HORAS  (Informe N.º 1)  HUAICO EN EL "
+        "DISTRITO JESÚS – CAJAMARCA",
+        "REPORTE COMPLEMENTARIO N.° 17778 – 23/12/2026 / COEN-INDECI / 19:30 HORAS (Reporte N°. 1)  INCENDIO URBANO "
+        "EN EL DISTRITO DE CURIMANÁ – UCAYALI",
+        "BOLETÍN INFORMATIVO N°357 MONITOREO DE PELIGROS Y PERSPECTIVAS 23 DE DICIEMBRE DE 2026 15:00 h"))
+    assert sorted(i["title"] for i in p.items) == ["Huaico en el distrito de Jesús (Cajamarca)",
+                                                   "Lluvias intensas en el distrito de Namballe (Cajamarca)"]
+    assert p.unread == []
+    assert any("(actualización N° 2)" in i["summary"] for i in p.items)

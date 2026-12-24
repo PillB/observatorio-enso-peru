@@ -463,7 +463,11 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   (grupo `cenepred`) con su regla (`FIXED_FOLLOW`): el equipo baja la lista y
   el ZIP de los tres escenarios más recientes, que la actualización diaria
   usa si el SIGRID no le responde. Un kit anterior no los trae y no pasa
-  nada más: el sitio no lo exige (`MIN_COLLECTOR_CONTRACT` sigue en 2).
+  nada más. Desde el kit 4, el equipo baja también la página y el PDF de las
+  publicaciones recientes del COEN (grupo `coen-docs`, los avisos primero, hasta 26
+  por noche): el portal del INDECI no responde fuera del Perú desde el 21-12-2026.
+  El sitio sí lo exige (`MIN_COLLECTOR_CONTRACT` en 4), porque sin esos PDF los avisos
+  quedan sin departamentos, vigencia ni nivel.
   Lo que el registro marca `robots-disallowed` (el robots.txt del servidor
   no permite la ruta) no se pide; si está en la lista base, el equipo
   vuelve a leer ese robots.txt cada noche y la pide solo si ahora lo

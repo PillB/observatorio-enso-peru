@@ -2438,7 +2438,7 @@ RELAY_TOKEN_WARN_DAYS = 21
 #: Lo mínimo que debe saber recolectar el kit del Perú (``tools.peru_collector.COLLECTOR_CONTRACT``, que el
 #: recolector anota en el índice y en el latido). Sube junto con el del kit cuando el sitio pasa a necesitar
 #: algo que solo baja un kit nuevo; un kit anterior (sin el número: 0) recibe el aviso «relay-kit-outdated».
-MIN_COLLECTOR_CONTRACT = 2
+MIN_COLLECTOR_CONTRACT = 4  # los PDF del COEN
 #: Tiempo máximo para empezar a pedir feeds de noticias (el paso del pipeline tiene 26 min).
 NEWS_DEADLINE_S = 600
 #: Tiempo total de cada pedido de un feed (el plazo del cliente es por lectura, no por pedido).
@@ -2733,7 +2733,9 @@ def _log_idesep(res: dict, log: EventLog) -> None:
     if res["problems"] or res["skipped"]:
         log.add("warning", "senamhi-idesep", "parse", "idesep-unread",
                 f"{res['skipped']} aviso(s) meteorológico(s) del SENAMHI sin mapas legibles en su GeoServer (IDESEP), "
-                f"{res['read']} leídos. " + "; ".join(res["problems"]) + ". Esos avisos quedan «Nivel pendiente» en el "
+                f"{res['read']} leídos. "
+                + ("; ".join(res["problems"]) or "Sin la vigencia del aviso (la da el PDF del COEN) no se sabe qué mapa "
+                   "es el suyo") + ". Esos avisos quedan «Nivel pendiente» en el "
                 "mapa. Revisar la capa g_aviso:view_aviso (enso/senamhi_idesep.py, docs/niveles-de-aviso.md).")
     if res["unread"]:
         log.add("warning", "senamhi-idesep", "parse", "idesep-level-vocab",
@@ -2847,6 +2849,32 @@ def _feed_status_events(st: dict, feed, before: dict, now: datetime, log: EventL
         _log_feed_inactive(st, log)
     if st.get("unreadTitles"):
         _log_titles_unread(st, log)
+
+
+def _coen_only_from_peru(plan: dict) -> bool:
+    """El registro mide que los dos feeds del COEN no responden a Actions: sus páginas y PDF, del mismo portal,
+    tampoco, y pedirlos solo gasta el tiempo de la corrida en esperas."""
+    from . import documentos as DOC
+    from . import news as N
+
+    coen = [plan.get(f.url) for f in N.FEEDS if f.adapter in DOC.FOLLOW_ADAPTERS]
+    return bool(coen) and all(c and "actions" not in c for c in coen)
+
+
+def _log_coen_documents(stats: dict, max_tries: int, log: EventLog) -> None:
+    """``coen-documents`` (lo leído en la corrida) y ``coen-documents-failed`` si faltó más de lo que se leyó."""
+    if stats["read"] or stats["failed"] or stats["waiting"]:
+        log.add("info", "news", "fetch", "coen-documents",
+                f"PDF del COEN: {stats['read']} leídos, {stats['failed']} sin leer (se reintentan hasta "
+                f"{max_tries} veces), {stats['waiting']} recientes sin copia del Perú, "
+                f"{stats['pending']} quedan para la próxima corrida.")
+    unread = stats["failed"] + stats["waiting"]
+    if unread > max(3, stats["read"]):
+        log.add("warning", "indeci-coen", "fetch", "coen-documents-failed",
+                f"No se pudieron leer {unread} PDF del COEN ({stats['waiting']} porque el portal solo responde "
+                "desde el Perú y el recolector no trajo su copia): los avisos quedan con los lugares de su "
+                "titular o sin departamento, y sin vigencia no se hallan sus mapas del SENAMHI. "
+                "Ver news/documentos.json.")
 
 
 def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublication, log: EventLog,
@@ -3137,11 +3165,17 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
         # ``DOC.MAX_PER_RUN`` publicaciones por corrida.
         doc_fetcher = _Fetcher(timeout=30.0, retries=1, polite_delay=1.0, plan=getattr(fetcher, "plan", None),
                                max_seconds=NEWS_REQUEST_MAX_S, robots=getattr(fetcher, "robots", None) is not None,
-                               robots_known=getattr(fetcher, "robots_known", None))
+                               robots_known=getattr(fetcher, "robots_known", None),
+                               relay=list(getattr(fetcher, "relays", [])))
+        peru_only = _coen_only_from_peru(doc_fetcher.plan)
 
         def fetch_doc(url):
             try:
-                r = doc_fetcher.get([url], archive=False)
+                # Una publicación del COEN no cambia: la copia del Perú vale igual que el portal, y no hay que pedirla.
+                r = doc_fetcher.copy(url)
+                if r is None and peru_only:
+                    return None, b"", "", f"{DOC.NO_COPY}: el portal del INDECI no responde fuera del Perú"
+                r = r or doc_fetcher.get([url], archive=False)
                 return 200, r.body, r.content_type, ""
             except FetchError as exc:
                 last = exc.attempts[-1] if exc.attempts else {}
@@ -3153,14 +3187,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
             doc_stats = DOC.follow(items, fetch_doc, doc_cache, N.FEED_BY_ID, now)
         finally:
             doc_fetcher.close()
-        if doc_stats["read"] or doc_stats["failed"]:
-            log.add("info", "news", "fetch", "coen-documents",
-                    f"PDF del COEN: {doc_stats['read']} leídos, {doc_stats['failed']} sin leer (se reintentan hasta "
-                    f"{DOC.MAX_TRIES} veces), {doc_stats['pending']} quedan para la próxima corrida.")
-        if doc_stats["failed"] > max(3, doc_stats["read"]):
-            log.add("warning", "indeci-coen", "fetch", "coen-documents-failed",
-                    f"No se pudieron leer {doc_stats['failed']} PDF del COEN: los avisos quedan con los lugares de su "
-                    "titular o sin departamento. Ver news/documentos.json.")
+        _log_coen_documents(doc_stats, DOC.MAX_TRIES, log)
     DOC.apply(items, doc_cache)
 
     # Todo el histórico se ubica de nuevo y recibe las correcciones de la consola (el JSONL queda como se guardó).
