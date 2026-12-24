@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tablero estratégico El Niño</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/app.css">
+  <link rel="stylesheet" href="../assets/css/tablero.css">
+  <script type="module" src="../assets/js/tablero/app.js"></script>
+</head>
+<body class="tb">
+  <main id="tablero" class="tb-main">
+    <section id="ingreso" class="tb-ingreso" hidden>
+      <h1>Tablero estratégico El Niño</h1>
+      <p id="ingreso-motivo" class="muted">Acceso solo para personas autorizadas.</p>
+      <form id="ingreso-form" autocomplete="on" novalidate>
+        <label for="usuario">Usuario</label>
+        <input id="usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40">
+        <label for="clave">Contraseña</label>
+        <input id="clave" name="password" type="password" autocomplete="current-password" required maxlength="200">
+        <p id="ingreso-error" class="tb-error" role="alert"></p>
+        <button type="submit" class="tb-btn tb-btn-1">Ingresar</button>
+      </form>
+      <p id="ingreso-publico" hidden>¿No tiene cuenta? <a href="#/publico">Ver los datos públicos</a></p>
+    </section>
+    <div id="pantallas" hidden></div>
+    <section id="publica" aria-label="Datos públicos" hidden></section>
+    <noscript><p>El tablero necesita JavaScript.</p></noscript>
+  </main>
+  <dialog id="detalle" class="tb-dialogo" aria-labelledby="detalle-titulo"></dialog>
+  <p id="anuncio" class="visually-hidden" role="status" aria-live="polite"></p>
+</body>
+</html>

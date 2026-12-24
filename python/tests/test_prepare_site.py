@@ -36,6 +36,14 @@ def test_rewrites_address_and_hides_repo(site):
     assert "/data/archive/*\n  Content-Security-Policy: sandbox; default-src 'none'" in headers
 
 
+@pytest.mark.parametrize("carpeta", ["/admin/*", "/tablero/*"])
+def test_private_pages_are_not_indexed_cached_or_framed(site, carpeta):
+    prepare(site, "https://observatorio-enso.pages.dev", hide_repo=True, cloudflare=True)
+    reglas = (site / "_headers").read_text().split(f"\n{carpeta}\n")[1].split("\n\n")[0]
+    faltan = [r for r in ("noindex", "no-store", "default-src 'self'", "frame-ancestors 'none'") if r not in reglas]
+    assert faltan == []
+
+
 def test_subpath_and_repo_kept_by_default(site):
     prepare(site, "https://example.org/enso/", hide_repo=False, cloudflare=False)
     assert 'href="/enso/assets/css/app.css"' in (site / "404.html").read_text(encoding="utf-8")
