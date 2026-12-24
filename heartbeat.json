@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-23T02:50:37+00:00",
+ "at": "2026-12-24T02:02:49+00:00",
  "result": "ok",
- "reachable": "65/72",
+ "reachable": "67/74",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -10,6 +10,7 @@
   "ana": "3/3",
   "imarpe": "5/5",
   "cenepred": "2/2",
+  "indeci": "2/2",
   "bnp": "1/1",
   "contraloria": "1/1",
   "midagri": "1/1",
@@ -69,20 +70,20 @@
   "os": "macOS-26.7.3",
   "python": "3.12.16",
   "git": "2.50.1 (Apple Git-155)",
-  "consecutive_failures": 1,
+  "consecutive_failures": 0,
   "token_expires_at": "2027-05-10T05:00:00+00:00"
  },
  "registry": {
   "origin": "github",
-  "generated_at": "2026-12-22T22:20:33+00:00",
+  "generated_at": "2026-12-23T15:27:30+00:00",
   "sources": 222,
-  "peru_server": 19
+  "peru_server": 21
  },
  "probes": {
   "dns": 5,
   "empty": 1,
   "http-403": 2,
-  "http-5xx": 1
+  "timeout": 1
  },
- "carried": 2
+ "carried": 3
 }
