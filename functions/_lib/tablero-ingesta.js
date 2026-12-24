@@ -4,11 +4,12 @@
 // token solo sirve para agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas.
 
 import { enLima, esDemo, horaValida, horaZ, modo } from './tablero-base.js';
+import { fallaDeForma } from './tablero-forma.js';
 import { fail, json, nowIso, sameSecret, sha256 } from './sesion.js';
 
 export const MAX_DOCUMENTO = 1024 * 1024;
 const TOKEN_MIN = 32;
-const ADELANTO_MS = 10 * 60e3;
+const ADELANTO_MS = 2 * 60e3;
 const DIAS_COMPLETOS = 7;
 const CORTE_LIMA = '07:00:00';
 const SALUD_DIAS = 90;
@@ -34,7 +35,7 @@ async function leerHasta(request, max) {
   return todo;
 }
 
-/** El documento leído, o la respuesta de error. Solo mira la envoltura: schema, demo y generadoEn. */
+/** El documento leído, o la respuesta de error. */
 function abrir(bytes, tipo, env) {
   let doc;
   try {
@@ -47,13 +48,15 @@ function abrir(bytes, tipo, env) {
   // Sin este tope, un reloj adelantado (o quien robe el token) bloquearía todos los documentos siguientes.
   if (Date.parse(doc.generadoEn) - Date.now() > ADELANTO_MS) return { no: fail(400, 'generadoEn está en el futuro.') };
   if (doc.demo !== Boolean(esDemo(env))) return { no: fail(409, `El tablero está en modo ${modo(env)} y el documento dice demo: ${JSON.stringify(doc.demo === true)}.`) };
-  return { doc };
+  const falla = fallaDeForma(tipo, doc);
+  return falla ? { no: fail(400, `El documento no tiene la forma del contrato. ${falla}`) } : { doc };
 }
 
-/** Pasados 7 días queda un documento por día: el último hasta las 07:00 de Lima («cómo amaneció») o, si no hubo, el primero. */
+/** Pasados 7 días queda un documento por día: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00 («cómo
+ * amaneció»), o, si después no llegó ninguno, el último de la madrugada. */
 const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND generado_en <= ?3 AND n NOT IN (
-  SELECT n FROM (SELECT n, ROW_NUMBER() OVER (PARTITION BY dia_lima ORDER BY hora_lima > ?4,
-    CASE WHEN hora_lima <= ?4 THEN hora_lima END DESC, hora_lima) AS puesto
+  SELECT n FROM (SELECT n, ROW_NUMBER() OVER (PARTITION BY dia_lima ORDER BY hora_lima < ?4,
+    CASE WHEN hora_lima < ?4 THEN hora_lima END DESC, hora_lima) AS puesto
     FROM publicaciones WHERE demo = ?1 AND tipo = ?2) WHERE puesto = 1)`;
 
 export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)

@@ -144,6 +144,33 @@ describe('salud del personal', () => {
     assert.equal((await guardar(env, p, 'salud_personal', salud({ enfermos: 5, internados: 0, criticos: 0, suprimido: false }))).status, 201, 'cinco y cero sí');
   });
 
+  it('un total que abarca a casi todos señala a cada uno: no se guarda, y la ausencia sí', async () => {
+    const p = await entrar(env, 'personas');
+    const de = (enfermos, dotacion, x = {}) => guardar(env, p, 'salud_personal', salud({ dotacion, enfermos, internados: 0, criticos: 0, ausentes: 0, suprimido: false, ...x }));
+    for (const [n, d] of [[6, 6], [6, 7], [6, 10], [96, 100]]) {
+      const r = await de(n, d);
+      assert.deepEqual([r.status, (await r.json()).fallas.map((f) => f.campo)], [400, ['enfermos']], `${n} de ${d}`);
+    }
+    assert.equal(filas(env, 'SELECT COUNT(*) AS n FROM registros_salud')[0].n, 0);
+    assert.equal((await de(6, 11)).status, 201, 'quedan 5 sanos');
+    assert.equal((await guardar(env, p, 'salud_personal', salud({ dotacion: 6, enfermos: null, internados: 0, criticos: 0, ausentes: 6, suprimido: false }), 1)).status, 201);
+  });
+
+  it('una nota con documento o teléfono se rechaza sin repetirlo; una con cifras de la emergencia no', async () => {
+    await conSedes(env);
+    const [c, g] = [await entrar(env, 'canales'), await entrar(env, 'gestion_riesgo')];
+    const con = (nota) => guardar(env, c, 'continuidad', { ...editable(deTipo('continuidad')[0], AHORA), nota });
+    for (const dato of ['00000000', '900000000', '900 000 000', '900-000-000']) {
+      const t = await (await con(`avisar al ${dato} hoy`)).text();
+      assert.match(t, /"campo":"nota"/);
+      assert.ok(!t.includes(dato), t);
+    }
+    const u = deTipo('sede')[0];
+    const r = await guardar(env, g, 'sede', { ...editable(u, AHORA), umbralRio: { ...u.umbralRio, confirmadoPor: 'cel 900000000' } }, 1);
+    assert.deepEqual((await r.json()).fallas.map((f) => f.campo), ['umbralRio.confirmadoPor']);
+    assert.equal((await con('40 cm de agua el 2026-12-24; 4500 m3/s; 1200000 soles; -8.1234567')).status, 201);
+  });
+
   it('el navegador convierte 1 a 4 en null; 0 y 5 quedan', () => {
     const r = suprimir({ enfermos: 5, internados: 4, criticos: 1, ausentes: 0, suprimido: false });
     assert.deepEqual(r, { enfermos: 5, internados: null, criticos: null, ausentes: 0, suprimido: true });

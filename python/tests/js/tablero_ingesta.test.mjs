@@ -20,7 +20,7 @@ describe('ingesta', () => {
     assert.equal(cuantos(), 1);
     const viejo = await ingestar(env, 'externo', doc(hace(2)));
     assert.deepEqual([viejo.status, (await viejo.json()).generadoEn], [409, nuevo.generadoEn]);
-    assert.equal((await ingestar(env, 'externo', { ...nuevo, fuentes: [] })).status, 409, 'misma hora, otro contenido');
+    assert.equal((await ingestar(env, 'externo', { ...nuevo, corte: hace(5) })).status, 409, 'misma hora, otro contenido');
     assert.equal(cuantos(), 1);
     assert.equal((await ingestar(env, 'externo', doc(hace(0)))).status, 201);
     assert.equal(cuantos(), 2);
@@ -70,9 +70,35 @@ describe('ingesta', () => {
     }
   });
 
-  it('un documento del futuro no bloquea a los siguientes: hasta 10 minutos entra, más no', async () => {
-    assert.equal((await ingestar(env, 'externo', doc(hace(-11 / 60)))).status, 400);
-    assert.equal((await ingestar(env, 'externo', doc(hace(-9 / 60)))).status, 201);
+  it('un reloj adelantado bloquea a los siguientes dos minutos como mucho', async () => {
+    assert.equal((await ingestar(env, 'externo', doc(hace(-2.5 / 60)))).status, 400);
+    assert.equal((await ingestar(env, 'externo', doc(hace(-1.5 / 60)))).status, 201);
+  });
+
+  it('un documento que dejaría la pantalla vacía o con un color inventado no reemplaza al bueno', async () => {
+    const bueno = doc(hace(1));
+    assert.equal((await ingestar(env, 'externo', bueno)).status, 201);
+    const [i] = bueno.indicadores;
+    const con = (x) => ({ indicadores: [bueno.indicadores[1], { ...i, ...x }] });
+    const nivel = (rango) => con({ nivel: { rango, texto: 'x', escala: 'x', original: 'x' } });
+    const rotos = [{ fuentes: undefined }, { fuentes: [] }, { fuentes: 'x' }, { fuentes: [{ ...bueno.fuentes[0], estado: 'bien' }] },
+      { indicadores: undefined }, { indicadores: [] }, { indicadores: 'x' }, { indicadores: [null] }, con({ estado: 'todo-bien' }),
+      nivel(9), nivel(-1), nivel(1.5), nivel('3'), nivel(undefined), con({ nivel: 'rojo' }), con({ nivel: undefined })];
+    for (const x of rotos) {
+      const r = await ingestar(env, 'externo', { ...bueno, generadoEn: hace(0), ...x });
+      assert.equal(r.status, 400, JSON.stringify(x));
+      assert.match((await r.json()).error, /^El documento no tiene la forma del contrato\. (fuentes|indicadores)(\[\d\])?: /);
+    }
+    assert.equal(cuantos(), 1);
+    assert.equal((await ingestar(env, 'externo', { ...bueno, generadoEn: hace(0), ...nivel(null) })).status, 201, 'null es «la fuente no da nivel»');
+  });
+
+  it('una prospectiva sin corridas no entra; una con todos los modelos caídos sí', async () => {
+    const p = { ...ejemplo('prospectiva'), generadoEn: hace(1) };
+    assert.equal((await ingestar(env, 'prospectiva', { ...p, corridas: [] })).status, 400);
+    assert.equal((await ingestar(env, 'prospectiva', { ...p, pronosticos: [{ ...p.pronosticos[0], nivel: { rango: 4 } }] })).status, 400);
+    const caidas = p.corridas.map((c) => ({ ...c, estado: 'error' }));
+    assert.equal((await ingestar(env, 'prospectiva', { ...p, corridas: caidas, pronosticos: [], expuestos: [] })).status, 201);
   });
 
   it('1 MB entra y un byte más no, diga lo que diga la cabecera', async () => {
@@ -91,7 +117,7 @@ describe('ingesta', () => {
 
   it('dos envíos distintos con la misma hora a la vez dejan uno', async () => {
     const g = hace(1);
-    const r = await Promise.all([ingestar(env, 'externo', doc(g)), ingestar(env, 'externo', doc(g, { fuentes: [] }))]);
+    const r = await Promise.all([ingestar(env, 'externo', doc(g)), ingestar(env, 'externo', doc(g, { corte: hace(5) }))]);
     assert.deepEqual(r.map((x) => x.status).sort(), [201, 409]);
     assert.equal(cuantos(), 1);
   });
@@ -113,13 +139,13 @@ describe('limpieza', () => {
     await publicarPorHora('2027-01-01T05:23:00Z', 10);
     assert.equal(cuantos(), 7 * 24 + 3);
     const cortes = filas(env, "SELECT generado_en FROM publicaciones WHERE dia_lima <= '2027-01-03' ORDER BY n").map((f) => f.generado_en);
-    // El último antes de las 07:00 de Lima (12:00Z) es el de las 06:23 (11:23Z).
-    assert.deepEqual(cortes, ['2027-01-01T11:23:00Z', '2027-01-02T11:23:00Z', '2027-01-03T11:23:00Z']);
+    // El corte de las 07:00 de Lima (12:00Z) viene en la corrida de las 07:23 (12:23Z), no en la de las 06:23.
+    assert.deepEqual(cortes, ['2027-01-01T12:23:00Z', '2027-01-02T12:23:00Z', '2027-01-03T12:23:00Z']);
   });
 
-  it('si esa madrugada no llegó nada, queda el primero del día: ningún día se pierde', async () => {
-    await publicarPorHora('2027-01-01T05:23:00Z', 9, (g) => g > '2027-01-01T04' && g < '2027-01-01T15');
-    assert.deepEqual(filas(env, "SELECT generado_en FROM publicaciones WHERE dia_lima = '2027-01-01'"), [{ generado_en: '2027-01-01T15:23:00Z' }]);
+  it('si después de las 07:00 no llegó nada, queda el último de la madrugada: ningún día se pierde', async () => {
+    await publicarPorHora('2027-01-01T05:23:00Z', 9, (g) => g > '2027-01-01T11' && g < '2027-01-02T05');
+    assert.deepEqual(filas(env, "SELECT generado_en FROM publicaciones WHERE dia_lima = '2027-01-01'"), [{ generado_en: '2027-01-01T10:23:00Z' }]);
   });
 
   it('limpiar el externo no toca la prospectiva', async () => {

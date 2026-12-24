@@ -226,6 +226,10 @@ export function fallasDeRegistro(r) {
 // --- Reglas de significado -----------------------------------------------------------------------------------------
 
 export const CONTEOS = ['enfermos', 'internados', 'criticos', 'ausentes'];
+/** Los que hablan de salud. La ausencia no: puede ser por la lluvia, y de un equipo pequeño hay que poder decirla. */
+const DE_SALUD = CONTEOS.slice(0, 3);
+/** Entre los sanos deben quedar por lo menos estas personas: si no, el total señala a cada una. Provisional. */
+const RESTO_MIN = 5;
 const falla = (campo, mensaje) => ({ campo, mensaje });
 
 /** Una fecha con la forma correcta también debe existir: «2027-02-30» cumple el patrón. */
@@ -234,13 +238,16 @@ function fechaExiste(v) {
   return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v.slice(0, 10);
 }
 
+const senalaATodos = (n, dotacion) => n >= 5 && n <= dotacion && dotacion - n < RESTO_MIN;
+
 function reglasSalud(r) {
   // El mensaje no repite el número: la respuesta de error tampoco debe decirlo.
   const chicos = CONTEOS.filter((k) => r[k] !== null && r[k] > 0 && r[k] < 5).map((k) => falla(k, 'Un grupo de 1 a 4 personas se guarda como «menos de 5».'));
   const nulos = CONTEOS.some((k) => r[k] === null);
   if (r.suprimido && !nulos) chicos.push(falla('suprimido', 'Dice «menos de 5», pero ningún total lo es.'));
   if (r.nota !== '') chicos.push(falla('nota', 'La salud del personal no lleva nota: una frase puede señalar a una persona.'));
-  return [...chicos, ...CONTEOS.filter((k) => r[k] > r.dotacion).map((k) => falla(k, 'No puede ser mayor que la dotación.'))];
+  return [...chicos, ...CONTEOS.filter((k) => r[k] > r.dotacion).map((k) => falla(k, 'No puede ser mayor que la dotación.')),
+    ...DE_SALUD.filter((k) => senalaATodos(r[k], r.dotacion)).map((k) => falla(k, 'Abarca a casi todo el departamento y señalaría a cada persona. Déjelo vacío y cuente a quienes faltan en «Ausentes».'))];
 }
 
 function reglasContinuidad(r) {
@@ -275,11 +282,23 @@ const REGLAS = {
 
 const FECHAS = new Set(['utc', 'dia']);
 
+/** Ocho o más dígitos seguidos, o un celular con espacios o guiones: un DNI o un teléfono, no una cifra de emergencia. */
+const DATO_PERSONAL = /\d{8,}|\b9\d{2}[ -]\d{3}[ -]\d{3}\b/;
+
+/** Los textos de un registro con su ruta («umbralRio.confirmadoPor»), también los que van dentro de un objeto. */
+const textosDe = (campos, r, prefijo = '') => campos.flatMap((c) => {
+  if (c.campos) return r[c.id] ? textosDe(c.campos, r[c.id], `${c.id}.`) : [];
+  return c.tipo === 'texto' ? [{ id: prefijo + c.id, etiqueta: c.etiqueta, valor: r[c.id] ?? '' }] : [];
+});
+
+const fallasDeTextoLibre = (tipo, r) => textosDe([...COMUNES, ...TIPOS[tipo].campos], r).filter((t) => DATO_PERSONAL.test(t.valor))
+  .map((t) => falla(t.id, `${t.etiqueta}: parece llevar un documento o un teléfono. Quítelo: aquí no van datos de personas.`));
+
 /** Reglas que se comprueban con el registro solo. Se llama cuando la estructura ya está bien. */
 export function reglasDeRegistro(tipo, r) {
   const fechas = [...COMUNES, ...TIPOS[tipo].campos].filter((c) => FECHAS.has(c.tipo) && r[c.id] !== null && !fechaExiste(r[c.id]));
   if (fechas.length) return fechas.map((c) => falla(c.id, `${c.etiqueta}: esa fecha no existe.`));
-  return (REGLAS[tipo] || (() => []))(r);
+  return [...(REGLAS[tipo] || (() => []))(r), ...fallasDeTextoLibre(tipo, r)];
 }
 
 /** El identificador de un registro: «continuidad:DEMO-01». En los tipos libres lo elige quien lo crea. */

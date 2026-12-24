@@ -46,14 +46,18 @@ X-Tablero-Sha256: <sha256 en hexadecimal del cuerpo, byte por byte>
 ```
 
 El cuerpo es el documento, de 1 MB como máximo, guardado tal cual. Se rechaza si `demo` no corresponde al modo (409),
-si `generadoEn` no es más nuevo que el último (409) o si está más de 10 minutos en el futuro (400): un reloj adelantado
-bloquearía todos los envíos siguientes. El token no lee nada ni toca lo que cargan las áreas.
+si `generadoEn` no es más nuevo que el último (409), si está más de 2 minutos en el futuro (un reloj adelantado frenaría a
+los siguientes) o si le falta la forma mínima (400): `fuentes` e `indicadores`, o `corridas`, con algo adentro, estados
+conocidos y rangos de 0 a 3 o `null`. Así un robot roto no reemplaza al último documento bueno. El esquema completo lo
+valida cada robot antes de enviar. El token no lee nada ni toca lo que cargan las áreas.
 
 ### Cómo leer `faltantes`
 
 El `id` de un registro es `tipo:ambito`. Un registro **vencido sigue en `registros`** y además está en `faltantes` con
 su `ultimoCorte`; uno que nunca se reportó está solo en `faltantes`, con `ultimoCorte: null`. Quien dibuja debe mirar
 `faltantes` antes de dar un registro por vigente. Los registros de una sede inactiva no salen.
+
+Pasados 7 días se conserva un documento por día: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00.
 
 En salud, `null` con `suprimido: true` se lee «menos de 5»; con `suprimido: false`, «no se sabe».
 
@@ -87,6 +91,8 @@ La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuent
 | La salud va en `registros_salud`, aparte de `registros` | `registros` solo se agrega (dos disparadores de la base rechazan cambiar o borrar) y la salud se borra a los 90 días: las dos reglas no caben en una tabla | Una tabla más |
 | `demo` es parte de la clave de cada tabla | Al pasar a datos reales, lo inventado deja de verse sin borrar nada | Las filas de demostración siguen ocupando espacio |
 | En modo `demo`, los códigos de sede deben empezar con `DEMO-` | La marca `demo: true` la pone la consola: por sí sola no frena a quien escriba una sede real | Nada: es sintético |
+| Un total de enfermos, internados o críticos que deja a menos de 5 personas fuera no se guarda | «6 enfermos de 6» señala a los seis. La ausencia sí se guarda: es lo que se necesita para decidir | En un departamento muy chico el tablero dice «no se sabe» |
+| Los textos libres rechazan 8 dígitos seguidos o un celular | Es la forma de un DNI o de un teléfono | No detecta nombres: la ayuda del campo pide no escribirlos |
 | Salud sin nota | Una frase puede señalar a una persona | Se pierde el comentario |
 | El CSV y el historial son solo para quien escribe el tipo | Con una cuenta de lectura robada no se descarga todo ni se comparan días | Quien solo lee pide el CSV al área |
 | Una tabla de campos (`public/admin/tablero-campos.js`) para el navegador y el servidor | Un campo nuevo se dibuja, se valida y se guarda con una línea | El nombre de las preguntas es público |

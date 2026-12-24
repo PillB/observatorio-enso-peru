@@ -1,0 +1,36 @@
+// La forma mínima de los documentos de los robots. No los interpreta: comprueba lo que, si falta, deja la pantalla vacía
+// o con un color que no existe mientras parece estar al día. El esquema completo lo valida cada robot antes de enviar.
+
+const ESTADOS = { fuentes: ['ok', 'atrasado', 'sin_dato', 'error'], corridas: ['ok', 'atrasado', 'sin_dato', 'error'], indicadores: ['vigente', 'atrasado', 'sin_dato'] };
+/** Las listas de cada documento y si pueden venir vacías. Sin fuentes, corridas o indicadores no hay nada que mostrar. */
+const LISTAS = {
+  externo: { fuentes: false, indicadores: false },
+  prospectiva: { corridas: false, pronosticos: true, expuestos: true, verificacion: true },
+};
+const CON_NIVEL = new Set(['indicadores', 'pronosticos']);
+
+const esObjeto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const rangoValido = (r) => r === null || (Number.isInteger(r) && r >= 0 && r <= 3);
+const nivelValido = (n) => n === null || (esObjeto(n) && rangoValido(n.rango));
+
+function fallaDeFila(lista, x) {
+  if (!esObjeto(x)) return 'no es un objeto';
+  if (ESTADOS[lista] && !ESTADOS[lista].includes(x.estado)) return 'estado desconocido';
+  return CON_NIVEL.has(lista) && !nivelValido(x.nivel) ? 'nivel sin un rango de 0 a 3 o null' : null;
+}
+
+function fallaDeLista(lista, filas, vacia) {
+  if (!Array.isArray(filas)) return `${lista}: falta la lista.`;
+  if (!filas.length && !vacia) return `${lista}: la lista está vacía.`;
+  const i = filas.findIndex((x) => fallaDeFila(lista, x));
+  return i < 0 ? null : `${lista}[${i}]: ${fallaDeFila(lista, filas[i])}.`;
+}
+
+/** Qué le falta al documento para poder mostrarse, o null. El mensaje nombra el lugar, no el valor. */
+export function fallaDeForma(tipo, doc) {
+  for (const [lista, vacia] of Object.entries(LISTAS[tipo])) {
+    const f = fallaDeLista(lista, doc[lista], vacia);
+    if (f) return f;
+  }
+  return null;
+}
