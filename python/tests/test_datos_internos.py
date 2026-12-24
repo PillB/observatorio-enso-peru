@@ -14,7 +14,7 @@ import pytest
 from conftest import ROOT
 
 REPO = ROOT.parent
-_INTERNO = re.compile(rb'"tablero-interno/\d+"')
+_INTERNO = re.compile(rb'"tablero-interno\\?/\d+"')
 
 
 def _documentos(valor):
@@ -30,13 +30,16 @@ def _documentos(valor):
 
 
 def _fugas(contenido: bytes) -> int:
-    """Cuántos documentos internos sin ``demo: true`` hay. Un JSON que no se puede leer y nombra el esquema cuenta."""
-    if not _INTERNO.search(contenido):
-        return 0
+    """Cuántos documentos internos sin ``demo: true`` hay.
+
+    El esquema se mira ya decodificado: ``tablero-interno\\/1``, con la barra escapada como la escribe PHP, es el
+    mismo texto. Los bytes solo se buscan si el JSON no se puede leer; si ahí se nombra el esquema, cuenta como fuga.
+    """
     try:
-        return sum(doc.get("demo") is not True for doc in _documentos(json.loads(contenido)))
+        valor = json.loads(contenido)
     except ValueError:
-        return 1
+        return int(_INTERNO.search(contenido) is not None)
+    return sum(doc.get("demo") is not True for doc in _documentos(valor))
 
 
 def test_no_hay_datos_internos_en_los_archivos_que_sigue_git():
@@ -57,6 +60,10 @@ def test_no_hay_datos_internos_en_los_archivos_que_sigue_git():
     (b'{"schema": "tablero-interno/2", "demo": 1}', 1),
     (b'[{"schema": "tablero-interno/1", "demo": true}, {"x": {"schema": "tablero-interno/1"}}]', 1),
     (b'{"schema": "tablero-interno/1", "demo": true', 1),
+    (rb'{"schema": "tablero-interno\/1", "demo": false}', 1),
+    (rb'{"schema": "tablero-interno\/1", "demo": true}', 0),
+    (rb'{"schema": "tablero-interno\/1", "demo": false', 1),
+    ('{"schema": "tablero-interno/1", "demo": false}'.encode("utf-16"), 1),
     (b'{"schema": "tablero-externo/1", "demo": false}', 0),
     (b'[{"schema": "tablero-interno/1", "demo": true}, {"schema": "tablero-externo/1", "demo": false}]', 0),
 ])
