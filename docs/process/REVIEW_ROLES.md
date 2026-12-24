@@ -280,7 +280,7 @@ asked only when the decider wants it. Any other cell is empty for that change.
 
 | Gate | Opens when | Closes when |
 |---|---|---|
-| G0 | Every task | The plan names the goal, the open gates, the called roles, and an acceptance test that fails today |
+| G0 | Every task | The plan names the goal, the open gates, the called roles, and an acceptance test that fails today. For a collaborator's view, also that person's own answers on where it goes and how it looks (`AGENT.md` section 8) |
 | G0b | At intake: a new user-facing feature, or a change in who the product serves. Never for a fix, hardening, a refactor or a feature already shipped, unless the owner asks | The evidence below is attached, or UXA writes a `Gap:` and a small test that would settle it. Work goes on either way |
 | G1 | The change alters a contract, a data flow, a trust boundary, a shared module or this policy, or chooses between real alternatives | Two alternatives were compared, five ways it could be wrong are resolved, every trade-off has a number, and a specialist who did not write the design approves |
 | G1b | The change can alter a source, level, zone, unit, base period, date or official status that people see | Each one cites the institution's own definition, and the PR shows the reader run against the live source and compared with `main`. If the source does not answer from here, the newest archived copy, with its date |

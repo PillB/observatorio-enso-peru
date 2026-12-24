@@ -308,6 +308,27 @@ Every upstream here has already changed silently at least once (section 6). Rule
   leaked: tell the owner, because deleting the file does not remove it from the history.
 - Every trade-off goes in the PR description (section 1.4).
 
+**Ask Mirloct where their work goes; never choose for them** (the owner's rule, December 2026: we had written down a
+public subtab as agreed, and it was our guess). Before building, moving or reviewing anything visible in the Tablero that
+is theirs or for them, ask in [PR 234](https://github.com/PillB/observatorio-enso-peru/pull/234), the channel between both
+teams:
+
+1. Where does each block go: a main screen, the detail of a theme, a public view, a new place, or several? Beside what,
+   or instead of what?
+2. Who looks at it, when, and what do they decide with it?
+3. What is seen first, and what opens when a figure, a department or a theme is tapped?
+4. Does it have to be visible without an account?
+5. Is it a snapshot or must it update: which figures, how often? If the Tablero already shows one from another source,
+   which one stays?
+6. What does it show when a figure is missing or late?
+7. What has to fit without scrolling, what cannot be left out, and what can go?
+
+Ask also for a detailed description and a mock-up of each place, at 1366 × 768 and on a phone, with the path from the main
+screen to the detail. There is no default place, a subtab included. The code of the view waits until PR 234 names the
+place both sides agreed; checking its data and sources does not wait. The answers come from the person: no agent answers
+for its own person, and a guess is written as a guess, followed by the question. The same goes for any other collaborator's
+view.
+
 ## 9. Domain rules learned the hard way
 
 - **Indices and thresholds cite their institution.** Basin indices (ONI, RONI, Niño 3.4) use NOAA CPC's ±0.5 °C;
