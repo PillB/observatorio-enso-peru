@@ -401,7 +401,8 @@ Evaluadas y pendientes:
 
 ## Fuentes del tablero estratégico
 
-El tablero lee cada hora varias capas del SENAMHI, la sala de dengue del CDC y el reporte de conflictos de la Defensoría.
+El tablero lee cada hora varias capas del SENAMHI, la sala de dengue del CDC, el reporte de vías del MTC, el
+registro de cortes de agua de la SUNASS y el reporte de conflictos de la Defensoría.
 Su lista, con clase, vencimiento y las rutas que se compararon, está en [tablero/externo](tablero/externo.md#fuentes).
 
 ## Memoria de desastres (catálogo histórico)

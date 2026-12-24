@@ -283,24 +283,26 @@ def test_el_aviso_de_quebradas_vence_al_dia_siguiente(ahora, estado):
 
 # --- 1.4.1: vías en ríos con crecida (modelo) -----------------------------------------------------------------------------------
 
-def test_km_de_via_nacional_en_nivel_rojo():
-    filas = leido(s.vias)
-    assert filas["vias-crecida:PE"]["valor"] == 747.1  # la suma suelta de mediciones.md; longitud está en metros
-    assert abs(sum(i["valor"] for k, i in filas.items() if k != "vias-crecida:PE") - 747.1) < 1.5
-    assert filas["vias-crecida:PE"]["nivel"] is None and "modelo" in filas["vias-crecida:PE"]["nombre"]
+def test_los_km_son_los_del_dia_de_hoy_y_no_los_de_la_capa_01():
+    """El 24 de diciembre la capa 01 seguía siendo la del 23: 747,1 km. La del 24 era la 02, con 634,8 (a mano)."""
+    ayer, hoy = leido(s.vias, "2026-12-24T04:59:59Z"), leido(s.vias, "2026-12-24T05:00:00Z")
+    assert [(d["vias-crecida:PE"]["valor"], d["vias-crecida:PE"]["datosHasta"]) for d in (ayer, hoy)] == [
+        (747.1, "2026-12-23T05:00:00Z"), (634.8, "2026-12-24T05:00:00Z")]
+    assert abs(sum(i["valor"] for k, i in hoy.items() if k != "vias-crecida:PE") - 634.8) < 1.5
+    assert hoy["vias-crecida:PE"]["nivel"] is None and "modelo" in hoy["vias-crecida:PE"]["nombre"]
 
 
-def test_el_modelo_que_no_cambia_en_36_horas_se_ve_atrasado():
-    estado: dict = {}
-    assert leido(s.vias, "2026-12-24T12:00:00Z", estado)["vias-crecida:PE"]["estado"] == "vigente"
-    assert leido(s.vias, "2026-12-26T00:00:00Z", estado)["vias-crecida:PE"]["estado"] == "vigente"  # 36 h
-    assert leido(s.vias, "2026-12-26T00:00:01Z", estado)["vias-crecida:PE"]["estado"] == "atrasado"
+def test_un_modelo_sin_el_dia_de_hoy_es_un_hueco():
+    ctx = contexto("2026-12-26T15:00:00Z")
+    ctx.capas["sonics-dia-3"] = [{"fecha": "2026-12-25Z"}]
+    with pytest.raises(FuenteCaida, match="no trae el día de hoy: sus capas son del 2026-12-23, 2026-12-24, 2026-12-25"):
+        s.vias(ctx)
 
 
 # --- 1.6.2: los dos ceros -------------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("archivo, lector", [("umbrales", s.umbrales), ("estaciones", s.rios), ("embalses", s.embalses),
-                                             ("sonics-vial", s.vias)])
+                                             ("sonics-vial-2", s.vias)])
 def test_un_inventario_vacio_es_una_capa_rota(tmp_path, archivo, lector):
     with pytest.raises(FuenteCaida):
         lector(con_filas(tmp_path, archivo, []))

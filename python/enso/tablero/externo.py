@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import ext_cdc, ext_corte, ext_defensoria, ext_manual, ext_salud, ext_senamhi, ext_sitio
+from . import ext_cdc, ext_corte, ext_defensoria, ext_manual, ext_mtc, ext_salud, ext_senamhi, ext_sitio, ext_sunass
 from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, pedir_de, pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
@@ -30,10 +30,12 @@ ESQUEMA = "tablero-externo/1"
 PRESUPUESTO_S = 240
 #: La ingesta del tablero no acepta más de 1 MB. Un día con avisos en todo el país pasaría de ahí por los distritos.
 TOPE_BYTES = 900_000
+#: En el orden en que se piden: el dengue al final, porque su aplicación puede gastar sola el tiempo de las demás.
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
-    *ext_senamhi.LECTORES, *ext_salud.LECTORES, *ext_defensoria.LECTORES, *ext_sitio.LECTORES, *ext_manual.LECTORES]
+    *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_defensoria.LECTORES, *ext_sunass.LECTORES,
+    *ext_salud.LECTORES, *ext_manual.LECTORES]
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
-DIALOGOS = {"dengue": ext_cdc.lee}
+DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS}
 
 
 def _huecos(fuente: Fuente, estado: dict, motivo: str) -> list[dict]:
@@ -69,16 +71,17 @@ def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, l
     try:
         lectura = lector(ctx)
     except FuenteCaida as exc:
-        motivo, codigo = str(exc), "tablero-fuente-caida"
+        motivo, tecnico, codigo = str(exc), exc.tecnico, "tablero-fuente-caida"
     except Exception as exc:  # noqa: BLE001 — un error del lector también es un hueco: nunca un valor a medias
-        motivo, codigo = f"no se pudo leer ({type(exc).__name__}: {str(exc)[:120]})", "tablero-lector-roto"
+        motivo, tecnico, codigo = "respondió algo que el tablero no sabe leer", f"{type(exc).__name__}: {str(exc)[:120]}", "tablero-lector-roto"
     else:
         ctx.estado.setdefault("catalogo", {})[fuente.id] = [
             [i[k] for k in ("id", "dimension", "nombre", "unidad", "ambito", "enlace")] for i in lectura.indicadores]
         ficha = _ficha(fuente, _estado_de(lectura.indicadores), ctx.ahora, lectura, lectura.detalle)
         return ficha, lectura.indicadores, [_evento(fuente, c, m) for c, m in lectura.avisos]
     filas = _huecos(fuente, ctx.estado, f"{fuente.institucion}: {motivo}")
-    return _ficha(fuente, "error", ctx.ahora, None, motivo), filas, [_evento(fuente, codigo, f"{fuente.producto}: {motivo}")]
+    dicho = f"{fuente.producto}: {motivo}" + (f" [{tecnico}]" if tecnico else "")
+    return _ficha(fuente, "error", ctx.ahora, None, motivo), filas, [_evento(fuente, codigo, dicho)]
 
 
 def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list[dict]]:

@@ -249,6 +249,21 @@
    "dimension": "agua",
    "titular": "Piura bajo el agua: lluvias golpean Castilla, Talara y Sullana en medio de la crisis por falta de agua",
    "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Cientos de buses, camiones y autos varados en la Panamericana Sur tras caída de huaico a horas de celebrar la Navidad",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Arequipa: derrumbe rocas y lodo en Ático deja buses y camiones varados en la Panamericana Sur",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Arequipa: Huaico obliga a cerrar tramo de carretera Panamericana Sur",
+   "acierta": true
   }
  ]
 }

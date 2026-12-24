@@ -27,7 +27,12 @@ MAX_BYTES = 40_000_000
 
 
 class FuenteCaida(RuntimeError):
-    """La fuente no respondió, respondió otra cosa o cambió de formato. El texto es el motivo que ve la persona."""
+    """La fuente no respondió, respondió otra cosa o cambió de formato. El texto es el motivo que ve la persona;
+    ``tecnico``, lo que solo le sirve a quien mantiene el robot."""
+
+    def __init__(self, motivo: str, tecnico: str = ""):
+        super().__init__(motivo)
+        self.tecnico = tecnico
 
 
 class EscalaCambiada(FuenteCaida):
@@ -320,28 +325,38 @@ def pedir_de(carpeta: Path) -> Callable[[str, str], bytes]:
     return pedir
 
 
-def _por_que(intentos: list[dict]) -> str:
-    """El último intento, en pocas palabras: «HTTP 403», «ReadTimeout: …», «página de verificación…»."""
+def _tecnico(intentos: list[dict]) -> str:
+    """El último intento, tal como lo anotó el cliente: «HTTP 403», «ReadTimeout: …», «página de verificación…»."""
     a = intentos[-1] if intentos else {}
     return str(a.get("error") or (f"HTTP {a['status']}" if a.get("status") else a.get("note")) or "sin respuesta")[:160]
 
 
+#: Lo que el cliente anota en inglés → lo que se le dice a una persona. Lo demás ya está escrito en español.
+_EN_CLARO = (("Timeout", "no respondió a tiempo"), ("ConnectError", "no se pudo conectar con su servidor"),
+             ("Error:", "se cortó la conexión con su servidor"))
+
+
+def en_claro(tecnico: str) -> str:
+    return next((claro for marca, claro in _EN_CLARO if marca in tecnico), f"no respondió ({tecnico})")
+
+
 def pedir_en_vivo(fetcher, dialogos: Optional[dict] = None) -> Callable[[str, str], bytes]:
     """Pide a la fuente con el cliente del observatorio (robots.txt, reintentos, páginas de verificación). Un bloqueo
-    es un «no»: no se busca otra ruta. ``dialogos``: clave → función del cliente, para lo que no es un solo pedido."""
+    es un «no»: no se busca otra ruta. ``dialogos``: clave → función del cliente y
+    la dirección, para lo que no es un solo pedido."""
     from ..fetch import FetchError
 
     def cuerpo(clave: str, url: str) -> bytes:
         propio = (dialogos or {}).get(clave)
-        return propio(fetcher) if propio else fetcher.get([url], archive=False).body
+        return propio(fetcher, url) if propio else fetcher.get([url], archive=False).body
 
     def pedir(clave: str, url: str) -> bytes:
         try:
             respuesta = cuerpo(clave, url)
         except FetchError as exc:
-            raise FuenteCaida(f"no respondió ({_por_que(exc.attempts)})") from exc
+            raise FuenteCaida(en_claro(_tecnico(exc.attempts)), _tecnico(exc.attempts)) from exc
         except httpx.HTTPError as exc:
-            raise FuenteCaida(f"no respondió ({type(exc).__name__})") from exc
+            raise FuenteCaida(en_claro(f"{type(exc).__name__}: {exc}"), f"{type(exc).__name__}: {exc}"[:160]) from exc
         if len(respuesta) > MAX_BYTES:
             raise FuenteCaida(f"respondió {len(respuesta)} bytes, más de lo previsto")
         return respuesta

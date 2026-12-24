@@ -124,6 +124,12 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
      "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/", "Salud, en el tablero estratégico, con su fecha de corte", (), PUBLICA),
     ("defensoria-conflictos", "alertas", "Reporte mensual de conflictos sociales, por departamento", "Defensoría del Pueblo",
      "https://www.defensoria.gob.pe/adjuntia/prevencion-de-conflictos/", "Contexto social, en el tablero estratégico", (), PUBLICA),
+    ("mtc-vias", "alertas", "Reporte diario de vías nacionales interrumpidas y restringidas", "MTC, centro de emergencias",
+     "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
+     "Transporte, en el tablero estratégico", (), PUBLICA),
+    ("sunass-cortes", "alertas", "Registro de interrupciones del servicio de agua potable", "SUNASS",
+     "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
+     "Cortes de agua en curso por departamento, en el tablero estratégico", (), PUBLICA),
     ("cenepred-coen-fen-2027", "riesgo", "Escenario de riesgo ante El Niño 2026-2027, por manzana (Piura, Tumbes y Lambayeque)",
      "CENEPRED", "https://sigrid.cenepred.gob.pe/sigridv3/", "Manzanas en riesgo, con población y viviendas del censo 2017 "
      "(INEI)", ("memoria", "zona"), PUBLICA),

@@ -88,7 +88,7 @@ def _compara(antes: dict, despues: dict, fuente: str) -> None:
 
 
 @pytest.mark.parametrize("archivo, fuente", [("umbrales", "senamhi-umbrales"), ("estaciones", "senamhi-rios"),
-                                             ("avisos", "senamhi-avisos"), ("sonics-vial", "senamhi-sonics-vias")])
+                                             ("avisos", "senamhi-avisos"), ("sonics-vial-2", "senamhi-sonics-vias")])
 def test_sin_una_fuente_sus_indicadores_quedan_sin_dato_y_los_demas_no_cambian(tmp_path, archivo, fuente):
     _, antes = corre(tmp_path)
     copia = tmp_path / "copia"

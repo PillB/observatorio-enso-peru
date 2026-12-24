@@ -24,6 +24,8 @@ from .ext_cdc import PAGINA, nombre_limpio
 DENGUE = Fuente("cdc-dengue", "MINSA, CDC Perú", "Sala situacional de dengue", PAGINA,
                 "Información pública (Ley N° 27806)", "reporte", 13 * 24, "salud")
 MIN_CASOS = 20
+#: Corridas en que se vuelve a pedir la serie de un departamento que no llegó: cada una le cuesta una sesión al CDC.
+MAX_INTENTOS = 5
 UN_DIA = timedelta(days=1)
 _CORTE = re.compile(r"(\d{2})-(\d{2})-(\d{4})\s*\(SE\s*(\d{1,2})\)")
 
@@ -175,21 +177,52 @@ def _series(crudas: dict) -> dict[str, dict]:
     return {("PE" if n == "NACIONAL" else codigo_dep(n)): campo(s, "anios") for n, s in crudas.items()}
 
 
-def _sala(ctx: Contexto, corte: tuple[date, int, int]) -> dict:
-    """La sala de ese corte: de la memoria si ya se leyó; si no, se consulta (cerca de un minuto)."""
-    clave, guardada = corte[0].isoformat(), ctx.estado.get("dengue") or {}
-    if guardada.get("corte") == clave:
-        return guardada["sala"]
-    sala = json.loads(ctx.pedir("dengue", PAGINA))
-    if f"(SE {corte[2]})" not in campo(sala, "hasta"):
-        raise FuenteCaida(f"la página anuncia la semana {corte[2]} y su tabla dice «{sala['hasta']}»")
-    ctx.estado["dengue"] = {"corte": clave, "sala": sala}
+def _faltan(sala: dict) -> list[str]:
+    """Los departamentos de la tabla cuya serie semanal todavía no llegó."""
+    return [n for n in map(nombre_limpio, campo(campo(sala, "tabla"), "geo")) if n not in campo(sala, "series")]
+
+
+def _pide_sala(ctx: Contexto, semana: int, faltan: list[str]) -> dict:
+    sala = json.loads(ctx.pedir("dengue", f"{PAGINA}#{','.join(faltan)}" if faltan else PAGINA))
+    if f"(SE {semana})" not in campo(sala, "hasta"):
+        raise FuenteCaida(f"la página anuncia la semana {semana} y su tabla dice «{sala['hasta']}»")
     return sala
 
 
+def _completa(ctx: Contexto, guardada: dict, semana: int) -> list[tuple[str, str]]:
+    """Pide lo que faltó de una edición que ya se tiene. Si vuelve a fallar, lo que hay sigue valiendo."""
+    sala, faltan = guardada["sala"], _faltan(guardada["sala"])
+    if not faltan or guardada["intentos"] >= MAX_INTENTOS:
+        return []
+    guardada["intentos"] += 1
+    try:
+        sala["series"] |= _pide_sala(ctx, semana, faltan)["series"]
+    except FuenteCaida as exc:
+        return [("tablero-fuente-caida", f"no llegó la serie semanal de {len(faltan)} departamentos: {exc}")]
+    return []
+
+
+def _sala(ctx: Contexto) -> tuple[tuple[date, int, int], dict, list[tuple[str, str]]]:
+    """(corte, sala, avisos). La edición ya leída sale de la memoria; una nueva se consulta (de uno a tres minutos). Si la
+    nueva no llega, sigue la anterior con su fecha: vence sola."""
+    guardada = ctx.estado.get("dengue")
+    try:
+        corte = _corte(ctx.pedir("dengue-pagina.html", PAGINA).decode("utf-8", errors="replace"))
+        if not guardada or guardada["corte"] != corte[0].isoformat():
+            guardada = {"corte": corte[0].isoformat(), "sala": _pide_sala(ctx, corte[2], []), "intentos": 0}
+            ctx.estado["dengue"] = guardada
+            return corte, guardada["sala"], []
+        return corte, guardada["sala"], _completa(ctx, guardada, corte[2])
+    except FuenteCaida as exc:
+        if not guardada:
+            raise
+        dia = date.fromisoformat(guardada["corte"])
+        return (dia, *se_de(dia)), guardada["sala"], [("tablero-fuente-caida", f"se sigue con la edición anterior: {exc}")]
+
+
 def dengue(ctx: Contexto) -> Lectura:
-    corte = _corte(ctx.pedir("dengue-pagina.html", PAGINA).decode("utf-8", errors="replace"))
-    sala, boletin = _sala(ctx, corte), _Boletin(*corte, ctx.ahora)
+    corte, sala, dichos = _sala(ctx)
+    boletin = _Boletin(*corte, ctx.ahora)
     filas, series = _filas(campo(sala, "tabla")), _series(campo(sala, "series"))
     total = _nacional(filas)
     out = [boletin.incidencia(total), *boletin.totales("PE", dict(PERU), total),
@@ -198,7 +231,7 @@ def dengue(ctx: Contexto) -> Lectura:
         if d in filas:
             out += boletin.totales(d, ambito(d), filas[d])
         out += boletin.semana(d, ambito(d), series.get(d, {}))
-    return Lectura(out, boletin.hasta, (len(departamentos()), len(filas)), boletin.atrasado)
+    return Lectura(out, boletin.hasta, (len(departamentos()), len(filas)), boletin.atrasado, dichos)
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(DENGUE, dengue)]

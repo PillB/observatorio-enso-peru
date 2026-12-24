@@ -71,7 +71,7 @@ _VIA_MAS = _VIA[:-1] + r"|tramos?|trocha|badenes|baden|camino)"
 _HECHO = (rf"\b{_VIA_MAS}\b.{{0,70}}\b(?:bloquead\w+|interrumpid\w+|restringid\w+|cerrad\w+|colaps\w+|destruid\w+|cortad\w+"
           r"|inhabilitad\w+|suspendid\w+|inundad\w+|bloqueo|cayo|cae|danad\w+)\b"
           r"|\b(?:bloque\w+|interrump\w+|interrupcion\w*|restring\w+|restriccion\w*|cierr\w+|cierre|colaps\w+|destruy\w+"
-          rf"|corta|suspend\w+|arras\w+|afecta\w*|dana\w*|incomunicad\w+)\b.{{0,50}}\b{_VIA}\b")
+          rf"|corta|varad\w+|oblig\w+ a cerrar|suspend\w+|arras\w+|afecta\w*|dana\w*|incomunicad\w+)\b.{{0,50}}\b{_VIA}\b")
 #: Lo que aún no pasa (condicional, riesgo, consejo), lo de otro país y lo que ya se arregló.
 _NO = (r"\b(?:podria\w*|\w+rian?|posibles?|riesgos?|eventual|prevenir|anticipa\w*|simulacro|que hacer|como|puede\w*|preven\w+"
        r"|recomienda\w*|ecuador|chile|mexico|bolivia|colombia|argentina|paraguay|brasil|guayaquil|quito|sancion\w*"
@@ -118,10 +118,10 @@ def titulares(ctx: Contexto) -> Lectura:
     for n in notas:
         for d in n[2]:
             donde.setdefault(d, []).append(n)
-    out = [indicador(f"titulares-transporte:{c}", "transporte", "Titulares de 24 horas sobre carreteras afectadas",
-                     "titulares", TITULARES, dict(PERU) if c == "PE" else ambito(c), len(suyas), hasta,
+    out = [indicador(f"titulares-transporte:{c}", "transporte", "Notas de prensa de 24 horas sobre carreteras afectadas",
+                     "notas", TITULARES, dict(PERU) if c == "PE" else ambito(c), len(suyas), hasta,
                      enlace=_enlace(suyas), atrasado=tarde) for c, suyas in sorted(donde.items(), reverse=True)]
-    return Lectura(out, hasta, detalle=tarde or "Cuenta notas de prensa, no hechos comprobados")
+    return Lectura(out, hasta, detalle=tarde or "Varias notas pueden contar el mismo hecho: no es un número de vías")
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(ENFEN, enfen), (TITULARES, titulares)]

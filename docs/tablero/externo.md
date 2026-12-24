@@ -31,12 +31,14 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
 | `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios` |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
-| `senamhi-sonics-vias` | modelo | 36 h sin cambiar | GeoServer, SONICS vial |
+| `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
+| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | Libro de Excel que el centro de emergencias del MTC sube cada mañana a gob.pe |
+| `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
 | `cdc-dengue` | reporte | 13 días | Sala situacional del CDC |
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
-| `sutran`, `indeci-impacto`, `sedapal`, `midagri-precios`, `susalud-camas` | manual | 24 h | Se anotan a mano en la consola |
+| `indeci-impacto`, `midagri-precios`, `susalud-camas` | manual | 24 h | Se anotan a mano en la consola |
 
 La consola de datos internos toma la lista de fuentes manuales del propio documento (clase `manual`, con producto y
 enlace): no hay otra copia que mantener.
@@ -53,11 +55,22 @@ Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repet
 | Impacto humano | Copia del recolector del Perú | Trae 6 reportes de hechos sueltos de los cerca de 40 diarios: sumarlos contaría de menos | No |
 | Impacto humano | Seguimiento del CENEPRED | Responde; el último informe es del 6 al 12 de agosto | No |
 | Impacto humano | Acumulados citados en la prensa | Fechas irregulares; el último encontrado es del 20 de marzo | Registro manual |
-| Vías | API de la SUTRAN | 403 | Registro manual, y SONICS como modelo |
+| Vías | API de la SUTRAN | 403 | No |
+| Vías | Reporte diario del MTC | 2,8 MB en 2 s; 126 tramos, 7 interrumpidos el 24; los cinco últimos se leen y cuadran con su resumen (uno, con un tramo de diferencia) | **Sí**, una vez por reporte |
+| Agua | SEDAPAL | Solo Lima y Callao, y sin datos | No |
+| Agua | Registro de la SUNASS | 31 días: 12 MB en 23 s, 1 397 cortes; 3 días: 1,5 MB en 9 s | **Sí**: el mes una vez al día y 3 días cada hora |
 | Conflictos | Reporte de la Defensoría | HTML de 3 MB en 1,5 s | **Sí**, una vez por mes |
 
 El mapa de la portada del reporte de la Defensoría no se actualiza: el de setiembre y el de octubre dicen lo mismo. Se lee la
 tabla por departamento, y solo si sus filas suman el total nacional.
+
+La aplicación del CDC es irregular: el 24 de diciembre respondió entera en 60 s y, menos de una hora después, dos veces no
+terminó en 190 s. Por eso va al final de la corrida, se guarda lo que alcanza a llegar, la hora siguiente se pide solo lo que
+falta y, si una edición nueva no llega, sigue la anterior con su fecha.
+
+El reporte del MTC cubre solo la red vial nacional, y trae nombres y teléfonos: se leen el departamento y el estado de cada
+tramo, nada más. Un corte de agua cuenta entre su inicio y la hora en que la empresa **prevé** reponerlo: el registro no
+confirma que haya vuelto. La oficina de Lima de la SUNASS incluye al Callao.
 
 ## Titulares
 
@@ -68,12 +81,12 @@ midió con todos los que eligió entre el 18 y el 24:
 
 | Dimensión | Aciertos | ¿Se publica? |
 |---|---|---|
-| Transporte | 41 de 41 | Sí |
+| Transporte | 44 de 44 | Sí |
 | Agua | 6 de 8 | No |
 | Social, alimentos | Menos de 20 titulares en 14 días | No |
 
-Son 41 y no 100 porque no hubo más. No se midió cuántos titulares válidos deja fuera. Si solo contaran las notas que dicen
-que la vía quedó cerrada, serían 33 de 41 (0,80): por eso el nombre dice «carreteras afectadas» y no «vías bloqueadas».
+Son 44 y no 100 porque no hubo más. No se midió cuántos titulares válidos deja fuera. Si solo contaran las notas que dicen
+que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dice «carreteras afectadas» y no «vías bloqueadas».
 
 ## Tamaño
 
@@ -84,7 +97,7 @@ Si pasa de 900 kB (la ingesta acepta 1 MB), se quitan esos distritos, se dice en
 ## Memoria entre corridas
 
 `--estado` guarda el corte de las 07:00 de Lima (para «desde ayer»), el último número de aviso, el ritmo de cada estación, la
-última sala de dengue y el último reporte de conflictos. En Actions vive en la caché. Si se pierde, la corrida siguiente
+última sala de dengue, los últimos reportes de conflictos y de vías y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
 tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día.
 
 ## Vigilancia

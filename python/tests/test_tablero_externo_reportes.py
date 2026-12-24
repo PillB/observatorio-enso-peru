@@ -164,7 +164,7 @@ def test_un_comunicado_sin_estado_es_un_hueco():
 def test_la_regla_de_transporte_acierta_en_lo_etiquetado_a_mano():
     suyos = [t for t in ETIQUETAS if t["dimension"] == "transporte"]
     elegidos = [t["acierta"] for t in suyos if de_transporte(t["titular"])]
-    assert len(elegidos) == len(suyos) == 41
+    assert len(elegidos) == len(suyos) == 44
     assert sum(elegidos) / len(elegidos) >= 0.85
 
 
@@ -234,7 +234,6 @@ def test_lo_manual_sale_sin_dato_con_su_motivo():
     assert {(i["estado"], i["valor"], bool(i["motivo"])) for i in doc["indicadores"]} == {("sin_dato", None, True)}
 
 
-def test_las_vias_y_el_impacto_tienen_su_hueco():
+def test_el_impacto_tiene_sus_cinco_huecos():
     ids = {i["id"] for i in _manual()["indicadores"]}
-    assert {f"vias:{d}" for d in departamentos()} < ids
     assert {f"impacto-{k}:PE" for k in ("fallecidos", "desaparecidos", "heridos", "damnificados", "afectados")} < ids

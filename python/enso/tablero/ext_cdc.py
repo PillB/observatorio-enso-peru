@@ -81,6 +81,12 @@ class Sesion:
             raise FuenteCaida(f"su aplicación respondió HTTP {r.status_code}")
         return r.text
 
+    def _llega(self) -> str:
+        try:
+            return self._post("/xhr")
+        except httpx.TimeoutException:
+            return "h"  # nada todavía: quien espera mira su propio reloj
+
     def _envia(self, mensaje: str) -> None:
         self._post("/xhr_send", json.dumps([mensaje]))
 
@@ -91,11 +97,11 @@ class Sesion:
         """Los valores de ``salidas``, cuando llegaron todos y ``sirve`` los acepta."""
         fin, vistos = min(self.tope, self.reloj() + segundos), {}
         while self.reloj() < fin:
-            for m in _mensajes(self._post("/xhr")):
+            for m in _mensajes(self._llega()):
                 vistos.update({k: v for k, v in (m.get("values") or {}).items() if k in salidas})
             if salidas <= set(vistos) and sirve(vistos):
                 return vistos
-        raise FuenteCaida(f"su aplicación no terminó de responder a tiempo")
+        raise FuenteCaida("su aplicación no terminó de responder a tiempo")
 
     def departamento(self, nombre: str) -> dict:
         """La serie semanal de un departamento. El título de la figura prueba de cuál es: la anterior puede llegar tarde."""
@@ -147,14 +153,32 @@ def nombre_limpio(geo: str) -> str:
     return re.sub(r"[¹²³*\s]+$", "", str(geo))
 
 
-def lee(fetcher, sesion: Optional[Callable[..., Sesion]] = None) -> bytes:
-    """La página primero, con las reglas del observatorio (robots.txt, verificaciones, plazos); después, su sesión."""
+#: Con dos departamentos seguidos sin respuesta se deja de insistir: el resto se pide en la corrida siguiente.
+FALLAS_SEGUIDAS = 2
+
+
+def _series(s: "Sesion", nombres: list[str]) -> dict:
+    """La serie de cada departamento que alcanzó a llegar."""
+    out, fallas = {}, 0
+    for n in nombres:
+        try:
+            out[n], fallas = s.departamento(n), 0
+        except (FuenteCaida, httpx.HTTPError):
+            fallas += 1
+        if fallas == FALLAS_SEGUIDAS:
+            break
+    return out
+
+
+def lee(fetcher, url: str = PAGINA, sesion: Optional[Callable[..., Sesion]] = None) -> bytes:
+    """La página primero, con las reglas del observatorio (robots.txt, verificaciones, plazos); después, su sesión. Tras
+    ``#`` van los departamentos que faltan, separados por comas; sin nada, todos. Llega lo que alcance a llegar."""
     pagina = fetcher.get([PAGINA], archive=False).text
     s = (sesion or Sesion)(fetcher.client)
     s.manda("init", _inicio(anio_de(pagina)))
     v = s.espera({TABLA, SERIE}, ESPERA_INICIO_S)
     tabla, hasta = _tabla(v[TABLA])
     s.manda("update", _visible(TABLA, False))
-    nombres = [nombre_limpio(g) for g in tabla.get("geo", [])]
-    series = {"NACIONAL": _serie(v[SERIE]), **{n: s.departamento(n) for n in nombres}}
+    faltan = [n for n in url.partition("#")[2].split(",") if n]
+    series = {"NACIONAL": _serie(v[SERIE]), **_series(s, faltan or [nombre_limpio(g) for g in tabla.get("geo", [])])}
     return json.dumps({"hasta": hasta, "tabla": tabla, "series": series}, ensure_ascii=False).encode()

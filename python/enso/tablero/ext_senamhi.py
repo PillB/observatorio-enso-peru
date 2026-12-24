@@ -10,12 +10,10 @@ Cada lector recibe un ``Contexto`` y devuelve una ``Lectura``; las trampas de ca
 
 from __future__ import annotations
 
-import hashlib
-import json
 import re
 from collections import defaultdict
 from datetime import datetime, timedelta
-from typing import Callable, Iterable, Optional
+from typing import Callable, Optional
 
 from .. import senamhi_idesep as idesep
 from ..zonas import by_unit
@@ -602,36 +600,40 @@ def _expuestos(spec: tuple) -> tuple[Fuente, Callable[[Contexto], Lectura]]:
 
 # --- 6. Vías nacionales en ríos con crecida prevista (modelo SONICS) ---------------------------------------------------------
 
-VIAS_URL = _capa("dhi-seh-sonics:SONICS-VIAL-NACIONAL-PRONOSTICO-01", "longitud,coddep,departamen,nivel")
-#: El modelo se publica cada día: con el mismo contenido durante más de 36 h, la capa dejó de actualizarse.
-VIAS = _fuente("senamhi-sonics-vias", "SONICS, vía nacional en ríos con crecida prevista hoy (modelo)", VIAS_URL, "modelo", 36,
-               "transporte")
+VIAS_CAPA = "dhi-seh-sonics:SONICS-VIAL-NACIONAL-PRONOSTICO-0{}"
+#: La capa de vías no trae fecha: la dice su hermana del mismo número. El número no es el día: el 24 de diciembre la 1
+#: seguía siendo la del 23, y la de hoy era la 2.
+VIAS_DIA = "dhi-seh-sonics:SONICS-PRONOSTICO-0{}"
+VIAS = _fuente("senamhi-sonics-vias", "SONICS, vía nacional en ríos con crecida prevista hoy (modelo)",
+               _capa(VIAS_CAPA.format(1), ""), "modelo", 24, "transporte")
+#: Hasta qué capa se busca el día de hoy: con la tercera, el modelo llevaría dos días sin renovarse.
+VIAS_CAPAS = 3
 
 
-def _desde_cuando(ctx: Contexto, clave: str, filas: Iterable[dict]) -> datetime:
-    """La capa no trae ninguna fecha. Se guarda la huella de su contenido y desde cuándo se ve igual."""
-    huella = hashlib.sha256(json.dumps(sorted(json.dumps(f, sort_keys=True) for f in filas)).encode()).hexdigest()[:16]
-    memoria = ctx.estado.setdefault("huellas", {})
-    if (memoria.get(clave) or {}).get("sha") != huella:
-        memoria[clave] = {"sha": huella, "desde": iso(ctx.ahora)}
-    return desde_iso(memoria[clave]["desde"])
+def _capa_de_hoy(ctx: Contexto) -> int:
+    hoy, vistos = ctx.ahora.astimezone(LIMA).date().isoformat(), []
+    for k in range(1, VIAS_CAPAS + 1):
+        dias = {str(campo(p, "fecha"))[:10] for p in ctx.elementos(f"sonics-dia-{k}", _capa(VIAS_DIA.format(k), "fecha"))}
+        if dias == {hoy}:
+            return k
+        vistos += sorted(dias)
+    raise FuenteCaida(f"el modelo SONICS no trae el día de hoy: sus capas son del {', '.join(vistos) or 'ningún día'}")
 
 
 def vias(ctx: Contexto) -> Lectura:
-    filas = [{k: campo(p, k) for k in ("longitud", "coddep", "nivel")} for p in ctx.elementos("sonics-vial", VIAS_URL)]
+    k = _capa_de_hoy(ctx)
+    filas = ctx.elementos(f"sonics-vial-{k}", _capa(VIAS_CAPA.format(k), "longitud,coddep,departamen,nivel"))
     if not filas:
         raise FuenteCaida("la capa SONICS de vías llegó vacía: lista todos los tramos, también los de nivel 1")
-    desde = _desde_cuando(ctx, "sonics-vial", filas)
-    tarde = "La capa del modelo no cambia hace más de 36 h" if horas(ctx.ahora, desde) > VIAS.max_horas else None
     km: dict[str, float] = defaultdict(float)
     for p in filas:
-        largo = numero(p["longitud"], "SONICS, longitud") / 1000
-        for c in ("PE", str(p["coddep"])):
-            km[c] += largo if nivel("sonics", p["nivel"])["rango"] == 3 else 0
+        largo = numero(campo(p, "longitud"), "SONICS, longitud") / 1000
+        for c in ("PE", str(campo(p, "coddep"))):
+            km[c] += largo if nivel("sonics", campo(p, "nivel"))["rango"] == 3 else 0
+    hoy = dia_lima(ctx.ahora.astimezone(LIMA).date())
     salida = [indicador(f"vias-crecida:{c}", "transporte", "Vía nacional en ríos con crecida prevista de nivel rojo (modelo)",
-                        "km", VIAS, ambito(c), round(km.get(c, 0), 1), desde, atrasado=tarde) for c in ["PE", *departamentos()]]
-    return Lectura(salida, desde, detalle="Modelo SONICS del SENAMHI, no una observación. La capa no trae fecha: la hora es "
-                                          "la primera vez que se vio este contenido")
+                        "km", VIAS, ambito(c), round(km.get(c, 0), 1), hoy) for c in ["PE", *departamentos()]]
+    return Lectura(salida, hoy, detalle="Modelo SONICS del SENAMHI para hoy, no una observación")
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [

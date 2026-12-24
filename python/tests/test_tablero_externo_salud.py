@@ -8,6 +8,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+import httpx
 import pytest
 
 from enso.tablero import ext_cdc, ext_salud
@@ -146,6 +147,49 @@ def test_la_sala_se_consulta_solo_si_hay_corte_nuevo():
     assert lee(sala, nueva, estado=estado, ahora="2026-12-31T12:00:00Z")[2] == ["dengue-pagina.html", "dengue"]
 
 
+def _sin(*nombres: str) -> dict:
+    return {**SALA, "series": {k: v for k, v in SALA["series"].items() if k not in nombres}}
+
+
+def _con_pedidos(estado: dict, sala, pagina=PAGINA, ahora=AHORA):
+    urls = []
+
+    def pedir(clave, url):
+        r = pagina if clave == "dengue-pagina.html" else sala
+        urls.append(url.partition("#")[2])
+        if isinstance(r, Exception):
+            raise r
+        return r if isinstance(r, bytes) else json.dumps(r).encode()
+    lectura = dengue(Contexto(desde_iso(ahora), pedir, estado))
+    return {i["id"]: i for i in lectura.indicadores}, lectura, urls
+
+
+def test_un_departamento_que_no_llego_se_pide_solo_en_la_corrida_siguiente():
+    estado: dict = {}
+    ids, _, _ = _con_pedidos(estado, _sin("PIURA", "TUMBES"))
+    assert ids["dengue-casos:20"]["valor"] and ids["dengue-se:20"]["estado"] == "sin_dato"
+    ids, lectura, urls = _con_pedidos(estado, {**SALA, "series": {"PIURA": SALA["series"]["PIURA"]}})
+    assert urls[1] == "PIURA,TUMBES" and ids["dengue-se:20"]["valor"] == lee()[0]["dengue-se:20"]["valor"]
+    assert _con_pedidos(estado, FuenteCaida("no respondió"))[2][1] == "TUMBES"
+
+
+def test_se_deja_de_insistir_tras_cinco_corridas():
+    estado: dict = {}
+    _con_pedidos(estado, _sin("PIURA"))
+    pedidos = [len(_con_pedidos(estado, FuenteCaida("no respondió"))[2]) for _ in range(6)]
+    assert pedidos == [2, 2, 2, 2, 2, 1]
+
+
+@pytest.mark.parametrize("pagina", [FuenteCaida("no respondió a tiempo"), PAGINA.replace(b"19-12-2026 (SE 50)", b"26-12-2026 (SE 51)")])
+def test_si_la_edicion_nueva_no_llega_sigue_la_anterior_con_su_fecha(pagina):
+    estado: dict = {}
+    antes = _con_pedidos(estado, SALA)[0]
+    ids, lectura, _ = _con_pedidos(estado, FuenteCaida("no respondió a tiempo"), pagina)
+    assert ids == antes and "se sigue con la edición anterior" in lectura.avisos[0][1]
+    ids, _, _ = _con_pedidos(estado, FuenteCaida("no respondió a tiempo"), pagina, "2027-01-02T12:00:00Z")
+    assert ids["dengue-casos:PE"]["estado"] == "atrasado"
+
+
 @pytest.mark.parametrize("texto, motivo", [
     (b"19-12-2026 (SE 49)", "es de la semana 50"), (b"26-12-2026 (SE 51)", "su tabla dice"), (b"sin fecha", "fecha de corte"),
     (b"31-02-2026 (SE 9)", "ilegible")])
@@ -218,3 +262,48 @@ def test_la_sesion_completa_arma_lo_que_lee_el_lector():
     assert {k: v["anios"]["2026"] for k, v in d["series"].items()} == {"NACIONAL": [[49, 9]], "PIURA": [[49, 3]]}
     inicio = json.loads(app.enviado[1].partition("|m|")[2])
     assert (inicio["method"], inicio["data"]["ten-fyear"]) == ("init", "2026")
+
+
+def test_lo_que_no_llega_no_pierde_lo_que_si_llego():
+    class Lenta:
+        """Contesta PIURA; con los demás se cuelga, como la aplicación real el 24 de diciembre por la tarde."""
+        pedidos: list = []
+
+        def __init__(self, _cliente):
+            self.pedidos.clear()
+
+        def manda(self, *_):
+            pass
+
+        def espera(self, *_):
+            data = {"geo": ["PIURA", "LIMA", "ICA", "TACNA"]}
+            tabla = {"x": {"tag": {"attribs": {"data": data, "columns": [{"id": "q_cne", "name": "(SE 50)"}]}}}}
+            return {ext_cdc.TABLA: tabla, **_figura("PERÚ", 9)}
+
+        def departamento(self, nombre):
+            self.pedidos.append(nombre)
+            if nombre != "PIURA":
+                raise FuenteCaida("no terminó a tiempo")
+            return {"titulo": nombre}
+
+    class Fetcher:
+        client = None
+
+        def get(self, urls, archive):
+            return Respuesta(PAGINA.decode())
+    d = json.loads(ext_cdc.lee(Fetcher(), sesion=Lenta))
+    assert set(d["series"]) == {"NACIONAL", "PIURA"} and Lenta.pedidos == ["PIURA", "LIMA", "ICA"]
+    ext_cdc.lee(Fetcher(), f"{ext_cdc.PAGINA}#TACNA,PIURA", Lenta)
+    assert Lenta.pedidos == ["TACNA", "PIURA"]
+
+
+def test_una_espera_que_el_cliente_corta_no_tumba_la_sesion():
+    app, s = _sesion([_msg(_figura("LIMA", 2))])
+    original, cortes = app.post, [httpx.ReadTimeout("lento")]
+
+    def post(url, **mas):
+        if url.endswith("/xhr") and cortes:
+            raise cortes.pop()
+        return original(url, **mas)
+    app.post = post
+    assert s.departamento("LIMA")["anios"] == {"2026": [[49, 2]]}
