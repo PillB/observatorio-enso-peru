@@ -7,6 +7,7 @@ import { adentro, afuera, fuentesAlDia, titular, vencidos } from './modelo1.js';
 import { calibrados, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
 import { CABEN, detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
+import { pantalla3, subpestana } from './pantalla3.js';
 import { abrirDetalle, cierraDetalle } from './piezas.js';
 import { sala } from './sala.js';
 import { cuando, hace, horasDesde } from './tiempo.js';
@@ -17,7 +18,7 @@ let vista = null; // lo último dibujado: de aquí sale el detalle
 let estaciones = {};
 let expira = null;
 
-const pantallaActual = () => RUTAS[location.hash] || 1;
+const pantallaActual = () => (subpestana(location.hash) ? 3 : RUTAS[location.hash] || 1);
 const pideJson = (ruta, cuerpo) => fetch(API + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(cuerpo) });
 
 const c = consultor({
@@ -74,15 +75,26 @@ function franja(v) {
     <li>Datos internos vencidos <b>${venc === null ? 'sin dato' : fmtNumber(venc)}</b></li></ul>`;
 }
 
+const FRASE = {
+  1: (v) => titular(v.filas, v.contraste),
+  2: (v) => (v.proximo ? v.proximo.titular : 'Sin proyección de lluvia vigente'),
+  3: (v) => titular(v.filas, v.contraste),
+};
+
 const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
 
 function cabecera(v, e) {
   const demo = Object.values(v.demo).some(Boolean);
-  const frase = pantallaActual() === 1 ? titular(v.filas, v.contraste) : v.proximo ? v.proximo.titular : 'Sin proyección de lluvia vigente';
-  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${frase}</h1>${demo ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
-    <div class="tb-cab-2">${franja(v)}<nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}</nav>
+  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${demo ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
+    <div class="tb-cab-2">${franja(v)}<nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}</nav>
     <div class="tb-botones"><button type="button" class="tb-btn" data-sala aria-pressed="${String(modo.activo())}">Modo sala</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...avisos(e, v), ...modo.avisos(ahora())].map((a) => html`<p>${a}</p>`)}</div></header>`;
+}
+
+/** La subpestaña de detalle que pide la dirección. Se arma solo si se mira. */
+function hojaDetalle() {
+  const id = subpestana(location.hash);
+  return id ? hoja(3, pantalla3(id, tema(id))) : '';
 }
 
 /** Qué elemento tenía el foco, para devolvérselo tras redibujar. */
@@ -91,18 +103,26 @@ function marcaDe(el) {
   return d ? `[data-${d[0]}="${CSS.escape(d[1])}"]` : null;
 }
 
+/** Nada que mostrar todavía: solo el ingreso, con lo que falló si algo falló. */
+function dibujaIngreso(e) {
+  $('#pantallas').replaceChildren();
+  vista = null;
+  if (e.fallo) $('#ingreso-error').textContent = `${e.fallo}. Se vuelve a intentar cada minuto.`;
+}
+
+const hoja = (n, contenido) => html`<div class="tb-hoja" data-pantalla="${n}" ${pantallaActual() === n ? '' : html`hidden`}>${contenido}</div>`;
+
 function dibuja(e) {
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   $('#ingreso').hidden = !nadie;
   $('#pantallas').hidden = nadie;
   if (!e.sesion) cierraDetalle($('#detalle')); // el detalle también es interno
-  if (nadie && e.fallo) $('#ingreso-error').textContent = `${e.fallo}. Se vuelve a intentar cada minuto.`;
-  if (nadie) { $('#pantallas').replaceChildren(); vista = null; return; }
+  if (nadie) { dibujaIngreso(e); return; }
   vista = calcula(e);
   const marca = marcaDe(document.activeElement);
   $('#pantallas').innerHTML = html`${cabecera(vista, e)}
-    <div class="tb-hoja" data-pantalla="1" ${pantallaActual() === 1 ? '' : html`hidden`}>${pantalla1(vista, vista.t)}</div>
-    <div class="tb-hoja" data-pantalla="2" ${pantallaActual() === 2 ? '' : html`hidden`}>${pantalla2(vista, vista.t)}</div>`.toString();
+    ${hoja(1, pantalla1(vista, vista.t))}${hoja(2, pantalla2(vista, vista.t))}
+    ${hojaDetalle()}`.toString();
   if (marca) $(`#pantallas ${marca}`)?.focus();
 }
 
@@ -114,14 +134,23 @@ const BLOQUE = {
   continuidad: ['R1', 'R2', 'R3', 'R4', 'R7'], infraestructura: ['R6'], salud_personal: ['R5'], equipo_seguridad: [], entorno: ['R1', 'R3'],
 };
 
-function detalleBloque(id) {
-  const b = vista.bloques.find((x) => x.id === id);
+/** El detalle de un tema, para la ventana y para su subpestaña: {titulo, cuerpo}. */
+function tema(id) {
+  const f = vista.filas.find((x) => x.id === id);
+  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t) };
+  const b = (vista.bloques || []).find((x) => x.id === id);
+  return b ? { titulo: b.titulo, cuerpo: detalleBloque(id, b) } : { titulo: 'Sin datos internos', cuerpo: html`<p>Ingrese para verlos.</p>` };
+}
+
+function detalleBloque(id, b) {
   const suyas = vista.contraste.lineas.flatMap((x) => x.incluye).filter((x) => BLOQUE[id].includes(x.regla));
   const faltan = vista.docs.interno.faltantes.filter((f) => f.tipo === id);
-  abre(b.titulo, html`<p><b>${b.grande}</b> ${b.texto}. ${b.extra}</p>
+  return html`<p><b>${b.grande}</b>: ${b.texto}. ${b.extra}</p>
     ${faltan.length ? html`<h3>Vencidos o sin reporte</h3><ul>${faltan.map((f) => html`<li>${f.ambito}: ${f.ultimoCorte ? `último ${hace(horasDesde(f.ultimoCorte, vista.t))}` : 'nunca reportó'}; el plazo es de ${f.maxHoras} h</li>`)}</ul>` : ''}
-    ${suyas.length ? html`<h3>Por verificar</h3>${detalleGrupo(suyas, vista.t)}` : html`<p>Nada por verificar en este bloque.</p>`}`);
+    ${suyas.length ? html`<h3>Por verificar</h3>${detalleGrupo(suyas, vista.t)}` : html`<p>Nada por verificar en este bloque.</p>`}`;
 }
+
+const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo); };
 
 const zonaDe = (codigo) => vista.tabla.find((z) => z.codigo === codigo || z.codigo.slice(0, 2) === codigo);
 
@@ -142,8 +171,8 @@ async function salir() {
 
 /** Cada botón de las pantallas, por su atributo data-. */
 const ACCIONES = {
-  dimension: (id) => { const f = vista.filas.find((x) => x.id === id); abre(f.titulo, detalleDimension(f, vista.t)); },
-  bloque: detalleBloque,
+  dimension: abreTema,
+  bloque: abreTema,
   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
   todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.slice(CABEN).flatMap((x) => x.incluye), vista.t)),
   zona: detalleDeZona,

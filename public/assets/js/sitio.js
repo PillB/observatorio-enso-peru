@@ -69,8 +69,12 @@ function applyVersion() {
 // ---------------------------------------------------------------------------
 const chevron = '<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
 
+/** La pestaña del tablero estratégico: otra página, con su propio ingreso. Como la consola de revisores, solo existe donde
+ * corren las Functions; en una copia del sitio sin ellas, prepare_site quita #admin-link y esta pestaña tampoco sale. */
+const tabTablero = (clase) => ($('#admin-link') ? `<a class="${clase}" id="tablero-link" href="tablero/" title="Tablero estratégico: solo con usuario y contraseña">${ICON.shield || ICON.table}<span>Tablero</span></a>` : '');
+
 function navA() {
-  return NAV.map(([r, l, i]) => `<a href="#/${r}" data-route="${r}">${ICON[i] || ''}<span>${esc(l)}</span></a>`).join('');
+  return NAV.map(([r, l, i]) => `<a href="#/${r}" data-route="${r}">${ICON[i] || ''}<span>${esc(l)}</span></a>`).join('') + tabTablero('');
 }
 
 function navB() {
@@ -81,7 +85,7 @@ function navB() {
     }
     const items = g.tabs.map(([r, d]) => `<a href="#/${r}" data-route="${r}">${ICON[ICONS[r]] || ''}<span><span class="nm-name">${esc(NAME[r])}</span><span class="nm-desc">${esc(d)}</span></span></a>`).join('');
     return `<div class="nav-group" data-group="${g.id}"><button type="button" class="nav-gbtn" aria-expanded="false" aria-controls="ng-${g.id}">${ICON[g.icon] || ''}<span>${esc(g.label)}</span>${chevron}</button><div class="nav-menu" id="ng-${g.id}" hidden>${items}</div></div>`;
-  }).join('');
+  }).join('') + tabTablero('nav-solo');
 }
 
 function closeMenus(except = null) {

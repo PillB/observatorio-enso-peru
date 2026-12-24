@@ -168,6 +168,49 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
     assert vistos == {"rios": [False, "solid", "Sin peligro"], "quebradas": [True, "dashed", "Sin dato"], "salud": [True, "dashed", "Atrasado"]}
 
 
+@pytest.mark.browser
+def test_cada_tema_tiene_su_subpestana_con_direccion_propia(abre):
+    page, _ = abre(ruta="#/detalle/rios")
+    panel = page.locator("[data-pantalla='3']")
+    assert panel.locator("h2").inner_text() == "Ríos y embalses"
+    assert panel.locator("[aria-current=page]").inner_text() == "Ríos y embalses"
+    assert "Río de ejemplo" in panel.inner_text()
+    titulos = {}
+    for enlace in panel.locator(".tb-sub a").all_inner_texts():
+        page.locator(".tb-sub a", has_text=re.compile(f"^{enlace}$")).click()
+        page.wait_for_function("t => document.querySelector('.tb-sub [aria-current]').textContent === t", arg=enlace)
+        titulos[enlace] = page.locator("[data-pantalla='3'] h2").inner_text()
+    assert len(titulos) == 15 and len(set(titulos.values())) == 15
+    assert titulos["Agencias"] == "Agencias que atienden"
+
+
+@pytest.mark.browser
+def test_las_subpestanas_de_adentro_no_muestran_nada_sin_sesion(abre):
+    page, api = abre(ruta="#/detalle/continuidad")
+    assert "DEMO-03" in page.locator("[data-pantalla='3']").inner_text()
+    api.sesion = False
+    page.clock.run_for(61_000)
+    page.wait_for_selector(".tb-avisos p")
+    assert "Sin datos internos" in page.locator("[data-pantalla='3']").inner_text()
+    assert "DEMO-" not in page.content()
+
+
+@pytest.mark.browser
+def test_un_aviso_nacional_muestra_primero_lo_peor_y_guarda_el_resto(abre):
+    docs = copy.deepcopy(EJEMPLOS)
+    base = next(i for i in docs["externo"]["indicadores"] if i["id"] == "aviso-lluvia:20")
+    amarillo = {**base["nivel"], "rango": 1}
+    docs["externo"]["indicadores"] = [
+        {**base, "id": f"aviso-lluvia:{k}", "nivel": amarillo, "ambito": {"nivel": "distrito", "codigo": str(k), "nombre": f"Distrito {k}"}} for k in range(200101, 200201)]
+    docs["externo"]["indicadores"].append(base)
+    page, _ = abre(docs, "#/detalle/lluvia")
+    visibles = page.locator("[data-pantalla='3'] tbody tr:visible")
+    assert visibles.count() == 40
+    assert visibles.first.get_attribute("data-id") == "aviso-lluvia:20"
+    page.click("[data-pantalla='3'] summary")
+    assert visibles.count() == 101
+
+
 # --- Todo en una vista ----------------------------------------------------------------------------------------------
 
 DEPS = [("20", "Piura"), ("24", "Tumbes"), ("14", "Lambayeque"), ("13", "La Libertad"), ("06", "Cajamarca"), ("02", "Áncash"), ("22", "San Martín"),

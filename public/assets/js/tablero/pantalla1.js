@@ -53,19 +53,31 @@ export function pantalla1({ filas, contraste, bloques, proximo, demo }, ahora) {
 
 const ESTADO = { atrasado: 'Atrasado', sin_dato: 'Sin dato' };
 
+/** Lambayeque es un departamento y una provincia: la fila dice cuál. */
+const CLASE = { provincia: 'provincia', distrito: 'distrito' };
+
 function lugar(i, ahora) {
   const nivel = i.estado !== 'vigente' ? chip(i.estado, ESTADO[i.estado]) : i.rango === null ? chip('conteo', 'Conteo') : chip(`r${i.rango}`, PALABRA[i.rango]);
   const texto = [i.nivel ? i.nivel.texto : '', cifra(i), i.motivo].filter(Boolean).join('. ');
-  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}</th><td>${i.nombre}${i.clase === 'modelo' ? ' (modelo)' : ''}. ${texto}</td><td>${hora(i.datosHasta, ahora)}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
+  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${i.nombre}${i.clase === 'modelo' ? ' (modelo)' : ''}. ${texto}</td><td>${hora(i.datosHasta, ahora)}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
+/** Cuántas filas se ven de entrada: un aviso de lluvia nacional trae más de setecientos lugares. */
+const PRIMERAS = 40;
+const FINURA = ['nacional', 'departamento', 'provincia'];
+const finura = (i) => (FINURA.includes(i.ambito.nivel) ? FINURA.indexOf(i.ambito.nivel) : FINURA.length);
+
 const peso = (i) => (i.estado === 'vigente' ? 10 + (i.rango ?? -1) : i.estado === 'atrasado' ? 1 : 0);
+
+const tablaLugares = (lista, ahora) => html`<table class="tb-tabla"><thead><tr><th scope="col">Nivel</th><th scope="col">Lugar</th><th scope="col">Qué dice</th><th scope="col">Hora</th><th scope="col">Fuente</th></tr></thead><tbody>${lista.map((i) => lugar(i, ahora))}</tbody></table>`;
 
 /** De una dimensión a sus lugares, su fuente y su enlace. */
 export function detalleDimension(fila, ahora) {
   if (!fila.lista.length) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>`;
-  const lista = [...fila.lista].sort((a, b) => peso(b) - peso(a) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es'));
-  return html`<table class="tb-tabla"><thead><tr><th>Nivel</th><th>Lugar</th><th>Qué dice</th><th>Hora</th><th>Fuente</th></tr></thead><tbody>${lista.map((i) => lugar(i, ahora))}</tbody></table>`;
+  const lista = [...fila.lista].sort((a, b) => peso(b) - peso(a) || finura(a) - finura(b) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es'));
+  const resto = lista.slice(PRIMERAS);
+  return html`${tablaLugares(lista.slice(0, PRIMERAS), ahora)}
+    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}, de menor nivel</summary>${tablaLugares(resto, ahora)}</details>` : ''}`;
 }
 
 export const detalleGrupo = (lista, ahora) => html`<ol class="tb-tarjetas tb-suelta">${lista.map((x) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${x.titulo}</span></h3>${evidencias(x, ahora)}<p class="tb-accion">${x.accion}</p></li>`)}</ol>`;
