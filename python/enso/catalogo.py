@@ -108,18 +108,24 @@ LICENSES = {
 }
 CITA = "Titular, resumen y enlace (cita, D. Leg. 822, art. 44); el texto es del medio"
 
+#: Las páginas del recolector del Perú que se leen (``_COLLECTOR_READERS``): nombre y uso.
+_PERU = {
+    "https://www.senamhi.gob.pe/?p=aviso-meteorologico": (
+        "Tabla de avisos meteorológicos", "Respaldo del nivel de los avisos meteorológicos"),
+    "https://servicios.senamhi.gob.pe/api/risks/weather-warnings": (
+        "Servicio de avisos de la aplicación del SENAMHI (copia hecha desde el Perú)",
+        "Nivel y vigencia de cada aviso meteorológico, cuando la API no se consulta y esa copia existe"),
+}
+
 #: Lo que ningún catálogo del código tiene: (id, grupo, nombre, institución, dirección, uso, pestañas, condiciones).
 FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("senamhi-idesep-avisos", "alertas", "Nivel y zonas por día de los avisos meteorológicos (GeoServer IDESEP)", "SENAMHI",
      "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos",
      "Nivel de cada aviso meteorológico y qué distritos cubre cada día", _TODO_ALERTA, PUBLICA),
-    # Los dos caminos de enso/senamhi_api.py a la misma tabla: la API pide clave y el servicio solo responde desde el Perú.
+    # Uno de los dos caminos de enso/senamhi_api.py: el otro, el servicio de la aplicación, sale del registro (_PERU).
     ("senamhi-api-avisos", "alertas", "API de interoperabilidad: avisos meteorológicos", "SENAMHI",
      "https://interoperabilidad.senamhi.gob.pe/", "Nivel y vigencia de cada aviso meteorológico. Pide clave: sin ella no se "
      "consulta y se usa la copia hecha desde el Perú", _TODO_ALERTA, PUBLICA),
-    ("senamhi-servicio-avisos", "alertas", "Servicio de avisos de la aplicación del SENAMHI (copia hecha desde el Perú)", "SENAMHI",
-     "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active", "Nivel y vigencia de cada aviso meteorológico, "
-     "cuando la API no se consulta y esa copia existe", _TODO_ALERTA, PUBLICA),
     ("cdc-dengue", "alertas", "Sala situacional de dengue: casos, muertes y serie semanal por departamento", "MINSA, CDC Perú",
      "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/", "Salud, en el tablero estratégico, con su fecha de corte", (), PUBLICA),
     ("defensoria-conflictos", "alertas", "Reporte mensual de conflictos sociales, por departamento", "Defensoría del Pueblo",
@@ -267,8 +273,8 @@ def _daily() -> list[dict]:
         rows.append((_alert_row if feed.covers else _news_row)(e, feed))
     for e in _collector_entries(set()):
         if e.url in _COLLECTOR_READERS:  # las demás páginas del recolector solo se archivan
-            rows.append(_row(e, "alertas", "Respaldo del nivel de los avisos meteorológicos", _TODO_ALERTA, PUBLICA)
-                        | {"name": "Tabla de avisos meteorológicos"})
+            name, use = _PERU[e.url]
+            rows.append(_row(e, "alertas", use, _TODO_ALERTA, PUBLICA) | {"name": name})
     return rows
 
 

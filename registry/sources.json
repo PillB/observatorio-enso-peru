@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-24T15:57:05+00:00",
+ "generated_at": "2026-12-24T20:06:43+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -12877,21 +12877,24 @@
    }
   },
   {
-   "id": "senamhi-api-risks-weather-warnings-active",
+   "id": "senamhi-api-risks-weather-warnings",
    "group": "senamhi",
-   "name": "SENAMHI: api/risks/weather-warnings/active",
+   "name": "SENAMHI: api/risks/weather-warnings",
    "institution": "SENAMHI",
-   "url": "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active",
+   "url": "https://servicios.senamhi.gob.pe/api/risks/weather-warnings",
    "expect": "json",
    "method": "api",
    "kind": "dataset",
-   "home": "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active",
+   "home": "https://servicios.senamhi.gob.pe/api/risks/weather-warnings",
    "alt_urls": [],
-   "hazards": [],
+   "hazards": [
+    "lluvias"
+   ],
    "interval_minutes": 1440,
+   "parser": "enso.senamhi_api:from_relay",
    "needs_browser": false,
    "archive": true,
-   "notes": "se archiva desde el Perú; aún sin intérprete en el pipeline",
+   "notes": "se archiva desde el Perú; la lista de avisos meteorológicos vigentes del SENAMHI con su nivel, inicio y fin",
    "tier": 1,
    "geoblock": {
     "status": "suspected-geoblock",
@@ -12915,55 +12918,7 @@
    ],
    "geoblocked": true,
    "by_url": {
-    "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active": {
-     "status": "suspected-geoblock",
-     "channels": [
-      "peru-server"
-     ],
-     "robots": "allowed"
-    }
-   }
-  },
-  {
-   "id": "senamhi-api-risks-weather-warnings-issued",
-   "group": "senamhi",
-   "name": "SENAMHI: api/risks/weather-warnings/issued",
-   "institution": "SENAMHI",
-   "url": "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/issued",
-   "expect": "json",
-   "method": "api",
-   "kind": "dataset",
-   "home": "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/issued",
-   "alt_urls": [],
-   "hazards": [],
-   "interval_minutes": 1440,
-   "needs_browser": false,
-   "archive": true,
-   "notes": "se archiva desde el Perú; aún sin intérprete en el pipeline",
-   "tier": 1,
-   "geoblock": {
-    "status": "suspected-geoblock",
-    "from": [
-     "github-actions"
-    ],
-    "open_from": [],
-    "us": {
-     "class": "timeout",
-     "robots": "allowed"
-    },
-    "peru": null,
-    "actions": {
-     "class": "timeout",
-     "robots": "allowed"
-    },
-    "n8n": null
-   },
-   "channels": [
-    "peru-server"
-   ],
-   "geoblocked": true,
-   "by_url": {
-    "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/issued": {
+    "https://servicios.senamhi.gob.pe/api/risks/weather-warnings": {
      "status": "suspected-geoblock",
      "channels": [
       "peru-server"

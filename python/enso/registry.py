@@ -215,6 +215,9 @@ _COLLECTOR_READERS = {
         "enso.senamhi_avisos:parse", ["lluvias"],
         "se archiva desde el Perú; da el nivel (amarillo, naranja o rojo) y el inicio y fin a los avisos "
         "meteorológicos del SENAMHI que llegan por Telegram y por el COEN (copia de hasta 7 días)"),
+    "https://servicios.senamhi.gob.pe/api/risks/weather-warnings": (
+        "enso.senamhi_api:from_relay", ["lluvias"],
+        "se archiva desde el Perú; la lista de avisos meteorológicos vigentes del SENAMHI con su nivel, inicio y fin"),
 }
 
 
