@@ -13,7 +13,9 @@ import { CABEN, detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js
 import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
 import { abrirDetalle, cierraDetalle } from './piezas.js';
+import { anfitrion } from './publico.js';
 import { sala } from './sala.js';
+import { SUBPESTANAS } from './subpestanas.js';
 import { cuando, diaLima, fechaCorta, hace, horasDesde, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
@@ -35,6 +37,7 @@ const ayer = deAyer({
   pide: () => fetch(`${API}ayer`, { credentials: 'same-origin' }),
   avisa: () => dibuja(c.estado()),
 });
+const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -95,7 +98,7 @@ const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActua
 function cabecera(v, e) {
   const demo = Object.values(v.demo).some(Boolean);
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${demo ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
-    <div class="tb-cab-2">${franja(v)}<nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}</nav>
+    <div class="tb-cab-2">${franja(v)}<nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
     <div class="tb-botones"><button type="button" class="tb-btn" data-sala aria-pressed="${String(modo.activo())}">Modo sala</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...avisos(e, v), ...modo.avisos(ahora())].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
@@ -130,11 +133,18 @@ function paraPapel(n, v, e) {
 
 const hoja = (n, contenido, e) => html`<div class="tb-hoja" data-pantalla="${n}" ${pantallaActual() === n ? '' : html`hidden`}>${paraPapel(n, vista, e)}${contenido}</div>`;
 
+/** Qué se ve: la subpestaña pública que pide la dirección o, si no pide ninguna, las pantallas o el ingreso. */
+function reparte(nadie) {
+  const abierta = publico.abre(location.hash);
+  $('#publica').hidden = !abierta;
+  $('#ingreso').hidden = abierta || !nadie;
+  $('#pantallas').hidden = abierta || nadie;
+}
+
 function dibuja(e) {
   ayer.sigue(e.sesion);
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
-  $('#ingreso').hidden = !nadie;
-  $('#pantallas').hidden = nadie;
+  reparte(nadie);
   if (!e.sesion) cierraDetalle($('#detalle')); // el detalle también es interno
   if (nadie) { dibujaIngreso(e); return; }
   vista = calcula(e);
@@ -267,7 +277,7 @@ function escucha() {
   $('#detalle').addEventListener('close', () => $('#detalle').replaceChildren());
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
-  window.addEventListener('hashchange', () => { if (vista) { dibuja(c.estado()); window.scrollTo(0, 0); } });
+  window.addEventListener('hashchange', () => { dibuja(c.estado()); window.scrollTo(0, 0); });
 }
 
 /** Si ya hay sesión, va directo a los datos. Si no, el ingreso: antes de eso no se pide ni se dibuja nada. */
@@ -287,6 +297,8 @@ async function retoma() {
 async function empieza() {
   usaTema();
   escucha();
+  $('#ingreso-publico').hidden = !SUBPESTANAS.length;
+  $('#publica').hidden = !publico.abre(location.hash); // lo público no espera a la sesión ni a la API
   const lugares = fetch(new URL('estaciones.json', import.meta.url)).then((r) => r.json()).then((x) => { estaciones = x.estaciones; }).catch(() => {});
   await Promise.all([lugares, retoma()]);
   if (!vista) dibuja(c.estado());
