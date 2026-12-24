@@ -113,6 +113,13 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("senamhi-idesep-avisos", "alertas", "Nivel y zonas por día de los avisos meteorológicos (GeoServer IDESEP)", "SENAMHI",
      "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos",
      "Nivel de cada aviso meteorológico y qué distritos cubre cada día", _TODO_ALERTA, PUBLICA),
+    # Los dos caminos de enso/senamhi_api.py a la misma tabla: la API pide clave y el servicio solo responde desde el Perú.
+    ("senamhi-api-avisos", "alertas", "API de interoperabilidad: avisos meteorológicos", "SENAMHI",
+     "https://interoperabilidad.senamhi.gob.pe/", "Nivel y vigencia de cada aviso meteorológico. Pide clave: sin ella no se "
+     "consulta y se usa la copia hecha desde el Perú", _TODO_ALERTA, PUBLICA),
+    ("senamhi-servicio-avisos", "alertas", "Servicio de avisos de la aplicación del SENAMHI (copia hecha desde el Perú)", "SENAMHI",
+     "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active", "Nivel y vigencia de cada aviso meteorológico, "
+     "cuando la API no se consulta y esa copia existe", _TODO_ALERTA, PUBLICA),
     ("cenepred-coen-fen-2027", "riesgo", "Escenario de riesgo ante El Niño 2026-2027, por manzana (Piura, Tumbes y Lambayeque)",
      "CENEPRED", "https://sigrid.cenepred.gob.pe/sigridv3/", "Manzanas en riesgo, con población y viviendas del censo 2017 "
      "(INEI)", ("memoria", "zona"), PUBLICA),
