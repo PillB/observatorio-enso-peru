@@ -408,6 +408,7 @@
     "internados",
     "criticos",
     "ausentes",
+    "viviendasAfectadas",
     "suprimido"
    ],
    "properties": {
@@ -475,6 +476,18 @@
      ]
     },
     "ausentes": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "viviendasAfectadas": {
+     "description": "colaboradores con la vivienda afectada: cuenta personas, no casas",
      "anyOf": [
       {
        "type": "integer",

@@ -79,7 +79,7 @@ página.
 | Dos personas a la vez | La segunda ve las dos versiones lado a lado y elige; hasta entonces no se guarda nada |
 | Se cae la red o vence la sesión | Lo escrito sigue en la página. Solo lo recupera la misma cuenta: con otra, se borra |
 | Otra pestaña entró con otra cuenta | No se guarda: cada envío dice qué cuenta muestra la página (`X-Tablero-Usuario`) y el servidor responde 409 si la sesión es de otra |
-| De 1 a 4 enfermos | El campo pasa a «menos de 5» y el número no sale del navegador |
+| De 1 a 4 en cualquier total | El campo pasa a «menos de 5» y el número no sale del navegador |
 | Catálogo de sedes | Se pega desde Excel o desde el CSV que la misma consola descarga. Las columnas se unen por nombre; antes de guardar se ve qué es nuevo, qué cambia y qué está mal. Una columna que no viene deja el valor como está; una que no se reconoce no se envía. Se guarda todo o nada, hasta 500 filas |
 
 Guías de una página: [canales](guias/canales.md), [mantenimiento](guias/mantenimiento.md), [personas](guias/personas.md),

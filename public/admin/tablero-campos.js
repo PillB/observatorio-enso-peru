@@ -84,6 +84,7 @@ export const TIPOS = {
       conteo('internados', 'Internados', 'De 1 a 4 se guarda «menos de 5».'),
       conteo('criticos', 'En estado crítico', 'De 1 a 4 se guarda «menos de 5».'),
       conteo('ausentes', 'Ausentes', 'Por cualquier motivo. De 1 a 4 se guarda «menos de 5».'),
+      conteo('viviendasAfectadas', 'Con la vivienda afectada', 'Cuántas personas del equipo, no cuántas casas. Sin nombres ni direcciones. De 1 a 4 se guarda «menos de 5».'),
       { id: 'suprimido', etiqueta: 'Hay grupos de menos de 5', tipo: 'booleano', automatico: true },
     ],
   },
@@ -225,8 +226,8 @@ export function fallasDeRegistro(r) {
 
 // --- Reglas de significado -----------------------------------------------------------------------------------------
 
-export const CONTEOS = ['enfermos', 'internados', 'criticos', 'ausentes'];
-/** Los que hablan de salud. La ausencia no: puede ser por la lluvia, y de un equipo pequeño hay que poder decirla. */
+export const CONTEOS = ['enfermos', 'internados', 'criticos', 'ausentes', 'viviendasAfectadas'];
+/** Los que hablan de salud. La ausencia y la vivienda no: pueden ser por la lluvia, y de un equipo pequeño hay que poder decirla. */
 const DE_SALUD = CONTEOS.slice(0, 3);
 /** Entre los sanos deben quedar por lo menos estas personas: si no, el total señala a cada una. Provisional. */
 const RESTO_MIN = 5;

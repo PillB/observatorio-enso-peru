@@ -147,15 +147,15 @@ describe('salud del personal', () => {
 
   it('un total que abarca a casi todos señala a cada uno: no se guarda, y la ausencia sí', async () => {
     const p = await entrar(env, 'personas');
-    const de = (enfermos, dotacion, x = {}) => guardar(env, p, 'salud_personal', salud({ dotacion, enfermos, internados: 0, criticos: 0, ausentes: 0, suprimido: false, ...x }));
+    const de = (enfermos, dotacion, x = {}) => guardar(env, p, 'salud_personal', salud({ dotacion, enfermos, internados: 0, criticos: 0, ausentes: 0, viviendasAfectadas: 0, suprimido: false, ...x }));
     for (const [n, d] of [[6, 6], [6, 7], [6, 10], [96, 100]]) {
       const r = await de(n, d);
       assert.deepEqual([r.status, (await r.json()).fallas.map((f) => f.campo)], [400, ['enfermos']], `${n} de ${d}`);
     }
     assert.equal(filas(env, 'SELECT COUNT(*) AS n FROM registros_salud')[0].n, 0);
     assert.equal((await de(6, 11)).status, 201, 'quedan 5 sanos');
-    assert.equal((await guardar(env, p, 'salud_personal', salud({ dotacion: 6, enfermos: null, internados: 0, criticos: 0, ausentes: 6, suprimido: false }), 1)).status, 201);
-    const vacio = { enfermos: null, internados: null, criticos: null, ausentes: null, suprimido: false };
+    assert.equal((await guardar(env, p, 'salud_personal', salud({ dotacion: 6, enfermos: null, internados: 0, criticos: 0, ausentes: 6, viviendasAfectadas: 6, suprimido: false }), 1)).status, 201);
+    const vacio = { enfermos: null, internados: null, criticos: null, ausentes: null, viviendasAfectadas: null, suprimido: false };
     for (const [dotacion, x, estado] of [[1, { ...vacio, internados: 0, suprimido: true }, 400], [4, { ...vacio, suprimido: true }, 400], [4, { ...vacio, enfermos: 0 }, 400], [4, vacio, 201]]) {
       const r = await guardar(env, p, 'salud_personal', salud({ dotacion, departamento: '14', ...x }));
       assert.equal(r.status, estado, `equipo de ${dotacion}: ${JSON.stringify(x)}`);
@@ -178,9 +178,9 @@ describe('salud del personal', () => {
   });
 
   it('el navegador convierte 1 a 4 en null; 0 y 5 quedan', () => {
-    const r = suprimir({ enfermos: 5, internados: 4, criticos: 1, ausentes: 0, suprimido: false });
-    assert.deepEqual(r, { enfermos: 5, internados: null, criticos: null, ausentes: 0, suprimido: true });
-    assert.equal(suprimir({ enfermos: 0, internados: 0, criticos: 0, ausentes: 0, suprimido: false }).suprimido, false);
+    const r = suprimir({ enfermos: 5, internados: 4, criticos: 1, ausentes: 0, viviendasAfectadas: 2, suprimido: false });
+    assert.deepEqual(r, { enfermos: 5, internados: null, criticos: null, ausentes: 0, viviendasAfectadas: null, suprimido: true });
+    assert.equal(suprimir({ enfermos: 0, internados: 0, criticos: 0, ausentes: 0, viviendasAfectadas: 0, suprimido: false }).suprimido, false);
   });
 
   it('no admite nota: una frase puede señalar a una persona', async () => {

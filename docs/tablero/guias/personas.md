@@ -9,7 +9,8 @@
 Entre a `/admin/tablero.html` con la cuenta de su área. Funciona en el teléfono y en la computadora.
 
 1. En **Salud del personal**, toque **Agregar** la primera vez, o **Editar** en el departamento.
-2. Escriba la dotación y los totales de hoy: enfermos, internados, en estado crítico y ausentes.
+2. Escriba la dotación y los totales de hoy: enfermos, internados, en estado crítico, ausentes y con la
+   vivienda afectada (cuántas personas, no cuántas casas).
 3. Toque **Guardar**.
 
 ## Para no equivocarse

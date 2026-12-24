@@ -49,8 +49,11 @@ INFRAESTRUCTURA = {
     "DEMO-02": ("severo", ["electrico", "agua_desague", "boveda"], "en_curso", 3),
     "DEMO-03": ("moderado", ["agua_desague", "techo"], "sin_iniciar", 6), "DEMO-04": ("leve", ["electrico"], "en_curso", 1),
 }
-# departamento: dotación, enfermos, internados, críticos, ausentes («menos de 5» es None)
-SALUD = {"20": (180, 14, None, 0, 26), "14": (95, 6, 0, 0, 8), "24": (40, 0, 0, 0, 5), "13": (110, 5, 0, 0, 7), "15": (900, 21, None, 0, 34), "04": (120, 0, 0, 0, 0)}
+# departamento: dotación, enfermos, internados, críticos, ausentes, con la vivienda afectada («menos de 5» es None)
+SALUD = {
+    "20": (180, 14, None, 0, 26, 19), "14": (95, 6, 0, 0, 8, 5), "24": (40, 0, 0, 0, 5, 7),
+    "13": (110, 5, 0, 0, 7, None), "15": (900, 21, None, 0, 34, 0), "04": (120, 0, 0, 0, 0, 0),
+}
 # departamento, función, turno: requeridos, disponibles, afectados, reserva, sistemas caídos
 EQUIPO = {
     ("20", "brigada", "dia"): (8, 5, 2, 1, []), ("20", "vigilancia", "noche"): (12, 11, 1, 2, ["alarmas"]),
@@ -114,7 +117,7 @@ def _de_sede(ahora: datetime, corte: datetime, continuidad: dict) -> dict[str, l
 
 
 def _de_departamento() -> dict[str, list[dict]]:
-    conteos = ("dotacion", "enfermos", "internados", "criticos", "ausentes")
+    conteos = ("dotacion", "enfermos", "internados", "criticos", "ausentes", "viviendasAfectadas")
     puestos = ("requerido", "disponible", "afectado", "reserva", "sistemasCaidos")
     return {
         "salud_personal": [{"departamento": d, **dict(zip(conteos, v, strict=True)), "suprimido": None in v} for d, v in SALUD.items()],
