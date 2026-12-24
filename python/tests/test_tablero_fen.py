@@ -331,7 +331,7 @@ def test_cada_punto_del_mapa_tiene_lugar_y_es_de_un_departamento_que_cuenta(iden
 @pytest.mark.parametrize(("dimension", "dice", "tabla", "columna", "escribe"), [
     ("impacto", "61 fallecidos (Indeci)", "impacto_lluvias", "fallecidos", "61"),
     ("impacto", "64 (Fiscalía)", "impacto_lluvias", "detalle", "La Fiscalía daba 64 fallecidos"),
-    ("salud", "431 fallecidos (Minsa) o hasta 743", "dengue_nacional", "fallecidos", "431"),
+    ("salud", "431 fallecidos (Minsa); Sinadef, 621 o hasta 743", "dengue_nacional", "fallecidos", "431"),
     ("alimentos", "8 536 en Piura", "danos_agricolas", "cifra", "8 536 ha perdidas"),
     ("alimentos", "1 000 en Piura y Tumbes", "danos_agricolas", "cifra", "1 000 perdidas"),
     ("alimentos", "Papa: 30 a 40 % menos a marzo", "caidas_previstas", "caida", "30 a 40 % menos"),
@@ -443,11 +443,23 @@ def test_las_alertas_de_un_departamento_son_las_que_dicen_sus_fuentes():
     assert "dengue" not in dep["Tacna"]["alertas"] + dep["Tacna"]["sinDato"]
 
 
+def test_un_corte_imprevisto_del_registro_de_sunass_cuenta_y_uno_programado_no():
+    """Registro a las 10:34: Callería (Ucayali), 17 971 conexiones, y Cusco, 100, imprevistos; Moquegua, 290, programado."""
+    _, dep = _peligro()
+    assert {n for n, d in dep.items() if "corte" in d["alertas"]} == {"Piura", "Tumbes", "Lima", "Arequipa", "Ucayali", "Cusco"}
+    assert [dep[n]["total"] for n in ("Ucayali", "Cusco", "Tumbes", "Lima", "Moquegua")] == [5, 8, 7, 9, 5]
+
+
+def test_lo_que_se_recogio_de_prensa_dice_que_es_parcial():
+    p, _ = _peligro()
+    assert {a["id"] for a in p["alertas"] if a["parcial"]} == {"corte", "fallecidos", "conflicto", "perdida"}
+
+
 def test_primero_va_quien_tiene_mas_alertas_y_en_empate_mas_de_produccion():
     p, dep = _peligro()
     orden = [(d["total"], d["produccion"]) for d in p["departamentos"]]
     assert len(dep) == 25 and orden == sorted(orden, reverse=True)
-    assert [d["nombre"] for d in p["departamentos"][:3]] == ["Piura", "Puno", "Lima"]
+    assert [d["nombre"] for d in p["departamentos"][:5]] == ["Piura", "Puno", "Lima", "Cusco", "Lambayeque"]
     assert all(d["total"] == len(set(d["alertas"])) and not set(d["alertas"]) & set(d["sinDato"]) for d in dep.values())
 
 

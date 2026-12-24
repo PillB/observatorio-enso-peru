@@ -10,7 +10,7 @@
   },
   {
    "dimension": "salud",
-   "texto": "Dengue: 431 fallecidos (Minsa) o hasta 743 (análisis de Sinadef)."
+   "texto": "Dengue: 431 fallecidos (Minsa); Sinadef, 621 o hasta 743."
   },
   {
    "dimension": "agua",
@@ -191,7 +191,8 @@
     "nombre": "lluvia en riesgo muy alto",
     "corto": "lluvia",
     "regla": "Al menos un distrito en riesgo muy alto por lluvias (CENEPRED e Indeci).",
-    "indicador": "lluvia-riesgo"
+    "indicador": "lluvia-riesgo",
+    "parcial": ""
    },
    {
     "id": "rio",
@@ -199,7 +200,8 @@
     "nombre": "río sobre su umbral",
     "corto": "río",
     "regla": "Al menos una estación pasa su umbral naranja o rojo (ANA).",
-    "indicador": "rios-umbral"
+    "indicador": "rios-umbral",
+    "parcial": ""
    },
    {
     "id": "quebrada",
@@ -207,7 +209,8 @@
     "nombre": "huaico o quebrada en una vía",
     "corto": "huaicos",
     "regla": "Al menos una vía nacional dañada por huaico o quebrada (MTC).",
-    "indicador": "quebradas-vias"
+    "indicador": "quebradas-vias",
+    "parcial": ""
    },
    {
     "id": "sequia",
@@ -215,7 +218,8 @@
     "nombre": "emergencia por sequía",
     "corto": "sequía",
     "regla": "Al menos un distrito en emergencia por déficit hídrico (DS 158-2026-PCM).",
-    "indicador": "agua-deficit"
+    "indicador": "agua-deficit",
+    "parcial": ""
    },
    {
     "id": "embalse",
@@ -223,15 +227,17 @@
     "nombre": "embalse bajo la mitad",
     "corto": "embalse bajo",
     "regla": "Su embalse más bajo está por debajo del 50 % (ANA).",
-    "indicador": "embalses-bajos"
+    "indicador": "embalses-bajos",
+    "parcial": ""
    },
    {
     "id": "corte",
     "tema": "Agua",
     "nombre": "corte de agua reportado",
     "corto": "corte de agua",
-    "regla": "Al menos una localidad con corte de agua reportado, además del registro de Sunass.",
-    "indicador": "agua-cortes-reportados"
+    "regla": "Al menos un corte imprevisto en curso en el registro de Sunass, o una localidad con corte reportado. Los programados no cuentan.",
+    "indicador": "agua-cortes-reportados",
+    "parcial": "los que no están en el registro de Sunass salen de prensa y empresas"
    },
    {
     "id": "via",
@@ -239,7 +245,8 @@
     "nombre": "vía interrumpida",
     "corto": "vía cortada",
     "regla": "Al menos un punto de una vía nacional con el paso interrumpido (MTC).",
-    "indicador": "vias-interrumpidas"
+    "indicador": "vias-interrumpidas",
+    "parcial": ""
    },
    {
     "id": "dengue",
@@ -247,7 +254,8 @@
     "nombre": "más dengue que el país",
     "corto": "dengue",
     "regla": "Más casos por habitante que el país (497 por 100 mil, hasta el 12 de diciembre; CDC).",
-    "indicador": "dengue-departamento"
+    "indicador": "dengue-departamento",
+    "parcial": ""
    },
    {
     "id": "fallecidos",
@@ -255,7 +263,8 @@
     "nombre": "fallecidos por lluvias",
     "corto": "fallecidos por lluvias",
     "regla": "Fallecidos en una de las tres emergencias que se recogieron.",
-    "indicador": "impacto-fallecidos"
+    "indicador": "impacto-fallecidos",
+    "parcial": "solo se recogieron tres emergencias"
    },
    {
     "id": "conflicto",
@@ -263,7 +272,8 @@
     "nombre": "conflicto o protesta por agua",
     "corto": "conflicto por agua",
     "regla": "Al menos un conflicto o protesta por el agua o El Niño (Defensoría y prensa).",
-    "indicador": "conflictos-agua"
+    "indicador": "conflictos-agua",
+    "parcial": "las protestas salen de prensa"
    },
    {
     "id": "cultivo",
@@ -271,7 +281,8 @@
     "nombre": "cultivo en riesgo alto",
     "corto": "cultivo en riesgo",
     "regla": "La alerta del MIDAGRI lo nombra para un cultivo en riesgo alto o muy alto.",
-    "indicador": "cultivos-riesgo"
+    "indicador": "cultivos-riesgo",
+    "parcial": ""
    },
    {
     "id": "siembra",
@@ -279,7 +290,8 @@
     "nombre": "siembra bajo lo normal",
     "corto": "siembra baja",
     "regla": "Sembró al menos 10 % menos que su promedio de cinco campañas (MIDAGRI).",
-    "indicador": "siembras-normal"
+    "indicador": "siembras-normal",
+    "parcial": ""
    },
    {
     "id": "perdida",
@@ -287,7 +299,8 @@
     "nombre": "cultivos dañados",
     "corto": "cultivos dañados",
     "regla": "Una autoridad o un gremio reportó hectáreas dañadas o perdidas.",
-    "indicador": "hectareas-perdidas"
+    "indicador": "hectareas-perdidas",
+    "parcial": "solo lo que se halló en prensa y comunicados"
    },
    {
     "id": "inflacion",
@@ -295,7 +308,8 @@
     "nombre": "más inflación que el país",
     "corto": "inflación",
     "regla": "Inflación en 12 meses mayor que la del país (5,86 %; INEI).",
-    "indicador": "inflacion"
+    "indicador": "inflacion",
+    "parcial": ""
    },
    {
     "id": "pobreza",
@@ -303,7 +317,8 @@
     "nombre": "más pobreza que el país",
     "corto": "pobreza",
     "regla": "Pobreza de 2025 mayor que la del país (25,7 %; INEI).",
-    "indicador": "pobreza"
+    "indicador": "pobreza",
+    "parcial": ""
    }
   ],
   "departamentos": [
@@ -367,6 +382,23 @@
     "sinDato": []
    },
    {
+    "ubigeo": "08",
+    "nombre": "Cusco",
+    "total": 8,
+    "produccion": 2,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "sequia",
+     "embalse",
+     "corte",
+     "cultivo",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
     "ubigeo": "14",
     "nombre": "Lambayeque",
     "total": 7,
@@ -397,22 +429,6 @@
      "siembra",
      "perdida",
      "pobreza"
-    ],
-    "sinDato": []
-   },
-   {
-    "ubigeo": "08",
-    "nombre": "Cusco",
-    "total": 7,
-    "produccion": 2,
-    "alertas": [
-     "lluvia",
-     "quebrada",
-     "sequia",
-     "embalse",
-     "cultivo",
-     "siembra",
-     "inflacion"
     ],
     "sinDato": []
    },
@@ -581,6 +597,20 @@
     "sinDato": []
    },
    {
+    "ubigeo": "25",
+    "nombre": "Ucayali",
+    "total": 5,
+    "produccion": 0,
+    "alertas": [
+     "rio",
+     "quebrada",
+     "sequia",
+     "corte",
+     "dengue"
+    ],
+    "sinDato": []
+   },
+   {
     "ubigeo": "10",
     "nombre": "Huánuco",
     "total": 4,
@@ -603,19 +633,6 @@
      "dengue",
      "conflicto",
      "pobreza"
-    ],
-    "sinDato": []
-   },
-   {
-    "ubigeo": "25",
-    "nombre": "Ucayali",
-    "total": 4,
-    "produccion": 0,
-    "alertas": [
-     "rio",
-     "quebrada",
-     "sequia",
-     "dengue"
     ],
     "sinDato": []
    },
@@ -1140,7 +1157,7 @@
       "24": 2,
       "25": 1
      },
-     "cuenta": "cortes en curso el 24 de diciembre a las 10:34, según su horario; los programados y los terminados no entran",
+     "cuenta": "cortes en curso el 24 de diciembre a las 10:34, según su horario; los que aún no empezaban y los terminados no entran",
      "motivoSinDato": "hay un corte reportado que el registro no muestra abierto; ver «Localidades con corte de agua reportado».",
      "puntos": [
       [
@@ -2017,7 +2034,7 @@
      "consultado": "2026-12-24",
      "maxDias": 2,
      "motivo": null,
-     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 116 en investigación. Un análisis de las actas de defunción (Sinadef) cuenta hasta 743 muertes asociadas al dengue; usa otro criterio y no se compara directamente.",
+     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 116 en investigación. La misma nota da dos cifras de Sinadef, las actas de defunción: 621 en el titular y hasta 743 en el texto, al sumar registros hallados por texto libre o por el código A979. Es otro criterio: no se compara directamente con la del Minsa.",
      "tabla": "tablas/dengue_nacional.csv",
      "anterior": null,
      "decide": null,
@@ -2093,7 +2110,7 @@
      "consultado": "2026-12-24",
      "maxDias": 2,
      "motivo": null,
-     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 116 en investigación. Un análisis de las actas de defunción (Sinadef) cuenta hasta 743 muertes asociadas al dengue; usa otro criterio y no se compara directamente.",
+     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 116 en investigación. La misma nota da dos cifras de Sinadef, las actas de defunción: 621 en el titular y hasta 743 en el texto, al sumar registros hallados por texto libre o por el código A979. Es otro criterio: no se compara directamente con la del Minsa.",
      "tabla": "tablas/dengue_nacional.csv",
      "anterior": null,
      "decide": null,

@@ -255,7 +255,7 @@ def test_cada_tema_cumple_la_vara_de_las_subpestanas(abre, tema):  # noqa: F811
 @pytest.mark.parametrize(("tema", "indicador", "tabla", "excluido"), [
     # Tacna tiene 6 vías restringidas y un corte programado: figura en las dos fuentes, pero no en esos conteos.
     ("vias", "vias-interrumpidas", "vias", "los de tránsito restringido no entran"),
-    ("agua", "agua-cortes", "cortes_sunass", "los programados y los terminados no entran"),
+    ("agua", "agua-cortes", "cortes_sunass", "los que aún no empezaban y los terminados no entran"),
 ])
 def test_un_departamento_en_gris_no_se_da_por_ausente_de_la_fuente(abre, tema, indicador, tabla, excluido):  # noqa: F811
     from playwright.sync_api import expect
@@ -313,7 +313,7 @@ def test_la_vista_abre_por_los_departamentos_con_mas_alertas_y_dice_cuales(abre)
     page, _, fallas = abre("#/publico/fen", ids=None)
     expect(page.locator(".fen-prio button")).to_have_text(["Piura 13", "Puno 10", "Lima 9"])
     expect(page.locator("#fen-v-lista li").first).to_have_text("Piura13")
-    expect(page.locator("#fen-v-lista li").nth(4)).to_have_text("Tumbes7")  # 3 alertas de producción; Pasco, con 7 en total, tiene 1
+    expect(page.locator("#fen-v-lista li").nth(5)).to_have_text("Tumbes7")  # 3 alertas de producción; Pasco, con 7 en total, tiene 1
     page.locator('.fen-prio [data-prio="21"]').press("Enter")
     expect(page.locator('.fen-prio [data-prio="21"]')).to_be_focused()
     expect(page.locator("#fen-v-de")).to_have_text("Puno")
@@ -321,6 +321,7 @@ def test_la_vista_abre_por_los_departamentos_con_mas_alertas_y_dice_cuales(abre)
     page.locator(".fen-prio a").click()
     filas = page.locator("section[aria-labelledby=fen-pri-h] tbody tr")
     expect(filas).to_have_count(25)
+    expect(page.locator("section[aria-labelledby=fen-pri-h]")).to_contain_text("no prueba que no pase")
     expect(filas.last).to_contain_text("Callao")
     expect(filas.last).to_contain_text("río sobre su umbral")  # lo que no se sabe se dice
     page.locator(".fen-reglas a").first.click()

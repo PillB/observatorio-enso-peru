@@ -56,6 +56,10 @@ Sin mapa, porque su fuente no los da por departamento: alza de los alimentos, pa
 - **Dengue por habitante**, no por casos: por casos ganaría siempre el departamento más poblado. Usa la población de 2020 de
   `data/historico/ref/distritos.csv` y el corte del 12 de diciembre, el último con los 25 departamentos.
 - **Lo que no se sabe no cuenta como alerta ni como calma**: queda en `sinDato`, a la vista. El Callao tiene cuatro.
+- **Fuentes parciales** (`parcial`): fallecidos, cultivos dañados, protestas y parte de los cortes de agua salen de prensa o de unas pocas
+  emergencias. Ahí, no aparecer no prueba que no pase; la página y el mapa lo dicen.
+- **Cortes de agua:** cuentan los imprevistos en curso del registro de Sunass y los reportados. Los programados no (Moquegua).
+- Un mismo hecho puede sumar varias veces: el huaico de San Gabán le da a Puno varias alertas.
 - Un departamento grande suma con más facilidad, porque basta un distrito o una vía para que la alerta cuente.
 
 ## Tablas
@@ -106,8 +110,8 @@ Sin mapa, porque su fuente no los da por departamento: alza de los alimentos, pa
   columna da 1541, no 1380.
 - **Servicio reducido.** `agua-reducido` cuenta solo las localidades con dato de los últimos 7 días (7 de 17). Un departamento que
   solo tiene datos más viejos queda en `null`.
-- **Fallecidos por dengue.** El Minsa da 431. Un análisis de las actas de defunción (Sinadef), citado por La República, halla hasta
-  743 con otro criterio: no se comparan directamente.
+- **Fallecidos por dengue.** El Minsa da 431. La República da dos cifras de Sinadef, las actas de defunción: 621 en
+  el titular y hasta 743 en el texto, con más criterios de búsqueda. No se comparan directamente con la del Minsa.
 - **Embalses.** Unos informan el porcentaje sobre su capacidad útil y otros sobre la total: no se comparan entre sí. El conteo
   de los que están bajo la mitad dice cuántos hay de cada clase. El dato de Poechos coincide con el del SENAMHI.
 - **Antecedentes de saqueos.** Es una base de prensa, no un censo.

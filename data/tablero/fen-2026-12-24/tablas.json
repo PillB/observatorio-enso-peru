@@ -108,7 +108,7 @@
    "consultado": "2026-12-24",
    "frecuencia": "diaria",
    "maxDias": 2,
-   "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 116 en investigación. Un análisis de las actas de defunción (Sinadef) cuenta hasta 743 muertes asociadas al dengue; usa otro criterio y no se compara directamente."
+   "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 116 en investigación. La misma nota da dos cifras de Sinadef, las actas de defunción: 621 en el titular y hasta 743 en el texto, al sumar registros hallados por texto libre o por el código A979. Es otro criterio: no se compara directamente con la del Minsa."
   },
   {
    "id": "dengue_departamento",

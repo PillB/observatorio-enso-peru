@@ -5,7 +5,7 @@
 import { html, raw, $ } from '../../../lib/dom.js';
 import * as F from '../../../lib/format.js';
 import { edad, estadoHoy, ext, sinDato, textoCifra } from './comun.js';
-import { CAPA, cuales, primerosEnPeligro } from './prioridad.js';
+import { CAPA, claveAlertas, cuales, primerosEnPeligro } from './prioridad.js';
 import { dibujo, leyenda, ordenados, textoValor, valoresDe } from './mapa.js';
 
 const COLUMNAS = [['lluvia', 'rios', 'quebradas', 'enfen'], ['agua', 'transporte', 'salud', 'impacto'], ['social', 'alimentos']];
@@ -119,7 +119,6 @@ function lista(capa, x) {
 
 /** La clave del mapa en una línea; el texto completo está en «Cómo leer este mapa». */
 export function clave(i) {
-  if (i.id === CAPA) return 'Más color: más alertas a la vez. No mide qué tan grave es cada una.';
   const color = i.sentido === 'baja' ? 'más baja la cifra' : 'más alta la cifra';
   const nulos = Object.values(valoresDe(i)).includes(null);
   return `Más color: ${color}. ${nulos ? 'Rayado: sin dato. ' : ''}Gris: sin registros, no es cero.${i.puntos?.length ? ' Puntos: centro del distrito o provincia.' : ''}${i.salvedad ? ` ${i.salvedad}` : ''}`;
@@ -136,7 +135,7 @@ function pintaMapa(root, x) {
   const capa = x.inds.find((i) => i.id === elegido.capa);
   $('#fen-v-dibujo', root).innerHTML = String(dibujo(capa, x.geo, elegido.dep));
   $('#fen-v-lista', root).innerHTML = String(html`<p class="fen-v-uni">${capa.cortoDepartamento || capa.corto || capa.titulo}</p>${lista(capa, x)}`);
-  $('#fen-v-clave', root).textContent = clave(capa);
+  $('#fen-v-clave', root).textContent = capa.id === CAPA ? claveAlertas(x.doc.peligro) : clave(capa);
   $('#fen-v-decide', root).innerHTML = String(paraDecidir(capa, x));
   $('#fen-v-ley', root).innerHTML = String(html`<p>${leyenda(capa, x.geo)}</p><p>Fuente: ${ext(capa.url, capa.fuente || 'varias, en la tabla')}. ${capa.nota}</p>`);
   $('#fen-v-capa', root).value = capa.id;

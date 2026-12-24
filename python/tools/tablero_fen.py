@@ -200,7 +200,7 @@ def resumen_cortes(registro: Filas, situacion: Filas) -> dict:
     conexiones = sum(int(f["conexiones"]) for f in filas if f["conexiones"] and f["cifra_dudosa"] == "no")
     return {"valor": len(filas), "unidad": "cortes en curso según su horario anunciado", "metodo": "cálculo propio",
             "conexiones": conexiones, "porDepartamento": dict(sorted({**cuenta, **faltan}.items())),
-            "cuenta": "cortes en curso el 24 de diciembre a las 10:34, según su horario; los programados y los terminados no entran",
+            "cuenta": "cortes en curso el 24 de diciembre a las 10:34, según su horario; los que aún no empezaban y los terminados no entran",
             "motivoSinDato": "hay un corte reportado que el registro no muestra abierto; ver «Localidades con corte de agua reportado»."}
 
 
@@ -640,7 +640,7 @@ def discrepancias() -> list[dict]:
     faltan = " y ".join(sorted(nombre[d] for d, n in agua.items() if n is None))
     return [
         {"dimension": "impacto", "texto": "San Gabán: 61 fallecidos (Indeci) o 64 (Fiscalía)."},
-        {"dimension": "salud", "texto": "Dengue: 431 fallecidos (Minsa) o hasta 743 (análisis de Sinadef)."},
+        {"dimension": "salud", "texto": "Dengue: 431 fallecidos (Minsa); Sinadef, 621 o hasta 743."},
         {"dimension": "agua", "texto": f"{faltan}: cortes que Sunass no muestra abiertos."},
         {"dimension": "alimentos", "texto": "Hectáreas perdidas: 8 536 en Piura (región); 1 000 en Piura y Tumbes (ministerio)."},
         {"dimension": "alimentos", "texto": "Papa: 30 a 40 % menos a marzo (gremio); 1,3 % en 2027 (MIDAGRI)."},
@@ -691,13 +691,19 @@ def _por_agua(ind: dict[str, dict]) -> dict[str, Optional[float]]:
     return {**faltan, **ind["protestas-agua"]["porDepartamento"], **ind["conflictos-agua"]["porDepartamento"]}
 
 
+def _cortes_imprevistos() -> dict[str, Optional[float]]:
+    """Cortes de agua para las alertas: los imprevistos en curso del registro y los reportados. Uno programado es aviso, no falla."""
+    registro = [f for f in tabla("cortes_sunass") if en_curso(f) and f["tipo"] == "imprevista"]
+    return por_departamento(registro + con_corte_reportado(tabla("situacion_agua")))
+
+
 def alertas_por_departamento(ind: dict[str, dict]) -> dict:
     """Junta lo que cada regla necesita y ordena los departamentos. Las reglas están en ``tablero_fen_peligro``."""
     nombres = {f["ubigeo"]: f["ambito"].replace(" Metropolitana", "") for f in tabla("regiones") if f["ambito"] != "Lima Provincias"}
     por = lambda ident: ind[ident]["porDepartamento"]  # noqa: E731
     dengue, dengue_pais = tasa_dengue()
     datos = {"lluvia": por("lluvia-riesgo"), "rio": ind["rios-umbral"]["rangoPorDepartamento"], "quebrada": por("quebradas-vias"),
-             "sequia": por("agua-deficit"), "embalse": por("embalses-bajos"), "corte": por("agua-cortes-reportados"),
+             "sequia": por("agua-deficit"), "embalse": por("embalses-bajos"), "corte": _cortes_imprevistos(),
              "via": por("vias-interrumpidas"), "dengue": dengue, "fallecidos": por("impacto-fallecidos"), "conflicto": _por_agua(ind),
              "cultivo": por_departamento(f for f in tabla("riesgo_cultivos") if f["nivel"] in ("alto", "muy alto")),
              "siembra": _siembra_pct(), "inflacion": por("inflacion"), "pobreza": por("pobreza"),

@@ -25,6 +25,7 @@ class Alerta(NamedTuple):
     cumple: Callable[[float], bool]
     vacio: Optional[bool] = None
     ausente: Optional[bool] = False
+    parcial: str = ""  # qué se recogió, si la fuente no cubre todo el país: ahí, no aparecer no prueba que no pase
 
 
 def alertas(pais: dict[str, float]) -> tuple[Alerta, ...]:
@@ -36,15 +37,19 @@ def alertas(pais: dict[str, float]) -> tuple[Alerta, ...]:
         Alerta("quebrada", "Lluvia y ríos", "huaico o quebrada en una vía", "huaicos", "Al menos una vía nacional dañada por huaico o quebrada (MTC).", "quebradas-vias", hay),
         Alerta("sequia", "Agua", "emergencia por sequía", "sequía", "Al menos un distrito en emergencia por déficit hídrico (DS 158-2026-PCM).", "agua-deficit", hay),
         Alerta("embalse", "Agua", "embalse bajo la mitad", "embalse bajo", "Su embalse más bajo está por debajo del 50 % (ANA).", "embalses-bajos", lambda p: p < 50),
-        Alerta("corte", "Agua", "corte de agua reportado", "corte de agua", "Al menos una localidad con corte de agua reportado, además del registro de Sunass.", "agua-cortes-reportados", hay),
+        Alerta("corte", "Agua", "corte de agua reportado", "corte de agua", "Al menos un corte imprevisto en curso en el registro de Sunass, o una localidad con corte reportado. Los programados no cuentan.",
+               "agua-cortes-reportados", hay, parcial="los que no están en el registro de Sunass salen de prensa y empresas"),
         Alerta("via", "Vías", "vía interrumpida", "vía cortada", "Al menos un punto de una vía nacional con el paso interrumpido (MTC).", "vias-interrumpidas", hay),
         Alerta("dengue", "Salud", "más dengue que el país", "dengue", f"Más casos por habitante que el país ({pais['dengue']:.0f} por 100 mil, hasta el 12 de diciembre; CDC).", "dengue-departamento",
                lambda t: t > pais["dengue"], vacio=False, ausente=None),
-        Alerta("fallecidos", "Personas", "fallecidos por lluvias", "fallecidos por lluvias", "Fallecidos en una de las tres emergencias que se recogieron.", "impacto-fallecidos", hay),
-        Alerta("conflicto", "Conflictos", "conflicto o protesta por agua", "conflicto por agua", "Al menos un conflicto o protesta por el agua o El Niño (Defensoría y prensa).", "conflictos-agua", hay),
+        Alerta("fallecidos", "Personas", "fallecidos por lluvias", "fallecidos por lluvias", "Fallecidos en una de las tres emergencias que se recogieron.", "impacto-fallecidos", hay,
+               parcial="solo se recogieron tres emergencias"),
+        Alerta("conflicto", "Conflictos", "conflicto o protesta por agua", "conflicto por agua", "Al menos un conflicto o protesta por el agua o El Niño (Defensoría y prensa).", "conflictos-agua", hay,
+               parcial="las protestas salen de prensa"),
         Alerta("cultivo", "Producción", "cultivo en riesgo alto", "cultivo en riesgo", "La alerta del MIDAGRI lo nombra para un cultivo en riesgo alto o muy alto.", "cultivos-riesgo", hay),
         Alerta("siembra", "Producción", "siembra bajo lo normal", "siembra baja", "Sembró al menos 10 % menos que su promedio de cinco campañas (MIDAGRI).", "siembras-normal", lambda p: p <= -10, ausente=None),
-        Alerta("perdida", "Producción", "cultivos dañados", "cultivos dañados", "Una autoridad o un gremio reportó hectáreas dañadas o perdidas.", "hectareas-perdidas", hay),
+        Alerta("perdida", "Producción", "cultivos dañados", "cultivos dañados", "Una autoridad o un gremio reportó hectáreas dañadas o perdidas.", "hectareas-perdidas", hay,
+               parcial="solo lo que se halló en prensa y comunicados"),
         Alerta("inflacion", "Hogares", "más inflación que el país", "inflación", f"Inflación en 12 meses mayor que la del país ({pais['inflacion']:.2f} %; INEI).".replace(".", ",", 1), "inflacion",
                lambda p: p > pais["inflacion"], ausente=None),
         Alerta("pobreza", "Hogares", "más pobreza que el país", "pobreza", f"Pobreza de 2025 mayor que la del país ({pais['pobreza']:.1f} %; INEI).".replace(".", ",", 1), "pobreza",
@@ -71,5 +76,5 @@ def peligro(nombres: dict[str, str], datos: dict[str, Mapa], pais: dict[str, flo
     """Las reglas y los departamentos, del que tiene más alertas al que tiene menos."""
     reglas = alertas(pais)
     filas = [_fila(dep, nombre, reglas, datos) for dep, nombre in nombres.items()]
-    return {"alertas": [{"id": a.id, "tema": a.tema, "nombre": a.nombre, "corto": a.corto, "regla": a.regla, "indicador": a.indicador} for a in reglas],
+    return {"alertas": [{"id": a.id, "tema": a.tema, "nombre": a.nombre, "corto": a.corto, "regla": a.regla, "indicador": a.indicador, "parcial": a.parcial} for a in reglas],
             "departamentos": sorted(filas, key=lambda f: (-f["total"], -f["produccion"], f["nombre"]))}
