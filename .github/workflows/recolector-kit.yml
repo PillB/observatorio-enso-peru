@@ -176,7 +176,9 @@ jobs:
           ditto -x -k dist/recolector-peru.zip kit
           dest="$HOME/Library/Application Support/ObservatorioENSO/recolector"
           ./kit/recolector-peru/INSTALAR-Mac.command --no-interactivo --sin-verificar --token "$FAKE_TOKEN"
-          launchctl print "gui/$(id -u)/io.github.pillb.observatorio-enso.recolector" | head -20
+          # A un archivo y no a «| head»: la tubería taparía que la tarea no quedó cargada.
+          launchctl print "gui/$(id -u)/io.github.pillb.observatorio-enso.recolector" > "$RUNNER_TEMP/tarea.txt"
+          head -20 "$RUNNER_TEMP/tarea.txt"
           test "$(stat -f %Lp "$dest/.env")" = 600
           # Reinstalar encima (como ACTUALIZAR): reemplaza el código y conserva el token.
           ./kit/recolector-peru/INSTALAR-Mac.command --no-interactivo --sin-verificar
@@ -237,6 +239,9 @@ jobs:
           sparse-checkout: python/tools/kit_gate.py
       - name: Every test passed, or never got a runner
         id: gate
+        # Sin «shell: bash», Actions usa «bash -e» sin pipefail: el «| tee» taparía el fallo de kit_gate.py y se
+        # publicaría un kit con pruebas falladas.
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

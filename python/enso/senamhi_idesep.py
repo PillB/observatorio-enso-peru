@@ -43,6 +43,8 @@ LIMA = timezone(timedelta(hours=-5))
 
 _COEN_NUM_RE = re.compile(r"^Aviso meteorol[óo]gico N° (\d+) del SENAMHI", re.I)
 
+#: El cuerpo de la respuesta; ``None`` si el servidor no respondió. Si respondió algo que no sirve (un 404, un error en
+#: XML), el cuerpo o ``b""``: ese mapa no se lee, pero el servidor sigue en pie y los demás avisos se piden.
 Get = Callable[[str], Optional[bytes]]
 
 
@@ -111,11 +113,14 @@ def read_maps(get: Get, num: int, year: int) -> tuple[list[dict], str]:
     """Los mapas del aviso (``k``, ``from``, ``until``, ``ranks``, ``unread``) y, si no se pudo leer, por qué."""
     maps = []
     for k in range(1, MAX_MAPS + 1):
-        feats = _features(get(map_url(num, year, k, geometry=False)))
+        body = get(map_url(num, year, k, geometry=False))
+        feats = _features(body)
         if feats is None:
-            # Un mapa que no respondió no es el fin del aviso: con los días leídos hasta ahí se perdería un nivel más
+            # Un mapa que no se leyó no es el fin del aviso: con los días leídos hasta ahí se perdería un nivel más
             # alto de los días siguientes sin aviso. Se descarta todo y se dice por qué (``idesep-unread``).
-            return [], f"el GeoServer del SENAMHI no respondió el mapa {k} del aviso {num}-{year} con datos legibles"
+            which = f"el mapa {k} del aviso {num}-{year}"
+            return [], (f"el GeoServer del SENAMHI no respondió al pedirle {which}" if body is None else
+                        f"el GeoServer del SENAMHI respondió {which} con datos que no se pueden leer")
         if not feats:
             break
         maps.append(_map_meta(k, feats))
@@ -282,9 +287,14 @@ class Reader:
         if (num, year) not in self.maps:
             if self.down:
                 return [], "omitido: el GeoServer del SENAMHI no respondió antes en esta corrida"
-            self.maps[(num, year)] = got = read_maps(self.get, num, year)
-            self.down = "no respondió" in got[1]
+            self.maps[(num, year)] = read_maps(self._ask, num, year)
         return self.maps[(num, year)]
+
+    def _ask(self, url: str) -> Optional[bytes]:
+        """``get``, y anota si el servidor dejó de responder. Una respuesta ilegible no cuenta: es de ese mapa."""
+        body = self.get(url)
+        self.down = body is None
+        return body
 
     def zones_for(self, num: int, year: int, k: int) -> Optional[dict[str, int]]:
         if (num, year, k) not in self.zones:
