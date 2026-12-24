@@ -1,8 +1,9 @@
 # Revisión automática con Claude de los PR de los colaboradores de la lista de abajo (docs/revision-ia.md).
 #
 # Corre con pull_request_target para que funcione igual con un PR desde una rama o desde un fork y para que el flujo y
-# el secreto salgan siempre de `main`: quien abre el PR no puede cambiarlos. La regla que lo hace seguro es una sola:
-# NADA del PR se ejecuta ni se descarga como archivo. Solo se lee su diff, como texto.
+# el secreto salgan siempre de `main`: quien abre el PR no puede cambiarlos desde su rama ni desde su fork. (Quien pueda
+# escribir en `main` sí: ver «Lo que queda» en el documento.) La regla que lo hace seguro es una sola: NADA del PR se
+# ejecuta ni se descarga como archivo. Solo se lee su diff, como texto.
 #
 #   * «revisar» tiene el secreto de Claude y un token de GitHub que solo lee. Claude no tiene consola ni red.
 #   * «publicar» puede comentar en el PR, pero no tiene el secreto ni corre un modelo.
@@ -26,9 +27,10 @@ on:
 
 permissions: {}
 
-# Un push nuevo cancela la revisión del anterior: se gasta una sola por tanda de commits.
+# Un push nuevo cancela la revisión en curso del mismo PR. Las corridas a mano van en otro grupo: una prueba que no
+# comenta no debe cancelar la revisión que sí iba a comentar.
 concurrency:
-  group: revision-ia-${{ github.event.pull_request.number || inputs.pr }}
+  group: revision-ia-${{ github.event_name }}-${{ github.event.pull_request.number || inputs.pr }}
   cancel-in-progress: true
 
 jobs:
@@ -48,14 +50,17 @@ jobs:
     env:
       PR: ${{ github.event.pull_request.number || inputs.pr }}
     outputs:
+      base: ${{ steps.preparar.outputs.base }}
       cabeza: ${{ steps.preparar.outputs.cabeza }}
       omitidos: ${{ steps.preparar.outputs.omitidos }}
       resultado: ${{ steps.interpretar.outputs.resultado }}
     steps:
-      # Sin `ref`: la rama principal, nunca la del PR. Con la historia completa para calcular el diff.
+      # Sin `ref`: la rama principal, nunca la del PR. Con la historia completa para calcular el diff, pero sin el
+      # contenido de las versiones viejas: completa pesa 1 GB.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
@@ -108,6 +113,7 @@ jobs:
         env:
           PR: ${{ github.event.pull_request.number || inputs.pr }}
           PUBLICAR: ${{ github.event_name == 'pull_request_target' || inputs.publicar }}
+          BASE: ${{ needs.revisar.outputs.base }}
           CABEZA: ${{ needs.revisar.outputs.cabeza }}
           OMITIDOS: ${{ needs.revisar.outputs.omitidos }}
           RESULTADO: ${{ needs.revisar.outputs.resultado }}

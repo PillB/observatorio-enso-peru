@@ -10,9 +10,9 @@ import { after, describe, it } from 'node:test';
 
 const require = createRequire(import.meta.url);
 const DIR = '../../../scripts/revision-ia/';
-const { run: preparar, numerar, previos, MAX_LINEAS } = require(`${DIR}preparar.cjs`);
+const { run: preparar, numerar, previos, MAX_LINEAS, MAX_LARGO, MAX_OMITIDOS } = require(`${DIR}preparar.cjs`);
 const { run: correrInterpretar, interpretar, MAX_HALLAZGOS } = require(`${DIR}interpretar.cjs`);
-const { run: publicar, lineasComentables, limpiar } = require(`${DIR}publicar.cjs`);
+const { run: publicar, lineasComentables, limpiar, MAX_COMENTARIO } = require(`${DIR}publicar.cjs`);
 
 const temporales = [];
 after(() => temporales.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
@@ -44,7 +44,7 @@ function core() {
 }
 
 // Un PR de verdad: `origin` es el mismo repositorio, con la punta del PR en refs/pull/5/head como la deja GitHub.
-async function prepararPR(cambiar) {
+async function prepararPR(cambiar, generales = []) {
   const r = repo();
   r.escribir('a.py', lineas(60));
   r.escribir('viejo.txt', lineas(30));
@@ -55,8 +55,8 @@ async function prepararPR(cambiar) {
   r.git('checkout', '-q', base);
   r.git('remote', 'add', 'origin', r.dir);
   const github = {
-    rest: { pulls: { get: async () => ({ data: { title: 't', body: null, user: { login: 'x' }, base: { sha: base } } }), listReviewComments: 1 } },
-    paginate: async () => [],
+    rest: { pulls: { get: async () => ({ data: { title: 't', body: null, user: { login: 'x' }, base: { sha: base, ref: 'main' } } }), listReviewComments: 'hilos' }, issues: { listComments: 'generales' } },
+    paginate: async (que) => (que === 'generales' ? generales : []),
   };
   const c = core();
   process.env.PR = '5';
@@ -100,6 +100,56 @@ describe('preparar', () => {
     assert.match(p.leer(datos.diff), /^ {4}2 \+Piura,900$/m);
   });
 
+  it('cuenta en una fila las copias de fuentes y nombra uno por uno los demás', async () => {
+    const p = await prepararPR((r) => {
+      for (let i = 0; i < MAX_OMITIDOS + 5; i++) r.escribir(`python/tests/fixtures/${i}.txt`, 'copia');
+      r.escribir('zz.py', Buffer.from('x = 1\0'));
+    });
+    assert.deepEqual(JSON.parse(p.salidas.omitidos), [
+      { archivo: 'zz.py', motivo: 'binario' },
+      { archivo: 'python/tests/fixtures/0.txt', motivo: `copia capturada de una fuente (y ${MAX_OMITIDOS + 4} más)` },
+    ]);
+    const q = await prepararPR((r) => { for (let i = 0; i < MAX_OMITIDOS + 5; i++) r.escribir(`${i}.bin`, Buffer.from([0, i])); });
+    const filas = JSON.parse(q.salidas.omitidos);
+    assert.equal(filas.length, MAX_OMITIDOS + 1);
+    assert.equal(filas.at(-1).archivo, '5 archivos más');
+  });
+
+  it('un archivo que no se pudo leer nunca pasa por revisado', async () => {
+    const p = await prepararPR((r) => {
+      r.escribir('una-linea.json', 'x'.repeat(MAX_LARGO + 1));
+      r.escribir('disfraz.py', 'x = 1  #\rBinary files a and b differ\nmalo()\n');
+      fs.writeFileSync(Buffer.concat([Buffer.from(`${r.dir}/carga_`), Buffer.from([0xff]), Buffer.from('.py')]), 'malo()\n');
+    });
+    const motivos = Object.fromEntries(JSON.parse(p.salidas.omitidos).map((o) => [o.archivo, o.motivo]));
+    assert.match(motivos['una-linea.json'], /líneas de más de/);
+    assert.match(motivos['carga_\ufffd.py'], /git no devolvió su diff/);
+    assert.equal(motivos['disfraz.py'], undefined);
+    assert.match(p.leer(p.indice.archivos.find((a) => a.archivo === 'disfraz.py').diff), /malo\(\)/);
+    assert.ok(p.leer(p.indice.archivos.find((a) => a.archivo === 'una-linea.json').diff).split('\n').every((l) => l.length <= MAX_LARGO));
+  });
+
+  it('mover código a una carpeta omitida no esconde que se borró', async () => {
+    const p = await prepararPR((r) => { fs.mkdirSync(path.join(r.dir, 'python/tests/fixtures'), { recursive: true }); r.git('mv', 'a.py', 'python/tests/fixtures/a.py'); });
+    const [archivo] = p.indice.archivos;
+    assert.equal(archivo.antes, 'a.py');
+    assert.match(p.leer(archivo.diff), /rename from a\.py/);
+    assert.equal(p.salidas.omitidos, '[]');
+  });
+
+  it('revisa los modelos de arquitectura, que se editan a mano, y no el mapa histórico, que se genera', async () => {
+    const p = await prepararPR((r) => { r.escribir('docs/arquitectura.json', '{}\n'); r.escribir('public/assets/historico/finos.json', '{}\n'); });
+    assert.deepEqual(JSON.parse(p.salidas.omitidos).map((o) => o.archivo), ['public/assets/historico/finos.json']);
+  });
+
+  it('entrega el comentario fijo anterior: sus hallazgos no tienen hilo y el nuevo lo reemplaza', async () => {
+    const marca = '<!-- revision-ia -->\n';
+    const generales = [{ user: { type: 'User' }, body: `${marca}falso` }, { user: { type: 'Bot' }, body: `${marca}falta y` }];
+    const p = await prepararPR((r) => r.escribir('b.py', 'x\n'), generales);
+    assert.deepEqual(JSON.parse(p.leer('.revision/previos.json')), { hilos: [], comentario_fijo: `${marca}falta y` });
+    assert.equal(p.salidas.base, 'main');
+  });
+
   it('recorta un diff enorme en el límite exacto y lo avisa', async () => {
     // Un archivo nuevo trae 6 líneas de cabecera: diff, new file, index, ---, +++ y @@.
     const p = await prepararPR((r) => { r.escribir('justo.txt', lineas(MAX_LINEAS - 6)); r.escribir('pasado.txt', lineas(MAX_LINEAS - 5)); });
@@ -119,10 +169,10 @@ describe('preparar', () => {
   });
 
   it('entrega los hilos anteriores con sus respuestas', () => {
-    const c = (id, login, body, de) => ({ id, path: 'a.py', line: id, body, user: { login }, in_reply_to_id: de });
+    const c = (id, login, body, de) => ({ id, path: 'a.py', line: id, body, user: { login }, in_reply_to_id: de, author_association: login === 'ana' ? 'NONE' : 'OWNER' });
     assert.deepEqual(previos([c(1, 'bot', '<!-- revision-ia -->\nfalta x'), c(2, 'ana', 'es a propósito', 1), c(3, 'luis', 'otro')]), [
-      { archivo: 'a.py', linea: 1, autor: 'bot', comentario: 'falta x', respuestas: [{ autor: 'ana', texto: 'es a propósito' }] },
-      { archivo: 'a.py', linea: 3, autor: 'luis', comentario: 'otro', respuestas: [] },
+      { archivo: 'a.py', linea: 1, autor: 'bot', permiso: 'OWNER', comentario: 'falta x', respuestas: [{ autor: 'ana', permiso: 'NONE', texto: 'es a propósito' }] },
+      { archivo: 'a.py', linea: 3, autor: 'luis', permiso: 'OWNER', comentario: 'otro', respuestas: [] },
     ]);
   });
 
@@ -155,6 +205,7 @@ describe('interpretar', () => {
     const c = core();
     correrInterpretar({ core: c, env: { HAY_TOKEN: 'false', SALIDA: '/no/existe', ERRORES: '/no/existe', CODIGO: '0' } });
     assert.match(JSON.parse(c.salidas.resultado).motivo, /Falta el secreto CLAUDE_CODE_OAUTH_TOKEN/);
+    assert.equal(c.fallos.length, 1, 'en rojo: «Re-run failed jobs» tiene que volver a revisar');
   });
 
   it('ordena por gravedad, recorta y cuenta lo recortado', () => {
@@ -174,18 +225,19 @@ describe('interpretar', () => {
 // GitHub de mentira. `patch` como lo da GET /pulls/{n}/files: líneas 1 a 4 de la versión nueva; la 3 es agregada.
 const ARCHIVOS = [{ filename: 'a.py', patch: '@@ -1,4 +1,4 @@\n uno\n dos\n-tres\n+TRES\n cuatro' }, { filename: 'foto.bin' }];
 
-function fake({ comentarios = [], rechazar = null } = {}) {
+function fake({ comentarios = [], hilos = [], rechazar = null } = {}) {
   const llamadas = [];
   const anotar = (nombre) => async (p) => { llamadas.push([nombre, p]); };
   const github = {
     rest: {
       pulls: {
         listFiles: 'archivos',
+        listReviewComments: 'hilos',
         createReview: async (p) => { if (rechazar) throw Object.assign(new Error('Line could not be resolved'), { status: rechazar }); llamadas.push(['revision', p]); },
       },
       issues: { listComments: 'comentarios', createComment: anotar('crear'), updateComment: anotar('actualizar') },
     },
-    paginate: async (que) => (que === 'archivos' ? ARCHIVOS : comentarios),
+    paginate: async (que) => ({ archivos: ARCHIVOS, comentarios, hilos })[que],
   };
   return { github, llamadas };
 }
@@ -234,11 +286,33 @@ describe('publicar', () => {
     assert.equal(r.de('crear').length, 0);
   });
 
-  it('si GitHub rechaza las líneas (422), los hallazgos quedan en el comentario fijo; otro error se propaga', async () => {
-    const r = await publicarCon(ok([h({ titulo: 'no se pierde' })]), { rechazar: 422 });
-    assert.match(r.de('crear')[0].body, /no se pierde/);
-    assert.equal(r.core.avisos.length, 1);
-    await assert.rejects(publicarCon(ok([h()]), { rechazar: 500 }));
+  it('si GitHub rechaza las líneas, los hallazgos quedan en el comentario fijo; en rojo si no fue un 422', async () => {
+    for (const [rechazar, avisos, fallos] of [[422, 1, 0], [502, 0, 1]]) {
+      const r = await publicarCon(ok([h({ titulo: 'no se pierde' })]), { rechazar });
+      assert.match(r.de('crear')[0].body, /no se pierde/);
+      assert.deepEqual([r.core.avisos.length, r.core.fallos.length], [avisos, fallos]);
+    }
+  });
+
+  it('«sin hallazgos nuevos» no tapa los que siguen abiertos en su hilo', async () => {
+    const propio = { user: { type: 'Bot' }, body: '<!-- revision-ia -->\n**🔴 Crítico: x**' };
+    const hilos = [propio, propio, { ...propio, in_reply_to_id: 1 }, { user: { type: 'Bot' }, body: 'otro bot' }];
+    const r = await publicarCon(ok([]), { hilos });
+    assert.match(r.de('crear')[0].body, /Sin hallazgos nuevos.*\n\nAdemás, revisiones anteriores dejaron 2 comentarios/);
+  });
+
+  it('dice qué commit revisó y contra qué rama, si lo sabe', async () => {
+    const r = await publicarCon(ok([]), { env: { BASE: 'otra' } });
+    assert.match(r.de('crear')[0].body, /del commit abcdef1 contra `otra` · /);
+    const s = await publicarCon(null, { env: { CABEZA: '' } });
+    assert.match(s.de('crear')[0].body, /con Claude · \[corrida\]/);
+  });
+
+  it('un comentario que no cabe se corta y lo dice', async () => {
+    const r = await publicarCon(ok(Array.from({ length: 10 }, () => h({ linea: 99, explicacion: '<a'.repeat(4000) }))));
+    const { body } = r.de('crear')[0];
+    assert.ok(body.length > MAX_COMENTARIO && body.length < 65536, String(body.length));
+    assert.match(body, /no cabía entero[\s\S]*No aprueba ni bloquea el PR\._$/);
   });
 
   it('una revisión que falló se ve en el PR y deja la corrida en rojo', async () => {
@@ -251,7 +325,7 @@ describe('publicar', () => {
   });
 
   it('dice qué archivos no se revisaron, los que saltó el programa y los que dijo el modelo', async () => {
-    const r = await publicarCon(ok([], { sin_revisar: [{ archivo: 'b.py', motivo: 'muy largo' }] }),
+    const r = await publicarCon(ok([], { sin_revisar: [{ archivo: 'foto.bin', motivo: 'repetido' }, { archivo: 'b.py', motivo: 'muy largo' }] }),
       { env: { OMITIDOS: '[{"archivo":"foto.bin","motivo":"binario"}]' } });
     assert.match(r.de('crear')[0].body, /por completo \(2\)[\s\S]*`foto\.bin`: binario\n- `b\.py`: muy largo/);
   });
@@ -262,10 +336,26 @@ describe('publicar', () => {
     assert.match(r.core.texto, /solo en el resumen/);
   });
 
-  it('el texto del modelo no avisa a nadie ni trae imágenes, HTML o sugerencias de un clic', () => {
-    assert.equal(limpiar('hola @PillB ![x](https://e.pe/i.png) <img src=x> <!-- y -->'),
-      'hola @\u200bPillB [x](https://e.pe/i.png) &lt;img src=x> &lt;!-- y -->');
-    assert.equal(limpiar('usa `<b>` y `@media`, si a <3'), 'usa `<b>` y `@media`, si a <3');
-    assert.equal(limpiar('```suggestion\nrm\n```'), '```\nrm\n```');
+  it('el texto del modelo no avisa a nadie ni trae imágenes, HTML, tablas o sugerencias de un clic', () => {
+    assert.equal(limpiar('hola @PillB ![x](https://e.pe/i.png) <img src=x> <!-- y --> <?z &#64;PillB'),
+      'hola @\u200bPillB !\u200b[x](https://e.pe/i.png) &lt;img src=x> &lt;!-- y --> &lt;?z &amp;#64;PillB');
+    assert.equal(limpiar('usa `<b>`, («`a | b`») y `@media`, si a <3; ver <https://e.pe>'), 'usa `<b>`, («`a | b`») y `@media`, si a <3; ver https://e.pe');
+  });
+
+  // Textos que GitHub muestra como texto normal aunque parecen código. Los encontraron Codex y una prueba al azar contra
+  // cmark-gfm, el intérprete de Markdown de GitHub: con la regla anterior, la mención y la imagen quedaban activas.
+  it('nada que GitHub no lea como código queda sin limpiar', () => {
+    const trampas = ['a \\`@x\\` b', 'a ``@x` b', 'a `@x`` b', 'a ``` b\n\n@x ``` c', '> ```\n> y\n@x\n```', 'ver https://e.pe/` @x ` fin',
+      'ver www.e.pe/` @x ` fin', '~~~\n```\n~~~\n\n@x\n```', '`a\r@x`', '```suggestion\n@x\n```', '```suggestionsuggestion\n@x\n```'];
+    for (const t of trampas) {
+      const l = limpiar(t);
+      assert.ok(l.includes('@\u200bx') && !/[`]|~~~/.test(l), JSON.stringify([t, l]));
+    }
+    assert.equal(limpiar('`a | @x`\n--|--'), '`a | @x`\n--&#124;--');
+  });
+
+  it('el nombre de un archivo no puede romper el comentario', async () => {
+    const r = await publicarCon(ok([], { sin_revisar: [{ archivo: 'a\r\r@x `<h1>', motivo: 'm' }] }));
+    assert.match(r.de('crear')[0].body, /^- `a@x <h1>`: m$/m);
   });
 });

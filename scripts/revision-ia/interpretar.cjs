@@ -3,6 +3,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { acotar, MAX_OMITIDOS } = require('./preparar.cjs');
 
 const MAX_HALLAZGOS = 10;
 const GRAVEDADES = ['critica', 'importante', 'menor'];
@@ -45,7 +46,7 @@ function interpretar(crudo, codigo, errores = '') {
     resumen: texto(resumen, 1200),
     hallazgos: todos.slice(0, MAX_HALLAZGOS),
     descartados: Math.max(0, todos.length - MAX_HALLAZGOS),
-    sin_revisar: sinRevisar.slice(0, 50).map((s) => ({ archivo: texto(s?.archivo, 300), motivo: texto(s?.motivo, 200) })),
+    sin_revisar: acotar(sinRevisar.map((s) => ({ archivo: texto(s?.archivo, 200), motivo: texto(s?.motivo, 200) })), MAX_OMITIDOS),
   };
 }
 
@@ -55,7 +56,9 @@ function run({ core, env = process.env }) {
     ? interpretar(leer(env.SALIDA), env.CODIGO, leer(env.ERRORES))
     : error('Falta el secreto CLAUDE_CODE_OAUTH_TOKEN en el entorno «revision-ia» (docs/revision-ia.md).');
   core.setOutput('resultado', JSON.stringify(r));
-  core.info(r.estado === 'ok' ? `${r.hallazgos.length} hallazgos` : `Sin revisión: ${r.motivo}`);
+  // En rojo, para que «Re-run failed jobs» vuelva a preguntarle a Claude y no publique otra vez el mismo error.
+  if (r.estado === 'ok') core.info(`${r.hallazgos.length} hallazgos`);
+  else core.setFailed(`Sin revisión: ${r.motivo}`);
 }
 
 module.exports = { run, interpretar, MAX_HALLAZGOS };

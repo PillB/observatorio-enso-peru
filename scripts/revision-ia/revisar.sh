@@ -13,6 +13,6 @@ modelo=()
 DISABLE_AUTOUPDATER=1 timeout "${LIMITE:-20m}" "$claude" -p "$(cat "$aqui/instrucciones.md")" \
   --tools Read,Grep,Glob --disallowedTools 'mcp__*' --strict-mcp-config --permission-mode dontAsk \
   --setting-sources '' --disable-slash-commands --no-session-persistence \
-  --effort "${ESFUERZO:-high}" --max-turns 150 ${modelo[@]+"${modelo[@]}"} \
+  --effort "${ESFUERZO:-high}" --max-turns 150 --max-budget-usd 10 ${modelo[@]+"${modelo[@]}"} \
   --output-format json --json-schema "$(cat "$aqui/esquema.json")" \
   < /dev/null > "$1" 2> "$2"
