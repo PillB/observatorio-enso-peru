@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
@@ -24,6 +25,8 @@ UTC = timezone.utc
 LIMA = timezone(timedelta(hours=-5))
 #: Peso máximo de una respuesta: una capa que de pronto pesa más es otra cosa (con geometría, sin filtro).
 MAX_BYTES = 40_000_000
+#: Plazos de un POST: el del envío entero, si el cliente no trae uno, y el de cada espera sin que llegue nada.
+ENVIO_S, ESPERA_LECTURA_S = 60, 30
 
 
 class FuenteCaida(RuntimeError):
@@ -338,6 +341,23 @@ _EN_CLARO = (("Timeout", "no respondió a tiempo"), ("ConnectError", "no se pudo
 
 def en_claro(tecnico: str) -> str:
     return next((claro for marca, claro in _EN_CLARO if marca in tecnico), f"no respondió ({tecnico})")
+
+
+def enviar(fetcher, url: str, *, segundos: Optional[float] = None, **pedido) -> httpx.Response:
+    """Un POST con los plazos del cliente del observatorio, que solo los aplica a sus GET: el de cada pedido, el de la corrida
+    y, si se da, ``segundos``. Sin esto, un servidor que manda un byte por segundo retiene la corrida hasta que CI la mata."""
+    ahora = time.monotonic()
+    plazos = [fetcher.deadline, *(ahora + s for s in (fetcher.max_seconds, segundos) if s is not None)]
+    fin = min((p for p in plazos if p is not None), default=ahora + ENVIO_S)
+    if fin <= ahora:
+        raise FuenteCaida("se agotó el tiempo de la corrida antes de pedirle")
+    trozos = []
+    with fetcher.client.stream("POST", url, timeout=min(fin - ahora, ESPERA_LECTURA_S), **pedido) as r:
+        for trozo in r.iter_bytes():
+            trozos.append(trozo)
+            if time.monotonic() > fin:
+                raise httpx.ReadTimeout("la respuesta no terminó de llegar a tiempo", request=r.request)
+        return httpx.Response(r.status_code, content=b"".join(trozos), request=r.request)
 
 
 def pedir_en_vivo(fetcher, dialogos: Optional[dict] = None) -> Callable[[str, str], bytes]:

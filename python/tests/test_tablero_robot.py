@@ -150,7 +150,7 @@ def test_vigilancia_con_node():
         if os.environ.get("CI"):
             pytest.fail("la prueba de la vigilancia necesita Node")
         pytest.skip("requiere Node")
-    r = subprocess.run([node, "--test", "--test-reporter=tap", str(Path(__file__).parent / "js/tablero_vigila.test.mjs")],
+    r = subprocess.run([node, "--test", "--test-reporter=tap", str(Path(__file__).parent / "js/tablero-vigila.test.mjs")],
                        capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stdout[-4000:]
     assert "# fail 0" in r.stdout

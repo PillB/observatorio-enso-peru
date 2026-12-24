@@ -130,6 +130,12 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("sunass-cortes", "alertas", "Registro de interrupciones del servicio de agua potable", "SUNASS",
      "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
      "Cortes de agua en curso por departamento, en el tablero estratégico", (), PUBLICA),
+    ("cdc-diarreas", "alertas", "Boletín semanal de enfermedades diarreicas agudas, por departamento", "MINSA, CDC Perú",
+     "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", (), PUBLICA),
+    ("cdc-respiratorias", "alertas", "Boletín semanal de infecciones respiratorias en menores de 5 años", "MINSA, CDC Perú",
+     "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", (), PUBLICA),
+    ("midagri-mercado", "alertas", "Boletín diario del Gran Mercado Mayorista de Lima: ingreso de alimentos", "MIDAGRI",
+     "https://www.gob.pe/institucion/midagri/informes-publicaciones", "Alimentos, en el tablero estratégico", (), PUBLICA),
     ("cenepred-coen-fen-2027", "riesgo", "Escenario de riesgo ante El Niño 2026-2027, por manzana (Piura, Tumbes y Lambayeque)",
      "CENEPRED", "https://sigrid.cenepred.gob.pe/sigridv3/", "Manzanas en riesgo, con población y viviendas del censo 2017 "
      "(INEI)", ("memoria", "zona"), PUBLICA),

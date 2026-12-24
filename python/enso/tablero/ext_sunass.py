@@ -17,7 +17,7 @@ from typing import Callable, Optional
 
 from ..textnorm import fold
 from .ext_base import (LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, codigo_dep, departamentos,
-                       desde_iso, horas, hueco, indicador, iso)
+                       desde_iso, enviar, horas, hueco, indicador, iso)
 
 BASE = "https://aplicaciones.sunass.gob.pe/Interrupciones"
 PAGINA, BUSCAR = f"{BASE}/consultaInterrupcion.html", f"{BASE}/buscarInterrupcion.html"
@@ -47,7 +47,7 @@ def busca(dias: int) -> Callable:
     def dialogo(fetcher, _url: str) -> bytes:
         fetcher.get([PAGINA], archive=False)
         hoy = datetime.now(LIMA)
-        r = fetcher.client.post(BUSCAR, data=_pregunta(f"{hoy - timedelta(days=dias):%d/%m/%Y}", f"{hoy:%d/%m/%Y}"))
+        r = enviar(fetcher, BUSCAR, data=_pregunta(f"{hoy - timedelta(days=dias):%d/%m/%Y}", f"{hoy:%d/%m/%Y}"))
         if r.status_code != 200:
             raise FuenteCaida(f"su buscador respondió HTTP {r.status_code}")
         return r.content

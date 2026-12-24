@@ -23,7 +23,7 @@ from typing import Callable, Iterator, Optional
 import httpx
 
 from ..textnorm import fold
-from .ext_base import FuenteCaida
+from .ext_base import FuenteCaida, enviar
 
 PAGINA = "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/"
 TABLA, SERIE = "ten-tbl06b-tbl", "ten-fig02b-echart"
@@ -66,17 +66,17 @@ def _mensajes(cuerpo: str) -> Iterator[dict]:
 
 
 class Sesion:
-    """Una sesión con la aplicación. ``cliente`` es el del observatorio: mismo nombre de agente y mismos plazos."""
+    """Una sesión con la aplicación. ``fetcher`` es el cliente del observatorio: mismo nombre de agente y mismos plazos."""
 
-    def __init__(self, cliente: httpx.Client, reloj: Callable[[], float] = time.monotonic):
-        self.cliente, self.reloj = cliente, reloj
+    def __init__(self, fetcher, reloj: Callable[[], float] = time.monotonic):
+        self.fetcher, self.reloj = fetcher, reloj
         self.base = f"{PAGINA}__sockjs__/{secrets.randbelow(1000):03d}/{secrets.token_hex(4)}"
         self.clics, self.tope = 0, reloj() + TOPE_S
         self._post("/xhr")
         self._envia("0|o|")
 
     def _post(self, ruta: str, contenido: str = "") -> str:
-        r = self.cliente.post(self.base + ruta, content=contenido, headers={"Content-Type": "text/plain;charset=UTF-8"})
+        r = enviar(self.fetcher, self.base + ruta, segundos=self.tope - self.reloj(), content=contenido, headers={"Content-Type": "text/plain;charset=UTF-8"})
         if r.status_code not in (200, 204):
             raise FuenteCaida(f"su aplicación respondió HTTP {r.status_code}")
         return r.text
@@ -174,7 +174,7 @@ def lee(fetcher, url: str = PAGINA, sesion: Optional[Callable[..., Sesion]] = No
     """La página primero, con las reglas del observatorio (robots.txt, verificaciones, plazos); después, su sesión. Tras
     ``#`` van los departamentos que faltan, separados por comas; sin nada, todos. Llega lo que alcance a llegar."""
     pagina = fetcher.get([PAGINA], archive=False).text
-    s = (sesion or Sesion)(fetcher.client)
+    s = (sesion or Sesion)(fetcher)
     s.manda("init", _inicio(anio_de(pagina)))
     v = s.espera({TABLA, SERIE}, ESPERA_INICIO_S)
     tabla, hasta = _tabla(v[TABLA])

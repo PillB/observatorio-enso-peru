@@ -73,10 +73,13 @@ def reglas_externo(doc: dict) -> list[str]:
     return fallas
 
 
+CONTEOS_SALUD = ("enfermos", "internados", "criticos", "ausentes", "viviendasAfectadas")
+
+
 def _salud(r: dict) -> list[str]:
-    chicos = [k for k in ("enfermos", "internados", "criticos", "ausentes") if r[k] is not None and 0 < r[k] < 5]
+    chicos = [k for k in CONTEOS_SALUD if r[k] is not None and 0 < r[k] < 5]
     fallas = [f"I1 {r['id']}: «{k}» = {r[k]}, un grupo de 1 a 4 personas se suprime" for k in chicos]
-    if r["suprimido"] and all(r[k] is not None for k in ("enfermos", "internados", "criticos", "ausentes")):
+    if r["suprimido"] and all(r[k] is not None for k in CONTEOS_SALUD):
         fallas.append(f"I1 {r['id']}: «suprimido» sin ningún conteo en null")
     return fallas
 

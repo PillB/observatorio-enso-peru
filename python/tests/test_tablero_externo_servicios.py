@@ -3,16 +3,22 @@
 
 from __future__ import annotations
 
+import contextlib
 import gzip
 import io
 import re
+import threading
+import time
 import zipfile
 from datetime import date
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import httpx
 import pytest
 
-from enso.tablero import ext_mtc, ext_sunass
-from enso.tablero.ext_base import FuenteCaida, en_claro
+from enso.fetch import Fetcher
+from enso.tablero import ext_cdc, ext_mtc, ext_sunass
+from enso.tablero.ext_base import FuenteCaida, en_claro, enviar
 from tests.test_tablero_externo import FIXTURES, contexto
 
 AHORA = "2026-12-24T15:00:00Z"
@@ -187,3 +193,57 @@ def test_un_registro_donde_nadie_anota_se_ve_atrasado(ahora, estado):
     ("RemoteProtocolError: Server disconnected", "se cortó la conexión con su servidor"), ("HTTP 403", "no respondió (HTTP 403)")])
 def test_el_motivo_de_una_caida_se_dice_en_claro(tecnico, claro):
     assert en_claro(tecnico) == claro
+
+
+# --- Un servidor que gotea -----------------------------------------------------------------------------------------------
+
+class _Gotea(BaseHTTPRequestHandler):
+    """Manda un byte cada décima: ninguna espera suelta es larga y la respuesta entera tarda 3 s."""
+
+    def do_POST(self):  # noqa: N802
+        self.rfile.read(int(self.headers["Content-Length"]))
+        self.send_response(200)
+        self.end_headers()
+        with contextlib.suppress(OSError):
+            for _ in range(30 if self.path.startswith("/lento") else 1):
+                self.wfile.write(b"x")
+                self.wfile.flush()
+                time.sleep(0.1)
+
+    def log_message(self, *_):
+        pass
+
+
+@pytest.fixture
+def servidor():
+    s = ThreadingHTTPServer(("127.0.0.1", 0), _Gotea)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{s.server_port}"
+    s.shutdown()
+
+
+@pytest.mark.parametrize("cliente, mas", [({"max_seconds": 0.4}, {}), ({"budget_s": 0.4}, {}), ({"max_seconds": 60}, {"segundos": 0.4})])
+def test_un_envio_respeta_el_plazo_del_pedido_el_de_la_corrida_y_el_propio(servidor, cliente, mas):
+    f = Fetcher(timeout=30, retries=0, robots=False, **cliente)
+    antes = time.monotonic()
+    with pytest.raises(httpx.ReadTimeout, match="no terminó de llegar"):
+        enviar(f, f"{servidor}/lento", data={"a": "1"}, **mas)
+    assert time.monotonic() - antes < 1.5
+
+
+def test_un_envio_que_llega_y_uno_sin_tiempo(servidor):
+    assert enviar(Fetcher(retries=0, robots=False), f"{servidor}/ya", data={"a": "1"}).content == b"x"
+    f = Fetcher(retries=0, robots=False, budget_s=60)
+    f.deadline = time.monotonic() - 1
+    with pytest.raises(FuenteCaida, match="se agotó el tiempo"):
+        enviar(f, f"{servidor}/ya", data={"a": "1"})
+
+
+@pytest.mark.parametrize("dialogo", [ext_sunass.DIALOGOS["sunass-cortos.html"], lambda f, _: ext_cdc.Sesion(f)])
+def test_ningun_dialogo_se_salta_los_plazos(servidor, monkeypatch, dialogo):
+    monkeypatch.setattr(ext_sunass, "BUSCAR", f"{servidor}/lento")
+    monkeypatch.setattr(ext_cdc, "PAGINA", f"{servidor}/lento/")
+    f = Fetcher(retries=0, robots=False, max_seconds=0.4)
+    f.get = lambda *_, **__: None  # la página previa tiene sus propias pruebas
+    with pytest.raises(httpx.ReadTimeout, match="no terminó de llegar"):
+        dialogo(f, "")

@@ -19,6 +19,8 @@
 | SENAMHI, GeoServer IDESEP (`idesep.senamhi.gob.pe/geoserver`) | Nivel y zonas por día de los avisos meteorológicos (capa `g_aviso:view_aviso`), polígonos de los avisos de precipitación de 24 horas y del peligro de incendios forestales (FWI), quebradas por distrito y estaciones hidrológicas, dibujados en el mapa de alertas, en Mi zona y en el boletín por correo | Información pública (Ley N° 27806); cada aviso enlaza su consulta a la capa |
 | SENAMHI, vía GEOSINPAD (INDECI) | Copia de respaldo de las mismas capas, FWI incluido, cuando el GeoServer del SENAMHI no responde | Información pública (Ley N° 27806); cada aviso enlaza su consulta a la capa |
 | MINSA, CDC Perú | Sala situacional de dengue: casos, muertes, población y serie semanal por departamento (tablero) | Información pública (Ley N° 27806); se cita con su fecha de corte |
+| MINSA, CDC Perú | Boletines semanales de diarreas (por departamento) y de infecciones respiratorias en menores de 5 años (tablero) | Información pública (Ley N° 27806); se citan con su semana |
+| MIDAGRI | Boletín diario del Gran Mercado Mayorista de Lima: ingreso de alimentos y de papa (tablero) | Información pública (Ley N° 27806); los datos son de EMMSA, y se dice |
 | Defensoría del Pueblo | Reporte mensual de conflictos sociales: total y activos por departamento (tablero) | Información pública (Ley N° 27806); se cita con el número de reporte |
 | MTC | Reporte diario del centro de emergencias: tramos de vía nacional interrumpidos y restringidos (tablero) | Información pública (Ley N° 27806); no se copian los nombres ni los teléfonos que trae |
 | SUNASS | Registro de interrupciones: cortes de agua en curso por departamento (tablero) | Información pública (Ley N° 27806) |

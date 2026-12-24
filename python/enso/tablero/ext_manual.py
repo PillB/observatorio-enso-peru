@@ -21,9 +21,10 @@ def _fuente(id_: str, institucion: str, producto: str, url: str, dimension: str)
     return Fuente(id_, institucion, producto, url, LEY, "manual", UN_DIA, dimension)
 
 
-INDECI = _fuente("indeci-impacto", "INDECI, COEN", "Daños acumulados a las personas", "https://www.gob.pe/indeci", "impacto")
-MIDAGRI = _fuente("midagri-precios", "MIDAGRI", "Abastecimiento y precios mayoristas", "https://www.gob.pe/midagri",
-                  "alimentos")
+INDECI = _fuente("indeci-impacto", "INDECI, COEN", "Daños acumulados a las personas",
+                 "https://www.gob.pe/institucion/indeci/noticias", "impacto")
+LEPTOSPIROSIS = _fuente("cdc-leptospirosis", "MINSA, CDC Perú", "Boletín semanal de leptospirosis",
+                        "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "salud")
 SUSALUD = _fuente("susalud-camas", "SUSALUD", "Camas de hospital disponibles", "https://www.gob.pe/susalud", "salud")
 
 IMPACTO = ("fallecidos", "desaparecidos", "heridos", "damnificados", "afectados")
@@ -37,9 +38,9 @@ def _nacional(id_: str, nombre: str, unidad: str) -> tuple:
 #: Fuente → (qué huecos deja, por qué no se lee sola).
 MANUALES: list[tuple[Fuente, Callable[[], list[tuple]], str]] = [
     (INDECI, lambda: [_nacional(f"impacto-{k}", f"{k.capitalize()} por las lluvias", "personas") for k in IMPACTO],
-     "El INDECI no publica un acumulado nacional que se pueda leer: se anota a mano"),
-    (MIDAGRI, lambda: [_nacional("alimentos-abastecimiento", "Productos con menor abastecimiento", "productos")],
-     "El MIDAGRI no responde fuera del Perú: se anota a mano"),
+     "El INDECI da el acumulado nacional en notas de prensa, no en una tabla: se anota a mano, con la fecha de la nota"),
+    (LEPTOSPIROSIS, lambda: [_nacional("leptospirosis-casos", "Casos de leptospirosis en el año", "personas")],
+     "El boletín pesa 5 MB y llega muy lento fuera del Perú: se anota a mano"),
     (SUSALUD, lambda: [_nacional("camas-disponibles", "Camas de hospital disponibles", "camas")],
      "SUSALUD no publica hoy las camas disponibles como datos: se anotan a mano"),
 ]

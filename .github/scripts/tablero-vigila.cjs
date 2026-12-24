@@ -5,7 +5,7 @@
 // tablero.yml al final de cada hora (ve un envío que falla) y watchdog.yml cada 6 horas (ve que tablero.yml no corre).
 // Un tablero sin configurar no se vigila.
 //
-// Las pruebas (python/tests/js/tablero_vigila.test.mjs) le pasan un `github` y un `fetch` de mentira.
+// Las pruebas (python/tests/js/tablero-vigila.test.mjs) le pasan un `github` y un `fetch` de mentira.
 'use strict';
 
 const LABEL = 'incidente-datos';

@@ -34,11 +34,13 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
 | `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | Libro de Excel que el centro de emergencias del MTC sube cada mañana a gob.pe |
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
+| `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
+| `cdc-diarreas`, `cdc-respiratorias` | reporte | 21 días | Boletines semanales en PDF que enlaza la página de vigilancia del CDC |
 | `cdc-dengue` | reporte | 13 días | Sala situacional del CDC |
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
-| `indeci-impacto`, `midagri-precios`, `susalud-camas` | manual | 24 h | Se anotan a mano en la consola |
+| `indeci-impacto`, `cdc-leptospirosis`, `susalud-camas` | manual | 24 h | Se anotan a mano en la consola |
 
 La consola de datos internos toma la lista de fuentes manuales del propio documento (clase `manual`, con producto y
 enlace): no hay otra copia que mantener.
@@ -59,6 +61,9 @@ Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repet
 | Vías | Reporte diario del MTC | 2,8 MB en 2 s; 126 tramos, 7 interrumpidos el 24; los cinco últimos se leen y cuadran con su resumen (uno, con un tramo de diferencia) | **Sí**, una vez por reporte |
 | Agua | SEDAPAL | Solo Lima y Callao, y sin datos | No |
 | Agua | Registro de la SUNASS | 31 días: 12 MB en 23 s, 1 397 cortes; 3 días: 1,5 MB en 9 s | **Sí**: el mes una vez al día y 3 días cada hora |
+| Diarreas y respiratorias | Boletines en PDF del CDC (SE 48) | 600 kB en unos 45 s y 200 kB en 17 s; la tabla de los 25 departamentos suma el total | **Sí**, una vez por edición |
+| Leptospirosis | Boletín en PDF del CDC | 5,4 MB a unos 15 kB/s: más de 5 minutos | Registro manual |
+| Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
 | Conflictos | Reporte de la Defensoría | HTML de 3 MB en 1,5 s | **Sí**, una vez por mes |
 
 El mapa de la portada del reporte de la Defensoría no se actualiza: el de setiembre y el de octubre dicen lo mismo. Se lee la
@@ -71,6 +76,11 @@ falta y, si una edición nueva no llega, sigue la anterior con su fecha.
 El reporte del MTC cubre solo la red vial nacional, y trae nombres y teléfonos: se leen el departamento y el estado de cada
 tramo, nada más. Un corte de agua cuenta entre su inicio y la hora en que la empresa **prevé** reponerlo: el registro no
 confirma que haya vuelto. La oficina de Lima de la SUNASS incluye al Callao.
+
+Las diarreas y las respiratorias son episodios, no personas, y las respiratorias son solo de menores de 5 años: el boletín no
+siempre lo dice, pero su razón por habitante solo sale con esa población, y se comprueba en cada edición. El ingreso de
+alimentos mide el Gran Mercado Mayorista de Lima, no el país, y se compara con el promedio de los cuatro últimos días iguales.
+Los datos son de EMMSA; el boletín, del MIDAGRI.
 
 ## Titulares
 
@@ -97,7 +107,7 @@ Si pasa de 900 kB (la ingesta acepta 1 MB), se quitan esos distritos, se dice en
 ## Memoria entre corridas
 
 `--estado` guarda el corte de las 07:00 de Lima (para «desde ayer»), el último número de aviso, el ritmo de cada estación, la
-última sala de dengue, los últimos reportes de conflictos y de vías y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
+última sala de dengue, los últimos reportes de conflictos, de vías, de salud y del mercado y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
 tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día.
 
 ## Vigilancia

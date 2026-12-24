@@ -111,7 +111,7 @@ def vias(ctx: Contexto) -> Lectura:
     tarde, out = _atraso(ctx, hasta, dia), []
     for codigo in ["PE", *departamentos()]:
         cerradas, a_medias = r["tramos"].get(codigo, [0, 0])
-        out.append(indicador(f"vias:{codigo}", "transporte", "Vías nacionales interrumpidas", "tramos", MTC,
+        out.append(indicador(f"vias:{codigo}", "transporte", "Vías nacionales interrumpidas", "tramos afectados", MTC,
                              dict(PERU) if codigo == "PE" else ambito(codigo), cerradas, hasta,
                              denominador=cerradas + a_medias, enlace=r["url"] if codigo == "PE" else None, atrasado=tarde))
     detalle = f"Reporte de la mañana del {dia.day:02d}/{dia.month:02d}. Solo la red vial nacional"

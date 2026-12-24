@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import contextlib
 import gzip
 import json
 from datetime import date
@@ -208,10 +209,15 @@ def _figura(nombre: str, valor: int) -> dict:
 class Aplicacion:
     """Un servidor Shiny de mentira: guarda lo que le mandan y contesta lo que se le indicó."""
 
-    def __init__(self, respuestas):
-        self.respuestas, self.enviado = list(respuestas), []
+    deadline = max_seconds = None
 
-    def post(self, url, content="", headers=None):
+    def __init__(self, respuestas):
+        self.respuestas, self.enviado, self.client = list(respuestas), [], self
+
+    def stream(self, _metodo, url, content="", **_):
+        return contextlib.nullcontext(self.post(url, content))
+
+    def post(self, url, content=""):
         if url.endswith("/xhr_send"):
             self.enviado.append(json.loads(content)[0])
             return Respuesta("")
@@ -219,10 +225,13 @@ class Aplicacion:
 
 
 class Respuesta:
-    status_code = 200
+    status_code, request = 200, None
 
     def __init__(self, text):
         self.text = text
+
+    def iter_bytes(self):
+        yield self.text.encode()
 
 
 def _msg(valores_: dict) -> str:
@@ -253,7 +262,7 @@ def test_la_sesion_completa_arma_lo_que_lee_el_lector():
     app = Aplicacion(["o", _msg({ext_cdc.TABLA: tabla, **_figura("PERÚ", 9)}), _msg(_figura("PIURA", 3))])
 
     class Fetcher:
-        client = app
+        client, deadline, max_seconds = app, None, None
 
         def get(self, urls, archive):
             return Respuesta(PAGINA.decode())
@@ -301,9 +310,9 @@ def test_una_espera_que_el_cliente_corta_no_tumba_la_sesion():
     app, s = _sesion([_msg(_figura("LIMA", 2))])
     original, cortes = app.post, [httpx.ReadTimeout("lento")]
 
-    def post(url, **mas):
+    def post(url, content):
         if url.endswith("/xhr") and cortes:
             raise cortes.pop()
-        return original(url, **mas)
+        return original(url, content)
     app.post = post
     assert s.departamento("LIMA")["anios"] == {"2026": [[49, 2]]}
