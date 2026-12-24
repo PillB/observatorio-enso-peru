@@ -14,6 +14,8 @@ export const banda = (p) => CORTES.filter((c) => p >= c).length;
 export const porciento = (p) => (p < 0.01 ? 'menos de 1 %' : `${Math.round(p * 100)} %`);
 const PALABRAS = ['Muy poco probable', 'Poco probable', 'Posible', 'Tan probable como no', 'Probable'];
 
+/** «hoy» o «el vie 25». */
+const elDia = (dia, ahora) => (dia === diaLima(ahora) ? 'hoy' : `el ${diaSemana(dia)}`);
 const p = (x, evento) => x.probabilidades.find((q) => q.evento === evento)?.p ?? null;
 const diasEntre = (a, b) => Math.round((ms(`${b}T00:00:00Z`) - ms(`${a}T00:00:00Z`)) / 86400e3);
 
@@ -58,26 +60,33 @@ export function lluvia({ prospectiva, interno }, ahora) {
 // --- Riesgo, capacidad y recuperación por zona --------------------------------------------------------------------
 
 const depto = (codigo) => codigo.slice(0, 2);
+/** Si una fuente dejó algo utilizable: una que falló del todo no cuenta como «nada que mostrar». */
+const llego = (doc, fuente) => (doc?.corridas || []).some((c) => c.fuente === fuente && (c.estado === 'ok' || doc.pronosticos.some((x) => x.fuente === fuente)));
 const QUE = { inundacion_fluvial: 'ríos', movimiento_masa: 'deslizamientos', quebrada: 'quebradas', dengue: 'dengue' };
 
-function queViene(codigo, zona, oficiales) {
+function queViene(codigo, zona, oficiales, ahora) {
   const partes = [];
   const mejor = zona?.dias.filter((c) => c && c.fuerte !== null).sort((a, b) => b.fuerte - a.fuerte)[0];
-  if (mejor) partes.push(`${porciento(mejor.fuerte)} de más de 20 mm el ${diaSemana(mejor.x.dia)}`);
+  if (mejor) partes.push(`${porciento(mejor.fuerte)} de más de 20 mm ${elDia(mejor.x.dia, ahora)}${zona.codigo.length > 2 ? ` en ${zona.nombre}` : ''}`);
   const [peor] = oficiales.filter((x) => depto(x.ambito.codigo) === codigo && x.nivel?.rango).sort((a, b) => b.nivel.rango - a.nivel.rango || a.en - b.en);
-  if (peor) partes.push(`${QUE[peor.peligro] || 'lluvia'} en ${PALABRA[peor.nivel.rango].toLowerCase()} el ${diaSemana(peor.dia)}${peor.clase === 'aviso_oficial' ? '' : ' (modelo)'}`);
+  if (peor) partes.push(`${QUE[peor.peligro] || 'lluvia'} en ${PALABRA[peor.nivel.rango].toLowerCase()} ${elDia(peor.dia, ahora)}${peor.clase === 'aviso_oficial' ? '' : ' (modelo)'}`);
   return { texto: partes.join('; ') || 'Sin proyección para esta zona', p: mejor ? mejor.fuerte : 0, rango: peor ? peor.nivel.rango : 0 };
 }
 
-const EXPUESTO = { establecimientos_salud: 'centros de salud', centros_poblados: 'centros poblados', escuelas: 'escuelas', vias_km: 'km de vía' };
+const EXPUESTO = { establecimientos_salud: 'centros de salud', centros_poblados: 'centros poblados', escuelas: 'escuelas', km_vias: 'km de vía' };
 
+const COLOR_SONICS = ['', 'amarillo', 'naranja', 'rojo'];
+
+/** Lo expuesto en el peor día: primero el nivel, después la cantidad. Si el modelo no llegó, se dice; no es «nada». */
 function expuesto(codigo, doc, ahora) {
+  if (!llego(doc, 'senamhi-sonics')) return 'Sin dato: no llegó el modelo de ríos';
   const hoy = diaLima(ahora), mayor = new Map();
-  for (const e of (doc?.expuestos || []).filter((x) => depto(x.ambito.codigo) === codigo && x.dia >= hoy && x.cantidad > 0)) {
-    if (!mayor.has(e.que) || e.cantidad > mayor.get(e.que).cantidad) mayor.set(e.que, e);
-  }
-  const partes = [...mayor.values()].map((e) => `${fmtNumber(e.cantidad)} de ${fmtNumber(e.total)} ${EXPUESTO[e.que] || e.que.replaceAll('_', ' ')} en nivel ${e.nivelMinimo}`);
-  return partes.join('; ') || 'Nada en el nivel más alto del modelo';
+  const suyos = doc.expuestos.filter((x) => depto(x.ambito.codigo) === codigo && x.dia >= hoy && x.cantidad > 0);
+  for (const e of suyos.sort((a, b) => b.nivelMinimo - a.nivelMinimo || b.cantidad - a.cantidad)) if (!mayor.has(e.que)) mayor.set(e.que, e);
+  if (!mayor.size) return 'Nada junto a ríos con crecida prevista';
+  const alto = Math.max(...[...mayor.values()].map((e) => e.nivelMinimo));
+  const partes = [...mayor.values()].filter((e) => e.nivelMinimo === alto).map((e) => `${fmtNumber(Math.round(e.cantidad))} de ${fmtNumber(Math.round(e.total))} ${EXPUESTO[e.que] || e.que.replaceAll('_', ' ')}`);
+  return `Junto a ríos en ${COLOR_SONICS[alto]}: ${partes.join(' y ')}`;
 }
 
 /** Agencias que atienden hoy. Una sin dato vigente no cuenta como capacidad: se dice aparte. */
@@ -107,12 +116,13 @@ export const urgencia = (z) => Math.max(banda(z.p), z.rango);
 
 /** Una fila por departamento con cuatro lecturas y ningún total. Misma urgencia: primero donde falta más capacidad. */
 export function zonas(docs, ahora) {
-  const tabla = new Map(lluvia(docs, ahora).map((z) => [depto(z.codigo), z]));
+  // `lluvia` viene de mayor a menor: por departamento queda su ciudad con más probabilidad.
+  const tabla = new Map(lluvia(docs, ahora).reverse().map((z) => [depto(z.codigo), z]));
   const oficiales = pronosticos(docs.prospectiva, ahora).filter((x) => x.nivel);
   const nombres = new Map([...oficiales, ...pronosticos(docs.prospectiva, ahora)].filter((x) => x.ambito.nivel === 'departamento').map((x) => [x.ambito.codigo, x.ambito.nombre]));
-  for (const [codigo, z] of tabla) if (!nombres.has(codigo)) nombres.set(codigo, z.nombre);
+  for (const [codigo, z] of tabla) if (!nombres.has(codigo)) nombres.set(codigo, z.codigo.length > 2 ? `Zona de ${z.nombre}` : z.nombre);
   return [...nombres].map(([codigo, nombre]) => {
-    const viene = queViene(codigo, tabla.get(codigo), oficiales), cap = capacidad(codigo, docs.interno, ahora);
+    const viene = queViene(codigo, tabla.get(codigo), oficiales, ahora), cap = capacidad(codigo, docs.interno, ahora);
     return { codigo, nombre, viene: viene.texto, p: viene.p, rango: viene.rango, expuesto: expuesto(codigo, docs.prospectiva, ahora), capacidad: cap.texto, perdida: cap.perdida, recuperar: recuperacion(codigo, docs.interno) };
   }).sort((a, b) => urgencia(b) - urgencia(a) || b.perdida - a.perdida || b.p - a.p || a.nombre.localeCompare(b.nombre, 'es'));
 }
@@ -160,7 +170,7 @@ export function proximo(docs, ahora) {
   const usa = extrema && extrema.c.extrema >= 0.05 ? [extrema, 'extrema', 50] : fuerte ? [fuerte, 'fuerte', 20] : null;
   if (!usa) return null;
   const [x, campo, mm] = usa;
-  return { zona: x.zona, dia: x.c.x.dia, p: x.c[campo], mm, titular: `${porciento(x.c[campo])} de probabilidad de más de ${mm} mm de lluvia en ${x.zona} el ${diaSemana(x.c.x.dia)}`, texto: `${diaSemana(x.c.x.dia)}: ${porciento(x.c[campo])} de pasar de ${mm} mm en ${x.zona}` };
+  return { zona: x.zona, dia: x.c.x.dia, p: x.c[campo], mm, titular: `${porciento(x.c[campo])} de probabilidad de más de ${mm} mm de lluvia en ${x.zona} ${elDia(x.c.x.dia, ahora)}`, texto: `${x.c.x.dia === diaLima(ahora) ? 'hoy' : diaSemana(x.c.x.dia)}: ${porciento(x.c[campo])} de pasar de ${mm} mm en ${x.zona}` };
 }
 
 export const calibrados = (doc) => (doc?.pronosticos || []).some((x) => x.calibrado);

@@ -21,7 +21,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Optional
 
-from .pro_ecmwf import CAJA, PASO, UMBRALES, Corrida, EcmwfError, bajar, candidatas, cliente_http
+from .pro_ecmwf import CAJA, PASO, UMBRALES, Corrida, bajar, candidatas
+from .pro_red import FuenteError, cliente_http
 
 DIAS_GUARDADOS = 180
 VERSION = 1
@@ -59,7 +60,7 @@ def abrir(carpeta: Path, corrida: datetime) -> Corrida:
     with np.load(ruta(carpeta, corrida), allow_pickle=False) as z:
         forma = (int(z["version"]), tuple(z["umbrales"].tolist()), tuple(z["caja"].tolist()), float(z["paso"]))
         if forma != (VERSION, UMBRALES, CAJA, PASO):
-            raise EcmwfError(f"{ruta(carpeta, corrida)}: guardado con otra forma {forma}")
+            raise FuenteError(f"{ruta(carpeta, corrida)}: guardado con otra forma {forma}")
         return Corrida(corrida, [date.fromisoformat(d) for d in z["dias"].tolist()], z["p"])
 
 
@@ -81,7 +82,7 @@ def completar(carpeta: Path, ahora: datetime, trae: Callable[[datetime], Corrida
         t0 = time.monotonic()
         try:
             c = trae(corrida)
-        except EcmwfError as e:
+        except FuenteError as e:
             di(f"{corrida:%Y-%m-%d %HZ}: {e}")
             continue
         destino = guardar(carpeta, c)

@@ -15,15 +15,14 @@ lo que no se archiva (``pro_archivo.py``) no se puede verificar después.
 from __future__ import annotations
 
 import json
-import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
-from typing import Callable, Iterable, Optional
+from typing import Iterable, Optional
 
 import httpx
 
-from ..fetch import UA
+from .pro_red import FuenteError, pide
 
 BASE = "https://data.ecmwf.int/forecasts"
 #: Los umbrales que publica el ECMWF, en mm por 24 h.
@@ -36,11 +35,6 @@ CAJA = (1.0, -19.5, -82.5, -67.5)
 PASO = 0.25
 LIMA = timezone(timedelta(hours=-5))
 HILOS = 6
-INTENTOS = 3
-
-
-class EcmwfError(RuntimeError):
-    """No se pudo leer una corrida: dice cuál, qué se esperaba y qué llegó."""
 
 
 @dataclass(frozen=True)
@@ -74,7 +68,7 @@ def _mensaje(corrida: datetime, parte: str, fila: dict) -> Optional[Mensaje]:
         return None
     dicho = f"{fila.get('date')}{fila.get('time')}"
     if dicho != corrida.strftime("%Y%m%d%H%M"):
-        raise EcmwfError(f"{url(corrida, parte, 'index')}: el índice dice corrida {dicho}, se pidió {corrida:%Y%m%d%H%M}")
+        raise FuenteError(f"{url(corrida, parte, 'index')}: el índice dice corrida {dicho}, se pidió {corrida:%Y%m%d%H%M}")
     dia = dia_de_ventana(corrida, str(fila.get("step")))
     if dia is None:
         return None
@@ -94,7 +88,7 @@ def comprobar(corrida: datetime, mensajes: list[Mensaje]) -> None:
         por_dia.setdefault(m.dia, []).append(m.umbral)
     malos = {str(d): sorted(us) for d, us in por_dia.items() if sorted(us) != list(UMBRALES)}
     if malos or len(por_dia) < 13:
-        raise EcmwfError(f"corrida {corrida:%Y-%m-%dT%HZ}: {len(por_dia)} días (se esperaban 14) y umbrales incompletos "
+        raise FuenteError(f"corrida {corrida:%Y-%m-%dT%HZ}: {len(por_dia)} días (se esperaban 14) y umbrales incompletos "
                          f"en {malos or 'ninguno'}; ¿cambió el índice de {BASE}?")
 
 
@@ -113,7 +107,7 @@ def _origen(ec, g) -> tuple[int, int]:
               "iDirectionIncrementInDegrees", "jDirectionIncrementInDegrees", "iScansNegatively", "jScansPositively", "units")
     dada = tuple(ec.codes_get(g, k) for k in claves)
     if dada != (1440, 721, 90.0, 180.0, PASO, PASO, 0, 0, "%"):
-        raise EcmwfError(f"la grilla del ECMWF cambió: {dict(zip(claves, dada))}")
+        raise FuenteError(f"la grilla del ECMWF cambió: {dict(zip(claves, dada))}")
     return round((90.0 - CAJA[0]) / PASO), round((CAJA[2] + 180.0) / PASO)
 
 
@@ -126,7 +120,7 @@ def recortar(contenido: bytes, m: Mensaje, corrida: datetime):
         dicho = (ec.codes_get(g, "shortName"), ec.codes_get(g, "stepRange"), ec.codes_get(g, "dataDate"), ec.codes_get(g, "dataTime"))
         pedido = (f"tpg{m.umbral}", m.paso, int(corrida.strftime("%Y%m%d")), corrida.hour * 100)
         if dicho != pedido:
-            raise EcmwfError(f"el mensaje bajado es {dicho} y se pidió {pedido}")
+            raise FuenteError(f"el mensaje bajado es {dicho} y se pidió {pedido}")
         fila, columna = _origen(ec, g)
         valores = ec.codes_get_values(g).reshape(721, 1440)
     finally:
@@ -134,7 +128,7 @@ def recortar(contenido: bytes, m: Mensaje, corrida: datetime):
     lats, lons = ejes()
     corte = valores[fila:fila + len(lats), columna:columna + len(lons)]
     if not (corte.min() >= 0 and corte.max() <= 100):
-        raise EcmwfError(f"probabilidad fuera de 0 a 100 en {pedido}: de {corte.min()} a {corte.max()}")
+        raise FuenteError(f"probabilidad fuera de 0 a 100 en {pedido}: de {corte.min()} a {corte.max()}")
     return corte
 
 
@@ -159,44 +153,19 @@ class Corrida:
         return round(float(self.p[self.dias.index(dia), UMBRALES.index(umbral), fila, columna]) / 100, 2)
 
 
-def _pide(cliente: httpx.Client, direccion: str, rango: Optional[tuple[int, int]] = None,
-          espera: Callable[[float], None] = time.sleep) -> bytes:
-    """GET con reintentos ante fallas pasajeras. Un rango exige 206 y el largo exacto: 200 sería el archivo entero."""
-    cabeceras = {"Range": f"bytes={rango[0]}-{rango[0] + rango[1] - 1}"} if rango else {}
-    fallo = ""
-    for intento in range(INTENTOS):
-        if intento:
-            espera(2.0 ** intento)
-        try:
-            r = cliente.get(direccion, headers=cabeceras)
-        except httpx.TransportError as e:
-            fallo = repr(e)
-            continue
-        if r.status_code == (206 if rango else 200) and (rango is None or len(r.content) == rango[1]):
-            return r.content
-        fallo = f"HTTP {r.status_code}, {len(r.content)} bytes"
-        if r.status_code in (401, 403, 404):
-            break  # una negativa no se insiste
-    raise EcmwfError(f"{direccion} {cabeceras.get('Range', '')}: {fallo}")
-
-
-def cliente_http() -> httpx.Client:
-    return httpx.Client(timeout=60, headers={"User-Agent": UA}, follow_redirects=False)
-
-
 def bajar(corrida: datetime, cliente: httpx.Client) -> Corrida:
     """Baja y recorta una corrida entera. O llega completa o falla: nunca una corrida con huecos."""
     import numpy as np
 
     mensajes = [m for parte in PARTES
-                for m in leer_indice(corrida, parte, _pide(cliente, url(corrida, parte, "index")).decode("utf-8"))]
+                for m in leer_indice(corrida, parte, pide(cliente, url(corrida, parte, "index")).decode("utf-8"))]
     comprobar(corrida, mensajes)
     dias = sorted({m.dia for m in mensajes})
     lats, lons = ejes()
     p = np.zeros((len(dias), len(UMBRALES), len(lats), len(lons)), dtype="uint8")
 
     def uno(m: Mensaje) -> int:
-        contenido = _pide(cliente, url(corrida, m.parte, "grib2"), (m.inicio, m.largo))
+        contenido = pide(cliente, url(corrida, m.parte, "grib2"), (m.inicio, m.largo))
         p[dias.index(m.dia), UMBRALES.index(m.umbral)] = np.rint(recortar(contenido, m, corrida))
         return len(contenido)
 

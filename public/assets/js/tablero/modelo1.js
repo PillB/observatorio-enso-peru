@@ -87,10 +87,20 @@ function conNivel(lista) {
 
 const nacionalPrimero = (a, b) => (b.ambito.nivel === 'nacional') - (a.ambito.nivel === 'nacional') || (b.valor ?? 0) - (a.valor ?? 0);
 
+/** Dengue: cuánto cambió en la última semana cerrada. El total del año solo crece y no dice si hoy está peor. */
+function dengue(lista) {
+  const de = (familia) => lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor !== null);
+  const cambia = de('dengue-cambio'), semana = de('dengue-se');
+  if (!cambia || !semana) return null;
+  const v = cambia.valor;
+  const frente = v === 0 ? 'igual que la semana anterior' : `${fmtNumber(Math.abs(v), 1)} % ${v > 0 ? 'más' : 'menos'} que la semana anterior`;
+  return { chip: 'conteo', palabra: 'Conteo', texto: `Dengue: ${fmtNumber(semana.valor)} casos en una semana, ${frente}`, hora: semana.datosHasta };
+}
+
 function soloConteo(lista) {
   const [i] = lista.filter((x) => vivo(x)).sort(nacionalPrimero);
   if (!i) return null;
-  return { chip: 'conteo', palabra: 'Conteo', texto: `${i.nombre}${i.ambito.nivel === 'nacional' ? '' : `, ${i.ambito.nombre}`}`, hora: i.datosHasta, modelo: i.clase === 'modelo', de: i };
+  return { chip: 'conteo', palabra: i.valor === null ? 'Estado' : 'Conteo', texto: `${i.nombre}${i.ambito.nivel === 'nacional' ? '' : `, ${i.ambito.nombre}`}`, hora: i.datosHasta, modelo: i.clase === 'modelo', de: i };
 }
 
 /** Si la fuente que da el nivel está caída o atrasada, un conteo de otra no la reemplaza: la fila dice lo que falta. */
@@ -125,7 +135,7 @@ export function afuera(docs, ahora) {
   return DIMENSIONES.map(([id, titulo]) => {
     const lista = todos.filter((i) => i.dimension === id);
     const caida = lista.some((i) => !vivo(i) && daNivel(i));
-    const fila = conNivel(lista) || (!caida && soloConteo(lista)) || sinVigente(lista);
+    const fila = conNivel(lista) || (!caida && (dengue(lista) || soloConteo(lista))) || sinVigente(lista);
     return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, ...fila, ...numero(fila, lista) };
   });
 }

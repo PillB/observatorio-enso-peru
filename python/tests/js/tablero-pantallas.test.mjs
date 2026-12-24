@@ -259,6 +259,47 @@ test('zonas: manda la probabilidad y, a igual banda, donde falta más capacidad'
   assert.ok(orden.findIndex(([n]) => n === 'Piura') < orden.findIndex(([n]) => n === 'Tumbes'), JSON.stringify(orden));
 });
 
+const conDocs = (cambia) => { const d = copia(); cambia(d); return d; };
+const departamento = (codigo, nombre) => ({ nivel: 'departamento', codigo, nombre });
+
+test('dos ciudades del mismo departamento son dos zonas de lluvia y una fila de riesgo, con la ciudad más probable', () => {
+  const d = conPron(pron('2027-01-05', 0.3, 0.1, '200101', 'Piura'), pron('2027-01-06', 0.6, 0.2, '200401', 'Chulucanas'));
+  assert.deepEqual(lluvia(d, AHORA).map((z) => z.nombre), ['Chulucanas', 'Piura']);
+  const filas = zonas(d, AHORA).filter((z) => z.codigo === '20');
+  assert.equal(filas.length, 1);
+  assert.match(filas[0].viene, /^60 % de más de 20 mm el mié 6 en Chulucanas/);
+});
+
+test('lo expuesto es lo del nivel más alto, no lo más numeroso', () => {
+  const e = (que, cantidad, total, nivelMinimo, dia) => ({ ambito: departamento('20', 'Piura'), dia, que, cantidad, total, nivelMinimo, fuente: 'senamhi-sonics' });
+  const d = conDocs((x) => { x.prospectiva.expuestos = [e('establecimientos_salud', 300, 709, 1, '2027-01-05'), e('establecimientos_salud', 10, 709, 3, '2027-01-06'), e('km_vias', 43.5, 1782.7, 3, '2027-01-06'), e('km_vias', 900, 1782.7, 2, '2027-01-07')]; });
+  const [z] = zonas(d, AHORA).filter((x) => x.codigo === '20');
+  assert.equal(z.expuesto, 'Junto a ríos en rojo: 10 de 709 centros de salud y 44 de 1783 km de vía');
+});
+
+test('si el modelo de ríos no llegó, lo expuesto es «sin dato» y no «nada»', () => {
+  const lee = (estado) => zonas(conDocs((x) => {
+    x.prospectiva.expuestos = [];
+    x.prospectiva.pronosticos = x.prospectiva.pronosticos.filter((p) => p.fuente === 'ecmwf-ens');
+    x.prospectiva.corridas.find((c) => c.fuente === 'senamhi-sonics').estado = estado;
+  }), AHORA)[0].expuesto;
+  assert.deepEqual([lee('ok'), lee('error')], ['Nada junto a ríos con crecida prevista', 'Sin dato: no llegó el modelo de ríos']);
+});
+
+test('salud: dice cómo cambió el dengue en la semana y no el total del año', () => {
+  const i = (familia, valor) => ({ ...structuredClone(PLANTILLA), id: `${familia}:PE`, dimension: 'salud', clase: 'conteo', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, unidad: 'personas', denominador: null, nivel: null, anterior: null, valor });
+  const fila = (cambia) => afuera(conDocs((d) => { d.externo.indicadores = [i('dengue-casos', 194106), i('dengue-se', 20849), i('dengue-cambio', cambia)]; }), AHORA).find((f) => f.id === 'salud').texto;
+  assert.match(fila(8), /^Dengue: 20.?849 casos en una semana, 8 % más que la semana anterior$/);
+  assert.match(fila(-8), /8 % menos que/);
+  assert.match(fila(0), /igual que la semana anterior$/);
+});
+
+test('un estado oficial sin número ni color se llama «Estado» y no «Conteo»', () => {
+  const e = { ...structuredClone(PLANTILLA), id: 'enfen-estado:PE', dimension: 'enfen', clase: 'aviso', nombre: 'Alerta de El Niño costero', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: null, denominador: null, unidad: 'nivel', anterior: null, nivel: { rango: null, texto: 'Alerta', escala: 'ENFEN', original: 'Alerta' } };
+  const fila = afuera(conDocs((d) => { d.externo.indicadores = [e]; }), AHORA).find((f) => f.id === 'enfen');
+  assert.deepEqual([fila.chip, fila.palabra, fila.texto, fila.cifra], ['conteo', 'Estado', 'Alerta de El Niño costero', '']);
+});
+
 test('una medida vence al terminar su día en Lima', () => {
   const m = DOCS.interno.registros.find((r) => r.tipo === 'medida');
   const con = (t) => medidas({ registros: [{ ...m, vence: '2027-01-04', estado: 'pendiente' }] }, Date.parse(t))[0].vencida;
