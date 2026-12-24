@@ -1,9 +1,9 @@
-// Pestaña «Tablero» (public/assets/js/tablero.js). Se corre con `node --test` (la lanza tests/test_tablero_sitio.py).
+// Subpestaña «fen» (public/assets/js/tablero/publico/fen.js). Se corre con `node --test` (la lanza tests/test_tablero_publico_fen.py).
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
 globalThis.document ??= { baseURI: 'https://observatorio.example/', addEventListener() {} };
-const T = await import('../../../public/assets/js/tablero.js');
+const T = await import('../../../public/assets/js/tablero/publico/fen.js');
 
 it('un dato vigente en la foto sale atrasado al día siguiente de cumplirse su plazo', () => {
   const i = { estado: 'vigente', corte: '2026-12-24T15:34:00Z', maxDias: 2 };
@@ -37,7 +37,7 @@ it('un departamento sin dato no se escribe como cero', () => {
 });
 
 it('un tema que no existe abre el panorama', () => {
-  assert.equal(T.temaDe('#/tablero?tema=agua').id, 'agua');
-  assert.equal(T.temaDe('#/tablero?tema=x'), null);
-  assert.equal(T.temaDe('#/tablero'), null);
+  assert.equal(T.temaDe('agua').id, 'agua');
+  assert.equal(T.temaDe('x'), null);
+  assert.equal(T.temaDe(''), null);
 });

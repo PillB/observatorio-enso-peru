@@ -1,0 +1,148 @@
+"""La subpestaña pública «Foto del 24 de diciembre»: muestra los datos de ``data/tablero`` y no inventa los que faltan.
+
+Lo que se le pide a cualquier subpestaña (política de seguridad, teléfono, accesibilidad) está en ``test_tablero_publico``.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import re
+import subprocess
+
+import pytest
+from test_geo_console import _need_node
+from test_tablero_pantallas import JS, sitio  # noqa: F401
+from test_tablero_publico import abre, revisa  # noqa: F401
+from tools import tablero_fen as T
+
+MODULO = T.PUBLICO.parents[1] / "js" / "tablero" / "publico" / "fen.js"
+
+
+def test_las_funciones_de_la_subpestana_con_node():
+    r = subprocess.run([_need_node(), "--test", str(JS / "tablero-publico-fen.test.mjs")], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0 and "# fail 0" in r.stdout, r.stdout[-3000:] + r.stderr[-1000:]
+
+
+def test_cada_dimension_esta_en_un_solo_tema():
+    dims = re.findall(r"'([a-z]+)'", " ".join(re.findall(r"dims: \[(.*?)\]", MODULO.read_text(encoding="utf-8"))))
+    assert sorted(dims) == sorted(d["id"] for d in json.loads(T.OUT.read_text(encoding="utf-8"))["dimensiones"])
+
+
+@pytest.mark.browser
+def test_el_panorama_lleva_al_detalle_de_un_tema(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, fallas = abre("#/publico/fen", ids=None)
+    expect(page.locator("[data-ind]")).to_have_count(16)  # 13 indicadores y 3 sin dato
+    expect(page.locator(".tb-publica .notice")).to_contain_text("foto del 24 de diciembre de 2026")
+    page.locator(".fen-nav").get_by_role("link", name="Agua").click()
+    expect(page.locator("[data-ind]")).to_have_count(3)
+    expect(page.locator('[data-ind="agua-cortes"] .metric-value')).to_have_text("15")
+    # Piura tiene cortes que el registro no muestra: «sin dato», con su motivo, nunca 0.
+    expect(page.locator("#fen-mapa tr", has_text="Piura")).to_contain_text("sin dato")
+    expect(page.locator("#fen-mapa")).to_contain_text("hay un corte reportado que el registro no muestra abierto")
+    page.locator("#fen-ind").select_option("agua-cortes-reportados")
+    expect(page.locator("#fen-mapa tr", has_text="Piura").locator("td")).to_have_text("3")
+    assert not fallas, fallas
+
+
+@pytest.mark.browser
+def test_las_tablas_se_buscan_y_se_pasan_de_pagina(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, _ = abre("#/publico/fen/agua", ids=None)
+    with (T.BASE / "tablas" / "cortes_sunass.csv").open(encoding="utf-8", newline="") as f:
+        filas = list(csv.DictReader(f))
+    piura = [f for f in filas if "piura" in " ".join(f.values()).lower()]
+    expect(page.locator("#fen-n")).to_have_text("Página 1 de 73, 1084 filas")  # 1084 / 15 = 72,3
+    page.locator("#fen-sig").click()
+    expect(page.locator("#fen-filas tbody tr").first).to_contain_text(filas[15]["codigo"])
+    page.locator("#fen-q").fill("PIÚRA")  # desde la página 2: la búsqueda vuelve a la primera
+    expect(page.locator("#fen-n")).to_contain_text("Página 1 de ")
+    expect(page.locator("#fen-n")).to_contain_text(f"{len(piura)} filas")
+    page.locator("#fen-q").fill("no existe")
+    expect(page.locator("#fen-n")).to_have_text("Ninguna fila coincide con la búsqueda.")
+
+
+@pytest.mark.browser
+def test_una_tabla_que_no_carga_no_muestra_filas_de_la_anterior(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, fallas = abre("#/publico/fen/agua", ids=None)
+    page.route("**/situacion_agua.csv", lambda r: r.fulfill(status=500, body="roto"))
+    expect(page.locator("#fen-n")).to_contain_text("1084 filas")
+    page.locator("#fen-tabla").select_option("situacion_agua")
+    expect(page.locator("#fen-filas")).to_contain_text("No se pudo cargar esta tabla")
+    page.locator("#fen-q").fill("piura")
+    expect(page.locator("#fen-filas tr")).to_have_count(0)
+    expect(page.locator("#fen-n")).to_have_text("")
+    expect(page.locator("#fen-sig")).to_be_disabled()
+    assert [f for f in fallas if "status of 500" not in f and "situacion_agua.csv" not in f] == []
+
+
+@pytest.mark.browser
+def test_una_tabla_que_llega_tarde_no_reemplaza_a_la_elegida_despues(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    lentas = []
+    page, _, _ = abre("#/publico/fen/agua", ids=None)
+    page.route("**/situacion_agua.csv", lentas.append)
+    expect(page.locator("#fen-n")).to_contain_text("1084 filas")
+    page.locator("#fen-tabla").select_option("situacion_agua")
+    expect(page.locator("#fen-filas")).to_have_text("Cargando la tabla…")
+    page.locator("#fen-tabla").select_option("deficit_hidrico_distritos")
+    expect(page.locator("#fen-n")).to_contain_text("904 filas")
+    with page.expect_response("**/situacion_agua.csv"):
+        lentas[0].continue_()
+    page.wait_for_timeout(300)
+    expect(page.locator("#fen-n")).to_contain_text("904 filas")
+
+
+@pytest.mark.browser
+def test_los_cortes_y_los_rios_dejan_de_ser_vigentes_al_dia_siguiente(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, _ = abre("#/publico/fen", ids=None)
+    for dia, texto in (("2026-12-24T23:00:00-05:00", "Vigente"), ("2026-12-25T00:01:00-05:00", "Atrasado: 1 día")):
+        page.clock.set_fixed_time(dia)
+        page.reload()
+        for ident in ("agua-cortes", "rios-umbral"):
+            expect(page.locator(f'[data-ind="{ident}"] .chip')).to_have_text(texto)
+
+
+@pytest.mark.browser
+def test_el_mapa_se_colorea_con_la_politica_de_seguridad_de_la_pagina(abre):  # noqa: F811
+    """Con un color que la política bloquea, todo el país sale negro: se lee como el nivel más alto en todas partes."""
+    from playwright.sync_api import expect
+
+    page, _, fallas = abre("#/publico/fen/salud", ids=None)
+    page.locator("#fen-ind").select_option("dengue-departamento")
+    expect(page.locator("#fen-mapa path")).to_have_count(25)
+    pintado = _pintado(page)
+    assert not [d for d, (relleno, _) in pintado.items() if relleno == "rgb(0, 0, 0)"]
+    assert len({opacidad for _, opacidad in pintado.values()}) > 5
+    assert "fen-rayas" in pintado["Tacna"][0]  # de 1 a 4 casos: suprimido, no cero
+    assert (pintado["Moquegua"][1], pintado["La Libertad"][1]) == (0, 1)  # informa 0, y el que más casos tiene
+    assert not fallas, fallas
+
+
+def _pintado(page) -> dict[str, list]:
+    """{departamento: [relleno, opacidad]} como los pintó el navegador."""
+    return page.locator("#fen-mapa path").evaluate_all("""ps => Object.fromEntries(ps.map((p) => {
+      const s = getComputedStyle(p);
+      return [p.querySelector('title').textContent.split(':')[0], [s.fill, Number(s.fillOpacity)]];
+    }))""")
+
+
+@pytest.mark.browser
+def test_solo_el_tema_abierto_sale_marcado(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, _ = abre("#/publico/fen/vias", ids=None)
+    expect(page.locator(".fen-nav a[aria-current]")).to_have_text(["Vías"])
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("tema", ["agua", "lluvias", "vias", "salud", "social", "alimentos"])
+def test_cada_tema_cumple_la_vara_de_las_subpestanas(abre, tema):  # noqa: F811
+    assert revisa(abre, f"fen/{tema}", ids=None) == []

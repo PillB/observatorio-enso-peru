@@ -2,7 +2,7 @@
 
 Datos públicos reunidos a mano el 24 de diciembre de 2026 para la mitad externa del tablero: agua, ríos, vías, salud,
 conflictos, precios y cultivos. **Es una foto: no se actualiza sola y no es un aviso oficial.** La muestra la
-pestaña «Tablero» del sitio, que lee la copia de `public/assets/tablero/fen-2026-12-24/`.
+subpestaña pública `/tablero/#/publico/fen`, que lee la copia de `public/assets/tablero/fen-2026-12-24/`.
 
 - `data/tablero/fen-2026-12-24/tablas/`: una tabla CSV por tema, con el `ubigeo` más fino que se puede afirmar (2, 4 o 6
   dígitos; léalo como texto).
@@ -17,7 +17,7 @@ pestaña «Tablero» del sitio, que lee la copia de `public/assets/tablero/fen-2
 - `rango`: 0 a 3, la escala de `python/enso/severity.py`. Solo lo llevan los ríos que pasaron el
   umbral naranja o rojo de la ANA, que no publica umbral amarillo: por debajo queda en `null`, no en 0. Las
   escalas de MIDAGRI y CENEPRED no tienen equivalencia acordada: su nivel queda en `nivelFuente` y `rango` en `null`.
-- En la pestaña, el estado se vuelve a calcular con `maxDias` y la fecha del día en que se mira: pasado el plazo, el dato
+- En la subpestaña, el estado se vuelve a calcular con `maxDias` y la fecha del día en que se mira: pasado el plazo, el dato
   sale «Atrasado» aunque aquí diga `vigente`.
 - `metodo`: `oficial`, `cálculo propio` o `titulares` (solo prensa).
 

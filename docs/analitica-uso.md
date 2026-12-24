@@ -5,7 +5,7 @@ datos, cuál resulta más cómoda.
 
 | | A · Clásica | B · Agrupada |
 |---|---|---|
-| Navegación | Las catorce pestañas en una fila (en el teléfono se desliza) | Cinco secciones con submenú: Inicio, El Niño, Lugares, Datos y Asistente; bajo la cabecera, las pestañas de la sección actual |
+| Navegación | Las trece pestañas en una fila (en el teléfono se desliza) | Cinco secciones con submenú: Inicio, El Niño, Lugares, Datos y Asistente; bajo la cabecera, las pestañas de la sección actual |
 | Secciones largas de consulta | Desplegadas | Plegadas con una vista previa y «Mostrar toda la sección» |
 | Listas de más de 15 entradas | Completas | Las 12 primeras y «Ver N más» |
 
@@ -14,7 +14,7 @@ que mostrar y al imprimir sale todo desplegado.
 
 | Sección de la B | Pestañas |
 |---|---|
-| Inicio | Resumen, Boletín, Tablero |
+| Inicio | Resumen, Boletín |
 | El Niño | El Niño Costero, Pacífico, Océano y atmósfera, Historia |
 | Lugares | Mi zona, Noticias, Memoria de desastres, Mapa |
 | Datos | Datos, Metodología |

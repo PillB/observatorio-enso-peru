@@ -1,15 +1,16 @@
-// Pestaña «Tablero»: los datos externos sobre El Niño, por tema, con una subpestaña para el detalle de cada uno.
+// Subpestaña pública «Foto del 24 de diciembre»: los datos externos sobre El Niño, por tema, con el detalle de cada uno.
 //
-// Es independiente del resto del sitio: app.js la pide solo al abrirla (import dinámico) y, si falla, lo dice aquí sin
-// tocar las demás pestañas. Lee copias fijas (assets/tablero/, que escribe python -m tools.tablero_fen), no la
-// publicación diaria. Por eso el estado de cada dato se calcula con la fecha de hoy y no con la de la foto: un dato que
-// era vigente el 24 de diciembre no lo es semanas después.
+// La aloja ../publico.js, que la pide al abrirla y dice si falla (docs/tablero/subpestanas.md). Lee copias fijas
+// (assets/tablero/, que escribe python -m tools.tablero_fen), no la publicación diaria. Por eso el estado de cada dato se
+// calcula con la fecha de hoy y no con la de la foto: un dato que era vigente el 24 de diciembre no lo es semanas después.
 
-import { html, raw, safeUrl, $ } from './lib/dom.js';
-import * as F from './lib/format.js';
-import { ICON } from './icons.js';
+import { html, raw, safeUrl, $ } from '../../lib/dom.js';
+import * as F from '../../lib/format.js';
+import { ICON } from '../../icons.js';
 
-export const BASE = 'assets/tablero/fen-2026-12-24/';
+const DATOS = new URL('../../../tablero/fen-2026-12-24/', import.meta.url);
+const MAPA = new URL('../../../peru-map.json', import.meta.url);
+const RUTA = '#/publico/fen';
 const PAGE = 15;
 
 /** Subpestañas: qué dimensiones del tablero junta cada una (las diez, sin repetir ninguna). */
@@ -65,11 +66,8 @@ export function textoValor(i, v) {
   return i.rangoPorDepartamento ? NIVEL_RIO[v] : F.fmtNumber(v);
 }
 
-/** El tema que pide la dirección (#/tablero?tema=agua) o null: el panorama. */
-export function temaDe(hash) {
-  const id = new URLSearchParams(String(hash).split('?')[1] || '').get('tema');
-  return TEMAS.find((t) => t.id === id) || null;
-}
+/** El tema que pide la dirección (#/publico/fen/agua llega como «agua») o null: el panorama. */
+export const temaDe = (resto) => TEMAS.find((t) => t.id === resto) || null;
 
 const ext = (url, text) => (/^https?:/.test(url || '') ? html`<a href="${safeUrl(url)}" rel="noopener" target="_blank">${text}</a>` : text);
 const numero = (v) => F.fmtNumber(v, Number.isInteger(v) ? 0 : String(v).split('.')[1].length);
@@ -78,14 +76,17 @@ const numero = (v) => F.fmtNumber(v, Number.isInteger(v) ? 0 : String(v).split('
 // Partes de la vista
 // ---------------------------------------------------------------------------
 function subnav(actual) {
-  const link = (id, nombre) => html`<a class="btn${(actual?.id || '') === id ? '' : ' ghost'}" href="#/tablero${id ? `?tema=${id}` : ''}" aria-current="${(actual?.id || '') === id ? 'page' : 'false'}">${nombre}</a>`;
-  return html`<nav class="tb-nav" aria-label="Temas del tablero">${link('', 'Panorama')}${TEMAS.map((t) => link(t.id, t.nombre))}</nav>`;
+  const link = (id, nombre) => {
+    const abierto = (actual?.id || '') === id;
+    return html`<a class="btn${abierto ? '' : ' ghost'}" href="${RUTA}${id && `/${id}`}" ${abierto ? raw('aria-current="page"') : ''}>${nombre}</a>`;
+  };
+  return html`<nav class="fen-nav" aria-label="Temas">${link('', 'Panorama')}${TEMAS.map((t) => link(t.id, t.nombre))}</nav>`;
 }
 
 function aviso(doc, hoy) {
   const n = dias(doc.corte.slice(0, 10), hoy);
   const hace = n < 1 ? 'de hoy' : n === 1 ? 'de ayer' : `de hace ${n} días`;
-  return html`<div class="notice notice-warn">${raw(ICON.clock)}<p><strong>Es una foto del ${F.fmtDate(doc.corte.slice(0, 10))} (${hace}) y no se actualiza sola.</strong> No es un aviso oficial. Para los avisos de hoy, vea <a href="#/noticias">Noticias</a>.</p></div>`;
+  return html`<div class="notice notice-warn">${raw(ICON.clock)}<p><strong>Es una foto del ${F.fmtDate(doc.corte.slice(0, 10))} (${hace}) y no se actualiza sola.</strong> No es un aviso oficial. Para los avisos de hoy, vea <a href="../#/noticias">Noticias</a>.</p></div>`;
 }
 
 function valorGrande(i) {
@@ -107,22 +108,23 @@ function tarjeta(i, hoy) {
 function resumen(inds, hoy) {
   const fila = (i) => {
     const [cls, txt] = estadoHoy(i, hoy);
-    return html`<tr data-ind="${i.id}"><th scope="row"><a href="#/tablero?tema=${temaDeIndicador(i).id}">${i.titulo}</a></th>
-      <td>${i.valor === null ? html`<span class="small">${i.motivo}</span>` : html`<strong class="tb-num">${numero(i.valor)}</strong> <span class="small">${i.unidad}</span>`}</td>
+    return html`<tr data-ind="${i.id}"><th scope="row"><a href="${RUTA}/${temaDeIndicador(i).id}">${i.titulo}</a></th>
+      <td>${i.valor === null ? html`<span class="small">${i.motivo}</span>` : html`<strong class="fen-num">${numero(i.valor)}</strong> <span class="small">${i.unidad}</span>`}</td>
       <td class="small">${i.corte ? F.fmtDateShort(i.corte.slice(0, 10)) : '—'}</td><td><span class="chip chip-${cls}">${txt}</span></td>
       <td class="small">${ext(i.url, i.fuente || 'ver enlace')}</td></tr>`;
   };
-  return html`<div class="table-wrap"><table class="tb-res"><caption class="visually-hidden">Todos los indicadores del tablero</caption><thead><tr><th scope="col">Indicador</th><th scope="col">Valor</th><th scope="col">Dato al</th><th scope="col">Estado</th><th scope="col">Fuente</th></tr></thead><tbody>${inds.map(fila)}</tbody></table></div>`;
+  return html`<div class="table-wrap"><table class="fen-res"><caption class="visually-hidden">Todos los indicadores del tablero</caption><thead><tr><th scope="col">Indicador</th><th scope="col">Valor</th><th scope="col">Dato al</th><th scope="col">Estado</th><th scope="col">Fuente</th></tr></thead><tbody>${inds.map(fila)}</tbody></table></div>`;
 }
 
 let DIM_OF = {};
 const temaDeIndicador = (i) => TEMAS.find((t) => t.dims.includes(DIM_OF[i.id]));
 
-const relleno = (v, max) => {
-  if (v === undefined) return 'var(--bg-sunk)';
-  if (v === null) return 'url(#tb-rayas)';
-  return `color-mix(in srgb, var(--brand) ${v ? Math.round(20 + (80 * v) / max) : 0}%, var(--bg-elev))`;
-};
+/** El color de un departamento, como atributos de SVG: la política de la página bloquea style="…" y lo dejaría negro. */
+function relleno(v, max) {
+  if (v === undefined) return raw('fill="var(--bg-sunk)"');
+  if (v === null) return raw('fill="url(#fen-rayas)"');
+  return raw(`fill="var(--brand)" fill-opacity="${v ? (0.2 + (0.8 * v) / max).toFixed(2) : 0}"`);
+}
 
 /** Mapa y lista por departamento de un indicador. La lista dice en palabras lo mismo que el mapa. */
 function porDepartamento(i, geo) {
@@ -131,9 +133,9 @@ function porDepartamento(i, geo) {
   const nombre = Object.fromEntries(geo.departments.map((d) => [d.code, d.name]));
   const filas = Object.entries(v).sort(([, a], [, b]) => (b ?? -1) - (a ?? -1));
   const nulos = filas.some(([, x]) => x === null);
-  return html`<div class="tb-map">
-    <svg viewBox="0 0 ${geo.width} ${geo.height}" aria-hidden="true" focusable="false"><defs><pattern id="tb-rayas" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="var(--bg-elev)"/><rect width="3" height="9" fill="var(--fg-3)"/></pattern></defs>
-      ${geo.departments.map((d) => html`<path d="${d.d}" style="fill:${relleno(v[d.code], max)}"><title>${d.name}: ${v[d.code] === undefined ? 'no figura en la fuente' : textoValor(i, v[d.code])}</title></path>`)}</svg>
+  return html`<div class="fen-map">
+    <svg viewBox="0 0 ${geo.width} ${geo.height}" aria-hidden="true" focusable="false"><defs><pattern id="fen-rayas" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="var(--bg-elev)"/><rect width="3" height="9" fill="var(--fg-3)"/></pattern></defs>
+      ${geo.departments.map((d) => html`<path d="${d.d}" ${relleno(v[d.code], max)}><title>${d.name}: ${v[d.code] === undefined ? 'no figura en la fuente' : textoValor(i, v[d.code])}</title></path>`)}</svg>
     <div><p class="small">${nulos ? html`Rayado, «sin dato»: ${i.motivoSinDato} ` : ''}Los departamentos en gris no figuran en esta fuente; eso no prueba que no tengan casos.</p>
       <div class="table-wrap"><table class="data"><caption class="visually-hidden">${i.titulo}, por departamento</caption><thead><tr><th scope="col">Departamento</th><th scope="col">${i.rangoPorDepartamento ? 'Nivel más alto' : 'Cantidad'}</th></tr></thead>
       <tbody>${filas.map(([c, x]) => html`<tr><th scope="row">${nombre[c]}</th><td>${textoValor(i, x)}</td></tr>`)}</tbody></table></div></div></div>`;
@@ -142,23 +144,23 @@ function porDepartamento(i, geo) {
 function seccionMapa(inds) {
   const con = inds.filter(valoresDe);
   if (!con.length) return '';
-  return html`<section class="card" aria-labelledby="tb-mapa-h"><div class="section-head"><h2 id="tb-mapa-h">Por departamento</h2></div>
-    <label class="tb-f"><span>Indicador</span><select class="input" id="tb-ind">${con.map((i) => html`<option value="${i.id}">${i.titulo}</option>`)}</select></label>
-    <div id="tb-mapa"></div></section>`;
+  return html`<section class="card" aria-labelledby="fen-mapa-h"><div class="section-head"><h2 id="fen-mapa-h">Por departamento</h2></div>
+    <label class="fen-f"><span>Indicador</span><select class="input" id="fen-ind">${con.map((i) => html`<option value="${i.id}">${i.titulo}</option>`)}</select></label>
+    <div id="fen-mapa"></div></section>`;
 }
 
 function seccionTablas(tablas) {
-  return html`<section class="card" aria-labelledby="tb-tabla-h"><div class="section-head"><h2 id="tb-tabla-h">Tablas</h2><a class="btn ghost" id="tb-csv" download>Descargar (CSV)</a></div>
-    <div class="tb-fs"><label class="tb-f"><span>Tabla</span><select class="input" id="tb-tabla">${tablas.map((t) => html`<option value="${t.id}">${t.titulo}</option>`)}</select></label>
-    <label class="tb-f"><span>Buscar en la tabla</span><input class="input" id="tb-q" type="search" placeholder="Ej.: Piura"></label></div>
-    <p class="muted small" id="tb-nota"></p>
-    <div class="table-wrap" id="tb-filas"></div>
-    <div class="row tb-pag"><button type="button" class="btn ghost" id="tb-ant">Anterior</button><button type="button" class="btn ghost" id="tb-sig">Siguiente</button><span id="tb-n" role="status"></span></div></section>`;
+  return html`<section class="card" aria-labelledby="fen-tabla-h"><div class="section-head"><h2 id="fen-tabla-h">Tablas</h2><a class="btn ghost" id="fen-csv" download>Descargar (CSV)</a></div>
+    <div class="fen-fs"><label class="fen-f"><span>Tabla</span><select class="input" id="fen-tabla">${tablas.map((t) => html`<option value="${t.id}">${t.titulo}</option>`)}</select></label>
+    <label class="fen-f"><span>Buscar en la tabla</span><input class="input" id="fen-q" type="search" placeholder="Ej.: Piura"></label></div>
+    <p class="muted small" id="fen-nota"></p>
+    <div class="table-wrap" id="fen-filas" role="region" tabindex="0" aria-label="Filas de la tabla"></div>
+    <div class="row fen-pag"><button type="button" class="btn ghost" id="fen-ant">Anterior</button><button type="button" class="btn ghost" id="fen-sig">Siguiente</button><span id="fen-n" role="status"></span></div></section>`;
 }
 
 function celda(c) {
   if (/^https?:/.test(c)) return ext(c, 'enlace');
-  if (/^\d{4}-\d\d-\d\d( |$)/.test(c)) return html`<span class="tb-fecha">${c}</span>`;
+  if (/^\d{4}-\d\d-\d\d( |$)/.test(c)) return html`<span class="fen-fecha">${c}</span>`;
   return c;
 }
 
@@ -170,28 +172,28 @@ function conectarTablas(root, tablas) {
   const st = { meta: null, cab: null, filas: [], pag: 0 };
   const pinta = () => {
     if (!st.cab) return; // todavía carga, o falló
-    const f = buscar(st.filas, $('#tb-q', root).value);
+    const f = buscar(st.filas, $('#fen-q', root).value);
     const n = Math.max(1, Math.ceil(f.length / PAGE));
-    $('#tb-filas', root).innerHTML = String(tablaHtml(st.cab, f.slice(st.pag * PAGE, (st.pag + 1) * PAGE), st.meta.titulo));
-    $('#tb-n', root).textContent = f.length ? `Página ${st.pag + 1} de ${n}, ${F.fmtNumber(f.length)} filas` : 'Ninguna fila coincide con la búsqueda.';
-    $('#tb-ant', root).disabled = st.pag === 0;
-    $('#tb-sig', root).disabled = st.pag >= n - 1;
+    $('#fen-filas', root).innerHTML = String(tablaHtml(st.cab, f.slice(st.pag * PAGE, (st.pag + 1) * PAGE), st.meta.titulo));
+    $('#fen-n', root).textContent = f.length ? `Página ${st.pag + 1} de ${n}, ${F.fmtNumber(f.length)} filas` : 'Ninguna fila coincide con la búsqueda.';
+    $('#fen-ant', root).disabled = st.pag === 0;
+    $('#fen-sig', root).disabled = st.pag >= n - 1;
   };
   // Mientras una tabla carga no queda nada de la anterior: sus filas saldrían con el título y la fuente de la nueva.
   const vacia = (texto) => {
     Object.assign(st, { cab: null, filas: [], pag: 0 });
-    $('#tb-filas', root).innerHTML = String(html`<p class="small">${texto}</p>`);
-    $('#tb-n', root).textContent = '';
-    $('#tb-ant', root).disabled = true;
-    $('#tb-sig', root).disabled = true;
+    $('#fen-filas', root).innerHTML = String(html`<p class="small">${texto}</p>`);
+    $('#fen-n', root).textContent = '';
+    $('#fen-ant', root).disabled = true;
+    $('#fen-sig', root).disabled = true;
   };
   const abre = async () => {
-    const meta = tablas.find((t) => t.id === $('#tb-tabla', root).value);
-    const url = `${BASE}tablas/${meta.id}.csv`;
+    const meta = tablas.find((t) => t.id === $('#fen-tabla', root).value);
+    const url = new URL(`tablas/${meta.id}.csv`, DATOS).href;
     st.meta = meta;
     vacia('Cargando la tabla…');
-    $('#tb-csv', root).href = url;
-    $('#tb-nota', root).innerHTML = String(html`Fuente: ${ext(meta.url, meta.fuente)}. Dato al ${F.fmtDate(meta.corte.slice(0, 10))}. ${meta.nota}`);
+    $('#fen-csv', root).href = url;
+    $('#fen-nota', root).innerHTML = String(html`Fuente: ${ext(meta.url, meta.fuente)}. Dato al ${F.fmtDate(meta.corte.slice(0, 10))}. ${meta.nota}`);
     try {
       const [cab, ...filas] = leerCsv(await pide(url, 'text'));
       if (st.meta !== meta) return; // ya se eligió otra tabla
@@ -203,17 +205,17 @@ function conectarTablas(root, tablas) {
     }
   };
   const mueve = (d) => () => { st.pag += d; pinta(); };
-  $('#tb-tabla', root).addEventListener('change', () => { $('#tb-q', root).value = ''; abre(); });
-  $('#tb-q', root).addEventListener('input', () => { st.pag = 0; pinta(); });
-  $('#tb-ant', root).addEventListener('click', mueve(-1));
-  $('#tb-sig', root).addEventListener('click', mueve(1));
+  $('#fen-tabla', root).addEventListener('change', () => { $('#fen-q', root).value = ''; abre(); });
+  $('#fen-q', root).addEventListener('input', () => { st.pag = 0; pinta(); });
+  $('#fen-ant', root).addEventListener('click', mueve(-1));
+  $('#fen-sig', root).addEventListener('click', mueve(1));
   return abre();
 }
 
 function conectarMapa(root, inds, geo) {
-  const sel = $('#tb-ind', root);
+  const sel = $('#fen-ind', root);
   if (!sel) return;
-  const pinta = () => { $('#tb-mapa', root).innerHTML = String(porDepartamento(inds.find((i) => i.id === sel.value), geo)); };
+  const pinta = () => { $('#fen-mapa', root).innerHTML = String(porDepartamento(inds.find((i) => i.id === sel.value), geo)); };
   sel.addEventListener('change', pinta);
   pinta();
 }
@@ -228,16 +230,17 @@ async function pide(url, tipo = 'json') {
 }
 
 /** Pinta la vista en ``root``. Si la persona ya cambió de pestaña, ``root`` no está en la página y no hace nada. */
-export async function montar(root, hash = location.hash, hoy = hoyLima()) {
-  const [doc, manifiesto, geo] = await Promise.all([pide(`${BASE}externo-provisional.json`), pide(`${BASE}tablas.json`), pide('assets/peru-map.json')]);
+export async function montar(root, { resto = '' } = {}) {
+  const hoy = hoyLima();
+  const [doc, manifiesto, geo] = await Promise.all([pide(new URL('externo-provisional.json', DATOS)), pide(new URL('tablas.json', DATOS)), pide(MAPA)]);
   if (!root.isConnected) return;
-  const tema = temaDe(hash);
+  const tema = temaDe(resto);
   DIM_OF = Object.fromEntries(doc.dimensiones.flatMap((d) => d.indicadores.map((i) => [i.id, d.id])));
   const inds = doc.dimensiones.filter((d) => !tema || tema.dims.includes(d.id)).flatMap((d) => d.indicadores);
   const tablas = manifiesto.tablas.filter((t) => !tema || tema.dims.includes(t.dimension));
   root.innerHTML = String(html`${aviso(doc, hoy)}${subnav(tema)}
-    <section${tema ? '' : raw(' class="card"')} aria-labelledby="tb-ind-h"><div class="section-head"><h2 id="tb-ind-h">${tema ? tema.nombre : 'Panorama'}</h2></div>
-      ${tema ? html`<div class="tb-grid">${inds.map((i) => tarjeta(i, hoy))}</div>` : resumen(inds, hoy)}</section>
+    <section${tema ? '' : raw(' class="card"')} aria-labelledby="fen-ind-h"><div class="section-head"><h2 id="fen-ind-h">${tema ? tema.nombre : 'Panorama'}</h2></div>
+      ${tema ? html`<div class="fen-grid">${inds.map((i) => tarjeta(i, hoy))}</div>` : resumen(inds, hoy)}</section>
     ${seccionMapa(inds)}${seccionTablas(tablas)}`);
   conectarMapa(root, inds, geo);
   await conectarTablas(root, tablas);

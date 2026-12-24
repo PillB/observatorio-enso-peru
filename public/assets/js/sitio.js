@@ -1,7 +1,7 @@
 // Versión del sitio, selector de versiones y medición anónima del uso.
 //
 // Dos versiones de todo el sitio (experimento «sitio» de ab.js), con el mismo contenido:
-//   A  Clásica: las catorce pestañas en una fila y cada sección desplegada.
+//   A  Clásica: las trece pestañas en una fila y cada sección desplegada.
 //   B  Agrupada: cinco secciones con submenús, una barra con las pestañas de la sección actual, las secciones largas
 //      de consulta plegadas (con una vista previa y «Mostrar toda la sección») y las listas largas cortadas en 12
 //      entradas con «Ver N más». Nada se quita: todo sigue a un clic, y el tutorial abre lo que necesita mostrar.
@@ -23,13 +23,13 @@ import { ab, EXPERIMENTS, OPT_OUT_KEY, optedOut, canSend } from './ab.js';
 import { applyGuides } from './leer.js';
 
 // Pestañas (ruta, nombre, icono). La versión A las muestra todas en este orden.
-export const NAV = [['', 'Resumen', 'home'], ['boletin', 'Boletín', 'bell'], ['tablero', 'Tablero', 'table'], ['costero', 'El Niño Costero', 'wave'], ['pacifico', 'Pacífico', 'globe'], ['oceano', 'Océano y atmósfera', 'layers'], ['mapa', 'Mapa', 'map'], ['historia', 'Historia', 'clock'], ['memoria', 'Memoria de desastres', 'pin'], ['zona', 'Mi zona', 'pin'], ['noticias', 'Noticias', 'news'], ['datos', 'Datos', 'table'], ['metodologia', 'Metodología', 'book'], ['asistente', 'Asistente', 'chat']];
+export const NAV = [['', 'Resumen', 'home'], ['boletin', 'Boletín', 'bell'], ['costero', 'El Niño Costero', 'wave'], ['pacifico', 'Pacífico', 'globe'], ['oceano', 'Océano y atmósfera', 'layers'], ['mapa', 'Mapa', 'map'], ['historia', 'Historia', 'clock'], ['memoria', 'Memoria de desastres', 'pin'], ['zona', 'Mi zona', 'pin'], ['noticias', 'Noticias', 'news'], ['datos', 'Datos', 'table'], ['metodologia', 'Metodología', 'book'], ['asistente', 'Asistente', 'chat']];
 const NAME = Object.fromEntries(NAV.map(([r, l]) => [r, l]));
 const ICONS = Object.fromEntries(NAV.map(([r, , i]) => [r, i]));
 
-// Versión B: las mismas catorce pestañas en cinco secciones, con una línea de qué hay en cada una.
+// Versión B: las mismas trece pestañas en cinco secciones, con una línea de qué hay en cada una.
 export const GROUPS = [
-  { id: 'inicio', label: 'Inicio', icon: 'home', tabs: [['', 'El estado de hoy, de un vistazo'], ['boletin', 'Los cambios del día, en una hoja'], ['tablero', 'Agua, vías, salud y precios, por tema']] },
+  { id: 'inicio', label: 'Inicio', icon: 'home', tabs: [['', 'El estado de hoy, de un vistazo'], ['boletin', 'Los cambios del día, en una hoja']] },
   { id: 'nino', label: 'El Niño', icon: 'wave', tabs: [['costero', 'ICEN y comunicados del ENFEN'], ['pacifico', 'RONI, ONI y las regiones Niño'], ['oceano', 'Mar, vientos, termoclina y SOI'], ['historia', 'Eventos pasados, comparados']] },
   { id: 'lugares', label: 'Lugares', icon: 'pin', tabs: [['zona', 'Historia y avisos de un lugar'], ['noticias', 'Avisos oficiales y noticias'], ['memoria', 'Desastres desde 1970, en el mapa'], ['mapa', 'Temperatura del mar en el mapa']] },
   { id: 'datos', label: 'Datos', icon: 'table', tabs: [['datos', 'Series, gráficos y descargas'], ['metodologia', 'Fuentes, vigencia y método']] },
@@ -69,8 +69,12 @@ function applyVersion() {
 // ---------------------------------------------------------------------------
 const chevron = '<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
 
+/** La pestaña del tablero estratégico: otra página, con su propio ingreso. Como la consola de revisores, solo existe donde
+ * corren las Functions; en una copia del sitio sin ellas, prepare_site quita #admin-link y esta pestaña tampoco sale. */
+const tabTablero = (clase) => ($('#admin-link') ? `<a class="${clase}" id="tablero-link" href="tablero/" title="Tablero estratégico: solo con usuario y contraseña">${ICON.shield || ICON.table}<span>Tablero</span></a>` : '');
+
 function navA() {
-  return NAV.map(([r, l, i]) => `<a href="#/${r}" data-route="${r}">${ICON[i] || ''}<span>${esc(l)}</span></a>`).join('');
+  return NAV.map(([r, l, i]) => `<a href="#/${r}" data-route="${r}">${ICON[i] || ''}<span>${esc(l)}</span></a>`).join('') + tabTablero('');
 }
 
 function navB() {
@@ -81,7 +85,7 @@ function navB() {
     }
     const items = g.tabs.map(([r, d]) => `<a href="#/${r}" data-route="${r}">${ICON[ICONS[r]] || ''}<span><span class="nm-name">${esc(NAME[r])}</span><span class="nm-desc">${esc(d)}</span></span></a>`).join('');
     return `<div class="nav-group" data-group="${g.id}"><button type="button" class="nav-gbtn" aria-expanded="false" aria-controls="ng-${g.id}">${ICON[g.icon] || ''}<span>${esc(g.label)}</span>${chevron}</button><div class="nav-menu" id="ng-${g.id}" hidden>${items}</div></div>`;
-  }).join('');
+  }).join('') + tabTablero('nav-solo');
 }
 
 function closeMenus(except = null) {

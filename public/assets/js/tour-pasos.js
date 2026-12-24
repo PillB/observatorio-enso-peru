@@ -114,13 +114,6 @@ export const TOURS = [
     ],
   },
   {
-    id: 'tablero', tab: 'tablero', next: null, title: 'Tablero', desc: 'Datos externos sobre El Niño, por tema.',
-    steps: [
-      { route: '#/tablero', target: '.tb-nav', title: 'Los temas', text: 'Panorama junta todo. Cada tema abre su detalle: indicadores, mapa por departamento y tablas.' },
-      { route: '#/tablero', target: '.tb-fs', title: 'Las tablas', text: 'Elija una tabla y busque un lugar. «Descargar (CSV)» baja la tabla completa.' },
-    ],
-  },
-  {
     id: 'costero', tab: 'costero', next: 'pacifico', title: 'El Niño Costero', desc: 'ICEN, Niño 1+2 y el sistema de alerta del ENFEN.',
     steps: [
       { route: '#/costero', target: '[data-tour-id="coastal-status"] .status-card', title: 'Estado del ENFEN', text: 'El ENFEN declara «Vigilancia» cuando es más probable que ocurra un evento a que no, y «Alerta» cuando ya comenzó o se espera que se consolide.' },

@@ -123,6 +123,10 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("cenepred-coen-fen-2027", "riesgo", "Escenario de riesgo ante El Niño 2026-2027, por manzana (Piura, Tumbes y Lambayeque)",
      "CENEPRED", "https://sigrid.cenepred.gob.pe/sigridv3/", "Manzanas en riesgo, con población y viviendas del censo 2017 "
      "(INEI)", ("memoria", "zona"), PUBLICA),
+    ("ecmwf-ens-lluvia", "riesgo", "Probabilidad de lluvia a 15 días (modelo IFS, 51 pronósticos, datos abiertos)", "ECMWF",
+     "https://data.ecmwf.int/forecasts/", "Lo que viene, en el tablero estratégico. Es un modelo, no un aviso", (), "CC BY 4.0"),
+    ("senamhi-sonics-silvia", "riesgo", "Modelos SONICS (crecidas de ríos, 7 días) y SILVIA (movimientos en masa, 3 días)", "SENAMHI",
+     "https://idesep.senamhi.gob.pe/geoserver/", "Lo que viene, en el tablero estratégico. Son modelos, no avisos", (), PUBLICA),
     ("indeci-limites", "territorio", "Límites de distritos, provincias y departamentos", "INDECI (GEOSINPAD)",
      "https://geosinpad.indeci.gob.pe/", "Dibujar los mapas del Perú y ubicar coordenadas",
      ("boletin", "memoria", "zona", "noticias"), PUBLICA),

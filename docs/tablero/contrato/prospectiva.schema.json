@@ -1,0 +1,381 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "tablero-prospectiva/1",
+ "title": "Pantalla 2: lo que viene (la escribe el track 3)",
+ "$defs": {
+  "utc": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+   "description": "UTC, segundos, con Z"
+  },
+  "dia": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+   "description": "día calendario de Lima"
+  },
+  "ambito": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "nivel",
+    "codigo",
+    "nombre"
+   ],
+   "properties": {
+    "nivel": {
+     "enum": [
+      "nacional",
+      "departamento",
+      "provincia",
+      "distrito",
+      "cuenca",
+      "estacion",
+      "punto"
+     ]
+    },
+    "codigo": {
+     "type": "string",
+     "description": "UBIGEO del INEI (2, 4 o 6 dígitos), código de cuenca o de estación; «PE» si es nacional"
+    },
+    "nombre": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  }
+ },
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "demo",
+  "generadoEn",
+  "corridas",
+  "pronosticos",
+  "expuestos",
+  "verificacion"
+ ],
+ "properties": {
+  "schema": {
+   "const": "tablero-prospectiva/1"
+  },
+  "demo": {
+   "type": "boolean"
+  },
+  "generadoEn": {
+   "$ref": "#/$defs/utc"
+  },
+  "corridas": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "fuente",
+     "modelo",
+     "corrida",
+     "licencia",
+     "estado",
+     "detalle"
+    ],
+    "properties": {
+     "fuente": {
+      "type": "string",
+      "minLength": 1
+     },
+     "modelo": {
+      "type": "string",
+      "minLength": 1
+     },
+     "corrida": {
+      "$ref": "#/$defs/utc"
+     },
+     "licencia": {
+      "type": "string",
+      "minLength": 1
+     },
+     "estado": {
+      "enum": [
+       "ok",
+       "atrasado",
+       "sin_dato",
+       "error"
+      ]
+     },
+     "detalle": {
+      "anyOf": [
+       {
+        "type": "string",
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "pronosticos": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "peligro",
+     "ambito",
+     "dia",
+     "horizonte",
+     "tramo",
+     "clase",
+     "fuente",
+     "nivel",
+     "probabilidades",
+     "calibrado",
+     "lectura"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "peligro": {
+      "enum": [
+       "lluvia",
+       "inundacion_fluvial",
+       "movimiento_masa",
+       "quebrada",
+       "dengue"
+      ]
+     },
+     "ambito": {
+      "$ref": "#/$defs/ambito"
+     },
+     "dia": {
+      "$ref": "#/$defs/dia"
+     },
+     "horizonte": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 14
+     },
+     "tramo": {
+      "enum": [
+       "1-3",
+       "4-7",
+       "8-14"
+      ]
+     },
+     "clase": {
+      "enum": [
+       "aviso_oficial",
+       "modelo_oficial",
+       "modelo_externo"
+      ]
+     },
+     "fuente": {
+      "type": "string",
+      "minLength": 1
+     },
+     "nivel": {
+      "anyOf": [
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "rango",
+         "texto",
+         "escala",
+         "original"
+        ],
+        "properties": {
+         "rango": {
+          "anyOf": [
+           {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "0 sin peligro, 1 amarillo, 2 naranja, 3 rojo: el mismo orden que python/enso/severity.py. null = la fuente no da nivel"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "texto": {
+          "type": "string",
+          "minLength": 1
+         },
+         "escala": {
+          "type": "string",
+          "minLength": 1
+         },
+         "original": {
+          "type": [
+           "string",
+           "number"
+          ],
+          "description": "el valor tal como lo da la fuente, sin traducir"
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "probabilidades": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "evento",
+        "p",
+        "pVecindad"
+       ],
+       "properties": {
+        "evento": {
+         "type": "string",
+         "pattern": "^lluvia24h>\\d+mm$"
+        },
+        "p": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "pVecindad": {
+         "anyOf": [
+          {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1,
+           "description": "máximo de las 9 celdas vecinas: incertidumbre de posición"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "calibrado": {
+      "type": "boolean"
+     },
+     "lectura": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "expuestos": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "ambito",
+     "dia",
+     "que",
+     "cantidad",
+     "total",
+     "nivelMinimo",
+     "fuente"
+    ],
+    "properties": {
+     "ambito": {
+      "$ref": "#/$defs/ambito"
+     },
+     "dia": {
+      "$ref": "#/$defs/dia"
+     },
+     "que": {
+      "enum": [
+       "establecimientos_salud",
+       "km_vias",
+       "centros_poblados",
+       "escuelas"
+      ]
+     },
+     "cantidad": {
+      "type": "number"
+     },
+     "total": {
+      "type": "number"
+     },
+     "nivelMinimo": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+     },
+     "fuente": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "verificacion": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evento",
+     "tramo",
+     "casos",
+     "brier",
+     "brierClimatologia",
+     "desde",
+     "hasta"
+    ],
+    "properties": {
+     "evento": {
+      "type": "string",
+      "minLength": 1
+     },
+     "tramo": {
+      "enum": [
+       "1-3",
+       "4-7",
+       "8-14"
+      ]
+     },
+     "casos": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "brier": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "brierClimatologia": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "desde": {
+      "$ref": "#/$defs/dia"
+     },
+     "hasta": {
+      "$ref": "#/$defs/dia"
+     }
+    }
+   }
+  }
+ }
+}

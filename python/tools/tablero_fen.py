@@ -8,7 +8,7 @@ El formato es provisional (``tablero-externo/0-provisional``) porque el contrato
 en ``main``. Cuando esté, solo cambia ``indicador`` y ``documento``.
 
 Uso:
-    python -m tools.tablero_fen            # escribe el documento y la copia que lee la pestaña «Tablero»
+    python -m tools.tablero_fen            # escribe el documento y la copia que lee la subpestaña «fen»
     python -m tools.tablero_fen --check    # 0 al día · 1 el documento o la copia no corresponden a las tablas
 """
 
@@ -25,7 +25,7 @@ from typing import Callable, Iterable, Optional
 
 BASE = Path(__file__).resolve().parents[2] / "data" / "tablero" / "fen-2026-12-24"
 OUT = BASE / "externo-provisional.json"
-#: Copia que lee la pestaña «Tablero» del sitio (``public/assets/js/tablero.js``).
+#: Copia que lee la subpestaña pública (``public/assets/js/tablero/publico/fen.js``).
 PUBLICO = BASE.parents[2] / "public" / "assets" / "tablero" / BASE.name
 SCHEMA = "tablero-externo/0-provisional"
 #: Hora de Lima de la consulta del registro de Sunass: separa los cortes en curso de los que ya debían terminar.

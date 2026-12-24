@@ -27,7 +27,7 @@ def test_version_b_keeps_every_tab_and_the_server_knows_every_route():
     sitio = (ROOT / "public" / "assets" / "js" / "sitio.js").read_text(encoding="utf-8")
     nav = re.search(r"export const NAV = (\[\[.*?\]\]);", sitio).group(1)
     routes = re.findall(r"\['([a-z]*)', '[^']+', '[a-z]+'\]", nav)
-    assert len(routes) == 14 and len(set(routes)) == 14
+    assert len(routes) == 13 and len(set(routes)) == 13
     groups = sitio[sitio.index("export const GROUPS"):sitio.index("const groupOf")]
     grouped = re.findall(r"\[\['?([a-z]*)'?, '|\], \['([a-z]*)', '", groups)
     in_groups = re.findall(r"\['([a-z]*)', '[^']+'\]", groups)
@@ -40,6 +40,23 @@ def test_version_b_keeps_every_tab_and_the_server_knows_every_route():
     fold = sitio[sitio.index("export const FOLD"):sitio.index("export const LIST_MAX")]
     for hid in re.findall(r"'([a-z-]+-h)'", fold):
         assert f'id="{hid}"' in js, hid
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("script", ["", "B"])
+def test_the_dashboard_tab_is_last_in_both_versions_and_opens_its_own_login(site, browser, script):
+    base, _ = site
+    ctx, pg = _ctx(browser, script=SET_B if script else "")
+    try:
+        go(pg, base)
+        tab = pg.locator("#nav > a").last
+        assert tab.inner_text().strip() == "Tablero"
+        tab.click()
+        pg.wait_for_url("**/tablero/")
+        assert pg.locator("h1").inner_text() == "Tablero estratégico El Niño"
+        assert pg.locator("#pantallas").is_hidden()
+    finally:
+        ctx.close()
 
 
 def test_no_third_party_tracker_and_the_page_can_reach_its_own_api_only():
@@ -100,18 +117,18 @@ def test_switcher_changes_the_whole_site_keeps_it_and_nothing_is_lost(site, brow
     ctx, pg = _ctx(browser)
     try:
         go(pg, base, "metodologia")
-        # Sin servidor de analítica y sin elección: versión A, con las catorce pestañas a la vista.
+        # Sin servidor de analítica y sin elección: versión A, con las trece pestañas a la vista.
         assert pg.locator("html").get_attribute("data-sitio") == "A"
-        assert pg.locator("#nav > a").count() == 14
+        assert pg.locator("#nav > a[data-route]").count() == 13
         btn = pg.locator("#ver-btn")
         expect(btn).to_contain_text("Versión A")
         btn.click()
         expect(pg.get_by_role("dialog", name="Versiones del sitio")).to_be_visible()
         pg.get_by_role("radio", name=re.compile("Versión B")).check()
         expect(btn).to_contain_text("Versión B")
-        # B: cinco secciones; las catorce pestañas siguen ahí, dentro de los menús.
+        # B: cinco secciones; las trece pestañas siguen ahí, dentro de los menús.
         assert pg.locator("#nav > [data-group]").count() == 5
-        assert pg.locator("#nav a[data-route]").count() == 14
+        assert pg.locator("#nav a[data-route]").count() == 13
         expect(pg.locator("#subnav a[aria-current=page]")).to_have_text("Metodología")
         # Lo largo queda plegado y se abre; el contenido está en la página en las dos versiones.
         gl = pg.locator("section.foldable", has=pg.locator("#gl-h"))
