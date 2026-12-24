@@ -27,11 +27,13 @@ on:
 
 permissions: {}
 
-# Un push nuevo cancela la revisión en curso del mismo PR. Las corridas a mano van en otro grupo: una prueba que no
-# comenta no debe cancelar la revisión que sí iba a comentar.
+# Un push nuevo espera a que termine la revisión en curso del mismo PR, y de varios push seguidos solo se revisa el
+# último. No la cancela: con cola en Actions, la revisión ya hecha espera un ejecutor para publicarse, y cancelarla ahí
+# la perdía (pasó en el #231). Además, así la siguiente lee los hilos que dejó la anterior y no los repite.
+# Las corridas a mano van en otro grupo: al quedar en espera, una prueba reemplazaría a la revisión que sí iba a comentar.
 concurrency:
   group: revision-ia-${{ github.event_name }}-${{ github.event.pull_request.number || inputs.pr }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   revisar:
