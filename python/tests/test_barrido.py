@@ -65,6 +65,18 @@ def test_the_sweep_says_it_could_not_check_when_the_site_is_down(capsys):
     assert "no se pudo hacer el barrido" in capsys.readouterr().err
 
 
+def test_the_sweep_follows_the_dashboard_link_and_only_forgives_its_session_question(site, browser):  # noqa: F811
+    """Sin cuenta, «¿hay sesión?» responde 401 y no es una falla; cualquier otra petición rota de esa página sí lo es."""
+    base, _ = site
+    solo_tablero = """addEventListener('DOMContentLoaded', () => {
+      const st = document.createElement('style'); st.textContent = 'a:not(#tablero-link), button, select, input, summary { display: none !important }';
+      if (!location.pathname.includes('/tablero/')) document.head.append(st); else if (%s) fetch('/api/tablero/estado');
+    });"""
+    limpia, rota = (barrido.barrer_pagina(browser, base, "A", "escritorio", "", maximo=4, extra=solo_tablero % x) for x in ("false", "true"))
+    assert limpia.tocados and (limpia.fallas, limpia.red, limpia.consola) == ([], [], []), barrido._lineas(limpia)
+    assert len(rota.red) == 1 and rota.red[0].endswith("/api/tablero/estado") and len(rota.consola) == 1, barrido._lineas(rota)
+
+
 def test_the_sweep_never_reports_measurement_or_sends_it():
     """Los avisos de medición se cortan (no ensucian los experimentos) y no cuentan como peticiones fallidas."""
     assert barrido.MEDICION.search("https://enso-peru.pages.dev/api/ab/e")
