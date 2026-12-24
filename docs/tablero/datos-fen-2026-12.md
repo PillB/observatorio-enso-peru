@@ -7,7 +7,7 @@ subpestaña pública `/tablero/#/publico/fen`, que lee la copia de `public/asset
 - `data/tablero/fen-2026-12-24/tablas/`: una tabla CSV por tema, con el `ubigeo` más fino que se puede afirmar (2, 4 o 6
   dígitos; léalo como texto).
 - `tablas.json`: de cada tabla, su fuente, enlace, corte, hora de consulta, frecuencia y cautelas (`nota`).
-- `externo-provisional.json`: las diez dimensiones externas del tablero con 43 indicadores calculados desde las tablas
+- `externo-provisional.json`: las diez dimensiones externas del tablero con 51 indicadores calculados desde las tablas
   y `noCuadra`, las cifras que difieren entre fuentes.
   Lo escribe `python -m tools.tablero_fen`, junto con la copia del sitio; `--check` comprueba que están al día.
 
@@ -36,6 +36,8 @@ contrato va un indicador por ámbito: `dengue-departamento`, por ejemplo, se sep
   lugar exacto. `sentido: baja` y `tope` marcan los indicadores donde lo grave es lo bajo (embalses, siembras).
 - Al elegir un departamento, cada fila dice lo de ese departamento, o por qué no puede: «sin dato» (se sabe que falta),
   «sin registros» (nada entra en ese conteo), «solo país» u «otro lugar». Ninguna de las cuatro es un cero.
+- `decide` dice para qué decisión sirve una cifra. Es una pregunta que el dato ayuda a responder, no una recomendación
+  oficial. Hoy lo tienen los de alimentos y precios.
 - No hay un puntaje que resuma los temas: juntar escalas sin equivalencia acordada diría algo que ninguna fuente dice.
 
 Sin mapa, porque su fuente no los da por departamento: alza de los alimentos, papa en Lima, canasta, producción agrícola de
@@ -88,6 +90,19 @@ Sin mapa, porque su fuente no los da por departamento: alza de los alimentos, pa
 - **Embalses.** Unos informan el porcentaje sobre su capacidad útil y otros sobre la total: no se comparan entre sí. El conteo
   de los que están bajo la mitad dice cuántos hay de cada clase. El dato de Poechos coincide con el del SENAMHI.
 - **Antecedentes de saqueos.** Es una base de prensa, no un censo.
+
+## Alimentos y precios
+
+La vista muestra nueve cifras elegidas para decidir; el resto queda en «Más datos», dentro del tema.
+
+- **Producción expuesta** (`arroz-riesgo`, `limon-riesgo`): suma lo que produjo en 2025 cada departamento que el MIDAGRI pone
+  en riesgo. No es producción perdida. Es un mínimo, porque el cuadro solo trae los cinco primeros de cada cultivo, y a la vez
+  cuenta el departamento entero aunque la alerta nombre solo unos valles.
+- **`gasto-familia`:** canasta de alimentos de 2025 por el alza en 12 meses. No hay canasta oficial de 2026.
+- **`hogares-golpeados`:** cuenta dos condiciones (pobreza e inflación mayores que las del país). No es un puntaje.
+- **`vias-alimentos`:** la vía interrumpida está en el departamento que más produce; no se sabe si es la que usa ese alimento.
+- **`alimentos`** en el documento es la tabla «Alimento por alimento». Falta el precio del arroz, las existencias, las
+  importaciones y los precios fuera de Lima.
 
 ## Qué falta
 

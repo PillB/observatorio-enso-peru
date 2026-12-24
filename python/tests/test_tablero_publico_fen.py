@@ -8,6 +8,7 @@ import csv
 import json
 import re
 import subprocess
+from itertools import product
 
 import pytest
 from test_geo_console import _need_node
@@ -36,7 +37,7 @@ CABE = DESBORDES.replace(".tb-hoja:not([hidden]) .tb-panel, .tb-cab", ".fen-pane
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (1920, 1080)])
 def test_la_vista_unica_entra_completa_sin_desplazarse(request, sitio, letra, ancho, alto):  # noqa: F811
-    """Con el país, con un departamento y con todo atrasado, que es cuando cada fila ocupa más."""
+    """Con cada mapa, con el país o un departamento, y con todo atrasado, que es cuando cada fila ocupa más."""
     assert CABE.count("fen-") == 5  # la medida apunta a esta vista: con un selector vacío pasaría siempre
     ctx = request.getfixturevalue(letra).new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
     try:
@@ -47,10 +48,12 @@ def test_la_vista_unica_entra_completa_sin_desplazarse(request, sitio, letra, an
             page.reload()
             page.locator("#fen-v-dibujo path").first.wait_for()
             assert page.locator(".fen-panel:visible").count() == 10
-            for dep, capa in (("", "lluvia-riesgo"), ("20", "vias-restringidas"), ("16", "siembras")):
+            capas = page.locator("#fen-v-capa option").evaluate_all("os => os.map((o) => o.value)")
+            assert len(capas) == 31
+            for dep, capa in product(("", "20", "16"), capas):
                 page.locator("#fen-v-dep").select_option(dep)
                 page.locator("#fen-v-capa").select_option(capa)
-                malos[dia[:10], dep] = page.evaluate(CABE)
+                malos[dia[:10], dep, capa] = page.evaluate(CABE)
         assert {k: m for k, m in malos.items() if m} == {}
     finally:
         ctx.close()
@@ -70,8 +73,8 @@ def test_una_fila_pinta_el_mapa_y_un_departamento_cambia_todas_las_filas(abre): 
     page.locator('#fen-v-dibujo path[data-dep="14"]').click()  # Lambayeque
     expect(page.locator("#fen-v-de")).to_have_text("Lambayeque")
     expect(page.locator("#fen-v-dep")).to_have_value("14")
-    # Defensoría no trae a Lambayeque: sin dato. MIDAGRI: -53,1 %. Poechos queda en Piura. El alza de alimentos es nacional.
-    for ident, texto in (("conflictos", "sin dato"), ("siembras", "-53,1"), ("embalse-poechos", "otro lugar"), ("alimentos-12m", "solo país"),
+    # Defensoría no trae a Lambayeque: sin dato. MIDAGRI: 4323 ha menos. Poechos queda en Piura. El gasto de una familia es nacional.
+    for ident, texto in (("conflictos", "sin dato"), ("siembras-normal", "-4323"), ("embalse-poechos", "otro lugar"), ("gasto-familia", "solo país"),
                          ("vias-interrumpidas", "2"), ("dengue-nacional", "30.125")):
         expect(cifra(ident)).to_have_text(texto)
     page.locator('.fen-panel[data-dim="agua"] h3 a').click()
@@ -80,7 +83,7 @@ def test_una_fila_pinta_el_mapa_y_un_departamento_cambia_todas_las_filas(abre): 
     expect(page.locator("#fen-v-de")).to_have_text("Lambayeque")  # se vuelve al mismo sitio
     expect(page.locator('[data-capa="vias-interrumpidas"]')).to_have_attribute("aria-pressed", "true")
     page.locator("#fen-v-dep").select_option("")
-    expect(cifra("siembras")).to_have_text("-9,4")
+    expect(cifra("siembras-normal")).to_have_text("-59.755")
     assert not fallas, fallas
 
 
@@ -93,7 +96,7 @@ def test_la_vista_dice_lo_que_no_cuadra_y_cuanto_esta_al_dia(abre):  # noqa: F81
     page.reload()
     expect(page.locator(".fen-v-no li")).to_have_count(3)
     expect(page.locator(".tb-publica .notice")).to_contain_text("foto del 24 de diciembre de 2026")
-    expect(page.locator(".fen-v-cab p")).to_contain_text("33 de 39 cifras al día")  # 4 atrasadas y 2 sin dato
+    expect(page.locator(".fen-v-cab p")).to_contain_text("33 de 38 cifras al día")  # 4 atrasadas y 2 sin dato
     expect(page.locator('[data-ind="conflictos"] .fen-viejo')).to_have_text("54 d, atrasado")
 
 
@@ -274,3 +277,22 @@ def test_una_celda_con_dos_fuentes_da_dos_enlaces(abre):  # noqa: F811
     enlaces = page.locator("#fen-filas tbody a")
     expect(enlaces).to_have_text(["enlace 1", "enlace 2"])
     assert not [u for u in enlaces.evaluate_all("as => as.map((a) => a.href)") if "|" in u or "%7C" in u or "%20" in u]
+
+
+@pytest.mark.browser
+def test_alimentos_dice_para_que_decision_sirve_y_compara_alimento_por_alimento(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, _ = abre("#/publico/fen", ids=None)
+    page.locator('[data-ind="arroz-riesgo"] button').click()
+    expect(page.locator("#fen-v-decide")).to_contain_text("si asegurar arroz")
+    page.locator('[data-ind="alimentos-12m"] button').click()  # lleva al mapa la inflación, con la decisión de su fila
+    expect(page.locator("#fen-v-decide")).to_contain_text("los apoyos atados")
+    page.locator('[data-ind="conflictos"] button').click()
+    expect(page.locator("#fen-v-decide")).to_be_empty()
+    page.locator('.fen-nav a[href$="/alimentos"]').click()
+    filas = page.locator("section[aria-labelledby=fen-ali-h] tbody tr")
+    expect(filas).to_have_count(12)
+    assert [t.split("\t")[0].strip() for t in filas.all_inner_texts()[:4]] == ["Mango", "Limón", "Arroz", "Papa"]
+    expect(filas.nth(2)).to_contain_text("sin dato")  # el precio del arroz
+    expect(page.locator(".fen-decide")).to_have_count(11)

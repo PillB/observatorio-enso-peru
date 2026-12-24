@@ -8,7 +8,7 @@
 import { html, raw, $ } from '../../lib/dom.js';
 import * as F from '../../lib/format.js';
 import { ICON } from '../../icons.js';
-import { dias, estadoHoy, ext, sinDato, textoCifra } from './fen/comun.js';
+import { dias, estadoHoy, ext, numero, sinDato, textoCifra } from './fen/comun.js';
 import { porDepartamento, valoresDe } from './fen/mapa.js';
 import { conectarVista, vista } from './fen/vista.js';
 
@@ -82,8 +82,33 @@ function tarjeta(i, hoy) {
   return html`<article class="card" data-ind="${i.id}"><div class="metric-top"><h3>${i.titulo}</h3><span class="chip chip-${cls}">${txt}</span></div>
     ${valorGrande(i)}
     ${sinDato(i) ? html`<p class="small">${i.motivo}</p>` : ''}
+    ${i.decide ? html`<p class="fen-decide"><strong>Sirve para decidir</strong> ${i.decide}</p>` : ''}
     <p class="muted small">${fecha}Fuente: ${ext(i.url, i.fuente || 'ver enlace')}.</p>
     ${i.nota ? html`<details class="more"><summary>Cautelas</summary><p class="small">${i.nota}</p></details>` : ''}</article>`;
+}
+
+const pct = (v) => (v === null ? html`<span class="small">sin dato</span>` : html`${numero(v)} %`);
+
+/** Un alimento por fila, con lo que hace falta para compararlos: riesgo, precio, mayor productor y su vía. */
+export function tablaAlimentos(alimentos) {
+  const fila = (a) => html`<tr><th scope="row">${a.alimento}</th>
+    <td>${a.nivel ? html`<strong>${pct(a.expuesto)}</strong> <span class="small">riesgo ${a.nivel}</span>` : html`<span class="small">no figura en la alerta</span>`}</td>
+    <td>${a.precio === null ? pct(null) : `S/ ${a.precio.toFixed(2).replace('.', ',')}`}</td><td>${pct(a.semana)}</td>
+    <td>${a.veces === null ? pct(null) : `${numero(a.veces)} veces`}</td>
+    <td>${a.primero} <span class="small">(${numero(a.peso)} %)</span></td><td>${a.viaCortada ? html`<strong>sí</strong>` : 'no'}</td></tr>`;
+  return html`<section class="card" aria-labelledby="fen-ali-h"><h3 id="fen-ali-h">Alimento por alimento</h3>
+    <p class="small">Primero va el que tiene más producción nacional en departamentos que el MIDAGRI pone en riesgo: es producción expuesta, no perdida. Los precios son del mayorista de Lima. Que haya una vía cortada en el departamento no prueba que sea la que usa ese alimento.</p>
+    <div class="table-wrap" role="region" tabindex="0" aria-labelledby="fen-ali-h"><table class="fen-res"><thead><tr><th scope="col">Alimento</th><th scope="col">Producción expuesta</th><th scope="col">Precio por kg, 17 al 23 dic</th><th scope="col">Cambio en la semana</th><th scope="col">Frente a hace un año</th><th scope="col">Mayor productor</th><th scope="col">Vía nacional cortada ahí</th></tr></thead>
+    <tbody>${[...alimentos].sort((a, b) => (b.expuesto ?? -1) - (a.expuesto ?? -1)).map(fila)}</tbody></table></div>
+    <p class="small">Falta: el precio del arroz, las existencias y las importaciones de cada alimento, y los precios fuera de Lima.</p></section>`;
+}
+
+/** Las tarjetas de un tema. Si alguna sirve para decidir, esas van primero y el resto queda como detalle. */
+function tarjetas(inds, hoy) {
+  const rejilla = (lista) => html`<div class="fen-grid">${lista.map((i) => tarjeta(i, hoy))}</div>`;
+  const clave = inds.filter((i) => i.decide);
+  if (!clave.length) return rejilla(inds);
+  return html`${rejilla(clave)}<h3 class="fen-mas">Más datos</h3>${rejilla(inds.filter((i) => !i.decide))}`;
 }
 
 /** Fuentes: todos los indicadores en una tabla, con su fecha, su estado y su enlace. Cada fila lleva a su tema. */
@@ -220,10 +245,10 @@ function montarVista(root, x) {
 }
 
 /** Qué muestra un tema: sus tarjetas, su mapa y sus tablas. «Fuentes» muestra todo en una tabla, y las tablas sin tema. */
-function partes(tema, { inds, dimDe, manifiesto, hoy }) {
+function partes(tema, { doc, inds, dimDe, manifiesto, hoy }) {
   if (!tema.dims.length) return { inds: [], cuerpo: resumen(inds, hoy, (i) => rutaDim(dimDe[i.id])), tablas: manifiesto.tablas.filter((t) => !t.dimension).reverse() };
   const suyos = inds.filter((i) => tema.dims.includes(dimDe[i.id]));
-  return { inds: suyos, cuerpo: html`<div class="fen-grid">${suyos.map((i) => tarjeta(i, hoy))}</div>`, tablas: manifiesto.tablas.filter((t) => tema.dims.includes(t.dimension)) };
+  return { inds: suyos, cuerpo: html`${tema.id === 'alimentos' ? tablaAlimentos(doc.alimentos) : ''}${tarjetas(suyos, hoy)}`, tablas: manifiesto.tablas.filter((t) => tema.dims.includes(t.dimension)) };
 }
 
 async function montarTema(root, tema, x) {

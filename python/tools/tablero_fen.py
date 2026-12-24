@@ -383,6 +383,161 @@ def _cultivos() -> dict:
             "cuenta": "cultivos y zonas en riesgo muy alto; los demás niveles no entran"}
 
 
+# --- Alimentos y precios: lo que ayuda a decidir ------------------------------------------------------------------
+
+#: Alimento: (su nombre en produccion_2025, en riesgo_cultivos, en el precio diario de Lima y en el mensual). Vacío: no hay.
+ALIMENTOS: dict[str, tuple[str, str, str, str]] = {
+    "Arroz": ("Arroz cáscara", "Arroz", "", ""),
+    "Limón": ("Limón sutil", "Limón", "Limon sutil cajon", ""),
+    "Mango": ("Mango", "Mango", "Mango kent (costa)", ""),
+    "Papa": ("Papa", "Papa y maíz amiláceo", "Papa única", "Papa única"),
+    "Cebolla": ("Cebolla", "", "Cebolla cabeza roja", ""),
+    "Zanahoria": ("Zanahoria", "", "Zanahoria", "Zanahoria"),
+    "Camote": ("Camote", "", "Camote amarillo", "Camote amarillo"),
+    "Tomate": ("Tomate", "", "Tomate katia", ""),
+    "Yuca": ("Yuca", "", "Yuca amarilla/legitim/injerta(cos/sel)", "Yuca amarilla"),
+    "Plátano": ("Plátano", "", "Platano seda (selva)", ""),
+    "Naranja": ("Naranja", "", "Naranja valencia", ""),
+    "Olluco": ("Olluco", "", "Olluco largo (sin lavar/lavado)", ""),
+}
+
+
+def reparto(alimento: str) -> dict[str, float]:
+    """% de la producción nacional de 2025 de cada uno de los cinco departamentos que más producen."""
+    return {f["ubigeo"]: float(f["porcentaje"]) for f in tabla("produccion_2025") if f["cultivo"] == ALIMENTOS[alimento][0]}
+
+
+def en_riesgo(alimento: str) -> dict[str, Optional[float]]:
+    """Lo que pesa cada departamento que el MIDAGRI pone en riesgo; ``None`` si no está entre los cinco primeros."""
+    parte = reparto(alimento)
+    deps = {f["ubigeo"] for f in tabla("riesgo_cultivos") if f["ubigeo"] and f["cultivo"] == ALIMENTOS[alimento][1]}
+    return {d: parte.get(d) for d in sorted(deps)}
+
+
+def suma(partes: dict[str, Optional[float]]) -> float:
+    return round(sum(p or 0 for p in partes.values()), 1)
+
+
+def _expuesto(alimento: str, nivel: str) -> Callable[[], dict]:
+    def calcula() -> dict:
+        por = en_riesgo(alimento)
+        return {"valor": suma(por), "unidad": f"% de la producción nacional de 2025, como mínimo, en departamentos con riesgo {nivel}",
+                "metodo": "cálculo propio", "porDepartamento": por, "cortoDepartamento": f"{alimento} del país, %",
+                "fuente": "MIDAGRI: Alerta Agropecuaria N.° 5 y El Agro en Cifras",
+                "cuenta": f"qué parte del {alimento.lower()} del país produjo en 2025 cada departamento que el MIDAGRI pone en riesgo {nivel}",
+                "motivoSinDato": "está en riesgo, pero no entre los cinco que más producen, y el cuadro no trae su cifra.",
+                "nota": "Es producción expuesta, no perdida: la alerta señala valles o zonas, y aquí cuenta el departamento entero. "
+                        "La alerta es una valoración preventiva."}
+    return calcula
+
+
+def _papa_alza() -> dict:
+    precio = {f["mes"]: float(f["soles_por_kg"]) for f in tabla("precios_mayoristas_mes") if f["producto"] == "Papa única"}
+    antes, previo, ahora = (precio[m] for m in ("2025-12", "2026-11", "2026-12"))
+    return {"valor": round(ahora / antes, 1), "unidad": "veces el precio de diciembre de 2025, papa única en el mayorista de Lima",
+            "metodo": "cálculo propio", "cambio": coma(f"de S/ {antes:.2f} a {ahora:.2f}"),
+            "nota": coma(f"En noviembre costaba S/ {previo:.2f}. El precio de hace un año era bajo: parte del salto viene de ahí.")}
+
+
+def _alza_alimentos() -> dict:
+    return {**suelta("alimentos-12m"), "capa": "inflacion", "cortoDepartamento": "Inflación en 12 meses, %",
+            "cambio": f"general: {coma(str(_inflacion()['valor']))}"}
+
+
+def _gasto_familia() -> dict:
+    base = int(next(f for f in tabla("canasta") if f["ambito"] == "Nacional")["familia4_alimentos"])
+    alza = suelta("alimentos-12m")["valor"]
+    return {"valor": round(base * alza / 100), "unidad": "soles más al mes en comida para una familia de cuatro, aproximado",
+            "metodo": "cálculo propio", "corte": "2026-11-30", "maxDias": 35, "fuente": "INEI: canasta de 2025 e Informe de Precios N.° 12",
+            "nota": f"Es la canasta de alimentos de 2025 (S/ {base} al mes) por el alza de {coma(str(alza))} % en 12 meses. "
+                    "El INEI no ha publicado la canasta de 2026."}
+
+
+def _hogares() -> dict:
+    pais = {"pobreza": suelta("pobreza-pais")["valor"], "inflacion": _inflacion()["valor"]}
+    pobreza, inflacion = _de_regiones("pobreza_2025"), _inflacion()["porDepartamento"]
+    por = {d: (p > pais["pobreza"]) + (inflacion[d] > pais["inflacion"]) if d in inflacion else None for d, p in pobreza.items()}
+    nombre = {f["ubigeo"]: f["ambito"].replace(" Metropolitana", "") for f in tabla("regiones") if f["ambito"] != "Lima Provincias"}
+    ambas = sorted(nombre[d] for d, n in por.items() if n == 2)
+    return {"valor": len(ambas), "unidad": f"departamentos con más pobreza y más inflación que el país: {', '.join(ambas[:-1])} y {ambas[-1]}", "metodo": "cálculo propio",
+            "fuente": "INEI: pobreza de 2025 e Informe de Precios N.° 12",
+            "porDepartamento": por, "cortoDepartamento": "Más pobre y más caro (de 2)",
+            "cuenta": "cuántas de estas dos condiciones cumple cada departamento: pobreza de 2025 mayor que la del país "
+                      f"({coma(str(pais['pobreza']))} %) e inflación en 12 meses mayor que la del país ({coma(str(pais['inflacion']))} %)",
+            "motivoSinDato": "el INEI no da la inflación del Callao por separado.",
+            "nota": "La inflación es la de la ciudad que mide el INEI, no la del campo. En Lima, ambas cifras son de Lima Metropolitana."}
+
+
+def _siembras_normal() -> dict:
+    cambio = {f["departamento"]: (f["ubigeo"], int(f["ha_2026"]) - int(f["promedio_5"]), int(f["promedio_5"])) for f in tabla("siembras")}
+    _, falta, normal = cambio.pop("Nacional")
+    del cambio["Lima Metropolitana"]
+    return {"valor": falta, "unidad": "hectáreas sembradas frente al promedio de cinco campañas, agosto y setiembre", "metodo": "cálculo propio",
+            "cambio": coma(f"{100 * falta / normal:.1f} %"), "porDepartamento": {u: n for u, n, _ in cambio.values()}, "sentido": "baja", "tope": 0,
+            "cuenta": "hectáreas sembradas de más o de menos frente al promedio de cinco campañas; el color marca las que faltan, y donde "
+                      "sobran queda en blanco. Lima, sin Lima Metropolitana"}
+
+
+def _papa_prevista() -> dict:
+    fila = next(f for f in tabla("caidas_previstas") if f["cultivo"] == "Papa")
+    return {"valor": None, "texto": fila["caida"], "unidad": f"cosecha de papa, {fila['cuando'].lower()}", "metodo": "titulares",
+            "fuente": fila["quien"], "url": fila["url"], "corte": fila["fecha"], "maxDias": 45, "cambio": "según el gremio",
+            "nota": "Es la proyección de un gremio. El MIDAGRI prevé 1,3 % menos papa en todo 2027."}
+
+
+def primeros_con_corte() -> dict[str, str]:
+    """{alimento: departamento} cuando el que más produce tiene hoy una vía nacional interrumpida."""
+    cortadas = {f["ubigeo"][:2] for f in tabla("vias") if f["estado"] == "Interrumpido"}
+    primero = {a: max(p, key=p.get) for a in ALIMENTOS for p in [reparto(a)]}
+    return {a: d for a, d in primero.items() if d in cortadas}
+
+
+def _vias_alimentos() -> dict:
+    con = primeros_con_corte()
+    return {"valor": len(con), "total": len(ALIMENTOS), "unidad": f"alimentos cuyo mayor productor tiene una vía nacional interrumpida: {', '.join(con).lower()}",
+            "metodo": "cálculo propio", "porDepartamento": dict(sorted(Counter(con.values()).items())),
+            "cortoDepartamento": "Alimentos con vía cortada", "fuente": "MTC y MIDAGRI",
+            "cuenta": "de cuántos de los 12 alimentos es el mayor productor, si hoy tiene una vía nacional interrumpida",
+            "nota": "La vía está en el mismo departamento; no se sabe si es la que usa ese alimento."}
+
+
+def _precios(nombre_dia: str, nombre_mes: str) -> dict:
+    dia = next((f for f in tabla("precios_mayoristas_dia") if f["producto"] == nombre_dia), None)
+    mes = {f["mes"]: float(f["soles_por_kg"]) for f in tabla("precios_mayoristas_mes") if f["producto"] == nombre_mes}
+    return {"precio": float(dia["soles_kg_17a23dic"]) if dia else None, "semana": float(dia["variacion_pct"]) if dia else None,
+            "veces": round(mes["2026-12"] / mes["2025-12"], 1) if mes else None}
+
+
+def matriz_alimentos() -> list[dict]:
+    """Un alimento por fila: cuánto está expuesto, qué pasa con su precio y si su mayor productor tiene una vía cortada."""
+    nivel = {f["cultivo"]: f["nivel"] for f in tabla("riesgo_cultivos")}
+    nombre = {f["ubigeo"]: f["departamento"] for f in tabla("produccion_2025")}
+    cortes = primeros_con_corte()
+    filas = []
+    for alimento, (_, riesgo, dia, mes) in ALIMENTOS.items():
+        parte = reparto(alimento)
+        primero = max(parte, key=parte.get)
+        filas.append({"alimento": alimento, "nivel": nivel.get(riesgo), "expuesto": suma(en_riesgo(alimento)) if riesgo else None,
+                      "primero": nombre[primero], "peso": parte[primero], "viaCortada": alimento in cortes, **_precios(dia, mes)})
+    return filas
+
+
+#: Para qué sirve cada cifra al decidir. Son preguntas que ayuda a responder, no una recomendación oficial.
+DECIDE = {
+    "arroz-riesgo": "si asegurar arroz de otras zonas o importado, y qué valles proteger primero.",
+    "limon-riesgo": "si buscar otro origen: casi todo el limón sale de tres departamentos vecinos.",
+    "papa-alza": "si hay que actuar ya sobre el abastecimiento de Lima: papa de otras zonas, compras anticipadas o sustitutos.",
+    "alimentos-12m": "si los apoyos atados a la inflación general se quedan cortos: la comida sube más.",
+    "gasto-familia": "de cuánto tendría que ser un apoyo mensual para que una familia compre la misma comida.",
+    "hogares-golpeados": "por dónde empezar un apoyo a los hogares: ahí el alza cae sobre más pobreza.",
+    "siembras-normal": "dónde llevar primero semilla, agua y crédito: lo que no se siembra faltará en 2027.",
+    "produccion-octubre": "si la baja ya llegó a la oferta o es solo un riesgo: en octubre ya se producía menos.",
+    "papa-prevista": "cuánto tiempo queda para asegurar papa: el gremio espera la baja entre enero y marzo.",
+    "vias-alimentos": "qué vías despejar primero para que no falten alimentos en los mercados.",
+    "hectareas-perdidas": "el tamaño del fondo para resembrar y compensar a los agricultores.",
+}
+
+
 def _suelta(ident: str) -> Callable[[], dict]:
     return lambda: suelta(ident)
 
@@ -420,18 +575,26 @@ INDICADORES: tuple[tuple[str, str, str, Callable[[], dict], str], ...] = (
     ("saqueos", "antecedentes_saqueos", "Antecedentes de saqueos y violencia", _saqueos, "Antecedentes de saqueos"),
     ("pobreza", "regiones", "Pobreza monetaria, 2025", _pobreza, "Pobreza, %"),
     ("inseguridad-alimentaria", "regiones", "Inseguridad alimentaria, 2025", _inseguridad, "Inseguridad alimentaria, %"),
-    ("inflacion", "ipc_ciudades", "Inflación nacional, noviembre", _inflacion, "Inflación en 12 meses, %"),
-    ("alimentos-12m", "cifras_sueltas:alimentos", "Alza de los alimentos, noviembre", _suelta("alimentos-12m"), "Alza de alimentos en 12 meses, %"),
+    ("arroz-riesgo", "riesgo_cultivos", "Arroz en zonas de riesgo muy alto", _expuesto("Arroz", "muy alto"), "Arroz en riesgo muy alto, %"),
+    ("limon-riesgo", "riesgo_cultivos", "Limón en zonas de riesgo alto", _expuesto("Limón", "alto"), "Limón en riesgo alto, %"),
+    ("papa-alza", "precios_mayoristas_mes", "Papa frente a hace un año", _papa_alza, "Papa: veces lo de hace un año"),
+    ("alimentos-12m", "cifras_sueltas:alimentos", "Alza de los alimentos, noviembre", _alza_alimentos, "Alza de alimentos en 12 meses, %"),
+    ("gasto-familia", "canasta", "Lo que más gasta una familia en comida", _gasto_familia, "Comida para 4, S/ más al mes"),
+    ("hogares-golpeados", "ipc_ciudades", "Más pobreza y más inflación que el país", _hogares, "Departamentos más pobres y más caros"),
+    ("siembras-normal", "siembras", "Siembras frente a lo normal", _siembras_normal, "Siembras frente a lo normal, ha"),
+    ("papa-prevista", "caidas_previstas", "Cosecha de papa de enero a marzo", _papa_prevista, "Papa, enero a marzo"),
+    ("produccion-octubre", "cifras_sueltas:alimentos", "Producción agrícola de octubre", _suelta("produccion-octubre"), ""),
+    ("vias-alimentos", "vias:alimentos", "Alimentos con la vía de su mayor productor cortada", _vias_alimentos, "Alimentos con vía cortada"),
+    ("hectareas-perdidas", "danos_agricolas", "Hectáreas de cultivo perdidas", _hectareas, ""),
+    ("inflacion", "ipc_ciudades", "Inflación nacional, noviembre", _inflacion, ""),
     ("inflacion-proyeccion", "cifras_sueltas:alimentos", "Inflación proyectada de 2026", _suelta("inflacion-proyeccion"), ""),
-    ("papa", "precios_mayoristas_mes", "Papa única en el mayorista de Lima", _papa, "Papa única en Lima, S/ por kg"),
-    ("canasta", "canasta", "Canasta básica, 2025", _canasta, "Canasta por persona, S/ al mes"),
-    ("siembras", "siembras", "Siembras de agosto y setiembre", _siembras, "Siembras frente a 2025, %"),
-    ("produccion-octubre", "cifras_sueltas:alimentos", "Producción agrícola de octubre", _suelta("produccion-octubre"), "Producción agrícola de octubre, %"),
+    ("papa", "precios_mayoristas_mes", "Papa única en el mayorista de Lima", _papa, ""),
+    ("canasta", "canasta", "Canasta básica, 2025", _canasta, ""),
+    ("siembras", "siembras", "Siembras de agosto y setiembre", _siembras, ""),
     ("produccion-acumulada", "cifras_sueltas:alimentos", "Producción agrícola de enero a octubre", _suelta("produccion-acumulada"), ""),
-    ("hectareas-perdidas", "danos_agricolas", "Hectáreas de cultivo perdidas", _hectareas, "Hectáreas perdidas, aprox."),
-    ("cultivos-riesgo", "riesgo_cultivos", "Cultivos en riesgo", _cultivos, "Cultivos en riesgo muy alto"),
-    ("produccion-primeros", "produccion_2025", "Dónde se produce cada alimento, 2025", _produccion, "Dónde se producen 12 cultivos"),
-    ("urea", "urea", "Precio de la urea, setiembre", _urea, "Urea, S/ por tonelada"),
+    ("cultivos-riesgo", "riesgo_cultivos", "Cultivos en riesgo", _cultivos, ""),
+    ("produccion-primeros", "produccion_2025", "Dónde se produce cada alimento, 2025", _produccion, ""),
+    ("urea", "urea", "Precio de la urea, setiembre", _urea, ""),
     ("enfen", "cifras_sueltas:enfen", "Pronóstico del ENFEN para el verano", _enfen, "Intensidad prevista en el verano"),
 )
 
@@ -452,7 +615,7 @@ def indicador(ident: str, titulo: str, meta: dict, campos: dict, corto: str = ""
     """Un indicador completo. ``rango`` queda en ``None`` si la fuente no da un nivel de la escala común."""
     base = {"id": ident, "titulo": titulo, "corto": corto, "valor": None, "unidad": "", "rango": None, "metodo": "oficial",
             "fuente": meta["fuente"], "url": meta["url"], "corte": meta["corte"], "consultado": meta["consultado"],
-            "maxDias": meta["maxDias"], "motivo": None, "nota": meta["nota"], "tabla": f"tablas/{meta['id']}.csv", "anterior": None}
+            "maxDias": meta["maxDias"], "motivo": None, "nota": meta["nota"], "tabla": f"tablas/{meta['id']}.csv", "anterior": None, "decide": DECIDE.get(ident)}
     propios = dict(campos)
     max_dias = propios.get("maxDias", meta["maxDias"])
     base["estado"] = estado(propios.get("corte", meta["corte"]), meta["consultado"], max_dias)
@@ -479,7 +642,7 @@ def documento() -> dict:
     return {"schema": SCHEMA, "demo": False, "corte": manifiesto["corte"],
             "aviso": "Foto del 24 de diciembre de 2026: no se actualiza sola y no es un aviso oficial. "
                      "El estado de cada indicador es el de ese día.",
-            "noCuadra": discrepancias(),
+            "noCuadra": discrepancias(), "alimentos": matriz_alimentos(),
             "dimensiones": [{"id": d, "indicadores": por_dim[d]} for d in DIMENSIONES]}
 
 

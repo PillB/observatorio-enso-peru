@@ -115,6 +115,15 @@ def test_los_rios_cuentan_las_estaciones_con_umbral_aunque_no_tengan_rango():
     ("canasta", {"valor": 462}), ("pobreza", {"valor": 25.7}),            # INEI
     ("siembras", {"valor": -9.4}),                                        # MIDAGRI
     ("urea", {"valor": 2780.0}),
+    # Alimentos, a mano. Arroz: Piura 15,1 + Lambayeque 13,4 + La Libertad 9,5 + San Martín 24,1; Tumbes no está en el cuadro.
+    ("arroz-riesgo", {"valor": 62.1, "porDepartamento": {"13": 9.5, "14": 13.4, "20": 15.1, "22": 24.1, "24": None}}),
+    ("limon-riesgo", {"valor": 88.4}),                                    # 58,5 + 16,7 + 13,2
+    ("papa-alza", {"valor": 6.7}),                                        # 4,89 entre 0,73
+    ("gasto-familia", {"valor": 93}),                                     # 1040 soles por 8,96 %
+    ("hogares-golpeados", {"valor": 4, "unidad": "departamentos con más pobreza y más inflación que el país: Huancavelica, Lima, Pasco y Puno"}),
+    ("siembras-normal", {"valor": -59755, "cambio": "-16,3 %"}),          # 306 008 menos 365 763
+    ("papa-prevista", {"valor": None, "texto": "30 a 40 % menos", "corte": "2026-11-25"}),
+    ("vias-alimentos", {"valor": 6, "porDepartamento": {"04": 2, "15": 1, "20": 2, "21": 1}}),
     ("inseguridad-alimentaria", {"valor": 46.9}),                         # INEI, Loreto
 ])
 def test_cada_valor_es_el_publicado_o_el_contado_a_mano(ident, esperado):
@@ -214,7 +223,7 @@ def test_los_distritos_que_informan_cero_casos_salen_con_cero():
 
 def test_cada_mapa_dice_que_cuenta():
     con_mapa = [i for i in _indicadores().values() if "porDepartamento" in i or "rangoPorDepartamento" in i]
-    assert len(con_mapa) == 26
+    assert len(con_mapa) == 31
     assert [i["id"] for i in con_mapa if not i.get("cuenta")] == []
 
 
@@ -355,3 +364,31 @@ def test_los_desaparecidos_distinguen_el_cero_del_que_no_informa():
     assert i["porDepartamento"] == {"21": 60, "09": 0, "20": None}
     assert (i["valor"], i["corte"], [p[0] for p in i["puntos"]]) == (60, "2026-12-22", ["210309"])
     assert "Piura" in i["motivoSinDato"] and "San Gabán" not in i["cortoDepartamento"]
+
+
+def test_los_hogares_golpeados_cumplen_las_dos_condiciones_y_no_una():
+    """Leído en las tablas del INEI: pobreza del país 25,7 % e inflación 5,86 %."""
+    por = _indicadores()["hogares-golpeados"]["porDepartamento"]
+    assert por["09"] == 2 and por["16"] == 1 and por["17"] == 1  # Loreto: pobre, 3,03 %. Madre de Dios: 9,99 %, no pobre
+    assert por["22"] == 0 and por["07"] is None  # San Martín, ninguna; el Callao no tiene inflación propia
+
+
+def test_la_matriz_dice_lo_que_falta_y_no_lo_llena():
+    filas = {a["alimento"]: a for a in T.documento()["alimentos"]}
+    assert len(filas) == 12 == len({f["cultivo"] for f in T.tabla("produccion_2025")})
+    assert filas["Arroz"]["precio"] is None and filas["Cebolla"]["expuesto"] is None
+    assert (filas["Papa"]["expuesto"], filas["Papa"]["precio"], filas["Papa"]["veces"]) == (24.2, 5.0, 6.7)  # Puno 15,8 + Cusco 8,4
+    assert [a for a, f in filas.items() if f["viaCortada"]] == ["Limón", "Mango", "Papa", "Cebolla", "Zanahoria", "Camote"]
+
+
+@pytest.mark.parametrize("alimento", sorted(T.ALIMENTOS))
+def test_cada_nombre_de_alimento_existe_en_su_tabla(alimento):
+    """Un nombre mal escrito saldría como «sin dato» y parecería que la fuente no lo trae."""
+    tablas = (("produccion_2025", "cultivo"), ("riesgo_cultivos", "cultivo"), ("precios_mayoristas_dia", "producto"), ("precios_mayoristas_mes", "producto"))
+    for nombre, (tabla, columna) in zip(T.ALIMENTOS[alimento], tablas):
+        assert not nombre or nombre in {f[columna] for f in T.tabla(tabla)}, (nombre, tabla)
+
+
+def test_lo_que_se_ve_de_alimentos_sirve_para_decidir():
+    visibles = {i["id"] for d in T.documento()["dimensiones"] if d["id"] == "alimentos" for i in d["indicadores"] if i["corto"]}
+    assert len(visibles) == 9 and visibles < set(T.DECIDE)

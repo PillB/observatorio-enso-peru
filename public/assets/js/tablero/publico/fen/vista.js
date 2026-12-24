@@ -115,11 +115,18 @@ export function clave(i) {
   return `Más color: ${color}. ${nulos ? 'Rayado: sin dato. ' : ''}Gris: sin registros, no es cero.${i.puntos?.length ? ' Puntos: centro del distrito o provincia.' : ''}${i.salvedad ? ` ${i.salvedad}` : ''}`;
 }
 
+/** Para qué decisión sirve lo que está en el mapa. Un detalle (la inflación) toma la de la fila que lo lleva. */
+export function paraDecidir(capa, { inds, ruta, dimDe }) {
+  const decide = capa.decide || inds.find((i) => i.capa === capa.id)?.decide;
+  return decide ? html`<strong>Sirve para decidir</strong> ${decide} <a href="${ruta(dimDe[capa.id])}">Ver las demás</a>` : '';
+}
+
 function pintaMapa(root, x) {
   const capa = x.inds.find((i) => i.id === elegido.capa);
   $('#fen-v-dibujo', root).innerHTML = String(dibujo(capa, x.geo, elegido.dep));
   $('#fen-v-lista', root).innerHTML = String(html`<p class="fen-v-uni">${capa.cortoDepartamento || capa.corto || capa.titulo}</p>${lista(capa, x)}`);
   $('#fen-v-clave', root).textContent = clave(capa);
+  $('#fen-v-decide', root).innerHTML = String(paraDecidir(capa, x));
   $('#fen-v-ley', root).innerHTML = String(html`<p>${leyenda(capa, x.geo)}</p><p>Fuente: ${ext(capa.url, capa.fuente || 'varias, en la tabla')}. ${capa.nota}</p>`);
   $('#fen-v-capa', root).value = capa.id;
   $('#fen-v-dep', root).value = elegido.dep;
@@ -152,7 +159,7 @@ export function vista(x) {
     <div class="fen-paneles"></div>
     <section class="fen-v-mapa" aria-label="Mapa"><div class="fen-v-sel">${selector('fen-v-capa', 'En el mapa', capas(x))}${selector('fen-v-dep', 'Departamento', [['', 'Todo el país'], ...x.geo.departments.map((d) => [d.code, d.name]).sort((a, b) => a[1].localeCompare(b[1], 'es'))])}</div>
       <div class="fen-v-geo"><div id="fen-v-dibujo"></div><div id="fen-v-lista"></div></div>
-      <p id="fen-v-clave"></p>
+      <p id="fen-v-decide"></p><p id="fen-v-clave"></p>
       <details class="fen-v-como"><summary>Cómo leer este mapa y sus cautelas</summary><div id="fen-v-ley"></div></details></section>
     <section class="fen-v-no" aria-labelledby="fen-v-no-h"><h3 id="fen-v-no-h">No cuadra</h3><ul>${x.doc.noCuadra.map((n) => html`<li>${n.texto}</li>`)}</ul></section></div>`;
 }
