@@ -15,8 +15,8 @@ Revisado el 30 de noviembre de 2026.
 |---|---|---|---|---|
 | Sitio público | **Cloudflare Pages**, proyecto `enso-peru` → <https://enso-peru.pages.dev/> | HTML, CSS y JavaScript sin dependencias (`public/`) más los datos que genera el pipeline (`public/data/`, no versionado) | Variables `DEPLOY_TARGET=cloudflare`, `CLOUDFLARE_PROJECT`, `SITE_URL`; secretos `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | [despliegue-cloudflare](despliegue-cloudflare.md) |
 | Sitio, alternativa | GitHub Pages (`pillb.github.io/observatorio-enso-peru/`) | El mismo sitio, si `DEPLOY_TARGET` no es `cloudflare` | Ajustes de Pages del repositorio | [README](../README.md) |
-| Backend (API) | **Cloudflare Pages Functions**, en el mismo proyecto: `functions/api/<ruta>/[[path]].js`, lógica en `functions/_lib/` | Cinco rutas bajo `/api/` (tabla de abajo) | Panel de Cloudflare: *Workers & Pages → enso-peru → Settings → Bindings* y *Variables and Secrets* | [despliegue-cloudflare](despliegue-cloudflare.md#pages-functions-consola-de-administración-u-otras-rutas-dinámicas) |
-| Base de datos | **Cloudflare D1**, vínculo `GEO_DB` (una sola base para todas las rutas) | SQLite gestionado; cada ruta crea sus tablas al primer uso (`CREATE TABLE IF NOT EXISTS`) | Vínculo D1 en el panel; cupo gratuito de 100 000 filas escritas al día, por cuenta | Tabla de abajo |
+| Backend (API) | **Cloudflare Pages Functions**, en el mismo proyecto: `functions/api/<ruta>/[[path]].js`, lógica en `functions/_lib/` | Seis rutas bajo `/api/` (tabla de abajo) | Panel de Cloudflare: *Workers & Pages → enso-peru → Settings → Bindings* y *Variables and Secrets* | [despliegue-cloudflare](despliegue-cloudflare.md#pages-functions-consola-de-administración-u-otras-rutas-dinámicas) |
+| Base de datos | **Cloudflare D1**, vínculo `GEO_DB` (una base para todas las rutas públicas y las consolas del sitio) y `TABLERO_DB` (solo el tablero) | SQLite gestionado; cada ruta crea sus tablas al primer uso (`CREATE TABLE IF NOT EXISTS`) | Vínculo D1 en el panel; cupo gratuito de 100 000 filas escritas al día, por cuenta | Tabla de abajo |
 | Pipeline diario | **GitHub Actions** (`observatory.yml`, Ubuntu, Python 3.12) | Descarga, valida, publica y despliega; sincroniza las incidencias con issues | `.github/workflows/observatory.yml` | [operaciones](operaciones.md#flujos-de-github-actions) |
 | Recolector del Perú | **Una computadora en el Perú** (Windows, macOS, Linux o Raspberry Pi), tarea programada a las 21:00 de Lima | Lee las fuentes geobloqueadas y sube las copias a la rama `data-peru`; luego pide la actualización del sitio (`repository_dispatch` `enso-refresh`) | Kit de `collector/` (lo arma `recolector-kit.yml`), token de GitHub de grano fino | [servidor-peru](servidor-peru.md) |
 | Recolector n8n | **n8n de un colega en AWS us-east-1** (seis flujos de `n8n/dist/`) | Segundo canal fuera de GitHub para las fuentes no geobloqueadas (rama `data-n8n`), vigilante cada 6 h, extractor de respaldo con OpenAI y envío del boletín por Gmail | Credenciales en ese n8n; flujos generados con `node n8n/build.mjs` | [n8n](n8n.md) |
@@ -69,8 +69,9 @@ código:
 | `/api/ab/*` | Contadores anónimos de los cinco experimentos A/B (mapa de alertas, vista de Noticias, vista de la memoria, forma del boletín y versión del sitio; ver [mapa-alertas](mapa-alertas.md#analítica-anónima-y-decisión)) | `ab_daily`, `ab_exp` | — |
 | `/api/uso/*` | Medición anónima del uso por versión del sitio; tablero en `/admin/analitica.html` | `uso_daily` | `GEO_USERS` (para leer) |
 | `/api/boletin/*` | Suscripción al boletín por correo | `boletin_subs`, `boletin_limits` | `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET`, `RESEND_API_KEY`, `BOLETIN_FROM`, `BOLETIN_DAILY_CAP`, `SITE_URL` |
+| `/api/tablero/*` | Tablero estratégico: carga de datos de cada área (`/admin/tablero.html`) y el documento que leen sus pantallas. Ver [interno](tablero/interno.md) | En su propia base, `TABLERO_DB`: `registros`, `registros_salud`, `vigentes`, `publicaciones`, `configuracion`, `sesiones`, `intentos`, `auditoria` | `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN`, `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO`, `TABLERO_ACCESS_AUD` |
 
-Todas usan el vínculo `GEO_DB` (la base D1) y `ASSETS` (los archivos del sitio, lo pone Pages). Sin `GEO_DB`, las
+Todas menos `/api/tablero/*` usan el vínculo `GEO_DB` (la base D1); todas, `ASSETS` (los archivos del sitio, lo pone Pages). Sin `GEO_DB`, las
 rutas de analítica responden sin hacer nada y las consolas no inician sesión.
 
 ## Dónde está cada secreto (solo los nombres)
@@ -81,6 +82,7 @@ rutas de analítica responden sin hacer nada y las consolas no inician sesión.
 | Cloudflare → *enso-peru → Settings* | Vínculo `GEO_DB`; secretos `GEO_USERS`, `DOCS_GITHUB_TOKEN`, `BOLETIN_*`, `RESEND_API_KEY` |
 | n8n (AWS) | Token de GitHub para `data-n8n`, Gmail OAuth2, OpenAI del colega, «Header Auth» del boletín |
 | Equipo del Perú | Token de GitHub de grano fino (solo este repositorio, *Contents: Read and write*) en el archivo de configuración del recolector |
+| Tablero estratégico (Cloudflare → *enso-peru → Settings*) | Vínculo `TABLERO_DB`; secretos `TABLERO_USERS` y `TABLERO_INGESTA_TOKEN` (este, el mismo valor que en GitHub Actions); variables `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD` |
 
 Nunca se guardan secretos en el repositorio ni en sus ramas de datos.
 

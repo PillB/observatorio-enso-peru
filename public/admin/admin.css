@@ -23,7 +23,7 @@ label { font-size: 0.9rem; color: var(--fg-2); }
 .gc-intro p { margin: 0 0 12px; color: var(--fg-2); }
 .gc-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 .gc-tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 12px; font: inherit; font-weight: 600; color: var(--fg-2); cursor: pointer; min-height: 44px; }
-.gc-tabs button[aria-selected='true'] { color: var(--fg); border-bottom-color: var(--brand, #0b4f71); }
+.gc-tabs button[aria-selected='true'], .gc-tabs button[aria-current='true'] { color: var(--fg); border-bottom-color: var(--brand, #0b4f71); }
 .gc-count { font-weight: 500; color: var(--fg-3); }
 .gc-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .gc-search { flex: 1 1 240px; }
