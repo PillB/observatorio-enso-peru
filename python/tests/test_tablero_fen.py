@@ -179,16 +179,22 @@ def test_los_conteos_de_salud_de_1_a_4_no_estan(nombre):
     assert len(conteos) > 5 and not {"1", "2", "3", "4"} & conteos
 
 
-def test_el_dengue_por_distrito_trae_todos_los_distritos_y_suma_el_total():
-    filas = T.tabla("dengue_distrito")
+def test_el_dengue_por_distrito_trae_todos_los_distritos():
     with (T.BASE.parents[1] / "historico" / "ref" / "distritos.csv").open(encoding="utf-8") as fh:
-        distritos = {f["ubigeo"] for f in csv.DictReader(fh) if f["ubigeo"][:2] in ("14", "24")}
+        distritos = sorted(f["ubigeo"] for f in csv.DictReader(fh) if f["ubigeo"][:2] in ("14", "24"))
     assert len(distritos) == 38 + 13
-    assert sorted(f["ubigeo"] for f in filas) == sorted(distritos)
-    # GERESA Lambayeque, 22-12-2026: 33062 casos en la región. Cañaris e Incahuasi informan 0, no «sin dato».
-    assert sum(int(f["casos"]) for f in filas if f["ubigeo"][:2] == "14") == 33062
-    ceros = {f["ubigeo"] for f in filas if (f["casos"], f["confirmados"], f["probables"]) == ("0", "0", "0")}
-    assert ceros == {"140202", "140203"}
+    assert sorted(f["ubigeo"] for f in T.tabla("dengue_distrito")) == distritos
+
+
+def test_el_dengue_de_lambayeque_suma_el_total_publicado():
+    # GERESA Lambayeque, 22-12-2026: 33062 casos en la región.
+    assert sum(int(f["casos"]) for f in T.tabla("dengue_distrito") if f["ubigeo"][:2] == "14") == 33062
+
+
+def test_los_distritos_que_informan_cero_casos_salen_con_cero():
+    # Cañaris e Incahuasi: 0 confirmados y 0 probables en el informe del 22-12-2026, no «sin dato».
+    conteos = {f["ubigeo"]: (f["casos"], f["confirmados"], f["probables"]) for f in T.tabla("dengue_distrito")}
+    assert {u for u, c in conteos.items() if c == ("0", "0", "0")} == {"140202", "140203"}
 
 
 def test_una_recuperacion_parcial_no_sale_como_resuelta():
