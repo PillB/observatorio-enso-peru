@@ -48,6 +48,15 @@ jobs:
           key: enso-tablero-estado-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: enso-tablero-estado-
 
+      # Los boletines que tablero-lento.yml baja una vez al día. Sin ellos, esas filas dicen por qué faltan.
+      - name: Restore the slow bulletins
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/tablero-lento.json
+          key: enso-tablero-lento-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: enso-tablero-lento-
+
       - name: Read the sources and build the document
         id: externo
         working-directory: python
@@ -57,7 +66,7 @@ jobs:
         run: |
           set +e
           python -m enso.tablero.externo --out "$RUNNER_TEMP/externo.json" --estado "$RUNNER_TEMP/tablero-estado.json" \
-            --modo "$MODO" | tee -a "$GITHUB_STEP_SUMMARY"
+            --lento "$RUNNER_TEMP/tablero-lento.json" --modo "$MODO" | tee -a "$GITHUB_STEP_SUMMARY"
           salida=${PIPESTATUS[0]}
           echo "salida=$salida" >> "$GITHUB_OUTPUT"
           [ "$salida" -le 1 ]

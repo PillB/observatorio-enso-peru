@@ -1,4 +1,4 @@
-"""Diarreas (EDA) e infecciones respiratorias (IRA): los boletines semanales en PDF del CDC Perú.
+"""Diarreas (EDA), infecciones respiratorias (IRA) y leptospirosis: los boletines semanales en PDF del CDC Perú.
 
 La página de vigilancia enlaza la última edición de cada sala (``…/sala/2026/SE48/edas.pdf``). De la de diarreas se lee la
 tabla por departamento, que tiene que sumar el total que dice el texto; la de respiratorias solo trae el total del país.
@@ -7,7 +7,8 @@ tabla por departamento, que tiene que sumar el total que dice el texto; la de re
   muertes sí, y solo se dan las del país.
 * Las respiratorias son solo de **menores de 5 años**, aunque el texto del total diga «en el país»: con su razón de 7494,53
   por 10 mil habitantes, 1 674 222 episodios salen de 2,2 millones de personas. Se comprueba en cada edición.
-* Leptospirosis tiene su boletín, de 5 MB a unos 15 kB/s desde fuera del Perú: queda para anotar a mano (``ext_manual``).
+* El de leptospirosis pesa 5,4 MB y tardó 7 min 34 s (24 de diciembre de 2026): no cabe en la corrida de cada hora. Lo baja
+  ``ext_lento`` una vez por edición y aquí se lee de la memoria. Son casos, dos de cada tres probables, no confirmados.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ def _fuente(id_: str, producto: str) -> Fuente:
 
 EDA = _fuente("cdc-diarreas", "Boletín semanal de enfermedades diarreicas agudas")
 IRA = _fuente("cdc-respiratorias", "Boletín semanal de infecciones respiratorias en menores de 5 años")
+LEPTO = _fuente("cdc-leptospirosis", "Boletín semanal de leptospirosis")
 
 #: Marcas de agua que el PDF mezcla con el texto.
 _MARCA = re.compile(r"(?<!\S)(?:MINSA(?:SA)?|\.*CDC)\.?(?!\S)")
@@ -100,6 +102,24 @@ def lee_eda(t: str, anio: int, semana: int) -> dict:
     return {**d, "muertes": muertes, "departamentos": filas}
 
 
+def lee_lepto(t: str, anio: int, semana: int) -> dict:
+    """Los totales del país, cada uno comprobado con otra frase del boletín: los casos se dicen dos veces y las muertes
+    llevan su detalle por departamento."""
+    hasta = f"Hasta la SE {semana} - {anio},?"
+    casos = _entero(t, rf"{hasta} se notificaron (\d+) casos de leptospirosis", f"los casos hasta la SE {semana} de {anio}")
+    if casos != _entero(t, rf"{hasta} se han notificado (\d+) casos de leptospirosis", "los casos junto a su tasa"):
+        raise FuenteCaida("el boletín da dos totales de casos distintos")
+    muertes = _entero(t, r"Se notificaron (\d+) defunciones", "las muertes")
+    detalle = re.search(r"defunciones, procedentes de los departamentos de ([^.]*)\.", t)
+    if muertes != sum(int(n) for n in re.findall(r"\((\d+)\)", detalle[1] if detalle else "")):
+        raise FuenteCaida("las muertes por departamento no suman el total que dice el texto")
+    m = re.search(rf"{hasta} se observa una? (reducción|incremento|aumento) del (\d+(?:,\d+)?) ?% con respecto al mismo periodo", t)
+    if not m:
+        raise FuenteCaida("el boletín ya no compara con el año anterior")
+    cambio = float(m[2].replace(",", "."))
+    return {"casos": casos, "muertes": muertes, "cambio": -cambio if m[1] == "reducción" else cambio}
+
+
 def _enlace(ctx: Contexto, sala: str) -> tuple[str, int, int]:
     """(dirección, año, semana) de la edición más nueva que enlaza la página. La página se pide una vez por corrida."""
     if "cdc-vigilancia" not in ctx.capas:
@@ -150,12 +170,18 @@ class _Boletin:
                           round((casos - antes) / antes * 100, 1))]
 
 
+def _personas(dato: dict) -> dict:
+    """Un total de 1 a 4 personas no se publica."""
+    if 0 < dato["valor"] < 5:
+        dato |= {"valor": None, "estado": "sin_dato", "datosHasta": None, "motivo": "Menos de 5 personas: no se da el número"}
+    return dato
+
+
 def diarreas(ctx: Contexto) -> Lectura:
     edicion, dichos = _edicion(ctx, "edas", lee_eda)
     b = _Boletin(ctx, EDA, edicion)
-    muertes = b.dato("diarreas-muertes", f"Muertes por diarrea de {b.periodo}, con las que se investigan", "personas", edicion["muertes"])
-    if 0 < edicion["muertes"] < 5:
-        muertes |= {"valor": None, "estado": "sin_dato", "datosHasta": None, "motivo": "Menos de 5 personas: no se da el número"}
+    muertes = _personas(b.dato("diarreas-muertes", f"Muertes por diarrea de {b.periodo}, con las que se investigan", "personas",
+                               edicion["muertes"]))
     por_dep = [b.dato("diarreas-casos", f"Episodios de diarrea de {b.periodo}", "episodios", n, d)
                for d, n in sorted(edicion["departamentos"].items())]
     return Lectura([*b.pais("diarreas", "diarrea"), muertes, *por_dep], b.hasta, None, b.atrasado, dichos)
@@ -167,4 +193,20 @@ def respiratorias(ctx: Contexto) -> Lectura:
     return Lectura(b.pais("respiratorias", "infección respiratoria en menores de 5 años"), b.hasta, None, b.atrasado, dichos)
 
 
-LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(EDA, diarreas), (IRA, respiratorias)]
+def baja_lepto(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
+    """La edición más nueva, bajada si hace falta. Solo para ``ext_lento``, que tiene tiempo."""
+    return _edicion(ctx, "leptospirosis", lee_lepto)
+
+
+def leptospirosis(ctx: Contexto) -> Lectura:
+    edicion = ctx.estado.get("cdc-leptospirosis")
+    if not edicion:
+        raise FuenteCaida("su boletín se baja aparte, una vez al día, y todavía no llegó")
+    b = _Boletin(ctx, LEPTO, edicion)
+    filas = [_personas(b.dato("leptospirosis-casos", f"Casos de leptospirosis de {b.periodo}, con los probables", "personas", edicion["casos"])),
+             _personas(b.dato("leptospirosis-muertes", f"Muertes por leptospirosis de {b.periodo}", "personas", edicion["muertes"])),
+             b.dato("leptospirosis-cambio", f"Casos de leptospirosis frente al mismo periodo de {edicion['anio'] - 1}", "%", edicion["cambio"])]
+    return Lectura(filas, b.hasta, None, b.atrasado)
+
+
+LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(EDA, diarreas), (IRA, respiratorias), (LEPTO, leptospirosis)]
