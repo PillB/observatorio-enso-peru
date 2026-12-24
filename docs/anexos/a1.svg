@@ -563,6 +563,6 @@
   <g class="ar-warn" transform="translate(972 1653.3) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="1002" y="1668.3" font-size="11.5">La rama principal está protegida y no acepta el registro nuevo</text>
   <text class="ar-s" x="1002" y="1683.3" font-size="11">Queda en bot/registry-pr/main y un issue trae el enlace para abrir el PR.</text>
-  <text class="ar-s" x="1002" y="1698.3" font-size="11">Hasta fusionarlo, el Perú y n8n siguen con el registro anterior, también con</text>
-  <text class="ar-s" x="1002" y="1713.3" font-size="11">lo que la medición restringe por robots.txt: el issue lo lista.</text>
+  <text class="ar-s" x="1002" y="1698.3" font-size="11">Hasta fusionarlo, Actions, el Perú y n8n siguen con el registro anterior,</text>
+  <text class="ar-s" x="1002" y="1713.3" font-size="11">también con lo que la medición restringe por robots.txt: el issue lo lista.</text>
 </svg>

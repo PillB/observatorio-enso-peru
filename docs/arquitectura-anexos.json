@@ -416,9 +416,9 @@
     },
     {
      "if_es": "La rama principal está protegida y no acepta el registro nuevo",
-     "then_es": "Queda en bot/registry-pr/main y un issue trae el enlace para abrir el PR. Hasta fusionarlo, el Perú y n8n siguen con el registro anterior, también con lo que la medición restringe por robots.txt: el issue lo lista.",
+     "then_es": "Queda en bot/registry-pr/main y un issue trae el enlace para abrir el PR. Hasta fusionarlo, Actions, el Perú y n8n siguen con el registro anterior, también con lo que la medición restringe por robots.txt: el issue lo lista.",
      "if_en": "The default branch is protected and does not take the new registry",
-     "then_en": "It stays in bot/registry-pr/main and an issue carries the link that opens the PR. Until it is merged, Peru and n8n keep the previous registry, also for what the measurement restricts by robots.txt: the issue lists it."
+     "then_en": "It stays in bot/registry-pr/main and an issue carries the link that opens the PR. Until it is merged, Actions, Peru and n8n keep the previous registry, also for what the measurement restricts by robots.txt: the issue lists it."
     }
    ]
   },

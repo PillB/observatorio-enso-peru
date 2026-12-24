@@ -243,7 +243,7 @@ jobs:
               await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: 'closed', state_reason: 'completed' });
             }
       # Con main protegida, el registro (o solo sus restricciones, si no pasa las pruebas) espera un PR: el issue trae
-      # el enlace. Se cierra al fusionarlo o cuando una corrida vuelve a escribir en main.
+      # el enlace. Se cierra al fusionarlo o cuando una corrida que pasa las pruebas vuelve a escribir en main.
       - name: Ask for the pull request when main did not take the push
         if: always() && (steps.commit.outcome == 'success' || steps.commit.outputs.pr != '') && github.ref_name == (github.event.repository.default_branch || 'main')
         uses: actions/github-script@v9

@@ -1,10 +1,10 @@
 // Lo medido que GitHub no dejó escribir en la rama principal (.github/workflows/probe-sources.yml).
 //
 // Con PR_BRANCH (la rama donde quedó) abre o actualiza el issue enso-fp:registry-pr, con el enlace que abre el PR y, si
-// la medición restringe algo por robots.txt, la lista: n8n lo sigue pidiendo hasta que se fusione. Con GATE=failure la
-// rama lleva solo esas restricciones, porque el registro entero no pasa las pruebas. El PR lleva «Closes #n», así que
-// fusionarlo cierra el issue. Sin PR_BRANCH, la corrida escribió en la principal (o no había nada nuevo): cierra el
-// que hubiera quedado abierto.
+// la medición restringe algo por robots.txt, la lista: n8n y la corrida diaria lo siguen pidiendo hasta que se fusione.
+// Con GATE=failure la rama lleva solo esas restricciones, porque el registro entero no pasa las pruebas. El PR lleva
+// «Closes #n», así que fusionarlo cierra el issue. Sin PR_BRANCH, la corrida escribió en la principal (o no había nada
+// nuevo): cierra el que hubiera quedado abierto.
 //
 // Las pruebas (python/tests/js/registry-pr.test.mjs) le pasan un `github` de mentira.
 'use strict';
@@ -25,7 +25,7 @@ function medicion(context, env) {
     lleva: env.GATE === 'failure'
       ? 'Con el registro nuevo fallan las pruebas, así que la rama lleva solo lo que la medición restringe por robots.txt'
       : 'La rama lleva el registro nuevo entero, que pasa las pruebas',
-    urgente: lista ? `\n\n**No conviene dejarlo para después.** n8n pide sin leer robots.txt lo que el registro de la principal da por permitido.\n\n${lista}` : '',
+    urgente: lista ? `\n\n**No conviene dejarlo para después.** n8n y la corrida diaria del sitio piden sin volver a leer robots.txt lo que el registro de la principal da por permitido.\n\n${lista}` : '',
   };
 }
 
@@ -37,7 +37,7 @@ function abrir(context, rama, issue) {
 }
 
 function cuerpo(m, pasos) {
-  return `La sonda semanal ${m.corrida} midió las fuentes, pero GitHub no aceptó escribir el resultado en la rama principal, que es lo normal si está protegida. Quedó en \`${m.rama}\`. ${m.lleva}.\n\n${pasos} Mientras tanto, el recolector del Perú y n8n siguen con el registro anterior. Si la semana que viene sigue abierto, lo que se mida reemplaza a esto en la misma rama.${m.urgente}\n\n${MARCA}`;
+  return `La sonda semanal ${m.corrida} midió las fuentes, pero GitHub no aceptó escribir el resultado en la rama principal, que es lo normal si está protegida. Quedó en \`${m.rama}\`. ${m.lleva}.\n\n${pasos} Mientras tanto, el sitio, el recolector del Perú y n8n siguen con el registro anterior. Si la semana que viene sigue abierto, lo nuevo puede reemplazar a esto en la misma rama; un comentario lo dirá.${m.urgente}\n\n${MARCA}`;
 }
 
 async function abierto(github, context) {

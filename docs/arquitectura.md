@@ -407,7 +407,7 @@ _In English: [anexos/a1-en.svg](anexos/a1-en.svg)._
 - **GitHub apagó o se saltó el sondeo.** El registro anterior sigue valiendo; el job keepalive y el vigilante reactivan probe-sources, y sin una sonda buena en main en 8 días el vigilante la relanza.
 - **Un recolector no puede leer el registro de GitHub.** n8n usa la copia incluida al construir el flujo y el Perú la del kit (avisa si tiene más de 14 días).
 - **El sondeo corre en otra rama.** El resultado va a bot/registry/<rama> y no cambia lo que usa la producción.
-- **La rama principal está protegida y no acepta el registro nuevo.** Queda en bot/registry-pr/main y un issue trae el enlace para abrir el PR. Hasta fusionarlo, el Perú y n8n siguen con el registro anterior, también con lo que la medición restringe por robots.txt: el issue lo lista.
+- **La rama principal está protegida y no acepta el registro nuevo.** Queda en bot/registry-pr/main y un issue trae el enlace para abrir el PR. Hasta fusionarlo, Actions, el Perú y n8n siguen con el registro anterior, también con lo que la medición restringe por robots.txt: el issue lo lista.
 
 </details>
 
