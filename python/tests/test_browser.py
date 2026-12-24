@@ -1957,3 +1957,31 @@ def test_boletin_more_menu_closes_on_a_tap_outside_and_on_escape(site, browser, 
         assert pg.evaluate("document.activeElement.matches('.bol-more-act > summary')")
     finally:
         ctx.close()
+
+
+def test_metodologia_lists_every_source_with_search_and_tab_filter(site, page):
+    """La lista completa de fuentes: todas las del catálogo publicado, el buscador (sin tildes ni mayúsculas), el filtro
+    por pestaña y el enlace «Ver las fuentes del Boletín»."""
+    base, root = site
+    doc = json.loads((root / "data" / "catalogo-fuentes.json").read_text(encoding="utf-8"))
+    go(page, base, "metodologia")
+    rows = page.locator("#src-all tr[data-fuente]")
+    expect(rows).to_have_count(len(doc["sources"]), timeout=10000)
+    expect(page.locator("#src-n")).to_contain_text(f"{doc['total']} fuentes")
+    alertas = page.locator(".src-g[data-group=alertas]")
+    expect(alertas.locator("table")).to_be_hidden()
+    alertas.locator("summary").click()
+    expect(alertas.locator("tr[data-fuente=usgs-sismos]")).to_be_visible()
+    page.fill("#src-q", "VOLCANOLOGICOS")
+    expect(page.locator("#src-n")).to_contain_text("Ninguna fuente coincide")
+    page.fill("#src-q", "vulcanologicos")  # el nombre lleva tilde
+    expect(page.locator("tr[data-fuente=igp-cenvul-boletines]")).to_be_visible()
+    expect(page.locator("tr[data-fuente=usgs-sismos]")).to_be_hidden()
+    page.fill("#src-q", "")
+    want = {s["id"] for s in doc["sources"] if "boletin" in s["views"]}
+    page.evaluate("location.hash = '#/metodologia?fuentes=boletin'")
+    expect(page.locator("#src-v")).to_have_value("boletin", timeout=10000)
+    shown = page.locator("#src-all tr[data-fuente]:not([hidden])")
+    expect(shown).to_have_count(len(want))
+    assert {shown.nth(k).get_attribute("data-fuente") for k in range(len(want))} == want
+    expect(page.locator("tr[data-fuente=senamhi-lluvias]")).to_be_visible()

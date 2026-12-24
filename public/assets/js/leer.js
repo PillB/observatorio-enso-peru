@@ -184,8 +184,14 @@ export const GUIDES = {
   },
   // --- Datos y Metodología ----------------------------------------------------------------------------------------
   'ex-h': { que: 'Cualquier serie publicada, con su gráfico, su tabla y su descarga.', valores: ['Debajo del selector están la descripción de la serie, su unidad y el periodo base de la anomalía.', 'La tabla muestra primero lo más reciente; «prelim.» marca un valor que la fuente todavía puede corregir.', HOVER], ojo: 'Las series tienen frecuencias distintas (semanal, mensual, trimestral): compare solo las que comparten periodo.' },
+  'src-h': {
+    que: 'Todas las fuentes del sitio: de dónde sale cada dato, aviso, noticia, registro y mapa.',
+    colores: [['ok', 'Verde: la fuente respondió en la última actualización.'], ['watch', 'Ámbar: se usó una copia de respaldo o el último dato válido.'], ['alert', 'Rojo: no respondió.'], ['na', 'Gris: no se pidió esta vez (se muestra su lectura anterior si la hay), no publica nada nuevo hace tiempo o su sitio no permite pedirla.']],
+    valores: ['Abra un grupo para ver sus fuentes, o use el buscador. «Pestaña» deja solo las que alimentan esa pestaña.', '«Leído» es el último documento que se leyó; «No se mide por separado», que no hay un estado propio de esa fuente: mapas, registros históricos, estudios y algunas direcciones de respaldo.'],
+    ojo: 'Un canal, una sección de un medio o una búsqueda cuenta como una fuente: el total es mayor que el número de instituciones.',
+  },
   'sh-h': {
-    que: 'Cada fuente que se consultó en la última actualización y cómo se obtuvo.',
+    que: 'Cada fuente de los índices y del estado oficial en la última actualización, y cómo se obtuvo.',
     colores: [['ok', 'Verde, «Directa»: se bajó de la institución.'], ['watch', 'Ámbar: se usó una copia (otro recolector, Internet Archive) o se conservó el último dato válido.'], ['alert', 'Rojo, «Falló»: no se pudo obtener.']],
     valores: ['«Obtenido» es cuándo se bajó; «Frecuencia», cada cuánto publica la institución.'],
     ojo: 'Una fuente en ámbar sigue siendo el dato oficial; solo cambia el camino por el que llegó.',

@@ -19,6 +19,7 @@ import { stats as abStats } from './ab.js';
 import { memoriaView } from './historico.js';
 import { zonaView, placeCard } from './zona.js';
 import { boletinView } from './boletin.js';
+import { catalogueSection, paintCatalogue } from './fuentes.js';
 import { initSite, enterView, viewReady } from './sitio.js';
 
 const DATA = 'data/';
@@ -730,7 +731,7 @@ VIEWS.datos = {
     const csvs = Object.values(S.dash.series).map((s) => html`<li><a href="${DATA}csv/${s.id}.csv" download>${s.label}</a> <span class="muted small">${s.frequency} · ${s.source}</span></li>`);
     return html`
       <div class="page-head"><div class="eyebrow">Datos abiertos</div><h1>Datos y descargas</h1>
-        <p>Todas las series publicadas, con su periodo, unidad y fuente. Los archivos CSV llevan el identificador de la publicación (${S.pub}).</p></div>
+        <p>Todas las series publicadas, con su periodo, unidad y fuente. Los archivos CSV llevan el identificador de la publicación (${S.pub}). <a href="#/metodologia?fuentes=todas">Ver todas las fuentes que usa el sitio</a>.</p></div>
       ${freshnessPanel('datos')}
       <section class="card" data-tour-id="explorer" aria-labelledby="ex-h">
         <h2 id="ex-h">Explorador de series</h2>
@@ -748,7 +749,8 @@ VIEWS.datos = {
           <li><a href="${DATA}csv/semanal-regiones-nino.csv" download>TSM semanal por región Niño (CSV)</a></li>
           <li><a href="${DATA}series.json">Series completas (JSON)</a></li>
           <li><a href="${DATA}dashboard.json">Resumen de la publicación (JSON)</a></li>
-          <li><a href="${DATA}sources.json">Registro de fuentes (JSON)</a></li>
+          <li><a href="${DATA}csv/catalogo-fuentes.csv" download>Todas las fuentes del sitio, con su uso y sus condiciones (CSV)</a></li>
+          <li><a href="${DATA}sources.json">Estado de las fuentes de los índices (JSON)</a></li>
           <li><a href="${DATA}run-report.json">Informe de la última corrida (JSON)</a></li>
           <li><a href="${DATA}csv/escenario-distritos.csv" download>Riesgo esperado por lluvias por distrito, escenario vigente del CENEPRED (CSV)</a></li>
         </ul>
@@ -796,7 +798,8 @@ VIEWS.metodologia = {
     return html`
       <div class="page-head"><div class="eyebrow">Transparencia</div><h1>Fuentes, vigencia y metodología</h1>
         <p>Cómo se obtienen, validan y publican los datos, y qué tan recientes son en esta publicación.</p></div>
-      <section class="card" data-tour-id="sources-health" aria-labelledby="sh-h"><div class="section-head"><h2 id="sh-h">Estado de las fuentes</h2><span class="muted small">Publicación ${S.pub} · ${F.fmtDateTime(S.dash.generatedAt)}</span></div><div id="sources-table"><div class="skeleton"></div></div></section>
+      ${catalogueSection(DATA)}
+      <section class="card" data-tour-id="sources-health" aria-labelledby="sh-h"><div class="section-head"><h2 id="sh-h">Índices y estado oficial: cómo llegaron</h2><span class="muted small">Publicación ${S.pub} · ${F.fmtDateTime(S.dash.generatedAt)}</span></div><div id="sources-table"><div class="skeleton"></div></div></section>
       <section class="card" data-tour-id="incidents" aria-labelledby="inc-h"><h2 id="inc-h">Incidencias de la última corrida</h2><div id="incidents"><div class="skeleton"></div></div>
         <p class="muted small">${SITE.issues ? html`Cada incidencia se registra también como issue en <a href="${SITE.issues}" rel="noopener" target="_blank">GitHub</a> para su seguimiento y se cierra sola cuando deja de ocurrir.` : 'Cada incidencia se registra también para su seguimiento y se cierra sola cuando deja de ocurrir.'}</p></section>
       <section class="card prose" data-tour-id="thresholds" aria-labelledby="th-h">
@@ -817,7 +820,11 @@ VIEWS.metodologia = {
         <h2 id="met-h">Cómo funciona</h2>
         <ol>
           <li><strong>Cada noche (23:37, hora de Lima)</strong> el pipeline descarga cada fuente directamente de la institución. Si la institución no responde, usa la copia más reciente que bajaron el recolector en el Perú (21:00) o el recolector n8n en la nube (22:50) y, si no hay, la del Internet Archive, y lo indica; si tampoco existe, conserva el último dato válido con su fecha real.</li>
-          <li><strong>Noticias.</strong> Se leen los feeds RSS de medios del Perú y del mundo, se conservan las notas sobre El Niño o sus impactos, se agrupan las que cuentan lo mismo y se agregan a un histórico que solo crece. Solo se guarda lo que cada medio publica en su feed.</li>
+          <li><strong>Noticias.</strong> Se leen los canales RSS de medios y de entidades del Estado, y búsquedas de Google Noticias por tema y departamento; se conservan las notas sobre El Niño o sus impactos, se agrupan las que cuentan lo mismo y se agregan a un histórico que solo crece. Solo se guarda lo que cada medio publica en su feed.</li>
+          <li><strong>Avisos oficiales y mapa de alertas.</strong> Se reúnen los avisos del SENAMHI, el INDECI (COEN), la DHN, el IGP, el USGS, el PTWC y la NASA. El nivel y la vigencia son los que dio cada institución; el observatorio no asigna niveles. Los avisos meteorológicos del SENAMHI toman su nivel y sus zonas de cada día del servicio de mapas del propio SENAMHI, y un aviso sin nivel dice por qué no lo tiene.</li>
+          <li><strong>Boletín.</strong> Se arma en cada actualización con lo que ya publica el sitio: los avisos por peligros de El Niño (lluvias, huaicos, inundaciones, oleaje y caudal de ríos), el estado y las probabilidades del ENFEN, el estado de la NOAA, el escenario de riesgo del CENEPRED y los reportes del INDECI de las últimas 72 horas. Cada departamento lleva el color de su aviso más alto de hoy. No calcula probabilidades ni emite alertas propias, y sale una edición nueva solo cuando algo cambió. <a href="#/metodologia?fuentes=boletin">Ver las fuentes del Boletín</a>.</li>
+          <li><strong>Mi zona.</strong> Junta, para un lugar, los avisos vigentes, los registros de la Memoria de desastres y el nivel de riesgo por lluvias que el CENEPRED da a cada distrito para el trimestre. Si el CENEPRED no responde, se conserva el último escenario leído, con su periodo. <a href="#/metodologia?fuentes=zona">Ver las fuentes de Mi zona</a>.</li>
+          <li><strong>Memoria de desastres.</strong> Es un catálogo aparte, que no se rehace cada noche: une registros del INDECI, DesInventar, el IDMC, la NASA, inventarios del INGEMMET, la ANA y el IGP, decretos de El Peruano y notas de prensa. Cuando varias fuentes cuentan el mismo evento, queda un solo registro y las demás lo corroboran. La frecuencia de daños usa solo DesInventar (1970-71 a 2014-15). <a href="#/metodologia?fuentes=memoria">Ver las fuentes de la Memoria</a>.</li>
           <li><strong>Lectura tolerante a cambios de formato.</strong> Los archivos se leen por sus encabezados y etiquetas, no por posiciones fijas, y se comprueban rangos plausibles, duplicados y orden. Si el formato cambia, se registra una incidencia y el dato queda en validación. Los lectores se prueban contra copias históricas de cada fuente (2004–2026).</li>
           <li><strong>Vigencia por fuente.</strong> Cada serie tiene su propia antigüedad máxima según la frecuencia con que publica la institución. Un dato vencido nunca se presenta como actual: se muestra «Dato actual no disponible».</li>
           <li><strong>¿Qué tan reciente es cada dato?</strong> Cada vista tiene un recuadro que dice, para cada dato, de qué fecha es, cuándo lo bajó el observatorio y si está <em>al día</em>, <em>atrasado</em> (ya debió llegar uno más reciente según el calendario de la institución, o se usó una copia o el último dato conservado) o <em>vencido</em> (supera la antigüedad máxima y no se usa como actual). NOAA publica los índices mensuales hacia el día 10 del mes siguiente; el ICEN del IGP va unos dos meses detrás; el ENFEN y NOAA anuncian la fecha de su próximo comunicado.</li>
@@ -891,6 +898,7 @@ VIEWS.metodologia = {
         <td>${stChip(s)}${s.formatDrift ? html` <span class="tag tag-prelim">formato cambió</span>` : ''}${s.archivedAt ? html`<div class="muted small">copia del ${F.fmtDate(s.archivedAt.slice(0, 10))}</div>` : ''}</td>
         <td>${s.retrievedAt ? F.fmtDateTime(s.retrievedAt) : '—'}${archiveHref(s.archive) ? html`<div class="small"><a href="${archiveHref(s.archive)}" rel="noopener" target="_blank">copia archivada</a></div>` : ''}</td><td>cada ~${s.cadenceDays} días</td></tr>`)}</tbody></table></div>`);
     } else $('#sources-table').textContent = 'No disponible.';
+    await paintCatalogue(load);
     if (rep) {
       const ev = rep.events.filter((e) => e.severity !== 'info');
       const SV = { warning: ['watch', 'Aviso'], error: ['alert', 'Error'], critical: ['alert', 'Crítico'] };

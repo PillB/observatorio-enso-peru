@@ -4,6 +4,11 @@ El catálogo ejecutable está en `SOURCES` (`python/enso/observatory.py`);
 esta tabla lo resume. «Antigüedad máxima» es la edad máxima, en días, del
 último periodo observado antes de marcar el dato como vencido.
 
+En el sitio, Metodología muestra **todas** las fuentes (también las de avisos,
+noticias, Memoria, cartografía, validación y estudios): las junta
+`python/enso/catalogo.py`
+([la lista que se muestra en el sitio](#la-lista-que-se-muestra-en-el-sitio)).
+
 | ID | Institución | Producto | Archivo | Antigüedad máxima | Crítica |
 |---|---|---|---|---|---|
 | `enfen-comunicados` | ENFEN | Comunicados oficiales: listado y PDF del más reciente | `enfen.imarpe.gob.pe` (WordPress JSON y página de comunicados); réplica de la DHN `dhn.mil.pe/portal/comunicados-oficiales-enfen`; repositorio del IMARPE `repositorio.imarpe.gob.pe` (ver abajo) | 30 | — |
@@ -418,6 +423,23 @@ Los servidores del Estado con archivos de desastres pasados que solo responden d
 BVPAD del INDECI, SPIJ, Contraloría) sí están en el registro, con el prefijo `memoria-` y solo el canal
 `peru-server`, para medir desde el Perú si responden; se quitan cuando tengan script de cosecha
 (`python/enso/registry.py`, `_memoria_entries`).
+
+## La lista que se muestra en el sitio
+
+`python/enso/catalogo.py` publica `data/catalogo-fuentes.json` y `data/csv/catalogo-fuentes.csv` en cada corrida, y
+Metodología los muestra por grupo, con buscador y filtro por pestaña (`#/metodologia?fuentes=boletin` abre las del
+Boletín). No es otra lista escrita a mano:
+
+- lo que se pide cada día sale de las mismas entradas que el registro (`SOURCES`, `FEEDS`, los documentos del ENFEN y
+  del IMARPE, el escenario del CENEPRED); una fuente nueva aparece sola. Una de `SOURCES` o un documento nuevo
+  necesita, además, su uso y sus pestañas (`SOURCE_USE`, `REPORT_USE`);
+- las de la Memoria salen de `data/historico/fuentes.json`;
+- `FIJAS` tiene solo lo que ningún catálogo del código trae: la cartografía incluida en el sitio, lo que se usa para
+  calcular o validar y los estudios citados.
+
+`tests/test_catalogo.py` falla si el código pide datos a un servidor que no está en la lista. No se listan las páginas
+que el recolector del Perú solo archiva o mide, porque ningún dato del sitio sale de ellas. El estado es el que midió
+la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió», lo que no se pidió no sale como caído, y lo que no se mide por separado se dice así.
 
 ## Fuentes evaluadas y no usadas
 
