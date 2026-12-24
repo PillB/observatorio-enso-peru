@@ -4,11 +4,12 @@ los PDF (SE 48 de 2026 y 23 de diciembre). Las alteraciones se hacen sobre el te
 from __future__ import annotations
 
 import gzip
+import json
 from datetime import date
 
 import pytest
 
-from enso.tablero import ext_boletines, ext_midagri
+from enso.tablero import ext_boletines, ext_lento, ext_midagri, externo
 from enso.tablero.ext_base import FuenteCaida
 from tests.test_tablero_externo import FIXTURES
 from tests.test_tablero_externo_servicios import AHORA, con
@@ -16,7 +17,10 @@ from tests.test_tablero_externo_servicios import AHORA, con
 VIGILANCIA = gzip.decompress((FIXTURES / "cdc-vigilancia.html.gz").read_bytes()).decode()
 CDC = {"cdc-vigilancia.html": VIGILANCIA, "cdc-edas.pdf": (FIXTURES / "cdc-edas.pdf").read_bytes(),
        "cdc-iras.pdf": (FIXTURES / "cdc-iras.pdf").read_bytes()}
+#: Del boletín de leptospirosis se archivaron las tres páginas que se leen, sin sus imágenes: entero pesa 5,4 MB.
+LENTO = {"cdc-vigilancia.html": VIGILANCIA, "cdc-leptospirosis.pdf": (FIXTURES / "cdc-leptospirosis.pdf").read_bytes()}
 EDA, IRA = (ext_boletines.texto(CDC[f"cdc-{n}.pdf"]) for n in ("edas", "iras"))
+LEPTO = ext_boletines.texto(LENTO["cdc-leptospirosis.pdf"])
 LISTA, MES = (gzip.decompress((FIXTURES / f"midagri-{n}.html.gz").read_bytes()).decode() for n in ("lista", "mes"))
 MIDAGRI = {"midagri-lista.html": LISTA, "midagri-mes.html": MES, "midagri-boletin.pdf": (FIXTURES / "midagri-boletin.pdf").read_bytes()}
 
@@ -48,6 +52,10 @@ def test_respiratorias_dice_que_son_menores_de_5():
     (ext_boletines.lee_eda, EDA, "se notificó 1260888", "se notificó 1260889", "no son los de su tabla"),
     (ext_boletines.lee_ira, IRA, "7494,53 casos", "494,53 casos", "menores de 5 años"),
     (ext_boletines.lee_ira, IRA, "la razón es de", "la tasa es de", "menores de 5 años"),
+    (ext_boletines.lee_lepto, LEPTO, "se notificaron 21214 casos", "se notificaron 21241 casos", "dos totales de casos"),
+    (ext_boletines.lee_lepto, LEPTO, "Piura (16)", "Piura (17)", "no suman el total"),
+    (ext_boletines.lee_lepto, LEPTO, "2026 se notificaron", "2026 se registraron", "los casos hasta la SE 48"),
+    (ext_boletines.lee_lepto, LEPTO, "se observa una reducción", "hay una reducción", "ya no compara"),
 ])
 def test_un_boletin_que_no_cuadra_no_se_publica(lee, texto, antes, despues, dice):
     assert texto.count(antes) == 1
@@ -73,6 +81,59 @@ def test_un_boletin_viejo_se_rotula_y_sin_memoria_una_caida_es_un_hueco():
         con(ext_boletines.diarreas, {**CDC, "cdc-edas.pdf": b"<html>portada</html>"})
     with pytest.raises(FuenteCaida, match="ya no enlaza"):
         con(ext_boletines.respiratorias, {**CDC, "cdc-vigilancia.html": VIGILANCIA.replace("iras.pdf", "ira.pdf")})
+
+
+# --- Leptospirosis: se baja aparte ---------------------------------------------------------------------------------------
+
+def _baja(carpeta, respuestas=LENTO) -> tuple[int, dict | None]:
+    """(salida de ext_lento, la memoria que deja) con esas respuestas."""
+    fuente = carpeta / "respuestas"
+    fuente.mkdir(exist_ok=True)
+    for clave, cuerpo in respuestas.items():
+        (fuente / clave).write_bytes(cuerpo.encode() if isinstance(cuerpo, str) else cuerpo)
+    memoria = carpeta / "lento.json"
+    salida = ext_lento.main(["--memoria", str(memoria), "--ahora", AHORA, "--fixtures", str(fuente)])
+    return salida, json.loads(memoria.read_text()) if memoria.exists() else None
+
+
+def test_leptospirosis_de_la_semana_48_llega_de_la_corrida_aparte(tmp_path):
+    salida, memoria = _baja(tmp_path)
+    assert salida == 0
+    ids, _, pedidos = con(ext_boletines.leptospirosis, {}, estado=memoria)
+    assert {k: i["valor"] for k, i in ids.items()} == {
+        "leptospirosis-casos:PE": 21214, "leptospirosis-muertes:PE": 92, "leptospirosis-cambio:PE": -63.1}
+    assert pedidos == [], "la corrida de cada hora no espera al boletín"
+    assert ids["leptospirosis-casos:PE"]["datosHasta"] == "2026-12-06T04:59:59Z"
+
+
+def test_una_edicion_nueva_ilegible_falla_y_conserva_la_anterior(tmp_path, capsys):
+    _, antes = _baja(tmp_path)
+    salida, despues = _baja(tmp_path, {**LENTO, "cdc-vigilancia.html": VIGILANCIA.replace("SE48/lepto", "SE49/lepto")})
+    assert (salida, despues) == (1, antes)
+    assert "se sigue con la edición anterior" in capsys.readouterr().err
+
+
+def test_sin_edicion_ninguna_dice_por_que(tmp_path):
+    assert _baja(tmp_path, {**LENTO, "cdc-leptospirosis.pdf": "<html>"}) == (1, None)
+    with pytest.raises(FuenteCaida, match="una vez al día"):
+        con(ext_boletines.leptospirosis, {}, estado={})
+
+
+def test_la_corrida_de_cada_hora_publica_lo_que_dejo_la_aparte(tmp_path):
+    assert _baja(tmp_path)[1] == {k: v for k, v in json.loads((FIXTURES / "estado-inicial.json").read_text()).items() if k != "avisos"}
+    (tmp_path / "estado.json").write_text('{"avisos": {}}')
+    a = ["--out", str(tmp_path / "doc.json"), "--fixtures", str(FIXTURES), "--corte", AHORA, "--estado", str(tmp_path / "estado.json")]
+    valores = []
+    for lento in ([], ["--lento", str(tmp_path / "lento.json")]):
+        externo.main(a + lento)
+        filas = json.loads((tmp_path / "doc.json").read_text())["indicadores"]
+        valores.append([i["valor"] for i in filas if i["fuente"] == "cdc-leptospirosis"])
+    assert valores == [[None], [21214, 92, -63.1]]
+
+
+@pytest.mark.parametrize("dice, cambio", [("una reducción del 63,1%", -63.1), ("un incremento del 12%", 12.0), ("un aumento del 7,5 %", 7.5)])
+def test_el_sentido_del_cambio(dice, cambio):
+    assert ext_boletines.lee_lepto(LEPTO.replace("una reducción del 63,1%", dice), 2026, 48)["cambio"] == cambio
 
 
 # --- Mercado mayorista ---------------------------------------------------------------------------------------------------

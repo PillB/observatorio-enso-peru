@@ -7,10 +7,12 @@ import json
 import os
 import socket
 import subprocess
+import threading
 import time
 from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -134,3 +136,56 @@ def test_la_contrasena_no_viaja_sin_cifrar_ni_falta_en_silencio(monkeypatch, cap
     monkeypatch.delenv("TABLERO_DEMO_CLAVE")
     assert tablero_demo.main(["--url", "https://ejemplo.test", "--usuario", "demo1"]) == 2
     assert "TABLERO_DEMO_CLAVE" in capsys.readouterr().err
+
+
+@contextmanager
+def _servidor(responde):
+    """Un sitio de mentira en local. ``responde(manejador)`` contesta; da su dirección y las cookies que recibió."""
+    cookies = []
+
+    class Manejador(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            cookies.append(self.headers.get("Cookie"))
+            responde(self)
+
+        do_POST = do_GET
+
+        def log_message(self, *a):
+            pass
+
+    s = HTTPServer(("127.0.0.1", 0), Manejador)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{s.server_port}", cookies
+    finally:
+        s.shutdown()
+        s.server_close()
+
+
+def _contesta(estado: int, cuerpo: bytes = b"", **cabeceras):
+    def responde(m):
+        m.send_response(estado)
+        for k, v in cabeceras.items():
+            m.send_header(k.replace("_", "-"), v)
+        m.end_headers()
+        m.wfile.write(cuerpo)
+    return responde
+
+
+def test_una_redireccion_detiene_la_carga_y_la_sesion_no_sale_del_sitio(monkeypatch, capsys):
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    with _servidor(_contesta(200, b"{}")) as (otro, recibidas):
+        entra = _contesta(200, b"{}", Set_Cookie="__Host-t=secreta; Path=/")
+        with _servidor(lambda m: (entra if m.command == "POST" else _contesta(302, Location=f"{otro}/robo"))(m)) as (url, propias):
+            assert _carga(url, monkeypatch) == 2
+    assert propias == [None, "__Host-t=secreta"]  # sí había sesión que perder
+    assert recibidas == []
+    assert "Cloudflare Access" in capsys.readouterr().err
+
+
+def test_una_pagina_en_vez_de_la_api_se_dice_en_castellano(monkeypatch, capsys):
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    with _servidor(_contesta(200, b"<html>Entrar</html>")) as (url, _):
+        assert _carga(url, monkeypatch) == 2
+    assert "no es de la API del tablero" in capsys.readouterr().err

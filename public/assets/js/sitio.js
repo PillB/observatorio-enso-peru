@@ -97,15 +97,26 @@ function closeMenus(except = null) {
   });
 }
 
+/**
+ * Que el menú abierto quepa en la pantalla: al abrirlo, al cambiar el tamaño de la ventana y al desplazar la página (en
+ * el teléfono la cabecera fija sube y el menú con ella). Lo que no cabe de alto se desplaza dentro del menú: la
+ * cabecera es fija, así que desplazar la página no traía las últimas pestañas en un teléfono acostado.
+ */
+function placeMenu(m = $('.nav-menu:not([hidden])')) {
+  if (!m) return;
+  const { clientWidth: w, clientHeight: h } = document.documentElement; // sin las barras (innerWidth las cuenta)
+  m.style.left = '';
+  const r = m.getBoundingClientRect();
+  if (r.right > w - 8) m.style.left = `${w - 8 - r.right}px`;
+  m.style.maxHeight = `${Math.max(96, h - 8 - r.top)}px`; // sin quitarlo antes: el menú volvería a su principio
+}
+
 function openMenu(g, focusFirst = false) {
   closeMenus(g);
   const b = $('.nav-gbtn', g), m = $('.nav-menu', g);
   b.setAttribute('aria-expanded', 'true');
   m.hidden = false;
-  // Que el menú no se salga de la pantalla por la derecha (la última sección en un teléfono).
-  m.style.left = '';
-  const r = m.getBoundingClientRect();
-  if (r.right > innerWidth - 8) m.style.left = `${Math.min(0, innerWidth - 8 - r.right)}px`;
+  placeMenu(m);
   if (focusFirst) $('a', m)?.focus();
 }
 
@@ -131,7 +142,9 @@ function wireNavB(nav) {
     else if (e.key === 'End' && i >= 0) { e.preventDefault(); links[links.length - 1].focus(); }
   });
   // Al salir con el teclado. (No con «focusout»: Safari no enfoca lo que se pulsa y cerraría el menú antes del clic.)
-  document.addEventListener('focusin', (e) => { if (!e.target.closest?.('.nav-group')) closeMenus(); });
+  // Salvo mientras se aprieta un botón del tutorial (:active): su ventana se aparta del menú abierto, y cerrarlo ahí la
+  // movía antes de soltar, así que «Siguiente» no respondía. Ese menú lo cierra el clic.
+  document.addEventListener('focusin', (e) => { if (!e.target.closest?.('.nav-group, .tour-ui :active')) closeMenus(); });
   document.addEventListener('click', (e) => { if (!e.target.closest?.('.nav-group')) closeMenus(); });
 }
 
@@ -140,6 +153,7 @@ function drawNav() {
   const b = version() === 'B';
   nav.innerHTML = b ? navB() : navA();
   nav.classList.toggle('nav-grouped', b);
+  edgeHint(nav); // la fila es la misma en las dos versiones: sin esto, la B heredaba el desvanecido de la A
   let sub = $('#subnav');
   if (!sub) {
     sub = document.createElement('nav');
@@ -164,11 +178,14 @@ export function keepInView(row, el, pad = 48) {
   else if (e.right > r.right - pad) row.scrollLeft += e.right - (r.right - pad);
 }
 
-/** Marca el borde por el que la fila tiene pestañas ocultas: ese borde se desvanece («hay más a la derecha»). */
+/**
+ * Marca el borde por el que la fila tiene pestañas ocultas: ese borde se desvanece («hay más a la derecha»).
+ * La fila agrupada de la B no se desliza y nunca se marca: el desvanecido es una máscara, que no pinta nada fuera de
+ * la caja de la fila, y sus menús cuelgan fuera. Con la marca, el menú se abría (y se podía pulsar) sin verse.
+ */
 export function edgeHint(row) {
   if (!row) return;
-  // (La fila agrupada de la B se parte en líneas y no se desliza: aquí nunca le sobra ancho, ni con un menú abierto.)
-  const more = row.scrollWidth > row.clientWidth + 1;
+  const more = !row.classList.contains('nav-grouped') && row.scrollWidth > row.clientWidth + 1;
   row.classList.toggle('more-left', more && row.scrollLeft > 1);
   row.classList.toggle('more-right', more && row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
 }
@@ -471,9 +488,9 @@ function wirePanel() {
     repaint(x);
   });
   pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closePanel(); } });
-  // Un clic fuera cierra el panel. Un botón del panel que el propio clic reemplazó (adoptar una versión rehace el
-  // panel) ya no está en la página: tampoco es un clic fuera.
-  document.addEventListener('click', (e) => { if (!pop.hidden && e.target.isConnected && !e.target.closest?.('#ver-pop, #ver-btn')) closePanel(false); });
+  // Un clic fuera cierra el panel. En la fase de captura: antes de que el propio clic reemplace el botón pulsado (adoptar
+  // una versión rehace el panel; «Siguiente» rehace la ventana del tutorial) y ya no se sepa dónde estaba.
+  document.addEventListener('click', (e) => { if (!pop.hidden && !e.target.closest?.('#ver-pop, #ver-btn')) closePanel(false); }, true);
 }
 
 function mountSwitcher() {
@@ -606,7 +623,12 @@ export function initSite(opts = {}) {
   applyVersion();
   drawNav();
   watchRow($('#nav'));
-  addEventListener('resize', () => { edgeHint($('#nav')); edgeHint($('#subnav .subnav-inner')); }, { passive: true });
+  addEventListener('resize', () => {
+    placeMenu();
+    edgeHint($('#nav'));
+    edgeHint($('#subnav .subnav-inner'));
+  }, { passive: true });
+  addEventListener('scroll', () => placeMenu(), { passive: true });
   // Las letras llegan después del primer dibujo y cambian el ancho de cada pestaña.
   document.fonts?.ready.then(() => syncNav(currentRoute));
   mountSwitcher();

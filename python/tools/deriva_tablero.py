@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import externo  # noqa: E402
+from enso.tablero import ext_boletines, externo  # noqa: E402
 from enso.tablero.ext_base import Contexto, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
@@ -129,6 +129,16 @@ def _estado() -> dict:
     return json.loads((FIXTURES / "estado-inicial.json").read_text(encoding="utf-8"))
 
 
+def _lepto_entera(ctx: Contexto):
+    """El boletín de leptospirosis se baja en una corrida aparte (``ext_lento``): aquí, las dos seguidas y sin memoria."""
+    ctx.estado.pop("cdc-leptospirosis", None)
+    ext_boletines.baja_lepto(ctx)
+    return ext_boletines.leptospirosis(ctx)
+
+
+LECTORES = [(f, _lepto_entera if f is ext_boletines.LEPTO else lee) for f, lee in externo.LECTORES]
+
+
 def _corre(lectores: list, familia: str = "", cambia: Optional[Callable] = None) -> tuple[dict, list[dict], set[str]]:
     """(indicadores por id, eventos, respuestas pedidas) con un cambio aplicado a las respuestas de una familia."""
     base, pedidas = pedir_de(FIXTURES), set()
@@ -169,7 +179,7 @@ def veredicto(antes: dict, despues: dict, eventos: list[dict]) -> tuple[str, str
 def _por_familia() -> dict[str, list]:
     """Respuesta → los lectores que la piden: solo esos se vuelven a correr."""
     out: dict[str, list] = {}
-    for par in externo.LECTORES:
+    for par in LECTORES:
         for familia in _corre([par])[2]:
             out.setdefault(familia, []).append(par)
     return out

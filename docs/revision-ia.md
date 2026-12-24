@@ -17,9 +17,9 @@ Flujo: [`revision-ia.yml`](../.github/workflows/revision-ia.yml). Código: [`scr
 - Si no pudo revisar, el comentario fijo lo dice con el motivo y la corrida queda en rojo. Nunca aparece como «sin
   hallazgos».
 
-Un PR en borrador espera a que se marque como listo. Un push nuevo cancela la revisión en curso y empieza otra, que
-lee los hilos anteriores para no repetirlos. Cambiar la rama base del PR no lanza otra: el comentario fijo dice contra
-cuál se revisó.
+Un PR en borrador espera a que se marque como listo. Un push nuevo no cancela la revisión en curso: espera a que
+publique y luego lanza otra, que lee los hilos anteriores para no repetirlos. De varios push seguidos se revisa solo el
+último. Cambiar la rama base del PR no lanza otra: el comentario fijo dice contra cuál se revisó.
 
 ## Uso
 
@@ -85,8 +85,10 @@ Lo que queda:
 
 - **`main` no está protegida.** Un colaborador con permiso de escritura puede subir o fusionar en `main` un flujo que use
   el entorno `revision-ia` y leer el token. Se cierra con una regla en *Settings → Rules* que solo deje escribir en
-  `main` al dueño, pero antes hay que cambiar `probe-sources.yml`, que sube ahí el registro de fuentes cada semana. Si
-  el token se filtra, revócalo en la cuenta de Claude.
+  `main` al dueño. Ningún flujo se rompe con ella: `probe-sources.yml`, el único que sube algo ahí, deja entonces el
+  registro de la semana en una rama y abre un issue con el enlace del PR. Deja apagado *Allow GitHub Actions to create
+  and approve pull requests*: ningún flujo lo necesita y, además de abrir PR, permite aprobarlos. Si el token se filtra,
+  revócalo en la cuenta de Claude.
 - **Un texto hábil en el PR puede lograr que la revisión calle un problema o diga algo falso.** Por eso no cuenta para
   fusionar, y un PR «sin hallazgos» no es un PR seguro.
 - **Un colaborador puede gastar el límite del plan** con muchos PR o muchos push. Cada corrida se detiene a los 20

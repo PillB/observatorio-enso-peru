@@ -255,7 +255,7 @@
     <text class="ar-t" x="84" y="2235.8" font-size="10.5" text-anchor="middle">19</text>
   </g>
   <g class="ar-edge" id="af-e-20" data-edge="20" data-from="registry-builder" data-to="registry" tabindex="0">
-    <title>20. Armado del registro → Registro de fuentes (registry/): genera y valida. Escribe sources.json con estado, canales y robots por URL, y en el mismo paso se rehacen los flujos de n8n/dist, que llevan una copia del registro (n8n.yml falla si no coinciden). En la rama principal, también en la corrida programada, el sondeo hace commit de los dos; en otras ramas el resultado va a bot/registry/&lt;rama&gt;.</title>
+    <title>20. Armado del registro → Registro de fuentes (registry/): genera y valida. Escribe sources.json con estado, canales y robots por URL, y en el mismo paso se rehacen los flujos de n8n/dist, que llevan una copia del registro (n8n.yml falla si no coinciden). En la rama principal, también en la corrida programada, el sondeo hace commit de los dos (si está protegida, esperan un PR); en otras ramas el resultado va a bot/registry/&lt;rama&gt;.</title>
     <path class="ar-e ar-e-data" d="M286 2016 L300 2016 Q306 2016 306 2010 L306 246 Q306 240 312 240 L399 240" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="306" cy="1128" r="9"/>
     <text class="ar-t" x="306" y="1131.8" font-size="10.5" text-anchor="middle">20</text>
@@ -1816,8 +1816,8 @@
   <text class="ar-m" x="50" y="4767.5" font-size="10.5">Armado del registro → Registro de fuentes (registry/) · lunes 04:17 Lima</text>
   <text class="ar-s" x="50" y="4782.5" font-size="11">Escribe sources.json con estado, canales y robots por URL, y en el mismo paso se rehacen</text>
   <text class="ar-s" x="50" y="4797.5" font-size="11">los flujos de n8n/dist, que llevan una copia del registro (n8n.yml falla si no coinciden). En la</text>
-  <text class="ar-s" x="50" y="4812.5" font-size="11">rama principal, también en la corrida programada, el sondeo hace commit de los dos; en</text>
-  <text class="ar-s" x="50" y="4827.5" font-size="11">otras ramas el resultado va a bot/registry/&lt;rama&gt;.</text>
+  <text class="ar-s" x="50" y="4812.5" font-size="11">rama principal, también en la corrida programada, el sondeo hace commit de los dos (si</text>
+  <text class="ar-s" x="50" y="4827.5" font-size="11">está protegida, esperan un PR); en otras ramas el resultado va a bot/registry/&lt;rama&gt;.</text>
   <circle class="ar-badge ar-e-data" cx="30" cy="4850.5" r="9"/>
   <text class="ar-t" x="30" y="4854.3" font-size="10.5" text-anchor="middle">21</text>
   <text class="ar-t" x="50" y="4854.5" font-size="11.5">lo medido desde el Perú</text>
