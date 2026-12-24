@@ -102,6 +102,18 @@ def test_los_rios_cuentan_las_estaciones_con_umbral_aunque_no_tengan_rango():
     ("protestas-agua", {"valor": 5}),
     ("inflacion", {"valor": 5.86}),                                       # INEI, noviembre
     ("cultivos-riesgo", {"valor": 8}),                                    # MIDAGRI
+    ("lluvias-emergencia", {"valor": 1380}),                              # Midis, 22-12-2026: DS 149-2026-PCM
+    ("embalses-bajos", {"valor": 11, "total": 21}),
+    ("vias-restringidas", {"valor": 119}),                                # MTC: 126 menos las 7 interrumpidas
+    ("quebradas-vias", {"valor": 14}),                                    # 10 huaicos y 4 quebradas
+    ("agua-reducido", {"valor": 17, "corte": "2026-08-04"}),              # 14 con servicio reducido y 3 con racionamiento
+    ("impacto-fallecidos", {"valor": 92, "porDepartamento": {"21": 61, "09": 25, "20": 6}}),
+    ("conflictos-agua", {"valor": 30}),                                   # 35 menos las 5 protestas de diciembre
+    ("papa", {"valor": 4.89, "cambio": "hace un año: 0,73"}),             # SISAP
+    ("canasta", {"valor": 462}), ("pobreza", {"valor": 25.7}),            # INEI
+    ("siembras", {"valor": -9.4}),                                        # MIDAGRI
+    ("urea", {"valor": 2780.0}),
+    ("inseguridad-alimentaria", {"valor": 46.9}),                         # INEI, Loreto
 ])
 def test_cada_valor_es_el_publicado_o_el_contado_a_mano(ident, esperado):
     indicador = _indicadores()[ident]
@@ -167,8 +179,9 @@ def test_un_indicador_tiene_dato_o_dice_por_que_falta(ident):
 
 def test_un_dato_viejo_no_sale_vigente():
     ind = _indicadores()
-    # Los conflictos son de octubre y el reporte de noviembre ya debía estar.
-    assert {k for k, i in ind.items() if i["estado"] == "atrasado"} == {"conflictos"}
+    # Conflictos: son de octubre y el reporte de noviembre ya debía estar. Urea: es de setiembre. Servicio reducido: la
+    # localidad con el dato más viejo es del 4 de agosto (Jaén).
+    assert {k for k, i in ind.items() if i["estado"] == "atrasado"} == {"conflictos", "conflictos-agua", "urea", "agua-reducido"}
     assert ind["rios-umbral"]["rangoPorDepartamento"]["20"] == 3  # Chira en Puente Simón Rodríguez: 1360,4 de 1300
     assert "no confirma que el agua volvió" in ind["agua-cortes"]["nota"]
 
@@ -199,7 +212,7 @@ def test_los_distritos_que_informan_cero_casos_salen_con_cero():
 
 def test_cada_mapa_dice_que_cuenta():
     con_mapa = [i for i in _indicadores().values() if "porDepartamento" in i or "rangoPorDepartamento" in i]
-    assert len(con_mapa) == 10
+    assert len(con_mapa) == 26
     assert [i["id"] for i in con_mapa if not i.get("cuenta")] == []
 
 
@@ -259,3 +272,59 @@ def test_el_documento_publicado_corresponde_a_las_tablas(tmp_path, monkeypatch, 
     monkeypatch.setattr(T, "OUT", viejo)
     assert T.main(["--check"]) == 1
     assert "tools.tablero_fen" in capsys.readouterr().err
+
+
+def test_los_distritos_en_emergencia_por_lluvias_suman_los_del_decreto():
+    # Midis, 22-12-2026: 1380 distritos de 24 departamentos y el Callao. Lima cuenta una vez aunque tenga dos filas.
+    por = _indicadores()["lluvias-emergencia"]["porDepartamento"]
+    assert (sum(por.values()), len(por), por["15"]) == (1380, 25, 161)
+
+
+def test_el_indice_de_lima_da_la_inflacion_que_publica_el_inei():
+    # Dos fuentes: el índice viene del BCRP y el 6,27 % en 12 meses y 1,08 % en el mes, del informe del INEI.
+    serie = [float(f["indice_dic2021_100"]) for f in T.tabla("ipc_lima")]
+    lima = next(f for f in T.tabla("ipc_ciudades") if f["ciudad"] == "Lima Metropolitana")
+    assert len(serie) == 13
+    assert [f"{(serie[-1] / antes - 1) * 100:.2f}" for antes in (serie[0], serie[-2])] == ["6.27", "1.08"]
+    assert lima["ipc_anual_nov2026"] == "6.27"
+
+
+def test_un_departamento_con_dos_ciudades_o_embalses_toma_el_mas_grave():
+    ind = _indicadores()
+    assert ind["inflacion"]["porDepartamento"]["02"] == 5.54  # Huaraz 5,54 y Chimbote 4,43
+    assert ind["embalses-bajos"]["porDepartamento"]["20"] == 12.2  # Poechos 12,2 y San Lorenzo 63,8
+    assert ind["pobreza"]["porDepartamento"]["15"] == 26.8  # Lima Metropolitana, no el promedio con Lima Provincias
+
+
+CON_PUNTOS = sorted(k for k, i in _indicadores().items() if i.get("puntos"))
+
+
+def test_los_puntos_son_uno_por_fila():
+    ind = _indicadores()
+    assert (len(ind["vias-restringidas"]["puntos"]), len(ind["agua-cortes"]["puntos"]), len(CON_PUNTOS)) == (119, 15, 11)
+
+
+@pytest.mark.parametrize("ident", CON_PUNTOS)
+def test_cada_punto_del_mapa_tiene_lugar_y_es_de_un_departamento_que_cuenta(ident):
+    centros = json.loads((T.PUBLICO.parents[1] / "peru-map.json").read_text(encoding="utf-8"))["points"]
+    i = _indicadores()[ident]
+    assert not [p for p in i["puntos"] if p[0] not in centros or not p[1]]
+    assert {p[0][:2] for p in i["puntos"]} <= set(i["porDepartamento"])
+
+
+@pytest.mark.parametrize(("dimension", "dice", "tabla", "columna", "escribe"), [
+    ("impacto", "61 fallecidos según Indeci", "impacto_lluvias", "fallecidos", "61"),
+    ("impacto", "64 según la Fiscalía", "impacto_lluvias", "detalle", "La Fiscalía daba 64 fallecidos"),
+    ("alimentos", "8 536 en Piura", "danos_agricolas", "cifra", "8 536 ha perdidas"),
+    ("alimentos", "1 000 en Piura y Tumbes", "danos_agricolas", "cifra", "1 000 perdidas"),
+    ("agua", "Arequipa y Piura:", "situacion_agua", "departamento", "Arequipa"),
+])
+def test_lo_que_no_cuadra_usa_las_cifras_de_las_tablas(dimension, dice, tabla, columna, escribe):
+    textos = {d["dimension"]: d["texto"] for d in T.documento()["noCuadra"]}
+    assert dice in textos[dimension]
+    assert [f for f in T.tabla(tabla) if escribe in f[columna]]
+
+
+def test_cada_cifra_suelta_dice_quien_cuando_y_donde_leerla():
+    for f in T.tabla("cifras_sueltas"):
+        assert f["quien"] and f["url"].startswith("https://") and re.fullmatch(r"\d{4}-\d\d-\d\d", f["fecha"]) and int(f["max_dias"]) > 0, f

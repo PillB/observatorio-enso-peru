@@ -1,19 +1,23 @@
-// Subpestaña pública «Foto del 24 de diciembre»: los datos externos sobre El Niño, por tema, con el detalle de cada uno.
+// Subpestaña pública «Foto del 24 de diciembre»: los datos externos sobre El Niño en una sola vista (fen/vista.js) y, a un
+// toque, el detalle de cada tema.
 //
 // La aloja ../publico.js, que la pide al abrirla y dice si falla (docs/tablero/subpestanas.md). Lee copias fijas
 // (assets/tablero/, que escribe python -m tools.tablero_fen), no la publicación diaria. Por eso el estado de cada dato se
 // calcula con la fecha de hoy y no con la de la foto: un dato que era vigente el 24 de diciembre no lo es semanas después.
 
-import { html, raw, safeUrl, $ } from '../../lib/dom.js';
+import { html, raw, $ } from '../../lib/dom.js';
 import * as F from '../../lib/format.js';
 import { ICON } from '../../icons.js';
+import { dias, estadoHoy, ext, textoCifra } from './fen/comun.js';
+import { porDepartamento, valoresDe } from './fen/mapa.js';
+import { conectarVista, vista } from './fen/vista.js';
 
 const DATOS = new URL('../../../tablero/fen-2026-12-24/', import.meta.url);
 const MAPA = new URL('../../../peru-map.json', import.meta.url);
 const RUTA = '#/publico/fen';
 const PAGE = 15;
 
-/** Subpestañas: qué dimensiones del tablero junta cada una (las diez, sin repetir ninguna). */
+/** Temas: qué dimensiones del tablero junta cada uno (las diez, sin repetir ninguna). «Fuentes» las lista todas. */
 export const TEMAS = [
   { id: 'agua', nombre: 'Agua', dims: ['agua'] },
   { id: 'lluvias', nombre: 'Lluvias y ríos', dims: ['lluvia', 'rios', 'quebradas', 'enfen'] },
@@ -21,24 +25,13 @@ export const TEMAS = [
   { id: 'salud', nombre: 'Salud e impacto', dims: ['salud', 'impacto'] },
   { id: 'social', nombre: 'Conflictos', dims: ['social'] },
   { id: 'alimentos', nombre: 'Alimentos y precios', dims: ['alimentos'] },
+  { id: 'fuentes', nombre: 'Fuentes', dims: [] },
 ];
 
-const NIVEL_RIO = { 2: 'Naranja', 3: 'Rojo' };
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** El día de hoy en Lima (UTC−5 todo el año), como AAAA-MM-DD. */
 export const hoyLima = (now = Date.now()) => new Date(now - 5 * 36e5).toISOString().slice(0, 10);
-
-/** Días enteros entre dos fechas AAAA-MM-DD. */
-export const dias = (desde, hasta) => Math.round((Date.parse(hasta) - Date.parse(desde)) / 864e5);
-
-/** Estado de un indicador en la fecha en que se mira: [color de la etiqueta, texto]. */
-export function estadoHoy(i, hoy) {
-  if (i.estado === 'sin_dato') return ['na', 'Sin dato'];
-  const n = dias(i.corte.slice(0, 10), hoy);
-  if (n <= i.maxDias) return ['ok', 'Vigente'];
-  return ['watch', `Atrasado: dato de hace ${n} ${n === 1 ? 'día' : 'días'}`];
-}
 
 /** Un CSV (RFC 4180) como lista de filas. */
 export function leerCsv(text) {
@@ -58,19 +51,8 @@ export function buscar(rows, q) {
   return w ? rows.filter((r) => plain(r.join(' ')).includes(w)) : rows;
 }
 
-const valoresDe = (i) => i.porDepartamento || i.rangoPorDepartamento || null;
-
-/** El valor de un departamento, en palabras. Lo que falta no es cero: se dice por qué. */
-export function textoValor(i, v) {
-  if (v === null) return 'sin dato';
-  return i.rangoPorDepartamento ? NIVEL_RIO[v] : F.fmtNumber(v);
-}
-
-/** El tema que pide la dirección (#/publico/fen/agua llega como «agua») o null: el panorama. */
+/** El tema que pide la dirección (#/publico/fen/agua llega como «agua») o null: la vista única. */
 export const temaDe = (resto) => TEMAS.find((t) => t.id === resto) || null;
-
-const ext = (url, text) => (/^https?:/.test(url || '') ? html`<a href="${safeUrl(url)}" rel="noopener" target="_blank">${text}</a>` : text);
-const numero = (v) => F.fmtNumber(v, Number.isInteger(v) ? 0 : String(v).split('.')[1].length);
 
 // ---------------------------------------------------------------------------
 // Partes de la vista
@@ -80,7 +62,7 @@ function subnav(actual) {
     const abierto = (actual?.id || '') === id;
     return html`<a class="btn${abierto ? '' : ' ghost'}" href="${RUTA}${id && `/${id}`}" ${abierto ? raw('aria-current="page"') : ''}>${nombre}</a>`;
   };
-  return html`<nav class="fen-nav" aria-label="Temas">${link('', 'Panorama')}${TEMAS.map((t) => link(t.id, t.nombre))}</nav>`;
+  return html`<nav class="fen-nav" aria-label="Temas">${link('', 'Vista única')}${TEMAS.map((t) => link(t.id, t.nombre))}</nav>`;
 }
 
 function aviso(doc, hoy) {
@@ -91,7 +73,7 @@ function aviso(doc, hoy) {
 
 function valorGrande(i) {
   if (i.valor === null) return '';
-  return html`<div class="metric-value">${numero(i.valor)}</div><div class="metric-desc">${i.unidad}${i.total ? ` (de ${F.fmtNumber(i.total)})` : ''}</div>`;
+  return html`<div class="metric-value">${textoCifra(i)}</div><div class="metric-desc">${i.unidad}${i.total ? ` (de ${F.fmtNumber(i.total)})` : ''}</div>`;
 }
 
 function tarjeta(i, hoy) {
@@ -104,42 +86,16 @@ function tarjeta(i, hoy) {
     ${i.nota ? html`<details class="more"><summary>Cautelas</summary><p class="small">${i.nota}</p></details>` : ''}</article>`;
 }
 
-/** Panorama: todos los indicadores en una tabla compacta. Cada fila lleva a su tema. */
-function resumen(inds, hoy) {
+/** Fuentes: todos los indicadores en una tabla, con su fecha, su estado y su enlace. Cada fila lleva a su tema. */
+function resumen(inds, hoy, rutaDe) {
   const fila = (i) => {
     const [cls, txt] = estadoHoy(i, hoy);
-    return html`<tr data-ind="${i.id}"><th scope="row"><a href="${RUTA}/${temaDeIndicador(i).id}">${i.titulo}</a></th>
-      <td>${i.valor === null ? html`<span class="small">${i.motivo}</span>` : html`<strong class="fen-num">${numero(i.valor)}</strong> <span class="small">${i.unidad}</span>`}</td>
+    return html`<tr data-ind="${i.id}"><th scope="row"><a href="${rutaDe(i)}">${i.titulo}</a></th>
+      <td>${i.valor === null ? html`<span class="small">${i.motivo}</span>` : html`<strong class="fen-num">${textoCifra(i)}</strong> <span class="small">${i.unidad}</span>`}</td>
       <td class="small">${i.corte ? F.fmtDateShort(i.corte.slice(0, 10)) : '—'}</td><td><span class="chip chip-${cls}">${txt}</span></td>
       <td class="small">${ext(i.url, i.fuente || 'ver enlace')}</td></tr>`;
   };
   return html`<div class="table-wrap"><table class="fen-res"><caption class="visually-hidden">Todos los indicadores del tablero</caption><thead><tr><th scope="col">Indicador</th><th scope="col">Valor</th><th scope="col">Dato al</th><th scope="col">Estado</th><th scope="col">Fuente</th></tr></thead><tbody>${inds.map(fila)}</tbody></table></div>`;
-}
-
-let DIM_OF = {};
-const temaDeIndicador = (i) => TEMAS.find((t) => t.dims.includes(DIM_OF[i.id]));
-
-/** El color de un departamento, como atributos de SVG: la política de la página bloquea style="…" y lo dejaría negro. */
-function relleno(v, max) {
-  if (v === undefined) return raw('fill="var(--bg-sunk)"');
-  if (v === null) return raw('fill="url(#fen-rayas)"');
-  return raw(`fill="var(--brand)" fill-opacity="${v ? (0.2 + (0.8 * v) / max).toFixed(2) : 0}"`);
-}
-
-/** Mapa y lista por departamento de un indicador. La lista dice en palabras lo mismo que el mapa. */
-function porDepartamento(i, geo) {
-  const v = valoresDe(i);
-  const max = Math.max(1, ...Object.values(v).map(Number));
-  const nombre = Object.fromEntries(geo.departments.map((d) => [d.code, d.name]));
-  const filas = Object.entries(v).sort(([, a], [, b]) => (b ?? -1) - (a ?? -1));
-  const nulos = filas.some(([, x]) => x === null);
-  const grises = geo.departments.some((d) => v[d.code] === undefined);
-  return html`<div class="fen-map">
-    <svg viewBox="0 0 ${geo.width} ${geo.height}" aria-hidden="true" focusable="false"><defs><pattern id="fen-rayas" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="var(--bg-elev)"/><rect width="3" height="9" fill="var(--fg-3)"/></pattern></defs>
-      ${geo.departments.map((d) => html`<path d="${d.d}" ${relleno(v[d.code], max)}><title>${d.name}: ${v[d.code] === undefined ? 'sin registros que entren en este conteo' : textoValor(i, v[d.code])}</title></path>`)}</svg>
-    <div><p class="small">El mapa muestra ${i.cuenta}. Cuanto más intenso el color, más alta la cifra o el nivel. ${nulos ? html`Rayado, «sin dato»: ${i.motivoSinDato} ` : ''}${grises ? 'En gris, los departamentos sin registros que entren en este conteo: pueden tener otros en la tabla, y eso no prueba que no haya casos.' : ''}</p>
-      <div class="table-wrap"><table class="data"><caption class="visually-hidden">${i.titulo}, por departamento</caption><thead><tr><th scope="col">Departamento</th><th scope="col">${i.rangoPorDepartamento ? 'Nivel más alto' : 'Cantidad'}</th></tr></thead>
-      <tbody>${filas.map(([c, x]) => html`<tr><th scope="row">${nombre[c]}</th><td>${textoValor(i, x)}</td></tr>`)}</tbody></table></div></div></div>`;
 }
 
 function seccionMapa(inds) {
@@ -183,7 +139,7 @@ function conectarTablas(root, tablas) {
     const f = buscar(st.filas, $('#fen-q', root).value);
     const n = Math.max(1, Math.ceil(f.length / PAGE));
     $('#fen-filas', root).innerHTML = String(tablaHtml(st.cab, f.slice(st.pag * PAGE, (st.pag + 1) * PAGE), st.meta.titulo));
-    $('#fen-n', root).textContent = f.length ? `Página ${st.pag + 1} de ${n}, ${F.fmtNumber(f.length)} filas` : 'Ninguna fila coincide con la búsqueda.';
+    $('#fen-n', root).textContent = f.length ? `Página ${st.pag + 1} de ${n}, ${F.fmtNumber(f.length)} ${f.length === 1 ? 'fila' : 'filas'}` : 'Ninguna fila coincide con la búsqueda.';
     $('#fen-ant', root).disabled = st.pag === 0;
     $('#fen-sig', root).disabled = st.pag >= n - 1;
   };
@@ -241,15 +197,40 @@ async function pide(url, tipo = 'json') {
 export async function montar(root, { resto = '' } = {}) {
   const hoy = hoyLima();
   const [doc, manifiesto, geo] = await Promise.all([pide(new URL('externo-provisional.json', DATOS)), pide(new URL('tablas.json', DATOS)), pide(MAPA)]);
-  if (!root.isConnected) return;
+  if (!root.isConnected) return undefined;
+  const x = { doc, manifiesto, geo, hoy, ...indices(doc) };
   const tema = temaDe(resto);
-  DIM_OF = Object.fromEntries(doc.dimensiones.flatMap((d) => d.indicadores.map((i) => [i.id, d.id])));
-  const inds = doc.dimensiones.filter((d) => !tema || tema.dims.includes(d.id)).flatMap((d) => d.indicadores);
-  const tablas = manifiesto.tablas.filter((t) => !tema || tema.dims.includes(t.dimension));
-  root.innerHTML = String(html`${aviso(doc, hoy)}${subnav(tema)}
-    <section${tema ? '' : raw(' class="card"')} aria-labelledby="fen-ind-h"><div class="section-head"><h2 id="fen-ind-h">${tema ? tema.nombre : 'Panorama'}</h2></div>
-      ${tema ? html`<div class="fen-grid">${inds.map((i) => tarjeta(i, hoy))}</div>` : resumen(inds, hoy)}</section>
+  root.classList.toggle('fen-unica', !tema);
+  return tema ? montarTema(root, tema, x) : montarVista(root, x);
+}
+
+const rutaDim = (dim) => `${RUTA}/${TEMAS.find((t) => t.dims.includes(dim)).id}`;
+
+/** Los indicadores del documento, por dimensión y en una sola lista. */
+function indices(doc) {
+  const porDim = Object.fromEntries(doc.dimensiones.map((d) => [d.id, d.indicadores]));
+  const dimDe = Object.fromEntries(doc.dimensiones.flatMap((d) => d.indicadores.map((i) => [i.id, d.id])));
+  return { porDim, dimDe, inds: Object.values(porDim).flat() };
+}
+
+function montarVista(root, x) {
+  const datos = { ...x, ruta: rutaDim };
+  root.innerHTML = String(html`${subnav(null)}${aviso(x.doc, x.hoy)}${vista(datos)}`);
+  conectarVista(root, datos);
+}
+
+/** Qué muestra un tema: sus tarjetas, su mapa y sus tablas. «Fuentes» muestra todo en una tabla, y las tablas sin tema. */
+function partes(tema, { inds, dimDe, manifiesto, hoy }) {
+  if (!tema.dims.length) return { inds: [], cuerpo: resumen(inds, hoy, (i) => rutaDim(dimDe[i.id])), tablas: manifiesto.tablas.filter((t) => !t.dimension).reverse() };
+  const suyos = inds.filter((i) => tema.dims.includes(dimDe[i.id]));
+  return { inds: suyos, cuerpo: html`<div class="fen-grid">${suyos.map((i) => tarjeta(i, hoy))}</div>`, tablas: manifiesto.tablas.filter((t) => tema.dims.includes(t.dimension)) };
+}
+
+async function montarTema(root, tema, x) {
+  const { inds, cuerpo, tablas } = partes(tema, x);
+  root.innerHTML = String(html`${aviso(x.doc, x.hoy)}${subnav(tema)}
+    <section aria-labelledby="fen-ind-h"><div class="section-head"><h2 id="fen-ind-h">${tema.nombre}</h2></div>${cuerpo}</section>
     ${seccionMapa(inds)}${seccionTablas(tablas)}`);
-  conectarMapa(root, inds, geo);
+  conectarMapa(root, inds, x.geo);
   await conectarTablas(root, tablas);
 }

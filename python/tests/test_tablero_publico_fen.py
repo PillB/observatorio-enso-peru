@@ -11,8 +11,8 @@ import subprocess
 
 import pytest
 from test_geo_console import _need_node
-from test_tablero_pantallas import JS, sitio  # noqa: F401
-from test_tablero_publico import abre, revisa  # noqa: F401
+from test_tablero_pantallas import DESBORDES, JS, sitio  # noqa: F401
+from test_tablero_publico import AXE, _axe, abre, revisa  # noqa: F401
 from tools import tablero_fen as T
 
 MODULO = T.PUBLICO.parents[1] / "js" / "tablero" / "publico" / "fen.js"
@@ -28,15 +28,114 @@ def test_cada_dimension_esta_en_un_solo_tema():
     assert sorted(dims) == sorted(d["id"] for d in json.loads(T.OUT.read_text(encoding="utf-8"))["dimensiones"])
 
 
+CABE = DESBORDES.replace(".tb-hoja:not([hidden]) .tb-panel, .tb-cab", ".fen-panel, .fen-v-mapa, .fen-v-no, .tb-cab").replace(
+    "'*:not(.visually-hidden)'", "'*:not(.visually-hidden, .fen-v-como div, .fen-v-como div *, svg *)'")
+
+
 @pytest.mark.browser
-def test_el_panorama_lleva_al_detalle_de_un_tema(abre):  # noqa: F811
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (1920, 1080)])
+def test_la_vista_unica_entra_completa_sin_desplazarse(request, sitio, letra, ancho, alto):  # noqa: F811
+    """Con el país, con un departamento y con todo atrasado, que es cuando cada fila ocupa más."""
+    assert CABE.count("fen-") == 5  # la medida apunta a esta vista: con un selector vacío pasaría siempre
+    ctx = request.getfixturevalue(letra).new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
+    try:
+        page, malos = ctx.new_page(), {}
+        for dia in ("2026-12-24T18:00:00-05:00", "2027-06-30T12:00:00-05:00"):
+            page.clock.set_fixed_time(dia)
+            page.goto(f"{sitio}/tablero/#/publico/fen")
+            page.reload()
+            page.locator("#fen-v-dibujo path").first.wait_for()
+            assert page.locator(".fen-panel:visible").count() == 10
+            for dep, capa in (("", "lluvia-riesgo"), ("20", "vias-restringidas"), ("16", "siembras")):
+                page.locator("#fen-v-dep").select_option(dep)
+                page.locator("#fen-v-capa").select_option(capa)
+                malos[dia[:10], dep] = page.evaluate(CABE)
+        assert {k: m for k, m in malos.items() if m} == {}
+    finally:
+        ctx.close()
+
+
+@pytest.mark.browser
+def test_una_fila_pinta_el_mapa_y_un_departamento_cambia_todas_las_filas(abre):  # noqa: F811
     from playwright.sync_api import expect
 
     page, _, fallas = abre("#/publico/fen", ids=None)
-    expect(page.locator("[data-ind]")).to_have_count(16)  # 13 indicadores y 3 sin dato
+    cifra = lambda ident: page.locator(f'[data-ind="{ident}"] b')  # noqa: E731
+    expect(cifra("agua-cortes")).to_have_text("15")
+    expect(cifra("damnificados")).to_have_text("sin dato")
+    page.locator('[data-capa="vias-interrumpidas"]').press("Enter")
+    expect(page.locator('[data-capa="vias-interrumpidas"]')).to_be_focused()  # el teclado sigue donde estaba
+    expect(page.locator("#fen-v-dibujo circle")).to_have_count(len({f["ubigeo"] for f in T.tabla("vias") if f["estado"] == "Interrumpido"}))
+    page.locator('#fen-v-dibujo path[data-dep="14"]').click()  # Lambayeque
+    expect(page.locator("#fen-v-de")).to_have_text("Lambayeque")
+    expect(page.locator("#fen-v-dep")).to_have_value("14")
+    # Defensoría no trae a Lambayeque: sin dato. MIDAGRI: -53,1 %. Poechos queda en Piura. El alza de alimentos es nacional.
+    for ident, texto in (("conflictos", "sin dato"), ("siembras", "-53,1"), ("embalse-poechos", "otro lugar"), ("alimentos-12m", "solo país"),
+                         ("vias-interrumpidas", "2"), ("dengue-nacional", "30.125")):
+        expect(cifra(ident)).to_have_text(texto)
+    page.locator('.fen-panel[data-dim="agua"] h3 a').click()
+    expect(page.locator('[data-ind="agua-cortes"] .metric-value')).to_have_text("15")
+    page.go_back()
+    expect(page.locator("#fen-v-de")).to_have_text("Lambayeque")  # se vuelve al mismo sitio
+    expect(page.locator('[data-capa="vias-interrumpidas"]')).to_have_attribute("aria-pressed", "true")
+    page.locator("#fen-v-dep").select_option("")
+    expect(cifra("siembras")).to_have_text("-9,4")
+    assert not fallas, fallas
+
+
+@pytest.mark.browser
+def test_la_vista_dice_lo_que_no_cuadra_y_cuanto_esta_al_dia(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, _ = abre("#/publico/fen", ids=None)
+    page.clock.set_fixed_time("2026-12-24T18:00:00-05:00")
+    page.reload()
+    expect(page.locator(".fen-v-no li")).to_have_count(3)
     expect(page.locator(".tb-publica .notice")).to_contain_text("foto del 24 de diciembre de 2026")
+    expect(page.locator(".fen-v-cab p")).to_contain_text("33 de 39 cifras al día")  # 4 atrasadas y 2 sin dato
+    expect(page.locator('[data-ind="conflictos"] .fen-viejo')).to_have_text("54 d, atrasado")
+
+
+@pytest.mark.browser
+def test_la_vista_cumple_wcag_en_una_pantalla_ancha(abre):  # noqa: F811
+    """La vara de las subpestañas mira el teléfono; aquí las filas son más bajas y hay que poder tocarlas (24 px)."""
+    page, _, _ = abre("#/publico/fen", ids=None)
+    page.locator("#fen-v-dibujo path").first.wait_for()
+    page.clock.resume()
+    page.evaluate(_axe())
+    assert page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]) == []
+
+
+@pytest.mark.browser
+def test_en_el_telefono_tocar_una_fila_lleva_al_mapa(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, _ = abre("#/publico/fen", ids=None, ancho=390, alto=844)
+    page.locator('[data-capa="lluvias-emergencia"]').click()
+    expect(page.locator("#fen-v-dibujo svg")).to_be_in_viewport(ratio=0.9)
+
+
+@pytest.mark.browser
+def test_fuentes_lista_cada_indicador_con_su_enlace_y_cada_fuente_con_su_proxima_fecha(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, _ = abre("#/publico/fen/fuentes", ids=None)
+    ids = [i["id"] for d in json.loads(T.OUT.read_text(encoding="utf-8"))["dimensiones"] for i in d["indicadores"]]
+    page.locator(".fen-res [data-ind]").first.wait_for()
+    assert page.locator(".fen-res [data-ind]").evaluate_all("l => l.map((f) => f.dataset.ind)") == ids
+    expect(page.locator("#fen-n")).to_contain_text("53 filas")
+    page.locator("#fen-q").fill("CHIRPS")
+    expect(page.locator("#fen-n")).to_have_text("Página 1 de 1, 1 fila")
+    expect(page.locator("#fen-filas")).to_contain_text("2026-12-27")
+
+
+@pytest.mark.browser
+def test_un_tema_muestra_sus_cifras_y_su_mapa(abre):  # noqa: F811
+    from playwright.sync_api import expect
+
+    page, _, fallas = abre("#/publico/fen", ids=None)
     page.locator(".fen-nav").get_by_role("link", name="Agua").click()
-    expect(page.locator("[data-ind]")).to_have_count(3)
     expect(page.locator('[data-ind="agua-cortes"] .metric-value')).to_have_text("15")
     # Piura tiene cortes que el registro no muestra: «sin dato», con su motivo, nunca 0.
     expect(page.locator("#fen-mapa tr", has_text="Piura")).to_contain_text("sin dato")
@@ -102,7 +201,7 @@ def test_una_tabla_que_llega_tarde_no_reemplaza_a_la_elegida_despues(abre):  # n
 def test_los_cortes_y_los_rios_dejan_de_ser_vigentes_al_dia_siguiente(abre):  # noqa: F811
     from playwright.sync_api import expect
 
-    page, _, _ = abre("#/publico/fen", ids=None)
+    page, _, _ = abre("#/publico/fen/fuentes", ids=None)
     for dia, texto in (("2026-12-24T23:00:00-05:00", "Vigente"), ("2026-12-25T00:01:00-05:00", "Atrasado: dato de hace 1 día")):
         page.clock.set_fixed_time(dia)
         page.reload()
@@ -143,7 +242,7 @@ def test_solo_el_tema_abierto_sale_marcado(abre):  # noqa: F811
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("tema", ["agua", "lluvias", "vias", "salud", "social", "alimentos"])
+@pytest.mark.parametrize("tema", ["agua", "lluvias", "vias", "salud", "social", "alimentos", "fuentes"])
 def test_cada_tema_cumple_la_vara_de_las_subpestanas(abre, tema):  # noqa: F811
     assert revisa(abre, f"fen/{tema}", ids=None) == []
 

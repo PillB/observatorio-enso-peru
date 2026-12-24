@@ -7,7 +7,8 @@ subpestaña pública `/tablero/#/publico/fen`, que lee la copia de `public/asset
 - `data/tablero/fen-2026-12-24/tablas/`: una tabla CSV por tema, con el `ubigeo` más fino que se puede afirmar (2, 4 o 6
   dígitos; léalo como texto).
 - `tablas.json`: de cada tabla, su fuente, enlace, corte, hora de consulta, frecuencia y cautelas (`nota`).
-- `externo-provisional.json`: las diez dimensiones externas del tablero con 13 indicadores calculados desde las tablas.
+- `externo-provisional.json`: las diez dimensiones externas del tablero con 43 indicadores calculados desde las tablas
+  y `noCuadra`, las cifras que difieren entre fuentes.
   Lo escribe `python -m tools.tablero_fen`, junto con la copia del sitio; `--check` comprueba que están al día.
 
 ## Cómo leer los indicadores
@@ -25,6 +26,21 @@ El formato es **provisional** (`tablero-externo/0-provisional`). El contrato `ta
 `claude/project-thread-3dg271`; al llegar a `main`, hay que convertir el documento y validarlo contra él. En el
 contrato va un indicador por ámbito: `dengue-departamento`, por ejemplo, se separa.
 
+## La vista única
+
+`#/publico/fen` muestra las diez dimensiones a la vez, con el mapa y lo que no cuadra, sin desplazarse en 1366×768 y en
+1920×1080. En el teléfono se apila. El detalle de cada tema, las tablas y la lista de fuentes están a un toque.
+
+- `corto` es el nombre de la fila en esa vista. Un indicador sin `corto` solo sale en su tema.
+- `porDepartamento` lleva la fila al mapa; `puntos` agrega círculos en el **centro** del distrito o la provincia, no en el
+  lugar exacto. `sentido: baja` y `tope` marcan los indicadores donde lo grave es lo bajo (embalses, siembras).
+- Al elegir un departamento, cada fila dice lo de ese departamento, o por qué no puede: «sin dato» (se sabe que falta),
+  «sin registros» (nada entra en ese conteo), «solo país» u «otro lugar». Ninguna de las cuatro es un cero.
+- No hay un puntaje que resuma los temas: juntar escalas sin equivalencia acordada diría algo que ninguna fuente dice.
+
+Sin mapa, porque su fuente no los da por departamento: alza de los alimentos, papa en Lima, canasta, producción agrícola de
+2026, hectáreas perdidas, embalses del país, fallecidos por dengue y pronóstico del ENFEN.
+
 ## Tablas
 
 | Tabla | Contenido | Filas | Fuente | Corte |
@@ -41,10 +57,12 @@ contrato va un indicador por ámbito: `dengue-departamento`, por ejemplo, se sep
 | `dengue_departamento` | Dengue por departamento, acumulado a la semana epidemiológica 49 | 25 | [CDC-MINSA, sala situacional](https://www.dge.gob.pe/sala-situacional-dengue) | 2026-12-12 |
 | `dengue_provincia_piura` | Dengue por provincia en Piura, semana epidemiológica 49 | 8 | [DIRESA Piura](https://www.gob.pe/institucion/regionpiura-diresa/informes-publicaciones/8957424-sala-situacional-s-e-n-049-2026-epidemiologia) | 2026-12-16 |
 | `dengue_distrito` | Dengue por distrito en Lambayeque y Tumbes | 51 | GERESA Lambayeque y DIRESA Tumbes | 2026-12-19 |
+| `impacto_lluvias` | Fallecidos y desaparecidos por emergencias de diciembre | 3 | varias, en cada fila | 2026-12-22 |
 | `regiones` | Conflictos, pobreza, inseguridad alimentaria y emergencias por departamento | 26 | [Defensoría (reporte 272), INEI 2025 y PCM](https://www.defensoria.gob.pe/wp-content/uploads/2026/11/RCS_272_octubre_2026.html) | 2026-10-31 |
 | `conflictos_agua` | Conflictos y protestas relacionados con el agua o El Niño | 35 | [Defensoría (reporte 272) y prensa de diciembre](https://www.defensoria.gob.pe/wp-content/uploads/2026/11/RCS_272_octubre_2026.html) | 2026-10-31 |
 | `antecedentes_saqueos` | Antecedentes de saqueos y violencia por agua y comida, 1975 a 2026 | 81 | varias, en cada fila | 2026-12-20 |
 | `ipc_ciudades` | Inflación en 26 ciudades, noviembre | 27 | [INEI, Informe de Precios N.° 12](https://www.gob.pe/institucion/inei/informes-publicaciones/8883430-informe-de-precios-n-12-diciembre-2026-variacion-de-los-indicadores-de-precios-de-la-economia) | 2026-11-30 |
+| `ipc_lima` | Índice de precios al consumidor de Lima, noviembre de 2025 a noviembre de 2026 | 13 | [BCRP, serie PN38705PM](https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN38705PM/json/2025-11/2026-11) | 2026-11-30 |
 | `canasta` | Canasta básica mensual por persona, 2025 | 8 | [INEI, pobreza monetaria 2016-2025](https://www.gob.pe/institucion/inei/informes-publicaciones/8088591-peru-evolucion-de-la-pobreza-monetaria-2016-2025) | 2025-12-31 |
 | `precios_mayoristas_dia` | Precios mayoristas en Lima, 10 al 23 de diciembre | 148 | [MIDAGRI, boletín de abastecimiento](https://www.gob.pe/institucion/midagri/informes-publicaciones/8885736-boletin-de-abastecimiento-y-precios-mayoristas-en-el-mercado-mayorista-de-lima-gmml-y-mercado-de-frutas-n-2-mm-n-2-diciembre-2026) | 2026-12-23 |
 | `precios_mayoristas_mes` | Precio medio mensual de papa, zanahoria, camote y yuca en Lima | 24 | [MIDAGRI, SISAP](http://sistemas.midagri.gob.pe/sisap/portal2/mayorista/) | 2026-12-24 |
@@ -54,6 +72,7 @@ contrato va un indicador por ámbito: `dengue-departamento`, por ejemplo, se sep
 | `danos_agricolas` | Hectáreas dañadas, según quién lo dice | 4 | varias, en cada fila | 2026-12-23 |
 | `caidas_previstas` | Caídas de producción previstas | 9 | varias, en cada fila | 2026-12-18 |
 | `produccion_2025` | Cinco primeros departamentos de 12 cultivos, 2025 | 60 | [MIDAGRI, El Agro en Cifras, cuadro C.18](https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026) | 2025-12-31 |
+| `cifras_sueltas` | Cifras sueltas de comunicados, informes y prensa | 12 | varias, en cada fila | 2026-12-24 |
 | `fuentes` | Fuentes evaluadas y si respondieron el 24 de diciembre | 53 | elaboración propia | 2026-12-24 |
 
 ## Cautelas
@@ -64,11 +83,15 @@ contrato va un indicador por ámbito: `dengue-departamento`, por ejemplo, se sep
 - **Lo que no se suma.** Hectáreas dañadas de distintos emisores, `afectados` de `situacion_agua` y las filas de Lima
   Metropolitana y Lima Provincias en emergencias por lluvias.
 - **Salud.** Los conteos de 1 a 4 se dejan vacíos, con `suprimido` en `si`.
+- **Víctimas de las lluvias.** `impacto_lluvias` reúne tres emergencias (San Gabán, Ascensión y Piura) desde prensa que cita a
+  Indeci y a los gobiernos regionales. No es el total del país. En San Gabán, Indeci daba 61 fallecidos y la Fiscalía, 64.
+- **Poechos.** Al revisarlo se marcó dudoso, porque el operador no reporta desde octubre de 2024; coincide con el SENAMHI.
 - **Antecedentes de saqueos.** Es una base de prensa, no un censo.
 
 ## Qué falta
 
-- Impacto humano (fallecidos y damnificados por lluvias): el portal del INDECI no respondió.
-- Quebradas y ENFEN no se copiaron aquí, porque el observatorio ya los lee.
+- El total nacional de fallecidos, damnificados y afectados: el portal del INDECI no respondió.
+- Las quebradas activas no se copiaron aquí, porque el observatorio ya las lee. Del ENFEN hay una fila con su comunicado 22.
+- El cambio desde ayer: es una sola foto. Donde la fuente trae un valor anterior, la fila lo dice.
 - Conflictos de noviembre: la Defensoría no había publicado el reporte.
 - La lectura automática de estas fuentes. Los ríos y embalses de la ANA solo abrieron desde el Perú.
