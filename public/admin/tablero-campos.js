@@ -184,7 +184,7 @@ const CLASES = {
   dia: [(v) => esTexto(v) && DIA_RE.test(v), () => 'Elija la fecha.'],
   enlace: [(v) => esTexto(v) && v.startsWith('https://'), () => 'Pegue un enlace que empiece con https://'],
   entero: [(v, c) => Number.isInteger(v) && entre(v, c), (c) => `Escriba un número entero${rangoTexto(c)}.`],
-  numero: [(v, c) => esNumero(v) && entre(v, c), (c) => `Escriba un número${rangoTexto(c)}.`],
+  numero: [(v, c) => esNumero(v) && entre(v, c), (c) => `Escriba un número${rangoTexto(c)}, sin separar los miles.`],
   rango: [(v) => [0, 1, 2, 3].includes(v), () => 'Elija el nivel o déjelo vacío.'],
   booleano: [(v) => typeof v === 'boolean', () => 'Elija sí o no.'],
   fijo: [(v, c) => v === c.valor, (c) => `Debe ser «${c.valor}».`],

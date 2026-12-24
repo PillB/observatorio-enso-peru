@@ -1,0 +1,413 @@
+"""La consola de carga del tablero (``/admin/tablero.html``) en un navegador, contra la API real y una base vacía.
+
+Cada prueba levanta su propio servidor con una copia de ``public/admin``: no necesita la publicación (``--site-dir``).
+Los datos son inventados (``DEMO-…``) y las cuentas se crean aquí mismo.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import shutil
+import socket
+import subprocess
+import time
+from pathlib import Path
+
+import pytest
+from test_accesibilidad_axe import _axe_source, _violations
+from test_geo_console import _free_port, _need_node
+
+from enso.geo_overrides import console_gazetteer
+from tools import geo_users
+
+ROOT = Path(__file__).resolve().parents[2]
+JS = Path(__file__).parent / "js"
+CLAVE = "clave-de-prueba-1"
+CUENTAS = {"canales1": ["canales"], "canales2": ["canales"], "riesgo1": ["gestion_riesgo"], "personas1": ["personas"],
+           "seguridad1": ["seguridad"], "jefa1": ["lectura"], "admin1": ["admin"], "todo1": ["canales", "gestion_riesgo", "admin"]}
+SEDES = [("DEMO-01", "Sede Uno", "200101", -5.19, -80.63), ("DEMO-02", "Sede Dos", "200601", -4.9, -80.69), ("DEMO-03", "Sede Tres", "140101", -6.77, -79.84)]
+
+pytestmark = pytest.mark.browser
+expect = pytest.importorskip("playwright.sync_api").expect
+
+
+@pytest.fixture(scope="module")
+def sitio(tmp_path_factory):
+    d = tmp_path_factory.mktemp("sitio") / "public"
+    for parte in ("admin", "assets"):
+        shutil.copytree(ROOT / "public" / parte, d / parte)
+    shutil.copy(ROOT / "public" / "favicon.svg", d)
+    (d / "data" / "geo").mkdir(parents=True)
+    (d / "data" / "geo" / "ubigeo.json").write_text(json.dumps(console_gazetteer(), ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+@pytest.fixture(scope="module")
+def cuentas():
+    clave = geo_users.hash_password(CLAVE)
+    return json.dumps({u: {"hash": clave, "roles": r} for u, r in CUENTAS.items()})
+
+
+@pytest.fixture
+def base(sitio, cuentas):
+    """Un servidor con la base vacía."""
+    puerto = _free_port()
+    proc = subprocess.Popen([_need_node(), str(JS / "dev-server.mjs"), "--site", str(sitio), "--port", str(puerto)],
+                            env=dict(os.environ, TABLERO_USERS=cuentas), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(100):
+        try:
+            socket.create_connection(("127.0.0.1", puerto), 0.2).close()
+            break
+        except OSError:
+            time.sleep(0.1)
+    yield f"http://localhost:{puerto}/admin/tablero.html"
+    proc.terminate()
+    proc.wait(10)
+
+
+@pytest.fixture
+def abre(browser, base):
+    """Abre la consola con una cuenta. Al terminar, ninguna página puede haber tenido un error de JavaScript."""
+    contextos, errores = [], []
+
+    def _abre(usuario: str, ancho: int = 1280, **extra):
+        ctx = browser.new_context(viewport={"width": ancho, "height": 844}, locale="es-PE", **extra)
+        contextos.append(ctx)
+        page = ctx.new_page()
+        page.set_default_timeout(8000)
+        page.on("pageerror", lambda e: errores.append(str(e)))
+        page.goto(base)
+        entra(page, usuario)
+        return page
+
+    yield _abre
+    for c in contextos:
+        c.close()
+    assert errores == []
+
+
+def entra(page, usuario: str) -> None:
+    page.locator("#t-usuario").fill(usuario)
+    page.locator("#t-clave").fill(CLAVE)
+    page.locator("#t-clave").press("Enter")
+    page.locator("#t-vista h1").wait_for()
+
+
+def api(page, ruta: str, cuerpo=None):
+    """La API con la sesión de la página: para preparar datos y para mirar lo que de verdad quedó guardado."""
+    return page.evaluate("""async ([ruta, cuerpo]) => {
+      const r = await fetch('/api/tablero/' + ruta, cuerpo ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cuerpo)} : {});
+      return {status: r.status, data: await r.json()};
+    }""", [ruta, cuerpo])
+
+
+def ahora(page, horas: float = 0) -> str:
+    return page.evaluate("(h) => new Date(Date.now() - h * 3600e3).toISOString().replace(/\\.\\d{3}Z$/, 'Z')", horas)
+
+
+def con_sedes(abre, sedes=SEDES) -> None:
+    page = abre("riesgo1")
+    filas = [{"expectedRev": 0, "registro": {"sede": s, "nombre": n, "clase": "agencia", "ubigeo": u, "lat": la, "lon": lo, "clientesDia": 300,
+                                              "respaldo": None, "activa": True, "umbralRio": None, "nota": "", "corte": ahora(page)}} for s, n, u, la, lo in sedes]
+    r = api(page, "registros/lote", {"tipo": "sede", "demo": True, "filas": filas})
+    assert r["status"] == 201, r
+
+
+def guardados(page, tipo: str) -> dict:
+    return {r["id"].split(":", 1)[1]: r for r in api(page, f"registros?tipo={tipo}")["data"]["registros"]}
+
+
+def test_la_manana_de_diez_agencias_se_carga_en_pocos_toques(abre):
+    """2.6.1: 10 agencias, 9 abiertas y una cerrada, en 10 acciones o menos (llenar un campo cuenta como una)."""
+    con_sedes(abre, [(f"DEMO-{i:02}", f"Sede {i}", "200101", -5.19, -80.63) for i in range(1, 11)])
+    page = abre("canales1", ancho=390)
+    pasos = 0
+
+    def toca(loc):
+        nonlocal pasos
+        pasos += 1
+        loc.click()
+
+    toca(page.get_by_role("button", name="Llenar las 10 que faltan"))
+    toca(page.get_by_label("DEMO-04 · Sede 4"))
+    toca(page.get_by_label("Abierta", exact=True))
+    toca(page.get_by_role("button", name="Guardar", exact=True))
+    page.get_by_text("Guardado a las").wait_for()
+    toca(page.locator("[data-id='continuidad:DEMO-04']").get_by_role("button", name="Llenar"))
+    toca(page.get_by_label("Cerrada", exact=True))
+    toca(page.get_by_label("Agua en el local o sin agua"))
+    pasos += 1
+    page.get_by_label("Clientes sin atender").fill("300")
+    toca(page.get_by_role("button", name="Guardar", exact=True))
+    page.get_by_text("10 de 10 al día").wait_for()
+    g = guardados(page, "continuidad")
+    assert {k: r["estado"] for k, r in g.items()} == {**{f"DEMO-{i:02}": "abierta" for i in range(1, 11)}, "DEMO-04": "cerrada"}
+    assert (g["DEMO-04"]["causas"], g["DEMO-04"]["clientesImpactados"], g["DEMO-01"]["clientesImpactados"]) == (["agua"], 300, None)
+    assert pasos <= 10, f"la carga tomó {pasos} acciones"
+
+
+def test_dos_personas_a_la_vez_ven_las_dos_versiones_y_no_se_pisan(abre):
+    con_sedes(abre)
+    a, b = abre("canales1"), abre("canales2")
+    for p in (a, b):
+        p.locator("[data-id='continuidad:DEMO-01']").get_by_role("button", name="Llenar").click()
+    a.get_by_label("Abierta", exact=True).check()
+    a.get_by_role("button", name="Guardar", exact=True).click()
+    a.get_by_text("Guardado a las").wait_for()
+    b.get_by_label("Cerrada", exact=True).check()
+    b.get_by_label("Sin energía").check()
+    b.get_by_label("Nota").fill("Sin luz desde temprano")
+    b.get_by_role("button", name="Guardar", exact=True).click()
+    b.get_by_role("heading", name="Otra persona guardó este dato mientras usted escribía").wait_for()
+    assert guardados(b, "continuidad")["DEMO-01"]["estado"] == "abierta", "el choque no debe guardar nada"
+    fila = b.get_by_role("region", name="Las dos versiones").get_by_role("row", name="Estado")
+    assert fila.locator("td").all_inner_texts() == ["Abierta", "Cerrada"]
+    assert b.get_by_label("Nota").input_value() == "Sin luz desde temprano", "lo escrito se perdió"
+    b.get_by_role("button", name="Guardar la mía").click()
+    b.get_by_text("Guardado a las").wait_for()
+    r = guardados(b, "continuidad")["DEMO-01"]
+    assert (r["estado"], r["rev"], r["autor"]) == ("cerrada", 2, "canales2")
+
+
+def test_quedarse_con_la_guardada_no_escribe(abre):
+    con_sedes(abre)
+    a, b = abre("canales1"), abre("canales2")
+    b.locator("[data-id='continuidad:DEMO-02']").get_by_role("button", name="Llenar").click()
+    assert api(a, "registros", {"tipo": "continuidad", "demo": True, "expectedRev": 0, "registro": {
+        "sede": "DEMO-02", "estado": "abierta", "causas": [], "clientesImpactados": 0, "cajerosSinServicio": 0, "reaperturaEstimada": None, "atiendeEn": None, "nota": "", "corte": ahora(a)}})["status"] == 201
+    b.get_by_label("Atiende con restricciones").check()
+    b.get_by_label("Seguridad", exact=True).check()
+    b.get_by_role("button", name="Guardar", exact=True).click()
+    b.get_by_role("button", name="Quedarme con la guardada").click()
+    b.get_by_text("Quedó lo que guardó la otra persona.").wait_for()
+    r = guardados(b, "continuidad")["DEMO-02"]
+    assert (r["estado"], r["rev"]) == ("abierta", 1)
+
+
+def test_si_la_sesion_vence_lo_escrito_sigue_ahi(abre):
+    con_sedes(abre)
+    page = abre("canales1")
+    page.locator("[data-id='continuidad:DEMO-01']").get_by_role("button", name="Llenar").click()
+    page.get_by_label("Cerrada", exact=True).check()
+    page.get_by_label("Nota").fill("Nota que no se debe perder")
+    page.context.clear_cookies()
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("Elija por qué no atiende con normalidad").wait_for()  # la falla de campo sale antes que la de sesión
+    page.get_by_label("Riesgo sanitario").check()
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("La sesión venció").wait_for()
+    assert not page.get_by_label("Nota").is_visible()
+    entra(page, "canales1")
+    assert page.get_by_label("Nota").input_value() == "Nota que no se debe perder"
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("Guardado a las").wait_for()
+    assert guardados(page, "continuidad")["DEMO-01"]["nota"] == "Nota que no se debe perder"
+
+
+def test_otra_cuenta_no_hereda_lo_escrito_y_salir_no_deja_nada(abre):
+    con_sedes(abre)
+    page = abre("canales1")
+    page.locator("[data-id='continuidad:DEMO-01']").get_by_role("button", name="Llenar").click()
+    page.get_by_label("Nota").fill("CANARIO-INTERNO")
+    page.context.clear_cookies()
+    page.get_by_label("Abierta", exact=True).check()
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("La sesión venció").wait_for()
+    entra(page, "canales2")
+    page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
+    assert page.locator("textarea").count() == 0, "la segunda cuenta ve el formulario de la primera"
+    page.get_by_role("button", name="Salir").click()
+    page.get_by_text("Nada de lo que cargó queda en este equipo").wait_for()
+    assert "DEMO-01" not in page.content() and page.locator("#t-vista").inner_html() == ""
+    assert page.evaluate("[localStorage.length, sessionStorage.length]") == [0, 0]
+
+
+def test_sin_red_no_se_pierde_lo_escrito(abre):
+    con_sedes(abre)
+    page = abre("canales1")
+    page.locator("[data-id='continuidad:DEMO-01']").get_by_role("button", name="Llenar").click()
+    page.get_by_label("Abierta", exact=True).check()
+    page.get_by_label("Nota").fill("Escrita sin red")
+    page.context.set_offline(True)
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("Sin conexión. Lo que escribió sigue aquí").wait_for()
+    page.context.set_offline(False)
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("Guardado a las").wait_for()
+    assert guardados(page, "continuidad")["DEMO-01"]["nota"] == "Escrita sin red"
+
+
+def test_un_grupo_de_tres_enfermos_nunca_sale_del_navegador(abre):
+    page = abre("personas1")
+    enviado = []
+    page.on("request", lambda r: enviado.append(r.post_data) if r.method == "POST" else None)
+    page.get_by_role("button", name="Agregar", exact=True).click()
+    page.get_by_label("Departamento").select_option(label="Piura")
+    page.get_by_label("Dotación").fill("40")
+    for campo, n in (("Enfermos", "3"), ("Internados", "0"), ("En estado crítico", "0"), ("Ausentes", "6")):
+        page.get_by_label(campo).fill(n)
+    page.get_by_label("Internados").click()
+    assert page.get_by_label("Enfermos").input_value() == "menos de 5"
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("Enfermos: menos de 5").wait_for()
+    reg = json.loads(enviado[-1])["registro"]
+    assert (reg["enfermos"], reg["suprimido"], reg["internados"], reg["ausentes"]) == (None, True, 0, 6)
+    page.get_by_role("button", name="Editar").click()
+    assert page.get_by_label("Enfermos").input_value() == "menos de 5", "al editar, el total suprimido no puede verse vacío"
+
+
+def test_confirmar_ensena_los_valores_y_a_la_cuarta_pide_revisar(abre):
+    con_sedes(abre, SEDES[:1])
+    page = abre("canales1")
+    page.locator("[data-id='continuidad:DEMO-01']").get_by_role("button", name="Llenar").click()
+    page.get_by_label("Cerrada", exact=True).check()
+    page.get_by_label("Falta personal").check()
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    for _ in range(3):
+        page.get_by_role("button", name="Sin cambios desde la última carga").click()
+        assert "Causas: Falta personal" in page.get_by_role("row", name="DEMO-01").inner_text()
+        page.wait_for_timeout(1100)  # la hora del dato va al segundo
+        page.get_by_role("button", name="Siguen igual: confirmar").click()
+        page.get_by_text("Confirmado 1 registro").wait_for()
+    page.get_by_role("button", name="Sin cambios desde la última carga").click()
+    assert page.get_by_label("Confirmar DEMO-01").is_disabled()
+    page.get_by_role("button", name="Volver sin confirmar").click()
+    page.get_by_role("button", name="Editar").click()
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_label("Revisé cada campo y sigue igual").check()
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("Guardado a las").wait_for()
+    assert guardados(page, "continuidad")["DEMO-01"]["rev"] == 5
+    page.get_by_role("button", name="Historial").click()
+    page.get_by_role("dialog").get_by_role("heading", name="Historial").wait_for()
+    assert page.get_by_role("dialog").get_by_role("listitem").count() == 5
+    page.get_by_role("button", name="Cerrar").click()
+    expect(page.locator("#t-dialogo")).to_be_empty()
+
+
+def _pega(page, texto: str) -> None:
+    page.get_by_role("button", name="Catálogo de sedes").click()
+    page.get_by_role("button", name="Pegar desde Excel").click()
+    page.get_by_label("La tabla, con su fila de títulos").fill(texto)
+
+
+def test_catalogo_pegado_desde_excel_con_columnas_en_otro_orden(abre):
+    page = abre("riesgo1")
+    enviado = []
+    page.on("request", lambda r: enviado.append(r.post_data or "") if r.method == "POST" else None)
+    _pega(page, "Longitud\tNOMBRE\tCódigo\tTipo\tUbigeo\tLatitud\tTeléfono del gerente\n-80,63\tSede \"Uno\"\tdemo-01\tagencia\t200101\t-5,19\t987 654 321\n-77.03\tSede Lima\tDEMO-02\tCajero\t150101\t-12.05\t1\n\n")
+    page.get_by_text("Nuevas: 2 · cambian: 0 · iguales: 0").wait_for()
+    assert "Columnas que no se usan ni se envían: Teléfono del gerente." in page.locator("#t-vista").inner_text()
+    page.get_by_role("button", name="Guardar 2").click()
+    page.get_by_text("Catálogo guardado: 2 sedes.").wait_for()
+    g = guardados(page, "sede")
+    assert {k: (r["nombre"], r["clase"], r["ubigeo"], r["lat"], r["lon"], r["clientesDia"]) for k, r in g.items()} == {
+        "DEMO-01": ('Sede "Uno"', "agencia", "200101", -5.19, -80.63, None), "DEMO-02": ("Sede Lima", "cajero", "150101", -12.05, -77.03, None)}
+    assert not any("987" in x for x in enviado), "salió del navegador una columna que no se usa"
+
+
+def test_catalogo_no_guarda_nada_si_una_fila_falla(abre):
+    page = abre("riesgo1")
+    _pega(page, "Sede,Nombre,Clase,UBIGEO,Lat,Lon\nDEMO-01,Uno,agencia,200101,-5.19,-80.63\nDEMO-02,Dos,agencia,999999,-5.19,-80.63\nDEMO-03,Tres,agencia,200101,-80.63,-5.19\nDEMO-04,Cuatro,agencia,150101,-5.19,-80.63")
+    page.get_by_text("Ese distrito no existe en la lista del INEI.").wait_for()
+    vista = page.locator("#t-vista").inner_text()
+    assert "La latitud y la longitud parecen intercambiadas" in vista and "El punto cae fuera del distrito declarado" in vista
+    assert "por corregir: 2 · con aviso: 1" in vista
+    assert page.get_by_role("button", name="Guardar", exact=True).is_disabled()
+    assert guardados(page, "sede") == {}
+
+
+def test_lo_exportado_vuelve_a_entrar_sin_ningun_cambio(abre):
+    con_sedes(abre)
+    page = abre("riesgo1")
+    r = guardados(page, "sede")["DEMO-02"]
+    cuerpo = {k: v for k, v in r.items() if k not in ("tipo", "id", "rev", "autor")}
+    cuerpo.update(nota='=1+1, "ojo"\ncon salto', respaldo="DEMO-01", corte=ahora(page), umbralRio={"estacion": "Est. Uno", "caudalAlerta": 1200.5, "caudalDesborde": 3125, "unidad": "m3/s", "confirmadoPor": None})
+    assert api(page, "registros", {"tipo": "sede", "demo": True, "expectedRev": 1, "registro": cuerpo})["status"] == 201
+    page.get_by_role("button", name="Catálogo de sedes").click()
+    with page.expect_download() as d:
+        page.get_by_role("link", name="Descargar CSV").click()
+    texto = Path(d.value.path()).read_text(encoding="utf-8-sig")
+    assert {f["sede"] for f in csv.DictReader(io.StringIO(texto))} == {"DEMO-01", "DEMO-02", "DEMO-03"}
+    _pega(page, texto)
+    page.get_by_text("Nuevas: 0 · cambian: 0 · iguales: 3").wait_for()
+
+
+def test_un_cambio_en_el_catalogo_dice_que_cambia(abre):
+    con_sedes(abre)
+    page = abre("riesgo1")
+    _pega(page, "Sede;Clientes por día\nDEMO-01;450\nDEMO-02;300\nDEMO-09;1")
+    page.get_by_text("Hay sedes nuevas y faltan columnas").wait_for()
+    page.get_by_label("La tabla, con su fila de títulos").fill("Sede;Clientes por día\nDEMO-01;450\nDEMO-02;300")
+    page.get_by_text("Nuevas: 0 · cambian: 1 · iguales: 1").wait_for()
+    assert "Clientes por día: 300 → 450" in page.locator("[data-linea='2']").inner_text()
+    page.get_by_role("button", name="Guardar 1").click()
+    page.get_by_text("Catálogo guardado: 1 sede.").wait_for()
+    r = guardados(page, "sede")["DEMO-01"]
+    assert (r["clientesDia"], r["nombre"], r["rev"]) == (450, "Sede Uno", 2)
+
+
+def test_cada_cuenta_ve_solo_lo_que_carga(abre):
+    def pestanas(usuario):
+        return abre(usuario).locator("#t-tipos button").all_inner_texts()
+
+    assert pestanas("canales1") == ["Agencias: ¿abrieron?", "Entorno de la sede"]
+    assert pestanas("personas1") == ["Salud del personal"]
+    lectura = abre("jefa1")
+    assert lectura.locator("#t-tipos button").count() == 0
+    assert "Su cuenta solo mira el tablero" in lectura.locator("#t-vista").inner_text()
+
+
+def test_la_votacion_cambia_el_orden_de_los_peligros(abre):
+    page = abre("admin1")
+    page.get_by_role("button", name="Configuración", exact=True).click()
+    antes = api(page, "config")["data"]["config"]
+    segundo = sorted(antes["peligros"], key=lambda p: p["orden"])[1]
+    page.get_by_role("button", name=f"Subir {segundo['nombre']}", exact=True).click()
+    page.get_by_label("Este orden salió de la votación").check()
+    page.get_by_role("button", name="Guardar la configuración").click()
+    page.get_by_text("Configuración guardada.").wait_for()
+    nueva = api(page, "config")["data"]["config"]
+    assert next(p["id"] for p in nueva["peligros"] if p["orden"] == 1) == segundo["id"]
+    assert {p["origen"] for p in nueva["peligros"]} == {"votacion"}
+    assert (nueva["maxHoras"], nueva["reglas"]) == (antes["maxHoras"], antes["reglas"]), "guardar el orden no debe tocar lo demás"
+
+
+PANTALLAS = {
+    "lista": lambda p: None,
+    "formulario con fallas": lambda p: (p.get_by_role("button", name="Llenar las 3 que faltan").click(), p.get_by_role("button", name="Guardar", exact=True).click()),
+    "catálogo": lambda p: _pega(p, "Sede,Clientes\nDEMO-01,x"),
+    "catálogo con vista previa": lambda p: _pega(p, "Sede;Clientes por día\nDEMO-01;x\nDEMO-02;5"),
+    "configuración": lambda p: p.get_by_role("button", name="Configuración", exact=True).click(),
+}
+
+
+@pytest.mark.parametrize(("ancho", "tema"), [(390, "light"), (1280, "dark")])
+def test_accesible_en_telefono_y_en_escritorio(abre, ancho, tema):
+    con_sedes(abre)
+    page = abre("todo1", ancho=ancho, color_scheme=tema)
+    for nombre, lleva in PANTALLAS.items():
+        page.reload()
+        page.locator("#t-vista h1").wait_for()
+        page.get_by_role("button", name="Agencias: ¿abrieron?").click()
+        page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
+        lleva(page)
+        page.wait_for_timeout(300)
+        vs = _violations(page, _axe_source())
+        assert [(v["id"], [n["target"] for n in v["nodes"]][:3]) for v in vs] == [], nombre
+        assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, f"{nombre} se desborda a lo ancho"
+
+
+def test_se_llena_y_guarda_solo_con_el_teclado(abre):
+    con_sedes(abre)
+    page = abre("canales1")
+    expect(page.get_by_role("button", name="Llenar las 3 que faltan")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.get_by_label("Abierta", exact=True)).to_be_focused()
+    page.keyboard.press("Space")
+    page.keyboard.press("Enter")
+    page.get_by_text("3 de 3 al día").wait_for()
+    assert {r["estado"] for r in guardados(page, "continuidad").values()} == {"abierta"}

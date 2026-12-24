@@ -66,6 +66,27 @@ En salud, `null` con `suprimido: true` se lee «menos de 5»; con `suprimido: fa
 `node python/tests/js/dev-server.mjs --site public --port 8788` atiende también `/api/tablero/*`, con una base en
 memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` (32 caracteres o más) y `TABLERO_MODO`.
 
+## La consola
+
+`/admin/tablero.html`. Cada cuenta ve solo lo que puede cargar. No guarda nada en el navegador y, al salir, vacía la
+página.
+
+| Situación | Qué hace |
+|---|---|
+| La mañana de muchas agencias | «Llenar las N que faltan» guarda lo mismo en todas; se quitan las que están distinto y se llenan aparte. Diez agencias con una cerrada: 10 toques, medidos en `test_tablero_carga.py` |
+| Nada cambió | «Sin cambios desde la última carga» enseña cada valor antes de renovar la hora. A la cuarta vez seguida pide abrir el registro y revisarlo |
+| Dos personas a la vez | La segunda ve las dos versiones lado a lado y elige; hasta entonces no se guarda nada |
+| Se cae la red o vence la sesión | Lo escrito sigue en la página. Solo lo recupera la misma cuenta: con otra, se borra |
+| De 1 a 4 enfermos | El campo pasa a «menos de 5» y el número no sale del navegador |
+| Catálogo de sedes | Se pega desde Excel o desde el CSV que la misma consola descarga. Las columnas se unen por nombre; antes de guardar se ve qué es nuevo, qué cambia y qué está mal. Una columna que no viene deja el valor como está; una que no se reconoce no se envía. Se guarda todo o nada, hasta 500 filas |
+
+Una sede cuyo punto cae fuera de su distrito recibe un aviso, no un rechazo. Se compara con el rectángulo del distrito
+(`public/admin/tablero-distritos.json`, que genera `python -m tools.tablero_distritos`): detecta 9 de cada 10 sedes puestas
+en el distrito vecino, sin falsas alarmas y con 25 KB. Los polígonos detectaban casi todas, pero daban entre 4 % y 11 %
+de falsas alarmas por la simplificación.
+
+Un número con dos lecturas, como «3,800», se devuelve para que la persona lo escriba sin separar los miles.
+
 ## Quién lee y quién escribe
 
 La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuenta puede tener varios roles.

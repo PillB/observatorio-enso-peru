@@ -18,7 +18,7 @@ import pytest
 from jsonschema import Draft202012Validator
 from test_geo_console import _need_node
 
-from tools import geo_users, tablero_cuentas
+from tools import geo_users, tablero_cuentas, tablero_distritos
 
 ROOT = Path(__file__).resolve().parents[2]
 JS = Path(__file__).parent / "js"
@@ -182,3 +182,11 @@ def test_una_cuenta_mal_pedida_no_escribe_nada(tmp_path, cuenta):
 def test_las_contrasenas_no_se_escriben_en_el_repositorio():
     assert tablero_cuentas.main(["--out", str(ROOT / "claves"), "--cuenta", "canales1=canales"]) == 2
     assert not (ROOT / "claves").exists()
+
+
+def test_las_cajas_de_los_distritos_son_las_que_saca_la_herramienta():
+    """La consola avisa si una sede cae fuera de su distrito con un archivo generado: que no se quede viejo."""
+    texto = (ROOT / "public" / "admin" / "tablero-distritos.json").read_text(encoding="utf-8")
+    assert texto == tablero_distritos.texto(), "Ejecute: cd python && python -m tools.tablero_distritos"
+    oeste, sur, este, norte = json.loads(texto)["150101"]
+    assert oeste <= -77037 <= este and sur <= -12046 <= norte, "la Plaza de Armas de Lima debe caer en su distrito"
