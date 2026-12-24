@@ -5,7 +5,9 @@
 # las ramas data-peru y data-n8n: si un recolector lleva más de 36 horas
 # callado, abre un issue aunque el flujo diario esté fallando. Si la
 # sonda semanal (probe-sources.yml) no terminó bien en main en 8 días, la
-# relanza. La lógica está en .github/scripts/watchdog.cjs.
+# relanza. La lógica está en .github/scripts/watchdog.cjs. Si el tablero
+# estratégico lleva más de 3 horas sin documento nuevo, abre un issue
+# (.github/scripts/tablero-vigila.cjs).
 name: watchdog
 
 on:
@@ -42,6 +44,15 @@ jobs:
         with:
           script: |
             const { run } = require('./.github/scripts/watchdog.cjs');
+            await run({ github, context, core });
+      # Aparte y siempre: si tablero.yml dejó de correr, su propia vigilancia tampoco corre.
+      - uses: actions/github-script@v9
+        if: always()
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://enso-peru.pages.dev/' }}
+        with:
+          script: |
+            const { run } = require('./.github/scripts/tablero-vigila.cjs');
             await run({ github, context, core });
       # Correo a las direcciones de ALERT_EMAILS si el vigilante abrió o cerró sus issues, o comentó el del sitio
       # atrasado o el recordatorio diario de un recolector callado (ver tools/alert_email.py).

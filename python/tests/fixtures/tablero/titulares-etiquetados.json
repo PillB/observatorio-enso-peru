@@ -1,0 +1,269 @@
+{
+ "criterio": {
+  "transporte": "El titular cuenta un hecho ya ocurrido en el Perú que afecta una carretera o a quienes van por ella",
+  "agua": "El titular cuenta que en un lugar del Perú falta hoy el agua potable"
+ },
+ "como": "Todos los titulares del 18 al 24 de diciembre de 2026 que elige la regla; la regla se ajustó solo con los del 10 al 17",
+ "titulares": [
+  {
+   "dimension": "transporte",
+   "titular": "Tumbes soporta intensa lluvia: calles se inundan y quebradas interrumpen el tránsito",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Áncash: deslizamiento interrumpe el tránsito en un kilómetro de vía vecinal en Taricá",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Piura: Vecinos de Urb. Ignacio Merino bloquean vías por falta de medidas definitivas para evitar inundaciones",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Huaico afecta 100 metros de la carretera Federico Basadre y restringe el tránsito hacia Pucallpa",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Huánuco: Intensas lluvias provocan activación de quebradas, inundaciones y bloqueo de carreteras",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Lluvias por El Niño dañan carretera Marginal...",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Huánuco bajo las lluvias: Desborde del río Frejol arrasa cultivos, daña carreteras y deja aislados a caseríos de Paraíso",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Lluvias torrenciales dañan carreteras y puentes en Santo Domingo de Anda",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Puno: Huaico arrastra vehículos y deja fallecidos y desaparecidos en vía Interoceánica",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Impacto de un huaico en el sector Tiulena deja vehículos destruidos y vías bloqueadas",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Comando FEN: MTC coordina acciones para atender huaico que interrumpió el tránsito en la Interoceánica Sur, en Puno",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Huaico arrastra decenas de vehículos en la vía Interoceánica Sur: reportan heridos y desaparecidos",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Tragedia en San Gabán deja también vehículos arrastrados por huaico en carretera Interoceánica",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Huaico en San Gabán deja varios vehículos arrastrados, heridos y fallecidos en carretera Interoceánica",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "¡Momentos de terror! Huaico en Puno arrastra buses con pasajeros en carretera Interoceánica: reportan fallecidos y heridos",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Puno: huaico arrastra vehículos y deja muertos y desaparecidos en la vía Interoceánica | El Comercio",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Huaico en Puno arrastra vehículos en la carretera interoceánica",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Puno: MTC confirma bloqueo total de la vía Interoceánica tras huaico en San Gabán",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Tragedia en Puno: reportan al menos 23 fallecidos y 38 heridos tras huaico que arrastró buses en la Interoceánica (VIDEO)",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Puno: Huaico deja 23 personas fallecidas y afecta tránsito en la carretera Interoceánica",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Carretera Interoceánica permanece bloqueada por huaico en San Gabán y no hay fecha para reabrir el tránsito",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Lluvias y derrumbes bloquean carreteras en Perú: Sutran alerta sobre 10 vías interrumpidas y 17 restringidas",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Arequipa: Huaicos restringen tránsito en la Panamericana Sur, en Atico",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Arequipa: Derrumbe de rocas restringe el tránsito en el kilómetro 733 de la Panamericana Sur en Ático",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Arequipa: tránsito interrumpido en el kilómetro 727 de la Panamericana Sur por caída de rocas y huaico",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Lluvias activan quebradas y bloquean tránsito en...",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "¡ALERTA, VIAJEROS! Lluvias y derrumbes afectan 27 vías del Perú en vísperas de Navidad: revisa las restricciones",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Panamericana Sur queda bloqueada por huaico y desprendimiento de rocas en Arequipa",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Sutran reporta 10 vías interrumpidas y 17 restringidas por lluvias, con dos tramos bloqueados en Huánuco",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Lluvias y huaicos interrumpen el tránsito en carreteras de nueve regiones del país",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Arequipa: huaicos en Ático dejan un fallecido, 29 heridos y bloquean la Panamericana Sur",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Lluvias y huaicos en Arequipa provocan accidente fatal en Atico: hay un fallecido, 29 heridos y vías bloqueadas",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Huánuco: huaico restringe tránsito en carretera Federico Basadre hacia Pucallpa",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Huaico restringe tránsito en la carretera Federico Basadre hacia Pucallpa",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Huaico bloquea vía y daña canales de regadío en Maca, Caylloma",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Arequipa: huaicos interrumpen nuevamente tránsito vehicular en Quebrada Honda",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Arequipa: Huaico en Ático deja 1 muerto, 29 heridos y restringe Panamericana Sur",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Huaico afecta carretera Federico Basadre y restringe tránsito hacia Pucallpa",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Huaicos interrumpen otra vez el tránsito en Quebrada Honda, Panamericana Sur",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Dos huaicos bloquean vías en Oyón y Huaura tras lluvias intensas en la sierra central",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Más de 25 sectores del Medio Piura quedan aislados por colapso de carretera y denuncian abandono",
+   "acierta": true
+  },
+  {
+   "dimension": "agua",
+   "titular": "De falta de agua a enfermedades: la dura realidad en Nauta por el fenómeno de El Niño",
+   "acierta": true
+  },
+  {
+   "dimension": "agua",
+   "titular": "Fenómeno de El Niño pone en alerta a más de 20 municipios de Cundinamarca y Boyacá por falta de agua: esto advirtió la CAR",
+   "acierta": false
+  },
+  {
+   "dimension": "agua",
+   "titular": "Sedapal adopta medidas para evitar desabastecimiento de agua en Lima ante El Niño",
+   "acierta": false
+  },
+  {
+   "dimension": "agua",
+   "titular": "Peleas y protestas por falta de agua en Piura tras fuertes inundaciones por El Niño (VIDEO)",
+   "acierta": true
+  },
+  {
+   "dimension": "agua",
+   "titular": "Piura en crisis por falta de agua: recolectan lluvia en baldes para bañarse y quedan expuestos al dengue",
+   "acierta": true
+  },
+  {
+   "dimension": "agua",
+   "titular": "Caos en Hunter: excavación sin planos rompe línea de Sedapar, rompe ventanas y deja sin agua a zonas de 3 distritos de Arequipa",
+   "acierta": true
+  },
+  {
+   "dimension": "agua",
+   "titular": "Intensa lluvia con tormenta eléctrica sorprende a Talara: vecinos sin agua aprovecharon para recolectar en baldes",
+   "acierta": true
+  },
+  {
+   "dimension": "agua",
+   "titular": "Piura bajo el agua: lluvias golpean Castilla, Talara y Sullana en medio de la crisis por falta de agua",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Cientos de buses, camiones y autos varados en la Panamericana Sur tras caída de huaico a horas de celebrar la Navidad",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Arequipa: derrumbe rocas y lodo en Ático deja buses y camiones varados en la Panamericana Sur",
+   "acierta": true
+  },
+  {
+   "dimension": "transporte",
+   "titular": "Arequipa: Huaico obliga a cerrar tramo de carretera Panamericana Sur",
+   "acierta": true
+  }
+ ]
+}
