@@ -43,6 +43,7 @@ const MALFORMED = [
   [VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 ') + '\n' + block('APPROVE'), /looks like a result block/],
   // Una sola marca de más: con versión, sin ella o con mayúsculas mezcladas.
   ['REVIEW-RESULT\n' + block('APPROVE'), /looks like a result block/],
+  ['REVIEW-RESULT 1\n' + block('APPROVE'), /looks like a result block/],
   ['**END-REVIEW-RESULT v1**\n' + block('APPROVE'), /looks like a result block/],
   ['End-Review-Result v1\n' + block('APPROVE'), /looks like a result block/],
   ['Review-Result v1\n' + block('APPROVE'), /looks like a result block/],

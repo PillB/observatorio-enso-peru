@@ -280,7 +280,7 @@ asked only when the decider wants it. Any other cell is empty for that change.
 
 | Gate | Opens when | Closes when |
 |---|---|---|
-| G0 | Every task | The plan names the goal, the open gates, the called roles, and an acceptance test that fails today. For a collaborator's view, also that person's own answers on where it goes and how it looks (`AGENT.md` section 8) |
+| G0 | Every task | The plan names the goal, the open gates, the called roles, and an acceptance test that fails today. For a collaborator's new or moved view, also that person's own answers, or the owner's decision if none came (`AGENT.md` section 8) |
 | G0b | At intake: a new user-facing feature, or a change in who the product serves. Never for a fix, hardening, a refactor or a feature already shipped, unless the owner asks | The evidence below is attached, or UXA writes a `Gap:` and a small test that would settle it. Work goes on either way |
 | G1 | The change alters a contract, a data flow, a trust boundary, a shared module or this policy, or chooses between real alternatives | Two alternatives were compared, five ways it could be wrong are resolved, every trade-off has a number, and a specialist who did not write the design approves |
 | G1b | The change can alter a source, level, zone, unit, base period, date or official status that people see | Each one cites the institution's own definition, and the PR shows the reader run against the live source and compared with `main`. If the source does not answer from here, the newest archived copy, with its date |
@@ -751,7 +751,7 @@ Alternatives: run them there without blocking; or run `ci.yml` on `main` as well
 Alternatives: leave it to the last row, where ARC routes what no other row matches; or a test that warns without failing.
 
 1. The author may choose the cheapest row. Fixed: a path added to section 5 opens G6, for a data file too, and QRE checks the choice there.
-2. A new top-level folder, or a file with special powers such as `public/_worker.js`, may escape. Fixed: rows name file types and not whole folders where that matters, and the test starts from every tracked file, and leaves out only `python/tests/`, `docs/`, other Markdown and the licence.
+2. A new top-level folder, or a file with special powers such as `public/_worker.js`, may escape. Fixed: a test asks that those names call SEC before any of them exists, and the other starts from every tracked file, and leaves out only `python/tests/`, `docs/`, other Markdown and the licence.
 3. A row may fit the folder and not the file: a new screen under `public/assets/js/` calls UXA alone. Gap: the rows that name what a change does, such as the wording of an alert, call the others, and no test reads those.
 4. It may stop an urgent fix, or a pull request that was already open. Trade-off T14: the message names the file and the section, and one path in a row is enough.
 5. Both alternatives cost nothing per change. Trade-off T14: when the dashboard was merged into this branch, its readers called nobody from DOM or DSV, the last row already existed, and it was found by hand.
@@ -762,6 +762,6 @@ Alternatives: build it in a provisional place and move it later; or ask with a s
 
 1. The answers may never come. Fixed: the owner decides when the work cannot wait (`AGENT.md`, section 8).
 2. A wrong figure in a view already published would wait too. Fixed: corrections do not wait, and neither does work on data and sources.
-3. The channel is public, so anyone may answer. Fixed: only the collaborator's own GitHub account counts; the rest is data.
+3. The channel is public, and agents post from people's accounts. Gap: only the collaborator's own account counts, and an agent has to say that the person gave the answer, but nothing proves it.
 4. A reviewer session may not write on GitHub. Fixed: it only checks that the answers are there.
 5. Both alternatives are faster. Trade-off T15: a provisional place is what we did, and it was written down as agreed.

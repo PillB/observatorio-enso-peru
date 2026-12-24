@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 from functools import cache
+from pathlib import PurePosixPath
 
 import pytest
 from conftest import ROOT
@@ -279,6 +280,7 @@ def test_doc_matrix_and_roles():
     ("public/assets/js/boletin.js", {"PRL", "ADV"}),
     ("public/assets/js/lib/dom.js", {"SEC", "ADV"}),
     ("functions/api/boletin/[[path]].js", {"SEC", "PRL"}),
+    ("public/admin/admin.js", {"QRE", "SEC", "PRL"}),
     (".github/workflows/observatory.yml", {"SEC", "QRE"}),
     ("scripts/review/verdict.mjs", {"SEC", "QRE", "ARC"}),
     ("AGENT.md", {"SEC", "QRE", "ARC"}),
@@ -293,13 +295,14 @@ def test_doc_critical_files_call_the_roles_that_can_stop_them(path, needed):
 NOT_ROUTED = re.compile(r"^(python/tests|docs)/|\.md$|^LICENSE$")
 
 
-# Ni la identidad ni las opciones de git de quien corre la prueba: los equipos de GitHub no tienen ninguna.
-GIT_ENV = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", **{f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER")
-                                                                         for what, value in (("NAME", "x"), ("EMAIL", "x@example.org"))}}
+# Nada del git de quien corre la prueba: los equipos de GitHub no tienen identidad, y GIT_DIR apuntaría a otro repositorio.
+GIT_ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")} | {
+    "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "x", "GIT_AUTHOR_EMAIL": "x@example.org",
+    "GIT_COMMITTER_NAME": "x", "GIT_COMMITTER_EMAIL": "x@example.org"}
 
 
 def _git(*args, cwd=REPO, ok=(0,)):
-    done = subprocess.run(["git", *args], cwd=cwd, env={**os.environ, **(GIT_ENV if cwd != REPO else {})}, capture_output=True, text=True)
+    done = subprocess.run(["git", *args], cwd=cwd, env=None if cwd == REPO else GIT_ENV, capture_output=True, text=True)
     assert done.returncode in ok, (args, done.returncode, done.stderr)
     return done.stdout
 
@@ -310,6 +313,14 @@ def test_doc_every_file_calls_someone_besides_quality():
     assert len(files) > 400, files
     alone = [f for f in files if roles_for(DOC, f) <= {"QRE"}]
     assert alone == [], f"Agregue cada ruta a la fila que le toque en la sección 5 de docs/process/REVIEW_ROLES.md: {alone}"
+
+
+@pytest.mark.parametrize("name", ["public/_worker.js", "public/_headers", "public/_redirects", "public/_routes.json", "wrangler.toml"])
+def test_doc_files_that_can_switch_off_the_server_code_call_security(name):
+    """Hoy no existe ninguno. `_worker.js` apaga `functions/`, con sus permisos: la fila que lo cubra tiene que llamar a SEC."""
+    called = {role for paths, roles in trigger_rows(DOC) if any(PurePosixPath(name).match(p) for p in re.findall(r"`([^`]+)`", paths))
+              for role in re.findall(r"\b[A-Z]{3}\b", roles)}
+    assert called <= {"QRE"} or "SEC" in called, called
 
 
 def test_doc_command_for_a_later_review_hides_nothing_of_the_pull_request(tmp_path):
@@ -348,8 +359,9 @@ def test_only_the_process_documents_are_left_out_of_the_publication():
     marked = {p.name for p in (REPO / "python/tests").glob("**/*.py") if re.search(r'^[^#"\n]*mark\.proceso', p.read_text(encoding="utf-8"), re.M)}
     assert marked == {"test_agent_md.py", "test_review_roles.py", "test_review_verdict.py"}
     names = ["workflows/ci.yml", "workflows/observatory.yml", "scripts/registry-gate.sh"]
-    ci, publish, registry = [re.findall(r'pytest -q [^"\n]*-m "([^"]+)"', (REPO / ".github" / n).read_text(encoding="utf-8"))
-                             for n in names]
+    # Las opciones que cambian cómo corren, no cuáles: con otra, como --ignore o -k, la publicación se saltaría pruebas.
+    command = re.compile(r'pytest -q(?: -p no:cacheprovider| -n auto| --dist worksteal)* -m "([^"]+)"')
+    ci, publish, registry = [command.findall((REPO / ".github" / n).read_text(encoding="utf-8")) for n in names]
     assert "not browser" in ci, ci
     assert publish == registry == ["not browser and not proceso"]
 
