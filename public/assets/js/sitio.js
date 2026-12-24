@@ -92,15 +92,21 @@ function closeMenus(except = null) {
   });
 }
 
+/** Que el menú abierto no se salga de la pantalla por la derecha: al abrirlo y al cambiar el ancho de la ventana. */
+function placeMenu(m) {
+  if (!m) return;
+  m.style.left = '';
+  const right = document.documentElement.clientWidth - 8; // sin la barra de desplazamiento (innerWidth la cuenta)
+  const r = m.getBoundingClientRect();
+  if (r.right > right) m.style.left = `${right - r.right}px`;
+}
+
 function openMenu(g, focusFirst = false) {
   closeMenus(g);
   const b = $('.nav-gbtn', g), m = $('.nav-menu', g);
   b.setAttribute('aria-expanded', 'true');
   m.hidden = false;
-  // Que el menú no se salga de la pantalla por la derecha (la última sección en un teléfono).
-  m.style.left = '';
-  const r = m.getBoundingClientRect();
-  if (r.right > innerWidth - 8) m.style.left = `${Math.min(0, innerWidth - 8 - r.right)}px`;
+  placeMenu(m);
   if (focusFirst) $('a', m)?.focus();
 }
 
@@ -135,6 +141,7 @@ function drawNav() {
   const b = version() === 'B';
   nav.innerHTML = b ? navB() : navA();
   nav.classList.toggle('nav-grouped', b);
+  edgeHint(nav); // la fila es la misma en las dos versiones: sin esto, la B heredaba el desvanecido de la A
   let sub = $('#subnav');
   if (!sub) {
     sub = document.createElement('nav');
@@ -159,11 +166,14 @@ export function keepInView(row, el, pad = 48) {
   else if (e.right > r.right - pad) row.scrollLeft += e.right - (r.right - pad);
 }
 
-/** Marca el borde por el que la fila tiene pestañas ocultas: ese borde se desvanece («hay más a la derecha»). */
+/**
+ * Marca el borde por el que la fila tiene pestañas ocultas: ese borde se desvanece («hay más a la derecha»).
+ * La fila agrupada de la B no se desliza y nunca se marca: el desvanecido es una máscara, que no pinta nada fuera de
+ * la caja de la fila, y sus menús cuelgan fuera. Con la marca, el menú se abría (y se podía pulsar) sin verse.
+ */
 export function edgeHint(row) {
   if (!row) return;
-  // (La fila agrupada de la B se parte en líneas y no se desliza: aquí nunca le sobra ancho, ni con un menú abierto.)
-  const more = row.scrollWidth > row.clientWidth + 1;
+  const more = !row.classList.contains('nav-grouped') && row.scrollWidth > row.clientWidth + 1;
   row.classList.toggle('more-left', more && row.scrollLeft > 1);
   row.classList.toggle('more-right', more && row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
 }
@@ -601,7 +611,11 @@ export function initSite(opts = {}) {
   applyVersion();
   drawNav();
   watchRow($('#nav'));
-  addEventListener('resize', () => { edgeHint($('#nav')); edgeHint($('#subnav .subnav-inner')); }, { passive: true });
+  addEventListener('resize', () => {
+    placeMenu($('.nav-menu:not([hidden])'));
+    edgeHint($('#nav'));
+    edgeHint($('#subnav .subnav-inner'));
+  }, { passive: true });
   // Las letras llegan después del primer dibujo y cambian el ancho de cada pestaña.
   document.fonts?.ready.then(() => syncNav(currentRoute));
   mountSwitcher();

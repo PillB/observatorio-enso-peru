@@ -124,12 +124,30 @@ fecha):
 | Quien vuelve a ver su distrito tenía que buscarlo cada vez (pestaña, escribir, elegir) | El Resumen dice los avisos de hoy de su último lugar de Mi zona ([mi-zona](mi-zona.md)), que ya se guardaba solo (#152) |
 | Nombres de departamento y resúmenes de avisos del boletín a 22 px de alto; casillas de 13 px | Mínimo de 24 × 24 px (WCAG 2.2, 2.5.8) |
 
+**Un error de ese cambio, corregido el 24 de diciembre de 2026.** El desvanecido es una máscara, y una máscara no
+pinta nada fuera de la caja de su elemento. Al pasar de la A a la B con el selector, la fila (el mismo elemento)
+conservaba el de la A y los cuatro menús de la B, que cuelgan fuera de ella, se abrían sin verse hasta recargar la
+página o cambiar el ancho de la ventana. La barra con las pestañas de la sección sí se veía. Lo mismo pasaba en la B al angostar la ventana con el menú
+«Datos» abierto. Ahora la fila agrupada nunca se desvanece (`edgeHint`) y el menú abierto se vuelve a colocar al cambiar
+el ancho (`placeMenu`).
+
+Para leer el experimento `sitio` entre el 30 de noviembre y la publicación de este arreglo:
+
+- A quien le tocó la B en el sorteo la vio bien: abrió la página ya en la B.
+- Quien eligió la B viniendo de la A la vio rota en esa visita. Su `leave` y su `keep`, y los segundos y pestañas de la B
+  en `/api/uso`, pueden salir peores de lo que serían: para esas métricas, cortar en la fecha del arreglo.
+- En la decisión (`rview`, `ruse`) solo pudo influir en la primera visita de quien recibió la A y cambió a la B en esa
+  misma visita, que cuenta para la A.
+
 ## Pruebas
 
 `python/tests/test_uso.py` y `python/tests/js/uso.test.mjs`: la API con una
 D1 de mentira (validación, origen, topes, sesión para leer), las trece
 pestañas en la B sin desbordes en cuatro anchos, el selector, el teclado, la
 vista previa por enlace, el envío de una visita y el tablero.
+`python/tests/test_browser.py` comprueba que los menús de la B se ven de verdad
+(la pantalla cambia al ocultar cada enlace) al llegar desde la A y al angostar
+la ventana.
 
 ## «Cómo leer esto»
 

@@ -1679,6 +1679,73 @@ def test_grouped_version_keeps_its_menus_unmasked_and_the_section_tab_visible(si
         ctx.close()
 
 
+def _links_not_painted(pg, group):
+    """Pestañas del menú abierto que no se ven en la pantalla. Para Playwright un menú que la máscara de su fila deja
+    sin pintar está visible, y lo pulsa: aquí se oculta cada enlace y lo que se ve en su sitio tiene que cambiar."""
+    out = []
+    for a in pg.locator(f"#ng-{group} a").all():
+        clip = a.bounding_box()
+        shown = pg.screenshot(clip=clip)
+        a.evaluate("e => { e.style.visibility = 'hidden'; }")
+        if pg.screenshot(clip=clip) == shown:
+            out.append(a.get_attribute("data-route") or "resumen")
+        a.evaluate("e => { e.style.visibility = ''; }")
+    return out
+
+
+@pytest.mark.parametrize("width,height", [(390, 844), (1366, 900)])
+@pytest.mark.parametrize("route,hint", [("", "more-right"), ("asistente", "more-left")])
+def test_switching_from_a_to_b_opens_menus_that_can_be_seen(site, browser, route, hint, width, height):
+    """24 dic 2026: al pasar de la A a la B con el selector, la fila (el mismo elemento) conservaba el desvanecido de la
+    A, y los cuatro menús se abrían sin verse. Las pruebas de la B entraban por ?sitio=B, sin pasar por la A."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": width, "height": height}, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        go(pg, base, route)
+        expect(pg.locator("#nav")).to_have_class(re.compile(hint))  # la A se desliza: hay un desvanecido que heredar
+        pg.locator("#ver-btn").click()
+        pg.locator("#ver-pop input[name=sitio][value=B]").check()
+        expect(pg.locator("html")).to_have_attribute("data-sitio", "B")
+        pg.keyboard.press("Escape")
+        unseen = {}
+        for group in ("inicio", "nino", "lugares", "datos"):
+            pg.locator(f'#nav [data-group="{group}"] .nav-gbtn').click()
+            expect(pg.locator(f"#ng-{group}")).to_be_visible()
+            unseen[group] = _links_not_painted(pg, group)
+        assert not any(unseen.values()), unseen
+        # Y de vuelta en la A, la fila que se desliza lo vuelve a decir.
+        pg.locator("#ver-btn").click()
+        pg.locator("#ver-pop input[name=sitio][value=A]").check()
+        expect(pg.locator("#nav")).to_have_class(re.compile(hint))
+    finally:
+        ctx.close()
+
+
+def test_narrowing_the_window_with_a_menu_open_keeps_it_on_the_screen(site, playwright):
+    """El menú se colocaba solo al abrirlo: al angostar la ventana, «Datos» quedaba hasta 104 px fuera, la fila «se
+    desbordaba», recibía el desvanecido y el menú desaparecía. Con las barras de desplazamiento a la vista, como en un
+    escritorio (Playwright las oculta): la barra también le quita ancho a la página."""
+    base, _ = site
+    exe = os.environ.get("PW_CHROMIUM")
+    opts = {"executable_path": exe} if exe else {}
+    b = playwright.chromium.launch(ignore_default_args=["--hide-scrollbars"], **opts)
+    try:
+        pg = b.new_page(viewport={"width": 820, "height": 800}, locale="es-PE")
+        go(pg, base, "?sitio=B")
+        assert pg.evaluate("innerWidth - document.documentElement.clientWidth") > 0  # la barra ocupa sitio
+        pg.locator('#nav [data-group="datos"] .nav-gbtn').click()
+        for width in (600, 570):  # más de 560: en el teléfono el menú ocupa toda la fila
+            pg.set_viewport_size({"width": width, "height": 800})
+            pg.evaluate("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            box, visible = pg.locator("#ng-datos").bounding_box(), pg.evaluate("document.documentElement.clientWidth")
+            assert box["x"] >= 0 and box["x"] + box["width"] <= visible, (width, visible, box)
+            assert pg.evaluate("document.documentElement.scrollWidth") <= visible, width
+            assert not _links_not_painted(pg, "datos"), width
+    finally:
+        b.close()
+
+
 @pytest.mark.parametrize("width", [320, 390, 560])
 def test_grouped_mobile_menu_does_not_cover_assistant(site, browser, width):
     base, _ = site
