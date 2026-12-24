@@ -12,6 +12,7 @@ import copy
 import hashlib
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -33,8 +34,11 @@ JS = Path(__file__).parent / "js"
 CORTE = "2026-12-24T15:00:00Z"
 TOKEN = "token-de-prueba-para-el-robot-0123456789"
 CLAVE = "clave-de-prueba-1"
+#: Una cuenta con todas las áreas que cargan: aquí se prueba la cadena, no los permisos (eso es del track 2).
+AREAS = ["gestion_riesgo", "canales", "mantenimiento", "personas", "seguridad", "seguimiento"]
 #: Lo que dicen las respuestas capturadas del SENAMHI: dimensión → (indicador, valor, rango, palabra en la pantalla).
 FUENTE = {"lluvia": ("aviso-lluvia:20", 4, 3, "Rojo"), "rios": ("rio-estacion:47E0B1DE", 2, 2, "Naranja")}
+CAPTURAS = ROOT / "python/tests/fixtures/tablero/externo"
 HACEN_FALTA = [ROOT / "python/enso/tablero/externo.py", ROOT / "functions/_lib/tablero.js", ROOT / "public/tablero/index.html"]
 
 
@@ -55,8 +59,11 @@ def _z(iso: str, **mas) -> str:
 @pytest.fixture(scope="module")
 def externo(_los_tres_tracks, tmp_path_factory) -> dict:
     """El documento que arma el programa del track 1 con las respuestas capturadas del SENAMHI."""
-    salida = tmp_path_factory.mktemp("externo") / "externo.json"
-    orden = [sys.executable, "-m", "enso.tablero.externo", "--fixtures", "tests/fixtures/tablero/externo", "--corte", CORTE, "--out", str(salida)]
+    return _arma_externo(CAPTURAS, tmp_path_factory.mktemp("externo") / "externo.json")
+
+
+def _arma_externo(capturas: Path, salida: Path, *mas: str) -> dict:
+    orden = [sys.executable, "-m", "enso.tablero.externo", "--fixtures", str(capturas), "--corte", CORTE, "--out", str(salida), *mas]
     r = subprocess.run(orden, cwd=ROOT / "python", capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     return json.loads(salida.read_text(encoding="utf-8"))
@@ -78,10 +85,11 @@ def _espera(puerto: int) -> None:
     pytest.fail("el servidor de prueba no arrancó")
 
 
-def _con_servidor(reloj: str):
-    cuentas = {"jefatura": {"hash": geo_users.hash_password(CLAVE), "roles": ["lectura"]}}
+def _con_servidor(reloj: str, modo: str = "real"):
+    clave = geo_users.hash_password(CLAVE)
+    cuentas = {"jefatura": {"hash": clave, "roles": ["lectura"]}, "areas": {"hash": clave, "roles": AREAS}}
     puerto = _puerto_libre()
-    env = {**os.environ, "RELOJ": reloj, "TABLERO_MODO": "real", "TABLERO_INGESTA_TOKEN": TOKEN, "TABLERO_USERS": json.dumps(cuentas)}
+    env = {**os.environ, "RELOJ": reloj, "TABLERO_MODO": modo, "TABLERO_INGESTA_TOKEN": TOKEN, "TABLERO_USERS": json.dumps(cuentas)}
     orden = [_need_node(), "--import", (JS / "tablero-reloj.mjs").as_uri(), str(JS / "dev-server.mjs"), "--site", str(ROOT / "public"), "--port", str(puerto)]
     proc = subprocess.Popen(orden, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     try:
@@ -182,7 +190,7 @@ def test_sin_sesion_no_hay_ningun_valor(externo, servidor, pagina):
     assert codigo == 401
     visto = cuerpo + _sirve_sin_sesion(pagina, servidor)
     assert pagina.locator("#pantallas").is_hidden()
-    propios = [externo["corte"], *(x["id"] for x in externo["indicadores"] + externo["fuentes"])]
+    propios = [externo["corte"], *(i["id"] for i in externo["indicadores"])]  # «aviso-lluvia:20»: no son palabras del código
     assert [x for x in propios if x in visto] == []
 
 
@@ -194,3 +202,96 @@ def test_un_documento_mas_viejo_no_pisa_al_nuevo(externo, servidor, pagina):
     assert [_publica(servidor, "externo", d) for d in (externo, viejo)] == [201, 409]
     _entra(pagina, servidor)
     assert _en_pantalla(pagina, rojo["id"], "lluvia")[0] == "Rojo"
+
+
+# --- Puerta B: los tres documentos juntos, con lo de adentro cargado por la consola y una fuente caída ---------------
+
+EJEMPLO = json.loads((ROOT / "docs/tablero/contrato/ejemplos/interno.json").read_text(encoding="utf-8"))
+
+
+def _de_consola(registro: dict, corte: str) -> dict:
+    """Lo que escribe una persona de un registro: sin lo que pone el servidor."""
+    return {k: v for k, v in registro.items() if k not in ("tipo", "id", "rev", "autor")} | {"corte": corte}
+
+
+def _filas(tipo: str, reloj: str) -> list[dict]:
+    suyos = [r for r in EJEMPLO["registros"] if r["tipo"] == tipo]
+    con_clave = tipo in ("medida", "registro_externo")
+    return [{"expectedRev": 0, "registro": _de_consola(r, reloj), **({"clave": f"caso-{k}"} if con_clave else {})} for k, r in enumerate(suyos)]
+
+
+def _carga(contexto, base: str, reloj: str) -> None:
+    """Las áreas cargan los ejemplos del contrato. La agencia DEMO-03 reportó por última vez hace 13 horas (máximo 12)."""
+    def envia(ruta: str, cuerpo: dict) -> None:
+        r = contexto.request.post(f"{base}/api/tablero/{ruta}", data=cuerpo, headers={"Origin": base})
+        assert r.ok, (ruta, cuerpo.get("tipo"), r.status, r.text()[:500])
+
+    envia("login", {"username": "areas", "password": CLAVE})
+    for tipo in dict.fromkeys(r["tipo"] for r in EJEMPLO["registros"]):  # las sedes van primero: los demás cuelgan de ellas
+        envia("registros/lote", {"tipo": tipo, "demo": True, "filas": _filas(tipo, reloj)})
+    vieja = next(r for r in EJEMPLO["registros"] if r["id"] == "continuidad:DEMO-01")
+    envia("registros", {"tipo": "continuidad", "demo": True, "expectedRev": 0, "registro": _de_consola(vieja, _z(reloj, hours=-13)) | {"sede": "DEMO-03"}})
+    envia("logout", {})
+
+
+@pytest.fixture(scope="module")
+def prospectiva(_los_tres_tracks, tmp_path_factory) -> dict:
+    """El documento de este track, con una corrida del ECMWF escrita a mano: 27 % de pasar de 50 mm mañana en Piura."""
+    pro = pytest.importorskip("test_tablero_prospectiva", reason="faltan numpy y eccodes (python/requirements-tablero.txt)")
+    corrida, (fila, columna) = pro._corrida(), pro.pro_lluvia.celda(*pro.PIURA)
+    for umbral, p in ((20, 74), (50, 27)):
+        corrida.p[1, pro.pro_ecmwf.UMBRALES.index(umbral), fila, columna] = p
+    carpeta = tmp_path_factory.mktemp("ecmwf")
+    pro.pro_archivo.guardar(carpeta, corrida)
+    return pro.prospectiva.documento(carpeta, datetime.fromisoformat(CORTE), pro._senamhi(), True, [])
+
+
+@pytest.fixture(scope="module")
+def externo_con_caida(_los_tres_tracks, tmp_path_factory) -> dict:
+    """Las mismas capturas sin la de quebradas: el programa del track 1 la encuentra caída."""
+    carpeta = tmp_path_factory.mktemp("capturas") / "externo"
+    shutil.copytree(CAPTURAS, carpeta)
+    (carpeta / "quebradas.json.gz").unlink()
+    return _arma_externo(carpeta, carpeta.parent / "externo.json", "--modo", "demo")
+
+
+@pytest.fixture
+def tablero_b(externo_con_caida, prospectiva, pagina):
+    """El servidor en modo de ejemplo con todo cargado, y la jefatura mirando."""
+    reloj = _z(max(externo_con_caida["generadoEn"], prospectiva["generadoEn"]), minutes=5)
+    for base in _con_servidor(reloj, "demo"):
+        _carga(pagina.context, base, _z(reloj, minutes=-5))
+        assert [_publica(base, t, d) for t, d in (("externo", externo_con_caida), ("prospectiva", prospectiva))] == [201, 201]
+        _entra(pagina, base)
+        yield pagina
+
+
+def test_los_tres_documentos_se_contrastan_en_la_pantalla(tablero_b, externo_con_caida):
+    page = tablero_b
+    provincia = _indicador(externo_con_caida, "aviso-lluvia:2001")["nivel"]
+    assert provincia["rango"] >= 2, "la captura ya no sirve para esta prueba: Piura no estaba en naranja ni en rojo"
+    # DEMO-01 dice «abierta» y seguridad la encontró aislada: es lo primero que hay que verificar.
+    primera = page.locator(".tb-tarjeta").first.inner_text()
+    assert [x for x in ("No cuadra", "Agencia de ejemplo 1", "Isla: no se puede llegar", "Abierta", "Confirmar cómo entran y salen") if x not in primera] == []
+    # La fuente caída no se ve verde ni desaparece.
+    quebradas = page.locator("[data-dimension='quebradas']").inner_text()
+    assert "Sin dato" in quebradas and "Sin peligro" not in quebradas
+    # El registro de hace 13 horas sigue a la vista, como vencido.
+    page.click("[data-bloque='continuidad']")
+    assert "DEMO-03: último hace 13 h; el plazo es de 12 h" in page.locator("#detalle").inner_text()
+    page.keyboard.press("Escape")
+    assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Datos de ejemplo"
+
+
+def test_lo_que_viene_llega_con_su_corrida_su_ventana_y_su_capacidad(tablero_b):
+    page = tablero_b
+    page.click("a[href='#/viene']")
+    page.wait_for_selector("[data-pantalla='2']:not([hidden]) .tb-lluvia")
+    fila = page.locator("[data-pantalla='2'] .tb-lluvia tbody tr").first
+    assert fila.locator("th").inner_text() == "Piura"
+    manana = fila.locator("td.tb-prob").nth(1)
+    assert manana.locator("b").inner_text() == "74 %" and "27 %" in manana.locator("small").inner_text()
+    assert manana.get_attribute("title").endswith("del vie 25 a las 07:00 al día siguiente a las 07:00")
+    assert "corrida: ayer 19:00" in page.locator("[data-pantalla='2'] .tb-pie").first.inner_text()
+    zona = page.locator(".tb-zonas tbody tr", has=page.locator("[data-zona='20']")).inner_text()
+    assert "de 709 centros de salud" in zona and "1 de 2 agencias" in zona
