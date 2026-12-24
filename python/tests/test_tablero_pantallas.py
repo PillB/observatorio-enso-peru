@@ -278,6 +278,14 @@ def test_cada_subpestana_de_adentro_lista_sus_registros(abre, hoja, dice):
 
 
 @pytest.mark.browser
+def test_un_departamento_sin_aviso_sale_con_su_nombre_y_no_con_su_codigo(abre):
+    docs = copy.deepcopy(EJEMPLOS)
+    next(r for r in docs["interno"]["registros"] if r["tipo"] == "salud_personal").update(id="salud_personal:04", departamento="04")
+    page, _ = abre(docs, "#/detalle/salud_personal")
+    assert page.locator("[data-pantalla='3'] tbody th").all_inner_texts() == ["Arequipa"]
+
+
+@pytest.mark.browser
 def test_los_enlaces_para_mirar_van_aunque_no_haya_dato(abre):
     docs = copy.deepcopy(EJEMPLOS)
     docs["externo"]["indicadores"] = []

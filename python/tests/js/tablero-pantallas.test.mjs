@@ -311,11 +311,12 @@ test('salud: dice cómo cambió el dengue en la semana y no el total del año', 
   assert.match(fila(0), /igual que la semana anterior$/);
 });
 
-test('una vía cortada hoy va antes que los kilómetros que prevé un modelo', () => {
+test('una vía cortada hoy va antes que las notas de prensa y que los kilómetros que prevé un modelo', () => {
   const d = copia(), pais = { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' };
   for (const clase of ['modelo', 'reporte']) d.externo.fuentes.push({ ...d.externo.fuentes[0], id: `vias-${clase}`, clase });
+  d.externo.fuentes.push({ ...d.externo.fuentes[0], id: 'titulares', clase: 'reporte' });
   const via = (id, clase, nombre, valor) => ({ ...structuredClone(PLANTILLA), id, fuente: `vias-${clase}`, dimension: 'transporte', nombre, valor, nivel: null, ambito: pais });
-  d.externo.indicadores = [via('vias-crecida:PE', 'modelo', 'Kilómetros con crecida', 634.8), via('vias:PE', 'reporte', 'Vías interrumpidas', 6)];
+  d.externo.indicadores = [via('vias-crecida:PE', 'modelo', 'Kilómetros con crecida', 634.8), { ...via('titulares-transporte:PE', 'reporte', 'Notas de prensa', 13), fuente: 'titulares' }, via('vias:PE', 'reporte', 'Vías interrumpidas', 6)];
   assert.equal(fila({ ...d, interno: null }, 'transporte').texto, 'Vías interrumpidas');
 });
 

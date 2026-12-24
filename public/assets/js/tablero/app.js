@@ -1,6 +1,7 @@
 // El tablero: ingreso, consulta cada minuto, dos pantallas y el modo sala. Sin sesión no se dibuja ni un dato.
 import { $, html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
+import { DEP_NAMES } from '../lib/departamentos.js';
 import { deAyer } from './ayer.js';
 import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
@@ -55,7 +56,7 @@ function calcula(e) {
 
 function nombreZona(docs, codigo) {
   const lugares = [...(docs.externo?.indicadores || []), ...(docs.prospectiva?.pronosticos || [])].map((x) => x.ambito);
-  return lugares.find((a) => a.codigo === codigo)?.nombre || `el departamento ${codigo}`;
+  return lugares.find((a) => a.codigo === codigo)?.nombre || DEP_NAMES[codigo] || `la zona ${codigo}`;
 }
 
 const SIN_SESION = { vencida: 'La sesión venció: se ocultó lo interno.', permiso: 'Su cuenta ya no ve el tablero: se ocultó lo interno.' };

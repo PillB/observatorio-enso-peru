@@ -96,8 +96,10 @@ function conNivel(lista) {
   return { chip: `r${rango}`, palabra: PALABRA[rango], texto, hora: masNuevo(peores), peores, falta: sinLeer(lista), modelo: peores.every((i) => i.clase === 'modelo') };
 }
 
-/** Lo que ya pasó antes que lo que un modelo prevé: 6 vías cortadas importan más que 634 km con crecida posible. */
-const nacionalPrimero = (a, b) => (a.clase === 'modelo') - (b.clase === 'modelo') || (b.ambito.nivel === 'nacional') - (a.ambito.nivel === 'nacional') || (b.valor ?? 0) - (a.valor ?? 0);
+/** Un reporte oficial antes que un recuento de notas de prensa, y lo que ya pasó antes que lo que un modelo prevé: 7 vías
+ * cortadas importan más que 13 notas o que 634 km con crecida posible. */
+const respaldo = (i) => (i.clase === 'modelo' ? 2 : i.fuente === 'titulares' ? 1 : 0);
+const nacionalPrimero = (a, b) => respaldo(a) - respaldo(b) || (b.ambito.nivel === 'nacional') - (a.ambito.nivel === 'nacional') || (b.valor ?? 0) - (a.valor ?? 0);
 
 /** Dengue: cuánto cambió en la última semana cerrada. El total del año solo crece y no dice si hoy está peor. */
 function dengue(lista) {
