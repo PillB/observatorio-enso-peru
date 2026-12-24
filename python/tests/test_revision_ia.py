@@ -48,7 +48,11 @@ def test_only_the_listed_authors_are_reviewed_on_their_own():
     assert cond.startswith("github.event_name == 'workflow_dispatch' || (contains(") and cond.endswith("!github.event.pull_request.draft)")
 
 
-def test_a_manual_run_does_not_cancel_the_automatic_review_of_the_same_pull_request():
+def test_a_new_push_or_a_manual_run_does_not_throw_away_a_review_of_the_same_pull_request():
+    """En el #231 un push canceló una revisión terminada mientras esperaba un ejecutor para publicarse."""
+    assert WF["concurrency"]["cancel-in-progress"] is False
+    assert "${{ github.event.pull_request.number || inputs.pr }}" in WF["concurrency"]["group"], "un PR no espera a otro"
+    assert not any("concurrency" in job for job in JOBS.values())
     grupos = {WF["concurrency"]["group"].replace("${{ github.event_name }}", evento) for evento in EVENTOS}
     assert len(grupos) == 2
 
