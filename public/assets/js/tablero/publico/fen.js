@@ -8,7 +8,7 @@
 import { html, raw, $ } from '../../lib/dom.js';
 import * as F from '../../lib/format.js';
 import { ICON } from '../../icons.js';
-import { dias, estadoHoy, ext, textoCifra } from './fen/comun.js';
+import { dias, estadoHoy, ext, sinDato, textoCifra } from './fen/comun.js';
 import { porDepartamento, valoresDe } from './fen/mapa.js';
 import { conectarVista, vista } from './fen/vista.js';
 
@@ -72,8 +72,8 @@ function aviso(doc, hoy) {
 }
 
 function valorGrande(i) {
-  if (i.valor === null) return '';
-  return html`<div class="metric-value">${textoCifra(i)}</div><div class="metric-desc">${i.unidad}${i.total ? ` (de ${F.fmtNumber(i.total)})` : ''}</div>`;
+  if (sinDato(i)) return '';
+  return html`<div class="metric-value${i.texto ? ' fen-frase' : ''}">${textoCifra(i)}</div><div class="metric-desc">${i.unidad}${i.total ? ` (de ${F.fmtNumber(i.total)})` : ''}</div>`;
 }
 
 function tarjeta(i, hoy) {
@@ -81,7 +81,7 @@ function tarjeta(i, hoy) {
   const fecha = i.corte ? html`Dato al ${F.fmtDate(i.corte.slice(0, 10))}. ` : '';
   return html`<article class="card" data-ind="${i.id}"><div class="metric-top"><h3>${i.titulo}</h3><span class="chip chip-${cls}">${txt}</span></div>
     ${valorGrande(i)}
-    ${i.valor === null ? html`<p class="small">${i.motivo}</p>` : ''}
+    ${sinDato(i) ? html`<p class="small">${i.motivo}</p>` : ''}
     <p class="muted small">${fecha}Fuente: ${ext(i.url, i.fuente || 'ver enlace')}.</p>
     ${i.nota ? html`<details class="more"><summary>Cautelas</summary><p class="small">${i.nota}</p></details>` : ''}</article>`;
 }
@@ -91,7 +91,7 @@ function resumen(inds, hoy, rutaDe) {
   const fila = (i) => {
     const [cls, txt] = estadoHoy(i, hoy);
     return html`<tr data-ind="${i.id}"><th scope="row"><a href="${rutaDe(i)}">${i.titulo}</a></th>
-      <td>${i.valor === null ? html`<span class="small">${i.motivo}</span>` : html`<strong class="fen-num">${textoCifra(i)}</strong> <span class="small">${i.unidad}</span>`}</td>
+      <td>${sinDato(i) ? html`<span class="small">${i.motivo}</span>` : html`<strong class="fen-num">${textoCifra(i)}</strong> <span class="small">${i.unidad}</span>`}</td>
       <td class="small">${i.corte ? F.fmtDateShort(i.corte.slice(0, 10)) : '—'}</td><td><span class="chip chip-${cls}">${txt}</span></td>
       <td class="small">${ext(i.url, i.fuente || 'ver enlace')}</td></tr>`;
   };

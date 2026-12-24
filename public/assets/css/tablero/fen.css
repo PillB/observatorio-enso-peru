@@ -68,7 +68,8 @@
 [data-subpestana=fen] #fen-v-lista li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.12rem 0; border-bottom: 1px solid var(--line-2); }
 [data-subpestana=fen] #fen-v-lista li.fen-este { font-weight: 700; box-shadow: inset 0 -2px 0 var(--fg); }
 [data-subpestana=fen] #fen-v-clave { color: var(--fg-2); font-size: 0.82rem; }
-[data-subpestana=fen] [data-ind=enfen] .fen-fila b { font-size: 1rem; }
+[data-subpestana=fen] .fen-v .fen-fila b.fen-frase { max-width: 11em; font-size: 0.88rem; line-height: 1.2; }
+[data-subpestana=fen] .metric-value.fen-frase { font-size: 1.15rem; line-height: 1.3; white-space: normal; }
 [data-subpestana=fen] .fen-v li:first-child > .fen-fila b.fen-falta { font-size: 0.8rem; }
 [data-subpestana=fen] .fen-v-como summary { cursor: pointer; color: var(--brand); font-weight: 600; font-size: 0.86rem; min-height: 24px; }
 [data-subpestana=fen] .fen-v-como div { font-size: 0.88rem; display: grid; gap: 0.4rem; }

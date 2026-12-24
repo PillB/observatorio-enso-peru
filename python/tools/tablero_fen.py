@@ -134,9 +134,12 @@ def _emergencia_lluvias() -> dict:
 
 def _embalses_bajos() -> dict:
     filas = tabla("embalses")
-    return {"valor": sum(float(f["porcentaje"]) < 50 for f in filas), "total": len(filas), "unidad": "embalses por debajo de la mitad",
+    bajos = Counter(f["capacidad"] for f in filas if float(f["porcentaje"]) < 50)
+    return {"valor": sum(bajos.values()), "total": len(filas),
+            "unidad": f"embalses por debajo de la mitad: {bajos['útil']} sobre su capacidad útil y {bajos['total']} sobre la total",
+            "salvedad": "Mezcla capacidad útil y total: el orden es orientativo.",
             "cortoDepartamento": "Su embalse más bajo, %", "metodo": "cálculo propio", "porDepartamento": decimales(filas, "porcentaje", min), "sentido": "baja", "tope": 100,
-            "cuenta": "% almacenado en el embalse más bajo de cada departamento, según dónde está y no a quién abastece; más color es menos agua"}
+            "cuenta": "% almacenado en el embalse más bajo de cada departamento, según dónde está y no a quién abastece; unos lo miden sobre la capacidad útil y otros sobre la total, que no se comparan entre sí"}
 
 
 def _emergencias_ana() -> dict:
@@ -162,11 +165,12 @@ def _desaparecidos() -> dict:
 
 
 def _enfen() -> dict:
-    return {"valor": 22, "texto": "Extraordinario", "unidad": "comunicado del 14 de diciembre", "corte": "2026-12-14",
+    # Es un pronóstico en palabras: no tiene cifra, y el número del comunicado no es una medida.
+    return {"valor": None, "texto": "superior a otros eventos extraordinarios", "unidad": "sería la intensidad de El Niño costero en el verano", "corte": "2026-12-14",
             "fuente": "ENFEN, comunicado oficial 22-2026", "consultado": "2026-12-24", "maxDias": 16,
             "url": "https://www.gob.pe/institucion/imarpe/noticias/1488068-comunicado-oficial-enfen-n-22-2026",
-            "cambio": "fuerte en abril y mayo; fin en julio o agosto",
-            "nota": "En el verano, El Niño costero superaría a otros eventos extraordinarios. Se esperan lluvias muy superiores a lo normal en la "
+            "cambio": "fuerte entre abril y mayo; fin entre julio y agosto",
+            "nota": "El comunicado dice que El Niño costero «alcanzaría una intensidad superior a otros eventos extraordinarios» en el próximo verano. Se esperan lluvias muy superiores a lo normal en la "
                     "costa y de normales a inferiores en la sierra sur. Próximo comunicado: 30 de diciembre."}
 
 
@@ -423,7 +427,7 @@ INDICADORES: tuple[tuple[str, str, str, Callable[[], dict], str], ...] = (
     ("cultivos-riesgo", "riesgo_cultivos", "Cultivos en riesgo", _cultivos, "Cultivos en riesgo muy alto"),
     ("produccion-primeros", "produccion_2025", "Dónde se produce cada alimento, 2025", _produccion, "Dónde se producen 12 cultivos"),
     ("urea", "urea", "Precio de la urea, setiembre", _urea, "Urea, S/ por tonelada"),
-    ("enfen", "cifras_sueltas:enfen", "Pronóstico del ENFEN para el verano", _enfen, "El Niño costero en el verano"),
+    ("enfen", "cifras_sueltas:enfen", "Pronóstico del ENFEN para el verano", _enfen, "Intensidad prevista en el verano"),
 )
 
 

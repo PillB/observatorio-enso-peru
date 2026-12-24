@@ -4,7 +4,7 @@
 // lista, las mismas filas pasan a decir lo de ese departamento. La elección se conserva al ir al detalle y volver.
 import { html, raw, $ } from '../../../lib/dom.js';
 import * as F from '../../../lib/format.js';
-import { edad, estadoHoy, ext, textoCifra } from './comun.js';
+import { edad, estadoHoy, ext, sinDato, textoCifra } from './comun.js';
 import { dibujo, leyenda, ordenados, textoValor, valoresDe } from './mapa.js';
 
 const COLUMNAS = [['lluvia', 'rios', 'quebradas', 'enfen'], ['agua', 'transporte', 'salud', 'impacto'], ['social', 'alimentos']];
@@ -26,7 +26,7 @@ const FALTA = new Set(['sin dato', 'sin registros', 'solo país', 'otro lugar'])
 
 /** Lo que dice una cifra sin capa cuando hay un departamento elegido: es del país o de un solo lugar (un embalse). */
 function sinCapa(i, dep) {
-  if (i.valor === null) return 'sin dato';
+  if (sinDato(i)) return 'sin dato';
   if (!i.lugar) return 'solo país';
   return i.lugar === dep ? textoCifra(i) : 'otro lugar';
 }
@@ -60,11 +60,17 @@ function rotulo(i, capa) {
   return { que: i.corto, extra: elegido.dep ? '' : i.cambio, de: i };
 }
 
+/** Una falta va en recuadro; una frase, en letra de texto para que quepa. */
+function claseCifra(i, cifra) {
+  if (FALTA.has(cifra)) return 'fen-falta';
+  return cifra === i.texto ? 'fen-frase' : '';
+}
+
 function fila(i, { inds, hoy }) {
   const cifra = cifraDe(i, inds, elegido.dep);
   const capa = capaDe(i, inds);
   const { que, extra, de } = rotulo(i, capa);
-  const dentro = html`<span class="fen-que">${que}${extra ? html` <small>${extra}</small>` : ''}</span><b class="${FALTA.has(cifra) ? 'fen-falta' : ''}">${cifra}</b>${fecha(de, hoy)}`;
+  const dentro = html`<span class="fen-que">${que}${extra ? html` <small>${extra}</small>` : ''}</span><b class="${claseCifra(i, cifra)}">${cifra}</b>${fecha(de, hoy)}`;
   if (!capa) return html`<li data-ind="${i.id}"><span class="fen-fila" title="${i.motivo || i.nota || i.unidad}">${dentro}</span></li>`;
   return html`<li data-ind="${i.id}"><button type="button" class="fen-fila" data-capa="${capa.id}" aria-pressed="${String(capa.id === elegido.capa)}">${dentro}</button></li>`;
 }
@@ -72,11 +78,19 @@ function fila(i, { inds, hoy }) {
 /** El nivel que dio la institución para el país, con su palabra. Solo lleva color si está en la escala común (rango). */
 const nivel = (i) => (i.nivelFuente && !elegido.dep ? html`<span class="tb-chip ${i.rango === null ? 'tb-conteo' : `tb-r${i.rango}`}">${i.nivelFuente}</span>` : '');
 
+/** Quién va primero y con cuánto. Si hay empate se nombran los dos; si son más, se dice cuántos son. */
+export function primeros(capa, nombre) {
+  const filas = ordenados(capa);
+  const v = filas[0][1];
+  const deps = filas.filter(([, otro]) => otro === v).map(([dep]) => nombre[dep]);
+  const quienes = deps.length > 2 ? `${deps.length} departamentos` : deps.sort((a, b) => a.localeCompare(b, 'es')).join(' y ');
+  return `${quienes}: ${textoValor(capa, v)}`;
+}
+
 function peor(i, x) {
   const capa = capaDe(i, x.inds);
   if (!capa || elegido.dep) return '';
-  const [dep, v] = ordenados(capa)[0];
-  return html`<span class="fen-peor">más en ${x.nombre[dep]}: ${textoValor(capa, v)}</span>`;
+  return html`<span class="fen-peor">más en ${primeros(capa, x.nombre)}</span>`;
 }
 
 function panel(dim, x) {
@@ -88,9 +102,9 @@ function panel(dim, x) {
 function lista(capa, x) {
   const filas = ordenados(capa);
   const li = ([c, v]) => html`<li${c === elegido.dep ? raw(' class="fen-este"') : ''}><span>${x.nombre[c]}</span><b>${textoValor(capa, v)}</b></li>`;
-  const primeros = filas.slice(0, PRIMEROS);
+  const visibles = filas.slice(0, PRIMEROS);
   const este = filas.slice(PRIMEROS).find(([c]) => c === elegido.dep);
-  return html`<ol>${primeros.map(li)}${este ? li(este) : ''}</ol>
+  return html`<ol>${visibles.map(li)}${este ? li(este) : ''}</ol>
     ${filas.length > PRIMEROS ? html`<p><a href="${x.ruta(x.dimDe[capa.id])}">Ver los ${filas.length}</a></p>` : ''}`;
 }
 
@@ -98,7 +112,7 @@ function lista(capa, x) {
 export function clave(i) {
   const color = i.sentido === 'baja' ? 'más baja la cifra' : 'más alta la cifra';
   const nulos = Object.values(valoresDe(i)).includes(null);
-  return `Más color: ${color}. ${nulos ? 'Rayado: sin dato. ' : ''}Gris: sin registros, no es cero.${i.puntos?.length ? ' Puntos: centro del distrito o provincia.' : ''}`;
+  return `Más color: ${color}. ${nulos ? 'Rayado: sin dato. ' : ''}Gris: sin registros, no es cero.${i.puntos?.length ? ' Puntos: centro del distrito o provincia.' : ''}${i.salvedad ? ` ${i.salvedad}` : ''}`;
 }
 
 function pintaMapa(root, x) {

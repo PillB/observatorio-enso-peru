@@ -88,3 +88,18 @@ it('un dato de otro año se fecha con su año', () => {
   assert.equal(V.diaCorto('2026-12-24T15:34:00Z', '2026-12-31'), '24 dic');
   assert.equal(V.diaCorto('2026-12-24', '2027-01-01'), '2026');
 });
+
+it('un empate nombra a los dos primeros, y si son más dice cuántos', () => {
+  const nombre = { '04': 'Arequipa', 14: 'Lambayeque', 20: 'Piura' };
+  const con = (porDepartamento) => V.primeros({ porDepartamento }, nombre);
+  assert.equal(con({ 14: 2, '04': 2, 20: 1 }), 'Arequipa y Lambayeque: 2');
+  assert.equal(con({ 14: 2, '04': 2, 20: 2 }), '3 departamentos: 2');
+  assert.equal(con({ 14: 3, '04': 2, 20: null }), 'Lambayeque: 3');
+});
+
+it('un pronóstico en palabras se muestra sin cifra, y al elegir un departamento es del país', () => {
+  const i = { id: 'enfen', valor: null, texto: 'superior a otros' };
+  assert.equal(C.textoCifra(i), 'superior a otros');
+  assert.equal(V.cifraDe(i, [i], '20'), 'solo país');
+  assert.equal(V.cifraDe({ id: 'x', valor: null }, [], '20'), 'sin dato');
+});

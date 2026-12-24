@@ -103,7 +103,9 @@ def test_los_rios_cuentan_las_estaciones_con_umbral_aunque_no_tengan_rango():
     ("inflacion", {"valor": 5.86}),                                       # INEI, noviembre
     ("cultivos-riesgo", {"valor": 8}),                                    # MIDAGRI
     ("lluvias-emergencia", {"valor": 1380}),                              # Midis, 22-12-2026: DS 149-2026-PCM
-    ("embalses-bajos", {"valor": 11, "total": 21}),
+    ("embalses-bajos", {"valor": 11, "total": 21,                         # contados a mano: Poechos, Viconga y Junín, total
+                        "unidad": "embalses por debajo de la mitad: 8 sobre su capacidad útil y 3 sobre la total"}),
+    ("enfen", {"valor": None, "estado": "vigente", "texto": "superior a otros eventos extraordinarios"}),  # comunicado 22-2026
     ("vias-restringidas", {"valor": 119}),                                # MTC: 126 menos las 7 interrumpidas
     ("quebradas-vias", {"valor": 14}),                                    # 10 huaicos y 4 quebradas
     ("agua-reducido", {"valor": 17, "corte": "2026-08-04"}),              # 14 con servicio reducido y 3 con racionamiento
@@ -174,7 +176,7 @@ def test_un_indicador_tiene_dato_o_dice_por_que_falta(ident):
     i = _indicadores()[ident]
     assert i["estado"] in {"vigente", "atrasado", "sin_dato"}
     assert i["estado"] == "vigente" or i["motivo"]
-    assert (i["valor"] is None) == (i["estado"] == "sin_dato")
+    assert (i["valor"] is None and not i.get("texto")) == (i["estado"] == "sin_dato")
 
 
 def test_un_dato_viejo_no_sale_vigente():
@@ -328,3 +330,20 @@ def test_lo_que_no_cuadra_usa_las_cifras_de_las_tablas(dimension, dice, tabla, c
 def test_cada_cifra_suelta_dice_quien_cuando_y_donde_leerla():
     for f in T.tabla("cifras_sueltas"):
         assert f["quien"] and f["url"].startswith("https://") and re.fullmatch(r"\d{4}-\d\d-\d\d", f["fecha"]) and int(f["max_dias"]) > 0, f
+
+
+def test_no_se_dice_que_un_operador_dejo_de_reportar_sin_un_enlace_que_lo_diga():
+    """Se quitó en el PR 225 porque no tenía fuente, y volvió. Si aparece una, va con su enlace y esta prueba cambia."""
+    guia = T.BASE.parents[2] / "docs" / "tablero" / "datos-fen-2026-12.md"
+    textos = [p.read_text(encoding="utf-8").lower() for p in [guia, T.BASE / "tablas.json", T.OUT, *T.copia()] if p.suffix in {".md", ".json"}]
+    assert len(textos) >= 4 and not [t for t in textos if "no reporta desde" in t or "marcó dudoso" in t]
+
+
+def test_el_orden_de_los_embalses_avisa_que_mezcla_capacidades():
+    i = _indicadores()["embalses-bajos"]
+    assert "no se comparan entre sí" in i["cuenta"] and "útil y total" in i["salvedad"]
+
+
+def test_el_boletin_de_peligros_sale_una_sola_vez():
+    vistas = [f["fuente"] for f in T.tabla("fuentes")]
+    assert vistas.count("Boletín de peligros (COEN-Indeci)") == 1

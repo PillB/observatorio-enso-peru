@@ -184,7 +184,7 @@
      "titulo": "Embalses por debajo de la mitad",
      "corto": "Embalses bajo la mitad",
      "valor": 11,
-     "unidad": "embalses por debajo de la mitad",
+     "unidad": "embalses por debajo de la mitad: 8 sobre su capacidad útil y 3 sobre la total",
      "rango": null,
      "metodo": "cálculo propio",
      "fuente": "ANA, SNIRH",
@@ -193,11 +193,12 @@
      "consultado": "2026-12-24",
      "maxDias": 3,
      "motivo": null,
-     "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí. Poechos: el dato de la ANA coincide con el del SENAMHI (12,22 %), pero al revisarlo se marcó dudoso, porque el operador no reporta desde octubre de 2024. Las fechas van del 15 al 24 de diciembre (columna fecha).",
+     "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí. Poechos: el dato de la ANA coincide con el del SENAMHI (12,22 %). Las fechas van del 15 al 24 de diciembre (columna fecha).",
      "tabla": "tablas/embalses.csv",
      "anterior": null,
      "estado": "vigente",
      "total": 21,
+     "salvedad": "Mezcla capacidad útil y total: el orden es orientativo.",
      "cortoDepartamento": "Su embalse más bajo, %",
      "porDepartamento": {
       "04": 22.0,
@@ -215,7 +216,7 @@
      },
      "sentido": "baja",
      "tope": 100,
-     "cuenta": "% almacenado en el embalse más bajo de cada departamento, según dónde está y no a quién abastece; más color es menos agua"
+     "cuenta": "% almacenado en el embalse más bajo de cada departamento, según dónde está y no a quién abastece; unos lo miden sobre la capacidad útil y otros sobre la total, que no se comparan entre sí"
     },
     {
      "id": "embalse-poechos",
@@ -231,7 +232,7 @@
      "consultado": "2026-12-24",
      "maxDias": 3,
      "motivo": null,
-     "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí. Poechos: el dato de la ANA coincide con el del SENAMHI (12,22 %), pero al revisarlo se marcó dudoso, porque el operador no reporta desde octubre de 2024. Las fechas van del 15 al 24 de diciembre (columna fecha).",
+     "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí. Poechos: el dato de la ANA coincide con el del SENAMHI (12,22 %). Las fechas van del 15 al 24 de diciembre (columna fecha).",
      "tabla": "tablas/embalses.csv",
      "anterior": null,
      "estado": "vigente",
@@ -2568,9 +2569,9 @@
     {
      "id": "enfen",
      "titulo": "Pronóstico del ENFEN para el verano",
-     "corto": "El Niño costero en el verano",
-     "valor": 22,
-     "unidad": "comunicado del 14 de diciembre",
+     "corto": "Intensidad prevista en el verano",
+     "valor": null,
+     "unidad": "sería la intensidad de El Niño costero en el verano",
      "rango": null,
      "metodo": "oficial",
      "fuente": "ENFEN, comunicado oficial 22-2026",
@@ -2579,12 +2580,12 @@
      "consultado": "2026-12-24",
      "maxDias": 16,
      "motivo": null,
-     "nota": "En el verano, El Niño costero superaría a otros eventos extraordinarios. Se esperan lluvias muy superiores a lo normal en la costa y de normales a inferiores en la sierra sur. Próximo comunicado: 30 de diciembre.",
+     "nota": "El comunicado dice que El Niño costero «alcanzaría una intensidad superior a otros eventos extraordinarios» en el próximo verano. Se esperan lluvias muy superiores a lo normal en la costa y de normales a inferiores en la sierra sur. Próximo comunicado: 30 de diciembre.",
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "estado": "vigente",
-     "texto": "Extraordinario",
-     "cambio": "fuerte en abril y mayo; fin en julio o agosto"
+     "texto": "superior a otros eventos extraordinarios",
+     "cambio": "fuerte entre abril y mayo; fin entre julio y agosto"
     }
    ]
   }

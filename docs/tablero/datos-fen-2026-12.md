@@ -73,7 +73,7 @@ Sin mapa, porque su fuente no los da por departamento: alza de los alimentos, pa
 | `caidas_previstas` | Caídas de producción previstas | 9 | varias, en cada fila | 2026-12-18 |
 | `produccion_2025` | Cinco primeros departamentos de 12 cultivos, 2025 | 60 | [MIDAGRI, El Agro en Cifras, cuadro C.18](https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026) | 2025-12-31 |
 | `cifras_sueltas` | Cifras sueltas de comunicados, informes y prensa | 12 | varias, en cada fila | 2026-12-24 |
-| `fuentes` | Fuentes evaluadas y si respondieron el 24 de diciembre | 53 | elaboración propia | 2026-12-24 |
+| `fuentes` | Fuentes evaluadas y si respondieron el 24 de diciembre | 52 | elaboración propia | 2026-12-24 |
 
 ## Cautelas
 
@@ -85,7 +85,8 @@ Sin mapa, porque su fuente no los da por departamento: alza de los alimentos, pa
 - **Salud.** Los conteos de 1 a 4 se dejan vacíos, con `suprimido` en `si`.
 - **Víctimas de las lluvias.** `impacto_lluvias` reúne tres emergencias (San Gabán, Ascensión y Piura) desde prensa que cita a
   Indeci y a los gobiernos regionales. No es el total del país. En San Gabán, Indeci daba 61 fallecidos y la Fiscalía, 64.
-- **Poechos.** Al revisarlo se marcó dudoso, porque el operador no reporta desde octubre de 2024; coincide con el SENAMHI.
+- **Embalses.** Unos informan el porcentaje sobre su capacidad útil y otros sobre la total: no se comparan entre sí. El conteo
+  de los que están bajo la mitad dice cuántos hay de cada clase. El dato de Poechos coincide con el del SENAMHI.
 - **Antecedentes de saqueos.** Es una base de prensa, no un censo.
 
 ## Qué falta

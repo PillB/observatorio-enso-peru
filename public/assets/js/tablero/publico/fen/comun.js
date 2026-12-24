@@ -20,7 +20,10 @@ export function estadoHoy(i, hoy) {
 
 export const numero = (v) => F.fmtNumber(v, Number.isInteger(v) ? 0 : String(v).split('.')[1].length);
 
-/** La cifra de un indicador en palabras. Algunas fuentes dan un nivel y no un número. */
-export const textoCifra = (i) => (i.valor === null ? 'sin dato' : i.texto || numero(i.valor));
+/** Si no hay nada que mostrar. Un pronóstico en palabras (``texto``) no tiene cifra, y aun así es un dato. */
+export const sinDato = (i) => i.valor === null && !i.texto;
+
+/** Lo que dice un indicador: su cifra o, si la fuente no da un número, sus palabras. */
+export const textoCifra = (i) => (sinDato(i) ? 'sin dato' : i.texto || numero(i.valor));
 
 export const ext = (url, text) => (/^https?:/.test(url || '') ? html`<a href="${safeUrl(url)}" rel="noopener" target="_blank">${text}</a>` : text);

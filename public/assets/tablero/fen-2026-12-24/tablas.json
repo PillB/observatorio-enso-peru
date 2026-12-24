@@ -60,7 +60,7 @@
    "consultado": "2026-12-24",
    "frecuencia": "diaria",
    "maxDias": 3,
-   "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí. Poechos: el dato de la ANA coincide con el del SENAMHI (12,22 %), pero al revisarlo se marcó dudoso, porque el operador no reporta desde octubre de 2024. Las fechas van del 15 al 24 de diciembre (columna fecha)."
+   "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí. Poechos: el dato de la ANA coincide con el del SENAMHI (12,22 %). Las fechas van del 15 al 24 de diciembre (columna fecha)."
   },
   {
    "id": "emergencias_ana",

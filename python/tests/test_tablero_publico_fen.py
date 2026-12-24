@@ -124,7 +124,7 @@ def test_fuentes_lista_cada_indicador_con_su_enlace_y_cada_fuente_con_su_proxima
     ids = [i["id"] for d in json.loads(T.OUT.read_text(encoding="utf-8"))["dimensiones"] for i in d["indicadores"]]
     page.locator(".fen-res [data-ind]").first.wait_for()
     assert page.locator(".fen-res [data-ind]").evaluate_all("l => l.map((f) => f.dataset.ind)") == ids
-    expect(page.locator("#fen-n")).to_contain_text("53 filas")
+    expect(page.locator("#fen-n")).to_contain_text("52 filas")
     page.locator("#fen-q").fill("CHIRPS")
     expect(page.locator("#fen-n")).to_have_text("Página 1 de 1, 1 fila")
     expect(page.locator("#fen-filas")).to_contain_text("2026-12-27")
