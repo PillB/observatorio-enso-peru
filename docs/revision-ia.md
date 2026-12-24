@@ -17,9 +17,9 @@ Flujo: [`revision-ia.yml`](../.github/workflows/revision-ia.yml). Código: [`scr
 - Si no pudo revisar, el comentario fijo lo dice con el motivo y la corrida queda en rojo. Nunca aparece como «sin
   hallazgos».
 
-Un PR en borrador espera a que se marque como listo. Un push nuevo cancela la revisión en curso y empieza otra, que
-lee los hilos anteriores para no repetirlos. Cambiar la rama base del PR no lanza otra: el comentario fijo dice contra
-cuál se revisó.
+Un PR en borrador espera a que se marque como listo. Un push nuevo no cancela la revisión en curso: espera a que
+publique y luego lanza otra, que lee los hilos anteriores para no repetirlos. De varios push seguidos se revisa solo el
+último. Cambiar la rama base del PR no lanza otra: el comentario fijo dice contra cuál se revisó.
 
 ## Uso
 
