@@ -7,19 +7,22 @@ oficial.**
 - `data/tablero/fen-2026-12-24/tablas/`: una tabla CSV por tema, con el `ubigeo` más fino que se puede afirmar (2, 4 o 6
   dígitos; léalo como texto).
 - `tablas.json`: de cada tabla, su fuente, enlace, corte, hora de consulta, frecuencia y cautelas (`nota`).
-- `externo-provisional.json`: las diez dimensiones externas del tablero con 12 indicadores calculados desde las tablas.
+- `externo-provisional.json`: las diez dimensiones externas del tablero con 13 indicadores calculados desde las tablas.
   Lo escribe `python -m tools.tablero_fen`; `--check` comprueba que está al día.
 
 ## Cómo leer los indicadores
 
 - `estado`: `vigente`, `atrasado` (pasó de `maxDias` al consultarlo) o `sin_dato`, con su motivo. `maxDias` sale de la
   frecuencia que declara cada fuente, no de una medición de sus retrasos.
-- `rango`: 0 a 3, la escala de `python/enso/severity.py`. Solo lo llevan los ríos, con los umbrales de la ANA. Las
+- `rango`: 0 a 3, la escala de `python/enso/severity.py`. Solo lo llevan los ríos que pasaron el
+  umbral naranja o rojo de la ANA, que no publica umbral amarillo: por debajo queda en `null`, no en 0. Las
   escalas de MIDAGRI y CENEPRED no tienen equivalencia acordada: su nivel queda en `nivelFuente` y `rango` en `null`.
 - `metodo`: `oficial`, `cálculo propio` o `titulares` (solo prensa).
 
-El formato es **provisional** (`tablero-externo/0-provisional`): el contrato `tablero-externo/1` no está en este
-repositorio. Cuando esté, hay que convertir el documento y validarlo contra él.
+El formato es **provisional** (`tablero-externo/0-provisional`). El contrato `tablero-externo/1` está en la rama
+`claude/project-thread-3dg271`; al llegar a `main`, hay que convertir el documento y validarlo contra él. En el
+contrato va un indicador por ámbito: `dengue-departamento`, por ejemplo, se separa. Por ser una foto, no se conecta a
+la pantalla.
 
 ## Tablas
 
@@ -55,8 +58,8 @@ repositorio. Cuando esté, hay que convertir el documento y validarlo contra él
 ## Cautelas
 
 - **Cortes de agua.** El registro de Sunass da la hora de retorno que anuncia la empresa; no confirma que el agua
-  volvió. Los cortes largos de Piura y Talara no figuran abiertos ahí: están en `situacion_agua`, con prensa y notas de
-  Sunass.
+  volvió. Los cortes largos de Piura y Talara no figuran abiertos ahí: `agua-cortes` deja en `null` los departamentos
+  con un corte que el registro no muestra, y `agua-cortes-reportados` los cuenta desde `situacion_agua`. No se suman.
 - **Lo que no se suma.** Hectáreas dañadas de distintos emisores, `afectados` de `situacion_agua` y las filas de Lima
   Metropolitana y Lima Provincias en emergencias por lluvias.
 - **Salud.** Los conteos de 1 a 4 se dejan vacíos, con `suprimido` en `si`.

@@ -4,8 +4,8 @@ Lee ``data/tablero/fen-2026-12-24/`` (``tablas.json`` describe cada CSV de ``tab
 escribe ``externo-provisional.json``: las diez dimensiones externas del tablero, cada cifra con su fuente, su corte y
 su estado. Es una foto: no consulta ninguna fuente. Ver ``docs/tablero/datos-fen-2026-12.md``.
 
-El formato es provisional (``tablero-externo/0-provisional``) porque el contrato ``tablero-externo/1`` no está en el
-repositorio. Cuando esté, solo cambia ``indicador`` y ``documento``.
+El formato es provisional (``tablero-externo/0-provisional``) porque el contrato ``tablero-externo/1`` aún no está
+en ``main``. Cuando esté, solo cambia ``indicador`` y ``documento``.
 
 Uso:
     python -m tools.tablero_fen            # escribe el documento
@@ -28,8 +28,7 @@ OUT = BASE / "externo-provisional.json"
 SCHEMA = "tablero-externo/0-provisional"
 #: Hora de Lima de la consulta del registro de Sunass: separa los cortes en curso de los que ya debían terminar.
 CONSULTA_SUNASS = "2026-12-24 10:34"
-DIMENSIONES = ("lluvia", "rios", "quebradas", "agua", "transporte", "salud", "impacto_humano", "social", "alimentos",
-               "enfen")
+DIMENSIONES = ("lluvia", "rios", "quebradas", "agua", "transporte", "salud", "impacto", "social", "alimentos", "enfen")
 Filas = list[dict[str, str]]
 
 
@@ -44,13 +43,21 @@ def estado(corte: str, consulta: str, max_dias: Optional[int]) -> str:
     return "vigente" if max_dias is None or dias <= max_dias else "atrasado"
 
 
+def mide_crecida(naranja: str, rojo: str) -> bool:
+    """Falso sin umbrales, o si son de estiaje (rojo por debajo de naranja)."""
+    return bool(naranja and rojo) and float(rojo) >= float(naranja)
+
+
 def rango_rio(valor: str, naranja: str, rojo: str) -> Optional[int]:
-    """0 a 3 en la escala común. ``None`` sin umbrales, o si son de estiaje (rojo por debajo de naranja)."""
-    if not (valor and naranja and rojo) or float(rojo) < float(naranja):
+    """2 (naranja) o 3 (rojo) en la escala común; ``None`` si no se sabe.
+
+    La ANA no publica umbral amarillo: por debajo del naranja no se puede afirmar 0, «sin peligro».
+    """
+    if not (valor and mide_crecida(naranja, rojo)):
         return None
     if float(valor) >= float(rojo):
         return 3
-    return 2 if float(valor) >= float(naranja) else 0
+    return 2 if float(valor) >= float(naranja) else None
 
 
 def en_curso(corte: dict[str, str], ahora: str = CONSULTA_SUNASS) -> bool:
@@ -75,27 +82,49 @@ def _lluvia() -> dict:
 
 
 def _rios() -> dict:
-    rangos = [(f, rango_rio(f["valor"], f["umbral_naranja"], f["umbral_rojo"])) for f in tabla("rios")]
-    con_umbral = [(f, r) for f, r in rangos if r is not None]
-    peor: dict[str, int] = {}
-    for f, r in con_umbral:
-        peor[f["ubigeo"]] = max(r, peor.get(f["ubigeo"], 0))
-    return {"valor": sum(r >= 2 for _, r in con_umbral), "total": len(con_umbral),
-            "unidad": "estaciones sobre su umbral naranja o rojo", "rango": max(r for _, r in con_umbral),
-            "rangoPorDepartamento": dict(sorted(peor.items()))}
+    filas = [f for f in tabla("rios") if mide_crecida(f["umbral_naranja"], f["umbral_rojo"])]
+    peor: dict[str, Optional[int]] = {}
+    sobre = []
+    for f in filas:
+        rango = rango_rio(f["valor"], f["umbral_naranja"], f["umbral_rojo"])
+        peor[f["ubigeo"]] = max(rango or 0, peor.get(f["ubigeo"]) or 0) or None
+        if rango:
+            sobre.append((rango, f["estado_ana"]))
+    rango, nivel = max(sobre, default=(None, "Normal"))
+    return {"valor": len(sobre), "total": len(filas), "unidad": "estaciones sobre su umbral naranja o rojo",
+            "rango": rango, "nivelFuente": nivel, "rangoPorDepartamento": dict(sorted(peor.items()))}
 
 
 def _poechos() -> dict:
     fila = next(f for f in tabla("embalses") if f["embalse"] == "Poechos")
-    return {"valor": float(fila["porcentaje"]), "unidad": "% de la capacidad total", "estado": "atrasado",
-            "motivo": fila["nota"]}
+    return {"valor": float(fila["porcentaje"]), "unidad": "% de la capacidad total", "corte": fila["fecha"]}
+
+
+def con_corte_reportado(situacion: Filas) -> Filas:
+    return [f for f in situacion if f["estado"] == "corte"]
+
+
+def resumen_cortes(registro: Filas, situacion: Filas) -> dict:
+    """Los cortes en curso del registro. Un departamento con un corte que solo reportan otras fuentes sale en ``None``:
+    el registro no lo muestra abierto, y sin él parecería que no tiene cortes."""
+    filas = [f for f in registro if en_curso(f)]
+    cuenta = por_departamento(filas)
+    faltan = {f["ubigeo"][:2]: None for f in con_corte_reportado(situacion) if f["ubigeo"][:2] not in cuenta}
+    conexiones = sum(int(f["conexiones"]) for f in filas if f["conexiones"] and f["cifra_dudosa"] == "no")
+    return {"valor": len(filas), "unidad": "cortes en curso según su horario anunciado", "metodo": "cálculo propio",
+            "conexiones": conexiones, "porDepartamento": dict(sorted({**cuenta, **faltan}.items())),
+            "motivoSinDato": "Hay un corte reportado que el registro no muestra abierto: ver agua-cortes-reportados."}
 
 
 def _cortes() -> dict:
-    filas = [f for f in tabla("cortes_sunass") if en_curso(f)]
-    conexiones = sum(int(f["conexiones"]) for f in filas if f["conexiones"] and f["cifra_dudosa"] == "no")
-    return {"valor": len(filas), "unidad": "cortes en curso según su horario anunciado", "metodo": "cálculo propio",
-            "conexiones": conexiones, "porDepartamento": por_departamento(filas)}
+    return resumen_cortes(tabla("cortes_sunass"), tabla("situacion_agua"))
+
+
+def _cortes_reportados() -> dict:
+    filas = con_corte_reportado(tabla("situacion_agua"))
+    return {"valor": len(filas), "unidad": "localidades con corte, según Sunass, empresas y prensa",
+            "metodo": "titulares", "corte": min(f["ultimo_dato"] for f in filas), "maxDias": 7,
+            "porDepartamento": por_departamento(filas)}
 
 
 def _deficit() -> dict:
@@ -123,12 +152,13 @@ def _dengue_departamento() -> dict:
 
 
 def _conflictos() -> dict:
-    suma: Counter[str] = Counter()
+    suma: dict[str, Optional[int]] = {}
     for f in tabla("regiones"):
-        if f["conflictos_activos_oct2026"]:
-            suma[f["ubigeo"][:2]] += int(f["conflictos_activos_oct2026"])
-    return {"valor": sum(suma.values()), "unidad": "conflictos activos en un solo departamento",
-            "porDepartamento": dict(sorted(suma.items()))}
+        activos, dep = f["conflictos_activos_oct2026"], f["ubigeo"][:2]
+        suma[dep] = (suma.get(dep) or 0) + int(activos) if activos else suma.get(dep)
+    return {"valor": sum(n or 0 for n in suma.values()), "unidad": "conflictos activos en un solo departamento",
+            "porDepartamento": dict(sorted(suma.items())),
+            "motivoSinDato": "El cuadro por departamento de la Defensoría no lo trae: no es cero."}
 
 
 def _protestas() -> dict:
@@ -154,6 +184,7 @@ INDICADORES: tuple[tuple[str, str, str, Callable[[], dict]], ...] = (
     ("rios-umbral", "rios", "Ríos sobre su umbral", _rios),
     ("embalse-poechos", "embalses", "Embalse Poechos", _poechos),
     ("agua-cortes", "cortes_sunass", "Cortes de agua en curso", _cortes),
+    ("agua-cortes-reportados", "situacion_agua", "Localidades con corte de agua reportado", _cortes_reportados),
     ("agua-deficit", "deficit_hidrico_distritos", "Emergencia por déficit hídrico", _deficit),
     ("vias-interrumpidas", "vias", "Vías nacionales interrumpidas", _vias),
     ("dengue-nacional", "dengue_nacional", "Dengue en el país", _dengue_nacional),

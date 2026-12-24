@@ -64,9 +64,9 @@ def test_cada_ubigeo_existe_y_es_del_departamento_que_dice_la_fila():
 
 
 @pytest.mark.parametrize(("valor", "naranja", "rojo", "rango"), [
-    ("999.9", "1000", "1300", 0), ("1000", "1000", "1300", 2), ("1299.9", "1000", "1300", 2),
+    ("999.9", "1000", "1300", None), ("1000", "1000", "1300", 2), ("1299.9", "1000", "1300", 2),
     ("1300", "1000", "1300", 3), ("1360.4", "1000", "1300", 3),
-    ("80", "", "", None),          # sin umbral: no es «normal»
+    ("80", "", "", None),          # sin umbral
     ("110", "106", "105", None),   # umbral de estiaje: pasarlo hacia arriba no es crecida
 ])
 def test_rango_de_un_rio_en_el_borde_de_su_umbral(valor, naranja, rojo, rango):
@@ -74,10 +74,65 @@ def test_rango_de_un_rio_en_el_borde_de_su_umbral(valor, naranja, rojo, rango):
 
 
 def test_el_rango_coincide_con_el_color_que_da_la_ana():
-    color = {"Rojo": 3, "Naranja": 2, "Normal": 0, "Sin umbral": None}
-    distintos = [f["departamento"] for f in T.tabla("rios")
-                 if T.rango_rio(f["valor"], f["umbral_naranja"], f["umbral_rojo"]) != color[f["estado_ana"]]]
-    assert distintos == ["Loreto"] * 4  # umbrales de estiaje: la tabla los trae como «Normal», aquí no tienen rango
+    # «Normal» no es 0: sin umbral amarillo, no se sabe si ya hay algún peligro (Requena, 128,59 con naranja 128,7).
+    color = {"Rojo": 3, "Naranja": 2, "Normal": None, "Sin umbral": None}
+    for f in T.tabla("rios"):
+        assert T.rango_rio(f["valor"], f["umbral_naranja"], f["umbral_rojo"]) == color[f["estado_ana"]], f
+
+
+def test_los_rios_cuentan_las_estaciones_con_umbral_aunque_no_tengan_rango():
+    rios = _indicadores()["rios-umbral"]
+    assert (rios["valor"], rios["total"], rios["rango"], rios["nivelFuente"]) == (2, 113, 3, "Rojo")
+    assert {d: r for d, r in rios["rangoPorDepartamento"].items() if r is not None} == {"20": 3, "25": 2}
+    assert rios["rangoPorDepartamento"]["16"] is None  # Loreto tiene umbrales y ninguna estación los pasa
+
+
+# Contado a mano en las tablas o publicado por la fuente; no sale de tools.tablero_fen.
+@pytest.mark.parametrize(("ident", "esperado"), [
+    ("lluvia-riesgo", {"valor": 292}),                                    # INDECI
+    ("embalse-poechos", {"valor": 12.2, "estado": "vigente"}),            # ANA, 24-12-2026
+    ("agua-cortes", {"valor": 15, "conexiones": 74686}),                  # Sunass, 24-12-2026 a las 10:34
+    ("agua-cortes-reportados", {"valor": 9, "estado": "vigente"}),
+    ("agua-deficit", {"valor": 904}),                                     # DS 158-2026-PCM
+    ("vias-interrumpidas", {"valor": 7}),                                 # MTC
+    ("dengue-nacional", {"valor": 196562, "fallecidos": 393, "fallecidosEnInvestigacion": 97}),  # CDC-MINSA
+    ("dengue-departamento", {"valor": 34621}),
+    ("conflictos", {"valor": 141}),                                       # Defensoría, reporte 272
+    ("protestas-agua", {"valor": 5}),
+    ("inflacion", {"valor": 5.86}),                                       # INEI, noviembre
+    ("cultivos-riesgo", {"valor": 8}),                                    # MIDAGRI
+])
+def test_cada_valor_es_el_publicado_o_el_contado_a_mano(ident, esperado):
+    indicador = _indicadores()[ident]
+    assert {k: indicador[k] for k in esperado} == esperado
+
+
+def test_un_departamento_con_un_corte_reportado_nunca_falta_ni_sale_en_cero():
+    ind = _indicadores()
+    registro, reportados = ind["agua-cortes"]["porDepartamento"], ind["agua-cortes-reportados"]["porDepartamento"]
+    assert reportados == {"04": 1, "15": 2, "20": 3, "24": 3}
+    assert all(d in registro and registro[d] != 0 for d in reportados)
+    assert registro["20"] is None and registro["04"] is None  # Piura y Arequipa: el registro no los muestra abiertos
+    assert "agua-cortes-reportados" in ind["agua-cortes"]["motivoSinDato"]
+
+
+def test_un_corte_con_cifra_dudosa_se_cuenta_pero_no_suma_conexiones():
+    corte = {"ubigeo": "200101", "inicio": "2026-12-24 08:00", "retorno_previsto": "2026-12-24 20:00"}
+    registro = [{**corte, "conexiones": "300", "cifra_dudosa": "no"},
+                {**corte, "conexiones": "999999", "cifra_dudosa": "si"}]
+    cortes = T.resumen_cortes(registro, [{"ubigeo": "2001", "estado": "corte"}])
+    assert (cortes["valor"], cortes["conexiones"], cortes["porDepartamento"]) == (2, 300, {"20": 2})
+
+
+def test_los_cortes_con_horario_imposible_estan_marcados():
+    dudosos = {f["codigo"] for f in T.tabla("cortes_sunass") if f["horario_dudoso"] == "si"}
+    assert dudosos == {"079463", "078987", "078907", "078489"}  # inicio y retorno a la misma hora
+
+
+def test_lambayeque_y_callao_no_salen_como_cero_conflictos():
+    conflictos = _indicadores()["conflictos"]
+    assert {d for d, n in conflictos["porDepartamento"].items() if n is None} == {"07", "14"}
+    assert "Lambayeque y Callao" in conflictos["nota"]
 
 
 @pytest.mark.parametrize(("corte", "max_dias", "esperado"), [
@@ -109,10 +164,10 @@ def test_un_indicador_tiene_dato_o_dice_por_que_falta(ident):
     assert (i["valor"] is None) == (i["estado"] == "sin_dato")
 
 
-def test_un_dato_viejo_o_dudoso_no_sale_vigente():
+def test_un_dato_viejo_no_sale_vigente():
     ind = _indicadores()
-    # Los conflictos son de octubre y el reporte de noviembre ya debía estar; el operador de Poechos no reporta.
-    assert {k for k, i in ind.items() if i["estado"] == "atrasado"} == {"conflictos", "embalse-poechos"}
+    # Los conflictos son de octubre y el reporte de noviembre ya debía estar.
+    assert {k for k, i in ind.items() if i["estado"] == "atrasado"} == {"conflictos"}
     assert ind["rios-umbral"]["rangoPorDepartamento"]["20"] == 3  # Chira en Puente Simón Rodríguez: 1360,4 de 1300
     assert "no confirma que el agua volvió" in ind["agua-cortes"]["nota"]
 

@@ -1,22 +1,22 @@
-ubigeo,embalse,ubicado_en,abastece,fecha,capacidad_hm3,almacenado_hm3,porcentaje,capacidad,nota
-21,Bamputañe,Puno,Arequipa,2026-12-24,40.0,0.8,2.0,útil,
-20,Poechos,Piura,Piura,2026-12-24,426.3,52.1,12.2,total,El operador no reporta desde octubre de 2024: lectura dudosa
-15,Viconga,Lima,Lima,2026-12-23,30.0,3.8,12.7,total,
-19,Lago Junín,Pasco,Junín,2026-12-23,314.7,51.5,16.4,total,
-05,Cuchoquesera,Ayacucho,Ayacucho,2026-12-24,80.0,14.4,18.0,útil,
-04,Los Españoles,Arequipa,Arequipa,2026-12-24,9.1,2.0,22.0,útil,
-09,Choclococha,Huancavelica,Ica,2026-12-24,131.1,31.0,23.6,útil,
-23,Paucarani,Tacna,Tacna,2026-12-22,10.5,2.7,25.7,útil,
-04,El Frayle,Arequipa,Arequipa,2026-12-24,127.2,46.7,36.7,útil,
-08,Pañe,Cusco,Arequipa,2026-12-24,99.6,36.9,37.0,útil,
-09,Ccaracocha,Huancavelica,Ica,2026-12-24,40.0,17.4,43.5,útil,
-08,Sibinacocha,Cusco,Cusco,2026-12-24,110.0,62.5,56.8,útil,
-18,Pasto Grande,Moquegua,Moquegua,2026-12-21,200.0,118.0,59.0,total,
-04,Aguada Blanca,Arequipa,Arequipa,2026-12-24,22.1,13.2,59.6,útil,
-20,San Lorenzo,Piura,Piura,2026-12-24,195.6,124.8,63.8,total,
-14,Tinajones,Lambayeque,Lambayeque,2026-12-24,331.6,215.1,64.9,total,
-04,Pillones,Arequipa,Arequipa,2026-12-24,78.5,53.0,67.5,útil,
-21,Lagunillas,Puno,Puno,2026-12-17,585.1,402.0,68.7,útil,
-06,Gallito Ciego,Cajamarca,La Libertad,2026-12-23,366.6,260.6,71.1,útil,
-23,Laguna Aricota,Tacna,Tacna,2026-12-24,280.0,202.9,72.5,útil,
-23,Jarumas,Tacna,Tacna,2026-12-15,12.5,10.4,83.2,útil,
+ubigeo,embalse,ubicado_en,abastece,fecha,capacidad_hm3,almacenado_hm3,porcentaje,capacidad
+21,Bamputañe,Puno,Arequipa,2026-12-24,40.0,0.8,2.0,útil
+20,Poechos,Piura,Piura,2026-12-24,426.3,52.1,12.2,total
+15,Viconga,Lima,Lima,2026-12-23,30.0,3.8,12.7,total
+19,Lago Junín,Pasco,Junín,2026-12-23,314.7,51.5,16.4,total
+05,Cuchoquesera,Ayacucho,Ayacucho,2026-12-24,80.0,14.4,18.0,útil
+04,Los Españoles,Arequipa,Arequipa,2026-12-24,9.1,2.0,22.0,útil
+09,Choclococha,Huancavelica,Ica,2026-12-24,131.1,31.0,23.6,útil
+23,Paucarani,Tacna,Tacna,2026-12-22,10.5,2.7,25.7,útil
+04,El Frayle,Arequipa,Arequipa,2026-12-24,127.2,46.7,36.7,útil
+08,Pañe,Cusco,Arequipa,2026-12-24,99.6,36.9,37.0,útil
+09,Ccaracocha,Huancavelica,Ica,2026-12-24,40.0,17.4,43.5,útil
+08,Sibinacocha,Cusco,Cusco,2026-12-24,110.0,62.5,56.8,útil
+18,Pasto Grande,Moquegua,Moquegua,2026-12-21,200.0,118.0,59.0,total
+04,Aguada Blanca,Arequipa,Arequipa,2026-12-24,22.1,13.2,59.6,útil
+20,San Lorenzo,Piura,Piura,2026-12-24,195.6,124.8,63.8,total
+14,Tinajones,Lambayeque,Lambayeque,2026-12-24,331.6,215.1,64.9,total
+04,Pillones,Arequipa,Arequipa,2026-12-24,78.5,53.0,67.5,útil
+21,Lagunillas,Puno,Puno,2026-12-17,585.1,402.0,68.7,útil
+06,Gallito Ciego,Cajamarca,La Libertad,2026-12-23,366.6,260.6,71.1,útil
+23,Laguna Aricota,Tacna,Tacna,2026-12-24,280.0,202.9,72.5,útil
+23,Jarumas,Tacna,Tacna,2026-12-15,12.5,10.4,83.2,útil
