@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
+import { borrarSaludVieja } from '../../../functions/_lib/tablero-ingesta.js';
 import { validarDocumento } from '../../../functions/_lib/tablero-documento.js';
 import { nivelDeRio, suprimir } from '../../../public/admin/tablero-campos.js';
 import { conSedes, deTipo, editable, ejemplo, entorno, entrar, filas, guardar, lote, pedir } from './tablero_ayuda.mjs';
@@ -330,5 +331,29 @@ describe('ayer: el mismo documento, 24 horas antes', () => {
     assert.equal((await ayer('lectura', { 'If-None-Match': etag })).status, 304);
     await guardar(env, await entrar(env, 'canales'), 'continuidad', reporte('abierta', '2027-01-03T11:00:00Z'));
     assert.equal((await ayer('lectura', { 'If-None-Match': etag })).status, 200);
+  });
+});
+
+describe('fallas que encontró la revisión del PR', () => {
+  it('una sede cerrada para siempre tampoco se le pide al área que la reportaba', async () => {
+    const g = await conSedes(env);
+    const c = await entrar(env, 'canales');
+    await guardar(env, c, 'continuidad', editable(deTipo('continuidad')[0], '2027-01-03T10:00:00Z'));
+    const lista = async () => (await (await pedir(env, 'registros?tipo=continuidad', { cookie: c })).json()).faltantes.map((f) => f.ambito);
+    assert.deepEqual(await lista(), ['DEMO-01', 'DEMO-02', 'DEMO-03']);
+    await guardar(env, g, 'sede', { ...editable(deTipo('sede')[0], AHORA), activa: false }, 1);
+    assert.deepEqual(await lista(), ['DEMO-02', 'DEMO-03']);
+  });
+
+  it('después de borrar la salud vieja, el departamento puede volver a reportar', async () => {
+    const salud = (corte) => editable(deTipo('salud_personal')[0], corte);
+    let p = await entrar(env, 'personas');
+    await guardar(env, p, 'salud_personal', salud('2027-01-04T10:00:00Z'));
+    await guardar(env, p, 'salud_personal', salud('2027-01-01T10:00:00Z'), 1); // corrige con una hora anterior
+    alas('2027-04-03T12:00:00Z'); // 92 días después de la segunda, 89 de la primera
+    await env.TABLERO_DB.batch(borrarSaludVieja(env.TABLERO_DB));
+    assert.deepEqual(filas(env, 'SELECT rev FROM registros_salud'), [], 'lo corregido se va con su corrección');
+    p = await entrar(env, 'personas');
+    assert.equal((await guardar(env, p, 'salud_personal', salud('2027-04-03T11:00:00Z'))).status, 201);
   });
 });

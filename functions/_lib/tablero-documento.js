@@ -42,7 +42,8 @@ function esperados(tipo, sedes) {
 }
 
 function faltantesDe(tipo, maxHoras, registros, sedes, ahora) {
-  const propios = registros.filter((r) => r.tipo === tipo);
+  const activas = new Set(sedes.filter((s) => s.activa).map((s) => s.sede));
+  const propios = registros.filter((r) => r.tipo === tipo && (!porSede(tipo) || activas.has(r.sede)));
   // «20:brigada:dia» cubre al departamento 20: lo que se espera es que alguien haya reportado ahí.
   const cubiertos = new Set(propios.map((r) => ambitoDe(r).split(':')[0]));
   const nunca = esperados(tipo, sedes).filter((a) => !cubiertos.has(a)).map((a) => ({ tipo, ambito: a, ultimoCorte: null, maxHoras }));

@@ -62,10 +62,14 @@ const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND ge
 export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)
   .bind(demo, tipo, horaZ(Date.now() - DIAS_COMPLETOS * 24 * 3600e3), CORTE_LIMA);
 
-/** La salud del personal se borra a los 90 días de la hora del dato (`corte`), no de cuándo se cargó. */
+/**
+ * La salud del personal se borra a los 90 días de la hora del dato (`corte`), no de cuándo se cargó. Si lo vigente venció,
+ * se va el registro entero: una revisión anterior que quedara ocuparía el número 1 y el departamento no podría reportar.
+ */
 export function borrarSaludVieja(db) {
   const limite = horaZ(Date.now() - SALUD_DIAS * 24 * 3600e3);
-  return [db.prepare('DELETE FROM registros_salud WHERE corte < ?').bind(limite),
+  return [db.prepare(`DELETE FROM registros_salud WHERE corte < ?1 OR EXISTS (SELECT 1 FROM vigentes v
+    WHERE v.demo = registros_salud.demo AND v.tipo = 'salud_personal' AND v.id = registros_salud.id AND v.corte < ?1)`).bind(limite),
     db.prepare("DELETE FROM vigentes WHERE tipo = 'salud_personal' AND corte < ?").bind(limite)];
 }
 
