@@ -9,7 +9,11 @@ from __future__ import annotations
 
 import re
 
+import pytest
 from conftest import ROOT
+
+# Documentos de trabajo: corren en cada PR (ci.yml) y no frenan la publicación (observatory.yml).
+pytestmark = pytest.mark.proceso
 
 REPO = ROOT.parent
 AGENT = (REPO / "AGENT.md").read_text(encoding="utf-8")

@@ -3,16 +3,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { combineRuns, parseVerdict } from '../../../scripts/review/verdict.mjs';
 
 const TOOL = fileURLToPath(new URL('../../../scripts/review/verdict.mjs', import.meta.url));
 const REAL = new URL('../fixtures/review/', import.meta.url);
 
-const CARD_OK = { role: 'SEC', gate: 'G3b', artifact: '8175908', 'prompt-version': '1.2' };
+const CARD_OK = { role: 'SEC', gate: 'G3b', artifact: '8175908', 'prompt-version': '1.2', level: 'D' };
 const block = (verdict, extra = '', findings = [], card = CARD_OK) => [
   'notes the reviewer wrote first', 'REVIEW-RESULT v1', `role: ${card.role}`, `gate: ${card.gate}`,
   `artifact: ${card.artifact}`, `prompt-version: ${card['prompt-version']}`, `verdict: ${verdict}`, extra,
@@ -43,6 +43,11 @@ const MALFORMED = [
   [block('APPROVE', '', ['- [in-scope] high | no evidence']), /bad finding line/],
   [block('APPROVE', '', [F.replace('high', 'blocker')]), /bad finding line/],
   [block('APPROVE', '', [F.replace('in-scope', 'maybe')]), /bad finding line/],
+  [block('APPROVE', '', [F.replace('package.json:12 adds ^', ' ')]), /bad finding line/],
+  // Un hallazgo con otra viñeta, o partido en dos líneas, no se pierde en silencio.
+  [block('APPROVE', '* [in-scope] critical | a | b | c'), /unknown line/],
+  [block('APPROVE', '  - [in-scope] critical | a | b | c'), /unknown line/],
+  [block('APPROVE', 'severity: critical'), /unknown line/],
   ...KEYS.map((k) => [block('APPROVE').replace(new RegExp(`^${k}: .*\\n`, 'm'), ''), new RegExp(`missing ${k}`)]),
 ];
 
@@ -62,17 +67,23 @@ test('combining runs never turns a broken, missing or off-card run into approval
     assert.equal(outcome([block('APPROVE', '', [], { ...CARD_OK, [key]: value })]), 'NOT REVIEWED', key);
   }
   assert.throws(() => combineRuns(ok3), /card needs/);
+  for (const level of [undefined, '', 'd', 'X', 'D+V']) assert.throws(() => combineRuns(ok3, { ...CARD_OK, level }), /level needs/);
 });
 
 test('one vetoing run is sent to verification, not outvoted or hidden by a broken run', () => {
   assert.equal(outcome([block('APPROVE'), VETO, block('APPROVE')]), 'VERIFY VETO');
   assert.equal(outcome([VETO, '']), 'VERIFY VETO');
+  const other = block('APPROVE', '', [], { ...CARD_OK, artifact: 'abcdef1' });
+  assert.deepEqual(combineRuns([VETO, other], CARD_OK), { outcome: 'VERIFY VETO', reasons: ['the run does not match the run card'] });
+  // Un veto de otro commit no cuenta aquí.
+  assert.equal(outcome([block('VETO', 'scope: x', [F], { ...CARD_OK, artifact: 'abcdef1' })]), 'NOT REVIEWED');
 });
 
 test('disagreeing runs resolve to the most severe verdict', () => {
-  assert.equal(outcome([block('APPROVE'), block('ADVICE ONLY')]), 'ADVICE ONLY');
-  assert.equal(outcome([block('ADVICE ONLY'), block('APPROVE WITH CHANGES'), block('APPROVE')]), 'APPROVE WITH CHANGES');
-  assert.equal(outcome([block('ADVICE ONLY'), block('ADVICE ONLY')]), 'ADVICE ONLY');
+  const C = { ...CARD_OK, level: 'C' };
+  assert.equal(outcome([block('APPROVE'), block('ADVICE ONLY')], C), 'ADVICE ONLY');
+  assert.equal(outcome([block('ADVICE ONLY'), block('APPROVE WITH CHANGES'), block('APPROVE')], C), 'APPROVE WITH CHANGES');
+  assert.equal(outcome([block('ADVICE ONLY'), block('ADVICE ONLY')], C), 'ADVICE ONLY');
   assert.equal(outcome([block('APPROVE'), block('APPROVE WITH CHANGES')]), 'APPROVE WITH CHANGES');
   assert.equal(outcome([block('APPROVE', '', [F])]), 'APPROVE WITH CHANGES');
   assert.equal(outcome([block('APPROVE', '', [F.replace('in-scope', 'out-of-scope')])]), 'APPROVE');
@@ -83,6 +94,9 @@ test('advice does not close a gate for a role that decides, vetoes or approves t
   for (const level of ['D', 'V', 'A']) assert.equal(outcome(advice, { ...CARD_OK, level }), 'NOT REVIEWED', level);
   assert.equal(outcome(advice, { ...CARD_OK, level: 'C' }), 'ADVICE ONLY');
   assert.equal(outcome([block('APPROVE')], { ...CARD_OK, level: 'V' }), 'APPROVE');
+  // Quien se quedó sin tiempo con hallazgos en la mano tampoco revisó, ni si otra corrida sí terminó.
+  assert.equal(outcome([block('ADVICE ONLY', '', [F])]), 'NOT REVIEWED');
+  assert.equal(outcome([block('ADVICE ONLY'), block('APPROVE WITH CHANGES'), block('APPROVE')]), 'NOT REVIEWED');
 });
 
 test('a veto counts only from a role that decides or vetoes there', () => {
@@ -90,12 +104,24 @@ test('a veto counts only from a role that decides or vetoes there', () => {
   for (const level of ['A', 'S', 'C']) assert.equal(outcome([VETO], { ...CARD_OK, level }), 'NOT REVIEWED', level);
 });
 
-function cli(texts, args = ['--role', 'SEC', '--gate', 'G3b', '--artifact', '8175908', '--prompt-version', '1.2']) {
+test('with several gates a veto says at which one, and it counts only where the role decides or vetoes', () => {
+  const card = { ...CARD_OK, gate: 'G1+G1b+G6', level: 'A+V+D' };
+  const veto = (scope) => outcome([block('VETO', `scope: ${scope}`, [F], card)], card);
+  for (const scope of ['G6: the bar', 'G1b: clause 2', 'G1+G6: both']) assert.equal(veto(scope), 'VERIFY VETO', scope);
+  for (const scope of ['G1: the bar', 'the bar of G6', 'G3b: not on the card']) assert.equal(veto(scope), 'NOT REVIEWED', scope);
+  assert.equal(outcome([block('ADVICE ONLY', '', [], card)], { ...card, level: 'C+S+A' }), 'NOT REVIEWED');
+  assert.equal(outcome([block('ADVICE ONLY', '', [], card)], { ...card, level: 'C+S+C' }), 'ADVICE ONLY');
+});
+
+const ARGS = ['--role', 'SEC', '--gate', 'G3b', '--level', 'D', '--artifact', '8175908', '--prompt-version', '1.2'];
+
+function cli(texts, { args = ARGS, link = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'verdict-'));
   try {
     const files = texts.map((t, i) => join(dir, `run${i}.txt`));
     files.forEach((p, i) => writeFileSync(p, texts[i]));
-    return spawnSync(process.execPath, [TOOL, ...args, ...files], { encoding: 'utf8' });
+    if (link) symlinkSync(dirname(TOOL), join(dir, 'review'));
+    return spawnSync(process.execPath, [link ? join(dir, 'review', 'verdict.mjs') : TOOL, ...args, ...files], { encoding: 'utf8' });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -103,14 +129,35 @@ function cli(texts, args = ['--role', 'SEC', '--gate', 'G3b', '--artifact', '817
 
 test('the command exits 0, 1 or 2 so a script cannot read "not reviewed" as approval', () => {
   assert.equal(cli([block('APPROVE')]).status, 0);
+  assert.equal(cli([block('APPROVE WITH CHANGES')]).status, 1);
   const veto = cli([VETO, block('APPROVE')]);
   assert.equal(veto.status, 1);
   assert.deepEqual(JSON.parse(veto.stdout).findings, [F]);
-  assert.equal(cli(['the reviewer crashed']).status, 2);
-  assert.equal(cli([]).status, 2);
-  const noCard = cli([block('APPROVE')], ['--role', 'SEC']);
-  assert.equal(noCard.status, 2);
-  assert.match(noCard.stderr, /card needs/);
+  const G = F.replace('bug bar 3', 'bug bar 4');
+  assert.deepEqual(JSON.parse(cli([block('APPROVE', '', [F]), block('APPROVE', '', [F, G])]).stdout).findings, [F, G]);
+  for (const runs of [['the reviewer crashed'], [], [block('ADVICE ONLY')]]) assert.equal(cli(runs).status, 2);
+});
+
+test('the command refuses options it does not know instead of losing a run or the level', () => {
+  const swap = (from, to) => ARGS.flatMap((x) => (x === from ? to : [x]));
+  const cases = [
+    [['--role', 'SEC'], /card needs/],
+    [ARGS.filter((x) => x !== '--level' && x !== 'D'), /level needs/],
+    [swap('D', ['d']), /level needs/],
+    [swap('--level', ['--lvl']), /unknown option "--lvl"/],
+    [[...ARGS, '--level=D'], /unknown option "--level=D"/],
+    [[...ARGS, '--level', 'C'], /repeated option "--level"/],
+  ];
+  for (const [args, message] of cases) {
+    const run = cli([VETO, block('APPROVE')], { args });
+    assert.equal(run.status, 2, args.join(' '));
+    assert.match(run.stderr, message);
+  }
+});
+
+test('the command also runs through a symlinked folder', () => {
+  assert.equal(cli(['the reviewer crashed'], { link: true }).status, 2);
+  assert.equal(cli([block('APPROVE')], { link: true }).status, 0);
 });
 
 test('recorded outputs of real reviewer sessions parse and match their card', () => {

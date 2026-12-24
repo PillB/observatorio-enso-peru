@@ -12,7 +12,7 @@ Encargo del propietario: roles de revisión, puertas y pruebas que los sostengan
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | Se leyeron las 28 fallas de `AGENT.md` sección 6, las corridas de publicación, los PR y los issues. Tres familias se repiten: una fuente que cambia, un aviso sin nivel o con otro, y un entorno que aprueba lo que otro publica | Sin prueba nueva: ninguna falla pasada venía de los documentos que se tocan |
-| R1 | Meta: que cada cambio tenga quien lo decida, y que una revisión rota no cuente como aprobada. Puertas de este cambio: G1, G6 y G7. Roles: ARC, QRE y SEC (`scripts/`) | `test_review_roles.py` y `review-verdict.test.mjs`, escritas antes que el documento final y fallando |
+| R1 | Meta: que cada cambio tenga quien lo decida, y que una revisión rota no cuente como aprobada. Puertas de este cambio: G0, G1, G3b (`scripts/`), G6 y G7. Roles: ARC, QRE y SEC | `test_review_roles.py` y `review-verdict.test.mjs`, escritas antes que el documento final y fallando |
 | R2 | Se abrieron las fuentes del encargo. Diez no dicen lo que el encargo les atribuye | `test_the_ceiling_is_the_one_nist_recommends` |
 | R3 | Dos comparaciones: ocho roles o tres, y quién decide. Detalle abajo | Ensayo con defectos plantados, abajo |
 | R4 | Cinco rondas de crítica (50 hallazgos) y siete decisiones con cinco objeciones cada una, en `REVIEW_ROLES.md` secciones 9 y 10 | `test_every_decision_red_team_in_docs_process_is_complete` |
@@ -68,7 +68,8 @@ juego de calibración será otro y no se describirá en el repositorio. Las sali
 
 **Sesiones por cambio.** Se pasó la tabla de la sección 5 por los 15 últimos cambios fusionados: el primer borrador
 habría pedido 421 corridas (mediana 30); una sesión por rol, 105 (mediana 8, máximo 12); la versión actual, con pares, 86
-(mediana 5, máximo 9); y la de tres especialistas, 62 (mediana 4, máximo 6). No cuenta las relecturas tras un veto.
+(mediana 5, máximo 9); y la de tres especialistas, 62 (mediana 4, máximo 6). No cuenta las relecturas tras un veto ni las
+tres corridas de G1 cuando cambia un flujo de datos.
 
 **Mutaciones.** Cada una se hizo sobre el archivo real, se corrió la prueba y se restauró desde una copia; el SHA-256 del
 documento quedó igual después de cada una.
@@ -80,7 +81,8 @@ documento quedó igual después de cada una.
 | ADV sin «Escalation» | Falla `test_doc_matrix_and_roles` |
 | ADV con el alcance de veto en «none» | Falla `test_doc_matrix_and_roles` |
 | Un punto menos en D3 del equipo rojo | Falla `test_every_decision_red_team_in_docs_process_is_complete` |
-| El analizador, de diez formas: acepta dos bloques, texto después del bloque, un veto sin alcance o de quien no veta, una ficha distinta, una corrida rota o ninguna; deja que una opinión cierre la puerta; no baja una aprobación con hallazgos; sale con 0 sin revisión | Las diez fallan |
+| Un alcance de veto sin cláusulas pasa | Falla `test_doc_matrix_and_roles` y su ejemplo |
+| El analizador, de veinte formas: acepta dos bloques, texto después del bloque, una línea que no es campo ni hallazgo, una celda vacía, un veto sin alcance, sin puerta o de quien no veta, una ficha distinta, una corrida rota o ninguna, una opción desconocida o repetida, o una ficha sin nivel; deja que una opinión cierre la puerta; no baja una aprobación con hallazgos; lee solo la primera corrida; sale con 0 sin revisión o desde una carpeta enlazada | Las veinte fallan |
 | El techo de complejidad en 11 | Fallan 5 pruebas |
 
 **Revisión de este cambio.** Pendiente: se registra al terminar las sesiones de ARC, QRE y SEC.

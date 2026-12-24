@@ -4,19 +4,21 @@
 // está repetido o mal formado es «no revisado», nunca una aprobación. Los motivos van en inglés porque se le
 // devuelven al revisor, cuyo texto de instrucciones está en inglés.
 //
-// Uso: node scripts/review/verdict.mjs --role SEC --gate G3b --artifact <sha> --prompt-version 1.0 --level V corrida1.txt …
-// Escribe {"outcome", "reasons", "findings"} en JSON y sale con 0 (nada que cambie la puerta), 1 (cambios pedidos o un
+// Uso: node scripts/review/verdict.mjs --role SEC --gate G1+G3b --level V+D --artifact <sha> --prompt-version 1.3 corrida1.txt …
+// --level dice qué tiene el rol en cada puerta de --gate, en el mismo orden; una sola letra vale para todas. Escribe {"outcome", "reasons", "findings"} en JSON y sale con 0 (nada que cambie la puerta), 1 (cambios pedidos o un
 // veto por verificar) o 2 (no revisado, o mal uso).
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const VERDICTS = new Set(['APPROVE', 'APPROVE WITH CHANGES', 'VETO', 'ADVICE ONLY']);
 const REQUIRED = ['role', 'gate', 'artifact', 'prompt-version', 'verdict', 'findings'];
+const KNOWN = new Set([...REQUIRED, 'scope']);
 const CARD = ['role', 'gate', 'artifact', 'prompt-version'];
 // De menor a mayor severidad: si las corridas no coinciden, queda la más severa.
 const SEVERITY = ['APPROVE', 'ADVICE ONLY', 'APPROVE WITH CHANGES', 'VETO'];
-const FINDING = /^- \[(in-scope|out-of-scope)\] (critical|high|medium|low) \| [^|]+ \| [^|]+ \| [^|]+$/;
+// Las tres celdas (criterio, evidencia, arreglo) traen algo escrito.
+const FINDING = /^- \[(in-scope|out-of-scope)\] (critical|high|medium|low)(?: \| (?=[^|]*[^|\s])[^|]+){3}$/;
 const BINDING = ['D', 'V', 'A'];
 const MAY_VETO = ['D', 'V'];
 
@@ -30,6 +32,9 @@ function fields(body) {
 }
 
 const inScope = (line) => line.startsWith('- [in-scope]');
+
+/** La primera línea del bloque que no es un campo conocido ni un hallazgo: un hallazgo con otra viñeta no se pierde. */
+const strayLine = (body) => body.split('\n').find((l) => l.trim() && !l.startsWith('- ') && !KNOWN.has(/^([a-z-]+): /.exec(l)?.[1]));
 
 function findingProblems(f, findings) {
   if (f.findings !== String(findings.length)) return `findings says ${f.findings}, lists ${findings.length}`;
@@ -57,59 +62,84 @@ export function parseVerdict(text) {
   const body = blocks[0][1];
   const f = fields(body);
   const findings = body.split('\n').filter((l) => l.startsWith('- '));
-  const reason = problems(f, findings);
+  const stray = strayLine(body);
+  const reason = stray ? `unknown line "${stray}"` : problems(f, findings);
   return reason ? { ok: false, reason } : { ok: true, ...f, findings };
 }
 
+/** Lo que el rol tiene en cada puerta de la ficha: {G1: 'V', G3b: 'D'}. Sin nivel no se puede juzgar un resultado. */
+function levels(card) {
+  const gates = card.gate.split('+');
+  const each = String(card.level ?? '').split('+');
+  if (![1, gates.length].includes(each.length) || each.some((l) => !/^[DVASC]$/.test(l))) {
+    throw new Error(`level needs one of D, V, A, S or C, or one per gate of ${card.gate}`);
+  }
+  return Object.fromEntries(gates.map((g, i) => [g, each[i] ?? each[0]]));
+}
+
+const notReviewed = (...reasons) => ({ outcome: 'NOT REVIEWED', reasons });
+
 /** Todas las corridas son válidas y ninguna veta: queda el veredicto más severo, y un hallazgo dentro del alcance es
  *  por lo menos APPROVE WITH CHANGES. */
-function mostSevere(valid, card) {
+function mostSevere(valid, held) {
+  // Quien decide, veta o aprueba en alguna puerta tiene que pronunciarse. Solo opinar, aun con hallazgos, es una
+  // revisión a medias.
+  if (Object.values(held).some((l) => BINDING.includes(l)) && valid.some((r) => r.verdict === 'ADVICE ONLY')) {
+    return notReviewed(`ADVICE ONLY from a role that holds ${Object.values(held).join('+')}`);
+  }
   const floor = valid.some((r) => r.findings.some(inScope)) ? SEVERITY.indexOf('APPROVE WITH CHANGES') : 0;
   const outcome = SEVERITY[Math.max(...valid.map((r) => SEVERITY.indexOf(r.verdict)), floor)];
-  // Quien decide, veta o aprueba en la puerta tiene que pronunciarse: solo opinar no la cierra.
-  if (outcome === 'ADVICE ONLY' && BINDING.includes(card.level)) {
-    return { outcome: 'NOT REVIEWED', reasons: [`ADVICE ONLY from a role that holds ${card.level} at this gate`] };
-  }
   const agree = new Set(valid.map((r) => r.verdict)).size === 1;
   return { outcome, reasons: agree ? [] : ['runs disagree: the most severe verdict stands'] };
 }
 
-/** Un veto pasa a verificación, salvo que venga de un rol que en esa puerta no decide ni veta: ahí no cuenta. */
-function vetoOutcome(card, reasons) {
-  if (!card.level || MAY_VETO.includes(card.level)) return { outcome: 'VERIFY VETO', reasons };
-  return { outcome: 'NOT REVIEWED', reasons: [`VETO from a role that holds ${card.level} at this gate`] };
+/** Las puertas que nombra el alcance de un veto («G6: …», «G1+G6: …»). Si la ficha tiene una sola, es esa. */
+function vetoGates(run, held) {
+  const named = /^(G\d+[ab]?(?:\+G\d+[ab]?)*):/.exec(run.scope)?.[1].split('+');
+  return named ?? (Object.keys(held).length === 1 ? Object.keys(held) : []);
 }
 
-/** k corridas empezadas con la misma ficha (card). Un veto válido pasa a verificación aunque otra corrida se haya
- *  roto: votar por mayoría perdería defectos reales. `card.level` (D, V, A, S o C) es opcional. */
+/** Un veto pasa a verificación si nombra una puerta donde el rol decide o veta. Si no, no cuenta. */
+function vetoOutcome(vetoes, held, reasons) {
+  const counts = (run) => vetoGates(run, held).some((g) => MAY_VETO.includes(held[g]));
+  if (vetoes.some(counts)) return { outcome: 'VERIFY VETO', reasons };
+  return notReviewed('VETO needs a scope that starts with a gate where the role holds D or V, such as "G6: …"');
+}
+
+/** k corridas empezadas con la misma ficha (card), que incluye `level`. Una corrida de otra ficha es una corrida rota.
+ *  Un veto válido pasa a verificación aunque otra corrida se haya roto: votar por mayoría perdería defectos reales. */
 export function combineRuns(texts, card) {
   if (!card || CARD.some((k) => !card[k])) throw new Error(`card needs ${CARD.join(', ')}`);
-  const runs = texts.map(parseVerdict);
+  const held = levels(card);
+  const runs = texts.map(parseVerdict)
+    .map((r) => (r.ok && CARD.some((k) => r[k] !== card[k]) ? { ok: false, reason: 'the run does not match the run card' } : r));
   const valid = runs.filter((r) => r.ok);
   const reasons = runs.filter((r) => !r.ok).map((r) => r.reason);
-  if (runs.length === 0) return { outcome: 'NOT REVIEWED', reasons: ['no runs'] };
-  if (valid.some((r) => CARD.some((k) => r[k] !== card[k]))) {
-    return { outcome: 'NOT REVIEWED', reasons: ['a run does not match the run card'] };
-  }
-  if (valid.some((r) => r.verdict === 'VETO')) return vetoOutcome(card, reasons);
-  return reasons.length ? { outcome: 'NOT REVIEWED', reasons } : mostSevere(valid, card);
+  if (runs.length === 0) return notReviewed('no runs');
+  const vetoes = valid.filter((r) => r.verdict === 'VETO');
+  if (vetoes.length) return vetoOutcome(vetoes, held, reasons);
+  return reasons.length ? notReviewed(...reasons) : mostSevere(valid, held);
 }
 
 const EXIT = { APPROVE: 0, 'ADVICE ONLY': 0, 'APPROVE WITH CHANGES': 1, 'VERIFY VETO': 1, 'NOT REVIEWED': 2 };
 
+/** Solo las opciones de la ficha: una mal escrita se dice, porque callada se llevaría una corrida o el nivel. */
 function parseArgs(argv) {
   const card = {};
   const files = [];
   for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i].startsWith('--')) card[argv[i].slice(2)] = argv[(i += 1)];
+    const option = argv[i].startsWith('-') && argv[i].slice(2);
+    if (option && ![...CARD, 'level'].includes(option)) throw new Error(`unknown option "${argv[i]}"`);
+    if (option && option in card) throw new Error(`repeated option "${argv[i]}"`);
+    if (option) card[option] = argv[(i += 1)];
     else files.push(argv[i]);
   }
   return { card, files };
 }
 
 function main(argv) {
-  const { card, files } = parseArgs(argv);
   try {
+    const { card, files } = parseArgs(argv);
     const texts = files.map((p) => readFileSync(p, 'utf8'));
     const result = combineRuns(texts, card);
     // Los hallazgos de todas las corridas, sin votar: uno solo con evidencia es un defecto real.
@@ -117,9 +147,10 @@ function main(argv) {
     console.log(JSON.stringify({ ...result, findings }, null, 2));
     return EXIT[result.outcome];
   } catch (e) {
-    console.error(`verdict: ${e.message}\nuse: verdict.mjs --role R --gate G --artifact SHA --prompt-version V [--level D|V|A|S|C] run.txt …`);
+    console.error(`verdict: ${e.message}\nuse: verdict.mjs --role R --gate G --level D|V|A|S|C --artifact SHA --prompt-version V run.txt …`);
     return 2;
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main(process.argv.slice(2));
+// Con la ruta real: por una carpeta enlazada (/tmp en macOS) no correría nada y saldría con 0.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) process.exitCode = main(process.argv.slice(2));

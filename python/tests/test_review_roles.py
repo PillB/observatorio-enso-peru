@@ -8,9 +8,13 @@ También se revisan los equipos rojos de decisiones (``docs/process/``) y que ca
 from __future__ import annotations
 
 import re
+from functools import cache
 
 import pytest
 from conftest import ROOT
+
+# Documentos de trabajo: corren en cada PR (ci.yml) y no frenan la publicación (observatory.yml).
+pytestmark = pytest.mark.proceso
 
 REPO = ROOT.parent
 DOC = (REPO / "docs/process/REVIEW_ROLES.md").read_text(encoding="utf-8")
@@ -26,7 +30,7 @@ ROLE_GATES = {"ADV": "G2", "UXA": "G4", "DSV": "G5"}  # la puerta que existe si 
 # ------------------------------------------------------------------------------------------------ lectura del documento
 
 def section(md: str, heading: str) -> str:
-    m = re.search(rf"^## \d+\. {heading}", md, re.M)
+    m = re.search(rf"^## (?:\d+\. )?{heading}", md, re.M)
     if not m:
         return ""
     rest = md[m.start() + 1:]
@@ -94,6 +98,23 @@ def matrix_problems(md: str) -> list[str]:
 
 def role_problems(md: str) -> list[str]:
     return [f"{rid}: missing {f}" for rid, fields in parse_roles(md).items() for f in FIELDS if f not in fields]
+
+
+def vague_scopes(md: str) -> list[str]:
+    """Un veto se puede comprobar si su alcance trae cláusulas, (1), (2)… o (a), (b)…; «lo que sea inseguro» no lo es."""
+    scopes = {r: f.get("Veto scope", "none") for r, f in parse_roles(md).items()}
+    return [r for r, s in scopes.items() if not s.lower().startswith("none") and not re.search(r"\(1\).+\(2\)|\(a\).+\(b\)", s)]
+
+
+@cache
+def _files(pattern: str) -> frozenset[str]:
+    return frozenset(str(p.relative_to(REPO)) for p in REPO.glob(pattern))
+
+
+def roles_for(md: str, path: str) -> set[str]:
+    """Los roles que llama un archivo: los de todas las filas cuyas rutas lo cubren."""
+    hit = [r for r in trigger_rows(md) if any(path in _files(p) for p in re.findall(r"`([^`]+)`", r[0]))]
+    return {w for r in hit for w in re.findall(r"\b[A-Z]{3}\b", r[1])}
 
 
 def idle_specialists(md: str) -> list[str]:
@@ -199,6 +220,18 @@ def test_fixture_a_specialist_that_only_advises_and_an_unknown_trigger_role_are_
     assert "G7" in missing_gates(GOOD)
 
 
+def test_fixture_a_veto_scope_nobody_can_check_is_caught():
+    assert vague_scopes(GOOD) == ["BBB"]
+    assert vague_scopes(GOOD.replace("any claim without held-out data.", "(1) a claim without held-out data; (2) a leak.")) == []
+
+
+def test_fixture_the_roles_a_file_calls_are_the_ones_of_every_row_that_covers_it():
+    more = GOOD.replace("| any new thing", "| `python/*.ini`, `docs/**/*.md` | AAA |\n| any new thing")
+    assert roles_for(more, "python/pytest.ini") == {"AAA", "BBB"}
+    assert roles_for(more, "docs/process/REVIEW_ROLES.md") == {"AAA"}
+    assert roles_for(more, "python/enso/severity.py") == set()
+
+
 def test_fixture_a_role_block_that_disagrees_with_the_matrix_is_caught():
     assert level_problems(GOOD) == []
     assert level_problems(GOOD.replace("D at G1.", "D at G1 and G3a.")) == ["AAA: block and matrix differ on [('D', 'G3a')]"]
@@ -219,6 +252,35 @@ def test_doc_matrix_and_roles():
     assert matrix_problems(DOC) == []
     assert role_problems(DOC) == []
     assert idle_specialists(DOC) == []
+    assert vague_scopes(DOC) == []
+
+
+@pytest.mark.parametrize("path, needed", [
+    ("python/enso/severity.py", {"DOM", "ADV"}),
+    ("python/enso/zonas.py", {"DOM", "ADV"}),
+    ("python/enso/freshness.py", {"DOM", "ADV"}),
+    ("python/enso/registry.py", {"DOM", "DSV"}),
+    ("python/enso/fetch.py", {"SEC", "DOM"}),
+    ("python/enso/reports.py", {"SEC", "PRL"}),
+    ("public/assets/js/boletin.js", {"PRL", "ADV"}),
+    ("public/assets/js/lib/dom.js", {"SEC", "ADV"}),
+    ("functions/api/boletin/[[path]].js", {"SEC", "PRL"}),
+    (".github/workflows/observatory.yml", {"SEC", "QRE"}),
+    ("scripts/review/verdict.mjs", {"SEC", "QRE", "ARC"}),
+    ("AGENT.md", {"SEC", "QRE", "ARC"}),
+    ("docs/process/REVIEW_ROLES.md", {"SEC", "QRE", "ARC"}),
+])
+def test_doc_critical_files_call_the_roles_that_can_stop_them(path, needed):
+    """Escrito a mano: borrar una fila de la sección 5 no puede dejar sin revisor a lo que mueve un aviso o un secreto."""
+    assert (REPO / path).is_file(), path
+    assert needed <= roles_for(DOC, path), (path, roles_for(DOC, path))
+
+
+def test_these_tests_run_on_every_pull_request_and_do_not_stop_the_publication():
+    flows = REPO / ".github/workflows"
+    runs = {n: re.findall(r'pytest -q -m "([^"]+)"', (flows / n).read_text(encoding="utf-8")) for n in ("ci.yml", "observatory.yml")}
+    assert "not browser" in runs["ci.yml"], runs
+    assert runs["observatory.yml"] == ["not browser and not proceso"], runs
 
 
 def test_doc_input_levels_match_the_matrix():
@@ -275,6 +337,7 @@ RED = "## 10. Decision red team\n### D1 — Roster\n" + "\n".join(ITEMS) + "\n"
 
 def test_fixture_decision_red_team_rules():
     assert red_team_problems(RED) == []
+    assert red_team_problems(RED.replace("## 10. ", "## ").replace(ITEMS[4], "")) == ["D1: 4 items, need 5"]
     assert red_team_problems(RED.replace(ITEMS[4], "")) == ["D1: 4 items, need 5"]
     for bare in ("5. e. test", "5. e. Fixed", "5. e. Fixed:", "5. e. Trade-off: we lose z.", "5. Fixed: rule 2."):
         assert red_team_problems(RED.replace(ITEMS[4], bare)) == ["D1.5: no resolution label"], bare
