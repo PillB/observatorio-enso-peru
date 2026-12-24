@@ -1,4 +1,4 @@
-// Servidor de prueba que imita Cloudflare Pages: archivos estáticos de --site y /api/geo/*, /api/ab/*, /api/uso/* y /api/boletin/*
+// Servidor de prueba que imita Cloudflare Pages: archivos estáticos de --site y /api/geo/*, /api/ab/*, /api/uso/*, /api/boletin/* y /api/tablero/*
 // con las Functions reales (functions/_lib/) sobre una D1 de mentira. Usuarios en GEO_USERS.
 //   node dev-server.mjs --site ../public --port 8788
 import { readFile } from 'node:fs/promises';
@@ -9,6 +9,7 @@ import { handle } from '../../../functions/_lib/geo-console.js';
 import { handle as handleAb } from '../../../functions/_lib/ab.js';
 import { handle as handleUso } from '../../../functions/_lib/uso.js';
 import { handle as handleBol } from '../../../functions/_lib/boletin-subs.js';
+import { handle as handleTab } from '../../../functions/_lib/tablero.js';
 import { FakeD1 } from './fake-d1.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
@@ -42,12 +43,19 @@ if (process.env.BOLETIN_MAIL_WEBHOOK === 'local') {
   };
 }
 
-const env = { GEO_DB: new FakeD1(), GEO_USERS: process.env.GEO_USERS || '{}', BOLETIN_SECRET: process.env.BOLETIN_SECRET, BOLETIN_LIST_TOKEN: process.env.BOLETIN_LIST_TOKEN, BOLETIN_MAIL_WEBHOOK: process.env.BOLETIN_MAIL_WEBHOOK, BOLETIN_MAIL_WEBHOOK_SECRET: process.env.BOLETIN_MAIL_WEBHOOK_SECRET, SITE_URL: process.env.SITE_URL, ASSETS: { fetch: (u) => asset(new URL(u).pathname) } };
+/** El tablero tiene su propia base. Sin TABLERO_USERS no hay cuentas: la consola lo dice, como en producción. */
+function tablero() {
+  const nombres = ['TABLERO_USERS', 'TABLERO_INGESTA_TOKEN', 'TABLERO_MODO', 'TABLERO_ACCESS_EQUIPO', 'TABLERO_ACCESS_AUD'];
+  return { TABLERO_DB: new FakeD1(), ...Object.fromEntries(nombres.map((n) => [n, process.env[n]])) };
+}
+
+const env = { GEO_DB: new FakeD1(), GEO_USERS: process.env.GEO_USERS || '{}', BOLETIN_SECRET: process.env.BOLETIN_SECRET, BOLETIN_LIST_TOKEN: process.env.BOLETIN_LIST_TOKEN, BOLETIN_MAIL_WEBHOOK: process.env.BOLETIN_MAIL_WEBHOOK, BOLETIN_MAIL_WEBHOOK_SECRET: process.env.BOLETIN_MAIL_WEBHOOK_SECRET, SITE_URL: process.env.SITE_URL, ...tablero(), ASSETS: { fetch: (u) => asset(new URL(u).pathname) } };
 
 /** Qué atiende cada ruta: las Functions, el buzón de prueba o (null) los archivos del sitio. */
 function apiFor(pathname) {
   if (pathname === '/__correos') return async () => new Response(JSON.stringify(MAILS), { headers: { 'Content-Type': 'application/json' } });
-  const routes = [['/api/geo/', handle], ['/api/ab/', handleAb], ['/api/uso/', handleUso], ['/api/boletin/', handleBol]];
+  const routes = [['/api/geo/', handle], ['/api/ab/', handleAb], ['/api/uso/', handleUso], ['/api/boletin/', handleBol],
+    ['/api/tablero/', handleTab]];
   return (routes.find(([p]) => pathname.startsWith(p)) || [])[1] || null;
 }
 

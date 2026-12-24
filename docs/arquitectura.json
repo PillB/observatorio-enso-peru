@@ -559,7 +559,7 @@
     "what_en": "A reviewer page with its API on Cloudflare (Pages Function) and a D1 database, where each item's place is confirmed or corrected. Every change is logged with user and time.",
     "details_es": "/api/geo/*: login, corrections, audit y overrides (pública, sin usuarios ni comentarios). Base D1 GEO_DB (nunca borra correcciones) y secreto GEO_USERS con hashes PBKDF2; tools.geo_users crea un admin y revisor01 a revisor10, y el propietario carga el secreto en el panel. Solo funciona con Cloudflare; en GitHub Pages la página existe pero no tiene API.",
     "details_en": "/api/geo/*: login, corrections, audit and overrides (public, with no users or reviewer notes). D1 database GEO_DB (never deletes corrections) and secret GEO_USERS with PBKDF2 hashes; tools.geo_users creates an admin and revisor01 to revisor10, and the owner loads the secret in the dashboard. Works only with Cloudflare; on GitHub Pages the page exists but has no API.",
-    "evidence": "public/admin/index.html:30-61; public/admin/admin.js:1-12, 300-324; functions/api/geo/[[path]].js; functions/_lib/geo-console.js:1-56, 103-140, 374-435; python/tools/geo_users.py#build, #main"
+    "evidence": "public/admin/index.html:30-61; public/admin/admin.js:1-12, 300-324; functions/api/geo/[[path]].js; functions/_lib/geo-console.js:1-76, 194-267; python/tools/geo_users.py#build, #main"
    },
    {
     "id": "doc-console",
@@ -1401,7 +1401,7 @@
     "explain_en": "With Cloudflare, the pipeline requests GET /api/geo/overrides (20 s timeout) and applies each item's latest correction. With GitHub Pages there is no console and this step does not happen.",
     "when_es": "cada corrida, solo con DEPLOY_TARGET=cloudflare",
     "when_en": "every run, only with DEPLOY_TARGET=cloudflare",
-    "evidence": "functions/_lib/geo-console.js:374-397; python/enso/geo_overrides.py#fetch_overrides; .github/workflows/observatory.yml:70-96"
+    "evidence": "functions/_lib/geo-console.js:223-231; python/enso/geo_overrides.py#fetch_overrides; .github/workflows/observatory.yml:70-96"
    },
    {
     "from": "previous-publication",
@@ -1731,7 +1731,7 @@
     "explain_en": "The console loads data/geo/items.json (up to 4000 items, 120 days) and ubigeo.json for its pickers; the API also uses ubigeo.json to reject unknown codes.",
     "when_es": "al abrir la consola",
     "when_en": "when the console opens",
-    "evidence": "public/admin/admin.js:1-12, 300-324; functions/_lib/geo-console.js:267-281, 303-358"
+    "evidence": "public/admin/admin.js:1-12, 300-324; functions/_lib/geo-console.js:77-91, 113-181"
    },
    {
     "from": "maintainers",
@@ -1751,7 +1751,7 @@
     "label_en": "correct places",
     "explain_es": "Con su usuario fijan, confirman o marcan como nacional o «no es del Perú» cada nota. Cada cambio es una fila nueva en la base D1 y se aplica en la siguiente corrida (la de 23:37 u otra antes).",
     "explain_en": "Logged in, they set, confirm or mark each item as national or 'not in Peru'. Each change is a new row in the D1 database, applied in the next run (23:37 or an earlier one).",
-    "evidence": "public/admin/index.html:30-61; functions/_lib/geo-console.js:39-56, 303-358; python/enso/geo_overrides.py#ACTIONS"
+    "evidence": "public/admin/index.html:30-61; functions/_lib/geo-console.js:37-55, 113-181; python/enso/geo_overrides.py#ACTIONS"
    },
    {
     "from": "maintainers",
