@@ -42,7 +42,7 @@ jobs:
       # Sin esta línea, una instalación rota de eccodes saltaría las pruebas en vez de hacerlas fallar.
       - run: python -c "import eccodes, numpy"
       - working-directory: python
-        run: python -m pytest -q -rs tests/test_tablero_prospectiva.py
+        run: python -m pytest -q -rs tests/test_tablero_prospectiva*.py
 
   publicar:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
