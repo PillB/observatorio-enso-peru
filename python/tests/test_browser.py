@@ -1766,6 +1766,11 @@ def test_every_tab_of_a_long_menu_is_reachable_on_a_phone_held_sideways(site, br
         pg.locator(f'#nav [data-group="{group}"] .nav-gbtn').tap()
         box = pg.locator(f"#ng-{group}").bounding_box()
         assert box["y"] + box["height"] <= 320, box
+        # Con el teclado, la pestaña que se trae a la vista muestra entero su marco de foco (3 px, separado 2).
+        for key in ("ArrowDown", "ArrowDown", "ArrowDown", "ArrowUp", "ArrowUp"):
+            pg.keyboard.press(key)
+            a = pg.locator(f"#ng-{group} a:focus").bounding_box()
+            assert a["y"] - 5 >= box["y"] and a["y"] + a["height"] + 5 <= box["y"] + box["height"], (key, a, box)
         pg.locator(f'#ng-{group} a[data-route="{last}"]').tap(timeout=4000)  # se desplaza hasta ella, como el dedo
         expect(pg.locator(f'#nav a[data-route="{last}"]')).to_have_attribute("aria-current", "page")
     finally:
@@ -1807,8 +1812,9 @@ def test_the_version_panel_shows_its_options_on_a_small_tablet(site, browser, wi
     try:
         go(pg, base)
         pg.locator("#ver-btn").click()
-        box = pg.locator("#ver-pop").bounding_box()
+        box, btn = pg.locator("#ver-pop").bounding_box(), pg.locator("#ver-btn").bounding_box()
         assert box["x"] >= 0 and box["x"] + box["width"] <= width, box
+        assert box["y"] >= btn["y"] + btn["height"], (box, btn)  # no tapa su propio botón, que aquí ocupa hasta 3 líneas
         pg.locator("#ver-pop input[name=sitio][value=B]").click(timeout=4000)
         expect(pg.locator("html")).to_have_attribute("data-sitio", "B")
     finally:

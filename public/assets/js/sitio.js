@@ -137,7 +137,9 @@ function wireNavB(nav) {
     else if (e.key === 'End' && i >= 0) { e.preventDefault(); links[links.length - 1].focus(); }
   });
   // Al salir con el teclado. (No con «focusout»: Safari no enfoca lo que se pulsa y cerraría el menú antes del clic.)
-  document.addEventListener('focusin', (e) => { if (!e.target.closest?.('.nav-group')) closeMenus(); });
+  // La ventana del tutorial no cuenta: se aparta del menú abierto, y cerrarlo al apretar uno de sus botones la movía
+  // antes de soltar, así que «Siguiente» no respondía. Lo cierra el clic.
+  document.addEventListener('focusin', (e) => { if (!e.target.closest?.('.nav-group, .tour-ui')) closeMenus(); });
   document.addEventListener('click', (e) => { if (!e.target.closest?.('.nav-group')) closeMenus(); });
 }
 
@@ -481,9 +483,9 @@ function wirePanel() {
     repaint(x);
   });
   pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closePanel(); } });
-  // Un clic fuera cierra el panel. Un botón del panel que el propio clic reemplazó (adoptar una versión rehace el
-  // panel) ya no está en la página: tampoco es un clic fuera.
-  document.addEventListener('click', (e) => { if (!pop.hidden && e.target.isConnected && !e.target.closest?.('#ver-pop, #ver-btn')) closePanel(false); });
+  // Un clic fuera cierra el panel. En la fase de captura: antes de que el propio clic reemplace el botón pulsado (adoptar
+  // una versión rehace el panel; «Siguiente» rehace la ventana del tutorial) y ya no se sepa dónde estaba.
+  document.addEventListener('click', (e) => { if (!pop.hidden && !e.target.closest?.('#ver-pop, #ver-btn')) closePanel(false); }, true);
 }
 
 function mountSwitcher() {

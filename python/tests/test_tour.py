@@ -335,13 +335,32 @@ def test_the_tour_window_leaves_the_opened_section_and_version_panel_in_view(sit
         pg.wait_for_timeout(100)
         bad["versión"] = pg.evaluate(covered, "#ver-pop .ver-opt")
         assert not any(bad.values()), bad
-        # Al cerrarlo, el recorrido sigue: la ventana vuelve entera junto a la fila de pestañas.
-        pg.keyboard.press("Escape")
-        expect(pg.locator("#ver-pop")).to_be_hidden()
-        expect(pg.locator(".tour-pop")).not_to_have_class("tour-pop tour-pill")
-        pg.locator(".tour-pop [data-act='next']").click()
+        # Volver a planear (como píldora, cada 250 ms) no la deja oculta y sin recibir el ratón hasta otro cuadro.
+        assert "tour-moving" not in pg.evaluate("""() => { const p = document.querySelector('.tour-pop');
+            p.tour.replan(); return p.className; }""")
+        # «Siguiente» con el panel abierto: lo cierra, y el paso que sigue se lee entero.
+        title, pop = pg.locator("#tour-title"), pg.locator(".tour-pop")
+        pill = pop.locator("[data-act='pill-next']")
+        (pill if pill.is_visible() else pop.locator("[data-act='next']")).click(delay=90)
         _ready(pg)
-        expect(pg.locator("#tour-title")).not_to_have_text("Las pestañas")
+        expect(title).to_have_text("Estados oficiales")
+        expect(pg.locator("#ver-pop")).to_be_hidden()
+        expect(pop.locator(".tour-body")).to_be_visible()
+        # Con una lista abierta la ventana está en otro sitio: no puede moverse entre apretar y soltar el botón
+        # (``delay``: lo que tarda un dedo o un ratón), o el toque no llega.
+        pop.locator("[data-act='prev']").click()
+        for act in ("next", "close"):
+            _ready(pg)
+            expect(title).to_have_text("Las pestañas")
+            pg.locator('#nav [data-group="lugares"] .nav-gbtn').click()
+            pg.wait_for_timeout(100)
+            pop.locator(f"[data-act='{act}']").click(delay=90)
+            expect(pg.locator("#ng-lugares")).to_be_hidden()
+            if act == "next":
+                expect(title).to_have_text("Estados oficiales")
+                _ready(pg)
+                pop.locator("[data-act='prev']").click()
+        expect(pop).to_have_count(0)
         assert not pg.errors, pg.errors
     finally:
         ctx.close()
