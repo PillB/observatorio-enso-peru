@@ -79,11 +79,10 @@ rutas de analítica responden sin hacer nada y las consolas no inician sesión.
 
 | Dónde | Nombres |
 |---|---|
-| GitHub → *Settings → Secrets and variables → Actions* | Secretos: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (despliegue); `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (correo de alertas, [operaciones](operaciones.md#avisos-por-correo-a-otras-direcciones)); `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET` (comprobar que el boletín está encendido); `ENSO_LLM_EXTRACT_URL`, `ENSO_LLM_EXTRACT_TOKEN` (extractor de respaldo en n8n); `SENAMHI_API_KEY` (opcional: clave de la API de interoperabilidad del SENAMHI para los avisos meteorológicos, [catálogo](catalogo-fuentes.md)); `FIRECRAWL_API_KEY` (escalera de extracción); `IDMC_CLIENT_ID` (cosecha de Memoria de desastres). Variables: `DEPLOY_TARGET`, `CLOUDFLARE_PROJECT`, `SITE_URL`, `GEO_OVERRIDES_URL`, `ALERT_EMAILS`, `ALERT_FROM` |
+| GitHub → *Settings → Secrets and variables → Actions* | Secretos: `TABLERO_INGESTA_TOKEN` (tablero), `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (despliegue); `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (correo de alertas, [operaciones](operaciones.md#avisos-por-correo-a-otras-direcciones)); `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET` (comprobar que el boletín está encendido); `ENSO_LLM_EXTRACT_URL`, `ENSO_LLM_EXTRACT_TOKEN` (extractor de respaldo en n8n); `SENAMHI_API_KEY` (opcional: clave de la API de interoperabilidad del SENAMHI para los avisos meteorológicos, [catálogo](catalogo-fuentes.md)); `FIRECRAWL_API_KEY` (escalera de extracción); `IDMC_CLIENT_ID` (cosecha de Memoria de desastres). Variables: `DEPLOY_TARGET`, `CLOUDFLARE_PROJECT`, `SITE_URL`, `TABLERO_MODO` (tablero: `real` cuando deje de ser de ejemplo), `GEO_OVERRIDES_URL`, `ALERT_EMAILS`, `ALERT_FROM` |
 | Cloudflare → *enso-peru → Settings* | Vínculo `GEO_DB`; secretos `GEO_USERS`, `DOCS_GITHUB_TOKEN`, `BOLETIN_*`, `RESEND_API_KEY` |
 | n8n (AWS) | Token de GitHub para `data-n8n`, Gmail OAuth2, OpenAI del colega, «Header Auth» del boletín |
 | Equipo del Perú | Token de GitHub de grano fino (solo este repositorio, *Contents: Read and write*) en el archivo de configuración del recolector |
-| GitHub, para el tablero | Secreto `TABLERO_INGESTA_TOKEN` (el mismo valor que en Cloudflare); variable `TABLERO_MODO`, `real` cuando deje de ser de ejemplo |
 
 Nunca se guardan secretos en el repositorio ni en sus ramas de datos.
 
