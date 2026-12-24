@@ -308,6 +308,35 @@ def test_otra_cuenta_no_hereda_lo_escrito_y_salir_no_deja_nada(abre):
     assert page.evaluate("[localStorage.length, sessionStorage.length]") == [0, 0]
 
 
+def test_con_otra_pestana_en_otra_cuenta_nadie_firma_lo_ajeno(abre, base):
+    con_sedes(abre)
+    una = abre("canales1")
+    una.locator("[data-id='continuidad:DEMO-01']").get_by_role("button", name="Llenar").click()
+    una.get_by_label("Abierta", exact=True).check()
+    una.get_by_label("Nota").fill("Escrito por canales1")
+    otra = una.context.new_page()
+    otra.goto(base)
+    otra.get_by_role("button", name="Salir").click()
+    entra(otra, "canales2")
+    una.get_by_role("button", name="Guardar", exact=True).click()
+    una.get_by_text("La sesión venció o en este navegador entró otra cuenta").wait_for()
+    assert guardados(otra, "continuidad") == {}
+    entra(una, "canales1")
+    una.get_by_role("button", name="Guardar", exact=True).click()
+    una.get_by_text("Guardado a las").wait_for()
+    r = guardados(una, "continuidad")["DEMO-01"]
+    assert (r["autor"], r["nota"]) == ("canales1", "Escrito por canales1")
+
+
+def test_la_vista_previa_ensena_el_umbral_y_pregunta_lo_ambiguo(abre):
+    page = abre("riesgo1")
+    titulos = "Sede;Nombre;Clase;Ubigeo;Lat;Lon;umbralRio.estacion;umbralRio.caudalAlerta;umbralRio.caudalDesborde\nDEMO-01;Uno;agencia;200101;-5.19;-80.63;Est. Uno;"
+    _pega(page, titulos + "1.125;1.775")
+    page.get_by_text("Caudal de alerta (m³/s): Escriba un número, sin separar los miles.").wait_for()
+    page.get_by_label("La tabla, con su fila de títulos").fill(titulos + "1125;1775")
+    page.get_by_text("Caudal de alerta (m³/s): 1125; Caudal de desborde (m³/s): 1775").wait_for()
+
+
 def test_sin_red_no_se_pierde_lo_escrito(abre):
     con_sedes(abre)
     page = abre("canales1")
@@ -408,7 +437,7 @@ def test_lo_exportado_vuelve_a_entrar_sin_ningun_cambio(abre):
     page = abre("riesgo1")
     r = guardados(page, "sede")["DEMO-02"]
     cuerpo = {k: v for k, v in r.items() if k not in ("tipo", "id", "rev", "autor")}
-    cuerpo.update(nota='=1+1, "ojo"\ncon salto', respaldo="DEMO-01", corte=ahora(page), umbralRio={"estacion": "Est. Uno", "caudalAlerta": 1200.5, "caudalDesborde": 3125, "unidad": "m3/s", "confirmadoPor": None})
+    cuerpo.update(nota='=1+1, "ojo"\ncon salto', respaldo="DEMO-01", corte=ahora(page), umbralRio={"estacion": "Est. Uno", "caudalAlerta": 1.125, "caudalDesborde": 1200.5, "unidad": "m3/s", "confirmadoPor": None})
     assert api(page, "registros", {"tipo": "sede", "demo": True, "expectedRev": 1, "registro": cuerpo})["status"] == 201
     page.get_by_role("button", name="Catálogo de sedes").click()
     with page.expect_download() as d:

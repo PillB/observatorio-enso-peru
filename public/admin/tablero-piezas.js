@@ -19,19 +19,27 @@ export function pon(el, ...hijos) {
 
 const API = new URL('../api/tablero/', import.meta.url);
 
+let cuenta = null;
+/** La cuenta que muestra la página. Va en cada pedido: si la sesión del navegador ya es de otra, el servidor no guarda. */
+export const muestraCuenta = (usuario) => { cuenta = usuario; };
+
+function cabeceras(ruta, body) {
+  return { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(cuenta && ruta !== 'login' && ruta !== 'me' ? { 'X-Tablero-Usuario': cuenta } : {}) };
+}
+
 /** La respuesta en JSON; si no es 2xx, un error con `status` y `data`. Sin red, `status` queda en 0. */
 export async function api(ruta, body) {
   let r;
   try {
     r = await fetch(new URL(ruta, API), {
       method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body),
+      headers: cabeceras(ruta, body), body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw Object.assign(new Error('Sin conexión. Lo que escribió sigue aquí: vuelva a intentar.'), { status: 0, data: {} });
   }
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(data.error || `El servidor respondió ${r.status}. Vuelva a intentar.`), { status: r.status, data });
+  if (!r.ok) throw Object.assign(new Error(data.error || `El servidor respondió ${r.status}. Vuelva a intentar.`), { status: data.otraCuenta ? 401 : r.status, data }); // con otra cuenta también hay que volver a entrar
   return data;
 }
 
@@ -65,8 +73,7 @@ function ambiguo(s, c) {
   const comoMiles = Number(s.replace(/[.,]/, '')), comoDecimal = Number(s.replace(',', '.'));
   if (c.tipo === 'entero') return comoMiles;
   if (enRango(comoMiles, c) !== enRango(comoDecimal, c)) return enRango(comoMiles, c) ? comoMiles : comoDecimal;
-  // «3.125» solo puede ser decimal (así sale en el CSV); «3.800» y «3,800», no se sabe: se pide de nuevo.
-  return s.includes('.') && !s.endsWith('0') ? comoDecimal : null;
+  return null; // no se sabe: se pide de nuevo. El CSV propio escribe «3.1250», que tiene una sola lectura.
 }
 
 /** «1 200,5», «1.200,5», «1,200.5» o «1200.5» → 1200.5. Lo que no se entiende queda como texto, para que se vea la falla. */

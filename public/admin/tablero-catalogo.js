@@ -12,7 +12,7 @@ const leer = (url) => fetch(url, { credentials: 'same-origin' }).then((r) => (r.
 function detalle(f) {
   if (f.fallas.length) return f.fallas.map((x) => h('p', { class: 'tc-falla' }, x.mensaje));
   if (f.que === 'cambia') return f.cambios.map((c) => h('p', {}, `${c.etiqueta}: ${mostrar(c, f.antes[c.id])} → ${mostrar(c, f.registro[c.id])}`));
-  return TIPOS.sede.campos.filter((c) => ['ubigeo', 'lat', 'lon', 'respaldo'].includes(c.id)).map((c) => `${c.etiqueta}: ${mostrar(c, f.registro[c.id])}`).join(' · ');
+  return TIPOS.sede.campos.filter((c) => ['ubigeo', 'lat', 'lon', 'respaldo', 'umbralRio'].includes(c.id) && (c.id !== 'umbralRio' || f.registro.umbralRio)).map((c) => `${c.etiqueta}: ${mostrar(c, f.registro[c.id])}`).join(' · ');
 }
 
 const orden = { error: 0, cambia: 1, nueva: 2 };

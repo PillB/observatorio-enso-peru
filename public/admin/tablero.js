@@ -4,7 +4,7 @@
 import { TIPOS } from './tablero-campos.js';
 import { vistaConfig } from './tablero-config.js';
 import { vistaTipo } from './tablero-lista.js';
-import { api, h, pon } from './tablero-piezas.js';
+import { api, h, muestraCuenta, pon } from './tablero-piezas.js';
 
 const $ = (id) => document.getElementById(id);
 const PROVISIONAL = { departments: {} };
@@ -44,13 +44,14 @@ function verIngreso(motivo) {
 
 function sinSesion() {
   di('');
-  verIngreso('La sesión venció. Entre otra vez con la misma cuenta: lo que escribió sigue ahí.');
+  verIngreso('La sesión venció o en este navegador entró otra cuenta. Entre otra vez con la misma cuenta: lo que escribió sigue ahí.');
 }
 
 /** Al salir o cambiar de cuenta no queda nada de la anterior en la página. */
 function limpia() {
   actual = null;
   cx.me = null;
+  muestraCuenta(null);
   cx.sedes = [];
   pon($('t-vista'));
   pon($('t-tipos'));
@@ -63,6 +64,7 @@ async function entra(me) {
   const vuelve = cx.me && cx.me.usuario === me.usuario && actual;
   if (!vuelve) limpia();
   cx.me = me;
+  muestraCuenta(me.usuario);
   $('t-ingreso').hidden = true;
   $('t-app').hidden = false;
   $('t-sesion').hidden = false;

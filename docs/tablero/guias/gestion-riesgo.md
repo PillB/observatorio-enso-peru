@@ -16,7 +16,7 @@ Entre a `/admin/tablero.html` con la cuenta de su área. Funciona en el teléfon
 ## Para no equivocarse
 
 * Las columnas se reconocen por su título, en cualquier orden. Las mínimas son Sede, Nombre, Clase, UBIGEO, Latitud y Longitud. Las que no se reconocen no se envían.
-* Una columna que no viene deja el dato como estaba. Una celda vacía lo borra.
+* Una columna que no viene deja el dato como estaba. Una celda vacía lo borra, menos en «Activa», que queda igual.
 * «El punto cae fuera del distrito» es un aviso: revise las coordenadas o el UBIGEO. Se puede guardar igual.
 * Un número como «3,800» se puede leer de dos maneras: escríbalo sin separar los miles.
 * Un umbral de río sin **Confirmado por** es solo una referencia y no enciende ninguna alerta.

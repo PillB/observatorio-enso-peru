@@ -37,6 +37,13 @@ test('el umbral se arma con sus columnas: todo vacío es «no hay» y a medias e
   assert.deepEqual(ver(`${t},5,`).filas[0].fallas.map((x) => x.campo), ['umbralRio.estacion', 'umbralRio.caudalDesborde']);
 });
 
+test('una celda «Activa» vacía no reabre una sede cerrada, y en una nueva quiere decir que sí', () => {
+  const cerrada = { ...vigente, activa: false };
+  assert.equal(revisar('sede,activa\nDEMO-01,', { vigentes: [cerrada] }).filas[0].que, 'igual');
+  const [n] = ver('sede,nombre,clase,ubigeo,lat,lon,activa\nDEMO-02,Dos,agencia,200101,-5.1,-80.6,').filas;
+  assert.deepEqual([n.que, n.registro.activa], ['nueva', true]);
+});
+
 test('Excel borra el cero inicial del UBIGEO: se repone', () => {
   assert.equal(ver('sede,ubigeo\nDEMO-01,10101').filas[0].que, 'igual');
 });
@@ -64,8 +71,8 @@ test('coordenadas al revés y punto fuera de su distrito', () => {
 
 test('números como los escribe la gente; lo que tiene dos lecturas se devuelve tal cual', () => {
   const caudal = { tipo: 'numero' }, personas = { tipo: 'entero' };
-  for (const [s, n] of [['1 200,5', 1200.5], ['1.200,5', 1200.5], ['1,200.5', 1200.5], ['1200.5', 1200.5], ['0,125', 0.125], ['3.125', 3.125], ['1.234.567', 1234567]]) assert.equal(numeroDe(s, caudal), n, s);
-  for (const s of ['3,800', '3.800', '12 a', '1,2,3', '']) assert.equal(numeroDe(s, caudal), s, s);
+  for (const [s, n] of [['1 200,5', 1200.5], ['1.200,5', 1200.5], ['1,200.5', 1200.5], ['1200.5', 1200.5], ['0,125', 0.125], ['3.1250', 3.125], ['1.234.567', 1234567]]) assert.equal(numeroDe(s, caudal), n, s);
+  for (const s of ['3,800', '3.800', '1.125', '1,775', '12 a', '1,2,3', '']) assert.equal(numeroDe(s, caudal), s, s);
   assert.equal(numeroDe('3,800', personas), 3800);
   assert.equal(numeroDe('-12,046', { tipo: 'numero', min: -18.5, max: 0.1 }), -12.046);
 });

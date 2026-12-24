@@ -62,7 +62,7 @@ const CELDA = {
 const sinApostrofo = (s) => (/^'+[=+\-@]/.test(s) ? s.slice(1) : s);
 
 function valorDe(c, celda) {
-  if (celda === '') return c.tipo === 'booleano' ? true : c.nulo || c.tipo !== 'texto' ? null : '';
+  if (celda === '') return c.tipo === 'booleano' ? undefined : c.nulo || c.tipo !== 'texto' ? null : '';
   return CELDA[c.tipo] ? CELDA[c.tipo](celda, c) : sinApostrofo(celda);
 }
 
@@ -84,7 +84,10 @@ function umbralDe(base, pegado) {
 
 function registroDe(campos, celdas, vigentes) {
   const suelto = {};
-  campos.forEach((c, i) => { if (c) ponEn(suelto, c.ruta, valorDe(c, celdas[i] ?? '')); });
+  campos.forEach((c, i) => {
+    const v = c ? valorDe(c, celdas[i] ?? '') : undefined;
+    if (v !== undefined) ponEn(suelto, c.ruta, v); // «Activa» vacía no dice nada: queda como estaba
+  });
   const antes = vigentes.get(suelto.sede);
   const { tipo: _t, id: _i, rev = 0, autor: _a, corte: _c, ...base } = antes || VACIA; // una columna que no vino conserva lo guardado
   return { antes, rev, registro: { ...base, ...suelto, umbralRio: umbralDe(base.umbralRio, suelto.umbralRio), corte: ahoraZ() } };

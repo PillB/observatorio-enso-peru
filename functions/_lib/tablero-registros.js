@@ -276,10 +276,13 @@ export async function verHistorial({ db, env, url, session }) {
 /** Un texto que una hoja de cálculo tomaría por fórmula lleva un apóstrofo delante; al pegarlo de vuelta se quita. */
 const sinFormula = (s) => (/^'*[=+\-@\t\r]/.test(s) ? `'${s}` : s);
 
+/** Con tres decimales justos se agrega un cero: «1.125» también se leería 1125 y la consola lo preguntaría al volver. */
+const numeroCsv = (n) => (/\.\d{3}$/.test(String(n)) ? `${n}0` : String(n));
+
 export function celda(v) {
   if (v === null || v === undefined) return '';
   if (typeof v === 'boolean') return v ? 'si' : 'no';
-  if (typeof v === 'number') return String(v);
+  if (typeof v === 'number') return numeroCsv(v);
   const s = sinFormula(Array.isArray(v) ? v.join(', ') : String(v));
   return /[",;\n\r\t]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }

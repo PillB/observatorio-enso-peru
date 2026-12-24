@@ -119,11 +119,23 @@ async function ingreso(request, env, url) {
   return conTablas(env.TABLERO_DB, () => consola.login(env, url, body, clientIp(request)));
 }
 
+/**
+ * La página dice qué cuenta muestra. En una computadora compartida, otra pestaña puede haber cambiado la sesión: sin esto,
+ * lo que escribió una persona quedaría firmado por otra.
+ */
+function otraCuenta(request, session) {
+  const muestra = request.headers.get('X-Tablero-Usuario');
+  return muestra === null || muestra === session.username ? null
+    : json({ error: 'En este navegador entró otra cuenta. Entre otra vez con la suya: no se guardó nada.', otraCuenta: true }, 409);
+}
+
 /** El orden importa: primero la sesión, así una ruta inventada tampoco dice nada a quien no entró. */
 async function conSesion(request, env, url, ruta) {
   const db = env.TABLERO_DB;
   const session = await conTablas(db, () => consola.currentSession(request, env));
   if (!session) return fail(401, 'Inicie sesión.');
+  const cambio = otraCuenta(request, session);
+  if (cambio) return cambio;
   const metodos = Object.hasOwn(CON_SESION, ruta) ? CON_SESION[ruta] : null;
   if (!metodos) return fail(404, 'No existe.');
   if (!Object.hasOwn(metodos, request.method)) return fail(405, 'Método no permitido.', { Allow: Object.keys(metodos).join(', ') });
