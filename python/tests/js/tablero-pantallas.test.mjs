@@ -240,6 +240,17 @@ test('«nada se contradice» solo si se pudo comparar todo', () => {
     ['nada se contradice', '3 comparaciones sin dato', 'una comparación sin dato', 'nada que comparar todavía', 'un dato no cuadra']);
 });
 
+test('un total del país que falta se ve de entrada, después de los niveles y antes de los departamentos sin nivel', () => {
+  const base = { nombre: 'x', valor: 1, unidad: 'casos', nivel: null, rango: null, estado: 'vigente', clase: 'reporte', institucion: 'CDC', datosHasta: null };
+  const lista = [
+    ...Array.from({ length: 60 }, (_, n) => ({ ...base, id: `d${n}`, ambito: { nivel: 'departamento', nombre: `Dep ${n}` } })),
+    { ...base, id: 'pais', valor: null, estado: 'sin_dato', motivo: 'no llegó', ambito: { nivel: 'nacional', nombre: 'Perú' } },
+    { ...base, id: 'rojo', rango: 3, nivel: { rango: 3, texto: 'Rojo' }, ambito: { nivel: 'departamento', nombre: 'Tumbes' } },
+  ];
+  const ids = [...detalleDimension({ lista, texto: '' }, AHORA).toString().matchAll(/data-id="(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids.slice(0, 2), ['rojo', 'pais']);
+});
+
 test('lo plegado de un tema dice cuántos hay en cada nivel', () => {
   const lugar = (k, rango, estado = 'vigente') => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${1000 + k}`, ambito: { nivel: 'provincia', codigo: String(1000 + k), nombre: `P${k}` }, rango, estado });
   const lista = [...Array.from({ length: 60 }, (_, k) => lugar(k, 3)), ...Array.from({ length: 5 }, (_, k) => lugar(100 + k, null, 'sin_dato'))];
