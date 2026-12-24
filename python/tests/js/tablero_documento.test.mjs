@@ -145,6 +145,18 @@ describe('salud del personal', () => {
     assert.equal((await guardar(env, p, 'salud_personal', salud({ enfermos: 5, internados: 0, criticos: 0, suprimido: false }))).status, 201, 'cinco y cero sí');
   });
 
+  it('cada total, uno por uno: 1, 4 y uno más que la dotación se rechazan nombrando el campo', async () => {
+    const p = await entrar(env, 'personas');
+    const cero = { dotacion: 100, enfermos: 0, internados: 0, criticos: 0, ausentes: 0, viviendasAfectadas: 0, suprimido: false };
+    for (const campo of ['enfermos', 'internados', 'criticos', 'ausentes', 'viviendasAfectadas']) {
+      for (const n of [1, 4, 101]) {
+        const r = await guardar(env, p, 'salud_personal', salud({ ...cero, [campo]: n }));
+        assert.deepEqual([r.status, [...new Set((await r.json()).fallas.map((f) => f.campo))]], [400, [campo]], `${campo}: ${n}`);
+      }
+    }
+    assert.equal((await guardar(env, p, 'salud_personal', salud(cero))).status, 201, 'sin el valor malo, se guarda');
+  });
+
   it('un total que abarca a casi todos señala a cada uno: no se guarda, y la ausencia sí', async () => {
     const p = await entrar(env, 'personas');
     const de = (enfermos, dotacion, x = {}) => guardar(env, p, 'salud_personal', salud({ dotacion, enfermos, internados: 0, criticos: 0, ausentes: 0, viviendasAfectadas: 0, suprimido: false, ...x }));
