@@ -607,8 +607,8 @@
     "what_en": "probe-sources.yml measures from Actions which registry URLs answer, with the same criteria n8n and Peru use, adds what they measured and rebuilds the registry and the n8n flows that bundle it.",
     "meta_es": "lunes 04:17 Lima",
     "meta_en": "Mondays 04:17 Lima",
-    "details_es": "Lunes 04:17 Lima (cron 17 9 * * 1), a mano, a pedido del vigilante o al cambiar el medidor en ramas claude/**. Lee robots.txt antes de medir y antes de cada redirección (un destino que no se sigue queda en hop). Juzga cada respuesta como n8n (enso.reach.judge sigue a n8n/lib/classify.js y tests/fixtures/reach-parity.json lo comprueba en los dos) y contra lo que el registro espera de la URL: otro formato, un feed sin entradas o un JSON ilegible cuentan como empty. Clases: ok, empty, http-403, http-4xx, http-5xx, timeout, connect, dns, tls, challenge, robots; una verificación antirobots se anota y nunca se evade. Las mediciones del flujo «ENSO · Validación de fuentes desde n8n» (su CSV, o el JSON que deja n8n.yml los lunes) entran a mano con --import. Olvida las URL que ya no están en el registro cuando su última medición tiene más de 30 días. Antes del commit corre con el registro nuevo las pruebas sin navegador y las de n8n, otra vez si la rama principal cambió mientras medía; si fallan, el registro va a bot/registry/<rama>, la corrida falla y en la rama principal abre «El registro medido no pasa las pruebas», que se cierra con el próximo que pasa. Lo que la medición restringe por robots.txt llega igual a la rama principal, solo eso (tools/registry_restrict.py). En la rama principal (también en la corrida programada) hace commit de registry/ y n8n/dist; en otras ramas va a bot/registry/<rama>.",
-    "details_en": "Mondays 04:17 Lima (cron 17 9 * * 1), by hand, when the watchdog asks or when the probe changes on claude/** branches. Reads robots.txt before measuring and before each redirect (a target it does not follow goes in hop). Judges each answer like n8n (enso.reach.judge follows n8n/lib/classify.js and tests/fixtures/reach-parity.json checks it in both) and against what the registry expects of the URL: another format, a feed with no entries or unreadable JSON count as empty. Classes: ok, empty, http-403, http-4xx, http-5xx, timeout, connect, dns, tls, challenge, robots; an anti-bot check is recorded and never evaded. Measurements from the «ENSO · Validación de fuentes desde n8n» flow (its CSV, or the JSON n8n.yml leaves on Mondays) come in by hand with --import. It forgets URLs no longer in the registry once their latest measurement is over 30 days old. Before committing it runs the non-browser tests and the n8n tests on the new registry, again if the default branch moved while it measured; if they fail, the registry goes to bot/registry/<branch>, the run fails and on the default branch it opens «El registro medido no pasa las pruebas», closed by the next registry that passes. What the measurement restricts by robots.txt still reaches the default branch, and only that (tools/registry_restrict.py). On the default branch (the scheduled run too) it commits registry/ and n8n/dist; on other branches it goes to bot/registry/<branch>.",
+    "details_es": "Lunes 04:17 Lima (cron 17 9 * * 1), a mano, a pedido del vigilante o al cambiar el medidor en ramas claude/**. Lee robots.txt antes de medir y antes de cada redirección (un destino que no se sigue queda en hop). Juzga cada respuesta como n8n (enso.reach.judge sigue a n8n/lib/classify.js y tests/fixtures/reach-parity.json lo comprueba en los dos) y contra lo que el registro espera de la URL: otro formato, un feed sin entradas o un JSON ilegible cuentan como empty. Clases: ok, empty, http-403, http-4xx, http-5xx, timeout, connect, dns, tls, challenge, robots; una verificación antirobots se anota y nunca se evade. Las mediciones del flujo «ENSO · Validación de fuentes desde n8n» (su CSV, o el JSON que deja n8n.yml los lunes) entran a mano con --import. Olvida las URL que ya no están en el registro cuando su última medición tiene más de 30 días. Antes del commit corre con el registro nuevo las pruebas sin navegador y las de n8n, otra vez si la rama principal cambió mientras medía; si fallan, el registro va a bot/registry/<rama>, la corrida falla y en la rama principal abre «El registro medido no pasa las pruebas», que se cierra con el próximo que pasa. Lo que la medición restringe por robots.txt llega igual a la rama principal, solo eso (tools/registry_restrict.py). En la rama principal (también en la corrida programada) hace commit de registry/ y n8n/dist; si está protegida, los deja en bot/registry-pr/<rama> y un issue trae el enlace para abrir el PR (.github/scripts/registry-pr.cjs). En otras ramas va a bot/registry/<rama>.",
+    "details_en": "Mondays 04:17 Lima (cron 17 9 * * 1), by hand, when the watchdog asks or when the probe changes on claude/** branches. Reads robots.txt before measuring and before each redirect (a target it does not follow goes in hop). Judges each answer like n8n (enso.reach.judge follows n8n/lib/classify.js and tests/fixtures/reach-parity.json checks it in both) and against what the registry expects of the URL: another format, a feed with no entries or unreadable JSON count as empty. Classes: ok, empty, http-403, http-4xx, http-5xx, timeout, connect, dns, tls, challenge, robots; an anti-bot check is recorded and never evaded. Measurements from the «ENSO · Validación de fuentes desde n8n» flow (its CSV, or the JSON n8n.yml leaves on Mondays) come in by hand with --import. It forgets URLs no longer in the registry once their latest measurement is over 30 days old. Before committing it runs the non-browser tests and the n8n tests on the new registry, again if the default branch moved while it measured; if they fail, the registry goes to bot/registry/<branch>, the run fails and on the default branch it opens «El registro medido no pasa las pruebas», closed by the next registry that passes. What the measurement restricts by robots.txt still reaches the default branch, and only that (tools/registry_restrict.py). On the default branch (the scheduled run too) it commits registry/ and n8n/dist; if that branch is protected, it leaves them in bot/registry-pr/<branch> and an issue carries the link that opens the PR (.github/scripts/registry-pr.cjs). On other branches it goes to bot/registry/<branch>.",
     "evidence": ".github/workflows/probe-sources.yml; python/tools/probe_sources.py#probe, #from_peru_index, #from_n8n_index, #prune, #PRUNE_DAYS, #_expects, #main; python/enso/reach.py#judge, #classify, #block_mark, #CHALLENGE_RE; python/tests/fixtures/reach-parity.json; n8n/lib/classify.js:271-288; n8n/build.mjs:187-201"
    },
    {
@@ -1007,7 +1007,7 @@
     "explain_en": "The probe writes reachability.json with what Actions, Peru and n8n measured, then runs build_registry right away so the channels follow the new measurements.",
     "when_es": "lunes 04:17 Lima (09:17 UTC)",
     "when_en": "Mondays 04:17 Lima (09:17 UTC)",
-    "evidence": ".github/workflows/probe-sources.yml:55-62; python/tools/probe_sources.py#main, #prune"
+    "evidence": ".github/workflows/probe-sources.yml:68-76; python/tools/probe_sources.py#main, #prune"
    },
    {
     "from": "registry-builder",
@@ -1015,11 +1015,11 @@
     "kind": "data",
     "label_es": "genera y valida",
     "label_en": "generates and validates",
-    "explain_es": "Escribe sources.json con estado, canales y robots por URL, y en el mismo paso se rehacen los flujos de n8n/dist, que llevan una copia del registro (n8n.yml falla si no coinciden). En la rama principal, también en la corrida programada, el sondeo hace commit de los dos; en otras ramas el resultado va a bot/registry/<rama>.",
-    "explain_en": "Writes sources.json with status, channels and robots per URL, and in the same step the n8n/dist flows, which bundle a copy of the registry, are rebuilt (n8n.yml fails if they do not match). On the default branch, the scheduled run included, the probe commits both; on other branches the result goes to bot/registry/<branch>.",
+    "explain_es": "Escribe sources.json con estado, canales y robots por URL, y en el mismo paso se rehacen los flujos de n8n/dist, que llevan una copia del registro (n8n.yml falla si no coinciden). En la rama principal, también en la corrida programada, el sondeo hace commit de los dos (si está protegida, esperan un PR); en otras ramas el resultado va a bot/registry/<rama>.",
+    "explain_en": "Writes sources.json with status, channels and robots per URL, and in the same step the n8n/dist flows, which bundle a copy of the registry, are rebuilt (n8n.yml fails if they do not match). On the default branch, the scheduled run included, the probe commits both (if it is protected, they wait for a PR); on other branches the result goes to bot/registry/<branch>.",
     "when_es": "lunes 04:17 Lima",
     "when_en": "Mondays 04:17 Lima",
-    "evidence": "python/tools/build_registry.py#main; .github/workflows/probe-sources.yml:63-92; n8n/build.mjs"
+    "evidence": "python/tools/build_registry.py#main; .github/workflows/probe-sources.yml:75-97; .github/scripts/registry-pr.cjs; n8n/build.mjs"
    },
    {
     "from": "data-peru-branch",
@@ -1031,7 +1031,7 @@
     "explain_en": "The probe reads Peru's index.json: each URL's result there plus extra measurements. So the registry can confirm a geoblock or an outage.",
     "when_es": "lunes 04:17 Lima",
     "when_en": "Mondays 04:17 Lima",
-    "evidence": "python/tools/probe_sources.py#from_peru_index; .github/workflows/probe-sources.yml:43-48"
+    "evidence": "python/tools/probe_sources.py#from_peru_index; .github/workflows/probe-sources.yml:56-61"
    },
    {
     "from": "data-n8n-branch",
@@ -1043,7 +1043,7 @@
     "explain_en": "It also adds n8n's last attempt on AWS as a measurement for the n8n network. A carried copy counts as its last failure, not as today's measurement.",
     "when_es": "lunes 04:17 Lima",
     "when_en": "Mondays 04:17 Lima",
-    "evidence": "python/tools/probe_sources.py#from_n8n_index; .github/workflows/probe-sources.yml:49-54"
+    "evidence": "python/tools/probe_sources.py#from_n8n_index; .github/workflows/probe-sources.yml:62-67"
    },
    {
     "from": "registry",
@@ -1067,7 +1067,7 @@
     "explain_en": "At start n8n reads the registry from main on GitHub (or the copy built into the flow, which the weekly probe rebuilds) and requests only the URLs assigned to n8n, minus those with robots unknown and sources with n8n: false.",
     "when_es": "diario 22:50 Lima",
     "when_en": "daily 22:50 Lima",
-    "evidence": "n8n/nodes/fuentes.js; n8n/build.mjs:203-246; .github/workflows/probe-sources.yml:63-65"
+    "evidence": "n8n/nodes/fuentes.js; n8n/build.mjs:203-246; .github/workflows/probe-sources.yml:77-79"
    },
    {
     "from": "registry",

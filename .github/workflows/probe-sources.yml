@@ -13,6 +13,11 @@
 # próximo registro que las pasa. Lo que la medición restringe por robots.txt
 # llega igual a main, solo eso (tools/registry_restrict.py): n8n pide sin leer
 # robots.txt lo que el registro de main da por permitido.
+# Si GitHub no acepta el push a main (la rama está protegida), lo que iba a
+# main queda en bot/registry-pr/main y un issue trae el enlace para abrir el PR
+# (.github/scripts/registry-pr.cjs). No lo abre la corrida: el permiso para que
+# Actions abra PR también le deja aprobarlos, y con él bastaría un flujo en una
+# rama para saltarse la aprobación que pide la protección.
 name: probe-sources
 
 on:
@@ -96,7 +101,8 @@ jobs:
           # reachability.json, se aborta). Aunque no choque (un PR que solo cambió el código del registro), se
           # regeneran igual con el código de main (rebuild). Con «test», si main cambió, lo rebasado no es lo que
           # probó el paso «Test the new registry»: si no se puede regenerar o no pasa las pruebas otra vez, no se
-          # sube (3).
+          # sube (3). Si GitHub no acepta el push, HEAD queda listo para un PR (4): al momento si main está protegida,
+          # porque reintentar repetiría las pruebas para nada.
           regenerate() {
             if git diff --name-only --diff-filter=U | grep -qx registry/sources.json; then
               git checkout --theirs -- registry/sources.json  # el medido, sin marcas de conflicto, y se regenera
@@ -113,7 +119,9 @@ jobs:
               git add registry/sources.json n8n/dist && { git diff --cached --quiet || git commit -q --amend --no-edit; }
           }
           push_main() {
+            local ready i out rc
             for i in 1 2 3; do
+              ready=""
               if git pull --rebase origin "$GITHUB_REF_NAME" || regenerate; then
                 if ! rebuild; then
                   [ "$1" = test ] && return 3
@@ -123,13 +131,35 @@ jobs:
                    ! bash "${GATE_SCRIPT:-.github/scripts/registry-gate.sh}"; then
                   return 3
                 fi
-                git push origin "HEAD:$GITHUB_REF_NAME" && return 0
+                ready=1
+                rc=0
+                out=$(git push origin "HEAD:$GITHUB_REF_NAME" 2>&1) || rc=$?
+                printf '%s\n' "$out"
+                [ "$rc" = 0 ] && return 0
+                case "$out" in *GH006*|*GH013*) return 4 ;; esac  # protección clásica y reglas (rulesets)
               else
                 git rebase --abort || true
               fi
               sleep $((i*5))
             done
+            [ -z "$ready" ] || return 4
             return 1
+          }
+          # Una sola rama, la de la medición más nueva: dos PR a la vez tocarían los mismos archivos.
+          to_pr() {
+            git push --force origin "HEAD:refs/heads/bot/registry-pr/$GITHUB_REF_NAME" || return 1
+            echo "pr=bot/registry-pr/$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            echo "::warning::GitHub no aceptó el push a $GITHUB_REF_NAME: quedó en bot/registry-pr/$GITHUB_REF_NAME, falta abrir el PR"
+          }
+          # Lo que HEAD restringe por robots.txt respecto de HEAD~1 (main): deja en registry/ solo eso y la lista en
+          # $report. Falla si no se puede escribir en main.
+          report="$RUNNER_TEMP/registry-restricted.md"
+          restrictions() {
+            local base="$RUNNER_TEMP/registry-base"
+            mkdir -p "$base"
+            git show HEAD~1:registry/sources.json > "$base/sources.json" || return 1
+            git show HEAD~1:registry/reachability.json > "$base/reachability.json" 2>/dev/null || : > "$base/reachability.json"
+            bash "${RESTRICT_SCRIPT:-.github/scripts/registry-restrict.sh}" "$base/sources.json" "$base/reachability.json" "$report"
           }
           on_main=""
           [ "$GITHUB_REF_NAME" = "$MAIN" ] && on_main=1
@@ -143,6 +173,11 @@ jobs:
             fi
             rc=0
             push_main test || rc=$?
+            if [ "$rc" = 4 ]; then
+              to_pr
+              restrictions || true  # solo la lista, para el issue: lo que restringe no espera
+              exit 0
+            fi
             [ "$rc" = 3 ] || exit "$rc"
           fi
           echo "gate=failure" >> "$GITHUB_OUTPUT"
@@ -151,13 +186,7 @@ jobs:
           if [ -n "$on_main" ]; then
             # n8n pide sin leer robots.txt lo que el registro de main da por permitido: lo que la medición restringe
             # por robots.txt llega igual a main, y solo eso (tools/registry_restrict.py), aunque no pase las pruebas.
-            base="$RUNNER_TEMP/registry-base"
-            report="$RUNNER_TEMP/registry-restricted.md"
-            mkdir -p "$base"
-            git show HEAD~1:registry/sources.json > "$base/sources.json"
-            git show HEAD~1:registry/reachability.json > "$base/reachability.json" 2>/dev/null || : > "$base/reachability.json"
-            if bash "${RESTRICT_SCRIPT:-.github/scripts/registry-restrict.sh}" "$base/sources.json" "$base/reachability.json" "$report" &&
-               [ -s "$report" ]; then
+            if restrictions && [ -s "$report" ]; then
               node n8n/build.mjs
               git reset -q --soft HEAD~1  # la medición entera ya está en bot/registry/<rama>
               git add registry/ n8n/dist
@@ -165,9 +194,13 @@ jobs:
                 echo "Ya estaban en la rama principal." >> "$report"
               else
                 git commit -q -m "Robots.txt restrictions from the source probe (the full registry fails the tests)"
-                if push_main; then
+                rc=0
+                push_main || rc=$?
+                if [ "$rc" = 0 ]; then
                   echo "Se escribieron en la rama principal; el resto de la medición quedó en \`bot/registry/$GITHUB_REF_NAME\`." >> "$report"
                   echo "::warning::Las restricciones de robots.txt de la medición se escribieron en $GITHUB_REF_NAME"
+                elif [ "$rc" = 4 ] && to_pr; then
+                  echo "GitHub no aceptó escribirlas en la rama principal: [abrir el PR]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...bot/registry-pr/$GITHUB_REF_NAME?quick_pull=1) y fusionarlo sin esperar al resto de la medición, que quedó en \`bot/registry/$GITHUB_REF_NAME\`." >> "$report"
                 else
                   echo "No se pudieron escribir en la rama principal (el rebase o el push fallaron): hay que hacerlo a mano." >> "$report"
                 fi
@@ -181,6 +214,8 @@ jobs:
       - name: Open an issue when the new registry fails the tests
         if: always() && (steps.gate.outcome == 'failure' || steps.commit.outputs.gate == 'failure') && github.ref_name == (github.event.repository.default_branch || 'main')
         uses: actions/github-script@v9
+        env:
+          PR_BRANCH: ${{ steps.commit.outputs.pr }}
         with:
           script: |
             const fs = require('fs');
@@ -190,20 +225,35 @@ jobs:
             const where = `\`bot/registry/${context.ref.replace('refs/heads/', '')}\``;
             const report = `${process.env.RUNNER_TEMP}/registry-restricted.md`;
             const restricted = fs.existsSync(report) ? `\n\n${fs.readFileSync(report, 'utf8').trim()}` : '';
-            const body = `La sonda semanal ${url} midió las fuentes, pero con el registro nuevo fallan las pruebas: si cambió, quedó en la rama ${where} y no en la principal, así que el recolector del Perú y n8n siguen con el anterior, salvo lo que la medición restringe por robots.txt. Ver los pasos «Test the new registry» y «Commit».${restricted}\n\n<!-- enso-fp:registry-gate -->`;
+            const salvo = process.env.PR_BRANCH ? '' : ', salvo lo que la medición restringe por robots.txt';
+            const body = `La sonda semanal ${url} midió las fuentes, pero con el registro nuevo fallan las pruebas: si cambió, quedó en la rama ${where} y no en la principal, así que el recolector del Perú y n8n siguen con el anterior${salvo}. Ver los pasos «Test the new registry» y «Commit».${restricted}\n\n<!-- enso-fp:registry-gate -->`;
             const prev = open.find(i => (i.body || '').includes('enso-fp:registry-gate'));
             if (prev) await github.rest.issues.createComment({ ...context.repo, issue_number: prev.number, body: `Volvió a fallar: ${url}${restricted}` });
             else await github.rest.issues.create({ ...context.repo, title, body, labels: ['incidente-datos'] });
       - name: Close the registry issue after a registry that passes
         if: success() && steps.gate.outcome == 'success' && github.ref_name == (github.event.repository.default_branch || 'main')
         uses: actions/github-script@v9
+        env:
+          PR_BRANCH: ${{ steps.commit.outputs.pr }}
         with:
           script: |
+            const donde = process.env.PR_BRANCH ? `espera un PR desde \`${process.env.PR_BRANCH}\`` : 'está en la rama principal';
             const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'incidente-datos', per_page: 100 });
             for (const i of open.filter(i => (i.body || '').includes('enso-fp:registry-gate'))) {
-              await github.rest.issues.createComment({ ...context.repo, issue_number: i.number, body: 'El registro medido volvió a pasar las pruebas y está en la rama principal. Se cierra automáticamente.' });
+              await github.rest.issues.createComment({ ...context.repo, issue_number: i.number, body: `El registro medido volvió a pasar las pruebas y ${donde}. Se cierra automáticamente.` });
               await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: 'closed', state_reason: 'completed' });
             }
+      # Con main protegida, el registro espera un PR: el issue trae el enlace. Se cierra al fusionarlo o cuando una
+      # corrida vuelve a escribir en main.
+      - name: Ask for the pull request when main did not take the push
+        if: success() && github.ref_name == (github.event.repository.default_branch || 'main')
+        uses: actions/github-script@v9
+        env:
+          PR_BRANCH: ${{ steps.commit.outputs.pr }}
+        with:
+          script: |
+            const { run } = require('./.github/scripts/registry-pr.cjs');
+            await run({ github, context, core });
 
   # Enlaces «fuente en vivo» y «documentación» que el sitio muestra (tools/check_links.py): un enlace roto no rompe
   # ningún dato, así que nadie lo veía (la documentación de PSL para Niño 1+2 respondía HTTP 200 con «Page Not Found»).
