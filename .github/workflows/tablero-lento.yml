@@ -1,0 +1,51 @@
+# Tablero estratégico: una vez al día baja los boletines que no caben en la corrida de cada hora (el de leptospirosis tarda
+# más de 7 minutos) y deja sus cifras en la caché que lee tablero.yml. Si no hay edición nueva termina en segundos.
+# No envía nada ni usa secretos. Ver docs/tablero/externo.md.
+name: tablero-lento
+
+on:
+  schedule:
+    - cron: '34 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: enso-tablero-lento
+  cancel-in-progress: false
+
+jobs:
+  boletines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements.txt
+
+      - name: Restore the last edition read
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/tablero-lento.json
+          key: enso-tablero-lento-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: enso-tablero-lento-
+
+      - name: Read the slow bulletins
+        working-directory: python
+        shell: bash
+        run: python -m enso.tablero.ext_lento --memoria "$RUNNER_TEMP/tablero-lento.json" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save it for the hourly run
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/tablero-lento.json
+          key: enso-tablero-lento-${{ github.run_id }}-${{ github.run_attempt }}
