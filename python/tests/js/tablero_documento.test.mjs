@@ -286,3 +286,49 @@ describe('el ejemplo del contrato', () => {
     assert.deepEqual(validarDocumento(d), []);
   });
 });
+
+describe('ayer: el mismo documento, 24 horas antes', () => {
+  const ayer = async (rol = 'lectura', headers = {}) => pedir(env, 'ayer', { cookie: await entrar(env, rol), headers });
+  const reporte = (estado, corte) => ({ ...editable(deTipo('continuidad')[0], corte), estado, causas: estado === 'abierta' ? [] : ['agua'] });
+
+  it('da la última revisión que ya valía a esa hora, también si se escribió tarde', async () => {
+    await conSedes(env);
+    const c = await entrar(env, 'canales');
+    await guardar(env, c, 'continuidad', reporte('abierta', '2027-01-03T12:00:00Z'), 0);
+    await guardar(env, c, 'continuidad', reporte('cerrada', '2027-01-03T12:00:01Z'), 1);
+    let d = await (await ayer()).json();
+    const estados = (doc) => doc.registros.filter((r) => r.tipo === 'continuidad').map((r) => [r.estado, r.rev]);
+    assert.deepEqual([d.generadoEn, estados(d)], ['2027-01-03T12:00:00Z', [['abierta', 1]]]);
+    assert.deepEqual(estados(await interno()), [['cerrada', 2]]);
+    // Hoy se corrige lo de ayer: la revisión es nueva, la hora del dato es la de entonces.
+    await guardar(env, c, 'continuidad', reporte('restringida', '2027-01-03T11:30:00Z'), 2);
+    d = await (await ayer()).json();
+    assert.deepEqual(estados(d), [['restringida', 3]]);
+    assert.deepEqual(validarDocumento(d), []);
+  });
+
+  it('sin reportes de ayer los pide como faltantes: nunca un cero', async () => {
+    await conSedes(env);
+    await guardar(env, await entrar(env, 'canales'), 'continuidad', reporte('abierta', AHORA));
+    const d = await (await ayer()).json();
+    assert.equal(d.registros.filter((r) => r.tipo === 'continuidad').length, 0);
+    assert.deepEqual(faltan(d, 'continuidad'), [['DEMO-01', null], ['DEMO-02', null], ['DEMO-03', null]]);
+  });
+
+  it('trae la salud del personal, que vive en otra tabla', async () => {
+    await guardar(env, await entrar(env, 'personas'), 'salud_personal', editable(deTipo('salud_personal')[0], '2027-01-03T10:00:00Z'));
+    const d = await (await ayer()).json();
+    assert.deepEqual(d.registros.map((r) => [r.tipo, r.enfermos]), [['salud_personal', 14]]);
+  });
+
+  it('lo ven los mismos que ven el tablero, y 304 si nada cambió', async () => {
+    assert.equal((await pedir(env, 'ayer')).status, 401);
+    assert.equal((await ayer('canales')).status, 403);
+    await conSedes(env);
+    const etag = (await ayer()).headers.get('ETag');
+    alas('2027-01-04T12:01:00Z');
+    assert.equal((await ayer('lectura', { 'If-None-Match': etag })).status, 304);
+    await guardar(env, await entrar(env, 'canales'), 'continuidad', reporte('abierta', '2027-01-03T11:00:00Z'));
+    assert.equal((await ayer('lectura', { 'If-None-Match': etag })).status, 200);
+  });
+});

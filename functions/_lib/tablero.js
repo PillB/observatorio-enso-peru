@@ -3,6 +3,7 @@
 //
 //   POST login, POST logout, GET me           sesión de 12 horas (sesion.js)
 //   GET  estado                               {externo, interno, prospectiva} con ETag; solo quien lee los nueve tipos
+//   GET  ayer                                 el documento interno de hace 24 horas, para decir «ayer operaban 93»
 //   GET  registros?tipo=   POST registros     lo vigente de un tipo; una revisión nueva con expectedRev
 //   POST registros/lote                       hasta 500 filas, todo o nada
 //   GET  historial?id=     GET exportar?tipo= para el área que escribe ese tipo
@@ -14,7 +15,7 @@
 // registros de Cloudflare es la ruta y la clase del error, nunca su texto.
 
 import { exigirAccess } from './tablero-access.js';
-import { crearTablas, esDemo, leerVigentes, aRegistro, modo } from './tablero-base.js';
+import { crearTablas, esDemo, horaZ, leerAlCorte, leerVigentes, aRegistro, modo } from './tablero-base.js';
 import { guardarConfig, leerConfig, verConfig } from './tablero-config.js';
 import { documentoInterno } from './tablero-documento.js';
 import { guardarDocumento, recibir, tokenListo } from './tablero-ingesta.js';
@@ -48,8 +49,34 @@ const consola = createConsole({
 
 const ULTIMO = 'SELECT generado_en, sha256, cuerpo FROM publicaciones WHERE demo = ? AND tipo = ? ORDER BY generado_en DESC LIMIT 1';
 
-async function estado({ db, env, request, session }) {
-  if (!veTodo(session.roles)) return fail(403, 'Su cuenta no ve el tablero completo. Pida el rol de lectura.');
+/** Responde `cuerpo`, o 304 si quien pregunta ya lo tiene. */
+function conEtiqueta(request, cuerpo, etag) {
+  const base = Object.fromEntries(json({}).headers);
+  if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ...base, ETag: etag } });
+  return new Response(cuerpo, { headers: { ...base, ETag: etag } });
+}
+
+const soloQuienVeTodo = (f) => (c) => (veTodo(c.session.roles) ? f(c) : fail(403, 'Su cuenta no ve el tablero completo. Pida el rol de lectura.'));
+
+const UN_DIA = 24 * 3600e3;
+
+/**
+ * El mismo documento interno, como era hace 24 horas: a la misma hora del día, para que la diferencia no sea la hora.
+ * El catálogo y la configuración son los de hoy; si no, una sede agregada hoy cambiaría el total de ayer. La hora de una
+ * sede editada después se recorta a la del documento, que por contrato no lleva nada posterior a su propia hora.
+ */
+async function ayer({ db, env, request }) {
+  const demo = esDemo(env);
+  const ahora = Date.now() - UN_DIA;
+  const hora = horaZ(ahora);
+  const [pasadas, sedes, { config }] = await Promise.all([leerAlCorte(db, demo, hora), leerVigentes(db, demo, 'sede'), leerConfig(db, demo)]);
+  const catalogo = sedes.map((s) => ({ ...s, corte: s.corte > hora ? hora : s.corte }));
+  const registros = [...catalogo, ...pasadas.filter((f) => f.tipo !== 'sede')].map(aRegistro);
+  const doc = documentoInterno({ registros, config, demo, ahora });
+  return conEtiqueta(request, JSON.stringify(doc), `"${await sha256(JSON.stringify([registros.map((r) => [r.id, r.rev]), doc.registros.length, config, doc.faltantes]))}"`);
+}
+
+async function estado({ db, env, request }) {
   const demo = esDemo(env);
   const [externo, prospectiva, filas, { config }] = await Promise.all([
     db.prepare(ULTIMO).bind(demo, 'externo').first(), db.prepare(ULTIMO).bind(demo, 'prospectiva').first(),
@@ -60,9 +87,7 @@ async function estado({ db, env, request, session }) {
   const cuerpo = `{"externo":${externo?.cuerpo ?? 'null'},"interno":${JSON.stringify(interno)},"prospectiva":${prospectiva?.cuerpo ?? 'null'}}`;
   // generadoEn cambia en cada lectura: fuera de la etiqueta, para que «nada cambió» se pueda responder con 304.
   const etag = `"${await sha256([externo?.sha256, prospectiva?.sha256, JSON.stringify({ ...interno, generadoEn: null })].join('|'))}"`;
-  const base = Object.fromEntries(json({}).headers);
-  if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ...base, ETag: etag } });
-  return new Response(cuerpo, { headers: { ...base, ETag: etag } });
+  return conEtiqueta(request, cuerpo, etag);
 }
 
 const horasDesde = (f) => (f ? Math.max(0, Math.round((Date.now() - Date.parse(f.generado_en)) / 36e3) / 100) : null); // centésimas: la vigilancia avisa a las 3 h 01 min
@@ -81,7 +106,8 @@ const soloAdmin = (f) => (c) => (c.session.roles.includes('admin') ? f(c) : fail
 const CON_SESION = {
   logout: { POST: (c) => consola.logout(c.env, c.session, c.ip) },
   me: { GET: (c) => json({ ...perfil(c.session.username, c.session, c.env), expiresAt: c.session.expiresAt }) },
-  estado: { GET: estado },
+  estado: { GET: soloQuienVeTodo(estado) },
+  ayer: { GET: soloQuienVeTodo(ayer) },
   registros: { GET: listarRegistros, POST: guardarRegistro },
   'registros/lote': { POST: guardarLote },
   historial: { GET: verHistorial },

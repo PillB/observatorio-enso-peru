@@ -16,6 +16,7 @@ y nunca repiten lo enviado.
 | `POST login` `{username, password}` | Cualquiera con cuenta | `{usuario, roles, modo, veTablero, leer, escribir, expiresAt}` y la cookie de 12 horas |
 | `GET me`, `POST logout` | Con sesión | Lo mismo que el ingreso; cierra la sesión |
 | `GET estado` | Quien lee los nueve tipos (`lectura`, `seguimiento`) | `{externo, interno, prospectiva}` y `ETag`; `null` si nunca llegó. Con `If-None-Match` igual, 304 |
+| `GET ayer` | Los mismos | El documento interno como era hace 24 horas, con `ETag`: de cada registro, la última revisión cuya hora del dato ya había llegado. El catálogo y la configuración son los de hoy. Lo que nadie reportó ese día va en `faltantes` |
 | `GET registros?tipo=` | Quien lee ese tipo | `{registros, faltantes, confirmaciones, maxHoras, puedeEscribir}` |
 | `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado |
 | `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
@@ -157,6 +158,14 @@ La hace quien administra la cuenta de Cloudflare. Hasta tener la aprobación de 
    secreto `TABLERO_INGESTA_TOKEN` en Cloudflare y secreto `TABLERO_INGESTA_TOKEN` en GitHub Actions.
 5. **Modo.** Variable `TABLERO_MODO` = `demo`.
 6. Volver a desplegar y abrir `/api/tablero/salud`: debe decir `"configurado":true`.
+
+Para llenar las pantallas con datos inventados: una cuenta con los roles `canales`, `mantenimiento`, `personas`,
+`seguridad`, `gestion_riesgo` y `seguimiento`, y
+
+    cd python && TABLERO_DEMO_CLAVE=… python -m tools.tablero_demo --url https://<el sitio> --usuario <la cuenta>
+
+Carga diez agencias `DEMO-…` con el corte de ayer y el de hoy, y solo funciona con `TABLERO_MODO` = `demo`. Los cortes
+vencen: conviene repetir la orden el día que se vaya a mostrar.
 
 Opcional: Cloudflare Access delante de `/admin/tablero*`, `/tablero*` y `/api/tablero*`, dejando fuera
 `/api/tablero/ingesta/*` y `/api/tablero/salud`, con `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD`. La API comprueba la firma del pase.

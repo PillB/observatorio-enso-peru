@@ -61,5 +61,19 @@ export async function leerVigentes(db, demo, tipo = null) {
   return (await q.all()).results;
 }
 
+// Se parte de `vigentes` y se busca cada revisión por su índice (demo, id, rev): recorrer todo el historial gastaría el
+// cupo diario de lecturas. CROSS JOIN fija ese orden en SQLite.
+const AL_CORTE = (tabla, tipos) => `SELECT r.tipo, r.id, r.rev, r.corte, r.autor, r.confirmaciones, r.cuerpo
+  FROM vigentes v CROSS JOIN ${tabla} r ON r.demo = v.demo AND r.id = v.id AND r.rev = (SELECT x.rev FROM ${tabla} x
+    WHERE x.demo = v.demo AND x.id = v.id AND x.corte <= ?2 ORDER BY x.rev DESC LIMIT 1)
+  WHERE v.demo = ?1 AND v.tipo ${tipos} ORDER BY r.tipo, r.id`;
+
+/** Lo que valía a una hora pasada: de cada registro, la última revisión cuya hora del dato no es posterior. */
+export async function leerAlCorte(db, demo, corte) {
+  const consultas = [['registros', "<> 'salud_personal'"], ['registros_salud', "= 'salud_personal'"]];
+  const partes = await Promise.all(consultas.map(([tabla, tipos]) => db.prepare(AL_CORTE(tabla, tipos)).bind(demo, corte).all()));
+  return partes.flatMap((p) => p.results);
+}
+
 /** La fila de la base como registro del contrato. El cuerpo guarda la nota y los campos propios del tipo. */
 export const aRegistro = (f) => ({ tipo: f.tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) });
