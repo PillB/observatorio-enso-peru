@@ -346,9 +346,16 @@ def test_the_tour_window_leaves_the_opened_section_and_version_panel_in_view(sit
         expect(title).to_have_text("Estados oficiales")
         expect(pg.locator("#ver-pop")).to_be_hidden()
         expect(pop.locator(".tour-body")).to_be_visible()
+        # Pasar a la ventana sin apretar nada (con el teclado, o el foco que pone el tutorial en cada paso) sí cierra la
+        # lista: si no, seguía abierta en los pasos que se avanzan con las flechas.
+        pop.locator("[data-act='prev']").click()
+        _ready(pg)
+        pg.locator('#nav [data-group="nino"] .nav-gbtn').click()
+        expect(pg.locator("#ng-nino")).to_be_visible()
+        pop.locator("[data-act='next']").focus()
+        expect(pg.locator("#ng-nino")).to_be_hidden()
         # Con una lista abierta la ventana está en otro sitio: no puede moverse entre apretar y soltar el botón
         # (``delay``: lo que tarda un dedo o un ratón), o el toque no llega.
-        pop.locator("[data-act='prev']").click()
         for act in ("next", "close"):
             _ready(pg)
             expect(title).to_have_text("Las pestañas")

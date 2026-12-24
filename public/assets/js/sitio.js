@@ -137,9 +137,9 @@ function wireNavB(nav) {
     else if (e.key === 'End' && i >= 0) { e.preventDefault(); links[links.length - 1].focus(); }
   });
   // Al salir con el teclado. (No con «focusout»: Safari no enfoca lo que se pulsa y cerraría el menú antes del clic.)
-  // La ventana del tutorial no cuenta: se aparta del menú abierto, y cerrarlo al apretar uno de sus botones la movía
-  // antes de soltar, así que «Siguiente» no respondía. Lo cierra el clic.
-  document.addEventListener('focusin', (e) => { if (!e.target.closest?.('.nav-group, .tour-ui')) closeMenus(); });
+  // Salvo mientras se aprieta un botón del tutorial (:active): su ventana se aparta del menú abierto, y cerrarlo ahí la
+  // movía antes de soltar, así que «Siguiente» no respondía. Ese menú lo cierra el clic.
+  document.addEventListener('focusin', (e) => { if (!e.target.closest?.('.nav-group, .tour-ui :active')) closeMenus(); });
   document.addEventListener('click', (e) => { if (!e.target.closest?.('.nav-group')) closeMenus(); });
 }
 
