@@ -1697,7 +1697,8 @@ def _links_not_painted(pg, group):
 @pytest.mark.parametrize("route,hint", [("", "more-right"), ("asistente", "more-left")])
 def test_switching_from_a_to_b_opens_menus_that_can_be_seen(site, browser, route, hint, width, height):
     """24 dic 2026: al pasar de la A a la B con el selector, la fila (el mismo elemento) conservaba el desvanecido de la
-    A, y los cuatro menús se abrían sin verse. Las pruebas de la B entraban por ?sitio=B, sin pasar por la A."""
+    A, y los cuatro menús se abrían sin verse. test_uso.py ya hacía ese cambio y abría «El Niño», y pasó durante los 24
+    días del error: solo los píxeles lo muestran."""
     base, _ = site
     ctx = browser.new_context(viewport={"width": width, "height": height}, locale="es-PE")
     pg = ctx.new_page()
@@ -1731,9 +1732,16 @@ def test_narrowing_the_window_with_a_menu_open_keeps_it_on_the_screen(site, play
     opts = {"executable_path": exe} if exe else {}
     b = playwright.chromium.launch(ignore_default_args=["--hide-scrollbars"], **opts)
     try:
-        pg = b.new_page(viewport={"width": 820, "height": 800}, locale="es-PE")
+        pg = b.new_page(viewport={"width": 570, "height": 800}, locale="es-PE")
         go(pg, base, "?sitio=B")
         assert pg.evaluate("innerWidth - document.documentElement.clientWidth") > 0  # la barra ocupa sitio
+        # Abierto ya en la ventana angosta: cabe desde el principio.
+        pg.locator('#nav [data-group="datos"] .nav-gbtn').click()
+        box, visible = pg.locator("#ng-datos").bounding_box(), pg.evaluate("document.documentElement.clientWidth")
+        assert box["x"] >= 0 and box["x"] + box["width"] <= visible, (visible, box)
+        pg.keyboard.press("Escape")
+        # Abierto en una ventana ancha, que después se angosta.
+        pg.set_viewport_size({"width": 820, "height": 800})
         pg.locator('#nav [data-group="datos"] .nav-gbtn').click()
         for width in (600, 570):  # más de 560: en el teléfono el menú ocupa toda la fila
             pg.set_viewport_size({"width": width, "height": 800})
@@ -1744,6 +1752,67 @@ def test_narrowing_the_window_with_a_menu_open_keeps_it_on_the_screen(site, play
             assert not _links_not_painted(pg, "datos"), width
     finally:
         b.close()
+
+
+@pytest.mark.parametrize("group,last", [("nino", "historia"), ("lugares", "mapa")])
+def test_every_tab_of_a_long_menu_is_reachable_on_a_phone_held_sideways(site, browser, group, last):
+    """A 568×320 la cuarta pestaña de «El Niño» y de «Lugares» quedaba entera bajo la pantalla, y desplazar la página no
+    la traía: el menú cuelga de la cabecera fija. Ahora el menú no pasa del borde y se desplaza por dentro."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 568, "height": 320}, is_mobile=True, has_touch=True, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        go(pg, base, "?sitio=B")
+        pg.locator(f'#nav [data-group="{group}"] .nav-gbtn').tap()
+        box = pg.locator(f"#ng-{group}").bounding_box()
+        assert box["y"] + box["height"] <= 320, box
+        pg.locator(f'#ng-{group} a[data-route="{last}"]').tap(timeout=4000)  # se desplaza hasta ella, como el dedo
+        expect(pg.locator(f'#nav a[data-route="{last}"]')).to_have_attribute("aria-current", "page")
+    finally:
+        ctx.close()
+
+
+def test_an_open_menu_still_fits_when_the_phone_header_comes_back(site, browser):
+    """En un teléfono la cabecera fija deja su primera fila arriba al desplazar la página: un menú abierto a media
+    página baja con ella al volver al principio, y su alto se vuelve a medir."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 360}, is_mobile=True, has_touch=True, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        go(pg, base, "?sitio=B")
+        # (Sin wait_for_function: la CSP del sitio no le deja evaluar texto.)
+        header = "() => document.querySelector('.site-header').getBoundingClientRect().top"
+        pg.evaluate("scrollTo(0, 900)")
+        pg.wait_for_timeout(200)
+        assert pg.evaluate(header) < -20
+        pg.locator('#nav [data-group="nino"] .nav-gbtn').tap()
+        before = pg.locator("#ng-nino").bounding_box()
+        pg.evaluate("scrollTo(0, 0)")
+        pg.wait_for_timeout(200)
+        assert pg.evaluate(header) == 0
+        after = pg.locator("#ng-nino").bounding_box()
+        assert after["y"] > before["y"] + 20, (before, after)  # el menú bajó con la cabecera
+        assert after["y"] + after["height"] <= 360, (before, after)
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("width", [561, 600, 680, 760, 761])
+def test_the_version_panel_shows_its_options_on_a_small_tablet(site, browser, width):
+    """Colgado de su botón, el panel se salía por la izquierda entre 561 y 680 px: los botones de «Versión A» y
+    «Versión B» quedaban fuera de la pantalla."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": width, "height": 800}, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        go(pg, base)
+        pg.locator("#ver-btn").click()
+        box = pg.locator("#ver-pop").bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= width, box
+        pg.locator("#ver-pop input[name=sitio][value=B]").click(timeout=4000)
+        expect(pg.locator("html")).to_have_attribute("data-sitio", "B")
+    finally:
+        ctx.close()
 
 
 @pytest.mark.parametrize("width", [320, 390, 560])

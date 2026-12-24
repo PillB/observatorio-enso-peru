@@ -92,13 +92,18 @@ function closeMenus(except = null) {
   });
 }
 
-/** Que el menú abierto no se salga de la pantalla por la derecha: al abrirlo y al cambiar el ancho de la ventana. */
-function placeMenu(m) {
+/**
+ * Que el menú abierto quepa en la pantalla: al abrirlo, al cambiar el tamaño de la ventana y al desplazar la página (en
+ * el teléfono la cabecera fija sube y el menú con ella). Lo que no cabe de alto se desplaza dentro del menú: la
+ * cabecera es fija, así que desplazar la página no traía las últimas pestañas en un teléfono acostado.
+ */
+function placeMenu(m = $('.nav-menu:not([hidden])')) {
   if (!m) return;
+  const { clientWidth: w, clientHeight: h } = document.documentElement; // sin las barras (innerWidth las cuenta)
   m.style.left = '';
-  const right = document.documentElement.clientWidth - 8; // sin la barra de desplazamiento (innerWidth la cuenta)
   const r = m.getBoundingClientRect();
-  if (r.right > right) m.style.left = `${right - r.right}px`;
+  if (r.right > w - 8) m.style.left = `${w - 8 - r.right}px`;
+  m.style.maxHeight = `${Math.max(96, h - 8 - r.top)}px`; // sin quitarlo antes: el menú volvería a su principio
 }
 
 function openMenu(g, focusFirst = false) {
@@ -612,10 +617,11 @@ export function initSite(opts = {}) {
   drawNav();
   watchRow($('#nav'));
   addEventListener('resize', () => {
-    placeMenu($('.nav-menu:not([hidden])'));
+    placeMenu();
     edgeHint($('#nav'));
     edgeHint($('#subnav .subnav-inner'));
   }, { passive: true });
+  addEventListener('scroll', () => placeMenu(), { passive: true });
   // Las letras llegan después del primer dibujo y cambian el ancho de cada pestaña.
   document.fonts?.ready.then(() => syncNav(currentRoute));
   mountSwitcher();

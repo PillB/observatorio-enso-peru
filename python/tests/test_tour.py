@@ -311,6 +311,42 @@ def test_tour_follows_resizes_rotation_and_theme_changes(site, browser):
         ctx.close()
 
 
+@pytest.mark.parametrize("w,h", [(390, 844), (820, 1180), (1366, 768)])
+def test_the_tour_window_leaves_the_opened_section_and_version_panel_in_view(site, browser, w, h):
+    """El primer paso del «Inicio rápido» dice «toque una para ver sus pestañas» y habla del botón «Versión», y su ventana
+    tapaba la lista y el panel que se abrían (en el teléfono, las 12 pestañas de los cuatro menús)."""
+    base, _ = site
+    ctx, pg = _ctx(browser, w, h)
+    covered = """(sel) => [...document.querySelectorAll(sel)].filter((e) => {
+        const r = e.getBoundingClientRect(), pop = document.querySelector('.tour-pop').getBoundingClientRect();
+        return r.width && pop.left < r.right && r.left < pop.right && pop.top < r.bottom && r.top < pop.bottom;
+      }).map((e) => e.textContent.trim().slice(0, 30))"""
+    try:
+        _start(pg, base, "inicio", "?sitio=B")
+        _ready(pg)
+        expect(pg.locator("#tour-title")).to_have_text("Las pestañas")
+        bad = {}
+        for group in ("inicio", "nino", "lugares", "datos"):
+            pg.locator(f'#nav [data-group="{group}"] .nav-gbtn').click()
+            expect(pg.locator(f"#ng-{group}")).to_be_visible()
+            pg.wait_for_timeout(100)  # la ventana se recoloca en el cuadro siguiente
+            bad[group] = pg.evaluate(covered, f"#ng-{group} a")
+        pg.locator("#ver-btn").click()
+        pg.wait_for_timeout(100)
+        bad["versión"] = pg.evaluate(covered, "#ver-pop .ver-opt")
+        assert not any(bad.values()), bad
+        # Al cerrarlo, el recorrido sigue: la ventana vuelve entera junto a la fila de pestañas.
+        pg.keyboard.press("Escape")
+        expect(pg.locator("#ver-pop")).to_be_hidden()
+        expect(pg.locator(".tour-pop")).not_to_have_class("tour-pop tour-pill")
+        pg.locator(".tour-pop [data-act='next']").click()
+        _ready(pg)
+        expect(pg.locator("#tour-title")).not_to_have_text("Las pestañas")
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
 def test_each_tab_has_a_button_for_its_own_tour(site, browser):
     base, _ = site
     ctx, pg = _ctx(browser, 1280, 900)

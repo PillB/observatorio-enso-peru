@@ -645,8 +645,9 @@ export class Tour {
     const pop = ui.pop;
     const pill = pop.classList.contains('tour-pill');
     const size = { width: pop.offsetWidth, height: pop.offsetHeight };
-    // Los tooltips de los mapas también se esquivan (están sobre la cabecera: cuentan enteros para la píldora).
-    const tips = [...document.querySelectorAll('.amap-tip:not([hidden]), .hz-tip:not([hidden])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
+    // Los tooltips de los mapas también se esquivan (están sobre la cabecera: cuentan enteros para la píldora). Y lo que
+    // la persona abre desde la cabecera: el paso «Las pestañas» invita a tocar una sección y tapaba la lista que se abría.
+    const tips = [...document.querySelectorAll('.amap-tip:not([hidden]), .hz-tip:not([hidden]), .nav-menu:not([hidden]), .ver-pop:not([hidden])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
     const avoid = [...this.avoidRects(), ...tips];
     let pos;
     if (pill) {

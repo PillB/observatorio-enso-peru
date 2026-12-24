@@ -1410,7 +1410,9 @@ table.data.bol-table td.num { text-align: right; white-space: nowrap; }
 .ver-opt input { margin-top: 3px; accent-color: var(--brand); width: 18px; height: 18px; flex: none; }
 .ver-opt-l { display: grid; gap: 2px; }
 .ver-optout { margin-top: 14px; background: transparent; }
-@media (max-width: 560px) { .ver-pop { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; } }
+/* Colgado de su botón, el panel (380 px) se salía por la izquierda entre 561 y 680 px, con las opciones fuera. */
+@media (max-width: 760px) { .ver-pop { position: fixed; right: 12px; top: 64px; } }
+@media (max-width: 560px) { .ver-pop { left: 12px; width: auto; } }
 
 /* Navegación agrupada (versión B) */
 .nav-grouped { overflow: visible; flex-wrap: wrap; }
@@ -1420,7 +1422,7 @@ table.data.bol-table td.num { text-align: right; white-space: nowrap; }
 .nav-gbtn .chev { width: 14px; height: 14px; transition: transform 0.15s; }
 .nav-gbtn[aria-expanded='true'] .chev { transform: rotate(180deg); }
 .nav-group.active > .nav-gbtn, .nav-grouped a.nav-solo[aria-current='page'] { color: var(--brand); border-bottom-color: var(--brand); }
-.nav-menu { position: absolute; left: 0; top: 100%; z-index: 55; min-width: 280px; max-width: calc(100vw - 16px); padding: 6px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2); display: grid; gap: 2px; }
+.nav-menu { position: absolute; left: 0; top: 100%; z-index: 55; min-width: 280px; max-width: calc(100vw - 16px); padding: 6px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2); display: grid; gap: 2px; overflow-y: auto; overscroll-behavior: contain; } /* el alto máximo lo pone placeMenu (sitio.js) */
 .nav-menu[hidden] { display: none; }
 .nav .nav-menu a { display: flex; align-items: flex-start; gap: 10px; white-space: normal; border: 0; border-radius: var(--radius-s); padding: 9px 10px; }
 .nav .nav-menu a:hover, .nav .nav-menu a:focus-visible { background: var(--bg-sunk); }
