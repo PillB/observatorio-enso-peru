@@ -183,7 +183,7 @@
     <text class="ar-t" x="329" y="549.8" font-size="10.5" text-anchor="middle">7</text>
   </g>
   <g class="ar-edge" id="af-e-8" data-edge="8" data-from="peru-archive-pages" data-to="peru-collector" tabindex="0">
-    <title>8. Páginas del Estado que guarda el Perú → Recolector en el Perú: solo archivo, desde el Perú. Cada noche el recolector baja las 13 páginas de su lista fija para guardar el original. Las que no responden desde EE. UU. (peru-server en el registro) solo llegan por aquí.</title>
+    <title>8. Páginas del Estado que guarda el Perú → Recolector en el Perú: solo archivo, desde el Perú. Cada noche el recolector baja las 15 páginas de su lista fija para guardar el original. Las que no responden desde EE. UU. (peru-server en el registro) solo llegan por aquí.</title>
     <path class="ar-e ar-e-data" d="M286 792 L348 792 Q354 792 354 786 L354 414 Q354 408 360 408 L399 408" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="320" cy="792" r="9"/>
     <text class="ar-t" x="320" y="795.8" font-size="10.5" text-anchor="middle">8</text>
@@ -984,14 +984,14 @@
     <a class="ar-annex" href="anexos/a11.svg" data-annex="a11"><title>Anexo A11: Memoria de desastres: catálogo histórico, indicadores y pestaña</title><rect class="ar-tag" x="243.3" y="1764.9" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="260.6" y="1777.4" font-size="10.5" text-anchor="middle">A11</text></a>
   </g>
   <g class="ar-node-g" id="af-n-registry-builder" data-node="registry-builder">
-    <title>Armado del registro. Junta los catálogos del código (168 feeds, 19 fuentes ENSO, 4 listados de documentos del ENFEN, del IMARPE y de gob.pe y 13 páginas del Perú) con las mediciones y decide el estado y los canales de cada URL.</title>
+    <title>Armado del registro. Junta los catálogos del código (168 feeds, 19 fuentes ENSO, 4 listados de documentos del ENFEN, del IMARPE y de gob.pe y 15 páginas del Perú) con las mediciones y decide el estado y los canales de cada URL.</title>
     <rect class="ar-node ar-g-pipeline" x="54" y="1948.6" width="232" height="137.1" rx="8"/>
     <rect class="ar-f-pipeline" x="54" y="1956.6" width="4" height="121.1" rx="2"/>
     <text class="ar-t" x="66" y="1973.1" font-size="12.5">Armado del registro</text>
     <text class="ar-s" x="66" y="1996.1" font-size="11">Junta los catálogos del código (168</text>
     <text class="ar-s" x="66" y="2011.2" font-size="11">feeds, 19 fuentes ENSO, 4 listados de</text>
     <text class="ar-s" x="66" y="2026.4" font-size="11">documentos del ENFEN, del IMARPE y</text>
-    <text class="ar-s" x="66" y="2041.6" font-size="11">de gob.pe y 13 páginas del Perú) con</text>
+    <text class="ar-s" x="66" y="2041.6" font-size="11">de gob.pe y 15 páginas del Perú) con</text>
     <text class="ar-s" x="66" y="2056.8" font-size="11">las mediciones y decide el estado y</text>
     <text class="ar-s" x="66" y="2072" font-size="11">los canales de cada URL.</text>
     <a class="ar-annex" href="anexos/a1.svg" data-annex="a1"><title>Anexo A1: Fuentes, alcance y registro</title><rect class="ar-tag" x="250.6" y="1955.6" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="264.3" y="1968.1" font-size="10.5" text-anchor="middle">A1</text></a>
@@ -1728,7 +1728,7 @@
   <text class="ar-t" x="30" y="3697.3" font-size="10.5" text-anchor="middle">8</text>
   <text class="ar-t" x="50" y="3697.5" font-size="11.5">solo archivo, desde el Perú</text>
   <text class="ar-m" x="50" y="3711.5" font-size="10.5">Páginas del Estado que guarda el Perú → Recolector en el Perú · diario 21:00 Lima</text>
-  <text class="ar-s" x="50" y="3726.5" font-size="11">Cada noche el recolector baja las 13 páginas de su lista fija para guardar el original. Las que</text>
+  <text class="ar-s" x="50" y="3726.5" font-size="11">Cada noche el recolector baja las 15 páginas de su lista fija para guardar el original. Las que</text>
   <text class="ar-s" x="50" y="3741.5" font-size="11">no responden desde EE. UU. (peru-server en el registro) solo llegan por aquí.</text>
   <circle class="ar-badge ar-e-data" cx="30" cy="3764.5" r="9"/>
   <text class="ar-t" x="30" y="3768.3" font-size="10.5" text-anchor="middle">9</text>

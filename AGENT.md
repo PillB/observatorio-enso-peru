@@ -54,6 +54,18 @@ before every commit. A round that cannot name its test is not finished.
 
 Scratch worktrees: `git worktree add <scratch>/wt-<name> <branch> --detach`. Never prototype on the working branch.
 
+**Three rules for spending rounds well** (the owner's, December 2026; each with the evidence the PR must show):
+
+- **Reconsider the approach after 3 failed rounds.** A round failed if its exit test still fails, or if fixing it
+  broke another test. After the third, stop patching: write down what the three attempts had in common, go back to
+  round 1 with a different route, and say in the PR which assumption was wrong. Loosening the test is not a route.
+- **Focus subsequent reviews on newly modified code.** The first review reads everything; the next ones read the
+  diff since the last reviewed commit (`git diff <reviewed-sha>..HEAD`) plus the callers of what changed. Name that
+  sha in the PR. The full suite still runs once at the end: a narrower review never means a narrower gate.
+- **Flag similar bugs together.** When you find a bug, search for its pattern in the whole repository before fixing
+  it (same helper, same field, same wrong assumption) and list every hit in the PR, fixed or not. One root cause is
+  one fix, one test per distinct way it shows, and one row in section 6.
+
 ## 3. Tests: tautological tests are considered harmful
 
 A test earns its place only if it can fail for a plausible bug.
@@ -176,6 +188,23 @@ Every upstream here has already changed silently at least once (section 6). Rule
   reader changes; a parser fix must reach the value on the site, not only the next document.
 - **Links shown to people are data too.** Every `docs`/`home` link is checked weekly by `tools.check_links`, which
   treats a 200 page titled "not found" as broken.
+- **Never compare two level scales by their number.** Each reader maps its scale to the common 0–3 rank
+  (`enso/severity.py`) through a table tested against hand-written pairs. SENAMHI alone publishes 1–4 with 4 = red
+  (avisos, SILVIA), 1–3 with 3 = red (SONICS) and −1–3 (river stations). A field that looks like a level may be
+  something else: `control` in the rain-threshold layer runs from 1 = alert to 4 = more than an hour late, so it
+  mixes danger with freshness and stations over their threshold carry a 3.
+- **"Normal" needs a fresh reading.** A station at level 0 whose last value is two days old is *late*, not normal.
+  Derive the allowed delay from each station's real reporting interval; some report once a day.
+- **Rows are not places, and a response is not its own denominator.** Count distinct districts, not rows (one layer
+  had 2103 rows for 193 districts). A layer that lists only what is affected changes length every day (2369, then
+  1438 health centres), so percentages need a fixed census from another source.
+- **Archive short-lived sources from day one.** ECMWF open data keeps only the 12 latest runs online: a forecast that
+  was not archived can never be verified.
+- **Compare a forecast with an observation only over the same window.** SENAMHI's rain day runs from 07:00 to 07:00
+  in Lima (12z to 12z). One event that happened is an illustration, not a skill score: it says nothing about false
+  alarms.
+- **Read the licence and terms before building on a source**, and treat a 403 as an answer: ask for access or
+  register the fact by hand with its link. A free tier may exclude the use you intend.
 - When adding a source: archive a real response under `python/tests/fixtures/sources/`, add a parser test against it,
   a fingerprint, a plausibility range, a `stale_days` measured from its real publishing gaps (not guessed), and its
   block/variant behaviour.
@@ -213,6 +242,7 @@ Every upstream here has already changed silently at least once (section 6). Rule
 
 | 22 Dec 2026, building the sources deck: communiqué N° 22 was still published with the broken summary ("podría. EXTENDERSE…") and without its Niño 1+2 outlook a week after the reader was fixed; the PSL Niño 1+2 and 3.4 docs links answered HTTP 200 "Page Not Found"; since 20 Dec every COEN headline was published raw ("… – APURÍMAC (2).pdf") and urban fires reached the alert map | A communiqué was read once and reused while no newer one existed, so reader fixes never reached it; nobody checked links that carry no data; the COEN parser fell through to the raw title without any signal | Key every reused reading by its reader and re-read it from the archive (`communique-reread*`, `informe-reread*`); check every link the site shows, including soft-404s (`tools.check_links`); a parser that recognises an item but cannot read it says so (`Parsed.unread`, `feed-titles-unread`) instead of publishing it as is |
 | 22 Dec 2026, same day: the IMARPE repository answered Actions again after two months, the weekly probe moved its searches to Actions, and the registry gate failed because five documents said it does not answer Actions | The documents stated a measured, changing state as a fact | Documents say who measures a reachability that can change, not its value today; a source that has failed once keeps its Peru copy every night and the daily run falls back to it when the live request fails, whatever the registry says (`tests/test_imarpe_resiliencia.py`) |
+| 24 Dec 2026, measuring new sources before designing on them: three plausible readings were wrong. SENAMHI's `control` is not a danger level (2 stations over their threshold carried a 3, the "late" value); a layer's row count is not its total; and "act when the forecast passes 50 %" would have missed the 22 Dec Piura storm (130 mm in 24 h), for which the ensemble gave at most 42 % to "over 50 mm" at the city's grid cell | Field names and round numbers look self-explanatory; only measuring the layer and replaying a known event showed it | Measure a source and replay at least one known event **before** writing the design (round 1); an action threshold comes from the cost of acting against the loss avoided, not from a round number |
 
 ## 7. Fail verbose, with clear diagnostics
 
@@ -230,6 +260,11 @@ Every upstream here has already changed silently at least once (section 6). Rule
 - Generated files are regenerated, never hand-merged: `node n8n/build.mjs`, `python -m tools.architecture`.
 - Dev tools are pinned in `python/requirements-dev.txt`; CI runs Python 3.12 and Node 22.
 - Don't put secrets or personal data in commits, fixtures or requests to outside services.
+- **This repository and its site are public.** Internal data of any organisation (sites, staff, continuity, river
+  thresholds agreed in a meeting, transcripts) never enters the code, fixtures, data branches, `public/`, logs,
+  issues or PR text, not even "temporarily". Examples are invented and carry `"demo": true`;
+  `tests/test_datos_internos.py` fails on a tracked internal document without it. If one slips in, treat it as
+  leaked: tell the owner, because deleting the file does not remove it from the history.
 - Every trade-off goes in the PR description (section 1.4).
 
 ## 9. Domain rules learned the hard way
