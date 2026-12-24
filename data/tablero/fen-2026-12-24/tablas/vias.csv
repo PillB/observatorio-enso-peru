@@ -1,0 +1,127 @@
+codigo,ubigeo,departamento,provincia,distrito,fecha,estado,via,tramo,sector,causa,origen
+VIALES-007127,150811,Lima,Huaura,Sayán,2026-12-23,Interrumpido,PE-18,Churín - Oyón,Tectahuayin Km 116+660 - Km 116+690,Huaico,Precipitaciones pluviales
+VIALES-007126,140109,Lambayeque,Chiclayo,Nueva Arica,2026-12-23,Interrumpido,PE-1NI,Cayalti - Oyotún,Baden Leque Leque Km 39+400,Activación de quebrada,Precipitaciones pluviales
+VIALES-007110,210308,Puno,Carabaya,Ollachea,2026-12-21,Interrumpido,PE-34B,San Gabán - Ollachea,Thiune Km 251+520 - Km 251+620; Km 251+900 - Km 252+000; Km 253+300 - Km 253+700,Huaico,Precipitaciones pluviales
+VIALES-007033,200210,Piura,Ayabaca,Suyo,2026-12-08,Interrumpido,PE-1NL,Tambo Grande - Puente Macará,Puente Quiroz Km 104+473 - Km 104+781,Colapso de puente,Precipitaciones pluviales
+VIALES-007026,140109,Lambayeque,Chiclayo,Nueva Arica,2026-12-07,Interrumpido,PE-1NI,Cayalti - Oyotún,Baden Nanchoc Km 45+455 - Km 45+855,Activación de quebrada,Precipitaciones pluviales
+VIALES-006971,040303,Arequipa,Caravelí,Atico,2026-12-01,Interrumpido,PE-1S,Atico - Ocoña,Quebrada Honda Km 722+800 - Km 735+000,Derrumbe,Precipitaciones pluviales
+VIALES-006969,040206,Arequipa,Camaná,Ocoña,2026-12-01,Interrumpido,PE-1S,Atico - Ocoña,La Planchada Km 762+000 - Km 771+000,Derrumbe,Precipitaciones pluviales
+VIALES-007125,230101,Tacna,Tacna,Tacna,2026-12-23,Restringido,PE-38,Óvalo León - Salida Tarata,Calle 26 de mayo Km 1+200 - Km 1+400,Inundación,Precipitaciones pluviales
+VIALES-007124,040704,Arequipa,Islay,Islay,2026-12-23,Restringido,PE-1SD,Matarani - Mollendo,Matarani Km 90+000 - Km 97+000,Derrumbe,Precipitaciones pluviales
+VIALES-007123,200104,Piura,Piura,Castilla,2026-12-23,Restringido,PE-02D,Chapaira - La Obrilla,Chapaira Km 6+010 - Km 6+050,Erosión de Alcantarilla,Precipitaciones pluviales
+VIALES-007122,200104,Piura,Piura,Castilla,2026-12-23,Restringido,PE-02D,Miraflores - Chapaira,Miraflores Km 0+230 - Km 0+300,Erosión de Plataforma,Precipitaciones pluviales
+VIALES-007121,230303,Tacna,Jorge Basadre,Ite,2026-12-23,Restringido,PE-1SD,Ite - Ilo,Tacahuay Km 111+300 - Km 111+230,Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-007117,040303,Arequipa,Caravelí,Atico,2026-12-23,Restringido,PE-1S,Atico - Ocoña,Quebrada Honda Km 732+000 - Km 735+000,Derrumbe,Precipitaciones pluviales
+VIALES-007120,230303,Tacna,Jorge Basadre,Ite,2026-12-22,Restringido,PE-1SD,Ite - Tacahuay,Lomas de Tacahuay Km 275+580 - Km 275+630,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007119,230303,Tacna,Jorge Basadre,Ite,2026-12-22,Restringido,PE-1SD,Ite - Tacahuay,Lomas de Tacahuay Km 274+600 - Km 274+980,Huaico,Precipitaciones pluviales
+VIALES-007118,221003,San Martín,Tocache,Polvora,2026-12-22,Restringido,PE-5N,Tramo V - Campanilla Pizana,Puerto Pizana Km 672+150 - Km 672+300,Vandalismo / Daño por negligencia a terceros,Acción humana
+VIALES-007111,030405,Apurímac,Aymaraes,Colcabamba,2026-12-22,Restringido,PE-30A,Chalhuanca - Pte. Sawinto,Amoray Km 383+350 - Km 383+400,Deslizamiento,Precipitaciones pluviales
+VIALES-007112,050503,Ayacucho,La Mar,Ayna,2026-12-22,Restringido,PE-28B,Rosario - San Fransisco,Siato Km 168+900 - Km 169+230,Huaico,Precipitaciones pluviales
+VIALES-007109,100702,Huánuco,Marañón,Cholón,2026-12-21,Restringido,PE-12A,Huacrachuco - San Pedro,Santillán Km 281+200 -Km 281+500,Pérdida de plataforma,Precipitaciones pluviales
+VIALES-007113,200403,Piura,Morropón,Chalaco,2026-12-21,Restringido,PE-1NR,Salida a Chalaco - Entrada a Pacaipampa,Tierra Colorada Km 135+380 - Km 136+228,Erosión de obra de arte menor,Precipitaciones pluviales
+VIALES-007106,100902,Huánuco,Puerto Inca,Codo del Pozuzo,2026-12-20,Restringido,PE-5NA,Pozuzo - Codo del Pozuzo,La Huanca Km 168+180 - 168+500,Derrumbe,Precipitaciones pluviales
+VIALES-007108,030416,Apurímac,Aymaraes,Toraya,2026-12-20,Restringido,PE-30A,Chalhuanca - Pte. Sawinto,Km 375+040,Activación de quebrada,Precipitaciones pluviales
+VIALES-00715,200403,Piura,Morropón,Chalaco,2026-12-18,Restringido,PE-1NR,Salida a Chalaco - Entrada a Pacaipampa,Pamparumbe Km 99+274 - Km 99+289,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007097,040208,Arequipa,Camana,Samuel Pastor,2026-12-18,Restringido,PE-1S,Atico- Dv Quilca,La Punta Km 848+850 - Km 848+870,Incidente con materiales y residuos peligrosos,Acción humana
+VIALES-007095,060606,Cajamarca,Cutervo,Pimpingos,2026-12-17,Restringido,PE-3ND,Pimpingos - Cuyca,La Viña Km 133+040 - Km 133+140,Derrumbe,Precipitaciones pluviales
+VIALES-007094,010612,Amazonas,Rodríguez de Mendoza,Vista Alegre,2026-12-17,Restringido,PE-08B,El Dorado - Selva Alegre,El Dorado Km 514+704 - Km 514+743,Asentamiento de plataforma,Precipitaciones pluviales
+VIALES-007093,200403,Piura,Morropón,Chalaco,2026-12-16,Restringido,PE-1NR,Salida Pamparumbe - Entrada Palto Bajo,Santiago Km 102+000 - Km 104+660,Ahuellamiento,Precipitaciones pluviales
+VIALES-007090,060601,Cajamarca,Cutervo,Cutervo,2026-12-16,Restringido,PE-3ND,Cutervo - Sócota,Yatún Km 14+139 - Km 14+157,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007088,030706,Apurímac,Grau,Micaela Bastidas,2026-12-15,Restringido,PE-3SF,Chuquibambilla - Curasco,Ayrihuanca Km 125+930 - Km 125+945,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007086,100902,Huánuco,Puerto Inca,Codo del Pozuzo,2026-12-15,Restringido,PE-5NA,Pozuzo - Codo del Pozuzo,Puente Tunki Km 173+980 - Km 174+040,Erosión de estructura de puente,Precipitaciones pluviales
+VIALES-007084,010205,Amazonas,Bagua,Imaza,2026-12-15,Restringido,PE-5NC,Chiriaco - Wawiko,Nazareth Km 108+460 - Km 108+480,Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-007081,100103,Huánuco,Huánuco,Chinchao,2026-12-15,Restringido,PE-18A,Pte. Rancho - Chinchao,Carpish Km 48+000 - Km 53+000,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007080,081203,Cusco,Quispicanchi,Camanti,2026-12-15,Restringido,PE-30C,Urcos - Pte. Inambari,Km 196+300,Deslizamiento,Precipitaciones pluviales
+VIALES-007079,210309,Puno,Carabaya,San Gabán,2026-12-14,Restringido,PE-34B,Chacaneque - Tantamayo,Chacaneque Km 255+200 - Km 323+800,Huaico,Precipitaciones pluviales
+VIALES-007083,200201,Piura,Ayabaca,Ayabaca,2026-12-14,Restringido,PE-3N,Dv. Curilcas - Socchabamba,Cujaca Km 1980+200 - Km 1980+260,Asentamiento de plataforma,Precipitaciones pluviales
+VIALES-007076,030714,Apurímac,Grau,Curasco,2026-12-14,Restringido,PE-3SF,Vilcabamba - Progreso,Ccasanca Km 159+485 - Km 159+510,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007089,190307,Pasco,Oxapampa,Villa Rica,2026-12-12,Restringido,PE-5N,Cacazu - Pto. Bermúdez,Yunculmas Km 90+150 - Km 90+250,Derrumbe,Precipitaciones pluviales
+VIALES-007074,211201,Puno,Sandia,Sandia,2026-12-12,Restringido,PE-34H,Sandia - Quiquira,Iparo Km 250+780 - Km 250+840,Pérdida de plataforma,Precipitaciones pluviales
+VIALES-007073,140102,Lambayeque,Chiclayo,Chongoyape,2026-12-12,Restringido,PE-06A,Patapo - Chongoyape,Badén Juana Ríos Km 63+400 - Km 63+600,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007065,200703,Piura,Talara,La Brea,2026-12-11,Restringido,PE-1N,Sullana - Máncora,Santa Lucía Km 1091+120 - Km 1091+320,Pérdida de plataforma,Precipitaciones pluviales
+VIALES-007067,060614,Cajamarca,Cutervo,Sócota,2026-12-11,Restringido,PE-3ND,Sócota - San Andrés,Minas Km 37+550 - Km 37+560,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007056,200406,Piura,Morropón,Salitral,2026-12-10,Restringido,PE-02A,Buenos Aires - Canchaque,Badén Serrán Km 53+300 - Km 54+400,Crecida de río,Precipitaciones pluviales
+VIALES-007062,050503,Ayacucho,La Mar,Ayna,2026-12-10,Restringido,PE-28B,Yanamonte - Rosario,Limonchayocc Km 158+150- Km 158+190,Asentamiento de muro,Precipitaciones pluviales
+VIALES-007061,130804,La Libertad,Pataz,Huancaspata,2026-12-10,Restringido,PE-10C,Tayabamba - Huancaspata,Alto Miraflores Km 277+840 - Km 277+911,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007047,250301,Ucayali,Padre Abad,Padre Abad,2026-12-09,Restringido,PE-5N,Pte. Chino - Aguaytía,Alto Oriental Km 441+100 - Km 441+330,Huaico,Precipitaciones pluviales
+VIALES-007064,200801,Piura,Sechura,Sechura,2026-12-09,Restringido,PE-04,Dv. Bayovár - Ov. Bayovar,Puerto Rico Km 63+220 - Km 63+240,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007053,080903,Cusco,La Convención,Huayopata,2026-12-08,Restringido,PE-28B,Dv. Santa María - Alfamayo,Huamanpata Km 516+780 - Km 516+820,Huaico,Precipitaciones pluviales
+VIALES-007051,021603,Áncash,Pomabamba,Parobamba,2026-12-08,Restringido,PE-12A,Sihuas - Huacrachuco,Suchiman Km 128+520 - Km 128+670,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007035,100902,Huánuco,Puerto Inca,Codo del Pozuzo,2026-12-08,Restringido,PE-5NA,Pozuzo - Codo del Pozuzo,Zavalo Km 164+760 - Km 164+840,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007041,200207,Piura,Ayabaca,Paimas,2026-12-05,Restringido,PE-1NT,Dv. Sajinos - Primer Dv Montero,Paimas Km 23+180 - Km 23+350,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007017,100702,Huánuco,Marañón,Cholón,2026-12-05,Restringido,PE-12A,San Pedro de Chonta - Uchiza,Crisnejas Km 305+270 - Km 305+330,Erosión de estructura de puente,Precipitaciones pluviales
+VIALES-007018,100702,Huánuco,Marañón,Cholón,2026-12-05,Restringido,PE-12A,San Pedro de Chonta - Uchiza,La Esperanza Km 277+330 - Km 277+ 380,Daño estructural en puente,Precipitaciones pluviales
+VIALES-007092,131101,La Libertad,Gran Chimú,Cascas,2026-12-04,Restringido,PE-1NF,Cascas - Contumazá,Molinos Km 85+370 - Km 85+400,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007020,200302,Piura,Huancabamba,Canchaque,2026-12-04,Restringido,PE-02A,Pacchas -Tambo,Fierro Km 85+900 - Km 86+000,Derrumbe,Precipitaciones pluviales
+VIALES-007012,200302,Piura,Huancabamba,Canchaque,2026-12-04,Restringido,PE-02A,Palambla - Cruz Blanca,Palambla Km 80+500 - Km 81+500,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007038,200605,Piura,Sullana,Marcavelica,2026-12-03,Restringido,PE-1NN,Sullana - El Alamor,Salitral Km 1+880 - Km 1+910,Erosión de obra de arte menor,Precipitaciones pluviales
+VIALES-007003,200601,Piura,Sullana,Sullana,2026-12-03,Restringido,PE-1N,Sullana - Máncora,Óvalo Sullana Km 1033+720 - Km 1034+440,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006995,130202,La Libertad,Ascope,Chicama,2026-12-03,Restringido,PE-1NF,Sausal - Cascas,Pampas Km 35+400 - Km 35+500,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006988,230109,Tacna,Tacna,Sama,2026-12-01,Restringido,PE-1SD,Boca del Río - Puerto Grau,Morro Sama Km 311+700 - Km 311+750,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006972,010205,Amazonas,Bagua,Imaza,2026-12-01,Restringido,PE-5NC,Chiriaco - Wawico,Chiriaco Km 104+160 - Km 104+172,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006965,030701,Apurímac,Grau,Chuquibambilla,2026-11-30,Restringido,PE-3SF,Chuquibambailla - Vilcabamba,Chuquibambailla Km 104+615 - Km 104+640,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006946,190305,Pasco,Oxapampa,Pozuzo,2026-11-28,Restringido,PE-5NA,Pozuzo - Codo del Pozuzo,Santa Rosa Km 143+620 - Km 143+700,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006959,200605,Piura,Sullana,Marcavelica,2026-11-28,Restringido,PE-1N,Sullana - Máncora,Mallaritos Km 1035+420 - Km 1040+420,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006962,200703,Piura,Talara,La Brea,2026-11-28,Restringido,PE-1N,Sullana - Máncora,Santa Lucia Km 1087+520 - Km 1087+720 (Km 55+100 - Km 55+300),Erosión de plataforma,Precipitaciones pluviales
+VIALES-006961,200701,Piura,Talara,Parinas,2026-11-28,Restringido,PE-1N,Sullana - Máncora,Debora Km 1097+420 - Km 1107+420 (Km 65+000 - Km 75+000),Erosión de plataforma,Precipitaciones pluviales
+VIALES-006960,200605,Piura,Sullana,Marcavelica,2026-11-28,Restringido,PE-1N,Sullana - Mancora,Mallaritos Km 1041+420 - Km 1047+420,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006942,200201,Piura,Ayabaca,Ayabaca,2026-11-27,Restringido,PE-3N,Dv. Curilcas - Sochabamba,El Carmen Km 1981+940 - Km 1982+040,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006941,200207,Piura,Ayabaca,Paimas,2026-11-27,Restringido,PE-1NT,Dv. Sajinos - Primer Dv Montero,La Saucha Km 5+080 - Km 5+680,Huaico,Precipitaciones pluviales
+VIALES-006918,200207,Piura,Ayabaca,Paimas,2026-11-27,Restringido,PE-1NT,Dv. Sajinos - Ayabaca,El Higuerón Km 7+700 - Km 8+280,Huaico,Precipitaciones pluviales
+VIALES-006940,200207,Piura,Ayabaca,Paimas,2026-11-27,Restringido,PE-1NT,Dv. Sajinos - Primer Dv Montero,Culqui Km 15+082 - Km 15+378,Huaico,Precipitaciones pluviales
+VIALES-006919,200401,Piura,Morropón,Chulucanas,2026-11-26,Restringido,PE-1NR,Salida deTambogrande - Entrada de Chulucanas,Sol Sol Km 27+640 - Km 28+290,Activación de quebrada,Precipitaciones pluviales
+VIALES-007011,200703,Piura,Talara,La Brea,2026-11-25,Restringido,PE-1N,Sullana - Máncora,Santa Lucia Km 1084+720 - Km 1084+820,Erosión de plataforma,Precipitaciones pluviales
+VIALES-007009,200703,Piura,Talara,La Brea,2026-11-25,Restringido,PE-1N,Sullana - Máncora,Santa Lucia Km 41+700 - Km 41+900 (Km 1074+120 - Km 1074+320),Erosión de plataforma,Precipitaciones pluviales
+VIALES-007008,200703,Piura,Talara,La Brea,2026-11-25,Restringido,PE-1N,Sullana - Máncora,Santa Lucia Km 1087+720 - Km 1087+920 (Km 55+300 - Km 55+500),Erosión de plataforma,Precipitaciones pluviales
+VIALES-006921,200206,Piura,Ayabaca,Pacaipampa,2026-11-24,Restringido,PE-1NR,Salida Pacaipampa - Entrada Curilcas.,Pacaipampa Km 154+735 - Km 154+755,Erosión de obra de arte menor,Precipitaciones pluviales
+VIALES-006910,100801,Huánuco,Pachitea,Panao,2026-11-24,Restringido,PE-18D,San Rafael - Acobamba,Chuchupion Km 51+720 - Km 51+727,Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-006902,100801,Huánuco,Pachitea,Panao,2026-11-24,Restringido,PE-18B,Panao - Tomayrica,Gircahuasi Km 57+600 - Km 57+607,Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-006901,100801,Huánuco,Pachitea,Panao,2026-11-24,Restringido,PE-18B,Panao - Tomayrica,Lajas Km 48+800 - Km 48+807,Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-006900,100801,Huánuco,Pachitea,Panao,2026-11-24,Restringido,PE-18B,Panao - Tomayrica,Huanchag Grande Km 52+200 - Km 52+207,Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-006899,100801,Huánuco,Pachitea,Panao,2026-11-24,Restringido,PE-18B,Panao - Matías Punta,Laja Huamán Km 48+900 - Km 48+907,Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-006898,100801,Huánuco,Pachitea,Panao,2026-11-24,Restringido,PE-18B,Panao - Matías Punta,Mollejón Km 51+600 - Km 51+607 (Km 49+550 - Km 49+557),Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-006895,060614,Cajamarca,Cutervo,Socota,2026-11-24,Restringido,PE-3ND,Socota - San Andrés,Socota Km 29+600 - Km 29+628,Asentamiento de plataforma,Precipitaciones pluviales
+VIALES-006997,200306,Piura,Huancabamba,San Miguel de El Faique,2026-11-23,Restringido,PE-02A,Emp. Afiladera - Cruz Blanca,Boca de lobo Km 101+000 - Km 102+000,Derrumbe,Precipitaciones pluviales
+VIALES-006889,050410,Ayacucho,Huanta,Uchuraccay,2026-11-23,Restringido,PE-28B,Challhuamayo - Yanamonte,Panti Km 96+400- Km 96+430,Pérdida de plataforma,Precipitaciones pluviales
+VIALES-006860,190305,Pasco,Oxapampa,Pozuzo,2026-11-18,Restringido,PE-18D,Cañanchacra - Pozuzo,Chumalle Km 135+403 - Km 135+408,Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-006858,200405,Piura,Morrropón,Morropón,2026-11-18,Restringido,PE-1NR,Batanes - Salida Morropón,Franco Km 61+460 - Km 61+660,Pérdida de plataforma,Precipitaciones pluviales
+VIALES-006857,200409,Piura,Morrropón,Santo Domingo,2026-11-18,Restringido,PE-1NR,Salida a Palto Bajo - Entrada a Chalaco,Palto Alto Km 110+168 - Km 110+188,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006844,220602,San Martín,Mariscal Cáceres,Campanilla,2026-11-17,Restringido,PE-5N,Campanilla - Pizana,Shumanza Km 751+950 - Km 752+000,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006865,190305,Pasco,Oxapampa,Pozuzo,2026-11-16,Restringido,PE-18D,Cañanchacra - Pozuzo,Tingo Mal Paso Km 135+226 Km 135+230,Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-006863,190305,Pasco,Oxapampa,Pozuzo,2026-11-16,Restringido,PE-18D,Cañanchacra - Pozuzo,Chumalle Km 151+219 - Km 151+225,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006862,190305,Pasco,Oxapampa,Pozuzo,2026-11-16,Restringido,PE-18D,Cañanchacra - Pozuzo,Chumalle Km 150+988 - Km 150+998,Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-006847,200801,Piura,Sechura,Sechura,2026-11-16,Restringido,PE-04,Dv. Bayóvar - Ov. Bayóvar,Ov. Bayóvar Km 38+595 - Km 38+630,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006833,040307,Arequipa,Caravelí,Chala,2026-11-16,Restringido,PE-1S,Dv. Yauca - Chala,La Caleta Km 614+000 - Km 614+015,Daño en la Estructura del puente,Deterioro de infraestructura
+VIALES-006811,120605,Junín,Satipo,Pampa Hermosa,2026-11-12,Restringido,PE-24A,Pampa Hermosa - Coviriali,Calabaza Km 154+750 - Km 154+780,Colapso de puente,Precipitaciones pluviales
+VIALES-006818,200302,Piura,Huancabamba,Canchaque,2026-11-11,Restringido,PE-02A,Emp. Afiladera - Cruz Blanca,Puente Fierro Km 89+200 - Km 89+300,Daño en la estructura del puente,Deterioro de infraestructura
+VIALES-006778,200302,Piura,Huancabamba,Canchaque,2026-11-05,Restringido,PE-02A,Emp. Afiladera - Cruz Blanca,Palambla Km 80+960 - Km 81+020,Pérdida de plataforma,Precipitaciones pluviales
+VIALES-006775,131006,La Libertad,Santiago de Chuco,Quiruvilca,2026-11-05,Restringido,PE-3N,Mollepata - Santiago de Chuco - Dv. Shorey,Chacomas - Dv. Shorey Km 984+000 - Km 1035+600,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006797,060501,Cajamarca,Contumaza,Contumaza,2026-11-04,Restringido,PE-1NF,Contumazá - Chilete,Los Tallos Km 118+960 - Km 118+990,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006767,021904,Áncash,Sihuas,Cashapampa,2026-11-02,Restringido,PE-12A,Dv. Pasacancha - Sihuas,Mitobamba Km 91+500 - Km 91+505,Erosión de estructura artesanal,Precipitaciones pluviales
+VIALES-006761,050503,Ayacucho,La Mar,Ayna,2026-11-02,Restringido,PE-28B,Yanamonte - Rosario,Ccano Km 116+270 - Km 116+286,Pérdida de plataforma,Precipitaciones pluviales
+VIALES-006745,120601,Junín,Satipo,Satipo,2026-10-29,Restringido,PE-24C,Pte. Huacaure - Satipo,Huanacaure Km 0+540 - Km 0+560,Erosión de estribo de puente,Deterioro de infraestructura
+VIALES-006718,080910,Cusco,La Convención,Pichari,2026-10-23,Restringido,PE-28C,Natividad - Puerto Ene,Natividad Km 58+920 - Km 58+940,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006779,240102,Tumbes,Tumbes,Corrales,2026-10-22,Restringido,PE-1N,Mancora - Pte La Paz,Puente El Viejo-C.P. El Viejo Km 1278+533 - Km 1278+643,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006714,220803,San Martín,Rioja,Elias Soplin Vargas,2026-10-18,Restringido,PE-5N,Corral Quemado - Rioja,Km 1094+962 (Local Km 455+962),Erosión de plataforma,Precipitaciones pluviales
+VIALES-006653,170101,Madre de Dios,Tambopata,Tambopata,2026-10-09,Restringido,PE-30C,Dv. Laberinto - Pto. Maldonado,Puente Castañal Km 418+900,Accidente de tránsito,Acción humana
+VIALES-006650,250102,Ucayali,Coronel Portillo,Campo Verde,2026-10-07,Restringido,PE-18C,Neshuya - Pucallpa,Las Mercedes Km 43+300 - Km 43+315,Asentamiento de plataforma,Precipitaciones pluviales
+VIALES-006287,250301,Ucayali,Padre Abad,Padre Abad,2026-10-07,Restringido,PE-5N,Aguaytia - San Alejandro,Barrio Unido La Punta Km 400+600 - Km 400+700,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006613,250301,Ucayali,Padre Abad,Padre Abad,2026-10-01,Restringido,PE-5N,Pte Chino - Aguaytía,Hudayacu Km 429+700 - Km 429+730,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006566,210115,Puno,Puno,Vilque,2026-09-16,Restringido,PE-34U,Manazo - Puno,Vilque Km 25+905 - Km 26+435,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006599,131101,La Libertad,Gran Chimu,Cascas,2026-09-15,Restringido,PE-1NF,Dv. Sausal - Dv. Baños,El Espejo Km 56+000 - Km 56+250,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006568,150301,Lima,Cajatambo,Cajatambo,2026-09-08,Restringido,PE-16A,Pamplona - Cajatambo,Puente Astobamba Km 138+520 - Km 138+540,Erosión en la estructura del puente,Precipitaciones pluviales
+VIALES-006493,150107,Lima,Lima,Chaclacayo,2026-08-24,Restringido,PE-22,Puente Los Ángeles - Puente Ricardo Palma,Puente Los Ángeles Km 27+280 - Km 27+330,Socavación de puente,Precipitaciones pluviales
+VIALES-006476,230303,Tacna,Jorge Basadre,Ite,2026-08-19,Restringido,PE-1SD,Lomas de Tacahuay - Ilo,Tacahuay Km 271+700 - Km 271+750,Inundación de plataforma,Precipitaciones pluviales
+VIALES-006223,120608,Junín,Satipo,Río Tambo,2026-06-04,Restringido,PE-5SB,Dv. Bajo Kimiriki - Dv. Ocopa,CC. NN Chontakiari (Puente Katarushari) Km 49+600 - Km 49+633,Socavación de puente,Precipitaciones pluviales
+VIALES-006222,120608,Junín,Satipo,Río Tambo,2026-06-04,Restringido,PE-5SB,Dv. Bajo Kimiriki - Dv. Ocopa,CC. NN Palomar (Puente Ineto) Km 63+620 - Km 63+650,Socavación de puente,Precipitaciones pluviales
+VIALES-006221,120303,Junín,Chanchamayo,Pichanaqui,2026-06-04,Restringido,PE-5SB,Dv. Bajo Kimiriki - Dv. Ocopa,CC. NN Impitato (Puente Camararoni) Km 23+500 - Km 23+520,Socavación de puente,Precipitaciones pluviales
+VIALES-006117,250307,Ucayali,Padre Abad,Boquerón,2026-05-14,Restringido,PE-5N,Puente Chino - Aguaytía,Nuevo Mundo Km 437+400 - Km 437+440,Erosión de plataforma,Precipitaciones pluviales
+VIALES-006074,021510,Áncash,Pallasca,Santa Rosa,2026-05-04,Restringido,PE-3N,Pte Chuquicara - Tauca,Chuquicara Km 760+080 - Km 760+100,Pérdida de plataforma,Precipitaciones pluviales
+VIALES-006023,021510,Áncash,Pallasca,Santa Rosa,2026-04-22,Restringido,PE-3N,Pte. Chuquicara - Tauca,Chuquicara Km 753+430 - Km 753+480,Erosión de plataforma,Precipitaciones pluviales
+VIALES-005898,081209,Cusco,Quispicanchi,Marcapata,2026-03-30,Restringido,PE-30C,Urcos - Pte. Inambari,Chilichili Km 145+350 - Km 145+470,Deslizamiento,Precipitaciones pluviales
+VIALES-005760,190307,Pasco,Oxapampa,Villa Rica,2026-03-13,Restringido,PE-5N,Villa Rica - Cacazu,San Juan de Cacazu Km 77+050 - Km 77+056,Erosión de alcantarilla,Precipitaciones pluviales
+VIALES-005759,190307,Pasco,Oxapampa,Villa Rica,2026-03-13,Restringido,PE-5N,Villa Rica - Cacazu,San Juan de Cacazu Km 76+750 - Km 76+756,Colapso de alcantarilla,Precipitaciones pluviales
+VIALES-003822,010705,Amazonas,Utcubamba,Jamalca,2025-04-12,Restringido,PE-5N,Dv. Olmos - Corral Quemado,Km 1300 + 500 - 1300+ 600 (Local Km 249+500 - 249+600),Asentamiento de plataforma,Precipitaciones pluviales
+VIALES-003538,180106,Moquegua,Mariscal Nieto,Torata,2025-03-20,Restringido,PE-36A,Torata - Humajalso,Km 33+350 - Km 33+400,Deslizamiento,Precipitaciones pluviales
+M21.02.48,180106,Moquegua,Mariscal Nieto,Torata,2021-02-13,Restringido,PE-36A,Torata - Humajalso,Km 36+410 - Km 36+450,Deslizamiento,Precipitaciones pluviales
+M20.02.194,180106,Moquegua,Mariscal Nieto,Torata,2020-02-28,Restringido,PE-36A,Torata - Humajalso,Km 36+247 - Km 36+310,Derrumbe,Precipitaciones pluviales
