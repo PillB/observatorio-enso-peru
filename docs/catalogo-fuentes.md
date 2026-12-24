@@ -447,6 +447,14 @@ Boletín). No es otra lista escrita a mano:
 que el recolector del Perú solo archiva o mide, porque ningún dato del sitio sale de ellas. El estado es el que midió
 la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió», lo que no se pidió no sale como caído, y lo que no se mide por separado se dice así.
 
+## Prospectiva del tablero estratégico
+
+| Fuente | Qué se lee | Cada cuánto | Detalle |
+|---|---|---|---|
+| ECMWF, `…-enfo-ep` | Probabilidad de pasar de 20, 50 y 100 mm en 24 h, de 07:00 a 07:00 de Lima, 14 días | Dos corridas al día | [prospectiva](tablero/prospectiva.md) |
+| SENAMHI, SONICS | Centros de salud y km de vía nacional junto a ríos con crecida prevista, 7 días | Una vez al día | Escala 1 a 3; 3 es rojo |
+| SENAMHI, SILVIA | Cuencas con peligro de movimientos en masa, 3 días | Una vez al día | Escala 1 a 4; 1 es normal |
+
 ## Fuentes evaluadas y no usadas
 
 | Producto | Motivo |
@@ -461,4 +469,5 @@ la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió
 | ERSSTv5 (`ersst5.nino.mth.91-20.ascii`) | NOAA dejó de actualizarlo en junio de 2026; se conserva solo en las pruebas |
 | ERSSTv6 Niño 1+2 en el CPC | El CPC solo publica Niño 3.4 en v6; Niño 1+2 se toma de PSL |
 | Estado de alerta en la portada del ENFEN | Se toma del comunicado, que es el documento oficial |
+| GloFAS (ríos, vía Open-Meteo) | El 24-12-2026 daba 0,05 a 2,25 m³/s para el río Piura con la ciudad inundada: no sirve en la costa |
 | BoM SOI | Se usa solo para validar el SOI Troup calculado |

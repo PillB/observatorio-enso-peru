@@ -1,0 +1,87 @@
+// Quien aloja las subpestañas públicas (#/publico/<id>[/<resto>]): datos públicos, sin cuenta. Cada una vive en su propio
+// contenedor, que la consulta de cada minuto no toca, y se pide al abrirla: si una falla, lo dice y lo demás sigue.
+import { html } from '../lib/dom.js';
+
+export const TARDA = 15e3;
+
+/** Qué subpestaña pide la dirección: null si no pide ninguna; con un id que no existe, {id, sub: undefined}. */
+export function pedida(hash, lista) {
+  const m = /^#\/publico(?:\/([^/?]*)(?:\/(.*))?)?$/.exec(hash);
+  if (!m || !lista.length) return null;
+  const id = m[1] || lista[0].id;
+  return { id, resto: m[2] || '', sub: lista.find((s) => s.id === id) };
+}
+
+const enlace = (actual) => (s) => html`<a href="#/publico/${s.id}" ${s.id === actual ? html`aria-current="page"` : ''}>${s.nombre}</a>`;
+
+const marco = (p, lista) => html`<header class="tb-cab"><div class="tb-cab-1"><h1>${p.sub ? p.sub.nombre : 'Datos públicos'}</h1></div>
+  <div class="tb-cab-2"><nav class="tb-nav tb-nav-pub" aria-label="Datos públicos">${lista.map(enlace(p.id))}<a href="#/">Pantallas (con cuenta)</a></nav></div></header>
+  <div class="tb-avisos" role="status"></div><div class="tb-publica" data-subpestana="${p.id}"></div>`;
+
+/** Un paso con nombre: si falla, el error dice cuál fue. */
+async function paso(que, hace) {
+  try {
+    return await hace();
+  } catch (e) {
+    throw new Error(`${que}: ${e?.message || e}`, { cause: e });
+  }
+}
+
+/** Pide la hoja de estilo una sola vez y espera a que llegue: sin ella la subpestaña se vería a medio armar. */
+function pideEstilo(doc, archivo) {
+  const href = new URL(`../../css/tablero/${archivo}`, import.meta.url).href;
+  if ([...doc.head.querySelectorAll('link')].some((l) => l.href === href)) return null;
+  return new Promise((ok, mal) => {
+    const l = Object.assign(doc.createElement('link'), { rel: 'stylesheet', href, onload: ok });
+    l.onerror = () => { l.remove(); mal(new Error(`no llegó ${archivo}`)); };
+    doc.head.append(l);
+  });
+}
+
+async function monta({ sub, resto }, caja) {
+  if (sub.estilo) await paso('no cargó su hoja de estilo', () => pideEstilo(caja.ownerDocument, sub.estilo));
+  const modulo = await paso('no cargó su módulo', sub.carga);
+  if (typeof modulo.montar !== 'function') throw new Error('su módulo no exporta «montar(caja, { resto })»');
+  if (caja.isConnected) await paso('falló al dibujarse', () => modulo.montar(caja, { resto }));
+}
+
+/** abre(hash) dibuja la subpestaña que pide la dirección y dice si pedía alguna. Repetir la misma dirección no la rehace. */
+export function anfitrion({ raiz, lista, reloj = globalThis, registra = console.error }) {
+  let abierta = null;
+
+  function cierra() {
+    abierta = null;
+    raiz.replaceChildren();
+    return false;
+  }
+
+  async function llena(p) {
+    const aviso = raiz.querySelector('.tb-avisos'), caja = raiz.querySelector('.tb-publica');
+    const dice = (texto) => { aviso.innerHTML = String(texto && html`<p>${texto}</p>`); };
+    if (!p.sub) { dice(`No existe la subpestaña «${p.id}». Elija una de la lista.`); return; }
+    dice(`Cargando «${p.sub.nombre}»…`);
+    const lento = reloj.setTimeout(() => dice(`«${p.sub.nombre}» sigue cargando después de ${TARDA / 1e3} segundos. Revise la conexión o recargue la página.`), TARDA);
+    try {
+      await monta(p, caja);
+      dice('');
+    } catch (e) {
+      registra(`Tablero, subpestaña «${p.id}»:`, e);
+      caja.replaceChildren();
+      dice(`No se pudo abrir «${p.sub.nombre}»: ${e.message}. Recargue la página para reintentar; el resto del tablero sigue funcionando.`);
+    } finally {
+      reloj.clearTimeout(lento);
+    }
+  }
+
+  function abre(hash) {
+    const p = pedida(hash, lista);
+    if (!p) return cierra();
+    if (abierta === hash) return true;
+    abierta = hash;
+    raiz.innerHTML = String(marco(p, lista));
+    llena(p);
+    return true;
+  }
+
+  return { abre };
+}

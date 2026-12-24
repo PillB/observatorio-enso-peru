@@ -1,0 +1,43 @@
+// Horas y días del tablero, siempre en hora de Lima (UTC−5, sin horario de verano). ``ahora`` va en milisegundos.
+import { MES_CORTO } from '../lib/format.js';
+
+export const HORA = 3600e3;
+export const DIA = 24 * HORA;
+const LIMA = -5 * HORA;
+const SEMANA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+export const ms = (iso) => (iso ? Date.parse(iso) : NaN);
+
+/** Horas transcurridas desde ``iso``; una hora del futuro (reloj corrido) cuenta como cero. */
+export const horasDesde = (iso, ahora) => Math.max(0, (ahora - ms(iso)) / HORA);
+
+/** Día de Lima («2027-01-04») de un instante. */
+export const diaLima = (t) => new Date(t + LIMA).toISOString().slice(0, 10);
+
+/** Fin del día de Lima ``dia``: el primer instante del siguiente. */
+export const finDelDia = (dia) => ms(`${dia}T00:00:00Z`) - LIMA + DIA;
+
+export const sumaDias = (dia, n) => new Date(ms(`${dia}T00:00:00Z`) + n * DIA).toISOString().slice(0, 10);
+
+/** «07:00» en Lima. */
+export const reloj = (iso) => new Date(ms(iso) + LIMA).toISOString().slice(11, 16);
+
+/** «6 ene». */
+export const fechaCorta = (dia) => `${Number(dia.slice(8, 10))} ${MES_CORTO[Number(dia.slice(5, 7)) - 1]}`;
+
+/** «mié 6». */
+export const diaSemana = (dia) => `${SEMANA[new Date(`${dia}T00:00:00Z`).getUTCDay()]} ${Number(dia.slice(8, 10))}`;
+
+/** La hora de un dato como se lee en la pantalla: «07:00» si es de hoy, «ayer 19:00» o «12 dic». */
+export function cuando(iso, ahora) {
+  if (!iso) return '—';
+  const dia = diaLima(ms(iso));
+  if (dia === diaLima(ahora)) return reloj(iso);
+  return dia === diaLima(ahora - DIA) ? `ayer ${reloj(iso)}` : fechaCorta(dia);
+}
+
+/** «hace 40 min», «hace 7 h», «hace 3 días». Se trunca: 12 h 59 min no son 13. */
+export function hace(horas) {
+  if (horas < 1) return `hace ${Math.floor(horas * 60)} min`;
+  return horas < 48 ? `hace ${Math.floor(horas)} h` : `hace ${Math.floor(horas / 24)} días`;
+}
