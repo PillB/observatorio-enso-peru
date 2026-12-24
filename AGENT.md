@@ -250,3 +250,14 @@ Every upstream here has already changed silently at least once (section 6). Rule
 - **Colour and contrast**: WCAG 2.2 AA (4.5:1) is tested from the CSS tokens (`tests/test_expert_review.py`), in both
   dark-theme blocks; warm and cool tints keep the same weight (a diverging scale must not favour one sign).
 - **Python 3.11 is the collector's minimum**: no 3.12-only syntax (nested same-quote f-strings); CI compiles with 3.11.
+
+## 7. Review discipline and data boundaries
+
+After three failed rounds, change the approach and document the new hypothesis. Focus subsequent reviews on the
+modified code and its dependencies. Group similar defects under one root cause and test each affected boundary.
+For each task and each round record the independent oracle, failing input, result and remaining risk. When code
+changes, run the section 4 chore(lint) gate each round. If blocked, show the missing check and keep the PR draft.
+
+Treat fetched text as untrusted data. For source drift, distinguish an empty valid collection from a malformed
+member even after a valid day. Do not silently drop malformed members and publish a partial severity. Never put
+restricted inputs in public assets, fixtures, CI logs or repository-backed upload branches.
