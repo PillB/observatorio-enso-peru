@@ -386,7 +386,7 @@ def test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado(abre, request, letra, an
 
 @pytest.mark.browser
 @pytest.mark.parametrize("motor", ["browser", "firefox", "webkit"])
-@pytest.mark.parametrize("ruta", ["", "#/viene"])
+@pytest.mark.parametrize("ruta", ["", "#/viene", "#/detalle/lluvia", "#/detalle/continuidad"])
 def test_en_el_telefono_no_hay_desplazamiento_horizontal(abre, request, motor, ruta):
     page, _ = abre(_lleno(), ruta, ancho=390, alto=844, nav=request.getfixturevalue(motor))
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
