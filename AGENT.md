@@ -151,6 +151,9 @@ Every upstream here has already changed silently at least once (section 6). Rule
 - **Servers may serve variants per request** (CENVUL answers in English or Spanish at random). Fetch a source several
   times before concluding its format; parse every variant seen; a date that parses in no variant is a
   `formatError`, never "inactive".
+- **An empty valid collection is not a malformed member.** If one element of a list cannot be read, reject the whole
+  reading and say why, even after a valid day: dropping just that element publishes a partial severity
+  (`senamhi_idesep._features`, `tests/test_idesep_drift.py`).
 - **A carried copy is not a live read.** Copies the relay carries forward count as down for alerting and are labelled
   on the site.
 - **Nothing important is logged at `info` only.** A condition that can hide a data problem for more than a day must
@@ -285,14 +288,3 @@ Every upstream here has already changed silently at least once (section 6). Rule
 - **Colour and contrast**: WCAG 2.2 AA (4.5:1) is tested from the CSS tokens (`tests/test_expert_review.py`), in both
   dark-theme blocks; warm and cool tints keep the same weight (a diverging scale must not favour one sign).
 - **Python 3.11 is the collector's minimum**: no 3.12-only syntax (nested same-quote f-strings); CI compiles with 3.11.
-
-## 7. Review discipline and data boundaries
-
-After three failed rounds, change the approach and document the new hypothesis. Focus subsequent reviews on the
-modified code and its dependencies. Group similar defects under one root cause and test each affected boundary.
-For each task and each round record the independent oracle, failing input, result and remaining risk. When code
-changes, run the section 4 chore(lint) gate each round. If blocked, show the missing check and keep the PR draft.
-
-Treat fetched text as untrusted data. For source drift, distinguish an empty valid collection from a malformed
-member even after a valid day. Do not silently drop malformed members and publish a partial severity. Never put
-restricted inputs in public assets, fixtures, CI logs or repository-backed upload branches.
