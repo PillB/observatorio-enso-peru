@@ -36,7 +36,7 @@ export function estadoHoy(i, hoy) {
   if (i.estado === 'sin_dato') return ['na', 'Sin dato'];
   const n = dias(i.corte.slice(0, 10), hoy);
   if (n <= i.maxDias) return ['ok', 'Vigente'];
-  return ['watch', `Atrasado: ${n} días`];
+  return ['watch', `Atrasado: ${n} ${n === 1 ? 'día' : 'días'}`];
 }
 
 /** Un CSV (RFC 4180) como lista de filas. */
@@ -167,8 +167,9 @@ function tablaHtml(cab, filas, titulo) {
 }
 
 function conectarTablas(root, tablas) {
-  const st = { meta: null, cab: [], filas: [], pag: 0 };
+  const st = { meta: null, cab: null, filas: [], pag: 0 };
   const pinta = () => {
+    if (!st.cab) return; // todavía carga, o falló
     const f = buscar(st.filas, $('#tb-q', root).value);
     const n = Math.max(1, Math.ceil(f.length / PAGE));
     $('#tb-filas', root).innerHTML = String(tablaHtml(st.cab, f.slice(st.pag * PAGE, (st.pag + 1) * PAGE), st.meta.titulo));
@@ -176,10 +177,19 @@ function conectarTablas(root, tablas) {
     $('#tb-ant', root).disabled = st.pag === 0;
     $('#tb-sig', root).disabled = st.pag >= n - 1;
   };
+  // Mientras una tabla carga no queda nada de la anterior: sus filas saldrían con el título y la fuente de la nueva.
+  const vacia = (texto) => {
+    Object.assign(st, { cab: null, filas: [], pag: 0 });
+    $('#tb-filas', root).innerHTML = String(html`<p class="small">${texto}</p>`);
+    $('#tb-n', root).textContent = '';
+    $('#tb-ant', root).disabled = true;
+    $('#tb-sig', root).disabled = true;
+  };
   const abre = async () => {
     const meta = tablas.find((t) => t.id === $('#tb-tabla', root).value);
     const url = `${BASE}tablas/${meta.id}.csv`;
     st.meta = meta;
+    vacia('Cargando la tabla…');
     $('#tb-csv', root).href = url;
     $('#tb-nota', root).innerHTML = String(html`Fuente: ${ext(meta.url, meta.fuente)}. Dato al ${F.fmtDate(meta.corte.slice(0, 10))}. ${meta.nota}`);
     try {
@@ -189,7 +199,7 @@ function conectarTablas(root, tablas) {
       pinta();
     } catch (e) {
       console.warn(e);
-      if (st.meta === meta) $('#tb-filas', root).innerHTML = String(html`<p class="small">No se pudo cargar esta tabla. Elija otra o intente de nuevo.</p>`);
+      if (st.meta === meta) vacia('No se pudo cargar esta tabla. Elija otra o intente de nuevo.');
     }
   };
   const mueve = (d) => () => { st.pag += d; pinta(); };

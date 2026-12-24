@@ -67,10 +67,60 @@ def test_las_tablas_se_buscan_y_se_pasan_de_pagina(site, page):  # noqa: F811
     expect(page.locator("#tb-n")).to_have_text("Página 1 de 73, 1084 filas")  # 1084 / 15 = 72,3
     page.locator("#tb-sig").click()
     expect(page.locator("#tb-filas tbody tr").first).to_contain_text(filas[15]["codigo"])
-    page.locator("#tb-q").fill("PIÚRA")
+    page.locator("#tb-q").fill("PIÚRA")  # desde la página 2: la búsqueda vuelve a la primera
+    expect(page.locator("#tb-n")).to_contain_text("Página 1 de ")
     expect(page.locator("#tb-n")).to_contain_text(f"{len(piura)} filas")
     page.locator("#tb-q").fill("no existe")
     expect(page.locator("#tb-n")).to_have_text("Ninguna fila coincide con la búsqueda.")
+
+
+@pytest.mark.browser
+def test_una_tabla_que_no_carga_no_muestra_filas_de_la_anterior(site, page):  # noqa: F811
+    from playwright.sync_api import expect
+
+    base, _ = site
+    page.route("**/situacion_agua.csv", lambda r: r.fulfill(status=500, body="roto"))
+    go(page, base, "tablero?tema=agua")
+    expect(page.locator("#tb-n")).to_contain_text("1084 filas")
+    page.locator("#tb-tabla").select_option("situacion_agua")
+    expect(page.locator("#tb-filas")).to_contain_text("No se pudo cargar esta tabla")
+    page.locator("#tb-q").fill("piura")
+    expect(page.locator("#tb-filas tr")).to_have_count(0)
+    expect(page.locator("#tb-n")).to_have_text("")
+    expect(page.locator("#tb-sig")).to_be_disabled()
+    assert not [e for e in page.errors if "Failed to load resource" not in e], page.errors
+
+
+@pytest.mark.browser
+def test_una_tabla_que_llega_tarde_no_reemplaza_a_la_elegida_despues(site, page):  # noqa: F811
+    from playwright.sync_api import expect
+
+    base, _ = site
+    lentas = []
+    page.route("**/situacion_agua.csv", lentas.append)
+    go(page, base, "tablero?tema=agua")
+    expect(page.locator("#tb-n")).to_contain_text("1084 filas")
+    page.locator("#tb-tabla").select_option("situacion_agua")
+    expect(page.locator("#tb-filas")).to_have_text("Cargando la tabla…")
+    page.locator("#tb-tabla").select_option("deficit_hidrico_distritos")
+    expect(page.locator("#tb-n")).to_contain_text("904 filas")
+    with page.expect_response("**/situacion_agua.csv"):
+        lentas[0].continue_()
+    page.wait_for_timeout(300)
+    expect(page.locator("#tb-n")).to_contain_text("904 filas")
+
+
+@pytest.mark.browser
+def test_los_cortes_y_los_rios_dejan_de_ser_vigentes_al_dia_siguiente(site, page):  # noqa: F811
+    from playwright.sync_api import expect
+
+    base, _ = site
+    for dia, texto in (("2026-12-24T23:00:00-05:00", "Vigente"), ("2026-12-25T00:01:00-05:00", "Atrasado: 1 día")):
+        page.clock.set_fixed_time(dia)
+        page.goto("about:blank")
+        go(page, base, "tablero")
+        for ident in ("agua-cortes", "rios-umbral"):
+            expect(page.locator(f'[data-ind="{ident}"] .chip')).to_have_text(texto)
 
 
 @pytest.mark.browser

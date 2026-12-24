@@ -11,7 +11,7 @@
    "corte": "2026-12-24T15:34:00Z",
    "consultado": "2026-12-24T15:34:00Z",
    "frecuencia": "continua",
-   "maxDias": 1,
+   "maxDias": 0,
    "nota": "retorno_previsto es la hora que anuncia la empresa: el registro no confirma que el agua volvió. No figuran abiertos los cortes largos de Piura y Talara (ver situacion_agua). causa es una clasificación propia por palabras clave cuando la ficha dice «Otros». cifra_dudosa marca conexiones que no se deben sumar; horario_dudoso, cortes con la misma hora de inicio y de retorno."
   },
   {
@@ -47,7 +47,7 @@
    "corte": "2026-12-24T17:04:00Z",
    "consultado": "2026-12-24T17:04:00Z",
    "frecuencia": "cada hora",
-   "maxDias": 1,
+   "maxDias": 0,
    "nota": "hora_lima es la hora de cada lectura del 24 de diciembre. Cuatro estaciones de Loreto tienen umbrales de estiaje (rojo menor que naranja): no miden crecida. Las demás solo tienen umbral naranja y rojo: por debajo del naranja no se sabe si hay peligro, y rango queda en null aunque la ANA diga «Normal». En la revisión del PR 225, la capa del SENAMHI daba naranja al Chira en Puente Simón Rodríguez con la lectura de las 09:00; la ANA lo da en rojo a las 11:00."
   },
   {

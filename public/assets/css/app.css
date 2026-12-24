@@ -1522,7 +1522,7 @@ ul.feed.clipped > li:nth-child(n + 13) { display: none; }
   .src-t td[data-label]::before { content: attr(data-label) ': '; color: var(--fg-3); font-size: 0.82rem; }
 }
 
-/* Tablero (assets/js/tablero.js). Todo cuelga de #tb-root: no cambia ninguna otra pestaña. */
+/* Tablero (assets/js/tablero.js). Todo cuelga de .tb-root: no cambia ninguna otra pestaña. */
 .tb-root { display: grid; gap: 20px; min-height: 100vh; align-content: start; grid-template-columns: minmax(0, 1fr); }
 .tb-root .tb-nav { display: flex; flex-wrap: wrap; gap: 8px; }
 .tb-root .tb-nav .btn { text-decoration: none; }
