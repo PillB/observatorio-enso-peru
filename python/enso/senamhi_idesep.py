@@ -61,7 +61,13 @@ def _features(body: Optional[bytes]) -> Optional[list]:
     except (UnicodeDecodeError, ValueError):
         return None
     feats = data.get("features") if isinstance(data, dict) else None
-    return feats if isinstance(feats, list) else None
+    if not isinstance(feats, list):
+        return None
+    return feats if all(_has_properties(row) for row in feats) else None
+
+
+def _has_properties(row) -> bool:
+    return isinstance(row, dict) and isinstance(row.get("properties"), dict)
 
 
 def _when(s) -> Optional[datetime]:
@@ -109,7 +115,7 @@ def read_maps(get: Get, num: int, year: int) -> tuple[list[dict], str]:
         if feats is None:
             # Un mapa que no respondió no es el fin del aviso: con los días leídos hasta ahí se perdería un nivel más
             # alto de los días siguientes sin aviso. Se descarta todo y se dice por qué (``idesep-unread``).
-            return [], f"el GeoServer del SENAMHI no respondió el mapa {k} del aviso {num}-{year}"
+            return [], f"el GeoServer del SENAMHI no respondió el mapa {k} del aviso {num}-{year} con datos legibles"
         if not feats:
             break
         maps.append(_map_meta(k, feats))
