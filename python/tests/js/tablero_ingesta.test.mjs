@@ -1,0 +1,132 @@
+// Ingesta de los documentos de los robots: token, sha256, orden, tamaño, modo y limpieza.
+import assert from 'node:assert/strict';
+import { afterEach, beforeEach, describe, it, mock } from 'node:test';
+
+import { ejemplo, entorno, filas, hace, ingestar, pedir, TOKEN } from './tablero_ayuda.mjs';
+
+let env;
+beforeEach(async () => { env = await entorno(); });
+afterEach(() => mock.timers.reset());
+
+const doc = (generadoEn, extra = {}) => ({ ...ejemplo('externo'), generadoEn, ...extra });
+const cuantos = () => filas(env, 'SELECT COUNT(*) AS n FROM publicaciones')[0].n;
+
+describe('ingesta', () => {
+  it('guarda lo nuevo, repite sin otra fila y rechaza lo más viejo', async () => {
+    const nuevo = doc(hace(1));
+    assert.equal((await ingestar(env, 'externo', nuevo)).status, 201);
+    const otra = await ingestar(env, 'externo', nuevo);
+    assert.deepEqual([otra.status, (await otra.json()).repetido], [200, true]);
+    assert.equal(cuantos(), 1);
+    const viejo = await ingestar(env, 'externo', doc(hace(2)));
+    assert.deepEqual([viejo.status, (await viejo.json()).generadoEn], [409, nuevo.generadoEn]);
+    assert.equal((await ingestar(env, 'externo', { ...nuevo, fuentes: [] })).status, 409, 'misma hora, otro contenido');
+    assert.equal(cuantos(), 1);
+    assert.equal((await ingestar(env, 'externo', doc(hace(0)))).status, 201);
+    assert.equal(cuantos(), 2);
+  });
+
+  it('cada documento lleva su propia cuenta: una prospectiva vieja entra aunque el externo sea nuevo', async () => {
+    await ingestar(env, 'externo', doc(hace(0)));
+    assert.equal((await ingestar(env, 'prospectiva', { ...ejemplo('prospectiva'), generadoEn: hace(6) })).status, 201);
+  });
+
+  it('token errado, ausente o a medias: 401 igual para todos, sin tocar la base', async () => {
+    const antes = env.TABLERO_DB.trips;
+    const cuerpos = new Set();
+    for (const token of ['', 'x', TOKEN.slice(0, -1), `${TOKEN}x`, TOKEN.toUpperCase()]) {
+      const r = await ingestar(env, 'externo', doc(hace(1)), { token });
+      assert.equal(r.status, 401);
+      cuerpos.add(await r.text());
+    }
+    assert.deepEqual([...cuerpos], ['{"error":"No autorizado."}']);
+    assert.equal(env.TABLERO_DB.trips, antes);
+  });
+
+  it('sin token configurado, o con uno corto, la ingesta está cerrada', async () => {
+    for (const t of [undefined, '', 'corto']) {
+      assert.equal((await ingestar({ ...env, TABLERO_INGESTA_TOKEN: t }, 'externo', doc(hace(1)), { token: t || '' })).status, 503);
+    }
+  });
+
+  it('el token del robot no lee nada ni entra a la consola', async () => {
+    for (const ruta of ['estado', 'registros?tipo=sede', 'config', 'me']) {
+      assert.equal((await pedir(env, ruta, { headers: { Authorization: `Bearer ${TOKEN}` } })).status, 401, ruta);
+    }
+    const lee = await pedir(env, 'ingesta/externo', { headers: { Authorization: `Bearer ${TOKEN}` } });
+    assert.equal(lee.status, 405);
+  });
+
+  it('sha256 que no coincide, JSON roto, otro esquema u hora imposible: 400', async () => {
+    const bueno = doc(hace(1));
+    assert.equal((await ingestar(env, 'externo', bueno, { hash: '0'.repeat(64) })).status, 400);
+    assert.equal((await ingestar(env, 'externo', bueno, { hash: '' })).status, 400);
+    assert.equal((await ingestar(env, 'externo', null, { texto: '{"schema":' })).status, 400);
+    assert.equal((await ingestar(env, 'externo', null, { texto: 'null' })).status, 400);
+    assert.equal((await ingestar(env, 'externo', ejemplo('prospectiva'))).status, 400);
+    assert.equal((await ingestar(env, 'externo', ejemplo('interno'))).status, 400);
+    for (const g of ['2026-13-01T00:00:00Z', '2026-12-24', null, '2026-12-24T10:00:00-05:00']) {
+      assert.equal((await ingestar(env, 'externo', doc(g))).status, 400, String(g));
+    }
+  });
+
+  it('un documento del futuro no bloquea a los siguientes: hasta 10 minutos entra, más no', async () => {
+    assert.equal((await ingestar(env, 'externo', doc(hace(-11 / 60)))).status, 400);
+    assert.equal((await ingestar(env, 'externo', doc(hace(-9 / 60)))).status, 201);
+  });
+
+  it('1 MB entra y un byte más no, diga lo que diga la cabecera', async () => {
+    const base = JSON.stringify(doc(hace(1), { relleno: '' }));
+    const de = (n) => base.replace('"relleno":""', `"relleno":"${'x'.repeat(n - Buffer.byteLength(base))}"`);
+    assert.equal((await ingestar(env, 'externo', null, { texto: de(1024 * 1024 + 1) })).status, 413);
+    assert.equal((await ingestar(env, 'externo', null, { texto: de(1024 * 1024) })).status, 201);
+  });
+
+  it('lo que dice demo distinto del modo, 409', async () => {
+    for (const demo of [false, undefined, 'true']) assert.equal((await ingestar(env, 'externo', doc(hace(1), { demo }))).status, 409, String(demo));
+    const real = { ...env, TABLERO_MODO: 'real' };
+    assert.equal((await ingestar(real, 'externo', doc(hace(1)))).status, 409);
+    assert.equal((await ingestar(real, 'externo', doc(hace(1), { demo: false }))).status, 201);
+  });
+
+  it('dos envíos distintos con la misma hora a la vez dejan uno', async () => {
+    const g = hace(1);
+    const r = await Promise.all([ingestar(env, 'externo', doc(g)), ingestar(env, 'externo', doc(g, { fuentes: [] }))]);
+    assert.deepEqual(r.map((x) => x.status).sort(), [201, 409]);
+    assert.equal(cuantos(), 1);
+  });
+});
+
+/** Un documento por hora, al minuto 23, desde `desde` (UTC) y durante `dias` días, con el reloj en cada envío. */
+async function publicarPorHora(desde, dias, salta = () => false) {
+  mock.timers.enable({ apis: ['Date'], now: Date.parse(desde) });
+  for (let h = 0; h < dias * 24; h += 1) {
+    const g = new Date(Date.now()).toISOString().replace('.000Z', 'Z');
+    if (!salta(g)) assert.equal((await ingestar(env, 'externo', doc(g))).status, 201, g);
+    mock.timers.tick(3600e3);
+  }
+}
+
+describe('limpieza', () => {
+  // Medianoche de Lima son las 05:00 UTC: los días del ejemplo empiezan a las 05:23Z.
+  it('diez días a 24 documentos por día dejan 7 × 24 más 3 cortes de las 07:00', async () => {
+    await publicarPorHora('2027-01-01T05:23:00Z', 10);
+    assert.equal(cuantos(), 7 * 24 + 3);
+    const cortes = filas(env, "SELECT generado_en FROM publicaciones WHERE dia_lima <= '2027-01-03' ORDER BY n").map((f) => f.generado_en);
+    // El último antes de las 07:00 de Lima (12:00Z) es el de las 06:23 (11:23Z).
+    assert.deepEqual(cortes, ['2027-01-01T11:23:00Z', '2027-01-02T11:23:00Z', '2027-01-03T11:23:00Z']);
+  });
+
+  it('si esa madrugada no llegó nada, queda el primero del día: ningún día se pierde', async () => {
+    await publicarPorHora('2027-01-01T05:23:00Z', 9, (g) => g > '2027-01-01T04' && g < '2027-01-01T15');
+    assert.deepEqual(filas(env, "SELECT generado_en FROM publicaciones WHERE dia_lima = '2027-01-01'"), [{ generado_en: '2027-01-01T15:23:00Z' }]);
+  });
+
+  it('limpiar el externo no toca la prospectiva', async () => {
+    mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-01T05:23:00Z') });
+    for (const g of ['2027-01-01T05:20:00Z', '2027-01-01T05:21:00Z']) await ingestar(env, 'prospectiva', { ...ejemplo('prospectiva'), generadoEn: g });
+    mock.timers.tick(9 * 24 * 3600e3);
+    await ingestar(env, 'externo', doc('2027-01-10T05:00:00Z'));
+    assert.equal(filas(env, "SELECT COUNT(*) AS n FROM publicaciones WHERE tipo = 'prospectiva'")[0].n, 2);
+  });
+});

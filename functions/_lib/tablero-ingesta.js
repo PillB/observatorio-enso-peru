@@ -1,0 +1,111 @@
+// Documentos de los robots (`tablero-externo/1` y `tablero-prospectiva/1`): se guardan tal cual, sin interpretarlos.
+//
+// El robot manda `Authorization: Bearer <TABLERO_INGESTA_TOKEN>` y `X-Tablero-Sha256` con el sha256 del cuerpo. El
+// token solo sirve para agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas.
+
+import { enLima, esDemo, horaValida, horaZ, modo } from './tablero-base.js';
+import { fail, json, nowIso, sameSecret, sha256 } from './sesion.js';
+
+export const MAX_DOCUMENTO = 1024 * 1024;
+const TOKEN_MIN = 32;
+const ADELANTO_MS = 10 * 60e3;
+const DIAS_COMPLETOS = 7;
+const CORTE_LIMA = '07:00:00';
+const SALUD_DIAS = 90;
+
+export const tokenListo = (env) => String(env.TABLERO_INGESTA_TOKEN || '').length >= TOKEN_MIN;
+
+/** Lee el cuerpo sin pasar de 1 MB, aunque la cabecera mienta sobre el largo. null si se pasa. */
+async function leerHasta(request, max) {
+  if (Number(request.headers.get('Content-Length') || 0) > max || !request.body) return request.body ? null : new Uint8Array();
+  const partes = [];
+  let total = 0;
+  for await (const p of request.body) {
+    total += p.length;
+    if (total > max) return null;
+    partes.push(p);
+  }
+  const todo = new Uint8Array(total);
+  let en = 0;
+  for (const p of partes) {
+    todo.set(p, en);
+    en += p.length;
+  }
+  return todo;
+}
+
+/** El documento leído, o la respuesta de error. Solo mira la envoltura: schema, demo y generadoEn. */
+function abrir(bytes, tipo, env) {
+  let doc;
+  try {
+    doc = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } catch {
+    return { no: fail(400, 'El cuerpo no es JSON en UTF-8.') };
+  }
+  if (doc?.schema !== `tablero-${tipo}/1`) return { no: fail(400, `Se espera un documento tablero-${tipo}/1.`) };
+  if (!horaValida(doc.generadoEn)) return { no: fail(400, 'generadoEn debe ser una hora UTC con segundos y Z.') };
+  // Sin este tope, un reloj adelantado (o quien robe el token) bloquearía todos los documentos siguientes.
+  if (Date.parse(doc.generadoEn) - Date.now() > ADELANTO_MS) return { no: fail(400, 'generadoEn está en el futuro.') };
+  if (doc.demo !== Boolean(esDemo(env))) return { no: fail(409, `El tablero está en modo ${modo(env)} y el documento dice demo: ${JSON.stringify(doc.demo === true)}.`) };
+  return { doc };
+}
+
+/** Pasados 7 días queda un documento por día: el último hasta las 07:00 de Lima («cómo amaneció») o, si no hubo, el primero. */
+const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND generado_en <= ?3 AND n NOT IN (
+  SELECT n FROM (SELECT n, ROW_NUMBER() OVER (PARTITION BY dia_lima ORDER BY hora_lima > ?4,
+    CASE WHEN hora_lima <= ?4 THEN hora_lima END DESC, hora_lima) AS puesto
+    FROM publicaciones WHERE demo = ?1 AND tipo = ?2) WHERE puesto = 1)`;
+
+export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)
+  .bind(demo, tipo, horaZ(Date.now() - DIAS_COMPLETOS * 24 * 3600e3), CORTE_LIMA);
+
+/** La salud del personal se borra a los 90 días de la hora del dato (`corte`), no de cuándo se cargó. */
+export function borrarSaludVieja(db) {
+  const limite = horaZ(Date.now() - SALUD_DIAS * 24 * 3600e3);
+  return [db.prepare('DELETE FROM registros_salud WHERE corte < ?').bind(limite),
+    db.prepare("DELETE FROM vigentes WHERE tipo = 'salud_personal' AND corte < ?").bind(limite)];
+}
+
+export async function autorizado(request, env) {
+  const m = (request.headers.get('Authorization') || '').match(/^Bearer (.+)$/);
+  return tokenListo(env) && sameSecret(m ? m[1] : '', env.TABLERO_INGESTA_TOKEN);
+}
+
+const ultima = (db, demo, tipo) => db.prepare('SELECT generado_en, sha256 FROM publicaciones WHERE demo = ? AND tipo = ? ORDER BY generado_en DESC LIMIT 1').bind(demo, tipo).first();
+
+/** Respuesta según lo ya guardado: null si el documento es más nuevo. */
+function yaGuardado(u, doc, hash) {
+  if (!u || doc.generadoEn > u.generado_en) return null;
+  if (u.sha256 === hash) return json({ ok: true, repetido: true, generadoEn: u.generado_en });
+  return json({ error: 'Ya hay un documento igual de nuevo o más nuevo.', generadoEn: u.generado_en }, 409);
+}
+
+/** Lee y comprueba el envío antes de tocar la base: {tipo, doc, hash, bytes} o {no}. */
+export async function recibir(request, env, tipo) {
+  if (!tokenListo(env)) return { no: fail(503, 'La ingesta no está configurada (TABLERO_INGESTA_TOKEN).') };
+  if (!await autorizado(request, env)) return { no: fail(401, 'No autorizado.') };
+  const bytes = await leerHasta(request, MAX_DOCUMENTO);
+  if (!bytes) return { no: fail(413, 'El documento pasa de 1 MB.') };
+  const hash = await sha256(bytes);
+  if ((request.headers.get('X-Tablero-Sha256') || '').toLowerCase() !== hash) return { no: fail(400, 'El sha256 no coincide con el cuerpo.') };
+  return { tipo, hash, texto: bytes, ...abrir(bytes, tipo, env) };
+}
+
+export async function guardarDocumento(db, env, { tipo, doc, hash, texto }) {
+  const demo = esDemo(env);
+  const antes = yaGuardado(await ultima(db, demo, tipo), doc, hash);
+  if (antes) return antes;
+  const { dia, hora } = enLima(doc.generadoEn);
+  try {
+    await db.batch([
+      db.prepare(`INSERT INTO publicaciones (demo, tipo, generado_en, dia_lima, hora_lima, sha256, cuerpo, recibido_en)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(demo, tipo, doc.generadoEn, dia, hora, hash, new TextDecoder().decode(texto), nowIso()),
+      limpiarPublicaciones(db, demo, tipo),
+      ...borrarSaludVieja(db), // no hay un reloj en Pages: el robot de cada hora es quien lo mueve
+    ]);
+  } catch (e) {
+    if (!/UNIQUE|constraint/i.test(String(e?.message))) throw e;
+    return yaGuardado(await ultima(db, demo, tipo), doc, hash);
+  }
+  return json({ ok: true, generadoEn: doc.generadoEn }, 201);
+}

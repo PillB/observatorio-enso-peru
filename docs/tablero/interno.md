@@ -1,0 +1,144 @@
+# Tablero estratégico: datos internos y consola de carga
+
+Cada área carga su parte en `/admin/tablero.html`. Las pantallas leen un solo documento, `tablero-interno/1`, con lo
+vigente, lo vencido y lo que falta. Sin sesión nadie obtiene un dato. El contrato está en [contrato/](contrato/); este
+documento dice cómo se usa la API, qué se decidió y cómo se pone en marcha.
+
+**El repositorio y el sitio son públicos.** Aquí no va ningún dato de una organización: los ejemplos usan `DEMO-01`.
+
+## La API
+
+Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`; los errores, `{"error": "…"}` en español
+y nunca repiten lo enviado.
+
+| Ruta | Quién | Responde |
+|---|---|---|
+| `POST login` `{username, password}` | Cualquiera con cuenta | `{usuario, roles, modo, veTablero, leer, escribir, expiresAt}` y la cookie de 12 horas |
+| `GET me`, `POST logout` | Con sesión | Lo mismo que el ingreso; cierra la sesión |
+| `GET estado` | Quien lee los nueve tipos (`lectura`, `seguimiento`) | `{externo, interno, prospectiva}` y `ETag`; `null` si nunca llegó. Con `If-None-Match` igual, 304 |
+| `GET registros?tipo=` | Quien lee ese tipo | `{registros, faltantes, confirmaciones, maxHoras, puedeEscribir}` |
+| `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado |
+| `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
+| `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV |
+| `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
+| `POST ingesta/externo`, `POST ingesta/prospectiva` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo |
+| `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva"}` |
+
+`registro` lleva solo lo que escribe la persona (`corte`, `nota` y los campos del tipo). El servidor pone `tipo`, `id`,
+`rev` y `autor`. `clave` hace falta en `medida` y `registro_externo`, que no cuelgan de una sede: de 1 a 40 letras
+minúsculas, números o guiones.
+
+| Código | Cuándo |
+|---|---|
+| 400 | Datos por corregir: `fallas: [{fila, campo, mensaje}]`. No se guardó nada |
+| 401 / 403 | Sin sesión / la cuenta no tiene ese permiso, o la petición viene de otro sitio |
+| 409 | Otra persona guardó antes (`vigente` y `conflictos` traen lo suyo), o el registro no corresponde al modo |
+| 422 | Se confirmó tres veces seguidas sin cambios: hay que revisar campo por campo y enviar `revisado: true` |
+| 428 | Falta `expectedRev` (0 si el registro es nuevo) |
+| 503 | La base no responde, llegó a su límite diario o falta configurarla |
+
+### La ingesta
+
+```
+POST /api/tablero/ingesta/externo
+Authorization: Bearer <TABLERO_INGESTA_TOKEN>
+X-Tablero-Sha256: <sha256 en hexadecimal del cuerpo, byte por byte>
+```
+
+El cuerpo es el documento, de 1 MB como máximo, guardado tal cual. Se rechaza si `demo` no corresponde al modo (409),
+si `generadoEn` no es más nuevo que el último (409) o si está más de 10 minutos en el futuro (400): un reloj adelantado
+bloquearía todos los envíos siguientes. El token no lee nada ni toca lo que cargan las áreas.
+
+### Cómo leer `faltantes`
+
+El `id` de un registro es `tipo:ambito`. Un registro **vencido sigue en `registros`** y además está en `faltantes` con
+su `ultimoCorte`; uno que nunca se reportó está solo en `faltantes`, con `ultimoCorte: null`. Quien dibuja debe mirar
+`faltantes` antes de dar un registro por vigente. Los registros de una sede inactiva no salen.
+
+En salud, `null` con `suprimido: true` se lee «menos de 5»; con `suprimido: false`, «no se sabe».
+
+### Levantarlo en local
+
+`node python/tests/js/dev-server.mjs --site public --port 8788` atiende también `/api/tablero/*`, con una base en
+memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` (32 caracteres o más) y `TABLERO_MODO`.
+
+## Quién lee y quién escribe
+
+La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuenta puede tener varios roles.
+
+| Tipo | Escribe | Lee además |
+|---|---|---|
+| `sede` | gestion_riesgo, admin | todos |
+| `continuidad` | canales, gestion_riesgo | lectura, seguimiento, seguridad |
+| `infraestructura` | mantenimiento | lectura, seguimiento, gestion_riesgo, canales |
+| `salud_personal` | personas | lectura, seguimiento |
+| `equipo_seguridad` | seguridad | lectura, seguimiento |
+| `entorno` | seguridad, gestion_riesgo, canales | lectura, seguimiento |
+| `inspeccion` | gestion_riesgo | lectura, seguimiento, mantenimiento |
+| `medida` | seguimiento, admin | todos |
+| `registro_externo` | seguimiento, gestion_riesgo | todos |
+
+`admin` configura, pero no ve la salud del personal.
+
+## Decisiones y lo que se cede
+
+| Decisión | Por qué | Qué se cede |
+|---|---|---|
+| La salud va en `registros_salud`, aparte de `registros` | `registros` solo se agrega (dos disparadores de la base rechazan cambiar o borrar) y la salud se borra a los 90 días: las dos reglas no caben en una tabla | Una tabla más |
+| `demo` es parte de la clave de cada tabla | Al pasar a datos reales, lo inventado deja de verse sin borrar nada | Las filas de demostración siguen ocupando espacio |
+| En modo `demo`, los códigos de sede deben empezar con `DEMO-` | La marca `demo: true` la pone la consola: por sí sola no frena a quien escriba una sede real | Nada: es sintético |
+| Salud sin nota | Una frase puede señalar a una persona | Se pierde el comentario |
+| El CSV y el historial son solo para quien escribe el tipo | Con una cuenta de lectura robada no se descarga todo ni se comparan días | Quien solo lee pide el CSV al área |
+| Una tabla de campos (`public/admin/tablero-campos.js`) para el navegador y el servidor | Un campo nuevo se dibuja, se valida y se guarda con una línea | El nombre de las preguntas es público |
+| Las 500 filas viajan como un parámetro JSON que abre `json_each` | D1 admite 100 parámetros por consulta: así son 4 sentencias en una transacción, en vez de más de 1000 | El SQL es menos obvio |
+
+Provisional hasta que alguien lo confirme: los vencimientos, el orden de los peligros, la tabla de permisos, que los
+cajeros no reporten por su cuenta, y que un hecho externo vencido se vea dos días y una medida terminada, treinta.
+
+## Cuánto ocupa
+
+Límites del plan gratuito de D1 consultados el 24 de diciembre de 2026
+([límites](https://developers.cloudflare.com/d1/platform/limits/),
+[precios](https://developers.cloudflare.com/d1/platform/pricing/)): 500 MB por base, 100 000 filas escritas y 5 millones
+leídas al día. Tamaño medido en SQLite con una nota de 60 caracteres e índices: 409 bytes por fila de continuidad, 289
+de entorno y 357 de infraestructura.
+
+| Qué | A 180 días |
+|---|---|
+| 500 sedes al ritmo de los vencimientos (2 de continuidad, 4 de entorno y 1 de infraestructura al día) | 210 MB |
+| Documentos de los robots: 168 completos y 173 cortes por cada uno de los dos, a 100 KB | 68 MB |
+| **Total** | **278 MB de 500** |
+
+El margen se acaba si los documentos promedian más de 420 KB. En filas son unas 14 000 escritas al día de 100 000.
+
+## Puesta en marcha
+
+La hace quien administra la cuenta de Cloudflare. Hasta tener la aprobación de Seguridad de la Información,
+`TABLERO_MODO` queda en `demo`.
+
+1. **Base.** *Storage & Databases → D1 → Create*, nombre `enso-tablero`. Las tablas se crean solas al primer uso.
+2. **Vínculo.** *Workers & Pages → el proyecto → Settings → Bindings → Add → D1*: nombre `TABLERO_DB`, base `enso-tablero`.
+3. **Cuentas.** `cd python && python -m tools.tablero_cuentas --out <carpeta fuera del repositorio> --cuenta canales1=canales …`
+   escribe `TABLERO_USERS.json` (solo hashes) y las contraseñas aparte. Pegar el JSON en *Variables and Secrets* como
+   secreto `TABLERO_USERS`.
+4. **Token del robot.** Un valor al azar de 32 caracteres o más (`openssl rand -hex 32`), el mismo en dos lugares:
+   secreto `TABLERO_INGESTA_TOKEN` en Cloudflare y secreto `TABLERO_INGESTA_TOKEN` en GitHub Actions.
+5. **Modo.** Variable `TABLERO_MODO` = `demo`.
+6. Volver a desplegar y abrir `/api/tablero/salud`: debe decir `"configurado":true`.
+
+Opcional: Cloudflare Access delante de `/admin/tablero*`, `/tablero*` y `/api/tablero*`, dejando fuera
+`/api/tablero/ingesta/*` y `/api/tablero/salud`, con `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD`. La API comprueba la firma del pase.
+
+## Respaldo, restauración y salida
+
+```
+npx wrangler d1 export enso-tablero --remote --output tablero.sql   # respaldo completo, con la auditoría
+npx wrangler d1 execute otra-base --remote --file tablero.sql       # restaurar en una base vacía
+npx wrangler d1 delete enso-tablero                                 # borrar todo
+```
+
+El respaldo lleva datos de salud y hashes de sesión: se guarda cifrado y se borra a los 90 días. D1 conserva además
+copias propias (*Time Travel*) por 7 días en el plan gratuito y 30 en el de pago.
+
+El archivo es SQL de SQLite. Para mudarse se copian `functions/_lib/tablero*.js`, `functions/_lib/sesion.js`,
+`functions/api/tablero/` y `public/admin/tablero*`.
