@@ -1,0 +1,214 @@
+// El tablero: ingreso, consulta cada minuto, dos pantallas y el modo sala. Sin sesión no se dibuja ni un dato.
+import { $, html } from '../lib/dom.js';
+import { fmtNumber } from '../lib/format.js';
+import { consultor } from './consulta.js';
+import { contrastar } from './contraste.js';
+import { adentro, afuera, fuentesAlDia, titular, vencidos } from './modelo1.js';
+import { calibrados, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
+import { CABEN, detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
+import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
+import { abrirDetalle } from './piezas.js';
+import { sala } from './sala.js';
+import { cuando, hace, horasDesde } from './tiempo.js';
+
+const API = '/api/tablero/';
+const RUTAS = { '#/viene': 2 };
+let vista = null; // lo último dibujado: de aquí sale el detalle
+let estaciones = {};
+let expira = null;
+
+const pantallaActual = () => RUTAS[location.hash] || 1;
+const pideJson = (ruta, cuerpo) => fetch(API + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(cuerpo) });
+
+const c = consultor({
+  pide: (etag) => fetch(`${API}estado`, { headers: etag ? { 'If-None-Match': etag } : {}, credentials: 'same-origin', cache: 'no-store' }),
+  visible: () => !document.hidden,
+  avisa: dibuja,
+});
+const ahora = () => Date.now() + c.estado().desfase;
+
+// --- Armar y dibujar ----------------------------------------------------------------------------------------------
+
+const esDemo = (docs) => Object.fromEntries(Object.entries(docs).map(([k, d]) => [k, Boolean(d && d.demo)]));
+
+function calcula(e) {
+  const t = ahora(), { docs } = e;
+  const contraste = contrastar(docs, t, { estaciones });
+  const filas = afuera(docs, t), bloques = adentro(docs.interno, t);
+  for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
+  return {
+    t, docs, contraste, filas, bloques, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
+    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    comprobado: calibrados(docs.prospectiva), hayInterno: Boolean(docs.interno),
+  };
+}
+
+function nombreZona(docs, codigo) {
+  const lugares = [...(docs.externo?.indicadores || []), ...(docs.prospectiva?.pronosticos || [])].map((x) => x.ambito);
+  return lugares.find((a) => a.codigo === codigo)?.nombre || `el departamento ${codigo}`;
+}
+
+/** Lo que falla ahora mismo y qué sigue valiendo. Nunca reemplaza la pantalla: va encima. */
+function avisos(e, v) {
+  const lista = [];
+  const ult = e.ultima ? ` Lo que ve es de las ${cuando(new Date(e.ultima + e.desfase).toISOString(), v.t)}.` : '';
+  if (e.fallo) lista.push(`${e.fallo}.${ult} Se vuelve a intentar cada minuto.`);
+  if (!e.sesion) lista.push('La sesión venció: se ocultó lo interno. Lo de afuera sigue a la vista con su hora.');
+  const NOMBRE = { externo: 'los indicadores externos', interno: 'los datos internos', prospectiva: 'la proyección' };
+  for (const r of e.raros) lista.push(`Llegó una versión nueva de ${NOMBRE[r]} que esta página no sabe leer: queda la anterior. Recargue la página.`);
+  const x = v.docs.externo, p = v.docs.prospectiva;
+  if (x && horasDesde(x.generadoEn, v.t) > 3) lista.push(`Los indicadores externos no se actualizan desde ${hace(horasDesde(x.generadoEn, v.t))}.`);
+  if (p && horasDesde(p.generadoEn, v.t) > 36) lista.push(`La proyección es de ${hace(horasDesde(p.generadoEn, v.t))}: los días que ya pasaron no se muestran.`);
+  return lista;
+}
+
+function franja(v) {
+  const f = fuentesAlDia(v.docs.externo, v.t), venc = vencidos(v.bloques);
+  const corte = v.docs.externo ? cuando(v.docs.externo.corte, v.t) : 'sin dato';
+  return html`<ul class="tb-franja">
+    <li>Corte <b>${corte}</b></li><li>Fuentes al día <b>${f ? `${f.bien} de ${f.total}` : 'sin dato'}</b></li>
+    <li>Datos internos vencidos <b>${venc === null ? 'sin dato' : fmtNumber(venc)}</b></li></ul>`;
+}
+
+const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
+
+function cabecera(v, e) {
+  const demo = Object.values(v.demo).some(Boolean);
+  const frase = pantallaActual() === 1 ? titular(v.filas, v.contraste) : v.proximo ? v.proximo.titular : 'Sin proyección de lluvia vigente';
+  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${frase}</h1>${demo ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
+    <div class="tb-cab-2">${franja(v)}<nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}</nav>
+    <div class="tb-botones"><button type="button" class="tb-btn" data-sala aria-pressed="${String(modo.activo())}">Modo sala</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
+    <div class="tb-avisos" role="status">${[...avisos(e, v), ...modo.avisos(ahora())].map((a) => html`<p>${a}</p>`)}</div></header>`;
+}
+
+/** Qué elemento tenía el foco, para devolvérselo tras redibujar. */
+function marcaDe(el) {
+  const d = el && el.closest?.('#pantallas') ? Object.entries(el.dataset || {})[0] : null;
+  return d ? `[data-${d[0]}="${CSS.escape(d[1])}"]` : null;
+}
+
+function dibuja(e) {
+  const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
+  $('#ingreso').hidden = !nadie;
+  $('#pantallas').hidden = nadie;
+  if (nadie) { $('#pantallas').replaceChildren(); vista = null; return; }
+  vista = calcula(e);
+  const marca = marcaDe(document.activeElement);
+  $('#pantallas').innerHTML = html`${cabecera(vista, e)}
+    <div class="tb-hoja" data-pantalla="1" ${pantallaActual() === 1 ? '' : html`hidden`}>${pantalla1(vista, vista.t)}</div>
+    <div class="tb-hoja" data-pantalla="2" ${pantallaActual() === 2 ? '' : html`hidden`}>${pantalla2(vista, vista.t)}</div>`.toString();
+  if (marca) $(`#pantallas ${marca}`)?.focus();
+}
+
+// --- Detalle, sesión y botones ------------------------------------------------------------------------------------
+
+const abre = (titulo, cuerpo) => abrirDetalle($('#detalle'), titulo, cuerpo);
+
+const BLOQUE = {
+  continuidad: ['R1', 'R2', 'R3', 'R4', 'R7'], infraestructura: ['R6'], salud_personal: ['R5'], equipo_seguridad: [], entorno: ['R1', 'R3'],
+};
+
+function detalleBloque(id) {
+  const b = vista.bloques.find((x) => x.id === id);
+  const suyas = vista.contraste.lineas.flatMap((x) => x.incluye).filter((x) => BLOQUE[id].includes(x.regla));
+  const faltan = vista.docs.interno.faltantes.filter((f) => f.tipo === id);
+  abre(b.titulo, html`<p><b>${b.grande}</b> ${b.texto}. ${b.extra}</p>
+    ${faltan.length ? html`<h3>Vencidos o sin reporte</h3><ul>${faltan.map((f) => html`<li>${f.ambito}: ${f.ultimoCorte ? `último ${hace(horasDesde(f.ultimoCorte, vista.t))}` : 'nunca reportó'}; el plazo es de ${f.maxHoras} h</li>`)}</ul>` : ''}
+    ${suyas.length ? html`<h3>Por verificar</h3>${detalleGrupo(suyas, vista.t)}` : html`<p>Nada por verificar en este bloque.</p>`}`);
+}
+
+const zonaDe = (codigo) => vista.tabla.find((z) => z.codigo === codigo || z.codigo.slice(0, 2) === codigo);
+
+function detalleDeZona(codigo) {
+  const z = zonaDe(codigo);
+  if (z) abre(z.nombre, detalleZona(z, vista.dias));
+  else abre('Sin proyección de lluvia', html`<p>El modelo de lluvia no trae esta zona hoy.</p>`);
+}
+
+async function salir() {
+  if (c.estado().sesion) await pideJson('logout', {}).catch(() => {});
+  c.olvida();
+  $('#ingreso-motivo').textContent = 'Acceso solo para personas autorizadas.';
+  dibuja(c.estado());
+  $('#usuario').focus();
+}
+
+/** Cada botón de las pantallas, por su atributo data-. */
+const ACCIONES = {
+  dimension: (id) => { const f = vista.filas.find((x) => x.id === id); abre(f.titulo, detalleDimension(f, vista.t)); },
+  bloque: detalleBloque,
+  grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
+  todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.slice(CABEN).flatMap((x) => x.incluye), vista.t)),
+  zona: detalleDeZona,
+  zonas: () => abre('Todas las zonas', tablaZonas(vista.zonas)),
+  tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias)),
+  medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`),
+  verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || [])),
+  sala: () => modo.cambia(),
+  pausa: () => modo.pausa(),
+  imprimir: () => window.print(),
+  salir,
+  cerrar: () => $('#detalle').close(),
+};
+
+function alTocar(ev) {
+  const el = ev.target.closest('button');
+  const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
+  if (ACCIONES[accion]) ACCIONES[accion](valor);
+}
+
+async function ingresar(ev) {
+  ev.preventDefault();
+  const error = $('#ingreso-error');
+  error.textContent = '';
+  try {
+    const r = await pideJson('login', { username: $('#usuario').value.trim(), password: $('#clave').value });
+    const cuerpo = await r.json().catch(() => ({}));
+    if (!r.ok) { error.textContent = cuerpo.error || `No se pudo ingresar (${r.status}).`; return; }
+    expira = Date.parse(cuerpo.expiresAt || '') || null;
+    $('#clave').value = '';
+    await c.consulta();
+  } catch {
+    error.textContent = 'Sin conexión con el servidor. Vuelva a intentar.';
+  }
+}
+
+const modo = sala({ redibuja: () => { if (vista) dibuja(c.estado()); }, expira: () => expira, pantalla: pantallaActual });
+
+function usaTema() {
+  try {
+    const tema = localStorage.getItem('enso-theme');
+    if (tema === 'dark' || tema === 'light') document.documentElement.dataset.theme = tema;
+  } catch { /* almacenamiento bloqueado: queda el tema del sistema */ }
+}
+
+function escucha() {
+  document.addEventListener('click', alTocar);
+  $('#ingreso-form').addEventListener('submit', ingresar);
+  document.addEventListener('visibilitychange', () => c.vuelve());
+  window.addEventListener('hashchange', () => { if (vista) { dibuja(c.estado()); window.scrollTo(0, 0); } });
+}
+
+/** Si ya hay sesión, va directo a los datos. Si no, el ingreso: antes de eso no se pide ni se dibuja nada. */
+async function retoma() {
+  try {
+    const r = await fetch(`${API}me`, { credentials: 'same-origin', cache: 'no-store' });
+    if (r.status === 401) return;
+    if (!r.ok) throw new Error(String(r.status));
+    expira = Date.parse((await r.json()).expiresAt || '') || null;
+    await c.consulta();
+  } catch {
+    $('#ingreso-error').textContent = 'El servidor del tablero no responde. Vuelva a intentar en unos minutos.';
+  }
+}
+
+async function empieza() {
+  usaTema();
+  escucha();
+  const lugares = fetch(new URL('estaciones.json', import.meta.url)).then((r) => r.json()).then((x) => { estaciones = x.estaciones; }).catch(() => {});
+  await Promise.all([lugares, retoma()]);
+  if (!vista) dibuja(c.estado());
+  c.empieza();
+}
+
+empieza();

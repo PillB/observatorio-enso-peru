@@ -1,0 +1,77 @@
+// Pide el estado del tablero cada 60 s, en pausa mientras nadie mira, y conserva lo último válido de cada documento.
+//
+// Los documentos viven solo en la memoria de la página: nada interno se guarda en el navegador. Si la sesión vence, lo
+// interno se borra también de la memoria; lo externo y la proyección, que salen de fuentes públicas, siguen a la vista
+// con su hora.
+
+export const CADA = 60e3;
+const ESQUEMAS = { externo: 'tablero-externo/1', interno: 'tablero-interno/1', prospectiva: 'tablero-prospectiva/1' };
+export const vacio = () => ({ externo: null, interno: null, prospectiva: null });
+
+/** Une lo que llegó con lo que había. Un documento de otra versión no se interpreta: queda el anterior y un aviso. */
+export function aceptar(antes, llego) {
+  const docs = { ...antes }, raros = [];
+  for (const [nombre, esquema] of Object.entries(ESQUEMAS)) {
+    const doc = llego?.[nombre];
+    if (!doc) continue; // null: nunca llegó, o el servidor no lo tiene ahora
+    if (doc.schema === esquema) docs[nombre] = doc;
+    else raros.push(nombre);
+  }
+  return { docs, raros };
+}
+
+/**
+ * Un consultor con todo lo del navegador inyectado, para probarlo con reloj simulado.
+ *   pide(etag) → Response; visible() → bool; avisa(estado) recibe {docs, raros, fallo, sesion, desfase, ultima}
+ * ``desfase``: cuánto se adelanta el reloj del servidor al del equipo; el televisor de una sala puede tener mal la hora.
+ */
+export function consultor({ pide, visible, avisa, ahora = Date.now, cada = CADA, reloj = globalThis }) {
+  let e = { docs: vacio(), raros: [], fallo: null, sesion: false, desfase: 0, ultima: null };
+  let etag = null, turno = null, enCurso = false, ultimoPedido = -Infinity;
+
+  const cambia = (x) => { e = { ...e, ...x }; avisa(e); };
+
+  function sinSesion() {
+    etag = null;
+    cambia({ docs: { ...e.docs, interno: null }, sesion: false, fallo: null });
+  }
+
+  async function conDatos(r) {
+    const { docs, raros } = aceptar(e.docs, await r.json());
+    etag = r.headers.get('ETag');
+    cambia({ docs, raros, fallo: null, sesion: true, ultima: ahora() });
+  }
+
+  async function atiende(r) {
+    const hora = Date.parse(r.headers.get('Date') || '');
+    if (Number.isFinite(hora)) e.desfase = Math.abs(hora - ahora()) > 5000 ? hora - ahora() : 0;
+    if (r.status === 401) return sinSesion();
+    if (r.status === 304) return cambia({ fallo: null, sesion: true, ultima: ahora() });
+    if (!r.ok) return cambia({ fallo: `El servidor respondió ${r.status}` });
+    return conDatos(r);
+  }
+
+  async function consulta() {
+    if (enCurso) return;
+    enCurso = true;
+    ultimoPedido = ahora();
+    try {
+      await atiende(await pide(etag));
+    } catch {
+      cambia({ fallo: 'Sin conexión con el servidor' });
+    } finally {
+      enCurso = false;
+    }
+  }
+
+  const toca = () => visible() && ahora() - ultimoPedido >= cada - 50;
+  return {
+    consulta,
+    /** Al volver a mirar la pestaña: una consulta, si ya pasó su minuto. */
+    vuelve: () => (toca() ? consulta() : undefined),
+    empieza() { turno ??= reloj.setInterval(() => { if (toca()) consulta(); }, cada); },
+    para() { reloj.clearInterval(turno); turno = null; },
+    olvida() { etag = null; e = { ...e, docs: vacio(), sesion: false, ultima: null }; },
+    estado: () => e,
+  };
+}
