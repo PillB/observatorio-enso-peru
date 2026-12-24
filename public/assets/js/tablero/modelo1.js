@@ -262,8 +262,14 @@ export function titular(filas, contraste) {
   const donde = peor ? `${PALABRA[Number(peor.chip[1])]} en ${corto === peor.texto ? '' : 'partes de '}${corto} por ${peor.titulo.toLowerCase()}`
     : incompleto ? 'Faltan datos para decir dónde está peor' : 'Ninguna zona con aviso';
   if (contraste.sinInterno) return donde;
-  const k = contraste.noCuadran;
-  return `${donde}; ${k === 0 ? 'nada se contradice' : k === 1 ? 'un dato no cuadra' : `${fmtNumber(k)} datos no cuadran`}`;
+  return `${donde}; ${comparado(contraste)}`;
+}
+
+/** «Nada se contradice» solo si se pudo comparar todo: lo que no se comparó no tranquiliza a nadie. */
+function comparado({ noCuadran, cuadran, faltan }) {
+  if (noCuadran) return noCuadran === 1 ? 'un dato no cuadra' : `${fmtNumber(noCuadran)} datos no cuadran`;
+  if (faltan) return faltan === 1 ? 'una comparación sin dato' : `${fmtNumber(faltan)} comparaciones sin dato`;
+  return cuadran ? 'nada se contradice' : 'nada que comparar todavía';
 }
 
 export const vencidos = (bloques) => (bloques ? suma(bloques, (b) => b.vencidos) : null);

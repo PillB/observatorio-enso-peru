@@ -25,11 +25,12 @@ export function aceptar(antes, llego) {
 /**
  * Un consultor con todo lo del navegador inyectado, para probarlo con reloj simulado.
  *   pide(etag) → Response; visible() → bool; expira() → hora en que vence la sesión, o null
- *   avisa(estado) recibe {docs, raros, fallo, sesion, porque, desfase, ultima}; ``porque``: «vencida» o «permiso»
+ *   avisa(estado) recibe {docs, raros, fallo, sesion, porque, desfase, ultima, vista}; ``porque``: «vencida» o «permiso»
+ * ``vista``: hora del servidor de lo último que llegó bien. ``ultima``, la del equipo, solo mide cuánto pasó.
  * ``desfase``: cuánto se adelanta el reloj del servidor al del equipo; el televisor de una sala puede tener mal la hora.
  */
 export function consultor({ pide, visible, avisa, expira = () => null, ahora = Date.now, cada = CADA, reloj = globalThis }) {
-  let e = { docs: vacio(), raros: [], fallo: null, sesion: false, porque: null, desfase: 0, ultima: null };
+  let e = { docs: vacio(), raros: [], fallo: null, sesion: false, porque: null, desfase: 0, ultima: null, vista: null };
   let etag = null, turno = null, enCurso = false, activo = false, ultimoPedido = -Infinity;
 
   const cambia = (x) => { e = { ...e, ...x }; avisa(e); };
@@ -49,7 +50,7 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
   async function conDatos(r) {
     const { docs, raros } = aceptar(e.docs, await r.json());
     etag = r.headers.get('ETag');
-    cambia({ docs, raros, fallo: null, sesion: true, ultima: ahora() });
+    cambia({ docs, raros, fallo: null, sesion: true, ultima: ahora(), vista: ahora() + e.desfase });
   }
 
   async function atiende(r) {
@@ -57,7 +58,7 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
     if (Number.isFinite(hora)) e.desfase = Math.abs(hora - ahora()) > 5000 ? hora - ahora() : 0;
     if (r.status === 401) return sinSesion('vencida');
     if (r.status === 403) return sinSesion('permiso');
-    if (r.status === 304) return cambia({ fallo: null, sesion: true, ultima: ahora() });
+    if (r.status === 304) return cambia({ fallo: null, sesion: true, ultima: ahora(), vista: ahora() + e.desfase });
     if (!r.ok) return cambia({ fallo: `El servidor respondió ${r.status}` });
     return conDatos(r);
   }

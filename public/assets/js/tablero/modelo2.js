@@ -80,6 +80,7 @@ const COLOR_SONICS = ['', 'amarillo', 'naranja', 'rojo'];
 /** Lo expuesto en el peor día: primero el nivel, después la cantidad. Si el modelo no llegó, se dice; no es «nada». */
 function expuesto(codigo, doc, ahora) {
   if (!llego(doc, 'senamhi-sonics')) return 'Sin dato: no llegó el modelo de ríos';
+  if (!pronosticos(doc, ahora).some((x) => x.fuente === 'senamhi-sonics')) return 'Sin dato: el pronóstico de ríos ya venció';
   const hoy = diaLima(ahora), mayor = new Map();
   const suyos = doc.expuestos.filter((x) => depto(x.ambito.codigo) === codigo && x.dia >= hoy && x.cantidad > 0);
   for (const e of suyos.sort((a, b) => b.nivelMinimo - a.nivelMinimo || b.cantidad - a.cantidad)) if (!mayor.has(e.que)) mayor.set(e.que, e);

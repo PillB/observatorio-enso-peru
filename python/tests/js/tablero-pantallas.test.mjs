@@ -8,7 +8,7 @@ const { aceptar, consultor, vacio } = await import(new URL('consulta.js', JS));
 const { adentro, afuera, fuentesAlDia, personas, titular } = await import(new URL('modelo1.js', JS));
 const { corridaDe, lluvia, medidas, proximo, semana, senales, zonas } = await import(new URL('modelo2.js', JS));
 const { sala } = await import(new URL('sala.js', JS));
-const { pantalla1 } = await import(new URL('pantalla1.js', JS));
+const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
 
 const ejemplo = (n) => JSON.parse(readFileSync(new URL(`../../../docs/tablero/contrato/ejemplos/${n}.json`, import.meta.url), 'utf8'));
 const DOCS = { externo: ejemplo('externo'), interno: ejemplo('interno'), prospectiva: ejemplo('prospectiva') };
@@ -207,10 +207,22 @@ test('salud: suprimido se lee «menos de 5» y desconocido, «sin dato»', () =>
   assert.equal(personas([r(0, false)], 'enfermos'), '0');
 });
 
-const frase = (d) => titular(afuera(d, AHORA), { noCuadran: 0 });
+const frase = (d, c = { noCuadran: 0, cuadran: 3, faltan: 0 }) => titular(afuera(d, AHORA), c);
 test('el titular dice qué parte está en rojo y no afirma calma sin datos', () => {
   assert.equal(frase({ ...conAvisos(PIURA, TALARA), interno: null }), 'Rojo en Talara (Piura) por lluvia; nada se contradice');
   assert.match(frase({ externo: null, interno: null, prospectiva: null }), /^Faltan datos para decir/);
+});
+
+test('«nada se contradice» solo si se pudo comparar todo', () => {
+  const fin = (noCuadran, cuadran, faltan) => frase(DOCS, { noCuadran, cuadran, faltan }).split('; ').at(-1);
+  assert.deepEqual([fin(0, 2, 0), fin(0, 2, 3), fin(0, 0, 1), fin(0, 0, 0), fin(1, 0, 3)],
+    ['nada se contradice', '3 comparaciones sin dato', 'una comparación sin dato', 'nada que comparar todavía', 'un dato no cuadra']);
+});
+
+test('lo plegado de un tema dice cuántos hay en cada nivel', () => {
+  const lugar = (k, rango, estado = 'vigente') => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${1000 + k}`, ambito: { nivel: 'provincia', codigo: String(1000 + k), nombre: `P${k}` }, rango, estado });
+  const lista = [...Array.from({ length: 60 }, (_, k) => lugar(k, 3)), ...Array.from({ length: 5 }, (_, k) => lugar(100 + k, null, 'sin_dato'))];
+  assert.match(detalleDimension({ lista, texto: '' }, AHORA).toString(), /Ver los otros 25 lugares: 20 en rojo, 5 sin dato</);
 });
 
 test('las notas y nombres con código adentro salen escapados', () => {
@@ -277,13 +289,15 @@ test('lo expuesto es lo del nivel más alto, no lo más numeroso', () => {
   assert.equal(z.expuesto, 'Junto a ríos en rojo: 10 de 709 centros de salud y 44 de 1783 km de vía');
 });
 
-test('si el modelo de ríos no llegó, lo expuesto es «sin dato» y no «nada»', () => {
-  const lee = (estado) => zonas(conDocs((x) => {
+test('lo expuesto distingue «nada», «no llegó» y «ya venció»', () => {
+  const rio = DOCS.prospectiva.pronosticos.find((p) => p.fuente === 'senamhi-sonics');
+  const lee = (estado, ...dias) => zonas(conDocs((x) => {
     x.prospectiva.expuestos = [];
-    x.prospectiva.pronosticos = x.prospectiva.pronosticos.filter((p) => p.fuente === 'ecmwf-ens');
+    x.prospectiva.pronosticos = [pron('2027-01-05', 0.5, 0.1), ...dias.map((dia) => ({ ...rio, dia }))];
     x.prospectiva.corridas.find((c) => c.fuente === 'senamhi-sonics').estado = estado;
   }), AHORA)[0].expuesto;
-  assert.deepEqual([lee('ok'), lee('error')], ['Nada junto a ríos con crecida prevista', 'Sin dato: no llegó el modelo de ríos']);
+  assert.deepEqual([lee('ok', '2027-01-04'), lee('error'), lee('ok', '2027-01-03')],
+    ['Nada junto a ríos con crecida prevista', 'Sin dato: no llegó el modelo de ríos', 'Sin dato: el pronóstico de ríos ya venció']);
 });
 
 test('salud: dice cómo cambió el dengue en la semana y no el total del año', () => {

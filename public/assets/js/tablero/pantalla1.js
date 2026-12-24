@@ -71,13 +71,21 @@ const peso = (i) => (i.estado === 'vigente' ? 10 + (i.rango ?? -1) : i.estado ==
 
 const tablaLugares = (lista, ahora) => html`<table class="tb-tabla"><thead><tr><th scope="col">Nivel</th><th scope="col">Lugar</th><th scope="col">Qué dice</th><th scope="col">Hora</th><th scope="col">Fuente</th></tr></thead><tbody>${lista.map((i) => lugar(i, ahora))}</tbody></table>`;
 
+/** Qué hay en lo plegado, por nivel: «20 en rojo, 5 sin dato». Sin esto, un rojo escondido se lee como «lo demás no importa». */
+function plegado(resto) {
+  const palabra = (i) => (i.estado === 'sin_dato' ? 'sin dato' : i.estado === 'atrasado' ? 'atrasados' : i.rango === null ? 'sin nivel' : i.rango === 0 ? 'sin peligro' : `en ${PALABRA[i.rango].toLowerCase()}`);
+  const cuenta = new Map();
+  for (const p of resto.map(palabra)) cuenta.set(p, (cuenta.get(p) || 0) + 1);
+  return [...cuenta].map(([p, n]) => `${fmtNumber(n)} ${p}`).join(', ');
+}
+
 /** De una dimensión a sus lugares, su fuente y su enlace. */
 export function detalleDimension(fila, ahora) {
   if (!fila.lista.length) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>`;
   const lista = [...fila.lista].sort((a, b) => peso(b) - peso(a) || finura(a) - finura(b) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es'));
   const resto = lista.slice(PRIMERAS);
   return html`${tablaLugares(lista.slice(0, PRIMERAS), ahora)}
-    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}, de menor nivel</summary>${tablaLugares(resto, ahora)}</details>` : ''}`;
+    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}`;
 }
 
 export const detalleGrupo = (lista, ahora) => html`<ol class="tb-tarjetas tb-suelta">${lista.map((x) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${x.titulo}</span></h3>${evidencias(x, ahora)}<p class="tb-accion">${x.accion}</p></li>`)}</ol>`;

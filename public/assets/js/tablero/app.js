@@ -1,7 +1,7 @@
 // El tablero: ingreso, consulta cada minuto, dos pantallas y el modo sala. Sin sesión no se dibuja ni un dato.
 import { $, html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { consultor } from './consulta.js';
+import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
 import { adentro, afuera, fuentesAlDia, titular, vencidos } from './modelo1.js';
 import { calibrados, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
@@ -56,7 +56,7 @@ const SIN_PERMISO = 'Su cuenta carga datos, pero no ve el tablero. Para cargar, 
 /** Lo que falla ahora mismo y qué sigue valiendo. Nunca reemplaza la pantalla: va encima. */
 function avisos(e, v) {
   const lista = [];
-  const ult = e.ultima ? ` Lo que ve es de las ${cuando(new Date(e.ultima + e.desfase).toISOString(), v.t)}.` : '';
+  const ult = e.vista ? ` Lo que ve es de las ${cuando(new Date(e.vista).toISOString(), v.t)}.` : '';
   if (e.fallo) lista.push(`${e.fallo}.${ult} Se vuelve a intentar cada minuto.`);
   if (!e.sesion) lista.push(`${SIN_SESION[e.porque] || SIN_SESION.vencida} Lo de afuera sigue a la vista con su hora.`);
   const NOMBRE = { externo: 'los indicadores externos', interno: 'los datos internos', prospectiva: 'la proyección' };
@@ -240,7 +240,9 @@ async function retoma() {
     if (!r.ok) throw new Error(String(r.status));
     await entra(await r.json());
   } catch {
-    $('#ingreso-error').textContent = 'El servidor del tablero no responde. Vuelva a intentar en unos minutos.';
+    $('#ingreso-error').textContent = 'El servidor del tablero no responde. Se vuelve a intentar cada minuto.';
+    // Un televisor que arranca durante un corte tiene que volver solo. Si alguien ingresó mientras tanto, ya no hace falta.
+    setTimeout(() => { if (!c.estado().sesion) retoma(); }, CADA);
   }
 }
 

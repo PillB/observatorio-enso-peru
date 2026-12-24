@@ -14,7 +14,7 @@ import re
 import subprocess
 import sys
 import threading
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -61,11 +61,16 @@ class Api:
 
     def __init__(self, docs: dict, sesion: bool = True):
         self.docs, self.sesion, self.pedidos = docs, sesion, []
+        self.falla = None  # «red» corta la conexión; un número es el código de error
 
     def atiende(self, route):
         ruta = route.request.url.split("/api/tablero/")[1]
         self.pedidos.append(ruta)
-        if not self.sesion:
+        if self.falla == "red":
+            route.abort("internetdisconnected")
+        elif self.falla:
+            route.fulfill(status=self.falla, headers=CABECERAS, body="<h1>Error interno</h1>")
+        elif not self.sesion:
             route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
         elif ruta == "estado":
             route.fulfill(status=200, headers=CABECERAS, json=self.docs)
@@ -139,6 +144,68 @@ def test_al_vencer_la_sesion_el_detalle_abierto_se_cierra_y_se_vacia(abre):
     assert page.locator("#detalle").inner_html() == ""
     assert "DEMO-" not in page.content()
     assert "venció" in page.locator(".tb-avisos").inner_text()
+
+
+def _version_dos(api):
+    api.docs["externo"] = {"schema": "tablero-externo/2", "indicadores": "otra cosa"}
+
+
+#: Falla provocada → qué dice la página. Lo último válido sigue a la vista con su hora.
+FALLAS = {
+    "sin_red": (lambda api: setattr(api, "falla", "red"), "Sin conexión con el servidor. Lo que ve es de las 07:10."),
+    "error_500": (lambda api: setattr(api, "falla", 500), "El servidor respondió 500. Lo que ve es de las 07:10."),
+    "version_2": (_version_dos, "Llegó una versión nueva de los indicadores externos"),
+}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ruta, hoja", [("", 1), ("#/viene", 2)])
+@pytest.mark.parametrize("cual", FALLAS)
+def test_una_falla_se_dice_y_conserva_lo_ultimo_valido(abre, cual, ruta, hoja):
+    page, api = abre(ruta=ruta)
+    lo_de_antes = page.locator(f".tb-hoja[data-pantalla='{hoja}']").inner_text()
+    provoca, dice = FALLAS[cual]
+    provoca(api)
+    page.clock.run_for(61_000)
+    page.wait_for_selector(".tb-avisos p")
+    assert dice in page.locator(".tb-avisos").inner_text()
+    assert page.locator(f".tb-hoja[data-pantalla='{hoja}']").inner_text() == lo_de_antes
+    api.falla, api.docs = None, copy.deepcopy(EJEMPLOS)
+    page.clock.run_for(61_000)
+    page.locator(".tb-avisos p").wait_for(state="detached")
+
+
+@pytest.mark.browser
+def test_si_falla_desde_el_principio_se_dice_y_se_recupera_sola(abre, sitio):
+    page, api = abre()
+    api.falla = 500
+    page.goto(f"{sitio}/tablero/?otra")
+    page.locator("#ingreso-error", has_text="no responde").wait_for()
+    assert page.locator("#pantallas").is_hidden()
+    api.falla = None
+    page.clock.run_for(61_000)
+    page.wait_for_selector(".tb-hoja:not([hidden]) > *")
+    assert page.locator("#ingreso").is_hidden()
+
+
+def _atrasa(doc: dict, dias: int) -> dict:
+    """El mismo documento, armado ``dias`` antes: se corren todas sus fechas."""
+    def corre(m):
+        d = datetime.fromisoformat(m.group(1)) - timedelta(days=dias)
+        return d.strftime("%Y-%m-%d")
+    return json.loads(re.sub(r"(20\d\d-\d\d-\d\d)", corre, json.dumps(doc)))
+
+
+@pytest.mark.browser
+def test_una_proyeccion_de_hace_dos_dias_se_dice_y_no_muestra_dias_pasados(abre):
+    docs = copy.deepcopy(EJEMPLOS)
+    docs["prospectiva"] = _atrasa(docs["prospectiva"], 2)
+    page, _ = abre(docs, ruta="#/viene")
+    assert "La proyección es de hace 2 días: los días que ya pasaron no se muestran." in page.locator(".tb-avisos").inner_text()
+    # El ejemplo pronostica los días 1, 2, 5 y 10; dos días después quedan hoy, el 3 y la semana.
+    celdas = page.locator(".tb-lluvia tbody tr").first.locator("td.tb-prob b").all_inner_texts()
+    assert celdas == ["74 %", "30 %"]
+    assert "hay una más nueva que no llegó" in page.locator("[data-pantalla='2'] .tb-pie").first.inner_text()
 
 
 @pytest.mark.browser
