@@ -7,7 +7,9 @@ Página `/tablero/`, con ingreso. Son módulos sin compilación en `public/asset
 | Cómo amaneció | `#/amanecio` | Qué dicen las instituciones, cómo está lo propio y qué no cuadra entre los dos |
 | Lo que viene | `#/viene` | Lluvia por ciudad a 14 días, riesgo por departamento, señales y medidas |
 | Detalle | `#/detalle/<tema>` | Una subpestaña por tema: diez de afuera, seis de adentro y dos para decidir |
-| Datos públicos | `#/publico/<id>` | Subpestañas sin cuenta. Hoy no hay ninguna y el enlace no sale. [Cómo agregar una](subpestanas.md) |
+| Datos públicos | `#/publico/<id>` | Subpestañas sin cuenta. Hoy no hay ninguna y el enlace no sale. |
+
+Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 
 ## Reglas que no se ven en el código de una sola función
 
