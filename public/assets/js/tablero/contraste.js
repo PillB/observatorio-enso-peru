@@ -12,14 +12,14 @@ const CERRADAS = ['cerrada', 'no_aperturo'];
 
 // --- Palabras -----------------------------------------------------------------------------------------------------
 
-const ESTADO = { abierta: 'Abierta', restringida: 'Atiende con restricciones', cerrada: 'Cerrada', no_aperturo: 'No abrió' };
+export const ESTADO = { abierta: 'Abierta', restringida: 'Atiende con restricciones', cerrada: 'Cerrada', no_aperturo: 'No abrió' };
 export const CAUSA = {
   agua: 'agua', energia: 'energía', comunicaciones: 'comunicaciones', acceso: 'acceso', sanitario: 'riesgo sanitario',
   seguridad: 'seguridad', personal: 'personal', estructura: 'estructura', efectivo: 'efectivo', otra: 'otra causa',
 };
-const ACCESO = { libre: 'Acceso libre', parcial: 'Acceso parcial', isla: 'Isla: no se puede llegar', sin_dato: 'Acceso sin revisar' };
-const INSPECCION = { conforme: 'Inspección conforme', observada: 'Inspección con observaciones', critica: 'Inspección crítica' };
-const DANO = { sin_dano: 'Sin daño', leve: 'Daño leve', moderado: 'Daño moderado', severo: 'Daño severo', no_evaluado: 'Daño sin evaluar' };
+export const ACCESO = { libre: 'Acceso libre', parcial: 'Acceso parcial', isla: 'Isla: no se puede llegar', sin_dato: 'Acceso sin revisar' };
+export const INSPECCION = { conforme: 'Inspección conforme', observada: 'Inspección con observaciones', critica: 'Inspección crítica' };
+export const DANO = { sin_dano: 'Sin daño', leve: 'Daño leve', moderado: 'Daño moderado', severo: 'Daño severo', no_evaluado: 'Daño sin evaluar' };
 
 /** Qué hacer, por regla y resultado. Dice el paso, nunca de quién fue la falta. */
 export const ACCION = {
@@ -76,7 +76,7 @@ const departamento = (sede) => sede.ubigeo.slice(0, 2);
 
 // --- Casos por sede -----------------------------------------------------------------------------------------------
 
-const vigente = (r, horas) => Boolean(r) && Boolean(r.estado) && r.horas <= horas;
+export const vigente = (r, horas) => Boolean(r) && Boolean(r.estado) && r.horas <= horas;
 
 function casosContinuidad(cx) {
   const { fuera, c, entorno, max } = cx;

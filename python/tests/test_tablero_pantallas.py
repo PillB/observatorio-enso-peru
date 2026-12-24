@@ -61,6 +61,7 @@ class Api:
 
     def __init__(self, docs: dict, sesion: bool = True):
         self.docs, self.sesion, self.pedidos = docs, sesion, []
+        self.ayer = None  # sin otro documento, ayer fue igual que hoy
         self.falla = None  # «red» corta la conexión; un número es el código de error
 
     def atiende(self, route):
@@ -74,6 +75,8 @@ class Api:
             route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
         elif ruta == "estado":
             route.fulfill(status=200, headers=CABECERAS, json=self.docs)
+        elif ruta == "ayer":
+            route.fulfill(status=200, headers=CABECERAS, json=self.ayer or self.docs["interno"])
         else:
             route.fulfill(status=200, headers=CABECERAS, json={"veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"})
 
@@ -247,7 +250,7 @@ def test_cada_tema_tiene_su_subpestana_con_direccion_propia(abre):
         page.locator(".tb-sub a", has_text=re.compile(f"^{enlace}$")).click()
         page.wait_for_function("t => document.querySelector('.tb-sub [aria-current]').textContent === t", arg=enlace)
         titulos[enlace] = page.locator("[data-pantalla='3'] h2").inner_text()
-    assert len(titulos) == 15 and len(set(titulos.values())) == 15
+    assert len(titulos) == 18 and len(set(titulos.values())) == 18
     assert titulos["Agencias"] == "Agencias que atienden"
 
 
@@ -260,6 +263,26 @@ def test_las_subpestanas_de_adentro_no_muestran_nada_sin_sesion(abre):
     page.wait_for_selector(".tb-avisos p")
     assert "Sin datos internos" in page.locator("[data-pantalla='3']").inner_text()
     assert "DEMO-" not in page.content()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("hoja, dice", [("continuidad", ["Cerrada por", "600", "DEMO-01"]), ("infraestructura", ["Moderado", "En curso"]), ("salud_personal", ["menos de 5", "180"]),
+                                        ("equipo_seguridad", ["5 de 8", "alarmas"]), ("entorno", ["Vigilante", "inundación"]), ("inspeccion", ["Agencia de ejemplo 1", "10 ene"]),
+                                        ("medida", ["Trasladar la atención", "Vencida"]), ("peligros", ["Orden provisional", "7. Aniegos"])])
+def test_cada_subpestana_de_adentro_lista_sus_registros(abre, hoja, dice):
+    docs = copy.deepcopy(EJEMPLOS)
+    next(r for r in docs["interno"]["registros"] if r["tipo"] == "medida")["vence"] = "2027-01-03"
+    page, _ = abre(docs, f"#/detalle/{hoja}")
+    texto = page.locator("[data-pantalla='3'] table").first.locator("xpath=..").inner_text()
+    assert [d for d in dice if d.lower() not in texto.lower()] == []
+
+
+@pytest.mark.browser
+def test_los_enlaces_para_mirar_van_aunque_no_haya_dato(abre):
+    docs = copy.deepcopy(EJEMPLOS)
+    docs["externo"]["indicadores"] = []
+    page, _ = abre(docs, "#/detalle/impacto")
+    assert page.locator(".tb-mirar a").first.get_attribute("href").startswith("https://www.gob.pe/indeci")
 
 
 @pytest.mark.browser

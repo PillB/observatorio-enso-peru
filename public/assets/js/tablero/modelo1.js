@@ -37,6 +37,17 @@ export function cambio(i) {
   return `${d > 0 ? '▲' : '▼'} ${fmtNumber(Math.abs(d), 1)} desde ${antes}`;
 }
 
+/** Los lugares en el orden en que importan: primero donde hay sedes propias y después donde más provincias comparten el
+ * peor nivel. En orden alfabético, Piura con siete provincias en rojo quedaba escondida detrás de «y 3 más». */
+function porExtension(lista, interno) {
+  const depto = (i) => (/^\d+$/.test(i.ambito.codigo) ? i.ambito.codigo.slice(0, 2) : '');
+  const propios = new Set(interno ? sedesActivas(interno).map((s) => s.ubigeo.slice(0, 2)) : []);
+  const cuenta = new Map();
+  for (const i of lista) if (i.ambito.nivel === 'provincia' && vivo(i)) cuenta.set(`${depto(i)}:${i.rango}`, (cuenta.get(`${depto(i)}:${i.rango}`) || 0) + 1);
+  const peso = (i) => propios.has(depto(i)) * 1000 + (cuenta.get(`${depto(i)}:${i.rango}`) || 0);
+  return [...lista].sort((a, b) => peso(b) - peso(a));
+}
+
 const vivo = (i) => i.estado === 'vigente';
 const masNuevo = (l) => l.reduce((a, i) => (i.datosHasta && (!a || i.datosHasta > a) ? i.datosHasta : a), null);
 const daNivel = (i) => i.clase === 'aviso' || i.dimension === 'rios';
@@ -133,7 +144,7 @@ function numero(fila, lista) {
 export function afuera(docs, ahora) {
   const todos = indicadores(docs, ahora);
   return DIMENSIONES.map(([id, titulo]) => {
-    const lista = todos.filter((i) => i.dimension === id);
+    const lista = porExtension(todos.filter((i) => i.dimension === id), docs.interno);
     const caida = lista.some((i) => !vivo(i) && daNivel(i));
     const fila = conNivel(lista) || (!caida && (dengue(lista) || soloConteo(lista))) || sinVigente(lista);
     return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, ...fila, ...numero(fila, lista) };
@@ -156,7 +167,13 @@ function vigenciaDe(tipo, interno, ahora) {
 const suma = (l, f) => l.reduce((a, x) => a + f(x), 0);
 const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
 
-function agencias(interno, ahora) {
+/** Cuántas agencias tienen afuera un nivel naranja o rojo: es lo primero que se pregunta al llegar un aviso. */
+function bajoAviso(tabla) {
+  const altas = tabla.filter((x) => x.clase === 'agencia' && x.rango >= 2).length;
+  return altas ? `${fmtNumber(altas)} en zona naranja o roja. ` : '';
+}
+
+function agencias(interno, ahora, tabla) {
   const max = interno.configuracion.maxHoras.continuidad, registro = porLugar(interno, ahora);
   const estados = sedesActivas(interno).filter((s) => s.clase === 'agencia').map((s) => registro('continuidad', s.sede))
     .map((c) => (c && c.estado && c.horas <= max ? c : null));
@@ -165,9 +182,9 @@ function agencias(interno, ahora) {
   const partes = [cerradas.length && `${n(cerradas.length, 'cerrada', 'cerradas')} por ${enumera(cerradas.flatMap((c) => c.causas.map((x) => CAUSA[x])))}`,
     son('restringida').length && `${n(son('restringida').length, 'con restricciones', 'con restricciones')}`, sinDato && `${fmtNumber(sinDato)} sin dato`];
   return {
-    id: 'continuidad', titulo: 'Agencias que atienden', grande: `${fmtNumber(son('abierta', 'restringida').length)} de ${fmtNumber(estados.length)}`,
+    id: 'continuidad', nada: sinDato === estados.length, titulo: 'Agencias que atienden', grande: `${fmtNumber(son('abierta', 'restringida').length)} de ${fmtNumber(estados.length)}`,
     texto: partes.filter(Boolean).join('; ') || 'Ninguna cerrada',
-    extra: `Clientes impactados: ${conteo(estados, 'clientesImpactados')}; cajeros caídos: ${conteo(estados, 'cajerosSinServicio')}`,
+    extra: `${bajoAviso(tabla)}Clientes impactados: ${conteo(estados, 'clientesImpactados')}; cajeros caídos: ${conteo(estados, 'cajerosSinServicio')}`,
   };
 }
 
@@ -187,7 +204,13 @@ function infraestructura(interno) {
 function conteo(registros, campo) {
   const dichos = registros.filter((r) => r && r[campo] !== null);
   if (!dichos.length) return 'sin dato';
-  return `${dichos.length < registros.length ? 'al menos ' : ''}${fmtNumber(suma(dichos, (r) => r[campo]))}`;
+  return conHuecos(suma(dichos, (r) => r[campo]), registros.length - dichos.length);
+}
+
+/** «Al menos 0» no dice nada: con cero, lo que importa es que falta alguien por responder. */
+function conHuecos(total, faltan) {
+  if (!faltan) return fmtNumber(total);
+  return total ? `al menos ${fmtNumber(total)}` : `0 en lo reportado, ${faltan === 1 ? 'falta un dato' : `faltan ${fmtNumber(faltan)} datos`}`;
 }
 
 /** Suma de un conteo de personas. Un grupo de 1 a 4 llega suprimido: se lee «menos de 5», nunca cero ni vacío. */
@@ -197,19 +220,22 @@ export function personas(registros, campo) {
   const faltan = registros.length - dichos.length - suprimidos;
   if (!registros.length || faltan === registros.length) return 'sin dato';
   if (suprimidos) return total ? `más de ${fmtNumber(total)}` : suprimidos === 1 ? 'menos de 5' : 'pocos, en grupos de menos de 5';
-  return faltan ? `al menos ${fmtNumber(total)}` : fmtNumber(total);
+  return conHuecos(total, faltan);
 }
+
+/** El campo es nuevo: un documento anterior no lo trae y entonces no se menciona. */
+export const hayViviendas = (registros) => registros.length > 0 && registros.every((r) => r.viviendasAfectadas !== undefined);
 
 function salud(interno) {
   const l = interno.registros.filter((r) => r.tipo === 'salud_personal');
   return {
     id: 'salud_personal', titulo: 'Salud del personal', grande: personas(l, 'enfermos'), texto: `enfermos; ${personas(l, 'ausentes')} ausentes`,
-    extra: `Internados: ${personas(l, 'internados')}. Críticos: ${personas(l, 'criticos')}`,
+    extra: `Internados: ${personas(l, 'internados')}. Críticos: ${personas(l, 'criticos')}${hayViviendas(l) ? `. Con la vivienda afectada: ${personas(l, 'viviendasAfectadas')}` : ''}`,
   };
 }
 
-const FUNCION = { monitoreo: 'monitoreo', gestion_riesgo: 'gestión del riesgo', brigada: 'brigada', supervision: 'supervisión', vigilancia: 'vigilancia', analitica: 'analítica' };
-const SISTEMA = { alarmas: 'alarmas', cctv: 'cámaras', radio: 'radio', central: 'central' };
+export const FUNCION = { monitoreo: 'monitoreo', gestion_riesgo: 'gestión del riesgo', brigada: 'brigada', supervision: 'supervisión', vigilancia: 'vigilancia', analitica: 'analítica' };
+export const SISTEMA = { alarmas: 'alarmas', cctv: 'cámaras', radio: 'radio', central: 'central' };
 
 function equipo(interno) {
   const l = interno.registros.filter((r) => r.tipo === 'equipo_seguridad');
@@ -234,12 +260,26 @@ function entorno(interno, ahora) {
 }
 
 /** Los cinco bloques de «Adentro». Un bloque sin ningún registro dice «sin dato», no cero. */
-export function adentro(interno, ahora) {
+export function adentro(interno, ahora, tabla = []) {
   if (!interno) return null;
-  return [agencias(interno, ahora), infraestructura(interno), salud(interno), equipo(interno), entorno(interno, ahora)].map((b) => {
+  return [agencias(interno, ahora, tabla), infraestructura(interno), salud(interno), equipo(interno), entorno(interno, ahora)].map((b) => {
     const v = vigenciaDe(b.id, interno, ahora);
     return { ...b, ...v, ...(v.hay ? {} : { grande: 'Sin dato', texto: 'Nadie registró este bloque', extra: '' }) };
   });
+}
+
+/** Agrega a cada bloque cómo estaba ayer. Si a ayer le faltaban reportes se dice: sin eso, «ayer: 60 de 100» parecería una
+ * mejora. Sin documento de ayer no se agrega nada. */
+export function conAyer(bloques, docAyer) {
+  if (!bloques || !docAyer) return bloques;
+  const antes = new Map(adentro(docAyer, ms(docAyer.generadoEn)).map((b) => [b.id, b]));
+  return bloques.map((b) => ({ ...b, ayer: textoAyer(b, antes.get(b.id)) }));
+}
+
+function textoAyer(hoy, antes) {
+  if (!antes.hay || antes.nada) return 'Sin dato de ayer';
+  const faltaban = antes.vencidos ? `, con ${n(antes.vencidos, 'reporte vencido', 'reportes vencidos')}` : '';
+  return hoy.grande === antes.grande && !faltaban ? 'Igual que ayer' : `Ayer: ${antes.grande}${faltaban}`;
 }
 
 // --- Franja y titular ---------------------------------------------------------------------------------------------
@@ -247,8 +287,9 @@ export function adentro(interno, ahora) {
 /** Cuántas fuentes están al día a la hora de mirar. Las manuales no se cuentan: no las lee el robot. */
 export function fuentesAlDia(externo, ahora) {
   if (!externo) return null;
-  const bien = externo.fuentes.filter((f) => f.estado === 'ok' && f.datosHasta && horasDesde(f.datosHasta, ahora) <= f.maxAtrasoHoras);
-  return { bien: bien.length, total: externo.fuentes.length };
+  const leidas = externo.fuentes.filter((f) => f.clase !== 'manual');
+  const bien = leidas.filter((f) => f.estado === 'ok' && f.datosHasta && horasDesde(f.datosHasta, ahora) <= f.maxAtrasoHoras);
+  return { bien: bien.length, total: leidas.length };
 }
 
 const TITULAR = ['lluvia', 'rios', 'quebradas', 'transporte', 'agua'];

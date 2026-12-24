@@ -2,6 +2,7 @@
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { PALABRA, cifra } from './modelo1.js';
+import { mirar } from './mirar.js';
 import { chip, chipResultado, enlace, hora } from './piezas.js';
 
 /** Cuántas líneas de «No cuadra» caben sin desplazarse; las demás se abren. */
@@ -34,6 +35,7 @@ function centro(c, ahora) {
 const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" data-bloque="${b.id}">
   <span class="tb-bloque-cab"><strong>${b.titulo}</strong>${b.vencidos ? chip('vencido', b.vencidos === 1 ? '1 vencido' : `${b.vencidos} vencidos`) : ''}${hora(b.hora, ahora)}</span>
   <span class="tb-bloque-num"><b>${b.grande}</b> <span>${b.texto}</span></span>
+  ${b.ayer ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}
   ${b.extra ? html`<span class="tb-linea">${b.extra}</span>` : ''}</button></li>`;
 
 const ejemplo = (si) => (si ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : '');
@@ -59,7 +61,7 @@ const CLASE = { provincia: 'provincia', distrito: 'distrito' };
 function lugar(i, ahora) {
   const nivel = i.estado !== 'vigente' ? chip(i.estado, ESTADO[i.estado]) : i.rango === null ? chip('conteo', 'Conteo') : chip(`r${i.rango}`, PALABRA[i.rango]);
   const texto = [i.nivel ? i.nivel.texto : '', cifra(i), i.motivo].filter(Boolean).join('. ');
-  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${i.nombre}${i.clase === 'modelo' ? ' (modelo)' : ''}. ${texto}</td><td>${hora(i.datosHasta, ahora)}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
+  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${i.nombre}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${hora(i.datosHasta, ahora)}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
 /** Cuántas filas se ven de entrada: un aviso de lluvia nacional trae más de setecientos lugares. */
@@ -81,11 +83,11 @@ function plegado(resto) {
 
 /** De una dimensión a sus lugares, su fuente y su enlace. */
 export function detalleDimension(fila, ahora) {
-  if (!fila.lista.length) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>`;
-  const lista = [...fila.lista].sort((a, b) => peso(b) - peso(a) || finura(a) - finura(b) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es'));
+  if (!fila.lista.length) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
+  const lista = [...fila.lista].sort((a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es'));
   const resto = lista.slice(PRIMERAS);
   return html`${tablaLugares(lista.slice(0, PRIMERAS), ahora)}
-    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}`;
+    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}${mirar(fila.id)}`;
 }
 
 export const detalleGrupo = (lista, ahora) => html`<ol class="tb-tarjetas tb-suelta">${lista.map((x) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${x.titulo}</span></h3>${evidencias(x, ahora)}<p class="tb-accion">${x.accion}</p></li>`)}</ol>`;

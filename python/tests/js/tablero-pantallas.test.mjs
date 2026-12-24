@@ -5,7 +5,9 @@ import test from 'node:test';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { aceptar, consultor, vacio } = await import(new URL('consulta.js', JS));
-const { adentro, afuera, fuentesAlDia, personas, titular } = await import(new URL('modelo1.js', JS));
+const { deAyer } = await import(new URL('ayer.js', JS));
+const { agencias, peligros } = await import(new URL('modelo3.js', JS));
+const { adentro, afuera, conAyer, fuentesAlDia, personas, titular } = await import(new URL('modelo1.js', JS));
 const { corridaDe, lluvia, medidas, proximo, semana, senales, zonas } = await import(new URL('modelo2.js', JS));
 const { sala } = await import(new URL('sala.js', JS));
 const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
@@ -196,6 +198,7 @@ test('clientes y cajeros: un hueco nunca es cero', () => {
   };
   assert.match(con([]), /impactados: sin dato/);
   assert.match(con([600, null]), /impactados: al menos 600/);
+  assert.match(con([0, null]), /impactados: 0 en lo reportado, faltan 2 datos/);
 });
 
 test('salud: suprimido se lee «menos de 5» y desconocido, «sin dato»', () => {
@@ -350,4 +353,82 @@ test('doce horas en la sala: avisa desde 15 minutos antes, y la pausa detiene el
   assert.equal(loc.hash, '#/viene');
   const minutos = Array.from({ length: 12 * 60 }, (_, m) => m).filter((m) => s.avisos(AHORA + m * MIN).length);
   assert.deepEqual([minutos[0], minutos.length], [12 * 60 - 15, 15]);
+});
+
+// --- Lo que se pidió en las reuniones --------------------------------------------------------------------------------
+
+test('primero el departamento con más provincias en rojo, y antes que él los que tienen sedes propias', () => {
+  const caj = [['06', 'Cajamarca', 'departamento', 3], ['0601', 'Cajabamba', 'provincia', 3], ['0602', 'Celendín', 'provincia', 1]];
+  const lib = [['13', 'La Libertad', 'departamento', 3], ['1301', 'Trujillo', 'provincia', 3], ['1302', 'Pataz', 'provincia', 3], ['1303', 'Otuzco', 'provincia', 1]];
+  const piu = [['20', 'Piura', 'departamento', 3], ...['Ayabaca', 'Morropón', 'Paita'].map((x, k) => [`200${k + 2}`, x, 'provincia', 3]), ['2009', 'Sullana', 'provincia', 1]];
+  const d = conAvisos(...caj, ...lib, ...piu);
+  assert.match(fila({ ...d, interno: null }, 'lluvia').texto, /^Piura \(3 de 4 provincias\), La Libertad \(2 de 3 provincias\) y 1 más$/);
+  d.interno.registros = d.interno.registros.filter((r) => r.tipo !== 'sede').concat({ ...DOCS.interno.registros[0], ubigeo: '060101' });
+  assert.match(fila(d, 'lluvia').texto, /^Cajabamba \(Cajamarca\), Piura/);
+});
+
+test('las fuentes que se registran a mano no cuentan como atrasadas del robot', () => {
+  const { externo } = copia();
+  const antes = fuentesAlDia(externo, AHORA);
+  externo.fuentes.push({ ...externo.fuentes[0], id: 'sutran', clase: 'manual', estado: 'sin_dato', datosHasta: null });
+  assert.deepEqual(fuentesAlDia(externo, AHORA), antes);
+});
+
+test('agencias: primero la que no atiende, y un reporte vencido no dice que está abierta', () => {
+  const de = (t) => agencias(DOCS, t).map((x) => [x.sede, x.estado]);
+  assert.deepEqual(de(AHORA), [['DEMO-02', 'cerrada'], ['DEMO-03', null], ['DEMO-01', 'abierta']]);
+  assert.deepEqual(de(AHORA + 13 * H).map(([, estado]) => estado), [null, null, null]);
+});
+
+test('el bloque de agencias dice cuántas están en zona naranja o roja, sin contar almacenes', () => {
+  const con = (...rangos) => adentro(DOCS.interno, AHORA, rangos.map(([clase, rango]) => ({ clase, rango })))[0].extra;
+  assert.match(con(['agencia', 3], ['agencia', 2], ['agencia', 1], ['agencia', null], ['almacen', 3]), /^2 en zona naranja o roja\. /);
+  assert.doesNotMatch(con(['agencia', 1]), /zona/);
+});
+
+const deHoy = (docs, t = AHORA) => peligros({ docs, t, filas: afuera(docs, t), proximo: proximo(docs, t) });
+
+test('los peligros salen en el orden votado y el que nadie mide lo dice', () => {
+  const d = copia();
+  d.interno.configuracion.peligros.forEach((x) => { x.orden = 8 - x.orden; });
+  const l = deHoy(d);
+  assert.deepEqual([l[0].id, l[0].ahora.palabra, l.at(-1).id], ['aniegos', 'Sin dato', 'lluvias']);
+  assert.match(l[0].ahora.texto, /Ninguna fuente oficial/);
+});
+
+test('un entorno sin revisar no se lee como «0 sedes con inundación»', () => {
+  const propio = (t) => deHoy(DOCS, t).find((x) => x.id === 'inundaciones').propio;
+  assert.deepEqual([propio(AHORA), propio(AHORA + 7 * H)], ['1 de 1 sedes revisadas', 'Sin entorno revisado']);
+});
+
+test('ayer: cambia, sigue igual, le faltaban reportes o no hubo', () => {
+  const bloque = (d, id) => conAyer(adentro(DOCS.interno, AHORA), d).find((b) => b.id === id).ayer;
+  const antes = copia().interno;
+  antes.generadoEn = '2027-01-03T12:10:00Z';
+  for (const r of antes.registros) r.corte = '2027-01-03T12:00:00Z';
+  assert.equal(bloque(antes, 'infraestructura'), 'Igual que ayer');
+  antes.registros.find((r) => r.id === 'infraestructura:DEMO-02').dano = 'sin_dano';
+  assert.match(bloque(antes, 'infraestructura'), /^Ayer: 0/);
+  assert.equal(bloque({ ...antes, registros: antes.registros.filter((r) => r.tipo !== 'infraestructura') }, 'infraestructura'), 'Sin dato de ayer');
+  for (const r of antes.registros) r.corte = '2027-01-01T12:00:00Z';
+  assert.match(bloque(antes, 'infraestructura'), /vencido/);
+  const igualDeViejo = conAyer(adentro(antes, AHORA), antes).find((b) => b.id === 'infraestructura').ayer;
+  assert.match(igualDeViejo, /^Ayer: .*vencido/);
+});
+
+test('lo de ayer se pide cada 30 minutos, se borra con la sesión y no vuelve con una respuesta en camino', async () => {
+  let t = AHORA, pedidos = 0, suelta = null;
+  const a = deAyer({ pide: () => { pedidos += 1; return new Promise((ok) => { suelta = () => ok(bien(DOCS.interno)); }); }, avisa: () => {}, ahora: () => t });
+  const llega = async (p) => { suelta(); await p; };
+  await llega(a.sigue(true));
+  assert.equal(a.doc().schema, 'tablero-interno/1');
+  t += 29 * MIN; a.sigue(true);
+  assert.equal(pedidos, 1);
+  t += MIN;
+  const enCamino = a.sigue(true);
+  assert.equal(pedidos, 2);
+  a.sigue(false);
+  assert.equal(a.doc(), null);
+  await llega(enCamino);
+  assert.equal(a.doc(), null);
 });

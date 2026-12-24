@@ -1,10 +1,13 @@
 // El tablero: ingreso, consulta cada minuto, dos pantallas y el modo sala. Sin sesión no se dibuja ni un dato.
 import { $, html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
+import { deAyer } from './ayer.js';
 import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
-import { adentro, afuera, fuentesAlDia, titular, vencidos } from './modelo1.js';
+import { registros, tablaMedidas, tablaPeligros } from './detalle.js';
+import { adentro, afuera, conAyer, fuentesAlDia, titular, vencidos } from './modelo1.js';
 import { calibrados, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
+import { agencias, peligros } from './modelo3.js';
 import { CABEN, detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
@@ -27,6 +30,10 @@ const c = consultor({
   expira: () => expira,
   avisa: dibuja,
 });
+const ayer = deAyer({
+  pide: () => fetch(`${API}ayer`, { credentials: 'same-origin' }),
+  avisa: () => dibuja(c.estado()),
+});
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -36,10 +43,11 @@ const esDemo = (docs) => Object.fromEntries(Object.entries(docs).map(([k, d]) =>
 function calcula(e) {
   const t = ahora(), { docs } = e;
   const contraste = contrastar(docs, t, { estaciones });
-  const filas = afuera(docs, t), bloques = adentro(docs.interno, t);
+  const tablaSedes = agencias(docs, t, estaciones);
+  const filas = afuera(docs, t), bloques = conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc());
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
-    t, docs, contraste, filas, bloques, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
+    t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
     zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: calibrados(docs.prospectiva), hayInterno: Boolean(docs.interno),
   };
@@ -113,6 +121,7 @@ function dibujaIngreso(e) {
 const hoja = (n, contenido) => html`<div class="tb-hoja" data-pantalla="${n}" ${pantallaActual() === n ? '' : html`hidden`}>${contenido}</div>`;
 
 function dibuja(e) {
+  ayer.sigue(e.sesion);
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   $('#ingreso').hidden = !nadie;
   $('#pantallas').hidden = nadie;
@@ -131,21 +140,31 @@ function dibuja(e) {
 const abre = (titulo, cuerpo) => abrirDetalle($('#detalle'), titulo, cuerpo);
 
 const BLOQUE = {
-  continuidad: ['R1', 'R2', 'R3', 'R4', 'R7'], infraestructura: ['R6'], salud_personal: ['R5'], equipo_seguridad: [], entorno: ['R1', 'R3'],
+  continuidad: ['R1', 'R2', 'R3', 'R4', 'R7'], infraestructura: ['R6'], salud_personal: ['R5'], equipo_seguridad: [], entorno: ['R1', 'R3'], inspeccion: ['R6'],
+};
+
+/** Lo que se lista entero y no resume ningún bloque de la primera pantalla. */
+const LISTAS = {
+  peligros: () => ({ titulo: 'Peligros, en orden de prioridad', cuerpo: tablaPeligros(peligros(vista)) }),
+  medida: () => ({ titulo: 'Medidas de corto, mediano y largo plazo', cuerpo: tablaMedidas(vista) }),
+  inspeccion: () => ({ titulo: 'Inspecciones y pendientes', cuerpo: detalleBloque('inspeccion') }),
 };
 
 /** El detalle de un tema, para la ventana y para su subpestaña: {titulo, cuerpo}. */
 function tema(id) {
   const f = vista.filas.find((x) => x.id === id);
   if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t) };
-  const b = (vista.bloques || []).find((x) => x.id === id);
-  return b ? { titulo: b.titulo, cuerpo: detalleBloque(id, b) } : { titulo: 'Sin datos internos', cuerpo: html`<p>Ingrese para verlos.</p>` };
+  if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>Ingrese para verlos.</p>` };
+  if (LISTAS[id]) return LISTAS[id]();
+  const b = vista.bloques.find((x) => x.id === id);
+  return { titulo: b.titulo, cuerpo: detalleBloque(id, b) };
 }
 
 function detalleBloque(id, b) {
   const suyas = vista.contraste.lineas.flatMap((x) => x.incluye).filter((x) => BLOQUE[id].includes(x.regla));
   const faltan = vista.docs.interno.faltantes.filter((f) => f.tipo === id);
-  return html`<p><b>${b.grande}</b>: ${b.texto}. ${b.extra}</p>
+  return html`${b ? html`<p><b>${b.grande}</b>: ${b.texto}. ${b.extra}</p>` : ''}
+    ${registros(id, vista, (codigo) => nombreZona(vista.docs, codigo))}
     ${faltan.length ? html`<h3>Vencidos o sin reporte</h3><ul>${faltan.map((f) => html`<li>${f.ambito}: ${f.ultimoCorte ? `último ${hace(horasDesde(f.ultimoCorte, vista.t))}` : 'nunca reportó'}; el plazo es de ${f.maxHoras} h</li>`)}</ul>` : ''}
     ${suyas.length ? html`<h3>Por verificar</h3>${detalleGrupo(suyas, vista.t)}` : html`<p>Nada por verificar en este bloque.</p>`}`;
 }

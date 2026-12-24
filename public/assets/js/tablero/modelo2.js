@@ -57,6 +57,17 @@ export function lluvia({ prospectiva, interno }, ahora) {
     .sort((a, b) => b.max - a.max || b.maxExtrema - a.maxExtrema || a.nombre.localeCompare(b.nombre, 'es'));
 }
 
+/** El peor nivel que un modelo oficial prevé para un peligro: cuándo empieza y dónde. */
+export function peorModelo(doc, peligro, ahora) {
+  const suyos = pronosticos(doc, ahora).filter((x) => x.peligro === peligro && x.nivel);
+  if (!suyos.length) return { texto: 'Sin dato: no llegó un pronóstico vigente', rango: null };
+  const rango = Math.max(...suyos.map((x) => x.nivel.rango ?? 0));
+  if (!rango) return { texto: 'Ninguna zona con nivel', rango };
+  const enNivel = suyos.filter((x) => x.nivel.rango === rango).sort((a, b) => a.en - b.en);
+  const primero = enNivel.filter((x) => x.en === enNivel[0].en);
+  return { texto: `${PALABRA[rango]} ${elDia(primero[0].dia, ahora)} en ${enumera(primero.map((x) => x.ambito.nombre), 3)} (modelo)`, rango };
+}
+
 // --- Riesgo, capacidad y recuperación por zona --------------------------------------------------------------------
 
 const depto = (codigo) => codigo.slice(0, 2);
@@ -148,6 +159,7 @@ const SENALES = [['Sociales', ['social']], ['Ambientales', ['agua', 'quebradas']
 export function senales(docs, ahora) {
   const todos = indicadores(docs, ahora);
   return SENALES.map(([titulo, dimensiones]) => {
+    if (!dimensiones.length) return { titulo, texto: 'Sin fuente todavía', hay: false };
     const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort((a, b) => (b.rango ?? -1) - (a.rango ?? -1));
     if (!i) return { titulo, texto: 'Sin dato: se registra a mano', hay: false };
     const numero = i.unidad.includes('%') ? '' : cifra(i);
