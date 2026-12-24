@@ -397,9 +397,48 @@ def alert_sources(feed_status: Optional[list[dict]]) -> list[dict]:
     return out
 
 
-def levels_table(relay, log=None, now: Optional[datetime] = None):
-    """La tabla de avisos del SENAMHI que da su nivel a los avisos de Telegram y del COEN (``senamhi_avisos``),
-    y en ``log`` por qué falta o si es vieja: sin ella esos avisos quedan «sin nivel» y nadie lo notaría."""
+def _http_get(url: str, headers: dict) -> tuple[int, bytes]:
+    import httpx
+
+    from .fetch import UA, ssl_context
+
+    with httpx.Client(timeout=30, headers={"User-Agent": UA}, verify=ssl_context()) as c:
+        r = c.get(url, headers=headers)
+        return r.status_code, r.content
+
+
+def api_table(log=None, now: Optional[datetime] = None, get=None):
+    """La tabla de avisos desde la API de interoperabilidad del SENAMHI (``senamhi_api``), si hay clave. Si la hay
+    y la API no responde o no se lee, ``senamhi-api-unread`` y la tabla sale de la copia del Perú."""
+    from . import senamhi_api
+
+    table, why = senamhi_api.load(get or _http_get, now=now)
+    if why and log is not None:
+        log.add("warning", "senamhi-api", "fetch", "senamhi-api-unread",
+                f"No se pudo leer la API de avisos del SENAMHI ({senamhi_api.BASE}): {why}. El nivel de los avisos "
+                "sale de la copia del Perú de su tabla, si la hay, y del GeoServer (IDESEP).")
+    return table
+
+
+def levels_table(relay, log=None, now: Optional[datetime] = None, get=None):
+    """La tabla de avisos del SENAMHI que da su nivel a los avisos de Telegram y del COEN: de su API si hay clave
+    (``api_table``), si no de la copia del Perú de su página (``senamhi_avisos``), y en ``log`` por qué falta o si
+    es vieja: sin ella esos avisos quedan «sin nivel» y nadie lo notaría."""
+    from .senamhi_api import from_relay
+
+    api, why = api_table(log, now, get), ""
+    if api is None:  # una respuesta en vivo sin avisos vale: es la verdad de hoy, no se cambia por una copia
+        api, why = from_relay(relay)
+        _warn_stale(api, relay, log, now)
+    if api is not None:
+        _partial_table(api, log)
+        return api
+    return _relay_table(relay, log, now, why)
+
+
+def _relay_table(relay, log, now: Optional[datetime], service_why: str = ""):
+    """La tabla de la copia del Perú de la página de avisos, con sus notas y avisos (``levels_table``).
+    ``service_why``: por qué tampoco sirvió la copia del servicio de la aplicación (``senamhi_api.from_relay``)."""
     from .senamhi_avisos import STALE_HOURS, URL, load
 
     table, why = load(relay)
@@ -411,18 +450,29 @@ def levels_table(relay, log=None, now: Optional[datetime] = None):
         # avisos salen del GeoServer del SENAMHI (``zone_levels``), que avisa ``idesep-unread`` si no los puede leer.
         # La tabla ya no es la única fuente del nivel: su falta es una nota, no una incidencia.
         log.add("info", "senamhi-avisos", "parse", "senamhi-avisos-unread",
-                f"No se pudo usar la tabla de avisos del SENAMHI ({URL}) de la copia del Perú: {why}. El nivel de "
+                f"No se pudo usar la tabla de avisos del SENAMHI ({URL}) de la copia del Perú: {why}. "
+                f"Tampoco el servicio de la aplicación: {service_why or 'sin copia'}. El nivel de "
                 "los avisos del SENAMHI que llegan por Telegram y por el COEN sale de su GeoServer (IDESEP); si "
                 "tampoco se lee, la publicación anota idesep-unread.")
     if fresh:
         _partial_table(table, log)
-    age = table.age_hours(now) if table is not None else None
-    if age is not None and age > STALE_HOURS and fresh:
+    _warn_stale(table, relay, log, now)
+    return table
+
+
+def _warn_stale(table, relay, log, now: Optional[datetime]) -> None:
+    """La copia del Perú de la tabla (de la página o del servicio de la aplicación) es de más de 36 h aunque la copia
+    del Perú en conjunto sea de esta noche: el recolector conserva 72 h lo último bueno (``senamhi-avisos-stale``)."""
+    from .senamhi_avisos import STALE_HOURS
+
+    if log is None or relay is None or table is None or getattr(relay, "age_hours", 0) > STALE_HOURS:
+        return
+    age = table.age_hours(now)
+    if age is not None and age > STALE_HOURS:
         log.add("warning", "senamhi-avisos", "fetch", "senamhi-avisos-stale",
                 f"La tabla de avisos del SENAMHI que da el nivel a los avisos es del {table.copy_at} (hace {age:.0f} h): "
                 "esta noche el equipo del Perú no la pudo bajar y se usa la copia anterior. Los avisos emitidos "
                 "después quedan sin nivel y una cancelación posterior no se ve.")
-    return table
 
 
 def _partial_table(table, log) -> None:
@@ -430,7 +480,7 @@ def _partial_table(table, log) -> None:
     «sin nivel» sin que la tabla entera fallara, así que se avisa aparte (``senamhi-avisos-partial``)."""
     from .senamhi_avisos import URL
 
-    missing = table.partial() if table is not None else ""
+    missing = table.partial() if table is not None and log is not None else ""
     if missing:
         log.add("warning", "senamhi-avisos", "parse", "senamhi-avisos-partial",
                 f"La tabla de avisos del SENAMHI ({URL}) se leyó ({len(table)} avisos, forma «{table.shape.form}»), "
@@ -442,11 +492,13 @@ def _partial_table(table, log) -> None:
 def levels_from(table) -> Optional[dict]:
     """Para el pie del mapa: de qué copia de la tabla del SENAMHI salen los niveles (``archive`` lo agrega la
     publicación, con la copia servida por el sitio)."""
+    from .senamhi_api import origin
     from .senamhi_avisos import URL
 
     if table is None:
         return None
-    return {"source": "senamhi-avisos", "institution": "SENAMHI", "url": URL, "copyAt": table.copy_at,
+    url = (origin(table) or (URL,))[0]
+    return {"source": "senamhi-avisos", "institution": "SENAMHI", "url": url, "copyAt": table.copy_at,
             "avisos": len(table)}
 
 

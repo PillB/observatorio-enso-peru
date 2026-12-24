@@ -3242,18 +3242,27 @@ def archive_escenario(aw: "archive.Writer", doc: dict, prev_bytes=None) -> dict:
     return doc
 
 
+def _levels_origin(table) -> tuple[str, str, str]:
+    """URL, tipo y canal de la copia de la tabla de avisos: su API (directa) o su página (copia del Perú)."""
+    from .senamhi_api import origin
+    from .senamhi_avisos import URL
+
+    api = origin(table)
+    return (api[0], "application/json", api[1]) if api else (URL, "text/html", "relay-peru")
+
+
 def archive_levels(aw: "archive.Writer", feed: dict, table) -> Optional[str]:
     """Publica en el archivo del sitio la copia de la tabla de avisos del SENAMHI de la que salió el nivel de
     los avisos, y la enlaza desde cada nivel (``severity.basisArchive``) y desde el pie del mapa
     (``levelsFrom.archive``): la tabla solo responde desde el Perú, así que su copia es la única que casi todos
-    pueden abrir. Devuelve la ruta de la copia."""
-    from .senamhi_avisos import URL
+    pueden abrir. Desde su API (``senamhi_api``), la respuesta JSON. Devuelve la ruta de la copia."""
 
     group = next((g for g in feed.get("groups", []) if g["id"] == "alertas"), None)
     if table is None or not getattr(table, "body", b"") or not group or not group.get("levelsFrom"):
         return None
-    rel = aw.add(archive.source_path("senamhi-avisos", table.body, "text/html", URL), table.body,
-                 source="senamhi-avisos", url=URL, retrievedAt=table.copy_at, channel="relay-peru")
+    url, ctype, channel = _levels_origin(table)
+    rel = aw.add(archive.source_path("senamhi-avisos", table.body, ctype, url), table.body,
+                 source="senamhi-avisos", url=url, retrievedAt=table.copy_at, channel=channel)
     if not rel:
         return None
     group["levelsFrom"]["archive"] = rel

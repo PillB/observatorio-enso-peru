@@ -457,14 +457,14 @@
     <text class="ar-s" x="770" y="571.9" font-size="11">Over https it does not answer even from Peru.</text>
   </g>
   <g class="ar-node-g" id="a2-n-src-pages" data-node="src-pages">
-    <title>SENAMHI, ANA, IMARPE…. The 13 pages on its fixed list, kept as a backup; those the registry marks geoblocked only arrive this way. The SENAMHI warning table is a fallback for its warnings&#x27; level: since 17-12-2026 it is an app with no rows and the level comes from the GeoServer (A12).</title>
+    <title>SENAMHI, ANA, IMARPE…. The 15 pages on its fixed list, kept as a backup; those the registry marks geoblocked only arrive this way. The SENAMHI warning table is a fallback for its warnings&#x27; level: since 17-12-2026 it is an app with no rows and the level comes from the GeoServer (A12).</title>
     <rect class="ar-node ar-g-sources" x="758" y="615.6" width="280" height="151.1" rx="8"/>
     <rect class="ar-f-sources" x="758" y="623.6" width="4" height="135.1" rx="2"/>
     <rect class="ar-tile ar-f-sources" x="770" y="625.6" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-sources" transform="translate(773 628.6)"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></g>
     <text class="ar-t" x="808" y="640.1" font-size="12.5">SENAMHI, ANA,</text>
     <text class="ar-t" x="808" y="656.4" font-size="12.5">IMARPE…</text>
-    <text class="ar-s" x="770" y="677" font-size="11">The 13 pages on its fixed list, kept as a</text>
+    <text class="ar-s" x="770" y="677" font-size="11">The 15 pages on its fixed list, kept as a</text>
     <text class="ar-s" x="770" y="692.2" font-size="11">backup; those the registry marks geoblocked</text>
     <text class="ar-s" x="770" y="707.4" font-size="11">only arrive this way. The SENAMHI warning</text>
     <text class="ar-s" x="770" y="722.6" font-size="11">table is a fallback for its warnings&#x27; level: since</text>

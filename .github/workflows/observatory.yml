@@ -220,6 +220,9 @@ jobs:
           # Respaldo opcional con un modelo de lenguaje (flujo de n8n): solo deja propuestas para revisión.
           ENSO_LLM_EXTRACT_URL: ${{ secrets.ENSO_LLM_EXTRACT_URL }}
           ENSO_LLM_EXTRACT_TOKEN: ${{ secrets.ENSO_LLM_EXTRACT_TOKEN }}
+          # Clave de la API de interoperabilidad del SENAMHI (avisos meteorológicos; enso/senamhi_api.py). Opcional:
+          # sin ella, el nivel de los avisos sale de la copia del Perú de su página y de su GeoServer.
+          SENAMHI_API_KEY: ${{ secrets.SENAMHI_API_KEY }}
           RELAY_DIR: ${{ steps.relay.outputs.dir }}
           N8N_DIR: ${{ steps.n8n.outputs.dir }}
           MANUAL_DIR: ${{ steps.manual.outputs.dir }}
