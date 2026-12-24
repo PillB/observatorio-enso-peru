@@ -1,6 +1,9 @@
 # CLAUDE.md
 
-See [AGENT.md](AGENT.md) (path: `/AGENT.md`, at the repository root) for how to work on this repository: the
-expert standard every decision is held to, the plan / pre-execution / implement / red-team / retrospect rounds
-with a test for each, the policy against tautological tests, the cyclomatic-complexity ceiling (`chore(lint)`),
-the source-drift playbook and the diagnostics rules. Everything in AGENT.md applies to Claude.
+**Read [`AGENT.md`](AGENT.md) first.** Path: `/AGENT.md` at the repository root. It holds the process rules for this
+repository: the owner's prime directive, the rounds (logged as R0–R8) with a test per round, the decision red team,
+non-tautological testing, review roles (`docs/process/REVIEW_ROLES.md`), and the `chore(lint)` cyclomatic complexity
+ceiling of 10. If `AGENT.md` is missing, recreate it from git history before doing anything else.
+
+Also in `AGENT.md`: the source-drift playbook, the retrospective of past failures, the diagnostics rules and the domain
+rules. Everything in it applies to Claude.

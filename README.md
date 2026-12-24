@@ -57,6 +57,7 @@ Con `urllib` es `urllib.request.Request(url, headers=ua)`.
 | `public/` | Sitio estático (HTML, CSS y JavaScript sin dependencias) |
 | `config/complexity-baseline.json` | Funciones que ya pasaban el techo de complejidad ciclomática (10), con su número: solo puede bajar ([complejidad](docs/complejidad.md)) |
 | `scripts/lint/` | ESLint con versión fija para medir la complejidad del JavaScript |
+| `scripts/review/` | Lee el resultado de cada revisor (`REVIEW-RESULT`) y combina las corridas repetidas ([roles](docs/process/REVIEW_ROLES.md)) |
 | `config/threshold-policies/` | Umbrales ICEN 2024 y la tabla del equipo GRD, con su imagen original |
 | `collector/` | Recolector desde el Perú: instaladores para Windows, macOS y Linux, lanzadores de doble clic, Docker y systemd |
 | `.github/workflows/` | Actualización diaria, vigilante, CI y captura de fuentes |
@@ -122,6 +123,8 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 - [Techo de complejidad ciclomática](docs/complejidad.md): por qué 10, cómo se mide en Python y JavaScript, el trinquete de la lista de excepciones y qué hacer cuando falla
 - [RCA: el sitio sin publicar del 30 de noviembre al 3 de diciembre](docs/rca-build-47033467026.md): letras del sistema distintas entre el PR y la publicación, el arreglo y las guardas
 - [RCA: las publicaciones del 11 y 14 de diciembre](docs/rca-carrera-direccion-memoria.md): Memoria reescribía la dirección de Mi zona entre el cambio de pestaña y el `hashchange`, el arreglo y las guardas
+- [Roles y puertas de revisión](docs/process/REVIEW_ROLES.md) (en inglés): quién decide, quién puede vetar y quién hace en cada paso de un cambio, y cómo se corre y se comprueba un revisor de IA
+- [Rondas](docs/ROUNDS.md), [compensaciones aceptadas](docs/TRADEOFFS.md) y [fuentes consultadas](docs/RESEARCH.md): el registro de cada tarea, lo que se perdió a sabiendas y en qué se basó
 - [Limitaciones conocidas](docs/limitaciones.md)
 - [Atribución y licencias](docs/atribucion-licencias.md)
 - [Requisitos del propietario](docs/requisitos-del-propietario.md)

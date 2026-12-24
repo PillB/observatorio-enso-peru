@@ -3,3 +3,6 @@
 *.ps1 text eol=crlf
 *.sh text eol=lf
 *.command text eol=lf
+# Registros que solo crecen: al traer main se quedan las líneas de las dos ramas (docs/TRADEOFFS.md, T11).
+docs/ROUNDS.md merge=union
+docs/TRADEOFFS.md merge=union
