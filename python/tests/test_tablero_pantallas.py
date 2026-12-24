@@ -266,7 +266,7 @@ def test_las_subpestanas_de_adentro_no_muestran_nada_sin_sesion(abre):
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("hoja, dice", [("continuidad", ["Cerrada por", "600", "DEMO-01"]), ("infraestructura", ["Moderado", "En curso"]), ("salud_personal", ["menos de 5", "180"]),
+@pytest.mark.parametrize("hoja, dice", [("continuidad", ["Cerrada por", "600", "DEMO-01"]), ("infraestructura", ["Moderado", "En curso"]), ("salud_personal", ["menos de 5", "180", "Vivienda afectada"]),
                                         ("equipo_seguridad", ["5 de 8", "alarmas"]), ("entorno", ["Vigilante", "inundación"]), ("inspeccion", ["Agencia de ejemplo 1", "10 ene"]),
                                         ("medida", ["Trasladar la atención", "Vencida"]), ("peligros", ["Orden provisional", "7. Aniegos"])])
 def test_cada_subpestana_de_adentro_lista_sus_registros(abre, hoja, dice):

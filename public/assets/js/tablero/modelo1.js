@@ -223,14 +223,11 @@ export function personas(registros, campo) {
   return conHuecos(total, faltan);
 }
 
-/** El campo es nuevo: un documento anterior no lo trae y entonces no se menciona. */
-export const hayViviendas = (registros) => registros.length > 0 && registros.every((r) => r.viviendasAfectadas !== undefined);
-
 function salud(interno) {
   const l = interno.registros.filter((r) => r.tipo === 'salud_personal');
   return {
     id: 'salud_personal', titulo: 'Salud del personal', grande: personas(l, 'enfermos'), texto: `enfermos; ${personas(l, 'ausentes')} ausentes`,
-    extra: `Internados: ${personas(l, 'internados')}. Críticos: ${personas(l, 'criticos')}${hayViviendas(l) ? `. Con la vivienda afectada: ${personas(l, 'viviendasAfectadas')}` : ''}`,
+    extra: `Internados: ${personas(l, 'internados')}. Críticos: ${personas(l, 'criticos')}. Con la vivienda afectada: ${personas(l, 'viviendasAfectadas')}`,
   };
 }
 

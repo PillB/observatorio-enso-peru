@@ -2,7 +2,7 @@
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { ACCESO, CAUSA, DANO, ESTADO, INSPECCION, sedesActivas } from './contraste.js';
-import { FUNCION, hayViviendas, PALABRA, personas, SISTEMA } from './modelo1.js';
+import { FUNCION, PALABRA, personas, SISTEMA } from './modelo1.js';
 import { AREA, PLAZO } from './modelo2.js';
 import { chip, hora } from './piezas.js';
 import { fechaCorta, finDelDia, horasDesde } from './tiempo.js';
@@ -36,7 +36,7 @@ const tablaAgencias = (agencias, t) => tabla(['Sede', 'Atiende', 'Afuera, en su 
 /** Por tipo de registro: las columnas y las celdas de una fila. ``lugar`` da el nombre de la sede o del departamento. */
 const TABLAS = {
   infraestructura: [['Sede', 'Daño', 'Sistemas', 'Avance', 'Termina'], (r) => [DANO[r.dano], palabras(r.sistemas, SISTEMAS) || '—', AVANCE[r.avance], r.terminoEstimado ? fechaCorta(r.terminoEstimado) : 'Sin fecha']],
-  salud_personal: [['Departamento', 'Enfermos', 'Internados', 'Críticos', 'Ausentes', 'Vivienda afectada', 'Dotación'], (r) => [...['enfermos', 'internados', 'criticos', 'ausentes'].map((c) => personas([r], c)), hayViviendas([r]) ? personas([r], 'viviendasAfectadas') : 'sin dato', dato(r.dotacion)]],
+  salud_personal: [['Departamento', 'Enfermos', 'Internados', 'Críticos', 'Ausentes', 'Vivienda afectada', 'Dotación'], (r) => [...['enfermos', 'internados', 'criticos', 'ausentes', 'viviendasAfectadas'].map((c) => personas([r], c)), dato(r.dotacion)]],
   equipo_seguridad: [['Departamento', 'Función', 'Turno', 'Disponibles', 'Afectados', 'Reserva', 'Fallan'], (r) => [FUNCION[r.funcion], TURNO[r.turno], `${r.disponible} de ${r.requerido}`, dato(r.afectado), dato(r.reserva), palabras(r.sistemasCaidos, SISTEMA) || '—']],
   entorno: [['Sede', 'Acceso', 'Causas', 'Quién lo vio'], (r) => [ACCESO[r.acceso], palabras(r.causas, ENTORNO) || '—', VERIFICA[r.verificadoPor]]],
   inspeccion: [['Sede', 'Fecha', 'Resultado', 'Pendientes', 'Vence'], (r) => [fechaCorta(r.fecha), INSPECCION[r.resultado], dato(r.pendientes), r.vence ? fechaCorta(r.vence) : 'Sin fecha']],
