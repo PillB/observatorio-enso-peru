@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-24T19:48:52+00:00",
+ "generated_at": "2026-12-24T20:06:43+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -12897,25 +12897,31 @@
    "notes": "se archiva desde el Perú; la lista de avisos meteorológicos vigentes del SENAMHI con su nivel, inicio y fin",
    "tier": 1,
    "geoblock": {
-    "status": "unknown",
-    "from": [],
+    "status": "suspected-geoblock",
+    "from": [
+     "github-actions"
+    ],
     "open_from": [],
-    "us": null,
+    "us": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
     "peru": null,
-    "actions": null,
+    "actions": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
     "n8n": null
    },
    "channels": [
-    "actions",
-    "n8n"
+    "peru-server"
    ],
-   "geoblocked": null,
+   "geoblocked": true,
    "by_url": {
     "https://servicios.senamhi.gob.pe/api/risks/weather-warnings": {
-     "status": "unknown",
+     "status": "suspected-geoblock",
      "channels": [
-      "actions",
-      "n8n"
+      "peru-server"
      ],
      "robots": "allowed"
     }
