@@ -426,18 +426,19 @@ def levels_table(relay, log=None, now: Optional[datetime] = None, get=None):
     es vieja: sin ella esos avisos quedan «sin nivel» y nadie lo notaría."""
     from .senamhi_api import from_relay
 
-    api = api_table(log, now, get)
+    api, why = api_table(log, now, get), ""
     if api is None:  # una respuesta en vivo sin avisos vale: es la verdad de hoy, no se cambia por una copia
-        api = from_relay(relay)[0]
+        api, why = from_relay(relay)
         _warn_stale(api, relay, log, now)
     if api is not None:
         _partial_table(api, log)
         return api
-    return _relay_table(relay, log, now)
+    return _relay_table(relay, log, now, why)
 
 
-def _relay_table(relay, log, now: Optional[datetime]):
-    """La tabla de la copia del Perú de la página de avisos, con sus notas y avisos (``levels_table``)."""
+def _relay_table(relay, log, now: Optional[datetime], service_why: str = ""):
+    """La tabla de la copia del Perú de la página de avisos, con sus notas y avisos (``levels_table``).
+    ``service_why``: por qué tampoco sirvió la copia del servicio de la aplicación (``senamhi_api.from_relay``)."""
     from .senamhi_avisos import STALE_HOURS, URL, load
 
     table, why = load(relay)
@@ -449,7 +450,8 @@ def _relay_table(relay, log, now: Optional[datetime]):
         # avisos salen del GeoServer del SENAMHI (``zone_levels``), que avisa ``idesep-unread`` si no los puede leer.
         # La tabla ya no es la única fuente del nivel: su falta es una nota, no una incidencia.
         log.add("info", "senamhi-avisos", "parse", "senamhi-avisos-unread",
-                f"No se pudo usar la tabla de avisos del SENAMHI ({URL}) de la copia del Perú: {why}. El nivel de "
+                f"No se pudo usar la tabla de avisos del SENAMHI ({URL}) de la copia del Perú: {why}. "
+                f"Tampoco el servicio de la aplicación: {service_why or 'sin copia'}. El nivel de "
                 "los avisos del SENAMHI que llegan por Telegram y por el COEN sale de su GeoServer (IDESEP); si "
                 "tampoco se lee, la publicación anota idesep-unread.")
     if fresh:

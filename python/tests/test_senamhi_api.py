@@ -147,3 +147,22 @@ def test_an_old_peru_copy_of_the_apps_service_is_flagged_stale(monkeypatch):
     log = obs.EventLog()
     assert len(sourcefeed.levels_table(relay, log, datetime(2026, 12, 23, 3, tzinfo=timezone.utc))) == 4
     assert "senamhi-avisos-stale" in {e.code for e in log.events}
+
+
+def test_an_unusable_copy_of_the_service_says_why_in_the_note_of_the_table(monkeypatch):
+    """Las rutas del servicio son una suposición hasta la primera copia: si no sirven, la nota lo tiene que decir."""
+    monkeypatch.delenv(A.ENV, raising=False)
+    not_found = b'{"status":false,"message":"La ruta solicitada no existe","data":null}'  # lo que responde a un 404
+    log = obs.EventLog()
+    assert sourcefeed.levels_table(_Relay({u: _Copy(not_found) for u in A.RELAY_URLS}), log, NOW) is None
+    (note,) = log.events
+    assert (note.code, note.severity) == ("senamhi-avisos-unread", "info")
+    assert "La ruta solicitada no existe" in note.message
+
+
+def test_the_copy_is_as_old_as_the_older_of_its_two_answers(monkeypatch):
+    monkeypatch.delenv(A.ENV, raising=False)
+    old = "2026-12-21T02:10:00+00:00"
+    relay = _Relay({A.RELAY_URLS[0]: _Copy(json.dumps(GUIDE["ww-active"]).encode()),
+                    A.RELAY_URLS[1]: _Copy(json.dumps(GUIDE["ww-issued"]).encode(), old)})
+    assert A.from_relay(relay)[0].copy_at == old

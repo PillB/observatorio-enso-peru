@@ -23,7 +23,9 @@ from .senamhi_avisos import Aviso, Shape, Table
 BASE = "https://interoperabilidad.senamhi.gob.pe/api"
 PATHS = ("/weather-warnings/active", "/weather-warnings/issued")
 #: El servicio de la propia aplicación (sin clave, solo desde el Perú): el recolector del Perú lo copia cada noche
-#: con las mismas rutas bajo ``/risks`` (``/risks/weather-warnings/{id}`` es la que usa la página de cada aviso).
+#: bajo ``/risks``. Leído desde el Perú solo está ``/risks/weather-warnings/{id}`` (la página de cada aviso); que
+#: ``/active`` y ``/issued`` existan ahí, como en la API pública, es una suposición hasta la primera copia: si no
+#: existen o responden otra cosa, ``from_relay`` lo dice (en la nota ``senamhi-avisos-unread``) y queda la página.
 INTERNAL = "https://servicios.senamhi.gob.pe/api/risks"
 RELAY_URLS = tuple(INTERNAL + p for p in PATHS)
 #: Lo que dice la guía de la API (sección «Autenticación») de cada respuesta del gateway: la clave se entrega al
@@ -126,6 +128,10 @@ def origin(table) -> Optional[tuple[str, str]]:
     return {"api": (BASE + PATHS[0], "direct"), "api-peru": (RELAY_URLS[0], "relay-peru")}.get(form)
 
 
+def _oldest(copies) -> Optional[str]:
+    return min((str(c.archived_at) for c in copies if getattr(c, "archived_at", None)), default=None)
+
+
 def from_relay(relay) -> tuple[Optional[Table], str]:
     """La tabla de avisos de la copia del Perú del servicio de la aplicación (``RELAY_URLS``) y, si no, por qué («»
     sin copia del Perú). Si ese servicio pide una sesión, la copia no trae el sobre de la API y se dice."""
@@ -139,4 +145,5 @@ def from_relay(relay) -> tuple[Optional[Table], str]:
         avisos = parse([r.body for r in got], shape)
     except ValueError as exc:
         return None, str(exc)[:200]
-    return Table(avisos, getattr(got[0], "archived_at", None), b"[" + b",".join(r.body for r in got) + b"]", shape), ""
+    # La copia es tan vieja como la más vieja de las dos: el recolector conserva cada URL por separado.
+    return Table(avisos, _oldest(got), b"[" + b",".join(r.body for r in got) + b"]", shape), ""
