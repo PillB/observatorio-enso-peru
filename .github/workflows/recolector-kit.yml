@@ -258,10 +258,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           notes="Kit del recolector desde el Perú. Instrucciones: https://github.com/${GH_REPO}/blob/main/docs/servidor-peru.md
-          Versión del commit ${GITHUB_SHA::7}, probada en Windows, macOS y Linux. sha256: $(cut -d' ' -f1 dist/recolector-peru.zip.sha256)"
+          Versión del commit ${GITHUB_SHA::7}. sha256: $(cut -d' ' -f1 dist/recolector-peru.zip.sha256)"
           if [ -n "$UNTESTED" ]; then
             notes="$notes
-          Sin probar en esta versión, porque GitHub no tenía equipos libres: $UNTESTED. Se prueban de nuevo en la próxima."
+          Pasó las demás pruebas, pero estas no corrieron porque GitHub no tenía equipos libres: $UNTESTED. Se prueban de nuevo en la próxima."
+          else
+            notes="$notes
+          Probada en Windows, macOS y Linux."
           fi
           if ! gh release view recolector-kit >/dev/null 2>&1; then
             gh release create recolector-kit --target "$GITHUB_SHA" --title "Recolector desde el Perú (kit)" \
