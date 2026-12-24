@@ -85,7 +85,8 @@ function expuesto(codigo, doc, ahora) {
   for (const e of suyos.sort((a, b) => b.nivelMinimo - a.nivelMinimo || b.cantidad - a.cantidad)) if (!mayor.has(e.que)) mayor.set(e.que, e);
   if (!mayor.size) return 'Nada junto a ríos con crecida prevista';
   const alto = Math.max(...[...mayor.values()].map((e) => e.nivelMinimo));
-  const partes = [...mayor.values()].filter((e) => e.nivelMinimo === alto).map((e) => `${fmtNumber(Math.round(e.cantidad))} de ${fmtNumber(Math.round(e.total))} ${EXPUESTO[e.que] || e.que.replaceAll('_', ' ')}`);
+  const orden = Object.keys(EXPUESTO); // siempre en el mismo orden: primero las personas
+  const partes = [...mayor.values()].filter((e) => e.nivelMinimo === alto).sort((x, y) => orden.indexOf(x.que) - orden.indexOf(y.que)).map((e) => `${fmtNumber(Math.round(e.cantidad))} de ${fmtNumber(Math.round(e.total))} ${EXPUESTO[e.que] || e.que.replaceAll('_', ' ')}`);
   return `Junto a ríos en ${COLOR_SONICS[alto]}: ${partes.join(' y ')}`;
 }
 
