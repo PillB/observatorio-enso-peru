@@ -1,0 +1,195 @@
+"""Las subpestañas públicas del tablero: cómo se abren, qué dicen al fallar y qué no pueden hacer.
+
+Los módulos de prueba se sirven en lugar de ``subpestanas.js``. ``revisa`` es la vara para cualquier subpestaña: se
+prueba contra módulos que incumplen y se pasa a las que están registradas de verdad.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+from test_geo_console import _need_node
+from test_tablero_pantallas import (  # noqa: F401
+    AHORA,
+    AXE,
+    EJEMPLOS,
+    JS,
+    ROOT,
+    Api,
+    sitio,
+)
+
+REGISTRO = ROOT / "public" / "assets" / "js" / "tablero" / "subpestanas.js"
+BUENA = """export function montar(caja, { resto }) {
+  caja.innerHTML = `<h2>Tema: ${resto || 'todos'}</h2><label>Buscar <input id="q"></label><p>Dato de ejemplo con su fuente.</p>`;
+}"""
+MODULOS = {
+    "buena": BUENA,
+    "lenta": "await new Promise((ok) => setTimeout(ok, 40000)); " + BUENA,
+    "sintaxis": "export function montar( {",
+    "dibujo": "export function montar(caja) { caja.innerHTML = '<p>a medias</p>'; throw new Error('columna que falta'); }",
+    "contrato": "export const otra = 1;",
+    "estilo-en-linea": "export function montar(caja) { caja.innerHTML = '<p style=\"color:red\">Rojo</p>'; }",
+    "interno": "export async function montar(caja) { caja.textContent = 'Contenido de ejemplo'; await fetch('/api/tablero/estado'); }",
+    "ruta-relativa": "export async function montar(caja) { caja.textContent = 'Contenido de ejemplo'; await fetch('assets/peru-map.json'); }",
+    "vacia": "export function montar() {}",
+    "ancha": "export function montar(caja) { caja.innerHTML = '<pre>' + 'x'.repeat(900) + '</pre>'; }",
+}
+
+
+def test_las_reglas_de_las_direcciones_con_node():
+    r = subprocess.run([_need_node(), "--test", str(JS / "tablero-publico.test.mjs")], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-4000:] + r.stderr[-1000:]
+
+
+@pytest.fixture
+def abre(browser, sitio):  # noqa: F811
+    """abre(ruta, …) → (página, api, fallas de la página: consola, CSP, pedidos que no llegan)."""
+    contextos = []
+
+    def _abre(ruta, sesion=False, ids=tuple(MODULOS), ancho=1366, alto=768):
+        ctx = browser.new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
+        contextos.append(ctx)
+        page, api, fallas = ctx.new_page(), Api(EJEMPLOS, sesion), []
+        page.on("pageerror", lambda e: fallas.append(str(e)))
+        page.on("console", lambda m: fallas.append(m.text) if m.type == "error" and "/me" not in m.location["url"] else None)
+        page.on("response", lambda r: fallas.append(f"{r.status} {r.url}") if r.status >= 400 and "/me" not in r.url else None)
+        page.clock.install(time=AHORA)
+        page.route("**/api/tablero/**", api.atiende)
+        if ids is not None:
+            lineas = [f"{{ id: '{i}', nombre: 'Prueba {i}', carga: () => import('./publico/{i}.js') }}" for i in ids]
+            page.route("**/tablero/subpestanas.js", lambda r: r.fulfill(content_type="text/javascript", body=f"export const SUBPESTANAS = [{','.join(lineas)}];"))
+            page.route("**/tablero/publico/*.js", _sirve)
+        page.goto(f"{sitio}/tablero/{ruta}")
+        return page, api, fallas
+
+    yield _abre
+    for ctx in contextos:
+        ctx.close()
+
+
+def _sirve(route):
+    cuerpo = MODULOS.get(route.request.url.rsplit("/", 1)[1][:-3])
+    route.fulfill(content_type="text/javascript", body=cuerpo) if cuerpo else route.fulfill(status=404, body="")
+
+
+CAJA = ".tb-publica"
+
+
+@pytest.mark.browser
+def test_del_ingreso_a_lo_publico_y_de_vuelta_sin_cuenta(abre):
+    page, api, _ = abre("")
+    page.fill("#usuario", "ana")
+    page.get_by_role("link", name="Ver los datos públicos").click()
+    page.locator(CAJA, has_text="Tema: todos").wait_for()
+    assert page.locator("h1:visible").all_inner_texts() == ["Prueba buena"]
+    assert page.locator("#ingreso").is_hidden() and page.locator("#pantallas").inner_html() == ""
+    page.get_by_role("link", name="Pantallas (con cuenta)").click()
+    page.locator("#ingreso").wait_for()
+    assert (page.input_value("#usuario"), page.locator("#publica").is_hidden()) == ("ana", True)
+    assert set(api.pedidos) == {"me"}
+
+
+@pytest.mark.browser
+def test_la_consulta_de_cada_minuto_no_borra_lo_que_la_persona_escribio(abre):
+    page, api, _ = abre("", sesion=True)
+    page.get_by_role("link", name="Datos públicos").click()
+    page.fill(f"{CAJA} #q", "Piura")
+    antes = api.pedidos.count("estado")
+    for _ in range(2):
+        with page.expect_response("**/api/tablero/estado"):
+            page.clock.run_for(61_000)
+    assert api.pedidos.count("estado") == antes + 2
+    assert page.input_value(f"{CAJA} #q") == "Piura"
+    page.evaluate("location.hash = '#/publico/buena/agua'")
+    page.locator(CAJA, has_text="Tema: agua").wait_for()
+    page.evaluate("location.hash = '#/'")
+    page.locator(".tb-hoja:visible").wait_for()
+    assert page.locator("#publica").inner_html() == ""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("cual, dice", [
+    ("ausente", "no cargó su módulo"), ("sintaxis", "no cargó su módulo"), ("dibujo", "falló al dibujarse: columna que falta"),
+    ("contrato", "no exporta «montar(caja, { resto })»"),
+])
+def test_una_subpestana_rota_dice_cual_y_por_que_y_las_pantallas_siguen(abre, cual, dice):
+    page, _, fallas = abre(f"#/publico/{cual}", sesion=True, ids=("buena", cual))
+    aviso = page.locator("#publica .tb-avisos", has_text="No se pudo abrir")
+    aviso.wait_for()
+    assert f"«Prueba {cual}»" in aviso.inner_text() and dice in aviso.inner_text()
+    assert page.locator(CAJA).inner_html() == ""
+    assert any(f"subpestaña «{cual}»" in f for f in fallas)
+    page.get_by_role("link", name="Prueba buena").click()
+    page.locator(CAJA, has_text="Tema: todos").wait_for()
+    page.get_by_role("link", name="Pantallas (con cuenta)").click()
+    page.locator(".tb-hoja:visible").wait_for()
+
+
+@pytest.mark.browser
+def test_una_direccion_que_no_existe_lo_dice_y_ofrece_las_que_hay(abre):
+    page, _, _ = abre("#/publico/nada")
+    assert "No existe la subpestaña «nada»" in page.locator("#publica .tb-avisos").inner_text()
+    assert page.locator("#publica nav a").count() == len(MODULOS) + 1
+
+
+@pytest.mark.browser
+def test_la_que_tarda_lo_dice_y_si_se_cambia_de_pestana_no_pisa_a_la_nueva(abre):
+    page, _, _ = abre("#/publico/lenta")
+    aviso = page.locator("#publica .tb-avisos")
+    aviso.get_by_text("Cargando").wait_for()
+    page.wait_for_load_state("networkidle")
+    page.clock.run_for(16_000)
+    aviso.get_by_text("sigue cargando después de 15 segundos").wait_for()
+    page.get_by_role("link", name="Prueba buena").click()
+    page.fill(f"{CAJA} #q", "Piura")
+    page.clock.run_for(60_000)
+    page.wait_for_load_state("networkidle")
+    assert (page.input_value(f"{CAJA} #q"), aviso.inner_text()) == ("Piura", "")
+
+
+@pytest.mark.browser
+def test_sin_subpestanas_no_se_ofrece_nada(abre):
+    page, _, _ = abre("#/publico", ids=())
+    page.locator("#ingreso").wait_for()
+    assert page.locator("a[href='#/publico']:visible").count() == 0
+
+
+def revisa(abre, id_, **opciones) -> list[str]:
+    """Todo lo que una subpestaña pública incumple, sin cuenta y en un teléfono."""
+    page, api, fallas = abre(f"#/publico/{id_}", ancho=390, alto=844, **opciones)
+    page.clock.resume()
+    page.wait_for_load_state("networkidle")
+    malo = list(fallas)
+    if len(page.locator(CAJA).inner_text().strip()) < 10:
+        malo.append(f"no muestra nada: {page.locator('#publica .tb-avisos').inner_text()}")
+    if set(api.pedidos) - {"me"}:
+        malo.append(f"pide a la API con cuenta: {sorted(set(api.pedidos) - {'me'})}")
+    if page.evaluate("document.documentElement.scrollWidth") > 390:
+        malo.append("se desborda a lo ancho en un teléfono")
+    page.evaluate(_axe())
+    return malo + page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+
+
+def _axe() -> str:
+    return (Path(importlib.util.find_spec("axe_playwright_python").origin).parent / "axe.min.js").read_text(encoding="utf-8")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("cual, reparo", [
+    ("buena", None), ("estilo-en-linea", "Content Security Policy"), ("interno", "pide a la API con cuenta"), ("ruta-relativa", "404 "),
+    ("vacia", "no muestra nada"), ("ancha", "se desborda"),
+])
+def test_la_vara_deja_pasar_la_buena_y_detecta_cada_incumplimiento(abre, cual, reparo):
+    malo = revisa(abre, cual)
+    assert malo == [] if reparo is None else any(reparo in m for m in malo), malo
+
+
+@pytest.mark.browser
+def test_cada_subpestana_registrada_cumple_la_vara(abre):
+    ids = re.findall(r"^\s*\{ id: '([^']+)'", REGISTRO.read_text(encoding="utf-8"), re.MULTILINE)
+    assert {i: m for i in ids if (m := revisa(abre, i, ids=None))} == {}
