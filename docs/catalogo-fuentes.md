@@ -399,6 +399,12 @@ Evaluadas y pendientes:
 | SENAMHI (`senamhi.gob.pe`, observatorio `observatorio.senamhi.gob.pe` y su API `servicios.senamhi.gob.pe`), SIG del CENEPRED | Tiempo de espera agotado fuera del Perú; quedan para el recolector del Perú. El GeoServer del SENAMHI (`idesep.senamhi.gob.pe/geoserver`) sí responde fuera del Perú desde diciembre de 2026 y se usa (capas de arriba y niveles de los avisos meteorológicos). Los avisos meteorológicos con su nivel salen primero de la API de interoperabilidad del SENAMHI (`interoperabilidad.senamhi.gob.pe/api`, responde fuera del Perú pero pide la cabecera `apikey`; secreto opcional `SENAMHI_API_KEY`) y, si no, de la copia del Perú del servicio de la aplicación (`servicios.senamhi.gob.pe/api/risks/weather-warnings`, confirmada desde el Perú el 24-12-2026; si deja de servir, la nota `senamhi-avisos-unread` dice por qué); la página queda de último respaldo (`python/enso/senamhi_api.py`) |
 | Normas legales de El Peruano (declaratorias de emergencia) | Su API exige fechas y páginas; candidata para un flujo de n8n |
 
+## Fuentes del tablero estratégico
+
+El tablero lee cada hora varias capas del SENAMHI, la sala de dengue y los boletines de diarreas y respiratorias del CDC, el
+reporte de vías del MTC, el registro de cortes de agua de la SUNASS, el boletín del mercado mayorista del MIDAGRI y el reporte de conflictos de la Defensoría.
+Su lista, con clase, vencimiento y las rutas que se compararon, está en [tablero/externo](tablero/externo.md#fuentes).
+
 ## Memoria de desastres (catálogo histórico)
 
 Las 66 fuentes de la pestaña «Memoria de desastres» no pasan por el registro ni por la corrida diaria: la lista está en
