@@ -14,7 +14,7 @@ import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, 
 import { pantalla3, subpestana } from './pantalla3.js';
 import { abrirDetalle, cierraDetalle } from './piezas.js';
 import { sala } from './sala.js';
-import { cuando, hace, horasDesde } from './tiempo.js';
+import { cuando, diaLima, fechaCorta, hace, horasDesde, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
 const RUTAS = { '#/viene': 2 };
@@ -101,9 +101,9 @@ function cabecera(v, e) {
 }
 
 /** La subpestaña de detalle que pide la dirección. Se arma solo si se mira. */
-function hojaDetalle() {
+function hojaDetalle(e) {
   const id = subpestana(location.hash);
-  return id ? hoja(3, pantalla3(id, tema(id))) : '';
+  return id ? hoja(3, pantalla3(id, tema(id)), e) : '';
 }
 
 /** Qué elemento tenía el foco, para devolvérselo tras redibujar. */
@@ -119,7 +119,16 @@ function dibujaIngreso(e) {
   if (e.fallo) $('#ingreso-error').textContent = `${e.fallo}. Se vuelve a intentar cada minuto.`;
 }
 
-const hoja = (n, contenido) => html`<div class="tb-hoja" data-pantalla="${n}" ${pantallaActual() === n ? '' : html`hidden`}>${contenido}</div>`;
+const NOMBRE_HOJA = { 1: 'Cómo amaneció', 2: 'Lo que viene', 3: 'Detalle' };
+
+/** Lo que encabeza cada hoja impresa: sin la fecha entera, un papel de ayer pasa por el de hoy. */
+function paraPapel(n, v, e) {
+  const t = new Date(v.t).toISOString();
+  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${Object.values(v.demo).some(Boolean) ? ' · DATOS DE EJEMPLO' : ''}</span>
+    ${avisos(e, v).map((a) => html`<span>${a}</span>`)}</div>`;
+}
+
+const hoja = (n, contenido, e) => html`<div class="tb-hoja" data-pantalla="${n}" ${pantallaActual() === n ? '' : html`hidden`}>${paraPapel(n, vista, e)}${contenido}</div>`;
 
 function dibuja(e) {
   ayer.sigue(e.sesion);
@@ -131,8 +140,8 @@ function dibuja(e) {
   vista = calcula(e);
   const marca = marcaDe(document.activeElement);
   $('#pantallas').innerHTML = html`${cabecera(vista, e)}
-    ${hoja(1, pantalla1(vista, vista.t))}${hoja(2, pantalla2(vista, vista.t))}
-    ${hojaDetalle()}`.toString();
+    ${hoja(1, pantalla1(vista, vista.t), e)}${hoja(2, pantalla2(vista, vista.t), e)}
+    ${hojaDetalle(e)}`.toString();
   if (marca) $(`#pantallas ${marca}`)?.focus();
 }
 
@@ -244,7 +253,16 @@ function usaTema() {
   } catch { /* almacenamiento bloqueado: queda el tema del sistema */ }
 }
 
+/** En papel siempre va el tema claro: con el oscuro saldrían letras blancas sobre blanco. */
+function alImprimir() {
+  const raiz = document.documentElement;
+  let antes;
+  window.addEventListener('beforeprint', () => { antes = raiz.dataset.theme; raiz.dataset.theme = 'light'; });
+  window.addEventListener('afterprint', () => { if (antes) raiz.dataset.theme = antes; else delete raiz.dataset.theme; });
+}
+
 function escucha() {
+  alImprimir();
   document.addEventListener('click', alTocar);
   $('#detalle').addEventListener('close', () => $('#detalle').replaceChildren());
   $('#ingreso-form').addEventListener('submit', ingresar);
