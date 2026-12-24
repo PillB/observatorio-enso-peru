@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import subprocess
 from functools import cache
 
 import pytest
@@ -288,16 +289,50 @@ def test_doc_critical_files_call_the_roles_that_can_stop_them(path, needed):
     assert needed <= roles_for(DOC, path), (path, roles_for(DOC, path))
 
 
-CODE = ["python/enso/**/*.py", "python/tools/**/*.py", "functions/**/*.js", "public/**/*.js", "public/**/*.html", "public/**/*.css",
-        "n8n/**/*.*js", "scripts/**/*.*", "collector/**/*", ".github/**/*.*"]
+NOT_ROUTED = re.compile(r"^(python/tests|docs)/|\.md$|^LICENSE$")
 
 
-def test_doc_every_code_file_calls_someone_besides_quality():
-    """El tablero entró con sus lectores sin nadie de dominio ni de datos, y nada falló. Una carpeta nueva falla aquí."""
-    files = sorted({f for g in CODE for f in _files(g) if (REPO / f).is_file() and not re.search(r"node_modules|__pycache__|__init__\.py$", f)})
-    assert len(files) > 250, files
+def _git(*args, cwd=REPO):
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+def test_doc_every_file_calls_someone_besides_quality():
+    """Al unir el tablero, sus lectores quedaron sin rol de dominio ni de datos y nada falló. Una carpeta nueva falla aquí."""
+    files = [f for f in _git("ls-files", "-z").split("\0") if f and not NOT_ROUTED.search(f)]
+    assert len(files) > 400, files
     alone = [f for f in files if roles_for(DOC, f) <= {"QRE"}]
-    assert alone == [], f"sin rol en la sección 5 de docs/process/REVIEW_ROLES.md: agréguelos a la fila que les toque. {alone}"
+    assert alone == [], f"Agregue cada ruta a la fila que le toque en la sección 5 de docs/process/REVIEW_ROLES.md: {alone}"
+
+
+def test_doc_command_for_a_later_review_hides_nothing_of_the_pull_request(tmp_path):
+    """La primera orden escondía una rama unida que no era `main` y los conflictos resueltos a mano. Se corre la del documento."""
+    command = re.search(r"`git (log [^`]*<reviewed-sha>[^`]*)`", " ".join(section(DOC, "AI reviewers").split()))[1]
+
+    def commit(name, text, *merge):
+        if merge:
+            subprocess.run(["git", "merge", "-q", "--no-commit", *merge], cwd=tmp_path, capture_output=True)
+        (tmp_path / name).write_text(text + "\n", encoding="utf-8")
+        _git("add", "-A", cwd=tmp_path)
+        _git("-c", "user.name=x", "-c", "user.email=x@example.org", "commit", "-qm", text, cwd=tmp_path)
+
+    _git("init", "-q", "-b", "main", cwd=tmp_path)
+    commit("a", "base")
+    _git("switch", "-qc", "pr", cwd=tmp_path)
+    commit("a", "revisado")
+    reviewed = _git("rev-parse", "HEAD", cwd=tmp_path).strip()
+    _git("switch", "-qc", "lateral", cwd=tmp_path)
+    commit("b", "de-otra-rama")
+    _git("switch", "-q", "main", cwd=tmp_path)
+    commit("a", "solo-de-main")
+    commit("c", "tambien-de-main")
+    _git("update-ref", "refs/remotes/origin/main", "main", cwd=tmp_path)
+    _git("switch", "-q", "pr", cwd=tmp_path)
+    commit("d", "propio", "--no-ff", "lateral")
+    commit("a", "resuelto-a-mano", "main")
+
+    shown = _git(*command.replace("<reviewed-sha>", reviewed).split(), cwd=tmp_path)
+    added = {line[1:] for line in shown.splitlines() if re.match(r"\+[^+]", line)}
+    assert added == {"de-otra-rama", "propio", "resuelto-a-mano"}
 
 
 def test_only_the_process_documents_are_left_out_of_the_publication():

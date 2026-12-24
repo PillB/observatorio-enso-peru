@@ -9,8 +9,8 @@ history.
 
 ## 0. Project profile and assumptions
 
-Inventory of 24 December 2026, at commit `ee2628e`; items 3 and 9 updated the same day at `024e396`, when the dashboard
-and the automatic review of pull requests had reached `main`.
+Inventory of 24 December 2026, at commit `ee2628e`; items 3, 7 and 9 updated the same day at `024e396`, when the
+dashboard and the automatic review of pull requests had reached `main`.
 
 1. **What it does and for whom.** A free public website and email bulletin that republishes official El Niño indices
    and hazard alerts for Peru, plus a catalogue of past disasters (`README.md`). Users: the general public and
@@ -46,8 +46,9 @@ and the automatic review of pull requests had reached `main`.
    `python/tools/complexity.py`. Shell, PowerShell and `cmd` scripts of the collector have no complexity check.
 9. **AI use.** Two model calls. One is optional: when the fixed reader fails on an official ENFEN PDF, n8n sends its
    public text to OpenAI. The answer is checked against a schema and stored as a proposal for a person; it changes no
-   value or level. The site's assistant uses fixed rules, not a model. The other comments on a contributor's pull
-   requests, as advice (`docs/revision-ia.md`). AI agents write and review most of the code.
+   value or level. The site's assistant uses fixed rules, not a model. The other sends a contributor's pull request and
+   this repository, both public, to Anthropic's Claude and posts its comments as advice (`docs/revision-ia.md`). AI
+   agents write and review most of the code.
 10. **Past failures.** 28 rows in `AGENT.md` section 6. Of 230 publishing runs on `main` since 21 October, 35 failed,
     30 of them in the browser checks. 90 data-incident issues. Three families repeat: a source changed and a wrong or
     empty value was published; an alert had no level or the wrong one; the environment that approved a change was not
@@ -202,7 +203,7 @@ each: QRE 7, 8 and 10; SEC 2, 3, 7 and 9; ADV 2 and 3; DOM 1 and 10; DSV 5; UXA 
 - **Mandate:** Keeps attackers out of the code, the build, the tokens and the model call. Merges security with AI safety: prompt injection, unsafe use of model output, sensitive data sent to a model, excessive agency.
 - **Activates on:** Any change to `functions/`, consoles, workflows, dependencies, the collector kit, n8n, a token's scope, a model or a prompt.
 - **Input level:** D at G3b and G5b; V at G1 and G3a; A at G1b, G2, G8 and G10; S at G9.
-- **Veto scope:** the written bug bar: (1) a secret or token in the repository, a log or a public file; (2) a write endpoint or console action without an authorization check (or, for a public form, a same-origin check), a size limit and a rate limit, each with a test; (3) a dependency without an exact version, or an action other than GitHub's own (`actions/`, `github/`) that is not pinned to a commit or an immutable release; (4) a workflow token with more permission than its job uses, or a workflow that runs a pull request's code with secrets; (5) a credential that can write to the whole repository where a narrower one would do; (6) model output that reaches a published value, level or message without a schema check and a person; (7) text from outside the project that reaches HTML without being encoded for that place, SQL other than as a bound parameter, or a shell or a workflow's `run` line other than as data in a quoted variable, never run as code (`eval`, `bash -c`).
+- **Veto scope:** the written bug bar: (1) a secret or token in the repository, a log or a public file; (2) a write endpoint or console action without an authorization check (or, for a public form, a same-origin check), a size limit and a rate limit, each with a test; (3) a dependency without an exact version, or an action other than GitHub's own (`actions/`, `github/`) that is not pinned to a commit or an immutable release; (4) a workflow token with more permission than its job uses, or a workflow that runs a pull request's code with secrets; (5) a credential that can write to the whole repository where a narrower one would do; (6) model output that reaches a published value, level or message without a schema check and a person; (7) text from outside the project that reaches HTML without being encoded for that place, SQL other than as a bound parameter, or a shell or a workflow's `run` or `script` line other than as data in a quoted variable, never run as code (`eval`, `bash -c`).
 - **Escalation:** To the owner. The detail of an exploitable finding goes privately, never into a public issue or PR.
 
 ### ADV — Hoax and abuse red team
@@ -289,7 +290,7 @@ asked only when the decider wants it. Any other cell is empty for that change.
 | G4 | People will see, hear or receive something different | WCAG 2.2 AA by success criterion; no meaning carried by colour alone; alerts for my place, sign-up and unsubscribe can be completed at 320 px and by keyboard; and a reader can tell the level, the place, the date and who issued the warning |
 | G5 | A number this project computes changes, or a claim about it | The evaluation uses data held out from tuning, with its sample size and interval |
 | G5b | The model call, its prompt, its provider or the use of its answer changes | SEC's clause 6 holds and a planted instruction in the source text changes nothing |
-| G6 | Code or tests change | The code: nobody could make it give a wrong result or crash by changing the input, the order of events, or what an earlier run left behind. The tests: `AGENT.md` section 3 |
+| G6 | Code or tests change | The code: nobody could make it give a wrong result or crash by changing the input, the order of events, or what an earlier run left behind. The tests: `AGENT.md` section 3. A new file is in the row of section 5 that fits it |
 | G7 | Every merge | Every open gate has closed, and the owner says yes. A missing A is listed as "not reviewed by <role>"; a missing D or V keeps its gate open. No specialist veto is repeated here |
 | G8 | A change to the collector kit's own code, importing n8n flows, production settings or the database, turning on or changing a mailing, a message outside the project | QRE's clauses hold, the way back is written, and the owner says yes. For a mailing or the kit, also Gmail's sender rules and the system warnings people will see |
 | G9 | A merge that publishes; a data-incident issue, a failed publishing run or a wrong value on the live site, with or without a PR; and once a week | The publishing run is green and the changed value is right on the live site. For the rest, QRE rules the same day: label it on the site, fix it, or open G10 |
@@ -342,24 +343,24 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `python/**/*.py`, `python/tests/js/*.mjs`, `n8n/**/*.js`, `n8n/build.mjs`, `functions/**/*.js`, `public/assets/js/**/*.js`, `collector/**/*`, `scripts/**/*`, `.github/**/*` | QRE |
 | `python/enso/feeds/*.py`, `python/enso/registry.py`, `python/enso/archive.py`, `python/enso/manual.py`, `python/enso/signals.py`, `python/enso/drift.py`, `python/tools/drift_*`, `config/threshold-policies/*`, `registry/*` | DOM, DSV |
 | `python/enso/severity.py`, `python/enso/zonas.py`, `python/enso/freshness.py`, `python/enso/textnorm.py`, `python/enso/hazardparse.py`, `python/enso/senamhi_*.py`, `python/enso/cenepred_escenario.py`, `python/enso/documentos.py`, `python/enso/sourcefeed.py` | DOM, ADV |
-| `python/enso/fetch.py`, `python/enso/feedparse.py`, `python/enso/reach.py`, `python/enso/catalogo.py`, `python/tools/probe_*.py`, `python/tools/registry_restrict.py`, `python/tools/capture_sources.py`, `python/tools/scrape_ladder.py` | SEC, DOM |
+| `python/enso/fetch.py`, `python/enso/feedparse.py`, `python/enso/reach.py`, `python/enso/catalogo.py`, `python/tools/probe_*.py`, `python/tools/registry_restrict.py`, `python/tools/capture_sources.py`, `python/tools/scrape_ladder.py`, `python/tools/*_candidates.json` | SEC, DOM |
 | `public/assets/js/lib/dom.js`, and any new place where text from outside the project reaches HTML, SQL, a shell or a workflow command | SEC, ADV |
-| `python/enso/historico/*.py`, `python/enso/geo.py`, `python/enso/geopoly.py`, `python/enso/lugares.py`, `python/enso/aguas.py`, `python/enso/limites.py`, `python/enso/data/*`, `python/tools/build_*.py`, `python/tools/ab_report.py`, `python/tools/cosecha_historico.py`, `python/tools/merge_history.py`, `python/tools/godas_d20_climatology.py`, `python/tools/geo_eval.py`, `python/tools/documentos_backtest.py`, `python/tools/estres_lectura.py`, `python/tests/geo/*`, `data/historico/**/*`, `public/assets/historico/**/*`, `public/assets/capas/*`, `data/tablero/**/*`, `python/tools/tablero_*.py` | DSV, DOM |
-| `python/enso/tablero/**/*`, `python/tools/deriva_tablero.py`, `public/assets/js/tablero/*`, `public/tablero/*` | DOM, DSV |
+| `python/enso/historico/*.py`, `python/enso/geo.py`, `python/enso/geopoly.py`, `python/enso/lugares.py`, `python/enso/aguas.py`, `python/enso/limites.py`, `python/enso/data/*`, `python/tools/build_*.py`, `python/tools/ab_report.py`, `python/tools/cosecha_historico.py`, `python/tools/merge_history.py`, `python/tools/godas_d20_climatology.py`, `python/tools/geo_eval.py`, `python/tools/documentos_backtest.py`, `python/tools/estres_lectura.py`, `python/tests/geo/*`, `data/historico/**/*`, `public/assets/historico/**/*`, `public/assets/capas/*`, `public/assets/*.json`, `data/tablero/**/*`, `python/tools/tablero_*.py` | DSV, DOM |
+| `python/enso/tablero/**/*`, `python/tools/deriva_tablero.py`, `public/assets/**/tablero/**/*`, `public/tablero/*` | DOM, DSV |
 | `docs/tablero/contrato/**/*`, `python/enso/tablero/ext_base.py`, `python/enso/tablero/ext_envio.py`, `python/enso/tablero/pro_red.py` | SEC, PRL, ARC |
 | `python/enso/news*.py`, `python/enso/geo_overrides.py` | ADV, DOM, PRL |
 | `python/enso/reports.py`, `n8n/nodes/extraer-*.js` | SEC, ADV, DOM, DSV, PRL |
 | `python/enso/boletin*.py`, `python/tools/alert_email.py`, `n8n/nodes/boletin*.js`, `n8n/lib/boletin.js`, `public/assets/js/boletin.js` | ADV, DOM, UXA, PRL |
 | `functions/**/*.js`, `public/admin/*`, `public/tablero/*`, `python/tools/cloudflare_pages.py`, `python/tools/geo_users.py`, `python/tools/tablero_cuentas.py`, `scripts/revision-ia/*`, `.github/workflows/revision-ia.yml` | SEC, ADV, PRL |
-| `public/*.html`, `public/tablero/*`, `public/assets/js/**/*.js`, `public/assets/css/*.css` | UXA |
+| `public/*`, `public/assets/*.svg`, `public/assets/anexos/*`, `public/tablero/*`, `public/assets/js/**/*.js`, `public/assets/css/**/*.css` | UXA |
 | `public/assets/js/alertmap.js`, `public/assets/js/zona.js`, `public/assets/js/lib/zones.js`, `public/assets/js/lib/avisos.js` | DOM, ADV |
 | any change to the colour, wording, order or visibility of an alert or its level, in any file (often `public/assets/css/app.css`) | DOM, ADV |
 | `public/assets/js/app.js`, `public/assets/js/assistant.js`, `public/assets/js/historico*.js` | DOM, DSV |
 | `python/enso/observatory.py`, `python/enso/persistent.py`, `python/enso/partes.py`, `python/tools/sync_issues.py`, `python/tools/prepare_site.py`, `python/tools/verify_live.py` | ARC, DOM |
 | `collector/**/*`, `python/tools/peru_collector.py`, `python/tools/collector_*.py`, `python/tools/kit_gate.py` | SEC, ADV, PRL |
-| `n8n/**/*.js`, `n8n/**/*.mjs`, `.github/**/*`, `python/requirements*.txt`, `scripts/**/*` | SEC, QRE |
+| `n8n/**/*`, `.github/**/*`, `python/requirements*.txt`, `python/pytest.ini`, `.gitattributes`, `.gitignore`, `.dockerignore`, `scripts/**/*` | SEC, QRE |
 | `python/tools/complexity.py`, `config/complexity-baseline.json`, `AGENT.md`, `CLAUDE.md`, `docs/process/*.md`, `scripts/review/*` | ARC, QRE, SEC |
-| `python/tools/architecture.py`, `python/tools/barrido.py`, `python/tools/check_links.py`, `python/tools/devices.py`, `python/tools/screenshots.py` | ARC |
+| `python/enso/__init__.py`, `python/tools/__init__.py`, `python/tools/architecture.py`, `python/tools/barrido.py`, `python/tools/check_links.py`, `python/tools/devices.py`, `python/tools/screenshots.py` | ARC |
 | `docs/metodologia.md`, `docs/memoria-desastres.md`, `docs/georreferenciacion.md`, `docs/limitaciones.md`, `docs/niveles-de-aviso.md` | DSV, DOM |
 | any new network call, storage key, permission or third-party SDK | PRL, SEC |
 | any new source, or a source used in a new way | DOM, PRL, ADV |
@@ -370,6 +371,11 @@ gates, and says why. Only the owner drops one that holds D or V.
 | a data-incident issue, a failed publishing run, or a wrong value on the live site, with or without a pull request | QRE, DOM |
 | personal data that got out, or may have, with or without a pull request | PRL, SEC |
 | any change not matched above, or only by the first row | ARC routes it |
+
+**A new file.** Add its path to the row of the roles that know how it can fail, in the change that brings it. A test
+fails for any file that calls nobody besides QRE, unless it is a test, its data or a document. Adding a path to a row
+opens no gate and calls nobody by itself: QRE checks the choice at G6. A new row, or taking a path or a role away, is a
+G1 decision.
 
 **How much review a change gets.** QRE, and each pair of roles in section 7, takes one session that reads the change
 once and answers for every open gate where it holds D, V or A. A change that cannot alter what people see or what runs
@@ -490,8 +496,9 @@ Why each rule exists is in section 1 (Atil, Cemri and Greshake).
 - **When the PR moves on.** Section 5 is matched against the PR's own files (`git diff origin/main...HEAD`) after every
   push. A role called for the first time reviews the change. A role that has already reviewed runs again for two
   reasons only:
-  - *New work* that touches a row that calls it. It reads the PR's own commits since then (`git log -p --first-parent
-    --no-merges <reviewed-sha>..HEAD`) and the callers of what changed.
+  - *New work* that touches a row that calls it. It reads the PR's own changes since then (`git log -p --remerge-diff
+    <reviewed-sha>..HEAD --not origin/main`, after `git fetch origin main`) and the callers of what changed. That shows
+    other branches merged in and conflicts resolved by hand, and leaves out what `main` brought.
   - *A fix to one of its in-scope findings.* A short session reads the finding, the patch and its callers, and answers
     two questions: is it fixed, and does the patch break anything inside my scope? A finding that is not fixed is in
     scope. Whatever else it notices is a follow-up. A failed check is a failed round of `AGENT.md` section 2: after the
@@ -499,9 +506,10 @@ Why each rule exists is in section 1 (Atil, Cemri and Greshake).
     its files call.
 
   The card of a later session keeps the PR's base on `main`, because rule 4 of the prompt never blocks what was already
-  on the base; the last reviewed commit and the findings go under "files in scope". A fix to an out-of-scope finding
-  goes in another PR, or counts as new work. A merge that only brings `main` in, with nothing in `git show
-  --remerge-diff`, reopens nothing, and neither does a commit that only records a review.
+  on the base; "files in scope" names the last reviewed commit, the findings, and this limit: any other fault in text
+  reviewed before that commit is out-of-scope. A fix to an out-of-scope finding goes in another PR, or counts as new
+  work. A merge that only brings `main` in, with nothing in `git show --remerge-diff`, reopens nothing, and neither does
+  a commit that only records a review.
 - **Disagreement is a bug in the prompt.** Log the verdicts of repeated runs. If one role's runs disagree in more than
   one review in five over a month, find the ambiguous criterion and fix it instead of adding runs.
 - **Closing the gate.** The block of the role that decides is its own review, written without seeing the others. When
@@ -726,7 +734,7 @@ Alternatives: one block per gate inside the session; or one session per gate, as
 1. One verdict for several gates may hide which one is still open. Fixed: the card gives a level per gate, findings name theirs, and the parser says when one does not (`review-verdict.test.mjs`).
 2. A veto written with other punctuation may be lost. Fixed: a veto that names no gate counts at every gate of the card and goes to the verifier (same test).
 3. DEV writes the line that closes its own gate. Fixed: the ruling comes from a session that ends with its own block; DEV only copies it.
-4. Reviews may never end, because every fix is a new commit. Fixed: the role that asked for a fix checks it, and reads only its finding and the patch, so a pass does not reopen the rest; the third failed check goes back to round 1 (`AGENT.md`, section 2).
+4. Reviews may never end, because every fix is a new commit. Fixed: the role that asked for a fix checks it, and reads only its finding and the patch, so a pass does not reopen the rest; the third failed check goes back to round 1 (`AGENT.md`, section 2). A fix that changes code calls its other roles again: Trade-off T12.
 5. A pair holds the higher level of its two roles, so a clause could veto where its own role only approves. Gap: the parser cannot tell; the verifier has to, from the role that the scope line names.
 
 ### D9 — The tests of the process documents do not run when the site is published
@@ -738,3 +746,13 @@ Alternatives: run them there without blocking; or run `ci.yml` on `main` as well
 3. Another job may still stop on a document. Fixed: `.github/scripts/registry-gate.sh` uses the same filter, and the same test reads it.
 4. Both alternatives would show the fault the same day. Trade-off T13: nobody is told of a step that fails without stopping, and `ci.yml` on `main` would take runners from the publishing run at every merge, when a job already waited 35 minutes for one on 24 December 2026 ([run 51658678417](https://github.com/PillB/observatorio-enso-peru/actions/runs/51658678417)), to find a fault that stops nobody.
 5. The policy may then be wrong on the day of an incident. Does not apply: these tests check the form of the documents (paths, matrix, labels), not whether a rule is right.
+
+### D10 — Every file that is not a test or a document calls someone besides QRE
+
+Alternatives: leave it to the last row, where ARC routes what no other row matches; or a test that warns without failing.
+
+1. The author may choose the cheapest row. Fixed: the bar of G6 includes it, and QRE is called for all code.
+2. A new top-level folder may escape. Fixed: the test starts from every tracked file, and leaves out only `python/tests/`, `docs/`, other Markdown and the licence.
+3. A row may fit the folder and not the file: a new screen under `public/assets/js/` calls UXA alone. Gap: the rows that name what a change does, such as the wording of an alert, call the others, and no test reads those.
+4. It may stop an urgent fix, or a pull request that was already open. Trade-off T14: the message names the file and the section, and one path in a row is enough.
+5. Both alternatives cost nothing per change. Trade-off T14: when the dashboard was merged into this branch, its readers called nobody from DOM or DSV, the last row already existed, and it was found by hand.

@@ -39,11 +39,15 @@ const MALFORMED = [
   [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', '**REVIEW-RESULT v1**'), /looks like a result block/],
   [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 '), /looks like a result block/],
   [VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 ') + '\n' + block('APPROVE'), /looks like a result block/],
-  // Una sola marca de más, la versión que falta o sobra, y mayúsculas mezcladas.
-  ['REVIEW-RESULT\n' + block('APPROVE'), /looks like a result block/],
-  ['**END-REVIEW-RESULT v1**\n' + block('APPROVE'), /looks like a result block/],
-  ['Review-Result v1\nverdict: VETO\nEnd-Review-Result\n' + block('APPROVE'), /looks like a result block/],
-  ['REVIEW-RESULT 1\nverdict: VETO\n```\n' + block('APPROVE'), /looks like a result block/],
+  // Una sola marca de más, con mayúsculas mezcladas.
+  ['Review-Result v1\n' + block('APPROVE'), /looks like a result block/],
+  ['**End-Review-Result**\n' + block('APPROVE'), /looks like a result block/],
+  // Marcas que no se reconocen: las delata el veredicto, que dice otra cosa que el del bloque.
+  [VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 (SEC)').replace('END-REVIEW-RESULT', 'END (SEC)') + '\n' + block('APPROVE'), /different verdict/],
+  ['**Verdict:** veto\n' + block('APPROVE WITH CHANGES'), /different verdict/],
+  ['verdict: APPROVE WITH CHANGES\n' + block('APPROVE'), /different verdict/],
+  ['verdict: APPROVE\n' + block('APPROVE WITH CHANGES'), /different verdict/],
+  ['verdict: ADVICE ONLY\n' + block('APPROVE'), /different verdict/],
   [VETO.replace('findings: 1', 'verdict: APPROVE\nfindings: 1'), /repeated key "verdict"/],
   [block('LGTM'), /unknown verdict/],
   [block('VETO', '', [F]), /VETO needs a scope/],

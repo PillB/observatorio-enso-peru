@@ -85,9 +85,10 @@ test or change (the test failed first), `Does not apply:` with the evidence, `Tr
 - **Reconsider the approach after 3 failed rounds.** A round failed if its exit test still fails, or if fixing it
   broke another test. After the third, stop patching: write down what the three attempts had in common, go back to
   round 1 with a different route, and say in the PR which assumption was wrong. Loosening the test is not a route.
-- **Focus subsequent reviews on newly modified code.** The first review reads everything; the next ones read the
-  diff since the last reviewed commit (`git diff <reviewed-sha>..HEAD`) plus the callers of what changed. Name that
-  sha in the PR. The full suite still runs once at the end: a narrower review never means a narrower gate.
+- **Focus subsequent reviews on newly modified code.** The first review reads everything; the next ones read the diff
+  since the last reviewed commit (section 7 of `docs/process/REVIEW_ROLES.md` has the command) plus the callers of
+  what changed. Name that sha in the PR. The full suite still runs once at the end: a narrower review never means a
+  narrower gate.
 - **Flag similar bugs together.** When you find a bug, search for its pattern in the whole repository before fixing
   it (same helper, same field, same wrong assumption) and list every hit in the PR, fixed or not. One root cause is
   one fix, one test per distinct way it shows, and one row in section 6.

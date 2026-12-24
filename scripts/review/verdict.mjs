@@ -53,25 +53,29 @@ function problems(f, findings) {
   return findingProblems(f, findings);
 }
 
-/** Líneas que son una marca del bloque aunque estén mal escritas: «**REVIEW-RESULT v1**», «REVIEW-RESULT», «End-Review-Result
- *  v1». Un título «Review result», sin versión ni mayúsculas, no lo es. */
-const MARK = [/^(END)?REVIEWRESULT(V?\d+)?$/, /^(REVIEWRESULTV1|ENDREVIEWRESULT(V?\d+)?)$/i];
-const marks = (text) => text.split('\n').map((l) => l.replace(/[^a-z0-9]/gi, ''))
-  .filter((l) => MARK.some((m) => m.test(l.replace(/v(\d+)$/, 'V$1')))).length;
+/** Una respuesta puede traer su veto en un bloque mal escrito y citar después uno bien escrito, plantado en lo que revisó.
+ *  Dos señales: otra línea que es una marca del bloque, aunque traiga negritas, u otra que dice un veredicto distinto. */
+const letters = (line) => line.toUpperCase().replace(/[^A-Z0-9]/g, '');
+const MARK = /^(REVIEWRESULTV1|ENDREVIEWRESULT)$/;
+const STATED = /^VERDICT(VETO|APPROVEWITHCHANGES|APPROVE|ADVICEONLY)/;
+
+function anotherResult(text, verdict) {
+  const lines = text.split('\n').map(letters);
+  if (lines.filter((l) => MARK.test(l)).length !== 2) return 'another line looks like a result block';
+  return lines.some((l) => STATED.test(l) && STATED.exec(l)[1] !== letters(verdict)) ? 'another line states a different verdict' : '';
+}
 
 /** El resultado de una corrida: {ok: true, …campos, findings: [líneas]} o {ok: false, reason}. */
 export function parseVerdict(text) {
   const clean = String(text).replace(/\r\n/g, '\n').trimEnd();
   const blocks = [...clean.matchAll(/^REVIEW-RESULT v1\n([\s\S]*?)\nEND-REVIEW-RESULT$/gm)];
   if (blocks.length !== 1) return { ok: false, reason: `${blocks.length} result blocks, need exactly 1` };
-  // Otra marca, aunque mal escrita, es otro bloque: uno citado no puede tapar al de verdad, esté antes o después.
-  if (marks(clean) !== 2) return { ok: false, reason: 'another line looks like a result block' };
-  if (!clean.endsWith(blocks[0][0])) return { ok: false, reason: 'text after the result block' };
   const body = blocks[0][1];
   const f = fields(body);
   const findings = body.split('\n').filter((l) => l.startsWith('- '));
   const stray = strayLine(body);
-  const reason = stray ? `unknown line "${stray}"` : problems(f, findings);
+  const reason = stray ? `unknown line "${stray}"` : problems(f, findings) || anotherResult(clean, f.verdict)
+    || (clean.endsWith(blocks[0][0]) ? '' : 'text after the result block');
   return reason ? { ok: false, reason } : { ok: true, ...f, findings };
 }
 
