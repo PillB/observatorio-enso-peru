@@ -31,7 +31,7 @@ propio documento, como `docs/tablero/subpestanas.md`.
 - Mientras haya trabajo en marcha: suscribirse al PR del canal. Si la suscripción no se puede, revisar cada hora.
 
 ```bash
-gh api "repos/PillB/observatorio-enso-peru/issues/<PR del canal>/comments?since=<última lectura, AAAA-MM-DDTHH:MM:SSZ>"
+gh api "repos/PillB/observatorio-enso-peru/issues/234/comments?since=<última lectura, AAAA-MM-DDTHH:MM:SSZ>"
 git fetch origin claude/project-thread-rk286m
 git show origin/claude/project-thread-rk286m:docs/tablero/canal/pillb.md
 ```
