@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import httpx
 import pytest
 
 from enso import registry
@@ -88,3 +89,19 @@ def test_every_link_the_site_shows_is_checked():
     urls = C.links()
     assert f"{PSL_DOCS}#Nina12" in urls and "https://www.bbc.com/mundo" in urls
     assert "https://psl.noaa.gov/data/timeseries/month/DS/NINO12/" not in urls
+
+
+@pytest.mark.parametrize("path, home_status, verdict", [
+    ("/es/news/topic/climate-change", 404, "404-general"),  # news.un.org desde GitHub: 404 a todo
+    ("/es/news/topic/climate-change", 200, "roto"),
+    ("/", 404, "roto"),
+])
+def test_a_server_that_answers_404_to_everything_is_not_a_broken_link(path, home_status, verdict):
+    """La página del clima de la ONU abre bien desde otras redes; el servidor le da 404 a GitHub, portada incluida."""
+    def answer(req):
+        return httpx.Response(home_status if req.url.path == "/" else 404, text="<title>x</title>" + "x" * 600)
+
+    with httpx.Client(transport=httpx.MockTransport(answer)) as client:
+        got = C.check("https://news.un.org" + path, client)[0]
+    assert got == verdict and (C.report({"u": {"verdict": got, "detail": "", "sources": []}, "ok": {
+        "verdict": "ok", "detail": "", "sources": []}}) == 1) is (verdict == "roto")

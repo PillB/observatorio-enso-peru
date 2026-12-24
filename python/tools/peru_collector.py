@@ -92,9 +92,14 @@ REGISTRY_OLD_DAYS = 14
 #: 2: el repositorio del IMARPE (``imarpe_repository``: búsquedas, paquetes y PDF, que Actions no alcanza) y la
 #: medición de las URL del registro con los certificados intermedios del kit.
 #: 3: la lista de escenarios del SIGRID y el ZIP de los de número más alto (``follow`` con ``template``). La
-#: actualización diaria no lo exige (``MIN_COLLECTOR_CONTRACT`` sigue en 2): el SIGRID responde a Actions y la copia
+#: actualización diaria no lo exigió: el SIGRID responde a Actions y la copia
 #: del Perú es un respaldo; un kit anterior simplemente no la trae.
-COLLECTOR_CONTRACT = 3
+#: 4: la página y el PDF de cada publicación reciente del COEN (``coen_documents``): desde el 21-12-2026 el portal del
+#: INDECI no responde fuera del Perú y sin ellos los avisos quedan sin departamentos, vigencia ni nivel (#217, #218).
+COLLECTOR_CONTRACT = 4
+
+#: Publicaciones del COEN que se bajan por noche (dos pedidos cada una): las de sus dos feeds, avisos primero.
+MAX_COEN_ITEMS = 26
 
 #: Capa de avisos del GeoServer de IDESEP (SENAMHI) que se pide por WFS: los avisos y la lista de campos.
 IDESEP_AVISOS = ("https://idesep.senamhi.gob.pe/geoserver/g_100_01/ows?service=WFS&version=1.0.0"
@@ -426,6 +431,46 @@ def follow_links(client: httpx.Client | Session, page: dict, rule: dict, seen: s
         r = fetch(client, url, guess_expect(url))
         r["parent"] = page["url"]
         out.append(r)
+    return out
+
+
+def coen_items(fetched: dict[str, dict]) -> list[dict]:
+    """Las publicaciones de los dos feeds del COEN de esta noche, con el lector del sitio (el titular decide qué PDF
+    de la página es el suyo, así que tiene que ser el mismo): los avisos primero, luego lo más nuevo."""
+    from enso import documentos
+    from enso.hazardparse import parse_coen
+
+    items: dict[str, dict] = {}
+    for url in SOURCES["indeci-coen"]:
+        r = fetched.get(url) or {}
+        if r.get("class") != "ok" or not r.get("body"):
+            continue
+        try:
+            found = parse_coen(r["body"], url).items
+        except Exception as exc:  # noqa: BLE001 — un feed ilegible no detiene la recolección
+            log(f"AVISO {url}: no se pudo leer el feed del COEN ({type(exc).__name__}: {exc})"[:300])
+            continue
+        for it in found:
+            if documentos._PAGE_RE.match(it.get("link") or ""):
+                items.setdefault(it["link"], it)
+    newest = sorted(items.values(), key=lambda i: str(i.get("published") or ""), reverse=True)
+    return sorted(newest, key=lambda i: not documentos.is_bulletin(i))[:MAX_COEN_ITEMS]
+
+
+def coen_documents(client: httpx.Client | Session, fetched: dict[str, dict]) -> list[dict]:
+    """La página de cada publicación reciente del COEN y el PDF que enlaza, con las URL que pide la actualización
+    diaria (``enso.documentos``): el portal del INDECI no responde fuera del Perú."""
+    from enso import documentos
+
+    out = []
+    for it in coen_items(fetched):
+        page = fetch(client, it["link"], "html")
+        out.append(page)
+        if page.get("class") != "ok" or not page.get("body"):
+            continue
+        pdf = documentos.pdf_link(page["body"].decode("utf-8", "replace"), it.get("title") or "")
+        if pdf:
+            out.append(fetch(client, documentos.safe_url(pdf), "pdf", documentos.MAX_PDF_BYTES))
     return out
 
 
@@ -846,6 +891,13 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
             _log_fetch(r)
             return r
 
+        def keep(group: str, rs: list[dict]) -> list[dict]:
+            results[group] = rs
+            for r in rs:
+                _log_fetch(r)
+                seen.add(r["url"])
+            return rs
+
         for group, urls in groups.items():
             results.setdefault(group, [])
             for u in urls:
@@ -858,17 +910,10 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
                 for alt, alt_expect in info.get("alts", []):
                     if alt not in seen and alt not in planned and get(group, alt, alt_expect, alt_of=u).get("class") == "ok":
                         break
-        docs = enfen_documents(session, results.get("enfen", []))
-        for r in docs:
-            _log_fetch(r)
-            seen.add(r["url"])
-        results["enfen-docs"] = docs
-        repo_docs = imarpe_repository(session, {r["url"]: r for rs in results.values() for r in rs},
-                                      {d["goal"] for d in docs if d.get("goal")})
-        for r in repo_docs:
-            _log_fetch(r)
-            seen.add(r["url"])
-        results["imarpe-repo"] = repo_docs
+        docs = keep("enfen-docs", enfen_documents(session, results.get("enfen", [])))
+        fetched = {r["url"]: r for rs in results.values() for r in rs}
+        keep("imarpe-repo", imarpe_repository(session, fetched, {d["goal"] for d in docs if d.get("goal")}))
+        keep("coen-docs", coen_documents(session, fetched))
         linked =[d for rs in list(results.values()) for r in rs if r["url"] in follow
                   for d in follow_links(session, r, follow[r["url"]], seen)]
         for r in linked:

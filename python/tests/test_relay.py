@@ -1634,3 +1634,78 @@ def test_coen_feeds_are_kept_from_peru_whatever_the_registry_says(tmp_path, monk
     idx = _collect(tmp_path, monkeypatch, _coen_from_peru, {**reg, "sources": list(coen.values())})
     got = {e["url"]: (e["class"], bool(e["file"])) for e in idx["entries"] if e["group"] == "indeci-coen"}
     assert got == {s["url"]: ("ok", True) for s in coen.values()}
+
+
+COEN = "https://portal.indeci.gob.pe"
+COEN_PAGE = f"{COEN}/emergencias/boletin-informativo-de-aviso-meteorologico-n-534-2026-indeci-coen/"
+COEN_PDF = f"{COEN}/wp-content/uploads/2026/12/BOLET%C3%8DN-METEOROL%C3%93GICO-N%C2%B0534-2026.pdf"
+
+
+def _coen_rss(*items: tuple[str, str, str]) -> str:
+    return "<rss version='2.0'><channel>" + "".join(
+        f"<item><title>{t}</title><link>{link}</link><pubDate>{when}</pubDate></item>" for t, link, when in items
+    ) + "</channel></rss>"
+
+
+def _coen_portal(req):
+    """El portal del INDECI visto desde el Perú: el feed, la página de cada publicación y su PDF. La página enlaza
+    también un documento fijo del pie, que no es el de la publicación."""
+    u = str(req.url)
+    if "/emergencias/feed" in u:
+        bulletin = ("BOLETÍN INFORMATIVO DE AVISO METEOROLÓGICO N° 534-2026-INDECI/COEN", COEN_PAGE,
+                    "Wed, 23 Dec 2026 23:23:13 +0000")
+        reports = [(f"REPORTE PRELIMINAR N.° {n} – 23/12/2026 / COEN-INDECI / 18:10 HORAS LLUVIAS INTENSAS EN EL "
+                    "DISTRITO DE PUYUSCA – AYACUCHO", f"{COEN}/emergencias/reporte-{n}/",
+                    "Thu, 24 Dec 2026 00:21:32 +0000") for n in range(1200, 1200 + pc.MAX_COEN_ITEMS + 4)]
+        return httpx.Response(200, headers={"content-type": "application/rss+xml"}, text=_coen_rss(*reports, bulletin))
+    if u == COEN_PAGE:
+        return httpx.Response(200, headers={"content-type": "text/html"}, text="<html>" + "x" * 600 + (
+            f'<a href="{COEN}/wp-content/uploads/2018/05/nota-de-prensa.pdf">Nota</a>'
+            f'<a href="{COEN}/wp-content/uploads/2026/12/BOLETÍN-METEOROLÓGICO-N°534-2026.pdf">Descargar</a></html>'))
+    if u == COEN_PDF:
+        return httpx.Response(200, content=PDF, headers={"content-type": "application/pdf"})
+    return _peru_only(req)
+
+
+@pytest.mark.usefixtures("no_public_peru")
+def test_the_coen_pdf_reaches_the_daily_run_through_the_peru_copy(tmp_path, monkeypatch):
+    """23-12-2026 (#217, #218): el feed del COEN llegaba desde el Perú, pero no las páginas ni los PDF que enlaza, así
+    que ningún aviso tenía departamentos ni vigencia. De punta a punta: lo que guarda el kit es lo que la corrida
+    pide, con las mismas URL y sin tocar el portal."""
+    from enso import documentos as D
+    from enso import news as N
+
+    _collect(tmp_path, monkeypatch, _coen_portal, {"sources": []})
+    relay = Relay(tmp_path / "out")
+    asked = []
+
+    def fetch(url):
+        asked.append(url)
+        r = relay.get(url)
+        return (200, r.body, r.content_type, "") if r else (None, b"", "", D.NO_COPY)
+
+    monkeypatch.setattr(D, "pdf_text", lambda data: "AVISO N°534: VIENTO" if data == PDF else "")
+    item = {"feed": "indeci-coen-boletines", "link": COEN_PAGE, "title": "Aviso meteorológico N° 534 del SENAMHI",
+            "published": "2026-12-23T23:23:13+00:00"}
+    cache: dict = {}
+    now = datetime(2026, 12, 24, 12, tzinfo=timezone.utc)
+    assert D.follow([item], fetch, cache, N.FEED_BY_ID, now)["read"] == 1
+    assert asked == [COEN_PAGE, COEN_PDF] and cache[COEN_PAGE]["pdf"] == COEN_PDF
+
+
+@pytest.mark.usefixtures("no_public_peru")
+def test_the_kit_brings_the_warnings_first_and_stops_at_its_limit(tmp_path, monkeypatch):
+    idx = _collect(tmp_path, monkeypatch, _coen_portal, {"sources": []})
+    docs = [e["url"] for e in idx["entries"] if e["group"] == "coen-docs"]
+    assert docs[:2] == [COEN_PAGE, COEN_PDF]  # el aviso primero, aunque sea el más viejo
+    assert len([u for u in docs if "/emergencias/" in u]) == pc.MAX_COEN_ITEMS
+
+
+def test_the_coen_portal_is_only_skipped_when_both_feeds_are_measured_as_peru_only():
+    from enso import news as N
+
+    urls = [f.url for f in N.FEEDS if f.adapter == "indeci-coen"]
+    assert len(urls) == 2
+    assert obs._coen_only_from_peru({u: ["peru-server"] for u in urls})
+    assert not obs._coen_only_from_peru({urls[0]: ["peru-server"], urls[1]: ["actions", "n8n"]})
+    assert not obs._coen_only_from_peru({urls[0]: ["peru-server"]}) and not obs._coen_only_from_peru({})
