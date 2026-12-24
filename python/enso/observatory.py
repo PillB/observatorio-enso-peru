@@ -40,6 +40,7 @@ from typing import Any, Callable, Optional
 from .feeds import BEYOND_RECORD, STEP_BEYOND, ZERO_FILL, FormatChanged, Parsed
 from .feeds import cpc, godas, gobpe_enfen, imarpe_repo, peru
 from . import archive
+from . import catalogo
 from . import partes
 from . import drift
 from . import manual
@@ -2065,6 +2066,8 @@ def write_publication(out: Path, acquired: dict[str, Acquired], b: Builder, offi
                     f"{' (aviso inmediato)' if bol['alert'] else ''}.")
     except Exception as exc:  # noqa: BLE001
         log.add("error", "boletin", "build", "boletin-exception", f"{type(exc).__name__}: {exc}"[:300])
+    # Todas las fuentes del sitio, con el estado que midió esta corrida (pestaña «Metodología»).
+    catalogo.publish(tmp, dump, log, health, news_dash, official, imarpe_bsobp, escenario)
     size_events(tmp, log)
     events = [e.as_dict() for e in log.events]  # con lo que registró el boletín
     dump("run-report.json", {"events": events, "worst": log.worst(),

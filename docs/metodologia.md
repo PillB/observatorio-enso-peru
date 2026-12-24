@@ -5,6 +5,14 @@ que difunden las instituciones, con su categoría y su antigüedad. Solo
 calcula dos cosas propias, ambas documentadas aquí: el SOI en escala
 Troup y la señal del equipo GRD.
 
+La pestaña Metodología del sitio lista **todas las fuentes** (índices, avisos,
+noticias, documentos, escenarios, Memoria, cartografía, validación y
+estudios), con su uso, su estado y sus condiciones; se descarga en
+`data/csv/catalogo-fuentes.csv`
+([cómo se arma](catalogo-fuentes.md#la-lista-que-se-muestra-en-el-sitio)). El método
+del Boletín está en [boletin](boletin.md); el de los niveles de los avisos, en
+[niveles-de-aviso](niveles-de-aviso.md); el de Mi zona, en [mi-zona](mi-zona.md).
+
 ## 1. Estado oficial
 
 | Sistema | Fuente | Cuándo se actualiza |

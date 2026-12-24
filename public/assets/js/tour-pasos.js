@@ -79,7 +79,7 @@ export const TOURS = [
       { route: '#/zona?area=150110', target: '#zn-q', title: 'Mi zona', text: 'Elija un departamento, una provincia o un distrito: la página junta lo que pasó antes, los meses más peligrosos y los avisos de hoy.' },
       { route: '#/noticias', target: `${AM} .amap-head`, title: 'Noticias', text: 'Los avisos oficiales vigentes en un mapa y las noticias de cada departamento, agrupadas cuando varios medios cuentan lo mismo.' },
       { route: '#/datos', target: '[data-tour-id="explorer"] .row', title: 'Datos', text: 'Cada serie completa en tabla y gráfico, y en CSV para descargar.' },
-      { route: '#/metodologia', target: '[data-tour-id="sources-health"] .section-head', title: 'Metodología', text: 'El estado de cada fuente en la última corrida diaria, las incidencias y los umbrales que se usan.' },
+      { route: '#/metodologia', target: '[data-tour-id="sources-all"] .section-head', title: 'Metodología', text: 'Todas las fuentes que usa el sitio, su estado en la última corrida diaria, las incidencias y los umbrales.' },
       { route: '#/asistente', target: '#qa-form', title: 'Asistente', text: 'Preguntas sobre los datos publicados; cada respuesta cita su evidencia.' },
     ],
   },
@@ -276,7 +276,8 @@ export const TOURS = [
   {
     id: 'metodologia', tab: 'metodologia', next: 'asistente', title: 'Metodología', desc: 'Fuentes, incidencias y umbrales.',
     steps: [
-      { route: '#/metodologia', target: '[data-tour-id="sources-health"]', title: 'Estado de las fuentes', text: 'Cada fuente dice si se obtuvo directamente, de una copia de archivo o si se mantuvo el último dato válido, con su fecha.' },
+      { route: '#/metodologia', target: '[data-tour-id="sources-all"] .section-head', title: 'Todas las fuentes', text: 'Cada fuente del sitio, para qué se usa, en qué pestañas se ve y sus condiciones de uso. Se puede buscar, filtrar por pestaña y descargar.' },
+      { route: '#/metodologia', target: '[data-tour-id="sources-health"]', title: 'Cómo llegaron los índices', text: 'Cada fuente dice si se obtuvo directamente, de una copia de archivo o si se mantuvo el último dato válido, con su fecha.' },
       { route: '#/metodologia', target: '[data-tour-id="incidents"]', title: 'Incidencias', text: 'Lo que falló o cambió en la última corrida. También se registran como issues en GitHub y se cierran solas.' },
       { route: '#/metodologia', target: '[data-tour-id="thresholds"]', title: 'Umbrales', text: 'Todas las tablas de umbrales que se usan, con su fuente y versión.' },
       { route: '#/metodologia', target: '[data-tour-id="architecture"]', title: 'Cómo funciona', text: 'El recorrido de los datos: de cada fuente a esta página, cada día.' },
