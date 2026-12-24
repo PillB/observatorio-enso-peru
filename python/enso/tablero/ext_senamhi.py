@@ -18,8 +18,8 @@ from typing import Callable, Optional
 from .. import senamhi_idesep as idesep
 from ..zonas import by_unit
 from .ext_base import (LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, codigo_distrito,
-                       departamentos, desde_iso, dia_lima, dicho_de, distritos, elementos, fila_a_fila, horas, hueco, indicador, iso, nivel,
-                       numero, provincias)
+                       departamentos, desde_iso, dia_lima, dicho_de, distritos, elementos, fila_a_fila, horas, hueco,
+                       indicador, iso, nivel, no_futura, numero, provincias)
 
 OWS = "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json"
 LICENCIA = "Información pública (Ley N° 27806)"
@@ -251,16 +251,9 @@ def superada(p: dict) -> Optional[bool]:
 
 
 def _estacion_umbral(p: dict, ahora: datetime) -> dict:
-    hora, pasa = _hora_umbral(p), superada(p)
-    al_dia = pasa is not None and -0.25 <= horas(ahora, hora) <= UMBRALES.max_horas
+    hora, pasa = no_futura(_hora_umbral(p), ahora), superada(p)
+    al_dia = pasa is not None and horas(ahora, hora) <= UMBRALES.max_horas
     return {"p": p, "hora": hora, "pasa": bool(pasa), "al_dia": al_dia, "dep": codigo_dep(campo(p, "departamento"))}
-
-
-def _reloj(filas: list[dict], ahora: datetime, que: str) -> None:
-    """Si más de una de cada diez lecturas viene del futuro, la capa cambió de zona horaria: no se publica."""
-    futuras = sum(1 for f in filas if horas(ahora, f["hora"]) < -0.25)
-    if futuras * 10 > len(filas):
-        raise FuenteCaida(f"{que}: {futuras} de {len(filas)} lecturas tienen hora futura; ¿cambió la zona horaria?")
 
 
 NOMBRE_UMBRAL = "Estaciones que llegaron a su umbral de lluvia (de la hora o acumulado)"
@@ -313,7 +306,6 @@ def umbrales(ctx: Contexto) -> Lectura:
     filas, malas = fila_a_fila(ctx.elementos("umbrales", UMBRALES_URL), lambda p: _estacion_umbral(p, ctx.ahora), "umbrales")
     if not filas:
         raise FuenteCaida("la capa de umbrales llegó sin ninguna estación")
-    _reloj(filas, ctx.ahora, "umbrales")
     por_dep = _agrupa(filas)
     al_dia = [f for f in filas if f["al_dia"]]
     salida = [_umbral_en("PE", filas), *(_umbral_en(c, por_dep[c]) for c in departamentos())]
@@ -352,10 +344,10 @@ def _anota(ctx: Contexto, codigo: str, hora: datetime) -> list[str]:
 
 
 def _rio(ctx: Contexto, p: dict) -> dict:
-    codigo, hora = _codigo(p), desde_iso(campo(p, "fecha_hora"))
+    codigo, hora = _codigo(p), no_futura(desde_iso(campo(p, "fecha_hora")), ctx.ahora)
     limite = max_atraso(codigo, _anota(ctx, codigo, hora))
     return {"codigo": codigo, "p": p, "hora": hora, "nivel": nivel("estacion", campo(p, "nivel")),
-            "dep": codigo_dep(campo(p, "nom_departamento")), "al_dia": -0.25 <= horas(ctx.ahora, hora) <= limite}
+            "dep": codigo_dep(campo(p, "nom_departamento")), "al_dia": horas(ctx.ahora, hora) <= limite}
 
 
 def _estacion_rio(f: dict) -> dict:
@@ -401,7 +393,6 @@ def rios(ctx: Contexto) -> Lectura:
     filas, malas = fila_a_fila(ctx.elementos("estaciones", RIOS_URL), lambda p: _rio(ctx, p), "estaciones de río")
     if not filas:
         raise FuenteCaida("la capa de estaciones de río llegó vacía")
-    _reloj(filas, ctx.ahora, "estaciones de río")
     por_dep = _agrupa(filas)
     al_dia, mudas = sum(f["al_dia"] for f in filas), len(_mudas(filas, ctx.ahora))
     salida = [_rios_en("PE", filas, ctx.ahora), *(_rios_en(c, por_dep[c], ctx.ahora) for c in departamentos()),

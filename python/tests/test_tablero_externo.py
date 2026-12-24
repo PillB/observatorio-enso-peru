@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from enso.tablero import ext_corte, externo
-from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, nivel, pedir_de
+from enso.tablero import ext_corte, ext_mtc, externo
+from enso.tablero.ext_base import PERU, Contexto, FuenteCaida, Lectura, desde_iso, indicador, nivel, pedir_de
 
 AQUI = Path(__file__).resolve().parent
 FIXTURES = AQUI / "fixtures/tablero/externo"
@@ -204,3 +204,16 @@ def contexto(ahora: str, carpeta: Path = FIXTURES, estado: dict | None = None) -
     if estado is None:
         estado = json.loads((FIXTURES / "estado-inicial.json").read_text(encoding="utf-8"))
     return Contexto(_utc(ahora).astimezone(timezone.utc), pedir_de(carpeta), estado)
+
+
+@pytest.mark.parametrize("minutos, estado", [(15, "ok"), (16, "error")])
+def test_ninguna_fuente_manda_una_hora_futura(minutos, estado):
+    """El contrato rechaza el documento entero por una sola hora futura: se acota aquí, fuente por fuente."""
+    ahora = desde_iso("2026-12-24T12:00:00Z")
+    fuente, hasta = ext_mtc.MTC, ahora + timedelta(minutes=minutos)
+
+    def lector(_):
+        return Lectura([indicador("x:PE", "transporte", "X", "u", fuente, dict(PERU), 1, hasta)], hasta)
+    ficha, filas, _ = externo.lee_fuente(fuente, lector, contexto("2026-12-24T12:00:00Z"))
+    assert ficha["estado"] == estado
+    assert {ficha["datosHasta"], *(i["datosHasta"] for i in filas)} == {"2026-12-24T12:00:00Z" if estado == "ok" else None}

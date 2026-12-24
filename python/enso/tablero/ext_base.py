@@ -72,6 +72,17 @@ def horas(a: datetime, b: datetime) -> float:
     return (a - b).total_seconds() / 3600
 
 
+#: Lo que el reloj de una estación puede ir adelantado al de la corrida, que se fija al empezar y dura unos minutos.
+ADELANTO = timedelta(minutes=15)
+
+
+def no_futura(hora: datetime, ahora: datetime) -> datetime:
+    """La hora del dato, sin pasar de la de la corrida. Más de 15 minutos adelante no es un reloj: es una hora mal leída."""
+    if hora - ahora > ADELANTO:
+        raise FuenteCaida(f"trae una hora futura ({iso(hora)}); ¿cambió la zona horaria?")
+    return min(hora, ahora)
+
+
 def numero(v, que: str) -> float:
     """Un número JSON. Un texto («12,22»), un booleano o un hueco no se convierten: la fuente cambió."""
     if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:

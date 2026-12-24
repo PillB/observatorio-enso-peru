@@ -24,7 +24,7 @@ from typing import Callable, Optional
 
 from . import (ext_boletines, ext_cdc, ext_corte, ext_defensoria, ext_manual, ext_midagri, ext_mtc, ext_salud, ext_senamhi,
                ext_sitio, ext_sunass)
-from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, pedir_de, pedir_en_vivo)
+from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, no_futura, pedir_de, pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
 #: Tiempo para todos los pedidos de una corrida: el robot tiene 10 minutos y la meta es terminar en menos de 5.
@@ -69,10 +69,20 @@ def _evento(fuente: Fuente, codigo: str, mensaje: str, severidad: str = "warning
             "fingerprint": huella}
 
 
+def _sin_futuro(lectura: Lectura, ahora: datetime) -> Lectura:
+    """Ninguna hora del dato pasa de la de la corrida: el contrato lo prohíbe y un solo reloj adelantado frenaría el envío
+    entero, con todas las demás fuentes."""
+    for i in lectura.indicadores:
+        if i["datosHasta"]:
+            i["datosHasta"] = iso(no_futura(desde_iso(i["datosHasta"]), ahora))
+    lectura.datos_hasta = lectura.datos_hasta and no_futura(lectura.datos_hasta, ahora)
+    return lectura
+
+
 def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, list[dict], list[dict]]:
     """(ficha, indicadores, eventos) de una fuente. Una fuente que falla no toca a las demás."""
     try:
-        lectura = lector(ctx)
+        lectura = _sin_futuro(lector(ctx), ctx.ahora)
     except FuenteCaida as exc:
         motivo, tecnico, codigo = str(exc), exc.tecnico, "tablero-fuente-caida"
     except Exception as exc:  # noqa: BLE001 — un error del lector también es un hueco: nunca un valor a medias

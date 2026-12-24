@@ -168,7 +168,7 @@ def test_la_lluvia_en_el_borde_del_umbral(pp, acum, espera):
 
 def _una_estacion(**cambios) -> dict:
     base = next(f for f in filas_de("umbrales") if f["properties"]["nombre"] == "SALITRAL EHA")
-    return {**base, "properties": {**base["properties"], **cambios}}
+    return {**base, "id": cambios.get("nombre", base["id"]), "properties": {**base["properties"], **cambios}}
 
 
 def test_dos_horas_de_atraso_es_el_limite(tmp_path):
@@ -184,7 +184,20 @@ def test_dos_horas_de_atraso_es_el_limite(tmp_path):
 
 def test_si_la_capa_pasa_a_hora_utc_no_se_publica(tmp_path):
     with pytest.raises(FuenteCaida, match="hora futura"):
-        s.umbrales(con_filas(tmp_path, "umbrales", [_una_estacion(hora="15:00:00")]))
+        s.umbrales(con_filas(tmp_path, "umbrales", [_una_estacion(hora="15:00:00", nombre=n) for n in "ABC"]))
+
+
+@pytest.mark.parametrize("ahora, hasta, al_dia", [
+    ("2026-12-24T12:57:09Z", "2026-12-24T12:57:09Z", 1), ("2026-12-24T12:45:00Z", "2026-12-24T12:45:00Z", 1), ("2026-12-24T12:44:59Z", None, 0)])
+def test_una_estacion_con_el_reloj_adelantado_no_frena_el_envio(tmp_path, ahora, hasta, al_dia):
+    """El 24 de diciembre Arequipa mandó lo de las 15:00 a las 14:57: el contrato rechazaba el documento entero."""
+    normal = _una_estacion(hora="06:00:00", nombre="OTRA")
+    ctx = con_filas(tmp_path, "umbrales", [_una_estacion(hora="08:00:00"), normal], ahora)
+    lectura = s.umbrales(ctx)
+    en = {i["id"]: i for i in lectura.indicadores}
+    assert (en["umbral-lluvia:PE"]["denominador"], lectura.censo) == (1 + al_dia, (2, 1 + al_dia))
+    assert en["umbral-lluvia:PE"]["datosHasta"] == (hasta or "2026-12-24T11:00:00Z")
+    assert bool(lectura.avisos) is not bool(al_dia), "la que se descarta se dice"
 
 
 # --- 1.1.4: ríos -------------------------------------------------------------------------------------------------------------
