@@ -481,21 +481,24 @@ Why each rule exists is in section 1 (Atil, Cemri and Greshake).
   least APPROVE WITH CHANGES. Findings are not put to a vote: one run's proven finding is a real defect even if two runs
   missed it.
 - **When the PR moves on.** Section 5 is matched against the PR's own files (`git diff origin/main...HEAD`) after every
-  push. A role called for the first time reviews the change. One that has already reviewed runs again only if the new
-  commits touch a row that calls it; it reads `git diff <reviewed-sha>..HEAD` and the callers of what changed. If those
-  commits only make the changes that the reviews asked for, one session by QRE checks each against its finding, together
-  with any role whose veto they lift. A merge that only brings `main` in, with nothing in `git show --remerge-diff`,
-  reopens nothing, and neither does a commit that only records a review. What that session finds with low severity needs
-  no other session: DEV makes the fix it names, with a test, or lists it as a follow-up. Something in scope of medium
-  severity or worse means that patching is not working: go back to round 1 of `AGENT.md`.
+  push. A role called for the first time reviews the change. A role that has already reviewed runs again for two
+  reasons only:
+  - *New work* that touches a row that calls it. It reads `git diff <reviewed-sha>..HEAD` and the callers of what
+    changed.
+  - *A fix to one of its in-scope findings.* A short session reads the finding, the patch and its callers, and answers
+    two questions: is it fixed, and does the patch break anything inside my scope? Whatever else it notices is a
+    follow-up. A failed check is a failed round of `AGENT.md` section 2: after the third, go back to round 1.
+
+  A fix to an out-of-scope finding goes in another PR, or counts as new work. A merge that only brings `main` in, with
+  nothing in `git show --remerge-diff`, reopens nothing, and neither does a commit that only records a review.
 - **Disagreement is a bug in the prompt.** Log the verdicts of repeated runs. If one role's runs disagree in more than
   one review in five over a month, find the ambiguous criterion and fix it instead of adding runs.
 - **Closing the gate.** The block of the role that decides is its own review, written without seeing the others. When
   all the blocks are in and nothing is left to fix, that block closes the gate. If another role asks for something that
   DEV does not want to do, the decider rules in a second, short session: the same card and prompt, plus the other
   blocks. It answers each open finding with a fix, a trade-off or "does not apply", never lifts another role's veto, and
-  ends with its own block. No valid block, no closed gate. DEV copies one line per gate into the PR: who decided, what,
-  and the commit.
+  ends with its own block. No valid block, no closed gate; only the owner closes G7 and G8 with a message instead
+  (assumption 3). DEV copies one line per gate into the PR: who decided, what, and the commit.
 - **Calibrate with planted defects.** When a prompt, a role block or the model version changes, and at least every
   quarter, run each D or V role on a small fixed set: artifacts with planted defects inside its scope, and clean ones.
   Record how many defects it found and how many clean ones it vetoed. A change that makes either worse is rejected at
@@ -712,7 +715,7 @@ Alternatives: one block per gate inside the session; or one session per gate, as
 1. One verdict for several gates may hide which one is still open. Fixed: the card gives a level per gate, findings name theirs, and the parser says when one does not (`review-verdict.test.mjs`).
 2. A veto written with other punctuation may be lost. Fixed: a veto that names no gate counts at every gate of the card and goes to the verifier (same test).
 3. DEV writes the line that closes its own gate. Fixed: the ruling comes from a session that ends with its own block; DEV only copies it.
-4. Reviews may never end, because every fix is a new commit. Fixed: section 7 leaves the check of the fixes to one QRE session; what it finds needs no other session if low, and sends the change back to round 1 if not.
+4. Reviews may never end, because every fix is a new commit. Fixed: the role that asked for a fix checks it, and reads only its finding and the patch, so each pass is smaller than the one before; the third failed check goes back to round 1 (`AGENT.md`, section 2).
 5. A pair holds the higher level of its two roles, so a clause could veto where its own role only approves. Gap: the parser cannot tell; the verifier has to, from the role that the scope line names.
 
 ### D9 — The tests of the process documents do not run when the site is published
@@ -722,5 +725,5 @@ Alternatives: run them there without blocking; or run `ci.yml` on `main` as well
 1. A broken document may reach `main` without a pull request, or through two that pass apart. Trade-off T13: it shows in the next pull request.
 2. The marker on a test of the data would take that test out of the publication. Fixed: `test_only_the_process_documents_are_left_out_of_the_publication` keeps the list by hand.
 3. Another job may still stop on a document. Fixed: `.github/scripts/registry-gate.sh` uses the same filter, and the same test reads it.
-4. A warning that does not block would show the fault the same day. Trade-off T13: nobody is told of a step that fails without stopping, and an issue would compete with the ones about data.
+4. Both alternatives would show the fault the same day. Trade-off T13: nobody is told of a step that fails without stopping, and `ci.yml` on `main` would take runners from the publishing run at every merge, when jobs already waited half an hour for one on 24 December 2026, to find a fault that stops nobody.
 5. The policy may then be wrong on the day of an incident. Does not apply: these tests check the form of the documents (paths, matrix, labels), not whether a rule is right.

@@ -54,7 +54,7 @@ function problems(f, findings) {
 }
 
 /** Líneas que son una marca del bloque aunque traigan espacios o negritas: «**REVIEW-RESULT v1**» también es una. */
-const marks = (text) => text.split('\n').filter((l) => /^(END)?REVIEWRESULT(v1)?$/i.test(l.replace(/[^a-z0-9]/gi, ''))).length;
+const marks = (text) => text.split('\n').filter((l) => /^(ENDREVIEWRESULT|REVIEWRESULTv1)$/i.test(l.replace(/[^a-z0-9]/gi, ''))).length;
 
 /** El resultado de una corrida: {ok: true, …campos, findings: [líneas]} o {ok: false, reason}. */
 export function parseVerdict(text) {

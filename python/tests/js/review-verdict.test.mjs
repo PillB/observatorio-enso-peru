@@ -25,7 +25,7 @@ const outcome = (texts, card = CARD_OK) => combineRuns(texts, card).outcome;
 test('well-formed results parse, including CRLF line endings', () => {
   assert.equal(parseVerdict(block('APPROVE')).verdict, 'APPROVE');
   assert.equal(parseVerdict(VETO).findings.length, 1);
-  assert.equal(parseVerdict(`The parser wants one REVIEW-RESULT v1 block at the end.\n${VETO}`).ok, true);
+  assert.equal(parseVerdict(`## Review result\nThe parser wants one REVIEW-RESULT v1 block at the end.\n${VETO}`).ok, true);
   assert.equal(parseVerdict(VETO.replace(/\n/g, '\r\n') + '\r\n').ok, true);
 });
 
