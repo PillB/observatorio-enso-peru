@@ -6,6 +6,7 @@ no de lo que calcula ``tools.tablero_fen``.
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 
@@ -176,6 +177,25 @@ def test_un_dato_viejo_no_sale_vigente():
 def test_los_conteos_de_salud_de_1_a_4_no_estan(nombre):
     conteos = {v for f in T.tabla(nombre) for k, v in f.items() if k.startswith(("casos", "confirmados", "probables"))}
     assert len(conteos) > 5 and not {"1", "2", "3", "4"} & conteos
+
+
+def test_el_dengue_por_distrito_trae_todos_los_distritos_y_suma_el_total():
+    filas = T.tabla("dengue_distrito")
+    with (T.BASE.parents[1] / "historico" / "ref" / "distritos.csv").open(encoding="utf-8") as fh:
+        distritos = {f["ubigeo"] for f in csv.DictReader(fh) if f["ubigeo"][:2] in ("14", "24")}
+    assert len(distritos) == 38 + 13
+    assert sorted(f["ubigeo"] for f in filas) == sorted(distritos)
+    # GERESA Lambayeque, 22-12-2026: 33062 casos en la región. Cañaris e Incahuasi informan 0, no «sin dato».
+    assert sum(int(f["casos"]) for f in filas if f["ubigeo"][:2] == "14") == 33062
+    ceros = {f["ubigeo"] for f in filas if (f["casos"], f["confirmados"], f["probables"]) == ("0", "0", "0")}
+    assert ceros == {"140202", "140203"}
+
+
+def test_una_recuperacion_parcial_no_sale_como_resuelta():
+    # Televisión Tarapoto, 11-12-2026: «aún existen dificultades en algunos sectores altos de La Banda de Shilcayo».
+    agua = T.tabla("situacion_agua")
+    assert [f["estado"] for f in agua if f["ubigeo"] == "2209"] == ["reducido"]
+    assert not [f["lugar"] for f in agua if f["estado"] == "resuelto" and "parcial" in f["detalle"].lower()]
 
 
 def test_un_conteo_suprimido_no_se_puede_restar_ni_leer_como_cero():

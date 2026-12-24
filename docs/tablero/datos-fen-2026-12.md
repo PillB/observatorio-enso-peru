@@ -40,7 +40,7 @@ contrato va un indicador por ámbito: `dengue-departamento`, por ejemplo, se sep
 | `dengue_nacional` | Dengue en el país, acumulado de 2026 | 1 | [CDC-MINSA, citado por La República](https://larepublica.pe/sociedad/2026/12/24/peru-registra-mas-de-196000-casos-de-dengue-y-393-fallecidos-en-medio-de-la-emergencia-sanitaria-2050968) | 2026-12-23 |
 | `dengue_departamento` | Dengue por departamento, acumulado a la semana epidemiológica 49 | 25 | [CDC-MINSA, sala situacional](https://www.dge.gob.pe/sala-situacional-dengue) | 2026-12-12 |
 | `dengue_provincia_piura` | Dengue por provincia en Piura, semana epidemiológica 49 | 8 | [DIRESA Piura](https://www.gob.pe/institucion/regionpiura-diresa/informes-publicaciones/8957424-sala-situacional-s-e-n-049-2026-epidemiologia) | 2026-12-16 |
-| `dengue_distrito` | Dengue por distrito en Lambayeque y Tumbes | 49 | GERESA Lambayeque y DIRESA Tumbes | 2026-12-19 |
+| `dengue_distrito` | Dengue por distrito en Lambayeque y Tumbes | 51 | GERESA Lambayeque y DIRESA Tumbes | 2026-12-19 |
 | `regiones` | Conflictos, pobreza, inseguridad alimentaria y emergencias por departamento | 26 | [Defensoría (reporte 272), INEI 2025 y PCM](https://www.defensoria.gob.pe/wp-content/uploads/2026/11/RCS_272_octubre_2026.html) | 2026-10-31 |
 | `conflictos_agua` | Conflictos y protestas relacionados con el agua o El Niño | 35 | [Defensoría (reporte 272) y prensa de diciembre](https://www.defensoria.gob.pe/wp-content/uploads/2026/11/RCS_272_octubre_2026.html) | 2026-10-31 |
 | `antecedentes_saqueos` | Antecedentes de saqueos y violencia por agua y comida, 1975 a 2026 | 81 | varias, en cada fila | 2026-12-20 |
