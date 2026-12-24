@@ -7,7 +7,7 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 
 Encargo del propietario: roles de revisión, puertas y pruebas que los sostengan. El resultado está en
 [REVIEW_ROLES.md](process/REVIEW_ROLES.md), sus fuentes en [RESEARCH.md](RESEARCH.md) y lo que se pierde en
-[TRADEOFFS.md](TRADEOFFS.md) (T1 a T14).
+[TRADEOFFS.md](TRADEOFFS.md) (T1 a T15).
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -107,6 +107,9 @@ dice «not shown» en modelo y ajustes. El analizador leyó todas las respuestas
 | 6 | `4f3ee86b0183` | ARC en G1 (D) | 1.5 | APPROVE WITH CHANGES, 5 hallazgos |
 | 6 | `4f3ee86b0183` | QRE en G1+G3b+G6 (A+V+D) | 1.5 | APPROVE, 4 fuera de alcance |
 | 6 | `4f3ee86b0183` | SEC en G1+G3b (V+D) | 1.5 | APPROVE, 4 fuera de alcance |
+| 7 | `ef0595941008` | ARC en G1 (D) | 1.5 | APPROVE WITH CHANGES, 4 hallazgos |
+| 7 | `ef0595941008` | QRE en G1+G3b+G6 (A+V+D) | 1.5 | VETO, 4 hallazgos |
+| 7 | `ef0595941008` | SEC en G1+G3b (V+D) | 1.5 | APPROVE, 3 fuera de alcance |
 
 El veto era cierto y se arregló, sin pasar por quien lo verifica: un rol que decide podía solo opinar y contar como
 revisión, y una opción mal escrita en el comando perdía un veto en silencio. Las respuestas de QRE de las pasadas 1 y 3
@@ -125,6 +128,10 @@ compara el texto con su número.
 
 En la sexta, QRE y SEC hallaron por separado que la orden para leer lo nuevo escondía ramas unidas y conflictos resueltos
 a mano. La nueva se prueba en un repositorio armado para eso. ARC pidió comparar T14 con sus alternativas, y eso es D10.
+
+El veto de la séptima también era cierto. Esa prueba solo pasaba en un equipo con la identidad de git configurada, y los
+de GitHub no la tienen: habría puesto en rojo a todos los PR. ARC la halló por su lado. Ahora corre sin la configuración
+de git del equipo, y falla si un paso previo falla.
 
 **Queda pendiente:**
 

@@ -27,6 +27,8 @@ test('well-formed results parse, including CRLF line endings', () => {
   assert.equal(parseVerdict(VETO).findings.length, 1);
   assert.equal(parseVerdict(`## Review result\nThe parser wants one REVIEW-RESULT v1 block at the end.\n${VETO}`).ok, true);
   assert.equal(parseVerdict(VETO.replace(/\n/g, '\r\n') + '\r\n').ok, true);
+  // Así escribió un revisor de este analizador; una prosa que empieza por la marca no es otro bloque.
+  assert.equal(parseVerdict('- `REVIEW-RESULT` without a version no longer counts as a mark.\n' + VETO).ok, true);
 });
 
 // Listas literales, no REQUIRED ni CARD: una prueba que lee la constante que revisa no ve que cambie.
@@ -39,11 +41,15 @@ const MALFORMED = [
   [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', '**REVIEW-RESULT v1**'), /looks like a result block/],
   [block('APPROVE') + '\n' + VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 '), /looks like a result block/],
   [VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 ') + '\n' + block('APPROVE'), /looks like a result block/],
-  // Una sola marca de más, con mayúsculas mezcladas.
+  // Una sola marca de más: con versión, sin ella o con mayúsculas mezcladas.
+  ['REVIEW-RESULT\n' + block('APPROVE'), /looks like a result block/],
+  ['**END-REVIEW-RESULT v1**\n' + block('APPROVE'), /looks like a result block/],
+  ['End-Review-Result v1\n' + block('APPROVE'), /looks like a result block/],
   ['Review-Result v1\n' + block('APPROVE'), /looks like a result block/],
   ['**End-Review-Result**\n' + block('APPROVE'), /looks like a result block/],
   // Marcas que no se reconocen: las delata el veredicto, que dice otra cosa que el del bloque.
-  [VETO.replace('REVIEW-RESULT v1', 'REVIEW-RESULT v1 (SEC)').replace('END-REVIEW-RESULT', 'END (SEC)') + '\n' + block('APPROVE'), /different verdict/],
+  ['Result (SEC)\nverdict: VETO\nEnd\n' + block('APPROVE'), /different verdict/],
+  ['Final verdict: VETO\n' + block('APPROVE'), /different verdict/],
   ['**Verdict:** veto\n' + block('APPROVE WITH CHANGES'), /different verdict/],
   ['verdict: APPROVE WITH CHANGES\n' + block('APPROVE'), /different verdict/],
   ['verdict: APPROVE\n' + block('APPROVE WITH CHANGES'), /different verdict/],

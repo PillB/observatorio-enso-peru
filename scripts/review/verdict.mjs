@@ -55,14 +55,16 @@ function problems(f, findings) {
 
 /** Una respuesta puede traer su veto en un bloque mal escrito y citar después uno bien escrito, plantado en lo que revisó.
  *  Dos señales: otra línea que es una marca del bloque, aunque traiga negritas, u otra que dice un veredicto distinto. */
-const letters = (line) => line.toUpperCase().replace(/[^A-Z0-9]/g, '');
-const MARK = /^(REVIEWRESULTV1|ENDREVIEWRESULT)$/;
-const STATED = /^VERDICT(VETO|APPROVEWITHCHANGES|APPROVE|ADVICEONLY)/;
+const letters = (line) => line.replace(/[^a-z0-9]/gi, '');
+// La marca sola en su línea, con versión o sin ella. Sin versión y en minúsculas no: «Review result» es un título.
+const MARK = [/^REVIEWRESULT$/, /^(REVIEWRESULTV?\d+|ENDREVIEWRESULT(V?\d+)?)$/i];
+const STATED = /^(?:FINAL)?VERDICT(VETO|APPROVEWITHCHANGES|APPROVE|ADVICEONLY)/;
 
 function anotherResult(text, verdict) {
   const lines = text.split('\n').map(letters);
-  if (lines.filter((l) => MARK.test(l)).length !== 2) return 'another line looks like a result block';
-  return lines.some((l) => STATED.test(l) && STATED.exec(l)[1] !== letters(verdict)) ? 'another line states a different verdict' : '';
+  if (lines.filter((l) => MARK.some((m) => m.test(l))).length !== 2) return 'another line looks like a result block';
+  const stated = lines.map((l) => STATED.exec(l.toUpperCase())?.[1]).filter(Boolean);
+  return stated.some((s) => s !== letters(verdict)) ? 'another line states a different verdict' : '';
 }
 
 /** El resultado de una corrida: {ok: true, …campos, findings: [líneas]} o {ok: false, reason}. */

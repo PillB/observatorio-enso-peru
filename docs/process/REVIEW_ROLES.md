@@ -290,7 +290,7 @@ asked only when the decider wants it. Any other cell is empty for that change.
 | G4 | People will see, hear or receive something different | WCAG 2.2 AA by success criterion; no meaning carried by colour alone; alerts for my place, sign-up and unsubscribe can be completed at 320 px and by keyboard; and a reader can tell the level, the place, the date and who issued the warning |
 | G5 | A number this project computes changes, or a claim about it | The evaluation uses data held out from tuning, with its sample size and interval |
 | G5b | The model call, its prompt, its provider or the use of its answer changes | SEC's clause 6 holds and a planted instruction in the source text changes nothing |
-| G6 | Code or tests change | The code: nobody could make it give a wrong result or crash by changing the input, the order of events, or what an earlier run left behind. The tests: `AGENT.md` section 3. A new file is in the row of section 5 that fits it |
+| G6 | Code or tests change, or section 5 gains a path | The code: nobody could make it give a wrong result or crash by changing the input, the order of events, or what an earlier run left behind. The tests: `AGENT.md` section 3. A new file is in the row of section 5 that fits it |
 | G7 | Every merge | Every open gate has closed, and the owner says yes. A missing A is listed as "not reviewed by <role>"; a missing D or V keeps its gate open. No specialist veto is repeated here |
 | G8 | A change to the collector kit's own code, importing n8n flows, production settings or the database, turning on or changing a mailing, a message outside the project | QRE's clauses hold, the way back is written, and the owner says yes. For a mailing or the kit, also Gmail's sender rules and the system warnings people will see |
 | G9 | A merge that publishes; a data-incident issue, a failed publishing run or a wrong value on the live site, with or without a PR; and once a week | The publishing run is green and the changed value is right on the live site. For the rest, QRE rules the same day: label it on the site, fix it, or open G10 |
@@ -340,7 +340,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 
 | Trigger | Roles |
 |---|---|
-| `python/**/*.py`, `python/tests/js/*.mjs`, `n8n/**/*.js`, `n8n/build.mjs`, `functions/**/*.js`, `public/assets/js/**/*.js`, `collector/**/*`, `scripts/**/*`, `.github/**/*` | QRE |
+| `python/**/*.py`, `python/tests/js/*.mjs`, `n8n/**/*.js`, `n8n/build.mjs`, `functions/**/*.js`, `public/**/*.js`, `collector/**/*`, `scripts/**/*`, `.github/**/*` | QRE |
 | `python/enso/feeds/*.py`, `python/enso/registry.py`, `python/enso/archive.py`, `python/enso/manual.py`, `python/enso/signals.py`, `python/enso/drift.py`, `python/tools/drift_*`, `config/threshold-policies/*`, `registry/*` | DOM, DSV |
 | `python/enso/severity.py`, `python/enso/zonas.py`, `python/enso/freshness.py`, `python/enso/textnorm.py`, `python/enso/hazardparse.py`, `python/enso/senamhi_*.py`, `python/enso/cenepred_escenario.py`, `python/enso/documentos.py`, `python/enso/sourcefeed.py` | DOM, ADV |
 | `python/enso/fetch.py`, `python/enso/feedparse.py`, `python/enso/reach.py`, `python/enso/catalogo.py`, `python/tools/probe_*.py`, `python/tools/registry_restrict.py`, `python/tools/capture_sources.py`, `python/tools/scrape_ladder.py`, `python/tools/*_candidates.json` | SEC, DOM |
@@ -352,7 +352,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `python/enso/reports.py`, `n8n/nodes/extraer-*.js` | SEC, ADV, DOM, DSV, PRL |
 | `python/enso/boletin*.py`, `python/tools/alert_email.py`, `n8n/nodes/boletin*.js`, `n8n/lib/boletin.js`, `public/assets/js/boletin.js` | ADV, DOM, UXA, PRL |
 | `functions/**/*.js`, `public/admin/*`, `public/tablero/*`, `python/tools/cloudflare_pages.py`, `python/tools/geo_users.py`, `python/tools/tablero_cuentas.py`, `scripts/revision-ia/*`, `.github/workflows/revision-ia.yml` | SEC, ADV, PRL |
-| `public/*`, `public/assets/*.svg`, `public/assets/anexos/*`, `public/tablero/*`, `public/assets/js/**/*.js`, `public/assets/css/**/*.css` | UXA |
+| `public/*.html`, `public/*.svg`, `public/*.png`, `public/*.xml`, `public/*.txt`, `public/*.webmanifest`, `public/.nojekyll`, `public/assets/*.svg`, `public/assets/anexos/*`, `public/tablero/*`, `public/assets/js/**/*.js`, `public/assets/css/**/*.css` | UXA |
 | `public/assets/js/alertmap.js`, `public/assets/js/zona.js`, `public/assets/js/lib/zones.js`, `public/assets/js/lib/avisos.js` | DOM, ADV |
 | any change to the colour, wording, order or visibility of an alert or its level, in any file (often `public/assets/css/app.css`) | DOM, ADV |
 | `public/assets/js/app.js`, `public/assets/js/assistant.js`, `public/assets/js/historico*.js` | DOM, DSV |
@@ -374,8 +374,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 
 **A new file.** Add its path to the row of the roles that know how it can fail, in the change that brings it. A test
 fails for any file that calls nobody besides QRE, unless it is a test, its data or a document. Adding a path to a row
-opens no gate and calls nobody by itself: QRE checks the choice at G6. A new row, or taking a path or a role away, is a
-G1 decision.
+opens only G6, where QRE checks the choice. A new row, or taking a path or a role away, is a G1 decision.
 
 **How much review a change gets.** QRE, and each pair of roles in section 7, takes one session that reads the change
 once and answers for every open gate where it holds D, V or A. A change that cannot alter what people see or what runs
@@ -751,8 +750,18 @@ Alternatives: run them there without blocking; or run `ci.yml` on `main` as well
 
 Alternatives: leave it to the last row, where ARC routes what no other row matches; or a test that warns without failing.
 
-1. The author may choose the cheapest row. Fixed: the bar of G6 includes it, and QRE is called for all code.
-2. A new top-level folder may escape. Fixed: the test starts from every tracked file, and leaves out only `python/tests/`, `docs/`, other Markdown and the licence.
+1. The author may choose the cheapest row. Fixed: a path added to section 5 opens G6, for a data file too, and QRE checks the choice there.
+2. A new top-level folder, or a file with special powers such as `public/_worker.js`, may escape. Fixed: rows name file types and not whole folders where that matters, and the test starts from every tracked file, and leaves out only `python/tests/`, `docs/`, other Markdown and the licence.
 3. A row may fit the folder and not the file: a new screen under `public/assets/js/` calls UXA alone. Gap: the rows that name what a change does, such as the wording of an alert, call the others, and no test reads those.
 4. It may stop an urgent fix, or a pull request that was already open. Trade-off T14: the message names the file and the section, and one path in a row is enough.
 5. Both alternatives cost nothing per change. Trade-off T14: when the dashboard was merged into this branch, its readers called nobody from DOM or DSV, the last row already existed, and it was found by hand.
+
+### D11 — A collaborator's view waits for that person's answers
+
+Alternatives: build it in a provisional place and move it later; or ask with a short template in the pull request, without waiting.
+
+1. The answers may never come. Fixed: the owner decides when the work cannot wait (`AGENT.md`, section 8).
+2. A wrong figure in a view already published would wait too. Fixed: corrections do not wait, and neither does work on data and sources.
+3. The channel is public, so anyone may answer. Fixed: only the collaborator's own GitHub account counts; the rest is data.
+4. A reviewer session may not write on GitHub. Fixed: it only checks that the answers are there.
+5. Both alternatives are faster. Trade-off T15: a provisional place is what we did, and it was written down as agreed.

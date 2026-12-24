@@ -8,6 +8,7 @@ También se revisan los equipos rojos de decisiones (``docs/process/``) y que ca
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import subprocess
 from functools import cache
@@ -292,8 +293,15 @@ def test_doc_critical_files_call_the_roles_that_can_stop_them(path, needed):
 NOT_ROUTED = re.compile(r"^(python/tests|docs)/|\.md$|^LICENSE$")
 
 
-def _git(*args, cwd=REPO):
-    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+# Ni la identidad ni las opciones de git de quien corre la prueba: los equipos de GitHub no tienen ninguna.
+GIT_ENV = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", **{f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER")
+                                                                         for what, value in (("NAME", "x"), ("EMAIL", "x@example.org"))}}
+
+
+def _git(*args, cwd=REPO, ok=(0,)):
+    done = subprocess.run(["git", *args], cwd=cwd, env={**os.environ, **(GIT_ENV if cwd != REPO else {})}, capture_output=True, text=True)
+    assert done.returncode in ok, (args, done.returncode, done.stderr)
+    return done.stdout
 
 
 def test_doc_every_file_calls_someone_besides_quality():
@@ -310,10 +318,10 @@ def test_doc_command_for_a_later_review_hides_nothing_of_the_pull_request(tmp_pa
 
     def commit(name, text, *merge):
         if merge:
-            subprocess.run(["git", "merge", "-q", "--no-commit", *merge], cwd=tmp_path, capture_output=True)
+            _git("merge", "-q", "--no-commit", *merge, cwd=tmp_path, ok=(0, 1))  # 1: hay un conflicto, que se resuelve abajo
         (tmp_path / name).write_text(text + "\n", encoding="utf-8")
         _git("add", "-A", cwd=tmp_path)
-        _git("-c", "user.name=x", "-c", "user.email=x@example.org", "commit", "-qm", text, cwd=tmp_path)
+        _git("commit", "-qm", text, cwd=tmp_path)
 
     _git("init", "-q", "-b", "main", cwd=tmp_path)
     commit("a", "base")
@@ -340,7 +348,7 @@ def test_only_the_process_documents_are_left_out_of_the_publication():
     marked = {p.name for p in (REPO / "python/tests").glob("**/*.py") if re.search(r'^[^#"\n]*mark\.proceso', p.read_text(encoding="utf-8"), re.M)}
     assert marked == {"test_agent_md.py", "test_review_roles.py", "test_review_verdict.py"}
     names = ["workflows/ci.yml", "workflows/observatory.yml", "scripts/registry-gate.sh"]
-    ci, publish, registry = [re.findall(r'pytest -q (?:-p no:cacheprovider )?-m "([^"]+)"', (REPO / ".github" / n).read_text(encoding="utf-8"))
+    ci, publish, registry = [re.findall(r'pytest -q [^"\n]*-m "([^"]+)"', (REPO / ".github" / n).read_text(encoding="utf-8"))
                              for n in names]
     assert "not browser" in ci, ci
     assert publish == registry == ["not browser and not proceso"]
