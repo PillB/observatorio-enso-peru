@@ -1,0 +1,905 @@
+numero,ubigeo,departamento,provincia,distrito
+1,020303,Áncash,Antonio Raymondi,Chaccho
+2,020304,Áncash,Antonio Raymondi,Chingas
+3,020301,Áncash,Antonio Raymondi,Llamellin
+4,020305,Áncash,Antonio Raymondi,Mirgas
+5,020306,Áncash,Antonio Raymondi,San Juan de Rontoy
+6,020402,Áncash,Asunción,Acochaca
+7,020508,Áncash,Bolognesi,Huallanca
+8,020701,Áncash,Carlos Fermín Fitzcarral,San Luis
+9,020702,Áncash,Carlos Fermín Fitzcarral,San Nicolas
+10,020703,Áncash,Carlos Fermín Fitzcarral,Yauya
+11,021002,Áncash,Huari,Anra
+12,021003,Áncash,Huari,Cajay
+13,021004,Áncash,Huari,Chavin de Huantar
+14,021005,Áncash,Huari,Huacachi
+15,021006,Áncash,Huari,Huacchis
+16,021007,Áncash,Huari,Huachis
+17,021008,Áncash,Huari,Huantar
+18,021001,Áncash,Huari,Huari
+19,021010,Áncash,Huari,Paucas
+20,021011,Áncash,Huari,Ponto
+21,021014,Áncash,Huari,San Marcos
+22,021015,Áncash,Huari,San Pedro de Chana
+23,021302,Áncash,Mariscal Luzuriaga,Casca
+24,021305,Áncash,Mariscal Luzuriaga,Llama
+25,021306,Áncash,Mariscal Luzuriaga,Llumpa
+26,021307,Áncash,Mariscal Luzuriaga,Lucma
+27,021308,Áncash,Mariscal Luzuriaga,Musga
+28,021503,Áncash,Pallasca,Conchucos
+29,021509,Áncash,Pallasca,Pampas
+30,021602,Áncash,Pomabamba,Huayllan
+31,021601,Áncash,Pomabamba,Pomabamba
+32,021903,Áncash,Sihuas,Alfonso Ugarte
+33,021904,Áncash,Sihuas,Cashapampa
+34,021906,Áncash,Sihuas,Huayllabamba
+35,021908,Áncash,Sihuas,Ragash
+36,021909,Áncash,Sihuas,San Juan
+37,021901,Áncash,Sihuas,Sihuas
+38,022008,Áncash,Yungay,Yanama
+39,030101,Apurímac,Abancay,Abancay
+40,030102,Apurímac,Abancay,Chacoche
+41,030103,Apurímac,Abancay,Circa
+42,030104,Apurímac,Abancay,Curahuasi
+43,030105,Apurímac,Abancay,Huanipaca
+44,030106,Apurímac,Abancay,Lambrama
+45,030107,Apurímac,Abancay,Pichirhua
+46,030108,Apurímac,Abancay,San Pedro de Cachora
+47,030109,Apurímac,Abancay,Tamburco
+48,030201,Apurímac,Andahuaylas,Andahuaylas
+49,030202,Apurímac,Andahuaylas,Andarapa
+50,030203,Apurímac,Andahuaylas,Chiara
+51,030204,Apurímac,Andahuaylas,Huancarama
+52,030205,Apurímac,Andahuaylas,Huancaray
+53,030206,Apurímac,Andahuaylas,Huayana
+54,030220,Apurímac,Andahuaylas,José María Arguedas
+55,030219,Apurímac,Andahuaylas,Kaquiabamba
+56,030207,Apurímac,Andahuaylas,Kishuara
+57,030208,Apurímac,Andahuaylas,Pacobamba
+58,030209,Apurímac,Andahuaylas,Pacucha
+59,030210,Apurímac,Andahuaylas,Pampachiri
+60,030211,Apurímac,Andahuaylas,Pomacocha
+61,030212,Apurímac,Andahuaylas,San Antonio de Cachi
+62,030213,Apurímac,Andahuaylas,San Jerónimo
+63,030214,Apurímac,Andahuaylas,San Miguel de Chaccrampa
+64,030215,Apurímac,Andahuaylas,Santa Maria de Chicmo
+65,030216,Apurímac,Andahuaylas,Talavera
+66,030217,Apurímac,Andahuaylas,Tumay Huaraca
+67,030218,Apurímac,Andahuaylas,Turpo
+68,030301,Apurímac,Antabamba,Antabamba
+69,030302,Apurímac,Antabamba,El Oro
+70,030303,Apurímac,Antabamba,Huaquirca
+71,030304,Apurímac,Antabamba,Juan Espinoza Medrano
+72,030305,Apurímac,Antabamba,Oropesa
+73,030306,Apurímac,Antabamba,Pachaconas
+74,030307,Apurímac,Antabamba,Sabaino
+75,030402,Apurímac,Aymaraes,Capaya
+76,030403,Apurímac,Aymaraes,Caraybamba
+77,030401,Apurímac,Aymaraes,Chalhuanca
+78,030404,Apurímac,Aymaraes,Chapimarca
+79,030405,Apurímac,Aymaraes,Colcabamba
+80,030406,Apurímac,Aymaraes,Cotaruse
+81,030407,Apurímac,Aymaraes,Huayllo
+82,030408,Apurímac,Aymaraes,Justo Apu Sahuaraura
+83,030409,Apurímac,Aymaraes,Lucre
+84,030410,Apurímac,Aymaraes,Pocohuanca
+85,030411,Apurímac,Aymaraes,San Juan de Chacña
+86,030412,Apurímac,Aymaraes,Sañayca
+87,030413,Apurímac,Aymaraes,Soraya
+88,030414,Apurímac,Aymaraes,Tapairihua
+89,030415,Apurímac,Aymaraes,Tintay
+90,030416,Apurímac,Aymaraes,Toraya
+91,030417,Apurímac,Aymaraes,Yanaca
+92,030612,Apurímac,Chincheros,Ahuayro
+93,030602,Apurímac,Chincheros,Anco Huallo
+94,030601,Apurímac,Chincheros,Chincheros
+95,030603,Apurímac,Chincheros,Cocharcas
+96,030610,Apurímac,Chincheros,El Porvenir
+97,030604,Apurímac,Chincheros,Huaccana
+98,030611,Apurímac,Chincheros,Los Chankas
+99,030605,Apurímac,Chincheros,Ocobamba
+100,030606,Apurímac,Chincheros,Ongoy
+101,030608,Apurímac,Chincheros,Ranracancha
+102,030609,Apurímac,Chincheros,Rocchacc
+103,030607,Apurímac,Chincheros,Uranmarca
+104,030506,Apurímac,Cotabambas,Challhuahuacho
+105,030502,Apurímac,Cotabambas,Cotabambas
+106,030503,Apurímac,Cotabambas,Coyllurqui
+107,030504,Apurímac,Cotabambas,Haquira
+108,030505,Apurímac,Cotabambas,Mara
+109,030501,Apurímac,Cotabambas,Tambobamba
+110,030701,Apurímac,Grau,Chuquibambilla
+111,030714,Apurímac,Grau,Curasco
+112,030702,Apurímac,Grau,Curpahuasi
+113,030703,Apurímac,Grau,Gamarra
+114,030704,Apurímac,Grau,Huayllati
+115,030705,Apurímac,Grau,Mamara
+116,030706,Apurímac,Grau,Micaela Bastidas
+117,030707,Apurímac,Grau,Pataypampa
+118,030708,Apurímac,Grau,Progreso
+119,030709,Apurímac,Grau,San Antonio
+120,030710,Apurímac,Grau,Santa Rosa
+121,030711,Apurímac,Grau,Turpay
+122,030712,Apurímac,Grau,Vilcabamba
+123,030713,Apurímac,Grau,Virundo
+124,040104,Arequipa,Arequipa,Cerro Colorado
+125,040106,Arequipa,Arequipa,Chiguata
+126,040111,Arequipa,Arequipa,Mollebaya
+127,040112,Arequipa,Arequipa,Paucarpata
+128,040113,Arequipa,Arequipa,Pocsi
+129,040115,Arequipa,Arequipa,Quequeña
+130,040119,Arequipa,Arequipa,San Juan de Tarucani
+131,040127,Arequipa,Arequipa,Yarabamba
+132,040128,Arequipa,Arequipa,Yura
+133,040403,Arequipa,Castilla,Ayo
+134,040404,Arequipa,Castilla,Chachas
+135,040405,Arequipa,Castilla,Chilcaymarca
+136,040406,Arequipa,Castilla,Choco
+137,040409,Arequipa,Castilla,Orcopampa
+138,040502,Arequipa,Caylloma,Achoma
+139,040503,Arequipa,Caylloma,Cabanaconde
+140,040504,Arequipa,Caylloma,Callalli
+141,040505,Arequipa,Caylloma,Caylloma
+142,040501,Arequipa,Caylloma,Chivay
+143,040506,Arequipa,Caylloma,Coporaque
+144,040507,Arequipa,Caylloma,Huambo
+145,040508,Arequipa,Caylloma,Huanca
+146,040509,Arequipa,Caylloma,Ichupampa
+147,040510,Arequipa,Caylloma,Lari
+148,040512,Arequipa,Caylloma,Maca
+149,040513,Arequipa,Caylloma,Madrigal
+150,040514,Arequipa,Caylloma,San Antonio de Chuca
+151,040515,Arequipa,Caylloma,Sibayo
+152,040516,Arequipa,Caylloma,Tapay
+153,040517,Arequipa,Caylloma,Tisco
+154,040518,Arequipa,Caylloma,Tuti
+155,040519,Arequipa,Caylloma,Yanque
+156,040603,Arequipa,Condesuyos,Cayarani
+157,040607,Arequipa,Condesuyos,Salamanca
+158,040802,Arequipa,La Union,Alca
+159,040801,Arequipa,La Union,Cotahuasi
+160,040804,Arequipa,La Union,Huaynacotas
+161,040805,Arequipa,La Union,Pampamarca
+162,040806,Arequipa,La Union,Puyca
+163,040807,Arequipa,La Union,Quechualla
+164,040810,Arequipa,La Union,Tomepampa
+165,040811,Arequipa,La Union,Toro
+166,050201,Ayacucho,Cangallo,Cangallo
+167,050202,Ayacucho,Cangallo,Chuschi
+168,050203,Ayacucho,Cangallo,Los Morochucos
+169,050204,Ayacucho,Cangallo,Maria Parado de Bellido
+170,050205,Ayacucho,Cangallo,Paras
+171,050206,Ayacucho,Cangallo,Totos
+172,050102,Ayacucho,Huamanga,Acocro
+173,050103,Ayacucho,Huamanga,Acos Vinchos
+174,050104,Ayacucho,Huamanga,Carmen Alto
+175,050105,Ayacucho,Huamanga,Chiara
+176,050106,Ayacucho,Huamanga,Ocros
+177,050108,Ayacucho,Huamanga,Quinua
+178,050109,Ayacucho,Huamanga,San Jose de Ticllas
+179,050111,Ayacucho,Huamanga,Santiago de Pischa
+180,050112,Ayacucho,Huamanga,Socos
+181,050113,Ayacucho,Huamanga,Tambillo
+182,050114,Ayacucho,Huamanga,Vinchos
+183,050302,Ayacucho,Huanca Sancos,Carapo
+184,050303,Ayacucho,Huanca Sancos,Sacsamarca
+185,050301,Ayacucho,Huanca Sancos,Sancos
+186,050304,Ayacucho,Huanca Sancos,Santiago de Lucanamarca
+187,050402,Ayacucho,Huanta,Ayahuanco
+188,050409,Ayacucho,Huanta,Canayre
+189,050412,Ayacucho,Huanta,Chaca
+190,050403,Ayacucho,Huanta,Huamanguilla
+191,050401,Ayacucho,Huanta,Huanta
+192,050404,Ayacucho,Huanta,Iguain
+193,050408,Ayacucho,Huanta,Llochegua
+194,050405,Ayacucho,Huanta,Luricocha
+195,050411,Ayacucho,Huanta,Pucacolpa
+196,050413,Ayacucho,Huanta,Putis
+197,050406,Ayacucho,Huanta,Santillana
+198,050407,Ayacucho,Huanta,Sivia
+199,050410,Ayacucho,Huanta,Uchuraccay
+200,050510,Ayacucho,La Mar,Anchihuay
+201,050502,Ayacucho,La Mar,Anco
+202,050503,Ayacucho,La Mar,Ayna
+203,050504,Ayacucho,La Mar,Chilcas
+204,050505,Ayacucho,La Mar,Chungui
+205,050506,Ayacucho,La Mar,Luis Carranza
+206,050514,Ayacucho,La Mar,Ninabamba
+207,050511,Ayacucho,La Mar,Oronccoy
+208,050515,Ayacucho,La Mar,Patibamba
+209,050513,Ayacucho,La Mar,Río Magdalena
+210,050509,Ayacucho,La Mar,Samugari
+211,050501,Ayacucho,La Mar,San Miguel
+212,050507,Ayacucho,La Mar,Santa Rosa
+213,050508,Ayacucho,La Mar,Tambo
+214,050512,Ayacucho,La Mar,Unión Progreso
+215,050602,Ayacucho,Lucanas,Aucara
+216,050603,Ayacucho,Lucanas,Cabana
+217,050606,Ayacucho,Lucanas,Chipao
+218,050608,Ayacucho,Lucanas,Laramate
+219,050618,Ayacucho,Lucanas,San Pedro de Palco
+220,050620,Ayacucho,Lucanas,Santa Ana de Huaycahuacho
+221,050902,Ayacucho,Sucre,Belén
+222,050903,Ayacucho,Sucre,Chalcos
+223,050904,Ayacucho,Sucre,Chilcayoc
+224,050905,Ayacucho,Sucre,Huacaña
+225,050906,Ayacucho,Sucre,Morcolla
+226,050907,Ayacucho,Sucre,Paico
+227,050901,Ayacucho,Sucre,Querobamba
+228,050908,Ayacucho,Sucre,San Pedro de Larcay
+229,050909,Ayacucho,Sucre,San Salvador de Quije
+230,050910,Ayacucho,Sucre,Santiago de Paucaray
+231,050911,Ayacucho,Sucre,Soras
+232,051002,Ayacucho,Victor Fajardo,Alcamenca
+233,051004,Ayacucho,Victor Fajardo,Asquipata
+234,051005,Ayacucho,Victor Fajardo,Canaria
+235,051007,Ayacucho,Victor Fajardo,Colca
+236,051010,Ayacucho,Victor Fajardo,Hualla
+237,051008,Ayacucho,Victor Fajardo,Huamanquiquia
+238,051001,Ayacucho,Victor Fajardo,Huancapi
+239,051009,Ayacucho,Victor Fajardo,Huancaraylla
+240,051011,Ayacucho,Victor Fajardo,Sarhua
+241,051012,Ayacucho,Victor Fajardo,Vilcanchos
+242,051102,Ayacucho,Vilcas Huaman,Accomarca
+243,051103,Ayacucho,Vilcas Huaman,Carhuanca
+244,051104,Ayacucho,Vilcas Huaman,Concepcion
+245,051105,Ayacucho,Vilcas Huaman,Huambalpa
+246,051107,Ayacucho,Vilcas Huaman,Saurama
+247,051101,Ayacucho,Vilcas Huaman,Vilcas Huaman
+248,051108,Ayacucho,Vilcas Huaman,Vischongo
+249,060204,Cajamarca,Cajabamba,Sitacocha
+250,060812,Cajamarca,Jaén,Santa Rosa
+251,080201,Cusco,Acomayo,Acomayo
+252,080202,Cusco,Acomayo,Acopia
+253,080203,Cusco,Acomayo,Acos
+254,080204,Cusco,Acomayo,Mosoc Llacta
+255,080205,Cusco,Acomayo,Pomacanchi
+256,080206,Cusco,Acomayo,Rondocan
+257,080207,Cusco,Acomayo,Sangarara
+258,080302,Cusco,Anta,Ancahuasi
+259,080301,Cusco,Anta,Anta
+260,080303,Cusco,Anta,Cachimayo
+261,080304,Cusco,Anta,Chinchaypujio
+262,080305,Cusco,Anta,Huarocondo
+263,080306,Cusco,Anta,Limatambo
+264,080307,Cusco,Anta,Mollepata
+265,080308,Cusco,Anta,Pucyura
+266,080309,Cusco,Anta,Zurite
+267,080401,Cusco,Calca,Calca
+268,080402,Cusco,Calca,Coya
+269,080403,Cusco,Calca,Lamay
+270,080404,Cusco,Calca,Lares
+271,080405,Cusco,Calca,Pisac
+272,080406,Cusco,Calca,San Salvador
+273,080407,Cusco,Calca,Taray
+274,080408,Cusco,Calca,Yanatile
+275,080502,Cusco,Canas,Checca
+276,080503,Cusco,Canas,Kunturkanki
+277,080504,Cusco,Canas,Langui
+278,080505,Cusco,Canas,Layo
+279,080506,Cusco,Canas,Pampamarca
+280,080507,Cusco,Canas,Quehue
+281,080508,Cusco,Canas,Tupac Amaru
+282,080501,Cusco,Canas,Yanaoca
+283,080602,Cusco,Canchis,Checacupe
+284,080603,Cusco,Canchis,Combapata
+285,080604,Cusco,Canchis,Marangani
+286,080605,Cusco,Canchis,Pitumarca
+287,080606,Cusco,Canchis,San Pablo
+288,080607,Cusco,Canchis,San Pedro
+289,080601,Cusco,Canchis,Sicuani
+290,080608,Cusco,Canchis,Tinta
+291,080702,Cusco,Chumbivilcas,Capacmarca
+292,080703,Cusco,Chumbivilcas,Chamaca
+293,080704,Cusco,Chumbivilcas,Colquemarca
+294,080705,Cusco,Chumbivilcas,Livitaca
+295,080706,Cusco,Chumbivilcas,Llusco
+296,080707,Cusco,Chumbivilcas,Quiñota
+297,080701,Cusco,Chumbivilcas,Santo Tomas
+298,080708,Cusco,Chumbivilcas,Velille
+299,080102,Cusco,Cusco,Ccorca
+300,080101,Cusco,Cusco,Cusco
+301,080103,Cusco,Cusco,Poroy
+302,080104,Cusco,Cusco,San Jerónimo
+303,080105,Cusco,Cusco,San Sebastian
+304,080106,Cusco,Cusco,Santiago
+305,080107,Cusco,Cusco,Saylla
+306,080108,Cusco,Cusco,Wanchaq
+307,080808,Cusco,Espinar,Alto Pichigua
+308,080802,Cusco,Espinar,Condoroma
+309,080803,Cusco,Espinar,Coporaque
+310,080801,Cusco,Espinar,Espinar
+311,080804,Cusco,Espinar,Ocoruro
+312,080805,Cusco,Espinar,Pallpata
+313,080806,Cusco,Espinar,Pichigua
+314,080807,Cusco,Espinar,Suyckutambo
+315,080916,Cusco,La Convención,Cielo Punco
+316,080902,Cusco,La Convención,Echarate
+317,080903,Cusco,La Convención,Huayopata
+318,080911,Cusco,La Convención,Inkawasi
+319,080907,Cusco,La Convención,Kimbiri
+320,080915,Cusco,La Convención,Kumpirushiato
+321,080917,Cusco,La Convención,Manitea
+322,080904,Cusco,La Convención,Maranura
+323,080914,Cusco,La Convención,Megantoni
+324,080905,Cusco,La Convención,Ocobamba
+325,080910,Cusco,La Convención,Pichari
+326,080906,Cusco,La Convención,Quellouno
+327,080901,Cusco,La Convención,Santa Ana
+328,080908,Cusco,La Convención,Santa Teresa
+329,080918,Cusco,La Convención,Unión Asháninka
+330,080909,Cusco,La Convención,Vilcabamba
+331,080913,Cusco,La Convención,Villa Kintiarina
+332,080912,Cusco,La Convención,Villa Virgen
+333,081002,Cusco,Paruro,Accha
+334,081003,Cusco,Paruro,Ccapi
+335,081004,Cusco,Paruro,Colcha
+336,081005,Cusco,Paruro,Huanoquite
+337,081006,Cusco,Paruro,Omacha
+338,081007,Cusco,Paruro,Paccaritambo
+339,081001,Cusco,Paruro,Paruro
+340,081008,Cusco,Paruro,Pillpinto
+341,081009,Cusco,Paruro,Yaurisque
+342,081102,Cusco,Paucartambo,Caicay
+343,081103,Cusco,Paucartambo,Challabamba
+344,081104,Cusco,Paucartambo,Colquepata
+345,081105,Cusco,Paucartambo,Huancarani
+346,081106,Cusco,Paucartambo,Kosñipata
+347,081101,Cusco,Paucartambo,Paucartambo
+348,081202,Cusco,Quispicanchi,Andahuaylillas
+349,081203,Cusco,Quispicanchi,Camanti
+350,081204,Cusco,Quispicanchi,Ccarhuayo
+351,081205,Cusco,Quispicanchi,Ccatca
+352,081206,Cusco,Quispicanchi,Cusipata
+353,081207,Cusco,Quispicanchi,Huaro
+354,081208,Cusco,Quispicanchi,Lucre
+355,081209,Cusco,Quispicanchi,Marcapata
+356,081210,Cusco,Quispicanchi,Ocongate
+357,081211,Cusco,Quispicanchi,Oropesa
+358,081212,Cusco,Quispicanchi,Quiquijana
+359,081201,Cusco,Quispicanchi,Urcos
+360,081302,Cusco,Urubamba,Chinchero
+361,081303,Cusco,Urubamba,Huayllabamba
+362,081304,Cusco,Urubamba,Machupicchu
+363,081305,Cusco,Urubamba,Maras
+364,081306,Cusco,Urubamba,Ollantaytambo
+365,081301,Cusco,Urubamba,Urubamba
+366,081307,Cusco,Urubamba,Yucay
+367,090201,Huancavelica,Acobamba,Acobamba
+368,090202,Huancavelica,Acobamba,Andabamba
+369,090203,Huancavelica,Acobamba,Anta
+370,090204,Huancavelica,Acobamba,Caja
+371,090205,Huancavelica,Acobamba,Marcas
+372,090206,Huancavelica,Acobamba,Paucara
+373,090207,Huancavelica,Acobamba,Pomacocha
+374,090208,Huancavelica,Acobamba,Rosario
+375,090304,Huancavelica,Angaraes,Ccochaccasa
+376,090305,Huancavelica,Angaraes,Chincho
+377,090306,Huancavelica,Angaraes,Congalla
+378,090307,Huancavelica,Angaraes,Huanca-Huanca
+379,090308,Huancavelica,Angaraes,Huayllay Grande
+380,090301,Huancavelica,Angaraes,Lircay
+381,090311,Huancavelica,Angaraes,Santo Tomas de Pata
+382,090312,Huancavelica,Angaraes,Secclla
+383,090405,Huancavelica,Castrovirreyna,Chupamarca
+384,090411,Huancavelica,Castrovirreyna,Santa Ana
+385,090502,Huancavelica,Churcampa,Anco
+386,090503,Huancavelica,Churcampa,Chinchihuasi
+387,090501,Huancavelica,Churcampa,Churcampa
+388,090511,Huancavelica,Churcampa,Cosme
+389,090504,Huancavelica,Churcampa,El Carmen
+390,090505,Huancavelica,Churcampa,La Merced
+391,090506,Huancavelica,Churcampa,Locroja
+392,090510,Huancavelica,Churcampa,Pachamarca
+393,090507,Huancavelica,Churcampa,Paucarbamba
+394,090508,Huancavelica,Churcampa,San Miguel de Mayocc
+395,090509,Huancavelica,Churcampa,San Pedro de Coris
+396,090102,Huancavelica,Huancavelica,Acobambilla
+397,090103,Huancavelica,Huancavelica,Acoria
+398,090118,Huancavelica,Huancavelica,Ascensión
+399,090104,Huancavelica,Huancavelica,Conayca
+400,090105,Huancavelica,Huancavelica,Cuenca
+401,090106,Huancavelica,Huancavelica,Huachocolpa
+402,090101,Huancavelica,Huancavelica,Huancavelica
+403,090119,Huancavelica,Huancavelica,Huando
+404,090107,Huancavelica,Huancavelica,Huayllahuara
+405,090108,Huancavelica,Huancavelica,Izcuchaca
+406,090109,Huancavelica,Huancavelica,Laria
+407,090110,Huancavelica,Huancavelica,Manta
+408,090112,Huancavelica,Huancavelica,Moya
+409,090113,Huancavelica,Huancavelica,Nuevo Occoro
+410,090114,Huancavelica,Huancavelica,Palca
+411,090115,Huancavelica,Huancavelica,Pilchaca
+412,090116,Huancavelica,Huancavelica,Vilca
+413,090117,Huancavelica,Huancavelica,Yauli
+414,090607,Huancavelica,Huaytara,Pilpichaca
+415,090609,Huancavelica,Huaytara,Quito-Arma
+416,090611,Huancavelica,Huaytara,San Francisco de Sangayaico
+417,090615,Huancavelica,Huaytara,Santo Domingo de Capillas
+418,090702,Huancavelica,Tayacaja,Acostambo
+419,090703,Huancavelica,Tayacaja,Acraquia
+420,090704,Huancavelica,Tayacaja,Ahuaycha
+421,090720,Huancavelica,Tayacaja,Andaymarca
+422,090725,Huancavelica,Tayacaja,Cochabamba
+423,090705,Huancavelica,Tayacaja,Colcabamba
+424,090706,Huancavelica,Tayacaja,Daniel Hernández
+425,090707,Huancavelica,Tayacaja,Huachocolpa
+426,090709,Huancavelica,Tayacaja,Huaribamba
+427,090724,Huancavelica,Tayacaja,Lambras
+428,090710,Huancavelica,Tayacaja,Ñahuimpuquio
+429,090711,Huancavelica,Tayacaja,Pazos
+430,090722,Huancavelica,Tayacaja,Pichos
+431,090719,Huancavelica,Tayacaja,Quichuas
+432,090713,Huancavelica,Tayacaja,Quishuar
+433,090721,Huancavelica,Tayacaja,Roble
+434,090714,Huancavelica,Tayacaja,Salcabamba
+435,090715,Huancavelica,Tayacaja,Salcahuasi
+436,090716,Huancavelica,Tayacaja,San Marcos de Rocchac
+437,090723,Huancavelica,Tayacaja,Santiago de Tucuma
+438,090717,Huancavelica,Tayacaja,Surcubamba
+439,090718,Huancavelica,Tayacaja,Tintay Puncu
+440,100201,Huánuco,Ambo,Ambo
+441,100202,Huánuco,Ambo,Cayna
+442,100203,Huánuco,Ambo,Colpas
+443,100204,Huánuco,Ambo,Conchamarca
+444,100205,Huánuco,Ambo,Huacar
+445,100206,Huánuco,Ambo,San Francisco
+446,100207,Huánuco,Ambo,San Rafael
+447,100307,Huánuco,Dos de Mayo,Chuquis
+448,100311,Huánuco,Dos de Mayo,Marías
+449,100313,Huánuco,Dos de Mayo,Pachas
+450,100317,Huánuco,Dos de Mayo,Ripan
+451,100321,Huánuco,Dos de Mayo,Shunqui
+452,100322,Huánuco,Dos de Mayo,Sillapata
+453,100323,Huánuco,Dos de Mayo,Yanas
+454,100403,Huánuco,Huacaybamba,Cochabamba
+455,100503,Huánuco,Huamalíes,Chavin de Pariarca
+456,100504,Huánuco,Huamalíes,Jacas Grande
+457,100501,Huánuco,Huamalíes,Llata
+458,100506,Huánuco,Huamalíes,Miraflores
+459,100507,Huánuco,Huamalíes,Monzón
+460,100508,Huánuco,Huamalíes,Punchao
+461,100509,Huánuco,Huamalíes,Puños
+462,100511,Huánuco,Huamalíes,Tantamayo
+463,100103,Huánuco,Huanuco,Chinchao
+464,100104,Huánuco,Huanuco,Churubamba
+465,100105,Huánuco,Huanuco,Margos
+466,100106,Huánuco,Huanuco,Quisqui (Kichki)
+467,100107,Huánuco,Huanuco,San Francisco de Cayran
+468,100113,Huánuco,Huanuco,San Pablo de Pillao
+469,100108,Huánuco,Huanuco,San Pedro de Chaulan
+470,100109,Huánuco,Huanuco,Santa Maria del Valle
+471,100112,Huánuco,Huanuco,Yacus
+472,100110,Huánuco,Huanuco,Yarumayo
+473,101002,Huánuco,Lauricocha,Baños
+474,101001,Huánuco,Lauricocha,Jesus
+475,101004,Huánuco,Lauricocha,Queropalca
+476,101005,Huánuco,Lauricocha,Rondos
+477,101006,Huánuco,Lauricocha,San Francisco de Asís
+478,101007,Huánuco,Lauricocha,San Miguel de Cauri
+479,100608,Huánuco,Leoncio Prado,Castillo Grande
+480,100602,Huánuco,Leoncio Prado,Daniel Alomía Robles
+481,100603,Huánuco,Leoncio Prado,Hermílio Valdizan
+482,100604,Huánuco,Leoncio Prado,Jose Crespo y Castillo
+483,100605,Huánuco,Leoncio Prado,Luyando
+484,100606,Huánuco,Leoncio Prado,Mariano Damaso Beraun
+485,100607,Huánuco,Leoncio Prado,Pucayacu
+486,100609,Huánuco,Leoncio Prado,Pueblo Nuevo
+487,100601,Huánuco,Leoncio Prado,Rupa-Rupa
+488,100610,Huánuco,Leoncio Prado,Santo Domingo de Anda
+489,100702,Huánuco,Marañon,Cholon
+490,100701,Huánuco,Marañon,Huacrachuco
+491,100704,Huánuco,Marañon,La Morada
+492,100703,Huánuco,Marañon,San Buenaventura
+493,100705,Huánuco,Marañon,Santa Rosa de Alto Yanajanca
+494,100802,Huánuco,Pachitea,Chaglla
+495,100803,Huánuco,Pachitea,Molino
+496,100801,Huánuco,Pachitea,Panao
+497,100804,Huánuco,Pachitea,Umari
+498,100902,Huánuco,Puerto Inca,Codo del Pozuzo
+499,100903,Huánuco,Puerto Inca,Honoria
+500,100901,Huánuco,Puerto Inca,Puerto Inca
+501,100904,Huánuco,Puerto Inca,Tournavista
+502,100905,Huánuco,Puerto Inca,Yuyapichis
+503,101104,Huánuco,Yarowilca,Aparicio Pomares
+504,101102,Huánuco,Yarowilca,Cahuac
+505,101103,Huánuco,Yarowilca,Chacabamba
+506,101101,Huánuco,Yarowilca,Chavinillo
+507,101108,Huánuco,Yarowilca,Choras
+508,101105,Huánuco,Yarowilca,Jacas Chico
+509,101106,Huánuco,Yarowilca,Obas
+510,101107,Huánuco,Yarowilca,Pampamarca
+511,120302,Junín,Chanchamayo,Perene
+512,120303,Junín,Chanchamayo,Pichanaqui
+513,120304,Junín,Chanchamayo,San Luis de Shuaro
+514,1203,Junín,Chanchamayo,Sangani
+515,120306,Junín,Chanchamayo,Vitoc
+516,120902,Junín,Chupaca,Ahuac
+517,120903,Junín,Chupaca,Chongos Bajo
+518,120901,Junín,Chupaca,Chupaca
+519,120904,Junín,Chupaca,Huachac
+520,120905,Junín,Chupaca,Huamancaca Chico
+521,120906,Junín,Chupaca,San Juan de Yscos
+522,120907,Junín,Chupaca,San Juan de Jarpa
+523,120908,Junín,Chupaca,Tres de Diciembre
+524,120909,Junín,Chupaca,Yanacancha
+525,120202,Junín,Concepcion,Aco
+526,120203,Junín,Concepcion,Andamarca
+527,120204,Junín,Concepcion,Chambara
+528,120205,Junín,Concepcion,Cochas
+529,120206,Junín,Concepcion,Comas
+530,120207,Junín,Concepcion,Heroínas Toledo
+531,120208,Junín,Concepcion,Manzanares
+532,120209,Junín,Concepcion,Mariscal Castilla
+533,120210,Junín,Concepcion,Matahuasi
+534,120211,Junín,Concepcion,Mito
+535,120212,Junín,Concepcion,Nueve de Julio
+536,120213,Junín,Concepcion,Orcotuna
+537,120214,Junín,Concepcion,San Jose de Quero
+538,120215,Junín,Concepcion,Santa Rosa de Ocopa
+539,120105,Junín,Huancayo,Chacapampa
+540,120106,Junín,Huancayo,Chicche
+541,120108,Junín,Huancayo,Chongos Alto
+542,120111,Junín,Huancayo,Chupuro
+543,120112,Junín,Huancayo,Colca
+544,120113,Junín,Huancayo,Cullhuas
+545,120114,Junín,Huancayo,El Tambo
+546,120116,Junín,Huancayo,Huacrapuquio
+547,120117,Junín,Huancayo,Hualhuas
+548,120119,Junín,Huancayo,Huancan
+549,120101,Junín,Huancayo,Huancayo
+550,120120,Junín,Huancayo,Huasicancha
+551,120121,Junín,Huancayo,Huayucachi
+552,120122,Junín,Huancayo,Ingenio
+553,120124,Junín,Huancayo,Pariahuanca
+554,120126,Junín,Huancayo,Pucara
+555,120127,Junín,Huancayo,Quichuay
+556,120128,Junín,Huancayo,Quilcas
+557,120129,Junín,Huancayo,San Agustín
+558,120130,Junín,Huancayo,San Jerónimo de Tunan
+559,120135,Junín,Huancayo,Santo Domingo de Acobamba
+560,120132,Junín,Huancayo,Saño
+561,120133,Junín,Huancayo,Sapallanga
+562,120134,Junín,Huancayo,Sicaya
+563,120136,Junín,Huancayo,Viques
+564,120402,Junín,Jauja,Acolla
+565,120403,Junín,Jauja,Apata
+566,120404,Junín,Jauja,Ataura
+567,120405,Junín,Jauja,Canchayllo
+568,120406,Junín,Jauja,Curicaca
+569,120407,Junín,Jauja,El Mantaro
+570,120408,Junín,Jauja,Huamali
+571,120409,Junín,Jauja,Huaripampa
+572,120410,Junín,Jauja,Huertas
+573,120411,Junín,Jauja,Janjaillo
+574,120401,Junín,Jauja,Jauja
+575,120412,Junín,Jauja,Julcan
+576,120413,Junín,Jauja,Leonor Ordóñez
+577,120415,Junín,Jauja,Marco
+578,120416,Junín,Jauja,Masma
+579,120417,Junín,Jauja,Masma Chicche
+580,120418,Junín,Jauja,Molinos
+581,120419,Junín,Jauja,Monobamba
+582,120420,Junín,Jauja,Muqui
+583,120422,Junín,Jauja,Paca
+584,120423,Junín,Jauja,Paccha
+585,120424,Junín,Jauja,Pancan
+586,120425,Junín,Jauja,Parco
+587,120426,Junín,Jauja,Pomacancha
+588,120427,Junín,Jauja,Ricran
+589,120428,Junín,Jauja,San Lorenzo
+590,120429,Junín,Jauja,San Pedro de Chunan
+591,120431,Junín,Jauja,Sincos
+592,120432,Junín,Jauja,Tunan Marca
+593,120433,Junín,Jauja,Yauli
+594,120434,Junín,Jauja,Yauyos
+595,120502,Junín,Junín,Carhuamayo
+596,120501,Junín,Junín,Junín
+597,120503,Junín,Junín,Ondores
+598,120504,Junín,Junín,Ulcumayo
+599,120602,Junín,Satipo,Coviriali
+600,120603,Junín,Satipo,Llaylla
+601,120604,Junín,Satipo,Mazamari
+602,120605,Junín,Satipo,Pampa Hermosa
+603,120606,Junín,Satipo,Pangoa
+604,120607,Junín,Satipo,Rio Negro
+605,120608,Junín,Satipo,Rio Tambo
+606,120601,Junín,Satipo,Satipo
+607,120609,Junín,Satipo,Vizcatan del Ene
+608,120702,Junín,Tarma,Acobamba
+609,120703,Junín,Tarma,Huaricolca
+610,120704,Junín,Tarma,Huasahuasi
+611,120705,Junín,Tarma,La Union
+612,120707,Junín,Tarma,Palcamayo
+613,120708,Junín,Tarma,San Pedro de Cajas
+614,120709,Junín,Tarma,Tapo
+615,120701,Junín,Tarma,Tarma
+616,120802,Junín,Yauli,Chacapalpa
+617,120803,Junín,Yauli,Huay-Huay
+618,120804,Junín,Yauli,Marcapomacocha
+619,120806,Junín,Yauli,Paccha
+620,120807,Junín,Yauli,Santa Barbara de Carhuacayan
+621,120808,Junín,Yauli,Santa Rosa de Sacco
+622,120809,Junín,Yauli,Suitucancha
+623,120810,Junín,Yauli,Yauli
+624,130302,La Libertad,Bolivar,Bambamarca
+625,130301,La Libertad,Bolivar,Bolivar
+626,130303,La Libertad,Bolivar,Condormarca
+627,130802,La Libertad,Pataz,Buldibuyo
+628,130803,La Libertad,Pataz,Chillia
+629,130804,La Libertad,Pataz,Huancaspata
+630,130805,La Libertad,Pataz,Huaylillas
+631,130806,La Libertad,Pataz,Huayo
+632,130807,La Libertad,Pataz,Ongon
+633,130808,La Libertad,Pataz,Parcoy
+634,130801,La Libertad,Pataz,Tayabamba
+635,130813,La Libertad,Pataz,Urpay
+636,130902,La Libertad,Sánchez Carrión,Chugay
+637,130903,La Libertad,Sánchez Carrión,Cochorco
+638,130904,La Libertad,Sánchez Carrión,Curgos
+639,130901,La Libertad,Sánchez Carrión,Huamachuco
+640,130905,La Libertad,Sánchez Carrión,Marcabal
+641,130907,La Libertad,Sánchez Carrión,Sarin
+642,130908,La Libertad,Sánchez Carrión,Sartimbamba
+643,131008,La Libertad,Santiago de Chuco,Sitabamba
+644,151016,Lima,Yauyos,Huantan
+645,151018,Lima,Yauyos,Laraos
+646,160206,Loreto,Alto Amazonas,Lagunas
+647,160210,Loreto,Alto Amazonas,Santa Cruz
+648,160701,Loreto,Datem del Marañon,Barranca
+649,160302,Loreto,Loreto,Parinari
+650,160303,Loreto,Loreto,Tigre
+651,160304,Loreto,Loreto,Trompeteros
+652,160305,Loreto,Loreto,Urarinas
+653,160402,Loreto,Mariscal Ramón Castilla,Pebas
+654,160401,Loreto,Mariscal Ramón Castilla,Ramón Castilla
+655,160403,Loreto,Mariscal Ramón Castilla,Yavari
+656,160102,Loreto,Maynas,Alto Nanay
+657,160112,Loreto,Maynas,Belén
+658,160103,Loreto,Maynas,Fernando Lores
+659,160104,Loreto,Maynas,Indiana
+660,160101,Loreto,Maynas,Iquitos
+661,160105,Loreto,Maynas,Las Amazonas
+662,160107,Loreto,Maynas,Napo
+663,160108,Loreto,Maynas,Punchana
+664,160113,Loreto,Maynas,San Juan Bautista
+665,160804,Loreto,Putumayo,Yaguas
+666,160504,Loreto,Requena,Emilio San Martín
+667,160510,Loreto,Requena,Jenaro Herrera
+668,160501,Loreto,Requena,Requena
+669,160507,Loreto,Requena,Saquena
+670,160508,Loreto,Requena,Soplin
+671,160511,Loreto,Requena,Yaquerana
+672,160601,Loreto,Ucayali,Contamana
+673,160605,Loreto,Ucayali,Sarayacu
+674,160606,Loreto,Ucayali,Vargas Guerra
+675,170202,Madre de Dios,Manu,Fitzcarrald
+676,170204,Madre de Dios,Manu,Huepetuhe
+677,170203,Madre de Dios,Manu,Madre de Dios
+678,170201,Madre de Dios,Manu,Manu
+679,170102,Madre de Dios,Tambopata,Inambari
+680,170104,Madre de Dios,Tambopata,Laberinto
+681,180202,Moquegua,General Sánchez Cerro,Chojata
+682,180203,Moquegua,General Sánchez Cerro,Coalaque
+683,180204,Moquegua,General Sánchez Cerro,Ichuña
+684,180205,Moquegua,General Sánchez Cerro,La Capilla
+685,180206,Moquegua,General Sánchez Cerro,Lloque
+686,180207,Moquegua,General Sánchez Cerro,Matalaque
+687,180201,Moquegua,General Sánchez Cerro,Omate
+688,180208,Moquegua,General Sánchez Cerro,Puquina
+689,180209,Moquegua,General Sánchez Cerro,Quinistaquillas
+690,180210,Moquegua,General Sánchez Cerro,Ubinas
+691,180211,Moquegua,General Sánchez Cerro,Yunga
+692,180102,Moquegua,Mariscal Nieto,Carumas
+693,180103,Moquegua,Mariscal Nieto,Cuchumbaya
+694,180101,Moquegua,Mariscal Nieto,Moquegua
+695,180104,Moquegua,Mariscal Nieto,Samegua
+696,180105,Moquegua,Mariscal Nieto,San Cristóbal
+697,180106,Moquegua,Mariscal Nieto,Torata
+698,190202,Pasco,Daniel Alcides Carrión,Chacayan
+699,190203,Pasco,Daniel Alcides Carrión,Goyllarisquizga
+700,190204,Pasco,Daniel Alcides Carrión,Paucar
+701,190205,Pasco,Daniel Alcides Carrión,San Pedro de Pillao
+702,190206,Pasco,Daniel Alcides Carrión,Santa Ana de Tusi
+703,190207,Pasco,Daniel Alcides Carrión,Tapuc
+704,190208,Pasco,Daniel Alcides Carrión,Vilcabamba
+705,190201,Pasco,Daniel Alcides Carrión,Yanahuanca
+706,190302,Pasco,Oxapampa,Chontabamba
+707,190308,Pasco,Oxapampa,Constitución
+708,190303,Pasco,Oxapampa,Huancabamba
+709,190304,Pasco,Oxapampa,Palcazu
+710,190305,Pasco,Oxapampa,Pozuzo
+711,190306,Pasco,Oxapampa,Puerto Bermúdez
+712,190307,Pasco,Oxapampa,Villa Rica
+713,190101,Pasco,Pasco,Chaupimarca
+714,190102,Pasco,Pasco,Huachon
+715,190103,Pasco,Pasco,Huariaca
+716,190104,Pasco,Pasco,Huayllay
+717,190105,Pasco,Pasco,Ninacaca
+718,190106,Pasco,Pasco,Pallanchacra
+719,190107,Pasco,Pasco,Paucartambo
+720,190108,Pasco,Pasco,San Francisco de Asís de Yarusyacan
+721,190109,Pasco,Pasco,Simon Bolivar
+722,190110,Pasco,Pasco,Ticlacayan
+723,190111,Pasco,Pasco,Tinyahuarco
+724,190112,Pasco,Pasco,Vicco
+725,190113,Pasco,Pasco,Yanacancha
+726,210202,Puno,Azángaro,Achaya
+727,210203,Puno,Azángaro,Arapa
+728,210204,Puno,Azángaro,Asillo
+729,210201,Puno,Azángaro,Azángaro
+730,210205,Puno,Azángaro,Caminaca
+731,210206,Puno,Azángaro,Chupa
+732,210207,Puno,Azángaro,Jose Domingo Choquehuanca
+733,210208,Puno,Azángaro,Muñani
+734,210209,Puno,Azángaro,Potoni
+735,210210,Puno,Azángaro,Saman
+736,210211,Puno,Azángaro,San Anton
+737,210212,Puno,Azángaro,San Jose
+738,210213,Puno,Azángaro,San Juan de Salinas
+739,210214,Puno,Azángaro,Santiago de Pupuja
+740,210215,Puno,Azángaro,Tirapata
+741,210302,Puno,Carabaya,Ajoyani
+742,210303,Puno,Carabaya,Ayapata
+743,210304,Puno,Carabaya,Coasa
+744,210305,Puno,Carabaya,Corani
+745,210306,Puno,Carabaya,Crucero
+746,210307,Puno,Carabaya,Ituata
+747,210301,Puno,Carabaya,Macusani
+748,210308,Puno,Carabaya,Ollachea
+749,210309,Puno,Carabaya,San Gaban
+750,210310,Puno,Carabaya,Usicayos
+751,210402,Puno,Chucuito,Desaguadero
+752,210403,Puno,Chucuito,Huacullani
+753,210401,Puno,Chucuito,Juli
+754,210404,Puno,Chucuito,Kelluyo
+755,210405,Puno,Chucuito,Pisacoma
+756,210406,Puno,Chucuito,Pomata
+757,210407,Puno,Chucuito,Zepita
+758,210502,Puno,El Collao,Capazo
+759,210505,Puno,El Collao,Conduriri
+760,210501,Puno,El Collao,Ilave
+761,210503,Puno,El Collao,Pilcuyo
+762,210504,Puno,El Collao,Santa Rosa
+763,210602,Puno,Huancane,Cojata
+764,210601,Puno,Huancane,Huancane
+765,210603,Puno,Huancane,Huatasani
+766,210604,Puno,Huancane,Inchupalla
+767,210605,Puno,Huancane,Pusi
+768,210606,Puno,Huancane,Rosaspata
+769,210607,Puno,Huancane,Taraco
+770,210608,Puno,Huancane,Vilque Chico
+771,210702,Puno,Lampa,Cabanilla
+772,210703,Puno,Lampa,Calapuja
+773,210701,Puno,Lampa,Lampa
+774,210704,Puno,Lampa,Nicasio
+775,210705,Puno,Lampa,Ocuviri
+776,210706,Puno,Lampa,Palca
+777,210707,Puno,Lampa,Paratia
+778,210708,Puno,Lampa,Pucara
+779,210709,Puno,Lampa,Santa Lucía
+780,210710,Puno,Lampa,Vilavila
+781,210802,Puno,Melgar,Antauta
+782,210801,Puno,Melgar,Ayaviri
+783,210803,Puno,Melgar,Cupi
+784,210804,Puno,Melgar,Llalli
+785,210805,Puno,Melgar,Macari
+786,210806,Puno,Melgar,Nuñoa
+787,210807,Puno,Melgar,Orurillo
+788,210808,Puno,Melgar,Santa Rosa
+789,210809,Puno,Melgar,Umachiri
+790,210902,Puno,Moho,Conima
+791,210903,Puno,Moho,Huayrapata
+792,210901,Puno,Moho,Moho
+793,210904,Puno,Moho,Tilali
+794,210102,Puno,Puno,Acora
+795,210103,Puno,Puno,Amantani
+796,210104,Puno,Puno,Atuncolla
+797,210105,Puno,Puno,Capachica
+798,210106,Puno,Puno,Chucuito
+799,210107,Puno,Puno,Coata
+800,210108,Puno,Puno,Huata
+801,210109,Puno,Puno,Mañazo
+802,210110,Puno,Puno,Paucarcolla
+803,210111,Puno,Puno,Pichacani
+804,210112,Puno,Puno,Plateria
+805,210101,Puno,Puno,Puno
+806,210113,Puno,Puno,San Antonio
+807,210114,Puno,Puno,Tiquillaca
+808,210115,Puno,Puno,Vilque
+809,211002,Puno,San Antonio de Putina,Ananea
+810,211003,Puno,San Antonio de Putina,Pedro Vilca Apaza
+811,211001,Puno,San Antonio de Putina,Putina
+812,211004,Puno,San Antonio de Putina,Quilcapuncu
+813,211005,Puno,San Antonio de Putina,Sina
+814,211102,Puno,San Román,Cabana
+815,211103,Puno,San Román,Cabanillas
+816,211104,Puno,San Román,Caracoto
+817,211101,Puno,San Román,Juliaca
+818,211105,Puno,San Román,San Miguel
+819,211209,Puno,Sandia,Alto Inambari
+820,211202,Puno,Sandia,Cuyocuyo
+821,211203,Puno,Sandia,Limbani
+822,211204,Puno,Sandia,Patambuco
+823,211205,Puno,Sandia,Phara
+824,211206,Puno,Sandia,Quiaca
+825,211207,Puno,Sandia,San Juan del Oro
+826,211210,Puno,Sandia,San Pedro de Putina Punco
+827,211201,Puno,Sandia,Sandia
+828,211208,Puno,Sandia,Yanahuaya
+829,211302,Puno,Yunguyo,Anapia
+830,211303,Puno,Yunguyo,Copani
+831,211304,Puno,Yunguyo,Cuturapi
+832,211305,Puno,Yunguyo,Ollaraya
+833,211306,Puno,Yunguyo,Tinicachi
+834,211307,Puno,Yunguyo,Unicachi
+835,211301,Puno,Yunguyo,Yunguyo
+836,220203,San Martín,Bellavista,Bajo Biavo
+837,220204,San Martín,Bellavista,Huallaga
+838,220205,San Martín,Bellavista,San Pablo
+839,220301,San Martín,El Dorado,San Jose de Sisa
+840,220303,San Martín,El Dorado,San Martín
+841,220404,San Martín,Huallaga,Piscoyacu
+842,220502,San Martín,Lamas,Alonso de Alvarado
+843,220503,San Martín,Lamas,Barranquita
+844,220504,San Martín,Lamas,Caynarachi
+845,220505,San Martín,Lamas,Cuñumbuqui
+846,220501,San Martín,Lamas,Lamas
+847,220506,San Martín,Lamas,Pinto Recodo
+848,220511,San Martín,Lamas,Zapatero
+849,220602,San Martín,Mariscal Cáceres,Campanilla
+850,220601,San Martín,Mariscal Cáceres,Juanjuí
+851,220605,San Martín,Mariscal Cáceres,Pajarillo
+852,220702,San Martín,Picota,Buenos Aires
+853,220708,San Martín,Picota,Shamboyacu
+854,220802,San Martín,Rioja,Awajun
+855,220807,San Martín,Rioja,San Fernando
+856,220902,San Martín,San Martín,Alberto Leveau
+857,220905,San Martín,San Martín,Chipurana
+858,220906,San Martín,San Martín,El Porvenir
+859,220907,San Martín,San Martín,Huimbayoc
+860,220910,San Martín,San Martín,Morales
+861,220911,San Martín,San Martín,Papaplaya
+862,221002,San Martín,Tocache,Nuevo Progreso
+863,221003,San Martín,Tocache,Polvora
+864,221006,San Martín,Tocache,Santa Lucía
+865,221004,San Martín,Tocache,Shunte
+866,221001,San Martín,Tocache,Tocache
+867,221005,San Martín,Tocache,Uchiza
+868,230202,Tacna,Candarave,Cairani
+869,230203,Tacna,Candarave,Camilaca
+870,230201,Tacna,Candarave,Candarave
+871,230204,Tacna,Candarave,Curibaya
+872,230205,Tacna,Candarave,Huanuara
+873,230206,Tacna,Candarave,Quilahuani
+874,230302,Tacna,Jorge Basadre,Ilabaya
+875,230303,Tacna,Jorge Basadre,Ite
+876,230301,Tacna,Jorge Basadre,Locumba
+877,230102,Tacna,Tacna,Alto de La Alianza
+878,230103,Tacna,Tacna,Calana
+879,230104,Tacna,Tacna,Ciudad Nueva
+880,230110,Tacna,Tacna,Coronel Gregorio Albarracín Lanchipa
+881,230105,Tacna,Tacna,Inclan
+882,230111,Tacna,Tacna,La Yarada-Los Palos
+883,230106,Tacna,Tacna,Pachia
+884,230107,Tacna,Tacna,Palca
+885,230108,Tacna,Tacna,Pocollay
+886,230109,Tacna,Tacna,Sama
+887,230101,Tacna,Tacna,Tacna
+888,230403,Tacna,Tarata,Estique
+889,230404,Tacna,Tarata,Estique-Pampa
+890,230402,Tacna,Tarata,Héroes Albarracín
+891,230405,Tacna,Tarata,Sitajara
+892,230406,Tacna,Tarata,Susapaya
+893,230401,Tacna,Tarata,Tarata
+894,230407,Tacna,Tarata,Tarucachi
+895,230408,Tacna,Tarata,Ticaco
+896,250201,Ucayali,Atalaya,Raymondi
+897,250202,Ucayali,Atalaya,Sepahua
+898,250101,Ucayali,Coronel Portillo,Calleria
+899,250106,Ucayali,Coronel Portillo,Nueva Requena
+900,250307,Ucayali,Padre Abad,Boquerón
+901,250306,Ucayali,Padre Abad,Huipoca
+902,250302,Ucayali,Padre Abad,Irazola
+903,250304,Ucayali,Padre Abad,Neshuya
+904,250301,Ucayali,Padre Abad,Padre Abad
