@@ -291,11 +291,25 @@ def _source_state(h: dict) -> dict:
     return {"state": state, "retrievedAt": (state == "copy" and h.get("archivedAt")) or h.get("retrievedAt")}
 
 
-def _feed_state(st: dict) -> dict:
-    if not st.get("ok"):  # sin fecha de obtención: en esta corrida no se obtuvo nada
-        return {"state": "skip" if st.get("skipped") == "robots" else "down"}
-    state = "copy" if st.get("channel") else "ok" if st.get("active") else "quiet"
-    return {"state": state, "retrievedAt": st.get("copyAt") or st.get("checkedAt"), "latest": st.get("latest")}
+def _unread_feed(st: dict, earlier: bool) -> dict:
+    """Un feed sin lectura: «no respondió» solo si se pidió, o si su servidor ya había fallado en la corrida
+    (``omitted: host``). Sin fecha de obtención: no se obtuvo nada; si el pedido es de otra corrida, su fecha."""
+    if st.get("skipped") == "robots":
+        return {"state": "skip"}
+    unasked = st.get("skipped") or str(st.get("error") or "").startswith("omitido:")
+    if st.get("omitted") != "host" and (st.get("omitted") or unasked):
+        return {"state": "unasked"}
+    return {"state": "down", "askedAt": st.get("checkedAt") if earlier else None}
+
+
+def _feed_state(st: dict, carried_doc: bool = False) -> dict:
+    """``carried_doc``: los estados son los de la publicación anterior (``carriedFrom``): nada se pidió ahora."""
+    earlier = carried_doc or bool(st.get("carried"))
+    if not st.get("ok"):
+        return _unread_feed(st, earlier)
+    live = "earlier" if earlier else "ok" if st.get("active") else "quiet"
+    return {"state": "copy" if st.get("channel") else live, "retrievedAt": st.get("copyAt") or st.get("checkedAt"),
+            "latest": st.get("latest")}
 
 
 def _document_states(official: dict, bsobp: Optional[dict], escenario: Optional[dict]) -> dict[str, dict]:
@@ -316,9 +330,9 @@ def _document_states(official: dict, bsobp: Optional[dict], escenario: Optional[
 
 def _states(health: list[dict], news_dash: Optional[tuple], *documents) -> dict[str, dict]:
     """Por fuente, lo que midió esta corrida. ``news_dash``: (``news/feeds.json``, ``news/clusters.json``) o ``None``."""
-    feeds = news_dash[0].get("feeds") if news_dash else None
+    news = news_dash[0] if news_dash else {}
     states = {h["id"]: _source_state(h) for h in health}
-    states |= {f["id"]: _feed_state(f) for f in feeds or [] if f.get("id")}
+    states |= {f["id"]: _feed_state(f, bool(news.get("carriedFrom"))) for f in news.get("feeds") or [] if f.get("id")}
     return states | _document_states(*documents)
 
 
@@ -332,6 +346,7 @@ def build(health: list[dict], news_dash: Optional[tuple], official: dict, bsobp:
 
 
 STATE_TEXT = {"ok": "respondió", "copy": "copia de respaldo", "kept": "último dato válido", "quiet": "responde, sin publicaciones recientes",
+              "earlier": "lectura anterior: no se pidió en esta corrida", "unasked": "no se pidió en esta corrida",
               "down": "no respondió", "skip": "no se pide: su robots.txt no lo permite"}
 
 

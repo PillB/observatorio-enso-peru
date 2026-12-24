@@ -8,6 +8,7 @@ import * as F from './lib/format.js';
 /** Estado de una fuente: color y texto. Las que no se miden una por una no llevan estado. */
 const STATE = {
   ok: ['ok', 'Respondió'], copy: ['watch', 'Copia de respaldo'], kept: ['watch', 'Último dato válido'],
+  earlier: ['na', 'Lectura anterior'], unasked: ['na', 'No se pidió en esta corrida'],
   quiet: ['na', 'Responde, sin publicaciones recientes'], down: ['alert', 'No respondió'], skip: ['na', 'No se pide: su robots.txt no lo permite'],
 };
 
@@ -26,9 +27,18 @@ export function catalogueSection(data) {
     <div id="src-all"><div class="skeleton"></div></div></section>`;
 }
 
+/** La fecha que explica el estado: del pedido fallido, de la lectura anterior, de lo más reciente o de la obtención. */
+function dateNote(s) {
+  const day = (t) => F.fmtDate(t.slice(0, 10));
+  if (s.askedAt) return `pedido: ${day(s.askedAt)}`;
+  if (s.state === 'earlier' && s.retrievedAt) return `leído: ${day(s.retrievedAt)}`;
+  if (s.latest) return `lo más reciente: ${day(s.latest)}`;
+  return s.retrievedAt ? `obtenido: ${day(s.retrievedAt)}` : '';
+}
+
 function stateCell(s) {
   const st = STATE[s.state];
-  const when = s.latest ? `lo más reciente: ${F.fmtDate(s.latest.slice(0, 10))}` : s.retrievedAt ? `obtenido: ${F.fmtDate(s.retrievedAt.slice(0, 10))}` : '';
+  const when = dateNote(s);
   if (!st && !s.read && !when) return html`<span class="muted small">No se mide por separado</span>`;
   return html`${st ? html`<span class="chip chip-${st[0]}">${st[1]}</span>` : ''}${s.read ? html`<div class="small">Leído: ${s.read}</div>` : ''}${when ? html`<div class="muted small">${when}</div>` : ''}`;
 }

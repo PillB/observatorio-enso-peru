@@ -439,7 +439,7 @@ Boletín). No es otra lista escrita a mano:
 
 `tests/test_catalogo.py` falla si el código pide datos a un servidor que no está en la lista. No se listan las páginas
 que el recolector del Perú solo archiva o mide, porque ningún dato del sitio sale de ellas. El estado es el que midió
-la corrida: una copia nunca sale como «Respondió», y lo que no se mide por separado se dice así.
+la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió», lo que no se pidió no sale como caído, y lo que no se mide por separado se dice así.
 
 ## Fuentes evaluadas y no usadas
 

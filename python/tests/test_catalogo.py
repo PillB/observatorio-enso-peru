@@ -160,6 +160,29 @@ def test_a_copy_or_a_kept_value_is_never_shown_as_a_live_answer():
     assert "state" not in by["natural-earth"] and "state" not in by["gestion"], "lo que nadie midió no lleva estado"
 
 
+def _feed_states(feeds, **doc):
+    return {r["id"]: r for r in C.build([], ({"feeds": feeds, **doc}, {}), {})["sources"]}
+
+
+def test_a_feed_nobody_asked_is_not_shown_as_an_outage():
+    base = {"ok": False, "active": False, "checkedAt": "2026-12-24T12:01:29Z"}
+    by = _feed_states([{**base, "id": "rpp", "skipped": "reader-unknown"}, {**base, "id": "ciifen", "omitted": "deadline"},
+                       {**base, "id": "radio-nacional", "error": "omitido: se agotó el tiempo"},
+                       {**base, "id": "indeci-coen", "omitted": "host", "error": "omitido: el servidor no respondió"}])
+    assert [by[i]["state"] for i in ("rpp", "ciifen", "radio-nacional")] == ["unasked"] * 3
+    assert by["indeci-coen"]["state"] == "down", "su servidor sí falló en esta corrida"
+
+
+@pytest.mark.parametrize("mark,doc", [({"carried": True}, {}), ({}, {"carriedFrom": "2026-12-23T12:30:00Z"})])
+def test_a_reading_from_an_earlier_run_says_so(mark, doc):
+    """El feed que se lee una vez al día (``carried``) y la corrida que no pudo leer noticias (``carriedFrom``)."""
+    by = _feed_states([{**f, **mark} for f in FEEDS], **doc)
+    assert by["rpp"]["state"] == by["ciifen"]["state"] == "earlier"
+    assert by["rpp"]["retrievedAt"] == "2026-12-24T12:01:29Z", "la fecha es la de esa lectura"
+    assert by["indeci-coen"]["state"] == "copy" and by["pachamama-radio"]["state"] == "skip"
+    assert by["radio-nacional"]["state"] == "down" and by["radio-nacional"]["askedAt"] == "2026-12-24T02:13:27Z"
+
+
 def test_documents_say_which_one_was_read():
     off = {"enfen": {"informe": {"number": 22, "retrievedAt": "2026-12-24T12:01:40Z"}}}
     bs = {"bulletins": [{"number": 51, "year": 2026, "issued": "2026-12-20"}, {"number": 50, "year": 2026}]}
