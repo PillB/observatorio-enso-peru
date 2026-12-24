@@ -1,0 +1,9 @@
+{
+  "name": "observatorio-revision-ia",
+  "private": true,
+  "description": "Claude Code fijado para la revisión automática de PR. Ver docs/revision-ia.md.",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.358"
+  }
+}

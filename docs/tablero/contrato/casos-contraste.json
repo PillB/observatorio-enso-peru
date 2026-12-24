@@ -1,0 +1,27 @@
+{
+ "version": 1,
+ "descripcion": "Tabla de verdad del motor de contraste, escrita a mano antes del código. «ext» es el rango externo vigente más alto del ámbito de la sede (0 a 3; null = sin dato o atrasado). Las horas son la antigüedad del registro interno. Cambiar un resultado esperado exige decir por qué en el PR.",
+ "resultados": {"cuadra": "las dos partes dicen lo mismo", "no_cuadra": "se contradicen: alguien debe verificar", "falta_dato": "una parte no tiene dato vigente: no se afirma nada"},
+ "casos": [
+  {"id": "R1-a", "regla": "R1", "caso": "Rojo afuera, agencia «abierta» y nadie confirmó el entorno", "ext": 3, "continuidad": {"estado": "abierta", "horas": 2}, "entorno": null, "espera": "no_cuadra"},
+  {"id": "R1-b", "regla": "R1", "caso": "Rojo afuera, abierta y el vigilante confirmó acceso libre hace 1 h", "ext": 3, "continuidad": {"estado": "abierta", "horas": 2}, "entorno": {"acceso": "libre", "horas": 1}, "espera": "cuadra"},
+  {"id": "R1-c", "regla": "R1", "caso": "Igual que b, pero la confirmación tiene 7 h (máximo 6)", "ext": 3, "continuidad": {"estado": "abierta", "horas": 2}, "entorno": {"acceso": "libre", "horas": 7}, "espera": "no_cuadra"},
+  {"id": "R1-d", "regla": "R1", "caso": "Amarillo afuera y abierta: es lo esperable", "ext": 1, "continuidad": {"estado": "abierta", "horas": 2}, "entorno": null, "espera": "cuadra"},
+  {"id": "R1-e", "regla": "R1", "caso": "Fuente externa caída: no se puede decir que cuadra", "ext": null, "continuidad": {"estado": "abierta", "horas": 2}, "entorno": null, "espera": "falta_dato"},
+  {"id": "R2-a", "regla": "R2", "caso": "Cerrada por agua y ninguna fuente externa marca nada: posible punto ciego de la red oficial", "ext": 0, "continuidad": {"estado": "cerrada", "causas": ["agua"], "horas": 1}, "entorno": null, "espera": "no_cuadra"},
+  {"id": "R2-b", "regla": "R2", "caso": "Cerrada por falla de comunicaciones: el clima no tiene por qué explicarla", "ext": 0, "continuidad": {"estado": "cerrada", "causas": ["comunicaciones"], "horas": 1}, "entorno": null, "espera": "cuadra"},
+  {"id": "R2-c", "regla": "R2", "caso": "Cerrada por agua con rojo afuera", "ext": 3, "continuidad": {"estado": "cerrada", "causas": ["agua"], "horas": 1}, "entorno": null, "espera": "cuadra"},
+  {"id": "R3-a", "regla": "R3", "caso": "Abierta, pero el entorno es una isla", "ext": 1, "continuidad": {"estado": "abierta", "horas": 1}, "entorno": {"acceso": "isla", "horas": 1}, "espera": "no_cuadra"},
+  {"id": "R4-a", "regla": "R4", "caso": "Cerrada y su respaldo también está cerrado", "ext": 3, "continuidad": {"estado": "cerrada", "causas": ["agua"], "horas": 1}, "respaldo": {"estado": "cerrada", "horas": 1}, "espera": "no_cuadra"},
+  {"id": "R4-b", "regla": "R4", "caso": "Cerrada y sin respaldo asignado", "ext": 3, "continuidad": {"estado": "cerrada", "causas": ["agua"], "horas": 1}, "respaldo": null, "espera": "falta_dato"},
+  {"id": "R5-a", "regla": "R5", "caso": "Dengue sube 35 % en el departamento y personas reporta 0 enfermos", "dengueCambio": 0.35, "salud": {"enfermos": 0, "suprimido": false, "horas": 5}, "espera": "no_cuadra"},
+  {"id": "R5-b", "regla": "R5", "caso": "Igual, pero el conteo está suprimido (entre 1 y 4): sí hay enfermos", "dengueCambio": 0.35, "salud": {"enfermos": null, "suprimido": true, "horas": 5}, "espera": "cuadra"},
+  {"id": "R5-c", "regla": "R5", "caso": "La semana de dengue está atrasada", "dengueCambio": null, "salud": {"enfermos": 0, "suprimido": false, "horas": 5}, "espera": "falta_dato"},
+  {"id": "R6-a", "regla": "R6", "caso": "Inspección crítica y mantenimiento reporta sin daño", "inspeccion": "critica", "infraestructura": "sin_dano", "espera": "no_cuadra"},
+  {"id": "R6-b", "regla": "R6", "caso": "Inspección crítica y mantenimiento no evaluó", "inspeccion": "critica", "infraestructura": "no_evaluado", "espera": "falta_dato"},
+  {"id": "R7-a", "regla": "R7", "caso": "Rojo afuera y el último dato interno tiene 13 h (máximo 12)", "ext": 3, "continuidad": {"estado": "abierta", "horas": 13}, "entorno": null, "espera": "falta_dato"},
+  {"id": "R8-a", "regla": "R8", "caso": "Aviso amarillo y una estación midió más que su umbral (lo ocurrido en Piura: «moderada» y cayeron 130 mm)", "aviso": 1, "sobreUmbral": 1, "espera": "no_cuadra"},
+  {"id": "R8-b", "regla": "R8", "caso": "Aviso rojo y estación sobre su umbral", "aviso": 3, "sobreUmbral": 1, "espera": "cuadra"},
+  {"id": "R8-c", "regla": "R8", "caso": "Sin lectura de estaciones", "aviso": 1, "sobreUmbral": null, "espera": "falta_dato"}
+ ]
+}

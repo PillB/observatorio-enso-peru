@@ -106,6 +106,7 @@ IDESEP_AVISOS = ("https://idesep.senamhi.gob.pe/geoserver/g_100_01/ows?service=W
                  "&typeName=g_100_01:view_aviso_24horas_5dias_ultimos")
 IDESEP_FEATURES = IDESEP_AVISOS + "&request=GetFeature&maxFeatures=1000&outputFormat=application/json"
 IDESEP_SCHEMA = IDESEP_AVISOS + "&request=DescribeFeatureType"
+SENAMHI_AVISOS = "https://servicios.senamhi.gob.pe/api/risks/weather-warnings"
 #: ICEN oficial (IGP). Su https no responde ni desde el Perú; el http es el que lee la actualización diaria.
 ICEN = "http://met.igp.gob.pe/datos/ICEN.txt"
 
@@ -143,9 +144,8 @@ SOURCES: dict[str, list[str]] = {
         IDESEP_FEATURES,
         IDESEP_SCHEMA,
         # El servicio de avisos de la aplicación del observatorio (sin clave, solo desde el Perú): los vigentes y los
-        # emitidos, que la corrida diaria lee con ``enso.senamhi_api.from_relay`` (las mismas URL).
-        "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active",
-        "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/issued",
+        # emitidos en una lista, que la corrida diaria lee con ``enso.senamhi_api.from_relay`` (la misma URL).
+        SENAMHI_AVISOS,
     ],
     # Copia propia de los feeds del COEN (las mismas URL que el registro): el 21-12-2026 dejaron de responder a
     # Actions y a n8n a la vez y el sitio se quedó sin emergencias del INDECI. La corrida diaria pide el feed directo
@@ -180,8 +180,7 @@ EXPECT: dict[str, str] = {
     "https://enfen.imarpe.gob.pe/wp-json/wp/v2/posts?per_page=10&search=comunicado": "json",
     "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities": "text",
     IDESEP_FEATURES: "json",
-    "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active": "json",
-    "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/issued": "json",
+    SENAMHI_AVISOS: "json",
     IDESEP_SCHEMA: "text",  # esquema XML de la capa
     ICEN: "text",
     "https://sigrid.cenepred.gob.pe/arcgis/rest/services?f=pjson": "json",

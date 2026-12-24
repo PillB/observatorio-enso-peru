@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resumen", "hallazgos", "sin_revisar"],
+  "properties": {
+    "resumen": {
+      "type": "string",
+      "description": "Dos o tres frases: qué hace el PR y si hay algo que corregir antes de fusionarlo."
+    },
+    "hallazgos": {
+      "type": "array",
+      "description": "Del más grave al menos grave. Vacío si no hay nada que corregir.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["archivo", "linea", "gravedad", "titulo", "explicacion"],
+        "properties": {
+          "archivo": { "type": "string", "description": "Ruta del archivo desde la raíz del repositorio." },
+          "linea": { "type": "integer", "description": "Número de línea en la versión nueva, el que trae el diff numerado." },
+          "gravedad": { "type": "string", "enum": ["critica", "importante", "menor"] },
+          "titulo": { "type": "string", "description": "El defecto en una frase." },
+          "explicacion": { "type": "string", "description": "Con qué datos o en qué caso falla, qué sale mal y cómo se corrige." }
+        }
+      }
+    },
+    "sin_revisar": {
+      "type": "array",
+      "description": "Archivos del PR que no se alcanzaron a revisar.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["archivo", "motivo"],
+        "properties": { "archivo": { "type": "string" }, "motivo": { "type": "string" } }
+      }
+    }
+  }
+}
