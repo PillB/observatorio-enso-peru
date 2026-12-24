@@ -99,6 +99,6 @@ def test_every_actions_secret_and_variable_is_named_but_no_value():
 def test_data_branches_written_by_workflows_are_listed():
     doc = _doc()
     text = "\n".join(wf.read_text(encoding="utf-8") for wf in WORKFLOWS.glob("*.yml"))
-    branches = set(re.findall(r"\b(data-(?:archive|peru|n8n|manual))\b", text))
+    branches = set(re.findall(r"\b(data-(?:archive|ecmwf|peru|n8n|manual))\b", text))
     assert {"data-archive", "data-peru", "data-n8n"} <= branches, branches
     assert sorted(b for b in branches if f"| `{b}` |" not in doc) == []

@@ -108,21 +108,47 @@ LICENSES = {
 }
 CITA = "Titular, resumen y enlace (cita, D. Leg. 822, art. 44); el texto es del medio"
 
+#: Las páginas del recolector del Perú que se leen (``_COLLECTOR_READERS``): nombre y uso.
+_PERU = {
+    "https://www.senamhi.gob.pe/?p=aviso-meteorologico": (
+        "Tabla de avisos meteorológicos", "Respaldo del nivel de los avisos meteorológicos"),
+    "https://servicios.senamhi.gob.pe/api/risks/weather-warnings": (
+        "Servicio de avisos de la aplicación del SENAMHI (copia hecha desde el Perú)",
+        "Nivel y vigencia de cada aviso meteorológico, cuando la API no se consulta y esa copia existe"),
+}
+
 #: Lo que ningún catálogo del código tiene: (id, grupo, nombre, institución, dirección, uso, pestañas, condiciones).
 FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("senamhi-idesep-avisos", "alertas", "Nivel y zonas por día de los avisos meteorológicos (GeoServer IDESEP)", "SENAMHI",
      "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos",
      "Nivel de cada aviso meteorológico y qué distritos cubre cada día", _TODO_ALERTA, PUBLICA),
-    # Los dos caminos de enso/senamhi_api.py a la misma tabla: la API pide clave y el servicio solo responde desde el Perú.
+    # Uno de los dos caminos de enso/senamhi_api.py: el otro, el servicio de la aplicación, sale del registro (_PERU).
     ("senamhi-api-avisos", "alertas", "API de interoperabilidad: avisos meteorológicos", "SENAMHI",
      "https://interoperabilidad.senamhi.gob.pe/", "Nivel y vigencia de cada aviso meteorológico. Pide clave: sin ella no se "
      "consulta y se usa la copia hecha desde el Perú", _TODO_ALERTA, PUBLICA),
-    ("senamhi-servicio-avisos", "alertas", "Servicio de avisos de la aplicación del SENAMHI (copia hecha desde el Perú)", "SENAMHI",
-     "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active", "Nivel y vigencia de cada aviso meteorológico, "
-     "cuando la API no se consulta y esa copia existe", _TODO_ALERTA, PUBLICA),
+    ("cdc-dengue", "alertas", "Sala situacional de dengue: casos, muertes y serie semanal por departamento", "MINSA, CDC Perú",
+     "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/", "Salud, en el tablero estratégico, con su fecha de corte", (), PUBLICA),
+    ("defensoria-conflictos", "alertas", "Reporte mensual de conflictos sociales, por departamento", "Defensoría del Pueblo",
+     "https://www.defensoria.gob.pe/adjuntia/prevencion-de-conflictos/", "Contexto social, en el tablero estratégico", (), PUBLICA),
+    ("mtc-vias", "alertas", "Reporte diario de vías nacionales interrumpidas y restringidas", "MTC, centro de emergencias",
+     "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
+     "Transporte, en el tablero estratégico", (), PUBLICA),
+    ("sunass-cortes", "alertas", "Registro de interrupciones del servicio de agua potable", "SUNASS",
+     "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
+     "Cortes de agua en curso por departamento, en el tablero estratégico", (), PUBLICA),
+    ("cdc-diarreas", "alertas", "Boletín semanal de enfermedades diarreicas agudas, por departamento", "MINSA, CDC Perú",
+     "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", (), PUBLICA),
+    ("cdc-respiratorias", "alertas", "Boletín semanal de infecciones respiratorias en menores de 5 años", "MINSA, CDC Perú",
+     "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", (), PUBLICA),
+    ("midagri-mercado", "alertas", "Boletín diario del Gran Mercado Mayorista de Lima: ingreso de alimentos", "MIDAGRI",
+     "https://www.gob.pe/institucion/midagri/informes-publicaciones", "Alimentos, en el tablero estratégico", (), PUBLICA),
     ("cenepred-coen-fen-2027", "riesgo", "Escenario de riesgo ante El Niño 2026-2027, por manzana (Piura, Tumbes y Lambayeque)",
      "CENEPRED", "https://sigrid.cenepred.gob.pe/sigridv3/", "Manzanas en riesgo, con población y viviendas del censo 2017 "
      "(INEI)", ("memoria", "zona"), PUBLICA),
+    ("ecmwf-ens-lluvia", "riesgo", "Probabilidad de lluvia a 15 días (modelo IFS, 51 pronósticos, datos abiertos)", "ECMWF",
+     "https://data.ecmwf.int/forecasts/", "Lo que viene, en el tablero estratégico. Es un modelo, no un aviso", (), "CC BY 4.0"),
+    ("senamhi-sonics-silvia", "riesgo", "Modelos SONICS (crecidas de ríos, 7 días) y SILVIA (movimientos en masa, 3 días)", "SENAMHI",
+     "https://idesep.senamhi.gob.pe/geoserver/", "Lo que viene, en el tablero estratégico. Son modelos, no avisos", (), PUBLICA),
     ("indeci-limites", "territorio", "Límites de distritos, provincias y departamentos", "INDECI (GEOSINPAD)",
      "https://geosinpad.indeci.gob.pe/", "Dibujar los mapas del Perú y ubicar coordenadas",
      ("boletin", "memoria", "zona", "noticias"), PUBLICA),
@@ -251,8 +277,8 @@ def _daily() -> list[dict]:
         rows.append((_alert_row if feed.covers else _news_row)(e, feed))
     for e in _collector_entries(set()):
         if e.url in _COLLECTOR_READERS:  # las demás páginas del recolector solo se archivan
-            rows.append(_row(e, "alertas", "Respaldo del nivel de los avisos meteorológicos", _TODO_ALERTA, PUBLICA)
-                        | {"name": "Tabla de avisos meteorológicos"})
+            name, use = _PERU[e.url]
+            rows.append(_row(e, "alertas", use, _TODO_ALERTA, PUBLICA) | {"name": name})
     return rows
 
 

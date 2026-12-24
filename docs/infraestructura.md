@@ -32,11 +32,14 @@ Horarios en UTC (como los lee GitHub) y en Lima (UTC−5, sin horario de verano)
 |---|---|---|---|
 | `observatory.yml` | `37 4 * * *` y `17 17 * * *`, al subir a `main`, a pedido y por `repository_dispatch` (`enso-refresh`) | 23:37 y 12:17 todos los días | Pruebas, lectura de fuentes y de las copias de `data-peru`, `data-n8n` y `data-manual`, publicación, recorridos de navegador, despliegue en Cloudflare, verificación del sitio en vivo, copia cruda a `data-archive` e incidencias |
 | `watchdog.yml` | `17 */6 * * *` | 01:17, 07:17, 13:17 y 19:17 | Lee el sitio en vivo y abre una incidencia si la publicación está vieja o rota |
+| `tablero.yml` | `4 */1 * * *` y a pedido | Cada hora: 19:04, 20:04, 21:04, 22:04, 23:04, 00:04, 01:04, 02:04, 03:04, 04:04, 05:04, 06:04, 07:04, 08:04, 09:04, 10:04, 11:04, 12:04, 13:04, 14:04, 15:04, 16:04, 17:04, 18:04 | Lee las fuentes externas del tablero estratégico, comprueba el contrato y envía el documento a `/api/tablero/ingesta/externo`; abre una incidencia si el tablero pasa 3 horas sin uno nuevo ([externo](tablero/externo.md)) |
 | `memoria-cosecha.yml` | `41 */6 * * *` | 01:41, 07:41, 13:41 y 19:41 | Cosecha larga del catálogo de Memoria de desastres; abre un PR desde una rama `bot/memoria-desastres/<inicio>` |
 | `probe-sources.yml` | `17 9 * * 1` y a pedido | Lunes 04:17 | Mide qué fuentes responden desde Actions, el Perú y n8n y regenera `registry/sources.json`; si el registro nuevo no pasa las pruebas, lo deja en `bot/registry/main` y abre un issue |
 | `drift-audit.yml` | `43 10 * * 1` | Lunes 05:43 | Relee la última semana de `data-archive` buscando deriva de formato ([auditoria-deriva-fuentes](auditoria-deriva-fuentes.md)) |
+| `tablero-prospectiva.yml` | `40 9 * * *`, `25 11 * * *`, `40 21 * * *` y `25 23 * * *`; sus pruebas, en PR | 04:40, 06:25, 16:40 y 18:25 | Baja las corridas nuevas del ECMWF, las guarda en `data-ecmwf` y envía lo que viene al tablero ([prospectiva](tablero/prospectiva.md)) |
 | `n8n.yml` | `17 13 * * 1`, en PR y al subir | Lunes 08:17 | Prueba los flujos de n8n de punta a punta con dos versiones de n8n |
 | `ci.yml` | En cada pull request | — | Pruebas sin red, complejidad (`lint`) y recorridos de navegador en la imagen de Playwright |
+| `revision-ia.yml` | Al abrir o actualizar un PR de Mirloct, y a pedido | — | Claude revisa el PR y comenta ([revision-ia](revision-ia.md)) |
 | `capture-fixtures.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` | — | Captura respuestas reales de las fuentes para las pruebas |
 | `device-screens.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` | — | Capturas de Noticias en los dispositivos de referencia |
 | `probe-feeds.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` | — | Sondea feeds candidatos (medios regionales, radios, entidades) |
@@ -55,6 +58,7 @@ código:
 |---|---|---|
 | `data-archive` | `observatory.yml` | Cada respuesta cruda de las fuentes, por día (la base del backtest y de la auditoría de deriva) |
 | `data-peru` | Recolector del Perú | Las copias de las fuentes geobloqueadas y su `index.json` (sha256, hora, clase) |
+| `data-ecmwf` | `tablero-prospectiva.yml` (se crea en su primera corrida) | Las corridas del ECMWF de los últimos 180 días, recortadas al Perú, para comparar cada pronóstico con lo que llovió |
 | `data-n8n` | Recolector n8n | Las copias que bajó n8n y su `index.json` |
 | `data-manual` | Function `/api/docs/*` (se crea con la primera subida) | Los PDF que un administrador sube a mano desde `/admin/documentos.html` |
 | `bot/registry/main` | `probe-sources.yml` | Un registro medido que no pasó las pruebas, para revisarlo |
@@ -78,7 +82,7 @@ rutas de analítica responden sin hacer nada y las consolas no inician sesión.
 
 | Dónde | Nombres |
 |---|---|
-| GitHub → *Settings → Secrets and variables → Actions* | Secretos: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (despliegue); `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (correo de alertas, [operaciones](operaciones.md#avisos-por-correo-a-otras-direcciones)); `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET` (comprobar que el boletín está encendido); `ENSO_LLM_EXTRACT_URL`, `ENSO_LLM_EXTRACT_TOKEN` (extractor de respaldo en n8n); `SENAMHI_API_KEY` (opcional: clave de la API de interoperabilidad del SENAMHI para los avisos meteorológicos, [catálogo](catalogo-fuentes.md)); `FIRECRAWL_API_KEY` (escalera de extracción); `IDMC_CLIENT_ID` (cosecha de Memoria de desastres). Variables: `DEPLOY_TARGET`, `CLOUDFLARE_PROJECT`, `SITE_URL`, `GEO_OVERRIDES_URL`, `ALERT_EMAILS`, `ALERT_FROM` |
+| GitHub → *Settings → Secrets and variables → Actions* | Secretos: `TABLERO_INGESTA_TOKEN` (tablero), `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (despliegue); `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (correo de alertas, [operaciones](operaciones.md#avisos-por-correo-a-otras-direcciones)); `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET` (comprobar que el boletín está encendido); `ENSO_LLM_EXTRACT_URL`, `ENSO_LLM_EXTRACT_TOKEN` (extractor de respaldo en n8n); `SENAMHI_API_KEY` (opcional: clave de la API de interoperabilidad del SENAMHI para los avisos meteorológicos, [catálogo](catalogo-fuentes.md)); `FIRECRAWL_API_KEY` (escalera de extracción); `IDMC_CLIENT_ID` (cosecha de Memoria de desastres). En el entorno `revision-ia`, no en el repositorio: `CLAUDE_CODE_OAUTH_TOKEN` ([revisión automática de PR](revision-ia.md)). Variables: `DEPLOY_TARGET`, `CLOUDFLARE_PROJECT`, `SITE_URL`, `TABLERO_MODO` (tablero: `real` cuando deje de ser de ejemplo), `GEO_OVERRIDES_URL`, `ALERT_EMAILS`, `ALERT_FROM`, `REVISION_IA_MODELO` (opcional) |
 | Cloudflare → *enso-peru → Settings* | Vínculo `GEO_DB`; secretos `GEO_USERS`, `DOCS_GITHUB_TOKEN`, `BOLETIN_*`, `RESEND_API_KEY` |
 | n8n (AWS) | Token de GitHub para `data-n8n`, Gmail OAuth2, OpenAI del colega, «Header Auth» del boletín |
 | Equipo del Perú | Token de GitHub de grano fino (solo este repositorio, *Contents: Read and write*) en el archivo de configuración del recolector |

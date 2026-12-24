@@ -13,6 +13,19 @@ updates:
     groups:
       eslint:
         patterns: ["eslint", "espree"]
+  # Claude Code de la revisión automática de PR (docs/revision-ia.md). Después de subirlo, lanza revision-ia.yml a mano
+  # con un PR cualquiera: sus pruebas usan un `claude` de mentira.
+  - package-ecosystem: npm
+    directory: /scripts/revision-ia
+    schedule: { interval: monthly }
   - package-ecosystem: pip
     directory: /python
     schedule: { interval: monthly }
+    # Un solo PR al mes para las subidas menores: cada PR corre toda la CI, y el 24-12-2026 cuatro a la vez dejaron sin
+    # máquinas a los demás. Si el grupo falla, el nombre de la prueba dice qué biblioteca es. Aparte, axe: una versión
+    # nueva trae reglas nuevas y pide su propio arreglo (python/requirements-dev.txt).
+    groups:
+      python:
+        patterns: ["*"]
+        exclude-patterns: ["axe-playwright-python"]
+        update-types: ["minor", "patch"]
