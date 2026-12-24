@@ -117,8 +117,8 @@ export function clave(i) {
 
 /** Para qué decisión sirve lo que está en el mapa. Un detalle (la inflación) toma la de la fila que lo lleva. */
 export function paraDecidir(capa, { inds, ruta, dimDe }) {
-  const decide = capa.decide || inds.find((i) => i.capa === capa.id)?.decide;
-  return decide ? html`<strong>Sirve para decidir</strong> ${decide} <a href="${ruta(dimDe[capa.id])}">Ver las demás</a>` : '';
+  const { decide, contraste } = capa.decide ? capa : inds.find((i) => i.capa === capa.id) || {};
+  return decide ? html`<strong>Sirve para decidir</strong> ${decide} ${contraste || ''} <a href="${ruta(dimDe[capa.id])}">Ver las demás</a>` : '';
 }
 
 function pintaMapa(root, x) {

@@ -10,11 +10,15 @@
   },
   {
    "dimension": "agua",
-   "texto": "Arequipa y Piura: hay cortes reportados que el registro de Sunass no muestra abiertos."
+   "texto": "Arequipa y Piura: hay cortes reportados que Sunass no muestra abiertos."
   },
   {
    "dimension": "alimentos",
-   "texto": "Hectáreas perdidas: 8 536 en Piura según la región; 1 000 en Piura y Tumbes según el ministerio."
+   "texto": "Hectáreas perdidas: 8 536 en Piura (región); 1 000 en Piura y Tumbes (ministerio)."
+  },
+  {
+   "dimension": "alimentos",
+   "texto": "Papa: 30 a 40 % menos a marzo (gremio); 1,3 % menos en 2027 (MIDAGRI)."
   }
  ],
  "alimentos": [
@@ -22,6 +26,8 @@
    "alimento": "Arroz",
    "nivel": "muy alto",
    "expuesto": 62.1,
+   "muyAlto": 15.1,
+   "mencion": null,
    "primero": "San Martín",
    "peso": 24.1,
    "viaCortada": false,
@@ -33,6 +39,8 @@
    "alimento": "Limón",
    "nivel": "alto",
    "expuesto": 88.4,
+   "muyAlto": null,
+   "mencion": null,
    "primero": "Piura",
    "peso": 58.5,
    "viaCortada": true,
@@ -44,6 +52,8 @@
    "alimento": "Mango",
    "nivel": "muy alto",
    "expuesto": 91.7,
+   "muyAlto": null,
+   "mencion": null,
    "primero": "Piura",
    "peso": 67.3,
    "viaCortada": true,
@@ -55,6 +65,8 @@
    "alimento": "Papa",
    "nivel": "alto",
    "expuesto": 24.2,
+   "muyAlto": null,
+   "mencion": "abarca toda la sierra centro y sur; aquí solo Cusco y Puno, sin Ayacucho (12 %) ni otros",
    "primero": "Puno",
    "peso": 15.8,
    "viaCortada": true,
@@ -66,6 +78,8 @@
    "alimento": "Cebolla",
    "nivel": null,
    "expuesto": null,
+   "muyAlto": null,
+   "mencion": "pide vigilar su abastecimiento",
    "primero": "Arequipa",
    "peso": 58.9,
    "viaCortada": true,
@@ -77,6 +91,8 @@
    "alimento": "Zanahoria",
    "nivel": null,
    "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
    "primero": "Arequipa",
    "peso": 35.1,
    "viaCortada": true,
@@ -88,6 +104,8 @@
    "alimento": "Camote",
    "nivel": null,
    "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
    "primero": "Lima",
    "peso": 45.2,
    "viaCortada": true,
@@ -99,6 +117,8 @@
    "alimento": "Tomate",
    "nivel": null,
    "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
    "primero": "Ica",
    "peso": 54.3,
    "viaCortada": false,
@@ -110,6 +130,8 @@
    "alimento": "Yuca",
    "nivel": null,
    "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
    "primero": "Loreto",
    "peso": 32.0,
    "viaCortada": false,
@@ -121,6 +143,8 @@
    "alimento": "Plátano",
    "nivel": null,
    "expuesto": null,
+   "muyAlto": null,
+   "mencion": "reporta daños",
    "primero": "San Martín",
    "peso": 21.5,
    "viaCortada": false,
@@ -132,6 +156,8 @@
    "alimento": "Naranja",
    "nivel": null,
    "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
    "primero": "Junín",
    "peso": 59.4,
    "viaCortada": false,
@@ -143,6 +169,8 @@
    "alimento": "Olluco",
    "nivel": null,
    "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
    "primero": "Cusco",
    "peso": 15.8,
    "viaCortada": false,
@@ -173,6 +201,7 @@
      "tabla": "tablas/riesgo_lluvias.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "nivelFuente": "muy alto",
      "porDepartamento": {
@@ -212,6 +241,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente"
     },
     {
@@ -232,6 +262,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "cuenta": "distritos en emergencia por lluvias",
      "porDepartamento": {
@@ -285,6 +316,7 @@
      "tabla": "tablas/rios.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "total": 113,
      "nivelFuente": "Rojo",
@@ -335,6 +367,7 @@
      "tabla": "tablas/embalses.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "total": 21,
      "salvedad": "Mezcla capacidad útil y total: el orden es orientativo.",
@@ -375,6 +408,7 @@
      "tabla": "tablas/embalses.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "lugar": "20"
     },
@@ -396,6 +430,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente"
     },
     {
@@ -416,6 +451,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente"
     },
     {
@@ -436,6 +472,7 @@
      "tabla": "tablas/emergencias_ana.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "porDepartamento": {
       "02": 3,
@@ -470,6 +507,7 @@
      "tabla": "tablas/vias.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "porDepartamento": {
       "03": 1,
@@ -575,6 +613,7 @@
      "tabla": "tablas/cortes_sunass.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "conexiones": 74686,
      "porDepartamento": {
@@ -669,6 +708,7 @@
      "tabla": "tablas/situacion_agua.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "cuenta": "localidades con corte; las que tienen servicio reducido, racionamiento u otra situación no entran",
      "porDepartamento": {
@@ -734,6 +774,7 @@
      "tabla": "tablas/situacion_agua.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "atrasado",
      "cuenta": "localidades con servicio reducido o racionado, cada una a la fecha de su último dato",
      "porDepartamento": {
@@ -839,6 +880,7 @@
      "tabla": "tablas/deficit_hidrico_distritos.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "porDepartamento": {
       "02": 38,
@@ -881,6 +923,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente"
     }
    ]
@@ -906,6 +949,7 @@
      "tabla": "tablas/vias.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "total": 126,
      "cuenta": "puntos con tránsito interrumpido; los de tránsito restringido no entran",
@@ -965,6 +1009,7 @@
      "tabla": "tablas/vias.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "total": 126,
      "cuenta": "puntos con tránsito restringido; algunos siguen abiertos desde 2020 y no todos son por El Niño",
@@ -1493,6 +1538,7 @@
      "tabla": "tablas/dengue_nacional.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "fallecidos": 393,
      "fallecidosEnInvestigacion": 97,
@@ -1516,6 +1562,7 @@
      "tabla": "tablas/dengue_departamento.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "porDepartamento": {
       "13": 34621,
@@ -1565,6 +1612,7 @@
      "tabla": "tablas/dengue_nacional.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "cambio": "97 en investigación"
     }
@@ -1591,6 +1639,7 @@
      "tabla": "tablas/impacto_lluvias.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "cortoDepartamento": "Fallecidos reportados",
      "puntos": [
@@ -1628,6 +1677,7 @@
      "tabla": "tablas/impacto_lluvias.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "cortoDepartamento": "Desaparecidos reportados",
      "porDepartamento": {
@@ -1662,6 +1712,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente"
     },
     {
@@ -1682,6 +1733,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente"
     },
     {
@@ -1717,6 +1769,7 @@
      "tabla": "tablas/regiones.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "atrasado",
      "cuenta": "conflictos activos de alcance departamental; los latentes, los multirregionales y los nacionales no entran",
      "porDepartamento": {
@@ -1766,6 +1819,7 @@
      "tabla": "tablas/conflictos_agua.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "atrasado",
      "cuenta": "conflictos de octubre que tienen que ver con el agua o El Niño; las protestas de diciembre no entran",
      "porDepartamento": {
@@ -1921,6 +1975,7 @@
      "tabla": "tablas/conflictos_agua.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "cuenta": "protestas de diciembre que recogió la prensa; los conflictos del reporte de la Defensoría no entran",
      "porDepartamento": {
@@ -1969,6 +2024,7 @@
      "tabla": "tablas/antecedentes_saqueos.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "porDepartamento": {
       "02": 4,
@@ -2298,6 +2354,7 @@
      "tabla": "tablas/regiones.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "porDepartamento": {
       "01": 20.4,
@@ -2346,6 +2403,7 @@
      "tabla": "tablas/regiones.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "porDepartamento": {
       "01": 29.7,
@@ -2383,11 +2441,11 @@
    "id": "alimentos",
    "indicadores": [
     {
-     "id": "arroz-riesgo",
-     "titulo": "Arroz en zonas de riesgo muy alto",
-     "corto": "Arroz en riesgo muy alto, %",
+     "id": "arroz-expuesto",
+     "titulo": "Arroz de los departamentos que nombra la alerta",
+     "corto": "Arroz en zonas de alerta, %",
      "valor": 62.1,
-     "unidad": "% de la producción nacional de 2025, como mínimo, en departamentos con riesgo muy alto",
+     "unidad": "% de la producción nacional de 2025, como mínimo, en los departamentos que nombra la alerta",
      "rango": null,
      "metodo": "cálculo propio",
      "fuente": "MIDAGRI: Alerta Agropecuaria N.° 5 y El Agro en Cifras",
@@ -2396,11 +2454,13 @@
      "consultado": "2026-12-24",
      "maxDias": 16,
      "motivo": null,
-     "nota": "Es producción expuesta, no perdida: la alerta señala valles o zonas, y aquí cuenta el departamento entero. La alerta es una valoración preventiva.",
+     "nota": "Es producción expuesta, no perdida: la alerta señala valles o zonas, y aquí cuenta el departamento entero. La alerta es una valoración preventiva. El riesgo del arroz es muy alto en el país. Por departamento, el SENAMHI da muy alto solo a Tumbes y Piura, y alto a Lambayeque y La Libertad. «Selva norte» se tomó como San Martín, sin nivel propio; Amazonas (9,6 %) no se cuenta.",
      "tabla": "tablas/riesgo_cultivos.csv",
      "anterior": null,
      "decide": "si asegurar arroz de otras zonas o importado, y qué valles proteger primero.",
+     "contraste": "El MIDAGRI descarta escasez.",
      "estado": "vigente",
+     "cambio": "en muy alto, 15,1 (Piura)",
      "porDepartamento": {
       "13": 9.5,
       "14": 13.4,
@@ -2409,15 +2469,15 @@
       "24": null
      },
      "cortoDepartamento": "Arroz del país, %",
-     "cuenta": "qué parte del arroz del país produjo en 2025 cada departamento que el MIDAGRI pone en riesgo muy alto",
-     "motivoSinDato": "está en riesgo, pero no entre los cinco que más producen, y el cuadro no trae su cifra."
+     "cuenta": "qué parte del arroz del país produjo en 2025 cada departamento de las zonas que nombra la alerta del MIDAGRI",
+     "motivoSinDato": "la alerta lo nombra, pero no está entre los cinco que más producen, y el cuadro no trae su cifra."
     },
     {
-     "id": "limon-riesgo",
-     "titulo": "Limón en zonas de riesgo alto",
-     "corto": "Limón en riesgo alto, %",
+     "id": "limon-expuesto",
+     "titulo": "Limón de los departamentos que nombra la alerta",
+     "corto": "Limón en zonas de alerta, %",
      "valor": 88.4,
-     "unidad": "% de la producción nacional de 2025, como mínimo, en departamentos con riesgo alto",
+     "unidad": "% de la producción nacional de 2025, como mínimo, en los departamentos que nombra la alerta",
      "rango": null,
      "metodo": "cálculo propio",
      "fuente": "MIDAGRI: Alerta Agropecuaria N.° 5 y El Agro en Cifras",
@@ -2426,19 +2486,21 @@
      "consultado": "2026-12-24",
      "maxDias": 16,
      "motivo": null,
-     "nota": "Es producción expuesta, no perdida: la alerta señala valles o zonas, y aquí cuenta el departamento entero. La alerta es una valoración preventiva.",
+     "nota": "Es producción expuesta, no perdida: la alerta señala valles o zonas, y aquí cuenta el departamento entero. La alerta es una valoración preventiva. El riesgo del limón es alto.",
      "tabla": "tablas/riesgo_cultivos.csv",
      "anterior": null,
      "decide": "si buscar otro origen: casi todo el limón sale de tres departamentos vecinos.",
+     "contraste": "El MIDAGRI descarta escasez.",
      "estado": "vigente",
+     "cambio": "",
      "porDepartamento": {
       "14": 13.2,
       "20": 58.5,
       "24": 16.7
      },
      "cortoDepartamento": "Limón del país, %",
-     "cuenta": "qué parte del limón del país produjo en 2025 cada departamento que el MIDAGRI pone en riesgo alto",
-     "motivoSinDato": "está en riesgo, pero no entre los cinco que más producen, y el cuadro no trae su cifra."
+     "cuenta": "qué parte del limón del país produjo en 2025 cada departamento de las zonas que nombra la alerta del MIDAGRI",
+     "motivoSinDato": "la alerta lo nombra, pero no está entre los cinco que más producen, y el cuadro no trae su cifra."
     },
     {
      "id": "papa-alza",
@@ -2458,13 +2520,14 @@
      "tabla": "tablas/precios_mayoristas_mes.csv",
      "anterior": null,
      "decide": "si hay que actuar ya sobre el abastecimiento de Lima: papa de otras zonas, compras anticipadas o sustitutos.",
+     "contraste": "El MIDAGRI descarta escasez.",
      "estado": "vigente",
      "cambio": "de S/ 0,73 a 4,89"
     },
     {
      "id": "alimentos-12m",
      "titulo": "Alza de los alimentos, noviembre",
-     "corto": "Alza de alimentos en 12 meses, %",
+     "corto": "Alza de alimentos en un año, %",
      "valor": 8.96,
      "unidad": "% en 12 meses",
      "rango": null,
@@ -2479,6 +2542,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": "si los apoyos atados a la inflación general se quedan cortos: la comida sube más.",
+     "contraste": null,
      "estado": "vigente",
      "capa": "inflacion",
      "cortoDepartamento": "Inflación en 12 meses, %",
@@ -2502,12 +2566,13 @@
      "tabla": "tablas/canasta.csv",
      "anterior": null,
      "decide": "de cuánto tendría que ser un apoyo mensual para que una familia compre la misma comida.",
+     "contraste": null,
      "estado": "vigente"
     },
     {
      "id": "hogares-golpeados",
      "titulo": "Más pobreza y más inflación que el país",
-     "corto": "Departamentos más pobres y más caros",
+     "corto": "Departamentos pobres y caros",
      "valor": 4,
      "unidad": "departamentos con más pobreza y más inflación que el país: Huancavelica, Lima, Pasco y Puno",
      "rango": null,
@@ -2522,6 +2587,7 @@
      "tabla": "tablas/ipc_ciudades.csv",
      "anterior": null,
      "decide": "por dónde empezar un apoyo a los hogares: ahí el alza cae sobre más pobreza.",
+     "contraste": null,
      "estado": "vigente",
      "porDepartamento": {
       "01": 0,
@@ -2572,6 +2638,7 @@
      "tabla": "tablas/siembras.csv",
      "anterior": null,
      "decide": "dónde llevar primero semilla, agua y crédito: lo que no se siembra faltará en 2027.",
+     "contraste": null,
      "estado": "vigente",
      "cambio": "-16,3 %",
      "porDepartamento": {
@@ -2618,13 +2685,14 @@
      "consultado": "2026-12-24",
      "maxDias": 45,
      "motivo": null,
-     "nota": "Es la proyección de un gremio. El MIDAGRI prevé 1,3 % menos papa en todo 2027.",
+     "nota": "Es la proyección de un gremio.",
      "tabla": "tablas/caidas_previstas.csv",
      "anterior": null,
      "decide": "cuánto tiempo queda para asegurar papa: el gremio espera la baja entre enero y marzo.",
+     "contraste": "El MIDAGRI prevé 1,3 % menos papa en todo 2027, otro plazo, y descarta escasez.",
      "estado": "vigente",
      "texto": "30 a 40 % menos",
-     "cambio": "según el gremio"
+     "cambio": "gremio; MIDAGRI: -1,3 % en 2027"
     },
     {
      "id": "produccion-octubre",
@@ -2644,6 +2712,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": "si la baja ya llegó a la oferta o es solo un riesgo: en octubre ya se producía menos.",
+     "contraste": null,
      "estado": "vigente"
     },
     {
@@ -2663,7 +2732,8 @@
      "nota": "La vía está en el mismo departamento; no se sabe si es la que usa ese alimento.",
      "tabla": "tablas/vias.csv",
      "anterior": null,
-     "decide": "qué vías despejar primero para que no falten alimentos en los mercados.",
+     "decide": "qué vías revisar primero, para saber si por ahí salen esos alimentos.",
+     "contraste": null,
      "estado": "vigente",
      "total": 12,
      "porDepartamento": {
@@ -2693,6 +2763,7 @@
      "tabla": "tablas/danos_agricolas.csv",
      "anterior": null,
      "decide": "el tamaño del fondo para resembrar y compensar a los agricultores.",
+     "contraste": null,
      "estado": "vigente"
     },
     {
@@ -2713,6 +2784,7 @@
      "tabla": "tablas/ipc_ciudades.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "cambio": "octubre: 4,83",
      "porDepartamento": {
@@ -2761,6 +2833,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente"
     },
     {
@@ -2781,6 +2854,7 @@
      "tabla": "tablas/precios_mayoristas_mes.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "cambio": "hace un año: 0,73"
     },
@@ -2802,6 +2876,7 @@
      "tabla": "tablas/canasta.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente"
     },
     {
@@ -2822,6 +2897,7 @@
      "tabla": "tablas/siembras.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "porDepartamento": {
       "01": -16.0,
@@ -2871,6 +2947,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente"
     },
     {
@@ -2878,7 +2955,7 @@
      "titulo": "Cultivos en riesgo",
      "corto": "",
      "valor": 8,
-     "unidad": "cultivos y zonas en riesgo muy alto",
+     "unidad": "zonas de arroz y mango, los dos cultivos en riesgo muy alto",
      "rango": null,
      "metodo": "oficial",
      "fuente": "MIDAGRI, Alerta Agropecuaria N.° 5",
@@ -2887,10 +2964,11 @@
      "consultado": "2026-12-24",
      "maxDias": 16,
      "motivo": null,
-     "nota": "Valoración preventiva, no una medición de daños.",
+     "nota": "Valoración preventiva, no una medición de daños. nivel es el del producto en todo el país; nivel_senamhi, el del departamento, que la alerta solo da para el arroz. La alerta dice «selva norte», que aquí es San Martín, y «sierra centro y sur» para la papa, de la que solo nombra a Cusco, Junín y Puno.",
      "tabla": "tablas/riesgo_cultivos.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "total": 27,
      "nivelFuente": "muy alto",
@@ -2902,7 +2980,7 @@
       "22": 1,
       "24": 1
      },
-     "cuenta": "cultivos y zonas en riesgo muy alto; los demás niveles no entran"
+     "cuenta": "zonas de los cultivos en riesgo muy alto; el nivel es el del cultivo en todo el país, no el de cada departamento"
     },
     {
      "id": "produccion-primeros",
@@ -2922,6 +3000,7 @@
      "tabla": "tablas/produccion_2025.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "porDepartamento": {
       "01": 3,
@@ -2967,6 +3046,7 @@
      "tabla": "tablas/urea.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "atrasado",
      "porDepartamento": {
       "01": 2755.0,
@@ -3017,6 +3097,7 @@
      "tabla": "tablas/cifras_sueltas.csv",
      "anterior": null,
      "decide": null,
+     "contraste": null,
      "estado": "vigente",
      "texto": "superior a otros eventos extraordinarios",
      "cambio": "fuerte entre abril y mayo; fin entre julio y agosto"

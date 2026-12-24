@@ -264,7 +264,7 @@
    "consultado": "2026-12-24",
    "frecuencia": "quincenal",
    "maxDias": 16,
-   "nota": "Valoración preventiva, no una medición de daños."
+   "nota": "Valoración preventiva, no una medición de daños. nivel es el del producto en todo el país; nivel_senamhi, el del departamento, que la alerta solo da para el arroz. La alerta dice «selva norte», que aquí es San Martín, y «sierra centro y sur» para la papa, de la que solo nombra a Cusco, Junín y Puno."
   },
   {
    "id": "siembras",

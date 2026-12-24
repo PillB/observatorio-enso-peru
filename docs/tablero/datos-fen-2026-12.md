@@ -95,9 +95,10 @@ Sin mapa, porque su fuente no los da por departamento: alza de los alimentos, pa
 
 La vista muestra nueve cifras elegidas para decidir; el resto queda en «Más datos», dentro del tema.
 
-- **Producción expuesta** (`arroz-riesgo`, `limon-riesgo`): suma lo que produjo en 2025 cada departamento que el MIDAGRI pone
-  en riesgo. No es producción perdida. Es un mínimo, porque el cuadro solo trae los cinco primeros de cada cultivo, y a la vez
+- **Producción expuesta** (`arroz-expuesto`, `limon-expuesto`): suma lo que produjo en 2025 cada departamento de las zonas que
+  nombra la alerta del MIDAGRI. El nivel de la alerta es el del producto en el país; por departamento, solo da el del arroz. No es producción perdida. Es un mínimo, porque el cuadro solo trae los cinco primeros de cada cultivo, y a la vez
   cuenta el departamento entero aunque la alerta nombre solo unos valles.
+- **`contraste`** es lo que dice otra fuente en contra, a la vista junto a la cifra: el MIDAGRI descarta escasez.
 - **`gasto-familia`:** canasta de alimentos de 2025 por el alza en 12 meses. No hay canasta oficial de 2026.
 - **`hogares-golpeados`:** cuenta dos condiciones (pobreza e inflación mayores que las del país). No es un puntaje.
 - **`vias-alimentos`:** la vía interrumpida está en el departamento que más produce; no se sabe si es la que usa ese alimento.

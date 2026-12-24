@@ -94,7 +94,7 @@ def test_la_vista_dice_lo_que_no_cuadra_y_cuanto_esta_al_dia(abre):  # noqa: F81
     page, _, _ = abre("#/publico/fen", ids=None)
     page.clock.set_fixed_time("2026-12-24T18:00:00-05:00")
     page.reload()
-    expect(page.locator(".fen-v-no li")).to_have_count(3)
+    expect(page.locator(".fen-v-no li")).to_have_count(4)
     expect(page.locator(".tb-publica .notice")).to_contain_text("foto del 24 de diciembre de 2026")
     expect(page.locator(".fen-v-cab p")).to_contain_text("33 de 38 cifras al día")  # 4 atrasadas y 2 sin dato
     expect(page.locator('[data-ind="conflictos"] .fen-viejo')).to_have_text("54 d, atrasado")
@@ -284,7 +284,7 @@ def test_alimentos_dice_para_que_decision_sirve_y_compara_alimento_por_alimento(
     from playwright.sync_api import expect
 
     page, _, _ = abre("#/publico/fen", ids=None)
-    page.locator('[data-ind="arroz-riesgo"] button').click()
+    page.locator('[data-ind="arroz-expuesto"] button').click()
     expect(page.locator("#fen-v-decide")).to_contain_text("si asegurar arroz")
     page.locator('[data-ind="alimentos-12m"] button').click()  # lleva al mapa la inflación, con la decisión de su fila
     expect(page.locator("#fen-v-decide")).to_contain_text("los apoyos atados")
@@ -294,5 +294,9 @@ def test_alimentos_dice_para_que_decision_sirve_y_compara_alimento_por_alimento(
     filas = page.locator("section[aria-labelledby=fen-ali-h] tbody tr")
     expect(filas).to_have_count(12)
     assert [t.split("\t")[0].strip() for t in filas.all_inner_texts()[:4]] == ["Mango", "Limón", "Arroz", "Papa"]
+    expect(filas.nth(2)).to_contain_text("15,1 % en departamentos con nivel muy alto")
     expect(filas.nth(2)).to_contain_text("sin dato")  # el precio del arroz
+    expect(filas.filter(has_text="Cebolla")).to_contain_text("sin nivel en la alerta; la alerta pide vigilar")
+    expect(page.locator("section[aria-labelledby=fen-ali-h] > p").first).to_contain_text("El MIDAGRI descarta escasez")
+    expect(page.locator('.card[data-ind="papa-prevista"]')).to_contain_text("1,3 % menos papa en todo 2027")
     expect(page.locator(".fen-decide")).to_have_count(11)

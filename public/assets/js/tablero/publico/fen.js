@@ -83,22 +83,31 @@ function tarjeta(i, hoy) {
     ${valorGrande(i)}
     ${sinDato(i) ? html`<p class="small">${i.motivo}</p>` : ''}
     ${i.decide ? html`<p class="fen-decide"><strong>Sirve para decidir</strong> ${i.decide}</p>` : ''}
+    ${i.contraste ? html`<p class="small">${i.contraste}</p>` : ''}
     <p class="muted small">${fecha}Fuente: ${ext(i.url, i.fuente || 'ver enlace')}.</p>
     ${i.nota ? html`<details class="more"><summary>Cautelas</summary><p class="small">${i.nota}</p></details>` : ''}</article>`;
 }
 
 const pct = (v) => (v === null ? html`<span class="small">sin dato</span>` : html`${numero(v)} %`);
 
+/** Qué dice la alerta de un alimento. Su nivel es el del producto en el país, no el de cada departamento. */
+export function expuesto(a) {
+  const mas = a.mencion ? `; la alerta ${a.mencion}` : '';
+  if (!a.nivel) return html`<span class="small">sin nivel en la alerta${mas}</span>`;
+  const alto = a.muyAlto ? `; ${numero(a.muyAlto)} % en departamentos con nivel muy alto` : '';
+  return html`<strong>${pct(a.expuesto)}</strong> <span class="small">producto en riesgo ${a.nivel}${alto}${mas}</span>`;
+}
+
 /** Un alimento por fila, con lo que hace falta para compararlos: riesgo, precio, mayor productor y su vía. */
 export function tablaAlimentos(alimentos) {
   const fila = (a) => html`<tr><th scope="row">${a.alimento}</th>
-    <td>${a.nivel ? html`<strong>${pct(a.expuesto)}</strong> <span class="small">riesgo ${a.nivel}</span>` : html`<span class="small">no figura en la alerta</span>`}</td>
+    <td>${expuesto(a)}</td>
     <td>${a.precio === null ? pct(null) : `S/ ${a.precio.toFixed(2).replace('.', ',')}`}</td><td>${pct(a.semana)}</td>
     <td>${a.veces === null ? pct(null) : `${numero(a.veces)} veces`}</td>
     <td>${a.primero} <span class="small">(${numero(a.peso)} %)</span></td><td>${a.viaCortada ? html`<strong>sí</strong>` : 'no'}</td></tr>`;
   return html`<section class="card" aria-labelledby="fen-ali-h"><h3 id="fen-ali-h">Alimento por alimento</h3>
-    <p class="small">Primero va el que tiene más producción nacional en departamentos que el MIDAGRI pone en riesgo: es producción expuesta, no perdida. Los precios son del mayorista de Lima. Que haya una vía cortada en el departamento no prueba que sea la que usa ese alimento.</p>
-    <div class="table-wrap" role="region" tabindex="0" aria-labelledby="fen-ali-h"><table class="fen-res"><thead><tr><th scope="col">Alimento</th><th scope="col">Producción expuesta</th><th scope="col">Precio por kg, 17 al 23 dic</th><th scope="col">Cambio en la semana</th><th scope="col">Frente a hace un año</th><th scope="col">Mayor productor</th><th scope="col">Vía nacional cortada ahí</th></tr></thead>
+    <p class="small"><strong>El MIDAGRI descarta escasez</strong>, aunque del norte llega menos arroz, mango y limón (Alerta Agropecuaria N.° 5, 16 de diciembre). Primero va el alimento con más producción nacional en los departamentos que nombra esa alerta: es producción expuesta, no perdida. Los precios son del mayorista de Lima. Que haya una vía cortada en el departamento no prueba que sea la que usa ese alimento.</p>
+    <div class="table-wrap" role="region" tabindex="0" aria-labelledby="fen-ali-h"><table class="fen-res"><thead><tr><th scope="col">Alimento</th><th scope="col">Producción en departamentos que nombra la alerta</th><th scope="col">Precio por kg, 17 al 23 dic</th><th scope="col">Cambio en la semana</th><th scope="col">Frente a hace un año</th><th scope="col">Mayor productor</th><th scope="col">Vía nacional cortada ahí</th></tr></thead>
     <tbody>${[...alimentos].sort((a, b) => (b.expuesto ?? -1) - (a.expuesto ?? -1)).map(fila)}</tbody></table></div>
     <p class="small">Falta: el precio del arroz, las existencias y las importaciones de cada alimento, y los precios fuera de Lima.</p></section>`;
 }

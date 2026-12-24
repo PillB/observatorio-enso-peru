@@ -115,9 +115,10 @@ def test_los_rios_cuentan_las_estaciones_con_umbral_aunque_no_tengan_rango():
     ("canasta", {"valor": 462}), ("pobreza", {"valor": 25.7}),            # INEI
     ("siembras", {"valor": -9.4}),                                        # MIDAGRI
     ("urea", {"valor": 2780.0}),
-    # Alimentos, a mano. Arroz: Piura 15,1 + Lambayeque 13,4 + La Libertad 9,5 + San Martín 24,1; Tumbes no está en el cuadro.
-    ("arroz-riesgo", {"valor": 62.1, "porDepartamento": {"13": 9.5, "14": 13.4, "20": 15.1, "22": 24.1, "24": None}}),
-    ("limon-riesgo", {"valor": 88.4}),                                    # 58,5 + 16,7 + 13,2
+    # Alimentos, a mano. Arroz de las zonas que nombra la alerta: Piura 15,1 + Lambayeque 13,4 + La Libertad 9,5 + San Martín 24,1; Tumbes no está en el cuadro.
+    ("arroz-expuesto", {"valor": 62.1, "cambio": "en muy alto, 15,1 (Piura)",
+                        "porDepartamento": {"13": 9.5, "14": 13.4, "20": 15.1, "22": 24.1, "24": None}}),
+    ("limon-expuesto", {"valor": 88.4}),                                    # 58,5 + 16,7 + 13,2
     ("papa-alza", {"valor": 6.7}),                                        # 4,89 entre 0,73
     ("gasto-familia", {"valor": 93}),                                     # 1040 soles por 8,96 %
     ("hogares-golpeados", {"valor": 4, "unidad": "departamentos con más pobreza y más inflación que el país: Huancavelica, Lima, Pasco y Puno"}),
@@ -328,11 +329,12 @@ def test_cada_punto_del_mapa_tiene_lugar_y_es_de_un_departamento_que_cuenta(iden
     ("impacto", "64 según la Fiscalía", "impacto_lluvias", "detalle", "La Fiscalía daba 64 fallecidos"),
     ("alimentos", "8 536 en Piura", "danos_agricolas", "cifra", "8 536 ha perdidas"),
     ("alimentos", "1 000 en Piura y Tumbes", "danos_agricolas", "cifra", "1 000 perdidas"),
+    ("alimentos", "Papa: 30 a 40 % menos a marzo", "caidas_previstas", "caida", "30 a 40 % menos"),
+    ("alimentos", "1,3 % menos en 2027", "caidas_previstas", "caida", "1,3 %"),
     ("agua", "Arequipa y Piura:", "situacion_agua", "departamento", "Arequipa"),
 ])
 def test_lo_que_no_cuadra_usa_las_cifras_de_las_tablas(dimension, dice, tabla, columna, escribe):
-    textos = {d["dimension"]: d["texto"] for d in T.documento()["noCuadra"]}
-    assert dice in textos[dimension]
+    assert [d for d in T.documento()["noCuadra"] if d["dimension"] == dimension and dice in d["texto"]]
     assert [f for f in T.tabla(tabla) if escribe in f[columna]]
 
 
@@ -392,3 +394,27 @@ def test_cada_nombre_de_alimento_existe_en_su_tabla(alimento):
 def test_lo_que_se_ve_de_alimentos_sirve_para_decidir():
     visibles = {i["id"] for d in T.documento()["dimensiones"] if d["id"] == "alimentos" for i in d["indicadores"] if i["corto"]}
     assert len(visibles) == 9 and visibles < set(T.DECIDE)
+
+
+def test_el_riesgo_muy_alto_del_arroz_es_solo_de_tumbes_y_piura():
+    """Alerta N.° 5, cuadro 4: «riesgo muy alto en Tumbes y Piura y alto en Lambayeque y La Libertad»; San Martín, sin nivel."""
+    niveles = {f["ubigeo"]: f["nivel_senamhi"] for f in T.tabla("riesgo_cultivos") if f["cultivo"] == "Arroz"}
+    assert niveles == {"20": "muy alto", "24": "muy alto", "14": "alto", "13": "alto", "22": ""}
+    arroz = next(a for a in T.documento()["alimentos"] if a["alimento"] == "Arroz")
+    assert (arroz["expuesto"], arroz["muyAlto"]) == (62.1, 15.1)
+    i = _indicadores()["arroz-expuesto"]
+    assert "muy alto" not in i["titulo"] + i["corto"] + i["unidad"] + i["cuenta"]
+
+
+def test_un_alimento_que_la_alerta_nombra_sin_nivel_lo_dice():
+    """La alerta pide seguir la cebolla y reporta daños en plátano. De tomate, yuca, camote o zanahoria no dice nada."""
+    filas = {a["alimento"]: a for a in T.documento()["alimentos"]}
+    sin_nivel = {a: f["mencion"] for a, f in filas.items() if f["nivel"] is None}
+    assert {a for a, m in sin_nivel.items() if m} == {"Cebolla", "Plátano"} and len(sin_nivel) == 8
+    assert "Ayacucho" in filas["Papa"]["mencion"]
+
+
+def test_lo_que_dice_el_ministerio_en_contra_esta_a_la_vista():
+    ind = _indicadores()
+    assert all("descarta escasez" in ind[k]["contraste"] for k in ("arroz-expuesto", "papa-alza", "papa-prevista"))
+    assert "1,3 %" in ind["papa-prevista"]["cambio"] and "1,3 %" in ind["papa-prevista"]["contraste"]
