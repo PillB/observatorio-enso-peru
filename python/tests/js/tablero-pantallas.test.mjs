@@ -311,6 +311,14 @@ test('salud: dice cómo cambió el dengue en la semana y no el total del año', 
   assert.match(fila(0), /igual que la semana anterior$/);
 });
 
+test('una vía cortada hoy va antes que los kilómetros que prevé un modelo', () => {
+  const d = copia(), pais = { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' };
+  for (const clase of ['modelo', 'reporte']) d.externo.fuentes.push({ ...d.externo.fuentes[0], id: `vias-${clase}`, clase });
+  const via = (id, clase, nombre, valor) => ({ ...structuredClone(PLANTILLA), id, fuente: `vias-${clase}`, dimension: 'transporte', nombre, valor, nivel: null, ambito: pais });
+  d.externo.indicadores = [via('vias-crecida:PE', 'modelo', 'Kilómetros con crecida', 634.8), via('vias:PE', 'reporte', 'Vías interrumpidas', 6)];
+  assert.equal(fila({ ...d, interno: null }, 'transporte').texto, 'Vías interrumpidas');
+});
+
 test('un estado oficial sin número ni color se llama «Estado» y no «Conteo»', () => {
   const e = { ...structuredClone(PLANTILLA), id: 'enfen-estado:PE', dimension: 'enfen', clase: 'aviso', nombre: 'Alerta de El Niño costero', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: null, denominador: null, unidad: 'nivel', anterior: null, nivel: { rango: null, texto: 'Alerta', escala: 'ENFEN', original: 'Alerta' } };
   const fila = afuera(conDocs((d) => { d.externo.indicadores = [e]; }), AHORA).find((f) => f.id === 'enfen');
