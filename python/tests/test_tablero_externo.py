@@ -55,7 +55,23 @@ def test_documento_completo_cumple_el_contrato_y_cabe(tmp_path):
     assert salida == 0
     assert time.monotonic() - reloj < 20
     assert validar.validar("externo", doc) == []
-    assert (tmp_path / "doc.json").stat().st_size < 300_000
+    # La meta era 300 kB. Sin los distritos cuyo aviso difiere del de su provincia (519 ese día) se cumple a 6 kB; con
+    # ellos pesa más, y sin ellos una agencia en amarillo saldría en rojo (docs/tablero/externo.md).
+    assert (tmp_path / "doc.json").stat().st_size < 600_000
+
+
+def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monkeypatch):
+    _, entero = corre(tmp_path)
+    monkeypatch.setattr(externo, "TOPE_BYTES", 400_000)
+    reporte = tmp_path / "r.json"
+    salida, corto = corre(tmp_path, FIXTURES, "--reporte", str(reporte))
+    assert salida == 0
+    fuera = set(por_id(entero)) - set(por_id(corto))
+    assert len(fuera) == 519
+    assert all(len(i) == len("aviso-lluvia:140101") for i in fuera)
+    assert por_id(corto)["aviso-lluvia:1401"] == por_id(entero)["aviso-lluvia:1401"]
+    assert validar.validar("externo", corto) == []
+    assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == ["tablero-recortado"]
 
 
 def _sin_dato(i: dict) -> bool:

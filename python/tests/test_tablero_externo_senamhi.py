@@ -310,5 +310,95 @@ def test_cero_avisos_con_la_capa_respondiendo_es_normal(tmp_path):
     # El 27 a las 06:00 de Lima ya terminaron el 532 y el 533: la capa sigue contestando y no hay aviso de lluvia.
     filas = leido(s.avisos, "2026-12-27T11:00:00Z")
     assert {(i["estado"], i["nivel"]["rango"]) for i in filas.values()} == {("vigente", 0)}
-    vacio = {i["id"]: i for i in s.quebradas(con_filas(tmp_path, "quebradas", [])).indicadores}
+    ctx = con_filas(tmp_path, "quebradas", [])
+    ctx.capas["expuestos-vias"] = []
+    vacio = {i["id"]: i for i in s.quebradas(ctx).indicadores}
     assert (vacio["quebradas-distritos:PE"]["estado"], vacio["quebradas-distritos:PE"]["valor"]) == ("vigente", 0)
+
+
+# --- Hallazgos del red team (puerta A) ---------------------------------------------------------------------------------------
+
+def test_un_distrito_con_otro_nivel_que_su_provincia_se_dice_aparte():
+    """El 24 de diciembre la provincia de Chiclayo estaba en rojo por sus distritos altos; Chiclayo distrito, en amarillo."""
+    ids = leido(s.avisos)
+    assert (ids["aviso-lluvia:1401"]["nivel"]["rango"], ids["aviso-lluvia:140101"]["nivel"]["rango"]) == (3, 1)
+    assert ids["aviso-lluvia:140101"]["ambito"] == {"nivel": "distrito", "codigo": "140101", "nombre": "Chiclayo"}
+    finos = [i for i in ids if len(i) == len("aviso-lluvia:140101")]
+    assert len(finos) == 519
+    # El nivel de una provincia es el más alto de los suyos: un distrito aparte siempre está por debajo.
+    assert all(ids[i]["nivel"]["rango"] < ids[i[:-2]]["nivel"]["rango"] for i in finos)
+
+
+def _estaciones_con(cambia) -> list[dict]:
+    filas = filas_de("estaciones")
+    cambia(next(f for f in filas if f["id"].endswith(".47E0415A"))["properties"])  # Puente Ñácara, Piura
+    return filas
+
+
+@pytest.mark.parametrize("hora, esperado", [
+    ("2026-12-24T08:00:00Z", (3, "atrasado", 2)),   # calló hace 7 h en rojo: su departamento no baja a naranja
+    ("2026-12-21T15:00:00Z", (2, "vigente", 1))])   # hace más de 3 días: ya no dice nada de hoy
+def test_una_estacion_que_calla_en_rojo_no_baja_a_su_departamento(tmp_path, hora, esperado):
+    filas = _estaciones_con(lambda p: p.update(nivel=3, fecha_hora=hora))
+    lectura = s.rios(con_filas(tmp_path, "estaciones", filas))
+    piura = next(i for i in lectura.indicadores if i["id"] == "rio-umbral:20")
+    assert (piura["nivel"]["rango"], piura["estado"], piura["valor"]) == esperado
+    assert ("1 callaron sobre su umbral" in lectura.detalle) == (esperado[1] == "atrasado")
+
+
+def test_quebradas_vacia_con_vias_expuestas_hoy_no_es_sin_aviso(tmp_path):
+    con_filas(tmp_path, "expuestos-vias", filas_de("expuestos-vias"))
+    with pytest.raises(FuenteCaida, match="llegó vacía, pero 719"):
+        s.quebradas(con_filas(tmp_path, "quebradas", []))
+    # Al día siguiente, ya vencido lo expuesto, una capa vacía sí es «ningún aviso».
+    mas_tarde = s.quebradas(con_filas(tmp_path, "quebradas", [], ahora="2026-12-25T20:00:00Z"))
+    assert mas_tarde.indicadores[0]["valor"] == 0
+
+
+def test_quebradas_vacia_sin_poder_comprobarlo_es_un_hueco(tmp_path):
+    with pytest.raises(FuenteCaida, match="no se pudo comprobar"):
+        s.quebradas(con_filas(tmp_path, "quebradas", []))
+
+
+@pytest.mark.parametrize("cambio", [{"nivel": None}, {"fecha_hora": None}, {"nom_departamento": "OTRO"}])
+def test_una_estacion_ilegible_no_apaga_a_las_demas(tmp_path, cambio):
+    lectura = s.rios(con_filas(tmp_path, "estaciones", _estaciones_con(lambda p: p.update(cambio))))
+    ids = {i["id"]: i for i in lectura.indicadores}
+    assert (ids["rio-estacion:47E0415A"]["estado"], ids["rio-estacion:47E0415A"]["valor"]) == ("sin_dato", None)
+    assert sum(i.startswith("rio-estacion:") for i in ids) == 143
+    assert lectura.censo[0] == 143
+    assert [c for c, _ in lectura.avisos] == ["tablero-fila-ilegible"]
+
+
+def test_un_nivel_fuera_de_escala_si_apaga_la_capa(tmp_path):
+    with pytest.raises(FuenteCaida, match="fuera de la escala"):
+        s.rios(con_filas(tmp_path, "estaciones", _estaciones_con(lambda p: p.update(nivel=4))))
+
+
+def test_muchas_filas_ilegibles_son_una_capa_que_cambio(tmp_path):
+    filas = filas_de("estaciones")
+    for f in filas[:8]:  # el 5 % de 143 es 7,15
+        f["properties"]["fecha_hora"] = None
+    with pytest.raises(FuenteCaida, match="8 de 143"):
+        s.rios(con_filas(tmp_path, "estaciones", filas))
+    filas[7]["properties"]["fecha_hora"] = "2026-12-24T14:00:00Z"
+    assert len(s.rios(con_filas(tmp_path, "estaciones", filas)).indicadores) == 26 + 143
+
+
+@pytest.mark.parametrize("valor", [None, 131, "12,22"])
+def test_un_embalse_imposible_queda_sin_dato_y_los_otros_siguen(tmp_path, valor):
+    filas = filas_de("embalses")
+    malo = next(f for f in filas if f["id"].endswith("N_POE001"))
+    malo["properties"]["porcentaje"] = valor
+    ids = {i["id"]: i for i in s.embalses(con_filas(tmp_path, "embalses", filas)).indicadores}
+    assert (len(ids), ids["embalse:N_POE001"]["estado"]) == (24, "sin_dato")
+
+
+def test_filas_repetidas_cuentan_una_vez(tmp_path):
+    filas = filas_de("umbrales")
+    ids = {i["id"]: i for i in s.umbrales(con_filas(tmp_path, "umbrales", filas + filas)).indicadores}
+    assert (ids["umbral-lluvia:PE"]["valor"], ids["umbral-lluvia-atrasadas:PE"]["denominador"]) == (2, 218)
+    otra = json.loads(json.dumps(filas[0]))
+    otra["properties"]["pp"] = 99
+    with pytest.raises(FuenteCaida, match="dos elementos distintos"):
+        s.umbrales(con_filas(tmp_path, "umbrales", [*filas, otra]))

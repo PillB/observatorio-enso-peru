@@ -20,7 +20,8 @@ from typing import Callable, Iterable, Optional
 from .. import senamhi_idesep as idesep
 from ..zonas import by_unit
 from .ext_base import (LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, codigo_distrito,
-                       departamentos, desde_iso, dia_lima, horas, hueco, indicador, iso, nivel, numero, provincias)
+                       departamentos, desde_iso, dia_lima, dicho_de, distritos, fila_a_fila, horas, hueco, indicador, iso, nivel,
+                       numero, provincias)
 
 OWS = "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json"
 LICENCIA = "Información pública (Ley N° 27806)"
@@ -183,15 +184,24 @@ def _lugares(por_lugar: dict[str, int]) -> list[str]:
     return departamentos() + [p for p in provincias() if por_lugar.get(p[:2])]
 
 
+def _distintos(niveles: dict[str, int], por_lugar: dict[str, int]) -> dict[str, int]:
+    """Los distritos cuyo nivel no es el de su provincia, que lleva el más alto de los suyos: el 24 de diciembre de 2026
+    Chiclayo distrito estaba en amarillo y su provincia en rojo. Un distrito que no figura tiene el de su provincia."""
+    todos = {d: niveles.get(d, 0) for d in distritos() if por_lugar.get(d[:4])}
+    return {d: n for d, n in todos.items() if n != por_lugar[d[:4]]}
+
+
 def avisos(ctx: Contexto) -> Lectura:
     lluvia, otros, fin = _separa(ctx)
     niveles = _distritos(ctx, lluvia)
     por_lugar = {**by_unit(niveles, 2), **by_unit(niveles, 4)}
+    finos = _distintos(niveles, por_lugar)
+    por_lugar.update(finos)
     silencio = horas(ctx.ahora, fin) > SILENCIO_HORAS
     motivo = "El SENAMHI no publica un aviso nuevo hace más de 7 días: puede que la capa no se actualice" if silencio else None
     filas = [indicador(f"aviso-lluvia:{c}", "lluvia", NOMBRE_AVISO, "nivel", AVISOS, ambito(c), por_lugar.get(c, 0) + 1,
                        ctx.ahora, nivel_=_nivel_aviso(por_lugar.get(c, 0)), atrasado=motivo)
-             for c in _lugares(por_lugar)]
+             for c in [*_lugares(por_lugar), *finos]]
     raros = sorted({m["fen"] for _, _, m in lluvia} - LLUVIA)
     dicho = [("tablero-fenomeno-nuevo", f"cod_fen sin clasificar, contado como lluvia: {raros}")] if raros else []
     return Lectura(filas, ctx.ahora, detalle=_detalle_avisos(lluvia, otros), avisos=dicho)
@@ -283,14 +293,14 @@ def _con_mm(f: dict) -> bool:
     return f["pasa"] and None not in (f["p"]["pp"], f["p"]["pp_acum"])
 
 
-def _detalle_umbrales(filas: list[dict]) -> str:
-    texto = f"{sum(f['al_dia'] for f in filas)} de {len(filas)} estaciones al día"
+def _detalle_umbrales(filas: list[dict], total: int) -> str:
+    texto = f"{sum(f['al_dia'] for f in filas)} de {total} estaciones al día"
     mudas = sum(f["pasa"] and not f["al_dia"] for f in filas)
     return texto + (f"; {mudas} de las atrasadas habían llegado a su umbral en su última lectura" if mudas else "")
 
 
 def umbrales(ctx: Contexto) -> Lectura:
-    filas = [_estacion_umbral(p, ctx.ahora) for p in ctx.elementos("umbrales", UMBRALES_URL)]
+    filas, malas = fila_a_fila(ctx.elementos("umbrales", UMBRALES_URL), lambda p: _estacion_umbral(p, ctx.ahora), "umbrales")
     if not filas:
         raise FuenteCaida("la capa de umbrales llegó sin ninguna estación")
     _reloj(filas, ctx.ahora, "umbrales")
@@ -300,7 +310,8 @@ def umbrales(ctx: Contexto) -> Lectura:
     salida.append(indicador("umbral-lluvia-atrasadas:PE", "lluvia", "Estaciones de lluvia con más de 2 h de atraso",
                             "estaciones", UMBRALES, dict(PERU), len(filas) - len(al_dia), ctx.ahora, denominador=len(filas)))
     salida += map(_estacion_superada, filter(_con_mm, filas))
-    return Lectura(salida, max(f["hora"] for f in al_dia or filas), (len(filas), len(al_dia)), _detalle_umbrales(filas))
+    return Lectura(salida, max(f["hora"] for f in al_dia or filas), (len(filas) + len(malas), len(al_dia)),
+                   _detalle_umbrales(filas, len(filas) + len(malas)), dicho_de(malas, "umbrales"))
 
 
 # --- 3. Estaciones de río ---------------------------------------------------------------------------------------------------
@@ -345,27 +356,49 @@ def _estacion_rio(f: dict) -> dict:
                      p["nivel"], f["hora"], nivel_=f["nivel"], atrasado=tarde)
 
 
-def _rios_en(codigo: str, filas: list[dict]) -> dict:
+#: Una estación que calló hace menos de esto cuenta con su último nivel: una crecida es lo que las deja mudas.
+HORAS_MUDA = 72
+
+
+def _mudas(filas: list[dict], ahora: datetime) -> list[dict]:
+    """Las que callaron hace poco estando sobre su umbral."""
+    return [f for f in filas if not f["al_dia"] and f["nivel"]["rango"] and 0 <= horas(ahora, f["hora"]) <= HORAS_MUDA]
+
+
+def _rios_en(codigo: str, filas: list[dict], ahora: datetime) -> dict:
     base = (f"rio-umbral:{codigo}", "rios", "Estaciones de río sobre su umbral", "estaciones", RIOS, ambito(codigo))
     miden = [f for f in filas if f["al_dia"] and f["nivel"]["rango"] is not None]
+    mudas = _mudas(filas, ahora)
     if not filas:
         return hueco(*base, "El SENAMHI no tiene estaciones de río aquí")
-    if not miden:
+    if not miden and not mudas:
         return hueco(*base, f"Sus {len(filas)} estaciones están atrasadas o inactivas")
-    peor = max(miden, key=lambda f: f["nivel"]["rango"])
-    return indicador(*base, sum(f["nivel"]["rango"] > 0 for f in miden), max(f["hora"] for f in miden),
-                     denominador=len(miden), nivel_=peor["nivel"])
+    peor = max(miden + mudas, key=lambda f: f["nivel"]["rango"])
+    # Si el nivel más alto es el de una que calló, se mantiene y se dice: sin ella, el departamento bajaría de color.
+    dicho = f"Estaciones que dejaron de transmitir estando sobre su umbral: {len(mudas)}" if peor in mudas else None
+    return indicador(*base, sum(f["nivel"]["rango"] > 0 for f in miden + mudas), max(f["hora"] for f in miden + mudas),
+                     denominador=len(miden + mudas), nivel_=peor["nivel"], atrasado=dicho)
+
+
+def _rio_ilegible(p: dict, motivo: str) -> dict:
+    codigo = p["_id"].rsplit(".", 1)[-1]
+    donde = {"nivel": "estacion", "codigo": codigo, "nombre": str(p.get("nom_estacion") or codigo).strip().title()}
+    return hueco(f"rio-estacion:{codigo}", "rios", "Umbral del río en la estación", "nivel", RIOS, donde, f"La estación {motivo}"
+                 if motivo.startswith("llegó") else f"No se pudo leer: {motivo}")
 
 
 def rios(ctx: Contexto) -> Lectura:
-    filas = [_rio(ctx, p) for p in ctx.elementos("estaciones", RIOS_URL)]
+    filas, malas = fila_a_fila(ctx.elementos("estaciones", RIOS_URL), lambda p: _rio(ctx, p), "estaciones de río")
     if not filas:
         raise FuenteCaida("la capa de estaciones de río llegó vacía")
     _reloj(filas, ctx.ahora, "estaciones de río")
     por_dep = _agrupa(filas)
-    al_dia = sum(f["al_dia"] for f in filas)
-    salida = [_rios_en("PE", filas)] + [_rios_en(c, por_dep[c]) for c in departamentos()] + [_estacion_rio(f) for f in filas]
-    return Lectura(salida, max(f["hora"] for f in filas), (len(filas), al_dia), f"{al_dia} de {len(filas)} estaciones al día")
+    al_dia, mudas = sum(f["al_dia"] for f in filas), len(_mudas(filas, ctx.ahora))
+    salida = [_rios_en("PE", filas, ctx.ahora), *(_rios_en(c, por_dep[c], ctx.ahora) for c in departamentos()),
+              *map(_estacion_rio, filas), *(_rio_ilegible(*m) for m in malas)]
+    total = len(filas) + len(malas)
+    detalle = f"{al_dia} de {total} estaciones al día" + (f"; {mudas} callaron sobre su umbral" if mudas else "")
+    return Lectura(salida, max(f["hora"] for f in filas), (total, al_dia), detalle, dicho_de(malas, "estaciones de río"))
 
 
 # --- 4. Embalses ------------------------------------------------------------------------------------------------------------
@@ -376,23 +409,33 @@ EMBALSES = _fuente("senamhi-embalses", "Llenado de embalses", EMBALSES_URL, "obs
                    "agua")
 
 
-def _embalse(p: dict, ahora: datetime) -> dict:
-    lleno, dia = numero(campo(p, "porcentaje"), "embalses, porcentaje"), dia_lima(campo(p, "fecha"))
-    if not 0 <= lleno <= 130:
-        raise FuenteCaida(f"embalses: {p['nom_reservorio']} con {lleno} % de llenado")
+def _donde_embalse(p: dict) -> dict:
     codigo = re.sub(r"[^A-Za-z0-9_-]+", "-", p["_id"].rsplit(".", 1)[-1])
-    donde = {"nivel": "punto", "codigo": codigo,
-             "nombre": f"{campo(p, 'nom_reservorio').title()} ({ambito(codigo_dep(campo(p, 'nom_departamento')))['nombre']})"}
+    return {"nivel": "punto", "codigo": codigo,
+            "nombre": f"{campo(p, 'nom_reservorio').title()} ({ambito(codigo_dep(campo(p, 'nom_departamento')))['nombre']})"}
+
+
+def _base_embalse(p: dict) -> tuple:
+    donde = _donde_embalse(p)
+    return f"embalse:{donde['codigo']}", "agua", "Llenado del embalse", "%", EMBALSES, donde
+
+
+def _embalse(p: dict, ahora: datetime) -> dict:
+    lleno, dia = numero(campo(p, "porcentaje"), "porcentaje"), dia_lima(campo(p, "fecha"))
+    if not 0 <= lleno <= 130:
+        raise FuenteCaida(f"dice {lleno} % de llenado")
     tarde = "El último dato del embalse tiene más de 7 días" if horas(ahora, dia) > EMBALSES.max_horas else None
-    return indicador(f"embalse:{codigo}", "agua", "Llenado del embalse", "%", EMBALSES, donde, lleno, dia, atrasado=tarde)
+    return indicador(*_base_embalse(p), lleno, dia, atrasado=tarde)
 
 
 def embalses(ctx: Contexto) -> Lectura:
-    filas = [_embalse(p, ctx.ahora) for p in ctx.elementos("embalses", EMBALSES_URL)]
+    filas, malas = fila_a_fila(ctx.elementos("embalses", EMBALSES_URL), lambda p: _embalse(p, ctx.ahora), "embalses")
     if not filas:
         raise FuenteCaida("la capa de embalses llegó vacía")
     al_dia = sum(f["estado"] == "vigente" for f in filas)
-    return Lectura(filas, max(desde_iso(f["datosHasta"]) for f in filas), (len(filas), al_dia))
+    huecos = [hueco(*_base_embalse(p), f"No se pudo leer: {motivo}") for p, motivo in malas]
+    return Lectura(filas + huecos, max(desde_iso(f["datosHasta"]) for f in filas), (len(filas) + len(malas), al_dia),
+                   avisos=dicho_de(malas, "embalses"))
 
 
 # --- 5. Aviso de activación de quebradas y lo que está expuesto a él --------------------------------------------------------
@@ -402,6 +445,7 @@ HORAS_QUEBRADAS = 38
 QUEBRADAS_URL = _capa("g_acti_quebrada:view_av_activ_qdra", "nivel,fecha,nombdep,nombprov,nombdist")
 QUEBRADAS = _fuente("senamhi-quebradas", "Aviso de activación de quebradas", QUEBRADAS_URL, "aviso", HORAS_QUEBRADAS,
                     "quebradas")
+CAMPOS_VIAS = "nivel,fecha,nombdep,longitud,tot_dep"
 TARDE_QUEBRADAS = "El último aviso de quebradas publicado ya venció"
 
 
@@ -441,8 +485,21 @@ def _peor_por_distrito(filas: list[dict]) -> dict[tuple, int]:
     return {d: r for d, r in out.items() if r}
 
 
+def _vacia_de_verdad(ctx: Contexto) -> None:
+    """Una capa de avisos sin elementos es «ningún aviso», salvo que lo expuesto a ese mismo aviso diga lo contrario."""
+    try:
+        expuesto = ctx.elementos("expuestos-vias", _capa("g_acti_quebrada:vial_nacional_filter", CAMPOS_VIAS))
+        _, vencido = _vigencia(expuesto, ctx.ahora)
+    except FuenteCaida:
+        raise FuenteCaida("la capa llegó vacía y no se pudo comprobar que no haya aviso") from None
+    if expuesto and not vencido:
+        raise FuenteCaida(f"la capa llegó vacía, pero {len(expuesto)} tramos de vía figuran expuestos a un aviso de hoy")
+
+
 def quebradas(ctx: Contexto) -> Lectura:
     filas = ctx.elementos("quebradas", QUEBRADAS_URL)
+    if not filas:
+        _vacia_de_verdad(ctx)
     dia, tarde = _vigencia(filas, ctx.ahora)
     distritos = _peor_por_distrito(filas)
     salida, sin_codigo = [], []
@@ -468,7 +525,7 @@ _TOTALES = "tot_dep"
 POR_DEPARTAMENTO = {"expuestos-vias", "expuestos-salud"}
 EXPUESTOS = [
     ("expuestos-vias", "Vía nacional en aviso naranja o rojo de quebradas, del total en aviso", "km", "vial_nacional_filter",
-     "nivel,fecha,nombdep,longitud,tot_dep", "nombdep", lambda p: numero(campo(p, "longitud"), "longitud") / 1000, 1000),
+     CAMPOS_VIAS, "nombdep", lambda p: numero(campo(p, "longitud"), "longitud") / 1000, 1000),
     ("expuestos-salud", "Establecimientos de salud en aviso naranja o rojo de quebradas, del total en aviso",
      "establecimientos", "eess_filter", "nivel,fecha,departamen,tot_dep", "departamen", lambda p: 1, 1),
     ("expuestos-escuelas", "Servicios educativos en aviso naranja o rojo de quebradas, del total en aviso", "servicios",

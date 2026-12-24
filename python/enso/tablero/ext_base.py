@@ -15,6 +15,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Callable, Optional
 
+import httpx
+
 from ..severity import SCALES
 from ..textnorm import level_number
 
@@ -26,6 +28,10 @@ MAX_BYTES = 40_000_000
 
 class FuenteCaida(RuntimeError):
     """La fuente no respondió, respondió otra cosa o cambió de formato. El texto es el motivo que ve la persona."""
+
+
+class EscalaCambiada(FuenteCaida):
+    """Un nivel que no está en su escala. No es una fila mala: la fuente cambió, y los demás niveles tampoco valen."""
 
 
 # --- Horas ---------------------------------------------------------------------------------------------------------------
@@ -97,7 +103,7 @@ def nivel(escala: str, original) -> dict:
     nombre, tabla = RANGOS[escala]
     n = _entero(original)
     if n not in tabla:
-        raise FuenteCaida(f"nivel fuera de la escala «{nombre}»: {str(original)[:40]!r}")
+        raise EscalaCambiada(f"nivel fuera de la escala «{nombre}»: {str(original)[:40]!r}")
     rango = tabla[n]
     texto = "Estación inactiva" if rango is None else f"Nivel {n} ({_COLOR[rango]})"
     if escala == "estacion" and rango is not None:
@@ -134,6 +140,10 @@ def departamentos() -> list[str]:
 
 def provincias() -> list[str]:
     return sorted(_gaz().provs)
+
+
+def distritos() -> list[str]:
+    return sorted(_gaz().dists)
 
 
 @lru_cache(maxsize=None)
@@ -211,9 +221,13 @@ class Contexto:
     pedir: Callable[[str, str], bytes]
     estado: dict
 
+    capas: dict = field(default_factory=dict)
+
     def elementos(self, clave: str, url: str) -> list[dict]:
-        """Las propiedades de cada elemento de una capa GeoJSON (con su ``_id``)."""
-        return elementos(self.pedir(clave, url), clave)
+        """Las propiedades de cada elemento de una capa GeoJSON (con su ``_id``). Una capa se pide una vez por corrida."""
+        if clave not in self.capas:
+            self.capas[clave] = elementos(self.pedir(clave, url), clave)
+        return self.capas[clave]
 
 
 def _json(cuerpo: bytes, clave: str) -> dict:
@@ -239,7 +253,46 @@ def elementos(cuerpo: bytes, clave: str) -> list[dict]:
         raise FuenteCaida(f"{clave}: respondió un JSON que no es la capa esperada")
     if isinstance(total, int) and total != len(filas):
         raise FuenteCaida(f"{clave}: la capa dice {total} elementos y llegaron {len(filas)}")
-    return [{**f["properties"], "_id": str(f.get("id") or "")} for f in filas]
+    return _sin_repetidas([{**f["properties"], "_id": str(f.get("id") or "")} for f in filas], clave)
+
+
+def _sin_repetidas(filas: list[dict], clave: str) -> list[dict]:
+    """Cada elemento una vez, por su identificador: repetido, contaría doble. Dos distintos con el mismo no se eligen."""
+    vistos: dict[str, dict] = {}
+    for n, p in enumerate(filas):
+        if vistos.setdefault(p["_id"] or f"#{n}", p) != p:
+            raise FuenteCaida(f"{clave}: dos elementos distintos con el identificador {p['_id']}")
+    return list(vistos.values())
+
+
+#: Hasta esta parte de las filas puede ser ilegible sin que la capa entera deje de valer.
+PARTE_ILEGIBLE = 0.05
+
+
+def fila_a_fila(crudas: list[dict], lee: Callable[[dict], dict], que: str) -> tuple[list[dict], list[tuple[dict, str]]]:
+    """(filas leídas, [(cruda, motivo)] de las que no). Un sensor roto no apaga a los demás; si son muchas las que no se
+    leen, o cambió la escala de niveles, lo que cambió es la capa."""
+    leidas, malas = [], []
+    for p in crudas:
+        try:
+            leidas.append(lee(p))
+        except EscalaCambiada:
+            if not _sin_nivel(p):
+                raise
+            malas.append((p, "llegó sin nivel"))
+        except FuenteCaida as exc:
+            malas.append((p, str(exc)))
+    if len(malas) > max(1, len(crudas) * PARTE_ILEGIBLE):
+        raise FuenteCaida(f"{que}: no se leen {len(malas)} de {len(crudas)} filas; la primera: {malas[0][1]}")
+    return leidas, malas
+
+
+def _sin_nivel(p: dict) -> bool:
+    return p.get("nivel") in (None, "")
+
+
+def dicho_de(malas: list[tuple[dict, str]], que: str) -> list[tuple[str, str]]:
+    return [("tablero-fila-ilegible", f"{que}: {len(malas)} sin leer; la primera: {malas[0][1]}")] if malas else []
 
 
 def _de_archivo(ruta: Path) -> Optional[bytes]:
@@ -271,17 +324,23 @@ def _por_que(intentos: list[dict]) -> str:
     return str(a.get("error") or (f"HTTP {a['status']}" if a.get("status") else a.get("note")) or "sin respuesta")[:160]
 
 
-def pedir_en_vivo(fetcher) -> Callable[[str, str], bytes]:
+def pedir_en_vivo(fetcher, dialogos: Optional[dict] = None) -> Callable[[str, str], bytes]:
     """Pide a la fuente con el cliente del observatorio (robots.txt, reintentos, páginas de verificación). Un bloqueo
-    es un «no»: no se busca otra ruta."""
+    es un «no»: no se busca otra ruta. ``dialogos``: clave → función del cliente, para lo que no es un solo pedido."""
     from ..fetch import FetchError
+
+    def cuerpo(clave: str, url: str) -> bytes:
+        propio = (dialogos or {}).get(clave)
+        return propio(fetcher) if propio else fetcher.get([url], archive=False).body
 
     def pedir(clave: str, url: str) -> bytes:
         try:
-            r = fetcher.get([url], archive=False)
+            respuesta = cuerpo(clave, url)
         except FetchError as exc:
             raise FuenteCaida(f"no respondió ({_por_que(exc.attempts)})") from exc
-        if len(r.body) > MAX_BYTES:
-            raise FuenteCaida(f"respondió {len(r.body)} bytes, más de lo previsto")
-        return r.body
+        except httpx.HTTPError as exc:
+            raise FuenteCaida(f"no respondió ({type(exc).__name__})") from exc
+        if len(respuesta) > MAX_BYTES:
+            raise FuenteCaida(f"respondió {len(respuesta)} bytes, más de lo previsto")
+        return respuesta
     return pedir

@@ -21,13 +21,17 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import ext_corte, ext_senamhi
+from . import ext_cdc, ext_corte, ext_salud, ext_senamhi
 from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, pedir_de, pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
 #: Tiempo para todos los pedidos de una corrida: el robot tiene 10 minutos y la meta es terminar en menos de 5.
 PRESUPUESTO_S = 240
-LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [*ext_senamhi.LECTORES]
+#: La ingesta del tablero no acepta más de 1 MB. Un día con avisos en todo el país pasaría de ahí por los distritos.
+TOPE_BYTES = 900_000
+LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [*ext_senamhi.LECTORES, *ext_salud.LECTORES]
+#: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
+DIALOGOS = {"dengue": ext_cdc.lee}
 
 
 def _huecos(fuente: Fuente, estado: dict, motivo: str) -> list[dict]:
@@ -90,6 +94,27 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
     return doc, eventos
 
 
+def _pesa(doc: dict) -> int:
+    return len(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode())
+
+
+def _por_distrito(i: dict) -> bool:
+    return i["id"].startswith("aviso-lluvia:") and i["ambito"]["nivel"] == "distrito"
+
+
+def recorta(doc: dict, eventos: list[dict]) -> None:
+    """Si el documento no cabe, deja el aviso de lluvia por provincia. Cada distrito queda entonces con el nivel de su
+    provincia, que es el más alto de los suyos: exagera, nunca calla. Un documento rechazado dejaría la pantalla vieja."""
+    if _pesa(doc) <= TOPE_BYTES:
+        return
+    antes = len(doc["indicadores"])
+    doc["indicadores"] = [i for i in doc["indicadores"] if not _por_distrito(i)]
+    ficha = next(f for f in doc["fuentes"] if f["id"] == ext_senamhi.AVISOS.id)
+    ficha["detalle"] = f"{ficha['detalle']}. Hoy solo por provincia: el detalle por distrito no cabe"
+    eventos.append(_evento(ext_senamhi.AVISOS, "tablero-recortado",
+                           f"el documento pasaba de {TOPE_BYTES // 1000} kB: se quitaron {antes - len(doc['indicadores'])} distritos"))
+
+
 def _opciones(argv) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, required=True)
@@ -149,8 +174,9 @@ def _pedidor(fixtures: Optional[Path]):
         return pedir_de(fixtures)
     from ..fetch import Fetcher
 
-    return pedir_en_vivo(Fetcher(timeout=30, retries=2, polite_delay=0.25, allow_archive=False, max_seconds=60,
-                                 budget_s=PRESUPUESTO_S, robots=True))
+    fetcher = Fetcher(timeout=30, retries=2, polite_delay=0.25, allow_archive=False, max_seconds=60,
+                      budget_s=PRESUPUESTO_S, robots=True)
+    return pedir_en_vivo(fetcher, DIALOGOS)
 
 
 def corre(a: argparse.Namespace) -> int:
@@ -158,6 +184,7 @@ def corre(a: argparse.Namespace) -> int:
     ctx = Contexto(ahora, _pedidor(a.fixtures), _estado(a))
     reloj = time.monotonic()
     doc, eventos = documento(ctx, corte)
+    recorta(doc, eventos)
     escribe(a.out, doc)
     if a.estado:
         escribe(a.estado, ctx.estado)
