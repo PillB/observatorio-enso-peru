@@ -26,6 +26,11 @@ PATHS = ("/weather-warnings/active", "/weather-warnings/issued")
 #: con las mismas rutas bajo ``/risks`` (``/risks/weather-warnings/{id}`` es la que usa la página de cada aviso).
 INTERNAL = "https://servicios.senamhi.gob.pe/api/risks"
 RELAY_URLS = tuple(INTERNAL + p for p in PATHS)
+#: Lo que dice la guía de la API (sección «Autenticación») de cada respuesta del gateway: la clave se entrega al
+#: aprobar la cuenta y solo vale desde las IP de origen registradas en ella.
+WHY = {401: " (falta la clave o no existe)",
+       403: " (la IP de origen no está registrada en la cuenta, o la cuenta no tiene acceso a los avisos)",
+       429: " (se superó el límite de consultas por día o por minuto de la cuenta)"}
 ENV = "SENAMHI_API_KEY"
 #: Nivel del aviso (``level``) → clase de la escala del observatorio. 0 y 1 no son avisos (nivel verde).
 LEVEL = {"2": "amarillo", "3": "naranja", "4": "rojo"}
@@ -103,7 +108,7 @@ def load(get: Getter, key: Optional[str] = None, now: Optional[datetime] = None)
         except Exception as exc:  # noqa: BLE001 — sin la API queda la copia del Perú
             return None, f"{path}: {type(exc).__name__}: {exc}"[:200]
         if status != 200:
-            return None, f"{path}: HTTP {status}" + (" (la clave no vale o venció)" if status in (401, 403) else "")
+            return None, f"{path}: HTTP {status}" + WHY.get(status, "")
         bodies.append(body)
     shape = Shape(form="api")
     try:

@@ -58,7 +58,7 @@ def test_without_a_key_nothing_is_requested():
 
 
 @pytest.mark.parametrize("resp,expect", [
-    ({"/weather-warnings/active": 401}, "HTTP 401 (la clave no vale o venció)"),
+    ({"/weather-warnings/active": 401}, "HTTP 401 (falta la clave o no existe)"),
     ({"/weather-warnings/active": 503}, "HTTP 503"),
     ({"/weather-warnings/active": {"status": False, "message": "x", "data": None}}, "sin el sobre de la API"),
 ])
