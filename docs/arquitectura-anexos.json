@@ -261,8 +261,8 @@
      "name_en": "sources.json",
      "what_es": "Por URL: estado (abierta, prohibida, geobloqueo confirmado o sospechado, sin medir o caída), canales y lo que se sabe de su robots.txt (permitido, prohibido o sin leer). Los números al día salen del propio archivo; el sitio muestra el estado de cada fuente en la última corrida.",
      "what_en": "Per URL: status (open, forbidden, confirmed or suspected geoblock, unmeasured or down), channels and what is known of its robots.txt (allowed, forbidden or unread). Current numbers come from the file itself; the site shows each source's status in the latest run.",
-     "meta_es": "commit en main; en otras ramas, a bot/registry/",
-     "meta_en": "committed on main; elsewhere, to bot/registry/",
+     "meta_es": "commit en main (protegida: por PR); en otras ramas, a bot/registry/",
+     "meta_en": "committed on main (protected: by PR); elsewhere, to bot/registry/",
      "tech": [
       "enso-source-registry/1"
      ]
@@ -355,8 +355,8 @@
      "kind": "data",
      "label_es": "genera y valida",
      "label_en": "generates and validates",
-     "explain_es": "Escribe el estado y los canales de cada URL. En main el sondeo hace commit de registry/; en otra rama, a bot/registry/<rama>.",
-     "explain_en": "Writes each URL's status and channels. On main the probe commits registry/; on another branch, to bot/registry/<branch>."
+     "explain_es": "Escribe el estado y los canales de cada URL. En main el sondeo hace commit de registry/ (si está protegida, espera un PR en bot/registry-pr/main); en otra rama, a bot/registry/<rama>.",
+     "explain_en": "Writes each URL's status and channels. On main the probe commits registry/ (if it is protected, it waits for a PR in bot/registry-pr/main); on another branch, to bot/registry/<branch>."
     },
     {
      "from": "google",
@@ -413,6 +413,12 @@
      "then_es": "El resultado va a bot/registry/<rama> y no cambia lo que usa la producción.",
      "if_en": "The probe runs on another branch",
      "then_en": "The result goes to bot/registry/<branch> and does not change what production uses."
+    },
+    {
+     "if_es": "La rama principal está protegida y no acepta el registro nuevo",
+     "then_es": "Queda en bot/registry-pr/main y un issue trae el enlace para abrir el PR. Hasta fusionarlo, Actions, el Perú y n8n siguen con el registro anterior, también con lo que la medición restringe por robots.txt: el issue lo lista.",
+     "if_en": "The default branch is protected and does not take the new registry",
+     "then_en": "It stays in bot/registry-pr/main and an issue carries the link that opens the PR. Until it is merged, Actions, Peru and n8n keep the previous registry, also for what the measurement restricts by robots.txt: the issue lists it."
     }
    ]
   },

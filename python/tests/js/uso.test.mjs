@@ -8,6 +8,7 @@ import { EXPERIMENTS } from '../../../functions/_lib/ab.js';
 import { COOKIE, handle as geo, hashPassword } from '../../../functions/_lib/geo-console.js';
 import { MAX_ROWS, MAX_SECS, ROUTES, ROW_CAP, handle, parseUsage, resetSchemaCache, totals } from '../../../functions/_lib/uso.js';
 import * as client from '../../../public/assets/js/ab.js';
+import { edgeHint } from '../../../public/assets/js/sitio.js';
 import { FakeD1 } from './fake-d1.mjs';
 
 const ORIGIN = 'https://enso-peru.pages.dev';
@@ -109,5 +110,19 @@ describe('versión del sitio en el navegador', () => {
     assert.deepEqual(client.EXPERIMENTS.sitio.variants.map(([v]) => v), EXPERIMENTS.sitio);
     assert.equal(client.EXPERIMENTS.sitio.local, 'A');
     assert.equal(client.EXPERIMENTS.sitio.param, 'sitio');
+  });
+
+  it('la fila agrupada (B) nunca lleva el desvanecido, aunque algo la desborde o lo traiga de la A', () => {
+    // Una fila de 555 px con 7 px de más (un menú bajo la barra de desplazamiento) y las marcas que dejó la A.
+    const row = (...names) => {
+      const set = new Set(names);
+      return { set, scrollWidth: 562, clientWidth: 555, scrollLeft: 0, classList: { contains: (c) => set.has(c), toggle: (c, on) => (on ? set.add(c) : set.delete(c)) } };
+    };
+    const a = row('more-left');
+    edgeHint(a);
+    assert.deepEqual([...a.set], ['more-right']); // la A sí: está al principio y le falta por la derecha
+    const b = row('nav-grouped', 'more-left', 'more-right');
+    edgeHint(b);
+    assert.deepEqual([...b.set], ['nav-grouped']);
   });
 });
