@@ -1,0 +1,469 @@
+{
+ "schema": "tablero-externo/0-provisional",
+ "demo": false,
+ "corte": "2026-12-24",
+ "aviso": "Foto del 24 de diciembre de 2026: no se actualiza sola y no es un aviso oficial. El estado de cada indicador es el de ese día.",
+ "dimensiones": [
+  {
+   "id": "lluvia",
+   "indicadores": [
+    {
+     "id": "lluvia-riesgo",
+     "titulo": "Riesgo por lluvias, 24 al 26 de diciembre",
+     "valor": 292,
+     "unidad": "distritos en riesgo muy alto",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "CENEPRED e INDECI",
+     "url": "https://www.gob.pe/institucion/indeci/noticias/1491890-565-distritos-de-la-costa-norte-y-sierra-en-riesgo-por-precipitaciones",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "motivo": null,
+     "nota": "Es un escenario de riesgo, no un aviso del SENAMHI. La nota suma otros 273 distritos en riesgo alto, sin repartirlos por departamento.",
+     "tabla": "tablas/riesgo_lluvias.csv",
+     "anterior": null,
+     "estado": "vigente",
+     "nivelFuente": "muy alto",
+     "porDepartamento": {
+      "06": 52,
+      "05": 44,
+      "02": 41,
+      "09": 33,
+      "13": 28,
+      "04": 24,
+      "20": 24,
+      "15": 21,
+      "03": 11,
+      "12": 3,
+      "19": 3,
+      "23": 3,
+      "14": 3,
+      "08": 1,
+      "18": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "rios",
+   "indicadores": [
+    {
+     "id": "rios-umbral",
+     "titulo": "Ríos sobre su umbral",
+     "valor": 2,
+     "unidad": "estaciones sobre su umbral naranja o rojo",
+     "rango": 3,
+     "metodo": "oficial",
+     "fuente": "ANA, SNIRH",
+     "url": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+     "corte": "2026-12-24T17:04:00Z",
+     "consultado": "2026-12-24T17:04:00Z",
+     "motivo": null,
+     "nota": "hora_lima es la hora de cada lectura del 24 de diciembre. Cuatro estaciones de Loreto tienen umbrales de estiaje (rojo menor que naranja): no miden crecida. Las demás solo tienen umbral naranja y rojo: por debajo del naranja no se sabe si hay peligro, y rango queda en null aunque la ANA diga «Normal». En la revisión del PR 225, la capa del SENAMHI daba naranja al Chira en Puente Simón Rodríguez con la lectura de las 09:00; la ANA lo da en rojo a las 11:00.",
+     "tabla": "tablas/rios.csv",
+     "anterior": null,
+     "estado": "vigente",
+     "total": 113,
+     "nivelFuente": "Rojo",
+     "rangoPorDepartamento": {
+      "01": null,
+      "02": null,
+      "03": null,
+      "04": null,
+      "05": null,
+      "06": null,
+      "08": null,
+      "09": null,
+      "10": null,
+      "11": null,
+      "12": null,
+      "13": null,
+      "14": null,
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": null,
+      "20": 3,
+      "21": null,
+      "22": null,
+      "23": null,
+      "24": null,
+      "25": 2
+     }
+    },
+    {
+     "id": "embalse-poechos",
+     "titulo": "Embalse Poechos",
+     "valor": 12.2,
+     "unidad": "% de la capacidad total",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "ANA, SNIRH",
+     "url": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PEMBALSES",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "motivo": null,
+     "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí.",
+     "tabla": "tablas/embalses.csv",
+     "anterior": null,
+     "estado": "vigente"
+    }
+   ]
+  },
+  {
+   "id": "quebradas",
+   "indicadores": [
+    {
+     "id": "quebradas",
+     "titulo": "Activación de quebradas",
+     "valor": null,
+     "rango": null,
+     "estado": "sin_dato",
+     "motivo": "No se recopiló. El observatorio ya lee la capa de quebradas del SENAMHI.",
+     "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico"
+    }
+   ]
+  },
+  {
+   "id": "agua",
+   "indicadores": [
+    {
+     "id": "agua-cortes",
+     "titulo": "Cortes de agua en curso",
+     "valor": 15,
+     "unidad": "cortes en curso según su horario anunciado",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "Sunass, registro de interrupciones",
+     "url": "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
+     "corte": "2026-12-24T15:34:00Z",
+     "consultado": "2026-12-24T15:34:00Z",
+     "motivo": null,
+     "nota": "retorno_previsto es la hora que anuncia la empresa: el registro no confirma que el agua volvió. No figuran abiertos los cortes largos de Piura y Talara (ver situacion_agua). causa es una clasificación propia por palabras clave cuando la ficha dice «Otros». cifra_dudosa marca conexiones que no se deben sumar; horario_dudoso, cortes con la misma hora de inicio y de retorno.",
+     "tabla": "tablas/cortes_sunass.csv",
+     "anterior": null,
+     "estado": "vigente",
+     "conexiones": 74686,
+     "porDepartamento": {
+      "04": null,
+      "08": 1,
+      "15": 10,
+      "18": 1,
+      "20": null,
+      "24": 2,
+      "25": 1
+     },
+     "motivoSinDato": "Hay un corte reportado que el registro no muestra abierto: ver agua-cortes-reportados."
+    },
+    {
+     "id": "agua-cortes-reportados",
+     "titulo": "Localidades con corte de agua reportado",
+     "valor": 9,
+     "unidad": "localidades con corte, según Sunass, empresas y prensa",
+     "rango": null,
+     "metodo": "titulares",
+     "fuente": "varias, en cada fila",
+     "url": "",
+     "corte": "2026-12-17",
+     "consultado": "2026-12-24",
+     "motivo": null,
+     "nota": "Cada fila vale a su ultimo_dato, no a hoy. afectados mezcla conexiones, usuarios y personas (ver unidad): no se suma.",
+     "tabla": "tablas/situacion_agua.csv",
+     "anterior": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "04": 1,
+      "15": 2,
+      "20": 3,
+      "24": 3
+     }
+    },
+    {
+     "id": "agua-deficit",
+     "titulo": "Emergencia por déficit hídrico",
+     "valor": 904,
+     "unidad": "distritos en emergencia",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "PCM, DS 158-2026-PCM",
+     "url": "https://cdn.www.gob.pe/uploads/document/file/11170873/8967277-1-ds-n-158-2026-pcm.pdf",
+     "corte": "2026-12-14",
+     "consultado": "2026-12-24",
+     "motivo": null,
+     "nota": "Anexo escaneado, leído con reconocimiento de texto y cotejado con los distritos del INEI. Sangani (Junín) no está en el nomenclátor del repositorio y lleva el código de su provincia.",
+     "tabla": "tablas/deficit_hidrico_distritos.csv",
+     "anterior": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "02": 38,
+      "03": 85,
+      "04": 42,
+      "05": 83,
+      "06": 2,
+      "08": 116,
+      "09": 73,
+      "10": 71,
+      "12": 113,
+      "13": 20,
+      "15": 2,
+      "16": 29,
+      "17": 6,
+      "18": 17,
+      "19": 28,
+      "21": 110,
+      "22": 32,
+      "23": 28,
+      "25": 9
+     }
+    }
+   ]
+  },
+  {
+   "id": "transporte",
+   "indicadores": [
+    {
+     "id": "vias-interrumpidas",
+     "titulo": "Vías nacionales interrumpidas",
+     "valor": 7,
+     "unidad": "puntos con tránsito interrumpido",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "MTC, COES, reporte N.° 056-2026 (mañana)",
+     "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "motivo": null,
+     "nota": "fecha es la del daño: hay restricciones abiertas desde 2020. No todas se deben a El Niño (ver causa y origen).",
+     "tabla": "tablas/vias.csv",
+     "anterior": null,
+     "estado": "vigente",
+     "total": 126,
+     "porDepartamento": {
+      "04": 2,
+      "14": 2,
+      "15": 1,
+      "20": 1,
+      "21": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "salud",
+   "indicadores": [
+    {
+     "id": "dengue-nacional",
+     "titulo": "Dengue en el país",
+     "valor": 196562,
+     "unidad": "casos en 2026",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "CDC-MINSA, citado por La República",
+     "url": "https://larepublica.pe/sociedad/2026/12/24/peru-registra-mas-de-196000-casos-de-dengue-y-393-fallecidos-en-medio-de-la-emergencia-sanitaria-2050968",
+     "corte": "2026-12-23",
+     "consultado": "2026-12-24",
+     "motivo": null,
+     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 97 en investigación.",
+     "tabla": "tablas/dengue_nacional.csv",
+     "anterior": null,
+     "estado": "vigente",
+     "fallecidos": 393,
+     "fallecidosEnInvestigacion": 97
+    },
+    {
+     "id": "dengue-departamento",
+     "titulo": "Dengue por departamento",
+     "valor": 34621,
+     "unidad": "casos en La Libertad, el departamento con más",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "CDC-MINSA, sala situacional",
+     "url": "https://www.dge.gob.pe/sala-situacional-dengue",
+     "corte": "2026-12-12",
+     "consultado": "2026-12-24",
+     "motivo": null,
+     "nota": "La columna del 23 de diciembre viene de prensa y solo cubre cinco departamentos. Los conteos de 1 a 4 se suprimen.",
+     "tabla": "tablas/dengue_departamento.csv",
+     "anterior": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "13": 34621,
+      "14": 30125,
+      "20": 26396,
+      "15": 22822,
+      "22": 12545,
+      "02": 7180,
+      "16": 6558,
+      "25": 5843,
+      "24": 4265,
+      "17": 4032,
+      "01": 3817,
+      "12": 3226,
+      "10": 2424,
+      "11": 1682,
+      "19": 1603,
+      "06": 1511,
+      "07": 1098,
+      "08": 1053,
+      "05": 98,
+      "21": 49,
+      "03": 26,
+      "04": 12,
+      "23": null,
+      "18": 0,
+      "09": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "impacto",
+   "indicadores": [
+    {
+     "id": "damnificados",
+     "titulo": "Fallecidos, damnificados y afectados por las lluvias",
+     "valor": null,
+     "rango": null,
+     "estado": "sin_dato",
+     "motivo": "El portal del INDECI no respondió el 24 de diciembre y no se halló un acumulado nacional legible.",
+     "url": "https://portal.indeci.gob.pe/emergencias/"
+    }
+   ]
+  },
+  {
+   "id": "social",
+   "indicadores": [
+    {
+     "id": "conflictos",
+     "titulo": "Conflictos sociales activos",
+     "valor": 141,
+     "unidad": "conflictos activos en un solo departamento",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "Defensoría (reporte 272), INEI 2025 y PCM",
+     "url": "https://www.defensoria.gob.pe/wp-content/uploads/2026/11/RCS_272_octubre_2026.html",
+     "corte": "2026-10-31",
+     "consultado": "2026-12-24",
+     "motivo": "El dato es del 2026-10-31; la fuente publica con frecuencia mensual.",
+     "nota": "Faltan 13 casos multirregionales (8 activos) y 1 nacional. Los 161 distritos en emergencia por lluvias de Lima se repiten en sus dos filas: no se suman. La inseguridad alimentaria se leyó de un gráfico del INEI. Lambayeque y Callao no figuran en el cuadro por departamento de la Defensoría y quedan vacíos: no es cero (el mapa del mismo reporte les asigna 2 casos y 1).",
+     "tabla": "tablas/regiones.csv",
+     "anterior": null,
+     "estado": "atrasado",
+     "porDepartamento": {
+      "01": 3,
+      "02": 17,
+      "03": 6,
+      "04": 3,
+      "05": 4,
+      "06": 7,
+      "07": null,
+      "08": 9,
+      "09": 3,
+      "10": 10,
+      "11": 1,
+      "12": 6,
+      "13": 7,
+      "14": null,
+      "15": 7,
+      "16": 16,
+      "17": 1,
+      "18": 4,
+      "19": 1,
+      "20": 12,
+      "21": 13,
+      "22": 4,
+      "23": 1,
+      "24": 1,
+      "25": 5
+     },
+     "motivoSinDato": "El cuadro por departamento de la Defensoría no lo trae: no es cero."
+    },
+    {
+     "id": "protestas-agua",
+     "titulo": "Protestas por agua o daños de las lluvias",
+     "valor": 5,
+     "unidad": "protestas de diciembre",
+     "rango": null,
+     "metodo": "titulares",
+     "fuente": "prensa",
+     "url": "",
+     "corte": "2026-12-23",
+     "consultado": "2026-12-24",
+     "motivo": null,
+     "nota": "origen separa el registro oficial de octubre de las protestas de diciembre que solo reporta la prensa. La selección es propia y puede omitir casos de Amazonas y Apurímac.",
+     "tabla": "tablas/conflictos_agua.csv",
+     "anterior": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "20": 3,
+      "21": 1,
+      "24": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "alimentos",
+   "indicadores": [
+    {
+     "id": "inflacion",
+     "titulo": "Inflación nacional, noviembre",
+     "valor": 5.86,
+     "unidad": "% en 12 meses",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "INEI, Informe de Precios N.° 12",
+     "url": "https://www.gob.pe/institucion/inei/informes-publicaciones/8883430-informe-de-precios-n-12-diciembre-2026-variacion-de-los-indicadores-de-precios-de-la-economia",
+     "corte": "2026-11-30",
+     "consultado": "2026-12-24",
+     "motivo": null,
+     "nota": "",
+     "tabla": "tablas/ipc_ciudades.csv",
+     "anterior": null,
+     "estado": "vigente"
+    },
+    {
+     "id": "cultivos-riesgo",
+     "titulo": "Cultivos en riesgo",
+     "valor": 8,
+     "unidad": "cultivos y zonas en riesgo muy alto",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "MIDAGRI, Alerta Agropecuaria N.° 5",
+     "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/8748807",
+     "corte": "2026-12-16",
+     "consultado": "2026-12-24",
+     "motivo": null,
+     "nota": "Valoración preventiva, no una medición de daños.",
+     "tabla": "tablas/riesgo_cultivos.csv",
+     "anterior": null,
+     "estado": "vigente",
+     "total": 27,
+     "nivelFuente": "muy alto",
+     "porDepartamento": {
+      "02": 1,
+      "13": 1,
+      "14": 2,
+      "20": 2,
+      "22": 1,
+      "24": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "enfen",
+   "indicadores": [
+    {
+     "id": "enfen",
+     "titulo": "Estado y pronóstico del ENFEN",
+     "valor": null,
+     "rango": null,
+     "estado": "sin_dato",
+     "motivo": "No se recopiló aparte. El observatorio ya lee el comunicado y el informe técnico.",
+     "url": "https://enfen.imarpe.gob.pe/comunicados/"
+    }
+   ]
+  }
+ ]
+}
