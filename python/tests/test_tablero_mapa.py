@@ -264,6 +264,20 @@ def test_copiar_incluye_lo_que_se_estaba_escribiendo(abre):
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("cambia, queda", [(False, [True, 260]), (True, [False, None])])
+def test_cambiar_lo_pedido_reabre_una_marca_hecha(abre, cambia, queda):
+    """El PR que la resolvió no resolvió lo que ahora se pide. Guardarla igual no la reabre."""
+    mapa.pasa_marcas(json.dumps(MARCAS), ["m1"], 260)
+    p = abre("#/lugar/viene/riesgo")
+    p.locator('.marca [data-do="edita"]').click()
+    if cambia:
+        p.fill("#nota", "Ahora con provincias")
+    p.get_by_role("button", name="Guardar la marca").click()
+    m = p.evaluate("JSON.parse(localStorage.getItem('mapa-tablero')).marcas[0]")
+    assert [m["id"], m["hecha"], m["pr"]] == ["m1", *queda]
+
+
+@pytest.mark.browser
 def test_un_bloque_en_la_mano_no_se_pone_sobre_la_propuesta(abre, copia):
     capturas = mapa.actual()[0]  # con una propuesta de muestra: la de verdad se quita del mapa cuando ya tiene su lugar
     capturas["propuesta"] = {"commit": "0", "css": "", "ventana": False, "alto": {"escritorio": 768, "telefono": 844}, "puestos": [{"id": "propuesta/mapa"}],

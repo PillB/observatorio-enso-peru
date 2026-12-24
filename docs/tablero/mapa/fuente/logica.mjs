@@ -127,10 +127,12 @@ export function normaliza(doc, fuente) {
   return { schema: ESQUEMA, guardado, marcas: sinRepetir(marcas), respuestas: Object.fromEntries(dichas) };
 }
 
-const IGUAL = ['lugar', 'accion', 'posicion', 'nota', 'bloques'];
+const IGUAL = ['lugar', 'accion', 'posicion', 'nota', 'bloques', 'vista', 'recuadro'];
 const misma = (a, b) => IGUAL.every((k) => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 /** Quien devuelve una copia de hace dos rondas no sabe qué se hizo desde entonces: una marca igual conserva su «hecha». */
 export const hereda = (nuevas, viejas) => nuevas.map((m) => ({ ...m, ...solo(viejas.find((v) => v.hecha && !m.hecha && misma(v, m)) || {}, ['hecha', 'pr']) }));
+/** Si la persona cambió lo que pide, el PR de antes ya no lo resuelve: vuelve a estar pendiente. */
+export const reabre = (nueva, vieja) => (vieja && !misma(nueva, vieja) ? { ...nueva, hecha: false, pr: null } : nueva);
 /** Las que estaban y no vuelven: o las borró la persona, o entregó una copia anterior. Eso lo tiene que preguntar el agente. */
 export const perdidas = (nuevas, viejas) => viejas.filter((v) => !nuevas.some((m) => misma(v, m)));
 

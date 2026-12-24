@@ -14,7 +14,7 @@
 <title>Mapa del Tablero</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3yZhstW05JwTLeXXfMgNzTDDj+Ra4XMjEFmzV2xu0Lk='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zPEL+EofLey+eyqZereSfWKEIx+mkzZOHq5dpWTVcDM='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <style>
 /* El mapa usa la letra y los colores del sitio. El magenta es solo de las marcas: el rojo, el naranja, el amarillo y el
    azul ya significan algo dentro de las pantallas. */
@@ -395,10 +395,12 @@ export function normaliza(doc, fuente) {
   return { schema: ESQUEMA, guardado, marcas: sinRepetir(marcas), respuestas: Object.fromEntries(dichas) };
 }
 
-const IGUAL = ['lugar', 'accion', 'posicion', 'nota', 'bloques'];
+const IGUAL = ['lugar', 'accion', 'posicion', 'nota', 'bloques', 'vista', 'recuadro'];
 const misma = (a, b) => IGUAL.every((k) => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 /** Quien devuelve una copia de hace dos rondas no sabe qué se hizo desde entonces: una marca igual conserva su «hecha». */
 export const hereda = (nuevas, viejas) => nuevas.map((m) => ({ ...m, ...solo(viejas.find((v) => v.hecha && !m.hecha && misma(v, m)) || {}, ['hecha', 'pr']) }));
+/** Si la persona cambió lo que pide, el PR de antes ya no lo resuelve: vuelve a estar pendiente. */
+export const reabre = (nueva, vieja) => (vieja && !misma(nueva, vieja) ? { ...nueva, hecha: false, pr: null } : nueva);
 /** Las que estaban y no vuelven: o las borró la persona, o entregó una copia anterior. Eso lo tiene que preguntar el agente. */
 export const perdidas = (nuevas, viejas) => viejas.filter((v) => !nuevas.some((m) => misma(v, m)));
 
@@ -934,8 +936,10 @@ function guardaMarca() {
   const b = e.borrador, i = e.doc.marcas.findIndex((m) => m.id === b.id);
   if (vacia(b)) { e.error = b.accion === 'poner' || b.accion === 'reemplazar' ? 'Elige un bloque o descríbelo.' : 'Escribe la nota.'; return refresca(); }
   const m = { ...b, id: b.id || siguiente(e.doc.marcas), lugar: e.lugar, bloques: ['poner', 'reemplazar'].includes(b.accion) ? b.bloques : [] };
+  const vieja = e.doc.marcas[i];
   e.doc.marcas.splice(i < 0 ? e.doc.marcas.length : i, i < 0 ? 0 : 1, m);
   e.doc = normaliza(e.doc, fuente);
+  e.doc.marcas = e.doc.marcas.map((x) => (x.id === m.id ? reabre(x, vieja) : x));
   e.borrador = null;
   e.error = '';
   guarda();

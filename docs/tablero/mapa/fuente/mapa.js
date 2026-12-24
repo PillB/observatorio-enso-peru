@@ -1,5 +1,5 @@
 // La página del mapa. No pide nada a la red: todo lo que muestra viene en este mismo archivo.
-import { ANCHOS, VACIO, arma, colocados, cuenta, donde, frase, html, indice, lee, masNuevo, mete, normaliza, paraAgente, siguiente } from './logica.mjs';
+import { ANCHOS, VACIO, arma, colocados, cuenta, donde, frase, html, indice, lee, masNuevo, mete, normaliza, paraAgente, reabre, siguiente } from './logica.mjs';
 
 // Antes de dibujar nada: es lo que se guarda, con otras marcas, al tocar «Guardar con mis marcas».
 const ORIGINAL = [...document.childNodes].map((n) => (n.nodeType === 10 ? '<!doctype html>' : n.outerHTML || `<!--${n.data}-->`)).join('\n');
@@ -439,8 +439,10 @@ function guardaMarca() {
   const b = e.borrador, i = e.doc.marcas.findIndex((m) => m.id === b.id);
   if (vacia(b)) { e.error = b.accion === 'poner' || b.accion === 'reemplazar' ? 'Elige un bloque o descríbelo.' : 'Escribe la nota.'; return refresca(); }
   const m = { ...b, id: b.id || siguiente(e.doc.marcas), lugar: e.lugar, bloques: ['poner', 'reemplazar'].includes(b.accion) ? b.bloques : [] };
+  const vieja = e.doc.marcas[i];
   e.doc.marcas.splice(i < 0 ? e.doc.marcas.length : i, i < 0 ? 0 : 1, m);
   e.doc = normaliza(e.doc, fuente);
+  e.doc.marcas = e.doc.marcas.map((x) => (x.id === m.id ? reabre(x, vieja) : x));
   e.borrador = null;
   e.error = '';
   guarda();
