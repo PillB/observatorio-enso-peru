@@ -14,6 +14,7 @@ import shutil
 import socket
 import subprocess
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -24,7 +25,6 @@ from enso.geo_overrides import console_gazetteer
 from tools import geo_users
 
 ROOT = Path(__file__).resolve().parents[2]
-JS = Path(__file__).parent / "js"
 CLAVE = "clave-de-prueba-1"
 CUENTAS = {"canales1": ["canales"], "canales2": ["canales"], "riesgo1": ["gestion_riesgo"], "personas1": ["personas"],
            "seguridad1": ["seguridad"], "jefa1": ["lectura"], "admin1": ["admin"], "todo1": ["canales", "gestion_riesgo", "admin"]}
@@ -51,21 +51,29 @@ def cuentas():
     return json.dumps({u: {"hash": clave, "roles": r} for u, r in CUENTAS.items()})
 
 
+@contextmanager
+def servidor(raiz: Path, sitio: Path, cuentas: str):
+    """La API y la consola de ``raiz`` sobre una base vacía. Da la dirección de la consola."""
+    puerto = _free_port()
+    proc = subprocess.Popen([_need_node(), str(raiz / "python" / "tests" / "js" / "dev-server.mjs"), "--site", str(sitio), "--port", str(puerto)],
+                            env=dict(os.environ, TABLERO_USERS=cuentas), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(100):
+            try:
+                socket.create_connection(("127.0.0.1", puerto), 0.2).close()
+                break
+            except OSError:
+                time.sleep(0.1)
+        yield f"http://localhost:{puerto}/admin/tablero.html"
+    finally:
+        proc.terminate()
+        proc.wait(10)
+
+
 @pytest.fixture
 def base(sitio, cuentas):
-    """Un servidor con la base vacía."""
-    puerto = _free_port()
-    proc = subprocess.Popen([_need_node(), str(JS / "dev-server.mjs"), "--site", str(sitio), "--port", str(puerto)],
-                            env=dict(os.environ, TABLERO_USERS=cuentas), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for _ in range(100):
-        try:
-            socket.create_connection(("127.0.0.1", puerto), 0.2).close()
-            break
-        except OSError:
-            time.sleep(0.1)
-    yield f"http://localhost:{puerto}/admin/tablero.html"
-    proc.terminate()
-    proc.wait(10)
+    with servidor(ROOT, sitio, cuentas) as url:
+        yield url
 
 
 @pytest.fixture
@@ -270,6 +278,7 @@ def test_si_la_sesion_vence_lo_escrito_sigue_ahi(abre):
     page.context.clear_cookies()
     page.get_by_role("button", name="Guardar", exact=True).click()
     page.get_by_text("Elija por qué no atiende con normalidad").wait_for()  # la falla de campo sale antes que la de sesión
+    expect(page.get_by_label("Agua en el local o sin agua")).to_be_focused()  # y lleva a donde se corrige
     page.get_by_label("Riesgo sanitario").check()
     page.get_by_role("button", name="Guardar", exact=True).click()
     page.get_by_text("La sesión venció").wait_for()
@@ -485,3 +494,38 @@ def test_enter_en_cuanto_abre_llena_a_todas_las_que_faltan(abre):
     page.keyboard.press("Enter")
     page.get_by_text("3 de 3 al día").wait_for()
     assert {r["estado"] for r in guardados(page, "continuidad").values()} == {"abierta"}
+
+
+def test_un_campo_nuevo_en_la_tabla_se_ve_se_valida_y_se_guarda_sin_tocar_nada_mas(browser, sitio, cuentas, tmp_path):
+    """2.3.1: en una copia se agrega una línea a tablero-campos.js y nada más."""
+    raiz = tmp_path / "repo"
+    shutil.copytree(sitio, raiz / "public")
+    shutil.copytree(ROOT / "functions", raiz / "functions")
+    shutil.copytree(ROOT / "python" / "tests" / "js", raiz / "python" / "tests" / "js")
+    campos = raiz / "public" / "admin" / "tablero-campos.js"
+    antes = campos.read_text(encoding="utf-8")
+    marca = "      entero('pendientes', 'Necesidades abiertas',"
+    assert antes.count(marca) == 1
+    campos.write_text(antes.replace(marca, "      entero('extintores', 'Extintores vencidos', 'Cuántos.', { max: 50 }),\n" + marca), encoding="utf-8")
+    with servidor(raiz, raiz / "public", cuentas) as url:
+        ctx = browser.new_context(locale="es-PE")
+        page = ctx.new_page()
+        page.set_default_timeout(8000)
+        page.goto(url)
+        entra(page, "riesgo1")
+        corte = ahora(page)
+        sede = {"sede": "DEMO-01", "nombre": "Uno", "clase": "agencia", "ubigeo": "200101", "lat": -5.19, "lon": -80.63, "clientesDia": None, "respaldo": None, "activa": True, "umbralRio": None, "nota": "", "corte": corte}
+        assert api(page, "registros", {"tipo": "sede", "demo": True, "expectedRev": 0, "registro": sede})["status"] == 201
+        inspeccion = {"sede": "DEMO-01", "fecha": corte[:10], "resultado": "conforme", "extintores": 51, "pendientes": 0, "vence": None, "nota": "", "corte": corte}
+        r = api(page, "registros", {"tipo": "inspeccion", "demo": True, "expectedRev": 0, "registro": inspeccion})
+        assert (r["status"], [f["campo"] for f in r["data"]["fallas"]]) == (400, ["extintores"]), "el servidor también lo valida"
+        page.get_by_role("button", name="Inspecciones").click()
+        page.locator("[data-id='inspeccion:DEMO-01']").get_by_role("button", name="Llenar").click()
+        page.get_by_label("Fecha de la visita").fill("2026-12-01")
+        page.get_by_label("Conforme").check()
+        page.get_by_label("Extintores vencidos").fill("3")
+        page.get_by_label("Necesidades abiertas").fill("0")
+        page.get_by_role("button", name="Guardar", exact=True).click()
+        page.get_by_text("Extintores vencidos: 3").wait_for()
+        assert guardados(page, "inspeccion")["DEMO-01"]["extintores"] == 3
+        ctx.close()
