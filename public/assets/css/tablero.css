@@ -154,7 +154,7 @@
 .tb-dialogo h3 { margin: 0.8rem 0 0.3rem; }
 
 /* Teléfono y ventanas bajas: todo se apila y se desplaza. */
-@media (max-width: 1099px), (max-height: 639px) {
+@media screen and (max-width: 1099px), screen and (max-height: 639px) {
   .tb-main { padding: 12px; }
   .tb-cab h1 { font-size: 1.35rem; }
   .tb-cab-1, .tb-cab-2 { flex-wrap: wrap; }
@@ -169,7 +169,7 @@
   .tb-fila { min-height: 56px; gap: 0.6rem; }
   .tb-banda { flex-wrap: wrap; }
 }
-@media (max-width: 719px) {
+@media screen and (max-width: 719px) {
   .tb-zonas thead { display: none; }
   .tb-zonas tr, .tb-zonas th, .tb-zonas td { display: block; border: 0; padding: 0.1rem 0; }
   .tb-zonas tr { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
@@ -183,3 +183,22 @@
 }
 .tb-resto { margin-top: 0.6rem; }
 .tb-resto summary { cursor: pointer; font-weight: 600; color: var(--brand); min-height: 24px; }
+
+/* En papel: una hoja A4 apaisada por pantalla, las dos aunque se mire una; o solo el detalle, si es lo que se mira. Los
+   colores del nivel se conservan y en blanco y negro queda la palabra. */
+.tb-papel { display: none; }
+@page { size: A4 landscape; margin: 7mm; }
+@media print {
+  html { font-size: 11.5px; }
+  .tb-main { display: block; min-height: 0; padding: 0; }
+  #pantallas { display: block; }
+  .tb-cab, .tb-botones, .tb-sub, .tb-mirar, .tb-dialogo, .tb-banda span:last-child { display: none !important; }
+  .tb-hoja, .tb-hoja[hidden] { display: flex !important; flex-direction: column; height: 194mm; break-after: page; break-inside: avoid; }
+  .tb-hoja[data-pantalla='2'] { break-after: auto; }
+  #pantallas:has([data-pantalla='3']:not([hidden])) .tb-hoja[hidden], .tb-hoja[data-pantalla='3'][hidden] { display: none !important; }
+  .tb-hoja[data-pantalla='3'] { height: auto; break-after: auto; break-inside: auto; }
+  .tb-papel { display: grid; flex: none; gap: 1px; margin-bottom: 2mm; }
+  .tb-papel b { font-size: 1.4rem; }
+  .tb-chip, .tb-prob, .tb-semana, .tb-tarjeta { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tb-tabla tr { break-inside: avoid; }
+}

@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import functools
 import http.server
+import importlib.util
 import json
 import re
 import subprocess
@@ -95,7 +96,7 @@ def abre(browser, sitio, request):
         page.clock.install(time=AHORA)
         page.route("**/api/tablero/**", api.atiende)
         page.goto(f"{sitio}/tablero/{ruta}")
-        page.wait_for_selector(".tb-hoja:not([hidden]) > *" if sesion else "#ingreso:visible")
+        page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         return page, api
 
     yield _abre
@@ -187,7 +188,7 @@ def test_si_falla_desde_el_principio_se_dice_y_se_recupera_sola(abre, sitio):
     assert page.locator("#pantallas").is_hidden()
     api.falla = None
     page.clock.run_for(61_000)
-    page.wait_for_selector(".tb-hoja:not([hidden]) > *")
+    page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)")
     assert page.locator("#ingreso").is_hidden()
 
 
@@ -365,3 +366,75 @@ def test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado(abre, request, letra, an
 def test_en_el_telefono_no_hay_desplazamiento_horizontal(abre, ruta):
     page, _ = abre(_lleno(), ruta, ancho=390, alto=844)
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
+
+
+# --- En papel -------------------------------------------------------------------------------------------------------
+
+def _hojas(page) -> int:
+    page.clock.resume()  # con el reloj detenido, el navegador nunca termina de armar el PDF
+    pdf = page.pdf(prefer_css_page_size=True, print_background=False)
+    return len(re.findall(rb"/Type\s*/Page\b", pdf))
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+def test_un_mal_dia_se_imprime_en_dos_hojas_con_su_fecha_y_sin_botones(abre, ruta):
+    page, _ = abre(_lleno(), ruta)
+    assert _hojas(page) == 2
+    page.emulate_media(media="print")
+    page.set_viewport_size({"width": 1069, "height": 740})  # A4 apaisada con 7 mm de margen
+    papel = page.locator(".tb-papel:visible").all_inner_texts()
+    assert [("Impreso el 4 ene de 2027 a las 07:10" in t, "DATOS DE EJEMPLO" in t) for t in papel] == [(True, True)] * 2
+    assert page.locator("button[data-salir]:visible, nav:visible").count() == 0
+    assert page.locator(".tb-r3:visible").count() > 5
+    malos = page.evaluate("""() => [...document.querySelectorAll('.tb-hoja')].filter((h) => h.offsetHeight).flatMap((h) => {
+      const fondo = h.getBoundingClientRect().bottom + 1, ancho = innerWidth + 1;
+      return [...h.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.bottom > fondo || r.right > ancho); }).map((e) => e.className + ': ' + e.textContent.slice(0, 40));
+    }).slice(0, 8)""")
+    assert malos == []
+
+
+@pytest.mark.browser
+def test_desde_el_detalle_se_imprime_solo_el_detalle(abre):
+    page, _ = abre(ruta="#/detalle/continuidad")
+    page.emulate_media(media="print")
+    assert page.locator(".tb-hoja:visible").evaluate_all("l => l.map((h) => h.dataset.pantalla)") == ["3"]
+
+
+@pytest.mark.browser
+def test_con_tema_oscuro_el_papel_sale_claro_y_la_pantalla_vuelve(abre):
+    page, _ = abre()
+    page.emulate_media(color_scheme="dark")
+    tinta = "getComputedStyle(document.querySelector('.tb-fila strong')).color"
+    oscuro = page.evaluate(tinta)
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    claro = page.evaluate(tinta)
+    page.evaluate("dispatchEvent(new Event('afterprint'))")
+    assert (sum(map(int, re.findall(r"\d+", claro)[:3])) < 200, page.evaluate(tinta)) == (True, oscuro)
+
+
+# --- Accesibilidad --------------------------------------------------------------------------------------------------
+
+AXE = """async (tags) => (await axe.run(document, {runOnly: {type: 'tag', values: tags}, rules: {'heading-order': {enabled: true}}})).violations
+  .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("tema", ["light", "dark"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_ninguna_pantalla_incumple_wcag_segun_axe(abre, tema, ancho, alto):
+    axe = importlib.util.find_spec("axe_playwright_python")
+    fuente = (Path(axe.origin).parent / "axe.min.js").read_text(encoding="utf-8")
+    page, _ = abre(_lleno(), ancho=ancho, alto=alto)
+    page.clock.resume()  # axe espera con temporizadores
+    page.emulate_media(color_scheme=tema)
+    page.evaluate(fuente)
+    malas = {}
+    for ruta in ["#/", "#/viene", *(f"#/detalle/{x}" for x in ("lluvia", "impacto", "continuidad", "salud_personal", "inspeccion", "peligros", "medida"))]:
+        page.evaluate("r => { location.hash = r; }", ruta)
+        page.locator(f".tb-nav a[aria-current=page][href='{'#/detalle' if 'detalle' in ruta else ruta}']").wait_for()
+        malas[ruta] = page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    page.evaluate("location.hash = '#/'")
+    page.locator(".tb-fila").first.click()
+    malas["ventana de detalle"] = page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    assert {k: v for k, v in malas.items() if v} == {}
