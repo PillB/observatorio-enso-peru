@@ -1,0 +1,299 @@
+"""De la lectura de la sala a las dos listas: dónde se esperan más casos de dengue y dónde puede empezar un brote.
+
+La última semana que se usa terminó hace cuatro días o más. Antes de eso falta más de un tercio de sus casos. Las que siguen
+llegando se completan con lo que suele faltar según los días que pasaron (``COMPLETA``).
+
+Regla del tablero para datos de personas: de 1 a 4 casos no se da el número. Todo lo que se publica sale de la matriz ya
+tapada (``tapa``), así que restar una cifra de otra no revela lo que se ocultó. El modelo sí usa los números completos.
+"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from typing import NamedTuple, Optional
+
+from ..geo import gazetteer
+from . import den_modelo as dm
+from .den_sala import aviso
+from .ext_base import FuenteCaida
+from .ext_salud import fechas_se, previa, se_de
+
+#: Qué parte de los casos de una semana ya se conoce, según los días desde el sábado en que terminó. Medido con cinco cortes
+#: de la sala diaria, del 18 al 24 de diciembre de 2026 (``docs/tablero/dengue.md``); el archivo de cortes permite rehacerlo.
+COMPLETA = {4: 0.64, 5: 0.72, 6: 0.79, 7: 0.82, 8: 0.86, 9: 0.89, 10: 0.93, 11: 0.945, 12: 0.955, 13: 0.96, 14: 0.965, 15: 0.97,
+            16: 0.98, 17: 0.99}
+DIAS_MINIMOS = min(COMPLETA)
+#: Lo que vale para el modelo una casilla tapada de un año anterior (1 a 4 casos).
+TAPADO = 2.0
+LISTA = 50
+#: Un distrito entra en «puede empezar» desde esta probabilidad. Hacia atrás, el brote empezó en 1 de cada 8 así marcados.
+P_MINIMA = 0.10
+#: Cambio desde el que se dice que sube o baja.
+SUBE, BAJA = 1.25, 0.8
+PRIVADO = 5
+
+
+class Anio(NamedTuple):
+    """La última lectura de un año. Un ``None`` es una casilla tapada: de 1 a 4 casos."""
+    corte: date
+    semanas: int
+    casos: dict[str, list[Optional[int]]]
+
+
+class Ventana(NamedTuple):
+    semana: tuple[int, int]
+    #: Código → las 12 semanas, completadas, de la más vieja a la más nueva.
+    casos: dict[str, list[float]]
+    #: Código → las mismas 12 semanas como las da la sala, tapadas; ``None`` también si la semana no se pudo leer.
+    vistos: dict[str, list[Optional[int]]]
+    avisos: list[dict]
+
+
+# --- Semanas -------------------------------------------------------------------------------------------------------------
+
+def dias(semana: tuple[int, int], corte: date) -> int:
+    return (corte - fechas_se(*semana)[1]).days
+
+
+def completa(d: int) -> float:
+    return 1.0 if d > max(COMPLETA) else COMPLETA[d]
+
+
+def _sirve(semana: tuple[int, int], anios: dict[int, Anio]) -> bool:
+    a = anios.get(semana[0])
+    return a is not None and semana[1] <= a.semanas and dias(semana, a.corte) >= DIAS_MINIMOS
+
+
+def ultima(anios: dict[int, Anio]) -> tuple[int, int]:
+    """La semana más nueva que terminó cuatro días o más antes del corte en que se leyó."""
+    s = se_de(max(a.corte for a in anios.values()))
+    for _ in range(8):
+        if _sirve(s, anios):
+            return s
+        s = previa(*s)
+    raise FuenteCaida("ninguna de las ocho últimas semanas está cerrada en la lectura")
+
+
+def periodo(semana: tuple[int, int]) -> tuple[date, date]:
+    """Las cuatro semanas que se pronostican: de la segunda a la quinta después de la última cerrada."""
+    domingo = fechas_se(*semana)[0]
+    return domingo + timedelta(weeks=2), domingo + timedelta(weeks=5, days=6)
+
+
+def tapa(n: Optional[int]) -> Optional[int]:
+    return None if n is None or 0 < n < PRIVADO else n
+
+
+def _columna(semana: tuple[int, int], anios: dict[int, Anio], codigos: list[str]) -> Optional[list[Optional[int]]]:
+    if not _sirve(semana, anios):
+        return None
+    casos = anios[semana[0]].casos
+    return [casos[c][semana[1] - 1] if c in casos else 0 for c in codigos]
+
+
+def _completada(columna: Optional[list], semana: tuple[int, int], anios: dict[int, Anio]) -> Optional[list[float]]:
+    if columna is None:
+        return None
+    parte = completa(dias(semana, anios[semana[0]].corte))
+    return [(TAPADO if n is None else n) / parte for n in columna]
+
+
+def _estimada(columnas: list, i: int) -> list[float]:
+    """Una semana que no se pudo leer: el promedio de la anterior y la siguiente que sí."""
+    antes = next((c for c in reversed(columnas[:i]) if c), None)
+    despues = next((c for c in columnas[i + 1:] if c), None)
+    lados = [c for c in (antes, despues) if c]
+    return [sum(v) / len(lados) for v in zip(*lados)]
+
+
+def _sin_huecos(columnas: list) -> list[list[float]]:
+    return [c or _estimada(columnas, i) for i, c in enumerate(columnas)]
+
+
+def _doce(final: tuple[int, int]) -> list[tuple[int, int]]:
+    semanas = [final]
+    while len(semanas) < dm.SEMANAS:
+        semanas.insert(0, previa(*semanas[0]))
+    return semanas
+
+
+def _se(s: tuple[int, int]) -> str:
+    return f"SE {s[1]} de {s[0]}"
+
+
+def _por_distrito(codigos: list[str], columnas: list[list]) -> dict[str, list]:
+    return dict(zip(codigos, map(list, zip(*columnas))))
+
+
+def ventana(anios: dict[int, Anio], codigos: list[str]) -> Ventana:
+    semanas = _doce(ultima(anios))
+    vistas = [_columna(s, anios, codigos) for s in semanas]
+    huecos = [s for s, v in zip(semanas, vistas) if v is None]
+    if len(huecos) > 2:
+        raise FuenteCaida("faltan semanas anteriores: " + ", ".join(map(_se, huecos)))
+    completas = _sin_huecos([_completada(v, s, anios) for s, v in zip(semanas, vistas)])
+    tapadas = [list(map(tapa, v or [None] * len(codigos))) for v in vistas]
+    avisos = [aviso("den-semana-hueco", f"La {_se(s)} no se pudo leer cerrada: se estimó con las de los lados.") for s in huecos]
+    return Ventana(semanas[-1], _por_distrito(codigos, completas), _por_distrito(codigos, tapadas), avisos)
+
+
+#: Un departamento con 100 casos en una semana que en la siguiente queda en menos de la mitad: pasó en 16 de 1 582 semanas
+#: entre 2018 y 2026. Cuando pasa, lo más probable es que falte notificación.
+CALLA_DESDE, CALLA = 100, 0.5
+
+
+def silencios(v: Ventana) -> list[dict]:
+    """Un departamento que deja de notificar parece una mejora: se avisa."""
+    antes, ahora = {}, {}
+    for codigo, casos in v.casos.items():
+        antes[codigo[:2]] = antes.get(codigo[:2], 0) + casos[-2]
+        ahora[codigo[:2]] = ahora.get(codigo[:2], 0) + casos[-1]
+    callados = [d for d in sorted(antes) if antes[d] >= CALLA_DESDE and ahora[d] < CALLA * antes[d]]
+    return [aviso("den-silencio", f"{gazetteer().deps[d]['name']}: en la última semana hay menos de la mitad de los casos de la anterior. "
+                  "Puede faltar notificación: no lo tome como una mejora.") for d in callados]
+
+
+# --- Pronóstico ----------------------------------------------------------------------------------------------------------
+
+class Fila(NamedTuple):
+    distrito: dm.Distrito
+    rasgos: dm.Rasgos
+    esperado: dm.Esperado
+
+
+def pronostico(v: Ventana, modelo: Optional[dm.Modelo] = None) -> list[Fila]:
+    lugares, m = dm.distritos(), modelo or dm.modelo()
+    r = dm.rasgos([v.casos[d.codigo] for d in lugares], v.semana[1], lugares, dm.vecinos(lugares))
+    return [Fila(d, x, m.espera(x)) for d, x in zip(lugares, r)]
+
+
+def mas_casos(filas: list[Fila]) -> list[Fila]:
+    return sorted(filas, key=lambda f: (-f.esperado.casos, f.distrito.codigo))
+
+
+def puede_empezar(filas: list[Fila]) -> list[Fila]:
+    """Con menos de 10 casos en cuatro semanas, por la probabilidad de llegar a 30 en las cuatro del pronóstico."""
+    return sorted((f for f in filas if f.rasgos.ult4 < dm.POCOS), key=lambda f: (-f.esperado.p_brote, f.distrito.codigo))
+
+
+# --- Lo que se publica -----------------------------------------------------------------------------------------------------
+
+def suma_visible(casillas: list[Optional[int]]) -> dict:
+    """La suma de lo que se puede mostrar. ``oMas``: además hay alguna casilla tapada."""
+    return {"casos": sum(n for n in casillas if n is not None), "oMas": None in casillas}
+
+
+def direccion(f: Fila) -> str:
+    """Hacia atrás, «sube» acertó 59 de cada 100 veces y «baja», 79. Entre los dos no hay una dirección que se pueda decir."""
+    razon = f.esperado.casos / max(f.rasgos.ult4, 1.0)
+    return "sube" if razon >= SUBE else "baja" if razon <= BAJA else "sin-direccion"
+
+
+def redondo(x: float) -> int:
+    """Dos cifras: lo que se espera no se conoce con más detalle."""
+    if x < 10:
+        return round(x)
+    paso = 10 ** (len(str(int(x))) - 2)
+    return int(round(x / paso) * paso)
+
+
+def rango(esperado: float) -> list[int]:
+    """Entre qué y qué cayó, 8 de cada 10 veces, lo ocurrido cuando se esperaba algo así (``den_modelo.json``)."""
+    bandas = dm.ficha()["retroprueba"]["rango"]
+    b = [x for x in bandas if x["desde"] <= esperado][-1:] or bandas[:1]
+    return [redondo(esperado * b[0]["p10"]), redondo(esperado * b[0]["p90"])]
+
+
+def de_cada_100(p: float) -> Optional[int]:
+    """En cuántos de cada 100 distritos marcados así empezó de verdad un brote, en la prueba hacia atrás."""
+    for b in dm.ficha()["retroprueba"]["probabilidad"]:
+        if b["desde"] <= p < b["hasta"] or p >= b["hasta"] == 1:
+            return round(100 * b["empezaron"] / b["marcados"])
+    return None
+
+
+def _miles(n: float) -> str:
+    return f"{round(n):,}".replace(",", " ")
+
+
+class Alrededor(NamedTuple):
+    ahora: int
+    antes: int
+
+
+def alrededor(v: Ventana) -> dict[str, Alrededor]:
+    """Casos a menos de 60 km, sin contar los del propio distrito: las últimas cuatro semanas y las cuatro anteriores."""
+    lugares = dm.distritos()
+    u4 = [sum(v.casos[d.codigo][-4:]) for d in lugares]
+    a4 = [sum(v.casos[d.codigo][-8:-4]) for d in lugares]
+    return {d.codigo: Alrededor(redondo(sum(u4[j] for j, _ in c)), redondo(sum(a4[j] for j, _ in c)))
+            for d, c in zip(lugares, dm.vecinos(lugares))}
+
+
+def _razon_vecinos(a: Alrededor) -> Optional[str]:
+    if a.ahora < 10:
+        return None
+    cola = f", y eran {_miles(a.antes)} en las cuatro anteriores" if a.antes >= PRIVADO and a.ahora >= SUBE * a.antes else ""
+    return f"A menos de 60 km hubo cerca de {_miles(a.ahora)} casos en cuatro semanas{cola}."
+
+
+def razones(f: Fila, a: Alrededor) -> list[str]:
+    """Por qué está en la lista, de lo que más aporta a lo que menos. Solo lo que el modelo usa y pesa 15 % o más."""
+    *propias, vecinos, provincia, fondo = f.esperado.aportes
+    crece = f.rasgos.propio[dm.MOD_PROPIO.index("ritmo")] > 0.1
+    partes = [(sum(propias), "Ya tiene casos, y aumentaron en las dos últimas semanas." if crece else "Ya tiene casos."),
+              (vecinos, _razon_vecinos(a)), (provincia, "Hay casos en otros distritos de su provincia."),
+              (fondo, "Tuvo dengue en años anteriores.")]
+    return [t for peso, t in sorted(partes, key=lambda x: -x[0]) if t and peso >= 0.15 * f.esperado.casos]
+
+
+def _lugar(codigo: str) -> dict:
+    e = gazetteer().label(codigo)
+    return {"codigo": codigo, "nombre": e["name"], "provincia": e["province"], "departamento": e["department"]}
+
+
+def _pct(x: float) -> str:
+    return f"{round(x)} %"
+
+
+def agua(b: dict) -> str:
+    """Qué dice el censo 2025 del agua en las viviendas del distrito. No ordena la lista: dice qué revisar en el lugar."""
+    if b["guarda"] < 5:
+        return "Casi todas las viviendas reciben agua de red todos los días, más de seis horas."
+    motivos = [(b["sinRed"] - b["cisterna"], "sin red"), (b["cisterna"], "con cisterna"), (b["noDiario"], "no todos los días"),
+               (b["pocasHoras"], "seis horas o menos al día")]
+    detalle = ", ".join(f"{t} {_pct(n)}" for n, t in sorted(motivos, key=lambda x: -x[0]) if n >= 0.15 * b["guarda"])
+    return f"Unas {_miles(redondo(b['guarda'] * b['viviendas'] / 100))} viviendas, el {_pct(b['guarda'])}, tienen que guardar agua ({detalle})."
+
+
+def _contexto(codigo: str) -> dict:
+    b = dm.base()["distritos"][codigo]
+    return {**{k: b[k] for k in ("poblacion", "viviendas", "guarda", "sinRed", "cisterna", "noDiario", "pocasHoras", "pobreza")}, "agua": agua(b)}
+
+
+def _comun(f: Fila, a: Alrededor) -> dict:
+    return {**_lugar(f.distrito.codigo), "esperado": redondo(f.esperado.casos), "rango": rango(f.esperado.casos),
+            "razones": razones(f, a), "contexto": _contexto(f.distrito.codigo)}
+
+
+def fila_alto(f: Fila, v: Ventana, a: Alrededor) -> dict:
+    vistos = v.vistos[f.distrito.codigo]
+    ahora, antes = suma_visible(vistos[-4:]), suma_visible(vistos[-8:-4])
+    return {**_comun(f, a), "ultimas4": ahora, "anteriores4": antes, "direccion": direccion(f),
+            "por100mil": round(ahora["casos"] / f.distrito.poblacion * 1e5)}
+
+
+def fila_entra(f: Fila, a: Alrededor) -> dict:
+    """Sin su número de casos: todos tienen menos de 10, y darlo por distrito descubriría los de 1 a 4."""
+    return {**_comun(f, a), "de100": de_cada_100(f.esperado.p_brote)}
+
+
+def listas(v: Ventana, filas: list[Fila]) -> dict:
+    cerca = alrededor(v)
+    alto = [f for f in mas_casos(filas)[:LISTA] if f.esperado.casos >= dm.POCOS]
+    entran = [f for f in puede_empezar(filas) if f.esperado.p_brote >= P_MINIMA]
+    con_casos = [f.distrito.codigo for f in filas if suma_visible(v.vistos[f.distrito.codigo][-4:])["casos"] >= dm.POCOS]
+    listados = {f.distrito.codigo for f in alto + entran[:LISTA]}
+    return {"alto": [fila_alto(f, v, cerca[f.distrito.codigo]) for f in alto],
+            "entra": [fila_entra(f, cerca[f.distrito.codigo]) for f in entran[:LISTA]], "entraTotal": len(entran),
+            "otrosConCasos": sorted(set(con_casos) - listados)}

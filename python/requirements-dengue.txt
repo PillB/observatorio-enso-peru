@@ -1,0 +1,5 @@
+# Extras para reajustar el modelo de dengue por distrito (tools/dengue_entrena.py). La corrida diaria no los necesita. Fijos: otra versión cambiaría el ajuste en los últimos decimales.
+-r requirements.txt
+numpy==2.5.5
+scipy==1.18.1
+openpyxl==3.1.5

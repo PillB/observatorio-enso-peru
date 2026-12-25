@@ -1,0 +1,424 @@
+{
+ "id": "dengue-distrito-2026-49",
+ "ajustadoCon": "SE 13 de 2018 a SE 49 de 2026",
+ "ajustadoEl": "2026-12-25",
+ "coeficientes": {
+  "pesos": {
+   "ult2": -2.4309,
+   "ult4": -0.0952,
+   "ult12": -1.2155,
+   "vecinos": -3.284,
+   "provincia": -2.9341,
+   "fondo": 1.6947
+  },
+  "propio": {
+   "ritmo": 0.9064,
+   "ritmoVecinos": 0.2367,
+   "ritmoDepartamento": 0.3933,
+   "ritmoPais": 0.1532,
+   "epoca": 0.2097,
+   "nivel": 0.6093
+  },
+  "entra": {
+   "ritmoVecinos": 0.4963,
+   "epoca": 0.2677,
+   "poblacion": -0.4103,
+   "calor": 1.5708,
+   "distritosConCasos": 0.2031
+  },
+  "dispersion": {
+   "constante": -1.8881,
+   "pendiente": 0.6246
+  }
+ },
+ "retroprueba": {
+  "desde": 2021,
+  "hasta": 2026,
+  "origenes": 76,
+  "casos": 789698,
+  "inicios": 440,
+  "alto": {
+   "20": {
+    "modelo": 0.47,
+    "mapa": 0.443,
+    "mapaDos": 0.461,
+    "tope": 0.512
+   },
+   "50": {
+    "modelo": 0.687,
+    "mapa": 0.663,
+    "mapaDos": 0.677,
+    "tope": 0.735
+   },
+   "100": {
+    "modelo": 0.843,
+    "mapa": 0.824,
+    "mapaDos": 0.831,
+    "tope": 0.886
+   }
+  },
+  "entra": {
+   "20": {
+    "modelo": 0.375,
+    "mapa": 0.264,
+    "mapaDos": 0.302
+   },
+   "50": {
+    "modelo": 0.595,
+    "mapa": 0.468,
+    "mapaDos": 0.514
+   },
+   "100": {
+    "modelo": 0.748,
+    "mapa": 0.689,
+    "mapaDos": 0.691
+   }
+  },
+  "porAnio": {
+   "2021": {
+    "origenes": 13,
+    "casos": 43882,
+    "inicios": 55,
+    "alto": {
+     "20": {
+      "modelo": 0.466,
+      "mapa": 0.457,
+      "mapaDos": 0.468,
+      "tope": 0.565
+     },
+     "50": {
+      "modelo": 0.705,
+      "mapa": 0.69,
+      "mapaDos": 0.694,
+      "tope": 0.799
+     },
+     "100": {
+      "modelo": 0.853,
+      "mapa": 0.852,
+      "mapaDos": 0.852,
+      "tope": 0.942
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.418,
+      "mapa": 0.327,
+      "mapaDos": 0.382
+     },
+     "50": {
+      "modelo": 0.618,
+      "mapa": 0.545,
+      "mapaDos": 0.582
+     },
+     "100": {
+      "modelo": 0.745,
+      "mapa": 0.8,
+      "mapaDos": 0.764
+     }
+    }
+   },
+   "2022": {
+    "origenes": 13,
+    "casos": 64708,
+    "inicios": 66,
+    "alto": {
+     "20": {
+      "modelo": 0.491,
+      "mapa": 0.471,
+      "mapaDos": 0.476,
+      "tope": 0.54
+     },
+     "50": {
+      "modelo": 0.706,
+      "mapa": 0.693,
+      "mapaDos": 0.7,
+      "tope": 0.771
+     },
+     "100": {
+      "modelo": 0.856,
+      "mapa": 0.851,
+      "mapaDos": 0.851,
+      "tope": 0.918
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.348,
+      "mapa": 0.348,
+      "mapaDos": 0.394
+     },
+     "50": {
+      "modelo": 0.561,
+      "mapa": 0.5,
+      "mapaDos": 0.515
+     },
+     "100": {
+      "modelo": 0.682,
+      "mapa": 0.712,
+      "mapaDos": 0.652
+     }
+    }
+   },
+   "2023": {
+    "origenes": 13,
+    "casos": 256600,
+    "inicios": 141,
+    "alto": {
+     "20": {
+      "modelo": 0.462,
+      "mapa": 0.441,
+      "mapaDos": 0.459,
+      "tope": 0.513
+     },
+     "50": {
+      "modelo": 0.68,
+      "mapa": 0.651,
+      "mapaDos": 0.664,
+      "tope": 0.731
+     },
+     "100": {
+      "modelo": 0.831,
+      "mapa": 0.806,
+      "mapaDos": 0.821,
+      "tope": 0.879
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.383,
+      "mapa": 0.177,
+      "mapaDos": 0.234
+     },
+     "50": {
+      "modelo": 0.574,
+      "mapa": 0.383,
+      "mapaDos": 0.454
+     },
+     "100": {
+      "modelo": 0.709,
+      "mapa": 0.61,
+      "mapaDos": 0.638
+     }
+    }
+   },
+   "2024": {
+    "origenes": 13,
+    "casos": 268332,
+    "inicios": 102,
+    "alto": {
+     "20": {
+      "modelo": 0.462,
+      "mapa": 0.414,
+      "mapaDos": 0.444,
+      "tope": 0.488
+     },
+     "50": {
+      "modelo": 0.679,
+      "mapa": 0.646,
+      "mapaDos": 0.672,
+      "tope": 0.715
+     },
+     "100": {
+      "modelo": 0.845,
+      "mapa": 0.822,
+      "mapaDos": 0.827,
+      "tope": 0.873
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.265,
+      "mapa": 0.206,
+      "mapaDos": 0.196
+     },
+     "50": {
+      "modelo": 0.529,
+      "mapa": 0.392,
+      "mapaDos": 0.412
+     },
+     "100": {
+      "modelo": 0.725,
+      "mapa": 0.618,
+      "mapaDos": 0.618
+     }
+    }
+   },
+   "2025": {
+    "origenes": 13,
+    "casos": 33221,
+    "inicios": 13,
+    "alto": {
+     "20": {
+      "modelo": 0.563,
+      "mapa": 0.565,
+      "mapaDos": 0.562,
+      "tope": 0.608
+     },
+     "50": {
+      "modelo": 0.741,
+      "mapa": 0.745,
+      "mapaDos": 0.739,
+      "tope": 0.803
+     },
+     "100": {
+      "modelo": 0.862,
+      "mapa": 0.866,
+      "mapaDos": 0.86,
+      "tope": 0.924
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.462,
+      "mapa": 0.462,
+      "mapaDos": 0.385
+     },
+     "50": {
+      "modelo": 0.692,
+      "mapa": 0.615,
+      "mapaDos": 0.692
+     },
+     "100": {
+      "modelo": 0.923,
+      "mapa": 0.769,
+      "mapaDos": 0.846
+     }
+    }
+   },
+   "2026": {
+    "origenes": 11,
+    "casos": 122955,
+    "inicios": 63,
+    "alto": {
+     "20": {
+      "modelo": 0.47,
+      "mapa": 0.459,
+      "mapaDos": 0.464,
+      "tope": 0.501
+     },
+     "50": {
+      "modelo": 0.687,
+      "mapa": 0.676,
+      "mapaDos": 0.679,
+      "tope": 0.725
+     },
+     "100": {
+      "modelo": 0.848,
+      "mapa": 0.832,
+      "mapaDos": 0.834,
+      "tope": 0.88
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.508,
+      "mapa": 0.365,
+      "mapaDos": 0.444
+     },
+     "50": {
+      "modelo": 0.746,
+      "mapa": 0.651,
+      "mapaDos": 0.714
+     },
+     "100": {
+      "modelo": 0.905,
+      "mapa": 0.841,
+      "mapaDos": 0.873
+     }
+    }
+   }
+  },
+  "diferencia": {
+   "alto50": {
+    "mapa": [
+     0.024,
+     0.008,
+     0.033
+    ],
+    "mapaDos": [
+     0.01,
+     0.003,
+     0.017
+    ]
+   },
+   "entra50": {
+    "mapa": [
+     0.127,
+     0.055,
+     0.167
+    ],
+    "mapaDos": [
+     0.082,
+     0.018,
+     0.121
+    ]
+   }
+  },
+  "probabilidad": [
+   {
+    "desde": 0.05,
+    "hasta": 0.1,
+    "marcados": 1882,
+    "empezaron": 71
+   },
+   {
+    "desde": 0.1,
+    "hasta": 0.2,
+    "marcados": 1124,
+    "empezaron": 95
+   },
+   {
+    "desde": 0.2,
+    "hasta": 0.3,
+    "marcados": 345,
+    "empezaron": 69
+   },
+   {
+    "desde": 0.3,
+    "hasta": 1,
+    "marcados": 167,
+    "empezaron": 51
+   }
+  ],
+  "rango": [
+   {
+    "desde": 10,
+    "n": 4907,
+    "p10": 0.1,
+    "p90": 2.02
+   },
+   {
+    "desde": 30,
+    "n": 2903,
+    "p10": 0.26,
+    "p90": 2.05
+   },
+   {
+    "desde": 100,
+    "n": 1000,
+    "p10": 0.37,
+    "p90": 2.32
+   },
+   {
+    "desde": 300,
+    "n": 345,
+    "p10": 0.5,
+    "p90": 2.28
+   }
+  ],
+  "direccion": {
+   "sube": {
+    "dichos": 1514,
+    "acierto": 0.59
+   },
+   "igual": {
+    "dichos": 1479,
+    "acierto": 0.26
+   },
+   "baja": {
+    "dichos": 2148,
+    "acierto": 0.79
+   }
+  }
+ }
+}

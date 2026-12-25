@@ -1,0 +1,101 @@
+# Dengue por distrito (docs/tablero/dengue.md): dónde se esperan más casos en las próximas cuatro semanas y dónde puede
+# empezar un brote.
+#
+# La sala del CDC no se actualiza los fines de semana ni los feriados. Hay dos lecturas al día, por si una falla: la segunda
+# llega a tiempo para la publicación de las 23:37. Repetir no hace daño: la lista de cada semana se sella una sola vez.
+#
+# La rama data-dengue guarda lo que ninguna fuente conserva: la lectura de cada día (con las casillas de 1 a 4 casos tapadas)
+# y cada lista tal como se publicó, para compararla después con lo que pasó. El sitio la recoge en observatory.yml.
+name: tablero-dengue
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 19 * * *'
+    - cron: '40 1 * * *'
+  pull_request:
+    paths:
+      - 'python/enso/tablero/den*.py'
+      - 'python/enso/tablero/ext_cdc.py'
+      - 'python/enso/tablero/datos/den_*.json'
+      - 'python/tools/dengue_*.py'
+      - 'python/tests/test_tablero_dengue*.py'
+      - 'python/tests/fixtures/tablero/dengue/**'
+      - 'python/requirements-dengue.txt'
+      - '.github/scripts/dengue-vigila.cjs'
+      - '.github/workflows/tablero-dengue.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements.txt -r python/requirements-dengue.txt -r python/requirements-dev.txt
+      # Sin esta línea, una instalación rota saltaría las pruebas del ajuste en vez de hacerlas fallar.
+      - run: python -c "import numpy, openpyxl, scipy"
+      - working-directory: python
+        run: python -m pytest -q -rs -n auto tests/test_tablero_dengue.py tests/test_tablero_dengue_entrena.py tests/test_tablero_dengue_robot.py
+
+  publicar:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      issues: write
+    concurrency:
+      group: tablero-dengue
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements.txt
+      - name: Abrir el archivo de listas
+        run: |
+          git config user.name "observatorio-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          # La primera vez la rama no existe. Un error de red no es eso: se pregunta antes, para no empezar de cero.
+          hay=$(git ls-remote --heads origin data-dengue)
+          if [ -n "$hay" ]; then
+            git fetch --no-tags --depth=1 origin data-dengue
+            git worktree add -B data-dengue "$RUNNER_TEMP/dengue" FETCH_HEAD
+          else
+            git worktree add --orphan -b data-dengue "$RUNNER_TEMP/dengue"
+          fi
+      # Con la sala caída o una lectura que no es creíble sale con 2 y no toca nada: quedan la lista y el archivo de ayer.
+      - name: Leer la sala y armar las listas
+        working-directory: python
+        run: python -m enso.tablero.dengue --archivo "$RUNNER_TEMP/dengue" --salida "$RUNNER_TEMP/dengue/publico"
+      - name: Guardar la lectura y las listas
+        working-directory: ${{ runner.temp }}/dengue
+        run: |
+          git add -A -- '*.json'
+          git diff --cached --quiet && exit 0
+          git commit -qm "data(dengue): corte del $(python -c 'import json; print(json.load(open("publico/resumen.json"))["corte"])')"
+          for i in 1 2 3; do
+            git push origin data-dengue && exit 0
+            sleep $((i * 15))
+          done
+          echo "::error::No se pudo subir a data-dengue tras tres intentos."
+          exit 1
+      - name: Avisar si la lista está vieja o acierta menos que el mapa de casos
+        if: always()
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { run } = require('./.github/scripts/dengue-vigila.cjs');
+            await run({ github, context, core, ruta: `${process.env.RUNNER_TEMP}/dengue/publico/resumen.json` });

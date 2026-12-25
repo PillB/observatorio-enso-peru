@@ -3,6 +3,49 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Dengue: qué distritos mirar primero
+
+Encargo del propietario: los proyectos de ciencia de datos conversados con especialistas, con un modelo de teoría, pruebas hacia
+atrás en varios periodos y el registro de lo dicho contra lo ocurrido. Este es el del dengue: los especialistas dijeron que un mapa
+de casos no les alcanza para decidir. El método y sus cifras están en [dengue](tablero/dengue.md). Este PR trae los datos; la línea y
+la página van en otro.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Fallas pasadas que toca (`AGENT.md`, sección 6): una fuente que cambia de forma en silencio, un vacío leído como «no hay», y cifras a medio llegar. Por eso cada lectura se suma contra la tabla nacional y «sin casos» se distingue de «no respondió» | `test_tablero_dengue.py`, primera parte |
+| R1 | Meta: decir dónde se esperan más casos y dónde puede empezar un brote, y ganar al mapa de casos en lo segundo. Puertas: G0, G1, G1b (dos fuentes nuevas), G2, G3a, G3b, G6 y G7. Roles: ARC, QRE, SEC, PRL, ADV, UXA, DOM y DSV | `test_tablero_dengue_entrena.py` |
+| R2 | Cinco temas leídos y sus citas comprobadas por dos revisores aparte: de 70 hallazgos, 47 se confirmaron, 20 se corrigieron, 1 se refutó y 2 no se pudieron comprobar. Lo más parecido (Singapur y la costa norte del Perú) da poco margen sobre los casos recientes, y más en los inicios | Sin prueba: es lectura |
+| R3 | Ocho rondas de rutas, abajo | Las fechas de 2021 a 2026 de `den_modelo.json` |
+| R4 | Ocho formas de fallar, abajo | Abajo |
+| R5 | Lector, modelo, listas, registro de aciertos y corrida diaria | Las del PR |
+| R6 | 32 errores puestos a propósito: 4 pasaron sin que nada fallara (suma de distritos con el mismo nombre, semana corrida en la misma paridad, el fondo y el código de Lima). Se corrigieron esas pruebas y ahora se detectan los 32 | Las mismas |
+| R7 | Un ajuste de temperatura con error de 10 °C tomaba 0,0 °C por dato faltante; ahora se equivoca en 0,75 °C. La fórmula del ajuste ignoraba un tope; corregida, el resultado no cambió | `test_tablero_dengue_entrena.py` |
+| R8 | Informe en el PR. Sin verificar: el acierto con listas publicadas de verdad, que recién se puede medir desde el 6 de febrero de 2027 | Sin prueba: es un informe |
+
+**Rondas de R3**
+
+| Ronda | Pregunta | Respuesta |
+|---|---|---|
+| 1 | ¿Sirve un índice con pesos fijos de casos, agua, pobreza y clima? | No: sus 50 primeros captan 3,9 % de los casos; los del mapa, 69,9 % |
+| 2 | ¿Un modelo gana al mapa de casos? | En los distritos con más casos, por 1 a 2 puntos; en los inicios, por 7 a 13 |
+| 3 | ¿Suman el agua del censo, la lluvia y la temperatura del momento? | No de forma estable: el signo de la lluvia cambia de un año a otro |
+| 4 | ¿Y los cortes de agua de la SUNASS? | No se ve asociación en las semanas siguientes |
+| 5 | ¿Un modelo de teoría pierde contra árboles de decisión? | Empata en casos y pierde hasta 5 puntos en inicios |
+| 6 | ¿Y de la quinta a la octava semana? | La ventaja crece, pero el rango es muy ancho: no se ofrece |
+| 7 | ¿Aguanta el atraso de la notificación y las casillas tapadas? | Sí: cambia menos de un punto en casos y hasta dos en inicios |
+| 8 | ¿Y con el brote de noviembre y diciembre? | Gana al mapa (64,0 contra 56,6 %), pero su número se queda corto |
+
+### Decision red team
+
+1. Los 50 primeros son los distritos grandes que todos conocen: ahí el modelo gana apenas 2,4 puntos al mapa. Does not apply: por eso hay dos listas, y la segunda es la que el mapa no contesta.
+2. La mayoría de los marcados en «puede empezar» no tendrá un brote, y quien la use dejará de creerle. Trade-off T20.
+3. En un año sin precedente el modelo extrapola y se queda corto. Fixed: cada número va con su rango, no se da un total del país y dos códigos avisan si el rango o el orden fallan (`test_se_avisa_si_el_mapa_de_casos_acierta_mas`).
+4. Un departamento deja de notificar y su distrito baja en la lista, justo cuando está saturado. Fixed: `den-silencio` (`test_un_departamento_que_se_calla_se_avisa`). Gap: un distrito que se calla dentro de un departamento que sigue notificando no se detecta. Se midió: de 3 559 semanas con 50 casos o más, en 1,5 % los casos cayeron a menos de 40 %, y solo una de cada 40 de esas caídas rebotó, así que casi siempre son bajas de verdad.
+5. La tabla del atraso sale de una sola semana de un brote grande. Fixed: con otra tabla los 50 primeros son los mismos, y `cortes.json` guarda cada corte. Gap: el atraso propio de cada departamento, que se podrá medir con unos meses de archivo.
+6. Si se fumiga donde la lista dice, ahí habrá menos casos y parecerá que falló. Gap: hace falta un registro de lo que se hizo en cada distrito, y no existe.
+7. Contradice al puntaje por departamento que otra persona del equipo propuso. Does not apply: aquel ordena departamentos por peligro, daños y capacidad; este, distritos por casos esperados. La página dirá qué ordena.
+8. Con los datos publicados se descubre un número de 1 a 4 casos restando totales. Fixed: no se guarda la semana que corre, y el total del país va redondeado (`test_el_archivo_no_guarda_la_semana_que_corre`).
+
 ## 2026-12-25 · Incidencia 224 y el nombre del equipo
 
 Encargo del propietario: diagnosticar y arreglar la [incidencia 224](https://github.com/PillB/observatorio-enso-peru/issues/224),
