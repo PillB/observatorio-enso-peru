@@ -324,8 +324,8 @@ it('con muchos rojos, lo que la DHN no ha dicho todavía de un tsunami se ve sin
   const hasta = (k) => DHN.filter((b) => /#31-2025-/.test(b.url) && Number(b.url.at(-1)) <= k);
   const todos = Object.keys(DEP_NAMES), en = (hz, desde, k) => ({ ...rojo(`y${k}`, [hz], todos), valid: { from: dia(desde), until: dia(desde + 1.5) } });
   const muchos = [...['inundacion', 'lluvias', 'oleaje', 'viento', 'incendio'].map((hz, k) => en(hz, -1, k)), en('calor', 1, 9)];
-  const visto = (items, cuando = now) => {
-    const f = { ...feed([...muchos, ...items], 11, 15), generatedAt: new Date(cuando).toISOString() };
+  const visto = (items, cuando = now, ok = 11) => {
+    const f = { ...feed([...muchos, ...items], ok, 15), generatedAt: new Date(cuando).toISOString() };
     const n = nivelesHoy(f, cuando), corta = /<p>([\s\S]*?)<\/p>/.exec(String(franjaHoy(f, cuando)))[1];
     assert.ok(corta.replace(/<[^>]+>/g, '').length <= CABEN, corta);
     return { n, corta };
@@ -334,13 +334,16 @@ it('con muchos rojos, lo que la DHN no ha dicho todavía de un tsunami se ve sin
   assert.ok(enDuda.length, 'hay un boletín real que todavía evalúa');
   for (const { n, corta } of enDuda) {
     assert.match(corta, /La DHN evalúa si un sismo genera un tsunami\./);
+    // Los que vienen también, porque aquí caben.
+    assert.match(corta, /oleaje y otros peligros\. <strong>Vendrán más en los próximos días\.<\/strong>/);
     if (!n.dhn.alerta.length) assert.match(corta, /href="https:\/\/www\.dhn\.mil\.pe\/portal\/boletin-sismo-tsunami"/);
   }
   const mudo = hasta(1).map((b) => ({ ...b, severity: null, levelStatus: { code: 'no-leido' } }));
   assert.match(visto(mudo).corta, /No se pudo leer lo último de la DHN sobre un sismo\./);
+  // Con la alerta ya dada y sin dudas, ceden los que vienen y queda de qué son los otros.
+  assert.match(visto(hasta(4), Date.parse('2025-07-30T04:24:00Z'), 15).corta, /También hay otros avisos en rojo ahora:<\/strong> ríos e inundaciones, lluvias, oleaje y otros peligros\.$/);
   // Sin nada de la DHN, la duda por las fuentes que faltan tampoco se pierde.
   assert.match(visto([]).corta, /Puede haber más<\/strong> que este sitio no leyó\./);
-  assert.match(visto([]).corta, /Vendrán más en los próximos días\./);
 });
 
 it('en el teléfono el detalle empieza cerrado', () => {

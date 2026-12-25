@@ -334,7 +334,7 @@ function sinRojo(n, now, abierta) {
 
 /** Lo más corto, para la noche de una alerta de tsunami o con muchos rojos más: la alerta entera, de qué son los otros y
  * la duda. Si no cabe, ceden los que vienen y después de qué son; lo que falta por saber (``duda``) no cede. */
-const PARTES = [[true, true], [true, false], [false, true], [false, false]];
+const PARTES = [[true, true], [true, false], [false, false]];
 function conAlerta(n, antes, duda, [cuales, vienen]) {
   const de = aLaVista(n.motivos).map(([m]) => m.toLowerCase());
   const lista = cuales ? html`:</strong> ${joinEs(de.length > 3 ? [...de.slice(0, 3), 'otros peligros'] : de)}.` : html`.</strong>`;
