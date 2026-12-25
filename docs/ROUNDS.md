@@ -3,6 +3,65 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Quién mueve un aviso oficial, qué dice el correo y qué se guarda
+
+Encargo del propietario: revisar y cerrar las debilidades abiertas del inventario de T5. Esta entrada cubre las consolas,
+el boletín y la suscripción. Puertas: G0, G1, G2, G3a, G4 y G6. Roles: ARC, QRE, SEC, ADV, PRL, DOM y UXA.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Se comprobó cada punto en el código antes de tocarlo. Uno ya estaba arreglado (el correo de prueba cuenta en el tope del día) | La que ya existía en `boletin-subs.test.mjs` |
+| R1 | Metas: una corrección de un revisor no quita un aviso oficial de un departamento; el correo dice cuándo lo trae un solo canal; el formulario dice por dónde pasan los datos; el flujo de confirmación no manda más texto que el suyo; la IP tiene plazo | Escritas antes y fallando en `main` |
+| R2 | Se midieron las ediciones 73 a 86 del boletín: 42 cambios rojos o naranjas, 35 de una institución y 12 de un canal | `feed-alertas-2026-12-24.json`, copia de la edición de ese día |
+| R3 | Dos rutas para el correo: esperar a la segunda fuente o mandarlo marcado. Detalle abajo | `test_boletin.py`, con esa edición |
+| R4 | Cinco dudas por decisión, abajo | Las de cada fila |
+| R5 | `geo-console.js`, `geo_overrides.py`, `corroboracion.py`, `boletin.py`, `boletin.js`, `correo-corto.js`, `sesion.js` y `boletin-subs.js` | Las mismas |
+| R6 | Una mutación por prueba; todas fallan, salvo una de texto que era equivalente. El flujo de confirmación se corrió en un n8n 2.44.4 de verdad, hasta la puerta de Gmail | `n8n/test/e2e-confirmar.sh` |
+| R7 | Qué pasa si el sitio se publica antes que el flujo nuevo, o al revés: el sitio manda también los campos del flujo anterior; el flujo nuevo rechaza, con el motivo escrito, un pedido sin tipo | `e2e-confirmar.sh`, pedido sin tipo |
+| R8 | Informe en el PR. Sin verificar: el envío real por Gmail y la lectura legal del aviso de privacidad, que le toca a un abogado | Sin prueba: es un informe |
+
+**Decision red team: marcar el aviso o esperar a la segunda fuente**
+
+Alternativas: esperar a la segunda fuente oficial; esperar un plazo corto y mandarlo igual; mandarlo al momento con la
+marca «una sola fuente» (elegida).
+
+1. ¿Y si el canal único está equivocado? El correo sale. Trade-off T18.
+2. ¿Y si dos canales copian al mismo? Contarían como dos sin serlo. Fixed: la copia del INDECI y el GeoServer del SENAMHI
+   cuentan como un canal (`test_boletin.py`).
+3. ¿Y si el segundo canal avisa de otro lugar o de un nivel menor? Fixed: respalda solo el mismo peligro, en el mismo
+   departamento, con un nivel igual o mayor y en fechas que se cruzan.
+4. ¿Y si la marca hace que la gente no haga caso? Gap: no se probó con personas. La nota dice que el aviso es oficial y
+   que se siga igual.
+5. ¿Y si la marca se pierde en un camino (WhatsApp, hoja impresa, n8n)? Fixed: sale de un solo campo, `singleSource`, y
+   hay una prueba por cada salida.
+
+**Decision red team: quién mueve un aviso oficial**
+
+Alternativas: que la corrección de un revisor espere el visto bueno de quien administra; que solo valga hacia más
+departamentos y nunca hacia menos; que solo la cuenta que administra pueda hacerla (elegida).
+
+1. ¿Y si alguien se salta la página y escribe a la API? Fixed: lo decide el servidor, y también la actualización diaria
+   al leer las correcciones guardadas (`test_geo.py`, `geo_console.test.mjs`).
+2. ¿Y si una corrección vieja de un revisor ya está guardada? Fixed: la lectura no la aplica y abre una incidencia.
+3. ¿Y si quien administra no está? Trade-off T19.
+4. ¿Y si se mueve una noticia, no un aviso oficial? Does not apply: las noticias siguen abiertas a los revisores.
+5. ¿Y si el error lo comete quien administra? Fixed: cada cambio suyo sobre un aviso oficial que sigue en el mapa abre una
+   incidencia (`override-moved-warning`).
+
+**Lo que enseñó:**
+
+- El enlace del formulario a «Sus datos» abría la portada: el sitio lee toda dirección con `#` como una pestaña. Ninguna
+  prueba lo pulsaba.
+- El aviso de privacidad nombraba menos servicios de los que tocan la dirección, y ninguna prueba lo comparaba con el
+  camino real. Ahora una prueba saca de los flujos quién manda el correo, y otra compara lo que el texto dice guardar
+  con las columnas de la tabla.
+
+**Queda pendiente:**
+
+- Volver a importar los dos flujos del boletín en n8n, después de publicar el sitio. Al hacerlo se quitan del pedido los
+  campos del flujo anterior.
+- Quién responde por los datos y a qué dirección escribir, y la revisión de un abogado.
+
 ## 2026-12-24 · Las listas de la versión B no se veían, y los botones del tutorial
 
 Aviso del propietario: al cambiar «Todo el sitio» de la versión A a la B, las pestañas no abrían sus listas. PR

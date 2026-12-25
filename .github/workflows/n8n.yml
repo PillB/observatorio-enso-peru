@@ -12,6 +12,7 @@ on:
       - 'registry/sources.json'
       - 'python/enso/fetch.py'
       - 'python/enso/boletin.py'
+      - 'functions/_lib/correo-corto.js'
       - '.github/workflows/n8n.yml'
   pull_request:
     paths:
@@ -19,6 +20,7 @@ on:
       - 'registry/sources.json'
       - 'python/enso/fetch.py'
       - 'python/enso/boletin.py'
+      - 'functions/_lib/correo-corto.js'
       - '.github/workflows/n8n.yml'
   workflow_dispatch:
   schedule:
