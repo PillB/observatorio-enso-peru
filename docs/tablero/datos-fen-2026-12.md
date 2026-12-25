@@ -24,6 +24,8 @@ El formato es **provisional** (`tablero-externo/0-provisional`). El contrato `ta
 contrato va un indicador por ámbito: `dengue-departamento`, por ejemplo, se separa. Por ser una foto, no se conecta a
 la pantalla.
 
+Qué significa cada columna y cada cuánto publica cada entidad: [diccionario](diccionario-fen-2026-12.md).
+
 ## Tablas
 
 | Tabla | Contenido | Filas | Fuente | Corte |

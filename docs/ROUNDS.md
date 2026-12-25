@@ -3,6 +3,32 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Tablero: diccionario de los datos del 24 de diciembre, por entidad y frecuencia
+
+Pedido de Marc (Mirloct). Es una referencia de datos que ya están en `main`: no cambia nada que se vea en el Tablero ni en
+el sitio, así que no necesita un lugar acordado en el PR 234. Documento:
+[diccionario](tablero/diccionario-fen-2026-12.md).
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `tablas.json` describe cada tabla, pero nada decía qué significa una columna. Riesgos ya vistos: leer una ausencia como cero y sumar unidades distintas. No hay otro PR abierto con lo mismo | no test: no hay una falla pasada de esto |
+| R1 | Meta: que cada tabla tenga su fuente y cada columna su significado, y que se note si dejan de coincidir. Puertas: G1, G5 y G6 | `test_el_diccionario_describe_las_tablas_y_sus_cuadros_estan_al_dia` |
+| R2 | Las frecuencias salen de la evaluación del 24 de diciembre que ya está en `tablas/fuentes.csv`, sin consultas nuevas. Los lectores se tomaron de `python/enso` | `test_cada_lector_nombrado_existe_y_los_totales_de_una_entidad_conocida` |
+| R3 | Rutas: solo un documento (envejece sin avisar), ampliar `tablas.json` (lo lee `tablero_fen` y mezclaría 212 columnas con el corte de cada tabla) o dos CSV comprobados. Se eligió la tercera | Las sintéticas de tabla cambiada |
+| R4 | Cinco maneras de fallar, abajo | La de cada fila |
+| R5 | Dos CSV, un documento con cuadros generados y `tools/tablero_fen_diccionario.py`, sin dependencias nuevas | `tests/test_tablero_fen_diccionario.py` |
+| R6 | Diez mutaciones, una por comprobación. Una sobrevivió, la de los cuadros viejos, y trajo la prueba que faltaba | `test_un_cuadro_editado_a_mano_se_nota_y_se_rehace` |
+| R7 | Una columna renombrada, una categoría nueva o una tabla sin fuente hacen fallar la prueba. El PR 231 agrega tablas y columnas: quien se una segundo tiene que sumar sus filas | Las mismas |
+| R8 | No se comprobó cada cifra con su fuente ni se midió la frecuencia real | no test: es un informe |
+
+**Decision red team: dos CSV comprobados contra las tablas**
+
+1. Alguien puede leer «diaria» como que la tabla se actualiza cada día. Fixed: el documento lo dice antes de los cuadros.
+2. El cuadro puede quedar distinto del CSV. Fixed: `test_un_cuadro_editado_a_mano_se_nota_y_se_rehace`.
+3. La frecuencia puede contradecir `maxDias`. Does not apply: `maxDias` sigue siendo el plazo, y el documento lo dice.
+4. El lector nombrado puede tomar otra parte de la fuente. Fixed: el documento lo aclara y enlaza la lista de lectores.
+5. Una entidad puede no cumplir la frecuencia que declara. Gap: no se midió con varias ediciones.
+
 ## 2026-12-25 · Tablero: un aviso de quebradas más nuevo no se da por vencido
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
