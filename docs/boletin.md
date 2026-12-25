@@ -130,7 +130,7 @@ Loreto, leído solo en su Telegram». Si no se leyó en qué lugares rige («en 
 solo en…» o, si dos canales dicen lo mismo, «leído en A y B, pero no en qué lugares».
 
 La frase de un cambio («Nuevo aviso…», «Sube a…», «Ya rige…») se arma con los peligros y los lugares leídos, que son los que se
-comprobaron, no con el título del mensaje, que puede decir más. El título sí aparece en la lista de avisos, con su enlace.
+comprobaron, no con el título del mensaje, que puede decir más. De un aviso hidrológico de la capa del SENAMHI dice también el río. El título sí aparece en la lista de avisos, con su enlace.
 Un departamento que sube dice los peligros de los avisos que lo ponen en ese nivel; si está respaldado, sin los que solo dice
 un aviso sin respaldar.
 

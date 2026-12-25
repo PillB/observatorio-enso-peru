@@ -298,6 +298,15 @@ def _named(it: dict) -> list[str]:
     return sorted({str(p.get("code"))[:2] for p in places if p.get("method") != "region"} & set(DEP_NAMES))
 
 
+def _river(it: dict) -> str:
+    """« (río Chira)», de la capa de avisos hidrológicos, que trae uno por estación: sin el río, «inundaciones en Piura» no dice de
+    cuál alejarse. De un mensaje no se toma: su texto puede decir más que lo comprobado."""
+    if corroboracion.channel(it) != corroboracion.MAPS or not corroboracion.river_number(it):
+        return ""
+    m = re.search(r"\brío ([^,]+), estación", it.get("title") or "")
+    return f" (río {m.group(1)})" if m else ""
+
+
 def hazard_text(hz: list[str], title: str = "") -> str:
     return join_es(hazard_words(hz, title))
 
@@ -528,7 +537,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         ev = {
             "key": key, "id": it.get("id"), "institution": it.get("institution"), "issuer": issuer_of(it), "alsoBy": [],
             "title": short(it.get("title") or ""), "hazards": [h for h in it.get("hazards") or [] if h in FEN_HAZARDS],
-            "what": hazard_text(it.get("hazards") or [], it.get("title") or ""),
+            "what": hazard_text(it.get("hazards") or [], it.get("title") or "") + _river(it),
             "whatList": hazard_words(it.get("hazards") or [], it.get("title") or ""),
             "rank": rank_of(it), "level": level_label(it), "scale": sev.get("scaleLabel") or None,
             "kind": it.get("kind"), "phase": ph, "from": iso((it.get("valid") or {}).get("from")),

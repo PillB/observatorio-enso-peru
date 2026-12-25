@@ -991,6 +991,16 @@ def _said(it, now):
             for c in _new_warnings(doc["changes"]).values()]
 
 
+def test_a_river_warning_says_which_river(dec_items):
+    """También cuando sube, que antes lo decía con el título. El río de un mensaje no se repite: no se comprobó."""
+    river = dec_items[RED_RIVER]
+    (c,) = _new_warnings(_news([river])["changes"]).values()
+    assert c["text"].startswith("Nuevo aviso del SENAMHI (umbral rojo): inundaciones (río Chira) en Piura (leído solo en sus mapas)")
+    assert "inundaciones (río Chira) en Piura (leído solo" in _second_edition(river, {"rank": 0})[0][1]
+    (c,) = _new_warnings(_news([{**river, "source": "news-senamhi-telegram"}])["changes"]).values()
+    assert "Chira" not in c["text"]
+
+
 def test_the_subject_keeps_hazard_and_place_in_real_warnings(dec_items):
     """El asunto corta a los 90 caracteres. Con la marca antes del lugar, los avisos de huaicos perdían el departamento."""
     worst = [i for i in dec_items.values() if B.rank_of(i) >= 2 and B.is_fen(i)]
@@ -1031,7 +1041,7 @@ def test_the_real_edition_of_december_24(dec_items):
     doc = B.build(_feed(dec_items.values()), {}, None, DEC)
     red = {e["id"]: e["single"] for e in doc["events"] if e["rank"] == 3}
     assert red == {RAIN_24H: "", TELEGRAM: "", "alert-3fd75096a883ec25": "", RED_RIVER: "leído solo en los mapas del SENAMHI"}
-    assert doc["singleSource"]["items"][0] == "inundaciones en Piura, umbral rojo (leído solo en los mapas del SENAMHI)"
+    assert doc["singleSource"]["items"][0] == "inundaciones (río Chira) en Piura, umbral rojo (leído solo en los mapas del SENAMHI)"
     morning = B.build(_feed(dec_items.values()), {}, None, MORNING)
     assert [i for i in morning["singleSource"]["items"] if "huaicos" in i] == []
 
