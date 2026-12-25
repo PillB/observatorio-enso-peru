@@ -3325,6 +3325,18 @@ def _levels_origin(table) -> tuple[str, str, str]:
     return (api[0], "application/json", api[1]) if api else (URL, "text/html", "relay-peru")
 
 
+def _link_table_copy(it: dict, rel: str) -> None:
+    """Enlaza un aviso a la copia ``rel`` de la tabla del SENAMHI: desde su nivel y, si se leyó de ella y de ninguna otra
+    parte (``sourcefeed.DIRECT``), como su copia archivada, porque no tiene página en el archivo de noticias."""
+    from .sourcefeed import DIRECT
+
+    sev = it.get("severity") or {}
+    if it.get("aviso") and sev.get("basisUrl"):
+        sev["basisArchive"] = rel
+    if it.get("source") == DIRECT:
+        it["archive"] = rel
+
+
 def archive_levels(aw: "archive.Writer", feed: dict, table) -> Optional[str]:
     """Publica en el archivo del sitio la copia de la tabla de avisos del SENAMHI de la que salió el nivel de
     los avisos, y la enlaza desde cada nivel (``severity.basisArchive``) y desde el pie del mapa
@@ -3341,9 +3353,7 @@ def archive_levels(aw: "archive.Writer", feed: dict, table) -> Optional[str]:
         return None
     group["levelsFrom"]["archive"] = rel
     for it in group["items"]:
-        sev = it.get("severity") or {}
-        if it.get("aviso") and sev.get("basisUrl"):
-            sev["basisArchive"] = rel
+        _link_table_copy(it, rel)
     return rel
 
 

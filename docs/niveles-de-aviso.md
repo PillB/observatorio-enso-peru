@@ -93,6 +93,18 @@ cubierto en un 40 % de rojo quedaba fuera si su centro caía en amarillo), cualq
 por una astilla) e intersección exacta con shapely (una dependencia compilada para el recolector del Perú y Actions,
 por una diferencia menor que el error de los límites simplificados).
 
+## 25 de diciembre de 2026: siete avisos del SENAMHI que no estaban
+
+A las 03:58 UTC el sitio mostraba 2 de los 9 avisos meteorológicos del SENAMHI. No era un problema de nivel, sino de qué
+entra a la lista:
+
+| Qué pasó | Cómo se comprobó | Corrección |
+|---|---|---|
+| Los avisos 530, 531 y 532 (rojos, vigentes) habían llegado por Telegram el 22-12 y salieron de la lista: `ALERTS_MAX` guardaba las 60 entradas más nuevas, vigentes o no, y los reportes de daños del COEN las llenaron en dos días | La entrada más vieja de `feed.json` era del 22-12 a las 17:00 UTC; en el histórico había 118 de los 7 días, y entre las que no cabían, ocho seguían vigentes o en curso | `sourcefeed._fit`: lo vigente, próximo o en curso queda siempre; el límite solo cuenta para lo pasado |
+| Los avisos 535 a 538 (emitidos el 24-12 entre las 17:26 y las 18:12 en Lima) no los repitió nadie. La tabla del SENAMHI los traía, pero solo se usaba para dar nivel a lo que llegaba por otro lado | Servicio de avisos copiado desde el Perú a las 03:46 UTC y mapas del GeoServer | `sourcefeed.direct_avisos`: un aviso de la tabla que no terminó y que nadie difundió se publica desde la tabla, con su número, su hora, su nivel y las zonas de sus mapas. Cuando Telegram o el COEN lo repiten, queda esa publicación |
+| El mapa y Mi zona contaban dos veces los avisos 533 y 534 (Telegram y COEN) | La base del nivel que da la tabla no dice el año, y la copia se reconocía por esa frase | `avisoKey` (`lib/avisos.js`) usa el número y el año del aviso |
+| «Lluvia en la selva» no contaba como lluvia: el aviso 528 no estuvo en el boletín | 11 titulares del SENAMHI y del COEN en el histórico | `news.HAZARDS` |
+
 ## Leer el nivel con su forma, no con su grafía (`enso/textnorm.py`)
 
 Cada lector de nivel trabaja sobre el texto plegado y toma la palabra del nivel contra el vocabulario de su escala:

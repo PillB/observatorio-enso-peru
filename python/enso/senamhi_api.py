@@ -17,10 +17,10 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from typing import Callable, Optional
 
-from .senamhi_avisos import Aviso, Shape, Table
+from .senamhi_avisos import LIMA, Aviso, Shape, Table
 
 BASE = "https://interoperabilidad.senamhi.gob.pe/api"
 PATHS = ("/weather-warnings/active", "/weather-warnings/issued")
@@ -41,15 +41,22 @@ LEVEL = {"2": "amarillo", "3": "naranja", "4": "rojo"}
 Getter = Callable[[str, dict], tuple[int, bytes]]
 
 
-def _day(s: object) -> Optional[date]:
-    """El día de una fecha ISO o de una ``dd/mm/aaaa hh:mm horas``."""
-    text = str(s)
-    for read in (datetime.fromisoformat, lambda t: datetime.strptime(t[:10], "%d/%m/%Y")):
+def _moment(s: object) -> Optional[datetime]:
+    """El instante, en Lima, de una fecha ISO o de una ``dd/mm/aaaa hh:mm horas``."""
+    text = str(s).removesuffix("horas").strip()
+    for read in (datetime.fromisoformat, lambda t: datetime.strptime(t, "%d/%m/%Y %H:%M"),
+                 lambda t: datetime.strptime(t[:10], "%d/%m/%Y")):
         try:
-            return read(text).date()
+            d = read(text)
         except ValueError:
             continue
+        return d.astimezone(LIMA) if d.tzinfo else d.replace(tzinfo=LIMA)
     return None
+
+
+def _timed(s: object, d: Optional[datetime]) -> Optional[datetime]:
+    """``d`` si el texto trae la hora: un día sin hora no dice a qué hora empieza ni termina el aviso."""
+    return d if d is not None and ":" in str(s) else None
 
 
 def _level(item: dict, shape: Shape) -> Optional[str]:
@@ -75,16 +82,18 @@ def _aviso(item: dict, shape: Shape) -> Optional[Aviso]:
     level = _level(item, shape)
     if level is None:
         return None
-    start = _day(item.get("activeStartDate") or item.get("startDate"))
-    end = _day(item.get("activeEndDate") or item.get("endDate"))
+    raw = [item.get("activeStartDate") or item.get("startDate"), item.get("activeEndDate") or item.get("endDate"),
+           item.get("publishedDate") or item.get("emissionDate")]
+    start, end, issued = map(_moment, raw)
     ints = _ints(item)
     if ints is None or start is None or end is None:
         shape.bad += 1
         return None
     ident, num, year = ints
     return Aviso(id=ident, year=year, num=num, title=str(item.get("title") or "").strip(),
-                 issued=_day(item.get("publishedDate") or item.get("emissionDate")) or start, start=start, end=end,
-                 level=level, cancelled=bool(item.get("cancelled")), current=True)
+                 issued=(issued or start).date(), start=start.date(), end=end.date(), level=level,
+                 cancelled=bool(item.get("cancelled")), current=True, issued_at=_timed(raw[2], issued),
+                 start_at=_timed(raw[0], start), end_at=_timed(raw[1], end))
 
 
 def parse(bodies: list[bytes], shape: Optional[Shape] = None) -> list[Aviso]:

@@ -40,7 +40,7 @@ def _period_date(period: str) -> str:
     return period[:10]
 
 
-#: Avisos y reportes de las fuentes oficiales de peligros que se muestran como máximo.
+#: Avisos y reportes de las fuentes oficiales de peligros que se muestran como máximo (``_fit``: lo vigente, siempre).
 ALERTS_MAX = 60
 ALERTS_DAYS = 7
 
@@ -101,22 +101,18 @@ def _detail(i: dict) -> Optional[dict]:
     return out or None
 
 
-def alerts(news_items: list[dict], now: datetime, avisos=None) -> list[dict]:
-    """Lo último de las fuentes oficiales de peligros (INDECI, SENAMHI, IGP, DHN, USGS…), sin agrupar.
+#: Lo que rige ahora o se espera: nunca sale del mapa por falta de lugar.
+IN_FORCE = ("vigente", "proxima", "en-curso")
 
-    Cada aviso enlaza a la fuente en vivo y a la página del archivo del día en que se vio. ``avisos``: la
-    tabla de avisos meteorológicos del SENAMHI (``senamhi_avisos``), de donde sale el nivel de los avisos
-    que llegan por Telegram o por el COEN."""
-    from .archive import news_page
-    from .geo import department_names
+
+def _recent(news_items: list[dict], now: datetime) -> list[tuple[dict, object, str]]:
+    """(entrada, feed, fecha) de las fuentes oficiales de peligros de los últimos ``ALERTS_DAYS`` días, una por enlace y
+    lo más nuevo primero."""
     from .hazardparse import TG_KINDS
     from .news import FEED_BY_ID, latest_versions
-    from .severity import assess
 
     since = (now - timedelta(days=ALERTS_DAYS)).isoformat()
-    deps = department_names()
     out, seen = [], set()
-    hidro = hidro_levels(news_items)
     # Una línea por aviso (``latest_versions``): la versión vista después. Ordenar por fecha no basta: el USGS, al
     # revisar el sismo us6000u1kt (magnitud 5,2 → 5,3), le corrigió también la hora en un segundo hacia atrás, y la
     # versión vieja quedaba primero y tapaba a la nueva.
@@ -129,24 +125,103 @@ def alerts(news_items: list[dict], now: datetime, avisos=None) -> list[dict]:
         if f.adapter == "telegram" and not i["title"].startswith(tuple(TG_KINDS.values())):
             continue  # el canal mezcla avisos con notas de prensa («Senamhi capacita a…»)
         seen.add(i["link"])
-        hz = [h for h in (i.get("hazards") or []) if h != "enso"]
-        if len(hz) > 1:  # «mochila de emergencia», «rutas de evacuación»: consejo, no otro peligro
-            hz = [h for h in hz if h != "emergencia"]
-        where = [p["name"] if p.get("level") == "departamento" else f"{p['name']} ({deps.get(p['code'][:2], '')})".replace(" ()", "")
-                 for p in (i.get("places") or [])][:3]
-        out.append({"group": "alertas", "id": f"alert-{i['id']}", "source": f"news-{f.id}",
-                    "institution": f.name.split("·")[0].strip(), "kind": f.name.split("·", 1)[-1].strip(),
-                    "title": i["title"], "text": i.get("summary") or "", "date": when, "url": i["link"],
-                    "archive": news_page(i), "hazards": hz[:3],
-                    "where": where, "geo": _geo_brief(i.get("geo")), "stale": False,
-                    **({"document": i["document"]} if i.get("document") else {}),
-                    **({"detail": det} if (det := _detail(i)) else {}),
-                    **assess(f.id, i["title"], i.get("summary") or "", when, now, avisos)})
-        cross_level(out[-1], hidro)
-        if len(out) >= ALERTS_MAX:
-            break
+        out.append((i, f, when))
+    return out
+
+
+def _fit(rows: list[tuple[tuple, dict]]) -> list[tuple[tuple, dict]]:
+    """Las que caben (``ALERTS_MAX``): todo lo vigente, próximo o en curso y, en los lugares que queden, lo pasado más
+    nuevo. Hasta el 25-12-2026 el límite contaba solo por fecha: los reportes de daños de dos días sacaron del mapa tres
+    avisos rojos del SENAMHI que seguían vigentes (530, 531 y 532)."""
+    room = ALERTS_MAX - sum(1 for _, level in rows if level["phaseAtPublication"] in IN_FORCE)
+    out = []
+    for r in rows:
+        if r[1]["phaseAtPublication"] not in IN_FORCE:
+            if room <= 0:
+                continue
+            room -= 1
+        out.append(r)
+    return out
+
+
+def _hazards_shown(hazards: list[str]) -> list[str]:
+    """Los peligros de un aviso para el mapa. «Mochila de emergencia», «rutas de evacuación»: consejo, no otro peligro."""
+    hz = [h for h in hazards if h != "enso"]
+    return ([h for h in hz if h != "emergencia"] if len(hz) > 1 else hz)[:3]
+
+
+def _where(places: list[dict], deps: dict[str, str]) -> list[str]:
+    return [p["name"] if p.get("level") == "departamento" else f"{p['name']} ({deps.get(p['code'][:2], '')})".replace(" ()", "")
+            for p in places][:3]
+
+
+def _alert_row(i: dict, f, when: str, level: dict, deps: dict[str, str]) -> dict:
+    """La entrada de ``feed.json`` de un aviso o reporte del histórico, con su nivel (``severity.assess``)."""
+    from .archive import news_page
+
+    det = _detail(i)
+    return {"group": "alertas", "id": f"alert-{i['id']}", "source": f"news-{f.id}",
+            "institution": f.name.split("·")[0].strip(), "kind": f.name.split("·", 1)[-1].strip(),
+            "title": i["title"], "text": i.get("summary") or "", "date": when, "url": i["link"],
+            "archive": news_page(i), "hazards": _hazards_shown(i.get("hazards") or []),
+            "where": _where(i.get("places") or [], deps), "geo": _geo_brief(i.get("geo")), "stale": False,
+            **({"document": i["document"]} if i.get("document") else {}),
+            **({"detail": det} if det else {}), **level}
+
+
+def alerts(news_items: list[dict], now: datetime, avisos=None) -> list[dict]:
+    """Lo último de las fuentes oficiales de peligros (INDECI, SENAMHI, IGP, DHN, USGS…), sin agrupar.
+
+    Cada aviso enlaza a la fuente en vivo y a la página del archivo del día en que se vio. ``avisos``: la
+    tabla de avisos meteorológicos del SENAMHI (``senamhi_avisos``), de donde sale el nivel de los avisos
+    que llegan por Telegram o por el COEN, y los avisos que ninguno de los dos difundió (``direct_avisos``)."""
+    from .geo import department_names
+    from .severity import assess
+
+    deps = department_names()
+    rows = _fit([((i, f, when), assess(f.id, i["title"], i.get("summary") or "", when, now, avisos))
+                 for i, f, when in _recent(news_items, now)])
+    out = [_alert_row(*entry, level, deps) for entry, level in rows]
+    hidro = hidro_levels(news_items)
+    for a in out:
+        cross_level(a, hidro)
+    out += direct_avisos(avisos, out, now)
     _share_places(out)
     return out
+
+
+#: Fuente de un aviso tomado de la tabla del SENAMHI sin que nadie más lo difunda.
+DIRECT = "news-senamhi-avisos"
+
+
+def _shown_numbers(rows: list[dict]) -> set[tuple[int, int]]:
+    """(año, número) de los avisos del SENAMHI que ya están en la lista. Un mensaje «en este momento…» que cita un aviso
+    no es el aviso: no cuenta."""
+    return {(r["aviso"]["year"], r["aviso"]["num"]) for r in rows if r.get("aviso") and r.get("kind") == "pronostico"}
+
+
+def direct_avisos(table, rows: list[dict], now: datetime) -> list[dict]:
+    """Los avisos de la tabla del SENAMHI que no terminaron y que no están en ``rows``: ni su canal de Telegram ni el
+    COEN los difundieron (o su mensaje no se reconoció). Hasta el 25-12-2026 la tabla solo daba el nivel a lo que llegaba
+    por otro lado, y el aviso rojo 537 no se vio."""
+    from .senamhi_avisos import LIMA
+
+    shown, today = _shown_numbers(rows), now.astimezone(LIMA).date()
+    return [_direct_row(a, now) for a in (table.avisos if table is not None else [])
+            if (a.year, a.num) not in shown and a.end >= today and a.current is not False]
+
+
+def _direct_row(a, now: datetime) -> dict:
+    """La entrada de ``feed.json`` de un aviso de la tabla del SENAMHI (mismo titular que usa el COEN al difundirlo)."""
+    from .news import hazards
+    from .severity import assess_aviso
+
+    subject = a.title.lower() if a.title.isupper() else a.title[:1].lower() + a.title[1:]
+    title = f"Aviso meteorológico N° {a.num} del SENAMHI: {subject}"
+    return {"group": "alertas", "id": f"alert-senamhi-aviso-{a.year}-{a.num}", "source": DIRECT,
+            "institution": "SENAMHI", "title": title,
+            "text": "Leído directamente de la lista de avisos del SENAMHI.", "date": a.issued_iso, "url": a.url,
+            "hazards": _hazards_shown(hazards(title)), "where": [], "geo": None, "stale": False, **assess_aviso(a, now)}
 
 
 _HIDRO_NUM_RE = re.compile(r"aviso hidrol[óo]gico N° (\d+)", re.I)
@@ -358,8 +433,8 @@ def _share_places(rows: list[dict]) -> None:
         if src is not None:
             r["geo"] = {**src["geo"], "via": {"url": src["url"], "document": src["document"],
                                               "basis": f"departamentos del boletín del COEN del aviso N° {a['num']}"}}
-        elif r["source"] in ("news-senamhi-telegram",) or r["source"].startswith("news-indeci-coen"):
-            names, phrase = region_departments(f"{r['title']} {r.get('text') or ''}")
+        elif r["source"] in ("news-senamhi-telegram", DIRECT) or r["source"].startswith("news-indeci-coen"):
+            names, phrase = region_departments(f"{r['title']}. {r.get('text') or ''}")
             codes = [c for c in (_dep_by_name(gz, n) for n in names) if c]
             if not codes:
                 continue
@@ -512,7 +587,7 @@ def build(official: dict, series: dict, weekly: Optional[dict], sources: dict, r
     from .senamhi_avisos import from_relay
 
     table = avisos if avisos is not None else from_relay(relay)
-    items: list[dict] = alerts(news_items, now, table) if news_items and now else []
+    items: list[dict] = alerts(news_items or [], now, table) if now else []
     status = alert_sources(feed_status)
 
     def src(sid: str) -> dict:

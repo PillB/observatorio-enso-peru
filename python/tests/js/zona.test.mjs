@@ -316,6 +316,21 @@ it('Mi zona muestra cada aviso del SENAMHI una vez, aunque el INDECI también lo
   assert.equal(currentAlerts(items, now).now.length, 3);
 });
 
+// Los avisos 533 y 534-2026 tal como los publicó el sitio el 25 de diciembre de 2026: con la tabla del SENAMHI, la base
+// del nivel no lleva el año («nivel del aviso N° 533 en la tabla…») y el mapa volvía a contar cada aviso dos veces.
+it('un aviso con su número de la tabla del SENAMHI se cuenta una vez, y el mensaje que solo lo cita no se junta', async () => {
+  const { mergeCopies, avisoKey } = await import('../../../public/assets/js/zona.js');
+  const { readFile } = await import('node:fs/promises');
+  const items = JSON.parse(await readFile(new URL('../fixtures/alertas-mapa/avisos-senamhi-indeci-2026-12-25.json', import.meta.url), 'utf8'));
+  assert.deepEqual(items.map(avisoKey).sort(), ['2026-533', '2026-533', '2026-534', '2026-534']);
+  assert.deepEqual(mergeCopies(items).map((a) => [a.aviso.num, a.institution, a.alsoBy.join()]).sort(), [[533, 'SENAMHI', 'INDECI'], [534, 'SENAMHI', 'INDECI']]);
+  const cites = { ...items[0], kind: 'en-curso' };
+  assert.equal(avisoKey(cites), null);
+  // Una copia cuyo nivel salió del mapa («aviso N° 533-2026») es el mismo aviso que la de la tabla.
+  const byMap = { ...items.find((a) => a.aviso.num === 533), aviso: undefined, severity: { basis: 'nivel más alto de los 3 mapas del aviso N° 533-2026 en el GeoServer' } };
+  assert.equal(mergeCopies([...items, byMap]).length, 2);
+});
+
 // «Inundacion fluvial» y «Desborde de rio» son los códigos del catálogo (esquema del tablero del equipo, sin tildes):
 // Mi zona los mostraba tal cual en la tabla de meses (informe UX del 21-12-2026).
 it('Mi zona nombra los peligros con tildes', async () => {

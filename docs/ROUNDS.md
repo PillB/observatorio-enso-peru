@@ -3,6 +3,44 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Los avisos del SENAMHI que el sitio no mostraba
+
+Encargo del coordinador, urgente: faltaba el aviso rojo 537 (lluvias en Arequipa, Moquegua y Tacna desde el 26). Al medirlo
+faltaban siete de los nueve avisos meteorológicos del SENAMHI, y el 532 era rojo desde esa misma medianoche.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Dos causas distintas. (1) La lista de alertas guardaba las 60 entradas más nuevas sin mirar si seguían vigentes: los reportes de daños de dos días sacaron los avisos 530, 531 y 532, un aviso de oleaje fuerte, uno de viento, un río en naranja y un volcán en naranja. (2) La tabla del SENAMHI, que el Perú copia cada noche, solo daba el nivel a lo que Telegram o el COEN ya habían difundido: nadie repitió 535, 536, 537 y 538. Además, con la tabla el mapa contaba dos veces los avisos 533 y 534 | `test_every_warning_in_force_at_senamhi_is_on_the_site_with_its_level` falla con el código anterior (2 de 9) |
+| R1 | Meta: todo aviso que el SENAMHI tiene vigente o emitido está en el sitio, una sola vez, con su nivel. Puertas: G1b, G2, G4, G5 y G7. Roles: QRE, SEC, DOM y UXA | La misma |
+| R2 | Respuesta real del servicio de avisos (25-12, 03:46 UTC), histórico publicado de los 7 días y los mapas de los nueve avisos en el GeoServer del SENAMHI | Fijaciones con su origen en el encabezado de la prueba |
+| R3 | Tres rutas, abajo | Abajo |
+| R4 | Cinco objeciones por decisión, abajo | Abajo |
+| R5 | `sourcefeed.direct_avisos` y `_fit`; `avisoKey` usa el número de la tabla; «lluvia en la selva» cuenta como lluvia; la vigencia toma la hora que da el SENAMHI (el 534 empezó a las 10:00) | `tests/test_avisos_directos.py`, `zona.test.mjs` |
+| R6 | Mutaciones, suite completa y el sitio en el navegador con los datos de esa noche. Resultados en el PR | En el PR |
+| R7 | Si la copia del Perú falta, vuelve a verse solo lo que difunden Telegram y el COEN. Queda para el cambio siguiente: buscar los avisos nuevos en el GeoServer del SENAMHI, que responde desde fuera del Perú | Sin prueba aún: es el cambio siguiente |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+### Decision red team
+
+**1. El aviso se publica desde la tabla cuando no llegó por otro lado.** Alternativas: poner los dos avisos a mano (el
+siguiente volvería a faltar) o tratar la tabla como un feed más de noticias (cada aviso saldría además en el histórico y en
+los grupos de noticias, con más piezas que probar antes de la medianoche).
+
+1. Telegram lo repite después y sale dos veces. Fixed: `test_when_telegram_repeats_it_later_the_direct_copy_goes_away`; el boletín y el mapa agrupan por año y número.
+2. Un mensaje «en este momento» que cita el aviso lo tapa. Fixed: `test_a_message_that_only_cites_a_warning_does_not_hide_it`.
+3. Un aviso terminado sigue en el mapa. Fixed: `test_a_direct_warning_lasts_until_midnight_in_lima_of_its_last_day`.
+4. Los lugares salen de las regiones del título y pintan de más. Does not apply: con los mapas del SENAMHI mandan las zonas; sin ellos se marca «≈», como ya pasaba con Telegram.
+5. La copia del Perú tiene horas de atraso. Gap: un aviso emitido después de la copia de la noche espera a la siguiente o a que alguien lo repita; lo cierra el cambio siguiente.
+
+**2. Lo vigente no cuenta para el límite de 60.** Alternativas: subir el límite (se volvería a llenar: desde hoy el COEN
+trae más reportes por día) o quitarlo (118 entradas en 7 días, casi todas pasadas).
+
+1. Una semana con muchos avisos hace una lista larga. Trade-off T50.
+2. Los reportes de daños más viejos salen antes. Trade-off T50.
+3. Un aviso emitido hace más de 7 días que sigue vigente. Gap: la ventana de 7 días no cambió; los del SENAMHI salen igual de su tabla, los de otras instituciones no.
+4. «Próximo» se pierde. Fixed: `IN_FORCE` lo incluye y `test_newer_damage_reports_never_push_out_a_warning_in_force` lo prueba.
+5. El límite deja de funcionar. Fixed: `test_the_limit_still_holds_for_what_is_over_and_keeps_the_newest`.
+
 ## 2026-12-25 · Frases que decían más que los datos
 
 Encargo del propietario: diagnosticar, investigar y corregir las debilidades abiertas. Esta entrada cubre cuatro textos del

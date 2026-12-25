@@ -1,8 +1,17 @@
 // Un aviso del SENAMHI y sus copias (la del INDECI): el mismo aviso, contado una vez en el mapa de alertas y en Mi zona.
 
-/** El aviso del SENAMHI del que sale el nivel de una publicación («aviso N° 526-2026»): el SENAMHI lo publica en
- * Telegram y el INDECI lo difunde como «Aviso meteorológico N° 526 del SENAMHI»; son el mismo aviso. */
-export const avisoKey = (a) => { const m = /\baviso N° (\d+)-(\d{4})\b/.exec(a?.severity?.basis || ''); return m ? `${m[2]}-${m[1]}` : null; };
+/** El número en la tabla del SENAMHI de una publicación que es un aviso. Un mensaje «en este momento…» que cita un aviso
+ * no lo es. */
+const tableKey = (a) => (a.kind === 'pronostico' && a.aviso?.num ? `${a.aviso.year}-${a.aviso.num}` : null);
+/** El número del mapa del SENAMHI del que sale su nivel («aviso N° 526-2026»). */
+function mapKey(a) {
+  const m = /\baviso N° (\d+)-(\d{4})\b/.exec(a.severity?.basis || '');
+  return m ? `${m[2]}-${m[1]}` : null;
+}
+
+/** El aviso del SENAMHI que es una publicación («2026-526»): el SENAMHI lo publica en Telegram y el INDECI lo difunde
+ * como «Aviso meteorológico N° 526 del SENAMHI»; son el mismo aviso. */
+export const avisoKey = (a) => (a ? tableKey(a) || mapKey(a) : null);
 
 /** Los lugares de las dos publicaciones del mismo aviso: cada una nombra los departamentos que leyó de su texto o
  * de su PDF (el 21-12-2026, el aviso 526 del SENAMHI nombraba 21 lugares y su copia del INDECI 10), y ninguno sobra. */

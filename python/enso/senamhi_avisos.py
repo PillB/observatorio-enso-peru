@@ -43,6 +43,7 @@ URL = "https://www.senamhi.gob.pe/?p=aviso-meteorologico"
 #: Una tabla más vieja que esto se avisa: los avisos emitidos después quedan sin nivel y una cancelación
 #: posterior no se ve (la copia del Perú es diaria; el recolector conserva hasta 72 h la última buena).
 STALE_HOURS = 36
+LIMA = timezone(timedelta(hours=-5))
 #: Clase del nivel en la tabla → color (``severity.SCALES["senamhi-colores"]``).
 LEVEL_CLASS = {"dos": "amarillo", "tres": "naranja", "cuatro": "rojo"}
 LEVEL_NAME = {"AMARILLO": "amarillo", "NARANJA": "naranja", "ROJO": "rojo"}
@@ -75,6 +76,16 @@ class Aviso:
     cancelled: bool = False
     #: ``False`` si la página dice que ya no está vigente ni emitido (solo la forma con ``AVMET_FILAS`` lo dice).
     current: Optional[bool] = None
+    #: Emisión, inicio y fin con su hora (en Lima), si la fuente la da (el servicio de avisos sí; la página, solo el día).
+    issued_at: Optional[datetime] = None
+    start_at: Optional[datetime] = None
+    end_at: Optional[datetime] = None
+
+    @property
+    def issued_iso(self) -> str:
+        """La emisión como instante ISO: con su hora o, si la fuente solo da el día, el comienzo de ese día en Lima."""
+        when = self.issued_at or datetime(self.issued.year, self.issued.month, self.issued.day, tzinfo=LIMA)
+        return when.astimezone(timezone.utc).isoformat(timespec="seconds")
 
     @property
     def url(self) -> str:
@@ -289,8 +300,7 @@ class Table:
         a, b = _when(valid.get("from")), _when(valid.get("until"))
         if a is None or b is None:
             return None
-        lima = timezone(timedelta(hours=-5))
-        start, end = a.astimezone(lima).date(), b.astimezone(lima).date()
+        start, end = a.astimezone(LIMA).date(), b.astimezone(LIMA).date()
         text = f" {_fold(title)}"
         hits = []
         for av in self.avisos:

@@ -462,13 +462,27 @@ def _table_level(aviso, kind: str) -> dict:
 
 
 def _table_validity(aviso) -> Optional[dict]:
-    """Inicio y fin del aviso en la tabla del SENAMHI: días completos en Lima (la tabla no da la hora)."""
+    """Inicio y fin del aviso en la tabla del SENAMHI: con su hora si la da (el servicio de avisos) o, si no, días
+    completos en Lima."""
+    basis = {"basis": f"inicio y fin del aviso N° {aviso.num} en la tabla de avisos del SENAMHI", "source": "tabla"}
+    if aviso.start_at and aviso.end_at and aviso.end_at > aviso.start_at:
+        return {"from": _iso(aviso.start_at), "until": _iso(aviso.end_at), **basis}
     a, b = _local(aviso.start.year, aviso.start.month, aviso.start.day), \
         _local(aviso.end.year, aviso.end.month, aviso.end.day)
     if not a or not b or b < a:
         return None
-    return {"from": _iso(a), "until": _iso(b + timedelta(days=1) - timedelta(minutes=1)),
-            "basis": f"inicio y fin del aviso N° {aviso.num} en la tabla de avisos del SENAMHI", "source": "tabla"}
+    return {"from": _iso(a), "until": _iso(b + timedelta(days=1) - timedelta(minutes=1)), **basis}
+
+
+def _aviso_field(aviso) -> dict:
+    return {"num": aviso.num, "year": aviso.year, "url": aviso.url, "cancelled": aviso.cancelled}
+
+
+def assess_aviso(aviso, now: datetime) -> dict:
+    """Lo mismo que ``assess`` para un aviso tomado directamente de la tabla del SENAMHI (``sourcefeed.direct_avisos``)."""
+    valid = _table_validity(aviso)
+    return {"kind": "pronostico", "severity": _table_level(aviso, "pronostico"), "valid": valid,
+            "phaseAtPublication": phase("pronostico", valid, aviso.issued_iso, now), "aviso": _aviso_field(aviso)}
 
 
 def _status_field(feed_id: str, kind: str, title: str, summary: str, sev: Optional[dict]) -> dict:
@@ -496,7 +510,7 @@ def assess(feed_id: str, title: str, summary: str, published: Optional[str], now
     out = {"kind": kind, "severity": sev, "valid": valid, "phaseAtPublication": phase(kind, valid, published, now, feed_id)}
     out.update(_status_field(feed_id, kind, title, summary, sev))
     if aviso is not None:
-        out["aviso"] = {"num": aviso.num, "year": aviso.year, "url": aviso.url, "cancelled": aviso.cancelled}
+        out["aviso"] = _aviso_field(aviso)
     occ = occurred(feed_id, summary)
     if occ:
         out["occurred"] = occ
