@@ -23,7 +23,8 @@ const LECTURA = {
 // Cada uno devuelve {nodo, lee()}. `nodo` lleva el id del campo para que la etiqueta y las fallas lo encuentren.
 
 function deTexto(c, v, id, extra = {}) {
-  const el = c.id === 'nota' || c.max > 200 ? h('textarea', { id, rows: 2, maxlength: c.max, ...extra }) : h('input', { id, type: 'text', maxlength: c.max, autocomplete: 'off', ...extra });
+  const maxlength = c.tipo === 'texto' ? c.max : null; // en un número, `max` es el valor más alto y no cuántas letras caben
+  const el = c.id === 'nota' || maxlength > 200 ? h('textarea', { id, rows: 2, maxlength, ...extra }) : h('input', { id, type: 'text', maxlength, autocomplete: 'off', ...extra });
   el.value = v === null || v === undefined ? '' : Array.isArray(v) ? v.join(', ') : String(v).replace('.', c.tipo === 'numero' ? ',' : '.');
   const lee = () => {
     const s = el.value.trim();
@@ -35,7 +36,7 @@ function deTexto(c, v, id, extra = {}) {
 
 /** Un total de personas: de 1 a 4 se convierte en «menos de 5» en cuanto se deja el campo. */
 function deConteo(c, v, id, r) {
-  const x = deTexto(c, v === null && r.suprimido ? 'menos de 5' : v, id, { inputmode: 'numeric' });
+  const x = deTexto(c, v === null && r.suprimidos?.includes(c.id) ? 'menos de 5' : v, id, { inputmode: 'numeric' });
   x.nodo.addEventListener('change', () => { if (['1', '2', '3', '4'].includes(x.nodo.value.trim()) || POCOS.test(x.nodo.value.trim())) x.nodo.value = 'menos de 5'; });
   return { ...x, lee: () => (POCOS.test(x.nodo.value.trim()) ? 1 : x.lee()) }; // 1 solo dice «pocos»: suprimir() lo quita antes de enviar
 }
@@ -173,7 +174,7 @@ export function formulario(tipo, inicial, { sin = [], ctx }) {
     // La hora que nadie tocó es «ahora», la de enviar y no la de abrir.
     if (r.corte && aLima(r.corte) === abierta) r.corte = ahoraZ();
     if (TIPOS[tipo].sinNota) r.nota = '';
-    return tipo === 'salud_personal' ? suprimir({ ...r, suprimido: false }) : r;
+    return tipo === 'salud_personal' ? suprimir(r) : r;
   };
   return { nodo: caja, lee };
 }

@@ -13,8 +13,11 @@ from test_geo_console import JS, ROOT, _need_node
 
 SITE_JS = ROOT / "public" / "assets" / "js"
 # Las únicas que pueden llamar a replaceState directamente: el propio ayudante, y sitio.js, que conserva la pestaña
-# que esté en la dirección (quita parámetros de vista previa, no escribe una pestaña fija).
-ALLOWED = {"lib/dom.js", "sitio.js"}
+# que esté en la dirección (quita parámetros de vista previa, no escribe una pestaña fija). Y el anfitrión de las
+# subpestañas del tablero, que escribe solo si la dirección sigue siendo la que abrió: ``anota`` separa las partes con
+# «/», y ``routeOwner`` escribe filtros con «?». Lo prueba tablero-publico.test.mjs y, en el navegador,
+# test_anotar_despues_de_irse_no_devuelve_a_la_persona.
+ALLOWED = {"lib/dom.js", "sitio.js", "tablero/publico.js"}
 
 
 def test_route_helpers_with_node():
@@ -41,3 +44,10 @@ def test_sitio_keeps_whatever_route_is_in_the_address():
     lines = [ln for ln in (SITE_JS / "sitio.js").read_text(encoding="utf-8").splitlines() if "replaceState(" in ln]
     assert lines, "sitio.js ya no llama a replaceState: quítelo de ALLOWED"
     assert all("${path}" in ln and "#/" not in ln for ln in lines), lines
+
+
+def test_el_anfitrion_del_tablero_mira_de_quien_es_la_direccion_antes_de_escribirla():
+    """Lo que justifica que tablero/publico.js esté en ALLOWED: una sola escritura, y antes se va si la dirección es otra."""
+    texto = (SITE_JS / "tablero" / "publico.js").read_text(encoding="utf-8")
+    assert texto.count("replaceState(") == 1
+    assert re.search(r"direccion\.hash !== abierta\) return;\s*historia\.replaceState\(", texto)

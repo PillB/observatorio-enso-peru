@@ -369,6 +369,81 @@ def test_un_grupo_de_tres_enfermos_nunca_sale_del_navegador(abre):
     assert (reg["enfermos"], reg["suprimido"], reg["internados"], reg["ausentes"]) == (None, True, 0, 6)
     page.get_by_role("button", name="Editar").click()
     assert page.get_by_label("Enfermos").input_value() == "menos de 5", "al editar, el total suprimido no puede verse vacío"
+    # Un total que no se sabe queda vacío: no hereda el «menos de 5» del otro, ni al verlo ni al volver a editar.
+    page.get_by_label("Internados").fill("")
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("Internados: No se sabe").wait_for()
+    page.get_by_text("Enfermos: menos de 5").wait_for()
+    assert guardados(page, "salud_personal")["20"]["suprimidos"] == ["enfermos"]
+    page.get_by_role("button", name="Editar").click()
+    assert (page.get_by_label("Internados").input_value(), page.get_by_label("Enfermos").input_value()) == ("", "menos de 5")
+
+
+# Un valor válido por clase de campo, escrito como lo escribe una persona. `None`: se elige la última opción de la lista.
+ESCRITO = {"numero": lambda c: "-5,19412" if c["id"] == "lat" else "-80,63281" if c["id"] == "lon" else "12,5",
+           "entero": lambda c: str(min(c.get("max") or 40, 40)), "texto": lambda c: {"sede": "DEMO-77"}.get(c["id"], "Prueba")}
+
+
+def test_cada_campo_escrito_acepta_un_valor_valido_tecla_por_tecla(abre):
+    """Se teclea, no se rellena: `fill` se salta el tope de letras y no vio que en «Latitud» no cabía nada."""
+    con_sedes(abre, SEDES[:1])
+    page = abre("todo1")
+    probados = 0
+    for tipo in ("sede", "continuidad"):
+        campos = page.evaluate("async (t) => (await import('/admin/tablero-campos.js')).TIPOS[t].campos.map(({id, etiqueta, tipo, max}) => ({id, etiqueta, tipo, max}))", tipo)
+        page.locator(f"[data-tipo='{tipo}']").click()
+        page.locator("#t-vista h1").wait_for()
+        page.get_by_role("button", name="Agregar una sede" if tipo == "sede" else "Llenar", exact=True).first.click()
+        for c in campos:
+            control = page.locator(f"[data-campo='{c['id']}'] input, [data-campo='{c['id']}'] textarea").first
+            if c["tipo"] not in ESCRITO or not control.count() or not control.is_visible():
+                continue
+            valor = ESCRITO[c["tipo"]](c)
+            control.fill("")
+            control.press_sequentially(valor)
+            assert control.input_value() == valor, f"{tipo}.{c['id']}"
+            probados += 1
+    assert probados >= 5, "la prueba dejó de encontrar los campos"
+
+
+def _corta(page, como: str) -> None:
+    """El pedido de salida: `503`, la red cortada, o un servidor que no contesta."""
+    page.route("**/logout", lambda r: r.fulfill(status=503, body="{}") if como == "503" else r.abort() if como == "red" else None)
+
+
+@pytest.mark.parametrize("como", ["503", "red", "colgado"])
+def test_salir_sin_respuesta_tapa_los_datos_y_no_dice_que_cerro(abre, como):
+    con_sedes(abre, SEDES[:1])
+    page = abre("canales1")
+    page.locator("[data-id='continuidad:DEMO-01']").wait_for()
+    _corta(page, como)
+    page.get_by_role("button", name="Salir").click()
+    page.get_by_text("Cerrando la sesión" if como == "colgado" else "No se pudo cerrar la sesión en el servidor").wait_for()
+    assert "Sede Uno" not in page.locator("body").inner_text(), "los datos se tapan sin esperar al servidor"
+    reintento = page.get_by_role("button", name="Cerrar la sesión otra vez")
+    reintento.wait_for(timeout=12000)
+    assert api(page, "me")["status"] == 200, "la sesión sigue abierta: por eso no puede decir que cerró"
+    # Al recargar no vuelve a entrar solo: primero la cierra.
+    page.unroute("**/logout")
+    page.reload()
+    page.get_by_text("Sesión cerrada.").wait_for()
+    assert api(page, "me")["status"] == 401
+    page.reload()
+    page.locator("#t-usuario").wait_for()
+    assert page.get_by_text("Sesión cerrada.").count() == 0
+    entra(page, "canales1")
+
+
+def test_entrar_despues_de_una_salida_fallida_no_cierra_la_sesion_nueva(abre):
+    page = abre("canales1")
+    _corta(page, "red")
+    page.get_by_role("button", name="Salir").click()
+    page.get_by_role("button", name="Cerrar la sesión otra vez").wait_for()
+    page.unroute("**/logout")
+    entra(page, "canales2")
+    page.reload()
+    page.locator("#t-vista h1").wait_for()
+    assert page.locator("#t-quien").inner_text() == "canales2"
 
 
 def test_confirmar_ensena_los_valores_y_a_la_cuarta_pide_revisar(abre):

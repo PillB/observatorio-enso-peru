@@ -102,7 +102,7 @@ function expuesto(codigo, doc, ahora) {
   return `Junto a ríos en ${COLOR_SONICS[alto]}: ${partes.join(' y ')}`;
 }
 
-/** Agencias que atienden hoy. Una sin dato vigente no cuenta como capacidad: se dice aparte. */
+/** Agencias que atienden hoy. Una sin dato vigente no cuenta como abierta ni como perdida: se dice aparte. */
 function capacidad(codigo, interno, ahora) {
   if (!interno) return { texto: 'Sin datos internos', perdida: 0 };
   const registro = porLugar(interno, ahora), max = interno.configuracion.maxHoras.continuidad;
@@ -110,7 +110,8 @@ function capacidad(codigo, interno, ahora) {
     .map((s) => registro('continuidad', s.sede)).map((c) => (c && c.estado && c.horas <= max ? c.estado : null));
   if (!estados.length) return { texto: 'Sin agencias en la zona', perdida: 0 };
   const abren = estados.filter((e) => e === 'abierta' || e === 'restringida').length, sinDato = estados.filter((e) => !e).length;
-  return { texto: `${abren} de ${estados.length} agencias${sinDato ? `; ${sinDato} sin dato` : ''}`, perdida: 1 - abren / estados.length };
+  if (sinDato === estados.length) return { texto: `Sin dato (${sinDato} ${sinDato === 1 ? 'agencia' : 'agencias'})`, perdida: 0 };
+  return { texto: `${abren} de ${estados.length} agencias${sinDato ? `; ${sinDato} sin dato` : ''}`, perdida: 1 - abren / (estados.length - sinDato) };
 }
 
 function recuperacion(codigo, interno) {

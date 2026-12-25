@@ -188,6 +188,32 @@ def test_reviewer_logs_in_corrects_a_place_and_sees_the_history(console, browser
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("pagina", ["", "analitica.html", "documentos.html"])
+def test_salir_only_says_signed_out_when_the_server_confirms(console, browser, pagina):
+    expect = pytest.importorskip("playwright.sync_api").expect
+    ctx = browser.new_context(locale="es-PE")
+    try:
+        page = ctx.new_page()
+        page.goto(console + "admin/" + pagina)
+        r = page.evaluate("""() => fetch('/api/geo/login', {method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({username: 'revisor01', password: 'clave-revisor-1'})}).then((r) => r.status)""")
+        assert r == 200
+        # La lista de documentos sale de un servicio que el servidor de prueba no tiene.
+        page.route("**/api/docs/status", lambda ruta: ruta.fulfill(json={"pending": [], "used": [], "uploads": [], "generatedAt": "2026-12-25T00:00:00Z"}))
+        page.reload()
+        page.route("**/logout", lambda ruta: ruta.fulfill(status=503, body="{}"))
+        page.get_by_role("button", name="Salir").click()
+        expect(page.locator("#login-error")).to_contain_text("No se pudo cerrar la sesión en el servidor")
+        expect(page.locator("#app-view")).to_be_hidden()
+        page.unroute("**/logout")
+        page.get_by_role("button", name="Cerrar la sesión otra vez").click()
+        expect(page.locator("#login-error")).to_contain_text("Sesión cerrada")
+        assert page.evaluate("() => fetch('/api/geo/me').then((r) => r.status)") == 401
+    finally:
+        ctx.close()
+
+
+@pytest.mark.browser
 def test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once(console, browser):
     """La red se corta después de que la API guardó la corrección y antes de que llegue la respuesta. La consola no
     sabe si llegó: repite el envío una vez y la API lo reconoce como el mismo (200, sin otra revisión), en vez de

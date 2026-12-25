@@ -56,13 +56,21 @@ def _api(datos: dict, cuenta: bool):
     return atiende
 
 
+def _publicos(raiz: Path):
+    def atiende(ruta):
+        doc = ejemplo.publico(raiz, ruta.request.url)
+        return ruta.fulfill(json=doc) if doc else ruta.fallback()
+
+    return atiende
+
+
 class Camara:
     """Un navegador con los datos de ejemplo, y las reglas de estilo que van usando las pantallas que copia."""
 
     def __init__(self, navegador, raiz: Path, base: str, guion: str):
         interno, tormentas = (json.loads((raiz / f"docs/tablero/contrato/ejemplos/{n}.json").read_text(encoding="utf-8")) for n in ("interno", "tormentas"))
         self.datos = {**ejemplo.documentos(interno["configuracion"]), "tormentas": tormentas}
-        self.navegador, self.base, self.guion = navegador, base, guion
+        self.navegador, self.raiz, self.base, self.guion = navegador, raiz, base, guion
         self.reglas: dict[tuple, tuple] = {}
 
     @contextmanager
@@ -74,6 +82,7 @@ class Camara:
             p = contexto.new_page()
             p.clock.install(time=pantalla.get("hora", ejemplo.AHORA))
             p.route("**/api/tablero/**", _api(self.datos, pantalla["cuenta"]))
+            p.route("**/tablero/*/*.json", _publicos(self.raiz))
             if pantalla.get("maqueta"):
                 p.route("**/tablero/subpestanas.js", lambda r: r.fulfill(content_type="text/javascript", body=_SIN_VISTAS))
                 p.route("**/publico/la-tuya.js", lambda r: r.fulfill(content_type="text/javascript", body=_HUECO))

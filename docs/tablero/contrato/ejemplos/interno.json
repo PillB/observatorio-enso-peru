@@ -185,7 +185,11 @@
    "criticos": null,
    "ausentes": 21,
    "viviendasAfectadas": 9,
-   "suprimido": true
+   "suprimido": true,
+   "suprimidos": [
+    "internados",
+    "criticos"
+   ]
   },
   {
    "tipo": "equipo_seguridad",

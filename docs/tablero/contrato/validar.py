@@ -88,8 +88,9 @@ CONTEOS_SALUD = ("enfermos", "internados", "criticos", "ausentes", "viviendasAfe
 def _salud(r: dict) -> list[str]:
     chicos = [k for k in CONTEOS_SALUD if r[k] is not None and 0 < r[k] < 5]
     fallas = [f"I1 {r['id']}: «{k}» = {r[k]}, un grupo de 1 a 4 personas se suprime" for k in chicos]
-    if r["suprimido"] and all(r[k] is not None for k in CONTEOS_SALUD):
-        fallas.append(f"I1 {r['id']}: «suprimido» sin ningún conteo en null")
+    fallas += [f"I1 {r['id']}: «{k}» figura como menos de 5 y lleva una cifra" for k in r["suprimidos"] if r[k] is not None]
+    if r["suprimido"] != bool(r["suprimidos"]):
+        fallas.append(f"I1 {r['id']}: «suprimido» no coincide con la lista «suprimidos»")
     return fallas
 
 
@@ -305,6 +306,9 @@ DANOS = [
     ("externo", lambda d: d["indicadores"][0]["nivel"].update(rango=4), "ESQUEMA"),
     ("externo", lambda d: d.update(registros=[]), "ESQUEMA"),
     ("interno", lambda d: _buscar(d, "registros", tipo="salud_personal").update(internados=3), "I1"),
+    ("interno", lambda d: _buscar(d, "registros", tipo="salud_personal").update(internados=8), "I1"),
+    ("interno", lambda d: _buscar(d, "registros", tipo="salud_personal").update(suprimidos=[]), "I1"),
+    ("interno", lambda d: _buscar(d, "registros", tipo="salud_personal").update(suprimido=False), "I1"),
     ("interno", lambda d: _buscar(d, "registros", id="continuidad:DEMO-02").update(causas=[]), "I2"),
     ("interno", lambda d: _buscar(d, "registros", id="sede:DEMO-01").update(respaldo="DEMO-01"), "I3"),
     ("interno", lambda d: d["registros"].append(d["registros"][-1]), "I4"),

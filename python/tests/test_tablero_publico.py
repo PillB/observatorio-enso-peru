@@ -20,6 +20,7 @@ from test_tablero_pantallas import (  # noqa: F401
     JS,
     ROOT,
     Api,
+    documentos_publicos,
     sitio,
 )
 
@@ -62,6 +63,7 @@ def abre(browser, sitio):  # noqa: F811
         page.on("response", lambda r: fallas.append(f"{r.status} {r.url}") if r.status >= 400 and "/me" not in r.url else None)
         page.clock.install(time=AHORA)
         page.route("**/api/tablero/**", api.atiende)
+        page.route("**/tablero/*/*.json", documentos_publicos)
         if ids is not None:
             lineas = [f"{{ id: '{i}', nombre: 'Prueba {i}', carga: () => import('./publico/{i}.js') }}" for i in ids]
             page.route("**/tablero/subpestanas.js", lambda r: r.fulfill(content_type="text/javascript", body=f"export const SUBPESTANAS = [{','.join(lineas)}];"))
@@ -117,7 +119,7 @@ def test_la_consulta_de_cada_minuto_no_borra_lo_que_la_persona_escribio(abre):
 @pytest.mark.browser
 @pytest.mark.parametrize("cual, dice", [
     ("ausente", "no cargó su módulo"), ("sintaxis", "no cargó su módulo"), ("dibujo", "falló al dibujarse: columna que falta"),
-    ("contrato", "no exporta «montar(caja, { resto })»"),
+    ("contrato", "no exporta «montar(caja, { resto, anota })»"),
 ])
 def test_una_subpestana_rota_dice_cual_y_por_que_y_las_pantallas_siguen(abre, cual, dice):
     page, _, fallas = abre(f"#/publico/{cual}", sesion=True, ids=("buena", cual))

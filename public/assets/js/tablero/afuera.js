@@ -91,11 +91,12 @@ function porCaudal(sede, i) {
 /** Fuentes que normalmente dan nivel: si una de estas falta, un nivel bajo de las demás no alcanza para decir nada. */
 const daNivel = (i) => i.clase === 'aviso' || i.dimension === 'rios';
 
-/** Lo de afuera para una sede: el indicador más alto y si falta alguno de los que dan nivel. Un modelo no enciende nada. */
+/** Lo de afuera para una sede: el indicador más alto y, si falta alguno de los que dan nivel, el que estaba más alto. Un
+ * modelo no enciende nada. */
 export function afueraDe(sede, lista, opciones) {
   const suyos = tocan(sede, lista.filter((i) => FISICAS.includes(i.dimension) && i.clase !== 'modelo'), opciones).map((i) => porCaudal(sede, i));
   const vivos = suyos.filter((i) => i.estado === 'vigente' && i.rango !== null).sort((a, b) => b.rango - a.rango);
-  const falta = suyos.find((i) => i.estado !== 'vigente' && daNivel(i)) || null;
+  const [falta = null] = suyos.filter((i) => i.estado !== 'vigente' && daNivel(i)).sort((a, b) => (b.rango ?? -1) - (a.rango ?? -1));
   return { peor: vivos[0] || null, falta };
 }
 

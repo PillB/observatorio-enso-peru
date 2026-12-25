@@ -559,7 +559,7 @@
     "what_en": "A reviewer page with its API on Cloudflare (Pages Function) and a D1 database, where each item's place is confirmed or corrected. Every change is logged with user and time.",
     "details_es": "/api/geo/*: login, corrections, audit y overrides (pública, sin usuarios ni comentarios). Base D1 GEO_DB (nunca borra correcciones) y secreto GEO_USERS con hashes PBKDF2; tools.geo_users crea un admin y revisor01 a revisor10, y el propietario carga el secreto en el panel. Solo funciona con Cloudflare; en GitHub Pages la página existe pero no tiene API.",
     "details_en": "/api/geo/*: login, corrections, audit and overrides (public, with no users or reviewer notes). D1 database GEO_DB (never deletes corrections) and secret GEO_USERS with PBKDF2 hashes; tools.geo_users creates an admin and revisor01 to revisor10, and the owner loads the secret in the dashboard. Works only with Cloudflare; on GitHub Pages the page exists but has no API.",
-    "evidence": "public/admin/index.html:30-61; public/admin/admin.js:1-12, 300-324; functions/api/geo/[[path]].js; functions/_lib/geo-console.js:1-76, 194-267; python/tools/geo_users.py#build, #main"
+    "evidence": "public/admin/index.html:30-61; public/admin/admin.js:1-14, 302-326; functions/api/geo/[[path]].js; functions/_lib/geo-console.js:1-76, 194-267; python/tools/geo_users.py#build, #main"
    },
    {
     "id": "doc-console",
@@ -571,7 +571,7 @@
     "what_en": "Console page where an administrator uploads the PDF of a document no automatic route brings (DHN asks for a human check). It uses the places console's session and audit log.",
     "details_es": "/api/docs/status y /api/docs/upload. Solo acepta documentos de data/manual-needed.json, PDF que empiezan con %PDF- y terminan con %%EOF, hasta 20 MB y 10 por hora; por omisión solo el rol admin (DOCS_UPLOAD_ROLES). El PDF pasa en flujo a GitHub sin decodificarse (10 ms de CPU del plan gratuito). Secreto DOCS_GITHUB_TOKEN (Contents: Read and write solo en este repositorio).",
     "details_en": "/api/docs/status and /api/docs/upload. It only accepts documents listed in data/manual-needed.json, PDFs that start with %PDF- and end with %%EOF, up to 20 MB and 10 an hour; by default only the admin role (DOCS_UPLOAD_ROLES). The PDF streams to GitHub without being decoded (the free plan's 10 ms of CPU). Secret DOCS_GITHUB_TOKEN (Contents: Read and write on this repository only).",
-    "evidence": "public/admin/documentos.html; public/admin/documentos.js:59-153; functions/api/docs/[[path]].js; functions/_lib/doc-uploads.js:1-37, 55-140, 297-362"
+    "evidence": "public/admin/documentos.html; public/admin/documentos.js:61-155; functions/api/docs/[[path]].js; functions/_lib/doc-uploads.js:1-37, 55-140, 297-362"
    },
    {
     "id": "boletin-subs",
@@ -1731,7 +1731,7 @@
     "explain_en": "The console loads data/geo/items.json (up to 4000 items, 120 days) and ubigeo.json for its pickers; the API also uses ubigeo.json to reject unknown codes.",
     "when_es": "al abrir la consola",
     "when_en": "when the console opens",
-    "evidence": "public/admin/admin.js:1-12, 300-324; functions/_lib/geo-console.js:77-91, 113-181"
+    "evidence": "public/admin/admin.js:1-14, 302-326; functions/_lib/geo-console.js:77-91, 113-181"
    },
    {
     "from": "maintainers",
@@ -1795,7 +1795,7 @@
     "label_en": "download and upload the PDF",
     "explain_es": "Con el issue manual-download-needed, un administrador abre el documento en su navegador, pasa la verificación humana él mismo (el sistema nunca la evade), guarda el PDF y lo sube.",
     "explain_en": "Prompted by the manual-download-needed issue, an administrator opens the document in their browser, passes the human check themselves (the system never evades it), saves the PDF and uploads it.",
-    "evidence": "public/admin/documentos.js:59-120; python/enso/manual.py#ManualNeeds.log"
+    "evidence": "public/admin/documentos.js:61-122; python/enso/manual.py#ManualNeeds.log"
    },
    {
     "from": "doc-console",
