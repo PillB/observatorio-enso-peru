@@ -280,6 +280,19 @@ def table(state: dict, manifest: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def unread_tables(new: dict, old: dict[str, dict]) -> list[str]:
+    """Los reportes que quedaron sin cifras porque no se entendió su cuadro de daños, y cuántos eran antes: si el INDECI
+    cambia el formato, aquí sube el número."""
+    lines = []
+    for s in new["fuentes"]:
+        why = s.get("cuadrosSinLeer")
+        if why:
+            was = old.get(s["id"], {}).get("cuadrosSinLeer")
+            lines += ["", f"**Reportes sin cifras porque su cuadro de daños no se entendió** (`{s['id']}`): {sum(why.values())}; "
+                      f"antes, {sum(was.values()) if was is not None else '—'}. " + "; ".join(f"{k}: {n}" for k, n in why.items()) + "."]
+    return lines
+
+
 def report(before: Path, state: dict) -> str:
     """Cuerpo del PR: qué cambió en cada fuente y en el total respecto de lo publicado (``before``: ``fuentes.json``
     y ``resumen.json`` previos), y qué falta."""
@@ -300,6 +313,7 @@ def report(before: Path, state: dict) -> str:
             continue
         was = f"{o.get('registros', '—')} / {o.get('corroboran', '—')}" + (" (a medias)" if o.get("parcial") else "")
         lines.append(f"| {s['id']} | {s.get('registros', '—')} | {s.get('corroboran', '—')} | {was} |")
+    lines += unread_tables(new, old)
     skipped = state.get("sin_esperar", [])
     if skipped:
         lines += ["", "**No se pudieron bajar** (fallaron en varias corridas seguidas; el catálogo sigue sin ellas):", ""]
