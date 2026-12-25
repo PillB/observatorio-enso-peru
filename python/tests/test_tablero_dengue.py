@@ -1,0 +1,242 @@
+"""Dengue por distrito: la lectura de la sala diaria del CDC. Las listas y el archivo tienen sus propias pruebas.
+
+La muestra y de dónde salen sus cifras: ``dengue_muestra.py``. Cada prueba dice qué cambio del código la hace fallar.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import copy
+import itertools
+import json
+from datetime import date
+
+import pytest
+
+from dengue_muestra import CODIGOS, SALA, crudo, leida
+from enso.tablero import den_sala, dengue
+from enso.tablero.ext_base import FuenteCaida
+
+
+@pytest.fixture(scope="module")
+def lectura():
+    return leida()
+
+
+@pytest.fixture
+def sala():
+    return copy.deepcopy(SALA)
+
+
+def cambia(sala: dict, tabla: str, distrito: str, semana: int, suma: int) -> None:
+    d = sala["tablas"][tabla]["datos"]
+    d[str(semana)][d["Distrito"].index(distrito)] += suma
+
+
+# --- La sala: convertir y comprobar --------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("codigo, casos", [
+    ("200114", [199, 159, 214, 191, 215, 73]), ("200601", [136, 214, 265, 397, 333, 51]), ("200104", [313, 363, 422, 403, 386, 31])])
+def test_cifras_del_excel_de_la_sala(lectura, codigo, casos):
+    """SE 46 a 51 de Tambo Grande, Sullana y Castilla. Falla si se corre una semana o se confunde un distrito."""
+    assert (lectura.corte, lectura.anio, len(lectura.pais)) == (date(2026, 12, 24), 2026, 51)
+    assert lectura.casos[codigo][45:] == casos
+
+
+def test_dos_distritos_con_el_mismo_nombre_no_se_juntan(lectura):
+    """Salitral de Morropón y Salitral de Sullana. Falla si se toma la fila del departamento, que los suma: 99 casos en la SE 50."""
+    uno, otro = lectura.casos["200406"][49], lectura.casos["200608"][49]
+    junto = SALA["tablas"]["PIURA"]["datos"]
+    assert uno and otro and uno + otro == junto["50"][junto["Distrito"].index("SALITRAL")]
+
+
+def test_si_los_homonimos_no_suman_lo_junto_no_se_reparten(sala):
+    """Falla si se publican dos cifras que no dan la del departamento."""
+    cambia(sala, "PIURA - Sullana", "SALITRAL", 50, 40)
+    m = den_sala.matriz(crudo(sala))
+    assert [a["codigo"] for a in m.avisos] == ["den-sin-codigo"] and "dos distritos con ese nombre" in m.avisos[0]["texto"]
+    assert not {"200406", "200608"} & set(m.casos)
+
+
+def test_un_distrito_recien_creado_vuelve_al_de_su_historia(lectura):
+    """Santa Rosa de Loreto salió de Yavarí. Falla si se publica con un código que la serie de casos no tiene."""
+    assert "160405" not in lectura.casos and sum(lectura.casos["160403"]) >= 50
+    assert set(lectura.casos) <= set(CODIGOS)
+
+
+def test_una_suma_que_no_cuadra_se_rechaza(sala):
+    """Falla si se quita la comparación con la tabla nacional."""
+    cambia(sala, "LIMA", "COMAS", 50, 3000)
+    with pytest.raises(FuenteCaida, match="no suman.*LIMA"):
+        den_sala.matriz(crudo(sala))
+
+
+def test_una_diferencia_chica_se_avisa_y_no_tumba_la_lectura(sala):
+    cambia(sala, "LIMA", "COMAS", 50, 7)
+    m = den_sala.matriz(crudo(sala))
+    assert [(a["codigo"], "7 casos" in a["texto"]) for a in m.avisos] == [("den-suma", True)]
+
+
+def test_un_distrito_que_no_se_reconoce_se_avisa_con_su_nombre(sala):
+    """Falla si el nombre se busca por parecido o si el hueco se calla."""
+    d = sala["tablas"]["PUNO"]["datos"]
+    casos = sum(d[s][0] for s in d if s.isdigit())
+    d["Distrito"][0] = "NUEVA JULIACA"
+    avisos = den_sala.matriz(crudo(sala)).avisos
+    assert [a["codigo"] for a in avisos] == ["den-sin-codigo"]
+    assert "NUEVA JULIACA (PUNO)" in avisos[0]["texto"] and f"({casos} casos en el año)" in avisos[0]["texto"]
+
+
+def test_si_lo_que_no_se_reconoce_pesa_se_rechaza(sala):
+    d = sala["tablas"]["LIMA"]["datos"]["Distrito"]
+    d[d.index("COMAS")] = "COMAS NORTE"
+    with pytest.raises(FuenteCaida, match="COMAS NORTE"):
+        den_sala.matriz(crudo(sala))
+
+
+def _sin_semana(s):
+    del s["tablas"]["TODOS"]["datos"]["20"]
+
+
+def _otro_anio(s):
+    s["tablas"]["PIURA"]["titulo"] = s["tablas"]["PIURA"]["titulo"].replace("2026", "2025")
+
+
+def _texto(s):
+    s["tablas"]["PIURA"]["datos"]["50"][0] = "215"
+
+
+def _vacia(s):
+    s["tablas"]["TODOS"]["datos"]["Departamento"] = []
+
+
+@pytest.mark.parametrize("dano, motivo", [(_sin_semana, "no son seguidas"), (_otro_anio, "años distintos"),
+                                          (_texto, "no trae un número"), (_vacia, "llegó vacía")])
+def test_una_tabla_que_cambio_de_forma_se_rechaza(sala, dano, motivo):
+    dano(sala)
+    with pytest.raises(FuenteCaida, match=motivo):
+        den_sala.matriz(crudo(sala))
+
+
+# --- La sala: el diálogo --------------------------------------------------------------------------------------------------
+
+class Respuesta:
+    status_code, request = 200, None
+
+    def __init__(self, text):
+        self.text = text
+
+    def iter_bytes(self):
+        yield self.text.encode()
+
+
+class Aplicacion:
+    """La sala de mentira: contesta a cada «Consultar» con la tabla del lugar elegido, como la real."""
+
+    deadline = max_seconds = None
+
+    def __init__(self, sala, tarde=()):
+        self.sala, self.tarde, self.client = sala, list(tarde), self
+        self.elegido, self.cola, self.pedidos = {}, ["o"], []
+
+    def get(self, urls, archive):
+        return Respuesta("<span>Corte diario: 24-12-2026</span>")
+
+    def stream(self, _metodo, url, content="", **_):
+        if url.endswith("/xhr_send"):
+            self._recibe(json.loads(content)[0])
+            return contextlib.nullcontext(Respuesta(""))
+        return contextlib.nullcontext(Respuesta(self.cola.pop(0) if self.cola else "h"))
+
+    def _recibe(self, mensaje: str) -> None:
+        canal, _, resto = mensaje.partition("|m|")
+        datos = json.loads(resto)["data"] if resto else {}
+        self.elegido.update({k: v for k, v in datos.items() if k.startswith("tab-sel_")})
+        if "tab-run:shiny.action" in datos:
+            lugar = [v for k in ("tab-sel_dep", "tab-sel_prov") if (v := self.elegido[k]) not in ("TODOS", "TODAS")]
+            self.pedidos.append(" - ".join(lugar) or "TODOS")
+            self.cola += [*self.tarde, self._tabla(self.pedidos[-1])]
+
+    def _tabla(self, lugar: str) -> str:
+        t = next((t for k, t in self.sala["tablas"].items() if den_sala._en_mayusculas(k) == lugar), None)
+        if t is None:
+            titulo = f"Casos de dengue según semana epidemiológica - {lugar}, 2026*"
+            return _msg({den_sala.TITULO: titulo}, {den_sala.TABLA: {"message": "No se presentan casos en la selección actual."}})
+        return _msg({den_sala.TITULO: t["titulo"], den_sala.TABLA: {"x": {"tag": {"attribs": {"data": t["datos"]}}}}})
+
+
+def _msg(valores: dict, errores=()) -> str:
+    return "a" + json.dumps(["0|m|" + json.dumps({"values": valores, "errors": dict(errores)})])
+
+
+def _con_reloj():
+    """Una sesión cuyo reloj avanza 50 ms cada vez que se mira: la espera se agota sin esperar de verdad."""
+    reloj = itertools.count(0, 0.05)
+    return lambda fetcher: den_sala.Sala(fetcher, reloj=lambda: next(reloj))
+
+
+def test_el_dialogo_entero_llega_a_la_misma_lectura(lectura):
+    """Pide el país, sus departamentos con casos y las provincias de los homónimos. Falla si se salta una de esas provincias."""
+    app = Aplicacion(SALA)
+    leido = den_sala.matriz(den_sala.lee(app, _con_reloj()))
+    assert leido == lectura
+    assert {"PIURA - MORROPON", "PIURA - SULLANA", "LIMA - CAÑETE"} <= set(app.pedidos) and "TACNA" not in app.pedidos
+
+
+def test_una_provincia_sin_casos_es_una_tabla_vacia(sala):
+    """La sala contesta con un error, no con una tabla. Falla si se espera la tabla hasta agotar el tiempo."""
+    huaylas = next(k for k in sala["tablas"] if k == "ANCASH - Huaylas")
+    quitados = sala["tablas"].pop(huaylas)["datos"]
+    for s in [s for s in quitados if s.isdigit()]:
+        if "HUALLANCA" in quitados["Distrito"]:
+            n = quitados[s][quitados["Distrito"].index("HUALLANCA")]
+            cambia(sala, "ANCASH", "HUALLANCA", int(s), -n)
+            nac = sala["tablas"]["TODOS"]["datos"]
+            nac[s][nac["Departamento"].index("ANCASH")] -= n
+    assert den_sala.matriz(den_sala.lee(Aplicacion(sala), _con_reloj())).avisos == []
+
+
+def test_la_tabla_atrasada_de_otro_lugar_no_se_toma(lectura):
+    """Falla si se acepta lo primero que llega sin mirar su título."""
+    otra = _msg({den_sala.TITULO: "Casos de dengue según semana epidemiológica - TACNA, 2026*",
+                 den_sala.TABLA: {"x": {"tag": {"attribs": {"data": {"Distrito": ["TACNA"], "50": [9999]}}}}}})
+    assert den_sala.matriz(den_sala.lee(Aplicacion(SALA, tarde=[otra]), _con_reloj())) == lectura
+
+
+def test_una_sala_muda_o_sin_corte_es_una_fuente_caida():
+    app = Aplicacion(SALA)
+    app._tabla = lambda _lugar: "h"
+    with pytest.raises(FuenteCaida, match="no llegó la tabla de Perú"):
+        den_sala.lee(app, _con_reloj())
+    app.get = lambda urls, archive: Respuesta("<html></html>")
+    with pytest.raises(FuenteCaida, match="corte diario"):
+        den_sala.lee(app, _con_reloj())
+
+
+# --- La sala: datos que nadie revisó ----------------------------------------------------------------------------------------
+
+def test_un_nombre_raro_no_llega_entero_a_los_avisos(sala):
+    """El aviso va a la página, al registro de la corrida y a una incidencia. Falla si pasa un enlace, una mención o un salto
+    de línea, con el que un texto de la fuente podría dar órdenes a la corrida."""
+    d = sala["tablas"]["PUNO"]["datos"]
+    d["Distrito"][0] = "NUEVA\n::error::[x](http://a.b) @alguien `rm` " + "Y" * 200
+    nombre = den_sala.matriz(crudo(sala)).avisos[0]["texto"].partition(": no está")[0]
+    assert nombre.startswith("NUEVA") and len(nombre) <= 60 and not set("\n:[]@`/.") & set(nombre)
+
+
+@pytest.mark.parametrize("dano", [
+    lambda s: s.pop("tablas"), lambda s: s.update(tablas=[]), lambda s: s["tablas"]["TODOS"].update(datos=None),
+    lambda s: s["tablas"]["PIURA"]["datos"]["50"].pop(), lambda s: s["tablas"]["PIURA"].update(titulo=None), lambda s: s.update(corte="24/12/2026")])
+def test_una_lectura_con_otra_forma_es_una_fuente_caida_y_no_un_error_del_programa(sala, tmp_path, dano):
+    """Falla si un cambio de forma sale como ``KeyError`` o ``TypeError``: la corrida acabaría sin código y sin explicación."""
+    dano(sala)
+    (tmp_path / "sala.json").write_bytes(crudo(sala))
+    with pytest.raises(FuenteCaida) as e:
+        dengue._lectura(tmp_path / "sala.json")
+    assert str(e.value) and len(str(e.value)) <= 300
+
+
+def test_una_lectura_que_no_es_json_es_una_fuente_caida(tmp_path):
+    (tmp_path / "sala.json").write_bytes(b"<html>")
+    with pytest.raises(FuenteCaida, match="no tiene la forma"):
+        dengue._lectura(tmp_path / "sala.json")
