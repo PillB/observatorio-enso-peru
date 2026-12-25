@@ -98,7 +98,9 @@ sin modelo: tomar los distritos con más casos en las últimas cuatro o dos sema
 
 - **En «más casos» la ventaja es chica:** 2,1 puntos sobre el mapa de cuatro semanas (0,6 a 3,1) y 0,8 sobre el de dos (0,1 a 1,2).
   Quien ya mira un mapa de dos semanas casi no gana con esta lista. En 2025, un año tranquilo, el de cuatro acertó un poco más. Los
-  mapas y el máximo se miden con tantos distritos como tuvo la lista ese día: casi siempre 50, y 19 la vez que menos.
+  mapas y el máximo se miden con tantos distritos como tuvo la lista ese día: 50 en 57 de las 76 fechas y entre 19 y 46 en las otras 19,
+  las de semanas tranquilas. En esas, la lista son todos los distritos con 10 casos o más: el modelo no elige a ninguno, y los dos
+  mapas captaron algo más (67,6 y 67,1 % contra 66,8).
 - **En «puede empezar» es clara contra un mapa y menor contra el otro:** 13,3 puntos (4,2 a 19,4) sobre el de cuatro semanas y 8,1
   (0,6 a 12,7) sobre el de dos. Los mapas marcan aquí el mismo número de distritos que el modelo: una mediana de 24 por fecha, entre
   0 y 111. **Esa ventaja sale de 2023 y 2024, los años de brotes grandes.** En los otros cuatro no hubo una diferencia clara con el
@@ -116,7 +118,7 @@ sin modelo: tomar los distritos con más casos en las últimas cuatro o dos sema
 
 - **El número esperado es grueso.** Con 300 o más casos esperados, 8 de cada 10 veces hubo entre la mitad y 2,25 veces lo dicho. Por
   eso cada número va con su rango. Cuando el rango de un año se saca de los otros, lo ocurrido cae dentro 76 a 79 de cada 100 veces; con
-  menos de 10 casos esperados, 87, porque muchas veces no hubo ninguno.
+  menos de 10 casos esperados, 87: el rango empieza en cero, y en 11 de cada 100 no hubo ninguno.
 - **Como pronóstico entero, su error es 23 % menor** (14 a 32) que el de repetir las últimas cuatro semanas con su propia
   incertidumbre. Ganó los seis años, en 2026 por 8 %. La medida es el error ponderado de intervalos en escala logarítmica
   ([Bracher y otros](https://doi.org/10.1371/journal.pcbi.1008618), [Bosse y otros](https://doi.org/10.1371/journal.pcbi.1011393)).
@@ -150,12 +152,16 @@ posible desde el 6 de febrero de 2027. Si 90 días después del periodo falta un
 
 Con seis semanas comprobadas se empieza a juzgar, y se miran las últimas doce del modelo en uso. Se abre una incidencia si capta 2
 puntos menos de casos que el mejor de los dos mapas, si encuentra 5 puntos menos de brotes o si lo ocurrido cayó dentro del rango
-menos de 65 de cada 100 veces. En la prueba hacia atrás, la primera alarma habría sonado en 4 de 74 tramos de doce semanas, y en 6 de 75
-de unas seis; la segunda, en 1 de 20 y en 1 de 14. La segunda espera a que haya unos 20 brotes: con menos, uno o dos lo cambian todo.
+menos de 65 de cada 100 veces. En la prueba hacia atrás, con los mapas que guarda este registro, la primera alarma no habría sonado en
+ninguno de 74 tramos de doce semanas ni de 75 de unas seis; la segunda, en 0 de 20 y en 1 de 14. La segunda espera a que haya unos 20
+brotes: con menos, uno o dos lo cambian todo.
 
 **Los dos mapas de este registro ven algo menos que uno de verdad:** cuentan 2 por cada semana con 1 a 4 casos, como el modelo, porque
 guardar su lista con los conteos completos dejaría deducir algunos. En la prueba hacia atrás, donde sí los ven, encuentran 1,2 puntos más
-de los inicios (el de cuatro semanas) y 2,4 más (el de dos). Hay que restarle eso a la ventaja que salga aquí.
+de los inicios (el de cuatro semanas) y 2,4 más (el de dos). Hay que restarle eso a la ventaja que salga aquí. Contra esos mapas, la
+primera alarma habría sonado en 4 de los 74 tramos y en 6 de los 75. Y en las semanas con menos de 50 distritos en «más casos», el mapa
+de cuatro semanas del registro es la misma lista: ahí no compara nada. Que la primera alarma no suene dice que el modelo no se dañó, no
+que le gane a un mapa.
 
 **Límite de esa medida.** Si alguien fumiga donde la lista dice, habrá menos casos ahí y parecerá que la lista falló. Para saberlo
 hace falta anotar qué se hizo en cada distrito, y ese registro no existe.
@@ -226,12 +232,13 @@ lo comenta. La cierra la siguiente corrida que termina bien y sin motivos. Los a
 | `den-sin-anio-anterior` | Es enero y faltan más de dos semanas de diciembre: el archivo del año anterior no está o quedó corto. No se escribe nada hasta que el Observatorio lo complete | Tras 7 días |
 | `den-cambio-grande` | Tres cortes repitieron un cambio grande y se aceptó | Sí |
 | `den-total-baja` | Las semanas ya cerradas bajaron entre 3 y 20 %. Se usa, y se dice | No |
-| `den-salto` | Un distrito tiene 100 casos o más en la última semana, cinco veces los de cualquiera de las cuatro anteriores: pasó 3 veces en 455 semanas desde 2018. O de un corte al siguiente tiene el doble o más de casos en las mismas semanas, con 100 o más de diferencia. Puede ser una carga de casos atrasados | Sí |
-| `den-borrado` | De un corte al siguiente, un distrito quedó con la mitad o menos de sus casos en las mismas semanas, y son 100 o más. Puede ser una corrección o un error: que salga de la lista no quiere decir que el brote terminó | Sí |
+| `den-salto` | Un distrito tiene 100 casos o más en una de las dos últimas semanas, cinco veces los de cualquiera de las cuatro anteriores: pasó 3 veces en 455 semanas desde 2018. O de un corte al siguiente tiene el doble o más de casos en las mismas doce semanas, o en las cuatro últimas, con 100 o más de diferencia. Puede ser una carga de casos atrasados. Cuántas veces avisará sin motivo no se sabe hasta tener meses de cortes: entre dos lecturas del CDC de diciembre no avisó ninguna. Los cortes se comparan desde que hay cuatro semanas del año, en febrero | Sí |
+| `den-borrado` | De un corte al siguiente, un distrito quedó con la mitad o menos de sus casos en las mismas doce semanas, o en las cuatro últimas, y son 100 o más. Puede ser una corrección o un error: que salga de la lista no quiere decir que el brote terminó | Sí |
 | `den-silencio` | Un departamento con 100 casos o más bajó a menos de la mitad de una semana a otra. Pasó en 16 de 1 582 semanas desde 2018: lo más probable es que falte notificación | No |
 | `den-suma` | Los distritos de un departamento no suman lo que dice la tabla nacional | No |
 | `den-sin-codigo` | Un distrito de la sala no está en la lista de distritos. Sus casos no se cuentan | Sí |
 | `den-semana-hueco` | Faltan una o dos semanas de las doce que mira el modelo y se estimaron con las de al lado | No |
+| `den-semana-vieja` | El corte es nuevo, pero la última semana que entra al cálculo terminó hace más de 10 días. Se espera del 6 al 12 de enero: la sala ya no muestra diciembre y la primera semana del año aún no tiene cuatro días de cerrada | No |
 | `den-corte-viejo` | La sala lleva más de 5 días sin un corte nuevo | Tras 7 días |
 | `den-anio-sin-cerrar` | Pasaron más de 35 días del fin de año y no se pudo completar con el Observatorio: las listas de diciembre no se pueden comprobar hasta que se complete, y se pierden 90 días después de su periodo | Sí |
 | `den-modelo-viejo` | El modelo se ajustó hace más de 400 días | Sí |

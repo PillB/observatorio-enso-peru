@@ -120,6 +120,16 @@ test('si ya está abierto y aparece otro motivo, lo comenta una vez y solo ese',
   assert.match(issues[0].body, /texto de den-borrado[^]*texto de den-peor-que-el-mapa[^]*enso-fp:tablero-dengue/);
 });
 
+test('el mismo distrito que cambia otra vez es otro motivo, y el mismo cambio con otros días no', async () => {
+  const issues = [], de = (corte) => JSON.stringify({ ...JSON.parse(con('2026-12-28')), avisos: [{ codigo: 'den-salto', texto: `Tacna, Tacna: 2 veces lo que tenía el corte del ${corte}.` }] });
+  await mundo(issues).mira(de('24/12/2026'), HOY);
+  const m = mundo(issues);
+  await m.mira(de('24/12/2026'), HOY);
+  assert.deepEqual(m.hechos, []);
+  await m.mira(de('27/12/2026'), HOY);
+  assert.deepEqual(m.hechos, ['comenta']);
+});
+
 test('el vigilante de cada 6 horas abre si el flujo dejó de correr y calla antes de la primera lista', async () => {
   for (const [rama, hechos] of [[null, []], [con('2026-12-10'), ['abre']], [con('2026-12-28'), []]]) {
     const m = mundo();

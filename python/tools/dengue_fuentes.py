@@ -27,6 +27,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable
+from zipfile import BadZipFile
 
 import httpx
 
@@ -114,8 +115,9 @@ class Observatorio(ext_cdc.Sesion):
 
 
 def renglon(exc: Exception) -> str:
-    """El texto de una falla en un solo renglón: lo que mande el servidor no puede dar órdenes a la corrida («::error::»)."""
-    return " ".join(str(exc).split())
+    """El texto de una falla en un solo renglón: lo que mande el servidor no puede dar órdenes a la corrida. Actions las lee al empezar
+    un renglón («::error::») y, en su forma vieja, en cualquier parte («##[error]»)."""
+    return " ".join(str(exc).split()).replace("##[", "## [")
 
 
 def _quieto(m: dict) -> bool:
@@ -188,6 +190,10 @@ def por_semana(filas: Iterable[tuple], anio: int) -> dict[str, list[int]]:
 HASTA_SEMANA = 26
 
 
+#: Con qué se tropieza si un libro cambió de forma o llegó roto. Se trata como cualquier otra falla de la fuente.
+OTRA_FORMA = (ValueError, LookupError, TypeError, AttributeError, BadZipFile)
+
+
 def _todavia_no(archivo: Path, anio: int, hoy: date) -> bool:
     """Antes de que lleguen todos los casos solo se cierra si faltan más de dos semanas: sin ellas no hay lista en enero."""
     d = den_archivo.lee(archivo / "casos" / f"{anio}.json", None)
@@ -215,9 +221,10 @@ def cierre(archivo: Path, hoy: date, baja=observatorio) -> str:
         try:
             casos = por_semana((f for r in sorted(Path(t).glob("*_TOTAL.xlsx")) for f in libro(r, ("UBIGEO", "Ano", "Semana", "Casos"))), anio)
             den_archivo.cierra(archivo, anio, fecha, casos)
-        except FuenteCaida as exc:
-            den_archivo.escribe(nota, {"fecha": fecha.isoformat(), "motivo": renglon(exc)})
-            raise
+        except (FuenteCaida, *OTRA_FORMA) as exc:
+            falla = exc if isinstance(exc, FuenteCaida) else FuenteCaida(f"los libros de {anio} no tienen la forma esperada ({type(exc).__name__}: {exc})")
+            den_archivo.escribe(nota, {"fecha": fecha.isoformat(), "motivo": renglon(falla)})
+            raise falla from exc
     nota.unlink(missing_ok=True)
     return f"{anio} guardado con el Observatorio del {fecha}: {sum(map(sum, casos.values()))} casos"
 

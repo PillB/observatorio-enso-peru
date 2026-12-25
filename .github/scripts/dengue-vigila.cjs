@@ -84,8 +84,9 @@ async function abre(github, context, porque) {
   await github.rest.issues.create({ ...context.repo, title: '[datos] La lista de dengue por distrito necesita revisión', body, labels: [LABEL] });
 }
 
-/** El mismo motivo cambia de días o de porcentaje de una corrida a otra: se compara sin las cifras. */
-const sinCifras = (texto) => texto.replace(/\d+/g, '#');
+/** El mismo motivo cambia de días o de porcentaje de una corrida a otra: se compara sin las cifras. La fecha de un corte (31/12/2026)
+ * sí cuenta: el mismo distrito que cambia otra vez es otro motivo. */
+const sinCifras = (texto) => texto.replace(/\d\d\/\d\d\/\d{4}|\d+/g, (n) => (n.includes('/') ? n : '#'));
 
 /** Los motivos que el issue abierto todavía no dice: se comentan, para que le lleguen a quien lo sigue, y quedan en su texto. */
 async function agrega(github, context, issue, porque) {

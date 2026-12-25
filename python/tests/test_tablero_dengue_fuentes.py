@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 from datetime import date
+from types import SimpleNamespace
+from zipfile import BadZipFile
 
 import pytest
 
@@ -115,9 +117,37 @@ def test_un_observatorio_que_no_sirve_no_se_baja_otra_vez_hasta_que_cambie(tres,
     assert "2026 guardado" in df.cierre(tmp_path, date(2027, 1, 23), baja) and baja.pedidos == 2 and not nota.exists()
 
 
-def test_un_error_de_la_fuente_sale_en_un_solo_renglon():
-    """Falla si un texto de fuera con saltos de línea llega al registro de Actions, donde un renglón puede ser una orden."""
-    assert df.renglon(FuenteCaida("HTTP 500\n::set-output name=x::1\r\n  fin")) == "HTTP 500 ::set-output name=x::1 fin"
+ORDEN = "HTTP 500\n::set-output name=x::1\r\n  ##[stop-commands]zz"
+
+
+def test_lo_que_diga_la_fuente_no_da_ordenes_a_la_corrida(tmp_path, monkeypatch, capsys):
+    """Falla si un texto de fuera llega como vino al registro de Actions, al cerrar el año o al bajar un libro: ahí un renglón que empieza
+    con «::», o un «##[» en cualquier parte, es una orden."""
+    def cae(*_):
+        raise FuenteCaida(ORDEN)
+    monkeypatch.setattr(df, "cierre", cae)
+    df.main(["cierre", "--archivo", str(tmp_path)])
+    monkeypatch.setattr(df, "Observatorio", cae)
+    monkeypatch.setattr(df, "Fetcher", lambda **_: SimpleNamespace(get=lambda *_, **__: SimpleNamespace(text=ACTUALIZADO)))
+    monkeypatch.setattr(df.time, "sleep", lambda _: None)
+    with pytest.raises(FuenteCaida, match="12 fallas"):
+        df.observatorio(tmp_path, 2026, 2026)
+    c = capsys.readouterr()
+    dicho = [x for x in (c.out + c.err).splitlines() if x]
+    assert len(dicho) == 13 and all("HTTP 500 ::set-output name=x::1" in x and "##[" not in x for x in dicho)
+    assert [x for x in dicho if x.startswith("::")] == ["::error::den-cierre-caido: FuenteCaida: HTTP 500 ::set-output name=x::1 ## [stop-commands]zz"]
+
+
+@pytest.mark.parametrize("error", [KeyError("Worksheet Distrito does not exist."), BadZipFile("File is not a zip file")])
+def test_un_libro_que_cambio_de_forma_tampoco_se_baja_dos_veces(tres, tmp_path, monkeypatch, error):
+    """Falla si el tropiezo sale como un error del programa: no quedaría la nota, y los 25 libros se pedirían dos veces al día."""
+    def roto(*_):
+        raise error
+    baja, hoy = Baja(tres, monkeypatch), date(2027, 1, 21)
+    monkeypatch.setattr(df, "libro", roto)
+    with pytest.raises(FuenteCaida, match=f"los libros de 2026 no tienen la forma esperada .{type(error).__name__}"):
+        df.cierre(tmp_path, hoy, baja)
+    assert "no es más nuevo" in df.cierre(tmp_path, hoy, baja) and baja.pedidos == 1
 
 
 def test_si_el_observatorio_no_responde_el_cierre_sale_con_su_codigo(tmp_path, monkeypatch, capsys):

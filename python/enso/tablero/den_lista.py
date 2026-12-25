@@ -172,16 +172,21 @@ def silencios(v: Ventana) -> list[dict]:
                   "Puede faltar notificación: no lo tome como una mejora.") for d in callados]
 
 
-#: Un distrito con 100 casos o más en la última semana, cinco veces los de cualquiera de las cuatro anteriores: pasó 3 veces en 455
-#: semanas entre 2018 y 2026. Lo más probable es una carga de casos atrasados o un error.
+#: Un distrito con 100 casos o más en una semana, cinco veces los de cualquiera de las cuatro anteriores: pasó 3 veces en 455 semanas
+#: entre 2018 y 2026. Lo más probable es una carga de casos atrasados o un error.
 SALTA_DESDE, SALTA = 100, 5
+
+
+def _salta(semanas: list[Optional[int]]) -> bool:
+    return (semanas[-1] or 0) >= max(SALTA_DESDE, SALTA * max(x or 0 for x in semanas[-5:-1]))
 
 
 def saltos(v: Ventana) -> list[dict]:
     """Un distrito que se dispara de una semana a otra entra primero en la lista: se avisa que hay que comprobarlo. Con los casos
-    como llegaron, sin completar: si ya así son cinco veces más, no es por la corrección del atraso."""
-    saltan = [c for c, n in v.vistos.items() if (n[-1] or 0) >= max(SALTA_DESDE, SALTA * max(x or 0 for x in n[-5:-1]))]
-    return [aviso("den-salto", f"{lugar(c)['nombre']}, {lugar(c)['departamento']}: en la última semana tiene al menos {SALTA} veces los casos "
+    como llegaron, sin completar: si ya así son cinco veces más, no es por la corrección del atraso. Se miran las dos últimas semanas:
+    si la fuente estuvo días sin responder, una carga en las dos no saltaría de una a la otra."""
+    saltan = [c for c, n in v.vistos.items() if _salta(n) or _salta(n[:-1])]
+    return [aviso("den-salto", f"{lugar(c)['nombre']}, {lugar(c)['departamento']}: en una de las dos últimas semanas tiene al menos {SALTA} veces los casos "
                   "de cualquiera de las cuatro anteriores. Puede ser una carga de casos atrasados o un error: compruébelo antes de usarlo.") for c in saltan]
 
 

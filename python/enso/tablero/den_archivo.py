@@ -26,6 +26,10 @@ SUBE_DEMAS, BAJA_DEMAS, MARGEN = 1.3, 0.8, 100
 #: Un distrito cuyas semanas ya leídas se duplican, o quedan en la mitad, de un corte al siguiente, y con 100 casos o más de
 #: diferencia: una carga de casos de semanas atrás, un borrado o un error.
 VECES, DESDE = 2, 100
+#: Esas semanas se miran juntas y también solo las cuatro últimas: borrar esas cuatro puede quitar menos de la mitad de las doce.
+RECIENTES = 4
+#: Cuántos distritos se nombran, los que más casos ganaron o perdieron; de los demás se dice cuántos son.
+NOMBRA = 10
 #: Cuántos días se repite un aviso que nació al comparar dos cortes.
 DURA_DIAS = 7
 #: Con cuántos cortes distintos que digan lo mismo se acepta. Un error de carga dura menos; una corrección de verdad se queda.
@@ -110,30 +114,52 @@ def _conocidos(casos: dict, codigo: str, semanas: list[tuple[int, int]], corte: 
     return sum((TAPADO if (n := tapa(v[s[1] - 1])) is None else n) / completa(dias(s, corte)) for s in semanas) if v else 0.0
 
 
+def _diferencia(pares: list[tuple[float, float]]) -> float:
+    """Los casos que ganó o perdió en el primer par (antes, ahora) que cambió demasiado; 0 si ninguno."""
+    return next((b - a for a, b in pares if abs(b - a) >= DESDE and max(a, b) >= VECES * min(a, b)), 0.0)
+
+
 def por_distrito(m: Lectura, antes: dict) -> list[dict]:
-    """Los distritos que cambiaron demasiado en las semanas que el corte anterior ya tenía. ``den_lista.saltos`` solo mira la última
-    semana contra las de atrás: una carga repartida en varias, o un distrito borrado, se ve comparando los dos cortes."""
-    viejo, avisos = date.fromisoformat(antes["corte"]), []
-    semanas = [(m.anio, s) for s in range(max(1, antes["semanas"] - SEMANAS + 1), antes["semanas"] + 1) if dias((m.anio, s), viejo) >= DIAS_MINIMOS]
-    for codigo in sorted({*antes["casos"], *m.casos}):
-        a, b = _conocidos(antes["casos"], codigo, semanas, viejo), _conocidos(m.casos, codigo, semanas, m.corte)
-        if abs(b - a) >= DESDE and max(a, b) >= VECES * min(a, b):
-            avisos.append(_cambio_de_distrito(lugar(codigo), b > a, viejo))
-    return avisos
+    """Los distritos que cambiaron demasiado en las semanas que el corte anterior ya tenía: en las doce que mira el modelo, o en las
+    cuatro últimas, que son las que más pesan. ``den_lista.saltos`` solo mira las semanas de una misma lectura: una carga repartida en
+    varias, o un distrito borrado, se ve comparando los dos cortes. Con menos de cuatro semanas, en enero, no se compara: entre dos
+    lecturas a ocho días, con una o dos semanas habría avisado sin motivo de unos seis distritos."""
+    viejo = date.fromisoformat(antes["corte"])
+    hasta = usables(m.anio, antes["semanas"], viejo)
+    semanas = [(m.anio, s) for s in range(max(1, antes["semanas"] - SEMANAS + 1), hasta + 1)]
+    if len(semanas) < RECIENTES:
+        return []
+    distritos = sorted({*antes["casos"], *m.casos})
+    todos = {c: _diferencia([(_conocidos(antes["casos"], c, x, viejo), _conocidos(m.casos, c, x, m.corte)) for x in (semanas[-RECIENTES:], semanas)])
+             for c in distritos}
+    cambian = sorted((c for c in distritos if todos[c]), key=lambda c: -abs(todos[c]))
+    return [_cambio_de_distrito(lugar(c), todos[c] > 0, viejo, m.corte) for c in cambian[:NOMBRA]] + _y_mas(len(cambian) - NOMBRA)
 
 
-def _cambio_de_distrito(donde: dict, sube: bool, viejo: date) -> dict:
-    que, dice = ("den-salto", "el doble o más") if sube else ("den-borrado", "la mitad o menos")
-    return aviso(que, f"{donde['nombre']}, {donde['departamento']}: en las mismas semanas, ahora tiene {dice} de los casos que tenía en el corte "
-                 f"del {viejo:%d/%m/%Y}. Puede ser una carga de casos atrasados, una corrección o un error: compruébelo antes de usarlo.")
+def _y_mas(n: int) -> list[dict]:
+    """Si el CDC rehace todas sus cifras pueden ser más de cien distritos: con uno por uno, el aviso no cabría en la incidencia."""
+    return [aviso("den-salto", f"Distritos que también cambiaron al doble o a la mitad de un corte al otro: {n} más.")] if n > 0 else []
+
+
+def _cambio_de_distrito(donde: dict, sube: bool, viejo: date, corte: date) -> dict:
+    que, dice, puede = (("den-salto", "el doble o más", "una carga de casos atrasados") if sube else
+                        ("den-borrado", "la mitad o menos", "una corrección, y no quiere decir que el brote terminó,"))
+    return aviso(que, f"{donde['nombre']}, {donde['departamento']}: en las mismas semanas, el corte del {corte:%d/%m/%Y} trajo {dice} de los casos que "
+                 f"tenía el del {viejo:%d/%m/%Y}. Puede ser {puede} o un error: compruébelo antes de usarlo.")
+
+
+def _guardado(carpeta: Path, m: Lectura) -> Optional[dict]:
+    """El año de la lectura como está en el archivo. Si la sala sigue en diciembre y el Observatorio ya lo cerró, la lectura sobra."""
+    d = lee(carpeta / "casos" / f"{m.anio}.json", None)
+    if d and d["corte"] > m.corte.isoformat():
+        raise Rechazada(f"trae el corte del {m.corte} y de {m.anio} ya está guardado uno más nuevo, del {d['corte']}")
+    return d
 
 
 def compara(m: Lectura, cortes: dict, carpeta: Path) -> list[dict]:
     """La lectura contra el corte anterior del mismo año. Los descartes bajan un poco los totales y los casos atrasados los
     suben; más que eso es una falla de la fuente, o una carga que hay que mirar."""
-    guardado = lee(carpeta / "casos" / f"{m.anio}.json", None)
-    if guardado and guardado["corte"] > m.corte.isoformat():  # la sala sigue en diciembre y el Observatorio ya cerró ese año
-        raise Rechazada(f"trae el corte del {m.corte} y de {m.anio} ya está guardado uno más nuevo, del {guardado['corte']}")
+    guardado = _guardado(carpeta, m)
     antes = {c: d for c, d in cortes.items() if d["anio"] == m.anio}
     if not antes:
         return []

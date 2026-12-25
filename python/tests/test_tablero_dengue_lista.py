@@ -190,7 +190,7 @@ def test_el_silencio_de_un_departamento_llega_al_documento(lectura, tmp_path):
     assert [(a["codigo"], a["texto"].partition(":")[0]) for a in avisos] == [("den-silencio", "Lambayeque")]
 
 
-@pytest.mark.parametrize("antes, ahora, avisa", [([18, 20, 17, 19], 100, True), ([18, 20, 17, 19], 99, False), ([18, 21, 17, 19], 100, False),
+@pytest.mark.parametrize("antes, ahora, avisa", [([18, 20, 17, 19], 100, True), ([18, 20, 17, 19], 99, False), ([21, 18, 17, 19], 100, False), ([18, 17, 19, 21], 100, False),
                                                  ([None] * 4, 100, True), ([0, 0, 0, 0], 99, False)])
 def test_un_distrito_que_se_dispara_se_avisa(antes, ahora, avisa):
     """Desde 100 casos y cinco veces cualquiera de las cuatro semanas anteriores. Falla si se mueve un límite, si una casilla
@@ -198,6 +198,14 @@ def test_un_distrito_que_se_dispara_se_avisa(antes, ahora, avisa):
     vistos = {"150115": [900] * 7 + antes + [ahora], "150101": [500] * 12}
     v = den_lista.Ventana((2026, 50), {c: [9999.0] * 12 for c in vistos}, vistos, [], [])
     assert [a["texto"].partition(":")[0] for a in den_lista.saltos(v)] == ["La Victoria, Lima"] * avisa
+
+
+@pytest.mark.parametrize("semanas, avisa", [([20, 20, 20, 20, 100, 110], True), ([20, 20, 20, 21, 100, 110], False), ([20, 20, 20, 20, 100, 90, 95], False)])
+def test_una_carga_en_las_dos_ultimas_semanas_tambien_se_avisa(semanas, avisa):
+    """La fuente estuvo ocho días sin responder y volvió con dos semanas nuevas infladas: la última no salta contra la de al lado.
+    Falla si solo se mira la última, o si se sigue avisando a la tercera semana."""
+    v = den_lista.Ventana((2026, 50), {"150115": [0.0] * 12}, {"150115": [20] * (12 - len(semanas)) + semanas}, [], [])
+    assert [a["codigo"] for a in den_lista.saltos(v)] == ["den-salto"] * avisa
 
 
 def test_el_salto_de_un_distrito_llega_al_documento(lectura, tmp_path):

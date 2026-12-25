@@ -55,6 +55,15 @@ def _avisos_de_fecha(corte: date, hoy: date) -> list[dict]:
     return out
 
 
+def _aviso_de_semana(semana: tuple[int, int], corte: date) -> list[dict]:
+    """La última semana que entra al cálculo terminó entre 4 y 10 días antes del corte. En los primeros días de enero, hasta 17: la
+    sala ya solo muestra el año nuevo, y con la fecha del corte la lista parecería al día."""
+    if den_lista.dias(semana, corte) < den_lista.DIAS_MINIMOS + 7:
+        return []
+    return [aviso("den-semana-vieja", f"El corte es del {corte:%d/%m/%Y}, pero los casos que usa esta lista son de semanas que terminaron hasta el "
+                  f"{fechas_se(*semana)[1]:%d/%m/%Y}: a la fuente le falta alguna semana más nueva.")]
+
+
 def _aviso_de_cierre(archivo: Path, anio: int, hoy: date) -> list[dict]:
     """El año anterior sigue como quedó cuando la sala lo dejó de mostrar: a sus últimas semanas les faltan casos."""
     fin = fechas_se(anio, den_archivo.semanas_del(anio))[1]
@@ -112,7 +121,7 @@ def arma(m: Lectura, archivo: Path, ahora: datetime) -> dict:
     den_aciertos.sella(archivo / "emitidos", den_aciertos.emitido(v, filas, m.corte, iso(ahora)))
     registro = den_aciertos.revisa(den_aciertos.sellados(archivo / "emitidos"), anios, hoy)
     avisos += (v.avisos + den_lista.saltos(v) + den_lista.silencios(v) + _avisos_de_fecha(m.corte, hoy)
-               + _aviso_de_cierre(archivo, v.semana[0] - 1, hoy) + den_aciertos.juzga(registro))
+               + _aviso_de_semana(v.semana, m.corte) + _aviso_de_cierre(archivo, v.semana[0] - 1, hoy) + den_aciertos.juzga(registro))
     return documento(m, v, filas, den_aciertos.resumen(registro, hoy), avisos, ahora)
 
 

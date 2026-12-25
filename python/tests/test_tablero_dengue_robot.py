@@ -99,9 +99,9 @@ def test_la_primera_corrida_con_la_fuente_caida_no_deja_rama_ni_otra_falla(nueva
     assert _git(tmp_path / "origen.git", "branch", "--list", "data-dengue") == ""
 
 
-def python_de_mentira(tmp_path: Path, sale: int = 0, cumple: int = 0) -> str:
+def python_de_mentira(tmp_path: Path, sale: int = 0, malo: str = "") -> str:
     """Un ``python`` que cierra el año, escribe la lectura de hoy en el archivo y los dos documentos, y sale con ``sale``; con 2 solo
-    anota la lectura dudosa. El validador sale con ``cumple``. Devuelve el PATH con el que se lo encuentra."""
+    anota la lectura dudosa. El validador rechaza el documento ``malo``. Devuelve el PATH con el que se lo encuentra."""
     bin_ = tmp_path / "bin"
     bin_.mkdir()
     (bin_ / "python").write_text(f"""#!/bin/bash
@@ -111,36 +111,37 @@ case "$2" in
     mkdir -p "$4/emitidos" "$6"; echo hoy > "$4/emitidos/2026-51.json"; echo hoy > "$4/cortes.json"
     echo hoy > "$6/lista.json"; echo hoy > "$6/resumen.json"; exit {sale};;
 esac
-exit {cumple}
+[ "$2" != "{malo}" ]
 """)
     (bin_ / "python").chmod(0o755)
     return f"{bin_}:{os.environ['PATH']}"
 
 
 @pytest.mark.parametrize("hay_rama", [True, False])
-@pytest.mark.parametrize("sale, cumple, de_hoy", [
-    (0, 0, dict.fromkeys(("cortes.json", "emitidos/2026-51.json", "publico/lista.json", "publico/resumen.json"), "hoy")),
-    (0, 1, {}), (1, 0, {}), (2, 0, {"pendiente.json": "duda"})])
-def test_si_la_lista_no_cumple_su_contrato_no_queda_nada_de_esa_lectura(nueva, tmp_path, hay_rama, sale, cumple, de_hoy):
-    """Los cuatro pasos seguidos; con ``sale`` en 1 el programa se cae después de escribir en el archivo. Falla si se guarda una lectura que nadie vio, que mañana sería «el corte anterior», o se sella una
-    lista que no se publicó; si el año recién cerrado o la lectura que espera confirmación se deshacen; o si se pierde lo que ya estaba."""
+@pytest.mark.parametrize("sale, malo, de_hoy", [
+    (0, "", dict.fromkeys(("cortes.json", "emitidos/2026-51.json", "publico/lista.json", "publico/resumen.json"), "hoy")),
+    (0, "dengue", {}), (0, "dengue-resumen", {}), (1, "", {}), (2, "", {"pendiente.json": "duda"})])
+def test_si_la_lista_no_cumple_su_contrato_no_queda_nada_de_esa_lectura(nueva, tmp_path, hay_rama, sale, malo, de_hoy):
+    """Los cuatro pasos seguidos; con ``sale`` en 1 el programa se cae después de escribir en el archivo. Falla si se guarda una lectura
+    que nadie vio, que mañana sería «el corte anterior», o se sella una lista que no se publicó; si solo se revisa uno de los dos
+    documentos; si el año recién cerrado o la lectura que espera confirmación se deshacen; o si se pierde lo que ya estaba."""
     if hay_rama:
         nueva("antes").publica("2026-12-24", **{"cortes.json": "ayer"})
-    c, camino, estado = nueva("hoy"), python_de_mentira(tmp_path, sale, cumple), {}
+    c, camino, estado = nueva("hoy"), python_de_mentira(tmp_path, sale, malo), {}
     (c.repo / "python").mkdir()
     for paso, donde in (("Abrir el archivo de listas", c.repo), ("Cerrar el año anterior, si le falta algo", c.repo / "python"),
                         ("Leer la sala y armar las listas", c.repo / "python"), ("Guardar la lectura y las listas", c.temp / "dengue")):
         estado[paso] = c.paso("tablero-dengue.yml", "publicar", paso, donde, GITHUB_OUTPUT=str(tmp_path / "salida"), PATH=camino).returncode
-    assert list(estado.values()) == [0, 0, sale or cumple, 0]
+    assert list(estado.values()) == [0, 0, sale or int(bool(malo)), 0]
     origen = tmp_path / "origen.git"
     guardado = {f: _git(origen, "show", f"data-dengue:{f}").strip() for f in _git(origen, "ls-tree", "-r", "--name-only", "data-dengue").split()}
     de_antes = {"cortes.json": "ayer", "publico/lista.json": "{}", "publico/resumen.json": '{"corte": "2026-12-24"}'} if hay_rama else {}
     assert guardado == {**de_antes, "casos/2025.json": "cerrado", **de_hoy}
 
 
-@pytest.mark.parametrize("sale, cumple, llega", [(0, 0, True), (2, 0, False), (1, 0, False), (0, 1, False)])
-def test_solo_reemplaza_la_lista_una_corrida_buena_que_cumple_el_contrato(nueva, tmp_path, sale, cumple, llega):
-    """Con un ``python`` de mentira que escribe dos documentos y sale con ``sale``, y un validador que sale con ``cumple``. Falla
+@pytest.mark.parametrize("sale, malo, llega", [(0, "", True), (2, "", False), (1, "", False), (0, "dengue", False), (0, "dengue-resumen", False)])
+def test_solo_reemplaza_la_lista_una_corrida_buena_que_cumple_el_contrato(nueva, tmp_path, sale, malo, llega):
+    """Con un ``python`` de mentira que escribe dos documentos y sale con ``sale``, y un validador que rechaza el ``malo``. Falla
     si la corrida caída o el documento sin contrato reemplaza la lista de ayer, o si el código de salida no llega a la vigilancia."""
     c = nueva("a")
     (c.temp / "dengue/publico").mkdir(parents=True)
@@ -148,7 +149,7 @@ def test_solo_reemplaza_la_lista_una_corrida_buena_que_cumple_el_contrato(nueva,
     (c.repo / "python").mkdir()
     salida = tmp_path / "salida"
     r = c.paso("tablero-dengue.yml", "publicar", "Leer la sala y armar las listas", c.repo / "python", GITHUB_OUTPUT=str(salida),
-               PATH=python_de_mentira(tmp_path, sale, cumple))
+               PATH=python_de_mentira(tmp_path, sale, malo))
     assert (r.returncode == 0) == llega and salida.read_text() == f"rc={sale}\n"
     assert (c.temp / "dengue/publico/lista.json").read_text().strip() == ("hoy" if llega else "ayer")
 

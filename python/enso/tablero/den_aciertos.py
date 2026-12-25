@@ -165,8 +165,8 @@ def resumen(r: Registro, hoy: date) -> dict:
 
 
 #: Cuánto puede perder contra el mejor de los dos mapas antes de avisar, y con cuántos brotes. Con menos, casi siempre es azar:
-#: en la prueba hacia atrás, esta alarma habría sonado en 4 de 74 tramos de doce semanas por los casos y en 1 de 20 por los brotes; con
-#: seis semanas, en 6 de 75 y en 1 de 14.
+#: en la prueba hacia atrás, con los mapas que aquí se guardan, no habría sonado en ninguno de 74 tramos de doce semanas por los casos
+#: ni en 20 por los brotes; con seis semanas, en 0 de 75 y en 1 de 14.
 HOLGURA = {"alto50": 0.02, "entra": 0.05}
 #: Son unos 20 brotes: las listas de cuatro semanas seguidas comparten periodo y cada brote se cuenta unas cuatro veces.
 BROTES_MINIMOS = 80
