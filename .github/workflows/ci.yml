@@ -116,7 +116,7 @@ jobs:
           node-version: '22'
       - name: Parsers, backtests and pipeline
         working-directory: python
-        run: python -m pytest -q -m "not browser" --durations=30
+        run: python -m pytest -q -n auto --dist worksteal -m "not browser" --durations=30
 
   browser:
     name: ${{ format('{0}{1}', matrix.suite, github.event_name == 'push' && ' (push)' || '') }}
@@ -168,7 +168,10 @@ jobs:
   test:
     name: ${{ github.event_name == 'push' && 'test (push)' || 'test' }}
     needs: [gate, lint, non_browser, browser]
-    if: ${{ always() && (github.event_name != 'push' || needs.gate.outputs.skip != 'true') }}
+    # «!cancelled()» y no «always()»: al llegar otro commit, la corrida vieja se cancela, y con «always()» este check
+    # corría igual y quedaba en rojo (81 de 97 fallos de «test» entre el 11 y el 24-12-2026 eran eso). Cancelado
+    # tampoco cuenta como aprobado: el PR sigue sin poder fusionarse. Una suite que agota su plazo sí llega aquí.
+    if: ${{ !cancelled() && (github.event_name != 'push' || needs.gate.outputs.skip != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

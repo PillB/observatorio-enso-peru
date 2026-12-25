@@ -116,7 +116,7 @@ A test earns its place only if it can fail for a plausible bug.
 - **Known gap**: there is no mutation-testing tool here, so the mutation proof is done by hand, one mutation per test.
 - Commands:
   ```bash
-  cd python && python -m pytest -q -m "not browser"        # parsers, guards, pipeline (offline)
+  cd python && python -m pytest -q -n auto -m "not browser" # parsers, guards, pipeline (offline)
   node --test n8n/test/*.test.mjs                           # n8n workflow libraries
   node n8n/build.mjs --check                                # n8n/dist matches n8n/lib
   cd python && python -m tools.architecture --check         # generated architecture docs are current

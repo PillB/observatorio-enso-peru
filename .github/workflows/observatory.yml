@@ -102,7 +102,7 @@ jobs:
       # corren en ci.yml, en cada PR.
       - name: Unit and backtest suite
         working-directory: python
-        run: python -m pytest -q -m "not browser and not proceso"
+        run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso"
 
       # Copias que el recolector del Perú (python/tools/peru_collector.py)
       # sube a la rama data-peru. Si la rama no existe, la carpeta tampoco y

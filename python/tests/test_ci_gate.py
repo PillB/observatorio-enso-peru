@@ -1,4 +1,4 @@
-"""ci.yml: un push con PR abierto no repite las pruebas que ya corre el pull_request del mismo commit.
+"""ci.yml y n8n.yml: un push con PR abierto no repite las pruebas que ya corre el pull_request del mismo commit.
 
 El paso «gate» se ejecuta tal cual (con ``bash -e``, como en Actions) contra un ``gh`` falso en el PATH."""
 
@@ -15,6 +15,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 WF = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+N8N = yaml.safe_load((ROOT / ".github" / "workflows" / "n8n.yml").read_text(encoding="utf-8"))
 
 
 def _gate(tmp_path: Path, gh_body: str) -> dict[str, str]:
@@ -59,10 +60,26 @@ def test_only_push_runs_are_gated_and_every_suite_waits_for_the_gate():
     assert jobs["browser"]["strategy"] == {"fail-fast": False, "matrix": {"suite": ["journeys", "accessibility"]}}
 
 
+def test_the_n8n_flow_is_gated_like_ci_and_its_later_jobs_survive_a_skipped_gate():
+    """n8n.yml corría dos veces por commit con PR abierto. Fuera de un push «gate» se omite, y Actions omite también a
+    los nietos de un trabajo omitido salvo que lleven su propia condición: sin ella, en un PR no correría n8n."""
+    jobs = N8N["jobs"]
+    assert jobs["gate"] == WF["jobs"]["gate"]
+    assert jobs["pruebas"]["needs"] == "gate"
+    assert jobs["pruebas"]["if"] == "${{ !cancelled() && needs.gate.outputs.skip != 'true' }}"
+    later = {"n8n-real": "pruebas", "alcance": "pruebas", "alcance-informe": "alcance"}
+    assert set(jobs) == {"gate", "pruebas", *later}
+    for name, need in later.items():
+        assert jobs[name]["needs"] == need, name
+        assert jobs[name]["if"] == f"${{{{ !cancelled() && needs.{need}.result == 'success' }}}}", name
+
+
 def test_aggregate_check_requires_every_suite_and_is_distinct_from_push():
+    """«!cancelled()»: con «always()», una corrida reemplazada por otro commit dejaba «test» en rojo (81 de 97 fallos
+    de ese check entre el 11 y el 24-12-2026). Cancelado sigue sin contar como aprobado."""
     job = WF["jobs"]["test"]
     assert set(job["needs"]) == {"gate", "lint", "non_browser", "browser"}
-    assert job["if"] == "${{ always() && (github.event_name != 'push' || needs.gate.outputs.skip != 'true') }}"
+    assert job["if"] == "${{ !cancelled() && (github.event_name != 'push' || needs.gate.outputs.skip != 'true') }}"
     assert job["name"] == "${{ github.event_name == 'push' && 'test (push)' || 'test' }}"
     assert job["steps"][0]["env"] == {
         "EVENT": "${{ github.event_name }}", "GATE": "${{ needs.gate.result }}",

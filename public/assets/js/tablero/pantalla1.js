@@ -69,7 +69,13 @@ const PRIMERAS = 40;
 const FINURA = ['nacional', 'departamento', 'provincia'];
 const finura = (i) => (FINURA.includes(i.ambito.nivel) ? FINURA.indexOf(i.ambito.nivel) : FINURA.length);
 
-const peso = (i) => (i.estado === 'vigente' ? 10 + (i.rango ?? -1) : i.estado === 'atrasado' ? 1 : 0);
+/** Primero los niveles, del más alto al más bajo; después los totales del país, aunque falten: plegado entre cien lugares,
+ * un boletín que no llegó no se vería. Al final los demás lugares sin nivel, los atrasados y los que no tienen dato. */
+const peso = (i) => {
+  if (i.estado === 'vigente' && i.rango !== null) return 10 + i.rango;
+  if (i.ambito.nivel === 'nacional') return 9;
+  return { vigente: 8, atrasado: 1 }[i.estado] || 0;
+};
 
 const tablaLugares = (lista, ahora) => html`<table class="tb-tabla"><thead><tr><th scope="col">Nivel</th><th scope="col">Lugar</th><th scope="col">Qué dice</th><th scope="col">Hora</th><th scope="col">Fuente</th></tr></thead><tbody>${lista.map((i) => lugar(i, ahora))}</tbody></table>`;
 
