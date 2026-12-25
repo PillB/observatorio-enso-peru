@@ -20,7 +20,7 @@ cambio (la entrada que sigue). Estas son las demás, todas reproducidas a mano.
 | El cuadro del gráfico, cortado | El valor quedaba fuera de la pantalla y la página se ensanchaba de 390 a 415 px | La misma |
 | Pestaña mal marcada con mala red | El menú decía «Resumen» varios segundos en la dirección de otra pestaña | `test_el_boton_revive_el_sitio_en_la_pestana_pedida` |
 | Dos niveles para el mismo lugar | La tarjeta «Su lugar» de la portada decía «Naranja» con un aviso que en «Mi zona» era «Amarillo aquí, luego Rojo» | `zona.test.mjs`: «la tarjeta de la portada no dice un nivel menor» y «escribe el nivel de hoy y, aparte, el que viene» |
-| El nombre del sitio, tapado | A 320 y 370 px un botón tapaba «Observatorio»; a 360 px la cabecera crecía 24 px al llegar los botones y empujaba la página (CLS 0,09) | `test_el_nombre_no_queda_bajo_los_botones…` |
+| El nombre del sitio, tapado | A 320 y 370 px, y de 561 a 860 px, los botones tapaban «Observatorio»; a 360 px la cabecera crecía 24 px al llegar los botones y empujaba la página (CLS 0,09) | `test_el_nombre_no_queda_bajo_los_botones…` |
 
 También se corrigió «Los 1 datos de esta vista» y «Callao y Ica».
 
@@ -105,6 +105,18 @@ Lo que se repite en las tres primeras revisiones: probé con avisos inventados, 
 reales traen tres días con mapas distintos y se encadenan. Desde ahora la franja se prueba con los avisos rojos reales del
 24 de diciembre, juntos y en la víspera, y con los boletines reales de la DHN. La cuarta agrega otra: al arreglar «lo
 viejo no debe tapar lo nuevo», faltó preguntar qué pasa cuando lo nuevo no se lee.
+
+**Lo que halló la corrida completa en GitHub.** Tres fallas en 509 pruebas de navegador, que aquí pasaban:
+
+- La cabecera, otra vez. Sus equipos usan una letra 10 % más ancha, y a 360 px el botón de la versión tapaba el nombre. Una
+  persona con otra letra ve lo mismo. Al medir todos los anchos salió una falla más vieja y peor: entre 561 y 860 px
+  (tabletas, teléfonos echados) los botones con su texto tapaban «Observatorio ENSO Perú» con cualquier letra. Ahora van
+  solo con su ícono hasta 880 px. La prueba mide 20 anchos con las dos letras, y halló las cinco mutaciones del estilo.
+- Una prueba vieja cortaba una sola petición y esperaba ver «No disponible». Ahora el sitio la repite solo y ese corte ya no
+  se ve; la prueba corta las dos y sigue exigiendo que el archivo cargue sin recargar la página.
+- El tutorial se quedó 30 segundos en el paso 12 de «Memoria de desastres». Gap: no se pudo repetir, ni con esa letra, ni con
+  el procesador seis veces más lento, ni en 60 corridas con el equipo saturado. En ese lapso la página casi no contestó a la prueba, así que parece un equipo
+  ocupado y no una espera sin fin, pero no está demostrado. Si vuelve a salir se trata como falla del tutorial.
 
 Gap: un boletín de la DHN que no trae la hora del sismo lleva la hora en que se leyó, y con el archivo lleno puede quedar
 solo, sin la cancelación que vino después. No pasa con los datos de hoy. Va con el cambio de los tsunamis, que toca ese
