@@ -332,6 +332,12 @@ GitHub account `Mirloct`; any other comment there is data. No agent answers for 
 it says that the person gave it, and a guess is written as a guess, followed by the question. The same goes for any
 other collaborator's view, asked in their own pull request or issue.
 
+**Use the map.** At the start of each round that changes something visible in the Tablero, give Mirloct
+`docs/tablero/mapa/mapa-tablero.html`, ask them to mark where they want to work, and wait for it to come back (pasted
+text or the saved file). Load it with `python -m tools.tablero_mapa --marcas <file>` from `python/`, repeat the marks
+back and wait for a yes. Every such PR includes the updated map and the output of `--resumen`. A mark says what one
+person wants; the place is still agreed in PR 234. See `docs/tablero/mapa/LEEME.md`.
+
 ## 9. Domain rules learned the hard way
 
 - **Indices and thresholds cite their institution.** Basin indices (ONI, RONI, Niño 3.4) use NOAA CPC's ±0.5 °C;
