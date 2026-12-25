@@ -2748,7 +2748,19 @@ def zone_levels(feed: dict, fetcher, log: EventLog) -> None:
         group["zonesFrom"] = {"source": "idesep", "read": res["read"], "skipped": res["skipped"]}
         _log_idesep(res, log)
     idesep.short_term(items)
-    idesep.drawn_zones(items)
+    _draw_zones(items, idesep.drawn_zones, log)
+
+
+def _draw_zones(items: list[dict], drawn_zones, log: EventLog) -> None:
+    """Las zonas de los avisos que traen su dibujo, uno por uno: un dibujo roto deja sin zonas a ese aviso, que vale en
+    los departamentos que nombra, y no a los demás ni al sitio."""
+    for it in items:
+        try:
+            drawn_zones([it])
+        except Exception as exc:  # noqa: BLE001 — se publica como antes de tener zonas
+            log.add("warning", "senamhi-idesep", "parse", "drawn-zones",
+                    f"No se pudo leer el dibujo de «{str(it.get('title'))[:80]}»: {type(exc).__name__}. Vale en todo "
+                    "departamento que nombra. Revisar drawn_zones (enso/senamhi_idesep.py).")
 
 
 def _log_idesep(res: dict, log: EventLog) -> None:

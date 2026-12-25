@@ -398,15 +398,15 @@ def _raise(out: dict[str, int], code: str, rank: int) -> None:
 def _layer_levels(layer: list[dict]) -> dict[str, int]:
     """Distrito → nivel de los avisos de una capa de un día: los distritos con quebradas (``areas``) o las zonas
     dibujadas (``shapes``), cada aviso con su nivel (uno por nivel en la capa)."""
-    from .zonas import district_levels
+    from .zonas import covered, district_levels
 
     out: dict[str, int] = {}
     polys = []
     for rank, d in _ranked_details(layer):
         for ar in d.get("areas") or []:
             _raise(out, str(ar.get("code") or ""), rank)
-        polys += [(rank, {"type": "Polygon", "coordinates": sh.get("rings") or []}) for sh in d.get("shapes") or []]
-    for code, rank in district_levels(polys).items():
+        polys += [(rank, sh.get("rings") or []) for sh in d.get("shapes") or []]
+    for code, rank in district_levels(polys, cover=covered).items():
         _raise(out, code, rank)
     return out
 
@@ -490,7 +490,7 @@ def _keep_named(a: dict, levels: dict[str, int]) -> None:
     from .zonas import districts_under
 
     named = {str(p.get("code") or "")[:2] for p in (a.get("geo") or {}).get("places") or []}
-    shapes = [{"type": "Polygon", "coordinates": sh.get("rings") or []} for sh in a["detail"]["shapes"]]
+    shapes = [sh.get("rings") or [] for sh in a["detail"]["shapes"]]
     for dep in sorted(named - {c[:2] for c in levels} - {""}):
         levels.update({c: _rank_of(a) for c in districts_under(shapes, dep)})
 

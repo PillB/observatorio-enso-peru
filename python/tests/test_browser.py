@@ -1540,6 +1540,9 @@ def test_the_bulletin_left_open_past_midnight_changes_by_itself(site, browser):
         pg.locator("#bol-share").click()
         sent = pg.evaluate("window.__shared")
         assert sent["files"] == 0 and "3 en rojo" in sent["text"]
+        # Con «en rojo» elegido, la tabla trae los tres de hoy y no los cinco del corte.
+        red.click()
+        expect(pg.locator(".bol-tbl-ctl")).to_contain_text("Quitar el filtro")
         assert not errors, errors
     finally:
         ctx.close()

@@ -62,6 +62,28 @@ los cuatro plazos y con la letra ancha.
 La pestaña abierta pasada la medianoche tiene ahora una prueba en el navegador
 (`test_the_bulletin_left_open_past_midnight_changes_by_itself`). 20 mutaciones más, todas detectadas.
 
+**Lo que hallaron la tercera y la cuarta** (una del Boletín y otra del mapa; las dos aprobaron con cambios y volvieron a
+confirmar los niveles y las fechas, con unos 2 300 avisos sintéticos contados aparte). Casi todo era lo mismo por el otro
+lado: un nivel correcto dicho de un modo que se lee como calma.
+
+| Falla | Qué veía la persona | Prueba que falla sin el arreglo |
+|---|---|---|
+| El rojo que viene, dicho como baja | «Lima baja de rojo a amarillo» la víspera de su rojo, y «sin avisos rojos ni naranjas» en el asunto del correo | `test_a_red_that_is_coming_is_never_told_as_going_down_or_as_calm` |
+| «Hasta el jueves» a secas | No decía que el viernes sigue en naranja, o que el rojo vuelve el sábado | `test_what_follows_the_level_of_today_is_said`, `boletin.test.mjs` |
+| Avisos sin nivel, callados | «0 en rojo, 0 en naranja, 0 en amarillo» con avisos vigentes sin nivel | `test_warnings_without_a_level_today_are_not_told_as_no_warnings` |
+| La copia sin mapas | La del INDECI devolvía al aviso el rojo de un día que ya pasó | `test_a_copy_without_maps_does_not_bring_yesterdays_red_back` |
+| «Varios niveles» | Un aviso del COEN con zonas en rojo iba detrás de un amarillo y se avisaba al día siguiente | `test_a_warning_whose_level_is_only_in_its_maps_goes_by_its_maps` |
+| Una fecha 9999-12-31 | Detenía el Boletín entero | `test_a_date_that_means_no_date_does_not_stop_the_bulletin` |
+| Dos zonas del mismo nivel que se pisan | Se borraban una a otra donde coinciden | `test_two_zones_that_overlap_do_not_erase_each_other_and_a_hole_stays_a_hole` |
+| Un dibujo roto | Dejaba sin zonas a todos los avisos | `test_a_broken_drawing_leaves_the_other_warnings_with_theirs` |
+| Los filtros del mapa | «Rojo · Próximas» no traía el rojo de mañana, y un departamento en naranja se anunciaba «sin avisos» con el filtro «Rojo» | `alertmap.test.mjs`: «"Rojo" con "Vigentes ahora"…» y «con un filtro, un departamento…» |
+| La etiqueta de un aviso | «Nivel 4 · Vigente» en un aviso que fue rojo solo ayer | `alertmap.test.mjs`: «un aviso rojo solo ayer…» |
+| La portada sin fuentes | Si ninguna fuente respondía, callaba el rojo que ya se sabía y que el mapa seguía mostrando | `avisos-hoy.test.mjs` |
+
+**Queda pendiente**, de antes de este cambio: si `feed.json` no llega, «Mi zona» no lo distingue de un lugar sin avisos; «Mi
+zona» y la lista de Noticias no se repasan solas con el reloj; y una copia del INDECI sin zonas y sin número pinta en «Mi
+zona» todo el departamento. 36 mutaciones más: tres sobrevivieron al principio y cada una dejó una prueba.
+
 ### Decision red team
 
 1. Una cuenta única equivocada se equivoca en todas partes a la vez. Fixed: la prueba no usa esa cuenta; suma los niveles desde las zonas del aviso real con otro código, y exige lo mismo en el Boletín, el mapa, los círculos, las cuencas y el filtro, a cada hora en que algo cambia.

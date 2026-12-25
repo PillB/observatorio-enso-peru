@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.location ||= { hash: '', pathname: '/', origin: 'http://x' };
-const { alMomento, faltaParaCambio, segWhen, segExpired, evLevel, expiredNote, tieNote, joinEs } = await import('../../../public/assets/js/boletin.js');
+const { alMomento, faltaParaCambio, segWhen, segExpired, evLevel, emptyText, expiredNote, tieNote, joinEs } = await import('../../../public/assets/js/boletin.js');
 
 const T = (h) => Date.parse(`2026-12-${h}Z`);
 const seg = (code, rank, position, more = {}) => ({ code, rank, position, now: true, until: null, ...more });
@@ -55,6 +55,15 @@ test('un departamento cuyo último aviso terminó dice que venció, o que la fue
   assert.equal(segWhen(seg('20', 3, 1), now), 'Ahora');
   assert.ok(!segExpired(seg('20', 3, 1), now));
   assert.equal(segWhen(seg('20', -1, 1, { ended: ended.ended }), now), '—');
+});
+
+test('lo que sigue cuando termina el nivel de hoy se dice, y la tabla vacía por un filtro no dice que no hay avisos', () => {
+  const now = T('25T04:00:00'), until = '2026-12-25T04:59:59Z';
+  assert.match(segWhen(seg('20', 3, 1, { until, rankThen: 2, labelThen: 'Naranja' }), now), /^Ahora, hasta .*23:59; después, naranja$/);
+  assert.match(segWhen(seg('20', 3, 1, { until, rankThen: 3, labelThen: 'Rojo' }), now), /; después, otra vez rojo$/);
+  assert.match(segWhen(seg('20', 3, 1, { until }), now), /23:59$/);
+  assert.match(emptyText({ level: 'rojo' }), /ahora el nivel elegido/);
+  assert.match(emptyText({ level: null }), /Ningún departamento tiene avisos oficiales/);
 });
 
 test('en la fila de un departamento cada aviso lleva el nivel que tiene allí', () => {

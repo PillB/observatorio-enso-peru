@@ -391,6 +391,15 @@ it('un río en rojo por poca agua no se lee como inundación, ni un tsunami como
   assert.equal(motivoDe({ hazards: ['sismo'], title: 'Sismo de magnitud 7' }), 'Sismo');
 });
 
+it('el rojo de hoy termina hoy aunque vuelva dentro de dos días', () => {
+  const dia = (d, levels) => ({ from: `2026-12-${d}T05:00:00Z`, until: `2026-12-${d + 1}T04:59:59Z`, levels });
+  const con = (...zones) => texto(franjaHoy(feed([{ ...rojo('g', ['lluvias'], ['20']), valid: { from: '2026-12-20T05:00:00Z', until: '2026-12-25T04:59:59Z' }, detail: { zones } }]), NOCHE));
+  const R = { 3: ['200101'] }, N = { 2: ['200101'] };
+  assert.match(con(dia(20, R), dia(21, N), dia(22, R)), /Piura, hasta el domingo 20, 23:59/);
+  // Seguidos, hasta el último; en cualquier orden, y con un día vacío que no detiene la página.
+  assert.match(con(dia(21, R), dia(20, R), null), /Piura, hasta el lunes 21, 23:59/);
+});
+
 it('con rojo a la vista también dice si puede haber más', () => {
   const t = texto(franjaHoy(feed([INCENDIO], 14, 15), NOCHE));
   assert.match(t, /^Avisos oficiales en rojo ahora, .*Puede haber más: 1 de 15 fuentes de avisos no respondió\. Quién/);
@@ -408,8 +417,10 @@ it('escribe «e» delante de una i', () => {
 it('si no se pudo leer, o ninguna fuente contestó, no dice que no hay rojo', () => {
   for (const f of [null, feed([], 0, 15), feed([A522], 0, 15)]) {
     const t = texto(franjaHoy(f, NOCHE));
-    assert.match(t, /No se pudieron leer los avisos oficiales/);
+    assert.match(t, /no se pudieron leer los avisos oficiales/i);
     assert.doesNotMatch(t, /no hay avisos|ninguno/i);
   }
+  // Lo rojo que ya se sabía se dice igual: el mapa de la misma página lo seguía mostrando.
+  assert.match(texto(franjaHoy(feed([A522], 0, 15), NOCHE)), /^Avisos oficiales en rojo ahora, .*Piura y Tumbes\. Puede haber más y esto puede haber cambiado, porque no se pudieron leer los avisos oficiales: 15 de 15/);
   assert.match(texto(franjaHoy(undefined, NOCHE)), /Leyendo/);
 });

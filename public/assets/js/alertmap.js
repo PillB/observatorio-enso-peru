@@ -75,11 +75,12 @@ export const nivelKey = (a) => (a.sev ? String(Math.max(0, a.sev.rank || 0)) : z
 /** ¿Tiene el aviso ese nivel (``nivel``, una clave de NIVELES) en ese departamento, hoy o en los próximos días? Uno por
  * zonas es rojo en Piura y amarillo en Lima: «Rojo» lo muestra en Piura y no en Lima. Sin departamento, en alguno. Nunca
  * es «Verde»: donde su nivel aún no empieza hoy no tiene ninguno, y «Verde» listaba avisos rojos de mañana. */
-export function hasNivel(a, nivel, dep = '') {
+export function hasNivel(a, nivel, dep = '', fase = '') {
   if (!a.zones?.size) return nivelKey(a) === nivel;
   const n = Number(nivel);
   if (!(n > 0)) return false;
-  return (dep ? [dep] : a.deps).some((d) => rankNow(a, d) === n || (rankLater(a, d) === n && n > rankNow(a, d)));
+  // Con el momento elegido: «Vigentes ahora» mira el nivel de hoy, y «Próximas», el que viene.
+  return (dep ? [dep] : a.deps).some((d) => (fase !== 'proxima' && rankNow(a, d) === n) || (fase !== 'ahora' && rankLater(a, d) === n && n > rankNow(a, d)));
 }
 
 /** El nivel de un aviso, por qué no lo tiene (``levelStatus``) y si otra fuente da otro (``levelConflict``). */
@@ -132,11 +133,15 @@ export function readFilter(p) {
   };
 }
 
+/** Un aviso vigente es también «Próximo» en el nivel que alcanza en los próximos días: amarillo hoy y rojo mañana contaba en
+ * «Rojo · Vigentes ahora» y faltaba en «Rojo · Próximas». */
+const sube = (a, f, dep) => f.fase === 'proxima' && Boolean(f.nivel) && ACTIVE.has(a.phase) && a.zones.size > 0 && hasNivel(a, f.nivel, dep, f.fase);
+const depDe = (f, ignore) => (ignore.includes('dep') ? '' : f.dep);
 /** Lo que pide cada campo del filtro. */
 const PIDE = {
   dep: (a, f) => a.deps.includes(f.dep),
-  fase: (a, f) => FASE_OF[a.phase] === f.fase,
-  nivel: (a, f, ignore) => hasNivel(a, f.nivel, ignore.includes('dep') ? '' : f.dep),
+  fase: (a, f, ignore) => FASE_OF[a.phase] === f.fase || (!ignore.includes('nivel') && sube(a, f, depDe(f, ignore))),
+  nivel: (a, f, ignore) => hasNivel(a, f.nivel, depDe(f, ignore), ignore.includes('fase') ? '' : f.fase),
   edad: (a, f) => !(Date.now() - Date.parse(a.date) > Number(f.edad) * H),
 };
 export function matches(a, f, { ignore = [] } = {}) {
@@ -152,9 +157,9 @@ export function filterItems(items, f, now = Date.now()) {
 }
 
 /** Los avisos de cada departamento; con un filtro de nivel, solo donde el aviso tiene ese nivel. */
-export function aggregate(alerts, nivel = '') {
+export function aggregate(alerts, nivel = '', fase = '') {
   const by = {};
-  for (const a of alerts) for (const d of a.deps) if (!nivel || hasNivel(a, nivel, d)) (by[d] ||= []).push(a);
+  for (const a of alerts) for (const d of a.deps) if (!nivel || hasNivel(a, nivel, d, fase)) (by[d] ||= []).push(a);
   return by;
 }
 
@@ -331,7 +336,8 @@ function stateText(list, code = '') {
   const up = st.later ? `, ${RANK_NAME[st.later]} en los próximos días` : '';
   return `${lvl}${up}. ${n(['vigente', 'en-curso'])} vigentes, ${n(['proxima'])} próximos, ${n(['ocurrido', 'reciente', 'vencida'])} reportes o pasados.`;
 }
-const depLabel = (code, list) => `${DEP_NAMES[code]}: ${stateText(list, code)}`;
+/** Con un filtro puesto, un departamento sin nada que lo cumpla no está «sin avisos»: puede estar en naranja. */
+const depLabel = (code, list, f = {}) => `${DEP_NAMES[code]}: ${!list.length && isFiltered(f) ? 'sin avisos con este filtro' : stateText(list, code)}`;
 
 // ---------------------------------------------------------------------------
 // Desglose de los avisos por zonas: provincias y distritos de un departamento
@@ -438,7 +444,7 @@ export function depShapes(geo, by, f, { badges = false, overlay = '', paint = tr
     const st = state(d.code);
     const fill = fillOf(st);
     const cls = `dep d-${st.cls}${f.dep === d.code ? ' sel' : ''}${f.dep && f.dep !== d.code ? ' dim' : ''}`;
-    return html`<path class="${cls}" d="${d.d}" data-dep="${d.code}" ${raw(fill ? `style="fill:${fill}"` : '')} tabindex="0" role="button" aria-pressed="${String(f.dep === d.code)}" aria-label="${depLabel(d.code, list)}"></path>`;
+    return html`<path class="${cls}" d="${d.d}" data-dep="${d.code}" ${raw(fill ? `style="fill:${fill}"` : '')} tabindex="0" role="button" aria-pressed="${String(f.dep === d.code)}" aria-label="${depLabel(d.code, list, f)}"></path>`;
   });
   // El Callao es diminuto a esta escala: un círculo encima lo hace visible y fácil de tocar.
   const cal = geo.departments.find((d) => d.code === '07');
@@ -590,7 +596,7 @@ function addSpot(at, geo, a, p) {
 export function pings(geo, alerts, f) {
   const at = {};
   for (const a of alerts) {
-    for (const p of spotPlaces(a)) if (!f.nivel || hasNivel(a, f.nivel, p.code.slice(0, 2))) addSpot(at, geo, a, p);
+    for (const p of spotPlaces(a)) if (!f.nivel || hasNivel(a, f.nivel, p.code.slice(0, 2), f.fase)) addSpot(at, geo, a, p);
   }
   const spots = Object.values(at).sort((x, y) => y.alerts.length - x.alerts.length);
   return html`${spots.map((s) => {
@@ -630,7 +636,7 @@ function matrix(alerts, f) {
   const rows = [['3', 'Rojo'], ['2', 'Naranja'], ['1', 'Amarillo'], ['0', 'Verde'], ['sin', 'Sin nivel']];
   const cols = FASES.slice(1);
   const base = alerts.filter((a) => matches(a, f, { ignore: ['fase', 'nivel'] }));
-  const cnt = (r, c) => base.filter((a) => matches(a, { fase: c, nivel: r })).length;
+  const cnt = (r, c) => base.filter((a) => matches(a, { dep: f.dep, fase: c, nivel: r })).length;
   return html`<div class="amap-matrix-wrap"><table class="amap-matrix"><caption>Avisos por nivel y momento</caption>
     <thead><tr><th scope="col"><span class="visually-hidden">Nivel</span></th>${cols.map(([, l]) => html`<th scope="col">${l}</th>`)}</tr></thead>
     <tbody>${rows.map(([r, l]) => html`<tr><th scope="row"><span class="sw sw-${r === 'sin' ? 'un' : `r${r}`}"></span>${l}</th>${cols.map(([c, cl]) => {
@@ -641,7 +647,7 @@ function matrix(alerts, f) {
 }
 
 function depRanking(alerts, f, limit = 10) {
-  const by = aggregate(alerts.filter((a) => matches(a, f, { ignore: ['dep'] })), f.nivel);
+  const by = aggregate(alerts.filter((a) => matches(a, f, { ignore: ['dep'] })), f.nivel, f.fase);
   const rows = Object.entries(by).map(([d, list]) => ({ d, list, st: depState(list, d), act: list.filter((a) => ACTIVE.has(a.phase)) }))
     .sort((x, y) => y.st.rank - x.st.rank || y.act.length - x.act.length || y.list.length - x.list.length).slice(0, limit);
   const max = Math.max(1, ...rows.map((r) => r.list.length));
@@ -761,7 +767,8 @@ function centersInShapes(d, geo, codes, put) {
   }
 }
 
-const TOUCH = new Map();
+// Por aviso ya leído a su hora (``prepare``): con su id y su fase, la pestaña abierta conservaba los distritos de ayer.
+const TOUCH = new WeakMap();
 /**
  * Los distritos que toca un aviso, más finos que su departamento: Map(código → cómo). «lugar»: el distrito que nombra;
  * «provincia»: los distritos de una provincia que nombra o que expone un aviso de corto plazo; «quebradas»: los
@@ -771,8 +778,7 @@ const TOUCH = new Map();
  * toca ninguno.
  */
 export function alertDistricts(a, geo, codes) {
-  const key = `${a.id}|${a.phase}`;
-  if (TOUCH.has(key)) return TOUCH.get(key);
+  if (TOUCH.has(a)) return TOUCH.get(a);
   const out = new Map();
   const put = (c, how) => { if (!out.has(c)) out.set(c, how); };
   const prov = (p) => codes.filter((c) => c.startsWith(p)).forEach((c) => put(c, 'provincia'));
@@ -788,7 +794,7 @@ export function alertDistricts(a, geo, codes) {
   for (const p of d.points || []) if (p.district && (p.kind === 'centro-poblado' || p.kind === 'cuerpo-de-agua')) put(p.district, 'punto');
   if (a.zones?.size) for (const c of a.zones.keys()) put(c, 'zonas');
   else if (ACTIVE.has(a.phase)) centersInShapes(d, geo, codes, put);
-  TOUCH.set(key, out);
+  TOUCH.set(a, out);
   return out;
 }
 
@@ -830,9 +836,9 @@ function basinDistricts(basinOf) {
 }
 
 /** Con un filtro de nivel, los avisos de cada lugar que tienen ese nivel allí, y solo los lugares con alguno. */
-function inLevel(map, nivel, unitCode) {
+function inLevel(map, { nivel, fase }, unitCode) {
   if (!nivel) return map;
-  return new Map([...map].map(([c, list]) => [c, list.filter((a) => hasNivel(a, nivel, unitCode(c)))]).filter(([, list]) => list.length));
+  return new Map([...map].map(([c, list]) => [c, list.filter((a) => hasNivel(a, nivel, unitCode(c), fase))]).filter(([, list]) => list.length));
 }
 
 /** El estado de una cuenca en su cuadro: «Nivel rojo hoy: 3 avisos vigentes o próximos, 1 reportes o pasados». */
@@ -856,7 +862,7 @@ export function detailView(kind, geo, vis, f, ctx, sel = '') {
   // Dónde se mira el nivel de un aviso: el distrito, o los distritos de la cuenca (uno rojo en Piura no la pinta de
   // rojo si en ella es amarillo).
   const [unitCode, all] = kind === 'cuencas' ? [basinDistricts(B.districts), U.basin] : [(code) => code, U.dist];
-  const map = inLevel(all, f.nivel, unitCode);
+  const map = inLevel(all, f, unitCode);
   let shapes;
   if (kind === 'cuencas') {
     shapes = Object.entries(B.units).map(([code, u]) => {
@@ -979,7 +985,7 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
     const f = readFilter(getFilter());
     const v = session.variant;
     const vis = model.alerts.filter((a) => matches(a, f, { ignore: ['dep'] }));
-    const by = aggregate(vis, f.nivel);
+    const by = aggregate(vis, f.nivel, f.fase);
     const depSel = f.dep ? (by[f.dep] || []) : null;
     const selZones = selZonesHtml(depSel, f.dep);
     const label = 'Mapa del Perú por departamento con los avisos oficiales';

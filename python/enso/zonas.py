@@ -168,21 +168,34 @@ def grid() -> Grid:
     return Grid(data["districts"], data["scale"])
 
 
-def district_levels(polygons: Iterable[tuple[int, dict]]) -> dict[str, int]:
-    """Distrito → nivel más alto, de los polígonos ``(rango, geometría GeoJSON)`` de un aviso (rango 1 a 3)."""
+def covered(rings: list[Ring]) -> set[int]:
+    """Las celdas de un dibujo cuyos anillos llegan sueltos (``geopoly.cap_rings``), sin decir cuál es hueco de cuál: uno que
+    cae entero dentro de lo ya cubierto es un hueco; los demás se suman. Con la regla par-impar sobre todos juntos, dos
+    zonas del mismo nivel que se pisan se borraban una a otra donde coinciden."""
+    out: set[int] = set()
+    for cells in sorted((raster([r]) for r in rings), key=len, reverse=True):
+        out = out - cells if cells < out else out | cells
+    return out
+
+
+def _geometry_cells(geom: dict) -> set[int]:
+    return raster(geometry_rings(geom))
+
+
+def district_levels(polygons: Iterable[tuple[int, dict]], cover=_geometry_cells) -> dict[str, int]:
+    """Distrito → nivel más alto, de los polígonos ``(rango, geometría GeoJSON)`` de un aviso (rango 1 a 3). ``cover``: las
+    celdas de una geometría (``covered`` si son anillos sueltos)."""
     by_level: dict[int, set[int]] = {}
     for rank, geom in polygons:
         if rank and rank > 0:
-            by_level.setdefault(rank, set()).update(raster(geometry_rings(geom)))
+            by_level.setdefault(rank, set()).update(cover(geom))
     return grid().levels(by_level) if by_level else {}
 
 
-def districts_under(polygons: Iterable[dict], dep: str) -> list[str]:
+def districts_under(shapes: Iterable[list[Ring]], dep: str) -> list[str]:
     """Los distritos de un departamento en que un dibujo cubre al menos una celda, aunque no llegue a ``MIN_SHARE``; si no
     toca ninguna, todos. Para un departamento que el aviso nombra y que con la regla del 5 % quedaría sin color."""
-    cells: set[int] = set()
-    for geom in polygons:
-        cells |= raster(geometry_rings(geom))
+    cells = set().union(*(covered(rings) for rings in shapes))
     mine = {code: own for code, own in grid().cells.items() if code.startswith(dep)}
     return sorted(code for code, own in mine.items() if not cells.isdisjoint(own)) or sorted(mine)
 

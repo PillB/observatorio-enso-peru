@@ -79,8 +79,10 @@ export function segWhen(s, now = null) {
   if (s.rank < 0) return '—';
   if (!s.now && s.since) return `Desde ${when(s.since)}`;
   if (now !== null && segExpired(s, now)) return s.until ? `Venció ${when(s.until)}` : 'Sin dato nuevo de la fuente';
-  return `Ahora${s.until ? `, hasta ${when(s.until)}` : ''}`;
+  return `Ahora${s.until ? `, hasta ${when(s.until)}${thenText(s)}` : ''}`;
 }
+/** «; después, naranja» o «; después, otra vez rojo»: el nivel que queda cuando termina el de hoy. */
+const thenText = (s) => (s.rankThen ? `; después, ${s.rankThen === s.rank ? 'otra vez ' : ''}${s.labelThen.toLowerCase()}` : '');
 
 /** Los avisos del nivel más alto de un departamento ya vencieron a la hora ``now``. */
 export const segExpired = (s, now = Date.now()) => s.rank >= 0 && s.now && Boolean(s.ended || s.until) && Date.parse(s.ended || s.until) < now;
@@ -213,7 +215,7 @@ function segRow(s, events, now) {
     <td data-label="Cuándo">${segWhen(s, now)}</td>
     <td data-label="Fuente">${evs.length ? html`<details class="bol-evs"><summary>${joinEs(inst) || '—'} <span class="muted small">(${evs.length} ${evs.length === 1 ? 'aviso' : 'avisos'})</span></summary>
       <ul>${evs.map((e) => html`<li>${evChip(s, e)} <a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a>
-        <span class="muted small">${e.institution}${e.alsoBy?.length ? ` (también ${e.alsoBy.join(', ')})` : ''} · ${e.phase === 'proxima' && Date.parse(e.from) > now ? `desde ${when(e.from)}` : e.until ? `${Date.parse(e.until) < now ? 'venció' : 'hasta'} ${when(e.until)}` : 'en curso'}${e.approx ? ' · ≈ lugar aproximado' : ''}</span></li>`)}</ul></details>` : '—'}</td>
+        <span class="muted small">${e.institution}${e.alsoBy?.length ? ` (también ${e.alsoBy.join(', ')})` : ''} · ${e.phase === 'proxima' && Date.parse(e.from) > now ? `desde ${when(e.from)}` : e.until ? `${Date.parse(e.until) < now ? 'venció' : 'el aviso termina'} ${when(e.until)}` : 'en curso'}${e.approx ? ' · ≈ lugar aproximado' : ''}</span></li>`)}</ul></details>` : '—'}</td>
     <td data-label="Riesgo CENEPRED" class="small">${sc.districts ? html`<span class="bol-risk" role="img" aria-label="${pct} % de sus distritos en riesgo muy alto"><span style="width:${pct}%"></span></span>${F.fmtNumber(sc.muyAlto)} muy alto · ${F.fmtNumber(sc.alto)} alto <span class="muted">de ${F.fmtNumber(sc.districts)}</span>` : html`<span class="muted">sin escenario</span>`}</td>
     <td data-label="Daños 72 h" class="num">${s.reports}</td></tr>`;
 }
@@ -223,6 +225,11 @@ function visibleRows(doc, st) {
   if (st.level !== null) return doc.segments.filter((s) => s.rank === st.level && !s.ended);
   return st.all ? doc.segments : doc.segments.filter((s) => s.rank >= 0).slice(0, TOP);
 }
+
+/** Sin filas. Con «en rojo» elegido y la pestaña abierta, al terminar el último rojo la tabla decía que ningún
+ * departamento tiene avisos, con otros en naranja o a la espera de la próxima actualización. */
+export const emptyText = (st) => (st.level === null ? 'Ningún departamento tiene avisos oficiales vigentes o próximos relacionados con El Niño.'
+  : 'Ningún departamento tiene ahora el nivel elegido. Toque «Quitar el filtro» para ver los demás.');
 
 function tableHead(doc, st) {
   const rated = doc.segments.filter((s) => s.rank >= 0);
@@ -250,7 +257,7 @@ function table(doc, st, now) {
   const green = doc.segments.filter((s) => s.rank < 0);
   return html`<div class="table-wrap"><table class="data bol-table"><caption class="visually-hidden">${tableHead(doc, st)}. Orden: ${(doc.order || []).join('; ')}</caption>
     <thead><tr><th scope="col">#</th><th scope="col">Departamento</th><th scope="col">Qué podría pasar · dónde</th><th scope="col">Cuándo</th><th scope="col">Fuente oficial</th><th scope="col">Distritos en riesgo (CENEPRED)</th><th scope="col">Daños 72 h</th></tr></thead>
-    <tbody>${rows.length ? rows.map((s) => segRow(s, events, now)) : html`<tr><td colspan="7">Ningún departamento tiene avisos oficiales vigentes o próximos relacionados con El Niño.</td></tr>`}</tbody></table></div>
+    <tbody>${rows.length ? rows.map((s) => segRow(s, events, now)) : html`<tr><td colspan="7">${emptyText(st)}</td></tr>`}</tbody></table></div>
     ${tieNote(doc, st)}
     ${!st.all && st.level === null && green.length ? html`<p class="muted small bol-green">Sin avisos relacionados con El Niño: ${joinEs(green.map((s) => s.name))}.</p>` : ''}`;
 }
@@ -362,7 +369,7 @@ function probStack(doc) {
 function depCards(doc, st, now) {
   const events = Object.fromEntries((doc.events || []).map((e) => [e.key, e]));
   const rows = visibleRows(doc, st);
-  if (!rows.length) return html`<p>Ningún departamento tiene avisos oficiales vigentes o próximos relacionados con El Niño.</p>`;
+  if (!rows.length) return html`<p>${emptyText(st)}</p>`;
   return html`<ol class="fc-cards">${rows.map((s) => {
     const sc = s.scenario;
     const pct = sc.districts ? Math.round((100 * sc.muyAlto) / sc.districts) : 0;
@@ -762,13 +769,12 @@ export const boletinView = {
     // A medianoche cambian los niveles del SENAMHI: con la pestaña abierta, el boletín pasa solo al momento que sigue.
     const alDia = () => {
       if (!root.isConnected) { document.removeEventListener('visibilitychange', alDia); return; }
-      const at = doc.momentAt;
+      const at = doc.momentAt, old = isOld(doc, now);
       now = Date.now();
       doc = alMomento(edition, now);
-      if (doc.momentAt !== at) { draw(); shareLink(doc); }
-      const falta = faltaParaCambio(edition, now);
+      if (doc.momentAt !== at || isOld(doc, now) !== old) { draw(); shareLink(doc); }
       clearTimeout(timer);
-      if (falta !== null) timer = setTimeout(alDia, falta + 1000);
+      timer = setTimeout(alDia, Math.min(faltaParaCambio(edition, now) ?? 36e5, 36e5) + 1000);
     };
     let timer = 0;
     alDia();

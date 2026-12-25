@@ -84,11 +84,17 @@ function ultimosDhn(alerts, now) {
 }
 
 /** Las zonas rojas del aviso en un departamento. */
-const zonasRojas = (a, d) => a.detail.zones.filter((z) => (z.levels?.[ROJO] || []).some((c) => c.startsWith(d)));
-/** Hasta cuándo está en rojo un departamento con este aviso: el fin de su última zona roja allí o, si el aviso no trae
+const zonasRojas = (a, d) => a.detail.zones.filter((z) => (z?.levels?.[ROJO] || []).some((c) => c.startsWith(d)));
+/** El fin de una racha de días: el del primero que aún no termina, seguido por los que empiezan en la hora siguiente. Rojo el
+ * jueves, naranja el viernes y rojo el sábado no es «hasta el sábado». */
+function finDeRacha(dias, now) {
+  const [hoy, ...resto] = dias.filter((z) => !(Date.parse(z.until) < now)).sort((x, y) => Date.parse(x.from) - Date.parse(y.from));
+  return resto.reduce((fin, z) => (Date.parse(z.from) <= Date.parse(fin) + H && z.until > fin ? z.until : fin), hoy?.until || '');
+}
+/** Hasta cuándo está en rojo un departamento con este aviso: el fin de su racha de días rojos allí o, si el aviso no trae
  * zonas, el del aviso ('' si no lo dice). No es el fin del aviso: el N° 533 vence el sábado 26 y deja el rojo de
  * Cajamarca el jueves 24. */
-const finDelRojo = (a, d) => (a.zones.size ? zonasRojas(a, d).map((z) => z.until || '').sort().at(-1) : a.valid?.until) || '';
+const finDelRojo = (a, d, now) => (a.zones.size ? finDeRacha(zonasRojas(a, d), now) : a.valid?.until) || '';
 /** Desde cuándo lo estará: el inicio de su primera zona roja que aún no empieza, o el del aviso. */
 const inicioDelRojo = (a, d, now) => (a.zones.size ? zonasRojas(a, d).map((z) => z.from || '').filter((x) => Date.parse(x) > now).sort()[0] : a.valid?.from) || '';
 
@@ -121,7 +127,7 @@ const masTarde = (a, b) => b.plazo && (!a.plazo || a.plazo > b.plazo);
  * el mismo peligro que sigue: se anota en su fila (``sigue``). «Hasta el jueves 24, 12:00» se lee como «después ya
  * pasó», y el SENAMHI ya había dado otro para Piura hasta el sábado. */
 function yaDicho(filas, a, d, now) {
-  const fin = finDelRojo(a, d), desde = Date.parse(inicioDelRojo(a, d, now));
+  const fin = finDelRojo(a, d, now), desde = Date.parse(inicioDelRojo(a, d, now));
   const aqui = filas.filter((f) => f.d === d);
   if (fin && aqui.some((f) => (f.sigue || f.plazo) >= fin)) return true;
   const antes = aqui.find((f) => f.inst === a.inst && desde <= Date.parse(f.sigue || f.plazo) + H);
@@ -134,7 +140,7 @@ function yaDicho(filas, a, d, now) {
 function suma(out, d, list, now) {
   const st = depState(list, d);
   if (d && !st.soon && st.rank > 0) out[st.rank].push(d);
-  apunta(out.motivos, d, list.filter((a) => AHORA.has(a.phase) && rankNow(a, d) === ROJO), (a) => finDelRojo(a, d), masTarde);
+  apunta(out.motivos, d, list.filter((a) => AHORA.has(a.phase) && rankNow(a, d) === ROJO), (a) => finDelRojo(a, d, now), masTarde);
   const inicio = (a) => inicioDelRojo(a, d, now);
   const vienen = list.filter((a) => rankLater(a, d) === ROJO).sort((a, b) => (inicio(a) < inicio(b) ? -1 : 1));
   apunta(out.viene, d, vienen.filter((a) => !yaDicho(out.motivos.get(motivoDe(a))?.filas || [], a, d, now)), inicio);
@@ -286,7 +292,7 @@ function sinRojo(n, now, abierta) {
 function conRojo(n, now, abierta) {
   const v = aPrimeraVista(n), no = dudas(n, now);
   return caja('notice-alert', ICON.octagon,
-    html`${alertaDhn(n, now)}<strong>Avisos oficiales en rojo ahora${n[3].length ? ', en zonas de' : ''}:</strong>${v.ahora}${v.viene}${no.length ? html` <strong>Puede haber más:</strong> ${joinEs(no)}.${deLaDhn(n) ? html` Vea el boletín en la ${dhn('DHN')}.` : ''}` : ''}`,
+    html`${alertaDhn(n, now)}<strong>Avisos oficiales en rojo ahora${n[3].length ? ', en zonas de' : ''}:</strong>${v.ahora}${v.viene}${no.length ? html` <strong>Puede haber más${n.fuentes.ok ? '' : ' y esto puede haber cambiado, porque no se pudieron leer los avisos oficiales'}:</strong> ${joinEs(no)}.${deLaDhn(n) ? html` Vea el boletín en la ${dhn('DHN')}.` : ''}` : ''}`,
     [titulo(v, 'hasta cuándo'), html`<ul>${largas(n.motivos, hasta)}</ul>${loQueViene(n)}${deTsunami(n)}<p>${telefonos}</p>${leido(n, now)}`], abierta);
 }
 
@@ -294,6 +300,7 @@ function conRojo(n, now, abierta) {
 export function franjaHoy(feed, now = Date.now(), abierta = false) {
   if (feed === undefined) return caja('notice-info hoy-lee', ICON.info, html`<span class="muted">Leyendo los avisos oficiales de hoy…</span>`);
   const n = feed ? nivelesHoy(feed, now) : null;
-  if (!n || !n.fuentes.ok) return caja('notice-warn', ICON.triangle, html`No se pudieron leer los avisos oficiales: esta página no sabe si su zona tiene uno. Véalos en ${fuentes}. ${telefonos}`);
+  // Sin ninguna fuente, lo rojo que ya se sabía se dice igual, con la duda al lado: el mapa lo sigue mostrando.
+  if (!n || !(n.fuentes.ok || n.motivos.size || n.viene.size)) return caja('notice-warn', ICON.triangle, html`No se pudieron leer los avisos oficiales: esta página no sabe si su zona tiene uno. Véalos en ${fuentes}. ${telefonos}`);
   return (n.motivos.size ? conRojo : sinRojo)(n, now, abierta);
 }

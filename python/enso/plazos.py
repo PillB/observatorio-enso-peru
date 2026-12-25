@@ -28,12 +28,13 @@ WINDOWS = [("ahora", "Ahora", None, None), ("24h", "Próximas 24 h", 0, 24), ("7
 
 
 def moment(v: Any) -> Optional[datetime]:
-    """Una fecha ISO con su zona (UTC si no la trae), o None si falta o no se entiende."""
+    """Una fecha ISO con su zona (UTC si no la trae), o None si falta, no se entiende o es un «sin fecha» escrito como
+    fecha (9999-12-31): sumarle una hora detenía el boletín entero."""
     try:
         d = datetime.fromisoformat(str(v or "").replace("Z", "+00:00"))
     except ValueError:
         return None
-    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+    return None if not 1900 < d.year < 9000 else d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
 def zone_days(item: dict, now: datetime) -> list[dict]:
@@ -57,7 +58,7 @@ def days_over(item: dict, now: datetime) -> bool:
     otro lugar, y no se le da a ninguno (``sinMapaHoy`` en zones.js). No es verde: ese nivel no se sabe."""
     days = [z for z in _days(item) if any(zone_ranks(z.get("levels") or {}))]
     until = moment((item.get("valid") or {}).get("until"))
-    return bool(days) and until is not None and until >= now and not zone_days(item, now)
+    return bool(days) and (until is None or until >= now) and not zone_days(item, now)
 
 
 def spans(ev: dict, dep: str) -> list[Span]:
@@ -67,6 +68,10 @@ def spans(ev: dict, dep: str) -> list[Span]:
     if not days:
         return [(moment(ev.get("from")), moment(ev.get("until")), ev["rank"])]
     rows = [(moment(d["from"]), moment(d["until"]), d["deps"][dep]) for d in days if dep in d["deps"]]
+    return _by_start(rows)
+
+
+def _by_start(rows: list[Span]) -> list[Span]:
     return sorted(rows, key=lambda s: (s[0] is not None, s[0] or 0))
 
 
@@ -80,10 +85,14 @@ def level_until(ev: dict, dep: str, rank: int, now: datetime) -> tuple[bool, Opt
     si aún no empieza, el primero que viene—, seguido por los días contiguos con el mismo nivel. «Rojo hasta» es el
     fin del rojo allí, no el del aviso. ``(False, None)``: el aviso no dice cuándo termina."""
     mine = [s for s in spans(ev, dep) if s[2] == rank]
+    end = _end_of(mine, now)
+    return end is not None, end
+
+
+def _end_of(mine: list[Span], now: datetime) -> Optional[datetime]:
+    """El fin de la racha que corre (o de la primera que viene); None si alguno de sus tramos no dice cuándo termina."""
     ends = [stop for _, stop, _ in _current(mine, now)]
-    if not ends or None in ends:
-        return False, None
-    return True, _run_on(mine, max(ends))
+    return _run_on(mine, max(ends)) if ends and None not in ends else None
 
 
 def level_span(ev: dict, dep: str, rank: int, now: datetime) -> tuple[Optional[datetime], Optional[datetime]]:
@@ -105,6 +114,27 @@ def _run_on(mine: list[Span], end: datetime) -> datetime:
         if start and stop and start <= end + JOIN:
             end = max(end, stop)
     return end
+
+
+def level_run(evs: Iterable[dict], dep: str, rank: int, now: datetime) -> tuple[bool, Optional[datetime], int]:
+    """(se sabe, fin, después) del nivel ``rank`` de un departamento con todos sus avisos: hasta cuándo sigue, también si
+    otro aviso lo continúa, y el nivel más alto que le queda después de ese fin (0 si ninguno). «Rojo hasta el jueves»
+    a secas se lee como que ahí termina, y el viernes seguía en naranja."""
+    every = [s for e in evs for s in spans(e, dep)]
+    same = _by_start([s for s in every if s[2] == rank])
+    end = _end_of(same, now)
+    if end is None or any(_open_by(s, end) for s in same):
+        return False, None, 0
+    return True, end, _top_after(every, end)
+
+
+def _top_after(every: list[Span], end: datetime) -> int:
+    return max((s[2] for s in every if s[1] is None or s[1] > end), default=0)
+
+
+def _open_by(span: Span, end: datetime) -> bool:
+    """Un tramo sin fecha de término que ya empezó, o que empieza sin un hueco después de ``end``."""
+    return span[1] is None and (span[0] is None or span[0] <= end + JOIN)
 
 
 def _overlaps(span: Span, a: datetime, b: Optional[datetime]) -> bool:

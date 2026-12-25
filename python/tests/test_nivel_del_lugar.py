@@ -390,8 +390,8 @@ def test_the_counts_say_which_ones_have_not_started_and_the_text_says_what_is_co
     que Lima llega a rojo, también."""
     day = lambda d, levels: {"from": f"2026-12-{d}T05:00:00Z", "until": f"2026-12-{d + 1}T04:59:59Z", "levels": levels}  # noqa: E731
     doc = B.build(_feed([_made(901, "15", 3, 40, [day(24, {"1": ["150101"]}), day(25, {"3": ["150101", "230101"]})])]), None, None, CORTE)
-    assert "Departamentos: 1 en rojo, 0 en naranja, 1 en amarillo (en 1 de ellos todavía no empieza)." in doc["whatsapp"]
-    assert "Llega a rojo en los próximos días: Lima." in doc["whatsapp"] and "(en 1 de ellos todavía no empieza)." in doc["summary"]
+    assert "Departamentos: 1 en rojo, 0 en naranja, 1 en amarillo (1 todavía no empieza)." in doc["whatsapp"]
+    assert "Llega a rojo en los próximos días: Lima." in doc["whatsapp"] and "(1 todavía no empieza)." in doc["summary"]
     after = doc["moments"][0]
     assert "2 en rojo, 0 en naranja, 0 en amarillo." in after["whatsapp"] and "todavía" not in after["summary"] + after["whatsapp"]
 
@@ -434,3 +434,127 @@ def test_site_and_map_agree_with_the_bulletin_at_every_moment(tmp_path, doc):
         # «Rojo» en el filtro: los departamentos, los círculos y las cuencas en rojo, y ninguno más.
         filtered = (row["filtroRojo"], row["circulosRojo"], row["cuencasRojo"])
         assert filtered == (_red(want), _zoned_red(t), _red(row["cuencas"])), t
+
+
+def _day(d: int, levels: dict, **more) -> dict:
+    return {"from": f"2026-12-{d}T05:00:00Z", "until": f"2026-12-{d + 1}T04:59:59Z", "levels": levels, **more}
+
+
+def test_what_follows_the_level_of_today_is_said():
+    """Sintético: rojo hoy y naranja mañana se leía «hasta jue 24 dic, 23:59», como si ahí terminara; y un rojo que vuelve
+    dentro de dos días, igual. Si otro aviso continúa el mismo nivel, la fecha es la del último."""
+    red, orange = {"3": ["200101"]}, {"2": ["200101"]}
+    row = lambda *days: _by_code(B.build(_feed([_made(901 + i, "20", 3, 90, d) for i, d in enumerate(days)]), None, None, CORTE))["20"]  # noqa: E731
+    said = lambda *days: B._when_seg(row(*days))  # noqa: E731
+    assert said([_day(24, red), _day(25, orange)]) == "Ahora, hasta jue 24 dic, 23:59; después, naranja"
+    assert said([_day(24, red), _day(25, orange), _day(26, red)]) == "Ahora, hasta jue 24 dic, 23:59; después, otra vez rojo"
+    assert said([_day(24, red)], [_day(25, red)]) == "Ahora, hasta vie 25 dic, 23:59"
+    # Si lo que viene es más alto, ya lo dicen las rayas y «llega a rojo»: no va dos veces.
+    up = row([_day(24, orange), _day(25, red)])
+    assert (up["rankLater"], up["rankThen"], up["labelThen"]) == (3, 0, None)
+    # Un aviso sin fecha de término: no se da una.
+    open_end = {**_made(905, "20", 3, 90), "valid": {"from": "2026-12-24T05:00:00Z"}, "kind": "en-curso", "currentHours": 48, "date": CORTE.isoformat()}
+    assert plazos.level_run([{"from": None, "until": None, "rank": 3, "phase": "vigente"}], "20", 3, CORTE) == (False, None, 0)
+    assert "después" not in B._when_seg(_by_code(B.build(_feed([open_end]), None, None, CORTE))["20"])
+
+
+def test_a_red_that_is_coming_is_never_told_as_going_down_or_as_calm():
+    """Sintético: el rojo de Lima, anunciado para el 25 y el 26, tiene hoy amarillo. Decía «baja de rojo a amarillo» la
+    víspera y el asunto del correo, «sin avisos rojos ni naranjas»."""
+    red, yellow = {"3": ["150101"]}, {"1": ["150101"]}
+    before = B.build(_feed([_made(901, "15", 3, 90, [_day(25, red)])]), None, None, CORTE - timedelta(hours=12))
+    doc = B.build(_feed([_made(901, "15", 3, 90, [_day(24, yellow), _day(25, red)])]), None, None, CORTE, before)
+    texts = " ".join(c["text"] for c in doc["changes"])
+    assert "Lima: amarillo hoy y rojo en los próximos días." in texts and "baja" not in texts
+    assert "1 llega a rojo en los próximos días" in B.subject(doc) and "sin avisos" not in B.subject(doc)
+    assert "Llega a rojo en los próximos días: Lima." in doc["summary"]
+
+
+def test_a_calm_day_and_a_real_drop_are_still_told():
+    calm = B.build(_feed([_made(901, "15", 1, 30)]), None, None, CORTE)
+    assert "sin avisos rojos ni naranjas" in B.subject(calm) and "Llega" not in calm["summary"]
+    # Si de verdad baja, lo dice.
+    red_now = B.build(_feed([_made(901, "15", 3, 30)]), None, None, CORTE - timedelta(hours=2))
+    down = B.build(_feed([_made(901, "15", 1, 30)]), None, None, CORTE, red_now)
+    assert any("Lima baja de rojo a amarillo." in c["text"] for c in down["changes"])
+
+
+def test_warnings_without_a_level_today_are_not_told_as_no_warnings():
+    """«0 en rojo, 0 en naranja, 0 en amarillo» a secas se lee como que no hay avisos."""
+    doc = B.build(_feed([_made(901, "15", 0, 30)]), None, None, CORTE)
+    assert doc["counts"]["sinNivel"] == 1
+    assert "0 en amarillo, 1 con avisos sin nivel." in doc["whatsapp"]
+    assert "En 1 departamento hay avisos oficiales sin nivel para hoy." in doc["summary"]
+
+
+def test_a_copy_without_maps_does_not_bring_yesterdays_red_back():
+    """El N° 533 y la copia que difundió el INDECI, sin sus zonas: a las 00:00 del 25 el rojo de la copia, que es el del
+    24, ponía de nuevo el nivel 4 en el aviso. Manda el que dice dónde y qué día, en cualquier orden."""
+    copy_ = {**AVISOS[1], "detail": {}}
+    saturday = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
+    zones = [_day(24, {"3": ["200101"]}), _day(27, {"1": ["200101"]})]
+    mine = {**AVISOS[0], "detail": {"zones": zones}, "valid": {**AVISOS[0]["valid"], "until": "2026-12-28T04:59:59Z"}}
+    copy_ = {**copy_, "valid": mine["valid"], "geo": mine["geo"]}
+    for items in ([mine, copy_], [copy_, mine]):
+        evs = B.events(_feed(items), saturday)[0]
+        assert [e["rank"] for e in evs] == [1], [e["key"] for e in evs]
+
+
+def test_a_warning_whose_level_is_only_in_its_maps_goes_by_its_maps():
+    """Un boletín del COEN con «Varios niveles» no trae uno propio: con zonas en rojo iba detrás de un amarillo, y su
+    llegada se avisaba en el resumen del día siguiente."""
+    varios = _made(901, "20", 0, 30, [{"levels": {"3": ["200101"]}}])
+    doc = B.build(_feed([_made(902, "15", 1, 30), varios]), None, None, CORTE, B.build(_feed([]), None, None, CORTE - timedelta(hours=12)))
+    assert "2026-901" in doc["events"][0]["key"]
+    new = next(c for c in doc["changes"] if c["rule"] == "aviso-nuevo" and "2026-901" in c["key"])
+    assert (new["tier"], new["rank"]) == ("inmediata", 3) and "(en sus mapas, rojo)" in new["text"]
+    # También si el departamento ya estaba en rojo por otro aviso y no hay ningún «sube» que lo adelante.
+    red = _made(903, "20", 3, 30)
+    again = B.build(_feed([red, varios]), None, None, CORTE, B.build(_feed([red]), None, None, CORTE - timedelta(hours=2)))
+    assert [c["tier"] for c in again["changes"] if c["rule"] == "aviso-nuevo"] == ["inmediata"]
+
+
+def test_a_date_that_means_no_date_does_not_stop_the_bulletin():
+    assert [plazos.moment(v) for v in ("9999-12-31T23:59:59Z", "0001-01-01T00:00:00Z", "x", None)] == [None] * 4
+    odd = _made(901, "20", 3, 30, [{"levels": {"3": ["200101"]}, "until": "9999-12-31T23:59:59Z"}])
+    odd["valid"] = {**odd["valid"], "until": "9999-12-31T23:59:59Z"}
+    doc = B.build(_feed([odd, *AVISOS[:1]]), None, None, CORTE)
+    assert _rated(doc["segments"])["24"] == 3
+
+
+def test_a_warning_with_no_end_date_is_never_given_one():
+    """Un aviso «en curso» sin fin junto a otro que sí lo dice: el nivel sigue hasta que alguien lo termine. Y uno sin fin
+    cuyos días de mapa ya pasaron no da su nivel a ningún lugar."""
+    t = lambda h: (CORTE + timedelta(hours=h)).isoformat()  # noqa: E731
+    ends, open_ = {"from": t(-5), "until": t(5), "rank": 3}, {"from": t(5), "until": None, "rank": 3}
+    assert plazos.level_run([ends, open_], "20", 3, CORTE) == (False, None, 0)
+    # El que empieza después de un hueco no alarga el de hoy: es lo que viene después.
+    assert plazos.level_run([ends, {**open_, "from": t(9)}], "20", 3, CORTE) == (True, CORTE + timedelta(hours=5), 3)
+    past = {"kind": "en-curso", "valid": {"from": t(-40)}, "detail": {"zones": [{"from": t(-40), "until": t(-20), "levels": {"3": ["200101"]}}]}}
+    no_end = {"detail": {"zones": [{"from": t(-40), "levels": {"3": ["200101"]}}]}}
+    assert [d["deps"] for d in plazos.zone_days(no_end, CORTE)] == [{"20": 3}] and not plazos.days_over(no_end, CORTE)
+    assert plazos.days_over(past, CORTE) and not plazos.days_over(past, CORTE - timedelta(hours=30))
+
+
+def _box(x: float, y: float, w: float) -> list[list[float]]:
+    return [[x, y], [x + w, y], [x + w, y + w], [x, y + w], [x, y]]
+
+
+def test_two_zones_that_overlap_do_not_erase_each_other_and_a_hole_stays_a_hole():
+    from enso import zonas
+    a, b, hole = _box(-78, -8, 2), _box(-77, -7.5, 2), _box(-77.5, -7.5, 0.5)
+    assert zonas.covered([a, b]) == zonas.raster([a]) | zonas.raster([b])
+    assert zonas.covered([hole, a]) == zonas.raster([a]) - zonas.raster([hole])
+    assert zonas.covered([]) == set()
+
+
+def test_a_broken_drawing_leaves_the_other_warnings_with_theirs():
+    from enso.observatory import EventLog, zone_levels
+    good = {**AVISOS[0], "id": "bien", "phaseAtPublication": "vigente", "geo": {"places": [{"code": "10"}]},
+            "detail": {"shapes": [{"rings": [_box(-77, -10, 1.5)]}]}}
+    bad = {**good, "id": "roto", "detail": {"shapes": [{"rings": [[["x"], ["y"], ["z"]]]}]}}
+    feed, log = _feed([bad, good]), EventLog()
+    zone_levels(feed, None, log)
+    items = feed["groups"][0]["items"]
+    assert [bool(i["detail"].get("zones")) for i in items] == [False, True]
+    assert [e.code for e in log.events] == ["drawn-zones"]

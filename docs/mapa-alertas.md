@@ -126,6 +126,11 @@ incertidumbre. En la lista de alertas, cada aviso con un centro poblado, un río
   departamento nombrado se queda sin aviso.
 - «Verde» en el filtro es lo que la fuente declara sin peligro. Un aviso por zonas nunca es «Verde», tampoco donde su nivel
   aún no empieza.
+- Con un nivel y un momento elegidos, «Vigentes ahora» mira el nivel de hoy y «Próximas», el que viene: un aviso amarillo hoy
+  y rojo mañana sale en «Rojo · Próximas» y no en «Rojo · Vigentes ahora». Un departamento que no cumple el filtro se anuncia
+  «sin avisos con este filtro», no «sin avisos».
+- Pasado el día en que sus mapas lo tenían más alto, un aviso lleva el nivel más alto de los días que le quedan
+  (`sinMapaHoy`, la misma regla que `boletin._top_rank`).
 - El resumen de arriba dice el nivel más alto **de hoy** y dónde, y aparte el que viene si es mayor. En la versión D, una
   barra nombra primero los departamentos donde el aviso tiene el nivel de la barra.
 - Un aviso en unos distritos colorea todo el departamento en las versiones A, C y D (el color dice «en

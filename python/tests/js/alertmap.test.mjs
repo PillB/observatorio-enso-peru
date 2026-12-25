@@ -431,7 +431,8 @@ it('un aviso sin nivel vigente hoy con uno rojo próximo: gris con rayas rojas; 
 // El aviso N° 522-2026 del SENAMHI tal como lo publicó el sitio el 20 de diciembre de 2026 (data/feed.json): un aviso
 // por zonas, rojo (nivel 4) solo en parte del norte y amarillo u naranja en otros 11 departamentos. Las zonas rojas del
 // 20 de diciembre (hora de Lima), leídas a mano en el archivo: 06 Cajamarca, 14 Lambayeque, 20 Piura, 24 Tumbes.
-const { peakDeps, highestText, scopeNote, tipHtml, timeline, filterItems } = await import('../../../public/assets/js/alertmap.js');
+const { sinMapaHoy } = await import('../../../public/assets/js/lib/zones.js');
+const { depShapes, peakDeps, highestText, scopeNote, tipHtml, timeline, filterItems } = await import('../../../public/assets/js/alertmap.js');
 const fs = await import('node:fs');
 const A522 = JSON.parse(fs.readFileSync(new URL('../fixtures/alertas-mapa/aviso-senamhi-522-2026-zonas.json', import.meta.url)));
 
@@ -485,6 +486,50 @@ it('en la línea de tiempo una barra roja nombra primero donde el aviso es rojo,
   const row = (dep) => { const h = String(timeline(alerts, { dep, fase: '', nivel: '', edad: '' }, NOW)); return [/tl-lbl">([^<]+)/.exec(h)[1].trim(), /tl-bar b-(\w+)/.exec(h)[1], /data-dep="(\d+)"/.exec(h)[1]]; };
   assert.deepEqual(row(''), ['Tumbes, Piura +1', 'r3', '24']);
   assert.deepEqual(row('01'), ['Amazonas, Tumbes +1', 'r1', '01']);
+});
+
+// Sintético: amarillo hoy en Lima (15) y rojo mañana; naranja los dos días en Piura (20).
+const LIMA_SUBE = { ...RISING, id: 'lima', geo: { places: ['15', '20'].map((code) => ({ code, level: 'departamento', name: code })) }, detail: { zones: [
+  { from: '2026-10-21T05:00:00Z', until: '2026-10-22T04:59:59Z', levels: { 1: ['150101'], 2: ['200101'] } },
+  { from: '2026-10-22T05:00:00Z', until: '2026-10-23T04:59:59Z', levels: { 3: ['150101'], 2: ['200101'] } }] } };
+
+it('«Rojo» con «Vigentes ahora» mira el nivel de hoy, y con «Próximas», el que viene', () => {
+  const { alerts } = prepare({ groups: [{ id: 'alertas', items: [LIMA_SUBE] }] }, NOW), [a] = alerts;
+  const f = (nivel, fase, dep = '') => ({ dep, fase, nivel, edad: '' });
+  const deps = (nivel, fase) => Object.keys(aggregate(alerts, nivel, fase)).sort();
+  assert.equal(a.phase, 'vigente');
+  assert.deepEqual([matches(a, f('3', 'ahora')), matches(a, f('3', 'proxima')), matches(a, f('3', ''))], [false, true, true]);
+  assert.deepEqual([matches(a, f('2', 'ahora')), matches(a, f('2', 'proxima')), matches(a, f('', 'proxima'))], [true, false, false]);
+  assert.deepEqual([matches(a, f('3', 'proxima', '15')), matches(a, f('3', 'proxima', '20'))], [true, false]);
+  assert.deepEqual([deps('3', 'ahora'), deps('3', 'proxima'), deps('1', 'ahora')], [[], ['15'], ['15']]);
+  // Al contar los botones de «Cuándo» sin mirar el elegido, y los de nivel sin mirar el suyo.
+  assert.equal(matches(a, f('3', 'ahora'), { ignore: ['fase'] }), true);
+  assert.equal(matches(a, f('3', 'proxima'), { ignore: ['nivel'] }), false);
+});
+
+it('con un filtro, un departamento que no lo cumple no se anuncia «sin avisos»', () => {
+  const { alerts } = prepare({ groups: [{ id: 'alertas', items: [LIMA_SUBE] }] }, NOW);
+  const geo = { ...GEO, departments: [{ code: '15', d: 'M0 0', cx: 0, cy: 0 }, { code: '20', d: 'M1 1', cx: 1, cy: 1 }] };
+  const says = (f, dep) => new RegExp(`data-dep="${dep}"[^>]*aria-label="([^"]+)"`).exec(String(depShapes(geo, aggregate(alerts, f.nivel, f.fase), f)))[1];
+  assert.equal(says({ dep: '', fase: '', nivel: '3', edad: '' }, '20'), 'Piura: sin avisos con este filtro');
+  assert.match(says({ dep: '', fase: '', nivel: '', edad: '' }, '20'), /Nivel naranja hoy/i);
+});
+
+it('al pasar la medianoche el mapa por distritos no conserva los de ayer', () => {
+  const item = { ...RISING, id: 'medianoche' };
+  const at = (iso) => [...alertDistricts(prepare({ groups: [{ id: 'alertas', items: [item] }] }, Date.parse(iso)).alerts[0], GEO2, CODES).keys()].sort();
+  assert.deepEqual([at('2026-10-21T20:40:00Z'), at('2026-10-22T05:00:30Z')], [['010101', '200101', '240101'], ['010101', '240101']]);
+});
+
+it('un aviso rojo solo ayer lleva hoy el nivel que le queda, y no «Rojo · Vigente»', () => {
+  const dia = (d, levels) => ({ from: `2026-10-${d}T05:00:00Z`, until: `2026-10-${d + 1}T04:59:59Z`, levels });
+  const it_ = { ...RISING, severity: { ...RATED.severity, rank: 3, label: 'Nivel 4' }, detail: { zones: [dia(20, { 3: ['240101'] }), dia(21, { 1: ['010101'] }), dia(22, { 2: ['200101'] })] } };
+  assert.deepEqual([sinMapaHoy(it_, NOW).severity.rank, sinMapaHoy(it_, NOW).severity.label], [2, 'Naranja']);
+  assert.equal(sinMapaHoy(it_, NOW - 864e5), it_); // el 20 sigue en rojo
+  // Si la institución da un nivel que sus mapas nunca dieron, ese queda: no era el de un día que pasó.
+  const more = { ...it_, detail: { zones: [dia(20, { 2: ['240101'] }), dia(21, { 1: ['010101'] })] } };
+  assert.equal(sinMapaHoy(more, NOW), more);
+  assert.doesNotMatch(String(itemBadges(it_, NOW)), /Nivel 4|Rojo/);
 });
 
 it('el cuadro de un departamento muestra primero el aviso que le da el color', () => {
