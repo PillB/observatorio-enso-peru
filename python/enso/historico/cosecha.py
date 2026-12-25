@@ -258,6 +258,11 @@ def _located(pdf: dict, territory) -> list[str]:
     return [code for code in (territory.resolve(*place) for place in pdf.get("ubicacion", [])) if code]
 
 
+def _unknown_district(level: str, code: str) -> bool:
+    """Si el título nombra un distrito que el nomenclátor no tiene: el lugar queda en su provincia o su departamento."""
+    return level == "distrito" and len(code) < 6
+
+
 def _from_report(rec: dict, pdf: dict) -> dict:
     """Un registro del COEN con lo que solo dice el texto del reporte: lo que hace falta para unirlo a su emergencia, y si su
     cuadro de daños no se entendió."""
@@ -331,6 +336,7 @@ def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Opt
             rec["FechaTipo"] = fecha_tipo
             rec["_pdf"] = e.get("pdf") or ""
             rec["_lugares"] = [code, *_located(pdf, territory)]
+            rec["_sin_distrito"] = _unknown_district(t["nivel"], code)
             yield _from_report(rec, pdf)
 
 

@@ -2303,7 +2303,7 @@ def main(argv=None) -> int:
     enlace.settle_unread(records)
     # Después de unir las filas del IDMC (sus personas desplazadas pasan a la ficha del SINPAD).
     concil["duplicado (automática)"] = CO.duplicates(records)
-    concil["cifra-de-area (automática)"] = CO.surfaces(records, territory)
+    concil["cifra-de-area (automática)"] = CO.provinces(records, territory) + CO.surfaces(records, territory)
     concil["tope-poblacion"] = CO.cap(records, territory, auto=False)
     concil["tope-poblacion (automática)"] = CO.cap(records, territory)
     concil["duplicado (automática)"] += CO.overlaps(records, territory)

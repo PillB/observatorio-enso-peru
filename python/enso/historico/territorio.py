@@ -45,7 +45,11 @@ NAME_ALIASES = {"nasca": "nazca", "kimbiri": "quimbiri", "daniel alomia robles":
                 "san francisco de asis yarusyacan": "san francisco de asis de yarusyacan", "zana": "sana",
                 "el arenal": "arenal", "raimondi": "raymondi", "antonio raimondi": "antonio raymondi",
                 "san miguel del faique": "san miguel de el faique", "ccapacmarca": "capacmarca",
-                "san pedro de laraos": "laraos"}
+                "san pedro de laraos": "laraos", "san francisco de mosca": "san francisco", "yauri": "espinar",
+                "nahuinpuquio": "nahuimpuquio", "nahuipuquio": "nahuimpuquio", "chalhuahuacho": "challhuahuacho",
+                "seclla": "secclla", "gollarisquizga": "goyllarisquizga", "huanuquite": "huanoquite",
+                "codo de pozuzo": "codo del pozuzo", "santa maria de nieva": "nieva", "villa de arma": "arma",
+                "san cristobal calacoa": "san cristobal", "san cristobal de calacoa": "san cristobal"}
 
 
 def _name(s: str) -> str:

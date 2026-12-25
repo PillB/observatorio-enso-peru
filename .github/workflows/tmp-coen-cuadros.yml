@@ -30,7 +30,29 @@ jobs:
           sha256sum "$RUNNER_TEMP"/ind/*
       - name: Construir con el lector nuevo
         working-directory: python
-        run: time python -m tools.build_historico --sin-red --parcial --aceptar-cambios --icen "$RUNNER_TEMP/ind/icen.txt" --oni "$RUNNER_TEMP/ind/oni.txt"
+        run: |
+          cat > "$RUNNER_TEMP/construir.py" <<'PY'
+          # Construye el catálogo y anota a qué fila se unió cada reporte del COEN (sin texto del reporte).
+          import json, os, sys
+          sys.path.insert(0, os.getcwd())
+          from enso.historico import enlace, esquema as E
+          from tools import build_historico as B
+          log, real = [], enlace._coen_row
+          def noted(idx, c, d):
+              hit, how = real(idx, c, d)
+              coded = idx.sinpad.get(str(c.get("_sinpad") or ""))
+              log.append({**{k: c.get(k) for k in ("Id", "Fuente", "Date", "DangerType", "Ubigeo", "_sinpad", "_lugares", "_sin_distrito",
+                                                   "ImpactoReportado", "FechaTipo")},
+                          "cifras": {k: c[k] for k in E.IMPACT_COLUMNS if c.get(k)},
+                          "fila": None if hit is None else idx.rows[hit]["Id"], "como": how,
+                          "delCodigo": None if coded is None else {k: idx.rows[coded][k] for k in ("Id", "Ubigeo", "Date", "DangerType")}})
+              return hit, how
+          enlace._coen_row = noted
+          status = B.main(sys.argv[1:])
+          json.dump(log, open(os.environ["RUNNER_TEMP"] + "/enlaces.json", "w"), ensure_ascii=False)
+          sys.exit(status)
+          PY
+          time python "$RUNNER_TEMP/construir.py" --sin-red --parcial --aceptar-cambios --icen "$RUNNER_TEMP/ind/icen.txt" --oni "$RUNNER_TEMP/ind/oni.txt"
       - run: git status --short; git diff --stat
       - name: El detalle por persona, cuántos reportes lo tienen y si hay un cuadro después (solo direcciones y cuentas)
         working-directory: python
@@ -76,6 +98,6 @@ jobs:
                   print(v, k)
           PY
       - run: |
-          mkdir -p sal/data sal/public && cp -r data/historico sal/data/ && cp -r public/assets/historico sal/public/
+          mkdir -p sal/data sal/public && cp "$RUNNER_TEMP/enlaces.json" sal/ && cp -r data/historico sal/data/ && cp -r public/assets/historico sal/public/
       - uses: actions/upload-artifact@v5
         with: { name: catalogo-nuevo, path: sal, retention-days: 2 }

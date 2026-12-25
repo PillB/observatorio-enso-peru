@@ -466,9 +466,11 @@ def test_a_report_with_the_code_of_another_emergency_does_not_give_it_its_damage
                     ViviendasAfectadas=2, ImpactoReportado="si"),
                _row(T, cal, "coen", "c11082-2025", "2025-10-17", "Vientos fuertes", "210706", _sinpad="244373", Afectados=4,
                     ViviendasAfectadas=2, ImpactoReportado="si")]
+    # Sin un código que valga, un incendio de tres semanas antes en Azángaro no es el del reporte.
+    before = _row(T, cal, "sinpad", "269000", "2026-08-09", "Incendio forestal", "210201")
     stats = Counter()
-    assert enlace.link([drought, fire, wind], reports, stats) == [reports[0]]  # sin fila suya, queda como propia
-    for r in (drought, fire):
+    assert enlace.link([drought, fire, wind, before], reports, stats) == [reports[0]]  # sin fila suya, queda como propia
+    for r in (drought, fire, before):
         assert (r["ImpactoReportado"], r["Corroboracion"], r["Descripción"]) == ("no", 0, "")
     assert (wind["Afectados"], wind["ViviendasAfectadas"], wind["Corroboracion"]) == (4, 2, 1)
     assert stats == {"coen: fila propia": 1, "coen: corrobora (lugar y fecha (su código SINPAD es de otra emergencia))": 1}
@@ -493,6 +495,27 @@ def test_a_district_with_the_same_name_in_the_department_is_the_same_place(T, ca
     row = _row(T, cal, "sinpad", "260746", "2026-03-25", "Lluvias intensas", "020508")
     c = _row(T, cal, "coen", "c5910-2026", "2026-03-25", "Lluvias intensas", "021202", _sinpad="260746")
     assert row["Distrito"] == c["Distrito"] and enlace.link([row], [c]) == []
+    # Pampas (Áncash) y Pampas (Huancavelica) no lo son.
+    row = _row(T, cal, "sinpad", "265096", "2025-05-14", "Lluvias intensas", "090701")
+    c = _row(T, cal, "coen", "c5817-2025", "2025-05-14", "Lluvias intensas", "021509", _sinpad="265096")
+    assert row["Distrito"] == c["Distrito"] and enlace.link([row], [c]) == [c]
+
+
+def test_a_report_that_names_an_unknown_district_does_not_join_another_of_its_province(T, cal):
+    # Reporte de San Francisco de Mosca (Ambo): sus tres viviendas destruidas iban a la fila de Cayna, otro distrito de Ambo.
+    text = ("2. UBICACIÓN:\n\n   DEPARTAMENTO     PROVINCIA     DISTRITO     COMUNIDAD\n"
+            "   HUÁNUCO     AMBO     {}     ACOCHAN\n\nDistribución: A los tres niveles\n")
+    title = "REPORTE COMPLEMENTARIO N.° 4600 – 28/3/2025 / COEN – INDECI / 23:44 HORAS (Reporte N.º 2) LLUVIAS INTENSAS EN {} – HUÁNUCO"
+    read = lambda where, dist: next(C.coen({"entradas": [{"url": "https://portal.indeci.gob.pe/emergencias/1/",  # noqa: E731
+                                                          "titulo": title.format(where), "texto": text.format(dist)}]}, T, cal))
+    cayna = lambda: _row(T, cal, "sinpad", "230204", "2025-03-28", "Lluvias intensas", "100203")  # noqa: E731
+    assert read("EL DISTRITO DE SAN FRANCISCO DE MOSCA", "SAN FRANCISCO DE MOSCA")["Ubigeo"] == "100206"
+    unknown = read("EL DISTRITO DE VILLA INEXISTENTE", "VILLA INEXISTENTE")
+    assert unknown["Ubigeo"] == "1002" and enlace.link([cayna()], [unknown]) == [unknown]
+    # Con el código del SINPAD de esa fila, o si el reporte es de toda la provincia, sí se unen.
+    coded, whole = read("EL DISTRITO DE VILLA INEXISTENTE", "VILLA INEXISTENTE"), read("LA PROVINCIA DE AMBO", "CAYNA")
+    coded["_sinpad"] = "230204"
+    assert enlace.link([cayna()], [coded]) == [] and enlace.link([cayna()], [whole]) == []
 
 
 def test_the_code_of_the_location_table_goes_before_any_other_in_the_text():
@@ -557,6 +580,15 @@ def test_people_ill_with_the_cold_are_not_presented_as_wounded(T, cal):
     other = text.replace("IRAS", "    ").replace("respiratoria", "            ")
     (r,) = C.coen({"entradas": [{"url": url, "titulo": title, "texto": other}]}, T, cal)
     assert r["Afectados"] == 190 and "IRAS" not in r["Descripción"]
+
+
+def test_the_note_about_illness_goes_only_where_the_figures_go(T, cal):
+    # Un reporte de dos distritos: el que no está en el cuadro no lleva la nota sobre las cifras del otro.
+    text = (HF / "coen-helada-yauli-2026.txt").read_text(encoding="utf-8")
+    both = YAULI_TITLE.replace("EN EL DISTRITO DE YAULI", "EN LOS DISTRITOS DE YAULI Y PAUCARÁ")
+    a, b = C.coen({"entradas": [{"url": YAULI_URL, "titulo": both, "texto": text}]}, T, cal)
+    assert (a["Afectados"], b["Afectados"]) == (190, None) and E.ILLNESS_NOTE in a["Descripción"]
+    assert E.ILLNESS_NOTE not in b["Descripción"]
 
 
 def test_link_joins_reprints_of_an_old_cable(T, cal):

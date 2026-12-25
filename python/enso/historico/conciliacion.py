@@ -20,7 +20,7 @@ una de estas rutas, que quedan en ``Conciliacion``:
   habitantes: se cuenta toda la población del distrito, que es lo más que pudo afectar.
 
 Las rutas se investigan fila por fila y están en ``data/historico/conciliaciones.yaml`` con su motivo y su evidencia
-(``apply``; los topes investigados, en ``cap``). Tres reglas se aplican solas a lo que queda, en este orden:
+(``apply``; los topes investigados, en ``cap``). Cuatro reglas se aplican solas a lo que queda, en este orden:
 
 - ``duplicates``: dos fichas de la misma fuente, día, distrito y peligro con las mismas cifras en todas las columnas
   de impacto, cuando eso no puede ser casualidad (la misma nota de prensa, o cifras que no se repiten por azar: tres
@@ -29,6 +29,8 @@ Las rutas se investigan fila por fila y están en ``data/historico/conciliacione
   repite el total de una nota en cada lugar que nombra. En el SINPAD, que las vías falten en una no cuenta como
   diferencia (``_same_figures``). Se cuenta la primera (``duplicado``, ``ImpactoEnTotales = no`` en las demás, que
   conservan sus cifras);
+- ``provinces``: las cifras de un reporte del COEN de toda una provincia, en la ficha de un solo distrito
+  (``cifra-de-area``);
 - ``cap``: el tope en la población de las fichas que siguen pasándola;
 - ``overlaps``: fichas del mismo día, peligro y distrito que juntas pasan su población se solapan (dos evaluaciones
   de la misma emergencia): cuenta la mayor (``duplicado``).
@@ -407,6 +409,27 @@ def duplicates(records: list[dict]) -> int:
                 _count_once(r, first, f"las mismas cifras que la fila {first['Id']}, {same}, del mismo día, distrito "
                                       f"y peligro ({r.get('DangerType')}).")
                 n += 1
+    return n
+
+
+#: La cita de las cifras de una fila que salen de un reporte del COEN de toda una provincia.
+_PROVINCE_REPORT = re.compile(r"cifras de daños: COEN [^;]*\bEN LA PROVINCIA\b", re.I)
+
+
+def provinces(records: list[dict], territory) -> int:
+    """``cifra-de-area`` automática: el SINPAD registra en un solo distrito una emergencia de varios, y el reporte del COEN da
+    las cifras de toda la provincia (Quispicanchi, julio de 2025: 110 ha en la ficha de Quiquijana, 50 de ellas en
+    Cusipata). Se cuentan en la provincia y no en ese distrito. Devuelve cuántas tocó."""
+    n = 0
+    for r in records:
+        code, cols = r["Ubigeo"], [c for c in AREA_COLUMNS if r.get(c) not in (None, "")]
+        if len(code) < 6 or r.get("AreaCifras") or not cols or not _PROVINCE_REPORT.search(r.get("FuenteCita") or ""):
+            continue
+        r["AreaCifras"] = up = code[:4]
+        _mark(r, "cifra-de-area", f"el reporte del COEN da las cifras de {', '.join(IMPACT_LABELS[c] for c in cols)} de toda la "
+              f"provincia: se suman en {_place(territory, up)} y no en {_place(territory, code)}, donde el SINPAD registró la "
+              "emergencia.")
+        n += 1
     return n
 
 

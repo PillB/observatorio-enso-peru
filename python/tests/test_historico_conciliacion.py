@@ -210,6 +210,24 @@ def test_hectares_beyond_the_surface(T, cal):
     assert r["AreaCifras"] == "1401" and T.surface("1401") * 100 >= 36000 and CO.inconsistent([r], T) == []
 
 
+def test_a_report_of_a_whole_province_does_not_count_in_one_district(T, cal):
+    # Quispicanchi, julio de 2025: el reporte da 110 ha, 60 en Quiquijana y 50 en Cusipata; la ficha es la de Quiquijana.
+    cite = ("SINPAD (INDECI), emergencia 239933; cifras de daños: COEN (INDECI), REPORTE COMPLEMENTARIO N.º 7497 (Reporte N.º 4) "
+            "INCENDIO FORESTAL EN {} – CUSCO")
+    of = lambda where, **kw: rec(T, cal, "081212", "2025-07-16", "239933", origin="sinpad", danger="Incendio forestal",  # noqa: E731
+                                 cite=cite.format(where), **{"HectareasCultivo": 110, "Fallecidos": 1, **kw})
+    r, own = of("LA PROVINCIA DE QUISPICANCHI"), of("EL DISTRITO DE QUIQUIJANA")
+    dead = of("LA PROVINCIA DE QUISPICANCHI", HectareasCultivo=None)
+    assert CO.provinces([r, own, dead], T) == 1
+    assert (r["AreaCifras"], r["Conciliacion"], own["AreaCifras"], dead["AreaCifras"]) == ("0812", "cifra-de-area", "", "")
+    assert "se suman en Quispicanchi, Cusco y no en Quiquijana, Quispicanchi, Cusco" in r["Descripción"]
+    at = lambda level, k="HectareasCultivo": summarize([r], range(2020, 2027), set(), level=level)["impactos"].get(k, 0)  # noqa: E731
+    assert (at(6), at(4), at(None), at(6, "Fallecidos")) == (0, 110, 110, 1)  # el fallecido es del lugar
+    assert CO.provinces([r, own], T) == 0  # una sola vez
+    CO.restore([r], T)
+    assert (r["AreaCifras"], r["Descripción"]) == ("", own["Descripción"])
+
+
 def test_figures_of_a_larger_area_count_there_only(T, cal):
     r = rec(T, cal, "021510", "2008-02-20", "43412", Afectados=80000, Fallecidos=2)
     r["AreaCifras"] = "02"

@@ -4,7 +4,8 @@
 SINPAD o DesInventar ya registran. Para no contarla dos veces, cada candidato (``cosecha``) busca una fila del
 mismo lugar, del mismo grupo de peligro (o lluvias con lo que las lluvias causan) y de fechas compatibles:
 
-* COEN con código SINPAD: la emergencia del SINPAD con ese código.
+* COEN con código SINPAD: la emergencia del SINPAD con ese código, si es del mismo lugar y del mismo peligro o de los
+  mismos días (``_same_emergency``).
 * COEN con fecha de ocurrencia (del PDF): ±3 días; con la fecha del primer reporte: del evento hasta 10 días
   antes. Si no hay, una emergencia del SINPAD del mismo distrito y grupo hasta 30 días alrededor.
 * Prensa con fecha de publicación: un evento de hasta 10 días antes (o del día siguiente); si la nota cita la fecha
@@ -206,6 +207,8 @@ def _coen_row(idx: _Index, c: dict, d: int) -> tuple[Optional[int], str]:
     coded = idx.sinpad.get(str(c.get("_sinpad") or ""))
     if coded is not None and _same_emergency(idx.rows[coded], c):
         return coded, "código SINPAD"
+    if c.get("_sin_distrito"):  # nombra un distrito que el nomenclátor no tiene: el de otra fila de su provincia no es el suyo
+        return None, ""
     lo, hi = (3, 3) if c.get("FechaTipo") == "evento" else (10, 1)
     hit, how = idx.find(c["Ubigeo"], d - lo, d + hi, c["DangerType"], d), "lugar y fecha"
     if hit is None and coded is None and c.get("_sinpad") is not None:

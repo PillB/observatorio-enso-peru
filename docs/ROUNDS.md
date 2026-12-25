@@ -15,8 +15,8 @@ publicaba 119 fallecidos y 3 175 viviendas destruidas en un incendio forestal co
 | R2 | Se leyeron los PDF originales de las siete emergencias sospechosas y se midieron los 7 662 textos: cada columna termina en una sola palabra de estado o en su unidad, y cada rubro está centrado sobre sus columnas | Sin prueba: son mediciones |
 | R3 | Cuatro rutas, abajo | Abajo |
 | R4 | Ocho objeciones, abajo | Abajo |
-| R5 | `coen_cuadro.py` reemplaza la lectura por cercanía; `cuadrosSinLeer` y `reportesLeidos` en `fuentes.json` y en el informe de cada cosecha; «sin leer» en `ImpactoReportado`; lo que solo cuenta un segundo reporte se agrega; catálogo reconstruido | `test_coen_cuadro.py`, `test_historico_cosecha.py` |
-| R6 | 72 mutaciones: cada regla del lector se quitó o se movió por separado, y con cada una falla una prueba. Las primeras corridas dejaron vivas siete, que hoy tienen su prueba. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
+| R5 | `coen_cuadro.py` reemplaza la lectura por cercanía; `cuadrosSinLeer` y `reportesLeidos` en `fuentes.json` y en el informe de cada cosecha; «sin leer» en `ImpactoReportado`; lo que solo cuenta un segundo reporte se agrega; el código del SINPAD de un reporte solo vale en el lugar de su ficha; catálogo reconstruido | `test_coen_cuadro.py`, `test_historico_cosecha.py` |
+| R6 | 104 mutaciones: las reglas del lector y de la unión se quitaron o se movieron por separado, y con cada una falla una prueba. Las primeras corridas dejaron vivas siete, y la segunda revisión encontró tres más; todas tienen hoy su prueba. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
 | R7 | Si el INDECI cambia el cuadro o el título de la sección, el reporte queda sin cifras, su fila dice «sin leer» y el número sube en el informe de la cosecha siguiente | `test_a_new_harvest_says_how_many_reports_were_left_without_figures` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -43,14 +43,15 @@ personas que habitantes» bajaba a 750 los 1 950 afectados de Yunga, que en el r
 3. Un reporte sin cifras se lee como «no hubo daños». Fixed: la fila dice «sin leer» en `ImpactoReportado` y en su descripción, la
    página lo explica, y se cuenta en `cuadrosSinLeer` y en el informe de la cosecha. Trade-off T80.
 4. El lector se ajustó mirando los mismos cuadros con que se prueba. Fixed: la muestra de 360 se sacó después del último cambio del
-   lector y sin los reportes ya mirados; sin ninguna diferencia, los mal leídos pueden ser todavía hasta el 1,3 % (95 % de
-   confianza, con el peso de cada grupo). La primera muestra, de 140, tenía ese defecto. Las coincidencias exactas con la EDAN
+   lector y sin los reportes ya mirados; sin ninguna diferencia, los mal leídos pueden ser todavía hasta el 1,3 % (límite
+   superior de una cola, 95 % de confianza, con el peso de cada grupo), de los 7 277 reportes que se leen y nadie había mirado. La primera muestra, de 140, tenía ese defecto. Las coincidencias exactas con la EDAN
    también suben en todas las columnas que esa evaluación trae.
 5. Al quitar viviendas falsas, las cifras publicadas bajan y alguien puede leerlo como que se borraron daños. Fixed: la página de la
    metodología tiene la tabla de antes y ahora, con la causa.
 6. Lo publicado antes ya lo copió alguien. Gap: no se sabe quién bajó los CSV; se cuenta en la página de la metodología.
-7. Dos reportes de una emergencia dicen cosas distintas y se suman. Fixed: del segundo solo pasa lo que el primero no trae, y un
-   damnificado no se vuelve a contar como afectado (`test_a_second_coen_report_adds_only_what_the_first_does_not_count`).
+7. Dos reportes de una emergencia dicen cosas distintas y se suman. Fixed: del segundo solo pasa lo que el primero no trae, un
+   damnificado no se vuelve a contar como afectado (`test_a_second_coen_report_adds_only_what_the_first_does_not_count`), y la fila
+   dice las cifras que no se usaron.
 8. Un cuadro muy ancho deja al lector buscando sin fin. Fixed: ya no prueba todas las combinaciones de columnas;
    `test_a_table_wider_than_any_real_one_is_answered_in_time` lo mide.
 
@@ -60,6 +61,13 @@ fallecido de Tambo se perdía porque solo lo cuenta el segundo reporte, y esta e
 infecciones respiratorias salían como heridos sin decirlo; la muestra de 140 no medía el error; el porcentaje sin leer se
 calculaba sobre reportes que aún no tienen texto; el lector podía tardar sin límite con un cuadro muy ancho; de dos filas
 repetidas se quedaba la que no trae las vías; y las coincidencias con la EDAN no decían de cuántas. El detalle, en el PR.
+
+**Lo que halló la segunda revisión** (cinco sesiones nuevas; una vetó) y se corrigió: al agregar lo que solo cuenta el segundo
+reporte, ocho filas tomaron daños de otro distrito, porque el reporte traía el código del SINPAD de otra emergencia; una helada
+sumaba a las mismas personas como lesionadas y como afectadas; las cifras sin unidad se perdían sin decirlo; las fichas «SI/NO»
+marcadas se veían igual que un reporte sin daños; un cuadro que pasara a la sección 3.2 no se contaba; una línea enorme tardaba
+minutos; y la comparación con la EDAN decía solo la mitad que mejor coincide. La unión por el código sin mirar el lugar venía de
+antes de este cambio: la agregación solo la hizo visible.
 
 **Queda pendiente:**
 

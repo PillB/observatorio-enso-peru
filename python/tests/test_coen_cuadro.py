@@ -7,6 +7,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import time
 import zipfile
 from collections import Counter
@@ -438,3 +439,27 @@ def test_a_death_that_only_a_second_report_counts_is_published(published_rows):
     dead = {r["Id"]: (float(r["Fallecidos"] or 0), float(r["HectareasCultivo"] or 0)) for r in published_rows
             if r["Id"] in ("sinpad-272958", "sinpad-274113")}
     assert dead == {"sinpad-272958": (1, 8), "sinpad-274113": (1, 3.5)}
+
+
+def _is_of(row: dict, title: dict) -> bool:
+    """Si el lugar del título de un reporte es el de la fila, o uno que lo contiene."""
+    T, dep, prov = territory(), title["departamento"], title["provincia"]
+    places = [(dep, prov, n) if title["nivel"] == "distrito" else (dep, n, "") for n in title["lugares"]]
+    codes = [c for c in (T.resolve(*p) for p in places) if c]
+    return any(row["Ubigeo"].startswith(c) or T.names(c)[2] == row["Distrito"] for c in codes)
+
+
+def test_no_published_row_takes_its_damages_from_a_report_of_another_place(published_rows):
+    # Con el código del SINPAD equivocado, una sequía de Huancavelica llevaba las viviendas de un incendio de Puno; y un reporte de
+    # San Francisco de Mosca daba tres viviendas destruidas a Cayna.
+    cited = [(r, C.coen_title(t)) for r in published_rows for t in re.findall(r"cifras de daños: (COEN[^;]*)", r["FuenteCita"])]
+    away = {r["Id"] for r, title in cited if not _is_of(r, title)}
+    # En estos cuatro el título está mal y el cuadro de ubicación dice el distrito de la fila (Chuquibambilla, Yungay,
+    # Machupicchu y San Pedro de Putina Punco).
+    assert len(cited) > 4000 and away == {"sinpad-241778", "sinpad-242351", "sinpad-263000", "sinpad-265693"}
+
+
+def test_the_damages_of_a_whole_province_do_not_count_in_one_district(published_rows):
+    whole = [r for r in published_rows if len(r["Ubigeo"]) == 6 and any(r[c] for c in ("HectareasCultivo", "Afectados"))
+             and re.search(r"cifras de daños: COEN[^;]*EN LA PROVINCIA", r["FuenteCita"])]
+    assert len(whole) > 10 and [r["Id"] for r in whole if r["AreaCifras"] != r["Ubigeo"][:4]] == []

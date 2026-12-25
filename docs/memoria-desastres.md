@@ -214,12 +214,23 @@ cifras salen del cuadro de daños del PDF del COEN (`enso/historico/coen_cuadro.
 de daños». El PDF llega como texto, sin decir qué encabezado va sobre qué cifra. El programa que lo lee (en esta página, «el
 lector») cuenta las columnas por su palabra de estado («AFECTADA», «DESTRUIDA», «FALLECIDA») o por su unidad, y las reparte
 entre los rubros del encabezado («VIDA Y SALUD», «VIVIENDA», «COBERTURA NATURAL»…) de la forma en que cada rubro queda
-centrado sobre las suyas. Lo que el catálogo no guarda (ganado, tuberías, canales, aulas) ocupa su columna y no se publica.
+centrado sobre las suyas. Lo que el catálogo no guarda (ganado, tuberías, canales, puentes, aulas) ocupa su columna y no se
+publica. Una cifra de cultivos, cobertura natural o vías que no dice su unidad tampoco se publica, y la fila lo dice.
 Si algo no calza, el reporte entero queda **sin cifras** y se cuenta en `cuadrosSinLeer` de `fuentes.json`, junto a los
 reportes con texto que se leyeron (`reportesLeidos`). Si la fila no tiene cifras de otra fuente, su `ImpactoReportado` dice
-«sin leer» y su descripción empieza por ahí: vacío no es «sin daños». Si dos reportes son de la misma emergencia, valen las
-cifras del primero y del otro solo se agrega lo que el primero no trae. Si la emergencia está también en el IDMC, sus
-viviendas no se suman a las del COEN, porque son las mismas.
+«sin leer» y su descripción empieza por ahí. Un «no» en `ImpactoReportado` tampoco es «sin daños»: el reporte puede traer solo daños
+que el catálogo no guarda, o no haberse descargado todavía. Hay reportes que solo marcan «SI» o «NO» para cada tipo de daño; su
+fila dice «El reporte del COEN marca daños, pero no dice cuántos».
+
+**A qué emergencia pertenece un reporte.** El reporte del COEN trae el código que su emergencia tiene en el SINPAD, pero 33 traen
+el de otra, casi siempre por una cifra cambiada (245717 por 245417). Por eso el código solo vale si la ficha es del mismo lugar
+(el del título del reporte o el de su cuadro de ubicación) y, además, del mismo peligro o de los mismos días. Si no, el reporte se
+une por su lugar y su fecha, o queda como fila propia. Un incendio forestal nunca se une a una helada.
+
+**Dos reportes de la misma emergencia.** Valen las cifras del primero. Del otro pasan solo las que el primero no trae de ninguna
+forma: nadie se cuenta una vez como damnificado y otra como afectado, ni una vivienda como destruida y como inhabitable. Las que
+no pasan se dicen en la descripción («Otro reporte del COEN da otras cifras, que no están en esta fila: …»). Si la emergencia está
+también en el IDMC, sus viviendas no se suman a las del COEN, porque son las mismas.
 
 **Los heridos de las heladas.** El INDECI llama «lesionados (heridos)» a quienes sufren una afectación de la salud física,
 mental o emocional ([manual de la EDAN](https://faolex.fao.org/docs/pdf/per182784anx.pdf), 3.3), y ahí cuenta a las personas con
@@ -428,14 +439,23 @@ llega ya al umbral de los registros intensivos (antes, 10).
   ahora eso se rechaza.
 - **Lo que se lee es lo que dice el texto.** El lector coincide en las 723 cifras de 360 reportes al azar que copiaron a ojo cuatro
   sesiones de IA. No habían visto el lector ni sus resultados, y nadie había mirado antes esos reportes. El lector anterior daba
-  otras cifras en 174 de los 315 que tienen alguna. Aun sin ninguna diferencia, los mal leídos pueden ser hasta el 1,3 % (con 95 %
-  de confianza y el peso de cada grupo). La muestra: 200 cuadros simples, 90 difíciles (cinco columnas o más, o varios cuadros),
-  25 que antes no se leían y 45 reportes sin cifras; 80 se copiaron dos veces y salieron iguales. Las copias salieron del texto y
-  no de la imagen del PDF, porque el portal del INDECI no respondió ese día.
-- **Se parece más a la evaluación oficial (EDAN), aunque no siempre es igual,** porque la EDAN puede ser de otro día. Se pueden
-  comparar 928 emergencias. El número de viviendas destruidas es el mismo en 94 de las 168 que las tienen en alguna de las dos
-  fuentes (antes, en 49 de 188), y el de fallecidos en 20 de 27 (antes, en 11 de 26). En 61 solo la EDAN trae viviendas
-  destruidas (antes, 96). En 11 el COEN dice viviendas que la EDAN no dice, o un número muy distinto (antes, 42).
+  otras cifras en 174 de los 315 que tienen alguna. Aun sin ninguna diferencia, los mal leídos pueden ser hasta el 1,3 % (límite
+  superior de una cola, con 95 % de confianza y el peso de cada grupo). Ese límite vale para los 7 277 reportes de los que salió
+  la muestra: quedaron fuera los que no se leen y los que ya se habían mirado para corregir el lector. Los 360 son 200 cuadros
+  simples, 90 difíciles (cinco columnas o más, o varios cuadros), 25 que antes no se leían y 45 reportes sin cifras; 80 se copiaron
+  dos veces y salieron iguales. Las copias salieron del texto y no de la imagen del PDF, porque el portal del INDECI no respondió
+  ese día. Después de la muestra el lector cambió solo en los reportes con cifras sin unidad: 11 quedaron sin leer y 8 llevan una
+  nota.
+- **Se parece más a la evaluación oficial (EDAN), aunque no siempre es igual,** porque la EDAN puede ser de otro día. Se compararon
+  las 1 381 emergencias de 2025 y 2026 de un solo lugar que tienen las dos: 873 cuyo reporte trae el código del SINPAD y 508 que se
+  unieron por lugar y fecha, que coinciden menos:
+
+  | Mismo número en el COEN y en la EDAN, de las que tienen alguno | Con el código | Por lugar y fecha | Todas | Con el lector anterior |
+  |---|---|---|---|---|
+  | Viviendas destruidas | 91 de 159 | 31 de 96 | 122 de 255 | 64 de 268 |
+  | Fallecidos | 19 de 26 | 16 de 22 | 35 de 48 | 22 de 46 |
+
+  De las 133 en que las viviendas destruidas no coinciden, en 102 solo las trae la EDAN (con el lector anterior, en 140 de 204).
 - **No queda ningún cuadro de daños sin mirar.** Más abajo de la sección que se lee hay cuadros con cifras en nueve de los 7 662
   textos: seis son de maquinaria o ayuda entregada y tres, de personas atendidas en hospitales.
 - **Las siete emergencias que levantaron la sospecha** se compararon con su PDF original.
@@ -876,6 +896,11 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   `fuentes.json`): sus daños existen y no están en los totales. Se prefiere eso a publicar una cifra en la columna
   equivocada (T80 en [TRADEOFFS.md](TRADEOFFS.md)). 54 filas que no tienen cifras de otra fuente lo dicen («sin leer»). Casi
   un tercio son fichas rápidas con «SI/NO» y cantidades, que no son un cuadro.
+- **Reportes del COEN en la fila de otra emergencia.** Un reporte que se une por lugar y fecha puede ser de otro evento del mismo
+  distrito en esos días. En Tambo (La Mar, Ayacucho) hubo un incendio el 11 de octubre de 2026 en Santanhuaylla y otro el 13 en
+  Osno, y el SINPAD solo tiene una ficha de esos días: la fila trae las 8 hectáreas del primero y el fallecido del segundo. Además, unos 22
+  reportes nombran un lugar en el título y otro en su cuadro de ubicación. Con el código del SINPAD se unen bien; cuatro que no lo
+  traen y tienen cifras quedan en el distrito del título (Caraz, Recuay, Yauli y Huacachi).
 - **Fallecidos que cuenta el COEN y no la evaluación oficial.** En 10 emergencias de 2025 y 2026 el reporte del COEN cuenta 20
   fallecidos y la EDAN del SINPAD, ninguno (6 en Anco, 4 en Cachachi). Manda la EDAN, como en las demás cifras, así que no están
   en los totales; el enlace al reporte sí está en la fila.

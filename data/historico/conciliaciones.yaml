@@ -497,6 +497,26 @@ conciliaciones:
       Siete fichas del mismo evento traen las cifras de febrero y marzo de Azángaro, Carabaya, Chucuito, Huancané,
       Lampa, San Román y Sandia (616 579): sumadas al total, Puno tendría 1 468 589 damnificados en 1983, más que su
       población (1 074 830). El total cuenta solo lo que esas fichas no detallan.
+  - id: sinpad-254333
+    ruta: consolidado
+    partes: [sinpad-254281, sinpad-254947]
+    area: "1103"
+    motivo: >-
+      El reporte complementario 4287 del COEN da los daños de Nasca, Vista Alegre y Changuillo juntos (febrero de 2026).
+    evidencia: >-
+      Las fichas de Vista Alegre (31 afectados, 11 viviendas) y de Changuillo (78 y 55) traen en la evaluación del SINPAD las
+      mismas cifras que su fila del cuadro del reporte: se contaban dos veces.
+  - id: sinpad-252674
+    ruta: consolidado
+    partes: [sinpad-252595, sinpad-252632, sinpad-253005]
+    area: "2001"
+    motivo: >-
+      El reporte complementario 11880 del COEN da los daños de Piura, Castilla, El Tallán y Veintiséis de Octubre juntos
+      (febrero de 2026).
+    evidencia: >-
+      Las fichas de Castilla (37 afectados, 10 viviendas), Veintiséis de Octubre (7 afectados, 10 damnificados, 7 viviendas) y
+      El Tallán (7 y 2) traen en la evaluación del SINPAD las mismas cifras que su fila del cuadro del reporte: se contaban dos
+      veces.
   - id: desinventar-29301
     ruta: duplicado
     de: desinventar-29297
