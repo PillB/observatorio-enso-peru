@@ -505,7 +505,7 @@ def test_una_cuenta_de_otra_noche_se_muestra_y_se_avisa():
     for hora in ("2026-12-25T15:00:00Z", "2026-12-25T16:00:00Z"):
         ids, lectura, _ = lee(vieja, hora, estado)
         assert ids["defunciones-cambio:PE"]["valor"] == 20
-        assert [c for c, m in lectura.avisos if "no se pudo contar: \\ud800" in m] == ["tablero-fuente-caida"]
+        assert [c for c, m in lectura.avisos if m.endswith(" esta noche: no se pudo contar: \\ud800")] == ["tablero-fuente-caida"]
         assert json.dumps(estado, ensure_ascii=False).encode(), "lo que escribe el índice no detiene la corrida al guardar la memoria"
     assert "tablero-fuente-caida" not in [c for c, _ in lee(cuenta("2026-12-24"), "2026-12-25T21:00:00Z", estado)[1].avisos]
 
