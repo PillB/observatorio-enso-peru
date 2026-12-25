@@ -1,0 +1,51 @@
+#EventID|Time|Latitude|Longitude|Depth/km|Author|Catalog|Contributor|ContributorID|MagType|Magnitude|MagAuthor|EventLocationName|EventType
+gfz2026zjzq|2026-12-24T07:55:11.73|-19.284|-70.189|31.1|||GFZ|gfz2026zjzq|MLv|4.06||Near Coast of Northern Chile|earthquake
+gfz2026zjze|2026-12-24T07:40:45.88|-10.578|-73.602|110.4|||GFZ|gfz2026zjze|mb|4.5||Central Peru|earthquake
+gfz2026zeea|2026-12-21T04:08:11.34|-16.19|-72.164|153.4|||GFZ|gfz2026zeea|mb|4.3||Near Coast of Peru|earthquake
+gfz2026yuvc|2026-12-16T02:43:53.67|-8.425|-80.304|30.0|||GFZ|gfz2026yuvc|mb|4.77||Off Coast of Northern Peru|earthquake
+gfz2026ytls|2026-12-15T09:03:04.42|-16.146|-73.172|66.6|||GFZ|gfz2026ytls|mb|4.46||Near Coast of Peru|earthquake
+gfz2026yqcs|2026-12-13T13:34:18.52|-15.928|-71.898|136.5|||GFZ|gfz2026yqcs|MLv|4.15||Southern Peru|earthquake
+gfz2026ykob|2026-12-10T13:16:32.61|-3.144|-77.454|10.0|||GFZ|gfz2026ykob|mb|4.94||Peru-Ecuador Border Region|earthquake
+gfz2026yhaf|2026-12-08T15:21:43.13|-18.29|-69.583|123.7|||GFZ|gfz2026yhaf|MLv|3.49||Northern Chile|earthquake
+gfz2026yfvm|2026-12-08T00:01:11.21|-18.307|-70.696|65.3|||GFZ|gfz2026yfvm|Mw|4.2||Near Coast of Northern Chile|earthquake
+gfz2026yazu|2026-12-05T09:12:04.41|-1.527|-77.901|142.0|||GFZ|gfz2026yazu|mb|4.79||Ecuador|earthquake
+gfz2026xyyl|2026-12-04T06:34:56.52|-16.762|-69.519|193.6|||GFZ|gfz2026xyyl|mb|4.34||Peru-Bolivia Border Region|earthquake
+gfz2026xtaj|2026-12-01T01:31:59.02|-18.897|-68.995|118.3|||GFZ|gfz2026xtaj|mb|4.72||Chile-Bolivia Border Region|earthquake
+gfz2026xgzi|2026-11-28T02:55:35.22|-18.968|-70.394|81.0|||GFZ|gfz2026xgzi|Mw|4.39||Near Coast of Northern Chile|earthquake
+gfz2026wxlf|2026-11-22T21:35:32.82|-10.857|-76.091|125.3|||GFZ|gfz2026wxlf|mb|5.23||Central Peru|earthquake
+gfz2026wwgc|2026-11-22T05:51:59.7|-10.815|-75.947|119.8|||GFZ|gfz2026wwgc|Mw|4.98||Central Peru|earthquake
+gfz2026wujh|2026-11-21T05:12:05.9|-10.982|-76.022|120.0|||GFZ|gfz2026wujh|mb|4.81||Central Peru|earthquake
+gfz2026wtzh|2026-11-21T00:09:21.29|-10.925|-76.032|118.0|||GFZ|gfz2026wtzh|Mw|6.68||Central Peru|earthquake
+gfz2026wrac|2026-11-19T09:08:15.66|-15.263|-75.742|10.0|||GFZ|gfz2026wrac|mb|4.89||Near Coast of Peru|earthquake
+gfz2026wqtn|2026-11-19T05:49:26.5|-2.285|-79.652|66.3|||GFZ|gfz2026wqtn|mb|5.02||Near Coast of Ecuador|earthquake
+gfz2026woyq|2026-11-18T06:07:42.67|-15.055|-75.819|15.0|||GFZ|gfz2026woyq|Mw|5.82||Near Coast of Peru|earthquake
+gfz2026woch|2026-11-17T18:50:43.73|-16.866|-71.122|165.0|||GFZ|gfz2026woch|ML|3.4||Southern Peru|earthquake
+gfz2026wmit|2026-11-16T19:51:00.41|-15.074|-76.399|27.4|||GFZ|gfz2026wmit|mb|5.13||Off Coast of Peru|earthquake
+gfz2026wmip|2026-11-16T19:44:55.43|-14.971|-75.949|10.0|||GFZ|gfz2026wmip|mb|4.77||Near Coast of Peru|earthquake
+gfz2026wmhy|2026-11-16T19:26:36.74|-14.963|-75.854|16.6|||GFZ|gfz2026wmhy|mb|4.72||Near Coast of Peru|earthquake
+gfz2026wmby|2026-11-16T16:23:20.14|-14.781|-75.206|44.2|||GFZ|gfz2026wmby|mb|4.88||Near Coast of Peru|earthquake
+gfz2026wmbs|2026-11-16T16:16:46.64|-14.926|-75.875|11.7|||GFZ|gfz2026wmbs|Mw|5.32||Near Coast of Peru|earthquake
+gfz2026wliy|2026-11-16T06:47:33.73|-13.619|-68.323|634.0|||GFZ|gfz2026wliy|mb|4.5||Peru-Bolivia Border Region|earthquake
+gfz2026wkli|2026-11-15T18:52:22.5|-17.6|-69.733|160.9|||GFZ|gfz2026wkli|mb|4.41||Peru-Bolivia Border Region|earthquake
+gfz2026whvb|2026-11-14T08:21:56.49|-14.981|-75.848|10.0|||GFZ|gfz2026whvb|mb|4.58||Near Coast of Peru|earthquake
+gfz2026wgqb|2026-11-13T16:43:04.14|-14.974|-75.88|20.0|||GFZ|gfz2026wgqb|Mw|5.69||Near Coast of Peru|earthquake
+gfz2026wghz|2026-11-13T12:37:49.63|-10.451|-74.665|118.6|||GFZ|gfz2026wghz|mb|4.44||Central Peru|earthquake
+gfz2026wgep|2026-11-13T10:55:13.43|-4.51|-75.298|10.0|||GFZ|gfz2026wgep|mb|4.46||Northern Peru|earthquake
+gfz2026wgdv|2026-11-13T10:32:06.35|-9.111|-74.524|143.9|||GFZ|gfz2026wgdv|mb|4.36||Central Peru|earthquake
+gfz2026wdha|2026-11-11T20:45:04.22|-19.666|-69.323|111.2|||GFZ|gfz2026wdha|Mw|4.08||Northern Chile|earthquake
+gfz2026wass|2026-11-10T11:14:42.42|-19.257|-69.381|105.8|||GFZ|gfz2026wass|ML|3.66||Northern Chile|earthquake
+gfz2026vyvn|2026-11-09T10:23:55.89|-4.892|-74.918|22.8|||GFZ|gfz2026vyvn|mb|5.33||Northern Peru|earthquake
+gfz2026vxde|2026-11-08T11:58:32.32|-19.673|-70.04|55.3|||GFZ|gfz2026vxde|mb|4.95||Near Coast of Northern Chile|earthquake
+gfz2026vvse|2026-11-07T17:17:39.69|-1.81|-81.035|10.0|||GFZ|gfz2026vvse|mb|4.91||Off Coast of Ecuador|earthquake
+gfz2026vnfh|2026-11-03T01:41:28.17|-19.036|-69.478|98.7|||GFZ|gfz2026vnfh|Mw|4.03||Northern Chile|earthquake
+gfz2026vmlb|2026-11-02T15:28:14.74|-10.145|-78.455|69.2|||GFZ|gfz2026vmlb|mb|5.12||Near Coast of Peru|earthquake
+gfz2026vhna|2026-10-30T22:46:57.82|-16.566|-69.387|182.9|||GFZ|gfz2026vhna|mb|4.62||Peru-Bolivia Border Region|earthquake
+gfz2026vape|2026-10-27T03:55:25.51|-2.665|-78.962|92.9|||GFZ|gfz2026vape|mb|4.4||Ecuador|earthquake
+gfz2026uxym|2026-10-25T17:11:51.47|-15.894|-73.162|72.7|||GFZ|gfz2026uxym|mb|4.81||Southern Peru|earthquake
+gfz2026uijg|2026-10-17T04:28:21.17|-17.293|-72.419|45.7|||GFZ|gfz2026uijg|mb|4.37||Near Coast of Peru|earthquake
+gfz2026udhe|2026-10-14T09:45:42.43|-15.443|-72.058|163.0|||GFZ|gfz2026udhe|mb|4.37||Southern Peru|earthquake
+gfz2026tycn|2026-10-11T13:43:01.62|-16.668|-72.423|50.2|||GFZ|gfz2026tycn|mb|5.38||Near Coast of Peru|earthquake
+gfz2026tufz|2026-10-09T10:55:28.27|-16.168|-72.05|109.1|||GFZ|gfz2026tufz|mb|4.49||Near Coast of Peru|earthquake
+gfz2026tuex|2026-10-09T10:22:15.55|-19.981|-68.788|126.6|||GFZ|gfz2026tuex|Mw|5.02||Chile-Bolivia Border Region|earthquake
+gfz2026tqzf|2026-10-07T16:06:06.21|-1.769|-77.94|155.7|||GFZ|gfz2026tqzf|mb|4.73||Ecuador|earthquake
+gfz2026tnzf|2026-10-06T00:41:28.7|-19.831|-69.25|103.0|||GFZ|gfz2026tnzf|ML|4.18||Northern Chile|earthquake
