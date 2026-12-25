@@ -272,7 +272,10 @@ def test_the_branch_never_gets_the_name_of_the_computer(home, peru_network, remo
     # Todo lo que se ve en GitHub: cada archivo de la rama y el autor, la fecha y el mensaje de cada commit.
     seen = subprocess.run([*git, "log", "-p", "--text", "--format=fuller", pc.BRANCH], capture_output=True,
                           check=True).stdout.decode("utf-8", "replace")
-    assert remote_file(remote, pc.HEARTBEAT)["collector"]["kit"] and '"reachable"' in seen  # el diagnóstico sigue ahí
+    # El diagnóstico es una lista cerrada: antes de agregar un dato del equipo, ver qué dice de quien lo usa.
+    assert set(remote_file(remote, pc.HEARTBEAT)["collector"]) == {
+        "tz", "contract", "runner", "kit", "os", "python", "git", "consecutive_failures", "token_expires_at"}
+    assert '"reachable"' in seen
     assert "zoraidina" not in seen.lower()
 
 
