@@ -90,7 +90,7 @@ hueco borraba lo que otra zona del mismo nivel cubre. Cada uno tiene su prueba e
 **Queda pendiente**, de antes de este cambio: el correo que junta varias ediciones (`consolidate`, n8n) vuelve a escribir
 «baja de rojo a amarillo» en la víspera de un rojo, y arreglarlo obliga a importar de nuevo los flujos; si `feed.json` no llega, «Mi zona» no lo distingue de un lugar sin avisos; «Mi
 zona» y la lista de Noticias no se repasan solas con el reloj; y una copia del INDECI sin zonas y sin número pinta en «Mi
-zona» todo el departamento. 36 mutaciones más: tres sobrevivieron al principio y cada una dejó una prueba.
+zona» todo el departamento. 56 mutaciones más: seis sobrevivieron al principio; cinco dejaron una prueba y una no cambia nada.
 
 ### Decision red team
 

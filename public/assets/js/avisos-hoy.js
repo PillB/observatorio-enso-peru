@@ -85,18 +85,24 @@ function ultimosDhn(alerts, now) {
 
 /** Las zonas rojas del aviso en un departamento. */
 const zonasRojas = (a, d) => a.detail.zones.filter((z) => (z?.levels?.[ROJO] || []).some((c) => c.startsWith(d)));
-/** El fin de una racha de días: el del primero que aún no termina, seguido por los que empiezan en la hora siguiente. Rojo el
- * jueves, naranja el viernes y rojo el sábado no es «hasta el sábado». */
-function finDeRacha(dias, now) {
-  const [hoy, ...resto] = dias.filter((z) => !(Date.parse(z.until) < now)).sort((x, y) => Date.parse(x.from) - Date.parse(y.from));
-  return resto.reduce((fin, z) => (Date.parse(z.from) <= Date.parse(fin) + H && z.until > fin ? z.until : fin), hoy?.until || '');
+/** Las rachas en rojo de un aviso en un departamento, [desde, hasta]: los días rojos seguidos (o con menos de una hora entre
+ * uno y otro) son una. Rojo el jueves, naranja el viernes y rojo el sábado son dos, y ninguna es «hasta el sábado». Si el
+ * aviso no trae zonas, su vigencia. No es el fin del aviso: el N° 533 vence el sábado 26 y deja el rojo de Cajamarca el
+ * jueves 24. */
+function rachas(a, d) {
+  if (!a.zones.size) return [[a.valid?.from || '', a.valid?.until || '']];
+  return zonasRojas(a, d).sort((x, y) => Date.parse(x.from) - Date.parse(y.from)).reduce(unDiaMas, []);
 }
-/** Hasta cuándo está en rojo un departamento con este aviso: el fin de su racha de días rojos allí o, si el aviso no trae
- * zonas, el del aviso ('' si no lo dice). No es el fin del aviso: el N° 533 vence el sábado 26 y deja el rojo de
- * Cajamarca el jueves 24. */
-const finDelRojo = (a, d, now) => (a.zones.size ? finDeRacha(zonasRojas(a, d), now) : a.valid?.until) || '';
-/** Desde cuándo lo estará: el inicio de su primera zona roja que aún no empieza, o el del aviso. */
-const inicioDelRojo = (a, d, now) => (a.zones.size ? zonasRojas(a, d).map((z) => z.from || '').filter((x) => Date.parse(x) > now).sort()[0] : a.valid?.from) || '';
+function unDiaMas(out, { from = '', until = '' }) {
+  const ultima = out.at(-1);
+  if (!ultima || !(Date.parse(from) <= Date.parse(ultima[1]) + H)) return [...out, [from, until]];
+  if (until > ultima[1]) ultima[1] = until;
+  return out;
+}
+/** Hasta cuándo sigue en rojo el departamento con este aviso ('' si no lo dice). */
+const finDelRojo = (a, d, now) => rachas(a, d).find(([, fin]) => !(Date.parse(fin) < now))?.[1] || '';
+/** Cada racha en rojo que aún no empieza, como un aviso con su ``desde`` y su ``fin``. */
+const porVenir = (a, d, now) => rachas(a, d).filter(([desde]) => !(Date.parse(desde) <= now)).map(([desde, fin]) => ({ ...a, desde, fin }));
 
 /** Quién lo dio, con su propia palabra para el nivel si no es «Rojo»: «SENAMHI (Peligro extremo)», «PTWC (Amenaza de
  * tsunami)». La copia de un aviso del SENAMHI que difunde el INDECI es del SENAMHI. */
@@ -126,12 +132,10 @@ const masTarde = (a, b) => b.plazo && (!a.plazo || a.plazo > b.plazo);
  * que uno de ellos. Si es de la misma institución y empieza antes de que el de ahora termine (o en la hora siguiente), es
  * el mismo peligro que sigue: se anota en su fila (``sigue``). «Hasta el jueves 24, 12:00» se lee como «después ya
  * pasó», y el SENAMHI ya había dado otro para Piura hasta el sábado. */
-function yaDicho(filas, a, d, now) {
-  // El fin del rojo que viene, no el del que corre: un aviso rojo el jueves y otra vez el sábado callaba el del sábado.
-  const desde = Date.parse(inicioDelRojo(a, d, now)), fin = finDelRojo(a, d, desde);
+function yaDicho(filas, { inst, desde, fin }, d) {
   const aqui = filas.filter((f) => f.d === d);
   if (fin && aqui.some((f) => (f.sigue || f.plazo) >= fin)) return true;
-  const antes = aqui.find((f) => f.inst === a.inst && desde <= Date.parse(f.sigue || f.plazo) + H);
+  const antes = aqui.find((f) => f.inst === inst && Date.parse(desde) <= Date.parse(f.sigue || f.plazo) + H);
   if (!antes || !fin) return false;
   antes.sigue = fin;
   return true;
@@ -142,9 +146,8 @@ function suma(out, d, list, now) {
   const st = depState(list, d);
   if (d && !st.soon && st.rank > 0) out[st.rank].push(d);
   apunta(out.motivos, d, list.filter((a) => AHORA.has(a.phase) && rankNow(a, d) === ROJO), (a) => finDelRojo(a, d, now), masTarde);
-  const inicio = (a) => inicioDelRojo(a, d, now);
-  const vienen = list.filter((a) => rankLater(a, d) === ROJO).sort((a, b) => (inicio(a) < inicio(b) ? -1 : 1));
-  apunta(out.viene, d, vienen.filter((a) => !yaDicho(out.motivos.get(motivoDe(a))?.filas || [], a, d, now)), inicio);
+  const vienen = list.filter((a) => rankLater(a, d) === ROJO).flatMap((a) => porVenir(a, d, now)).sort((a, b) => (a.desde < b.desde ? -1 : 1));
+  apunta(out.viene, d, vienen.filter((a) => !yaDicho(out.motivos.get(motivoDe(a))?.filas || [], a, d)), (a) => a.desde);
 }
 
 /** Las fuentes de avisos: cuántas respondieron, cuáles no y las que llegaron en una copia demasiado vieja. */

@@ -396,10 +396,16 @@ it('el rojo de hoy termina hoy aunque vuelva dentro de dos días', () => {
   const con = (...zones) => texto(franjaHoy(feed([{ ...rojo('g', ['lluvias'], ['20']), valid: { from: '2026-12-20T05:00:00Z', until: '2026-12-25T04:59:59Z' }, detail: { zones } }]), NOCHE));
   const R = { 3: ['200101'] }, N = { 2: ['200101'] };
   assert.match(con(dia(20, R), dia(21, N), dia(22, R)), /Piura, hasta el domingo 20, 23:59/);
+  assert.match(con(dia(22, R), dia(20, R)), /Piura, hasta el domingo 20, 23:59/); // en desorden
+  assert.match(con({ ...dia(20, R), until: '2026-12-23T04:59:59Z' }, dia(21, R)), /Piura, hasta el martes 22, 23:59/); // uno dentro de otro
   // Y el rojo que vuelve se dice, a la vista y con su día, no solo que el de hoy termina hoy.
   assert.match(con(dia(20, R), dia(21, N), dia(22, R)), /Otro periodo en rojo en los próximos días: Lluvias: Piura\..*Llegan a rojo en los próximos días: Lluvias , SENAMHI: Piura, desde el martes 22, 00:00/);
   assert.match(con(dia(20, R), dia(22, R), dia(23, R)), /Otro periodo en rojo/);
   assert.doesNotMatch(con(dia(20, R), dia(21, R)), /Otro periodo en rojo|Llega/);
+  // Otro aviso que sigue al de hoy y además vuelve: su segunda racha tampoco se calla.
+  const zonas = (id, ...zones) => ({ ...rojo(id, ['lluvias'], ['20']), valid: { from: zones[0].from, until: zones.at(-1).until }, detail: { zones } });
+  const dos = texto(franjaHoy(feed([zonas('hoy', dia(20, R)), zonas('sigue', dia(21, R), dia(22, N), dia(23, R))]), NOCHE));
+  assert.match(dos, /hasta el domingo 20, 23:59, y sigue con otro aviso hasta el lunes 21, 23:59.*Piura, desde el miércoles 23, 00:00/);
   // Seguidos, hasta el último; en cualquier orden, y con un día vacío que no detiene la página.
   assert.match(con(dia(21, R), dia(20, R), null), /Piura, hasta el lunes 21, 23:59/);
 });
