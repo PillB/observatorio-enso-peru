@@ -230,3 +230,8 @@ def test_level_forms_keep_every_level(feed):
     assert _without_link(got.obs) == _without_link(base.obs)
     [r] = DS.simulate([t], ["level-forms"])
     assert r.verdict == DS.BENIGN or (r.verdict == DS.SILENT and DS.allowed(r)), (r.verdict, r.detail)
+
+
+def test_and_becomes_e_before_the_sound_i():
+    said = {"Ica": " e ", "inundaciones": " e ", "Íllimo": " e ", "hijos": " e ", "Lima": " y ", "hielo": " y ", "iones": " y ", "": " y "}
+    assert {w: T.and_(w) for w in said} == said

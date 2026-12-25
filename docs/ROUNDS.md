@@ -58,9 +58,26 @@ cierto que un aviso sin asunto es de lluvias, y uno real de calor servía de seg
 - **Qué se compara:** todo se prueba lugar por lugar y con su nivel, también el nivel que ya pasó, y el aviso entero deja de existir
   como caso aparte. Cada cambio guarda lo que dijo, y su marca se quita solo si hoy otro canal dice eso mismo.
 - **Qué se escribe:** la frase de un cambio se arma con lo que se comprobó y no con el título del mensaje.
-- **Qué se prueba:** la verdad escrita a mano dice canal, peligro, departamento y nivel de hoy y de antes. Son 126 000 combinaciones de un
+- **Qué se prueba:** la verdad escrita a mano dice canal, peligro, departamento y nivel de hoy y de antes. Eran 138 600 combinaciones de un
   aviso (la suite corre 9 000), lo mismo para los departamentos que suben, y pares de ediciones seguidas. La versión vetada falla en 841 de
-  15 000 combinaciones; la nueva, en ninguna de las 126 000 ni de 40 000 pares.
+  15 000 combinaciones; la nueva, en ninguna.
+
+La quinta se vetó cuatro veces de siete. Lo que dice de un aviso resistió; lo que dice de un departamento, no. «Lima sube a rojo:
+lluvias» tomaba el rojo de pasado mañana como prueba del de hoy, callaba los peligros sin respaldo y se aplicaba solo a los avisos
+que se llaman naranjas o rojos: uno que se llamaba amarillo y enlazaba mapas rojos pasaba sin marca. Además, una fila de la tabla que
+dice «costa norte y sierra» daba su rojo a 19 departamentos. La premisa se conservó y se llevó a la frase del departamento:
+
+- **Alternativas:** callar el peligro sin respaldo, que esconde uno verdadero; dejar una sola marca para todo el departamento, que pone
+  en duda lo que sí llevan dos; decir todos los peligros y marcar solo el que lleva uno (elegida).
+- **Qué cambia:** la frase se arma con los avisos que hoy dan ese nivel, uno por uno, y guarda cada uno con lo que le falta. Una región
+  de la tabla solo anuncia. «Ya rige», «Sube a…» y «Cancelado» dicen el nivel, los lugares y el título del día y de la fila que los da.
+- **Cinco dudas.** ¿Queda un peligro callado? Fixed: `test_no_hazard_in_force_is_left_out_of_a_rise`. ¿Y uno sin marca que nadie más dice?
+  Fixed: `test_what_a_department_does_not_mark_has_two_channels_that_say_it_today`. ¿Marca de más los avisos reales? Fixed: las 461 lecturas de
+  diciembre quedan igual. ¿Y si dos canales dan el mismo nivel en días distintos? Trade-off T46. ¿Y si el archivo de la edición anterior
+  viene dañado? Fixed: `test_a_broken_past_proof_does_not_stop_todays_edition`.
+- **Qué se prueba ahora:** 291 060 combinaciones y 20 000 pares de ediciones, una vez y completas, sin ninguna mala; la suite corre una
+  muestra. La versión vetada falla en 2 301 comprobaciones de 4 000 combinaciones y en 26 de las 91 pruebas del archivo.
+- **Por qué no lo vieron las pruebas:** los avisos inventados al lado tenían todos la fecha de hoy, y nadie probaba qué callaba la frase.
 
 **Decision red team: nombrar el canal o esperar a la segunda fuente**
 

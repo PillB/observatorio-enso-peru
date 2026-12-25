@@ -165,7 +165,7 @@
   "python/enso/boletin.py::enso_block": 43,
   "python/enso/boletin.py::events": 38,
   "python/enso/boletin.py::fold_departments": 26,
-  "python/enso/boletin.py::headline": 38,
+  "python/enso/boletin.py::headline": 34,
   "python/enso/boletin.py::phase": 18,
   "python/enso/boletin.py::scenario_by_dep": 14,
   "python/enso/boletin.py::segments": 32,

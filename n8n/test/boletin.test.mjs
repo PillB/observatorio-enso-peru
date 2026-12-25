@@ -65,6 +65,7 @@ test('si el recorte del asunto se lleva la marca, queda la corta', () => {
   const tags = {
     'leído solo en su Telegram': 'leído en un solo canal', 'leído en un solo canal en cada lugar': 'leído en un solo canal',
     'en Lima, leído solo en su Telegram; en Ica, leído en varios canales, pero no su nivel ahí': 'en parte, leído en un solo canal',
+    'huaicos y activación de quebradas, leído solo en el Telegram del SENAMHI': 'en parte, leído en un solo canal',
     'leído en su Telegram y el portal del INDECI, pero no en qué lugares': 'falta leer su nivel o sus lugares',
   };
   for (const [mark, tag] of Object.entries(tags)) assert.equal(subject(`${long} (${mark}).`, mark), `${cut} · ${tag} · Boletín El Niño N° 6`);

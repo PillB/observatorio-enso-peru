@@ -44,6 +44,11 @@ _SPACE_RE = re.compile(r"\s+")
 FUZZY_MAX, FUZZY_MIN_LEN = 1, 5
 
 
+def and_(word: str) -> str:
+    """« y », o « e » delante de una palabra que empieza con ese sonido: «Callao e Ica», «huaicos e inundaciones»."""
+    return " e " if re.match(r"h?i(?![aeo])", fold(word)) else " y "
+
+
 def fold(text: str) -> str:
     """El texto para comparar: sin tildes, minúsculas, puntuación tipográfica en ASCII y espacios simples."""
     s = unicodedata.normalize("NFKC", text or "").translate(_INVISIBLE).translate(_PUNCT)

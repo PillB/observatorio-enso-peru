@@ -650,11 +650,13 @@ def test_maps_that_start_later_do_not_back_a_red_for_today():
     assert _event(_news([_fake_telegram(detail={"zones": zones})]), "alert-falso")["alone"] == {"15": IN_TELEGRAM}
 
 
-@pytest.mark.parametrize("title", ["Lluvias extremas en Lima y Callao", "Precipitaciones en la costa centro"])
-def test_the_table_backs_the_warning_it_lists(title):
-    """El mismo mensaje con la fila que sí dice eso: por departamento o por región, son dos canales."""
+@pytest.mark.parametrize("title, single", [("Lluvias extremas en Lima y Callao", ""),
+                                           ("Precipitaciones en la costa centro", f"leído en {IN_TELEGRAM} y la tabla de avisos del SENAMHI, pero no su nivel ahí")])
+def test_the_table_backs_the_warning_it_lists(title, single):
+    """El mismo mensaje con la fila que sí dice eso: son dos canales. Si la fila nombra una región, anuncia el aviso y no dice
+    en cuál de sus departamentos rige ese nivel."""
     ev = _event(_news([_fake_telegram(_row(title))]), "alert-falso")
-    assert ev["single"] == "" and ev["channels"] == [IN_TELEGRAM, "la tabla de avisos del SENAMHI"]
+    assert ev["single"] == single and ev["channels"] == [IN_TELEGRAM, "la tabla de avisos del SENAMHI"]
 
 
 @pytest.mark.parametrize("extra", [{"hazards": ["lluvias", "huaico"]},
@@ -920,7 +922,8 @@ def test_a_department_is_marked_only_if_all_its_warnings_are_alone(dec_items):
     river, cancelled = dec_items[RED_RIVER], {**_fake_telegram(geo=_deps("20")), "aviso": {"num": 999, "year": 2026, "cancelled": True}}
     for others, said in (([], True), ([dec_items[RAIN_24H], dec_items[TELEGRAM]], False), ([cancelled], True)):
         doc = B.build(_feed([river, *others]), {}, None, DEC)
-        assert (B._dep_single(doc, "20", 3) == "leído solo en los mapas del SENAMHI") is said, others
+        assert B.corroboracion.dep_alone(B._dep_known(doc, "20")) is said, others
+        assert ("Leído por ahora en un solo canal oficial: Piura." in doc["whatsapp"]) is said, others
 
 
 def test_a_cancellation_names_the_table_and_casts_no_doubt():
@@ -929,9 +932,23 @@ def test_a_cancellation_names_the_table_and_casts_no_doubt():
     gone = {**real, "aviso": {**real["aviso"], "cancelled": True}}
     doc = B.build(_feed([gone]), {}, None, DEC, B.build(_feed([real]), {}, None, DEC))
     (c,) = [c for c in doc["changes"] if c["rule"] == "aviso-cancelado"]
-    assert c["text"].startswith("Cancelado: SENAMHI: del 24 al 26 de diciembre, se esperan lluvias extremas en Lima y Callao")
-    assert "aviso rojo. (SENAMHI; según la tabla de avisos del SENAMHI)" in c["text"] and "single" not in c
-    assert doc["singleSource"] is None
+    assert c["text"].startswith("Cancelado: aviso N° 533 del SENAMHI, «Lluvias extremas en Lima y Callao» (según la tabla de avisos del SENAMHI)")
+    assert "single" not in c and doc["singleSource"] is None
+
+
+def test_a_message_does_not_write_the_cancellation_that_the_table_signs():
+    """La tabla cancela el N° 533, de Lima; un mensaje más nuevo que lo cita dice que ya no hay peligro en el norte: el correo no
+    puede repetirlo con la firma de la tabla."""
+    real = _fake_telegram(_row())
+    gone = {"aviso": {**real["aviso"], "cancelled": True}}
+    false = {**real, **gone, "id": "alert-calma", "title": "SENAMHI: quedan sin efecto los avisos por huaicos en Piura y Tumbes: vuelvan a sus casas", "geo": _deps("20", "24")}
+    doc = B.build(_feed([false, {**real, **gone}]), {}, None, DEC, B.build(_feed([real]), {}, None, DEC))
+    (text,) = [c["text"] for c in doc["changes"] if c["rule"] == "aviso-cancelado"]
+    assert text.startswith("Cancelado: aviso N° 533 del SENAMHI, «Lluvias extremas en Lima y Callao»") and "casas" not in text and "huaicos" not in text
+    # Una publicación anterior, sin el título de la fila: queda el número.
+    del real["aviso"]["title"]
+    doc = B.build(_feed([{**real, "aviso": {**real["aviso"], "cancelled": True}}]), {}, None, DEC, B.build(_feed([real]), {}, None, DEC))
+    assert any(c["text"].startswith("Cancelado: aviso N° 533 del SENAMHI (según la tabla") for c in doc["changes"])
 
 
 def _new_warnings(changes):
@@ -977,8 +994,8 @@ def test_the_mark_goes_away_from_a_department_that_went_up(dec_items):
     feed = _feed([dec_items[RAIN_24H], dec_items[RED_RIVER], dec_items[TELEGRAM]])
     later = B.build(feed, {}, None, DEC, _news([dec_items[RAIN_24H]]))
     def rise(dep, text):
-        proof = {"what": ["lluvias intensas"], "from": None, "until": None, "loose": {dep: {"rank": 3, "in": ["X"], "alone": True}}}
-        return {"rule": "departamento-sube", "dep": dep, "rank": 3, "single": "leído solo en X", "text": text, "proof": proof}
+        said = {"what": ["lluvias intensas"], "from": None, "until": None, "hazards": ["lluvias"], "loose": {dep: {"rank": 3, "in": ["los mapas del SENAMHI"]}}}
+        return {"rule": "departamento-sube", "dep": dep, "rank": 3, "single": "leído solo en X", "text": text, "proof": {"sure": [], "loose": {RAIN_24H: said}}}
     held = {**later, "changes": [rise("14", "Lambayeque sube de amarillo a rojo (leído solo en X): lluvias."), rise("16", "Loreto (leído solo en X).")]}
     again = B.build(feed, {}, None, DEC, held)
     assert [x["text"] for x in again["changes"]] == ["Lambayeque sube de amarillo a rojo: lluvias.", "Loreto (leído solo en X)."]
@@ -1006,8 +1023,13 @@ def test_the_note_asks_to_act_now_not_to_confirm_first(dec_items):
 def _said(it, now):
     """[(«peligro en departamento», texto del cambio)] de un aviso solo, si está activo a esa hora."""
     doc = _news([it], now=now)
-    return [("{} en {}".format(doc["events"][0]["what"], B.DEP_NAMES[doc["events"][0]["deps"][0]]), c["text"])
-            for c in _new_warnings(doc["changes"]).values()]
+    return [(_head(doc["events"][0]), c["text"]) for c in _new_warnings(doc["changes"]).values()]
+
+
+def _head(ev, level=B.rank_in):
+    """El peligro y el primer departamento de los que tienen el nivel más alto."""
+    top = max(level(ev, d) for d in ev["deps"])
+    return f"{ev['what']} en {B.DEP_NAMES[next(d for d in ev['deps'] if level(ev, d) == top)]}"
 
 
 def test_a_river_warning_says_which_river(dec_items):
@@ -1021,7 +1043,8 @@ def test_a_river_warning_says_which_river(dec_items):
 
 
 def test_the_subject_keeps_hazard_and_place_in_real_warnings(dec_items):
-    """El asunto corta a los 90 caracteres. Con la marca antes del lugar, los avisos de huaicos perdían el departamento."""
+    """El asunto corta a los 90 caracteres. Con la marca antes del lugar, los avisos de huaicos perdían el departamento. El lugar
+    es el primero de los de nivel más alto."""
     worst = [i for i in dec_items.values() if B.rank_of(i) >= 2 and B.is_fen(i)]
     new = [pair for it in worst for pair in _said(it, MORNING) + _said(it, DEC)]
     assert len(new) >= 12 and not [text for head, text in new if head not in text[:89]]
@@ -1033,15 +1056,17 @@ def _high_with_places(dec_items):
 
 def _second_edition(it, before):
     """[(lo que va antes de la marca, texto del cambio)] de la edición que sigue a otra donde el aviso estaba como dice ``before``."""
+    gone = before == {"phase": "vigente"}
+    if gone:
+        it = {**it, "aviso": {"num": 533, "year": 2026, "title": "Lluvias en la sierra"}, "kind": "pronostico"}
     prev = copy.deepcopy(B.build(_feed([it]), {}, None, DEC))
     for old in prev["state"]["events"].values():
         old.update(before)
-    gone = before == {"phase": "vigente"}
-    doc = B.build(_feed([{**it, "aviso": {"cancelled": True}, "kind": "pronostico"} if gone else it]), {}, None, DEC, prev)
+    doc = B.build(_feed([{**it, "aviso": {**it["aviso"], "cancelled": True}} if gone else it]), {}, None, DEC, prev)
     if not doc["events"]:
         return []  # ya no regía a esa hora
     e = doc["events"][0]
-    head = e["title"] if gone else f"{e['what']} en {B.DEP_NAMES[e['deps'][0]]}"
+    head = "aviso N° 533 del SENAMHI, «Lluvias en la sierra»" if gone else _head(e, B.rank_now_in if before.get("phase") else B.rank_in)
     return [(head, c["text"]) for c in doc["changes"] if c["rule"].startswith("aviso-")]
 
 
@@ -1050,7 +1075,7 @@ def test_what_and_where_come_before_the_mark_in_every_subject(dec_items, before,
     """Al subir, empezar o cancelarse, el peligro y el lugar van antes de decir en qué canal se leyó."""
     said = [pair for it in _high_with_places(dec_items) for pair in _second_edition(it, before)]
     for head, text in said:
-        first = re.split(r"\(leído|\(SENAMHI", text)[0]
+        first = re.split(r"\(leído|\(según", text)[0]
         assert first.startswith(start) and head in first, text
     assert len(re.findall("leído solo|según la tabla", " ".join(text for _, text in said))) >= 4
 

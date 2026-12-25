@@ -259,7 +259,8 @@ function body(doc, changes, gap, full, siteUrl = '') {
 function subjectMark(c, lead) {
   if (!c.single || lead.includes(c.single) || !c.text.includes(c.single)) return '';
   if (!/leído solo en|un solo canal/.test(c.single)) return ' · falta leer su nivel o sus lugares';
-  return c.single.startsWith('en ') ? ' · en parte, leído en un solo canal' : ' · leído en un solo canal';
+  // «en Lima, leído solo en…» o «huaicos, leído solo en…»: lo demás sí lo llevan dos.
+  return c.single.startsWith('leído') ? ' · leído en un solo canal' : ' · en parte, leído en un solo canal';
 }
 
 /** El asunto: en un correo de cambios, el cambio principal (lo que hay que saber sin abrirlo), no el estado de siempre. */

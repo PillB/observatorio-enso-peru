@@ -120,6 +120,8 @@ de más, no con una confirmación falsa. En cada departamento:
 - si el nivel sale de los mapas o de la tabla, basta otro canal que anuncie el mismo aviso sin decir un nivel único: los
   boletines del COEN traen «Varios niveles» y el Telegram a menudo no dice ninguno;
 - un nivel que solo dice el texto de un mensaje necesita otro canal con ese nivel, y vale en los lugares que el texto nombra;
+- una fila de la tabla da su nivel en los departamentos que su título nombra uno por uno; de una región («costa norte y sierra»)
+  solo anuncia el aviso, porque los mapas dan ese nivel en unos pocos de sus departamentos;
 - si dos canales lo anuncian y ninguno dice ese nivel ahí, porque la tabla y los mapas no nombran el lugar o no se pudo leer
   dónde rige, el aviso dice «leído en A y B, pero no su nivel ahí», no que se leyó en uno solo.
 
@@ -130,9 +132,16 @@ Loreto, leído solo en su Telegram». Si no se leyó en qué lugares rige («en 
 solo en…» o, si dos canales dicen lo mismo, «leído en A y B, pero no en qué lugares».
 
 La frase de un cambio («Nuevo aviso…», «Sube a…», «Ya rige…») se arma con los peligros y los lugares leídos, que son los que se
-comprobaron, no con el título del mensaje, que puede decir más. De un aviso hidrológico de la capa del SENAMHI dice también el río. El título sí aparece en la lista de avisos, con su enlace.
-Un departamento que sube dice los peligros de los avisos que lo ponen en ese nivel; si está respaldado, sin los que solo dice
-un aviso sin respaldar.
+comprobaron, no con el título del mensaje, que puede decir más. Si son más de tres lugares, van primero los de nivel más alto. De
+un aviso hidrológico de la capa del SENAMHI dice también el río. El título sí aparece en la lista de avisos, con su enlace. Un aviso
+cancelado se nombra con el número y el título de la tabla, que es la que dice que se canceló.
+
+Un departamento que sube dice todos los peligros de los avisos que hoy le dan ese nivel, y marca solo los que lleva un canal: «Lima
+sube de amarillo a rojo (huaicos y activación de quebradas, leído solo en el Telegram del SENAMHI): lluvias intensas y huaicos…».
+Un rojo que empieza pasado mañana no entra en la frase ni respalda al de hoy. Si hoy no rige ninguno, dice desde cuándo.
+
+Las frases distinguen el nivel del aviso del nivel de hoy: un aviso que tiene su día rojo mañana y hoy está en naranja dice «Ya rige
+el aviso del SENAMHI (hoy, naranja)», con los lugares de hoy.
 
 **Cada canal responde solo por su propio registro.** Los mapas, por el fenómeno (`cod_fen`), las fechas y los distritos que
 ellos traen; la tabla, por el peligro, las fechas y los lugares de su fila; un mensaje, por su texto. Un mensaje puede
@@ -140,7 +149,7 @@ enlazar un aviso rojo de verdad y sumarle huaicos, un tsunami, otro departamento
 respaldado, y citar el mismo número no prueba nada. Cuentan también los peligros que el boletín no sigue, menos el viento, el
 frío y El Niño, que un aviso de lluvias nombra de paso. Otro registro es del mismo aviso si dice todos sus peligros, cubre sus
 fechas (empieza a lo más medio día después de ahora y termina a lo más un día antes) y es de la misma clase: «en este momento
-llueve en Canta» no anuncia el aviso de mañana. En los ríos basta el mismo número si los dos hablan de una crecida, porque el
+llueve en Canta» no anuncia el aviso de mañana. En los ríos basta el mismo número y el mismo río si los dos hablan de una crecida, porque el
 COEN repite el aviso un día y la capa lo mantiene tres. Un aviso sin asunto («Aviso meteorológico N° 534») cuenta como de lluvias
 solo si lo dicen su título, los mapas o la fila que cita: puede ser de viento o de calor.
 
