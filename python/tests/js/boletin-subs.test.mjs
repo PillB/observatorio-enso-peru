@@ -143,6 +143,7 @@ describe('suscripción al boletín', () => {
     const damaged = now.baja.slice(0, -2) + (now.baja.endsWith('AA') ? 'BB' : 'AA');
     const post = (t) => handle(new Request(`${ORIGIN}/api/boletin/baja?t=${t}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' }), env);
     const said = new Set();
+    // «old.baja» es también el segundo intento de quien ya se dio de baja y no vio la respuesta del primero.
     for (const t of [old.baja, old.preferencias, damaged, now.confirmar, 'roto', undefined]) {
       for (const r of [await req('baja', { body: { t } }), await post(t)]) {
         assert.equal(r.status, 404, String(t));
@@ -150,7 +151,11 @@ describe('suscripción al boletín', () => {
       }
     }
     assert.equal(said.size, 1, [...said].join('\n'));
-    assert.match([...said][0], /no se borró nada/);
+    assert.match([...said][0], /ya no tiene una suscripción que borrar/);
+    assert.deepEqual(rows().map((r) => r.status), ['activa']);
+    // La clave de preferencias solo borra desde la página: ni desde otro sitio ni con el botón del programa de correo.
+    assert.equal((await post(now.preferencias)).status, 404);
+    assert.equal((await req('baja', { body: { t: now.baja }, origin: 'https://otro.example' })).status, 403);
     assert.deepEqual(rows().map((r) => r.status), ['activa']);
     assert.equal((await post(now.baja)).status, 200);
     assert.deepEqual(rows(), []);

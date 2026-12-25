@@ -463,7 +463,8 @@ async function api(path, body) {
     const r = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
     let j = {};
     try { j = await r.json(); } catch { /* sin cuerpo */ }
-    return { ok: r.ok, status: r.status, ...j };
+    // Un 200 que no es la respuesta de la API (una página de aviso, un proxy) no quiere decir que se hizo.
+    return { status: r.status, ...j, ok: r.ok && j.ok === true };
   } catch {
     return { ok: false, status: 0, error: 'No hay conexión con el servidor. Inténtelo de nuevo en un momento.' };
   }
@@ -485,7 +486,8 @@ function tokenPanel(kind) {
 /** Quita el enlace del correo de la dirección cuando ya se usó (confirmar, dar de baja). Sin esto, al recargar volvía
  * a pedir «Falta un paso: confirme…» a quien ya confirmó, o «¿Dejar de recibir?» a quien ya se dio de baja, y la
  * clave de su suscripción quedaba en el historial y en lo que se copia de la barra (con la de baja, cualquiera que
- * la reciba da de baja a esa persona). Las preferencias se quedan: se pueden volver a cambiar. */
+ * la reciba da de baja a esa persona). Las preferencias se quedan, porque se pueden volver a cambiar, aunque con esa
+ * clave también se puede borrar la suscripción (T100 en docs/TRADEOFFS.md). */
 /** Dueño de la dirección del Boletín pintado (se renueva en cada pintado, ``after``). */
 let OWNER = null;
 

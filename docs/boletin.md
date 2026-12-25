@@ -245,15 +245,15 @@ estado no se guarda si Gmail falla): `n8n/test/e2e-boletin.sh n8nio/n8n:2.44.4 /
 Cualquiera puede suscribirse desde la pestaña (**Recibir por correo**): pone su correo, elige frecuencia y,
 si quiere, departamentos, y acepta el aviso de privacidad. Nada se activa hasta que pulsa **Confirmar** en el correo
 que le llega (doble confirmación). Cada correo trae **Cambiar preferencias** y **Darse de baja**; la baja borra la
-fila al momento, igual que «Borrar mis datos» en la página de preferencias. Un enlace dañado, o el de una suscripción
-anterior a la de ahora, responde que no se borró nada y manda a usar el del último correo.
+fila al momento, igual que «Borrar mis datos» en la página de preferencias. Un enlace dañado, ya usado o de una
+suscripción anterior dice que no tiene nada que borrar y manda a usar el del último correo.
 
 | Riesgo | Qué lo evita |
 | --- | --- |
 | Suscribir a otro | Doble confirmación; una dirección recibe como máximo 3 correos de confirmación por día |
 | Averiguar quién está suscrito | La respuesta es la misma para una dirección nueva y una ya suscrita (a esta le llega «ya está suscrito» con su enlace de preferencias) |
 | Programas que llenan formularios | Campo trampa invisible, tiempo mínimo de llenado, 5 pedidos por conexión al día y un tope diario total |
-| Enlaces falsificados | Cada enlace lleva una firma (HMAC) con su uso (confirmar, baja, preferencias); uno alterado o de otro uso no sirve |
+| Enlaces falsificados | Cada enlace lleva una firma (HMAC) con su uso (confirmar, baja, preferencias); uno alterado o de otro uso no sirve. El de preferencias, además de cambiarlas, puede borrar esa misma suscripción desde la página (T100 en [TRADEOFFS.md](TRADEOFFS.md)) |
 | Pedidos desde otra web | Confirmar y cambiar preferencias exigen el mismo origen; la baja en un clic no (así funciona en Gmail) |
 | Datos personales (Ley 29733 y su reglamento, DS 016-2024-JUS) | Solo se guarda el correo, las preferencias y las fechas; se usan solo para el boletín; las pendientes se borran a los 7 días (al suscribirse alguien y cada vez que n8n lee la lista, cada hora; un enlace de confirmación vencido ya no confirma aunque la fila siga); pedir de nuevo el correo renueva el plazo; el aviso de privacidad está junto al formulario |
 

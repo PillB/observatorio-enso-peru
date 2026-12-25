@@ -475,9 +475,42 @@ def test_erasing_from_preferences_erases_and_an_old_link_says_it_did_not(backend
         pg.goto("about:blank")
         pg.goto(old["baja"])
         pg.locator("#bol-token-go").click()
-        expect(pg.locator("#bol-token-st")).to_contain_text("no se borró nada")
+        expect(pg.locator("#bol-token-st")).to_contain_text("ya no tiene una suscripción que borrar")
         expect(pg.locator("#bol-token-st")).not_to_contain_text("No recibirá más")
         assert "eva@example.pe" in _listed(pg, base)
+    finally:
+        ctx.close()
+
+
+def test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done(backend, browser):
+    """Mientras se guarda no se puede borrar, y al revés. Si el pedido de borrar falla, o responde algo que no es la API,
+    la página no dice que se borró y deja intentar otra vez."""
+    ctx = _ctx(browser, base_url=backend)
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true;")
+    try:
+        pg = _page(ctx)
+        mine = _subscribed(pg, backend, "iris@example.pe")
+        pg.goto(mine["preferencias"])
+        save, erase, said = pg.locator("#bol-token-go"), pg.locator("#bol-token-del"), pg.locator("#bol-token-st")
+        expect(save).to_be_enabled()
+        held = []
+        pg.route("**/api/boletin/preferencias", held.append)
+        save.click()
+        expect(erase).to_be_disabled()
+        held[0].continue_()
+        expect(said).to_contain_text("Preferencias guardadas")
+        expect(erase).to_be_enabled()
+        held.clear()
+        pg.route("**/api/boletin/baja", held.append)
+        for answer in ({"status": 500, "body": '{"ok":false,"error":"Error del servidor."}'}, {"status": 200, "body": "<p>Un momento…</p>"}):
+            erase.click()
+            expect(save).to_be_disabled()
+            expect(erase).to_be_disabled()
+            held.pop().fulfill(**answer)
+            expect(erase).to_be_enabled()
+            expect(save).to_be_enabled()
+            expect(said).not_to_contain_text("se borró")
+        assert "iris@example.pe" in _listed(pg, backend)
     finally:
         ctx.close()
 

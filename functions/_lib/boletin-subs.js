@@ -100,7 +100,8 @@ async function fromToken(env, db, purpose, t) {
   if (typeof t !== 'string' || !/^[0-9a-f]{32}[A-Za-z0-9_-]{43}$/.test(t)) return null;
   const row = await db.prepare('SELECT * FROM boletin_subs WHERE id = ?').bind(t.slice(0, 32)).first();
   if (!row) return null;
-  return same(t, await token(env, purpose, row.id, row.email)) ? row : null;
+  for (const p of [purpose].flat()) if (same(t, await token(env, p, row.id, row.email))) return row;
+  return null;
 }
 
 // --------------------------------------------------------------------------------------------- validación
@@ -333,24 +334,26 @@ async function confirm(request, env, url, db) {
   return json({ ok: true });
 }
 
-/** Lo mismo para una clave dañada, de otro uso o de una suscripción que ya no está: no dice cuál de las tres es, y no
- * dice que se borró algo si no se borró. */
-const NOT_REMOVED = 'Con este enlace no se borró nada: está incompleto o es de una suscripción que ya no existe. Si le siguen llegando boletines, use «Darse de baja» del último que recibió.';
+/** La misma frase para una clave dañada, de otro uso, ya usada o de una suscripción anterior: no dice cuál es, sirve en
+ * todas y nunca da por hecho algo que no pasó. */
+const NOT_REMOVED = 'Este enlace ya no tiene una suscripción que borrar: ya se borró, es de una suscripción anterior o está incompleto. Si le siguen llegando boletines, use «Darse de baja» del último que recibió.';
 
 async function unsubscribe(request, env, url, db) {
   const ct = (request.headers.get('Content-Type') || '').toLowerCase();
   let t = url.searchParams.get('t');
+  let uses = ['baja'];
   if (ct.startsWith('application/json')) {
-    // Desde la página: mismo origen.
+    // Desde la página: mismo origen. Sirve también la clave de preferencias, porque esa página ofrece «Borrar mis datos
+    // y darme de baja».
     if (!sameOrigin(request, url)) return fail(403, 'Origen no permitido.');
     t = (await readJson(request))?.t;
+    uses = ['baja', 'preferencias'];
   } else {
     // RFC 8058: el programa de correo manda «List-Unsubscribe=One-Click» por POST, desde su servidor.
     const body = (await request.text()).slice(0, 200);
     if (!/(^|&)List-Unsubscribe=One-Click(&|$)/.test(body)) return fail(400, 'Falta List-Unsubscribe=One-Click.');
   }
-  // También con la clave de preferencias: esa página ofrece «Borrar mis datos y darme de baja».
-  const row = (await fromToken(env, db, 'baja', t)) || (await fromToken(env, db, 'preferencias', t));
+  const row = await fromToken(env, db, uses, t);
   if (!row) return fail(404, NOT_REMOVED);
   await db.prepare('DELETE FROM boletin_subs WHERE id = ?').bind(row.id).run();
   return json({ ok: true });

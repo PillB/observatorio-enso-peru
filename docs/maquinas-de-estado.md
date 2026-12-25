@@ -438,7 +438,7 @@ stateDiagram-v2
   Activa --> Activa: preferencias (frecuencia válida o 422)
   Activa --> [*]: baja (página, preferencias o RFC 8058)
   note right of Pendiente: confirmar con más de 7 días → 404 aunque la limpieza no haya pasado
-  note right of Activa: baja con una clave dañada o de una suscripción anterior → 404 «no se borró nada»
+  note right of Activa: baja con una clave dañada, ya usada o de una suscripción anterior → 404, «ya no tiene una suscripción que borrar»
 ```
 
 En la página, el panel del enlace (`wireToken`) tiene su propia máquina: enlace incompleto · listo → enviando → hecho

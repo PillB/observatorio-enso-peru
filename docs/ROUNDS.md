@@ -29,7 +29,7 @@ inventadas, nunca con las de quienes están suscritos.
 | R3 | Tres rutas. Detalle abajo | «una baja que no borró nada lo dice, sin revelar si esa suscripción existe» |
 | R4 | Cinco dudas, abajo | Las de cada una |
 | R5 | `unsubscribe()` en `boletin-subs.js` y `wireErase()` en `boletin.js` | Las mismas |
-| R6 | Con la función anterior fallan las dos pruebas nuevas de `boletin-subs.test.mjs` | `boletin-subs.test.mjs` |
+| R6 | Con la función anterior fallan las dos pruebas nuevas de `boletin-subs.test.mjs`; con la página anterior, las dos nuevas del recorrido | `boletin-subs.test.mjs` |
 | R7 | Si la base no responde, la función falla y la página dice que no se pudo; nunca que se borró | Sin prueba nueva: es el camino de error que ya tenía |
 | R8 | Informe en el PR. Queda aparte el aviso de privacidad del formulario | Sin prueba: es un informe |
 
@@ -37,17 +37,21 @@ inventadas, nunca con las de quienes están suscritos.
 
 Alternativas: mandar a la página la clave de baja junto con las preferencias, que reparte una clave más; buscar por correo a quién
 fue de un enlace viejo, que obliga a firmar toda la lista en cada pedido; aceptar la clave de preferencias de la misma fila y decir
-la verdad cuando no se borró nada (elegida).
+la verdad cuando no hay nada que borrar (elegida).
 
 1. ¿Y si la respuesta revela quién está suscrito? Fixed: una clave dañada, una de otro uso y la de una fila que ya no está reciben
    la misma frase (`boletin-subs.test.mjs`).
-2. ¿Y si alguien recibe reenviado el enlace de preferencias y borra a otro? Does not apply: con ese enlace ya podía dejarlo sin
-   avisos cambiando la frecuencia y los departamentos, y el enlace de baja va en el mismo correo.
-3. ¿Y si el programa de correo repite el pedido de baja? El segundo recibe 404 y la persona ya está fuera. Does not apply: hoy ese
-   pedido no se usa, porque el nodo de Gmail no deja poner la cabecera.
-4. ¿Y si se toca dos veces, o se guarda y se borra a la vez? Fixed: los botones esperan la respuesta (`wireErase`, la prueba del
-   recorrido toca dos veces).
-5. ¿Y si la página vuelve a decir algo que no pasó? Fixed: la prueba compara lo que dice con la lista que lee n8n.
+2. ¿Y si alguien recibe el enlace de preferencias y borra a otro? Solo vale desde la página, no con el botón del programa de
+   correo. Lo que queda es Trade-off T100.
+3. ¿Y si se borró, la respuesta se perdió y la persona lo intenta otra vez? Fixed: la primera frase decía «no se borró nada», y era
+   lo contrario de lo que pasó. La de ahora es cierta también ahí (`boletin-subs.test.mjs`).
+4. ¿Y si se toca dos veces, o se guarda y se borra a la vez? Fixed: los botones esperan la respuesta
+   (`test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done`).
+5. ¿Y si la página vuelve a decir algo que no pasó? Fixed: la prueba compara lo que dice con la lista que lee n8n, y una respuesta 200
+   que no es la de la API ya no cuenta como hecha.
+
+**Queda pendiente:** quien usó «Borrar mis datos» antes de este arreglo puede seguir en la lista. No se guarda quién lo pulsó, así que
+decide el propietario si se avisa en el boletín siguiente.
 
 **Lo que enseñó:** para no revelar un dato basta decir la misma frase cierta en todos los casos. Una prueba de una promesa lee lo que
 quedó guardado, no el mensaje.
