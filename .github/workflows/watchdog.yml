@@ -50,6 +50,7 @@ jobs:
         if: always()
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://enso-peru.pages.dev/' }}
+          TORMENTAS: ${{ vars.TORMENTAS }}
         with:
           script: |
             const { run } = require('./.github/scripts/tablero-vigila.cjs');

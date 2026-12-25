@@ -69,7 +69,7 @@ Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo d
 
    const DATOS = new URL('../../../tablero/<carpeta>/', import.meta.url);
 
-   export async function montar(caja, { resto }) {
+   export async function montar(caja, { resto, anota }) {
      const r = await fetch(new URL('indicadores.json', DATOS));
      if (!r.ok) throw new Error(`indicadores.json: HTTP ${r.status}`);
      const doc = await r.json();
@@ -93,6 +93,7 @@ Para una subpestaña pública no hace falta tocar `app.js`, `publico.js`, `sitio
 * Escribe el título (`h1`), el menú de subpestañas y los avisos. El módulo empieza en `h2`.
 * Llama a `montar` una vez por dirección, con una caja nueva y vacía. La consulta de cada minuto no toca la caja: una búsqueda a medio escribir se conserva.
 * `resto` es lo que sigue al id: en `#/publico/fen/agua` vale `agua`. Así una subpestaña tiene sus propias secciones con dirección.
+* `anota(resto)` cambia lo que sigue al id en la dirección **sin volver a dibujar la caja**. Sirve cuando la persona elige algo adentro, como un departamento: al recargar o al enviar el enlace se ve lo mismo. «Atrás» sale de la subpestaña, no deshace la elección. Si la dirección ya es otra, no escribe ([E26](../rca-carrera-direccion-memoria.md)).
 * Si algo falla, dice cuál subpestaña, en qué paso y por qué, y lo deja en la consola. A los 15 segundos sin terminar, también lo dice. Las demás pestañas siguen.
 * Pide recargar en vez de reintentar solo: no todos los navegadores vuelven a pedir un módulo que falló.
 

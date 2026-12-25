@@ -1,4 +1,5 @@
-"""Valida los documentos del tablero (los tres del contrato v1 y los dos de dengue): estructura (JSON Schema) y significado.
+"""Valida los documentos del tablero (los tres del contrato v1, el de tormentas y los dos de dengue): estructura (JSON Schema) y
+significado.
 
 Uso:
     python validar.py externo ruta.json        # 0 si cumple; 1 y la lista de fallas si no
@@ -9,6 +10,7 @@ Necesita ``jsonschema`` (solo para pruebas: el sitio no lo usa). Cada falla dice
 
 from __future__ import annotations
 
+import base64
 import copy
 import json
 import re
@@ -19,8 +21,15 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 AQUI = Path(__file__).resolve().parent
-TIPOS = ("externo", "interno", "prospectiva", "dengue", "dengue-resumen")
+TIPOS = ("externo", "interno", "prospectiva", "tormentas", "dengue", "dengue-resumen")
 LIMA = timezone(timedelta(hours=-5))
+#: En la malla de probabilidad: fuera del Perú y sin dato. Los dos se leen como «no se sabe», nunca como 0.
+FUERA, SIN_DATO = 254, 255
+#: De qué minuto a qué minuto, desde la imagen, va cada ventana.
+MINUTOS = [(30, 90), (90, 150), (150, 210), (210, 390)]
+#: Con una imagen más vieja que esto el motor no publica (``ciclo.EDAD_MAXIMA``), más lo que tarda el cálculo.
+EDAD = timedelta(minutes=60)
+UBIGEO = AQUI.parents[2] / "python" / "enso" / "data" / "ubigeo.json"
 
 
 def _t(s: str) -> datetime:
@@ -151,6 +160,94 @@ def reglas_prospectiva(doc: dict) -> list[str]:
     return fallas
 
 
+def _celdas(m: dict) -> list[int]:
+    pares = base64.b64decode(m["datos"], validate=True)
+    return [v for v, n in zip(pares[::2], pares[1::2]) for _ in range(n)]
+
+
+def _mallas(doc: dict) -> list[str]:
+    todas = [("lluvia", doc["lluvia"]), *((f"ventana {v['ventana']}", v["malla"]) for v in doc["ventanas"])]
+    fallas = [f"T1 {n}: {len(_celdas(m))} celdas, se esperaban {m['filas'] * m['columnas']}"
+              for n, m in todas if len(_celdas(m)) != m["filas"] * m["columnas"]]
+    cajas = {tuple(v["malla"][k] for k in ("norte", "oeste", "paso", "filas", "columnas")) for v in doc["ventanas"]}
+    fallas += [f"T1 las ventanas no cubren el mismo recuadro: {sorted(cajas)}"] if len(cajas) > 1 else []
+    return fallas + [f"T1 {n}: hay una probabilidad entre 101 y 253" for n, m in todas[1:] if any(100 < x < FUERA for x in _celdas(m))]
+
+
+def _ventanas(doc: dict) -> list[str]:
+    v = doc["ventanas"]
+    imagen = _t(doc["imagen"]["hora"])
+    minutos = [tuple((_t(x[k]) - imagen) / timedelta(minutes=1) for k in ("desde", "hasta")) for x in v]
+    bien = minutos == MINUTOS and [x["ventana"] for x in v] == [1, 2, 3, 4]
+    fallas = [] if bien else [f"T2 las ventanas van en minutos desde la imagen {minutos} y debían ir {MINUTOS}, numeradas de 1 a 4"]
+    if doc["venceEn"] != v[0]["hasta"]:
+        fallas.append(f"T3 vence a las {doc['venceEn']} y la primera ventana termina a las {v[0]['hasta']}")
+    if not timedelta(0) <= _t(doc["generadoEn"]) - imagen <= EDAD:
+        fallas.append(f"T4 imagen de las {doc['imagen']['hora']} y cálculo de las {doc['generadoEn']}: tiene que salir hasta {EDAD} después")
+    return fallas
+
+
+def _en_malla(celdas: list[int], m: dict, lat: float, lon: float) -> int:
+    return celdas[int((m["norte"] - lat) / m["paso"]) * m["columnas"] + int((lon - m["oeste"]) / m["paso"])]
+
+
+def _segun_el_mapa(doc: dict) -> dict[str, list]:
+    """Lo que el mapa dice de cada capital de distrito, por ubigeo; None donde no hay dato."""
+    mallas = [(_celdas(v["malla"]), v["malla"]) for v in doc["ventanas"]]
+    salen = {}
+    for d in json.loads(UBIGEO.read_text(encoding="utf-8"))["districts"]:
+        p = [_en_malla(c, m, round(d["lat"], 3), round(d["lon"], 3)) for c, m in mallas]
+        salen[d["ubigeo"]] = [x if x < FUERA else None for x in p]
+    return salen
+
+
+def _llega(p: list) -> bool:
+    return any(x is not None and x >= 10 for x in p)
+
+
+def _lista_y_mapa(doc: dict) -> list[str]:
+    """La lista de distritos y el mapa salen de la misma cuenta: si dicen distinto, o a la lista le falta uno, algo está mal."""
+    en_mapa = _segun_el_mapa(doc)
+    fallas = [f"T5 distrito repetido: {u}" for u in _repetidos([d["ubigeo"] for d in doc["distritos"]])]
+    lista = {d["ubigeo"]: d["p"] for d in doc["distritos"]}
+    fallas += [f"T6 {u}: la lista dice {p} y el mapa {en_mapa.get(u)}" for u, p in lista.items() if p != en_mapa.get(u)]
+    return fallas + _no_estan(lista, en_mapa, doc["capitales"])
+
+
+def _por_departamento(en_mapa: dict[str, list]) -> dict[str, dict]:
+    cuentas = {c: {"total": 0, "sinDato": {}} for c in sorted({u[:2] for u in en_mapa})}
+    for u, p in en_mapa.items():
+        cuentas[u[:2]]["total"] += 1
+        faltan = "".join(str(k) for k, x in enumerate(p, 1) if x is None)
+        if faltan:
+            cuentas[u[:2]]["sinDato"][faltan] = cuentas[u[:2]]["sinDato"].get(faltan, 0) + 1
+    return cuentas
+
+
+def _no_estan(lista: dict[str, list], en_mapa: dict[str, list], dicen: dict[str, dict]) -> list[str]:
+    faltan = [u for u, p in en_mapa.items() if u not in lista and _llega(p)]
+    fallas = [f"T9 llegan a 10 % en el mapa y no están en la lista: {faltan[:5]}"] if faltan else []
+    otras = [(c, x) for c, x in _por_departamento(en_mapa).items() if x != dicen.get(c)]
+    return fallas + [f"T10 departamento {c}: según el mapa {x} y el documento dice {dicen.get(c)}" for c, x in otras[:1]]
+
+
+def _recorrido(t: dict, imagen: str) -> list[str]:
+    horas = [x["hora"] for x in reversed(t["pasado"])] + [imagen] + [x["hora"] for x in t["futuro"]]
+    return [] if horas == sorted(set(horas)) else [f"T7 tormenta {t['id']}: horas desordenadas {horas}"]
+
+
+def reglas_tormentas(doc: dict) -> list[str]:
+    fallas = _mallas(doc) + _ventanas(doc)
+    if fallas:
+        return fallas
+    fallas = _lista_y_mapa(doc)
+    for t in doc["tormentas"]:
+        fallas += _recorrido(t, doc["imagen"]["hora"])
+    if len(doc["tormentas"]) > doc["tormentasVistas"]:
+        fallas.append(f"T8 {len(doc['tormentas'])} tormentas en la lista y {doc['tormentasVistas']} vistas")
+    return fallas
+
+
 def _conteo_chico(f: dict) -> list[str]:
     """Una suma de casillas tapadas nunca da 1 a 4: si sale, alguien publicó un grupo que se suprime."""
     return [f"D1 {f['codigo']}: «{k}» = {f[k]['casos']}, un grupo de 1 a 4 personas se suprime" for k in ("ultimas4", "anteriores4") if 0 < f[k]["casos"] < 5]
@@ -170,8 +267,8 @@ def reglas_dengue_resumen(doc: dict) -> list[str]:
     return [f"D5 {k}: dice {doc[k]['total']} y trae {len(doc[k]['codigos'])} códigos" for k in ("alto", "entra") if doc[k]["total"] != len(doc[k]["codigos"])]
 
 
-REGLAS = {"externo": reglas_externo, "interno": reglas_interno, "prospectiva": reglas_prospectiva, "dengue": reglas_dengue,
-          "dengue-resumen": reglas_dengue_resumen}
+REGLAS = {"externo": reglas_externo, "interno": reglas_interno, "prospectiva": reglas_prospectiva, "tormentas": reglas_tormentas,
+          "dengue": reglas_dengue, "dengue-resumen": reglas_dengue_resumen}
 
 
 def validar(tipo: str, doc: dict) -> list[str]:
@@ -184,6 +281,16 @@ def validar(tipo: str, doc: dict) -> list[str]:
 
 def _buscar(doc: dict, lista: str, **campos) -> dict:
     return next(x for x in doc[lista] if all(x.get(k) == v for k, v in campos.items()))
+
+
+def _pinta(m: dict, valor: int) -> None:
+    """Cambia la primera celda de una malla, que cae en el mar: ninguna capital de distrito la mira."""
+    pares = base64.b64decode(m["datos"])
+    m["datos"] = base64.b64encode(bytes((valor, 1, pares[0], pares[1] - 1)) + pares[2:]).decode()
+
+
+def _mueve(hora: str, minutos: int) -> str:
+    return f"{_t(hora) + timedelta(minutes=minutos):%Y-%m-%dT%H:%M:%SZ}"
 
 
 #: (documento, daño, regla que debe fallar). Una fila por regla: si se quita la regla, su fila lo delata.
@@ -217,6 +324,21 @@ DANOS = [
     ("prospectiva", lambda d: d["corridas"].pop(1), "P7"),
     ("prospectiva", lambda d: d["expuestos"][0].update(cantidad=500), "P8"),
     ("prospectiva", lambda d: d["pronosticos"][0]["probabilidades"][0].update(p=62), "ESQUEMA"),
+    ("tormentas", lambda d: d["lluvia"].update(filas=499), "T1"),
+    ("tormentas", lambda d: d["ventanas"][3]["malla"].update(norte=0), "T1"),
+    ("tormentas", lambda d: d["ventanas"][2].update(ventana=4), "T2"),
+    ("tormentas", lambda d: d["imagen"].update(hora="2027-01-04T11:40:00Z"), "T2"),
+    ("tormentas", lambda d: d.update(venceEn=d["ventanas"][1]["hasta"]), "T3"),
+    ("tormentas", lambda d: d.update(generadoEn=d["ventanas"][0]["hasta"]), "T4"),
+    ("tormentas", lambda d: d["distritos"].append(d["distritos"][0]), "T5"),
+    ("tormentas", lambda d: d["distritos"][0]["p"].__setitem__(3, 95), "T6"),
+    ("tormentas", lambda d: d["tormentas"][0]["futuro"].reverse(), "T7"),
+    ("tormentas", lambda d: d.update(tormentasVistas=0), "T8"),
+    ("tormentas", lambda d: d["distritos"].pop(), "T9"),
+    ("tormentas", lambda d: d["capitales"]["24"]["sinDato"].update({"34": 3}), "T10"),
+    ("tormentas", lambda d: _pinta(d["ventanas"][2]["malla"], 120), "T1"),
+    ("tormentas", lambda d: d.update(generadoEn=_mueve(d["imagen"]["hora"], -1)), "T4"),
+    ("tormentas", lambda d: d.update(sedes=[]), "ESQUEMA"),
     ("dengue", lambda d: d["alto"][0]["anteriores4"].update(casos=4), "D1"),
     ("dengue", lambda d: d["otros"][0].update(esperado=99999), "D2"),
     ("dengue", lambda d: d["otros"][0].update(codigo=d["alto"][0]["codigo"]), "D3"),

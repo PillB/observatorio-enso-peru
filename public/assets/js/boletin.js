@@ -463,7 +463,8 @@ async function api(path, body) {
     const r = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
     let j = {};
     try { j = await r.json(); } catch { /* sin cuerpo */ }
-    return { ok: r.ok, status: r.status, ...j };
+    // Un 200 que no es la respuesta de la API (una página de aviso, un proxy) no quiere decir que se hizo.
+    return { status: r.status, ...j, ok: r.ok && j.ok === true };
   } catch {
     return { ok: false, status: 0, error: 'No hay conexión con el servidor. Inténtelo de nuevo en un momento.' };
   }
@@ -485,7 +486,8 @@ function tokenPanel(kind) {
 /** Quita el enlace del correo de la dirección cuando ya se usó (confirmar, dar de baja). Sin esto, al recargar volvía
  * a pedir «Falta un paso: confirme…» a quien ya confirmó, o «¿Dejar de recibir?» a quien ya se dio de baja, y la
  * clave de su suscripción quedaba en el historial y en lo que se copia de la barra (con la de baja, cualquiera que
- * la reciba da de baja a esa persona). Las preferencias se quedan: se pueden volver a cambiar. */
+ * la reciba da de baja a esa persona). Las preferencias se quedan, porque se pueden volver a cambiar, aunque con esa
+ * clave también se puede borrar la suscripción (T100 en docs/TRADEOFFS.md). */
 /** Dueño de la dirección del Boletín pintado (se renueva en cada pintado, ``after``). */
 let OWNER = null;
 
@@ -493,6 +495,22 @@ function dropToken(kind) {
   const p = params();
   p.delete(kind);
   OWNER?.replace(p); // tras la respuesta del servidor, la persona puede estar ya en otra pestaña (E26)
+}
+
+/** «Borrar mis datos y darme de baja». Mientras se pide, los dos botones esperan: con dos toques seguidos, el segundo
+ * pedido ya no encontraba la fila y su respuesta tapaba el «se borró» del primero. */
+function wireErase({ token, go, st, body }) {
+  const del = $('#bol-token-del', body);
+  del.addEventListener('click', async () => {
+    del.disabled = go.disabled = true;
+    st.textContent = 'Un momento…';
+    const r = await api('baja', { t: token });
+    if (r.ok) {
+      dropToken('preferencias');
+      body.innerHTML = '';
+    } else del.disabled = go.disabled = false;
+    st.textContent = r.ok ? 'Listo: se borró su correo de la lista. No recibirá más boletines.' : r.error || 'No se pudo. Inténtelo de nuevo.';
+  });
 }
 
 async function wireToken(kind, token, doc) {
@@ -512,16 +530,13 @@ async function wireToken(kind, token, doc) {
       <fieldset class="bol-deps-grid"><legend>Departamentos (ninguno = todo el país)</legend>${deps.map((s) => html`<label><input type="checkbox" name="deps" value="${s.code}" ${(prefs.deps || []).includes(s.code) ? 'checked' : ''}> ${s.name}</label>`)}</fieldset>
       <p class="small"><button type="button" class="linkish" id="bol-token-del">Borrar mis datos y darme de baja</button></p>`);
     go.disabled = false;
-    $('#bol-token-del')?.addEventListener('click', async () => {
-      const r = await api('baja', { t: token });
-      if (r.ok) dropToken(kind);
-      st.textContent = r.ok ? 'Listo: se borró su correo de la lista.' : r.error || 'No se pudo.';
-      if (r.ok) { go.disabled = true; body.innerHTML = ''; }
-    });
+    wireErase({ token, go, st, body });
   }
   go.addEventListener('click', async () => {
     go.disabled = true;
     st.textContent = 'Un momento…';
+    const erase = $$('#bol-token-del', body);
+    erase.forEach((b) => { b.disabled = true; });
     const payload = { t: token };
     if (kind === 'preferencias') {
       payload.frecuencia = $('input[name="frecuencia"]:checked', body)?.value || 'todo';
@@ -531,6 +546,7 @@ async function wireToken(kind, token, doc) {
     if (r.ok && kind !== 'preferencias') dropToken(kind);
     st.textContent = r.ok ? ({ confirmar: 'Suscripción confirmada. Le llegará el próximo boletín.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: 'Preferencias guardadas.' })[kind] : r.error || 'No se pudo. Inténtelo de nuevo.';
     go.disabled = r.ok && kind !== 'preferencias';
+    erase.forEach((b) => { b.disabled = false; });
   });
 }
 

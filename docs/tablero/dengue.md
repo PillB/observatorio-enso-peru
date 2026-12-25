@@ -1,8 +1,8 @@
 # Dengue por distrito: dónde mirar primero
 
 Cada día, `python/enso/tablero/dengue.py` escribe dos listas para las cuatro semanas que vienen. Son un pronóstico propio, no un
-aviso oficial, y los dos documentos lo dicen en su campo `nota`. La línea y la página del tablero que las muestran van en un
-cambio aparte: hasta entonces, las listas se calculan, se guardan y se comprueban, pero no se ven.
+aviso oficial, y los dos documentos lo dicen en su campo `nota`. Se ven en la subpestaña pública «Dengue por distrito» del
+tablero (`/tablero/#/publico/dengue`), y una línea de «Lo que viene» las resume. Qué hay en cada parte: [La página](#la-página).
 
 | Lista | Qué responde | Quiénes entran |
 |---|---|---|
@@ -153,12 +153,12 @@ posible desde el 6 de febrero de 2027. Si 90 días después del periodo falta un
 Con seis semanas comprobadas se empieza a juzgar, y se miran las últimas doce del modelo en uso. Se abre una incidencia si capta 2
 puntos menos de casos que el mejor de los dos mapas, si encuentra 5 puntos menos de brotes o si lo ocurrido cayó dentro del rango
 menos de 65 de cada 100 veces. En la prueba hacia atrás, con los mapas que guarda este registro, la primera alarma no habría sonado en
-ninguno de 74 tramos de doce semanas ni de 75 de unas seis; la segunda, en 0 de 20 y en 1 de 14. La segunda espera a que haya unos 20
-brotes: con menos, uno o dos lo cambian todo.
+ninguno de 74 tramos de doce semanas ni de 75 de unas seis; la segunda, en 0 de 20 y en 1 de 14. La segunda espera a que haya unos 30
+brotes (80 contando los repetidos: cada uno sale en 2,5 listas en promedio), porque con menos, uno o dos lo cambian todo.
 
 **Los dos mapas de este registro ven algo menos que uno de verdad:** cuentan 2 por cada semana con 1 a 4 casos, como el modelo, porque
 guardar su lista con los conteos completos dejaría deducir algunos. En la prueba hacia atrás, donde sí los ven, encuentran 1,2 puntos más
-de los inicios (el de cuatro semanas) y 2,4 más (el de dos). Hay que restarle eso a la ventaja que salga aquí. Contra esos mapas, la
+de los inicios (el de cuatro semanas) y 2,4 más (el de dos). Hay que restarle eso a la ventaja que salga aquí, y la página lo dice. Contra esos mapas, la
 primera alarma habría sonado en 4 de los 74 tramos y en 6 de los 75. Y en las semanas con menos de 50 distritos en «más casos», el mapa
 de cuatro semanas del registro es la misma lista: ahí no compara nada. Fuera de esas semanas, que la primera alarma no suene dice que el
 modelo no se dañó, no que le gane a un mapa: con el orden del modelo cambiado al azar o puesto al revés, habría sonado en 62 de los 74
@@ -217,6 +217,43 @@ de semanas, los 72 inicios que ya tenían casos ni lo de «baja».
 - **No reemplaza a otros puntajes.** Un puntaje por departamento que mezcla peligro, daños y capacidad contesta otra pregunta. Si
   los dos salen juntos, cada uno dice qué ordena.
 
+## La página
+
+Es pública: sale de datos que el CDC ya publica por distrito. Tiene tres partes, cada una con su dirección. El departamento elegido
+va al final (`#/publico/dengue/puede-empezar/20`), para guardarla o enviarla.
+
+| Dirección (`/tablero/…`) | Qué muestra |
+|---|---|
+| `#/publico/dengue` | «Más casos esperados»: el mapa y la tabla, con el rango, lo notificado y qué revisar del agua en cada distrito |
+| `#/publico/dengue/puede-empezar` | «Puede empezar un brote»: en cuántos de cada 100 distritos marcados así empezó de verdad, y por qué está cada uno |
+| `#/publico/dengue/aciertos` | «¿Cuánto acierta?»: la prueba con los años pasados y, desde que haya listas comprobadas, lo dicho contra lo que pasó |
+
+- **El mapa y la tabla son lo mismo.** Tocar un círculo lleva a su fila, y tocar una fila marca su círculo. Al elegir un
+  departamento, el mapa se acerca y la tabla se queda con los suyos; debajo salen los otros distritos con 10 casos o más, para quien
+  busca uno que no está en la lista.
+- **Los que no están en la lista que se ve, pero tienen 10 casos o más, van en gris** en su mapa. En «Puede empezar» eso incluye a los de
+  «Más casos»: en blanco se leerían como sin dengue.
+- **El número del círculo que se toca con el puntero sale en un renglón fijo**, sobre el mapa, para no tapar a los vecinos.
+- **Por habitante** ordena por los casos esperados entre la población, y solo a los de la lista: fuera de ella puede haber otros con un
+  número mayor. Ese orden no se probó aparte: lo probado son los casos esperados.
+- **El área del círculo dice cuánto**, no el color. Lima y Callao van en su propio mapa: a la escala del país sus distritos se tapan.
+- **«Puede empezar» no muestra la probabilidad del modelo**, que se pasa, sino en cuántos de cada 100 marcados así empezó un brote.
+- **La lista vencida no se esconde:** si el corte tiene más de 10 días o el periodo ya pasó, lo primero que se lee es que no sirve
+  para decidir hoy, en las tres partes y también si la pestaña quedó abierta. La línea de «Lo que viene» dice entonces «Sin dato al día».
+- **La línea de «Lo que viene»** nombra el primer distrito y cuántos hay en cada lista. Con las sedes cargadas, dice cuántas están
+  en esos distritos: la cuenta se hace en el navegador y no sale de ahí. Si la lista trae un aviso, la línea dice «ver aviso» y no nombra
+  a ningún distrito.
+- **«Brote» es una medida de esta página:** llegar a 30 casos o más en cuatro semanas donde había menos de 10. El MINSA no pone esa
+  cifra: «incremento o aparición inusual de casos de una enfermedad en un área geográfica delimitada, durante un periodo de tiempo y que
+  afecta a un número determinado de personas» ([NTS 230-MINSA/CDC-2025, numeral
+  5.1.5](https://cdn.www.gob.pe/uploads/document/file/8371925/6965655-nts-n-230-minsa-cdc-2025.pdf), vigente desde julio de 2025).
+- **Si algo no llega, lo demás sigue:** sin el mapa queda la tabla, y sin los límites de un departamento quedan sus círculos. En
+  los dos casos se dice qué faltó.
+
+Los límites de los distritos (`public/assets/distritos/`, un archivo por departamento) se arman con
+`python -m tools.build_distritos_mapa` desde los del INDECI que ya usa el sitio. Solo se piden los del departamento que se elige y
+los de Lima y Callao.
+
 ## Cuando algo falla
 
 Si la sala no responde o su lectura no es creíble, la corrida falla y no toca la lista: quedan la anterior y su fecha. Si la lista nueva
@@ -262,7 +299,9 @@ python -m tools.dengue_entrena --carpeta /tmp/dengue --escribir
 
 La última orden imprime la comparación con los mapas de casos, año por año. No fusione un ajuste que pierda contra el mapa en las
 dos listas. Compare también los coeficientes: uno que cambie de signo pide una explicación antes que un cambio. Después rehaga los
-ejemplos del contrato con `python tests/dengue_muestra.py` y corrija las cifras de esta página.
+ejemplos del contrato con `python tests/dengue_muestra.py` y corrija las cifras de esta página y los dos descuentos que dice `dengue-aciertos.js` (1,2 y
+2,4). El promedio de 2,5 listas por brote se contó aparte, con una lista por semana de 2021 a 2026 y la regla de «puede empezar»; ninguna
+herramienta del repositorio lo calcula.
 
 ## Los archivos de la rama `data-dengue`
 
@@ -289,3 +328,9 @@ cada departamento por separado.
 | `den_aciertos.py` | Lo sellado contra lo que pasó |
 | `python/tools/dengue_fuentes.py`, `dengue_entrena.py` | Lo que se baja una vez al año; el ajuste y la prueba hacia atrás |
 | `.github/workflows/tablero-dengue.yml`, `.github/scripts/dengue-vigila.cjs` | El robot y su vigilancia |
+| `public/assets/js/tablero/publico/dengue.js` | La página: lo que pasa al tocar cada cosa |
+| `dengue-vistas.js`, `dengue-mapa.js`, `dengue-geo.js` | Las dos listas y sus tablas; los círculos y los nombres; el mapa que se pide |
+| `dengue-aciertos.js`, `dengue-textos.js` | «¿Cuánto acierta?»; cómo se escriben los números, las fechas y si la lista ya venció |
+| `dengue-pie.js` | Lo que rodea a las tres partes: las advertencias, quién la hace, qué quiere decir cada cosa y las fuentes |
+| `dengue-tarjeta.js` | La línea de «Lo que viene» |
+| `python/tools/build_distritos_mapa.py` | Los límites de los distritos, por departamento |

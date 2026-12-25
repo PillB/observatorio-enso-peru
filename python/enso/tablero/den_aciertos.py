@@ -133,7 +133,7 @@ def suma(pruebas: list[Prueba]) -> dict:
         "alto50": {k: _parte(total(lambda p: p.captados[k]), casos) for k in ("modelo", "mapa", "mapaDos", "tope")},
         "marcados": total(lambda p: p.marcados), "inicios": inicios,
         "entra": {k: _parte(total(lambda p: p.encontrados[k]), inicios) for k in ("modelo", "mapa", "mapaDos")},
-        "dentroDelRango": _parte(total(lambda p: p.dentro), total(lambda p: p.con_rango))}
+        "conRango": total(lambda p: p.con_rango), "dentroDelRango": _parte(total(lambda p: p.dentro), total(lambda p: p.con_rango))}
 
 
 class Registro(NamedTuple):
@@ -168,7 +168,8 @@ def resumen(r: Registro, hoy: date) -> dict:
 #: en la prueba hacia atrás, con los mapas que aquí se guardan, no habría sonado en ninguno de 74 tramos de doce semanas por los casos
 #: ni en 20 por los brotes; con seis semanas, en 0 de 75 y en 1 de 14.
 HOLGURA = {"alto50": 0.02, "entra": 0.05}
-#: Son unos 20 brotes: las listas de cuatro semanas seguidas comparten periodo y cada brote se cuenta unas cuatro veces.
+#: Son unos 30 brotes: las listas de cuatro semanas seguidas comparten periodo y, de 2021 a 2026, cada brote se habría contado 2,5 veces
+#: en promedio.
 BROTES_MINIMOS = 80
 
 
