@@ -413,16 +413,20 @@ def _zoned_red(t: datetime) -> list[str]:
     return _red(_expected([a for a in AVISOS if a["kind"] != "en-curso"], t))
 
 
+def _sitio(tmp_path: Path, doc: dict, feed: dict, times: list[datetime]) -> list[dict]:
+    """Lo que dan la página del Boletín y el mapa de alertas a cada hora (``js/nivel-del-lugar.mjs``)."""
+    (tmp_path / "in.json").write_text(json.dumps({"doc": doc, "feed": feed, "times": [t.isoformat() for t in times]}), encoding="utf-8")
+    r = subprocess.run(["node", str(HERE / "js" / "nivel-del-lugar.mjs"), str(tmp_path / "in.json")],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr[-2000:]
+    return json.loads(r.stdout)
+
+
 def test_site_and_map_agree_with_the_bulletin_at_every_moment(tmp_path, doc):
     """``alMomento`` (boletin.js) y el mapa de alertas (alertmap.js) dan a cada departamento el mismo nivel que esta
     cuenta, a cada hora: en la página, en el mapa, en los círculos de la versión B y en las cuencas."""
     times = [CORTE, *(_utc(m["at"]) for m in doc["moments"])]
-    (tmp_path / "in.json").write_text(json.dumps({
-        "doc": doc, "feed": _feed(AVISOS), "times": [t.isoformat() for t in times]}), encoding="utf-8")
-    r = subprocess.run(["node", str(HERE / "js" / "nivel-del-lugar.mjs"), str(tmp_path / "in.json")],
-                       capture_output=True, text=True, timeout=120)
-    assert r.returncode == 0, r.stderr[-2000:]
-    rows = json.loads(r.stdout)
+    rows = _sitio(tmp_path, doc, _feed(AVISOS), times)
     assert len(rows) == len(times) >= 3
     for t, row in zip(times, rows):
         want = _expected(AVISOS, t)

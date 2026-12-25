@@ -17,7 +17,7 @@ El nivel es siempre **el que publica la institución**; el observatorio decide q
 | SENAMHI, activación de quebradas (GeoServer del SENAMHI, IDESEP; si no responde, su copia en GEOSINPAD) | Nivel 1 a 4 (verde, amarillo, naranja, rojo) | `NIVEL` de la capa `view_av_activ_qdra` |
 | SENAMHI, avisos de precipitaciones para 24 horas (IDESEP; si no, GEOSINPAD) | Nivel 2 a 4 (amarillo, naranja, rojo) | `NIVEL` de la capa `view_aviso24h` (en GEOSINPAD, `SENAMHI_AvisoPP24H`) |
 | SENAMHI, avisos hidrológicos (IDESEP; si no, GEOSINPAD) | Umbral amarillo, naranja o rojo de la estación | `COLOR_TEXT` de la capa `aviso_hidro_pub` |
-| SENAMHI, avisos meteorológicos (Telegram y COEN) | Nivel 2 a 4 (amarillo, naranja, rojo), por zonas y por día | desde el 17-12-2026, los mapas del aviso en la capa `g_aviso:view_aviso` del GeoServer del SENAMHI (`enso/senamhi_idesep.py`, ver «Zonas por distrito»); la tabla de avisos del SENAMHI queda de respaldo |
+| SENAMHI, avisos meteorológicos (su lista; dentro de cada uno, los mensajes de Telegram y del COEN que lo repiten) | Nivel 2 a 4 (amarillo, naranja, rojo), por zonas y por día | desde el 17-12-2026, los mapas del aviso en la capa `g_aviso:view_aviso` del GeoServer del SENAMHI (`enso/senamhi_idesep.py`, ver «Zonas por distrito»); la tabla de avisos del SENAMHI queda de respaldo |
 | COEN, boletines de corto plazo (lluvias intensas, activación de quebradas) | «Varios niveles»: su mapa es una imagen en el PDF | zonas de la capa del SENAMHI del mismo día y tipo (`senamhi_idesep.short_term`, `detail.zones`) |
 | IGP, CENVUL | Alerta volcánica verde, amarilla, naranja o roja | nivel del boletín |
 | USGS | Alerta PAGER verde, amarilla, naranja o roja (impacto estimado) | solo si USGS la calculó; la magnitud no es un nivel |
@@ -47,7 +47,7 @@ Un aviso meteorológico del SENAMHI trae, por cada día, un polígono por nivel 
 que responde desde fuera del Perú) y `enso/zonas.py` decide qué nivel toca a cada distrito. Todo el detalle, con las
 alternativas medidas y la verificación contra el SENAMHI, está en [niveles-de-aviso.md](niveles-de-aviso.md#un-aviso-varios-niveles-cada-lugar-con-el-más-alto-que-le-toca).
 
-- **Qué aviso es**: el número sale del mensaje de Telegram («aviso meteorológico 528») o del «N°» del COEN; un mensaje
+- **Qué aviso es**: el de una entrada de la lista del SENAMHI es el suyo. Si el aviso no está en la lista, sale del mensaje de Telegram («aviso meteorológico 528») o del «N°» del COEN; un mensaje
   sin número se busca por sus fechas y su fenómeno (`find_number`, `FEN_WORDS`). Antes de usar los mapas se comprueba
   que el primero empieza el primer día de la vigencia del aviso (el número vuelve a 1 cada año); si no, el aviso queda
   como estaba y se registra `idesep-unread`. Un nivel fuera de «Nivel 1» a «Nivel 4» registra `idesep-level-vocab`.
@@ -98,7 +98,7 @@ incertidumbre. En la lista de alertas, cada aviso con un centro poblado, un río
 
 ## Limitaciones conocidas
 
-- Los avisos meteorológicos del SENAMHI llegan por su canal de Telegram y por el COEN sin nivel. Desde el 17-12-2026
+- Los avisos meteorológicos del SENAMHI salen de su lista (desde el 25-12-2026); lo que llega por su canal de Telegram y por el COEN viene sin nivel. Desde el 17-12-2026
   el nivel y las zonas salen del GeoServer del SENAMHI (ver «Zonas por distrito»). Antes salían de la tabla de
   `?p=aviso-meteorologico` (`enso/senamhi_avisos.py`), que solo responde desde el Perú y ese día pasó a ser la
   aplicación `observatorio.senamhi.gob.pe` (sin filas en el HTML; su API tampoco responde fuera del Perú). El
@@ -110,8 +110,8 @@ incertidumbre. En la lista de alertas, cada aviso con un centro poblado, un río
   los avisos que ni Telegram ni el COEN difunden no se ven hasta que vuelva.
   Un aviso emitido después de la última corrida del pipeline queda «Nivel pendiente» hasta la corrida siguiente.
 - Los avisos meteorológicos traen regiones («costa norte y sierra»), no departamentos. Los departamentos están
-  en el **PDF** que el COEN enlaza en la página de cada boletín (ver «Del aviso al documento»). El mensaje de
-  Telegram del mismo aviso (mismo año y número) toma esos departamentos
+  en el **PDF** que el COEN enlaza en la página de cada boletín (ver «Del aviso al documento»). La entrada
+  del mismo aviso (mismo año y número) toma esos departamentos, si están en las regiones de su título
   (`geo.via` dice de qué boletín salen). Si ningún canal trae el PDF, se usan los departamentos de las regiones
   que nombra el aviso (`senamhi_avisos.REGIONS`), con confianza 0,6: el mapa los marca «≈» y la ficha dice
   «lugares: regiones que nombra el aviso». Un aviso sin región reconocible sigue en «avisos sin departamento».

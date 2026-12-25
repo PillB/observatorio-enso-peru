@@ -101,9 +101,20 @@ entra a la lista:
 | Qué pasó | Cómo se comprobó | Corrección |
 |---|---|---|
 | Los avisos 530, 531 y 532 (rojos, vigentes) habían llegado por Telegram el 22-12 y salieron de la lista: `ALERTS_MAX` guardaba las 60 entradas más nuevas, vigentes o no, y los reportes de daños del COEN las llenaron en dos días | La entrada más vieja de `feed.json` era del 22-12 a las 17:00 UTC; en el histórico había 118 de los 7 días, y entre las que no cabían, siete seguían vigentes o en curso | `sourcefeed._fit`: lo vigente, próximo o en curso queda siempre; el límite solo cuenta para lo pasado |
-| Los avisos 535 a 538 (emitidos el 24-12 entre las 17:26 y las 18:12 en Lima) no los repitió nadie. La tabla del SENAMHI los traía, pero solo se usaba para dar nivel a lo que llegaba por otro lado | Servicio de avisos copiado desde el Perú a las 03:46 UTC y mapas del GeoServer | `sourcefeed.direct_avisos`: un aviso de la tabla que no terminó y que nadie difundió se publica desde la tabla, con su número, su hora, su nivel y las zonas de sus mapas. Cuando Telegram o el COEN lo repiten, queda esa publicación |
+| Los avisos 535 a 538 (emitidos el 24-12 entre las 17:26 y las 18:12 en Lima) no los repitió nadie. La tabla del SENAMHI los traía, pero solo se usaba para dar nivel a lo que llegaba por otro lado | Servicio de avisos copiado desde el Perú a las 03:46 UTC y mapas del GeoServer | `sourcefeed.direct_avisos`: un aviso de la tabla que no terminó se publica desde la tabla, con su número, su hora, su nivel y las zonas de sus mapas |
 | El mapa y Mi zona contaban dos veces los avisos 533 y 534 (Telegram y COEN) | La base del nivel que da la tabla no dice el año, y la copia se reconocía por esa frase | `avisoKey` (`lib/avisos.js`) usa el número y el año del aviso |
 | «Lluvia en la selva» no contaba como lluvia: el aviso 528 no estuvo en el boletín | 11 titulares del SENAMHI y del COEN en el histórico | `news.HAZARDS`. De las 118 entradas de los 7 días, los titulares de lluvia pasan de 19 a 20: entra el del aviso 528 y no sale ninguno. «Cesarán», «disminuirán», «sin», «no habrá» y «no se esperan» lluvias no cuentan |
+
+**La lista del SENAMHI manda.** Cada aviso de la lista, mientras no termine, tiene su propia entrada, con el título, el peligro, el nivel, las fechas y
+los lugares que da el SENAMHI. Lo que lo repite (su canal de Telegram, los boletines del COEN) no es otra entrada: va dentro
+(`copies` en `feed.json`, `sourcefeed.fold_copies`) y la ficha dice «También lo difundió…», con el enlace. Un mensaje no cambia
+nada del aviso, tampoco sus fechas. Repite el aviso si trae su número o su enlace y todo lo que dice cabe en él
+(`senamhi_avisos.repeats`): el peligro, las regiones y los departamentos, los días (también «hasta el 31 de diciembre») y el
+color, que no puede ser más alto que el de la lista. Si dice algo más, sale aparte, sin su número ni su nivel. El Boletín cuenta
+además los peligros de El Niño que nombran esos mensajes: «Vigésimo friaje en la selva» no dice las lluvias que su mensaje sí. De los
+141 mensajes del histórico que citan un aviso de las listas guardadas caben 140; el otro habla de la selva y enlaza un aviso de la
+costa y la sierra. A esas listas les faltan los avisos 500 a 529, y otros 51 mensajes no se pudieron comparar. Donde un aviso llega por varias vías, el mapa, Mi zona y el boletín toman los datos de la
+lista, después los de un mensaje del SENAMHI y después los de quien lo difunda (`precedence`, en `lib/avisos.js` y `boletin.py`).
 
 ## Leer el nivel con su forma, no con su grafía (`enso/textnorm.py`)
 
