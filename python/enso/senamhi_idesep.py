@@ -222,7 +222,7 @@ FEN_WORDS = {"1": "precipitacion", "2": "lluvia", "3": "llovizna", "5": "tempera
 SCAN_BACK, SCAN_AHEAD = 15, 5
 
 
-def _same_days(maps: list[dict], valid: dict) -> bool:
+def same_days(maps: list[dict], valid: dict) -> bool:
     """El primer mapa empieza el primer día de la vigencia y el último termina el último día (en Lima)."""
     end = _when((valid or {}).get("until"))
     last = maps[-1]["until"] if maps else None
@@ -248,7 +248,7 @@ def find_number(reader: "Reader", alert: dict, known: list[int]) -> Optional[int
         if reader.down:
             return None
         maps = reader.maps_for(n, year)[0]
-        if _same_days(maps, alert["valid"]) and _fen_fits(maps, title):
+        if same_days(maps, alert["valid"]) and _fen_fits(maps, title):
             hits.append(n)
     return hits[0] if len(hits) == 1 else None
 
@@ -360,7 +360,7 @@ def _numbers(alerts: list[dict], borrowed: dict[str, int]) -> list[Optional[int]
     que lo cita no es ese aviso (``sourcefeed.fold_copies`` la habría metido en él) y no toma su nivel."""
     from .sourcefeed import DIRECT
 
-    listed = {aviso_number(a) for a in alerts if a.get("source") == DIRECT}
+    listed = {aviso_number(a) for a in alerts if a.get("source") == DIRECT and not a.get("fromMaps")}
     out = []
     for a in alerts:
         num = aviso_number(a) or borrowed.get(a.get("id"))

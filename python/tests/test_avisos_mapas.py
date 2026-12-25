@@ -301,6 +301,29 @@ def test_a_bulletin_with_other_days_does_not_hide_the_warning():
     assert _new(rows)[535]["severity"]["label"] == "Rojo" and len(_new(rows)[535]["copies"]) == 1
 
 
+def test_without_the_list_a_dated_bulletin_does_not_take_the_level_away():
+    """El 535 conservado era rojo con sus zonas; con un boletín del mismo aviso quedaba solo el boletín, sin nivel."""
+    msg = {**_message(), "feed": "indeci-coen", "title": "Aviso meteorológico N° 535 del SENAMHI: lluvia (vigencia: del 26 al 28 de diciembre)"}
+    first, _ = _run(_last_night(), _server(_maps(535, 26, 3)))
+    rows, _ = _run(None, _server(_maps(535, 26, 3)), [msg], before=_feed(*first))
+    (red,) = [r for r in rows if I.aviso_number(r) == 535]
+    assert red["severity"]["rank"] == 3 and len(red["detail"]["zones"]) == 3
+
+
+def test_a_bulletin_that_ends_before_the_maps_does_not_shorten_the_warning():
+    msg = {**_message(), "feed": "indeci-coen", "title": "Aviso meteorológico N° 535 del SENAMHI: lluvia (vigencia: del 26 al 27 de diciembre)"}
+    rows, _ = _run(_last_night(), _server(_maps(535, 26, 4)), [msg])
+    assert _new(rows)[535]["valid"]["until"].startswith("2026-12-30") and len(_new(rows)[535]["copies"]) == 1
+
+
+def test_if_the_drawings_fail_when_the_bulletin_arrives_the_zones_stay():
+    maps = _maps(535, 26, 3)
+    msg = {**_message(), "feed": "indeci-coen", "title": "Aviso meteorológico N° 535 del SENAMHI: lluvia (vigencia: del 26 al 28 de diciembre)"}
+    first, _ = _run(_last_night(), _server(maps))
+    rows, _ = _run(_last_night(), _unreadable(",geom", maps), [msg], prev=_Prev(_feed(*first)))
+    assert len(_new(rows)[535]["detail"]["zones"]) == 3 and len(_new(rows)[535]["copies"]) == 1
+
+
 def test_without_a_drawing_the_departments_of_the_bulletin_say_where():
     msg = {**_message(), "feed": "indeci-coen", "title": "Aviso meteorológico N° 535 del SENAMHI: lluvia", "summary": "", **PDF_533}
     rows, _ = _run(_last_night(), _unreadable(",geom", _maps(535, 26, 3)), [msg])

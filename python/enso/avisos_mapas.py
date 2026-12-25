@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from typing import Callable, Iterable, Iterator, Optional
 
 from .senamhi_avisos import LIMA, Aviso, Table
-from .senamhi_idesep import ACTIVE, MAX_MAPS, PAGE, Reader, aviso_number
+from .senamhi_idesep import ACTIVE, MAX_MAPS, PAGE, Reader, aviso_number, same_days
 
 Key = tuple[int, int]
 #: Código del fenómeno de los mapas → cómo nombrarlo y su peligro. El 5 es la temperatura, y no dice si sube o baja.
@@ -105,18 +105,21 @@ def _shown(a: dict, borrowed: dict[str, int], reader: Reader) -> Optional[Key]:
     Un boletín sin días, o con otros, no los toma: no alcanza para mostrar el aviso."""
     from .sourcefeed import DIRECT
 
-    if a.get("kind") != "pronostico" or a.get("phaseAtPublication") not in ACTIVE:
-        return None
     if a.get("source") == DIRECT:
         return _key(a)
-    num = aviso_number(a) or borrowed.get(a.get("id") or "")
-    hit = reader.locate(num, a) if num else None
-    return (hit[0], num) if hit and num else None
+    num = _num(a, borrowed)
+    # Las zonas solo las toma un pronóstico vigente o por empezar (``senamhi_idesep._apply_one``).
+    hit = reader.locate(num, a) if num and (a.get("detail") or {}).get("zones") else None
+    return (hit[0], num) if hit and same_days(hit[1], a["valid"]) else None
+
+
+def _num(a: dict, borrowed: dict[str, int]) -> int:
+    return aviso_number(a) or borrowed.get(a.get("id") or "") or 0
 
 
 def _cited(a: dict, borrowed: dict[str, int], now: datetime) -> Optional[Key]:
     """El número que alguien nombra, aunque no alcance para mostrar el aviso: dice por dónde va la numeración."""
-    num = aviso_number(a) or borrowed.get(a.get("id") or "")
+    num = _num(a, borrowed)
     return ((a.get("aviso") or {}).get("year") or _year_of(num, now), num) if num else None
 
 
