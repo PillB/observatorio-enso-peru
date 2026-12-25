@@ -2349,11 +2349,13 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     levels = sourcefeed.levels_table(relay, log, started)  # el nivel de los avisos del SENAMHI
     feed_now = started if fixtures is None else datetime.combine(today, datetime.min.time(), timezone.utc)
     feed = sourcefeed.build(official, b.series, weekly, meta, relay, news_items=news_items, now=feed_now,
-                            feed_status=feed_status, avisos=levels)
+                            feed_status=feed_status, avisos=levels,
+                            unlisted=_feed_before_the_list(levels, _live_fetcher(fetcher, fixtures, offline), prev))
     rain_layer_vs_table(feed_status, levels, today, log, _alert_items(feed))
     # Nivel y zonas de los avisos del SENAMHI desde su GeoServer (IDESEP): responde desde fuera del Perú, a diferencia
     # de la tabla de avisos y de la copia del INDECI (docs/niveles-de-aviso.md, «diciembre de 2026»).
     zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log)
+    sourcefeed.places_from_zones(_alert_items(feed), feed_now)
     # Un aviso sin nivel de una fuente que sí los asigna es un cambio de formato, no «sin nivel» (docs/niveles-de-aviso.md).
     sourcefeed.audit_feed_levels(feed, log, feed_now)
     sourcefeed.audit_grey_map(feed, log)
@@ -2695,6 +2697,16 @@ def _rain_live(avisos: list, today: date) -> list:
 def _live_fetcher(fetcher, fixtures, offline: bool):
     """El ``Fetcher`` de la corrida si sale a la red; ``None`` con fixtures o sin conexión."""
     return fetcher if fixtures is None and not offline else None
+
+
+def _feed_before_the_list(levels, live, prev: "PreviousPublication") -> Optional[dict]:
+    """El ``feed.json`` anterior, si una corrida que sale a la red (``live``) se quedó sin la lista de avisos del SENAMHI,
+    o la recibió vacía o con filas ilegibles: los avisos que salieron de ella, siguen vigentes y ahora no están se
+    conservan. ``None`` si la lista se leyó entera."""
+    if live is None or (levels is not None and levels.complete):
+        return None
+    before = prev.get("feed.json", carry=True)
+    return before if isinstance(before, dict) else {}
 
 
 def _idesep_get(fetcher):
@@ -3325,6 +3337,18 @@ def _levels_origin(table) -> tuple[str, str, str]:
     return (api[0], "application/json", api[1]) if api else (URL, "text/html", "relay-peru")
 
 
+def _link_table_copy(it: dict, rel: str) -> None:
+    """Enlaza un aviso a la copia ``rel`` de la tabla del SENAMHI: desde su nivel y, si se leyó de ella y de ninguna otra
+    parte (``sourcefeed.DIRECT``), como su copia archivada, porque no tiene página en el archivo de noticias."""
+    from .sourcefeed import DIRECT
+
+    sev = it.get("severity") or {}
+    if it.get("aviso") and sev.get("basisUrl"):
+        sev["basisArchive"] = rel
+    if it.get("source") == DIRECT:
+        it["archive"] = rel
+
+
 def archive_levels(aw: "archive.Writer", feed: dict, table) -> Optional[str]:
     """Publica en el archivo del sitio la copia de la tabla de avisos del SENAMHI de la que salió el nivel de
     los avisos, y la enlaza desde cada nivel (``severity.basisArchive``) y desde el pie del mapa
@@ -3341,9 +3365,7 @@ def archive_levels(aw: "archive.Writer", feed: dict, table) -> Optional[str]:
         return None
     group["levelsFrom"]["archive"] = rel
     for it in group["items"]:
-        sev = it.get("severity") or {}
-        if it.get("aviso") and sev.get("basisUrl"):
-            sev["basisArchive"] = rel
+        _link_table_copy(it, rel)
     return rel
 
 

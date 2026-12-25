@@ -114,7 +114,8 @@ _PERU = {
         "Tabla de avisos meteorológicos", "Respaldo del nivel de los avisos meteorológicos"),
     "https://servicios.senamhi.gob.pe/api/risks/weather-warnings": (
         "Servicio de avisos de la aplicación del SENAMHI (copia hecha desde el Perú)",
-        "Nivel y vigencia de cada aviso meteorológico, cuando la API no se consulta y esa copia existe"),
+        "Nivel y vigencia de cada aviso meteorológico, y los avisos que ni Telegram ni el COEN difunden, cuando la API no "
+        "se consulta y esa copia existe"),
 }
 
 #: Fuentes fijas cuya página explica el dato, pero que se piden a otro servidor (copias oficiales en la nube).
