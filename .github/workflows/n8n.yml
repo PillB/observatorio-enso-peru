@@ -2,17 +2,11 @@
 # día, prueba de punta a punta con n8n de verdad (versiones 2.x y 1.x) contra
 # una API de GitHub falsa, y la validación de fuentes corrida en n8n desde un
 # servidor de GitHub (Azure, EE. UU.), como referencia para el n8n en AWS.
+#
+# Como ci.yml, un push a una rama sin PR no corre nada: basta abrir el PR, aunque sea en borrador.
 name: n8n
 
 on:
-  push:
-    branches: ['claude/**']
-    paths:
-      - 'n8n/**'
-      - 'registry/sources.json'
-      - 'python/enso/fetch.py'
-      - 'python/enso/boletin.py'
-      - '.github/workflows/n8n.yml'
   pull_request:
     paths:
       - 'n8n/**'
@@ -32,37 +26,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Como en ci.yml: con un PR abierto, el push lanzaba este flujo dos veces por commit (486 min de máquina entre el
-  # 11 y el 24-12-2026) y pedía dos veces las mismas URL a los servidores públicos. Con PR abierto, la corrida del
-  # push se salta y queda la del PR. Si la consulta falla, se corre igual.
-  gate:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    permissions:
-      pull-requests: read
-    outputs:
-      skip: ${{ steps.pr.outputs.skip }}
-    steps:
-      - name: Skip the push run when the branch already has an open pull request
-        id: pr
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          OWNER: ${{ github.repository_owner }}
-          BRANCH: ${{ github.ref_name }}
-        run: |
-          n=$(gh api "repos/$REPO/pulls?state=open&head=$OWNER:$BRANCH" --jq length) || n=0
-          if [ "${n:-0}" -gt 0 ] 2>/dev/null; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::$BRANCH tiene un PR abierto: las pruebas corren en la corrida del pull_request."
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          fi
-
   pruebas:
-    needs: gate
-    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -82,11 +46,8 @@ jobs:
         working-directory: python
         run: python -m pytest -q tests/test_relay_n8n.py tests/test_relay.py
 
-  # La condición escrita hace falta: fuera de un push «gate» se omite, y Actions omitiría también a los trabajos que
-  # dependen de él a través de «pruebas».
   n8n-real:
     needs: pruebas
-    if: ${{ !cancelled() && needs.pruebas.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -132,7 +93,6 @@ jobs:
   # que corren en paralelo y piden, entre todas, todas las URL. «alcance-informe» las junta en un solo informe.
   alcance:
     needs: pruebas
-    if: ${{ !cancelled() && needs.pruebas.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -167,7 +127,6 @@ jobs:
 
   alcance-informe:
     needs: alcance
-    if: ${{ !cancelled() && needs.alcance.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

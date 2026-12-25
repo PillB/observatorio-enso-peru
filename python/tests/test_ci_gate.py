@@ -1,13 +1,10 @@
-"""ci.yml y n8n.yml: un push con PR abierto no repite las pruebas que ya corre el pull_request del mismo commit.
-
-El paso «gate» se ejecuta tal cual (con ``bash -e``, como en Actions) contra un ``gh`` falso en el PATH."""
+"""ci.yml y n8n.yml: cuándo corren, qué exige el check «test» y qué no pueden usar las pruebas de navegador."""
 
 from __future__ import annotations
 
 import ast
 import os
 import shutil
-import stat
 import subprocess
 from pathlib import Path
 
@@ -19,103 +16,53 @@ WF = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encodi
 N8N = yaml.safe_load((ROOT / ".github" / "workflows" / "n8n.yml").read_text(encoding="utf-8"))
 
 
-def _gate(tmp_path: Path, gh_body: str) -> dict[str, str]:
-    if not shutil.which("bash"):
-        pytest.skip("requiere bash")
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    gh = bin_dir / "gh"
-    gh.write_text(f"#!/bin/sh\n{gh_body}\n", encoding="utf-8")
-    gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
-    out = tmp_path / "out"
-    out.write_text("", encoding="utf-8")
-    step = WF["jobs"]["gate"]["steps"][0]
-    env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "GITHUB_OUTPUT": str(out),
-           "REPO": "o/r", "OWNER": "o", "BRANCH": "claude/x", "GH_TOKEN": "x"}
-    r = subprocess.run(["bash", "-e", "-c", step["run"]], env=env, capture_output=True, text=True, timeout=30)
-    assert r.returncode == 0, r.stderr
-    return dict(line.split("=", 1) for line in out.read_text(encoding="utf-8").split())
+SUITES = {"lint": "LINT", "non_browser": "NON_BROWSER", "browser": "BROWSER"}
 
 
-def test_a_push_with_an_open_pull_request_skips_its_duplicate_run(tmp_path):
-    assert _gate(tmp_path, 'echo "$@" | grep -q "head=o:claude/x" && echo 1 || echo 0') == {"skip": "true"}
+@pytest.mark.parametrize("wf,events", [(WF, {"pull_request", "workflow_dispatch"}), (N8N, {"pull_request", "workflow_dispatch", "schedule"})])
+def test_the_heavy_flows_do_not_run_on_a_push(wf, events):
+    """El 25-12-2026 la publicación de un aviso rojo esperó en la cola de GitHub detrás de las corridas de las ramas:
+    los push usaban 800 de 2.800 minutos de máquina, y 34 de 63 corridas sin PR se repetían al abrirlo."""
+    assert set(wf[True]) == events  # YAML 1.1 lee la clave «on» como True
+    assert wf["concurrency"]["cancel-in-progress"] is True
 
 
-def test_a_push_without_a_pull_request_still_runs(tmp_path):
-    assert _gate(tmp_path, "echo 0") == {"skip": "false"}
-
-
-def test_a_failed_lookup_runs_the_tests_anyway(tmp_path):
-    assert _gate(tmp_path, "echo boom >&2; exit 1") == {"skip": "false"}
-
-
-def test_only_push_runs_are_gated_and_every_suite_waits_for_the_gate():
+def test_every_suite_runs_on_every_pull_request_without_conditions():
     jobs = WF["jobs"]
-    assert jobs["gate"]["if"] == "github.event_name == 'push'"
-    assert jobs["gate"]["permissions"] == {"pull-requests": "read"}
-    assert set(jobs) == {"gate", "lint", "non_browser", "browser", "test"}
-    for name in ("lint", "non_browser", "browser"):
-        job = jobs[name]
-        assert job.get("needs") == "gate", name
-        assert job.get("if") == "${{ !cancelled() && needs.gate.outputs.skip != 'true' }}", name
+    assert set(jobs) == {*SUITES, "test"}
+    assert WF[True]["pull_request"] is None  # sin filtro de rutas ni de tipos: un check requerido que no corre bloquea
+    for name in SUITES:
+        assert "if" not in jobs[name] and "needs" not in jobs[name], name
     assert jobs["browser"]["strategy"] == {"fail-fast": False, "matrix": {"suite": ["journeys", "accessibility"]}}
 
 
-def test_the_n8n_flow_is_gated_like_ci_and_its_later_jobs_survive_a_skipped_gate():
-    """n8n.yml corría dos veces por commit con PR abierto. Fuera de un push «gate» se omite, y Actions omite también a
-    los nietos de un trabajo omitido salvo que lleven su propia condición: sin ella, en un PR no correría n8n."""
-    jobs = N8N["jobs"]
-    assert jobs["gate"] == WF["jobs"]["gate"]
-    assert jobs["pruebas"]["needs"] == "gate"
-    assert jobs["pruebas"]["if"] == "${{ !cancelled() && needs.gate.outputs.skip != 'true' }}"
-    later = {"n8n-real": "pruebas", "alcance": "pruebas", "alcance-informe": "alcance"}
-    assert set(jobs) == {"gate", "pruebas", *later}
-    for name, need in later.items():
-        assert jobs[name]["needs"] == need, name
-        assert jobs[name]["if"] == f"${{{{ !cancelled() && needs.{need}.result == 'success' }}}}", name
-
-
-def test_aggregate_check_requires_every_suite_and_is_distinct_from_push():
+def test_the_aggregate_check_keeps_its_name_and_reads_every_suite():
     """«!cancelled()»: con «always()», una corrida reemplazada por otro commit dejaba «test» en rojo (81 de 97 fallos
     de ese check entre el 11 y el 24-12-2026). Cancelado sigue sin contar como aprobado."""
     job = WF["jobs"]["test"]
-    assert set(job["needs"]) == {"gate", "lint", "non_browser", "browser"}
-    assert job["if"] == "${{ !cancelled() && (github.event_name != 'push' || needs.gate.outputs.skip != 'true') }}"
-    assert job["name"] == "${{ github.event_name == 'push' && 'test (push)' || 'test' }}"
-    assert job["steps"][0]["env"] == {
-        "EVENT": "${{ github.event_name }}", "GATE": "${{ needs.gate.result }}",
-        "LINT": "${{ needs.lint.result }}", "NON_BROWSER": "${{ needs.non_browser.result }}",
-        "BROWSER": "${{ needs.browser.result }}",
-    }
+    assert "name" not in job  # el check requerido en main se llama como el trabajo
+    assert set(job["needs"]) == set(SUITES)
+    assert job["if"] == "${{ !cancelled() }}"
+    assert job["steps"][0]["env"] == {var: f"${{{{ needs.{name}.result }}}}" for name, var in SUITES.items()}
 
 
-def _aggregate(event: str, gate: str, overrides: dict[str, str]):
+def _aggregate(overrides: dict[str, str]):
     if not shutil.which("bash"):
         pytest.skip("requiere bash")
-    env = {**os.environ, "EVENT": event, "GATE": gate, "LINT": "success",
-           "NON_BROWSER": "success", "BROWSER": "success", **overrides}
+    env = {**os.environ, **dict.fromkeys(SUITES.values(), "success"), **overrides}
     script = WF["jobs"]["test"]["steps"][0]["run"]
     return subprocess.run(["bash", "-e", "-c", script], env=env, capture_output=True, text=True, timeout=30)
 
 
-@pytest.mark.parametrize("event,gate", [("pull_request", "skipped"), ("workflow_dispatch", "skipped"), ("push", "success")])
-def test_aggregate_succeeds_only_after_all_suites_pass(event, gate):
-    result = _aggregate(event, gate, {})
+def test_aggregate_succeeds_only_after_all_suites_pass():
+    result = _aggregate({})
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize("event,gate", [("pull_request", "skipped"), ("workflow_dispatch", "skipped"), ("push", "success")])
-@pytest.mark.parametrize("suite", ["LINT", "NON_BROWSER", "BROWSER"])
+@pytest.mark.parametrize("suite", sorted(SUITES.values()))
 @pytest.mark.parametrize("state", ["failure", "cancelled", "skipped", ""])
-def test_aggregate_fails_closed_when_any_suite_is_incomplete(event, gate, suite, state):
-    result = _aggregate(event, gate, {suite: state})
-    assert result.returncode != 0
-    assert "CI incomplete" in result.stdout
-
-
-@pytest.mark.parametrize("gate", ["failure", "cancelled", "skipped", ""])
-def test_aggregate_fails_closed_when_push_gate_is_incomplete(gate):
-    result = _aggregate("push", gate, {})
+def test_aggregate_fails_closed_when_any_suite_is_incomplete(suite, state):
+    result = _aggregate({suite: state})
     assert result.returncode != 0
     assert "CI incomplete" in result.stdout
 

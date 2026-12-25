@@ -3,13 +3,14 @@
 # el navegador sobre el sitio construido con esos datos. A mano en una rama:
 # memoria-cosecha.yml lo lanza en el PR que abre (un PR abierto por Actions no
 # lanza flujos solo).
+#
+# Un push a una rama sin PR no corre nada: quien quiera estas pruebas abre el PR, aunque sea en borrador. Hasta el
+# 25-12-2026 corrían también en cada push a claude/** y otra vez al abrir el PR; esa noche, las corridas de las ramas
+# dejaron en cola una publicación con un aviso rojo.
 name: ci
 
 on:
   pull_request:
-  push:
-    branches: ['claude/**']
-    paths-ignore: ['python/tests/fixtures/sources/**']
   workflow_dispatch:
 
 permissions:
@@ -20,41 +21,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Un push a una rama claude/** con PR abierto lanzaba este flujo dos veces por commit (push y pull_request, con
-  # grupos de concurrencia distintos): el doble de los ~40 min del navegador y el doble de ocasiones de que una
-  # prueba inestable deje una X en el PR aunque la otra corrida del mismo commit pasara (#152, 30-11-2026). Con PR
-  # abierto, la corrida del push se salta y queda la del PR. Si la consulta falla, se corre igual (falla abierto).
-  gate:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    permissions:
-      pull-requests: read
-    outputs:
-      skip: ${{ steps.pr.outputs.skip }}
-    steps:
-      - name: Skip the push run when the branch already has an open pull request
-        id: pr
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          OWNER: ${{ github.repository_owner }}
-          BRANCH: ${{ github.ref_name }}
-        run: |
-          n=$(gh api "repos/$REPO/pulls?state=open&head=$OWNER:$BRANCH" --jq length) || n=0
-          if [ "${n:-0}" -gt 0 ] 2>/dev/null; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::$BRANCH tiene un PR abierto: las pruebas corren en la corrida del pull_request."
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          fi
-
   # chore(lint): techo de complejidad ciclomática (10, NIST SP 500-235) de todo el Python y el JavaScript, con la
   # lista de excepciones que solo puede bajar (docs/complejidad.md). Rápido y aparte, para que su error se vea solo.
   lint:
-    name: ${{ github.event_name == 'push' && 'lint (push)' || 'lint' }}
-    needs: gate
-    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -97,9 +66,7 @@ jobs:
 
   # Ejecutar las tres suites en paralelo; cada navegador construye sus propios datos offline.
   non_browser:
-    name: ${{ github.event_name == 'push' && 'non-browser (push)' || 'non-browser' }}
-    needs: gate
-    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
+    name: non-browser
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -119,9 +86,7 @@ jobs:
         run: python -m pytest -q -n auto --dist worksteal -m "not browser" --durations=30
 
   browser:
-    name: ${{ format('{0}{1}', matrix.suite, github.event_name == 'push' && ' (push)' || '') }}
-    needs: gate
-    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
+    name: ${{ matrix.suite }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
@@ -164,27 +129,24 @@ jobs:
           path: python/test-results
           if-no-files-found: ignore
 
-  # Conserva el nombre del check requerido; un push omitido no puede hacerse pasar por el check del PR.
+  # El check requerido para fusionar en main: su nombre no puede cambiar.
   test:
-    name: ${{ github.event_name == 'push' && 'test (push)' || 'test' }}
-    needs: [gate, lint, non_browser, browser]
+    needs: [lint, non_browser, browser]
     # «!cancelled()» y no «always()»: al llegar otro commit, la corrida vieja se cancela, y con «always()» este check
     # corría igual y quedaba en rojo (81 de 97 fallos de «test» entre el 11 y el 24-12-2026 eran eso). Cancelado
     # tampoco cuenta como aprobado: el PR sigue sin poder fusionarse. Una suite que agota su plazo sí llega aquí.
-    if: ${{ !cancelled() && (github.event_name != 'push' || needs.gate.outputs.skip != 'true') }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Require every test suite and lint to succeed
         env:
-          EVENT: ${{ github.event_name }}
-          GATE: ${{ needs.gate.result }}
           LINT: ${{ needs.lint.result }}
           NON_BROWSER: ${{ needs.non_browser.result }}
           BROWSER: ${{ needs.browser.result }}
         run: |
-          printf 'gate=%s lint=%s non-browser=%s browser=%s\n' "$GATE" "$LINT" "$NON_BROWSER" "$BROWSER"
-          if [[ "$EVENT" == push && "$GATE" != success ]] || [[ "$LINT" != success || "$NON_BROWSER" != success || "$BROWSER" != success ]]; then
+          printf 'lint=%s non-browser=%s browser=%s\n' "$LINT" "$NON_BROWSER" "$BROWSER"
+          if [[ "$LINT" != success || "$NON_BROWSER" != success || "$BROWSER" != success ]]; then
             echo '::error::CI incomplete: every required suite must succeed'
             exit 1
           fi
