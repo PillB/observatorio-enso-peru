@@ -566,11 +566,15 @@ def test_a_red_warning_from_one_channel_goes_out_at_once_and_says_which(dec_item
     assert (c["tier"], bool(doc["alert"]), c["single"]) == ("inmediata", True, "leído solo en su Telegram")
     # n8n corta el asunto a los 90 caracteres: caben el peligro, el lugar y la marca.
     assert "lluvias intensas en Lima (leído solo en su Telegram)" in c["text"][:89]
+    assert "solo canal" not in B.build(_feed([dec_items[TELEGRAM]]), {}, None, DEC)["whatsapp"]
+
+
+def test_the_email_and_whatsapp_say_which_channel():
+    doc = _news([_fake_telegram()])
     for text in (doc["email"]["html"], doc["email"]["text"]):
         assert "Leído en un solo canal oficial: lluvias intensas en Lima, rojo (leído solo en el Telegram del SENAMHI)" in text
     changed, now = doc["whatsapp"].split("*Ahora:*")
     assert "leído solo en su Telegram" in changed and "Leído por ahora en un solo canal oficial: Lima." in now
-    assert "solo canal" not in B.build(_feed([dec_items[TELEGRAM]]), {}, None, DEC)["whatsapp"]
 
 
 def test_a_fake_warning_does_not_borrow_the_backing_of_a_real_one(dec_items):
@@ -746,21 +750,29 @@ def test_a_cancellation_names_the_table_and_casts_no_doubt():
     assert doc["singleSource"] is None
 
 
+def _new_warnings(changes):
+    return {c["key"]: c for c in changes if c["rule"] == "aviso-nuevo"}
+
+
 def test_the_mark_goes_away_from_past_changes_when_another_channel_confirms(dec_items):
     """Quien recibe el resumen diario lee cambios de ayer: si Telegram ya trae el aviso que salió solo de los mapas, no puede
     decir todavía que se leyó en un solo canal. Lo que sigue solo, sigue marcado."""
     layer, river = dec_items[RAIN_24H], dec_items[RED_RIVER]
     first = _news([layer, river])
-    marked = {c["key"]: c["single"] for c in first["changes"] if c["rule"] == "aviso-nuevo"}
-    assert marked == {RAIN_24H: "leído solo en sus mapas", RED_RIVER: "leído solo en sus mapas"}
+    assert {k: c["single"] for k, c in _new_warnings(first["changes"]).items()} == {RAIN_24H: "leído solo en sus mapas", RED_RIVER: "leído solo en sus mapas"}
     later = B.build(_feed([layer, river, dec_items[TELEGRAM]]), {}, None, DEC, first)
-    old = {c["key"]: c for r in later["recent"] if r["edition"] == first["edition"] for c in r["changes"] if c["rule"] == "aviso-nuevo"}
+    old = next(_new_warnings(r["changes"]) for r in later["recent"] if r["edition"] == first["edition"])
     assert "single" not in old[RAIN_24H] and old[RAIN_24H]["text"].startswith("Nuevo aviso del SENAMHI (nivel 4): lluvias intensas en Piura, Lambayeque y Tumbes, ")
     assert "(leído solo en sus mapas)" in old[RED_RIVER]["text"]
-    # También el departamento que subió solo por eso, y sin edición nueva de por medio.
+
+
+def test_the_mark_goes_away_from_a_department_that_went_up(dec_items):
+    """También en el departamento que subió solo por ese aviso, y sin edición nueva de por medio."""
+    feed = _feed([dec_items[RAIN_24H], dec_items[RED_RIVER], dec_items[TELEGRAM]])
+    later = B.build(feed, {}, None, DEC, _news([dec_items[RAIN_24H]]))
     c = {"rule": "departamento-sube", "dep": "14", "rank": 3, "single": "leído solo en X", "text": "Lambayeque sube de amarillo a rojo (leído solo en X): lluvias."}
     held = {**later, "changes": [c, {**c, "dep": "16", "text": "Loreto (leído solo en X)."}]}
-    again = B.build(_feed([layer, river, dec_items[TELEGRAM]]), {}, None, DEC, held)
+    again = B.build(feed, {}, None, DEC, held)
     assert [x["text"] for x in again["changes"]] == ["Lambayeque sube de amarillo a rojo: lluvias.", "Loreto (leído solo en X)."]
 
 
@@ -779,18 +791,18 @@ def test_the_note_asks_to_act_now_not_to_confirm_first(dec_items):
     assert "Haga ya" in text and "no espere otra confirmación" in text and not re.search(r"prepárese|confírmelo", text)
 
 
+def _said(it, now):
+    """[(«peligro en departamento», texto del cambio)] de un aviso solo, si está activo a esa hora."""
+    doc = _news([it], now=now)
+    return [("{} en {}".format(doc["events"][0]["what"], B.DEP_NAMES[doc["events"][0]["deps"][0]]), c["text"])
+            for c in _new_warnings(doc["changes"]).values()]
+
+
 def test_the_subject_keeps_hazard_and_place_in_real_warnings(dec_items):
     """El asunto corta a los 90 caracteres. Con la marca antes del lugar, los avisos de huaicos perdían el departamento."""
-    worst = [i for i in dec_items.values() if (i.get("severity") or {}).get("rank", 0) >= 2 and B.is_fen(i)]
-    seen = 0
-    for now in (MORNING, DEC):
-        for it in worst:
-            for c in _news([it], now=now)["changes"]:
-                if c["rule"] == "aviso-nuevo":
-                    seen += 1
-                    ev = _news([it], now=now)["events"][0]
-                    assert f"{ev['what']} en {B.DEP_NAMES[ev['deps'][0]]}" in c["text"][:89], c["text"]
-    assert seen >= 12
+    worst = [i for i in dec_items.values() if B.rank_of(i) >= 2 and B.is_fen(i)]
+    new = [pair for it in worst for pair in _said(it, MORNING) + _said(it, DEC)]
+    assert len(new) >= 12 and not [text for head, text in new if head not in text[:89]]
 
 
 def test_the_real_edition_of_december_24(dec_items):

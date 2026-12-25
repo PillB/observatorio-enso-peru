@@ -120,6 +120,11 @@ def _same(ev: dict, river: Optional[str], w: dict) -> bool:
     return set(ev["whatList"]) <= w["what"] and _covers(w, ev)
 
 
+def _of_this_warning(ev: dict, wits: list[dict]) -> list[dict]:
+    river = next((w["river"] for w in wits if w["key"] == ev["key"]), None)
+    return [w for w in wits if _same(ev, river, w)]
+
+
 def _carriers(dep: str, rank: int, same: list[dict]) -> tuple[set[str], bool]:
     """(canales que llevan el aviso en el departamento, si se respaldan). Si ninguno le da ese nivel allí (la tabla no
     nombra el departamento que un mensaje le suma), los que lo anuncian, sin respaldo."""
@@ -137,13 +142,17 @@ def mark(ev: dict, wits: list[dict], rank_in, names: dict[str, str]) -> None:
     ev.update(channels=[], alone={}, single="")
     if ev["phase"] == "cancelado" or ev["rank"] < 2:
         return
-    river = next((w["river"] for w in wits if w["key"] == ev["key"]), None)
-    same = [w for w in wits if _same(ev, river, w)]
-    high = {d: _carriers(d, rank_in(ev, d), same) for d in ev["deps"] if rank_in(ev, d) >= 2}
-    if not any(rank_in(ev, d) == ev["rank"] for d in high):  # el texto dice rojo y sus mapas, menos: el rojo es del texto
+    same = _of_this_warning(ev, wits)
+    ranks = {d: rank_in(ev, d) for d in ev["deps"]}
+    if ev["rank"] in ranks.values():
+        _mark_places(ev, {d: _carriers(d, r, same) for d, r in ranks.items() if r >= 2}, names)
+    else:  # el texto dice rojo y sus mapas, menos: el rojo es solo del texto
         ev["channels"] = sorted({w["channel"] for w in same if w["key"] == ev["key"]} - {MAPS})
         ev["single"] = _read_only_in(ev["channels"])
-        return
+
+
+def _mark_places(ev: dict, high: dict[str, tuple[set[str], bool]], names: dict[str, str]) -> None:
+    """La marca de un aviso según lo que lleva cada departamento donde es naranja o rojo (``high``: ``_carriers``)."""
     ev["channels"] = sorted(set().union(*(who for who, _ in high.values())))
     ev["alone"] = {d: " y ".join(sorted(who)) for d, (who, backed) in sorted(high.items()) if not backed}
     if ev["alone"]:
@@ -178,17 +187,20 @@ def refresh(changes: Iterable[dict], doc: dict, rank_in) -> list[dict]:
 
 def _backed_now(c: dict, events: dict[str, dict], rank_in) -> dict:
     single = c.get("single")
-    if not isinstance(single, str) or not single:
+    if not isinstance(single, str) or not single or _still_alone(c, events, rank_in):
         return c
-    if c.get("key"):
-        still = events.get(c["key"], {"single": single})["single"]
-    else:
-        there = [e for e in events.values() if c.get("dep") in e["deps"] and rank_in(e, c.get("dep")) >= c.get("rank", 0)]
-        still = dep_phrase(there, c.get("dep"), c.get("rank", 0), rank_in) if there else single
-    if still:
-        return c
-    text = c["text"].replace(f", {single})", ")").replace(f" ({single})", "")
+    text = c["text"].replace(f" ({single})", "")
     return {k: v for k, v in c.items() if k != "single"} | {"text": text}
+
+
+def _still_alone(c: dict, events: dict[str, dict], rank_in) -> bool:
+    """¿Lo que dijo el cambio sigue en un solo canal, o ya no está para saberlo?"""
+    if c.get("key"):
+        ev = events.get(c["key"])
+        return ev is None or bool(ev["single"])
+    dep, rank = c.get("dep"), c.get("rank", 0)
+    there = [e for e in events.values() if dep in e["deps"] and rank_in(e, dep) >= rank]
+    return not there or bool(dep_phrase(there, dep, rank, rank_in))
 
 
 NOTE_TEXT = ("«Leído solo en…» quiere decir que este observatorio todavía no encontró el mismo aviso en otro canal oficial; no "

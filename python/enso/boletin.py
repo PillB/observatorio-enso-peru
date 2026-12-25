@@ -362,9 +362,9 @@ def level_words(label: Optional[str]) -> tuple[str, str]:
     return "", ""
 
 
-def alone(e: dict) -> str:
-    """« (leído solo en los mapas del SENAMHI)» si el aviso es naranja o rojo y lo lleva un solo canal oficial; si no, «»."""
-    return f" ({e['single']})" if e.get("single") else ""
+def _aside(single: str) -> str:
+    """« (leído solo en los mapas del SENAMHI)», para poner tras lo que solo lleva un canal oficial; «» si no hay marca."""
+    return f" ({single})" if single else ""
 
 
 def new_aviso(e: dict) -> str:
@@ -413,9 +413,9 @@ def _table_row(aviso: dict) -> Optional[dict]:
             "deps": corroboracion.named_departments(title, DEP_NAMES)}
 
 
-def _late_rivers(items: list[dict], now: datetime) -> list[dict]:
+def _late_rivers(items: Optional[list[dict]], now: datetime) -> list[dict]:
     """Los avisos de ríos que otro canal repitió y ya no están activos: siguen valiendo para el del mismo número."""
-    late = [it for it in items if corroboracion.river_number(it) and phase(it, now) == "reciente"]
+    late = [it for it in items or [] if corroboracion.river_number(it) and phase(it, now) == "reciente"]
     return [w for it in late for w in corroboracion.witnesses(
         it, {"key": str(it.get("id")), "phase": "reciente", "whatList": [], "from": None, "until": None},
         {d: rank_of(it) for d in _places(it)[0]})]
@@ -479,7 +479,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         if "cancelado" in (main["phase"], other["phase"]):
             main["phase"] = "cancelado"
         merged[key] = main
-    _mark_sources(merged.values(), wits + _late_rivers(group.get("items") or [], now))
+    _mark_sources(merged.values(), wits + _late_rivers(group.get("items"), now))
     evs = sorted(merged.values(), key=lambda e: (e["phase"] == "cancelado", -e["rank"], e["phase"] == "proxima",
                                                  -(_dt(e["date"]) or now).timestamp()))
     reports.sort(key=lambda r: r["date"] or "", reverse=True)
@@ -759,9 +759,10 @@ def _flag(single: str) -> dict:
     return {"single": single} if single else {}
 
 
-def _dep_single(doc: dict, code: str, rank: int) -> str:
-    """El único canal por el que un departamento sube a naranja o a rojo; «» si hay dos o si baja o sube a menos."""
-    return corroboracion.dep_phrase(doc.get("events") or [], code, rank, rank_in) if rank >= 2 else ""
+def _dep_single(doc: dict, code: str, rank: int, before: int = -1) -> str:
+    """El único canal que lleva un departamento a naranja o a rojo desde ``before``; «» si hay dos, si baja o si queda en
+    menos."""
+    return corroboracion.dep_phrase(doc.get("events") or [], code, rank, rank_in) if rank >= 2 and rank > before else ""
 
 
 def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
@@ -790,9 +791,9 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
         if a == b:
             continue
         up = b > a
-        single = _dep_single(doc, s["code"], b) if up else ""
+        single = _dep_single(doc, s["code"], b, a)
         txt = (f"{s['name']} {'sube' if up else 'baja'} de {LEVELS[a][1].lower()} a {LEVELS[b][1].lower()}"
-               + (f" ({single})" if single else "") + (f": {join_es(s['hazards'][:3])}" if up and s["hazards"] else "") + ".")
+               + _aside(single) + (f": {join_es(s['hazards'][:3])}" if up and s["hazards"] else "") + ".")
         out.append({"rule": "departamento-sube" if up else "departamento-baja", "dep": s["code"], "deps": [s["code"]], "from": a,
                     "tier": "inmediata" if up and b >= 2 else "resumen", "rank": b, "text": txt, **_flag(single)})
     pev = prev.get("events") or {}
@@ -810,18 +811,18 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
             out.append({"rule": "aviso-nuevo", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
                         "deps": e["deps"], "key": e["key"], **_flag(its_channel(e)),
                         # La marca va tras el lugar: el asunto del correo corta el texto a los 90 caracteres.
-                        "text": f"{new_aviso(e)}: {e['what']} en {place}" + (f" ({its_channel(e)})" if e["single"] else "")
+                        "text": f"{new_aviso(e)}: {e['what']} en {place}" + _aside(its_channel(e))
                                 + (f", desde {when(e['from'])}" if e["phase"] == "proxima" and e["from"] else
                                    f", hasta {when(e['until'])}" if e["until"] else "") + "."})
         elif e["rank"] > old.get("rank", 0):
             out.append({"rule": "aviso-sube", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
                         "deps": e["deps"], "key": e["key"], **_flag(e["single"]),
-                        "text": f"Sube a {lower_first(e['level'])}{alone(e)}: {e['title']} ({issuer(e)})."})
+                        "text": f"Sube a {lower_first(e['level'])}{_aside(e['single'])}: {e['title']} ({issuer(e)})."})
         elif old.get("phase") == "proxima" and e["phase"] in ("vigente", "en-curso"):
             # El aviso esperado ya rige: cambia el «cuándo» del departamento aunque el nivel sea el mismo.
             out.append({"rule": "aviso-empieza", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
                         "deps": e["deps"], "key": e["key"], **_flag(e["single"]),
-                        "text": f"Ya rige{alone(e)}: {e['title']} ({issuer(e)})"
+                        "text": f"Ya rige{_aside(e['single'])}: {e['title']} ({issuer(e)})"
                                 + (f", hasta {when(e['until'])}" if e["until"] else "") + "."})
     out = fold_departments(out)
     order = {"inmediata": 0, "resumen": 1}
@@ -1224,6 +1225,12 @@ def share_url(doc: dict, site: str) -> str:
     return f"{site.rstrip('/')}/data/boletin-compartir.html?n={doc['edition']}"
 
 
+def _single_line(doc: dict, rated: list[dict]) -> list[str]:
+    """Los departamentos cuyo nivel sale de avisos que lleva un solo canal, en una línea (WhatsApp corta a los 1000)."""
+    alone = [s["name"] for s in rated if _dep_single(doc, s["code"], s["rank"])]
+    return [f"Leído por ahora en un solo canal oficial: {join_es(alone, 4)}."] if alone else []
+
+
 def whatsapp_text(doc: dict, site: str) -> str:
     c = doc["counts"]
     rated = [s for s in doc["segments"] if s["rank"] >= 1]
@@ -1245,9 +1252,7 @@ def whatsapp_text(doc: dict, site: str) -> str:
         lines.append(f"{emo[s['rank']]} {s['name']}: {join_es(s['hazards'][:2])} · {_when_seg(s).lower()}")
     if len(rated) > 5:
         lines.append(f"… y {len(rated) - 5} departamentos más con avisos.")
-    alone = [s["name"] for s in rated if _dep_single(doc, s["code"], s["rank"])]
-    if alone:
-        lines.append(f"Leído por ahora en un solo canal oficial: {join_es(alone, 4)}.")
+    lines += _single_line(doc, rated)
     lines.append("No es una alerta oficial: siga al SENAMHI, al INDECI y a su municipalidad.")
     # El enlace a la página para compartir: WhatsApp muestra el mapa como vista previa (Open Graph); el número de
     # edición evita que muestre la imagen de una edición vieja, que WhatsApp guarda por dirección.

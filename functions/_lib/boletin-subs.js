@@ -510,6 +510,12 @@ async function diagnose(request, env, url, db) {
   return json(out, 200, { 'Cache-Control': 'no-store' });
 }
 
+/** Si la suscripción está puesta y, si lo está, por dónde sale el correo de confirmación. */
+function status(env) {
+  const on = enabled(env);
+  return json({ ok: true, enabled: on, ...(on ? { via: mailer(env) } : {}) }, 200, { 'Cache-Control': 'public, max-age=300' });
+}
+
 export async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api\/boletin\/?/, '').replace(/\/$/, '');
@@ -517,7 +523,7 @@ export async function handle(request, env) {
   const routes = { estado: ['GET'], suscribir: ['POST'], confirmar: ['POST'], baja: ['POST'], preferencias: ['GET', 'POST'], lista: ['GET'], diagnostico: ['POST'] };
   if (!routes[path]) return fail(404, 'No existe.');
   if (!routes[path].includes(method)) return fail(405, 'Método no permitido.', { Allow: routes[path].join(', ') });
-  if (path === 'estado') return json({ ok: true, enabled: enabled(env), ...(enabled(env) ? { via: mailer(env) } : {}) }, 200, { 'Cache-Control': 'public, max-age=300' });
+  if (path === 'estado') return status(env);
   // La lista y el diagnóstico piden BOLETIN_LIST_TOKEN y responden aunque falte algo, para decir qué falta.
   if (!enabled(env) && path !== 'lista' && path !== 'diagnostico') return fail(503, 'La suscripción por correo todavía no está habilitada.');
   const len = Number(request.headers.get('Content-Length') || 0);
