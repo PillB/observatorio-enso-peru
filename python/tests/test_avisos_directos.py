@@ -20,6 +20,7 @@ import pytest
 from conftest import FIX
 from enso import archive
 from enso import boletin as B
+from enso import documentos as D
 from enso import news as N
 from enso import observatory as O
 from enso import senamhi_api as A
@@ -224,7 +225,10 @@ def test_a_direct_warning_links_the_published_copy_of_the_list(tmp_path):
     ("desde el 26 hasta el 31", "se esperan precipitaciones en la costa centro y sur", False),
     ("el miércoles 30", "se esperan precipitaciones en la costa centro y sur", False),
     ("del 26 al 28 de diciembre, y de nuevo del 30 al 31", "precipitaciones en la costa centro y sur", False),
+    ("del 26 al 28 de diciembre, y el 24 y 31", "precipitaciones en la costa centro y sur", False),
+    ("hasta el jueves 31, y no el 28", "precipitaciones en la costa centro y sur", False),
     ("el 27", "se esperan precipitaciones en la costa centro y sur", True),
+    ("el 27 y 28", "se esperan precipitaciones en la costa centro y sur", True),
     ("del 26 al 28", "se esperan precipitaciones en Loreto y Ucayali", False),
     ("del 26 al 28", "se esperan precipitaciones en Arequipa y Tacna", True),
 ])
@@ -246,6 +250,7 @@ def test_a_message_never_changes_what_senamhis_list_says(days, what, folded, at)
     ("amarillo", "aviso rojo por precipitaciones", False), ("naranja", "alerta de nivel rojo por precipitaciones", False),
     ("rojo", "aviso rojo por precipitaciones", True), ("rojo", "aviso amarillo por precipitaciones", True),
     ("amarillo", "precipitaciones", True), ("amarillo", "precipitaciones cerca del mar Rojo", True),
+    ("naranja", "el aviso pasa de nivel naranja a rojo por precipitaciones", False), ("naranja", "alertas rojas por precipitaciones", False),
 ])
 def test_a_message_with_a_higher_colour_than_the_list_is_its_own_entry(listed, said, folded):
     """La lista es una copia de hace horas: si el SENAMHI subió el aviso y lo dijo en su canal, ese texto se lee."""
@@ -261,6 +266,69 @@ def test_a_cold_spell_whose_message_names_the_rain_is_in_the_bulletin():
     (ev,) = event(_message(what="se esperan lluvias intensas en la selva, asociadas al vigésimo friaje"))
     assert (ev["key"], ev["level"], ev["what"], "17" in ev["deps"]) == ("senamhi-aviso-2026-537", "Rojo", "lluvias intensas", True)
     assert event() == []
+
+
+@pytest.mark.parametrize("n,kept", [("Aviso meteorológico N° 535 del SENAMHI", 535), ("Aviso meteorológico N° 534 del SENAMHI", 534)])
+def test_a_bare_bulletin_does_not_turn_a_heat_or_wind_warning_into_rain(n, kept):
+    """Del titular a secas se lee «emergencia», que el Boletín dice «lluvias en curso»: anunciaba el calor del 535 como
+    «Nuevo aviso rojo del SENAMHI: lluvias en curso». En el archivo hay 14 boletines así de 11 avisos."""
+    coen = {"id": "c", "feed": "indeci-coen-boletines", "title": n, "summary": "", "hazards": N.hazards(n), "link": "https://x.pe/c",
+            "published": NOW.isoformat(), "first_seen": NOW.isoformat()}
+    rows = SF.alerts([coen], NOW, _table())
+    assert coen["hazards"] == ["emergencia"] and _direct(rows)[kept]["copies"]
+    assert f"senamhi-aviso-2026-{kept}" not in {e["key"] for e in B.events(_alerts(*rows), NOW)[0]}
+
+
+@pytest.mark.parametrize("num,extra", [(432, "Ica"), (435, "San Martín"), (439, "Ayacucho")])
+def test_the_departments_of_a_real_bulletin_are_kept_whole_even_beyond_the_regions(num, extra):
+    """Los PDF reales nombran un departamento que las regiones, aproximadas, no traen: no por eso son de otro aviso."""
+    doc = D.read((FIX.parent / "documentos" / f"aviso-{num}.txt").read_text(encoding="utf-8"))
+    aviso = Aviso(id=1, year=2026, num=num, title=doc["what"], issued=NOW.date(), start=NOW.date(), end=NOW.date() + timedelta(2), level="rojo")
+    places = [{"code": c, "name": c, "level": "departamento"} for c in doc["codes"]]
+    title = f"Aviso meteorológico N° {num} del SENAMHI: {doc['what'].lower()}"
+    coen = {"id": "c", "feed": "indeci-coen-boletines", "title": title, "summary": "", "hazards": [], "link": "https://x.pe/c",
+            "document": "https://x.pe/c.pdf", "geo": {"places": places}, "published": NOW.isoformat(), "first_seen": NOW.isoformat()}
+    assert [p["code"] for p in _direct(SF.alerts([coen], NOW, Table([aviso])))[num]["geo"]["places"]] == doc["codes"]
+    assert aviso.repeated_by(f"{title}, también en {extra}", None) and not aviso.repeated_by(f"{title}, también en Tumbes y Loreto", None)
+
+
+@pytest.mark.parametrize("more,folded", [
+    ("Se recomienda no cruzar los ríos.", True), ("El 31 de diciembre se extenderán a la selva.", False),
+    ("También en Loreto.", False), ("El nivel subirá a naranja.", False),
+])
+def test_what_the_rest_of_the_message_says_also_has_to_fit(more, folded):
+    table = Table([replace(a, level="amarillo") for a in _table().avisos if a.num == 537])
+    msg = _message()
+    rows = SF.alerts([{**msg, "summary": f"{more} {msg['summary']}"}], NOW, table)
+    assert (len(rows) == 1) is folded
+
+
+def test_a_bulletin_with_more_days_than_the_list_is_the_same_warning_when_the_list_ends():
+    """El COEN difunde el 528 alargado al 20 y la lista, de anoche, lo termina el 19: el 20 lleva el nivel de sus mapas."""
+    a = Aviso(id=29471, year=2026, num=528, title="LLUVIA EN LA SELVA", issued=date(2026, 12, 17), start=date(2026, 12, 19),
+              end=date(2026, 12, 19), level="amarillo")
+    coen = {"id": "c", "feed": "indeci-coen-boletines", "summary": "", "hazards": ["lluvias"], "link": "https://x.pe/c",
+            "title": "Aviso meteorológico N° 528 del SENAMHI: lluvia en la selva (vigencia: desde el sábado 19 al domingo 20 de diciembre)",
+            "published": "2026-12-18T12:00:00+00:00", "first_seen": "2026-12-18T12:00:00+00:00"}
+    rows = SF.alerts([coen], datetime(2026, 12, 20, 15, tzinfo=timezone.utc), Table([a]))
+    I.apply(rows, _get({(528, 1): _map(528)}))
+    assert [(r["id"], r["severity"]["label"]) for r in rows] == [("alert-c", "Nivel 2")] and "otherAviso" not in rows[0]
+
+
+@pytest.mark.parametrize("said,fits", [
+    ("31/12", False), ("28/12/2026", True), ("30 dic", False), ("27 dic.", True), ("hasta el 31", False), ("hasta el 28", True),
+    ("primero de enero", False), ("1º de enero", False), ("26 de noviembre", False), ("emitido el 24 de diciembre", True),
+    ("de 15 a 20 mm", True), ("15 de cada 20", True), ("", True),
+])
+def test_a_date_in_any_form_has_to_be_a_day_of_the_warning(said, fits):
+    a = next(x for x in _table().avisos if x.num == 537)
+    assert a.repeated_by(f"Aviso del SENAMHI: precipitaciones en la costa centro y sur, {said}", None) is fits
+
+
+def test_the_days_of_a_warning_that_crosses_the_year():
+    a = replace(next(x for x in _table().avisos if x.num == 537), start=date(2026, 12, 30), end=date(2027, 1, 2))
+    said = [a.repeated_by(f"Precipitaciones en la costa sur el {d}", None) for d in ("30 de diciembre", "2 de enero", "3 de enero", "2 de diciembre")]
+    assert said == [True, True, False, False]
 
 
 def test_a_bulletin_of_other_departments_does_not_move_a_listed_warning():

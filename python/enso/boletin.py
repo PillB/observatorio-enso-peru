@@ -169,9 +169,10 @@ def phase(it: dict, now: datetime) -> str:
 def hazards_of(it: dict) -> list[str]:
     """Los peligros de un aviso y, si es de la lista del SENAMHI, los de El Niño que nombran los mensajes que lo repiten
     (``copies``): el título «Vigésimo friaje en la selva» no dice las lluvias que sí dice su mensaje, y sin ellas el aviso
-    rojo salía del boletín."""
+    rojo salía del boletín. «emergencia» no cuenta: es lo que se lee de «Aviso meteorológico N° 535 del SENAMHI», a secas,
+    y el 535 es de calor."""
     own = list(it.get("hazards") or [])
-    said = [h for c in it.get("copies") or [] for h in c.get("hazards") or [] if h in FEN_HAZARDS]
+    said = [h for c in it.get("copies") or [] for h in c.get("hazards") or [] if h in FEN_HAZARDS and h != "emergencia"]
     return list(dict.fromkeys(own + said))
 
 

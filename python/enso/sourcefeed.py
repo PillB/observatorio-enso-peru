@@ -257,7 +257,8 @@ def _is_copy(row: dict, official: dict) -> bool:
     level = (official.get("severity") or {}).get("label") or ""
     return row["id"] in _copied(official) or (
         row.get("kind") == "pronostico" and _cites(row, official)
-        and repeats(official["title"], days_of(official.get("valid")), row["title"], row.get("valid"), level))
+        and repeats(official["title"], days_of(official.get("valid")), row["title"], row.get("valid"), level,
+                    row.get("text") or ""))
 
 
 def _cites(row: dict, official: dict) -> bool:
@@ -518,8 +519,8 @@ def _brief_places(codes: list[str], confidence: float, method: str) -> list[dict
 
 def _pdf_of(gz, row: dict, by_aviso: dict[tuple, dict]) -> Optional[dict]:
     """El boletín del COEN del mismo aviso, con los departamentos de su PDF. Para un aviso de la lista del SENAMHI valen si
-    están en las regiones de su título: con uno de fuera, el boletín habla de otro aviso o se leyó mal, y el aviso dejaba
-    de salir en los suyos."""
+    alguno está en las regiones de su título (las regiones son aproximadas: el PDF del 432 trae Ica). Si no hay ninguno, el
+    boletín habla de otro aviso, y el rojo de la costa dejaba de salir en la costa."""
     a = row.get("aviso") or {}
     src = by_aviso.get((a.get("year"), a.get("num"))) if a else None
     return src if src is not None and _within_title(gz, row, src) else None
@@ -530,7 +531,7 @@ def _within_title(gz, row: dict, src: dict) -> bool:
 
     ours = region_departments(row["title"])[0]
     theirs = {str(p.get("code"))[:2] for p in src["geo"]["places"]}
-    return row["source"] != DIRECT or not ours or theirs <= {_dep_by_name(gz, n) for n in ours}
+    return row["source"] != DIRECT or not ours or bool(theirs & {_dep_by_name(gz, n) for n in ours})
 
 
 def _share_places(rows: list[dict]) -> None:

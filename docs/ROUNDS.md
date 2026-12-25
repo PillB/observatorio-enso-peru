@@ -61,6 +61,14 @@ listas guardadas caben los mismos 170 que antes; los otros dos hablan de otro lu
 momento» que cita un aviso se suma a ese aviso en el Boletín y no en el mapa (ya era así); prueba propuesta, el mismo mensaje en
 Piura con el 537 por empezar: el Boletín y el mapa dicen lo mismo.
 
+**Lo que halló la revisión de esos arreglos** (los detuvo, con razón: tres traían su propia falla): «Aviso meteorológico N° 535 del
+SENAMHI», a secas, volvía lluvia un aviso de calor en el Boletín, `test_a_bare_bulletin_does_not_turn_a_heat_or_wind_warning_into_rain`;
+un solo departamento fuera de las regiones, que son aproximadas, descartaba el PDF entero del COEN,
+`test_the_departments_of_a_real_bulletin_are_kept_whole_even_beyond_the_regions` (con los PDF reales 432, 435 y 439); y un aviso
+alargado perdía su nivel cuando la lista de anoche lo daba por terminado,
+`test_a_bulletin_with_more_days_than_the_list_is_the_same_warning_when_the_list_ends`. También se leen ahora «31/12», «30 dic»,
+«hasta el 31», «pasa de naranja a rojo» y lo que dice el resto del mensaje, no solo su titular.
+
 ## 2026-12-25 · La franja de la portada detuvo la publicación
 
 Al unir el cambio que sigue, la corrida que publica falló en `test_home_answers_before_the_freshness_panel_on_a_phone`: con
