@@ -1902,6 +1902,52 @@ def write_indicators(ind: dict, t: Territory, path_for) -> None:
 VALIDATION_FROM = 2016
 
 
+#: Inventario de peligros del INGEMMET por distrito y año, para repetir sin red la comparación con la frecuencia
+#: (``validacion.inventory_test``). La de ahora se bajó el 25-12-2026; de qué archivos salió, en
+#: ``docs/memoria-desastres.md``.
+INVENTORY_REF = DATA / "ref" / "inventario-ingemmet.csv"
+
+
+def _read_whole(sources: list[dict], lector: str) -> bool:
+    """¿Se leyeron completas, y con algo dentro, todas las fuentes de ese lector?"""
+    layers = [s for s in sources if s.get("lector") == lector]
+    return bool(layers) and all(s.get("registros") and not s.get("parcial") for s in layers)
+
+
+def write_inventory(evaluations: list[dict], sources: list[dict], path: Path) -> None:
+    """Los puntos de ``cosecha.inventory_dated`` (todas las capas): cuántos por distrito y año. La referencia solo cambia
+    si las capas (``sources``) se leyeron completas: con una pendiente o a medias (``--parcial``), escribirla la vaciaba y la
+    página decía «mejor la frecuencia» sin puntos."""
+    if not _read_whole(sources, "inventario-fechado"):
+        print(f"{path.name}: el inventario del INGEMMET no se leyó completo; se conserva la referencia anterior", file=sys.stderr)
+        return
+    total: Counter = Counter()
+    for e in evaluations:
+        if e.get("tipo") == "inventario":
+            total[(e["ubigeos"][0], e["anio"])] += e["puntos"]
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["Ubigeo", "Anio", "Puntos"])
+    w.writerows([*k, n] for k, n in sorted(total.items()))
+    path.write_text(buf.getvalue(), encoding="utf-8")
+
+
+def inventory_points(path: Path, until: int) -> dict[str, int]:
+    """Puntos por distrito inventariados hasta el año ``until``, inclusive."""
+    out: Counter = Counter()
+    with path.open(encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if int(r["Anio"]) <= until:
+                out[r["Ubigeo"]] += int(r["Puntos"])
+    return dict(out)
+
+
+def surfaces(t: Territory) -> dict[str, float]:
+    """km² de cada distrito que la tabla de atributos trae. Los creados después no entran a la comparación (21): con 0 km²
+    contaban como los más chicos, y Megantoni tiene unos 10 700."""
+    return {c: km2 for c in t.dist if (km2 := t.surface(c))}
+
+
 def validation(records: list[dict], t: Territory, calendar: EnsoCalendar, years: range, ind: dict) -> Optional[dict]:
     """Prueba fuera de muestra de los indicadores (``enso.historico.validacion``) con las temporadas completas del SINPAD
     posteriores al periodo homogéneo: de ``VALIDATION_FROM`` a la última que terminó (en junio) antes del último
@@ -1920,6 +1966,9 @@ def validation(records: list[dict], t: Territory, calendar: EnsoCalendar, years:
     peak = {y: v for y in years if (v := peak_icen(calendar, y)) is not None}
     out["sensibilidadNino"] = V.sensitivity(records, years, nino_hydro_years(calendar, years),
                                             nino_hydro_years_any(calendar, years), peak, ind, names)
+    # Solo los puntos anteriores a la prueba: uno inventariado después de la emergencia no la anticipa.
+    out["inventario"] = {"hasta": VALIDATION_FROM - 1, **V.inventory_test(
+        records, surfaces(t), inventory_points(INVENTORY_REF, VALIDATION_FROM - 1), years, test)}
     out["icenPico"] = {str(y): round(v, 2) for y, v in sorted(peak.items())}
     return out
 
@@ -2078,6 +2127,7 @@ def harvest(manifest: dict, territory: Territory, calendar: EnsoCalendar, caches
             path = obtain(src)
             context[lector] = CONTEXT[lector](json.loads(path.read_text(encoding="utf-8")), territory)
             src["registros"] = sum(v["total"] if isinstance(v, Counter) else len(v) for v in context[lector].values())
+    write_inventory(evidence["evaluaciones"], manifest["fuentes"], INVENTORY_REF)
     cur = curated_records(territory, calendar)
     for src in manifest["fuentes"]:
         if src.get("lector") == "curado":

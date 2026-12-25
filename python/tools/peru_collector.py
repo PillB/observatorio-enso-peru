@@ -41,7 +41,9 @@ import sys
 import tempfile
 import time
 from collections import Counter
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta, timezone
+from itertools import chain
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
@@ -97,8 +99,16 @@ REGISTRY_OLD_DAYS = 14
 #: INDECI no responde fuera del Perú y sin ellos los avisos quedan sin departamentos, vigencia ni nivel (#217, #218).
 COLLECTOR_CONTRACT = 4
 
-#: Publicaciones del COEN que se bajan por noche (dos pedidos cada una): las de sus dos feeds, avisos primero.
-MAX_COEN_ITEMS = 26
+#: Publicaciones del COEN que se bajan por noche (dos pedidos cada una): las de sus dos feeds y las páginas anteriores,
+#: avisos primero, sin las que la copia publicada ya tiene.
+MAX_COEN_ITEMS = 40
+#: Cuánto se vuelve atrás en el feed de reportes del COEN. Su primera página trae unas 4 horas de un día con
+#: emergencias y el equipo la copia una vez por noche: tres días cubren dos noches sin corrida. ENSO_COEN_BACK_HOURS
+#: lo amplía en una corrida a mano, para recuperar un hueco más largo.
+COEN_BACK_HOURS = 72
+#: Un PDF de la copia anterior más nuevo que esto no se vuelve a bajar: ``carry_forward`` lo conserva esta noche
+#: (CARRY_HOURS), con margen para que la corrida termine y suba.
+COEN_HELD_HOURS = 60
 
 #: Capa de avisos del GeoServer de IDESEP (SENAMHI) que se pide por WFS: los avisos y la lista de campos.
 IDESEP_AVISOS = ("https://idesep.senamhi.gob.pe/geoserver/g_100_01/ows?service=WFS&version=1.0.0"
@@ -432,43 +442,110 @@ def follow_links(client: httpx.Client | Session, page: dict, rule: dict, seen: s
     return out
 
 
-def coen_items(fetched: dict[str, dict]) -> list[dict]:
-    """Las publicaciones de los dos feeds del COEN de esta noche, con el lector del sitio (el titular decide qué PDF
-    de la página es el suyo, así que tiene que ser el mismo): los avisos primero, luego lo más nuevo."""
+def coen_items(fetched: dict[str, dict], held: set[str] = frozenset()) -> list[dict]:
+    """Las publicaciones de los dos feeds del COEN de esta noche (y de sus páginas anteriores), con el lector del sitio (el titular decide qué PDF
+    de la página es el suyo, así que tiene que ser el mismo): los avisos primero, luego lo más nuevo,
+    sin las que ya están en la copia publicada (``held``)."""
     from enso import documentos
-    from enso.hazardparse import parse_coen
 
     items: dict[str, dict] = {}
-    for url in SOURCES["indeci-coen"]:
-        r = fetched.get(url) or {}
-        if r.get("class") != "ok" or not r.get("body"):
-            continue
-        try:
-            found = parse_coen(r["body"], url).items
-        except Exception as exc:  # noqa: BLE001 — un feed ilegible no detiene la recolección
-            log(f"AVISO {url}: no se pudo leer el feed del COEN ({type(exc).__name__}: {exc})"[:300])
-            continue
-        for it in found:
+    for url in [*SOURCES["indeci-coen"], *(documentos.feed_page(n) for n in range(2, documentos.MAX_FEED_PAGES + 1))]:
+        for it in _coen_feed(fetched.get(url) or {}, url)[0]:
             if documentos._PAGE_RE.match(it.get("link") or ""):
                 items.setdefault(it["link"], it)
-    newest = sorted(items.values(), key=lambda i: str(i.get("published") or ""), reverse=True)
+    newest = sorted((i for link, i in items.items() if link not in held),
+                    key=lambda i: str(i.get("published") or ""), reverse=True)
+    if len(newest) > MAX_COEN_ITEMS:
+        log(f"AVISO COEN: {len(newest)} publicaciones sin su PDF; esta noche se bajan {MAX_COEN_ITEMS}, los avisos primero")
     return sorted(newest, key=lambda i: not documentos.is_bulletin(i))[:MAX_COEN_ITEMS]
 
 
-def coen_documents(client: httpx.Client | Session, fetched: dict[str, dict]) -> list[dict]:
+def _coen_feed(r: dict, url: str) -> tuple[list[dict], list[str]]:
+    """Las publicaciones que interesan de una página bajada de un feed del COEN y las fechas de todas las que traía
+    (nada, si no sirvió o no se pudo leer)."""
+    from enso.hazardparse import parse_coen
+
+    if r.get("class") != "ok" or not r.get("body"):
+        return [], []
+    try:
+        parsed = parse_coen(r["body"], url)
+        return parsed.items, parsed.dates
+    except Exception as exc:  # noqa: BLE001 — un feed ilegible no detiene la recolección
+        log(f"AVISO {url}: no se pudo leer el feed del COEN ({type(exc).__name__}: {exc})"[:300])
+        return [], []
+
+
+def _coen_back_hours() -> float:
+    try:
+        return float(os.environ.get("ENSO_COEN_BACK_HOURS") or COEN_BACK_HOURS)
+    except ValueError:
+        return COEN_BACK_HOURS
+
+
+def _by_url(rs: Iterable[dict]) -> dict[str, dict]:
+    return {r["url"]: r for r in rs}
+
+
+def coen_pages(client: httpx.Client | Session, fetched: dict[str, dict]) -> list[dict]:
+    """Las páginas anteriores del feed de reportes del COEN, hasta llegar a ``COEN_BACK_HOURS`` atrás, a la última
+    página o a una que no sirva (el sitio las lee seguidas, hasta la primera que falte)."""
+    from enso import documentos
+
+    back = _coen_back_hours()
+    out: list[dict] = []
+    page = fetched.get(documentos.COEN_FEED) or {}
+    for n in range(2, documentos.MAX_FEED_PAGES + 2):
+        ages = [a for a in (_hours_since(d, datetime.now(timezone.utc))
+                            for d in _coen_feed(page, page.get("url") or "")[1]) if a is not None]
+        if not ages:
+            log(f"AVISO COEN: la página {n - 1} del feed no trajo publicaciones: no se vuelve más atrás")
+            break
+        if max(ages) >= back:
+            break
+        if n > documentos.MAX_FEED_PAGES:
+            log(f"AVISO COEN: {documentos.MAX_FEED_PAGES} páginas del feed solo llegan a {max(ages):.0f} h atrás, no a {back:.0f}")
+            break
+        page = fetch(client, documentos.feed_page(n), "rss")
+        out.append(page)
+    return out
+
+
+def _coen_pdf_held(entry: dict, now: datetime) -> bool:
+    age = _hours_since(entry.get("fetched_at"), now)
+    return bool(entry.get("coen_page") and entry.get("status") == 200 and entry.get("file")
+                and age is not None and age < COEN_HELD_HOURS)
+
+
+def coen_held(token: str, now: datetime | None = None) -> set[str]:
+    """Las publicaciones del COEN cuyo PDF ya está en la copia publicada (rama data-peru) y seguirá en la de esta noche.
+    Sin token, o si GitHub no responde, ninguna: se bajan de nuevo."""
+    if not token or os.environ.get("ENSO_RELAY_REMOTE"):
+        return set()
+    try:
+        r = httpx.get(f"https://api.github.com/repos/{REPO}/contents/index.json", params={"ref": BRANCH}, timeout=30,
+                      follow_redirects=True, headers={"Authorization": f"Bearer {token}", "User-Agent": UA,
+                                                      "Accept": "application/vnd.github.raw+json"})
+        r.raise_for_status()
+        return {e["coen_page"] for e in r.json()["entries"] if _coen_pdf_held(e, now or datetime.now(timezone.utc))}
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        log(f"AVISO COEN: no se leyó la copia publicada ({type(exc).__name__}): se bajan de nuevo los PDF que ya tiene")
+        return set()
+
+
+def coen_documents(client: httpx.Client | Session, fetched: dict[str, dict], held: set[str] = frozenset()) -> list[dict]:
     """La página de cada publicación reciente del COEN y el PDF que enlaza, con las URL que pide la actualización
     diaria (``enso.documentos``): el portal del INDECI no responde fuera del Perú."""
     from enso import documentos
 
     out = []
-    for it in coen_items(fetched):
+    for it in coen_items(fetched, held):
         page = fetch(client, it["link"], "html")
         out.append(page)
         if page.get("class") != "ok" or not page.get("body"):
             continue
         pdf = documentos.pdf_link(page["body"].decode("utf-8", "replace"), it.get("title") or "")
         if pdf:
-            out.append(fetch(client, documentos.safe_url(pdf), "pdf", documentos.MAX_PDF_BYTES))
+            out.append({**fetch(client, documentos.safe_url(pdf), "pdf", documentos.MAX_PDF_BYTES), "coen_page": it["link"]})
     return out
 
 
@@ -909,9 +986,10 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
                     if alt not in seen and alt not in planned and get(group, alt, alt_expect, alt_of=u).get("class") == "ok":
                         break
         docs = keep("enfen-docs", enfen_documents(session, results.get("enfen", [])))
-        fetched = {r["url"]: r for rs in results.values() for r in rs}
+        fetched = _by_url(chain.from_iterable(results.values()))
         keep("imarpe-repo", imarpe_repository(session, fetched, {d["goal"] for d in docs if d.get("goal")}))
-        keep("coen-docs", coen_documents(session, fetched))
+        fetched.update(_by_url(keep("coen-paginas", coen_pages(session, fetched))))
+        keep("coen-docs", coen_documents(session, fetched, coen_held(os.environ.get("GITHUB_TOKEN", "").strip())))
         linked =[d for rs in list(results.values()) for r in rs if r["url"] in follow
                   for d in follow_links(session, r, follow[r["url"]], seen)]
         for r in linked:

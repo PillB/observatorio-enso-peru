@@ -8,7 +8,7 @@ import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
 import { registros, tablaMedidas, tablaPeligros } from './detalle.js';
 import { adentro, afuera, conAyer, fuentesAlDia, titular, vencidos } from './modelo1.js';
-import { calibrados, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
+import { comprobado, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
 import { CABEN, detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
@@ -60,7 +60,7 @@ function calcula(e) {
   return {
     t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
     zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(docs.interno, t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
-    comprobado: calibrados(docs.prospectiva), hayInterno: Boolean(docs.interno),
+    comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno),
   };
 }
 

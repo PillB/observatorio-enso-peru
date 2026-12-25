@@ -466,8 +466,15 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   el ZIP de los tres escenarios más recientes, que la actualización diaria
   usa si el SIGRID no le responde. Un kit anterior no los trae y no pasa
   nada más. Desde el kit 4, el equipo baja también la página y el PDF de las
-  publicaciones recientes del COEN (grupo `coen-docs`, los avisos primero, hasta 26
+  publicaciones recientes del COEN (grupo `coen-docs`, los avisos primero, hasta 40
   por noche): el portal del INDECI no responde fuera del Perú desde el 21-12-2026.
+  Un PDF que la copia publicada ya tiene desde hace menos de 60 horas no se vuelve a
+  bajar: se conserva. Su feed de reportes solo guarda las últimas publicaciones, unas
+  4 horas de un día con emergencias, así que el equipo baja también las páginas
+  anteriores (grupo `coen-paginas`, `?paged=2` en adelante) hasta 72 horas atrás, con
+  un tope de 40. `ENSO_COEN_BACK_HOURS=120` delante de `--recolectar-ahora` amplía ese
+  plazo en una sola corrida, para recuperar días perdidos. Un kit anterior no trae esas
+  páginas y el sitio lo avisa (`coen-feed-gap`).
   El sitio sí lo exige (`MIN_COLLECTOR_CONTRACT` en 4), porque sin esos PDF los avisos
   quedan sin departamentos, vigencia ni nivel.
   Lo que el registro marca `robots-disallowed` (el robots.txt del servidor

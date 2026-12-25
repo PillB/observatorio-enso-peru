@@ -1291,8 +1291,8 @@
     "kind": "data",
     "label_es": "umbrales GRD",
     "label_en": "GRD thresholds",
-    "explain_es": "Cada indicador recibe su color GRD según expert-grd-image-v1.yaml. Un valor entre intervalos queda «sin clasificación», nunca normal. Las categorías ICEN están fijas en signals.py.",
-    "explain_en": "Each indicator gets its GRD colour from expert-grd-image-v1.yaml. A value between intervals is 'unclassified', never normal. ICEN categories are fixed in signals.py.",
+    "explain_es": "Cada indicador recibe su color GRD según expert-grd-image-v1.yaml. Un valor entre intervalos queda «sin clasificación», nunca normal, y los vientos van sin color mientras la política no los dé por confirmados. Las categorías ICEN están fijas en signals.py.",
+    "explain_en": "Each indicator gets its GRD colour from expert-grd-image-v1.yaml. A value between intervals is 'unclassified', never normal, and winds get no colour until the policy marks them as confirmed. ICEN categories are fixed in signals.py.",
     "evidence": "python/enso/signals.py#load_policy, #grd_signals, #ICEN_TABLE, #icen_category; config/threshold-policies/expert-grd-image-v1.yaml:1-35"
    },
    {
