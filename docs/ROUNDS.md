@@ -99,9 +99,7 @@ la DHN también quede a la vista: estaba solo dentro del detalle.
 
 La revisión automática del PR halló otra: Metodología y «Mi zona» pedían un archivo después de esperar otro. Si la persona
 se iba en el medio y ese archivo fallaba, la pestaña nueva decía que le faltaba uno que no usa
-(`test_lo_que_una_vista_pide_despues_de_irse_no_le_falta_a_la_otra`). Y una prueba del Tablero que esperaba con una
-expresión, que la política de seguridad de la página prohíbe, fallaba solo cuando la tarjeta tardaba: el 25 de diciembre
-dejó sin publicar el arreglo de «Mi zona».
+(`test_lo_que_una_vista_pide_despues_de_irse_no_le_falta_a_la_otra`).
 
 Lo que se repite en las tres primeras revisiones: probé con avisos inventados, de una sola zona y un solo día, o de a uno. Los
 reales traen tres días con mapas distintos y se encadenan. Desde ahora la franja se prueba con los avisos rojos reales del
