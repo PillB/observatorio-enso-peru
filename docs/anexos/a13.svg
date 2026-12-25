@@ -198,15 +198,15 @@
   </g>
   <g class="ar-edge" id="a13-e-10" data-edge="10" data-from="d1" data-to="enviar" tabindex="0">
     <title>10. D1: boletin_subs y boletin_limits → Decidir envío: confirmadas (/api/boletin/lista). Con un token Bearer (BOLETIN_LIST_TOKEN); cada lectura borra las pendientes vencidas.</title>
-    <path class="ar-e ar-e-data" d="M1038 618 L1086 618 Q1092 618 1092 612 L1092 528 Q1092 522 1098 522 L1114 522" marker-end="url(#a13-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1092" cy="570" r="9"/>
-    <text class="ar-t" x="1092" y="573.8" font-size="10.5" text-anchor="middle">10</text>
+    <path class="ar-e ar-e-data" d="M1038 624 L1086 624 Q1092 624 1092 618 L1092 528 Q1092 522 1098 522 L1114 522" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1092" cy="573" r="9"/>
+    <text class="ar-t" x="1092" y="576.8" font-size="10.5" text-anchor="middle">10</text>
   </g>
   <g class="ar-edge" id="a13-e-11" data-edge="11" data-from="json" data-to="enviar" tabindex="0">
     <title>11. boletin.json → Decidir envío: boletin.json del sitio.</title>
-    <path class="ar-e ar-e-data" d="M682 228 L732 228 Q738 228 738 234 L738 696 Q738 702 744 702 L1080 702 Q1086 702 1086 696 L1086 444 Q1086 438 1092 438 L1114 438" marker-end="url(#a13-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="738" cy="465" r="9"/>
-    <text class="ar-t" x="738" y="468.8" font-size="10.5" text-anchor="middle">11</text>
+    <path class="ar-e ar-e-data" d="M682 228 L732 228 Q738 228 738 234 L738 708 Q738 714 744 714 L1080 714 Q1086 714 1086 708 L1086 444 Q1086 438 1092 438 L1114 438" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="738" cy="471" r="9"/>
+    <text class="ar-t" x="738" y="474.8" font-size="10.5" text-anchor="middle">11</text>
   </g>
   <g class="ar-edge" id="a13-e-12" data-edge="12" data-from="enviar" data-to="gmail" tabindex="0">
     <title>12. Decidir envío → Envío por Gmail y estado: correos por suscripción.</title>
@@ -329,7 +329,7 @@
     <text class="ar-s" x="770" y="286.8" font-size="11">acepta el aviso de privacidad (Ley 29733).</text>
   </g>
   <g class="ar-node-g" id="a13-n-api" data-node="api">
-    <title>/api/boletin/*. Doble confirmación con enlaces firmados (HMAC por uso); la misma respuesta para una dirección nueva y una ya suscrita; campo trampa, tiempo mínimo, 5 pedidos por conexión y 3 correos de confirmación por dirección y día, reservados con un UPDATE condicional; baja en un clic. Tecnología: Pages Functions, boletin-subs.js.</title>
+    <title>/api/boletin/*. Doble confirmación con enlaces firmados (HMAC por uso); la misma respuesta para una dirección nueva y una ya suscrita; campo trampa, tiempo mínimo, 5 pedidos por conexión, 20 por red y 3 correos de confirmación por dirección y día, reservados con un UPDATE condicional; baja en un clic. Tecnología: Pages Functions, boletin-subs.js.</title>
     <rect class="ar-node ar-g-site" x="758" y="330.5" width="280" height="190.3" rx="8"/>
     <rect class="ar-f-site" x="758" y="338.5" width="4" height="174.3" rx="2"/>
     <rect class="ar-tile ar-f-site" x="770" y="340.5" width="30" height="30" rx="7"/>
@@ -339,29 +339,30 @@
     <text class="ar-s" x="770" y="407.1" font-size="11">(HMAC por uso); la misma respuesta para una</text>
     <text class="ar-s" x="770" y="422.3" font-size="11">dirección nueva y una ya suscrita; campo</text>
     <text class="ar-s" x="770" y="437.5" font-size="11">trampa, tiempo mínimo, 5 pedidos por</text>
-    <text class="ar-s" x="770" y="452.7" font-size="11">conexión y 3 correos de confirmación por</text>
-    <text class="ar-s" x="770" y="467.9" font-size="11">dirección y día, reservados con un UPDATE</text>
-    <text class="ar-s" x="770" y="483.1" font-size="11">condicional; baja en un clic.</text>
+    <text class="ar-s" x="770" y="452.7" font-size="11">conexión, 20 por red y 3 correos de</text>
+    <text class="ar-s" x="770" y="467.9" font-size="11">confirmación por dirección y día, reservados</text>
+    <text class="ar-s" x="770" y="483.1" font-size="11">con un UPDATE condicional; baja en un clic.</text>
     <rect class="ar-chip" x="770" y="492.8" width="93.3" height="17" rx="8.5"/>
     <text class="ar-chip-t" x="776" y="504.8" font-size="10">Pages Functions</text>
     <rect class="ar-chip" x="868.4" y="492.8" width="84.3" height="17" rx="8.5"/>
     <text class="ar-chip-t" x="874.4" y="504.8" font-size="10">boletin-subs.js</text>
   </g>
   <g class="ar-node-g" id="a13-n-d1" data-node="d1">
-    <title>D1: boletin_subs y boletin_limits. Solo el correo, las preferencias y las fechas; las pendientes se borran a los 7 días. Misma base que la consola (GEO_DB). Tecnología: D1, SQLite.</title>
-    <rect class="ar-node ar-g-stores" x="758" y="550.8" width="280" height="129.5" rx="8"/>
-    <rect class="ar-f-stores" x="758" y="558.8" width="4" height="113.5" rx="2"/>
+    <title>D1: boletin_subs y boletin_limits. El correo, las preferencias, el texto aceptado, las fechas y cuántos correos de confirmación se mandaron; las pendientes se borran a los 7 días. Misma base que la consola (GEO_DB). Tecnología: D1, SQLite.</title>
+    <rect class="ar-node ar-g-stores" x="758" y="550.8" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-stores" x="758" y="558.8" width="4" height="128.7" rx="2"/>
     <rect class="ar-tile ar-f-stores" x="770" y="560.8" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-stores" transform="translate(773 563.8)"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></g>
     <text class="ar-t" x="808" y="575.3" font-size="12.5">D1: boletin_subs y</text>
     <text class="ar-t" x="808" y="591.5" font-size="12.5">boletin_limits</text>
-    <text class="ar-s" x="770" y="612.2" font-size="11">Solo el correo, las preferencias y las fechas;</text>
-    <text class="ar-s" x="770" y="627.4" font-size="11">las pendientes se borran a los 7 días. Misma</text>
-    <text class="ar-s" x="770" y="642.6" font-size="11">base que la consola (GEO_DB).</text>
-    <rect class="ar-chip" x="770" y="652.3" width="26.1" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="776" y="664.3" font-size="10">D1</text>
-    <rect class="ar-chip" x="801.1" y="652.3" width="44.6" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="807.1" y="664.3" font-size="10">SQLite</text>
+    <text class="ar-s" x="770" y="612.2" font-size="11">El correo, las preferencias, el texto aceptado,</text>
+    <text class="ar-s" x="770" y="627.4" font-size="11">las fechas y cuántos correos de confirmación</text>
+    <text class="ar-s" x="770" y="642.6" font-size="11">se mandaron; las pendientes se borran a los 7</text>
+    <text class="ar-s" x="770" y="657.8" font-size="11">días. Misma base que la consola (GEO_DB).</text>
+    <rect class="ar-chip" x="770" y="667.5" width="26.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="679.5" font-size="10">D1</text>
+    <rect class="ar-chip" x="801.1" y="667.5" width="44.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="807.1" y="679.5" font-size="10">SQLite</text>
     <a class="ar-annex" href="a7.svg" data-annex="a7"><title>Anexo A7: Consolas de revisión en Cloudflare</title><rect class="ar-tag" x="1002.6" y="557.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="570.3" font-size="10.5" text-anchor="middle">A7</text></a>
   </g>
   <g class="ar-node-g" id="a13-n-confirmar" data-node="confirmar">

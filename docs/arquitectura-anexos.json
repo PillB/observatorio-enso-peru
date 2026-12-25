@@ -5376,8 +5376,8 @@
      "group": "site",
      "name_es": "/api/boletin/*",
      "name_en": "/api/boletin/*",
-     "what_es": "Doble confirmación con enlaces firmados (HMAC por uso); la misma respuesta para una dirección nueva y una ya suscrita; campo trampa, tiempo mínimo, 5 pedidos por conexión y 3 correos de confirmación por dirección y día, reservados con un UPDATE condicional; baja en un clic.",
-     "what_en": "Double opt-in with signed links (HMAC per purpose); the same answer for a new and an already subscribed address; honeypot, minimum time, 5 requests per connection and 3 confirmation emails per address and day, reserved with a conditional UPDATE; one-click unsubscribe.",
+     "what_es": "Doble confirmación con enlaces firmados (HMAC por uso); la misma respuesta para una dirección nueva y una ya suscrita; campo trampa, tiempo mínimo, 5 pedidos por conexión, 20 por red y 3 correos de confirmación por dirección y día, reservados con un UPDATE condicional; baja en un clic.",
+     "what_en": "Double opt-in with signed links (HMAC per purpose); the same answer for a new and an already subscribed address; honeypot, minimum time, 5 requests per connection, 20 per network and 3 confirmation emails per address and day, reserved with a conditional UPDATE; one-click unsubscribe.",
      "tech": [
       "Pages Functions",
       "boletin-subs.js"
@@ -5390,8 +5390,8 @@
      "group": "stores",
      "name_es": "D1: boletin_subs y boletin_limits",
      "name_en": "D1: boletin_subs and boletin_limits",
-     "what_es": "Solo el correo, las preferencias y las fechas; las pendientes se borran a los 7 días. Misma base que la consola (GEO_DB).",
-     "what_en": "Only the address, preferences and dates; pending rows are deleted after 7 days. Same database as the console (GEO_DB).",
+     "what_es": "El correo, las preferencias, el texto aceptado, las fechas y cuántos correos de confirmación se mandaron; las pendientes se borran a los 7 días. Misma base que la consola (GEO_DB).",
+     "what_en": "The address, preferences, accepted text, dates and how many confirmation emails were sent; pending rows are deleted after 7 days. Same database as the console (GEO_DB).",
      "tech": [
       "D1",
       "SQLite"

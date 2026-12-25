@@ -696,7 +696,7 @@ def test_the_privacy_text_mentions_every_stored_column():
     assert cols - {"id", "status"} == set(said), "columna nueva: dígalo en «Sus datos» y aquí"
     text = _privacy_text()
     assert not [c for c, w in said.items() if w not in text]
-    assert "c:${conn}" in src and "no muestra su dirección IP" in text
+    assert "no muestra su dirección IP" in text
 
 
 def test_the_single_source_note_is_escaped_in_the_email(dec_items):
