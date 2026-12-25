@@ -1,0 +1,81 @@
+# TEMPORAL (rama claude/project-thread-mdqflz): saca de la caché de la cosecha los cuadros de daños del COEN para
+# comprobar el lector contra los originales, y repite la construcción del catálogo (después de las seis revisiones). Se borra antes del PR.
+name: tmp-coen-cuadros
+on:
+  push:
+    branches: ['claude/project-thread-mdqflz']
+    paths: ['.github/workflows/tmp-coen-cuadros.yml']
+permissions:
+  contents: read
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12', cache: pip, cache-dependency-path: 'python/requirements*.txt' }
+      - run: pip install -r python/requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/enso-historico
+          key: memoria-cosecha-41788818415-1
+      - name: ICEN y ONI con los que se publicó el catálogo
+        run: |
+          mkdir -p "$RUNNER_TEMP/ind"
+          raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/data-archive/sources"
+          curl -fsS "$raw/igp-icen/2026-11-04-14b3469df939.txt" -o "$RUNNER_TEMP/ind/icen.txt"
+          curl -fsS "$raw/cpc-oni/2026-11-04-118c56333133.txt" -o "$RUNNER_TEMP/ind/oni.txt"
+          sha256sum "$RUNNER_TEMP"/ind/*
+      - name: Construir con el lector nuevo
+        working-directory: python
+        run: time python -m tools.build_historico --sin-red --parcial --aceptar-cambios --icen "$RUNNER_TEMP/ind/icen.txt" --oni "$RUNNER_TEMP/ind/oni.txt"
+      - run: git status --short; git diff --stat
+      - name: El detalle por persona, cuántos reportes lo tienen y si hay un cuadro después (solo direcciones y cuentas)
+        working-directory: python
+        run: |
+          python - <<'PY'
+          import gzip, json, re, sys
+          from collections import Counter
+          from pathlib import Path
+          import hashlib
+          from enso.historico import coen_cuadro as Q, cosecha as C
+          parts = Path.home() / ".cache/enso-historico/coen-reportes-partes"
+          entries = {}
+          for p in sorted(parts.glob("lista-*.json")):
+              entries.update((e["url"], e) for e in json.loads(p.read_text(encoding="utf-8")))
+          n, why = Counter(), Counter()
+          for e in entries.values():
+              f = parts / "textos" / (hashlib.sha256(e["pdf"].encode()).hexdigest()[:20] + ".txt.gz") if e["pdf"] else None
+              if not f or not f.exists():
+                  continue
+              text = gzip.decompress(f.read_bytes()).decode("utf-8")
+              if not text.strip():
+                  continue
+              n["textos"] += 1
+              got = C._damages(text)
+              why[got.get("sin_leer", "leído")] += 1
+              m = re.search(Q.SECTION, text, re.I)
+              if not m:
+                  continue
+              rest = text[m.end():]
+              end = re.search(Q.END, rest, re.I)
+              if not end:
+                  n["sin final"] += 1
+                  continue
+              word = re.sub(r"[^a-záéíóú ]", "", " ".join(end.group(0).lower().split()))[:28]
+              n["final: " + word] += 1
+              tail = re.split(r"\n\s*(?:\d\.\s*)?ACCIONES", rest[end.start():])[0]
+              rows = sum(1 for l in tail.splitlines() if Q._ROW.match(l) and len(re.findall(r"\s{3,}\d+(?=\s|$)", l)) > 0)
+              if rows:
+                  n["con filas después del final"] += 1
+                  print("filas después:", rows, word, e["url"][-90:])
+          for c in (n, why):
+              for k, v in c.most_common():
+                  print(v, k)
+          PY
+      - run: |
+          mkdir -p sal/data sal/public && cp -r data/historico sal/data/ && cp -r public/assets/historico sal/public/
+      - uses: actions/upload-artifact@v5
+        with: { name: catalogo-nuevo, path: sal, retention-days: 2 }
