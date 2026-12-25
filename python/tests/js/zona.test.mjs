@@ -279,6 +279,13 @@ const avisoDe = (n, rank) => ({ title: `Aviso ${n}`, institution: 'SENAMHI', url
 const DIA18 = Date.parse('2026-12-18T20:00:00Z');
 const titulos = (h) => [...String(h).matchAll(/>(Aviso \d+)</g)].map((m) => Number(m[1].slice(6)));
 
+it('la línea de un aviso dice hasta cuándo o desde cuándo rige, y no solo el día en que se emitió', () => {
+  const con = (from, until, extra = {}) => String(alertList([{ ...avisoDe(1, 3), kind: 'pronostico', valid: { from, until }, ...extra }], '20', DIA18));
+  assert.match(con('2026-12-17T05:00:00Z', '2026-12-21T04:59:00Z'), /vigente hasta dom 20 dic 23:59 · emitido el 18 de diciembre de 2026</);
+  assert.match(con('2026-12-20T05:00:00Z', '2026-12-21T04:59:00Z'), /desde dom 20 dic 00:00 · emitido el 18 de diciembre de 2026</);
+  assert.match(String(alertList([avisoDe(1, 3)], '20', DIA18)), /<span class="muted small">18 de diciembre de 2026</);
+});
+
 it('la tarjeta de la portada no dice un nivel menor que Mi zona: cuenta el que sube mañana y el que no se pudo leer', async () => {
   const { placeSummary } = await import('../../../public/assets/js/zona.js');
   const sube = { ...avisoDe(2, 3), detail: { zones: [

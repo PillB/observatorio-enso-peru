@@ -150,6 +150,8 @@ def aviso_number(alert: dict) -> Optional[int]:
     (``aviso.num``)."""
     if (alert.get("aviso") or {}).get("num"):
         return int(alert["aviso"]["num"])
+    if alert.get("otherAviso"):
+        return None
     if alert.get("source") in ("news-indeci-coen", "news-indeci-coen-boletines"):
         return coen_number(alert.get("title") or "")
     # Los mensajes de Telegram enlazan el aviso por su identificador en el sitio del SENAMHI («…aviso-meteorologico

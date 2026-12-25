@@ -210,7 +210,8 @@ export function scopeNote(generatedAt, now = Date.now()) {
   return html`${checked}Cuenta todos los peligros que avisan las instituciones, también calor, frío, viento, incendios y sismos; el <a href="#/boletin">Boletín</a> cuenta solo lluvias, huaicos, inundaciones y oleaje, por eso puede tener menos departamentos en rojo.`;
 }
 
-function phaseText(a) {
+/** Desde cuándo o hasta cuándo rige una alerta con su ``phase``, en palabras. */
+export function phaseText(a) {
   if (a.phase === 'proxima') return `desde ${when(a.valid.from)}`;
   if (a.phase === 'vigente' && a.valid?.until) return `vigente hasta ${when(a.valid.until)}`;
   if (a.phase === 'vencida' && a.valid?.until) return `venció ${when(a.valid.until)}`;

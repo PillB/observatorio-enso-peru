@@ -101,7 +101,7 @@ class Aviso:
         return f"Aviso meteorológico N° {self.num} del SENAMHI: {subject}"
 
     def repeated_by(self, title: str, valid: Optional[dict]) -> bool:
-        return repeats(self.headline, (self.start, self.end), title, valid)
+        return repeats(self.headline, (self.start, self.end), title, valid, self.level)
 
     @property
     def url(self) -> str:
@@ -302,6 +302,11 @@ class Table:
         a = self._cited(feed_id, title, summary, published, valid)
         return a if a is not None and a.repeated_by(title, valid) else None
 
+    def is_other(self, feed_id: str, title: str, published: Optional[str], valid: Optional[dict]) -> bool:
+        """Un boletín del COEN con el número de un aviso de la tabla y que habla de otra cosa (``repeats``)."""
+        a = self._cited(feed_id, title, "", published, valid) if coen_number(title) else None
+        return a is not None and not a.repeated_by(title, valid)
+
     def _cited(self, feed_id: str, title: str, summary: str, published: Optional[str],
                valid: Optional[dict]) -> Optional[Aviso]:
         if feed_id == "senamhi-telegram":
@@ -319,9 +324,9 @@ class Table:
     def _of_telegram(self, title: str, summary: str, valid: Optional[dict]) -> Optional[Aviso]:
         """El aviso que enlaza el mensaje, si es el que describe; si no enlaza ninguno o enlaza otro, el de sus días y
         palabras. Un enlace a un aviso que no está en la tabla no se reemplaza por otro."""
-        m = _TG_ID_RE.search(f"{title} {summary}")
-        linked = self.by_id.get(int(m.group(1))) if m else None
-        if m and (linked is None or linked.repeated_by(title, valid)):
+        page = page_id(f"{title} {summary}")
+        linked = self.by_id.get(page) if page is not None else None
+        if page is not None and (linked is None or linked.repeated_by(title, valid)):
             return linked
         if title.startswith("Aviso del SENAMHI") and valid and not valid.get("source"):
             return self._by_dates_and_words(title, valid)
@@ -339,20 +344,28 @@ class Table:
         return hits[0] if len(hits) == 1 else None
 
 
+def page_id(text: str) -> Optional[int]:
+    """El identificador del aviso que enlaza un mensaje de Telegram («…(aviso meteorológico 29480)»)."""
+    m = _TG_ID_RE.search(text or "")
+    return int(m.group(1)) if m else None
+
+
 def coen_number(title: str) -> Optional[int]:
     """El número del aviso que difunde un boletín del COEN («Aviso meteorológico N° 522 del SENAMHI: …»)."""
     m = _COEN_NUM_RE.match(title or "")
     return int(m.group(1)) if m else None
 
 
-def repeats(headline: str, days: Optional[tuple[date, date]], title: str, valid: Optional[dict]) -> bool:
-    """Un mensaje (``title``, ``valid``) repite un aviso (``headline``, ``days``) si todo lo que dice cabe en él: su peligro, sus
-    regiones y sus días, o no los nombra. Si dice algo más (otra región, un comienzo anterior, un fin más tardío), es una
+def repeats(headline: str, days: Optional[tuple[date, date]], title: str, valid: Optional[dict], level: str = "") -> bool:
+    """Un mensaje (``title``, ``valid``) repite un aviso (``headline``, ``days``, ``level``) si todo lo que dice cabe en él: su
+    peligro, sus regiones y departamentos, sus días y su nivel, o no los nombra. Si dice algo más (otra región, un comienzo
+    anterior, un fin más tardío aunque lo escriba de otra forma, «aviso rojo» de uno que en la lista es amarillo), es una
     entrada aparte, aunque traiga el número del aviso o enlace su página: así se lee. El 5-11-2026 el canal del SENAMHI
     enlazó la página del aviso 456 (costa y sierra, del 6 al 8, rojo) en el mensaje del 457 (selva, del 8 al 9). De los 141
     mensajes del histórico que citan un aviso de las listas guardadas (25-12-2026) caben 140; el otro habla de la selva y
     enlaza un aviso de la costa y la sierra."""
-    return _same_hazard(headline, title) and _places_fit(headline, title) and _days_fit(days, valid)
+    return (_same_hazard(headline, title) and _places_fit(headline, title) and _departments_fit(headline, title)
+            and _days_fit(days, valid) and _dates_fit(days, title) and not _says_higher(level, title))
 
 
 def _same_hazard(headline: str, title: str) -> bool:
@@ -375,6 +388,45 @@ def _places_fit(headline: str, title: str) -> bool:
 def _days_fit(days: Optional[tuple[date, date]], valid: Optional[dict]) -> bool:
     theirs = days_of(valid)
     return theirs is None or (days is not None and days[0] <= theirs[0] and theirs[1] <= days[1])
+
+
+def _departments_fit(headline: str, title: str) -> bool:
+    """Cada departamento que nombra el titular está en las regiones del aviso, o el aviso también lo nombra."""
+    ours = _departments_in(headline) | set(region_departments(headline)[0])
+    return not ours or _departments_in(title) <= ours
+
+
+def _departments_in(text: str) -> set[str]:
+    words = f" {_fold(text).strip()} "
+    return {name for names in REGIONS.values() for name in names if f" {_fold(name)} " in words}
+
+
+_DATE_RE = re.compile(r"\b(\d{1,2}) de ([a-z]+)")
+
+
+def _dates_fit(days: Optional[tuple[date, date]], title: str) -> bool:
+    """Cada fecha escrita en el titular («hasta el 31 de diciembre», «el miércoles 30 de diciembre») es un día del aviso.
+    ``valid`` solo trae la forma «del 26 al 28 de diciembre»."""
+    from .severity import _MONTHS
+
+    said = [(int(d), _MONTHS[m]) for d, m in _DATE_RE.findall(_fold(title)) if m in _MONTHS]
+    return not said or (days is not None and set(said) <= _calendar(*days))
+
+
+def _calendar(first: date, last: date) -> set[tuple[int, int]]:
+    """(día, mes) de cada día del aviso; ninguno dura más de un mes."""
+    each = (first + timedelta(days=k) for k in range(min((last - first).days, 31) + 1))
+    return {(d.day, d.month) for d in each}
+
+
+_COLOR_RE = re.compile(r"\b(?:aviso|alerta|nivel|color)(?: (?:de|meteorologico|nivel|color))* (amarill[oa]|naranja|roj[oa])\b")
+_COLOR_RANK = {"am": 1, "na": 2, "ro": 3}
+
+
+def _says_higher(level: str, title: str) -> bool:
+    """El titular dice un color más alto que el de la lista: la lista es una copia de hace horas, y pudo subir."""
+    said = [_COLOR_RANK[c[:2]] for c in _COLOR_RE.findall(_fold(title))]
+    return bool(said) and max(said) > _COLOR_RANK.get(_fold(level)[:2], 3)
 
 
 def days_of(valid: Optional[dict]) -> Optional[tuple[date, date]]:

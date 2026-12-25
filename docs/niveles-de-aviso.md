@@ -109,7 +109,9 @@ entra a la lista:
 los lugares que da el SENAMHI. Lo que lo repite (su canal de Telegram, los boletines del COEN) no es otra entrada: va dentro
 (`copies` en `feed.json`, `sourcefeed.fold_copies`) y la ficha dice «También lo difundió…», con el enlace. Un mensaje no cambia
 nada del aviso, tampoco sus fechas. Repite el aviso si trae su número o su enlace y todo lo que dice cabe en él
-(`senamhi_avisos.repeats`): el peligro, las regiones y los días. Si dice algo más, sale aparte, sin su número ni su nivel. De los
+(`senamhi_avisos.repeats`): el peligro, las regiones y los departamentos, los días (también «hasta el 31 de diciembre») y el
+color, que no puede ser más alto que el de la lista. Si dice algo más, sale aparte, sin su número ni su nivel. El Boletín cuenta
+además los peligros de El Niño que nombran esos mensajes: «Vigésimo friaje en la selva» no dice las lluvias que su mensaje sí. De los
 141 mensajes del histórico que citan un aviso de las listas guardadas caben 140; el otro habla de la selva y enlaza un aviso de la
 costa y la sierra. A esas listas les faltan los avisos 500 a 529, y otros 51 mensajes no se pudieron comparar. Donde un aviso llega por varias vías, el mapa, Mi zona y el boletín toman los datos de la
 lista, después los de un mensaje del SENAMHI y después los de quien lo difunda (`precedence`, en `lib/avisos.js` y `boletin.py`).

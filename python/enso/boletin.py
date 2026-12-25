@@ -166,8 +166,17 @@ def phase(it: dict, now: datetime) -> str:
     return "en-curso" if t and now - t <= timedelta(hours=24) else "reciente"
 
 
+def hazards_of(it: dict) -> list[str]:
+    """Los peligros de un aviso y, si es de la lista del SENAMHI, los de El Niño que nombran los mensajes que lo repiten
+    (``copies``): el título «Vigésimo friaje en la selva» no dice las lluvias que sí dice su mensaje, y sin ellas el aviso
+    rojo salía del boletín."""
+    own = list(it.get("hazards") or [])
+    said = [h for c in it.get("copies") or [] for h in c.get("hazards") or [] if h in FEN_HAZARDS]
+    return list(dict.fromkeys(own + said))
+
+
 def is_fen(it: dict) -> bool:
-    hz = set(it.get("hazards") or [])
+    hz = set(hazards_of(it))
     if hz & set(FEN_HAZARDS):
         return True
     return not hz and bool(FEN_TITLE_RE.search(it.get("title") or ""))
@@ -489,13 +498,12 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         zf = zone_fields(it, now)
         deps = _zone_deps(zf.pop("_levels"), deps)
         rank = _top_rank(it, zf["depRanks"], now)
-        sev = it.get("severity") or {}
+        sev, hz, title = it.get("severity") or {}, hazards_of(it), it.get("title") or ""
         ev = {
             "key": key, "id": it.get("id"), "institution": it.get("institution"), "issuer": issuer_of(it),
             "alsoBy": also_by(it),
-            "title": short(it.get("title") or ""), "hazards": [h for h in it.get("hazards") or [] if h in FEN_HAZARDS],
-            "what": hazard_text(it.get("hazards") or [], it.get("title") or ""),
-            "whatList": hazard_words(it.get("hazards") or [], it.get("title") or ""),
+            "title": short(title), "hazards": [h for h in hz if h in FEN_HAZARDS],
+            "what": hazard_text(hz, title), "whatList": hazard_words(hz, title),
             "rank": rank, "level": level_label(it) if rank == rank_of(it) else LEVELS[rank][1], "scale": sev.get("scaleLabel") or None,
             "kind": it.get("kind"), "phase": ph, "from": iso((it.get("valid") or {}).get("from")),
             "until": iso((it.get("valid") or {}).get("until")), "date": iso(it.get("date")), "deps": deps,

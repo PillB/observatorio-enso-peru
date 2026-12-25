@@ -185,7 +185,7 @@ def alerts(news_items: list[dict], now: datetime, avisos=None, unlisted: Optiona
     deps = department_names()
     rows = _fit([((i, f, when), assess(f.id, i["title"], i.get("summary") or "", when, now, avisos))
                  for i, f, when in _recent(news_items, now)])
-    out = [_alert_row(*entry, level, deps) for entry, level in rows]
+    out = [{**_alert_row(*entry, level, deps), **_other_aviso(avisos, *entry, level)} for entry, level in rows]
     hidro = hidro_levels(news_items)
     for a in out:
         cross_level(a, hidro)
@@ -193,6 +193,13 @@ def alerts(news_items: list[dict], now: datetime, avisos=None, unlisted: Optiona
     _share_places(official + out)
     out = official + fold_copies(official, out)
     return sorted(out, key=lambda a: _instant(a["date"]), reverse=True)
+
+
+def _other_aviso(table, i: dict, f, when: str, level: dict) -> dict:
+    """``otherAviso``: el boletín trae el número de un aviso de la lista y habla de otra cosa. No toma el nivel ni las zonas
+    de los mapas de ese número (``senamhi_idesep.aviso_number``), tampoco cuando el aviso ya terminó y no está en la lista."""
+    other = table is not None and table.is_other(f.id, i["title"], when, level.get("valid"))
+    return {"otherAviso": True} if other else {}
 
 
 def _instant(iso: str) -> float:
@@ -242,14 +249,24 @@ def _copied(official: dict) -> set[str]:
 def _is_copy(row: dict, official: dict) -> bool:
     """``row`` repite un aviso si la tabla le dio su número (``Table.find``). Sin la lista no se lo da: ya iba dentro en la
     publicación anterior, o es un boletín del COEN que lo dice en su titular y cabe en él."""
-    from .senamhi_avisos import coen_number, days_of, repeats
+    from .senamhi_avisos import days_of, repeats
 
     n = _number(official)
     if n is None or _number(row) is not None:
         return n is not None and _number(row) == n
+    level = (official.get("severity") or {}).get("label") or ""
     return row["id"] in _copied(official) or (
-        row.get("kind") == "pronostico" and coen_number(row["title"]) == n[1]
-        and repeats(official["title"], days_of(official.get("valid")), row["title"], row.get("valid")))
+        row.get("kind") == "pronostico" and _cites(row, official)
+        and repeats(official["title"], days_of(official.get("valid")), row["title"], row.get("valid"), level))
+
+
+def _cites(row: dict, official: dict) -> bool:
+    """El boletín del COEN trae el número del aviso; el mensaje de Telegram, su enlace en el sitio del SENAMHI."""
+    from .senamhi_avisos import coen_number, page_id
+
+    page = page_id(f"{row['title']} {row.get('text') or ''}") if row.get("source") == "news-senamhi-telegram" else None
+    return coen_number(row["title"]) == official["aviso"]["num"] or bool(
+        page and re.search(rf"\b{page}\b", str(official.get("url") or "")))
 
 
 def _copy(row: dict) -> dict:
@@ -257,7 +274,7 @@ def _copy(row: dict) -> dict:
     from .news import FEED_BY_ID
 
     return {"name": FEED_BY_ID[row["source"].removeprefix("news-")].name,
-            **{k: row[k] for k in ("id", "institution", "title", "date", "url", "document", "archive") if row.get(k)}}
+            **{k: row[k] for k in ("id", "institution", "title", "date", "url", "document", "archive", "hazards") if row.get(k)}}
 
 
 def _listed_rows(feed: Optional[dict]) -> list[dict]:
@@ -499,6 +516,23 @@ def _brief_places(codes: list[str], confidence: float, method: str) -> list[dict
              "confidence": confidence, "method": method} for c in codes if gz.valid(c)]
 
 
+def _pdf_of(gz, row: dict, by_aviso: dict[tuple, dict]) -> Optional[dict]:
+    """El boletín del COEN del mismo aviso, con los departamentos de su PDF. Para un aviso de la lista del SENAMHI valen si
+    están en las regiones de su título: con uno de fuera, el boletín habla de otro aviso o se leyó mal, y el aviso dejaba
+    de salir en los suyos."""
+    a = row.get("aviso") or {}
+    src = by_aviso.get((a.get("year"), a.get("num"))) if a else None
+    return src if src is not None and _within_title(gz, row, src) else None
+
+
+def _within_title(gz, row: dict, src: dict) -> bool:
+    from .senamhi_avisos import region_departments
+
+    ours = region_departments(row["title"])[0]
+    theirs = {str(p.get("code"))[:2] for p in src["geo"]["places"]}
+    return row["source"] != DIRECT or not ours or theirs <= {_dep_by_name(gz, n) for n in ours}
+
+
 def _share_places(rows: list[dict]) -> None:
     """Lugares de los avisos meteorológicos del SENAMHI que llegan sin ellos.
 
@@ -520,7 +554,7 @@ def _share_places(rows: list[dict]) -> None:
         if r.get("kind") != "pronostico" or (r.get("geo") or {}).get("places"):
             continue
         a = r.get("aviso")
-        src = by_aviso.get((a.get("year"), a.get("num"))) if a else None
+        src = _pdf_of(gz, r, by_aviso)
         if src is not None:
             r["geo"] = {**src["geo"], "via": {"url": src["url"], "document": src["document"],
                                               "basis": f"departamentos del boletín del COEN del aviso N° {a['num']}"}}

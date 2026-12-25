@@ -41,6 +41,26 @@ boletín del COEN y no los de los mapas, `test_with_maps_the_places_of_a_listed_
 sus zonas, y un mensaje que quedó fuera y repite el aviso sin mapas no cambia el nivel de ningún lugar a ninguna hora, venga antes o
 después en la lista, `test_a_message_that_repeats_a_warning_changes_no_level_of_any_place_at_any_hour`.
 
+**Lo que halló la revisión de esa unión** (dos sesiones, las dos aprobaron con cambios; 3 000 casos al azar en Python y 5 000 en el
+mapa, y ninguno escondió, bajó ni acortó un aviso de la lista). Casi todo era lo contrario: algo que el mensaje dice de más y que
+dejaba de leerse.
+
+| Falla | Qué pasaba | Prueba que falla sin el arreglo |
+|---|---|---|
+| Un día de más, escrito de otra forma | «hasta el 31 de diciembre» o «el miércoles 30» se metían en un aviso que termina el 28 | `test_a_message_never_changes_what_senamhis_list_says` |
+| Otros departamentos | «precipitaciones en Loreto y Ucayali» iba dentro de un aviso de la costa: solo se miraban las regiones | La misma |
+| Un color más alto que la lista | «aviso rojo» desaparecía dentro de uno que la copia de la lista aún da amarillo | `test_a_message_with_a_higher_colour_than_the_list_is_its_own_entry` |
+| Un friaje con lluvias | «Vigésimo friaje en la selva» no dice lluvias y salía del Boletín, aunque su mensaje las diga | `test_a_cold_spell_whose_message_names_the_rain_is_in_the_bulletin` |
+| El PDF de otro aviso | Sin mapas, un boletín del COEN con Loreto movía allí el rojo de la costa (ya pasaba antes) | `test_a_bulletin_of_other_departments_does_not_move_a_listed_warning` |
+| Un falso «Nuevo aviso» | En una corrida sin la lista, un mensaje nuevo del mismo aviso quedaba aparte | `test_without_the_list_a_new_message_that_links_a_carried_warning_goes_inside_it` |
+| El nivel de otro aviso, al terminar | Un boletín con el número equivocado tomaba el nivel de esos mapas cuando el aviso terminaba | `test_a_bulletin_that_was_not_the_warning_does_not_become_it_when_the_warning_ends` |
+| «Mi zona» sin fechas | El título de la lista no trae los días, y la única fecha era la de emisión | `zona.test.mjs`: «la línea de un aviso dice hasta cuándo…» |
+
+Con las reglas nuevas, de los 172 mensajes y boletines reales del archivo (21 de octubre al 25 de diciembre) que citan un aviso de las
+listas guardadas caben los mismos 170 que antes; los otros dos hablan de otro lugar o de otros días. Gap: un mensaje «en este
+momento» que cita un aviso se suma a ese aviso en el Boletín y no en el mapa (ya era así); prueba propuesta, el mismo mensaje en
+Piura con el 537 por empezar: el Boletín y el mapa dicen lo mismo.
+
 ## 2026-12-25 · La franja de la portada detuvo la publicación
 
 Al unir el cambio que sigue, la corrida que publica falló en `test_home_answers_before_the_freshness_panel_on_a_phone`: con
