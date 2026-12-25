@@ -69,7 +69,7 @@ Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repet
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
 | Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con el nombre propio del robot. No se rodea | No |
 | Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 | No |
-| Muertes por toda causa | El archivo diario del Minsa, en `files.minsa.gob.pe` | 403 desde fuera del Perú. Desde el equipo del Perú, con el nombre propio del robot, el 24 de diciembre a las 23:43 de Lima: 200 y el ZIP. Falta leer su `robots.txt` | **Sí**, una vez por noche y desde el Perú |
+| Muertes por toda causa | El archivo diario del Minsa, en `files.minsa.gob.pe` | 403 desde fuera del Perú. Desde el equipo del Perú, con el nombre propio del robot, el 24 de diciembre a las 23:43 de Lima: 200 y el ZIP. Su `robots.txt` prohíbe todo a todos los robots; en las entidades públicas del Perú no decide | **Sí**, una vez por noche y desde el Perú |
 | Muertes por toda causa | Copia archivada en Zenodo | 1,1 millones de registros, pero acaba en mayo de 2024 | No |
 | Muertes por toda causa | `sinadef.appsbi.net`, un sitio independiente que cuenta el mismo archivo | 45 kB, con datos hasta la víspera. No dice quién lo opera | No: el oficial responde desde el Perú |
 | Conflictos | Reporte de la Defensoría | HTML de 3 MB en 1,5 s | **Sí**, una vez por mes |
@@ -100,7 +100,7 @@ por dengue, que siguen saliendo del CDC y ya están dentro de este total.
 **De dónde salen.** El Minsa publica el archivo del SINADEF en datos abiertos, y sus servidores solo le responden a un equipo en
 el Perú. Cada noche a las 21:00 el [recolector del Perú](../servidor-peru.md) lo baja, cuenta sus líneas por mes y departamento
 (`enso/sinadef.py`) y sube los totales a la rama pública `data-peru`. **El archivo trae una línea por persona fallecida**, con su
-edad, su distrito y sus causas: se lee en memoria, no se guarda en ese equipo y ningún texto suyo sale de ahí. Solo salen los
+edad, su distrito y sus causas: se cuenta mientras baja, no se guarda en ese equipo y ningún texto suyo sale de ahí. Solo salen los
 totales, con los nombres de los 25 departamentos, «SIN REGISTRO», «EXTRANJERO» y, para cualquier otra cosa que diga esa columna,
 «OTRO LUGAR».
 
@@ -111,21 +111,30 @@ días. Si el equipo no trabaja o no puede contar, sigue la lectura anterior con 
 El departamento es donde ocurrió la muerte, no donde vivía la persona. El último día es el último con al menos la décima parte
 de las muertes de un día promedio: una fecha mal escrita, del año que viene, no lo mueve y no se cuenta.
 
-**Qué falta comprobar.** Las cifras de esta sección salieron de la cuenta que publica un sitio independiente sobre el mismo
-archivo, y con ella se armaron las respuestas de prueba. Con el archivo oficial falta:
+**Su `robots.txt`.** Leído desde el Perú el 25 de diciembre de 2026, dice `User-agent: *` y `Disallow: /`. El recolector pide el
+archivo igual, una vez por noche: en los servidores de entidades públicas del Perú el `robots.txt` no decide, por decisión del
+propietario del 26 de octubre, que repitió ese día para este archivo ([servidor-peru](../servidor-peru.md)). Un 403 o una
+verificación antirobots sí es un «no».
 
-- leer el `robots.txt` de `files.minsa.gob.pe` desde el Perú. El recolector pide los servidores de entidades públicas aunque lo
-  prohíba, por decisión del proyecto del 26 de octubre de 2026 ([servidor-peru](../servidor-peru.md)), y una verificación antirobots
-  nunca se evade. Si este prohíbe la ruta, el propietario dice antes de fusionar si esa regla vale también para este archivo;
-- ver qué separador y qué columnas trae hoy. La copia de Zenodo separa con «|», tiene 32 columnas y no dice el departamento donde
-  ocurrió la muerte; el sitio independiente lee 36, separadas por comas. El recolector acepta coma, «|» y punto y coma;
-- repetir la cuenta, y comparar 2023 con las 126 339 defunciones que
-  [publicó el Minsa](https://www.dge.gob.pe/Asis/indbas/2024/04%20indicadores%20basicos%202024%20-%20nivel%20nacional.pdf);
-- saber si incluye muertes fetales;
-- explicar por qué, de enero a abril de 2024, esa cuenta da de 22 a 27 % más que
-  [la copia de Zenodo](https://zenodo.org/records/20735474), que se bajó del portal en mayo de 2026 y llega al 5 de mayo de 2024.
-  Si fueran certificados que llegaron tarde, un mes cerrado crecería mucho más de lo que aquí se supone. Abril, casi recién
-  cerrado en esa copia, difiere lo mismo que enero: más parece otra forma de contar.
+**El archivo oficial.** El 25 de diciembre de 2026 se contó en un equipo en el Perú, sin guardar ninguna línea. Es un ZIP de 690
+226 290 bytes sin comprimir, con fecha del 24 de diciembre a las 08:00 de Lima, y trae una tabla de 37 columnas separadas por
+comas y su diccionario. Tiene 1 628 318 muertes, todas con fecha, hasta el 23 de diciembre, y todas de certificados «generales»,
+en línea o en papel: no trae muertes fetales. De enero de 2024 a diciembre de 2026 coincide mes por mes, en cada departamento,
+con la cuenta que publica un sitio independiente sobre el mismo archivo. Con la oficial se armaron las respuestas de prueba,
+desde enero de 2023.
+
+Se cuenta mientras baja. En un ensayo con un archivo del mismo tamaño, servido desde el propio equipo, bajarlo y contarlo tomó 8
+segundos y 8 MB de memoria.
+
+**Qué no se sabe todavía.**
+
+- En 2023 el archivo tiene 128 066 muertes, 1,4 % más que las 126 339 que
+  [publicó el Minsa](https://www.dge.gob.pe/Asis/indbas/2024/04%20indicadores%20basicos%202024%20-%20nivel%20nacional.pdf). No se
+  sabe por qué. Ese año no entra en ninguna comparación.
+- De enero a abril de 2024 el archivo da de 22 a 27 % más que [la copia de Zenodo](https://zenodo.org/records/20735474), que se
+  bajó del portal en mayo de 2026 y llega al 5 de mayo de 2024. Si fueran certificados que llegaron tarde, un mes cerrado crecería
+  mucho más de lo que aquí se supone. Abril, casi recién cerrado en esa copia, difiere lo mismo que enero: más parece otra forma
+  de contar.
 
 La ficha de esa copia dice también que, al consultarlo su autor el 24 de mayo de 2026, el portal anunciaba «el cierre del
 SINADEF», con las defunciones «temporalmente deshabilitada hasta nuevo aviso». El archivo volvió, y puede volver a faltar.

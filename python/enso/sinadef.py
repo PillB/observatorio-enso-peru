@@ -3,7 +3,8 @@
 El archivo trae una línea por persona fallecida, con su edad, su distrito y sus causas. Aquí esas líneas se cuentan y se
 descartan: solo salen totales, y ningún texto del archivo. Un departamento que no está en ``LUGARES`` se cuenta como «OTRO LUGAR»:
 en una línea corrida, esa celda puede traer el nombre de una persona. Lo corre el recolector del Perú (``tools.peru_collector``),
-porque el Minsa no le responde a un servidor fuera del país. Las líneas no se guardan en ese equipo ni salen de él.
+porque el Minsa no le responde a un servidor fuera del país. El archivo pesa 690 MB: se cuenta mientras llega, y sus líneas no se
+guardan ni en la memoria ni en el disco de ese equipo.
 
 Aquí no se decide si la cuenta es buena: eso lo hace el tablero (``enso.tablero.ext_defunciones``), que se corrige sin tener que
 actualizar el programa de ese equipo.
@@ -11,26 +12,27 @@ actualizar el programa de ese equipo.
 
 from __future__ import annotations
 
+import codecs
 import csv
 import functools
-import io
 import itertools
 import re
-import time
 import unicodedata
-import zipfile
-import zlib
 from collections import Counter
-from typing import BinaryIO, Iterable, Iterator, TextIO
+from typing import Iterable, Iterator
+
+from .zip_corrido import ZipMalo, entradas
 
 #: El enlace de descarga que da el portal de datos abiertos.
 URL = "https://files.minsa.gob.pe/s/RjeWiJt2wX3pMdG/download"
 #: Con qué dirección queda el resultado en el índice del recolector: no es el archivo, es lo que se contó en él.
 TOTALES = f"{URL}#totales-por-mes"
 ESQUEMA = "enso-defunciones/1"
-#: Topes en bytes del ZIP y de su tabla sin comprimir, y en letras de cada fila, que puede ocupar varias líneas de texto: un archivo
-#: dañado no puede llenar la memoria del equipo, que esa noche todavía no subió la copia de las demás fuentes.
-MAX_BYTES, MAX_TABLA, MAX_FILA = 500_000_000, 2_000_000_000, 100_000
+#: Más que esto no se baja: el archivo pesa 690 MB y crece unos 70 al año.
+MAX_BYTES = 2_000_000_000
+#: Tope de letras de cada fila, que puede ocupar varias líneas de texto: un archivo dañado no puede llenar la memoria del equipo, que
+#: esa noche todavía no subió la copia de las demás fuentes.
+MAX_FILA = 100_000
 #: Los que usa la comparación (``ext_defunciones._desde``): los 36 meses anteriores al que se compara, que puede ser de un año antes.
 ANIOS = 5
 #: Un día con menos muertes que esta parte de un día promedio no está cargado: recién empieza, o es una fecha mal escrita.
@@ -127,30 +129,29 @@ def cuenta(lineas: Iterable[str]) -> dict:
             "series": {k: dict(sorted(series[k].items())) for k in sorted(series)}}
 
 
-def _lineas(texto: TextIO, fin: float) -> Iterator[str]:
-    while linea := texto.readline(MAX_FILA):
-        if time.monotonic() > fin:
-            raise NoSeCuenta("contar el archivo pasó su plazo")
-        yield linea
+def _lineas(contenido: Iterable[bytes]) -> Iterator[str]:
+    """El texto, línea por línea. Una que no acaba sale cortada al llegar a ``MAX_FILA``: ahí la detiene ``_con_tope``."""
+    resto = ""
+    for texto in codecs.iterdecode(contenido, "utf-8-sig", "replace"):
+        *enteras, resto = (resto + texto).split("\n")
+        yield from (f"{linea}\n" for linea in enteras)
+        if len(resto) >= MAX_FILA:
+            yield resto
+    if resto:
+        yield resto
 
 
-def totales(archivo: BinaryIO, segundos: float) -> dict:
-    """``cuenta`` sobre el único CSV del ZIP, leído de a poco y en no más de ``segundos``."""
-    fin = time.monotonic() + segundos
+def totales(partes: Iterable[bytes]) -> dict:
+    """``cuenta`` sobre el único CSV del ZIP que llega en ``partes``. Nada de lo leído queda, ni en la memoria ni en el disco."""
+    cuentas = []
     try:
-        return _tabla(archivo, fin)
-    except (zipfile.BadZipFile, zlib.error, EOFError) as exc:
-        raise NoSeCuenta("el ZIP está dañado") from exc
-    except RuntimeError as exc:  # también ``NotImplementedError``
-        raise NoSeCuenta("el ZIP usa una compresión o una clave que no se sabe leer") from exc
-
-
-def _tabla(archivo: BinaryIO, fin: float) -> dict:
-    with zipfile.ZipFile(archivo) as z:
-        tablas = [i for i in z.infolist() if i.filename.lower().endswith(".csv")]
-        if len(tablas) != 1:
-            raise NoSeCuenta(f"el ZIP trae {len(tablas)} archivos CSV y se esperaba uno")
-        if tablas[0].file_size > MAX_TABLA:
-            raise NoSeCuenta(f"su tabla pasa de {MAX_TABLA // 1_000_000} MB")
-        with z.open(tablas[0]) as crudo:
-            return cuenta(_lineas(io.TextIOWrapper(crudo, "utf-8-sig", errors="replace", newline=""), fin))
+        for nombre, contenido in entradas(partes):
+            if nombre.lower().endswith(".csv"):
+                if cuentas:
+                    raise NoSeCuenta("el ZIP trae más de un archivo CSV y se esperaba uno")
+                cuentas.append(cuenta(_lineas(contenido)))
+    except ZipMalo as exc:
+        raise NoSeCuenta(str(exc)) from exc
+    if not cuentas:
+        raise NoSeCuenta("el ZIP no trae ningún archivo CSV")
+    return cuentas[0]

@@ -651,8 +651,8 @@ def test_al_cambiar_de_anio_los_meses_que_ya_no_se_piden_no_son_una_perdida():
     estado: dict = {}
     lee(cuenta(), estado=estado)
     guardado = estado["defunciones"]
-    guardado["series"]["PE"]["2023-12"] = 11_000
-    guardado["series"]["15"]["2023-12"] = 5_000
+    guardado["series"]["PE"]["2022-12"] = 11_000
+    guardado["series"]["15"]["2022-12"] = 5_000
     assert lee(cuenta("2026-12-24"), "2026-12-24T21:00:00Z", estado)[0]
 
 

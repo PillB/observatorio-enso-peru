@@ -476,8 +476,11 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   páginas y el sitio lo avisa (`coen-feed-gap`).
   El sitio sí lo exige, porque sin esos PDF los avisos quedan sin departamentos, vigencia ni nivel.
   Desde el kit 5, el equipo cuenta las muertes por mes y departamento en el archivo del SINADEF
-  (grupo `minsa-defunciones`). Bajarlo y contarlo comparten un plazo de 10 minutos, con topes de
-  500 MB para el ZIP y 2 GB para su tabla. El sitio también lo exige (`MIN_COLLECTOR_CONTRACT` en 5):
+  (grupo `minsa-defunciones`). Son 690 MB, porque el Minsa los manda en un ZIP sin comprimir: se cuentan
+  mientras bajan, sin guardarlos en la memoria ni en el disco, con un plazo de 10 minutos y un tope de
+  2 GB. Si el servidor dice que el archivo no cambió desde la última cuenta (`Last-Modified`), la descarga
+  se cierra al empezar y vale esa cuenta, hasta 72 horas. A la rama suben unos 25 kB, 6 comprimidos.
+  El sitio también lo exige (`MIN_COLLECTOR_CONTRACT` en 5):
   el Minsa no responde fuera del Perú y sin esa cuenta el tablero no tiene muertes. Si el equipo sube
   su copia pero lleva más de 36 horas sin contarlas, se abre `relay-sinadef-missing`.
   Lo que el registro marca `robots-disallowed` (el robots.txt del servidor
@@ -487,7 +490,7 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   Todo se guarda tal cual, salvo el archivo del SINADEF: el análisis se hace en
   GitHub Actions, así que corregir un lector no exige actualizar este equipo.
   El del SINADEF trae una línea por persona fallecida y la rama es pública: se
-  cuenta en memoria, se descarta y solo se suben totales. Si el Minsa cambia sus
+  cuenta mientras baja, se descarta y solo se suben totales. Si el Minsa cambia sus
   columnas, hay que corregir `enso/sinadef.py` y ejecutar `ACTUALIZAR`. Las URL deben
   coincidir con las que pide el pipeline (se buscan por URL y alias).
 - **Historial:** la rama `data-peru` guarda solo la última copia; el
