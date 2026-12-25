@@ -133,7 +133,7 @@ def lee_sumas(rasgos: Iterable[dict[str, Any]]) -> dict[Sitio, dict[str, float]]
     """Suma de 7 días por sitio y código de aparato. Una suma sin código no dice de quién es."""
     salida: dict[Sitio, dict[str, float]] = defaultdict(dict)
     for r in rasgos:
-        v, codigo = _numero(r["properties"]["precacd"], MAX_MM * VENTANA), r["properties"]["codigo"].strip().lstrip("#")
+        v, codigo = _numero(r["properties"]["precacd"], MAX_MM * VENTANA), (r["properties"]["codigo"] or "").strip().lstrip("#")
         if v is not None and codigo:
             salida[_sitio(r)][codigo] = v
     return salida
@@ -268,6 +268,12 @@ def _sumas_por_sitio(sumas: dict[int, list[dict[str, Any]]]) -> dict[Sitio, dict
     return totales
 
 
+def _con_dias(codigos: dict[str, dict[int, float]]) -> dict[str, dict[int, float]]:
+    """Los códigos de un sitio que midieron en los 15 días. Si hay más de dos, uno pudo cambiar: el viejo solo queda en sumas de
+    semanas anteriores, y contarlo dejaba sin dato a los dos aparatos por unas 16 noches."""
+    return codigos if len(codigos) <= 2 else {c: v for c, v in codigos.items() if min(v) <= DIAS - VENTANA + 1}
+
+
 def arma(capas: dict[int, list[dict[str, Any]]], sumas: dict[int, list[dict[str, Any]]],
          conocidos: Mapping[Sitio, Collection[str]] | None = None) -> Lectura:
     """Une las 15 capas diarias y las 16 de sumas en una serie por aparato.
@@ -278,6 +284,8 @@ def arma(capas: dict[int, list[dict[str, Any]]], sumas: dict[int, list[dict[str,
     notas: list[str] = []
     dias, totales = _dias_por_sitio(capas, avisos), _sumas_por_sitio(sumas)
     semanas = {i for i in sumas if set(range(i, i + VENTANA)) <= set(capas)}
+    if set(range(1, DIAS - VENTANA + 2)) <= semanas:
+        totales = {sitio: _con_dias(c) for sitio, c in totales.items()}
     faltan = {sitio for sitio, codigos in (conocidos or {}).items() if set(codigos) - set(totales.get(sitio, {}))}
     series = [s for sitio in sorted(dias)
               for s in _del_sitio(dias[sitio], dict(totales.get(sitio, {})), notas, semanas, sitio in faltan)]

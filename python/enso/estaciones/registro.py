@@ -7,24 +7,26 @@ redondeadas, guardarlos tal cual duplicaría la red: cada copia, a 0 km, le dar�
 2. **Sin código:** es el único aparato conocido de ese lugar que falta por ver. Si hay dos posibles, esta noche no se guarda.
 3. **Código nuevo en un lugar nuevo:** es un aparato nuevo y entra. Si aparecen muchos y a la vez faltan muchos, no.
 4. **Lo demás espera** (`espera.csv`): otro código en un lugar conocido, o un código conocido en otro lugar. Entra a la tercera
-   noche. Si son muchos a la vez no entra ninguno: cambió la fuente, no los aparatos, y alguien tiene que mirar.
+   noche, solo con los días que no estaban guardados en su lugar. Si son muchos a la vez no entra ninguno: cambió la fuente,
+   no los aparatos, y alguien tiene que mirar.
+5. **Un código en dos lugares la misma noche:** entra el que ya se conocía. Si no se conocía ninguno, ninguno.
 
 Esperar no pierde lluvia: cada día sigue en línea 15 días.
 """
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 
-from .archivo import Aparato, aparatos, escribe_tabla, lee_tabla, vivos
+from .archivo import CAMPOS_ESPERA, Aparato, aparatos, escribe_tabla, lee_tabla, ultimo_dia, vivos
 from .lluvia import DIAS, Dichos, Serie, Sitio, son_muchos
 
 LUGAR = 0.001            # grados, unos 110 m: los dos aparatos de un pueblo salen a 0 a 70 m uno del otro
 NOCHES_ESPERA = 3
-CAMPOS_ESPERA = ("clave", "noches")
 
 
 class CodigosPerdidos(Exception):
@@ -89,34 +91,43 @@ class _Noche:
 
     def _espera(self, dudosas: list[Serie]) -> dict[str, set[str]]:
         """Anota a las que esperan. Devuelve las noches de los últimos 15 días en que se vio cada una."""
-        p, desde = self.carpeta / "espera.csv", (self.hoy - timedelta(days=DIAS)).isoformat()
-        noches = {f["clave"]: {n for n in f["noches"].split() if n >= desde} for f in lee_tabla(p, CAMPOS_ESPERA)}
+        p, hace = self.carpeta / "espera.csv", (self.hoy - timedelta(days=DIAS)).isoformat()
+        filas = lee_tabla(p, CAMPOS_ESPERA)
+        noches = {f["clave"]: {n for n in f["noches"].split() if n >= hace} for f in filas}
+        desde = {f["clave"]: f["desde"] for f in filas}
         for s in dudosas:
+            if not noches.get(s.clave):
+                desde[s.clave] = ultimo_dia(self.carpeta, self.hoy, self._de_su_lugar(s))
             noches[s.clave] = noches.get(s.clave, set()) | {self.hoy.isoformat()}
         if noches:
-            escribe_tabla(p, CAMPOS_ESPERA, ((k, " ".join(sorted(n))) for k, n in sorted(noches.items()) if n))
+            escribe_tabla(p, CAMPOS_ESPERA, ((k, desde[k], " ".join(sorted(n))) for k, n in sorted(noches.items()) if n))
         return noches
 
-    def entran(self, dudosas: list[Serie]) -> list[Serie]:
-        """Las que ya se vieron tres noches, con los días desde que aparecieron.
+    def _de_su_lugar(self, s: Serie) -> set[str]:
+        """Los que esta noche faltan en el lugar de `s`, y ella misma si su código se conocía en otro."""
+        return {k for k, a in self.sin_ver.items() if _en(s, (a.lat, a.lon), LUGAR)} | {s.clave}
 
-        Los de antes pueden ser los mismos que ya se guardaron con su código anterior. Si son muchas a la vez, ninguna.
+    def entran(self, dudosas: list[Serie]) -> list[Serie]:
+        """Las que ya se vieron tres noches. Si son muchas a la vez, ninguna.
+
+        Los días que ya estaban guardados en su lugar pueden ser los mismos con el código anterior: `archivo.guarda` no los toma.
         """
         if son_muchos(dudosas, len(self.conocidos)):
             return []
         noches = self._espera(dudosas)
-        listas = [s for s in dudosas if len(noches[s.clave]) >= NOCHES_ESPERA]
-        for s in listas:
-            dias = (self.hoy - date.fromisoformat(min(noches[s.clave]))).days + 1
-            s.mm = {i: v for i, v in s.mm.items() if i <= dias}
-        return listas
+        return [s for s in dudosas if len(noches[s.clave]) >= NOCHES_ESPERA]
+
+    def en_dos_lugares(self, quedan: list[Serie]) -> list[Serie]:
+        """Las que traen un código que esta noche ya tiene dueño, o que se repite sin que se sepa cuál es."""
+        veces = Counter(s.clave for s in quedan if s.codigo)
+        return [s for s in quedan if veces[s.clave] > 1 or s.clave in self.conocidos and s.clave not in self.sin_ver]
 
 
-def _la_primera(series: list[Serie], sin_codigo: list[Serie]) -> list[Serie]:
+def _la_primera(series: list[Serie], sin_codigo: list[Serie], dobles: list[Serie]) -> list[Serie]:
     """Sin registro propio, el código es lo único que dice quién es quién."""
     if son_muchos(sin_codigo, len(series)):
         raise CodigosPerdidos(f"la primera noche {len(sin_codigo)} de {len(series)} series llegaron sin código de aparato")
-    return series
+    return _sin(series, dobles)
 
 
 def _sin(series: list[Serie], fuera: list[Serie]) -> list[Serie]:
@@ -128,9 +139,12 @@ def identifica(series: list[Serie], carpeta: Path, hoy: date, dichos: Dichos) ->
     """Las series que se pueden guardar esta noche, cada una con la clave de siempre."""
     noche = _Noche(carpeta, hoy)
     sin_codigo, _ = _parte(series, lambda s: not s.codigo)
-    if not noche.conocidos:
-        return _la_primera(series, sin_codigo)
     _, quedan = _parte(series, noche.por_codigo)
+    dobles = noche.en_dos_lugares(quedan)
+    dichos.di("codigo_repetido", "series traen un código que esta noche está en dos lugares y no se guardan", dobles, len(series))
+    if not noche.conocidos:
+        return _la_primera(series, sin_codigo, dobles)
+    series, quedan = _sin(series, dobles), _sin(quedan, dobles)
     for grados in (0.0, LUGAR):
         quedan = noche.por_lugar(quedan, grados)
     nuevas, resto = _parte(quedan, lambda s: bool(s.codigo) and not noche.es_de_aqui(s))

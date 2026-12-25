@@ -7,7 +7,8 @@ Dentro de la carpeta (la rama `data-estaciones`):
 - `satelite/AAAA-MM-DD.npz`: la lluvia diaria del satélite recortada al Perú (`satelite.py`).
 - `bitacora/AAAA-MM.csv`: lo que se señaló cada día, tal como se dijo entonces. No se reescribe (`seguimiento`).
 - `noches.csv`: los avisos de cada corrida. Con ella se nota una falla pequeña que se repite (`se_repiten`).
-- `espera.csv`: los aparatos que nadie conoce todavía y las noches en que se vieron (`registro.py`).
+- `espera.csv`: los aparatos que nadie conoce todavía, las noches en que se vieron y el último día que ya estaba guardado en su
+  lugar: de ahí para atrás sus valores pueden ser los mismos con otro código (`registro.py`).
 
 El SENAMHI completa y corrige días ya publicados, así que cada corrida vuelve a leer los 15 y se queda con lo último.
 """
@@ -30,9 +31,11 @@ CAMPOS_APARATO = ("clave", "codigo", "nombre", "departamento", "provincia", "dis
 CAMPOS_LLUVIA = ("dia", "clave", "mm")
 CAMPOS_BITACORA = ("hasta", "clave", "estado", "s")
 CAMPOS_NOCHE = ("noche", "avisos")
+CAMPOS_ESPERA = ("clave", "desde", "noches")
 NOCHES, SE_REPITE = 5, 3  # un aviso en tres de las últimas cinco noches ya no es pasajero
 MIN_COMUNES = 100        # valores con lluvia que deben coincidir para fiarse del archivo
 MIN_POR_CAPA = 15        # con menos valores comunes no se juzga una capa suelta
+ARCHIVO_VIEJO = 10       # días: con el último día guardado más atrás, decide el satélite
 CONCUERDA = 0.8          # el corrimiento correcto dio 1,00 y los demás 0,02 (24-12-2026)
 MIN_SATELITE = 8         # días con satélite para confirmar la fecha con él
 VENTAJA = 0.08           # la fecha correcta dio 0,56 y la siguiente 0,37
@@ -111,11 +114,31 @@ def _concordancia(series: list[Serie], ultimo: date, guardado: dict[tuple[date, 
     return salida
 
 
+def _calzan(cuentas: dict[int, list[int]]) -> set[int]:
+    return {c for c, (iguales, n) in cuentas.items() if n >= MIN_POR_CAPA and iguales >= CONCUERDA * n}
+
+
+def _leidas_a_medias(series: list[Serie], ultimo: date, guardado: dict[tuple[date, str], float]) -> bool:
+    """¿Alguna capa trae el día de al lado, según el archivo o porque es igual a la capa siguiente de esta misma noche?"""
+    dia = timedelta(days=1)
+    esta = {(ultimo - (c - 1) * dia, s.clave): v for s in series for c, v in s.mm.items() if v}
+    buenas = _calzan(_concordancia(series, ultimo, guardado))
+    otras = _calzan(_concordancia(series, ultimo - dia, guardado)) | _calzan(_concordancia(series, ultimo + dia, guardado))
+    return bool(otras - buenas or _calzan(_concordancia(series, ultimo - dia, esta)))
+
+
 def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date) -> list[int]:
-    """Capas que no coinciden con el día que les toca. Pasa si se lee mientras el SENAMHI corre las capas un día."""
-    guardado = lluvia(carpeta, ultimo - timedelta(days=DIAS), ultimo)
-    return sorted(c for c, (iguales, n) in _concordancia(series, ultimo, guardado).items()
-                  if n >= MIN_POR_CAPA and iguales < CONCUERDA * n)
+    """Capas que no coinciden con el día que les toca. Pasa si se lee mientras el SENAMHI corre las capas un día.
+
+    Esa noche tampoco se guardan las que el archivo no puede juzgar, como la del día nuevo: si entrara la de ayer con la fecha
+    de hoy, la buena la contradiría desde entonces y no entraría nunca. Mañana siguen en línea.
+    """
+    guardado = lluvia(carpeta, ultimo - timedelta(days=DIAS + 1), ultimo + timedelta(days=1))
+    suya = _concordancia(series, ultimo, guardado)
+    mal = {c for c, (iguales, n) in suya.items() if n >= MIN_POR_CAPA and iguales < CONCUERDA * n}
+    if _leidas_a_medias(series, ultimo, guardado):
+        mal |= {c for s in series for c in s.mm if suya[c][1] < MIN_POR_CAPA}
+    return sorted(mal)
 
 
 def fecha_por_archivo(series: list[Serie], carpeta: Path, hoy: date) -> date | None:
@@ -130,6 +153,8 @@ def fecha_por_archivo(series: list[Serie], carpeta: Path, hoy: date) -> date | N
     if not utiles:
         return None
     mejor = max(utiles, key=lambda d: utiles[d])
+    if utiles[mejor] < CONCUERDA and max(d for d, _ in guardado) < hoy - timedelta(days=ARCHIVO_VIEJO):
+        return None                                           # tras tantas noches sin corrida la fecha buena casi no tiene con qué compararse
     if utiles[mejor] < CONCUERDA:
         raise FechaDudosa(f"ningún corrimiento coincide con el archivo: el mejor es {mejor} con {utiles[mejor]:.0%}")
     return mejor
@@ -182,6 +207,11 @@ def _por_mes(series: list[Serie], ultimo: date) -> dict[str, dict[tuple[str, str
     return meses
 
 
+def ultimo_dia(carpeta: Path, hoy: date, claves: set[str]) -> str:
+    """El último día guardado de alguno de esos aparatos en un mes, o «»."""
+    return max((d.isoformat() for d, k in lluvia(carpeta, hoy - timedelta(days=2 * DIAS), hoy) if k in claves), default="")
+
+
 def guarda(carpeta: Path, series: list[Serie], ultimo: date) -> tuple[int, int]:
     """Añade las 15 capas. Devuelve cuántos valores son nuevos y cuántos corrigen a uno ya guardado."""
     vistos = aparatos(carpeta)
@@ -191,7 +221,9 @@ def guarda(carpeta: Path, series: list[Serie], ultimo: date) -> tuple[int, int]:
     escribe_tabla(carpeta / "aparatos.csv", CAMPOS_APARATO,
              (tuple(getattr(vistos[k], c) for c in CAMPOS_APARATO) for k in sorted(vistos)))
     nuevos = corregidos = 0
-    for mes, valores in _por_mes(series, ultimo).items():
+    desde = {f["clave"]: f["desde"] for f in lee_tabla(carpeta / "espera.csv", CAMPOS_ESPERA)}
+    for mes, todos in _por_mes(series, ultimo).items():
+        valores = {k: v for k, v in todos.items() if k[0] > desde.get(k[1], "")}
         p = carpeta / "lluvia" / f"{mes}.csv"
         antes = {(f["dia"], f["clave"]): f["mm"] for f in lee_tabla(p, CAMPOS_LLUVIA)}
         nuevos += sum(k not in antes for k in valores)
