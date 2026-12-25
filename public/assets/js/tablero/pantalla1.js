@@ -1,9 +1,9 @@
 // Pantalla 1, «Cómo amaneció»: afuera, no cuadra, adentro. Solo dibuja; qué dice cada fila lo decide modelo1.js.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { PALABRA, cifra } from './modelo1.js';
+import { cambioNivel, cifra, deBoletin, nombreDe, PALABRA } from './cifras.js';
 import { mirar } from './mirar.js';
-import { chip, chipResultado, enlace, hora } from './piezas.js';
+import { chip, chipResultado, ejemplo, enlace, hora } from './piezas.js';
 
 /** Cuántas líneas de «No cuadra» caben sin desplazarse; las demás se abren. */
 export const CABEN = 4;
@@ -13,8 +13,8 @@ const une = (...partes) => partes.filter(Boolean).join(' · ');
 const filaAfuera = (f, ahora) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">
   ${chip(f.chip, f.palabra)}
   <span class="tb-fila-txt"><strong>${f.titulo}</strong> <span class="tb-linea">${f.texto}${f.modelo && !f.texto.includes('modelo') ? ' (modelo)' : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}</span>
-  ${f.cifra || f.cambio ? html`<span class="tb-linea tb-cifra">${une(f.cifra, f.cambio)}</span>` : ''}</span>
-  ${hora(f.hora, ahora)}</button></li>`;
+  ${f.nivelAntes || f.cifra || f.cambio ? html`<span class="tb-linea tb-cifra">${une(f.nivelAntes, f.cifra, f.nivelAntes ? '' : f.cambio)}</span>` : ''}</span>
+  ${hora(f.hora, ahora, f.boletin)}</button></li>`;
 
 export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
 
@@ -26,10 +26,10 @@ const tarjeta = (x, k, ahora) => html`<li class="tb-tarjeta tb-t-${x.resultado}"
 
 function centro(c, ahora) {
   if (c.sinInterno) return html`<p class="tb-vacio">Sin datos internos no hay con qué comparar. Lo de afuera sigue siendo válido con su hora.</p>`;
-  const resto = c.lineas.length - CABEN;
-  return html`<ol class="tb-tarjetas">${c.lineas.slice(0, CABEN).map((x, k) => tarjeta(x, k, ahora))}</ol>
+  const { caben = CABEN } = c, todas = c.lineas.length > caben ? c.lineas.flatMap((x) => x.incluye).length : 0;
+  return html`<ol class="tb-tarjetas">${c.lineas.slice(0, caben).map((x, k) => tarjeta(x, k, ahora))}</ol>
     ${c.lineas.length ? '' : html`<p class="tb-vacio">Nada se contradice en lo que se pudo comparar.</p>`}
-    <p class="tb-pie">${resto > 0 ? html`<button type="button" class="tb-link" data-todas>Ver ${resto} más</button> · ` : ''}${fmtNumber(c.cuadran)} ${c.cuadran === 1 ? 'comparación cuadra' : 'comparaciones cuadran'}${c.faltan ? `, ${fmtNumber(c.faltan)} sin dato para comparar` : ''}</p>`;
+    <p class="tb-pie">${todas ? html`<button type="button" class="tb-link" data-todas>Ver todo (${todas})</button> · ` : ''}${fmtNumber(c.cuadran)} ${c.cuadran === 1 ? 'comparación cuadra' : 'comparaciones cuadran'}${c.faltan ? `, ${fmtNumber(c.faltan)} sin dato para comparar` : ''}</p>`;
 }
 
 const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" data-bloque="${b.id}">
@@ -38,12 +38,10 @@ const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" da
   ${b.ayer ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}
   ${b.extra ? html`<span class="tb-linea">${b.extra}</span>` : ''}</button></li>`;
 
-const ejemplo = (si) => (si ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : '');
-
-export function pantalla1({ filas, contraste, bloques, proximo, demo }, ahora) {
+export function pantalla1({ filas, otros, contraste, bloques, proximo, demo }, ahora) {
   return html`<div class="tb-p1">
     <section class="tb-panel" aria-labelledby="t-afuera"><header><h2 id="t-afuera">Afuera</h2><span class="tb-nota">Lo que dicen las instituciones</span>${ejemplo(demo.externo)}</header>
-      <ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora))}</ul></section>
+      <ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora))}${otros ? html`<li class="tb-otros">${otros}</li>` : ''}</ul></section>
     <section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2><span class="tb-nota">Lo que hay que verificar</span></header>${centro(contraste, ahora)}</section>
     <section class="tb-panel" aria-labelledby="t-adentro"><header><h2 id="t-adentro">Adentro</h2><span class="tb-nota">Lo propio, por área</span>${ejemplo(demo.interno)}</header>
       ${bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`}</section>
@@ -61,8 +59,8 @@ const CLASE = { provincia: 'provincia', distrito: 'distrito' };
 function lugar(i, ahora) {
   const nivel = i.estado !== 'vigente' ? chip(i.estado, ESTADO[i.estado]) : i.rango === null ? chip('conteo', 'Conteo') : chip(`r${i.rango}`, PALABRA[i.rango]);
   const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
-  const texto = [nivelDicho, cifra(i), i.motivo].filter(Boolean).join('. ');
-  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${i.nombre}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${hora(i.datosHasta, ahora)}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
+  const texto = [nivelDicho, cambioNivel([i], ahora).texto, cifra(i), i.motivo].filter(Boolean).join('. ');
+  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${nombreDe(i)}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${hora(i.datosHasta, ahora, deBoletin(i))}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
 /** Cuántas filas se ven de entrada: un aviso de lluvia nacional trae más de setecientos lugares. */
@@ -91,12 +89,14 @@ function plegado(resto) {
   return [...cuenta].map(([p, n]) => `${fmtNumber(n)} ${p}${nota(p)}`).join(', ');
 }
 
+const SEMANA = html`<p class="tb-nota">«SE 49» es la semana epidemiológica 49 del año, de domingo a sábado: así cuentan los casos el CDC y la OMS. «Corte» es hasta dónde llega la edición.</p>`;
+
 /** De una dimensión a sus lugares, su fuente y su enlace. */
 export function detalleDimension(fila, ahora) {
   if (!fila.lista.length) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
   const lista = [...fila.lista].sort((a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es'));
   const resto = lista.slice(PRIMERAS);
-  return html`${tablaLugares(lista.slice(0, PRIMERAS), ahora)}
+  return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${tablaLugares(lista.slice(0, PRIMERAS), ahora)}
     ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}${mirar(fila.id)}`;
 }
 

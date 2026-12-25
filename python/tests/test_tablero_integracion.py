@@ -278,7 +278,7 @@ def test_los_tres_documentos_se_contrastan_en_la_pantalla(tablero_b, externo_con
     assert "Sin dato" in quebradas and "Sin peligro" not in quebradas
     # El registro de hace 13 horas sigue a la vista, como vencido.
     page.click("[data-bloque='continuidad']")
-    assert "DEMO-03: último hace 13 h; el plazo es de 12 h" in page.locator("#detalle").inner_text()
+    assert "Agencia de ejemplo 3: último hace 13 h; el plazo es de 12 h" in page.locator("#detalle").inner_text()
     page.keyboard.press("Escape")
     assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Datos de ejemplo"
 

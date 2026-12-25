@@ -42,6 +42,8 @@ export const crearTablas = (db) => db.batch(ESQUEMA.map((s) => db.prepare(s)));
 /** «demo» hasta que exista la aprobación del alojamiento: solo el valor exacto «real» lo cambia. */
 export const modo = (env) => (env.TABLERO_MODO === 'real' ? 'real' : 'demo');
 export const esDemo = (env) => (modo(env) === 'demo' ? 1 : 0);
+/** Las tormentas son datos públicos y de verdad en cualquier modo: con «Datos de ejemplo» encima, nadie haría caso de una real. */
+export const demoDe = (env, tipo) => (tipo === 'tormentas' ? 0 : esDemo(env));
 
 export const horaZ = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 

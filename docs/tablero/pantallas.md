@@ -17,17 +17,35 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 
 * **Orden de los lugares.** Primero los departamentos con sedes propias; después, los que tienen más provincias en el peor nivel. En orden alfabético, el departamento más afectado podía quedar escondido detrás de «y 3 más».
 * **Ayer.** Se calcula con las mismas funciones que hoy, sobre el documento de hace 24 horas. Si a ayer le faltaban reportes, se dice; si no hay registros, «Sin dato de ayer». Un documento de ayer que no llega no muestra nada y no frena la pantalla.
-* **Fuentes al día.** Solo cuenta las que lee el robot; las de clase `manual` no, porque nadie espera que respondan solas.
+* **Lo que subió desde ayer.** Cada fila compara el nivel de sus lugares con el del corte de las 07:00 de ayer: «▲ ayer: sin aviso», o «▲ nuevo en Tumbes» si subieron solo algunos. Si subieron todos, el titular empieza con «Nuevo:». Donde no se sabe cómo estaban, no se dice nada. El ENFEN queda fuera: su estado llega sin el anterior.
+* **«Ayer» es ayer.** «Desde ayer» solo acompaña a un dato de hoy; junto a uno más viejo se dice «el día anterior». Una misma lectura repetida no es un cambio.
+* **Un boletín por semana o por mes** (salud y conflictos) lleva «corte» sobre su fecha: es hasta dónde llega la edición, no cuándo pasó ni cuándo se publicó. La fila del dengue dice de qué días son sus casos.
+* **Una comparación** se lee con su sentido: «38 % más que los cuatro miércoles anteriores», no «38 %».
+* **Señales.** De los embalses va el más vacío, con su porcentaje. El de un modelo no se dice: se leería como una probabilidad.
+* **Agencias que no atienden.** Su frase lleva departamento, causa, cuándo reabre, quién la reemplaza y sus cajeros caídos. Una reapertura que ya pasó con la agencia cerrada se reclama («debió reabrir el lun 4»). Las sedes salen con su nombre, nunca con su código.
+* **Medidas.** Primero las que esperan una decisión (vencidas y propuestas), de la que vence antes a la que vence después. El título dice cuántas propuestas quedan por decidir y las abre todas.
+* **Fuentes al día.** Solo cuenta las que lee el robot; las de clase `manual` no, porque nadie espera que respondan solas. Se toca para ver cuáles faltan, su último dato, su plazo y qué tema afectan; lo mismo con «Datos internos vencidos».
 * **Peligros.** La lista y su orden salen de `configuracion.peligros`. Cada uno se une a lo que lo observa hoy, al modelo que lo prevé y a la causa con que se anota en el entorno de una sede. El que no tiene fuente lo dice (los aniegos).
 * **Para mirar.** Enlaces a radares, mapas y reportes que el robot no puede leer (imágenes, o páginas que no responden fuera del Perú). Un pronóstico comercial se rotula como segunda opinión.
 * **Lo que deja de llegar no mejora nada.** Si una fuente que da nivel se atrasa, su fila dice en qué nivel estaba y dónde, y el titular la pone primero si estaba igual o peor que lo peor confirmado. Una sede con un aviso sin leer dice «Incompleto», no «Sin peligro».
 * **Todo vencido.** Un bloque interno sin ningún reporte vigente dice «Sin dato» y, debajo, lo último que se supo con su hora; no se compara con ayer. Con una parte vencida, las islas son «al menos».
 * **La cifra de un nivel** es del mismo lugar. Un total del país solo acompaña si se sabe qué cuenta, y dice «en todo el Perú». Un hecho registrado a mano muestra lo que se escribió.
+* **Un servidor que se cuelga es una falla más.** Todo pedido tiene 20 segundos (`espera.js`). Pasado ese plazo se dice «El servidor no responde», lo último válido queda con su hora y se vuelve a pedir al minuto. Si a los 2 segundos no se sabe si hay sesión, sale el ingreso.
+* **La edad corre sola.** Cada minuto se redibuja, haya o no sesión o respuesta, y también al imprimir: «07:00» pasa a «ayer 07:00» y un nivel vencido, a «Atrasado». Desde una hora sin nada nuevo, el aviso dice cuánto hace.
+* **Redibujar no molesta.** `redibujo.js` compara y cambia solo los elementos que difieren: lo desplegado, el desplazamiento, el foco y el texto seleccionado se conservan.
+* **Salir.** Lo interno se oculta en el acto y después se pide el cierre. Si el servidor no lo confirma, se dice, queda la marca `salida-pendiente-tablero` (la misma de la consola de carga) y se insiste cada minuto: en un televisor nadie aprieta «otra vez». Con la marca puesta, al recargar se cierra la sesión antes de preguntar por ella.
+* **En el teléfono** cada casilla de la tabla de lluvia lleva su día, cuatro por renglón: arriba, hoy a día 3; abajo, días 4 a 7. En «Detalle», los temas van en tres renglones que se desplazan a los lados y, al elegir uno, la página baja hasta su título.
 * **Agencias en zona naranja o roja.** Cuenta agencias activas, no almacenes ni oficinas, con el nivel más fino que haya para su distrito.
+
+## Modo sala
+
+Para un televisor que nadie toca. A 1920 × 1080 ninguna letra baja de 24 px (la más chica normal es de 15), y para que entre van menos líneas: cinco temas de «Afuera», primero los de más nivel, y uno que dice qué quedó fuera («Otros 5 temas: 2 en rojo»); dos casos de «No cuadra»; tres ciudades, dos zonas y dos medidas en «Lo que viene». Cuántas son está en `ENTRAN`, en `sala.js`. Se guarda lo secundario: notas, señales y las líneas de otros equipos.
+
+Los controles se esconden a los 4 segundos y vuelven al mover el mouse o tocar una tecla. Se sale con «Salir de sala» o con Escape. La hoja impresa desde la sala lleva todas las filas.
 
 ## En papel
 
-«Imprimir» saca dos hojas A4 apaisadas, una por pantalla, sin importar cuál se mire; desde «Detalle» sale solo ese detalle. Cada hoja lleva su frase, la fecha completa, los avisos de falla y «DATOS DE EJEMPLO» si corresponde: un papel de ayer sin fecha pasaría por el de hoy. Siempre va el tema claro. En blanco y negro el nivel se lee por su palabra.
+«Imprimir» saca dos hojas A4 apaisadas, una por pantalla, sin importar cuál se mire; desde «Detalle» sale solo ese detalle. Cada hoja lleva su frase, la fecha completa, el corte y las fuentes al día, los avisos de falla y «DATOS DE EJEMPLO» si corresponde: un papel de ayer sin fecha pasaría por el de hoy. Siempre va el tema claro. En blanco y negro el nivel se lee por su palabra.
 
 ## Accesibilidad
 

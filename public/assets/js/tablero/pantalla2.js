@@ -1,6 +1,6 @@
 // Pantalla 2, «Lo que viene». Solo dibuja; las lecturas y el orden los decide modelo2.js.
 import { html } from '../lib/dom.js';
-import { AREA, PLAZO, comprobada, porciento } from './modelo2.js';
+import { AREA, comprobada, MEDIDA, PLAZO, porciento, porDecidir } from './modelo2.js';
 import { chip } from './piezas.js';
 import { cuando, diaSemana, fechaCorta, hace } from './tiempo.js';
 
@@ -11,10 +11,14 @@ export const MEDIDAS = 3;
 
 const num = (v) => (v === null ? 's/d' : v < 0.01 ? '<1 %' : `${Math.round(v * 100)} %`);
 
+const nombreDia = (d) => (d.en === 0 ? 'hoy' : diaSemana(d.dia));
+/** En el teléfono la tabla pierde su cabecera: cada casilla lleva su día. */
+const enCasilla = (d) => html`<span class="tb-dia">${nombreDia(d)}</span>`;
+
 function celda(c, d) {
-  if (!c) return html`<td class="tb-prob tb-b-nd tb-tr-${d.tramo}"><span class="visually-hidden">Sin dato</span><span aria-hidden="true">s/d</span></td>`;
+  if (!c) return html`<td class="tb-prob tb-b-nd tb-tr-${d.tramo}">${enCasilla(d)}<span class="visually-hidden">Sin dato</span><span aria-hidden="true">s/d</span></td>`;
   const ventana = `del ${diaSemana(d.dia)} a las 07:00 al día siguiente a las 07:00`;
-  return html`<td class="tb-prob tb-b${c.banda} tb-tr-${d.tramo}${c.actua ? ' tb-actua' : ''}" title="${`${porciento(c.fuerte ?? 0)} de más de 20 mm, ${ventana}`}"><b>${num(c.fuerte)}</b>${c.extrema === null ? '' : html`<small><span class="visually-hidden">, más de 50 mm: </span>${num(c.extrema)}</small>`}</td>`;
+  return html`<td class="tb-prob tb-b${c.banda} tb-tr-${d.tramo}${c.actua ? ' tb-actua' : ''}" title="${`${porciento(c.fuerte ?? 0)} de más de 20 mm, ${ventana}`}">${enCasilla(d)}<b>${num(c.fuerte)}</b>${c.extrema === null ? '' : html`<small><span class="visually-hidden">, más de 50 mm: </span>${num(c.extrema)}</small>`}</td>`;
 }
 
 const filaLluvia = (z, dias) => html`<tr><th scope="row"><button type="button" class="tb-link" data-zona="${z.codigo}">${z.nombre}</button></th>${dias.map((d) => celda(z.dias[d.en], d))}
@@ -23,7 +27,7 @@ const filaLluvia = (z, dias) => html`<tr><th scope="row"><button type="button" c
 function tablaLluvia(tabla, dias, rio) {
   return html`<table class="tb-lluvia"><thead>
       <tr><td></td><th colspan="4" scope="colgroup">Hoy a día 3: preparar cierres</th><th colspan="4" scope="colgroup">Días 4 a 7: turnos y respaldo</th><th scope="colgroup">Días 8 a 14: compras</th></tr>
-      <tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${d.en === 0 ? 'hoy' : diaSemana(d.dia)}</th>`)}<th scope="col">Tendencia de la semana</th></tr></thead>
+      <tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${nombreDia(d)}</th>`)}<th scope="col">Tendencia de la semana</th></tr></thead>
     <tbody>${tabla.slice(0, ZONAS_TABLA).map((z) => filaLluvia(z, dias))}${rio}</tbody></table>`;
 }
 
@@ -32,7 +36,14 @@ const filaZona = (z) => html`<tr><th scope="row"><button type="button" class="tb
 export const tablaZonas = (zonas) => html`<table class="tb-tabla tb-zonas"><thead><tr><th scope="col">Zona</th><th scope="col">Qué viene</th><th scope="col">Qué está expuesto</th><th scope="col">Capacidad hoy</th><th scope="col">Falta recuperar</th></tr></thead><tbody>${zonas.map(filaZona)}</tbody></table>`;
 
 export const filaMedida = (m) => html`<li>${m.vencida ? chip('vencida', 'Vencida') : chip('conteo', m.vence ? fechaCorta(m.vence) : 'Sin fecha')}
-  <span><b>${m.titulo}</b> <span class="tb-linea">${PLAZO[m.plazo]} · ${AREA[m.area]}${m.vencida ? ` · venció el ${fechaCorta(m.vence)}` : ''}</span></span></li>`;
+  <span><b>${m.titulo}</b> <span class="tb-linea">${MEDIDA[m.estado]}<span class="tb-menos"> · ${PLAZO[m.plazo].toLowerCase()} · ${AREA[m.area]}${m.vencida ? ` · ${fechaCorta(m.vence)}` : ''}</span></span></span></li>`;
+
+/** Cuántas esperan una decisión y el botón que las abre todas. Va en el título: debajo de la lista quitaba un renglón. */
+function abreMedidas(medidas) {
+  const n = medidas.length, faltan = porDecidir(medidas);
+  if (!faltan && n <= MEDIDAS) return '';
+  return html`<button type="button" class="tb-link" data-medidas>${faltan ? `Por decidir: ${faltan} de ${n}` : `Ver las ${n}`}<span class="visually-hidden"> medidas</span></button>`;
+}
 
 function origen(corrida, comprobado, ahora) {
   if (!corrida) return 'No llegó ninguna corrida del modelo';
@@ -43,7 +54,7 @@ function origen(corrida, comprobado, ahora) {
 const avance = (a) => html`<div><dt>${a.titulo}</dt><dd class="${a.hay ? '' : 'tb-falta'}">${a.texto}${a.enlace ? html` <a href="${a.enlace}">Ver detalle<span class="visually-hidden">: ${a.titulo}</span></a>` : ''}</dd></div>`;
 const propias = (l) => (l.length ? html`<dl class="tb-senales tb-avances">${l.map(avance)}</dl>` : '');
 
-export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corrida, comprobado, demo, hayInterno }, ahora) {
+export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corrida, comprobado, demo, hayInterno, caben = { medidas: MEDIDAS } }, ahora) {
   return html`<div class="tb-p2">
     <section class="tb-panel tb-ancho" aria-labelledby="t-lluvia"><header><h2 id="t-lluvia">Probabilidad de lluvia fuerte</h2><span class="tb-nota">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>${demo.prospectiva ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
       ${tabla.length ? tablaLluvia(tabla, dias, '') : html`<p class="tb-vacio">Sin proyección de lluvia vigente. Mire los avisos del SENAMHI en la pantalla «Cómo amaneció».</p>`}
@@ -52,9 +63,8 @@ export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corri
       ${zonas.length ? tablaZonas(zonas.slice(0, ZONAS_RIESGO)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
       ${zonas.length > ZONAS_RIESGO ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
       ${propias(avances)}</section>
-    <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${demo.interno ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
-      ${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, MEDIDAS).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
-      ${medidas.length > MEDIDAS ? html`<p class="tb-pie"><button type="button" class="tb-link" data-medidas>Ver las ${medidas.length} medidas</button></p>` : ''}
+    <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${abreMedidas(medidas)}${demo.interno ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
+      ${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben.medidas).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
       <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}</dd></div>`)}</dl></section>
   </div>`;
 }
@@ -62,7 +72,7 @@ export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corri
 // --- Detalle ------------------------------------------------------------------------------------------------------
 
 export const detalleTabla = (tabla, dias) => tablaTodas(tabla, dias);
-const tablaTodas = (tabla, dias) => html`<table class="tb-lluvia"><thead><tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${d.en === 0 ? 'hoy' : diaSemana(d.dia)}</th>`)}<th scope="col">Días 8 a 14</th></tr></thead><tbody>${tabla.map((z) => filaLluvia(z, dias))}</tbody></table>`;
+const tablaTodas = (tabla, dias) => html`<table class="tb-lluvia"><thead><tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${nombreDia(d)}</th>`)}<th scope="col">Días 8 a 14</th></tr></thead><tbody>${tabla.map((z) => filaLluvia(z, dias))}</tbody></table>`;
 
 const cerca = (q) => (q.pVecindad === null || q.pVecindad <= q.p ? '' : ` (hasta ${porciento(q.pVecindad)} a unos 30 km)`);
 const evento = (e) => `más de ${e.replace(/^\D+24h>/, '').replace('mm', ' mm')}`;

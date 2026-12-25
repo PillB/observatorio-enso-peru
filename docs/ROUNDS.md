@@ -49,6 +49,150 @@ renueva todo, que es lo que evita el límite de tres) o solo la confirmación (n
 4. Enter elige una sugerencia y además envía. Fixed: solo agrega.
 5. La nota no se ve al vencer la sesión. Fixed: la corrección espera a la misma cuenta.
 
+## 2026-12-25 · Tablero: la pantalla que se queda quieta, y los números que no dicen cuáles
+
+Los demás hallazgos de la primera vuelta de personas simuladas: T1, T2, T6 a T16, T18 y T19.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Dos causas repetidas. Una: nada corría si no llegaba una respuesta (ni la hora, ni el siguiente pedido, ni la salida). Otra: un resumen que cuenta y no deja ver qué contó (fuentes, vencidos, medidas, cajeros, cierres). La salida que calla un error ya se había arreglado en las consolas y no aquí | Las pruebas de abajo fallan con el código anterior |
+| R1 | Meta: con el servidor caído, colgado o con la sesión vencida, la pantalla dice de cuándo es lo que muestra; y todo número se puede abrir | `test_tablero_vivo.py` |
+| R2 | La API responde 401, 409 `otraCuenta` y 503 (`functions/_lib/tablero.js`); la marca de salida pendiente es la de `public/admin/salida.js`. Los nombres y unidades se tomaron del documento que arma el programa con las capturas del 24 de diciembre, no de los ejemplos | «la marca de salida es la misma de las consolas» |
+| R3 | Rutas comparadas, abajo | Abajo |
+| R4 | Cinco objeciones por decisión, abajo | Abajo |
+| R5 | Nuevos: `espera.js` (plazo), `salida.js`, `avisos.js`, `redibujo.js`, `cifras.js` (cómo se dice un número y su cambio) y `fuentes.js` (qué hay detrás de la franja) | `tablero-vivo`, `tablero-cifras` y `tablero-listas.test.mjs` |
+| R6 | 81 mutaciones a mano; seis sobrevivieron al principio. Una mostró que el reloj de prueba vencía el plazo antes de entregar la respuesta, y tres pruebas de la salida pasaban por eso: se corrigió. Ahora mueren todas. Sin navegador en esta máquina, se corrió `app.js` entero con un documento de mentira y se estimó el alto con las medidas de DejaVu Sans, la letra más ancha de la CI: «Cómo amaneció», 489 de 569 px de filas; «Lo que viene», 743 de 768 (752 antes) | `test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado`, con todos los niveles nuevos y seis propuestas vencidas |
+| R7 | Un campo nuevo del contrato interno que ninguna pantalla lea hace fallar una prueba | «cada campo que el contrato interno pide cambia algo en alguna pantalla…» |
+| R8 | Informe en el PR. No se vio en un navegador: lo confirma la CI | Sin prueba: es un informe |
+
+De paso aparecieron tres fallas que nadie había contado: una misma lectura repetida decía «igual que hace 0 días»; «desde ayer»
+acompañaba a datos que no eran de hoy; y un reporte de seguridad vencido contaba dos veces en «Datos internos vencidos».
+
+### Decision red team
+
+**Redibujar comparando elementos.** Alternativas: guardar y devolver el desplazamiento, el foco y lo abierto después de rehacer
+todo (cada cosa nueva que se pueda abrir o desplazar habría que recordarla, y la selección de texto se pierde igual) o no
+redibujar si el HTML es el mismo (la hora de impresión cambia cada minuto: nunca es el mismo).
+
+1. Dos elementos distintos se toman por el mismo y uno hereda lo abierto del otro. Fixed: cada tema lleva su `data-tema`, «al elegir otro tema el enlace sigue con el foco y el tema nuevo sale plegado».
+2. Una fila que cambia de lugar pierde el foco. Fixed: se busca por su clave, «si el elemento con foco cambió de lugar, el foco lo sigue».
+3. Cuesta más que rehacer. Does not apply: armar el texto toma unos 20 ms con el documento de 1 368 indicadores, y se compara una vez por minuto.
+4. Una ventana abierta no se pone al día. Gap: queda como al abrirla, igual que antes; sus filas llevan su hora.
+5. Un aviso que se relee cada minuto cansa a quien usa lector de pantalla. Fixed: «no llega nada nuevo desde…» cambia por hora, no por minuto.
+
+**Insistir en la salida.** Alternativas: un botón «Cerrar otra vez», como en las consolas (en un televisor no hay quien lo apriete),
+o dar la sesión por cerrada al vaciar la página (es lo que hacía, y recargar la devolvía).
+
+1. Insistir cierra la sesión de quien entró después. Fixed: ingresar borra la marca y corta el cierre en camino; si la borró otra pestaña, se deja de insistir; y el pedido lleva la cuenta, así que el servidor no cierra la de otra.
+2. Al recargar no se sabe de qué cuenta era. Trade-off T101: se cierra la que haya, porque la marca solo está si nadie ingresó después.
+3. El almacenamiento está bloqueado. Trade-off T101: se insiste mientras la página siga abierta.
+4. El servidor responde 409 por otra cosa. Fixed: solo cuenta como cerrada con `otraCuenta`.
+5. Se cuelga al salir y lo interno sigue a la vista. Fixed: se oculta antes de pedir nada, `test_si_el_servidor_no_cierra_la_sesion_recargar_no_la_devuelve`.
+
+**Decir qué subió desde ayer.** Alternativas: comparar el nivel de toda la fila con el de ayer (faltan los lugares que ayer estaban
+en rojo y hoy ya no vienen en la lista: diría «nuevo» de más) o marcar solo el titular (no dice desde qué nivel).
+
+1. Se compara mal la escala de cada fuente. Fixed: los avisos van de 1 a 4 y las estaciones de −1 a 3, «ríos y quebradas: la escala de las estaciones empieza en 0».
+2. Un lugar sin dato de ayer se toma por nuevo. Fixed: sin dato no se dice nada, «no hubo corte de ayer».
+3. A las 23:00 «ayer» eran dos días. Fixed: se cuentan días de Lima, no horas.
+4. El ENFEN y los distritos nuevos quedan sin marca. Trade-off T102.
+5. Alarga la fila. Fixed: ocupa el lugar del cambio de la cifra, y el peor caso cabe.
+
+**Menos filas en la sala.** Alternativas: agrandar todo (se desborda) o partir cada pantalla en dos y rotar cuatro (dos minutos para
+volver a ver el titular de una).
+
+1. Lo que no entra es lo grave. Fixed: van primero las de más nivel y una línea dice qué niveles quedaron fuera.
+2. Los controles se esconden y nadie sabe salir. Fixed: vuelven con el mouse o una tecla, y Escape también termina el modo.
+3. El cambio de pantalla mueve el contenido debajo del mouse y los controles parpadean. Fixed: solo cuentan los movimientos que cambian de lugar.
+4. Se imprime desde la sala y faltan filas. Fixed: la hoja las lleva todas.
+5. Un televisor de otra forma corta algo. Trade-off T105: se probó a 1920 × 1080; en 1366 × 768 y 3840 × 2160 solo está estimado.
+
+## 2026-12-25 · Lluvia fuerte con 3 horas de aviso
+
+Encargo del propietario: seguir las tormentas como se sigue un huracán, con radar del SENAMHI y de la UDEP, y avisar
+con tiempo de actuar («al menos 3 horas»). El método, los aciertos y las nueve vueltas de prueba están en
+[tormentas.md](tormentas.md); lo que se pierde, en [TRADEOFFS.md](TRADEOFFS.md) (T30 a T42).
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Se leyeron las fallas de `AGENT.md` sección 6 y lo que ya hacen `tablero.yml` y `tablero-prospectiva.yml`. Dos se podían repetir aquí: un horario que GitHub empieza horas tarde y un dato viejo mostrado como de ahora | `test_la_imagen_vieja_no_se_presenta_como_ahora` y las de vigilancia en `tablero-vigila.test.mjs` |
+| R1 | Meta: de cada 10 lluvias fuertes que empiezan, cuántas se anuncian con 3 horas o más, y cuántas marcas sobran. Se fijó antes de elegir el modelo | `test_cuenta_a_mano_las_que_empiezan_y_las_que_se_anunciaron_a_tiempo` |
+| R2 | Fuentes medidas: radar del SENAMHI (una imagen cada 5 minutos para Piura, Ica y Lima, con permiso si se lo cita; GitHub no la alcanza y no hay archivo para probar. Hasta el último día se creyó que solo había un informe por hora: se había mirado la página de avisos y no la de investigadores) y de la UDEP (sin permiso escrito), IMERG (pide cuenta, llega tarde), GOES-19 (abierto, cada 10 minutos), y el pronóstico satelital del SENAMHI (abierto; 11 días comparados, no suma). El ángulo del satélite se comprobó con el ejemplo resuelto de la guía de la NOAA | `test_el_angulo_del_satelite_cae_donde_dice_la_noaa` |
+| R3 | Rutas comparadas con los mismos días: lo habitual, quieta, movida, regresión logística, solo modelos del tiempo, árboles, y la mezcla. La regla para adoptar la mezcla se escribió antes de ver el resultado, y no la pasó | `python -m tools.tormentas_ajuste comparar` |
+| R4 | Siete decisiones con cinco objeciones cada una, en `tormentas.md` | `test_every_decision_red_team_in_docs_process_is_complete` no llega a ese archivo: se revisó a mano |
+| R5 | Motor, contrato, API, página, tarjeta, flujos y vigilancia | `test_tormentas_*.py`, `tormentas-pagina.test.mjs`, `tablero_tormentas.test.mjs`, `tablero-vigila.test.mjs` |
+| R6 | La primera corrida con datos reales mostró un hueco gris en el centro de la tormenta de Piura: la marca de calidad de la NOAA se leía mal y la mitad de los núcleos se perdía. Se bajaron otra vez los 111 días, se volvió a ajustar y a medir. Cinco revisiones por roles sobre todo el cambio y tres más solo sobre lo corregido. Lo más serio que hallaron las primeras: donde el satélite no veía se decía «0 %», las marcas falsas se contaban distinto que las anunciadas, y el trabajo que lee archivos de internet tenía permiso de escribir. Las segundas (25 hallazgos): a 100 km de un hueco del satélite la probabilidad seguía saliendo baja; la cuenta de aciertos se habría detenido sola a los cinco meses por un tope de tamaño; un día sin imágenes detenía la cuenta de los siguientes; y cinco pruebas de la corrección pasaban aunque se quitara lo que decían cuidar. Un tercer repaso, solo sobre esos arreglos, halló catorce defectos menores: cerca de la medianoche se aceptaba un pronóstico de las 24:30, que después detenía el servicio; si a un departamento le faltaba solo la última ventana, la página decía que no había dato de ninguna; una franja sin dato de 16 km no activaba la segunda cuenta; y una falla de un rato podía dejar un día sin comprobar para siempre | `test_cerca_de_un_hueco_no_se_da_un_numero_bajo_que_sale_de_no_haber_visto`; `test_un_dia_sin_satelite_no_detiene_la_cuenta_de_los_que_siguen`; `test_la_marca_de_calidad_es_de_bits_y_la_de_coeficientes_vecinos_no_borra_el_nucleo`; `RedDeMentira` y `ConHueco` en `test_tormentas_comprobacion.py`; `test_si_solo_falta_la_ultima_ventana_las_otras_se_leen` |
+| R7 | Qué pasa si la NOAA cambia unidad, escala, satélite, borde o el sentido de los bits; si el ECMWF cambia unidad o grilla; si faltan los modelos del tiempo; si la computadora que calcula duerme, vuelve sin red, tiene el llavero cerrado o corre dos vueltas a la vez; si se instala a mitad de una vuelta | `DERIVAS` en `test_tormentas_fuentes.py`; `test_tormentas_equipo.py`; `tormentas.md`, «Si se detiene» |
+| R7, otra vez | El reloj cambió de lugar antes de publicar. La primera versión corría en GitHub, con cada corrida pidiendo la siguiente, y guardaba los pronósticos en una rama. Los términos de GitHub no lo permiten y arriesgaba la cuenta que publica el sitio. El propietario eligió calcular en su Mac sabiendo que no hay pronóstico mientras duerme (T34, T37). Se retiraron esa cadena, su rama y sus pruebas. La instalación entera se prueba en una Mac de GitHub, con launchd y el llavero de verdad | Paso «Instalar, esperar la primera vuelta y quitar» de `tablero-tormentas.yml`; `test_con_el_llavero_de_verdad` |
+| R7, tercera vez | Una revisión independiente del programa de la Mac, antes de instalarlo, con fallas provocadas a propósito: 11 hallazgos, 10 corregidos. Lo más serio: una línea dañada en la cuenta de los aciertos, o un modelo del tiempo guardado a medias, detenían el pronóstico; un reloj adelantado borraba lo guardado; dormida, macOS se saltaba la vuelta; y nada probaba a qué entrada del tablero se envía. El que queda: si la clave nunca se pega en Cloudflare no se abre ninguna incidencia, porque sin un primer envío no se sabe si alguien instaló el programa; se mira `--estado` una vez al instalar | `test_un_reloj_adelantado_no_borra_nada_ni_anota_dias_que_no_pasaron`, `test_una_linea_danada_en_la_cuenta_no_detiene_el_pronostico_y_ese_dia_se_cuenta_otra_vez`, `test_la_vuelta_programada_calcula_envia_a_su_entrada_con_su_clave_y_deja_el_estado` y otras 10; 19 mutaciones, todas detectadas |
+| R8 | Informe en el PR, con un examen único en 26 días que no se usaron para nada. Salió por debajo de la validación (54 % contra 59 % en el país; 38 % contra 70 % en la costa, con solo 8 lluvias) y por la regla escrita antes la página muestra la cifra peor. Falta la revisión de una persona que haga pronóstico del tiempo y la consulta legal (T38) | Sin prueba: es un informe |
+
+## 2026-12-25 · Dengue: la página y la línea del tablero
+
+Continúa la entrada que sigue, que trae los datos. Aquí se ven: una subpestaña pública y una línea en «Lo que viene».
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Fallas pasadas que toca (`AGENT.md`, sección 6): un dato viejo que parece de hoy, un vacío leído como «no hay», un mapa que sale todo negro y una vista que reescribe la dirección de otra (E26). Por eso la lista vencida lo dice primero, «sin dato» no es «ninguno», los colores salen de clases y la dirección solo se escribe si sigue siendo la propia | `test_tablero_publico_dengue.py`, `test_anotar_despues_de_irse_no_devuelve_a_la_persona` |
+| R1 | Meta: que quien decide encuentre en menos de un minuto qué distritos mirar, por qué, y cuánto creerle a la lista. Puertas: G0, G0b, G1, G1b, G2, G3a (dos pedidos nuevos al mismo sitio, y el de los límites dice qué departamento se eligió; no se guarda nada), G3b, G4, G5, G6 y G7 | `test_al_abrir_salen_las_quince_primeras_y_el_boton_trae_las_demas_sin_perder_el_foco` |
+| R1, G0b | Gap: ninguna persona que decida dónde intervenir la ha usado todavía. La prueba chica: pedirle a tres que digan los tres primeros distritos que visitarían y por qué | Sin prueba: falta esa conversación |
+| R2 | Reglas que ya existen: [cómo agregar algo al tablero](tablero/subpestanas.md), WCAG 2.2 AA y las del sitio para el color. Para el pronóstico, el rango junto a cada número y las frecuencias («29 de cada 100») en vez de probabilidades | Sin prueba: es lectura |
+| R3 | Rutas, abajo | `node --test python/tests/js/tablero-dengue.test.mjs` |
+| R4 | Ocho formas de fallar, abajo | Abajo |
+| R5 | La página, la línea, los límites por departamento y el mapa interactivo del tablero al día | Las del PR |
+| R6 | A 1366 × 768 y a 390 píxeles, en claro y en oscuro, con teclado y con axe (WCAG 2.2 A y AA). Lo que no llega se corta a propósito: la lista, el mapa y los límites de un departamento. De 56 errores puestos a propósito en lo corregido, ocho pasaron sin que nada fallara; ahora cada uno tiene su prueba | `test_lo_que_no_llega_se_dice_con_su_nombre_y_lo_demas_sigue` |
+| R7 | La página decía que la ventaja en «puede empezar» faltó solo en 2025, porque comparaba listas de 50 y no la que se publica; con la publicada, faltó en 2021 y 2025. Se agregó al documento de datos qué hizo cada año | `test_cada_anio_dice_que_hizo_la_lista_que_se_publica` |
+| R7, revisión | Seis revisores en sesiones aparte vetaron dos puertas (G4 y G6). Otros cinco, sobre lo corregido, dieron por resueltos esos dos vetos y pusieron otros dos (G1 y G6). Otros cuatro, sobre eso, ninguno. Lo que encontraron y cómo quedó, abajo | Abajo |
+| R7, Codex | La lista esperaba a los mapas: con un servidor que acepta el pedido y no contesta, no salía nunca. Ahora sale sola, dice «Cargando el mapa… La tabla está completa» y a los 20 segundos da el mapa por perdido y dice por qué | `test_la_lista_no_espera_a_un_mapa_que_no_contesta`, y en Node «un mapa que no llega dice por qué» |
+| R8 | Informe en el PR. Sin verificar: una persona de verdad usándola, y un lector de pantalla | Sin prueba: es un informe |
+
+**Rutas de R3**
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Pintar los distritos o poner círculos? | Círculos. Son conteos, y pintados el tamaño del distrito se leería como cantidad de casos. Además, 28 de los 50 medirían menos de 3 × 3 píxeles a la escala del país, y 10 con el recuadro de Lima (T82) |
+| ¿Un mapa o dos? | Dos: en uno solo, los 23 distritos de Lima y Callao de la lista se tapan |
+| ¿La probabilidad del modelo o lo que pasó? | Lo que pasó con los marcados así (T83) |
+| ¿Una fila en «Cómo amaneció», una línea en «Lo que viene» o solo la página? | La línea y la página (T81) |
+| ¿Mostrar los 50 y los 105 de una vez? | Quince y un botón: en un teléfono, 105 filas apiladas son 23 pantallas |
+| ¿El número del círculo junto al puntero o en un renglón fijo? | En un renglón, sobre el mapa. Junto al puntero tapaba a los vecinos y no se podía cerrar (WCAG 1.4.13) |
+| ¿Por habitante con lo notificado o con lo esperado? | Con lo esperado, que es lo que dice el título de la lista, y con el número a la vista |
+| ¿Cómo queda el departamento en la dirección? | El anfitrión la reemplaza sin rehacer la caja, y solo si sigue siendo la suya. Cambiar `location.hash` rehacía la página y perdía el orden y la fila marcada; `routeOwner` escribe filtros con `?`, y aquí las partes van con `/` (T92) |
+| En el teléfono, ¿primero el mapa o los nombres? | Los nombres: con el mapa primero, el primer distrito quedaba a 2,2 pantallas |
+
+### Decision red team
+
+1. Alguien toma la lista por un aviso oficial. Fixed: lo primero que se lee bajo el título es que no lo es, y la línea dice «(modelo)».
+2. La lista se queda vieja y nadie lo nota. Fixed: desde los 11 días del corte, o al pasar su periodo, lo primero que sale es que no sirve para decidir hoy (`test_una_lista_vieja_lo_dice_primero_y_un_aviso_del_programa_se_ve`).
+3. Un distrito que no sale se lee como «sin dengue». Fixed: todos los que tienen 10 casos o más están en el mapa de las dos listas, al elegir un departamento salen por su nombre, y la página dice qué quiere decir no estar (`test_en_puede_empezar_los_distritos_con_mas_casos_salen_en_gris_con_su_nombre`).
+4. La gente mira el número y no el rango. Fixed: el rango va en la misma celda. Gap: no se sabe si se lee hasta que alguien la use.
+5. El color solo dice algo. Does not apply: hay un color para la lista y un gris para los demás, y el nombre, el tamaño y la tabla dicen lo mismo.
+6. Repite o contradice al puntaje por departamento del otro equipo. Does not apply: la página dice qué ordena.
+7. Las sedes de la organización salen del navegador. Does not apply: se cuentan ahí mismo y no se envían («con sedes cuenta las que están en cada lista», en `tablero-dengue.test.mjs`).
+8. Señala barrios y daña a quien vive ahí. Trade-off T85.
+
+### Lo que encontró la revisión
+
+| Quién | Qué pasaba | Cómo quedó |
+|---|---|---|
+| DOM y DSV, veto en G4; ARC | En «Puede empezar» los 50 distritos con más casos salían en blanco, y la cuenta de los demás decía 288 en vez de 338 | Van en gris, con su nombre, en la cuenta y en la tabla de su departamento |
+| QRE, veto en G6 | En enero, sin una semana en la fuente, la página decía «0 casos en las últimas cuatro semanas» | Dice que no hay un total y da lo estimado |
+| QRE y ARC | Los archivos de límites no estaban en la tabla de roles, y la línea nueva se confundía con «Señales» en el mapa del tablero | Una fila y un selector |
+| ARC, DOM y DSV, ADV y UXA | «Casos por habitante» ordenaba por lo notificado, sin mostrar el número | Ordena por lo esperado, lo muestra y dice que solo compara a los de la lista |
+| ADV y UXA | La línea del tablero no decía nada cuando la lista traía una advertencia | Dice «ver aviso» y no nombra a ningún distrito |
+| DOM y DSV | «Brote» sin decir que es la medida de esta página; las cuatro semanas, sin fechas; dos cifras sin su intervalo o su número de casos | La definición con la del MINSA al lado, las fechas, el intervalo y el número |
+| DOM y DSV | Lo comprobado sumaba listas que comparten semanas y comparaba con mapas que ven menos, sin decirlo | Se dicen las dos cosas, con los puntos que hay que restar |
+| ADV y UXA | Contraste de 4,1 a 1 en la fila marcada, un cuadro flotante que no se cerraba, un título fuera de la pantalla a 320 píxeles, cambios que no se anunciaban y el foco perdido al cambiar de lista | Corregidos, con axe sobre la fila marcada y una prueba para cada uno |
+| ADV y UXA, SEC y PRL | No decía quién hace el pronóstico, y «¿Cuánto acierta?» no traía fuentes, fecha ni advertencias | Las tres partes dicen quién, con qué y de cuándo |
+| ARC | El departamento elegido no quedaba en la dirección, y T82 se justificaba con una cuenta sin el recuadro de Lima | Queda, sin rehacer la página; la cuenta trae las dos medidas |
+| ARC, veto en G1; SEC y PRL | Lo corregido traía de vuelta E26: al elegir un departamento justo después de tocar otro enlace, la página devolvía a la persona | El anfitrión escribe solo si la dirección sigue siendo la suya |
+| QRE, veto en G6 | Una prueba pasaba el techo de complejidad y otra no podía fallar por lo que decía probar | Partida en dos; la otra corre con la consulta de cada minuto |
+| DOM y DSV, SEC y PRL | La definición de brote citada era de una norma derogada en julio de 2025 | La de la NTS 230, vigente |
+| DOM y DSV | «Cada brote se cuenta unas cuatro veces» | Son 2,5 en promedio, contadas de 2021 a 2026 |
+| QRE | Sin el mapa, un departamento sin filas salía sin nombre | Los nombres ya no dependen del mapa |
+| ADV y UXA | Que la lista venció o que faltan los límites no se anunciaba, y el foco saltaba al menú sin haber cambiado de parte | Corregidos, con su prueba |
+| QRE, ADV y UXA | Una dirección como `/constructor` rompía la página, una respuesta tardía deshacía la última elección, y una pestaña abierta varios días no avisaba que la lista venció | Corregidos, con su prueba |
+
 ## 2026-12-25 · Tablero: un dato que deja de llegar no puede parecer una mejora
 
 Hallazgos T3, T4, T5 y C3 de la primera vuelta de personas simuladas.
@@ -63,6 +207,21 @@ Hallazgos T3, T4, T5 y C3 de la primera vuelta de personas simuladas.
 | R5 | `ultimoNivel`, `callado` y `sinReporte` en `modelo1.js`; `enSuZona` en `modelo3.js`; `capacidad` en `modelo2.js`; `plegado` en `pantalla1.js` | `tablero-pantallas.test.mjs` |
 | R6 | 19 mutaciones; cuatro sobrevivieron, cada una recibió su prueba y ahora mueren todas. Titular más largo medido a 1366 × 768 y 1920 × 1080, también con letra ancha | `test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista` |
 | R7 | Infraestructura, salud y equipo con solo una parte vencida siguen sumando lo viejo; lo dice la etiqueta «N vencidos». Un daño o un enfermo no desaparece porque pasen 24 horas, una vía cortada sí puede | Sin prueba nueva |
+
+## 2026-12-25 · La lista del SENAMHI manda sobre los mensajes que repiten un aviso
+
+Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien repetía se publicaba con los datos del mensaje.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Con un mensaje que lo cita, el aviso de la lista cedía su lugar al mensaje: su título, su peligro y sus lugares eran los del texto | `test_a_message_never_changes_what_senamhis_list_says` falla con el código anterior |
+| R1 | Meta: lo que el SENAMHI pone en su lista sale con sus datos, una vez, digan lo que digan los mensajes. Puertas: G1, G1b, G2, G4, G5 y G7. Roles: SEC y PRL, ARC y QRE, DOM y ADV | La misma |
+| R2 | El histórico publicado (29 288 entradas): 141 mensajes citan un aviso de las dos listas guardadas. En 140 cabe todo lo que dicen (el peligro, las regiones y los días); el otro habla de la selva y enlaza un aviso de la costa y la sierra. A esas listas les faltan los avisos 500 a 529: otros 51 mensajes no se pudieron comparar. Y las alertas de 7 días de esa noche, antes y después del cambio: los mismos 9 avisos y el mismo nivel en los 25 departamentos del boletín | En el PR |
+| R3 | Una decisión, abajo | Abajo |
+| R4 | Las objeciones, abajo | Abajo |
+| R5 | `sourcefeed.direct_avisos` y `fold_copies`, `senamhi_avisos.repeats`, `boletin.precedence` y `mergeCopies` | `tests/test_avisos_directos.py`, `zona.test.mjs`, `alertmap.test.mjs` |
+| R6 | Mutaciones y el sitio en el navegador con los datos de esa noche | En el PR |
+| R7 | Sin la lista, el aviso conservado de la publicación anterior reconoce los mensajes que ya tenía y los boletines nuevos del COEN que lo nombran. Una entrada rota de esa publicación no para la corrida, y un mensaje roto no quita el aviso que lo lleva dentro | `test_without_the_list_a_carried_warning_still_recognises_the_messages_that_repeat_it`, `test_without_the_list_a_new_bulletin_that_names_a_carried_warning_goes_inside_it`, `test_a_broken_entry_of_the_previous_publication_never_stops_the_run` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
 ### Decision red team
@@ -76,6 +235,60 @@ solo escribir «sin dato» (deja sin saber que estaba en rojo).
 4. Falta un dato y se cuenta como agencia cerrada. Fixed: «Lo que viene» ordena por lo que se sabe perdido, «zonas: una agencia sin dato no cuenta como capacidad perdida».
 5. El total del país ya no acompaña a Transporte ni a Agua. Trade-off: sigue en la ventana de detalle; en la fila se leía como del departamento.
 
+**La entrada de la lista se publica siempre, y lo que la repite va dentro.** Alternativas: que ceda solo ante un mensaje del mismo
+peligro (sus fechas, su lugar y su título seguirían siendo los del mensaje) o publicar las dos entradas (cada aviso saldría dos y
+tres veces en la lista, y cada parte del sitio tendría que elegir cuál vale).
+
+1. Un mensaje enlaza un aviso que no es el suyo, y dentro de otro no se lee. Fixed: solo va dentro si todo lo que dice cabe en el aviso; con otro peligro, otra región o un día de más sale aparte y sin su nivel, `test_a_message_never_changes_what_senamhis_list_says`, `test_an_entry_that_stayed_outside_a_listed_warning_does_not_take_its_level`. Gap: si no dice peligro, lugar ni días, vale su número o su enlace.
+2. El SENAMHI alarga el aviso por Telegram después de la copia. Fixed: ese mensaje sale aparte, con sus días, `test_a_message_that_says_more_than_the_list_is_its_own_entry`. La primera versión movía el fin del aviso con lo que dijera el mensaje, y con un enlace equivocado se lo movía a otro. El SENAMHI alarga con un número nuevo: en tres de los nueve avisos de esa noche, y en ninguno de los 141 mensajes.
+3. Un mensaje se reconoce solo por el mapa del aviso y queda fuera. Fixed: el mapa, Mi zona y el boletín toman los datos de la lista, `test_the_bulletin_takes_the_hazard_and_the_dates_from_senamhis_list_whatever_comes_first`, `los datos de un aviso son los de la lista del SENAMHI…`.
+4. Se pierde el texto del mensaje. Trade-off T86.
+5. El boletín cree que todo cambió y manda correos. Does not apply: la clave de cada aviso es su año y su número, y con la edición anterior armada con el código de antes no hay ningún cambio que anunciar.
+6. Los avisos de otras instituciones no tienen una lista así. Does not apply: su propia publicación es la fuente.
+
+**Lo que encontraron los revisores:** una función sobre el techo de complejidad, que la primera medición no vio; los puntos 1 y 2;
+con las fechas de la lista al revés, el aviso tomaba las de un mensaje y podía salir terminado,
+`test_a_warning_with_impossible_dates_stays_whatever_a_message_says`; y los lugares de un aviso con sus zonas leídas eran los del
+boletín del COEN y no los de los mapas, `test_with_maps_the_places_of_a_listed_warning_are_its_zones_not_the_ones_of_the_bulletin`.
+
+**Al unirlo con el nivel por lugar y día** (la entrada «El nivel es del lugar y del día», que se publicó antes): la entrada única conserva
+sus zonas, y un mensaje que quedó fuera y repite el aviso sin mapas no cambia el nivel de ningún lugar a ninguna hora, venga antes o
+después en la lista, `test_a_message_that_repeats_a_warning_changes_no_level_of_any_place_at_any_hour`.
+
+**Lo que halló la revisión de esa unión** (dos sesiones, las dos aprobaron con cambios; 3 000 casos al azar en Python y 5 000 en el
+mapa, y ninguno escondió, bajó ni acortó un aviso de la lista). Casi todo era lo contrario: algo que el mensaje dice de más y que
+dejaba de leerse.
+
+| Falla | Qué pasaba | Prueba que falla sin el arreglo |
+|---|---|---|
+| Un día de más, escrito de otra forma | «hasta el 31 de diciembre» o «el miércoles 30» se metían en un aviso que termina el 28 | `test_a_message_never_changes_what_senamhis_list_says` |
+| Otros departamentos | «precipitaciones en Loreto y Ucayali» iba dentro de un aviso de la costa: solo se miraban las regiones | La misma |
+| Un color más alto que la lista | «aviso rojo» desaparecía dentro de uno que la copia de la lista aún da amarillo | `test_a_message_with_a_higher_colour_than_the_list_is_its_own_entry` |
+| Un friaje con lluvias | «Vigésimo friaje en la selva» no dice lluvias y salía del Boletín, aunque su mensaje las diga | `test_a_cold_spell_whose_message_names_the_rain_is_in_the_bulletin` |
+| El PDF de otro aviso | Sin mapas, un boletín del COEN con Loreto movía allí el rojo de la costa (ya pasaba antes) | `test_a_bulletin_of_other_departments_does_not_move_a_listed_warning` |
+| Un falso «Nuevo aviso» | En una corrida sin la lista, un mensaje nuevo del mismo aviso quedaba aparte | `test_without_the_list_a_new_message_that_links_a_carried_warning_goes_inside_it` |
+| El nivel de otro aviso, al terminar | Un boletín con el número equivocado tomaba el nivel de esos mapas cuando el aviso terminaba | `test_a_bulletin_that_was_not_the_warning_does_not_become_it_when_the_warning_ends` |
+| «Mi zona» sin fechas | El título de la lista no trae los días, y la única fecha era la de emisión | `zona.test.mjs`: «la línea de un aviso dice hasta cuándo…» |
+
+Con las reglas nuevas, de los 172 mensajes y boletines reales del archivo (21 de octubre al 25 de diciembre) que citan un aviso de las
+listas guardadas caben los mismos 170 que antes; los otros dos hablan de otro lugar o de otros días. Gap: un mensaje «en este
+momento» que cita un aviso se suma a ese aviso en el Boletín y no en el mapa (ya era así); prueba propuesta, el mismo mensaje en
+Piura con el 537 por empezar: el Boletín y el mapa dicen lo mismo.
+
+**Lo que halló la revisión de esos arreglos** (los detuvo, con razón: tres traían su propia falla): «Aviso meteorológico N° 535 del
+SENAMHI», a secas, volvía lluvia un aviso de calor en el Boletín, `test_a_bare_bulletin_does_not_turn_a_heat_or_wind_warning_into_rain`;
+un solo departamento fuera de las regiones, que son aproximadas, descartaba el PDF entero del COEN,
+`test_the_departments_of_a_real_bulletin_are_kept_whole_even_beyond_the_regions` (con los PDF reales 432, 435 y 439); y un aviso
+alargado perdía su nivel cuando la lista de anoche lo daba por terminado,
+`test_a_bulletin_with_more_days_than_the_list_is_the_same_warning_when_the_list_ends`. También se leen ahora «31/12», «30 dic»,
+«hasta el 31» y «pasa de naranja a rojo» en el titular. La tercera revisión detuvo una parte más: comparar el texto entero dejaba
+fuera al boletín del mismo aviso (por los departamentos de su PDF, su fecha de emisión o «Cruz Roja») y el Boletín lo anunciaba como
+nuevo; se quitó, `test_the_rest_of_the_message_does_not_take_a_repeat_out_of_its_warning`. Gap: lo que un mensaje dice de más
+fuera de su titular se lee en su enlace; prueba propuesta, un mensaje real así con lo que debía decir el sitio. La cuarta
+aprobó con cambios: un aviso de la «selva sur» se tragaba el mensaje de la «selva norte, centro y sur»,
+`test_a_message_that_names_more_parts_of_a_region_is_not_a_repeat`; y «baja de alerta roja a alerta naranja» se leía rojo,
+`test_a_message_that_changes_the_color_counts_the_new_one`.
+
 ## 2026-12-25 · La franja corta escondía que la DHN todavía evalúa un tsunami
 
 Lo halló la revisión automática del PR 276, ya fusionado, y se reprodujo con el boletín real de Kamchatka: con cinco peligros en
@@ -88,6 +301,46 @@ dejaba la evaluación de la DHN dentro del detalle cerrado.
 | R1 | Meta: lo que falta por saber (la DHN evalúa, su boletín no se leyó, faltan fuentes) se ve siempre sin abrir nada | «con muchos rojos, lo que la DHN no ha dicho…» |
 | R3 | Ceden primero los rojos que vienen y después de qué peligros son los de ahora. La duda no cede | La misma y la prueba al azar, que ahora también usa boletines que evalúan |
 | R4 | Sigue entrando en un teléfono | `test_la_franja_cabe_en_un_telefono[evaluacion-de-tsunami-y-mas]` |
+
+## 2026-12-25 · Darse de baja borra, y si no borró nada lo dice
+
+La revisión del sitio con personas simuladas halló, en una copia local, que la página podía decir que el correo se borró sin que se
+borrara. El arreglo se separó de un cambio más grande que sigue en revisión, para que salga antes. Se probó con direcciones
+inventadas, nunca con las de quienes están suscritos.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Se reprodujo antes de tocar nada. La prueba del navegador usaba un servidor inventado que siempre respondía «bien», la del recorrido salía por el otro enlace y una prueba de la función exigía esa respuesta | Las dos de abajo, que fallan con el código anterior |
+| R1 | Meta: lo que dice la página es lo que quedó en la lista que lee n8n. Roles: QRE, SEC, ADV, PRL y UXA | `test_erasing_from_preferences_erases_and_an_old_link_says_it_did_not` |
+| R3 | Tres rutas. Detalle abajo | «una baja que no borró nada lo dice, sin revelar si esa suscripción existe» |
+| R4 | Cinco dudas, abajo | Las de cada una |
+| R5 | `unsubscribe()` en `boletin-subs.js` y `wireErase()` en `boletin.js` | Las mismas |
+| R6 | Con la función anterior fallan las dos pruebas nuevas de `boletin-subs.test.mjs`; con la página anterior, las dos nuevas del recorrido | `boletin-subs.test.mjs` |
+| R7 | Si la base no responde, la función falla y la página dice que no se pudo; nunca que se borró | Sin prueba nueva: es el camino de error que ya tenía |
+| R8 | Informe en el PR. Queda aparte el aviso de privacidad del formulario | Sin prueba: es un informe |
+
+**Decision red team: qué responde una baja**
+
+Alternativas: mandar a la página la clave de baja junto con las preferencias, que reparte una clave más; buscar por correo a quién
+fue de un enlace viejo, que obliga a firmar toda la lista en cada pedido; aceptar la clave de preferencias de la misma fila y decir
+la verdad cuando no hay nada que borrar (elegida).
+
+1. ¿Y si la respuesta revela quién está suscrito? Fixed: una clave dañada, una de otro uso y la de una fila que ya no está reciben
+   la misma frase (`boletin-subs.test.mjs`).
+2. ¿Y si alguien recibe el enlace de preferencias y borra a otro? Solo vale desde la página, no con el botón del programa de
+   correo. Lo que queda es Trade-off T100.
+3. ¿Y si se borró, la respuesta se perdió y la persona lo intenta otra vez? Fixed: la primera frase decía «no se borró nada», y era
+   lo contrario de lo que pasó. La de ahora es cierta también ahí (`boletin-subs.test.mjs`).
+4. ¿Y si se toca dos veces, o se guarda y se borra a la vez? Fixed: los botones esperan la respuesta
+   (`test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done`).
+5. ¿Y si la página vuelve a decir algo que no pasó? Fixed: la prueba compara lo que dice con la lista que lee n8n, y una respuesta 200
+   que no es la de la API ya no cuenta como hecha.
+
+**Queda pendiente:** quien usó «Borrar mis datos» antes de este arreglo puede seguir en la lista. No se guarda quién lo pulsó, así que
+decide el propietario si se avisa en el boletín siguiente.
+
+**Lo que enseñó:** para no revelar un dato basta decir la misma frase cierta en todos los casos. Una prueba de una promesa lee lo que
+quedó guardado, no el mensaje.
 
 ## 2026-12-25 · La franja de la portada detuvo la publicación
 
@@ -461,8 +714,8 @@ faltaban siete de los nueve avisos meteorológicos del SENAMHI, y el 532 era roj
 siguiente volvería a faltar) o tratar la tabla como un feed más de noticias (cada aviso saldría además en el histórico y en
 los grupos de noticias, con más piezas que probar antes de la medianoche).
 
-1. Telegram lo repite después y sale dos veces. Fixed: `test_when_telegram_repeats_it_later_the_direct_copy_goes_away`; el boletín y el mapa agrupan por año y número, también cuando el número solo está en el mapa del nivel. Queda el mensaje que nadie reconoce (T72).
-2. Un mensaje «en este momento» que cita el aviso lo tapa. Fixed: `test_a_message_that_only_cites_a_warning_does_not_hide_it`.
+1. Telegram lo repite después y sale dos veces. Fixed: `test_every_warning_is_listed_once_from_senamhis_list_and_names_who_repeats_it`; el boletín y el mapa agrupan por año y número, también cuando el número solo está en el mapa del nivel. Queda el mensaje que nadie reconoce (T72).
+2. Un mensaje «en este momento» que cita el aviso lo tapa. Fixed: `test_a_message_about_what_is_happening_is_not_a_copy_of_the_warning_it_cites`.
 3. Un aviso terminado sigue en el mapa. Fixed: `test_a_direct_warning_lasts_until_midnight_in_lima_of_its_last_day`.
 4. Los lugares salen de las regiones del título y pintan de más. Does not apply: con los mapas del SENAMHI mandan las zonas; sin ellos se marca «≈», como ya pasaba con Telegram.
 5. La copia del Perú tiene horas de atraso. Gap: un aviso emitido después de la copia de la noche espera a la siguiente o a que alguien lo repita; lo cierra el cambio siguiente.
@@ -482,7 +735,7 @@ hora del mapa de cada día (hay que leer el GeoServer antes de saber si el aviso
 1. El SENAMHI escribe la hora de otra forma («hrs», «p. m.», con segundos) y el aviso termina un día antes. Fixed: sin una hora legible valen los días completos, `test_a_date_without_an_hour_covers_the_whole_last_day`.
 2. La medianoche es un día sin hora. Fixed: la misma prueba.
 3. Una fecha sin llenar («0001-01-01», «31/12/9999») detiene la publicación entera. Fixed: `test_an_impossible_date_never_stops_the_publication`.
-4. El mensaje que lo difundió dice otras fechas. Fixed: manda la lista, `test_a_warning_senamhi_extends_stays_in_force`; si el mensaje es posterior a la copia y termina más tarde, su fin, `test_a_message_newer_than_the_copy_can_extend_a_warning`.
+4. El mensaje que lo difundió dice otras fechas. Fixed: manda la lista, `test_a_warning_senamhi_extends_stays_in_force`; un mensaje que dice un día más sale aparte (entrada anterior), `test_a_message_that_says_more_than_the_list_is_its_own_entry`.
 5. La hora de la lista está mal. Does not apply: es la del mapa del mismo aviso en el GeoServer (comparadas las nueve).
 
 **Lo que hallaron las revisiones de la primera versión** (nueve sesiones, ninguna la vetó) y se corrigió: una hora escrita de

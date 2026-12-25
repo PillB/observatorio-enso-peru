@@ -21,18 +21,19 @@ from pathlib import Path
 
 import pytest
 from test_geo_console import _need_node
+from tools import tablero_mapa_ejemplo
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
 ROOT = Path(__file__).resolve().parents[2]
 JS = Path(__file__).parent / "js"
 CONTRATO = ROOT / "docs" / "tablero" / "contrato"
-EJEMPLOS = {k: json.loads((CONTRATO / "ejemplos" / f"{k}.json").read_text(encoding="utf-8")) for k in ("externo", "interno", "prospectiva")}
+EJEMPLOS = {k: json.loads((CONTRATO / "ejemplos" / f"{k}.json").read_text(encoding="utf-8")) for k in ("externo", "interno", "prospectiva", "tormentas")}
 AHORA = datetime(2027, 1, 4, 12, 10, tzinfo=timezone.utc)
 CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
 
 
-@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs"])
+@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs"])
 def test_la_logica_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
@@ -66,15 +67,19 @@ class Api:
     def __init__(self, docs: dict, sesion: bool = True):
         self.docs, self.sesion, self.pedidos = docs, sesion, []
         self.ayer = None  # sin otro documento, ayer fue igual que hoy
-        self.falla = None  # «red» corta la conexión; un número es el código de error
+        self.falla = None  # «red» corta la conexión; «cuelga» no contesta nunca; un número es el código de error
 
     def atiende(self, route):
         ruta = route.request.url.split("/api/tablero/")[1]
         self.pedidos.append(ruta)
         if self.falla == "red":
             route.abort("internetdisconnected")
+        elif self.falla == "cuelga":
+            return
         elif self.falla:
             route.fulfill(status=self.falla, headers=CABECERAS, body="<h1>Error interno</h1>")
+        elif ruta == "tormentas":  # la única que se lee sin cuenta
+            route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("tormentas"))
         elif not self.sesion:
             route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
         elif ruta == "estado":
@@ -82,7 +87,13 @@ class Api:
         elif ruta == "ayer":
             route.fulfill(status=200, headers=CABECERAS, json=self.ayer or self.docs["interno"])
         else:
-            route.fulfill(status=200, headers=CABECERAS, json={"veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"})
+            route.fulfill(status=200, headers=CABECERAS, json={"usuario": "jefatura", "veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"})
+
+
+def documentos_publicos(route):
+    """Los que escriben los robots no están en el repositorio: se sirve el ejemplo de su contrato, con el corte de ayer."""
+    doc = tablero_mapa_ejemplo.publico(ROOT, route.request.url)
+    route.fulfill(json=doc) if doc else route.fallback()
 
 
 @pytest.fixture
@@ -98,8 +109,10 @@ def abre(browser, sitio, request):
         page.on("request", lambda r: None if r.url.startswith(sitio) else fallas.append(f"pide a un tercero: {r.url}"))
         page.clock.install(time=AHORA)
         page.route("**/api/tablero/**", api.atiende)
+        page.route("**/tablero/*/*.json", documentos_publicos)
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
+        page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después
         return page, api
 
     yield _abre
@@ -166,12 +179,12 @@ def test_sin_sesion_solo_el_ingreso_y_ningun_valor(abre, sitio):
 def test_al_vencer_la_sesion_el_detalle_abierto_se_cierra_y_se_vacia(abre):
     page, api = abre()
     page.click("[data-bloque='continuidad']")
-    assert "DEMO-03" in page.locator("#detalle").inner_text()
+    assert "Agencia de ejemplo 3" in page.locator("#detalle").inner_text()
     api.sesion = False
     page.clock.run_for(61_000)
     page.wait_for_selector(".tb-avisos p")
     assert page.locator("#detalle").inner_html() == ""
-    assert "DEMO-" not in page.content()
+    assert "Agencia de ejemplo" not in page.content()
     assert "venció" in page.locator(".tb-avisos").inner_text()
 
 
@@ -179,11 +192,12 @@ def _version_dos(api):
     api.docs["externo"] = {"schema": "tablero-externo/2", "indicadores": "otra cosa"}
 
 
-#: Falla provocada → qué dice la página. Lo último válido sigue a la vista con su hora.
+#: Falla provocada → qué dice la página y cuánto tarda en saberlo. Lo último válido sigue a la vista con su hora.
 FALLAS = {
-    "sin_red": (lambda api: setattr(api, "falla", "red"), "Sin conexión con el servidor. Lo que ve es de las 07:10."),
-    "error_500": (lambda api: setattr(api, "falla", 500), "El servidor respondió 500. Lo que ve es de las 07:10."),
-    "version_2": (_version_dos, "Llegó una versión nueva de los indicadores externos"),
+    "sin_red": (lambda api: setattr(api, "falla", "red"), "Sin conexión con el servidor. Lo que ve es de las 07:10.", 0),
+    "error_500": (lambda api: setattr(api, "falla", 500), "El servidor respondió 500. Lo que ve es de las 07:10.", 0),
+    "cuelga": (lambda api: setattr(api, "falla", "cuelga"), "El servidor no responde. Lo que ve es de las 07:10.", 20_000),
+    "version_2": (_version_dos, "Llegó una versión nueva de los indicadores externos", 0),
 }
 
 
@@ -193,14 +207,14 @@ FALLAS = {
 def test_una_falla_se_dice_y_conserva_lo_ultimo_valido(abre, cual, ruta, hoja):
     page, api = abre(ruta=ruta)
     lo_de_antes = page.locator(f".tb-hoja[data-pantalla='{hoja}']").inner_text()
-    provoca, dice = FALLAS[cual]
+    provoca, dice, tarda = FALLAS[cual]
     provoca(api)
-    page.clock.run_for(61_000)
+    page.clock.run_for(61_000 + tarda)
     page.wait_for_selector(".tb-avisos p")
     assert dice in page.locator(".tb-avisos").inner_text()
     assert page.locator(f".tb-hoja[data-pantalla='{hoja}']").inner_text() == lo_de_antes
     api.falla, api.docs = None, copy.deepcopy(EJEMPLOS)
-    page.clock.run_for(61_000)
+    page.clock.run_for(61_000 - tarda)  # justo después del minuto siguiente: más allá vencería el plazo antes que la red
     page.locator(".tb-avisos p").wait_for(state="detached")
 
 
@@ -283,16 +297,16 @@ def test_cada_tema_tiene_su_subpestana_con_direccion_propia(abre):
 @pytest.mark.browser
 def test_las_subpestanas_de_adentro_no_muestran_nada_sin_sesion(abre):
     page, api = abre(ruta="#/detalle/continuidad")
-    assert "DEMO-03" in page.locator("[data-pantalla='3']").inner_text()
+    assert "Agencia de ejemplo 3" in page.locator("[data-pantalla='3']").inner_text()
     api.sesion = False
     page.clock.run_for(61_000)
     page.wait_for_selector(".tb-avisos p")
     assert "Sin datos internos" in page.locator("[data-pantalla='3']").inner_text()
-    assert "DEMO-" not in page.content()
+    assert "Agencia de ejemplo" not in page.content()
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("hoja, dice", [("continuidad", ["Cerrada por", "600", "DEMO-01"]), ("infraestructura", ["Moderado", "En curso"]), ("salud_personal", ["menos de 5", "180", "Vivienda afectada"]),
+@pytest.mark.parametrize("hoja, dice", [("continuidad", ["Cerrada por", "reabre el mié 6", "600", "Agencia de ejemplo 1"]), ("infraestructura", ["Moderado", "En curso"]), ("salud_personal", ["menos de 5", "180", "Vivienda afectada"]),
                                         ("equipo_seguridad", ["5 de 8", "alarmas"]), ("entorno", ["Vigilante", "inundación"]), ("inspeccion", ["Agencia de ejemplo 1", "10 ene"]),
                                         ("medida", ["Trasladar la atención", "Vencida"]), ("peligros", ["Orden provisional", "7. Aniegos"])])
 def test_cada_subpestana_de_adentro_lista_sus_registros(abre, hoja, dice):
@@ -301,6 +315,7 @@ def test_cada_subpestana_de_adentro_lista_sus_registros(abre, hoja, dice):
     page, _ = abre(docs, f"#/detalle/{hoja}")
     texto = page.locator("[data-pantalla='3'] table").first.locator("xpath=..").inner_text()
     assert [d for d in dice if d.lower() not in texto.lower()] == []
+    assert "DEMO-0" not in texto.replace("de DEMO-02 a DEMO-01", ""), "un código donde va un nombre"
 
 
 @pytest.mark.browser
@@ -349,15 +364,18 @@ def _en_cada_zona(x: dict, **cambios) -> list[dict]:
 
 
 def _lleno() -> dict:
-    """Un mal día: rojo en ocho departamentos, todas las dimensiones con dato y más zonas de las que caben."""
+    """Un mal día: rojo en ocho departamentos que ayer no tenían aviso, todas las dimensiones con dato, más zonas de las que
+    caben, y seis medidas que vencieron sin que nadie las decidiera."""
     docs = copy.deepcopy(EJEMPLOS)
     rojo = next(i for i in docs["externo"]["indicadores"] if i["id"] == "aviso-lluvia:20")
+    rojo["anterior"] = {"valor": 1, "datosHasta": "2027-01-03T12:00:00Z"}
     for dim in DIMENSIONES:
         docs["externo"]["indicadores"] += _en_cada_zona(rojo, id=f"x-{dim}:0", dimension=dim)
     for x in [x for x in docs["prospectiva"]["pronosticos"] if x["peligro"] == "lluvia"]:
         docs["prospectiva"]["pronosticos"] += _en_cada_zona(x)[1:]
     medida = next(r for r in docs["interno"]["registros"] if r["tipo"] == "medida")
-    docs["interno"]["registros"] += [{**medida, "id": f"medida:m{k}", "titulo": f"{medida['titulo']} y avisar a los clientes ({k})"} for k in range(6)]
+    docs["interno"]["registros"] += [{**medida, "id": f"medida:m{k}", "titulo": f"{medida['titulo']} y avisar a los clientes ({k})", "estado": "propuesta", "vence": "2027-01-03",
+                                      "plazo": "mediano", "area": "gestion_riesgo"} for k in range(6)]
     return docs
 
 

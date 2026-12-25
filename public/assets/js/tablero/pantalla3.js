@@ -20,4 +20,4 @@ const grupo = (titulo, lista, actual) => html`<div class="tb-subgrupo"><span id=
 
 export const pantalla3 = (actual, { titulo, cuerpo }) => html`<div class="tb-p3">
   <nav class="tb-sub" aria-label="Detalle por tema">${grupo('Afuera', DIMENSIONES, actual)}${grupo('Adentro', BLOQUES, actual)}${grupo('Decidir', DECIDIR, actual)}</nav>
-  <section class="tb-panel" aria-labelledby="t-detalle"><header><h2 id="t-detalle">${titulo}</h2></header><div class="tb-detalle" role="region" aria-labelledby="t-detalle" tabindex="0">${cuerpo}</div></section></div>`;
+  <section class="tb-panel" aria-labelledby="t-detalle" data-tema="${actual}"><header><h2 id="t-detalle">${titulo}</h2></header><div class="tb-detalle" role="region" aria-labelledby="t-detalle" tabindex="0">${cuerpo}</div></section></div>`;

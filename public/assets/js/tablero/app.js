@@ -1,50 +1,60 @@
 // El tablero: ingreso, consulta cada minuto, dos pantallas y el modo sala. Sin sesión no se dibuja ni un dato.
 import { $, html } from '../lib/dom.js';
-import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
-import { deAyer } from './ayer.js';
 import { avances } from './avances.js';
+import { avisos } from './avisos.js';
+import { deAyer } from './ayer.js';
 import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
-import { registros, tablaMedidas, tablaPeligros } from './detalle.js';
-import { adentro, afuera, conAyer, fuentesAlDia, titular, vencidos } from './modelo1.js';
+import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
+import { conPlazo, Tarda } from './espera.js';
+import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
+import { adentro, afuera, conAyer, titular } from './modelo1.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
-import { CABEN, detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
+import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
 import { abrirDetalle, cierraDetalle } from './piezas.js';
 import { anfitrion } from './publico.js';
-import { sala } from './sala.js';
+import { pintor } from './redibujo.js';
+import { paraSala, sala } from './sala.js';
+import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
-import { cuando, diaLima, fechaCorta, hace, horasDesde, reloj } from './tiempo.js';
+import { diaLima, fechaCorta, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
 const RUTAS = { '#/viene': 2 };
+/** Cuánto se espera a saber si hay sesión antes de mostrar el ingreso: sin eso, un servidor colgado deja la página en blanco. */
+const LENTO = 2e3;
 let vista = null; // lo último dibujado: de aquí sale el detalle
-let estaciones = {};
+let estaciones = null;
 let expira = null;
+let cuenta = null; // el usuario que se está mostrando
+let ingresando = false;
+let enPapel = false; // la hoja lleva todas las filas aunque se imprima desde la sala
 
 const pantallaActual = () => (subpestana(location.hash) ? 3 : RUTAS[location.hash] || 1);
-const pideJson = (ruta, cuerpo) => fetch(API + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(cuerpo) });
+const pideJson = (ruta, cuerpo, signal, mas = {}) => fetch(API + ruta, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...mas }, credentials: 'same-origin', body: JSON.stringify(cuerpo) });
 
 const c = consultor({
-  pide: (etag) => fetch(`${API}estado`, { headers: etag ? { 'If-None-Match': etag } : {}, credentials: 'same-origin', cache: 'no-store' }),
+  pide: (etag, signal) => fetch(`${API}estado`, { signal, headers: etag ? { 'If-None-Match': etag } : {}, credentials: 'same-origin', cache: 'no-store' }),
   visible: () => !document.hidden,
   expira: () => expira,
   avisa: dibuja,
 });
 const ayer = deAyer({
-  pide: () => fetch(`${API}ayer`, { credentials: 'same-origin' }),
+  pide: (signal) => fetch(`${API}ayer`, { signal, credentials: 'same-origin' }),
   avisa: () => dibuja(c.estado()),
 });
 const propios = avances({
   lista: TARJETAS,
-  pide: (documento) => fetch(new URL(documento, new URL('../../../tablero/', import.meta.url)), { cache: 'no-cache' }),
+  pide: (documento, signal) => fetch(new URL(documento, new URL('../../../tablero/', import.meta.url)), { signal, cache: 'no-cache' }),
   avisa: () => dibuja(c.estado()),
 });
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
+const pantallas = pintor($('#pantallas'));
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -53,8 +63,8 @@ const esDemo = (docs) => Object.fromEntries(Object.entries(docs).map(([k, d]) =>
 
 function calcula(e) {
   const t = ahora(), { docs } = e;
-  const contraste = contrastar(docs, t, { estaciones });
-  const tablaSedes = agencias(docs, t, estaciones);
+  const contraste = contrastar(docs, t, { estaciones: estaciones || {} });
+  const tablaSedes = agencias(docs, t, estaciones || {});
   const filas = afuera(docs, t), bloques = conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc());
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
@@ -69,30 +79,9 @@ function nombreZona(docs, codigo) {
   return lugares.find((a) => a.codigo === codigo)?.nombre || DEP_NAMES[codigo] || `la zona ${codigo}`;
 }
 
-const SIN_SESION = { vencida: 'La sesión venció: se ocultó lo interno.', permiso: 'Su cuenta ya no ve el tablero: se ocultó lo interno.' };
-const SIN_PERMISO = 'Su cuenta carga datos, pero no ve el tablero. Para cargar, abra /admin/tablero.html.';
+const datoFranja = ({ que, cuanto, abre: accion }) => html`<li>${que} ${accion ? html`<button type="button" class="tb-link" data-${accion}>${cuanto}<span class="visually-hidden">: ver cuáles</span></button>` : html`<b>${cuanto}</b>`}</li>`;
 
-/** Lo que falla ahora mismo y qué sigue valiendo. Nunca reemplaza la pantalla: va encima. */
-function avisos(e, v) {
-  const lista = [];
-  const ult = e.vista ? ` Lo que ve es de las ${cuando(new Date(e.vista).toISOString(), v.t)}.` : '';
-  if (e.fallo) lista.push(`${e.fallo}.${ult} Se vuelve a intentar cada minuto.`);
-  if (!e.sesion) lista.push(`${SIN_SESION[e.porque] || SIN_SESION.vencida} Lo de afuera sigue a la vista con su hora.`);
-  const NOMBRE = { externo: 'los indicadores externos', interno: 'los datos internos', prospectiva: 'la proyección' };
-  for (const r of e.raros) lista.push(`Llegó una versión nueva de ${NOMBRE[r]} que esta página no sabe leer: queda la anterior. Recargue la página.`);
-  const x = v.docs.externo, p = v.docs.prospectiva;
-  if (x && horasDesde(x.generadoEn, v.t) > 3) lista.push(`Los indicadores externos no se actualizan desde ${hace(horasDesde(x.generadoEn, v.t))}.`);
-  if (p && horasDesde(p.generadoEn, v.t) > 36) lista.push(`La proyección es de ${hace(horasDesde(p.generadoEn, v.t))}: los días que ya pasaron no se muestran.`);
-  return lista;
-}
-
-function franja(v) {
-  const f = fuentesAlDia(v.docs.externo, v.t), venc = vencidos(v.bloques);
-  const corte = v.docs.externo ? cuando(v.docs.externo.corte, v.t) : 'sin dato';
-  return html`<ul class="tb-franja">
-    <li>Corte <b>${corte}</b></li><li>Fuentes al día <b>${f ? `${f.bien} de ${f.total}` : 'sin dato'}</b></li>
-    <li>Datos internos vencidos <b>${venc === null ? 'sin dato' : fmtNumber(venc)}</b></li></ul>`;
-}
+const hayDemo = (v) => Object.values(v.demo).some(Boolean);
 
 const FRASE = {
   1: (v) => titular(v.filas, v.contraste),
@@ -103,11 +92,10 @@ const FRASE = {
 const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
 
 function cabecera(v, e) {
-  const demo = Object.values(v.demo).some(Boolean);
-  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${demo ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
-    <div class="tb-cab-2">${franja(v)}<nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
-    <div class="tb-botones"><button type="button" class="tb-btn" data-sala aria-pressed="${String(modo.activo())}">Modo sala</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
-    <div class="tb-avisos" role="status">${[...avisos(e, v), ...modo.avisos(ahora())].map((a) => html`<p>${a}</p>`)}</div></header>`;
+  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${hayDemo(v) ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
+    <div class="tb-cab-2"><ul class="tb-franja">${franja(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
+    <div class="tb-botones"><button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
+    <div class="tb-avisos" role="status">${[...avisos(e, v.docs, v.t), ...modo.avisos(ahora())].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
 
 /** La subpestaña de detalle que pide la dirección. Se arma solo si se mira. */
@@ -116,26 +104,22 @@ function hojaDetalle(e) {
   return id ? hoja(3, pantalla3(id, tema(id)), e) : '';
 }
 
-/** Qué elemento tenía el foco, para devolvérselo tras redibujar. */
-function marcaDe(el) {
-  const d = el && el.closest?.('#pantallas') ? Object.entries(el.dataset || {})[0] : null;
-  return d ? `[data-${d[0]}="${CSS.escape(d[1])}"]` : null;
-}
-
 /** Nada que mostrar todavía: solo el ingreso, con lo que falló si algo falló. */
 function dibujaIngreso(e) {
-  $('#pantallas').replaceChildren();
+  pantallas.borra();
   vista = null;
   if (e.fallo) $('#ingreso-error').textContent = `${e.fallo}. Se vuelve a intentar cada minuto.`;
 }
+
+const SIN_PERMISO = html`Su cuenta carga datos, pero no ve el tablero. Para cargar, abra <a href="../admin/tablero.html">la consola de carga</a>.`;
 
 const NOMBRE_HOJA = { 1: 'Cómo amaneció', 2: 'Lo que viene', 3: 'Detalle' };
 
 /** Lo que encabeza cada hoja impresa: sin la fecha entera, un papel de ayer pasa por el de hoy. */
 function paraPapel(n, v, e) {
   const t = new Date(v.t).toISOString();
-  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${Object.values(v.demo).some(Boolean) ? ' · DATOS DE EJEMPLO' : ''}</span>
-    ${avisos(e, v).map((a) => html`<span>${a}</span>`)}</div>`;
+  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${hayDemo(v) ? ' · DATOS DE EJEMPLO' : ''} · ${franja(v).map((x) => `${x.que} ${x.cuanto}`).join(' · ')}</span>
+    ${avisos(e, v.docs, v.t).map((a) => html`<span>${a}</span>`)}</div>`;
 }
 
 const hoja = (n, contenido, e) => html`<div class="tb-hoja" data-pantalla="${n}" ${pantallaActual() === n ? '' : html`hidden`}>${paraPapel(n, vista, e)}${contenido}</div>`;
@@ -153,19 +137,19 @@ function dibuja(e) {
   propios.sigue(e.sesion);
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   reparte(nadie);
-  if (!e.sesion) cierraDetalle($('#detalle')); // el detalle también es interno
+  if (!e.sesion && vista?.hayInterno) cierraDetalle($('#detalle')); // el detalle también es interno
   if (nadie) { dibujaIngreso(e); return; }
   vista = calcula(e);
-  const marca = marcaDe(document.activeElement);
-  $('#pantallas').innerHTML = html`${cabecera(vista, e)}
-    ${hoja(1, pantalla1(vista, vista.t), e)}${hoja(2, pantalla2(vista, vista.t), e)}
-    ${hojaDetalle(e)}`.toString();
-  if (marca) $(`#pantallas ${marca}`)?.focus();
+  const v = modo.activo() && !enPapel ? paraSala(vista) : vista; // el detalle siempre sale de la vista entera
+  pantallas.pinta(html`${cabecera(vista, e)}
+    ${hoja(1, pantalla1(v, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
+    ${hojaDetalle(e)}`.toString());
 }
 
 // --- Detalle, sesión y botones ------------------------------------------------------------------------------------
 
-const abre = (titulo, cuerpo) => abrirDetalle($('#detalle'), titulo, cuerpo);
+const abre = (titulo, cuerpo) => abrirDetalle($('#detalle'), titulo, cuerpo, hayDemo(vista));
+const zona = (codigo) => nombreZona(vista.docs, codigo);
 
 const BLOQUE = {
   continuidad: ['R1', 'R2', 'R3', 'R4', 'R7'], infraestructura: ['R6'], salud_personal: ['R5'], equipo_seguridad: [], entorno: ['R1', 'R3'], inspeccion: ['R6'],
@@ -190,10 +174,9 @@ function tema(id) {
 
 function detalleBloque(id, b) {
   const suyas = vista.contraste.lineas.flatMap((x) => x.incluye).filter((x) => BLOQUE[id].includes(x.regla));
-  const faltan = vista.docs.interno.faltantes.filter((f) => f.tipo === id);
   return html`${b ? html`<p><b>${b.grande}</b>: ${b.texto}. ${b.extra}</p>` : ''}
-    ${registros(id, vista, (codigo) => nombreZona(vista.docs, codigo))}
-    ${faltan.length ? html`<h3>Vencidos o sin reporte</h3><ul>${faltan.map((f) => html`<li>${f.ambito}: ${f.ultimoCorte ? `último ${hace(horasDesde(f.ultimoCorte, vista.t))}` : 'nunca reportó'}; el plazo es de ${f.maxHoras} h</li>`)}</ul>` : ''}
+    ${registros(id, vista, zona)}
+    ${faltantes(id, vista, zona)}
     ${suyas.length ? html`<h3>Por verificar</h3>${detalleGrupo(suyas, vista.t)}` : html`<p>Nada por verificar en este bloque.</p>`}`;
 }
 
@@ -207,12 +190,29 @@ function detalleDeZona(codigo) {
   else abre('Sin proyección de lluvia', html`<p>El modelo de lluvia no trae esta zona hoy.</p>`);
 }
 
-async function salir() {
-  if (c.estado().sesion) await pideJson('logout', {}).catch(() => {});
-  c.olvida();
+const ACCESO = 'Acceso solo para personas autorizadas.';
+const motivo = (texto) => { $('#ingreso-motivo').textContent = texto; };
+
+const DICE_SALIDA = {
+  cerrando: 'Cerrando la sesión…',
+  cerrada: `Sesión cerrada. ${ACCESO}`,
+  pendiente: 'No se pudo cerrar la sesión en el servidor: aquí ya no se ve nada, pero quien use este equipo podría volver a entrar. Se vuelve a intentar cada minuto. No lo deje hasta leer «Sesión cerrada».',
+};
+const cierre = salida({
+  // La cuenta va con el pedido: si en este navegador ya entró otra, esa sesión no se cierra.
+  pide: (signal) => pideJson('logout', {}, signal, cuenta ? { 'X-Tablero-Usuario': cuenta } : {}),
+  dice: (como) => motivo(DICE_SALIDA[como]),
+  ocupado: () => ingresando,
+});
+
+function salir() {
+  const { sesion, porque } = c.estado();
+  c.olvida(); // primero se oculta; el servidor puede tardar
   expira = null;
-  $('#ingreso-motivo').textContent = 'Acceso solo para personas autorizadas.';
   dibuja(c.estado());
+  $('#ingreso-error').textContent = '';
+  if (sesion || porque === 'permiso') cierre.sale();
+  else motivo(ACCESO);
   $('#usuario').focus();
 }
 
@@ -221,12 +221,14 @@ const ACCIONES = {
   dimension: abreTema,
   bloque: abreTema,
   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
-  todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.slice(CABEN).flatMap((x) => x.incluye), vista.t)),
+  todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t)),
   zona: detalleDeZona,
   zonas: () => abre('Todas las zonas', tablaZonas(vista.zonas)),
   tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias)),
   medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`),
   verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || [])),
+  fuentes: () => abre('Fuentes de afuera', detalleFuentes(vista.docs.externo, vista.t)),
+  vencidos: () => abre('Datos internos vencidos', detalleVencidos(vista.bloques, vista.t, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona))),
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),
   imprimir: () => window.print(),
@@ -241,28 +243,49 @@ function alTocar(ev) {
 }
 
 /** Con la cuenta ya reconocida: a los datos, o por qué no los ve. */
-async function entra(cuenta) {
-  if (cuenta.veTablero === false) { $('#ingreso-error').textContent = SIN_PERMISO; return; }
-  expira = Date.parse(cuenta.expiresAt || '') || null;
+async function entra(perfil) {
+  cuenta = perfil.usuario || null;
+  if (perfil.veTablero === false) { $('#ingreso-error').innerHTML = SIN_PERMISO.toString(); return; }
+  expira = Date.parse(perfil.expiresAt || '') || null;
   await c.consulta();
 }
 
+/** El botón mientras se ingresa: sin esto, quien no ve respuesta lo aprieta tres veces. */
+function ocupa(si) {
+  const boton = $('#ingreso-form button');
+  ingresando = si;
+  boton.disabled = si;
+  boton.textContent = si ? 'Ingresando…' : 'Ingresar';
+  if (!si && document.activeElement === document.body) boton.focus();
+}
+
+const pideIngreso = (datos) => conPlazo(async (signal) => {
+  const r = await pideJson('login', datos, signal);
+  return { ok: r.ok, status: r.status, cuerpo: await r.json().catch(() => ({})) };
+});
+
 async function ingresar(ev) {
   ev.preventDefault();
+  if (ingresando) return;
   const error = $('#ingreso-error');
   error.textContent = '';
+  ocupa(true);
+  cierre.suelta(); // un cierre en camino podría llegar después y llevarse la sesión que se abre ahora
   try {
-    const r = await pideJson('login', { username: $('#usuario').value.trim(), password: $('#clave').value });
-    const cuerpo = await r.json().catch(() => ({}));
-    if (!r.ok) { error.textContent = cuerpo.error || `No se pudo ingresar (${r.status}).`; return; }
+    const { ok, status, cuerpo } = await pideIngreso({ username: $('#usuario').value.trim(), password: $('#clave').value });
+    if (!ok) { error.textContent = cuerpo.error || `No se pudo ingresar (${status}).`; return; }
+    cierre.entro();
+    motivo(ACCESO);
     $('#clave').value = '';
     await entra(cuerpo);
-  } catch {
-    error.textContent = 'Sin conexión con el servidor. Vuelva a intentar.';
+  } catch (x) {
+    error.textContent = x instanceof Tarda ? 'El servidor no responde. Vuelva a intentar en un minuto.' : 'Sin conexión con el servidor. Vuelva a intentar.';
+  } finally {
+    ocupa(false);
   }
 }
 
-const modo = sala({ redibuja: () => { if (vista) dibuja(c.estado()); }, expira: () => expira, pantalla: pantallaActual });
+const modo = sala({ redibuja: () => alDia(), expira: () => expira, pantalla: pantallaActual });
 
 function usaTema() {
   try {
@@ -271,12 +294,29 @@ function usaTema() {
   } catch { /* almacenamiento bloqueado: queda el tema del sistema */ }
 }
 
-/** En papel siempre va el tema claro: con el oscuro saldrían letras blancas sobre blanco. */
+const alDia = () => { if (vista) dibuja(c.estado()); };
+
+/** En papel siempre va el tema claro: con el oscuro saldrían letras blancas sobre blanco. Y con la hora de ahora: una
+ * pantalla sin señal desde anoche no puede salir impresa como de hoy. */
 function alImprimir() {
   const raiz = document.documentElement;
   let antes;
-  window.addEventListener('beforeprint', () => { antes = raiz.dataset.theme; raiz.dataset.theme = 'light'; });
-  window.addEventListener('afterprint', () => { if (antes) raiz.dataset.theme = antes; else delete raiz.dataset.theme; });
+  window.addEventListener('beforeprint', () => { enPapel = true; alDia(); antes = raiz.dataset.theme; raiz.dataset.theme = 'light'; });
+  window.addEventListener('afterprint', () => { enPapel = false; alDia(); if (antes) raiz.dataset.theme = antes; else delete raiz.dataset.theme; });
+}
+
+/** En un teléfono el tema elegido queda debajo de la cabecera y parece que no pasó nada: se baja hasta el menú de temas. */
+function muestraTema() {
+  const menu = $('#pantallas .tb-sub');
+  if (!menu) return;
+  menu.querySelector('[aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+  if ($('#t-detalle').getBoundingClientRect().bottom > window.innerHeight / 2) menu.scrollIntoView();
+}
+
+function alNavegar() {
+  dibuja(c.estado());
+  window.scrollTo(0, 0);
+  muestraTema();
 }
 
 function escucha() {
@@ -285,21 +325,50 @@ function escucha() {
   $('#detalle').addEventListener('close', () => $('#detalle').replaceChildren());
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
-  window.addEventListener('hashchange', () => { dibuja(c.estado()); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', alNavegar);
 }
+
+const pideCuenta = () => conPlazo(async (signal) => {
+  const r = await fetch(`${API}me`, { signal, credentials: 'same-origin', cache: 'no-store' });
+  if (!r.ok && r.status !== 401) throw new Error(String(r.status));
+  return r.ok ? r.json() : null;
+});
 
 /** Si ya hay sesión, va directo a los datos. Si no, el ingreso: antes de eso no se pide ni se dibuja nada. */
 async function retoma() {
+  const sobra = () => ingresando || c.estado().sesion || cierre.pendiente(); // alguien ingresó o salió mientras tanto
+  if (sobra()) return;
   try {
-    const r = await fetch(`${API}me`, { credentials: 'same-origin', cache: 'no-store' });
-    if (r.status === 401) return;
-    if (!r.ok) throw new Error(String(r.status));
-    await entra(await r.json());
+    const perfil = await pideCuenta();
+    if (sobra()) return;
+    motivo(ACCESO);
+    if (perfil) await entra(perfil);
   } catch {
+    if (sobra()) return;
+    motivo(ACCESO);
     $('#ingreso-error').textContent = 'El servidor del tablero no responde. Se vuelve a intentar cada minuto.';
-    // Un televisor que arranca durante un corte tiene que volver solo. Si alguien ingresó mientras tanto, ya no hace falta.
-    setTimeout(() => { if (!c.estado().sesion) retoma(); }, CADA);
+    setTimeout(retoma, CADA); // un televisor que arranca durante un corte tiene que volver solo
   }
+}
+
+/** Dónde queda cada estación. Es un archivo del sitio: si falta, las pantallas salen igual y se completa al llegar. */
+async function traeEstaciones() {
+  try {
+    const url = new URL('estaciones.json', import.meta.url);
+    estaciones = (await conPlazo(async (signal) => (await fetch(url, { signal })).json())).estaciones;
+    alDia();
+  } catch {
+    setTimeout(traeEstaciones, CADA);
+  }
+}
+
+/** Una salida que el servidor no confirmó se cierra antes de preguntar por la sesión: si no, recargar la devolvería. */
+const primero = () => (cierre.pendiente() ? cierre.sale() : retoma());
+
+function siTarda() {
+  if (vista || cierre.pendiente()) return;
+  motivo('El servidor tarda en responder. Si ya había ingresado, espere un momento.');
+  dibuja(c.estado());
 }
 
 async function empieza() {
@@ -307,10 +376,14 @@ async function empieza() {
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
   $('#publica').hidden = !publico.abre(location.hash); // lo público no espera a la sesión ni a la API
-  const lugares = fetch(new URL('estaciones.json', import.meta.url)).then((r) => r.json()).then((x) => { estaciones = x.estaciones; }).catch(() => {});
-  await Promise.all([lugares, retoma()]);
-  if (!vista) dibuja(c.estado());
+  if (cierre.pendiente()) dibuja(c.estado());
   c.empieza();
+  traeEstaciones();
+  const lento = setTimeout(siTarda, LENTO);
+  await primero();
+  clearTimeout(lento);
+  if (vista) muestraTema();
+  else dibuja(c.estado());
 }
 
 empieza();

@@ -25,7 +25,7 @@ const MIN = 60e3, H = 3600e3;
 /** Un consultor con reloj y servidor de mentira. ``avanza`` mueve el reloj minuto a minuto y dispara el turno. */
 function armado({ expira } = {}) {
   const s = { t: AHORA, visible: true, pedidos: [], turno: null, responde: () => bien() };
-  const reloj = { setInterval: (f) => { s.turno = f; return 1; }, clearInterval: () => { s.turno = null; } };
+  const reloj = { setInterval: (f) => { s.turno = f; return 1; }, clearInterval: () => { s.turno = null; }, setTimeout() {}, clearTimeout() {} };
   const c = consultor({
     pide: async (etag) => { s.pedidos.push(etag); return s.responde(etag); },
     visible: () => s.visible, avisa: () => {}, expira, ahora: () => s.t, reloj,
@@ -363,10 +363,19 @@ test('una medida vence al terminar su día en Lima', () => {
   assert.deepEqual([con('2027-01-05T04:59:59Z'), con('2027-01-05T05:00:00Z')], [false, true]);
 });
 
-test('las señales sin modelo no llevan ningún porcentaje', () => {
-  const d = copia();
-  d.externo.indicadores.push({ ...structuredClone(PLANTILLA), id: 'embalse:X', dimension: 'agua', nombre: 'Llenado del embalse', unidad: '%', valor: 12.2 });
-  assert.doesNotMatch(JSON.stringify(senales(d, AHORA)), /%/);
+test('señales: el embalse más vacío, con su porcentaje; el de un modelo no se dice', () => {
+  const con = (clase, ...lista) => {
+    const d = { ...copia(), interno: null };
+    d.externo.fuentes.push({ ...d.externo.fuentes[0], id: 'prueba', clase });
+    d.externo.indicadores = lista.map(([id, nombre, lugar, valor, unidad = '%', rango = null]) => ({ ...structuredClone(PLANTILLA), id, fuente: 'prueba', dimension: 'agua', nombre, unidad, valor, nivel: rango === null ? null : { ...PLANTILLA.nivel, rango }, ambito: { nivel: 'punto', codigo: lugar, nombre: lugar } }));
+    return senales(d, AHORA).find((s) => s.titulo === 'Ambientales').texto;
+  };
+  const cortes = ['agua-cortes:PE', 'Cortes de agua en curso', 'Perú', 5, 'cortes'];
+  const lagunas = ['embalse:L', 'Llenado del embalse', 'Lagunas (Lima)', 50.1], poechos = ['embalse:P', 'Llenado del embalse', 'Poechos (Piura)', 12.22];
+  assert.equal(con('observado', cortes, lagunas, poechos), 'Embalse Poechos (Piura): lleno al 12 %');
+  assert.equal(con('observado', cortes), 'Cortes de agua en curso: 5 cortes (Perú)');
+  assert.equal(con('observado', poechos, ['aviso-x:1', 'Aviso de agua', 'Tumbes', 2, 'nivel', 2]), 'Aviso de agua (Tumbes)');
+  assert.doesNotMatch(con('modelo', ['sequia:1', '% de sequía', 'Tumbes', 40]), /%|40/);
 });
 
 test('una corrida de hace dos días se dice vieja', () => {
@@ -382,9 +391,9 @@ test('sin proyección vigente no se inventa un próximo', () => {
 // --- Modo sala: 3.7.1 ----------------------------------------------------------------------------------------------
 
 test('doce horas en la sala: avisa desde 15 minutos antes, y la pausa detiene el cambio', () => {
-  const doc = { querySelector: () => null, documentElement: { classList: { toggle() {} } } }, loc = { hash: '#/' };
+  const doc = { querySelector: () => null, addEventListener() {}, documentElement: { classList: { toggle() {} } } }, loc = { hash: '#/' };
   let gira = null;
-  const s = sala({ redibuja() {}, expira: () => AHORA + 12 * H, pantalla: () => (loc.hash === '#/viene' ? 2 : 1), loc, doc, reloj: { setInterval: (f) => { gira = f; }, clearInterval() {} } });
+  const s = sala({ redibuja() {}, expira: () => AHORA + 12 * H, pantalla: () => (loc.hash === '#/viene' ? 2 : 1), loc, doc, reloj: { setInterval: (f) => { gira = f; }, clearInterval() {}, setTimeout() {}, clearTimeout() {} } });
   s.cambia();
   gira();
   assert.equal(loc.hash, '#/viene');

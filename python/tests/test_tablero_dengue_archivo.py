@@ -118,7 +118,7 @@ def test_el_resumen_de_lo_comprobado_hecho_a_mano():
     r = den_aciertos.resumen(registro(prueba(), otra), HOY)
     assert r["alto50"] == {"modelo": 0.9, "mapa": 0.15, "mapaDos": 0.375, "tope": 0.95}
     assert (r["inicios"], r["marcados"], r["entra"]) == (25, 48, {"modelo": 0.4, "mapa": 0.56, "mapaDos": 0.4})
-    assert r["dentroDelRango"] == 0.5 and [u["encontrados"]["modelo"] for u in r["ultimas"]] == [10, 0]
+    assert (r["dentroDelRango"], r["conRango"]) == (0.5, 16) and [u["encontrados"]["modelo"] for u in r["ultimas"]] == [10, 0]
 
 
 def test_se_muestran_las_ocho_ultimas_semanas_comprobadas():

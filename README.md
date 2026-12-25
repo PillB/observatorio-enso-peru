@@ -120,6 +120,7 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 - [Tutorial guiado](docs/tutorial-guiado.md): un recorrido interactivo por pestaña, que nunca tapa lo que muestra, y sus pruebas
 - [Máquinas de estado implícitas](docs/maquinas-de-estado.md): cada estado que guarda el sitio (ruta, versiones, tutorial, mapas, consola), sus diagramas, los estados errados que se encontraron y su corrección
 - [Fiabilidad de las escrituras y de la red](docs/fiabilidad-datos.md): qué pasa si una escritura se repite, choca con otra o se corta a la mitad (bloqueo optimista, idempotencia, bandeja de salida, reintentos) y qué patrones no aplican
+- [Tormentas](docs/tormentas.md): la proyección de lluvia fuerte de las próximas 6 horas, cómo se calcula, cuánto acierta, qué se descartó y qué hacer si se detiene
 - [Techo de complejidad ciclomática](docs/complejidad.md): por qué 10, cómo se mide en Python y JavaScript, el trinquete de la lista de excepciones y qué hacer cuando falla
 - [Revisión automática de PR](docs/revision-ia.md): Claude comenta los PR de los colaboradores de una lista; cómo se configura, qué la hace segura y qué se probó
 - [RCA: el sitio sin publicar del 30 de noviembre al 3 de diciembre](docs/rca-build-47033467026.md): letras del sistema distintas entre el PR y la publicación, el arreglo y las guardas

@@ -1,0 +1,196 @@
+// Lo que se lista: agencias cerradas, medidas, fuentes atrasadas y reportes vencidos, con nombres y no con códigos. Sin
+// navegador: node --test python/tests/js/tablero-listas.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
+const CONTRATO = new URL('../../../docs/tablero/contrato/', import.meta.url);
+const { contrastar } = await import(new URL('contraste.js', JS));
+const { faltantes, noAtiende, nombreAmbito, registros, tablaMedidas, tablaPeligros } = await import(new URL('detalle.js', JS));
+const { detalleFuentes, detalleVencidos, estadoFuentes, franja, plazo } = await import(new URL('fuentes.js', JS));
+const { adentro, afuera, fuentesAlDia, vencidos } = await import(new URL('modelo1.js', JS));
+const { diasTabla, lluvia, medidas, porDecidir, proximo, senales, zonas } = await import(new URL('modelo2.js', JS));
+const { agencias, peligros, reapertura } = await import(new URL('modelo3.js', JS));
+const { CABEN, detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
+const { filaMedida, pantalla2 } = await import(new URL('pantalla2.js', JS));
+const { abrirDetalle } = await import(new URL('piezas.js', JS));
+
+const lee = (ruta) => JSON.parse(readFileSync(new URL(ruta, CONTRATO), 'utf8'));
+const DOCS = { externo: lee('ejemplos/externo.json'), interno: lee('ejemplos/interno.json'), prospectiva: lee('ejemplos/prospectiva.json') };
+const AHORA = Date.parse('2027-01-04T12:10:00Z'); // lunes 4, 07:10 en Lima
+const con = (cambia) => { const d = structuredClone(DOCS); cambia(d); return d; };
+const de = (d, id) => d.interno.registros.find((r) => r.id === id);
+const zona = (codigo) => ({ 20: 'Piura', 14: 'Lambayeque' })[codigo] || codigo;
+const texto = (html) => String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+// --- T10: agencias cerradas ----------------------------------------------------------------------------------------
+
+test('una agencia cerrada se dice entera: dónde, cuándo reabre, quién la atiende y sus cajeros', () => {
+  const dice = (cambios) => noAtiende(agencias(con((d) => Object.assign(de(d, 'continuidad:DEMO-02'), cambios)), AHORA)[0]);
+  assert.equal(dice({ causas: [] }), 'Agencia de ejemplo 2 (Piura) · Cerrada · reabre el mié 6 · la atiende Agencia de ejemplo 1 · 2 cajeros caídos');
+  assert.equal(dice({ reaperturaEstimada: null, atiendeEn: null, cajerosSinServicio: null }), 'Agencia de ejemplo 2 (Piura) · Cerrada por agua, riesgo sanitario · sin fecha de reapertura · nadie la reemplaza · cajeros sin dato');
+  assert.match(dice({ estado: 'no_aperturo', cajerosSinServicio: 1 }), /No abrió por .* · 1 cajero caído$/);
+  assert.match(dice({ cajerosSinServicio: 0 }), /Agencia de ejemplo 1$/);
+});
+
+test('una reapertura que ya pasó se reclama; la de hoy dice su hora', () => {
+  assert.deepEqual([reapertura('2027-01-04T12:09:00Z', AHORA), reapertura('2027-01-04T18:00:00Z', AHORA), reapertura('2027-01-05T04:59:00Z', AHORA), reapertura('2027-01-05T13:00:00Z', AHORA)],
+    ['debió reabrir el lun 4', 'reabre hoy a las 13:00', 'reabre hoy a las 23:59', 'reabre el mar 5']);
+});
+
+test('la tabla de agencias separa los cajeros caídos por sede y lista solo las agencias que no atienden', () => {
+  const pinta = (d) => { const t = AHORA; return texto(registros('continuidad', { docs: d, agencias: agencias(d, t), t }, zona)); };
+  const dice = pinta(DOCS);
+  assert.match(dice, /No atienden Agencia de ejemplo 2 \(Piura\)/);
+  assert.match(dice, /Cajeros caídos La atiende/);
+  assert.match(dice, /600 2 Agencia de ejemplo 1 07:00/);
+  assert.doesNotMatch(dice, /DEMO-/);
+  assert.doesNotMatch(pinta(con((d) => { de(d, 'continuidad:DEMO-02').estado = 'restringida'; })), /No atienden|reabre|sin fecha/);
+  assert.doesNotMatch(pinta(con((d) => { de(d, 'sede:DEMO-02').clase = 'almacen'; })), /No atienden/);
+});
+
+test('el respaldo, las sedes de una medida y lo que falta salen con su nombre', () => {
+  const d = con((x) => {
+    Object.assign(de(x, 'continuidad:DEMO-02'), { atiendeEn: 'DEMO-03' });
+    de(x, 'medida:1').sedes = ['DEMO-02', 'NO-ESTA'];
+    x.interno.faltantes.push({ tipo: 'equipo_seguridad', ambito: '14:brigada:noche', ultimoCorte: null, maxHoras: 12 });
+  });
+  const evidencias = contrastar(d, AHORA).lineas.flatMap((l) => l.evidencias.map((e) => e.texto)).join(' | ');
+  assert.match(evidencias, /Respaldo Agencia de ejemplo 3: /);
+  assert.doesNotMatch(evidencias, /DEMO-/);
+  assert.match(texto(tablaMedidas({ docs: d, t: AHORA })), /Agencia de ejemplo 2, NO-ESTA/);
+  assert.match(texto(faltantes('continuidad', { docs: d, t: AHORA }, zona)), /Agencia de ejemplo 3: último hace 34 h; el plazo es de 12 h/);
+  assert.match(texto(faltantes('equipo_seguridad', { docs: d, t: AHORA }, zona)), /Lambayeque, brigada, turno noche: nunca reportó/);
+  assert.equal(nombreAmbito('salud_personal', '20', d.interno, zona), 'Piura');
+});
+
+// --- T10: ningún campo que se pide se queda sin leer ---------------------------------------------------------------
+
+/** Lo que se pide y no se muestra a propósito, con su motivo. Quitar uno de aquí obliga a mostrarlo. */
+const SIN_MOSTRAR = {
+  tipo: 'separa los registros', id: 'lo pone el servidor', rev: 'lo pone el servidor', autor: 'está en el historial de la consola', nota: 'es para quien carga: puede llevar algo que no toca mostrar en una sala',
+  'sede.corte': 'el catálogo no vence', 'medida.corte': 'una medida vence por su fecha, no por su reporte',
+  clientesDia: 'solo desempata el orden', suprimido: 'lo reemplaza suprimidos; vale para registros viejos',
+};
+const OTRO = {
+  corte: () => '2027-01-04T11:00:00Z', ubigeo: () => '240101', lat: (v) => v + 3, lon: (v) => v + 3, sede: () => 'DEMO-03', respaldo: () => 'DEMO-01', atiendeEn: () => 'DEMO-01', sedes: () => ['DEMO-03'],
+  departamento: () => '14', reaperturaEstimada: () => '2027-01-08T13:00:00Z', vigenteHasta: () => '2027-01-04T12:05:00Z', enlace: () => 'https://example.org/otro', ambito: () => ({ nivel: 'departamento', codigo: '24', nombre: 'Tumbes' }),
+  umbralRio: () => ({ estacion: 'EST-DEMO-1', caudalAlerta: 900, caudalDesborde: 1000, unidad: 'm3/s', confirmadoPor: 'demo' }), suprimidos: () => ['internados'],
+};
+const opciones = (p) => p.enum || p.items?.enum || p.anyOf?.find((x) => x.enum)?.enum;
+/** Un valor distinto del que hay, según lo que admite el contrato. */
+function otro(campo, valor, p) {
+  if (OTRO[campo]) return OTRO[campo](valor);
+  const o = opciones(p);
+  if (o) { const x = o.find((y) => y !== valor && !valor?.includes?.(y)); return Array.isArray(valor) ? [x] : x; }
+  if (typeof valor === 'boolean') return !valor;
+  if (typeof valor === 'number' || valor === null) return (valor ?? 0) + 6;
+  return /^\d{4}-/.test(valor) ? '2027-01-08' : 'Otro texto';
+}
+
+/** Todo lo que se puede llegar a leer, en un solo texto. */
+function todo(docs) {
+  const t = AHORA, estaciones = { 'EST-DEMO-1': [-5.19, -80.63] }, contraste = contrastar(docs, t, { estaciones }), tabla = agencias(docs, t, estaciones);
+  const filas = afuera(docs, t), bloques = adentro(docs.interno, t, tabla), v = { t, docs, agencias: tabla, filas, proximo: proximo(docs, t) };
+  for (const x of contraste.lineas) x.zona = x.lugar;
+  return [
+    pantalla1({ ...v, contraste, bloques, demo: {} }, t), ...contraste.lineas.map((l) => JSON.stringify([l.titulo, l.evidencias])),
+    pantalla2({ tabla: lluvia(docs, t), dias: diasTabla(t), zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: [], corrida: null, demo: {}, hayInterno: true }, t),
+    ...['continuidad', 'infraestructura', 'salud_personal', 'equipo_seguridad', 'entorno', 'inspeccion'].map((x) => registros(x, v, zona)), ...filas.map((f) => detalleDimension(f, t)),
+    tablaMedidas(v), tablaPeligros(peligros(v)), detalleVencidos(bloques, t, (tipo, a) => a),
+  ].join('\n');
+}
+
+test('cada campo que el contrato interno pide cambia algo en alguna pantalla, o está dicho por qué no', () => {
+  const base = con((d) => {
+    d.externo.indicadores.find((i) => i.id === 'aviso-lluvia:20').nivel.rango = 1; // si no, el rojo tapa lo del río
+    de(d, 'sede:DEMO-01').umbralRio = null;
+    de(d, 'sede:DEMO-02').respaldo = 'DEMO-03';
+    de(d, 'continuidad:DEMO-02').atiendeEn = null;
+    Object.assign(de(d, 'registro_externo:1'), { valor: 3, unidad: 'sectores' });
+  });
+  const antes = todo(base), tipos = Object.entries(lee('interno.schema.json').$defs).filter(([, x]) => x.properties?.tipo);
+  assert.equal(tipos.length, 9);
+  const mudos = [];
+  for (const [tipo, { properties }] of tipos) {
+    const ids = base.interno.registros.filter((x) => x.tipo === tipo).map((x) => x.id);
+    for (const [campo, p] of Object.entries(properties).filter(([c]) => !SIN_MOSTRAR[c] && !SIN_MOSTRAR[`${tipo}.${c}`])) {
+      const seVe = ids.some((id) => {
+        const d = structuredClone(base), r = de(d, id);
+        r[campo] = otro(campo, r[campo], p.$ref ? {} : p);
+        return todo(d) !== antes;
+      });
+      if (!seVe) mudos.push(`${tipo}.${campo}`);
+    }
+  }
+  assert.deepEqual(mudos, []);
+});
+
+// --- T9: medidas ---------------------------------------------------------------------------------------------------
+
+test('medidas: primero lo que espera decisión, de lo que vence antes a lo que vence después, con su estado', () => {
+  const m = (titulo, estado, vence, plazo = 'corto') => ({ ...de(DOCS, 'medida:1'), titulo, estado, vence, plazo });
+  const l = medidas({ registros: [m('en curso', 'en_curso', '2027-01-05'), m('propuesta sin fecha', 'propuesta', null), m('propuesta lejana', 'propuesta', '2027-02-01'), m('propuesta cercana', 'propuesta', '2027-01-06', 'largo'),
+    m('vencida', 'aprobada', '2027-01-02'), m('hecha', 'terminada', '2027-01-02')] }, AHORA);
+  assert.deepEqual(l.map((x) => x.titulo), ['vencida', 'propuesta cercana', 'propuesta lejana', 'propuesta sin fecha', 'en curso']);
+  assert.equal(porDecidir(l), 3);
+  assert.match(texto(filaMedida(l[1])), /6 ene propuesta cercana Propuesta · largo plazo · Canales/);
+  assert.match(texto(filaMedida(l[0])), /Vencida vencida Aprobada · corto plazo · Canales · 2 ene/);
+  const titulo = (lista) => texto(pantalla2({ tabla: [], dias: [], zonas: [], medidas: lista, senales: [], avances: [], corrida: null, demo: {}, hayInterno: true }, AHORA));
+  assert.match(titulo(l), /Medidas y señales Por decidir: 3 de 5 /);
+  assert.match(titulo(Array(4).fill(l[4])), /Medidas y señales Ver las 4 /);
+  assert.doesNotMatch(titulo(Array(3).fill(l[4])), /Por decidir|Ver las/);
+});
+
+// --- T14: qué está atrasado ----------------------------------------------------------------------------------------
+
+test('fuentes: las atrasadas primero, con su último dato, su plazo y lo que afectan; el total cuadra con la franja', () => {
+  const l = estadoFuentes(DOCS.externo, AHORA), { bien, total } = fuentesAlDia(DOCS.externo, AHORA);
+  assert.deepEqual([l.filter((f) => f.alDia).length, l.length], [bien, total]);
+  assert.deepEqual(l.slice(0, 2).map((f) => [f.id, f.afecta]), [['cdc-dengue', ['Salud']], ['sutran', ['Transporte']]]);
+  const tarde = estadoFuentes(DOCS.externo, AHORA + 2.5 * 3600e3);
+  assert.equal(tarde.find((f) => f.id === 'senamhi-umbrales').alDia, false, 'la edad se mide a la hora de mirar');
+  const d = structuredClone(DOCS.externo);
+  d.fuentes.push({ ...d.fuentes[0], id: 'mano', institucion: 'INDECI', clase: 'manual', estado: 'sin_dato', datosHasta: null });
+  const dice = texto(detalleFuentes(d, AHORA));
+  assert.match(dice, /Atrasada CDC Perú .*: Sala de dengue 12 dic 21 días Salud Sin dato SUTRAN .* — 24 h Transporte Al día SENAMHI/);
+  assert.match(dice, /no cuentan aquí: INDECI\./);
+  assert.deepEqual([plazo(3), plazo(48), plazo(62 * 24)], ['3 h', '48 h', '62 días']);
+});
+
+test('vencidos: un reporte que está vencido y además figura como faltante cuenta una vez, con su nombre', () => {
+  const d = con((x) => {
+    de(x, 'equipo_seguridad:20:brigada:dia').corte = '2027-01-03T12:00:00Z';
+    x.interno.faltantes.push({ tipo: 'equipo_seguridad', ambito: '20:brigada:dia', ultimoCorte: '2027-01-03T12:00:00Z', maxHoras: 12 });
+  });
+  const bloques = adentro(d.interno, AHORA);
+  assert.equal(vencidos(bloques), 2);
+  const dice = texto(detalleVencidos(bloques, AHORA, (tipo, a) => nombreAmbito(tipo, a, d.interno, zona)));
+  assert.match(dice, /Agencias que atienden Agencia de ejemplo 3 2 ene 12 h Equipo de seguridad Piura, brigada, turno día ayer 07:00 12 h/);
+  assert.match(texto(detalleVencidos([{ id: 'entorno', titulo: 'Entorno', quienes: [{ ambito: 'X', ultimo: null, maxHoras: 6 }] }], AHORA, (tipo, a) => a)), /Nunca reportó 6 h/);
+});
+
+test('la franja dice de quién es el corte y solo abre lista donde hay algo que ver', () => {
+  const dice = (docs, bloques) => franja({ docs, bloques, t: AHORA });
+  assert.deepEqual(dice(DOCS, adentro(DOCS.interno, AHORA)).map((x) => [x.que, x.cuanto, x.abre]), [['Corte de afuera', '07:00', ''], ['Fuentes al día', '3 de 5', 'fuentes'], ['Datos internos vencidos', '1', 'vencidos']]);
+  assert.deepEqual(dice({ externo: null }, null).map((x) => [x.cuanto, x.abre]), [['sin dato', ''], ['sin dato', ''], ['sin dato', '']]);
+  assert.equal(dice(DOCS, [{ vencidos: 0 }])[2].abre, '');
+});
+
+// --- T18 -----------------------------------------------------------------------------------------------------------
+
+test('«Ver todo» cuenta todos los casos, no solo los que no cupieron', () => {
+  const linea = (n) => ({ resultado: 'no_cuadra', titulo: 'x', zona: 'y', accion: 'z', evidencias: [], incluye: Array(n).fill(0) });
+  const pie = (...l) => texto(pantalla1({ filas: [], bloques: null, contraste: { lineas: l, cuadran: 1, faltan: 0 }, proximo: null, demo: {} }, AHORA));
+  assert.match(pie(...Array.from({ length: CABEN }, () => linea(1)), linea(3)), new RegExp(`Ver todo \\(${CABEN + 3}\\) `));
+  assert.doesNotMatch(pie(...Array.from({ length: CABEN }, () => linea(1))), /Ver todo/);
+});
+
+test('una ventana con datos inventados lo dice', () => {
+  const d = { open: true, querySelector: () => ({ focus() {} }) };
+  abrirDetalle(d, 'Lluvia', '', true);
+  assert.match(texto(d.innerHTML), /Lluvia Datos de ejemplo Cerrar/);
+  abrirDetalle(d, 'Lluvia', '', false);
+  assert.doesNotMatch(d.innerHTML, /ejemplo/);
+});
