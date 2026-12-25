@@ -98,9 +98,9 @@
    "rojo": {
     "valor": 1798,
     "emisor": "ANA",
-    "citado": "La República",
-    "publicado": "2026-11-27",
-    "fuente": "https://larepublica.pe/sociedad/2026/11/27/rios-chira-y-tumbes-superan-umbrales-rojos-de-caudal-y-alertan-por-posibles-desbordes-1438695",
+    "citado": null,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
     "critico": false,
     "otros": []
    },
@@ -528,10 +528,10 @@
    "enVivo": true,
    "rojo": {
     "valor": 120,
-    "emisor": "SENAMHI",
-    "citado": "América Televisión",
-    "publicado": "2026-01-13",
-    "fuente": "https://www.americatv.com.pe/noticias/actualidad/senamhi-15-regiones-peligro-huaicos-y-activacion-quebradas-n514771",
+    "emisor": "ANA",
+    "citado": null,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
     "critico": false,
     "otros": []
    },
@@ -544,6 +544,7 @@
     "LIMA"
    ],
    "dicho": {
+    "fecha": "2026-02-10",
     "valor": 80,
     "cuando": "2024, antes de que se limpiara el cauce,",
     "quien": "ANA",

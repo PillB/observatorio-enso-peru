@@ -733,16 +733,20 @@
     "quien": "SENAMHI",
     "fuente": "https://www.gob.pe/institucion/senamhi/noticias/1126714-rios-de-la-region-hidrografica-del-titicaca-en-umbral-rojo"
    },
-   "desborde": "sin_dato",
-   "salida": null,
-   "lugar": null,
+   "desborde": "si",
+   "salida": "despues",
+   "lugar": "Provincia de Huancané: 85 viviendas inhabitables y 1.057 hectáreas de cultivos dañadas",
    "km": null,
-   "tramo": null,
-   "alcance": null,
-   "confianza": "alta",
-   "nota": "El 13 de marzo se inundó parte del distrito de Huancané. La fuente no dice qué río se salió; en Balsapata, según el Gobierno Regional de Puno, fue el Ramis.",
+   "tramo": "otro_rio",
+   "alcance": "viviendas",
+   "confianza": "media",
+   "nota": "El desborde vino tras las lluvias del 13 de marzo. Una de las fuentes no nombra el río; la otra, del 18, dice que fue el Ramis.",
    "fuenteValor": "https://www.gob.pe/institucion/senamhi/noticias/1126714-rios-de-la-region-hidrografica-del-titicaca-en-umbral-rojo",
-   "fuenteDesborde": null
+   "fuenteDesborde": "https://www.swissinfo.ch/spa/el-desborde-de-un-r%C3%ADo-deja-cientos-de-damnificados-y-afectados-en-el-sur-de-per%C3%BA/89018520",
+   "otroRio": "Ramis",
+   "otras": [
+    "https://diariocorreo.pe/edicion/puno/puno-desborde-del-ramis-se-convierte-incontrolable-y-aumentan-los-damnificados-noticia/"
+   ]
   },
   {
    "id": "lampa-2022-02",
@@ -874,7 +878,10 @@
    "confianza": "media",
    "nota": "Las defensas del río estaban en obra. Río abajo, el alcalde de Santiago de Cao dijo que los daños de 2026 fueron con apenas 100 m³/s; no dijo el día ni dónde se midió.",
    "fuenteValor": "https://x.com/COENPeru/status/2023796693972496782",
-   "fuenteDesborde": "https://diariocorreo.pe/edicion/la-libertad/la-libertad-rio-chicama-se-desborda-y-deja-sin-luz-a-50-familias-noticia/"
+   "fuenteDesborde": "https://diariocorreo.pe/edicion/la-libertad/la-libertad-rio-chicama-se-desborda-y-deja-sin-luz-a-50-familias-noticia/",
+   "otras": [
+    "https://www.infobae.com/peru/2026/02/23/el-rio-chicama-supera-el-nivel-rojo-por-lluvias-y-pone-en-alerta-a-10-centros-poblados-de-la-libertad/"
+   ]
   },
   {
    "id": "chicama-salinar-2026-02-23",
@@ -1182,9 +1189,12 @@
    "tramo": "mismo",
    "alcance": "cultivos",
    "confianza": "media",
-   "nota": "El boletín de enero de 2024 del SENAMHI da 195,58 como máximo de la estación, sin el día; se toma el 24 porque esa noche fue la crecida. A las 20:00 eran 156,09. En Casa Blanca se desbordó más temprano que en la ciudad de Ica; la fuente no da la hora.",
+   "nota": "El boletín de enero de 2024 del SENAMHI da 195,58 como máximo de la estación, sin el día; se toma el 24 porque esa noche fue la crecida. A las 20:00 eran 156,09. En Casa Blanca se desbordó más temprano que en la ciudad de Ica; la fuente no da la hora. Esa noche el agua también entró a viviendas de Acomayo y Pasaje Valle, en la ciudad.",
    "fuenteValor": "https://www.senamhi.gob.pe/load/file/03901SENA-110.pdf",
-   "fuenteDesborde": "https://elbuho.pe/2024/01/rio-ica-se-desborda-ante-fuerte-caudal-y-vecinos-se-defienden-con-bolsas-de-arena/"
+   "fuenteDesborde": "https://elbuho.pe/2024/01/rio-ica-se-desborda-ante-fuerte-caudal-y-vecinos-se-defienden-con-bolsas-de-arena/",
+   "otras": [
+    "https://gestion.pe/peru/ica-viviendas-inundadas-ante-crecida-del-caudal-del-rio-por-fuertes-lluvias-senamhi-clima-meteorologia-noticia/"
+   ]
   },
   {
    "id": "ica-losmolinos-2026-02-17",
@@ -2401,14 +2411,17 @@
    },
    "desborde": "si",
    "salida": null,
-   "lugar": "Chucaripo, distrito de Samán",
+   "lugar": "Chucaripo (Samán), y Balsapata y Yanaoco (Huancané)",
    "km": 11,
    "tramo": "mismo",
    "alcance": "viviendas",
    "confianza": "media",
-   "nota": "504,18 es el máximo del 12 de marzo, en la estación que el SENAMHI llama Puente Carretera; la nota sobre Chucaripo es del 17 y no da el día del desborde.",
+   "nota": "504,18 es el máximo del 12 de marzo, en la estación que el SENAMHI llama Puente Carretera; las notas sobre los desbordes son del 17 y del 18, y no dan el día.",
    "fuenteValor": "https://www.gob.pe/institucion/senamhi/noticias/1126714-rios-de-la-region-hidrografica-del-titicaca-en-umbral-rojo",
-   "fuenteDesborde": "https://elbuho.pe/2025/03/puno-centro-poblado-de-chucaripo-bajo-el-agua-tras-desborde-del-rio-ramis/"
+   "fuenteDesborde": "https://elbuho.pe/2025/03/puno-centro-poblado-de-chucaripo-bajo-el-agua-tras-desborde-del-rio-ramis/",
+   "otras": [
+    "https://diariocorreo.pe/edicion/puno/puno-desborde-del-ramis-se-convierte-incontrolable-y-aumentan-los-damnificados-noticia/"
+   ]
   },
   {
    "id": "amazonas-enapu-2012-04",
@@ -2619,7 +2632,7 @@
    "tramo": "mismo",
    "alcance": "viviendas",
    "confianza": "media",
-   "nota": "Es el pico del 16, a las 19:00. Una nota de las 11:30 ya cuenta que Carapongo estaba bajo el agua. Según RPP, se inundó el 15, y ese día el río llegó a 140 m³/s; no nombra la estación.",
+   "nota": "Es el pico del 16, a las 19:00. Una nota de las 11:30 ya cuenta que Carapongo estaba bajo el agua.",
    "fuenteValor": "https://www.mindef.gob.pe/informacion/documentos/BOLETINCOEN73.pdf",
    "fuenteDesborde": "https://elpopular.pe/actualidad-y-policiales/2017-03-16-carapongo-esta-bajo-el-agua-por-desborde-del-rio-rimac-video"
   },

@@ -41,7 +41,7 @@ FUENTE_CAUDAL = ("Llauca, H., Montesinos-Caceres, C., Gutierrez-Reynaga, M. y La
                  "contaron las crecidas.")
 VERSION = 1
 DESBORDE = ("si", "sin_dato")
-TRAMO = ("mismo", "arriba", "lejos")
+TRAMO = ("mismo", "arriba", "lejos", "otro_rio")
 ALCANCE = ("cultivos", "viviendas", "ciudad", "vias", "desconocido")
 CONFIANZA = ("alta", "media", "baja")
 #: ¿Cuándo salió el agua, frente a la medida? Antes; antes y con menos agua; o después. `None`: no consta.
@@ -56,6 +56,9 @@ COLORES = ("amarillo", "naranja", "rojo")
 UNIDADES = ("m³/s", "m", "m s.n.m.")
 BAJO, SOBRE, ANTES, DESPUES = "bajo_el_rojo", "desde_el_rojo", "antes_de_la_medida", "despues_de_la_medida"
 SIN_ROJO, SIN_CASO = "sin_rojo_publicado", "sin_desborde_confirmado"
+#: En los desbordes que se nombran aparte también se dice si la medida no es de cuando salió el agua.
+MEDIDOS = {None: "", "antes": ", medidos cuando el agua ya había salido", "despues": ", medidos antes de que saliera el agua",
+           "con_menos": ", medidos cuando el agua ya había salido con menos"}
 OTRO_MOMENTO = {"antes": ANTES, "despues": DESPUES}          # la medida no es de cuando salió el agua
 CUANTO = {"m³/s": "con cuántos m³/s", "m": "con cuántos metros", "m s.n.m.": "a cuántos metros sobre el nivel del mar"}
 #: Un «no» en un texto contradice la primera regla, lo diga quien lo diga: «no se registraron desbordes», «evitaron que el
@@ -91,8 +94,8 @@ def revisa_estacion(e: dict[str, Any]) -> None:
     if e["rojo"] is not None:
         _revisa_rojo(e["rojo"], quien)
     if e.get("dicho"):
-        _exige(e["dicho"]["valor"] > 0 and e["dicho"]["quien"] in EMISOR and _enlace(e["dicho"]["fuente"]), quien,
-               "lo que dijo la autoridad necesita valor, quién y fuente")
+        _exige(date.fromisoformat(e["dicho"]["fecha"]) and e["dicho"]["valor"] > 0 and e["dicho"]["quien"] in EMISOR and _enlace(e["dicho"]["fuente"]), quien,
+               "lo que dijo la autoridad necesita fecha, valor, quién y fuente")
     if e.get("cauce"):
         date.fromisoformat(e["cauce"]["desde"])
         _sin_no(e["cauce"]["nota"], quien)
@@ -122,16 +125,25 @@ def revisa_caso(c: dict[str, Any], estaciones: dict[str, dict[str, Any]]) -> Non
     _exige(c["salida"] in SALIDA, quien, f"salida fuera de lista: {c['salida']!r}")
     for texto in (c["nota"], c["lugar"]):
         _sin_no(texto, quien)
+    _exige(all(map(_enlace, c.get("otras", []))), quien, "una de las otras fuentes no es un enlace")
     _revisa_color(c.get("declarado"), quien)
     _revisa_rojo_entonces(c.get("rojoEntonces"), quien)
     if c["desborde"] == "si":
         _exige(bool(c["lugar"]) and c["tramo"] in TRAMO and c["alcance"] in ALCANCE, quien, "falta lugar, tramo o alcance")
-        _exige(isinstance(c["km"], int) and c["km"] >= 0, quien, f"falta la distancia: {c['km']!r}")
-        _exige(c["tramo"] != "mismo" or c["km"] <= MISMO_TRAMO_KM, quien, f"a {c['km']} km no es el mismo tramo")
+        _revisa_donde(c, quien)
         _exige(_enlace(c["fuenteDesborde"]), quien, "falta la fuente del desborde")
     else:
         _exige(all(c[x] is None for x in ("fuenteDesborde", "salida", "lugar", "km", "tramo", "alcance")), quien,
                "lo que no se sabe no lleva fuente, momento, lugar ni tramo")
+
+
+def _revisa_donde(c: dict[str, Any], quien: str) -> None:
+    """Si el agua era de otro río se dice cuál, y la distancia a esta estación no viene al caso."""
+    if c["tramo"] == "otro_rio":
+        _exige(bool(c.get("otroRio")) and c["km"] is None, quien, "si fue otro río, se dice cuál y no se da distancia")
+        return
+    _exige(isinstance(c["km"], int) and c["km"] >= 0, quien, f"falta la distancia: {c['km']!r}")
+    _exige(c["tramo"] != "mismo" or c["km"] <= MISMO_TRAMO_KM, quien, f"a {c['km']} km no es el mismo tramo")
 
 
 def _revisa_color(d: dict[str, Any] | None, quien: str) -> None:
@@ -280,7 +292,7 @@ def _frase_dicho(e: dict[str, Any]) -> str:
     d = e.get("dicho")
     if not d:
         return ""
-    return (f"Según {EMISOR[d['quien']]}, en {d['cuando']} se desbordó cuando llegó a {_medida(d['valor'], e['unidad'])}; no dijo "
+    return (f"Según dijo {EMISOR[d['quien']]} el {_fecha(d['fecha'])}, en {d['cuando']} se desbordó cuando llegó a {_medida(d['valor'], e['unidad'])}; no dijo "
             f"qué día ni dónde. ")
 
 
@@ -374,9 +386,15 @@ def _otras(n: int) -> str:
     return "la otra" if n == 1 else f"las otras {n}"
 
 
+def _motivos(c: dict[str, Any]) -> list[str]:
+    """Por qué un desborde no se cuenta para esta estación."""
+    donde = {"mismo": [], "otro_rio": [f"se atribuye al río {c.get('otroRio')}"]}.get(c["tramo"], [f"queda a {c['km']} km"])
+    return donde + ["dato dudoso"] * (c["confianza"] == "baja")
+
+
 def _uno_aparte(c: dict[str, Any]) -> str:
-    motivos = [f"queda a {c['km']} km"] * (c["tramo"] != "mismo") + ["dato dudoso"] * (c["confianza"] == "baja")
-    return f"{c['lugar']} ({', '.join(motivos)}), en la crecida del {_fecha(c['fecha'])}, con {_medida(c['valor'], c['unidad'])}"
+    return (f"{c['lugar']} ({', '.join(_motivos(c))}), en la crecida del {_fecha(c['fecha'])}, con {_medida(c['valor'], c['unidad'])}"
+            f"{MEDIDOS[c['salida']]}")
 
 
 def _frase_aparte(casos: list[dict[str, Any]]) -> str:

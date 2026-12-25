@@ -27,7 +27,7 @@ ESQUEMA = Path(__file__).resolve().parents[2] / "docs/estaciones/desbordes.schem
 
 
 ROJO = {"valor": 100, "publicado": "2026-01", "fuente": "https://a.gob.pe/x", "emisor": "SENAMHI", "citado": None, "critico": False}
-DICHO = {"valor": 80, "cuando": "2024", "quien": "ANA", "fuente": "https://a.pe/n"}
+DICHO = {"fecha": "2026-02-10", "valor": 80, "cuando": "2024", "quien": "ANA", "fuente": "https://a.pe/n"}
 
 
 NADA = {"fuenteDesborde": None, "salida": None, "lugar": None, "km": None, "tramo": None, "alcance": None}
@@ -313,10 +313,15 @@ def test_un_caudal_a_menos_de_diez_por_ciento_del_rojo_se_dice_que_puede_ser_err
     assert ("La diferencia" in texto) == avisa
 
 
+def test_lo_que_dijo_la_autoridad_lleva_el_dia_en_que_lo_dijo():
+    with pytest.raises(ValueError, match="isoformat"):
+        rios.revisa_estacion(_estacion(dicho={**DICHO, "fecha": "2026-02"}))
+
+
 def test_lo_que_dijo_la_autoridad_va_primero_aunque_no_tenga_dia():
     f = rios.ficha(_estacion(dicho=DICHO), [_caso(120)], None)
     assert f["lectura"] == "bajo_el_rojo"
-    assert f["texto"].startswith("Según la ANA, en 2024 se desbordó cuando llegó a 80 m³/s; no dijo qué día ni dónde. Se desbordó en la crecida del 1 mar 2025, en la que se midieron 120 m³/s.")
+    assert f["texto"].startswith("Según dijo la ANA el 10 feb 2026, en 2024 se desbordó cuando llegó a 80 m³/s; no dijo qué día ni dónde. Se desbordó en la crecida del 1 mar 2025, en la que se midieron 120 m³/s.")
     assert rios.ficha(_estacion(dicho={**DICHO, "valor": 130}), [_caso(120)], None)["lectura"] == "desde_el_rojo"
 
 
@@ -370,6 +375,33 @@ def test_una_medida_de_otro_momento_no_dice_con_cuanta_agua_se_desbordo(valor, s
     puente Simón Rodríguez en 2023: se midió subiendo, la noche anterior."""
     f = rios.ficha(_estacion(), [_caso(valor, salida=salida)], None)
     assert f["lectura"] == lectura and f["texto"].split(" Lugar: ")[0] == cabeza
+
+
+@pytest.mark.parametrize("cambio, dice", [
+    ({"tramo": "otro_rio", "otroRio": "Ramis", "km": None}, "Allí (se atribuye al río Ramis), en la crecida del 1 mar 2025, con 120 m³/s"),
+    ({"tramo": "lejos", "km": 84, "salida": "antes"}, "Allí (queda a 84 km), en la crecida del 1 mar 2025, con 120 m³/s, medidos cuando el agua ya había salido"),
+    ({"confianza": "baja", "salida": "con_menos"}, "Allí (dato dudoso), en la crecida del 1 mar 2025, con 120 m³/s, medidos cuando el agua ya había salido con menos"),
+    ({"tramo": "otro_rio", "otroRio": "Ramis", "km": None, "salida": "despues"},
+     "Allí (se atribuye al río Ramis), en la crecida del 1 mar 2025, con 120 m³/s, medidos antes de que saliera el agua")])
+def test_el_desborde_que_no_cuenta_dice_de_que_rio_es_y_cuando_se_midio(cambio, dice):
+    """«Con 86 m³/s» a secas hacía creer que el agua salió con esa medida, tomada la noche anterior."""
+    caso = _caso(120, **cambio)
+    rios.revisa_caso(caso, {"x": _estacion()})
+    f = rios.ficha(_estacion(), [caso], None)
+    assert f["lectura"] == "sin_desborde_confirmado"
+    assert f["texto"].endswith(f" Otro desborde, que aquí no se cuenta: {dice}.")
+
+
+@pytest.mark.parametrize("cambio", [{"tramo": "otro_rio", "km": None}, {"tramo": "otro_rio", "otroRio": "Ramis"}, {"otras": ["http://a.pe"]}])
+def test_el_otro_rio_y_las_otras_fuentes_se_revisan(cambio):
+    with pytest.raises(rios.DatoMalo, match="otro río|otras fuentes"):
+        rios.revisa_caso(_caso(120, **cambio), {"x": _estacion()})
+
+
+def test_huancane_nombra_la_inundacion_de_2025():
+    """Decía «no se sabe» a secas, con 85 viviendas inhabitables en la provincia."""
+    e = next(e for e in rios.documento()["estaciones"] if e["codigo"] == "210201")
+    assert "Provincia de Huancané: 85 viviendas inhabitables y 1.057 hectáreas de cultivos dañadas (se atribuye al río Ramis)" in e["texto"]
 
 
 def test_un_desborde_que_no_cuenta_para_la_estacion_se_dice_con_su_motivo():

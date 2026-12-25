@@ -291,13 +291,14 @@ Reglas:
 - **Dos respuestas: sí, y no se sabe.** De las 173 crecidas que la primera lectura dejó sin desborde confirmado, 19 sí lo
   tuvieron. Quedaban tres «no se desbordó», y ninguno se sostuvo al leerlos otra vez. Hay dos declaraciones publicadas, y
   tampoco sirven como «no». La [ANA](https://andina.pe/agencia/noticia-desbordes-el-rio-rimac-ana-asegura-riesgo-disminuyo-tras-trabajos-preventivos-1062547.aspx)
-  dijo en 2025 que el Rímac soportó más de 128 m³/s sin que pasara nada: es una frase sobre todo el río, después de limpiarlo.
+  dijo en febrero de 2026 que en 2025 el Rímac soportó más de 128 m³/s sin que pasara nada: es una frase sobre todo el río,
+  después de limpiarlo.
   El [INDECI](https://andina.pe/agencia/noticia-alerta-ica-varias-viviendas-inundadas-deja-incremento-caudal-del-rio-ica-video-971794.aspx)
   dijo que el Ica «todavía» no se había desbordado, con la crecida en curso. Por eso `rios.py` rechaza las formas usuales de
   escribir «no se desbordó» en una nota. Otra forma de decirlo la tiene que ver una persona (T101).
 - **Solo el mismo tramo pone el número:** hasta 50 km en línea recta de la estación, río arriba o río abajo, sin que entre
-  otro río ni salga un canal grande. Lo demás no cuenta, y el texto lo nombra con su motivo: a cuántos kilómetros queda, o que
-  el dato es dudoso. Sin eso, «no se sabe» se leía como «no consta ninguno».
+  otro río ni salga un canal grande. Lo demás no cuenta, y el texto lo nombra con su motivo: a cuántos kilómetros queda,
+  que se atribuye a otro río, o que el dato es dudoso. También dice si se midió antes o después de que saliera el agua. Sin eso, «no se sabe» se leía como «no consta ninguno».
 - **Solo una medida de la estación.** Si la fuente da el caudal del río sin nombrarla, la confianza baja y se dice. Un número
   redondo que da un alcalde no entra.
 - **Una crecida se cuenta una vez.** Los casos con una semana o menos entre ellos son la misma. El número lo pone el desborde
@@ -316,7 +317,7 @@ Reglas:
 
 | Estación | Se desbordó con | Rojo de hoy | Color que tenía ese día |
 |---|---|---|---|
-| Chosica (Rímac) | 80 m³/s, en 2024, según la ANA | 120 m³/s, según el SENAMHI, citado por América Televisión (13 ene 2026) | No consta |
+| Chosica (Rímac) | 80 m³/s, en 2024, según la ANA | 120 m³/s, según la ANA (leído el 24 dic 2026) | No consta |
 | El Tigre (Tumbes) | 953,99 m³/s, 9 mar 2023: Tumbes (Bellavista, unas 600 viviendas) y cultivos | 1.000 m³/s, según el SENAMHI, citado por Correo (4 dic 2026) | Naranja, según el SENAMHI |
 | La Capilla (Mala) | 95 m³/s, 17 mar 2017: Ciudad de Mala: terminal de buses | 110 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022) | Rojo, según el COEN |
 | Los Molinos (Ica) | 195,58 m³/s, 24 ene 2024: Casa Blanca (San José de Los Molinos): campos de cultivo | 250 m³/s, según la ANA (leído el 24 dic 2026) | Naranja, según el SENAMHI |

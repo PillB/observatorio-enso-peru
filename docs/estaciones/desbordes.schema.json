@@ -68,8 +68,8 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": ["valor", "cuando", "quien", "fuente"],
-              "properties": { "valor": { "type": "number", "exclusiveMinimum": 0 }, "cuando": { "type": "string" }, "quien": { "$ref": "#/$defs/emisor" }, "fuente": { "$ref": "#/$defs/enlace" } }
+              "required": ["fecha", "valor", "cuando", "quien", "fuente"],
+              "properties": { "fecha": { "$ref": "#/$defs/dia", "description": "Cuándo lo dijo." }, "valor": { "type": "number", "exclusiveMinimum": 0 }, "cuando": { "type": "string" }, "quien": { "$ref": "#/$defs/emisor" }, "fuente": { "$ref": "#/$defs/enlace" } }
             }
           ]
         },
@@ -131,7 +131,9 @@
         "salida": { "enum": ["antes", "con_menos", "despues", null], "description": "¿Cuándo salió el agua, frente a esta medida? con_menos: antes, y con menos agua. antes: antes, y no se sabe con cuánta. despues: después. null: no consta." },
         "lugar": { "type": ["string", "null"] },
         "km": { "type": ["integer", "null"], "minimum": 0, "description": "De la estación al lugar más cercano que se inundó, en línea recta y aproximado (lugares: OpenStreetMap)." },
-        "tramo": { "enum": ["mismo", "arriba", "lejos", null], "description": "mismo: hasta 50 km, sin que entre otro río ni salga un canal grande entre la estación y el lugar." },
+        "tramo": { "enum": ["mismo", "arriba", "lejos", "otro_rio", null], "description": "mismo: hasta 50 km, sin que entre otro río ni salga un canal grande entre la estación y el lugar. otro_rio: el agua se atribuye a otro río, el de otroRio, y no se da distancia." },
+        "otroRio": { "type": "string", "minLength": 3 },
+        "otras": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/enlace" }, "description": "Más enlaces en que se apoyan el lugar o la nota." },
         "alcance": { "enum": ["cultivos", "viviendas", "ciudad", "vias", "desconocido", null] },
         "confianza": { "enum": ["alta", "media", "baja"] },
         "nota": { "type": ["string", "null"] },
