@@ -597,10 +597,11 @@ def test_one_feed_cannot_count_as_two_channels():
 
 @pytest.mark.parametrize("row", [
     _row("Lluvias extremas en Tumbes"),                                       # otro lugar
-    _row("Incremento de viento en Lima y Callao"),                            # otro peligro
+    _row("Incremento de viento en Lima y Callao"),                            # otro peligro, que el boletín no sigue
+    _row("Oleaje anómalo en Lima y Callao"),                                  # otro peligro de El Niño
     _row(start="2026-11-20", end="2026-11-24"),                               # otras fechas, ya terminado
     _row(end="2026-12-24", start="2026-12-23"),                               # termina antes que lo que dice el mensaje
-], ids=["lugar", "peligro", "terminado", "termina-antes"])
+], ids=["lugar", "viento", "oleaje", "terminado", "termina-antes"])
 def test_linking_a_real_red_warning_does_not_make_a_message_true(row):
     """Quien tome el canal puede enlazar un aviso rojo de verdad. El nivel del mensaje sale entonces de la tabla, pero la
     tabla no dice eso de Lima en esas fechas: el aviso sigue leído solo en Telegram."""
@@ -676,7 +677,17 @@ def test_a_bulletin_without_a_level_does_not_back_the_red_of_a_message(dec_items
     """El COEN avisa de lluvias en Lima sin un nivel único casi todos los días: eso no respalda un rojo de Telegram."""
     coen = _titled(dec_items, "(boletín N° 357 del COEN)")
     assert "15" in {p["code"][:2] for p in coen["geo"]["places"]}
-    assert _event(_news([coen, _fake_telegram()]), "alert-falso")["alone"] == {"15": IN_TELEGRAM}
+    fake = _fake_telegram(valid=coen["valid"])  # las mismas fechas: solo falta el nivel
+    assert _event(_news([coen, fake]), "alert-falso")["alone"] == {"15": IN_TELEGRAM}
+
+
+def test_a_level_borrowed_from_the_table_is_not_a_second_reading():
+    """El portal dice rojo en su texto, y un mensaje de Telegram toma el rojo de una fila que habla de Tumbes: de Lima, el
+    rojo lo dice solo el portal."""
+    portal = _fake_telegram(id="alert-portal", source="news-indeci-avisos", institution="INDECI")
+    borrowed = _fake_telegram(_row("Lluvias extremas en Tumbes"))
+    assert borrowed["severity"]["basisUrl"] == borrowed["aviso"]["url"]
+    assert _event(_news([portal, borrowed]), "alert-portal")["alone"] == {"15": "el portal del INDECI"}
 
 
 def test_a_coen_bulletin_counts_as_its_own_channel_but_not_its_borrowed_zones():

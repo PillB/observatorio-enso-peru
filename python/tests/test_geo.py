@@ -329,5 +329,5 @@ def test_a_flood_of_news_does_not_take_a_warning_off_the_official_list(monkeypat
     news = [{"id": f"{i:016x}", "title": "Noticia", "feed": "andina", "published": NOW.isoformat()} for i in range(5)]
     monkeypatch.setattr(GO, "CONSOLE_MAX", 5)
     assert not [i for i in GO.console_items(items + news, NOW, N.FEED_BY_ID) if i.get("official")]
-    assert set(GO.official_ids(items + news, NOW, N.FEED_BY_ID)["ids"]) == set(WARNINGS)
+    assert set(GO.official_ids(news + items, NOW, N.FEED_BY_ID)["ids"]) == set(WARNINGS)
     assert GO.official_ids(items, NOW + timedelta(days=GO.CONSOLE_DAYS + 30), N.FEED_BY_ID)["ids"] == [], "lo viejo no se acumula"
