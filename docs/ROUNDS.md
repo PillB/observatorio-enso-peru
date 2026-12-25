@@ -3,6 +3,39 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Consolas: «Salir» que no salió, y «menos de 5» que no era
+
+Hallazgos C1, C2 y el de «Salir» de la primera vuelta de personas simuladas, en el PR 273.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Una acción que no pasó no puede decir que pasó (`AGENT.md`, sección 6): «Salió» se decía aunque el pedido fallara, y un total desconocido se guardaba como «menos de 5» | Las de abajo fallan con el código anterior |
+| R1 | Meta: «Sesión cerrada» solo si el servidor lo confirma, y cada total de salud dice si es pequeño o si no se sabe. Puertas: G1, G2, G3a, G3b, G4 y G6 | Las mismas |
+| R3 | Dos decisiones, abajo | Abajo |
+| R4 | Las objeciones, abajo | Abajo |
+| R5 | `public/admin/salida.js` para las cuatro consolas; `suprimidos` en el contrato interno y `conSuprimidos` al leer lo viejo | `test_tablero_carga.py`, `tablero_documento.test.mjs`, `salida-consolas.test.mjs` |
+| R7, revisión | Cinco revisores en sesiones aparte. Quien entraba en `/tablero/` después de una salida fallida perdía su sesión al abrir la consola; el aviso no se anunciaba en un lector de pantalla; la respuesta tardía movía el foco mientras alguien escribía su contraseña; y Documentos decía que nada quedaba en el equipo, aunque deja bajar un PDF. Corregido. «Salir» de las pantallas todavía calla un fallo: está en `claude/tablero-vuelta-2` | `salida-consolas.test.mjs`, `test_entrar_en_las_pantallas_tambien_reemplaza_la_salida_pendiente` |
+
+### Decision red team
+
+**Una marca de salida pendiente en el navegador.** Alternativas: esperar al servidor antes de tapar los datos (quedan a la vista
+si no contesta) o taparlos y decir «Salió» sin mirar la respuesta (lo que había).
+
+1. La marca cierra la sesión de otra persona. Fixed: entrar la quita, en la consola y en las pantallas, y el pedido lleva la cuenta que salía.
+2. La marca dice quién usó el equipo. Does not apply: no lleva cuenta ni datos.
+3. El navegador no deja guardar. Fixed: la salida funciona igual, sin el recuerdo al recargar.
+4. El servidor no contesta nunca. Fixed: a los 8 segundos se da por fallida y se dice.
+5. Nadie recarga la página. Trade-off T97.
+
+**`suprimidos`, la lista de los totales de 1 a 4.** Alternativas: un número centinela como -1 (un lector que no lo conozca lo
+suma) o un campo por total (cinco campos más en cada registro).
+
+1. Un registro viejo no la trae. Trade-off T96.
+2. Un lector viejo del documento falla. Does not apply: el único lector es el tablero, que se publica con el mismo cambio.
+3. La lista revela un total. Does not apply: dice «de 1 a 4», lo mismo que ya decía la pantalla.
+4. La lista y los vacíos se contradicen. Fixed: el servidor la arma, no la toma de quien carga; el contrato la comprueba.
+5. Un documento guardado antes ya no pasa el contrato. Trade-off T96: se dice en `docs/tablero/interno.md`.
+
 ## 2026-12-25 · Tablero: un dato que deja de llegar no puede parecer una mejora
 
 Hallazgos T3, T4, T5 y C3 de la primera vuelta de personas simuladas.

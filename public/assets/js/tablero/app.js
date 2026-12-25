@@ -247,6 +247,12 @@ async function entra(cuenta) {
   await c.consulta();
 }
 
+/** Quien entra aquí reemplaza la salida que la consola de carga dejó sin confirmar (public/admin/salida.js). Con esa marca
+ * puesta, abrir la consola cerraría esta sesión nueva. */
+function olvidaSalida() {
+  try { localStorage.removeItem('salida-pendiente-tablero'); } catch { /* almacenamiento bloqueado: no hay marca que quitar */ }
+}
+
 async function ingresar(ev) {
   ev.preventDefault();
   const error = $('#ingreso-error');
@@ -255,6 +261,7 @@ async function ingresar(ev) {
     const r = await pideJson('login', { username: $('#usuario').value.trim(), password: $('#clave').value });
     const cuerpo = await r.json().catch(() => ({}));
     if (!r.ok) { error.textContent = cuerpo.error || `No se pudo ingresar (${r.status}).`; return; }
+    olvidaSalida();
     $('#clave').value = '';
     await entra(cuerpo);
   } catch {
