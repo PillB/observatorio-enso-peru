@@ -38,7 +38,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `cdc-diarreas`, `cdc-respiratorias` | reporte | 21 días | Boletines semanales en PDF que enlaza la página de vigilancia del CDC |
 | `cdc-leptospirosis` | reporte | 21 días | El mismo tipo de boletín, que baja `tablero-lento.yml` una vez al día |
 | `cdc-dengue` | reporte | 13 días | Sala situacional del CDC |
-| `defunciones` | reporte | 3 días | `sinadef.appsbi.net`, un sitio independiente que cuenta los datos abiertos del SINADEF. No es una cifra del Minsa |
+| `defunciones` | reporte | 3 días | Archivo abierto del SINADEF (Minsa). El recolector del Perú lo cuenta cada noche y deja los totales en la rama `data-peru` |
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
@@ -69,9 +69,9 @@ Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repet
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
 | Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con el nombre propio del robot. No se rodea | No |
 | Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 | No |
-| Muertes por toda causa | El archivo diario del Minsa, en `files.minsa.gob.pe` | 403 a un pedido con el nombre propio del robot, desde fuera del Perú. Falta medirlo desde el equipo del Perú y pedirle acceso al Minsa | No |
-| Muertes por toda causa | Copia archivada en Zenodo | 1,1 millones de registros, pero acaba en mayo de 2024 | Solo para comparar |
-| Muertes por toda causa | `sinadef.appsbi.net` | 45 kB entre tres respuestas, la mayor en 2 s, con datos hasta la víspera; los departamentos suman el total en los 36 meses | **Sí, si el propietario acepta leer la cuenta de un tercero**: ver «Muertes por toda causa» |
+| Muertes por toda causa | El archivo diario del Minsa, en `files.minsa.gob.pe` | 403 desde fuera del Perú. Desde el equipo del Perú, con el nombre propio del robot, el 24 de diciembre a las 23:43 de Lima: 200 y el ZIP | **Sí**, una vez por noche y desde el Perú |
+| Muertes por toda causa | Copia archivada en Zenodo | 1,1 millones de registros, pero acaba en mayo de 2024 | No |
+| Muertes por toda causa | `sinadef.appsbi.net`, un sitio independiente que cuenta el mismo archivo | 45 kB, con datos hasta la víspera. No dice quién lo opera, y baja el archivo presentándose como un navegador | No: el oficial responde desde el Perú |
 | Conflictos | Reporte de la Defensoría | HTML de 3 MB en 1,5 s | **Sí**, una vez por mes |
 
 El mapa de la portada del reporte de la Defensoría no se actualiza: el de setiembre y el de octubre dicen lo mismo. Se lee la
@@ -94,40 +94,29 @@ Los datos son de EMMSA; el boletín, del MIDAGRI.
 
 Son los certificados de defunción de cualquier causa. **No son muertes por lluvias**: de enero a mayo de 2017 solo 44
 certificados nombran una causa de ese tipo, y el INDECI contó 162. Por eso cada cambio dice «causa del cambio no establecida»
-(la de cada muerte sí está en su certificado), no hay nivel ni color, y no se mezclan con «Impacto humano» ni con las muertes por dengue, que siguen saliendo del CDC y ya están
-dentro de este total.
+(la de cada muerte sí está en su certificado), no hay nivel ni color, y no se mezclan con «Impacto humano» ni con las muertes
+por dengue, que siguen saliendo del CDC y ya están dentro de este total.
 
-**Quién cuenta.** El Minsa publica el archivo, pero sus servidores no le responden a este robot. El sitio que se lee dice que
-su fuente son esos datos abiertos; no dice quién lo opera ni en qué condiciones se puede usar, y no tiene `robots.txt`. En la
-pantalla la fuente es el sitio, no el Minsa, y la frase principal dice «cuenta no oficial». Tres cosas que hay que saber de él:
+**De dónde salen.** El Minsa publica el archivo del SINADEF en datos abiertos, y sus servidores solo le responden a un equipo en
+el Perú. Cada noche a las 21:00 el [recolector del Perú](../servidor-peru.md) lo baja, cuenta sus líneas por mes y departamento
+(`enso/sinadef.py`) y sube los totales a la rama pública `data-peru`. **El archivo trae una línea por persona fallecida**, con su
+edad, su distrito y sus causas: se lee en memoria, no se guarda en ese equipo y nada de él sale de ahí, salvo los totales.
 
-- **Cómo consigue el archivo.** [Su código](https://sinadef.appsbi.net/analisis/metodologia/) lo baja de `files.minsa.gob.pe`
-  presentándose como un navegador, porque ese servidor «responde 403 sin un User-Agent de navegador». Este robot no hace eso.
-- **Qué dijo el portal.** Según [la ficha de Zenodo](https://zenodo.org/records/20735474), el 24 de mayo de 2026 el portal anunció
-  «el cierre del SINADEF» y dejó las defunciones generales «temporalmente deshabilitada hasta nuevo aviso». El sitio dice haber
-  recibido 63 publicaciones desde el 8 de agosto.
-- **Qué más publica.** Su análisis de setiembre de 2026 lista 19 muertes una por una, dos de ellas de menores de edad. De aquí
-  solo se leen totales por mes y departamento, pero la fuente enlaza a su portada.
+A las 07:00 el tablero tiene la cuenta de la noche anterior, que llega hasta la víspera de esa noche: es un dato de hace dos
+días. Si el equipo no trabaja una noche, sigue la lectura anterior con su fecha, y a los tres días queda «atrasada».
 
-El departamento es donde ocurrió la muerte, «no dónde vivía la persona», según el sitio; la copia de Zenodo cuenta por domicilio.
-Lo que se comparó, sin nada que cubra 2024 a 2026, que es lo que se ve en pantalla:
+El departamento es donde ocurrió la muerte, no donde vivía la persona. El último día es el último con al menos la décima parte
+de las muertes de un día promedio: una fecha mal escrita, del año que viene, no lo mueve y no se cuenta.
 
-| Contra qué | Sitio | Otra fuente | Diferencia |
-|---|---|---|---|
-| Defunciones registradas en 2023, [Indicadores básicos 2024 del Minsa](https://www.dge.gob.pe/Asis/indbas/2024/04%20indicadores%20basicos%202024%20-%20nivel%20nacional.pdf) | 128 066 | 126 339 | +1,4 % |
-| 2017, [copia de Zenodo](https://zenodo.org/records/20735474) | 99 923 | 98 945 | +1,0 % |
-| 2019, la misma copia | 129 951 | 114 869 | +13,1 % |
-| 2021, la misma copia | 260 692 | 248 313 | +5,0 % |
-| 2023, la misma copia | 128 066 | 110 664 | +15,7 % |
+**Qué falta comprobar.** Las cifras de esta sección salieron de la cuenta que publica un sitio independiente sobre el mismo
+archivo, y con ella se armaron las respuestas de prueba. Falta repetirlas con el archivo oficial, comparar 2023 con las 126 339
+defunciones que [publicó el Minsa](https://www.dge.gob.pe/Asis/indbas/2024/04%20indicadores%20basicos%202024%20-%20nivel%20nacional.pdf)
+y saber si el archivo incluye muertes fetales. Además, según [la ficha de su copia en Zenodo](https://zenodo.org/records/20735474), consultada el 24 de diciembre, el 24
+de mayo de 2026 el portal anunció «el cierre del SINADEF» y dejó las defunciones «temporalmente deshabilitada hasta nuevo
+aviso»: el archivo volvió, y puede volver a faltar.
 
-Los totales de Zenodo contienen información del SINADEF (Minsa), disponible con la licencia
-[Open Data Commons Attribution, ODC-BY 1.0](https://opendatacommons.org/licenses/by/1-0/).
-
-La edición 2025 de esos indicadores repite 126 339 y le pone el año 2024: es la cifra de 2023. Las diferencias con Zenodo no
-están explicadas: esa copia es más vieja, y 24 004 de sus líneas están cortadas por la mitad.
-
-**Qué se compara.** El último mes cerrado contra el mismo mes del año anterior. Un mes se da por cerrado cuando el sitio ya
-cargó siete días del siguiente, porque los certificados se registran tarde; ese margen es una suposición y falta medirla.
+**Qué se compara.** El último mes cerrado contra el mismo mes del año anterior. Un mes se da por cerrado cuando el archivo ya
+trae siete días del siguiente, porque los certificados se registran tarde; ese margen es una suposición y falta medirla.
 
 No se compara con el promedio de varios años, porque la forma de registrar cambió dos veces. El 14 de octubre de 2022 el Reniec
 [retiró el acceso de los médicos](https://andina.pe/agencia/noticia-reniec-conoce-las-nuevas-disposiciones-para-emitir-certificado-y-acta-defuncion-914463.aspx)
@@ -144,19 +133,21 @@ meses anteriores a mayo de 2024. Son pocos meses y no son independientes: un alz
 
 **Cuándo no se publica.** Queda sin dato, dice por qué y no sigue la lectura anterior si:
 
-- los departamentos no suman el total, aparece uno desconocido o el mes del país sale de lo creíble (8000 a 60 000 muertes);
+- aparece un departamento desconocido, falta un mes que se compara o el mes del país sale de lo creíble (8000 a 60 000 muertes);
 - el archivo tiene menos de 1,6 millones de registros, más de 10 millones o 1 % menos que en la última lectura buena;
-- algún mes de algún departamento o del país trae menos muertes que en la última lectura buena (más de 10 y más del 1 %), o un
-  mes ya cerrado crece demasiado (más de 10 muertes sobre un 10 % en el país o un 25 % en un departamento).
+- algún mes de algún departamento o del país trae menos muertes que en la última lectura buena (más de 10 y más del 1 %);
+- un mes que ya había terminado crece demasiado (más de 10 muertes sobre un 10 % en el país o un 25 % en un departamento), o el
+  mes en curso suma más de 2000 muertes por día en el país;
+- no hay una lectura buena con que comparar y el país cambia más de 20 % de un mes al siguiente. Si no pasa eso, se publica con el
+  evento `tablero-primera-lectura`.
 
-La última lectura buena se recuerda aunque haya fallas de por medio, y el mismo archivo malo se rechaza cada vez que llega. Lo
-que esto no atrapa: un archivo incompleto en la primera lectura, cuando no hay con qué comparar, y una cifra falsa puesta a
-propósito. Si el registro corrige de verdad un mes hacia abajo, la fuente queda sin dato hasta que alguien suba `VERSION` en
-`ext_defunciones.py`: es a propósito, para que lo mire una persona.
+La última lectura buena se recuerda aunque haya fallas de por medio, y el mismo archivo malo se rechaza cada vez que llega. De
+dónde sale cada límite y qué no atrapa está en [T53](../TRADEOFFS.md). Si el registro corrige de verdad un mes, hacia abajo o muy
+hacia arriba, la fuente queda sin dato hasta que alguien suba `VERSION` en `ext_defunciones.py`: es a propósito, para que lo
+mire una persona.
 
-Si el sitio no responde, sigue la lectura anterior con su fecha y a los tres días queda «atrasada». Con menos de 50 muertes en
-uno de los dos meses no hay porcentaje. Se le pregunta cada seis horas, y las series se piden solo si algo cambió. No se compara
-con ayer: los últimos días siempre están incompletos.
+Con menos de 50 muertes en uno de los dos meses no hay porcentaje. El índice del recolector se mira cada seis horas y los totales
+se piden solo si son otros. No se compara con ayer: los últimos días siempre están incompletos.
 
 ## Titulares
 
@@ -208,6 +199,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
 | `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
+| `tablero-primera-lectura` | Las muertes se publicaron sin una lectura anterior con que compararlas: es la primera, se perdió la memoria o subió `VERSION` | Mirar que los dos meses que se comparan sean creíbles. Si se repite, la memoria no se está guardando |
 | `tablero-recortado` | El documento pasaba de 900 kB y se quitaron los distritos | Nada, si fue un día con avisos en todo el país |
 
 ## Cambios de formato

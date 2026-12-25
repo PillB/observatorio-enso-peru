@@ -34,11 +34,12 @@ TOPE_NUMERO = 1e15
 class FuenteCaida(RuntimeError):
     """La fuente no respondió, respondió otra cosa o cambió de formato. El texto es el motivo que ve la persona;
     ``tecnico``, lo que solo le sirve a quien mantiene el robot. Lo que mandó la fuente va en ``tecnico``: escrito en el motivo,
-    cualquiera que controle la fuente escribiría en la pantalla."""
+    cualquiera que controle la fuente escribiría en la pantalla. Un carácter suelto que UTF-8 no puede escribir (``\\ud800`` es un
+    texto JSON válido) detendría la corrida al guardar la memoria de todas las fuentes: queda como su código."""
 
     def __init__(self, motivo: str, tecnico: str = ""):
         super().__init__(motivo)
-        self.tecnico = tecnico
+        self.tecnico = tecnico.encode("utf-8", "backslashreplace").decode()
 
 
 class EscalaCambiada(FuenteCaida):

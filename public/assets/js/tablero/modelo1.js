@@ -124,12 +124,11 @@ function dengue(lista, corto) {
 }
 
 /** Muertes por toda causa del último mes cerrado, contra el mismo mes del año anterior. «Por toda causa» va siempre: no son
- * muertes por lluvias ni por dengue. Y «cuenta no oficial»: la da un tercero, y el panel se titula «lo que dicen las
- * instituciones». El mes sale del nombre que arma ``ext_defunciones.py``. */
+ * muertes por lluvias ni por dengue. El mes sale del nombre que arma ``ext_defunciones.py``. */
 function muertes(lista) {
   const i = delPais(lista, 'defunciones-cambio');
   const mes = i && /^Muertes por toda causa en (\p{L}+) frente a /u.exec(i.nombre);
-  return mes ? { texto: `muertes por toda causa en ${mes[1]}: ${frente(i.valor, ' que hace un año')} (cuenta no oficial)`, hora: i.datosHasta } : null;
+  return mes ? { texto: `muertes por toda causa en ${mes[1]}: ${frente(i.valor, ' que hace un año')}`, hora: i.datosHasta } : null;
 }
 
 /** Salud: dengue y, si hay, muertes. Si no hay ninguna cifra vigente de dengue se dice: es lo que esa fila muestra siempre. */

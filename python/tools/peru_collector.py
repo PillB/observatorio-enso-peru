@@ -30,8 +30,10 @@ sepa si están geobloqueadas o caídas.
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import html
+import io
 import json
 import os
 import re
@@ -52,6 +54,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from enso import sinadef  # noqa: E402
 from enso.feeds import FormatChanged, peru  # noqa: E402
 from enso.fetch import UA, Relay, ssl_context  # noqa: E402
 from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_wpdm,  # noqa: E402
@@ -78,6 +81,8 @@ CARRY_HOURS = 72
 #: Plazo para descargar: con todos los servidores caídos, la corrida termina
 #: y sube el latido antes del vigilante de 45 minutos (collector_service).
 COLLECT_BUDGET_MIN = 25.0
+#: De ese plazo, lo más que se lleva el archivo del SINADEF: es el único grande y va al final.
+SINADEF_S = 600
 #: Mediciones de URL del registro que nadie midió desde el Perú.
 PROBE_STATUSES = {"unknown", "suspected-geoblock", "down"}
 MAX_PROBES = 60
@@ -97,7 +102,8 @@ REGISTRY_OLD_DAYS = 14
 #: del Perú es un respaldo; un kit anterior simplemente no la trae.
 #: 4: la página y el PDF de cada publicación reciente del COEN (``coen_documents``): desde el 21-12-2026 el portal del
 #: INDECI no responde fuera del Perú y sin ellos los avisos quedan sin departamentos, vigencia ni nivel (#217, #218).
-COLLECTOR_CONTRACT = 4
+#: 5: las muertes por mes y departamento, contadas en este equipo sobre el archivo del SINADEF (``sinadef_totals``).
+COLLECTOR_CONTRACT = 5
 
 #: Publicaciones del COEN que se bajan por noche (dos pedidos cada una): las de sus dos feeds y las páginas anteriores,
 #: avisos primero, sin las que la copia publicada ya tiene.
@@ -549,6 +555,45 @@ def coen_documents(client: httpx.Client | Session, fetched: dict[str, dict], hel
     return out
 
 
+class _Bounded:
+    """El cliente de siempre con un final para cada descarga y un tope de bytes. ``timeout`` vale por lectura: un archivo
+    grande que llega de a poco no lo agota nunca, y a los 45 minutos el vigilante detendría la corrida antes de subir nada."""
+
+    def __init__(self, client: httpx.Client, seconds: float, max_bytes: int):
+        self.client, self.end, self.max_bytes = client, time.monotonic() + seconds, max_bytes
+
+    def get(self, url: str, **kw) -> httpx.Response:
+        body = bytearray()
+        with self.client.stream("GET", url, **kw) as r:
+            for chunk in r.iter_bytes():
+                body += chunk
+                if time.monotonic() > self.end:
+                    raise httpx.ReadTimeout("la descarga pasó su plazo", request=r.request)
+                if len(body) > self.max_bytes:  # ``fetch`` lo descarta y dice por qué
+                    break
+            headers = [(k, v) for k, v in r.headers.raw if k.lower() not in (b"content-encoding", b"content-length",
+                                                                            b"transfer-encoding")]
+        return httpx.Response(r.status_code, headers=headers, content=bytes(body), request=r.request)
+
+
+def sinadef_totals(session: Session) -> list[dict]:
+    """Muertes por mes y departamento, contadas aquí (``enso.sinadef``). Es la única fuente que no se guarda tal cual: su
+    archivo trae una línea por persona fallecida, y la rama ``data-peru`` es pública. El archivo se lee en memoria y se
+    descarta; al índice va la cuenta, con su propia dirección."""
+    bounded = copy.copy(session)
+    bounded.client = _Bounded(session.client, min(SINADEF_S, session.left()), sinadef.MAX_BYTES)
+    r = fetch(bounded, sinadef.URL, "zip", sinadef.MAX_BYTES)
+    archive, r["body"], r["url"] = r["body"], b"", sinadef.TOTALES
+    if not archive:
+        return [r]
+    try:
+        r["body"] = json.dumps(sinadef.totales(io.BytesIO(archive)), ensure_ascii=False).encode()
+        r.update({"detected": "json", "bytes": len(r["body"]), "archive_bytes": len(archive)})
+    except Exception as exc:  # noqa: BLE001 — un archivo que cambió no puede costar la copia de las demás fuentes
+        r.update({"class": "empty", "error": f"no se pudo contar ({type(exc).__name__}): {exc}"[:200]})
+    return [r]
+
+
 def usable(entry: dict) -> bool:
     """Una entrada sirve si esta corrida la guardó en files/: el sitio
     (enso.fetch.Relay) ignora las demás, aunque hayan respondido 200 (vacías,
@@ -996,6 +1041,7 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
             _log_fetch(r)
         if linked:
             results["enlaces"] = linked
+        keep("minsa-defunciones", sinadef_totals(session))
         probes = probe_registry(registry, seen, session)
     for group, rs in results.items():
         for r in rs:

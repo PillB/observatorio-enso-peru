@@ -263,6 +263,30 @@ def test_un_aviso_enorme_de_un_lector_tampoco():
     assert [e["message"] for e in eventos] == ["a " * 200]
 
 
+def test_si_el_enfen_no_responde_se_sigue_sabiendo_que_comunicado_era():
+    """Solo a las muertes se les quitan las cifras del nombre: aquí el paréntesis dice de qué documento se habla."""
+    def lector(_):
+        raise FuenteCaida("no respondió a tiempo")
+    ctx = contexto("2026-12-24T15:00:00Z")
+    [(fuente, lee)] = [(f, lee) for f, lee in externo.LECTORES if f.id == "enfen"]
+    [antes] = externo.lee_fuente(fuente, lee, ctx)[1]
+    [hueco] = externo.lee_fuente(fuente, lector, ctx)[1]
+    assert hueco["valor"] is None and hueco["nombre"] == antes["nombre"] and "(comunicado N.° 22-2026)" in hueco["nombre"]
+
+
+def test_un_caracter_que_no_se_puede_escribir_no_borra_la_memoria(tmp_path):
+    """``"\\ud800"`` es JSON válido y no existe en UTF-8: al guardar la memoria se perdía la de todas las fuentes."""
+    ctx = contexto("2026-12-24T15:00:00Z")
+
+    def lector(_):
+        ctx.estado["defunciones"] = {"falla": [str(exc := FuenteCaida("no se sabe leer", "ValueError: \ud800")), exc.tecnico]}
+        raise exc
+    _, _, eventos = externo.lee_fuente(ext_mtc.MTC, lector, ctx)
+    for escrito in (ctx.estado, eventos):
+        (tmp_path / "e.json").write_text(json.dumps(escrito, ensure_ascii=False), encoding="utf-8")
+        assert "\\\\ud800" in (tmp_path / "e.json").read_text(encoding="utf-8")
+
+
 def test_las_muertes_se_piden_despues_del_dengue():
     """El dengue hace falta cada semana en la misma fila; las muertes cambian una vez al día y pueden esperar."""
     orden = [f.id for f, _ in externo.LECTORES]

@@ -53,7 +53,9 @@ def _huecos(fuente: Fuente, estado: dict, motivo: str) -> list[dict]:
     """Los indicadores que la fuente dio la última vez, ahora sin dato. Si nunca respondió, uno que lo diga."""
     conocidos = estado.get("catalogo", {}).get(fuente.id) or [[f"{fuente.id}:PE", fuente.dimension, fuente.producto,
                                                                "sin unidad", dict(PERU), None]]
-    return [hueco(id_, dim, _sin_cifras(nombre), unidad, fuente, donde, motivo, enlace)
+    # Solo las muertes llevan sus cifras en el nombre. En las demás, el paréntesis dice qué comunicado o qué umbral es.
+    corta = _sin_cifras if fuente.id == ext_defunciones.DEFUNCIONES.id else str
+    return [hueco(id_, dim, corta(nombre), unidad, fuente, donde, motivo, enlace)
             for id_, dim, nombre, unidad, donde, enlace in conocidos]
 
 

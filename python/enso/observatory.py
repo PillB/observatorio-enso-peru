@@ -2441,7 +2441,7 @@ RELAY_TOKEN_WARN_DAYS = 21
 #: Lo mínimo que debe saber recolectar el kit del Perú (``tools.peru_collector.COLLECTOR_CONTRACT``, que el
 #: recolector anota en el índice y en el latido). Sube junto con el del kit cuando el sitio pasa a necesitar
 #: algo que solo baja un kit nuevo; un kit anterior (sin el número: 0) recibe el aviso «relay-kit-outdated».
-MIN_COLLECTOR_CONTRACT = 4  # los PDF del COEN
+MIN_COLLECTOR_CONTRACT = 5  # los PDF del COEN y la cuenta de muertes del SINADEF
 #: Tiempo máximo para empezar a pedir feeds de noticias (el paso del pipeline tiene 26 min).
 NEWS_DEADLINE_S = 600
 #: Tiempo total de cada pedido de un feed (el plazo del cliente es por lectura, no por pedido).

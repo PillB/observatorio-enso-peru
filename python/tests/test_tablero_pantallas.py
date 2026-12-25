@@ -404,7 +404,7 @@ def test_el_dengue_y_las_muertes_caben_juntos_en_la_fila_de_salud(abre, request,
     page, _ = abre(_salud_larga(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     fila = page.locator("[data-dimension='salud'] .tb-linea").first
     assert fila.inner_text() == ("Dengue: 20.849 casos en una semana, igual que la anterior; muertes por toda causa en setiembre: 20 % menos "
-                                 "que hace un año (cuenta no oficial)")
+                                 "que hace un año")
     if ancho > 390:
         assert page.evaluate(DESBORDES) == []
     assert page.evaluate("document.documentElement.scrollWidth") <= ancho

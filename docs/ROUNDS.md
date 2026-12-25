@@ -10,29 +10,29 @@ quien lo usa: un número exacto, con corte de ayer, que se cargue solo y que se 
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| R0 | Tres fallas pasadas que toca (`AGENT.md`, sección 6): una fuente que cambia y publica un valor equivocado, un hueco leído como cero y un dato viejo que pasa por actual. Otras ramas tocan el tablero: se acordó qué escribe cada una | `test_ningun_cambio_pasa_callado`, `test_un_departamento_sin_un_mes_es_un_hueco_y_no_un_cero`, `test_si_deja_de_cuadrar_la_lectura_anterior_no_sigue_como_actual` |
-| R1 | Meta: decir si se muere más gente que hace un año, en el país y por departamento, sin atribuir causa. Puertas: G1, G1b, G2, G3a (la licencia de lo que se compara), G4 (una frase en pantalla), G5 (la cuenta de los departamentos que suben), G6 y G7. Roles: ARC, QRE, DOM, DSV, SEC, PRL, ADV y UXA. El mapa del Tablero no cambia: es una frase en una fila que ya existe, y `tablero_mapa --check` lo da al día | Las de `test_tablero_externo_defunciones.py`, que fallaban sin el lector |
-| R2 | El registro es el SINADEF. Las cifras y sus límites, en [tablero/externo](tablero/externo.md#muertes-por-toda-causa) | Los tres archivos de prueba son respuestas reales |
-| R3 | Cuatro rutas medidas y siete cifras posibles, abajo | `test_noviembre_contra_noviembre` |
-| R4 | Las cinco formas de fallar están en la descripción del PR. Tres llevaron a cambios: el cierre de mes ya no depende de que el sitio lo llame «parcial», se dice cuántos departamentos subieron en los meses anteriores y la hora de la fila es la del dengue | `test_el_ultimo_dia_del_mes_no_depende_de_que_el_sitio_lo_llame_parcial`, `test_departamentos_que_suben_mas_que_en_cualquiera_de_sus_doce_meses` |
-| R5 | `ext_defunciones.py` y una frase en la fila de Salud (`modelo1.js`). La revisión halló que un archivo incompleto se publicaba a la segunda lectura: ahora se compara mes por mes con la última lectura buena, que sobrevive a las fallas. También que un texto enorme de una fuente dejaba viejo el tablero entero | Las mismas, y `test_el_dengue_y_las_muertes_caben_juntos_en_la_fila_de_salud` |
+| R0 | Cuatro fallas pasadas que toca (`AGENT.md`, sección 6): una fuente que cambia y publica un valor equivocado, un hueco leído como cero, un dato viejo que pasa por actual y una fuente que solo responde desde el Perú. Otras ramas tocan el tablero: se acordó qué escribe cada una | `test_ningun_cambio_pasa_callado`, `test_un_departamento_sin_un_mes_es_un_hueco_y_no_un_cero`, `test_si_deja_de_cuadrar_la_lectura_anterior_no_sigue_como_actual` |
+| R1 | Meta: decir si se muere más gente que hace un año, en el país y por departamento, sin atribuir causa ni publicar nada de una persona. Puertas: G1, G1b, G2, G3a (la rama es pública), G4 (una frase en pantalla), G5 (la cuenta de los departamentos que suben), G6 y G7. Roles: ARC, QRE, DOM, DSV, SEC, PRL, ADV y UXA. El mapa del Tablero no cambia: es una frase en una fila que ya existe, y `tablero_mapa --check` lo da al día | Las de `test_tablero_externo_defunciones.py` y `test_sinadef.py`, que fallaban sin el lector y sin la cuenta |
+| R2 | El registro es el SINADEF. Las cifras y sus límites, en [tablero/externo](tablero/externo.md#muertes-por-toda-causa) | **Provisional**: las respuestas de prueba tienen la forma de las del recolector y las cifras de un sitio independiente que cuenta el mismo archivo. Falta rehacerlas con el oficial |
+| R3 | Cinco rutas medidas y siete cifras posibles, abajo | `test_noviembre_contra_noviembre` |
+| R4 | Las cinco formas de fallar están en la descripción del PR | `test_departamentos_que_suben_mas_que_en_cualquiera_de_sus_doce_meses` |
+| R5 | `sinadef.py` (la cuenta, en el equipo del Perú), `ext_defunciones.py` (la lectura) y una frase en la fila de Salud (`modelo1.js`). La primera versión leía el sitio independiente; dos revisiones hallaron, entre otras cosas, que un archivo incompleto se publicaba a la segunda lectura y que en la primera no había con qué comparar. Ahora se compara mes por mes con la última lectura buena, que sobrevive a las fallas | Las mismas, y `test_el_dengue_y_las_muertes_caben_juntos_en_la_fila_de_salud` |
 | R6 | Mutaciones y suite completa, en el PR | Las del PR |
-| R7 | 48 cambios de formato simulados: 21 avisan y 27 no cambian nada | `test_deriva_tablero.py` |
+| R7 | Cambios de formato simulados con `tools.deriva_tablero`: cada uno avisa o no cambia nada | `test_deriva_tablero.py` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
-**Rutas.** El portal de datos abiertos bloquea al robot (418) y los dos servidores de archivos del Minsa también (403): no se
-rodean. La copia de Zenodo acaba en mayo de 2024. Queda el sitio independiente, que consigue el archivo presentándose como un
-navegador. El propietario pidió medir antes el archivo oficial desde el equipo del Perú: hasta entonces el PR es un borrador
-(T50).
+**Rutas.** Desde fuera del Perú, el portal de datos abiertos bloquea al robot (418) y los dos servidores de archivos del Minsa
+también (403): no se rodean. La copia de Zenodo acaba en mayo de 2024. El sitio independiente respondía, pero no dice quién lo
+opera y baja el archivo presentándose como un navegador. El propietario pidió medir el archivo oficial desde el equipo del Perú,
+con el nombre propio del robot: respondió, y es el que se usa (T50).
 
 **Cifras que se dejaron fuera.** Las muertes por lluvias, porque los certificados no las nombran; el cambio desde ayer, porque
 los últimos días siempre están incompletos; el «exceso de muertes», porque depende del modelo; y las muertes por dengue de
 los certificados, porque ya se muestran las del CDC.
 
-**Queda pendiente:** medir el archivo oficial desde el Perú y, si no responde, pedirle acceso al Minsa; medir cuánto cambia un
-mes después de cerrado, para confirmar o corregir los siete días; repetir otros dos días la consulta al portal oficial, y
-saber quién opera el sitio. Y algo anterior a este cambio: ninguna fuente del tablero abre una incidencia si lleva más de un
-día caída (`AGENT.md`, sección 5); hoy solo se vigila que llegue el documento.
+**Queda pendiente:** contar una vez el archivo oficial y rehacer con él las respuestas de prueba y las cifras de los documentos;
+medir cuánto cambia un mes después de cerrado, para confirmar o corregir los siete días y los límites de T53; y ejecutar
+`ACTUALIZAR` en el equipo del Perú cuando esto se fusione. Y algo anterior a este cambio: ninguna fuente del tablero abre una
+incidencia si lleva más de un día caída (`AGENT.md`, sección 5); hoy solo se vigila que llegue el documento.
 
 ## 2026-12-25 · Frases que decían más que los datos
 
