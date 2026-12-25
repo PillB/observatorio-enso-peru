@@ -21,7 +21,7 @@ El boceto se hace sobre una captura de la pantalla donde va, no en una hoja en b
 | Lugar | Va ahí si | Cómo se agrega | Qué cuidar |
 |---|---|---|---|
 | **«Cómo amaneció», panel Afuera** (`#/`) | Cambia lo que se decide hoy, cabe en una línea y se actualiza solo | Un indicador del [contrato](contrato/externo.schema.json) con su `dimension`, desde un lector de `python/enso/tablero/ext_*.py`. La fila del tema lo resume (`modelo1.js`) y el detalle lo lista sin más código | Las diez filas llenan la pantalla sin desplazarse: una más, o una fila más alta, se acuerda antes |
-| **«Lo que viene»** (`#/viene`) | Es un pronóstico, con su modelo y su plazo | `python/enso/tablero/prospectiva.py` y `modelo2.js` | Siempre dice «modelo» y cuánto ha acertado, si se sabe |
+| **«Lo que viene»** (`#/viene`) | Es un pronóstico, con su modelo y su plazo | `python/enso/tablero/prospectiva.py` y `modelo2.js`. Un pronóstico propio se resume en una línea: `tarjetas.js`, como se explica abajo | Siempre dice «modelo» y cuánto ha acertado, si se sabe |
 | **Detalle de un tema** (`#/detalle/<tema>`) | Explica o abre un dato de la principal: un mapa, una tabla, una serie | `detalleDimension()` en `pantalla1.js`, entre la tabla y «Para mirar». Un enlace suelto, en `mirar.js` | Usa los mismos datos que la fila, para que no digan dos cosas. La ventana de la principal y esta página muestran lo mismo |
 | **Una subpestaña con cuenta, nueva** | Es un tema propio que no cabe en los que hay | La lista de `pantalla3.js` y `tema()` en `app.js` | Lo de adentro no se dibuja sin sesión |
 | **Una subpestaña pública** (`#/publico/<id>`) | Tiene sentido por sí sola, también para quien no tiene cuenta | Una línea y un módulo, como se explica abajo | No aparece en la principal: quien solo mira esa pantalla no la verá |
@@ -31,6 +31,33 @@ Un mismo trabajo puede repartirse: la cifra que decide, en la principal; el mapa
 **Una foto fija no entra sola en la principal.** Sus cifras saldrían «atrasado» al vencer su plazo. O se escribe un lector que las actualice, o alguien las anota con su fecha en la consola de carga (`/admin/tablero.html`).
 
 Los archivos de las cuatro primeras filas son compartidos. Quien los cambie avisa en el canal qué toca, y su PR trae la captura de antes y de después.
+
+## Una línea en «Lo que viene»
+
+Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo de «Riesgo, capacidad y recuperación», el único espacio libre de esa pantalla a 1366 × 768. Caben **dos** líneas; se probó con tres y la pantalla se desborda.
+
+1. **La línea en la lista:** `public/assets/js/tablero/tarjetas.js`.
+
+   ```js
+   { id: 'dengue', titulo: 'Dengue, próx. 4 semanas', documento: 'dengue/resumen.json', minutos: 60, carga: () => import('./publico/dengue-tarjeta.js') },
+   ```
+
+   `titulo` tiene 24 letras como máximo. `documento` se busca en `public/tablero/`; si empieza con `/`, en la raíz del sitio. `minutos` es cada cuánto se vuelve a pedir, 5 como mínimo.
+
+2. **El módulo**, que solo calcula y no toca la página:
+
+   ```js
+   export function tarjeta(doc, sedes, ahora) {
+     if (!doc) return { texto: 'Sin dato: no llegó la proyección', hay: false };
+     return { texto: 'Más casos en 12 distritos; 3 sedes ahí', hay: true, enlace: '#/publico/dengue' };
+   }
+   ```
+
+* `doc` es `null` si nunca llegó. Si una descarga falla, queda el documento anterior: el módulo mira su fecha y dice si es viejo. «No hay» se escribe solo con un documento al día.
+* `sedes` son las sedes activas, vacías si no hay datos internos. Se cuentan en el navegador: el módulo no las envía ni las guarda.
+* `hay` va en `false` cuando no hay nada o no se sabe; el texto distingue los dos casos.
+* `texto` lleva hasta 95 letras, para que quede en un renglón. Si el dato es de ejemplo, lo dice.
+* Si el módulo falla o devuelve otra cosa, su línea dice por qué y las demás siguen.
 
 ## Una subpestaña pública, en tres archivos
 
