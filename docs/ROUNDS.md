@@ -64,7 +64,9 @@ aviso que el SENAMHI alarga por Telegram después de la copia de la noche salía
 departamentos de un día que ya pasó; «11:59:59 p. m.» se leía como la mañana; un aviso con el fin antes del inicio no
 llegaba a estar vigente; un enlace correcto se rechazaba si el mensaje hablaba solo de los días del medio; y «cesarán las
 lluvias» contaba como lluvia. Queda para el cambio siguiente: un aviso con un código de nivel desconocido no sale de la
-lista (solo abre `senamhi-avisos-partial`), y un mensaje que enlaza otro aviso de los mismos días toma su número.
+lista (solo abre `senamhi-avisos-partial`), un mensaje
+que enlaza otro aviso de los mismos días toma su número, y si la lista alarga un aviso que difundió Telegram o el COEN y la
+corrida siguiente no la lee, el sitio vuelve a la fecha del mensaje.
 
 ## 2026-12-25 · «Mi zona» escondía un aviso rojo
 
