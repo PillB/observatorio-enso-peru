@@ -240,19 +240,28 @@ def test_nothing_answered_keeps_the_copy_and_pushes_a_heartbeat(home, peru_netwo
     assert all(f.get("error") for f in hb["failures"])  # vacía, demasiado grande o sin conexión
 
 
-def _name_the_machine(monkeypatch, name: str) -> None:
-    """El equipo se llama ``name`` por todas las vías con que Python lo puede preguntar."""
+def _name_the_machine(monkeypatch, folder: Path, name: str) -> None:
+    """El equipo, su carpeta personal y su git se llaman ``name``, por todas las vías con que se puede preguntar."""
     monkeypatch.setattr(socket, "gethostname", lambda: name)
     monkeypatch.setattr(socket, "getfqdn", lambda *a: name)
     monkeypatch.setattr(platform, "node", lambda: name)
-    for var in ("HOSTNAME", "COMPUTERNAME"):
+    if hasattr(os, "uname"):
+        real = os.uname()
+        monkeypatch.setattr(os, "uname", lambda: os.uname_result((real[0], name, *real[2:])))
+    monkeypatch.setattr(platform, "_uname_cache", None, raising=False)
+    personal = folder / name
+    personal.mkdir()
+    (personal / ".gitconfig").write_text(f"[user]\n\tname = {name}\n\temail = {name}@example.com\n", encoding="utf-8")
+    for var in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(var, str(personal))
+    for var in ("HOSTNAME", "COMPUTERNAME", "USER", "USERNAME", "GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
         monkeypatch.setenv(var, name)
 
 
 @pytest.mark.parametrize("answers", [True, False])
 def test_the_branch_never_gets_the_name_of_the_computer(home, peru_network, remote, monkeypatch, answers):
     """La rama es pública y macOS le pone al equipo el nombre de la persona que lo usa."""
-    _name_the_machine(monkeypatch, "MacBook-de-Zoraidina.local")
+    _name_the_machine(monkeypatch, home, "MacBook-de-Zoraidina.local")
     if not answers:  # sin fuentes solo sube el latido, por otro camino
         _all_sources_down(monkeypatch)
     assert svc.run(root=home) == (svc.EXIT_OK if answers else svc.EXIT_NO_SOURCES)
@@ -526,7 +535,7 @@ def test_check_reports_and_saves(home, monkeypatch, capsys):
 
 def test_check_report_does_not_name_the_computer(home, monkeypatch, capsys):
     """El informe es para enviarlo: dice el sistema y el kit, no cómo se llama el equipo."""
-    _name_the_machine(monkeypatch, "MacBook-de-Zoraidina.local")
+    _name_the_machine(monkeypatch, home, "MacBook-de-Zoraidina.local")
     monkeypatch.setattr(svc, "ROOT", home)
     chk.main(["--solo", "python"])
     saved, = svc.paths(home)["logs"].glob("verificacion-*.txt")
