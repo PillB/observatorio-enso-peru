@@ -3,6 +3,77 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Primera ronda automática: otras ocho fallas del sitio
+
+Encargo del propietario: cada 6 horas, usar el sitio como una persona, tratar de romperlo y arreglar lo que se halle. Un
+programa (`tools/rondas`, en su propio PR) dio 510 pasos al azar en una copia local con los datos publicados el 25 de
+diciembre, con la red cortada, archivos que no llegan y pantallas de teléfono. Aparte, una lectura del sitio en vivo
+buscó qué le falta a alguien con un aviso rojo. La más grave, un rojo escondido en «Mi zona», salió antes en su propio
+cambio (la entrada que sigue). Estas son las demás, todas reproducidas a mano.
+
+| Falla | Qué veía la persona | Prueba que falla sin el arreglo |
+|---|---|---|
+| La portada callaba | Con avisos rojos en 8 departamentos, la portada no decía nada de ellos | `test_la_portada_dice_el_rojo_en_la_primera_pantalla_del_telefono` |
+| Sitio muerto por un corte | Si `dashboard.json` no llegaba la primera vez, las pestañas cambiaban la dirección y no la página, hasta recargar a mano. Si el servidor no contestaba, «Cargando» para siempre | `test_el_boton_revive…`, `test_tocar_otra_pestana…`, `test_reintenta_sola…`, `test_un_servidor_que_no_contesta…` |
+| Una falla dicha como falta de datos | Sin `weekly.json`, Océano decía «Sin datos observados para este periodo»; sin las notas de los medios, Noticias no decía nada | `test_un_archivo_que_no_llega_se_dice_y_se_reintenta`, `test_un_corte_de_un_segundo_se_resuelve_solo` |
+| El toque en un gráfico | En un teléfono, tocar cualquier punto mostraba siempre el último mes | `test_el_cuadro_dice_el_mes_tocado_y_cabe` |
+| El cuadro del gráfico, cortado | El valor quedaba fuera de la pantalla y la página se ensanchaba de 390 a 415 px | La misma |
+| Pestaña mal marcada con mala red | El menú decía «Resumen» varios segundos en la dirección de otra pestaña | `test_el_boton_revive_el_sitio_en_la_pestana_pedida` |
+| Dos niveles para el mismo lugar | La tarjeta «Su lugar» de la portada decía «Naranja» con un aviso que en «Mi zona» era «Amarillo aquí, luego Rojo» | `zona.test.mjs`: «la tarjeta de la portada no dice un nivel menor» y «escribe el nivel de hoy y, aparte, el que viene» |
+| El nombre del sitio, tapado | A 320 y 370 px un botón tapaba «Observatorio»; a 360 px la cabecera crecía 24 px al llegar los botones y empujaba la página (CLS 0,09) | `test_el_nombre_no_queda_bajo_los_botones…` |
+
+También se corrigió «Los 1 datos de esta vista» y «Callao y Ica».
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `AGENT.md` sección 6: la fila de los niveles que se pintan sin haberse leído. La primera versión de la franja la repitió; ver «Lo que halló la revisión» | «si faltó una fuente, un nivel o la lectura es vieja, dice que no lo sabe» |
+| R1 | Meta: que un rojo se vea primero y que una falla de red se diga como falla de red. Puertas: G0b, G4, G6, G7 y G9. Roles: QRE, UXA, DOM, ADV y DSV | La tabla de arriba |
+| R2 | El nivel sale de las mismas funciones que el mapa de alertas (`prepare`, `depState`): la portada y el mapa no pueden diferir. El plazo de cada rojo, de las zonas del aviso en cada departamento. Los teléfonos ya estaban en el Asistente, con su fuente (gob.pe/547); ahora los dos leen la misma lista | «cuenta los departamentos en rojo de ahora», con el aviso N° 522 real, y «con los avisos reales del 24 de diciembre», con el N° 533 y el N° 1956 |
+| R3 | Rutas, abajo | Las mismas |
+| R4 | Cinco formas de fallar, abajo | Abajo |
+| R5 | `avisos-hoy.js` es nuevo; el resto son cambios en `app.js`, `zona.js`, `charts.js` y `app.css` | Las mismas |
+| R6 | 49 mutaciones de la franja y de la tarjeta «Su lugar». Seis sobrevivieron al principio y por eso hay seis comprobaciones más; ahora se hallan todas. La primera versión tenía 23, todas halladas, y la revisión encontró cuatro que no: el autor elige las que ya imaginó | Las de `avisos-hoy.test.mjs` y `zona.test.mjs` |
+| R7 | La página sin publicación, con una vacía, sin avisos, sin fuentes, con una fuente caída, con el aviso vencido o por empezar, a las 12 horas y un minuto de la lectura, con una copia de 36 horas y un minuto, y con la página abierta toda la noche | Las de `avisos-hoy.test.mjs`, `test_avisos_hoy.py` y `test_red_que_falla.py` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Rutas comparadas**
+
+| Decisión | Rutas | Elegida |
+|---|---|---|
+| Cómo decir que un archivo no llegó | Corregir el texto de cada vista (12 lugares, y el siguiente se olvida); o decirlo una vez en `load()`, por donde pasan todos | La segunda, con un botón que vuelve a pedirlo |
+| De dónde sale el rojo de la portada | Calcularlo al publicar; o en el navegador con `feed.json` | El navegador: un aviso puede empezar o vencer entre dos publicaciones. Cuesta bajar `feed.json` en la portada (T60) |
+| Qué dice la franja sin rojo | «No hay avisos en rojo»; nada; o cuántos leyó y que ninguno está en rojo | La tercera. La primera es falsa cuando algo no se leyó; con la segunda no se sabe si la página lo revisó |
+
+**Lo que halló la revisión.** Tres revisiones independientes vetaron la primera versión, y tenían razón. La franja decía
+«Ahora no hay avisos oficiales en rojo» en tres casos en que el sitio no lo sabía: con una amenaza de tsunami que su
+fuente publica sin departamento, con avisos cuyo nivel no se pudo leer (lo que pasó el 17 y 18 de diciembre) y con una
+lectura de varios días. Además daba un solo peligro por departamento (el rojo del río Chira en Piura no salía) y no decía
+quién dio el aviso ni hasta cuándo. Y la franja de «no llegó una parte de los datos» se iba antes de tiempo. Las pruebas
+de la primera versión no veían ninguno, porque se escribieron con los mismos supuestos que el código.
+
+**Lo que halló la segunda.** Dos de las tres volvieron a vetar, otra vez con razón:
+
+- Un solo plazo para cinco departamentos. La franja decía «hasta el sábado 26» y, en las zonas del aviso N° 533, el rojo
+  de Cajamarca y La Libertad termina el jueves 24 y el de Lambayeque, el viernes 25. Ahora cada departamento lleva el fin
+  de su rojo, y cada institución va en su línea: juntar dos plazos crea uno que nadie dio.
+- Se pintaba una vez. Abierta a las 22:34, a las 6:34 seguía diciendo que no había ninguno, con el rojo ya en vigor desde
+  medianoche. Ahora se repasa cada minuto con el archivo que ya tiene.
+- Una copia de seis días contaba como leída hoy, porque la fuente figura como «respondió». Ahora pasa a duda a las 36 horas.
+- Dos fuentes oficiales que no coinciden (`levelConflict`) y la DHN mientras evalúa un tsunami también son dudas.
+- «Su lugar» escondía el naranja de hoy detrás de «Amarillo aquí, luego Rojo». Ahora dice los dos.
+- Un río en rojo por poca agua salía como «Ríos e inundaciones», y un tsunami como «Sismo o tsunami».
+
+Lo que se repite en las dos revisiones: probé con avisos inventados, de una sola zona y un solo día. Los reales traen tres
+días con mapas distintos. Desde ahora la franja se prueba con los avisos rojos reales del 24 de diciembre.
+
+### Decision red team
+
+1. «Rojo en 8 departamentos» se puede leer como lluvias en los ocho, y Lima estaba en rojo por incendios forestales. Fixed: la franja agrupa por peligro («dice de qué es cada rojo»).
+2. El rojo es de una parte del departamento y la gente entiende que es todo. Fixed: dice «en zonas de» y enlaza el mapa. Gap: no se ha probado con personas. Prueba propuesta: cinco personas, en su teléfono y con un rojo en curso, contestan «¿hay un aviso rojo donde vive, de qué y quién lo dio?», con la franja y sin ella.
+3. Los avisos de «precipitaciones para 24 horas» del SENAMHI llegan sin peligro asignado (`hazards: []`). Fixed para la franja, que lo busca en el título. Gap: falta corregirlo en el lector (`news.hazards`), porque también quita la etiqueta en Noticias; cambia el Boletín, así que va en su propio cambio. Un aviso con varios peligros (lluvias y viento) sale con el que deja menos tiempo: Trade-off T62.
+4. La franja llega después de la cabecera, puede empujar la página y bajar el estado del ENFEN. Fixed: en un teléfono el detalle empieza cerrado y el estado sigue en la primera pantalla; con los datos del día empuja 20 px a 390 px y 43 px a 360 px (CLS 0,01 y 0,02; el límite es 0,1).
+5. La página abierta de otras vistas («Mi zona») también queda con la hora en que se abrió. Gap: va en la próxima ronda; prueba propuesta, la misma de la portada con el reloj adelantado ocho horas.
+
 ## 2026-12-25 · «Mi zona» escondía un aviso rojo
 
 Lo halló la primera ronda del encargo «usar el sitio como una persona cada 6 horas y tratar de romperlo». Va solo y

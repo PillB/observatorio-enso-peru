@@ -135,6 +135,16 @@ a.icon-btn { text-decoration: none; }
 .nav a[aria-current='page'] { color: var(--brand); border-bottom-color: var(--brand); }
 .nav svg { width: 16px; height: 16px; opacity: 0.85; }
 
+/* La franja de avisos de hoy de la portada: mientras se lee reserva un alto intermedio entre
+   el de un día sin rojo y el de uno con rojo, para que al llegar empuje poco. */
+.hoy { margin: 0 0 16px; }
+.hoy-lee { min-height: 160px; }
+.hoy p, .hoy ul { margin: 0 0 6px; }
+.hoy ul { padding-left: 18px; }
+.hoy details.more { margin-top: 2px; }
+.hoy details.more > summary { color: inherit; text-decoration: underline; display: list-item; min-height: 24px; }
+@media (max-width: 640px) { .hoy-lee { min-height: 150px; } .page-head:has(+ #hoy-slot) { margin-bottom: 0; } }
+
 /* Avisos globales */
 .banner { max-width: var(--maxw); margin: 12px auto 0; padding: 0 20px; }
 .notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--bg-elev); font-size: 0.92rem; }
@@ -249,10 +259,10 @@ svg.chart:focus-visible { outline-offset: 4px; }
 .chart .cursor-line { stroke: var(--fg-3); stroke-dasharray: 3 3; }
 .chart .cursor-dot { fill: var(--bg-elev); stroke: var(--s0); stroke-width: 2; }
 .chart .cursor-dot.s1 { stroke: var(--s1); } .chart .cursor-dot.s2 { stroke: var(--s2); } .chart .cursor-dot.s3 { stroke: var(--s3); }
-.tooltip { position: absolute; top: 6px; transform: translateX(-50%); pointer-events: none; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 8px 10px; font-size: 0.82rem; min-width: 140px; z-index: 5; }
+.tooltip { position: absolute; top: 6px; transform: translateX(-50%); pointer-events: none; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 8px 10px; font-size: 0.82rem; min-width: 140px; width: max-content; max-width: 100%; z-index: 5; }
 .tt-date { font-weight: 700; margin-bottom: 4px; }
-.tt-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.tt-row strong { margin-left: auto; padding-left: 10px; }
+.tt-row { display: flex; align-items: center; gap: 6px; }
+.tt-row strong { margin-left: auto; padding-left: 10px; white-space: nowrap; }
 .sw { display: inline-block; width: 12px; height: 3px; border-radius: 2px; background: var(--s0); flex: none; }
 .sw.s1 { background: var(--s1); } .sw.s2 { background: var(--s2); } .sw.s3 { background: var(--s3); }
 .sw.dashed { background: repeating-linear-gradient(90deg, var(--s1) 0 4px, transparent 4px 7px); }
@@ -400,6 +410,10 @@ main > .grid, main > section, main > .hero { margin: 0; }
 select.input { width: auto; }
 .hide-xs { display: inline; } .show-xs { display: none; }
 @media (max-width: 560px) { .hide-xs { display: none; } .show-xs { display: inline; } .brand-tag { display: none; } .header-inner { padding: 8px 12px; } .brand > span { min-width: 0; } .brand-name { white-space: normal; line-height: 1.15; } main { padding: 16px 12px 32px; } .card { padding: 14px; } }
+/* En 360 px, el ancho de muchos celulares, el nombre pasaba a tres líneas cuando llegaban los botones y empujaba la
+   página. En 320 no cabe: el botón de la versión tapaba «Observatorio». Queda el logo, y el nombre para quien lo escucha. */
+@media (max-width: 385px) { .brand { gap: 6px; } .brand-name { font-size: 0.86rem; } }
+@media (max-width: 359px) { .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .link-list { margin: 0; padding-left: 1.1em; }
 .link-list li { margin-bottom: 6px; }
 .link-list a { display: inline-block; min-height: 24px; padding: 2px 0; }

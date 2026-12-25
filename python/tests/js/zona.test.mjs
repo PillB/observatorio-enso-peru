@@ -237,7 +237,7 @@ it('E22: Mi zona toma el ICEN de la publicación del día, el mismo de Resumen; 
 });
 
 it('un aviso por zonas toca solo los distritos de sus zonas vigentes y da el nivel de cada lugar', async () => {
-  const { levelHere, worstAlert } = await import('../../../public/assets/js/zona.js');
+  const { levelHere, worstAlerts } = await import('../../../public/assets/js/zona.js');
   const NOW = Date.parse('2026-12-18T20:00:00Z');
   // Aviso nivel 4 de la costa norte: rojo en Piura (200101), amarillo en Huancayo (120101); el texto nombra Lima.
   const a = { severity: { rank: 3, label: 'Nivel 4' }, geo: { places: [{ code: '15' }] },
@@ -253,8 +253,10 @@ it('un aviso por zonas toca solo los distritos de sus zonas vigentes y da el niv
   assert.equal(levelHere(a, '15', later).label, 'Nivel 4');
   // El peor aviso en Junín es el naranja propio, no el nivel 4 que solo es amarillo allí.
   const b = { severity: { rank: 2, label: 'Naranja' }, geo: { places: [{ code: '12' }] } };
-  assert.equal(worstAlert([a, b], '12', NOW), b);
-  assert.equal(worstAlert([a, b], '20', NOW), a);
+  const peor = (now, code) => worstAlerts({ now, soon: [] }, code, NOW);
+  assert.deepEqual(peor([a, b], '12'), { hoy: b, luego: null });
+  assert.deepEqual(peor([a, b], '20'), { hoy: a, luego: null });
+  assert.deepEqual(peor([{ ...b, severity: null }], '12'), { hoy: null, luego: null });
 });
 
 it('Mi zona dice el nivel de hoy y, si sube en los próximos días, «luego …»', async () => {
@@ -276,6 +278,42 @@ const avisoDe = (n, rank) => ({ title: `Aviso ${n}`, institution: 'SENAMHI', url
   ...(typeof rank === 'string' ? { levelStatus: { code: rank, label: rank } } : { severity: { rank, label: NIVEL[rank] } }), geo: { places: [{ code: '20' }] } });
 const DIA18 = Date.parse('2026-12-18T20:00:00Z');
 const titulos = (h) => [...String(h).matchAll(/>(Aviso \d+)</g)].map((m) => Number(m[1].slice(6)));
+
+it('la tarjeta de la portada no dice un nivel menor que Mi zona: cuenta el que sube mañana y el que no se pudo leer', async () => {
+  const { placeSummary } = await import('../../../public/assets/js/zona.js');
+  const sube = { ...avisoDe(2, 3), detail: { zones: [
+    { from: '2026-12-18T05:00:00Z', until: '2026-12-19T04:59:59Z', levels: { 1: ['200101'] } },
+    { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['200101'] } }] } };
+  const de = (items) => { const s = placeSummary(items, '20', DIA18); return [s.hoy?.title, s.luego?.title, s.unread]; };
+  // El de hoy y el que viene van los dos: ni el naranja de hoy ni el rojo de mañana quedan escondidos.
+  for (const items of [[avisoDe(1, 2), sube], [sube, avisoDe(1, 2)]]) assert.deepEqual(de(items), ['Aviso 1', 'Aviso 2', 0]);
+  assert.deepEqual(de([sube]), ['Aviso 2', 'Aviso 2', 0]);
+  assert.deepEqual(de([avisoDe(1, 2), avisoDe(4, 2)]), ['Aviso 1', undefined, 0]); // empate: el primero de la fuente
+  assert.deepEqual(de([sube, avisoDe(1, 3)]), ['Aviso 1', undefined, 0]);
+  assert.deepEqual(de([avisoDe(1, 1), avisoDe(3, 'no-leido')]), ['Aviso 1', undefined, 1]);
+  assert.deepEqual(de([avisoDe(3, 'sin-escala')]), [undefined, undefined, 0]);
+  const manana = { ...sube, detail: { zones: sube.detail.zones.slice(1) } };
+  const proximo = { ...avisoDe(5, 2), kind: 'pronostico', valid: { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:00Z' } };
+  assert.deepEqual(de([manana]), [undefined, 'Aviso 2', 0]);
+  assert.deepEqual(de([avisoDe(1, 1), proximo]), ['Aviso 1', 'Aviso 5', 0]);
+});
+
+it('la tarjeta «Su lugar» escribe el nivel de hoy y, aparte, el que viene', async () => {
+  const { placeCard, rememberPlace, forgetPlace } = await import('../../../public/assets/js/zona.js');
+  const guardado = new Map();
+  globalThis.localStorage = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v), removeItem: (k) => guardado.delete(k) };
+  rememberPlace('20', 'Piura');
+  const linea = (items) => String(placeCard({ groups: [{ id: 'alertas', items }] }, DIA18)).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  const sube = { ...avisoDe(2, 3), detail: { zones: [
+    { from: '2026-12-18T05:00:00Z', until: '2026-12-19T04:59:59Z', levels: { 1: ['200101'] } },
+    { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['200101'] } }] } };
+  try {
+    assert.match(linea([avisoDe(1, 2), sube]), /Nivel más alto hoy: Naranja \(SENAMHI\)\. En los próximos días: Rojo \(SENAMHI\)\./);
+    assert.match(linea([sube]), /Nivel más alto hoy: Amarillo aquí \(SENAMHI\)\. En los próximos días: Rojo \(SENAMHI\)\./);
+    assert.match(linea([{ ...sube, detail: { zones: sube.detail.zones.slice(1) } }]), /Nivel más alto en los próximos días: Rojo \(SENAMHI\)\./);
+    assert.match(linea([avisoDe(1, 3)]), /Nivel más alto hoy: Rojo \(SENAMHI\)\. *Incluye/);
+  } finally { forgetPlace(); delete globalThis.localStorage; }
+});
 
 it('Mi zona pone primero el aviso rojo aunque la fuente lo mande noveno', () => {
   const ocho = [1, 'no-aplica', 1, 2, 1, 2, 1, 0].map((r, i) => avisoDe(i + 1, r));

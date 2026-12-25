@@ -353,7 +353,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `python/enso/boletin*.py`, `python/tools/alert_email.py`, `n8n/nodes/boletin*.js`, `n8n/lib/boletin.js`, `public/assets/js/boletin.js` | ADV, DOM, UXA, PRL |
 | `functions/**/*.js`, `public/admin/*`, `public/tablero/*`, `python/tools/cloudflare_pages.py`, `python/tools/geo_users.py`, `python/tools/tablero_cuentas.py`, `scripts/revision-ia/*`, `.github/workflows/revision-ia.yml` | SEC, ADV, PRL |
 | `public/*.html`, `public/*.svg`, `public/*.png`, `public/*.xml`, `public/*.txt`, `public/*.webmanifest`, `public/.nojekyll`, `public/assets/*.svg`, `public/assets/anexos/*`, `public/tablero/*`, `public/assets/js/**/*.js`, `public/assets/css/**/*.css` | UXA |
-| `public/assets/js/alertmap.js`, `public/assets/js/zona.js`, `public/assets/js/lib/zones.js`, `public/assets/js/lib/avisos.js` | DOM, ADV |
+| `public/assets/js/alertmap.js`, `public/assets/js/avisos-hoy.js`, `public/assets/js/zona.js`, `public/assets/js/lib/zones.js`, `public/assets/js/lib/avisos.js` | DOM, ADV |
 | any change to the colour, wording, order or visibility of an alert or its level, in any file (often `public/assets/css/app.css`) | DOM, ADV |
 | `public/assets/js/app.js`, `public/assets/js/assistant.js`, `public/assets/js/historico*.js` | DOM, DSV |
 | `python/enso/observatory.py`, `python/enso/persistent.py`, `python/enso/partes.py`, `python/tools/sync_issues.py`, `python/tools/prepare_site.py`, `python/tools/verify_live.py` | ARC, DOM |

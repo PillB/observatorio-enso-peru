@@ -42,3 +42,22 @@ def test_on_a_phone_only_the_menu_stays_fixed(site, browser):
 def test_on_a_computer_the_whole_header_stays_fixed(site, browser):
     top, down = _scrolled(browser, site[0], 1280, 900)
     assert down == top and down["row"] > 50, (top, down)
+
+
+def test_el_nombre_no_queda_bajo_los_botones_ni_la_cabecera_crece_cuando_llegan(site, browser):
+    """El 25-12-2026: a 360 px el nombre pasaba a tres líneas al llegar los botones (24 px que empujaban la página), y a
+    320 y 370 px el botón de la versión tapaba parte de «Observatorio»."""
+    ctx = browser.new_context(viewport={"width": 320, "height": 640}, locale="es-PE")
+    ctx.add_init_script(PIN_VIEWS + NO_TRACK)
+    pg = ctx.new_page()
+    try:
+        pg.goto(f"{site[0]}#/")
+        expect(pg.locator("main h1")).to_have_count(1, timeout=20000)
+        for w in (320, 350, 359, 360, 370, 385, 386, 390, 430):
+            pg.set_viewport_size({"width": w, "height": 640})
+            name, actions = pg.locator(".brand-name").bounding_box(), pg.locator(".header-actions").bounding_box()
+            assert name["x"] + name["width"] <= actions["x"], (w, name, actions)
+            assert pg.locator(".header-inner").bounding_box()["height"] <= 68, w
+        expect(pg.locator("a.brand")).to_have_accessible_name("Observatorio ENSO Perú")
+    finally:
+        ctx.close()
