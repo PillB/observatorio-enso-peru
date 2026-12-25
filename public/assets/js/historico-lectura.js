@@ -97,11 +97,10 @@ export function inventarioLectura(r) {
 }
 
 const ratioText = (razon, ic) => `${num(razon, 1)} veces (IC 95 %: ${rangoRazon(ic)})`;
-const danos = (peligro) => `daños${peligro && ` por ${peligro}`}`;
 const MORE = { 1: 'más', '-1': 'menos' };
 
 /** Lo que se sabe del área mayor, cuando ahí el intervalo sí queda a un lado. ``area``: {nombre, razon, ic}. */
-const mayorTexto = (a, harm) => ` En ${a.nombre} hubo ${MORE[side(a.ic)]} lugares con ${harm} que en las demás temporadas: ${ratioText(a.razon, a.ic)}.`;
+const mayorTexto = (a) => ` En ${a.nombre} hubo ${MORE[side(a.ic)]} lugares con daños que en las demás temporadas: ${ratioText(a.razon, a.ic)}.`;
 
 /**
  * La razón de El Niño de un lugar: [valor, explicación]. Con seis temporadas con Niño, un distrito casi nunca llega a un
@@ -110,50 +109,45 @@ const mayorTexto = (a, harm) => ` En ${a.nombre} hubo ${MORE[side(a.ic)]} lugare
  * área mayor donde sí se sabe. «Sin diferencia clara» se leía como «aquí El Niño no cambia nada» en Piura, Trujillo,
  * Chiclayo y Tumbes.
  * conteo: [con Niño con daños, con Niño, las demás con daños, las demás]; mayores: áreas de la más chica a la más grande;
- * periodo: [primera temporada, última]; peligro: el que filtra Memoria («vientos fuertes»), o vacío si son todos. La frase
- * dice de dónde salen los conteos, de qué años y de qué peligro: sin eso, «sin daños registrados aquí» era falso en Lurigancho
- * con el filtro de vientos, donde hubo daños de otros peligros en 30 de 45 temporadas.
+ * periodo: [primera temporada, última]. Siempre con todos los peligros y todas las temporadas: con un filtro, seis temporadas
+ * con Niño no alcanzan para decir nada de un distrito, y la frase quedaba falsa de una forma distinta con cada uno.
  */
-export function ninoTarjeta(razon, ic, conteo, mayores, periodo, peligro = '') {
-  if (!conteo[1] || !conteo[3]) return ['—', 'sin datos suficientes']; // las temporadas elegidas no dejan con qué comparar
-  const s = razon ? side(ic) : 0, harm = danos(peligro);
-  return s ? [`${s > 0 ? 'Más' : 'Menos'} lugares con ${harm}`, `que en las demás temporadas: ${ratioText(razon, ic)}`] : sinClaridad(conteo, mayores, periodo, harm);
-}
-
-/** La tarjeta cuando la razón del lugar no se distingue de 1, o no la hay. */
-function sinClaridad(conteo, mayores, periodo, harm) {
+export function ninoTarjeta(razon, ic, conteo, mayores, periodo) {
+  const s = razon ? side(ic) : 0;
+  if (s) return [`${s > 0 ? 'Más' : 'Menos'} lugares con daños`, `que en las demás temporadas: ${ratioText(razon, ic)}`];
   const area = mayores.find((a) => side(a.ic)), hits = conteo[0] + conteo[2];
   if (!hits && !area) return ['—', 'sin datos suficientes'];
-  const more = area ? mayorTexto(area, harm) : ' No quiere decir que El Niño no influya aquí.';
-  const span = `ntre ${periodo[0]} y ${periodo[1]}`;
-  if (!hits) return ['Faltan datos para saberlo', `DesInventar no registra ${harm} aquí e${span}, y puede faltar alguno.${more}`];
-  return ['Faltan años para saberlo', `E${span}, DesInventar registra ${harm} en ${conteo[0]} de ${conteo[1]} temporadas con El Niño y en ${conteo[2]} de ${conteo[3]} de las demás.${more}`];
+  const more = area ? mayorTexto(area) : ' No quiere decir que El Niño no influya aquí.';
+  const span = `las temporadas ${periodo[0]} a ${periodo[1]} (de julio a junio)`; // enero de 1970 es de la temporada 1969
+  if (!hits) return ['Faltan datos para saberlo', `DesInventar no registra daños aquí en ${span}, y puede faltar alguno.${more}`];
+  return ['Faltan años para saberlo', `En ${span}, DesInventar registra daños en ${conteo[0]} de ${conteo[1]} con El Niño y en ${conteo[2]} de ${conteo[3]} de las demás.${more}`];
 }
 
 /** ``ninoTarjeta`` de un área del catálogo (``D``), con la razón de su provincia y su departamento, donde hay más registros y
- * a menudo sí se sabe. ``recs``: los registros que se miran (Memoria los filtra), y ``peligro``, el del filtro en palabras. */
-export function ninoCard(D, area, years, recs = D.recs, peligro = '') {
-  const at = (code) => recs.filter((r) => r.u.startsWith(code));
+ * a menudo sí se sabe. */
+export function ninoCard(D, area, years) {
+  const at = (code) => D.recs.filter((r) => r.u.startsWith(code));
   const ratio = (code) => { const st = M.summarize(at(code), years, D.nino, D.great, D.hom, code.length); return { razon: st.razonNino, ic: st.razonNinoIC }; };
   const own = ratio(area), N = D.sum.nombres;
   const larger = [[4, 'la provincia', N.provincia], [2, 'el departamento', N.departamento]].filter(([n]) => n < area.length)
     .map(([n, what, names]) => { const code = area.slice(0, n); return { nombre: `${what} de ${names[code] || code}`, ...ratio(code) }; });
-  return ninoTarjeta(own.razon, own.ic, M.seasonCounts(at(area), years, D.nino, D.hom), larger, [years[0], years.at(-1)], peligro);
+  return ninoTarjeta(own.razon, own.ic, M.seasonCounts(at(area), years, D.nino, D.hom), larger, [years[0], years.at(-1)]);
 }
 
 /** Lo mismo como parte de un párrafo (la ficha de Memoria), cuando la razón del lugar no alcanza para decir más o menos. */
-export function ninoFrase(D, area, years, recs, peligro = '') {
-  const [title, note] = ninoCard(D, area, years, recs, peligro);
-  return title.startsWith('Faltan') ? `¿Hay más ${danos(peligro)} aquí con El Niño costero? ${title}. ${note}` : '';
+export function ninoFrase(D, area, years) {
+  const [title, note] = ninoCard(D, area, years);
+  return title.startsWith('Faltan') ? `¿Hay más daños aquí con El Niño costero? ${title}. ${note}` : '';
 }
 
 /** «Vientos fuertes» → «vientos fuertes»: una etiqueta dentro de una frase. */
 export const lowerFirst = (t) => t.slice(0, 1).toLowerCase() + t.slice(1);
 
 /** Por qué un área no tiene razón de El Niño. En 828 distritos hay daños, pero solo en uno de los dos grupos de temporadas, y
- * «No aplica o datos insuficientes» contradecía los conteos de la misma ficha. ``evento``: con ese filtro no se compara. */
-export function sinRazon(st, evento = false) {
-  return st.aniosConEvento && !evento ? 'Sin razón: solo hay daños en uno de los dos grupos de temporadas' : 'No aplica o datos insuficientes';
+ * «No aplica o datos insuficientes» contradecía los conteos de la misma ficha. ``filtrado``: con un filtro puede faltar por otra
+ * causa (desde 1998 no hay ninguna temporada con El Niño costero que comparar), y no se dice una que puede ser falsa. */
+export function sinRazon(st, filtrado = false) {
+  return st.aniosConEvento && !filtrado ? 'Sin razón: solo hay daños en uno de los dos grupos de temporadas' : 'No aplica o datos insuficientes';
 }
 
 const pct = (v) => `${num(v * 100, 0)} %`;

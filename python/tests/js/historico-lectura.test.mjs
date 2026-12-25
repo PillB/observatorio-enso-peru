@@ -90,7 +90,7 @@ it('donde el distrito no alcanza, la tarjeta da los conteos y el área mayor don
   assert.equal(title, 'Faltan años para saberlo');
   const seasons = (warm) => years.filter((y) => D.nino.has(y) === warm);
   const hit = (ys) => ys.filter((y) => recs.some((r) => r.u === '200101' && r.o === 'desinventar' && r.hy === y)).length;
-  assert.ok(note.startsWith(`Entre 1970 y ${years.at(-1)}, DesInventar registra daños en ${hit(seasons(true))} de 6 temporadas con El Niño y en ${hit(seasons(false))} de 39 de las demás.`), note);
+  assert.ok(note.startsWith(`En las temporadas 1970 a ${years.at(-1)} (de julio a junio), DesInventar registra daños en ${hit(seasons(true))} de 6 con El Niño y en ${hit(seasons(false))} de 39 de las demás.`), note);
   assert.match(note, / En la provincia de Piura hubo más lugares con daños que en las demás temporadas: 3,9 veces \(IC 95 %: 2,1–7,1\)\.$/);
   // Como la razón, los conteos usan solo la fuente homogénea: un registro de prensa de 1983 no es una temporada con daños.
   assert.deepEqual(M.seasonCounts([{ o: 'curado', hy: 1983 }, { o: 'desinventar', hy: 1984 }], [1983, 1984], new Set([1983]), D.hom), [0, 1, 1, 1]);
@@ -105,50 +105,33 @@ it('donde el distrito no alcanza, la tarjeta da los conteos y el área mayor don
   const caraz = (sources) => M.seasonCounts(recs.filter((r) => r.u === '021201'), years, D.nino, sources);
   const [a, b, c, d] = caraz(D.hom);
   assert.notDeepEqual([a, b, c, d], caraz(null), 'elija otro distrito: este ya no distingue las fuentes');
-  assert.ok(L.ninoCard(D, '021201', years)[1].includes(` en ${a} de ${b} temporadas con El Niño y en ${c} de ${d} de las demás.`));
+  assert.ok(L.ninoCard(D, '021201', years)[1].includes(` en ${a} de ${b} con El Niño y en ${c} de ${d} de las demás.`));
 });
 
 it('sin razón porque un grupo no tiene daños, la tarjeta da los conteos en vez de «sin datos suficientes»', () => {
   // San Pedro de Lloc: con daños en 4 de 6 temporadas con Niño y en ninguna de las demás, de los contrastes más fuertes.
   const [title, note] = L.ninoCard(D, '130701', years);
   assert.equal(title, 'Faltan años para saberlo');
-  assert.match(note, /^Entre 1970 y \d{4}, DesInventar registra daños en 4 de 6 temporadas con El Niño y en 0 de 39 de las demás\. En la provincia de Pacasmayo hubo más/);
+  assert.match(note, /^En las temporadas 1970 a \d{4} \(de julio a junio\), DesInventar registra daños en 4 de 6 con El Niño y en 0 de 39 de las demás\. En la provincia de Pacasmayo hubo más/);
   const none = (mayores) => L.ninoTarjeta(null, [null, null], [0, 6, 0, 39], mayores, [1970, 2014]);
   assert.deepEqual(none([{ nombre: 'la provincia de A', razon: 2, ic: [1.3, 3] }]), ['Faltan datos para saberlo',
-    'DesInventar no registra daños aquí entre 1970 y 2014, y puede faltar alguno. En la provincia de A hubo más lugares con daños que en las demás temporadas: 2,0 veces (IC 95 %: 1,3–3,0).']);
+    'DesInventar no registra daños aquí en las temporadas 1970 a 2014 (de julio a junio), y puede faltar alguno. En la provincia de A hubo más lugares con daños que en las demás temporadas: 2,0 veces (IC 95 %: 1,3–3,0).']);
   assert.equal(none([{ nombre: 'la provincia de A', razon: 2, ic: [0.9, 3] }])[0], '—');
 });
 
 it('la ficha de Memoria no dice que la frecuencia «no cambia» donde faltan años', () => {
-  assert.match(L.ninoFrase(D, '200101', years), /^¿Hay más daños aquí con El Niño costero\? Faltan años para saberlo\. Entre 1970 y .* En la provincia de Piura hubo más/);
+  assert.match(L.ninoFrase(D, '200101', years), /^¿Hay más daños aquí con El Niño costero\? Faltan años para saberlo\. En las temporadas 1970 a .* En la provincia de Piura hubo más/);
   assert.equal(L.ninoFrase(D, '20', years), ''); // ahí la razón alcanza, y la ficha la dice con su intervalo
-  // Memoria filtra por peligro: los conteos y el área mayor salen de los mismos registros que la ficha.
-  assert.equal(L.ninoFrase(D, '200101', years, []), '');
-});
-
-it('con un filtro, la frase dice de qué peligro cuenta, y calla si las temporadas elegidas no dejan con qué comparar', () => {
-  // Lurigancho con «Vientos fuertes» decía «Sin daños registrados aquí», con daños de otros peligros en 30 de 45 temporadas.
-  const wind = recs.filter((r) => r.t === 'Vientos fuertes');
-  assert.ok(recs.some((r) => r.u === '150118' && r.o === 'desinventar') && !wind.some((r) => r.u === '150118' && r.o === 'desinventar'));
-  const larger = [{ nombre: 'la provincia de A', razon: 2, ic: [1.3, 3] }];
-  assert.match(L.ninoTarjeta(null, [null, null], M.seasonCounts(wind.filter((r) => r.u === '150118'), years, D.nino, D.hom), larger, [1970, 2014], 'vientos fuertes')[1],
-    /^DesInventar no registra daños por vientos fuertes aquí entre 1970 y 2014, y puede faltar alguno\. En la provincia de A hubo más lugares con daños por vientos fuertes que/);
-  const river = recs.filter((r) => r.t === 'Desborde de rio');
-  assert.match(L.ninoFrase(D, '200104', years, river, L.lowerFirst('Desborde de río')),
-    /^¿Hay más daños por desborde de río aquí con El Niño costero\? .* DesInventar registra daños por desborde de río en \d de 6 .* más lugares con daños por desborde de río que/);
-  assert.equal(L.ninoTarjeta(2, [1.3, 3], [4, 6, 5, 39], [], [1970, 2014], 'huaycos')[0], 'Más lugares con daños por huaycos');
-  // Desde 1998 no hay ninguna temporada con El Niño costero en la serie: decía «en 0 de 0 temporadas con El Niño».
-  const late = years.filter((y) => y >= 1998);
-  assert.deepEqual(M.seasonCounts(recs, late, D.nino, D.hom).slice(0, 2), [0, 0]);
-  assert.equal(L.ninoFrase(D, '200101', late, recs), '');
-  assert.deepEqual(L.ninoTarjeta(null, [null, null], [3, 6, 0, 0], [], [1970, 1972]), ['—', 'sin datos suficientes']);
+  // Un distrito con un registro solo de enero de 1970 (temporada 1969): «entre 1970 y 2014» decía que no lo había.
+  assert.ok(recs.some((r) => r.u === '150402' && r.o === 'desinventar' && r.d.startsWith('1970-01')));
+  assert.match(L.ninoFrase(D, '150402', years), /DesInventar no registra daños aquí en las temporadas 1970 a 2014 \(de julio a junio\)/);
 });
 
 it('sin razón, la ficha dice por qué en vez de contradecir sus conteos', () => {
   const st = (area, rows = recs) => M.summarize(rows.filter((r) => r.u.startsWith(area)), years, D.nino, D.great, D.hom, area.length);
   assert.equal(st('130701').razonNino, null);
   assert.equal(L.sinRazon(st('130701')), 'Sin razón: solo hay daños en uno de los dos grupos de temporadas');
-  assert.equal(L.sinRazon(st('130701'), true), 'No aplica o datos insuficientes'); // filtrado por evento, no se compara
+  assert.equal(L.sinRazon(st('130701'), true), 'No aplica o datos insuficientes'); // con filtros puede faltar por otra causa
   assert.equal(L.sinRazon(st('130701', [])), 'No aplica o datos insuficientes');
 });
 

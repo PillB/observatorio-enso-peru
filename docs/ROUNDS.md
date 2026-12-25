@@ -79,6 +79,13 @@ probado» (se podía probar).
 6. Un distrito grande tiene más puntos y más emergencias solo por ser grande. Fixed: la tabla trae también la AUC de la
    superficie, y la frase dice que los puntos no le ganan.
 
+**Lo que hallaron la tercera y la cuarta ronda.** La frase sobre El Niño en la ficha de Memoria se corrigió tres veces, y cada
+arreglo trajo otra frase falsa con otro filtro: «Sin daños registrados aquí» con el filtro de vientos en Lurigancho; «0 de 0
+temporadas» desde 1998; «solo hay daños en uno de los dos grupos» cuando el periodo no tiene temporadas con Niño. El tercer
+arreglo, además, daba más lugar en la ficha a lo que venía escrito en un enlace, y ADV lo vetó. Se volvió a R1 y cambió la
+decisión: con un filtro no se compara con El Niño ni con 2017, la ficha dice qué registros cuenta, y un filtro que no es una de
+las opciones se descarta. Es menos código que antes, y los tres revisores habían propuesto lo mismo como alternativa.
+
 **Queda pendiente:**
 
 - Que el equipo GRD confirme los siete puntos de la regla de vientos (`winds.confirmed`), y los de la TSM costera, la
@@ -89,7 +96,7 @@ probado» (se podía probar).
   revisor dio una habilidad de Brier de 0,06 (196 provincias), y por departamento no se puede, porque todos los casos tuvieron
   daños.
 - El correo de bienvenida del boletín todavía dice «al momento», y el formulario, «tras cada actualización del sitio» sin decir
-  que normalmente es una vez al día: se cambian juntos con el próximo cambio de los flujos de n8n, porque obliga a
+  que son unas dos al día: se cambian juntos con el próximo cambio de los flujos de n8n, porque obliga a
   importarlos de nuevo.
 - Que una persona con formación legal lea la licencia del INGEMMET
   ([atribucion-licencias.md](atribucion-licencias.md)). Con esa lectura se corrige también `licencia` en las seis entradas del

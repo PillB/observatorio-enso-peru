@@ -556,7 +556,7 @@ def test_mi_zona_does_not_sound_reassuring_where_the_years_are_not_enough(site, 
     go(page, base, "zona?area=200101")
     card = page.locator(".metric", has_text="Con El Niño costero")
     expect(card).to_contain_text("Faltan años para saberlo", timeout=20000)
-    expect(card).to_contain_text(re.compile(r"Entre 1970 y \d{4}, DesInventar registra daños en \d de 6 temporadas con El Niño y en \d+ de 39 de las demás\. "
+    expect(card).to_contain_text(re.compile(r"En las temporadas 1970 a \d{4} \(de julio a junio\), DesInventar registra daños en \d de 6 con El Niño y en \d+ de 39 de las demás\. "
                                             r"En la provincia de Piura hubo más lugares con daños"))
     assert "Sin diferencia clara" not in page.locator("main").inner_text()
     go(page, base, "zona?area=20")
@@ -588,22 +588,46 @@ def _table_rows(table):
     return [{k: c[k] for k in INVENTORY_COLUMNS} for c in cells]
 
 
-def test_memoria_profile_says_which_filter_it_counts(site, page):
-    """Lurigancho con el filtro «Vientos fuertes» decía «Sin daños registrados aquí», y tuvo daños en 30 de 45 temporadas: nada
-    en la ficha decía que contaba un solo peligro. Desde 1998 decía «0 de 0 temporadas con El Niño»."""
+def test_memoria_profile_compares_el_nino_only_without_filters(site, page):
+    """Con un filtro las frases sobre El Niño quedaban falsas: Lurigancho con «Vientos fuertes» decía «Sin daños registrados
+    aquí» y tuvo daños en 30 de 45 temporadas; desde 1998, «solo hay daños en uno de los dos grupos», y no hay grupo con Niño;
+    y lo ocurrido en 2017 (91 % y 76 %) es de todos los peligros. La ficha dice qué cuenta, y esas frases no salen."""
     base, _ = site
     prof = page.locator(".hz-prof")
-    go(page, base, "memoria?nivel=distrito&area=150118&peligro=viento")
-    expect(prof.locator(".hz-prof-filter")).to_have_text("Con los filtros de arriba, esta ficha cuenta solo: Vientos fuertes.",
-                                                         timeout=20000)
-    expect(prof).to_contain_text("DesInventar no registra daños por vientos fuertes aquí entre 1970 y 2014")
-    go(page, base, "memoria?nivel=distrito&area=200101&desde=1998")
-    expect(prof.locator(".hz-prof-filter")).to_contain_text("temporadas 1998 a hoy", timeout=20000)
-    expect(prof).not_to_contain_text("0 de 0")
-    go(page, base, "memoria?nivel=distrito&area=130701")
-    expect(prof).to_contain_text("DesInventar registra daños en 4 de 6 temporadas con El Niño y en 0 de 39", timeout=20000)
-    expect(prof).to_contain_text("Sin razón: solo hay daños en uno de los dos grupos de temporadas")
+    go(page, base, "memoria?nivel=distrito&area=150118")
+    expect(prof).to_contain_text("¿Hay más daños aquí con El Niño costero? Faltan años para saberlo", timeout=20000)
+    expect(prof).to_contain_text("Este distrito tuvo registros en los dos")
     expect(prof.locator(".hz-prof-filter")).to_have_count(0)
+    for link, words in (("area=150118&peligro=viento", "Vientos fuertes"), ("area=200101&desde=1998", "temporadas 1998 a hoy"),
+                        ("area=130701&evento=nino", "cualquier Niño costero")):
+        go(page, base, f"memoria?nivel=distrito&{link}")
+        expect(prof.locator(".hz-prof-filter")).to_contain_text(f"son solo los del filtro: {words}.", timeout=20000)
+        text = prof.inner_text()
+        for wrong in ("¿Hay más daños aquí", "no registra daños", "Este distrito tuvo registros", "Sin razón"):
+            assert wrong not in text, (link, wrong)
+        assert "No aplica o datos insuficientes" in text, link
+    go(page, base, "memoria?nivel=distrito&area=130701")
+    expect(prof).to_contain_text("DesInventar registra daños en 4 de 6 con El Niño y en 0 de 39", timeout=20000)
+    expect(prof).to_contain_text("Sin razón: solo hay daños en uno de los dos grupos de temporadas")
+    go(page, base, "zona?area=130701")
+    stats = page.locator(".zn-stats")
+    stats.locator("summary").click(timeout=20000)
+    expect(stats).to_contain_text("Con El Niño costero: sin razón: solo hay daños en uno de los dos grupos de temporadas")
+    expect(stats).to_contain_text("donde daba 20-40 % (aquí da 37 %, sin contar el intervalo)")
+
+
+@pytest.mark.parametrize("name", ["peligro", "evento", "desde", "hasta"])
+def test_memoria_never_writes_a_filter_that_is_not_an_option(site, page, name):
+    """Los filtros de la Memoria viajan en la dirección. Un valor que no es una opción se descarta: la página solo escribe
+    sus propias palabras. Un filtro válido sí se aplica."""
+    base, _ = site
+    good = {"peligro": "viento", "evento": "grandes", "desde": "1998", "hasta": "1998"}[name]
+    go(page, base, f"memoria?nivel=distrito&area=150118&{name}={good}")
+    expect(page.locator(".hz-prof-filter")).to_have_count(1, timeout=20000)
+    go(page, base, f"memoria?nivel=distrito&area=150118&{name}=zorzal%20azul")
+    expect(page.locator(".hz-prof")).to_contain_text("Lurigancho", timeout=20000)
+    expect(page.locator(".hz-prof-filter")).to_have_count(0)
+    assert "zorzal" not in page.locator("body").inner_text().lower() and "zorzal" not in page.content().lower()
 
 
 def test_memoria_says_only_what_the_validation_supports(site, page):

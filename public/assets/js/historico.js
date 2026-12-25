@@ -124,21 +124,26 @@ const corrLinks = (links) => {
   return [...by.entries()].map(([h, us], k) => html`${k ? ', ' : ''}${us.length === 1 ? a(us[0], h) : html`${h} (${us.map((u, j) => html`${j ? ', ' : ''}${a(u, `nota ${j + 1}`)}`)})`}`);
 };
 
+const isHazard = (t) => Object.keys(HAZARD_GROUPS).includes(t) || Object.keys(DANGER_LABEL).includes(t);
+
+/** Las opciones del filtro «Evento»: [valor, texto]. */
+const eventOptions = (D) => [['', 'Todos los registros'], ['grandes', 'Solo los grandes Niños'], ...D.great.map((g) => [g, g]), ...(D.ongoing ? [[D.ongoing, `${D.ongoing} (en curso)`]] : []), ['nino', 'Cualquier Niño costero'], ['nina', 'La Niña costera'], ['neutro', 'Años neutros']];
+
+const oneOf = (options, v) => options.some(([k]) => k === v);
+const isSeason = (v) => /^\d{4}$/.test(v);
+
+/** Qué valores de la dirección se aceptan. Los demás se descartan: la página escribe los filtros elegidos, y no el texto que
+ * traiga un enlace. ``evento`` depende del catálogo y se mira al montar la vista. */
+const VALID = {
+  nivel: (v) => oneOf(LEVEL_NAMES, v), metrica: (v) => oneOf(METRICS, v), area: (v) => /^\d{2}(\d{2}){0,2}$/.test(v),
+  peligro: isHazard, desde: isSeason, hasta: isSeason, evento: () => true, cuencas: (v) => v === '1', vista: (v) => oneOf(DT.VIEWS, v),
+  cuenca: (v) => /^\d{1,8}$/.test(v), foco: (v) => /^[rl]:u?\d{1,8}:.{1,80}$/.test(v), mz: (v) => v === '0',
+  dm: (v) => v !== 'anios' && oneOf(DT.BASIN_METRICS, v), celda: (v) => /^[012]{2}$/.test(v),
+};
+
 export function readState() {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
-  const s = { ...DEFAULTS };
-  for (const k of Object.keys(DEFAULTS)) if (q.has(k)) s[k] = q.get(k);
-  if (!LEVEL_NAMES.some(([k]) => k === s.nivel)) s.nivel = DEFAULTS.nivel;
-  if (!METRICS.some(([k]) => k === s.metrica)) s.metrica = DEFAULTS.metrica;
-  if (s.area && !/^\d{2}(\d{2}){0,2}$/.test(s.area)) s.area = '';
-  if (s.cuencas !== '1') s.cuencas = '';
-  if (!DT.VIEWS.some(([k]) => k === s.vista)) s.vista = DEFAULTS.vista;
-  if (!/^\d{1,8}$/.test(s.cuenca)) s.cuenca = '';
-  if (!/^[rl]:u?\d{1,8}:.{1,80}$/.test(s.foco)) s.foco = '';
-  if (s.dm === 'anios' || !DT.BASIN_METRICS.some(([k]) => k === s.dm)) s.dm = '';
-  if (s.mz !== '0') s.mz = '';
-  if (!/^[012]{2}$/.test(s.celda)) s.celda = '';
-  return s;
+  return Object.fromEntries(Object.entries(DEFAULTS).map(([k, own]) => [k, q.has(k) && VALID[k](q.get(k)) ? q.get(k) : own]));
 }
 
 /** Dueño de la dirección de la Memoria pintada (se renueva en cada pintado, ``after``). */
@@ -176,10 +181,14 @@ const rrSign = (st) => (st?.razonNino ? (st.razonNinoIC[0] > 1 ? 1 : st.razonNin
  */
 function statsFor(D, s, recs, years, level = s.nivel) {
   const stats = M.byArea(recs, level, years, D.nino, D.great, D.hom);
-  if (s.evento) for (const st of stats.values()) dropRR(st);
+  for (const st of stats.values()) markFilters(st, s);
   return stats;
 }
-function dropRR(st) { st.razonNino = null; st.razonNinoIC = [null, null]; st.sinComparar = true; return st; }
+const hasFilters = (s) => Boolean(s.evento || s.peligro || s.desde || s.hasta);
+function markFilters(st, s) {
+  if (s.evento) { st.razonNino = null; st.razonNinoIC = [null, null]; }
+  st.filtrado = hasFilters(s);
+}
 
 /** Indicadores sin filtros (para las alertas): por departamento y provincia, calculados una vez. */
 function baseline(D) {
@@ -241,7 +250,7 @@ function metricText(st, metric) {
     case 'anios': return st.aniosCobertura ? `${st.aniosConEvento} de ${st.aniosCobertura} años en DesInventar (IC 95 %: ${pctRange(st.frecuenciaIC)})${st.muestraPequena ? ' · muestra pequeña' : ''}` : 'Fuera del periodo 1970-2015';
     case 'minimo': return st.aniosCobertura ? `al menos ${pct(st.frecuenciaIC[0])} de los años (${st.aniosConEvento} de ${st.aniosCobertura})` : 'Fuera del periodo 1970-2015';
     case 'grandes': return st.grandesNinos.length ? `${st.grandesNinos.length}: ${st.grandesNinos.join(', ')}` : 'Ninguno registrado';
-    case 'razon': return st.razonNino ? `${x1(st.razonNino)} (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)})${rrSign(st) === 0 ? ' · faltan años para saberlo' : ''}` : LEC.sinRazon(st, st.sinComparar);
+    case 'razon': return st.razonNino ? `${x1(st.razonNino)} (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)})${rrSign(st) === 0 ? ' · faltan años para saberlo' : ''}` : LEC.sinRazon(st, st.filtrado);
     case 'registros': return `${n0(st.registros)} registros`;
     case 'muertos': return `${n0(st.muertos)} fallecidos y desaparecidos`;
     case 'afectados': return `${n0(st.afectados)} afectados, damnificados o desplazados`;
@@ -456,6 +465,7 @@ async function mount(root, D, here) {
   // Un código con la forma de un ubigeo pero que no existe (un enlace mal copiado) no abre una ficha vacía.
   const N = D.sum.nombres;
   if (s.area && !(N.departamento[s.area] || N.provincia[s.area] || N.distrito[s.area])) s.area = '';
+  if (!oneOf(eventOptions(D), s.evento)) s.evento = '';
   await abReady();
   if (!here()) return; // se fue durante el reparto A/B (E25, E26)
   const session = (SESSION = ab('memoria'));
@@ -569,11 +579,11 @@ function page(D, s) {
   const stats = statsFor(D, s, recs, years);
   const vals = [...stats.values()].map((st) => metricValue(st, s.metrica)).filter((v) => v !== null);
   const scale = scaleFor(s.metrica, vals, s.nivel);
-  const evOpts = [['', 'Todos los registros'], ['grandes', 'Solo los grandes Niños'], ...D.great.map((g) => [g, g]), ...(D.ongoing ? [[D.ongoing, `${D.ongoing} (en curso)`]] : []), ['nino', 'Cualquier Niño costero'], ['nina', 'La Niña costera'], ['neutro', 'Años neutros']];
+  const evOpts = eventOptions(D);
   const yMin = D.sum.cobertura.anios[0], yMax = D.sum.cobertura.anios[1];
   const label = `Mapa por ${s.nivel}: ${METRICS.find(([k]) => k === s.metrica)[1]}`;
   const nat = M.summarize(recs, years, D.nino, D.great, D.hom);
-  if (s.evento) dropRR(nat);
+  markFilters(nat, s);
   return html`
     ${contextBanner(D)}
     ${howToSection(D)}
@@ -592,7 +602,7 @@ function page(D, s) {
         ${det ? (V?.control || '') : html`<label class="hz-f"><span>Mostrar</span><select class="input" name="metrica">${METRICS.map(([v, t]) => html`<option value="${v}" ${v === s.metrica ? raw('selected') : ''}>${t}</option>`)}</select></label>
         <div class="hz-f hz-f-lvl"><span id="hz-lvl-l">Nivel</span><div class="seg" role="group" aria-labelledby="hz-lvl-l">${LEVEL_NAMES.map(([v, t]) => html`<button type="button" data-nivel="${v}" aria-pressed="${String(v === s.nivel)}">${t}</button>`)}</div></div>`}
         <div class="hz-f hz-search"><label for="hz-q"><span>Buscar lugar</span></label><input class="input" id="hz-q" list="hz-places" placeholder="Distrito, provincia o departamento" autocomplete="off"><datalist id="hz-places"></datalist></div>
-        ${s.evento || s.peligro || s.desde || s.hasta || s.area ? html`<button type="button" class="btn ghost hz-clear" data-clear>Quitar filtros</button>` : ''}
+        ${hasFilters(s) || s.area ? html`<button type="button" class="btn ghost hz-clear" data-clear>Quitar filtros</button>` : ''}
       </form>
       <div class="hz-grid">
         ${det ? detailBox(D, s, V, recs, years) : html`<div class="hz-mapbox">
@@ -701,7 +711,7 @@ function profileShell(D, s, recs, years) {
   const mine = recs.filter((r) => r.u.startsWith(code));
   const lvl = code.length === 6 ? 'distrito' : code.length === 4 ? 'provincia' : 'departamento';
   const st = M.summarize(mine, years, D.nino, D.great, D.hom, code.length);
-  if (s.evento) dropRR(st);
+  markFilters(st, s);
   const pop = population(D, code);
   const a = code.length === 6 ? D.attrs.get(code) : null;
   const months = new Array(12).fill(0);
@@ -715,11 +725,11 @@ function profileShell(D, s, recs, years) {
   const hz = st.peligros.slice(0, 6);
   const maxHz = hz[0]?.[1] || 1;
   const parents = code.length > 2 ? html`<p class="muted small">${code.length === 6 ? html`Provincia de <button type="button" class="linkish" data-area="${code.slice(0, 4)}">${D.sum.nombres.provincia[code.slice(0, 4)]}</button> · ` : ''}Departamento de <button type="button" class="linkish" data-area="${code.slice(0, 2)}">${D.sum.nombres.departamento[code.slice(0, 2)]}</button></p>` : '';
-  const rep = repeatEvidence(D, code, st);
+  const rep = st.filtrado ? '' : repeatEvidence(D, code, st);
   const sign = rrSign(st);
   const expect = st.registros ? html`<div class="hz-expect"><h4 class="hz-h4">Si se repite un gran Niño</h4><p>${greatRecs.length
     ? html`En ${st.grandesNinos.join(', ')} hubo registros aquí, sobre todo de ${greatTypes.join(', ').toLowerCase()}.`
-    : 'Los grandes Niños no dejaron registros aquí en las fuentes del catálogo; eso no garantiza que no ocurra (la cobertura es incompleta).'} ${rep} ${peakM.length ? `Los meses con más registros son ${peakM.join(' y ')}.` : ''} ${sign === 1 ? `En temporadas con Niño costero hubo ${x1(st.razonNino)} lugares con daños por año que en las demás (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}).` : sign === -1 ? 'Aquí los daños fueron menos frecuentes en temporadas con Niño costero (en la sierra sur el Niño suele traer sequía en lugar de lluvias).' : s.evento ? '' : LEC.ninoFrase(D, code, years, recs, LEC.lowerFirst(hazardWords(s)))}</p></div>` : '';
+    : 'Los grandes Niños no dejaron registros aquí en las fuentes del catálogo; eso no garantiza que no ocurra (la cobertura es incompleta).'} ${rep} ${peakM.length ? `Los meses con más registros son ${peakM.join(' y ')}.` : ''} ${sign === 1 ? `En temporadas con Niño costero hubo ${x1(st.razonNino)} lugares con daños por año que en las demás (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}).` : sign === -1 ? 'Aquí los daños fueron menos frecuentes en temporadas con Niño costero (en la sierra sur el Niño suele traer sequía en lugar de lluvias).' : st.filtrado ? '' : LEC.ninoFrase(D, code, years)}</p></div>` : '';
   return html`<div class="hz-prof">
     <div class="hz-prof-top"><h3 class="hz-prof-h">${shortName(D, code)} <span class="muted small">(${lvl})</span></h3><button type="button" class="icon-btn" data-area="" aria-label="Cerrar la ficha">${raw(ICON.close)}</button></div>
     ${parents}
@@ -1206,15 +1216,16 @@ function methodSection(D) {
 // ---------------------------------------------------------------------------
 // Tabla de registros y descargas (historico-tabla.js)
 // ---------------------------------------------------------------------------
-const hazardWords = (s) => (s.peligro ? HAZARD_GROUPS[s.peligro]?.[0] || dl(s.peligro) : '');
 /** Qué cuenta la ficha de un lugar cuando hay filtros: sin decirlo, «no dejaron registros aquí» parecía de todos los peligros. */
-const filterNote = (D, s) => (s.evento || s.peligro || s.desde || s.hasta
-  ? html`<p class="hz-prof-filter small">Con los filtros de arriba, esta ficha cuenta solo: <strong>${filterWords(D, { ...s, area: '' })}</strong>.</p>` : '');
+const filterNote = (D, s) => (hasFilters(s)
+  ? html`<p class="hz-prof-filter small">Los registros que cuenta esta ficha son solo los del filtro: <strong>${filterWords(D, { ...s, area: '' })}</strong>. El peligro identificado hoy y las emergencias oficiales no cambian con él. Para comparar los años con y sin El Niño, quite los filtros.</p>` : '');
+
+const hazardWords = (t) => HAZARD_GROUPS[t]?.[0] || dl(t);
 
 /** Los filtros que siguen la tabla y la ficha, en palabras. */
 function filterWords(D, s) {
   const ev = { grandes: 'solo los grandes Niños', nino: 'cualquier Niño costero', nina: 'La Niña costera', neutro: 'años neutros' }[s.evento] || s.evento;
-  const parts = [s.area && areaName(D, s.area), hazardWords(s), ev, (s.desde || s.hasta) && `temporadas ${s.desde || 'desde el inicio'} a ${s.hasta || 'hoy'}`].filter(Boolean);
+  const parts = [s.area && areaName(D, s.area), s.peligro && hazardWords(s.peligro), ev, (s.desde || s.hasta) && `temporadas ${s.desde || 'desde el inicio'} a ${s.hasta || 'hoy'}`].filter(Boolean);
   return parts.length ? parts.join(' · ') : 'sin filtros: todo el catálogo';
 }
 
