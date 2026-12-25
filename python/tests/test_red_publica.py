@@ -15,7 +15,7 @@ from enso.red_publica import is_public, only_public
     ("200.48.225.130", True), ("8.8.8.8", True), ("2606:4700::1111", True), ("64:ff9b::808:808", True), ("::ffff:8.8.8.8", True),
     ("127.0.0.1", False), ("10.0.0.5", False), ("192.168.1.1", False), ("172.16.0.1", False), ("169.254.169.254", False),
     ("100.64.0.1", False), ("0.0.0.0", False), ("224.0.0.1", False), ("::1", False), ("fe80::1%en0", False), ("fd00::1", False),
-    ("::ffff:192.168.1.1", False), ("64:ff9b::a00:5", False), ("", False), ("router", False)])
+    ("::ffff:192.168.1.1", False), ("fec0::1", False), ("2002:c0a8:101::1", False), ("64:ff9b::a00:5", False), ("", False), ("router", False)])
 def test_what_counts_as_the_internet(address, public):
     assert is_public(address) is public
 
@@ -88,11 +88,30 @@ def test_a_redirect_to_the_local_network_is_not_followed():
     assert asked == ["https://www.senamhi.gob.pe/"]
 
 
-def test_every_client_that_asks_for_a_source_from_the_collector_is_protected():
-    """Las páginas ajenas se piden con ``httpx.Client`` en estos dos programas: ninguno se crea sin la protección."""
-    from pathlib import Path
+def test_every_client_that_asks_from_the_kit_is_protected():
+    """Las páginas ajenas se piden con ``httpx.Client``: en el kit ninguno se crea sin la protección, salvo los que solo
+    hablan con la API de GitHub y los de ``enso`` que usa el sitio en Actions y el recolector no llama."""
+    import re
 
-    tools = Path(__file__).resolve().parents[1] / "tools"
-    for name in ("peru_collector.py", "collector_check.py"):
-        text = (tools / name).read_text(encoding="utf-8")
-        assert text.count("httpx.Client(timeout") == text.count("only_public(httpx.Client(timeout") > 0, name
+    from tools import collector_kit
+
+    bare, loose = set(), []
+    for rel, path in collector_kit.kit_files().items():
+        if not rel.endswith(".py") or rel.endswith("/red_publica.py"):
+            continue
+        text = path.read_text(encoding="utf-8")
+        if re.search(r"(?<!only_public\()httpx\.Client\(", text):
+            bare.add(rel.removeprefix("python/"))
+        loose += [f"{rel}: {m.group(1)}" for m in re.finditer(r"httpx\.(?:get|post|stream)\((.{0,40})", text)
+                  if not m.group(1).startswith('f"https://api.github.com/')]
+    assert bare == {"tools/collector_service.py", "enso/fetch.py", "enso/sourcefeed.py", "enso/tablero/ext_envio.py", "enso/tablero/pro_red.py"}
+    assert loose == []
+
+
+def test_the_probe_of_the_registry_does_not_reach_the_local_network(local_server):
+    from tools.probe_sources import probe
+
+    port, seen = local_server
+    url = f"http://127.0.0.1:{port}/estado"
+    got = probe([url], "prueba", timeout=5, expect={})[url]
+    assert seen == [] and got["http"] is None and got["class"] != "ok"

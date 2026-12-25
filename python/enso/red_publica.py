@@ -24,7 +24,9 @@ def is_public(address: str) -> bool:
     except ValueError:
         return False
     if ip.version == 6:
-        inner = ip.ipv4_mapped or (ipaddress.ip_address(int(ip) & 0xFFFFFFFF) if ip in _NAT64 else None)
+        if ip.is_site_local:  # fec0::/10, la red local de antes: ``is_global`` la da por buena
+            return False
+        inner = ip.ipv4_mapped or ip.sixtofour or (ipaddress.ip_address(int(ip) & 0xFFFFFFFF) if ip in _NAT64 else None)
         ip = inner or ip
     return ip.is_global and not ip.is_multicast
 

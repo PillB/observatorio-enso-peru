@@ -93,6 +93,40 @@ jobs:
           name: recolector-peru
           path: dist/
           retention-days: 30
+      # Lo que GitHub contestaría a ACTUALIZAR si este commit ya estuviera en main, y el mismo kit con un archivo
+      # cambiado: el trabajo de Windows actualiza una instalación con cada uno, sin salir a internet.
+      - name: What ACTUALIZAR would download
+        run: |
+          mkdir -p web/bueno web/cambiado
+          git -c core.quotePath=false ls-tree -r --format='{"path":"%(path)","type":"%(objecttype)","sha":"%(objectname)"}' HEAD \
+            | jq -s '{truncated: false, tree: .}' > web/bueno/tree.json
+          echo '{"status": "ahead", "commits": []}' > web/bueno/compare.json
+          cp dist/* web/bueno/ && cp web/bueno/*.json web/cambiado/
+          python - <<'PY'
+          import hashlib, zipfile
+          from pathlib import Path
+          out = Path("web/cambiado/recolector-peru.zip")
+          with zipfile.ZipFile("dist/recolector-peru.zip") as z, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as w:
+              for i in z.infolist():
+                  w.writestr(i, z.read(i) + (b"# cambiado\n" if i.filename.endswith("/peru_collector.py") else b""))
+          Path(f"{out}.sha256").write_text(f"{hashlib.sha256(out.read_bytes()).hexdigest()}  {out.name}\n")
+          PY
+          python python/tools/kit_origin.py comprobar web/bueno/recolector-peru.zip web/bueno/compare.json web/bueno/tree.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: actualizar-de-prueba
+          path: web/
+          retention-days: 3
+      # La comprobación la hace el kit ya instalado: si cambia lo que exige, los equipos quedan sin poder actualizar.
+      # Va al final, con los archivos ya subidos: lo que haga el programa publicado no llega a ellos.
+      - name: Would the published kit accept this one?
+        run: |
+          mkdir publicado
+          curl -fsSL -o publicado/kit.zip "https://github.com/$GITHUB_REPOSITORY/releases/download/recolector-kit/recolector-peru.zip" &&
+            unzip -p publicado/kit.zip recolector-peru/python/tools/kit_origin.py > publicado/kit_origin.py ||
+            { echo "El kit publicado no trae la comprobación: nada que comparar."; exit 0; }
+          python -I publicado/kit_origin.py comprobar web/bueno/recolector-peru.zip web/bueno/compare.json web/bueno/tree.json ||
+            echo "::warning::El kit publicado no aceptaría este: esos equipos tendrían que instalar con el .zip (docs/servidor-peru.md, Mantenimiento)."
 
   # Las pruebas en macOS van al final del trabajo «install (macos-latest)»: GitHub da pocos equipos macOS (35 trabajos
   # quedaron sin ninguno entre el 11 y el 24-12-2026) y así cada corrida pide uno en vez de dos.
@@ -126,6 +160,11 @@ jobs:
         with:
           name: recolector-peru
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: runner.os == 'Windows'
+        with:
+          name: actualizar-de-prueba
+          path: web
 
       - name: Install, verify, fire the task and uninstall (Windows PowerShell 5.1)
         if: runner.os == 'Windows'
@@ -152,6 +191,31 @@ jobs:
           $state | Format-List
           Get-Content "$dest\logs\recolector.log" -Tail 20
           if ($state.trigger -ne 'prueba' -or $state.exit_code -ne 3) { throw 'La tarea programada no corrió como se esperaba' }
+
+          # ACTUALIZAR con las descargas simuladas: el kit cambiado no toca nada; el bueno se instala y conserva el token.
+          $stub = Join-Path $env:RUNNER_TEMP 'actualizar.ps1'
+          Set-Content -LiteralPath $stub -Encoding UTF8 -Value @'
+          param([string]$Web, [string]$Installer)
+          $global:Web = $Web
+          function global:Invoke-WebRequest {
+              param($Uri, $Headers, $OutFile, [switch]$UseBasicParsing)
+              $name = if ($Uri -like '*/compare/*...main') { 'compare.json' } elseif ($Uri -like '*/git/trees/*') { 'tree.json' } else { Split-Path -Leaf $Uri }
+              Copy-Item -LiteralPath (Join-Path $global:Web $name) -Destination $OutFile
+          }
+          & $Installer -Actualizar -NoInteractivo
+          exit $LASTEXITCODE
+          '@
+          $probe = "$dest\LICENSE"
+          foreach ($case in 'cambiado', 'bueno') {
+              Remove-Item -LiteralPath $probe -ErrorAction SilentlyContinue
+              $web = (Resolve-Path "web\$case").Path
+              $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $stub -Web $web -Installer "$dest\collector\instalar.ps1" | Out-String
+              $code = $LASTEXITCODE
+              Write-Host $out
+              if ((Get-Content "$dest\.env" -Raw) -notmatch 'GITHUB_TOKEN=github_pat_') { throw "ACTUALIZAR ($case) perdió el token" }
+              if ($case -eq 'cambiado' -and ($code -eq 0 -or (Test-Path $probe) -or $out -notmatch 'no se instaló nada')) { throw 'ACTUALIZAR instaló un kit cambiado' }
+              if ($case -eq 'bueno' -and (-not (Test-Path $probe) -or $out -notmatch 'Actualización terminada')) { throw 'ACTUALIZAR no instaló el kit bueno' }
+          }
 
           # Una carpeta ajena (un proyecto con su .venv) no se toma ni se borra,
           # y desinstalarla no le quita la tarea ni el menú Inicio a la instalación en uso.

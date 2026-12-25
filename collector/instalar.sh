@@ -207,8 +207,8 @@ copy_kit() {
   [ "$ok" = 1 ] || die "No se pudieron poner los archivos nuevos en $DEST." \
     "Revisar los permisos de la carpeta y volver a ejecutar INSTALAR."
   find "$DEST" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
-  # Un zip abierto con «python -m zipfile» (ACTUALIZAR), una memoria USB o una
-  # carpeta en la nube pierden el permiso de ejecución de los lanzadores.
+  # El kit que escribe ACTUALIZAR, o el que pasó por una memoria USB o por una
+  # carpeta en la nube, llega sin el permiso de ejecución de los lanzadores.
   chmod +x "$DEST"/*.command "$DEST"/otras-acciones/*.command "$DEST"/collector/*.sh 2>/dev/null || true
   if [ "$OS" = "Darwin" ]; then xattr -dr com.apple.quarantine "$DEST" 2>/dev/null || true; fi
   say "Archivos copiados a $DEST"
@@ -430,7 +430,8 @@ check_origin() {  # carpeta python
       { [ -n "$token" ] && curl -fsSL -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $token" -o "$1/$name.json" "$API_URL/$path"; } ||
       { say "GitHub no respondió a la comprobación del kit."; return 1; }
   done
-  "$2" "$tool" comprobar "$1/recolector-peru.zip" "$1/compare.json" "$1/tree.json"
+  # Escribe ella misma los archivos que comprobó: el .zip no se vuelve a abrir.
+  "$2" "$tool" comprobar "$1/recolector-peru.zip" "$1/compare.json" "$1/tree.json" "$1/recolector-peru"
 }
 
 do_update() {
@@ -445,7 +446,6 @@ do_update() {
   local py="$VPY"
   [ -x "$py" ] || py="$(command -v python3)"
   check_origin "$tmp" "$py" || { rm -rf "$tmp"; die "El kit descargado no se pudo comprobar contra el repositorio: no se instaló nada." "Repetir más tarde. Si vuelve a pasar, avisar a quien mantiene el sitio. El recolector sigue como estaba."; }
-  "$py" -m zipfile -e "$tmp/recolector-peru.zip" "$tmp" || { rm -rf "$tmp"; die "No se pudo descomprimir el kit."; }
   bash "$tmp/recolector-peru/collector/instalar.sh" --destino "$DEST" --no-interactivo; code=$?
   rm -rf "$tmp"
   return $code

@@ -73,6 +73,55 @@ def test_a_version_out_of_main_or_an_incomplete_answer_stops_the_update():
     assert ko.problems(_zip(missing), AHEAD, tree) == ["falta python/tools/kit_origin.py"]
 
 
+def _crafted(change) -> zipfile.ZipFile:
+    """Un kit bueno con una entrada más, armada a mano."""
+    buf = io.BytesIO(_zip(CODE).fp.getvalue())
+    with zipfile.ZipFile(buf, "a") as z:
+        info = zipfile.ZipInfo(ko.ROOT + "LICENSE")
+        change(info)
+        z.writestr(info, CODE.get("LICENSE", b"MIT\n"))
+    return zipfile.ZipFile(buf)
+
+
+@pytest.mark.parametrize("change", [
+    lambda i: setattr(i, "extra", b"\x75\x70\x04\x00abcd"),  # otra ruta en los datos extra
+    lambda i: setattr(i, "filename", ko.ROOT + "LICENSE/"), lambda i: setattr(i, "filename", ko.ROOT + "python//x.py"),
+    lambda i: setattr(i, "filename", ko.ROOT + "x.py:oculto"), lambda i: setattr(i, "filename", ko.ROOT + "KIT.json")])
+def test_an_entry_that_another_program_could_read_differently_stops_the_update(change):
+    tree = _tree({**CODE, "LICENSE": b"MIT\n"})
+    assert ko.problems(_crafted(lambda i: None), AHEAD, tree) == []
+    with pytest.raises((ValueError, zipfile.BadZipFile)):  # Python 3.13 ya rechaza al abrirlo el de los datos extra
+        ko.problems(_crafted(change), AHEAD, tree)
+
+
+def test_a_name_cut_by_a_null_byte_stops_the_update():
+    """zipfile corta el nombre en el byte nulo; otro programa puede no hacerlo."""
+    raw = _crafted(lambda i: setattr(i, "filename", ko.ROOT + "LICENSE#.py")).fp.getvalue().replace(b"LICENSE#.py", b"LICENSE\0.py")
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    assert ko.ROOT + "LICENSE" in z.namelist()
+    with pytest.raises(ValueError, match="rutas"):
+        ko.problems(z, AHEAD, _tree({**CODE, "LICENSE": b"MIT\n"}))
+
+
+def test_an_older_kit_does_not_replace_a_newer_one():
+    old, new = ({"commit": c * 40, "version": f"2026.12.{d}-{c * 7}"} for c, d in (("a", "20"), ("b", "25")))
+    assert ko.older(new, old, {}) == [] and ko.older(new, new, {}) == [] and ko.older(new, {}, {}) == []
+    assert ko.older(old, new, {}) and ko.older({**old, "version": new["version"]}, new, {"commits": [{"sha": "b" * 40}]})
+
+
+def test_it_writes_what_it_checked_and_nothing_when_it_refuses(tmp_path):
+    (tmp_path / "kit.zip").write_bytes(_zip(CODE).fp.getvalue())
+    (tmp_path / "compare.json").write_text(json.dumps(AHEAD))
+    args = ["comprobar", *(str(tmp_path / n) for n in ("kit.zip", "compare.json", "tree.json", "nuevo"))]
+    (tmp_path / "tree.json").write_text(json.dumps(_tree({})))
+    assert ko.main(args) == 1 and not (tmp_path / "nuevo").exists()
+    (tmp_path / "tree.json").write_text(json.dumps(_tree(CODE)))
+    assert ko.main(args) == 0
+    assert {p.relative_to(tmp_path / "nuevo").as_posix() for p in (tmp_path / "nuevo").rglob("*") if p.is_file()} == {*CODE, "kit.json"}
+    assert all((tmp_path / "nuevo" / rel).read_bytes() == data for rel, data in CODE.items())
+    assert ko.main(args) == 2  # una carpeta que ya existe no se mezcla
+
+
 @pytest.mark.parametrize("commit", [None, "main", "a" * 39, "a" * 40 + "/../x", "A" * 40])
 def test_the_commit_goes_into_an_address_only_if_it_is_one(commit):
     with pytest.raises(ValueError):
@@ -84,7 +133,7 @@ def test_the_commit_goes_into_an_address_only_if_it_is_one(commit):
 INSTALLER = b'#!/bin/bash\necho "$@" > "$ENSO_PRUEBA/instalado"\n'
 
 
-def _update(tmp_path, *, files=None, tree=None, status="ahead", down=()):
+def _update(tmp_path, *, files=None, tree=None, status="ahead", down=(), installed=None):
     """Corre ``instalar.sh --actualizar`` de una instalación de mentira. Devuelve (código, salida, si instaló)."""
     good = {**CODE, "collector/instalar.sh": INSTALLER}
     web = tmp_path / "web"
@@ -107,7 +156,7 @@ sys.exit(22) if name in {list(down)!r} else shutil.copy({str(web)!r} + "/" + nam
     for rel in ("collector/instalar.sh", "python/tools/kit_origin.py"):
         (dest / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(REPO / rel, dest / rel)
-    (dest / "kit.json").write_text("{}")
+    (dest / "kit.json").write_text(json.dumps(installed or {}))
     (dest / ".instalacion-recolector").write_text("")
     env = {**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}", "ENSO_PRUEBA": str(tmp_path), "HOME": str(tmp_path)}
     r = subprocess.run(["bash", str(dest / "collector/instalar.sh"), "--actualizar", "--no-interactivo", "--destino", str(dest)],
@@ -126,7 +175,8 @@ def test_update_installs_a_kit_of_the_repository(tmp_path):
 
 @pytestmark_bash
 @pytest.mark.parametrize("case", [
-    {"files": {"python/tools/peru_collector.py": b"# otro\n"}}, {"status": "diverged"}, {"down": ("tree",)}, {"down": ("compare",)}])
+    {"files": {"python/tools/peru_collector.py": b"# otro\n"}}, {"status": "diverged"}, {"down": ("tree",)}, {"down": ("compare",)},
+    {"installed": {"commit": "c" * 40, "version": "2026.12.25-ccccccc"}, "files": {"kit.json": json.dumps({"commit": COMMIT, "version": "2026.12.24-aaaaaaa"}).encode()}}])
 def test_update_installs_nothing_that_it_could_not_check(tmp_path, case):
     """El sha256 descargado coincide en todos: no alcanza."""
     code, out, installed = _update(tmp_path, **case)

@@ -5,10 +5,11 @@ con el que tiene git en la rama principal: el kit nombra su commit (``kit.json``
 contenido de cada archivo tiene que ser el de ese commit.
 
   python kit_origin.py commit recolector-peru.zip                      → escribe el commit
-  python kit_origin.py comprobar recolector-peru.zip compare.json tree.json
+  python kit_origin.py comprobar recolector-peru.zip compare.json tree.json [carpeta]
 
 Los dos JSON los baja el instalador (``/compare/<commit>...main`` y ``/git/trees/<commit>?recursive=1`` de la API de GitHub) con la
-herramienta de su sistema. Solo usa la biblioteca estándar: corre también sin el entorno del recolector.
+herramienta de su sistema. Con ``carpeta``, escribe ahí los archivos que comprobó: otro programa podría leer del mismo .zip algo
+distinto. Tampoco acepta un kit más viejo que el instalado. Solo usa la biblioteca estándar: corre también sin el entorno.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import json
 import re
 import sys
 import zipfile
+from pathlib import Path
 
 ROOT = "recolector-peru/"
 BOM = b"\xef\xbb\xbf"
@@ -56,16 +58,20 @@ def kit_commit(z: zipfile.ZipFile) -> str:
     return commit
 
 
-def _odd(name: str) -> bool:
-    return not name.startswith(ROOT) or "\\" in name or ".." in name.split("/")
+def _odd(info: zipfile.ZipInfo) -> bool:
+    """Una entrada como no las escribe ``collector_kit``. El nombre original y los datos extra pueden decirle otra ruta a
+    otro programa que abra el mismo .zip."""
+    name = info.filename
+    return (info.orig_filename != name or bool(info.extra) or not name.startswith(ROOT) or name.endswith("/")
+            or any(c in name for c in "\\:") or bool({"", ".", ".."} & set(name.split("/"))))
 
 
 def _entries(z: zipfile.ZipFile) -> dict[str, bytes]:
-    names = [n for n in z.namelist() if not n.endswith("/")]
-    odd = [n for n in names if _odd(n)]
-    if odd or len(set(names)) != len(names):
-        raise ValueError(f"el kit trae rutas que no corresponden: {(odd or names)[:3]}")
-    return {n[len(ROOT):]: z.read(n) for n in names}
+    infos = z.infolist()
+    odd = [i.filename for i in infos if _odd(i)]
+    if odd or len({i.filename.lower() for i in infos}) != len(infos):
+        raise ValueError(f"el kit trae rutas que no corresponden: {odd[:3] or 'repetidas'}")
+    return {i.filename[len(ROOT):]: z.read(i) for i in infos}
 
 
 def _of_the_repo(rel: str, data: bytes, known: dict[str, str]) -> bool:
@@ -84,6 +90,39 @@ def problems(z: zipfile.ZipFile, compare: dict, tree: dict) -> list[str]:
     return [f"falta {rel}" for rel in sorted(REQUIRED - files.keys())] + [f"{rel} no es el del repositorio" for rel in strange]
 
 
+def _day(manifest: dict) -> str:
+    """El día de la versión (``2026.12.25-abc1234``), o nada."""
+    found = re.match(r"\d{4}\.\d\d\.\d\d(?=-)", str(manifest.get("version") or ""))
+    return found.group() if found else ""
+
+
+def older(new: dict, installed: dict, compare: dict) -> list[str]:
+    """Un kit viejo también es del repositorio: volver a uno traería de vuelta lo que ya se corrigió. ``compare`` trae los
+    commits de la rama principal posteriores al del kit nuevo (hasta 250); para uno más viejo está el día."""
+    later = {c.get("sha") for c in compare.get("commits") or []}
+    if installed.get("commit") in later or _day(new) < _day(installed):
+        return ["es más viejo que el instalado"]
+    return []
+
+
+def installed_manifest() -> dict:
+    """El ``kit.json`` de la instalación donde está este programa; vacío fuera de una."""
+    try:
+        found = json.loads((Path(__file__).resolve().parents[2] / "kit.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return found if isinstance(found, dict) else {}
+
+
+def write(z: zipfile.ZipFile, folder: Path) -> None:
+    """Los archivos comprobados, en una carpeta nueva."""
+    folder.mkdir(parents=True)
+    for rel, data in _entries(z).items():
+        target = folder / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+
+
 def main(argv: list[str]) -> int:
     try:
         with zipfile.ZipFile(argv[1]) as z:
@@ -92,7 +131,9 @@ def main(argv: list[str]) -> int:
                 print(commit)
                 return 0
             compare, tree = (json.load(open(p, encoding="utf-8-sig")) for p in argv[2:4])
-            bad = problems(z, compare, tree)
+            bad = problems(z, compare, tree) or older(json.loads(z.read(f"{ROOT}kit.json")), installed_manifest(), compare)
+            if not bad and len(argv) > 4:
+                write(z, Path(argv[4]))
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, zipfile.BadZipFile) as exc:
         print(f"No se pudo comprobar el origen del kit: {exc}", file=sys.stderr)
         return 2

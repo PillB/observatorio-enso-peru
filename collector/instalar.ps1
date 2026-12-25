@@ -416,11 +416,18 @@ function Test-KitOrigin([string]$Folder, [string]$Zip) {
         try { Invoke-WebRequest -Uri "$ApiUrl/$($paths[$name])" -Headers $headers -OutFile $file -UseBasicParsing }
         catch {
             $token = Get-EnvValue (Read-EnvFile) 'GITHUB_TOKEN'
-            if (-not $token) { Exit-WithError 'GitHub no respondió a la comprobación del kit: no se instaló nada.' $hint }
-            Invoke-WebRequest -Uri "$ApiUrl/$($paths[$name])" -Headers ($headers + @{ Authorization = "Bearer $token" }) -OutFile $file -UseBasicParsing
+            $answered = $false
+            if ($token) {
+                try {
+                    Invoke-WebRequest -Uri "$ApiUrl/$($paths[$name])" -Headers ($headers + @{ Authorization = "Bearer $token" }) -OutFile $file -UseBasicParsing
+                    $answered = $true
+                } catch { Write-Info "GitHub: $($_.Exception.Message)" }
+            }
+            if (-not $answered) { Exit-WithError 'GitHub no respondió a la comprobación del kit: no se instaló nada.' $hint }
         }
     }
-    & $VenvPy $tool comprobar $Zip (Join-Path $Folder 'compare.json') (Join-Path $Folder 'tree.json')
+    # Escribe ella misma los archivos que comprobó: el .zip no se vuelve a abrir.
+    & $VenvPy $tool comprobar $Zip (Join-Path $Folder 'compare.json') (Join-Path $Folder 'tree.json') (Join-Path $Folder 'recolector-peru')
     if ($LASTEXITCODE -ne 0) { Exit-WithError 'El kit descargado no se pudo comprobar contra el repositorio: no se instaló nada.' $hint }
 }
 
@@ -453,7 +460,6 @@ function Invoke-Update {
         $actual = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
         if ($expected -ne $actual) { Exit-WithError 'El kit descargado no coincide con su sha256.' 'Repetir más tarde.' }
         Test-KitOrigin $tmp $zip
-        Expand-Archive -Path $zip -DestinationPath $tmp -Force
         $installer = Join-Path $tmp 'recolector-peru\collector\instalar.ps1'
         $argsList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $installer, '-Destino', $Destino, '-NoInteractivo')
         $code = Invoke-Visible 'powershell.exe' $argsList $tmp

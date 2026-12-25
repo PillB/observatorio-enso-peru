@@ -437,9 +437,13 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
 - **Actualizar:** `otras-acciones/ACTUALIZAR` descarga la última versión
   del kit, comprueba su sha256 y que cada archivo sea el de un commit de la
   rama principal (`kit_origin.py` de la instalación que ya está), y la
-  instala conservando el token. Si GitHub no responde o algo no coincide, no
-  instala nada y el recolector sigue como estaba. También
-  se puede descargar el .zip nuevo y ejecutar `INSTALAR`. Cada kit anota
+  instala conservando el token. Si GitHub no responde, algo no coincide o el
+  kit es más viejo que el instalado, no instala nada y el recolector sigue
+  como estaba. También
+  se puede descargar el .zip nuevo y ejecutar `INSTALAR`, que no hace esa
+  comprobación: es el camino de vuelta a una versión anterior, y el que
+  queda si una versión publicada retira `kit_origin.py` (la instalada la
+  exige y rechaza la nueva). Cada kit anota
   en `index.json` y en el latido lo que sabe recolectar (`contract`, un
   número); cuando el sitio pasa a necesitar algo que solo baja un kit
   nuevo, sube el mínimo (`MIN_COLLECTOR_CONTRACT` en
