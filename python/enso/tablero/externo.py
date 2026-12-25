@@ -139,6 +139,7 @@ def _opciones(argv) -> argparse.Namespace:
     ap.add_argument("--corte")
     ap.add_argument("--ahora")
     ap.add_argument("--estado", type=Path)
+    ap.add_argument("--lento", type=Path, help="lo que dejó ext_lento: los boletines que no caben en esta corrida")
     ap.add_argument("--reporte", type=Path)
     ap.add_argument("--fixtures", type=Path)
     ap.add_argument("--modo", choices=("demo", "real"), default="real")
@@ -175,8 +176,8 @@ def _memoria(ruta: Optional[Path]) -> dict:
 
 def _estado(a: argparse.Namespace) -> dict:
     """La memoria de la corrida anterior o, con respuestas archivadas, la que las acompaña."""
-    memoria = _memoria(a.estado)
-    return memoria or _memoria(a.fixtures / "estado-inicial.json" if a.fixtures else None)
+    memoria = _memoria(a.estado) or _memoria(a.fixtures / "estado-inicial.json" if a.fixtures else None)
+    return {**memoria, **_memoria(a.lento)}
 
 
 def escribe(ruta: Path, datos) -> None:

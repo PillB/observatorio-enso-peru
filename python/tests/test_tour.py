@@ -312,6 +312,68 @@ def test_tour_follows_resizes_rotation_and_theme_changes(site, browser):
         ctx.close()
 
 
+@pytest.mark.parametrize("w,h", [(390, 844), (820, 1180), (1366, 768)])
+def test_the_tour_window_leaves_the_opened_section_and_version_panel_in_view(site, browser, w, h):
+    """El primer paso del «Inicio rápido» dice «toque una para ver sus pestañas» y habla del botón «Versión», y su ventana
+    tapaba la lista y el panel que se abrían (en el teléfono, las 12 pestañas de los cuatro menús)."""
+    base, _ = site
+    ctx, pg = _ctx(browser, w, h)
+    covered = """(sel) => [...document.querySelectorAll(sel)].filter((e) => {
+        const r = e.getBoundingClientRect(), pop = document.querySelector('.tour-pop').getBoundingClientRect();
+        return r.width && pop.left < r.right && r.left < pop.right && pop.top < r.bottom && r.top < pop.bottom;
+      }).map((e) => e.textContent.trim().slice(0, 30))"""
+    try:
+        _start(pg, base, "inicio", "?sitio=B")
+        _ready(pg)
+        expect(pg.locator("#tour-title")).to_have_text("Las pestañas")
+        bad = {}
+        for group in ("inicio", "nino", "lugares", "datos"):
+            pg.locator(f'#nav [data-group="{group}"] .nav-gbtn').click()
+            expect(pg.locator(f"#ng-{group}")).to_be_visible()
+            pg.wait_for_timeout(100)  # la ventana se recoloca en el cuadro siguiente
+            bad[group] = pg.evaluate(covered, f"#ng-{group} a")
+        pg.locator("#ver-btn").click()
+        pg.wait_for_timeout(100)
+        bad["versión"] = pg.evaluate(covered, "#ver-pop .ver-opt")
+        assert not any(bad.values()), bad
+        # Volver a planear (como píldora, cada 250 ms) no la deja oculta y sin recibir el ratón hasta otro cuadro.
+        assert "tour-moving" not in pg.evaluate("""() => { const p = document.querySelector('.tour-pop');
+            p.tour.replan(); return p.className; }""")
+        # «Siguiente» con el panel abierto: lo cierra, y el paso que sigue se lee entero.
+        title, pop = pg.locator("#tour-title"), pg.locator(".tour-pop")
+        pill = pop.locator("[data-act='pill-next']")
+        (pill if pill.is_visible() else pop.locator("[data-act='next']")).click(delay=90)
+        _ready(pg)
+        expect(title).to_have_text("Estados oficiales")
+        expect(pg.locator("#ver-pop")).to_be_hidden()
+        expect(pop.locator(".tour-body")).to_be_visible()
+        # Pasar a la ventana sin apretar nada (con el teclado, o el foco que pone el tutorial en cada paso) sí cierra la
+        # lista: si no, seguía abierta en los pasos que se avanzan con las flechas.
+        pop.locator("[data-act='prev']").click()
+        _ready(pg)
+        pg.locator('#nav [data-group="nino"] .nav-gbtn').click()
+        expect(pg.locator("#ng-nino")).to_be_visible()
+        pop.locator("[data-act='next']").focus()
+        expect(pg.locator("#ng-nino")).to_be_hidden()
+        # Con una lista abierta la ventana está en otro sitio: no puede moverse entre apretar y soltar el botón
+        # (``delay``: lo que tarda un dedo o un ratón), o el toque no llega.
+        for act in ("next", "close"):
+            _ready(pg)
+            expect(title).to_have_text("Las pestañas")
+            pg.locator('#nav [data-group="lugares"] .nav-gbtn').click()
+            pg.wait_for_timeout(100)
+            pop.locator(f"[data-act='{act}']").click(delay=90)
+            expect(pg.locator("#ng-lugares")).to_be_hidden()
+            if act == "next":
+                expect(title).to_have_text("Estados oficiales")
+                _ready(pg)
+                pop.locator("[data-act='prev']").click()
+        expect(pop).to_have_count(0)
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
 def test_each_tab_has_a_button_for_its_own_tour(site, browser):
     base, _ = site
     ctx, pg = _ctx(browser, 1280, 900)

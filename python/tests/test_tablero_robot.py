@@ -14,7 +14,7 @@ import httpx
 import pytest
 import yaml
 
-from enso.tablero import ext_envio, externo
+from enso.tablero import ext_envio, ext_lento, externo
 from enso.tablero.ext_envio import NoGuardado, destino, envia
 from tests.test_tablero_externo import CORTE, FIXTURES
 
@@ -135,6 +135,20 @@ def test_solo_main_envia_y_solo_ese_paso_ve_el_token():
     con_token = [p for p in pasos if "secrets.TABLERO_INGESTA_TOKEN" in json.dumps(p)]
     assert [p["name"] for p in con_token] == ["Send the document"]
     assert con_token[0]["if"] == "github.ref == 'refs/heads/main'"
+
+
+def test_los_boletines_lentos_van_aparte_y_la_hora_lee_su_cache():
+    lento = _flujo("tablero-lento.yml")
+    trabajo, texto = lento["jobs"]["boletines"], json.dumps(lento)
+    assert ext_lento.PRESUPUESTO_S < trabajo["timeout-minutes"] * 60
+    assert "secrets." not in texto and "ext_envio" not in texto
+    assert lento["concurrency"]["group"] != _flujo("tablero.yml")["concurrency"]["group"], "la hora no espera"
+    guarda = trabajo["steps"][_paso(trabajo["steps"], "cache/save")]["with"]
+    lee = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
+    restaura = lee[_paso(lee, "tablero-lento.json")]["with"]
+    assert guarda["path"] == restaura["path"] and guarda["key"].startswith(restaura["restore-keys"])
+    # el lector de la edición va con tee: sin pipefail, su fallo no se vería
+    assert trabajo["steps"][_paso(trabajo["steps"], "enso.tablero.ext_lento")]["shell"] == "bash"
 
 
 def test_el_vigilante_de_cada_seis_horas_tambien_mira_el_tablero():
