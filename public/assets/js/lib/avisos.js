@@ -20,6 +20,9 @@ function joinPlaces(a = {}, b = {}) {
   return { ...a, places: [...(a?.places || []), ...(b?.places || []).filter((p) => !seen.has(p.code) && seen.add(p.code))] };
 }
 
+/** La vigencia que termina más tarde: si el SENAMHI alarga un aviso, el mensaje viejo no lo da por terminado. */
+const longest = (a, b) => (!a || Date.parse(b?.until) > Date.parse(a.until) ? b || a : a);
+
 /** Un aviso una sola vez: la publicación del SENAMHI (o la primera), con ``alsoBy`` = las otras instituciones que lo
  * difundieron. Sin número de aviso, cada publicación queda como está. */
 export function mergeCopies(list) {
@@ -29,7 +32,7 @@ export function mergeCopies(list) {
     if (!first) { const x = { ...a, alsoBy: [] }; out.push(x); if (k) byKey.set(k, x); continue; }
     const keepNew = a.institution === 'SENAMHI' && first.institution !== 'SENAMHI';
     const [main, copy] = keepNew ? [a, first] : [first, a];
-    Object.assign(first, { ...main, geo: joinPlaces(main.geo, copy.geo),
+    Object.assign(first, { ...main, geo: joinPlaces(main.geo, copy.geo), valid: longest(main.valid, copy.valid),
       alsoBy: [...new Set([...first.alsoBy, copy.institution])].filter((i) => i !== main.institution) });
   }
   return out;

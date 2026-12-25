@@ -465,13 +465,17 @@ def _table_validity(aviso) -> Optional[dict]:
     """Inicio y fin del aviso en la tabla del SENAMHI: con su hora si la da (el servicio de avisos) o, si no, días
     completos en Lima."""
     basis = {"basis": f"inicio y fin del aviso N° {aviso.num} en la tabla de avisos del SENAMHI", "source": "tabla"}
-    if aviso.start_at and aviso.end_at and aviso.end_at > aviso.start_at:
-        return {"from": _iso(aviso.start_at), "until": _iso(aviso.end_at), **basis}
     a, b = _local(aviso.start.year, aviso.start.month, aviso.start.day), \
         _local(aviso.end.year, aviso.end.month, aviso.end.day)
     if not a or not b or b < a:
         return None
-    return {"from": _iso(a), "until": _iso(b + timedelta(days=1) - timedelta(minutes=1)), **basis}
+    return {"from": _iso(aviso.start_at or a),
+            "until": _iso(aviso.end_at or b + timedelta(days=1) - timedelta(minutes=1)), **basis}
+
+
+def _best_validity(valid: Optional[dict], aviso) -> Optional[dict]:
+    """La vigencia que dice el texto (``valid``) o la de la tabla: esta, si el texto no la da o si la tabla da la hora."""
+    return (_table_validity(aviso) or valid) if valid is None or aviso.timed else valid
 
 
 def _aviso_field(aviso) -> dict:
@@ -499,13 +503,13 @@ def assess(feed_id: str, title: str, summary: str, published: Optional[str], now
 
     ``avisos`` (``senamhi_avisos.Table``): la tabla de avisos meteorológicos del SENAMHI. Un mensaje de
     Telegram o un boletín del COEN que cita uno de sus avisos toma el nivel de la tabla y, si su texto no
-    da fechas, su inicio y su fin (``valid.source == "tabla"``; solo si la entrada es el aviso mismo y no un
-    mensaje de «en este momento» que lo cita)."""
+    da fechas o la tabla da la hora, su inicio y su fin (``valid.source == "tabla"``; solo si la entrada es el aviso
+    mismo y no un mensaje de «en este momento» que lo cita)."""
     kind = kind_of(feed_id, title)
     valid = validity(feed_id, title, summary, published)
     aviso = avisos.find(feed_id, title, summary, published, valid) if avisos is not None else None
-    if aviso is not None and valid is None and kind == "pronostico":
-        valid = _table_validity(aviso)
+    if aviso is not None and kind == "pronostico":
+        valid = _best_validity(valid, aviso)
     sev = _table_level(aviso, kind) if aviso is not None else severity(feed_id, title, summary)
     out = {"kind": kind, "severity": sev, "valid": valid, "phaseAtPublication": phase(kind, valid, published, now, feed_id)}
     out.update(_status_field(feed_id, kind, title, summary, sev))

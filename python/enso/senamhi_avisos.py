@@ -80,6 +80,13 @@ class Aviso:
     issued_at: Optional[datetime] = None
     start_at: Optional[datetime] = None
     end_at: Optional[datetime] = None
+    #: Su página, si la fuente es la aplicación nueva del SENAMHI (la que enlaza su canal de Telegram).
+    page: str = ""
+
+    @property
+    def timed(self) -> bool:
+        """La fuente dice a qué hora empieza o termina: su vigencia es más exacta que la del texto que lo difunde."""
+        return bool(self.start_at or self.end_at)
 
     @property
     def issued_iso(self) -> str:
@@ -89,7 +96,7 @@ class Aviso:
 
     @property
     def url(self) -> str:
-        return (PAST if self.current is False else DETAIL).format(year=self.year, id=self.id)
+        return self.page or (PAST if self.current is False else DETAIL).format(year=self.year, id=self.id)
 
 
 def _text(cell: str) -> str:
@@ -279,12 +286,7 @@ class Table:
              valid: Optional[dict] = None) -> Optional[Aviso]:
         """El aviso de la tabla que cita una entrada del canal de Telegram o del COEN, o ``None``."""
         if feed_id == "senamhi-telegram":
-            m = _TG_ID_RE.search(f"{title} {summary}")
-            if m:
-                return self.by_id.get(int(m.group(1)))
-            if title.startswith("Aviso del SENAMHI") and valid and not valid.get("source"):
-                return self._by_dates_and_words(title, valid)
-            return None
+            return self._of_telegram(title, summary, valid)
         if feed_id in ("indeci-coen", "indeci-coen-boletines"):
             m = _COEN_NUM_RE.match(title)
             when = _when(published)
@@ -294,6 +296,17 @@ class Table:
             near = [a for y in (when.year, when.year - 1) for a in self.by_num.get((y, int(m.group(1))), [])
                     if timedelta(days=-2) <= when.date() - a.issued <= timedelta(days=15)]
             return near[0] if len(near) == 1 else None
+        return None
+
+    def _of_telegram(self, title: str, summary: str, valid: Optional[dict]) -> Optional[Aviso]:
+        """El aviso que enlaza el mensaje, si es el que describe; si no enlaza ninguno o enlaza otro, el de sus días y
+        palabras. Un enlace a un aviso que no está en la tabla no se reemplaza por otro."""
+        m = _TG_ID_RE.search(f"{title} {summary}")
+        linked = self.by_id.get(int(m.group(1))) if m else None
+        if m and (linked is None or _same_aviso(linked, valid)):
+            return linked
+        if title.startswith("Aviso del SENAMHI") and valid and not valid.get("source"):
+            return self._by_dates_and_words(title, valid)
         return None
 
     def _by_dates_and_words(self, title: str, valid: dict) -> Optional[Aviso]:
@@ -311,6 +324,15 @@ class Table:
             if words and all(f" {w[:6]}" in text for w in words):
                 hits.append(av)
         return hits[0] if len(hits) == 1 else None
+
+
+def _same_aviso(a: Aviso, valid: Optional[dict]) -> bool:
+    """El aviso que enlaza un mensaje es el que describe: empieza o termina el día que dice su texto. El 5-11-2026 el
+    canal enlazó la página del aviso 456 (costa y sierra, del 6 al 8, rojo) en el mensaje del 457 (selva, del 8 al 9)."""
+    start, end = _when((valid or {}).get("from")), _when((valid or {}).get("until"))
+    if start is None or end is None:
+        return True  # sin fechas en el texto, vale el enlace
+    return start.astimezone(LIMA).date() == a.start or end.astimezone(LIMA).date() == a.end
 
 
 def _when(s: Optional[str]) -> Optional[datetime]:

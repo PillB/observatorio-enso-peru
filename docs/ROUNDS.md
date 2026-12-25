@@ -15,9 +15,9 @@ faltaban siete de los nueve avisos meteorológicos del SENAMHI, y el 532 era roj
 | R2 | Respuesta real del servicio de avisos (25-12, 03:46 UTC), histórico publicado de los 7 días y los mapas de los nueve avisos en el GeoServer del SENAMHI | Fijaciones con su origen en el encabezado de la prueba |
 | R3 | Tres rutas, abajo | Abajo |
 | R4 | Cinco objeciones por decisión, abajo | Abajo |
-| R5 | `sourcefeed.direct_avisos` y `_fit`; `avisoKey` usa el número de la tabla; «lluvia en la selva» cuenta como lluvia; la vigencia toma la hora que da el SENAMHI (el 534 empezó a las 10:00) | `tests/test_avisos_directos.py`, `zona.test.mjs` |
+| R5 | `sourcefeed.direct_avisos` y `_fit`; `avisoKey` usa el número de la tabla; «lluvia en la selva» cuenta como lluvia; la vigencia toma la hora que da el SENAMHI, también en lo que llegó por Telegram o por el COEN (el 534 empezó a las 10:00) | `tests/test_avisos_directos.py`, `zona.test.mjs` |
 | R6 | Mutaciones, suite completa y el sitio en el navegador con los datos de esa noche. Resultados en el PR | En el PR |
-| R7 | Si la copia del Perú falta, vuelve a verse solo lo que difunden Telegram y el COEN. Queda para el cambio siguiente: buscar los avisos nuevos en el GeoServer del SENAMHI, que responde desde fuera del Perú | Sin prueba aún: es el cambio siguiente |
+| R7 | Si la copia del Perú falta o llega sin la lista: los avisos que salieron de ella se conservan de la publicación anterior hasta que terminen, la lista figura entre las fuentes que no respondieron (en el sitio y en el boletín) y se abre una incidencia (`senamhi-avisos-unread` era una nota). Un aviso nuevo que nadie difunda no se ve hasta la copia siguiente. Queda para el cambio siguiente: buscarlo en el GeoServer del SENAMHI, que responde desde fuera del Perú | `test_a_run_without_the_list_keeps_the_warnings_still_in_force_and_announces_no_drop`, `test_a_list_that_was_not_read_is_named_among_the_sources_that_failed` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
 ### Decision red team
@@ -26,7 +26,7 @@ faltaban siete de los nueve avisos meteorológicos del SENAMHI, y el 532 era roj
 siguiente volvería a faltar) o tratar la tabla como un feed más de noticias (cada aviso saldría además en el histórico y en
 los grupos de noticias, con más piezas que probar antes de la medianoche).
 
-1. Telegram lo repite después y sale dos veces. Fixed: `test_when_telegram_repeats_it_later_the_direct_copy_goes_away`; el boletín y el mapa agrupan por año y número.
+1. Telegram lo repite después y sale dos veces. Fixed: `test_when_telegram_repeats_it_later_the_direct_copy_goes_away`; el boletín y el mapa agrupan por año y número, también cuando el número solo está en el mapa del nivel. Queda el mensaje que nadie reconoce (T72).
 2. Un mensaje «en este momento» que cita el aviso lo tapa. Fixed: `test_a_message_that_only_cites_a_warning_does_not_hide_it`.
 3. Un aviso terminado sigue en el mapa. Fixed: `test_a_direct_warning_lasts_until_midnight_in_lima_of_its_last_day`.
 4. Los lugares salen de las regiones del título y pintan de más. Does not apply: con los mapas del SENAMHI mandan las zonas; sin ellos se marca «≈», como ya pasaba con Telegram.
@@ -35,11 +35,28 @@ los grupos de noticias, con más piezas que probar antes de la medianoche).
 **2. Lo vigente no cuenta para el límite de 60.** Alternativas: subir el límite (se volvería a llenar: desde hoy el COEN
 trae más reportes por día) o quitarlo (118 entradas en 7 días, casi todas pasadas).
 
-1. Una semana con muchos avisos hace una lista larga. Trade-off T50.
-2. Los reportes de daños más viejos salen antes. Trade-off T50.
+1. Una semana con muchos avisos hace una lista larga. Trade-off T70.
+2. Los reportes de daños más viejos salen antes. Trade-off T70.
 3. Un aviso emitido hace más de 7 días que sigue vigente. Gap: la ventana de 7 días no cambió; los del SENAMHI salen igual de su tabla, los de otras instituciones no.
-4. «Próximo» se pierde. Fixed: `IN_FORCE` lo incluye y `test_newer_damage_reports_never_push_out_a_warning_in_force` lo prueba.
+4. «Próximo» o «en curso» se pierde. Fixed: `IN_FORCE` los incluye y `test_newer_damage_reports_never_push_out_a_warning_in_force` lo prueba.
 5. El límite deja de funcionar. Fixed: `test_the_limit_still_holds_for_what_is_over_and_keeps_the_newest`.
+
+**3. La vigencia toma la hora de la lista.** Alternativas: días completos (el 534 saldría vigente diez horas antes) o la
+hora del mapa de cada día (hay que leer el GeoServer antes de saber si el aviso sigue vigente).
+
+1. El SENAMHI escribe la hora de otra forma («hrs», «p. m.», con segundos) y el aviso termina un día antes. Fixed: sin una hora legible valen los días completos, `test_a_date_without_an_hour_covers_the_whole_last_day`.
+2. La medianoche es un día sin hora. Fixed: la misma prueba.
+3. Una fecha sin llenar («0001-01-01», «31/12/9999») detiene la publicación entera. Fixed: `test_an_impossible_date_never_stops_the_publication`.
+4. El mensaje que lo difundió dice otras fechas. Fixed: manda la lista, `test_a_warning_senamhi_extends_stays_in_force`.
+5. La hora de la lista está mal. Does not apply: es la del mapa del mismo aviso en el GeoServer (comparadas las nueve).
+
+**Lo que hallaron las revisiones de la primera versión** (nueve sesiones, ninguna la vetó) y se corrigió: una hora escrita de
+otra forma terminaba el aviso un día antes; una fecha imposible detenía la publicación; los avisos nuevos quedaban al
+final de la lista; el rojo 537 nombraba Áncash, Lima y Callao, y lo rojo estaba en Arequipa, Moquegua y Tacna; «no se
+esperan lluvias» contaba como lluvia; el texto decía «directamente» y la lista es una copia hecha en el Perú; perder la
+lista solo dejaba una nota, y el boletín anunciaba «Tacna baja de rojo a sin avisos» con el aviso vigente; un aviso cancelado no lo decía; el enlace iba a la página que el SENAMHI dejó el
+17-12; y un mensaje de Telegram que enlaza otro aviso (pasó el 5-11-2026, uno de 87) podía tapar el rojo de ese número:
+ahora el enlace vale solo si coinciden los días.
 
 ## 2026-12-25 · Frases que decían más que los datos
 

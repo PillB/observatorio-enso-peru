@@ -329,6 +329,13 @@ it('un aviso con su número de la tabla del SENAMHI se cuenta una vez, y el mens
   // Una copia cuyo nivel salió del mapa («aviso N° 533-2026») es el mismo aviso que la de la tabla.
   const byMap = { ...items.find((a) => a.aviso.num === 533), aviso: undefined, severity: { basis: 'nivel más alto de los 3 mapas del aviso N° 533-2026 en el GeoServer' } };
   assert.equal(mergeCopies([...items, byMap]).length, 2);
+  // El mensaje del SENAMHI ya venció y la copia del INDECI trae la vigencia alargada: el aviso sigue vigente.
+  const [tg, coen] = ['SENAMHI', 'INDECI'].map((x) => items.find((a) => a.aviso.num === 533 && a.institution === x));
+  const old = { ...tg, valid: { ...tg.valid, until: '2026-12-25T04:59:00Z' } };
+  for (const list of [[old, coen], [coen, old]]) {
+    assert.equal(mergeCopies(list)[0].valid.until, coen.valid.until);
+    assert.equal(currentAlerts(list, Date.parse('2026-12-26T12:00:00Z')).now.length, 1);
+  }
 });
 
 // «Inundacion fluvial» y «Desborde de rio» son los códigos del catálogo (esquema del tablero del equipo, sin tildes):

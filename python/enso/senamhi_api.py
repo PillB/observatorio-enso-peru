@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import unicodedata
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
@@ -28,6 +30,9 @@ PATHS = ("/weather-warnings/active", "/weather-warnings/issued")
 #: sola lista con los avisos vigentes y los ya emitidos que aún no empiezan. No tiene las rutas de la API pública:
 #: ``/active`` e ``/issued`` responden 404 (24-12-2026).
 RELAY_URL = "https://servicios.senamhi.gob.pe/api/risks/weather-warnings"
+#: La página de un aviso en la aplicación, por su ``id``: la que enlaza el canal de Telegram del SENAMHI desde el
+#: 17-12-2026 (el 29477 es el aviso 534 de 2026).
+PAGE = "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos/{id}"
 #: Lo que dice la guía de la API (sección «Autenticación») de cada respuesta del gateway: la clave se entrega al
 #: aprobar la cuenta y solo vale desde las IP de origen registradas en ella.
 WHY = {401: " (falta la clave o no existe)",
@@ -37,26 +42,49 @@ ENV = "SENAMHI_API_KEY"
 #: Nivel del aviso (``level``) → clase de la escala del observatorio. 0 y 1 no son avisos (nivel verde).
 LEVEL = {"2": "amarillo", "3": "naranja", "4": "rojo"}
 
+#: Letras de un título (el más largo publicado hasta diciembre de 2026 tiene menos de 150).
+TITLE_MAX = 300
+
 #: ``get(url, headers) -> (status, body)``; la corrida pasa uno con httpx.
 Getter = Callable[[str, dict], tuple[int, bytes]]
 
 
+#: «24/12/2026 10:00 horas». Una hora «p. m.» no se convierte: se toma solo el día.
+_DMY = re.compile(r"(\d{1,2}/\d{1,2}/\d{4})(?:\s+(\d{1,2}:\d{2})(?!\s*[ap]\.?\s*m))?", re.I)
+#: Años que puede tener un aviso. Otro («0001-01-01», «31/12/9999») es un campo sin llenar, no una fecha.
+YEARS = range(2000, 2100)
+
+
+def _reads(text: str):
+    """Las lecturas posibles de una fecha, de la más completa a la que solo toma el día."""
+    m = _DMY.match(text)
+    if m is None:
+        return [lambda: datetime.fromisoformat(text)]
+    return [lambda: datetime.strptime(f"{m[1]} {m[2]}", "%d/%m/%Y %H:%M"), lambda: datetime.strptime(m[1], "%d/%m/%Y")]
+
+
 def _moment(s: object) -> Optional[datetime]:
-    """El instante, en Lima, de una fecha ISO o de una ``dd/mm/aaaa hh:mm horas``."""
-    text = str(s).removesuffix("horas").strip()
-    for read in (datetime.fromisoformat, lambda t: datetime.strptime(t, "%d/%m/%Y %H:%M"),
-                 lambda t: datetime.strptime(t[:10], "%d/%m/%Y")):
+    """El instante, en Lima, de una fecha ISO o de una ``dd/mm/aaaa hh:mm horas``; ``None`` si no se puede leer."""
+    for read in _reads(str(s).strip()):
         try:
-            d = read(text)
+            d = read()
         except ValueError:
             continue
+        if d.year not in YEARS:
+            return None
         return d.astimezone(LIMA) if d.tzinfo else d.replace(tzinfo=LIMA)
     return None
 
 
-def _timed(s: object, d: Optional[datetime]) -> Optional[datetime]:
-    """``d`` si el texto trae la hora: un día sin hora no dice a qué hora empieza ni termina el aviso."""
-    return d if d is not None and ":" in str(s) else None
+def _timed(d: Optional[datetime]) -> Optional[datetime]:
+    """``d`` si dice una hora. La medianoche es un día sin hora: como fin, quitaría el último día del aviso entero."""
+    return d if d is not None and (d.hour, d.minute) != (0, 0) else None
+
+
+def _title(s: object) -> str:
+    """El título en una línea, sin caracteres de control ni de dirección, y de un largo razonable: se publica tal cual."""
+    text = "".join(c if unicodedata.category(c)[0] != "C" else " " for c in str(s or ""))
+    return " ".join(text.split())[:TITLE_MAX]
 
 
 def _level(item: dict, shape: Shape) -> Optional[str]:
@@ -82,18 +110,19 @@ def _aviso(item: dict, shape: Shape) -> Optional[Aviso]:
     level = _level(item, shape)
     if level is None:
         return None
-    raw = [item.get("activeStartDate") or item.get("startDate"), item.get("activeEndDate") or item.get("endDate"),
-           item.get("publishedDate") or item.get("emissionDate")]
-    start, end, issued = map(_moment, raw)
+    start = _moment(item.get("activeStartDate") or item.get("startDate"))
+    end = _moment(item.get("activeEndDate") or item.get("endDate"))
+    issued = _moment(item.get("publishedDate") or item.get("emissionDate"))
     ints = _ints(item)
     if ints is None or start is None or end is None:
         shape.bad += 1
         return None
     ident, num, year = ints
-    return Aviso(id=ident, year=year, num=num, title=str(item.get("title") or "").strip(),
+    return Aviso(id=ident, year=year, num=num, title=_title(item.get("title")),
                  issued=(issued or start).date(), start=start.date(), end=end.date(), level=level,
-                 cancelled=bool(item.get("cancelled")), current=True, issued_at=_timed(raw[2], issued),
-                 start_at=_timed(raw[0], start), end_at=_timed(raw[1], end))
+                 cancelled=bool(item.get("cancelled")), current=True, issued_at=_timed(issued),
+                 start_at=_timed(start), end_at=_timed(end),
+                 page=PAGE.format(id=ident))
 
 
 def parse(bodies: list[bytes], shape: Optional[Shape] = None) -> list[Aviso]:

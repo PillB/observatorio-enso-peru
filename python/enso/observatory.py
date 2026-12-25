@@ -2349,11 +2349,13 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     levels = sourcefeed.levels_table(relay, log, started)  # el nivel de los avisos del SENAMHI
     feed_now = started if fixtures is None else datetime.combine(today, datetime.min.time(), timezone.utc)
     feed = sourcefeed.build(official, b.series, weekly, meta, relay, news_items=news_items, now=feed_now,
-                            feed_status=feed_status, avisos=levels)
+                            feed_status=feed_status, avisos=levels,
+                            unlisted=_feed_before_the_list(levels, _live_fetcher(fetcher, fixtures, offline), prev))
     rain_layer_vs_table(feed_status, levels, today, log, _alert_items(feed))
     # Nivel y zonas de los avisos del SENAMHI desde su GeoServer (IDESEP): responde desde fuera del Perú, a diferencia
     # de la tabla de avisos y de la copia del INDECI (docs/niveles-de-aviso.md, «diciembre de 2026»).
     zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log)
+    sourcefeed.places_from_zones(_alert_items(feed), feed_now)
     # Un aviso sin nivel de una fuente que sí los asigna es un cambio de formato, no «sin nivel» (docs/niveles-de-aviso.md).
     sourcefeed.audit_feed_levels(feed, log, feed_now)
     sourcefeed.audit_grey_map(feed, log)
@@ -2695,6 +2697,15 @@ def _rain_live(avisos: list, today: date) -> list:
 def _live_fetcher(fetcher, fixtures, offline: bool):
     """El ``Fetcher`` de la corrida si sale a la red; ``None`` con fixtures o sin conexión."""
     return fetcher if fixtures is None and not offline else None
+
+
+def _feed_before_the_list(levels, live, prev: "PreviousPublication") -> Optional[dict]:
+    """El ``feed.json`` anterior, si una corrida que sale a la red (``live``) se quedó sin la lista de avisos del SENAMHI:
+    los avisos que salieron de ella y siguen vigentes se conservan. ``None`` si la lista se leyó."""
+    if levels is not None or live is None:
+        return None
+    before = prev.get("feed.json", carry=True)
+    return before if isinstance(before, dict) else {}
 
 
 def _idesep_get(fetcher):
