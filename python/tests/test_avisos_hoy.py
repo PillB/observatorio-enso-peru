@@ -66,6 +66,7 @@ NOCHES = {
                                          + [("frio", TODOS, MANANA_)], 0, 11),
     "nombres-largos": ([("viento", ["03", "14", "17"], HOY_), ("incendio", TODOS[:4], HOY_), ("sismo", ["08", "11", "19"], MANANA_), ("frio", ["12"], MANANA_)], 0, 15),
     "alerta-de-tsunami-y-mas": ([(h, TODOS, HOY_) for h in ("inundacion", "viento", "incendio", "calor")] + [("frio", TODOS, MANANA_)], 4, 11),
+    "evaluacion-de-tsunami-y-mas": ([(h, TODOS, HOY_) for h in ("inundacion", "lluvias", "oleaje", "viento", "incendio")] + [("calor", TODOS, MANANA_)], 1, 11),
     "alerta-de-tsunami-sin-leer": ([("frio", TODOS, MANANA_)], 4, 3),
 }
 
