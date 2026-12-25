@@ -644,6 +644,12 @@ def test_the_maps_vouch_only_for_their_own_hazard_and_dates(row, more):
         assert bool(ev["single"]) is bool(more)
 
 
+def test_maps_that_start_later_do_not_back_a_red_for_today():
+    """El mensaje dice rojo desde hoy y los mapas que enlaza empiezan el 26: hoy lo dice él solo."""
+    zones = [{**z, "from": "2026-12-26T17:00:00Z"} for z in _maps("1")["zones"]]
+    assert _event(_news([_fake_telegram(detail={"zones": zones})]), "alert-falso")["alone"] == {"15": IN_TELEGRAM}
+
+
 @pytest.mark.parametrize("title", ["Lluvias extremas en Lima y Callao", "Precipitaciones en la costa centro"])
 def test_the_table_backs_the_warning_it_lists(title):
     """El mismo mensaje con la fila que sí dice eso: por departamento o por región, son dos canales."""
@@ -664,7 +670,7 @@ def test_what_a_message_adds_to_a_real_warning_is_only_its_own(dec_items, extra)
 def test_maps_that_give_a_lower_level_do_not_back_the_red_of_the_text(until):
     """El mensaje dice rojo y los mapas del mismo aviso, naranja: el rojo es solo del mensaje, y la nota nombra ese canal.
     También cuando las zonas de los mapas ya terminaron y el nivel que queda es el del texto."""
-    zones = [{"from": "2026-12-24T05:00:00Z", "until": until, "map": 1, "levels": {"2": ["150101"]}}]
+    zones = [{"from": "2026-12-24T05:00:00Z", "until": until, "map": 1, "fen": "1", "levels": {"2": ["150101"]}}]
     ev = _news([_fake_telegram(detail={"zones": zones})])["events"][0]
     assert ev["rank"] == 3 and ev["single"] == f"leído solo en {IN_TELEGRAM}" and ev["channels"] == [IN_TELEGRAM], ev
 
@@ -722,8 +728,8 @@ def test_a_level_borrowed_from_the_table_is_not_a_second_reading():
 
 def test_a_coen_bulletin_counts_as_its_own_channel_but_not_its_borrowed_zones():
     """El portal del INDECI es otro canal: con el mensaje del SENAMHI, dos. Las zonas que el boletín toma prestadas de la
-    capa del SENAMHI (sin ``map``) no son otra lectura: solo, es un canal."""
-    zones = [{"from": "2026-12-24T05:00:00Z", "until": "2026-12-27T04:59:00Z", "levels": {"3": ["150101"]}}]
+    capa del SENAMHI (sin ``map``) no son otra lectura, aunque un día traigan el fenómeno: solo, es un canal."""
+    zones = [{"from": "2026-12-24T05:00:00Z", "until": "2026-12-27T04:59:00Z", "fen": "1", "levels": {"3": ["150101"]}}]
     coen = _fake_telegram(id="alert-coen", source="news-indeci-avisos", institution="INDECI", detail={"zones": zones})
     assert _news([coen])["events"][0]["alone"] == {"15": "el portal del INDECI"}
     assert [e["single"] for e in _news([coen, _fake_telegram()])["events"]] == ["", ""]
@@ -780,6 +786,20 @@ def test_a_river_number_backs_only_a_river(dec_items):
     assert _event(_news([river, {**crest, "valid": {**DAY, "until": "2027-01-20T04:59:00Z"}}]), "alert-falso")["alone"] == {"20": IN_TELEGRAM}
     late = {**river, "id": "alert-tarde", "source": "news-indeci-coen-boletines", "date": "2026-12-20T00:00:00Z"}
     assert B.phase(late, DEC) == "reciente"
+    assert _event(_news([late, crest]), "alert-falso")["alone"] == {"20": IN_TELEGRAM}
+
+
+def test_the_warning_of_tomorrow_does_not_back_the_one_that_ends_tonight():
+    """Uno rige el 24 y otro el 25, a tres horas de empezar: son dos avisos seguidos, no dos canales del mismo."""
+    today = _fake_telegram(valid={"from": "2026-12-24T05:00:00Z", "until": "2026-12-25T04:59:00Z"})
+    tomorrow = {**_fake_telegram(valid=DAY), "id": "alert-coen", "source": "news-indeci-coen-boletines", "institution": "INDECI"}
+    assert _event(_news([today, tomorrow]), "alert-falso")["alone"] == {"15": IN_TELEGRAM}
+
+
+def test_an_expired_river_warning_backs_nothing_without_its_number(dec_items):
+    """El aviso de ríos que ya venció solo vale para el del mismo número: una crecida nueva, sin número, está sola."""
+    late = {**dec_items[RED_RIVER], "id": "alert-tarde", "source": "news-indeci-coen-boletines", "date": "2026-12-20T00:00:00Z"}
+    crest = _fake_telegram(title="SENAMHI: inundaciones en Piura, aviso rojo", hazards=["inundacion"], geo=late["geo"], valid={**DAY})
     assert _event(_news([late, crest]), "alert-falso")["alone"] == {"20": IN_TELEGRAM}
 
 
@@ -853,6 +873,9 @@ def test_the_note_says_a_bulletin_without_places_was_found(dec_items):
     assert "no se pudo leer en qué lugares" not in _news([layer], now=now)["singleSource"]["text"]
     text = _news([layer, coen], now=now)["singleSource"]["text"]
     assert "También hay «Aviso de corto plazo ante posible activación de quebradas (boletín N° 257 del COEN)», pero no se pudo leer en qué lugares." in text
+    # A quien lee sobre un aviso de lluvias no le dice nada un boletín de quebradas.
+    rain = _fake_telegram(date="2026-12-22T20:00:00Z", valid={"from": "2026-12-22T05:00:00Z", "until": "2026-12-25T04:59:00Z"})
+    assert "N° 257" not in _news([rain, coen], now=now)["singleSource"]["text"]
 
 
 def test_a_department_that_goes_up_says_when_only_one_channel_says_it(dec_items):
@@ -870,6 +893,15 @@ def test_a_department_that_goes_up_says_when_only_one_channel_says_it(dec_items)
     (c,) = [c for c in B.build(_feed([orange]), {}, None, DEC, prev)["changes"]]
     assert c["rule"] == "departamento-baja" and "leído" not in c["text"]
     assert c["single"] == "leído solo en los mapas del SENAMHI", "para n8n, si junta esta baja con una subida mayor"
+
+
+def test_a_department_is_marked_only_if_all_its_warnings_are_alone(dec_items):
+    """Piura en rojo por la lluvia, que llevan dos canales, y por el río, que lleva uno: el rojo está respaldado. Un aviso
+    cancelado no lo respalda."""
+    river, cancelled = dec_items[RED_RIVER], {**_fake_telegram(geo=_deps("20")), "aviso": {"num": 999, "year": 2026, "cancelled": True}}
+    for others, said in (([], True), ([dec_items[RAIN_24H], dec_items[TELEGRAM]], False), ([cancelled], True)):
+        doc = B.build(_feed([river, *others]), {}, None, DEC)
+        assert (B._dep_single(doc, "20", 3) == "leído solo en los mapas del SENAMHI") is said, others
 
 
 def test_a_cancellation_names_the_table_and_casts_no_doubt():
