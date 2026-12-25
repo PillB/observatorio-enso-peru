@@ -12,10 +12,15 @@ const LABEL = 'incidente-datos';
 const MARCA = '<!-- enso-fp:tablero-callado -->';
 const MAX_HORAS = 3;
 
+/** Un sitio que acepta la conexión y no responde cuenta como error, no como espera sin fin. */
+const LIMITE_MS = 20_000;
+
 /** {configurado, horas} o {error}. */
-async function salud(fetch, sitio) {
+async function salud(fetch, sitio, limite = LIMITE_MS) {
   try {
-    const r = await fetch(`${sitio.replace(/\/?$/, '/')}api/tablero/salud`, { headers: { 'Cache-Control': 'no-cache' } });
+    const r = await fetch(`${sitio.replace(/\/?$/, '/')}api/tablero/salud`, {
+      headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(limite),
+    });
     if (!r.ok) return { error: `HTTP ${r.status}` };
     const d = await r.json();
     if (typeof d?.configurado !== 'boolean') return { error: 'la respuesta no es la del tablero' };
