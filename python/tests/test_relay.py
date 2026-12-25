@@ -411,6 +411,13 @@ CHALLENGE = ("<html><head><title>Just a moment...</title></head><body>"
              "<script src='https://challenges.cloudflare.com/turnstile/v0/api.js'></script></body></html>")
 
 
+@pytest.fixture(autouse=True)
+def _sin_token(monkeypatch):
+    """Con un token en el entorno, el recolector lee de GitHub el registro y la copia publicada de verdad: el 25-12-2026
+    el aviso 534 de las pruebas ya estaba en ella y el kit, bien, no lo bajaba."""
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+
+
 def _collect(tmp_path, monkeypatch, handler, registry: dict | None = None, name: str = "out", **kw) -> dict:
     if registry is not None:
         reg = tmp_path / "registro.json"
