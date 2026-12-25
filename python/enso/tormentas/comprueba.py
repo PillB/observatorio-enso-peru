@@ -108,12 +108,24 @@ def linea(dia: date, pronosticos: list[archivo.Pronostico], imagenes: list[Image
 
 def _lineas(carpeta: Path) -> list[str]:
     ruta = carpeta / NOMBRE
-    return [x for x in ruta.read_text(encoding="utf-8").splitlines() if x.strip()] if ruta.exists() else []
+    return [x for x in ruta.read_text(encoding="utf-8", errors="replace").splitlines() if x.strip()] if ruta.exists() else []
 
 
-def leer(carpeta: Path) -> list[dict]:
+def _dia(texto: str) -> Optional[dict]:
+    """Una línea dañada no detiene el pronóstico ni la cuenta: vale como un día sin contar, y si es de esta semana se cuenta otra vez."""
+    try:
+        x = json.loads(texto)
+        return x if isinstance(x, dict) else None
+    except ValueError:
+        return None
+
+
+def leer(carpeta: Path, avisa: Callable[[str], None] = print) -> list[dict]:
     """Los días ya contados, solo los de esta ``VERSION``, en orden: uno que esperó sus imágenes se anotó después que otros."""
-    return sorted((x for x in map(json.loads, _lineas(carpeta)) if x.get("v") == VERSION), key=lambda x: x["dia"])
+    dias = [_dia(x) for x in _lineas(carpeta)]
+    if None in dias:
+        avisa(f"{NOMBRE}: {dias.count(None)} líneas dañadas de {len(dias)}, no se usan")
+    return sorted((x for x in dias if x and x.get("v") == VERSION), key=lambda x: x["dia"])
 
 
 def pendientes(carpeta: Path, ahora: datetime, atras: int = PLAZO) -> list[date]:
@@ -122,7 +134,7 @@ def pendientes(carpeta: Path, ahora: datetime, atras: int = PLAZO) -> list[date]
     guardados = archivo.dias(carpeta)
     if not guardados:
         return []
-    hechos = {x["dia"] for x in leer(carpeta)}
+    hechos = {x["dia"] for x in leer(carpeta, lambda _: None)}  # el cálculo ya lo avisó
     dias = [(ahora - timedelta(days=n)).date() for n in range(atras, 0, -1)]
     cerrado = [d for d in dias if ahora >= datetime.combine(d, time(), timezone.utc) + timedelta(days=1) + CIERRE]
     return [d for d in cerrado if d >= guardados[0] and d.isoformat() not in hechos]

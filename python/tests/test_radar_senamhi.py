@@ -398,10 +398,29 @@ def test_instalar_programa_la_copia_cada_5_minutos_y_quitar_deja_las_imagenes(tm
     assert (raiz / "programa/radar_senamhi.py").read_bytes() == Path(rs.__file__).read_bytes()
     assert dichos == ["bootout", "bootstrap"]
     x = plistlib.loads(rs.ruta_plist().read_bytes())
-    assert x["StartInterval"] == 300 and x["ProgramArguments"] == [sys.executable, str(raiz / "programa/radar_senamhi.py")]
+    assert x["StartCalendarInterval"] == [{"Minute": m} for m in range(0, 60, 5)] and x["ProgramArguments"] == [sys.executable, str(raiz / "programa/radar_senamhi.py")]
     assert x["EnvironmentVariables"]["ENSO_RADAR"] == str(raiz) and x["Label"] != "io.github.pillb.observatorio-enso.recolector"
     rs.quita(raiz)
     assert not rs.ruta_plist().exists() and len(rs.guardadas(raiz)) == 1
+
+
+@pytest.mark.parametrize("fallan, carga", [(4, True), (5, False)])
+def test_si_la_tarea_anterior_todavia_no_termino_se_insiste_y_si_no_carga_se_dice(tmp_path, monkeypatch, fallan, carga):
+    veces, esperas = [], []
+
+    def launchctl(que, *_):
+        veces.append(que)
+        mal = que == "bootstrap" and veces.count("bootstrap") <= fallan
+        return rs.subprocess.CompletedProcess(que, 5 if mal else 0, "", "Bootstrap failed: 5: Input/output error" if mal else "")
+    monkeypatch.setattr(rs.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(rs, "_launchctl", launchctl)
+    monkeypatch.setattr(rs.time, "sleep", esperas.append)
+    if carga:
+        rs.programa_tarea("x.prueba", b"")
+    else:
+        with pytest.raises(RuntimeError, match="no cargó la tarea: Bootstrap failed: 5"):
+            rs.programa_tarea("x.prueba", b"")
+    assert esperas == [1, 2, 4, 8] and veces[0] == "bootout"
 
 
 def test_no_necesita_instalar_nada_y_corre_con_el_python_del_sistema():

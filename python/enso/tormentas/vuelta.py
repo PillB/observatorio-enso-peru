@@ -24,6 +24,9 @@ from . import archivo, ciclo, comprueba, documento, goes
 ESPERAS_S = (60, 120)
 #: Un día que todavía no se puede contar se vuelve a mirar cada tanto, no en cada vuelta.
 CUENTA_CADA = timedelta(hours=3)
+#: Contar y borrar dependen de saber qué día es. Que haya una imagen de la NOAA de hace menos de esto prueba que el reloj anda bien:
+#: con el reloj adelantado se borraría todo lo guardado y se anotarían como callados días que todavía no pasan.
+RELOJ = timedelta(hours=2)
 #: Las imágenes ya leídas se guardan mientras un día todavía se pueda contar.
 IMAGENES = timedelta(days=comprueba.PLAZO + 2)
 VALIDAR = Path(__file__).resolve().parents[3] / "docs" / "tablero" / "contrato" / "validar.py"
@@ -49,18 +52,22 @@ class Vuelta:
 
     def __init__(self, raiz: Path, red: ciclo.Red, envia: Callable[[bytes], str], estado: dict,
                  reloj: Callable[[], datetime] = lambda: datetime.now(timezone.utc), duerme: Callable[[float], None] = time.sleep):
-        self.datos, self.por_enviar = raiz / "datos", raiz / "por-enviar.json"
+        self.datos, self.por_enviar, self.borrador = raiz / "datos", raiz / "por-enviar.json", raiz / "borrador.json"
         self.red, self._envia, self.reloj, self.duerme = red, envia, reloj, duerme
-        self.estado = {k: estado[k] for k in ("imagen", "enviado", "intentoDeContar", "contado") if k in estado}
+        self.estado = {k: estado[k] for k in ("imagen", "enviado", "intentoDeContar", "contado", "sinContar") if k in estado}
         self.avisos: list[str] = []
         self.fallas: list[str] = []
         self.rastros: list[str] = []
+
+    def _revisa(self, doc: dict) -> None:
+        archivo.escribe(self.borrador, documento.escribe(doc))
+        revisa(self.borrador)
 
     def calcula(self) -> None:
         for espera in (*ESPERAS_S, 0):
             self.avisos.clear()
             try:
-                doc = ciclo.correr(self.datos, self.red, self.reloj(), self.avisos.append)
+                doc = ciclo.correr(self.datos, self.red, self.reloj(), self.avisos.append, self._revisa)
                 break
             except FuenteError:
                 if not espera:
@@ -68,10 +75,7 @@ class Vuelta:
                 self.duerme(espera)
         if doc is None:
             return
-        borrador = self.por_enviar.with_name("borrador.json")
-        archivo.escribe(borrador, documento.escribe(doc))
-        revisa(borrador)
-        borrador.replace(self.por_enviar)
+        self.borrador.replace(self.por_enviar)
         self.estado["imagen"] = doc["imagen"]["hora"]
 
     def envia(self) -> None:
@@ -85,16 +89,38 @@ class Vuelta:
             self.estado["enviado"] = doc["imagen"]["hora"]
         self.por_enviar.unlink()
 
+    def _reloj_bueno(self) -> bool:
+        ultima = archivo.ultima_imagen(self.datos, self.reloj())
+        return ultima is not None and timedelta(0) <= self.reloj() - ultima < RELOJ
+
+    def _toca_contar(self, ahora: datetime) -> bool:
+        previo = self.estado.get("intentoDeContar")
+        espera = previo is not None and timedelta(0) <= ahora - _hora(previo) < CUENTA_CADA
+        return not espera and self._reloj_bueno() and bool(comprueba.pendientes(self.datos, ahora))
+
     def cuenta(self) -> None:
-        ahora, previo = self.reloj(), self.estado.get("intentoDeContar")
-        if (previo and ahora - _hora(previo) < CUENTA_CADA) or not comprueba.pendientes(self.datos, ahora):
+        """Un día por vuelta. Si no se puede, el motivo queda en ``sinContar`` hasta que se pueda: se intenta cada tres horas, y las
+        vueltas de en medio no lo tapan."""
+        ahora, motivos = self.reloj(), []
+        if not self._toca_contar(ahora):
             return
         self.estado["intentoDeContar"] = _escrita(ahora)
-        x = ciclo.poner_al_dia(self.datos, self.red, ahora, self.avisos.append)
-        if x:
-            self.estado["contado"] = {k: x[k] for k in ("dia", "emitidos", "esperados", "sinSaber")}
+        try:
+            x = ciclo.poner_al_dia(self.datos, self.red, ahora, motivos.append)
+        except Exception as e:
+            self.estado["sinContar"] = f"{type(e).__name__}: {e}"
+            raise
+        self.avisos += motivos
+        if x is None:
+            self.estado["sinContar"] = "; ".join(motivos)
+            return
+        self.estado["contado"] = {k: x[k] for k in ("dia", "emitidos", "esperados", "sinSaber")}
+        del self.estado["intentoDeContar"]  # el siguiente, si lo hay, en la vuelta que viene
+        self.estado.pop("sinContar", None)
 
     def poda(self) -> None:
+        if not self._reloj_bueno():
+            return
         archivo.poda(self.datos, self.reloj())
         if self.red.memoria:
             self.red.memoria.olvida(self.reloj() - IMAGENES)

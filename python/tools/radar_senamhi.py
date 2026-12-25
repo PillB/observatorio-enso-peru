@@ -466,7 +466,9 @@ def informe(raiz: Path, ahora: datetime) -> tuple[list[str], bool]:
 
 def plist(etiqueta: str, orden: list[str], cada_s: int, raiz: Path, entorno: dict[str, str]) -> bytes:
     return plistlib.dumps({
-        "Label": etiqueta, "ProgramArguments": orden, "StartInterval": cada_s, "RunAtLoad": True,
+        "Label": etiqueta, "ProgramArguments": orden, "RunAtLoad": True,
+        # Con horas fijas, macOS corre al despertar la que se perdió dormida; con StartInterval se la salta.
+        "StartCalendarInterval": [{"Minute": m} for m in range(0, 60, cada_s // 60)],
         "ProcessType": "Background", "LowPriorityIO": True, "StandardOutPath": "/dev/null",
         "StandardErrorPath": str(raiz / "launchd.log"), "EnvironmentVariables": {"PYTHONUTF8": "1", **entorno}})
 
@@ -485,7 +487,11 @@ def programa_tarea(etiqueta: str, tarea: bytes) -> None:
     ruta_plist(etiqueta).write_bytes(tarea)
     dominio = f"gui/{os.getuid()}"
     _launchctl("bootout", f"{dominio}/{etiqueta}")
-    r = _launchctl("bootstrap", dominio, str(ruta_plist(etiqueta)))
+    for espera in (1, 2, 4, 8, 0):  # la anterior puede estar terminando todavía
+        r = _launchctl("bootstrap", dominio, str(ruta_plist(etiqueta)))
+        if not r.returncode or not espera:
+            break
+        time.sleep(espera)
     if r.returncode:
         raise RuntimeError(f"launchctl no cargó la tarea: {r.stderr.strip() or r.stdout.strip()}")
 

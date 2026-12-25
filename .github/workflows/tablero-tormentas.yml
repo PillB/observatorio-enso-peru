@@ -64,4 +64,6 @@ jobs:
           cat "$raiz/launchd.log"
           "${corre[@]}" --quitar
           grep -q ultimaVuelta "$raiz/estado.json"
+          # Una fuente caída no es culpa de este cambio. Una biblioteca que falta o un error del programa, sí, y deja su rastro.
+          if grep '"rastros"' "$raiz"/registro/*.jsonl; then exit 1; fi
           ! launchctl print "gui/$(id -u)/io.github.pillb.observatorio-enso.tormentas"

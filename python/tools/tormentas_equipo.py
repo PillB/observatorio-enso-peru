@@ -161,6 +161,8 @@ def informe(raiz: Path, ahora: datetime) -> tuple[list[str], bool]:
         lineas.append("contado hasta el {dia}: {emitidos} cálculos de {esperados}".format(**e["contado"]))
     if e.get("ultimaVuelta"):
         lineas.append(f"última vuelta: {_lima(e['ultimaVuelta'])}; versión {_version(raiz)}; datos en {raiz}")
+    if e.get("sinContar"):
+        lineas.append(f"aviso: hay días sin contar; en el último intento: {e['sinContar']}")
     lineas += [f"falló: {f}" for f in e.get("fallas", [])] + [f"aviso: {a}" for a in e.get("avisos", [])]
     return lineas, all(bien for _, bien in pasos) and not e.get("fallas")
 
@@ -201,11 +203,19 @@ def copia_programa(repositorio: Path, destino: Path) -> None:
     shutil.rmtree(viejo, ignore_errors=True)
 
 
+def _anda(python: Path) -> bool:
+    """Que esté no alcanza: una instalación cortada lo deja sin pip, y una actualización de Homebrew, apuntando a nada."""
+    try:
+        return subprocess.run([str(python), "-m", "pip", "--version"], capture_output=True, timeout=120).returncode == 0
+    except OSError:
+        return False
+
+
 def pone_bibliotecas(lugar: Path) -> Path:
     """Solo ruedas ya compiladas y en las versiones fijas del repositorio. Devuelve el Python que las tiene."""
     python = lugar / "bin" / "python"
-    if not python.exists():
-        venv.create(lugar, with_pip=True, symlinks=True)
+    if not _anda(python):
+        venv.create(lugar, clear=True, with_pip=True, symlinks=True)
     subprocess.run([str(python), "-m", "pip", "install", "-q", "--disable-pip-version-check", "--only-binary", ":all:",
                     "-r", str(PYTHON / REQUISITOS)], check=True, timeout=1800)
     return python
@@ -222,9 +232,9 @@ def _sin_vueltas(raiz: Path):
 def instala(raiz: Path) -> str:
     if not (3, 12) <= sys.version_info[:2] <= (3, 14):
         raise RuntimeError(f"hace falta Python 3.12, 3.13 o 3.14 y este es {sys.version.split()[0]}")
-    python = pone_bibliotecas(raiz / "venv")
     programa = raiz / "programa"
     with _sin_vueltas(raiz):
+        python = pone_bibliotecas(raiz / "venv")
         copia_programa(PYTHON.parent, programa)
     asegura_clave()
     orden = [str(python), str(programa / "python" / "tools" / "tormentas_equipo.py")]

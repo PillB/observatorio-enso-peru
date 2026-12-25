@@ -6,6 +6,7 @@ rama de datos. Así no se pide 30 veces lo mismo a la fuente y una caída de una
 
 from __future__ import annotations
 
+import contextlib
 import io
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -55,7 +56,7 @@ def guardado(carpeta: Path, red: gfs.TraeRango) -> Trae:
     """Trae una corrida: del disco si ya se bajó; si no, de la red, y la guarda y borra las más viejas de ese modelo."""
     def trae(nombre: str, corrida: datetime):
         destino = carpeta / "ambiente" / nombre / f"{corrida:%Y%m%d%H}.npz"
-        if destino.exists():
+        with contextlib.suppress(Exception):  # no está, o quedó dañado (zlib, zip, numpy: cada daño falla distinto): se baja otra vez
             return abrir(destino, nombre, corrida)
         a = FUENTES[nombre].bajar(corrida, red)
         buf = io.BytesIO()

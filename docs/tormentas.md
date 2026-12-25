@@ -154,7 +154,11 @@ marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovi
 `tools/tormentas_equipo.py` corre en una Mac cada 15 minutos (launchd). Cada vuelta mira si hay una imagen nueva, calcula, revisa
 el documento contra el contrato, lo envía, cuenta un día terminado si toca y borra lo viejo. Son unos 7 segundos y, con las
 imágenes y los modelos ya guardados, 2 MB por imagen nueva: unos 300 MB al día. **Con la computadora apagada o dormida no hay cálculo**, y
-la página lo dice. Por qué así, en D5 y T34.
+la página lo dice. Al despertar corre enseguida la vuelta que se perdió. Después de varios días apagada, contar los aciertos baja
+hasta 370 MB por cada día pendiente, uno por vuelta. Por qué así, en D5 y T34.
+
+Lo viejo se borra y los días se cuentan solo si hay una imagen de la NOAA de hace menos de 2 horas: es la prueba de que el reloj de
+la computadora anda bien. Con el reloj adelantado se borraría todo lo guardado.
 
 **Instalarla.** Con Python 3.12, 3.13 o 3.14, desde una copia de este repositorio:
 
@@ -163,7 +167,7 @@ python3.12 python/tools/tormentas_equipo.py --instalar
 ```
 
 Queda en `~/Library/Application Support/ObservatorioENSO/tormentas`, con su propia copia del programa: la del repositorio se puede
-borrar. Para actualizarla se instala otra vez. `--estado` dice cómo va, `--probar` hace un cálculo sin enviar ni guardar nada y
+borrar. Para actualizarla se instala otra vez, y eso también la repara si quedó a medias. `--estado` dice cómo va, `--probar` hace un cálculo sin enviar ni guardar nada y
 `--quitar` la detiene sin borrar los datos.
 
 **La clave.** El programa la inventa y la guarda en el llavero de macOS; `--clave` la copia al portapapeles sin mostrarla. El
@@ -192,7 +196,8 @@ días; y los pronósticos aciertan menos que decir lo habitual a esa hora, con t
 | `solo N % de la malla tiene dato bueno` | Imagen incompleta | Nada, salvo que se repita más de una hora |
 | `modelos del tiempo que llegaron: gfs` (o `ec`, o `ninguno`) | Falta un modelo; se usa el ajuste hecho para ese caso | Nada; si dura un día, revisar el aviso de más arriba, que dice qué falló |
 | `modelo: la ficha dice … y el código usa …` | Se cambió un rasgo sin volver a ajustar | Volver a ajustar |
-| `no se pudo comprobar el …` | Faltaron imágenes de ese día | Se reintenta cada 3 horas; al sexto día se cuenta con las que haya |
+| `no se pudo comprobar el …` | Faltaron imágenes de ese día | Se reintenta cada 3 horas; al sexto día se cuenta con las que haya. El motivo se sigue viendo hasta que se pueda |
+| `comprobacion.jsonl: N líneas dañadas` | Un corte dañó el archivo de los aciertos | Nada: los días de la última semana se cuentan otra vez. Los anteriores se pierden, salvo que haya copia |
 | `ECMWF, …: campo, corrida, grilla o unidad distinta` | El ECMWF cambió el archivo | Revisar `enso/tormentas/ecmwf.py`; mientras, se calcula sin él |
 | `el documento no cumple el contrato` | El programa y el contrato no son de la misma versión, o hay un error en el cálculo | Instalar la versión de `main`; no se envió nada |
 

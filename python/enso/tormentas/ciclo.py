@@ -100,8 +100,10 @@ def resumen(lineas: list[dict], ahora: datetime) -> Optional[dict]:
             **{k: con_tiempo[k] for k in ("diasConLluvia", "mejoraPct", "mejoraRango")}}
 
 
-def correr(carpeta: Path, red: Red, ahora: datetime, avisa: Callable[[str], None] = print) -> Optional[dict]:
-    """Un cálculo. ``None`` si la última imagen ya se había usado. ``avisa`` recibe lo que faltó sin impedirlo."""
+def correr(carpeta: Path, red: Red, ahora: datetime, avisa: Callable[[str], None] = print,
+           revisa: Callable[[dict], None] = lambda _: None) -> Optional[dict]:
+    """Un cálculo. ``None`` si la última imagen ya se había usado. ``avisa`` recibe lo que faltó sin impedirlo. ``revisa`` falla si
+    el documento no sirve: entonces el pronóstico no queda guardado, y la vuelta siguiente lo intenta otra vez."""
     hay = goes.disponibles(red.imagen, ahora - timedelta(hours=2), ahora)
     claves = elegir(hay, ahora)
     if max(hay) == archivo.ultima_imagen(carpeta, ahora):
@@ -112,17 +114,19 @@ def correr(carpeta: Path, red: Red, ahora: datetime, avisa: Callable[[str], None
     ambientes = ambiente.recientes(max(hay) + timedelta(minutes=rasgos.DEMORA_MIN), ambiente.guardado(carpeta, red.modelo), avisa)
     if len(ambientes) < len(ambiente.FUENTES):
         avisa(f"modelos del tiempo que llegaron: {', '.join(ambientes) or 'ninguno'}; se usa el ajuste hecho para ese caso")
-    m, lineas = modelo.cargar(), comprueba.leer(carpeta)
+    m, lineas = modelo.cargar(), comprueba.leer(carpeta, avisa)
     c = calcular(imagenes, ambientes, m)
     publicada = recalibra.publicada(recalibra.correccion(lineas, m.ficha["version"]))
     ultima = imagenes[-1]
     ya = documento.en_documento(rasgos.maximo_cerca(np.nan_to_num(ultima.lluvia) >= rasgos.FUERTE)) > 0
-    archivo.guardar(carpeta, archivo.Pronostico(ultima.hora, ahora, m.ficha["version"], c.cruda, publicada, ya))
-    return documento.documento(
+    doc = documento.documento(
         imagen=ultima.hora, lluvia=ultima.lluvia, ventanas=c.ventanas,
         probabilidades=[documento.en_porcentaje(c.cruda[k], publicada[k]) for k in range(len(c.cruda))],
         tormentas=c.tormentas, ficha=m.ficha, comprobacion=resumen(lineas, ahora),
         ambiente={f.texto: ambientes[n].corrida if n in ambientes else None for n, f in ambiente.FUENTES.items()}, ahora=ahora, demo=False)
+    revisa(doc)
+    archivo.guardar(carpeta, archivo.Pronostico(ultima.hora, ahora, m.ficha["version"], c.cruda, publicada, ya))
+    return doc
 
 
 def de_internet(cliente: httpx.Client, memoria: Optional[goes.Memoria] = None) -> Red:

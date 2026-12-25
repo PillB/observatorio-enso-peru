@@ -45,10 +45,14 @@ def ruta(carpeta: Path, imagen: datetime) -> Path:
 
 
 def escribe(destino: Path, contenido: bytes) -> None:
-    """De una vez (archivo temporal y cambio de nombre): un corte no deja un archivo a medias."""
+    """De una vez (archivo temporal y cambio de nombre): un corte no deja un archivo a medias. ``fsync``, porque el cambio de nombre
+    puede llegar al disco antes que el contenido, y entonces lo que queda es un archivo vacío con nombre de bueno."""
     destino.parent.mkdir(parents=True, exist_ok=True)
     temporal = destino.with_suffix(".tmp")
-    temporal.write_bytes(contenido)
+    with temporal.open("wb") as f:
+        f.write(contenido)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(temporal, destino)
 
 
