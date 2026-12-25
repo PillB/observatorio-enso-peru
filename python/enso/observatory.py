@@ -1982,7 +1982,8 @@ def write_publication(out: Path, acquired: dict[str, Acquired], b: Builder, offi
             (tmp / "news").mkdir(exist_ok=True)
             dump(partes.INDEX, partes.write(tmp, grown))
         for name in ("news/feeds.json", "news/clusters.json", "news/documentos.json",
-                     "geo/items.json", "geo/overrides.json", "geo/quality.json", "geo/ubigeo.json"):
+                     "geo/items.json", "geo/official.json", "geo/overrides.json", "geo/quality.json",
+                     "geo/ubigeo.json"):
             body = previous.get_bytes(name)
             if not body:
                 continue
@@ -2269,7 +2270,7 @@ def _previous_alerts(fetcher, fixtures: Optional[Path], offline: bool, prev: "Pr
         else:  # sin red (pruebas, --offline): las de la publicación anterior
             live = fixtures is None and not offline
             overrides = GO.fetch_overrides(getattr(fetcher, "client", None) if live else None, prev, log)[0]
-        GO.apply_all(news_items, overrides, N.FEED_BY_ID)
+        GO.apply_all(news_items, overrides, N.FEED_BY_ID, log=log)
     except Exception as exc:  # noqa: BLE001 — quedan como se guardaron
         log.add("warning", "geo", "parse", "alerts-places",
                 f"Las alertas anteriores quedan con el lugar con que se guardaron ({type(exc).__name__}: {exc})"[:300])
@@ -3270,7 +3271,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
         ov_source = "fixture" if overrides else "ninguna"
     else:
         overrides, ov_source = GO.fetch_overrides(getattr(fetcher, "client", None), previous, log)
-    geo_quality = GO.apply_all(items, overrides, N.FEED_BY_ID)
+    geo_quality = GO.apply_all(items, overrides, N.FEED_BY_ID, log=log, now=now)
     geo_quality["overridesSource"] = ov_source
     if geo_quality["overrides"]["rejected"]:
         log.add("warning", "geo", "parse", "overrides-rejected",
@@ -3305,6 +3306,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
         with gzip.open(raw_dir / "news" / "items.jsonl.gz", "wt", encoding="utf-8", compresslevel=9) as fh:
             fh.write(jsonl)
 
+    listed = GO.console_items(items, now, N.FEED_BY_ID)
     return {
         "jsonl": jsonl, "csv": N.to_csv(items), "items": items, "raw": raw,
         "documents": DOC.dump_cache(doc_cache, now),
@@ -3313,9 +3315,9 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
                                                "since": min((i["first_seen"] for i in items), default=None),
                                                **({"restarted": True} if not complete else {})}},
         "clusters": {"days": 14, "clusters": N.cluster(items, now, current=found + restored), "departmentNames": department_names()},
-        "geo": {"items": {"generatedAt": now.isoformat(timespec="seconds"), "items": GO.console_items(items, now)},
-                "overrides": {"source": ov_source, "overrides": overrides}, "quality": geo_quality,
-                "ubigeo": GO.console_gazetteer()},
+        "geo": {"items": {"generatedAt": now.isoformat(timespec="seconds"), "items": listed},
+                "official": GO.official_ids(items, now, N.FEED_BY_ID), "overrides": {"source": ov_source, "overrides": overrides},
+                "quality": geo_quality, "ubigeo": GO.console_gazetteer()},
     }
 
 

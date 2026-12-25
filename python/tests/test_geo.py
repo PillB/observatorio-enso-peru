@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -152,7 +153,7 @@ def test_overrides_apply_latest_revision_and_validate():
     assert a["geoSource"] == "correccion" and a["departments"] == ["20"]
     assert b["geo"]["country"] is None and b["geo"]["scope"] == "internacional" and "places" not in b
     assert c["geo"]["method"] == "anterior", "un código inválido no borra la ubicación"
-    assert q["overrides"] == {"applied": 2, "unknownItem": 1, "rejected": 1}
+    assert q["overrides"] == {"applied": 2, "unknownItem": 1, "rejected": 1, "held": 0}
 
 
 def test_confirm_keeps_what_the_reviewer_saw_when_the_tagger_changes():
@@ -227,6 +228,106 @@ def test_overrides_retry_a_passing_failure_and_respect_retry_after():
 def test_console_items_window():
     items = _items()
     GO.apply_all(items, [], {})
-    out = GO.console_items(items, datetime(2026, 10, 21, tzinfo=timezone.utc))
+    out = GO.console_items(items, datetime(2026, 10, 21, tzinfo=timezone.utc), {})
     assert [i["id"][0] for i in out] == ["a", "b"]  # la de enero queda fuera de la ventana
     assert set(out[0]) >= {"id", "title", "link", "outlet", "published", "geo"}
+
+
+# --- Correcciones sobre avisos oficiales: solo con la cuenta que administra ----------------------
+
+RED_RAIN = "f1c5d8705f3113b8"       # SENAMHI, lluvias, nivel 4: Piura, Lambayeque y Tumbes
+RED_RIVER = "f60ab2d52031084e"      # SENAMHI, aviso hidrológico rojo del río Chira (Amotape)
+TELEGRAM = "e1220b483f232412"       # Aviso del SENAMHI por Telegram: su nivel llega después, de los mapas
+TSUNAMI = "fede5e03f4fe2b72"        # DHN: información sobre un sismo y si genera tsunami
+DAMAGE = "a8e521016e707fef"         # INDECI: reporte de daños en La Unión (Piura)
+PRESS = "f92bb96f0ce52ca3"          # SENAMHI por Telegram: nota de prensa, no es un aviso
+WARNINGS = (RED_RAIN, RED_RIVER, TELEGRAM, TSUNAMI)
+NOW = datetime(2026, 12, 24, 20, tzinfo=timezone.utc)
+
+
+def _published():
+    """Entradas reales del 22 al 24 de diciembre de 2026, tal como las guardó la publicación."""
+    text = (Path(__file__).parent / "fixtures" / "geo" / "avisos-oficiales.jsonl").read_text(encoding="utf-8")
+    return [json.loads(line) for line in text.splitlines()]
+
+
+def _codes(items):
+    return {i["id"]: [p["code"] for p in (i.get("geo") or {}).get("places") or []] for i in items}
+
+
+def _apply_to_published(overrides, log=None):
+    from enso import news as N
+
+    items = _published()
+    q = GO.apply_all(items, GO.valid_overrides({"overrides": overrides}), N.FEED_BY_ID, log=log, now=NOW)
+    return items, q
+
+
+@pytest.mark.parametrize("action,places", [("none", []), ("foreign", []), ("set", ["150101"]), ("confirm", ["150101"])])
+def test_a_reviewer_cannot_move_an_official_warning(action, places):
+    """Con cualquiera de las cuatro acciones, los avisos oficiales quedan donde los ubicó la fuente, y el reporte de
+    daños y la nota de prensa sí reciben la corrección."""
+    before = _codes(_apply_to_published([])[0])
+    assert (before[RED_RAIN], before[RED_RIVER]) == (["20", "14", "24"], ["200502"])
+    ids = [*WARNINGS, DAMAGE, PRESS]
+    items, q = _apply_to_published([{"id": i, "action": action, "places": places, "rev": 1} for i in ids])
+    assert _codes(items) == {**before, DAMAGE: places, PRESS: places}
+    assert (q["overrides"]["held"], q["overrides"]["applied"]) == (4, 2)
+    assert {i["id"] for i in items if (i.get("geo") or {}).get("review")} == {DAMAGE, PRESS}
+
+
+def test_the_admin_can_move_an_official_warning_and_it_opens_an_incident():
+    log = _Log()
+    items, q = _apply_to_published([{"id": RED_RIVER, "action": "set", "places": ["200501"], "rev": 1, "admin": True}], log)
+    assert _codes(items)[RED_RIVER] == ["200501"] and q["overrides"] == {"applied": 1, "unknownItem": 0, "rejected": 0, "held": 0}
+    (level, *_, code, text), = log.events
+    assert (level, code) == ("warning", "override-moved-warning") and "río Chira" in text
+
+
+@pytest.mark.parametrize("flag", [None, False, "true", 1, "admin"])
+def test_only_a_literal_admin_mark_counts(flag):
+    """Una marca ausente (una publicación anterior) o de otro tipo no da permiso."""
+    items, q = _apply_to_published([{"id": RED_RAIN, "action": "none", "rev": 1, "admin": flag}])
+    assert _codes(items)[RED_RAIN] == ["20", "14", "24"] and q["overrides"]["held"] == 1
+
+
+def test_a_held_correction_opens_an_incident_without_naming_anyone():
+    log = _Log()
+    _apply_to_published([{"id": RED_RAIN, "action": "none", "rev": 1, "username": "revisor01"}], log)
+    (level, *_, code, text), = log.events
+    assert (level, code) == ("warning", "override-held-warning")
+    assert "nivel 4: Piura" in text and "revisor01" not in text
+
+
+def test_the_incident_closes_when_the_warning_leaves_the_map_and_a_plain_confirmation_opens_none():
+    from enso import news as N
+    from enso.sourcefeed import ALERTS_DAYS
+
+    items, log = _published(), _Log()
+    later = NOW + timedelta(days=ALERTS_DAYS + 1)
+    q = GO.apply_all(items, [{"id": RED_RAIN, "action": "none", "rev": 1}], N.FEED_BY_ID, log=log, now=later)
+    assert q["overrides"]["held"] == 1 and not log.events, "se sigue sin aplicar, pero ya no avisa"
+    _apply_to_published([{"id": RED_RAIN, "action": "confirm", "places": ["20", "14", "24"], "rev": 1, "admin": True}], log)
+    assert not log.events, "confirmar el mismo lugar no mueve el aviso"
+
+
+def test_the_console_learns_which_items_are_official_warnings():
+    from enso import news as N
+
+    items, _ = _apply_to_published([])
+    listed = GO.console_items(items, NOW, N.FEED_BY_ID)
+    assert {i["id"] for i in listed if i.get("official")} == set(WARNINGS)
+    assert set(GO.official_ids(items, NOW, N.FEED_BY_ID)["ids"]) == set(WARNINGS)
+
+
+def test_a_flood_of_news_does_not_take_a_warning_off_the_official_list(monkeypatch):
+    """La lista de la consola se corta en ``CONSOLE_MAX`` notas: una semana con muchas noticias no llega a los siete días
+    del mapa, y la API aceptaba de una cuenta revisora la corrección de un aviso rojo que había quedado fuera."""
+    from enso import news as N
+
+    items, _ = _apply_to_published([])
+    news = [{"id": f"{i:016x}", "title": "Noticia", "feed": "andina", "published": NOW.isoformat()} for i in range(5)]
+    monkeypatch.setattr(GO, "CONSOLE_MAX", 5)
+    assert not [i for i in GO.console_items(items + news, NOW, N.FEED_BY_ID) if i.get("official")]
+    assert set(GO.official_ids(news + items, NOW, N.FEED_BY_ID)["ids"]) == set(WARNINGS)
+    assert GO.official_ids(items, NOW + timedelta(days=GO.CONSOLE_DAYS + 30), N.FEED_BY_ID)["ids"] == [], "lo viejo no se acumula"
