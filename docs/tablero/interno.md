@@ -22,8 +22,9 @@ y nunca repiten lo enviado.
 | `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
 | `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
-| `POST ingesta/externo`, `POST ingesta/prospectiva` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo |
-| `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva"}` |
+| `POST ingesta/externo`, `POST ingesta/prospectiva`, `POST ingesta/tormentas` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los dos primeros llevan el `demo` del modo del sitio; el de tormentas, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardarlo se borra el anterior |
+| `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdeTormentas"}` |
+| `GET tormentas` | Público | El último documento `tablero-tormentas/1` ([tormentas](../tormentas.md)) o `null`; se guarda 60 s en la caché de Cloudflare |
 
 `registro` lleva solo lo que escribe la persona (`corte`, `nota` y los campos del tipo). El servidor pone `tipo`, `id`,
 `rev` y `autor`. `clave` hace falta en `medida` y `registro_externo`, que no cuelgan de una sede: de 1 a 40 letras

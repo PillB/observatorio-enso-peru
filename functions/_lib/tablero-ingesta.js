@@ -1,9 +1,10 @@
-// Documentos de los robots (`tablero-externo/1` y `tablero-prospectiva/1`): se guardan tal cual, sin interpretarlos.
+// Documentos de los robots (`tablero-externo/1`, `tablero-prospectiva/1` y `tablero-tormentas/1`): se guardan tal cual, sin
+// interpretarlos.
 //
 // El robot manda `Authorization: Bearer <TABLERO_INGESTA_TOKEN>` y `X-Tablero-Sha256` con el sha256 del cuerpo. El
 // token solo sirve para agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas.
 
-import { enLima, esDemo, horaValida, horaZ, modo } from './tablero-base.js';
+import { demoDe, enLima, horaValida, horaZ, modo } from './tablero-base.js';
 import { fallaDeForma } from './tablero-forma.js';
 import { fail, json, nowIso, sameSecret, sha256 } from './sesion.js';
 
@@ -47,7 +48,7 @@ function abrir(bytes, tipo, env) {
   if (!horaValida(doc.generadoEn)) return { no: fail(400, 'generadoEn debe ser una hora UTC con segundos y Z.') };
   // Sin este tope, un reloj adelantado (o quien robe el token) bloquearía todos los documentos siguientes.
   if (Date.parse(doc.generadoEn) - Date.now() > ADELANTO_MS) return { no: fail(400, 'generadoEn está en el futuro.') };
-  if (doc.demo !== Boolean(esDemo(env))) return { no: fail(409, `El tablero está en modo ${modo(env)} y el documento dice demo: ${JSON.stringify(doc.demo === true)}.`) };
+  if (doc.demo !== Boolean(demoDe(env, tipo))) return { no: fail(409, `El tablero está en modo ${modo(env)} y el documento ${tipo} dice demo: ${JSON.stringify(doc.demo === true)}.`) };
   const falla = fallaDeForma(tipo, doc);
   return falla ? { no: fail(400, `El documento no tiene la forma del contrato. ${falla}`) } : { doc };
 }
@@ -58,6 +59,9 @@ const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND ge
   SELECT n FROM (SELECT n, ROW_NUMBER() OVER (PARTITION BY dia_lima ORDER BY hora_lima < ?4,
     CASE WHEN hora_lima < ?4 THEN hora_lima END DESC, hora_lima) AS puesto
     FROM publicaciones WHERE demo = ?1 AND tipo = ?2) WHERE puesto = 1)`;
+
+/** De las tormentas solo sirve la última: sale una cada 10 minutos y lo pasado se guarda, para comprobarlo, en data-tormentas. */
+const soloLaUltima = (db, demo, doc) => db.prepare("DELETE FROM publicaciones WHERE demo = ? AND tipo = 'tormentas' AND generado_en < ?").bind(demo, doc.generadoEn);
 
 export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)
   .bind(demo, tipo, horaZ(Date.now() - DIAS_COMPLETOS * 24 * 3600e3), CORTE_LIMA);
@@ -99,7 +103,7 @@ export async function recibir(request, env, tipo) {
 }
 
 export async function guardarDocumento(db, env, { tipo, doc, hash, texto }) {
-  const demo = esDemo(env);
+  const demo = demoDe(env, tipo);
   const antes = yaGuardado(await ultima(db, demo, tipo), doc, hash);
   if (antes) return antes;
   const { dia, hora } = enLima(doc.generadoEn);
@@ -107,8 +111,8 @@ export async function guardarDocumento(db, env, { tipo, doc, hash, texto }) {
     await db.batch([
       db.prepare(`INSERT INTO publicaciones (demo, tipo, generado_en, dia_lima, hora_lima, sha256, cuerpo, recibido_en)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(demo, tipo, doc.generadoEn, dia, hora, hash, new TextDecoder().decode(texto), nowIso()),
-      limpiarPublicaciones(db, demo, tipo),
-      ...borrarSaludVieja(db), // no hay un reloj en Pages: el robot de cada hora es quien lo mueve
+      ...(tipo === 'tormentas' ? [soloLaUltima(db, demo, doc)]
+        : [limpiarPublicaciones(db, demo, tipo), ...borrarSaludVieja(db)]), // no hay un reloj en Pages: lo mueve el robot de cada hora
     ]);
   } catch (e) {
     if (!/UNIQUE|constraint/i.test(String(e?.message))) throw e;

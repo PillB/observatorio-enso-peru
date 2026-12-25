@@ -27,6 +27,8 @@ REGISTRO = ROOT / "public" / "assets" / "js" / "tablero" / "subpestanas.js"
 BUENA = """export function montar(caja, { resto }) {
   caja.innerHTML = `<h2>Tema: ${resto || 'todos'}</h2><label>Buscar <input id="q"></label><p>Dato de ejemplo con su fuente.</p>`;
 }"""
+#: Lo que una subpestaña pública puede pedir a la API: quién es, y los documentos que se leen sin cuenta.
+SIN_CUENTA = {"me", "tormentas"}
 MODULOS = {
     "buena": BUENA,
     "lenta": "await new Promise((ok) => setTimeout(ok, 40000)); " + BUENA,
@@ -167,8 +169,8 @@ def revisa(abre, id_, **opciones) -> list[str]:
     malo = list(fallas)
     if len(page.locator(CAJA).inner_text().strip()) < 10:
         malo.append(f"no muestra nada: {page.locator('#publica .tb-avisos').inner_text()}")
-    if set(api.pedidos) - {"me"}:
-        malo.append(f"pide a la API con cuenta: {sorted(set(api.pedidos) - {'me'})}")
+    if set(api.pedidos) - SIN_CUENTA:
+        malo.append(f"pide a la API con cuenta: {sorted(set(api.pedidos) - SIN_CUENTA)}")
     if page.evaluate("document.documentElement.scrollWidth") > 390:
         malo.append("se desborda a lo ancho en un teléfono")
     page.evaluate(_axe())

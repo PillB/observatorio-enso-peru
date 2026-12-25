@@ -44,12 +44,13 @@ def servidor(publico: Path):
 
 
 def _api(datos: dict, cuenta: bool):
-    respuestas = {"estado": datos["estado"], "ayer": datos["ayer"]}
+    publicos = {"tormentas": datos["tormentas"]}
+    respuestas = {"estado": datos["estado"], "ayer": datos["ayer"], **publicos}
 
     def atiende(ruta):
-        if not cuenta:
-            return ruta.fulfill(status=401, headers=_CABECERAS, json={"error": "sin sesión"})
         pedido = ruta.request.url.split("/api/tablero/")[1].split("?")[0]
+        if not cuenta and pedido not in publicos:
+            return ruta.fulfill(status=401, headers=_CABECERAS, json={"error": "sin sesión"})
         return ruta.fulfill(status=200, headers=_CABECERAS, json=respuestas.get(pedido, {"veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"}))
 
     return atiende
@@ -59,8 +60,8 @@ class Camara:
     """Un navegador con los datos de ejemplo, y las reglas de estilo que van usando las pantallas que copia."""
 
     def __init__(self, navegador, raiz: Path, base: str, guion: str):
-        contrato = json.loads((raiz / "docs/tablero/contrato/ejemplos/interno.json").read_text(encoding="utf-8"))
-        self.datos = ejemplo.documentos(contrato["configuracion"])
+        interno, tormentas = (json.loads((raiz / f"docs/tablero/contrato/ejemplos/{n}.json").read_text(encoding="utf-8")) for n in ("interno", "tormentas"))
+        self.datos = {**ejemplo.documentos(interno["configuracion"]), "tormentas": tormentas}
         self.navegador, self.base, self.guion = navegador, base, guion
         self.reglas: dict[tuple, tuple] = {}
 

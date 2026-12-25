@@ -1,7 +1,7 @@
-"""Envía el documento externo al tablero y comprueba que quedó guardado.
+"""Envía el documento de un robot al tablero (el externo, si no se dice otro) y comprueba que quedó guardado.
 
 Uso:
-    TABLERO_INGESTA_TOKEN=... python -m enso.tablero.ext_envio --doc DOC.json --url https://enso-peru.pages.dev
+    TABLERO_INGESTA_TOKEN=... python -m enso.tablero.ext_envio --doc DOC.json --url https://enso-peru.pages.dev [--tipo tormentas]
 
 Salidas: 0, quedó guardado (o no hay token: el tablero aún no está configurado); 1, el tablero no lo guardó; 2, no pudo
 correr. El token no se imprime ni viaja sin cifrar.
@@ -21,7 +21,8 @@ from urllib.parse import urlsplit
 
 import httpx
 
-RUTA = "/api/tablero/ingesta/externo"
+RUTA = "/api/tablero/ingesta/"
+TIPOS = ("externo", "tormentas")
 ESPERAS_S = (2, 8)
 TOKEN = "TABLERO_INGESTA_TOKEN"
 
@@ -30,12 +31,12 @@ class NoGuardado(RuntimeError):
     """El tablero respondió que no, o no respondió. El texto dice por qué."""
 
 
-def destino(url: str) -> str:
+def destino(url: str, tipo: str = TIPOS[0]) -> str:
     """La dirección de la ingesta. Sin https el token viajaría a la vista; solo se admite para una prueba local."""
     p = urlsplit(url)
     if p.scheme != "https" and p.hostname not in ("localhost", "127.0.0.1"):
         raise ValueError(f"la dirección del tablero tiene que ser https: {url!r}")
-    return f"{p.scheme}://{p.netloc}{RUTA}"
+    return f"{p.scheme}://{p.netloc}{RUTA}{tipo}"
 
 
 def _dice(r: httpx.Response) -> dict:
@@ -79,13 +80,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--doc", type=Path, required=True)
     ap.add_argument("--url", required=True)
+    ap.add_argument("--tipo", choices=TIPOS, default=TIPOS[0])
     a = ap.parse_args(argv)
     token = os.environ.get(TOKEN, "")
     if not token:
         print(f"::notice::no hay {TOKEN}: el tablero no está configurado y el documento no se envía")
         return 0
     try:
-        cuerpo, url = a.doc.read_bytes(), destino(a.url)
+        cuerpo, url = a.doc.read_bytes(), destino(a.url, a.tipo)
         with httpx.Client(timeout=30) as cliente:
             print(f"{envia(cuerpo, url, token, cliente)}: {len(cuerpo) / 1000:.0f} kB")
     except NoGuardado as exc:

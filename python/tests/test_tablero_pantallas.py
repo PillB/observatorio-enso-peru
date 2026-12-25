@@ -25,7 +25,7 @@ from test_geo_console import _need_node
 ROOT = Path(__file__).resolve().parents[2]
 JS = Path(__file__).parent / "js"
 CONTRATO = ROOT / "docs" / "tablero" / "contrato"
-EJEMPLOS = {k: json.loads((CONTRATO / "ejemplos" / f"{k}.json").read_text(encoding="utf-8")) for k in ("externo", "interno", "prospectiva")}
+EJEMPLOS = {k: json.loads((CONTRATO / "ejemplos" / f"{k}.json").read_text(encoding="utf-8")) for k in ("externo", "interno", "prospectiva", "tormentas")}
 AHORA = datetime(2027, 1, 4, 12, 10, tzinfo=timezone.utc)
 CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
 
@@ -73,6 +73,8 @@ class Api:
             route.abort("internetdisconnected")
         elif self.falla:
             route.fulfill(status=self.falla, headers=CABECERAS, body="<h1>Error interno</h1>")
+        elif ruta == "tormentas":  # la única que se lee sin cuenta
+            route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("tormentas"))
         elif not self.sesion:
             route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
         elif ruta == "estado":
@@ -96,6 +98,8 @@ def abre(browser, sitio, request):
         page.on("request", lambda r: None if r.url.startswith(sitio) else fallas.append(f"pide a un tercero: {r.url}"))
         page.clock.install(time=AHORA)
         page.route("**/api/tablero/**", api.atiende)
+        # Las líneas propias llegan después y redibujan la pantalla a media prueba. Tienen las suyas: test_tablero_avances.py y test_tormentas_pagina.py.
+        page.route("**/js/tablero/tarjetas.js", lambda r: r.fulfill(content_type="text/javascript", body="export const TARJETAS = [];"))
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         return page, api

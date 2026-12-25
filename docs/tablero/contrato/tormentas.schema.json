@@ -1,0 +1,665 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "tablero-tormentas/1",
+ "title": "Tormentas: qué llueve ahora y la probabilidad de lluvia fuerte en las próximas 6 horas (docs/tormentas.md)",
+ "description": "Público: no lleva sedes ni lugares guardados. El mapa, la tarjeta y la consulta de un lugar leen las mismas mallas.",
+ "$defs": {
+  "utc": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+   "description": "UTC, segundos, con Z"
+  },
+  "punto": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2,
+   "prefixItems": [
+    {
+     "type": "number",
+     "minimum": -25,
+     "maximum": 5
+    },
+    {
+     "type": "number",
+     "minimum": -90,
+     "maximum": -60
+    }
+   ],
+   "description": "latitud y longitud"
+  },
+  "pct": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 100
+  },
+  "pctONada": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 100
+  },
+  "cuenta": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "rango": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2,
+   "description": "intervalo del 90 %, sorteando grupos de días"
+  },
+  "fecha": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\d$"
+  },
+  "datos": {
+   "type": "string",
+   "contentEncoding": "base64",
+   "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+   "description": "pares (valor, repeticiones de 1 a 255), por filas de norte a sur, en base64"
+  },
+  "filas": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "desdePct",
+     "empiezan",
+     "diasConLluvia",
+     "vistasPct",
+     "vistasRango",
+     "falsasPct",
+     "tiempoAvisadoPct"
+    ],
+    "properties": {
+     "desdePct": {
+      "$ref": "#/$defs/pct"
+     },
+     "empiezan": {
+      "$ref": "#/$defs/cuenta"
+     },
+     "diasConLluvia": {
+      "$ref": "#/$defs/cuenta"
+     },
+     "vistasPct": {
+      "$ref": "#/$defs/pct"
+     },
+     "vistasRango": {
+      "$ref": "#/$defs/rango"
+     },
+     "falsasPct": {
+      "$ref": "#/$defs/pctONada",
+      "description": "de cada tramo de horas seguidas marcadas, en cuántos no llovió fuerte ahí"
+     },
+     "tiempoAvisadoPct": {
+      "$ref": "#/$defs/pct"
+     }
+    }
+   },
+   "minItems": 1
+  }
+ },
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "nota",
+  "demo",
+  "generadoEn",
+  "venceEn",
+  "imagen",
+  "ambiente",
+  "evento",
+  "lluvia",
+  "ventanas",
+  "tormentas",
+  "tormentasVistas",
+  "distritos",
+  "capitales",
+  "modelo",
+  "comprobacion"
+ ],
+ "properties": {
+  "schema": {
+   "const": "tablero-tormentas/1"
+  },
+  "demo": {
+   "type": "boolean"
+  },
+  "nota": {
+   "const": "Proyección experimental del Observatorio ENSO Perú, con datos de la NOAA y del ECMWF (CC BY 4.0) modificados. No es un aviso oficial: los emite el SENAMHI.",
+   "description": "Va dentro del documento porque cualquiera puede leerlo sin pasar por la página"
+  },
+  "generadoEn": {
+   "$ref": "#/$defs/utc"
+  },
+  "venceEn": {
+   "$ref": "#/$defs/utc",
+   "description": "desde esta hora no se muestra ninguna proyección: ya terminó la primera ventana"
+  },
+  "imagen": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "hora",
+    "fuente"
+   ],
+   "properties": {
+    "hora": {
+     "$ref": "#/$defs/utc"
+    },
+    "fuente": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "description": "la imagen de satélite de la que sale todo; su hora es la del dato"
+  },
+  "ambiente": {
+   "type": "array",
+   "maxItems": 2,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "corrida",
+     "fuente"
+    ],
+    "properties": {
+     "corrida": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/utc"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "fuente": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "description": "los dos modelos del tiempo; corrida null: no llegó y se usó el ajuste hecho sin él",
+   "minItems": 2
+  },
+  "evento": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "mmH",
+    "radioKm"
+   ],
+   "properties": {
+    "mmH": {
+     "type": "number"
+    },
+    "radioKm": {
+     "type": "number"
+    }
+   },
+   "description": "qué se pronostica: lluvia de al menos mmH a menos de radioKm, según el satélite"
+  },
+  "lluvia": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "norte",
+    "oeste",
+    "paso",
+    "filas",
+    "columnas",
+    "clases",
+    "datos"
+   ],
+   "properties": {
+    "norte": {
+     "type": "number",
+     "description": "latitud del borde norte"
+    },
+    "oeste": {
+     "type": "number",
+     "description": "longitud del borde oeste"
+    },
+    "paso": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "lado de la celda, en grados"
+    },
+    "filas": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000
+    },
+    "columnas": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000
+    },
+    "clases": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 6,
+     "maxItems": 6
+    },
+    "datos": {
+     "$ref": "#/$defs/datos"
+    }
+   },
+   "description": "ahora, en clases: 0 es menos que la primera; k es desde clases[k-1]; 255 es sin dato, que no es seco"
+  },
+  "ventanas": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "ventana",
+     "desde",
+     "hasta",
+     "malla"
+    ],
+    "properties": {
+     "ventana": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+     },
+     "desde": {
+      "$ref": "#/$defs/utc"
+     },
+     "hasta": {
+      "$ref": "#/$defs/utc"
+     },
+     "malla": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "norte",
+       "oeste",
+       "paso",
+       "filas",
+       "columnas",
+       "datos"
+      ],
+      "properties": {
+       "norte": {
+        "type": "number",
+        "description": "latitud del borde norte"
+       },
+       "oeste": {
+        "type": "number",
+        "description": "longitud del borde oeste"
+       },
+       "paso": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "lado de la celda, en grados"
+       },
+       "filas": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+       },
+       "columnas": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+       },
+       "datos": {
+        "$ref": "#/$defs/datos"
+       }
+      },
+      "description": "probabilidad en %; 254: fuera del Perú, donde no se pronostica; 255: sin dato, el satélite no vio lo que hace falta. Ninguno de los dos es 0"
+     }
+    }
+   },
+   "minItems": 4,
+   "maxItems": 4,
+   "description": "seguidas: 1, 2 y 3 duran una hora; 4 dura tres y empieza 3 horas y media después de la imagen: es la que avisa con tiempo"
+  },
+  "tormentas": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "centro",
+     "areaKm2",
+     "maximoMmH",
+     "velocidadKmH",
+     "rumbo",
+     "tendencia",
+     "pasado",
+     "futuro"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "centro": {
+      "$ref": "#/$defs/punto"
+     },
+     "areaKm2": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "maximoMmH": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "velocidadKmH": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "rumbo": {
+      "enum": [
+       "norte",
+       "noreste",
+       "este",
+       "sureste",
+       "sur",
+       "suroeste",
+       "oeste",
+       "noroeste",
+       null
+      ],
+      "description": "hacia dónde va; null: casi quieta"
+     },
+     "tendencia": {
+      "enum": [
+       "crece",
+       "estable",
+       "se debilita",
+       null
+      ],
+      "description": "frente a hace media hora; null: entonces no se veía"
+     },
+     "pasado": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "hora",
+        "centro"
+       ],
+       "properties": {
+        "hora": {
+         "$ref": "#/$defs/utc"
+        },
+        "centro": {
+         "$ref": "#/$defs/punto"
+        }
+       }
+      }
+     },
+     "futuro": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "hora",
+        "centro",
+        "radioKm"
+       ],
+       "properties": {
+        "hora": {
+         "$ref": "#/$defs/utc"
+        },
+        "centro": {
+         "$ref": "#/$defs/punto"
+        },
+        "radioKm": {
+         "type": "array",
+         "items": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "minItems": 2,
+         "maxItems": 2
+        }
+       }
+      },
+      "description": "solo la primera hora; radioKm: dentro de cuál quedó el centro la mitad y 9 de cada 10 veces"
+     }
+    }
+   },
+   "maxItems": 80
+  },
+  "tormentasVistas": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "cuántas hay en el recuadro; puede ser más que la lista"
+  },
+  "distritos": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "ubigeo",
+     "nombre",
+     "punto",
+     "p"
+    ],
+    "properties": {
+     "ubigeo": {
+      "type": "string",
+      "pattern": "^\\d{6}$"
+     },
+     "nombre": {
+      "type": "string",
+      "minLength": 1
+     },
+     "punto": {
+      "$ref": "#/$defs/punto"
+     },
+     "p": {
+      "type": "array",
+      "items": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 100
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "una por ventana; null: sin dato"
+     }
+    }
+   },
+   "description": "distritos cuya capital llega a 10 % en alguna ventana; vacía quiere decir «ninguno llega», y solo donde capitales no cuenta ninguna sin dato"
+  },
+  "modelo": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "version",
+    "dias",
+    "diasExamen",
+    "conTiempo",
+    "validacion",
+    "siguenPct",
+    "fiabilidad"
+   ],
+   "properties": {
+    "version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "dias": {
+     "$ref": "#/$defs/cuenta",
+     "description": "días de la validación"
+    },
+    "diasExamen": {
+     "$ref": "#/$defs/cuenta",
+     "description": "días del examen: no se usaron ni para ajustar ni para elegir"
+    },
+    "conTiempo": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "peru",
+      "costa"
+     ],
+     "properties": {
+      "peru": {
+       "$ref": "#/$defs/filas"
+      },
+      "costa": {
+       "$ref": "#/$defs/filas"
+      }
+     },
+     "description": "de las lluvias fuertes que empiezan, cuántas se habrían anunciado con 3 horas o más según desde qué probabilidad se marque, cuántas marcas sobran y qué parte del tiempo se estaría marcado"
+    },
+    "validacion": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "peru",
+      "costa"
+     ],
+     "properties": {
+      "peru": {
+       "$ref": "#/$defs/filas"
+      },
+      "costa": {
+       "$ref": "#/$defs/filas"
+      }
+     },
+     "description": "lo mismo en los días de la validación. Si una zona no coincide con conTiempo, allí el examen salió peor y es lo que se publica"
+    },
+    "siguenPct": {
+     "$ref": "#/$defs/pct",
+     "description": "de cada 100 tormentas, cuántas se reconocen una hora después"
+    },
+    "fiabilidad": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "prefixItems": [
+       {
+        "$ref": "#/$defs/pct"
+       },
+       {
+        "$ref": "#/$defs/pct"
+       },
+       {
+        "$ref": "#/$defs/cuenta"
+       }
+      ]
+     },
+     "description": "en la ventana 4: lo que se dijo, lo que ocurrió (en %) y los casos"
+    }
+   },
+   "description": "con cuántos días se ajustó y qué se vio en los días que ese ajuste no vio"
+  },
+  "comprobacion": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "desde",
+      "hasta",
+      "emitidos",
+      "esperados",
+      "diasConLluvia",
+      "mejoraPct",
+      "mejoraRango"
+     ],
+     "properties": {
+      "desde": {
+       "$ref": "#/$defs/fecha"
+      },
+      "hasta": {
+       "$ref": "#/$defs/fecha"
+      },
+      "emitidos": {
+       "$ref": "#/$defs/cuenta"
+      },
+      "esperados": {
+       "$ref": "#/$defs/cuenta"
+      },
+      "diasConLluvia": {
+       "$ref": "#/$defs/cuenta"
+      },
+      "mejoraPct": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "mejora sobre decir lo habitual de esa región y tramo del día; null: no hubo lluvia fuerte con que comparar"
+      },
+      "mejoraRango": {
+       "oneOf": [
+        {
+         "$ref": "#/$defs/rango"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "description": "los cálculos de los últimos 60 días contra lo que pasó: ventana 4, solo donde no llovía al calcular"
+  },
+  "capitales": {
+   "type": "object",
+   "minProperties": 25,
+   "maxProperties": 25,
+   "propertyNames": {
+    "pattern": "^(0[1-9]|1\\d|2[0-5])$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "total",
+     "sinDato"
+    ],
+    "properties": {
+     "total": {
+      "$ref": "#/$defs/cuenta"
+     },
+     "sinDato": {
+      "type": "object",
+      "propertyNames": {
+       "pattern": "^(?=.)1?2?3?4?$"
+      },
+      "additionalProperties": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "a cuántas les falta dato, según en qué ventanas: «34» es solo en la tercera y la cuarta. Vacío: a ninguna"
+     }
+    }
+   },
+   "description": "por departamento, cuántas capitales de distrito se miran y a cuántas les falta dato del satélite"
+  }
+ }
+}

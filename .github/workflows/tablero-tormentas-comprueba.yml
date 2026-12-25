@@ -1,0 +1,74 @@
+# Tormentas del tablero (docs/tormentas.md): compara lo pronosticado un día ya terminado con lo que después vio el satélite, y
+# agrega la cuenta a la rama data-tormentas. De ahí salen los aciertos que muestra la página y la corrección del modelo.
+#
+# Va aparte del cálculo para que una falla aquí no detenga los pronósticos. Cuenta un día por corrida y corre cuatro veces
+# al día: si se salta alguna, se pone al día sola. No importa que GitHub la empiece tarde.
+name: tablero-tormentas-comprueba
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tablero-tormentas-comprueba
+
+jobs:
+  contar:
+    if: github.ref == 'refs/heads/main' && vars.TORMENTAS != 'no'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      nuevo: ${{ steps.cuenta.outputs.nuevo }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements-tormentas.txt
+      - name: Contar un día
+        id: cuenta
+        working-directory: python
+        run: |
+          rama=$RUNNER_TEMP/tormentas
+          ../.github/scripts/tormentas-rama.sh abrir "$rama"
+          python -m enso.tormentas.ciclo --archivo "$rama" --comprobar
+          ../.github/scripts/tormentas-rama.sh nuevo "$rama" "$RUNNER_TEMP/salida"
+          [ ! -f "$RUNNER_TEMP/salida/comprobacion.jsonl" ] || echo "nuevo=si" >> "$GITHUB_OUTPUT"
+      - if: steps.cuenta.outputs.nuevo == 'si'
+        uses: actions/upload-artifact@v7
+        with:
+          name: cuenta
+          path: ${{ runner.temp }}/salida
+          if-no-files-found: error
+          retention-days: 1
+
+  # Aparte, por la misma razón que en tablero-tormentas.yml: quien lee archivos de internet no tiene permiso de escribir.
+  anotar:
+    needs: contar
+    if: needs.contar.outputs.nuevo == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: cuenta
+          path: ${{ runner.temp }}/salida
+      - name: Guardar la cuenta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          .github/scripts/tormentas-rama.sh guardar cuenta "$RUNNER_TEMP/salida"

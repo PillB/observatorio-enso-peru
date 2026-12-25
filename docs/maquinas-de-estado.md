@@ -38,6 +38,7 @@ Los diagramas son Mermaid (GitHub los dibuja). Las rutas de archivo son del repo
 | 19 | [Suscripción al boletín](#19-suscripción-al-boletín) | `functions/_lib/boletin-subs.js`, `boletin.js` `wireToken` | (sin fila) → pendiente → activa → (borrada); pendiente → vencida a los 7 días; topes por dirección, conexión y día | D1 (`boletin_subs`, `boletin_limits`), la clave en el enlace (`#/boletin?confirmar=`, `?baja=`, `?preferencias=`) | la persona, el correo, el tiempo, la lectura de la lista |
 | 20 | [Envío del boletín (n8n)](#20-envío-del-boletín-n8n) | `n8n/lib/boletin.js` `decide`/`nextState`/`settle`, nodos `boletin*.js` | por vía (principal, diaria, semanal, bienvenida): puntero de edición y período revisado; bandeja de salida (enviados, intentos, perdidos) | datos estáticos del flujo de n8n | el reloj de Lima, las ediciones del boletín, Gmail, la lista |
 | 21 | [Página abierta y publicación nueva](#21-página-abierta-y-publicación-nueva) | `app.js` `checkPublication`, `renderBanner`, `freshnessPanel` | al día → vieja (más de 36 h); misma publicación → hay una más reciente | memoria (`S.newer`, `S.checkedAt`) | el reloj, la visibilidad de la pestaña, el pipeline |
+| 23 | [Tormentas: cálculo y lugares propios](#23-tormentas-cálculo-y-lugares-propios) | `public/assets/js/tablero/tormentas/lectura.js` `vigencia`, `decide`, `espera`; `lugares.js`; `publico/tormentas.js` | cálculo: sin → normal → con demora → vencido; lugar: fuera · sin dato · tranquilo · a tiempo · ya | `localStorage` `tormentas-lugares/1`; el documento, en memoria | el reloj (cada minuto), la llegada de un cálculo, la persona |
 
 ## Cómo se tocan entre sí
 
@@ -665,3 +666,13 @@ stateDiagram-v2
 Invariante: una matriz con avisos debe mantener contraste de texto >= 4,5:1 en todos los niveles, temas y estados de selección. Las rayas de próximos no deben aclarar el rojo bajo texto blanco. Las pruebas con avisos cruzan ambos temas y anchos; una prueba de CSS fuerza los cinco niveles de matriz aun con datos vacíos. Los fallos axe guardan JSON y captura antes de cerrar el contexto.
 
 Riesgos pendientes, no corregidos por este PR: en `boletin-subs.js` el límite por dirección se comprueba antes del envío y se incrementa después; dos solicitudes simultáneas pueden superar el límite. El UPDATE de preferencias pendientes tampoco condiciona el estado a pendiente, por lo que puede intercalarse con una confirmación. En n8n el outbox de datos estáticos no garantiza exclusión mutua ni atomicidad con Gmail. Separar estos cambios del desbloqueo de publicación; exigir pruebas de concurrencia y migraciones antes de cambiar producción.
+
+## 23. Tormentas: cálculo y lugares propios
+
+El cálculo pasa por sus estados solo con el reloj: se vuelve a mirar cada minuto aunque no llegue nada, y desde `venceEn`
+no se dibuja ninguna proyección. Si un pedido falla queda el cálculo anterior con su hora, y cada fallo seguido alarga la
+espera hasta 10 minutos. Con el reloj del equipo atrasado no se muestra: se pide corregir la hora.
+
+`tormentas-lugares/1` guarda la lista (nombre y coordenadas) y, para todos, el porcentaje y el tiempo que se necesita. No sale
+del navegador. Se borra con «Borrar todos» (con «Deshacer» mientras la página siga abierta) o al borrar los datos del sitio. Un
+valor que no se puede leer se toma como una lista vacía. Pruebas: `test_tormentas_pagina.py` y `tormentas-pagina.test.mjs`.

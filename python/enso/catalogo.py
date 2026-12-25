@@ -117,6 +117,11 @@ _PERU = {
         "Nivel y vigencia de cada aviso meteorológico, cuando la API no se consulta y esa copia existe"),
 }
 
+#: Fuentes fijas cuya página explica el dato, pero que se piden a otro servidor (copias oficiales en la nube).
+SERVIDOR = {
+    "noaa-goes19-lluvia": ["noaa-enterprise-rainrate-pds.s3.amazonaws.com"], "noaa-gfs-ambiente": ["noaa-gfs-bdp-pds.s3.amazonaws.com"],
+    "ecmwf-ifs-ambiente": ["storage.googleapis.com"],
+}
 #: Lo que ningún catálogo del código tiene: (id, grupo, nombre, institución, dirección, uso, pestañas, condiciones).
 FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("senamhi-idesep-avisos", "alertas", "Nivel y zonas por día de los avisos meteorológicos (GeoServer IDESEP)", "SENAMHI",
@@ -149,6 +154,15 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
      "(INEI)", ("memoria", "zona"), PUBLICA),
     ("ecmwf-ens-lluvia", "riesgo", "Probabilidad de lluvia a 15 días (modelo IFS, 51 pronósticos, datos abiertos)", "ECMWF",
      "https://data.ecmwf.int/forecasts/", "Lo que viene, en el tablero estratégico. Es un modelo, no un aviso", (), "CC BY 4.0"),
+    ("noaa-goes19-lluvia", "riesgo", "Lluvia estimada por el satélite GOES-19, cada 10 minutos (Enterprise Rain Rate)", "NOAA / NESDIS",
+     "https://registry.opendata.aws/noaa-goes/", "Tormentas de las próximas 6 horas, en el tablero estratégico: dónde llueve y hacia "
+     "dónde va. Es una estimación desde el espacio, no un pluviómetro", (), "Dominio público (EE. UU.)"),
+    ("noaa-gfs-ambiente", "riesgo", "Humedad, energía para tormentas y lluvia del modelo GFS", "NOAA / NCEP",
+     "https://registry.opendata.aws/noaa-gfs-bdp-pds/", "Tormentas de las próximas 6 horas, en el tablero estratégico. Es un modelo, "
+     "no un aviso", (), "Dominio público (EE. UU.)"),
+    ("ecmwf-ifs-ambiente", "riesgo", "Humedad, energía para tormentas y lluvia del modelo IFS (datos abiertos)", "ECMWF",
+     "https://www.ecmwf.int/en/forecasts/datasets/open-data", "Tormentas de las próximas 6 horas, en el tablero estratégico. Es un "
+     "modelo, no un aviso", (), "CC BY 4.0"),
     ("senamhi-sonics-silvia", "riesgo", "Modelos SONICS (crecidas de ríos, 7 días) y SILVIA (movimientos en masa, 3 días)", "SENAMHI",
      "https://idesep.senamhi.gob.pe/geoserver/", "Lo que viene, en el tablero estratégico. Son modelos, no avisos", (), PUBLICA),
     ("indeci-limites", "territorio", "Límites de distritos, provincias y departamentos", "INDECI (GEOSINPAD)",
@@ -308,7 +322,7 @@ def _memoria(path: Path = HISTORICO) -> list[dict]:
 def entries() -> list[dict]:
     """Todas las fuentes, sin estado, en el orden de los grupos."""
     keys = ("id", "group", "name", "institution", "url", "use", "views", "license")
-    fixed = [dict(zip(keys, f)) | {"views": list(f[6])} for f in FIJAS]
+    fixed = [dict(zip(keys, f)) | {"views": list(f[6])} | ({"mirrors": SERVIDOR[f[0]]} if f[0] in SERVIDOR else {}) for f in FIJAS]
     order = {g[0]: i for i, g in enumerate(GROUPS)}
     return sorted([*_daily(), *_memoria(), *fixed], key=lambda r: order[r["group"]])
 
