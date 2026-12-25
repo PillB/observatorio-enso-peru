@@ -139,6 +139,16 @@ Hallazgos T3, T4, T5 y C3 de la primera vuelta de personas simuladas.
 | R7, 2.ª vuelta | Se levantó el veto. Pidieron: que un nivel de hace semanas no tape al que calló hoy, que la hora sea la de la estación muda y no la del resumen, y que en las agencias un aviso vencido no salga como «sin leer». Y encontraron una falla anterior: el 24 de diciembre la capa de quebradas por distrito seguía en el aviso del 18, lo expuesto ya era de uno del 24 con zonas en rojo, y la fila decía «ya venció». Ahora dice que rige uno más nuevo cuyo nivel no llegó. Gap: con un rojo de lluvia confirmado, eso está en su fila y no en el titular | `test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy`, «lo que calló hace mucho no tapa…», «la hora de una estación muda es la suya…» |
 | R7 | Infraestructura, salud y equipo con solo una parte vencida siguen sumando lo viejo; lo dice la etiqueta «N vencidos» (T95). Un daño o un enfermo no desaparece porque pasen 24 horas, una vía cortada sí puede | Sin prueba nueva |
 
+## 2026-12-25 · Tablero: un aviso de quebradas más nuevo no se da por vencido
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El 24 de diciembre la capa por distrito del SENAMHI seguía en el aviso del 18, y las de lo expuesto ya eran de uno del 24 con zonas en rojo. La fila decía «El último aviso de quebradas publicado ya venció». Es el mismo caso que la capa vacía, que ya se comprobaba contra sus hermanas (`_vacia_de_verdad`) | `test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy` falla con el código anterior |
+| R1 | Meta: «ya venció» solo si se miró y no hay otro. Puertas: G1b, G4 y G6 | La misma |
+| R3 | Rutas: tomar el nivel de las capas de lo expuesto (no dicen el del distrito, solo el de cada vía o centro poblado) o decir que falta. Se eligió la segunda | Lectura de las capas |
+| R4 | Que la fuente quede en error y abra una incidencia: es lo que pasa, y es cierto. Que las hermanas tampoco respondan: se dice que no se pudo comprobar | `test_si_no_se_pudo_mirar_lo_expuesto_no_se_dice_que_el_aviso_vencio` |
+| R7 | Una sede cuyo distrito no estaba en el aviso viejo tampoco sale «Sin peligro»: el hueco es de todas (PR 260) | «sin ningún aviso de quebradas leído, ninguna sede sale «Sin peligro»…» |
+
 ## 2026-12-25 · La lista del SENAMHI manda sobre los mensajes que repiten un aviso
 
 Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien repetía se publicaba con los datos del mensaje.

@@ -642,6 +642,28 @@ test('lo que calló hace mucho no tapa a lo que calló hoy, ni en el titular ni 
   assert.deepEqual(dice(muda('A', 3, 5), muda('B', 3, 80)), ['Sin dato nuevo de ríos y embalses: estaba en rojo en A (02:10)', 'Estaba en rojo en A']);
 });
 
+test('de varios lugares mudos se dice la hora del más viejo', () => {
+  const d = conTarde('rios', { lluvia: 1, rios: 3, quebradas: 0 }), base = d.externo.indicadores.find((i) => i.dimension === 'rios');
+  const muda = (nombre, horas) => ({ ...base, id: `rio-estacion:${nombre}`, ambito: { nivel: 'estacion', codigo: nombre, nombre }, datosHasta: new Date(AHORA - horas * H).toISOString() });
+  d.externo.indicadores = d.externo.indicadores.filter((i) => i.dimension !== 'rios').concat(muda('A', 5), muda('B', 70));
+  assert.match(titular(afuera(d, AHORA), TODO_CUADRA), /estaba en rojo en A y B \(1 ene\)\./);
+});
+
+test('sin ningún aviso de quebradas leído, ninguna sede sale «Sin peligro»; y lo que calla va antes que lo que venció', () => {
+  const d = conAvisos(['20', 'Piura', 'departamento', 0]), sede = DOCS.interno.registros.find((r) => r.tipo === 'sede' && r.activa);
+  d.interno.registros = [{ ...sede, ubigeo: '200101' }];
+  const suya = () => agencias(d, AHORA)[0].afuera;
+  assert.equal(suya().palabra, 'Sin peligro');
+  const pais = { ...d.externo.indicadores[0], id: 'quebradas-distritos:PE', dimension: 'quebradas', nivel: null, valor: null, estado: 'sin_dato', motivo: 'no llegó', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' } };
+  d.externo.indicadores.push(pais);
+  assert.deepEqual([suya().palabra, suya().texto], ['Incompleto', 'Sin peligro por aviso meteorológico vigente; sin dato: aviso de quebradas']);
+  d.externo.indicadores.pop();
+  const plantilla = d.externo.indicadores[0], nivel = (rango) => ({ sistema: 'aviso', original: 'x', texto: 'x', rango });
+  d.externo.indicadores.push({ ...plantilla, id: 'aviso-quebradas:200101', dimension: 'quebradas', nombre: 'Aviso de quebradas', nivel: nivel(3), estado: 'atrasado', motivo: 'El último aviso de quebradas publicado ya venció', ambito: { nivel: 'distrito', codigo: '200101', nombre: 'Piura' } },
+    { ...plantilla, id: 'otro-aviso:20', nombre: 'Aviso de viento', nivel: nivel(2), estado: 'atrasado' });
+  assert.match(suya().texto, /sin dato: aviso de viento, que estaba en naranja$/);
+});
+
 test('la hora de una estación muda es la suya: el resumen del país la repite con la hora de la más nueva', () => {
   const d = conTarde('rios', { lluvia: 1, rios: 3, quebradas: 0 }), base = d.externo.indicadores.find((i) => i.dimension === 'rios');
   const resumen = (codigo, nivel, nombre) => ({ ...base, id: `rio-umbral:${codigo}`, ambito: { nivel, codigo, nombre }, datosHasta: '2027-01-04T11:00:00Z' });

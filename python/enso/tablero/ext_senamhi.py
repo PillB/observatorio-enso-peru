@@ -495,8 +495,7 @@ def _dice_vigente(ctx: Contexto, clave: str, url: str) -> Optional[bool]:
     """¿Esa capa tiene un aviso vigente? ``None`` si no se pudo leer."""
     try:
         filas = ctx.elementos(clave, url)
-        dia, tarde = _vigencia(filas, ctx.ahora)
-        return bool(filas) and tarde is None and dia <= ctx.ahora
+        return bool(filas) and _vigencia(filas, ctx.ahora)[1] is None
     except FuenteCaida:
         return None
 
@@ -513,11 +512,14 @@ def _vacia_de_verdad(ctx: Contexto, clave: str) -> None:
 
 def _sin_otro_mas_nuevo(ctx: Contexto, dia: datetime) -> None:
     """El 24-12-2026 la capa por distrito seguía en el aviso del 18, y lo expuesto ya era del 24, con zonas en rojo: decir
-    que el aviso venció escondía el que regía. Su nivel no se sabe."""
-    vigentes = [k for k, url in _testigos().items() if k != "quebradas" and _dice_vigente(ctx, k, url)]
-    if vigentes:
-        raise FuenteCaida(f"rige un aviso de quebradas más nuevo que el del {dia.astimezone(LIMA):%d/%m}, y su nivel por distrito no llegó "
-                          f"(lo dice {vigentes[0]})")
+    que el aviso venció escondía el nuevo. Tampoco se dice si no se pudo mirar: su nivel no se sabe."""
+    dichos = {k: _dice_vigente(ctx, k, url) for k, url in _testigos().items() if k != "quebradas"}
+    nuevos = [k for k, v in dichos.items() if v]
+    viejo = f"{dia.astimezone(LIMA):%d/%m}"
+    if nuevos:
+        raise FuenteCaida(f"hay un aviso de quebradas más nuevo que el del {viejo}, y su nivel por distrito no llegó (lo dice {nuevos[0]})")
+    if all(v is None for v in dichos.values()):
+        raise FuenteCaida(f"el aviso de quebradas del {viejo} ya terminó y no se pudo comprobar si hay uno más nuevo")
 
 
 def quebradas(ctx: Contexto) -> Lectura:

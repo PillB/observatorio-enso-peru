@@ -51,6 +51,7 @@ function porExtension(lista, interno) {
 }
 
 const vivo = (i) => i.estado === 'vigente';
+const masViejo = (l) => l.map((i) => i.datosHasta).filter(Boolean).sort()[0] || null;
 const masNuevo = (l) => l.reduce((a, i) => (i.datosHasta && (!a || i.datosHasta > a) ? i.datosHasta : a), null);
 const daNivel = (i) => i.clase !== 'manual' && (i.clase === 'aviso' || i.dimension === 'rios');
 
@@ -97,14 +98,14 @@ function callan(lista) {
   return l.filter((i) => i.familia !== 'rio-umbral' || !l.some((e) => esEstacion(e) && e.rango === i.rango));
 }
 
-/** El nivel más alto que tenía lo que dejó de llegar, dónde y de cuándo es. Una fuente que calla no puede parecer una
+/** El nivel más alto que tenía lo que dejó de llegar, dónde y de cuándo es (con varios lugares, la hora del más viejo). Una fuente que calla no puede parecer una
  * mejora, y un nivel de hace semanas no tapa a uno que calló hoy. Lo escrito a mano no calla: tiene su propio término. */
 function ultimoNivel(lista, ahora) {
   const todos = callan(lista), nuevos = todos.filter((i) => horasDesde(i.datosHasta, ahora) <= HORAS_MUDA);
   const callados = nuevos.length ? nuevos : todos;
   if (!callados.length) return null;
   const rango = Math.max(...callados.map((i) => i.rango)), peores = callados.filter((i) => i.rango === rango);
-  return { rango, donde: lugares(peores, lista), hora: masNuevo(peores), peores, reciente: nuevos.length > 0 };
+  return { rango, donde: lugares(peores, lista), hora: masViejo(peores), peores, reciente: nuevos.length > 0 };
 }
 
 export const estabaEn = ({ rango, donde }) => `estaba en ${PALABRA[rango].toLowerCase()} en ${donde}`;

@@ -95,12 +95,20 @@ export const termino = (i) => /ya venció$/.test(i.motivo || '');
  * escrito a mano que venció no falta: tenía su propio término. */
 const daNivel = (i) => i.clase !== 'manual' && (i.clase === 'aviso' || i.dimension === 'rios');
 
+/** Si no se pudo leer ningún aviso de quebradas, no se sabe en qué distritos rige: le falta a toda sede, no solo a las del aviso
+ * anterior. El 24-12-2026 había uno nuevo sin leer, y 19 de 92 capitales de provincia salían «Sin peligro». */
+const sinQuebradas = (lista) => lista.filter((i) => i.familia === 'quebradas-distritos' && i.ambito.codigo === 'PE' && i.estado === 'sin_dato')
+  .map((i) => ({ ...i, nombre: 'Aviso de quebradas' }));
+
+/** Primero lo que calla y no se sabe por qué; después lo que se sabe que venció. */
+const queFalta = (a, b) => termino(a) - termino(b) || (b.rango ?? -1) - (a.rango ?? -1);
+
 /** Lo de afuera para una sede: el indicador más alto y, si falta alguno de los que dan nivel, el que estaba más alto. Un
  * modelo no enciende nada. */
 export function afueraDe(sede, lista, opciones) {
   const suyos = tocan(sede, lista.filter((i) => FISICAS.includes(i.dimension) && i.clase !== 'modelo'), opciones).map((i) => porCaudal(sede, i));
   const vivos = suyos.filter((i) => i.estado === 'vigente' && i.rango !== null).sort((a, b) => b.rango - a.rango);
-  const [falta = null] = suyos.filter((i) => i.estado !== 'vigente' && daNivel(i)).sort((a, b) => (b.rango ?? -1) - (a.rango ?? -1));
+  const [falta = null] = [...suyos.filter((i) => i.estado !== 'vigente' && daNivel(i)), ...sinQuebradas(lista)].sort(queFalta);
   return { peor: vivos[0] || null, falta };
 }
 
