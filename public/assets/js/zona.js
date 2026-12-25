@@ -324,11 +324,22 @@ export function currentAlerts(items, now) {
   };
 }
 
-function alertList(list, code, now) {
-  return html`<ul class="link-list">${list.slice(0, 8).map((a) => { const l = levelHere(a, code, now); return html`<li>
+/** Cuántos avisos se muestran por lugar. Un rojo nunca se corta: si hay más de ocho, se muestran todos. */
+const MAX_ALERTS = 8;
+/** Del nivel más alto en el lugar al más bajo, y sin nivel al final; entre iguales queda el orden de la fuente. Antes
+ * salían en el orden del archivo: el 25-12-2026 «Mi zona» de Piura mostraba amarillos y dejaba un rojo en «1 más». */
+export function byLevelHere(list, code, now) {
+  const rank = (a) => levelHere(a, code, now)?.rank ?? -1;
+  return list.map((a, i) => [rank(a), i, a]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).map(([, , a]) => a);
+}
+
+export function alertList(all, code, now) {
+  const list = byLevelHere(all, code, now);
+  const shown = Math.max(MAX_ALERTS, list.filter((a) => levelHere(a, code, now)?.rank === 3).length);
+  return html`<ul class="link-list">${list.slice(0, shown).map((a) => { const l = levelHere(a, code, now); return html`<li>
     <strong>${a.institution}</strong>${a.alsoBy?.length ? html` <span class="muted small">(también lo difundió ${joinEs(a.alsoBy)})</span>` : ''}${l ? html` · <span class="lvl lvl-r${l.rank}" title="${l.title}">${l.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}
     — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${F.fmtDate(a.date)}</span></li>`; })}</ul>
-    ${list.length > 8 ? html`<p class="muted small">Y ${list.length - 8} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
+    ${list.length > shown ? html`<p class="muted small">Y ${list.length - shown} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
 }
 
 function alertsCard(items, now, code) {

@@ -3,6 +3,53 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Primera ronda automática: siete fallas del sitio
+
+Encargo del propietario: cada 6 horas, usar el sitio como una persona, tratar de romperlo y arreglar lo que se halle. Un
+programa (`tools/rondas`, en su propio PR) dio 510 pasos al azar en una copia local con los datos publicados el 25 de
+diciembre, con la red cortada, archivos que no llegan y pantallas de teléfono. Aparte, una lectura del sitio en vivo
+buscó qué le falta a alguien con un aviso rojo. De ahí salieron estas siete fallas, todas reproducidas a mano.
+
+| Falla | Qué veía la persona | Prueba que falla sin el arreglo |
+|---|---|---|
+| Un rojo escondido | «Mi zona» listaba los avisos en el orden del archivo y cortaba en ocho: en Piura mostraba amarillos y dejaba un rojo en «Y 1 más en Noticias» | `avisos-hoy.test.mjs`: «pone primero el rojo», «nunca deja un rojo detrás» |
+| La portada callaba | Con avisos rojos en 8 departamentos, la portada no decía nada de ellos | `test_la_portada_dice_el_rojo_en_la_primera_pantalla_del_telefono` |
+| Sitio muerto por un corte | Si `dashboard.json` no llegaba la primera vez, las pestañas cambiaban la dirección y no la página, hasta recargar a mano | `test_el_boton_revive…`, `test_tocar_otra_pestana…`, `test_reintenta_sola…` |
+| Una falla dicha como falta de datos | Sin `weekly.json`, Océano decía «Sin datos observados para este periodo»; sin las notas de los medios, Noticias no decía nada | `test_un_archivo_que_no_llega_se_dice_y_se_reintenta` |
+| El toque en un gráfico | En un teléfono, tocar cualquier punto mostraba siempre el último mes | `test_el_cuadro_dice_el_mes_tocado_y_cabe` |
+| El cuadro del gráfico, cortado | El valor quedaba fuera de la pantalla y la página se ensanchaba de 390 a 415 px | La misma |
+| Pestaña mal marcada con mala red | El menú decía «Resumen» varios segundos en la dirección de otra pestaña | `test_el_boton_revive_el_sitio_en_la_pestana_pedida` |
+
+También se corrigió «Los 1 datos de esta vista».
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `AGENT.md` sección 6: la fila de los niveles que se pintan sin haberse leído. La franja nueva puede repetirla si una fuente cae | «si no se pudo leer, o ninguna fuente contestó, no dice que no hay rojo» |
+| R1 | Meta: que un rojo se vea primero y que una falla de red se diga como falla de red. Puertas: G0b, G4, G6, G7 y G9. Roles: QRE, UXA, DOM, ADV y DSV | La tabla de arriba, corrida contra el sitio de `main`: fallan 7 de 8 y pasa la que comprueba que sin fallas no hay franja |
+| R2 | El nivel y la vigencia salen de las mismas funciones que el mapa de alertas (`prepare`, `depState`): la portada y el mapa no pueden diferir. Los teléfonos ya estaban en el Asistente, con su fuente (gob.pe/547); ahora los dos leen la misma lista | «cuenta los departamentos en rojo de ahora», con el aviso N° 522 real |
+| R3 | Rutas, abajo | Las mismas |
+| R4 | Cinco formas de fallar, abajo | Abajo |
+| R5 | `avisos-hoy.js` es nuevo; el resto son cambios en `app.js`, `zona.js`, `charts.js` y `app.css` | Las mismas |
+| R6 | Siete mutaciones, todas halladas. Una sobrevivió al principio (el motivo de un aviso ya vencido) y por eso hay una prueba más | «el motivo es el de los avisos de ahora» |
+| R7 | La página sin publicación, sin avisos, sin fuentes, con una fuente caída y con el aviso vencido o por empezar | Las de `avisos-hoy.test.mjs` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Rutas comparadas**
+
+| Decisión | Rutas | Elegida |
+|---|---|---|
+| Cómo decir que un archivo no llegó | Corregir el texto de cada vista (12 lugares, y el siguiente se olvida); o decirlo una vez en `load()`, por donde pasan todos | La segunda, con un botón que vuelve a pedirlo |
+| De dónde sale el rojo de la portada | Calcularlo al publicar; o en el navegador con `feed.json` | El navegador: un aviso puede empezar o vencer entre dos publicaciones. Cuesta bajar `feed.json` en la portada (T60) |
+| Cuántos avisos lista «Mi zona» | Todos; ocho ordenados por nivel; u ocho, pero nunca menos que los rojos | La tercera |
+
+### Decision red team
+
+1. «Rojo en 8 departamentos» se puede leer como lluvias en los ocho, y Lima estaba en rojo por incendios forestales. Fixed: la franja agrupa por peligro («dice de qué es cada rojo»).
+2. El rojo es de una parte del departamento y la gente entiende que es todo. Fixed: dice «en zonas de N departamentos» y enlaza el mapa. Gap: no se ha probado con personas.
+3. Los avisos de «precipitaciones para 24 horas» del SENAMHI llegan sin peligro asignado (`hazards: []`). Fixed para la franja, que lo busca en el título. Gap: falta corregirlo en el lector (`news.hazards`), porque también quita la etiqueta en Noticias; cambia el Boletín, así que va en su propio cambio.
+4. La franja llega después de la cabecera y puede empujar la página. Fixed: tiene su alto reservado mientras se lee, y `test_cls_en_celular_lento` lo mide en la portada.
+5. El reintento automático puede cargar un servidor que ya está mal. Fixed: se alarga de 5 a 60 segundos y solo pide un archivo.
+
 ## 2026-12-25 · Incidencia 224 y el nombre del equipo
 
 Encargo del propietario: diagnosticar y arreglar la [incidencia 224](https://github.com/PillB/observatorio-enso-peru/issues/224),
