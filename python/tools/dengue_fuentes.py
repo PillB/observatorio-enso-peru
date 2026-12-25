@@ -226,6 +226,8 @@ def cierre(archivo: Path, hoy: date, baja=observatorio) -> str:
         try:
             casos = por_semana((f for r in sorted(Path(t).glob("*_TOTAL.xlsx")) for f in libro(r, ("UBIGEO", "Ano", "Semana", "Casos"))), anio)
             den_archivo.cierra(archivo, anio, fecha, casos)
+        except ImportError:  # falta openpyxl en esta computadora: los libros no tienen la culpa
+            raise
         except Exception as exc:  # noqa: BLE001 — sea cual sea el tropiezo, sin la nota se pedirían los 25 libros dos veces al día
             falla = exc if isinstance(exc, FuenteCaida) else FuenteCaida(f"los libros de {anio} no tienen la forma esperada ({type(exc).__name__}: {exc})")
             den_archivo.escribe(nota, {"fecha": fecha.isoformat(), "motivo": renglon(falla)})

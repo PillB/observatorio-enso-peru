@@ -85,7 +85,7 @@ la página van en otro.
 
 | Hallazgo | Cómo quedó | Prueba |
 |---|---|---|
-| Al dejar de comparar distritos en enero, borrarle a uno sus semanas de 2027 no avisaba en ninguno de los 50, y 40 salían de la lista | Se compara siempre, y con menos de cuatro semanas se piden 200 casos de diferencia si pierde y 500 si gana: entre dos lecturas a ocho días no avisa ninguno | `test_con_pocas_semanas_del_anio_se_pide_mas_diferencia` |
+| Al dejar de comparar distritos en enero, borrarle a uno sus semanas de 2027 no avisaba en ninguno de los 50, y 40 salían de la lista | Se compara siempre, y con menos de cuatro semanas se piden 200 casos de diferencia si pierde y 500 si gana. Son los límites con que dos lecturas de diciembre a ocho días no avisan nada; con otras no se ha probado | `test_con_pocas_semanas_del_anio_se_pide_mas_diferencia` |
 | Borrar las dos últimas semanas de 8 de los 50 no avisaba, y T78 no lo decía | Se miran también las dos últimas, con esos mismos límites: queda uno. Lo que sigue sin avisarse está en T78, con sus cifras | `test_un_cambio_en_las_dos_ultimas_semanas_se_avisa` |
 | Con el año cerrado por el Observatorio, una lectura de enero con fecha nueva y una semana menos tumbaba la corrida | Se rechaza: no puede ir detrás de lo guardado, venga de la sala o del Observatorio | `test_un_corte_de_diciembre_no_vuelve_a_abrir_un_anio_cerrado` |
 | Tres clases de libro roto se seguían bajando dos veces al día. Y un libro cortado por la red, que con pedirlo otra vez se arregla, dejaba bloqueada esa edición | Uno que llega cortado se pide de nuevo. Con uno que llega entero, sea cual sea el tropiezo, queda la nota | `test_un_libro_que_llego_cortado_no_cuenta_como_libro`, `test_un_libro_que_cambio_de_forma_tampoco_se_baja_dos_veces` |

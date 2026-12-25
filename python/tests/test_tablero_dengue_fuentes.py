@@ -175,6 +175,17 @@ def test_un_libro_que_cambio_de_forma_tampoco_se_baja_dos_veces(tres, tmp_path, 
     assert "no es más nuevo" in df.cierre(tmp_path, hoy, baja) and baja.pedidos == 1
 
 
+def test_si_falta_openpyxl_no_se_culpa_a_los_libros(tres, tmp_path, monkeypatch):
+    """Falla si queda la nota: después de instalarlo, esa edición ya no se pediría."""
+    def falta(*_):
+        raise ModuleNotFoundError("No module named 'openpyxl'")
+    baja, hoy = Baja(tres, monkeypatch), date(2027, 1, 21)
+    monkeypatch.setattr(df, "libro", falta)
+    with pytest.raises(ModuleNotFoundError):
+        df.cierre(tmp_path, hoy, baja)
+    assert not (tmp_path / "cierre-rechazado.json").exists()
+
+
 def test_si_el_observatorio_no_responde_el_cierre_sale_con_su_codigo(tmp_path, monkeypatch, capsys):
     """Falla si la caída sale con 0 o con otro nombre: el flujo sigue, pero en el registro tiene que verse por qué."""
     def cae(*_):
