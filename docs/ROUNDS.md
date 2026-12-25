@@ -3,6 +3,23 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Tablero: un dato que deja de llegar no puede parecer una mejora
+
+Hallazgos T3, T4, T5 y C3 de la primera vuelta de personas simuladas.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Una causa detrás de los cuatro: lo vencido se descarta antes de resumir y el resumen no dice que falta. Con el aviso de lluvia atrasado el titular bajaba de rojo a naranja, tres agencias pasaban a «Sin peligro», y con los reportes vencidos salía «0 islas · Ayer: 2 islas». C3 es el caso inverso: un hueco relleno con la cifra de todo el país | Las pruebas de abajo fallan con el código anterior |
+| R1 | Meta: ninguna falta de dato baja un nivel, pone un cero ni toma una cifra de otro lugar | La misma |
+| R2 | La regla ya estaba escrita en `modelo1.js` («un «sin peligro» con otra fuente de avisos caída no se puede afirmar») y no se aplicaba en el titular ni en las sedes | Lectura del código |
+| R3 | Tres rutas, abajo | Abajo |
+| R4 | Cinco objeciones, abajo | Abajo |
+| R5 | `ultimoNivel`, `callado` y `sinReporte` en `modelo1.js`; `enSuZona` en `modelo3.js`; `capacidad` en `modelo2.js`; `plegado` en `pantalla1.js` | `tablero-pantallas.test.mjs` |
+| R6 | 19 mutaciones; cuatro sobrevivieron, cada una recibió su prueba y ahora mueren todas. Titular más largo medido a 1366 × 768 y 1920 × 1080, también con letra ancha | `test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista` |
+| R7, revisión | Cinco revisores en sesiones aparte (QRE, DOM y DSV, ADV y UXA, SEC y PRL, ARC). QRE vetó G6: un huaico escrito a mano salía con «42 distritos», la cuenta de todo el país. Además, el nivel que callaba llevaba la hora y la cifra de otra fuente, un aviso terminado o un hecho a mano vencido salían como fuente muda, no había plazo, y una sede en amarillo perdía su color. Corregido, con una prueba para cada uno | `tablero-pantallas.test.mjs`, de «un hecho a mano muestra su propia cifra…» a «un hecho a mano que venció…» |
+| R7, 2.ª vuelta | Se levantó el veto. Pidieron: que un nivel de hace semanas no tape al que calló hoy, que la hora sea la de la estación muda y no la del resumen, y que en las agencias un aviso vencido no salga como «sin leer». Y encontraron una falla anterior: el 24 de diciembre la capa de quebradas por distrito seguía en el aviso del 18, lo expuesto ya era de uno del 24 con zonas en rojo, y la fila decía «ya venció». Ahora dice que rige uno más nuevo cuyo nivel no llegó. Gap: con un rojo de lluvia confirmado, eso está en su fila y no en el titular | `test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy`, «lo que calló hace mucho no tapa…», «la hora de una estación muda es la suya…» |
+| R7 | Infraestructura, salud y equipo con solo una parte vencida siguen sumando lo viejo; lo dice la etiqueta «N vencidos» (T95). Un daño o un enfermo no desaparece porque pasen 24 horas, una vía cortada sí puede | Sin prueba nueva |
+
 ## 2026-12-25 · La lista del SENAMHI manda sobre los mensajes que repiten un aviso
 
 Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien repetía se publicaba con los datos del mensaje.
@@ -20,6 +37,15 @@ Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien 
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
 ### Decision red team
+
+**Decir lo último que se supo, sin color.** Alternativas: seguir pintando el rojo vencido (afirma algo que nadie confirmó) o
+solo escribir «sin dato» (deja sin saber que estaba en rojo).
+
+1. El aviso terminó de verdad y se asusta de más. Fixed: si el robot dice que venció, la fila lo dice y no va en el titular; si no se sabe, va con su hora y hasta tres días (T93).
+2. El titular queda largo. Fixed: caben dos líneas en el peor caso medido.
+3. Con otro rojo confirmado, el que calla estorba. Trade-off T93: igual va primero, porque son lugares distintos; si estaba más bajo, solo se nombra, y con un rojo confirmado ni eso.
+4. Falta un dato y se cuenta como agencia cerrada. Fixed: «Lo que viene» ordena por lo que se sabe perdido, «zonas: una agencia sin dato no cuenta como capacidad perdida».
+5. El total del país ya no acompaña a Transporte ni a Agua. Trade-off T94: sigue en la ventana de detalle; en la fila se leía como del departamento.
 
 **La entrada de la lista se publica siempre, y lo que la repite va dentro.** Alternativas: que ceda solo ante un mensaje del mismo
 peligro (sus fechas, su lugar y su título seguirían siendo los del mensaje) o publicar las dos entradas (cada aviso saldría dos y

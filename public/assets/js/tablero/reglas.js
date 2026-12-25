@@ -43,10 +43,14 @@ function r4({ respaldo }, { max }) {
   return CIERTO(['abierta', 'restringida'].includes(respaldo.estado));
 }
 
+/** Si un conteo vacío lo está por ser de 1 a 4 personas. ``suprimidos`` dice qué campos; un registro viejo trae una sola
+ * marca para todos. Un campo vacío que no figura ahí es «sin dato», no «menos de 5». */
+export const esSuprimido = (r, campo) => (r.suprimidos ? r.suprimidos.includes(campo) : Boolean(r.suprimido));
+
 /** El dengue sube en el departamento y el personal reporta cero enfermos. Un conteo suprimido (1 a 4) no es cero. */
 function r5({ dengueCambio, salud }, { max, crecimiento }) {
   if (dengueCambio === null || !fresco(salud, max.salud_personal)) return 'falta_dato';
-  if (salud.enfermos === null && !salud.suprimido) return 'falta_dato';
+  if (salud.enfermos === null && !esSuprimido(salud, 'enfermos')) return 'falta_dato';
   return CIERTO(!(dengueCambio >= crecimiento && salud.enfermos === 0));
 }
 

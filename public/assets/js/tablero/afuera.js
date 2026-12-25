@@ -88,14 +88,19 @@ function porCaudal(sede, i) {
   return { ...i, rango: propio, nivel: { rango: propio, texto: 'Sobre el umbral de la sede (cálculo propio)' } };
 }
 
-/** Fuentes que normalmente dan nivel: si una de estas falta, un nivel bajo de las demás no alcanza para decir nada. */
-const daNivel = (i) => i.clase === 'aviso' || i.dimension === 'rios';
+/** Un aviso que llegó a su término no es una fuente que calla: se dice que venció. El motivo lo pone el robot. */
+export const termino = (i) => /ya venció$/.test(i.motivo || '');
 
-/** Lo de afuera para una sede: el indicador más alto y si falta alguno de los que dan nivel. Un modelo no enciende nada. */
+/** Fuentes que normalmente dan nivel: si una de estas falta, un nivel bajo de las demás no alcanza para decir nada. Lo
+ * escrito a mano que venció no falta: tenía su propio término. */
+const daNivel = (i) => i.clase !== 'manual' && (i.clase === 'aviso' || i.dimension === 'rios');
+
+/** Lo de afuera para una sede: el indicador más alto y, si falta alguno de los que dan nivel, el que estaba más alto. Un
+ * modelo no enciende nada. */
 export function afueraDe(sede, lista, opciones) {
   const suyos = tocan(sede, lista.filter((i) => FISICAS.includes(i.dimension) && i.clase !== 'modelo'), opciones).map((i) => porCaudal(sede, i));
   const vivos = suyos.filter((i) => i.estado === 'vigente' && i.rango !== null).sort((a, b) => b.rango - a.rango);
-  const falta = suyos.find((i) => i.estado !== 'vigente' && daNivel(i)) || null;
+  const [falta = null] = suyos.filter((i) => i.estado !== 'vigente' && daNivel(i)).sort((a, b) => (b.rango ?? -1) - (a.rango ?? -1));
   return { peor: vivos[0] || null, falta };
 }
 
