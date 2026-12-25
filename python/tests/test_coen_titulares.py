@@ -149,3 +149,57 @@ def test_hand_typed_labels_of_23_december_are_read():
                                                    "Lluvias intensas en el distrito de Namballe (Cajamarca)"]
     assert p.unread == []
     assert any("(actualización N° 2)" in i["summary"] for i in p.items)
+
+
+def _collected(*titles: str, summary: str = "HECHOS: x") -> list[dict]:
+    """Lo que el sitio guarda de un feed con estos titulares (lector, relevancia y lugar)."""
+    from enso import news as N
+
+    body = _rss(*titles).replace(b"HECHOS: x", summary.encode())
+    now = datetime(2026, 12, 25, 12, tzinfo=timezone.utc)
+    return N.collect(lambda url: (200, body, "", ""), now, feeds=[N.FEED_BY_ID["indeci-coen"]])[0]
+
+
+def test_an_imminent_danger_report_is_read_and_says_it_has_not_happened():
+    title = ("REPORTE DE PELIGRO INMINENTE N.º 0159 – 20/12/2026/ COEN – INDECI /06:35 HORAS (Reporte N.º 1) POR INUNDACION "
+             "POR DESBORDE DE RÍO EN EL DISTRITO DE CULEBRAS – ÁNCASH")
+    p = _parse(_rss(title, title.replace("INUNDACION POR DESBORDE DE RÍO", "DERRAME DE PETRÓLEO")))
+    assert [i["title"] for i in p.items] == [
+        "Peligro inminente por inundacion por desborde de río en el distrito de Culebras (Áncash)"]
+    assert p.unread == []
+    assert p.items[0]["summary"].startswith("Reporte de peligro inminente N° 0159 del COEN-INDECI, 20/12/2026 06:35 h")
+
+
+def test_a_structure_that_collapsed_from_the_weather_is_a_natural_hazard():
+    head = "REPORTE COMPLEMENTARIO N.° 17713 – 22/12/2026 / COEN – INDECI / 07:30 HORAS (Reporte N.° 1) "
+    p = _parse(_rss(head + "COLAPSO DE ESTRUCTURA POR AGENTE CLIMÁTICO EN EL DISTRITO DE PUERTO BERMUDEZ – PASCO",
+                    head + "COLAPSO DE ESTRUCTURA POR ACTIVIDAD HUMANA EN EL DISTRITO DE LIMA – LIMA",
+                    head + "COLAPSO DE ESTRUCTURA EN EL DISTRITO DE LIMA – LIMA"))
+    assert [i["title"] for i in p.items] == [
+        "Colapso de estructura por agente climático en el distrito de Puerto Bermudez (Pasco)"]
+
+
+def test_a_hydrological_bulletin_that_only_gives_its_number_is_kept():
+    """Desde el 20-12-2026 el RSS trae solo el nombre del archivo: la relevancia se decidía antes de leer el PDF, que
+    es donde está el río, y los 22 avisos hidrológicos de cinco días se descartaban sin aviso."""
+    items = _collected("BOLETÍN INFORMATIVO DE AVISO HIDROLÓGICO N°1950-2026 Del 24-12-2026.pdf")
+    assert [i["title"] for i in items] == ["Aviso hidrológico N° 1950 del SENAMHI"]
+    assert items[0]["hazards"] == ["emergencia"]
+
+
+def test_a_place_named_like_another_country_s_city_does_not_drop_a_coen_report():
+    """El reporte 17776 (23-12-2026): Buenos Aires es un balneario de Trujillo."""
+    items = _collected("REPORTE COMPLEMENTARIO N.º 17776 – 23/12/2026 / COEN-INDECI / 18:00 HORAS (Reporte N.° 3) OLEAJE ANÓMALO "
+                       "EN EL DISTRITO DE VÍCTOR LARCO HERRERA – LA LIBERTAD",
+                       summary="HECHOS: Se registraron oleajes anómalos en la localidad Buenos Aires, distrito de Víctor "
+                               "Larco Herrera, provincia de Trujillo.")
+    assert [[p["code"] for p in i["geo"]["places"]] for i in items] == [["130111"]]
+
+
+def test_other_sources_that_name_a_foreign_city_are_still_dropped():
+    from enso import news as N
+
+    feed = next(f for f in N.FEEDS if f.region == "peru" and f.kind == "diario" and f.scope == "local")
+    body = _rss("Fuertes lluvias e inundaciones en Buenos Aires dejan 3.000 evacuados")
+    now = datetime(2026, 12, 25, 12, tzinfo=timezone.utc)
+    assert N.collect(lambda url: (200, body, "", ""), now, feeds=[feed])[0] == []
