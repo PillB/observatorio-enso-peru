@@ -15,14 +15,18 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write  # la incidencia, si encuentra algo
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - name: Fetch the raw-source archive
         # Con la historia de la ventana: las copias del mismo día se ordenan por la hora del commit que las agregó
         # (python/tools/drift_audit.py). Sin historia (--depth=1) se ordenan por nombre, y el hash no dice cuál llegó
@@ -30,7 +34,7 @@ jobs:
         run: |
           git fetch --no-tags --shallow-since="$(date -u -d '12 days ago' +%F)" origin data-archive \
             || git fetch --no-tags --depth=1 origin data-archive
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
       - name: Install dependencies
@@ -38,7 +42,7 @@ jobs:
       - name: Replay last week's archived responses
         working-directory: python
         run: python -m tools.drift_audit --ref FETCH_HEAD --days 7 --json "$RUNNER_TEMP/deriva.json"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: deriva
@@ -46,7 +50,7 @@ jobs:
           if-no-files-found: ignore
       - name: Open or update the drift-audit issue
         if: failure() && github.ref == 'refs/heads/main'
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
           script: |
             const fs = require('fs');
