@@ -50,7 +50,7 @@ flowchart LR
 | CDC-Minsa | [Sala situacional de dengue](https://www.dge.gob.pe/sala-situacional-dengue) | semanal | navegador en el Perú | `dengue_departamento` | — |
 | CDC-Minsa | [Sala de leptospirosis](https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE48/leptospirosis.pdf) | semanal | directo | — | `ext_lento` |
 | CDC-Minsa | [Boletines de diarreas y respiratorias](https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/) | semanal | directo | — | `ext_boletines` |
-| Cenepred e Indeci | [Escenario de riesgo por lluvias](https://www.gob.pe/institucion/indeci/noticias/1491890-565-distritos-de-la-costa-norte-y-sierra-en-riesgo-por-precipitaciones) | por evento | directo | `riesgo_lluvias` | `cenepred_escenario` |
+| Cenepred e Indeci | [Escenario de riesgo por lluvias](https://www.gob.pe/institucion/indeci/noticias/1491890-565-distritos-de-la-costa-norte-y-sierra-en-riesgo-por-precipitaciones) | por evento | directo | `riesgo_lluvias` | — |
 | Defensoría del Pueblo | [Reporte de conflictos sociales](https://www.defensoria.gob.pe/wp-content/uploads/2026/11/RCS_272_octubre_2026.html) | mensual | directo | `regiones`, `conflictos_agua`, `antecedentes_saqueos` | `ext_defensoria` |
 | Defensoría del Pueblo | [Notas de prensa](https://www.defensoria.gob.pe/) | sin fecha fija | directo | `situacion_agua` | — |
 | Dirección Regional de Agricultura Piura | [Noticias](https://www.gob.pe/institucion/regionpiura-dra/noticias) | sin fecha fija | directo | `danos_agricolas` | — |
