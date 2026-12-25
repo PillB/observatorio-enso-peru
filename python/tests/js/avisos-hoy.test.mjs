@@ -168,6 +168,7 @@ it('un rojo que termina y otro del mismo peligro que sigue: no lo da por pasado'
   // Lo mismo si la fuente no indica el departamento en ninguno de los dos.
   const mar = (x) => ({ ...x, hazards: ['oleaje'], geo: { places: [] } });
   assert.match(t(mar(hoy([])), mar(luego('2026-12-22T05:00:00Z'))), /Otro aviso en rojo en los próximos días: Oleaje: su fuente no indica el departamento\. Quién/);
+  assert.match(t(hoy(['20']), { ...luego('2026-12-22T05:00:00Z'), geo: { places: [] } }), /Llega a rojo en los próximos días: Lluvias: su fuente no indica el departamento\. Quién/);
   assert.match(t(hoy(['20']), mar(luego('2026-12-22T05:00:00Z'))), /Llega a rojo en los próximos días: Oleaje: su fuente no indica el departamento\. Quién/);
   // Uno sin clasificar que empieza después de que el de ahora termina sí se nombra arriba.
   assert.match(t(hoy(['20']), { ...luego('2026-12-22T05:00:00Z'), title: 'Aviso', hazards: ['emergencia'] }), /Lluvias: Piura\. Llega a rojo en los próximos días: Otros avisos: Piura\. Quién/);
@@ -203,13 +204,22 @@ it('un boletín de la DHN que no se pudo leer no borra la alerta que ya se leyó
   const NO_LEIDO = /no se pudo leer el último boletín de la DHN sobre un sismo reciente\./;
   // 4 dio la alerta: sigue, y además se dice que falta leer el 5.
   assert.match(texto(ver(con(5))), /^Alerta de tsunami de la DHN por el sismo del martes 29, 18:24: .*No sabemos si hay otros avisos oficiales en rojo ahora: no se pudo leer/);
+  // Con uno que evalúa después de la alerta, lo mismo: evaluar no es cancelar. A las 25 horas la alerta sigue.
+  const evalua = (b) => ({ ...b, severity: null, levelStatus: { code: 'en-evaluacion' } });
+  const tras4 = kam(5).map((b) => (b.url.endsWith('-5') ? evalua(b) : b));
+  assert.match(texto(ver(tras4)), /^Alerta de tsunami de la DHN .*No sabemos si hay otros avisos oficiales en rojo ahora: el último boletín de la DHN sobre un sismo reciente no dice todavía/);
+  assert.match(texto(ver(tras4, Date.parse('2025-07-31T00:25:00Z'))), /^Alerta de tsunami de la DHN .*Este sitio no leyó ningún otro aviso/);
   // 3 evaluaba y el 4 no se leyó; o el único que hay no se leyó: tampoco es una lectura limpia.
   for (const items of [con(4), con(2), kam(1).map(sinLeer)]) {
     assert.match(texto(ver(items)), /^No sabemos si hay avisos/);
     assert.match(texto(ver(items)), NO_LEIDO);
     assert.match(texto(ver(items)), /Dirección de Hidrografía/);
     assert.doesNotMatch(texto(ver(items)), /no dice todavía/);
+    // La duda es de un tsunami: manda a la DHN, a la vista, y no al SENAMHI ni al INDECI.
+    assert.match(texto(ver(items)), /sobre un sismo reciente\. Vea el boletín en la DHN \. De cuándo/);
   }
+  assert.match(texto(ver(kam(3))), /si genera un tsunami\. Vea el boletín en la DHN \. De cuándo/);
+  assert.match(texto(franjaHoy({ ...feed(kam(3), 14, 15), generatedAt: '2025-07-30T06:30:00Z' }, T)), /Vea el boletín en la DHN , y los demás avisos en el SENAMHI y el INDECI \./);
   // Importa dos días, como la alerta; y si después se leyó otro, ya no.
   assert.match(texto(ver(con(5), Date.parse('2025-07-31T23:24:00Z'))), NO_LEIDO);
   assert.doesNotMatch(texto(ver(con(5), Date.parse('2025-07-31T23:25:00Z'))), NO_LEIDO);
@@ -228,6 +238,9 @@ it('una alarma de la DHN pone la caja en rojo, y no se niega el rojo en la frase
   const ver = (...items) => franjaHoy({ ...feed(items), generatedAt: new Date(T).toISOString() }, T);
   assert.match(String(ver(alarma)), /notice-alert/);
   assert.match(String(ver(cuatro)), /notice-warn/);
+  // También con una duda, que es lo normal: casi siempre hay una fuente que no contestó.
+  assert.match(String(franjaHoy({ ...feed([alarma], 14, 15), generatedAt: new Date(T).toISOString() }, T)), /notice-alert.*No sabemos si hay otros/s);
+  assert.match(texto(ver(alarma)), /115 \(Defensa Civil\)/);
   for (const [b, dice] of [[alarma, 'Alarma'], [cuatro, 'Alerta']]) {
     assert.match(texto(ver(b, amarillo)), new RegExp(`^${dice} de tsunami de la DHN .*Ninguno de los otros avisos oficiales vigentes que leyó este sitio \\(1\\) está en rojo\\.`));
   }
@@ -236,6 +249,8 @@ it('una alarma de la DHN pone la caja en rojo, y no se niega el rojo en la frase
 it('una lectura de hace más de seis días lleva su mes', () => {
   const vieja = (iso) => texto(franjaHoy({ ...feed([]), generatedAt: iso }, NOCHE));
   assert.match(vieja('2026-12-15T01:51:00Z'), /la última lectura es del lunes 14, 20:51\./);
+  const copia = { ...feed([]), groups: [{ id: 'alertas', items: [], sources: [{ ok: true, id: 'indeci-coen', name: 'INDECI', copyAt: '2026-12-13T01:00:00Z' }, { ok: true }] }] };
+  assert.match(texto(franjaHoy(copia, NOCHE)), /lo último de una fuente \(INDECI\) es del 12 de diciembre de 2026.*una parte, en una copia del 12 de diciembre/);
   assert.match(vieja('2026-12-15T01:49:00Z'), /la última lectura es del 14 de diciembre de 2026(,| a las) 20:49\./);
 });
 
@@ -252,6 +267,11 @@ it('con muchos departamentos dice cuántos, y los nombres van en el detalle', ()
   const manana = (deps) => ({ ...rojo('m', ['viento'], deps), valid: { from: '2026-12-21T05:00:00Z', until: '2026-12-22T04:59:00Z' } });
   const conViento = (k) => texto(franjaHoy(feed([rojo('ll', ['lluvias'], costa.slice(0, 7)), manana(costa.slice(0, k))]), NOCHE));
   assert.match(conViento(4), /Llega a rojo en los próximos días: Viento: 4 departamentos\. Dónde, quién/);
+  assert.match(conViento(4), /en zonas de: Lluvias: Áncash, [^.]*Tumbes\. Llega/); // los de ahora conservan sus nombres
+  assert.match(texto(franjaHoy(feed([manana(costa)]), NOCHE)), /Viento: 11 departamentos\. Dónde, quién los dio y desde cuándo/);
+  // «Otro aviso en rojo» también suma: 7 + 4 en los mismos lugares.
+  const otra = { ...manana(costa.slice(0, 4)), hazards: ['lluvias'], valid: { from: '2026-12-22T05:00:00Z', until: '2026-12-23T04:59:00Z' } };
+  assert.match(texto(franjaHoy(feed([rojo('ll', ['lluvias'], costa.slice(0, 7)), otra]), NOCHE)), /Otro aviso en rojo en los próximos días: Lluvias: 4 departamentos\. Dónde/);
   assert.match(conViento(3), /Llega a rojo en los próximos días: Viento: Lambayeque, Piura y Tumbes\./);
   assert.match(texto(franjaHoy(feed([manana(costa.slice(0, 10))]), NOCHE)), /Viento: Áncash, [^.]*Tumbes\./);
 });

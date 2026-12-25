@@ -411,9 +411,9 @@ select.input { width: auto; }
 .hide-xs { display: inline; } .show-xs { display: none; }
 @media (max-width: 560px) { .hide-xs { display: none; } .show-xs { display: inline; } .brand-tag { display: none; } .header-inner { padding: 8px 12px; } .brand > span { min-width: 0; } .brand-name { white-space: normal; line-height: 1.15; } main { padding: 16px 12px 32px; } .card { padding: 14px; } }
 /* En 360 px, el ancho de muchos celulares, el nombre pasaba a tres líneas cuando llegaban los botones y empujaba la
-   página. En 320 no cabe: el botón de la versión tapaba «Observatorio». Queda el logo, y el nombre para quien lo escucha. */
+   página. En 320 no cabe: el botón de la versión tapaba «Observatorio». Se ve «ENSO Perú», y el nombre entero para quien lo escucha. */
 @media (max-width: 385px) { .brand { gap: 6px; } .brand-name { font-size: 0.86rem; } }
-@media (max-width: 359px) { .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 359px) { .brand-obs { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .link-list { margin: 0; padding-left: 1.1em; }
 .link-list li { margin-bottom: 6px; }
 .link-list a { display: inline-block; min-height: 24px; padding: 2px 0; }

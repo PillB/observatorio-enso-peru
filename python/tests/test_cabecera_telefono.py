@@ -53,6 +53,8 @@ def test_el_nombre_no_queda_bajo_los_botones_ni_la_cabecera_crece_cuando_llegan(
     try:
         pg.goto(f"{site[0]}#/")
         expect(pg.locator("main h1")).to_have_count(1, timeout=20000)
+        # A 320 px (o con la página al 400 %) se ve «ENSO Perú», en uno o dos renglones; el nombre entero se oye (abajo).
+        assert pg.locator(".brand-name").bounding_box()["width"] > 30
         for w in (320, 350, 359, 360, 370, 385, 386, 390, 430):
             pg.set_viewport_size({"width": w, "height": 640})
             name, actions = pg.locator(".brand-name").bounding_box(), pg.locator(".header-actions").bounding_box()

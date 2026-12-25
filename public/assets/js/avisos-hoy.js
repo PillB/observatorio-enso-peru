@@ -61,10 +61,10 @@ const discrepa = (a) => AHORA.has(a.phase) && ES_ROJO.test(a.conflict?.label || 
 
 /** Un boletín de la DHN en su enlace: «#31-2025-4» es el cuarto del sismo 31 de 2025. */
 const NUM_DHN = /#(\d+-\d{4})-(\d+)$/;
-const evalua = (a) => a?.status?.code === 'en-evaluacion';
-/** Los boletines de la DHN de cada sismo, por número: ``{ a, sismo, sinLeer }``. ``a`` es el último que se pudo leer, no el
- * de fecha más nueva: todos llevan la hora del sismo y alguno la corrige hacia atrás (el 28-2026-2). Si el más nuevo no
- * se pudo leer (``sinLeer``), lo que dijo el anterior sigue: solo la DHN termina una alerta, no una falla de lectura. */
+const evalua = (a) => a.status?.code === 'en-evaluacion';
+/** Los boletines de la DHN de cada sismo, por número y no por fecha: todos llevan la hora del sismo y alguno la corrige
+ * hacia atrás (el 28-2026-2). ``{ a, ultimo, sismo }``: ``a`` es el último con un nivel y ``ultimo``, el más nuevo. Una
+ * alerta la termina solo otro boletín con nivel («no genera», «cancelación»): ni uno que todavía evalúa ni uno sin leer. */
 function porSismo(alerts) {
   const de = new Map();
   for (const a of alerts) {
@@ -73,15 +73,14 @@ function porSismo(alerts) {
   }
   return [...de.values()].map((xs) => {
     const orden = xs.sort((x, y) => y.n - x.n).map((x) => x.a);
-    const a = orden.find((x) => x.sev || evalua(x));
-    return { a, sinLeer: a !== orden[0], sismo: orden.map((x) => x.date).sort()[0] };
+    return { a: orden.find((x) => x.sev), ultimo: orden[0], sismo: orden.map((x) => x.date).sort()[0] };
   });
 }
 /** Lo que vale hoy de la DHN: una evaluación sin respuesta, un boletín que no se pudo leer, y una alerta o una alarma. */
 function ultimosDhn(alerts, now) {
   const hasta = (horas) => porSismo(alerts).filter((x) => (now - Date.parse(x.sismo)) / H <= horas);
   const dos = hasta(HORAS_ALERTA_TSUNAMI);
-  return { evalua: hasta(HORAS_EVALUA).some((x) => evalua(x.a) && !x.sinLeer), sinLeer: dos.some((x) => x.sinLeer), alerta: dos.filter((x) => x.a?.sev?.rank > 1) };
+  return { evalua: hasta(HORAS_EVALUA).some((x) => evalua(x.ultimo)), sinLeer: dos.some((x) => !x.ultimo.sev && !evalua(x.ultimo)), alerta: dos.filter((x) => x.a?.sev?.rank > 1) };
 }
 
 /** Las zonas rojas del aviso en un departamento. */
@@ -202,7 +201,10 @@ export function dudas(n, now) {
 const mapa = html`<a href="#/noticias">Ver el mapa de alertas</a>`;
 const fuentes = html`el <a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico" rel="noopener" target="_blank">SENAMHI</a> y el <a href="https://www.gob.pe/indeci" rel="noopener" target="_blank">INDECI</a>`;
 const telefonos = html`En una emergencia llame al ${PHONES.slice(0, 2).map(([n, quien], i) => html`${i ? ' o al ' : ''}<a href="tel:${n}">${n}</a> (${quien})`)}.`;
-const DHN = html`<p>El nivel de un tsunami para el Perú lo da la <a href="https://www.dhn.mil.pe/portal/boletin-sismo-tsunami" rel="noopener" target="_blank">Dirección de Hidrografía y Navegación (DHN)</a>. Otros centros solo informan a los países.</p>`;
+const dhn = (texto) => html`<a href="https://www.dhn.mil.pe/portal/boletin-sismo-tsunami" rel="noopener" target="_blank">${texto}</a>`;
+const DHN = html`<p>El nivel de un tsunami para el Perú lo da la ${dhn('Dirección de Hidrografía y Navegación (DHN)')}. Otros centros solo informan a los países.</p>`;
+/** Dónde ver lo que aquí falta. Si la duda es de un tsunami, en la DHN: el SENAMHI y el INDECI no dan ese nivel. */
+const veaEn = (n, no) => (n.dhn.evalua || n.dhn.sinLeer ? html`Vea el boletín en la ${dhn('DHN')}${no.length > 1 ? html`, y los demás avisos en ${fuentes}` : ''}.` : html`Véalos en ${fuentes}.`);
 const SIN_DEP = 'su fuente no indica el departamento';
 
 /** ``corto`` se ve siempre; ``mas`` = [título, cuerpo] se abre al tocarlo. En un teléfono empieza cerrado: la franja no
@@ -246,12 +248,15 @@ function losQueVienen(n) {
     .filter(([, x]) => x.deps.length || x.sinLugar);
   return { nuevos: parte(false), otros: parte(true) };
 }
-/** Los rojos que se ven sin abrir nada. Con más de diez nombres en total se dice cuántos: la franja no debe sacar el
- * estado del ENFEN de la primera pantalla. ``cuenta``: si algún nombre quedó solo en el detalle, su título lo dice. */
+/** Los rojos que se ven sin abrir nada. Con más de diez nombres se dice cuántos: la franja no debe sacar el estado del
+ * ENFEN de la primera pantalla. Los que vienen ceden primero: suman a los de ahora, y no al revés. ``cuenta``: si algún nombre quedó solo en el detalle, su título lo dice. */
 function aPrimeraVista(n) {
-  const ahora = aLaVista(n.motivos), { nuevos, otros } = losQueVienen(n), todos = [...ahora, ...nuevos, ...otros], muchos = total(todos) > 10;
-  const linea = (t, de) => (de.length ? html` <strong>${t} en los próximos días:</strong>${cortas(de, muchos)}` : '');
-  return { ahora: cortas(ahora, muchos), viene: html`${linea('Llega a rojo', nuevos)}${linea('Otro aviso en rojo', otros)}`, hay: nuevos.length + otros.length > 0, cuenta: muchos && todos.some(([, x]) => x.deps.length > 3) };
+  const ahora = aLaVista(n.motivos), { nuevos, otros } = losQueVienen(n), vienen = [...nuevos, ...otros];
+  const muchos = total(ahora) > 10, masMuchos = total([...ahora, ...vienen]) > 10;
+  const linea = (t, de) => (de.length ? html` <strong>${t} en los próximos días:</strong>${cortas(de, masMuchos)}` : '');
+  const sinNombres = (de) => de.some(([, x]) => x.deps.length > 3);
+  return { ahora: cortas(ahora, muchos), viene: html`${linea('Llega a rojo', nuevos)}${linea('Otro aviso en rojo', otros)}`, hay: vienen.length > 0,
+    cuenta: (muchos && sinNombres(ahora)) || (masMuchos && sinNombres(vienen)) };
 }
 const titulo = (v, resto) => (v.cuenta ? `Dónde, quién los dio y ${resto}` : `Quién los dio y ${resto}`);
 const deTsunami = (n) => (n.motivos.has(TSUNAMI) || n.dhn.evalua || n.dhn.sinLeer || n.dhn.alerta.length ? DHN : '');
@@ -268,10 +273,11 @@ function sinRojo(n, now, abierta) {
   const v = aPrimeraVista(n), antes = alertaDhn(n, now), no = dudas(n, now);
   const niveles = [[2, 'naranja'], [1, 'amarillo']].filter(([k]) => n[k].length).map(([k, t]) => html`<li>En ${t}: ${nombres(n[k])}.</li>`);
   const mas = [v.hay ? titulo(v, 'desde cuándo') : niveles.length ? 'Qué otros niveles hay' : 'De cuándo es esta lectura',
-    html`${loQueViene(n)}${niveles.length ? html`<p>Hoy:</p><ul>${niveles}</ul>` : ''}${deTsunami(n)}${leido(n, now)}`];
+    html`${loQueViene(n)}${niveles.length ? html`<p>Hoy:</p><ul>${niveles}</ul>` : ''}${deTsunami(n)}${n.dhn.alerta.length ? html`<p>${telefonos}</p>` : ''}${leido(n, now)}`];
   // Una alarma de la DHN es su nivel más alto: la caja es la roja aunque no haya otro aviso en rojo.
-  const [cls, icon] = n.dhn.alerta.some((x) => x.a.sev.rank === ROJO) ? ['notice-alert', ICON.octagon] : ['notice-warn', ICON.triangle];
-  if (no.length) return caja(cls, icon, html`${antes}<strong>No sabemos si hay ${antes.length ? 'otros ' : ''}avisos oficiales en rojo ahora:</strong> ${joinEs(no)}. Véalos en ${fuentes}.${v.viene}`, mas, abierta);
+  const alarma = n.dhn.alerta.some((x) => x.a.sev.rank === ROJO);
+  const [cls, icon] = alarma ? ['notice-alert', ICON.octagon] : ['notice-warn', ICON.triangle];
+  if (no.length) return caja(cls, icon, html`${antes}<strong>No sabemos si hay ${antes.length ? 'otros ' : ''}avisos oficiales en rojo ahora:</strong> ${joinEs(no)}. ${veaEn(n, no)}${v.viene}`, mas, abierta);
   if (v.hay || antes.length) return caja(cls, icon, html`${antes}${leidos(n, antes.length)}${v.viene}`, mas, abierta);
   return caja('notice-info', ICON.info, html`${leidos(n)} Eso no quiere decir que no haya peligro.`, mas, abierta);
 }
