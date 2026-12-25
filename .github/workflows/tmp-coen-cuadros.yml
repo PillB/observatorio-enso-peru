@@ -21,61 +21,29 @@ jobs:
         with:
           path: ~/.cache/enso-historico
           key: memoria-cosecha-41788818415-1
-      - name: ICEN y ONI con los que se publicó el catálogo
-        run: |
-          mkdir -p "$RUNNER_TEMP/ind"
-          raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/data-archive/sources"
-          curl -fsS "$raw/igp-icen/2026-11-04-14b3469df939.txt" -o "$RUNNER_TEMP/ind/icen.txt"
-          curl -fsS "$raw/cpc-oni/2026-11-04-118c56333133.txt" -o "$RUNNER_TEMP/ind/oni.txt"
-          sha256sum "$RUNNER_TEMP"/ind/*
-      - name: Construir con el lector nuevo
-        working-directory: python
-        run: time python -m tools.build_historico --sin-red --parcial --aceptar-cambios --icen "$RUNNER_TEMP/ind/icen.txt" --oni "$RUNNER_TEMP/ind/oni.txt"
-      - run: git status --short; git diff --stat
-      - name: El detalle por persona, cuántos reportes lo tienen y si hay un cuadro después (solo direcciones y cuentas)
+      - name: Filas con cifras después del final de la sección (sin los reportes con detalle por persona)
         working-directory: python
         run: |
           python - <<'PY'
-          import gzip, json, re, sys
-          from collections import Counter
+          import gzip, hashlib, json, re
           from pathlib import Path
-          import hashlib
-          from enso.historico import coen_cuadro as Q, cosecha as C
+          from enso.historico import coen_cuadro as Q
           parts = Path.home() / ".cache/enso-historico/coen-reportes-partes"
           entries = {}
           for p in sorted(parts.glob("lista-*.json")):
               entries.update((e["url"], e) for e in json.loads(p.read_text(encoding="utf-8")))
-          n, why = Counter(), Counter()
           for e in entries.values():
               f = parts / "textos" / (hashlib.sha256(e["pdf"].encode()).hexdigest()[:20] + ".txt.gz") if e["pdf"] else None
               if not f or not f.exists():
                   continue
               text = gzip.decompress(f.read_bytes()).decode("utf-8")
-              if not text.strip():
-                  continue
-              n["textos"] += 1
-              got = C._damages(text)
-              why[got.get("sin_leer", "leído")] += 1
               m = re.search(Q.SECTION, text, re.I)
-              if not m:
+              end = re.search(Q.END, text[m.end():], re.I) if m else None
+              if not end or re.search(r"(?i)detalle|personas? (?:falle|les|her|des|dam)", end.group(0)):
                   continue
-              rest = text[m.end():]
-              end = re.search(Q.END, rest, re.I)
-              if not end:
-                  n["sin final"] += 1
-                  continue
-              word = re.sub(r"[^a-záéíóú ]", "", " ".join(end.group(0).lower().split()))[:28]
-              n["final: " + word] += 1
-              tail = re.split(r"\n\s*(?:\d\.\s*)?ACCIONES", rest[end.start():])[0]
-              rows = sum(1 for l in tail.splitlines() if Q._ROW.match(l) and len(re.findall(r"\s{3,}\d+(?=\s|$)", l)) > 0)
-              if rows:
-                  n["con filas después del final"] += 1
-                  print("filas después:", rows, word, e["url"][-90:])
-          for c in (n, why):
-              for k, v in c.most_common():
-                  print(v, k)
+              tail = re.split(r"\n\s*(?:\d\.\s*)?ACCIONES", text[m.end() + end.start():])[0].splitlines()
+              at = [i for i, l in enumerate(tail) if Q._ROW.match(l) and re.findall(r"\s{3,}\d+(?=\s|$)", l)]
+              if at:
+                  print("=====", e["url"][-110:])
+                  print("\n".join(tail[max(0, at[0] - 14):at[-1] + 2]))
           PY
-      - run: |
-          mkdir -p sal/data sal/public && cp -r data/historico sal/data/ && cp -r public/assets/historico sal/public/
-      - uses: actions/upload-artifact@v5
-        with: { name: catalogo-nuevo, path: sal, retention-days: 2 }
