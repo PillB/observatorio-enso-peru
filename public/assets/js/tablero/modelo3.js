@@ -2,10 +2,28 @@
 // y lo que viene. Funciones puras, sin HTML.
 import { afueraDe, indicadores } from './afuera.js';
 import { porLugar, sedesActivas, vigente } from './contraste.js';
+import { PALABRA } from './modelo1.js';
 import { peorModelo } from './modelo2.js';
 import { horasDesde } from './tiempo.js';
 
 const PEOR_PRIMERO = ['no_aperturo', 'cerrada', null, 'restringida', 'abierta'];
+
+/** Qué hay afuera de una sede, con su etiqueta. Un nivel bajo con un aviso sin leer es un piso, no una respuesta: «Sin
+ * peligro» solo se dice si llegó todo lo que da nivel. */
+export function enSuZona(peor, falta) {
+  const estaba = falta?.rango > 0 ? `, que estaba en ${PALABRA[falta.rango].toLowerCase()}` : '';
+  const hueco = falta ? `sin dato: ${falta.nombre.toLowerCase()}${estaba}` : '';
+  if (!peor) return { chip: 'sin_dato', palabra: 'Sin dato', texto: hueco };
+  const bajo = Boolean(falta) && peor.rango < 2;
+  const texto = [bajo ? `${PALABRA[peor.rango]} por ${peor.nombre.toLowerCase()}` : peor.nombre, hueco].filter(Boolean).join('; ');
+  return bajo ? { chip: 'sin_dato', palabra: 'Incompleto', texto } : { chip: `r${peor.rango}`, palabra: PALABRA[peor.rango], texto };
+}
+
+/** Cómo atiende una sede según su último reporte; si venció, solo queda su hora. */
+function atencion(c, horas) {
+  if (!vigente(c, horas)) return { estado: null, causas: [], corte: c ? c.corte : null, clientes: null, atiende: null };
+  return { estado: c.estado, causas: c.causas, corte: c.corte, clientes: c.clientesImpactados, atiende: c.estado === 'abierta' ? null : c.atiendeEn };
+}
 
 /** Una fila por sede activa: su estado, el nivel más alto que la toca y su acceso. Primero la que no atiende y, entre
  * iguales, la que tiene afuera el nivel más alto. Un reporte vencido no dice cómo está hoy: su estado queda en null. */
@@ -15,14 +33,12 @@ export function agencias(docs, ahora, estaciones = {}) {
   const lista = indicadores(docs, ahora), registro = porLugar(interno, ahora), max = interno.configuracion.maxHoras;
   const opciones = { estaciones, radio: interno.configuracion.reglas['C2.radioKm'] };
   return sedesActivas(interno).map((s) => {
-    const c = registro('continuidad', s.sede), e = registro('entorno', s.sede), { peor, falta } = afueraDe(s, lista, opciones);
-    const alDia = vigente(c, max.continuidad);
+    const e = registro('entorno', s.sede), { peor, falta } = afueraDe(s, lista, opciones);
     return {
-      sede: s.sede, nombre: s.nombre, clase: s.clase, estado: alDia ? c.estado : null, causas: alDia ? c.causas : [], corte: c ? c.corte : null,
-      clientes: alDia ? c.clientesImpactados : null, atiende: alDia && c.estado !== 'abierta' ? c.atiendeEn : null,
-      peor, falta, rango: peor ? peor.rango : null, acceso: e && horasDesde(e.corte, ahora) <= max.entorno ? e.acceso : 'sin_dato',
+      sede: s.sede, nombre: s.nombre, clase: s.clase, ...atencion(registro('continuidad', s.sede), max.continuidad), peor, falta, rango: peor ? peor.rango : null,
+      afuera: enSuZona(peor, falta), orden: Math.max(...[peor, falta].map((i) => i?.rango ?? -1)), acceso: e && horasDesde(e.corte, ahora) <= max.entorno ? e.acceso : 'sin_dato',
     };
-  }).sort((a, b) => PEOR_PRIMERO.indexOf(a.estado) - PEOR_PRIMERO.indexOf(b.estado) || (b.rango ?? -1) - (a.rango ?? -1) || a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
+  }).sort((a, b) => PEOR_PRIMERO.indexOf(a.estado) - PEOR_PRIMERO.indexOf(b.estado) || b.orden - a.orden || a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
 }
 
 // --- Peligros -----------------------------------------------------------------------------------------------------

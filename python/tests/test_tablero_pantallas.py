@@ -395,6 +395,30 @@ def test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado(abre, request, letra, an
     assert page.evaluate(DESBORDES) == []
 
 
+def _callan() -> dict:
+    """El mismo mal día, pero el aviso de lluvia dejó de llegar y los reportes internos son de hace dos días."""
+    docs = _lleno()
+    for i in docs["externo"]["indicadores"]:
+        if i["dimension"] == "lluvia":
+            i["estado"] = "atrasado"
+    for r in docs["interno"]["registros"]:
+        if r["tipo"] in ("continuidad", "infraestructura", "salud_personal", "equipo_seguridad", "entorno"):
+            r["corte"] = "2027-01-02T12:00:00Z"
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas", "firefox", "webkit"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista(abre, request, letra, ancho, alto):
+    page, _ = abre(_callan(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    assert page.locator(".tb-cab h1").inner_text().startswith("Sin dato nuevo de lluvia: estaba en rojo en ")
+    assert "Estaba en rojo en" in page.locator("[data-dimension='lluvia']").inner_text()
+    assert page.locator(".tb-bloque-num b").all_inner_texts() == ["Sin dato"] * 5
+    assert page.locator(".tb-bloques", has_text="ayer").count() == 0
+    assert page.evaluate(DESBORDES) == []
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("motor", ["browser", "firefox", "webkit"])
 @pytest.mark.parametrize("ruta", ["", "#/viene", "#/detalle/lluvia", "#/detalle/continuidad"])
