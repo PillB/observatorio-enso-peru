@@ -146,7 +146,8 @@
 .tb-subgrupo > div { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .tb-sub a { padding: 0.3rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-elev); color: var(--fg-2); font-weight: 600; text-decoration: none; }
 .tb-sub a[aria-current] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
-.tb-detalle { padding-top: 0.5rem; overflow-x: auto; }
+/* `position`: sin ella, el texto para lectores de pantalla de una tabla ancha se sale de esta caja y ensancha la página. */
+.tb-detalle { position: relative; padding-top: 0.5rem; overflow-x: auto; }
 .tb-mirar { margin-top: 1rem; font-size: 0.92rem; }
 .tb-mirar ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
 

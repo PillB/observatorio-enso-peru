@@ -100,7 +100,7 @@ jobs:
 
       - name: Unit and backtest suite
         working-directory: python
-        run: python -m pytest -q -m "not browser"
+        run: python -m pytest -q -n auto --dist worksteal -m "not browser"
 
       # Copias que el recolector del Perú (python/tools/peru_collector.py)
       # sube a la rama data-peru. Si la rama no existe, la carpeta tampoco y

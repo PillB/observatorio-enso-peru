@@ -133,3 +133,28 @@ def test_no_workflow_step_hides_a_failure_behind_tee():
     hidden = [f"{name}: {s.get('name')}" for name, s in _steps() if re.search(r"\|\s*tee\b", s.get("run") or "")
               and s.get("shell") != "bash" and "pipefail" not in s["run"] and "PIPESTATUS" not in s["run"]]
     assert hidden == []
+
+
+def _kit_jobs() -> dict:
+    return yaml.safe_load((WORKFLOWS / "recolector-kit.yml").read_text(encoding="utf-8"))["jobs"]
+
+
+def _systems(job: dict) -> list[str]:
+    return job.get("strategy", {}).get("matrix", {}).get("os", [])
+
+
+def test_only_one_job_per_run_asks_for_a_mac():
+    """GitHub da pocos equipos macOS: con dos trabajos por corrida, 35 quedaron sin equipo en dos semanas."""
+    assert [name for name, job in _kit_jobs().items() if "macos-latest" in _systems(job)] == ["install"]
+
+
+def test_the_mac_job_also_runs_the_collector_tests():
+    """Van después de instalar (setup-python cambia el Python que ve el instalador) y corren aunque la instalación
+    falle, con la misma orden que en Windows."""
+    jobs = _kit_jobs()
+    steps = jobs["install"]["steps"]
+    names = [s.get("name", s.get("uses")) for s in steps]
+    install, tests = names.index("Install, verify, fire the task and uninstall (macOS)"), names.index("Collector tests on macOS")
+    assert names[install + 1:tests] == ["actions/checkout@v7", "actions/setup-python@v7"]
+    assert {s["if"] for s in steps[install + 1:tests + 1]} == {"${{ !cancelled() && runner.os == 'macOS' }}"}
+    assert jobs["unit"]["steps"][-1]["run"] in steps[tests]["run"]
