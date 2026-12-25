@@ -34,6 +34,9 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
 | `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | Libro de Excel que el centro de emergencias del MTC sube cada mañana a gob.pe |
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
+| `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista |
+| `mtc-tramos` | reporte | mientras el tramo siga interrumpido | Del mismo libro: un hecho por vía nacional interrumpida |
+| `defensoria-notas`, `defensoria-protestas` | reporte | 96 h sin una nota nueva | Notas diarias de la Defensoría, por la API pública de su WordPress |
 | `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
 | `cdc-diarreas`, `cdc-respiratorias` | reporte | 21 días | Boletines semanales en PDF que enlaza la página de vigilancia del CDC |
 | `cdc-leptospirosis` | reporte | 21 días | El mismo tipo de boletín, que baja `tablero-lento.yml` una vez al día |
@@ -76,13 +79,27 @@ terminó en 190 s. Por eso va al final de la corrida, se guarda lo que alcanza a
 falta y, si una edición nueva no llega, sigue la anterior con su fecha.
 
 El reporte del MTC cubre solo la red vial nacional, y trae nombres y teléfonos: se leen el departamento y el estado de cada
-tramo, nada más. Un corte de agua cuenta entre su inicio y la hora en que la empresa **prevé** reponerlo: el registro no
+tramo y, de los interrumpidos, la vía, el lugar, la fecha y la primera línea del hecho, nada más. Si a un tramo le falta uno de
+esos datos se dice; no tumba los conteos. Un corte de agua cuenta entre su inicio y la hora en que la empresa **prevé** reponerlo: el registro no
 confirma que haya vuelto. La oficina de Lima de la SUNASS incluye al Callao.
 
 Las diarreas y las respiratorias son episodios, no personas, y las respiratorias son solo de menores de 5 años: el boletín no
 siempre lo dice, pero su razón por habitante solo sale con esa población, y se comprueba en cada edición. El ingreso de
 alimentos mide el Gran Mercado Mayorista de Lima, no el país, y se compara con el promedio de los cuatro últimos días iguales.
 Los datos son de EMMSA; el boletín, del MIDAGRI.
+
+## Hechos sueltos y protestas
+
+Un corte de agua, una vía cortada o una protesta van uno por uno en una fuente aparte (`HORAS_HECHO`): su hora es la de inicio, y
+un corte del día 8 que sigue abierto no está atrasado. Solo se listan los que la corrida acaba de leer: si el registro no
+responde, no se muestra ninguno. El registro de la SUNASS da departamento, empresa y oficina zonal, **no provincia**.
+Los cortes del último mes (al 25 de diciembre de 2026) fueron imprevistos en 7 de cada 10 casos: 969 de 1 374.
+
+El reporte mensual de conflictos sale con uno o dos meses de atraso, así que un conflicto nuevo no se ve en él. Las notas diarias
+sí lo traen. `es_protesta` exige que el título nombre una protesta, huelga, bloqueo, disturbio o enfrentamiento ocurrido, y descarta las que
+dicen que terminó o hablan de años anteriores. Se leyeron a mano los 476 títulos del 20 de setiembre al 25
+de diciembre: diez nombraban una protesta y en los diez la regla decidió bien si contarla. Se ajustó con esos mismos títulos y no se midió con otros.
+Cuenta lo que la Defensoría informa, no todas las protestas del país.
 
 ## Titulares
 

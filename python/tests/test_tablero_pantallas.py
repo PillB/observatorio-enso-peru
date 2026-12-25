@@ -33,7 +33,7 @@ AHORA = datetime(2027, 1, 4, 12, 10, tzinfo=timezone.utc)
 CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
 
 
-@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs"])
+@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-reciente.test.mjs"])
 def test_la_logica_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
@@ -270,8 +270,10 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
         if i["dimension"] == "rios":
             i["nivel"]["rango"] = 0
     page, _ = abre(docs)
-    estilo = "e => { const c = getComputedStyle(e); return [c.backgroundImage !== 'none', c.borderTopStyle, e.textContent]; }"
-    vistos = {d: page.locator(f"[data-dimension='{d}'] .tb-chip").evaluate(estilo) for d in ("rios", "quebradas", "salud")}
+    # Los tres en una sola lectura: entre dos, la página puede redibujarse y el elemento ya no estar.
+    vistos = page.evaluate("""ids => Object.fromEntries(ids.map((d) => {
+        const e = document.querySelector(`[data-dimension='${d}'] .tb-chip`), c = getComputedStyle(e);
+        return [d, [c.backgroundImage !== 'none', c.borderTopStyle, e.textContent]]; }))""", ["rios", "quebradas", "salud"])
     assert vistos == {"rios": [False, "solid", "Sin peligro"], "quebradas": [True, "dashed", "Sin dato"], "salud": [True, "dashed", "Atrasado"]}
 
 
@@ -359,16 +361,31 @@ def _en_cada_zona(x: dict, **cambios) -> list[dict]:
     return [{**copy.deepcopy(x), **cambios, "ambito": {"nivel": "departamento", "codigo": c, "nombre": n}} for c, n in DEPS]
 
 
+def _hechos_y_antecedentes(plantilla: dict) -> list[dict]:
+    """Cinco cortes imprevistos con su resumen, una protesta y tres antecedentes de octubre: llenan la cinta y los agravantes."""
+    pais = {"nivel": "nacional", "codigo": "PE", "nombre": "Perú"}
+    base = {**plantilla, "nivel": None, "valor": None, "denominador": None, "anterior": None, "enlace": None}
+    corte = "Tipo: imprevista. Servicio: agua potable. Motivo: rotura de línea de impulsión. SEDAPAL, Comas. Reposición prevista: 05/01 18:00"
+    hechos = [{**base, "id": f"corte-imprevisto:{k}", "dimension": "agua", "nombre": corte} for k in range(5)]
+    cuenta = {**base, "id": "agua-imprevistos:PE", "dimension": "agua", "ambito": pais, "valor": 5, "denominador": 5, "unidad": "cortes en curso"}
+    viejos = [{**base, "id": f"viejo-{d}:PE", "dimension": d, "ambito": pais, "nombre": "Muertes por diarrea de 2026, hasta la SE 48, con las que se investigan",
+               "valor": 1435435, "unidad": "episodios", "datosHasta": "2026-11-01T04:59:59Z", "fuente": "lenta"} for d in ("salud", "social", "alimentos")]
+    return [*hechos, cuenta, *viejos]
+
+
 def _lleno() -> dict:
     """Un mal día: rojo en ocho departamentos, todas las dimensiones con dato y más zonas de las que caben."""
     docs = copy.deepcopy(EJEMPLOS)
     rojo = next(i for i in docs["externo"]["indicadores"] if i["id"] == "aviso-lluvia:20")
     for dim in DIMENSIONES:
         docs["externo"]["indicadores"] += _en_cada_zona(rojo, id=f"x-{dim}:0", dimension=dim)
+    docs["externo"]["indicadores"] += _hechos_y_antecedentes(rojo)
     for x in [x for x in docs["prospectiva"]["pronosticos"] if x["peligro"] == "lluvia"]:
         docs["prospectiva"]["pronosticos"] += _en_cada_zona(x)[1:]
     medida = next(r for r in docs["interno"]["registros"] if r["tipo"] == "medida")
     docs["interno"]["registros"] += [{**medida, "id": f"medida:m{k}", "titulo": f"{medida['titulo']} y avisar a los clientes ({k})"} for k in range(6)]
+    lenta = {**docs["externo"]["fuentes"][0], "id": "lenta", "clase": "reporte", "maxAtrasoHoras": 9600}
+    docs["externo"]["fuentes"].append(lenta)
     return docs
 
 
@@ -395,6 +412,39 @@ DESBORDES = """() => {
 def test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado(abre, request, letra, ancho, alto, ruta):
     page, _ = abre(_lleno(), ruta, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     assert page.evaluate(DESBORDES) == []
+    assert ruta == "" or page.locator(".tb-agrava + dl > div").count() == 3
+
+
+@pytest.mark.browser
+def test_la_cinta_corre_se_detiene_y_abre_el_detalle(abre):
+    page, _ = abre(_lleno())
+    en_x = "() => document.querySelector('.tb-cinta-tren').getBoundingClientRect().x"
+    marcha = "() => document.querySelector('.tb-cinta-tren').getAnimations()[0].playState"
+    antes = page.evaluate(en_x)
+    page.wait_for_function(f"x => ({en_x})() < x - 5", arg=antes)
+    page.click("[data-detiene]")
+    assert page.evaluate(marcha) == "paused" and page.get_attribute("[data-detiene]", "aria-pressed") == "true"
+    page.clock.run_for(61_000)  # se vuelve a consultar y a dibujar: la cinta sigue detenida
+    assert page.evaluate(marcha) == "paused"
+    page.locator("[data-alerta=agua]").first.focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#detalle-titulo")).to_have_text("Agua")
+    expect(page.locator("#detalle tbody tr").first).to_contain_text("Tipo: imprevista. Servicio: agua potable")
+
+
+@pytest.mark.browser
+def test_con_movimiento_reducido_la_cinta_no_corre(abre, browser):
+    page, _ = abre(_lleno())
+    page.emulate_media(reduced_motion="reduce")
+    page.reload()
+    page.wait_for_selector(".tb-cinta-via")
+    assert page.locator("[data-detiene]").count() == 0 and page.locator(".tb-cinta ul").count() == 1
+
+
+@pytest.mark.browser
+def test_sin_sesion_la_cinta_no_se_ve_ni_queda_en_la_pagina(abre):
+    page, _ = abre(sesion=False)
+    assert page.locator("#cinta").is_hidden() and page.inner_html("#cinta") == ""
 
 
 def _callan() -> dict:

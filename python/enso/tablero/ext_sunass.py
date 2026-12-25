@@ -1,7 +1,10 @@
-"""Cortes de agua potable en curso, en todo el país: el registro de interrupciones de la SUNASS.
+"""Cortes de agua y de desagüe en curso, en todo el país: el registro de interrupciones de la SUNASS.
 
 Cada empresa de agua anota ahí sus cortes, programados e imprevistos, con la hora en que prevé reponer el servicio. Un
 corte cuenta como «en curso» entre su inicio y esa hora **prevista**: el registro no confirma que el agua haya vuelto.
+
+De cada corte en curso se dice su tipo de interrupción y el servicio afectado, que es lo que decide qué hacer: uno
+programado se avisó antes y uno imprevisto no. El registro no trae la provincia: da la oficina, la empresa y su zonal.
 
 La búsqueda es un formulario público, sin sesión ni verificación. El último mes pesa 12 MB y tarda 21 s, así que solo se
 pide entero una vez al día; en las demás corridas se piden los tres últimos días (1 MB) y se conservan los cortes más
@@ -17,18 +20,21 @@ from typing import Callable, Optional
 
 from ..textnorm import fold
 from .ext_base import (LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, codigo_dep, departamentos,
-                       desde_iso, enviar, horas, hueco, indicador, iso)
+                       HORAS_HECHO, de_esta_corrida, desde_iso, enviar, horas, hueco, indicador, iso)
 
 BASE = "https://aplicaciones.sunass.gob.pe/Interrupciones"
 PAGINA, BUSCAR = f"{BASE}/consultaInterrupcion.html", f"{BASE}/buscarInterrupcion.html"
 #: La hora del dato es la del último corte anotado. En diciembre se anotan unos 45 al día: 24 horas sin ninguno es una falla.
 SUNASS = Fuente("sunass-cortes", "SUNASS", "Registro de interrupciones del servicio", PAGINA,
                 "Información pública (Ley N° 27806)", "reporte", 24, "agua")
+DETALLE = Fuente("sunass-detalle", "SUNASS", "Cortes en curso, uno por uno, con su tipo y servicio", PAGINA, SUNASS.licencia,
+                 "reporte", HORAS_HECHO, "agua")
 DIAS_CORTOS, DIAS_LARGOS, TOPE_FILAS = 3, 31, 5000
 #: Las columnas que se leen y su título, sin tildes. Si se mueven, la tabla entera deja de valer.
 _COLUMNAS = {1: "codigo", 3: "region", 6: "estado", 7: "fecha/hora de registro preliminar", 9: "fecha/hora de inicio",
              10: "fecha/hora prevista de restablecimiento", 11: "fecha/hora prevista de reapertura",
-             13: "servicio afectado"}
+             4: "eps", 5: "zonal", 12: "tipo de interrupcion", 13: "servicio afectado", 14: "motivo"}
+_TIPOS, _SERVICIOS = ("imprevista", "programada"), ("agua potable", "alcantarillado")
 _ESTADOS = ("completo", "incompleto", "anulado")
 #: La «región» es la oficina de la SUNASS: Áncash tiene dos.
 _OFICINAS = {"HUARAZ": "02", "CHIMBOTE": "02"}
@@ -36,9 +42,9 @@ CALLAO = "07"
 
 
 def _pregunta(desde: str, hasta: str) -> dict:
-    """Los campos del formulario: solo agua potable, por fecha de inicio."""
+    """Los campos del formulario: agua potable y alcantarillado, por fecha de inicio."""
     todos = {k: "-1" for k in ("odBusqueda", "epsBusqueda", "sedeBusqueda", "estadoBusqueda", "tipoInterrupcionBusqueda")}
-    return {"pagina": "1", "limite": str(TOPE_FILAS), "txtFilter": "", **todos, "tipoServicioBusqueda": "1",
+    return {"pagina": "1", "limite": str(TOPE_FILAS), "txtFilter": "", **todos, "tipoServicioBusqueda": "-1",
             "fechaRegistroDesde": "", "fechaRegistroHasta": "", "fechaInicioDesde": desde, "fechaInicioHasta": hasta}
 
 
@@ -75,17 +81,24 @@ def _departamento(oficina: str) -> str:
     return _OFICINAS.get(oficina) or codigo_dep(oficina)
 
 
+def _empresa(eps: str, zonal: str) -> str:
+    """«SEDAPAL, Comas»; sin repetir la zonal cuando es el nombre de la empresa."""
+    return eps if not zonal or zonal == eps else f"{eps}, {zonal if len(zonal) < 4 else zonal.title()}"
+
+
 def _corte(celdas: list[str]) -> Optional[dict]:
     """Un corte, o ``None`` si está anulado."""
     if len(celdas) != 18:
         raise FuenteCaida(f"el registro trae una fila de {len(celdas)} columnas")
-    if fold(celdas[6]) not in _ESTADOS or fold(celdas[13]) != "agua potable":
-        raise FuenteCaida(f"un corte trae un estado o servicio desconocido: {celdas[6][:20]!r}, {celdas[13][:20]!r}")
-    if fold(celdas[6]) == "anulado":
+    estado, tipo, servicio = (fold(celdas[i]).lower() for i in (6, 12, 13))
+    if estado not in _ESTADOS or tipo not in _TIPOS or servicio not in _SERVICIOS:
+        raise FuenteCaida(f"un corte trae un estado o servicio desconocido, o un tipo de interrupción desconocido: {[celdas[i][:20] for i in (6, 12, 13)]}")
+    if estado == "anulado":
         return None
     # Las dos horas previstas no siempre coinciden: vale la más tardía.
     return {"dep": _departamento(celdas[3]), "inicio": iso(_hora(celdas[9])),
-            "fin": iso(max(_hora(celdas[10]), _hora(celdas[11]))), "anotado": iso(_hora(celdas[7], "%d/%m/%y %H:%M:%S"))}
+            "fin": iso(max(_hora(celdas[10]), _hora(celdas[11]))), "anotado": iso(_hora(celdas[7], "%d/%m/%y %H:%M:%S")),
+            "tipo": tipo, "servicio": servicio, "motivo": celdas[14].lower(), "empresa": _empresa(celdas[4], celdas[5])}
 
 
 def _filas(pagina: str) -> list[list[str]]:
@@ -119,6 +132,8 @@ def tabla(cuerpo: bytes) -> dict[str, dict]:
 def _conocidos(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
     """La lista del último mes. Una vez al día se rehace: una empresa puede haber cambiado la hora de un corte viejo."""
     guardado = ctx.estado.get("sunass")
+    if guardado and any("tipo" not in c for c in guardado["cortes"].values()):
+        guardado = None  # una memoria de antes de leer el tipo de interrupción: se rehace
     if guardado and horas(ctx.ahora, desde_iso(guardado["completa"])) < 24:
         return guardado, []
     try:
@@ -144,22 +159,54 @@ def _en_curso(corte: dict, ahora: datetime) -> bool:
     return desde_iso(corte["inicio"]) <= ahora < desde_iso(corte["fin"])
 
 
+def _uno(codigo: str, c: dict) -> dict:
+    """Un corte en curso. Su hora es la de inicio: ordena de lo más nuevo a lo más antiguo."""
+    fin = desde_iso(c["fin"]).astimezone(LIMA)
+    familia = "corte-imprevisto" if c["tipo"] == "imprevista" else "corte-programado"
+    nombre = (f"Tipo: {c['tipo']}. Servicio: {c['servicio']}. Motivo: {c['motivo'] or 'no lo dice'}. {c['empresa']}. "
+              f"Reposición prevista: {fin:%d/%m %H:%M}")
+    return indicador(f"{familia}:{codigo}", "agua", nombre, "corte", DETALLE, ambito(c["dep"]), None, desde_iso(c["inicio"]))
+
+
+def _imprevisto(codigo: str, donde: dict, cortes: list[dict], hasta: datetime, tarde: Optional[str]) -> dict:
+    """Cuántos de estos cortes en curso son imprevistos, de cualquier servicio."""
+    return indicador(f"agua-imprevistos:{codigo}", "agua", "Cortes imprevistos de agua potable o alcantarillado",
+                     "cortes en curso", SUNASS, donde, sum(c["tipo"] == "imprevista" for c in cortes), hasta,
+                     denominador=len(cortes), atrasado=tarde)
+
+
+def _de_departamento(d: str, cortes: list[dict], hasta: datetime, tarde: Optional[str]) -> list[dict]:
+    if d == CALLAO:
+        return [hueco(f"agua-cortes:{d}", "agua", "Cortes de agua en curso", "cortes", SUNASS, ambito(d),
+                      "El registro cuenta los cortes del Callao dentro de Lima")]
+    aqui = [c for c in cortes if c["dep"] == d]
+    out = [indicador(f"agua-cortes:{d}", "agua", "Cortes de agua en curso", "cortes", SUNASS, ambito(d), _potable(aqui), hasta, atrasado=tarde)]
+    return [*out, _imprevisto(d, ambito(d), aqui, hasta, tarde)] if aqui else out
+
+
+def _potable(cortes: list[dict]) -> int:
+    return sum(c["servicio"] == "agua potable" for c in cortes)
+
+
 def cortes_de_agua(ctx: Contexto) -> Lectura:
     todos, dichos = _cortes(ctx)
     hasta = min(max(desde_iso(c["anotado"]) for c in todos.values()), ctx.ahora)
     tarde = "Nadie anota un corte desde hace más de un día: el registro puede estar detenido"
     tarde = tarde if horas(ctx.ahora, hasta) > SUNASS.max_horas else None
-    abiertos = [c["dep"] for c in todos.values() if _en_curso(c, ctx.ahora)]
-    out = [indicador("agua-cortes:PE", "agua", "Cortes de agua en curso", "cortes", SUNASS, dict(PERU), len(abiertos), hasta,
-                     atrasado=tarde)]
+    en_curso = {k: c for k, c in todos.items() if _en_curso(c, ctx.ahora)}
+    cortes = list(en_curso.values())
+    out = [indicador("agua-cortes:PE", "agua", "Cortes de agua en curso", "cortes", SUNASS, dict(PERU), _potable(cortes), hasta,
+                     atrasado=tarde), _imprevisto("PE", dict(PERU), cortes, hasta, tarde)]
     for d in departamentos():
-        if d == CALLAO:
-            out.append(hueco(f"agua-cortes:{d}", "agua", "Cortes de agua en curso", "cortes", SUNASS, ambito(d),
-                             "El registro cuenta los cortes del Callao dentro de Lima"))
-            continue
-        out.append(indicador(f"agua-cortes:{d}", "agua", "Cortes de agua en curso", "cortes", SUNASS, ambito(d),
-                             abiertos.count(d), hasta, atrasado=tarde))
+        out += _de_departamento(d, cortes, hasta, tarde)
+    if not tarde:
+        ctx.capas["sunass"] = en_curso, hasta
     return Lectura(out, hasta, None, tarde or "Según la hora de reposición que prevé cada empresa, sin confirmar", dichos)
 
 
-LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(SUNASS, cortes_de_agua)]
+def uno_por_uno(ctx: Contexto) -> Lectura:
+    en_curso, hasta = de_esta_corrida(ctx, "sunass", "el registro de cortes")
+    return Lectura([_uno(k, c) for k, c in sorted(en_curso.items())], hasta, detalle="La hora es la de inicio del corte")
+
+
+LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(SUNASS, cortes_de_agua), (DETALLE, uno_por_uno)]

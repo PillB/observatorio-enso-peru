@@ -235,6 +235,18 @@ def hueco(id_: str, dimension: str, nombre: str, unidad: str, fuente: Fuente, do
             "anterior": None, "enlace": enlace}
 
 
+#: Un hecho suelto (un corte, un tramo cortado, una nota) lleva la hora en que empezó y puede seguir abierto semanas: su
+#: fuente tiene este plazo. Si la lectura del día falla, no se lista ninguno.
+HORAS_HECHO = 400 * 24
+
+
+def de_esta_corrida(ctx: "Contexto", clave: str, que: str) -> tuple:
+    """Lo que el lector de los conteos dejó hace un momento para el que lista los hechos uno por uno."""
+    if clave not in ctx.capas:
+        raise FuenteCaida(f"no se pudo leer {que} en esta corrida")
+    return ctx.capas[clave]
+
+
 @dataclass
 class Contexto:
     """Lo que un lector necesita: la hora, cómo pedir y lo que dejó la corrida anterior (``estado``)."""

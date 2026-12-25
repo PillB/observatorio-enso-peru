@@ -1,13 +1,15 @@
 // Pantalla 2, «Lo que viene». Solo dibuja; las lecturas y el orden los decide modelo2.js.
 import { html } from '../lib/dom.js';
 import { AREA, PLAZO, comprobada, porciento } from './modelo2.js';
+import { cifra } from './modelo1.js';
 import { chip } from './piezas.js';
-import { cuando, diaSemana, fechaCorta, hace } from './tiempo.js';
+import { cuando, diaLima, diaSemana, fechaCorta, hace, ms } from './tiempo.js';
 
 /** Cuántas zonas y medidas caben sin desplazarse. */
-export const ZONAS_TABLA = 6;
+export const ZONAS_TABLA = 5;
 export const ZONAS_RIESGO = 3;
 export const MEDIDAS = 3;
+export const AGRAVANTES = 3;
 
 const num = (v) => (v === null ? 's/d' : v < 0.01 ? '<1 %' : `${Math.round(v * 100)} %`);
 
@@ -20,11 +22,11 @@ function celda(c, d) {
 const filaLluvia = (z, dias) => html`<tr><th scope="row"><button type="button" class="tb-link" data-zona="${z.codigo}">${z.nombre}</button></th>${dias.map((d) => celda(z.dias[d.en], d))}
   <td class="tb-semana">${z.semana ? html`<b>${z.semana.palabra}</b> <span>${z.semana.rango}</span>` : 'Sin dato'}</td></tr>`;
 
-function tablaLluvia(tabla, dias, rio) {
+function tablaLluvia(tabla, dias, caben) {
   return html`<table class="tb-lluvia"><thead>
       <tr><td></td><th colspan="4" scope="colgroup">Hoy a día 3: preparar cierres</th><th colspan="4" scope="colgroup">Días 4 a 7: turnos y respaldo</th><th scope="colgroup">Días 8 a 14: compras</th></tr>
       <tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${d.en === 0 ? 'hoy' : diaSemana(d.dia)}</th>`)}<th scope="col">Tendencia de la semana</th></tr></thead>
-    <tbody>${tabla.slice(0, ZONAS_TABLA).map((z) => filaLluvia(z, dias))}${rio}</tbody></table>`;
+    <tbody>${tabla.slice(0, caben).map((z) => filaLluvia(z, dias))}</tbody></table>`;
 }
 
 const filaZona = (z) => html`<tr><th scope="row"><button type="button" class="tb-link" data-zona="${z.codigo}">${z.nombre}</button></th><td>${z.viene}</td><td>${z.expuesto}</td><td>${z.capacidad}</td><td>${z.recuperar}</td></tr>`;
@@ -43,14 +45,26 @@ function origen(corrida, comprobado, ahora) {
 const avance = (a) => html`<div><dt>${a.titulo}</dt><dd class="${a.hay ? '' : 'tb-falta'}">${a.texto}${a.enlace ? html` <a href="${a.enlace}">Ver detalle<span class="visually-hidden">: ${a.titulo}</span></a>` : ''}</dd></div>`;
 const propias = (l) => (l.length ? html`<dl class="tb-senales tb-avances">${l.map(avance)}</dl>` : '');
 
-export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corrida, comprobado, demo, hayInterno }, ahora) {
+const dia = (iso, ahora) => fechaCorta(diaLima(ms(iso) || ahora));
+const agravante = (ahora) => ({ tema, titulo, i }) => html`<div><dt>${titulo}</dt><dd><a href="#/detalle/${tema}">${i.nombre}</a>: ${cifra(i)}, al ${dia(i.datosHasta, ahora)}</dd></div>`;
+const agravantesDe = (l, ahora) => (l.length ? html`<h3 class="tb-agrava">Agravantes: ya venían de antes</h3><dl class="tb-senales">${l.map(agravante(ahora))}</dl>` : '');
+
+/** Con agravantes que mostrar cabe una zona menos, aquí y en la tabla de lluvia; las demás siguen en «Ver las N zonas». */
+function riesgo(zonas, agravantes, ahora) {
+  const caben = agravantes.length ? ZONAS_RIESGO - 1 : ZONAS_RIESGO;
+  return html`${zonas.length ? tablaZonas(zonas.slice(0, caben)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
+      ${zonas.length > caben ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
+      ${agravantesDe(agravantes, ahora)}`;
+}
+
+export function pantalla2({ tabla, dias, zonas, medidas, senales, agravantes, avances, corrida, comprobado, demo, hayInterno }, ahora) {
+  const caben = agravantes.length ? ZONAS_TABLA - 1 : ZONAS_TABLA;
   return html`<div class="tb-p2">
     <section class="tb-panel tb-ancho" aria-labelledby="t-lluvia"><header><h2 id="t-lluvia">Probabilidad de lluvia fuerte</h2><span class="tb-nota">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>${demo.prospectiva ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
-      ${tabla.length ? tablaLluvia(tabla, dias, '') : html`<p class="tb-vacio">Sin proyección de lluvia vigente. Mire los avisos del SENAMHI en la pantalla «Cómo amaneció».</p>`}
-      <p class="tb-pie">${origen(corrida, comprobado, ahora)} <button type="button" class="tb-link" data-verificacion>Qué significa</button>${tabla.length > ZONAS_TABLA ? html` · <button type="button" class="tb-link" data-tabla>Ver las ${tabla.length} zonas</button>` : ''}</p></section>
+      ${tabla.length ? tablaLluvia(tabla, dias, caben) : html`<p class="tb-vacio">Sin proyección de lluvia vigente. Mire los avisos del SENAMHI en la pantalla «Cómo amaneció».</p>`}
+      <p class="tb-pie">${origen(corrida, comprobado, ahora)} <button type="button" class="tb-link" data-verificacion>Qué significa</button>${tabla.length > caben ? html` · <button type="button" class="tb-link" data-tabla>Ver las ${tabla.length} zonas</button>` : ''}</p></section>
     <section class="tb-panel" aria-labelledby="t-zonas"><header><h2 id="t-zonas">Riesgo, capacidad y recuperación</h2><span class="tb-nota">Orden provisional: por lluvia o por el modelo, lo que dé más; luego, donde falta más capacidad</span></header>
-      ${zonas.length ? tablaZonas(zonas.slice(0, ZONAS_RIESGO)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
-      ${zonas.length > ZONAS_RIESGO ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
+      ${riesgo(zonas, agravantes, ahora)}
       ${propias(avances)}</section>
     <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${demo.interno ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
       ${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, MEDIDAS).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}

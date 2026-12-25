@@ -2,6 +2,7 @@
 // Funciones puras, sin HTML. Los días se cuentan desde hoy en Lima, no desde que se armó el documento.
 import { fmtNumber } from '../lib/format.js';
 import { indicadores } from './afuera.js';
+import { esAntiguo, esCorte, esEvento } from './reciente.js';
 import { porLugar, sedesActivas } from './contraste.js';
 import { cifra, enumera, PALABRA } from './modelo1.js';
 import { diaLima, diaSemana, fechaCorta, finDelDia, horasDesde, ms, sumaDias } from './tiempo.js';
@@ -158,10 +159,11 @@ const SENALES = [['Sociales', ['social']], ['Ambientales', ['agua', 'quebradas']
 
 /** Señales que no tienen un modelo detrás: se cuenta lo que hay, sin probabilidad ni porcentaje. */
 export function senales(docs, ahora) {
-  const todos = indicadores(docs, ahora);
+  const todos = indicadores(docs, ahora).filter((i) => !esAntiguo(i, ahora) && !esCorte(i));
+  const antes = (i) => (i.rango ?? (i.familia === 'agua-imprevistos' && i.ambito.codigo === 'PE' && i.valor ? 3 : -1)) * 2 + esEvento(i);
   return SENALES.map(([titulo, dimensiones]) => {
     if (!dimensiones.length) return { titulo, texto: 'Sin fuente todavía', hay: false };
-    const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort((a, b) => (b.rango ?? -1) - (a.rango ?? -1));
+    const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort((a, b) => antes(b) - antes(a) || b.datosHasta.localeCompare(a.datosHasta));
     if (!i) return { titulo, texto: 'Sin dato: se registra a mano', hay: false };
     const numero = i.unidad.includes('%') ? '' : cifra(i);
     return { titulo, texto: `${i.nombre.replace(/\s*%/g, '')}${numero ? `: ${numero}` : ''} (${i.ambito.nombre})`, hay: true };

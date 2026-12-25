@@ -100,8 +100,8 @@ def test_un_tramo_que_volvio_a_la_normalidad_no_cuenta():
         t = t.replace("TRÁNSITO INTERRUMPIDO", "TRÁNSITO NORMAL")
         return re.sub(r'(<c r="G\d+" s="\d+">(?:<f>.*?</f>)?)<v>7</v>', r"\1<v>0</v>", t) if "sheet1" in nombre else t
     libro = _libro(cambia)
-    tramos = ext_mtc.lee_libro(libro)
-    assert (tramos["PE"], tramos["15"]) == ([0, 119], [0, 2])
+    tramos, cortados = ext_mtc.lee_libro(libro)
+    assert (tramos["PE"], tramos["15"], cortados) == ([0, 119], [0, 2], [])
 
 
 @pytest.mark.parametrize("pagina, ahora, porque", [(b"<html>", AHORA, "ya no enlaza"), (PAGINA, "2026-12-24T04:00:00Z", "futura")])
@@ -121,7 +121,7 @@ def _cuantos(pagina: str, n: int) -> str:
 
 def test_cortes_en_curso_a_las_10_de_la_manana():
     ids, lectura, _ = con(ext_sunass.cortes_de_agua, AGUA)
-    abiertos = {k[-2:]: i["valor"] for k, i in ids.items() if i["valor"]}
+    abiertos = {k[-2:]: i["valor"] for k, i in ids.items() if i["valor"] and k.startswith("agua-cortes")}
     assert abiertos == {"PE": 23, "15": 13, "13": 4, "24": 2, "14": 1, "08": 1, "25": 1, "18": 1}
     assert ids["agua-cortes:20"]["valor"] == 0 and ids["agua-cortes:07"]["estado"] == "sin_dato"
     assert "sin confirmar" in lectura.detalle
