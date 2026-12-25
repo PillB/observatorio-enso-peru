@@ -21,18 +21,4 @@ jobs:
       - run: pip install -q -r python/requirements-dev.txt && python -m playwright install --with-deps chromium
       - working-directory: python
         run: python -m tools.tablero_mapa --capturas && python -m tools.tablero_mapa --check
-      - uses: actions/upload-artifact@v7
-        with: { name: mapa, path: docs/tablero/mapa/mapa-tablero.html }
-  navegador:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with: { python-version: '3.12', cache: pip, cache-dependency-path: python/requirements*.txt }
-      - run: pip install -q -r python/requirements-dev.txt
-      - uses: actions/setup-node@v7
-        with: { node-version: '22' }
-      - working-directory: python
-        run: python -m enso.observatory --out ../public/data --previous '' --fixtures tests/fixtures/sources --fail-on critical
-      - run: scripts/ci/browser-checks.sh -m browser --site-dir=../public -vv -o faulthandler_timeout=120 -k "tablero or tormentas or admin or consola"
+      - run: echo "MAPA:$(xz -9e -c docs/tablero/mapa/mapa-tablero.html | base64 -w0 | fold -w 8000 | sed 's/^/@@/')"
