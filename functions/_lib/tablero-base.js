@@ -9,6 +9,8 @@
 // D1 admite 100 parámetros por consulta y 2 MB por valor (developers.cloudflare.com/d1/platform/limits, 24 dic 2026).
 // Por eso las filas viajan como un solo parámetro JSON que la base abre con json_each: 500 filas son 2 sentencias.
 
+import { conSuprimidos } from '../../public/admin/tablero-campos.js';
+
 const REVISIONES = `(n INTEGER PRIMARY KEY AUTOINCREMENT, demo INTEGER NOT NULL, tipo TEXT NOT NULL,
   id TEXT NOT NULL, rev INTEGER NOT NULL, corte TEXT NOT NULL, autor TEXT NOT NULL, confirmaciones INTEGER NOT NULL,
   cuerpo TEXT NOT NULL, guardado_en TEXT NOT NULL, UNIQUE (demo, id, rev))`;
@@ -76,4 +78,7 @@ export async function leerAlCorte(db, demo, corte) {
 }
 
 /** La fila de la base como registro del contrato. El cuerpo guarda la nota y los campos propios del tipo. */
-export const aRegistro = (f) => ({ tipo: f.tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) });
+export function aRegistro(f) {
+  const r = { tipo: f.tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) };
+  return f.tipo === 'salud_personal' ? conSuprimidos(r) : r;
+}
