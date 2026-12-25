@@ -434,6 +434,97 @@ def backend(request):
     proc.wait(10)
 
 
+def _mails(pg, base, email):
+    return [m for m in pg.request.get(f"{base}__correos").json() if m["to"] == email]
+
+
+def _listed(pg, base):
+    """La lista que lee n8n: a quién se le manda el boletín."""
+    subs = pg.request.get(f"{base}api/boletin/lista", headers={"Authorization": "Bearer " + "l" * 30}).json()["subs"]
+    return {s["email"]: s for s in subs}
+
+
+def _subscribed(pg, base, email):
+    """Suscribe y confirma por la API, como lo hacen el formulario y el correo; devuelve sus enlaces."""
+    origin = {"Origin": base.rstrip("/")}
+    said = pg.request.post(f"{base}api/boletin/suscribir", headers=origin, data={"email": email, "acepto": True, "ms": 4000})
+    assert said.status == 202, said.text()
+    key = re.search(r"confirmar=([A-Za-z0-9_-]+)", _mails(pg, base, email)[-1]["html"]).group(1)
+    assert pg.request.post(f"{base}api/boletin/confirmar", headers=origin, data={"t": key}).ok
+    return _listed(pg, base)[email]
+
+
+def test_erasing_from_preferences_erases_and_an_old_link_says_it_did_not(backend, browser):
+    """«Borrar mis datos y darme de baja» borra de verdad, también con dos toques seguidos, y el enlace de una suscripción
+    anterior dice que ya no tiene nada que borrar. Lo que dice la página se compara con la lista que lee n8n."""
+    base = backend
+    ctx = _ctx(browser, base_url=base)
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true;")
+    try:
+        pg = _page(ctx)
+        old = _subscribed(pg, base, "eva@example.pe")
+        asked = []
+        pg.on("request", lambda r: asked.append(r.url) if r.url.endswith("/api/boletin/baja") else None)
+        pg.goto(old["preferencias"])
+        pg.locator("#bol-token-del").evaluate("b => { b.click(); b.click(); }")
+        expect(pg.locator("#bol-token-st")).to_contain_text("se borró su correo")
+        assert len(asked) == 1, asked
+        assert "preferencias=" not in pg.url, pg.url
+        assert "eva@example.pe" not in _listed(pg, base)
+        _subscribed(pg, base, "eva@example.pe")
+        pg.goto("about:blank")
+        pg.goto(old["baja"])
+        pg.locator("#bol-token-go").click()
+        expect(pg.locator("#bol-token-st")).to_contain_text("ya no tiene una suscripción que borrar")
+        expect(pg.locator("#bol-token-st")).not_to_contain_text("No recibirá más")
+        assert "eva@example.pe" in _listed(pg, base)
+    finally:
+        ctx.close()
+
+
+def _take(pg, held):
+    """El pedido retenido, cuando llega: el botón se apaga antes de que el pedido salga."""
+    for _ in range(50):
+        if held:
+            return held.pop()
+        pg.wait_for_timeout(100)
+    raise AssertionError("el pedido no salió en 5 s")
+
+
+def test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done(backend, browser):
+    """Mientras se guarda no se puede borrar, y al revés. Si el pedido de borrar falla, o responde algo que no es la API,
+    la página no dice que se borró y deja intentar otra vez."""
+    ctx = _ctx(browser, base_url=backend)
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true;")
+    try:
+        pg = _page(ctx)
+        mine = _subscribed(pg, backend, "iris@example.pe")
+        pg.goto(mine["preferencias"])
+        save, erase, said = pg.locator("#bol-token-go"), pg.locator("#bol-token-del"), pg.locator("#bol-token-st")
+        expect(save).to_be_enabled()
+        held = []
+        pg.route("**/api/boletin/preferencias", held.append)
+        save.click()
+        expect(erase).to_be_disabled()
+        _take(pg, held).continue_()
+        expect(said).to_contain_text("Preferencias guardadas")
+        expect(erase).to_be_enabled()
+        pg.route("**/api/boletin/baja", held.append)
+        for answer, tells in (({"status": 500, "body": '{"ok":false,"error":"Error del servidor."}'}, "Error del servidor."),
+                              ({"status": 200, "body": "<p>Aviso de otro programa</p>"}, "No se pudo")):
+            erase.click()
+            expect(save).to_be_disabled()
+            expect(erase).to_be_disabled()
+            _take(pg, held).fulfill(**answer)
+            expect(said).to_contain_text(tells)
+            expect(said).not_to_contain_text("se borró")
+            expect(erase).to_be_enabled()
+            expect(save).to_be_enabled()
+        assert "iris@example.pe" in _listed(pg, backend)
+    finally:
+        ctx.close()
+
+
 def test_subscribe_confirm_change_to_weekly_and_leave(backend, browser):
     """De la primera visita al Boletín hasta la baja: formulario → correo → «Confirmar» → preferencias (semanal) → baja.
     Tras confirmar y tras la baja, la clave sale de la dirección y al recargar no vuelve a pedir nada (E23)."""
@@ -450,8 +541,8 @@ def test_subscribe_confirm_change_to_weekly_and_leave(backend, browser):
         pg.wait_for_timeout(1600)  # el formulario llenado en menos de 1,5 s se toma por un programa
         form.locator("button[type='submit']").click()
         expect(pg.locator("#bol-sub-st")).to_contain_text("Revise ana@example.pe")
-        mails = pg.request.get(f"{base}__correos").json()
-        assert [m["to"] for m in mails] == ["ana@example.pe"]
+        mails = _mails(pg, base, "ana@example.pe")
+        assert len(mails) == 1
         link = re.search(r'href="([^"]*#/boletin\?confirmar=[^"]+)"', mails[0]["html"]).group(1)
         pg.goto(link.replace("&amp;", "&"))
         pg.locator("#bol-token-go").click()
@@ -461,7 +552,7 @@ def test_subscribe_confirm_change_to_weekly_and_leave(backend, browser):
         expect(pg.locator("main h1")).to_have_count(1, timeout=20000)
         expect(pg.locator("#bol-token")).to_have_count(0)
         # Preferencias desde el pie de un boletín (la lista que lee n8n trae el enlace): pasa a «semanal».
-        sub = pg.request.get(f"{base}api/boletin/lista", headers={"Authorization": "Bearer " + "l" * 30}).json()["subs"][0]
+        sub = _listed(pg, base)["ana@example.pe"]
         pg.goto(sub["preferencias"])
         weekly = pg.locator("#bol-token-body input[name='frecuencia'][value='semanal']")
         weekly.check()
@@ -474,7 +565,7 @@ def test_subscribe_confirm_change_to_weekly_and_leave(backend, browser):
         pg.locator("#bol-token-go").click()
         expect(pg.locator("#bol-token-st")).to_contain_text("se borró su correo")
         assert "baja=" not in pg.url, pg.url
-        assert pg.request.get(f"{base}api/boletin/lista", headers={"Authorization": "Bearer " + "l" * 30}).json()["count"] == 0
+        assert "ana@example.pe" not in _listed(pg, base)
         assert not [e for e in pg.errors if "api/ab" not in e and "api/uso" not in e], pg.errors
     finally:
         ctx.close()
