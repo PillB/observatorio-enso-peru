@@ -28,13 +28,13 @@ jobs:
     outputs:
       toca: ${{ steps.turno.outputs.toca }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
       - name: Ask whether the board already has a recent document
         id: turno
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
           script: |
             const { run } = require('./.github/scripts/tablero-turno.cjs');
@@ -49,11 +49,11 @@ jobs:
       contents: read
       issues: write  # abre y cierra la incidencia del tablero callado
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
       # Sin `cache: pip`: esa memoria la puede escribir cualquier trabajo que lea archivos de internet, y este tiene el token.
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
       - run: pip install -q --no-cache-dir -r python/requirements.txt jsonschema==4.26.0
@@ -62,7 +62,7 @@ jobs:
       # la corrida siguiente tarda un minuto más y no hay «desde ayer» hasta el otro día.
       - name: Restore the memory of the previous run
         continue-on-error: true
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ${{ runner.temp }}/tablero-estado.json
           key: enso-tablero-estado-${{ github.run_id }}-${{ github.run_attempt }}
@@ -71,7 +71,7 @@ jobs:
       # Los boletines que tablero-lento.yml baja una vez al día. Sin ellos, esas filas dicen por qué faltan.
       - name: Restore the slow bulletins
         continue-on-error: true
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ${{ runner.temp }}/tablero-lento.json
           key: enso-tablero-lento-${{ github.run_id }}-${{ github.run_attempt }}
@@ -94,7 +94,7 @@ jobs:
       - name: Save the memory for the next run
         if: always() && github.ref == 'refs/heads/main' && steps.externo.outputs.salida != ''
         continue-on-error: true
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ${{ runner.temp }}/tablero-estado.json
           key: enso-tablero-estado-${{ github.run_id }}-${{ github.run_attempt }}
@@ -117,7 +117,7 @@ jobs:
 
       - name: Open or close the silent-board incident
         if: always() && github.ref == 'refs/heads/main'
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
           TORMENTAS: ${{ vars.TORMENTAS }}
         with:

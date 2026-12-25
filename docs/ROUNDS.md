@@ -277,6 +277,36 @@ dejaba la evaluación de la DHN dentro del detalle cerrado.
 | R3 | Ceden primero los rojos que vienen y después de qué peligros son los de ahora. La duda no cede | La misma y la prueba al azar, que ahora también usa boletines que evalúan |
 | R4 | Sigue entrando en un teléfono | `test_la_franja_cabe_en_un_telefono[evaluacion-de-tsunami-y-mas]` |
 
+## 2026-12-25 · Versiones fijas, permisos justos y avisos que se callaban en GitHub Actions
+
+Encargo del propietario: cerrar las debilidades abiertas del inventario de T5. Esta entrada cubre los flujos de GitHub Actions; el kit del
+recolector va aparte. Puertas: G0, G1, G2, G3a, G3b, G6, G7 y G9.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | 115 usos de acciones por etiqueta («v7»), 3 instalaciones sin versión, 7 flujos con permiso de escribir para todo el flujo, y las direcciones de las alertas en una variable y no en un secreto | Una lectura de los 17 flujos |
+| R1 | Metas: cada acción es siempre el mismo código hasta que alguien la suba (las bibliotecas de `requirements*.txt` siguen con rangos); escribe solo quien lo necesita; las direcciones de las alertas van como secreto; un flujo programado que falla o deja de correr se ve | Escritas en `test_ci_gate.py`, `test_alert_email.py` y `watchdog.test.mjs` |
+| R2 | No aplica: no cambia ningún dato ni texto del sitio | Sin prueba |
+| R3 | Fijar por commit con la versión al lado (Dependabot sube las dos), contra dejar la etiqueta o copiar las acciones al repositorio, que habría que mantener | `test_every_action_is_pinned_to_a_commit` |
+| R4 | Cinco dudas, abajo | Las de cada fila |
+| R5 | Los flujos, `watchdog.cjs` y `alert_email.py` | Las mismas |
+| R6 | Las pruebas nuevas fallan con los flujos anteriores. El commit fijado es el que la etiqueta ya usaba ese día | `git ls-remote --tags` de cada acción |
+| R7 | Qué pasa si el secreto todavía no existe: se lee la variable, como antes | Las condiciones `ALERTS_ON` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Cinco dudas:**
+
+1. ¿Y si una versión fijada tiene una falla conocida? Fixed: Dependabot propone la nueva cada mes, y el PR corre toda la CI.
+2. ¿Y si una dirección sale suelta en un registro? Fixed, una vez que estén en el secreto: cada una se tapa aparte, y el error de un envío dice solo su tipo y su
+   código (`test_the_log_never_shows_an_address`).
+3. ¿Y si un flujo programado nunca corrió, o se rompió antes de contar lo que halló? Fixed: también abre el issue (`watchdog.test.mjs`).
+4. ¿Y si el vigilante deja de correr? Does not apply: ya lo reactiva el flujo diario, y eso no cambió.
+5. ¿Y si los cuatro flujos de muestras no pueden subir su rama? El permiso pasa del `checkout` al paso que sube; se comprueba al
+   lanzarlos a mano. Sin verificar todavía.
+
+**Queda pendiente:** que quien administra pase las direcciones de la variable `ALERT_EMAILS` a un secreto con el mismo nombre y borre
+la variable.
+
 ## 2026-12-25 · Darse de baja borra, y si no borró nada lo dice
 
 La revisión del sitio con personas simuladas halló, en una copia local, que la página podía decir que el correo se borró sin que se

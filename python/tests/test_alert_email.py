@@ -117,3 +117,18 @@ def test_silent_collector_reminders_and_returning_format_drift_are_mailed_again(
     assert [i["number"] for i in ch["again"]] == [7, 8]  # el «ya no se detectó» no es una repetición
     # Un recordatorio de un día anterior no vuelve a mandar correo.
     assert not A.changes([{**silent, "updated_at": "2026-10-21T06:20:00Z"}], SINCE)["again"]
+
+
+def test_the_log_never_shows_an_address(monkeypatch, capsys):
+    """Un secreto con varias direcciones se tapa solo si sale entero: cada una se tapa aparte."""
+    monkeypatch.setattr(A, "fetch_issues", lambda *a: [_issue(1, "[datos] x", "2026-10-22T06:10:00Z", updated="2026-10-22T06:10:00Z", body="b")])
+
+    def refuse(*a):
+        raise A.smtplib.SMTPRecipientsRefused({"ana@x.pe": (550, b"no existe")})
+
+    monkeypatch.setattr(A, "send", refuse)
+    env = {"ALERT_EMAILS": "ana@x.pe, beto@y.pe", "SMTP_HOST": "smtp.x", "GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "t"}
+    A.main(["--since", SINCE], env=env | {"GITHUB_ACTIONS": "true"})
+    out = capsys.readouterr().out.splitlines()
+    assert out[:2] == ["::add-mask::ana@x.pe", "::add-mask::beto@y.pe"]
+    assert out[2:] and not [line for line in out[2:] if "@" in line]
