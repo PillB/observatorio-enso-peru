@@ -119,7 +119,7 @@ plan gratuito de GitHub:
 La operación diaria en sí consume unos 15–20 minutos facturables al día
 (cada trabajo se redondea al minuto) más ~4 del vigilante: unos 600–700
 min/mes. El problema es el desarrollo: hoy cada push a una rama `claude/**`
-lanza `ci`, `probe-feeds`, `device-screens` y a veces `capture-fixtures`
+con PR abierto lanza `ci`, y a veces `probe-feeds`, `device-screens` o `capture-fixtures`
 (20–30 min cada uno), y en un día de trabajo intenso eso supera los 2 000
 minutos. Recomendación: mantener el repositorio público mientras dure el
 desarrollo activo (el sitio igual queda sin enlace hacia él) y hacerlo
