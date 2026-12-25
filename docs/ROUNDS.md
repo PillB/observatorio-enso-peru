@@ -57,6 +57,37 @@ personas que habitantes» bajaba a 750 los 1 950 afectados de Yunga, que en el r
 - `obtenido` de una fuente a medias dice la fecha en que se armó el catálogo y no la de la descarga
   (`snapshot` en `build_historico.py`). Aquí se dejó a mano la fecha verdadera, 12 de noviembre.
 
+## 2026-12-25 · «Mi zona» escondía un aviso rojo
+
+Lo halló la primera ronda del encargo «usar el sitio como una persona cada 6 horas y tratar de romperlo». Va solo y
+primero porque hay avisos rojos en curso, y los del SENAMHI que faltaban están por entrar: con más avisos, el corte
+esconde más. Las otras fallas de esa ronda van en otro cambio.
+
+**Falla.** «Mi zona» listaba los avisos en el orden del archivo y cortaba en ocho. Con los datos publicados el 25 de
+diciembre a las 03:29 UTC, en 362 de los 507 distritos con un aviso rojo vigente el primero de la lista no era rojo. En el
+departamento de Piura, que tenía nueve avisos vigentes, el que quedaba en «Y 1 más en Noticias» era rojo; su copia, la
+que difunde el INDECI, sí se veía. En ningún distrito quedaba uno fuera todavía.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `AGENT.md` sección 6 no tiene una fila de avisos leídos bien y mostrados mal. Se agrega en el cambio que sigue | Sin prueba: es un documento |
+| R1 | Meta: ningún rojo fuera de la vista. Puertas: G4, G6, G7 y G9; no G10, porque la copia del INDECI del rojo cortado se veía. Roles: QRE, UXA, ADV y DOM | Las cuatro nuevas de `zona.test.mjs`, que fallan con el código de `main` |
+| R2 | El nivel en el lugar ya lo da `levelHere`, con las zonas del aviso; no se calcula nada nuevo | Las que ya tenía `levelHere` |
+| R3 | Rutas: mostrar todos (la lista de Piura ya pasa de ocho y empuja el resto de la página); ocho por nivel (con nueve rojos esconde uno); ocho por nivel, y más si hay más rojos. **Elegida** la tercera; tras la revisión, tampoco se cortan los de nivel sin leer ni los de un tipo sin niveles | «nunca deja un rojo en «y tantos más»» |
+| R4 | Cinco formas de fallar, abajo | Abajo |
+| R5 | Cuatro funciones en `zona.js`: `reach`, `seCorta`, `byLevelHere` y `alertList` | Las mismas |
+| R6 | Diez mutaciones: sin ordenar, sin ampliar el corte, sin los próximos días, sin el desempate por hoy, con el nivel no leído al final, entre otras. La revisión halló que el desempate no tenía prueba; ahora se hallan todas | Las mismas |
+| R7 | Avisos sin nivel, verdes, más de ocho rojos y un aviso que sube mañana | Las mismas |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+### Decision red team
+
+1. Un aviso amarillo hoy y rojo mañana quedaba detrás de los naranjas. Fixed: cuenta el nivel que alcanza en sus próximos días, y la etiqueta sigue diciendo «Amarillo aquí, luego Rojo».
+2. Un aviso con «Nivel no leído» puede ser rojo y quedaba detrás de los verdes (lo halló la revisión de las otras seis fallas). Fixed: va tras los rojos y no se corta. Un tipo de aviso sin niveles, como el oleaje especial de la DHN, va al final, pero siempre se ve y se suma a los ocho: la primera versión lo cortaba, la segunda le quitaba el lugar a un naranja, y la revisión halló las dos. Trade-off T61.
+3. Con muchos rojos la lista se alarga. Does not apply: es lo que se busca.
+4. La portada sigue sin decir que hay un rojo. Gap: va en el cambio que sigue.
+5. Vigentes y próximos son dos listas: un rojo próximo va después de un amarillo vigente. Does not apply: cada lista tiene su título, y ninguna corta un rojo.
+
 ## 2026-12-25 · Frases que decían más que los datos
 
 Encargo del propietario: diagnosticar, investigar y corregir las debilidades abiertas. Esta entrada cubre cuatro textos del

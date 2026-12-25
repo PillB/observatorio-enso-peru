@@ -236,7 +236,7 @@ function zoneLevelHere(a, code, now) {
   const { now: today, later } = zoneSplit(a, now);
   const n = rankAt(today, code), l = rankAt(later, code);
   const title = `Nivel más alto de las zonas del aviso en este lugar${a.severity ? `; el aviso llega a ${a.severity.label}` : ''}`;
-  if (!n) return { rank: l, label: `${ZONE_LABEL[l]} próximo aquí`, title: `${title}. Hoy no llega aquí; es el de sus próximos días.`, later: 0 };
+  if (!n) return { rank: l, label: `${ZONE_LABEL[l]} próximo aquí`, title: `${title}. Hoy no llega aquí; es el de sus próximos días.`, later: 0, today: 0 };
   return { rank: n, label: `${ZONE_LABEL[n]} aquí${l > n ? `, luego ${ZONE_LABEL[l]}` : ''}`, title, later: l > n ? l : 0 };
 }
 
@@ -325,11 +325,44 @@ export function currentAlerts(items, now) {
   };
 }
 
-function alertList(list, code, now) {
-  return html`<ul class="link-list">${list.slice(0, 8).map((a) => { const l = levelHere(a, code, now); return html`<li>
+/** Cuántos avisos se listan por lugar. Solo se cortan los de naranja para abajo y las detecciones (``seCorta``); los de
+ * un tipo sin niveles se suman a los ocho, para no sacar a uno naranja. */
+const MAX_ALERTS = 8;
+const NARANJA = 2;
+/** Entre naranja y rojo: el aviso tiene, o puede tener, un nivel que el sitio no conoce («Nivel no leído», «Nivel
+ * pendiente», «Varios niveles», «En evaluación»). Puede ser rojo, así que no va detrás de un amarillo. */
+const POR_SABER = 2.5;
+/** Las razones que sí descartan un nivel: la institución no lo asigna a ese tipo de aviso (``severity.STATUS``). */
+const SIN_NIVEL = new Set(['sin-escala', 'no-aplica', 'no-calculado']);
+/** Sin nivel no es menos que verde: un oleaje especial de la DHN o un «SENAMHI, en este momento» va al final, porque
+ * ponerlo entre los niveles sería asignarle uno, pero siempre se ve. */
+const SIEMPRE = 'sin-escala';
+
+/** El nivel que alcanza un aviso en el lugar, hoy o en sus próximos días («Naranja aquí, luego Rojo» alcanza rojo). */
+function reach(a, code, now) {
+  const l = levelHere(a, code, now);
+  if (l) return Math.max(l.rank, l.later || 0);
+  return SIN_NIVEL.has(a.levelStatus?.code) ? -1 : POR_SABER;
+}
+
+const seCorta = (a, code, now) => reach(a, code, now) <= NARANJA && a.levelStatus?.code !== SIEMPRE;
+
+/** Primero el que alcanza el nivel más alto en el lugar; entre iguales, el que ya lo tiene hoy, y después el orden
+ * de la fuente. Hasta el 25-12-2026 salían en el orden del archivo y se cortaba en ocho: en el
+ * departamento de Piura se veía un amarillo y un rojo quedaba en «Y 1 más». */
+export function byLevelHere(list, code, now) {
+  const today = (a) => { const l = levelHere(a, code, now); return l ? l.today ?? l.rank : -1; };
+  return [...list].sort((x, y) => reach(y, code, now) - reach(x, code, now) || today(y) - today(x));
+}
+
+export function alertList(all, code, now) {
+  const list = byLevelHere(all, code, now);
+  let caben = MAX_ALERTS - list.filter((a) => reach(a, code, now) > NARANJA).length;
+  const shown = list.filter((a) => !seCorta(a, code, now) || caben-- > 0);
+  return html`<ul class="link-list">${shown.map((a) => { const l = levelHere(a, code, now); return html`<li>
     <strong>${a.institution}</strong>${a.alsoBy?.length ? html` <span class="muted small">(también lo difundió ${joinEs(a.alsoBy)})</span>` : ''}${l ? html` · <span class="lvl lvl-r${l.rank}" title="${l.title}">${l.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}
     — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${F.fmtDate(a.date)}</span></li>`; })}</ul>
-    ${list.length > 8 ? html`<p class="muted small">Y ${list.length - 8} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
+    ${list.length > shown.length ? html`<p class="muted small">Y ${list.length - shown.length} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
 }
 
 function alertsCard(items, now, code) {
