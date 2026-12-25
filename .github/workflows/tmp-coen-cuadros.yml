@@ -4,7 +4,7 @@ name: tmp-coen-cuadros
 on:
   push:
     branches: ['claude/project-thread-mdqflz']
-    paths: ['.github/workflows/tmp-coen-cuadros.yml', '.github/tmp/**']
+    paths: ['.github/workflows/tmp-coen-cuadros.yml']
 permissions:
   contents: read
 jobs:
@@ -29,11 +29,11 @@ jobs:
           curl -fsS "$raw/igp-icen/2026-11-04-14b3469df939.txt" -o "$RUNNER_TEMP/ind/icen.txt"
           curl -fsS "$raw/cpc-oni/2026-11-04-118c56333133.txt" -o "$RUNNER_TEMP/ind/oni.txt"
           sha256sum "$RUNNER_TEMP"/ind/*
-      - name: Construir sin cambios
+      - name: Construir con el lector nuevo
         working-directory: python
         run: time python -m tools.build_historico --sin-red --parcial --aceptar-cambios --icen "$RUNNER_TEMP/ind/icen.txt" --oni "$RUNNER_TEMP/ind/oni.txt"
       - run: git status --short; git diff --stat
       - run: |
           mkdir -p sal/data sal/public && cp -r data/historico sal/data/ && cp -r public/assets/historico sal/public/
       - uses: actions/upload-artifact@v5
-        with: { name: catalogo-base, path: sal, retention-days: 2 }
+        with: { name: catalogo-nuevo, path: sal, retention-days: 2 }
