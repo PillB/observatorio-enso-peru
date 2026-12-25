@@ -117,8 +117,8 @@ def test_it_writes_what_it_checked_and_nothing_when_it_refuses(tmp_path):
     assert ko.main(args) == 1 and not (tmp_path / "nuevo").exists()
     (tmp_path / "tree.json").write_text(json.dumps(_tree(CODE)))
     assert ko.main(args) == 0
-    assert {p.relative_to(tmp_path / "nuevo").as_posix() for p in (tmp_path / "nuevo").rglob("*") if p.is_file()} == {*CODE, "kit.json"}
-    assert all((tmp_path / "nuevo" / rel).read_bytes() == data for rel, data in CODE.items())
+    written = {p.relative_to(tmp_path / "nuevo").as_posix(): p.read_bytes() for p in (tmp_path / "nuevo").rglob("*.*")}
+    assert written.pop("kit.json") and written == CODE
     assert ko.main(args) == 2  # una carpeta que ya existe no se mezcla
 
 
