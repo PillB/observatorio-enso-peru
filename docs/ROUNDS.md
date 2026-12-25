@@ -6,34 +6,41 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 ## 2026-12-25 · Quién mueve un aviso oficial, qué dice el correo y qué se guarda
 
 Encargo del propietario: revisar y cerrar las debilidades abiertas del inventario de T5. Esta entrada cubre las consolas,
-el boletín y la suscripción. Puertas: G0, G1, G2, G3a, G4 y G6. Roles: ARC, QRE, SEC, ADV, PRL, DOM y UXA.
+el boletín y la suscripción. Puertas: G0, G1, G1b, G2, G3a, G3b, G4, G6, G7, G8 (el flujo de n8n se importa a mano) y G9.
+Roles: ARC, QRE, SEC, ADV, PRL, DOM, UXA y DSV.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | Se comprobó cada punto en el código antes de tocarlo. Uno ya estaba arreglado (el correo de prueba cuenta en el tope del día) | La que ya existía en `boletin-subs.test.mjs` |
 | R1 | Metas: una corrección de un revisor no quita un aviso oficial de un departamento; el correo dice cuándo lo trae un solo canal; el formulario dice por dónde pasan los datos; el flujo de confirmación no manda más texto que el suyo; la IP tiene plazo | Escritas antes y fallando en `main` |
-| R2 | Se midieron las ediciones 73 a 86 del boletín: 42 cambios rojos o naranjas, 35 de una institución y 12 de un canal | `feed-alertas-2026-12-24.json`, copia de la edición de ese día |
-| R3 | Dos rutas para el correo: esperar a la segunda fuente o mandarlo marcado. Detalle abajo | `test_boletin.py`, con esa edición |
+| R2 | Se midieron las ediciones 73 a 86 del boletín: 42 cambios rojos o naranjas, 35 de una institución y 8 de un canal | `test_the_documented_counts_come_from_the_reviewed_editions` |
+| R3 | Cuatro decisiones con sus alternativas. Detalle abajo | Las de cada una |
 | R4 | Cinco dudas por decisión, abajo | Las de cada fila |
 | R5 | `geo-console.js`, `geo_overrides.py`, `corroboracion.py`, `boletin.py`, `boletin.js`, `correo-corto.js`, `sesion.js` y `boletin-subs.js` | Las mismas |
-| R6 | Una mutación por prueba; todas fallan, salvo una de texto que era equivalente. El flujo de confirmación se corrió en un n8n 2.44.4 de verdad, hasta la puerta de Gmail | `n8n/test/e2e-confirmar.sh` |
+| R6 | Una mutación por prueba. El flujo de confirmación se corrió en un n8n 2.44.4 de verdad, hasta la puerta de Gmail. Con los datos del 24 de diciembre, el boletín de `main` y el nuevo dan los mismos niveles, cambios y orden: solo cambian la frase, la nota y sus campos | `n8n/test/e2e-confirmar.sh` y una comparación de una vez |
 | R7 | Qué pasa si el sitio se publica antes que el flujo nuevo, o al revés: el sitio manda también los campos del flujo anterior; el flujo nuevo rechaza, con el motivo escrito, un pedido sin tipo | `e2e-confirmar.sh`, pedido sin tipo |
 | R8 | Informe en el PR. Sin verificar: el envío real por Gmail y la lectura legal del aviso de privacidad, que le toca a un abogado | Sin prueba: es un informe |
 
-**Decision red team: marcar el aviso o esperar a la segunda fuente**
+**Lo que frenaron las revisiones.** La primera versión decía «una sola fuente» y pasaba todas sus pruebas. Tres sesiones
+la vetaron: dijo que nadie más llevaba un aviso rojo de huaicos que el boletín N° 258 del COEN también anunciaba, sin nivel
+único; siguió diciéndolo de un aviso respaldado en parte de sus departamentos; y dejó de decirlo cuando un mensaje solo
+enlazaba un aviso real de otro lugar. Se cambió la regla y la frase, que ahora nombra el canal leído. Las pruebas anteriores
+usaban avisos inventados con un nivel cada uno; las de ahora usan los del 24 de diciembre.
+
+**Decision red team: nombrar el canal o esperar a la segunda fuente**
 
 Alternativas: esperar a la segunda fuente oficial; esperar un plazo corto y mandarlo igual; mandarlo al momento con la
-marca «una sola fuente» (elegida).
+marca «una sola fuente»; mandarlo al momento y decir en qué canal se leyó (elegida).
 
-1. ¿Y si el canal único está equivocado? El correo sale. Trade-off T18.
-2. ¿Y si dos canales copian al mismo? Contarían como dos sin serlo. Fixed: la copia del INDECI y el GeoServer del SENAMHI
-   cuentan como un canal (`test_boletin.py`).
-3. ¿Y si el segundo canal avisa de otro lugar o de un nivel menor? Fixed: respalda solo el mismo peligro, en el mismo
-   departamento, con un nivel igual o mayor y en fechas que se cruzan.
-4. ¿Y si la marca hace que la gente no haga caso? Gap: no se probó con personas. La nota dice que el aviso es oficial y
-   que se siga igual.
-5. ¿Y si la marca se pierde en un camino (WhatsApp, hoja impresa, n8n)? Fixed: sale de un solo campo, `singleSource`, y
-   hay una prueba por cada salida.
+1. ¿Y si el canal único está equivocado o lo tomó un tercero? El correo sale. Trade-off T18.
+2. ¿Y si dos canales copian al mismo, o uno solo enlaza al otro? Contarían como dos sin serlo. Fixed: la copia del INDECI
+   y el GeoServer cuentan como uno, y la tabla responde solo por el peligro, las fechas y los lugares de su fila
+   (`test_boletin.py`).
+3. ¿Y si el segundo canal no dice el nivel, como los boletines del COEN? Fixed: basta que lo anuncie si el nivel sale de
+   los mapas o de la tabla; un nivel que solo dice un mensaje necesita otro canal con ese nivel.
+4. ¿Y si la frase hace que la gente no haga caso? Trade-off T42.
+5. ¿Y si se pierde en un camino (WhatsApp, hoja impresa, n8n), o queda después de que otro canal lo confirme? Fixed: sale de
+   un solo campo, hay una prueba por cada salida, y se quita también de los cambios ya publicados.
 
 **Decision red team: quién mueve un aviso oficial**
 
@@ -43,24 +50,110 @@ departamentos y nunca hacia menos; que solo la cuenta que administra pueda hacer
 1. ¿Y si alguien se salta la página y escribe a la API? Fixed: lo decide el servidor, y también la actualización diaria
    al leer las correcciones guardadas (`test_geo.py`, `geo_console.test.mjs`).
 2. ¿Y si una corrección vieja de un revisor ya está guardada? Fixed: la lectura no la aplica y abre una incidencia.
-3. ¿Y si quien administra no está? Trade-off T19.
-4. ¿Y si se mueve una noticia, no un aviso oficial? Does not apply: las noticias siguen abiertas a los revisores.
+3. ¿Y si quien administra no está, o su cuenta cambia de nombre o de rol? Trade-off T19 y Trade-off T44.
+4. ¿Y si hay tantas noticias que el aviso no cabe en la lista de la consola? Fixed: la lista de avisos oficiales se arma
+   con todos los de los últimos 120 días, no con los que caben (`test_geo.py`).
 5. ¿Y si el error lo comete quien administra? Fixed: cada cambio suyo sobre un aviso oficial que sigue en el mapa abre una
    incidencia (`override-moved-warning`).
 
+**Decision red team: qué manda el flujo de confirmación y cuánto**
+
+Alternativas: firmar el HTML que manda el sitio; una lista de textos permitidos; que el flujo escriba el correo y el sitio
+mande solo el tipo y la clave (elegida). Para los topes: solo por conexión; un reto visual de un tercero, que agrega un
+servicio y otro dato personal; por conexión, por red y con la mitad del día reservada a conexiones nuevas (elegida).
+
+1. ¿Y si se filtra el secreto del disparador? Fixed: solo se puede pedir uno de los tres correos escritos en el flujo, y
+   hay un tope por día (`e2e-confirmar.sh`).
+2. ¿Y si el texto del sitio y el del flujo se separan? Trade-off T43. Los dos salen de `correo-corto.js`.
+3. ¿Y si alguien cambia de dirección en cada pedido? Fixed: en IPv6 se cuenta el /64 y el /48, no cada dirección
+   (`boletin-subs.test.mjs`).
+4. ¿Y si el tope por red frena a quien no hizo nada? Trade-off T41. El mensaje lo dice y ofrece otra forma.
+5. ¿Y si el sitio tiene otra dirección? Fixed: el flujo la toma de `N8N_SITE_URL`, como los demás (`lib.test.mjs`).
+
+**Decision red team: cuánto se guarda del ingreso a las consolas**
+
+Alternativas: no guardar la IP; guardar un código que cambia cada día, que no sirve para ver si dos ingresos vienen del mismo
+lugar; borrarla a los 30 días (elegida).
+
+1. ¿Y si un ingreso ajeno se descubre después? Trade-off T40.
+2. ¿Y si alguien escribe su contraseña en la casilla del nombre? Fixed: el nombre de un ingreso fallido que nunca fue de
+   una cuenta se borra en la limpieza siguiente (`geo_console.test.mjs`).
+3. ¿Y si nadie entra y la limpieza no corre? Fixed: la mueven también la lectura diaria y el envío de cada hora.
+4. ¿Y si la limpieza falla? Fixed: va aparte; el ingreso y la lectura salen igual y se reintenta.
+5. ¿Y si el secreto de cuentas está mal pegado y parece que no existe ninguna? Fixed: sin cuentas no se borra ningún
+   nombre.
+
 **Lo que enseñó:**
 
+- Una frase sobre otras fuentes («nadie más lo dice») es falsa en cuanto una no se leyó o lo dice de otro modo. Es más
+  seguro decir lo que el observatorio hizo («leído solo en…»).
 - El enlace del formulario a «Sus datos» abría la portada: el sitio lee toda dirección con `#` como una pestaña. Ninguna
   prueba lo pulsaba.
 - El aviso de privacidad nombraba menos servicios de los que tocan la dirección, y ninguna prueba lo comparaba con el
   camino real. Ahora una prueba saca de los flujos quién manda el correo, y otra compara lo que el texto dice guardar
   con las columnas de la tabla.
+- La prueba del formulario fallaba a veces: usaba la versión del sitio que tocaba por sorteo, y en la B la sección está
+  plegada. Ahora fija la versión y prueba las dos.
 
 **Queda pendiente:**
 
 - Volver a importar los dos flujos del boletín en n8n, después de publicar el sitio. Al hacerlo se quitan del pedido los
   campos del flujo anterior.
-- Quién responde por los datos y a qué dirección escribir, y la revisión de un abogado.
+- Quién responde por los datos y a qué dirección escribir, la revisión de un abogado, y si hay que escribir a quienes se
+  anotaron con el texto anterior.
+
+## 2026-12-25 · Incidencia 224 y el nombre del equipo
+
+Encargo del propietario: diagnosticar y arreglar la [incidencia 224](https://github.com/PillB/observatorio-enso-peru/issues/224),
+y que el nombre de la computadora del recolector deje de publicarse.
+
+**Diagnóstico.** La incidencia era cierta y se cerró sola. El [PR 222](https://github.com/PillB/observatorio-enso-peru/pull/222)
+subió de 3 a 4 lo mínimo que debe saber el kit (los PDF del COEN). La primera corrida con ese cambio halló en el Perú el
+kit 2026.11.10, de contrato 3, y la abrió (24 de diciembre, 18:28 UTC). El equipo se actualizó a mano y subió su copia a
+las 18:52. La corrida que ya estaba en curso la repitió a las 19:28, y la siguiente la cerró a las 20:45. Pasó lo mismo
+en las incidencias 46 y 59: cada vez que el sitio pide un kit nuevo, el aviso sale hasta que alguien ejecuta
+`ACTUALIZAR`. Es lo que debe hacer. Hasta que se ejecutó, los avisos del COEN que dependen de esos PDF podían salir sin
+departamentos, vigencia ni nivel.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Fallas pasadas que toca: ninguna fila de `AGENT.md` sección 6 habla de datos de quien opera el recolector. Dos ramas más tocan el kit; se acordó qué archivos cambia cada una | Sin prueba: no hay falla anterior |
+| R1 | Meta: que nada público lleve el nombre del equipo. Puertas: G0, G1, G2, G3a, G3b, G4 (un texto del anexo A10), G6, G7, G8 (cambia el kit), G9 (la primera copia del kit nuevo no debe traer `host`, ni en `index.json` ni en `heartbeat.json`) y G10 (salió un dato personal). Roles: ARC, QRE, SEC, PRL, ADV, UXA y DOM | Siete pruebas nuevas o cambiadas, que fallan con el código anterior |
+| R2 | La regla ya estaba escrita: [REVIEW_ROLES.md](process/REVIEW_ROLES.md) sección 6 («no computer name») y el veto 2 de PRL. Se revisaron las 67 copias de la rama: ninguna otra cosa nombra a una persona ni sus carpetas | La del repositorio de mentira mira todos los archivos y los commits |
+| R3 | Tres rutas, abajo | La misma |
+| R4 | Cinco formas de fallar, abajo | Abajo |
+| R5 | El kit deja de subir el dato, y el sitio y el vigilante dejan de leerlo | Las mismas |
+| R6 | Mutaciones y suite completa, en el PR | Las del PR |
+| R7 | Un kit viejo puede seguir instalado semanas: por eso no basta con cambiar el kit | `test_a_warning_never_repeats_the_name_an_old_kit_uploads` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Decisión sobre el dato que salió** (25 de diciembre, el día en que se supo; PRL, veto 5). El dato es el nombre de una
+computadora. La persona a la que nombra ya lo sabe; no hubo datos de suscriptores ni de revisores, así que no hay a quién
+más avisar. No se avisa a la autoridad: es un solo nombre, no es un dato sensible y no se conoce un daño.
+Eso lo leyó una IA en la sección 0 de [REVIEW_ROLES.md](process/REVIEW_ROLES.md) (Reglamento, art. 34 y 35); lo confirma o
+lo cambia quien administra el sitio al aprobar el PR. Las nueve incidencias que lo mostraban ya dicen `equipo-peru`. Lo
+publicado antes queda como dice T17. G10 se cierra cuando `index.json` y `heartbeat.json` lleguen sin `host`: sin fuentes
+solo cambia el segundo.
+
+**Cómo volver atrás.** Este cambio no se revierte: todo su código está para no publicar el nombre. Una falla se arregla con
+un commit nuevo, `recolector-kit` arma el kit y se ejecuta `ACTUALIZAR` en el equipo. Mientras tanto, el sitio usa la
+última copia buena de `data-peru`, hasta 7 días. El kit anterior sale de `bf1ef31d`, pero vuelve a publicar el nombre.
+
+**Rutas comparadas**
+
+| Ruta | Por qué se descarta o se elige |
+|---|---|
+| Subir un alias fijo | No le dice nada a nadie: con un solo equipo sobra, y con dos no los distingue |
+| Subir un resumen (hash) del nombre | Un nombre de equipo se adivina probando los más comunes, así que el resumen lo revela |
+| No subirlo ni leerlo | **Elegida.** Los avisos ya dicen cuál recolector es |
+
+### Decision red team
+
+1. Un kit viejo sigue subiendo el nombre a su rama, y ningún aviso pide actualizarlo: subir el contrato abriría otra incidencia sin que al sitio le falte un dato. Gap: tras fusionar, quien opera el equipo ejecuta `ACTUALIZAR` y se comprueba el latido siguiente (G9). Mientras tanto, el sitio y el vigilante no lo repiten (`test_a_warning_never_repeats_the_name_an_old_kit_uploads`).
+2. El nombre sale por el autor del commit: el `.gitconfig` de la persona o una variable `GIT_AUTHOR_NAME`. Fixed: el kit fija el autor en el entorno de git y no firma el commit (`test_the_branch_never_gets_the_name_of_the_computer`). Gap: el texto de un error de red podría traer una carpeta personal; ninguna de las 67 copias publicadas la trae.
+3. Sin fuentes, el latido se sube por otro camino. Fixed: la misma prueba corre también sin fuentes.
+4. Con dos equipos, un aviso no dice cuál mirar. Trade-off T16.
+5. El informe de `VERIFICAR`, que se envía a quien mantiene el sitio, también lo decía. Fixed: `test_check_report_does_not_name_the_computer`. La carpeta de instalación sigue en ese informe, porque hace falta para arreglar el equipo, y el programa no lo publica: Trade-off T16.
 
 ## 2026-12-24 · Las listas de la versión B no se veían, y los botones del tutorial
 

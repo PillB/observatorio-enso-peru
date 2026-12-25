@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 from enso import observatory as obs
 
 
@@ -68,3 +70,23 @@ def test_goal_missed_says_why_the_collector_did_not_save_it(tmp_path):
     # Un kit anterior no manda goal_detail: la meta se nombra sola, como antes.
     assert "enfen.imarpe.gob.pe), boletín; revisar" in ev.message
     assert "comunicado" not in ev.message
+
+
+@pytest.mark.parametrize("code, hours, kit", [
+    ("relay-stale", 47, {"contract": 99}), ("relay-goal-missed", 1, {"contract": 99}),
+    ("relay-kit-outdated", 1, {"kit": "2026.11.10-111027b", "contract": 0})])
+def test_a_warning_never_repeats_the_name_an_old_kit_uploads(tmp_path, code, hours, kit):
+    """Los kits de antes del 25-12-2026 suben el nombre del equipo, y cada aviso se publica: issue, correo y sitio."""
+    at = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
+    collector = {"host": "MacBook-de-Zoraidina.local", **kit}
+    (tmp_path / "index.json").write_text(json.dumps({
+        "schema": "enso-relay/1", "collected_at": at, "collector": collector, "entries": [],
+        "goals": {"comunicado": False}}), encoding="utf-8")
+    (tmp_path / "heartbeat.json").write_text(json.dumps({
+        "schema": "enso-relay-heartbeat/1", "at": at, "result": "ok", "collector": collector}), encoding="utf-8")
+    log = obs.EventLog()
+    obs.load_relay(tmp_path, log)
+    assert code in [e.code for e in log.events]
+    assert "zoraidina" not in json.dumps([e.as_dict() for e in log.events], ensure_ascii=False).lower()
+    ev = next(e for e in log.events if e.code == code)
+    assert "Perú" in ev.message  # sigue diciendo cuál de los recolectores hay que mirar

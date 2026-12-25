@@ -256,7 +256,7 @@ base D1.
   todo el histórico y aplica la última corrección de cada nota. Si la
   consola no responde, usa las de la publicación anterior
   (`data/geo/overrides.json`); una corrección nunca se pierde.
-- **Un aviso oficial con nivel solo lo mueve la cuenta que administra**
+- **Un aviso oficial solo lo mueve la cuenta que administra**
   (`role: admin` en `GEO_USERS`): los del SENAMHI, el INDECI, la DHN, el
   IGP y los demás feeds de avisos, porque su lugar decide a quién se le
   avisa. A las demás cuentas la nota les sale con «Aviso oficial» y sin

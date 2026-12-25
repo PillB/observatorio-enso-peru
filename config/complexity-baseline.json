@@ -324,7 +324,7 @@
   "python/enso/observatory.py::acquire_news.on_result": 16,
   "python/enso/observatory.py::archive_levels": 12,
   "python/enso/observatory.py::direct_error": 14,
-  "python/enso/observatory.py::load_relay": 37,
+  "python/enso/observatory.py::load_relay": 34,
   "python/enso/observatory.py::main": 18,
   "python/enso/observatory.py::read_history_backup": 15,
   "python/enso/observatory.py::relay_event": 15,

@@ -803,6 +803,19 @@ def test_the_real_edition_of_december_24(dec_items):
     assert [i for i in morning["singleSource"]["items"] if "huaicos" in i] == []
 
 
+def test_the_documented_counts_come_from_the_reviewed_editions():
+    """Los números con que se decidió no esperar a la segunda fuente (T18) salen de la lista de cambios revisados."""
+    rows = list(csv.DictReader((FIX / "cambios-ediciones-73-86.csv").open(encoding="utf-8")))
+    seen = [r for r in rows if r["un_solo_canal"] != "sin revisar"]
+    alone = [r for r in seen if r["un_solo_canal"]]
+    fast = [r for r in alone if re.search(r"huaicos|ríos|inundaciones", r["cambio"])]
+    said = (len(seen), sum(r["instituciones"] == "una" for r in seen), len(alone), len(fast))
+    guide = " ".join((ROOT / "docs/boletin.md").read_text(encoding="utf-8").split())
+    text = "de los {} cambios rojos o naranjas de las ediciones 73 a 86 (del 20 al 24 de diciembre de 2026) que se pudieron revisar, " \
+           "{} eran de una sola institución y {} de un solo canal, {} de ellos de huaicos y ríos crecidos"
+    assert text.format(*said) in guide
+
+
 # --- «Sus datos», junto al formulario: lo que dice contra lo que hacen la base y los flujos --------------
 
 ROOT = Path(__file__).resolve().parents[2]
