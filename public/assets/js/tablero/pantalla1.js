@@ -60,7 +60,8 @@ const CLASE = { provincia: 'provincia', distrito: 'distrito' };
 
 function lugar(i, ahora) {
   const nivel = i.estado !== 'vigente' ? chip(i.estado, ESTADO[i.estado]) : i.rango === null ? chip('conteo', 'Conteo') : chip(`r${i.rango}`, PALABRA[i.rango]);
-  const texto = [i.nivel ? i.nivel.texto : '', cifra(i), i.motivo].filter(Boolean).join('. ');
+  const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
+  const texto = [nivelDicho, cifra(i), i.motivo].filter(Boolean).join('. ');
   return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${i.nombre}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${hora(i.datosHasta, ahora)}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
@@ -74,7 +75,8 @@ const finura = (i) => (FINURA.includes(i.ambito.nivel) ? FINURA.indexOf(i.ambito
 const peso = (i) => {
   if (i.estado === 'vigente' && i.rango !== null) return 10 + i.rango;
   if (i.ambito.nivel === 'nacional') return 9;
-  return { vigente: 8, atrasado: 1 }[i.estado] || 0;
+  if (i.estado === 'atrasado') return i.rango >= 2 ? 9.1 + i.rango / 10 : 1; // lo último que se supo de ahí era naranja o rojo
+  return i.estado === 'vigente' ? 8 : 0;
 };
 
 const tablaLugares = (lista, ahora) => html`<table class="tb-tabla"><thead><tr><th scope="col">Nivel</th><th scope="col">Lugar</th><th scope="col">Qué dice</th><th scope="col">Hora</th><th scope="col">Fuente</th></tr></thead><tbody>${lista.map((i) => lugar(i, ahora))}</tbody></table>`;
@@ -84,7 +86,9 @@ function plegado(resto) {
   const palabra = (i) => (i.estado === 'sin_dato' ? 'sin dato' : i.estado === 'atrasado' ? 'atrasados' : i.rango === null ? 'sin nivel' : i.rango === 0 ? 'sin peligro' : `en ${PALABRA[i.rango].toLowerCase()}`);
   const cuenta = new Map();
   for (const p of resto.map(palabra)) cuenta.set(p, (cuenta.get(p) || 0) + 1);
-  return [...cuenta].map(([p, n]) => `${fmtNumber(n)} ${p}`).join(', ');
+  const estaban = resto.filter((i) => i.estado === 'atrasado' && i.rango === 3).length;
+  const nota = (p) => (p === 'atrasados' && estaban ? ` (${fmtNumber(estaban)} ${estaban === 1 ? 'estaba' : 'estaban'} en rojo)` : '');
+  return [...cuenta].map(([p, n]) => `${fmtNumber(n)} ${p}${nota(p)}`).join(', ');
 }
 
 /** De una dimensión a sus lugares, su fuente y su enlace. */
