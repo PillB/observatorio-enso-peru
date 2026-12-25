@@ -1537,7 +1537,7 @@ ul.feed.clipped > li:nth-child(n + 13) { display: none; }
 .src-t th, .src-t td { overflow-wrap: anywhere; }
 .src-t thead th { overflow-wrap: normal; }
 .src-t tr[hidden], .src-g[hidden] { display: none; }
-#src-h { scroll-margin-top: 130px; }
+#src-h, #bol-privacy { scroll-margin-top: 130px; }
 @media (max-width: 640px) {
   .src-f .input { max-width: none; width: 100%; }
   .src-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

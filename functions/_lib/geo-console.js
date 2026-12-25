@@ -8,15 +8,18 @@
 //   GET  me               usuario de la sesión
 //   GET  corrections      ?item=<id> historial de una nota; ?latest=1 la última corrección de cada nota
 //   POST corrections      {item, action, places?, note?, before?, expectedRev} → 201; 200 si repite lo ya guardado;
-//                         409 {current} si otra persona cambió la nota; 428 sin expectedRev
+//                         409 {current} si otra persona cambió la nota; 428 sin expectedRev; 403 si es un aviso
+//                         oficial y la cuenta no administra
 //   GET  audit            últimos eventos (ingresos, correcciones)
-//   GET  overrides        PÚBLICA: las correcciones vigentes, sin nombres ni notas, para el pipeline diario
+//   GET  overrides        PÚBLICA: las correcciones vigentes, sin nombres ni notas, para el pipeline diario; «admin» dice si
+//                         la hizo la cuenta que administra
 //
 // Cada corrección es una fila nueva (nunca se borra ni se edita): el historial completo queda en D1.
 // Una corrección «clear» deshace la anterior y la nota vuelve a la ubicación automática.
 //
 // Consumo (plan gratuito: 5 M filas leídas y 100 000 escritas por día, 50 consultas por solicitud): cada
-// solicitud hace como mucho 3 viajes a D1 y lee filas por clave, nunca recorre tablas. La tabla «current»
+// solicitud hace como mucho 3 viajes a D1 y lee filas por clave; solo la limpieza del registro lo recorre entero: con cada
+// ingreso y, en la lectura pública, a lo más una vez por hora en cada instancia. La tabla «current»
 // guarda la última corrección de cada nota, así la lista pública y la consola leen una fila por nota.
 // Las tablas se crean solas la primera vez que una consulta no las encuentra.
 
@@ -67,32 +70,55 @@ export async function ensureSchema(db) {
 /** Compatibilidad con las pruebas: ya no hay estado por instancia. */
 export function resetSchemaCache() {}
 
-export const { auditStmt, bumpStmt, currentSession, login, logout } = createConsole({
+export const { auditStmt, bumpStmt, currentSession, duePurge, login, logout } = createConsole({
   db: (env) => env.GEO_DB, cookie: COOKIE, users,
   tables: { sessions: 'sessions', attempts: 'attempts', audit: 'audit' },
   sessionRole: (u) => u.role, profile: (username, u) => ({ username, role: u.role }),
 });
 
+/** Un JSON publicado con el sitio, o null si no está o no se entiende (un archivo que falta puede llegar como HTML). */
+async function published(env, url, path) {
+  try {
+    const r = env.ASSETS ? await env.ASSETS.fetch(new URL(path, url)) : null;
+    return r && r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
+}
+
 // Códigos válidos: los del nomenclátor publicado con el sitio (data/geo/ubigeo.json).
 let ubigeoCache = null;
 async function validCodes(env, url) {
   if (ubigeoCache && Date.now() - ubigeoCache.at < 3600 * 1000) return ubigeoCache.codes;
-  let codes = null;
-  try {
-    const fetcher = env.ASSETS ? (u) => env.ASSETS.fetch(u) : null;
-    const r = fetcher ? await fetcher(new URL('/data/geo/ubigeo.json', url)) : null;
-    if (r && r.ok) {
-      const g = await r.json();
-      codes = new Set([...Object.keys(g.departments || {}), ...Object.keys(g.provinces || {}), ...Object.keys(g.districts || {})]);
-    }
-  } catch { /* abajo */ }
+  const g = await published(env, url, '/data/geo/ubigeo.json');
+  const codes = g ? new Set([...Object.keys(g.departments || {}), ...Object.keys(g.provinces || {}), ...Object.keys(g.districts || {})]) : null;
   ubigeoCache = { at: Date.now(), codes };
   return codes;
+}
+
+/**
+ * Los avisos oficiales (data/geo/official.json, python/enso/geo_overrides.py) solo los corrige la cuenta que administra:
+ * sacar del mapa un aviso rojo, o llevarlo a otro departamento, se lo oculta a la gente que debe verlo. Si la lista no se
+ * puede leer, una cuenta revisora espera: el sitio sigue con lo último aplicado. Devuelve la negativa, o null si puede.
+ * La actualización diaria vuelve a comprobarlo con la marca «admin» de cada corrección.
+ */
+async function refusal(env, url, session, item) {
+  if (session.role === 'admin') return null;
+  const ids = (await published(env, url, '/data/geo/official.json'))?.ids;
+  if (!Array.isArray(ids)) {
+    return fail(503, 'No se pudo comprobar si la nota es un aviso oficial, y no se guardó nada. Inténtelo de nuevo en unos minutos.');
+  }
+  if (!ids.includes(item)) return null;
+  return fail(403, 'Es un aviso oficial: solo la cuenta que administra puede cambiar su lugar. No se guardó nada.');
 }
 
 export function resetUbigeoCache() {
   ubigeoCache = null;
 }
+
+/** ¿La hizo una cuenta que hoy administra? Se mira ahora y no al guardar: una cuenta dada de baja deja de valer también
+ * para lo que ya hizo. */
+const byAdmin = (accounts, name) => Object.hasOwn(accounts, name) && accounts[name].role === 'admin';
 
 const parseRow = (r) => ({
   item: r.item_id, rev: r.rev, action: r.action, places: r.places ? JSON.parse(r.places) : [],
@@ -108,7 +134,8 @@ async function listCorrections(env, url) {
     return json({ item, corrections: results.map(parseRow) });
   }
   const { results } = await db.prepare('SELECT * FROM current ORDER BY created_at DESC LIMIT 5000').all();
-  return json({ corrections: results.map(parseRow) });
+  const accounts = users(env);
+  return json({ corrections: results.map((r) => ({ ...parseRow(r), admin: byAdmin(accounts, r.username) })) });
 }
 
 async function createCorrection(env, url, session, body, ip) {
@@ -205,6 +232,11 @@ async function listAudit(env, url) {
   return json({ events: results.map((r) => ({ ...r, detail: parse(r.detail) })) });
 }
 
+async function saveCorrection(env, url, session, body, ip) {
+  const refused = await refusal(env, url, session, String(body.item || ''));
+  return refused || createCorrection(env, url, session, body, ip);
+}
+
 async function route(request, env, url, path, method, body) {
   if (path === 'overrides') return publicOverrides(env);
   const ip = clientIp(request);
@@ -213,20 +245,22 @@ async function route(request, env, url, path, method, body) {
   if (path === 'logout') return logout(env, session, ip);
   if (!session) return fail(401, 'Inicie sesión.');
   if (path === 'me') return json({ username: session.username, role: session.role });
-  if (path === 'corrections') {
-    return method === 'GET' ? listCorrections(env, url) : createCorrection(env, url, session, body, ip);
-  }
+  if (path === 'corrections') return method === 'GET' ? listCorrections(env, url) : saveCorrection(env, url, session, body, ip);
   if (path === 'audit') return listAudit(env, url);
   return fail(404, 'No existe.');
 }
 
-/** Correcciones vigentes, sin usuarios ni notas: lo que lee el pipeline diario. */
+/** Correcciones vigentes, sin usuarios ni notas: lo que lee el pipeline diario. ``admin``: ver byAdmin. Si no se pudo
+ * leer ninguna cuenta, no se responde que nadie administra: la actualización usa entonces lo de la publicación anterior. */
 async function publicOverrides(env) {
-  const { results } = await env.GEO_DB.prepare(`SELECT item_id, action, places, rev, created_at FROM current
+  const accounts = users(env);
+  const { results } = await env.GEO_DB.prepare(`SELECT item_id, action, places, rev, username, created_at FROM current
       WHERE action != 'clear' ORDER BY item_id`).all();
+  if (results.length && !Object.keys(accounts).length) return fail(503, 'No se pudieron leer las cuentas de la consola.');
+  await duePurge(env); // la actualización diaria lee esto todos los días: es el reloj de la limpieza
   return json({
     version: 1, generatedAt: nowIso(),
-    overrides: results.map((r) => ({ id: r.item_id, action: r.action, places: JSON.parse(r.places || '[]'), rev: r.rev, at: r.created_at })),
+    overrides: results.map((r) => ({ id: r.item_id, action: r.action, places: JSON.parse(r.places || '[]'), rev: r.rev, at: r.created_at, admin: byAdmin(accounts, r.username) })),
   }, 200, { 'Cache-Control': 'public, max-age=60' });
 }
 

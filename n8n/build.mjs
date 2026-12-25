@@ -16,9 +16,12 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
 const read = (p) => readFileSync(join(HERE, p), 'utf8');
 
-/** Código de una biblioteca sin la línea de exportación para Node. */
+/** Lo que el sitio y n8n tienen que decir igual se escribe una vez, en functions/_lib/. */
+const SHARED = { 'correo-corto': '../functions/_lib/correo-corto.js' };
+
+/** Código de una biblioteca sin la línea de exportación para Node (ni las palabras «export» de las del sitio). */
 export function libSource(name) {
-  const src = read(`lib/${name}.js`);
+  const src = SHARED[name] ? read(SHARED[name]).replace(/^export (?=function|const)/gm, '') : read(`lib/${name}.js`);
   const cut = src.indexOf('// @export');
   return (cut >= 0 ? src.slice(0, cut) : src).trimEnd() + '\n';
 }
@@ -40,7 +43,7 @@ const NODE_LIBS = {
   'boletin-guardar': ['boletin'],
   'boletin-repartir': [],
   'boletin-avisar': [],
-  'boletin-confirmar': ['boletin'],
+  'boletin-confirmar': ['boletin', 'correo-corto'],
 };
 
 /** Código final de un nodo Code: bibliotecas + cuerpo, con los marcadores reemplazados. */
@@ -57,7 +60,7 @@ export function nodeCode(name, vars = {}) {
 const registryText = readFileSync(join(ROOT, 'registry/sources.json'), 'utf8');
 const registry = JSON.parse(registryText);
 const VERSION = createHash('sha256')
-  .update(['hash', 'classify', 'enfen', 'relay', 'robots', 'boletin'].map(libSource).join(''))
+  .update(['hash', 'classify', 'enfen', 'relay', 'robots', 'boletin', 'correo-corto'].map(libSource).join(''))
   .update(Object.keys(NODE_LIBS).map((n) => read(`nodes/${n}.js`)).join(''))
   .update(registryText)
   .digest('hex').slice(0, 10);
@@ -439,7 +442,7 @@ const confirmFlow = workflow('EnsoBoletinConf1', 'ENSO · Boletín: correo de co
   node('Pedido del sitio', 'n8n-nodes-base.webhook', 2, {
     httpMethod: 'POST', path: 'enso-boletin-confirmar', authentication: 'headerAuth', responseMode: 'responseNode', options: {},
   }, { credentials: BOL_HOOK_CRED, webhookId: 'a4f1c2d3-5e6f-4a7b-8c9d-0e1f2a3b4c5d' }),
-  setNode('Configuración', [['sender_name', 'Observatorio ENSO Perú']]),
+  setNode('Configuración', [['sender_name', 'Observatorio ENSO Perú'], ['site', process.env.N8N_SITE_URL || 'https://enso-peru.pages.dev/'], ['max_dia', 250, 'number']]),
   code('Armar correo', 'boletin-confirmar', {}),
   // Aquí un fallo de Gmail tiene que detener el flujo antes de «Responder»: el sitio solo da el correo por enviado con
   // el 202 de «Responder» (functions/_lib/boletin-subs.js). Sin onError, a propósito.
