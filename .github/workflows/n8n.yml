@@ -12,6 +12,7 @@ on:
       - 'registry/sources.json'
       - 'python/enso/fetch.py'
       - 'python/enso/boletin.py'
+      - 'python/enso/corroboracion.py'
       - 'functions/_lib/correo-corto.js'
       - '.github/workflows/n8n.yml'
   pull_request:
@@ -20,6 +21,7 @@ on:
       - 'registry/sources.json'
       - 'python/enso/fetch.py'
       - 'python/enso/boletin.py'
+      - 'python/enso/corroboracion.py'
       - 'functions/_lib/correo-corto.js'
       - '.github/workflows/n8n.yml'
   workflow_dispatch:

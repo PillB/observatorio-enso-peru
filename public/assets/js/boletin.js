@@ -166,7 +166,7 @@ function guidance(doc, compact = false) {
 }
 
 /** Lo que hay que saber de un aviso al leerlo: el lugar es aproximado, lo lleva un solo canal oficial. */
-const evCaveats = (e) => (e.approx ? ' · ≈ lugar aproximado' : '') + (e.single && e.rank >= 2 ? ' · una sola fuente' : '');
+const evCaveats = (e) => (e.approx ? ' · ≈ lugar aproximado' : '') + (e.single ? ` · ${e.single}` : '');
 
 function segRow(s, events, now) {
   const evs = s.events.map((k) => events[k]).filter(Boolean);
@@ -228,12 +228,14 @@ function changesBlock(doc) {
   return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${ch.slice(0, 6).map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}</li>`)}</ul>${ch.length > 6 ? html`<p class="small">Y ${ch.length - 6} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
 }
 
-/** Los avisos naranjas o rojos que lleva un solo canal oficial y qué quiere decir eso (python/enso/corroboracion.py). */
+/** Los avisos naranjas o rojos que lleva un solo canal oficial, cuál, y qué quiere decir eso (python/enso/corroboracion.py).
+ * En papel no hay qué desplegar: van los mismos avisos y, para que quepa en la hoja, solo lo que hay que hacer. */
 function singleBlock(doc) {
   const n = doc.singleSource;
   if (!n) return '';
   const total = n.items.length + n.more;
-  return html`<details class="more bol-single no-print"><summary>${n.title}: ${total} ${total === 1 ? 'aviso naranja o rojo' : 'avisos naranjas o rojos'}</summary><ul>${n.items.map((t) => html`<li>${t}</li>`)}${n.more ? html`<li>y ${n.more} más</li>` : ''}</ul><p class="small">${n.text}</p></details>`;
+  return html`<details class="more bol-single no-print"><summary>${n.title}: ${total} ${total === 1 ? 'aviso naranja o rojo' : 'avisos naranjas o rojos'}</summary><ul>${n.items.map((t) => html`<li>${t}</li>`)}${n.more ? html`<li>y ${n.more} más</li>` : ''}</ul><p class="small">${n.text}</p></details>
+    <p class="small print-only"><strong>${n.title}:</strong> ${n.items.join('; ')}${n.more ? `; y ${n.more} más` : ''}. No quiere decir que sea falso: haga ya lo que se pide para su nivel.</p>`;
 }
 
 function enfenLine(doc, now) {
@@ -419,8 +421,8 @@ function deliveryCard(doc, enabled) {
         <li>«Compartir por WhatsApp» (arriba) manda el resumen al chat o grupo que elija. El envío automático por WhatsApp necesita la API de pago de Meta y queda para una segunda fase.</li>
         <li><a href="data/boletin-correo.html" target="_blank" rel="noopener">Así se ve el correo</a>, con un mapa de cuadros que se lee en cualquier programa de correo.</li></ul>
         <h3 id="bol-privacy" tabindex="-1">Sus datos</h3><p class="small">Se guardan su correo, la frecuencia y los departamentos que elija, su aceptación, las fechas (cuándo se anotó, confirmó o cambió algo) y cuántos correos de confirmación se le mandaron. Para frenar abusos se guarda también, hasta el día siguiente, un código que sale de su conexión y no muestra su dirección IP. No se usan para otra cosa.</p>
-        <p class="small">La lista está en Cloudflare, que aloja este sitio. Para mandarle el boletín, su correo y lo que eligió pasan por un servidor de envíos (n8n) en Estados Unidos, que administra un colaborador del Observatorio, y por Gmail, de Google.</p>
-        <p class="small">Una suscripción sin confirmar se borra a los 7 días y darse de baja borra la suya de la lista. Los correos ya enviados quedan en la cuenta de Gmail que los mandó y, por un tiempo, en el registro del servidor de envíos. Cada correo trae un enlace para ver y cambiar sus preferencias y otro para darse de baja (Ley 29733 de Protección de Datos Personales).</p></div></div>
+        <p class="small">La lista está en Cloudflare, que aloja este sitio. Para mandarle el boletín, su correo y lo que eligió pasan por un servidor de envíos (n8n) en Estados Unidos, que administra un colaborador del Observatorio, y por Gmail, de Google.${MAIL_VIA === 'resend' ? ' El correo para confirmar sale por Resend, otra empresa.' : ''} Cloudflare y Google son empresas de Estados Unidos: sus datos salen del Perú.</p>
+        <p class="small">Una suscripción sin confirmar se borra a los 7 días y darse de baja borra la suya de la lista. Los correos ya enviados no se borran con la baja: quedan en la cuenta de Gmail que los mandó hasta que alguien los borre a mano, y en el registro del servidor de envíos hasta que se limpia solo (lo habitual son dos semanas). Cada correo trae un enlace para ver y cambiar sus preferencias y otro para darse de baja (Ley 29733 de Protección de Datos Personales).</p></div></div>
     <details class="more"><summary>Cuándo llega un correo</summary><p>Cada actualización arma una edición nueva solo si algo cambió.</p>
       <div class="table-wrap"><table class="data bol-rules"><thead><tr><th scope="col">Situación</th><th scope="col">Qué se hace</th></tr></thead>
       <tbody>${(doc.rules || []).map((r) => html`<tr><td>${r.when}</td><td><span class="lvl lvl-s lvl-${TIER_MAIL[r.tier]?.[1] || 'un'}">${TIER_MAIL[r.tier]?.[0] || r.tier}</span></td></tr>`)}</tbody></table></div></details>
@@ -582,11 +584,13 @@ async function wireSub(enabled) {
 }
 
 let ENABLED = null;
+let MAIL_VIA = '';
 /** ¿Está activa la suscripción? Solo en el sitio publicado con su API (no en GitHub Pages ni en local). */
 async function subEnabled() {
   if (ENABLED !== null) return ENABLED;
   if (!hasBackend()) return (ENABLED = false);
   const r = await api('estado');
+  MAIL_VIA = r.via || '';
   return (ENABLED = Boolean(r.ok && r.enabled));
 }
 

@@ -19,6 +19,8 @@ from pathlib import Path
 
 import pytest
 
+from enso.corroboracion import NOTE_TEXT
+
 pytestmark = pytest.mark.browser
 
 pw = pytest.importorskip("playwright.sync_api")
@@ -1345,14 +1347,20 @@ def test_boletin_shows_the_published_counts_order_and_sources(site, browser, bol
 def test_boletin_says_which_warnings_have_a_single_source(site, browser, bol, variant):
     """Las dos hojas dicen cuáles avisos lleva un solo canal y qué quiere decir; sin ninguno, no aparece nada."""
     doc = copy.deepcopy(bol)
-    text = "«Una sola fuente» quiere decir <b>algo</b>."
-    doc["singleSource"] = {"title": "Con una sola fuente por ahora", "items": ["inundaciones en Piura (los mapas)"], "more": 2, "text": text}
+    text = "«Leído solo en…» quiere decir <b>algo</b>."
+    doc["singleSource"] = {"title": "Leído en un solo canal oficial", "items": ["inundaciones en Piura (los mapas)"], "more": 2, "text": text}
     ctx, pg = _bol_page(browser, site, doc, variant=variant)
     box = pg.locator("#bol-sheet .bol-single")
-    expect(box.locator("summary")).to_have_text("Con una sola fuente por ahora: 3 avisos naranjas o rojos")
+    expect(box.locator("summary")).to_have_text("Leído en un solo canal oficial: 3 avisos naranjas o rojos")
     box.locator("summary").click()
     expect(box.locator("li").first).to_have_text("inundaciones en Piura (los mapas)")
     expect(box.locator("p")).to_have_text(text)  # escapado: se lee, no se interpreta
+    # En papel no hay qué desplegar: los avisos salen escritos, y en pantalla no se repiten.
+    paper = pg.locator("#bol-sheet p.print-only")
+    expect(paper).to_be_hidden()
+    pg.emulate_media(media="print")
+    expect(paper).to_have_text(f"Leído en un solo canal oficial: inundaciones en Piura (los mapas); y 2 más. No quiere decir que sea falso: haga ya lo que se pide para su nivel.")
+    expect(box).to_be_hidden()
     assert not pg.errors, pg.errors
     ctx.close()
     ctx, pg = _bol_page(browser, site, {**doc, "singleSource": None}, variant=variant)
@@ -1421,6 +1429,9 @@ def test_boletin_fits_phones_in_both_themes(site, browser, bol, w, scheme):
 @pytest.mark.parametrize("site_version", ["A", "B"])
 @pytest.mark.parametrize("variant", ["mapa", "mosaico", "ficha"])
 def test_boletin_each_form_prints_on_one_a4_page(site, browser, bol, variant, site_version):
+    # Con la nota más larga que puede salir: tres avisos en varios departamentos.
+    line = "huaicos y activación de quebradas en Huancavelica, Madre de Dios, La Libertad y 9 más, nivel 4 (leído solo en los mapas del SENAMHI)"
+    bol = {**bol, "singleSource": {"title": "Leído en un solo canal oficial", "items": [line] * 3, "more": 4, "text": NOTE_TEXT}}
     ctx, pg = _bol_page(browser, site, bol, variant=variant, wide=True, site_version=site_version)
     try:
         expect(pg.locator("html")).to_have_attribute("data-sitio", site_version)
@@ -1501,9 +1512,10 @@ def test_boletin_subscription_form_waits_for_a_backend(site, browser, bol):
     ctx.close()
 
 
-def test_boletin_subscription_form_talks_to_the_api(site, browser, bol):
+@pytest.mark.parametrize("site_version,width", [("A", 1280), ("B", 1280), ("B", 320)])
+def test_boletin_subscription_form_talks_to_the_api(site, browser, bol, site_version, width):
     base, _ = site
-    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    ctx = browser.new_context(viewport={"width": width, "height": 900}, locale="es-PE")
     ctx.add_init_script("window.ENSO_BACKEND = true;")
     pg = ctx.new_page()
     pg.errors = []
@@ -1519,14 +1531,19 @@ def test_boletin_subscription_form_talks_to_the_api(site, browser, bol):
         r.fulfill(status=202, content_type="application/json", body='{"ok":true}')
 
     pg.route("**/api/boletin/suscribir", sub)
-    go(pg, base, "boletin")
+    go(pg, base, f"boletin?sitio={site_version}")
     form = pg.locator("#bol-sub")
     expect(form.locator("input[name='email']")).to_be_enabled(timeout=15000)
+    # En la versión B la sección está plegada: se abre al entrar en ella, como cuando se llena de arriba abajo.
+    form.locator("input[name='email']").focus()
     # «Cómo se usan mis datos» lleva al texto. Era un enlace a «#bol-privacy», que el sitio leía como otra pestaña: abría
     # el Resumen y el texto no se podía leer desde el formulario.
     form.get_by_role("button", name="Cómo se usan mis datos").click()
     expect(pg.locator("#bol-privacy")).to_be_focused()
     expect(pg.locator("#bol-privacy")).to_be_in_viewport()
+    # Tampoco queda debajo de la cabecera fija: se lee en el punto donde está el título.
+    pg.wait_for_function("""() => { const h = document.getElementById('bol-privacy'); const r = h.getBoundingClientRect();
+      return document.elementFromPoint(r.left + 8, r.top + 4) === h; }""")
     expect(pg.locator(".bol-other")).to_contain_text("por un servidor de envíos (n8n) en Estados Unidos")
     # Sin aceptar, no sale nada; un correo mal escrito tampoco.
     form.locator("input[name='email']").fill("ana@example")

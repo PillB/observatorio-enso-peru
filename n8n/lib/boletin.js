@@ -63,8 +63,8 @@ const addReason = (r, t) => (t ? (r ? `${r} ${t}` : t) : r);
 
 const LEVEL_WORD = { 3: 'rojo', 2: 'naranja', 1: 'amarillo', 0: 'sin nivel', '-1': 'sin avisos' };
 
-/** La marca del cambio que solo lleva un canal oficial (python/enso/corroboracion.py): se conserva al rehacer la frase. */
-const singleMark = (c) => (c.single ? ' (una sola fuente)' : '');
+/** «leído solo en…», del cambio que solo lleva un canal oficial (python/enso/corroboracion.py): se conserva al rehacer la frase. */
+const singleMark = (c) => (c.single ? ` (${c.single})` : '');
 
 /**
  * Los cambios de varias ediciones, sin lo que se repite ni lo que se deshizo antes de mandarlos: un departamento que

@@ -487,6 +487,12 @@ def _table_validity(aviso) -> Optional[dict]:
             "basis": f"inicio y fin del aviso N° {aviso.num} en la tabla de avisos del SENAMHI", "source": "tabla"}
 
 
+def _table_days(aviso) -> dict:
+    """Desde y hasta cuándo rige según la tabla: lo que diga el texto de quien lo cita puede ser otra cosa."""
+    v = _table_validity(aviso) or {}
+    return {k: v[k] for k in ("from", "until") if k in v}
+
+
 def _status_field(feed_id: str, kind: str, title: str, summary: str, sev: Optional[dict]) -> dict:
     """``{"levelStatus": …}`` si el aviso no tiene nivel. Un aviso de Telegram que empieza «Aviso del SENAMHI» es
     uno de la tabla de avisos: sin nivel, está pendiente de ella."""
@@ -512,7 +518,8 @@ def assess(feed_id: str, title: str, summary: str, published: Optional[str], now
     out = {"kind": kind, "severity": sev, "valid": valid, "phaseAtPublication": phase(kind, valid, published, now, feed_id)}
     out.update(_status_field(feed_id, kind, title, summary, sev))
     if aviso is not None:
-        out["aviso"] = {"num": aviso.num, "year": aviso.year, "url": aviso.url, "cancelled": aviso.cancelled}
+        out["aviso"] = {"num": aviso.num, "year": aviso.year, "url": aviso.url, "cancelled": aviso.cancelled,
+                        "title": aviso.title, **_table_days(aviso)}
     occ = occurred(feed_id, summary)
     if occ:
         out["occurred"] = occ

@@ -460,7 +460,8 @@ def _new_aviso_text(it: dict) -> str:
 
 
 def _aviso(institution: str, title: str, label: str, rank: int) -> dict:
-    return {"id": "n", "institution": institution, "kind": "pronostico", "title": title, "hazards": ["lluvias"],
+    return {"id": "n", "source": {"INDECI": "news-indeci-coen", "SENAMHI": "news-senamhi-lluvias"}.get(institution, "news-dhn-avisos"),
+            "institution": institution, "kind": "pronostico", "title": title, "hazards": ["lluvias"],
             "date": "2026-11-10T10:00:00Z", "severity": {"rank": rank, "label": label},
             "valid": {"from": "2026-11-10T05:00:00Z", "until": "2026-11-12T04:59:00Z"},
             "geo": {"places": [{"code": "24", "level": "departamento"}]}}
@@ -469,11 +470,11 @@ def _aviso(institution: str, title: str, label: str, rank: int) -> dict:
 @pytest.mark.parametrize("institution,title,label,rank,start", [
     # Títulos de la publicación del 30 de noviembre de 2026.
     ("INDECI", "Aviso meteorológico N° 490 del SENAMHI: precipitaciones en la costa norte y sierra", "Rojo", 3,
-     "Nuevo aviso rojo del SENAMHI, difundido por el INDECI (una sola fuente): "),
+     "Nuevo aviso rojo del SENAMHI, difundido por el INDECI: lluvias intensas en Tumbes (leído solo en el portal del INDECI), "),
     ("SENAMHI", "SENAMHI · aviso de precipitaciones para 24 horas, nivel 4: Piura, Cajamarca y Tumbes", "Nivel 4", 3,
-     "Nuevo aviso del SENAMHI (nivel 4, una sola fuente): "),
+     "Nuevo aviso del SENAMHI (nivel 4): lluvias intensas en Tumbes (leído solo en sus mapas), "),
     ("INDECI", "Aviso de corto plazo ante lluvias intensas (boletín N° 333 del COEN)", "Varios niveles", 2,
-     "Nuevo aviso del INDECI (con zonas de distintos niveles, una sola fuente): "),
+     "Nuevo aviso del INDECI (con zonas de distintos niveles): lluvias intensas en Tumbes (leído solo en su portal), "),
     ("DHN", "Aviso especial de oleaje N° 52: oleaje de ligera a fuerte intensidad", "Sin escala de niveles", 1,
      "Nuevo aviso de la DHN: "),
 ])
@@ -494,18 +495,27 @@ def test_headline_names_the_issuer_and_never_says_nivel_varios_niveles():
     assert brief.startswith("El aviso más alto es el rojo del SENAMHI, difundido por el INDECI: ")
 
 
-# --- Una sola fuente (enso/corroboracion.py), con las alertas reales del 24 de diciembre de 2026 ----------
+# --- En qué canal se leyó un aviso (enso/corroboracion.py), con las alertas reales del 24 de diciembre de 2026 -----
 
 DEC = datetime(2026, 12, 25, 1, 26, tzinfo=timezone.utc)
+MORNING = datetime(2026, 12, 24, 12, 0, tzinfo=timezone.utc)   # 07:00 en Lima: rigen los huaicos rojos y su boletín del COEN
 RAIN_24H = "alert-f1c5d8705f3113b8"     # capa de lluvias, nivel 4: Piura, Lambayeque y Tumbes
-RED_RIVER = "alert-f60ab2d52031084e"    # capa hidrológica, umbral rojo: río Chira (Piura)
+RED_RIVER = "alert-f60ab2d52031084e"    # capa hidrológica, umbral rojo: río Chira (Piura), N° 1956
 TELEGRAM = "alert-e1220b483f232412"     # Telegram; su nivel 4 sale de los mapas del SENAMHI
+MUDSLIDES = "alert-49b900c0a3ce15fd"    # capa de quebradas, nivel 4
+IN_TELEGRAM = "el Telegram del SENAMHI"
+DAY = {"from": "2026-12-25T05:00:00Z", "until": "2026-12-26T04:59:00Z"}  # el 25: la capa termina al mediodía
 
 
 @pytest.fixture(scope="module")
 def dec_items():
     doc = json.loads((FIX / "feed-alertas-2026-12-24.json").read_text(encoding="utf-8"))
     return {i["id"]: i for i in doc["groups"][0]["items"]}
+
+
+def _titled(items, text):
+    (it,) = [i for i in items.values() if text in i["title"]]
+    return it
 
 
 def _feed(items):
@@ -518,41 +528,59 @@ def _news(items, before=(), now=DEC):
     return B.build(_feed([*before, *items]), {}, None, now, prev)
 
 
-def _fake_telegram(**kw):
-    """Un «aviso rojo» del canal de Telegram que ninguna otra fuente tiene."""
+def _event(doc, id_):
+    return next(e for e in doc["events"] if e["id"] == id_)
+
+
+def _deps(*codes):
+    return {"places": [{"code": c, "level": "departamento", "confidence": 0.95} for c in codes]}
+
+
+def _fake_telegram(row=None, **kw):
+    """Un «aviso rojo» del canal de Telegram que ninguna otra fuente tiene. ``row``: la fila de la tabla que enlaza."""
+    from enso.senamhi_avisos import Table
     from enso.severity import assess
 
     title = "Aviso del SENAMHI: del 24 al 26 de diciembre, se esperan lluvias extremas en Lima y Callao, aviso rojo."
     base = {"id": "alert-falso", "source": "news-senamhi-telegram", "institution": "SENAMHI", "title": title,
-            "date": "2026-12-24T23:00:00Z", "url": "https://t.me/Senamhi_Peru/99999", "hazards": ["lluvias"],
-            "geo": {"places": [{"code": "15", "level": "departamento", "confidence": 0.95}]},
-            **assess("senamhi-telegram", title, "", "2026-12-24T23:00:00Z", DEC)}
+            "date": "2026-12-24T23:00:00Z", "url": "https://t.me/Senamhi_Peru/99999", "hazards": ["lluvias"], "geo": _deps("15"),
+            **assess("senamhi-telegram", title, "(aviso meteorológico 29476)" if row else "", "2026-12-24T23:00:00Z", DEC,
+                     Table([row]) if row else None)}
     return {**base, **kw}
 
 
-def test_a_red_warning_from_one_channel_goes_out_at_once_and_says_so(dec_items):
-    """Un «aviso rojo» que solo trae el canal de Telegram. Sale igual, al momento, y dice que es una sola fuente en el
-    cambio (de ahí salen el asunto y el cuerpo del correo), en el texto del correo y en el del sitio."""
+def _row(title="Lluvias extremas en Lima y Callao", start="2026-12-24", end="2026-12-26", level="rojo"):
+    from enso.senamhi_avisos import Aviso
+
+    day = datetime.fromisoformat
+    return Aviso(29476, 2026, 533, title, day("2026-12-22").date(), day(start).date(), day(end).date(), level)
+
+
+def test_a_red_warning_from_one_channel_goes_out_at_once_and_says_which(dec_items):
+    """Un «aviso rojo» que solo trae el canal de Telegram. Sale igual, al momento, y dice dónde se leyó: en el cambio (de
+    ahí salen el asunto y el cuerpo del correo), en el texto del correo y en las dos partes del de WhatsApp."""
     fake = _fake_telegram()
     assert fake["severity"]["rank"] == 3
     doc = _news([fake])
     (c,) = [c for c in doc["changes"] if c["rule"] == "aviso-nuevo"]
-    assert (c["tier"], bool(doc["alert"]), c["single"]) == ("inmediata", True, True)
-    # n8n corta el asunto a los 90 caracteres: caben la marca y el lugar.
-    assert re.search(r"una sola fuente.*Lima", c["text"][:89])
-    assert re.search(r"Con una sola fuente por ahora: [^.]*el canal de Telegram del SENAMHI", doc["email"]["html"])
-    for text in (doc["email"]["text"], doc["whatsapp"]):
-        assert "una sola fuente" in text
+    assert (c["tier"], bool(doc["alert"]), c["single"]) == ("inmediata", True, "leído solo en su Telegram")
+    # n8n corta el asunto a los 90 caracteres: caben el peligro, el lugar y la marca.
+    assert "lluvias intensas en Lima (leído solo en su Telegram)" in c["text"][:89]
+    for text in (doc["email"]["html"], doc["email"]["text"]):
+        assert "Leído en un solo canal oficial: lluvias intensas en Lima, rojo (leído solo en el Telegram del SENAMHI)" in text
+    changed, now = doc["whatsapp"].split("*Ahora:*")
+    assert "leído solo en su Telegram" in changed and "Leído por ahora en un solo canal oficial: Lima." in now
+    assert "solo canal" not in B.build(_feed([dec_items[TELEGRAM]]), {}, None, DEC)["whatsapp"]
 
 
 def test_a_fake_warning_does_not_borrow_the_backing_of_a_real_one(dec_items):
-    """Con la lluvia roja real de Piura vigente, un mensaje que «repite» el rojo de Piura y le suma Lima sigue
-    siendo una sola fuente: tiene que estar respaldado en todos los departamentos donde dice alcanzar su nivel."""
-    real = [dec_items[RAIN_24H]]
-    places = [{"code": c, "level": "departamento", "confidence": 0.95} for c in ("20", "15")]
-    doc = _news([_fake_telegram(geo={"places": places})], real)
-    ev = next(e for e in doc["events"] if e["id"] == "alert-falso")
-    assert ev["single"] and ev["backedIn"] == ["20"]
+    """Con la lluvia roja real de Piura vigente, un mensaje que «repite» el rojo de Piura y le suma Lima dice que lo de
+    Lima se leyó solo ahí. Y la nota nombra Lima, no Piura, que sí llevan dos canales."""
+    doc = _news([_fake_telegram(geo=_deps("20", "15"), valid=DAY)], [dec_items[RAIN_24H]])
+    ev = _event(doc, "alert-falso")
+    assert ev["alone"] == {"15": IN_TELEGRAM} and ev["single"] == f"en Lima, leído solo en {IN_TELEGRAM}"
+    (item,) = [i for i in doc["singleSource"]["items"] if "Telegram" in i]
+    assert item == f"lluvias intensas en Lima, rojo (leído solo en {IN_TELEGRAM})"
 
 
 def test_one_feed_cannot_count_as_two_channels():
@@ -560,18 +588,41 @@ def test_one_feed_cannot_count_as_two_channels():
     a = _fake_telegram()
     b = _fake_telegram(id="alert-falso-2", url="https://portal.indeci.gob.pe/x/", institution="INDECI")
     doc = _news([a, b])
-    assert [e["channels"] for e in doc["events"]] == [["el canal de Telegram del SENAMHI"]] * 2
-    assert all(e["single"] for e in doc["events"])
+    assert [(e["channels"], e["alone"]) for e in doc["events"]] == [([IN_TELEGRAM], {"15": IN_TELEGRAM})] * 2
 
 
-def test_citing_a_real_aviso_number_with_a_higher_color_is_still_one_source(dec_items):
-    """Un mensaje con las fechas de un aviso real pero en rojo: los mapas del SENAMHI dan otro nivel y no lo respaldan."""
-    zones = [{"from": "2026-12-24T05:00:00Z", "until": "2026-12-27T04:59:00Z", "map": 1, "levels": {"2": ["150101"]}}]
-    doc = _news([_fake_telegram(detail={"zones": zones})])
-    ev = doc["events"][0]
-    assert ev["rank"] == 3 and ev["single"], ev
-    (c,) = [c for c in doc["changes"] if c["rule"] == "aviso-nuevo"]
-    assert "una sola fuente" in c["text"][:89]
+@pytest.mark.parametrize("row", [
+    _row("Lluvias extremas en Tumbes"),                                       # otro lugar
+    _row("Incremento de viento en Lima y Callao"),                            # otro peligro
+    _row(start="2026-11-20", end="2026-11-24"),                               # otras fechas, ya terminado
+    _row(end="2026-12-24", start="2026-12-23"),                               # termina antes que lo que dice el mensaje
+], ids=["lugar", "peligro", "terminado", "termina-antes"])
+def test_linking_a_real_red_warning_does_not_make_a_message_true(row):
+    """Quien tome el canal puede enlazar un aviso rojo de verdad. El nivel del mensaje sale entonces de la tabla, pero la
+    tabla no dice eso de Lima en esas fechas: el aviso sigue leído solo en Telegram."""
+    fake = _fake_telegram(row)
+    assert fake["severity"]["basis"].startswith("nivel del aviso N° 533")
+    ev = _event(_news([fake]), "alert-falso")
+    assert ev["rank"] == 3 and ev["alone"] == {"15": IN_TELEGRAM}, ev
+    # Con un título del INDECI que cita el número, igual.
+    coen = {**fake, "id": "alert-coen", "source": "news-indeci-coen", "institution": "INDECI"}
+    assert _event(_news([coen]), "alert-coen")["alone"] == {"15": "el portal del INDECI"}
+
+
+@pytest.mark.parametrize("title", ["Lluvias extremas en Lima y Callao", "Precipitaciones en la costa centro"])
+def test_the_table_backs_the_warning_it_lists(title):
+    """El mismo mensaje con la fila que sí dice eso: por departamento o por región, son dos canales."""
+    ev = _event(_news([_fake_telegram(_row(title))]), "alert-falso")
+    assert ev["single"] == "" and ev["channels"] == [IN_TELEGRAM, "la tabla de avisos del SENAMHI"]
+
+
+@pytest.mark.parametrize("extra", [{"hazards": ["lluvias", "huaico"]},
+                                   {"valid": {**DAY, "until": "2027-01-20T04:59:00Z"}}])
+def test_what_a_message_adds_to_a_real_warning_is_only_its_own(dec_items, extra):
+    """Un rojo de Piura como el de los mapas, pero que le suma huaicos o tres semanas: nadie más dice eso."""
+    same = {"geo": _deps("20"), "valid": DAY}
+    assert _event(_news([_fake_telegram(**same)], [dec_items[RAIN_24H]]), "alert-falso")["alone"] == {}
+    assert _event(_news([_fake_telegram(**{**same, **extra})], [dec_items[RAIN_24H]]), "alert-falso")["alone"] == {"20": IN_TELEGRAM}
 
 
 @pytest.mark.parametrize("until", ["2026-12-27T04:59:00Z", "2026-12-24T20:00:00Z"])
@@ -580,31 +631,57 @@ def test_maps_that_give_a_lower_level_do_not_back_the_red_of_the_text(until):
     También cuando las zonas de los mapas ya terminaron y el nivel que queda es el del texto."""
     zones = [{"from": "2026-12-24T05:00:00Z", "until": until, "map": 1, "levels": {"2": ["150101"]}}]
     ev = _news([_fake_telegram(detail={"zones": zones})])["events"][0]
-    assert ev["rank"] == 3 and ev["single"] and ev["channels"] == ["el canal de Telegram del SENAMHI"], ev
+    assert ev["rank"] == 3 and ev["single"] == f"leído solo en {IN_TELEGRAM}" and ev["channels"] == [IN_TELEGRAM], ev
+
+
+def test_maps_whose_places_were_not_read_do_not_back_the_places_of_the_text(dec_items):
+    """El nivel salió de los mapas, pero no se pudo leer en qué distritos rige: el lugar lo dice solo el mensaje."""
+    from enso.senamhi_idesep import PAGE
+
+    sev = dec_items[TELEGRAM]["severity"]
+    assert sev["basisUrl"] == PAGE
+    assert _news([_fake_telegram(severity=sev)])["events"][0]["alone"] == {"15": IN_TELEGRAM}
+    ended = [{"from": "2026-12-24T05:00:00Z", "until": "2026-12-24T20:00:00Z", "map": 1, "levels": {"3": ["150101"]}}]
+    assert _news([_fake_telegram(severity=sev, detail={"zones": ended})])["events"][0]["alone"] == {"15": IN_TELEGRAM}
 
 
 def test_a_lower_warning_from_another_channel_does_not_back_a_red_one(dec_items):
     """Con un amarillo real de lluvias en Piura por la capa del SENAMHI, un rojo falso allí no queda respaldado."""
     layer = dec_items[RAIN_24H]
     yellow = {**layer, "severity": {**layer["severity"], "rank": 1}, "detail": {}}
-    fake = _fake_telegram(geo={"places": [{"code": "20", "level": "departamento", "confidence": 0.95}]})
-    ev = next(e for e in _news([yellow, fake])["events"] if e["id"] == "alert-falso")
-    assert ev["rank"] == 3 and ev["single"], ev
-    # El amarillo, solo, también tiene una sola fuente, pero la nota es de los naranjas y rojos (los que mandan correo).
+    assert _event(_news([yellow, _fake_telegram(geo=_deps("20"))]), "alert-falso")["alone"] == {"20": IN_TELEGRAM}
+    # El amarillo no lleva la marca: la nota es de los naranjas y rojos, los que mandan correo.
     alone = _news([yellow])
-    assert alone["events"][0]["single"] and alone["singleSource"] is None
+    assert alone["events"][0]["single"] == "" and alone["singleSource"] is None
+
+
+@pytest.mark.parametrize("layer, bulletin", [
+    (MUDSLIDES, "posible activación de quebradas (boletín N° 258 del COEN)"),
+    ("alert-4842176e5e6b2957", "lluvias intensas (boletín N° 356 del COEN)"),
+])
+def test_the_coen_bulletin_backs_the_layer_of_the_same_warning(dec_items, layer, bulletin):
+    """Los boletines de corto plazo del COEN traen provincias en varios niveles y ningún nivel único. Son el mismo aviso
+    que la capa del SENAMHI: con los dos, un rojo por huaicos no puede decir que se leyó en un solo canal."""
+    coen = _titled(dec_items, bulletin)
+    assert not coen.get("severity") and _event(_news([dec_items[layer]], now=MORNING), layer)["alone"]
+    ev = _event(_news([dec_items[layer], coen], now=MORNING), layer)
+    assert ev["single"] == "" and "el portal del INDECI" in ev["channels"], ev
+
+
+def test_a_bulletin_without_a_level_does_not_back_the_red_of_a_message(dec_items):
+    """El COEN avisa de lluvias en Lima sin un nivel único casi todos los días: eso no respalda un rojo de Telegram."""
+    coen = _titled(dec_items, "(boletín N° 357 del COEN)")
+    assert "15" in {p["code"][:2] for p in coen["geo"]["places"]}
+    assert _event(_news([coen, _fake_telegram()]), "alert-falso")["alone"] == {"15": IN_TELEGRAM}
 
 
 def test_a_coen_bulletin_counts_as_its_own_channel_but_not_its_borrowed_zones():
     """El portal del INDECI es otro canal: con el mensaje del SENAMHI, dos. Las zonas que el boletín toma prestadas de la
-    capa del SENAMHI (sin ``map``) no son otra lectura: solo, es una sola fuente."""
+    capa del SENAMHI (sin ``map``) no son otra lectura: solo, es un canal."""
     zones = [{"from": "2026-12-24T05:00:00Z", "until": "2026-12-27T04:59:00Z", "levels": {"3": ["150101"]}}]
-    coen = _fake_telegram(id="alert-coen", source="news-indeci-avisos", institution="INDECI", detail={"zones": zones},
-                          geo={"places": [{"code": "15", "level": "departamento", "confidence": 0.95}]})
-    alone = _news([coen])["events"][0]
-    assert alone["single"] and alone["channels"] == ["el portal del INDECI"]
-    both = _news([coen, _fake_telegram()])["events"]
-    assert [e["single"] for e in both] == [False, False]
+    coen = _fake_telegram(id="alert-coen", source="news-indeci-avisos", institution="INDECI", detail={"zones": zones})
+    assert _news([coen])["events"][0]["alone"] == {"15": "el portal del INDECI"}
+    assert [e["single"] for e in _news([coen, _fake_telegram()])["events"]] == ["", ""]
     layer = {**coen, "id": "alert-capa", "source": "news-senamhi-alerta-24h", "detail": {}}
     assert not any(e["single"] for e in _news([coen, layer])["events"])
 
@@ -615,25 +692,32 @@ def test_warnings_that_two_channels_carry_are_not_labelled(dec_items):
     doc = _news([dec_items[TELEGRAM], dec_items[RAIN_24H]])
     new = {c["key"]: c for c in doc["changes"] if c["rule"] == "aviso-nuevo"}
     assert set(new) == {TELEGRAM, RAIN_24H}
-    assert not any("sola fuente" in c["text"] or c.get("single") for c in new.values())
-    assert doc["singleSource"] is None and "sola fuente" not in doc["email"]["html"]
+    assert not any("leído" in c["text"] or c.get("single") for c in new.values())
+    assert doc["singleSource"] is None and "leído solo" not in doc["email"]["html"].lower()
 
 
 def test_the_layer_and_its_copy_at_indeci_are_one_channel(dec_items):
     river = dec_items[RED_RIVER]
     copy_ = {**river, "id": "alert-copia", "url": "https://geosinpad.indeci.gob.pe/x"}
     doc = _news([river, copy_])
-    assert all(e["single"] and e["channels"] == ["los mapas del SENAMHI"] for e in doc["events"])
+    assert [e["alone"] for e in doc["events"]] == [{"20": "los mapas del SENAMHI"}] * 2
 
 
 def test_a_second_channel_with_other_dates_or_hazard_does_not_count(dec_items):
     river = dec_items[RED_RIVER]
-    rain = _fake_telegram(geo=river["geo"])
-    assert next(e for e in _news([river, rain])["events"] if e["id"] == RED_RIVER)["single"], "otro peligro"
+    assert _event(_news([river, _fake_telegram(geo=river["geo"])]), RED_RIVER)["single"], "otro peligro"
     layer = {**dec_items[RAIN_24H], "valid": {"from": "2026-12-25T17:00:00Z", "until": "2026-12-26T17:00:00Z"}}
-    early = _fake_telegram(geo={"places": [{"code": c, "level": "departamento", "confidence": 0.95} for c in ("20", "14", "24")]},
-                           valid={"from": "2026-12-24T05:00:00Z", "until": "2026-12-25T16:00:00Z"})
+    early = _fake_telegram(geo=_deps("20", "14", "24"), valid={"from": "2026-12-24T05:00:00Z", "until": "2026-12-25T16:00:00Z"})
     assert all(e["single"] for e in _news([layer, early])["events"]), "fechas que no se cruzan"
+
+
+def test_a_river_warning_is_backed_by_its_number_even_after_the_other_copy_expires(dec_items):
+    """El COEN repite el N° 1952 un día y la capa lo mantiene tres: sigue siendo el que leyeron dos. El N° 1957, del mismo
+    río y el mismo nivel, no lo repitió nadie."""
+    doc = B.build(_feed(dec_items.values()), {}, None, DEC)
+    rivers = {m.group(1): e["single"] for e in doc["events"] if (m := re.search(r"N° (19\d\d)", e["title"])) and e["deps"] == ["20"]}
+    assert rivers == {"1956": "leído solo en los mapas del SENAMHI", "1957": "leído solo en los mapas del SENAMHI", "1952": "", "1950": ""}
+    assert not [e for e in doc["events"] if e["institution"] == "INDECI" and "1952" in e["title"]], "la copia del COEN ya no está activa"
 
 
 def test_a_department_that_goes_up_says_when_only_one_channel_says_it(dec_items):
@@ -642,21 +726,81 @@ def test_a_department_that_goes_up_says_when_only_one_channel_says_it(dec_items)
     prev = copy.deepcopy(prev)
     prev["state"]["deps"]["20"] = 1  # el aviso ya se conocía; sube el departamento
     (c,) = [c for c in B.build(_feed([river]), {}, None, DEC, prev)["changes"]]
-    assert c["rule"] == "departamento-sube" and c["single"] and c["text"].startswith("Piura sube de amarillo a rojo (una sola fuente): ")
+    assert c["rule"] == "departamento-sube" and c["single"] == "leído solo en los mapas del SENAMHI"
+    assert c["text"].startswith("Piura sube de amarillo a rojo (leído solo en los mapas del SENAMHI): ")
     # Si baja (del rojo de un aviso que ya terminó al naranja de otro), no hay nada que confirmar: sin marca.
     orange = {**river, "severity": {**river["severity"], "rank": 2}}
     prev = copy.deepcopy(B.build(_feed([orange]), {}, None, DEC))
     prev["state"]["deps"]["20"] = 3
     (c,) = [c for c in B.build(_feed([orange]), {}, None, DEC, prev)["changes"]]
-    assert c["rule"] == "departamento-baja" and "sola fuente" not in c["text"] and "single" not in c
+    assert c["rule"] == "departamento-baja" and "leído" not in c["text"] and "single" not in c
+
+
+def test_a_cancellation_names_the_table_and_casts_no_doubt():
+    """Solo la tabla del SENAMHI dice que un aviso se canceló: se nombra, sin decir que «se leyó en un solo canal»."""
+    real = _fake_telegram(_row())
+    gone = {**real, "aviso": {**real["aviso"], "cancelled": True}}
+    doc = B.build(_feed([gone]), {}, None, DEC, B.build(_feed([real]), {}, None, DEC))
+    (c,) = [c for c in doc["changes"] if c["rule"] == "aviso-cancelado"]
+    assert c["text"].startswith("Cancelado, según la tabla de avisos del SENAMHI: ") and "single" not in c
+    assert doc["singleSource"] is None
+
+
+def test_the_mark_goes_away_from_past_changes_when_another_channel_confirms(dec_items):
+    """Quien recibe el resumen diario lee cambios de ayer: si Telegram ya trae el aviso que salió solo de los mapas, no puede
+    decir todavía que se leyó en un solo canal. Lo que sigue solo, sigue marcado."""
+    layer, river = dec_items[RAIN_24H], dec_items[RED_RIVER]
+    first = _news([layer, river])
+    marked = {c["key"]: c["single"] for c in first["changes"] if c["rule"] == "aviso-nuevo"}
+    assert marked == {RAIN_24H: "leído solo en sus mapas", RED_RIVER: "leído solo en sus mapas"}
+    later = B.build(_feed([layer, river, dec_items[TELEGRAM]]), {}, None, DEC, first)
+    old = {c["key"]: c for r in later["recent"] if r["edition"] == first["edition"] for c in r["changes"] if c["rule"] == "aviso-nuevo"}
+    assert "single" not in old[RAIN_24H] and old[RAIN_24H]["text"].startswith("Nuevo aviso del SENAMHI (nivel 4): lluvias intensas en Piura, Lambayeque y Tumbes, ")
+    assert "(leído solo en sus mapas)" in old[RED_RIVER]["text"]
+    # También el departamento que subió solo por eso, y sin edición nueva de por medio.
+    c = {"rule": "departamento-sube", "dep": "14", "rank": 3, "single": "leído solo en X", "text": "Lambayeque sube de amarillo a rojo (leído solo en X): lluvias."}
+    held = {**later, "changes": [c, {**c, "dep": "16", "text": "Loreto (leído solo en X)."}]}
+    again = B.build(_feed([layer, river, dec_items[TELEGRAM]]), {}, None, DEC, held)
+    assert [x["text"] for x in again["changes"]] == ["Lambayeque sube de amarillo a rojo: lluvias.", "Loreto (leído solo en X)."]
+
+
+def test_the_note_says_which_sources_were_not_read(dec_items):
+    feed = _feed([dec_items[RED_RIVER]])
+    assert "no se pudo leer" not in B.build(feed, {}, None, DEC)["singleSource"]["text"]
+    feed["groups"][0]["sources"] = [{"id": k, "name": n, "ok": ok} for k, n, ok in
+                                    (("a", "COEN", False), ("b", "Telegram", False), ("c", "Mapas", True), ("d", "DHN", False), ("e", "IGP", False))]
+    text = B.build(feed, {}, None, DEC)["singleSource"]["text"]
+    assert text.endswith("En esta edición no se pudo leer: COEN, DHN, IGP y otras.")
+
+
+def test_the_note_asks_to_act_now_not_to_confirm_first(dec_items):
+    """En rojo, el INDECI pide alejarse de ríos y quebradas: la nota no puede pedir menos."""
+    text = _news([dec_items[RED_RIVER]])["singleSource"]["text"]
+    assert "Haga ya" in text and "no espere otra confirmación" in text and not re.search(r"prepárese|confírmelo", text)
+
+
+def test_the_subject_keeps_hazard_and_place_in_real_warnings(dec_items):
+    """El asunto corta a los 90 caracteres. Con la marca antes del lugar, los avisos de huaicos perdían el departamento."""
+    worst = [i for i in dec_items.values() if (i.get("severity") or {}).get("rank", 0) >= 2 and B.is_fen(i)]
+    seen = 0
+    for now in (MORNING, DEC):
+        for it in worst:
+            for c in _news([it], now=now)["changes"]:
+                if c["rule"] == "aviso-nuevo":
+                    seen += 1
+                    ev = _news([it], now=now)["events"][0]
+                    assert f"{ev['what']} en {B.DEP_NAMES[ev['deps'][0]]}" in c["text"][:89], c["text"]
+    assert seen >= 12
 
 
 def test_the_real_edition_of_december_24(dec_items):
     """Con las 60 alertas de ese día: los avisos de tres días van respaldados; los de ríos, no, y salen igual."""
     doc = B.build(_feed(dec_items.values()), {}, None, DEC)
     red = {e["id"]: e["single"] for e in doc["events"] if e["rank"] == 3}
-    assert red == {RAIN_24H: False, TELEGRAM: False, "alert-3fd75096a883ec25": False, RED_RIVER: True}
-    assert doc["singleSource"]["items"][0] == "inundaciones en Piura, umbral rojo (los mapas del SENAMHI)"
+    assert red == {RAIN_24H: "", TELEGRAM: "", "alert-3fd75096a883ec25": "", RED_RIVER: "leído solo en los mapas del SENAMHI"}
+    assert doc["singleSource"]["items"][0] == "inundaciones en Piura, umbral rojo (leído solo en los mapas del SENAMHI)"
+    morning = B.build(_feed(dec_items.values()), {}, None, MORNING)
+    assert [i for i in morning["singleSource"]["items"] if "huaicos" in i] == []
 
 
 # --- «Sus datos», junto al formulario: lo que dice contra lo que hacen la base y los flujos --------------
@@ -683,6 +827,29 @@ def test_the_privacy_text_names_everyone_who_handles_the_address():
     # La base D1 con las suscripciones, los flujos que las leen y quien manda el correo.
     assert not [who for who in {"Cloudflare", "n8n", "Estados Unidos"}.union(*senders) if who not in text]
     assert not re.search(r"no se comparte|con nadie", text, re.I)
+    assert "salen del Perú" in text
+
+
+def test_the_privacy_text_names_every_way_the_function_can_send():
+    """La función puede mandar por el webhook de n8n o por otro servicio, según los secretos que tenga: cada vía que no sea
+    n8n está en el texto, que la muestra cuando ``estado`` dice que es la que se usa."""
+    src = (ROOT / "functions/_lib/boletin-subs.js").read_text(encoding="utf-8")
+    ways = set(re.findall(r"\? '(\w+)'", re.search(r"^const mailer = .*$", src, re.M).group(0)))
+    assert ways == {"resend", "webhook"}
+    js = (ROOT / "public/assets/js/boletin.js").read_text(encoding="utf-8")
+    assert not [w for w in ways - {"webhook"} if f"MAIL_VIA === '{w}'" not in js or w.capitalize() not in _privacy_text()]
+
+
+def test_the_privacy_text_says_what_stays_after_leaving():
+    """La baja borra la fila de la lista, no los correos que ya salieron ni el registro de n8n."""
+    text = " ".join(_privacy_text().split())
+    assert "no se borran con la baja" in text and "hasta que alguien los borre a mano" in text and "registro del servidor de envíos" in text
+
+
+def test_the_accepted_text_changes_version_with_the_notice():
+    """El aviso que acompaña la casilla cambió: quien se anote desde ahora queda como «v2», y se distingue de los demás."""
+    src = (ROOT / "functions/_lib/boletin-subs.js").read_text(encoding="utf-8")
+    assert re.search(r"^const CONSENT = 'v2: ", src, re.M)
 
 
 def test_the_privacy_text_mentions_every_stored_column():

@@ -100,13 +100,14 @@ test('los cambios entre dos correos se dicen netos, sin repetir ni contar lo que
   assert.deepEqual(e.map((c) => c.text), ['Estado']);
 });
 
-test('un departamento que sube con una sola fuente lo sigue diciendo cuando se juntan varias ediciones', () => {
+test('un departamento que sube por un solo canal lo sigue diciendo cuando se juntan varias ediciones', () => {
   const up = (from, rank, single) => ({ rule: 'departamento-sube', dep: '20', from, rank, tier: 'inmediata', single, text: 'x' });
   const names = { segments: [{ code: '20', name: 'Piura' }] };
+  const alone = 'leído solo en los mapas del SENAMHI';
   const merged = (...cs) => L.pendingChanges(doc(3, cs.map((c, i) => ({ edition: i + 2, changes: [c] })), names), 1).changes.map((c) => c.text);
-  assert.deepEqual(merged(up(1, 2, true), up(2, 3, true)), ['Piura sube de amarillo a rojo (una sola fuente).']);
+  assert.deepEqual(merged(up(1, 2, alone), up(2, 3, alone)), ['Piura sube de amarillo a rojo (leído solo en los mapas del SENAMHI).']);
   // La última edición manda: si el rojo ya lo respaldan dos canales, la marca se va.
-  assert.deepEqual(merged(up(1, 2, true), up(2, 3)), ['Piura sube de amarillo a rojo.']);
+  assert.deepEqual(merged(up(1, 2, alone), up(2, 3)), ['Piura sube de amarillo a rojo.']);
 });
 
 test('solo cambios menores: esperan a la hora del resumen, una vez por día', () => {

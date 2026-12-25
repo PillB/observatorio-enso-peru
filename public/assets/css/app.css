@@ -1225,7 +1225,9 @@ table.grd .chip { white-space: normal; }
   .bol-pbar { grid-template-columns: 8.5em 1fr 3.2em; }
 }
 /* En papel: solo la hoja, en una página A4, con los colores del mapa. */
+.print-only { display: none; }
 @media print {
+  .print-only { display: block; }
   @page { size: A4 portrait; margin: 9mm; }
   body:has(#bol-sheet) .page-head, body:has(#bol-sheet) .no-print, body:has(#bol-sheet) .notice, body:has(#bol-sheet) #banner,
   body:has(#bol-sheet) .freshness, body:has(#bol-sheet) .bol-variant, body:has(#bol-sheet) .tour-ui { display: none !important; }
@@ -1261,6 +1263,7 @@ table.grd .chip { white-space: normal; }
   .bol-table td[data-label='Cuándo'] { white-space: nowrap !important; }
   .bol-sheet .small, .bol-sheet .muted.small, .bol-table .small { font-size: inherit; }
   .bol-table td[data-label='Riesgo CENEPRED'] { white-space: nowrap !important; }
+  .bol-sheet p.print-only { margin: 0; font-size: 7pt; line-height: 1.2; }
   .bol-sheet .eyebrow { margin-bottom: 0; }
   .bol-changes { padding: 4px 8px; font-size: 8pt; }
   .bol-prob { padding: 4px 8px; margin: 4px 0; }
@@ -1369,6 +1372,7 @@ table.grd .chip { white-space: normal; }
   .bol-sheet .bol-tile { min-height: 0; }
   .bol-ficha .fc-status { padding: 4px 8px; gap: 8px; grid-template-columns: 1fr 1.3fr; }
   .bol-ficha .fc-ladder li { padding: 3px 6px; }
+  .bol-ficha .section-head { margin: 0 0 3px; } .bol-ficha .bol-bottom { margin-top: 0; } .bol-ficha .fc-do p { margin: 2px 0 0; }
   .bol-ficha .fc-grid, .bol-ficha .fc-grid2 { grid-template-columns: 1.4fr 1fr; gap: 8px; }
   .bol-ficha .fc-cards { grid-template-columns: repeat(3, 1fr); gap: 4px; }
   .bol-ficha .fc-card .fc-what { font-size: 7.5pt; }
@@ -1514,7 +1518,7 @@ ul.feed.clipped > li:nth-child(n + 13) { display: none; }
 .src-t th, .src-t td { overflow-wrap: anywhere; }
 .src-t thead th { overflow-wrap: normal; }
 .src-t tr[hidden], .src-g[hidden] { display: none; }
-#src-h { scroll-margin-top: 130px; }
+#src-h, #bol-privacy { scroll-margin-top: 130px; }
 @media (max-width: 640px) {
   .src-f .input { max-width: none; width: 100%; }
   .src-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
