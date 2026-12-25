@@ -448,9 +448,14 @@ $('dep-filter').addEventListener('change', () => {
   state.shown = PAGE;
   render();
 });
+/** Agrega las siguientes sin rehacer las que ya están: con miles de notas, rehacer todo en cada toque congelaba la página. */
 $('more').addEventListener('click', () => {
+  const all = visible();
+  const antes = state.shown;
   state.shown += PAGE;
-  render();
+  $('list').append(...all.slice(antes, state.shown).map(itemCard));
+  $('list-info').textContent = `${Math.min(all.length, state.shown)} de ${all.length} notas`;
+  $('more').hidden = all.length <= state.shown;
 });
 
 boot();
