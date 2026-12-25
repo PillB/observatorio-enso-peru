@@ -540,7 +540,7 @@ function repinta(slot, texto) {
   const href = foco?.getAttribute('href');
   slot.innerHTML = texto;
   pintado.set(slot, dice);
-  if (foco) ([...slot.querySelectorAll('a[href]')].find((a) => a.getAttribute('href') === href) || $('summary, a', slot))?.focus({ preventScroll: true });
+  if (foco) ([...slot.querySelectorAll('a[href]')].find((a) => a.getAttribute('href') === href) || $('summary', slot) || $('a', slot))?.focus({ preventScroll: true });
 }
 
 /** La franja de rojos y la tarjeta «Su lugar», con la hora de ahora. Se llama al llegar el feed y cada minuto que la

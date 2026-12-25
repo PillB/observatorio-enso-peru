@@ -32,7 +32,7 @@ También se corrigió «Los 1 datos de esta vista» y «Callao y Ica».
 | R3 | Rutas, abajo | Las mismas |
 | R4 | Cinco formas de fallar, abajo | Abajo |
 | R5 | `avisos-hoy.js` es nuevo; el resto son cambios en `app.js`, `zona.js`, `charts.js` y `app.css` | Las mismas |
-| R6 | 84 mutaciones de la franja y de la tarjeta «Su lugar»; se hallan 83. La que queda no cambia nada hoy: toma la hora de un sismo del último boletín leído en vez de la menor, y los avisos ya llegan ordenados. En cada versión sobrevivieron varias al principio, y cada revisión encontró otras que yo no había imaginado | Las de `avisos-hoy.test.mjs` y `zona.test.mjs` |
+| R6 | 112 mutaciones de la franja y de la tarjeta «Su lugar», todas halladas. En cada versión sobrevivieron varias al principio, y cada revisión encontró otras que yo no había imaginado | Las de `avisos-hoy.test.mjs` y `zona.test.mjs` |
 | R7 | La página sin publicación, con una vacía, sin avisos, sin fuentes, con una fuente caída, con el aviso vencido o por empezar, a las 12 horas y un minuto de la lectura, con una copia de 36 horas y un minuto, y con la página abierta toda la noche | Las de `avisos-hoy.test.mjs`, `test_avisos_hoy.py` y `test_red_que_falla.py` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -80,9 +80,25 @@ de la primera versión no veían ninguno, porque se escribieron con los mismos s
 - Cada institución con su palabra: «Peligro extremo», «Nivel 4», «Amenaza de tsunami». La copia que difunde el INDECI de un
   aviso del SENAMHI se nombra así. Las horas son fijas («jueves 24, 22:29») y no «hace 3 h», que envejece y repintaba.
 
-Lo que se repite en las tres revisiones: probé con avisos inventados, de una sola zona y un solo día, o de a uno. Los
+**Lo que halló la cuarta.** Las tres hallaron, cada una por su lado, la misma falla, creada por el arreglo anterior:
+
+- Si el boletín más nuevo de la DHN no se podía leer, borraba la alerta de tsunami del anterior y la franja quedaba azul:
+  «Este sitio no leyó ningún aviso oficial vigente». Solo la DHN termina una alerta, no una falla de lectura. Ahora la
+  alerta sigue y además se dice que el último boletín no se pudo leer. Los 213 boletines guardados se leen bien; la DHN
+  ya cambió una vez una frase y un boletín quedó sin nivel (`hazardparse.py`).
+- Con una alarma de la DHN, la caja era ámbar y la frase siguiente decía «Ninguno… está en rojo». Ahora la caja es roja y
+  dice «Ninguno de los otros».
+- «En rojo ahora: Lima. Llega a rojo: Lima» parecía un error: ahora dice «Otro aviso en rojo». Si solo se ven cuentas, el
+  título del detalle empieza por «Dónde». Una lectura de hace más de seis días lleva su mes.
+
+Lo que se repite en las tres primeras revisiones: probé con avisos inventados, de una sola zona y un solo día, o de a uno. Los
 reales traen tres días con mapas distintos y se encadenan. Desde ahora la franja se prueba con los avisos rojos reales del
-24 de diciembre, juntos y en la víspera, y con los boletines reales de la DHN.
+24 de diciembre, juntos y en la víspera, y con los boletines reales de la DHN. La cuarta agrega otra: al arreglar «lo
+viejo no debe tapar lo nuevo», faltó preguntar qué pasa cuando lo nuevo no se lee.
+
+Gap: un boletín de la DHN que no trae la hora del sismo lleva la hora en que se leyó, y con el archivo lleno puede quedar
+solo, sin la cancelación que vino después. No pasa con los datos de hoy. Va con el cambio de los tsunamis, que toca ese
+lector (`sourcefeed.py`); prueba propuesta: los seis boletines de Kamchatka con el archivo lleno.
 
 ### Decision red team
 

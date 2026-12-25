@@ -53,7 +53,7 @@ const nombres = (codes) => joinEs(codes.map((c) => DEP_NAMES[c]));
 const cuantos = (n, uno, varios) => (n === 1 ? uno : `${n} ${varios}`);
 
 /** Un aviso que puede estar en rojo sin que el sitio lo sepa: sin nivel ni zonas, de un tipo al que sí se le asigna. */
-const porSaber = (a) => AHORA.has(a.phase) && !a.sev && !a.zones.size && !SIN_NIVEL.has(a.status?.code) && !NUM_DHN.test(a.it.url);
+const porSaber = (a) => AHORA.has(a.phase) && !a.sev && !a.zones.size && !SIN_NIVEL.has(a.status?.code);
 /** Las etiquetas del SENAMHI para el rojo en ``levelConflict``: «Rojo», «Umbral rojo» y «Nivel 4» (``severity.SCALES``). */
 export const ES_ROJO = /\brojo\b|\bnivel 4\b/i;
 /** Aquí sale con un nivel menor y otra fuente oficial le da rojo (``levelConflict``: el PDF y el mapa no coinciden). */
@@ -61,20 +61,27 @@ const discrepa = (a) => AHORA.has(a.phase) && ES_ROJO.test(a.conflict?.label || 
 
 /** Un boletín de la DHN en su enlace: «#31-2025-4» es el cuarto del sismo 31 de 2025. */
 const NUM_DHN = /#(\d+-\d{4})-(\d+)$/;
-/** Lo último que dijo la DHN de cada sismo reciente: ``{ n, a, sismo }``, con la hora del sismo. Vale el boletín de número
- * más alto, no el de fecha más nueva: todos llevan la hora del sismo y alguno la corrige hacia atrás (el 28-2026-2). Uno
- * que evalúa no cuenta si después vino «no genera tsunami» o una alerta. */
-function ultimosDhn(alerts, now) {
+const evalua = (a) => a?.status?.code === 'en-evaluacion';
+/** Los boletines de la DHN de cada sismo, por número: ``{ a, sismo, sinLeer }``. ``a`` es el último que se pudo leer, no el
+ * de fecha más nueva: todos llevan la hora del sismo y alguno la corrige hacia atrás (el 28-2026-2). Si el más nuevo no
+ * se pudo leer (``sinLeer``), lo que dijo el anterior sigue: solo la DHN termina una alerta, no una falla de lectura. */
+function porSismo(alerts) {
   const de = new Map();
   for (const a of alerts) {
     const [, id, n] = NUM_DHN.exec(a.it.url || '') || [];
-    if (!id) continue;
-    const x = de.get(id) || { n: 0, sismo: a.date };
-    de.set(id, { ...(Number(n) > x.n ? { n: Number(n), a } : x), sismo: a.date < x.sismo ? a.date : x.sismo });
+    if (id) de.set(id, [...(de.get(id) || []), { n: Number(n), a }]);
   }
-  const hasta = (horas) => [...de.values()].filter((x) => (now - Date.parse(x.sismo)) / H <= horas);
-  return { evalua: hasta(HORAS_EVALUA).some((x) => x.a.status?.code === 'en-evaluacion'),
-    alerta: hasta(HORAS_ALERTA_TSUNAMI).filter((x) => x.a.sev?.rank > 1) };
+  return [...de.values()].map((xs) => {
+    const orden = xs.sort((x, y) => y.n - x.n).map((x) => x.a);
+    const a = orden.find((x) => x.sev || evalua(x));
+    return { a, sinLeer: a !== orden[0], sismo: orden.map((x) => x.date).sort()[0] };
+  });
+}
+/** Lo que vale hoy de la DHN: una evaluación sin respuesta, un boletín que no se pudo leer, y una alerta o una alarma. */
+function ultimosDhn(alerts, now) {
+  const hasta = (horas) => porSismo(alerts).filter((x) => (now - Date.parse(x.sismo)) / H <= horas);
+  const dos = hasta(HORAS_ALERTA_TSUNAMI);
+  return { evalua: hasta(HORAS_EVALUA).some((x) => evalua(x.a) && !x.sinLeer), sinLeer: dos.some((x) => x.sinLeer), alerta: dos.filter((x) => x.a?.sev?.rank > 1) };
 }
 
 /** Las zonas rojas del aviso en un departamento. */
@@ -160,18 +167,24 @@ export function nivelesHoy(feed, now = Date.now()) {
 const corto = (s) => String(s.name || s.id || '').replace(/\s*\(.*$/, '');
 const cuales = (list) => (list.length <= 2 && list.every(corto) ? ` (${joinEs(list.map(corto))})` : '');
 
-const DIA = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+const formato = (o) => new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, ...o });
+const DIA = formato({ weekday: 'long' }), FECHA = formato({ month: 'long', year: 'numeric' });
 /** «jueves 24, 22:29». Una hora fija: «hace 3 h» envejece en una página abierta y haría repintar la franja cada hora. */
 const dia = (iso) => DIA.format(new Date(iso));
-const del = (iso) => (Number.isNaN(Date.parse(iso)) ? 'de una hora que no se conoce' : `del ${dia(iso)}`);
+/** Lo ya pasado; con más de seis días, con su mes: «jueves 24» puede ser el de hace tres meses. */
+function del(iso, now) {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return 'de una hora que no se conoce';
+  return `del ${(now - t > 6 * 24 * H ? FECHA : DIA).format(t)}`;
+}
 
 /** Lo que falta por la lectura: es vieja, una fuente no respondió o lo suyo llegó en una copia vieja. */
 function dudasDeLectura(n, now) {
   const { total, faltan, viejas, copia } = n.fuentes;
   return [
-    (now - Date.parse(n.generatedAt)) / H <= HORAS_VIEJA ? '' : `la última lectura es ${del(n.generatedAt)}`,
+    (now - Date.parse(n.generatedAt)) / H <= HORAS_VIEJA ? '' : `la última lectura es ${del(n.generatedAt, now)}`,
     faltan.length ? `${faltan.length} de ${total} fuentes de avisos no ${faltan.length === 1 ? 'respondió' : 'respondieron'}${cuales(faltan)}` : '',
-    viejas.length ? `lo último de ${cuantos(viejas.length, 'una fuente', 'fuentes')}${cuales(viejas)} es ${del(copia)}` : '',
+    viejas.length ? `lo último de ${cuantos(viejas.length, 'una fuente', 'fuentes')}${cuales(viejas)} es ${del(copia, now)}` : '',
   ];
 }
 
@@ -182,6 +195,7 @@ export function dudas(n, now) {
     n.porSaber ? `el nivel de ${cuantos(n.porSaber, 'un aviso vigente', 'avisos vigentes')} no se pudo leer` : '',
     n.discrepan ? `otra fuente oficial da rojo a ${cuantos(n.discrepan, 'un aviso que aquí sale', 'avisos que aquí salen')} con un nivel menor` : '',
     n.dhn.evalua ? 'el último boletín de la DHN sobre un sismo reciente no dice todavía si genera un tsunami' : '',
+    n.dhn.sinLeer ? 'no se pudo leer el último boletín de la DHN sobre un sismo reciente' : '',
   ].filter(Boolean);
 }
 
@@ -195,7 +209,7 @@ const SIN_DEP = 'su fuente no indica el departamento';
  * debe sacar el estado del ENFEN de la primera pantalla. */
 const caja = (cls, icon, corta, mas, abierta) => html`<div class="notice hoy ${cls}" role="status">${raw(icon)}<div><p>${corta}</p>${mas ? html`<details class="more"${raw(abierta ? ' open' : '')}><summary>${mas[0]}</summary>${mas[1]}</details>` : ''}</div></div>`;
 /** Cuándo se leyó y, si algo llegó en una copia bastante más vieja, de cuándo es esa. */
-const leido = (n) => html`<p>${mapa}. <span class="muted small">Lectura ${del(n.generatedAt)}${n.fuentes.copia && Date.parse(n.generatedAt) - Date.parse(n.fuentes.copia) > 6 * H ? `; una parte, en una copia ${del(n.fuentes.copia)}` : ''}.</span></p>`;
+const leido = (n, now) => html`<p>${mapa}. <span class="muted small">Lectura ${del(n.generatedAt, now)}${n.fuentes.copia && Date.parse(n.generatedAt) - Date.parse(n.fuentes.copia) > 6 * H ? `; una parte, en una copia ${del(n.fuentes.copia, now)}` : ''}.</span></p>`;
 
 const grupos = (motivos) => ORDEN.filter((m) => motivos.has(m)).map((m) => [m, motivos.get(m)]);
 const conDep = (x, deps) => [deps, x.sinLugar ? SIN_DEP : ''].filter(Boolean).join('; ');
@@ -209,7 +223,7 @@ function aLaVista(motivos, dichos = []) {
   return grupos(motivos).map(([m, x]) => (m === OTROS ? [m, { ...x, deps: x.deps.filter((d) => !ya.has(d)) }] : [m, x])).filter(([, x]) => x.deps.length || x.sinLugar);
 }
 const total = (de) => de.reduce((k, [, x]) => k + x.deps.length, 0);
-const cortas = (de, muchos = total(de) > 10) => de.map(([m, x]) => corta(m, x, muchos));
+const cortas = (de, muchos) => de.map(([m, x]) => corta(m, x, muchos));
 const hasta = (f) => (f.plazo ? `hasta el ${dia(f.plazo)}${f.sigue ? `, y sigue con otro aviso hasta el ${dia(f.sigue)}` : ''}` : `emitido el ${dia(f.date)}, sin hora de término`);
 const desde = (f) => (f.plazo ? `desde el ${dia(f.plazo)}` : 'sin hora de inicio');
 /** Las filas de una institución, juntas las que tienen el mismo plazo: «Piura y Tumbes, hasta el sábado 26, 23:59; …». */
@@ -223,34 +237,50 @@ const largas = (motivos, frase) => grupos(motivos).flatMap(([m, x]) => [...new S
   .map((q) => html`<li><strong>${m}</strong>, ${q}: ${porPlazo(x.filas.filter((f) => f.quien === q), frase)}.</li>`));
 /** Los rojos que vienen, con quién los dio y desde cuándo. */
 const loQueViene = (n) => (n.viene.size ? html`<p>Llegan a rojo en los próximos días:</p><ul>${largas(n.viene, desde)}</ul>` : '');
-/** A la vista. Con rojos de ahora, los nombres de los dos juntos cuentan para decir solo cuántos: la franja no debe
- * sacar el estado del ENFEN de la primera pantalla. */
-function viene(n) {
-  const ahora = aLaVista(n.motivos), sigue = [...n.motivos.values()].flatMap((x) => x.filas.filter((f) => f.sigue).map((f) => f.d));
+/** Los que vienen, a la vista: donde ese peligro no está en rojo (``nuevos``) y donde ya lo está y habrá otro aviso
+ * después (``otros``). «En rojo ahora: Lima. Llega a rojo: Lima» se leía como un error. */
+function losQueVienen(n) {
+  const sigue = [...n.motivos.values()].flatMap((x) => x.filas.filter((f) => f.sigue).map((f) => f.d));
   const de = aLaVista(n.viene, sigue);
-  return de.length ? html` <strong>Llega a rojo en los próximos días:</strong>${cortas(de, total([...ahora, ...de]) > 10)}` : '';
+  const parte = (ya) => de.map(([m, x]) => { const hay = n.motivos.get(m); return [m, { deps: x.deps.filter((d) => Boolean(hay?.deps.includes(d)) === ya), sinLugar: x.sinLugar && Boolean(hay?.sinLugar) === ya }]; })
+    .filter(([, x]) => x.deps.length || x.sinLugar);
+  return { nuevos: parte(false), otros: parte(true) };
 }
-const deTsunami = (n) => (n.motivos.has(TSUNAMI) || n.dhn.evalua || n.dhn.alerta.length ? DHN : '');
+/** Los rojos que se ven sin abrir nada. Con más de diez nombres en total se dice cuántos: la franja no debe sacar el
+ * estado del ENFEN de la primera pantalla. ``cuenta``: si algún nombre quedó solo en el detalle, su título lo dice. */
+function aPrimeraVista(n) {
+  const ahora = aLaVista(n.motivos), { nuevos, otros } = losQueVienen(n), todos = [...ahora, ...nuevos, ...otros], muchos = total(todos) > 10;
+  const linea = (t, de) => (de.length ? html` <strong>${t} en los próximos días:</strong>${cortas(de, muchos)}` : '');
+  return { ahora: cortas(ahora, muchos), viene: html`${linea('Llega a rojo', nuevos)}${linea('Otro aviso en rojo', otros)}`, hay: nuevos.length + otros.length > 0, cuenta: muchos && todos.some(([, x]) => x.deps.length > 3) };
+}
+const titulo = (v, resto) => (v.cuenta ? `Dónde, quién los dio y ${resto}` : `Quién los dio y ${resto}`);
+const deTsunami = (n) => (n.motivos.has(TSUNAMI) || n.dhn.evalua || n.dhn.sinLeer || n.dhn.alerta.length ? DHN : '');
 /** Lo que la DHN tiene dicho de un tsunami, con su palabra, aunque su nivel no sea el rojo: va primero. */
-const alertaDhn = (n) => n.dhn.alerta.map(({ a, sismo }) => html`<strong>${a.sev.label} de la DHN</strong> por el sismo ${del(sismo)}: vea el <a href="${a.it.url}" rel="noopener" target="_blank">boletín de la DHN</a>. `);
+const alertaDhn = (n, now) => n.dhn.alerta.map(({ a, sismo }) => html`<strong>${a.sev.label} de la DHN</strong> por el sismo ${del(sismo, now)}: vea el <a href="${a.it.url}" rel="noopener" target="_blank">boletín de la DHN</a>. `);
+
+/** Cuántos leyó, cuando ninguno está en rojo. ``otros``: ya se dijo antes una alerta de la DHN. */
+function leidos(n, otros) {
+  if (!n.vigentes) return `Este sitio no leyó ningún ${otros ? 'otro ' : ''}aviso oficial vigente.`;
+  return `Ninguno de los ${otros ? 'otros ' : ''}avisos oficiales vigentes que leyó este sitio (${n.vigentes}) está en rojo.`;
+}
 
 function sinRojo(n, now, abierta) {
-  const otros = [[2, 'naranja'], [1, 'amarillo']].filter(([k]) => n[k].length).map(([k, t]) => html`<li>En ${t}: ${nombres(n[k])}.</li>`);
-  const mas = [n.viene.size ? 'Quién los dio y desde cuándo' : otros.length ? 'Qué otros niveles hay' : 'De cuándo es esta lectura',
-    html`${loQueViene(n)}${otros.length ? html`<p>Hoy:</p><ul>${otros}</ul>` : ''}${deTsunami(n)}${leido(n)}`];
-  const antes = alertaDhn(n);
-  const no = dudas(n, now);
-  if (no.length) return caja('notice-warn', ICON.triangle, html`${antes}<strong>No sabemos si hay avisos oficiales en rojo ahora:</strong> ${joinEs(no)}. Véalos en ${fuentes}.${viene(n)}`, mas, abierta);
-  const leidos = n.vigentes ? `Ninguno de los avisos oficiales vigentes que leyó este sitio (${n.vigentes}) está en rojo.` : `Este sitio no leyó ningún ${antes.length ? 'otro ' : ''}aviso oficial vigente.`;
-  if (n.viene.size || antes.length) return caja('notice-warn', ICON.triangle, html`${antes}${leidos}${viene(n)}`, mas, abierta);
-  return caja('notice-info', ICON.info, html`${leidos} Eso no quiere decir que no haya peligro.`, mas, abierta);
+  const v = aPrimeraVista(n), antes = alertaDhn(n, now), no = dudas(n, now);
+  const niveles = [[2, 'naranja'], [1, 'amarillo']].filter(([k]) => n[k].length).map(([k, t]) => html`<li>En ${t}: ${nombres(n[k])}.</li>`);
+  const mas = [v.hay ? titulo(v, 'desde cuándo') : niveles.length ? 'Qué otros niveles hay' : 'De cuándo es esta lectura',
+    html`${loQueViene(n)}${niveles.length ? html`<p>Hoy:</p><ul>${niveles}</ul>` : ''}${deTsunami(n)}${leido(n, now)}`];
+  // Una alarma de la DHN es su nivel más alto: la caja es la roja aunque no haya otro aviso en rojo.
+  const [cls, icon] = n.dhn.alerta.some((x) => x.a.sev.rank === ROJO) ? ['notice-alert', ICON.octagon] : ['notice-warn', ICON.triangle];
+  if (no.length) return caja(cls, icon, html`${antes}<strong>No sabemos si hay ${antes.length ? 'otros ' : ''}avisos oficiales en rojo ahora:</strong> ${joinEs(no)}. Véalos en ${fuentes}.${v.viene}`, mas, abierta);
+  if (v.hay || antes.length) return caja(cls, icon, html`${antes}${leidos(n, antes.length)}${v.viene}`, mas, abierta);
+  return caja('notice-info', ICON.info, html`${leidos(n)} Eso no quiere decir que no haya peligro.`, mas, abierta);
 }
 
 function conRojo(n, now, abierta) {
-  const no = dudas(n, now);
+  const v = aPrimeraVista(n), no = dudas(n, now);
   return caja('notice-alert', ICON.octagon,
-    html`${alertaDhn(n)}<strong>Avisos oficiales en rojo ahora${n[3].length ? ', en zonas de' : ''}:</strong>${cortas(aLaVista(n.motivos))}${viene(n)}${no.length ? html` <strong>Puede haber más:</strong> ${joinEs(no)}.` : ''}`,
-    ['Quién los dio y hasta cuándo', html`<ul>${largas(n.motivos, hasta)}</ul>${loQueViene(n)}${deTsunami(n)}<p>${telefonos}</p>${leido(n)}`], abierta);
+    html`${alertaDhn(n, now)}<strong>Avisos oficiales en rojo ahora${n[3].length ? ', en zonas de' : ''}:</strong>${v.ahora}${v.viene}${no.length ? html` <strong>Puede haber más:</strong> ${joinEs(no)}.` : ''}`,
+    [titulo(v, 'hasta cuándo'), html`<ul>${largas(n.motivos, hasta)}</ul>${loQueViene(n)}${deTsunami(n)}<p>${telefonos}</p>${leido(n, now)}`], abierta);
 }
 
 /** La franja. ``feed``: undefined mientras se lee, null si no se pudo leer. ``abierta``: con el detalle a la vista. */

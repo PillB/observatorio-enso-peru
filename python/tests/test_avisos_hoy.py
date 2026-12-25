@@ -80,7 +80,13 @@ def test_la_portada_abierta_toda_la_noche_avanza_con_la_hora(site, browser):  # 
         expect(mapa).to_be_focused()
         expect(lugar).to_contain_text("Nivel más alto hoy: Rojo aquí")
         assert "Puede haber más" not in franja.inner_text()
+        franja.locator("summary").focus()
         pg.clock.fast_forward("05:00:00")
         expect(franja).to_contain_text("Puede haber más: la última lectura es del jueves 24, 22:29")
+        expect(franja.locator("summary")).to_be_focused()
+        # Vencido el aviso, el texto trae enlaces antes del título del detalle: el foco no salta a uno de ellos.
+        pg.clock.fast_forward(60 * 3600 * 1000)
+        expect(franja).to_contain_text("No sabemos si hay avisos oficiales en rojo ahora")
+        expect(franja.locator("summary")).to_be_focused()
     finally:
         ctx.close()
