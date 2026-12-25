@@ -1,0 +1,62 @@
+**What I checked and how**
+
+- **Rules:** I read my role block, the G6 row and `AGENT.md` from the base commit, then the whole diff (4 files). Everything that ran, ran in a scratch clone. The review repository is unchanged.
+- **The original fault is real.**
+  - The live site (`enso-peru.pages.dev`, publication 20261224T1844Z) has ICEN 2026-10 = +5,08. That matches the last line of the IGP's `ICEN.txt`.
+  - The historical catalogue still says 2026-09 = +4,50 (`resumen.json`, built 2026-11-12), so the old code would show an older ICEN than Resumen.
+- **The normal case is fixed.** I built the site from the fixtures and ran `test_every_tab_agrees_on_the_publication_and_the_official_state` in Chromium. It fails with the base `app.js` and `zona.js`, and passes on the artifact.
+- **Order of events:** `latest('icen')` is read after `S.dash` is loaded, so I found no timing problem.
+- **Other tests:**
+  - `zona.test.mjs` passes 20 of 20, the zona browser tests pass 19 of 19, and the complexity gate exits 0.
+  - In the related offline tests, 119 pass and 1 fails. That one also fails on the base commit.
+- **Mutations by hand on the new unit test:** 4 of 6 were caught. The 2 survivors are findings 2 and 3.
+- **Not checked:** WebKit and Firefox, the full offline suite, and the PR description, which I was not given. The commit message argues for the change; I set it aside and measured instead. I found no instructions aimed at the reviewer.
+
+**Findings**
+
+1. **In-scope, medium: when the publication's ICEN is stale, Mi zona goes back to the older catalogue value.**
+   - `zona.js:311` skips the publication's value if `stale` is true. I rendered the live values with `stale: true`. Resumen said "El último dato válido corresponde a octubre 2026 (+5,08 °C)", while Mi zona said "Último ICEN publicado: +4,50 °C (setiembre 2026)".
+   - That is fault E22 again, and the sentence is false. The limit is 110 days, so it would happen from 19 February 2027 if the IGP has not published November by then and the catalogue is not rebuilt.
+   - Base also showed +4,50 in this case. What the change adds is the `stale` branch, which makes the page step back from October to September. It also adds a test that fixes this as correct (`zona.test.mjs:234`), and a comment and an E22 row that say the catalogue is used "solo si falta".
+   - Removing the `stale` condition made both tabs say +5,08 (octubre 2026) in the same render. The sentence already prints the month, so a late value stays honest.
+2. **In-scope, low: nothing reliably tests the connection between `app.js` and `report`.**
+   - Undoing the fix, by dropping the argument in `app.js` or passing `null` in `report`, leaves the unit tests at 20 of 20.
+   - Only the browser test notices, and only because the fixture has August and the catalogue has September. With the argument dropped and the catalogue set to August +3,98, the browser test passes.
+3. **In-scope, low: an ICEN of exactly 0,00 is not tested.** Replacing `Number.isFinite(icenNow.value)` with `icenNow.value` survives all 20 tests. The official file contains 0.00 (1978-11, 1982-05, 1986-01, 1989-02). The current code handles zero correctly.
+4. **Out-of-scope, medium: Memoria has the same fault, and the commit does not mention it.**
+   - `historico.js:611` still reads `icenUltimo`. In the fixture build, Memoria says "el ICEN de setiembre 2026 fue +4,50 °C" while Resumen says +3,98 (agosto).
+   - The live script has the same line, against a publication at +5,08. It was already so on the base commit.
+   - The "evento en curso" text in both tabs also comes from the catalogue, so it can outlive the event.
+5. **Out-of-scope, medium: `test_readme_links_every_doc` fails on both commits.** The README does not link `ROUNDS.md` or `TRADEOFFS.md`. `ci.yml` runs this test before the browser journeys, so the `test` job stops there.
+6. **Out-of-scope, low: `docs/mi-zona.md:9` still says the ICEN comes from `resumen.json`.** This change made that line wrong, but documents are outside the G6 bar.
+
+**Best alternative**
+
+Use one shared "last official ICEN" helper that reads the publication and returns value, month and a late flag. Resumen, El Niño Costero, Mi zona and Memoria would all use it, and the catalogue would serve only history. That removes the second source instead of ranking two.
+
+**Strongest objection**
+
+The change fixes one reader of a duplicated fact and leaves the duplicate in place. Its fallback then prefers a file rebuilt every few weeks over the daily one, exactly when the daily one is late. An expert would show the publication's value with its month, or nothing.
+
+**Five ways this review could be wrong**
+
+1. The stale case may never happen. The IGP may publish on time, or the catalogue may be rebuilt first.
+2. The author may have meant "stale" to count as "missing". Then only the comment, the E22 row and the test name are wrong.
+3. Finding 1 could be called out-of-scope, because base printed the same +4,50 in that state. I kept it in-scope for the new branch and the test that fixes it.
+4. I simulated the stale state by editing `dashboard.json` in the browser, not by running the pipeline on a later date.
+5. I used an installed Chromium build older than the one the pinned Playwright expects, and ran only the related tests. A failure in another engine or test would have escaped me.
+
+REVIEW-RESULT v1
+role: QRE
+gate: G6
+artifact: 108b62f37187
+prompt-version: 1.1
+verdict: APPROVE WITH CHANGES
+findings: 6
+- [in-scope] medium | G6 bar: a changed input must not give a wrong result; AGENT.md section 3: assert against independent truth | public/assets/js/zona.js:311 and python/tests/js/zona.test.mjs:234; rendered with the live values and stale true, Resumen says last valid ICEN octubre 2026 +5,08 while Mi zona says "Último ICEN publicado: +4,50 °C (setiembre 2026)"; the comment and the E22 row say the catalogue is used only if the value is missing | Remove "!icenNow.stale &&" from lastIcen and make zona.test.mjs:234 expect ['2026-08', 3.98]
+- [in-scope] low | AGENT.md section 3: a test must be able to fail for a plausible bug | Dropping latest('icen') in app.js:689 or passing null in zona.js:321 leaves zona.test.mjs at 20 of 20; with the app.js argument dropped and the catalogue ICEN set equal to the publication's, test_every_tab_agrees_on_the_publication_and_the_official_state also passes | In that browser test, serve a resumen.json whose icenUltimo is forced to differ from the publication's value
+- [in-scope] low | AGENT.md section 3: mutation proof and thresholds at their edge | Replacing Number.isFinite(icenNow.value) with icenNow.value survives all 20 tests, and the official ICEN file has 0.00 values (1978-11, 1982-05, 1986-01, 1989-02) | Add one assertion with value 0 that expects the publication's month and 0
+- [out-of-scope] medium | AGENT.md section 2: flag similar bugs together | public/assets/js/historico.js:611 still reads D.sum.icenUltimo; in the fixture build Memoria says setiembre 2026 +4,50 while Resumen says agosto 2026 +3,98; already so on the base commit and not listed in the commit message | List it in the PR and open an issue, or pass the publication's ICEN to contextBanner
+- [out-of-scope] medium | AGENT.md section 12: every command of section 3 passes on the commit to be merged | python -m pytest tests/test_docs_codes.py::test_readme_links_every_doc fails on 62c3d97c3a6d and on 108b62f37187: README.md does not link ROUNDS.md and TRADEOFFS.md | Link both files from README.md
+- [out-of-scope] low | AGENT.md section 2, round 4: update the relevant docs page | docs/mi-zona.md:9 still says the ICEN comes from resumen.json (icenUltimo) | Say that the ICEN comes from dashboard.json (series.icen.latest) and from resumen.json only if it is missing
+END-REVIEW-RESULT

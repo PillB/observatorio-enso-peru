@@ -1,0 +1,71 @@
+**QRE review, gates G1+G3b+G6: `6065ffa8fd16` against `f57f591360ea`**
+
+**What I checked and how**
+- `docs/process/REVIEW_ROLES.md` does not exist on the base commit, so I read my role block and gates from the artifact. `AGENT.md` sections 3 and 4 came from the base.
+- `ROUNDS.md` and sections 9 and 10 of the policy carry the author's own case for the change. I set it aside. I found no instruction planted for a reviewer.
+- I read the whole diff except `docs/RESEARCH.md` and the two recorded reviewer outputs, which I only skimmed. I also read `ci.yml` and `observatory.yml`.
+- In a scratch copy I ran the four touched test files: 79 passed, 6 skipped. All six skips are because ESLint is not installed, so I did not see `test_the_ceiling_holds_for_javascript_too` run.
+- I ran `scripts/review/verdict.mjs` on hand-made reviews, applied 15 mutations to it and 5 to the policy document, and simulated a union merge.
+- **G3b (V):** no clause of my veto scope is touched. There is no new scheduled job and no release step, and the new script has no dependencies. I did not check the `test` status on GitHub.
+- **G1 (A):** alternatives, five objections per decision and numbered trade-offs are present. The facts I checked hold: 28 past failures, 30 hours in the watchdog, and 3 days to redeploy on Cloudflare. I approve the design at G1.
+- **G6 (D):** the bar is not met. The parser exists so that a broken review never counts as approval, and two ordinary inputs break that.
+
+**Findings, most severe first**
+1. **High, in scope. An unfinished review becomes "APPROVE WITH CHANGES".**
+   - One run with `verdict: ADVICE ONLY` and one in-scope finding, read with `--level D`, returns `APPROVE WITH CHANGES`, exit 1. Without the finding, the same run correctly returns `NOT REVIEWED`, exit 2.
+   - Two `ADVICE ONLY` runs plus one `APPROVE WITH CHANGES` also return `APPROVE WITH CHANGES`.
+   - Cause: `verdict.mjs:67-70` raises the outcome because of the finding before it checks for advice only.
+   - This contradicts `REVIEW_ROLES.md:455`, and line 533, which promises the reviewer "The parser records it as not reviewed". A reviewer that runs out of time with findings in hand is the normal case.
+   - The fix below gave `NOT REVIEWED` in my scratch copy, and all 9 parser tests still passed.
+2. **High, in scope. The command accepts wrong options silently and can lose a veto.**
+   - `--level=D veto.txt ok.txt` returns `APPROVE`, exit 0, with no findings. The parser takes `veto.txt` as the value of an option called `level=D` (`verdict.mjs:100-108`).
+   - `--level d`, or leaving `--level` out, turns a decider's `ADVICE ONLY` into exit 0, "nothing changes the gate".
+3. **Medium, in scope. The command's tests miss the behaviour that matters.**
+   - Three mutants survive all 9 tests: `APPROVE WITH CHANGES` exiting 0, the command discarding `--level`, and the command printing only the first run's findings.
+   - No command test passes `--level` or a review that asks for changes (`review-verdict.test.mjs:93-115`).
+4. **Low, in scope. Lines the parser does not recognise are ignored.**
+   - A block with `findings: 0` and a line `* [in-scope] critical ...` parses as `APPROVE`, exit 0.
+   - A finding with a blank evidence cell also parses.
+5. **Low, in scope. An off-card run hides a valid veto.**
+   - A valid veto plus a run for another commit returns `NOT REVIEWED`, with only "a run does not match the run card".
+   - `REVIEW_ROLES.md:468-469` says a valid veto counts even if another run broke. The gate stays open, so this fails closed.
+6. **Low, in scope. The red-team test passes on an unnumbered heading.**
+   - A new file in `docs/process/` with `## Decision red team` and one unresolved item passes all 26 tests. With `## 3. Decision red team` it fails as it should.
+   - `AGENT.md:78` asks only for "a 'Decision red team' heading".
+7. **Low, out of scope. `merge=union` can drop a line from the log.**
+   - I merged two branches that each added an entry to `ROUNDS.md`. The first entry lost its "Revisión de este cambio" line, with no conflict shown.
+   - T11 does not state this loss.
+8. **Low, out of scope. The policy's form tests now run in the job that publishes the site.**
+   - `observatory.yml:101-103` runs the whole non-browser suite before publishing. If two merged PRs leave a dead trigger path, hazard updates stop over a document.
+   - `test_agent_md.py` already had this effect on the base.
+
+**Best alternative to this change**
+Publish from a release tag, or put a required owner approval on the deploy environment, and make the parser a CI check that reads a committed run card. The card would list role, gate, level and expected number of runs. That enforces two or three gates in code, and nobody types a level by hand.
+
+**Strongest objection from an expert**
+The policy is large and almost none of it is enforced (T9, D5.3), and its tests check form only. I replaced ADV's veto scope with "anything unsafe." and deleted the trigger row for `severity.py` and `zonas.py`; all 26 tests passed both times. DORA's page on change approval also reports no evidence that formal external review lowers change failure rates. The one executable part is the parser, so it has to be right.
+
+**Five ways this review could be wrong**
+1. The parser is not wired into CI, so a person reading the PR might notice an unfinished review. That would make findings 1 and 2 medium.
+2. Exit 1 also means "changes asked". A careful caller might not treat it as an approval once the finding is fixed.
+3. The owner's reference code has the same flaw as finding 1. I judge it against the rule this change adds, not against the reference.
+4. I did not run the JavaScript ceiling test, the browser suite or the GitHub checks, and I did not recompute the session counts (421, 105, 86, 62). A fault there would be missed.
+5. I am one run, probably of the same model family as the author. I spent most of the effort on the parser, so weak clauses in the policy may have passed.
+
+REVIEW-RESULT v1
+role: QRE
+gate: G1+G3b+G6
+artifact: 6065ffa8fd16
+prompt-version: 1.2
+verdict: VETO
+scope: G6 bar in section 4, the code: nobody could make it give a wrong result by changing the input (findings 1 and 2)
+findings: 8
+- [in-scope] high | G6 bar (code) and REVIEW_ROLES.md:455 and :533, advice only from D, V or A is not reviewed | verdict.mjs:67-70: one ADVICE ONLY run with one in-scope finding and --level D returns APPROVE WITH CHANGES, exit 1; without the finding it returns NOT REVIEWED, exit 2 | At the top of mostSevere return NOT REVIEWED if card.level is D, V or A and any run says ADVICE ONLY; add a test with a finding and one with mixed runs
+- [in-scope] high | G6 bar (code), a wrong result by changing the input | verdict.mjs:100-108: "--level=D veto.txt ok.txt" returns APPROVE, exit 0, and the veto is lost; "--level d" or no --level lets ADVICE ONLY exit 0 | Accept only the five known options, require --level to be one of D, V, A, S or C, and exit 2 on anything else; add a test for each case
+- [in-scope] medium | G6 bar (tests), AGENT.md section 3, mutation proof | review-verdict.test.mjs:93-115: mutants "APPROVE WITH CHANGES exits 0", "the command drops --level" and "only the first run's findings are printed" survive all 9 tests | Add command tests for APPROVE WITH CHANGES exit 1, ADVICE ONLY with --level D exit 2, and findings that come only from the second run
+- [in-scope] low | G6 bar (code) and prompt rule 3, no evidence no finding | verdict.mjs:59: a block with "findings: 0" and a line "* [in-scope] critical ..." returns APPROVE, exit 0; a finding with a blank evidence cell also parses | Reject any non-empty line in the block that is neither a known key nor a finding, and require a non-space character in each cell
+- [in-scope] low | G6 bar (code) and REVIEW_ROLES.md:468-469, one valid veto counts even if another run broke | verdict.mjs:91-94: a valid veto plus a run for another commit returns NOT REVIEWED and does not mention the veto | Treat an off-card run as a broken run, then apply the veto rule to the runs that match the card; add a test
+- [in-scope] low | G6 bar (tests), AGENT.md section 3, a test must be able to fail | test_review_roles.py:258: a new docs/process file with "## Decision red team" (no number) and one unresolved item passes all 26 tests; with a number it fails | Make the section number optional for this heading and add that case as a fixture
+- [out-of-scope] low | AGENT.md section 1, state every trade-off | .gitattributes merge=union: a simulated merge of two new ROUNDS.md entries dropped the "Revisión de este cambio" line of one, with no conflict; T11 does not say so | State the loss in T11, or use one file per entry
+- [out-of-scope] low | REVIEW_ROLES.md section 6, current data ranks above process | observatory.yml:101-103 runs the new policy form tests before publishing, so a dead path in a document can stop hazard updates; test_agent_md.py already did this on the base | Mark the document tests and leave them out of the publishing job, keeping them in ci.yml
+END-REVIEW-RESULT

@@ -1954,9 +1954,9 @@ def test_the_browser_checks_run_in_parallel():
 
 def test_the_offline_suite_runs_in_parallel_everywhere():
     """En serie tardaba 8,5 min en cada PR, en cada publicación y en la sonda semanal; con los 4 núcleos, unos 3."""
-    commands = [r for name in ("ci.yml", "observatory.yml") for r in _corridas(name) if '-m "not browser"' in r]
+    commands = [r for name in ("ci.yml", "observatory.yml") for r in _corridas(name) if '-m "not browser' in r]
     commands += [line for line in (obs.REPO / ".github" / "scripts" / "registry-gate.sh").read_text(encoding="utf-8").splitlines()
-                 if '-m "not browser"' in line]
+                 if '-m "not browser' in line]
     assert len(commands) == 3
     for command in commands:
         assert "-n auto --dist worksteal" in command, command

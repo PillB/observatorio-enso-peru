@@ -288,6 +288,28 @@ def test_the_ceiling_itself_is_allowed(tmp_path, capsys):
     assert code == 0 and "0 pasan el techo 10" in out
 
 
+def test_the_ceiling_holds_for_javascript_too(tmp_path, capsys):
+    """La misma frontera por la puerta entera y con ESLint de verdad: una función de JavaScript con 10 pasa y con una
+    rama más falla. n «if» dan una complejidad de n + 1."""
+    need_js()
+    js = lambda n: "export function edge(x) {\n" + "".join(  # noqa: E731
+        f"  if (x === {i}) return {i};\n" for i in range(n)) + "  return -1;\n}\n"
+    root = _js_repo(tmp_path, {"web/m.js": js(9)})
+    (root / "config").mkdir()
+    assert C.main(["--root", str(root), "--rebaseline"]) == 0
+    capsys.readouterr()
+    assert C.main(["--root", str(root)]) == 0
+    assert "0 pasan el techo 10" in capsys.readouterr().out
+    (root / "web" / "m.js").write_text(js(10), encoding="utf-8")
+    assert C.main(["--root", str(root)]) == 1
+    assert "[NUEVA] web/m.js:1 edge: complejidad 11 > techo 10" in capsys.readouterr().err
+
+
+def test_the_ceiling_is_the_one_nist_recommends():
+    """Subirlo pide la aprobación escrita del propietario (AGENT.md, sección 4): esta prueba lo hace visible."""
+    assert C.CEILING <= 10
+
+
 def test_update_never_grandfathers_a_new_offender(tmp_path, capsys):
     root = mini_repo(tmp_path, ifs("big", 11), {})
     before = (root / C.BASELINE_REL).read_bytes()

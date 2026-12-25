@@ -1,0 +1,68 @@
+**DOM+DSV review, gate G4: `108b62f37187` against `62c3d97c3a6d`**
+
+**What I checked and how**
+- I read the base-commit rules (REVIEW_ROLES sections 0, 2, 3, 4, 6 and 7, and AGENT.md), then the whole diff (4 files). I also followed the ICEN from `observatory.py` through `freshness.py` and `app.js` to `zona.js`, and on the catalogue side `build_historico.py`, `resumen.json` and `historico.js`.
+- The commit message argues for the change. I set it aside and reproduced the problem myself.
+- **Institution's source**, opened today: `http://met.igp.gob.pe/datos/ICEN.txt` ("Versión oficial") ends in 2026-08 3.98, 2026-09 4.50, 2026-10 5.08.
+- **Live publication** `20261224T1844Z-726c002d` on enso-peru.pages.dev: `series.icen.latest` is 2026-10, +5.08, not stale. This matches IGP. The catalogue's `icenUltimo` is still 2026-09, +4.50.
+- **Rendered pages**: I served base and head from a scratch copy with the live data, in Chromium, for `#/zona?area=20`.
+
+| Version | Text in Mi zona | Resumen |
+|---|---|---|
+| Base | "Último ICEN publicado: +4,50 °C (setiembre 2026)" (wrong today) | +5,08 octubre |
+| Head | "Último ICEN publicado: +5,08 °C (octubre 2026)" (right, equals IGP) | +5,08 octubre |
+
+- **Degraded cases**: I rendered two edited publications, one with a stale ICEN and one with a carried August ICEN.
+- **Tests**:
+  - `zona.test.mjs` passes 20 of 20.
+  - `test_every_tab_agrees_on_the_publication_and_the_official_state` fails on base and passes on head with the live data. The installed Chromium build is older than the one Playwright expects, so I pointed Playwright at it from a scratch folder.
+  - Three mutations of `lastIcen` each fail the new unit test: dropping the stale check, swapping period and value, and removing the fallback. Unwiring it from `report()` passes the unit test; only the browser test covers the wiring.
+- **DSV**: the change adds or alters no accuracy, probability, skill, ranking or "better than" statement. The ICEN is quoted from the institution, so none of the three DSV clauses applies.
+- **DOM**: value, unit, sign and month match the official file. The provisional ICEN is not mixed in. No level, colour or threshold changes, and nothing reads as "no danger".
+- No text in the artifact tried to instruct the reviewer.
+
+**Findings, most severe first**
+
+None is in-scope: each was already on base or falls outside both written veto scopes.
+
+1. **Medium, already on base. A stale ICEN is replaced by an older one, with no mark.**
+   - With the live data and `stale: true`, Resumen says "Dato actual no disponible" and gives octubre +5,08 as the last valid value.
+   - Mi zona, under "Hoy", says "Último ICEN publicado: +4,50 °C (setiembre 2026)". That is untrue, because the site already holds October.
+   - Base printed the same line, so this is not a regression. But the new test (`zona.test.mjs:234`) fixes it as expected, while the comment and E22 say the catalogue is used "solo si falta".
+2. **Low, new with this change. A carried value is not labelled.**
+   - If the publication carries an old copy and the catalogue is newer, Mi zona now says "Último ICEN publicado: +3,98 °C (agosto 2026)" while the site holds September.
+   - Resumen adds "último dato válido conservado"; Mi zona adds nothing. Both values are "extraordinaria", so no category changes.
+3. **Low, already on base. The figure has its date but not its institution.**
+   - The line names neither ENFEN nor IGP, nor "oficial", although ENFEN has also published a temporary November ICEN (+5,20).
+   - The freshness panel on this tab does not list the ICEN.
+4. **Low, already on base. The same bug remains in Memoria.** `historico.js:611` still reads the catalogue. Today Memoria says setiembre +4,50. The sentence is dated and true, but Mi zona links to it and the two now differ.
+5. **Low. `docs/mi-zona.md:9` is now false.** It still gives `resumen.json` (`icenUltimo`) as the source of the ICEN.
+
+**Best alternative**
+
+Use one shared helper for every tab that returns the publication's ICEN with its period, `stale`, `carried` and institution. Mi zona and Memoria would print the same marks as Resumen, and the catalogue value would be used only if the publication has none. This closes findings 1 to 4. The change here is smaller and already corrects the value people see today.
+
+**Strongest expert objection**
+
+"Último publicado" is a claim about the institution, not about this site's files. The code picks by file, never compares the two periods and drops the staleness flag. When a source fails, the sentence can therefore name a month that is not the last one published. The same sentence also joins an event status from an undated November catalogue with an ICEN from today's publication.
+
+**Five ways this review could be wrong**
+1. I simulated the stale and carried cases by editing `dashboard.json`. I did not measure how often IGP is late or down, so findings 1 and 2 may be rarer or more common than I assume.
+2. I rated finding 1 out-of-scope because base prints the same text. Someone could argue that a new function and a new test that adopt the behaviour make it part of this change.
+3. I rendered one place (Piura) at desktop size in Chromium only. I did not check phones, WebKit or a screen reader.
+4. My scratch site mixed the artifact's code with today's live data, and two data files I requested by guessed names returned 404. The deployed site already contains `lastIcen` in a later version of `zona.js`, so what people see now is not exactly this commit.
+5. I did not run the full suite or the complexity gate. `report()` is on the frozen list and was edited here, so that check belongs to QRE at G6.
+
+REVIEW-RESULT v1
+role: DOM+DSV
+gate: G4
+artifact: 108b62f37187
+prompt-version: 1.1
+verdict: APPROVE
+findings: 5
+- [out-of-scope] medium | REVIEW_ROLES section 0 (an index that fails shows the last valid value with its date, marked late) and AGENT.md section 5; same output on base | public/assets/js/zona.js:311-312; rendered with the live publication and icen.latest.stale=true: Mi zona says "Último ICEN publicado: +4,50 °C (setiembre 2026)" while Resumen says "Dato actual no disponible", last valid octubre +5,08; python/tests/js/zona.test.mjs:234 fixes this as expected | When the publication's value is stale, return that value and period with a visible "atrasado" mark; use the catalogue only if the publication has no value; correct the stale assertion
+- [out-of-scope] low | AGENT.md section 5 (a carried copy is not a live read, and is labelled on the site); new with this change, but in no veto clause | public/assets/js/zona.js:311 ignores icenNow.carried; rendered with a carried August value: "Último ICEN publicado: +3,98 °C (agosto 2026)" while the catalogue holds setiembre +4,50; Resumen adds "último dato válido conservado", Mi zona does not | Pass carried through and add the same words after the month
+- [out-of-scope] low | DOM veto clause 5 (figure quoted from an institution without its source beside it); already on base | public/assets/js/zona.js:337 names neither ENFEN nor IGP nor "oficial", although ENFEN also published a temporary ICEN for noviembre (+5,20); python/enso/freshness.py:49 leaves "icen" out of the Mi zona panel | Write "Último ICEN oficial (ENFEN)" and add "icen" to VIEWS["zona"]
+- [out-of-scope] low | AGENT.md section 2 (flag similar bugs together); already on base | public/assets/js/historico.js:611 still reads D.sum.icenUltimo; rendered today: Memoria says setiembre +4,50, Resumen and Mi zona say octubre +5,08 | Use the publication's ICEN in contextBanner too, or list this hit in the PR as not fixed
+- [out-of-scope] low | AGENT.md section 2, round 4 (update the relevant docs page) | docs/mi-zona.md:9 still says the ICEN comes from resumen.json (icenUltimo), which this change makes false | Say the ICEN comes from dashboard.json (series.icen.latest), and from resumen.json only as the fallback
+END-REVIEW-RESULT
