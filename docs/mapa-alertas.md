@@ -50,7 +50,8 @@ alternativas medidas y la verificación contra el SENAMHI, está en [niveles-de-
 - **Qué aviso es**: el número sale del mensaje de Telegram («aviso meteorológico 528») o del «N°» del COEN; un mensaje
   sin número se busca por sus fechas y su fenómeno (`find_number`, `FEN_WORDS`). Antes de usar los mapas se comprueba
   que el primero empieza el primer día de la vigencia del aviso (el número vuelve a 1 cada año); si no, el aviso queda
-  como estaba y se registra `idesep-unread`. Un nivel fuera de «Nivel 1» a «Nivel 4» registra `idesep-level-vocab`.
+  como estaba y se registra `idesep-unread`. Un nivel fuera de «Nivel 1» a «Nivel 4» registra `idesep-level-vocab`,
+  y un código de fenómeno desconocido, `idesep-fen-vocab`.
 - **Distrito**: el nivel más alto que cubre al menos el 5 % de su superficie (`zonas.MIN_SHARE`) en una grilla de
   0,02° (≈2,2 km, `zonas.CELL`) sobre los límites del INDECI. **Provincia y departamento**: el más alto de sus distritos.
 - **Hoy, con rayas de lo que viene**: el color es el nivel de los días ya empezados (hora de Lima). Si un día siguiente

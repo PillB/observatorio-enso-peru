@@ -255,6 +255,12 @@ function body(doc, changes, gap, full, siteUrl = '') {
   return { block, html, text };
 }
 
+/** Lo que el recorte del asunto se llevó de la marca del cambio principal: el lugar va antes, y esto, siempre. */
+function subjectMark(c, lead) {
+  if (!c.single || lead.includes(c.single)) return '';
+  return /leído solo en|un solo canal/.test(c.single) ? ' · leído en un solo canal' : ' · no todo se leyó en dos canales';
+}
+
 /** El asunto: en un correo de cambios, el cambio principal (lo que hay que saber sin abrirlo), no el estado de siempre. */
 function subjectFor(doc, changes, prefix, full) {
   const base = oneLine(doc.email.subject);
@@ -264,7 +270,7 @@ function subjectFor(doc, changes, prefix, full) {
   let lead = oneLine(list[0].text).replace(/\.$/, '');
   if (lead.length > 90) lead = `${lead.slice(0, 89).replace(/\s+\S*$/, '')}…`;
   const more = list.length > 1 ? ` (+${list.length - 1} ${list.length === 2 ? 'cambio' : 'cambios'})` : '';
-  return `${prefix}${lead}${more} · Boletín El Niño N° ${doc.edition}`;
+  return `${prefix}${lead}${subjectMark(list[0], lead)}${more} · Boletín El Niño N° ${doc.edition}`;
 }
 
 /** El pie de cada suscriptor: por qué le llega y sus enlaces de preferencias y de baja. */

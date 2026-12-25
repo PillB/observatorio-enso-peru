@@ -277,9 +277,10 @@ describe('lo que guarda el ingreso', () => {
     // Cada evento del registro y la palabra con la que lo nombra la página. Uno nuevo se agrega aquí y en la frase.
     const said = { login: 'ingreso', 'login-fallido': 'intento', 'login-bloqueado': 'intento', logout: 'salida', correccion: 'cambio',
       'documento-subido': 'subida', registro: 'cambio', configuracion: 'cambio', exportar: 'descarga' };
-    const lines = readdirSync(new URL('functions/_lib/', root)).filter((f) => f.endsWith('.js'))
-      .flatMap((f) => read(`functions/_lib/${f}`).split('\n')).filter((l) => /auditStmt\(|\.bind\(guardadoEn, session\.username/.test(l));
-    const events = new Set(lines.flatMap((l) => [...l.matchAll(/'([a-z-]+)'/g)].map((m) => m[1])));
+    // Cada llamada entera, aunque ocupe varias líneas: lo que va entre el usuario y la IP.
+    const calls = readdirSync(new URL('functions/_lib/', root)).filter((f) => f.endsWith('.js'))
+      .flatMap((f) => [...read(`functions/_lib/${f}`).matchAll(/(?:auditStmt|\.bind)\(\s*(?:db|base|guardadoEn),[^;]*?\bip\b/g)].map((m) => m[0]));
+    const events = new Set(calls.flatMap((c) => [...c.matchAll(/'([a-z-]+)'/g)].map((m) => m[1])));
     assert.deepEqual([...events].sort(), Object.keys(said).sort());
     for (const page of ['admin/index', 'admin/documentos', 'admin/analitica', 'admin/tablero', 'tablero/index']) {
       const [phrase] = read(`public/${page}.html`).match(/Con cada [^.]*se guardan la hora y la dirección IP[^.]*\./) || [''];

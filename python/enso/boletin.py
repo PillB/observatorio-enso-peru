@@ -402,13 +402,25 @@ def short(t: str, n: int = 140) -> str:
 
 def _witnesses(it: dict, ev: dict) -> list[dict]:
     cited = {corroboracion.TABLE: _table_record(it), corroboracion.MAPS: _maps_record(it, ev)}
-    return corroboracion.witnesses(it, ev, ev["deps"], cited)
+    return corroboracion.witnesses(it, ev, _claims(it.get("hazards") or [], it.get("title") or ""), cited)
+
+
+#: Lo que un aviso de lluvias de verdad nombra de paso (ráfagas, granizo, El Niño). Cualquier otro peligro de más, como un
+#: tsunami, cuenta: si nadie más lo dice, el aviso no está respaldado.
+ALONGSIDE = frozenset({"viento", "frio", "enso"})
+
+
+def _claims(hz: list[str], title: str) -> set[str]:
+    """Los peligros que dice una entrada, también los que el boletín no sigue. «Lluvias en curso» es como se nombra un aviso sin
+    asunto («Aviso meteorológico N° 533»): son lluvias."""
+    words = {"lluvias intensas" if w == "lluvias en curso" else w for w in hazard_words(hz, title)}
+    return words | {h for h in hz if h not in FEN_HAZARDS and h not in ALONGSIDE}
 
 
 def _hazards_in(title: str) -> set[str]:
     """Los peligros que nombra el título oficial de un aviso; vacío si no son de los que sigue el boletín."""
     hz = hazards_of(title)
-    return set(hazard_words(hz, title)) if is_fen({"hazards": hz, "title": title}) else set()
+    return _claims(hz, title) if is_fen({"hazards": hz, "title": title}) else set()
 
 
 def _table_record(it: dict) -> Optional[dict]:
@@ -444,9 +456,8 @@ def _maps_record(it: dict, ev: dict) -> Optional[dict]:
 def _late_rivers(items: Optional[list[dict]], now: datetime) -> list[dict]:
     """Los avisos de ríos que otro canal repitió y ya no están activos: siguen valiendo para el del mismo número."""
     late = [it for it in items or [] if corroboracion.river_number(it) and phase(it, now) == "reciente"]
-    return [w for it in late for w in corroboracion.witnesses(
-        it, {"id": None, "phase": "reciente", "whatList": hazard_words(it.get("hazards") or [], it["title"]), "from": None, "until": None},
-        _places(it)[0], {})]
+    gone = {"id": None, "phase": "reciente", "from": None, "until": None}
+    return [w for it in late for w in corroboracion.witnesses(it, {**gone, "deps": _places(it)[0]}, _claims(it.get("hazards") or [], it["title"]), {})]
 
 
 def _unread_channels(group: dict, sources: list[dict]) -> list[str]:
@@ -1262,7 +1273,7 @@ def share_url(doc: dict, site: str) -> str:
 
 def _single_line(doc: dict, rated: list[dict]) -> list[str]:
     """Los departamentos cuyo nivel sale de avisos que lleva un solo canal, en una línea (WhatsApp corta a los 1000)."""
-    alone = [s["name"] for s in rated if " solo " in _dep_single(doc, s["code"], s["rank"])]
+    alone = [s["name"] for s in rated if corroboracion.only_one(_dep_single(doc, s["code"], s["rank"]))]
     return [f"Leído por ahora en un solo canal oficial: {join_es(alone, 4)}."] if alone else []
 
 

@@ -1967,8 +1967,8 @@
     "kind": "data",
     "label_es": "nivel, zonas y su base",
     "label_en": "level, zones and their basis",
-    "explain_es": "Cada aviso sale en feed.json con el nivel de la institución, la base que lo justifica (capa y número del aviso), las zonas por distrito y día (detail.zones) y, en el grupo, de dónde salieron (zonesFrom).",
-    "explain_en": "Each warning goes into feed.json with the agency's level, the basis behind it (layer and warning number), the per-district, per-day zones (detail.zones) and, on the group, where they came from (zonesFrom).",
+    "explain_es": "Cada aviso sale en feed.json con el nivel de la institución, la base que lo justifica (capa y número del aviso), las zonas por distrito y día (detail.zones, con el código del fenómeno en fen) y, en el grupo, de dónde salieron (zonesFrom) y qué no se pudo leer (unread).",
+    "explain_en": "Each warning goes into feed.json with the agency's level, the basis behind it (layer and warning number), the per-district, per-day zones (detail.zones, with the phenomenon code in fen) and, on the group, where they came from (zonesFrom) and what could not be read (unread).",
     "evidence": "python/enso/senamhi_idesep.py#_set_level, #_set_zones; python/enso/observatory.py#zone_levels"
    },
    {

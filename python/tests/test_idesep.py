@@ -24,7 +24,7 @@ from enso import senamhi_idesep as S
 from enso import sourcefeed
 from enso import zonas as Z
 from enso.boletin import email_text, events, segments, tile_map
-from enso.corroboracion import MAPS, TABLE
+from enso.corroboracion import TABLE
 from enso.observatory import EventLog
 
 IDESEP = FIX.parent / "idesep"
@@ -123,7 +123,7 @@ def _coen(num: int, start: str, until: str, **kw) -> dict:
 def test_apply_gives_level_and_zones_of_the_cited_aviso():
     a = _coen(528, "2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")
     res = S.apply([a], _get({(528, 1): _map(528)}))
-    assert res == {"read": 1, "skipped": 0, "problems": [], "unread": []}
+    assert res == {"read": 1, "skipped": 0, "problems": [], "unread": [], "newFen": []}
     assert a["severity"]["label"] == "Nivel 2" and a["severity"]["rank"] == 1 and "levelStatus" not in a
     (day,) = a["detail"]["zones"]
     assert day["map"] == 1 and day["from"] == "2026-12-19T05:00:00Z" and set(day["levels"]) == {"1"}
@@ -135,6 +135,22 @@ def test_the_maps_keep_the_phenomenon_they_speak_of():
     a = _coen(528, "2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")
     S.apply([a], _get({(528, 1): _map(528)}))
     assert [z["fen"] for z in a["detail"]["zones"]] == ["2"]
+
+
+@pytest.mark.parametrize("sent, kept, new", [("02", "2", []), ("10", "10", []), ("7", "7", []), ("77", "77", ["77"]), (None, "", [])])
+def test_a_phenomenon_code_is_read_with_or_without_its_zero_and_a_new_one_is_logged(monkeypatch, sent, kept, new):
+    """El GeoServer escribe el mismo fenómeno «1» y «01» (avisos N° 163 y N° 271 de 2026): con el cero, el boletín creía que los
+    mapas no hablaban de lluvias. Un código que nadie conoce se anota; el friaje (7) no."""
+    data = _map(528)
+    for f in data["features"]:
+        f["properties"]["cod_fen"] = sent
+    a = _coen(528, "2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")
+    monkeypatch.setattr(observatory, "_idesep_get", lambda fetcher: _get({(528, 1): data}))
+    log = EventLog()
+    observatory.zone_levels({"groups": [{"id": "alertas", "items": [a]}]}, object(), log)
+    assert [z["fen"] for z in a["detail"]["zones"]] == [kept]
+    said = [e for e in log.events if e.code == "idesep-fen-vocab"]
+    assert bool(said) is bool(new) and all(c in said[0].message for c in new)
 
 
 def test_maps_of_another_aviso_with_the_same_number_are_rejected():
@@ -151,14 +167,22 @@ def test_unreachable_geoserver_leaves_the_aviso_as_it_was_and_says_why():
     assert res["skipped"] == 1 and "no respondió" in res["problems"][0] and "severity" not in a
 
 
-@pytest.mark.parametrize("answers, unread", [(True, [TABLE]), (False, [TABLE, MAPS])])
-def test_the_feed_says_that_the_table_or_the_maps_were_not_read(monkeypatch, answers, unread):
-    """Sin eso, la nota «leído en un solo canal» no podría decir que faltó leer los que dan el nivel."""
+SOME_MAPS = "los mapas de algún aviso del SENAMHI"
+
+
+@pytest.mark.parametrize("get, unread", [
+    (lambda url: _get({(528, 1): _map(528)})(url), [TABLE]),
+    (lambda url: None, [TABLE, SOME_MAPS]),
+    (lambda url: _get({})(url), [TABLE]),
+], ids=["los-leyó", "no-respondió", "respondió-que-aún-no-hay"])
+def test_the_feed_says_that_the_table_or_the_maps_were_not_read(monkeypatch, get, unread):
+    """Sin eso, la nota «leído en un solo canal» no podría decir que faltó leer los que dan el nivel. Un aviso que todavía no
+    tiene mapas no es una falla de lectura."""
     feed = sourcefeed.build({}, {}, None, {}, news_items=[], now=datetime(2026, 12, 19, 18, tzinfo=timezone.utc),
                             feed_status=[{"id": "senamhi-telegram", "ok": True}])
     group = next(g for g in feed["groups"] if g["id"] == "alertas")
     group["items"] = [_coen(528, "2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")]
-    monkeypatch.setattr(observatory, "_idesep_get", lambda fetcher: _get({(528, 1): _map(528)}) if answers else lambda url: None)
+    monkeypatch.setattr(observatory, "_idesep_get", lambda fetcher: get)
     observatory.zone_levels(feed, object(), EventLog())
     assert group["unread"] == unread
 

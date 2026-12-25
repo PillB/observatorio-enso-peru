@@ -102,32 +102,41 @@ desde …»); si algo cambió, sale una edición nueva con la lista de cambios y
 
 Un aviso rojo o naranja sale por correo en cuanto lo trae una fuente oficial, sin esperar a la segunda. Si por ahora lo
 lleva un solo canal, dice cuál: «Nuevo aviso del SENAMHI (nivel 4): lluvias intensas en Lima (leído solo en su
-Telegram), hasta…». Sale en el asunto, en la lista de cambios, en el texto para WhatsApp («Leído por ahora en un solo
-canal oficial: Lima») y en una nota del correo y de la hoja que explica qué quiere decir y pide no esperar otra
-confirmación (`python/enso/corroboracion.py`). «Leído solo en…» dice dónde lo leyó el observatorio: sigue siendo cierto
+Telegram), hasta…». Sale en la lista de cambios, en el texto para WhatsApp («Leído por ahora en un solo canal oficial:
+Lima») y en una nota del correo y de la hoja que explica qué quiere decir y pide no esperar otra confirmación
+(`python/enso/corroboracion.py`). En el asunto, que n8n corta a los 90 caracteres, van primero el peligro y el lugar: si la
+marca no cabe, termina en «· leído en un solo canal». «Leído solo en…» dice dónde lo leyó el observatorio: sigue siendo cierto
 si otra fuente no respondió. La nota nombra los canales del SENAMHI, el INDECI y la DHN que no se pudieron leer en esa
 edición, la tabla y los mapas primero, y el boletín del COEN que anuncia lo mismo sin que se haya leído dónde.
 
 Se cuentan los *canales*, no las instituciones: el Telegram del SENAMHI, los mapas del SENAMHI (su GeoServer o la copia
 del INDECI son el mismo dato y cuentan como uno), la tabla de avisos del SENAMHI, el portal del INDECI, y los sitios de
-la DHN, el IGP y el PTWC. En cada departamento:
+la DHN, el IGP y el PTWC.
+
+**La marca es lo normal, y se quita solo con la prueba de dos canales.** Un caso que nadie previó sale entonces con una marca
+de más, no con una confirmación falsa. En cada departamento:
 
 - dos canales que le dan ese nivel, o uno mayor, se respaldan;
 - si el nivel sale de los mapas o de la tabla, basta otro canal que anuncie el mismo aviso sin decir un nivel único: los
   boletines del COEN traen «Varios niveles» y el Telegram a menudo no dice ninguno;
 - un nivel que solo dice el texto de un mensaje necesita otro canal con ese nivel;
-- si dos canales lo anuncian en un lugar que ni la tabla ni los mapas nombran, el aviso dice «sin ese nivel en los mapas ni
-  en la tabla», no que se leyó en uno solo.
+- si dos canales lo anuncian y ninguno dice ese nivel ahí, porque la tabla y los mapas no nombran el lugar o no se pudo leer
+  dónde rige, el aviso dice «leído en A y B, pero no su nivel ahí», no que se leyó en uno solo.
+
+Si no se leyó en qué lugares rige («en todo el país»), o si el nivel del aviso no es hoy el de ningún departamento, se mira el
+aviso entero: «leído solo en…» o, si dos canales dicen lo mismo, «leído en A y B, pero no en qué lugares».
 
 **Cada canal responde solo por su propio registro.** Los mapas, por el fenómeno (`cod_fen`), las fechas y los distritos que
 ellos traen; la tabla, por el peligro, las fechas y los lugares de su fila; un mensaje, por su texto. Un mensaje puede
-enlazar un aviso rojo de verdad y sumarle huaicos, otro departamento o tres semanas: nada de eso queda respaldado, y citar
-el mismo número no prueba nada. Otro registro es del mismo aviso si dice todos sus peligros y cubre sus fechas (empieza a lo
+enlazar un aviso rojo de verdad y sumarle huaicos, un tsunami, otro departamento o tres semanas: nada de eso queda
+respaldado, y citar el mismo número no prueba nada. Cuentan también los peligros que el boletín no sigue, menos el viento, el
+frío y El Niño, que un aviso de lluvias nombra de paso. Otro registro es del mismo aviso si dice todos sus peligros y cubre sus fechas (empieza a lo
 más medio día después de ahora y termina a lo más un día antes). En los ríos basta el mismo número si los dos hablan de una
 crecida, porque el COEN repite el aviso un día y la capa lo mantiene tres.
 
 Cuando otro canal lo respalda, la marca se quita también de los cambios ya
-publicados, o se acota a los departamentos que siguen solos, para que el resumen del día siguiente no la repita.
+publicados, o se acota a los departamentos que siguen solos, para que el resumen del día siguiente no la repita. Si el aviso
+baja, termina o se cancela sin que otro canal lo haya respaldado, la marca se queda como se escribió.
 
 Por qué no se espera a la segunda (T18 en [TRADEOFFS.md](TRADEOFFS.md)): de los 43 cambios rojos o naranjas de las
 ediciones 73 a 86 (del 20 al 24 de diciembre de 2026) que se pudieron revisar, 36 eran de una sola institución y 12 de un

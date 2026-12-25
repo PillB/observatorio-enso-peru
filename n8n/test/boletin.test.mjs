@@ -58,6 +58,20 @@ test('un cambio inmediato sale ya y junta los cambios de todas las ediciones nue
   assert.match(r.text, /^Qué cambió desde el último correo:\n- Tumbes sube/);
 });
 
+test('si el recorte del asunto se lleva la marca, queda la corta', () => {
+  const subject = (text, single) => L.decide(doc(6, [{ edition: 6, changes: [{ ...imm(text), single }] }]), CFG, { lastEdition: 5 }, NOW).subject;
+  const long = 'Ya rige: SENAMHI: del 24 al 26 de diciembre, se esperan lluvias extremas y huaicos en Lima y Callao, aviso rojo';
+  const cut = '[Aviso] Ya rige: SENAMHI: del 24 al 26 de diciembre, se esperan lluvias extremas y huaicos en…';
+  for (const one of ['leído solo en su Telegram', 'en Lima, leído solo en su Telegram; en Ica, leído en varios canales, pero no su nivel ahí', 'leído en un solo canal en cada lugar']) {
+    assert.equal(subject(`${long} (${one}).`, one), `${cut} · leído en un solo canal · Boletín El Niño N° 6`);
+  }
+  const loose = 'leído en su Telegram y el portal del INDECI, pero no en qué lugares';
+  assert.equal(subject(`${long} (${loose}).`, loose), `${cut} · no todo se leyó en dos canales · Boletín El Niño N° 6`);
+  // Si cabe entera no se repite, y sin marca no se agrega nada.
+  assert.equal(subject('Nuevo aviso rojo: lluvias en Lima (leído solo en su Telegram).', 'leído solo en su Telegram'), '[Aviso] Nuevo aviso rojo: lluvias en Lima (leído solo en su Telegram) · Boletín El Niño N° 6');
+  assert.equal(subject(`${long}.`, undefined), `${cut} · Boletín El Niño N° 6`);
+});
+
 test('un correo de cambios no repite el boletín: sin el detalle ni el ENFEN si no cambió', () => {
   const html = '<p>x</p><!--cambios--><!--/cambios--><p>FRASE</p><!--enfen--><div>ENFEN</div><!--/enfen--><!--detalle--><div>MAPA y LOS 10</div><!--/detalle--><a>Ver el boletín completo</a><!--baja--><!--/baja-->';
   const base = { email: { subject: 'Boletín El Niño N° 6: 1 en rojo', text: 'TEXTO COMPLETO', html }, summary: 'Ahora hay 1 en rojo.' };

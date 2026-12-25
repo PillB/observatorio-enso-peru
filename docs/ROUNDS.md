@@ -33,6 +33,22 @@ mensaje. Y un aviso de tres días cuyo rojo terminó ayer decía «rojo, leído 
 pruebas no lo vieron porque sus avisos inventados no traían mapas, y la corrida siempre los pone. Cada arreglo suelto dejaba
 otro caso, así que se cambió la base: cada canal responde solo por su propio registro, y un número o un enlace no prueban nada.
 
+La tercera se vetó tres veces de siete, y con eso se volvió a R1. Un mensaje sin lugares, o con el nivel tomado de un aviso que
+hoy ya bajó, salía sin marca y sin ningún canal que lo llevara. Las tres versiones compartían un supuesto: agregaban la marca en
+los casos conocidos, y lo que nadie había previsto salía como si estuviera confirmado.
+
+- **Meta nueva:** sin marca quiere decir que dos canales dicen lo mismo, siempre.
+- **Alternativas:** agregar los dos casos que faltaban, que es lo que ya había fallado dos veces; nombrar los canales de todos los
+  avisos y no marcar ninguno, que obliga a quien lee a juzgar cuántos bastan; que la marca sea lo normal y se quite con prueba
+  (elegida).
+- **Cinco dudas.** ¿Marca de más los avisos reales? Fixed: las 461 lecturas reales quedan igual, y una prueba exige que los
+  verdaderos no la lleven. ¿Queda otro caso sin prever? Fixed: ya no se prueban casos sino propiedades, sobre 58 800
+  combinaciones de lo que un mensaje puede decir, enlazar y tener al lado; la suite corre 8 000 cada vez. ¿Y si la prueba repite
+  el error del código? Fixed: quién más dice cada cosa está escrito a mano en la prueba. ¿Y si se quita sola cuando el aviso baja
+  o se cancela? Fixed: `test_a_past_warning_keeps_its_mark_when_nobody_backed_it`. ¿Y si el peligro de más es uno que el boletín no
+  sigue? Fixed: también cuenta.
+- **La versión vetada, con las pruebas nuevas:** fallan 22 de 34.
+
 **Decision red team: nombrar el canal o esperar a la segunda fuente**
 
 Alternativas: esperar a la segunda fuente oficial; esperar un plazo corto y mandarlo igual; mandarlo al momento con la
@@ -95,7 +111,9 @@ lugar; borrarla a los 30 días (elegida).
 - Una frase sobre otras fuentes («nadie más lo dice») es falsa en cuanto una no se leyó o lo dice de otro modo. Es más
   seguro decir lo que el observatorio hizo («leído solo en…»).
 - Una regla que se arregla caso por caso y vuelve a fallar pide cambiar lo que supone. Suponía que citar un aviso es decir lo
-  mismo que él.
+  mismo que él y, después, que lo no previsto está bien. Lo no previsto tiene que caer del lado que avisa.
+- Los códigos de una fuente no siempre se escriben igual: el SENAMHI manda la lluvia como `1` y como `01`. Se comparan sin el
+  cero, y uno desconocido abre una incidencia en vez de contar como «otro peligro».
 - Una prueba con un aviso inventado tiene que pasar por lo mismo que la corrida: aquí le faltaban los mapas.
 - El enlace del formulario a «Sus datos» abría la portada: el sitio lee toda dirección con `#` como una pestaña. Ninguna
   prueba lo pulsaba.

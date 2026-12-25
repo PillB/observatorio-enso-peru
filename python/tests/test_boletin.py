@@ -860,9 +860,9 @@ def test_two_channels_that_only_cite_a_warning_are_not_called_one(dec_items):
     coen = {**_fake_telegram(row), "id": "alert-coen", "source": "news-indeci-coen-boletines", "institution": "INDECI"}
     doc = _news([_fake_telegram(row), coen])
     ev = doc["events"][0]
-    assert ev["alone"] == {} and ev["single"] == f"leído en {IN_TELEGRAM} y el portal del INDECI, sin ese nivel en los mapas ni en la tabla"
+    assert ev["alone"] == {} and ev["single"] == f"leído en {IN_TELEGRAM} y el portal del INDECI, pero no su nivel ahí"
     assert doc["singleSource"] is None and "un solo canal" not in doc["whatsapp"]
-    assert "sin ese nivel en los mapas ni en la tabla" in next(c["text"] for c in doc["changes"] if c["rule"] == "aviso-nuevo")
+    assert "pero no su nivel ahí" in next(c["text"] for c in doc["changes"] if c["rule"] == "aviso-nuevo")
 
 
 def test_the_note_says_a_bulletin_without_places_was_found(dec_items):

@@ -102,7 +102,8 @@ def _map_meta(k: int, feats: list) -> dict:
     """Un mapa del aviso: su número, inicio y fin, los niveles que trae y los que no se pudieron leer."""
     props = [_props(f) for f in feats]
     ranks = [_rank(p.get("nivel")) for p in props]
-    return {"k": k, "fen": str(props[0].get("cod_fen") or "") if props else "",
+    # El mismo código llega como «1» y como «01» (aviso N° 163 de 2026).
+    return {"k": k, "fen": str(props[0].get("cod_fen") or "").lstrip("0") if props else "",
             "from": min(_times(props, "fech_ini"), default=None),
             "until": max(_times(props, "fech_fin"), default=None),
             "ranks": sorted({r for r in ranks if r is not None}),
@@ -124,7 +125,16 @@ def read_maps(get: Get, num: int, year: int) -> tuple[list[dict], str]:
         if not feats:
             break
         maps.append(_map_meta(k, feats))
-    return maps, ("" if maps else f"el aviso {num}-{year} no tiene mapas en el GeoServer del SENAMHI")
+    return maps, ("" if maps else f"el aviso {num}-{year} {NO_MAPS}")
+
+
+#: Respondió, y todavía no publica los mapas de ese aviso: no es que no se pudieran leer.
+NO_MAPS = "no tiene mapas en el GeoServer del SENAMHI"
+
+
+def failed(res: dict) -> bool:
+    """¿Algún mapa pedido no se pudo leer? ``res``: el resumen de ``apply``."""
+    return any(not p.endswith(NO_MAPS) for p in res["problems"])
 
 
 def zones_of(get: Get, num: int, year: int, k: int) -> Optional[dict[str, int]]:
@@ -207,8 +217,11 @@ def borrow_numbers(alerts: list[dict]) -> dict[str, int]:
 #: Código del fenómeno de los mapas (``cod_fen``) → la raíz con que el titular lo nombra. Medido en los avisos 518 a 528
 #: de 2026 frente a los títulos que publica el SENAMHI: precipitaciones (519, 520, 522), lluvia (528), llovizna (523),
 #: temperatura (521, 525-527), viento (518, 524). Al buscar el aviso de un mensaje, un código que no está aquí no descarta
-#: nada. En «leído solo en…» no respalda ninguno: el boletín no sabe de qué peligro hablan esos mapas (T46).
+#: nada. En «leído solo en…» no respalda ninguno: el boletín no sabe de qué peligro hablan esos mapas (T46). Los otros tres
+#: que usa el SENAMHI no son de El Niño (nevada; descenso de temperatura y friaje: medidos en 100 avisos de 2026); uno
+#: distinto se anota (``idesep-fen-vocab``).
 FEN_WORDS = {"1": "precipitacion", "2": "lluvia", "3": "llovizna", "5": "temperatura", "10": "viento"}
+KNOWN_FEN = {"", *FEN_WORDS, "4", "7", "9"}
 #: Números que se prueban alrededor de los que citan los boletines del COEN de la corrida.
 SCAN_BACK, SCAN_AHEAD = 15, 5
 
@@ -365,9 +378,13 @@ def apply(alerts: list[dict], get: Get) -> dict:
     borrowed = borrow_numbers(alerts)
     scan_numbers(alerts, reader, borrowed)
     results = [_apply_one(a, reader, borrowed) for a in alerts]
-    unread = sorted({u for v in reader.maps.values() for m in v[0] for u in m["unread"]})
-    return {"read": sum(1 for r in results if r is True), "skipped": sum(1 for r in results if r is False),
-            "problems": reader.problems[:6], "unread": unread}
+    return {"read": results.count(True), "skipped": results.count(False), "problems": reader.problems[:6], **_new_words(reader)}
+
+
+def _new_words(reader: "Reader") -> dict:
+    """Los niveles y los fenómenos de los mapas leídos que este módulo no conoce."""
+    metas = [m for v in reader.maps.values() for m in v[0]]
+    return {"unread": sorted({u for m in metas for u in m["unread"]}), "newFen": sorted({m["fen"] for m in metas} - KNOWN_FEN)}
 
 
 # ---------------------------------------------------------------------------

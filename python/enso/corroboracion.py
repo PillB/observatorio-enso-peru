@@ -74,16 +74,16 @@ def named_departments(title: str, names: dict[str, str]) -> set[str]:
     return {code for code, name in names.items() if name in regional or re.search(rf"\b{re.escape(name)}\b", title, re.I)}
 
 
-def witnesses(item: dict, ev: dict, deps: Iterable[str], cited: dict[str, Optional[dict]]) -> list[dict]:
-    """Lo que esta entrada atestigua: un registro por canal, con el nivel que ese canal da en cada departamento (0: lo
-    anuncia sin nivel). ``deps``: los departamentos de la entrada. ``cited``: lo que dicen los otros canales que
-    la entrada cita, cada uno en sus propias palabras (``{canal: {what, from, until, ranks, says}}``; ``None``: no se leyó). ``says``:
-    el nivel más alto que ese canal da en todo el aviso, también en los días que ya pasaron."""
+def witnesses(item: dict, ev: dict, what: set[str], cited: dict[str, Optional[dict]]) -> list[dict]:
+    """Lo que esta entrada atestigua: un registro por canal. ``what``: los peligros que dice; ``ranks``: el nivel que ese
+    canal da en cada departamento (0: lo anuncia sin nivel); ``says``: el más alto que da en todo el aviso, también en los días
+    que ya pasaron. ``cited``: lo que dicen los otros canales que la entrada cita, cada uno en sus propias palabras (``{canal:
+    {what, from, until, ranks, says}}``; ``None``: no se leyó)."""
     if ev["phase"] == "cancelado":
         return []
     own = _own_rank(item)
     out = [{"id": ev["id"], "channel": channel(item), "river": river_number(item), "late": ev["phase"] == "reciente", "says": own,
-            "what": set(ev["whatList"]), "from": ev["from"], "until": ev["until"], "ranks": dict.fromkeys(deps, own)}]
+            "what": what, "from": ev["from"], "until": ev["until"], "ranks": dict.fromkeys(ev["deps"], own)}]
     return out + [{"id": None, "channel": name, "river": None, "late": False, **rec} for name, rec in cited.items() if rec]
 
 
@@ -92,8 +92,6 @@ def witnesses(item: dict, ev: dict, deps: Iterable[str], cited: dict[str, Option
 _ENDS_WITHIN, _STARTS_WITHIN = timedelta(days=1), timedelta(hours=12)
 #: Los peligros de un aviso hidrológico, que el SENAMHI y el COEN nombran distinto en el mismo aviso.
 RIVERS = frozenset({"caudal de ríos", "inundaciones"})
-
-
 #: Lo que no dice hasta cuándo («situación actual del caudal») vale por unos días, no por las tres semanas que diga otro.
 _OPEN = timedelta(days=3)
 _FIRST, _LAST = datetime.min.replace(tzinfo=timezone.utc), datetime.max.replace(tzinfo=timezone.utc)
@@ -103,110 +101,127 @@ def _at(when: Optional[str], default: datetime) -> datetime:
     return datetime.fromisoformat(when) if when else default
 
 
-def _covers(w: dict, ev: dict, now: datetime) -> bool:
+def _covers(w: dict, me: dict, now: datetime) -> bool:
     """¿Las fechas del registro cubren lo que queda del aviso? Un aviso que empieza pasado mañana no respalda un rojo de hoy,
     y uno que termina mañana no respalda tres semanas."""
-    first, last = _at(ev["from"], _FIRST), _at(ev["until"], _LAST)
-    start, end = _at(w["from"], _FIRST), _at(w["until"], now + _OPEN if ev["until"] else _LAST)
+    first, last = _at(me["from"], _FIRST), _at(me["until"], _LAST)
+    start, end = _at(w["from"], _FIRST), _at(w["until"], now + _OPEN if me["until"] else _LAST)
     return start <= max(first, now) + _STARTS_WITHIN and start <= last and first <= end and last - _ENDS_WITHIN <= end
 
 
-def _same_river(ev: dict, me: dict, w: dict, now: datetime) -> bool:
+def _same_river(me: dict, w: dict, now: datetime) -> bool:
     """Con el mismo número, los dos tienen que hablar de una crecida. De lo que dicen los mapas no se miran las fechas: el COEN
     repite el aviso un día y la capa lo mantiene tres."""
-    floods = set(ev["whatList"]) <= RIVERS and bool(w["what"] & RIVERS)
-    return floods and (me["channel"] == MAPS or not w["late"] and _covers(w, ev, now))
+    floods = me["what"] <= RIVERS and bool(w["what"] & RIVERS)
+    return floods and (me["channel"] == MAPS or not w["late"] and _covers(w, me, now))
 
 
-def _same(ev: dict, me: dict, w: dict, now: datetime) -> bool:
+def _same(me: dict, w: dict, now: datetime) -> bool:
     """¿El registro es de este mismo aviso? ``me``: el de la propia entrada. En los ríos, por su número; en los demás, porque
     dice todos sus peligros y cubre sus fechas."""
     if w is me:
         return True
     if w["river"] and me["river"]:
-        return w["river"] == me["river"] and _same_river(ev, me, w, now)
-    return not w["late"] and set(ev["whatList"]) <= w["what"] and _covers(w, ev, now)
+        return w["river"] == me["river"] and _same_river(me, w, now)
+    return not w["late"] and me["what"] <= w["what"] and _covers(w, me, now)
 
 
-def _carriers(dep: str, rank: int, same: list[dict]) -> tuple[set[str], bool]:
-    """(canales que llevan el aviso en el departamento, si se respaldan). Si ninguno le da ese nivel allí (la tabla no
-    nombra el departamento que un mensaje le suma), los que lo anuncian, sin respaldo."""
-    here = [w for w in same if dep in w["ranks"]]
-    level = {w["channel"] for w in here if w["ranks"][dep] >= rank}
-    announce = level | {w["channel"] for w in here if w["ranks"][dep] == 0}
-    who = announce if level & LEVEL_SOURCES or not level else level
-    return who, bool(level) and len(who) >= 2
+#: El aviso entero, donde se pide un departamento.
+WHOLE = None
+
+
+def _carriers(place: Optional[str], rank: int, same: list[dict], own: str) -> tuple[list[str], bool]:
+    """(canales que llevan el aviso con ese nivel en el lugar, si está probado que son dos). Si ninguno le da ese nivel ahí (la
+    tabla no nombra el departamento que un mensaje le suma), los que lo anuncian; si ninguno, ``own``, el de la propia entrada."""
+    said = [(w["channel"], w["says"] if place is WHOLE else w["ranks"].get(place, -1)) for w in same]
+    level = _channels(said, lambda r: r >= rank)
+    who = level if level and not level & LEVEL_SOURCES else level | _channels(said, lambda r: r == 0)
+    return sorted(who or {own}), bool(level) and len(who) >= 2
+
+
+def _channels(said: list[tuple[str, int]], keep) -> set[str]:
+    return {c for c, r in said if keep(r)}
 
 
 def mark(ev: dict, wits: list[dict], rank_in, names: dict[str, str], now: datetime) -> None:
-    """Anota en un aviso naranja o rojo ``channels`` (quiénes lo llevan), ``alone`` ({departamento: su único canal}, donde
-    ningún otro lo respalda), ``unrated`` ({departamento: los que lo anuncian}, donde ninguno dice ese nivel) y ``single``
-    (la frase que lo dice; «» si está respaldado en todos). ``rank_in(ev, dep)``: su nivel en un departamento."""
+    """Anota en un aviso naranja o rojo ``channels`` (quiénes lo llevan), ``alone`` ({departamento: su único canal}), ``unrated``
+    ({departamento: los que lo anuncian}, donde ninguno dice ese nivel) y ``single``, la frase que lo dice. ``single`` es «»
+    solo si dos canales llevan el aviso, con su nivel, en cada departamento: lo que no está probado se dice. ``rank_in(ev,
+    dep)``: su nivel en un departamento."""
     ev.update(channels=[], alone={}, unrated={}, single="")
     if ev["phase"] == "cancelado" or ev["rank"] < 2:
         return
-    same = _same_aviso(ev, wits, now)
-    ranks = {d: rank_in(ev, d) for d in ev["deps"]}
-    say = _say(same, ev["rank"])
-    if _only_a_text(say) and ev["rank"] not in ranks.values():
-        _mark_whole(ev, say)
-    else:
-        _mark_places(ev, {d: _carriers(d, r, same) for d, r in ranks.items() if r >= 2}, names)
-
-
-def _same_aviso(ev: dict, wits: list[dict], now: datetime) -> list[dict]:
     me = next(w for w in wits if w["id"] == ev["id"])
-    return [w for w in wits if _same(ev, me, w, now)]
+    same = [w for w in wits if _same(me, w, now)]
+    high = {d: _carriers(d, rank_in(ev, d), same, me["channel"]) for d in ev["deps"] if rank_in(ev, d) >= 2}
+    _mark_places(ev, high, names)
+    if is_whole(ev, rank_in):
+        _mark_whole(ev, *_carriers(WHOLE, ev["rank"], same, me["channel"]))
 
 
-def _say(same: list[dict], rank: int) -> set[str]:
-    """Los canales que dan ese nivel al aviso, en algún lugar y algún día."""
-    return {w["channel"] for w in same if w["says"] >= rank}
+def is_whole(ev: dict, rank_in) -> bool:
+    """¿El nivel del aviso no es hoy el de ningún departamento? No se leyó dónde, los mapas dicen menos que el texto, o su día
+    ya pasó. Entonces hay que probar también el del aviso entero."""
+    return ev["rank"] not in [rank_in(ev, d) for d in ev["deps"]]
 
 
-def _only_a_text(say: set[str]) -> bool:
-    """¿El nivel del aviso lo dicen solo textos? Si ningún lugar lo tiene hoy, los mapas dicen menos y la marca es del aviso
-    entero. Si lo dieron los mapas o la tabla, su día ya pasó, y cada lugar se marca por lo que le queda."""
-    return bool(say) and not say & LEVEL_SOURCES
+def _mark_whole(ev: dict, who: list[str], backed: bool) -> None:
+    if not backed or not ev["deps"]:
+        ev["channels"], ev["single"] = who, _whole_phrase(who, backed)
+    else:
+        ev["channels"] = sorted({*ev["channels"], *who})
 
 
-def _mark_whole(ev: dict, say: set[str]) -> None:
-    ev["channels"] = sorted(say)
-    ev["single"] = _read_only_in(say) if len(say) == 1 else ""
+def _whole_phrase(who: list[str], backed: bool) -> str:
+    """Dos canales con el mismo peligro, fechas y nivel no prueban nada de un lugar que no se leyó («en todo el país»)."""
+    if len(who) == 1:
+        return _read_only_in(who)
+    return f"leído en {_and(who)}, pero no {'en qué lugares' if backed else 'su nivel'}"
 
 
-def _loose(high: dict[str, tuple[set[str], bool]]) -> tuple[dict[str, str], dict[str, str]]:
-    """(departamentos con un solo canal, departamentos que varios anuncian sin que ninguno diga ese nivel)."""
-    loose = {d: sorted(who) for d, (who, backed) in sorted(high.items()) if not backed}
-    return ({d: who[0] for d, who in loose.items() if len(who) == 1},
-            {d: " y ".join(who) for d, who in loose.items() if len(who) > 1})
-
-
-def _mark_places(ev: dict, high: dict[str, tuple[set[str], bool]], names: dict[str, str]) -> None:
+def _mark_places(ev: dict, high: dict[str, tuple[list[str], bool]], names: dict[str, str]) -> None:
     """La marca de un aviso según lo que lleva cada departamento donde es naranja o rojo (``high``: ``_carriers``)."""
     ev["channels"] = sorted(set().union(*(who for who, _ in high.values())))
-    ev["alone"], ev["unrated"] = _loose(high)
-    part = ev["alone"] or ev["unrated"]
-    if part:
-        phrase = (_read_only_in if ev["alone"] else _no_level)(part.values())
-        ev["single"] = _where(part, names) * (len(part) < len(high)) + phrase
+    loose = {d: who for d, (who, backed) in sorted(high.items()) if not backed}
+    ev["alone"] = {d: who[0] for d, who in loose.items() if len(who) == 1}
+    ev["unrated"] = {d: _and(who) for d, who in loose.items() if d not in ev["alone"]}
+    parts = [_part(p, phrase, len(high), names) for p, phrase in ((ev["alone"], _read_only_in), (ev["unrated"], _no_level))]
+    ev["single"] = "; ".join(filter(None, parts))
+
+
+def _part(part: dict[str, str], phrase, total: int, names: dict[str, str]) -> str:
+    """La frase de esos departamentos, con su nombre si no son todos los naranjas y rojos; «» si no hay."""
+    return (_where(part, names) if len(part) < total else "") + phrase(part.values()) if part else ""
+
+
+def _and(who: list[str]) -> str:
+    return " y ".join(filter(None, (", ".join(who[:-1]), who[-1])))
 
 
 def _where(part: dict[str, str], names: dict[str, str]) -> str:
     """«en Lima y Callao, », «en 5 departamentos, »: dónde lo lleva un solo canal, si en los demás lo llevan dos."""
-    return f"en {' y '.join(names.get(d, d) for d in part) if len(part) < 3 else f'{len(part)} departamentos'}, "
+    return f"en {_and([names.get(d, d) for d in part]) if len(part) < 3 else f'{len(part)} departamentos'}, "
 
 
 def _read_only_in(channels: Iterable[str]) -> str:
     """«leído solo en los mapas del SENAMHI»: dice dónde se leyó, y sigue siendo cierto si otra fuente no respondió."""
     names = sorted(set(channels))
-    return f"leído solo en {names[0]}" if len(names) == 1 else "leído en un solo canal en cada lugar"
+    return f"leído solo en {names[0]}" if len(names) == 1 else ONE_EACH
+
+
+ONE_EACH = "leído en un solo canal en cada lugar"
+
+
+def only_one(phrase: str) -> bool:
+    """¿La marca dice que lo lleva un solo canal? Las otras dicen que se leyó en varios, pero no todo."""
+    return "leído solo en" in phrase or ONE_EACH in phrase
 
 
 def _no_level(who: Iterable[str]) -> str:
-    """Dos canales citan el aviso en un lugar que ni la tabla ni los mapas nombran: lo anuncian, pero nadie dice ese nivel."""
+    """Dos canales citan el aviso en un lugar para el que no se leyó ese nivel: la tabla y los mapas no lo nombran, o sus zonas
+    no se pudieron leer."""
     names = sorted(set(who))
-    return (f"leído en {names[0]}, " if len(names) == 1 else "") + "sin ese nivel en los mapas ni en la tabla"
+    return f"leído en {names[0] if len(names) == 1 else 'varios canales'}, pero no su nivel ahí"
 
 
 def _gives(ev: dict, dep: str, rank: int, rank_in) -> bool:
@@ -225,7 +240,7 @@ def dep_phrase(events: Iterable[dict], dep: str, rank: int, rank_in) -> str:
 def refresh(changes: Iterable[dict], doc: dict, rank_in) -> list[dict]:
     """Los cambios de ediciones pasadas con la marca de hoy: el resumen de mañana no puede decir que un aviso se leyó solo
     en Telegram cuando la tabla ya lo trae. La marca se quita si otro canal lo respalda en todos sus departamentos y se
-    acota si lo respalda en algunos. Lo que sigue solo, o ya no está, queda como se escribió."""
+    acota si lo respalda en algunos. Lo que sigue solo, bajó de nivel o ya no está, queda como se escribió."""
     events = {e["key"]: e for e in doc.get("events") or []}
     return [_marked_today(c, events, rank_in) for c in changes]
 
@@ -242,16 +257,17 @@ def _marked_today(c: dict, events: dict[str, dict], rank_in) -> dict:
 
 
 def _mark_today(c: dict, events: dict[str, dict], rank_in) -> str:
+    dep, rank = c.get("dep"), c.get("rank", 0)
     if c.get("key"):
         ev = events.get(c["key"])
-        return c["single"] if ev is None or _alone_everywhere(ev) else ev["single"]
-    dep, rank = c.get("dep"), c.get("rank", 0)
+        return c["single"] if ev is None or _nothing_new(ev, rank) else ev["single"]
     there = [e for e in events.values() if _gives(e, dep, rank, rank_in)]
-    return c["single"] if not there or dep_phrase(there, dep, rank, rank_in) else ""
+    return dep_phrase(there, dep, rank, rank_in) if there else c["single"]
 
 
-def _alone_everywhere(ev: dict) -> bool:
-    return ev["single"] == _read_only_in(ev["alone"].values() or ev["channels"])
+def _nothing_new(ev: dict, rank: int) -> bool:
+    """El aviso ya no tiene el nivel del cambio (bajó, se canceló: nadie lo respaldó), o sigue en el mismo único canal."""
+    return ev["phase"] == "cancelado" or ev["rank"] < rank or ev["single"] == _read_only_in(ev["channels"])
 
 
 NOTE_TEXT = ("«Leído solo en…» quiere decir que este observatorio todavía no encontró este aviso, con este nivel, en otro canal oficial; "
@@ -263,17 +279,18 @@ def note(events: Iterable[dict], names: dict[str, str], rank_in, unread: Iterabl
     """Los avisos naranjas o rojos activos que en algún departamento lleva un solo canal, dónde y cuál, y qué quiere decir;
     ``None`` si no hay. ``unread``: los canales que no se pudieron leer en esta edición."""
     events = list(events)
-    alone = [e for e in events if e["single"] and (e["alone"] or not e["unrated"])]
+    alone = [e for e in events if only_one(e["single"])]
     if not alone:
         return None
+    others = [e for e in events if e not in alone and e["phase"] != "cancelado"]
     return {"title": "Leído en un solo canal oficial", "items": [_line(e, names, rank_in) for e in alone[:limit]],
-            "more": max(0, len(alone) - limit), "text": NOTE_TEXT + _not_placed(events, alone) + _not_read(list(unread))}
+            "more": max(0, len(alone) - limit), "text": NOTE_TEXT + _not_placed(others, alone) + _not_read(list(unread))}
 
 
-def _not_placed(events: list[dict], alone: list[dict]) -> str:
+def _not_placed(others: list[dict], alone: list[dict]) -> str:
     """El boletín que anuncia el mismo peligro sin que se haya leído dónde: no respalda ningún lugar, pero tampoco falta."""
     hazards = {h for e in alone for h in e["whatList"]}
-    titles = [e["title"] for e in events if not e["deps"] and e["kind"] == "pronostico" and hazards & set(e["whatList"])]
+    titles = [e["title"] for e in others if not e["deps"] and e["kind"] == "pronostico" and hazards & set(e["whatList"])]
     return f" También hay «{titles[0]}», pero no se pudo leer en qué lugares." if titles else ""
 
 
@@ -281,11 +298,20 @@ def _not_read(unread: list[str]) -> str:
     return f" En esta edición no se pudo leer: {', '.join(unread[:3])}{' y otras' if len(unread) > 3 else ''}." if unread else ""
 
 
+def _some(deps: list[str], names: dict[str, str]) -> str:
+    return ", ".join(names.get(d, d) for d in deps[:3]) + (f" y {len(deps) - 3} más" if len(deps) > 3 else "")
+
+
+def _level_word(e: dict, rank: int) -> str:
+    """Como lo dice la institución («umbral rojo», «nivel 4») si es el nivel del aviso; si es uno menor, por su color."""
+    level = (e.get("level") or "") if rank == e["rank"] else {2: "naranja", 3: "rojo"}[rank]
+    return f", {level[:1].lower()}{level[1:]}" if level else ""
+
+
 def _line(e: dict, names: dict[str, str], rank_in) -> str:
-    deps = list(e["alone"]) or e["deps"]
-    where = ", ".join(names.get(d, d) for d in deps[:3]) + (f" y {len(deps) - 3} más" if len(deps) > 3 else "")
-    # En esos departamentos el aviso puede tener menos nivel que en los demás.
-    top = max((rank_in(e, d) for d in e["alone"]), default=e["rank"])
-    level = e.get("level") if top == e["rank"] else {2: "naranja", 3: "rojo"}[top]
-    said = f", {level[:1].lower()}{level[1:]}" if level else ""
-    return f"{e['what']}{' en ' + where if where else ''}{said} ({_read_only_in(e['alone'].values() or e['channels'])})"
+    """«lluvias intensas en Piura, nivel 4, y en Lima, naranja (leído solo en su Telegram)»: cada lugar con su nivel."""
+    if is_whole(e, rank_in):
+        return f"{e['what']}{' en ' if e['deps'] else ''}{_some(e['deps'], names)}{_level_word(e, e['rank'])} ({e['single']})"
+    by_level = [(r, [d for d in e["alone"] if rank_in(e, d) == r]) for r in (3, 2)]
+    where = ", y en ".join(_some(deps, names) + _level_word(e, r) for r, deps in by_level if deps)
+    return f"{e['what']} en {where} ({_read_only_in(e['alone'].values())})"

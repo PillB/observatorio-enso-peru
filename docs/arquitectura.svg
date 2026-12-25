@@ -771,7 +771,7 @@
     <text class="ar-t" x="1068" y="1293.8" font-size="10.5" text-anchor="middle">105</text>
   </g>
   <g class="ar-edge" id="af-e-106" data-edge="106" data-from="alert-levels" data-to="write-publication" tabindex="0">
-    <title>106. Nivel y zonas de los avisos → Escritura y validación de la publicación: nivel, zonas y su base. Cada aviso sale en feed.json con el nivel de la institución, la base que lo justifica (capa y número del aviso), las zonas por distrito y día (detail.zones) y, en el grupo, de dónde salieron (zonesFrom).</title>
+    <title>106. Nivel y zonas de los avisos → Escritura y validación de la publicación: nivel, zonas y su base. Cada aviso sale en feed.json con el nivel de la institución, la base que lo justifica (capa y número del aviso), las zonas por distrito y día (detail.zones, con el código del fenómeno en fen) y, en el grupo, de dónde salieron (zonesFrom) y qué no se pudo leer (unread).</title>
     <path class="ar-e ar-e-data" d="M1321 1158 L1344 1158 Q1350 1158 1350 1164 L1350 1692 Q1350 1698 1344 1698 L1321 1698" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="1350" cy="1428" r="11"/>
     <text class="ar-t" x="1350" y="1431.8" font-size="10.5" text-anchor="middle">106</text>
@@ -2409,8 +2409,8 @@
   <text class="ar-t" x="1188.7" y="5353.5" font-size="11.5">nivel, zonas y su base</text>
   <text class="ar-m" x="1188.7" y="5367.5" font-size="10.5">Nivel y zonas de los avisos → Escritura y validación de la publicación</text>
   <text class="ar-s" x="1188.7" y="5382.5" font-size="11">Cada aviso sale en feed.json con el nivel de la institución, la base que lo justifica (capa y</text>
-  <text class="ar-s" x="1188.7" y="5397.5" font-size="11">número del aviso), las zonas por distrito y día (detail.zones) y, en el grupo, de dónde</text>
-  <text class="ar-s" x="1188.7" y="5412.5" font-size="11">salieron (zonesFrom).</text>
+  <text class="ar-s" x="1188.7" y="5397.5" font-size="11">número del aviso), las zonas por distrito y día (detail.zones, con el código del fenómeno en</text>
+  <text class="ar-s" x="1188.7" y="5412.5" font-size="11">fen) y, en el grupo, de dónde salieron (zonesFrom) y qué no se pudo leer (unread).</text>
   <circle class="ar-badge ar-e-control" cx="1168.7" cy="5435.5" r="11"/>
   <text class="ar-t" x="1168.7" y="5439.3" font-size="10.5" text-anchor="middle">107</text>
   <text class="ar-t" x="1188.7" y="5439.5" font-size="11.5">mapa gris y mapas ilegibles</text>

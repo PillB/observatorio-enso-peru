@@ -233,8 +233,8 @@ describe('suscripción al boletín', () => {
     assert.deepEqual(connection('2001:0db8:E840:01b2:ffff:ffff:ffff:ffff'), connection('2001:db8:e840:1b2::1'));
     assert.deepEqual(connection('2001:db8::1'), { host: '2001:db8:0:0', net: '2001:db8:0' });
     assert.deepEqual(connection('::1'), { host: '0:0:0:0', net: '0:0:0' });
-    assert.deepEqual(connection('200.48.225.130'), { host: '200.48.225.130', net: '200.48.225' });
-    assert.deepEqual(connection('::ffff:200.48.225.130'), connection('200.48.225.130'));
+    assert.deepEqual(connection('203.0.113.130'), { host: '203.0.113.130', net: '203.0.113' });
+    assert.deepEqual(connection('::ffff:203.0.113.130'), connection('203.0.113.130'));
     assert.deepEqual(connection(''), { host: '', net: '' });
   });
 
@@ -258,7 +258,7 @@ describe('suscripción al boletín', () => {
     // 8 redes distintas × 5 pedidos: los 40 del día.
     for (let net = 0; net < 8; net++) for (let i = 0; i < PER_CONN; i++) await subscribe(`s${net}-${i}@example.pe`, {}, { ip: `10.${net}.0.1` });
     assert.ok(sent.length <= 28, `gastaron ${sent.length} de 40`);
-    assert.equal((await subscribe('ana@example.pe', {}, { ip: '200.48.225.130' })).status, 202);
+    assert.equal((await subscribe('ana@example.pe', {}, { ip: '203.0.113.130' })).status, 202);
     assert.equal(sent.at(-1).body.to, 'ana@example.pe');
     // Y el tope del día sigue siendo un tope.
     for (let net = 20; net < 80; net++) await subscribe(`t${net}@example.pe`, {}, { ip: `10.${net}.0.1` });
