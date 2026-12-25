@@ -92,10 +92,79 @@ def test_grd_stale_and_missing_have_no_colour():
     assert out["d20_coastal"]["level"] == "na" and "D20" in out["d20_coastal"]["reason"]
 
 
-def test_grd_wind_direction_uses_cpc_sign():
-    s = grd(wind_coastal=3.8, wind_global=-0.4)
-    assert s["wind_coastal"]["level"] == "ok" and s["wind_coastal"]["direction"] == "Este a oeste"
-    assert s["wind_global"]["level"] == "alert" and s["wind_global"]["direction"] == "Oeste a este"
+def _winds(policy, **values):
+    out = sig.grd_signals({k: {"value": v, "period": "2026-09", "source": "t"} for k, v in values.items()}, policy)
+    return {s["id"]: s for s in out["signals"]}
+
+
+@pytest.mark.parametrize("v,direction", [(3.0, "Este a oeste"), (0.0, "Este a oeste"), (-0.4, "Oeste a este"),
+                                         (-9.0, "Oeste a este")])
+def test_grd_wind_has_a_direction_but_no_colour_until_the_team_confirms_the_rule(v, direction):
+    """La política del equipo GRD pide no automatizar la regla de vientos hasta confirmar región, nivel, duración y demás
+    (y es un requisito P0 del propietario). Antes esta prueba exigía verde y rojo: el 25-12-2026, con El Niño en curso,
+    el sitio pintaba de verde «rango normal» el dato oriental (+3,0 m/s). Se sigue viendo el dato y su dirección."""
+    for key in ("wind_coastal", "wind_global"):
+        s = grd(**{key: v})[key]
+        assert s["value"] == v and s["direction"] == direction
+        assert s["level"] == "unclassified" and s["label"] == sig.LABEL_UNCONFIRMED
+        assert "región" in s["reason"] and "duración" in s["reason"] and "magnitud" in s["reason"]
+
+
+def test_grd_wind_region_names_the_place_the_index_measures():
+    # epac850 mide 135°O–120°O (cabecera del archivo del CPC), a más de 4000 km del Perú: no es «Niño Costero» a secas.
+    s = grd(wind_coastal=3.0, wind_global=-1.2)
+    assert "135°O–120°O" in s["wind_coastal"]["region"] and "175°O–140°O" in s["wind_global"]["region"]
+
+
+def test_grd_policy_lists_every_point_the_wind_rule_needs():
+    winds = sig.load_policy()["winds"]
+    assert set(winds["confirmed"]) == set(sig.WIND_APPLIED) and len(sig.WIND_APPLIED) == 7
+
+
+@pytest.mark.parametrize("automated,change,coloured", [
+    (True, {}, True),                                     # el equipo confirmó lo que el código aplica: vuelve a pintar
+    (False, {}, False),
+    (None, {}, False),                                    # sin decisión escrita no hay color
+    ("no", {}, False),                                    # un texto no es un sí
+    *((True, {k: None}, False) for k in sig.WIND_APPLIED),              # falta un punto, cualquiera
+    *((True, {k: "otra cosa"}, False) for k in sig.WIND_APPLIED),       # confirmado, pero el código no lo aplica
+    (True, {"magnitud mínima": 2.0}, False),              # un número, como lo escribiría cualquiera en el YAML
+])
+def test_grd_wind_colour_needs_a_yes_and_the_seven_points_the_code_applies(automated, change, coloured):
+    """Con ``automated: true`` y «anomalía», «superficie» y «2 m/s» confirmados, −0,1 m/s observados a 850 hPa salían
+    rojos: seguir las instrucciones del archivo publicaba un color que el equipo no definió (revisión ARC)."""
+    policy = sig.load_policy()
+    policy["winds"].update(automated=automated, confirmed={**sig.WIND_APPLIED, **change})
+    s = _winds(policy, wind_coastal=3.8, wind_global=-0.4)
+    assert [s["wind_coastal"]["level"], s["wind_global"]["level"]] == (["ok", "alert"] if coloured else ["unclassified"] * 2)
+    assert s["wind_global"]["basis"].startswith("Regla: " if coloured else "Regla sin aplicar: ")
+    if "otra cosa" in change.values():
+        assert "aún no sabe aplicar" in s["wind_global"]["reason"] and "otra cosa" in s["wind_global"]["reason"]
+
+
+def test_grd_wind_without_the_list_of_points_has_no_colour():
+    policy = sig.load_policy()
+    policy["winds"] = {"automated": True}  # una política vieja, o la sección escrita a medias
+    assert _winds(policy, wind_global=-0.4)["wind_global"]["level"] == "unclassified"
+
+
+def test_grd_says_it_is_a_draft_and_which_choices_are_the_observatorys():
+    """El asistente muestra solo este aviso y los niveles: sin él, un color de una tabla en borrador parecía firme."""
+    policy = sig.load_policy()
+    assert policy["approval_status"] == "DRAFT" and "borrador" in sig.grd_signals({}, policy)["disclaimer"]
+    policy["approval_status"] = "APPROVED"
+    assert "borrador" not in sig.grd_signals({}, policy)["disclaimer"]
+    s = grd(coastal_sst=2.7, soi_troup=-14.5)
+    assert "pendiente de confirmación" in s["coastal_sst"]["reason"] and "pendiente de confirmación" in s["soi_troup"]["reason"]
+    assert "Costero" not in s["soi_troup"]["region"]  # la política pide no crear un «SOI costero»
+
+
+def test_grd_wind_without_data_or_stale_says_so_before_the_pending_rule():
+    s = grd()["wind_coastal"]
+    assert (s["level"], s["direction"]) == ("na", None)
+    old = sig.grd_signals({"wind_coastal": {"value": 3.0, "period": "2025-01", "stale": True}})["signals"]
+    s = next(x for x in old if x["id"] == "wind_coastal")
+    assert s["level"] == "na" and "vigencia" in s["reason"]
 
 
 # ---------------------------------------------------------------------------
@@ -117,7 +186,9 @@ def _bom(text):
     return out
 
 
-def test_troup_soi_agrees_with_bom_archive():
+@pytest.fixture(scope="module")
+def troup_and_bom():
+    """El SOI Troup propio y el de BoM, en los meses que tienen los dos."""
     t = cpc.parse_year_matrix(read(FIX / "cpc-tahiti.txt"), lo=-50, hi=1100, name="tahiti").data
     d = cpc.parse_year_matrix(read(FIX / "cpc-darwin.txt"), lo=-50, hi=1100, name="darwin").data
     tp = t.get("original") or next(iter(t.values()))
@@ -126,12 +197,23 @@ def test_troup_soi_agrees_with_bom_archive():
     bom = {}
     for path in history("bom-soi"):
         bom.update(_bom(read(path)))
-    common = sorted(set(ours) & set(bom))
+    return ours, bom, sorted(set(ours) & set(bom))
+
+
+def test_troup_soi_agrees_with_bom_archive(troup_and_bom):
+    ours, bom, common = troup_and_bom
     assert len(common) >= 40
     diffs = [abs(ours[k] - bom[k]) for k in common]
     same_sign = sum((ours[k] < 0) == (bom[k] < 0) for k in common if abs(bom[k]) > 7) / max(1, sum(abs(bom[k]) > 7 for k in common))
     assert sum(diffs) / len(diffs) < 1.2, "SOI Troup difiere demasiado del de BoM"
     assert same_sign > 0.95, "las fases ±7 deben coincidir con BoM"
+
+
+def test_troup_soi_has_the_phase_of_bom_in_62_of_64_months(troup_and_bom):
+    """docs/metodologia.md decía que la fase «coincide», sin más; en los otros dos meses el valor cae al borde del corte."""
+    ours, bom, common = troup_and_bom
+    phase = lambda v: (v > 7) - (v < -7)  # noqa: E731
+    assert (len(common), [k for k in common if phase(ours[k]) != phase(bom[k])]) == (64, ["2008-04", "2012-04"])
 
 
 # ---------------------------------------------------------------------------

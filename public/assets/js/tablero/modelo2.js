@@ -187,5 +187,7 @@ export function proximo(docs, ahora) {
   return { zona: x.zona, dia: x.c.x.dia, p: x.c[campo], mm, titular: `${porciento(x.c[campo])} de probabilidad de más de ${mm} mm de lluvia en ${x.zona} ${elDia(x.c.x.dia, ahora)}`, texto: `${x.c.x.dia === diaLima(ahora) ? 'hoy' : diaSemana(x.c.x.dia)}: ${porciento(x.c[campo])} de pasar de ${mm} mm en ${x.zona}` };
 }
 
-export const calibrados = (doc) => (doc?.pronosticos || []).some((x) => x.calibrado);
+/** ¿Ya hay casos para decir cuánto acierta una fila de la verificación? El panel y su detalle usan la misma regla. */
+export const comprobada = (v) => v.casos >= 30 && v.brier !== null;
+export const comprobado = (doc) => (doc?.verificacion || []).some(comprobada);
 export { enumera };

@@ -24,6 +24,10 @@ temporal fuera de muestra, la forma habitual de verificar un pronóstico: Wilks,
 * **Sensibilidad de la razón de El Niño** (``sensitivity``). La razón con la regla anterior para decidir qué temporada
   es «con Niño» (algún mes de diciembre a abril dentro de un evento) y la respuesta a la intensidad (razón por cada
   +1 °C de ICEN medio de enero a marzo, sin umbral), por departamento.
+* **Inventario del INGEMMET frente a la frecuencia** (``inventory_test``). ¿Ordenan mejor los distritos los puntos de
+  peligro inventariados hasta 2015 que los años con daños de 1970-2015, y que la sola superficie del distrito? Las AUC con
+  las mismas temporadas de prueba y sus diferencias, con IC 95 % por remuestreo de provincias (los distritos vecinos no son independientes), para todas las
+  emergencias y para las graves. Los cortes se fijaron antes de ver el resultado (``SEVERITY``).
 """
 
 from __future__ import annotations
@@ -45,6 +49,19 @@ HAZARD_GROUPS = {
 }
 LEVEL_LEN = {"distrito": 6, "provincia": 4, "departamento": 2}
 BOOTSTRAP, SEED = 500, 20261027
+
+
+def _n(r: dict, *cols: str) -> int:
+    return sum(int(float(r.get(c) or 0)) for c in cols)
+
+
+#: Emergencias con que se compara el inventario con la frecuencia, de cualquiera a las graves.
+SEVERITY = {
+    "todas": lambda r: True,
+    "con viviendas destruidas": lambda r: _n(r, "ViviendasDestruidas") > 0,
+    "con fallecidos o desaparecidos": lambda r: _n(r, "Fallecidos", "Desaparecidos") > 0,
+    "con fallecidos o 10 o más viviendas destruidas": lambda r: _n(r, "Fallecidos") > 0 or _n(r, "ViviendasDestruidas") >= 10,
+}
 
 
 def auc(pos: list[float], neg: list[float]) -> Optional[float]:
@@ -298,3 +315,71 @@ def sensitivity(records: list[dict], years: range, nino: set[int], nino_any: set
                      "razonReglaAnterior": rr_any[0], "razonReglaAnteriorIC": list(rr_any[1:]), "temporadasNinoAnterior": ta,
                      "porGradoICEN": irr[0], "porGradoICENIC": list(irr[1:])})
     return rows
+
+
+#: Las ordenaciones de distritos que se comparan en ``inventory_test``.
+RANKINGS = ("Frecuencia", "Inventario", "Superficie")
+
+
+def _aucs(groups: Iterable[list]) -> dict[str, Optional[float]]:
+    """La AUC de cada ordenación (``RANKINGS``) sobre los mismos distritos: filas ``(puntajes, con y sin emergencia)``."""
+    rows = [r for g in groups for r in g]
+    return {k: _auc_weighted((s[i], h, m) for s, h, m in rows) for i, k in enumerate(RANKINGS)}
+
+
+def _round3(v: Optional[float]) -> Optional[float]:
+    return None if v is None else round(v, 3)
+
+
+def _minus(aucs: dict, other: str) -> float:
+    return aucs["Inventario"] - aucs[other]
+
+
+def _by_province(scores: dict[str, tuple], hits: dict[str, int], seasons: int) -> list[list]:
+    """Las filas de ``_aucs`` agrupadas por provincia, la unidad que se remuestrea."""
+    by_prov: dict[str, list] = defaultdict(list)
+    for d in sorted(scores):
+        h = hits.get(d, 0)
+        by_prov[d[:4]].append((scores[d], h, seasons - h))
+    return [by_prov[p] for p in sorted(by_prov)]
+
+
+def _replicas(groups: list[list], rng: random.Random) -> list[dict]:
+    """Las AUC de cada réplica: en todas se miden las tres ordenaciones con los mismos distritos."""
+    boot = (_aucs([groups[rng.randrange(len(groups))] for _ in groups]) for _ in range(BOOTSTRAP))
+    return [b for b in boot if b["Inventario"] is not None]
+
+
+def _paired(groups: list[list], rng: random.Random) -> dict:
+    """AUC de cada ordenación de distritos y lo que el inventario le saca a las otras dos, con IC 95 % por bootstrap de
+    provincias."""
+    point = _aucs(groups)
+    boot = _replicas(groups, rng) if point["Inventario"] is not None else []  # sin emergencias no hay nada que ordenar
+    out = {f"auc{k}": _round3(v) for k, v in point.items()}
+    for key, other in (("diferencia", "Frecuencia"), ("diferenciaSuperficie", "Superficie")):
+        sample = [_minus(b, other) for b in boot]
+        out[key] = _round3(_minus(point, other)) if boot else None
+        out[f"{key}IC"] = [_round3(_quantile(sample, q)) if boot else None for q in (0.025, 0.975)]
+    return out
+
+
+def inventory_test(records: list[dict], surface: dict[str, float], points: dict[str, int], train: range, test: range,
+                   train_origins: frozenset = frozenset({"desinventar"}), test_origin: str = "sinpad") -> dict:
+    """El inventario del INGEMMET (``points``: puntos por distrito, solo los fechados antes de las temporadas de prueba)
+    frente a los años con daños de ``train``, para ordenar los distritos según las emergencias de ``test``. ``surface`` (km²
+    de cada distrito) es la vara más simple: un distrito grande tiene más puntos y más emergencias solo por ser grande."""
+    districts = set(surface)
+
+    def seasons_of(rows: list[dict], origins, years: range) -> dict[str, int]:
+        seen = _district_years(rows, origins, years)
+        return {d: len(seen.get(d, ())) for d in sorted(districts)}
+
+    freq = seasons_of(records, train_origins, train)
+    scores = {d: (freq[d], points.get(d, 0), surface[d]) for d in districts}
+    later = [r for r in records if r.get("Origen") == test_origin]
+    rng = random.Random(SEED)
+    rows = []
+    for name, severe in SEVERITY.items():
+        hits = seasons_of(list(filter(severe, later)), {test_origin}, test)
+        rows.append({"emergencias": name, "distritoTemporadas": sum(hits.values()), **_paired(_by_province(scores, hits, len(test)), rng)})
+    return {"distritos": len(districts), "conPuntos": len(districts & {d for d, n in points.items() if n}), "pruebas": rows}

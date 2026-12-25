@@ -31,10 +31,10 @@ export const TILES = {
 };
 export const ABBR = { '01': 'AMA', '02': 'ANC', '03': 'APU', '04': 'ARE', '05': 'AYA', '06': 'CAJ', '07': 'CAL', '08': 'CUS', '09': 'HVC', 10: 'HUC', 11: 'ICA', 12: 'JUN', 13: 'LAL', 14: 'LAM', 15: 'LIM', 16: 'LOR', 17: 'MDD', 18: 'MOQ', 19: 'PAS', 20: 'PIU', 21: 'PUN', 22: 'SAM', 23: 'TAC', 24: 'TUM', 25: 'UCA' };
 const TIER = { inmediata: ['Importante', 'r3'], resumen: ['Menor', 'r1'], ninguna: ['No se envía', 'un'], inicial: ['Primer boletín', 'un'] };
-const TIER_MAIL = { inmediata: ['Correo al momento', 'r3'], resumen: ['En el resumen diario', 'r1'], ninguna: ['No se envía', 'un'] };
+const TIER_MAIL = { inmediata: ['Correo tras la actualización', 'r3'], resumen: ['En el resumen diario', 'r1'], ninguna: ['No se envía', 'un'] };
 export const VARIANTS = [['mapa', 'Mapa'], ['mosaico', 'Mosaico'], ['ficha', 'Ficha']];
 const FREQ = [
-  ['todo', 'Avisos importantes al momento y un resumen diario', 'Recomendado para equipos de gestión del riesgo.'],
+  ['todo', 'Avisos importantes tras cada actualización del sitio y un resumen diario', 'Recomendado para equipos de gestión del riesgo.'],
   ['importantes', 'Solo avisos importantes', 'Rojo o naranja nuevo, un departamento que sube, otro estado del ENFEN.'],
   ['diario', 'Un solo correo al día', 'El resumen de las 7:00 (hora de Lima), con todo lo que cambió.'],
   ['semanal', 'Un solo correo a la semana', 'El resumen de los lunes a las 7:00 (hora de Lima), con todo lo que cambió.'],
@@ -264,7 +264,7 @@ function bottom(doc, st, now) {
     </section>`;
 }
 
-const footer = html`<footer class="bol-foot small muted">Observatorio ENSO Perú · datos abiertos: <a href="data/boletin.json">boletin.json</a> · <a href="data/boletin.xml">canal Atom</a> · <a href="#/noticias">mapa de alertas al momento</a></footer>`;
+const footer = html`<footer class="bol-foot small muted">Observatorio ENSO Perú · datos abiertos: <a href="data/boletin.json">boletin.json</a> · <a href="data/boletin.xml">canal Atom</a> · <a href="#/noticias">mapa de alertas de la última actualización</a></footer>`;
 
 /** A y B: la hoja clásica, con el mapa del Perú o el mosaico. */
 function sheet(doc, geo, st, now) {
