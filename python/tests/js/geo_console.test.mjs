@@ -10,10 +10,20 @@ import { FakeD1 } from './fake-d1.mjs';
 
 const ORIGIN = 'https://enso-peru.pages.dev';
 const ITEM = '0123456789abcdef';
+// Aviso rojo real del SENAMHI (Piura, Lambayeque y Tumbes), en geo/official.json de la publicación.
+const WARNING = 'f1c5d8705f3113b8';
 const UBIGEO = { departments: { 15: 'Lima', 20: 'Piura' }, provinces: { 1501: 'Lima' }, districts: { 150101: 'Lima', 150122: 'Miraflores' } };
 
 let env;
 let users;
+
+/** Los archivos publicados con el sitio: un objeto (JSON), un texto tal cual, o un 404 si no está. */
+function assets(files) {
+  return { fetch: async (u) => {
+    const f = files[new URL(u).pathname.replace('/data/', '')];
+    return f === undefined ? new Response('', { status: 404 }) : new Response(typeof f === 'string' ? f : JSON.stringify(f));
+  } };
+}
 
 async function makeEnv() {
   resetSchemaCache();
@@ -28,7 +38,7 @@ async function makeEnv() {
   return {
     GEO_DB: new FakeD1(),
     GEO_USERS: JSON.stringify(users),
-    ASSETS: { fetch: async (u) => (String(u).endsWith('/data/geo/ubigeo.json') ? new Response(JSON.stringify(UBIGEO)) : new Response('', { status: 404 })) },
+    ASSETS: assets({ 'geo/ubigeo.json': UBIGEO, 'geo/official.json': { ids: [WARNING] } }),
   };
 }
 
@@ -208,6 +218,61 @@ describe('consumo del plan gratuito', () => {
     const pub = await (await handle(req('overrides', { origin: null }), env)).json();
     assert.deepEqual(pub.overrides.map((o) => [o.rev, o.places]), [[2, ['20']]]);
   });
+});
+
+describe('avisos oficiales: solo la cuenta que administra cambia su lugar', () => {
+  const post = (cookie, body, e = env) => handle(req('corrections', { method: 'POST', cookie, body }), e);
+  const admin = async () => (await login('pablo', 'clave-admin-123', '198.51.100.9')).cookie;
+  const stored = async () => (await env.GEO_DB.prepare('SELECT COUNT(*) AS n FROM corrections').first()).n;
+
+  it('una cuenta revisora no puede sacarlo del mapa, moverlo, confirmarlo ni marcarlo de otro país', async () => {
+    const { cookie } = await login();
+    for (const change of [{ action: 'none' }, { action: 'foreign' }, { action: 'set', places: ['15'] }, { action: 'confirm', places: ['15'] }, { action: 'confirm' }]) {
+      const r = await post(cookie, { item: WARNING, expectedRev: 0, ...change });
+      assert.equal(r.status, 403, change.action);
+      assert.match((await r.json()).error, /aviso oficial/);
+    }
+    assert.equal(await stored(), 0, 'nada quedó escrito');
+    assert.equal((await post(cookie, { item: ITEM, action: 'none', expectedRev: 0 })).status, 201, 'una noticia sí');
+  });
+
+  it('la cuenta que administra sí, y una revisora no puede deshacer ni pisar su corrección', async () => {
+    const a = await admin();
+    assert.equal((await post(a, { item: WARNING, action: 'set', places: ['20'], expectedRev: 0 })).status, 201);
+    const { cookie } = await login();
+    for (const change of [{ action: 'clear' }, { action: 'none' }]) {
+      assert.equal((await post(cookie, { item: WARNING, expectedRev: 1, ...change })).status, 403, change.action);
+    }
+    const pub = await (await handle(req('overrides', { origin: null }), env)).json();
+    assert.deepEqual(pub.overrides.map((o) => [o.id, o.places, o.admin]), [[WARNING, ['20'], true]]);
+  });
+
+  it('la lista pública marca las del rol que administra, según las cuentas de hoy y sin nombres', async () => {
+    const { cookie } = await login();
+    await post(cookie, { item: ITEM, action: 'none', expectedRev: 0 });
+    await post(await admin(), { item: WARNING, action: 'set', places: ['20'], expectedRev: 0 });
+    const marks = async (e) => {
+      const text = await (await handle(req('overrides', { origin: null }), e)).text();
+      assert.ok(!/pablo|revisor01/.test(text), 'sin nombres');
+      return Object.fromEntries(JSON.parse(text).overrides.map((o) => [o.id, o.admin]));
+    };
+    assert.deepEqual(await marks(env), { [ITEM]: false, [WARNING]: true });
+    // Una cuenta que deja de administrar, o que se da de baja, deja de valer también para lo que ya corrigió.
+    const demoted = { ...env, GEO_USERS: JSON.stringify({ ...users, pablo: { ...users.pablo, role: 'tester' } }) };
+    assert.deepEqual(await marks(demoted), { [ITEM]: false, [WARNING]: false });
+    assert.deepEqual(await marks({ ...env, GEO_USERS: JSON.stringify({ revisor01: users.revisor01 }) }), { [ITEM]: false, [WARNING]: false });
+  });
+
+  for (const [why, file] of [['no está', undefined], ['no es JSON', '<!doctype html>'], ['no trae la lista', {}], ['trae otra cosa en la lista', { ids: 'todas' }]]) {
+    it(`si la lista de avisos oficiales ${why}, la cuenta revisora espera (503) y la que administra no`, async () => {
+      env.ASSETS = assets({ 'geo/ubigeo.json': UBIGEO, 'geo/official.json': file });
+      const { cookie } = await login();
+      const r = await post(cookie, { item: ITEM, action: 'none', expectedRev: 0 });
+      assert.equal(r.status, 503);
+      assert.equal(await stored(), 0);
+      assert.equal((await post(await admin(), { item: ITEM, action: 'none', expectedRev: 0 })).status, 201);
+    });
+  }
 });
 
 describe('correcciones', () => {

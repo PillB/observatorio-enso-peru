@@ -477,7 +477,7 @@
     "what_en": "At the end of the publication it builds the day's bulletin from what the site already publishes: each department's level today for El Niño hazards, the ten most critical, what is coming according to ENFEN, the edition and what changed since the last one.",
     "details_es": "boletin.build: lee feed.json (avisos con nivel y zonas), dashboard.json (estado, perspectiva y probabilidades del informe técnico del ENFEN) y el escenario del CENEPRED; un aviso del SENAMHI difundido por el INDECI cuenta una vez. Compara con el boletín anterior (state, diff, fold_departments) y da a cada cambio su regla: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado y aviso-cancelado son inmediatos; lo demás va al resumen. Escribe boletin.json, boletin-correo.html, boletin.xml (Atom), boletin.png y boletin-compartir.html (boletin_img.py, sin dependencias) y dos CSV. Si no pudo leer el anterior, la serie vuelve al N° 1 (boletin-sin-anterior); si falla, la publicación sigue sin boletín (boletin-exception).",
     "details_en": "boletin.build: reads feed.json (warnings with level and zones), dashboard.json (ENFEN's status, outlook and technical-report probabilities) and CENEPRED's scenario; a SENAMHI warning also spread by INDECI counts once. It compares with the previous bulletin (state, diff, fold_departments) and gives each change its rule: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado and aviso-cancelado are immediate; the rest go to the digest. It writes boletin.json, boletin-correo.html, boletin.xml (Atom), boletin.png and boletin-compartir.html (boletin_img.py, no dependencies) and two CSVs. If it could not read the previous one, the series restarts at N° 1 (boletin-sin-anterior); if it fails, the publication goes on without a bulletin (boletin-exception).",
-    "evidence": "python/enso/boletin.py#build, #segments, #diff, #state, #fold_departments, #email_html, #atom_feed, #RULES; python/enso/boletin_img.py#share_png, #share_page; python/enso/observatory.py#write_publication"
+    "evidence": "python/enso/boletin.py#build, #segments, #diff, #state, #fold_departments, #email_html, #atom_feed, #RULES; python/enso/corroboracion.py#mark, #note; python/enso/boletin_img.py#share_png, #share_page; python/enso/observatory.py#write_publication"
    },
    {
     "id": "publication-data",
@@ -557,8 +557,8 @@
     "name_en": "Places console (/admin/)",
     "what_es": "Página para revisores con su API en Cloudflare (Pages Function) y una base D1, donde se confirma o corrige el lugar de cada nota. Cada cambio queda con usuario y hora.",
     "what_en": "A reviewer page with its API on Cloudflare (Pages Function) and a D1 database, where each item's place is confirmed or corrected. Every change is logged with user and time.",
-    "details_es": "/api/geo/*: login, corrections, audit y overrides (pública, sin usuarios ni comentarios). Base D1 GEO_DB (nunca borra correcciones) y secreto GEO_USERS con hashes PBKDF2; tools.geo_users crea un admin y revisor01 a revisor10, y el propietario carga el secreto en el panel. Solo funciona con Cloudflare; en GitHub Pages la página existe pero no tiene API.",
-    "details_en": "/api/geo/*: login, corrections, audit and overrides (public, with no users or reviewer notes). D1 database GEO_DB (never deletes corrections) and secret GEO_USERS with PBKDF2 hashes; tools.geo_users creates an admin and revisor01 to revisor10, and the owner loads the secret in the dashboard. Works only with Cloudflare; on GitHub Pages the page exists but has no API.",
+    "details_es": "/api/geo/*: login, corrections, audit y overrides (pública, sin usuarios ni comentarios). Base D1 GEO_DB (nunca borra correcciones) y secreto GEO_USERS con hashes PBKDF2; tools.geo_users crea un admin y revisor01 a revisor10, y el propietario carga el secreto en el panel. Los avisos oficiales con nivel (geo/official.json) solo los mueve la cuenta admin: 403 a las demás, y el pipeline lo comprueba otra vez. Solo funciona con Cloudflare; en GitHub Pages la página existe pero no tiene API.",
+    "details_en": "/api/geo/*: login, corrections, audit and overrides (public, with no users or reviewer notes). D1 database GEO_DB (never deletes corrections) and secret GEO_USERS with PBKDF2 hashes; tools.geo_users creates an admin and revisor01 to revisor10, and the owner loads the secret in the dashboard. Official warnings with a level (geo/official.json) can be moved only by the admin account: 403 for the others, and the pipeline checks it again. Works only with Cloudflare; on GitHub Pages the page exists but has no API.",
     "evidence": "public/admin/index.html:30-61; public/admin/admin.js:1-12, 300-324; functions/api/geo/[[path]].js; functions/_lib/geo-console.js:1-76, 194-267; python/tools/geo_users.py#build, #main"
    },
    {
@@ -1493,8 +1493,8 @@
     "kind": "control",
     "label_es": "correcciones fallidas",
     "label_en": "failed corrections",
-    "explain_es": "Se anotan overrides-http (la consola respondió con error), overrides-down (no respondió) y overrides-rejected (una corrección trae códigos inválidos).",
-    "explain_en": "It logs overrides-http (the console answered with an error), overrides-down (no answer) and overrides-rejected (a correction has invalid codes).",
+    "explain_es": "Se anotan overrides-http (la consola respondió con error), overrides-down (no respondió), overrides-rejected (una corrección trae códigos inválidos), override-held-warning (una cuenta que no administra pidió mover un aviso oficial: no se aplicó) y override-moved-warning (la cuenta que administra lo movió).",
+    "explain_en": "It logs overrides-http (the console answered with an error), overrides-down (no answer), overrides-rejected (a correction has invalid codes), override-held-warning (a non-admin account asked to move an official warning: not applied) and override-moved-warning (the admin account moved it).",
     "evidence": "python/enso/geo_overrides.py#fetch_overrides; python/enso/observatory.py#acquire_news"
    },
    {

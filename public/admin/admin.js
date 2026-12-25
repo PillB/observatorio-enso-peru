@@ -93,8 +93,11 @@ const isFixed = (it) => {
   return Boolean(c && c.action !== 'clear');
 };
 
+/** Nada que revisar para esta cuenta: ya está corregida o es un aviso oficial que no puede cambiar. */
+const settled = (it) => isFixed(it) || locked(it);
+
 function needsReview(it) {
-  if (isFixed(it)) return false;
+  if (settled(it)) return false;
   const g = it.geo;
   if (!g) return it.region === 'peru';
   if (g.review) return false;
@@ -150,13 +153,32 @@ function fmt(iso) {
   }
 }
 
+/** Un aviso oficial solo lo corrige la cuenta que administra (la API también lo rechaza). */
+const locked = (it) => Boolean(it.official) && state.me.role !== 'admin';
+
+function actions(it, li) {
+  const btn = (label, onclick) => h('button', { type: 'button', class: 'btn btn-small', onclick }, label);
+  const past = btn('Historial', () => history(it, li));
+  if (locked(it)) {
+    return h('div', { class: 'gc-actions' },
+      h('p', { class: 'muted' }, 'Aviso oficial: solo la cuenta que administra puede cambiar su lugar. Si está mal, avísele.'), past);
+  }
+  const seen = ((it.geo || {}).places || []).map((p) => p.code);
+  return h('div', { class: 'gc-actions' },
+    seen.length ? btn('Confirmar', () => save(it, { action: 'confirm', places: seen }, li)) : null,
+    btn('Corregir…', () => openEditor(it, li)),
+    btn('Nacional / sin lugar', () => save(it, { action: 'none' }, li)),
+    btn('No es del Perú', () => save(it, { action: 'foreign' }, li)),
+    isFixed(it) ? btn('Deshacer corrección', () => save(it, { action: 'clear' }, li)) : null,
+    past);
+}
+
 function itemCard(it) {
   const g = it.geo || {};
   const li = h('li', { class: 'gc-item', 'data-id': it.id });
   const places = (g.places || []).map((p) => placeChip(p));
   const sugg = (g.suggested || []).map((p) => placeChip(p, 'sugg'));
   const scope = !places.length ? (g.country === 'PE' ? (g.scope === 'nacional' ? 'Alcance nacional (sin lugar específico)' : 'Sin lugar identificado') : g.scope === 'internacional' ? 'Fuera del Perú' : 'Sin lugar identificado') : null;
-  const btn = (label, onclick, extra = {}) => h('button', { type: 'button', class: 'btn btn-small', onclick, ...extra }, label);
   li.append(...[
     h('div', { class: 'gc-meta' }, [it.outlet, fmt(it.published), it.kind].filter(Boolean).join(' · ')),
     h('h2', {}, it.link ? h('a', { href: it.link, target: '_blank', rel: 'noopener noreferrer' }, it.title) : it.title),
@@ -164,13 +186,7 @@ function itemCard(it) {
     h('div', { class: 'gc-places' }, h('span', { class: 'gc-label' }, 'Ubicación'), places.length ? places : h('span', { class: 'muted' }, scope)),
     sugg.length ? h('div', { class: 'gc-places' }, h('span', { class: 'gc-label' }, 'Sugerido'), sugg) : null,
     fixBanner(it),
-    h('div', { class: 'gc-actions' },
-      places.length ? btn('Confirmar', () => save(it, { action: 'confirm', places: (g.places || []).map((p) => p.code) }, li)) : null,
-      btn('Corregir…', () => openEditor(it, li)),
-      btn('Nacional / sin lugar', () => save(it, { action: 'none' }, li)),
-      btn('No es del Perú', () => save(it, { action: 'foreign' }, li)),
-      isFixed(it) ? btn('Deshacer corrección', () => save(it, { action: 'clear' }, li)) : null,
-      btn('Historial', () => history(it, li))),
+    actions(it, li),
   ].filter(Boolean));
   return li;
 }
