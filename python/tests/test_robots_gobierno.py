@@ -40,7 +40,9 @@ functions/_lib/boletin-subs.js python/tools/barrido.py python/tools/cosecha_hist
 
 
 def _archivos() -> list[str]:
-    salida = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=RAIZ, capture_output=True, text=True, check=True).stdout
+    # En el contenedor de las pruebas del navegador la carpeta es de otra cuenta, y git se niega si no se le dice que vale.
+    pedido = ["git", "-c", f"safe.directory={RAIZ}", "ls-files", "-co", "--exclude-standard"]
+    salida = subprocess.run(pedido, cwd=RAIZ, capture_output=True, text=True, check=True).stdout
     fuera = re.compile(r"(^|/)(tests?|fixtures|dist|node_modules|vendor|lib/d3)/|^data/|^docs/|^public/data/|\.min\.js$")
     tipos = (".py", ".js", ".mjs", ".cjs", ".ts", ".sh", ".ps1", ".cmd", ".command", ".yml", ".yaml", ".html")
     return [f for f in salida.splitlines() if f.endswith(tipos) and not fuera.search(f) and (RAIZ / f).is_file()]
