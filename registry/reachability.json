@@ -1,6 +1,6 @@
 {
  "schema": "enso-reachability/2",
- "updated_at": "2026-12-24T15:57:05+00:00",
+ "updated_at": "2026-12-25T00:38:44+00:00",
  "urls": {
   "http://met.igp.gob.pe/datos/ICEN.txt": {
    "n8n": {
@@ -34,10 +34,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 15887,
-     "ms": 500,
+     "ms": 540,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:52:45+00:00",
+     "at": "2026-12-25T00:34:28+00:00",
      "vantage": "github-actions"
     }
    },
@@ -46,7 +46,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 15887,
-     "at": "2026-12-24T02:00:12+00:00",
+     "at": "2026-12-24T18:50:07+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -58,11 +58,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 161088,
-     "ms": 220,
+     "bytes": 160638,
+     "ms": 66,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:45+00:00",
+     "at": "2026-12-25T00:34:27+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -98,11 +98,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 70390,
-     "ms": 1102,
+     "bytes": 73365,
+     "ms": 700,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:46+00:00",
+     "at": "2026-12-25T00:34:28+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -138,11 +138,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 72862,
-     "ms": 465,
+     "bytes": 77510,
+     "ms": 458,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:46+00:00",
+     "at": "2026-12-25T00:34:28+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -179,10 +179,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 72610,
-     "ms": 2542,
+     "ms": 1858,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:50+00:00",
+     "at": "2026-12-25T00:34:31+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -218,11 +218,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 18471,
-     "ms": 339,
+     "bytes": 19636,
+     "ms": 254,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:45+00:00",
+     "at": "2026-12-25T00:34:28+00:00",
      "vantage": "github-actions"
     }
    },
@@ -299,10 +299,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25023,
+     "ms": 25621,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:25+00:00",
+     "at": "2026-12-25T00:35:08+00:00",
      "vantage": "github-actions"
     }
    },
@@ -310,8 +310,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 292848,
-     "at": "2026-12-24T02:01:04+00:00",
+     "bytes": 293038,
+     "at": "2026-12-24T18:51:14+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -324,10 +324,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25025,
+     "ms": 25645,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:25+00:00",
+     "at": "2026-12-25T00:35:09+00:00",
      "vantage": "github-actions"
     }
    },
@@ -336,7 +336,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 3663,
-     "at": "2026-12-24T02:01:03+00:00",
+     "at": "2026-12-24T18:51:13+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -349,10 +349,10 @@
      "class": "dns",
      "http": null,
      "bytes": 0,
-     "ms": 0,
+     "ms": 251,
      "detail": "ConnectError: [Errno -2] Name or service not known",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:45+00:00",
+     "at": "2026-12-25T00:34:27+00:00",
      "vantage": "github-actions"
     }
    },
@@ -361,10 +361,10 @@
      "class": "dns",
      "http": null,
      "bytes": 0,
-     "ms": 5,
+     "ms": 2,
      "detail": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
      "robots": "allowed",
-     "at": "2026-12-24T02:02:27+00:00",
+     "at": "2026-12-24T18:52:46+00:00",
      "vantage": "peru-server"
     }
    }
@@ -374,11 +374,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 22262,
-     "ms": 19,
+     "bytes": 22289,
+     "ms": 17,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:45+00:00",
+     "at": "2026-12-25T00:34:27+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -440,11 +440,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 139001,
-     "ms": 170,
+     "bytes": 138125,
+     "ms": 55,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:45+00:00",
+     "at": "2026-12-25T00:34:27+00:00",
      "vantage": "github-actions"
     }
    }
@@ -455,10 +455,10 @@
      "class": "dns",
      "http": null,
      "bytes": 0,
-     "ms": 0,
+     "ms": 14,
      "detail": "ConnectError: [Errno -2] Name or service not known",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:45+00:00",
+     "at": "2026-12-25T00:34:27+00:00",
      "vantage": "github-actions"
     }
    },
@@ -467,10 +467,10 @@
      "class": "dns",
      "http": null,
      "bytes": 0,
-     "ms": 7,
+     "ms": 3,
      "detail": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
      "robots": "allowed",
-     "at": "2026-12-24T02:02:27+00:00",
+     "at": "2026-12-24T18:52:46+00:00",
      "vantage": "peru-server"
     }
    }
@@ -481,10 +481,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 192994,
-     "ms": 1236,
+     "ms": 612,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:52:49+00:00",
+     "at": "2026-12-25T00:34:28+00:00",
      "vantage": "github-actions"
     }
    },
@@ -505,10 +505,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 214170,
-     "ms": 1164,
+     "ms": 1637,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:52:47+00:00",
+     "at": "2026-12-25T00:34:31+00:00",
      "vantage": "github-actions"
     }
    },
@@ -552,18 +552,14 @@
      "vantage": "n8n-actions-azure"
     },
     "github-actions": {
-     "class": "challenge",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "robots.txt sin respuesta",
-     "robots": "unreachable",
-     "at": "2026-12-24T15:52:45+00:00",
-     "vantage": "github-actions",
-     "robots_read": {
-      "robots": "allowed",
-      "at": "2026-12-23T15:23:18+00:00"
-     }
+     "class": "ok",
+     "http": 200,
+     "bytes": 8285,
+     "ms": 264,
+     "detail": "",
+     "robots": "allowed",
+     "at": "2026-12-25T00:34:28+00:00",
+     "vantage": "github-actions"
     }
    }
   },
@@ -572,11 +568,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 58527,
-     "ms": 661,
+     "bytes": 59663,
+     "ms": 450,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:46+00:00",
+     "at": "2026-12-25T00:34:28+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -612,11 +608,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 445850,
-     "ms": 2015,
+     "bytes": 435981,
+     "ms": 170,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:50+00:00",
+     "at": "2026-12-25T00:34:28+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -678,11 +674,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 447197,
-     "ms": 382,
+     "bytes": 442509,
+     "ms": 96,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:46+00:00",
+     "at": "2026-12-25T00:34:29+00:00",
      "vantage": "github-actions"
     }
    }
@@ -693,10 +689,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 31471,
-     "ms": 261,
+     "ms": 248,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:46+00:00",
+     "at": "2026-12-25T00:34:28+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -730,13 +726,13 @@
   "https://diariodelcusco.pe/feed/": {
    "actions": {
     "github-actions": {
-     "class": "challenge",
+     "class": "ok",
      "http": 200,
-     "bytes": 12033,
-     "ms": 182,
-     "detail": "página de verificación antirobots: no se guarda (no se evade)",
+     "bytes": 637679,
+     "ms": 1496,
+     "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:46+00:00",
+     "at": "2026-12-25T00:34:29+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -773,10 +769,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 24612,
-     "ms": 626,
+     "ms": 517,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:47+00:00",
+     "at": "2026-12-25T00:34:29+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -812,11 +808,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 38007,
-     "ms": 147,
+     "bytes": 39240,
+     "ms": 92,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:48+00:00",
+     "at": "2026-12-25T00:34:29+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -852,11 +848,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 53149,
-     "ms": 165,
+     "bytes": 55109,
+     "ms": 129,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:46+00:00",
+     "at": "2026-12-25T00:34:30+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -893,10 +889,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 41733,
-     "ms": 242,
+     "ms": 350,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:50+00:00",
+     "at": "2026-12-25T00:34:32+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -933,10 +929,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 53825,
-     "ms": 524,
+     "ms": 308,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:52:47+00:00",
+     "at": "2026-12-25T00:34:29+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -972,11 +968,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 10117,
-     "ms": 345,
+     "bytes": 9428,
+     "ms": 221,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:52:47+00:00",
+     "at": "2026-12-25T00:34:29+00:00",
      "vantage": "github-actions"
     }
    },
@@ -996,11 +992,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 112469,
-     "ms": 588,
+     "bytes": 116877,
+     "ms": 274,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:47+00:00",
+     "at": "2026-12-25T00:34:29+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -1036,11 +1032,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 460586,
-     "ms": 250,
+     "bytes": 130246,
+     "ms": 254,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:47+00:00",
+     "at": "2026-12-25T00:34:29+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -1100,11 +1096,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 1122137,
-     "ms": 357,
+     "bytes": 2264838,
+     "ms": 240,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:49+00:00",
+     "at": "2026-12-25T00:34:31+00:00",
      "vantage": "github-actions"
     }
    }
@@ -1114,11 +1110,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 10691,
-     "ms": 21,
+     "bytes": 11003,
+     "ms": 37,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:47+00:00",
+     "at": "2026-12-25T00:34:29+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -1179,10 +1175,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 67660,
-     "ms": 871,
+     "ms": 263,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:49+00:00",
+     "at": "2026-12-25T00:34:34+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1191,7 +1187,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 67660,
-     "at": "2026-12-24T02:00:10+00:00",
+     "at": "2026-12-24T18:50:06+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1217,7 +1213,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 614500,
-     "at": "2026-12-24T02:01:11+00:00",
+     "at": "2026-12-24T18:51:19+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1269,7 +1265,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 603055,
-     "at": "2026-12-24T02:01:09+00:00",
+     "at": "2026-12-24T18:51:17+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1282,7 +1278,7 @@
      "class": "http-4xx",
      "http": 404,
      "bytes": 39353,
-     "at": "2026-12-24T02:01:15+00:00",
+     "at": "2026-12-24T18:51:23+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1295,7 +1291,7 @@
      "class": "http-4xx",
      "http": 404,
      "bytes": 39353,
-     "at": "2026-12-24T02:01:17+00:00",
+     "at": "2026-12-24T18:51:25+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1308,7 +1304,7 @@
      "class": "empty",
      "http": 200,
      "bytes": 44777,
-     "at": "2026-12-24T02:01:45+00:00",
+     "at": "2026-12-24T18:51:31+00:00",
      "vantage": "peru-server",
      "detail": "se esperaba un PDF y llegó html",
      "robots": "allowed"
@@ -1321,7 +1317,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 14490155,
-     "at": "2026-12-24T02:01:44+00:00",
+     "at": "2026-12-24T18:51:31+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1347,10 +1343,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 67409,
-     "ms": 309,
+     "ms": 518,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:52+00:00",
+     "at": "2026-12-25T00:34:32+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1359,7 +1355,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 67409,
-     "at": "2026-12-24T02:01:18+00:00",
+     "at": "2026-12-24T18:51:26+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1406,10 +1402,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 86635,
-     "ms": 319,
+     "ms": 531,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:51+00:00",
+     "at": "2026-12-25T00:34:30+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1418,7 +1414,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 86635,
-     "at": "2026-12-24T02:00:09+00:00",
+     "at": "2026-12-24T18:50:05+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1431,10 +1427,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 109083,
-     "ms": 2344,
+     "ms": 51,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:50+00:00",
+     "at": "2026-12-25T00:34:29+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -1496,11 +1492,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 29955,
-     "ms": 35,
+     "bytes": 29083,
+     "ms": 215,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:48+00:00",
+     "at": "2026-12-25T00:34:30+00:00",
      "vantage": "github-actions"
     }
    }
@@ -1508,18 +1504,14 @@
   "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_24h.csv": {
    "actions": {
     "github-actions": {
-     "class": "connect",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "robots.txt sin respuesta",
-     "robots": "unreachable",
-     "at": "2026-12-24T15:53:03+00:00",
-     "vantage": "github-actions",
-     "robots_read": {
-      "robots": "allowed",
-      "at": "2026-12-23T15:23:21+00:00"
-     }
+     "class": "ok",
+     "http": 200,
+     "bytes": 1098908,
+     "ms": 225,
+     "detail": "",
+     "robots": "allowed",
+     "at": "2026-12-25T00:34:30+00:00",
+     "vantage": "github-actions"
     }
    },
    "n8n": {
@@ -1539,10 +1531,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 162651,
-     "ms": 172,
+     "ms": 112,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:52:50+00:00",
+     "at": "2026-12-25T00:34:30+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1556,6 +1548,20 @@
      "robots": "allowed",
      "at": "2026-10-26T02:01:37+00:00",
      "vantage": "peru-server"
+    }
+   }
+  },
+  "https://geosinpad.indeci.gob.pe/indeci/rest/services/Emergencias/EMERGENCIAS_SINPAD/MapServer/0/query?where=FECHA+%3E%3D+timestamp+%272026-06-01+00%3A00%3A00%27&f=json&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22IDE_SINPAD%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22FECHA%22%2C%22outStatisticFieldName%22%3A%22ultima%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SFALLE%22%2C%22outStatisticFieldName%22%3A%22sfalle%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SDESA%22%2C%22outStatisticFieldName%22%3A%22sdesa%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SLESI%22%2C%22outStatisticFieldName%22%3A%22slesi%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SDAMNI%22%2C%22outStatisticFieldName%22%3A%22sdamni%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SAFECTA%22%2C%22outStatisticFieldName%22%3A%22safecta%22%7D%5D": {
+   "actions": {
+    "github-actions": {
+     "class": "timeout",
+     "http": null,
+     "bytes": 0,
+     "ms": 25249,
+     "detail": "ConnectTimeout: timed out",
+     "robots": "allowed",
+     "at": "2026-12-25T00:35:10+00:00",
+     "vantage": "github-actions"
     }
    }
   },
@@ -1578,7 +1584,7 @@
      "ms": 25005,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:29+00:00",
+     "at": "2026-12-25T00:35:37+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1597,7 +1603,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 38378,
-     "at": "2026-12-24T02:00:27+00:00",
+     "at": "2026-12-24T18:50:15+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1610,10 +1616,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25026,
+     "ms": 25262,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:56+00:00",
+     "at": "2026-12-25T00:36:30+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1632,7 +1638,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 42,
-     "at": "2026-12-24T02:00:29+00:00",
+     "at": "2026-12-24T18:50:17+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1645,10 +1651,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25026,
+     "ms": 25143,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:22+00:00",
+     "at": "2026-12-25T00:36:03+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1666,8 +1672,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 4373,
-     "at": "2026-12-24T02:00:28+00:00",
+     "bytes": 5245,
+     "at": "2026-12-24T18:50:16+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1680,10 +1686,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25026,
+     "ms": 25021,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:49+00:00",
+     "at": "2026-12-25T00:36:57+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1691,8 +1697,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 22515,
-     "at": "2026-12-24T02:00:30+00:00",
+     "bytes": 28159,
+     "at": "2026-12-24T18:50:18+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1738,11 +1744,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 1169496,
-     "ms": 312,
+     "bytes": 1172190,
+     "ms": 117,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:50+00:00",
+     "at": "2026-12-25T00:34:32+00:00",
      "vantage": "github-actions"
     }
    }
@@ -1753,10 +1759,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 1646,
-     "ms": 190,
+     "ms": 144,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:52:51+00:00",
+     "at": "2026-12-25T00:34:33+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1765,7 +1771,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1646,
-     "at": "2026-12-24T02:00:26+00:00",
+     "at": "2026-12-24T18:50:14+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1788,10 +1794,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 71,
-     "ms": 186,
+     "ms": 246,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:52:52+00:00",
+     "at": "2026-12-25T00:34:34+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1800,7 +1806,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 71,
-     "at": "2026-12-24T02:00:25+00:00",
+     "at": "2026-12-24T18:50:13+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1823,10 +1829,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 3477864,
-     "ms": 1287,
+     "ms": 1763,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:52:59+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1844,13 +1850,13 @@
   "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_acti_quebrada:view_av_activ_qdra&propertyName=nivel,fecha,nombdep,nombprov,nombdist": {
    "actions": {
     "github-actions": {
-     "class": "ok",
+     "class": "empty",
      "http": 200,
-     "bytes": 445546,
-     "ms": 264,
-     "detail": "",
+     "bytes": 583,
+     "ms": 155,
+     "detail": "se esperaba JSON y llegó xml",
      "robots": "absent",
-     "at": "2026-12-24T15:52:54+00:00",
+     "at": "2026-12-25T00:34:41+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1882,11 +1888,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 3313,
-     "ms": 186,
+     "bytes": 2183,
+     "ms": 177,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:36+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1918,11 +1924,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 2374666,
-     "ms": 788,
+     "bytes": 2404092,
+     "ms": 1431,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:53:01+00:00",
+     "at": "2026-12-25T00:34:44+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1955,10 +1961,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 733270,
-     "ms": 253,
+     "ms": 647,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:53:03+00:00",
+     "at": "2026-12-25T00:34:46+00:00",
      "vantage": "github-actions"
     }
    },
@@ -1967,7 +1973,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 733270,
-     "at": "2026-12-24T02:00:24+00:00",
+     "at": "2026-12-24T18:50:12+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1990,10 +1996,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 36053,
-     "ms": 62,
+     "ms": 24,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:54+00:00",
+     "at": "2026-12-25T00:34:36+00:00",
      "vantage": "github-actions"
     }
    }
@@ -2003,11 +2009,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 150134,
-     "ms": 535,
+     "bytes": 140878,
+     "ms": 262,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:55+00:00",
+     "at": "2026-12-25T00:34:36+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2069,11 +2075,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 407164,
-     "ms": 84,
+     "bytes": 453245,
+     "ms": 76,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:55+00:00",
+     "at": "2026-12-25T00:34:37+00:00",
      "vantage": "github-actions"
     }
    }
@@ -2081,18 +2087,14 @@
   "https://losandes.com.pe/feed/": {
    "actions": {
     "github-actions": {
-     "class": "challenge",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "robots.txt sin respuesta",
-     "robots": "unreachable",
-     "at": "2026-12-24T15:52:55+00:00",
-     "vantage": "github-actions",
-     "robots_read": {
-      "robots": "allowed",
-      "at": "2026-12-23T15:23:29+00:00"
-     }
+     "class": "ok",
+     "http": 200,
+     "bytes": 43055,
+     "ms": 1007,
+     "detail": "",
+     "robots": "allowed",
+     "at": "2026-12-25T00:34:39+00:00",
+     "vantage": "github-actions"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -2125,18 +2127,14 @@
   "https://nacionalcallaotv.pe/feed/": {
    "actions": {
     "github-actions": {
-     "class": "challenge",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "robots.txt sin respuesta",
-     "robots": "unreachable",
-     "at": "2026-12-24T15:52:56+00:00",
-     "vantage": "github-actions",
-     "robots_read": {
-      "robots": "allowed",
-      "at": "2026-12-23T15:23:28+00:00"
-     }
+     "class": "ok",
+     "http": 200,
+     "bytes": 81034,
+     "ms": 310,
+     "detail": "",
+     "robots": "allowed",
+     "at": "2026-12-25T00:34:40+00:00",
+     "vantage": "github-actions"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -2201,7 +2199,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -2241,7 +2239,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -2255,7 +2253,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2295,7 +2293,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2335,7 +2333,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2375,7 +2373,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2415,7 +2413,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2455,7 +2453,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2495,7 +2493,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2535,7 +2533,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2575,7 +2573,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2615,7 +2613,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2655,7 +2653,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2695,7 +2693,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2735,7 +2733,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2775,7 +2773,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2815,7 +2813,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2855,7 +2853,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2895,7 +2893,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2935,7 +2933,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -2975,7 +2973,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3015,7 +3013,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3055,7 +3053,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3095,7 +3093,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3135,7 +3133,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3175,7 +3173,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3215,7 +3213,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3255,7 +3253,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3295,7 +3293,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3335,7 +3333,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3375,7 +3373,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3415,7 +3413,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3455,7 +3453,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3495,7 +3493,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3535,7 +3533,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3575,7 +3573,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -3615,7 +3613,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3629,7 +3627,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3643,7 +3641,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3657,7 +3655,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3671,7 +3669,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3685,7 +3683,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3699,7 +3697,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3713,7 +3711,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3727,7 +3725,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3741,7 +3739,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3755,7 +3753,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3769,7 +3767,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3783,7 +3781,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3797,7 +3795,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3811,7 +3809,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3825,7 +3823,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3839,7 +3837,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3853,7 +3851,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3881,7 +3879,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3895,7 +3893,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3909,7 +3907,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3923,7 +3921,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3937,7 +3935,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3951,7 +3949,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3965,7 +3963,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3979,7 +3977,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     }
    }
@@ -3993,7 +3991,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -4033,7 +4031,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:56+00:00",
+     "at": "2026-12-25T00:34:39+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -4096,10 +4094,10 @@
      "class": "http-4xx",
      "http": 404,
      "bytes": 2124,
-     "ms": 15644,
+     "ms": 15946,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:53:27+00:00",
+     "at": "2026-12-25T00:35:11+00:00",
      "vantage": "github-actions"
     }
    }
@@ -4110,10 +4108,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 35700,
-     "ms": 29,
+     "ms": 667,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:57+00:00",
+     "at": "2026-12-25T00:34:40+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -4150,10 +4148,10 @@
      "class": "connect",
      "http": null,
      "bytes": 0,
-     "ms": 337,
+     "ms": 350,
      "detail": "ConnectError: [Errno 104] Connection reset by peer",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:58+00:00",
+     "at": "2026-12-25T00:34:41+00:00",
      "vantage": "github-actions"
     }
    },
@@ -4161,8 +4159,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 196144,
-     "at": "2026-12-24T02:00:17+00:00",
+     "bytes": 64000,
+     "at": "2026-12-24T18:50:11+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4178,7 +4176,7 @@
      "ms": 0,
      "detail": "robots.txt no permite la ruta",
      "robots": "disallowed",
-     "at": "2026-12-24T15:52:58+00:00",
+     "at": "2026-12-25T00:34:41+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -4241,11 +4239,128 @@
      "class": "ok",
      "http": 200,
      "bytes": 124899,
-     "ms": 366,
+     "ms": 206,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:52:59+00:00",
+     "at": "2026-12-25T00:34:41+00:00",
      "vantage": "github-actions"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-de-corto-plazo-ante-lluvias-intensas-n-356-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 60901,
+     "at": "2026-12-24T18:52:20+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-de-corto-plazo-ante-lluvias-intensas-n-357-2026-del-24-12-2026/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 60956,
+     "at": "2026-12-24T18:52:07+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-de-corto-plazo-ante-posible-activacion-de-quebradas-n-258-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 60998,
+     "at": "2026-12-24T18:52:18+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n1945-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 60838,
+     "at": "2026-12-24T18:52:22+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n1946-2026-del-24-12-2026-pdf/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 60783,
+     "at": "2026-12-24T18:52:14+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n1947-2026-del-24-12-2026-pdf/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 60783,
+     "at": "2026-12-24T18:52:12+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n1948-2026-del-24-12-2026-pdf/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 60783,
+     "at": "2026-12-24T18:52:10+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n1949-2026-del-24-12-2026-pdf/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 60783,
+     "at": "2026-12-24T18:52:08+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n-534-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 60809,
+     "at": "2026-12-24T18:52:16+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
     }
    }
   },
@@ -4255,10 +4370,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25015,
+     "ms": 25265,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:39+00:00",
+     "at": "2026-12-25T00:35:22+00:00",
      "vantage": "github-actions"
     }
    },
@@ -4266,8 +4381,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 21548,
-     "at": "2026-12-24T02:01:01+00:00",
+     "bytes": 17571,
+     "at": "2026-12-24T18:50:22+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4290,10 +4405,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25026,
+     "ms": 25011,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:05+00:00",
+     "at": "2026-12-25T00:35:48+00:00",
      "vantage": "github-actions"
     }
    },
@@ -4311,8 +4426,281 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 10240,
-     "at": "2026-12-24T02:01:03+00:00",
+     "bytes": 13051,
+     "at": "2026-12-24T18:50:23+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-16169-19-11-2026-coen-indeci-1745-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-palca-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61709,
+     "at": "2026-12-24T18:52:30+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17635-19-12-2026-coen-indeci-2140-horas-reporte-n-1-vientos-fuertes-en-el-distrito-de-chilca-junin/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61705,
+     "at": "2026-12-24T18:52:26+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-1775-23-12-2026-coen-indeci-1745-horas-reporte-n-o-1-huaico-en-el-distrito-de-atico-arequipa/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61804,
+     "at": "2026-12-24T18:52:24+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17281-11-12-2026-coen-indeci-2335-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-mariscal-castilla-junin/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61804,
+     "at": "2026-12-24T18:52:28+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17788-24-12-2026-coen-indeci-0550-horas-reporte-n-1-huaico-en-el-distrito-de-sayan-lima/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61623,
+     "at": "2026-12-24T18:52:34+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1174-25-11-2026-coen-indeci-2325-horas-deficit-hidrico-en-el-distrito-de-santo-tomas-de-pata-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61747,
+     "at": "2026-12-24T18:52:32+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-DE-CORTO-PLAZO-ANTE-LLUVIAS-INTENSAS-N%C2%B0-356-2026-DEL-23-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 461428,
+     "at": "2026-12-24T18:52:21+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-DE-CORTO-PLAZO-ANTE-LLUVIAS-INTENSAS-N%C2%B0-357-2026-DEL-24-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 464039,
+     "at": "2026-12-24T18:52:07+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-DE-CORTO-PLAZO-ANTE-POSIBLE-ACTIVACION-DE-QUEBRADAS-N%C2%B0258-23-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 605911,
+     "at": "2026-12-24T18:52:19+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B01945-2026-Del-23-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 422151,
+     "at": "2026-12-24T18:52:23+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B01946-2026-Del-24-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 463701,
+     "at": "2026-12-24T18:52:15+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B01947-2026-Del-24-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 465262,
+     "at": "2026-12-24T18:52:13+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B01948-2026-Del-24-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 453157,
+     "at": "2026-12-24T18:52:11+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B01949-2026-Del-24-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 474279,
+     "at": "2026-12-24T18:52:09+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-METEOROLOGICO-N%C2%B0534-2026-DEL-23-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 560543,
+     "at": "2026-12-24T18:52:17+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17788-24DIC2026-HUAICO-EN-EL-DISTRITO-DE-SAYAN-LIMA-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 590845,
+     "at": "2026-12-24T18:52:35+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17789-24DIC2026-DEFICIT-HIDRICO-EN-EL-DISTRITO-DE-SANTO-TOMAS-DE-PATA-HUANCAVELICA-3.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 665907,
+     "at": "2026-12-24T18:52:33+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17790-24DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-PALCA-HUANCAVELICA-5.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 666729,
+     "at": "2026-12-24T18:52:31+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17792-24DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-MARISCAL-CASTILLA-JUNIN-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 546219,
+     "at": "2026-12-24T18:52:29+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17793-24DIC2026-VIENTOS-FUERTES-EN-EL-DISTRITO-DE-CHILCA-JUNIN-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 637234,
+     "at": "2026-12-24T18:52:27+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17794-24DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-ATICO-AREQUIPA-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 415845,
+     "at": "2026-12-24T18:52:25+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4322,18 +4710,14 @@
   "https://pregon.com.pe/index.php/regionales?format=feed&type=rss": {
    "actions": {
     "github-actions": {
-     "class": "challenge",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "robots.txt sin respuesta",
-     "robots": "unreachable",
-     "at": "2026-12-24T15:53:01+00:00",
-     "vantage": "github-actions",
-     "robots_read": {
-      "robots": "allowed",
-      "at": "2026-12-23T15:23:31+00:00"
-     }
+     "class": "ok",
+     "http": 200,
+     "bytes": 38188,
+     "ms": 110,
+     "detail": "",
+     "robots": "allowed",
+     "at": "2026-12-25T00:34:44+00:00",
+     "vantage": "github-actions"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -4366,18 +4750,14 @@
   "https://prensachalaca.com/feed/": {
    "actions": {
     "github-actions": {
-     "class": "challenge",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "robots.txt sin respuesta",
-     "robots": "unreachable",
-     "at": "2026-12-24T15:53:01+00:00",
-     "vantage": "github-actions",
-     "robots_read": {
-      "robots": "allowed",
-      "at": "2026-12-23T15:23:32+00:00"
-     }
+     "class": "ok",
+     "http": 200,
+     "bytes": 68899,
+     "ms": 78,
+     "detail": "",
+     "robots": "allowed",
+     "at": "2026-12-25T00:34:44+00:00",
+     "vantage": "github-actions"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -4412,11 +4792,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 44425,
-     "ms": 711,
+     "bytes": 44322,
+     "ms": 843,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:02+00:00",
+     "at": "2026-12-25T00:34:45+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -4479,10 +4859,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 8296,
-     "ms": 27,
+     "ms": 44,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:53:02+00:00",
+     "at": "2026-12-25T00:34:46+00:00",
      "vantage": "github-actions"
     }
    }
@@ -4519,10 +4899,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 8362,
-     "ms": 27,
+     "ms": 44,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:53:04+00:00",
+     "at": "2026-12-25T00:34:47+00:00",
      "vantage": "github-actions"
     }
    }
@@ -4530,18 +4910,14 @@
   "https://radiohuancayo.com.pe/wp54/feed/": {
    "actions": {
     "github-actions": {
-     "class": "challenge",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "robots.txt sin respuesta",
-     "robots": "unreachable",
-     "at": "2026-12-24T15:53:03+00:00",
-     "vantage": "github-actions",
-     "robots_read": {
-      "robots": "absent",
-      "at": "2026-12-23T15:23:35+00:00"
-     }
+     "class": "ok",
+     "http": 200,
+     "bytes": 51057,
+     "ms": 429,
+     "detail": "",
+     "robots": "absent",
+     "at": "2026-12-25T00:34:47+00:00",
+     "vantage": "github-actions"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -4576,11 +4952,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 42183,
-     "ms": 99,
+     "bytes": 43845,
+     "ms": 67,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:03+00:00",
+     "at": "2026-12-25T00:34:47+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -4614,18 +4990,14 @@
   "https://radiosantarosa.com.pe/feed/": {
    "actions": {
     "github-actions": {
-     "class": "challenge",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "robots.txt sin respuesta",
-     "robots": "unreachable",
-     "at": "2026-12-24T15:53:04+00:00",
-     "vantage": "github-actions",
-     "robots_read": {
-      "robots": "allowed",
-      "at": "2026-12-23T15:23:38+00:00"
-     }
+     "class": "http-4xx",
+     "http": 404,
+     "bytes": 1251,
+     "ms": 33,
+     "detail": "",
+     "robots": "allowed",
+     "at": "2026-12-25T00:34:47+00:00",
+     "vantage": "github-actions"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -4653,6 +5025,18 @@
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
+   },
+   "peru": {
+    "peru-server": {
+     "class": "http-4xx",
+     "http": 404,
+     "bytes": 1251,
+     "ms": 127,
+     "detail": "",
+     "robots": "allowed",
+     "at": "2026-12-24T18:52:47+00:00",
+     "vantage": "peru-server"
+    }
    }
   },
   "https://radiouno.pe/feed/": {
@@ -4660,11 +5044,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 97490,
-     "ms": 2464,
+     "bytes": 91162,
+     "ms": 1548,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:07+00:00",
+     "at": "2026-12-25T00:34:50+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -4698,18 +5082,14 @@
   "https://radioyaravi.org.pe/feed/": {
    "actions": {
     "github-actions": {
-     "class": "challenge",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "robots.txt sin respuesta",
-     "robots": "unreachable",
-     "at": "2026-12-24T15:53:05+00:00",
-     "vantage": "github-actions",
-     "robots_read": {
-      "robots": "allowed",
-      "at": "2026-12-23T15:23:39+00:00"
-     }
+     "class": "ok",
+     "http": 200,
+     "bytes": 35186,
+     "ms": 119,
+     "detail": "",
+     "robots": "allowed",
+     "at": "2026-12-25T00:34:48+00:00",
+     "vantage": "github-actions"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -4742,18 +5122,14 @@
   "https://reinadelaselva.pe/feed/": {
    "actions": {
     "github-actions": {
-     "class": "challenge",
-     "http": null,
-     "bytes": 0,
-     "ms": 0,
-     "detail": "robots.txt sin respuesta",
-     "robots": "unreachable",
-     "at": "2026-12-24T15:53:04+00:00",
-     "vantage": "github-actions",
-     "robots_read": {
-      "robots": "allowed",
-      "at": "2026-12-23T15:23:40+00:00"
-     }
+     "class": "ok",
+     "http": 200,
+     "bytes": 59434,
+     "ms": 765,
+     "detail": "",
+     "robots": "allowed",
+     "at": "2026-12-25T00:34:49+00:00",
+     "vantage": "github-actions"
     },
     "n8n-actions-azure": {
      "class": "ok",
@@ -4786,13 +5162,13 @@
   "https://repositorio.ana.gob.pe/": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 737,
-     "ms": 166,
-     "detail": "",
+     "class": "timeout",
+     "http": null,
+     "bytes": 0,
+     "ms": 25027,
+     "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:05+00:00",
+     "at": "2026-12-25T00:35:30+00:00",
      "vantage": "github-actions"
     }
    },
@@ -4814,10 +5190,10 @@
      "class": "dns",
      "http": null,
      "bytes": 0,
-     "ms": 0,
+     "ms": 2447,
      "detail": "ConnectError: [Errno -2] Name or service not known",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:05+00:00",
+     "at": "2026-12-25T00:34:54+00:00",
      "vantage": "github-actions"
     }
    },
@@ -4826,10 +5202,10 @@
      "class": "dns",
      "http": null,
      "bytes": 0,
-     "ms": 7,
+     "ms": 2,
      "detail": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
      "robots": "allowed",
-     "at": "2026-12-24T02:02:27+00:00",
+     "at": "2026-12-24T18:52:46+00:00",
      "vantage": "peru-server"
     }
    }
@@ -4840,7 +5216,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 603055,
-     "at": "2026-12-24T02:01:52+00:00",
+     "at": "2026-12-24T18:51:42+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4879,7 +5255,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11752755,
-     "at": "2026-12-24T02:02:01+00:00",
+     "at": "2026-12-24T18:51:50+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4905,7 +5281,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 14490155,
-     "at": "2026-12-24T02:01:59+00:00",
+     "at": "2026-12-24T18:51:49+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4918,7 +5294,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 4723362,
-     "at": "2026-12-24T02:02:07+00:00",
+     "at": "2026-12-24T18:51:56+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4931,7 +5307,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 4785683,
-     "at": "2026-12-24T02:02:09+00:00",
+     "at": "2026-12-24T18:51:58+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4944,7 +5320,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 5131323,
-     "at": "2026-12-24T02:02:15+00:00",
+     "at": "2026-12-24T18:52:04+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4970,7 +5346,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 5486926,
-     "at": "2026-12-24T02:02:02+00:00",
+     "at": "2026-12-24T18:51:52+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4983,7 +5359,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 4621908,
-     "at": "2026-12-24T02:02:17+00:00",
+     "at": "2026-12-24T18:52:06+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4996,7 +5372,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 4882349,
-     "at": "2026-12-24T02:02:13+00:00",
+     "at": "2026-12-24T18:52:02+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5009,7 +5385,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 5090054,
-     "at": "2026-12-24T02:02:05+00:00",
+     "at": "2026-12-24T18:51:54+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5022,7 +5398,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 5017859,
-     "at": "2026-12-24T02:02:11+00:00",
+     "at": "2026-12-24T18:52:00+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5061,7 +5437,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11515,
-     "at": "2026-12-24T02:01:51+00:00",
+     "at": "2026-12-24T18:51:40+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5074,7 +5450,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-24T02:02:05+00:00",
+     "at": "2026-12-24T18:51:55+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5100,7 +5476,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-24T02:02:03+00:00",
+     "at": "2026-12-24T18:51:53+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5113,7 +5489,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11632,
-     "at": "2026-12-24T02:01:53+00:00",
+     "at": "2026-12-24T18:51:42+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5126,7 +5502,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-24T02:02:15+00:00",
+     "at": "2026-12-24T18:52:05+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5139,7 +5515,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11622,
-     "at": "2026-12-24T02:01:55+00:00",
+     "at": "2026-12-24T18:51:44+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5152,7 +5528,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-24T02:02:11+00:00",
+     "at": "2026-12-24T18:52:01+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5165,7 +5541,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-24T02:02:01+00:00",
+     "at": "2026-12-24T18:51:51+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5178,7 +5554,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-24T02:02:07+00:00",
+     "at": "2026-12-24T18:51:57+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5204,7 +5580,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11632,
-     "at": "2026-12-24T02:01:54+00:00",
+     "at": "2026-12-24T18:51:43+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5217,7 +5593,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-24T02:02:13+00:00",
+     "at": "2026-12-24T18:52:03+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5230,7 +5606,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-24T02:02:09+00:00",
+     "at": "2026-12-24T18:51:59+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5256,7 +5632,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11617,
-     "at": "2026-12-24T02:01:56+00:00",
+     "at": "2026-12-24T18:51:45+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5266,13 +5642,13 @@
   "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Bolet%C3%ADn+Semanal+Oceanogr%C3%A1fico+y+Biol%C3%B3gico%22&dsoType=ITEM&size=8&sort=dc.date.issued%2CDESC": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 96553,
-     "ms": 939,
-     "detail": "",
+     "class": "dns",
+     "http": null,
+     "bytes": 0,
+     "ms": 6430,
+     "detail": "ConnectError: [Errno -3] Temporary failure in name resolution",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:21+00:00",
+     "at": "2026-12-25T00:35:11+00:00",
      "vantage": "github-actions"
     }
    },
@@ -5281,7 +5657,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 96553,
-     "at": "2026-12-24T02:00:53+00:00",
+     "at": "2026-12-24T18:51:39+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5291,13 +5667,13 @@
   "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Comunicado+Oficial+ENFEN%22&dsoType=ITEM&size=6&sort=dc.date.issued%2CDESC": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 57876,
-     "ms": 583,
-     "detail": "",
+     "class": "dns",
+     "http": null,
+     "bytes": 0,
+     "ms": 10013,
+     "detail": "ConnectError: [Errno -3] Temporary failure in name resolution",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:23+00:00",
+     "at": "2026-12-25T00:35:22+00:00",
      "vantage": "github-actions"
     }
    },
@@ -5306,7 +5682,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 57876,
-     "at": "2026-12-24T02:00:51+00:00",
+     "at": "2026-12-24T18:51:37+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5345,7 +5721,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 54610,
-     "at": "2026-12-24T02:01:51+00:00",
+     "at": "2026-12-24T18:51:40+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5355,13 +5731,13 @@
   "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe+T%C3%A9cnico+ENFEN%22&dsoType=ITEM&size=4&sort=dc.date.issued%2CDESC": {
    "actions": {
     "github-actions": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 49929,
-     "ms": 711,
-     "detail": "",
+     "class": "dns",
+     "http": null,
+     "bytes": 0,
+     "ms": 10020,
+     "detail": "ConnectError: [Errno -3] Temporary failure in name resolution",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:26+00:00",
+     "at": "2026-12-25T00:35:34+00:00",
      "vantage": "github-actions"
     }
    },
@@ -5370,7 +5746,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 49929,
-     "at": "2026-12-24T02:00:52+00:00",
+     "at": "2026-12-24T18:51:38+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5383,7 +5759,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 61556,
-     "at": "2026-12-24T02:01:57+00:00",
+     "at": "2026-12-24T18:51:47+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5422,7 +5798,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 64013,
-     "at": "2026-12-24T02:01:59+00:00",
+     "at": "2026-12-24T18:51:49+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5435,10 +5811,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25033,
+     "ms": 25138,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:02+00:00",
+     "at": "2026-12-25T00:35:51+00:00",
      "vantage": "github-actions"
     }
    },
@@ -5447,7 +5823,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 10320,
-     "at": "2026-12-24T02:00:30+00:00",
+     "at": "2026-12-24T18:50:19+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5463,7 +5839,7 @@
      "ms": 0,
      "detail": "robots.txt sin respuesta",
      "robots": "unreachable",
-     "at": "2026-12-24T15:53:39+00:00",
+     "at": "2026-12-25T00:35:26+00:00",
      "vantage": "github-actions"
     }
    },
@@ -5471,8 +5847,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 388897,
-     "at": "2026-12-24T02:01:07+00:00",
+     "bytes": 299450,
+     "at": "2026-12-24T18:51:16+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6550,11 +6926,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 491110,
-     "ms": 33,
+     "bytes": 531371,
+     "ms": 39,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:25+00:00",
+     "at": "2026-12-25T00:35:12+00:00",
      "vantage": "github-actions"
     }
    }
@@ -6565,11 +6941,37 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25166,
+     "ms": 25144,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T19:53:51+00:00",
+     "at": "2026-12-25T00:35:52+00:00",
      "vantage": "github-actions"
+    }
+   }
+  },
+  "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/active": {
+   "peru": {
+    "peru-server": {
+     "class": "http-4xx",
+     "http": 404,
+     "bytes": 111,
+     "at": "2026-12-24T18:50:14+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://servicios.senamhi.gob.pe/api/risks/weather-warnings/issued": {
+   "peru": {
+    "peru-server": {
+     "class": "http-4xx",
+     "http": 404,
+     "bytes": 111,
+     "at": "2026-12-24T18:50:15+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
     }
    }
   },
@@ -6579,10 +6981,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25027,
+     "ms": 25176,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:08+00:00",
+     "at": "2026-12-25T00:36:02+00:00",
      "vantage": "github-actions"
     }
    },
@@ -6591,7 +6993,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 111910,
-     "at": "2026-12-24T02:01:06+00:00",
+     "at": "2026-12-24T18:51:15+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6604,10 +7006,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 256,
-     "ms": 169,
+     "ms": 131,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:28+00:00",
+     "at": "2026-12-25T00:35:24+00:00",
      "vantage": "github-actions"
     }
    },
@@ -6626,7 +7028,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 256,
-     "at": "2026-12-24T02:00:53+00:00",
+     "at": "2026-12-24T18:51:07+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6639,10 +7041,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 8698,
-     "ms": 3537,
+     "ms": 3544,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:33+00:00",
+     "at": "2026-12-25T00:35:29+00:00",
      "vantage": "github-actions"
     }
    },
@@ -6651,7 +7053,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 8698,
-     "at": "2026-12-24T02:00:58+00:00",
+     "at": "2026-12-24T18:51:13+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6700,7 +7102,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1418826,
-     "at": "2026-12-24T02:02:27+00:00",
+     "at": "2026-12-24T18:52:46+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6713,7 +7115,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1513482,
-     "at": "2026-12-24T02:02:22+00:00",
+     "at": "2026-12-24T18:52:40+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6726,7 +7128,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1634775,
-     "at": "2026-12-24T02:02:17+00:00",
+     "at": "2026-12-24T18:52:36+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6736,13 +7138,13 @@
   "https://sinrodeoscajamarca.com/feed/": {
    "actions": {
     "github-actions": {
-     "class": "challenge",
+     "class": "robots",
      "http": null,
      "bytes": 0,
      "ms": 0,
-     "detail": "robots.txt sin respuesta",
-     "robots": "unreachable",
-     "at": "2026-12-24T15:53:30+00:00",
+     "detail": "robots.txt no permite la ruta",
+     "robots": "disallowed",
+     "at": "2026-12-25T00:35:26+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -6803,10 +7205,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25025,
+     "ms": 25054,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:11+00:00",
+     "at": "2026-12-25T00:36:06+00:00",
      "vantage": "github-actions"
     }
    },
@@ -6815,7 +7217,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1560,
-     "at": "2026-12-24T02:00:31+00:00",
+     "at": "2026-12-24T18:50:23+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6852,10 +7254,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25011,
+     "ms": 25170,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:38+00:00",
+     "at": "2026-12-25T00:36:33+00:00",
      "vantage": "github-actions"
     }
    },
@@ -6864,7 +7266,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 91814,
-     "at": "2026-12-24T02:00:32+00:00",
+     "at": "2026-12-24T18:50:24+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6877,10 +7279,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 48786,
-     "ms": 119,
+     "ms": 215,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:39+00:00",
+     "at": "2026-12-25T00:35:30+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -6916,11 +7318,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 51277,
-     "ms": 598,
+     "bytes": 50555,
+     "ms": 81,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:41+00:00",
+     "at": "2026-12-25T00:35:32+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -6956,11 +7358,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 50176,
-     "ms": 246,
+     "bytes": 49016,
+     "ms": 86,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:43+00:00",
+     "at": "2026-12-25T00:35:33+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -6996,11 +7398,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 49115,
-     "ms": 121,
+     "bytes": 49190,
+     "ms": 90,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:45+00:00",
+     "at": "2026-12-25T00:35:35+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -7037,10 +7439,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25026,
+     "ms": 25508,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:23+00:00",
+     "at": "2026-12-25T00:36:15+00:00",
      "vantage": "github-actions"
     }
    },
@@ -7049,10 +7451,10 @@
      "class": "empty",
      "http": 200,
      "bytes": 172,
-     "ms": 367,
+     "ms": 66,
      "detail": "HTML casi vacío",
      "robots": "absent",
-     "at": "2026-12-24T02:02:28+00:00",
+     "at": "2026-12-24T18:52:46+00:00",
      "vantage": "peru-server"
     }
    }
@@ -7062,11 +7464,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 84659,
-     "ms": 388,
+     "bytes": 85689,
+     "ms": 262,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:53:45+00:00",
+     "at": "2026-12-25T00:35:35+00:00",
      "vantage": "github-actions"
     }
    },
@@ -7086,11 +7488,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 7131,
-     "ms": 60,
+     "bytes": 7133,
+     "ms": 19,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:46+00:00",
+     "at": "2026-12-25T00:35:36+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7101,10 +7503,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 2483,
-     "ms": 25,
+     "ms": 42,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:53:48+00:00",
+     "at": "2026-12-25T00:35:36+00:00",
      "vantage": "github-actions"
     }
    },
@@ -7124,11 +7526,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 14377,
-     "ms": 81,
+     "bytes": 14332,
+     "ms": 14,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:48+00:00",
+     "at": "2026-12-25T00:35:37+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -7165,22 +7567,22 @@
      "class": "http-5xx",
      "http": 503,
      "bytes": 11832,
-     "ms": 5030,
+     "ms": 5090,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:53:53+00:00",
+     "at": "2026-12-25T00:35:42+00:00",
      "vantage": "github-actions"
     }
    },
    "peru": {
     "peru-server": {
-     "class": "timeout",
-     "http": null,
-     "bytes": 0,
-     "ms": 20051,
-     "detail": "ReadTimeout: The read operation timed out",
+     "class": "http-5xx",
+     "http": 503,
+     "bytes": 11832,
+     "ms": 5168,
+     "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T02:02:48+00:00",
+     "at": "2026-12-24T18:52:52+00:00",
      "vantage": "peru-server"
     }
    }
@@ -7191,10 +7593,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 171247,
-     "ms": 283,
+     "ms": 239,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:56+00:00",
+     "at": "2026-12-25T00:35:38+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -7257,10 +7659,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 534727,
-     "ms": 89,
+     "ms": 65,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:53:56+00:00",
+     "at": "2026-12-25T00:35:38+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7297,10 +7699,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 14768,
-     "ms": 119,
+     "ms": 60,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:53:56+00:00",
+     "at": "2026-12-25T00:35:38+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7311,10 +7713,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 14800,
-     "ms": 122,
+     "ms": 61,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:53:58+00:00",
+     "at": "2026-12-25T00:35:40+00:00",
      "vantage": "github-actions"
     }
    },
@@ -7377,10 +7779,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "ms": 119,
+     "ms": 60,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:00+00:00",
+     "at": "2026-12-25T00:35:41+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7417,10 +7819,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 19452,
-     "ms": 125,
+     "ms": 63,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:01+00:00",
+     "at": "2026-12-25T00:35:43+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7431,10 +7833,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 30525,
-     "ms": 121,
+     "ms": 63,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:03+00:00",
+     "at": "2026-12-25T00:35:45+00:00",
      "vantage": "github-actions"
     }
    },
@@ -7497,10 +7899,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "ms": 120,
+     "ms": 60,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:04+00:00",
+     "at": "2026-12-25T00:35:46+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7537,10 +7939,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 23075,
-     "ms": 120,
+     "ms": 61,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:06+00:00",
+     "at": "2026-12-25T00:35:48+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7577,10 +7979,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 12968,
-     "ms": 120,
+     "ms": 60,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:08+00:00",
+     "at": "2026-12-25T00:35:49+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7617,10 +8019,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 39418,
-     "ms": 121,
+     "ms": 63,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:09+00:00",
+     "at": "2026-12-25T00:35:51+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7657,10 +8059,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 19452,
-     "ms": 122,
+     "ms": 61,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:11+00:00",
+     "at": "2026-12-25T00:35:52+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7695,10 +8097,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 149109,
-     "ms": 238,
+     "ms": 124,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:13+00:00",
+     "at": "2026-12-25T00:35:54+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7735,10 +8137,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "ms": 119,
+     "ms": 59,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:14+00:00",
+     "at": "2026-12-25T00:35:56+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7775,10 +8177,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 13457,
-     "ms": 120,
+     "ms": 61,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:16+00:00",
+     "at": "2026-12-25T00:35:57+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7815,10 +8217,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 23133,
-     "ms": 121,
+     "ms": 63,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:18+00:00",
+     "at": "2026-12-25T00:35:59+00:00",
      "vantage": "github-actions"
     }
    }
@@ -7828,11 +8230,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 2684,
-     "ms": 516,
+     "bytes": 2884,
+     "ms": 486,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:10+00:00",
+     "at": "2026-12-25T00:35:53+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -7931,7 +8333,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-24T02:01:13+00:00",
+     "at": "2026-12-24T18:51:20+00:00",
      "vantage": "peru-server",
      "detail": "página de verificación antirobots: no se guarda (no se evade)",
      "robots": "allowed"
@@ -7954,7 +8356,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-24T02:01:10+00:00",
+     "at": "2026-12-24T18:51:18+00:00",
      "vantage": "peru-server",
      "detail": "página de verificación antirobots: no se guarda (no se evade)",
      "robots": "allowed"
@@ -7977,7 +8379,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-24T02:01:15+00:00",
+     "at": "2026-12-24T18:51:22+00:00",
      "vantage": "peru-server",
      "detail": "página de verificación antirobots: no se guarda (no se evade)",
      "robots": "allowed"
@@ -8000,7 +8402,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-24T02:01:16+00:00",
+     "at": "2026-12-24T18:51:24+00:00",
      "vantage": "peru-server",
      "detail": "página de verificación antirobots: no se guarda (no se evade)",
      "robots": "allowed"
@@ -8023,10 +8425,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 1080442,
-     "ms": 1667,
+     "ms": 234,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:13+00:00",
+     "at": "2026-12-25T00:35:54+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8047,10 +8449,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 661542,
-     "ms": 457,
+     "ms": 163,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:15+00:00",
+     "at": "2026-12-25T00:35:56+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8097,10 +8499,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 271242,
-     "ms": 217,
+     "ms": 239,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:17+00:00",
+     "at": "2026-12-25T00:35:57+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8109,7 +8511,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 271242,
-     "at": "2026-12-24T02:00:12+00:00",
+     "at": "2026-12-24T18:50:07+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8122,10 +8524,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 196737,
-     "ms": 217,
+     "ms": 156,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:54:18+00:00",
+     "at": "2026-12-25T00:35:59+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8145,11 +8547,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 34042,
-     "ms": 131,
+     "bytes": 33981,
+     "ms": 107,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:13+00:00",
+     "at": "2026-12-25T00:35:56+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -8185,11 +8587,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 97613,
-     "ms": 872,
+     "bytes": 98907,
+     "ms": 638,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:14+00:00",
+     "at": "2026-12-25T00:35:57+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -8249,11 +8651,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 592955,
-     "ms": 2680,
+     "bytes": 510309,
+     "ms": 1088,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:18+00:00",
+     "at": "2026-12-25T00:35:59+00:00",
      "vantage": "github-actions"
     }
    }
@@ -8263,11 +8665,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 70680,
-     "ms": 602,
+     "bytes": 71279,
+     "ms": 435,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:16+00:00",
+     "at": "2026-12-25T00:35:58+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8287,11 +8689,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 76662,
-     "ms": 617,
+     "bytes": 75630,
+     "ms": 451,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:18+00:00",
+     "at": "2026-12-25T00:36:00+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8311,11 +8713,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 75211,
-     "ms": 705,
+     "bytes": 75197,
+     "ms": 364,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:20+00:00",
+     "at": "2026-12-25T00:36:02+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8336,10 +8738,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 70431,
-     "ms": 658,
+     "ms": 364,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:22+00:00",
+     "at": "2026-12-25T00:36:04+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8359,11 +8761,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 99704,
-     "ms": 607,
+     "bytes": 101774,
+     "ms": 464,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:24+00:00",
+     "at": "2026-12-25T00:36:06+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8383,11 +8785,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 93392,
-     "ms": 602,
+     "bytes": 93022,
+     "ms": 361,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:26+00:00",
+     "at": "2026-12-25T00:36:08+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8408,10 +8810,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 74594,
-     "ms": 597,
+     "ms": 361,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:29+00:00",
+     "at": "2026-12-25T00:36:09+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8431,11 +8833,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 191536,
-     "ms": 783,
+     "bytes": 196004,
+     "ms": 465,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:31+00:00",
+     "at": "2026-12-25T00:36:11+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8456,10 +8858,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 35022,
-     "ms": 414,
+     "ms": 442,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:33+00:00",
+     "at": "2026-12-25T00:36:13+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8480,10 +8882,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 51068,
-     "ms": 600,
+     "ms": 488,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:35+00:00",
+     "at": "2026-12-25T00:36:15+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8504,10 +8906,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 80759,
-     "ms": 601,
+     "ms": 485,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:37+00:00",
+     "at": "2026-12-25T00:36:17+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8528,10 +8930,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 53324,
-     "ms": 613,
+     "ms": 358,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:39+00:00",
+     "at": "2026-12-25T00:36:19+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8552,10 +8954,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 61055,
-     "ms": 596,
+     "ms": 519,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:41+00:00",
+     "at": "2026-12-25T00:36:21+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8575,11 +8977,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 74673,
-     "ms": 600,
+     "bytes": 70003,
+     "ms": 472,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:43+00:00",
+     "at": "2026-12-25T00:36:23+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8599,11 +9001,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 101276,
-     "ms": 790,
+     "bytes": 101944,
+     "ms": 597,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:45+00:00",
+     "at": "2026-12-25T00:36:25+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8624,10 +9026,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 69424,
-     "ms": 596,
+     "ms": 513,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:48+00:00",
+     "at": "2026-12-25T00:36:27+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8648,10 +9050,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 80719,
-     "ms": 600,
+     "ms": 455,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:50+00:00",
+     "at": "2026-12-25T00:36:29+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8672,10 +9074,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 84597,
-     "ms": 609,
+     "ms": 475,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:52+00:00",
+     "at": "2026-12-25T00:36:31+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8696,10 +9098,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 53680,
-     "ms": 597,
+     "ms": 478,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:54+00:00",
+     "at": "2026-12-25T00:36:33+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8720,10 +9122,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 59181,
-     "ms": 619,
+     "ms": 521,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:56+00:00",
+     "at": "2026-12-25T00:36:35+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8744,10 +9146,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 60648,
-     "ms": 597,
+     "ms": 493,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:54:58+00:00",
+     "at": "2026-12-25T00:36:37+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8768,10 +9170,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 80872,
-     "ms": 627,
+     "ms": 457,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:00+00:00",
+     "at": "2026-12-25T00:36:39+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8792,10 +9194,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 23892,
-     "ms": 406,
+     "ms": 449,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:02+00:00",
+     "at": "2026-12-25T00:36:41+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8816,10 +9218,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 66390,
-     "ms": 600,
+     "ms": 361,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:04+00:00",
+     "at": "2026-12-25T00:36:43+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8840,10 +9242,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 66525,
-     "ms": 596,
+     "ms": 494,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:06+00:00",
+     "at": "2026-12-25T00:36:45+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8863,11 +9265,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 75254,
-     "ms": 599,
+     "bytes": 75152,
+     "ms": 360,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:08+00:00",
+     "at": "2026-12-25T00:36:47+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8888,10 +9290,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 39463,
-     "ms": 409,
+     "ms": 398,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:10+00:00",
+     "at": "2026-12-25T00:36:48+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8912,10 +9314,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 72731,
-     "ms": 606,
+     "ms": 502,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:12+00:00",
+     "at": "2026-12-25T00:36:50+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8935,11 +9337,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 80286,
-     "ms": 611,
+     "bytes": 78910,
+     "ms": 362,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:14+00:00",
+     "at": "2026-12-25T00:36:52+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8959,11 +9361,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 74675,
-     "ms": 604,
+     "bytes": 75586,
+     "ms": 601,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:16+00:00",
+     "at": "2026-12-25T00:36:54+00:00",
      "vantage": "github-actions"
     }
    },
@@ -8984,10 +9386,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 35182,
-     "ms": 420,
+     "ms": 396,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:18+00:00",
+     "at": "2026-12-25T00:36:56+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9046,10 +9448,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 206909,
-     "ms": 719,
+     "ms": 628,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:21+00:00",
+     "at": "2026-12-25T00:36:58+00:00",
      "vantage": "github-actions"
     }
    }
@@ -9086,10 +9488,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 303918,
-     "ms": 1399,
+     "ms": 363,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:08+00:00",
+     "at": "2026-12-25T00:36:39+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9098,7 +9500,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 303918,
-     "at": "2026-12-24T02:00:37+00:00",
+     "at": "2026-12-24T18:50:40+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -9111,10 +9513,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 13085,
-     "ms": 3199,
+     "ms": 3370,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:05+00:00",
+     "at": "2026-12-25T00:36:44+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -9181,10 +9583,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 228590,
-     "ms": 9510,
+     "ms": 8145,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:19+00:00",
+     "at": "2026-12-25T00:36:54+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9193,7 +9595,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 228590,
-     "at": "2026-12-24T02:00:45+00:00",
+     "at": "2026-12-24T18:51:07+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -9206,10 +9608,10 @@
      "class": "dns",
      "http": null,
      "bytes": 0,
-     "ms": 1,
+     "ms": 14,
      "detail": "ConnectError: [Errno -2] Name or service not known",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:04+00:00",
+     "at": "2026-12-25T00:36:43+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9218,10 +9620,10 @@
      "class": "dns",
      "http": null,
      "bytes": 0,
-     "ms": 5,
+     "ms": 4,
      "detail": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
      "robots": "allowed",
-     "at": "2026-12-24T02:02:27+00:00",
+     "at": "2026-12-24T18:52:46+00:00",
      "vantage": "peru-server"
     }
    }
@@ -9255,11 +9657,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 903025,
-     "ms": 518,
+     "bytes": 842162,
+     "ms": 201,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:05+00:00",
+     "at": "2026-12-25T00:36:43+00:00",
      "vantage": "github-actions"
     }
    }
@@ -9269,11 +9671,11 @@
     "github-actions": {
      "class": "ok",
      "http": 200,
-     "bytes": 94110,
-     "ms": 2605,
+     "bytes": 94526,
+     "ms": 601,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:08+00:00",
+     "at": "2026-12-25T00:36:44+00:00",
      "vantage": "github-actions"
     },
     "n8n-actions-azure": {
@@ -9308,10 +9710,10 @@
      "class": "http-403",
      "http": 403,
      "bytes": 118,
-     "ms": 60,
+     "ms": 18,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:55:05+00:00",
+     "at": "2026-12-25T00:36:44+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9320,10 +9722,10 @@
      "class": "http-403",
      "http": 403,
      "bytes": 118,
-     "ms": 104,
+     "ms": 123,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T02:02:28+00:00",
+     "at": "2026-12-24T18:52:46+00:00",
      "vantage": "peru-server"
     }
    }
@@ -9334,10 +9736,10 @@
      "class": "dns",
      "http": null,
      "bytes": 0,
-     "ms": 1,
+     "ms": 124,
      "detail": "ConnectError: [Errno -2] Name or service not known",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:06+00:00",
+     "at": "2026-12-25T00:36:44+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9346,10 +9748,10 @@
      "class": "dns",
      "http": null,
      "bytes": 0,
-     "ms": 6,
+     "ms": 3,
      "detail": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
      "robots": "allowed",
-     "at": "2026-12-24T02:02:27+00:00",
+     "at": "2026-12-24T18:52:46+00:00",
      "vantage": "peru-server"
     }
    }
@@ -9384,10 +9786,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25027,
+     "ms": 25029,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:46+00:00",
+     "at": "2026-12-25T00:37:24+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9395,8 +9797,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 196144,
-     "at": "2026-12-24T02:00:13+00:00",
+     "bytes": 64000,
+     "at": "2026-12-24T18:50:08+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -9433,10 +9835,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25026,
+     "ms": 25027,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:56:12+00:00",
+     "at": "2026-12-25T00:37:51+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9444,8 +9846,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 307305,
-     "at": "2026-12-24T02:00:14+00:00",
+     "bytes": 307225,
+     "at": "2026-12-24T18:50:09+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -9482,10 +9884,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25026,
+     "ms": 25006,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:56:39+00:00",
+     "at": "2026-12-25T00:38:18+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9494,7 +9896,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 79963,
-     "at": "2026-12-24T02:00:12+00:00",
+     "at": "2026-12-24T18:50:07+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -9531,10 +9933,10 @@
      "class": "timeout",
      "http": null,
      "bytes": 0,
-     "ms": 25026,
+     "ms": 25150,
      "detail": "ConnectTimeout: timed out",
      "robots": "allowed",
-     "at": "2026-12-24T15:57:05+00:00",
+     "at": "2026-12-25T00:38:44+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9543,7 +9945,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 128280,
-     "at": "2026-12-24T02:00:17+00:00",
+     "at": "2026-12-24T18:50:11+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -9556,10 +9958,10 @@
      "class": "ok",
      "http": 200,
      "bytes": 1975,
-     "ms": 26,
+     "ms": 29,
      "detail": "",
      "robots": "allowed",
-     "at": "2026-12-24T15:55:09+00:00",
+     "at": "2026-12-25T00:36:49+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9580,10 +9982,10 @@
      "class": "http-403",
      "http": 403,
      "bytes": 118,
-     "ms": 62,
+     "ms": 18,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T15:55:09+00:00",
+     "at": "2026-12-25T00:36:49+00:00",
      "vantage": "github-actions"
     }
    },
@@ -9592,10 +9994,10 @@
      "class": "http-403",
      "http": 403,
      "bytes": 118,
-     "ms": 129,
+     "ms": 105,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-24T02:02:29+00:00",
+     "at": "2026-12-24T18:52:46+00:00",
      "vantage": "peru-server"
     }
    }
