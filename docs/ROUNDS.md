@@ -7,7 +7,7 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 
 Encargo del propietario: hallar las estaciones que marcan cero mientras llueve a su lado, y comparar el umbral rojo de cada
 río con el caudal en que de verdad se desbordó. Método, cifras y red team en
-[estaciones-y-rios.md](estaciones-y-rios.md); lo que se pierde, en T93 a T101. No abre G4: no cambia nada en el sitio.
+[estaciones-y-rios.md](estaciones-y-rios.md); lo que se pierde, en T93 a T111. No abre G4: no cambia nada en el sitio.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -66,7 +66,7 @@ río con el caudal en que de verdad se desbordó. Método, cifras y red team en
 - *Un día que el satélite nunca completa abría un issue.* Se avisaba tres noches, que es justo el límite. Ahora se avisa
   una.
 - *Un «no se desbordó» entraba escrito de otra forma.* La lista de formas creció, y queda dicho que no las cubre todas
-  (T101).
+  (T111).
 
 **Lo que halló la lectura contra las fuentes, y cómo quedó:**
 
@@ -80,6 +80,21 @@ río con el caudal en que de verdad se desbordó. Método, cifras y red team en
   como rojo, y el texto lo dice.
 - *Faltaban un desborde y una crecida en rojo:* Calango, en el río Mala, y el Chicama en 2023. A otros casos les faltaba el lugar
   o la hora. Son 175 crecidas.
+
+**Lo que halló la cuarta, con dos vetos, y cómo quedó:**
+
+- *Una capa de ayer con la fecha de hoy se quedaba en el archivo.* Si se leía cuando solo faltaba renovar la capa 1, entraba
+  como el día nuevo, y a la noche siguiente la buena se rechazaba por contradecirla, para siempre. Ahora esa capa no entra.
+- *Al cambiar de código, un aparato guardaba dos veces los días que ya tenía.* La espera de tres noches solo lo demoraba. Ahora
+  trae los días posteriores al último guardado en ese lugar.
+- *El mismo código en dos lugares mezclaba dos aparatos.* Se queda el que está donde siempre, y se avisa (`codigo_repetido`).
+- *Un código viejo dejaba sin dato a los dos aparatos del sitio por unas 16 noches.* Seguía solo en las sumas de semanas pasadas.
+- *Tras dos semanas sin corrida, la fecha no se podía saber.* Ahora la da el satélite.
+- *En Puente Huancané se leía «no se sabe», y en marzo de 2025 hubo 85 viviendas inhabitables en la provincia.* La prensa dice que
+  fue el Ramis. Se nombra, y se dice que es de otro río.
+- *Nueve desbordes que no se cuentan daban una medida de otro momento sin decirlo.* Ahora dicen si el agua salió antes o después.
+- *Dos rojos se atribuían a diarios que no los daban.* Chosica y La Ardilla salen de la tabla de la ANA.
+- *Dos frases no tenían enlace.* Una lo tiene ahora, y la otra se quitó.
 
 **Lo que enseñó:**
 

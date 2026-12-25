@@ -182,6 +182,8 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
 - En la costa seca casi todos quedan en `sin_prueba`. Es la respuesta correcta: no hay con qué juzgarlos.
 - Las 38 estaciones automáticas por hora sin estación diaria a menos de 1 km no se juzgan.
 - No sabe si el sitio es una estación de río sin pluviómetro. Por eso el texto dice lo que marca, no lo que tiene.
+- Si un aparato cambia de código y de lugar a la vez, entra como uno nuevo, y los días que ya tenía quedan con los dos nombres. Pasa
+  lo mismo si su código cambia de ida y vuelta varias noches. No se ha visto ninguno de los dos casos (T110).
 - Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T93).
 - Si varias vecinas se traban juntas, se tapan entre sí. Queda el satélite.
 - La regla del aparato gemelo no está en esas tasas, porque Colombia no tiene gemelos. En las capas del Perú, de 180 días en
@@ -295,7 +297,7 @@ Reglas:
   después de limpiarlo.
   El [INDECI](https://andina.pe/agencia/noticia-alerta-ica-varias-viviendas-inundadas-deja-incremento-caudal-del-rio-ica-video-971794.aspx)
   dijo que el Ica «todavía» no se había desbordado, con la crecida en curso. Por eso `rios.py` rechaza las formas usuales de
-  escribir «no se desbordó» en una nota. Otra forma de decirlo la tiene que ver una persona (T101).
+  escribir «no se desbordó» en una nota. Otra forma de decirlo la tiene que ver una persona (T111).
 - **Solo el mismo tramo pone el número:** hasta 50 km en línea recta de la estación, río arriba o río abajo, sin que entre
   otro río ni salga un canal grande. Lo demás no cuenta, y el texto lo nombra con su motivo: a cuántos kilómetros queda,
   que se atribuye a otro río, o que el dato es dudoso. También dice si se midió antes o después de que saliera el agua. Sin eso, «no se sabe» se leía como «no consta ninguno».
@@ -435,6 +437,6 @@ Alternativas: sumar las capas a `data-archive`, y no guardar nada crudo.
 4. Una corrida mala podría pisar lo bueno. `Fixed:` solo entra un día cuya fecha se confirmó (`test_estaciones_flujo.py` corre
    los pasos de la rama contra un repositorio de mentira), y solo de un aparato que el registro reconoce
    (`test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre`). La otra ruta, no guardar la noche si faltan códigos,
-   también deja bien el archivo, pero pierde la noche entera. `Trade-off T100:` un aparato que cambia de verdad tarda tres
+   también deja bien el archivo, pero pierde la noche entera. `Trade-off T110:` un aparato que cambia de verdad tarda tres
    noches en entrar.
 5. La rama crece sin límite. `Does not apply:` unos 15 MB al año.
