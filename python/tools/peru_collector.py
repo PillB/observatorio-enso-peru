@@ -1100,7 +1100,9 @@ def push(snapshot: Path, token: str, *, replace: bool = True, message: str = "")
     # Sin ayudantes de credenciales (guardarían el token en el llavero o en el
     # administrador de credenciales de Windows) ni ventanas que pidan clave:
     # en una tarea programada nadie las contestaría. Una subida trabada se corta.
-    base = ["git", "-c", "credential.helper=", "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=60"]
+    # Tampoco firma el commit: la firma sería la de la persona que usa el equipo, y pide su clave.
+    base = ["git", "-c", "credential.helper=", "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=60",
+            "-c", "commit.gpgsign=false"]
     # El autor del commit va en el entorno: manda sobre el de la persona que usa el equipo (su .gitconfig o GIT_AUTHOR_*).
     who, mail = "enso-peru-collector", "enso-peru-collector@users.noreply.github.com"
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "GIT_AUTHOR_NAME": who,

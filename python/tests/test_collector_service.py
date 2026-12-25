@@ -241,7 +241,7 @@ def test_nothing_answered_keeps_the_copy_and_pushes_a_heartbeat(home, peru_netwo
 
 
 def _name_the_machine(monkeypatch, folder: Path, name: str) -> None:
-    """El equipo, su carpeta personal y su git se llaman ``name``, por todas las vías con que se puede preguntar."""
+    """El equipo, su carpeta personal y su git se llaman ``name``, por las vías que da Python, y git firma por esa persona."""
     monkeypatch.setattr(socket, "gethostname", lambda: name)
     monkeypatch.setattr(socket, "getfqdn", lambda *a: name)
     monkeypatch.setattr(platform, "node", lambda: name)
@@ -251,7 +251,9 @@ def _name_the_machine(monkeypatch, folder: Path, name: str) -> None:
     monkeypatch.setattr(platform, "_uname_cache", None, raising=False)
     personal = folder / name
     personal.mkdir()
-    (personal / ".gitconfig").write_text(f"[user]\n\tname = {name}\n\temail = {name}@example.com\n", encoding="utf-8")
+    (personal / ".gitconfig").write_text(
+        f"[user]\n\tname = {name}\n\temail = {name}@example.com\n[commit]\n\tgpgsign = true\n"
+        "[gpg]\n\tprogram = no-hay-programa-de-firma\n", encoding="utf-8")
     for var in ("HOME", "USERPROFILE"):
         monkeypatch.setenv(var, str(personal))
     for var in ("HOSTNAME", "COMPUTERNAME", "USER", "USERNAME", "GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):

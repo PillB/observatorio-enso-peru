@@ -29,11 +29,16 @@ departamentos, vigencia ni nivel.
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
 **Decisión sobre el dato que salió** (25 de diciembre, el día en que se supo; PRL, veto 5). El dato es el nombre de una
-computadora. La persona a la que nombra lo sabe y pidió el arreglo; no hubo datos de suscriptores ni de revisores, así que
-no hay a quién más avisar. No se avisa a la autoridad: es un solo nombre, no es un dato sensible y no se conoce un daño.
+computadora. La persona a la que nombra ya lo sabe; no hubo datos de suscriptores ni de revisores, así que no hay a quién
+más avisar. No se avisa a la autoridad: es un solo nombre, no es un dato sensible y no se conoce un daño.
 Eso lo leyó una IA en la sección 0 de [REVIEW_ROLES.md](process/REVIEW_ROLES.md) (Reglamento, art. 34 y 35); lo confirma o
 lo cambia quien administra el sitio al aprobar el PR. Las nueve incidencias que lo mostraban ya dicen `equipo-peru`. Lo
-publicado antes queda como dice T17. G10 se cierra cuando un latido nuevo llegue sin `host`.
+publicado antes queda como dice T17. G10 se cierra cuando `index.json` y `heartbeat.json` lleguen sin `host`: sin fuentes
+solo cambia el segundo.
+
+**Cómo volver atrás.** Se revierte el commit que falló, pero se conservan en `python/tools/peru_collector.py` las líneas
+que quitan `host` y fijan el autor del commit: el kit anterior vuelve a publicar el nombre. `recolector-kit` arma el kit y
+se ejecuta `ACTUALIZAR` en el equipo.
 
 **Rutas comparadas**
 
@@ -46,10 +51,10 @@ publicado antes queda como dice T17. G10 se cierra cuando un latido nuevo llegue
 ### Decision red team
 
 1. Un kit viejo sigue subiendo el nombre a su rama, y ningún aviso pide actualizarlo: subir el contrato abriría otra incidencia sin que al sitio le falte un dato. Gap: tras fusionar, quien opera el equipo ejecuta `ACTUALIZAR` y se comprueba el latido siguiente (G9). Mientras tanto, el sitio y el vigilante no lo repiten (`test_a_warning_never_repeats_the_name_an_old_kit_uploads`).
-2. El nombre sale por el autor del commit: el `.gitconfig` de la persona o una variable `GIT_AUTHOR_NAME`. Fixed: el kit fija el autor en el entorno de git (`test_the_branch_never_gets_the_name_of_the_computer`). Gap: el texto de un error de red podría traer una carpeta personal; ninguna de las 67 copias publicadas la trae.
+2. El nombre sale por el autor del commit: el `.gitconfig` de la persona o una variable `GIT_AUTHOR_NAME`. Fixed: el kit fija el autor en el entorno de git y no firma el commit (`test_the_branch_never_gets_the_name_of_the_computer`). Gap: el texto de un error de red podría traer una carpeta personal; ninguna de las 67 copias publicadas la trae.
 3. Sin fuentes, el latido se sube por otro camino. Fixed: la misma prueba corre también sin fuentes.
-4. Con dos equipos, un aviso no dice cuál mirar. Trade-off T16. Si hay que volver al kit anterior, se revierte todo menos esto: si no, vuelve a subir el nombre.
-5. El informe de `VERIFICAR`, que se envía a quien mantiene el sitio, también lo decía. Fixed: `test_check_report_does_not_name_the_computer`. La carpeta de instalación sigue en ese informe, porque hace falta para arreglar el equipo, y el programa no lo publica.
+4. Con dos equipos, un aviso no dice cuál mirar. Trade-off T16.
+5. El informe de `VERIFICAR`, que se envía a quien mantiene el sitio, también lo decía. Fixed: `test_check_report_does_not_name_the_computer`. La carpeta de instalación sigue en ese informe, porque hace falta para arreglar el equipo, y el programa no lo publica: Trade-off T16.
 
 ## 2026-12-24 · Las listas de la versión B no se veían, y los botones del tutorial
 
