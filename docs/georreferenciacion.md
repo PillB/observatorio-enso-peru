@@ -260,6 +260,17 @@ base D1.
   todo el histórico y aplica la última corrección de cada nota. Si la
   consola no responde, usa las de la publicación anterior
   (`data/geo/overrides.json`); una corrección nunca se pierde.
+- **Un aviso oficial solo lo mueve la cuenta que administra**
+  (`role: admin` en `GEO_USERS`): los del SENAMHI, el INDECI, la DHN, el
+  IGP y los demás feeds de avisos, porque su lugar decide a quién se le
+  avisa. A las demás cuentas la nota les sale con «Aviso oficial» y sin
+  botones, salvo **Historial**, y la API responde 403. La lista de esos
+  avisos es `data/geo/official.json`; si no se puede leer, la API no
+  guarda nada (503). El pipeline lo comprueba otra vez: una corrección
+  de una cuenta que no administra, o que dejó de hacerlo, no se aplica
+  a un aviso oficial y queda como `override-held-warning`; la que sí se
+  aplica a un aviso de los últimos 7 días queda como
+  `override-moved-warning` ([operaciones](operaciones.md)).
 - Nada se borra: cada cambio es una fila nueva con usuario, hora,
   ubicación anterior y nota. Si dos personas corrigen la misma nota a la
   vez, la segunda recibe un aviso y ve el cambio de la primera.
@@ -323,6 +334,15 @@ valer de inmediato.
   que una clave equivocada y recibe el mismo mensaje.
 - Sesión de 12 horas en una cookie `__Host-` `HttpOnly`, `Secure`,
   `SameSite=Strict`; en D1 se guarda el SHA-256 del token, no el token.
+- **Lo que guarda el registro.** Cada ingreso, intento fallido, cambio,
+  subida, descarga y salida queda con la hora y la dirección IP, y las
+  páginas de ingreso lo dicen (una prueba compara esa frase con lo que se
+  anota). La IP se borra a los 30 días y los contadores de intentos, a
+  las 24 horas: la limpieza corre con cada ingreso y con la lectura
+  diaria de `/api/geo/overrides` (en el tablero, con la llegada del
+  robot). Lo escrito en la casilla del usuario solo se guarda si es una
+  cuenta que existe, porque ahí se escribe a veces la contraseña y el
+  registro lo leen todas las cuentas.
 - Bloqueo de 15 minutos tras 8 fallos por usuario o 30 por IP; tope de
   600 correcciones por hora y usuario. Un intento bloqueado no escribe
   nada y los nombres inexistentes no crean contadores, para que una

@@ -1,6 +1,6 @@
 // Pantalla 1, «Cómo amaneció»: qué dice cada fila. Funciones puras, sin HTML.
 import { fmtNumber } from '../lib/format.js';
-import { indicadores } from './afuera.js';
+import { indicadores, termino } from './afuera.js';
 import { cambio, cambioNivel, cifra, deBoletin, frenteA, nombreDe, PALABRA, semanaDe } from './cifras.js';
 import { CAUSA, porLugar, sedesActivas } from './contraste.js';
 import { esSuprimido } from './reglas.js';
@@ -69,16 +69,25 @@ function sinLeer(lista) {
     .map((i) => (i.rango >= 2 ? `${i.ambito.nombre}, que estaba en ${PALABRA[i.rango].toLowerCase()}` : i.ambito.nombre)));
 }
 
-/** Un aviso que llegó a su término no es una fuente que calla: su fila dice que venció. El motivo lo pone el robot. */
-const termino = (i) => /ya venció$/.test(i.motivo || '');
+/** Después de tres días, un nivel que no se pudo volver a leer ya no va en el titular: queda en su fila, con su fecha. Es el
+ * plazo con que el robot deja de contar una estación muda (``HORAS_MUDA`` en ``ext_senamhi.py``). */
+const HORAS_MUDA = 72;
+
+/** Los que dan el nivel y callan. El resumen de ríos del país o de un departamento repite el nivel de su estación muda con la
+ * hora de otra: si está la estación, vale la suya. */
+function callan(lista) {
+  const l = lista.filter((i) => i.estado === 'atrasado' && daNivel(i) && i.rango > 0 && !termino(i));
+  return l.filter((i) => i.familia !== 'rio-umbral' || !l.some((e) => esEstacion(e) && e.rango === i.rango));
+}
 
 /** El nivel más alto que tenía lo que dejó de llegar, dónde y de cuándo es. Una fuente que calla no puede parecer una
- * mejora. Lo escrito a mano tampoco calla: tiene su propio término. */
-function ultimoNivel(lista) {
-  const callados = lista.filter((i) => i.estado === 'atrasado' && daNivel(i) && i.rango > 0 && !termino(i));
+ * mejora, y un nivel de hace semanas no tapa a uno que calló hoy. Lo escrito a mano no calla: tiene su propio término. */
+function ultimoNivel(lista, ahora) {
+  const todos = callan(lista), nuevos = todos.filter((i) => horasDesde(i.datosHasta, ahora) <= HORAS_MUDA);
+  const callados = nuevos.length ? nuevos : todos;
   if (!callados.length) return null;
   const rango = Math.max(...callados.map((i) => i.rango)), peores = callados.filter((i) => i.rango === rango);
-  return { rango, donde: lugares(peores, lista), hora: masNuevo(peores), peores };
+  return { rango, donde: lugares(peores, lista), hora: masNuevo(peores), peores, reciente: nuevos.length > 0 };
 }
 
 export const estabaEn = ({ rango, donde }) => `estaba en ${PALABRA[rango].toLowerCase()} en ${donde}`;
@@ -121,11 +130,11 @@ const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 const unLugar = (peores) => (peores.length === 1 && peores[0].ambito.nivel !== 'nacional' ? peores[0] : null);
 
 /** Si la fuente que da el nivel está caída o atrasada, un conteo de otra no la reemplaza: la fila dice lo que falta. */
-function sinVigente(todos) {
+function sinVigente(todos, ahora) {
   const conNivelPropio = todos.filter((i) => !vivo(i) && daNivel(i));
   const lista = conNivelPropio.length ? conNivelPropio : todos;
   const [i] = lista.filter((x) => x.estado === 'atrasado').sort(nacionalPrimero);
-  const antes = ultimoNivel(todos);
+  const antes = ultimoNivel(todos, ahora);
   if (antes) return { chip: 'atrasado', palabra: 'Atrasado', texto: mayuscula(estabaEn(antes)), hora: antes.hora, de: unLugar(antes.peores) };
   if (i) return { chip: 'atrasado', palabra: 'Atrasado', texto: i.motivo, hora: i.datosHasta, boletin: deBoletin(i), de: i };
   return { chip: 'sin_dato', palabra: 'Sin dato', texto: lista[0]?.motivo || 'Ninguna fuente conectada', hora: null };
@@ -162,12 +171,10 @@ function escrito(i) {
   return [nombre, cifra(i)].filter(Boolean).join(': ');
 }
 
-/** Después de tres días, un nivel que no se pudo volver a leer ya no va en el titular: queda en su fila, con su fecha. Es el
- * plazo con que el robot deja de contar una estación muda (``HORAS_MUDA`` en ``ext_senamhi.py``). */
-const HORAS_MUDA = 72;
+/** Lo que calla y todavía cuenta para el titular. */
 function silencio(lista, ahora) {
-  const antes = ultimoNivel(lista);
-  return antes && horasDesde(antes.hora, ahora) <= HORAS_MUDA ? { ...antes, cuando: cuando(antes.hora, ahora) } : null;
+  const antes = ultimoNivel(lista, ahora);
+  return antes?.reciente ? { ...antes, cuando: cuando(antes.hora, ahora) } : null;
 }
 
 /** Las diez filas de «Afuera». */
@@ -177,7 +184,7 @@ export function afuera(docs, ahora) {
     const lista = porExtension(todos.filter((i) => i.dimension === id), docs.interno);
     const caida = lista.some((i) => !vivo(i) && daNivel(i));
     const nivel = conNivel(lista), antes = cambioNivel(nivel?.peores || [], ahora, (l) => lugares(l, lista));
-    const fila = nivel || (!caida && (dengue(lista) || soloConteo(lista))) || sinVigente(lista);
+    const fila = nivel || (!caida && (dengue(lista) || soloConteo(lista))) || sinVigente(lista, ahora);
     return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), nuevo: antes.nuevo, nivelAntes: antes.texto, ...fila, ...numero(fila, lista, ahora) };
   });
 }
@@ -204,7 +211,7 @@ const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
 function bajoAviso(tabla) {
   const suyas = tabla.filter((x) => x.clase === 'agencia'), altas = suyas.filter((x) => x.rango >= 2).length;
   const sinSaber = suyas.filter((x) => x.falta && !(x.rango >= 2)).length;
-  const partes = [altas && `${fmtNumber(altas)} en zona naranja o roja`, sinSaber && `${fmtNumber(sinSaber)} con el aviso sin leer`].filter(Boolean);
+  const partes = [altas && `${fmtNumber(altas)} en zona naranja o roja`, sinSaber && `${fmtNumber(sinSaber)} con el aviso vencido o sin leer`].filter(Boolean);
   return partes.length ? `${partes.join('; ')}. ` : '';
 }
 
