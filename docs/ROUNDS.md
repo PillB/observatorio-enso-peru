@@ -3,6 +3,34 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Muertes por toda causa en el tablero
+
+Encargo del propietario: agregar muertes al tablero, después de analizar qué cifras sirven y cómo se adaptan a lo que pide
+quien lo usa: un número exacto, con corte de ayer, que se cargue solo y que se pueda comparar.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Tres fallas pasadas que toca (`AGENT.md`, sección 6): una fuente que cambia y publica un valor equivocado, un hueco leído como cero y un dato viejo que pasa por actual. Otras ramas tocan el tablero: se acordó qué escribe cada una | `test_ningun_cambio_pasa_callado`, `test_un_departamento_sin_un_mes_es_un_hueco_y_no_un_cero`, `test_si_deja_de_cuadrar_la_lectura_anterior_no_sigue_como_actual` |
+| R1 | Meta: decir si se muere más gente que hace un año, en el país y por departamento, sin atribuir causa. Roles: QRE, DOM, DSV, SEC, PRL, ADV y UXA (fuente nueva, `catalogo.py` y texto en pantalla) | Las 33 de `test_tablero_externo_defunciones.py`, que fallaban sin el lector |
+| R2 | El registro es el SINADEF. Las cifras y sus límites, en [tablero/externo](tablero/externo.md#muertes-por-toda-causa) | Los tres archivos de prueba son respuestas reales |
+| R3 | Cuatro rutas medidas y siete cifras posibles, abajo | `test_noviembre_contra_noviembre` |
+| R4 | Las cinco formas de fallar están en la descripción del PR. Tres llevaron a cambios: el cierre de mes ya no depende de que el sitio lo llame «parcial», se dice cuántos departamentos subirían por azar y la hora de la fila es la del dengue | `test_el_ultimo_dia_del_mes_no_depende_de_que_el_sitio_lo_llame_parcial`, `test_departamentos_que_suben_mas_que_en_cualquiera_de_sus_doce_meses` |
+| R5 | `ext_defunciones.py` y una frase en la fila de Salud (`modelo1.js`) | Las mismas, y `test_el_dengue_y_las_muertes_caben_juntos_en_la_fila_de_salud` |
+| R6 | Mutaciones y suite completa, en el PR | Las del PR |
+| R7 | 48 cambios de formato simulados: 21 avisan y 27 no cambian nada | `test_deriva_tablero.py` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Rutas.** El portal de datos abiertos bloquea al robot (418) y la copia de Google Drive del Minsa también (403): no se
+rodean. La copia de Zenodo acaba en mayo de 2024. Queda el sitio independiente, y leer por ahí un archivo que el portal
+oficial nos niega lo decide el propietario: hasta entonces el PR es un borrador (T18).
+
+**Cifras que se dejaron fuera.** Las muertes por lluvias, porque los certificados no las nombran; el cambio desde ayer, porque
+los últimos días siempre están incompletos; el «exceso de muertes», porque depende del modelo; y las muertes por dengue de
+los certificados, porque ya se muestran las del CDC.
+
+**Queda pendiente:** medir cuánto cambia un mes después de cerrado, para confirmar o corregir los siete días; repetir otros
+dos días la consulta al portal oficial, y saber quién opera el sitio.
+
 ## 2026-12-25 · Incidencia 224 y el nombre del equipo
 
 Encargo del propietario: diagnosticar y arreglar la [incidencia 224](https://github.com/PillB/observatorio-enso-peru/issues/224),

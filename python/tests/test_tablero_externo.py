@@ -57,7 +57,8 @@ def test_documento_completo_cumple_el_contrato_y_cabe(tmp_path):
     assert validar.validar("externo", doc) == []
     # La meta era 300 kB. Sin los distritos cuyo aviso difiere del de su provincia (519 ese día) se cumple a 6 kB; con
     # ellos pesa más, y sin ellos una agencia en amarillo saldría en rojo (docs/tablero/externo.md).
-    assert (tmp_path / "doc.json").stat().st_size < 600_000
+    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13. La ingesta acepta 1 MB.
+    assert (tmp_path / "doc.json").stat().st_size < 620_000
 
 
 def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monkeypatch):

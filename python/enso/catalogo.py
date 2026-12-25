@@ -144,6 +144,9 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
      "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", (), PUBLICA),
     ("midagri-mercado", "alertas", "Boletín diario del Gran Mercado Mayorista de Lima: ingreso de alimentos", "MIDAGRI",
      "https://www.gob.pe/institucion/midagri/informes-publicaciones", "Alimentos, en el tablero estratégico", (), PUBLICA),
+    ("defunciones", "alertas", "Muertes por toda causa, por mes y departamento: cuenta de un tercero sobre los datos abiertos del SINADEF",
+     "sinadef.appsbi.net, sitio independiente", "https://sinadef.appsbi.net/", "Salud, en el tablero estratégico. No es una cifra "
+     "del Minsa", (), "Cuenta de un tercero sobre datos abiertos del Estado; el sitio no publica condiciones de uso"),
     ("cenepred-coen-fen-2027", "riesgo", "Escenario de riesgo ante El Niño 2026-2027, por manzana (Piura, Tumbes y Lambayeque)",
      "CENEPRED", "https://sigrid.cenepred.gob.pe/sigridv3/", "Manzanas en riesgo, con población y viviendas del censo 2017 "
      "(INEI)", ("memoria", "zona"), PUBLICA),

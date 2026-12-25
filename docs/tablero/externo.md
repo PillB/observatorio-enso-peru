@@ -38,6 +38,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `cdc-diarreas`, `cdc-respiratorias` | reporte | 21 días | Boletines semanales en PDF que enlaza la página de vigilancia del CDC |
 | `cdc-leptospirosis` | reporte | 21 días | El mismo tipo de boletín, que baja `tablero-lento.yml` una vez al día |
 | `cdc-dengue` | reporte | 13 días | Sala situacional del CDC |
+| `defunciones` | reporte | 3 días | `sinadef.appsbi.net`, un sitio independiente que cuenta los datos abiertos del SINADEF. No es una cifra del Minsa |
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
@@ -66,6 +67,10 @@ Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repet
 | Diarreas y respiratorias | Boletines en PDF del CDC (SE 48) | 600 kB en unos 45 s y 200 kB en 17 s; la tabla de los 25 departamentos suma el total | **Sí**, una vez por edición |
 | Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | **Sí**, una vez por edición, en una corrida aparte |
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
+| Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con el nombre propio del robot. No se rodea | No |
+| Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 | No |
+| Muertes por toda causa | Copia archivada en Zenodo | 1,1 millones de registros, pero acaba en mayo de 2024 | Solo para comparar |
+| Muertes por toda causa | `sinadef.appsbi.net` | 45 kB entre tres respuestas, la mayor en 2 s, con datos hasta la víspera; los departamentos suman el total en los 36 meses | **Sí, si el propietario acepta leer la cuenta de un tercero**: ver «Muertes por toda causa» |
 | Conflictos | Reporte de la Defensoría | HTML de 3 MB en 1,5 s | **Sí**, una vez por mes |
 
 El mapa de la portada del reporte de la Defensoría no se actualiza: el de setiembre y el de octubre dicen lo mismo. Se lee la
@@ -83,6 +88,44 @@ Las diarreas y las respiratorias son episodios, no personas, y las respiratorias
 siempre lo dice, pero su razón por habitante solo sale con esa población, y se comprueba en cada edición. El ingreso de
 alimentos mide el Gran Mercado Mayorista de Lima, no el país, y se compara con el promedio de los cuatro últimos días iguales.
 Los datos son de EMMSA; el boletín, del MIDAGRI.
+
+## Muertes por toda causa
+
+Son los certificados de defunción de cualquier causa. **No son muertes por lluvias**: de enero a mayo de 2017 solo 44
+certificados nombran una causa de ese tipo, y el INDECI contó 162. Por eso cada texto dice «causa no establecida», no hay
+nivel ni color, y no se mezclan con «Impacto humano» ni con las muertes por dengue, que siguen saliendo del CDC y ya están
+dentro de este total.
+
+**Quién cuenta.** El Minsa publica el archivo, pero su portal no le responde a este robot. El sitio que se lee dice que su
+fuente son esos datos abiertos; no dice quién lo opera ni en qué condiciones se puede usar, y no tiene `robots.txt`. En la
+pantalla la fuente es el sitio, no el Minsa. Lo que se comparó:
+
+| Contra qué | Sitio | Otra fuente | Diferencia |
+|---|---|---|---|
+| Defunciones registradas en 2023, [Indicadores básicos 2024 del Minsa](https://www.dge.gob.pe/Asis/indbas/2024/04%20indicadores%20basicos%202024%20-%20nivel%20nacional.pdf) | 128 066 | 126 339 | +1,4 % |
+| 2017, [copia de Zenodo](https://zenodo.org/records/20735474) | 99 923 | 98 945 | +1,0 % |
+| 2019, la misma copia | 129 951 | 114 869 | +13,1 % |
+| 2021, la misma copia | 260 692 | 248 313 | +5,0 % |
+| 2023, la misma copia | 128 066 | 110 664 | +15,7 % |
+
+La edición 2025 de esos indicadores repite 126 339 y le pone el año 2024: es la cifra de 2023. Las diferencias con Zenodo no
+están explicadas: esa copia es más vieja, y 24 004 de sus líneas están cortadas por la mitad.
+
+**Qué se compara.** El último mes cerrado contra el mismo mes del año anterior. Un mes se da por cerrado cuando el sitio ya
+cargó siete días del siguiente, porque los certificados se registran tarde; ese margen es una suposición y falta medirla.
+No se compara con el promedio de varios años: en 2024 hubo 24 % más muertes registradas que en 2023 (entre 1 y 41 % según el
+mes) sin una causa conocida de ese tamaño, lo que apunta a que se empezó a registrar más. Un promedio con 2023 o antes mostraría
+un exceso que puede ser solo eso.
+
+Junto a cada cambio va lo que ese mismo cambio dio en los 12 meses anteriores. En noviembre de 2026 las muertes del país
+subieron 20 %, y en esos 12 meses el cambio estuvo entre −5 % y 7 %. Madre de Dios subió 33 %, pero ya había tenido un mes
+con 47 %. Por azar, a cada departamento le toca su mayor cambio uno de cada 13 meses: de 25, unos 2.
+
+**Cuándo no se publica.** Si los departamentos no suman el total, si un mes sale de lo creíble, si el archivo perdió más del
+1 % de sus registros o si aparece un departamento desconocido, el tablero queda sin dato y dice por qué: tampoco sigue la
+lectura anterior. Si el sitio no responde, sigue la anterior con su fecha y a los tres días queda «atrasada». Con menos de 50
+muertes en uno de los dos meses no hay porcentaje. Se le pregunta cada seis horas, y las series se piden solo si algo cambió.
+Estas comprobaciones atrapan un error, no una cifra falsa puesta a propósito.
 
 ## Titulares
 
@@ -102,14 +145,14 @@ que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dic
 
 ## Tamaño
 
-La meta era 300 kB y el documento pesa cerca de 570 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
+La meta era 300 kB y el documento pesa cerca de 610 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
 de diciembre): sin ellos una agencia en amarillo saldría en rojo, porque la provincia lleva el nivel más alto de los suyos.
 Si pasa de 900 kB (la ingesta acepta 1 MB), se quitan esos distritos, se dice en la fuente y se registra `tablero-recortado`.
 
 ## Memoria entre corridas
 
 `--estado` guarda el corte de las 07:00 de Lima (para «desde ayer»), el último número de aviso, el ritmo de cada estación, la
-última sala de dengue, los últimos reportes de conflictos, de vías, de salud y del mercado y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
+última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
 tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día.
 
 `tablero-lento.yml` baja aparte lo que no cabe en la corrida de cada hora y lo deja en otra caché, que `externo --lento` suma a

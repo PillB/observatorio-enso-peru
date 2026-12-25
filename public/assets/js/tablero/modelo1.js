@@ -101,14 +101,33 @@ function conNivel(lista) {
 const respaldo = (i) => (i.clase === 'modelo' ? 2 : i.fuente === 'titulares' ? 1 : 0);
 const nacionalPrimero = (a, b) => respaldo(a) - respaldo(b) || (b.ambito.nivel === 'nacional') - (a.ambito.nivel === 'nacional') || (b.valor ?? 0) - (a.valor ?? 0);
 
+const delPais = (lista, familia) => lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor !== null);
+
+/** «6 % más que …», «4 % menos que …» o «igual que …». */
+const frente = (v, que, igual = que) => (v === 0 ? `igual${igual}` : `${fmtNumber(Math.abs(v), 1)} % ${v > 0 ? 'más' : 'menos'}${que}`);
+
 /** Dengue: cuánto cambió en la última semana cerrada. El total del año solo crece y no dice si hoy está peor. */
-function dengue(lista) {
-  const de = (familia) => lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor !== null);
-  const cambia = de('dengue-cambio'), semana = de('dengue-se');
+function dengue(lista, corto) {
+  const cambia = delPais(lista, 'dengue-cambio'), semana = delPais(lista, 'dengue-se');
   if (!cambia || !semana) return null;
-  const v = cambia.valor;
-  const frente = v === 0 ? 'igual que la semana anterior' : `${fmtNumber(Math.abs(v), 1)} % ${v > 0 ? 'más' : 'menos'} que la semana anterior`;
-  return { chip: 'conteo', palabra: 'Conteo', texto: `Dengue: ${fmtNumber(semana.valor)} casos en una semana, ${frente}`, hora: semana.datosHasta };
+  const contra = corto ? frente(cambia.valor, '', ' que la anterior') : frente(cambia.valor, ' que la semana anterior');
+  return { texto: `Dengue: ${fmtNumber(semana.valor)} casos en una semana, ${contra}`, hora: semana.datosHasta };
+}
+
+/** Muertes por toda causa del último mes cerrado, contra el mismo mes del año anterior. «Por toda causa» va siempre: no son
+ * muertes por lluvias ni por dengue. El mes sale del nombre que arma ``ext_defunciones.py``. */
+function muertes(lista) {
+  const i = delPais(lista, 'defunciones-cambio');
+  const mes = i && /^Muertes por toda causa en (\p{L}+) frente a /u.exec(i.nombre);
+  return mes ? { texto: `muertes por toda causa en ${mes[1]}: ${frente(i.valor, ' que hace un año')}`, hora: i.datosHasta } : null;
+}
+
+/** Salud: dengue y, si hay, muertes. Si falta el dengue se dice: es lo que esa fila muestra todos los días. */
+function deSalud(lista) {
+  const m = muertes(lista), d = dengue(lista, Boolean(m));
+  if (!m && !d) return null;
+  const texto = [d ? d.texto : 'Dengue: sin dato al día', m?.texto].filter(Boolean).join('; ');
+  return { chip: 'conteo', palabra: 'Conteo', texto, hora: (d || m).hora };
 }
 
 function soloConteo(lista) {
@@ -149,7 +168,7 @@ export function afuera(docs, ahora) {
   return DIMENSIONES.map(([id, titulo]) => {
     const lista = porExtension(todos.filter((i) => i.dimension === id), docs.interno);
     const caida = lista.some((i) => !vivo(i) && daNivel(i));
-    const fila = conNivel(lista) || (!caida && (dengue(lista) || soloConteo(lista))) || sinVigente(lista);
+    const fila = conNivel(lista) || (!caida && (deSalud(lista) || soloConteo(lista))) || sinVigente(lista);
     return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, ...fila, ...numero(fila, lista) };
   });
 }
