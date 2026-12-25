@@ -152,16 +152,16 @@ meses anteriores a mayo de 2024. Son pocos meses y no son independientes: un alz
 - el archivo tiene menos de 1,5 millones de registros, más de 10 millones o 1 % menos que en la última lectura buena;
 - más de una de cada mil líneas no trae una fecha que se lea, o más de 10 (o una de cada mil) entre las que llegaron desde que
   se empezó a comparar ese mes. Las que haya se dicen en el detalle;
-- en uno de los dos meses que se comparan, más de 50 muertes no traen un departamento que se reconozca. De enero de 2024 a
-  noviembre de 2026 fueron de 10 a 35 al mes;
+- en uno de los dos meses que se comparan, más de 50 muertes no traen departamento, o más de 10 traen un nombre que no se
+  reconoce. De enero de 2024 a noviembre de 2026 fueron de 10 a 35 y ninguna;
 - algún mes de algún departamento o del país trae menos muertes que en la última lectura buena (más de 10 y más del 1 %);
 - un mes que ya había terminado crece demasiado (más de 10 muertes sobre un 10 % en el país o un 25 % en un departamento), o el
-  mes en curso suma más de 2000 muertes por cada día que se le cargó.
+  mes en curso suma por cada día cargado más de 1500 muertes en el país o diez veces las de un día en un departamento.
 
 Si no hay una lectura buena que ya tuviera el mes cerrado, tampoco se publica cuando las muertes por día del país bajan más de
-20 % o suben más de 30 % de un mes al siguiente, un departamento cambia más que eso y lo que explica el azar, o el mes en curso va
-50 % más rápido que el cerrado. Si nada de eso pasa, se publica con el evento `tablero-primera-lectura`, que se repite hasta que
-haya otra cuenta con que comparar.
+20 % o suben más de 30 % de un mes al siguiente, un departamento baja más de 20 % o sube más de 50 % además de lo que explica el
+azar, o el mes en curso va 50 % más rápido que el cerrado. Se miran todos los meses que entran en alguna comparación. Si nada de
+eso pasa, se publica con el evento `tablero-primera-lectura`, que se repite hasta que haya otra cuenta con que comparar.
 
 A esa primera lectura todavía le puede faltar cerca del 30 % de un mes en el país, o más de la mitad en un departamento, y se
 publicaría. Se nota después: la cuenta siguiente, ya completa, se rechaza porque trae «muchas más muertes». Si eso pasa y el archivo

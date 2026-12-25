@@ -19,6 +19,7 @@ import re
 import time
 import unicodedata
 import zipfile
+import zlib
 from collections import Counter
 from typing import BinaryIO, Iterable, Iterator, TextIO
 
@@ -136,6 +137,15 @@ def _lineas(texto: TextIO, fin: float) -> Iterator[str]:
 def totales(archivo: BinaryIO, segundos: float) -> dict:
     """``cuenta`` sobre el único CSV del ZIP, leído de a poco y en no más de ``segundos``."""
     fin = time.monotonic() + segundos
+    try:
+        return _tabla(archivo, fin)
+    except (zipfile.BadZipFile, zlib.error, EOFError) as exc:
+        raise NoSeCuenta("el ZIP está dañado") from exc
+    except RuntimeError as exc:  # también ``NotImplementedError``
+        raise NoSeCuenta("el ZIP usa una compresión o una clave que no se sabe leer") from exc
+
+
+def _tabla(archivo: BinaryIO, fin: float) -> dict:
     with zipfile.ZipFile(archivo) as z:
         tablas = [i for i in z.infolist() if i.filename.lower().endswith(".csv")]
         if len(tablas) != 1:

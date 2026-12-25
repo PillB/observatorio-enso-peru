@@ -585,7 +585,7 @@ def sinadef_totals(session: Session) -> list[dict]:
     descarta; al índice va la cuenta, con su propia dirección. Bajarlo y contarlo comparten el plazo."""
     bounded = copy.copy(session)
     bounded.client = _Bounded(session.client, min(SINADEF_S, session.left()), sinadef.MAX_BYTES)
-    r = {"status": None, "fetched_at": _now_iso(), "body": b""}
+    r = {"status": None, "fetched_at": _now_iso(), "body": b"", "elapsed_s": 0.0}
     try:
         r = fetch(bounded, sinadef.URL, "zip", sinadef.MAX_BYTES)
         archive, r["body"] = r["body"], b""

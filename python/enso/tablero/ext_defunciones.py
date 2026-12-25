@@ -58,13 +58,16 @@ SIN_DEPARTAMENTO = 50
 #: 10 muertes más el 10 % en el país o el 25 % en un departamento. Más que eso no es un certificado corregido o atrasado: es
 #: una carga a medias o repetida.
 HOLGURA, PIERDE, GANA_PAIS, GANA_DEP = 10, 0.01, 0.10, 0.25
-#: El mes en curso crece cada día. En el país mueren unas 540 personas al día; en el peor mes de la pandemia, unas 1 230.
-GANA_POR_DIA = 2_000
+#: El mes en curso crece cada día. En el país mueren unas 540 personas al día; en el peor mes de la pandemia, unas 1 230. En un
+#: departamento caben por día diez veces las del mes cerrado: un alza así de grande se publica, y un mes repetido, no.
+GANA_POR_DIA, VECES_POR_DIA = 1_500, 10
+#: Los dos últimos días de una cuenta nunca están enteros: a un mes que ya terminó todavía le caben, aunque no le quedara ninguno.
+DIAS_A_MEDIAS = 2
 #: Sin una lectura anterior solo queda comparar las muertes por día de un mes con las del que lo antecede. De
 #: junio de 2024 a noviembre de 2026 el país cambió entre −6 % y 12 %, y en diciembre va 19 % arriba. En un departamento el azar
 #: pesa más cuantas menos muertes hay: con 100 al mes se aceptan 70 puntos más, y con 5000, 10. Así pasan todos esos meses en todos
-#: los departamentos.
-BAJA, SUBE, AZAR = 20, 30, 700
+#: los departamentos. Lambayeque y La Libertad van en diciembre 50 % arriba de noviembre.
+BAJA, SUBE_PAIS, SUBE_DEP, AZAR = 20, 30, 50, 700
 #: Lo más que puede superar el promedio diario del mes en curso al del mes cerrado, también sin lectura anterior. Diciembre de
 #: 2026 iba 19 % arriba de noviembre.
 RITMO = 1.5
@@ -246,17 +249,18 @@ def _ilegibles(datos: dict, filas: float, guardado: dict) -> float:
 
 def _sin_departamento(series: dict, mes: str) -> None:
     for m in (mes, _antes(mes, 12)):
-        n = sum(series.get(s, {}).get(m, 0) for s in (sinadef.SIN_REGISTRO, sinadef.OTRO))
-        if n > SIN_DEPARTAMENTO:
+        otro = series.get(sinadef.OTRO, {}).get(m, 0)  # un nombre que cambió: es de un departamento, y uno chico no lo aguanta
+        n = otro + series.get(sinadef.SIN_REGISTRO, {}).get(m, 0)
+        if n > SIN_DEPARTAMENTO or otro > HOLGURA:
             raise FuenteCaida(f"trae {_n(n)} muertes de {_nombre_mes(m)} de {m[:4]} sin un departamento que se reconozca")
 
 
-def _techo(lugar: str, n: float, dias: int) -> float:
+def _techo(lugar: str, n: float, dias: int, por_dia: float) -> float:
     """Lo más que puede tener ahora un mes que antes tenía ``n``. ``dias``: los que se le cargaron desde entonces, o 0 si ya se
-    conocía entero."""
-    if not dias:
-        return n * (1 + (GANA_PAIS if lugar == "PE" else GANA_DEP)) + HOLGURA
-    return n + GANA_POR_DIA * dias
+    conocía entero. ``por_dia``: las muertes de un día en ese lugar, según el mes cerrado."""
+    pais = lugar == "PE"
+    return max(n * (1 + (GANA_PAIS if pais else GANA_DEP)) + HOLGURA,
+               n + (GANA_POR_DIA if pais else VECES_POR_DIA * por_dia) * dias)
 
 
 def _salto(n: float, ahora: float, techo: float) -> str:
@@ -267,22 +271,24 @@ def _salto(n: float, ahora: float, techo: float) -> str:
 def _raro(lugar: str, cambio: float, antes: float) -> bool:
     """Si un lugar cambió de un mes al siguiente más de lo que cambia, en puntos. Una subida de verdad es lo que se busca: tiene
     más margen que una baja, que se leería como una mejora."""
-    azar = 0 if lugar == "PE" else AZAR / math.sqrt(antes)
-    return not -BAJA - azar <= cambio <= SUBE + azar
+    sube, azar = (SUBE_PAIS, 0) if lugar == "PE" else (SUBE_DEP, AZAR / math.sqrt(antes))
+    return not -BAJA - azar <= cambio <= sube + azar
 
 
 def _vecinos(series: dict, mes: str):
-    """(lugar, mes, muertes, muertes del mes anterior) de los dos meses que se comparan, donde haya con qué."""
+    """(lugar, mes, muertes, muertes del mes anterior) de cada mes que entra en alguna comparación, donde haya con qué. No bastan los
+    dos que se comparan: si noviembre y octubre vienen a medias, entre ellos no se nota."""
+    meses = [m for m in (_antes(mes, k) for k in range(36, -1, -1)) if m > _desde(mes)]
     for lugar in (c for c in series if c not in SIN_LUGAR):
-        for m in (mes, _antes(mes, 12)):
+        for m in meses:
             n, antes = series[lugar].get(m, 0), series[lugar].get(_antes(m, 1), 0)
             if antes >= MIN_MUERTES:
                 yield lugar, m, n, antes
 
 
 def _primera(series: dict, mes: str, corte: date) -> None:
-    """Sin una lectura buena que ya tuviera el mes cerrado, cada uno de los dos meses que se comparan se mide contra el mes que lo
-    antecede, y el mes que sigue, contra el ritmo del cerrado."""
+    """Sin una lectura buena que ya tuviera el mes cerrado, cada mes se mide contra el que lo antecede, y el que sigue al cerrado,
+    contra su ritmo."""
     duda = "puede estar incompleto o repetido, y no hay una lectura anterior con que comprobarlo"
     for lugar, m, n, antes in _vecinos(series, mes):
         if _raro(lugar, _cambio(n / _dias_de(m), antes / _dias_de(_antes(m, 1))), antes):
@@ -295,20 +301,21 @@ def _primera(series: dict, mes: str, corte: date) -> None:
 
 
 def _nuevos(mes: str, ultimo: date, corte: date) -> int:
-    """Cuántos días se le cargaron a ``mes`` desde la última lectura buena. Al que estaba en curso, solo los que le quedaban: si
-    terminó hace una semana, no le caben siete días más. Uno por lo menos: la víspera nunca está entera."""
-    dias, en_curso = (corte - ultimo).days, ultimo.isoformat()[:7]
-    return 0 if mes < en_curso else dias if mes > en_curso else max(1, min(dias, _dias_de(mes) - ultimo.day))
+    """Cuántos días se le cargaron a ``mes`` desde la última lectura buena. Al que estaba en curso, solo los que le quedaban y los
+    que estaban a medias: si terminó hace una semana, no le caben siete días más."""
+    dias, en_curso = max(1, (corte - ultimo).days), ultimo.isoformat()[:7]
+    return 0 if mes < en_curso else dias if mes > en_curso else min(dias, _dias_de(mes) - ultimo.day + DIAS_A_MEDIAS)
 
 
-def _saltos(antes: dict, ahora: dict, ultimo: date, corte: date):
+def _saltos(antes: dict, ahora: dict, cerrado: str, ultimo: date, corte: date):
     """(salto, mes, lugar) de cada mes que ya se conocía y de los que empezaron después."""
     desde, en_curso = min(ahora["PE"]), ultimo.isoformat()[:7]
     for lugar in (c for c in antes if c not in SIN_LUGAR):  # una muerte sin lugar puede pasar a su departamento: esa fila sí baja
         meses, suyos = antes[lugar], ahora.get(lugar, {})
+        por_dia = suyos.get(cerrado, 0) / _dias_de(cerrado)
         for mes in sorted({m for m in meses if m >= desde} | {m for m in suyos if m > en_curso}):
             n = meses.get(mes, 0)
-            yield _salto(n, suyos.get(mes, 0), _techo(lugar, n, _nuevos(mes, ultimo, corte))), mes, lugar
+            yield _salto(n, suyos.get(mes, 0), _techo(lugar, n, _nuevos(mes, ultimo, corte), por_dia)), mes, lugar
 
 
 def _como_antes(nuevo: dict, guardado: dict, corte: date) -> None:
@@ -318,7 +325,8 @@ def _como_antes(nuevo: dict, guardado: dict, corte: date) -> None:
         _primera(nuevo["series"], nuevo["mes"], corte)
     if not guardado.get("series"):
         return
-    for salto, mes, lugar in _saltos(guardado["series"], nuevo["series"], date.fromisoformat(guardado["hasta"]), corte):
+    ultimo = date.fromisoformat(guardado["hasta"])
+    for salto, mes, lugar in _saltos(guardado["series"], nuevo["series"], nuevo["mes"], ultimo, corte):
         if salto:
             raise FuenteCaida(f"el archivo trae {salto} muertes de {_nombre_mes(mes)} de {mes[:4]} en {ambito(lugar)['nombre']} que la "
                               "lectura anterior: puede estar incompleto o repetido, y no se publica")

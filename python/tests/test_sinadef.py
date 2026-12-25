@@ -241,14 +241,42 @@ def test_si_no_se_puede_contar_no_queda_nada_del_archivo(minsa, responde, dice):
     assert not r["body"] and r["class"] != "ok" and dice in r.get("error", "") and SECRETO not in repr(r)
 
 
-def test_lo_que_escribe_el_archivo_no_llega_a_la_incidencia(minsa):
+def test_lo_que_escribe_el_archivo_no_llega_a_la_incidencia(minsa, monkeypatch):
     """El motivo se publica en una incidencia a nombre del proyecto, y ahí un «@» avisa a una persona. Este ZIP nombra su tabla de una
-    forma en el índice y de otra en la cabecera: el error de ``zipfile`` repite las dos."""
+    forma en el índice y de otra en la cabecera: el error de ``zipfile`` repite las dos. De un error que no se esperaba, solo sale
+    su nombre."""
     malo = "ALERTA ROJA evacue ya @PillB.csv"
     bueno = "x" * (len(malo) - 4) + ".csv"
     minsa.responde = (200, comprimido(MUERTES, bueno).replace(bueno.encode(), malo.encode(), 1), 0)
     r = pide()
-    assert r["error"] == "no se pudo contar: BadZipFile" and "ALERTA" not in repr(r)
+    assert r["error"] == "no se pudo contar: el ZIP está dañado" and "ALERTA" not in repr(r)
+
+    def falla(*_):
+        raise ValueError(malo)
+    monkeypatch.setattr(sinadef, "totales", falla)
+    r = pide()
+    assert r["error"] == "no se pudo contar: ValueError" and "ALERTA" not in repr(r)
+
+
+def _marcado(cabecera: int, indice: int, byte: int) -> bytes:
+    """Un ZIP con un byte cambiado en la cabecera de su tabla y en el índice: ahí se dice cómo está comprimida y si lleva clave."""
+    b = bytearray(comprimido(MUERTES))
+    b[cabecera] = b[b.index(b"PK\x01\x02") + indice] = byte
+    return bytes(b)
+
+
+def _datos_rotos() -> bytes:
+    b = bytearray(comprimido(MUERTES, "a.csv"))
+    b[30 + len("a.csv")] = 0xFF  # el primer byte comprimido, después de la cabecera de 30 y el nombre
+    return bytes(b)
+
+
+@pytest.mark.parametrize("roto, dice", [
+    (_datos_rotos(), "el ZIP está dañado"), (comprimido(MUERTES)[:-30], "el ZIP está dañado"),
+    (_marcado(8, 10, 9), "una compresión o una clave que no se sabe leer"), (_marcado(6, 8, 1), "una compresión o una clave que no se sabe leer")])
+def test_un_zip_que_no_se_abre_dice_por_que(roto, dice):
+    with pytest.raises(sinadef.NoSeCuenta, match=dice):
+        sinadef.totales(io.BytesIO(roto), 60)
 
 
 @pytest.mark.parametrize("entrada, dice", [
@@ -289,16 +317,6 @@ def test_bajar_y_contar_comparten_el_plazo(minsa, monkeypatch):
     assert pide()["body"] == b"{}" and 3 < dado[0] < 4.8
 
 
-def test_si_no_cabe_en_la_memoria_sigue_con_las_demas_fuentes(minsa, monkeypatch):
-    def llena(*_):
-        raise MemoryError
-    for donde, que in ((pc, "fetch"), (sinadef, "totales")):
-        with monkeypatch.context() as m:
-            m.setattr(donde, que, llena)
-            r = pide()
-        assert r["url"] == sinadef.TOTALES and r["class"] == "empty" and "MemoryError" in r["error"] and not r["body"]
-
-
 @pytest.mark.parametrize("de_mas, vale", [(0, True), (1, False)])
 def test_un_archivo_enorme_no_se_lee(minsa, monkeypatch, de_mas, vale):
     monkeypatch.setattr(sinadef, "MAX_BYTES", len(minsa.responde[1]) - de_mas)
@@ -312,11 +330,27 @@ def test_una_descarga_que_pasa_del_tope_se_deja_a_la_mitad(minsa):
         assert 1_000 < len(pc._Bounded(cliente, 60, 1_000).get(sinadef.URL).content) < 1_000_000
 
 
-def test_la_recoleccion_la_incluye_y_el_sitio_la_exige(minsa, tmp_path, monkeypatch):
+@pytest.fixture
+def solo_minsa(minsa, tmp_path, monkeypatch):
+    """La recolección entera, sin las demás fuentes."""
     monkeypatch.setattr(pc, "SOURCES", {"indeci-coen": []})
     monkeypatch.setenv("ENSO_REGISTRY_FILE", str(tmp_path / "sin-registro.json"))
     for otra in ("enfen_documents", "imarpe_repository", "coen_documents"):
         monkeypatch.setattr(pc, otra, lambda *_, **__: [])
+
+
+@pytest.mark.parametrize("donde, que", [(pc._Bounded, "get"), (sinadef, "totales")])
+def test_si_no_cabe_en_la_memoria_la_noche_se_guarda_igual(solo_minsa, tmp_path, monkeypatch, donde, que):
+    """Con 350 MB libres y un ZIP de 150 MB la descarga no cabe, y la recolección terminaba sin guardar ninguna fuente."""
+    def llena(*_, **__):
+        raise MemoryError
+    monkeypatch.setattr(donde, que, llena)
+    pc.collect(tmp_path / "copia")
+    [e] = json.loads((tmp_path / "copia" / "index.json").read_text(encoding="utf-8"))["entries"]
+    assert (e["url"], e["class"], e["error"]) == (sinadef.TOTALES, "empty", "no se pudo contar: MemoryError")
+
+
+def test_la_recoleccion_la_incluye_y_el_sitio_la_exige(solo_minsa, tmp_path):
     idx = pc.collect(tmp_path / "copia")
     [e] = [e for e in idx["entries"] if e["group"] == "minsa-defunciones"]
     assert pc.usable(e) and json.loads((tmp_path / "copia" / e["file"]).read_text(encoding="utf-8"))["filas"] == 8
