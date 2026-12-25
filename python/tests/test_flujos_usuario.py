@@ -456,7 +456,7 @@ def _subscribed(pg, base, email):
 
 def test_erasing_from_preferences_erases_and_an_old_link_says_it_did_not(backend, browser):
     """«Borrar mis datos y darme de baja» borra de verdad, también con dos toques seguidos, y el enlace de una suscripción
-    anterior dice que no se borró nada. Lo que dice la página se compara con la lista que lee n8n."""
+    anterior dice que ya no tiene nada que borrar. Lo que dice la página se compara con la lista que lee n8n."""
     base = backend
     ctx = _ctx(browser, base_url=base)
     ctx.add_init_script("globalThis.ENSO_BACKEND = true;")
@@ -482,6 +482,15 @@ def test_erasing_from_preferences_erases_and_an_old_link_says_it_did_not(backend
         ctx.close()
 
 
+def _take(pg, held):
+    """El pedido retenido, cuando llega: el botón se apaga antes de que el pedido salga."""
+    for _ in range(50):
+        if held:
+            return held.pop()
+        pg.wait_for_timeout(100)
+    raise AssertionError("el pedido no salió en 5 s")
+
+
 def test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done(backend, browser):
     """Mientras se guarda no se puede borrar, y al revés. Si el pedido de borrar falla, o responde algo que no es la API,
     la página no dice que se borró y deja intentar otra vez."""
@@ -497,19 +506,20 @@ def test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done(back
         pg.route("**/api/boletin/preferencias", held.append)
         save.click()
         expect(erase).to_be_disabled()
-        held[0].continue_()
+        _take(pg, held).continue_()
         expect(said).to_contain_text("Preferencias guardadas")
         expect(erase).to_be_enabled()
-        held.clear()
         pg.route("**/api/boletin/baja", held.append)
-        for answer in ({"status": 500, "body": '{"ok":false,"error":"Error del servidor."}'}, {"status": 200, "body": "<p>Un momento…</p>"}):
+        for answer, tells in (({"status": 500, "body": '{"ok":false,"error":"Error del servidor."}'}, "Error del servidor."),
+                              ({"status": 200, "body": "<p>Aviso de otro programa</p>"}, "No se pudo")):
             erase.click()
             expect(save).to_be_disabled()
             expect(erase).to_be_disabled()
-            held.pop().fulfill(**answer)
+            _take(pg, held).fulfill(**answer)
+            expect(said).to_contain_text(tells)
+            expect(said).not_to_contain_text("se borró")
             expect(erase).to_be_enabled()
             expect(save).to_be_enabled()
-            expect(said).not_to_contain_text("se borró")
         assert "iris@example.pe" in _listed(pg, backend)
     finally:
         ctx.close()

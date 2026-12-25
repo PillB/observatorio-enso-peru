@@ -371,7 +371,8 @@ async function prefs(request, env, url, db, method) {
   if (!row || row.status !== 'activa') return fail(404, 'No se encontró una suscripción activa con este enlace.');
   const freq = cleanFreq(b.frecuencia);
   if (!freq) return fail(422, FREQ_ERR);
-  await db.prepare('UPDATE boletin_subs SET freq = ?, deps = ?, updated_at = ? WHERE id = ?').bind(freq, cleanDeps(b.deps).join(','), nowIso(), row.id).run();
+  const { meta } = await db.prepare('UPDATE boletin_subs SET freq = ?, deps = ?, updated_at = ? WHERE id = ?').bind(freq, cleanDeps(b.deps).join(','), nowIso(), row.id).run();
+  if (!meta.changes) return fail(404, 'Esa suscripción se borró mientras se guardaba.'); // desde otra pestaña
   return json({ ok: true });
 }
 

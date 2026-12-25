@@ -136,6 +136,14 @@ describe('suscripción al boletín', () => {
     assert.deepEqual(rows().map((r) => r.email), ['beto@example.pe']);
   });
 
+  it('guardar preferencias mientras se borra desde otra pestaña no dice que se guardaron', async () => {
+    const mine = await active('ana@example.pe');
+    const [erased, saved] = await Promise.all([
+      req('baja', { body: { t: mine.preferencias } }), req('preferencias', { body: { t: mine.preferencias, frecuencia: 'semanal' } })]);
+    assert.deepEqual([erased.status, saved.status], [200, 404]);
+    assert.deepEqual(rows(), []);
+  });
+
   it('una baja que no borró nada lo dice, sin revelar si esa suscripción existe', async () => {
     const old = await active('ana@example.pe');
     assert.equal((await req('baja', { body: { t: old.baja } })).status, 200);
