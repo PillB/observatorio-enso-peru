@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
-import { ejemplo, entorno, filas, hace, ingestar, pedir, TOKEN } from './tablero_ayuda.mjs';
+import { ejemplo, entorno, entrar, filas, hace, ingestar, pedir, TOKEN } from './tablero_ayuda.mjs';
 
 let env;
 beforeEach(async () => { env = await entorno(); });
@@ -146,6 +146,17 @@ describe('limpieza', () => {
   it('si después de las 07:00 no llegó nada, queda el último de la madrugada: ningún día se pierde', async () => {
     await publicarPorHora('2027-01-01T05:23:00Z', 9, (g) => g > '2027-01-01T11' && g < '2027-01-02T05');
     assert.deepEqual(filas(env, "SELECT generado_en FROM publicaciones WHERE dia_lima = '2027-01-01'"), [{ generado_en: '2027-01-01T10:23:00Z' }]);
+  });
+
+  it('la llegada del robot borra la IP de los ingresos de hace más de un mes, aunque nadie ingrese', async () => {
+    await entrar(env, 'lectura');
+    await entrar(env, 'mi-clave-secreta');
+    const viejo = new Date(Date.now() - 31 * 864e5).toISOString();
+    env.TABLERO_DB.sqlite.exec(`UPDATE auditoria SET at = '${viejo}'`);
+    await entrar(env, 'canales', 'mal');
+    await ingestar(env, 'externo', doc(hace(0)));
+    assert.deepEqual(filas(env, 'SELECT event, username, ip FROM auditoria ORDER BY id').map((f) => [f.event, f.username, Boolean(f.ip)]),
+      [['login', 'lectura', false], ['login-fallido', null, false], ['login-fallido', 'canales', true]]);
   });
 
   it('limpiar el externo no toca la prospectiva', async () => {
