@@ -141,23 +141,29 @@ def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date) -> list[int
     return sorted(mal)
 
 
-def fecha_por_archivo(series: list[Serie], carpeta: Path, hoy: date) -> date | None:
-    """Día de la capa 1 según lo ya archivado. `None` si el archivo no alcanza; error si contradice."""
-    guardado = lluvia(carpeta, hoy - timedelta(days=2 * DIAS), hoy)
+def _utiles(series: list[Serie], guardado: dict[tuple[date, str], float], hoy: date) -> dict[date, float]:
+    """Qué parte de lo comparable coincide con el archivo si la capa 1 fuera de cada uno de los últimos días."""
     utiles: dict[date, float] = {}
     for d in (hoy - timedelta(days=k) for k in range(DIAS)):
         capas = _concordancia(series, d, guardado).values()
         comunes = sum(n for _, n in capas)
         if comunes >= MIN_COMUNES:
             utiles[d] = sum(i for i, _ in capas) / comunes
+    return utiles
+
+
+def fecha_por_archivo(series: list[Serie], carpeta: Path, hoy: date) -> date | None:
+    """Día de la capa 1 según lo ya archivado. `None` si el archivo no alcanza; error si contradice."""
+    guardado = lluvia(carpeta, hoy - timedelta(days=2 * DIAS), hoy)
+    utiles = _utiles(series, guardado, hoy)
     if not utiles:
         return None
     mejor = max(utiles, key=lambda d: utiles[d])
-    if utiles[mejor] < CONCUERDA and max(d for d, _ in guardado) < hoy - timedelta(days=ARCHIVO_VIEJO):
+    if utiles[mejor] >= CONCUERDA:
+        return mejor
+    if max(d for d, _ in guardado) < hoy - timedelta(days=ARCHIVO_VIEJO):
         return None                                           # tras tantas noches sin corrida la fecha buena casi no tiene con qué compararse
-    if utiles[mejor] < CONCUERDA:
-        raise FechaDudosa(f"ningún corrimiento coincide con el archivo: el mejor es {mejor} con {utiles[mejor]:.0%}")
-    return mejor
+    raise FechaDudosa(f"ningún corrimiento coincide con el archivo: el mejor es {mejor} con {utiles[mejor]:.0%}")
 
 
 def _rangos(x: np.ndarray) -> np.ndarray:
@@ -212,6 +218,12 @@ def ultimo_dia(carpeta: Path, hoy: date, claves: set[str]) -> str:
     return max((d.isoformat() for d, k in lluvia(carpeta, hoy - timedelta(days=2 * DIAS), hoy) if k in claves), default="")
 
 
+def _guarda_mes(p: Path, valores: dict[tuple[str, str], str]) -> tuple[int, int]:
+    antes = {(f["dia"], f["clave"]): f["mm"] for f in lee_tabla(p, CAMPOS_LLUVIA)}
+    escribe_tabla(p, CAMPOS_LLUVIA, ((*k, v) for k, v in sorted({**antes, **valores}.items())))
+    return sum(k not in antes for k in valores), sum(k in antes and antes[k] != v for k, v in valores.items())
+
+
 def guarda(carpeta: Path, series: list[Serie], ultimo: date) -> tuple[int, int]:
     """Añade las 15 capas. Devuelve cuántos valores son nuevos y cuántos corrigen a uno ya guardado."""
     vistos = aparatos(carpeta)
@@ -223,12 +235,8 @@ def guarda(carpeta: Path, series: list[Serie], ultimo: date) -> tuple[int, int]:
     nuevos = corregidos = 0
     desde = {f["clave"]: f["desde"] for f in lee_tabla(carpeta / "espera.csv", CAMPOS_ESPERA)}
     for mes, todos in _por_mes(series, ultimo).items():
-        valores = {k: v for k, v in todos.items() if k[0] > desde.get(k[1], "")}
-        p = carpeta / "lluvia" / f"{mes}.csv"
-        antes = {(f["dia"], f["clave"]): f["mm"] for f in lee_tabla(p, CAMPOS_LLUVIA)}
-        nuevos += sum(k not in antes for k in valores)
-        corregidos += sum(k in antes and antes[k] != v for k, v in valores.items())
-        escribe_tabla(p, CAMPOS_LLUVIA, ((*k, v) for k, v in sorted({**antes, **valores}.items())))
+        n, c = _guarda_mes(carpeta / "lluvia" / f"{mes}.csv", {k: v for k, v in todos.items() if k[0] > desde.get(k[1], "")})
+        nuevos, corregidos = nuevos + n, corregidos + c
     return nuevos, corregidos
 
 

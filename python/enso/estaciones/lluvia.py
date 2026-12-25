@@ -274,6 +274,13 @@ def _con_dias(codigos: dict[str, dict[int, float]]) -> dict[str, dict[int, float
     return codigos if len(codigos) <= 2 else {c: v for c, v in codigos.items() if min(v) <= DIAS - VENTANA + 1}
 
 
+def _al_dia(totales: dict[Sitio, dict[str, dict[int, float]]], semanas: set[int]) -> dict[Sitio, dict[str, dict[int, float]]]:
+    """Las sumas por sitio sin los códigos viejos, si se leyeron todas las semanas que hacen falta para saberlo."""
+    if not set(range(1, DIAS - VENTANA + 2)) <= semanas:
+        return totales
+    return {sitio: _con_dias(c) for sitio, c in totales.items()}
+
+
 def arma(capas: dict[int, list[dict[str, Any]]], sumas: dict[int, list[dict[str, Any]]],
          conocidos: Mapping[Sitio, Collection[str]] | None = None) -> Lectura:
     """Une las 15 capas diarias y las 16 de sumas en una serie por aparato.
@@ -282,10 +289,8 @@ def arma(capas: dict[int, list[dict[str, Any]]], sumas: dict[int, list[dict[str,
     """
     avisos: list[str] = []
     notas: list[str] = []
-    dias, totales = _dias_por_sitio(capas, avisos), _sumas_por_sitio(sumas)
     semanas = {i for i in sumas if set(range(i, i + VENTANA)) <= set(capas)}
-    if set(range(1, DIAS - VENTANA + 2)) <= semanas:
-        totales = {sitio: _con_dias(c) for sitio, c in totales.items()}
+    dias, totales = _dias_por_sitio(capas, avisos), _al_dia(_sumas_por_sitio(sumas), semanas)
     faltan = {sitio for sitio, codigos in (conocidos or {}).items() if set(codigos) - set(totales.get(sitio, {}))}
     series = [s for sitio in sorted(dias)
               for s in _del_sitio(dias[sitio], dict(totales.get(sitio, {})), notas, semanas, sitio in faltan)]

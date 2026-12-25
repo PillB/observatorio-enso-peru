@@ -202,6 +202,10 @@ def test_un_aparato_nuevo_en_un_lugar_nuevo_entra_la_misma_noche_con_sus_quince_
     assert salen["nuevo"] == 15 and len(salen) == 101 and dichos == lluvia.Dichos([], [])
 
 
+def _dias_con(guardado, quien, mm):
+    return {d for (d, k), v in guardado.items() if (k, v) == (quien, mm)}
+
+
 @pytest.mark.parametrize("quien, lat, lon", [
     ("otro", -10.0, -75.0),            # otro código en el lugar del 1000
     ("otro", -10.0009, -75.0),         # a 100 metros sigue siendo su lugar
@@ -218,7 +222,7 @@ def test_un_codigo_que_no_calza_espera_tres_noches_y_trae_solo_los_dias_que_no_e
         assert dichos.avisos == [] and len(salen) >= 99
         archivo.guarda(carpeta, salen, ultimo)
     assert noches == [False, False, False, True, True, True]
-    suyos = {d for (d, k), v in archivo.lluvia(carpeta, HOY - timedelta(days=60), ultimo).items() if (k, v) == (quien, 2.0)}
+    suyos = _dias_con(archivo.lluvia(carpeta, HOY - timedelta(days=60), ultimo), quien, 2.0)
     assert suyos == {HOY + timedelta(days=k) for k in range(6)}            # del día siguiente al último guardado en adelante
     assert antes.items() <= archivo.lluvia(carpeta, HOY - timedelta(days=60), ultimo).items()
 
@@ -239,49 +243,62 @@ def test_un_codigo_en_dos_lugares_no_mezcla_dos_aparatos(tmp_path, quien, queda)
     assert len(registro.identifica(series, vacia, HOY, lluvia.Dichos([], []))) == 99
 
 
+def _verdad(semilla):
+    """Lluvia inventada por día (0 es HOY) y aparato."""
+    azar = np.random.default_rng(semilla)
+    return {(d, k): round(float(azar.uniform(1, 60)), 1) for d in range(-20, 30) for k in range(100)}
+
+
+def _capas(verdad, dia, vieja=False):
+    """Lo que publica el SENAMHI ese día. Con `vieja`, la capa 1 sigue siendo la del día anterior."""
+    return [lluvia.Serie(c[0], lluvia.Punto(c[1:], c[0], "", "", "", 0.0),
+                         {i: verdad[dia - i + 1 - (vieja and i == 1), k] for i in range(1, 16)}) for k, c in enumerate(CONOCIDOS)]
+
+
 def test_la_capa_de_ayer_con_la_fecha_de_hoy_no_se_queda_en_el_archivo(tmp_path):
     """Una noche leída cuando solo faltaba renovar la capa 1: entraba como el día nuevo, y la buena ya no entraba nunca."""
-    azar = np.random.default_rng(1)
-    verdad = {(d, k): round(float(azar.uniform(1, 60)), 1) for d in range(-20, 12) for k in range(100)}
-    def capas(dia, vieja=False):
-        return [lluvia.Serie(c[0], lluvia.Punto(c[1:], c[0], "", "", "", 0.0),
-                             {i: verdad[dia - i + 1 - (vieja and i == 1), k] for i in range(1, 16)}) for k, c in enumerate(CONOCIDOS)]
+    verdad = _verdad(1)
     for dia, vieja in ((0, False), (1, True), (2, False)):
-        ultimo, series = HOY + timedelta(days=dia), capas(dia, vieja)
+        ultimo, series = HOY + timedelta(days=dia), _capas(verdad, dia, vieja)
         malas = archivo.capas_corridas(series, tmp_path, ultimo)
         assert malas == ([1] if vieja else [])
         for s in series:
-            s.mm = {i: v for i, v in s.mm.items() if i not in malas}
+            for i in malas:
+                del s.mm[i]
         archivo.guarda(tmp_path, series, ultimo)
     todo = archivo.lluvia(tmp_path, HOY - timedelta(days=30), HOY + timedelta(days=5))
     assert todo == {(HOY + timedelta(days=d), CONOCIDOS[k][0]): v for (d, k), v in verdad.items() if -14 <= d <= 2}
 
 
 def test_tras_dos_semanas_sin_corrida_la_fecha_la_da_el_satelite(tmp_path):
-    azar = np.random.default_rng(2)
-    verdad = {(d, k): round(float(azar.uniform(1, 60)), 1) for d in range(-20, 30) for k in range(100)}
-    serie = lambda dia: [lluvia.Serie(c[0], lluvia.Punto(c[1:], c[0], "", "", "", 0.0),
-                                      {i: verdad[dia - i + 1, k] for i in range(1, 16)}) for k, c in enumerate(CONOCIDOS)]
-    archivo.guarda(tmp_path, serie(0), HOY)
-    assert archivo.fecha_por_archivo(serie(5), tmp_path, HOY + timedelta(days=6)) == HOY + timedelta(days=5)
-    assert archivo.fecha_por_archivo(serie(15), tmp_path, HOY + timedelta(days=16)) is None
+    verdad = _verdad(2)
+    archivo.guarda(tmp_path, _capas(verdad, 0), HOY)
+    assert archivo.fecha_por_archivo(_capas(verdad, 5), tmp_path, HOY + timedelta(days=6)) == HOY + timedelta(days=5)
+    assert archivo.fecha_por_archivo(_capas(verdad, 15), tmp_path, HOY + timedelta(days=16)) is None
+
+
+def test_con_tres_codigos_en_un_sitio_solo_cuentan_los_que_midieron_en_los_quince_dias():
+    semanas = lambda desde, hasta: {i: 7.0 for i in range(desde, hasta + 1)}
+    tres = {"a": semanas(1, 16), "nuevo": semanas(1, 4), "viejo": semanas(10, 16)}
+    assert set(lluvia._con_dias(tres)) == {"a", "nuevo"} and lluvia._con_dias(dict(list(tres.items())[1:])).keys() == {"nuevo", "viejo"}
+
+
+def _del_sitio(prec, suma, sitio):
+    return {s.clave: s.mm for s in lluvia.arma(prec, suma).series if s.punto.sitio == sitio}
 
 
 def test_un_codigo_viejo_que_solo_queda_en_sumas_viejas_no_deja_sin_dato_a_los_dos_aparatos():
     """Con tres códigos en un sitio no se guardaba nada por unas 16 noches."""
-    semanas = lambda desde, hasta: {i: 7.0 for i in range(desde, hasta + 1)}
-    tres = {"a": semanas(1, 16), "nuevo": semanas(1, 4), "viejo": semanas(10, 16)}
-    assert set(lluvia._con_dias(tres)) == {"a", "nuevo"} and lluvia._con_dias(dict(list(tres.items())[1:])).keys() == {"nuevo", "viejo"}
     prec, suma = B.capas()
     dos = next(s for s, c in lluvia._sumas_por_sitio(suma).items() if len(c) == 2)
-    limpio = {s.clave: s.mm for s in lluvia.arma(prec, suma).series if s.punto.sitio == dos}
+    limpio = _del_sitio(prec, suma, dos)
     for i in range(10, 17):
         otra = next(copy.deepcopy(r) for r in suma[i] if lluvia._sitio(r) == dos)
         otra["properties"]["codigo"] = "#viejo"
         suma[i].append(otra)
     suma[1].append(copy.deepcopy(suma[1][0]))
     suma[1][-1]["properties"]["codigo"] = None  # un código nulo tumbaba la noche entera
-    assert {s.clave: s.mm for s in lluvia.arma(prec, suma).series if s.punto.sitio == dos} == limpio
+    assert len(limpio) == 2 and _del_sitio(prec, suma, dos) == limpio
 
 
 def test_a_las_dos_semanas_se_olvida_la_noche_en_que_se_vio(tmp_path):
