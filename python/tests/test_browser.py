@@ -1689,9 +1689,19 @@ def test_boletin_subscription_form_waits_for_a_backend(site, browser, bol):
     ctx.close()
 
 
-def test_boletin_subscription_form_talks_to_the_api(site, browser, bol):
+def _comes_true(pg, script: str, tries: int = 50) -> bool:
+    """Mira hasta 5 s, desde Python: lo que se mueve (un desplazamiento suave) tarda, y el sitio prohíbe esperar con eval."""
+    for _ in range(tries):
+        if pg.evaluate(script):
+            return True
+        pg.wait_for_timeout(100)
+    return False
+
+
+@pytest.mark.parametrize("site_version,width", [("A", 1280), ("B", 1280), ("B", 320)])
+def test_boletin_subscription_form_talks_to_the_api(site, browser, bol, site_version, width):
     base, _ = site
-    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    ctx = browser.new_context(viewport={"width": width, "height": 900}, locale="es-PE")
     ctx.add_init_script("window.ENSO_BACKEND = true;")
     pg = ctx.new_page()
     pg.errors = []
@@ -1707,9 +1717,20 @@ def test_boletin_subscription_form_talks_to_the_api(site, browser, bol):
         r.fulfill(status=202, content_type="application/json", body='{"ok":true}')
 
     pg.route("**/api/boletin/suscribir", sub)
-    go(pg, base, "boletin")
+    go(pg, base, f"boletin?sitio={site_version}")
     form = pg.locator("#bol-sub")
     expect(form.locator("input[name='email']")).to_be_enabled(timeout=15000)
+    # En la versión B la sección está plegada: se abre al entrar en ella, como cuando se llena de arriba abajo.
+    form.locator("input[name='email']").focus()
+    # «Cómo se usan mis datos» lleva al texto. Era un enlace a «#bol-privacy», que el sitio leía como otra pestaña: abría
+    # el Resumen y el texto no se podía leer desde el formulario.
+    form.get_by_role("button", name="Cómo se usan mis datos").click()
+    expect(pg.locator("#bol-privacy")).to_be_focused()
+    expect(pg.locator("#bol-privacy")).to_be_in_viewport()
+    # Tampoco queda debajo de la cabecera fija: se lee en el punto donde está el título.
+    assert _comes_true(pg, """() => { const h = document.getElementById('bol-privacy'); const r = h.getBoundingClientRect();
+      return document.elementFromPoint(r.left + 8, r.top + 4) === h; }""")
+    expect(pg.locator(".bol-other")).to_contain_text("por un servidor de envíos (n8n, en Amazon Web Services) en Estados Unidos")
     # Sin aceptar, no sale nada; un correo mal escrito tampoco.
     form.locator("input[name='email']").fill("ana@example")
     form.locator("button[type='submit']").click()
@@ -1724,7 +1745,7 @@ def test_boletin_subscription_form_talks_to_the_api(site, browser, bol):
     form.locator("input[name='acepto']").check()
     pg.wait_for_timeout(1600)
     form.locator("button[type='submit']").click()
-    expect(pg.locator("#bol-sub-st")).to_contain_text("le llegó un correo para confirmar")
+    expect(pg.locator("#bol-sub-st")).to_contain_text("ahí le llega el correo para confirmar")
     assert sent[0]["email"] == "ana@example.pe" and sent[0]["frecuencia"] == "importantes" and sent[0]["deps"] == ["20"]
     assert sent[0]["acepto"] is True and sent[0]["sitio_web"] == "" and sent[0]["ms"] >= 1500
     assert not pg.errors, pg.errors

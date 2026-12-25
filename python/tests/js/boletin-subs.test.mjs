@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 
-import { PER_ADDRESS, PER_CONN, cleanDeps, handle, mask, normEmail, resetSchemaCache } from '../../../functions/_lib/boletin-subs.js';
+import { PENDING_DAYS, PER_ADDRESS, PER_CONN, PER_NET, cleanDeps, connection, handle, mask, normEmail, resetSchemaCache } from '../../../functions/_lib/boletin-subs.js';
 import { FakeD1 } from './fake-d1.mjs';
 
 const ORIGIN = 'https://enso-peru.pages.dev';
@@ -67,7 +67,8 @@ describe('suscripción al boletín', () => {
   });
 
   it('dice si está habilitada y no hace nada sin configuración', async () => {
-    assert.deepEqual(await (await req('estado', { method: 'GET' })).json(), { ok: true, enabled: true });
+    assert.deepEqual(await (await req('estado', { method: 'GET' })).json(), { ok: true, enabled: true, via: 'webhook' });
+    assert.equal((await (await handle(new Request(`${ORIGIN}/api/boletin/estado`), { ...env, RESEND_API_KEY: 'x', BOLETIN_FROM: 'a@example.pe' })).json()).via, 'resend');
     env = { GEO_DB: new FakeD1(), BOLETIN_SECRET: 'corto' };
     assert.equal((await (await req('estado', { method: 'GET' })).json()).enabled, false);
     assert.equal((await subscribe('ana@example.pe')).status, 503);
@@ -227,6 +228,21 @@ describe('suscripción al boletín', () => {
     assert.equal(sent.length, 0);
   });
 
+  it('a n8n le llegan el tipo y la clave del enlace, y con eso arma el mismo correo que el sitio', async () => {
+    const { siteMail } = await import('../../../functions/_lib/correo-corto.js');
+    await subscribe('ana@example.pe');
+    await req('confirmar', { body: { t: lastLink('confirmar') } });
+    await subscribe('ana@example.pe', {}, { ip: '5.5.5.5' });
+    await req('diagnostico', { body: { clave: LIST, enviar_a: 'ana@example.pe' } });
+    assert.deepEqual(sent.map((m) => m.body.tipo), ['confirmar', 'activa', 'prueba']);
+    for (const { body } of sent) {
+      const m = siteMail(body.tipo, body.clave, `${ORIGIN}/`);
+      assert.deepEqual([m.subject, m.html], [body.subject, body.html]);
+    }
+    // El plazo que promete el correo es el que aplica la limpieza.
+    assert.match(sent[0].body.html, new RegExp(`se borra en ${PENDING_DAYS} días`));
+  });
+
   it('el pedido a n8n no lleva HTML en claro y cabe en 8 KB aun con la dirección más larga', async () => {
     const long = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(58)}.pe`;
     assert.equal(long.length, 254);
@@ -260,7 +276,46 @@ describe('suscripción al boletín', () => {
     assert.equal((await subscribe('no-es-correo')).status, 422);
     assert.equal((await subscribe('a@b..pe')).status, 422);
     for (let i = 0; i < PER_CONN; i++) await subscribe(`p${i}@example.pe`, {}, { ip: '5.5.5.5' });
-    assert.equal((await subscribe('ultimo@example.pe', {}, { ip: '5.5.5.5' })).status, 429);
+    const last = await subscribe('ultimo@example.pe', {}, { ip: '5.5.5.5' });
+    assert.equal(last.status, 429);
+    assert.match((await last.json()).error, /desde esta conexión/);
+  });
+
+  it('la conexión es el /64 en IPv6 y la dirección en IPv4', () => {
+    assert.deepEqual(connection('2001:db8:e840:1b2::1'), { host: '2001:db8:e840:1b2', net: '2001:db8:e840' });
+    assert.deepEqual(connection('2001:0db8:E840:01b2:ffff:ffff:ffff:ffff'), connection('2001:db8:e840:1b2::1'));
+    assert.deepEqual(connection('2001:db8::1'), { host: '2001:db8:0:0', net: '2001:db8:0' });
+    assert.deepEqual(connection('::1'), { host: '0:0:0:0', net: '0:0:0' });
+    assert.deepEqual(connection('203.0.113.130'), { host: '203.0.113.130', net: '203.0.113' });
+    assert.deepEqual(connection('::ffff:203.0.113.130'), connection('203.0.113.130'));
+    assert.deepEqual(connection(''), { host: '', net: '' });
+  });
+
+  it('una sola persona con muchas direcciones IPv6 no gasta el cupo de todos', async () => {
+    const status = [];
+    for (let i = 0; i < 40; i++) status.push((await subscribe(`x${i}@example.pe`, {}, { ip: `2001:db8:e840:1b2::${i + 1}` })).status);
+    assert.deepEqual([sent.length, status.filter((s) => s === 429).length], [PER_CONN, 40 - PER_CONN]);
+    // Ni con todas las conexiones de su red.
+    sent = [];
+    for (let i = 0; i < 40; i++) await subscribe(`y${i}@example.pe`, {}, { ip: `2001:db8:e999:${i + 1}::1` });
+    assert.equal(sent.length, PER_NET);
+    // A quien llega después por esa red (muchos celulares comparten una) no se le achaca lo que hicieron otros.
+    const { error } = await (await subscribe('ana@example.pe', {}, { ip: '2001:db8:e999:ffff::1' })).json();
+    assert.match(error, /desde su misma red/);
+    assert.match(error, /canal Atom/);
+    assert.doesNotMatch(error, /esta conexión/);
+  });
+
+  it('aunque unas pocas conexiones agoten su parte, quien llega después todavía recibe su correo', async () => {
+    env.BOLETIN_DAILY_CAP = '40';
+    // 8 redes distintas × 5 pedidos: los 40 del día.
+    for (let net = 0; net < 8; net++) for (let i = 0; i < PER_CONN; i++) await subscribe(`s${net}-${i}@example.pe`, {}, { ip: `10.${net}.0.1` });
+    assert.ok(sent.length <= 28, `gastaron ${sent.length} de 40`);
+    assert.equal((await subscribe('ana@example.pe', {}, { ip: '203.0.113.130' })).status, 202);
+    assert.equal(sent.at(-1).body.to, 'ana@example.pe');
+    // Y el tope del día sigue siendo un tope.
+    for (let net = 20; net < 80; net++) await subscribe(`t${net}@example.pe`, {}, { ip: `10.${net}.0.1` });
+    assert.equal(sent.length, 40);
   });
 
   it('si el correo no sale, lo dice y deja reintentar', async () => {

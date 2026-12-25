@@ -435,7 +435,8 @@ function subForm(doc, enabled) {
     <details class="bol-deps"><summary>Solo me interesan algunos departamentos (opcional)</summary><p class="small muted">Sin marcar ninguno, recibe los cambios de todo el país. Los cambios del ENFEN llegan siempre.</p>
       <div class="bol-deps-grid">${deps.map((s) => html`<label><input type="checkbox" name="deps" value="${s.code}" ${enabled ? '' : 'disabled'}> ${s.name}</label>`)}</div></details>
     <label class="bol-hp" aria-hidden="true">Sitio web<input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label>
-    <label class="bol-consent"><input type="checkbox" name="acepto" required ${enabled ? '' : 'disabled'}><span>Acepto que el Observatorio guarde mi correo y mis preferencias solo para mandarme este boletín (Ley 29733). <a href="#bol-privacy">Cómo se usan mis datos</a>.</span></label>
+    <label class="bol-consent"><input type="checkbox" name="acepto" required ${enabled ? '' : 'disabled'}><span>Acepto que el Observatorio guarde mi correo y mis preferencias solo para mandarme este boletín (Ley 29733).</span></label>
+    <p class="small"><button type="button" class="linkish" data-open="bol-privacy">Cómo se usan mis datos y por dónde pasan</button></p>
     <div class="bol-sub-row"><button type="submit" class="btn" ${enabled ? '' : 'disabled'}>${raw(ICON.bell)} Suscribirme</button><span class="small" id="bol-sub-st" role="status" aria-live="polite"></span></div>
   </form>`;
 }
@@ -448,7 +449,9 @@ function deliveryCard(doc, enabled) {
         <li><a href="data/boletin.xml">Canal Atom</a> para lectores de noticias, Slack, Teams o IFTTT: no pide ningún dato.</li>
         <li>«Compartir por WhatsApp» (arriba) manda el resumen al chat o grupo que elija. El envío automático por WhatsApp necesita la API de pago de Meta y queda para una segunda fase.</li>
         <li><a href="data/boletin-correo.html" target="_blank" rel="noopener">Así se ve el correo</a>, con un mapa de cuadros que se lee en cualquier programa de correo.</li></ul>
-        <h3 id="bol-privacy">Sus datos</h3><p class="small">Se guarda solo su correo, los departamentos y la frecuencia que elija, y la fecha en que confirmó. No se comparte con nadie ni se usa para otra cosa. Una suscripción sin confirmar se borra a los 7 días; al darse de baja se borra su correo. Puede pedir ver o borrar sus datos en cualquier momento desde el enlace «Preferencias» de cada correo (Ley 29733 de Protección de Datos Personales).</p></div></div>
+        <h3 id="bol-privacy" tabindex="-1">Sus datos</h3><p class="small">Se guardan su correo, la frecuencia y los departamentos que elija, su aceptación, las fechas (cuándo se anotó, confirmó o cambió algo) y cuántos correos de confirmación se le mandaron. Para frenar abusos se guarda también, hasta el día siguiente, un código que sale de su conexión y no muestra su dirección IP. No se usan para otra cosa.</p>
+        <p class="small">La lista está en Cloudflare, que aloja este sitio. Para mandarle el boletín, su correo y lo que eligió pasan por un servidor de envíos (n8n, en Amazon Web Services) en Estados Unidos, que administra un colaborador del Observatorio, y por Gmail, de Google.${MAIL_VIA === 'resend' ? ' El correo para confirmar sale por Resend, otra empresa de Estados Unidos.' : ''} Cloudflare y Google son empresas de Estados Unidos: sus datos salen del Perú.</p>
+        <p class="small">Una suscripción sin confirmar se borra a los 7 días y darse de baja borra la suya de la lista. Los correos ya enviados no se borran con la baja: quedan en la cuenta de Gmail que los mandó hasta que alguien los borre a mano, y en el registro del servidor de envíos hasta que se limpia solo (lo habitual son dos semanas). Cada correo trae un enlace para ver y cambiar sus preferencias y otro para darse de baja (Ley 29733 de Protección de Datos Personales).</p></div></div>
     <details class="more"><summary>Cuándo llega un correo</summary><p>Cada actualización arma una edición nueva solo si algo cambió.</p>
       <div class="table-wrap"><table class="data bol-rules"><thead><tr><th scope="col">Situación</th><th scope="col">Qué se hace</th></tr></thead>
       <tbody>${(doc.rules || []).map((r) => html`<tr><td>${r.when}</td><td><span class="lvl lvl-s lvl-${TIER_MAIL[r.tier]?.[1] || 'un'}">${TIER_MAIL[r.tier]?.[0] || r.tier}</span></td></tr>`)}</tbody></table></div></details>
@@ -544,7 +547,7 @@ async function wireToken(kind, token, doc) {
     }
     const r = await api(kind, payload);
     if (r.ok && kind !== 'preferencias') dropToken(kind);
-    st.textContent = r.ok ? ({ confirmar: 'Suscripción confirmada. Le llegará el próximo boletín.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: 'Preferencias guardadas.' })[kind] : r.error || 'No se pudo. Inténtelo de nuevo.';
+    st.textContent = r.ok ? ({ confirmar: 'Suscripción confirmada. El boletín completo le llega más o menos en una hora.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: 'Preferencias guardadas.' })[kind] : r.error || 'No se pudo. Inténtelo de nuevo.';
     go.disabled = r.ok && kind !== 'preferencias';
     erase.forEach((b) => { b.disabled = false; });
   });
@@ -620,7 +623,7 @@ async function wireSub(enabled) {
       acepto: true, sitio_web: f.sitio_web.value, ms: Date.now() - Number(f.dataset.t0 || Date.now()),
     });
     btn.disabled = false;
-    st.textContent = r.ok ? `Listo. Revise ${email} (y la carpeta de spam): le llegó un correo para confirmar.` : r.error || 'No se pudo. Inténtelo de nuevo en un momento.';
+    st.textContent = r.ok ? `Listo. Revise ${email} en unos minutos (y la carpeta de spam): ahí le llega el correo para confirmar. Si lo pide varias veces, salen como máximo tres al día.` : r.error || 'No se pudo. Inténtelo de nuevo en un momento.';
     if (r.ok) f.reset();
   });
 }
@@ -641,11 +644,13 @@ function shareLink(doc) {
 }
 
 let ENABLED = null;
+let MAIL_VIA = '';
 /** ¿Está activa la suscripción? Solo en el sitio publicado con su API (no en GitHub Pages ni en local). */
 async function subEnabled() {
   if (ENABLED !== null) return ENABLED;
   if (!hasBackend()) return (ENABLED = false);
   const r = await api('estado');
+  MAIL_VIA = r.via || '';
   return (ENABLED = Boolean(r.ok && r.enabled));
 }
 
@@ -744,7 +749,7 @@ export const boletinView = {
         return;
       }
       const op = t.closest('[data-open]');
-      if (op) { const d = document.getElementById(op.dataset.open); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
+      if (op) { const d = document.getElementById(op.dataset.open); if (d) { d.open = true; d.focus({ preventScroll: true }); d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
       const p = t.closest('[data-pick]');
       if (p) { pick(p.dataset.pick); return; }
       const d = t.closest('[data-dep]');
