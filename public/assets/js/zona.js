@@ -20,7 +20,7 @@ import * as M from './historico-model.js';
 import * as LEC from './historico-lectura.js';
 import { loadAll, downloadTeamCsv, dl } from './historico.js';
 import { blocks } from './historico-detalle.js';
-import { phaseOf } from './alertmap.js';
+import { phaseOf, phaseText } from './alertmap.js';
 import { avisoKey, mergeCopies } from './lib/avisos.js';
 
 export { avisoKey, mergeCopies };
@@ -373,13 +373,20 @@ export function byLevelHere(list, code, now) {
   return [...list].sort((x, y) => reach(y, code, now) - reach(x, code, now) || today(y) - today(x));
 }
 
+/** «vigente hasta vie 25 dic 23:59 · » de un aviso con vigencia. El título de la lista del SENAMHI no trae los días, y
+ * la única fecha de la línea era la de emisión: un aviso en rojo hasta el 26 se leía como cosa del 22. */
+function plazo(a, now) {
+  const phase = phaseOf(a, now);
+  return a.valid?.until && (phase === 'vigente' || phase === 'proxima') ? `${phaseText({ ...a, phase })} · emitido el ` : '';
+}
+
 export function alertList(all, code, now) {
   const list = byLevelHere(all, code, now);
   let caben = MAX_ALERTS - list.filter((a) => reach(a, code, now) > NARANJA).length;
   const shown = list.filter((a) => !seCorta(a, code, now) || caben-- > 0);
   return html`<ul class="link-list">${shown.map((a) => { const l = levelHere(a, code, now); return html`<li>
     <strong>${a.institution}</strong>${a.alsoBy?.length ? html` <span class="muted small">(también lo difundió ${joinEs(a.alsoBy)})</span>` : ''}${l ? html` · <span class="lvl lvl-r${l.rank}" title="${l.title}">${l.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}
-    — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${F.fmtDate(a.date)}</span></li>`; })}</ul>
+    — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${plazo(a, now)}${F.fmtDate(a.date)}</span></li>`; })}</ul>
     ${list.length > shown.length ? html`<p class="muted small">Y ${list.length - shown.length} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
 }
 

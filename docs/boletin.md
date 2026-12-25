@@ -68,7 +68,7 @@ baja y vuelve a subir en los próximos días no se anuncia como «baja». El tex
 texto no trae «Qué cambió», que cuenta lo del corte, y no se manda con la imagen, que también es la del corte.
 
 Un mismo aviso del
-SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»); si solo uno de los dos trae los mapas, el nivel
+SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»), con los datos de la lista del SENAMHI; si solo uno de los dos trae los mapas, el nivel
 es el de ese. El mapa de alertas del sitio cuenta los
 avisos de todos los peligros; el boletín, solo los de El Niño: por eso un departamento puede tener color en el sitio y
 verde en el boletín (el pie del mapa de alertas lo aclara). Los avisos que no son de
