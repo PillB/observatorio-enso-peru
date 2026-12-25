@@ -102,10 +102,11 @@ READERS = {
 
 
 def coen_candidates(path: Path, t, c, skipped: Counter, src: dict) -> list[dict]:
-    """Los candidatos del COEN. ``cuadrosSinLeer`` cuenta en el manifiesto los reportes con un cuadro de daños que el
-    lector no entendió, por motivo: esas cifras quedan en blanco y se tienen que poder ver."""
+    """Los candidatos del COEN. El manifiesto guarda cuántos reportes tenían texto (``reportesLeidos``) y en cuántos el lector
+    no entendió el cuadro de daños, por motivo (``cuadrosSinLeer``): esas cifras quedan en blanco y se tienen que poder ver."""
     unread: Counter = Counter()
     got = list(C.coen(json.loads(path.read_text(encoding="utf-8")), t, c, skipped=skipped, unread=unread))
+    src["reportesLeidos"] = unread.pop("leidos", 0)
     src["cuadrosSinLeer"] = dict(unread.most_common())
     return got
 

@@ -13,9 +13,10 @@ Se lee al revés, con tres propiedades de estos cuadros que se midieron en 7 662
 2. **Los rubros parten las columnas en tramos seguidos** («VIDA Y SALUD», «VIVIENDA», «COBERTURA NATURAL»…) y cada uno
    está centrado sobre el suyo. De todas las particiones posibles vale la mejor centrada, entre las que tienen sentido:
    un herido no es una vivienda y una hectárea no es una persona.
-3. **Lo que no se entiende no se publica.** Un rubro desconocido ocupa sus columnas y las deja sin asignar. Si el número
-   de cifras no cuadra con el de columnas, o dos particiones que dan cifras distintas están casi igual de centradas, el
-   reporte queda sin cifras (``Unread``) y se cuenta. Tampoco se publica más viviendas destruidas que personas.
+3. **Lo que no se entiende no se publica, y se cuenta.** Un rubro desconocido ocupa sus columnas y las deja sin asignar. Si
+   el número de cifras no cuadra con el de columnas, si dos particiones que dan cifras distintas están casi igual de
+   centradas, o si queda una cifra que ninguna fila explica, el reporte queda sin cifras (``Unread``). Tampoco se publica
+   más viviendas destruidas que personas.
 """
 
 from __future__ import annotations
@@ -24,22 +25,31 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
-from itertools import combinations
-from typing import Iterator, Optional
+from typing import Iterable, Iterator, Optional
 
 from . import esquema as E
 
-#: Encabezado de la sección, con sus variantes: «3.1 Reporte de daños», «3.1. Reporte de Daños:», «3.1 Reporta de daños».
-SECTION = r"3\.\s*1\.?\s*(?:Rep\w+|Evaluaci[oó]n)\b[^\n]*\n"
+#: Título del cuadro, con el número que traiga: «3.1 Reporte de daños», «3.1. Evaluación rápida», «4.1 Reporta de daños».
+_TITLE = r"\d\.\s*1\.?\s*(?:Rep\w+|Evaluaci[oó]n|Preliminar)\b"
+#: Dónde empieza la sección: en su título («3. EVALUACIÓN DE DAÑOS:») o, si falta, en el del cuadro.
+SECTION = rf"(?:\A|\n)\s*(?:\d\.\s*EVALUACI[OÓ]N DE DA[NÑ]OS\b|{_TITLE})[^\n]*\n"
+#: Dónde termina: en la información contextual, en las acciones o en el detalle por persona (nombres y edades).
+END = (r"\n\s*(?:3\.\s*2|(?:\d\.\s*\d\.?\s*)?Informaci[oó]n contextual|(?:\d\.\s*)?ACCIONES)|"
+       r"\n[^\n]*(?-i:Detalle de|Personas? (?:fallecida|lesionada|herida|desaparecida|damnificada)s?)")
 
-_ROW = re.compile(r"^\s*(DPTO|DEPARTAMENTO|DEPA|DEP|PROVINCIA|PROV|DISTRITO|DISTR|DIST|TOTAL)\b\s*\.?\s*(.*)$", re.I)
+#: Una fila: el nivel del lugar, a veces tras una viñeta o un número («• DIST. LIVITACA», «4. DIST. HUANDO»).
+_ROW = re.compile(r"^\W*(?:\d{1,2}\.\s*)?(DPTO|DEPARTAMENTO|DEPA|DEP|PROVINCIA|PROV|DISTRITO|DISTR|DIST|TOTAL)\b\s*\.?\s*"
+                  r"((?:\d{1,2} (?=[^\W\d]))?.*)$", re.I)
 _NOTE = re.compile(r"\s*(?:Nota|Fuente|Leyenda)\b", re.I)
 _UPDATED = re.compile(r"\s*Actualizado", re.I)
-#: Líneas que no son del cuadro: en blanco, la fecha de actualización y el pie de página.
-_FILLER = re.compile(r"\s*$|\s*Actualizado|.*?(?:P\s?[áa]\s?g\s?i\s?n\s?a\s+\d|www\.indeci\.gob\.pe)|"
+#: Líneas que no son del cuadro: en blanco, su título, la fecha de actualización y el pie de página.
+_FILLER = re.compile(rf"\s*$|\s*{_TITLE}|\s*Actualizado|.*?(?:P\s?[áa]\s?g\s?i\s?n\s?a\s+\d|www\.indeci\.gob\.pe)|"
                      r"\s*(?:Distribuci[oó]n:|Centro de Operaciones de|Av\. El Sol)", re.I)
-#: Una cifra.
-_NUM = re.compile(r"(?<!\S)(?:\d{1,3}(?:[ ,.]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?)(?!\S)")
+#: Una cifra, con la llamada a una nota («(*)16», «1*») o el «%» que lleve pegados.
+_FIGURE = r"(?:\(?\*+\)?)?(?:\d{1,3}(?:[ ,.]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?)(?:\(?\*+\)?|%)?"
+_NUM = re.compile(rf"(?<!\S){_FIGURE}(?!\S)")
+#: Las cifras del final de una línea que no es una fila: solas, o separadas de un nombre por tres espacios o más.
+_TAIL = re.compile(rf"(?:^\s*|\s{{3,}})(?P<cells>{_FIGURE}(?:\s{{2,}}{_FIGURE})*)\s*$")
 
 #: Palabra de estado → estado (en femenino, sin plural). También valen partida («DESAPARE CIDA») y con una errata.
 _STATES = {"damnificada": "damnificada", "fallecida": "fallecida", "muerta": "fallecida", "desaparecida": "desaparecida",
@@ -100,6 +110,8 @@ MARGIN = 2.5
 NEAR = 5
 #: Cuántos caracteres puede estar corrida una cifra respecto de su columna en una fila con celdas vacías.
 DRIFT = 6.0
+#: Cuántos caracteres peor tiene que caer esa fila en sus segundas mejores columnas.
+APART = 2.0
 
 
 @dataclass
@@ -154,15 +166,39 @@ def _level(word: str) -> str:
                 "departamento")
 
 
+def _cellsof(line: str, start: int) -> list[tuple[float, str]]:
+    """Las cifras de una línea desde ``start``, con el centro de cada una. Si queda otra cosa con un número («0..4», «O.5»,
+    «1/2»), no se sabe qué dice esa celda ni a qué columna van las demás."""
+    if re.search(r"\d", _NUM.sub(" ", line[start:])):
+        raise Unread("una cifra que no se entiende")
+    return [((n.start() + n.end()) / 2, n.group(0)) for n in _NUM.finditer(line, start)]
+
+
 def _row(line: str) -> Optional[Row]:
     m = _ROW.match(line)
     if not m:
         return None
-    start = m.start(2)
-    cells = [n for n in _NUM.finditer(line) if n.start() >= start]
-    name = line[start:cells[0].start() if cells else len(line)]
-    return Row(_level(m.group(1)), re.split(r"\s{3,}", name.strip())[0].strip(" .:"),
-               [((n.start() + n.end()) / 2, n.group(0)) for n in cells])
+    start = m.start(2) + len(re.match(r"(?:\d{1,2} (?=[^\W\d]))?", m.group(2)).group(0))  # «DIST. 26 DE OCTUBRE»
+    cells = _cellsof(line, start)
+    first = _NUM.search(line, start)
+    name = line[m.start(2):first.start() if first else len(line)]
+    return Row(_level(m.group(1)), re.split(r"\s{3,}", name.strip())[0].strip(" .:"), cells)
+
+
+def _more(rows: list[Row], line: str) -> None:
+    """Una línea entre las filas que no dice su nivel: el resto de un nombre largo con sus cifras («DIST. SAN FRANCISCO» y,
+    debajo, «DE ASÍS DE YARUSYACÁN 40»), solo sus cifras, o un distrito sin la palabra «DIST.»."""
+    if not re.search(r"\d", line):
+        return
+    m, last = _TAIL.search(line), rows[-1]
+    name = line[:m.start()].strip() if m else ""
+    if not m or re.search(r"\d", name) or (last.cells and not name):
+        raise Unread("cifras fuera de una fila")
+    cells = _cellsof(line, m.start("cells"))
+    if last.cells or (name and last.level != "distrito"):
+        rows.append(Row("distrito", name, cells))
+    else:
+        last.name, last.cells = f"{last.name} {name}".strip(), cells
 
 
 _HEADS = re.compile(r"da[ñn]os?\b|vida y|ubicaci|afectad|destruid|producci|infraestruc|cobertura|vivienda", re.I)
@@ -175,7 +211,8 @@ def _starts(t: Table, line: str, note: bool) -> bool:
 
 
 def tables(block: str) -> Iterator[Table]:
-    """Los cuadros de la sección: un reporte de provincia trae varios, uno por página, con su propio encabezado."""
+    """Los cuadros de la sección: un reporte de provincia trae varios, uno por página, con su propio encabezado. El último
+    puede no tener filas: una lista de daños sin cifras, o una ficha que no es un cuadro."""
     t, note = Table(), False
     for line in block.splitlines():
         if _FILLER.match(line):
@@ -189,10 +226,9 @@ def tables(block: str) -> Iterator[Table]:
         elif _starts(t, line, note):
             yield t
             t, note = Table(header=[line]), False
-        elif not (t.rows or note):
-            t.header.append(line)
-    if t.rows:
-        yield t
+        elif not note:
+            _more(t.rows, line) if t.rows else t.header.append(line)
+    yield t
 
 
 # ---------------------------------------------------------------------------
@@ -290,16 +326,33 @@ def columns(header: list[str]) -> list[Column]:
     return sorted(cols, key=lambda c: c.x)
 
 
+def _two(options: Iterable[tuple]) -> list[tuple]:
+    """De varias (costo…, respuesta), las dos respuestas distintas más baratas. En una búsqueda por pasos bastan dos en cada
+    uno: con el mismo comienzo, la tercera queda siempre detrás de las otras dos. Así el tiempo no crece como una potencia
+    con el ancho del cuadro."""
+    best: dict[tuple, tuple] = {}
+    for o in options:
+        if o[-1] not in best or o[:-1] < best[o[-1]][:-1]:
+            best[o[-1]] = o
+    return sorted(best.values(), key=lambda o: o[:-1])[:2]
+
+
 def _align(xs: list[float], refs: list[float]) -> list[int]:
     """A qué columna va cada cifra de una fila con celdas vacías, sin cambiar el orden."""
     if len(xs) == len(refs):
         return list(range(len(refs)))
-    ranked = sorted((sum(abs(x - refs[i]) for x, i in zip(xs, pick)), pick)
-                    for pick in combinations(range(len(refs)), len(xs)))
-    best = ranked[0]
-    if max(abs(x - refs[i]) for x, i in zip(xs, best[1])) > DRIFT or (len(ranked) > 1 and ranked[1][0] - best[0] < 2):
+
+    @lru_cache(maxsize=None)
+    def best(i: int, j: int) -> list[tuple]:
+        """Las dos mejores maneras de poner las cifras desde ``i`` en las columnas desde ``j``."""
+        if i == len(xs):
+            return [(0.0, ())]
+        return _two((abs(xs[i] - refs[k]) + cost, (k, *rest)) for k in range(j, len(refs)) for cost, rest in best(i + 1, k + 1))
+
+    (cost, pick), *second = best(0, 0)
+    if max(abs(x - refs[k]) for x, k in zip(xs, pick)) > DRIFT or (second and second[0][0] - cost < APART):
         raise Unread("cifras que no caen bajo una columna")
-    return list(best[1])
+    return list(pick)
 
 
 # ---------------------------------------------------------------------------
@@ -343,12 +396,20 @@ def _phrases(cell: list[tuple[Word, Optional[str]]]) -> Iterator[Word]:
         yield seg
 
 
+def _by_context(words: list[Word]) -> dict[int, str]:
+    """Rubro de las palabras que lo tienen según las de al lado: «SALUD» si es la de un establecimiento («DE SALUD»), y «VIDA
+    Y SALUD», que es el de las personas, si el encabezado no dice «(PERSONA)»."""
+    out = {id(w): "salud" for i, w in enumerate(words) if w.text == "salud" and re.match(r"de$|estab", _before(words, i))}
+    if not any(_topic(w.text) == "persona" for w in words):
+        out.update((id(w), "persona") for w, after in zip(words, words[1:]) if (w.text, after.text) == ("vida", "y"))
+    return out
+
+
 def _segments(words: list[Word]) -> Iterator[Word]:
-    """Las frases del encabezado con su rubro. «SALUD» es un rubro si es la de un establecimiento («DE SALUD») y no la de
-    «VIDA Y SALUD»."""
-    clinic = {id(w) for i, w in enumerate(words) if w.text == "salud" and re.match(r"de$|estab", _before(words, i))}
+    """Las frases del encabezado con su rubro."""
+    said = _by_context(words)
     for cell in _cells(words):
-        yield from _phrases([(w, "salud" if id(w) in clinic else _topic(w.text)) for w in cell])
+        yield from _phrases([(w, said.get(id(w)) or _topic(w.text)) for w in cell])
 
 
 def groups(header: list[str]) -> list[Word]:
@@ -379,25 +440,6 @@ def _fits(topic: str, cols: list[Column]) -> bool:
     return once and all(c.state in states and c.unit in units for c in cols)
 
 
-def _partitions(gs: list[Word], cols: list[Column], xs: list[float], i: int = 0) -> Iterator[tuple[float, float, list[str]]]:
-    """(costo, descentrado del peor rubro, rubro de cada columna) de cada forma de repartir las columnas desde ``i`` en
-    tramos seguidos. El costo es lo descentrado que queda cada rubro y lo lejos que cada columna está de sus frases."""
-    if not gs:
-        if i == len(cols):
-            yield 0.0, 0.0, []
-        return
-    if gs[0].loose:
-        for cost, worst, rest in _partitions(gs[1:], cols, xs, i):
-            yield SKIP + cost, worst, rest
-    for j in range(i, len(cols)):
-        if not _fits(gs[0].text, cols[i:j + 1]):
-            return
-        off = abs(gs[0].x - (xs[i] + xs[j]) / 2)
-        away = sum(gs[0].away(x) for x in xs[i:j + 1])
-        for cost, worst, rest in _partitions(gs[1:], cols, xs, j + 1):
-            yield off + away + cost, max(off, worst), [gs[0].text] * (j - i + 1) + rest
-
-
 def _target(topic: str, c: Column) -> Optional[str]:
     """Columna del catálogo de una columna del cuadro, o None si el catálogo no la guarda."""
     if topic in ("persona", "vivienda"):
@@ -409,19 +451,38 @@ def _target(topic: str, c: Column) -> Optional[str]:
     return {"educacion": "CentrosEducativos", "salud": "CentrosSalud"}.get(topic)
 
 
+def _readings(gs: list[Word], cols: list[Column], xs: list[float]) -> list[tuple[float, float, tuple]]:
+    """Las dos mejores lecturas distintas de las columnas: (costo, descentrado del peor rubro, columna del catálogo de cada
+    una). Los rubros reparten las columnas en tramos seguidos; el costo es lo descentrado que queda cada rubro y lo lejos que
+    cada columna está de sus frases."""
+    @lru_cache(maxsize=None)
+    def best(g: int, i: int) -> list[tuple]:
+        """Las de los rubros desde ``g`` en las columnas desde ``i``."""
+        if g == len(gs):
+            return [(0.0, 0.0, ())] if i == len(cols) else []
+        top = gs[g]
+        options = [(SKIP + cost, worst, rest) for cost, worst, rest in best(g + 1, i)] if top.loose else []
+        for j in range(i, len(cols)):
+            if not _fits(top.text, cols[i:j + 1]):
+                break
+            off = abs(top.x - (xs[i] + xs[j]) / 2)
+            cost = off + sum(top.away(x) for x in xs[i:j + 1])
+            here = tuple(_target(top.text, c) for c in cols[i:j + 1])
+            options += [(cost + more, max(off, worst), here + rest) for more, worst, rest in best(g + 1, j + 1)]
+        return _two(options)
+
+    return best(0, 0)
+
+
 def _reading(gs: list[Word], cols: list[Column], xs: list[float]) -> list[Optional[str]]:
     """La columna del catálogo de cada columna, por la partición en rubros mejor centrada. Si ni esa está centrada, falta
     un rubro en el encabezado y sus columnas se las llevaría el de al lado."""
-    best: dict[tuple, tuple[float, float]] = {}
-    for cost, worst, topics in _partitions(gs, cols, xs):
-        got = tuple(_target(t, c) for t, c in zip(topics, cols))
-        best[got] = min((cost, worst), best.get(got, (cost, worst)))
-    ranked = sorted(best.items(), key=lambda kv: kv[1])
-    if not ranked or ranked[0][1][1] > OFF:
+    ranked = _readings(gs, cols, xs)
+    if not ranked or ranked[0][1] > OFF:
         raise Unread("los rubros no calzan con las columnas")
-    if len(ranked) > 1 and ranked[1][1][0] - ranked[0][1][0] < MARGIN:
+    if len(ranked) > 1 and ranked[1][0] - ranked[0][0] < MARGIN:
         raise Unread("dos lecturas igual de probables")
-    got = ranked[0][0]
+    got = ranked[0][2]
     # «AFECTADA» y, más allá, «PERSONA AFECTADA EN SUS MEDIOS DE VIDA»: vale la primera; la otra es una parte.
     return [None if t in _PERSON.values() and t in got[:i] else t for i, t in enumerate(got)]
 
@@ -442,7 +503,7 @@ def targets(header: list[str], cols: list[Column]) -> list[Optional[str]]:
 def number(raw: str, decimals: bool) -> Optional[float]:
     """Una cifra del cuadro. «1 250», «1,250» y, si la columna no admite decimales, «1.250» son mil doscientos cincuenta;
     «0.25», «30278.57» y «7.176» hectáreas son decimales (estos cuadros no separan los miles con punto)."""
-    s = raw.replace(" ", "")
+    s = re.sub(r"[ *()]", "", raw)
     m = re.fullmatch(r"(\d+)\.(\d+)|(0),(\d+)|(\d+),(\d{1,2})|(\d{1,3}(?:[.,]\d{3})+)[.,](\d{1,2})", s)
     if m and decimals:
         whole, part = [g for g in m.groups() if g is not None]
@@ -457,7 +518,7 @@ def _read(t: Table) -> list[tuple[Row, dict[str, float]]]:
     """Las filas de un cuadro con sus cifras por columna del catálogo."""
     rows = [r for r in t.rows if r.cells]
     if not rows:
-        return []
+        raise Unread("un cuadro sin cifras")
     cols = columns(t.header)
     full = max(rows, key=lambda r: len(r.cells)).cells
     if len(full) > len(cols):
@@ -479,6 +540,14 @@ def _values(r: Row, where: list[int], names: list[Optional[str]], cols: list[Col
             raise Unread(f"cifra ilegible en {name}")
         got[name] = round(got.get(name, 0) + v * (0.001 if cols[i].unit == "m" else 1), 3)
     return got
+
+
+def _no_figures(text: list[str], after: bool) -> None:
+    """Lo que no es un cuadro (la lista de lo dañado mientras se evalúa, «• Viviendas») no puede traer cifras: una ficha
+    «SI/NO» con cantidades o «150 m de vía afectada» son daños que este lector no lee. Después de un cuadro (``after``) solo
+    cuentan las que terminan una línea, separadas como en una fila: lo demás es la nota al pie."""
+    if any(_TAIL.search(line) if after else re.search(r"\d", line) for line in text):
+        raise Unread("cifras fuera de un cuadro")
 
 
 def _total(rows: list[tuple[Row, dict]]) -> dict[str, float]:
@@ -517,6 +586,9 @@ def read(block: str) -> dict[str, dict[str, float]]:
     porque no se sabe qué le falta al total."""
     found: dict[str, list[dict]] = defaultdict(list)
     for t in tables(block):
+        if not t.rows:
+            _no_figures(t.header, after=bool(found))
+            continue
         rows = _read(t)
         found["total"].append(_total(rows))
         for r, values in rows:

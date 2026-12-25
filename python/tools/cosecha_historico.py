@@ -288,7 +288,8 @@ def unread_tables(new: dict, old: dict[str, dict]) -> list[str]:
         why = s.get("cuadrosSinLeer")
         if why:
             was = old.get(s["id"], {}).get("cuadrosSinLeer")
-            lines += ["", f"**Reportes sin cifras porque su cuadro de daños no se entendió** (`{s['id']}`): {sum(why.values())}; "
+            lines += ["", f"**Reportes sin cifras porque su cuadro de daños no se entendió** (`{s['id']}`): {sum(why.values())} de "
+                      f"{s.get('reportesLeidos', '—')} con texto; "
                       f"antes, {sum(was.values()) if was is not None else '—'}. " + "; ".join(f"{k}: {n}" for k, n in why.items()) + "."]
     return lines
 

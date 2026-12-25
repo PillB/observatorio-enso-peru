@@ -17,7 +17,8 @@ mismo lugar, del mismo grupo de peligro (o lluvias con lo que las lluvias causan
   mes; con solo el año no se unen.
 
 Si encuentra la fila, le suma su enlace (``FuentesAdicionales``), su origen (``OrigenesCorroboran``) y uno a
-``Corroboracion``; las cifras de daños del COEN pasan a la fila solo si la fila no trae ninguna. Si no, el
+``Corroboracion``; las cifras de daños del COEN pasan a la fila solo si la fila no trae ninguna de otra fuente
+(``_coen_damages``). Si no, el
 candidato queda como fila propia (un evento que la otra fuente no registró: el COEN marca algunos como «no
 registrada en el SINPAD»), y las notas siguientes del mismo evento se suman a él.
 
@@ -122,15 +123,38 @@ def attach(target: dict, cand: dict) -> None:
         target.setdefault("_decretos", [])
         target["_decretos"] += [d for d in cand["_decretos"] if d not in target["_decretos"]]
     if cand["Origen"] == "coen":
-        imp = {k: cand.get(k) for k in E.IMPACT_COLUMNS if cand.get(k)}
-        if imp and target.get("ImpactoReportado") != "si":
-            target.update(imp)
-            target["ImpactoReportado"] = "si"
-            target["FuenteCita"] = f"{target['FuenteCita']}; cifras de daños: {cand['FuenteCita']}"
-            target["Descripción"] = (f"{target['Descripción']} Daños según el COEN: "
-                                     + ", ".join(f"{E.IMPACT_LABELS.get(k, k)} {_fmt(v)}" for k, v in imp.items()) + ".").strip()
+        _coen_damages(target, cand)
         if target["Origen"] == "sinpad" and "Según el COEN" not in target["Descripción"] and cand.get("_relato"):
-            target["Descripción"] = f"{target['Descripción']} Según el COEN: «{cand['Descripción'][:300]}»".strip()
+            story = cand["Descripción"].removesuffix(cand.get("_nota") or "").strip()  # la nota es del lector, no del COEN
+            target["Descripción"] = f"{target['Descripción']} Según el COEN: «{story[:300]}»".strip()
+
+
+def _new_figures(target: dict, cand: dict) -> dict:
+    """Las cifras de un reporte que la fila no trae, ni cuentan de otra manera lo que ya trae (``esquema.SAME_THING``)."""
+    taken = {k for same in E.SAME_THING if any(target.get(x) for x in same) for k in same}
+    return {k: cand[k] for k in E.IMPACT_COLUMNS if k not in taken and cand.get(k) and not target.get(k)}
+
+
+def _coen_damages(target: dict, cand: dict) -> None:
+    """Las cifras de un reporte del COEN pasan a la fila si no trae ninguna de otra fuente. De un segundo reporte pasa solo lo
+    que el primero no trae: un fallecido que cuenta el segundo no se pierde (Tambo, octubre de 2026), y nadie se cuenta dos
+    veces porque un reporte lo dé como damnificado y el otro como afectado. Si el cuadro no se entendió y la fila no tiene
+    cifras, la fila lo dice."""
+    lead = "Otro reporte del COEN agrega" if target.get("_coen") or target["Origen"] == "coen" else "Daños según el COEN"
+    known = target.get("ImpactoReportado")
+    if known == "si" and lead.startswith("Daños"):
+        return
+    imp, note = _new_figures(target, cand), cand.get("_nota") or ""
+    if imp:
+        facts = ", ".join(f"{E.IMPACT_LABELS.get(k, k)} {_fmt(v)}" for k, v in imp.items())
+        target.update(imp, ImpactoReportado="si", _coen=True)
+        target["FuenteCita"] = f"{target['FuenteCita']}; cifras de daños: {cand['FuenteCita']}"
+        note = f"{lead}: {facts}. {note}"
+    elif known not in ("si", E.UNREAD) and cand.get("ImpactoReportado") == E.UNREAD:
+        target["ImpactoReportado"] = E.UNREAD
+    else:
+        return
+    target["Descripción"] = f"{target['Descripción']} {note}".strip()
 
 
 def _fmt(v) -> str:

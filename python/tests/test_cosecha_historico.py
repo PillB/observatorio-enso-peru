@@ -217,7 +217,7 @@ def test_report_lists_changes_and_what_could_not_be_downloaded(monkeypatch, tmp_
              "fuentes": {"c": {"error": "c: el robots.txt del servidor no permite pedirlo a un programa"}}}
     md = H.report(before, state)
     assert "**Registros:** 100 → 130." in md and "| a | 40 | 9 | 10 / 2 (a medias) |" in md
-    assert "no se entendió** (`a`): 3; antes, —. x: 3." in md
+    assert "no se entendió** (`a`): 3 de — con texto; antes, —. x: 3." in md
     assert "| b |" not in md and "`c`: c: el robots.txt" in md and "**A medias o pendientes:** `c`" in md
 
 

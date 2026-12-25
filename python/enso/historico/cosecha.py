@@ -222,12 +222,28 @@ def _location_rows(block: str) -> list[tuple[str, str, str]]:
     return rows
 
 
+#: El INDECI anota a quienes enferman por el frío como lesionados («han sufrido afectación a la salud», manual EDAN de 2018)
+#: o como afectados: la fila lo dice, para que no se lean como heridos por un golpe.
+_ILLNESS = re.compile(r"\bIRAS?\b|infecci(?:[oó]n|ones)\s+respiratorias?", re.I)
+ILLNESS_NOTE = ("El reporte habla de infecciones respiratorias (IRAS): el INDECI cuenta a quienes enferman como lesionados o "
+                "afectados.")
+#: Lo que dice la fila de un reporte cuyo cuadro no se entendió; ``ImpactoReportado`` es ``esquema.UNREAD``.
+UNREAD_NOTE = "El cuadro de daños del reporte del COEN no se pudo leer: sus cifras no están en esta fila."
+
+
 def _damages(text: str) -> dict:
-    """El cuadro de daños de un reporte: ``danos`` si se entiende y, si no, ``sin_leer`` con el motivo."""
+    """El cuadro de daños de un reporte: ``danos`` si se entiende y, si no, ``sin_leer`` con el motivo. ``nota`` es lo que
+    hace falta saber para no leer mal esas cifras, o su falta."""
+    title = re.search(coen_cuadro.SECTION, text, re.I)
+    if not title:
+        return {"sin_leer": "sin la sección de daños", "nota": UNREAD_NOTE}
+    section = _section(text, coen_cuadro.SECTION, coen_cuadro.END)
     try:
-        return {"danos": coen_cuadro.read(_section(text, coen_cuadro.SECTION, r"\n\s*3\.\s*2|\n\s*(?:4\.\s*)?ACCIONES"))}
+        damages = coen_cuadro.read(section)
     except coen_cuadro.Unread as e:
-        return {"sin_leer": str(e)}
+        return {"sin_leer": str(e), "nota": UNREAD_NOTE}
+    ill = {"Heridos", "Afectados"} & set(damages.get("total", {})) and _ILLNESS.search(text[:title.end()] + section)
+    return {"danos": damages, **({"nota": ILLNESS_NOTE} if ill else {})}
 
 
 def _figures(damages: dict[str, dict], dist: str, alone: bool) -> Optional[dict]:
@@ -238,12 +254,24 @@ def _figures(damages: dict[str, dict], dist: str, alone: bool) -> Optional[dict]
     return damages.get(E.key(dist)) or (damages.get("total") if alone else None)
 
 
+def _from_report(rec: dict, pdf: dict) -> dict:
+    """Un registro del COEN con lo que solo dice el texto del reporte: lo que hace falta para unirlo a su emergencia, y si su
+    cuadro de daños no se entendió."""
+    rec.update(_sinpad=pdf.get("sinpad"), _decretos=pdf.get("decretos") or [], _relato=bool(pdf.get("descripcion")))
+    if "sin_leer" in pdf:
+        rec["ImpactoReportado"] = E.UNREAD
+    rec["_nota"] = pdf.get("nota", "") if rec["ImpactoReportado"] != "no" else ""
+    rec["Descripción"] = f"{rec['Descripción']} {rec['_nota']}".strip()
+    return rec
+
+
 def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Optional[Counter] = None,
          unread: Optional[Counter] = None) -> Iterator[dict]:
     """Candidatos del listado de emergencias del COEN: uno por emergencia y distrito (o provincia) del título. Con
     el texto del PDF, la fecha es la de ocurrencia y van la descripción, el código SINPAD (``_sinpad``), las
     cifras del cuadro de daños y los decretos mencionados (``_decretos``); sin él, la fecha es la del primer
-    reporte. ``unread`` cuenta los reportes con un cuadro que no se entendió: su registro queda, sin esas cifras."""
+    reporte. ``unread`` cuenta los reportes con texto y, por motivo, los que tienen un cuadro que no se entendió: su registro
+    queda, sin esas cifras y con ``ImpactoReportado`` = ``esquema.UNREAD``."""
     skipped = skipped if skipped is not None else Counter()
     unread = unread if unread is not None else Counter()
     seen: set[str] = set()
@@ -283,7 +311,7 @@ def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Opt
             skipped["sin lugar"] += 1
             continue
         damages = pdf.get("danos") or {}
-        unread.update(filter(None, [pdf.get("sin_leer")]))
+        unread.update(filter(None, [pdf and "leidos", pdf.get("sin_leer")]))
         for code in codes:
             dep, prov, dist = territory.names(code)
             imp = _figures(damages, dist, alone=len(codes) == 1)
@@ -296,11 +324,8 @@ def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Opt
                        description=desc[:600], source_type=t["peligro"].title(), danger_method=method, impacts=imp,
                        icen=False)
             rec["FechaTipo"] = fecha_tipo
-            rec["_sinpad"] = pdf.get("sinpad")
-            rec["_decretos"] = pdf.get("decretos") or []
             rec["_pdf"] = e.get("pdf") or ""
-            rec["_relato"] = bool(pdf.get("descripcion"))
-            yield rec
+            yield _from_report(rec, pdf)
 
 
 # ---------------------------------------------------------------------------

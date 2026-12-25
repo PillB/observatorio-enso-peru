@@ -53,7 +53,7 @@ EXTRA_COLUMNS = [
     "Desplazados",         # personas desplazadas según el IDMC (calculadas de las viviendas inhabitables del INDECI)
     "ViviendasDestruidas", "ViviendasAfectadas", "HectareasCultivo", "KmVias", "CentrosEducativos",
     "CentrosSalud", "PerdidasUSD",
-    "ImpactoReportado",    # si | no
+    "ImpactoReportado",    # si | no | sin leer
     "ImpactoEnTotales",    # si | no (resumen curado de un área y evento que otra fuente ya detalla: no se suma dos veces)
     "AreaCifras",          # UBIGEO del área mayor de la que son las cifras de daños, no las de víctimas (conciliacion.py)
     "Conciliacion",        # cifra-de-area | homonimo | duplicado | consolidado | transcripcion | tope-poblacion («; »)
@@ -71,7 +71,10 @@ COLUMNS = TEAM_COLUMNS + EXTRA_COLUMNS
 
 #: Diccionario de datos (``diccionario.csv``, para cargar el catálogo en un tablero): columna → (tipo, qué dice,
 #: valores o regla de llenado). El porcentaje de filas con dato, total y por fuente, lo calcula la construcción.
-_IMPACT_DOC = ("entero", "{} según la fuente", "Vacío = la fuente no lo reporta (no es cero)")
+#: ``ImpactoReportado`` de una fila cuyo reporte trae un cuadro de daños que el lector no entendió.
+UNREAD = "sin leer"
+_NOT_ZERO = f"Vacío = la fuente no lo reporta (no es cero) o, si ImpactoReportado = {UNREAD}, no se pudo leer"
+_IMPACT_DOC = ("entero", "{} según la fuente", _NOT_ZERO)
 COLUMN_DOCS = {
     "Date": ("fecha AAAA-MM-DD", "Fecha de inicio del evento (o de publicación, ver FechaTipo)",
              "Si la fuente solo da el mes, el día 01; si solo el año, el 01-01 (ver PrecisionFecha)"),
@@ -156,14 +159,19 @@ COLUMN_DOCS = {
                        "fuente, curado, ventana-icen (la fecha cae en un evento del ICEN), pendiente (el ICEN del mes "
                        "aún no se publica) o ninguna; que un registro caiga en un Niño no prueba que el Niño lo causó"),
     **{c: (_IMPACT_DOC[0], _IMPACT_DOC[1].format(c), _IMPACT_DOC[2]) for c in (
-        "Fallecidos", "Desaparecidos", "Heridos", "Afectados", "Damnificados", "Evacuados", "Reubicados",
+        "Fallecidos", "Desaparecidos", "Afectados", "Damnificados", "Evacuados", "Reubicados",
         "ViviendasDestruidas", "ViviendasAfectadas", "CentrosEducativos", "CentrosSalud")},
+    "Heridos": ("entero", "Personas heridas o lesionadas según la fuente",
+                f"{_NOT_ZERO}. El INDECI (COEN y SINPAD) cuenta como lesionada a toda persona con daños a la salud: en "
+                "heladas, friajes y nevadas incluye a quienes tienen infecciones respiratorias (IRAS)"),
     "Desplazados": ("entero", "Personas desplazadas según el IDMC (calculadas de las viviendas inhabitables del INDECI)",
                     "Vacío = la fuente no lo reporta"),
-    "HectareasCultivo": ("decimal", "Hectáreas de cultivo o cobertura natural dañadas", "Vacío = la fuente no lo reporta"),
-    "KmVias": ("decimal", "Kilómetros de vías dañadas", "Vacío = la fuente no lo reporta"),
+    "HectareasCultivo": ("decimal", "Hectáreas de cultivo o cobertura natural dañadas", _NOT_ZERO),
+    "KmVias": ("decimal", "Kilómetros de vías dañadas", _NOT_ZERO),
     "PerdidasUSD": ("decimal", "Pérdidas en dólares según la fuente", "Vacío = la fuente no lo reporta"),
-    "ImpactoReportado": ("texto", "Si la fuente reporta algún impacto", "si o no"),
+    "ImpactoReportado": ("texto", "Si la fila tiene alguna cifra de daños de la fuente",
+                         f"si; no = la fuente no da cifras; {UNREAD} = el reporte del COEN trae un cuadro de daños que el lector "
+                         "no entendió: no quiere decir que no hubo daños, vea el reporte (Fuente o FuentesAdicionales)"),
     "ImpactoEnTotales": ("texto", "Si los impactos de la fila entran a las sumas",
                          "si; no = resumen curado de un área y evento que otra fuente ya detalla, o ficha con las "
                          "mismas cifras que otra (Conciliacion = duplicado): no se suma dos veces"),
@@ -200,6 +208,11 @@ assert set(COLUMN_DOCS) == set(COLUMNS), set(COLUMNS) ^ set(COLUMN_DOCS)
 IMPACT_COLUMNS =["Fallecidos", "Desaparecidos", "Heridos", "Afectados", "Damnificados", "Evacuados", "Reubicados",
                   "Desplazados", "ViviendasDestruidas", "ViviendasAfectadas", "HectareasCultivo", "KmVias", "CentrosEducativos",
                   "CentrosSalud", "PerdidasUSD"]
+
+#: Columnas que cuentan lo mismo de otra manera: quien es damnificado en un reporte puede ser afectado en otro, y una
+#: vivienda inhabitable, destruida. Dos reportes de una emergencia no se mezclan dentro de un grupo.
+SAME_THING = [("Afectados", "Damnificados", "Evacuados", "Reubicados", "Desplazados"),
+              ("ViviendasDestruidas", "ViviendasAfectadas")]
 
 #: Nombre legible de cada columna de impacto (para descripciones).
 IMPACT_LABELS = {

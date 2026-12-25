@@ -7,6 +7,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import time
 import zipfile
 from collections import Counter
 from pathlib import Path
@@ -14,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from conftest import FIX
-from enso.historico import coen_cuadro as Q, cosecha as C
+from enso.historico import coen_cuadro as Q, cosecha as C, esquema as E
 from enso.historico.enso import EnsoCalendar
 from enso.historico.territorio import territory
 from tools import cosecha_historico as H
@@ -101,6 +102,36 @@ def test_each_figure_lands_in_its_column(name):
     ("lluvias-quinistaquillas-2025", "total", {"KmVias": 0.06, "HectareasCultivo": 0.3}),
     # «(PPERSONA)»: una letra de más.
     ("huaico-huallanca-2026", "total", {"Afectados": 4, "ViviendasAfectadas": 1, "KmVias": 0.2}),
+    # Cuatro títulos de la sección: el número cambia, o falta el del cuadro. En el primero hay una muerte.
+    ("incendio-paccaritambo-2026", "total", {"Fallecidos": 1, "HectareasCultivo": 3.5}),
+    ("lluvias-monobamba-2026", "total", {"Afectados": 35, "ViviendasAfectadas": 35, "KmVias": 2}),
+    ("incendio-san-pedro-2026", "total", {"HectareasCultivo": 6.5}),
+    ("viento-llochegua-2025", "llochegua", {"CentrosEducativos": 1}),
+    # El nombre del distrito en dos líneas, con las cifras en la segunda o entre las dos.
+    ("helada-yarusyacan-2025", "san francisco de asis de yarusyacan", {"HectareasCultivo": 40}),
+    ("lluvias-san-francisco-de-mosca-2025", "total", {"Damnificados": 3, "Afectados": 10, "ViviendasDestruidas": 3,
+                                                      "ViviendasAfectadas": 10, "KmVias": 0.3}),
+    # «• DIST. LIVITACA» y «4. DIST. HUANDO».
+    ("incendio-livitaca-2026", "livitaca", {"HectareasCultivo": 65}),
+    ("incendio-huando-2026", "huando", {"HectareasCultivo": 4}),
+    # «(*)16» son 16, y «10%» es una celda, aunque el catálogo no la guarde.
+    ("lluvias-machupicchu-2026", "total", {"Damnificados": 7, "Afectados": 16, "ViviendasDestruidas": 2, "KmVias": 0.3}),
+    ("incendio-antonio-raimondi-2026", "total", {"HectareasCultivo": 3.5}),
+    # «VIDA Y SALUD» sin «(PERSONA)»; en «MEDIOS VIDA» no son personas.
+    ("derrumbe-tayabamba-2025", "total", {"Fallecidos": 1, "Heridos": 2, "CentrosSalud": 1}),
+    ("aluvion-santa-teresa-2026", "total", {"HectareasCultivo": 2}),
+    # «VIVINDA» es «VIVIENDA» con una letra de menos.
+    ("lluvias-alto-saposoa-2025", "total", {"Damnificados": 55, "Afectados": 25, "ViviendasAfectadas": 17 + 7}),
+    # Una nota antes del cuadro («Actualizado al…» la cierra): su encabezado no es parte de la nota.
+    ("deslizamiento-villa-rica-2025", "total", {"KmVias": 0.133}),
+    # «100 m manguera de agua» en la nota al pie no es una cifra del cuadro.
+    ("incendio-ocuviri-2025", "total", {"Afectados": 7, "ViviendasAfectadas": 2, "HectareasCultivo": 120}),
+    # Distritos sin la palabra «DIST.»: cada uno en su fila, y el total es el del departamento.
+    ("lluvias-lambayeque-2025", "total", {"Damnificados": 566, "Afectados": 4913, "Fallecidos": 1, "ViviendasDestruidas": 9,
+                                          "ViviendasAfectadas": 147 + 1764, "CentrosSalud": 19, "KmVias": 14.811,
+                                          "HectareasCultivo": 55}),
+    ("lluvias-lambayeque-2025", "jayanca", {"Damnificados": 97, "Afectados": 372, "Fallecidos": 1, "ViviendasDestruidas": 1,
+                                            "ViviendasAfectadas": 37 + 142, "CentrosSalud": 1}),
 ])
 def test_columns_one_space_apart(name, row, figures):
     assert C.coen_pdf(TABLES[name])["danos"][row] == figures
@@ -132,10 +163,107 @@ def test_a_topic_the_reader_does_not_know_never_becomes_the_one_next_to_it():
      "una columna con cifras distintas en dos cuadros"),
     # 60 viviendas destruidas y 15 personas: una de las dos columnas está mal leída.
     (swap("viento-huanta-2025", " 6              2", "60              2"), "más viviendas destruidas que personas"),
+    # Los 2 colegios de Cabanaconde, impresos entre la columna de las viviendas y la suya.
+    (TABLES["viento-caylloma-2026"], "cifras que no caen bajo una columna"),
+    # Seis columnas y cinco cifras (faltan las aulas o el agua): 500 m de vía o 500 puentes, según cuál falte.
+    (TABLES["lluvias-mancos-2025"], "cifras que no caen bajo una columna"),
+    # «1/2» hectárea.
+    (TABLES["lluvias-copallin-2026"], "una cifra que no se entiende"),
+    # «2.5» viviendas: la cifra es de otra columna.
+    (TABLES["lluvias-monobamba-2026"].replace("35           35 ", "35          2.5 "), "cifra ilegible en ViviendasAfectadas"),
+    # Daños con cifras que no están en un cuadro: la ficha rápida («Afectadas 1000») y una lista («1 persona fallecida»).
+    (TABLES["frio-checca-2026"], "cifras fuera de un cuadro"),
+    (TABLES["incendio-cusco-2026"], "cifras fuera de un cuadro"),
+    # Una línea de cifras que no es de ninguna fila.
+    (TABLES["lluvias-monobamba-2026"].replace("         Nota", "                                      9            9\n         Nota"),
+     "cifras fuera de una fila"),
+    # Si el INDECI cambia los títulos o las filas, el reporte cuenta como no leído y no como «sin daños».
+    (TABLES["lluvias-monobamba-2026"].replace("EVALUACIÓN", "BALANCE").replace("Reporte", "Cuadro"), "sin la sección de daños"),
+    (TABLES["lluvias-monobamba-2026"].replace("DIST.", "DTO.").replace("DPTO.", "REGIÓN").replace("PROV.", "PCIA."),
+     "cifras fuera de un cuadro"),
+    (TABLES["lluvias-monobamba-2026"].replace("35           35                 2000", ""), "un cuadro sin cifras"),
 ])
 def test_a_table_that_is_not_understood_is_left_blank_and_says_why(report, why):
     pdf = C.coen_pdf(report)
     assert "danos" not in pdf and pdf["sin_leer"] == why
+
+
+def test_a_report_without_figures_is_read_as_such():
+    # «No se reportan daños» y la lista de lo dañado mientras se evalúa: no hay cifra que perder.
+    for told in ("No se reportan daños", "• Viviendas\n • Cobertura natural destruida"):
+        assert C.coen_pdf(f"3. EVALUACIÓN DE DAÑOS:\n 3.1 Reporte de daños\n Actualizado al 5 de mayo de 2026\n {told}\n"
+                          " Fuente: REPORTE N.º 12\n 3.2 Información contextual\n 40 personas\n")["danos"] == {}
+
+
+def test_the_detail_of_each_person_is_not_a_table():
+    # La lista de lesionados que sigue al cuadro (aquí, con datos inventados) no es otro cuadro ni otra fila.
+    detail = ("\n   Detalle de personas lesionadas:\n\n   UBICACIÓN                 DAÑOS A LA SALUD              EDAD\n"
+              "   DIST. HUACULLANI          PERSONA UNO LESIONADA         45\n"
+              "   DIST. HUACULLANI          PERSONA DOS LESIONADA         52\n")
+    assert C.coen_pdf(TABLES["incendio-huacullani-2026"] + detail)["danos"]["total"] == {"Heridos": 2, "HectareasCultivo": 771}
+
+
+def test_the_information_after_the_table_is_not_part_of_it():
+    # San Mateo, abril de 2026: «a la altura del km / 97» termina en una cifra sola, que no es de ninguna fila.
+    told = "\n   Información contextual\n     • El tránsito se encuentra restablecido en la Carretera Central a la altura del km\n       97\n"
+    assert C.coen_pdf(TABLES["derrumbe-san-mateo-2026"] + told)["danos"]["total"] == {"KmVias": 0.03}
+
+
+@pytest.mark.parametrize("cells, columns_, where", [
+    ([10, 50], [10, 30, 50], [0, 2]), ([10, 36], [10, 30, 50], [0, 1]),
+    ([10, 36.5], [10, 30, 50], None),  # a más de 6 caracteres de su columna
+    ([10, 20.9], [10, 18, 26], [0, 1]), ([10, 21.1], [10, 18, 26], None)])  # casi a la misma distancia de dos
+def test_a_row_with_empty_cells_needs_each_figure_under_its_column(cells, columns_, where):
+    if where:
+        assert Q._align(cells, columns_) == where
+    else:
+        with pytest.raises(Q.Unread, match="bajo una columna"):
+            Q._align(cells, columns_)
+
+
+def _centred(*topics: tuple[str, float], loose: bool = False) -> list[Q.Word]:
+    return [Q.Word(t, x - 5, x + 5, 0, loose=loose and t == "otros", parts=((x - 5, x + 5),)) for t, x in topics]
+
+
+def test_how_much_better_centred_a_reading_has_to_be():
+    # La columna del medio puede ser de cualquiera de los dos rubros; el costo cambia con lo lejos que esté de cada uno.
+    gs = _centred(("vivienda", 10), ("otros", 40))
+    cols = [Q.Column(0, "afectada"), Q.Column(0, "destruida"), Q.Column(0, "perdida")]
+    costs = {x: [r[0] for r in Q._readings(gs, cols, [10, x, 40])] for x in (24, 24.4)}
+    gap = {x: b - a for x, (a, b) in costs.items()}
+    assert gap[24] > Q.MARGIN > gap[24.4] > 1
+    assert Q._reading(gs, cols, [10, 24, 40])[1] == "ViviendasDestruidas"
+    with pytest.raises(Q.Unread, match="igual de probables"):
+        Q._reading(gs, cols, [10, 24.4, 40])
+
+
+def test_an_unknown_word_is_skipped_only_if_respecting_it_is_worse():
+    # Persona en 10, una palabra desconocida en 30 y la segunda columna en x. Respetarla cuesta (30 - x) + (25 - x); pasarla
+    # por alto, 4 + (x - 10) / 2 + (x - 15): lo mismo en x = 20,3.
+    gs = _centred(("persona", 10), ("otros", 30), loose=True)
+    cols = [Q.Column(0, "afectada"), Q.Column(0, "fallecida")]
+    assert Q._readings(gs, cols, [10, 20])[0][2] == ("Afectados", "Fallecidos")
+    assert Q._readings(gs, cols, [10, 20.6])[0][2] == ("Afectados", None)
+    # Una palabra conocida no se pasa por alto.
+    assert [r[2] for r in Q._readings(_centred(("persona", 10), ("otros", 30)), cols, [10, 20])] == [("Afectados", None)]
+
+
+def test_the_total_row_wins_over_the_sum_of_the_rows_below():
+    row = lambda level, n: (Q.Row(level, "x", []), {"Afectados": n})  # noqa: E731
+    rows = [row("total", 10), row("departamento", 9), row("provincia", 8), row("distrito", 3), row("distrito", 4)]
+    assert [Q._total(rows[k:])["Afectados"] for k in range(4)] == [10, 9, 8, 7]
+
+
+def test_a_table_wider_than_any_real_one_is_answered_in_time():
+    # La búsqueda de la mejor lectura crecía como una potencia: con 18 columnas no terminaba en un minuto.
+    pair = "GRANJA        CAMINO        "
+    head = "UBICACIÓN           " + pair * 20 + "\n" + " " * 20 + "AFECTADA      " * 40
+    start = time.perf_counter()
+    for cells in (40, 12):
+        figures = "".join(str(k % 9 + 1).center(14) for k in range(cells))
+        got = C.coen_pdf(f"3.1 Reporte de daños\n{head}\nDIST. X{' ' * 13}{figures}\n")
+        assert "sin_leer" in got or got["danos"] == {}
+    assert time.perf_counter() - start < 5
 
 
 def test_two_equally_centred_readings_are_not_a_reading():
@@ -147,7 +275,7 @@ def test_two_equally_centred_readings_are_not_a_reading():
     assert Q._reading([home, other], cols, [10, 17, 30]) == ["ViviendasAfectadas", "ViviendasDestruidas", None]
 
 
-def test_the_record_of_an_unread_table_stays_without_figures_and_is_counted():
+def test_the_record_of_an_unread_table_says_so_and_is_counted():
     unread: Counter = Counter()
     title = ("REPORTE COMPLEMENTARIO N.° 11883 – 12/11/2025 / COEN-INDECI / 23:05 HORAS (Reporte N.° 4) LLUVIAS INTENSAS EN "
              "EL DISTRITO DE PILCHACA – HUANCAVELICA")
@@ -155,15 +283,17 @@ def test_the_record_of_an_unread_table_stays_without_figures_and_is_counted():
     rows = list(C.coen({"entradas": [{"url": url, "titulo": title, "texto": text("lluvias-pilchaca-2025")}]}, territory(),
                        EnsoCalendar.from_files(FIX / "igp-icen.txt", FIX / "cpc-oni.txt"), unread=unread))
     assert [(r["Date"], r["ViviendasDestruidas"], r["Afectados"], r["ImpactoReportado"]) for r in rows] == [
-        ("2025-10-06", None, None, "no")]
-    assert unread == {"el número de cifras no cuadra con el de columnas": 1}
+        ("2025-10-06", None, None, "sin leer")]
+    assert rows[0]["Descripción"].endswith(C.UNREAD_NOTE)
+    assert unread == {"leidos": 1, "el número de cifras no cuadra con el de columnas": 1}
 
 
 def test_a_new_harvest_says_how_many_reports_were_left_without_figures():
-    new = {"fuentes": [{"id": "coen-reportes", "cuadrosSinLeer": {"dos lecturas igual de probables": 900, "otra": 1}},
+    new = {"fuentes": [{"id": "coen-reportes", "reportesLeidos": 7600,
+                        "cuadrosSinLeer": {"dos lecturas igual de probables": 900, "otra": 1}},
                        {"id": "sinpad"}]}
     line = "\n".join(H.unread_tables(new, {"coen-reportes": {"cuadrosSinLeer": {"otra": 74}}}))
-    assert "901; antes, 74" in line and "dos lecturas igual de probables: 900" in line
+    assert "901 de 7600 con texto; antes, 74" in line and "dos lecturas igual de probables: 900" in line
     assert H.unread_tables({"fuentes": [{"id": "sinpad"}]}, {}) == []
 
 
@@ -219,10 +349,15 @@ def test_a_random_sample_matches_a_transcription_made_without_the_reader():
 # El catálogo publicado
 # ---------------------------------------------------------------------------
 @pytest.fixture(scope="module")
-def published() -> list[dict]:
+def published_rows() -> list[dict]:
     with zipfile.ZipFile(PUBLISHED) as z:
         rows = csv.DictReader(io.TextIOWrapper(z.open("eventos.csv"), encoding="utf-8-sig"))
-        return [r for r in rows if r["Origen"] == "coen" or "cifras de daños: COEN" in r["FuenteCita"]]
+        return [r for r in rows if r["Origen"] in ("coen", "sinpad")]
+
+
+@pytest.fixture(scope="module")
+def published(published_rows) -> list[dict]:
+    return [r for r in published_rows if r["Origen"] == "coen" or "cifras de daños: COEN" in r["FuenteCita"]]
 
 
 def test_no_published_coen_record_has_more_destroyed_homes_than_people(published):
@@ -240,5 +375,20 @@ def test_the_false_deaths_and_homes_are_gone_from_the_published_catalogue(publis
 
 
 def test_the_published_manifest_counts_the_unread_tables():
+    # Con el formato de 2025 y 2026 quedan sin leer 15 de cada 1 000 reportes con texto. Más de 30: cambió el formato.
     src = next(s for s in json.loads(H.B.MANIFEST.read_text(encoding="utf-8"))["fuentes"] if s["id"] == "coen-reportes")
-    assert 0 < sum(src["cuadrosSinLeer"].values()) < 0.03 * src["candidatos"]
+    assert src["reportesLeidos"] > 7000 and 0 < sum(src["cuadrosSinLeer"].values()) < 0.03 * src["reportesLeidos"]
+
+
+def test_every_published_row_of_an_unread_report_says_so(published_rows):
+    told = {(r["ImpactoReportado"], any(map(r.get, E.IMPACT_COLUMNS))) for r in published_rows if C.UNREAD_NOTE in r["Descripción"]}
+    assert ("sin leer", False) in told <= {("sin leer", False), ("si", True)}  # «si»: las cifras son de otra fuente
+    unread = [r for r in published_rows if r["ImpactoReportado"] == "sin leer"]
+    assert len(unread) > 50 and all(C.UNREAD_NOTE in r["Descripción"] for r in unread)
+
+
+def test_a_death_that_only_a_second_report_counts_is_published(published_rows):
+    # Tambo (Ayacucho): el reporte 14158 trae 8 ha y el 14436, una persona fallecida. Paccaritambo: «sin 3.1».
+    dead = {r["Id"]: (r["Fallecidos"], float(r["HectareasCultivo"] or 0)) for r in published_rows
+            if r["Id"] in ("sinpad-272958", "sinpad-274113")}
+    assert dead == {"sinpad-272958": ("1", 8.0), "sinpad-274113": ("1", 3.5)}

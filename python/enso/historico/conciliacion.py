@@ -382,7 +382,8 @@ def _count_once(r: dict, kept: dict, text: str) -> None:
 def _same_figures(records: list[dict]) -> Iterator[list[dict]]:
     """Las fichas que suman, de la misma fuente, día, distrito y peligro y con las mismas cifras, de la primera registrada a la
     última. En el SINPAD, que a una le falten las vías no la hace distinta: solo las trae el cuadro del COEN, no la
-    evaluación (Iray, 23 de enero de 2026: 192 afectados y 87 viviendas en las fichas 251197 y 251216)."""
+    evaluación (Iray, 23 de enero de 2026: 192 afectados y 87 viviendas en las fichas 251197 y 251216). Esa va al final,
+    para que cuente la que trae las vías."""
     groups: dict[tuple, dict[float, list[dict]]] = defaultdict(lambda: defaultdict(list))
     for r in records:
         if r.get("ImpactoEnTotales") != "no" and not r.get("Conciliacion") and any(_signature(r)):
@@ -391,13 +392,13 @@ def _same_figures(records: list[dict]) -> Iterator[list[dict]]:
     for (origin, *_), by_roads in groups.items():
         blank = by_roads.pop(0, []) if origin == "sinpad" and len(by_roads) > 1 else []
         for rows in by_roads.values():
-            yield sorted(blank + rows, key=_registered)
+            yield sorted(rows, key=_registered) + sorted(blank, key=_registered)
             blank = []
 
 
 def duplicates(records: list[dict]) -> int:
     """``duplicado`` automático: las fichas con las mismas cifras que otra de la misma fuente, día, distrito y peligro
-    (``_not_by_chance``) no suman: se cuenta la primera que registró la fuente. Devuelve cuántas tocó."""
+    (``_not_by_chance``) no suman: se cuenta la primera de ``_same_figures``. Devuelve cuántas tocó."""
     n = 0
     for first, *rest in _same_figures(records):
         for r in rest:

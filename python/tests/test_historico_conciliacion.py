@@ -179,7 +179,8 @@ def test_roads_only_the_coen_reports_do_not_make_two_emergencies(T, cal):
                 for n, km in (("251197", a), ("251216", b))]
     iray = dict(Afectados=192, ViviendasAfectadas=87)
     rows = pair("sinpad", {}, {"KmVias": 0.75}, **iray)
-    assert CO.duplicates(rows) == 1 and [r["ImpactoEnTotales"] for r in rows] == ["si", "no"]
+    # Cuenta la que trae las vías, aunque no sea la primera: 0,75 km no se pierden de los totales.
+    assert CO.duplicates(rows) == 1 and [r["ImpactoEnTotales"] for r in rows] == ["no", "si"]
     # Con vías distintas en las dos, son dos; y en DesInventar una columna que falta sí las distingue.
     assert CO.duplicates(pair("sinpad", {"KmVias": 2}, {"KmVias": 0.75}, **iray)) == 0
     assert CO.duplicates(pair("desinventar", {}, {"KmVias": 0.75}, **iray)) == 0

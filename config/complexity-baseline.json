@@ -272,7 +272,7 @@
   "python/enso/historico/cosecha.py::press": 55,
   "python/enso/historico/desinventar.py::records": 56,
   "python/enso/historico/enlace.py::_Index.find": 14,
-  "python/enso/historico/enlace.py::attach": 21,
+  "python/enso/historico/enlace.py::attach": 17,
   "python/enso/historico/enlace.py::link": 20,
   "python/enso/historico/enlace.py::prevention": 59,
   "python/enso/historico/enso.py::EnsoCalendar.tipo_evento": 28,
