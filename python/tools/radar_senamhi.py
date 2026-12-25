@@ -48,7 +48,8 @@ except ImportError:  # Windows
 SERVIDOR = "servicios.senamhi.gob.pe"
 LISTA = f"https://{SERVIDOR}/api/meteorology/radars/images?station={{radar}}&product={{producto}}&level={{nivel}}"
 RUTA_IMAGEN = "/api/remote-sensing/sat/radar/"
-UA = "Observatorio-ENSO-Peru/4.0 (+https://github.com/PillB/observatorio-enso-peru; datos abiertos)"
+# Dice qué es y no de quién: corre en la computadora de una persona, y nadie le preguntó si quiere dar su nombre.
+UA = "archivo-radar/1.0 (programa automatico; un pedido a la vez, cada 5 minutos)"
 ETIQUETA = "io.github.pillb.observatorio-enso.radar"
 CADA_S = 300
 

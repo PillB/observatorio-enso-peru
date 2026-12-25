@@ -6,6 +6,7 @@ import ast
 import http.server
 import json
 import plistlib
+import re
 import struct
 import sys
 import threading
@@ -374,9 +375,10 @@ def test_la_red_respeta_el_tope_el_desvio_y_la_espera_y_dice_quien_pide(local):
     assert set(servidor.agentes) == {rs.UA}
 
 
-def test_se_presenta_igual_que_el_resto_del_observatorio(monkeypatch):
-    from enso import fetch
-    assert rs.UA == fetch.UA
+def test_se_presenta_como_programa_y_no_dice_de_quien_es():
+    """Corre en la computadora de una persona: ni su nombre, ni su cuenta, ni una dirección que lleve a ellos."""
+    assert "automatico" in rs.UA and rs.UA.isascii()
+    assert not re.search(r"https?:|www\.|github|pillb|observatorio|enso|@", rs.UA, re.I)
 
 
 # --- La instalación ---------------------------------------------------------------------------------------------------
