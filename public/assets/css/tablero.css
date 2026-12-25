@@ -41,7 +41,7 @@
 .tb-cab-2 { display: flex; align-items: center; gap: 1.2rem; margin-top: 0.35rem; }
 .tb-franja { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; margin: 0; padding: 0; color: var(--fg-2); font-size: 0.92rem; }
 .tb-franja b { color: var(--fg); }
-.tb-franja .tb-link { padding: 0; }
+.tb-franja .tb-link { padding: 0; min-width: 24px; }
 .tb-nav { margin-left: auto; display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .tb-nav a { padding: 0.4rem 0.8rem; font-size: 0.88rem; font-weight: 600; color: var(--fg-2); text-decoration: none; background: var(--bg-elev); }
 .tb-nav a[aria-current] { background: var(--brand); color: var(--brand-ink); }
@@ -204,6 +204,29 @@
 }
 .tb-resto { margin-top: 0.6rem; }
 .tb-resto summary { cursor: pointer; font-weight: 600; color: var(--brand); min-height: 24px; }
+
+/* Modo sala: un televisor que se mira desde lejos. A 1920 × 1080 ninguna letra baja de 24 px; para que entre, sala.js manda
+   menos filas y aquí se guarda lo secundario. Los controles aparecen al mover el mouse. */
+@media screen and (min-width: 1100px) and (min-height: 640px) {
+  html.tb-sala { font-size: clamp(16px, min(1.27vw, 2.26vh), 52px); }
+  .tb-sala .tb-main *, .tb-sala .tb-dialogo * { font-size: 1rem; }
+  .tb-sala .tb-cab h1 { font-size: 1.5rem; }
+  .tb-sala .tb-panel h2, .tb-sala .tb-dialogo h2 { font-size: 1.15rem; }
+  .tb-sala .tb-bloque-num b { font-size: 1.5rem; }
+  .tb-sala .tb-prob b { font-size: 1.15rem; }
+  .tb-sala .tb-nav, .tb-sala .tb-botones { position: fixed; z-index: 5; bottom: 1rem; box-shadow: 0 0.2rem 1.2rem rgba(8, 18, 29, 0.45); transition: opacity 0.3s; }
+  .tb-sala .tb-nav { left: 1rem; }
+  .tb-sala .tb-botones { right: 1rem; padding: 0.4rem; border-radius: 8px; background: var(--bg-elev); }
+  .tb-quieta, .tb-quieta * { cursor: none; }
+  .tb-quieta .tb-nav, .tb-quieta .tb-botones { opacity: 0; pointer-events: none; }
+  .tb-sala .tb-nota, .tb-sala .tb-panel > header .tb-ejemplo, .tb-sala .tb-menos, .tb-sala .tb-senales, .tb-sala .tb-bloque .tb-chip, .tb-sala .tb-bloque .tb-linea { display: none; }
+  .tb-sala .tb-fila { grid-template: auto auto / auto 1fr; gap: 0 0.75rem; align-content: center; }
+  .tb-sala .tb-fila-txt { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  .tb-sala .tb-fila .tb-hora { grid-area: 2 / 1; text-align: center; }
+  .tb-sala .tb-fila .tb-hora small { display: inline; }
+  .tb-sala .tb-filas > .tb-otros { flex: none; padding: 0.3rem 0.2rem 0; color: var(--fg-2); }
+  .tb-sala .tb-medidas b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+}
 
 /* En papel: una hoja A4 apaisada por pantalla, las dos aunque se mire una; o solo el detalle, si es lo que se mira. Los
    colores del nivel se conservan y en blanco y negro queda la palabra. */

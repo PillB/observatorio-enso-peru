@@ -36,7 +36,7 @@ const filaZona = (z) => html`<tr><th scope="row"><button type="button" class="tb
 export const tablaZonas = (zonas) => html`<table class="tb-tabla tb-zonas"><thead><tr><th scope="col">Zona</th><th scope="col">Qué viene</th><th scope="col">Qué está expuesto</th><th scope="col">Capacidad hoy</th><th scope="col">Falta recuperar</th></tr></thead><tbody>${zonas.map(filaZona)}</tbody></table>`;
 
 export const filaMedida = (m) => html`<li>${m.vencida ? chip('vencida', 'Vencida') : chip('conteo', m.vence ? fechaCorta(m.vence) : 'Sin fecha')}
-  <span><b>${m.titulo}</b> <span class="tb-linea">${MEDIDA[m.estado]} · ${PLAZO[m.plazo].toLowerCase()} · ${AREA[m.area]}${m.vencida ? ` · ${fechaCorta(m.vence)}` : ''}</span></span></li>`;
+  <span><b>${m.titulo}</b> <span class="tb-linea">${MEDIDA[m.estado]}<span class="tb-menos"> · ${PLAZO[m.plazo].toLowerCase()} · ${AREA[m.area]}${m.vencida ? ` · ${fechaCorta(m.vence)}` : ''}</span></span></span></li>`;
 
 /** Cuántas esperan una decisión y el botón que las abre todas. Va en el título: debajo de la lista quitaba un renglón. */
 function abreMedidas(medidas) {
@@ -54,7 +54,7 @@ function origen(corrida, comprobado, ahora) {
 const avance = (a) => html`<div><dt>${a.titulo}</dt><dd class="${a.hay ? '' : 'tb-falta'}">${a.texto}${a.enlace ? html` <a href="${a.enlace}">Ver detalle<span class="visually-hidden">: ${a.titulo}</span></a>` : ''}</dd></div>`;
 const propias = (l) => (l.length ? html`<dl class="tb-senales tb-avances">${l.map(avance)}</dl>` : '');
 
-export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corrida, comprobado, demo, hayInterno }, ahora) {
+export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corrida, comprobado, demo, hayInterno, caben = { medidas: MEDIDAS } }, ahora) {
   return html`<div class="tb-p2">
     <section class="tb-panel tb-ancho" aria-labelledby="t-lluvia"><header><h2 id="t-lluvia">Probabilidad de lluvia fuerte</h2><span class="tb-nota">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>${demo.prospectiva ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
       ${tabla.length ? tablaLluvia(tabla, dias, '') : html`<p class="tb-vacio">Sin proyección de lluvia vigente. Mire los avisos del SENAMHI en la pantalla «Cómo amaneció».</p>`}
@@ -64,7 +64,7 @@ export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corri
       ${zonas.length > ZONAS_RIESGO ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
       ${propias(avances)}</section>
     <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${abreMedidas(medidas)}${demo.interno ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
-      ${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, MEDIDAS).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
+      ${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben.medidas).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
       <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}</dd></div>`)}</dl></section>
   </div>`;
 }

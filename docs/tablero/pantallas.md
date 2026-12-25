@@ -37,6 +37,12 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 * **En el teléfono** cada casilla de la tabla de lluvia lleva su día, cuatro por renglón: arriba, hoy a día 3; abajo, días 4 a 7. En «Detalle», los temas van en tres renglones que se desplazan a los lados y, al elegir uno, la página baja hasta su título.
 * **Agencias en zona naranja o roja.** Cuenta agencias activas, no almacenes ni oficinas, con el nivel más fino que haya para su distrito.
 
+## Modo sala
+
+Para un televisor que nadie toca. A 1920 × 1080 ninguna letra baja de 24 px (la más chica normal es de 15), y para que entre van menos líneas: cinco temas de «Afuera», primero los de más nivel, y uno que dice qué quedó fuera («Otros 5 temas: 2 en rojo»); dos casos de «No cuadra»; tres ciudades, dos zonas y dos medidas en «Lo que viene». Cuántas son está en `ENTRAN`, en `sala.js`. Se guarda lo secundario: notas, señales y las líneas de otros equipos.
+
+Los controles se esconden a los 4 segundos y vuelven al mover el mouse o tocar una tecla. Se sale con «Salir de sala» o con Escape. La hoja impresa desde la sala lleva todas las filas.
+
 ## En papel
 
 «Imprimir» saca dos hojas A4 apaisadas, una por pantalla, sin importar cuál se mire; desde «Detalle» sale solo ese detalle. Cada hoja lleva su frase, la fecha completa, el corte y las fuentes al día, los avisos de falla y «DATOS DE EJEMPLO» si corresponde: un papel de ayer sin fecha pasaría por el de hoy. Siempre va el tema claro. En blanco y negro el nivel se lee por su palabra.

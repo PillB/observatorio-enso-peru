@@ -26,8 +26,8 @@ const tarjeta = (x, k, ahora) => html`<li class="tb-tarjeta tb-t-${x.resultado}"
 
 function centro(c, ahora) {
   if (c.sinInterno) return html`<p class="tb-vacio">Sin datos internos no hay con qué comparar. Lo de afuera sigue siendo válido con su hora.</p>`;
-  const todas = c.lineas.length > CABEN ? c.lineas.flatMap((x) => x.incluye).length : 0;
-  return html`<ol class="tb-tarjetas">${c.lineas.slice(0, CABEN).map((x, k) => tarjeta(x, k, ahora))}</ol>
+  const { caben = CABEN } = c, todas = c.lineas.length > caben ? c.lineas.flatMap((x) => x.incluye).length : 0;
+  return html`<ol class="tb-tarjetas">${c.lineas.slice(0, caben).map((x, k) => tarjeta(x, k, ahora))}</ol>
     ${c.lineas.length ? '' : html`<p class="tb-vacio">Nada se contradice en lo que se pudo comparar.</p>`}
     <p class="tb-pie">${todas ? html`<button type="button" class="tb-link" data-todas>Ver todo (${todas})</button> · ` : ''}${fmtNumber(c.cuadran)} ${c.cuadran === 1 ? 'comparación cuadra' : 'comparaciones cuadran'}${c.faltan ? `, ${fmtNumber(c.faltan)} sin dato para comparar` : ''}</p>`;
 }
@@ -38,10 +38,10 @@ const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" da
   ${b.ayer ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}
   ${b.extra ? html`<span class="tb-linea">${b.extra}</span>` : ''}</button></li>`;
 
-export function pantalla1({ filas, contraste, bloques, proximo, demo }, ahora) {
+export function pantalla1({ filas, otros, contraste, bloques, proximo, demo }, ahora) {
   return html`<div class="tb-p1">
     <section class="tb-panel" aria-labelledby="t-afuera"><header><h2 id="t-afuera">Afuera</h2><span class="tb-nota">Lo que dicen las instituciones</span>${ejemplo(demo.externo)}</header>
-      <ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora))}</ul></section>
+      <ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora))}${otros ? html`<li class="tb-otros">${otros}</li>` : ''}</ul></section>
     <section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2><span class="tb-nota">Lo que hay que verificar</span></header>${centro(contraste, ahora)}</section>
     <section class="tb-panel" aria-labelledby="t-adentro"><header><h2 id="t-adentro">Adentro</h2><span class="tb-nota">Lo propio, por área</span>${ejemplo(demo.interno)}</header>
       ${bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`}</section>

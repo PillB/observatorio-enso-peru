@@ -391,9 +391,9 @@ test('sin proyección vigente no se inventa un próximo', () => {
 // --- Modo sala: 3.7.1 ----------------------------------------------------------------------------------------------
 
 test('doce horas en la sala: avisa desde 15 minutos antes, y la pausa detiene el cambio', () => {
-  const doc = { querySelector: () => null, documentElement: { classList: { toggle() {} } } }, loc = { hash: '#/' };
+  const doc = { querySelector: () => null, addEventListener() {}, documentElement: { classList: { toggle() {} } } }, loc = { hash: '#/' };
   let gira = null;
-  const s = sala({ redibuja() {}, expira: () => AHORA + 12 * H, pantalla: () => (loc.hash === '#/viene' ? 2 : 1), loc, doc, reloj: { setInterval: (f) => { gira = f; }, clearInterval() {} } });
+  const s = sala({ redibuja() {}, expira: () => AHORA + 12 * H, pantalla: () => (loc.hash === '#/viene' ? 2 : 1), loc, doc, reloj: { setInterval: (f) => { gira = f; }, clearInterval() {}, setTimeout() {}, clearTimeout() {} } });
   s.cambia();
   gira();
   assert.equal(loc.hash, '#/viene');

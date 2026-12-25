@@ -10,6 +10,7 @@ from datetime import timedelta
 import pytest
 from test_tablero_pantallas import (  # noqa: F401
     AHORA,
+    DESBORDES,
     EJEMPLOS,
     _lleno,
     abre,
@@ -245,3 +246,53 @@ def test_lo_que_hay_que_hacer_no_parece_un_enlace(abre):  # noqa: F811
     page, _ = abre()
     color = "e => getComputedStyle(e).color"
     assert page.locator(".tb-accion span").first.evaluate(color) == page.locator(".tb-tarjeta h3").first.evaluate(color)
+
+
+# --- Modo sala ------------------------------------------------------------------------------------------------------------
+
+#: Todo texto a la vista con una letra de menos de 24 px.
+CHICAS = """() => {
+  const malas = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const e = n.parentElement, r = e.getBoundingClientRect();
+    if (!n.nodeValue.trim() || !r.width || !r.height || e.closest('.visually-hidden, noscript')) continue;
+    if (parseFloat(getComputedStyle(e).fontSize) < 24) malas.push([e.className || e.tagName, getComputedStyle(e).fontSize, n.nodeValue.trim().slice(0, 30)]);
+  }
+  return malas.slice(0, 8);
+}"""
+
+
+def _en_sala(page) -> None:
+    page.evaluate("Element.prototype.requestFullscreen = () => Promise.reject(new Error('sin permiso'))")  # el tamaño lo pone la prueba
+    page.get_by_role("button", name="Modo sala").click()
+    expect(page.get_by_role("button", name="Salir de sala")).to_be_visible()
+
+
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+def test_en_la_sala_todo_se_lee_de_lejos_y_entra(abre, request, letra, ruta):  # noqa: F811
+    page, _ = abre(_lleno(), ruta, ancho=1920, alto=1080, nav=request.getfixturevalue(letra))
+    _en_sala(page)
+    assert page.evaluate(CHICAS) == []
+    page.evaluate("document.querySelectorAll('.tb-nav, .tb-botones').forEach((e) => { e.hidden = true; })")  # flotan sobre la pantalla
+    assert page.evaluate(DESBORDES) == []
+
+
+def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F811
+    page, _ = abre(_lleno(), ancho=1920, alto=1080)
+    _en_sala(page)
+    assert page.locator(".tb-fila").count() == 5
+    assert "Otros 5 temas: " in page.locator(".tb-otros").inner_text()
+    botones = page.locator(".tb-botones")
+    page.clock.run_for(5_000)
+    expect(botones).to_have_css("opacity", "0")
+    page.mouse.move(300, 300)
+    page.mouse.move(320, 300)
+    expect(botones).to_have_css("opacity", "1")
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    assert page.locator(".tb-fila").count() == 10, "la hoja impresa lleva todas las filas"
+    page.evaluate("dispatchEvent(new Event('afterprint'))")
+    assert page.locator(".tb-fila").count() == 5
+    page.get_by_role("button", name="Salir de sala").click()
+    expect(page.get_by_role("button", name="Modo sala")).to_be_visible()
+    assert page.locator(".tb-fila").count() == 10

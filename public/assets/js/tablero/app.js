@@ -18,7 +18,7 @@ import { pantalla3, subpestana } from './pantalla3.js';
 import { abrirDetalle, cierraDetalle } from './piezas.js';
 import { anfitrion } from './publico.js';
 import { pintor } from './redibujo.js';
-import { sala } from './sala.js';
+import { paraSala, sala } from './sala.js';
 import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
@@ -33,6 +33,7 @@ let estaciones = null;
 let expira = null;
 let cuenta = null; // el usuario que se está mostrando
 let ingresando = false;
+let enPapel = false; // la hoja lleva todas las filas aunque se imprima desde la sala
 
 const pantallaActual = () => (subpestana(location.hash) ? 3 : RUTAS[location.hash] || 1);
 const pideJson = (ruta, cuerpo, signal, mas = {}) => fetch(API + ruta, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...mas }, credentials: 'same-origin', body: JSON.stringify(cuerpo) });
@@ -93,7 +94,7 @@ const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActua
 function cabecera(v, e) {
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${hayDemo(v) ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
     <div class="tb-cab-2"><ul class="tb-franja">${franja(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
-    <div class="tb-botones"><button type="button" class="tb-btn" data-sala aria-pressed="${String(modo.activo())}">Modo sala</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
+    <div class="tb-botones"><button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...avisos(e, v.docs, v.t), ...modo.avisos(ahora())].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
 
@@ -139,8 +140,9 @@ function dibuja(e) {
   if (!e.sesion && vista?.hayInterno) cierraDetalle($('#detalle')); // el detalle también es interno
   if (nadie) { dibujaIngreso(e); return; }
   vista = calcula(e);
+  const v = modo.activo() && !enPapel ? paraSala(vista) : vista; // el detalle siempre sale de la vista entera
   pantallas.pinta(html`${cabecera(vista, e)}
-    ${hoja(1, pantalla1(vista, vista.t), e)}${hoja(2, pantalla2(vista, vista.t), e)}
+    ${hoja(1, pantalla1(v, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
     ${hojaDetalle(e)}`.toString());
 }
 
@@ -299,8 +301,8 @@ const alDia = () => { if (vista) dibuja(c.estado()); };
 function alImprimir() {
   const raiz = document.documentElement;
   let antes;
-  window.addEventListener('beforeprint', () => { alDia(); antes = raiz.dataset.theme; raiz.dataset.theme = 'light'; });
-  window.addEventListener('afterprint', () => { if (antes) raiz.dataset.theme = antes; else delete raiz.dataset.theme; });
+  window.addEventListener('beforeprint', () => { enPapel = true; alDia(); antes = raiz.dataset.theme; raiz.dataset.theme = 'light'; });
+  window.addEventListener('afterprint', () => { enPapel = false; alDia(); if (antes) raiz.dataset.theme = antes; else delete raiz.dataset.theme; });
 }
 
 /** En un teléfono el tema elegido queda debajo de la cabecera y parece que no pasó nada: se baja hasta el menú de temas. */
