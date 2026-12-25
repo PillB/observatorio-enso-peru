@@ -40,14 +40,18 @@ function origen(corrida, comprobado, ahora) {
   return `${corrida.modelo}, corrida: ${cuando(corrida.corrida, ahora)}${edad}. ${comprobado ? 'Acierto comprobado: vea el detalle.' : 'Aún sin comprobar contra lo que llovió.'}`;
 }
 
-export function pantalla2({ tabla, dias, zonas, medidas, senales, corrida, comprobado, demo, hayInterno }, ahora) {
+const avance = (a) => html`<div><dt>${a.titulo}</dt><dd class="${a.hay ? '' : 'tb-falta'}">${a.texto}${a.enlace ? html` <a href="${a.enlace}">Ver detalle<span class="visually-hidden">: ${a.titulo}</span></a>` : ''}</dd></div>`;
+const propias = (l) => (l.length ? html`<dl class="tb-senales tb-avances">${l.map(avance)}</dl>` : '');
+
+export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corrida, comprobado, demo, hayInterno }, ahora) {
   return html`<div class="tb-p2">
     <section class="tb-panel tb-ancho" aria-labelledby="t-lluvia"><header><h2 id="t-lluvia">Probabilidad de lluvia fuerte</h2><span class="tb-nota">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>${demo.prospectiva ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
       ${tabla.length ? tablaLluvia(tabla, dias, '') : html`<p class="tb-vacio">Sin proyección de lluvia vigente. Mire los avisos del SENAMHI en la pantalla «Cómo amaneció».</p>`}
       <p class="tb-pie">${origen(corrida, comprobado, ahora)} <button type="button" class="tb-link" data-verificacion>Qué significa</button>${tabla.length > ZONAS_TABLA ? html` · <button type="button" class="tb-link" data-tabla>Ver las ${tabla.length} zonas</button>` : ''}</p></section>
     <section class="tb-panel" aria-labelledby="t-zonas"><header><h2 id="t-zonas">Riesgo, capacidad y recuperación</h2><span class="tb-nota">Primero lo más probable; a igual riesgo, donde falta más capacidad</span></header>
       ${zonas.length ? tablaZonas(zonas.slice(0, ZONAS_RIESGO)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
-      ${zonas.length > ZONAS_RIESGO ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}</section>
+      ${zonas.length > ZONAS_RIESGO ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
+      ${propias(avances)}</section>
     <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${demo.interno ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
       ${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, MEDIDAS).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
       ${medidas.length > MEDIDAS ? html`<p class="tb-pie"><button type="button" class="tb-link" data-medidas>Ver las ${medidas.length} medidas</button></p>` : ''}
