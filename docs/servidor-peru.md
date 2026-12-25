@@ -38,13 +38,12 @@ día la página pasó a ser la aplicación `observatorio.senamhi.gob.pe` (sin fi
 en el HTML; su API `servicios.senamhi.gob.pe` tampoco responde fuera del Perú).
 Desde entonces el nivel y las zonas por distrito salen del GeoServer del
 SENAMHI (capa `g_aviso:view_aviso`, `enso/senamhi_idesep.py`), que sí responde
-desde Actions: **el mapa de alertas ya no depende del recolector**. La copia
-de la página se sigue guardando y leyendo como respaldo
-([niveles-de-aviso](niveles-de-aviso.md)). Si esa tabla falta en la copia o no trae filas
+desde Actions: el nivel ya no depende del recolector. La lista de avisos
+(`servicios.senamhi.gob.pe/api/risks/weather-warnings`) **sí llega solo por esta copia**, y de ella salen los
+avisos que ni Telegram ni el COEN difunden ([niveles-de-aviso](niveles-de-aviso.md)). Si esa tabla falta en la copia o no trae filas
 legibles, la corrida diaria anota `senamhi-avisos-unread`; si es de hace
 más de 36 horas (esa noche no se pudo bajar y se usa la anterior),
-`senamhi-avisos-stale` (desde el 17-12 `senamhi-avisos-unread` es esperable:
-la página no trae filas). Cuando la tabla da niveles, el sitio publica la
+`senamhi-avisos-stale`. Cuando la tabla da niveles, el sitio publica la
 copia que usó y cada nivel enlaza el aviso en el SENAMHI y esa copia; el pie
 del mapa dice de cuándo es.
 

@@ -554,8 +554,12 @@ ENSO_RE = _rx(r"fen[oó]meno (?:del?|de el|de la) ni[nñ][oa]|ni[nñ]o costero|n
 HAZARDS: dict[str, tuple[str, re.Pattern]] = {
     "lluvias": ("Lluvias", _rx(r"lluvias? (?:intensas?|fuertes?|torrenciales?|extremas?)|(?:intensas?|fuertes?|torrenciales?) lluvias?|"
                                r"precipitaciones (?:intensas|fuertes|extremas)|tormentas? el[eé]ctricas?|aguaceros?|heavy rain(?:s|fall)?|"
-                               r"avisos? (?:meteorol[oó]gicos? )?(?:de|por) lluvias?|aviso meteorol[oó]gico[^.:]{0,30}: precipitaciones|"
-                               r"(?:se (?:presentar|registrar|esperar?|prev)\w*|continuar\w*(?: las)?|ocurrencia de) precipitaciones(?! (?:ligeras|d[eé]biles|aisladas))")),
+                               r"avisos? (?:meteorol[oó]gicos? )?(?:de|por) lluvias?|"
+                               # Los titulares con que llega un aviso del SENAMHI: «…: lluvia en la selva» (COEN y la
+                               # tabla) y «Aviso del SENAMHI: del 19 al 21 de diciembre, se esperan lluvias en…».
+                               r"aviso meteorol[oó]gico[^.:]{0,30}: (?:precipitaciones|lluvias?)|"
+                               r"aviso del senamhi:(?:(?!\b(?:sin|no habr[aá]n?|(?:ausencia|ces\w+|disminu\w+|no se (?:esper|prev|registr|present)\w*)(?: \w+){0,2}) lluvias?)[^.:]){0,80} lluvias?|"
+                               r"(?:se (?:presentar|registrar|esperar?|prev)\w*|registr[aá]ndose|continuar\w*(?: las)?|ocurrencia de) precipitaciones(?! (?:ligeras|d[eé]biles|aisladas))")),
     "inundacion": ("Inundaciones", _rx(r"inundaci[oó]n(?:es)?|inundad[oa]s?|inunda(?:n|ron)?|inund[oó]|desbordes?|desbord(?:a|an|[oó]|aron)|"
                                        r"crecidas?|aniegos?|anegad[oa]s?|floods?|flooding|(?:incremento|aumento|ascenso) del (?:nivel|caudal) del r[ií]o|"
                                        r"tendencia ascendente en su nivel|(?:ascenso|incremento|aumento) en su nivel")),

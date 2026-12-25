@@ -194,5 +194,5 @@ def test_an_unusable_copy_of_the_service_says_why_in_the_note_of_the_table(monke
     log = obs.EventLog()
     assert sourcefeed.levels_table(_Relay({A.RELAY_URL: _Copy(not_found)}), log, NOW) is None
     (note,) = log.events
-    assert (note.code, note.severity) == ("senamhi-avisos-unread", "info")
+    assert (note.code, note.severity) == ("senamhi-avisos-unread", "warning")
     assert "La ruta solicitada no existe" in note.message
