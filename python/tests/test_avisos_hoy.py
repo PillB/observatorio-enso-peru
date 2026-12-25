@@ -42,7 +42,7 @@ def test_la_portada_dice_el_rojo_en_la_primera_pantalla_del_telefono(site, brows
         assert enfen["y"] + 120 < 664, enfen
         assert not rojo.locator("li").first.is_visible()
         rojo.locator("summary").click()
-        expect(rojo.locator("li").first).to_have_text("Lluvias, SENAMHI: Cajamarca, Lambayeque, Piura y Tumbes, hasta el domingo 20, 23:59.")
+        expect(rojo.locator("li").first).to_have_text("Lluvias, SENAMHI (Nivel 4): Cajamarca, Lambayeque, Piura y Tumbes, hasta el domingo 20, 23:59.")
     finally:
         ctx.close()
 
@@ -50,8 +50,8 @@ def test_la_portada_dice_el_rojo_en_la_primera_pantalla_del_telefono(site, brows
 @pytest.mark.browser
 def test_la_portada_abierta_toda_la_noche_avanza_con_la_hora(site, browser):  # noqa: F811
     """El aviso N° 533 real sin su primer día: abierta a las 22:34 del 24 anuncia el rojo de mañana; a las 6:34, sin
-    recargar, ya está en rojo; y pasadas doce horas de la lectura dice que puede haber más. El detalle queda como la
-    persona lo dejó y el foco no se pierde."""
+    recargar, ya está en rojo; y pasadas doce horas de la lectura dice que puede haber más. Abrir el detalle no la vuelve a
+    pintar; cuando sí cambia, el detalle queda como la persona lo dejó y el foco sigue en el mismo enlace."""
     base, root = site
     feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
     aviso = json.loads(NAVIDAD.read_text(encoding="utf-8"))[0]
@@ -68,15 +68,19 @@ def test_la_portada_abierta_toda_la_noche_avanza_con_la_hora(site, browser):  # 
         franja, lugar = pg.locator("#hoy-slot .notice"), pg.locator("#mine-slot")
         expect(franja).to_contain_text("Llega a rojo en los próximos días: Lluvias: Lambayeque, Piura y Tumbes.", timeout=15000)
         expect(lugar).to_contain_text("Nivel más alto en los próximos días: Rojo")
+        franja.evaluate("e => { e.dataset.marca = 'la misma'; }")
         franja.locator("summary").click()
-        franja.locator("summary").focus()
-        pg.clock.fast_forward("08:00:00")
+        mapa = franja.locator('a[href="#/noticias"]')
+        mapa.focus()
+        pg.clock.fast_forward("00:05:00")
+        expect(franja).to_have_attribute("data-marca", "la misma")
+        pg.clock.fast_forward("07:55:00")
         expect(franja).to_contain_text("Avisos oficiales en rojo ahora, en zonas de: Lluvias: Lambayeque, Piura y Tumbes.")
         expect(franja.locator("li").first).to_be_visible()
-        expect(franja.locator("summary")).to_be_focused()
+        expect(mapa).to_be_focused()
         expect(lugar).to_contain_text("Nivel más alto hoy: Rojo aquí")
         assert "Puede haber más" not in franja.inner_text()
         pg.clock.fast_forward("05:00:00")
-        expect(franja).to_contain_text("Puede haber más: la última lectura es de hace 13 h")
+        expect(franja).to_contain_text("Puede haber más: la última lectura es del jueves 24, 22:29")
     finally:
         ctx.close()

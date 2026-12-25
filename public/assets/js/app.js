@@ -530,15 +530,17 @@ VIEWS[''] = {
   },
 };
 
-/** Cambia un hueco solo si el texto es otro (un lector de pantalla vuelve a leer lo que se reemplaza) y le devuelve el
- * foco si estaba dentro. */
+/** Cambia un hueco solo si dice otra cosa (un lector de pantalla vuelve a leer lo que se reemplaza; abrir el detalle no
+ * es otra cosa) y, si el foco estaba dentro, lo devuelve al mismo enlace o, si ya no está, al título del detalle. */
 const pintado = new WeakMap();
 function repinta(slot, texto) {
-  if (pintado.get(slot) === texto) return;
-  const dentro = slot.contains(document.activeElement);
+  const dice = texto.replace('<details class="more" open>', '<details class="more">');
+  if (pintado.get(slot) === dice) return;
+  const foco = slot.contains(document.activeElement) ? document.activeElement : null;
+  const href = foco?.getAttribute('href');
   slot.innerHTML = texto;
-  pintado.set(slot, texto);
-  if (dentro) $('summary, a', slot)?.focus({ preventScroll: true });
+  pintado.set(slot, dice);
+  if (foco) ([...slot.querySelectorAll('a[href]')].find((a) => a.getAttribute('href') === href) || $('summary, a', slot))?.focus({ preventScroll: true });
 }
 
 /** La franja de rojos y la tarjeta «Su lugar», con la hora de ahora. Se llama al llegar el feed y cada minuto que la

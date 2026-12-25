@@ -32,7 +32,7 @@ También se corrigió «Los 1 datos de esta vista» y «Callao y Ica».
 | R3 | Rutas, abajo | Las mismas |
 | R4 | Cinco formas de fallar, abajo | Abajo |
 | R5 | `avisos-hoy.js` es nuevo; el resto son cambios en `app.js`, `zona.js`, `charts.js` y `app.css` | Las mismas |
-| R6 | 49 mutaciones de la franja y de la tarjeta «Su lugar». Seis sobrevivieron al principio y por eso hay seis comprobaciones más; ahora se hallan todas. La primera versión tenía 23, todas halladas, y la revisión encontró cuatro que no: el autor elige las que ya imaginó | Las de `avisos-hoy.test.mjs` y `zona.test.mjs` |
+| R6 | 84 mutaciones de la franja y de la tarjeta «Su lugar»; se hallan 83. La que queda no cambia nada hoy: toma la hora de un sismo del último boletín leído en vez de la menor, y los avisos ya llegan ordenados. En cada versión sobrevivieron varias al principio, y cada revisión encontró otras que yo no había imaginado | Las de `avisos-hoy.test.mjs` y `zona.test.mjs` |
 | R7 | La página sin publicación, con una vacía, sin avisos, sin fuentes, con una fuente caída, con el aviso vencido o por empezar, a las 12 horas y un minuto de la lectura, con una copia de 36 horas y un minuto, y con la página abierta toda la noche | Las de `avisos-hoy.test.mjs`, `test_avisos_hoy.py` y `test_red_que_falla.py` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -63,15 +63,33 @@ de la primera versión no veían ninguno, porque se escribieron con los mismos s
 - «Su lugar» escondía el naranja de hoy detrás de «Amarillo aquí, luego Rojo». Ahora dice los dos.
 - Un río en rojo por poca agua salía como «Ríos e inundaciones», y un tsunami como «Sismo o tsunami».
 
-Lo que se repite en las dos revisiones: probé con avisos inventados, de una sola zona y un solo día. Los reales traen tres
-días con mapas distintos. Desde ahora la franja se prueba con los avisos rojos reales del 24 de diciembre.
+**Lo que halló la tercera.** Dos vetos más, y también con razón:
+
+- Un plazo que decía lo contrario de lo que pasaba. La víspera del aviso N° 533, Piura salía «hasta el jueves 24, 12:00»
+  por el aviso de 24 horas, y el N° 533, rojo allí hasta el sábado 26, no aparecía en ningún lado: la franja callaba todo
+  rojo futuro de un peligro que ya estaba en rojo. Ahora dice «hasta el jueves 24, 12:00, y sigue con otro aviso hasta el
+  sábado 26, 23:59».
+- La DHN «todavía evalúa» aunque su boletín siguiente ya hubiera dicho «no genera tsunami» o hubiera dado la alerta.
+  Ahora cuenta solo el de número más alto de cada sismo, y una alerta de la DHN va primero en la franja. Se prueba con los
+  ocho boletines reales de Kamchatka (2025) y Panamá (2026).
+- La duda por dos niveles distintos buscaba la palabra «rojo», y el mapa del SENAMHI escribe «Nivel 4». La prueba usaba
+  una etiqueta que ninguna fuente escribe; ahora compara con la tabla de `severity.py`.
+- Los rojos que vienen solo estaban en el detalle si ya había uno. Ahora van a la vista. La víspera, el peor caso hallado,
+  la franja mide 261 px en un teléfono de 390 × 664 y la tarjeta del ENFEN empieza a 614.
+- Una copia de los avisos de quebradas de más de 24 horas no puede traer uno vigente, y no ponía nada en duda hasta las 36.
+- Cada institución con su palabra: «Peligro extremo», «Nivel 4», «Amenaza de tsunami». La copia que difunde el INDECI de un
+  aviso del SENAMHI se nombra así. Las horas son fijas («jueves 24, 22:29») y no «hace 3 h», que envejece y repintaba.
+
+Lo que se repite en las tres revisiones: probé con avisos inventados, de una sola zona y un solo día, o de a uno. Los
+reales traen tres días con mapas distintos y se encadenan. Desde ahora la franja se prueba con los avisos rojos reales del
+24 de diciembre, juntos y en la víspera, y con los boletines reales de la DHN.
 
 ### Decision red team
 
 1. «Rojo en 8 departamentos» se puede leer como lluvias en los ocho, y Lima estaba en rojo por incendios forestales. Fixed: la franja agrupa por peligro («dice de qué es cada rojo»).
 2. El rojo es de una parte del departamento y la gente entiende que es todo. Fixed: dice «en zonas de» y enlaza el mapa. Gap: no se ha probado con personas. Prueba propuesta: cinco personas, en su teléfono y con un rojo en curso, contestan «¿hay un aviso rojo donde vive, de qué y quién lo dio?», con la franja y sin ella.
 3. Los avisos de «precipitaciones para 24 horas» del SENAMHI llegan sin peligro asignado (`hazards: []`). Fixed para la franja, que lo busca en el título. Gap: falta corregirlo en el lector (`news.hazards`), porque también quita la etiqueta en Noticias; cambia el Boletín, así que va en su propio cambio. Un aviso con varios peligros (lluvias y viento) sale con el que deja menos tiempo: Trade-off T62.
-4. La franja llega después de la cabecera, puede empujar la página y bajar el estado del ENFEN. Fixed: en un teléfono el detalle empieza cerrado y el estado sigue en la primera pantalla; con los datos del día empuja 20 px a 390 px y 43 px a 360 px (CLS 0,01 y 0,02; el límite es 0,1).
+4. La franja llega después de la cabecera, puede empujar la página y bajar el estado del ENFEN. Fixed: en un teléfono el detalle empieza cerrado y el estado sigue en la primera pantalla; con los datos del día empuja 20 px a 390 px y 43 px a 360 px (CLS menor de 0,02; el límite es 0,1).
 5. La página abierta de otras vistas («Mi zona») también queda con la hora en que se abrió. Gap: va en la próxima ronda; prueba propuesta, la misma de la portada con el reloj adelantado ocho horas.
 
 ## 2026-12-25 · «Mi zona» escondía un aviso rojo
