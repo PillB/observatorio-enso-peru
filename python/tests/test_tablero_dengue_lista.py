@@ -12,10 +12,9 @@ from datetime import date
 
 import pytest
 
-from dengue_muestra import AHORA, CODIGOS, CONTRATO, anio, ejemplos, leida
+from dengue_muestra import AHORA, CODIGOS, CONTRATO, anio, ejemplos, leida, validar
 from enso.tablero import den_lista, den_modelo as dm, dengue
 from enso.tablero.den_lista import periodo, ultima, ventana
-from enso.tablero.ext_base import FuenteCaida
 
 
 @pytest.fixture(scope="module")
@@ -165,12 +164,15 @@ def test_sin_el_archivo_del_anio_anterior_no_hay_lista():
         ventana({2027: anio(date(2027, 1, 27), 3, {"200101": [40, 41, 42]})}, ["200101"])
 
 
-def test_con_el_anio_anterior_a_medias_la_falla_es_otra():
-    """El archivo está, pero se dejó de leer en noviembre: no se arregla solo en enero. Falla si se confunden los dos códigos."""
-    viejo = anio(date(2026, 11, 20), 46, {"200101": [30] * 46})
-    with pytest.raises(FuenteCaida, match="SE 47 de 2026") as e:
-        ventana({2027: anio(date(2027, 1, 27), 3, {"200101": [40, 41, 42]}), 2026: viejo}, ["200101"])
-    assert type(e.value) is FuenteCaida
+def test_con_el_anio_anterior_a_medias_se_estiman_dos_semanas_y_no_tres():
+    """El archivo de 2026 se dejó de leer antes de que terminara el año. Falla si se inventan tres semanas seguidas, o si se deja de
+    publicar por dos."""
+    def con(semanas):
+        viejo = anio(date(2027, 1, 20), semanas, {"200101": [30] * semanas})
+        return ventana({2027: anio(date(2027, 1, 27), 3, {"200101": [40, 41, 42]}), 2026: viejo}, ["200101"])
+    assert [a["codigo"] for a in con(50).avisos] == ["den-semana-hueco"] * 2
+    with pytest.raises(den_lista.SinAnioAnterior, match="SE 50 de 2026, SE 51 de 2026, SE 52 de 2026"):
+        con(49)
 
 
 @pytest.mark.parametrize("antes, ahora, avisa", [(100, 49, True), (100, 50, False), (99, 0, False)])
@@ -256,10 +258,9 @@ def con_casos(lectura):
 
 
 def test_mas_casos_y_otros_tienen_a_todos_los_que_ya_tienen_casos(corrida, con_casos):
-    """Cada distrito con 10 casos o más está en una lista, y en una sola. Falla si uno queda fuera o si «otros» mete a los que
-    tienen menos."""
+    """Cada distrito con 10 casos o más está en una lista, y en una sola. Falla si uno queda fuera o si entra uno que tiene menos."""
     alto, otros = (set(codigos(corrida[0], k)) for k in ("alto", "otros"))
-    assert con_casos <= alto | otros and otros <= con_casos and not alto & otros
+    assert con_casos == alto | otros and not alto & otros
     esperados = [f["esperado"] for f in corrida[0]["alto"]]
     assert len(alto) == 50 and esperados == sorted(esperados, reverse=True)
 
@@ -276,6 +277,18 @@ def test_ningun_distrito_con_casos_se_pierde_aunque_tenga_casillas_tapadas(tmp_p
     doc = dengue.arma(_chicos(), tmp_path, AHORA)
     sellado = json.loads((tmp_path / "emitidos/2026-50.json").read_text())
     assert set(sellado["conCasos"]) <= set(codigos(doc, "alto", "entra", "otros"))
+
+
+def test_una_semana_tranquila_tambien_se_publica(lectura, tmp_path):
+    """La muestra es del pico de un brote. Aquí solo 20 distritos tienen casos y, por lo esperado, entre los 50 primeros hay vecinos
+    que casi no tienen. Falla si uno sale en dos listas: el contrato rechazaría el documento y la lista se congelaría meses."""
+    veinte = sorted(lectura.casos, key=lambda c: -sum(lectura.casos[c][46:50]))[:20]
+    casos = {c: lectura.casos[c] for c in veinte}
+    doc = dengue.arma(lectura._replace(casos=casos, pais=[sum(v[s] for v in casos.values()) for s in range(51)]), tmp_path, AHORA)
+    sellado = json.loads((tmp_path / "emitidos/2026-50.json").read_text())
+    assert set(codigos(doc, "alto")) == set(veinte) == set(sellado["listas"]["modelo"]) and len(sellado["listas"]["mapa"]) == 20
+    assert len(set(sorted(sellado["esperado"], key=sellado["esperado"].get)[-50:]) - set(veinte)) == 30 and doc["otros"] == []
+    assert validar.validar("dengue", doc) == [] == validar.validar("dengue-resumen", dengue.resumen(doc))
 
 
 def test_lo_esperado_cae_en_su_rango_y_cada_entrada_dice_por_que(corrida):

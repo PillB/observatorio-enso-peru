@@ -273,12 +273,20 @@ def _primeros(v: np.ndarray, n: int) -> np.ndarray:
     return np.argsort(-v, kind="stable")[:n]
 
 
+def _mas_casos(d: Tabla, f: Pronostico, n: int) -> dict:
+    """La lista «más casos» tal como sale: hasta ``n`` distritos de los que ya tenían 10 casos o más, por lo esperado. En semanas
+    tranquilas son menos. Los mapas y el tope, con igual número de distritos y con cualquiera del país."""
+    con_casos = np.flatnonzero(d.conocido4 >= dm.POCOS)
+    sale = con_casos[_primeros(f.mu[con_casos], n)]
+    de_la_lista = {"modelo": sale, **{k: _primeros(v, len(sale)) for k, v in (("mapa", d.ult4), ("mapaDos", d.ult2), ("tope", d.y))}}
+    return {f"distritos{n}": len(sale), **{f"{k}{n}": d.y[v].sum() for k, v in de_la_lista.items()}}
+
+
 def fila_origen(d: Tabla, f: Pronostico) -> dict:
-    """Una fecha: qué parte de los casos captó cada lista de tamaño fijo y cuántos de los brotes que empezaron encontró."""
+    """Una fecha: qué parte de los casos captó cada lista y cuántos de los brotes que empezaron encontró."""
     out = {"casos": float(d.y.sum())}
     for n in LISTAS:
-        out |= {f"modelo{n}": d.y[_primeros(f.mu, n)].sum(), f"mapa{n}": d.y[_primeros(d.ult4, n)].sum(),
-                f"mapaDos{n}": d.y[_primeros(d.ult2, n)].sum(), f"tope{n}": d.y[_primeros(d.y, n)].sum()}
+        out |= _mas_casos(d, f, n)
     i = d.conocido4 < dm.POCOS
     empieza, p, u4, u2 = d.y[i] >= dm.BROTE, f.p[i], d.ult4[i], d.ult2[i]
     out["inicios"] = empieza.sum()
@@ -363,10 +371,15 @@ def listas(filas: list[dict]) -> dict:
             "alto": alto, "entra": entra}
 
 
+def por_fecha(filas: list[dict], clave: str) -> dict:
+    """Con cuántos distritos salió una lista: la vez que menos, la de en medio y la que más."""
+    n = sorted(int(f[clave]) for f in filas)
+    return {"menos": n[0], "mediana": n[len(n) // 2], "mas": n[-1]}
+
+
 def publicada(filas: list[dict]) -> dict:
     """Qué hizo la lista «puede empezar» tal como se publica, contra un mapa de casos con el mismo número de distritos."""
-    n = sorted(int(f["publicados"]) for f in filas)
-    return {"desdeP": P_MINIMA, "marcados": sum(n), "porFecha": {"menos": n[0], "mediana": n[len(n) // 2], "mas": n[-1]},
+    return {"desdeP": P_MINIMA, "marcados": int(sum(f["publicados"] for f in filas)), "porFecha": por_fecha(filas, "publicados"),
             "hallados": int(sum(f["hallados"] for f in filas)), "parte": razon(filas, "hallados", "inicios"),
             "mapa": razon(filas, "mapaHallados", "inicios"), "mapaDos": razon(filas, "mapaDosHallados", "inicios"),
             "ventaja": {m: razon(filas, "hallados", "inicios", f"{m}Hallados") for m in ("mapa", "mapaDos")},
@@ -374,7 +387,7 @@ def publicada(filas: list[dict]) -> dict:
 
 
 BANDAS_P = (0.05, 0.1, 0.2, 0.3, 1.01)
-BANDAS_CASOS = (10, 30, 100, 300, 1e9)
+BANDAS_CASOS = (0, 10, 30, 100, 300, 1e9)
 
 
 def bandas_p(filas: list[dict]) -> list[dict]:
@@ -426,7 +439,7 @@ def _aciertos(filas: list[dict], det: Detalle) -> dict:
     return {**listas(filas), "porAnio": {str(a): listas([f for f in filas if f["anio"] == a]) for a in sorted({f["anio"] for f in filas})},
             "diferencia": {"alto50": {m: razon(filas, "modelo50", "casos", f"{m}50") for m in ("mapa", "mapaDos")},
                            "entra50": {m: razon(filas, "modeloInicio50", "inicios", f"{m}Inicio50") for m in ("mapa", "mapaDos")}},
-            "publicada": publicada(filas), "probabilidad": bandas_p(filas), "rango": bandas_casos(det), "error": error(det)}
+            "alto50PorFecha": por_fecha(filas, "distritos50"), "publicada": publicada(filas), "probabilidad": bandas_p(filas), "rango": bandas_casos(det), "error": error(det)}
 
 
 def escribe_base(p: Panel, xy: np.ndarray, calor: np.ndarray, censo: dict, destino: Path) -> None:

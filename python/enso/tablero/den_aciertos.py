@@ -5,6 +5,9 @@ compara: el mapa de casos de ese mismo día (los distritos con más casos en cua
 que termina el periodo, ``comprueba`` cuenta cuántos casos captó cada lista y cuántos de los brotes que empezaron encontró.
 
 Se sella la primera lista de la semana, que es la que menos datos tuvo: el acierto que se publica es el del peor día.
+
+Los dos mapas cuentan 2 por cada casilla tapada, como el modelo. Con los conteos completos de la sala, un mapa acierta algo más:
+en la prueba hacia atrás, 2,4 puntos más de los brotes que empezaron para el de dos semanas y 1,2 para el de cuatro.
 """
 
 from __future__ import annotations
@@ -28,27 +31,27 @@ PARA_JUZGAR, MIRADAS = 6, 12
 SIN_REMEDIO = 90
 
 
-def _codigos(filas: list[Fila], n: int = LISTA) -> list[str]:
-    return [f.distrito.codigo for f in filas[:n]]
+def _codigos(filas: list[Fila]) -> list[str]:
+    return [f.distrito.codigo for f in filas]
 
 
-def _mapa(filas: list[Fila], clave, n: int = LISTA) -> list[str]:
-    return _codigos(sorted(filas, key=lambda f: (-clave(f), f.distrito.codigo)), n)
+def _mapa(filas: list[Fila], clave, n: int) -> list[str]:
+    return _codigos(sorted(filas, key=lambda f: (-clave(f), f.distrito.codigo))[:n])
 
 
-def _listas(modelo: list[Fila], todos: list[Fila], n: int) -> dict:
+def _listas(modelo: list[Fila], todos: list[Fila]) -> dict:
     """La del modelo y, del mismo tamaño, las que daría un mapa de casos de cuatro y de dos semanas."""
-    return {"modelo": _codigos(modelo, n), "mapa": _mapa(todos, lambda f: f.rasgos.ult4, n), "mapaDos": _mapa(todos, lambda f: f.rasgos.ult2, n)}
+    n = len(modelo)
+    return {"modelo": _codigos(modelo), "mapa": _mapa(todos, lambda f: f.rasgos.ult4, n), "mapaDos": _mapa(todos, lambda f: f.rasgos.ult2, n)}
 
 
 def emitido(v: Ventana, filas: list[Fila], corte: date, ahora: str) -> dict:
     """El pronóstico completo de una semana. Sin conteos por distrito: solo lo esperado y el orden."""
-    pocos, entran = [f for f in filas if f.rasgos.ult4 < dm.POCOS], puede_empezar(filas)
+    con_casos, pocos = mas_casos(filas), puede_empezar(filas)
     return {
         "schema": ESQUEMA, "emitidoEn": ahora, "corte": corte.isoformat(), "semana": list(v.semana), "modelo": dm.ficha()["id"],
-        "listas": _listas(mas_casos(filas), filas, LISTA),
-        "inicios": _listas(entran, pocos, sum(f.esperado.p_brote >= P_MINIMA for f in entran)),
-        "conCasos": sorted(f.distrito.codigo for f in filas if f.rasgos.ult4 >= dm.POCOS),
+        "listas": _listas(con_casos[:LISTA], filas), "inicios": _listas([f for f in pocos if f.esperado.p_brote >= P_MINIMA], pocos),
+        "conCasos": sorted(_codigos(con_casos)),
         "esperado": {f.distrito.codigo: round(f.esperado.casos, 1) for f in filas if f.esperado.casos >= 0.5},
         "pBrote": {f.distrito.codigo: round(f.esperado.p_brote, 3) for f in filas if f.esperado.p_brote >= 0.01}}
 
@@ -92,7 +95,7 @@ class Prueba(NamedTuple):
     semana: list
     modelo: str
     casos: float
-    #: lista → casos que captaron sus 50 distritos; ``tope`` es lo más que se podía.
+    #: lista → casos que captaron sus distritos, 50 o menos; ``tope`` es lo más que se podía con ese número.
     captados: dict[str, float]
     inicios: int
     #: lista → cuántos de los brotes que empezaron estaban en ella, y cuántos distritos marcó.
@@ -107,7 +110,7 @@ def comprueba(doc: dict, y: dict[str, float]) -> Prueba:
     con_rango = {c: rango(mu) for c, mu in doc["esperado"].items() if mu >= dm.BROTE and c in doc["conCasos"]}
     captados = {k: sum(y.get(c, 0) for c in v) for k, v in doc["listas"].items()}
     return Prueba(
-        doc["semana"], doc["modelo"], sum(y.values()), {**captados, "tope": sum(sorted(y.values(), reverse=True)[:LISTA])}, len(empezaron),
+        doc["semana"], doc["modelo"], sum(y.values()), {**captados, "tope": sum(sorted(y.values(), reverse=True)[:len(doc["listas"]["modelo"])])}, len(empezaron),
         {k: len(empezaron & set(v)) for k, v in doc["inicios"].items()}, len(doc["inicios"]["modelo"]),
         sum(lo <= y.get(c, 0) <= hi for c, (lo, hi) in con_rango.items()), len(con_rango))
 
@@ -152,15 +155,18 @@ def revisa(docs: list[dict], anios: dict[int, Anio], hoy: date) -> Registro:
     return Registro([comprueba(d, y) for d, y in pares if y is not None], [d for d in faltan if d not in perdidas], perdidas)
 
 
-def resumen(r: Registro) -> dict:
-    """Las semanas ya comprobadas, juntas y las ocho últimas una por una, y desde cuándo habrá la próxima."""
-    proxima = (_fin(r.pendientes[0]) + timedelta(days=ESPERA_DIAS)).isoformat() if r.pendientes else None
+def resumen(r: Registro, hoy: date) -> dict:
+    """Las semanas ya comprobadas, juntas y las ocho últimas una por una, y desde cuándo habrá la próxima. La que ya debió
+    comprobarse y espera datos no tiene fecha: no se promete un día que pasó."""
+    fechas = [_fin(d) + timedelta(days=ESPERA_DIAS) for d in r.pendientes]
+    proxima = next((f.isoformat() for f in fechas if f >= hoy), None)
     return {"emitidas": len(r.pruebas) + len(r.pendientes) + len(r.perdidas), "comprobadas": len(r.pruebas), "perdidas": len(r.perdidas),
             "proximaComprobacion": proxima, **suma(r.pruebas), "ultimas": [_una(p) for p in r.pruebas[-8:]]}
 
 
 #: Cuánto puede perder contra el mejor de los dos mapas antes de avisar, y con cuántos brotes. Con menos, casi siempre es azar:
-#: en la prueba hacia atrás, esta alarma habría sonado en 5 de 74 tramos de doce semanas por los casos y en 1 de 20 por los brotes.
+#: en la prueba hacia atrás, esta alarma habría sonado en 4 de 74 tramos de doce semanas por los casos y en 1 de 20 por los brotes; con
+#: seis semanas, en 6 de 75 y en 1 de 14.
 HOLGURA = {"alto50": 0.02, "entra": 0.05}
 #: Son unos 20 brotes: las listas de cuatro semanas seguidas comparten periodo y cada brote se cuenta unas cuatro veces.
 BROTES_MINIMOS = 80

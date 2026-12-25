@@ -113,6 +113,11 @@ class Observatorio(ext_cdc.Sesion):
         return caja["r"].content
 
 
+def renglon(exc: Exception) -> str:
+    """El texto de una falla en un solo renglón: lo que mande el servidor no puede dar órdenes a la corrida («::error::»)."""
+    return " ".join(str(exc).split())
+
+
 def _quieto(m: dict) -> bool:
     return m.get("busy") == "idle"
 
@@ -141,7 +146,7 @@ def observatorio(carpeta: Path, desde: int, hasta: int, sirve=lambda _: True) ->
             print(faltan.pop(0), "listo", flush=True)
         except (FuenteCaida, httpx.HTTPError) as exc:
             sesion, fallas = None, fallas + 1
-            print(faltan[0], "FALLA", type(exc).__name__, str(exc)[:160], flush=True)
+            print(faltan[0], "FALLA", type(exc).__name__, renglon(exc)[:160], flush=True)
             if fallas == INTENTOS:
                 raise FuenteCaida(f"{INTENTOS} fallas: faltan {', '.join(faltan)}. Vuelva a correr; sigue donde quedó.") from exc
             time.sleep(4)
@@ -183,21 +188,35 @@ def por_semana(filas: Iterable[tuple], anio: int) -> dict[str, list[int]]:
 HASTA_SEMANA = 26
 
 
+def _todavia_no(archivo: Path, anio: int, hoy: date) -> bool:
+    """Antes de que lleguen todos los casos solo se cierra si faltan más de dos semanas: sin ellas no hay lista en enero."""
+    d = den_archivo.lee(archivo / "casos" / f"{anio}.json", None)
+    return d is not None and den_archivo.semanas_del(anio) - d["semanas"] <= 2 and hoy < cierre_desde(anio)
+
+
 def cierre(archivo: Path, hoy: date, baja=observatorio) -> str:
-    """Completa ``casos/AAAA.json`` del año que terminó, si le falta. Devuelve qué hizo."""
+    """Completa ``casos/AAAA.json`` del año que terminó, si le falta. Devuelve qué hizo.
+
+    Si lo bajado no sirve, anota de qué fecha era en ``cierre-rechazado.json``: son 25 libros de un servidor lento, y no se piden
+    otra vez hasta que el Observatorio cambie."""
     este, semana = se_de(hoy)
-    anio = este - 1
+    anio, nota = este - 1, archivo / "cierre-rechazado.json"
     if semana > HASTA_SEMANA or not den_archivo.sin_cerrar(archivo, anio):
         return f"{anio} ya está cerrado o ya no se necesita"
-    if (archivo / "casos" / f"{anio}.json").is_file() and hoy < cierre_desde(anio):
+    if _todavia_no(archivo, anio, hoy):
         return f"{anio} se cierra desde el {cierre_desde(anio)}: antes faltan casos por llegar"
-    guardado = den_archivo.lee(archivo / "casos" / f"{anio}.json", {"corte": ""})["corte"]
+    visto = max(den_archivo.lee(archivo / "casos" / f"{anio}.json", {"corte": ""})["corte"], den_archivo.lee(nota, {"fecha": ""})["fecha"])
     with tempfile.TemporaryDirectory() as t:
-        fecha = baja(Path(t), anio, anio, lambda f: f.isoformat() > guardado)
+        fecha = baja(Path(t), anio, anio, lambda f: f.isoformat() > visto)
         if fecha is None:
-            return f"el Observatorio no es más nuevo que el archivo ({guardado})"
-        casos = por_semana((f for r in sorted(Path(t).glob("*_TOTAL.xlsx")) for f in libro(r, ("UBIGEO", "Ano", "Semana", "Casos"))), anio)
-    den_archivo.cierra(archivo, anio, fecha, casos)
+            return f"el Observatorio no es más nuevo que lo ya visto ({visto})"
+        try:
+            casos = por_semana((f for r in sorted(Path(t).glob("*_TOTAL.xlsx")) for f in libro(r, ("UBIGEO", "Ano", "Semana", "Casos"))), anio)
+            den_archivo.cierra(archivo, anio, fecha, casos)
+        except FuenteCaida as exc:
+            den_archivo.escribe(nota, {"fecha": fecha.isoformat(), "motivo": renglon(exc)})
+            raise
+    nota.unlink(missing_ok=True)
     return f"{anio} guardado con el Observatorio del {fecha}: {sum(map(sum, casos.values()))} casos"
 
 
@@ -321,7 +340,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         o.hace(o)
     except (FuenteCaida, FetchError, httpx.HTTPError) as exc:
-        print(f"::error::den-cierre-caido: {type(exc).__name__}: {str(exc)[:300]}", file=sys.stderr)
+        print(f"::error::den-cierre-caido: {type(exc).__name__}: {renglon(exc)[:300]}", file=sys.stderr)
         return 2
     return 0
 

@@ -101,16 +101,19 @@ def resumen(doc: dict) -> dict:
 def arma(m: Lectura, archivo: Path, ahora: datetime) -> dict:
     """Comprueba, archiva, pronostica, sella y verifica. Si la lectura no es creíble, no toca el archivo."""
     hoy, cortes = ahora.astimezone(LIMA).date(), den_archivo.lee(archivo / "cortes.json", {})
-    avisos = den_archivo.compara(m, cortes, archivo) + m.avisos
+    if m.corte > hoy:  # guardado, haría rechazar por viejas todas las lecturas hasta ese día
+        raise den_archivo.Rechazada(f"trae el corte del {m.corte}, que todavía no llega")
+    nuevos = den_archivo.compara(m, cortes, archivo)
+    avisos = den_archivo.recuerda(cortes, m.corte, nuevos) + m.avisos
     anios = den_archivo.lecturas(archivo, m)
     v = den_lista.ventana(anios, [d.codigo for d in dm.distritos()])
     filas = den_lista.pronostico(v)
-    den_archivo.archiva(archivo, m, cortes)
+    den_archivo.archiva(archivo, m, cortes, nuevos)
     den_aciertos.sella(archivo / "emitidos", den_aciertos.emitido(v, filas, m.corte, iso(ahora)))
     registro = den_aciertos.revisa(den_aciertos.sellados(archivo / "emitidos"), anios, hoy)
     avisos += (v.avisos + den_lista.saltos(v) + den_lista.silencios(v) + _avisos_de_fecha(m.corte, hoy)
                + _aviso_de_cierre(archivo, v.semana[0] - 1, hoy) + den_aciertos.juzga(registro))
-    return documento(m, v, filas, den_aciertos.resumen(registro), avisos, ahora)
+    return documento(m, v, filas, den_aciertos.resumen(registro, hoy), avisos, ahora)
 
 
 # --- Correr -----------------------------------------------------------------------------------------------------------------

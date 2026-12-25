@@ -4,8 +4,9 @@ La última semana que se usa terminó hace cuatro días o más. Antes de eso fal
 llegando se completan con lo que suele faltar según los días que pasaron (``COMPLETA``).
 
 Regla del tablero para datos de personas: de 1 a 4 casos no se da el número. Las casillas se tapan (``tapa``) antes de todo: el
-modelo cuenta 2 por cada una, este año y el anterior, así que ni una resta ni el pronóstico descubren lo que se ocultó. Probado
-hacia atrás, taparlas no le quita acierto (``docs/tablero/dengue.md``).
+modelo cuenta 2 por cada una, este año y el anterior, así que ni una resta ni el pronóstico descubren lo que se ocultó. Eso vale
+para lo que publica este programa: si en un departamento hay una sola casilla tapada, el total del departamento que publica el CDC
+la descubre. Probado hacia atrás, taparlas no le quita acierto (``docs/tablero/dengue.md``).
 """
 
 from __future__ import annotations
@@ -45,7 +46,7 @@ class Anio(NamedTuple):
 
 
 class SinAnioAnterior(FuenteCaida):
-    """En enero la sala ya no muestra diciembre, y el archivo del año anterior no está."""
+    """En enero la sala ya no muestra diciembre, y al archivo del año anterior le faltan más de dos semanas."""
 
 
 class Ventana(NamedTuple):
@@ -136,18 +137,18 @@ def _por_distrito(codigos: list[str], columnas: list[list]) -> dict[str, list]:
     return dict(zip(codigos, map(list, zip(*columnas))))
 
 
-def _alcanza(huecos: list[tuple[int, int]], anios: dict[int, Anio]) -> None:
-    """Hasta dos semanas se estiman con las de los lados; con más, no hay lista."""
+def _alcanza(huecos: list[tuple[int, int]]) -> None:
+    """Hasta dos semanas se estiman con las de los lados; con más, no hay lista. Son siempre del año anterior: las de este año hasta
+    la última cerrada vienen todas en la lectura."""
     if len(huecos) > 2:
-        falta = SinAnioAnterior if any(s[0] not in anios for s in huecos) else FuenteCaida
-        raise falta("faltan semanas anteriores: " + ", ".join(map(_se, huecos)))
+        raise SinAnioAnterior("faltan semanas anteriores: " + ", ".join(map(_se, huecos)))
 
 
 def ventana(anios: dict[int, Anio], codigos: list[str]) -> Ventana:
     semanas = _doce(ultima(anios))
     vistas = [_columna(s, anios, codigos) for s in semanas]
     huecos = [s for s, v in zip(semanas, vistas) if v is None]
-    _alcanza(huecos, anios)
+    _alcanza(huecos)
     completas = _sin_huecos([_completada(v, s, anios) for s, v in zip(semanas, vistas)])
     tapadas = [v or [None] * len(codigos) for v in vistas]
     pais = [anios[s[0]].pais[s[1] - 1] if v else None for s, v in zip(semanas, vistas)]
@@ -180,7 +181,7 @@ def saltos(v: Ventana) -> list[dict]:
     """Un distrito que se dispara de una semana a otra entra primero en la lista: se avisa que hay que comprobarlo. Con los casos
     como llegaron, sin completar: si ya así son cinco veces más, no es por la corrección del atraso."""
     saltan = [c for c, n in v.vistos.items() if (n[-1] or 0) >= max(SALTA_DESDE, SALTA * max(x or 0 for x in n[-5:-1]))]
-    return [aviso("den-salto", f"{_lugar(c)['nombre']}, {_lugar(c)['departamento']}: en la última semana tiene al menos {SALTA} veces los casos "
+    return [aviso("den-salto", f"{lugar(c)['nombre']}, {lugar(c)['departamento']}: en la última semana tiene al menos {SALTA} veces los casos "
                   "de cualquiera de las cuatro anteriores. Puede ser una carga de casos atrasados o un error: compruébelo antes de usarlo.") for c in saltan]
 
 
@@ -199,12 +200,13 @@ def pronostico(v: Ventana, modelo: Optional[dm.Modelo] = None) -> list[Fila]:
 
 
 def mas_casos(filas: list[Fila]) -> list[Fila]:
-    return sorted(filas, key=lambda f: (-f.esperado.casos, f.distrito.codigo))
+    """Los que ya tienen 10 casos o más en cuatro semanas (2 por cada casilla tapada), por los casos que se esperan. Los que tienen
+    menos van en ``puede_empezar``: ningún distrito sale en las dos listas."""
+    return sorted((f for f in filas if f.rasgos.ult4 >= dm.POCOS), key=lambda f: (-f.esperado.casos, f.distrito.codigo))
 
 
 def puede_empezar(filas: list[Fila]) -> list[Fila]:
-    """Con menos de 10 casos en cuatro semanas (2 por cada casilla tapada), por la probabilidad de llegar a 30 en las cuatro del
-    pronóstico."""
+    """Con menos de 10 casos en cuatro semanas, por la probabilidad de llegar a 30 en las cuatro del pronóstico."""
     return sorted((f for f in filas if f.rasgos.ult4 < dm.POCOS), key=lambda f: (-f.esperado.p_brote, f.distrito.codigo))
 
 
@@ -274,7 +276,7 @@ def razones(f: Fila, a: Alrededor) -> list[str]:
     return [t for peso, t in sorted(partes, key=lambda x: -x[0]) if t and peso >= 0.15 * f.esperado.casos]
 
 
-def _lugar(codigo: str) -> dict:
+def lugar(codigo: str) -> dict:
     e = gazetteer().label(codigo)
     return {"codigo": codigo, "nombre": e["name"], "provincia": e["province"], "departamento": e["department"]}
 
@@ -300,7 +302,7 @@ def _contexto(codigo: str) -> dict:
 
 
 def _esperado(f: Fila) -> dict:
-    return {**_lugar(f.distrito.codigo), "esperado": redondo(f.esperado.casos), "rango": rango(f.esperado.casos)}
+    return {**lugar(f.distrito.codigo), "esperado": redondo(f.esperado.casos), "rango": rango(f.esperado.casos)}
 
 
 def fila_alto(f: Fila, v: Ventana) -> dict:
@@ -312,15 +314,13 @@ def fila_alto(f: Fila, v: Ventana) -> dict:
 
 def fila_entra(f: Fila, a: Alrededor) -> dict:
     """Sin su número de casos ni el esperado: con tan pocos, el número esperado se pasa y lo que sirve es la probabilidad."""
-    return {**_lugar(f.distrito.codigo), "de100": de_cada_100(f.esperado.p_brote), "razones": razones(f, a), "contexto": _contexto(f.distrito.codigo)}
+    return {**lugar(f.distrito.codigo), "de100": de_cada_100(f.esperado.p_brote), "razones": razones(f, a), "contexto": _contexto(f.distrito.codigo)}
 
 
 def listas(v: Ventana, filas: list[Fila]) -> dict:
-    """``alto``: los 50 con más casos esperados. ``entra``: todos los que llegan a ``P_MINIMA``. ``otros``: los demás que ya tienen
-    10 casos o más, para que nadie crea que ahí no hay."""
-    cerca, orden = alrededor(v), mas_casos(filas)
-    alto = [f for f in orden[:LISTA] if f.esperado.casos >= dm.POCOS]
+    """``alto``: donde ya hay casos, los 50 con más casos esperados. ``otros``: los demás donde ya hay, para que nadie crea que ahí no
+    hay. ``entra``: donde hay menos de 10, todos los que llegan a ``P_MINIMA``."""
+    cerca, con_casos = alrededor(v), mas_casos(filas)
     entran = [f for f in puede_empezar(filas) if f.esperado.p_brote >= P_MINIMA]
-    otros = [f for f in orden[len(alto):] if f.rasgos.ult4 >= dm.POCOS]
-    return {"alto": [fila_alto(f, v) for f in alto], "entra": [fila_entra(f, cerca[f.distrito.codigo]) for f in entran],
-            "otros": [_esperado(f) for f in otros]}
+    return {"alto": [fila_alto(f, v) for f in con_casos[:LISTA]], "entra": [fila_entra(f, cerca[f.distrito.codigo]) for f in entran],
+            "otros": [_esperado(f) for f in con_casos[LISTA:]]}

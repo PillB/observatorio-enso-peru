@@ -10,6 +10,7 @@ que se comparan a mano salen del Excel que baja el botón de la misma página.
 from __future__ import annotations
 
 import gzip
+import importlib.util
 import json
 import sys
 import tempfile
@@ -26,6 +27,11 @@ SALA = json.loads(gzip.decompress((AQUI / "fixtures/tablero/dengue/sala-2026-12-
 CODIGOS = [d.codigo for d in dm.distritos()]
 AHORA = datetime(2026, 12, 25, 3, 0, tzinfo=timezone.utc)
 CONTRATO = AQUI.parents[1] / "docs/tablero/contrato"
+
+
+_spec = importlib.util.spec_from_file_location("validar_contrato", CONTRATO / "validar.py")
+validar = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(validar)
 
 
 def crudo(sala: dict) -> bytes:

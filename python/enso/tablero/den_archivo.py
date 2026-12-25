@@ -2,7 +2,8 @@
 
 * ``casos/AAAA.json``: la última lectura de cada año, con las casillas de 1 a 4 casos tapadas. La sala del CDC solo muestra el
   año en curso, así que en enero las semanas de diciembre salen de aquí. ``cierra`` completa el año que terminó.
-* ``cortes.json``: el total del país por semana en cada corte. Con él se compara cada lectura con la anterior.
+* ``cortes.json``: el total del país por semana en cada corte, y los avisos que nacieron al compararlo con el anterior. Duran siete
+  días: la corrida siguiente ya compara con el corte cambiado y no los volvería a dar.
 * ``pendiente.json``: una lectura que cambió demasiado y espera a que otros dos cortes la repitan.
 """
 
@@ -10,11 +11,11 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import NamedTuple, Optional
 
-from .den_lista import DIAS_MINIMOS, Anio, completa, dias, tapa
+from .den_lista import DIAS_MINIMOS, TAPADO, Anio, completa, dias, lugar, tapa
 from .den_modelo import SEMANAS
 from .den_sala import Lectura, aviso
 from .ext_base import FuenteCaida
@@ -22,6 +23,11 @@ from .ext_salud import _domingo_1, fechas_se
 
 #: Una lectura cuyas semanas cerradas pasan de lo que explica el atraso, o bajan más de un quinto, no se cree a la primera.
 SUBE_DEMAS, BAJA_DEMAS, MARGEN = 1.3, 0.8, 100
+#: Un distrito cuyas semanas ya leídas se duplican, o quedan en la mitad, de un corte al siguiente, y con 100 casos o más de
+#: diferencia: una carga de casos de semanas atrás, un borrado o un error.
+VECES, DESDE = 2, 100
+#: Cuántos días se repite un aviso que nació al comparar dos cortes.
+DURA_DIAS = 7
 #: Con cuántos cortes distintos que digan lo mismo se acepta. Un error de carga dura menos; una corrección de verdad se queda.
 REPITEN, IGUAL = 3, 0.05
 #: Días después de su última semana en que un año ya casi no cambia.
@@ -98,6 +104,30 @@ def _espera(carpeta: Path, m: Lectura, que: str) -> list[dict]:
     raise Rechazada(f"{que}. Se acepta si {REPITEN} cortes distintos lo repiten; van {len(cortes)}")
 
 
+def _conocidos(casos: dict, codigo: str, semanas: list[tuple[int, int]], corte: date) -> float:
+    """Los casos de un distrito en esas semanas, con lo que faltaba por llegar en ese corte y 2 por cada casilla tapada."""
+    v = casos.get(codigo)
+    return sum((TAPADO if (n := tapa(v[s[1] - 1])) is None else n) / completa(dias(s, corte)) for s in semanas) if v else 0.0
+
+
+def por_distrito(m: Lectura, antes: dict) -> list[dict]:
+    """Los distritos que cambiaron demasiado en las semanas que el corte anterior ya tenía. ``den_lista.saltos`` solo mira la última
+    semana contra las de atrás: una carga repartida en varias, o un distrito borrado, se ve comparando los dos cortes."""
+    viejo, avisos = date.fromisoformat(antes["corte"]), []
+    semanas = [(m.anio, s) for s in range(max(1, antes["semanas"] - SEMANAS + 1), antes["semanas"] + 1) if dias((m.anio, s), viejo) >= DIAS_MINIMOS]
+    for codigo in sorted({*antes["casos"], *m.casos}):
+        a, b = _conocidos(antes["casos"], codigo, semanas, viejo), _conocidos(m.casos, codigo, semanas, m.corte)
+        if abs(b - a) >= DESDE and max(a, b) >= VECES * min(a, b):
+            avisos.append(_cambio_de_distrito(lugar(codigo), b > a, viejo))
+    return avisos
+
+
+def _cambio_de_distrito(donde: dict, sube: bool, viejo: date) -> dict:
+    que, dice = ("den-salto", "el doble o más") if sube else ("den-borrado", "la mitad o menos")
+    return aviso(que, f"{donde['nombre']}, {donde['departamento']}: en las mismas semanas, ahora tiene {dice} de los casos que tenía en el corte "
+                 f"del {viejo:%d/%m/%Y}. Puede ser una carga de casos atrasados, una corrección o un error: compruébelo antes de usarlo.")
+
+
 def compara(m: Lectura, cortes: dict, carpeta: Path) -> list[dict]:
     """La lectura contra el corte anterior del mismo año. Los descartes bajan un poco los totales y los casos atrasados los
     suben; más que eso es una falla de la fuente, o una carga que hay que mirar."""
@@ -107,12 +137,23 @@ def compara(m: Lectura, cortes: dict, carpeta: Path) -> list[dict]:
     corte, d = max(antes.items())
     if m.corte.isoformat() < corte:
         raise Rechazada(f"trae el corte del {m.corte}, más viejo que el del {corte} ya leído")
+    trae, tenia = len(cerradas(m)), max(map(int, d["semanas"]), default=0)
+    if trae < tenia:
+        raise Rechazada(f"trae {trae} semanas terminadas y el corte del {corte} ya tenía {tenia}")
+    guardado = lee(carpeta / "casos" / f"{m.anio}.json", None)
+    distritos = por_distrito(m, guardado) if guardado else []
     que, razon = cambio(m, corte, d)
     if que:
-        return _espera(carpeta, m, que)
+        return _espera(carpeta, m, que) + distritos
     if razon < 0.97:
-        return [aviso("den-total-baja", f"Las semanas ya cerradas el {corte} bajaron {round(100 * (1 - razon))} % en esta lectura.")]
-    return []
+        return [aviso("den-total-baja", f"Las semanas ya cerradas el {corte} bajaron {round(100 * (1 - razon))} % en esta lectura."), *distritos]
+    return distritos
+
+
+def recuerda(cortes: dict, corte: date, nuevos: list[dict]) -> list[dict]:
+    """Los avisos de comparación de los últimos siete días y los de ahora."""
+    desde = (corte - timedelta(days=DURA_DIAS)).isoformat()
+    return [a for c, d in sorted(cortes.items()) if c > desde for a in d.get("avisos", [])] + nuevos
 
 
 # --- Guardar y leer ---------------------------------------------------------------------------------------------------------
@@ -121,12 +162,13 @@ def _anio_tapado(corte: date, n: int, casos: dict[str, list[int]]) -> dict:
     return {"corte": corte.isoformat(), "semanas": n, "casos": {c: [tapa(x) for x in v[:n]] for c, v in sorted(casos.items()) if sum(v[:n])}}
 
 
-def archiva(carpeta: Path, m: Lectura, cortes: dict) -> None:
+def archiva(carpeta: Path, m: Lectura, cortes: dict, nuevos: list[dict]) -> None:
     """La lectura con sus casillas de 1 a 4 tapadas, y las doce últimas semanas del país, las que mira el modelo: con ellas se mide el
-    atraso y se compara la lectura siguiente."""
+    atraso y se compara la lectura siguiente. ``nuevos``: los avisos de ``compara``, que se suman a los que ese corte ya tenía."""
     pais = cerradas(m)
     escribe(carpeta / "casos" / f"{m.anio}.json", {**_anio_tapado(m.corte, len(pais), m.casos), "pais": pais})
-    cortes[m.corte.isoformat()] = _resumida(m)
+    propios = cortes.get(m.corte.isoformat(), {}).get("avisos", []) + nuevos
+    cortes[m.corte.isoformat()] = {**_resumida(m), **({"avisos": propios} if propios else {})}
     escribe(carpeta / "cortes.json", dict(sorted(cortes.items())))
     (carpeta / "pendiente.json").unlink(missing_ok=True)
 
@@ -136,10 +178,10 @@ def _anio(doc: dict) -> Anio:
 
 
 def lecturas(carpeta: Path, m: Lectura) -> dict[int, Anio]:
-    """El año en curso y el anterior como quedó en el archivo."""
-    out = {m.anio: Anio(m.corte, len(m.pais), m.casos, m.pais)}
-    antes = lee(carpeta / "casos" / f"{m.anio - 1}.json", None)
-    return {**out, m.anio - 1: _anio(antes)} if antes else out
+    """El año en curso y todos los anteriores como quedaron en el archivo: una lista comprobada hace dos años se vuelve a contar
+    cada día, y sin su año saldría como perdida."""
+    antes = {int(r.stem): _anio(lee(r, None)) for r in sorted((carpeta / "casos").glob("[0-9]*.json"))}
+    return {**{a: d for a, d in antes.items() if a < m.anio}, m.anio: Anio(m.corte, len(m.pais), m.casos, m.pais)}
 
 
 # --- Cerrar el año que terminó ----------------------------------------------------------------------------------------------

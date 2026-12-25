@@ -7,24 +7,31 @@ const { run } = createRequire(import.meta.url)('../../../.github/scripts/dengue-
 const context = { repo: { owner: 'o', repo: 'r' } };
 const error = (status) => Object.assign(new Error(`HTTP ${status}`), { status });
 
-/** `rama`: lo que contesta GitHub al pedir el resumen: un texto, null si no existe (404) o un error. */
+/** `rama`: lo que contesta GitHub al pedir el resumen: un texto, null si no existe (404) o un error. `listas`: cuándo se guardó en
+ * la rama cada lista; GitHub devuelve las que caen entre `since` y `until`. */
 function mundo(issues = []) {
   const hechos = [], pedidos = [];
   const rest = {
     issues: {
       listForRepo: async () => ({ data: issues.filter((i) => i.state !== 'closed') }),
       create: async (p) => { hechos.push('abre'); issues.push({ number: 7, body: p.body, labels: p.labels }); },
-      createComment: async () => { hechos.push('comenta'); },
-      update: async (p) => { hechos.push(p.state); issues.find((i) => i.number === p.issue_number).state = p.state; },
+      createComment: async (p) => { hechos.push('comenta'); m.comentarios.push(p.body); },
+      update: async ({ issue_number: n, state, body }) => {
+        if (state) hechos.push(state);
+        Object.assign(issues.find((i) => i.number === n), state ? { state } : { body });
+      },
     },
   };
-  const m = { hechos, issues, pedidos, primera: '2026-12-01', mira: async (rama, ahora, mas = {}) => {
+  const m = { hechos, issues, pedidos, comentarios: [], listas: [], mira: async (rama, ahora, mas = {}) => {
     rest.repos = { getContent: async (p) => {
       pedidos.push(`${p.ref}:${p.path}`);
       if (rama === null) throw error(404);
       if (rama instanceof Error) throw rama;
       return { data: rama };
-    }, listCommits: async (p) => ({ data: Date.parse(m.primera) <= Date.parse(p.until) ? [{ sha: 'a' }] : [] }) };
+    }, listCommits: async (p) => {
+      assert.deepEqual([p.sha, p.path], ['data-dengue', 'publico/resumen.json']);
+      return { data: m.listas.map((f) => Date.parse(f)).filter((f) => f >= Date.parse(p.since || 0) && f <= Date.parse(p.until)) };
+    } };
     await run({ github: { rest }, context, core: { info() {} }, ahora: Date.parse(ahora), ...mas });
   } };
   return m;
@@ -83,40 +90,58 @@ test('no abre dos veces, se cierra al arreglarse y no toca otros issues', async 
   const issues = [{ number: 1, body: '<!-- enso-fp:tablero-ingesta -->' }];
   await mundo(issues).mira(con('2026-12-10'), HOY);
   const otra = mundo(issues);
-  await otra.mira(con('2026-12-10'), HOY);
+  await otra.mira(con('2026-12-10'), '2026-12-29T20:00:00-05:00');  // «hace 19 días» en vez de 18: es el mismo motivo
   assert.deepEqual(otra.hechos, []);
   const vuelve = mundo(issues);
-  await vuelve.mira(con('2026-12-28'), HOY);
+  await vuelve.mira(con('2026-12-28'), HOY, { bien: true });
   assert.deepEqual(vuelve.hechos, ['comenta', 'closed']);
   assert.equal(issues[0].state, undefined);
 });
 
-test('el vigilante de cada 6 horas abre si el flujo dejó de correr, no cierra y calla antes de la primera lista', async () => {
-  const issues = [], solo = { soloAbre: true };
-  const nunca = mundo(issues);
-  await nunca.mira(null, HOY, solo);
-  assert.deepEqual(nunca.hechos, []);
-  const parado = mundo(issues);
-  await parado.mira(con('2026-12-10'), HOY, solo);
-  assert.deepEqual(parado.hechos, ['abre']);
-  const bien = mundo(issues);
-  await bien.mira(con('2026-12-28'), HOY, solo);
-  assert.deepEqual(bien.hechos, []);
+test('solo lo cierra una corrida que terminó bien: ni con la fuente caída ni el vigilante de cada 6 horas', async () => {
+  const issues = [];
+  await mundo(issues).mira(con('2026-12-28'), HOY, { fallo: 'publicar' });
+  for (const [mas, hechos] of [[{ fallo: '', bien: false }, []], [{ esperaLaPrimera: true }, []], [{ fallo: '', bien: true }, ['comenta', 'closed']]]) {
+    const m = mundo(issues);
+    await m.mira(con('2026-12-28'), HOY, mas);
+    assert.deepEqual(m.hechos, hechos, JSON.stringify(mas));
+  }
 });
 
-test('avisa si el sitio dejó de recoger la lista, aunque la rama siga al día', async () => {
+test('si ya está abierto y aparece otro motivo, lo comenta una vez y solo ese', async () => {
+  const issues = [], dos = con('2026-12-28', 'den-peor-que-el-mapa', 'den-borrado');
+  await mundo(issues).mira(con('2026-12-28', 'den-peor-que-el-mapa'), HOY);
+  const m = mundo(issues);
+  await m.mira(dos, HOY, { bien: true });
+  await m.mira(dos, HOY, { bien: true });
+  assert.deepEqual(m.hechos, ['comenta']);
+  assert.match(m.comentarios[0], /texto de den-borrado/);
+  assert.doesNotMatch(m.comentarios[0], /den-peor-que-el-mapa/);
+  assert.match(issues[0].body, /texto de den-borrado[^]*texto de den-peor-que-el-mapa[^]*enso-fp:tablero-dengue/);
+});
+
+test('el vigilante de cada 6 horas abre si el flujo dejó de correr y calla antes de la primera lista', async () => {
+  for (const [rama, hechos] of [[null, []], [con('2026-12-10'), ['abre']], [con('2026-12-28'), []]]) {
+    const m = mundo();
+    await m.mira(rama, HOY, { esperaLaPrimera: true });
+    assert.deepEqual(m.hechos, hechos);
+  }
+});
+
+test('avisa si el sitio dejó de recoger la lista, y no si la rama se acaba de poner al día', async () => {
   const ahora = '2026-12-28T21:00:00Z', rama = con('2026-12-28');  // la rama se rehízo hace una hora, como todos los días
-  const sitio = (respuesta) => ({ soloAbre: true, sitio: 'https://sitio.example', fetch: async (url) => {
+  const sitio = (respuesta) => ({ sitio: 'https://sitio.example', fetch: async (url) => {
     assert.equal(url, 'https://sitio.example/tablero/dengue/resumen.json');
     if (respuesta === 'caído') throw new TypeError('fetch failed');
     return { status: respuesta ? 200 : 404, ok: Boolean(respuesta), json: async () => ({ generadoEn: respuesta }) };
   } });
-  for (const [respuesta, primera, hechos] of [
-    ['2026-12-27T08:59:00Z', '2026-12-01', ['abre']], ['2026-12-27T09:01:00Z', '2026-12-01', []], ['2026-12-28T20:00:00Z', '2026-12-01', []],
-    [null, '2026-12-01', ['abre']], [null, '2026-12-28', []], ['caído', '2026-12-01', []]]) {
+  const suya = '2026-12-24T20:03:00Z', justo = '2026-12-27T08:59:00Z', reciente = '2026-12-27T09:01:00Z';
+  for (const [respuesta, listas, hechos] of [
+    ['2026-12-24T20:00:00Z', [suya, justo], ['abre']], ['2026-12-24T20:00:00Z', [suya, reciente], []],
+    ['2026-12-28T20:00:00Z', [suya, justo], []], [null, [justo], ['abre']], [null, [reciente], []], ['caído', [justo], []]]) {
     const m = mundo();
-    m.primera = primera;
+    m.listas = listas;
     await m.mira(rama, ahora, sitio(respuesta));
-    assert.deepEqual(m.hechos, hechos, `${respuesta} ${primera}`);
+    assert.deepEqual(m.hechos, hechos, `${respuesta} ${listas}`);
   }
 });

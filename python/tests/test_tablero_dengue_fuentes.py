@@ -60,8 +60,8 @@ class Baja:
     """El Observatorio de mentira: anota si se le pidieron los libros y deja uno con las 52 semanas de los tres distritos."""
 
     def __init__(self, codigos, monkeypatch, fecha=date(2027, 1, 20)):
-        self.fecha, self.pedidos = fecha, 0
-        monkeypatch.setattr(df, "libro", lambda _ruta, _col: [(c, 2026, s, 40) for c in codigos for s in range(1, 53)])
+        self.fecha, self.pedidos, self.casos = fecha, 0, 40
+        monkeypatch.setattr(df, "libro", lambda _ruta, _col: [(c, 2026, s, self.casos) for c in codigos for s in range(1, 53)])
 
     def __call__(self, carpeta, desde, hasta, sirve):
         assert (desde, hasta) == (2026, 2026)
@@ -81,12 +81,15 @@ def _archivo(carpeta, corte: str, semanas: int, codigos) -> None:
     (date(2027, 1, 15), "2026-12-31", 51, 0, "se cierra desde el 2027-01-16"),
     (date(2027, 1, 21), "2026-12-31", 51, 1, "2026 guardado con el Observatorio del 2027-01-20: 6240 casos"),
     (date(2027, 1, 21), "2027-01-20", 52, 0, "ya está cerrado"),
-    (date(2027, 1, 21), "2027-01-21", 51, 0, "no es más nuevo que el archivo"),
-    (date(2027, 7, 6), "2026-12-31", 51, 0, "ya no se necesita"),
+    (date(2027, 1, 21), "2027-01-20", 51, 0, "no es más nuevo que lo ya visto (2027-01-20)"),
+    (date(2027, 1, 5), "2026-12-31", 50, 0, "se cierra desde el 2027-01-16"),
+    (date(2027, 1, 5), "2026-12-24", 49, 1, "2026 guardado"),
+    (date(2027, 7, 3), "2026-12-31", 51, 1, "2026 guardado"),
+    (date(2027, 7, 4), "2026-12-31", 51, 0, "ya no se necesita"),
     (date(2027, 1, 5), None, 0, 1, "2026 guardado")])
 def test_el_anio_se_cierra_solo_cuando_falta_y_ya_se_puede(tres, tmp_path, monkeypatch, hoy, corte, semanas, pide, dice):
-    """Sin archivo se baja en cuanto empieza el año: sin él no hay lista. Falla si se piden 25 libros cada día sin necesidad o si
-    se cierra antes de que terminen de llegar los casos."""
+    """Sin archivo, o si le faltan más de dos semanas, se baja en cuanto empieza el año: sin él no hay lista. Falla si se piden 25
+    libros cada día sin necesidad, si se cierra antes de que terminen de llegar los casos o si se deja de intentar antes de julio."""
     if corte:
         _archivo(tmp_path, corte, semanas, tres)
     baja = Baja(tres, monkeypatch)
@@ -94,6 +97,25 @@ def test_el_anio_se_cierra_solo_cuando_falta_y_ya_se_puede(tres, tmp_path, monke
     if pide:
         d = json.loads((tmp_path / "casos/2026.json").read_text())
         assert d["corte"] == "2027-01-20" and d["semanas"] == 52 and not den_archivo.sin_cerrar(tmp_path, 2026)
+
+
+def test_un_observatorio_que_no_sirve_no_se_baja_otra_vez_hasta_que_cambie(tres, tmp_path, monkeypatch):
+    """Son 25 libros de un servidor lento y dos corridas al día. Falla si el mismo Observatorio rechazado se pide de nuevo, si uno
+    más nuevo ya no se mira o si la nota queda después de cerrar el año."""
+    _archivo(tmp_path, "2026-12-31", 51, tres)
+    baja, hoy, nota = Baja(tres, monkeypatch), date(2027, 1, 21), tmp_path / "cierre-rechazado.json"
+    baja.casos = 400  # diez veces lo que decía el archivo
+    with pytest.raises(den_archivo.Rechazada):
+        df.cierre(tmp_path, hoy, baja)
+    assert json.loads(nota.read_text())["fecha"] == "2027-01-20" and "el archivo tenía" in json.loads(nota.read_text())["motivo"]
+    assert "no es más nuevo que lo ya visto (2027-01-20)" in df.cierre(tmp_path, hoy, baja) and baja.pedidos == 1
+    baja.fecha, baja.casos = date(2027, 1, 22), 40
+    assert "2026 guardado" in df.cierre(tmp_path, date(2027, 1, 23), baja) and baja.pedidos == 2 and not nota.exists()
+
+
+def test_un_error_de_la_fuente_sale_en_un_solo_renglon():
+    """Falla si un texto de fuera con saltos de línea llega al registro de Actions, donde un renglón puede ser una orden."""
+    assert df.renglon(FuenteCaida("HTTP 500\n::set-output name=x::1\r\n  fin")) == "HTTP 500 ::set-output name=x::1 fin"
 
 
 def test_si_el_observatorio_no_responde_el_cierre_sale_con_su_codigo(tmp_path, monkeypatch, capsys):

@@ -7442,8 +7442,8 @@
    "departamento": "Madre de Dios",
    "esperado": 7,
    "rango": [
-    1,
-    15
+    0,
+    16
    ]
   }
  ],
@@ -7462,16 +7462,16 @@
      "tope": 0.512
     },
     "50": {
-     "modelo": 0.684,
-     "mapa": 0.663,
-     "mapaDos": 0.677,
-     "tope": 0.735
+     "modelo": 0.681,
+     "mapa": 0.659,
+     "mapaDos": 0.673,
+     "tope": 0.731
     },
     "100": {
-     "modelo": 0.841,
-     "mapa": 0.824,
-     "mapaDos": 0.831,
-     "tope": 0.886
+     "modelo": 0.819,
+     "mapa": 0.804,
+     "mapaDos": 0.812,
+     "tope": 0.867
     }
    },
    "entra": {
@@ -7504,16 +7504,16 @@
        "tope": 0.565
       },
       "50": {
-       "modelo": 0.695,
-       "mapa": 0.69,
-       "mapaDos": 0.694,
-       "tope": 0.799
+       "modelo": 0.687,
+       "mapa": 0.683,
+       "mapaDos": 0.686,
+       "tope": 0.793
       },
       "100": {
-       "modelo": 0.85,
-       "mapa": 0.852,
-       "mapaDos": 0.852,
-       "tope": 0.942
+       "modelo": 0.752,
+       "mapa": 0.757,
+       "mapaDos": 0.759,
+       "tope": 0.863
       }
      },
      "entra": {
@@ -7540,22 +7540,22 @@
      "inicios": 72,
      "alto": {
       "20": {
-       "modelo": 0.495,
+       "modelo": 0.496,
        "mapa": 0.471,
        "mapaDos": 0.476,
        "tope": 0.54
       },
       "50": {
-       "modelo": 0.699,
-       "mapa": 0.693,
-       "mapaDos": 0.7,
-       "tope": 0.771
+       "modelo": 0.694,
+       "mapa": 0.687,
+       "mapaDos": 0.693,
+       "tope": 0.764
       },
       "100": {
-       "modelo": 0.857,
-       "mapa": 0.851,
-       "mapaDos": 0.851,
-       "tope": 0.918
+       "modelo": 0.8,
+       "mapa": 0.8,
+       "mapaDos": 0.803,
+       "tope": 0.872
       }
      },
      "entra": {
@@ -7594,10 +7594,10 @@
        "tope": 0.731
       },
       "100": {
-       "modelo": 0.829,
-       "mapa": 0.806,
-       "mapaDos": 0.821,
-       "tope": 0.879
+       "modelo": 0.825,
+       "mapa": 0.804,
+       "mapaDos": 0.82,
+       "tope": 0.878
       }
      },
      "entra": {
@@ -7630,16 +7630,16 @@
        "tope": 0.488
       },
       "50": {
-       "modelo": 0.679,
-       "mapa": 0.646,
-       "mapaDos": 0.672,
-       "tope": 0.715
+       "modelo": 0.678,
+       "mapa": 0.644,
+       "mapaDos": 0.67,
+       "tope": 0.712
       },
       "100": {
-       "modelo": 0.843,
-       "mapa": 0.822,
-       "mapaDos": 0.827,
-       "tope": 0.873
+       "modelo": 0.835,
+       "mapa": 0.815,
+       "mapaDos": 0.82,
+       "tope": 0.865
       }
      },
      "entra": {
@@ -7666,22 +7666,22 @@
      "inicios": 16,
      "alto": {
       "20": {
-       "modelo": 0.564,
-       "mapa": 0.565,
-       "mapaDos": 0.562,
+       "modelo": 0.563,
+       "mapa": 0.564,
+       "mapaDos": 0.56,
        "tope": 0.608
       },
       "50": {
-       "modelo": 0.737,
-       "mapa": 0.745,
-       "mapaDos": 0.739,
-       "tope": 0.803
+       "modelo": 0.707,
+       "mapa": 0.71,
+       "mapaDos": 0.703,
+       "tope": 0.765
       },
       "100": {
-       "modelo": 0.859,
-       "mapa": 0.866,
-       "mapaDos": 0.86,
-       "tope": 0.924
+       "modelo": 0.746,
+       "mapa": 0.751,
+       "mapaDos": 0.75,
+       "tope": 0.812
       }
      },
      "entra": {
@@ -7714,16 +7714,16 @@
        "tope": 0.501
       },
       "50": {
-       "modelo": 0.687,
-       "mapa": 0.676,
-       "mapaDos": 0.679,
-       "tope": 0.725
+       "modelo": 0.683,
+       "mapa": 0.673,
+       "mapaDos": 0.676,
+       "tope": 0.721
       },
       "100": {
-       "modelo": 0.845,
-       "mapa": 0.832,
-       "mapaDos": 0.834,
-       "tope": 0.88
+       "modelo": 0.826,
+       "mapa": 0.815,
+       "mapaDos": 0.816,
+       "tope": 0.86
       }
      },
      "entra": {
@@ -7749,13 +7749,13 @@
     "alto50": {
      "mapa": [
       0.021,
-      0.005,
-      0.03
+      0.006,
+      0.031
      ],
      "mapaDos": [
-      0.007,
-      -0.0,
-      0.011
+      0.008,
+      0.001,
+      0.012
      ]
     },
     "entra50": {
@@ -7770,6 +7770,11 @@
       0.138
      ]
     }
+   },
+   "alto50PorFecha": {
+    "menos": 19,
+    "mediana": 50,
+    "mas": 50
    },
    "publicada": {
     "desdeP": 0.1,
@@ -7856,6 +7861,17 @@
     }
    ],
    "rango": [
+    {
+     "desde": 0,
+     "n": 663,
+     "p10": 0.0,
+     "p90": 2.46,
+     "cobertura": [
+      0.867,
+      0.815,
+      0.911
+     ]
+    },
     {
      "desde": 10,
      "n": 2632,

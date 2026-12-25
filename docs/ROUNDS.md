@@ -19,9 +19,9 @@ la página van en otro.
 | R3 | Ocho rondas de rutas, abajo | Las fechas de 2021 a 2026 de `den_modelo.json` |
 | R4 | Ocho formas de fallar, abajo | Abajo |
 | R5 | Lector, modelo, listas, registro de aciertos y corrida diaria | Las del PR |
-| R6 | 108 errores puestos a propósito: 4 pasaron sin que nada fallara (muchas semanas buenas tapaban las malas, los avisos del juicio no llegaban al documento, el umbral de los inicios y una condición que sobraba). Se corrigieron y ahora se detectan los 108 | Las mismas |
+| R6 | 167 errores puestos a propósito, y las pruebas detectan todos. De los primeros 108, 4 pasaron sin que nada fallara (muchas semanas buenas tapaban las malas, los avisos del juicio no llegaban al documento, el umbral de los inicios y una condición que sobraba). Tras la segunda revisión se sumó al menos uno por cada límite nuevo | Las mismas |
 | R7 | Un ajuste de temperatura con error de 10 °C tomaba 0,0 °C por dato faltante; ahora se equivoca en 0,75 °C. La fórmula del ajuste ignoraba un tope; corregida, el resultado no cambió | `test_tablero_dengue_entrena.py` |
-| R7, revisión | Seis revisores en sesiones aparte vetaron cuatro puertas (G2, G3b y dos veces G5). Lo que encontraron y cómo quedó, abajo | Abajo |
+| R7, revisión | Seis revisores en sesiones aparte vetaron cuatro puertas (G2, G3b y dos veces G5). Otros seis, sobre lo corregido, vetaron una (G6). Lo que encontraron y cómo quedó, abajo | Abajo |
 | R8 | Informe en el PR. Sin verificar: el acierto con listas publicadas de verdad, que recién se puede medir desde el 6 de febrero de 2027; y el primer cambio de año | Sin prueba: es un informe |
 
 **Rondas de R3**
@@ -36,7 +36,8 @@ la página van en otro.
 | 6 | ¿Y de la quinta a la octava semana? | La ventaja crece, pero el rango es muy ancho: no se ofrece |
 | 7 | ¿Aguanta el atraso de la notificación y las casillas tapadas? | Sí: cambia menos de un punto en casos y hasta dos en inicios |
 | 8 | ¿Y con el brote de noviembre y diciembre? | Gana al mapa (63,7 contra 56,6 %), pero su número se queda corto |
-| 9, tras la revisión | ¿Cuánto acierta la lista «puede empezar» tal como se publica, y no otra de 50 distritos? | Encuentra 55,6 % de los inicios, no el 59,5 % que decía el documento. Contra un mapa de dos semanas gana en 2023 y 2024; los demás años, casi empata |
+| 9, tras la primera revisión | ¿Cuánto acierta la lista «puede empezar» tal como se publica, y no otra de 50 distritos? | Encuentra 55,6 % de los inicios, no el 59,5 % que decía el documento. Contra un mapa de dos semanas gana en 2023 y 2024; los demás años no hay una diferencia clara |
+| 10, tras la segunda | ¿Y si «más casos» solo tiene distritos que ya tienen 10 casos, para que ninguno salga en dos listas? | Capta 68,1 % en vez de 68,4 %, con menos distritos en semanas tranquilas, y su ventaja sobre los mapas no cambia (2,1 y 0,8 puntos) |
 
 **Lo que encontró la revisión**
 
@@ -52,21 +53,34 @@ la página van en otro.
 | La vigilancia del acierto solo miraba los casos, contra el mapa más fácil y con toda la historia junta | Mira casos y brotes, contra el mejor de los dos mapas y en las últimas doce semanas | `test_se_juzga_lo_de_ahora_y_no_lo_de_antes` |
 | Faltaba el crédito de la temperatura (ERA5-Land) | En los documentos y en las licencias | `test_los_ejemplos_del_contrato_son_lo_que_escribe_el_programa` |
 
-Al escribir esas pruebas aparecieron dos fallas más: el vigilante del sitio medía la edad de la lista de la rama, que se rehace dos veces al
+**Lo que encontró la segunda revisión, sobre lo corregido**
+
+| Hallazgo | Cómo quedó | Prueba |
+|---|---|---|
+| Veto: en semanas tranquilas un distrito podía salir en dos listas, el contrato nuevo lo rechazaba y la lista se habría congelado meses. Pasaba en 256 de 413 semanas desde 2019, y no en la muestra, que es del pico | Las listas ya no comparten distritos y se midieron de nuevo | `test_una_semana_tranquila_tambien_se_publica` |
+| Una carga falsa repartida en dos semanas, o un distrito borrado, pasaban sin aviso | Cada distrito se compara con su lectura anterior: `den-salto` y `den-borrado` | `test_una_carga_repartida_en_varias_semanas_se_avisa_siete_dias`, `test_un_distrito_que_desaparece_se_avisa` |
+| El aviso de un cambio grande duraba una corrida, y su incidencia se cerraba sola | Se guarda con su corte y dura siete días; la incidencia solo la cierra una corrida que terminó bien | La misma, y `dengue-vigila.test.mjs` |
+| Lo leído y lo sellado se guardaban aunque la lista no cumpliera su contrato | Se deshace todo lo de esa lectura; el año cerrado se conserva | `test_si_la_lista_no_cumple_su_contrato_no_queda_nada_de_esa_lectura` |
+| Tras unos días con la fuente caída, la vigilancia culpaba al sitio | Mira desde cuándo la rama tiene una lista más nueva que la del sitio | `dengue-vigila.test.mjs` |
+| Dos años después, lo comprobado salía como perdido | Se leen todos los años del archivo | `test_lo_comprobado_hace_dos_anios_se_sigue_contando` |
+| 13 de 38 errores nuevos puestos a propósito no hacían fallar nada | Pruebas en cada límite | Las del PR |
+| Cifras que decían de más: los mapas de noviembre se midieron sin los conteos de 1 a 4, y «le ganó por poco» en años que perdió | Corregidas en [dengue](tablero/dengue.md), con lo que no se puede rehacer dicho aparte | Sin prueba: es texto |
+
+Al escribir las pruebas de la primera revisión aparecieron dos fallas más: el vigilante del sitio medía la edad de la lista de la rama, que se rehace dos veces al
 día, y no habría avisado nunca; y solo se comparaban diez de las doce semanas que mira el modelo.
 
 ### Decision red team
 
-1. Los 50 primeros son los distritos grandes que todos conocen: ahí el modelo gana apenas 2,1 puntos al mapa de cuatro semanas y 0,7 al de dos. Does not apply: por eso hay dos listas, y la segunda es la que el mapa no contesta.
+1. Los 50 primeros son los distritos grandes que todos conocen: ahí el modelo gana apenas 2,1 puntos al mapa de cuatro semanas y 0,8 al de dos. Does not apply: por eso hay dos listas, y la segunda es la que el mapa no contesta.
 2. La mayoría de los marcados en «puede empezar» no tendrá un brote, y quien la use dejará de creerle. Trade-off T72.
 3. En un año sin precedente el modelo extrapola y se queda corto. Fixed: cada número va con su rango, no se da un total esperado del país y dos códigos avisan si el rango o el orden fallan (`test_se_avisa_si_un_mapa_de_casos_acierta_mas`, `test_se_avisa_si_el_rango_no_se_cumple`).
-4. Un departamento deja de notificar y su distrito baja en la lista, justo cuando está saturado. Fixed: `den-silencio` (`test_un_departamento_que_se_calla_se_avisa`). Gap: un distrito que se calla dentro de un departamento que sigue notificando no se detecta. Se midió: de 3 559 semanas con 50 casos o más, en 1,5 % los casos cayeron a menos de 40 %, y solo una de cada 40 de esas caídas rebotó, así que casi siempre son bajas de verdad.
+4. Un departamento deja de notificar y su distrito baja en la lista, justo cuando está saturado. Fixed: `den-silencio` (`test_un_departamento_que_se_calla_se_avisa`). Un distrito cuyas semanas ya leídas desaparecen también se avisa (`den-borrado`). Gap: uno que deja de notificar semanas nuevas dentro de un departamento que sigue no se detecta. Se midió: de 3 559 semanas con 50 casos o más, en 1,5 % los casos cayeron a menos de 40 %, y solo una de cada 40 de esas caídas rebotó, así que casi siempre son bajas de verdad.
 5. La tabla del atraso sale de una sola semana de un brote grande. Fixed: con otra tabla cambia uno de los 50 primeros como mucho, y `cortes.json` guarda cada corte. Gap: el atraso propio de cada departamento, que se podrá medir con unos meses de archivo.
 6. Si se fumiga donde la lista dice, ahí habrá menos casos y parecerá que falló. Gap: hace falta un registro de lo que se hizo en cada distrito, y no existe.
 7. Contradice al puntaje por departamento que otra persona del equipo propuso. Does not apply: aquel ordena departamentos por peligro, daños y capacidad; este, distritos por casos esperados. La página dirá qué ordena.
-8. Con los datos publicados se descubre un número de 1 a 4 casos. Fixed: las casillas se tapan antes del cálculo, así que ni una resta ni lo pronosticado las descubren, y no se guarda la semana que corre, cuando el total del país podría deberse a pocos distritos (`test_restar_no_revela_lo_que_se_tapo`, `test_el_archivo_no_guarda_la_semana_que_corre`).
+8. Con los datos publicados se descubre un número de 1 a 4 casos. Fixed: las casillas se tapan antes del cálculo, así que con los archivos de este programa ni una resta ni lo pronosticado las descubren (la página del CDC sí las da), y no se guarda la semana que corre, cuando el total del país podría deberse a pocos distritos (`test_restar_no_revela_lo_que_se_tapo`, `test_el_archivo_no_guarda_la_semana_que_corre`).
 9. La forma del modelo se eligió con los mismos años que se muestran, así que su ventaja está inflada. Gap: la página lo dice, y solo lo resuelve el registro de lo pronosticado, desde febrero de 2027.
-10. Quien ya mira un mapa de dos semanas gana poco: fuera de 2023 y 2024 casi empata. Gap: se dice con sus cifras por año, y si con las listas de verdad pierde, una incidencia lo pide retirar.
+10. Quien ya mira un mapa de dos semanas gana poco: fuera de 2023 y 2024 no hay una diferencia clara. Gap: se dice con sus cifras por año, y si con las listas de verdad pierde, una incidencia lo pide retirar.
 
 ## 2026-12-25 · Frases que decían más que los datos
 

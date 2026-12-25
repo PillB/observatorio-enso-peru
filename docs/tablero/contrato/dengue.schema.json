@@ -70,7 +70,7 @@
       "null"
      ],
      "minimum": 0,
-     "description": "Lo que notificó la fuente en las cuatro últimas semanas cerradas; null si una no se pudo leer"
+     "description": "Lo que notificó la fuente en las cuatro últimas semanas cerradas, a las que todavía les llegan casos; null si una no se pudo leer"
     },
     "anteriores4": {
      "type": [
@@ -138,7 +138,7 @@
      "description": "true si además hay semanas con 1 a 4 casos, que no se dan"
     }
    },
-   "description": "Casos notificados en cuatro semanas, sin contar las casillas tapadas"
+   "description": "Casos notificados en cuatro semanas, sin contar las casillas tapadas. A las últimas todavía les llegan casos"
   },
   "alto": {
    "type": "object",
@@ -557,6 +557,7 @@
     "entra",
     "porAnio",
     "diferencia",
+    "alto50PorFecha",
     "publicada",
     "probabilidad",
     "rango",
@@ -667,21 +668,21 @@
     "$ref": "#/$defs/alto"
    },
    "maxItems": 50,
-   "description": "Los 50 distritos con más casos esperados"
+   "description": "De los distritos con 10 casos o más en cuatro semanas (2 por cada semana con 1 a 4 casos), los 50 con más casos esperados. En semanas tranquilas son menos"
   },
   "entra": {
    "type": "array",
    "items": {
     "$ref": "#/$defs/entra"
    },
-   "description": "Todos los que llegan al 10 % de probabilidad de brote según el modelo"
+   "description": "De los que tienen menos de 10 casos, todos los que llegan al 10 % de probabilidad de brote según el modelo"
   },
   "otros": {
    "type": "array",
    "items": {
     "$ref": "#/$defs/otro"
    },
-   "description": "Los demás con 10 casos o más en cuatro semanas"
+   "description": "Los demás con 10 casos o más. Ningún distrito sale en dos listas"
   },
   "acierto": {
    "type": "object",

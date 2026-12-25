@@ -91,6 +91,53 @@ def test_lo_que_queda_a_medias_no_se_guarda_y_sin_cambios_no_hay_otra_version(nu
     assert len(_git(origen, "log", "--format=%s", "data-dengue").splitlines()) == 1
 
 
+def test_la_primera_corrida_con_la_fuente_caida_no_deja_rama_ni_otra_falla(nueva, tmp_path):
+    """Todavía no hay nada que subir. Falla si el paso de guardar sale en rojo: la vigilancia culparía al robot y no a la fuente."""
+    c = nueva("a")
+    assert c.paso("tablero-dengue.yml", "publicar", "Abrir el archivo de listas").returncode == 0
+    assert c.paso("tablero-dengue.yml", "publicar", "Guardar la lectura y las listas", c.temp / "dengue").returncode == 0
+    assert _git(tmp_path / "origen.git", "branch", "--list", "data-dengue") == ""
+
+
+def python_de_mentira(tmp_path: Path, sale: int = 0, cumple: int = 0) -> str:
+    """Un ``python`` que cierra el año, escribe la lectura de hoy en el archivo y los dos documentos, y sale con ``sale``; con 2 solo
+    anota la lectura dudosa. El validador sale con ``cumple``. Devuelve el PATH con el que se lo encuentra."""
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    (bin_ / "python").write_text(f"""#!/bin/bash
+case "$2" in
+  tools.dengue_fuentes) mkdir -p "$5/casos"; echo cerrado > "$5/casos/2025.json"; echo medio > "$5/casos/2025.tmp"; exit 0;;
+  enso.tablero.dengue) if [ {sale} = 2 ]; then echo duda > "$4/pendiente.json"; exit 2; fi
+    mkdir -p "$4/emitidos" "$6"; echo hoy > "$4/emitidos/2026-51.json"; echo hoy > "$4/cortes.json"
+    echo hoy > "$6/lista.json"; echo hoy > "$6/resumen.json"; exit {sale};;
+esac
+exit {cumple}
+""")
+    (bin_ / "python").chmod(0o755)
+    return f"{bin_}:{os.environ['PATH']}"
+
+
+@pytest.mark.parametrize("hay_rama", [True, False])
+@pytest.mark.parametrize("sale, cumple, de_hoy", [
+    (0, 0, dict.fromkeys(("cortes.json", "emitidos/2026-51.json", "publico/lista.json", "publico/resumen.json"), "hoy")),
+    (0, 1, {}), (1, 0, {}), (2, 0, {"pendiente.json": "duda"})])
+def test_si_la_lista_no_cumple_su_contrato_no_queda_nada_de_esa_lectura(nueva, tmp_path, hay_rama, sale, cumple, de_hoy):
+    """Los cuatro pasos seguidos; con ``sale`` en 1 el programa se cae después de escribir en el archivo. Falla si se guarda una lectura que nadie vio, que mañana sería «el corte anterior», o se sella una
+    lista que no se publicó; si el año recién cerrado o la lectura que espera confirmación se deshacen; o si se pierde lo que ya estaba."""
+    if hay_rama:
+        nueva("antes").publica("2026-12-24", **{"cortes.json": "ayer"})
+    c, camino, estado = nueva("hoy"), python_de_mentira(tmp_path, sale, cumple), {}
+    (c.repo / "python").mkdir()
+    for paso, donde in (("Abrir el archivo de listas", c.repo), ("Cerrar el año anterior, si le falta algo", c.repo / "python"),
+                        ("Leer la sala y armar las listas", c.repo / "python"), ("Guardar la lectura y las listas", c.temp / "dengue")):
+        estado[paso] = c.paso("tablero-dengue.yml", "publicar", paso, donde, GITHUB_OUTPUT=str(tmp_path / "salida"), PATH=camino).returncode
+    assert list(estado.values()) == [0, 0, sale or cumple, 0]
+    origen = tmp_path / "origen.git"
+    guardado = {f: _git(origen, "show", f"data-dengue:{f}").strip() for f in _git(origen, "ls-tree", "-r", "--name-only", "data-dengue").split()}
+    de_antes = {"cortes.json": "ayer", "publico/lista.json": "{}", "publico/resumen.json": '{"corte": "2026-12-24"}'} if hay_rama else {}
+    assert guardado == {**de_antes, "casos/2025.json": "cerrado", **de_hoy}
+
+
 @pytest.mark.parametrize("sale, cumple, llega", [(0, 0, True), (2, 0, False), (1, 0, False), (0, 1, False)])
 def test_solo_reemplaza_la_lista_una_corrida_buena_que_cumple_el_contrato(nueva, tmp_path, sale, cumple, llega):
     """Con un ``python`` de mentira que escribe dos documentos y sale con ``sale``, y un validador que sale con ``cumple``. Falla
@@ -99,15 +146,9 @@ def test_solo_reemplaza_la_lista_una_corrida_buena_que_cumple_el_contrato(nueva,
     (c.temp / "dengue/publico").mkdir(parents=True)
     (c.temp / "dengue/publico/lista.json").write_text("ayer")
     (c.repo / "python").mkdir()
-    bin_, salida = tmp_path / "bin", tmp_path / "salida"
-    bin_.mkdir()
-    (bin_ / "python").write_text(f"""#!/bin/bash
-if [ "$1" = -m ]; then mkdir -p "$6"; echo hoy > "$6/lista.json"; echo hoy > "$6/resumen.json"; exit {sale}; fi
-exit {cumple}
-""")
-    (bin_ / "python").chmod(0o755)
+    salida = tmp_path / "salida"
     r = c.paso("tablero-dengue.yml", "publicar", "Leer la sala y armar las listas", c.repo / "python", GITHUB_OUTPUT=str(salida),
-               PATH=f"{bin_}:{os.environ['PATH']}")
+               PATH=python_de_mentira(tmp_path, sale, cumple))
     assert (r.returncode == 0) == llega and salida.read_text() == f"rc={sale}\n"
     assert (c.temp / "dengue/publico/lista.json").read_text().strip() == ("hoy" if llega else "ayer")
 
@@ -146,18 +187,22 @@ def _node() -> str:
 
 @pytest.mark.parametrize("pruebas, publicar, rc, fallo", [
     ("success", "success", "0", ""), ("failure", "skipped", "", "pruebas"), ("success", "failure", "0", "publicar"),
-    ("success", "failure", "2", ""), ("success", "failure", "1", "publicar"), ("success", "failure", "", "publicar")])
+    ("success", "failure", "2", ""), ("success", "failure", "1", "publicar"), ("success", "failure", "", "publicar"),
+    ("success", "cancelled", "", "publicar"), ("cancelled", "skipped", "", "pruebas")])
 def test_que_falla_llega_a_la_vigilancia(pruebas, publicar, rc, fallo):
     """La expresión del YAML, evaluada: con estos operadores GitHub y JavaScript hacen lo mismo. Falla si una subida que no pudo,
-    una instalación rota o unas pruebas rojas pasan calladas, o si la caída del CDC se avisa como falla del robot."""
+    una instalación rota, unas pruebas rojas o un trabajo que se pasó de su tiempo salen callados, si la caída del CDC se avisa como
+    falla del robot o si cierra lo que se había avisado."""
     trabajo = yaml.safe_load((ROOT / ".github/workflows/tablero-dengue.yml").read_text(encoding="utf-8"))["jobs"]["vigilar"]
     assert trabajo["needs"] == ["pruebas", "publicar"] and trabajo["if"].startswith("always()") and trabajo["permissions"]["issues"] == "write"
     paso = trabajo["steps"][-1]
-    assert "fallo: process.env.FALLO" in paso["with"]["script"]
-    expresion = re.fullmatch(r"\$\{\{(.*)\}\}", paso["env"]["FALLO"])[1]
+    assert "fallo: process.env.FALLO, bien: process.env.BIEN === 'true'" in paso["with"]["script"]
     needs = {"pruebas": {"result": pruebas}, "publicar": {"result": publicar, "outputs": {"rc": rc}}}
-    r = subprocess.run([_node(), "-p", f"const needs = {json.dumps(needs)}; {expresion}"], capture_output=True, text=True, check=True)
-    assert r.stdout.strip("\n") == fallo
+
+    def vale(cual: str) -> str:
+        expresion = re.fullmatch(r"\$\{\{(.*)\}\}", paso["env"][cual])[1]
+        return subprocess.run([_node(), "-p", f"const needs = {json.dumps(needs)}; {expresion}"], capture_output=True, text=True, check=True).stdout.strip("\n")
+    assert (vale("FALLO"), vale("BIEN")) == (fallo, "true" if publicar == "success" else "false")
 
 
 def test_vigilancia_con_node():

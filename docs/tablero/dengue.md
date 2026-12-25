@@ -6,11 +6,11 @@ cambio aparte: hasta entonces, las listas se calculan, se guardan y se comprueba
 
 | Lista | Qué responde | Quiénes entran |
 |---|---|---|
-| **Más casos** (`alto`) | Dónde se esperan más casos | Los 50 distritos con más casos esperados |
+| **Más casos** (`alto`) | Donde ya hay dengue, dónde se esperan más casos | De los distritos con 10 casos o más en cuatro semanas, los 50 con más casos esperados. En semanas tranquilas son menos |
 | **Puede empezar** (`entra`) | Dónde puede empezar un brote | Todos los distritos con menos de 10 casos en cuatro semanas a los que el modelo da 10 % o más de llegar a 30 en las cuatro del pronóstico |
 | Otros con casos (`otros`) | ¿Y el mío? | Los demás distritos con 10 casos o más, con lo esperado y su rango |
 
-«Menos de 10 casos» cuenta los que faltan por llegar y 2 por cada semana con 1 a 4 casos, que no se dan.
+Ningún distrito sale en dos listas. «Menos de 10 casos» cuenta los que faltan por llegar y 2 por cada semana con 1 a 4 casos, que no se dan.
 
 Las dos primeras piden cosas distintas: en la primera hay que atender y cortar la transmisión; en la segunda todavía se puede
 llegar antes. Un mapa de casos contesta la primera casi igual de bien, y la segunda, peor.
@@ -39,14 +39,15 @@ en su publicación de las 23:37 y las 12:17.
 | Población, viviendas y servicio de agua | INEI, [Censos Nacionales 2025](https://redatamcpv2025.inei.gob.pe/) | Al ajustar el modelo |
 
 - **El distrito es el lugar probable de infección**, no el de residencia ni el del hospital. Lo dice la página del Observatorio;
-  la sala diaria no lo dice. Comparamos las dos: en las semanas 1 a 40 de 2026 suman 66 431 y 66 339 casos, y distrito por
-  distrito se apartan en 327. Es la misma serie.
+  la sala diaria no lo dice. Comparamos las dos: en las semanas 1 a 40 de 2026 suman 66 431 y 66 339 casos, y las
+  diferencias distrito por distrito, sin restar unas con otras, suman 364. Es la misma serie.
 - **No hay muertes aquí.** Las muertes por dengue del tablero salen de otra tabla del CDC ([externo](externo.md)).
 - **Cada lectura se comprueba.** La suma de los distritos de cada departamento tiene que dar la tabla nacional de la misma
   sala, con 1 % de tolerancia.
 - **De 1 a 4 casos no se da el número.** Es la regla del tablero para todo dato de personas, aunque la sala sí lo publique. La
   casilla se tapa antes del cálculo: el modelo recibe 2, así que tampoco se puede deducir de lo que pronostica. La semana que
-  corre no se guarda: con tan pocos distritos, el total del país descubriría las casillas tapadas.
+  corre no se guarda: con tan pocos distritos, el total del país descubriría las casillas tapadas. Esto vale para los archivos de
+  este programa: con la tabla que publica el CDC, los números de 1 a 4 se ven.
 - **El periodo de la temperatura habitual no está claro.** La página dice «1981–2020» en un lugar y «2001–2020» en otro. Para el
   modelo solo cuenta si hace más o menos calor en cada época.
 
@@ -80,7 +81,9 @@ rehacerla.
 
 **El cambio de año.** La sala solo muestra el año en curso. En enero, las semanas de diciembre salen de lo guardado en la rama, y
 desde el 16 de enero la corrida diaria baja del Observatorio el año que terminó y lo completa (25 libros; en una prueba completa
-tardó 12 minutos y medio). Entre tanto, las semanas que nadie alcanzó a leer cerradas se estiman con las de los lados, y se avisa.
+tardó 12 minutos y medio). Lo repite con cada edición nueva hasta que una sea del 16 de enero o de después, cuando ya casi no llegan
+casos. Entre tanto, hasta dos semanas que nadie alcanzó a leer cerradas se estiman con las de los lados, y se avisa. Si faltan más,
+no hay lista y el Observatorio se baja desde los primeros días de enero.
 
 ## Cuánto acierta
 
@@ -90,15 +93,18 @@ sin modelo: tomar los distritos con más casos en las últimas cuatro o dos sema
 
 | Lista | Modelo | Mapa de 4 semanas | Mapa de 2 semanas | Lo máximo posible |
 |---|---|---|---|---|
-| **Más casos:** parte de los casos del país que cayó en sus 50 distritos | 68,4 % | 66,3 % | 67,7 % | 73,5 % |
+| **Más casos:** parte de los casos del país que cayó en sus distritos | 68,1 % | 65,9 % | 67,3 % | 73,1 % |
 | **Puede empezar:** parte de los brotes que empezaron en ella | 55,6 % (47,8 a 62,5) | 42,4 % (34,1 a 51,0) | 47,5 % (42,4 a 53,7) | |
 
-- **En «más casos» la ventaja es chica:** 2,1 puntos sobre el mapa de cuatro semanas (0,5 a 3,0) y 0,7 sobre el de dos (0 a 1,1). Quien
-  ya mira un mapa de dos semanas casi no gana con esta lista. En 2025, un año tranquilo, los dos mapas acertaron un poco más.
+- **En «más casos» la ventaja es chica:** 2,1 puntos sobre el mapa de cuatro semanas (0,6 a 3,1) y 0,8 sobre el de dos (0,1 a 1,2).
+  Quien ya mira un mapa de dos semanas casi no gana con esta lista. En 2025, un año tranquilo, el de cuatro acertó un poco más. Los
+  mapas y el máximo se miden con tantos distritos como tuvo la lista ese día: casi siempre 50, y 19 la vez que menos.
 - **En «puede empezar» es clara contra un mapa y menor contra el otro:** 13,3 puntos (4,2 a 19,4) sobre el de cuatro semanas y 8,1
   (0,6 a 12,7) sobre el de dos. Los mapas marcan aquí el mismo número de distritos que el modelo: una mediana de 24 por fecha, entre
-  0 y 111. **Esa ventaja sale de 2023 y 2024, los años de brotes grandes.** En los otros cuatro empató con el mapa de dos semanas o
-  le ganó por poco.
+  0 y 111. **Esa ventaja sale de 2023 y 2024, los años de brotes grandes.** En los otros cuatro no hubo una diferencia clara con el
+  mapa de dos semanas: 120 brotes contra 118, de 233 (0,9 puntos, de −4,6 a 4,1). En 2021 y 2025 la lista encontró uno y dos menos.
+- **La regla del tablero ayuda un poco a esa cifra.** De los 505 inicios, 72 fueron en distritos que ya tenían 10 casos o más, repartidos
+  en semanas de 1 a 4 que aquí cuentan 2. Sin ellos, la lista encontró 50,6 % (219 de 433) y los mapas, 33,3 y 40,2 %.
 - **Una marca no es una certeza.** De cada 100 marcados, un brote empezó en 14 (8 a 21). La probabilidad del modelo se pasa; por eso
   el documento da lo que pasó de verdad con los marcados así:
 
@@ -109,26 +115,27 @@ sin modelo: tomar los distritos con más casos en las últimas cuatro o dos sema
   | 30 % o más | 171 | 49 | 29 (11 a 43) |
 
 - **El número esperado es grueso.** Con 300 o más casos esperados, 8 de cada 10 veces hubo entre la mitad y 2,25 veces lo dicho. Por
-  eso cada número va con su rango. Cuando el rango de un año se saca de los otros, lo ocurrido cae dentro 76 a 79 de cada 100 veces.
+  eso cada número va con su rango. Cuando el rango de un año se saca de los otros, lo ocurrido cae dentro 76 a 79 de cada 100 veces; con
+  menos de 10 casos esperados, 87, porque muchas veces no hubo ninguno.
 - **Como pronóstico entero, su error es 23 % menor** (14 a 32) que el de repetir las últimas cuatro semanas con su propia
   incertidumbre. Ganó los seis años, en 2026 por 8 %. La medida es el error ponderado de intervalos en escala logarítmica
   ([Bracher y otros](https://doi.org/10.1371/journal.pcbi.1008618), [Bosse y otros](https://doi.org/10.1371/journal.pcbi.1011393)).
 - **Con el brote creciendo rápido se queda corto.** En una prueba con los casos hasta el 14 de noviembre de 2026, y ajustado sin
   nada de 2026, el modelo esperaba 10 997 casos en la provincia de Lima y hubo 18 568. Aun así, sus 50 primeros captaron 63,7 %
-  de los casos del país, contra 56,6 y 60,1 % de los mapas, y «puede empezar» encontró 43 de 54 inicios con 85 distritos, contra 35 y
-  31. No se publica un total esperado del país: su rango no se ha medido, y se quedaría corto.
-- **No se dice si un distrito sube o baja.** Se probó: en 2026 «baja» acertó 43 de cada 100 veces.
+  de los casos del país, contra 56,6 y 60,1 % de los mapas, y «puede empezar» encontró 43 de 54 inicios con 85 distritos, contra 34 y
+  37. No se publica un total esperado del país: su rango no se ha medido, y se quedaría corto.
+- **No se dice si un distrito sube o baja.** Se probó: en 2026, de 171 veces que decía «baja», acertó en 43 de cada 100.
 
 Año por año. En «puede empezar», cuántos brotes encontró cada lista, todas con el mismo número de distritos:
 
 | Año | Fechas | Casos | Más casos: modelo | Mapa de 4 y de 2 semanas | Brotes que empezaron | Distritos marcados | Encontró el modelo | El mapa de 4 y el de 2 semanas |
 |---|---|---|---|---|---|---|---|---|
-| 2021 | 13 | 43 882 | 69,5 % | 69,0 y 69,4 % | 64 | 250 | 28 | 25 y 29 |
-| 2022 | 13 | 64 708 | 69,9 % | 69,3 y 70,0 % | 72 | 270 | 32 | 30 y 31 |
+| 2021 | 13 | 43 882 | 68,7 % | 68,3 y 68,6 % | 64 | 250 | 28 | 25 y 29 |
+| 2022 | 13 | 64 708 | 69,4 % | 68,7 y 69,3 % | 72 | 270 | 32 | 30 y 31 |
 | 2023 | 13 | 256 600 | 67,5 % | 65,1 y 66,4 % | 158 | 371 | 83 | 44 y 62 |
-| 2024 | 13 | 268 332 | 67,9 % | 64,6 y 67,2 % | 114 | 471 | 78 | 62 y 60 |
-| 2025 | 13 | 33 221 | 73,7 % | 74,5 y 73,9 % | 16 | 383 | 10 | 11 y 12 |
-| 2026 | 11 | 122 955 | 68,7 % | 67,6 y 67,9 % | 81 | 292 | 50 | 42 y 46 |
+| 2024 | 13 | 268 332 | 67,8 % | 64,4 y 67,0 % | 114 | 471 | 78 | 62 y 60 |
+| 2025 | 13 | 33 221 | 70,7 % | 71,0 y 70,3 % | 16 | 383 | 10 | 11 y 12 |
+| 2026 | 11 | 122 955 | 68,3 % | 67,3 y 67,6 % | 81 | 292 | 50 | 42 y 46 |
 
 Los intervalos salen de remuestrear fechas enteras en bloques de seis, porque los distritos de una misma fecha no son
 independientes. Hay tres razones para esperar algo menos en la realidad: las pruebas usan los casos ya corregidos y simulan el
@@ -137,14 +144,18 @@ atraso; la forma del modelo se eligió mirando esos mismos años; y seis años s
 ### Lo dicho contra lo que pasó
 
 La primera lista de cada semana se sella en `emitidos/AAAA-SS.json` y no se vuelve a escribir. Dos semanas después de que
-termina su periodo se compara con los casos: cuántos captaron los 50 primeros, cuántos de los brotes que empezaron estaban en
+termina su periodo se compara con los casos: cuántos captó «más casos», cuántos de los brotes que empezaron estaban en
 «puede empezar», lo mismo con los dos mapas de ese día y si el rango se cumplió. Sale en `acierto.vivo`. La primera comprobación será
 posible desde el 6 de febrero de 2027. Si 90 días después del periodo falta una de sus semanas, la lista se cuenta como perdida.
 
 Con seis semanas comprobadas se empieza a juzgar, y se miran las últimas doce del modelo en uso. Se abre una incidencia si capta 2
 puntos menos de casos que el mejor de los dos mapas, si encuentra 5 puntos menos de brotes o si lo ocurrido cayó dentro del rango
-menos de 65 de cada 100 veces. En la prueba hacia atrás, la primera alarma habría sonado en 5 de 74 tramos de doce semanas y la
-segunda en 1 de 20. La segunda espera a que haya unos 20 brotes: con menos, uno o dos lo cambian todo.
+menos de 65 de cada 100 veces. En la prueba hacia atrás, la primera alarma habría sonado en 4 de 74 tramos de doce semanas, y en 6 de 75
+de unas seis; la segunda, en 1 de 20 y en 1 de 14. La segunda espera a que haya unos 20 brotes: con menos, uno o dos lo cambian todo.
+
+**Los dos mapas de este registro ven algo menos que uno de verdad:** cuentan 2 por cada semana con 1 a 4 casos, como el modelo, porque
+guardar su lista con los conteos completos dejaría deducir algunos. En la prueba hacia atrás, donde sí los ven, encuentran 1,2 puntos más
+de los inicios (el de cuatro semanas) y 2,4 más (el de dos). Hay que restarle eso a la ventaja que salga aquí.
 
 **Límite de esa medida.** Si alguien fumiga donde la lista dice, habrá menos casos ahí y parecerá que la lista falló. Para saberlo
 hace falta anotar qué se hizo en cada distrito, y ese registro no existe.
@@ -155,7 +166,9 @@ Con 155 fechas de 2015 a 2026 y 679 brotes que empezaron, y cada año pronostica
 eligió la ruta, antes de tapar los conteos de 1 a 4; por eso sus cifras no son las de arriba. No se pueden rehacer con lo que hay en
 este repositorio: los casos hasta 2017 salieron de una
 [copia pública](https://github.com/MartinZapanaBerrospi/dengue-peru-analytics) de los datos abiertos del CDC, y el código de las rutas
-descartadas no se guardó. Lo que sí se puede rehacer es todo lo de «Cuánto acierta».
+descartadas no se guardó. Sí se puede rehacer lo que imprime `tools.dengue_entrena`: las dos tablas de «Cuánto acierta», la de cada 100
+marcados, los rangos y el error, con sus intervalos. No están en esa herramienta la prueba de noviembre de 2026, las alarmas de los tramos
+de semanas, los 72 inicios que ya tenían casos ni lo de «baja».
 
 | Ruta | 50 primeros: casos | 50 primeros: brotes | Qué se decidió |
 |---|---|---|---|
@@ -187,7 +200,7 @@ descartadas no se guardó. Lo que sí se puede rehacer es todo lo de «Cuánto a
   dónde caen los casos.
 - **No reemplaza las alertas del CDC Perú.** La única lista oficial por distrito que encontramos es la de la
   [alerta 001-2026](https://epipublic.dge.gob.pe/uploads/alertas/alertas_20261_09_145341.pdf), del 9 de enero: nombra 33 distritos con
-  casos en aumento. En las semanas siguientes captaron 64 % de los casos; los 33 primeros de este modelo, 68 %, y los del mapa, 70 %. Es
+  casos en aumento. En las semanas siguientes captaron 64 % de los casos; los 31 que habría tenido esta lista, 69 %, lo mismo que los 31 primeros de un mapa de cuatro semanas. Es
   una sola fecha, con pocos casos (1 835 en el país), y aquella lista no buscaba ordenar por número de casos.
 - **No dice cuándo ni dónde dentro del distrito.** La fuente no baja de distrito.
 - **No mide gravedad, camas ni capacidad de respuesta.**
@@ -199,19 +212,22 @@ descartadas no se guardó. Lo que sí se puede rehacer es todo lo de «Cuánto a
 
 ## Cuando algo falla
 
-Si la sala no responde o su lectura no es creíble, la corrida falla y no toca la lista: quedan la anterior y su fecha. La
-incidencia «La lista de dengue por distrito necesita revisión» se abre en cuatro casos: un corte de más de 7 días, un código marcado
-con «sí», una corrida que falló por algo que no es la fuente, o un sitio que lleva más de 36 horas sin recoger la lista nueva. Se
-cierra sola. Qué hacer con cada uno: [operaciones](../operaciones.md#dengue-por-distrito).
+Si la sala no responde o su lectura no es creíble, la corrida falla y no toca la lista: quedan la anterior y su fecha. Si la lista nueva
+no cumple su contrato, se deshace todo lo de esa lectura: no se guarda ni se sella nada que nadie vio. La incidencia «La lista de dengue
+por distrito necesita revisión» se abre en cuatro casos: un corte de más de 7 días, un código marcado con «sí», una corrida que falló
+por algo que no es la fuente, o un sitio que lleva más de 36 horas sin recoger la lista nueva. Si ya está abierta y aparece otro motivo,
+lo comenta. La cierra la siguiente corrida que termina bien y sin motivos. Los avisos que nacen al comparar un corte con el anterior
+(`den-cambio-grande`, `den-total-baja`, `den-borrado` y parte de `den-salto`) duran siete días. Qué hacer con cada uno: [operaciones](../operaciones.md#dengue-por-distrito).
 
 | Código | Qué pasó | ¿Incidencia? |
 |---|---|---|
 | `den-sala-caida` | La sala no respondió, cambió o llegó incompleta. No se escribe nada | Tras 7 días |
-| `den-lectura-rechazada` | Llegó entera, pero no es creíble: un corte más viejo, una semana ya cerrada que creció más de lo que explica el atraso, o un total que bajó más de 20 %. No se escribe nada. Si tres cortes distintos repiten lo mismo, se acepta | Tras 7 días |
-| `den-sin-anio-anterior` | Es enero y faltan más de dos semanas de diciembre: el archivo del año anterior no está. No se escribe nada hasta que el Observatorio lo complete | Tras 7 días |
+| `den-lectura-rechazada` | Llegó entera, pero no es creíble. No se escribe nada. Una semana ya cerrada que creció más de lo que explica el atraso, o un total que bajó más de 20 %, se acepta si tres cortes distintos lo repiten. Un corte más viejo que el ya leído, uno con fecha futura o uno con menos semanas no se acepta nunca | Tras 7 días |
+| `den-sin-anio-anterior` | Es enero y faltan más de dos semanas de diciembre: el archivo del año anterior no está o quedó corto. No se escribe nada hasta que el Observatorio lo complete | Tras 7 días |
 | `den-cambio-grande` | Tres cortes repitieron un cambio grande y se aceptó | Sí |
 | `den-total-baja` | Las semanas ya cerradas bajaron entre 3 y 20 %. Se usa, y se dice | No |
-| `den-salto` | Un distrito tiene 100 casos o más en la última semana, cinco veces los de cualquiera de las cuatro anteriores. Pasó 3 veces en 455 semanas desde 2018: puede ser una carga de casos atrasados | Sí |
+| `den-salto` | Un distrito tiene 100 casos o más en la última semana, cinco veces los de cualquiera de las cuatro anteriores: pasó 3 veces en 455 semanas desde 2018. O de un corte al siguiente tiene el doble o más de casos en las mismas semanas, con 100 o más de diferencia. Puede ser una carga de casos atrasados | Sí |
+| `den-borrado` | De un corte al siguiente, un distrito quedó con la mitad o menos de sus casos en las mismas semanas, y son 100 o más. Puede ser una corrección o un error: que salga de la lista no quiere decir que el brote terminó | Sí |
 | `den-silencio` | Un departamento con 100 casos o más bajó a menos de la mitad de una semana a otra. Pasó en 16 de 1 582 semanas desde 2018: lo más probable es que falte notificación | No |
 | `den-suma` | Los distritos de un departamento no suman lo que dice la tabla nacional | No |
 | `den-sin-codigo` | Un distrito de la sala no está en la lista de distritos. Sus casos no se cuentan | Sí |
@@ -247,8 +263,9 @@ ejemplos del contrato con `python tests/dengue_muestra.py` y corrija las cifras 
 | `publico/lista.json` | El documento `tablero-dengue/1` ([contrato](contrato/dengue.schema.json), [ejemplo](contrato/ejemplos/dengue.json)) |
 | `publico/resumen.json` | `tablero-dengue-resumen/1`: lo mínimo para la línea de «Lo que viene» ([contrato](contrato/dengue-resumen.schema.json)) |
 | `casos/AAAA.json` | La última lectura de cada año, con las casillas de 1 a 4 tapadas (`null`) y el total del país por semana |
-| `cortes.json` | El total del país en las doce últimas semanas, en cada corte |
+| `cortes.json` | El total del país en las doce últimas semanas, en cada corte, y los avisos que salieron al compararlo con el anterior |
 | `pendiente.json` | Una lectura que cambió demasiado y espera a que otros cortes la repitan. Solo está mientras espera |
+| `cierre-rechazado.json` | De qué fecha era el Observatorio que no sirvió para cerrar el año, para no bajarlo otra vez. Solo está hasta que uno sirva |
 | `emitidos/AAAA-SS.json` | La lista sellada de cada semana |
 
 La historia de la rama conserva cada lectura diaria por distrito, que ninguna fuente guarda: con ella se podrá medir el atraso de

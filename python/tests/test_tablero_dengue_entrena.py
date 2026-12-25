@@ -148,6 +148,16 @@ def test_una_fecha_hecha_a_mano():
     assert [(f[f"marcados_{j}"], f[f"empezaron_{j}"]) for j in range(4)] == [(1, 0), (1, 0), (1, 1), (0, 0)]
 
 
+def test_mas_casos_se_mide_con_los_distritos_que_salen():
+    """En una semana tranquila solo ``c1`` y ``c3`` tenían 10 casos: la lista es de dos aunque ``c0`` sea el de más casos esperados.
+    Falla si se mide una lista que no es la que se publica, o si a los mapas y al tope se les dan más distritos que a ella."""
+    y, conocido = np.array([500.0, 40, 30, 20]), np.array([8.0, 10, 9, 60])
+    d = de.Tabla(np.zeros(4), np.arange(4), None, None, None, conocido, np.array([8.0, 1, 9, 2]), conocido, y)
+    f = de.fila_origen(d, de.Pronostico(np.array([700.0, 5, 90, 30]), np.ones(4), np.full(4, 0.05)))
+    assert (f["distritos50"], f["modelo50"], f["mapa50"], f["mapaDos50"], f["tope50"]) == (2, 60, 60, 530, 540)
+    assert de.por_fecha([{"n": 7.0}, {"n": 50.0}, {"n": 19.0}], "n") == {"menos": 7, "mediana": 19, "mas": 50}
+
+
 def test_la_lista_publicada_se_cuenta_entera():
     """Dos fechas de distinto tamaño. Falla si se promedian las fechas o si la parte hallada se divide entre los marcados."""
     filas = [{"publicados": 10.0, "hallados": 4.0, "mapaHallados": 2.0, "mapaDosHallados": 3.0, "inicios": 5.0},

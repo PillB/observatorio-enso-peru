@@ -89,18 +89,31 @@ jobs:
         continue-on-error: true
         timeout-minutes: 45
         working-directory: python
-        run: python -m tools.dengue_fuentes cierre --archivo "$RUNNER_TEMP/dengue"
-      # Con la sala caída o una lectura que no es creíble sale con 2 y no toca la lista: queda la de ayer. Tampoco la reemplaza
-      # una que no cumpla el contrato.
+        run: |
+          rc=0; python -m tools.dengue_fuentes cierre --archivo "$RUNNER_TEMP/dengue" || rc=$?
+          # Queda anotado aparte: si la lista de hoy no cumple su contrato, lo de hoy se deshace y esto no.
+          cd "$RUNNER_TEMP/dengue"
+          git add -A -- . ':!*.tmp'
+          git diff --cached --quiet || git commit -qm "data(dengue): cierre del año anterior"
+          exit "$rc"
+      # Con la sala caída o una lectura que no es creíble sale con 2 y no toca la lista: queda la de ayer. Si el programa se cae a
+      # medias o la lista nueva no cumple el contrato, se deshace todo lo de hoy: guardada, la lectura sería «el corte anterior» y
+      # quedaría sellada una lista que nadie vio.
       - name: Leer la sala y armar las listas
         id: lista
         working-directory: python
         run: |
           rc=0; python -m enso.tablero.dengue --archivo "$RUNNER_TEMP/dengue" --salida "$RUNNER_TEMP/nuevo" || rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
-          [ "$rc" = 0 ] || exit "$rc"
-          python ../docs/tablero/contrato/validar.py dengue "$RUNNER_TEMP/nuevo/lista.json"
-          python ../docs/tablero/contrato/validar.py dengue-resumen "$RUNNER_TEMP/nuevo/resumen.json"
+          [ "$rc" != 2 ] || exit 2
+          if ! { [ "$rc" = 0 ] \
+              && python ../docs/tablero/contrato/validar.py dengue "$RUNNER_TEMP/nuevo/lista.json" \
+              && python ../docs/tablero/contrato/validar.py dengue-resumen "$RUNNER_TEMP/nuevo/resumen.json"; }; then
+            git -C "$RUNNER_TEMP/dengue" clean -fdxq
+            if git -C "$RUNNER_TEMP/dengue" rev-parse -q --verify HEAD; then git -C "$RUNNER_TEMP/dengue" reset -q --hard; fi
+            echo "::error::La lista de hoy no se terminó de armar o no cumple su contrato: no se guarda nada de esta lectura."
+            exit 1
+          fi
           mkdir -p "$RUNNER_TEMP/dengue/publico"
           mv "$RUNNER_TEMP"/nuevo/*.json "$RUNNER_TEMP/dengue/publico/"
       # También si el paso anterior falló: el año cerrado y la lectura dudosa que espera confirmación se guardan.
@@ -109,8 +122,8 @@ jobs:
         working-directory: ${{ runner.temp }}/dengue
         run: |
           git add -A -- . ':!*.tmp'
-          git diff --cached --quiet && exit 0
-          git commit -qm "data(dengue): lectura del $(TZ=America/Lima date +%F)"
+          git diff --cached --quiet || git commit -qm "data(dengue): lectura del $(TZ=America/Lima date +%F)"
+          git rev-parse -q --verify HEAD > /dev/null || exit 0  # rama nueva y nada que guardar
           for i in 1 2 3; do
             git push origin data-dengue && exit 0
             sleep $((i * 15))
@@ -134,10 +147,12 @@ jobs:
           sparse-checkout: .github/scripts
       - uses: actions/github-script@v9
         env:
-          # Salir con 2 es una falla de la fuente: esa solo se avisa cuando la lista se pone vieja.
           SITE_URL: ${{ vars.SITE_URL || 'https://enso-peru.pages.dev/' }}
-          FALLO: ${{ needs.pruebas.result == 'failure' && 'pruebas' || (needs.publicar.result == 'failure' && needs.publicar.outputs.rc != '2' && 'publicar') || '' }}
+          BIEN: ${{ needs.publicar.result == 'success' }}
+          # Salir con 2 es una falla de la fuente: esa solo se avisa cuando la lista se pone vieja, y no cierra nada. Pasarse del
+          # tiempo límite sale como «cancelled» y también es una falla.
+          FALLO: ${{ needs.pruebas.result != 'success' && 'pruebas' || (needs.publicar.result != 'success' && needs.publicar.outputs.rc != '2' && 'publicar') || '' }}
         with:
           script: |
             const { run } = require('./.github/scripts/dengue-vigila.cjs');
-            await run({ github, context, core, fallo: process.env.FALLO, sitio: process.env.SITE_URL });
+            await run({ github, context, core, fallo: process.env.FALLO, bien: process.env.BIEN === 'true', sitio: process.env.SITE_URL });
