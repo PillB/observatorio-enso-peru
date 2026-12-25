@@ -115,9 +115,12 @@ def _producto(f: dict[str, str]) -> str:
     return f"[{f['producto']}]({f['url']})" if f["url"] else f["producto"]
 
 
+def _codigos(celda: str) -> str:
+    return ", ".join(f"`{x}`" for x in lista(celda)) or "—"
+
+
 def _fila_entidad(f: dict[str, str]) -> list[str]:
-    tablas, lectores = (", ".join(f"`{x}`" for x in lista(f[campo])) or "—" for campo in ("tablas", "lector"))
-    return [f["entidad"], _producto(f), f["frecuencia"], f["acceso_24dic"], tablas, lectores]
+    return [f["entidad"], _producto(f), f["frecuencia"], f["acceso_24dic"], _codigos(f["tablas"]), _codigos(f["lector"])]
 
 
 def _fila_frecuencia(frecuencia: str, fuentes: Filas) -> list[object]:

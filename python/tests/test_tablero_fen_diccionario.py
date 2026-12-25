@@ -67,12 +67,16 @@ def test_sintetico_una_fila_con_celdas_de_mas_o_de_menos_no_pasa(tmp_path, fila)
         D.lee(tmp_path / "t.csv")
 
 
-def test_cada_lector_nombrado_existe_y_los_totales_de_una_entidad_conocida():
+def test_cada_lector_nombrado_existe():
     _, fuentes = D.lee(D.BASE / "diccionario" / "fuentes.csv")
-    paquete = D.RAIZ / "python" / "enso"
+    modulos = {p.stem for p in (D.RAIZ / "python" / "enso").rglob("*.py")}
     lectores = {x for f in fuentes for x in D.lista(f["lector"])}
-    assert lectores and all(any((paquete / sub / f"{x}.py").exists() for sub in (".", "tablero", "feeds")) for x in lectores)
-    # Comprobado a mano en el código: la réplica y gob.pe del informe del ENFEN las leen dos módulos distintos.
+    assert lectores and lectores <= modulos
+
+
+def test_los_datos_de_dos_entidades_conocidas():
+    _, fuentes = D.lee(D.BASE / "diccionario" / "fuentes.csv")
+    # Comprobado a mano en el código: el informe del ENFEN lo leen dos módulos distintos.
     assert [f["lector"] for f in fuentes if f["id"] == "enfen-informe"] == ["reports;gobpe_enfen"]
     # Escrito a mano desde tablas.json: las tres tablas de la ANA salen de tres reportes del SNIRH.
     assert {(f["frecuencia"], f["tablas"]) for f in fuentes if f["entidad"] == "ANA"} == {

@@ -13,7 +13,7 @@ el sitio, así que no necesita un lugar acordado en el PR 234. Documento:
 |---|---|---|
 | R0 | `tablas.json` describe cada tabla, pero nada decía qué significa una columna. Riesgos ya vistos: leer una ausencia como cero y sumar unidades distintas. No hay otro PR abierto con lo mismo | no test: no hay una falla pasada de esto |
 | R1 | Meta: que cada tabla tenga su fuente y cada columna su significado, y que se note si dejan de coincidir. Puertas: G1, G5 y G6 | `test_el_diccionario_describe_las_tablas_y_sus_cuadros_estan_al_dia` |
-| R2 | Las frecuencias salen de la evaluación del 24 de diciembre que ya está en `tablas/fuentes.csv`, sin consultas nuevas. Los lectores se tomaron de `python/enso` | `test_cada_lector_nombrado_existe_y_los_totales_de_una_entidad_conocida` |
+| R2 | Las frecuencias salen de la evaluación del 24 de diciembre que ya está en `tablas/fuentes.csv`, sin consultas nuevas. Los lectores se tomaron de `python/enso` | `test_cada_lector_nombrado_existe`, `test_los_datos_de_dos_entidades_conocidas` |
 | R3 | Rutas: solo un documento (envejece sin avisar), ampliar `tablas.json` (lo lee `tablero_fen` y mezclaría 212 columnas con el corte de cada tabla) o dos CSV comprobados. Se eligió la tercera | Las sintéticas de tabla cambiada |
 | R4 | Cinco maneras de fallar, abajo | La de cada fila |
 | R5 | Dos CSV, un documento con cuadros generados y `tools/tablero_fen_diccionario.py`, sin dependencias nuevas | `tests/test_tablero_fen_diccionario.py` |
