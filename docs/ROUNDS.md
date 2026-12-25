@@ -3,6 +3,21 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · La franja de la portada detuvo la publicación
+
+Al unir el cambio que sigue, la corrida que publica falló en `test_home_answers_before_the_freshness_panel_on_a_phone`: con
+los datos de ese día (cinco peligros en rojo) la franja nueva medía unos 240 px y el estado del ENFEN empezaba a 583 de 664. El
+sitio anterior siguió en línea, con sus niveles equivocados. Las pruebas del PR usan la publicación de prueba, que tiene pocos avisos.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | La franja contaba nombres de departamentos (más de diez, se dice cuántos). Con cinco peligros, sus títulos, lo que viene y las dudas ocupan más que los nombres. Además, el día con más avisos es el día en que no publicar cuesta más | La corrida 51763019885 |
+| R1 | Meta: que la franja quepa con cualquier combinación de avisos y no esconda ninguno | `CABEN` y las dos pruebas de abajo |
+| R2 | Rutas: quitar o aflojar la prueba (esconde el problema); bajar la franja bajo el ENFEN (el rojo deja de ser lo primero); o decir lo mismo de lo más completo a lo más corto y usar la primera forma que cabe. La tercera | |
+| R3 | Ceden en este orden: los nombres de los que vienen, las razones de la duda, los nombres de ahora donde hay más de tres. Todo está en el detalle, y su título lo dice. La alerta de tsunami de la DHN no se acorta | `avisos-hoy.test.mjs`: «si no cabe, dice cuántos» |
+| R4 | En el teléfono la portada ya no lleva la línea «Estados oficiales y mediciones recientes»: es un renglón menos antes de lo urgente | `test_la_franja_cabe_en_un_telefono` |
+| R6 | 1 500 combinaciones al azar: ninguna pasa de `CABEN` letras y ningún departamento falta en el detalle. En el navegador, cinco noches cargadas | «con cualquier combinación de avisos…» |
+
 ## 2026-12-25 · El nivel es del lugar y del día, en todo el Boletín
 
 Ocho personas simuladas usaron todas las pestañas en copias locales. La que hizo de vecina de un departamento amarillo

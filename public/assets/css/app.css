@@ -143,7 +143,7 @@ a.icon-btn { text-decoration: none; }
 .hoy ul { padding-left: 18px; }
 .hoy details.more { margin-top: 2px; }
 .hoy details.more > summary { color: inherit; text-decoration: underline; display: list-item; min-height: 24px; }
-@media (max-width: 640px) { .hoy-lee { min-height: 150px; } .page-head:has(+ #hoy-slot) { margin-bottom: 0; } }
+@media (max-width: 640px) { .hoy { line-height: 1.45; } .hoy-lee { min-height: 150px; } .page-head:has(+ #hoy-slot) { margin-bottom: 0; } .page-head:has(+ #hoy-slot) p { display: none; } }
 
 /* Avisos globales */
 .banner { max-width: var(--maxw); margin: 12px auto 0; padding: 0 20px; }
