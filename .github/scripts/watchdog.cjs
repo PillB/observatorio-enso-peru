@@ -4,8 +4,9 @@
 //   vez y abre (o comenta) el issue enso-fp:site-stale; lo cierra cuando el sitio vuelve a estar al día.
 // * Recolectores: lee heartbeat.json de las ramas data-peru y data-n8n. Si el último latido tiene más de
 //   HEARTBEAT_MAX_HOURS (las RELAY_STALE_HOURS del pipeline), abre el issue enso-fp:collector-silent-<rama>, con el
-//   equipo, el recolector y su último resultado, y lo recuerda una vez al día; lo cierra cuando vuelve a latir. Una
-//   rama que no existe o no tiene latido (404) no se revisa: ese recolector puede no estar instalado todavía.
+//   recolector y su último resultado (nunca el nombre del equipo: el issue es público), y lo recuerda una vez al
+//   día; lo cierra cuando vuelve a latir. Una rama que no existe o no tiene latido (404) no se revisa: ese
+//   recolector puede no estar instalado todavía.
 //   Así un recolector callado se ve aunque el flujo diario esté fallando y no llegue a sincronizar sus incidencias.
 // * Registro: si la sonda semanal (probe-sources.yml) no terminó bien en la rama principal en PROBE_MAX_DAYS días
 //   (GitHub puede retrasar horas o saltarse una corrida programada; la del 26 de octubre de 2026 empezó 7 h tarde),
@@ -102,7 +103,7 @@ function silentBody(ref, hb, age) {
   const last = hb.at
     ? `El último latido de ${c.name} (rama \`${ref}\`) es del ${hb.at}: hace ${age.toFixed(0)} horas (el límite es ${HEARTBEAT_MAX_HOURS}).`
     : `El latido de ${c.name} (rama \`${ref}\`) no tiene fecha legible.`;
-  return `${last}\n\n- Equipo: \`${who.host || 'sin dato'}\`\n- Recolector: \`${kit}\`\n`
+  return `${last}\n\n- Recolector: \`${kit}\`\n`
     + `- Último resultado: \`${hb.result || 'sin dato'}\`${hb.reachable ? ` (${hb.reachable} fuentes)` : ''}\n\n`
     + `Sin latidos, el sitio no recibe copias nuevas de ese canal. Revisar el equipo o el flujo (${c.doc}).\n\n`
     + `<!-- enso-fp:collector-silent-${ref} -->`;

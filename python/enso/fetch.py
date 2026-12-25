@@ -238,8 +238,8 @@ class Relay:
         if idx.get("schema") != "enso-relay/1":
             raise ValueError(f"esquema de relay desconocido: {idx.get('schema')!r}")
         self.collected_at: str = idx.get("collected_at", "")
+        #: Sin usar ``host`` en un aviso: en los kits viejos del Perú es el nombre del equipo, y los avisos se publican.
         self.collector: dict = idx.get("collector") or {}
-        self.host: str = self.collector.get("host", "")
         self.summary: dict = idx.get("summary") or {}
         #: Metas de la recolección (``tools.peru_collector.goals``): documento → si se guardó su PDF.
         self.goals: dict = idx.get("goals") or {}
