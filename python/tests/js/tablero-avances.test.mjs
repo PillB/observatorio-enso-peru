@@ -51,6 +51,17 @@ test('sin sesión no pide nada; con ella, una vez por plazo y antes si falló', 
   assert.deepEqual([pedidos, a.lineas(INTERNO, 0)[0].texto], [3, '3 distritos y 1 sedes']); // queda el anterior
 });
 
+test('si el módulo no cargó pero su documento sí, se reintenta pronto y no al cabo de una hora', async () => {
+  let cargas = 0;
+  const carga = async () => { cargas += 1; if (cargas === 1) throw new Error('red'); return { tarjeta: cuenta }; };
+  const { a, reloj } = prepara([tarjeta('uno', null, { carga })], responde(3));
+  await a.sigue(true);
+  assert.equal(a.lineas(INTERNO, 0)[0].texto, 'No se pudo leer: no cargó su módulo');
+  reloj.t = 5 * 60e3;
+  await a.sigue(true);
+  assert.equal(a.lineas(INTERNO, 0)[0].texto, '3 distritos y 1 sedes');
+});
+
 test('una tarjeta rota dice por qué y no se lleva a las demás', async () => {
   const rotas = [
     tarjeta('modulo', null, { carga: async () => { throw new Error('404'); } }), tarjeta('calculo', () => { throw new Error('x'); }),

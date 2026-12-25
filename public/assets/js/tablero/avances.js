@@ -34,7 +34,7 @@ export function avances({ lista, pide, avisa, ahora = Date.now, registra = conso
     }
     try {
       e.doc = await traeDoc(t);
-      e.proxima = ahora() + t.minutos * 60e3;
+      if (!e.falla) e.proxima = ahora() + t.minutos * 60e3;
     } catch (x) { // queda el documento anterior: el módulo juzga su edad y, sin ninguno, recibe null
       registra(`Tablero, tarjeta «${t.id}», ${t.documento}:`, x);
     }
