@@ -36,7 +36,6 @@ import json
 import os
 import re
 import shutil
-import socket
 import subprocess
 import sys
 import tempfile
@@ -952,7 +951,8 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
     index = {
         "schema": "enso-relay/1",
         "collected_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "collector": {"host": socket.gethostname(), "tz": "America/Lima", "contract": COLLECTOR_CONTRACT},
+        # Sin el nombre del equipo: la rama es pública y suele llevar el de la persona que lo usa.
+        "collector": {"tz": "America/Lima", "contract": COLLECTOR_CONTRACT},
         "registry": reg_info,
         "entries": entries,
         "summary": {g: f"{sum(1 for e in entries if e['group'] == g and usable(e))}/"
@@ -1100,8 +1100,13 @@ def push(snapshot: Path, token: str, *, replace: bool = True, message: str = "")
     # Sin ayudantes de credenciales (guardarían el token en el llavero o en el
     # administrador de credenciales de Windows) ni ventanas que pidan clave:
     # en una tarea programada nadie las contestaría. Una subida trabada se corta.
-    base = ["git", "-c", "credential.helper=", "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=60"]
-    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
+    # Tampoco firma el commit: la firma sería la de la persona que usa el equipo, y pide su clave.
+    base = ["git", "-c", "credential.helper=", "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=60",
+            "-c", "commit.gpgsign=false"]
+    # El autor del commit va en el entorno: manda sobre el de la persona que usa el equipo (su .gitconfig o GIT_AUTHOR_*).
+    who, mail = "enso-peru-collector", "enso-peru-collector@users.noreply.github.com"
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "GIT_AUTHOR_NAME": who,
+           "GIT_AUTHOR_EMAIL": mail, "GIT_COMMITTER_NAME": who, "GIT_COMMITTER_EMAIL": mail}
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "repo"
 
@@ -1126,8 +1131,6 @@ def push(snapshot: Path, token: str, *, replace: bool = True, message: str = "")
             work.mkdir()
             git("init", "-q", "-b", BRANCH)
             git("remote", "add", "origin", remote)
-        git("config", "user.name", "enso-peru-collector")
-        git("config", "user.email", "enso-peru-collector@users.noreply.github.com")
         carried = carry_forward(snapshot, work) if replace and exists else 0
         if carried:
             log(f"se conservan {carried} copias buenas de noches anteriores (URL que hoy fallaron o no se pidieron)")

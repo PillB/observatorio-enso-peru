@@ -285,7 +285,7 @@
     <a class="ar-annex" href="a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="270.6" y="502.3" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="284.3" y="514.8" font-size="10.5" text-anchor="middle">A9</text></a>
   </g>
   <g class="ar-node-g" id="a10-n-beats" data-node="beats">
-    <title>Latido de los recolectores. heartbeat.json de las ramas data-peru y data-n8n: cuándo latió cada recolector por última vez, en qué equipo y con qué resultado.</title>
+    <title>Latido de los recolectores. heartbeat.json de las ramas data-peru y data-n8n: cuándo latió cada recolector por última vez, con qué versión y con qué resultado.</title>
     <rect class="ar-node ar-g-stores" x="46" y="630.8" width="260" height="120.7" rx="8"/>
     <rect class="ar-f-stores" x="46" y="638.8" width="4" height="104.7" rx="2"/>
     <rect class="ar-tile ar-f-stores" x="58" y="640.8" width="30" height="30" rx="7"/>
@@ -294,7 +294,7 @@
     <text class="ar-t" x="96" y="671.5" font-size="12.5">recolectores</text>
     <text class="ar-s" x="58" y="692.2" font-size="11">heartbeat.json de las ramas data-peru y</text>
     <text class="ar-s" x="58" y="707.4" font-size="11">data-n8n: cuándo latió cada recolector por</text>
-    <text class="ar-s" x="58" y="722.6" font-size="11">última vez, en qué equipo y con qué</text>
+    <text class="ar-s" x="58" y="722.6" font-size="11">última vez, con qué versión y con qué</text>
     <text class="ar-s" x="58" y="737.8" font-size="11">resultado.</text>
     <a class="ar-annex" href="a3.svg" data-annex="a3"><title>Anexo A3: n8n en la nube (AWS): segunda copia y flujos auxiliares</title><rect class="ar-tag" x="270.6" y="637.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="284.3" y="650.3" font-size="10.5" text-anchor="middle">A3</text></a>
     <a class="ar-annex" href="a2.svg" data-annex="a2"><title>Anexo A2: Recolector en el Perú: el servidor local</title><rect class="ar-tag" x="239.1" y="637.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="252.8" y="650.3" font-size="10.5" text-anchor="middle">A2</text></a>

@@ -1876,18 +1876,20 @@ def test_an_open_menu_still_fits_when_the_phone_header_comes_back(site, browser)
         ctx.close()
 
 
-@pytest.mark.parametrize("width", [561, 600, 680, 760, 761])
-def test_the_version_panel_shows_its_options_on_a_small_tablet(site, browser, width):
+@pytest.mark.parametrize("width,height", [(561, 800), (600, 800), (680, 800), (760, 800), (761, 800), (320, 256), (568, 320)])
+def test_the_version_panel_shows_its_options_on_a_small_tablet(site, browser, width, height):
     """Colgado de su botón, el panel se salía por la izquierda entre 561 y 680 px: los botones de «Versión A» y
-    «Versión B» quedaban fuera de la pantalla."""
+    «Versión B» quedaban fuera de la pantalla. En una pantalla baja se salía por abajo, y es fijo: desplazar la página no
+    traía su última línea."""
     base, _ = site
-    ctx = browser.new_context(viewport={"width": width, "height": 800}, locale="es-PE")
+    ctx = browser.new_context(viewport={"width": width, "height": height}, locale="es-PE")
     pg = ctx.new_page()
     try:
         go(pg, base)
         pg.locator("#ver-btn").click()
         box, btn = pg.locator("#ver-pop").bounding_box(), pg.locator("#ver-btn").bounding_box()
         assert box["x"] >= 0 and box["x"] + box["width"] <= width, box
+        assert box["y"] + box["height"] <= height, box
         assert box["y"] >= btn["y"] + btn["height"], (box, btn)  # no tapa su propio botón, que aquí ocupa hasta 3 líneas
         pg.locator("#ver-pop input[name=sitio][value=B]").click(timeout=4000)
         expect(pg.locator("html")).to_have_attribute("data-sitio", "B")
