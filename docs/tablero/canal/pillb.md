@@ -1,6 +1,6 @@
 # Estado del equipo de PillB
 
-Actualizado: 2026-12-24, 18:15 de Lima.
+Actualizado: 2026-12-24, 19:15 de Lima.
 
 ## Ahora
 
@@ -8,7 +8,12 @@ Actualizado: 2026-12-24, 18:15 de Lima.
 |---|---|---|
 | Datos internos, API y consola de carga | #226 | En `main` |
 | Datos externos cada hora | #230 | En `main` |
-| Pantallas, proyección, entrada «Tablero» y lugar para subpestañas públicas | #227 | En `main` (024e396e). Falta comprobarlo en el sitio publicado |
+| Pantallas, proyección, entrada «Tablero» y lugar para subpestañas públicas | #227 | En `main` y [publicado](https://enso-peru.pages.dev/tablero/) |
+| Leptospirosis automática y medición de los daños del INDECI | #245 | En `main` |
+| Total del país que falta a la vista; pruebas en Firefox y Safari | #247 | En revisión |
+| Roles de revisión y regla sobre el lugar en `AGENT.md` | #248 | Borrador |
+| Mapa interactivo del Tablero | #250 | En revisión; ya se puede usar desde su rama |
+| Aviso de tormentas a pocas horas, con radar y satélite | Sin PR | En investigación |
 
 ## Decidido
 
@@ -24,9 +29,8 @@ Actualizado: 2026-12-24, 18:15 de Lima.
 
 ## Sigue
 
-1. Comprobar el Tablero en el sitio publicado.
-2. Comparar cada día la lluvia medida con la prevista, para saber cuánto acierta el pronóstico.
-3. Probar en Firefox y Safari.
+1. Comparar cada día la lluvia medida con la prevista, para saber cuánto acierta el pronóstico.
+2. Aviso de tormentas: se propone una tarjeta en «Lo que viene» y un mapa aparte.
 
 ## Esperamos de Mirloct
 
