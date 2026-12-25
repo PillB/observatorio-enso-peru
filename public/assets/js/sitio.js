@@ -120,6 +120,14 @@ function openMenu(g, focusFirst = false) {
   if (focusFirst) $('a', m)?.focus();
 }
 
+/** Escape cierra la lista abierta y vuelve a su botón. Sin lista abierta no se toma: es del tutorial, que se pausa. */
+function escapeMenu(e, g) {
+  if ($('.nav-menu', g).hidden) return;
+  closeMenus();
+  $('.nav-gbtn', g).focus();
+  e.preventDefault();
+}
+
 function wireNavB(nav) {
   nav.addEventListener('click', (e) => {
     const b = e.target.closest('.nav-gbtn');
@@ -135,16 +143,14 @@ function wireNavB(nav) {
     if (!g) return;
     const links = $$('.nav-menu a', g);
     const i = links.indexOf(e.target);
-    if (e.key === 'Escape') { closeMenus(); $('.nav-gbtn', g).focus(); e.preventDefault(); }
+    if (e.key === 'Escape') escapeMenu(e, g);
     else if (e.key === 'ArrowDown') { e.preventDefault(); if (i < 0) openMenu(g, true); else links[(i + 1) % links.length].focus(); }
     else if (e.key === 'ArrowUp' && i >= 0) { e.preventDefault(); links[(i - 1 + links.length) % links.length].focus(); }
     else if (e.key === 'Home' && i >= 0) { e.preventDefault(); links[0].focus(); }
     else if (e.key === 'End' && i >= 0) { e.preventDefault(); links[links.length - 1].focus(); }
   });
   // Al salir con el teclado. (No con «focusout»: Safari no enfoca lo que se pulsa y cerraría el menú antes del clic.)
-  // Salvo mientras se aprieta un botón del tutorial (:active): su ventana se aparta del menú abierto, y cerrarlo ahí la
-  // movía antes de soltar, así que «Siguiente» no respondía. Ese menú lo cierra el clic.
-  document.addEventListener('focusin', (e) => { if (!e.target.closest?.('.nav-group, .tour-ui :active')) closeMenus(); });
+  document.addEventListener('focusin', (e) => { if (!e.target.closest?.('.nav-group')) closeMenus(); });
   document.addEventListener('click', (e) => { if (!e.target.closest?.('.nav-group')) closeMenus(); });
 }
 

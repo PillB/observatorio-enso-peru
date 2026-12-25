@@ -9,6 +9,8 @@ teléfonos, tableta y escritorio, en tema claro y oscuro, al cambiar el tamaño 
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from tests.test_browser import browser, engine, go, site  # noqa: F401  (fixtures compartidas)
@@ -342,7 +344,7 @@ def test_the_tour_window_leaves_the_opened_section_and_version_panel_in_view(sit
         # «Siguiente» con el panel abierto: lo cierra, y el paso que sigue se lee entero.
         title, pop = pg.locator("#tour-title"), pg.locator(".tour-pop")
         pill = pop.locator("[data-act='pill-next']")
-        (pill if pill.is_visible() else pop.locator("[data-act='next']")).click(delay=90)
+        (pill if pill.is_visible() else pop.locator("[data-act='next']")).click(delay=300)  # más que las vueltas de la píldora
         _ready(pg)
         expect(title).to_have_text("Estados oficiales")
         expect(pg.locator("#ver-pop")).to_be_hidden()
@@ -370,6 +372,84 @@ def test_the_tour_window_leaves_the_opened_section_and_version_panel_in_view(sit
                 pop.locator("[data-act='prev']").click()
         expect(pop).to_have_count(0)
         assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+FOCUS = "() => { const a = document.activeElement; return a.closest('.tour-pop') && a.getClientRects().length ? a.dataset.act : a.id || a.tagName; }"
+
+
+@pytest.mark.parametrize("w,h", [(735, 800), (844, 390), (568, 320)])
+def test_the_arrows_move_the_tour_when_its_window_is_a_pill(site, browser, w, h):
+    """Sin lugar para la ventana (una pantalla baja, o una lista abierta que hay que esquivar) queda la píldora, que
+    esconde «Siguiente»: el foco se mandaba a ese botón oculto y se quedaba fuera del tutorial. La flecha no pasaba del
+    primer paso, y la lista que se cierra al recibir él el foco seguía abierta en los pasos siguientes."""
+    base, _ = site
+    ctx, pg = _ctx(browser, w, h)
+    try:
+        _start(pg, base, "inicio", "?sitio=B")
+        _ready(pg)
+        pop, title = pg.locator(".tour-pop"), pg.locator("#tour-title")
+        expect(title).to_have_text("Las pestañas")
+        if h > 600:
+            pg.locator('#nav [data-group="nino"] .nav-gbtn').click()
+            pg.locator("#ng-nino").click(position={"x": 100, "y": 3})  # el borde de la lista: el foco queda en la página
+            expect(pg.locator("#ng-nino")).to_be_visible()
+        else:
+            expect(pop).to_have_class(re.compile("tour-pill"))
+        for step in ("Estados oficiales", "El dato más reciente"):
+            pg.keyboard.press("ArrowRight")
+            expect(title).to_have_text(step)
+            _ready(pg)
+            assert pg.locator(".nav-menu:visible").count() == 0
+            pg.wait_for_timeout(600)  # más de dos vueltas de la píldora, que cada 250 ms prueba si ya cabe la ventana
+            assert pg.evaluate(FOCUS) in ("next", "pill-next"), step
+        # Al girar o achicar la pantalla el tutorial desplaza la página hasta su elemento: el foco sigue en su botón.
+        pg.evaluate("scrollBy(0, 300)")
+        pg.set_viewport_size({"width": w, "height": h - 20})
+        pg.wait_for_timeout(1200)
+        assert pg.evaluate(FOCUS) in ("next", "pill-next")
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("w,h", [(390, 844), (1366, 768)])
+def test_a_press_on_the_tour_is_not_lost_when_a_field_had_the_focus(site, browser, w, h):
+    """La ventana esquiva el control con el foco. Apretar «Siguiente» se lo quita, así que volvía a su lugar con el botón
+    apretado y el toque terminaba fuera de él (el mismo fallo que con una lista abierta, por otro camino)."""
+    base, _ = site
+    ctx, pg = _ctx(browser, w, h)
+    try:
+        _start(pg, base, "inicio", "?sitio=B")
+        _ready(pg)
+        pop, title = pg.locator(".tour-pop"), pg.locator("#tour-title")
+        here = pop.bounding_box()
+        # Un campo de la página justo donde está la ventana.
+        pg.evaluate("""(r) => { const i = document.createElement('input'); i.id = 'campo';
+            i.style.cssText = `position:fixed;z-index:1;width:120px;height:30px;left:${r.x + 20}px;top:${r.y + 20}px`;
+            document.body.append(i); i.focus(); }""", here)
+        pg.wait_for_timeout(200)
+        assert pop.bounding_box() != here, "la ventana no se apartó del campo: la prueba no prueba nada"
+        pop.locator("[data-act='next']:visible, [data-act='pill-next']:visible").first.click(delay=90)
+        expect(title).to_have_text("Estados oficiales")
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+def test_escape_closes_the_list_and_then_pauses_the_tour(site, browser):
+    base, _ = site
+    ctx, pg = _ctx(browser, 1366, 768)
+    try:
+        _start(pg, base, "inicio", "?sitio=B")
+        _ready(pg)
+        pg.locator('#nav [data-group="nino"] .nav-gbtn').click()
+        pg.keyboard.press("Escape")
+        expect(pg.locator("#ng-nino")).to_be_hidden()
+        expect(pg.locator(".tour-pop")).to_be_visible()
+        pg.keyboard.press("Escape")
+        expect(pg.locator(".tour-pop")).to_have_count(0)
     finally:
         ctx.close()
 
