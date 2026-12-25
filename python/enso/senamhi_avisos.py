@@ -43,6 +43,7 @@ URL = "https://www.senamhi.gob.pe/?p=aviso-meteorologico"
 #: Una tabla más vieja que esto se avisa: los avisos emitidos después quedan sin nivel y una cancelación
 #: posterior no se ve (la copia del Perú es diaria; el recolector conserva hasta 72 h la última buena).
 STALE_HOURS = 36
+LIMA = timezone(timedelta(hours=-5))
 #: Clase del nivel en la tabla → color (``severity.SCALES["senamhi-colores"]``).
 LEVEL_CLASS = {"dos": "amarillo", "tres": "naranja", "cuatro": "rojo"}
 LEVEL_NAME = {"AMARILLO": "amarillo", "NARANJA": "naranja", "ROJO": "rojo"}
@@ -75,10 +76,27 @@ class Aviso:
     cancelled: bool = False
     #: ``False`` si la página dice que ya no está vigente ni emitido (solo la forma con ``AVMET_FILAS`` lo dice).
     current: Optional[bool] = None
+    #: Emisión, inicio y fin con su hora (en Lima), si la fuente la da (el servicio de avisos sí; la página, solo el día).
+    issued_at: Optional[datetime] = None
+    start_at: Optional[datetime] = None
+    end_at: Optional[datetime] = None
+    #: Su página, si la fuente es la aplicación nueva del SENAMHI (la que enlaza su canal de Telegram).
+    page: str = ""
+
+    @property
+    def timed(self) -> bool:
+        """La fuente dice a qué hora empieza o termina: su vigencia es más exacta que la del texto que lo difunde."""
+        return bool(self.start_at or self.end_at)
+
+    @property
+    def issued_iso(self) -> str:
+        """La emisión como instante ISO: con su hora o, si la fuente solo da el día, el comienzo de ese día en Lima."""
+        when = self.issued_at or datetime(self.issued.year, self.issued.month, self.issued.day, tzinfo=LIMA)
+        return when.astimezone(timezone.utc).isoformat(timespec="seconds")
 
     @property
     def url(self) -> str:
-        return (PAST if self.current is False else DETAIL).format(year=self.year, id=self.id)
+        return self.page or (PAST if self.current is False else DETAIL).format(year=self.year, id=self.id)
 
 
 def _text(cell: str) -> str:
@@ -260,6 +278,11 @@ class Table:
             parts.append(f"{sh.bad} con campos, número o fechas ilegibles")
         return "; ".join(parts)
 
+    @property
+    def complete(self) -> bool:
+        """Trae avisos y se leyeron todos. Vacía o con filas ilegibles, que falte un aviso no dice que terminó."""
+        return bool(self.avisos) and not self.partial()
+
     def age_hours(self, now: Optional[datetime] = None) -> Optional[float]:
         when = _when(self.copy_at)
         return None if when is None else ((now or datetime.now(timezone.utc)) - when).total_seconds() / 3600
@@ -268,12 +291,7 @@ class Table:
              valid: Optional[dict] = None) -> Optional[Aviso]:
         """El aviso de la tabla que cita una entrada del canal de Telegram o del COEN, o ``None``."""
         if feed_id == "senamhi-telegram":
-            m = _TG_ID_RE.search(f"{title} {summary}")
-            if m:
-                return self.by_id.get(int(m.group(1)))
-            if title.startswith("Aviso del SENAMHI") and valid and not valid.get("source"):
-                return self._by_dates_and_words(title, valid)
-            return None
+            return self._of_telegram(title, summary, valid)
         if feed_id in ("indeci-coen", "indeci-coen-boletines"):
             m = _COEN_NUM_RE.match(title)
             when = _when(published)
@@ -285,12 +303,22 @@ class Table:
             return near[0] if len(near) == 1 else None
         return None
 
+    def _of_telegram(self, title: str, summary: str, valid: Optional[dict]) -> Optional[Aviso]:
+        """El aviso que enlaza el mensaje, si es el que describe; si no enlaza ninguno o enlaza otro, el de sus días y
+        palabras. Un enlace a un aviso que no está en la tabla no se reemplaza por otro."""
+        m = _TG_ID_RE.search(f"{title} {summary}")
+        linked = self.by_id.get(int(m.group(1))) if m else None
+        if m and (linked is None or _same_aviso(linked, valid)):
+            return linked
+        if title.startswith("Aviso del SENAMHI") and valid and not valid.get("source"):
+            return self._by_dates_and_words(title, valid)
+        return None
+
     def _by_dates_and_words(self, title: str, valid: dict) -> Optional[Aviso]:
         a, b = _when(valid.get("from")), _when(valid.get("until"))
         if a is None or b is None:
             return None
-        lima = timezone(timedelta(hours=-5))
-        start, end = a.astimezone(lima).date(), b.astimezone(lima).date()
+        start, end = a.astimezone(LIMA).date(), b.astimezone(LIMA).date()
         text = f" {_fold(title)}"
         hits = []
         for av in self.avisos:
@@ -301,6 +329,17 @@ class Table:
             if words and all(f" {w[:6]}" in text for w in words):
                 hits.append(av)
         return hits[0] if len(hits) == 1 else None
+
+
+def _same_aviso(a: Aviso, valid: Optional[dict]) -> bool:
+    """El aviso que enlaza un mensaje es el que describe: los días de su texto caen dentro de los del aviso, o empieza o
+    termina el mismo día. El 5-11-2026 el canal enlazó la página del aviso 456 (costa y sierra, del 6 al 8, rojo) en el
+    mensaje del 457 (selva, del 8 al 9)."""
+    start, end = _when((valid or {}).get("from")), _when((valid or {}).get("until"))
+    if start is None or end is None:
+        return True  # sin fechas en el texto, vale el enlace
+    first, last = start.astimezone(LIMA).date(), end.astimezone(LIMA).date()
+    return first == a.start or last == a.end or a.start < first <= last < a.end
 
 
 def _when(s: Optional[str]) -> Optional[datetime]:
