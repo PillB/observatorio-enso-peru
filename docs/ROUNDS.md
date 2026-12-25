@@ -39,6 +39,7 @@ Continúa la entrada que sigue, que trae los datos. Aquí se ven: una subpestañ
 | R6 | A 1366 × 768 y a 390 píxeles, en claro y en oscuro, con teclado y con axe (WCAG 2.2 A y AA). Lo que no llega se corta a propósito: la lista, el mapa y los límites de un departamento. De 56 errores puestos a propósito en lo corregido, ocho pasaron sin que nada fallara; ahora cada uno tiene su prueba | `test_lo_que_no_llega_se_dice_con_su_nombre_y_lo_demas_sigue` |
 | R7 | La página decía que la ventaja en «puede empezar» faltó solo en 2025, porque comparaba listas de 50 y no la que se publica; con la publicada, faltó en 2021 y 2025. Se agregó al documento de datos qué hizo cada año | `test_cada_anio_dice_que_hizo_la_lista_que_se_publica` |
 | R7, revisión | Seis revisores en sesiones aparte vetaron dos puertas (G4 y G6). Otros cinco, sobre lo corregido, dieron por resueltos esos dos vetos y pusieron otros dos (G1 y G6). Otros cuatro, sobre eso, ninguno. Lo que encontraron y cómo quedó, abajo | Abajo |
+| R7, Codex | La lista esperaba a los mapas: con un servidor que acepta el pedido y no contesta, no salía nunca. Ahora sale sola, dice «Cargando el mapa… La tabla está completa» y a los 20 segundos da el mapa por perdido y dice por qué | `test_la_lista_no_espera_a_un_mapa_que_no_contesta`, y en Node «un mapa que no llega dice por qué» |
 | R8 | Informe en el PR. Sin verificar: una persona de verdad usándola, y un lector de pantalla | Sin prueba: es un informe |
 
 **Rutas de R3**
@@ -102,6 +103,21 @@ Hallazgos T3, T4, T5 y C3 de la primera vuelta de personas simuladas.
 | R5 | `ultimoNivel`, `callado` y `sinReporte` en `modelo1.js`; `enSuZona` en `modelo3.js`; `capacidad` en `modelo2.js`; `plegado` en `pantalla1.js` | `tablero-pantallas.test.mjs` |
 | R6 | 19 mutaciones; cuatro sobrevivieron, cada una recibió su prueba y ahora mueren todas. Titular más largo medido a 1366 × 768 y 1920 × 1080, también con letra ancha | `test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista` |
 | R7 | Infraestructura, salud y equipo con solo una parte vencida siguen sumando lo viejo; lo dice la etiqueta «N vencidos». Un daño o un enfermo no desaparece porque pasen 24 horas, una vía cortada sí puede | Sin prueba nueva |
+
+## 2026-12-25 · La lista del SENAMHI manda sobre los mensajes que repiten un aviso
+
+Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien repetía se publicaba con los datos del mensaje.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Con un mensaje que lo cita, el aviso de la lista cedía su lugar al mensaje: su título, su peligro y sus lugares eran los del texto | `test_a_message_never_changes_what_senamhis_list_says` falla con el código anterior |
+| R1 | Meta: lo que el SENAMHI pone en su lista sale con sus datos, una vez, digan lo que digan los mensajes. Puertas: G1, G1b, G2, G4, G5 y G7. Roles: SEC y PRL, ARC y QRE, DOM y ADV | La misma |
+| R2 | El histórico publicado (29 288 entradas): 141 mensajes citan un aviso de las dos listas guardadas. En 140 cabe todo lo que dicen (el peligro, las regiones y los días); el otro habla de la selva y enlaza un aviso de la costa y la sierra. A esas listas les faltan los avisos 500 a 529: otros 51 mensajes no se pudieron comparar. Y las alertas de 7 días de esa noche, antes y después del cambio: los mismos 9 avisos y el mismo nivel en los 25 departamentos del boletín | En el PR |
+| R3 | Una decisión, abajo | Abajo |
+| R4 | Las objeciones, abajo | Abajo |
+| R5 | `sourcefeed.direct_avisos` y `fold_copies`, `senamhi_avisos.repeats`, `boletin.precedence` y `mergeCopies` | `tests/test_avisos_directos.py`, `zona.test.mjs`, `alertmap.test.mjs` |
+| R6 | Mutaciones y el sitio en el navegador con los datos de esa noche | En el PR |
+| R7 | Sin la lista, el aviso conservado de la publicación anterior reconoce los mensajes que ya tenía y los boletines nuevos del COEN que lo nombran. Una entrada rota de esa publicación no para la corrida, y un mensaje roto no quita el aviso que lo lleva dentro | `test_without_the_list_a_carried_warning_still_recognises_the_messages_that_repeat_it`, `test_without_the_list_a_new_bulletin_that_names_a_carried_warning_goes_inside_it`, `test_a_broken_entry_of_the_previous_publication_never_stops_the_run` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
 ### Decision red team
@@ -115,6 +131,60 @@ solo escribir «sin dato» (deja sin saber que estaba en rojo).
 4. Falta un dato y se cuenta como agencia cerrada. Fixed: «Lo que viene» ordena por lo que se sabe perdido, «zonas: una agencia sin dato no cuenta como capacidad perdida».
 5. El total del país ya no acompaña a Transporte ni a Agua. Trade-off: sigue en la ventana de detalle; en la fila se leía como del departamento.
 
+**La entrada de la lista se publica siempre, y lo que la repite va dentro.** Alternativas: que ceda solo ante un mensaje del mismo
+peligro (sus fechas, su lugar y su título seguirían siendo los del mensaje) o publicar las dos entradas (cada aviso saldría dos y
+tres veces en la lista, y cada parte del sitio tendría que elegir cuál vale).
+
+1. Un mensaje enlaza un aviso que no es el suyo, y dentro de otro no se lee. Fixed: solo va dentro si todo lo que dice cabe en el aviso; con otro peligro, otra región o un día de más sale aparte y sin su nivel, `test_a_message_never_changes_what_senamhis_list_says`, `test_an_entry_that_stayed_outside_a_listed_warning_does_not_take_its_level`. Gap: si no dice peligro, lugar ni días, vale su número o su enlace.
+2. El SENAMHI alarga el aviso por Telegram después de la copia. Fixed: ese mensaje sale aparte, con sus días, `test_a_message_that_says_more_than_the_list_is_its_own_entry`. La primera versión movía el fin del aviso con lo que dijera el mensaje, y con un enlace equivocado se lo movía a otro. El SENAMHI alarga con un número nuevo: en tres de los nueve avisos de esa noche, y en ninguno de los 141 mensajes.
+3. Un mensaje se reconoce solo por el mapa del aviso y queda fuera. Fixed: el mapa, Mi zona y el boletín toman los datos de la lista, `test_the_bulletin_takes_the_hazard_and_the_dates_from_senamhis_list_whatever_comes_first`, `los datos de un aviso son los de la lista del SENAMHI…`.
+4. Se pierde el texto del mensaje. Trade-off T86.
+5. El boletín cree que todo cambió y manda correos. Does not apply: la clave de cada aviso es su año y su número, y con la edición anterior armada con el código de antes no hay ningún cambio que anunciar.
+6. Los avisos de otras instituciones no tienen una lista así. Does not apply: su propia publicación es la fuente.
+
+**Lo que encontraron los revisores:** una función sobre el techo de complejidad, que la primera medición no vio; los puntos 1 y 2;
+con las fechas de la lista al revés, el aviso tomaba las de un mensaje y podía salir terminado,
+`test_a_warning_with_impossible_dates_stays_whatever_a_message_says`; y los lugares de un aviso con sus zonas leídas eran los del
+boletín del COEN y no los de los mapas, `test_with_maps_the_places_of_a_listed_warning_are_its_zones_not_the_ones_of_the_bulletin`.
+
+**Al unirlo con el nivel por lugar y día** (la entrada «El nivel es del lugar y del día», que se publicó antes): la entrada única conserva
+sus zonas, y un mensaje que quedó fuera y repite el aviso sin mapas no cambia el nivel de ningún lugar a ninguna hora, venga antes o
+después en la lista, `test_a_message_that_repeats_a_warning_changes_no_level_of_any_place_at_any_hour`.
+
+**Lo que halló la revisión de esa unión** (dos sesiones, las dos aprobaron con cambios; 3 000 casos al azar en Python y 5 000 en el
+mapa, y ninguno escondió, bajó ni acortó un aviso de la lista). Casi todo era lo contrario: algo que el mensaje dice de más y que
+dejaba de leerse.
+
+| Falla | Qué pasaba | Prueba que falla sin el arreglo |
+|---|---|---|
+| Un día de más, escrito de otra forma | «hasta el 31 de diciembre» o «el miércoles 30» se metían en un aviso que termina el 28 | `test_a_message_never_changes_what_senamhis_list_says` |
+| Otros departamentos | «precipitaciones en Loreto y Ucayali» iba dentro de un aviso de la costa: solo se miraban las regiones | La misma |
+| Un color más alto que la lista | «aviso rojo» desaparecía dentro de uno que la copia de la lista aún da amarillo | `test_a_message_with_a_higher_colour_than_the_list_is_its_own_entry` |
+| Un friaje con lluvias | «Vigésimo friaje en la selva» no dice lluvias y salía del Boletín, aunque su mensaje las diga | `test_a_cold_spell_whose_message_names_the_rain_is_in_the_bulletin` |
+| El PDF de otro aviso | Sin mapas, un boletín del COEN con Loreto movía allí el rojo de la costa (ya pasaba antes) | `test_a_bulletin_of_other_departments_does_not_move_a_listed_warning` |
+| Un falso «Nuevo aviso» | En una corrida sin la lista, un mensaje nuevo del mismo aviso quedaba aparte | `test_without_the_list_a_new_message_that_links_a_carried_warning_goes_inside_it` |
+| El nivel de otro aviso, al terminar | Un boletín con el número equivocado tomaba el nivel de esos mapas cuando el aviso terminaba | `test_a_bulletin_that_was_not_the_warning_does_not_become_it_when_the_warning_ends` |
+| «Mi zona» sin fechas | El título de la lista no trae los días, y la única fecha era la de emisión | `zona.test.mjs`: «la línea de un aviso dice hasta cuándo…» |
+
+Con las reglas nuevas, de los 172 mensajes y boletines reales del archivo (21 de octubre al 25 de diciembre) que citan un aviso de las
+listas guardadas caben los mismos 170 que antes; los otros dos hablan de otro lugar o de otros días. Gap: un mensaje «en este
+momento» que cita un aviso se suma a ese aviso en el Boletín y no en el mapa (ya era así); prueba propuesta, el mismo mensaje en
+Piura con el 537 por empezar: el Boletín y el mapa dicen lo mismo.
+
+**Lo que halló la revisión de esos arreglos** (los detuvo, con razón: tres traían su propia falla): «Aviso meteorológico N° 535 del
+SENAMHI», a secas, volvía lluvia un aviso de calor en el Boletín, `test_a_bare_bulletin_does_not_turn_a_heat_or_wind_warning_into_rain`;
+un solo departamento fuera de las regiones, que son aproximadas, descartaba el PDF entero del COEN,
+`test_the_departments_of_a_real_bulletin_are_kept_whole_even_beyond_the_regions` (con los PDF reales 432, 435 y 439); y un aviso
+alargado perdía su nivel cuando la lista de anoche lo daba por terminado,
+`test_a_bulletin_with_more_days_than_the_list_is_the_same_warning_when_the_list_ends`. También se leen ahora «31/12», «30 dic»,
+«hasta el 31» y «pasa de naranja a rojo» en el titular. La tercera revisión detuvo una parte más: comparar el texto entero dejaba
+fuera al boletín del mismo aviso (por los departamentos de su PDF, su fecha de emisión o «Cruz Roja») y el Boletín lo anunciaba como
+nuevo; se quitó, `test_the_rest_of_the_message_does_not_take_a_repeat_out_of_its_warning`. Gap: lo que un mensaje dice de más
+fuera de su titular se lee en su enlace; prueba propuesta, un mensaje real así con lo que debía decir el sitio. La cuarta
+aprobó con cambios: un aviso de la «selva sur» se tragaba el mensaje de la «selva norte, centro y sur»,
+`test_a_message_that_names_more_parts_of_a_region_is_not_a_repeat`; y «baja de alerta roja a alerta naranja» se leía rojo,
+`test_a_message_that_changes_the_color_counts_the_new_one`.
+
 ## 2026-12-25 · La franja corta escondía que la DHN todavía evalúa un tsunami
 
 Lo halló la revisión automática del PR 276, ya fusionado, y se reprodujo con el boletín real de Kamchatka: con cinco peligros en
@@ -127,6 +197,46 @@ dejaba la evaluación de la DHN dentro del detalle cerrado.
 | R1 | Meta: lo que falta por saber (la DHN evalúa, su boletín no se leyó, faltan fuentes) se ve siempre sin abrir nada | «con muchos rojos, lo que la DHN no ha dicho…» |
 | R3 | Ceden primero los rojos que vienen y después de qué peligros son los de ahora. La duda no cede | La misma y la prueba al azar, que ahora también usa boletines que evalúan |
 | R4 | Sigue entrando en un teléfono | `test_la_franja_cabe_en_un_telefono[evaluacion-de-tsunami-y-mas]` |
+
+## 2026-12-25 · Darse de baja borra, y si no borró nada lo dice
+
+La revisión del sitio con personas simuladas halló, en una copia local, que la página podía decir que el correo se borró sin que se
+borrara. El arreglo se separó de un cambio más grande que sigue en revisión, para que salga antes. Se probó con direcciones
+inventadas, nunca con las de quienes están suscritos.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Se reprodujo antes de tocar nada. La prueba del navegador usaba un servidor inventado que siempre respondía «bien», la del recorrido salía por el otro enlace y una prueba de la función exigía esa respuesta | Las dos de abajo, que fallan con el código anterior |
+| R1 | Meta: lo que dice la página es lo que quedó en la lista que lee n8n. Roles: QRE, SEC, ADV, PRL y UXA | `test_erasing_from_preferences_erases_and_an_old_link_says_it_did_not` |
+| R3 | Tres rutas. Detalle abajo | «una baja que no borró nada lo dice, sin revelar si esa suscripción existe» |
+| R4 | Cinco dudas, abajo | Las de cada una |
+| R5 | `unsubscribe()` en `boletin-subs.js` y `wireErase()` en `boletin.js` | Las mismas |
+| R6 | Con la función anterior fallan las dos pruebas nuevas de `boletin-subs.test.mjs`; con la página anterior, las dos nuevas del recorrido | `boletin-subs.test.mjs` |
+| R7 | Si la base no responde, la función falla y la página dice que no se pudo; nunca que se borró | Sin prueba nueva: es el camino de error que ya tenía |
+| R8 | Informe en el PR. Queda aparte el aviso de privacidad del formulario | Sin prueba: es un informe |
+
+**Decision red team: qué responde una baja**
+
+Alternativas: mandar a la página la clave de baja junto con las preferencias, que reparte una clave más; buscar por correo a quién
+fue de un enlace viejo, que obliga a firmar toda la lista en cada pedido; aceptar la clave de preferencias de la misma fila y decir
+la verdad cuando no hay nada que borrar (elegida).
+
+1. ¿Y si la respuesta revela quién está suscrito? Fixed: una clave dañada, una de otro uso y la de una fila que ya no está reciben
+   la misma frase (`boletin-subs.test.mjs`).
+2. ¿Y si alguien recibe el enlace de preferencias y borra a otro? Solo vale desde la página, no con el botón del programa de
+   correo. Lo que queda es Trade-off T100.
+3. ¿Y si se borró, la respuesta se perdió y la persona lo intenta otra vez? Fixed: la primera frase decía «no se borró nada», y era
+   lo contrario de lo que pasó. La de ahora es cierta también ahí (`boletin-subs.test.mjs`).
+4. ¿Y si se toca dos veces, o se guarda y se borra a la vez? Fixed: los botones esperan la respuesta
+   (`test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done`).
+5. ¿Y si la página vuelve a decir algo que no pasó? Fixed: la prueba compara lo que dice con la lista que lee n8n, y una respuesta 200
+   que no es la de la API ya no cuenta como hecha.
+
+**Queda pendiente:** quien usó «Borrar mis datos» antes de este arreglo puede seguir en la lista. No se guarda quién lo pulsó, así que
+decide el propietario si se avisa en el boletín siguiente.
+
+**Lo que enseñó:** para no revelar un dato basta decir la misma frase cierta en todos los casos. Una prueba de una promesa lee lo que
+quedó guardado, no el mensaje.
 
 ## 2026-12-25 · La franja de la portada detuvo la publicación
 
@@ -500,8 +610,8 @@ faltaban siete de los nueve avisos meteorológicos del SENAMHI, y el 532 era roj
 siguiente volvería a faltar) o tratar la tabla como un feed más de noticias (cada aviso saldría además en el histórico y en
 los grupos de noticias, con más piezas que probar antes de la medianoche).
 
-1. Telegram lo repite después y sale dos veces. Fixed: `test_when_telegram_repeats_it_later_the_direct_copy_goes_away`; el boletín y el mapa agrupan por año y número, también cuando el número solo está en el mapa del nivel. Queda el mensaje que nadie reconoce (T72).
-2. Un mensaje «en este momento» que cita el aviso lo tapa. Fixed: `test_a_message_that_only_cites_a_warning_does_not_hide_it`.
+1. Telegram lo repite después y sale dos veces. Fixed: `test_every_warning_is_listed_once_from_senamhis_list_and_names_who_repeats_it`; el boletín y el mapa agrupan por año y número, también cuando el número solo está en el mapa del nivel. Queda el mensaje que nadie reconoce (T72).
+2. Un mensaje «en este momento» que cita el aviso lo tapa. Fixed: `test_a_message_about_what_is_happening_is_not_a_copy_of_the_warning_it_cites`.
 3. Un aviso terminado sigue en el mapa. Fixed: `test_a_direct_warning_lasts_until_midnight_in_lima_of_its_last_day`.
 4. Los lugares salen de las regiones del título y pintan de más. Does not apply: con los mapas del SENAMHI mandan las zonas; sin ellos se marca «≈», como ya pasaba con Telegram.
 5. La copia del Perú tiene horas de atraso. Gap: un aviso emitido después de la copia de la noche espera a la siguiente o a que alguien lo repita; lo cierra el cambio siguiente.
@@ -521,7 +631,7 @@ hora del mapa de cada día (hay que leer el GeoServer antes de saber si el aviso
 1. El SENAMHI escribe la hora de otra forma («hrs», «p. m.», con segundos) y el aviso termina un día antes. Fixed: sin una hora legible valen los días completos, `test_a_date_without_an_hour_covers_the_whole_last_day`.
 2. La medianoche es un día sin hora. Fixed: la misma prueba.
 3. Una fecha sin llenar («0001-01-01», «31/12/9999») detiene la publicación entera. Fixed: `test_an_impossible_date_never_stops_the_publication`.
-4. El mensaje que lo difundió dice otras fechas. Fixed: manda la lista, `test_a_warning_senamhi_extends_stays_in_force`; si el mensaje es posterior a la copia y termina más tarde, su fin, `test_a_message_newer_than_the_copy_can_extend_a_warning`.
+4. El mensaje que lo difundió dice otras fechas. Fixed: manda la lista, `test_a_warning_senamhi_extends_stays_in_force`; un mensaje que dice un día más sale aparte (entrada anterior), `test_a_message_that_says_more_than_the_list_is_its_own_entry`.
 5. La hora de la lista está mal. Does not apply: es la del mapa del mismo aviso en el GeoServer (comparadas las nueve).
 
 **Lo que hallaron las revisiones de la primera versión** (nueve sesiones, ninguna la vetó) y se corrigió: una hora escrita de

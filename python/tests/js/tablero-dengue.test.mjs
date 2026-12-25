@@ -6,7 +6,7 @@ import test from 'node:test';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url), CONTRATO = new URL('../../../docs/tablero/contrato/ejemplos/', import.meta.url);
 const de = (m) => import(new URL(`publico/${m}.js`, JS));
-const [textos, vistas, mapa, { Geografia }, aciertos, { tarjeta }] = await Promise.all(['dengue-textos', 'dengue-vistas', 'dengue-mapa', 'dengue-geo', 'dengue-aciertos', 'dengue-tarjeta'].map(de));
+const [textos, vistas, mapa, { Geografia, pide }, aciertos, { tarjeta }] = await Promise.all(['dengue-textos', 'dengue-vistas', 'dengue-mapa', 'dengue-geo', 'dengue-aciertos', 'dengue-tarjeta'].map(de));
 const { TARJETAS } = await import(new URL('tarjetas.js', JS));
 const lee = (n) => JSON.parse(readFileSync(new URL(n, CONTRATO), 'utf8'));
 const DOC = lee('dengue.json'), RESUMEN = lee('dengue-resumen.json');
@@ -175,6 +175,16 @@ test('sin el mapa del país se sabe por qué; sin los límites de un departament
   assert.deepEqual(g.distritos((c) => c.startsWith('20')).map((x) => x.depto), ['20']);
   const h = await new Geografia(trae).abre('');
   assert.deepEqual([h.falla, h.puntos((c) => c.startsWith('15'))], ['', [[1, 2]]]); // la provincia, de cuatro cifras, no es un distrito
+});
+
+test('un mapa que no llega dice por qué en español: el código, la espera agotada o la conexión', async (t) => {
+  const con = (f) => t.mock.method(globalThis, 'fetch', f), senales = [];
+  con(async (_, { signal }) => { senales.push(signal); return { ok: true, json: async () => ({ a: 1 }) }; });
+  assert.deepEqual([await pide('x.json'), senales[0] instanceof AbortSignal], [{ a: 1 }, true]);
+  for (const [falla, dice] of [[async () => ({ ok: false, status: 503 }), 'x.json: HTTP 503'], [async () => { throw new DOMException('signal timed out', 'TimeoutError'); }, 'x.json: no respondió en 20 segundos'], [async () => { throw new TypeError('Failed to fetch'); }, 'x.json: sin conexión']]) {
+    con(falla);
+    await assert.rejects(pide('x.json'), { message: dice });
+  }
 });
 
 // --- ¿Cuánto acierta? --------------------------------------------------------------------------------------------------

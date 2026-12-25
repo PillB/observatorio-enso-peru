@@ -2,10 +2,22 @@
 // límites de los distritos, que se piden por departamento. La lista no depende de nada de esto.
 const SITIO = new URL('../../../../', import.meta.url);
 
-export async function pide(ruta) {
-  const r = await fetch(new URL(ruta, SITIO));
-  if (!r.ok) throw new Error(`${ruta}: HTTP ${r.status}`);
+/** Un servidor que acepta el pedido y no contesta se da por perdido: sin esto, «Cargando» no se acabaría nunca. */
+const ESPERA = 20;
+
+async function trae(ruta) {
+  const r = await fetch(new URL(ruta, SITIO), { signal: AbortSignal.timeout(ESPERA * 1000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
+}
+
+export async function pide(ruta) {
+  try {
+    return await trae(ruta);
+  } catch (e) {
+    const porque = { TimeoutError: `no respondió en ${ESPERA} segundos`, TypeError: 'sin conexión' }[e.name] || e.message;
+    throw new Error(`${ruta}: ${porque}`);
+  }
 }
 
 export const LIMA_CALLAO = /^(1501|0701)/;
