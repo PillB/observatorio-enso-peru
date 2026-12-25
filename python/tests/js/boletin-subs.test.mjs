@@ -47,6 +47,16 @@ const lastLink = (kind) => {
   const m = sent.at(-1).body.html.match(new RegExp(`#/boletin\\?${kind}=([A-Za-z0-9_-]+)`));
   return m && m[1];
 };
+/** Una suscripción confirmada: las claves de sus enlaces. */
+async function active(email) {
+  await subscribe(email);
+  const confirmar = lastLink('confirmar');
+  await req('confirmar', { body: { t: confirmar } });
+  const { subs } = await (await req('lista', { method: 'GET', headers: { Authorization: `Bearer ${LIST}` } })).json();
+  const s = subs.find((x) => x.email === email);
+  const key = (k) => new URL(s[k].replace('#/boletin?', '?')).searchParams.get(k);
+  return { confirmar, baja: key('baja'), preferencias: key('preferencias') };
+}
 const rows = () => env.GEO_DB.sqlite.prepare('SELECT email, status, freq, deps FROM boletin_subs ORDER BY email').all().map((r) => ({ ...r }));
 
 describe('suscripción al boletín', () => {
@@ -117,8 +127,51 @@ describe('suscripción al boletín', () => {
     const r = await handle(new Request(ORIGIN + post, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'https://mail.google.com' }, body: 'List-Unsubscribe=One-Click' }), env);
     assert.equal(r.status, 200);
     assert.deepEqual(rows(), []);
-    // Otra vez: sigue respondiendo bien (idempotente) y no dice si estaba.
-    assert.equal((await handle(new Request(ORIGIN + post, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' }), env)).status, 200);
+  });
+
+  it('«Borrar mis datos» con el enlace de preferencias borra esa fila y ninguna otra', async () => {
+    const mine = await active('ana@example.pe');
+    await active('beto@example.pe');
+    assert.equal((await req('baja', { body: { t: mine.preferencias } })).status, 200);
+    assert.deepEqual(rows().map((r) => r.email), ['beto@example.pe']);
+  });
+
+  it('guardar preferencias mientras se borra desde otra pestaña no dice que se guardaron', async () => {
+    const mine = await active('ana@example.pe');
+    // La otra pestaña borra entre la lectura de la fila y su cambio.
+    const db = env.GEO_DB;
+    const real = db.prepare.bind(db);
+    db.prepare = (sql) => {
+      if (/^UPDATE boletin_subs SET freq/.test(sql)) db.sqlite.exec('DELETE FROM boletin_subs');
+      return real(sql);
+    };
+    assert.equal((await req('preferencias', { body: { t: mine.preferencias, frecuencia: 'semanal' } })).status, 404);
+    assert.deepEqual(rows(), []);
+  });
+
+  it('una baja que no borró nada lo dice, sin revelar si esa suscripción existe', async () => {
+    const old = await active('ana@example.pe');
+    assert.equal((await req('baja', { body: { t: old.baja } })).status, 200);
+    const now = await active('ana@example.pe'); // se volvió a suscribir: los enlaces de antes ya no son los suyos
+    const damaged = now.baja.slice(0, -2) + (now.baja.endsWith('AA') ? 'BB' : 'AA');
+    const post = (t) => handle(new Request(`${ORIGIN}/api/boletin/baja?t=${t}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' }), env);
+    const said = new Set();
+    // «old.baja» es también el segundo intento de quien ya se dio de baja y no vio la respuesta del primero.
+    for (const t of [old.baja, old.preferencias, damaged, now.confirmar, 'roto', undefined]) {
+      for (const r of [await req('baja', { body: { t } }), await post(t)]) {
+        assert.equal(r.status, 404, String(t));
+        said.add(await r.text());
+      }
+    }
+    assert.equal(said.size, 1, [...said].join('\n'));
+    assert.match([...said][0], /ya no tiene una suscripción que borrar/);
+    assert.deepEqual(rows().map((r) => r.status), ['activa']);
+    // La clave de preferencias solo borra desde la página: ni desde otro sitio ni con el botón del programa de correo.
+    assert.equal((await post(now.preferencias)).status, 404);
+    assert.equal((await req('baja', { body: { t: now.baja }, origin: 'https://otro.example' })).status, 403);
+    assert.deepEqual(rows().map((r) => r.status), ['activa']);
+    assert.equal((await post(now.baja)).status, 200);
+    assert.deepEqual(rows(), []);
   });
 
   it('preferencias: correo enmascarado, cambios validados', async () => {
