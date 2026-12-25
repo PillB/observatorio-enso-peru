@@ -21,7 +21,7 @@ on:
       - '.github/workflows/scrape-ladder.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: scrape-ladder-${{ github.ref }}
@@ -31,9 +31,13 @@ jobs:
   ladder:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write  # la rama bot/…, nunca la de trabajo
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false  # la clave para escribir no queda en .git: la recibe el paso que sube el resultado
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
           cache: pip
@@ -47,6 +51,8 @@ jobs:
           ONLY: ${{ inputs.only }}
         run: python -m tools.scrape_ladder --out tests/fixtures/scrape-ladder ${ONLY:+--only "$ONLY"}
       - name: Publish the report
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
@@ -55,9 +61,9 @@ jobs:
           # Nunca en la rama de trabajo (ver docs/operaciones.md). Para traerlo:
           #   git fetch origin bot/scrape-ladder/$GITHUB_REF_NAME && git checkout FETCH_HEAD -- python/tests/fixtures/scrape-ladder
           git commit -m "chore(fixtures): scrape ladder report"
-          git push --force origin "HEAD:refs/heads/bot/scrape-ladder/$GITHUB_REF_NAME"
+          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/bot/scrape-ladder/$GITHUB_REF_NAME"
           echo "::notice::Resultado en la rama bot/scrape-ladder/$GITHUB_REF_NAME"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: scrape-ladder
