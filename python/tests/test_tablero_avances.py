@@ -16,6 +16,8 @@ from test_tablero_pantallas import (  # noqa: F401
 )
 from test_tablero_publico import _axe
 
+expect = pytest.importorskip("playwright.sync_api").expect
+
 #: 95 letras, lo más largo que admite la guía, con una etiqueta que no debe interpretarse.
 TEXTO = "Más casos en 12 distritos, entre ellos Castilla y Piura; puede empezar en <b>5</b>. ${s.length} sedes ahí"
 MODULO = "export const tarjeta = (d, s) => d ? { texto: `" + TEXTO + "`, hay: true, enlace: '#/publico/dengue' } : { texto: 'Sin dato: no llegó la proyección', hay: false };"
@@ -50,7 +52,7 @@ def abre(sitio):  # noqa: F811
         page.goto(f"{sitio}/tablero/#/viene")
         page.locator(".tb-avances dd" if sesion else "#ingreso:visible").first.wait_for()
         if sesion:
-            page.wait_for_function("![...document.querySelectorAll('.tb-avances dd')].some((e) => e.textContent.includes('Cargando'))")
+            expect(page.locator(".tb-avances dd", has_text="Cargando")).to_have_count(0)
         return page, pedidos
 
     yield _abre
