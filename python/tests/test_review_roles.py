@@ -12,7 +12,6 @@ import os
 import re
 import subprocess
 from functools import cache
-from pathlib import PurePosixPath
 
 import pytest
 from conftest import ROOT
@@ -315,10 +314,13 @@ def test_doc_every_file_calls_someone_besides_quality():
     assert alone == [], f"Agregue cada ruta a la fila que le toque en la sección 5 de docs/process/REVIEW_ROLES.md: {alone}"
 
 
-@pytest.mark.parametrize("name", ["public/_worker.js", "public/_headers", "public/_redirects", "public/_routes.json", "wrangler.toml"])
-def test_doc_files_that_can_switch_off_the_server_code_call_security(name):
+@pytest.mark.parametrize("name", ["public/_worker.js", "public/_headers", "public/_redirects", "public/_routes.json", "wrangler.toml",
+                                  "public/_worker.js/index.js"])
+def test_doc_files_that_can_switch_off_the_server_code_call_security(name, tmp_path):
     """Hoy no existe ninguno. `_worker.js` apaga `functions/`, con sus permisos: la fila que lo cubra tiene que llamar a SEC."""
-    called = {role for paths, roles in trigger_rows(DOC) if any(PurePosixPath(name).match(p) for p in re.findall(r"`([^`]+)`", paths))
+    (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / name).touch()  # el mismo «glob» que reparte los archivos de verdad: `match` lee «**» de otra manera
+    called = {role for paths, roles in trigger_rows(DOC) if any(tmp_path / name in tmp_path.glob(p) for p in re.findall(r"`([^`]+)`", paths))
               for role in re.findall(r"\b[A-Z]{3}\b", roles)}
     assert called <= {"QRE"} or "SEC" in called, called
 
@@ -358,12 +360,18 @@ def test_only_the_process_documents_are_left_out_of_the_publication():
     """Corren en cada PR. La lista va a mano: la marca puesta en una prueba de datos la sacaría de la publicación."""
     marked = {p.name for p in (REPO / "python/tests").glob("**/*.py") if re.search(r'^[^#"\n]*mark\.proceso', p.read_text(encoding="utf-8"), re.M)}
     assert marked == {"test_agent_md.py", "test_review_roles.py", "test_review_verdict.py"}
-    names = ["workflows/ci.yml", "workflows/observatory.yml", "scripts/registry-gate.sh"]
-    # Las opciones que cambian cómo corren, no cuáles: con otra, como --ignore o -k, la publicación se saltaría pruebas.
-    command = re.compile(r'pytest -q(?: -p no:cacheprovider| -n auto| --dist worksteal)* -m "([^"]+)"')
-    ci, publish, registry = [command.findall((REPO / ".github" / n).read_text(encoding="utf-8")) for n in names]
-    assert "not browser" in ci, ci
-    assert publish == registry == ["not browser and not proceso"]
+
+
+@pytest.mark.parametrize("path, command", [
+    ("workflows/ci.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "not browser" --durations=30'),
+    ("workflows/observatory.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso"'),
+    ("scripts/registry-gate.sh", '(cd python && python -m tools.build_registry --check && python -m pytest -q -p no:cacheprovider'
+                                 ' -n auto --dist worksteal -m "not browser and not proceso")'),
+])
+def test_the_command_that_runs_before_publishing_changes_only_on_purpose(path, command):
+    """La línea entera, a mano. Leer solo una parte ya dejó pasar tres veces un `--ignore` o un `-k`: publicar sin probar."""
+    lines = [line.strip() for line in (REPO / ".github" / path).read_text(encoding="utf-8").splitlines()]
+    assert [line for line in lines if "not browser" in line and not line.startswith("#")] == [command]
 
 
 def test_doc_input_levels_match_the_matrix():

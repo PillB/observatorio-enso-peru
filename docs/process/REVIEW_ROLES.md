@@ -742,7 +742,7 @@ Alternatives: run them there without blocking; or run `ci.yml` on `main` as well
 
 1. A broken document may reach `main` without a pull request, or through two that pass apart. Trade-off T13: it shows in the next pull request.
 2. The marker on a test of the data would take that test out of the publication. Fixed: `test_only_the_process_documents_are_left_out_of_the_publication` keeps the list by hand.
-3. Another job may still stop on a document. Fixed: `.github/scripts/registry-gate.sh` uses the same filter, and the same test reads it.
+3. Another job may still stop on a document. Fixed: `.github/scripts/registry-gate.sh` uses the same filter, and a test compares both commands, whole, with a copy written by hand.
 4. Both alternatives would show the fault the same day. Trade-off T13: nobody is told of a step that fails without stopping, and `ci.yml` on `main` would take runners from the publishing run at every merge, when a job already waited 35 minutes for one on 24 December 2026 ([run 51658678417](https://github.com/PillB/observatorio-enso-peru/actions/runs/51658678417)), to find a fault that stops nobody.
 5. The policy may then be wrong on the day of an incident. Does not apply: these tests check the form of the documents (paths, matrix, labels), not whether a rule is right.
 
@@ -751,7 +751,7 @@ Alternatives: run them there without blocking; or run `ci.yml` on `main` as well
 Alternatives: leave it to the last row, where ARC routes what no other row matches; or a test that warns without failing.
 
 1. The author may choose the cheapest row. Fixed: a path added to section 5 opens G6, for a data file too, and QRE checks the choice there.
-2. A new top-level folder, or a file with special powers such as `public/_worker.js`, may escape. Fixed: a test asks that those names call SEC before any of them exists, and the other starts from every tracked file, and leaves out only `python/tests/`, `docs/`, other Markdown and the licence.
+2. A new top-level folder, or a file with special powers such as `public/_worker.js`, may escape. Fixed: a test fails if a row covers one of those names without calling SEC, and another starts from every tracked file, and leaves out only `python/tests/`, `docs/`, other Markdown and the licence.
 3. A row may fit the folder and not the file: a new screen under `public/assets/js/` calls UXA alone. Gap: the rows that name what a change does, such as the wording of an alert, call the others, and no test reads those.
 4. It may stop an urgent fix, or a pull request that was already open. Trade-off T14: the message names the file and the section, and one path in a row is enough.
 5. Both alternatives cost nothing per change. Trade-off T14: when the dashboard was merged into this branch, its readers called nobody from DOM or DSV, the last row already existed, and it was found by hand.
