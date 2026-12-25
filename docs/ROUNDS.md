@@ -18,6 +18,7 @@ imprevisto, y una cinta que solo lleve alertas rojas.
 | R4 | Objeciones al rojo propio y a los plazos | T107 y T108 |
 | R5 | `ext_protestas.py`, `reciente.js`, `cinta.js` y cambios en los modelos y las pantallas | 846 pruebas del tablero en Chromium |
 | R6 | Con los datos del 24, exigir la vía y el hecho de cada tramo tumbaba el conteo entero: ahora un dato que falta se dice. La cinta quitó altura a «Lo que viene», que con letras anchas se pasaba 115 px. Un enlace de los agravantes era más bajo que 24 px | `test_cada_via_cortada_dice_cual_donde_y_desde_cuando` y axe |
+| R6, otra vez | Una revisión independiente halló que el rojo propio borraba del titular un nivel oficial menor: con un naranja en Tumbes y cinco vías cortadas decía «Faltan datos para decir dónde está peor». La prueba que había solo miraba que no dijera «Rojo» | «un naranja oficial sigue en el titular…» en `tablero-reciente.test.mjs`, por tema |
 | R7 | Un tipo de interrupción nuevo detiene la lectura en vez de adivinarse; una memoria guardada antes de este cambio se rehace; con movimiento reducido la cinta no corre | `test_tablero_reciente.py`, `test_la_cinta_corre_se_detiene_y_abre_el_detalle` |
 | R8 | No se comprobaron en vivo el SENAMHI ni el ENFEN, que no respondían desde la máquina de trabajo. Firefox y Safari quedan para la CI | Sin prueba: es un informe |
 

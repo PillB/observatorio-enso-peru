@@ -21,10 +21,11 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
   anotado a mano ni a un corte o una vía que siguen abiertos. La regla está en `reciente.js`.
 * **Orden del detalle.** De lo más reciente a lo más antiguo, por día; dentro de un día, el nivel más alto. Un total del país que falta se ve de entrada.
 * **Rojo propio.** Todo corte de agua imprevisto y toda vía nacional interrumpida van en rojo por acuerdo del equipo, no por un nivel
-  oficial, y el detalle lo dice. No cambia el titular ni la comparación de «No cuadra»: el indicador sigue con `nivel: null`.
-* **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes imprevistos y vías cortadas. Cada alerta abre
+  oficial, y el detalle lo dice. No cambia el titular ni la comparación de «No cuadra»: el indicador sigue con `nivel: null`, y si
+  el tema tenía además un nivel oficial menor, o uno que dejó de llegar, la fila lo nombra y el titular lo usa.
+* **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes imprevistos y vías cortadas. Un rojo de modelo se rotula. Cada alerta abre
   su detalle. Se detiene con su botón, al pasar el puntero o al enfocarla; con «reducir movimiento» no corre, y sin sesión no se muestra.
-* **Con agravantes** «Lo que viene» muestra una zona menos en cada tabla, para caber sin desplazarse; las demás siguen en «Ver las N zonas».
+* **Zonas en «Lo que viene».** Con la cinta caben cinco en la tabla de lluvia (antes seis) y tres en la de riesgo; con agravantes, cuatro y dos; las demás siguen en «Ver las N zonas».
 * **Ayer.** Se calcula con las mismas funciones que hoy, sobre el documento de hace 24 horas. Si a ayer le faltaban reportes, se dice; si no hay registros, «Sin dato de ayer». Un documento de ayer que no llega no muestra nada y no frena la pantalla.
 * **Fuentes al día.** Solo cuenta las que lee el robot; las de clase `manual` no, porque nadie espera que respondan solas.
 * **Peligros.** La lista y su orden salen de `configuracion.peligros`. Cada uno se une a lo que lo observa hoy, al modelo que lo prevé y a la causa con que se anota en el entorno de una sede. El que no tiene fuente lo dice (los aniegos).

@@ -57,6 +57,38 @@ test('el rojo propio no es un aviso oficial: no entra en el titular', () => {
   assert.doesNotMatch(t, /Rojo/);
 });
 
+const VIAS = [i('vias:PE', 'transporte', PE, 5, '2026-12-25T05:00:00Z'), i('vias:15', 'transporte', LIMA, 5, '2026-12-25T05:00:00Z')];
+const nivelEn = (dimension, rango, mas = {}) => i(`aviso-x-${dimension}:24`, dimension, TUMBES, null, '2026-12-25T05:00:00Z', { fuente: 'a', nivel: { rango, texto: '', escala: '', original: String(rango) }, ...mas });
+const elTitular = (...l) => titular(afuera(docs(...l), AHORA), { sinInterno: true });
+
+for (const [tema, propios] of [['transporte', VIAS], ['agua', AGUA]]) {
+  test(`${tema}: un naranja oficial sigue en el titular y en la fila aunque el tema esté en rojo propio`, () => {
+    const aviso = nivelEn(tema, 2), f = fila(docs(...propios, aviso), tema);
+    assert.match(elTitular(...propios, aviso), new RegExp(`^Naranja en Tumbes por ${tema}`));
+    assert.equal(elTitular(...propios, aviso), elTitular(aviso));
+    assert.equal(f.chip, 'r3');
+    assert.match(f.texto, /; naranja en Tumbes$/);
+  });
+  test(`${tema}: el rojo de una fuente que calló sigue en el titular y en la fila`, () => {
+    const mudo = nivelEn(tema, 3, { estado: 'atrasado', motivo: 'no llegó' });
+    assert.match(elTitular(...propios, mudo), new RegExp(`^Sin dato nuevo de ${tema}: estaba en rojo en Tumbes`));
+    assert.match(fila(docs(...propios, mudo), tema).texto, /; estaba en rojo en Tumbes$/);
+  });
+}
+
+test('un nivel anotado a mano también se nombra junto al rojo propio', () => {
+  const d = docs(...VIAS);
+  d.interno = { registros: [{ tipo: 'registro_externo', id: 'm', dimension: 'transporte', hecho: 'Puente dañado', ambito: TUMBES, valor: null, rango: 2, corte: '2026-12-25T20:00:00Z', vigenteHasta: '2026-12-26T20:00:00Z', fuente: 'MTC', enlace: null }] };
+  assert.match(titular(afuera(d, AHORA), { sinInterno: true }), /^Naranja en Tumbes por transporte/);
+  assert.match(fila(d, 'transporte').texto, /^Vías nacionales interrumpidas en Lima; naranja en Tumbes$/);
+});
+
+test('un rojo que solo prevé un modelo entra en la cinta y se dice que es un modelo', () => {
+  const d = docs(nivelEn('rios', 3, { fuente: 'm' }));
+  d.externo.fuentes.push(fuente('m', 'modelo'));
+  assert.match(alertasRojas(afuera(d, AHORA))[0].texto, /según un modelo/);
+});
+
 test('la cinta trae solo lo rojo: el resumen, cada corte imprevisto de más nuevo a más antiguo, y nunca el programado', () => {
   const l = alertasRojas(afuera(docs(...AGUA, OCTUBRE, cuenta(1), PROTESTA), AHORA));
   assert.equal(l[0].texto, '3 cortes imprevistos en curso: Lima 2, Tumbes 1');

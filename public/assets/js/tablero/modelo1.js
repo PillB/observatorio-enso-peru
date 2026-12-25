@@ -226,12 +226,24 @@ function soloAntiguo(lista, antiguos) {
   return { chip: 'atrasado', palabra: 'Antiguo', texto: 'Sin dato nuevo; lo anterior está en «Lo que viene» como agravante', hora: masNuevo(antiguos) };
 }
 
-/** La fila de un tema con lo reciente. Un rojo oficial va antes que el propio, y el propio antes que un nivel menor. */
+/** La fila que dan las fuentes, sin mirar el rojo propio. Es la que cuenta para el titular. */
+function deFuentes(lista, antiguos, ahora) {
+  const caida = lista.some((i) => !vivo(i) && daNivel(i));
+  return conNivel(lista) || (!caida && (protestas(lista) || dengue(lista) || soloConteo(lista))) || soloAntiguo(lista, antiguos) || sinVigente(lista, ahora);
+}
+
+/** El nivel oficial que el rojo propio dejaría sin decir: «; naranja en Tumbes», «; estaba en rojo en Tumbes». */
+function nivelTapado(oficial, antes) {
+  if (rangoDe(oficial)) return `; ${oficial.palabra.toLowerCase()} en ${oficial.texto}${oficial.modelo ? ' (modelo)' : ''}`;
+  return antes ? `; ${estabaEn(antes)}` : '';
+}
+
+/** La fila de un tema con lo reciente. Un rojo oficial va antes que el propio. El propio se ve antes que un nivel menor, pero
+ * lo nombra y guarda la fila de las fuentes en ``oficial``. */
 function filaDe(id, lista, antiguos, ahora) {
-  const oficial = conNivel(lista), caida = lista.some((i) => !vivo(i) && daNivel(i));
-  if (oficial?.chip === 'r3') return oficial;
-  return rojoPropio(id, lista) || oficial || (!caida && (protestas(lista) || dengue(lista) || soloConteo(lista)))
-    || soloAntiguo(lista, antiguos) || sinVigente(lista, ahora);
+  const oficial = deFuentes(lista, antiguos, ahora), propio = rojoPropio(id, lista);
+  if (!propio || (oficial.chip === 'r3' && !oficial.modelo)) return oficial;
+  return { ...propio, texto: `${propio.texto}${nivelTapado(oficial, ultimoNivel(lista, ahora))}`, falta: oficial.falta, oficial };
 }
 
 /** Las diez filas de «Afuera»: solo lo reciente. ``antiguos`` son los antecedentes de cada tema. */
@@ -265,7 +277,7 @@ const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, texto: f.id === 'a
 
 /** Solo lo rojo y vigente: los avisos y umbrales oficiales, los cortes de agua imprevistos y las vías nacionales cortadas. */
 export function alertasRojas(filas) {
-  const oficiales = filas.filter((f) => f.chip === 'r3' && !f.propio && !f.modelo).map((f) => ({ tema: f.id, titulo: f.titulo, texto: [f.texto, f.cifra].filter(Boolean).join(' · '), hora: f.hora }));
+  const oficiales = filas.filter((f) => f.chip === 'r3' && !f.propio).map((f) => ({ tema: f.id, titulo: f.titulo, texto: [f.texto, f.modelo && 'según un modelo', f.cifra].filter(Boolean).join(' · '), hora: f.hora }));
   const resumen = filas.flatMap(resumenPropio);
   const sueltos = filas.flatMap((f) => eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'tramo').slice(0, EN_CINTA).map(suceso(f)));
   return [...oficiales, ...resumen, ...sueltos];
@@ -460,9 +472,9 @@ function dondeEstaPeor(filas) {
   return mudos.length && rangoDe(peor) < 3 ? `${nivel}; sin dato de ${mudos.join(', ')}` : nivel;
 }
 
-/** Una frase: dónde está peor y cuánto no cuadra. */
+/** Una frase: dónde está peor y cuánto no cuadra. El rojo propio no cuenta: vale lo que digan las fuentes de ese tema. */
 export function titular(filas, contraste) {
-  const donde = dondeEstaPeor(filas.filter((f) => TITULAR.includes(f.id) && !f.propio));
+  const donde = dondeEstaPeor(filas.filter((f) => TITULAR.includes(f.id)).map((f) => ({ ...f, ...f.oficial })));
   if (contraste.sinInterno) return donde;
   return `${donde}; ${comparado(contraste)}`;
 }
