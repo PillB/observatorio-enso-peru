@@ -138,9 +138,14 @@ describe('suscripción al boletín', () => {
 
   it('guardar preferencias mientras se borra desde otra pestaña no dice que se guardaron', async () => {
     const mine = await active('ana@example.pe');
-    const [erased, saved] = await Promise.all([
-      req('baja', { body: { t: mine.preferencias } }), req('preferencias', { body: { t: mine.preferencias, frecuencia: 'semanal' } })]);
-    assert.deepEqual([erased.status, saved.status], [200, 404]);
+    // La otra pestaña borra entre la lectura de la fila y su cambio.
+    const db = env.GEO_DB;
+    const real = db.prepare.bind(db);
+    db.prepare = (sql) => {
+      if (/^UPDATE boletin_subs SET freq/.test(sql)) db.sqlite.exec('DELETE FROM boletin_subs');
+      return real(sql);
+    };
+    assert.equal((await req('preferencias', { body: { t: mine.preferencias, frecuencia: 'semanal' } })).status, 404);
     assert.deepEqual(rows(), []);
   });
 

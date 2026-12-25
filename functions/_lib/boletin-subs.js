@@ -359,12 +359,13 @@ async function unsubscribe(request, env, url, db) {
   return json({ ok: true });
 }
 
-async function prefs(request, env, url, db, method) {
-  if (method === 'GET') {
-    const row = await fromToken(env, db, 'preferencias', url.searchParams.get('t'));
-    if (!row || row.status !== 'activa') return fail(404, 'No se encontró una suscripción activa con este enlace.');
-    return json({ ok: true, email: mask(row.email), frecuencia: row.freq, deps: row.deps ? row.deps.split(',') : [], since: row.confirmed_at });
-  }
+async function showPrefs(env, url, db) {
+  const row = await fromToken(env, db, 'preferencias', url.searchParams.get('t'));
+  if (!row || row.status !== 'activa') return fail(404, 'No se encontró una suscripción activa con este enlace.');
+  return json({ ok: true, email: mask(row.email), frecuencia: row.freq, deps: row.deps ? row.deps.split(',') : [], since: row.confirmed_at });
+}
+
+async function savePrefs(request, env, url, db) {
   if (!sameOrigin(request, url)) return fail(403, 'Origen no permitido.');
   const b = await readJson(request);
   const row = b && (await fromToken(env, db, 'preferencias', b.t));
@@ -375,6 +376,8 @@ async function prefs(request, env, url, db, method) {
   if (!meta.changes) return fail(404, 'Esa suscripción se borró mientras se guardaba.'); // desde otra pestaña
   return json({ ok: true });
 }
+
+const prefs = (request, env, url, db, method) => (method === 'GET' ? showPrefs(env, url, db) : savePrefs(request, env, url, db));
 
 async function list(request, env, url, db) {
   // «Bearer <token>» o el token solo (en la credencial de n8n es fácil olvidar «Bearer »), sin espacios de más.
