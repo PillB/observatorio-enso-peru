@@ -18,7 +18,7 @@ en las incidencias 46 y 59: cada vez que el sitio pide un kit nuevo, el aviso sa
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | Fallas pasadas que toca: ninguna fila de `AGENT.md` sección 6 habla de datos de quien opera el recolector. Dos ramas más tocan el kit; se acordó qué archivos cambia cada una | Sin prueba: no hay falla anterior |
-| R1 | Meta: que nada público lleve el nombre del equipo. Puertas: G0, G1, G2, G3a, G3b, G6, G7 y G8. Roles: ARC, QRE, SEC, PRL, ADV y DOM | Siete pruebas nuevas o cambiadas, que fallan con el código anterior |
+| R1 | Meta: que nada público lleve el nombre del equipo. Puertas: G0, G1, G2, G3a, G3b, G4 (un texto del anexo A10), G6, G7, G8 (cambia el kit) y G10 (salió un dato personal). Roles: ARC, QRE, SEC, PRL, ADV, UXA y DOM | Siete pruebas nuevas o cambiadas, que fallan con el código anterior |
 | R2 | La regla ya estaba escrita: [REVIEW_ROLES.md](process/REVIEW_ROLES.md) sección 6 («no computer name») y el veto 2 de PRL. Se revisaron las 66 copias de la rama: ninguna otra cosa nombra a la persona ni sus carpetas | La del repositorio de mentira mira todos los archivos y los commits |
 | R3 | Tres rutas, abajo | La misma |
 | R4 | Cinco formas de fallar, abajo | Abajo |
@@ -26,6 +26,10 @@ en las incidencias 46 y 59: cada vez que el sitio pide un kit nuevo, el aviso sa
 | R6 | Mutaciones y suite completa, en el PR | Las del PR |
 | R7 | Un kit viejo puede seguir instalado semanas: por eso no basta con cambiar el kit | `test_a_warning_never_repeats_the_name_an_old_kit_uploads` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Decisión sobre el dato que salió** (25 de diciembre, el día en que se supo; PRL, veto 5). La única persona afectada es
+quien administra el sitio: lo sabe y pidió el arreglo. No hubo datos de suscriptores ni de revisores, y no hay a quién más
+avisar. Las nueve incidencias que lo mostraban ya dicen `equipo-peru`.
 
 **Rutas comparadas**
 
