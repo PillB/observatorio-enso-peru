@@ -462,7 +462,9 @@ def test_the_buttons_stay_put_when_the_demo_text_grows_during_a_press(site, brow
 
         press("#tour-title", say)
         expect(pop.locator(".tour-doing")).to_contain_text("un texto de la demostración")  # al soltar sí aparece
-        press("[data-act='next']", say.replace("Ahora", "Después"))
+        # La demostración también mueve su puntero sobre los mapas, sin nada apretado: eso no es soltar.
+        press("[data-act='next']", """() => { document.body.dispatchEvent(new PointerEvent('pointermove', {bubbles: true}));
+            document.querySelector('.tour-pop').tour.say(''); }""")
         expect(pg.locator("#tour-title")).to_have_text("Estados oficiales")
         _ready(pg)
         expect(pop.locator(".tour-doing")).not_to_contain_text("un texto")  # y no pasa al paso siguiente

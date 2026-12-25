@@ -95,7 +95,8 @@ export class Tour {
     this.onPress = (e) => {
       if (e.type === 'pointerdown') this.held = e.button === 0 && this.ui.pop.contains(e.target);
       // Un menú del navegador u otra pestaña se quedan con el «pointerup»: moverse sin nada apretado también es soltar.
-      else if (e.type !== 'pointermove' || !e.buttons) this.held = false;
+      // (isTrusted: el puntero de mentira de la demostración también se mueve, y no es la persona.)
+      else if (e.type !== 'pointermove' || (e.isTrusted && !e.buttons)) this.held = false;
     };
     document.addEventListener('view:painted', () => this.decorate());
     document.addEventListener('view:ready', () => this.decorate());
