@@ -210,7 +210,8 @@ export function scopeNote(generatedAt, now = Date.now()) {
   return html`${checked}Cuenta todos los peligros que avisan las instituciones, también calor, frío, viento, incendios y sismos; el <a href="#/boletin">Boletín</a> cuenta solo lluvias, huaicos, inundaciones y oleaje, por eso puede tener menos departamentos en rojo.`;
 }
 
-function phaseText(a) {
+/** Desde cuándo o hasta cuándo rige una alerta con su ``phase``, en palabras. */
+export function phaseText(a) {
   if (a.phase === 'proxima') return `desde ${when(a.valid.from)}`;
   if (a.phase === 'vigente' && a.valid?.until) return `vigente hasta ${when(a.valid.until)}`;
   if (a.phase === 'vencida' && a.valid?.until) return `venció ${when(a.valid.until)}`;
@@ -259,6 +260,13 @@ export function itemBadges(it, now = Date.now(), dep = '') {
   const a = toAlert(it, now);
   const here = dep && a.zones.size && a.deps.includes(dep) ? html` <span class="muted small">en ${DEP_NAMES[dep]}: ${hereText(a, dep)}</span>` : '';
   return html`${levelChip(a, { small: true })}${here} <span class="tag tag-phase ph-${a.phase}">${PHASE[a.phase][0]}</span> <span class="muted small">${phaseText(a)}</span>${levelSource(a.sev)}${placeSource(it)}`;
+}
+
+/** Quién repitió un aviso del SENAMHI (``copies`` de feed.json) y dónde leerlo: el aviso sale una vez, con los datos de la
+ * lista del SENAMHI. */
+export function copiesNote({ copies }) {
+  if (!copies?.length) return '';
+  return html`<p class="feed-text muted small">También lo ${copies.length === 1 ? 'difundió' : 'difundieron'} ${copies.map((c, i) => html`${i ? '; ' : ''}<a href="${safeUrl(c.url)}" rel="noopener" target="_blank">${c.name}</a>`)}.</p>`;
 }
 
 /** Lo que ubica un aviso más fino que su distrito, como etiquetas de la lista: el centro poblado, el río o la
