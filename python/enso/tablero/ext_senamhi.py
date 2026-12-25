@@ -510,11 +510,25 @@ def _vacia_de_verdad(ctx: Contexto, clave: str) -> None:
         raise FuenteCaida("la capa llegó vacía y no se pudo comprobar que no haya aviso")
 
 
+def _sin_otro_mas_nuevo(ctx: Contexto, dia: datetime) -> None:
+    """El 24-12-2026 la capa por distrito seguía en el aviso del 18, y lo expuesto ya era del 24, con zonas en rojo: decir
+    que el aviso venció escondía el nuevo. Tampoco se dice si no se pudo mirar: su nivel no se sabe."""
+    dichos = {k: _dice_vigente(ctx, k, url) for k, url in _testigos().items() if k != "quebradas"}
+    nuevos = [k for k, v in dichos.items() if v]
+    viejo = f"{dia.astimezone(LIMA):%d/%m}"
+    if nuevos:
+        raise FuenteCaida(f"hay un aviso de quebradas más nuevo que el del {viejo}, y su nivel por distrito no llegó (lo dice {nuevos[0]})")
+    if all(v is None for v in dichos.values()):
+        raise FuenteCaida(f"el aviso de quebradas del {viejo} ya terminó y no se pudo comprobar si hay uno más nuevo")
+
+
 def quebradas(ctx: Contexto) -> Lectura:
     filas = ctx.elementos("quebradas", QUEBRADAS_URL)
     if not filas:
         _vacia_de_verdad(ctx, "quebradas")
     dia, tarde = _vigencia(filas, ctx.ahora)
+    if tarde:
+        _sin_otro_mas_nuevo(ctx, dia)
     distritos = _peor_por_distrito(filas)
     salida, sin_codigo = [], []
     for c in ["PE", *departamentos()]:
