@@ -1099,6 +1099,8 @@ def _probe_commit(tmp_path: Path, on_main, env: Optional[dict] = None, files: Op
     for d in ("lib", "nodes", "dist"):
         shutil.copytree(obs.REPO / "n8n" / d, seed / "n8n" / d)
     shutil.copy(obs.REPO / "n8n" / "build.mjs", seed / "n8n")
+    (seed / "functions/_lib").mkdir(parents=True)  # build.mjs copia de aquí el texto del correo de confirmación
+    shutil.copy(obs.REPO / "functions/_lib/correo-corto.js", seed / "functions/_lib")
     (seed / "registry").mkdir()
     shutil.copy(obs.REPO / "registry" / "sources.json", seed / "registry")
     if files is None:
