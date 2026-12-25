@@ -201,6 +201,46 @@ dejaba la evaluación de la DHN dentro del detalle cerrado.
 | R3 | Ceden primero los rojos que vienen y después de qué peligros son los de ahora. La duda no cede | La misma y la prueba al azar, que ahora también usa boletines que evalúan |
 | R4 | Sigue entrando en un teléfono | `test_la_franja_cabe_en_un_telefono[evaluacion-de-tsunami-y-mas]` |
 
+## 2026-12-25 · Darse de baja borra, y si no borró nada lo dice
+
+La revisión del sitio con personas simuladas halló, en una copia local, que la página podía decir que el correo se borró sin que se
+borrara. El arreglo se separó de un cambio más grande que sigue en revisión, para que salga antes. Se probó con direcciones
+inventadas, nunca con las de quienes están suscritos.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Se reprodujo antes de tocar nada. La prueba del navegador usaba un servidor inventado que siempre respondía «bien», la del recorrido salía por el otro enlace y una prueba de la función exigía esa respuesta | Las dos de abajo, que fallan con el código anterior |
+| R1 | Meta: lo que dice la página es lo que quedó en la lista que lee n8n. Roles: QRE, SEC, ADV, PRL y UXA | `test_erasing_from_preferences_erases_and_an_old_link_says_it_did_not` |
+| R3 | Tres rutas. Detalle abajo | «una baja que no borró nada lo dice, sin revelar si esa suscripción existe» |
+| R4 | Cinco dudas, abajo | Las de cada una |
+| R5 | `unsubscribe()` en `boletin-subs.js` y `wireErase()` en `boletin.js` | Las mismas |
+| R6 | Con la función anterior fallan las dos pruebas nuevas de `boletin-subs.test.mjs`; con la página anterior, las dos nuevas del recorrido | `boletin-subs.test.mjs` |
+| R7 | Si la base no responde, la función falla y la página dice que no se pudo; nunca que se borró | Sin prueba nueva: es el camino de error que ya tenía |
+| R8 | Informe en el PR. Queda aparte el aviso de privacidad del formulario | Sin prueba: es un informe |
+
+**Decision red team: qué responde una baja**
+
+Alternativas: mandar a la página la clave de baja junto con las preferencias, que reparte una clave más; buscar por correo a quién
+fue de un enlace viejo, que obliga a firmar toda la lista en cada pedido; aceptar la clave de preferencias de la misma fila y decir
+la verdad cuando no hay nada que borrar (elegida).
+
+1. ¿Y si la respuesta revela quién está suscrito? Fixed: una clave dañada, una de otro uso y la de una fila que ya no está reciben
+   la misma frase (`boletin-subs.test.mjs`).
+2. ¿Y si alguien recibe el enlace de preferencias y borra a otro? Solo vale desde la página, no con el botón del programa de
+   correo. Lo que queda es Trade-off T100.
+3. ¿Y si se borró, la respuesta se perdió y la persona lo intenta otra vez? Fixed: la primera frase decía «no se borró nada», y era
+   lo contrario de lo que pasó. La de ahora es cierta también ahí (`boletin-subs.test.mjs`).
+4. ¿Y si se toca dos veces, o se guarda y se borra a la vez? Fixed: los botones esperan la respuesta
+   (`test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done`).
+5. ¿Y si la página vuelve a decir algo que no pasó? Fixed: la prueba compara lo que dice con la lista que lee n8n, y una respuesta 200
+   que no es la de la API ya no cuenta como hecha.
+
+**Queda pendiente:** quien usó «Borrar mis datos» antes de este arreglo puede seguir en la lista. No se guarda quién lo pulsó, así que
+decide el propietario si se avisa en el boletín siguiente.
+
+**Lo que enseñó:** para no revelar un dato basta decir la misma frase cierta en todos los casos. Una prueba de una promesa lee lo que
+quedó guardado, no el mensaje.
+
 ## 2026-12-25 · La franja de la portada detuvo la publicación
 
 Al unir el cambio que sigue, la corrida que publica falló en `test_home_answers_before_the_freshness_panel_on_a_phone`: con
