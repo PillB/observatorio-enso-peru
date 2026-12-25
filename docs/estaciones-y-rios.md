@@ -117,7 +117,7 @@ ve.
 **Los cortes se eligieron mirando estos mismos tramos.** Para saber cuánto ayuda eso, se eligió el corte con cuatro tramos y
 se probó en el quinto, cinco veces, con la meta de no pasar de 2 % en la primera tabla. Salieron cortes de 11,5 a 13, y en
 el tramo que no se había usado señalaron 2 % (1,2 a 2,9). El de 14 es más exigente que todos ellos. La probabilidad mínima
-de 0,5 también se eligió con estos datos, y esta prueba no mide cuánto ayudó: la tasa real puede ser algo mayor (T80).
+de 0,5 también se eligió con estos datos, y esta prueba no mide cuánto ayudó: la tasa real puede ser algo mayor (T93).
 
 **Con fallas reales, sin inyectar nada.** Hubo 282 rachas de 147 aparatos que pasaron de 14 y en las que después se esperaba
 lluvia; otras 7 no se pueden juzgar. En los 14 días siguientes debieron registrarla 2.352 veces y lo hicieron 410. El 7,8 %
@@ -178,11 +178,11 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
 
 ### Límites de los pluviómetros
 
-- No ve a un aparato que mide de menos, ni a uno que marca 0,1 mm cada tanto: solo al que marca cero (T83).
+- No ve a un aparato que mide de menos, ni a uno que marca 0,1 mm cada tanto: solo al que marca cero (T96).
 - En la costa seca casi todos quedan en `sin_prueba`. Es la respuesta correcta: no hay con qué juzgarlos.
 - Las 38 estaciones automáticas por hora sin estación diaria a menos de 1 km no se juzgan.
 - No sabe si el sitio es una estación de río sin pluviómetro. Por eso el texto dice lo que marca, no lo que tiene.
-- Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T80).
+- Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T93).
 - Si varias vecinas se traban juntas, se tapan entre sí. Queda el satélite.
 - La regla del aparato gemelo no está en esas tasas, porque Colombia no tiene gemelos. En las capas del Perú, de 180 días en
   que un gemelo midió 1 mm o más, el otro marcó cero 32 (18 %). Dos días así son comunes y solos no prueban nada: por eso la
@@ -294,7 +294,7 @@ Reglas:
   dijo en 2025 que el Rímac soportó más de 128 m³/s sin que pasara nada: es una frase sobre todo el río, después de limpiarlo.
   El [INDECI](https://andina.pe/agencia/noticia-alerta-ica-varias-viviendas-inundadas-deja-incremento-caudal-del-rio-ica-video-971794.aspx)
   dijo que el Ica «todavía» no se había desbordado, con la crecida en curso. Por eso `rios.py` rechaza las formas usuales de
-  escribir «no se desbordó» en una nota. Otra forma de decirlo la tiene que ver una persona (T88).
+  escribir «no se desbordó» en una nota. Otra forma de decirlo la tiene que ver una persona (T101).
 - **Solo el mismo tramo pone el número:** hasta 50 km en línea recta de la estación, río arriba o río abajo, sin que entre
   otro río ni salga un canal grande. Lo demás no cuenta, y el texto lo nombra con su motivo: a cuántos kilómetros queda, o que
   el dato es dudoso. Sin eso, «no se sabe» se leía como «no consta ninguno».
@@ -361,7 +361,7 @@ falsa alarma.
   [`rios.csv`](../data/tablero/fen-2026-12-24/tablas/rios.csv): el enlace no abre desde fuera del Perú. Tiene 38 de estas
   estaciones, y en todas su rojo está entre los que se guardan. El de San Regis queda aparte: es menor que el naranja, y
   parece ser de río bajo.
-- El detalle de cada aviso hidrológico del SENAMHI trae el rojo vigente. Leerlos daría la tabla que falta (T86).
+- El detalle de cada aviso hidrológico del SENAMHI trae el rojo vigente. Leerlos daría la tabla que falta (T99).
 - La capa en vivo del SENAMHI no tiene Sánchez Cerro ni Tambogrande, donde vive más gente.
 - Las distancias son aproximadas, con los lugares de OpenStreetMap (ODbL).
 
@@ -391,13 +391,13 @@ sin lugar ni fuente. `rios.py` rechaza lo que no cumpla y las pruebas corren en 
 
 Alternativas: una regla publicada (De Vos o GSDR-QC) y una cadena de Markov oculta. Arriba está lo que se midió.
 
-1. Los cortes podrían valer solo en Colombia. `Trade-off T80:` se rehacen con un año de archivo peruano.
+1. Los cortes podrían valer solo en Colombia. `Trade-off T93:` se rehacen con un año de archivo peruano.
 2. La prueba podría elegir a los sanos con el mismo método que evalúa. `Fixed:` pasó en la primera versión; ahora los elige
    un criterio que no mira la suma (`tools.prueba_estaciones.sanas`), y se publican tres.
 3. La fuente podría publicar ceros en todo el país. `Fixed:` `test_si_la_fuente_publica_ceros_en_todo_el_pais_se_dice`
    falló antes de comparar la red con el satélite.
 4. Una temporada seca podría sumar sorpresas pequeñas hasta parecer una avería. `Fixed:` solo cuentan los días de
-   probabilidad 0,5 o más. `Trade-off T84:` se tarda más en hallar una avería.
+   probabilidad 0,5 o más. `Trade-off T97:` se tarda más en hallar una avería.
 5. Podría señalar a quien opera la estación. `Fixed:` el texto duda del cero y muestra sus pruebas
    (`test_los_textos_dudan_del_cero_y_no_acusan`). `Gap:` falta saber qué sitios son estaciones de río sin pluviómetro.
 
@@ -412,10 +412,10 @@ Alternativas: publicar una curva de probabilidad por estación, y publicar un «
 3. La medida de un desborde podría ser de otro tramo, o de horas después de que el agua salió. `Fixed:` placebo en el estudio,
    distancia en los casos y `test_una_medida_de_otro_momento_no_dice_con_cuanta_agua_se_desbordo`.
 4. El rojo que se muestra podría ser viejo o de otra autoridad. `Fixed:` cada uno lleva quién y cuándo, el que se compara es
-   de una autoridad (`test_un_rojo_que_no_dice_de_quien_es_no_se_usa_para_comparar_pero_se_muestra`), y se muestran los otros. `Trade-off T86:` nadie avisa cuando el
+   de una autoridad (`test_un_rojo_que_no_dice_de_quien_es_no_se_usa_para_comparar_pero_se_muestra`), y se muestran los otros. `Trade-off T99:` nadie avisa cuando el
    SENAMHI cambia uno, ni comprueba que un enlace sea del medio que se cita: se revisan a mano. La media del día del estudio
-   queda por debajo del pico: `Trade-off T81`.
-5. Los casos envejecen: el cauce cambia y nadie agrega los nuevos. `Trade-off T82:` se cargan a mano, y el documento dice
+   queda por debajo del pico: `Trade-off T94`.
+5. Los casos envejecen: el cauce cambia y nadie agrega los nuevos. `Trade-off T95:` se cargan a mano, y el documento dice
    hasta qué fecha llegan.
 
 ### D3. Guardar la lluvia en su propia rama, y las capas crudas 90 días
@@ -429,11 +429,11 @@ Alternativas: sumar las capas a `data-archive`, y no guardar nada crudo.
    vigilante.
 2. Las capas crudas pesan unos 400 kB al día y nadie las lee. `Fixed:` van en un artefacto, no en git, y `--capas` las vuelve
    a leer (`test_volver_a_leer_la_copia_cruda_rehace_el_mismo_archivo`).
-3. Un error del lector que se note después de 90 días ya no se puede corregir. `Trade-off T85:` comparar con lo ya guardado
+3. Un error del lector que se note después de 90 días ya no se puede corregir. `Trade-off T98:` comparar con lo ya guardado
    descubre un cambio de fecha o de unidad en la fuente, pero no un error del lector, que se repite igual cada noche.
 4. Una corrida mala podría pisar lo bueno. `Fixed:` solo entra un día cuya fecha se confirmó (`test_estaciones_flujo.py` corre
    los pasos de la rama contra un repositorio de mentira), y solo de un aparato que el registro reconoce
    (`test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre`). La otra ruta, no guardar la noche si faltan códigos,
-   también deja bien el archivo, pero pierde la noche entera. `Trade-off T87:` un aparato que cambia de verdad tarda tres
+   también deja bien el archivo, pero pierde la noche entera. `Trade-off T100:` un aparato que cambia de verdad tarda tres
    noches en entrar.
 5. La rama crece sin límite. `Does not apply:` unos 15 MB al año.

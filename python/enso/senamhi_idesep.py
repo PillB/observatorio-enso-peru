@@ -28,6 +28,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Callable, Optional
 from urllib.parse import quote
 
+from .senamhi_avisos import coen_number
 from .textnorm import fold, level_number
 
 WFS = ("https://idesep.senamhi.gob.pe/geoserver/g_aviso/ows?service=WFS&version=1.0.0&request=GetFeature"
@@ -40,8 +41,6 @@ PAGE = "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-mete
 MAX_MAPS = 7
 _META = "nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin,cod_fen"
 LIMA = timezone(timedelta(hours=-5))
-
-_COEN_NUM_RE = re.compile(r"^Aviso meteorol[óo]gico N° (\d+) del SENAMHI", re.I)
 
 #: El cuerpo de la respuesta; ``None`` si el servidor no respondió. Si respondió algo que no sirve (un 404, un error en
 #: XML), el cuerpo o ``b""``: ese mapa no se lee, pero el servidor sigue en pie y los demás avisos se piden.
@@ -151,9 +150,10 @@ def aviso_number(alert: dict) -> Optional[int]:
     (``aviso.num``)."""
     if (alert.get("aviso") or {}).get("num"):
         return int(alert["aviso"]["num"])
-    m = _COEN_NUM_RE.match(alert.get("title") or "")
-    if m and alert.get("source") in ("news-indeci-coen", "news-indeci-coen-boletines"):
-        return int(m.group(1))
+    if alert.get("otherAviso"):
+        return None
+    if alert.get("source") in ("news-indeci-coen", "news-indeci-coen-boletines"):
+        return coen_number(alert.get("title") or "")
     # Los mensajes de Telegram enlazan el aviso por su identificador en el sitio del SENAMHI («…aviso-meteorologico
     # 29471»), que no es su número (29471 es el aviso 528 de 2026, 29465 el 522: no hay una diferencia fija): su número
     # se toma del boletín del COEN del mismo aviso (``borrow_numbers``).
@@ -340,10 +340,22 @@ def _set_zones(alert: dict, reader: Reader, num: int, year: int, maps: list[dict
         alert.setdefault("detail", {})["zones"] = days
 
 
-def _apply_one(a: dict, reader: Reader, borrowed: dict[str, int]) -> Optional[bool]:
+def _numbers(alerts: list[dict], borrowed: dict[str, int]) -> list[Optional[int]]:
+    """El número del aviso meteorológico que es cada entrada, o ``None``. Si un número ya tiene la entrada del SENAMHI, otra
+    que lo cita no es ese aviso (``sourcefeed.fold_copies`` la habría metido en él) y no toma su nivel."""
+    from .sourcefeed import DIRECT
+
+    listed = {aviso_number(a) for a in alerts if a.get("source") == DIRECT}
+    out = []
+    for a in alerts:
+        num = aviso_number(a) or borrowed.get(a.get("id"))
+        out.append(num if a.get("kind") == "pronostico" and (a.get("source") == DIRECT or num not in listed) else None)
+    return out
+
+
+def _apply_one(a: dict, reader: Reader, num: Optional[int]) -> Optional[bool]:
     """``None``: no es un aviso meteorológico con número; ``False``: sus mapas no se leyeron; ``True``: leído."""
-    num = aviso_number(a) or borrowed.get(a.get("id"))
-    if num is None or a.get("kind") != "pronostico":
+    if num is None:
         return None
     hit = reader.locate(num, a)
     if hit is None:
@@ -363,7 +375,7 @@ def apply(alerts: list[dict], get: Get) -> dict:
     reader = Reader(get)
     borrowed = borrow_numbers(alerts)
     scan_numbers(alerts, reader, borrowed)
-    results = [_apply_one(a, reader, borrowed) for a in alerts]
+    results = [_apply_one(a, reader, n) for a, n in zip(alerts, _numbers(alerts, borrowed))]
     unread = sorted({u for v in reader.maps.values() for m in v[0] for u in m["unread"]})
     return {"read": sum(1 for r in results if r is True), "skipped": sum(1 for r in results if r is False),
             "problems": reader.problems[:6], "unread": unread}
@@ -398,15 +410,15 @@ def _raise(out: dict[str, int], code: str, rank: int) -> None:
 def _layer_levels(layer: list[dict]) -> dict[str, int]:
     """Distrito → nivel de los avisos de una capa de un día: los distritos con quebradas (``areas``) o las zonas
     dibujadas (``shapes``), cada aviso con su nivel (uno por nivel en la capa)."""
-    from .zonas import district_levels
+    from .zonas import covered, district_levels
 
     out: dict[str, int] = {}
     polys = []
     for rank, d in _ranked_details(layer):
         for ar in d.get("areas") or []:
             _raise(out, str(ar.get("code") or ""), rank)
-        polys += [(rank, {"type": "Polygon", "coordinates": sh.get("rings") or []}) for sh in d.get("shapes") or []]
-    for code, rank in district_levels(polys).items():
+        polys += [(rank, sh.get("rings") or []) for sh in d.get("shapes") or []]
+    for code, rank in district_levels(polys, cover=covered).items():
         _raise(out, code, rank)
     return out
 
@@ -461,6 +473,38 @@ def _give_zones(a: dict, by_day: dict[str, list[dict]]) -> bool:
     a["levelStatus"] = {**st, "label": f"Varios niveles, hasta {top}",
                         "why": f"{st.get('why', '')}; las zonas son las de la capa del SENAMHI del {day}"}
     return True
+
+
+def drawn_zones(alerts: list[dict]) -> int:
+    """Da a cada aviso de una capa del SENAMHI que trae su dibujo (precipitaciones para 24 horas, peligro de incendios)
+    los distritos que ese dibujo cubre, con su nivel. Sin esto el aviso valía en todo el departamento que su título
+    nombra: una franja de nivel 4 en el norte de Lambayeque ponía «Nivel 4» en todos sus distritos. Ningún departamento
+    que el aviso nombra se queda sin distritos (``_keep_named``). Devuelve cuántos avisos recibieron zonas."""
+    from .zonas import pack
+
+    done = 0
+    for a in alerts:
+        d, v = a.get("detail") or {}, a.get("valid") or {}
+        if not d.get("shapes") or d.get("zones") or a.get("phaseAtPublication") not in ACTIVE:
+            continue
+        levels = _layer_levels([a])
+        if levels:
+            _keep_named(a, levels)
+            d["zones"] = [{"from": v.get("from"), "until": v.get("until"), "levels": pack(levels)}]
+            done += 1
+    return done
+
+
+def _keep_named(a: dict, levels: dict[str, int]) -> None:
+    """Un departamento que el aviso nombra y cuyo dibujo no cubre el 5 % de ningún distrito, o cuyos trozos quitó el tope
+    de anillos (``geopoly.cap_rings``), desaparecía del mapa y del Boletín: queda con los distritos que el dibujo toca o,
+    si no toca ninguno, entero, como antes de tener zonas."""
+    from .zonas import districts_under
+
+    named = {str(p.get("code") or "")[:2] for p in (a.get("geo") or {}).get("places") or []}
+    shapes = [sh.get("rings") or [] for sh in a["detail"]["shapes"]]
+    for dep in sorted(named - {c[:2] for c in levels} - {""}):
+        levels.update({c: _rank_of(a) for c in districts_under(shapes, dep)})
 
 
 def short_term(alerts: list[dict]) -> int:
