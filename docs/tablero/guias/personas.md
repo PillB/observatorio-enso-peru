@@ -27,7 +27,9 @@ Entre a `/admin/tablero.html` con la cuenta de su área. Funciona en el teléfon
 | Qué ve | Qué hacer |
 |---|---|
 | «Otra persona guardó este dato mientras usted escribía» | Compare las dos versiones y elija. Lo suyo no se perdió |
+| «Piura ya tiene un registro de hoy» | Toque **Abrir el guardado** y edite ese: cada departamento lleva uno solo |
 | «Sin conexión» | No cierre la página. Cuando vuelva la red, toque **Guardar** otra vez |
+| «Tiene cambios sin guardar. ¿Salir igual?» | **Seguir aquí** los deja como estaban. **Salir sin guardar** los borra |
 | «La sesión venció» | Entre con la misma cuenta: lo que escribió sigue ahí |
 | Se equivocó y ya guardó | **Editar** y guardar de nuevo. **Historial** muestra lo anterior |
 | «Modo demostración» | Solo datos inventados: todavía no escriba nada real |

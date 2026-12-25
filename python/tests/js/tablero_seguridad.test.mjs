@@ -102,6 +102,16 @@ describe('contenido hostil', () => {
     assert.deepEqual(celdas, ["'=1+1", "'+51 999", "'-ver", "'@SUM(A1)", "''=ya escapada", '"normal, con ""coma"""']);
     assert.equal(columnas('sede')[1], 'nota');
   });
+
+  it('las horas van en UTC y el título de su columna lo dice; las demás columnas no cambian de nombre', async () => {
+    await conSedes(env);
+    const c = await entrar(env, 'canales');
+    const corte = hace(1);
+    await guardar(env, c, 'continuidad', { ...editable(deTipo('continuidad')[0]), corte });
+    const [titulos, fila] = (await (await pedir(env, 'exportar?tipo=continuidad', { cookie: c })).text()).replace('\ufeff', '').split('\r\n').map((l) => l.split(','));
+    assert.deepEqual(titulos, ['corte (UTC)', 'nota', 'sede', 'estado', 'causas', 'clientesImpactados', 'cajerosSinServicio', 'reaperturaEstimada (UTC)', 'atiendeEn']);
+    assert.equal(fila[0], corte);
+  });
 });
 
 describe('id de otra área', () => {

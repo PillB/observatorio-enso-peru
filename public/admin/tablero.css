@@ -31,8 +31,15 @@
 .tc-pie { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
 .tc-caja { overflow-x: auto; }
 .tc-tabla { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-.tc-tabla th, .tc-tabla td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-.tc-tabla .tc-distinto { background: var(--watch-bg, #fff4d6); font-weight: 600; }
+.tc-tabla th, .tc-tabla td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.tc-tabla th { overflow-wrap: break-word; }
+.tc-tabla td { overflow-wrap: anywhere; }
+.tc-tabla td:not([data-de='']) { min-width: 9ch; }
+.tc-tabla td[data-de=''] input { width: 22px; height: 22px; min-height: 0; margin: 0; }
+.tc-tabla td p, .tc-todo { margin: 0; }
+.tc-todo { padding-left: 18px; }
+.tc-iguales { margin-top: 10px; }
+.tc-aviso summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .tc-aviso { margin: 12px 0; padding: 12px; border: 2px solid var(--fg-3); border-radius: 10px; background: var(--bg-elev); }
 .tc-aviso h2 { margin: 0 0 6px; font-size: 1.05rem; }
 .tc-pegar { width: 100%; min-height: 150px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
@@ -40,4 +47,16 @@
 .tc-dialogo::backdrop { background: rgba(0, 0, 0, 0.45); }
 .tc-num input { max-width: 120px; }
 @media (max-width: 560px) { .tc-fila { grid-template-columns: 1fr; } .tc-pie .btn { flex: 1 1 auto; min-height: 48px; } }
-.tc-tabla thead th { white-space: nowrap; }
+/* En el teléfono una tabla de tres columnas no se puede leer: cada fila es un bloque y cada valor dice de qué es. */
+@media (max-width: 560px) {
+  .tc-tabla, .tc-tabla tbody, .tc-tabla tr, .tc-tabla th, .tc-tabla td { display: block; }
+  .tc-tabla thead { display: none; }
+  .tc-tabla tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .tc-tabla th, .tc-tabla td { padding: 2px 0; border: 0; overflow-wrap: anywhere; }
+  .tc-tabla td[data-de]:not([data-de=''])::before { content: attr(data-de) ': '; font-weight: 600; color: var(--fg-2); }
+  .tc-tabla td[data-de=''] { float: left; margin: 0 10px 4px 0; }
+}
+/* Aquí el resumen es el registro mismo: cortarlo a tres líneas escondía lo que se confirma o se edita. */
+.gc-summary { display: block; overflow: visible; }
+.tc-cambio { margin: 4px 0; padding: 4px 8px; border-left: 3px solid var(--focus); overflow-wrap: anywhere; }
+#t-vista[inert] { opacity: 0.6; }

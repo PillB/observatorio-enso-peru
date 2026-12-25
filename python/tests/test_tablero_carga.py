@@ -254,6 +254,124 @@ def test_dos_personas_a_la_vez_ven_las_dos_versiones_y_no_se_pisan(abre):
     assert (r["estado"], r["rev"], r["autor"]) == ("cerrada", 2, "canales2")
 
 
+def _se_lee(caja: dict, ancho: int) -> None:
+    """Un renglón que ocupa casi todo el ancho y no se sale: no una letra por línea."""
+    assert caja["width"] >= 200, caja
+    assert caja["x"] + caja["width"] <= ancho, caja
+    assert caja["height"] < 60, caja
+
+
+def test_en_el_telefono_las_dos_versiones_se_leen_campo_por_campo(abre):
+    """A 390 px la tabla de tres columnas dejaba una letra por renglón y «La suya» fuera de la pantalla."""
+    con_sedes(abre)
+    otra, page = abre("canales1"), abre("canales2", ancho=390)
+    page.locator("[data-id='continuidad:DEMO-01']").get_by_role("button", name="Llenar").click()
+    assert api(otra, "registros", {"tipo": "continuidad", "demo": True, "expectedRev": 0, "registro": {
+        "sede": "DEMO-01", "estado": "cerrada", "causas": ["agua"], "clientesImpactados": 90, "cajerosSinServicio": 1, "reaperturaEstimada": None, "atiendeEn": None, "nota": "", "corte": ahora(otra)}})["status"] == 201
+    page.get_by_label("Cerrada", exact=True).check()
+    page.get_by_label("Agua en el local o sin agua").check()
+    page.get_by_label("Clientes sin atender").fill("250")
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    region = page.get_by_role("region", name="Las dos versiones")
+    region.wait_for()
+    tabla = region.locator("table").first
+    assert tabla.locator("tbody th").all_inner_texts() == ["Clientes sin atender", "Cajeros sin servicio"], "solo lo que cambia queda a la vista"
+    assert not region.locator("table").nth(1).is_visible(), "lo igual va plegado"
+    for celda in tabla.locator("tbody th, tbody td").all():
+        _se_lee(celda.bounding_box(), 390)
+    assert "La guardada" in region.locator("td").first.evaluate("(e) => getComputedStyle(e, '::before').content")
+    assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
+
+
+@pytest.mark.parametrize("ancho", [320, 390])
+def test_el_encabezado_no_corta_salir_y_el_resumen_se_lee_entero(abre, ancho):
+    con_sedes(abre, SEDES[:1])
+    page = abre("canales1", ancho=ancho)
+    nota = "Una frase larga que ocupa varios renglones en el teléfono. " * 6
+    assert api(page, "registros", {"tipo": "continuidad", "demo": True, "expectedRev": 0, "registro": {
+        "sede": "DEMO-01", "estado": "cerrada", "causas": ["agua"], "clientesImpactados": 90, "cajerosSinServicio": 1, "reaperturaEstimada": None, "atiendeEn": None, "nota": nota.strip(), "corte": ahora(page)}})["status"] == 201
+    page.reload()
+    page.locator("[data-id='continuidad:DEMO-01']").wait_for()
+    salir = page.get_by_role("button", name="Salir").bounding_box()
+    assert salir["x"] >= 0 and salir["x"] + salir["width"] <= ancho
+    assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
+    r = page.locator("[data-id='continuidad:DEMO-01'] .gc-summary")
+    assert r.evaluate("(e) => e.scrollHeight - e.clientHeight") <= 1, "el resumen quedó cortado"
+    assert r.evaluate("(e) => e.clientHeight / parseFloat(getComputedStyle(e).fontSize)") > 6, "la nota no llega a cuatro renglones: la prueba no mira nada"
+
+
+def test_lo_escrito_no_se_borra_sin_preguntar(abre):
+    con_sedes(abre)
+    page = abre("canales1")
+
+    def escribe(texto):
+        page.locator("[data-id='continuidad:DEMO-01']").get_by_role("button", name="Llenar").click()
+        page.get_by_label("Nota").fill(texto)
+
+    escribe("Sin luz desde temprano")
+    page.get_by_role("button", name="Entorno de la sede").click()
+    page.get_by_role("heading", name="Tiene cambios sin guardar. ¿Salir igual?").wait_for()
+    page.keyboard.press("Escape")  # cerrar el cuadro es quedarse
+    expect(page.get_by_label("Nota")).to_have_value("Sin luz desde temprano")
+    page.go_back()
+    page.get_by_role("button", name="Seguir aquí").click()
+    expect(page.get_by_label("Nota")).to_have_value("Sin luz desde temprano")
+    page.go_back()
+    page.get_by_role("button", name="Salir sin guardar").click()
+    page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
+    assert page.url.endswith("/admin/tablero.html#continuidad"), "«Atrás» no se va de la consola"
+    escribe("otra")
+    avisos = []
+    page.on("dialog", lambda d: (avisos.append(d.type), d.accept()))
+    page.reload()
+    page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
+    assert avisos == ["beforeunload"]
+    page.reload()
+    page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
+    assert avisos == ["beforeunload"], "sin nada escrito no avisa"
+
+
+def test_sin_red_cambiar_de_pestana_no_borra_el_formulario(abre):
+    con_sedes(abre)
+    page = abre("canales1")
+    page.locator("[data-id='continuidad:DEMO-01']").get_by_role("button", name="Llenar").click()
+    page.get_by_label("Nota").fill("Escrita sin red")
+    page.context.set_offline(True)
+    page.get_by_role("button", name="Entorno de la sede").click()
+    page.get_by_role("button", name="Salir sin guardar").click()
+    page.get_by_text("No se abrió «Entorno de la sede». Sin conexión.").wait_for()
+    expect(page.get_by_label("Nota")).to_have_value("Escrita sin red")
+    page.context.set_offline(False)
+    page.get_by_label("Abierta", exact=True).check()
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("Guardado a las").wait_for()
+
+
+def test_si_se_pierde_la_respuesta_guardar_otra_vez_no_inventa_a_otra_persona(abre):
+    con_sedes(abre)
+    page = abre("canales1")
+    enviados = []
+
+    def pierde(ruta):
+        enviados.append(ruta.request.post_data_json)
+        if len(enviados) == 1:
+            ruta.fetch()  # llega y se guarda…
+            ruta.abort("connectionreset")  # …pero la respuesta no vuelve
+        else:
+            ruta.continue_()
+
+    page.route("**/registros/lote", pierde)
+    page.get_by_role("button", name="Llenar las 3 que faltan").click()
+    page.get_by_label("Abierta", exact=True).check()
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("Sin conexión. Lo que escribió sigue aquí").wait_for()
+    page.wait_for_timeout(1100)  # la hora del dato va al segundo
+    page.get_by_role("button", name="Guardar", exact=True).click()
+    page.get_by_text("Ya estaba guardado: 3 registros.").wait_for()
+    assert enviados[0] == enviados[1], "el reenvío lleva la hora del primer intento"
+    assert {r["rev"] for r in guardados(page, "continuidad").values()} == {1}
+
+
 def test_quedarse_con_la_guardada_no_escribe(abre):
     con_sedes(abre)
     a, b = abre("canales1"), abre("canales2")
@@ -392,7 +510,9 @@ def test_cada_campo_escrito_acepta_un_valor_valido_tecla_por_tecla(abre):
     for tipo in ("sede", "continuidad"):
         campos = page.evaluate("async (t) => (await import('/admin/tablero-campos.js')).TIPOS[t].campos.map(({id, etiqueta, tipo, max}) => ({id, etiqueta, tipo, max}))", tipo)
         page.locator(f"[data-tipo='{tipo}']").click()
-        page.locator("#t-vista h1").wait_for()
+        if probados:  # lo escrito en el tipo anterior: pregunta antes de borrarlo
+            page.get_by_role("button", name="Salir sin guardar").click()
+        page.locator(f"[data-tipo='{tipo}'][aria-current]").wait_for()
         page.get_by_role("button", name="Agregar una sede" if tipo == "sede" else "Llenar", exact=True).first.click()
         for c in campos:
             control = page.locator(f"[data-campo='{c['id']}'] input, [data-campo='{c['id']}'] textarea").first
@@ -434,6 +554,22 @@ def test_salir_sin_respuesta_tapa_los_datos_y_no_dice_que_cerro(abre, como):
     entra(page, "canales1")
 
 
+def test_salir_con_otra_cuenta_en_el_navegador_no_cierra_la_ajena(abre, base):
+    """El 409 de «otra cuenta» cuenta como cerrada: la sesión que queda no es la de quien salió."""
+    una = abre("canales1")
+    otra = una.context.new_page()
+    otra.goto(base)
+    otra.get_by_role("button", name="Salir").click()
+    otra.get_by_text("Sesión cerrada.").wait_for()
+    entra(otra, "canales2")
+    una.get_by_role("button", name="Salir").click()
+    una.get_by_text("Sesión cerrada.").wait_for()
+    assert api(otra, "me")["data"]["usuario"] == "canales2"
+    una.reload()
+    expect(una.locator("#t-quien")).to_have_text("canales2")
+    assert api(otra, "me")["data"]["usuario"] == "canales2"
+
+
 def test_entrar_despues_de_una_salida_fallida_no_cierra_la_sesion_nueva(abre):
     page = abre("canales1")
     _corta(page, "red")
@@ -459,8 +595,12 @@ def test_confirmar_ensena_los_valores_y_a_la_cuarta_pide_revisar(abre):
         page.wait_for_timeout(1100)  # la hora del dato va al segundo
         page.get_by_role("button", name="Siguen igual: confirmar").click()
         page.get_by_text("Confirmado 1 registro").wait_for()
+    # A la cuarta, la tabla enseña todos los campos y pide una marca más: sin ella no se envía nada.
     page.get_by_role("button", name="Sin cambios desde la última carga").click()
-    assert page.get_by_label("Confirmar DEMO-01").is_disabled()
+    assert "Reapertura estimada: No se sabe" in page.get_by_role("row", name="DEMO-01").inner_text()
+    page.get_by_role("button", name="Siguen igual: confirmar").click()
+    page.get_by_text("piden además «Revisé cada campo y siguen igual»").wait_for()
+    assert guardados(page, "continuidad")["DEMO-01"]["rev"] == 4
     page.get_by_role("button", name="Volver sin confirmar").click()
     page.get_by_role("button", name="Editar").click()
     page.get_by_role("button", name="Guardar", exact=True).click()
@@ -568,6 +708,9 @@ PANTALLAS = {
     "formulario con fallas": lambda p: (p.get_by_role("button", name="Llenar las 3 que faltan").click(), p.get_by_role("button", name="Guardar", exact=True).click()),
     "catálogo": lambda p: _pega(p, "Sede,Clientes\nDEMO-01,x"),
     "catálogo con vista previa": lambda p: _pega(p, "Sede;Clientes por día\nDEMO-01;x\nDEMO-02;5"),
+    "pregunta antes de salir": lambda p: (p.get_by_role("button", name="Llenar las 3 que faltan").click(), p.get_by_label("Nota").fill("algo"), p.get_by_role("button", name="Entorno de la sede").click()),
+    "valores raros": lambda p: (p.get_by_role("button", name="Llenar las 3 que faltan").click(), p.get_by_label("Abierta", exact=True).check(), p.get_by_label("Clientes sin atender").fill("1200"),
+                                p.get_by_role("button", name="Guardar", exact=True).click()),
     "configuración": lambda p: p.get_by_role("button", name="Configuración", exact=True).click(),
 }
 
