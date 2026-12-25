@@ -139,7 +139,7 @@ jobs:
           elif ! url=$(gh pr create --base "$MAIN" --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr.md"); then
             # El repositorio no deja que Actions abra PR (Settings → Actions → General): se avisa con un issue, una vez.
             compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$MAIN...$branch?expand=1"
-            { echo "El catálogo reconstruido está en la rama \`$branch\`, pero GitHub Actions no tiene permiso para abrir PR en este repositorio. Abrirlo desde $compare (o permitirlo en Settings → Actions → General → «Allow GitHub Actions to create and approve pull requests» y volver a correr el flujo con «reconstruir»)."; echo; cat "$RUNNER_TEMP/pr.md"; } > "$RUNNER_TEMP/issue.md"
+            { echo "El catálogo reconstruido está en la rama \`$branch\`, pero GitHub Actions no tiene permiso para abrir PR en este repositorio. Abrirlo desde $compare."; echo; cat "$RUNNER_TEMP/pr.md"; } > "$RUNNER_TEMP/issue.md"
             issue=$(gh issue create --title "[datos] $title: abrir el PR" --body-file "$RUNNER_TEMP/issue.md")
             echo "::warning::Actions no pudo abrir el PR: $issue"
             mark "$issue"

@@ -163,6 +163,16 @@ def envios(ahora: datetime) -> list[tuple[str, list[dict]]]:
     return cargas
 
 
+class _SinDesvios(urllib.request.HTTPRedirectHandler):
+    """urllib seguiría la redirección con la cookie puesta, también hacia otro sitio. Aquí es un error."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise Rechazo(f"el sitio redirige a {urlsplit(newurl).netloc}. Si tiene Cloudflare Access delante, cargue los datos antes de activarlo")
+
+
+_ABRE = urllib.request.build_opener(_SinDesvios)
+
+
 class Api:
     """La API del tablero con la sesión en la mano. La cookie es ``__Host-``: urllib no la guardaría en http local."""
 
@@ -178,12 +188,19 @@ class Api:
         if datos:
             cab["Content-Type"] = "application/json"
         try:
-            with urllib.request.urlopen(urllib.request.Request(f"{self.base}/api/tablero/{ruta}", datos, cab), timeout=30) as r:
+            with _ABRE.open(urllib.request.Request(f"{self.base}/api/tablero/{ruta}", datos, cab), timeout=30) as r:
                 if r.headers.get("Set-Cookie"):
                     self.cookie = r.headers["Set-Cookie"].split(";")[0]
-                return json.load(r)
+                return _json(r.read(), ruta)
         except urllib.error.HTTPError as e:
             raise Rechazo(f"{ruta}: HTTP {e.code}. {_motivo(e.read())}") from None
+
+
+def _json(crudo: bytes, ruta: str) -> dict:
+    try:
+        return json.loads(crudo)
+    except ValueError:
+        raise Rechazo(f"{ruta}: la respuesta no es de la API del tablero. Revise la dirección") from None
 
 
 def _motivo(crudo: bytes) -> str:
