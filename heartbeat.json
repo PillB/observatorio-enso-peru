@@ -1,12 +1,12 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-24T18:52:52+00:00",
+ "at": "2026-12-25T02:03:15+00:00",
  "result": "ok",
- "reachable": "96/105",
+ "reachable": "99/108",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
-  "senamhi": "13/15",
+  "senamhi": "14/16",
   "indeci-coen": "2/2",
   "ana": "2/2",
   "imarpe": "2/2",
@@ -17,7 +17,7 @@
   "unsa": "1/1",
   "enfen-docs": "4/11",
   "imarpe-repo": "30/30",
-  "coen-docs": "30/30",
+  "coen-docs": "32/32",
   "enlaces": "3/3"
  },
  "failures": [
@@ -86,16 +86,17 @@
  },
  "registry": {
   "origin": "github",
-  "generated_at": "2026-12-24T15:57:05+00:00",
+  "generated_at": "2026-12-24T21:17:28+00:00",
   "sources": 224,
-  "peru_server": 20
+  "peru_server": 19
  },
  "probes": {
   "dns": 5,
   "empty": 1,
   "http-403": 2,
   "http-4xx": 1,
-  "http-5xx": 1
+  "ok": 1,
+  "timeout": 1
  },
- "carried": 4
+ "carried": 22
 }
