@@ -34,6 +34,11 @@ def entrada(radar: str, hora: datetime, **otra) -> dict:
             "url": f"https://{rs.SERVIDOR}{rs.RUTA_IMAGEN}{CARPETA[radar].format(h=f'{hora:%Y%m%d-%H%M}')}", **otra}
 
 
+#: Lo que responde el SENAMHI por una imagen que no tiene: una página de nginx, 146 bytes (25 de diciembre de 2026).
+NO_ESTA = (b"<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n"
+           b"<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n")
+
+
 def lista(datos, codigo: int = 200) -> rs.Respuesta:
     return rs.Respuesta(codigo, json.dumps({"status": codigo == 200, "message": "Operación exitosa" if datos else "No hay imágenes de radar", "data": datos}).encode())
 
@@ -222,7 +227,7 @@ def test_una_imagen_mala_no_se_guarda_y_se_pide_tres_veces_como_mucho(tmp_path, 
 
 def test_una_imagen_que_ya_no_esta_queda_anotada(tmp_path):
     s = Senamhi(cuantas=1)
-    s.cambia = {"RadarICA": rs.Respuesta(404, b"{}")}
+    s.cambia = {"RadarICA": rs.Respuesta(404, NO_ESTA)}
     assert s.vuelta(tmp_path) == 0
     assert [x["radar"] for x in registro(tmp_path) if "falta" in x] == ["ICA"]
 
@@ -383,13 +388,7 @@ def test_se_presenta_como_programa_y_no_dice_de_quien_es():
 
 # --- La instalación ---------------------------------------------------------------------------------------------------
 
-def test_la_tarea_corre_cada_5_minutos_la_copia_de_su_carpeta(tmp_path):
-    x = plistlib.loads(rs.plist("/usr/bin/python3", tmp_path / "programa/radar_senamhi.py", tmp_path))
-    assert x["StartInterval"] == 300 and x["ProgramArguments"] == ["/usr/bin/python3", str(tmp_path / "programa/radar_senamhi.py")]
-    assert x["EnvironmentVariables"]["ENSO_RADAR"] == str(tmp_path) and x["Label"] != "io.github.pillb.observatorio-enso.recolector"
-
-
-def test_instalar_copia_el_programa_y_quitar_deja_las_imagenes(tmp_path, monkeypatch):
+def test_instalar_programa_la_copia_cada_5_minutos_y_quitar_deja_las_imagenes(tmp_path, monkeypatch):
     dichos = []
     monkeypatch.setattr(rs.Path, "home", lambda: tmp_path)
     monkeypatch.setattr(rs, "_launchctl", lambda *a: dichos.append(a[0]) or rs.subprocess.CompletedProcess(a, 0, "", ""))
@@ -397,7 +396,10 @@ def test_instalar_copia_el_programa_y_quitar_deja_las_imagenes(tmp_path, monkeyp
     rs.escribe(raiz / "imagenes/PIU/2026-12-25/0415.png", b"x")
     rs.instala(raiz)
     assert (raiz / "programa/radar_senamhi.py").read_bytes() == Path(rs.__file__).read_bytes()
-    assert dichos == ["bootout", "bootstrap"] and rs.ruta_plist().exists()
+    assert dichos == ["bootout", "bootstrap"]
+    x = plistlib.loads(rs.ruta_plist().read_bytes())
+    assert x["StartInterval"] == 300 and x["ProgramArguments"] == [sys.executable, str(raiz / "programa/radar_senamhi.py")]
+    assert x["EnvironmentVariables"]["ENSO_RADAR"] == str(raiz) and x["Label"] != "io.github.pillb.observatorio-enso.recolector"
     rs.quita(raiz)
     assert not rs.ruta_plist().exists() and len(rs.guardadas(raiz)) == 1
 

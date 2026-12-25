@@ -8,7 +8,8 @@
 //   POST registros/lote                       hasta 500 filas, todo o nada
 //   GET  historial?id=     GET exportar?tipo= para el área que escribe ese tipo
 //   GET  config            POST config        administrador
-//   POST ingesta/externo, /prospectiva, /tormentas   robot con TABLERO_INGESTA_TOKEN
+//   POST ingesta/externo, /prospectiva        robot con TABLERO_INGESTA_TOKEN
+//   POST ingesta/tormentas                    la computadora que las calcula, con TABLERO_TORMENTAS_TOKEN
 //   GET  salud                                pública: si está configurado y hace cuántas horas llegó cada documento
 //   GET  tormentas                            pública: el último documento de tormentas, o null (tablero-tormentas.js)
 //

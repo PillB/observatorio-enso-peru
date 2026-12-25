@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import { ejemplo, entorno, filas, hace, ingestar, ORIGEN, pedir } from './tablero_ayuda.mjs';
+import { ejemplo, entorno, filas, hace, ingestar, ORIGEN, pedir, TOKEN, TOKEN_TORMENTAS } from './tablero_ayuda.mjs';
 
 let env;
 beforeEach(async () => { env = await entorno(); });
@@ -54,6 +54,27 @@ describe('tormentas', () => {
     }
     assert.notEqual((await pedir(env, 'tormentas', { method: 'POST', body: doc(hace(0)) })).status, 200);
     assert.equal(filas(env, "SELECT COUNT(*) AS n FROM publicaciones WHERE tipo = 'tormentas'")[0].n, 1);
+  });
+
+  it('cada token abre solo lo suyo: con el de tormentas no entra otro documento, ni al revés', async () => {
+    const manda = (tipo, token, demo) => ingestar(env, tipo, { ...ejemplo(tipo), ...(tipo === 'tormentas' ? doc(hace(1)) : { demo, generadoEn: hace(1) }) }, { token });
+    for (const tipo of ['externo', 'prospectiva']) {
+      assert.equal((await manda(tipo, TOKEN_TORMENTAS, true)).status, 401, tipo);
+      assert.equal((await manda(tipo, TOKEN, true)).status, 201, tipo);
+    }
+    assert.equal((await manda('tormentas', TOKEN)).status, 401);
+    assert.equal((await manda('tormentas', TOKEN_TORMENTAS)).status, 201);
+  });
+
+  it('sin su token las tormentas están cerradas, aunque el otro esté, y lo demás sigue andando', async () => {
+    for (const t of [undefined, '', 'x'.repeat(31)]) {
+      const sitio = { ...env, TABLERO_TORMENTAS_TOKEN: t };
+      const r = await ingestar(sitio, 'tormentas', doc(hace(1)), { token: t || TOKEN });
+      assert.equal(r.status, 503);
+      assert.match((await r.json()).error, /TABLERO_TORMENTAS_TOKEN/);
+      assert.equal((await (await pedir(sitio, 'salud')).json()).configurado, true, 'el tablero no depende de este token');
+    }
+    assert.equal((await ingestar({ ...env, TABLERO_TORMENTAS_TOKEN: 'x'.repeat(32) }, 'tormentas', doc(hace(1)), { token: 'x'.repeat(32) })).status, 201);
   });
 
   it('guarda solo la última tormenta y no toca los otros documentos', () => enLosDosModos(async (sitio, demo) => {

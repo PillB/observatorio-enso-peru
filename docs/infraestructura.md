@@ -38,8 +38,7 @@ Horarios en UTC (como los lee GitHub) y en Lima (UTC−5, sin horario de verano)
 | `probe-sources.yml` | `17 9 * * 1` y a pedido | Lunes 04:17 | Mide qué fuentes responden desde Actions, el Perú y n8n y regenera `registry/sources.json`; si el registro nuevo no pasa las pruebas, lo deja en `bot/registry/main` y abre un issue; si `main` está protegida, lo deja en `bot/registry-pr/main` y abre un issue con el enlace del PR |
 | `drift-audit.yml` | `43 10 * * 1` | Lunes 05:43 | Relee la última semana de `data-archive` buscando deriva de formato ([auditoria-deriva-fuentes](auditoria-deriva-fuentes.md)) |
 | `tablero-prospectiva.yml` | `40 9 * * *`, `25 11 * * *`, `40 21 * * *` y `25 23 * * *`; sus pruebas, en PR | 04:40, 06:25, 16:40 y 18:25 | Baja las corridas nuevas del ECMWF, las guarda en `data-ecmwf` y envía lo que viene al tablero ([prospectiva](tablero/prospectiva.md)) |
-| `tablero-tormentas.yml` | Se vuelve a pedir sola al terminar, cada 45 minutos, más o menos; `13 */1 * * *` la rearranca si se cortó; a pedido, y sus pruebas en PR | Si se cortó, la siguiente de: 19:13, 20:13, 21:13, 22:13, 23:13, 00:13, 01:13, 02:13, 03:13, 04:13, 05:13, 06:13, 07:13, 08:13, 09:13, 10:13, 11:13, 12:13, 13:13, 14:13, 15:13, 16:13, 17:13, 18:13 | Lee la última imagen de lluvia del GOES-19 y los modelos GFS y ECMWF, calcula la probabilidad de lluvia fuerte de las próximas 6 horas, la guarda en `data-tormentas` y la envía a `/api/tablero/ingesta/tormentas`. La variable `TORMENTAS` con `no` la detiene. Su primer trabajo usa el entorno `reloj-tormentas`: con un temporizador de 40 minutos (*Settings → Environments*) la espera no ocupa una máquina ([tormentas](tormentas.md)) |
-| `tablero-tormentas-comprueba.yml` | `41 */6 * * *` y a pedido | 01:41, 07:41, 13:41 y 19:41 | Compara un día de pronósticos ya terminado con lo que vio después el satélite y agrega la cuenta a `data-tormentas` ([tormentas](tormentas.md)) |
+| `tablero-tormentas.yml` | En PR | — | Las pruebas del cálculo de tormentas, en Linux y en una Mac como la que calcula. El cálculo no corre en GitHub: [tormentas](tormentas.md#el-reloj) |
 | `n8n.yml` | `17 13 * * 1`, en PR y al subir | Lunes 08:17 | Prueba los flujos de n8n de punta a punta con dos versiones de n8n |
 | `ci.yml` | En cada pull request | — | Pruebas sin red, complejidad (`lint`) y recorridos de navegador en la imagen de Playwright |
 | `revision-ia.yml` | Al abrir o actualizar un PR de Mirloct, y a pedido | — | Claude revisa el PR y comenta ([revision-ia](revision-ia.md)) |
@@ -62,7 +61,6 @@ código:
 | `data-archive` | `observatory.yml` | Cada respuesta cruda de las fuentes, por día (la base del backtest y de la auditoría de deriva) |
 | `data-peru` | Recolector del Perú | Las copias de las fuentes geobloqueadas y su `index.json` (sha256, hora, clase) |
 | `data-ecmwf` | `tablero-prospectiva.yml` (se crea en su primera corrida) | Las corridas del ECMWF de los últimos 180 días, recortadas al Perú, para comparar cada pronóstico con lo que llovió |
-| `data-tormentas` | `tablero-tormentas.yml` (se crea en su primera corrida) y `tablero-tormentas-comprueba.yml` | Los pronósticos de tormentas de los últimos 21 días, guardados antes de publicarse, y `comprobacion.jsonl` con lo que ocurrió cada día |
 | `data-n8n` | Recolector n8n | Las copias que bajó n8n y su `index.json` |
 | `data-manual` | Function `/api/docs/*` (se crea con la primera subida) | Los PDF que un administrador sube a mano desde `/admin/documentos.html` |
 | `bot/registry/main` | `probe-sources.yml` | Un registro medido que no pasó las pruebas, para revisarlo |
@@ -91,7 +89,7 @@ rutas de analítica responden sin hacer nada y las consolas no inician sesión.
 | Cloudflare → *enso-peru → Settings* | Vínculo `GEO_DB`; secretos `GEO_USERS`, `DOCS_GITHUB_TOKEN`, `BOLETIN_*`, `RESEND_API_KEY` |
 | n8n (AWS) | Token de GitHub para `data-n8n`, Gmail OAuth2, OpenAI del colega, «Header Auth» del boletín |
 | Equipo del Perú | Token de GitHub de grano fino (solo este repositorio, *Contents: Read and write*) en el archivo de configuración del recolector |
-| Tablero estratégico (Cloudflare → *enso-peru → Settings*) | Vínculo `TABLERO_DB`; secretos `TABLERO_USERS` y `TABLERO_INGESTA_TOKEN` (este, el mismo valor que en GitHub Actions); variables `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD` |
+| Tablero estratégico (Cloudflare → *enso-peru → Settings*) | Vínculo `TABLERO_DB`; secretos `TABLERO_USERS`, `TABLERO_TORMENTAS_TOKEN` (lo inventa la computadora que calcula las tormentas) y `TABLERO_INGESTA_TOKEN` (este, el mismo valor que en GitHub Actions); variables `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD` |
 
 Nunca se guardan secretos en el repositorio ni en sus ramas de datos.
 

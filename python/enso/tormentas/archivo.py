@@ -1,9 +1,9 @@
-"""Lo que se pronosticó, guardado antes de saber qué pasó (rama ``data-tormentas``). Solo se agrega.
+"""Lo que se pronosticó, guardado antes de saber qué pasó, en la computadora que calcula. Solo se agrega.
 
 Un archivo ``pronosticos/AAAA/MM/DD/HHMM.npz`` por cálculo, con la hora de la imagen: la probabilidad publicada y
 si ya llovía fuerte cerca, que es el pronóstico ingenuo contra el que se compara. Lo que ocurrió no se guarda: las imágenes
-de la NOAA quedan en su archivo público. A los 21 días ya están contados en ``comprobacion.jsonl`` y los borra
-``.github/scripts/tormentas-rama.sh``: sobran para volver a contar si aparece un error, y la rama queda en unas decenas de MB.
+de la NOAA quedan en su archivo público. A los 21 días ya están contados en ``comprobacion.jsonl`` y se borran (``poda``):
+sobran para volver a contar si aparece un error, y todo queda en unas decenas de MB.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from . import documento, malla
 from .rasgos import VENTANAS
 
 VERSION = 1
+DIAS = 21
 
 
 @dataclass(frozen=True)
@@ -116,6 +117,16 @@ def abrir_dia(carpeta: Path, dia: date, avisa: Callable[[str], None]) -> list[Pr
 def dias(carpeta: Path) -> list[date]:
     """Los días que tienen algún pronóstico guardado."""
     return sorted({h.date() for h in _horas((carpeta / "pronosticos").glob("*/*/*/[0-2][0-9][0-5][0-9].npz"))})
+
+
+def poda(carpeta: Path, ahora: datetime) -> None:
+    """Borra los pronósticos de hace más de ``DIAS`` días."""
+    for dia in dias(carpeta):
+        if ahora.date() - dia > timedelta(days=DIAS):
+            for r in del_dia(carpeta, dia):
+                r.unlink()
+            with contextlib.suppress(OSError):  # algo que no puso este programa: la carpeta queda
+                (carpeta / "pronosticos" / f"{dia:%Y/%m/%d}").rmdir()
 
 
 def ultima_imagen(carpeta: Path, ahora: datetime) -> datetime | None:

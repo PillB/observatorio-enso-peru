@@ -1,53 +1,39 @@
-# Tormentas del tablero (docs/tormentas.md): lee la última imagen de lluvia del GOES-19, calcula la probabilidad de lluvia
-# fuerte de las próximas 6 horas y la envía.
+# Tormentas del tablero (docs/tormentas.md): solo las pruebas, con las bibliotecas que el sitio no instala.
 #
-# El reloj. Hace falta un cálculo por hora o más y el horario de GitHub no sirve para eso: en este repositorio empieza entre 2
-# y 9 horas tarde. Por eso cada corrida pide la siguiente al terminar. El horario de abajo solo vuelve a
-# arrancar la cadena si se cortó. La pausa entre corridas la pone el entorno «reloj-tormentas» si tiene un temporizador
-# (Settings → Environments; no ocupa ninguna máquina) y, si no, el primer paso, que espera dentro de la corrida.
-#
-# Los permisos. El trabajo que lee archivos de internet con bibliotecas compiladas («calcular») no puede escribir en el
-# repositorio ni ve el token del tablero. Solo entrega archivos, que «publicar» revisa antes de guardar y enviar. Lo que sí
-# puede escribir es la memoria de Actions (actions/cache): por eso «publicar» no la usa ni para instalar.
-#
-# Para detenerla: la variable del repositorio TORMENTAS con el valor «no»; cancelar una corrida no basta, porque pide la
-# siguiente igual. Sin TABLERO_INGESTA_TOKEN calcula y guarda, y no envía nada.
+# El cálculo no corre aquí. Pide una corrida cada pocos minutos, todos los días, y los términos de GitHub no permiten ese uso de
+# Actions: arriesgaba la cuenta del propietario (docs/TRADEOFFS.md, T34). Corre en una computadora, con `tools/tormentas_equipo.py`.
 name: tablero-tormentas
 
 on:
-  workflow_dispatch:
-    inputs:
-      seguir:
-        description: Pedir la corrida siguiente al terminar
-        type: boolean
-        default: true
-  schedule:
-    - cron: '13 */1 * * *'
   pull_request:
     paths:
       - 'python/enso/tormentas/**'
       - 'python/enso/tablero/pro_red.py'
       - 'python/enso/tablero/ext_envio.py'
       - 'python/tools/tormentas_*.py'
+      - 'python/tools/radar_senamhi.py'
       - 'python/tests/test_tormentas*.py'
       - 'python/tests/fixtures/tormentas/**'
       - 'python/requirements-t*.txt'
       - 'docs/tablero/contrato/**'
-      - '.github/workflows/tablero-tormentas*.yml'
-      - '.github/scripts/tormentas-rama.sh'
+      - '.github/workflows/tablero-tormentas.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: tablero-tormentas-${{ github.event_name == 'pull_request' && github.ref || 'calculo' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: tablero-tormentas-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   pruebas:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.equipo }}
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # La que calcula de verdad es una Mac con procesador Intel y Python 3.12.
+        equipo: [ubuntu-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -61,150 +47,21 @@ jobs:
       # Sin esta línea, una instalación rota saltaría las pruebas en vez de hacerlas fallar.
       - run: python -c "import cv2, eccodes, h5py, numpy, sklearn"
       - working-directory: python
-        run: python -m pytest -q -rs -m "not browser" tests/test_tormentas*.py
-
-  # Cuarenta minutos desde que terminó la anterior: con lo que tarda el cálculo, una corrida cada 45, unas 32 al día. Los aciertos
-  # que publica la página se midieron con un cálculo por hora, así que usar cada imagen no los mejora; se pierde enterarse antes
-  # de lo que crece de golpe (docs/TRADEOFFS.md, T34). Con más de una hora, el cálculo vencería antes de que llegue el
-  # siguiente. Se mide contra la corrida anterior y no contra el último cálculo guardado: si la fuente falla, tampoco se vuelve
-  # a intentar sin pausa.
-  reloj:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.TORMENTAS != 'no'
-    runs-on: ubuntu-latest
-    timeout-minutes: 50
-    environment: reloj-tormentas
-    permissions:
-      actions: read
-    steps:
-      - name: Esperar lo que falte
+        run: python -m pytest -q -rs -m "not browser" tests/test_tormentas*.py tests/test_radar_senamhi.py
+      # La instalación entera, con launchd y el llavero de verdad. El tablero al que envía no existe: aquí solo importa que la
+      # tarea corra desde su carpeta, sin la copia del repositorio.
+      - name: Instalar, esperar la primera vuelta y quitar
+        if: runner.os == 'macOS'
         env:
-          GH_TOKEN: ${{ github.token }}
+          ENSO_SITIO: http://localhost:9
         run: |
-          # Si la consulta falla se espera el tiempo entero: sin saber cuándo fue la anterior, lo prudente es no apurarse.
-          previa=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tablero-tormentas.yml/runs?branch=main&status=completed&per_page=10" \
-            --jq '[.workflow_runs[] | select(.conclusion != "cancelled")][0].updated_at // empty' || true)
-          hace=$(( $(date +%s) - $(date -d "${previa:-now}" +%s) ))
-          falta=$(( 2400 - hace ))
-          echo "La corrida anterior terminó hace $hace s"
-          [ "$falta" -le 300 ] || echo "::warning::Esta máquina va a esperar $falta s sin hacer nada. Con un temporizador de 40 minutos en el entorno reloj-tormentas (Settings → Environments) no haría falta."
-          [ "$falta" -le 0 ] || sleep "$falta"
-
-  calcular:
-    needs: reloj
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    outputs:
-      nuevo: ${{ steps.calcula.outputs.nuevo }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: python/requirements*.txt
-      - run: pip install -q -r python/requirements-tormentas.txt
-      - name: Abrir los pronósticos de ayer y de hoy
-        run: .github/scripts/tormentas-rama.sh abrir "$RUNNER_TEMP/tormentas" "$(date -u -d yesterday +%Y/%m/%d)" "$(date -u +%Y/%m/%d)"
-      # La corrida de cada modelo del tiempo sirve seis horas. Si esta memoria se pierde, se baja otra vez.
-      - name: Recuperar los modelos del tiempo ya bajados
-        continue-on-error: true
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ runner.temp }}/tormentas/ambiente
-          key: tormentas-ambiente-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: tormentas-ambiente-
-      - name: Calcular
-        id: calcula
-        working-directory: python
-        run: |
-          rama=$RUNNER_TEMP/tormentas
-          mkdir -p "$rama/ambiente"
-          antes=$(ls -R "$rama/ambiente")
-          # 2: una fuente falló. La corrida siguiente es en 45 minutos y lo publicado vence antes: se prueba tres veces.
-          for espera in 60 180 0; do
-            salida=0
-            python -m enso.tormentas.ciclo --archivo "$rama" --salida "$RUNNER_TEMP/salida/tormentas.json" || salida=$?
-            if [ "$salida" -ne 2 ] || [ "$espera" -eq 0 ]; then break; fi
-            sleep "$espera"
-          done
-          [ "$antes" = "$(ls -R "$rama/ambiente")" ] || echo "bajo=si" >> "$GITHUB_OUTPUT"
-          # 3: todavía no hay una imagen más nueva. No es una falla y no hay nada que enviar.
-          [ "$salida" -ne 3 ] || exit 0
-          [ "$salida" -eq 0 ] || exit "$salida"
-          python ../docs/tablero/contrato/validar.py tormentas "$RUNNER_TEMP/salida/tormentas.json"
-          ../.github/scripts/tormentas-rama.sh nuevo "$rama" "$RUNNER_TEMP/salida/rama"
-          echo "nuevo=si" >> "$GITHUB_OUTPUT"
-      - name: Guardar los modelos del tiempo para la corrida siguiente
-        if: ${{ !cancelled() && steps.calcula.outputs.bajo == 'si' }}
-        continue-on-error: true
-        uses: actions/cache/save@v6
-        with:
-          path: ${{ runner.temp }}/tormentas/ambiente
-          key: tormentas-ambiente-${{ github.run_id }}-${{ github.run_attempt }}
-      - if: steps.calcula.outputs.nuevo == 'si'
-        uses: actions/upload-artifact@v7
-        with:
-          name: calculo
-          path: ${{ runner.temp }}/salida
-          if-no-files-found: error
-          retention-days: 1
-
-  publicar:
-    needs: calcular
-    if: needs.calcular.outputs.nuevo == 'si'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      # Sin `cache: pip`: esa memoria la pudo escribir «calcular», y lo que se instale de ahí correría con los permisos de aquí.
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-      - run: pip install -q --no-cache-dir -r python/requirements-tablero.txt
-      - uses: actions/download-artifact@v8
-        with:
-          name: calculo
-          path: ${{ runner.temp }}/salida
-      # «calcular» ya lo revisó, pero no se le cree: es quien lee archivos de internet. Si esto falla no se guarda ni se envía.
-      - name: Revisar lo que llegó
-        id: revisa
-        run: |
-          python docs/tablero/contrato/validar.py tormentas "$RUNNER_TEMP/salida/tormentas.json"
-          .github/scripts/tormentas-rama.sh revisar pronostico "$RUNNER_TEMP/salida/rama"
-      # Antes de enviar: lo que se publica queda guardado sin saber todavía qué va a pasar.
-      - name: Guardar el pronóstico
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh auth setup-git
-          .github/scripts/tormentas-rama.sh guardar pronostico "$RUNNER_TEMP/salida/rama"
-      # También si no se pudo guardar: a quien tiene una tormenta encima le sirve el pronóstico, no el archivo. La corrida
-      # queda en rojo igual, y ese cálculo falta en la comprobación como uno que no se emitió.
-      - name: Enviar al tablero
-        if: ${{ !cancelled() && steps.revisa.outcome == 'success' }}
-        working-directory: python
-        env:
-          TABLERO_INGESTA_TOKEN: ${{ secrets.TABLERO_INGESTA_TOKEN }}
-          SITIO: ${{ vars.SITE_URL || 'https://enso-peru.pages.dev/' }}
-        run: python -m enso.tablero.ext_envio --tipo tormentas --doc "$RUNNER_TEMP/salida/tormentas.json" --url "$SITIO"
-
-  # También si el cálculo falló: una fuente caída media hora no puede apagar el servicio. Pero no si falló la espera: sin ella, cada
-  # corrida pediría la siguiente en el acto. Si la cadena se corta, la retoma el horario.
-  seguir:
-    needs: [reloj, calcular, publicar]
-    if: ${{ always() && needs.reloj.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.TORMENTAS != 'no' && (github.event_name == 'schedule' || inputs.seguir) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - name: Pedir la corrida siguiente
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/tablero-tormentas.yml/dispatches" -f ref=main
+          raiz="$HOME/Library/Application Support/ObservatorioENSO/tormentas"
+          python python/tools/tormentas_equipo.py --instalar
+          mv python python-no-esta
+          for _ in $(seq 60); do [ ! -f "$raiz/estado.json" ] || break; sleep 5; done
+          corre=("$raiz/venv/bin/python" "$raiz/programa/python/tools/tormentas_equipo.py")
+          "${corre[@]}" --estado || true
+          cat "$raiz/launchd.log"
+          "${corre[@]}" --quitar
+          grep -q ultimaVuelta "$raiz/estado.json"
+          ! launchctl print "gui/$(id -u)/io.github.pillb.observatorio-enso.tormentas"

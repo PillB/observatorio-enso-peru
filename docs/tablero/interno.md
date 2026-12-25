@@ -53,6 +53,9 @@ los siguientes) o si le falta la forma mínima (400): `fuentes` e `indicadores`,
 conocidos y rangos de 0 a 3 o `null`. Así un robot roto no reemplaza al último documento bueno. El esquema completo lo
 valida cada robot antes de enviar. El token no lee nada ni toca lo que cargan las áreas.
 
+`ingesta/tormentas` tiene su propio token, `TABLERO_TORMENTAS_TOKEN`: vive en la computadora que las calcula
+([tormentas](../tormentas.md#el-reloj)) y no abre las otras dos. Si falta, solo esa entrada responde 503.
+
 ### Cómo leer `faltantes`
 
 El `id` de un registro es `tipo:ambito`. Un registro **vencido sigue en `registros`** y además está en `faltantes` con
@@ -66,7 +69,8 @@ En salud, `null` con `suprimido: true` se lee «menos de 5»; con `suprimido: fa
 ### Levantarlo en local
 
 `node python/tests/js/dev-server.mjs --site public --port 8788` atiende también `/api/tablero/*`, con una base en
-memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` (32 caracteres o más) y `TABLERO_MODO`.
+memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` y `TABLERO_TORMENTAS_TOKEN` (32 caracteres o más cada uno) y
+`TABLERO_MODO`.
 
 ## La consola
 

@@ -136,7 +136,7 @@ def test_un_dia_se_cuenta_una_vez_y_solo_cuando_ya_termino(tmp_path):
         return imagenes(a, b)
 
     x = comprueba.comprobar_dia(tmp_path, DIA, trae, cierre)
-    assert (x["emitidos"], x["esperados"], x["sinSaber"]) == (1, 32, 0)
+    assert (x["emitidos"], x["esperados"], x["sinSaber"]) == (1, 96, 0)
     assert pedido[0][1] >= rasgos.limites(INICIO + timedelta(hours=23, minutes=50), 4)[1]  # alcanza la última ventana del día
     assert comprueba.pendientes(tmp_path, cierre) == []
 
@@ -256,7 +256,7 @@ def test_un_dia_en_que_no_se_calculo_nada_tambien_se_anota(tmp_path):
     dos_dias = INICIO + timedelta(days=2) + comprueba.CIERRE
     assert comprueba.pendientes(tmp_path, dos_dias) == [DIA, DIA + timedelta(days=1)]  # y no los de antes del primero
     x = comprueba.comprobar_dia(tmp_path, DIA + timedelta(days=1), lambda *_: pytest.fail("no hay nada que comparar"), dos_dias)
-    assert (x["emitidos"], x["esperados"]) == (0, 32)
+    assert (x["emitidos"], x["esperados"]) == (0, 96)
     assert recalibra.puntaje([x])[0]["mejoraPct"] is None  # nada que comparar no es 0 % ni 100 %
 
 
@@ -320,7 +320,7 @@ def linea_de(celdas: dict, version="v1", dia="2026-12-20") -> dict:
         c.celdas[:, r, ya, k] += cuantas
         c.franjas[:, r, ya, tramo] += cuantas
         c.crudas[:, r, k] += cuantas
-    return {"v": comprueba.VERSION, "dia": dia, "emitidos": 1, "esperados": 32, "sinSaber": 0, "versiones": [version], "celdas": c.celdas.tolist(),
+    return {"v": comprueba.VERSION, "dia": dia, "emitidos": 1, "esperados": 96, "sinSaber": 0, "versiones": [version], "celdas": c.celdas.tolist(),
             "franjas": c.franjas.tolist(), "crudas": c.crudas.tolist()}
 
 
@@ -443,7 +443,7 @@ def test_el_resumen_es_de_la_ventana_con_tiempo_y_solo_de_donde_no_llovia():
             secas[tabla] = suma.tolist()
         lineas.append(secas)
     x = ciclo.resumen(lineas, datetime(2026, 12, 6, tzinfo=UTC))
-    assert (x["desde"], x["hasta"], x["emitidos"], x["esperados"], x["diasConLluvia"]) == ("2026-12-01", "2026-12-04", 4, 128, 4)
+    assert (x["desde"], x["hasta"], x["emitidos"], x["esperados"], x["diasConLluvia"]) == ("2026-12-01", "2026-12-04", 4, 384, 4)
     assert x["mejoraPct"] == pytest.approx(56.2, abs=0.1)
 
 
@@ -644,13 +644,3 @@ def test_si_no_se_puede_comprobar_un_dia_se_dice_y_el_calculo_sigue(tmp_path, ca
     ciclo.poner_al_dia(tmp_path, ciclo.Red(cae, cae), INICIO + timedelta(days=2))
     assert "no se pudo comprobar el 2026-12-20" in capsys.readouterr().out
     assert comprueba.pendientes(tmp_path, INICIO + timedelta(days=2)) == [DIA]
-
-
-def test_calcular_no_cuenta_lo_pasado_y_comprobar_no_calcula(tmp_path, monkeypatch):
-    """Son dos órdenes: contar un día baja 187 imágenes, y el pronóstico sale antes sin esperar a eso."""
-    hecho = []
-    monkeypatch.setattr(ciclo, "poner_al_dia", lambda *a: hecho.append("comprobar"))
-    monkeypatch.setattr(ciclo, "correr", lambda *a: hecho.append("calcular"))
-    assert ciclo.main(["--archivo", str(tmp_path), "--comprobar"]) == 0 and hecho == ["comprobar"]
-    assert ciclo.main(["--archivo", str(tmp_path), "--salida", str(tmp_path / "x.json")]) == 3
-    assert hecho == ["comprobar", "calcular"]

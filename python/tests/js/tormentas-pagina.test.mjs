@@ -70,8 +70,8 @@ describe('vigencia', () => {
   it('sirve hasta un segundo antes de vencer, y desde ahí no proyecta nada', () => {
     const d = doc();
     assert.equal(vigencia(d, A('20:22')).clase, 'normal');
-    assert.equal(vigencia(d, A('21:15')).clase, 'normal', 'sale un cálculo cada 45 minutos con una imagen de 15 a 25');
-    assert.equal(vigencia(d, A('21:16')).clase, 'demora');
+    assert.equal(vigencia(d, A('20:45')).clase, 'normal');
+    assert.equal(vigencia(d, A('20:46')).clase, 'demora');
     assert.deepEqual([vigencia(d, A('21:30') - 1000).vale, vigencia(d, A('21:30')).vale], [true, false]);
     assert.match(vigencia(d, A('21:30')).texto, /Sin datos desde las 15:00 del jue 24\. No se sabe si hay tormentas/);
   });
@@ -181,8 +181,8 @@ describe('resumen y tarjeta', () => {
 
   it('pide otra vez cuando toca el cálculo siguiente, y cada vez menos si no llega nada', () => {
     const minutos = (hora, seguidas) => espera(doc(), A(hora), seguidas) / 60e3; // el documento es de las 20:20
-    assert.deepEqual([minutos('20:21', 0), minutos('21:04', 0)], [44, 2]);
-    assert.deepEqual([1, 2, 3, 50].map((n) => minutos('21:10', n)), [4, 8, 10, 10]);
+    assert.deepEqual([minutos('20:21', 0), minutos('20:33', 0)], [13, 2]);
+    assert.deepEqual([1, 2, 3, 50].map((n) => minutos('20:40', n)), [4, 8, 10, 10]);
     assert.equal(espera(null, A('20:40'), 0) / 60e3, 2);
   });
 

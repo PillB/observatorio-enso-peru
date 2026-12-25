@@ -1,8 +1,9 @@
 // Documentos de los robots (`tablero-externo/1`, `tablero-prospectiva/1` y `tablero-tormentas/1`): se guardan tal cual, sin
 // interpretarlos.
 //
-// El robot manda `Authorization: Bearer <TABLERO_INGESTA_TOKEN>` y `X-Tablero-Sha256` con el sha256 del cuerpo. El
-// token solo sirve para agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas.
+// El robot manda `Authorization: Bearer <token>` y `X-Tablero-Sha256` con el sha256 del cuerpo. El token solo sirve para
+// agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas. Hay dos, y cada uno abre solo lo suyo:
+// las tormentas se calculan en la computadora de una persona, y lo que se pierda ahí no puede alcanzar para nada más.
 
 import { demoDe, enLima, horaValida, horaZ, modo } from './tablero-base.js';
 import { fallaDeForma } from './tablero-forma.js';
@@ -15,7 +16,14 @@ const DIAS_COMPLETOS = 7;
 const CORTE_LIMA = '07:00:00';
 const SALUD_DIAS = 90;
 
-export const tokenListo = (env) => String(env.TABLERO_INGESTA_TOKEN || '').length >= TOKEN_MIN;
+const nombreDelToken = (tipo) => (tipo === 'tormentas' ? 'TABLERO_TORMENTAS_TOKEN' : 'TABLERO_INGESTA_TOKEN');
+/** El token de ese tipo de documento, o '' si falta o es demasiado corto. */
+function tokenDe(env, tipo) {
+  const t = String(env[nombreDelToken(tipo)] || '');
+  return t.length >= TOKEN_MIN ? t : '';
+}
+
+export const tokenListo = (env) => Boolean(tokenDe(env, 'externo'));
 
 /** Lee el cuerpo sin pasar de 1 MB, aunque la cabecera mienta sobre el largo. null si se pasa. */
 async function leerHasta(request, max) {
@@ -60,7 +68,7 @@ const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND ge
     CASE WHEN hora_lima < ?4 THEN hora_lima END DESC, hora_lima) AS puesto
     FROM publicaciones WHERE demo = ?1 AND tipo = ?2) WHERE puesto = 1)`;
 
-/** De las tormentas solo sirve la última: sale una cada 45 minutos y lo pasado se guarda, para comprobarlo, en data-tormentas. */
+/** De las tormentas solo sirve la última: sale una cada 15 minutos y lo pasado se guarda, para comprobarlo, en la computadora que las calcula. */
 const soloLaUltima = (db, demo, doc) => db.prepare("DELETE FROM publicaciones WHERE demo = ? AND tipo = 'tormentas' AND generado_en < ?").bind(demo, doc.generadoEn);
 
 export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)
@@ -77,9 +85,9 @@ export function borrarSaludVieja(db) {
     db.prepare("DELETE FROM vigentes WHERE tipo = 'salud_personal' AND corte < ?").bind(limite)];
 }
 
-export async function autorizado(request, env) {
+async function autorizado(request, token) {
   const m = (request.headers.get('Authorization') || '').match(/^Bearer (.+)$/);
-  return tokenListo(env) && sameSecret(m ? m[1] : '', env.TABLERO_INGESTA_TOKEN);
+  return sameSecret(m ? m[1] : '', token);
 }
 
 const ultima = (db, demo, tipo) => db.prepare('SELECT generado_en, sha256 FROM publicaciones WHERE demo = ? AND tipo = ? ORDER BY generado_en DESC LIMIT 1').bind(demo, tipo).first();
@@ -93,8 +101,9 @@ function yaGuardado(u, doc, hash) {
 
 /** Lee y comprueba el envío antes de tocar la base: {tipo, doc, hash, bytes} o {no}. */
 export async function recibir(request, env, tipo) {
-  if (!tokenListo(env)) return { no: fail(503, 'La ingesta no está configurada (TABLERO_INGESTA_TOKEN).') };
-  if (!await autorizado(request, env)) return { no: fail(401, 'No autorizado.') };
+  const token = tokenDe(env, tipo);
+  if (!token) return { no: fail(503, `La ingesta no está configurada (${nombreDelToken(tipo)}).`) };
+  if (!await autorizado(request, token)) return { no: fail(401, 'No autorizado.') };
   const bytes = await leerHasta(request, MAX_DOCUMENTO);
   if (!bytes) return { no: fail(413, 'El documento pasa de 1 MB.') };
   const hash = await sha256(bytes);

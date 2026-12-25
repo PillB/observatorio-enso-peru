@@ -560,7 +560,8 @@ El temporizador usa la zona `America/Lima` aunque el equipo tenga otra, y
 
 `python/tools/radar_senamhi.py` guarda cada 5 minutos la imagen nueva de los radares de Piura, Ica y Lima. El SENAMHI lista solo
 las últimas 3 horas, así que lo que no se baja a tiempo se pierde. Sirve para medir si el radar mejora el pronóstico de
-[tormentas](tormentas.md); por ahora nada del sitio lo usa. No sube nada a internet.
+[tormentas](tormentas.md); por ahora nada del sitio lo usa. No sube nada a internet. El cálculo de tormentas es otro programa, que
+puede correr en la misma computadora: cómo se instala, en [tormentas](tormentas.md#el-reloj).
 
 | Para | Escribir (macOS) |
 |---|---|

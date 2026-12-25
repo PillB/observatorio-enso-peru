@@ -8,6 +8,7 @@ import { FakeD1 } from './fake-d1.mjs';
 
 export const ORIGEN = 'https://enso-peru.pages.dev';
 export const TOKEN = 'token-de-prueba-para-el-robot-0123456789';
+export const TOKEN_TORMENTAS = 'token-de-prueba-para-tormentas-0123456789';
 export const ROLES = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'admin'];
 const CONTRATO = new URL('../../../docs/tablero/contrato/ejemplos/', import.meta.url);
 export const ejemplo = (nombre) => JSON.parse(readFileSync(new URL(`${nombre}.json`, CONTRATO), 'utf8'));
@@ -20,7 +21,7 @@ export async function entorno(otras = {}, extra = {}) {
   olvidarDistritos();
   const cuentas = { ...Object.fromEntries(ROLES.map((r) => [r, { hash, roles: [r] }])), ...Object.fromEntries(Object.entries(otras).map(([n, roles]) => [n, { hash, roles }])) };
   return {
-    TABLERO_DB: new FakeD1(), TABLERO_USERS: JSON.stringify(cuentas), TABLERO_INGESTA_TOKEN: TOKEN,
+    TABLERO_DB: new FakeD1(), TABLERO_USERS: JSON.stringify(cuentas), TABLERO_INGESTA_TOKEN: TOKEN, TABLERO_TORMENTAS_TOKEN: TOKEN_TORMENTAS,
     ASSETS: { fetch: async () => new Response(JSON.stringify(DISTRITOS)) }, ...extra,
   };
 }
@@ -57,7 +58,7 @@ export async function conSedes(env) {
   return cookie;
 }
 
-export async function ingestar(env, tipo, doc, { token = TOKEN, hash: h, texto } = {}) {
+export async function ingestar(env, tipo, doc, { token = tipo === 'tormentas' ? TOKEN_TORMENTAS : TOKEN, hash: h, texto } = {}) {
   const cuerpo = texto ?? JSON.stringify(doc);
   return pedir(env, `ingesta/${tipo}`, { method: 'POST', body: cuerpo, origen: '', headers: { Authorization: `Bearer ${token}`, 'X-Tablero-Sha256': h ?? await sha256(cuerpo) } });
 }

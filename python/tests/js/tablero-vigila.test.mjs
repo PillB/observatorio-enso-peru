@@ -72,11 +72,11 @@ test('una API caída o una página que no es la API avisan', async () => {
 
 const conTormentas = (tormentas, horas = 0.2) => Response.json({ configurado: true, horasDesdeExterno: horas, horasDesdeTormentas: tormentas });
 
-test('las tormentas tienen su propio issue: se abre a las 3 h y se cierra sin tocar el del tablero', async () => {
-  const justo = mundo(conTormentas(3)), issues = [];
+test('las tormentas tienen su propio issue: se abre a las 24 h, porque la computadora duerme, y se cierra sin tocar el del tablero', async () => {
+  const justo = mundo(conTormentas(24)), issues = [];
   await justo.mira();
   assert.deepEqual(justo.hechos, []);
-  await mundo(conTormentas(3.02, 9), issues).mira();
+  await mundo(conTormentas(24.02, 9), issues).mira();
   assert.deepEqual(issues.map((i) => i.body.match(/enso-fp:([a-z-]+)/)[1]), ['tablero-callado', 'tormentas-calladas']);
   issues.forEach((i, n) => { i.number = n + 1; });
   const vuelve = mundo(conTormentas(0.1, 9), issues);
@@ -84,14 +84,13 @@ test('las tormentas tienen su propio issue: se abre a las 3 h y se cierra sin to
   assert.deepEqual(issues.map((i) => i.state), [undefined, 'closed']);
 });
 
-test('avisa si nunca llegó una; no si alguien las detuvo, ni si no se pudo preguntar', async () => {
+test('no avisa si nadie las instaló todavía, ni si alguien las detuvo, ni si no se pudo preguntar', async () => {
   const nunca = mundo(conTormentas(null)), detenidas = mundo(conTormentas(30), [], conModelos(null, null));
   const sinConfigurar = mundo(Response.json({ configurado: false, horasDesdeExterno: null, horasDesdeTormentas: null }), [], Response.json(null));
   await nunca.mira();
   await detenidas.mira({ SITE_URL: 'https://t.test', TORMENTAS: 'no' });
   await sinConfigurar.mira();
-  assert.deepEqual([nunca.hechos, detenidas.hechos, sinConfigurar.hechos], [['abre'], [], []]);
-  assert.match(nunca.issues[0].body, /tormentas-calladas/);
+  assert.deepEqual([nunca.hechos, detenidas.hechos, sinConfigurar.hechos], [[], [], []]);
   const abierta = [{ number: 4, body: '<!-- enso-fp:tormentas-calladas -->' }];
   await mundo(new Error('red'), abierta).mira();
   assert.equal(abierta[0].state, undefined, 'sin respuesta no se sabe si volvió: no se cierra');
@@ -142,7 +141,7 @@ test('al cerrar dice por qué: volvió, lo detuvieron o ya no hay tablero', asyn
 
 test('un documento viejo no dice nada de la cuenta: sin cálculos parece atrasada aunque siga al día', async () => {
   const viejo = conModelos('2026-12-20T00:00:00Z', null, { hasta: '2026-12-19' });
-  for (const horas of [78, 3.02, null]) {
+  for (const horas of [78, 24.02]) {
     const previas = [{ number: 1, body: '<!-- enso-fp:tormentas-calladas -->' }, { number: 2, body: '<!-- enso-fp:tormentas-sin-contar -->' }];
     const limpio = mundo(conTormentas(horas), [previas[0]], viejo), conCuenta = mundo(conTormentas(horas), previas, viejo);
     await limpio.mira();

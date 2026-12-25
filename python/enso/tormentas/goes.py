@@ -18,12 +18,13 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Callable, Optional
 
 import numpy as np
 
 from ..tablero.pro_red import FuenteError
-from . import malla
+from . import archivo, malla
 
 BASE = "https://noaa-enterprise-rainrate-pds.s3.amazonaws.com/"
 CARPETA = "G19/ABI-L2-FLDK-RRQPE-AWIPS"
@@ -134,14 +135,50 @@ def disponibles(trae: Trae, desde: datetime, hasta: datetime) -> dict[datetime, 
     return {t: k for t, k in sorted(todas.items()) if desde <= t <= hasta}
 
 
-def bajar(trae: Trae, claves: list[str], avisa: Callable[[str], None], hilos: int = 4) -> list[Imagen]:
+@dataclass(frozen=True)
+class Memoria:
+    """Las imágenes ya leídas, en una carpeta: el cálculo mira siete y seis ya las vio la vez anterior, y al día siguiente hacen
+    falta todas para comprobar. Se guarda solo la malla, unos 40 KB en vez de 2 MB. El nombre del archivo trae cuándo lo creó la
+    NOAA: si lo rehace, es otro."""
+
+    carpeta: Path
+
+    def _ruta(self, clave: str) -> Path:
+        return self.carpeta / f"{clave.rsplit('/', 1)[-1]}.npz"
+
+    def abre(self, clave: str) -> Optional[Imagen]:
+        try:
+            with np.load(self._ruta(clave), allow_pickle=False) as z:
+                lluvia = z["lluvia"]
+        except Exception:  # noqa: BLE001 — no está, o quedó dañada: se baja otra vez
+            return None
+        return Imagen(_hora_de(clave), lluvia) if lluvia.shape == (malla.FILAS, malla.COLUMNAS) else None
+
+    def guarda(self, clave: str, imagen: Imagen) -> None:
+        buf = io.BytesIO()
+        np.savez_compressed(buf, lluvia=imagen.lluvia)
+        archivo.escribe(self._ruta(clave), buf.getvalue())
+
+    def olvida(self, antes_de: datetime) -> None:
+        for ruta in self.carpeta.glob("*.nc.npz"):
+            if _hora_de(ruta.stem) < antes_de:
+                ruta.unlink()
+
+
+def bajar(trae: Trae, claves: list[str], avisa: Callable[[str], None], hilos: int = 4, memoria: Optional[Memoria] = None) -> list[Imagen]:
     """Las imágenes que se pudieron leer, en orden. Una mala no impide usar las demás, pero se avisa cuál fue y por qué."""
     def una(clave: str) -> Optional[Imagen]:
+        ya = memoria.abre(clave) if memoria else None
+        if ya:
+            return ya
         try:
-            return leer(trae(BASE + clave), clave)
+            imagen = leer(trae(BASE + clave), clave)
         except FuenteError as e:
             avisa(f"imagen descartada: {e}")
             return None
+        if memoria:
+            memoria.guarda(clave, imagen)
+        return imagen
 
     with ThreadPoolExecutor(hilos) as grupo:
         return [i for i in grupo.map(una, claves) if i is not None]

@@ -76,7 +76,7 @@ def agrega(page, busca: str, dep: str = "20") -> str:
     return nombre
 
 
-def espera_el_pedido_siguiente(page, api, tope: int = 50) -> int:
+def espera_el_pedido_siguiente(page, api, tope: int = 15) -> int:
     """Avanza el reloj de minuto en minuto hasta que la página vuelve a pedir. Devuelve cuántos minutos pasaron. Más de golpe, el
     reloj de mentira también vencería el plazo de respuesta del pedido."""
     antes = len(api.pedidos)
@@ -117,7 +117,7 @@ def test_la_lista_va_del_distrito_mas_probable_al_menos_y_corta_en_15(abre):
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("minutos, clase, con_mapa", [(75, "normal", True), (76, "demora", True), (89, "demora", True), (90, "vencido", False)])
+@pytest.mark.parametrize("minutos, clase, con_mapa", [(45, "normal", True), (46, "demora", True), (89, "demora", True), (90, "vencido", False)])
 def test_una_imagen_vieja_se_dice_y_a_los_90_minutos_se_retira_la_proyeccion(abre, minutos, clase, con_mapa):
     imagen = AHORA - timedelta(minutes=minutos)
     corre = imagen - datetime.strptime(DOC["imagen"]["hora"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
@@ -190,9 +190,9 @@ def test_los_lugares_no_salen_del_navegador(abre):
 
 @pytest.mark.browser
 def test_pide_cuando_toca_el_calculo_siguiente_y_enseguida_si_corrigen_la_hora_del_equipo(abre):
-    """El cálculo es de las 12:06 y sale otro cada 45 minutos: a las 12:10 faltan 41, y hasta cuatro más para que no pidan todos juntos."""
+    """El cálculo es de las 12:06 y sale otro cada 14 minutos: a las 12:10 faltan 10, y hasta uno más para que no pidan todos juntos."""
     page, api = abre()
-    assert 41 <= espera_el_pedido_siguiente(page, api) <= 46
+    assert espera_el_pedido_siguiente(page, api) in (10, 11)
     page.clock.set_system_time(AHORA - timedelta(hours=3))  # la hora estaba adelantada: esperar la diferencia serían 3 horas
     assert espera_el_pedido_siguiente(page, api) == 1
 
@@ -202,8 +202,7 @@ def test_con_la_hora_del_equipo_atrasada_no_pide_cada_minuto(abre):
     """El cálculo parece del futuro, y lo que faltaría para el siguiente es más que cualquier espera."""
     page, api = abre(_corrido(DOC, timedelta(minutes=60)))
     assert "atrasada" in page.locator(".to-estado").inner_text()
-    primera, segunda = (espera_el_pedido_siguiente(page, api, 55) for _ in range(2))
-    assert primera in (54, 55) and segunda >= 45
+    assert [espera_el_pedido_siguiente(page, api, 18) for _ in range(2)] == [17, 17]
 
 
 @pytest.mark.browser
@@ -401,7 +400,7 @@ def test_sin_tormentas_y_con_un_hueco_no_dice_que_no_hay_ninguna(abre):
 
 @pytest.mark.browser
 def test_al_abrir_se_anuncia_que_la_imagen_es_vieja_y_tambien_el_lugar_en_riesgo(abre):
-    page, _ = abre(_corrido(DOC, timedelta(minutes=-60)))
+    page, _ = abre(_corrido(DOC, timedelta(minutes=-40)))
     _guarda_el_mas_probable(page)
     page.reload()
     page.locator(".to-mios li").wait_for()

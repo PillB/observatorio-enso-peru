@@ -139,44 +139,62 @@ marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovi
 
 ## Qué se guarda y cómo se corrige
 
-- Rama `data-tormentas`: cada pronóstico, guardado **antes** de enviarlo y sin poder cambiarse después, 21 días; y
-  `comprobacion.jsonl`, una línea por día con cuántas veces ocurrió lo que se dijo.
-- `tablero-tormentas-comprueba.yml` cuenta cada día ya cerrado (7 horas después de la medianoche UTC) contra las imágenes de lo
-  que pasó. Un lugar que el satélite no vio no cuenta ni como seco ni como mojado, y un día sin pronósticos se anota como día sin
-  pronósticos. Un día al que le faltan imágenes espera 5 días sin detener a los que siguen; después se cuenta con las que haya.
+- En la carpeta del programa, dentro de `datos/`: `pronosticos/`, cada uno guardado **antes** de enviarlo y sin reemplazarse
+  después, 21 días; y `comprobacion.jsonl`, una línea por día con cuántas veces ocurrió lo que se dijo, para siempre. No hay otra
+  copia (T37).
+- Cada día ya cerrado (7 horas después de la medianoche UTC) se cuenta contra las imágenes de lo que pasó. Un lugar que el
+  satélite no vio no cuenta ni como seco ni como mojado, y un día sin pronósticos se anota como día sin pronósticos. Un día al
+  que le faltan imágenes espera 5 días sin detener a los que siguen; después se cuenta con las que haya.
 - Con 20 días de lluvia o más, una corrección de dos números por ventana ajusta la probabilidad. Se usa solo si, en bloques de
   días que no vio, mejora con 9 de cada 10 de confianza y no empeora ni la costa ni ninguna región.
 - El ajuste completo se rehace a mano (`tools/tormentas_ajuste.py`): un modelo que se cambia solo no se puede revisar.
 
 ## El reloj
 
-`tablero-tormentas.yml` termina pidiendo su siguiente corrida: el horario de GitHub en este repositorio empieza entre 2 y 9
-horas tarde. El horario solo vuelve a arrancar la cadena si se cortó. Sale un cálculo cada 45 minutos, más o menos: unos 32 al
-día. Los aciertos de arriba se midieron con uno por hora, así que hacerlo más seguido no los mejora; lo que se pierde es
-enterarse antes de lo que crece de golpe. Por qué así y qué arriesga, en D5 y T34.
+`tools/tormentas_equipo.py` corre en una Mac cada 15 minutos (launchd). Cada vuelta mira si hay una imagen nueva, calcula, revisa
+el documento contra el contrato, lo envía, cuenta un día terminado si toca y borra lo viejo. Son unos 7 segundos y, con las
+imágenes y los modelos ya guardados, 2 MB por imagen nueva: unos 300 MB al día. **Con la computadora apagada o dormida no hay cálculo**, y
+la página lo dice. Por qué así, en D5 y T34.
 
-**La espera.** Con un temporizador de 40 minutos en el entorno `reloj-tormentas` (*Settings → Environments*), la pausa entre
-corridas no ocupa una máquina. Sin él, el primer paso duerme dentro de la corrida.
+**Instalarla.** Con Python 3.12, 3.13 o 3.14, desde una copia de este repositorio:
 
-**Para detenerlo:** la variable del repositorio `TORMENTAS` con el valor `no`.
+```bash
+python3.12 python/tools/tormentas_equipo.py --instalar
+```
 
-**Si se detiene:** a los 90 minutos de la última imagen la página deja de mostrar proyección y dice que no hay dato; a las 3
-horas, o si nunca llegó ninguna, se abre la incidencia «No se calculan las tormentas». Revisar la última corrida de
-`tablero-tormentas.yml` y volver a lanzarla a mano.
+Queda en `~/Library/Application Support/ObservatorioENSO/tormentas`, con su propia copia del programa: la del repositorio se puede
+borrar. Para actualizarla se instala otra vez. `--estado` dice cómo va, `--probar` hace un cálculo sin enviar ni guardar nada y
+`--quitar` la detiene sin borrar los datos.
+
+**La clave.** El programa la inventa y la guarda en el llavero de macOS; `--clave` la copia al portapapeles sin mostrarla. El
+propietario la pega en Cloudflare (*Workers & Pages → enso-peru → Settings → Variables and Secrets*) como secreto
+`TABLERO_TORMENTAS_TOKEN`. Vale desde la publicación siguiente del sitio. Abre solo la entrada de las tormentas: si se pierde, nadie
+puede cambiar con ella otra parte del tablero. Para cambiarla, borrar `io.github.pillb.observatorio-enso.tormentas` en el
+llavero y repetir los dos pasos.
+
+**Que no se duerma.** Dejarla enchufada y con la tapa abierta, y activar *Ajustes del Sistema → Batería → Opciones → Evitar que
+la Mac entre en reposo automáticamente con el adaptador conectado y la pantalla apagada*. Con batería se duerme.
+
+**Si se detiene:** a los 90 minutos de la última imagen la página deja de mostrar proyección y dice que no hay dato. A las 24
+horas se abre la incidencia «No se calculan las tormentas»; antes no, porque de noche es normal que duerma. En la computadora,
+`--estado` dice qué falla. Si se detuvo a propósito, la variable del repositorio `TORMENTAS` con el valor `no` cierra el aviso.
 
 **Otras incidencias que se abren y se cierran solas:** falta un modelo del tiempo; la cuenta de aciertos se atrasa más de 3
 días; y los pronósticos aciertan menos que decir lo habitual a esa hora, con todo el intervalo del 90 % bajo cero.
 
-| Lo que dice la corrida | Qué pasó | Qué hacer |
+| Lo que dice `--estado` | Qué pasó | Qué hacer |
 |---|---|---|
-| `la última imagen del GOES-19 es de las …, hace N minutos` | La NOAA está atrasada | Nada: se prueba tres veces y, si no, en la corrida siguiente |
+| `la última imagen del GOES-19 es de las …, hace N minutos` | La NOAA está atrasada | Nada: se prueba tres veces y, si no, en la vuelta siguiente |
+| `HTTP 401: …` o `HTTP 503: … TABLERO_TORMENTAS_TOKEN` | La clave de Cloudflare no es la de esta computadora, o falta | `--clave`, pegarla en Cloudflare y esperar la publicación siguiente |
+| `esta computadora todavía no tiene la clave` o `el llavero no entregó la clave` | No hay clave, o el llavero está cerrado | `--clave`; si está cerrado, iniciar sesión en la Mac |
+| `el tablero no respondió` | Sin internet, o el sitio está caído | Nada: se envía en la vuelta siguiente mientras no venza |
 | `cambió el formato (llegó, se esperaba): {…}` | La NOAA cambió la unidad, la escala, la grilla o el satélite | Revisar `enso/tormentas/goes.py` con ese archivo; no se publica nada hasta entonces |
 | `solo N % de la malla tiene dato bueno` | Imagen incompleta | Nada, salvo que se repita más de una hora |
 | `modelos del tiempo que llegaron: gfs` (o `ec`, o `ninguno`) | Falta un modelo; se usa el ajuste hecho para ese caso | Nada; si dura un día, revisar el aviso de más arriba, que dice qué falló |
 | `modelo: la ficha dice … y el código usa …` | Se cambió un rasgo sin volver a ajustar | Volver a ajustar |
-| `no se pudo comprobar el …` | Faltaron imágenes de ese día | Se reintenta cada 6 horas; al sexto día se cuenta con las que haya |
+| `no se pudo comprobar el …` | Faltaron imágenes de ese día | Se reintenta cada 3 horas; al sexto día se cuenta con las que haya |
 | `ECMWF, …: campo, corrida, grilla o unidad distinta` | El ECMWF cambió el archivo | Revisar `enso/tormentas/ecmwf.py`; mientras, se calcula sin él |
-| `Archivo inesperado`, `Se esperaba un archivo y llegaron…`, `no es de las últimas 3 horas` `cambia un día ya contado`, `tenía que traer un día más` o `no es la cuenta de un día que ya terminó` | Quien guarda recibió algo que no debía | Mirar qué escribió el trabajo anterior: no se guardó ni se envió nada |
+| `el documento no cumple el contrato` | El programa y el contrato no son de la misma versión, o hay un error en el cálculo | Instalar la versión de `main`; no se envió nada |
 
 ## Privacidad
 
@@ -224,7 +242,7 @@ Alternativas: dibujar el recorrido a 4 horas, como en los huracanes; o dar solo 
 
 Alternativas: una red convolucional como las de radar (MetNet, DGMR); o mover la lluvia sin cambiarla.
 
-1. Las redes ganan con años de radar y muchas tarjetas gráficas. Aquí hay 108 días y un cálculo en una máquina de GitHub. Gap: se vuelve a mirar con un año de datos.
+1. Las redes ganan con años de radar y muchas tarjetas gráficas. Aquí hay 108 días y una computadora personal. Gap: se vuelve a mirar con un año de datos.
 2. Los árboles podrían aprender un capricho de pocos días. Fixed: sentido impuesto, y prueba por bloques de días y hacia adelante.
 3. Una regresión logística da casi lo mismo con menos piezas. Fixed: se midió hacia adelante. En la costa empata; en todo el país anuncia menos con las mismas marcas falsas.
 4. El clima de 2026-2027 no se parece al de 2025. Fixed: la prueba hacia adelante ajusta antes de noviembre y prueba en la temporada de lluvias.
@@ -250,25 +268,25 @@ Alternativas: una cuenta con la lista en el servidor; o un correo con cada alert
 4. En una computadora compartida otro vería la lista. Fixed: «Borrar todos» y descargar en CSV.
 5. OpenStreetMap no tiene todos los negocios. Fixed: se puede tocar el mapa o cargar un CSV.
 
-### D5. El reloj: cada corrida de GitHub Actions pide la siguiente
+### D5. El reloj: una Mac personal, cada 15 minutos
 
-Alternativas: un cron de Cloudflare que despierte a GitHub; un contenedor de Cloudflare que calcule (plan pagado, desde 5
-dólares al mes); una computadora en el Perú, como la del recolector; o el n8n que ya copia las fuentes.
+Alternativas: GitHub Actions, con cada corrida pidiendo la siguiente, que fue la primera versión; un contenedor de Cloudflare que
+calcule (plan pagado, desde 5 dólares al mes); o el n8n que ya copia las fuentes.
 
-1. GitHub puede verlo como «parte de una aplicación sin servidor» y suspender la cuenta. Trade-off T34: se bajó de unas 100 corridas al día a unas 32, que alcanzan para los mismos aciertos; la decisión de seguir ahí es del propietario.
-2. Si una corrida falla, la cadena se cortaría. Fixed: el pedido de la siguiente corre aunque el cálculo falle, y el horario la rearranca. Si lo que falló fue una fuente, antes se prueba tres veces en 4 minutos, porque una corrida perdida deja a la página sin proyección hasta la siguiente. Trade-off: si las tres fallan, la página pasa entre 10 y 25 minutos diciendo que no hay dato, en vez de mostrar un pronóstico vencido.
-3. Una fuente caída haría correr sin pausa. Fixed: la espera se cuenta desde la corrida anterior, haya fallado o no; y si falla la espera misma, no se pide la siguiente.
-4. Nadie sabría que se detuvo. Fixed: incidencia a las 3 horas, o si nunca llegó ninguno, y la página se queda sin proyección a los 90 minutos.
-5. Un cron de Cloudflare sería puntual, pero no corre OpenCV ni los lectores del satélite; solo despertaría a GitHub, con un token que tiene que crear el propietario y el mismo problema de términos. Un contenedor sí los corre y no duerme, pero es un plan pagado y otra pieza que cuidar. Una computadora en casa no cuesta nada y deja de calcular cuando duerme, y las tormentas de la costa norte son de tarde y de noche. Un n8n ajeno sumaría otra persona de la que depender. Trade-off T34.
+1. Una laptop se duerme, y las tormentas de la costa norte son de tarde y de noche. Trade-off T34: el propietario lo eligió sabiéndolo; la página dice que no hay dato en vez de mostrar uno vencido.
+2. GitHub era más constante. Does not apply: sus términos no permiten usar Actions como servidor de una aplicación, y una suspensión de la cuenta pararía también el sitio.
+3. Al despertar, la red tarda en volver y la primera vuelta fallaría. Fixed: una fuente que falla se prueba tres veces en 3 minutos, y lo que no se pudo enviar sale en la vuelta siguiente mientras no venza.
+4. Nadie sabría que se detuvo. Fixed: la página se queda sin proyección a los 90 minutos y a las 24 horas se abre una incidencia. Trade-off: una noche entera sin cálculo no avisa a nadie.
+5. Un programa en una computadora personal puede decir de quién es, o dejar a la vista una clave. Fixed: se presenta con un nombre genérico, sin dirección ni cuenta; la clave está en el llavero, no pasa como argumento ni se imprime, y abre una sola entrada (`test_tormentas_equipo.py`, `tablero_tormentas.test.mjs`).
 
-### D6. Los pronósticos, en una rama de un solo commit
+### D6. Los pronósticos, en la computadora que los calcula
 
-Alternativas: un commit por cálculo; o la base D1 del tablero.
+Alternativas: una rama del repositorio, como en la primera versión; o la base D1 del tablero.
 
-1. Reemplazar la rama permitiría cambiar un pronóstico después de saber qué pasó. Fixed: quien guarda no reemplaza uno que ya está ni acepta que cambie un día ya contado (`test_tormentas_rama.py`).
-2. Dos trabajos que guardan a la vez se pisarían. Fixed: cada subida exige que la rama siga como se leyó y, si no, vuelve a empezar.
-3. Quien lee archivos de internet podría escribir en el repositorio, o agregar un pronóstico hecho después de saber qué pasó. Fixed: ese trabajo no tiene permisos; entrega un solo archivo y otro revisa que sea de las últimas 3 horas. El trabajo que cuenta solo puede agregar un día.
-4. Bajar 70 MB cada 15 minutos es un abuso. Fixed: se bajan solo los nombres y los dos últimos días.
+1. Quien calcula también guarda y cuenta: podría cambiar un pronóstico después de saber qué pasó. Fixed: el programa no reemplaza uno que ya está. Trade-off T37: nadie de afuera lo puede comprobar.
+2. Un disco que falla se lleva la cuenta de los aciertos. Trade-off T37.
+3. Dos vueltas a la vez se pisarían. Fixed: la segunda no empieza, y tampoco se instala una versión nueva a mitad de una.
+4. Contar un día pide 187 imágenes, 300 MB. Fixed: las que ya se leyeron se guardan 9 días, solo con la malla del Perú (40 kB cada una).
 5. A los 21 días ya no se puede volver a contar. Trade-off T37.
 
 ### D7. Un documento que se lee sin cuenta

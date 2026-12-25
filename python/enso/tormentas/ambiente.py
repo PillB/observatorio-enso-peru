@@ -1,6 +1,6 @@
 """Qué modelos del tiempo se consultan, cuál es la corrida que toca y dónde queda guardada mientras sirve.
 
-Cada corrida dura 6 horas y el cálculo se repite cada 45 minutos: se baja una vez y el recorte (unos 100 KB) queda en la
+Cada corrida dura 6 horas y el cálculo se repite cada 15 minutos: se baja una vez y el recorte (unos 100 KB) queda en la
 rama de datos. Así no se pide 30 veces lo mismo a la fuente y una caída de una hora no se nota.
 """
 

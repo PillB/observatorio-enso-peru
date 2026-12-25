@@ -1,7 +1,7 @@
 // Vigilancia del tablero estratégico: ¿hace cuánto que no recibe un documento externo nuevo, o un cálculo de tormentas?
 //
 // Pregunta a GET /api/tablero/salud, que cuenta las horas desde el último documento guardado, no desde el inicio de una
-// corrida. Con más de MAX_HORAS abre un issue por cada documento que falta y lo cierra cuando vuelve a llegar. Lo corren
+// corrida. Con más de MAX_HORAS (o MAX_HORAS_TORMENTAS) abre un issue por cada documento que falta y lo cierra cuando vuelve. Lo corren
 // tablero.yml al final de cada hora (ve un envío que falla) y watchdog.yml cada 6 horas (ve que tablero.yml no corre).
 // Un tablero sin configurar no se vigila, ni las tormentas si alguien las detuvo a propósito (variable TORMENTAS=no).
 //
@@ -10,25 +10,27 @@
 
 const LABEL = 'incidente-datos';
 const MAX_HORAS = 3;
+// Las tormentas se calculan en la computadora de una persona, que de noche duerme: unas horas sin cálculo no son una falla.
+const MAX_HORAS_TORMENTAS = 24;
 const MAX_DIAS_SIN_CONTAR = 3;
 
 const EXTERNO = { marca: '<!-- enso-fp:tablero-callado -->', titulo: '[datos] El tablero no recibe datos externos',
   revisar: 'Revisar las corridas de `tablero.yml` (docs/tablero/externo.md). Mientras tanto la pantalla muestra la hora de cada dato.',
   volvio: 'El tablero volvió a recibir documentos.' };
 const TORMENTAS = { marca: '<!-- enso-fp:tormentas-calladas -->', titulo: '[datos] No se calculan las tormentas',
-  revisar: 'Revisar las corridas de `tablero-tormentas.yml` (docs/tormentas.md, «Si se detiene»). Mientras tanto la página dice que no hay dato y no muestra ninguna proyección.',
+  revisar: 'En la computadora que las calcula, `tormentas_equipo.py --estado` dice qué pasa (docs/tormentas.md, «Si se detiene»). Mientras tanto la página dice que no hay dato y no muestra ninguna proyección. Si se detuvo a propósito, la variable `TORMENTAS=no` cierra este aviso.',
   volvio: 'Volvieron a llegar cálculos de tormentas.' };
 
 const MODELOS = { marca: '<!-- enso-fp:tormentas-sin-modelo -->', titulo: '[datos] A las tormentas les falta un modelo del tiempo',
-  revisar: 'Las advertencias de «Calcular» en las corridas de `tablero-tormentas.yml` dicen por qué (docs/tormentas.md, «Si se detiene»). Se sigue calculando sin él, con más error a 3 horas o más.',
+  revisar: 'En la computadora que las calcula, los avisos de `tormentas_equipo.py --estado` dicen por qué (docs/tormentas.md, «Si se detiene»). Se sigue calculando sin él, con más error a 3 horas o más.',
   volvio: 'El último cálculo ya usó todos los modelos del tiempo.' };
 
 const CUENTA = { marca: '<!-- enso-fp:tormentas-sin-contar -->', titulo: '[datos] No se comprueban los pronósticos de tormentas',
-  revisar: 'Revisar las corridas de `tablero-tormentas-comprueba.yml` (docs/tormentas.md, «Si se detiene»). Los pronósticos guardados se borran a los 21 días: lo que no se cuente antes se pierde.',
+  revisar: 'En la computadora que las calcula, `tormentas_equipo.py --estado` dice qué pasa (docs/tormentas.md, «Si se detiene»). Los pronósticos guardados se borran a los 21 días: lo que no se cuente antes se pierde.',
   volvio: 'Se volvió a contar un día reciente.' };
 
 const PEOR = { marca: '<!-- enso-fp:tormentas-peor -->', titulo: '[datos] Las tormentas aciertan menos que lo habitual',
-  revisar: 'La página lo dice. Revisar si cambió una fuente o el modelo (docs/tormentas.md, «Qué se guarda y cómo se corrige»); si no mejora, detener el cálculo con la variable `TORMENTAS=no`.',
+  revisar: 'La página lo dice. Revisar si cambió una fuente o el modelo (docs/tormentas.md, «Qué se guarda y cómo se corrige»); si no mejora, detener el cálculo con `tormentas_equipo.py --quitar`.',
   volvio: 'Los pronósticos de tormentas ya no aciertan menos que lo habitual.' };
 
 // Por qué nadie espera datos. No es lo mismo que haber vuelto, y el issue tiene que decirlo.
@@ -60,9 +62,8 @@ function motivo(s) {
 function motivoTormentas(s, detenidas) {
   if (s.error) return null;
   if (detenidas) return '';
-  if (typeof s.tormentas !== 'number') return 'Todavía no llegó ningún cálculo de tormentas. Si se acaba de encender, la primera corrida sale en unas horas y este aviso se cierra solo.';
-  if (s.tormentas <= MAX_HORAS) return '';
-  return `No llega un cálculo de tormentas hace ${s.tormentas.toFixed(1)} horas (sale uno cada 45 minutos, más o menos; el límite es ${MAX_HORAS} horas).`;
+  if (typeof s.tormentas !== 'number' || s.tormentas <= MAX_HORAS_TORMENTAS) return ''; // sin ninguno, nadie lo instaló todavía
+  return `No llega un cálculo de tormentas hace ${s.tormentas.toFixed(1)} horas (con la computadora encendida sale uno cada 15 minutos; el límite es ${MAX_HORAS_TORMENTAS} horas).`;
 }
 
 /** Los modelos del tiempo que faltaron en el último cálculo. Uno falta cuando ninguna corrida suya de las últimas 13 horas o

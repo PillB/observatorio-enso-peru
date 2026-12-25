@@ -64,7 +64,7 @@ class Radar(NamedTuple):
 #: Piura e Ica publican la lluvia estimada en mm/h; Lima, solo la fuerza del eco. Medidas vistas el 24 de diciembre de 2026:
 #: si cambian, la imagen se guarda igual y se avisa, porque quien la lea después tiene que volver a ubicar el mapa.
 RADARES = {"PIU": Radar("Piura", "R05m_QC_QPE01", "E00p5", (1204, 1296)),
-           "ICA": Radar("Ica", "R05m_QC_QPE01", "E00p5", (1204, 1296)),
+           "ICA": Radar("Ica", "R05m_QC_QPE01", "E00p5", (1237, 1296)),
            "LIM": Radar("Lima", "HRef", "E00p0", (1226, 1296))}
 
 PAUSA_S = 1.5  # entre un pedido y el siguiente
@@ -150,6 +150,8 @@ def _acepta(r: Respuesta, que: str) -> Respuesta:
         raise NoQuiere(f"{SERVIDOR} respondió {r.codigo} a {que}", r.espera_s)
     if r.codigo >= 500:
         raise OSError(f"{SERVIDOR} respondió {r.codigo} a {que}")
+    if r.codigo == 404:  # lo que ya no está también llega como página, y no es un «no»
+        return r
     if r.cuerpo.lstrip()[:1] == b"<":
         raise NoQuiere(f"{SERVIDOR} respondió una página en vez de {que}; empieza así: {r.cuerpo.lstrip()[:120]!r}")
     return r
@@ -214,12 +216,13 @@ def revisa_png(cuerpo: bytes) -> tuple[int, int]:
 
 # --- la carpeta ----------------------------------------------------------------
 
-def carpeta() -> Path:
-    if os.environ.get("ENSO_RADAR"):
-        return Path(os.environ["ENSO_RADAR"])
+def carpeta(cual: str = "radar") -> Path:
+    fija = os.environ.get(f"ENSO_{cual.upper()}")
+    if fija:
+        return Path(fija)
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "ObservatorioENSO" / "radar"
-    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "observatorio-enso" / "radar"
+        return Path.home() / "Library" / "Application Support" / "ObservatorioENSO" / cual
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "observatorio-enso" / cual
 
 
 def destino(raiz: Path, i: Imagen) -> Path:
@@ -461,40 +464,50 @@ def informe(raiz: Path, ahora: datetime) -> tuple[list[str], bool]:
 
 # --- macOS ---------------------------------------------------------------------
 
-def plist(python: str, programa: Path, raiz: Path) -> bytes:
+def plist(etiqueta: str, orden: list[str], cada_s: int, raiz: Path, entorno: dict[str, str]) -> bytes:
     return plistlib.dumps({
-        "Label": ETIQUETA, "ProgramArguments": [python, str(programa)], "StartInterval": CADA_S, "RunAtLoad": True,
+        "Label": etiqueta, "ProgramArguments": orden, "StartInterval": cada_s, "RunAtLoad": True,
         "ProcessType": "Background", "LowPriorityIO": True, "StandardOutPath": "/dev/null",
-        "StandardErrorPath": str(raiz / "launchd.log"), "EnvironmentVariables": {"PYTHONUTF8": "1", "ENSO_RADAR": str(raiz)}})
+        "StandardErrorPath": str(raiz / "launchd.log"), "EnvironmentVariables": {"PYTHONUTF8": "1", **entorno}})
 
 
-def ruta_plist() -> Path:
-    return Path.home() / "Library" / "LaunchAgents" / f"{ETIQUETA}.plist"
+def ruta_plist(etiqueta: str = ETIQUETA) -> Path:
+    return Path.home() / "Library" / "LaunchAgents" / f"{etiqueta}.plist"
 
 
 def _launchctl(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["launchctl", *args], capture_output=True, text=True, timeout=60)
 
 
+def programa_tarea(etiqueta: str, tarea: bytes) -> None:
+    """La deja corriendo desde ya y cada vez que la persona inicia sesión. Reemplaza a la anterior."""
+    ruta_plist(etiqueta).parent.mkdir(parents=True, exist_ok=True)
+    ruta_plist(etiqueta).write_bytes(tarea)
+    dominio = f"gui/{os.getuid()}"
+    _launchctl("bootout", f"{dominio}/{etiqueta}")
+    r = _launchctl("bootstrap", dominio, str(ruta_plist(etiqueta)))
+    if r.returncode:
+        raise RuntimeError(f"launchctl no cargó la tarea: {r.stderr.strip() or r.stdout.strip()}")
+
+
+def quita_tarea(etiqueta: str) -> None:
+    lugar = f"gui/{os.getuid()}/{etiqueta}"
+    r = _launchctl("bootout", lugar)
+    existia = ruta_plist(etiqueta).exists()
+    ruta_plist(etiqueta).unlink(missing_ok=True)
+    if existia and r.returncode and _launchctl("print", lugar).returncode == 0:
+        raise RuntimeError(f"la tarea sigue cargada: {r.stderr.strip()}")
+
+
 def instala(raiz: Path) -> str:
     programa = raiz / "programa" / "radar_senamhi.py"
     escribe(programa, Path(__file__).read_bytes())
-    ruta_plist().parent.mkdir(parents=True, exist_ok=True)
-    ruta_plist().write_bytes(plist(sys.executable, programa, raiz))
-    dominio = f"gui/{os.getuid()}"
-    _launchctl("bootout", f"{dominio}/{ETIQUETA}")
-    r = _launchctl("bootstrap", dominio, str(ruta_plist()))
-    if r.returncode:
-        raise RuntimeError(f"launchctl no cargó la tarea: {r.stderr.strip() or r.stdout.strip()}")
+    programa_tarea(ETIQUETA, plist(ETIQUETA, [sys.executable, str(programa)], CADA_S, raiz, {"ENSO_RADAR": str(raiz)}))
     return f"Programada cada {CADA_S // 60} minutos con {sys.executable}. Imágenes en {raiz}"
 
 
 def quita(raiz: Path) -> str:
-    r = _launchctl("bootout", f"gui/{os.getuid()}/{ETIQUETA}")
-    existia = ruta_plist().exists()
-    ruta_plist().unlink(missing_ok=True)
-    if existia and r.returncode and _launchctl("print", f"gui/{os.getuid()}/{ETIQUETA}").returncode == 0:
-        raise RuntimeError(f"la tarea sigue cargada: {r.stderr.strip()}")
+    quita_tarea(ETIQUETA)
     return f"Ya no corre. Las imágenes siguen en {raiz}: se pueden borrar a mano"
 
 

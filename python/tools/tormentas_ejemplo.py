@@ -53,7 +53,7 @@ def comprobados(dias: int = 12) -> list[dict]:
             x.celdas[:, 1:, 0, peldano] += np.array([seco, llovio * veces])
             x.franjas[:, 1:, 0, d % 8] += np.array([seco, llovio * veces])
             x.crudas[:, 1:, peldano] += np.array([seco, llovio * veces])
-        lineas.append({"v": comprueba.VERSION, "dia": f"{IMAGEN - timedelta(days=dias - d):%Y-%m-%d}", "emitidos": 30, "esperados": comprueba.ESPERADAS, "sinSaber": 0,
+        lineas.append({"v": comprueba.VERSION, "dia": f"{IMAGEN - timedelta(days=dias - d):%Y-%m-%d}", "emitidos": 70, "esperados": comprueba.ESPERADAS, "sinSaber": 0,
                        "versiones": ["demo"], "celdas": x.celdas.tolist(), "franjas": x.franjas.tolist(), "crudas": x.crudas.tolist()})
     return lineas
 
