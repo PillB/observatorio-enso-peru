@@ -11,7 +11,7 @@ faltaban siete de los nueve avisos meteorológicos del SENAMHI, y el 532 era roj
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | Dos causas distintas. (1) La lista de alertas guardaba las 60 entradas más nuevas sin mirar si seguían vigentes: los reportes de daños de dos días sacaron los avisos 530, 531 y 532, un aviso de oleaje fuerte, uno de viento, un río en naranja y un volcán en naranja. (2) La tabla del SENAMHI, que el Perú copia cada noche, solo daba el nivel a lo que Telegram o el COEN ya habían difundido: nadie repitió 535, 536, 537 y 538. Además, con la tabla el mapa contaba dos veces los avisos 533 y 534 | `test_every_warning_in_force_at_senamhi_is_on_the_site_with_its_level` falla con el código anterior (2 de 9) |
-| R1 | Meta: todo aviso que el SENAMHI tiene vigente o emitido está en el sitio, una sola vez, con su nivel. Puertas: G1b, G2, G4, G5 y G7. Roles: QRE, SEC, DOM y UXA | La misma |
+| R1 | Meta: todo aviso que el SENAMHI tiene vigente o emitido está en el sitio, una sola vez, con su nivel. Puertas: G1, G1b, G2, G4, G5, G6 y G7. Roles: ARC, QRE, SEC y PRL, DOM y DSV, ADV y UXA | La misma |
 | R2 | Respuesta real del servicio de avisos (25-12, 03:46 UTC), histórico publicado de los 7 días y los mapas de los nueve avisos en el GeoServer del SENAMHI | Fijaciones con su origen en el encabezado de la prueba |
 | R3 | Tres rutas, abajo | Abajo |
 | R4 | Cinco objeciones por decisión, abajo | Abajo |
