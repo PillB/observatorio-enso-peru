@@ -158,11 +158,11 @@ describe('consumo del plan gratuito', () => {
     assert.equal(env.GEO_DB.trips - t0, 1, 'una sola consulta por pedido del pipeline');
   });
 
-  it('ingreso en 2 viajes; un fallo en 2; un bloqueo en 1 y sin escribir', async () => {
+  it('ingreso en 3 viajes (el tercero, la limpieza); un fallo en 2; un bloqueo en 1 y sin escribir', async () => {
     await handle(req('overrides', { origin: null }), env); // crea las tablas
     let t0 = env.GEO_DB.trips;
     const { cookie } = await login();
-    assert.equal(env.GEO_DB.trips - t0, 2);
+    assert.equal(env.GEO_DB.trips - t0, 3);
     t0 = env.GEO_DB.trips;
     await handle(req('me', { cookie }), env);
     assert.equal(env.GEO_DB.trips - t0, 1);
@@ -260,6 +260,29 @@ describe('lo que guarda el ingreso', () => {
     env.GEO_DB.sqlite.exec("INSERT INTO attempts (key, count, window_start) VALUES ('ip:198.51.100.2', 3, 1000)");
     await fresh.handle(req('overrides', { origin: null }), env);
     assert.equal((await env.GEO_DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = 'ip:198.51.100.2'").first()).n, 1);
+  });
+
+  it('dar de baja una cuenta no borra lo que se intentó con ella, y sí lo que nunca fue una cuenta', async () => {
+    await login('revisor02', 'clave-revisor-2');
+    await login('revisor02', 'mal');
+    env.GEO_DB.sqlite.exec("INSERT INTO audit (at, username, event) VALUES ('2026-12-24T00:00:00Z', 'mi-clave', 'login-fallido')");
+    const { revisor02: gone, ...rest } = JSON.parse(env.GEO_USERS);
+    assert.ok(gone);
+    env.GEO_USERS = JSON.stringify(rest);
+    await login();
+    assert.deepEqual((await audit()).filter((r) => r.event === 'login-fallido').map((r) => r.username), ['revisor02', null]);
+  });
+
+  it('si la limpieza falla, la lectura pública y el ingreso salen igual', async (t) => {
+    const fresh = await import('../../../functions/_lib/geo-console.js?limpieza-rota');
+    await login();
+    // Una fila por limpiar, para que la limpieza escriba y choque con el disparador.
+    env.GEO_DB.sqlite.exec("INSERT INTO audit (at, username, event) VALUES ('2026-12-24T00:00:00Z', 'mi-clave', 'login-fallido')");
+    env.GEO_DB.sqlite.exec("CREATE TRIGGER roto BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT, 'roto'); END");
+    const logged = t.mock.method(console, 'error', () => {});
+    assert.equal((await fresh.handle(req('overrides', { origin: null }), env)).status, 200);
+    assert.equal((await login()).r.status, 200);
+    assert.equal(logged.mock.callCount(), 2, 'queda dicho en el registro de la función');
   });
 
   it('con el secreto de cuentas mal pegado, la limpieza no borra los nombres del registro', async () => {

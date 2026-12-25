@@ -98,8 +98,7 @@ export async function recibir(request, env, tipo) {
   return { tipo, hash, texto: bytes, ...abrir(bytes, tipo, env) };
 }
 
-/** ``limpieza``: sentencias que se guardan junto con el documento (la del registro de ingresos, tablero.js). */
-export async function guardarDocumento(db, env, { tipo, doc, hash, texto }, limpieza = []) {
+export async function guardarDocumento(db, env, { tipo, doc, hash, texto }) {
   const demo = esDemo(env);
   const antes = yaGuardado(await ultima(db, demo, tipo), doc, hash);
   if (antes) return antes;
@@ -109,7 +108,6 @@ export async function guardarDocumento(db, env, { tipo, doc, hash, texto }, limp
       db.prepare(`INSERT INTO publicaciones (demo, tipo, generado_en, dia_lima, hora_lima, sha256, cuerpo, recibido_en)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(demo, tipo, doc.generadoEn, dia, hora, hash, new TextDecoder().decode(texto), nowIso()),
       limpiarPublicaciones(db, demo, tipo),
-      ...limpieza,
       ...borrarSaludVieja(db), // no hay un reloj en Pages: el robot de cada hora es quien lo mueve
     ]);
   } catch (e) {

@@ -317,4 +317,17 @@ def test_the_console_learns_which_items_are_official_warnings():
     items, _ = _apply_to_published([])
     listed = GO.console_items(items, NOW, N.FEED_BY_ID)
     assert {i["id"] for i in listed if i.get("official")} == set(WARNINGS)
-    assert set(GO.official_ids(listed)["ids"]) == set(WARNINGS)
+    assert set(GO.official_ids(items, NOW, N.FEED_BY_ID)["ids"]) == set(WARNINGS)
+
+
+def test_a_flood_of_news_does_not_take_a_warning_off_the_official_list(monkeypatch):
+    """La lista de la consola se corta en ``CONSOLE_MAX`` notas: una semana con muchas noticias no llega a los siete días
+    del mapa, y la API aceptaba de una cuenta revisora la corrección de un aviso rojo que había quedado fuera."""
+    from enso import news as N
+
+    items, _ = _apply_to_published([])
+    news = [{"id": f"{i:016x}", "title": "Noticia", "feed": "andina", "published": NOW.isoformat()} for i in range(5)]
+    monkeypatch.setattr(GO, "CONSOLE_MAX", 5)
+    assert not [i for i in GO.console_items(items + news, NOW, N.FEED_BY_ID) if i.get("official")]
+    assert set(GO.official_ids(items + news, NOW, N.FEED_BY_ID)["ids"]) == set(WARNINGS)
+    assert GO.official_ids(items, NOW + timedelta(days=GO.CONSOLE_DAYS + 30), N.FEED_BY_ID)["ids"] == [], "lo viejo no se acumula"

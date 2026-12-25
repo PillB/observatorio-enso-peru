@@ -18,7 +18,8 @@
 // Una corrección «clear» deshace la anterior y la nota vuelve a la ubicación automática.
 //
 // Consumo (plan gratuito: 5 M filas leídas y 100 000 escritas por día, 50 consultas por solicitud): cada
-// solicitud hace como mucho 3 viajes a D1 y lee filas por clave, nunca recorre tablas. La tabla «current»
+// solicitud hace como mucho 3 viajes a D1 y lee filas por clave; solo la limpieza del registro lo recorre entero: con cada
+// ingreso y, en la lectura pública, a lo más una vez por hora en cada instancia. La tabla «current»
 // guarda la última corrección de cada nota, así la lista pública y la consola leen una fila por nota.
 // Las tablas se crean solas la primera vez que una consulta no las encuentra.
 
@@ -249,10 +250,9 @@ async function route(request, env, url, path, method, body) {
 async function publicOverrides(env) {
   const accounts = users(env);
   const admin = (name) => Object.hasOwn(accounts, name) && accounts[name].role === 'admin';
-  // La actualización diaria lee esto todos los días: es el reloj que mueve la limpieza del registro.
-  const { results } = (await env.GEO_DB.batch([...duePurge(env),
-    env.GEO_DB.prepare(`SELECT item_id, action, places, rev, username, created_at FROM current
-      WHERE action != 'clear' ORDER BY item_id`)])).at(-1);
+  const { results } = await env.GEO_DB.prepare(`SELECT item_id, action, places, rev, username, created_at FROM current
+      WHERE action != 'clear' ORDER BY item_id`).all();
+  await duePurge(env); // la actualización diaria lee esto todos los días: es el reloj de la limpieza
   return json({
     version: 1, generatedAt: nowIso(),
     overrides: results.map((r) => ({ id: r.item_id, action: r.action, places: JSON.parse(r.places || '[]'), rev: r.rev, at: r.created_at, admin: admin(r.username) })),

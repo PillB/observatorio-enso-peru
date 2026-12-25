@@ -283,16 +283,22 @@ def quality(items: list[dict], ov_stats: dict) -> dict:
 _CONSOLE_DROP = {"department", "province"}
 
 
-def official_ids(listed: list[dict]) -> dict:
-    """``geo/official.json``: los avisos oficiales de la lista de la consola. La API lo lee para no aceptar en ellos
-    correcciones de una cuenta revisora; ``geo/items.json`` pesa varios MB y no cabe en el tiempo de CPU de la función."""
-    return {"ids": sorted(i["id"] for i in listed if i.get("official"))}
+def _recent(items: list[dict], now: datetime) -> list[dict]:
+    since = (now - timedelta(days=CONSOLE_DAYS)).isoformat()
+    return [i for i in items if (i.get("published") or i.get("first_seen") or "") >= since]
+
+
+def official_ids(items: list[dict], now: datetime, feeds: dict) -> dict:
+    """``geo/official.json``: los avisos oficiales de los últimos ``CONSOLE_DAYS``. La API lo lee para no aceptar en ellos
+    correcciones de una cuenta revisora; ``geo/items.json`` pesa varios MB y no cabe en el tiempo de CPU de la función.
+    Van todos, no solo los de la lista de la consola: en una semana con muchas noticias esa lista no llega a cubrir los
+    siete días del mapa, y un aviso que quedara fuera podría corregirse por la API."""
+    return {"ids": sorted(i["id"] for i in _recent(items, now) if official_warning(feeds.get(i.get("feed") or ""), i))}
 
 
 def console_items(items: list[dict], now: datetime, feeds: dict) -> list[dict]:
     """Las notas recientes con su ubicación, para la consola (``geo/items.json``). ``official``: es un aviso oficial."""
-    since = (now - timedelta(days=CONSOLE_DAYS)).isoformat()
-    recent = [i for i in items if (i.get("published") or i.get("first_seen") or "") >= since]
+    recent = _recent(items, now)
     recent.sort(key=lambda i: i.get("published") or i.get("first_seen") or "", reverse=True)
     return [_console_item(i, feeds) for i in recent[:CONSOLE_MAX]]
 

@@ -154,9 +154,9 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
 
   /**
    * Borra lo que solo se guarda por un tiempo: la IP del registro y los contadores de intentos. También el nombre de un
-   * ingreso fallido que no es de ninguna cuenta: quien se equivoca de casilla escribe ahí su contraseña, y el registro lo
-   * leen todas las cuentas de la consola. En Pages no hay un reloj: corre con cada ingreso y con lo que cada consola pide
-   * todos los días (`duePurge`).
+   * ingreso fallido que nunca fue de una cuenta: quien se equivoca de casilla escribe ahí su contraseña, y el registro lo
+   * leen todas las cuentas de la consola. El de una cuenta dada de baja queda (tiene otros eventos en el registro): es lo
+   * que se mira para saber qué se intentó con ella.
    */
   function purgeStmts(env) {
     const base = db(env);
@@ -167,16 +167,30 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
       base.prepare(`DELETE FROM ${attempts} WHERE window_start < ?`).bind(epoch() - ATTEMPTS_KEEP_S),
       // Sin cuentas (un secreto mal pegado) no se sabe cuáles existen: no se toca nada.
       ...(names.length ? [base.prepare(`UPDATE ${audit} SET username = NULL WHERE username IS NOT NULL
-        AND event IN ('login-fallido', 'login-bloqueado') AND username NOT IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(names))] : []),
+        AND event IN ('login-fallido', 'login-bloqueado') AND username NOT IN (SELECT value FROM json_each(?))
+        AND username NOT IN (SELECT username FROM ${audit} WHERE username IS NOT NULL
+          AND event NOT IN ('login-fallido', 'login-bloqueado'))`).bind(JSON.stringify(names))] : []),
     ];
   }
 
+  /**
+   * La limpieza. En Pages no hay un reloj: la mueven los ingresos y lo que cada consola recibe todos los días. Va aparte y
+   * después de lo pedido: si falla, el ingreso o la lectura que la movió salen igual, y se vuelve a intentar con el próximo.
+   */
+  async function purge(env) {
+    try {
+      await db(env).batch(purgeStmts(env));
+    } catch (e) {
+      console.error('limpieza del registro', e && e.stack ? e.stack : e);
+    }
+  }
+
   let purgedAt = 0;
-  /** La limpieza, a lo más una vez por hora en cada instancia: va en el mismo viaje que una lectura pública. */
-  function duePurge(env) {
-    if (epoch() - purgedAt < PURGE_EVERY_S) return [];
+  /** Para una lectura pública: a lo más una vez por hora en cada instancia, porque recorre el registro entero. */
+  async function duePurge(env) {
+    if (epoch() - purgedAt < PURGE_EVERY_S) return;
     purgedAt = epoch();
-    return purgeStmts(env);
+    await purge(env);
   }
 
   /** Suma `by` al contador `key` (ventana fija de `windowS` segundos que se reinicia al vencer). */
@@ -225,18 +239,18 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
     await base.batch([
       base.prepare(`DELETE FROM ${sessions} WHERE expires_at <= ?`).bind(nowIso()),
       base.prepare(`DELETE FROM ${attempts} WHERE key = ?`).bind(t.userKey),
-      ...purgeStmts(env),
       base.prepare(`INSERT INTO ${sessions} (token_hash, username, role, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`)
         .bind(await sha256(token), t.username, sessionRole(u), nowIso(), expires.toISOString().replace(/\.\d{3}Z$/, 'Z')),
       auditStmt(base, t.username, 'login', t.ip),
     ]);
+    await purge(env);
     const secure = url.protocol === 'https:' || isLocal(url);
     return json({ ...profile(t.username, u, env), expiresAt: expires.toISOString() }, 200, {
       'Set-Cookie': `${cookie}=${token}; Path=/; HttpOnly; ${secure ? 'Secure; ' : ''}SameSite=Strict; Max-Age=${SESSION_HOURS * 3600}`,
     });
   }
 
-  // Ingreso: una lectura (los dos contadores) y una escritura en lote. Un intento bloqueado no escribe nada, para
+  // Ingreso: una lectura (los dos contadores), una escritura en lote y, si entró, la limpieza aparte. Un intento bloqueado no escribe nada, para
   // que una avalancha de intentos no gaste las 100 000 escrituras diarias del plan gratuito; el bloqueo queda en
   // el registro una vez, con el fallo que lo provoca.
   async function login(env, url, body, ip) {
@@ -264,5 +278,5 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
     return json({ ok: true }, 200, { 'Set-Cookie': `${cookie}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
   }
 
-  return { auditStmt, bumpStmt, currentSession, duePurge, login, logout, purgeStmts };
+  return { auditStmt, bumpStmt, currentSession, duePurge, login, logout, purge };
 }
