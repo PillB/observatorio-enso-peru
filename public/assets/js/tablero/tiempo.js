@@ -36,6 +36,13 @@ export function cuando(iso, ahora) {
   return dia === diaLima(ahora - DIA) ? `ayer ${reloj(iso)}` : fechaCorta(dia);
 }
 
+/** Para «lo que ve es …»: «de las 07:00», «de ayer a las 19:00» o «del 12 dic». */
+export function esDe(iso, ahora) {
+  const dicho = cuando(iso, ahora);
+  if (/^\d\d:/.test(dicho)) return `de las ${dicho}`;
+  return dicho.startsWith('ayer') ? `de ayer a las ${reloj(iso)}` : `del ${dicho}`;
+}
+
 /** «hace 40 min», «hace 7 h», «hace 3 días». Se trunca: 12 h 59 min no son 13. */
 export function hace(horas) {
   if (horas < 1) return `hace ${Math.floor(horas * 60)} min`;

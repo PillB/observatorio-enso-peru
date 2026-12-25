@@ -3,6 +3,7 @@
 // Los documentos viven solo en la memoria de la página: nada interno se guarda en el navegador. Si la sesión vence, lo
 // interno se borra también de la memoria; lo externo y la proyección, que salen de fuentes públicas, siguen a la vista
 // con su hora.
+import { conPlazo, ESPERA, Tarda } from './espera.js';
 
 export const CADA = 60e3;
 /** Lo que dura una sesión. Sin respuesta del servidor por más tiempo, nadie puede decir que siga abierta. */
@@ -24,14 +25,15 @@ export function aceptar(antes, llego) {
 
 /**
  * Un consultor con todo lo del navegador inyectado, para probarlo con reloj simulado.
- *   pide(etag) → Response; visible() → bool; expira() → hora en que vence la sesión, o null
+ *   pide(etag, signal) → Response; visible() → bool; expira() → hora en que vence la sesión, o null
  *   avisa(estado) recibe {docs, raros, fallo, sesion, porque, desfase, ultima, vista}; ``porque``: «vencida» o «permiso»
+ *   También corre cada minuto aunque no haya llegado nada: la edad de lo que se ve cambia sola.
  * ``vista``: hora del servidor de lo último que llegó bien. ``ultima``, la del equipo, solo mide cuánto pasó.
  * ``desfase``: cuánto se adelanta el reloj del servidor al del equipo; el televisor de una sala puede tener mal la hora.
  */
-export function consultor({ pide, visible, avisa, expira = () => null, ahora = Date.now, cada = CADA, reloj = globalThis }) {
+export function consultor({ pide, visible, avisa, expira = () => null, ahora = Date.now, cada = CADA, espera = ESPERA, reloj = globalThis }) {
   let e = { docs: vacio(), raros: [], fallo: null, sesion: false, porque: null, desfase: 0, ultima: null, vista: null };
-  let quien = 0; // cambia al salir: una respuesta que venía en camino ya no es de esta sesión
+  let quien = 0; // cambia al salir y al vencer el plazo: una respuesta que llega después ya no vale
   let etag = null, turno = null, enCurso = false, activo = false, ultimoPedido = -Infinity;
 
   const cambia = (x) => { e = { ...e, ...x }; avisa(e); };
@@ -67,31 +69,33 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
     return conDatos(r, mia);
   }
 
+  /** Se cayó o se colgó: lo anterior queda a la vista. Si el servidor contesta después, esa respuesta ya no cuenta. */
+  function falla(x) {
+    quien += 1;
+    cambia({ fallo: x instanceof Tarda ? x.message : 'Sin conexión con el servidor' });
+  }
+
   async function consulta() {
     if (enCurso) return;
     const mia = quien;
     enCurso = activo = true;
     ultimoPedido = ahora();
-    try {
-      await atiende(await pide(etag), mia);
-    } catch {
-      if (mia === quien) cambia({ fallo: 'Sin conexión con el servidor' });
-    } finally {
-      if (mia === quien) {
-        enCurso = false;
-        caduca();
-      }
-    }
+    const mal = await conPlazo(async (signal) => { await atiende(await pide(etag, signal), mia); }, { espera, reloj }).catch((x) => x);
+    if (mia !== quien) return;
+    enCurso = false;
+    if (mal) falla(mal);
+    caduca();
   }
 
   const toca = () => activo && visible() && ahora() - ultimoPedido >= cada - 50;
+  const repasa = () => { if (visible()) avisa(e); };
   return {
     consulta,
-    /** Al volver a mirar la pestaña: una consulta, si ya pasó su minuto. */
-    vuelve: () => (toca() ? consulta() : undefined),
-    empieza() { turno ??= reloj.setInterval(() => { caduca(); if (toca()) consulta(); }, cada); },
+    /** Al volver a mirar la pestaña: la hora al día y una consulta, si ya pasó su minuto. */
+    vuelve() { repasa(); return toca() ? consulta() : undefined; },
+    empieza() { turno ??= reloj.setInterval(() => { caduca(); if (toca()) consulta(); repasa(); }, cada); },
     para() { reloj.clearInterval(turno); turno = null; },
-    olvida() { quien += 1; enCurso = false; activo = false; etag = null; e = { ...e, docs: vacio(), sesion: false, porque: null, ultima: null }; },
+    olvida() { quien += 1; enCurso = false; activo = false; etag = null; e = { ...e, docs: vacio(), sesion: false, porque: null, fallo: null, ultima: null, vista: null }; },
     estado: () => e,
   };
 }

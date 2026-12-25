@@ -23,6 +23,11 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 * **Lo que deja de llegar no mejora nada.** Si una fuente que da nivel se atrasa, su fila dice en qué nivel estaba y dónde, y el titular la pone primero si estaba igual o peor que lo peor confirmado. Una sede con un aviso sin leer dice «Incompleto», no «Sin peligro».
 * **Todo vencido.** Un bloque interno sin ningún reporte vigente dice «Sin dato» y, debajo, lo último que se supo con su hora; no se compara con ayer. Con una parte vencida, las islas son «al menos».
 * **La cifra de un nivel** es del mismo lugar. Un total del país solo acompaña si se sabe qué cuenta, y dice «en todo el Perú». Un hecho registrado a mano muestra lo que se escribió.
+* **Un servidor que se cuelga es una falla más.** Todo pedido tiene 20 segundos (`espera.js`). Pasado ese plazo se dice «El servidor no responde», lo último válido queda con su hora y se vuelve a pedir al minuto. Si a los 2 segundos no se sabe si hay sesión, sale el ingreso.
+* **La edad corre sola.** Cada minuto se redibuja, haya o no sesión o respuesta, y también al imprimir: «07:00» pasa a «ayer 07:00» y un nivel vencido, a «Atrasado». Desde una hora sin nada nuevo, el aviso dice cuánto hace.
+* **Redibujar no molesta.** `redibujo.js` compara y cambia solo los elementos que difieren: lo desplegado, el desplazamiento, el foco y el texto seleccionado se conservan.
+* **Salir.** Lo interno se oculta en el acto y después se pide el cierre. Si el servidor no lo confirma, se dice, queda la marca `salida-pendiente-tablero` (la misma de la consola de carga) y se insiste cada minuto: en un televisor nadie aprieta «otra vez». Con la marca puesta, al recargar se cierra la sesión antes de preguntar por ella.
+* **En el teléfono** cada casilla de la tabla de lluvia lleva su día, cuatro por renglón: arriba, hoy a día 3; abajo, días 4 a 7. En «Detalle», los temas van en tres renglones que se desplazan a los lados y, al elegir uno, la página baja hasta su título.
 * **Agencias en zona naranja o roja.** Cuenta agencias activas, no almacenes ni oficinas, con el nivel más fino que haya para su distrito.
 
 ## En papel

@@ -11,10 +11,14 @@ export const MEDIDAS = 3;
 
 const num = (v) => (v === null ? 's/d' : v < 0.01 ? '<1 %' : `${Math.round(v * 100)} %`);
 
+const nombreDia = (d) => (d.en === 0 ? 'hoy' : diaSemana(d.dia));
+/** En el teléfono la tabla pierde su cabecera: cada casilla lleva su día. */
+const enCasilla = (d) => html`<span class="tb-dia">${nombreDia(d)}</span>`;
+
 function celda(c, d) {
-  if (!c) return html`<td class="tb-prob tb-b-nd tb-tr-${d.tramo}"><span class="visually-hidden">Sin dato</span><span aria-hidden="true">s/d</span></td>`;
+  if (!c) return html`<td class="tb-prob tb-b-nd tb-tr-${d.tramo}">${enCasilla(d)}<span class="visually-hidden">Sin dato</span><span aria-hidden="true">s/d</span></td>`;
   const ventana = `del ${diaSemana(d.dia)} a las 07:00 al día siguiente a las 07:00`;
-  return html`<td class="tb-prob tb-b${c.banda} tb-tr-${d.tramo}${c.actua ? ' tb-actua' : ''}" title="${`${porciento(c.fuerte ?? 0)} de más de 20 mm, ${ventana}`}"><b>${num(c.fuerte)}</b>${c.extrema === null ? '' : html`<small><span class="visually-hidden">, más de 50 mm: </span>${num(c.extrema)}</small>`}</td>`;
+  return html`<td class="tb-prob tb-b${c.banda} tb-tr-${d.tramo}${c.actua ? ' tb-actua' : ''}" title="${`${porciento(c.fuerte ?? 0)} de más de 20 mm, ${ventana}`}">${enCasilla(d)}<b>${num(c.fuerte)}</b>${c.extrema === null ? '' : html`<small><span class="visually-hidden">, más de 50 mm: </span>${num(c.extrema)}</small>`}</td>`;
 }
 
 const filaLluvia = (z, dias) => html`<tr><th scope="row"><button type="button" class="tb-link" data-zona="${z.codigo}">${z.nombre}</button></th>${dias.map((d) => celda(z.dias[d.en], d))}
@@ -23,7 +27,7 @@ const filaLluvia = (z, dias) => html`<tr><th scope="row"><button type="button" c
 function tablaLluvia(tabla, dias, rio) {
   return html`<table class="tb-lluvia"><thead>
       <tr><td></td><th colspan="4" scope="colgroup">Hoy a día 3: preparar cierres</th><th colspan="4" scope="colgroup">Días 4 a 7: turnos y respaldo</th><th scope="colgroup">Días 8 a 14: compras</th></tr>
-      <tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${d.en === 0 ? 'hoy' : diaSemana(d.dia)}</th>`)}<th scope="col">Tendencia de la semana</th></tr></thead>
+      <tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${nombreDia(d)}</th>`)}<th scope="col">Tendencia de la semana</th></tr></thead>
     <tbody>${tabla.slice(0, ZONAS_TABLA).map((z) => filaLluvia(z, dias))}${rio}</tbody></table>`;
 }
 
@@ -62,7 +66,7 @@ export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corri
 // --- Detalle ------------------------------------------------------------------------------------------------------
 
 export const detalleTabla = (tabla, dias) => tablaTodas(tabla, dias);
-const tablaTodas = (tabla, dias) => html`<table class="tb-lluvia"><thead><tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${d.en === 0 ? 'hoy' : diaSemana(d.dia)}</th>`)}<th scope="col">Días 8 a 14</th></tr></thead><tbody>${tabla.map((z) => filaLluvia(z, dias))}</tbody></table>`;
+const tablaTodas = (tabla, dias) => html`<table class="tb-lluvia"><thead><tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${nombreDia(d)}</th>`)}<th scope="col">Días 8 a 14</th></tr></thead><tbody>${tabla.map((z) => filaLluvia(z, dias))}</tbody></table>`;
 
 const cerca = (q) => (q.pVecindad === null || q.pVecindad <= q.p ? '' : ` (hasta ${porciento(q.pVecindad)} a unos 30 km)`);
 const evento = (e) => `más de ${e.replace(/^\D+24h>/, '').replace('mm', ' mm')}`;

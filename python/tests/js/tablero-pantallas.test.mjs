@@ -25,7 +25,7 @@ const MIN = 60e3, H = 3600e3;
 /** Un consultor con reloj y servidor de mentira. ``avanza`` mueve el reloj minuto a minuto y dispara el turno. */
 function armado({ expira } = {}) {
   const s = { t: AHORA, visible: true, pedidos: [], turno: null, responde: () => bien() };
-  const reloj = { setInterval: (f) => { s.turno = f; return 1; }, clearInterval: () => { s.turno = null; } };
+  const reloj = { setInterval: (f) => { s.turno = f; return 1; }, clearInterval: () => { s.turno = null; }, setTimeout() {}, clearTimeout() {} };
   const c = consultor({
     pide: async (etag) => { s.pedidos.push(etag); return s.responde(etag); },
     visible: () => s.visible, avisa: () => {}, expira, ahora: () => s.t, reloj,

@@ -120,6 +120,7 @@
 .tb-prob { text-align: center; border-radius: 5px; padding: 0.12rem 0; line-height: 1.12; }
 .tb-prob b { display: block; font-size: 1.08rem; }
 .tb-prob small { display: block; font-size: 0.78rem; }
+.tb-dia { display: none; }
 .tb-b0 { background: var(--tb-b0); } .tb-b1 { background: var(--tb-b1); }
 .tb-b2 { background: var(--tb-b2); color: var(--tb-b2-tinta); }
 .tb-b3 { background: var(--tb-b3); color: var(--tb-b3-tinta); } .tb-b4 { background: var(--tb-b4); color: var(--tb-b3-tinta); }
@@ -170,7 +171,11 @@
   .tb-nav a { flex: 1; text-align: center; min-height: 44px; display: grid; place-items: center; }
   .tb-btn, .tb-sub a { min-height: 44px; }
   .tb-sub a { display: grid; place-items: center; }
-  .tb-subgrupo { align-items: flex-start; flex-direction: column; }
+  /* Un renglón por grupo, que se desplaza a los lados: apilados, los dieciocho temas tapaban el que se eligió. */
+  .tb-sub { flex-direction: column; flex-wrap: nowrap; gap: 0.3rem; }
+  .tb-subgrupo > span { flex: 0 0 4.6em; }
+  .tb-subgrupo > div { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; }
+  .tb-sub a { flex: none; white-space: nowrap; }
   .tb-p1, .tb-p2 { display: flex; flex-direction: column; }
   .tb-centro { order: -1; }
   .tb-panel > header { flex-wrap: wrap; }
@@ -178,6 +183,7 @@
   .tb-banda { flex-wrap: wrap; }
 }
 @media screen and (max-width: 719px) {
+  .tb-panel h2 { white-space: normal; }
   .tb-zonas thead { display: none; }
   .tb-zonas tr, .tb-zonas th, .tb-zonas td { display: block; border: 0; padding: 0.1rem 0; }
   .tb-zonas tr { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
@@ -186,7 +192,9 @@
   .tb-zonas td:nth-child(4)::before { content: 'Capacidad: '; } .tb-zonas td:nth-child(5)::before { content: 'Recuperar: '; }
   .tb-lluvia, .tb-lluvia tbody { display: block; }
   .tb-lluvia thead { display: none; }
-  .tb-lluvia tr { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; padding: 0.4rem 0; border-bottom: 1px solid var(--line-2); }
+  /* Cuatro por renglón: arriba, hoy a día 3; abajo, días 4 a 7. Con ocho, el día no entra en la casilla. */
+  .tb-dia { display: block; font-size: 0.82rem; }
+  .tb-lluvia tr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 0.4rem 0; border-bottom: 1px solid var(--line-2); }
   .tb-lluvia tr > :first-child, .tb-lluvia tr > :last-child { grid-column: 1 / -1; width: auto; }
 }
 .tb-resto { margin-top: 0.6rem; }

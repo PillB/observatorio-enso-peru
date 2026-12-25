@@ -32,7 +32,7 @@ AHORA = datetime(2027, 1, 4, 12, 10, tzinfo=timezone.utc)
 CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
 
 
-@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs"])
+@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-vivo.test.mjs"])
 def test_la_logica_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
@@ -66,13 +66,15 @@ class Api:
     def __init__(self, docs: dict, sesion: bool = True):
         self.docs, self.sesion, self.pedidos = docs, sesion, []
         self.ayer = None  # sin otro documento, ayer fue igual que hoy
-        self.falla = None  # «red» corta la conexión; un número es el código de error
+        self.falla = None  # «red» corta la conexión; «cuelga» no contesta nunca; un número es el código de error
 
     def atiende(self, route):
         ruta = route.request.url.split("/api/tablero/")[1]
         self.pedidos.append(ruta)
         if self.falla == "red":
             route.abort("internetdisconnected")
+        elif self.falla == "cuelga":
+            return
         elif self.falla:
             route.fulfill(status=self.falla, headers=CABECERAS, body="<h1>Error interno</h1>")
         elif not self.sesion:
@@ -82,7 +84,7 @@ class Api:
         elif ruta == "ayer":
             route.fulfill(status=200, headers=CABECERAS, json=self.ayer or self.docs["interno"])
         else:
-            route.fulfill(status=200, headers=CABECERAS, json={"veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"})
+            route.fulfill(status=200, headers=CABECERAS, json={"usuario": "jefatura", "veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"})
 
 
 @pytest.fixture
@@ -179,11 +181,12 @@ def _version_dos(api):
     api.docs["externo"] = {"schema": "tablero-externo/2", "indicadores": "otra cosa"}
 
 
-#: Falla provocada → qué dice la página. Lo último válido sigue a la vista con su hora.
+#: Falla provocada → qué dice la página y cuánto tarda en saberlo. Lo último válido sigue a la vista con su hora.
 FALLAS = {
-    "sin_red": (lambda api: setattr(api, "falla", "red"), "Sin conexión con el servidor. Lo que ve es de las 07:10."),
-    "error_500": (lambda api: setattr(api, "falla", 500), "El servidor respondió 500. Lo que ve es de las 07:10."),
-    "version_2": (_version_dos, "Llegó una versión nueva de los indicadores externos"),
+    "sin_red": (lambda api: setattr(api, "falla", "red"), "Sin conexión con el servidor. Lo que ve es de las 07:10.", 0),
+    "error_500": (lambda api: setattr(api, "falla", 500), "El servidor respondió 500. Lo que ve es de las 07:10.", 0),
+    "cuelga": (lambda api: setattr(api, "falla", "cuelga"), "El servidor no responde. Lo que ve es de las 07:10.", 20_000),
+    "version_2": (_version_dos, "Llegó una versión nueva de los indicadores externos", 0),
 }
 
 
@@ -193,14 +196,14 @@ FALLAS = {
 def test_una_falla_se_dice_y_conserva_lo_ultimo_valido(abre, cual, ruta, hoja):
     page, api = abre(ruta=ruta)
     lo_de_antes = page.locator(f".tb-hoja[data-pantalla='{hoja}']").inner_text()
-    provoca, dice = FALLAS[cual]
+    provoca, dice, tarda = FALLAS[cual]
     provoca(api)
-    page.clock.run_for(61_000)
+    page.clock.run_for(61_000 + tarda)
     page.wait_for_selector(".tb-avisos p")
     assert dice in page.locator(".tb-avisos").inner_text()
     assert page.locator(f".tb-hoja[data-pantalla='{hoja}']").inner_text() == lo_de_antes
     api.falla, api.docs = None, copy.deepcopy(EJEMPLOS)
-    page.clock.run_for(61_000)
+    page.clock.run_for(61_000 - tarda)  # justo después del minuto siguiente: más allá vencería el plazo antes que la red
     page.locator(".tb-avisos p").wait_for(state="detached")
 
 
