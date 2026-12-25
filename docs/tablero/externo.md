@@ -114,8 +114,11 @@ de las muertes de un día promedio: una fecha mal escrita, del año que viene, n
 **Qué falta comprobar.** Las cifras de esta sección salieron de la cuenta que publica un sitio independiente sobre el mismo
 archivo, y con ella se armaron las respuestas de prueba. Con el archivo oficial falta:
 
-- leer el `robots.txt` de `files.minsa.gob.pe` desde el Perú. Si no permite la ruta, el recolector no la pide y el tablero queda sin
-  muertes hasta que el Minsa lo autorice;
+- leer el `robots.txt` de `files.minsa.gob.pe` desde el Perú. El recolector pide los servidores de entidades públicas aunque lo
+  prohíba, por decisión del proyecto del 26 de octubre de 2026 ([servidor-peru](../servidor-peru.md)), y una verificación antirobots
+  nunca se evade. Si este prohíbe la ruta, el propietario dice antes de fusionar si esa regla vale también para este archivo;
+- ver qué separador y qué columnas trae hoy. La copia de Zenodo separa con «|», tiene 32 columnas y no dice el departamento donde
+  ocurrió la muerte; el sitio independiente lee 36, separadas por comas. El recolector acepta coma, «|» y punto y coma;
 - repetir la cuenta, y comparar 2023 con las 126 339 defunciones que
   [publicó el Minsa](https://www.dge.gob.pe/Asis/indbas/2024/04%20indicadores%20basicos%202024%20-%20nivel%20nacional.pdf);
 - saber si incluye muertes fetales;
@@ -147,20 +150,27 @@ meses anteriores a mayo de 2024. Son pocos meses y no son independientes: un alz
 
 - falta un mes que se compara, o el mes del país sale de lo creíble (8000 a 60 000 muertes);
 - el archivo tiene menos de 1,5 millones de registros, más de 10 millones o 1 % menos que en la última lectura buena;
-- más de una de cada mil líneas no trae una fecha que se lea, o más de una de cada cien entre las nuevas (y más de 10);
-- en uno de los dos meses que se comparan, más del 1 % de las muertes es de «OTRO LUGAR»;
+- más de una de cada mil líneas no trae una fecha que se lea, o más de 10 (o una de cada mil) entre las que llegaron desde que
+  se empezó a comparar ese mes. Las que haya se dicen en el detalle;
+- en uno de los dos meses que se comparan, más de 50 muertes no traen un departamento que se reconozca. De enero de 2024 a
+  noviembre de 2026 fueron de 10 a 35 al mes;
 - algún mes de algún departamento o del país trae menos muertes que en la última lectura buena (más de 10 y más del 1 %);
 - un mes que ya había terminado crece demasiado (más de 10 muertes sobre un 10 % en el país o un 25 % en un departamento), o el
-  mes en curso suma más de 2000 muertes por día en el país.
+  mes en curso suma más de 2000 muertes por cada día que se le cargó.
 
-Si no hay una lectura buena que ya tuviera el mes cerrado, tampoco se publica cuando el país cambia más de 20 % de un mes al
-siguiente, un departamento cambia más de lo que explica el azar, o el mes en curso va 50 % más rápido que el cerrado. Si nada de
-eso pasa, se publica con el evento `tablero-primera-lectura`, que se repite hasta que haya otra cuenta con que comparar.
+Si no hay una lectura buena que ya tuviera el mes cerrado, tampoco se publica cuando las muertes por día del país bajan más de
+20 % o suben más de 30 % de un mes al siguiente, un departamento cambia más que eso y lo que explica el azar, o el mes en curso va
+50 % más rápido que el cerrado. Si nada de eso pasa, se publica con el evento `tablero-primera-lectura`, que se repite hasta que
+haya otra cuenta con que comparar.
+
+A esa primera lectura todavía le puede faltar cerca del 30 % de un mes en el país, o más de la mitad en un departamento, y se
+publicaría. Se nota después: la cuenta siguiente, ya completa, se rechaza porque trae «muchas más muertes». Si eso pasa y el archivo
+nuevo está bien, hay que subir `VERSION`.
 
 La última lectura buena se recuerda aunque haya fallas de por medio, y el mismo archivo malo se rechaza cada vez que llega. De
 dónde sale cada límite y qué no atrapa está en [T53](../TRADEOFFS.md). Si el registro corrige de verdad un mes, hacia abajo o muy
 hacia arriba, la fuente queda sin dato hasta que alguien suba `VERSION` en `ext_defunciones.py`: es a propósito, para que lo
-mire una persona.
+mire una persona. La lectura siguiente parte de cero y pasa por los límites de la primera.
 
 Con menos de 50 muertes en uno de los dos meses no hay porcentaje. El índice del recolector se mira cada seis horas y los totales
 se piden solo si son otros. No se compara con ayer: los últimos días siempre están incompletos.
@@ -215,7 +225,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
 | `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
-| `tablero-primera-lectura` | Las muertes se publicaron sin una lectura anterior con que compararlas: es la primera, se perdió la memoria o subió `VERSION` | Mirar que los dos meses que se comparan sean creíbles. Si se repite, la memoria no se está guardando |
+| `tablero-primera-lectura` | Las muertes se publicaron sin una lectura anterior con que compararlas: es la primera, se perdió la memoria o subió `VERSION` | Mirar que los dos meses que se comparan sean creíbles. Si la siguiente se rechaza porque trae «muchas más muertes», a esta le faltaban: subir `VERSION`. Si se repite, la memoria no se está guardando |
 | `tablero-recortado` | El documento pasaba de 900 kB y se quitaron los distritos | Nada, si fue un día con avisos en todo el país |
 
 ## Cambios de formato

@@ -12,7 +12,9 @@ actualizar el programa de ese equipo.
 from __future__ import annotations
 
 import csv
+import functools
 import io
+import itertools
 import re
 import time
 import unicodedata
@@ -25,9 +27,9 @@ URL = "https://files.minsa.gob.pe/s/RjeWiJt2wX3pMdG/download"
 #: Con qué dirección queda el resultado en el índice del recolector: no es el archivo, es lo que se contó en él.
 TOTALES = f"{URL}#totales-por-mes"
 ESQUEMA = "enso-defunciones/1"
-#: Topes del ZIP, de su tabla sin comprimir y de cada línea: un archivo dañado no puede llenar la memoria del equipo, que esa
-#: noche todavía no subió la copia de las demás fuentes.
-MAX_BYTES, MAX_TABLA, MAX_LINEA = 500_000_000, 2_000_000_000, 100_000
+#: Topes en bytes del ZIP y de su tabla sin comprimir, y en letras de cada fila, que puede ocupar varias líneas de texto: un archivo
+#: dañado no puede llenar la memoria del equipo, que esa noche todavía no subió la copia de las demás fuentes.
+MAX_BYTES, MAX_TABLA, MAX_FILA = 500_000_000, 2_000_000_000, 100_000
 #: Los que usa la comparación (``ext_defunciones._desde``): los 36 meses anteriores al que se compara, que puede ser de un año antes.
 ANIOS = 5
 #: Un día con menos muertes que esta parte de un día promedio no está cargado: recién empieza, o es una fecha mal escrita.
@@ -40,35 +42,62 @@ LUGARES = frozenset([
     "LA LIBERTAD", "LAMBAYEQUE", "LIMA", "LORETO", "MADRE DE DIOS", "MOQUEGUA", "PASCO", "PIURA", "PUNO", "SAN MARTIN", "TACNA", "TUMBES",
     "UCAYALI", SIN_REGISTRO, EXTRANJERO])
 DIA = re.compile(r"20[0-9]{2}-(0[1-9]|1[0-2])-[0-3][0-9]")
+#: La última copia oficial que se puede abrir desde fuera del Perú (mayo de 2024) separa con «|»; otras cuentas del archivo de
+#: hoy, con comas. Se toma el que más aparece en la cabecera.
+SEPARADORES = ",|;"
+
+
+class NoSeCuenta(ValueError):
+    """El archivo no se puede contar. Su texto se publica: nunca repite nada del archivo."""
+
+
+def motivo(entrada: dict) -> str:
+    """Por qué el índice del recolector no trae la cuenta de esa noche. Se publica en una incidencia: sin direcciones ni el detalle de
+    un error de conexión, que los escribe el servidor que responde."""
+    ultimo = entrada.get("last_attempt") or entrada
+    estado = ultimo.get("status")
+    dice = str(ultimo.get("error") or (f"HTTP {estado}" if estado not in (None, 200) else "no se pidió"))
+    dice = re.sub(r"^(\w+): .*", r"\1", re.sub(r"https?://\S+", "otra dirección", dice), flags=re.S)
+    return dice[:160].encode("utf-8", "backslashreplace").decode()
 
 
 def _columnas(cabecera: list[str]) -> tuple[int, int]:
     faltan = [c for c in (FECHA, DEPARTAMENTO) if c not in cabecera]
     if faltan:
-        raise ValueError(f"el archivo ya no trae la columna {', '.join(faltan)}")
+        raise NoSeCuenta(f"el archivo ya no trae la columna {', '.join(faltan)}")
     return cabecera.index(FECHA), cabecera.index(DEPARTAMENTO)
 
 
+@functools.lru_cache(maxsize=1024)
 def _lugar(celda: str) -> str:
     letras = unicodedata.normalize("NFKD", celda.upper())
     limpia = " ".join("".join(c for c in letras if not unicodedata.combining(c)).split())
     return limpia if limpia in LUGARES else OTRO if limpia else SIN_REGISTRO
 
 
+def _con_tope(lineas: Iterable[str], letras: list[int]) -> Iterator[str]:
+    """Las líneas de texto, mientras la fila que se está leyendo no pase de ``MAX_FILA``. ``letras``: las que lleva esa fila."""
+    for linea in lineas:
+        letras[0] += len(linea)
+        if letras[0] >= MAX_FILA:
+            raise NoSeCuenta(f"una de sus filas pasa de {MAX_FILA} letras")
+        yield linea
+
+
 def _dias(lineas: Iterable[str]) -> tuple[Counter, int]:
-    """((departamento, día) → muertes, líneas leídas). Lo demás de cada línea no se mira."""
-    tabla = csv.reader(lineas)
+    """((departamento, día) → muertes, líneas leídas). Lo demás de cada línea no se mira, y de la celda del departamento solo se
+    guarda su lugar: con un texto distinto en cada línea, guardarlas todas llenaría la memoria."""
+    letras, lineas = [0], iter(lineas)
+    primera = next(lineas, "")
+    tabla = csv.reader(_con_tope(itertools.chain([primera], lineas), letras), delimiter=max(SEPARADORES, key=primera.count))
     cabecera = next(tabla, [])
     fecha, departamento = _columnas(cabecera)
-    crudas: Counter = Counter()
-    filas = 0
-    for fila in tabla:
-        filas += 1
-        if len(fila) == len(cabecera) and DIA.fullmatch(fila[fecha]):
-            crudas[fila[departamento], fila[fecha]] += 1
     dias: Counter = Counter()
-    for (celda, dia), n in crudas.items():
-        dias[_lugar(celda), dia] += n
+    filas = letras[0] = 0
+    for fila in tabla:
+        filas, letras[0] = filas + 1, 0
+        if len(fila) == len(cabecera) and DIA.fullmatch(fila[fecha]):
+            dias[_lugar(fila[departamento][:60]), fila[fecha]] += 1
     return dias, filas
 
 
@@ -86,7 +115,7 @@ def cuenta(lineas: Iterable[str]) -> dict:
     o con otro número de columnas: no se sabe de qué mes son y no entran en ninguna serie."""
     dias, filas = _dias(lineas)
     if not dias:
-        raise ValueError(f"ninguna de sus {filas} líneas se puede leer")
+        raise NoSeCuenta(f"ninguna de sus {filas} líneas se puede leer")
     hasta = _hasta(dias)
     desde = f"{int(hasta[:4]) - ANIOS + 1}-01"
     series: dict[str, Counter] = {}
@@ -98,11 +127,9 @@ def cuenta(lineas: Iterable[str]) -> dict:
 
 
 def _lineas(texto: TextIO, fin: float) -> Iterator[str]:
-    while linea := texto.readline(MAX_LINEA):
-        if len(linea) == MAX_LINEA:
-            raise ValueError(f"una de sus líneas pasa de {MAX_LINEA} letras")
+    while linea := texto.readline(MAX_FILA):
         if time.monotonic() > fin:
-            raise TimeoutError("contar el archivo pasó su plazo")
+            raise NoSeCuenta("contar el archivo pasó su plazo")
         yield linea
 
 
@@ -112,8 +139,8 @@ def totales(archivo: BinaryIO, segundos: float) -> dict:
     with zipfile.ZipFile(archivo) as z:
         tablas = [i for i in z.infolist() if i.filename.lower().endswith(".csv")]
         if len(tablas) != 1:
-            raise ValueError(f"el ZIP trae {len(tablas)} archivos CSV y se esperaba uno")
+            raise NoSeCuenta(f"el ZIP trae {len(tablas)} archivos CSV y se esperaba uno")
         if tablas[0].file_size > MAX_TABLA:
-            raise ValueError(f"su tabla pasa de {MAX_TABLA // 1_000_000} MB")
+            raise NoSeCuenta(f"su tabla pasa de {MAX_TABLA // 1_000_000} MB")
         with z.open(tablas[0]) as crudo:
             return cuenta(_lineas(io.TextIOWrapper(crudo, "utf-8-sig", errors="replace", newline=""), fin))

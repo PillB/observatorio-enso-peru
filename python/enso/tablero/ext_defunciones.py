@@ -48,33 +48,38 @@ CREIBLE = (8_000, 60_000)
 #: El archivo solo crece, unos 180 000 registros al año. Una cuenta de otros dio 1 628 318 el 24 de diciembre de 2026, sin decir si
 #: eran personas o líneas de texto (hay celdas con varias): por eso el piso va más abajo, hasta contar el archivo una vez.
 REGISTROS, PARTE_QUE_QUEDA = (1_500_000, 10_000_000), 0.99
-#: Líneas sin una fecha que se lea: en la primera lectura, esta parte del archivo. Después cuentan solo las nuevas (``_ilegibles``).
+#: Líneas sin una fecha que se lea: esta parte del archivo en la primera lectura, y de las nuevas después (``_ilegibles``). En la
+#: última copia oficial que se puede abrir desde fuera del Perú (mayo de 2024) no hay ninguna entre 1 110 168.
 PARTE_ILEGIBLE = 0.001
+#: Muertes de un mes que se compara sin un departamento que se reconozca. De enero de 2024 a noviembre de 2026 fueron de 10 a 35.
+#: Más que eso le falta a algún departamento, y ahí parecería que muere menos gente.
+SIN_DEPARTAMENTO = 50
 #: Lo que un mes puede cambiar entre dos lecturas: perder 10 muertes o el 1 %, lo que sea mayor, y un mes que ya terminó, ganar
 #: 10 muertes más el 10 % en el país o el 25 % en un departamento. Más que eso no es un certificado corregido o atrasado: es
 #: una carga a medias o repetida.
 HOLGURA, PIERDE, GANA_PAIS, GANA_DEP = 10, 0.01, 0.10, 0.25
 #: El mes en curso crece cada día. En el país mueren unas 540 personas al día; en el peor mes de la pandemia, unas 1 230.
 GANA_POR_DIA = 2_000
-#: Sin una lectura anterior solo queda comparar un mes con el que lo antecede. De enero de 2024 a noviembre de 2026 el país
-#: cambió de un mes a otro entre −11 % y 13 %. En un departamento el azar pesa más cuantas menos muertes hay: con 100 al mes se
-#: aceptan 70 puntos más, y con 5000, 10. Así pasan todos los meses de todos los departamentos desde mayo de 2024.
-MES_A_MES, AZAR = 20, 700
+#: Sin una lectura anterior solo queda comparar las muertes por día de un mes con las del que lo antecede. De
+#: junio de 2024 a noviembre de 2026 el país cambió entre −6 % y 12 %, y en diciembre va 19 % arriba. En un departamento el azar
+#: pesa más cuantas menos muertes hay: con 100 al mes se aceptan 70 puntos más, y con 5000, 10. Así pasan todos esos meses en todos
+#: los departamentos.
+BAJA, SUBE, AZAR = 20, 30, 700
 #: Lo más que puede superar el promedio diario del mes en curso al del mes cerrado, también sin lectura anterior. Diciembre de
 #: 2026 iba 19 % arriba de noviembre.
 RITMO = 1.5
 #: El certificado con DNI electrónico es obligatorio desde el 1 de mayo de 2024: Lambayeque pasó de 233 muertes registradas en
 #: abril a 503 en mayo. Una comparación que use meses de antes mide el registro, no las muertes.
 COMPARABLE_DESDE = "2024-05"
-#: Sube si cambia lo que se guarda o una regla de cálculo, o si el registro corrige de verdad sus meses hacia abajo o muy hacia
-#: arriba: la lectura siguiente parte de cero.
+#: Sube si cambia lo que se guarda o una regla de cálculo, si el registro corrige de verdad sus meses hacia abajo o muy hacia
+#: arriba, o si a la primera lectura le faltaba parte de un mes: la siguiente parte de cero y pasa por los límites de la primera.
 VERSION = 2
 #: Muertes sin departamento del Perú: cuentan en el total y no tienen fila.
 SIN_LUGAR = (sinadef.SIN_REGISTRO, sinadef.EXTRANJERO, sinadef.OTRO)
 MES = re.compile(r"20[0-9]{2}-(0[1-9]|1[0-2])")
 SIN_CAUSA = "causa del cambio no establecida"
-PRIMERA = [("tablero-primera-lectura", "no había una lectura anterior con que comparar: si al archivo le falta o le sobra parte de un "
-            "mes, hasta cerca de la cuarta parte, todavía no se sabe")]
+PRIMERA = [("tablero-primera-lectura", "no había una lectura anterior con que comparar: si al archivo le falta parte de un mes, hasta "
+            "cerca del 30 % en el país o más de la mitad en un departamento, todavía no se sabe")]
 
 
 # --- Meses ---------------------------------------------------------------------------------------------------------------
@@ -119,14 +124,13 @@ def _copia(ctx: Contexto) -> dict:
     if suya is None:
         raise FuenteCaida("el equipo en el Perú todavía no cuenta las muertes: falta actualizar su programa")
     if not suya.get("file"):
-        raise FuenteCaida("el equipo en el Perú no pudo traer el archivo del Minsa", str(suya.get("error") or suya.get("status"))[:160])
+        raise FuenteCaida("el equipo en el Perú no pudo traer el archivo del Minsa", sinadef.motivo(suya))
     return suya
 
 
 def _fallo(copia: dict) -> str:
     """Por qué la copia es de una noche anterior (``peru_collector.carry_forward``), o nada si es de la última."""
-    ultimo = copia.get("last_attempt") or {}
-    return str(ultimo.get("error") or ultimo.get("status") or "no se pidió")[:160] if copia.get("carried") else ""
+    return sinadef.motivo(copia) if copia.get("carried") else ""
 
 
 def _totales(ctx: Contexto, copia: dict) -> dict:
@@ -232,25 +236,24 @@ def _registros(filas: float, guardado: dict) -> None:
 
 
 def _ilegibles(datos: dict, filas: float, guardado: dict) -> float:
-    """Las líneas sin fecha no se sabe de qué mes son. Las que ya estaban en la última lectura buena no cambian la comparación; de
-    las que llegaron después puede fallar una de cada cien."""
-    n = numero(campo(datos, "ilegibles"), "líneas que no se leen")
-    nuevas, tope = n - guardado.get("ilegibles", 0), max(HOLGURA, (filas - guardado.get("filas", 0)) * PIERDE)
-    if nuevas > (tope if guardado.get("series") else filas * PARTE_ILEGIBLE):
-        raise FuenteCaida(f"trae {_n(nuevas)} líneas sin una fecha que se pueda leer")
+    """Las líneas sin fecha no se sabe de qué mes son. Las que ya estaban cuando se empezó a comparar este mes no cambian la
+    comparación. Las nuevas se cuentan desde ahí y no de una noche a otra: diez cada noche serían la mitad de un departamento."""
+    n, (_, antes, suyas) = numero(campo(datos, "ilegibles"), "líneas que no se leen"), guardado.get("base", ["", 0, 0])
+    if n - suyas > max(HOLGURA, (filas - antes) * PARTE_ILEGIBLE):
+        raise FuenteCaida(f"trae {_n(n - suyas)} líneas sin una fecha que se pueda leer")
     return n
 
 
-def _otros(series: dict, mes: str) -> None:
+def _sin_departamento(series: dict, mes: str) -> None:
     for m in (mes, _antes(mes, 12)):
-        n = series.get(sinadef.OTRO, {}).get(m, 0)
-        if n > series["PE"][m] * PIERDE:
-            raise FuenteCaida(f"trae {_n(n)} muertes de {_nombre_mes(m)} de {m[:4]} en lugares que no son un departamento")
+        n = sum(series.get(s, {}).get(m, 0) for s in (sinadef.SIN_REGISTRO, sinadef.OTRO))
+        if n > SIN_DEPARTAMENTO:
+            raise FuenteCaida(f"trae {_n(n)} muertes de {_nombre_mes(m)} de {m[:4]} sin un departamento que se reconozca")
 
 
 def _techo(lugar: str, n: float, dias: int) -> float:
-    """Lo más que puede tener ahora un mes que antes tenía ``n``. ``dias``: los que se cargaron desde entonces si el mes seguía
-    en curso, o 0 si ya había terminado."""
+    """Lo más que puede tener ahora un mes que antes tenía ``n``. ``dias``: los que se le cargaron desde entonces, o 0 si ya se
+    conocía entero."""
     if not dias:
         return n * (1 + (GANA_PAIS if lugar == "PE" else GANA_DEP)) + HOLGURA
     return n + GANA_POR_DIA * dias
@@ -261,9 +264,11 @@ def _salto(n: float, ahora: float, techo: float) -> str:
     return "menos" if ahora < n - max(HOLGURA, n * PIERDE) else "muchas más" if ahora > techo else ""
 
 
-def _vaiven(lugar: str, antes: float) -> float:
-    """Cuánto puede cambiar un lugar de un mes al siguiente, en puntos."""
-    return MES_A_MES + (0 if lugar == "PE" else AZAR / math.sqrt(antes))
+def _raro(lugar: str, cambio: float, antes: float) -> bool:
+    """Si un lugar cambió de un mes al siguiente más de lo que cambia, en puntos. Una subida de verdad es lo que se busca: tiene
+    más margen que una baja, que se leería como una mejora."""
+    azar = 0 if lugar == "PE" else AZAR / math.sqrt(antes)
+    return not -BAJA - azar <= cambio <= SUBE + azar
 
 
 def _vecinos(series: dict, mes: str):
@@ -280,23 +285,31 @@ def _primera(series: dict, mes: str, corte: date) -> None:
     antecede, y el mes que sigue, contra el ritmo del cerrado."""
     duda = "puede estar incompleto o repetido, y no hay una lectura anterior con que comprobarlo"
     for lugar, m, n, antes in _vecinos(series, mes):
-        if abs(_cambio(n, antes)) > _vaiven(lugar, antes):
-            raise FuenteCaida(f"{_nombre_mes(m)} de {m[:4]} trae {_n(n)} muertes en {ambito(lugar)['nombre']} y el mes anterior "
-                              f"{_n(antes)}: {duda}")
+        if _raro(lugar, _cambio(n / _dias_de(m), antes / _dias_de(_antes(m, 1))), antes):
+            raise FuenteCaida(f"{_nombre_mes(m)} de {m[:4]} trae {_personas(n)} muertes en {ambito(lugar)['nombre']} y el mes "
+                              f"anterior {_n(antes)}: {duda}")
     sigue = _antes(mes, -1)
     dias = corte.day if sigue == corte.isoformat()[:7] else _dias_de(sigue)
     if series["PE"].get(sigue, 0) / dias > series["PE"][mes] / _dias_de(mes) * RITMO:
         raise FuenteCaida(f"{_nombre_mes(sigue)} de {sigue[:4]} trae {_n(series['PE'][sigue])} muertes en {dias} días: {duda}")
 
 
-def _saltos(antes: dict, ahora: dict, en_curso: str, dias: int):
-    """(salto, mes, lugar) de cada mes que ya se conocía y de los que empezaron después. ``en_curso``: el último que se conocía."""
-    desde = min(ahora["PE"])
+def _nuevos(mes: str, ultimo: date, corte: date) -> int:
+    """Cuántos días se le cargaron a ``mes`` desde la última lectura buena. Al que estaba en curso, solo los que le quedaban: si
+    terminó hace una semana, no le caben siete días más. Uno por lo menos: la víspera nunca está entera."""
+    dias = max(1, (corte - ultimo).days)
+    en_curso = ultimo.isoformat()[:7]
+    return 0 if mes < en_curso else dias if mes > en_curso else max(1, min(dias, _dias_de(mes) - ultimo.day))
+
+
+def _saltos(antes: dict, ahora: dict, ultimo: date, corte: date):
+    """(salto, mes, lugar) de cada mes que ya se conocía y de los que empezaron después."""
+    desde, en_curso = min(ahora["PE"]), ultimo.isoformat()[:7]
     for lugar in (c for c in antes if c not in SIN_LUGAR):  # una muerte sin lugar puede pasar a su departamento: esa fila sí baja
         meses, suyos = antes[lugar], ahora.get(lugar, {})
         for mes in sorted({m for m in meses if m >= desde} | {m for m in suyos if m > en_curso}):
             n = meses.get(mes, 0)
-            yield _salto(n, suyos.get(mes, 0), _techo(lugar, n, dias if mes >= en_curso else 0)), mes, lugar
+            yield _salto(n, suyos.get(mes, 0), _techo(lugar, n, _nuevos(mes, ultimo, corte))), mes, lugar
 
 
 def _como_antes(nuevo: dict, guardado: dict, corte: date) -> None:
@@ -306,8 +319,7 @@ def _como_antes(nuevo: dict, guardado: dict, corte: date) -> None:
         _primera(nuevo["series"], nuevo["mes"], corte)
     if not guardado.get("series"):
         return
-    dias = max(1, (corte - date.fromisoformat(guardado["hasta"])).days)
-    for salto, mes, lugar in _saltos(guardado["series"], nuevo["series"], guardado["hasta"][:7], dias):
+    for salto, mes, lugar in _saltos(guardado["series"], nuevo["series"], date.fromisoformat(guardado["hasta"]), corte):
         if salto:
             raise FuenteCaida(f"el archivo trae {salto} muertes de {_nombre_mes(mes)} de {mes[:4]} en {ambito(lugar)['nombre']} que la "
                               "lectura anterior: puede estar incompleto o repetido, y no se publica")
@@ -319,9 +331,11 @@ def _comprobado(datos: dict, guardado: dict, hoy: date) -> dict:
         corte, filas = _corte(datos, hoy), numero(campo(datos, "filas"), "registros")
         _registros(filas, guardado)
         ilegibles, leido = _ilegibles(datos, filas, guardado), lee(corte, datos)
-        _otros(leido["series"], leido["mes"])
+        _sin_departamento(leido["series"], leido["mes"])
         _como_antes(leido, guardado, corte)
-        return {"hasta": corte.isoformat(), "filas": filas, "ilegibles": ilegibles, "primera": not guardado.get("series"), **leido}
+        base = guardado.get("base", [""])
+        return {"hasta": corte.isoformat(), "filas": filas, "ilegibles": ilegibles, "primera": not guardado.get("series"),
+                "base": base if base[0] == leido["mes"] else [leido["mes"], filas, ilegibles], **leido}
     except (TypeError, ValueError, KeyError, AttributeError) as exc:
         raise FuenteCaida("la cuenta de las muertes trae algo que el tablero no sabe leer", f"{type(exc).__name__}: {str(exc)[:120]}") from exc
 
@@ -429,7 +443,8 @@ def muertes(ctx: Contexto) -> Lectura:
     con_dato = sum(i["valor"] is not None for i in cambios if i["ambito"]["codigo"] != "PE")
     detalle = (f"{e.atrasado}. " if e.atrasado else "") + (
         "Certificados del archivo oficial, contados por el observatorio. Cada muerte va en el departamento donde ocurrió; en "
-        f"{e.mes}, {_personas(leido['sin_lugar'])} no dicen en cuál")
+        f"{e.mes}, {_personas(leido['sin_lugar'])} no dicen en cuál") + (
+        f". Líneas del archivo que no se pudieron leer y no están en ninguna cifra: {_n(leido['ilegibles'])}" if leido["ilegibles"] else "")
     return Lectura([cambios[0], e.suben(), e.curso(), *cambios[1:]], e.hasta, (len(cambios) - 1, con_dato), detalle, dichos)
 
 

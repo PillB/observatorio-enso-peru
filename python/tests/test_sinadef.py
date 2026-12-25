@@ -6,9 +6,11 @@ from __future__ import annotations
 import contextlib
 import csv
 import io
+import itertools
 import json
 import threading
 import time
+import tracemalloc
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -98,11 +100,22 @@ def test_una_fecha_del_ano_que_viene_no_mueve_el_ultimo_dia(del_dia_raro, hasta)
 @pytest.mark.parametrize("lineas, dice", [
     (tabla(MUERTES, [c for c in CABECERA if c != "DEPARTAMENTO_FALLECIMIENTO"]), "ya no trae la columna DEPARTAMENTO_FALLECIMIENTO"),
     (tabla(MUERTES, [c for c in CABECERA if c != "FECHA"]), "ya no trae la columna FECHA"),
-    (io.StringIO(tabla(MUERTES).getvalue().replace(",", ";")), "ya no trae la columna"),
+    (io.StringIO(tabla(MUERTES).getvalue().replace(",", "\t")), "ya no trae la columna"),
     (io.StringIO(""), "ya no trae la columna"), (tabla([]), "ninguna de sus 0 líneas")])
 def test_un_archivo_que_cambio_no_da_cuentas(lineas, dice):
     with pytest.raises(ValueError, match=dice):
         sinadef.cuenta(lineas)
+
+
+@pytest.mark.parametrize("separador", [",", "|", ";"])
+def test_el_separador_se_toma_de_la_cabecera(separador):
+    """Los departamentos y las causas traen comas: solo cuenta la primera línea."""
+    f = io.StringIO()
+    csv.writer(f, delimiter=separador).writerows([CABECERA, *([dia if c == "FECHA" else "LIMA" if c == "DEPARTAMENTO_FALLECIMIENTO" else "a,b|c;d"
+                                                              for c in CABECERA] for dia, _ in MUERTES)])
+    f.seek(0)
+    c = sinadef.cuenta(f)
+    assert (c["filas"], c["ilegibles"], list(c["series"])) == (8, 0, ["LIMA"])
 
 
 def test_una_linea_cortada_despues_de_la_fecha_no_se_cuenta():
@@ -136,15 +149,38 @@ def test_un_zip_chico_no_puede_llenar_la_memoria(monkeypatch):
         sinadef.totales(io.BytesIO(zip_), 60)
 
 
-@pytest.mark.parametrize("letras, vale", [(99_000, True), (100_000, False)])
-def test_una_linea_interminable_no_se_lee_entera(letras, vale):
-    cabecera = [*CABECERA[:-1], "x" * letras]
-    with contextlib.nullcontext() if vale else pytest.raises(ValueError, match="una de sus líneas pasa de 100000 letras"):
-        assert sinadef.totales(io.BytesIO(comprimido(MUERTES, cabecera=cabecera)), 60)["filas"] == 8
+@pytest.mark.parametrize("de_mas, vale", [(-1, True), (0, False)])
+def test_una_fila_interminable_no_se_lee_entera(de_mas, vale):
+    """Ni en una sola línea ni repartida en muchas: entre comillas, un salto de línea sigue la misma fila. Cada fila empieza de cero."""
+    entera = ",".join("2026-12-23" if c == "FECHA" else "LIMA" for c in CABECERA) + "\n"
+    falta = sinadef.MAX_FILA + de_mas - len(entera) - 4
+    for larga in (entera.replace("LIMA", '"' + "x" * (falta + 2) + 'LIMA"', 1),
+                  entera.replace("LIMA", '"' + "x\n" * (falta // 2) + "x" * (falta % 2 + 2) + 'LIMA"', 1)):
+        assert len(larga) == sinadef.MAX_FILA + de_mas
+        with contextlib.nullcontext() if vale else pytest.raises(ValueError, match="una de sus filas pasa de 100000 letras"):
+            assert sinadef.cuenta(io.StringIO(",".join(CABECERA) + "\n" + larga + larga))["filas"] == 2
+
+
+def _pico(muertes: int, celda) -> int:
+    """Cuánta memoria pide contar un archivo con ``celda(k)`` en el departamento de cada línea."""
+    lineas = (f"2026-12-23,{celda(k)}\n" for k in range(muertes))
+    tracemalloc.start()
+    try:
+        c = sinadef.cuenta(itertools.chain(["FECHA,DEPARTAMENTO_FALLECIMIENTO\n"], lineas))
+        assert c["series"] == {"OTRO LUGAR": {"2026-12": muertes}}
+        return tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+
+@pytest.mark.parametrize("muertes, celda", [(300, lambda k: f"{k}" + "\N{SNOWMAN}" * 90_000), (40_000, lambda k: f"LUGAR {k}")])
+def test_un_departamento_distinto_en_cada_linea_no_se_guarda(muertes, celda):
+    """Guardadas todas, las 300 celdas largas ocupan 54 MB y las 40 000 cortas, 9 MB."""
+    assert _pico(muertes, celda) < 3_000_000
 
 
 def test_contar_tambien_tiene_un_plazo():
-    with pytest.raises(TimeoutError, match="pasó su plazo"):
+    with pytest.raises(sinadef.NoSeCuenta, match="pasó su plazo"):
         sinadef.totales(io.BytesIO(comprimido(MUERTES)), -0.001)
 
 
@@ -203,6 +239,29 @@ def test_si_no_se_puede_contar_no_queda_nada_del_archivo(minsa, responde, dice):
     minsa.responde = responde
     r = pide()
     assert not r["body"] and r["class"] != "ok" and dice in r.get("error", "") and SECRETO not in repr(r)
+
+
+def test_lo_que_escribe_el_archivo_no_llega_a_la_incidencia(minsa):
+    """El motivo se publica en una incidencia a nombre del proyecto, y ahí un «@» avisa a una persona. Este ZIP nombra su tabla de una
+    forma en el índice y de otra en la cabecera: el error de ``zipfile`` repite las dos."""
+    malo = "ALERTA ROJA evacue ya @PillB.csv"
+    bueno = "x" * (len(malo) - 4) + ".csv"
+    minsa.responde = (200, comprimido(MUERTES, bueno).replace(bueno.encode(), malo.encode(), 1), 0)
+    r = pide()
+    assert r["error"] == "no se pudo contar: BadZipFile" and "ALERTA" not in repr(r)
+
+
+@pytest.mark.parametrize("entrada, dice", [
+    ({"status": 403, "class": "http-403"}, "HTTP 403"), ({}, "no se pidió"), ({"status": 200, "file": "files/a.json"}, "no se pidió"),
+    ({"status": 200, "file": "files/a.json", "last_attempt": {"status": 503}}, "HTTP 503"),
+    ({"status": 200, "error": "no se pudo contar: el archivo ya no trae la columna FECHA"},
+     "no se pudo contar: el archivo ya no trae la columna FECHA"),
+    ({"status": 302, "error": "redirige a https://otro.example/ALERTA/@PillB y no se pide: robots.txt no lo permite"},
+     "redirige a otra dirección y no se pide: robots.txt no lo permite"),
+    ({"error": "RemoteProtocolError: illegal status line: bytearray(b'ALERTA\n@PillB')"}, "RemoteProtocolError"),
+    ({"error": "x \ud800 y"}, "x \\ud800 y"), ({"error": "x" * 161}, "x" * 160)])
+def test_el_motivo_dice_que_paso_sin_repetir_a_quien_responde(entrada, dice):
+    assert sinadef.motivo(entrada) == dice
 
 
 def test_una_descarga_que_gotea_se_corta(minsa, monkeypatch):

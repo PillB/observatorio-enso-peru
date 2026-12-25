@@ -123,8 +123,8 @@ def test_un_departamento_con_menos_de_cincuenta_hace_un_anio_no_cuenta_entre_los
 def test_si_ninguno_sube_mas_que_antes_lo_dice_con_un_cero():
     def parejo(series):
         """Todos los meses iguales en cada departamento: ningún cambio pasa de 0 %."""
-        for meses in series.values():
-            meses.update(dict.fromkeys(meses, 500))
+        for lugar, meses in series.items():
+            meses.update(dict.fromkeys(meses, 20 if lugar == "SIN REGISTRO" else 500))
     i = lee(cuenta(cambia=parejo))[0]["defunciones-suben:PE"]
     assert (i["valor"], i["denominador"]) == (0, 25) and i["nombre"].endswith("(en los 6 meses previos fueron 0), causa del cambio no establecida")
 
@@ -186,6 +186,8 @@ def test_con_menos_de_cincuenta_no_hay_porcentaje(n, valor):
 def test_un_conteo_de_uno_a_cuatro_no_aparece_ni_en_el_texto():
     i = lee(cuenta(cambia=pon("PASCO", m2026_10=3, m2026_11=3)))[0]["defunciones-cambio:19"]
     assert i["estado"] == "sin_dato" and "3 contra" not in i["nombre"] and "86" not in i["nombre"] + i["motivo"]
+    with pytest.raises(FuenteCaida, match="trae menos de 5 muertes en Pasco y el mes anterior 95"):  # el motivo también se lee
+        lee(cuenta(cambia=pon("PASCO", m2026_11=3)))
 
 
 def test_un_departamento_sin_un_mes_es_un_hueco_y_no_un_cero():
@@ -241,10 +243,11 @@ def _con_indice(**cambia) -> dict:
     (_con_indice(sha256="0" * 64), "no son de la misma noche"),
     (cuenta(cambia=lambda series: series["LIMA"].update({"2026-13": 1})), "no sabe leer"),
     (cuenta(cambia=lambda series: series["LIMA"].update({"\ud800": 1})), "no sabe leer"),
-    # Una de cada mil de las 1 628 318 líneas son 1628; una de cada cien de las 16 256 muertes de noviembre, 162.
+    # Una de cada mil de las 1 628 318 líneas son 1628. En los dos noviembres ya había 14 muertes sin departamento: caben 36 más.
     (cuenta(ilegibles=1629), "trae 1629 líneas sin una fecha"),
-    (cuenta(cambia=lambda series: _a_otro_lugar(series, "2026-11", 163)), "trae 163 muertes de noviembre de 2026 en lugares que no son"),
-    (cuenta(cambia=lambda series: _a_otro_lugar(series, "2025-11", 136)), "trae 136 muertes de noviembre de 2025 en lugares que no son"),
+    (cuenta(cambia=lambda series: _a_otro_lugar(series, "2026-11", 37)), "trae 51 muertes de noviembre de 2026 sin un departamento"),
+    (cuenta(cambia=lambda series: _a_otro_lugar(series, "2025-11", 37)), "trae 51 muertes de noviembre de 2025 sin un departamento"),
+    (cuenta(cambia=pon("SIN REGISTRO", m2026_11=51)), "trae 51 muertes de noviembre de 2026 sin un departamento"),
 ])
 def test_lo_que_no_cuadra_no_se_publica(respuestas, dice):
     with pytest.raises(FuenteCaida, match=dice):
@@ -257,13 +260,14 @@ def test_los_registros_del_borde_todavia_valen(filas):
 
 
 def test_pocas_lineas_sin_fecha_o_sin_departamento_no_detienen_la_cuenta():
-    ids, lectura, _ = lee(cuenta(cambia=lambda series: _a_otro_lugar(series, "2026-11", 162), ilegibles=1628))
-    assert ids["defunciones-cambio:PE"]["valor"] == 20 and "noviembre, 176 no dicen en cuál" in lectura.detalle  # 162 y las 14 de siempre
+    ids, lectura, _ = lee(cuenta(cambia=lambda series: _a_otro_lugar(series, "2026-11", 36), ilegibles=1628))
+    assert ids["defunciones-cambio:PE"]["valor"] == 20 and "noviembre, 50 no dicen en cuál" in lectura.detalle  # 36 y las 14 de siempre
+    assert lectura.detalle.endswith(". Líneas del archivo que no se pudieron leer y no están en ninguna cifra: 1628")
 
 
 @pytest.mark.parametrize("dia, filas, ilegibles, vale", [
-    # Un día suma unas 540 líneas y una de cada cien son 5: se aceptan 10. Con 2000 líneas nuevas, 20.
-    ("2026-12-24", 540, 10, True), ("2026-12-24", 540, 11, False), ("2026-12-26", 2000, 20, True), ("2026-12-26", 2000, 21, False)])
+    # Un día suma unas 540 líneas y una de cada mil no llega a 1: se aceptan 10. Con 20 000 líneas nuevas, 20.
+    ("2026-12-24", 540, 10, True), ("2026-12-24", 540, 11, False), ("2026-12-26", 20_000, 20, True), ("2026-12-26", 20_000, 21, False)])
 def test_de_las_lineas_nuevas_casi_todas_tienen_que_traer_su_fecha(dia, filas, ilegibles, vale):
     """Las 1600 de antes no cuentan. Si a Lambayeque le faltaran sus fechas desde noviembre, parecería que ahí ya no muere nadie."""
     estado: dict = {}
@@ -271,6 +275,18 @@ def test_de_las_lineas_nuevas_casi_todas_tienen_que_traer_su_fecha(dia, filas, i
     nueva = cuenta(dia, filas=TOTALES["filas"] + filas, ilegibles=1600 + ilegibles)
     with contextlib.nullcontext() if vale else pytest.raises(FuenteCaida, match=f"trae {ilegibles} líneas sin una fecha"):
         assert lee(nueva, "2026-12-27T15:00:00Z", estado)[0]["defunciones-cambio:PE"]["valor"] == 20
+
+
+def test_las_lineas_sin_fecha_se_suman_mientras_se_compara_el_mismo_mes():
+    """Diez cada noche son 300 al mes: las muertes de Ucayali, y ahí se leería una baja. Con otro mes la suma empieza de nuevo."""
+    estado: dict = {}
+    noche = lambda dia, n, hora=15: lee(_con_diciembre(dia, ilegibles=n), f"2026-12-{dia + 1:02d}T{hora}:00:00Z", estado)
+    noche(5, 1600), noche(6, 1610)  # se compara octubre
+    with pytest.raises(FuenteCaida, match="trae 11 líneas sin una fecha"):
+        noche(7, 1611)
+    noche(7, 1610, 21), noche(8, 1620)  # noviembre: la cuenta parte de las 1610 del día 7
+    with pytest.raises(FuenteCaida, match="trae 11 líneas sin una fecha"):
+        noche(9, 1621)
 
 
 @pytest.mark.parametrize("mes, n, vale", [
@@ -395,21 +411,23 @@ def _como_octubre(n: int, mes: str = "2026-11"):
 
 
 @pytest.mark.parametrize("cambia, dice", [
-    # De octubre (14 949) a noviembre (16 256) hubo 9 % más. Con el 70 % queda 24 % por debajo; repetido, 117 % por encima.
+    # Octubre tuvo 14 949 muertes, 482,2 por día, y noviembre 16 256, 541,9 por día: 12 % más. Con el 70 % queda 21 % por debajo.
     (_por("2026-11", 0.7), "noviembre de 2026 trae 11.3.. muertes en Perú y el mes anterior 14.949"),
     (_por("2026-11", 2), "noviembre de 2026 trae 32.512 muertes"),
     # El otro mes de la cuenta: con el 70 % de noviembre de 2025, el 20 % más sería un 72 %.
     (_por("2025-11", 0.7), "noviembre de 2025 trae 94.. muertes en Perú y el mes anterior 14.340"),
-    # 14 949 × 0,8 = 11 959,2 y 14 949 × 1,2 = 17 938,8.
-    (_y(_como_octubre(11_960), _por("2026-12", 0.5)), None), (_y(_como_octubre(11_959), _por("2026-12", 0.5)), "11.959 muertes en Perú"),
-    (_como_octubre(17_938), None), (_como_octubre(17_939), "17.939 muertes en Perú"),
-    # Un departamento solo no se nota en el total. Con 100 el mes anterior se acepta hasta un 90 %: 20, más 7 entre la raíz de 100.
+    (_por("2026-11", 1.2), "noviembre de 2026 trae 19.4.. muertes en Perú"),
+    # 482,2 × 30 días = 14 466,8: caben de 14 466,8 × 0,8 = 11 573,4 a 14 466,8 × 1,3 = 18 806,8.
+    (_y(_como_octubre(11_574), _por("2026-12", 0.5)), None), (_y(_como_octubre(11_573), _por("2026-12", 0.5)), "11.573 muertes en Perú"),
+    (_como_octubre(18_806), None), (_como_octubre(18_807), "18.807 muertes en Perú"),
+    # Un departamento solo no se nota en el total. Con 100 el mes anterior el azar suma 70 puntos, 7 entre la raíz de 100: puede
+    # bajar 90 % y subir 100 %. Por día, 100 en octubre son 96,8 en noviembre: de 9,7 a 193,5.
     (_por("2026-11", 0.05, "LAMBAYEQUE"), "noviembre de 2026 trae 49 muertes en Lambayeque y el mes anterior 730"),
     (_por("2025-11", 0.05, "LAMBAYEQUE"), "noviembre de 2025 trae 28 muertes en Lambayeque"),
     (pon("AMAZONAS", m2026_10=100, m2026_11=10), None), (pon("AMAZONAS", m2026_10=100, m2026_11=9), "9 muertes en Amazonas"),
-    (pon("AMAZONAS", m2026_10=100, m2026_11=190), None), (pon("AMAZONAS", m2026_10=100, m2026_11=191), "191 muertes en Amazonas"),
-    # Con menos de 50 no hay qué medir.
-    (pon("AMAZONAS", m2026_10=49, m2026_11=200), None), (pon("AMAZONAS", m2026_10=50, m2026_11=110), "110 muertes en Amazonas"),
+    (pon("AMAZONAS", m2026_10=100, m2026_11=193), None), (pon("AMAZONAS", m2026_10=100, m2026_11=194), "194 muertes en Amazonas"),
+    # Con menos de 50 no hay qué medir. Con 50 caben 48,4 × 2,29 = 110,8.
+    (pon("AMAZONAS", m2026_10=49, m2026_11=200), None), (pon("AMAZONAS", m2026_10=50, m2026_11=111), "111 muertes en Amazonas"),
     # Noviembre fue de 541,9 muertes por día: en los 23 días de diciembre caben 23 × 541,9 × 1,5 = 18 694.
     (_como_octubre(18_694, "2026-12"), None), (_como_octubre(18_695, "2026-12"), "diciembre de 2026 trae 18.695 muertes en 23 días")])
 def test_sin_una_lectura_anterior_cada_mes_se_mide_con_el_que_lo_antecede(cambia, dice):
@@ -420,11 +438,52 @@ def test_sin_una_lectura_anterior_cada_mes_se_mide_con_el_que_lo_antecede(cambia
         lee(cuenta(cambia=cambia))
 
 
+@pytest.mark.parametrize("ultima", [None, "2026-12-31"])
+def test_un_diciembre_como_va_se_acepta_en_enero_aunque_no_haya_una_lectura_anterior(ultima):
+    """Diciembre lleva 14 844 muertes en 23 días: entero serían 20 007, 23 % más que noviembre y 19 % más por día. También en
+    Lambayeque (52 %), La Libertad (49 %) y Lima (34 %). Rechazarlo escondería justo el mes en que más sube."""
+    def enero(dias: int):
+        def aplica(series):
+            _por("2026-12", 31 / 23)(series)
+            for meses in series.values():
+                meses["2027-01"] = meses["2026-12"] * dias // 31
+        return cuenta(f"2027-01-{dias:02d}", aplica) if dias else cuenta("2026-12-31", _por("2026-12", 31 / 23))
+    estado: dict = {}
+    if ultima:
+        lee(enero(0), "2027-01-01T15:00:00Z", estado)
+    for dia in (7, 24):
+        ids, _, _ = lee(enero(dia), f"2027-01-{dia + 1:02d}T15:00:00Z", estado if ultima else None)
+        assert ids["defunciones-cambio:PE"]["valor"] == 40  # 19 996 / 14 323: cada departamento se redondea hacia abajo
+
+
 def test_si_el_mes_que_sigue_ya_termino_su_ritmo_es_el_del_mes_entero():
     """El 3 de enero se compara noviembre, y lo que sigue es diciembre con sus 31 días: caben 31 × 541,9 × 1,5 = 25 196."""
     for n, vale in ((25_196, True), (25_197, False)):
         with contextlib.nullcontext() if vale else pytest.raises(FuenteCaida, match="25.197 muertes en 31 días"):
             lee(cuenta("2027-01-03", _como_octubre(n, "2026-12")), "2027-01-04T15:00:00Z")
+
+
+@pytest.mark.parametrize("dias, cuanto", [(2, 1.2), (3, 1.3), (5, 1.5)])
+def test_a_un_mes_que_ya_termino_no_le_caben_los_dias_del_siguiente(dias, cuanto):
+    """La última cuenta es del 30 de noviembre. Repetido en parte, el 7 de diciembre se publicaba un 44, 56 u 80 % en vez de un
+    20 %, y el archivo bueno ya no se aceptaba."""
+    estado: dict = {}
+    lee(cuenta("2026-11-30", _falta("2026-12")), "2026-12-01T15:00:00Z", estado)
+    with pytest.raises(FuenteCaida, match="muchas más muertes de noviembre de 2026 en"):
+        lee(_con_diciembre(dias, _por("2026-11", cuanto)), f"2026-12-{dias + 1:02d}T15:00:00Z", estado)
+    assert lee(_con_diciembre(8), "2026-12-09T15:00:00Z", estado)[0]["defunciones-cambio:PE"]["valor"] == 20
+
+
+@pytest.mark.parametrize("hasta, suma, vale", [
+    # A noviembre le quedaban dos días el 28 y ninguno el 30: ahí cabe uno, porque la víspera nunca está entera.
+    ("2026-11-28", 4000, True), ("2026-11-28", 4001, False), ("2026-11-29", 2000, True), ("2026-11-29", 2001, False),
+    ("2026-11-30", 2000, True), ("2026-11-30", 2001, False)])
+def test_a_un_mes_en_curso_solo_le_caben_los_dias_que_le_quedaban(hasta, suma, vale):
+    estado: dict = {}
+    lima = TOTALES["series"]["LIMA"]["2026-11"]
+    lee(cuenta(hasta, _falta("2026-12")), "2026-12-01T15:00:00Z", estado)
+    with contextlib.nullcontext() if vale else pytest.raises(FuenteCaida, match="muchas más muertes de noviembre de 2026 en Perú"):
+        lee(_con_diciembre(5, pon("LIMA", m2026_11=lima + suma)), "2026-12-06T15:00:00Z", estado)
 
 
 @pytest.mark.parametrize("ultima, falta", [("2026-11-30", "2026-12"), ("2026-11-28", "2026-12")])
@@ -441,12 +500,13 @@ def test_si_nadie_vio_empezar_el_mes_siguiente_el_cerrado_se_mide_como_la_primer
 def test_una_cuenta_de_otra_noche_se_muestra_y_se_avisa():
     """Si el equipo en el Perú no pudo contar, sube la cuenta anterior y anota por qué (``peru_collector.carry_forward``)."""
     estado: dict = {}
-    vieja = _con_indice(carried=True, last_attempt={"at": "2026-12-25T02:11:00+00:00", "status": 200, "error": "no se pudo contar (ValueError): x"})
+    vieja = _con_indice(carried=True, last_attempt={"at": "2026-12-25T02:11:00+00:00", "status": 200, "error": "no se pudo contar: \ud800"})
     lee(cuenta(), estado=estado)
     for hora in ("2026-12-25T15:00:00Z", "2026-12-25T16:00:00Z"):
         ids, lectura, _ = lee(vieja, hora, estado)
         assert ids["defunciones-cambio:PE"]["valor"] == 20
-        assert [c for c, m in lectura.avisos if "no se pudo contar (ValueError)" in m] == ["tablero-fuente-caida"]
+        assert [c for c, m in lectura.avisos if "no se pudo contar: \\ud800" in m] == ["tablero-fuente-caida"]
+        assert json.dumps(estado, ensure_ascii=False).encode(), "lo que escribe el índice no detiene la corrida al guardar la memoria"
     assert "tablero-fuente-caida" not in [c for c, _ in lee(cuenta("2026-12-24"), "2026-12-25T21:00:00Z", estado)[1].avisos]
 
 
@@ -460,13 +520,13 @@ def test_solo_hasta_que_haya_otra_con_que_comparar_se_avisa_que_es_la_primera():
     assert codigos("2026-12-25T03:00:00Z", cuenta("2026-12-24")) == []
 
 
-def _con_diciembre(dias: int, cambia=None):
+def _con_diciembre(dias: int, cambia=None, **mas):
     """Diciembre con ``dias`` días cargados, repartido como el archivado, que tiene 23."""
     def aplica(series):
         _por("2026-12", dias / 23)(series)
         if cambia:
             cambia(series)
-    return cuenta(f"2026-12-{dias:02d}", aplica)
+    return cuenta(f"2026-12-{dias:02d}", aplica, **mas)
 
 
 @pytest.mark.parametrize("cambia, dice", [

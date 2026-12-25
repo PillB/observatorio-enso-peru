@@ -593,7 +593,9 @@ def sinadef_totals(session: Session) -> list[dict]:
             r["body"] = json.dumps(sinadef.totales(io.BytesIO(archive), bounded.client.left()), ensure_ascii=False).encode()
             r.update({"detected": "json", "bytes": len(r["body"]), "archive_bytes": len(archive)})
     except Exception as exc:  # noqa: BLE001 — un archivo que cambió o que no cabe no puede costar la copia de las demás fuentes
-        r.update({"class": "empty", "error": f"no se pudo contar ({type(exc).__name__}): {exc}"[:200]})
+        # El texto de un error ajeno puede repetir lo que trae el archivo, como el nombre de lo que va dentro del ZIP.
+        why = exc if isinstance(exc, sinadef.NoSeCuenta) else type(exc).__name__
+        r.update({"class": "empty", "error": f"no se pudo contar: {why}"[:200]})
     return [{**r, "url": sinadef.TOTALES}]
 
 

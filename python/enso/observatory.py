@@ -3440,10 +3440,9 @@ def _warn_sinadef(log: EventLog, relay_dir: Path, contract: int, age: float) -> 
     e = next((e for e in entries if e.get("url") == sinadef.TOTALES), {})
     counted = e.get("fetched_at") if e.get("file") else None
     if _age_hours(counted) > RELAY_STALE_HOURS:
-        why = e.get("last_attempt", e).get("error", "no se pidió")
         log.add("warning", "relay-peru", "fetch", "relay-sinadef-missing",
                 f"El recolector del Perú sube su copia, pero no la cuenta de las muertes del SINADEF (última: {counted or 'ninguna'}): "
-                f"{why[:200]}.")
+                f"{sinadef.motivo(e)}.")
 
 
 def _goal_why(goal: str, detail) -> str:

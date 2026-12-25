@@ -75,7 +75,9 @@ def test_goal_missed_says_why_the_collector_did_not_save_it(tmp_path):
 @pytest.mark.parametrize("entrada, dice", [
     ({"file": "files/a.json", "horas": 35}, None), ({"file": "files/a.json", "horas": 37}, "no se pidió"),
     ({"file": "files/a.json", "horas": 37, "last_attempt": {"error": "ya no trae la columna FECHA"}}, "ya no trae la columna FECHA"),
-    ({"horas": 1, "error": "HTTP 403"}, "última: ninguna): HTTP 403"), (None, "última: ninguna): no se pidió")])
+    ({"horas": 1, "status": 403, "class": "http-403"}, "última: ninguna): HTTP 403"),
+    ({"file": "files/a.json", "horas": 37, "last_attempt": {"status": 403, "class": "http-403"}}, "): HTTP 403."),
+    (None, "última: ninguna): no se pidió")])
 def test_si_el_equipo_del_peru_no_cuenta_las_muertes_mas_de_un_dia_se_abre_una_incidencia(tmp_path, entrada, dice):
     """Es la única fuente que se analiza en ese equipo: si falla, alguien tiene que ir. El tablero solo la muestra atrasada."""
     from enso import sinadef
@@ -90,6 +92,25 @@ def test_si_el_equipo_del_peru_no_cuenta_las_muertes_mas_de_un_dia_se_abre_una_i
         return [x for x in log.events if x.code == "relay-sinadef-missing"]
     assert [x.severity for x in avisos()] == ["warning"] * bool(dice) and all(dice in x.message for x in avisos())
     assert not avisos(contract=obs.MIN_COLLECTOR_CONTRACT - 1) and not avisos(copia=37), "de eso ya avisan relay-kit-outdated y relay-stale"
+
+
+def test_la_incidencia_dice_que_el_minsa_se_nego_con_lo_que_de_verdad_escribe_el_recolector(tmp_path):
+    """Una negativa es la falla que ese servidor ya dio fuera del Perú. El recolector la anota con su código y sin «error»."""
+    import httpx
+
+    from tools import peru_collector as pc
+
+    niega = httpx.MockTransport(lambda req: httpx.Response(404 if req.url.path == "/robots.txt" else 403, text="Forbidden"))
+    with httpx.Client(transport=niega) as cliente:
+        [r] = pc.sinadef_totals(pc.Session(cliente, 60))
+    assert not r.pop("body")
+    ahora = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    (tmp_path / "index.json").write_text(json.dumps({"schema": "enso-relay/1", "collected_at": ahora, "entries": [r],
+                                                     "collector": {"contract": obs.MIN_COLLECTOR_CONTRACT}}), encoding="utf-8")
+    log = obs.EventLog()
+    obs.load_relay(tmp_path, log)
+    [aviso] = [x.message for x in log.events if x.code == "relay-sinadef-missing"]
+    assert aviso.endswith("(última: ninguna): HTTP 403.")
 
 
 @pytest.mark.parametrize("code, hours, kit", [
