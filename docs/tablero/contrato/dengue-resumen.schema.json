@@ -1,0 +1,175 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "tablero-dengue-resumen/1",
+ "title": "Dengue por distrito: lo mínimo para una línea del tablero",
+ "$defs": {
+  "utc": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+   "description": "UTC, segundos, con Z"
+  },
+  "dia": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+   "description": "día calendario de Lima"
+  },
+  "distrito": {
+   "type": "string",
+   "pattern": "^\\d{6}$",
+   "description": "UBIGEO del INEI"
+  },
+  "periodo": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "desde",
+    "hasta"
+   ],
+   "properties": {
+    "desde": {
+     "$ref": "#/$defs/dia"
+    },
+    "hasta": {
+     "$ref": "#/$defs/dia"
+    }
+   },
+   "description": "Las cuatro semanas epidemiológicas pronosticadas, completas"
+  },
+  "aviso": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "codigo",
+    "texto"
+   ],
+   "properties": {
+    "codigo": {
+     "type": "string",
+     "pattern": "^den-[a-z-]+$"
+    },
+    "texto": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "description": "Qué tener en cuenta de esta lectura. Los códigos, en docs/tablero/dengue.md"
+  },
+  "pais": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ultimas4",
+    "anteriores4",
+    "estimado4",
+    "estimadoAnteriores4"
+   ],
+   "properties": {
+    "ultimas4": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0,
+     "description": "Lo que notificó la fuente en las cuatro últimas semanas cerradas; null si una no se pudo leer"
+    },
+    "anteriores4": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "estimado4": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Lo que se estima cuando lleguen los casos atrasados, redondeado a dos cifras"
+    },
+    "estimadoAnteriores4": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "corta": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "total",
+    "primeros",
+    "codigos"
+   ],
+   "properties": {
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "primeros": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "maxItems": 3
+    },
+    "codigos": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/distrito"
+     }
+    }
+   }
+  }
+ },
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "nota",
+  "generadoEn",
+  "corte",
+  "periodo",
+  "pais",
+  "alto",
+  "entra",
+  "comprobadas",
+  "avisos"
+ ],
+ "properties": {
+  "schema": {
+   "const": "tablero-dengue-resumen/1"
+  },
+  "nota": {
+   "type": "string",
+   "minLength": 20,
+   "description": "Quién hace el pronóstico y que no es oficial. Va siempre: el archivo se puede leer fuera de la página"
+  },
+  "generadoEn": {
+   "$ref": "#/$defs/utc"
+  },
+  "corte": {
+   "$ref": "#/$defs/dia"
+  },
+  "periodo": {
+   "$ref": "#/$defs/periodo"
+  },
+  "pais": {
+   "$ref": "#/$defs/pais"
+  },
+  "alto": {
+   "$ref": "#/$defs/corta"
+  },
+  "entra": {
+   "$ref": "#/$defs/corta"
+  },
+  "comprobadas": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "avisos": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/aviso"
+   }
+  }
+ }
+}
