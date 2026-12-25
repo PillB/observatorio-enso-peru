@@ -1702,7 +1702,7 @@ def test_the_kit_brings_the_warnings_first_and_stops_at_its_limit(tmp_path, monk
     assert len([u for u in docs if "/emergencias/" in u]) == pc.MAX_COEN_ITEMS
 
 
-def _coen_paged(now, per_page=10, every_h=0.4, broken=()):
+def _coen_paged(now, per_page=10, every_h=0.4, broken=(), human=()):
     """El portal con la forma medida el 24-12-2026: cada página del feed cubre unas 4 horas, sin fin a la vista."""
     asked: list[str] = []
 
@@ -1714,9 +1714,9 @@ def _coen_paged(now, per_page=10, every_h=0.4, broken=()):
         n = int(req.url.params.get("paged") or 0)
         if not n or n in broken:  # la búsqueda de boletines (sin «paged») no trae nada en esta prueba
             return httpx.Response(404 if n else 200, headers={"content-type": "application/rss+xml"}, text=_coen_rss())
-        first = (n - 1) * per_page
+        first, what = (n - 1) * per_page, "ACCIDENTE DE TRÁNSITO" if n in human else "LLUVIAS INTENSAS"
         return httpx.Response(200, headers={"content-type": "application/rss+xml"}, text=_coen_rss(*(
-            (f"REPORTE PRELIMINAR N.° {9000 - k} – 24/12/2026 / COEN-INDECI / 18:10 HORAS LLUVIAS INTENSAS EN EL DISTRITO "
+            (f"REPORTE PRELIMINAR N.° {9000 - k} – 24/12/2026 / COEN-INDECI / 18:10 HORAS {what} EN EL DISTRITO "
              "DE PUYUSCA – AYACUCHO", f"{COEN}/emergencias/reporte-{9000 - k}/",
              format_datetime(now - timedelta(hours=every_h * k))) for k in range(first, first + per_page))))
 
@@ -1803,6 +1803,23 @@ def test_the_daily_run_takes_the_back_pages_from_its_relays_without_asking_the_p
     monkeypatch.setattr(httpx.Client, "send", lambda self, req, **k: asked.append(str(req.url)) or httpx.Response(503, request=req))
     got = obs.acquire_news(main, None, obs.PreviousPublication(None, main), obs.EventLog(), now, None)
     assert len(got["items"]) == 50 and not [u for u in asked if "indeci" in u]
+
+
+@pytest.mark.usefixtures("no_public_peru")
+def test_a_page_with_nothing_of_interest_neither_stops_the_search_nor_looks_like_a_gap(tmp_path, monkeypatch):
+    """Revisión del PR 259: una página solo con accidentes no deja entradas y parecía el final del feed."""
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    idx = _collect(tmp_path, monkeypatch, _coen_paged(now, human={1, 3, 19})[0], {"sources": []})
+    assert len(_group(idx, "coen-paginas")) == 18
+    items, st, _ = _coen_read(tmp_path, now)
+    assert len(items) == 160 and st["newest"] == now.isoformat()
+    assert st["oldest"] == (now - timedelta(hours=0.4 * 189)).isoformat()
+    # Lo último que leyó la corrida anterior era un accidente: la de hoy, que llega a 11,6 h, empieza antes de él.
+    monkeypatch.undo()
+    _collect(tmp_path, monkeypatch, _coen_paged(now, human={1, 3}, broken={4})[0], {"sources": []}, name="corta")
+    before = {"latest": (now - timedelta(hours=30)).isoformat(), "newest": (now - timedelta(hours=11)).isoformat()}
+    assert not _coen_read(tmp_path, now, before, name="corta")[2]
+    assert _coen_read(tmp_path, now, {**before, "newest": (now - timedelta(hours=12)).isoformat()}, name="corta")[2]
 
 
 def test_a_gap_left_by_an_outage_is_seen_when_the_feed_comes_back():

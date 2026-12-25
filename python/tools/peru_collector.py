@@ -450,7 +450,7 @@ def coen_items(fetched: dict[str, dict], held: set[str] = frozenset()) -> list[d
 
     items: dict[str, dict] = {}
     for url in [*SOURCES["indeci-coen"], *(documentos.feed_page(n) for n in range(2, documentos.MAX_FEED_PAGES + 1))]:
-        for it in _coen_entries(fetched.get(url) or {}, url):
+        for it in _coen_feed(fetched.get(url) or {}, url)[0]:
             if documentos._PAGE_RE.match(it.get("link") or ""):
                 items.setdefault(it["link"], it)
     newest = sorted((i for link, i in items.items() if link not in held),
@@ -460,17 +460,19 @@ def coen_items(fetched: dict[str, dict], held: set[str] = frozenset()) -> list[d
     return sorted(newest, key=lambda i: not documentos.is_bulletin(i))[:MAX_COEN_ITEMS]
 
 
-def _coen_entries(r: dict, url: str) -> list[dict]:
-    """Las publicaciones de una página bajada de un feed del COEN (ninguna, si no sirvió o no se pudo leer)."""
+def _coen_feed(r: dict, url: str) -> tuple[list[dict], list[str]]:
+    """Las publicaciones que interesan de una página bajada de un feed del COEN y las fechas de todas las que traía
+    (nada, si no sirvió o no se pudo leer)."""
     from enso.hazardparse import parse_coen
 
     if r.get("class") != "ok" or not r.get("body"):
-        return []
+        return [], []
     try:
-        return parse_coen(r["body"], url).items
+        parsed = parse_coen(r["body"], url)
+        return parsed.items, parsed.dates
     except Exception as exc:  # noqa: BLE001 — un feed ilegible no detiene la recolección
         log(f"AVISO {url}: no se pudo leer el feed del COEN ({type(exc).__name__}: {exc})"[:300])
-        return []
+        return [], []
 
 
 def _coen_back_hours() -> float:
@@ -493,8 +495,8 @@ def coen_pages(client: httpx.Client | Session, fetched: dict[str, dict]) -> list
     out: list[dict] = []
     page = fetched.get(documentos.COEN_FEED) or {}
     for n in range(2, documentos.MAX_FEED_PAGES + 2):
-        ages = [a for a in (_hours_since(i.get("published"), datetime.now(timezone.utc))
-                            for i in _coen_entries(page, page.get("url") or "")) if a is not None]
+        ages = [a for a in (_hours_since(d, datetime.now(timezone.utc))
+                            for d in _coen_feed(page, page.get("url") or "")[1]) if a is not None]
         if not ages:
             log(f"AVISO COEN: la página {n - 1} del feed no trajo publicaciones: no se vuelve más atrás")
             break

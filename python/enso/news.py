@@ -1207,8 +1207,8 @@ def _note_entries(st: dict, f: Feed, parsed, body: bytes, now: datetime) -> None
         st["unreadTitles"] = len(parsed.unread)
         st["unreadSample"] = parsed.unread[:3]
     gap = longest_gap_days(dates)
-    if f.back_pages and dates:
-        st["oldest"] = min(dates)  # hasta dónde llega la lectura: ``coen-feed-gap``
+    if f.back_pages and parsed.dates:  # el tramo que cubre la lectura, con lo descartado: ``coen-feed-gap``
+        st["oldest"], st["newest"] = min(parsed.dates), max(parsed.dates)
     if gap is not None:
         st["longestGapDays"] = gap  # el hueco más largo entre dos entradas del feed: lo que el medio suele callar
 
@@ -1390,7 +1390,7 @@ def _adjoins(st: dict, last: dict, page: dict) -> bool:
     """Entre lo leído y esta página no falta nada: es de la misma recolección que la anterior, o se solapan."""
     if not (st.get("oldest") and page.get("oldest")):
         return False
-    if page["latest"] >= st["oldest"]:
+    if page["newest"] >= st["oldest"]:
         return True
     try:
         apart = datetime.fromisoformat(str(page.get("copyAt"))) - datetime.fromisoformat(str(last.get("copyAt")))

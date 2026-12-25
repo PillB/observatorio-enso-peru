@@ -2873,7 +2873,7 @@ def _feed_gaps(st: dict, before: dict, now: datetime) -> list[dict]:
     """Los tramos que ninguna lectura cubrió: el nuevo (entre lo último que conocía la publicación anterior y lo más
     antiguo de esta) y los que ya estaban, hasta que una copia los cubra o pasen ``FEED_GAP_HOURS``. Con solo el nuevo,
     la corrida siguiente (minutos después, con la misma copia) cerraría el issue sin que nada se hubiera recuperado."""
-    known = before.get("latest") or before.get("lastKnown")
+    known = next(filter(None, map(before.get, ("newest", "latest", "lastKnown"))), None)
     if not st["ok"]:
         st["lastKnown"] = known  # una caída no trae «latest»: sin esto, el hueco que deja no se vería al volver
     gaps = [*(before.get("gaps") or [])]
