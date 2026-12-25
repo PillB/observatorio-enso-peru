@@ -14,6 +14,7 @@ la página van en otro.
 |---|---|---|
 | R0 | Fallas pasadas que toca (`AGENT.md`, sección 6): una fuente que cambia de forma en silencio, un vacío leído como «no hay», y cifras a medio llegar. Por eso cada lectura se suma contra la tabla nacional y «sin casos» se distingue de «no respondió» | `test_tablero_dengue.py` |
 | R1 | Meta: decir dónde se esperan más casos y dónde puede empezar un brote, y ganar al mapa de casos en lo segundo. Puertas: G0, G0b, G1, G1b (dos fuentes nuevas), G2, G3a, G3b, G5, G6 y G7; con la página se abrirá G4. Roles: ARC, QRE, SEC, PRL, ADV, UXA, DOM y DSV | `test_tablero_dengue_entrena.py` |
+| R1, G0b | Gap: la necesidad sale de una conversación con especialistas del equipo, sin fecha ni decisión concreta anotadas. No se sabe cuántos distritos puede atender quien use la lista. La prueba chica que lo resolvería: mostrarla a tres personas que deciden dónde intervenir y preguntar qué harían distinto que con el mapa de casos | Sin prueba: falta esa conversación |
 | R2 | Cinco temas leídos y sus citas comprobadas por dos revisores aparte: de 70 hallazgos, 47 se confirmaron, 20 se corrigieron, 1 se refutó y 2 no se pudieron comprobar. Lo más parecido (Singapur y la costa norte del Perú) da poco margen sobre los casos recientes, y más en los inicios | Sin prueba: es lectura |
 | R3 | Ocho rondas de rutas, abajo | Las fechas de 2021 a 2026 de `den_modelo.json` |
 | R4 | Ocho formas de fallar, abajo | Abajo |

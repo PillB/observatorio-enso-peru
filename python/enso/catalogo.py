@@ -128,6 +128,8 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
      "consulta y se usa la copia hecha desde el Perú", _TODO_ALERTA, PUBLICA),
     ("cdc-dengue", "alertas", "Sala situacional de dengue: casos, muertes y serie semanal por departamento", "MINSA, CDC Perú",
      "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/", "Salud, en el tablero estratégico, con su fecha de corte", (), PUBLICA),
+    ("cdc-observatorio-clima", "alertas", "Observatorio de Clima y Salud: casos de dengue por distrito y semana desde 2018", "MINSA, CDC Perú",
+     "https://app7.dge.gob.pe/maps2/shiny_observatorio_web/", "Ajustar y probar el modelo de dengue por distrito", (), PUBLICA),
     ("cdc-dengue-distrito", "alertas", "Sala situacional diaria de dengue: casos por distrito y semana", "MINSA, CDC Perú",
      "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue",
      "Listas de distritos donde se esperan más casos o puede empezar un brote, para el tablero estratégico. Son un modelo propio, "
@@ -182,6 +184,9 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("desinventar-guia", "calculo", "DesInventar Methodological Guide 8.1.9 (2009)", "UNDRR / Corporación OSSO",
      "https://preparecenter.org/wp-content/uploads/2021/04/DesInventar_MethodologicalGuide_8.1.9.pdf",
      "Unidades de cada columna de DesInventar", ("memoria",), "Se cita; no se redistribuye"),
+    ("era5-land", "calculo", "ERA5-Land: temperatura habitual por distrito, tomada del Observatorio de Clima y Salud del CDC Perú",
+     "Copernicus Climate Change Service, ECMWF", "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land",
+     "Modelo de dengue por distrito: en qué época del año favorece al zancudo", (), "CC BY 4.0"),
     ("bom-soi", "calculo", "SOI mensual en escala Troup, copia archivada", "Bureau of Meteorology (Australia)",
      "http://www.bom.gov.au/climate/enso/soi/", "Validar el SOI que calcula el observatorio; no se publica", (),
      "No se republica"),
