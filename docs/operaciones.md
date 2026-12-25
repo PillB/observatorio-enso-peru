@@ -138,10 +138,11 @@ actualización diaria y el vigilante mandan un correo propio al terminar:
   de un recolector que no da señales y un `format-drift` que volvió a
   detectarse) y las resueltas. Una incidencia que sigue igual que el día
   anterior no vuelve a mandar correo.
-- **A quién:** la variable del repositorio `ALERT_EMAILS` (Settings →
-  Secrets and variables → Actions → Variables), con las direcciones
-  separadas por comas. Se cambia ahí, sin tocar el código; vacía o sin
-  definir, no se envía nada. Van en copia oculta.
+- **A quién:** el secreto del repositorio `ALERT_EMAILS` (Settings →
+  Secrets and variables → Actions → Secrets), con las direcciones
+  separadas por comas. Se cambia ahí, sin tocar el código; vacío o sin
+  definir, no se envía nada. Van en copia oculta. Antes era una variable:
+  todavía se lee si no hay secreto, pero conviene pasarla y borrarla.
 - **Por dónde sale:** cualquier servidor SMTP (el de la institución, Gmail
   con contraseña de aplicación, SendGrid, Resend…), con los secretos
   `SMTP_HOST`, `SMTP_PORT` (465 o 587), `SMTP_USERNAME` y `SMTP_PASSWORD`.

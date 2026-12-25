@@ -120,8 +120,8 @@ def test_con_las_pruebas_en_rojo_el_pr_lleva_solo_las_restricciones(tmp_path):
 def test_el_flujo_pide_el_pr_sin_permisos_nuevos():
     """El permiso para abrir PR también deja aprobarlos: con él, la aprobación que pide la protección no protegería."""
     wf = yaml.safe_load((ROOT / ".github/workflows/probe-sources.yml").read_text(encoding="utf-8"))
-    assert wf["permissions"] == {"contents": "write", "issues": "write"}
-    assert "permissions" not in wf["jobs"]["probe"]
+    assert wf["permissions"] == {"contents": "read"}
+    assert wf["jobs"]["probe"]["permissions"] == {"contents": "write", "issues": "write"}
     pasos = wf["jobs"]["probe"]["steps"]
     pide = _paso("Ask for the pull request when main did not take the push")
     assert pasos.index(pide) > next(i for i, p in enumerate(pasos) if p.get("id") == "commit")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -77,3 +78,31 @@ def test_no_browser_test_waits_with_eval():
     assert _esperas_con_eval("x = 1\npage.wait_for_function('a')") == [2]
     malas = {p.name: v for p in sorted(Path(__file__).parent.glob("*.py")) if (v := _esperas_con_eval(p.read_text(encoding="utf-8")))}
     assert malas == {}
+
+
+FLUJOS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+
+
+def test_every_action_is_pinned_to_a_commit():
+    """Una etiqueta como «v7» puede pasar a apuntar a otro código. El commit no cambia; la versión va al lado, y Dependabot
+    actualiza las dos."""
+    malas = [f"{p.name}: {m}" for p in FLUJOS for m in re.findall(r"uses:\s*(\S+(?:[ \t]+#.*)?)", p.read_text(encoding="utf-8"))
+             if not m.startswith("./") and not re.fullmatch(r"[\w./-]+@[0-9a-f]{40}[ \t]+# v\d+\.\d+\.\d+", m)]
+    assert malas == []
+
+
+def test_only_a_job_that_writes_gets_permission_to_write():
+    """El permiso se da al trabajo que lo usa, con todos los flujos en solo lectura (o nada) al empezar."""
+    for p in FLUJOS:
+        top = yaml.safe_load(p.read_text(encoding="utf-8")).get("permissions")
+        assert isinstance(top, dict) and set(top.values()) <= {"read", "none"}, f"{p.name}: {top}"
+
+
+def test_what_a_workflow_installs_has_a_version():
+    """Un paquete suelto en una línea de pip lleva su versión; los demás salen de python/requirements*.txt."""
+    sueltos = []
+    for p in FLUJOS:
+        for line in re.findall(r"pip install ([^\n]+)", p.read_text(encoding="utf-8")):
+            words = [w for w in re.sub(r"-r\s+\S+", "", line).split() if not w.startswith(("-", '"$'))]
+            sueltos += [f"{p.name}: {w}" for w in words if re.fullmatch(r"[A-Za-z][\w-]*", w)]
+    assert sueltos == []
