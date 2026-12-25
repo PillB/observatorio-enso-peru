@@ -629,6 +629,20 @@ def test_memoria_profile_compares_el_nino_only_without_filters(site, page):
     expect(stats).to_contain_text("donde daba 20-40 % (aquí da 37 %, sin contar el intervalo)")
 
 
+def test_memoria_says_which_seasons_have_no_records(site, page):
+    """El distrito 120207 tiene un registro de DesInventar del 16 de enero de 1970, que es de la temporada 1969: «sin registros
+    1970-2015» era falso. Sin filtro, lo que falta se dice de las fuentes y no del filtro."""
+    base, _ = site
+    prof = page.locator(".hz-prof")
+    go(page, base, "memoria?nivel=distrito&area=120207")
+    expect(prof).to_contain_text("Sin registros en DesInventar, temporadas 1970 a 2014", timeout=20000)
+    expect(prof).to_contain_text("Los grandes Niños no dejaron registros aquí en las fuentes del catálogo")
+    go(page, base, "memoria?nivel=distrito&metrica=anios")
+    expect(page.locator("div.hz-legend")).to_contain_text("Sin registros en DesInventar, temporadas 1970 a 2014", timeout=20000)
+    go(page, base, "memoria?nivel=departamento&desde=1996")
+    expect(prof).to_contain_text("razón de El Niño: no aplica con un filtro de evento o de temporadas, o faltan datos", timeout=20000)
+
+
 @pytest.mark.parametrize("link, words", [("peligro=Deslizamiento", "Deslizamiento"), ("evento=FEN%201997-98", "FEN 1997-98"), ("evento=FEN%201972-73", "FEN 1972-73")])
 def test_memoria_keeps_the_filters_of_old_links(site, page, link, words):
     """Un peligro suelto, un gran Niño y un evento del catálogo que ya no está en la lista (FEN 1972-73)."""
