@@ -39,7 +39,6 @@ import json
 import os
 import platform
 import shutil
-import socket
 import struct
 import subprocess
 import sys
@@ -717,7 +716,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if only:
         skip |= names - only
     header = [f"Verificación del recolector ENSO Perú · {datetime.now(svc.LIMA):%Y-%m-%d %H:%M} (Lima)",
-              f"Equipo: {socket.gethostname()} · {platform.platform(terse=True)} · kit {svc.kit_version(svc.ROOT)}",
+              f"Equipo: {platform.platform(terse=True)} · kit {svc.kit_version(svc.ROOT)}",
               f"Carpeta: {svc.ROOT}"]
     emit = (lambda s: None) if args.json else (lambda s: print(s, flush=True))
     emit("\n".join(header) + "\n")

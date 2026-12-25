@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 import re
 import shlex
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import zipfile
@@ -236,6 +238,47 @@ def test_nothing_answered_keeps_the_copy_and_pushes_a_heartbeat(home, peru_netwo
     assert hb["schema"] == "enso-relay-heartbeat/1" and hb["result"] == "sin-fuentes"
     assert hb["reachable"].startswith("0/") and hb["failures"] and hb["collector"]["runner"]
     assert all(f.get("error") for f in hb["failures"])  # vacía, demasiado grande o sin conexión
+
+
+def _name_the_machine(monkeypatch, folder: Path, name: str) -> None:
+    """El equipo, su carpeta personal y su git se llaman ``name``, por las vías que da Python, y git firma por esa persona."""
+    monkeypatch.setattr(socket, "gethostname", lambda: name)
+    monkeypatch.setattr(socket, "getfqdn", lambda *a: name)
+    monkeypatch.setattr(platform, "node", lambda: name)
+    if hasattr(os, "uname"):
+        real = os.uname()
+        monkeypatch.setattr(os, "uname", lambda: os.uname_result((real[0], name, *real[2:])))
+    monkeypatch.setattr(platform, "_uname_cache", None, raising=False)
+    personal = folder / name
+    personal.mkdir()
+    (personal / ".gitconfig").write_text(
+        f"[user]\n\tname = {name}\n\temail = {name}@example.com\n[commit]\n\tgpgsign = true\n"
+        "[gpg]\n\tprogram = no-hay-programa-de-firma\n", encoding="utf-8")
+    for var in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(var, str(personal))
+    for var in ("HOSTNAME", "COMPUTERNAME", "USER", "USERNAME", "GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+        monkeypatch.setenv(var, name)
+
+
+@pytest.mark.parametrize("answers", [True, False])
+def test_the_branch_never_gets_the_name_of_the_computer(home, peru_network, remote, monkeypatch, answers):
+    """La rama es pública y macOS le pone al equipo el nombre de la persona que lo usa."""
+    _name_the_machine(monkeypatch, home, "MacBook-de-Zoraidina.local")
+    if not answers:  # sin fuentes solo sube el latido, por otro camino
+        _all_sources_down(monkeypatch)
+    assert svc.run(root=home) == (svc.EXIT_OK if answers else svc.EXIT_NO_SOURCES)
+    git = ["git", "--git-dir", str(remote)]
+    files = subprocess.run([*git, "ls-tree", "-r", "--name-only", pc.BRANCH], capture_output=True, text=True,
+                           check=True).stdout.split()
+    assert pc.HEARTBEAT in files and ("index.json" in files) is answers
+    # Todo lo que se ve en GitHub: cada archivo de la rama y el autor, la fecha y el mensaje de cada commit.
+    seen = subprocess.run([*git, "log", "-p", "--text", "--format=fuller", pc.BRANCH], capture_output=True,
+                          check=True).stdout.decode("utf-8", "replace")
+    # El diagnóstico es una lista cerrada: antes de agregar un dato del equipo, ver qué dice de quien lo usa.
+    assert set(remote_file(remote, pc.HEARTBEAT)["collector"]) == {
+        "tz", "contract", "runner", "kit", "os", "python", "git", "consecutive_failures", "token_expires_at"}
+    assert '"reachable"' in seen
+    assert "zoraidina" not in seen.lower()
 
 
 def test_nothing_answered_and_no_github_either(home, remote, monkeypatch):
@@ -493,6 +536,17 @@ def test_check_reports_and_saves(home, monkeypatch, capsys):
     assert code == 0 and out["ok"] and {r["id"] for r in out["results"]} == {"python", "disco", "ultima-corrida"}
     report = Path(out["report"])
     assert report.parent == home / "logs" and "RESULTADO" in report.read_text(encoding="utf-8")
+
+
+def test_check_report_does_not_name_the_computer(home, monkeypatch, capsys):
+    """El informe es para enviarlo: dice el sistema y el kit, no cómo se llama el equipo."""
+    _name_the_machine(monkeypatch, home, "MacBook-de-Zoraidina.local")
+    monkeypatch.setattr(svc, "ROOT", home)
+    chk.main(["--solo", "python"])
+    saved, = svc.paths(home)["logs"].glob("verificacion-*.txt")
+    for text in (capsys.readouterr().out, saved.read_text(encoding="utf-8")):
+        assert "zoraidina" not in text.lower()
+        assert f"Equipo: {platform.platform(terse=True)} · kit " in text
 
 
 def test_check_explains_missing_token(home):
