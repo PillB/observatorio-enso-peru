@@ -403,7 +403,8 @@ def test_lo_que_no_llega_se_dice_con_su_nombre_y_lo_demas_sigue(dengue, ruta, at
 @pytest.mark.browser
 def test_la_lista_no_espera_a_un_mapa_que_no_contesta(abre):  # noqa: F811
     page, _, _ = abre("#/ingreso", ids=None)
-    page.route("**/assets/distritos/*.json", lambda r: None)
+    for ruta in ("**/assets/peru-map.json", "**/assets/distritos/*.json"):
+        page.route(ruta, lambda r: None)
     page.evaluate("location.hash = '#/publico/dengue'")
     page.locator(".den-mapas", has_text="Cargando el mapa… La tabla está completa.").wait_for()
     assert len(codigos(page)) == 15 and page.locator("#publica .tb-avisos").inner_text() == ""
