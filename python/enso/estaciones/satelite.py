@@ -58,7 +58,7 @@ def recorta(contenido: bytes, caja: Caja = PERU) -> np.ndarray:
             lon = np.where(lon > 180, lon - 360, lon)
             f, c = (lat > caja.sur) & (lat < caja.norte), (lon > caja.oeste) & (lon < caja.este)
             z = crudo[0][np.ix_(f, c)].astype(float)
-    except (KeyError, OSError, IndexError, ValueError) as e:
+    except Exception as e:  # noqa: BLE001  un archivo dañado hace fallar a h5py de muchas formas, y ninguna es nuestra
         raise SateliteError(f"CMORPH2 con otra forma: {e!r}") from e
     if z.shape != caja.forma or abs(escala - ESCALA) > 1e-9:
         raise SateliteError(f"CMORPH2 con otra malla o escala: {z.shape}, {escala}")
@@ -102,11 +102,15 @@ def abre(carpeta: Path, dia: date) -> np.ndarray | None:
     return np.where(crudo < 0, np.nan, crudo / 10)
 
 
+def dentro(lat: np.ndarray, lon: np.ndarray, caja: Caja = PERU) -> np.ndarray:
+    """¿Cae en el recorte, con una celda de margen para la media de 3x3?"""
+    return ((lat >= caja.sur + PASO) & (lat < caja.norte - PASO) & (lon >= caja.oeste + PASO) & (lon < caja.este - PASO))
+
+
 def _celdas(lat: np.ndarray, lon: np.ndarray, caja: Caja) -> tuple[np.ndarray, np.ndarray]:
     f = np.floor((lat - caja.sur) / PASO).astype(int)
     c = np.floor((lon - caja.oeste) / PASO).astype(int)
-    filas, columnas = caja.forma
-    if ((f < 1) | (f >= filas - 1) | (c < 1) | (c >= columnas - 1)).any():
+    if not dentro(lat, lon, caja).all():
         raise ValueError("hay una estación fuera del recorte del satélite")
     return f, c
 

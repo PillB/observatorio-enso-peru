@@ -16,11 +16,13 @@ import pytest
 np = pytest.importorskip("numpy")
 h5py = pytest.importorskip("h5py")
 import estaciones_base as B  # noqa: E402
+from estaciones_base import corrida  # noqa: E402, F401
 from jsonschema import Draft202012Validator  # noqa: E402
 
 from enso.estaciones import archivo, lluvia, modelo, revisa, satelite, veredicto  # noqa: E402
 from tools import ajusta_estaciones as ajuste  # noqa: E402
 from tools import deriva_tablero  # noqa: E402
+from tools import prueba_estaciones as prueba  # noqa: E402
 
 ESQUEMA = Path(__file__).resolve().parents[2] / "docs/estaciones/pluviometros.schema.json"
 MODELO = json.loads(revisa.MODELO.read_text(encoding="utf-8"))
@@ -163,9 +165,9 @@ def test_la_fecha_sale_del_archivo_y_sigue_a_las_capas(tmp_path):
 def test_la_fecha_sale_del_satelite_la_primera_vez_y_sigue_a_las_capas(tmp_path):
     B.con_satelite(tmp_path)
     hoy, (prec, suma) = date(2026, 12, 24), B.capas()
-    assert revisa.fecha(lluvia.arma(prec, suma), tmp_path, hoy) == (B.ULTIMO, "satélite")
+    assert revisa.fecha_por_satelite(lluvia.arma(prec, suma), tmp_path, hoy) == B.ULTIMO
     antes = lluvia.arma(*B.corre_un_dia_antes(prec, suma))
-    assert revisa.fecha(antes, tmp_path, hoy)[0] == B.ULTIMO - timedelta(days=1)
+    assert revisa.fecha_por_satelite(antes, tmp_path, hoy) == B.ULTIMO - timedelta(days=1)
 
 
 def test_si_nada_confirma_la_fecha_no_se_guarda(tmp_path):
@@ -178,7 +180,7 @@ def test_si_nada_confirma_la_fecha_no_se_guarda(tmp_path):
     with pytest.raises(archivo.FechaDudosa):
         archivo.fecha_por_archivo(lluvia.arma(prec, suma).series, tmp_path, date(2026, 12, 24))
     with pytest.raises(archivo.FechaDudosa):                  # y sin archivo ni satélite, tampoco
-        revisa.fecha(lluvia.arma(*B.capas()), tmp_path / "vacia", date(2026, 12, 24))
+        revisa.fecha_por_satelite(lluvia.arma(*B.capas()), tmp_path / "vacia", date(2026, 12, 24))
 
 
 def _a_medio_correr(tmp_path: Path, corridas: int):
@@ -189,7 +191,14 @@ def _a_medio_correr(tmp_path: Path, corridas: int):
     guardado = archivo.lluvia(tmp_path, date(2026, 12, 1), B.ULTIMO)
     avisos: list[str] = []
     mezcla = lluvia.arma({i: prec[i] if i <= corridas else ayer[i] for i in range(1, 15)}, {})
-    return guardado, avisos, lambda: revisa.archiva(mezcla, tmp_path, date(2026, 12, 24), avisos)[0]
+    hoy = date(2026, 12, 24)
+
+    def guarda() -> date:
+        ultimo = archivo.fecha_por_archivo(mezcla.series, tmp_path, hoy)
+        assert ultimo is not None
+        revisa.archiva(mezcla, tmp_path, ultimo, hoy, avisos)
+        return ultimo
+    return guardado, avisos, guarda
 
 
 def test_un_satelite_que_repite_el_mismo_mapa_no_fecha_nada():
@@ -281,12 +290,12 @@ def test_ajustar_de_nuevo_da_un_modelo_que_predice_igual_o_mejor_que_la_tasa_del
 
 def test_encuentra_pluviometros_trabados_a_proposito_y_deja_en_paz_a_los_sanos():
     red = _colombia()
-    x = [ajuste.inyecta(red, *q) for q in ((10, 0), (10, 1), (60, 0), (60, 1), (110, 0), (110, 1))]
+    x = [prueba.inyecta(red, a, s, True, prueba._entrenado([red], prueba._ajeno(red, a))) for a in (10, 60, 110) for s in (0, 1)]
     sanas, d10, d30 = (np.concatenate([e[k] for e in x]) for k in ("sanas", "d10", "d30"))
     assert len(d30) >= 20 and len(sanas) >= 250
     halladas = (d10 >= veredicto.S_OBSERVACION).mean(), (d30 >= veredicto.S_DUDOSO).mean()
     falsas = (sanas >= veredicto.S_OBSERVACION).mean(), (sanas >= veredicto.S_DUDOSO).mean()
-    assert np.all(np.array(halladas) >= (0.6, 0.9)) and np.all(np.array(falsas) <= (0.15, 0.04))
+    assert np.all(np.array(halladas) >= (0.5, 0.7)) and np.all(np.array(falsas) <= (0.10, 0.04))
 
 
 # --- Veredicto -----------------------------------------------------------------------------------------------------------
@@ -337,12 +346,6 @@ def test_la_lluvia_propia_vale_quince_dias(hace, estado):
 
 # --- Corrida completa ----------------------------------------------------------------------------------------------------
 
-@pytest.fixture(scope="module")
-def corrida(tmp_path_factory):
-    carpeta = B.con_satelite(tmp_path_factory.mktemp("archivo"))
-    doc = revisa.corre(carpeta, B.AHORA, B.servidor(*B.capas()), B.sin_red)
-    return carpeta, doc
-
 
 def _codigos(doc: dict) -> set[str]:
     return {a.split(":")[0] for a in doc["avisos"]}
@@ -372,17 +375,30 @@ def test_san_marcos_sale_dudoso_por_lo_que_midio_su_gemela(corrida):
     assert sum(map(_gemela_midio, B.capas()[0].values())) >= 2
 
 
+def _dias_del_texto(e: dict) -> int:
+    """Contado aparte, sobre las pruebas publicadas: los días de la gemela si son dos o más; si no, los de lluvia probable."""
+    gemela = [q for q in e["pruebas"] if any(v["km"] < 1 and v["mm"] >= 1 for v in q["vecinas"])]
+    return len(gemela) if len(gemela) >= 2 else sum(q["probabilidad"] >= 0.5 for q in e["pruebas"])
+
+
+def _vecinas_medidas(e: dict, prec: dict[int, list]) -> bool:
+    """¿Cada vecina citada está, con ese valor, en la capa de ese día?"""
+    for q in e["pruebas"]:
+        capa = (B.ULTIMO - date.fromisoformat(q["dia"])).days + 1
+        medido = {(r["properties"]["estacion"].strip(), round(r["properties"]["prec"], 1)) for r in prec[capa]}
+        if not {(v["nombre"], v["mm"]) for v in q["vecinas"]} <= medido:
+            return False
+    return True
+
+
 def test_cada_numero_del_texto_esta_en_las_pruebas_y_en_las_capas(corrida):
     _, doc = corrida
     prec, _ = B.capas()
     senalados = [e for e in doc["estaciones"] if e["estado"] in ("cero_dudoso", "en_observacion")]
     assert senalados
     for e in senalados:
-        assert f"{len(e['pruebas'])} días" in e["texto"]
-        for q in e["pruebas"]:
-            capa = (B.ULTIMO - date.fromisoformat(q["dia"])).days + 1
-            medido = {(r["properties"]["estacion"].strip(), round(r["properties"]["prec"], 1)) for r in prec[capa]}
-            assert all((v["nombre"], v["mm"]) in medido for v in q["vecinas"])
+        assert f"n {_dias_del_texto(e)} días" in e["texto"].replace("hubo", "n")
+        assert _vecinas_medidas(e, prec)
 
 
 def test_los_textos_dudan_del_cero_y_no_acusan(corrida):
@@ -487,13 +503,13 @@ def _cambia_archivo(carpeta: Path, cambia) -> list[str]:
     for p in (carpeta / "lluvia").glob("*.csv"):
         filas = [tuple(f.values()) for f in archivo._lee(p, archivo.CAMPOS_LLUVIA)]
         archivo._escribe(p, archivo.CAMPOS_LLUVIA, [(d, k, cambia(d, mm)) for d, k, mm in filas])
-    avisos: list[str] = []
-    revisa.documento(carpeta, B.ULTIMO, B.AHORA, avisos, [])
-    return [a.split(":")[0] for a in avisos]
+    dichos: list[str] = []
+    revisa.documento(carpeta, B.ULTIMO, B.AHORA, dichos, dichos)
+    return [a.split(":")[0] for a in dichos]
 
 
-def _con_dato(doc: dict) -> list[dict]:
-    return [e for e in doc["estaciones"] if e["ultimoDato"]]
+def _por_sitio(doc: dict) -> dict[tuple, dict]:
+    return {(e["codigo"], e["nombre"], e["lat"], e["lon"]): e for e in doc["estaciones"]}
 
 
 def _sin_un_dia(carpeta: Path, dia: str) -> dict:
@@ -511,8 +527,10 @@ def test_si_la_fuente_publica_ceros_en_todo_el_pais_se_dice(tmp_path, corrida):
     assert un_dia == ["dia_contra_satelite"]
     assert "'dia': '2026-12-20'" in str(corrida[1]["estaciones"])          # sin el corte, ese día era prueba contra alguien
     sin_el_dia = _sin_un_dia(shutil.copytree(corrida[0], tmp_path / "c"), "2026-12-20")
-    # nadie carga con él: es como si ese día no se hubiera medido (y quien solo tenía ese día queda sin ningún dato)
-    assert _con_dato(doc) == _con_dato(sin_el_dia)
+    # nadie carga con él: es como si ese día no se hubiera medido; quien solo midió ese día queda sin prueba en contra
+    con, sin = _por_sitio(doc), _por_sitio(sin_el_dia)
+    assert {k: con[k] for k in sin} == sin
+    assert [(e["ultimoDato"], e["estado"], e["sorpresa"]) for k, e in con.items() if k not in sin] == [("2026-12-20", "sin_prueba", 0)]
     assert set(todos) == {"dia_contra_satelite", "red_contra_satelite"} and todos.count("dia_contra_satelite") == 14
 
 
@@ -523,14 +541,14 @@ def test_si_la_mitad_de_los_valores_se_vuelve_cero_se_dice(tmp_path, corrida):
 
 
 def test_si_las_estaciones_cambian_de_lugar_se_dice(tmp_path, corrida):
-    """Coordenadas barajadas: cada valor es creíble y el total también. Lo descubre la pérdida del modelo."""
+    """Coordenadas barajadas: cada valor es creíble y el total también. Lo descubren la pérdida y el satélite."""
     carpeta = shutil.copytree(corrida[0], tmp_path / "a")
     filas = [tuple(f.values()) for f in archivo._lee(carpeta / "aparatos.csv", archivo.CAMPOS_APARATO)]
     orden = np.random.default_rng(5).permutation(len(filas))
     archivo._escribe(carpeta / "aparatos.csv", archivo.CAMPOS_APARATO, [(*f[:6], *filas[j][6:]) for f, j in zip(filas, orden)])
     avisos: list[str] = []
     revisa.documento(carpeta, B.ULTIMO, B.AHORA, avisos, [])
-    assert [a.split(":")[0] for a in avisos] == ["modelo_fuera_de_rango"]
+    assert [a.split(":")[0] for a in avisos] == ["red_contra_satelite", "modelo_fuera_de_rango"]
 
 
 # --- Predicho contra ocurrido --------------------------------------------------------------------------------------------

@@ -14,9 +14,9 @@
     "fuentes": { "type": "array", "minItems": 2, "items": { "type": "string" } },
     "resumen": { "type": "object", "propertyNames": { "$ref": "#/$defs/estado" }, "additionalProperties": { "type": "integer", "minimum": 1 } },
     "diasConSatelite": { "type": "integer", "minimum": 0, "maximum": 15 },
-    "perdida": { "type": "number", "minimum": 0 },
+    "perdida": { "description": "Cuánto se equivoca el modelo en los últimos 15 días. null: ninguno de esos días sirvió para juzgar.", "type": ["number", "null"], "minimum": 0 },
     "seguimiento": {
-      "description": "Qué registró cada aparato dudoso en los días siguientes, frente a lo que debió registrar.",
+      "description": "Qué registró cada aparato dudoso en los días siguientes, frente a lo que el modelo esperaba.",
       "type": "object",
       "additionalProperties": false,
       "required": ["dias", "episodios", "diasConLluviaEsperados", "diasConLluviaObservados"],

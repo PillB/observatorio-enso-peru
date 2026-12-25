@@ -347,7 +347,10 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `public/assets/js/lib/dom.js`, and any new place where text from outside the project reaches HTML, SQL, a shell or a workflow command | SEC, ADV |
 | `python/enso/historico/*.py`, `python/enso/geo.py`, `python/enso/geopoly.py`, `python/enso/lugares.py`, `python/enso/aguas.py`, `python/enso/limites.py`, `python/enso/data/*`, `python/tools/build_*.py`, `python/tools/ab_report.py`, `python/tools/cosecha_historico.py`, `python/tools/merge_history.py`, `python/tools/godas_d20_climatology.py`, `python/tools/geo_eval.py`, `python/tools/documentos_backtest.py`, `python/tools/estres_lectura.py`, `python/tests/geo/*`, `data/historico/**/*`, `public/assets/historico/**/*`, `public/assets/capas/*`, `public/assets/*.json`, `data/tablero/**/*`, `python/tools/tablero_*.py` | DSV, DOM |
 | `python/enso/tablero/**/*`, `python/tools/deriva_tablero.py`, `public/assets/**/tablero/**/*`, `public/tablero/*` | DOM, DSV |
-| `python/enso/estaciones/**/*`, `python/tools/ajusta_estaciones.py`, `python/tools/backtest_rios.py`, `data/rios/*` | DOM, DSV |
+| `python/enso/estaciones/**/*`, `python/tools/ajusta_estaciones.py`, `python/tools/prueba_estaciones.py`, `python/tools/backtest_rios.py`, `data/rios/*` | DOM, DSV |
+| `python/enso/estaciones/revisa.py`, `python/enso/estaciones/satelite.py`, `python/enso/estaciones/lluvia.py` | SEC |
+| `docs/estaciones/*` | ARC, SEC |
+| `data/rios/*`, `python/enso/estaciones/rios.py` (words about where and with how much water a river overflowed) | ADV |
 | `docs/tablero/contrato/**/*`, `python/enso/tablero/ext_base.py`, `python/enso/tablero/ext_envio.py`, `python/enso/tablero/pro_red.py` | SEC, PRL, ARC |
 | `python/enso/news*.py`, `python/enso/geo_overrides.py` | ADV, DOM, PRL |
 | `python/enso/reports.py`, `n8n/nodes/extraer-*.js` | SEC, ADV, DOM, DSV, PRL |

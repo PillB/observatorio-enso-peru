@@ -11,7 +11,8 @@ Tres preguntas, en orden, y ninguna se salta:
    Si no, esos desbordes vienen de otro tramo o de un afluente, y la estación no los explica: no se sigue con ella.
 2. **Tramos.** De las crecidas independientes, ¿cuántas dejaron registro de desborde, según lo que alcanzó el caudal?
 3. **Adelante.** Con las crecidas anteriores a un año se ajusta una curva; con las posteriores se compara con el umbral rojo
-   usado como sí o no, y con la tasa fija.
+   usado como sí o no, y con la tasa fija. Cada ventaja lleva su intervalo del 95 %, sacando crecidas al azar con
+   reposición. Los cortes comparten crecidas: no son cuatro pruebas independientes.
 
 Dos límites que no se arreglan con cálculo: la media diaria queda por debajo del pico de unas horas con que se declara el
 rojo, y un desborde que nadie registró no aparece. Por eso se dice «con registro de desborde» y nunca «no se desbordó».
@@ -26,11 +27,14 @@ import math
 import re
 import sys
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
+
+from enso.estaciones.rios import FUENTE_CAUDAL
 
 RAIZ = Path(__file__).resolve().parents[2]
 ESTACIONES = RAIZ / "data/rios/estaciones.json"
@@ -45,6 +49,7 @@ MIN_PLACEBO, P_PLACEBO = 4, 0.05
 MIN_REPORTES = 20                  # con menos, los tramos no se publican por estación
 CORTES = (1995, 2000, 2005, 2010)
 MIN_POR_LADO = 5                   # registros de desborde a cada lado del corte
+SORTEOS = 2000
 
 
 @dataclass(frozen=True)
@@ -164,6 +169,26 @@ def _auc(y: np.ndarray, nota: np.ndarray) -> float:
     return float(((a > b) + 0.5 * (a == b)).mean())
 
 
+def _intervalo(n: int, ventaja: Callable[[np.ndarray], float]) -> dict:
+    """La ventaja sobre las `n` crecidas y su intervalo del 95 %. Los sorteos sin las dos clases dan NaN y no cuentan."""
+    azar = np.random.default_rng(1)
+    v = np.array([ventaja(azar.integers(0, n, n)) for _ in range(SORTEOS)])
+    a, b = np.nanquantile(v, (0.025, 0.975))
+    return {"valor": round(ventaja(np.arange(n)), 3), "ic95": [round(float(a), 3), round(float(b), 3)]}
+
+
+def _ventajas(y: np.ndarray, caudal: np.ndarray, curva: np.ndarray, rojo: np.ndarray) -> dict:
+    """Cuánto mejor ordena el caudal que el sí o no del rojo (AUC), y cuánto menos se equivoca la curva (Brier)."""
+    def auc(i: np.ndarray) -> float:
+        if y[i].all() or not y[i].any():
+            return math.nan
+        return _auc(y[i], caudal[i]) - _auc(y[i], (caudal[i] >= 1).astype(float))
+
+    def brier(i: np.ndarray) -> float:
+        return float(np.mean((rojo[i] - y[i]) ** 2) - np.mean((curva[i] - y[i]) ** 2))
+    return {"ventajaAuc": _intervalo(len(y), auc), "ventajaBrier": _intervalo(len(y), brier)}
+
+
 def adelante(r: Rio, picos: np.ndarray, x: np.ndarray, y: np.ndarray) -> list[dict]:
     """La curva y el rojo, puestos a prueba en los años que no vieron."""
     anio = np.array([(INICIO + timedelta(days=int(d))).year for d in picos])
@@ -180,7 +205,8 @@ def adelante(r: Rio, picos: np.ndarray, x: np.ndarray, y: np.ndarray) -> list[di
         brier = {k: round(float(np.mean((v - y[no]) ** 2)), 3) for k, v in
                  (("curva", curva), ("rojo", rojo), ("tasaFija", np.full(int(no.sum()), tasa)))}
         salida.append({"corte": corte, "crecidas": int(no.sum()), "conRegistro": int(y[no].sum()), "brier": brier,
-                       "aucCurva": round(_auc(y[no], x[no]), 2), "aucRojo": round(_auc(y[no], (x[no] >= 1).astype(float)), 2)})
+                       "aucCaudal": round(_auc(y[no], x[no]), 2), "aucRojo": round(_auc(y[no], (x[no] >= 1).astype(float)), 2),
+                       **_ventajas(y[no], x[no], curva, rojo)})
     return salida
 
 
@@ -204,20 +230,24 @@ def junta(estudios: list[dict]) -> list[dict]:
             for t in zip(*buenos)]
 
 
+def comparables(estaciones: list[dict]) -> list[dict]:
+    """Las que tienen caudal en CAMELS-PE y el rojo en caudal. Un rojo en metros no se compara con metros cúbicos."""
+    return [e for e in estaciones if e["camels"] and e["rojo"] and e["unidad"] == "m³/s"]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--camels", type=Path, required=True)
     ap.add_argument("--eventos", type=Path, required=True)
     ap.add_argument("--salida", type=Path, default=SALIDA)
     a = ap.parse_args(argv)
-    est = [e for e in json.loads(ESTACIONES.read_text(encoding="utf-8"))["estaciones"] if e["camels"] and e["rojo"]]
+    est = comparables(json.loads(ESTACIONES.read_text(encoding="utf-8"))["estaciones"])
     areas, fechas = lee_areas(a.camels), lee_desbordes(a.eventos, est)
     rios = [Rio(e["codigo"], e["nombre"], e["rojo"]["valor"], areas[e["camels"]],
                 lee_caudal(a.camels, e["camels"], areas[e["camels"]]),
                 separa([(d - INICIO).days for d in fechas[e["codigo"]] if d >= INICIO])) for e in est]
     estudios = [estudia(r) for r in rios]
-    doc = {"fuentes": ["CAMELS-PE v1.0.1, https://zenodo.org/records/21195425, CC BY 4.0",
-                       "Memoria de desastres del observatorio, public/assets/historico/eventos.zip"],
+    doc = {"fuentes": [FUENTE_CAUDAL, "Memoria de desastres del observatorio, public/assets/historico/eventos.zip"],
            "caudal": "media diaria, 1981-01-01 a 2025-12-31", "ventanaDias": [-ANTES, DESPUES],
            "juntas": junta(estudios), "estaciones": estudios}
     a.salida.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

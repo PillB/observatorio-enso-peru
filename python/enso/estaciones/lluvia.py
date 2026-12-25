@@ -19,6 +19,10 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+import numpy as np
+
+from .satelite import dentro
+
 DIAS = 15
 SUMAS = 16
 VENTANA = 7
@@ -77,19 +81,29 @@ def _numero(v: Any, tope: float) -> float | None:
 
 
 def lee_capa(rasgos: Iterable[dict[str, Any]], capa: int, avisos: list[str]) -> list[Punto]:
-    """Puntos de una capa diaria. Un valor increíble se deja como hueco y se dice."""
-    salida, malos = [], []
+    """Puntos de una capa diaria. Un valor increíble, o un sitio fuera del país, se deja como hueco y se dice."""
+    salida, malos, lejos = [], [], []
     for r in rasgos:
         p = r["properties"]
         mm = _numero(p["prec"], MAX_MM)
         if mm is None:
-            malos.append(f"{p['estacion']}={p['prec']!r}")
+            malos.append(f"{p['estacion']!r}={p['prec']!r}")
+            continue
+        if not en_el_pais(_sitio(r)):
+            lejos.append(f"{p['estacion']!r} en {_sitio(r)}")
             continue
         salida.append(Punto(_sitio(r), p["estacion"].strip(), (p["departamen"] or "").strip(),
                             (p["provincia"] or "").strip(), (p["distrito"] or "").strip(), round(mm, 1)))
     if malos:
         avisos.append(f"valor_imposible: capa {capa}, {len(malos)} estaciones: {', '.join(malos[:5])}")
+    if lejos:
+        avisos.append(f"fuera_del_pais: capa {capa}, {len(lejos)} estaciones sin guardar: {', '.join(lejos[:5])}")
     return salida
+
+
+def en_el_pais(sitio: Sitio) -> bool:
+    """Se mira antes de archivar: un punto en (0, 0) guardado un solo día dejaría sin documento a los 120 siguientes."""
+    return bool(dentro(np.float64(sitio[0]), np.float64(sitio[1])))
 
 
 def lee_sumas(rasgos: Iterable[dict[str, Any]]) -> dict[Sitio, dict[str, float]]:

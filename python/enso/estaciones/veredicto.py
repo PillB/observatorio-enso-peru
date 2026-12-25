@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 
 from .archivo import Aparato
-from .modelo import MOJADO_MM
+from .modelo import MOJADO_MM, P_MINIMA
 
 #: Suma de sorpresas para dejar una estación en observación y para dar el cero por muy dudoso. Salen de inyectar fallas en
 #: 14 meses de pluviómetros sanos: docs/estaciones-y-rios.md, «Los cortes».
@@ -25,7 +25,6 @@ GEMELA_DIAS = 2          # días en que la gemela midió lluvia y este marcó ce
 GEMELA_MM = 1.0
 DIAS_RECIENTES = 15
 DIAS_SIN_DATOS = 5       # sin un solo dato en los últimos cinco días, y sin racha dudosa que contar
-P_CLARA = 0.5            # día en que lo más probable era que registrara lluvia
 VECINAS = 3
 VECINA_KM = 60.0
 
@@ -41,7 +40,7 @@ class Caso:
     s: float
     ultima_lluvia: date | None
     ultimo_dato: date | None
-    dias_claros: list[int]    # columnas con cero propio y p >= P_CLARA desde la última lluvia propia
+    dias_claros: list[int]    # columnas con cero propio y p >= P_MINIMA desde la última lluvia propia
     dias_gemela: list[int]    # columnas con cero propio y la gemela mojada desde la última lluvia propia
 
 
@@ -74,8 +73,9 @@ def juzga(mm: np.ndarray, p: np.ndarray, s: np.ndarray, dist: np.ndarray, fechas
         moja, dato = _ultima(hay & (np.nan_to_num(mm[i]) >= MOJADO_MM)), _ultima(hay)
         tramo = hay & (np.arange(dias) > moja)
         gemelas = mm[d[i] < GEMELA_KM]
-        con_gemela = tramo & (np.nan_to_num(gemelas).max(0) >= GEMELA_MM if len(gemelas) else False)
-        claros = tramo & (np.nan_to_num(p[i]) >= P_CLARA)
+        # Un día sin probabilidad es uno en que toda la red contradijo al satélite: tampoco vale contra el otro aparato.
+        con_gemela = tramo & ~np.isnan(p[i]) & (np.nan_to_num(gemelas).max(0) >= GEMELA_MM if len(gemelas) else False)
+        claros = tramo & (np.nan_to_num(p[i]) >= P_MINIMA)
         casos.append(Caso(_estado(float(s[i, -1]), int(con_gemela.sum()), moja, dato, dias), float(s[i, -1]),
                           fechas[moja] if moja >= 0 else None, fechas[dato] if dato >= 0 else None,
                           np.flatnonzero(claros).tolist(), np.flatnonzero(con_gemela).tolist()))
@@ -118,8 +118,24 @@ def _ejemplo(pruebas: list[dict[str, Any]]) -> str:
 def _racha(caso: Caso, pruebas: list[dict[str, Any]], inicio: date) -> str:
     desde = (f"No registra lluvia desde el {_fecha(caso.ultima_lluvia)}." if caso.ultima_lluvia
              else f"No ha registrado lluvia desde el {_fecha(inicio)}, cuando empezó este control.")
-    dias = "un día" if len(pruebas) == 1 else f"{len(pruebas)} días"
-    return f"{desde} En ese tiempo hubo {dias} en que debió marcar lluvia.{_ejemplo(pruebas)}"
+    return f"{desde} {_cuantos(caso)}{_ejemplo(pruebas)}"
+
+
+def _cuantos(caso: Caso) -> str:
+    if len(caso.dias_gemela) >= GEMELA_DIAS:
+        return f"En {_dias(len(caso.dias_gemela))} de ese tiempo, el otro aparato del mismo sitio sí midió lluvia."
+    return f"En ese tiempo hubo {_dias(len(caso.dias_claros))} en que lo más probable era que lloviera."
+
+
+def _dias(n: int) -> str:
+    return "un día" if n == 1 else f"{n} días"
+
+
+def _sin_prueba(claros: int) -> str:
+    if not claros:
+        return "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien."
+    return (f"Marca cero. Hubo {_dias(claros)} en que lo más probable era que lloviera: todavía no bastan para saber si "
+            f"mide bien.")
 
 
 def explica(caso: Caso, pruebas: list[dict[str, Any]], inicio: date) -> str:
@@ -130,5 +146,5 @@ def explica(caso: Caso, pruebas: list[dict[str, Any]], inicio: date) -> str:
         assert caso.ultima_lluvia is not None
         return f"Registró lluvia por última vez el {_fecha(caso.ultima_lluvia)}."
     if caso.estado == SIN_PRUEBA:
-        return "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien."
+        return _sin_prueba(len(caso.dias_claros))
     return _racha(caso, pruebas, inicio)

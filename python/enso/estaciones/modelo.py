@@ -32,6 +32,7 @@ NODOS = 9
 RASGOS_VECINAS = ("ofr", "lr", "ofc", "lc")
 RASGOS_SATELITE = ("s1", "s3")
 TOPE_P = 0.95            # ningún día seco aporta más de 3,0: el modelo nunca está más seguro que eso
+P_MINIMA = 0.5           # solo pesan los días en que lo más probable era que registrara lluvia
 
 
 def distancias_km(lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
@@ -129,12 +130,14 @@ def sorpresas(p: np.ndarray, mm: np.ndarray) -> np.ndarray:
     -ln(1 - p), un día con lluvia la vuelve a cero, un hueco la deja igual. Con S = 8, si los días fueran independientes,
     la racha tendría 3 posibilidades en 10.000 de salir por azar. No lo son: por eso los cortes de `veredicto` salen de
     pruebas con fallas inyectadas y no de esta fórmula.
+
+    Un día en que la lluvia no era lo más probable no suma nada. Sin ese piso, la costa seca se llenaría de dudas: cien
+    días con p = 0,1 suman 10, y ahí el modelo espera más lluvia de la que cae.
     """
     suma, salida = np.zeros(len(mm)), np.zeros(mm.shape)
-    aporte = -np.log(1 - np.clip(p, 0, TOPE_P))
+    aporte = np.where(np.nan_to_num(p) >= P_MINIMA, -np.log(1 - np.clip(p, 0, TOPE_P)), 0.0)
     for d in range(mm.shape[1]):
-        hay = ~np.isnan(mm[:, d]) & ~np.isnan(p[:, d])
         moja = np.nan_to_num(mm[:, d]) >= MOJADO_MM
-        suma = np.where(moja, 0.0, np.where(hay, suma + np.nan_to_num(aporte[:, d]), suma))
+        suma = np.where(moja, 0.0, np.where(np.isnan(mm[:, d]), suma, suma + aporte[:, d]))
         salida[:, d] = suma
     return salida

@@ -9,8 +9,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 1000,
-    "publicado": "2026-11-25",
-    "fuente": "https://www.infobae.com/peru/2026/11/25/fenomeno-el-nino-se-adelanta-en-el-norte-del-peru-rio-tumbes-llega-a-un-caudal-que-no-se-veia-hace-un-siglo/"
+    "emisor": "SENAMHI",
+    "citado": "Correo",
+    "publicado": "2026-12-04",
+    "fuente": "https://diariocorreo.pe/edicion/piura/fenomeno-el-nino-piura-bajo-intensas-lluvias-y-truenos-se-desborda-rio-chipillico-y-se-inundan-viviendas-tumbes-noticia/",
+    "otros": []
    },
    "cauce": null,
    "camels": "4724A3F6",
@@ -30,8 +33,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 1000,
-    "publicado": "2026-11-26",
-    "fuente": "https://dsn.pe/rio-tumbes-crece-rapidamente-y-aumenta-el-riesgo-de-inundaciones-ante-nuevas-lluvias-extremas/"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2023-04-04",
+    "fuente": "https://www.gob.pe/institucion/senamhi/noticias/737944-incremento-del-caudal-del-rio-tumbes-por-lluvias-intensas",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -45,7 +51,14 @@
    "departamento": "Tumbes",
    "unidad": "m³/s",
    "enVivo": false,
-   "rojo": null,
+   "rojo": {
+    "valor": 800,
+    "emisor": "ANA",
+    "citado": null,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": []
+   },
    "cauce": null,
    "camels": null,
    "cuerpos": [],
@@ -60,8 +73,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 1300,
+    "emisor": "SENAMHI",
+    "citado": "RPP",
     "publicado": "2026-12-10",
-    "fuente": "https://rpp.pe/peru/piura/lluvias-en-piura-hoy-10-de-diciembre-calles-inundadas-noticia-1722182"
+    "fuente": "https://rpp.pe/peru/piura/lluvias-en-piura-hoy-10-de-diciembre-calles-inundadas-noticia-1722182",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -77,8 +93,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 1798,
+    "emisor": "SENAMHI",
+    "citado": "La República",
     "publicado": "2026-11-27",
-    "fuente": "https://larepublica.pe/sociedad/2026/11/27/rios-chira-y-tumbes-superan-umbrales-rojos-de-caudal-y-alertan-por-posibles-desbordes-1438695"
+    "fuente": "https://larepublica.pe/sociedad/2026/11/27/rios-chira-y-tumbes-superan-umbrales-rojos-de-caudal-y-alertan-por-posibles-desbordes-1438695",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -94,8 +113,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 423,
-    "publicado": "2026-11-20",
-    "fuente": "https://eltiempo.pe/local/el-nino-rio-alamor-supera-el-umbral-rojo-y-alcanza-los-604-m%C2%B3-s-segun-senamhi/"
+    "emisor": "SENAMHI",
+    "citado": "Correo",
+    "publicado": "2026-12-04",
+    "fuente": "https://diariocorreo.pe/edicion/piura/fenomeno-el-nino-piura-bajo-intensas-lluvias-y-truenos-se-desborda-rio-chipillico-y-se-inundan-viviendas-tumbes-noticia/",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -110,9 +132,20 @@
    "unidad": "m³/s",
    "enVivo": false,
    "rojo": {
-    "valor": 1800,
-    "publicado": "2023-12",
-    "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf"
+    "valor": 1900,
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2026-11-02",
+    "fuente": "https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura",
+    "otros": [
+     {
+      "valor": 1800,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2023-12",
+      "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf"
+     }
+    ]
    },
    "cauce": {
     "desde": "2026-09-03",
@@ -135,9 +168,27 @@
    "unidad": "m³/s",
    "enVivo": false,
    "rojo": {
-    "valor": 1600,
-    "publicado": "2026-12-09",
-    "fuente": "https://andina.pe/agencia/noticia-alerta-rio-piura-supero-umbral-naranja-esta-tarde-y-sigue-aumentando-su-caudal-1103189.aspx"
+    "valor": 1200,
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2026-11-02",
+    "fuente": "https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura",
+    "otros": [
+     {
+      "valor": 1600,
+      "emisor": "SENAMHI",
+      "citado": "Andina",
+      "publicado": "2026-12-09",
+      "fuente": "https://andina.pe/agencia/noticia-alerta-rio-piura-supero-umbral-naranja-esta-tarde-y-sigue-aumentando-su-caudal-1103189.aspx"
+     },
+     {
+      "valor": 1474,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2023-12",
+      "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf"
+     }
+    ]
    },
    "cauce": null,
    "camels": null,
@@ -152,9 +203,20 @@
    "unidad": "m³/s",
    "enVivo": true,
    "rojo": {
-    "valor": 1151,
-    "publicado": "2023-12",
-    "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf"
+    "valor": 1100,
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2026-11-02",
+    "fuente": "https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura",
+    "otros": [
+     {
+      "valor": 1151,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2023-12",
+      "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf"
+     }
+    ]
    },
    "cauce": null,
    "camels": null,
@@ -170,8 +232,19 @@
    "enVivo": true,
    "rojo": {
     "valor": 367,
+    "emisor": "SENAMHI",
+    "citado": null,
     "publicado": "2023-12",
-    "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf"
+    "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf",
+    "otros": [
+     {
+      "valor": 350,
+      "emisor": "ANA",
+      "citado": null,
+      "publicado": "2026-12-24",
+      "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+     }
+    ]
    },
    "cauce": null,
    "camels": null,
@@ -187,8 +260,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 3.7,
+    "emisor": "SENAMHI",
+    "citado": "Correo",
     "publicado": "2026-12-04",
-    "fuente": "https://diariocorreo.pe/edicion/piura/fenomeno-el-nino-piura-bajo-intensas-lluvias-y-truenos-se-desborda-rio-chipillico-y-se-inundan-viviendas-tumbes-noticia/"
+    "fuente": "https://diariocorreo.pe/edicion/piura/fenomeno-el-nino-piura-bajo-intensas-lluvias-y-truenos-se-desborda-rio-chipillico-y-se-inundan-viviendas-tumbes-noticia/",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -204,13 +280,17 @@
    "enVivo": false,
    "rojo": {
     "valor": 500,
-    "publicado": "2022-03-24",
-    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2022-06-08",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": "200907",
    "cuerpos": [
-    "chancay"
+    "chancay",
+    "reque"
    ],
    "departamentos": [
     "LAMBAYEQUE"
@@ -223,11 +303,23 @@
    "departamento": "Cajamarca",
    "unidad": "m³/s",
    "enVivo": true,
-   "rojo": null,
+   "rojo": {
+    "valor": 283.04,
+    "emisor": "ANA",
+    "citado": null,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": []
+   },
    "cauce": null,
-   "camels": null,
-   "cuerpos": [],
-   "departamentos": []
+   "camels": "4724D566",
+   "cuerpos": [
+    "chancay",
+    "reque"
+   ],
+   "departamentos": [
+    "LAMBAYEQUE"
+   ]
   },
   {
    "codigo": "4726E508",
@@ -237,9 +329,20 @@
    "unidad": "m³/s",
    "enVivo": true,
    "rojo": {
-    "valor": 720,
-    "publicado": "2022-03-24",
-    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+    "valor": 300,
+    "emisor": "ANA",
+    "citado": null,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": [
+     {
+      "valor": 720,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2022-06-08",
+      "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf"
+     }
+    ]
    },
    "cauce": null,
    "camels": "201204",
@@ -260,8 +363,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 340,
-    "publicado": "2026-02-23",
-    "fuente": "https://www.infobae.com/peru/2026/02/23/el-rio-chicama-supera-el-nivel-rojo-por-lluvias-y-pone-en-alerta-a-10-centros-poblados-de-la-libertad/"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2023-04-07",
+    "fuente": "https://www.gob.pe/institucion/senamhi/noticias/739247-incremento-del-caudal-del-rio-chicama-por-lluvias-intensas",
+    "otros": []
    },
    "cauce": null,
    "camels": "211001",
@@ -281,8 +387,19 @@
    "enVivo": true,
    "rojo": {
     "valor": 620,
+    "emisor": "SENAMHI",
+    "citado": null,
     "publicado": "2018-06",
-    "fuente": "https://www.senamhi.gob.pe/load/file/01405SENA-2.pdf"
+    "fuente": "https://www.senamhi.gob.pe/load/file/01405SENA-2.pdf",
+    "otros": [
+     {
+      "valor": 635,
+      "emisor": "ANA",
+      "citado": null,
+      "publicado": "2026-12-24",
+      "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+     }
+    ]
    },
    "cauce": null,
    "camels": "211408",
@@ -302,9 +419,20 @@
    "unidad": "m³/s",
    "enVivo": true,
    "rojo": {
-    "valor": 86,
-    "publicado": "2020-12-29",
-    "fuente": "https://www.gob.pe/institucion/indeci/noticias/322389-indeci-recomienda-medidas-de-preparacion-ante-alerta-amarilla-de-rio-huaura-lima"
+    "valor": 75,
+    "emisor": "ANA",
+    "citado": null,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": [
+     {
+      "valor": 86,
+      "emisor": "SENAMHI",
+      "citado": "el INDECI",
+      "publicado": "2020-12-29",
+      "fuente": "https://www.gob.pe/institucion/indeci/noticias/322389-indeci-recomienda-medidas-de-preparacion-ante-alerta-amarilla-de-rio-huaura-lima"
+     }
+    ]
    },
    "cauce": null,
    "camels": "4724966C",
@@ -324,8 +452,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 140,
-    "publicado": "2022-03-24",
-    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2022-06-08",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": "47E214D2",
@@ -346,8 +477,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 27.45,
+    "emisor": "SENAMHI",
+    "citado": null,
     "publicado": "2021-01-26",
-    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2346.pdf"
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2346.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": "47E9F488",
@@ -367,8 +501,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 120,
-    "publicado": "2026-02",
-    "fuente": "https://elcomercio.pe/lima/senamhi-rio-rimac-alcanzo-umbral-rojo-en-las-ultimas-horas-ultimas-noticia/?outputType=amp"
+    "emisor": "SENAMHI",
+    "citado": "América Televisión",
+    "publicado": "2026-01-13",
+    "fuente": "https://www.americatv.com.pe/noticias/actualidad/senamhi-15-regiones-peligro-huaicos-y-activacion-quebradas-n514771",
+    "otros": []
    },
    "cauce": null,
    "camels": "202906",
@@ -377,7 +514,13 @@
    ],
    "departamentos": [
     "LIMA"
-   ]
+   ],
+   "dicho": {
+    "valor": 80,
+    "cuando": "2024, antes de que se limpiara el cauce,",
+    "quien": "ANA",
+    "fuente": "https://andina.pe/agencia/noticia-desbordes-el-rio-rimac-ana-asegura-riesgo-disminuyo-tras-trabajos-preventivos-1062547.aspx"
+   }
   },
   {
    "codigo": "212700",
@@ -388,8 +531,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 70,
+    "emisor": "SENAMHI",
+    "citado": null,
     "publicado": "2022-03-24",
-    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -405,8 +551,19 @@
    "enVivo": true,
    "rojo": {
     "valor": 110,
-    "publicado": "2021-01-26",
-    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2346.pdf"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2022-06-08",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf",
+    "otros": [
+     {
+      "valor": 114,
+      "emisor": "ANA",
+      "citado": null,
+      "publicado": "2026-12-24",
+      "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+     }
+    ]
    },
    "cauce": null,
    "camels": "212900",
@@ -426,8 +583,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 250,
+    "emisor": "SENAMHI",
+    "citado": null,
     "publicado": "2021-01-26",
-    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2346.pdf"
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2346.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": "472191AC",
@@ -447,8 +607,19 @@
    "enVivo": true,
    "rojo": {
     "valor": 250,
-    "publicado": "2022-03-24",
-    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2022-06-08",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf",
+    "otros": [
+     {
+      "valor": 310,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2018-06",
+      "fuente": "https://www.senamhi.gob.pe/load/file/01405SENA-2.pdf"
+     }
+    ]
    },
    "cauce": null,
    "camels": "213403",
@@ -466,7 +637,14 @@
    "departamento": "Ica",
    "unidad": "m³/s",
    "enVivo": true,
-   "rojo": null,
+   "rojo": {
+    "valor": 250,
+    "emisor": "ANA",
+    "citado": null,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": []
+   },
    "cauce": null,
    "camels": null,
    "cuerpos": [],
@@ -479,7 +657,14 @@
    "departamento": "Ica",
    "unidad": "m³/s",
    "enVivo": true,
-   "rojo": null,
+   "rojo": {
+    "valor": 280,
+    "emisor": "ANA",
+    "citado": null,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": []
+   },
    "cauce": null,
    "camels": null,
    "cuerpos": [],
@@ -493,9 +678,20 @@
    "unidad": "m³/s",
    "enVivo": true,
    "rojo": {
-    "valor": 580,
-    "publicado": "2024-01",
-    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf"
+    "valor": 950,
+    "emisor": "SENAMHI",
+    "citado": "El Pueblo",
+    "publicado": "2026-01-25",
+    "fuente": "https://diarioelpueblo.com.pe/2026/01/25/rio-ocona-supera-registros-historicos-de-enero-y-proximo-a-ingresar-a-alerta-roja/",
+    "otros": [
+     {
+      "valor": 580,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2024-01",
+      "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf"
+     }
+    ]
    },
    "cauce": null,
    "camels": "204504",
@@ -515,8 +711,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 400,
+    "emisor": "SENAMHI",
+    "citado": null,
     "publicado": "2024-01",
-    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf"
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": "204617",
@@ -551,8 +750,19 @@
    "enVivo": true,
    "rojo": {
     "valor": 50,
+    "emisor": "SENAMHI",
+    "citado": null,
     "publicado": "2024-01",
-    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf"
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf",
+    "otros": [
+     {
+      "valor": 20,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2022-06-08",
+      "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf"
+     }
+    ]
    },
    "cauce": null,
    "camels": null,
@@ -568,8 +778,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 40,
-    "publicado": "2022-03-24",
-    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2022-06-08",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -585,8 +798,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 290,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2024-01",
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -615,8 +831,26 @@
    "enVivo": false,
    "rojo": {
     "valor": 650,
+    "emisor": "SENAMHI",
+    "citado": null,
     "publicado": "2024-01",
-    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf"
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf",
+    "otros": [
+     {
+      "valor": 480,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2022-06-08",
+      "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf"
+     },
+     {
+      "valor": 800,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2021-01-26",
+      "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2346.pdf"
+     }
+    ]
    },
    "cauce": null,
    "camels": "230931",
@@ -638,8 +872,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 400,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2024-01",
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": "472A6280",
@@ -660,13 +897,21 @@
    "enVivo": true,
    "rojo": {
     "valor": 802.75,
+    "emisor": "ANA",
+    "citado": null,
     "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": []
    },
    "cauce": null,
-   "camels": null,
-   "cuerpos": [],
-   "departamentos": []
+   "camels": "472935F2",
+   "cuerpos": [
+    "vilcanota",
+    "urubamba"
+   ],
+   "departamentos": [
+    "CUSCO"
+   ]
   },
   {
    "codigo": "250405",
@@ -677,8 +922,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 160,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2024-01",
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -694,8 +942,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 465,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": "el COER Puno",
+    "publicado": "2025-04-03",
+    "fuente": "https://sinia.minam.gob.pe/sites/default/files/archivos/public/docs/BOLETIN%20INFORMATIVO%20COER%20PUNO%20N%C2%BA%20239-%202025%20AVISO%20HIDROLOGICO%20%20RIO%20RAMIS.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": "47251282",
@@ -715,8 +966,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 145,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2024-01",
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": "210201",
@@ -736,8 +990,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 400,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2024-01",
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": "210407",
@@ -757,8 +1014,19 @@
    "enVivo": true,
    "rojo": {
     "valor": 620,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2024-01",
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf",
+    "otros": [
+     {
+      "valor": 700,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2022-06-08",
+      "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf"
+     }
+    ]
    },
    "cauce": null,
    "camels": "210301",
@@ -778,8 +1046,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 3,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": "el COER Puno",
+    "publicado": "2025-03-15",
+    "fuente": "https://sinia.minam.gob.pe/sites/default/files/archivos/public/docs/BOLETIN%20INFORMATIVO%20COER%20PUNO%20N%C2%BA%20186-%202025%20AVISO%20HIDROLOGICO%20%20RIO%20AYAVIRI.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -795,8 +1066,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 175,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2022-02-01",
+    "fuente": "https://www.gob.pe/institucion/senamhi/noticias/580701-puno-situacion-actual-en-los-rios-de-la-vertiente-del-titicaca",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -812,8 +1086,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 2.15,
+    "emisor": "SENAMHI",
+    "citado": null,
     "publicado": "2022-02-01",
-    "fuente": "https://www.gob.pe/institucion/senamhi/noticias/580701-puno-situacion-actual-en-los-rios-de-la-vertiente-del-titicaca"
+    "fuente": "https://www.gob.pe/institucion/senamhi/noticias/580701-puno-situacion-actual-en-los-rios-de-la-vertiente-del-titicaca",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -829,8 +1106,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 34,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2025-02-18",
+    "fuente": "https://sinia.minam.gob.pe/sites/default/files/archivos/public/docs/SENAMHI%20-%20Avisos%20Detalle%20Hidrologicos.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -846,8 +1126,11 @@
    "enVivo": false,
    "rojo": {
     "valor": 21000,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2022-06-08",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -863,8 +1146,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 10343,
+    "emisor": "ANA",
+    "citado": null,
     "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -878,15 +1164,18 @@
    "departamento": "Huánuco",
    "unidad": "m",
    "enVivo": true,
-   "rojo": null,
+   "rojo": {
+    "valor": 4.15,
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2014-10",
+    "fuente": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1705.pdf",
+    "otros": []
+   },
    "cauce": null,
-   "camels": "47270400",
-   "cuerpos": [
-    "huallaga"
-   ],
-   "departamentos": [
-    "HUANUCO"
-   ]
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
   },
   {
    "codigo": "230002",
@@ -895,7 +1184,14 @@
    "departamento": "Huánuco",
    "unidad": "m",
    "enVivo": true,
-   "rojo": null,
+   "rojo": {
+    "valor": 5.5,
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2022-06-08",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf",
+    "otros": []
+   },
    "cauce": null,
    "camels": null,
    "cuerpos": [],
@@ -910,8 +1206,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 3259,
+    "emisor": "ANA",
+    "citado": null,
     "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": []
    },
    "cauce": null,
    "camels": "47E2E456",
@@ -944,8 +1243,26 @@
    "enVivo": true,
    "rojo": {
     "valor": 134.2,
+    "emisor": "SENAMHI",
+    "citado": "Exitosa",
     "publicado": "2026-03-22",
-    "fuente": "https://www.exitosanoticias.pe/actualidad/alerta-roja-loreto-rio-huallaga-alcanza-nivel-critico-aumentar-caudal-fuertes-lluvias-n171775"
+    "fuente": "https://www.exitosanoticias.pe/actualidad/alerta-roja-loreto-rio-huallaga-alcanza-nivel-critico-aumentar-caudal-fuertes-lluvias-n171775",
+    "otros": [
+     {
+      "valor": 134.7,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2022-06-08",
+      "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf"
+     },
+     {
+      "valor": 133.5,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2014-03-28",
+      "fuente": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1520.pdf"
+     }
+    ]
    },
    "cauce": null,
    "camels": null,
@@ -959,7 +1276,14 @@
    "departamento": "Huánuco",
    "unidad": "m",
    "enVivo": true,
-   "rojo": null,
+   "rojo": {
+    "valor": 9.6,
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2022-06-08",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2771.pdf",
+    "otros": []
+   },
    "cauce": null,
    "camels": null,
    "cuerpos": [],
@@ -974,8 +1298,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 147,
+    "emisor": "ANA",
+    "citado": null,
     "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -991,8 +1318,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 132.62,
+    "emisor": "ANA",
+    "citado": null,
     "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -1008,8 +1338,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 129.22,
+    "emisor": "ANA",
+    "citado": null,
     "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -1023,11 +1356,7 @@
    "departamento": "Loreto",
    "unidad": "m s.n.m.",
    "enVivo": true,
-   "rojo": {
-    "valor": 123.5,
-    "publicado": "2014-03",
-    "fuente": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1520.pdf"
-   },
+   "rojo": null,
    "cauce": null,
    "camels": null,
    "cuerpos": [],
@@ -1042,8 +1371,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 123.99,
+    "emisor": "ANA",
+    "citado": null,
     "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "otros": []
    },
    "cauce": null,
    "camels": null,
@@ -1059,8 +1391,11 @@
    "enVivo": true,
    "rojo": {
     "valor": 117,
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2014-03-28",
+    "fuente": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1520.pdf",
+    "otros": []
    },
    "cauce": null,
    "camels": null,

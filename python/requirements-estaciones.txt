@@ -1,5 +1,6 @@
 # Extras del control de pluviómetros y de los desbordes (enso/estaciones/). El pipeline del sitio no los necesita.
 -r requirements.txt
-numpy>=2.5,<3
-h5py>=3.16,<4  # leer el satélite CMORPH2 (NetCDF-4)
+# Versiones exactas: la corrida diaria escribe en una rama de datos, y una versión nueva se sube con sus pruebas.
+numpy==2.5.5
+h5py==3.16.0  # leer el satélite CMORPH2 (NetCDF-4)
 jsonschema==4.26.0  # validar los documentos antes de guardarlos

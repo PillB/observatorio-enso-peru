@@ -3,11 +3,11 @@
     python -m tools.ajusta_estaciones colombia --desde 2025-10-15 --hasta 2026-12-20 --salida co.npz
     python -m tools.ajusta_estaciones peru --archivo CARPETA --hasta 2026-12-23 --salida pe.npz
     python -m tools.ajusta_estaciones ajusta --colombia co.npz --peru pe.npz
-    python -m tools.ajusta_estaciones prueba --colombia co.npz --salida backtest.json
+    python -m tools.prueba_estaciones --colombia co.npz --peru pe.npz        # cuánto acierta
 
 Por qué Colombia: el SENAMHI solo deja en línea 15 días, y el IDEAM publica cada lectura de unos 500 pluviómetros
 automáticos desde 2003 (datos.gov.co, CC BY-SA 4.0). Los coeficientes sacados de allá, sin ver un solo dato peruano,
-pierden 0,449 en el Perú; los sacados del Perú, 0,446. La relación entre un pluviómetro y sus vecinas viaja bien.
+pierden 0,432 en el Perú; los sacados del Perú, 0,427. La relación entre un pluviómetro y sus vecinas viaja bien.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from urllib.parse import urlencode
 import numpy as np
 
 from enso.estaciones import archivo, modelo, satelite
-from enso.estaciones.veredicto import S_DUDOSO, S_OBSERVACION
+from enso.estaciones.veredicto import S_OBSERVACION
 
 IDEAM = "https://www.datos.gov.co/resource/s54a-sgyg.json"
 CAJA_COLOMBIA = satelite.Caja(-5.0, 13.5, -80.0, -66.0)
@@ -34,7 +34,6 @@ HORA_COLOMBIA = 5        # el día del IDEAM va de 00:00 a 00:00 hora local
 TROZO_DIAS = 4
 MIN_DIAS = 60
 CON = modelo.RASGOS_VECINAS + modelo.RASGOS_SATELITE
-TRAMO, CALENTAMIENTO, QUINCENAS = 75, 15, 5
 
 
 @dataclass
@@ -143,67 +142,14 @@ def _una_vuelta(partes: list[tuple[dict, np.ndarray]], cols: tuple[str, ...]) ->
     return modelo.ajusta_logistica(cols, x, np.concatenate([y for _, y in partes]), peso / peso.mean())
 
 
-def perdida(m: modelo.Logistica, red: Red) -> float:
-    r = red.rasgos()
-    x, y = _filas(red, r, m.rasgos, np.zeros(red.mm.shape, bool))
+def perdida(m: modelo.Logistica, red: Red, dias: np.ndarray | None = None) -> float:
+    """Pérdida logarítmica media. `dias` elige columnas: sirve para medir solo lo que el ajuste no vio."""
+    fuera = np.zeros(red.mm.shape, bool)
+    if dias is not None:
+        fuera[:, ~dias] = True
+    x, y = _filas(red, red.rasgos(), m.rasgos, fuera)
     p = np.clip(_prob(m, x), 1e-6, 1 - 1e-6)
     return float(-np.where(y == 1, np.log(p), np.log(1 - p)).mean())
-
-
-def sanas(red: Red, p: np.ndarray, a: int) -> np.ndarray:
-    """Estaciones que sirven de sanas en el tramo que empieza en `a`, sin mirar la suma de sorpresas.
-
-    En todo el periodo registró al menos 60 % de los días de lluvia esperados, y en el tramo llovió en cada quincena.
-    """
-    o, moja = ~np.isnan(red.mm), np.nan_to_num(red.mm) >= modelo.MOJADO_MM
-    normal = moja.sum(1) >= 0.6 * np.where(o, p, 0).sum(1)
-    quincenas = [moja[:, a + 15 * k:a + 15 * (k + 1)].any(1) for k in range(QUINCENAS)]
-    return np.flatnonzero(normal & (o[:, a:a + TRAMO].sum(1) >= 60) & np.all(quincenas, 0))
-
-
-def inyecta(red: Red, a: int, semilla: int, parte: float = 0.08) -> dict[str, np.ndarray]:
-    """Traba en cero una de cada doce estaciones sanas y mide. Los coeficientes no ven el tramo ni sus 15 días vecinos."""
-    ajeno = np.zeros(red.mm.shape, bool)
-    ajeno[:, max(0, a - 15):a + TRAMO + 15] = True
-    m = ajusta([red], modelo.RASGOS_VECINAS, [ajeno])
-    buenas = sanas(red, _prob(m, red.rasgos()), a)
-    azar = np.random.default_rng(semilla)
-    malas = azar.choice(buenas, int(parte * len(buenas)), replace=False)
-    inicio = CALENTAMIENTO + azar.integers(0, 10, len(malas))
-    mm = red.mm[:, a:a + TRAMO].copy()
-    for i, t in zip(malas, inicio):
-        mm[i, t:] = np.where(np.isnan(mm[i, t:]), np.nan, 0.0)
-    r = modelo.rasgos_vecinas(mm, modelo.distancias_km(red.lat, red.lon))
-    s = modelo.sorpresas(_prob(m, r), mm)
-    tras = {d: np.array([s[i, t:t + d].max() for i, t in zip(malas, inicio)]) for d in (7, 10, 15, 30, 50)}
-    return {"sanas": s[np.setdiff1d(buenas, malas)].max(1), **{f"d{d}": v for d, v in tras.items()}}
-
-
-def adelante(red: Red, corte: float, dias: int = 14) -> dict[str, float]:
-    """Fallas reales: tras cruzar el corte, ¿registró la lluvia que sus vecinas tuvieron en los 14 días siguientes?"""
-    m = ajusta([red], modelo.RASGOS_VECINAS)
-    p, o = _prob(m, red.rasgos()), ~np.isnan(red.mm)
-    s, moja = modelo.sorpresas(p, red.mm), np.nan_to_num(red.mm) >= modelo.MOJADO_MM
-    cruza = (s >= corte) & (np.c_[np.zeros(len(s)), s[:, :-1]] < corte)
-    casos = [(i, t) for i, t in zip(*np.nonzero(cruza)) if t + dias < s.shape[1]]
-    esp = np.array([np.where(o, p, 0)[i, t + 1:t + 1 + dias].sum() for i, t in casos])
-    obs = np.array([moja[i, t + 1:t + 1 + dias].sum() for i, t in casos])
-    vale = esp >= 2
-    return {"corte": corte, "episodios": int(vale.sum()), "aparatos": len({i for (i, _), v in zip(casos, vale) if v}),
-            "lluviaEsperada": round(float(esp[vale].sum()), 1), "lluviaObservada": int(obs[vale].sum()),
-            "volvieronAMedir": round(float((obs[vale] >= 0.6 * esp[vale]).mean()), 3)}
-
-
-def prueba(red: Red, semillas: int = 2) -> dict:
-    tramos = range(20, red.mm.shape[1] - TRAMO, 70)
-    x = [inyecta(red, a, s) for a in tramos for s in range(semillas)]
-    junto = {k: np.concatenate([e[k] for e in x]) for k in x[0]}
-    filas = [{"corte": c, "sanasSenaladasPct": round(100 * float((junto["sanas"] >= c).mean()), 1),
-              **{f"halladasEn{d}DiasPct": round(100 * float((junto[f"d{d}"] >= c).mean()), 1) for d in (7, 10, 15, 30, 50)}}
-             for c in (5.9, S_OBSERVACION, 10.0, 12.0, S_DUDOSO, 16.0)]
-    return {"estaciones": int(red.mm.shape[0]), "dias": int(red.mm.shape[1]), "tramos": len(tramos),
-            "fallasInyectadas": int(len(junto["d7"])), "sanas": int(len(junto["sanas"])), "cortes": filas,
-            "adelante": [adelante(red, c) for c in (S_OBSERVACION, S_DUDOSO)]}
 
 
 def escribe_modelo(co: Red, pe: Red, salida: Path) -> dict:
@@ -227,11 +173,10 @@ def _args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--dias", type=int, default=15)
     for q in (c, p):
         q.add_argument("--hasta", type=date.fromisoformat, required=True)
-    j, b = sub.add_parser("ajusta"), sub.add_parser("prueba")
+    j = sub.add_parser("ajusta")
     j.add_argument("--peru", type=Path, required=True)
-    for q in (j, b):
-        q.add_argument("--colombia", type=Path, required=True)
-    for q in (c, p, b):
+    j.add_argument("--colombia", type=Path, required=True)
+    for q in (c, p):
         q.add_argument("--salida", type=Path, required=True)
     j.add_argument("--salida", type=Path, default=Path("enso/estaciones/datos/modelo_lluvia.json"))
     return ap.parse_args(argv)
@@ -240,16 +185,14 @@ def _args(argv: list[str] | None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     a = _args(argv)
     if a.orden == "colombia":
-        from enso.estaciones.revisa import _red
+        from enso.estaciones.revisa import red
         from enso.tablero.pro_red import cliente_http
         with cliente_http() as cliente:
-            colombia(a.desde, a.hasta, _red(cliente)).guarda(a.salida)
+            colombia(a.desde, a.hasta, red(cliente)).guarda(a.salida)
     elif a.orden == "peru":
         peru(a.archivo, a.hasta, a.dias).guarda(a.salida)
-    elif a.orden == "ajusta":
-        print(json.dumps(escribe_modelo(Red.abre(a.colombia), Red.abre(a.peru), a.salida), ensure_ascii=False))
     else:
-        a.salida.write_text(json.dumps(prueba(Red.abre(a.colombia)), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(json.dumps(escribe_modelo(Red.abre(a.colombia), Red.abre(a.peru), a.salida), ensure_ascii=False))
     return 0
 
 

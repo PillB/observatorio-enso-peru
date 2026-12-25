@@ -7,7 +7,9 @@
 # sonda semanal (probe-sources.yml) no terminó bien en main en 8 días, la
 # relanza. La lógica está en .github/scripts/watchdog.cjs. Si el tablero
 # estratégico lleva más de 3 horas sin documento nuevo, abre un issue
-# (.github/scripts/tablero-vigila.cjs).
+# (.github/scripts/tablero-vigila.cjs). Lo mismo si la revisión de estaciones
+# (estaciones.yml) lleva más de 36 horas sin renovarse en data-estaciones
+# (.github/scripts/estaciones-vigila.cjs).
 name: watchdog
 
 on:
@@ -53,6 +55,13 @@ jobs:
         with:
           script: |
             const { run } = require('./.github/scripts/tablero-vigila.cjs');
+            await run({ github, context, core });
+      # Aparte y siempre, por lo mismo: si estaciones.yml no corre, su propio aviso tampoco.
+      - uses: actions/github-script@v9
+        if: always()
+        with:
+          script: |
+            const { run } = require('./.github/scripts/estaciones-vigila.cjs');
             await run({ github, context, core });
       # Correo a las direcciones de ALERT_EMAILS si el vigilante abrió o cerró sus issues, o comentó el del sitio
       # atrasado o el recordatorio diario de un recolector callado (ver tools/alert_email.py).

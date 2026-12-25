@@ -316,11 +316,18 @@ sin él, la portada del servidor del feed), luego `python -m tools.build_registr
 conocido: una página que se arma en el navegador y muestra «no encontrada» solo después (la de PSL) no se ve en el
 HTML; para esas, `MENTIONS` exige que el HTML nombre el archivo documentado.
 
-## Avisos del control de pluviómetros
+## Control de estaciones
 
 `estaciones.yml` termina bien aunque haya avisos: el documento salió y cada aviso queda escrito en la corrida y en
 `avisos`. Termina en rojo si no pudo hacer el documento; el anterior sigue en la rama. Método en
 [estaciones-y-rios](estaciones-y-rios.md).
+
+Un solo issue, con la etiqueta `incidente-datos`, dice qué mirar (`.github/scripts/estaciones-vigila.cjs`). Se abre si falla
+una parte de la corrida, si `pluviometros.json` pasa 36 horas sin renovarse (lo ve `watchdog.yml`, cada 6 horas) o si hay un
+aviso que no se arregla solo. Se cierra solo con la primera corrida buena. No conviene dejarlo: el SENAMHI borra cada día de
+lluvia a los 15 días.
+
+Las 31 capas tal como llegaron están 90 días en el artefacto `capas-senamhi` de cada corrida.
 
 | Código | Qué pasó | Qué hacer |
 |---|---|---|

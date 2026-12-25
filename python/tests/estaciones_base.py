@@ -16,6 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from enso.estaciones import lluvia, revisa, satelite
 
@@ -57,6 +58,13 @@ def con_satelite(carpeta: Path) -> Path:
         for d, mm in zip(z["dias"], z["mm"]):
             satelite.guarda(carpeta, date.fromisoformat(str(d)), np.where(mm < 0, np.nan, mm / 10))
     return carpeta
+
+
+@pytest.fixture(scope="module")
+def corrida(tmp_path_factory):
+    """La carpeta y el documento de una corrida completa sobre las respuestas reales. No se toca: se copia."""
+    carpeta = con_satelite(tmp_path_factory.mktemp("archivo"))
+    return carpeta, revisa.corre(carpeta, AHORA, servidor(*capas()), sin_red)
 
 
 def corre_un_dia_antes(prec: dict[int, list], suma: dict[int, list]) -> tuple[dict[int, list], dict[int, list]]:

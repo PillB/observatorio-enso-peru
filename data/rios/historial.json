@@ -1,6 +1,6 @@
 {
  "fuentes": [
-  "CAMELS-PE v1.0.1, https://zenodo.org/records/21195425, CC BY 4.0",
+  "Llauca, H., Montesinos-Caceres, C., Gutierrez-Reynaga, M. y Lavado-Casimiro, W. (2026). CAMELS-PE: Catchment Attributes and Meteorology for Large-sample Studies in Peru, v1.0.1. https://doi.org/10.5281/zenodo.21195425. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.es. Aquí se pasó la lámina diaria a caudal y se contaron las crecidas.",
   "Memoria de desastres del observatorio, public/assets/historico/eventos.zip"
  ],
  "caudal": "media diaria, 1981-01-01 a 2025-12-31",
@@ -12,44 +12,44 @@
   {
    "desde": 0.3,
    "hasta": 0.5,
-   "crecidas": 864,
-   "conRegistro": 8
+   "crecidas": 963,
+   "conRegistro": 9
   },
   {
    "desde": 0.5,
    "hasta": 0.7,
-   "crecidas": 450,
-   "conRegistro": 8
+   "crecidas": 490,
+   "conRegistro": 10
   },
   {
    "desde": 0.7,
    "hasta": 0.85,
-   "crecidas": 200,
-   "conRegistro": 8
+   "crecidas": 212,
+   "conRegistro": 7
   },
   {
    "desde": 0.85,
    "hasta": 1.0,
-   "crecidas": 129,
+   "crecidas": 137,
    "conRegistro": 15
   },
   {
    "desde": 1.0,
    "hasta": 1.25,
-   "crecidas": 98,
-   "conRegistro": 16
+   "crecidas": 109,
+   "conRegistro": 17
   },
   {
    "desde": 1.25,
    "hasta": 1.5,
-   "crecidas": 42,
-   "conRegistro": 8
+   "crecidas": 46,
+   "conRegistro": 7
   },
   {
    "desde": 1.5,
    "hasta": null,
-   "crecidas": 38,
-   "conRegistro": 9
+   "crecidas": 42,
+   "conRegistro": 11
   }
  ],
  "estaciones": [
@@ -122,8 +122,22 @@
       "rojo": 0.109,
       "tasaFija": 0.113
      },
-     "aucCurva": 0.79,
-     "aucRojo": 0.64
+     "aucCaudal": 0.79,
+     "aucRojo": 0.64,
+     "ventajaAuc": {
+      "valor": 0.148,
+      "ic95": [
+       0.045,
+       0.251
+      ]
+     },
+     "ventajaBrier": {
+      "valor": 0.002,
+      "ic95": [
+       -0.012,
+       0.014
+      ]
+     }
     },
     {
      "corte": 2000,
@@ -134,8 +148,22 @@
       "rojo": 0.105,
       "tasaFija": 0.109
      },
-     "aucCurva": 0.78,
-     "aucRojo": 0.62
+     "aucCaudal": 0.78,
+     "aucRojo": 0.62,
+     "ventajaAuc": {
+      "valor": 0.159,
+      "ic95": [
+       0.046,
+       0.274
+      ]
+     },
+     "ventajaBrier": {
+      "valor": 0.003,
+      "ic95": [
+       -0.008,
+       0.015
+      ]
+     }
     },
     {
      "corte": 2005,
@@ -146,8 +174,22 @@
       "rojo": 0.11,
       "tasaFija": 0.116
      },
-     "aucCurva": 0.8,
-     "aucRojo": 0.63
+     "aucCaudal": 0.8,
+     "aucRojo": 0.63,
+     "ventajaAuc": {
+      "valor": 0.168,
+      "ic95": [
+       0.048,
+       0.297
+      ]
+     },
+     "ventajaBrier": {
+      "valor": 0.003,
+      "ic95": [
+       -0.011,
+       0.016
+      ]
+     }
     },
     {
      "corte": 2010,
@@ -158,15 +200,29 @@
       "rojo": 0.112,
       "tasaFija": 0.123
      },
-     "aucCurva": 0.83,
-     "aucRojo": 0.66
+     "aucCaudal": 0.83,
+     "aucRojo": 0.66,
+     "ventajaAuc": {
+      "valor": 0.168,
+      "ic95": [
+       0.02,
+       0.308
+      ]
+     },
+     "ventajaBrier": {
+      "valor": 0.001,
+      "ic95": [
+       -0.014,
+       0.015
+      ]
+     }
     }
    ]
   },
   {
    "codigo": "201201",
    "nombre": "Puente Sánchez Cerro",
-   "rojo": 1800,
+   "rojo": 1900,
    "areaKm2": 7507.306,
    "aniosConDato": 13,
    "placebo": {
@@ -175,13 +231,13 @@
     "p": 0.0
    },
    "explica": true,
-   "crecidas": 29,
+   "crecidas": 27,
    "conRegistro": 7,
    "tramos": [
     {
      "desde": 0.3,
      "hasta": 0.5,
-     "crecidas": 6,
+     "crecidas": 5,
      "conRegistro": 0
     },
     {
@@ -199,20 +255,20 @@
     {
      "desde": 0.85,
      "hasta": 1.0,
-     "crecidas": 2,
+     "crecidas": 3,
      "conRegistro": 1
     },
     {
      "desde": 1.0,
      "hasta": 1.25,
      "crecidas": 2,
-     "conRegistro": 0
+     "conRegistro": 1
     },
     {
      "desde": 1.25,
      "hasta": 1.5,
-     "crecidas": 2,
-     "conRegistro": 1
+     "crecidas": 0,
+     "conRegistro": 0
     },
     {
      "desde": 1.5,
@@ -231,44 +287,31 @@
    "areaKm2": 2363.302,
    "aniosConDato": 42,
    "placebo": {
-    "n": 2,
-    "percentil": null,
-    "p": null
-   },
-   "explica": false
-  },
-  {
-   "codigo": "4726E508",
-   "nombre": "Yonán",
-   "rojo": 720,
-   "areaKm2": 3291.25,
-   "aniosConDato": 40,
-   "placebo": {
     "n": 6,
-    "percentil": 0.76,
-    "p": 0.0138
+    "percentil": 0.77,
+    "p": 0.0105
    },
    "explica": true,
-   "crecidas": 39,
-   "conRegistro": 2,
+   "crecidas": 81,
+   "conRegistro": 3,
    "tramos": [
     {
      "desde": 0.3,
      "hasta": 0.5,
-     "crecidas": 27,
+     "crecidas": 63,
      "conRegistro": 0
     },
     {
      "desde": 0.5,
      "hasta": 0.7,
-     "crecidas": 9,
-     "conRegistro": 1
+     "crecidas": 15,
+     "conRegistro": 3
     },
     {
      "desde": 0.7,
      "hasta": 0.85,
      "crecidas": 3,
-     "conRegistro": 1
+     "conRegistro": 0
     },
     {
      "desde": 0.85,
@@ -293,6 +336,80 @@
      "hasta": null,
      "crecidas": 0,
      "conRegistro": 0
+    }
+   ],
+   "publicable": false,
+   "adelante": []
+  },
+  {
+   "codigo": "4724D566",
+   "nombre": "Cirato",
+   "rojo": 283.04,
+   "areaKm2": 1611.901,
+   "aniosConDato": 16,
+   "placebo": {
+    "n": 1,
+    "percentil": null,
+    "p": null
+   },
+   "explica": false
+  },
+  {
+   "codigo": "4726E508",
+   "nombre": "Yonán",
+   "rojo": 300,
+   "areaKm2": 3291.25,
+   "aniosConDato": 40,
+   "placebo": {
+    "n": 6,
+    "percentil": 0.76,
+    "p": 0.0138
+   },
+   "explica": true,
+   "crecidas": 138,
+   "conRegistro": 3,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 64,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 34,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 12,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 7,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 11,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 6,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 4,
+     "conRegistro": 2
     }
    ],
    "publicable": false,
@@ -423,7 +540,7 @@
   {
    "codigo": "4724966C",
    "nombre": "Sayán",
-   "rojo": 86,
+   "rojo": 75,
    "areaKm2": 2854.788,
    "aniosConDato": 38,
    "placebo": {
@@ -754,7 +871,7 @@
   {
    "codigo": "204504",
    "nombre": "Ocoña",
-   "rojo": 580,
+   "rojo": 950,
    "areaKm2": 15335.112,
    "aniosConDato": 17,
    "placebo": {
@@ -850,6 +967,19 @@
    ],
    "publicable": false,
    "adelante": []
+  },
+  {
+   "codigo": "472935F2",
+   "nombre": "Intihuatana Km 105",
+   "rojo": 802.75,
+   "areaKm2": 9576.154,
+   "aniosConDato": 12,
+   "placebo": {
+    "n": 2,
+    "percentil": null,
+    "p": null
+   },
+   "explica": false
   },
   {
    "codigo": "47251282",

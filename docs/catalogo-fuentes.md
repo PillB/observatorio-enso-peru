@@ -478,6 +478,6 @@ la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió
 | ERSSTv6 Niño 1+2 en el CPC | El CPC solo publica Niño 3.4 en v6; Niño 1+2 se toma de PSL |
 | Estado de alerta en la portada del ENFEN | Se toma del comunicado, que es el documento oficial |
 | GloFAS (ríos, vía Open-Meteo) | El 24-12-2026 daba 0,05 a 2,25 m³/s para el río Piura con la ciudad inundada: no sirve en la costa |
-| Lluvia del GOES-19 (`ABI-L2-RRQPEF`) para el control de pluviómetros | Explica menos que CMORPH2 la lluvia medida (pérdida de 0,422 contra 0,418) y pesa ocho veces más |
-| GEOGLOWS v2 para el rojo de los ríos | En El Tigre acertó 12 de 41 crecidas en rojo, y 38 de sus 50 alarmas fueron falsas |
+| Lluvia del GOES-19 (`ABI-L2-RRQPEF`) para el control de pluviómetros | Explicó un poco menos que CMORPH2 la lluvia medida (prueba de diciembre de 2026, sin código guardado) y pesa ocho veces más |
+| GEOGLOWS v2 para el rojo de los ríos | En El Tigre no reconoció la mayoría de las crecidas en rojo (prueba de diciembre de 2026, sin código guardado). Para el rojo se usa lo que mide la estación |
 | BoM SOI | Se usa solo para validar el SOI Troup calculado |
