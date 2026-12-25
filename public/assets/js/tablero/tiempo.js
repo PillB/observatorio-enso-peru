@@ -1,6 +1,8 @@
 // Horas y días del tablero, siempre en hora de Lima (UTC−5, sin horario de verano). ``ahora`` va en milisegundos.
 import { MES_CORTO } from '../lib/format.js';
 
+export const MES = MES_CORTO;
+
 export const HORA = 3600e3;
 export const DIA = 24 * HORA;
 const LIMA = -5 * HORA;

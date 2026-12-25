@@ -363,10 +363,19 @@ test('una medida vence al terminar su día en Lima', () => {
   assert.deepEqual([con('2027-01-05T04:59:59Z'), con('2027-01-05T05:00:00Z')], [false, true]);
 });
 
-test('las señales sin modelo no llevan ningún porcentaje', () => {
-  const d = copia();
-  d.externo.indicadores.push({ ...structuredClone(PLANTILLA), id: 'embalse:X', dimension: 'agua', nombre: 'Llenado del embalse', unidad: '%', valor: 12.2 });
-  assert.doesNotMatch(JSON.stringify(senales(d, AHORA)), /%/);
+test('señales: el embalse más vacío, con su porcentaje; el de un modelo no se dice', () => {
+  const con = (clase, ...lista) => {
+    const d = { ...copia(), interno: null };
+    d.externo.fuentes.push({ ...d.externo.fuentes[0], id: 'prueba', clase });
+    d.externo.indicadores = lista.map(([id, nombre, lugar, valor, unidad = '%', rango = null]) => ({ ...structuredClone(PLANTILLA), id, fuente: 'prueba', dimension: 'agua', nombre, unidad, valor, nivel: rango === null ? null : { ...PLANTILLA.nivel, rango }, ambito: { nivel: 'punto', codigo: lugar, nombre: lugar } }));
+    return senales(d, AHORA).find((s) => s.titulo === 'Ambientales').texto;
+  };
+  const cortes = ['agua-cortes:PE', 'Cortes de agua en curso', 'Perú', 5, 'cortes'];
+  const lagunas = ['embalse:L', 'Llenado del embalse', 'Lagunas (Lima)', 50.1], poechos = ['embalse:P', 'Llenado del embalse', 'Poechos (Piura)', 12.22];
+  assert.equal(con('observado', cortes, lagunas, poechos), 'Embalse Poechos (Piura): lleno al 12 %');
+  assert.equal(con('observado', cortes), 'Cortes de agua en curso: 5 cortes (Perú)');
+  assert.equal(con('observado', poechos, ['aviso-x:1', 'Aviso de agua', 'Tumbes', 2, 'nivel', 2]), 'Aviso de agua (Tumbes)');
+  assert.doesNotMatch(con('modelo', ['sequia:1', '% de sequía', 'Tumbes', 40]), /%|40/);
 });
 
 test('una corrida de hace dos días se dice vieja', () => {

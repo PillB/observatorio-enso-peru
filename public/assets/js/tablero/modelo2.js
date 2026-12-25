@@ -3,7 +3,7 @@
 import { fmtNumber } from '../lib/format.js';
 import { indicadores } from './afuera.js';
 import { porLugar, sedesActivas } from './contraste.js';
-import { cifra, enumera, PALABRA } from './modelo1.js';
+import { cifra, enumera, nombreDe, PALABRA } from './modelo1.js';
 import { diaLima, diaSemana, fechaCorta, finDelDia, horasDesde, ms, sumaDias } from './tiempo.js';
 
 export const FUERTE = 'lluvia24h>20mm';
@@ -144,27 +144,46 @@ export function zonas(docs, ahora) {
 // --- Medidas y señales --------------------------------------------------------------------------------------------
 
 export const AREA = { seguridad: 'Seguridad', canales: 'Canales', mantenimiento: 'Mantenimiento', personas: 'Personas', gestion_riesgo: 'Gestión del riesgo', otra: 'Otra área' };
+export const MEDIDA = { propuesta: 'Propuesta', aprobada: 'Aprobada', en_curso: 'En curso', terminada: 'Terminada', descartada: 'Descartada' };
 export const PLAZO = { corto: 'Corto plazo', mediano: 'Mediano plazo', largo: 'Largo plazo' };
 const ORDEN_PLAZO = ['corto', 'mediano', 'largo'];
 
-/** Las medidas vivas, las vencidas primero. Una medida vence al terminar su día en Lima. */
+/** Lo que espera una decisión: una propuesta, o una medida que ya venció. */
+const espera = (m) => m.vencida || m.estado === 'propuesta';
+export const porDecidir = (lista) => lista.filter((m) => m.estado === 'propuesta').length;
+
+/** Las medidas vivas: primero las que esperan una decisión, de la que vence antes a la que vence después. Una medida vence al
+ * terminar su día en Lima. */
 export function medidas(interno, ahora) {
   const vivas = (interno?.registros || []).filter((r) => r.tipo === 'medida' && !['terminada', 'descartada'].includes(r.estado));
   return vivas.map((m) => ({ ...m, vencida: Boolean(m.vence) && ahora >= finDelDia(m.vence) }))
-    .sort((a, b) => b.vencida - a.vencida || ORDEN_PLAZO.indexOf(a.plazo) - ORDEN_PLAZO.indexOf(b.plazo) || (a.vence || '9').localeCompare(b.vence || '9'));
+    .sort((a, b) => espera(b) - espera(a) || (espera(a) ? (a.vence || '9').localeCompare(b.vence || '9') : 0) || ORDEN_PLAZO.indexOf(a.plazo) - ORDEN_PLAZO.indexOf(b.plazo) || (a.vence || '9').localeCompare(b.vence || '9'));
 }
 
 const SENALES = [['Sociales', ['social']], ['Ambientales', ['agua', 'quebradas']], ['Alimentos', ['alimentos']], ['Producción', []]];
 
-/** Señales que no tienen un modelo detrás: se cuenta lo que hay, sin probabilidad ni porcentaje. */
+/** Qué señal va: la de más nivel; si ninguna está en aviso, el embalse más vacío, que es el que puede dejar sin agua. */
+function primeroSenal(a, b) {
+  const embalse = (i) => i.familia === 'embalse' && i.valor !== null;
+  return (b.rango || 0) - (a.rango || 0) || embalse(b) - embalse(a) || (embalse(a) ? a.valor - b.valor : (b.rango ?? -1) - (a.rango ?? -1));
+}
+
+/** Un porcentaje observado se dice; el de un modelo, no: aquí se leería como la probabilidad de que pase. */
+function dichoSenal(i) {
+  if (i.familia === 'embalse' && i.valor !== null) return `Embalse ${i.ambito.nombre}: lleno al ${fmtNumber(i.valor)} %`;
+  const calla = i.clase === 'modelo' && i.unidad.includes('%');
+  const numero = calla ? '' : cifra(i), nombre = calla ? i.nombre.replace(/\s*%/g, '') : nombreDe(i);
+  return `${nombre}${numero ? `: ${numero}` : ''} (${i.ambito.nombre})`;
+}
+
+/** Señales que no tienen un modelo detrás: se cuenta lo que hay, sin probabilidad. */
 export function senales(docs, ahora) {
   const todos = indicadores(docs, ahora);
   return SENALES.map(([titulo, dimensiones]) => {
     if (!dimensiones.length) return { titulo, texto: 'Sin fuente todavía', hay: false };
-    const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort((a, b) => (b.rango ?? -1) - (a.rango ?? -1));
+    const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort(primeroSenal);
     if (!i) return { titulo, texto: 'Sin dato: se registra a mano', hay: false };
-    const numero = i.unidad.includes('%') ? '' : cifra(i);
-    return { titulo, texto: `${i.nombre.replace(/\s*%/g, '')}${numero ? `: ${numero}` : ''} (${i.ambito.nombre})`, hay: true };
+    return { titulo, texto: dichoSenal(i), hay: true };
   });
 }
 

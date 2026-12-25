@@ -1,18 +1,18 @@
 // El tablero: ingreso, consulta cada minuto, dos pantallas y el modo sala. Sin sesión no se dibuja ni un dato.
 import { $, html } from '../lib/dom.js';
-import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { avances } from './avances.js';
 import { avisos } from './avisos.js';
 import { deAyer } from './ayer.js';
 import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
-import { registros, tablaMedidas, tablaPeligros } from './detalle.js';
+import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
 import { conPlazo, Tarda } from './espera.js';
-import { adentro, afuera, conAyer, fuentesAlDia, titular, vencidos } from './modelo1.js';
+import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
+import { adentro, afuera, conAyer, titular } from './modelo1.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
-import { CABEN, detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
+import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
 import { abrirDetalle, cierraDetalle } from './piezas.js';
@@ -22,7 +22,7 @@ import { sala } from './sala.js';
 import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
-import { cuando, diaLima, fechaCorta, hace, horasDesde, reloj } from './tiempo.js';
+import { diaLima, fechaCorta, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
 const RUTAS = { '#/viene': 2 };
@@ -78,13 +78,9 @@ function nombreZona(docs, codigo) {
   return lugares.find((a) => a.codigo === codigo)?.nombre || DEP_NAMES[codigo] || `la zona ${codigo}`;
 }
 
-function franja(v) {
-  const f = fuentesAlDia(v.docs.externo, v.t), venc = vencidos(v.bloques);
-  const corte = v.docs.externo ? cuando(v.docs.externo.corte, v.t) : 'sin dato';
-  return html`<ul class="tb-franja">
-    <li>Corte <b>${corte}</b></li><li>Fuentes al día <b>${f ? `${f.bien} de ${f.total}` : 'sin dato'}</b></li>
-    <li>Datos internos vencidos <b>${venc === null ? 'sin dato' : fmtNumber(venc)}</b></li></ul>`;
-}
+const datoFranja = ({ que, cuanto, abre: accion }) => html`<li>${que} ${accion ? html`<button type="button" class="tb-link" data-${accion}>${cuanto}<span class="visually-hidden">: ver cuáles</span></button>` : html`<b>${cuanto}</b>`}</li>`;
+
+const hayDemo = (v) => Object.values(v.demo).some(Boolean);
 
 const FRASE = {
   1: (v) => titular(v.filas, v.contraste),
@@ -95,9 +91,8 @@ const FRASE = {
 const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
 
 function cabecera(v, e) {
-  const demo = Object.values(v.demo).some(Boolean);
-  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${demo ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
-    <div class="tb-cab-2">${franja(v)}<nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
+  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${hayDemo(v) ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
+    <div class="tb-cab-2"><ul class="tb-franja">${franja(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
     <div class="tb-botones"><button type="button" class="tb-btn" data-sala aria-pressed="${String(modo.activo())}">Modo sala</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...avisos(e, v.docs, v.t), ...modo.avisos(ahora())].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
@@ -122,7 +117,7 @@ const NOMBRE_HOJA = { 1: 'Cómo amaneció', 2: 'Lo que viene', 3: 'Detalle' };
 /** Lo que encabeza cada hoja impresa: sin la fecha entera, un papel de ayer pasa por el de hoy. */
 function paraPapel(n, v, e) {
   const t = new Date(v.t).toISOString();
-  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${Object.values(v.demo).some(Boolean) ? ' · DATOS DE EJEMPLO' : ''}</span>
+  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${hayDemo(v) ? ' · DATOS DE EJEMPLO' : ''} · ${franja(v).map((x) => `${x.que} ${x.cuanto}`).join(' · ')}</span>
     ${avisos(e, v.docs, v.t).map((a) => html`<span>${a}</span>`)}</div>`;
 }
 
@@ -151,7 +146,8 @@ function dibuja(e) {
 
 // --- Detalle, sesión y botones ------------------------------------------------------------------------------------
 
-const abre = (titulo, cuerpo) => abrirDetalle($('#detalle'), titulo, cuerpo);
+const abre = (titulo, cuerpo) => abrirDetalle($('#detalle'), titulo, cuerpo, hayDemo(vista));
+const zona = (codigo) => nombreZona(vista.docs, codigo);
 
 const BLOQUE = {
   continuidad: ['R1', 'R2', 'R3', 'R4', 'R7'], infraestructura: ['R6'], salud_personal: ['R5'], equipo_seguridad: [], entorno: ['R1', 'R3'], inspeccion: ['R6'],
@@ -176,10 +172,9 @@ function tema(id) {
 
 function detalleBloque(id, b) {
   const suyas = vista.contraste.lineas.flatMap((x) => x.incluye).filter((x) => BLOQUE[id].includes(x.regla));
-  const faltan = vista.docs.interno.faltantes.filter((f) => f.tipo === id);
   return html`${b ? html`<p><b>${b.grande}</b>: ${b.texto}. ${b.extra}</p>` : ''}
-    ${registros(id, vista, (codigo) => nombreZona(vista.docs, codigo))}
-    ${faltan.length ? html`<h3>Vencidos o sin reporte</h3><ul>${faltan.map((f) => html`<li>${f.ambito}: ${f.ultimoCorte ? `último ${hace(horasDesde(f.ultimoCorte, vista.t))}` : 'nunca reportó'}; el plazo es de ${f.maxHoras} h</li>`)}</ul>` : ''}
+    ${registros(id, vista, zona)}
+    ${faltantes(id, vista, zona)}
     ${suyas.length ? html`<h3>Por verificar</h3>${detalleGrupo(suyas, vista.t)}` : html`<p>Nada por verificar en este bloque.</p>`}`;
 }
 
@@ -224,12 +219,14 @@ const ACCIONES = {
   dimension: abreTema,
   bloque: abreTema,
   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
-  todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.slice(CABEN).flatMap((x) => x.incluye), vista.t)),
+  todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t)),
   zona: detalleDeZona,
   zonas: () => abre('Todas las zonas', tablaZonas(vista.zonas)),
   tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias)),
   medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`),
   verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || [])),
+  fuentes: () => abre('Fuentes de afuera', detalleFuentes(vista.docs.externo, vista.t)),
+  vencidos: () => abre('Datos internos vencidos', detalleVencidos(vista.bloques, vista.t, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona))),
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),
   imprimir: () => window.print(),

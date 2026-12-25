@@ -41,6 +41,7 @@
 .tb-cab-2 { display: flex; align-items: center; gap: 1.2rem; margin-top: 0.35rem; }
 .tb-franja { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; margin: 0; padding: 0; color: var(--fg-2); font-size: 0.92rem; }
 .tb-franja b { color: var(--fg); }
+.tb-franja .tb-link { padding: 0; }
 .tb-nav { margin-left: auto; display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .tb-nav a { padding: 0.4rem 0.8rem; font-size: 0.88rem; font-weight: 600; color: var(--fg-2); text-decoration: none; background: var(--bg-elev); }
 .tb-nav a[aria-current] { background: var(--brand); color: var(--brand-ink); }
@@ -66,6 +67,9 @@
 .tb-pie { margin-top: auto !important; padding-top: 0.35rem; color: var(--fg-2); font-size: 0.86rem; }
 .tb-vacio { padding: 1rem 0; color: var(--fg-2); }
 .tb-linea { display: block; color: var(--fg-2); font-size: 0.88rem; }
+.tb-hora small { font-size: inherit; }
+.tb-fila .tb-hora { text-align: right; }
+.tb-fila .tb-hora small { display: block; }
 .tb-hora { color: var(--fg-3); font-size: 0.85rem; white-space: nowrap; }
 
 /* Etiquetas: color y palabra */
@@ -98,7 +102,7 @@
 .tb-evid dt { color: var(--fg-3); }
 .tb-evid dd { margin: 0; }
 .tb-fuente, .tb-fuente .tb-hora { color: var(--fg-3); font-size: 0.82rem; }
-.tb-accion { margin-top: 0.15rem !important; font-weight: 700; color: var(--brand); font-size: 0.92rem; display: flex; justify-content: space-between; gap: 0.6rem; }
+.tb-accion { margin-top: 0.15rem !important; font-weight: 700; font-size: 0.92rem; display: flex; justify-content: space-between; gap: 0.6rem; }
 .tb-bloque { display: flex; flex-direction: column; justify-content: center; }
 .tb-bloque-cab { display: flex; align-items: center; gap: 0.5rem; }
 .tb-bloque-cab .tb-hora { margin-left: auto; }
@@ -158,6 +162,7 @@
 .tb-dialogo[open] { display: flex; flex-direction: column; }
 .tb-dialogo::backdrop { background: rgba(8, 18, 29, 0.55); }
 .tb-dialogo-cab { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); }
+.tb-dialogo-cab .tb-ejemplo { margin-left: auto; }
 .tb-dialogo-cab h2 { margin: 0; font-size: 1.25rem; outline: 0; }
 .tb-dialogo-cuerpo { padding: 0.8rem 1rem 1rem; overflow: auto; }
 .tb-dialogo h3 { margin: 0.8rem 0 0.3rem; }

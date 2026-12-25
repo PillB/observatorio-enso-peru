@@ -207,3 +207,41 @@ def test_elegir_un_tema_con_teclado_no_pierde_el_foco(abre):  # noqa: F811
     assert page.evaluate("document.activeElement.getAttribute('href')") == "#/detalle/rios"
     page.keyboard.press("Tab")
     assert page.evaluate("document.activeElement.getAttribute('href')") == "#/detalle/quebradas"
+
+
+# --- Las listas detrás de un número ---------------------------------------------------------------------------------------
+
+def test_los_numeros_de_la_franja_abren_cuales_son_y_salen_en_el_papel(abre):  # noqa: F811
+    page, _ = abre()
+    page.get_by_role("button", name="3 de 5").click()
+    ventana = page.locator("#detalle")
+    assert ventana.locator("tbody th").first.inner_text().startswith("CDC Perú")
+    assert "21 días" in ventana.locator("tbody tr").first.inner_text() and "Salud" in ventana.locator("tbody tr").first.inner_text()
+    assert ventana.locator("tbody tr").count() == 5
+    assert ventana.locator(".tb-dialogo-cab .tb-ejemplo").inner_text() == "Datos de ejemplo"
+    page.keyboard.press("Escape")
+    page.click("[data-vencidos]")
+    assert "Agencia de ejemplo 3" in ventana.inner_text() and "12 h" in ventana.inner_text()
+    page.keyboard.press("Escape")
+    page.emulate_media(media="print")
+    for papel in page.locator(".tb-papel:visible").all_inner_texts():
+        assert "Corte de afuera 07:00 · Fuentes al día 3 de 5 · Datos internos vencidos 1" in papel
+
+
+def test_ver_todo_lista_tambien_lo_que_ya_estaba_a_la_vista(abre):  # noqa: F811
+    docs = _lleno()
+    sede = next(r for r in docs["interno"]["registros"] if r["id"] == "sede:DEMO-03")
+    docs["interno"]["registros"] += [{**sede, "id": f"sede:DEMO-{k}", "sede": f"DEMO-{k}", "nombre": f"Agencia de ejemplo {k}", "ubigeo": f"{k}0101"} for k in range(10, 16)]
+    page, _ = abre(docs)
+    a_la_vista = page.locator(".tb-centro .tb-tarjeta").count()
+    boton = page.locator("[data-todas]")
+    total = int(boton.inner_text().split("(")[1].rstrip(")"))
+    boton.click()
+    assert page.locator("#detalle .tb-tarjeta").count() == total > a_la_vista
+    assert page.locator("#detalle .tb-tarjeta h3").first.inner_text() == page.locator(".tb-centro .tb-tarjeta h3").first.inner_text()
+
+
+def test_lo_que_hay_que_hacer_no_parece_un_enlace(abre):  # noqa: F811
+    page, _ = abre()
+    color = "e => getComputedStyle(e).color"
+    assert page.locator(".tb-accion span").first.evaluate(color) == page.locator(".tb-tarjeta h3").first.evaluate(color)

@@ -1,6 +1,6 @@
 // Pantalla 2, «Lo que viene». Solo dibuja; las lecturas y el orden los decide modelo2.js.
 import { html } from '../lib/dom.js';
-import { AREA, PLAZO, comprobada, porciento } from './modelo2.js';
+import { AREA, comprobada, MEDIDA, PLAZO, porciento, porDecidir } from './modelo2.js';
 import { chip } from './piezas.js';
 import { cuando, diaSemana, fechaCorta, hace } from './tiempo.js';
 
@@ -36,7 +36,14 @@ const filaZona = (z) => html`<tr><th scope="row"><button type="button" class="tb
 export const tablaZonas = (zonas) => html`<table class="tb-tabla tb-zonas"><thead><tr><th scope="col">Zona</th><th scope="col">Qué viene</th><th scope="col">Qué está expuesto</th><th scope="col">Capacidad hoy</th><th scope="col">Falta recuperar</th></tr></thead><tbody>${zonas.map(filaZona)}</tbody></table>`;
 
 export const filaMedida = (m) => html`<li>${m.vencida ? chip('vencida', 'Vencida') : chip('conteo', m.vence ? fechaCorta(m.vence) : 'Sin fecha')}
-  <span><b>${m.titulo}</b> <span class="tb-linea">${PLAZO[m.plazo]} · ${AREA[m.area]}${m.vencida ? ` · venció el ${fechaCorta(m.vence)}` : ''}</span></span></li>`;
+  <span><b>${m.titulo}</b> <span class="tb-linea">${MEDIDA[m.estado]} · ${PLAZO[m.plazo].toLowerCase()} · ${AREA[m.area]}${m.vencida ? ` · ${fechaCorta(m.vence)}` : ''}</span></span></li>`;
+
+/** Cuántas esperan una decisión y el botón que las abre todas. Va en el título: debajo de la lista quitaba un renglón. */
+function abreMedidas(medidas) {
+  const n = medidas.length, faltan = porDecidir(medidas);
+  if (!faltan && n <= MEDIDAS) return '';
+  return html`<button type="button" class="tb-link" data-medidas>${faltan ? `Por decidir: ${faltan} de ${n}` : `Ver las ${n}`}<span class="visually-hidden"> medidas</span></button>`;
+}
 
 function origen(corrida, comprobado, ahora) {
   if (!corrida) return 'No llegó ninguna corrida del modelo';
@@ -56,9 +63,8 @@ export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corri
       ${zonas.length ? tablaZonas(zonas.slice(0, ZONAS_RIESGO)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
       ${zonas.length > ZONAS_RIESGO ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
       ${propias(avances)}</section>
-    <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${demo.interno ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
+    <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${abreMedidas(medidas)}${demo.interno ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
       ${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, MEDIDAS).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
-      ${medidas.length > MEDIDAS ? html`<p class="tb-pie"><button type="button" class="tb-link" data-medidas>Ver las ${medidas.length} medidas</button></p>` : ''}
       <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}</dd></div>`)}</dl></section>
   </div>`;
 }
