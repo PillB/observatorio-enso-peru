@@ -396,6 +396,6 @@ def test_every_published_row_of_an_unread_report_says_so(published_rows):
 
 def test_a_death_that_only_a_second_report_counts_is_published(published_rows):
     # Tambo (Ayacucho): el reporte 14158 trae 8 ha y el 14436, una persona fallecida. Paccaritambo: «sin 3.1».
-    dead = {r["Id"]: (r["Fallecidos"], float(r["HectareasCultivo"] or 0)) for r in published_rows
+    dead = {r["Id"]: (float(r["Fallecidos"] or 0), float(r["HectareasCultivo"] or 0)) for r in published_rows
             if r["Id"] in ("sinpad-272958", "sinpad-274113")}
-    assert dead == {"sinpad-272958": ("1", 8.0), "sinpad-274113": ("1", 3.5)}
+    assert dead == {"sinpad-272958": (1, 8), "sinpad-274113": (1, 3.5)}

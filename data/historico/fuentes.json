@@ -267,10 +267,14 @@
       "registros": 4183,
       "corroboran": 18150,
       "cuadrosSinLeer": {
-        "los rubros no calzan con las columnas": 44,
-        "el número de cifras no cuadra con el de columnas": 22,
-        "cifras que no caen bajo una columna": 3
-      }
+        "los rubros no calzan con las columnas": 41,
+        "cifras fuera de un cuadro": 33,
+        "el número de cifras no cuadra con el de columnas": 23,
+        "una cifra que no se entiende": 3,
+        "cifras que no caen bajo una columna": 2,
+        "sin la sección de daños": 1
+      },
+      "reportesLeidos": 7481
     },
     {
       "id": "elperuano-emergencias",
@@ -1835,7 +1839,7 @@
       "tipo": "referencia"
     }
   ],
-  "generado": "2026-12-25T05:14:27Z",
+  "generado": "2026-12-25T05:59:15Z",
   "enlace": {
     "coen: corrobora (código SINPAD)": 5733,
     "coen: corrobora (lugar y fecha)": 12379,
