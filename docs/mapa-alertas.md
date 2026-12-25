@@ -107,8 +107,8 @@ incertidumbre. En la lista de alertas, cada aviso con un centro poblado, un río
   vuelve a traer filas, da el nivel a los avisos que el GeoServer no cubra. En ese caso el grupo de alertas de
   `feed.json` dice de qué copia salen (`levelsFrom`: `copyAt`, `archive`, cuántos avisos trae), cada nivel enlaza el
   aviso y la copia archivada (`severity.basisUrl`, `severity.basisArchive`), una copia de más de 36 horas anota
-  `senamhi-avisos-stale` y una sin filas legibles `senamhi-avisos-unread`. Desde el 17-12 la copia no trae filas, así
-  que `senamhi-avisos-unread` es esperable mientras el SENAMHI no cambie de nuevo; lo que importa es `idesep-unread`.
+  `senamhi-avisos-stale`, y si no se lee ni la lista del servicio de la aplicación ni la página, `senamhi-avisos-unread`:
+  los avisos que ni Telegram ni el COEN difunden no se ven hasta que vuelva.
   Un aviso emitido después de la última corrida del pipeline queda «Nivel pendiente» hasta la corrida siguiente.
 - Los avisos meteorológicos traen regiones («costa norte y sierra»), no departamentos. Los departamentos están
   en el **PDF** que el COEN enlaza en la página de cada boletín (ver «Del aviso al documento»). El mensaje de

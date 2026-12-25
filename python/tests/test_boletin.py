@@ -7,7 +7,7 @@ import csv
 import io
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -615,10 +615,11 @@ def test_one_feed_cannot_count_as_two_channels():
     _row(end="2026-12-24", start="2026-12-23"),                               # termina antes que lo que dice el mensaje
 ], ids=["lugar", "viento", "oleaje", "terminado", "termina-antes"])
 def test_linking_a_real_red_warning_does_not_make_a_message_true(row):
-    """Quien tome el canal puede enlazar un aviso rojo de verdad. El nivel del mensaje sale entonces de la tabla, pero la
-    tabla no dice eso de Lima en esas fechas: el aviso sigue leído solo en Telegram."""
+    """Quien tome el canal puede enlazar un aviso rojo de verdad. El nivel del mensaje sale entonces de la tabla (si coinciden
+    los días; si no, el enlace no vale), pero la tabla no dice eso de Lima en esas fechas: el aviso sigue leído solo en Telegram."""
     fake = _fake_telegram(row)
-    assert fake["severity"]["basis"].startswith("nivel del aviso N° 533")
+    linked = row.start <= date(2026, 12, 24) and row.end >= date(2026, 12, 26)
+    assert fake["severity"]["basis"].startswith("nivel del aviso N° 533") == linked == ("aviso" in fake)
     ev = _event(_news([fake]), "alert-falso")
     assert ev["rank"] == 3 and ev["alone"] == {"15": IN_TELEGRAM}, ev
     # La corrida le pone además los mapas del aviso enlazado, que tampoco dicen eso (``fen``: viento, temperatura).
@@ -763,7 +764,7 @@ def test_warnings_that_two_channels_carry_are_not_labelled(dec_items):
     marca diga algo cuando aparece."""
     doc = _news([dec_items[TELEGRAM], dec_items[RAIN_24H]])
     new = {c["key"]: c for c in doc["changes"] if c["rule"] == "aviso-nuevo"}
-    assert set(new) == {TELEGRAM, RAIN_24H}
+    assert set(new) == {"senamhi-aviso-2026-533", RAIN_24H}  # el mensaje cita el mapa del aviso 533: es ese aviso
     assert not any("leído" in c["text"] or c.get("single") for c in new.values())
     assert doc["singleSource"] is None and "leído solo" not in doc["email"]["html"].lower()
 
