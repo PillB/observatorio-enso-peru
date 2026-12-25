@@ -10,7 +10,7 @@ Entre a `/admin/tablero.html` con la cuenta de su área. Funciona en el teléfon
 
 1. En Excel, seleccione la tabla de sedes **con su fila de títulos** y cópiela.
 2. En **Catálogo de sedes**, toque **Pegar desde Excel** y pegue.
-3. Lea la vista previa: qué es nuevo, qué cambia y qué hay que corregir.
+3. Lea la vista previa: qué es nuevo, qué cambia y qué hay que corregir. Se ven veinte filas, con las fallas primero; **Ver todas** abre el resto.
 4. Corrija ahí mismo o en Excel hasta que no quede nada por corregir, y toque **Guardar**.
 
 ## Para no equivocarse
@@ -28,7 +28,9 @@ Entre a `/admin/tablero.html` con la cuenta de su área. Funciona en el teléfon
 | Qué ve | Qué hacer |
 |---|---|
 | «Otra persona guardó este dato mientras usted escribía» | Compare las dos versiones y elija. Lo suyo no se perdió |
+| «Ese código ya existe» | Cámbielo, o toque **Abrir el guardado** para editar esa sede |
 | «Sin conexión» | No cierre la página. Cuando vuelva la red, toque **Guardar** otra vez |
+| «Tiene cambios sin guardar. ¿Salir igual?» | **Seguir aquí** los deja como estaban. **Salir sin guardar** los borra |
 | «La sesión venció» | Entre con la misma cuenta: lo que escribió sigue ahí |
 | Se equivocó y ya guardó | **Editar** y guardar de nuevo. **Historial** muestra lo anterior |
 | «Modo demostración» | Solo datos inventados: todavía no escriba nada real |

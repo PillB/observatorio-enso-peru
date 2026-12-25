@@ -2938,7 +2938,7 @@ def _log_coen_documents(stats: dict, known: int, max_tries: int, log: EventLog) 
         log.add("info", "news", "fetch", "coen-documents",
                 f"PDF del COEN: {stats['read']} leídos, {stats['failed']} sin leer (se reintentan hasta "
                 f"{max_tries} veces), {stats['waiting']} recientes sin copia del Perú, "
-                f"{stats['pending']} quedan para la próxima corrida.")
+                f"{stats['pending']} quedan para una próxima corrida o copia.")
     unread = stats["failed"] + stats["waiting"]
     if unread > max(3, known, stats["read"]):
         log.add("warning", "indeci-coen", "fetch", "coen-documents-failed",

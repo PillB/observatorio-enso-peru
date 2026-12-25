@@ -82,7 +82,7 @@ label { font-size: 0.9rem; color: var(--fg-2); }
 .gc-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 9px; font-size: 0.9rem; font-weight: 600; color: var(--fg-2); text-decoration: none; }
 .gc-nav a:hover { color: var(--fg); }
 .gc-nav a[aria-current='page'] { background: var(--bg-elev); color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
-@media (max-width: 560px) { .gc-nav { flex: 1 1 100%; justify-content: space-between; } .gc-nav a { flex: 1 1 auto; justify-content: center; padding: 0 8px; } }
+@media (max-width: 560px) { .gc-nav { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; justify-content: space-between; } .gc-nav a { flex: 1 1 auto; justify-content: center; padding: 0 8px; } }
 /* Analítica de uso (analitica.html). Versión A, azul; versión B, naranja: siempre con su letra al lado. */
 :root { --an-a: #2a78d6; --an-b: #eb6834; }
 :root[data-theme='dark'] { --an-a: #3987e5; --an-b: #d95926; }

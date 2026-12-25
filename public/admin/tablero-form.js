@@ -163,16 +163,16 @@ export function marcaFallas(form, fallas) {
 /**
  * El formulario de un tipo.
  *   inicial: valores de partida; sin: campos que no se preguntan; ctx: {sedes, departamentos} para las listas
- * → {nodos, lee(): registro listo para enviar, valida(registro): fallas}
+ * → {nodo, lee(ahora): registro listo para enviar; `ahora` es la hora que lleva si la persona no escribió otra}
  */
 export function formulario(tipo, inicial, { sin = [], ctx }) {
   const abierta = aLima(ahoraZ());
   const partes = dibujaCampos(camposDe(tipo, sin), { ...inicial, corte: inicial.corte ?? ahoraZ() }, ctx);
   const caja = h('div', { class: 'tc-campos', onchange: () => partes.refresca() }, partes.nodos);
-  const lee = () => {
+  const lee = (ahora = ahoraZ()) => {
     const r = partes.lee();
     // La hora que nadie tocó es «ahora», la de enviar y no la de abrir.
-    if (r.corte && aLima(r.corte) === abierta) r.corte = ahoraZ();
+    if (r.corte && aLima(r.corte) === abierta) r.corte = ahora;
     if (TIPOS[tipo].sinNota) r.nota = '';
     return tipo === 'salud_personal' ? suprimir(r) : r;
   };

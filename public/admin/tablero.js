@@ -4,25 +4,53 @@
 import { TIPOS } from './tablero-campos.js';
 import { vistaConfig } from './tablero-config.js';
 import { vistaTipo } from './tablero-lista.js';
+import { guardia } from './tablero-guardia.js';
 import { salida } from './salida.js';
-import { api, h, muestraCuenta, pon } from './tablero-piezas.js';
+import { api, conoceLugares, h, muestraCuenta, nombresDeUbigeo, pon } from './tablero-piezas.js';
 
 const $ = (id) => document.getElementById(id);
 const PROVISIONAL = { departments: {} };
-const cx = { me: null, sedes: [], departamentos: [], di, falla, sinSesion, ponSedes, dialogo };
 let actual = null;
+const abierto = guardia({ ventana: window, pregunta, direccion: () => { if (actual) history.replaceState(null, '', `#${actual}`); } });
+const cx = {
+  me: null, sedes: [], departamentos: [], di, falla, trae, sinSesion, ponSedes, dialogo, toca: abierto.toca, deja: abierto.deja,
+  /** Cada vista lo llama justo antes de dibujarse. `alVolver`: cómo se vuelve de ella a la lista. */
+  muestra(alVolver) {
+    if (!cx.me) throw new Error('Se salió mientras cargaba: no se dibuja nada.');
+    abierto.muestra(alVolver);
+    $('t-vista').inert = false;
+    di('');
+  },
+};
 
 function di(texto) {
   $('t-estado').textContent = texto || '';
 }
 
-function falla(e) {
+/** `avisa`: dónde decirlo si no es arriba de la página, por ejemplo junto al botón que se tocó. */
+function falla(e, avisa = di) {
+  di('');
   if (e.status === 401) sinSesion();
-  else di(e.status === undefined ? 'Algo falló en la página. Recárguela.' : e.message);
+  else avisa(e.status === undefined ? 'Algo falló en la página. Recárguela.' : e.message);
+}
+
+/** Trae otra vista. La de ahora se queda, sin poder tocarse, hasta que la nueva llegue: sin red no se pierde nada. */
+async function trae(f, alFallar = falla) {
+  const vista = $('t-vista'), foco = document.activeElement;
+  di('Cargando…');
+  vista.inert = true;
+  try {
+    await f();
+  } catch (e) {
+    vista.inert = false;
+    if (!cx.me) return;
+    foco?.focus();
+    alFallar(e);
+  }
 }
 
 function ponSedes(registros) {
-  cx.sedes = registros.map((s) => ({ id: s.sede, etiqueta: `${s.sede} · ${s.nombre}` })).sort((a, b) => a.id.localeCompare(b.id, 'es'));
+  cx.sedes = registros.map((s) => ({ id: s.sede, etiqueta: `${s.sede} · ${s.nombre}`, clientesDia: s.clientesDia, lugar: nombresDeUbigeo(s.ubigeo).join(' ') })).sort((a, b) => a.id.localeCompare(b.id, 'es'));
 }
 
 function dialogo(titulo, cuerpo) {
@@ -30,6 +58,20 @@ function dialogo(titulo, cuerpo) {
   pon(d, h('h2', { id: 't-dialogo-titulo', tabindex: '-1' }, titulo), cuerpo, h('div', { class: 'tc-pie' }, h('button', { type: 'button', class: 'btn', onclick: () => d.close() }, 'Cerrar')));
   d.showModal();
   d.querySelector('h2').focus();
+}
+
+/** «Tiene cambios sin guardar. ¿Salir igual?» Cerrar el cuadro es quedarse. */
+function pregunta() {
+  const d = $('t-dialogo');
+  if (d.open) return Promise.resolve(false);
+  return new Promise((listo) => {
+    let si = false;
+    const elige = (texto, clase, v) => h('button', { type: 'button', class: clase, onclick: () => { si = v; d.close(); } }, texto);
+    pon(d, h('h2', { id: 't-dialogo-titulo' }, 'Tiene cambios sin guardar. ¿Salir igual?'), h('p', {}, 'Lo que escribió aquí se borra.'),
+      h('div', { class: 'tc-pie' }, elige('Seguir aquí', 'btn btn-primary', false), elige('Salir sin guardar', 'btn', true)));
+    d.addEventListener('close', () => listo(si), { once: true });
+    d.showModal();
+  });
 }
 
 // --- Sesión -----------------------------------------------------------------------------------------------------------
@@ -44,8 +86,9 @@ function verIngreso(motivo) {
 }
 
 function sinSesion() {
+  if (!cx.me) return;
   di('');
-  verIngreso('La sesión venció o en este navegador entró otra cuenta. Entre otra vez con la misma cuenta: lo que escribió sigue ahí.');
+  verIngreso(`La sesión venció o en este navegador entró otra cuenta. Entre otra vez como ${cx.me.usuario}${abierto.cambiado() ? ': lo que escribió sigue ahí. Con otra cuenta se borra' : ''}.`);
 }
 
 /** Al salir o cambiar de cuenta no queda nada de la anterior en la página. */
@@ -54,6 +97,7 @@ function limpia() {
   cx.me = null;
   muestraCuenta(null);
   cx.sedes = [];
+  abierto.muestra();
   pon($('t-vista'));
   pon($('t-tipos'));
   pon($('t-dialogo'));
@@ -71,22 +115,30 @@ async function entra(me) {
   $('t-sesion').hidden = false;
   $('t-quien').textContent = me.usuario;
   $('t-demo').hidden = me.modo !== 'demo';
-  if (vuelve) { di('Sesión abierta. Lo que escribió sigue aquí: vuelva a guardar.'); return; }
-  await prepara();
+  if (vuelve) { di(abierto.cambiado() ? 'Sesión abierta. Lo que escribió sigue aquí: vuelva a guardar.' : 'Sesión abierta.'); return; }
+  await trae(prepara, (e) => sinCarga(prepara, e));
+}
+
+/** Lo primero que se pidió no llegó: no hay nada que conservar, y sin un botón la página quedaría vacía. */
+function sinCarga(otraVez, e) {
+  pon($('t-vista'), h('h1', { tabindex: '-1' }, 'No se pudo cargar'), h('p', {}, h('button', { type: 'button', class: 'btn btn-primary', onclick: () => trae(otraVez, (x) => sinCarga(otraVez, x)) }, 'Volver a intentar')));
+  falla(e);
 }
 
 const leeNomenclator = () => fetch(new URL('../data/geo/ubigeo.json', import.meta.url)).then((r) => (r.ok ? r.json() : PROVISIONAL)).catch(() => PROVISIONAL);
 
 async function prepara() {
   const [geo, sedes] = await Promise.all([leeNomenclator(), cx.me.leer.includes('sede') ? api('registros?tipo=sede') : { registros: [] }]);
+  conoceLugares(geo);
   cx.departamentos = Object.entries(geo.departments).map(([id, etiqueta]) => ({ id, etiqueta })).sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es'));
   ponSedes(sedes.registros);
   const tipos = [...cx.me.escribir, ...(cx.me.roles.includes('admin') ? ['config'] : [])];
   if (!tipos.length) {
+    cx.muestra();
     pon($('t-vista'), h('h1', { tabindex: '-1' }, 'Su cuenta solo mira el tablero'), h('p', {}, 'No tiene nada que cargar aquí. ', h('a', { href: '../tablero/' }, 'Ir al tablero'), '.'));
     return;
   }
-  pon($('t-tipos'), tipos.map((t) => h('button', { type: 'button', 'data-tipo': t, onclick: () => abre(t) }, t === 'config' ? 'Configuración' : TIPOS[t].titulo)));
+  pon($('t-tipos'), tipos.map((t) => h('button', { type: 'button', 'data-tipo': t, onclick: () => abre(t) }, nombreDe(t))));
   const pedido = location.hash.slice(1);
   await abre(tipos.includes(pedido) ? pedido : preferido(tipos));
 }
@@ -94,19 +146,20 @@ async function prepara() {
 /** Lo que se carga cada mañana va antes que el catálogo. */
 const preferido = (tipos) => tipos.find((t) => !['sede', 'config'].includes(t)) || tipos[0];
 
+const nombreDe = (tipo) => (tipo === 'config' ? 'Configuración' : TIPOS[tipo].titulo);
+
+/** Cambia de pestaña. La anterior sigue a la vista, y marcada, hasta que la nueva se dibuja. */
 async function abre(tipo) {
-  actual = tipo;
-  history.replaceState(null, '', `#${tipo}`);
-  for (const b of $('t-tipos').children) b.toggleAttribute('aria-current', false);
-  $('t-tipos').querySelector(`[data-tipo="${tipo}"]`).setAttribute('aria-current', 'true');
-  di('Cargando…');
-  try {
+  if (!(await abierto.deja())) return;
+  const dibuja = async () => {
     if (tipo === 'config') await vistaConfig($('t-vista'), cx);
     else await vistaTipo($('t-vista'), cx, tipo);
-  } catch (e) {
-    pon($('t-vista'), h('h1', { tabindex: '-1' }, 'No se pudo cargar'), h('p', {}, h('button', { type: 'button', class: 'btn btn-primary', onclick: () => abre(tipo) }, 'Reintentar')));
-    falla(e);
-  }
+    actual = tipo;
+    history.replaceState(history.state, '', `#${tipo}`);
+    for (const b of $('t-tipos').children) b.toggleAttribute('aria-current', false);
+    $('t-tipos').querySelector(`[data-tipo="${tipo}"]`).setAttribute('aria-current', 'true');
+  };
+  await trae(dibuja, (e) => (actual ? falla(e, (texto) => di(`No se abrió «${nombreDe(tipo)}». ${texto}`)) : sinCarga(dibuja, e)));
 }
 
 async function ingresar(ev) {
@@ -139,7 +192,7 @@ const salir = salida({
 });
 
 $('t-ingreso-form').addEventListener('submit', ingresar);
-$('t-salir').addEventListener('click', salir.sale);
+$('t-salir').addEventListener('click', async () => { if (await abierto.deja()) salir.sale(); });
 // El detalle de un historial no queda en la página al cerrarlo.
 $('t-dialogo').addEventListener('close', () => pon($('t-dialogo')));
 

@@ -1,6 +1,8 @@
 // Horas y días del tablero, siempre en hora de Lima (UTC−5, sin horario de verano). ``ahora`` va en milisegundos.
 import { MES_CORTO } from '../lib/format.js';
 
+export const MES = MES_CORTO;
+
 export const HORA = 3600e3;
 export const DIA = 24 * HORA;
 const LIMA = -5 * HORA;
@@ -34,6 +36,13 @@ export function cuando(iso, ahora) {
   const dia = diaLima(ms(iso));
   if (dia === diaLima(ahora)) return reloj(iso);
   return dia === diaLima(ahora - DIA) ? `ayer ${reloj(iso)}` : fechaCorta(dia);
+}
+
+/** Para «lo que ve es …»: «de las 07:00», «de ayer a las 19:00» o «del 12 dic». */
+export function esDe(iso, ahora) {
+  const dicho = cuando(iso, ahora);
+  if (/^\d\d:/.test(dicho)) return `de las ${dicho}`;
+  return dicho.startsWith('ayer') ? `de ayer a las ${reloj(iso)}` : `del ${dicho}`;
 }
 
 /** «hace 40 min», «hace 7 h», «hace 3 días». Se trunca: 12 h 59 min no son 13. */

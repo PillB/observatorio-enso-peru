@@ -244,12 +244,16 @@ porque usa una Pages Function (`functions/api/geo/[[path]].js`) y una
 base D1.
 
 - **Por revisar**: la cola de notas dudosas. **Todas**: buscador por
-  título, medio o lugar, y filtro por departamento. **Corregidas** y
-  **Registro de cambios** (ingresos y correcciones de todos).
+  título, medio o lugar, y filtro por departamento. **Corregidas** (sin
+  las deshechas) y **Registro de cambios** (ingresos y correcciones de todos).
 - Por nota: **Confirmar** (la ubicación es correcta), **Corregir…**
   (departamento → provincia → distrito, o búsqueda por nombre; varios
   lugares si hace falta; nota opcional), **Nacional / sin lugar**, **No
-  es del Perú**, **Deshacer corrección** e **Historial**.
+  es del Perú**, **Deshacer corrección** e **Historial**. Lo elegido o
+  escrito sin tocar «Agregar» también cuenta al guardar; si queda un
+  lugar de antes que nadie miró, la consola pregunta en vez de guardar.
+- Una corrección abierta sigue escrita al filtrar, al cambiar de vista y
+  al vencer la sesión, si vuelve la misma cuenta. Con otra se borra.
 - Las correcciones se guardan al instante en D1 y llegan al sitio en la
   siguiente actualización diaria: el pipeline lee
   `/api/geo/overrides` (pública, sin usuarios ni notas), vuelve a ubicar

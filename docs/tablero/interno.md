@@ -20,7 +20,7 @@ y nunca repiten lo enviado.
 | `GET registros?tipo=` | Quien lee ese tipo | `{registros, faltantes, confirmaciones, maxHoras, puedeEscribir}` |
 | `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado |
 | `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
-| `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV |
+| `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV, con las horas en UTC y el título de esas columnas que lo dice |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
 | `POST ingesta/externo`, `POST ingesta/prospectiva`, `POST ingesta/tormentas` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los dos primeros llevan el `demo` del modo del sitio; el de tormentas, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardarlo se borra el anterior |
 | `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdeTormentas"}` |
@@ -82,9 +82,14 @@ página.
 | Situación | Qué hace |
 |---|---|
 | La mañana de muchas agencias | «Llenar las N que faltan» guarda lo mismo en todas; se quitan las que están distinto y se llenan aparte. Diez agencias con una cerrada: 9 acciones solo con teclado, medidas en `test_tablero_carga.py` |
-| Nada cambió | «Sin cambios desde la última carga» enseña cada valor antes de renovar la hora. A la cuarta vez seguida pide abrir el registro y revisarlo |
-| Dos personas a la vez | La segunda ve las dos versiones lado a lado y elige; hasta entonces no se guarda nada |
-| Se cae la red o vence la sesión | Lo escrito sigue en la página. Solo lo recupera la misma cuenta: con otra, se borra |
+| El día siguiente | «Llenar las N que vencieron» es el mismo formulario; las que la última vez decían otra cosa que la mayoría empiezan sin marcar |
+| Nada cambió | «Sin cambios desde la última carga» enseña cada valor antes de renovar la hora. A la cuarta vez seguida, esas filas van aparte con todos sus campos y piden una marca, «Revisé cada campo y siguen igual» |
+| Dos personas a la vez | La segunda ve los campos que no coinciden, con las dos versiones, y elige; hasta entonces no se guarda nada |
+| Se guardó, pero la respuesta no volvió | Guardar otra vez lleva la hora del primer intento y el servidor lo reconoce: «Ya estaba guardado». No se presenta como un cambio de otra persona |
+| Se agrega algo que ya existe | «Tumbes ya tiene un registro…» o «Ese código ya existe», con un botón para abrirlo. No ofrece reemplazarlo |
+| Un valor raro (reapertura pasada, abierta con clientes sin atender, más clientes que en un día normal, «Sin daño» con daños, un año equivocado) | Lo enseña una vez y se puede guardar así. No es una regla del servidor |
+| Se cae la red o vence la sesión | Lo escrito sigue en la página, también al cambiar de pestaña sin red. Solo lo recupera la misma cuenta: con otra, se borra |
+| Cambiar de pestaña, «Atrás», «Volver sin guardar», «Salir» o recargar con algo escrito | Pregunta antes. «Atrás» vuelve a la lista, no se va de la consola |
 | Otra pestaña entró con otra cuenta | No se guarda: cada envío dice qué cuenta muestra la página (`X-Tablero-Usuario`) y el servidor responde 409 si la sesión es de otra |
 | De 1 a 4 en cualquier total | El campo pasa a «menos de 5» y el número no sale del navegador |
 | Catálogo de sedes | Se pega desde Excel o desde el CSV que la misma consola descarga. Las columnas se unen por nombre; antes de guardar se ve qué es nuevo, qué cambia y qué está mal. Una columna que no viene deja el valor como está; una que no se reconoce no se envía. Se guarda todo o nada, hasta 500 filas |

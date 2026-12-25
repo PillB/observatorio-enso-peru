@@ -38,12 +38,13 @@ def _need_node() -> str:
     return node
 
 
-def test_api_with_node():
+@pytest.mark.parametrize("archivo", ["geo_console.test.mjs", "geo_lugares.test.mjs", "geo_recorridos.test.mjs"])
+def test_con_node(archivo):
     node = _need_node()
     env = dict(os.environ, GEO_TEST_PY_HASH=geo_users.hash_password("clave-de-prueba"))
-    r = subprocess.run([node, "--test", str(JS / "geo_console.test.mjs")], capture_output=True, text=True, env=env, timeout=300)
+    r = subprocess.run([node, "--test", str(JS / archivo)], capture_output=True, text=True, env=env, timeout=300)
     assert r.returncode == 0, r.stdout[-4000:] + r.stderr[-2000:]
-    assert re.search(r"# fail 0", r.stdout) and not re.search(r"# skipped [1-9]", r.stdout), r.stdout[-2000:]
+    assert re.search(r"# pass [1-9]", r.stdout) and re.search(r"# fail 0", r.stdout) and not re.search(r"# skipped [1-9]", r.stdout), r.stdout[-2000:]
 
 
 def test_accounts_hash_only_and_stay_out_of_the_repo(tmp_path):
@@ -209,6 +210,36 @@ def test_salir_only_says_signed_out_when_the_server_confirms(console, browser, p
         page.get_by_role("button", name="Cerrar la sesión otra vez").click()
         expect(page.locator("#login-error")).to_contain_text("Sesión cerrada")
         assert page.evaluate("() => fetch('/api/geo/me').then((r) => r.status)") == 401
+    finally:
+        ctx.close()
+
+
+@pytest.mark.browser
+def test_enter_en_la_busqueda_agrega_el_lugar_y_no_envia(console, browser):
+    """Enter en un campo de texto envía el formulario: así se grababan los lugares de antes como corregidos."""
+    pw = pytest.importorskip("playwright.sync_api")
+    ctx = browser.new_context(viewport={"width": 320, "height": 800}, locale="es-PE")
+    try:
+        page = ctx.new_page()
+        enviados = []
+        page.on("request", lambda r: enviados.append(r.url) if r.method == "POST" and r.url.endswith("/corrections") else None)
+        page.goto(console + "admin/")
+        page.get_by_label("Usuario").fill("revisor01")
+        page.get_by_label("Contraseña").fill("clave-revisor-1")
+        page.get_by_role("button", name="Ingresar").click()
+        page.get_by_role("tab", name=re.compile("^Todas")).click()
+        salir = page.get_by_role("button", name="Salir").bounding_box()
+        assert salir["x"] >= 0 and salir["x"] + salir["width"] <= 320, "a 320 px «Salir» queda cortado"
+        nota = page.locator(".gc-item").first
+        nota.get_by_role("button", name="Corregir…").click()
+        busca = nota.locator(".find")
+        busca.fill("Miraflores — distrito de Lima, Lima")
+        busca.press("Enter")
+        pw.expect(nota.locator(".gc-chosen")).to_contain_text("Miraflores (Lima, Lima)")
+        busca.fill("miraflores")
+        busca.press("Enter")
+        pw.expect(nota.locator(".gc-editor .gc-error")).to_contain_text("lugares. ¿Cuál?")
+        assert enviados == []
     finally:
         ctx.close()
 

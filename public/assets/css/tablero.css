@@ -41,6 +41,7 @@
 .tb-cab-2 { display: flex; align-items: center; gap: 1.2rem; margin-top: 0.35rem; }
 .tb-franja { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; margin: 0; padding: 0; color: var(--fg-2); font-size: 0.92rem; }
 .tb-franja b { color: var(--fg); }
+.tb-franja .tb-link { padding: 0; min-width: 24px; }
 .tb-nav { margin-left: auto; display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .tb-nav a { padding: 0.4rem 0.8rem; font-size: 0.88rem; font-weight: 600; color: var(--fg-2); text-decoration: none; background: var(--bg-elev); }
 .tb-nav a[aria-current] { background: var(--brand); color: var(--brand-ink); }
@@ -66,6 +67,9 @@
 .tb-pie { margin-top: auto !important; padding-top: 0.35rem; color: var(--fg-2); font-size: 0.86rem; }
 .tb-vacio { padding: 1rem 0; color: var(--fg-2); }
 .tb-linea { display: block; color: var(--fg-2); font-size: 0.88rem; }
+.tb-hora small { font-size: inherit; }
+.tb-fila .tb-hora { text-align: right; }
+.tb-fila .tb-hora small { display: block; }
 .tb-hora { color: var(--fg-3); font-size: 0.85rem; white-space: nowrap; }
 
 /* Etiquetas: color y palabra */
@@ -98,7 +102,7 @@
 .tb-evid dt { color: var(--fg-3); }
 .tb-evid dd { margin: 0; }
 .tb-fuente, .tb-fuente .tb-hora { color: var(--fg-3); font-size: 0.82rem; }
-.tb-accion { margin-top: 0.15rem !important; font-weight: 700; color: var(--brand); font-size: 0.92rem; display: flex; justify-content: space-between; gap: 0.6rem; }
+.tb-accion { margin-top: 0.15rem !important; font-weight: 700; font-size: 0.92rem; display: flex; justify-content: space-between; gap: 0.6rem; }
 .tb-bloque { display: flex; flex-direction: column; justify-content: center; }
 .tb-bloque-cab { display: flex; align-items: center; gap: 0.5rem; }
 .tb-bloque-cab .tb-hora { margin-left: auto; }
@@ -120,6 +124,7 @@
 .tb-prob { text-align: center; border-radius: 5px; padding: 0.12rem 0; line-height: 1.12; }
 .tb-prob b { display: block; font-size: 1.08rem; }
 .tb-prob small { display: block; font-size: 0.78rem; }
+.tb-dia { display: none; }
 .tb-b0 { background: var(--tb-b0); } .tb-b1 { background: var(--tb-b1); }
 .tb-b2 { background: var(--tb-b2); color: var(--tb-b2-tinta); }
 .tb-b3 { background: var(--tb-b3); color: var(--tb-b3-tinta); } .tb-b4 { background: var(--tb-b4); color: var(--tb-b3-tinta); }
@@ -157,6 +162,7 @@
 .tb-dialogo[open] { display: flex; flex-direction: column; }
 .tb-dialogo::backdrop { background: rgba(8, 18, 29, 0.55); }
 .tb-dialogo-cab { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); }
+.tb-dialogo-cab .tb-ejemplo { margin-left: auto; }
 .tb-dialogo-cab h2 { margin: 0; font-size: 1.25rem; outline: 0; }
 .tb-dialogo-cuerpo { padding: 0.8rem 1rem 1rem; overflow: auto; }
 .tb-dialogo h3 { margin: 0.8rem 0 0.3rem; }
@@ -170,7 +176,11 @@
   .tb-nav a { flex: 1; text-align: center; min-height: 44px; display: grid; place-items: center; }
   .tb-btn, .tb-sub a { min-height: 44px; }
   .tb-sub a { display: grid; place-items: center; }
-  .tb-subgrupo { align-items: flex-start; flex-direction: column; }
+  /* Un renglón por grupo, que se desplaza a los lados: apilados, los dieciocho temas tapaban el que se eligió. */
+  .tb-sub { flex-direction: column; flex-wrap: nowrap; gap: 0.3rem; }
+  .tb-subgrupo > span { flex: 0 0 4.6em; }
+  .tb-subgrupo > div { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; }
+  .tb-sub a { flex: none; white-space: nowrap; }
   .tb-p1, .tb-p2 { display: flex; flex-direction: column; }
   .tb-centro { order: -1; }
   .tb-panel > header { flex-wrap: wrap; }
@@ -178,6 +188,7 @@
   .tb-banda { flex-wrap: wrap; }
 }
 @media screen and (max-width: 719px) {
+  .tb-panel h2 { white-space: normal; }
   .tb-zonas thead { display: none; }
   .tb-zonas tr, .tb-zonas th, .tb-zonas td { display: block; border: 0; padding: 0.1rem 0; }
   .tb-zonas tr { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
@@ -186,11 +197,36 @@
   .tb-zonas td:nth-child(4)::before { content: 'Capacidad: '; } .tb-zonas td:nth-child(5)::before { content: 'Recuperar: '; }
   .tb-lluvia, .tb-lluvia tbody { display: block; }
   .tb-lluvia thead { display: none; }
-  .tb-lluvia tr { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; padding: 0.4rem 0; border-bottom: 1px solid var(--line-2); }
+  /* Cuatro por renglón: arriba, hoy a día 3; abajo, días 4 a 7. Con ocho, el día no entra en la casilla. */
+  .tb-dia { display: block; font-size: 0.82rem; }
+  .tb-lluvia tr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 0.4rem 0; border-bottom: 1px solid var(--line-2); }
   .tb-lluvia tr > :first-child, .tb-lluvia tr > :last-child { grid-column: 1 / -1; width: auto; }
 }
 .tb-resto { margin-top: 0.6rem; }
 .tb-resto summary { cursor: pointer; font-weight: 600; color: var(--brand); min-height: 24px; }
+
+/* Modo sala: un televisor que se mira desde lejos. A 1920 × 1080 ninguna letra baja de 24 px; para que entre, sala.js manda
+   menos filas y aquí se guarda lo secundario. Los controles aparecen al mover el mouse. */
+@media screen and (min-width: 1100px) and (min-height: 640px) {
+  html.tb-sala { font-size: clamp(16px, min(1.27vw, 2.26vh), 52px); }
+  .tb-sala .tb-main *, .tb-sala .tb-dialogo * { font-size: 1rem; }
+  .tb-sala .tb-cab h1 { font-size: 1.5rem; }
+  .tb-sala .tb-panel h2, .tb-sala .tb-dialogo h2 { font-size: 1.15rem; }
+  .tb-sala .tb-bloque-num b { font-size: 1.5rem; }
+  .tb-sala .tb-prob b { font-size: 1.15rem; }
+  .tb-sala .tb-nav, .tb-sala .tb-botones { position: fixed; z-index: 5; bottom: 1rem; box-shadow: 0 0.2rem 1.2rem rgba(8, 18, 29, 0.45); transition: opacity 0.3s; }
+  .tb-sala .tb-nav { left: 1rem; }
+  .tb-sala .tb-botones { right: 1rem; padding: 0.4rem; border-radius: 8px; background: var(--bg-elev); }
+  .tb-quieta, .tb-quieta * { cursor: none; }
+  .tb-quieta .tb-nav, .tb-quieta .tb-botones { opacity: 0; pointer-events: none; }
+  .tb-sala .tb-nota, .tb-sala .tb-panel > header .tb-ejemplo, .tb-sala .tb-menos, .tb-sala .tb-senales, .tb-sala .tb-bloque .tb-chip, .tb-sala .tb-bloque .tb-linea { display: none; }
+  .tb-sala .tb-fila { grid-template: auto auto / auto 1fr; gap: 0 0.75rem; align-content: center; }
+  .tb-sala .tb-fila-txt { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  .tb-sala .tb-fila .tb-hora { grid-area: 2 / 1; text-align: center; }
+  .tb-sala .tb-fila .tb-hora small { display: inline; }
+  .tb-sala .tb-filas > .tb-otros { flex: none; padding: 0.3rem 0.2rem 0; color: var(--fg-2); }
+  .tb-sala .tb-medidas b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+}
 
 /* En papel: una hoja A4 apaisada por pantalla, las dos aunque se mire una; o solo el detalle, si es lo que se mira. Los
    colores del nivel se conservan y en blanco y negro queda la palabra. */

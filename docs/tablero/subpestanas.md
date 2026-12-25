@@ -57,7 +57,8 @@ Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo d
 * `sedes` son las sedes activas, vacías si no hay datos internos. Se cuentan en el navegador: el módulo no las envía ni las guarda.
 * `hay` va en `false` cuando no hay nada o no se sabe; el texto distingue los dos casos.
 * `texto` lleva hasta 95 letras, para que quede en un renglón. Si el dato es de ejemplo, lo dice.
-* Si el módulo falla o devuelve otra cosa, su línea dice por qué y las demás siguen.
+* Si el módulo falla o devuelve otra cosa, su línea dice por qué y las demás siguen. Lo mismo si su documento no llega en 20 segundos.
+* En modo sala estas líneas no salen: con letra de 24 px no entran.
 
 ## Una subpestaña pública, en tres archivos
 
