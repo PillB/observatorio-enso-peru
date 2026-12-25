@@ -145,7 +145,8 @@ def fecha_por_satelite(lectura: lluvia.Lectura, carpeta: Path, hoy: date) -> dat
 
 def archiva(lectura: lluvia.Lectura, carpeta: Path, ultimo: date, hoy: date, avisos: list[str]) -> None:
     """Aparta las capas que no cuadran con lo archivado y guarda el resto."""
-    corridas = archivo.capas_corridas(lectura.series, carpeta, ultimo)
+    sumas_mal = (carpeta / "aparatos.csv").exists() and any(a.startswith("sumas_no_cuadran") for a in lectura.avisos)
+    corridas = archivo.capas_corridas(lectura.series, carpeta, ultimo, sumas_mal=sumas_mal)
     if corridas:
         avisos.append(f"capas_a_medias: las capas {corridas} no coinciden con lo archivado y no se guardan")
         for s in lectura.series:

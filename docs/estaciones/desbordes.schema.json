@@ -35,7 +35,7 @@
     "estacion": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["codigo", "nombre", "rio", "departamento", "unidad", "enVivo", "rojo", "dicho", "cauce", "lectura", "desbordeDesde", "enRojo", "texto", "respondeAlCaudal", "historial", "casos"],
+      "required": ["codigo", "nombre", "rio", "departamento", "unidad", "enVivo", "rojo", "noSirve", "dicho", "cauce", "lectura", "desbordeDesde", "enRojo", "texto", "respondeAlCaudal", "historial", "casos"],
       "properties": {
         "codigo": { "type": "string", "minLength": 3, "description": "El de la capa en vivo del SENAMHI cuando enVivo es verdadero." },
         "nombre": { "type": "string" },
@@ -58,6 +58,18 @@
                   "items": { "$ref": "#/$defs/umbral", "unevaluatedProperties": false }
                 }
               }
+            }
+          ]
+        },
+        "noSirve": {
+          "description": "Un rojo publicado que no se puede comparar con las medidas de la estación. Solo si rojo es null.",
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["valor", "unidad", "emisor", "publicado", "fuente", "motivo"],
+              "properties": { "valor": { "type": "number", "exclusiveMinimum": 0 }, "unidad": { "type": "string" }, "emisor": { "$ref": "#/$defs/emisor" }, "publicado": { "$ref": "#/$defs/dia" }, "fuente": { "$ref": "#/$defs/enlace" }, "motivo": { "type": "string" } }
             }
           ]
         },

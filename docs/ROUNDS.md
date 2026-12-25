@@ -16,7 +16,7 @@ río con el caudal en que de verdad se desbordó. Método, cifras y red team en
 | R2 | El SENAMHI deja 15 días de lluvia diaria en su servidor de mapas, sin fecha y con dos aparatos mezclados en unos 20 sitios. Para los ríos se leyeron 266 crecidas con fecha, y luego otras cuatro veces; los rojos, dos veces por separado | `test_reparte_recupera_a_quien_pertenece_cada_valor`, `test_cada_desborde_afirmado_tiene_fuente_propia` y `test_los_rojos_coinciden_con_la_tabla_guardada_de_la_ana` |
 | R3 | Pluviómetros: la suma de sorpresas contra dos reglas publicadas, con las mismas fallas. Quién es cada aparato: no guardar la noche si faltan códigos contra un registro propio, con las mismas 16 noches malas. La primera ruta guarda 0 de 539 valores nuevos cuando faltan códigos; la segunda, de 410 a 539 en 11 casos, y en los otros 5 falla y lo dice. Ríos: en El Tigre el caudal ordena las crecidas mejor que el rojo, con 10 a 16 desbordes por corte; una curva sobre ese caudal, como probabilidad, no gana nada, y se descartó publicarla | `test_las_reglas_publicadas_llevan_su_medida`, `test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre` y `test_lo_publicado_de_el_tigre_se_rehace_desde_los_datos` |
 | R4 | Tres decisiones con cinco objeciones cada una. La que más cambió: si la fuente publica ceros en todo el país, el error del modelo **baja**. Hubo que comparar la red entera con el satélite | `test_si_la_fuente_publica_ceros_en_todo_el_pais_se_dice` |
-| R5 | `enso/estaciones/`, tres herramientas para rehacer los números, dos esquemas, una corrida diaria que guarda en `data-estaciones` y un vigilante que abre un issue | 376 pruebas nuevas |
+| R5 | `enso/estaciones/`, tres herramientas para rehacer los números, dos esquemas, una corrida diaria que guarda en `data-estaciones` y un vigilante que abre un issue | 393 pruebas nuevas |
 | R6 | 313 roturas a propósito, y las pruebas las ven todas. La cuenta anterior de los pluviómetros no valía: a la copia le faltaban dos archivos, así que fallaba siempre y toda rotura parecía vista. Ahora la copia sin cambios tiene que pasar primero | Las mismas |
 | R7 | Primera revisión, con siete sesiones nuevas de solo lectura: seis vetos. Segunda: cinco. Tercera: uno, el de ARC, y ahí se volvió a R1. Abajo, lo que hallaron. Antes de la cuarta, seis lectores compararon cada frase publicada de los ríos con su fuente, y otros seis trataron de rebatirlos: 99 observaciones, 68 confirmadas | `test_estaciones_registro.py`, `test_estaciones_fallas.py`, `test_estaciones_flujo.py` y `test_documento_estaciones.py` |
 | R8 | Informe en el PR. Sin verificar: los rojos de los PDF del servidor del SENAMHI, que ninguna persona vio, y ninguna estación visitada | Sin prueba: es un informe |
@@ -95,6 +95,16 @@ río con el caudal en que de verdad se desbordó. Método, cifras y red team en
 - *Nueve desbordes que no se cuentan daban una medida de otro momento sin decirlo.* Ahora dicen si el agua salió antes o después.
 - *Dos rojos se atribuían a diarios que no los daban.* Chosica y La Ardilla salen de la tabla de la ANA.
 - *Dos frases no tenían enlace.* Una lo tiene ahora, y la otra se quitó.
+
+**Lo que halló la quinta, solo sobre esos arreglos, y cómo quedó:**
+
+- *El arreglo de la capa vieja podía correr un día el archivo entero.* Tras una noche perdida, si la capa 1 ya era nueva y las demás
+  de ayer, el día quedaba mal. Desde entonces cada noche se rechazaban más capas buenas, y a las dos semanas todo iba un día atrás.
+  Con el día anterior ya solo se compara la capa 1, y si las sumas no cuadran, lo que el archivo no puede comprobar no entra.
+- *Quedaba otra forma de guardar dos veces un día.* Si la primera noche salían el código viejo y el nuevo, entraban 12 días
+  repetidos. El tope se vuelve a calcular cada noche.
+- *«No se halló su rojo» era falso en San Regis.* La ANA publica uno, menor que su naranja. Ahora se dice, y por qué no se usa. En
+  Corral Quemado y Picota también: está en otra unidad.
 
 **Lo que enseñó:**
 

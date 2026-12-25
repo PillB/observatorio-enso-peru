@@ -227,6 +227,19 @@ def test_un_codigo_que_no_calza_espera_tres_noches_y_trae_solo_los_dias_que_no_e
     assert antes.items() <= archivo.lluvia(carpeta, HOY - timedelta(days=60), ultimo).items()
 
 
+@pytest.mark.parametrize("viejo_tambien", [{1}, {1, 2}, {2}])
+def test_si_el_codigo_viejo_sale_mientras_el_nuevo_espera_no_se_guarda_un_dia_dos_veces(tmp_path, viejo_tambien):
+    """La primera noche salían los dos y el tope quedaba vacío: a la tercera entraban 12 días ya guardados con el código viejo."""
+    carpeta, demas = _con_registro(tmp_path), [_serie(*c) for c in CONOCIDOS[1:]]
+    for n in range(1, 8):
+        viejo = [_serie("1000", -10.0, -75.0)] if n in viejo_tambien else []
+        nuevo = [_serie("otro", -10.0, -75.0, 2.0)] if n != 2 or viejo_tambien != {2} else []
+        salen = registro.identifica(demas + viejo + nuevo, carpeta, HOY + timedelta(days=n), lluvia.Dichos([], []))
+        archivo.guarda(carpeta, salen, HOY + timedelta(days=n - 1))
+    dias = Counter(d for d, k in archivo.lluvia(carpeta, HOY - timedelta(days=60), HOY + timedelta(days=9)) if k in ("1000", "otro"))
+    assert set(dias.values()) == {1} and max(dias) == HOY + timedelta(days=6)
+
+
 @pytest.mark.parametrize("quien, queda", [("1000", 1.0), ("nadie", None)])
 def test_un_codigo_en_dos_lugares_no_mezcla_dos_aparatos(tmp_path, quien, queda):
     """A la cuarta noche la segunda serie pisaba los valores y el lugar de la verdadera."""
@@ -246,13 +259,23 @@ def test_un_codigo_en_dos_lugares_no_mezcla_dos_aparatos(tmp_path, quien, queda)
 def _verdad(semilla):
     """Lluvia inventada por día (0 es HOY) y aparato."""
     azar = np.random.default_rng(semilla)
-    return {(d, k): round(float(azar.uniform(1, 60)), 1) for d in range(-20, 30) for k in range(100)}
+    return {(d, k): round(float(azar.uniform(1, 60)), 1) for d in range(-35, 30) for k in range(100)}
 
 
 def _capas(verdad, dia, vieja=False):
     """Lo que publica el SENAMHI ese día. Con `vieja`, la capa 1 sigue siendo la del día anterior."""
     return [lluvia.Serie(c[0], lluvia.Punto(c[1:], c[0], "", "", "", 0.0),
                          {i: verdad[dia - i + 1 - (vieja and i == 1), k] for i in range(1, 16)}) for k, c in enumerate(CONOCIDOS)]
+
+
+def _sin_capas(series, malas):
+    for s in series:
+        for i in malas:
+            del s.mm[i]
+
+
+def _fila(codigo):
+    return next(k for k, c in enumerate(CONOCIDOS) if lluvia.Serie(c[0], lluvia.Punto(c[1:], c[0], "", "", "", 0.0), {}).clave == codigo)
 
 
 def test_la_capa_de_ayer_con_la_fecha_de_hoy_no_se_queda_en_el_archivo(tmp_path):
@@ -262,12 +285,58 @@ def test_la_capa_de_ayer_con_la_fecha_de_hoy_no_se_queda_en_el_archivo(tmp_path)
         ultimo, series = HOY + timedelta(days=dia), _capas(verdad, dia, vieja)
         malas = archivo.capas_corridas(series, tmp_path, ultimo)
         assert malas == ([1] if vieja else [])
-        for s in series:
-            for i in malas:
-                del s.mm[i]
+        _sin_capas(series, malas)
         archivo.guarda(tmp_path, series, ultimo)
     todo = archivo.lluvia(tmp_path, HOY - timedelta(days=30), HOY + timedelta(days=5))
     assert todo == {(HOY + timedelta(days=d), CONOCIDOS[k][0]): v for (d, k), v in verdad.items() if -14 <= d <= 2}
+
+
+@pytest.mark.parametrize("dias, sin_la_2", [(2, False), (1, True)])
+def test_la_capa_1_de_ayer_se_ve_aunque_falte_una_noche_o_la_capa_2(tmp_path, dias, sin_la_2):
+    """Sin la noche anterior solo la delata la capa 2, que es igual; sin la capa 2, solo el archivo."""
+    verdad = _verdad(1)
+    archivo.guarda(tmp_path, _capas(verdad, 0), HOY)
+    series = _capas(verdad, dias, vieja=True)
+    _sin_capas(series, [2] if sin_la_2 else [])
+    assert 1 in archivo.capas_corridas(series, tmp_path, HOY + timedelta(days=dias))
+
+
+@pytest.mark.parametrize("con_archivo", [False, True])
+def test_si_las_sumas_no_cuadran_la_primera_noche_se_guarda_igual(tmp_path, con_archivo):
+    """Sin archivo no hay con qué comprobar ninguna capa: rechazarlas todas dejaría la red vacía para siempre."""
+    if con_archivo:
+        archivo.guarda(tmp_path, _capas(_verdad(1), -20), HOY - timedelta(days=20))
+    lectura, avisos = lluvia.Lectura(_capas(_verdad(1), 0), ["sumas_no_cuadran: 90 aparatos"], []), []
+    revisa.archiva(lectura, tmp_path, HOY, HOY + timedelta(days=1), avisos)
+    assert ((HOY, CONOCIDOS[0][0]) in archivo.lluvia(tmp_path, HOY, HOY)) is not con_archivo
+
+
+def test_un_dia_mal_guardado_no_corre_el_archivo_entero(tmp_path):
+    """El malo se parece al de al lado todas las noches: se rechazaban cada vez más capas buenas, hasta correr un día todo."""
+    verdad = _verdad(3)
+    archivo.guarda(tmp_path, _capas(verdad, 0), HOY)
+    corrida = [lluvia.Serie(s.clave, s.punto, {1: verdad[2, k]}) for k, s in enumerate(_capas(verdad, 0))]
+    archivo.guarda(tmp_path, corrida, HOY + timedelta(days=1))                     # la lluvia del día 2, guardada como del 1
+    for dia in range(3, 25):
+        ultimo, series = archivo.fecha_por_archivo(_capas(verdad, dia), tmp_path, HOY + timedelta(days=dia + 1)), _capas(verdad, dia)
+        assert ultimo == HOY + timedelta(days=dia)
+        malas = archivo.capas_corridas(series, tmp_path, ultimo)
+        assert malas == ([dia] if dia <= 15 else [])                               # solo la capa que contradice al día malo
+        _sin_capas(series, malas)
+        archivo.guarda(tmp_path, series, ultimo)
+    todo = archivo.lluvia(tmp_path, HOY - timedelta(days=30), HOY + timedelta(days=30))
+    assert {(d - HOY).days for (d, c), v in todo.items() if v != verdad[(d - HOY).days, _fila(c)]} == {1}
+
+
+def test_la_capa_nueva_con_las_demas_de_ayer_no_entra_con_la_fecha_de_ayer(tmp_path):
+    """Tras una noche perdida nada la contradecía: 241 de 372 valores quedaban en el día equivocado. Las sumas no cuadran."""
+    carpeta = B.con_satelite(tmp_path)
+    _noche(carpeta, 2)
+    prec, suma = _hace(1)
+    prec[1] = B.capas()[0][1]
+    doc = revisa.corre(carpeta, B.AHORA, _servidor(prec, suma)[0], B.sin_red)
+    assert any(a.startswith("capas_a_medias: las capas [1, 15] ") for a in doc["avisos"])
+    assert not {k for k in _valores(carpeta) if k[0] == B.ULTIMO - timedelta(days=1)}
 
 
 def test_tras_dos_semanas_sin_corrida_la_fecha_la_da_el_satelite(tmp_path):

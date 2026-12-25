@@ -864,7 +864,15 @@
    "cauce": null,
    "camels": null,
    "cuerpos": [],
-   "departamentos": []
+   "departamentos": [],
+   "noSirve": {
+    "valor": 12.8,
+    "unidad": "m",
+    "emisor": "ANA",
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "motivo": "está en metros, y las medidas de los casos, en m³/s"
+   }
   },
   {
    "codigo": "230931",
@@ -1296,7 +1304,15 @@
    "cauce": null,
    "camels": null,
    "cuerpos": [],
-   "departamentos": []
+   "departamentos": [],
+   "noSirve": {
+    "valor": 9883.48,
+    "unidad": "m³/s",
+    "emisor": "ANA",
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "motivo": "está en m³/s, y las medidas de los casos, en metros"
+   }
   },
   {
    "codigo": "230602",
@@ -1431,7 +1447,15 @@
    "cauce": null,
    "camels": null,
    "cuerpos": [],
-   "departamentos": []
+   "departamentos": [],
+   "noSirve": {
+    "valor": 115.91,
+    "unidad": "m s.n.m.",
+    "emisor": "ANA",
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "motivo": "es menor que su propio naranja, 117,02"
+   }
   },
   {
    "codigo": "221402",

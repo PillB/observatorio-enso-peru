@@ -184,6 +184,10 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
 - No sabe si el sitio es una estación de río sin pluviómetro. Por eso el texto dice lo que marca, no lo que tiene.
 - Si un aparato cambia de código y de lugar a la vez, entra como uno nuevo, y los días que ya tenía quedan con los dos nombres. Pasa
   lo mismo si su código cambia de ida y vuelta varias noches. No se ha visto ninguno de los dos casos (T110).
+- Uno que se muda a más de 110 metros y conserva el código puede perder dos días: mientras el lugar viejo siga en las capas, el
+  código está en dos lugares.
+- En días secos en casi todo el país no hay lluvia con qué ver que la capa 1 es la de ayer. La noche siguiente la corrige, menos en
+  los aparatos que ese día no reportaron.
 - Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T93).
 - Si varias vecinas se traban juntas, se tapan entre sí. Queda el satélite.
 - La regla del aparato gemelo no está en esas tasas, porque Colombia no tiene gemelos. En las capas del Perú, de 180 días en

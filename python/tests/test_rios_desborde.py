@@ -378,11 +378,11 @@ def test_una_medida_de_otro_momento_no_dice_con_cuanta_agua_se_desbordo(valor, s
 
 
 @pytest.mark.parametrize("cambio, dice", [
-    ({"tramo": "otro_rio", "otroRio": "Ramis", "km": None}, "Allí (se atribuye al río Ramis), en la crecida del 1 mar 2025, con 120 m³/s"),
+    ({"tramo": "otro_rio", "otroRio": "Ramis", "otras": ["https://a.pe/r"], "km": None}, "Allí (según otra fuente, fue el río Ramis), en la crecida del 1 mar 2025, con 120 m³/s"),
     ({"tramo": "lejos", "km": 84, "salida": "antes"}, "Allí (queda a 84 km), en la crecida del 1 mar 2025, con 120 m³/s, medidos cuando el agua ya había salido"),
     ({"confianza": "baja", "salida": "con_menos"}, "Allí (dato dudoso), en la crecida del 1 mar 2025, con 120 m³/s, medidos cuando el agua ya había salido con menos"),
-    ({"tramo": "otro_rio", "otroRio": "Ramis", "km": None, "salida": "despues"},
-     "Allí (se atribuye al río Ramis), en la crecida del 1 mar 2025, con 120 m³/s, medidos antes de que saliera el agua")])
+    ({"tramo": "otro_rio", "otroRio": "Ramis", "otras": ["https://a.pe/r"], "km": None, "salida": "despues"},
+     "Allí (según otra fuente, fue el río Ramis), en la crecida del 1 mar 2025, con 120 m³/s, medidos antes de que saliera el agua")])
 def test_el_desborde_que_no_cuenta_dice_de_que_rio_es_y_cuando_se_midio(cambio, dice):
     """«Con 86 m³/s» a secas hacía creer que el agua salió con esa medida, tomada la noche anterior."""
     caso = _caso(120, **cambio)
@@ -392,16 +392,39 @@ def test_el_desborde_que_no_cuenta_dice_de_que_rio_es_y_cuando_se_midio(cambio, 
     assert f["texto"].endswith(f" Otro desborde, que aquí no se cuenta: {dice}.")
 
 
-@pytest.mark.parametrize("cambio", [{"tramo": "otro_rio", "km": None}, {"tramo": "otro_rio", "otroRio": "Ramis"}, {"otras": ["http://a.pe"]}])
+@pytest.mark.parametrize("cambio", [{"tramo": "otro_rio", "km": None}, {"tramo": "otro_rio", "otroRio": "Ramis", "otras": ["https://a.pe/r"]},
+                                    {"tramo": "otro_rio", "otroRio": "Ramis", "km": None}, {"otras": ["http://a.pe"]}])
 def test_el_otro_rio_y_las_otras_fuentes_se_revisan(cambio):
     with pytest.raises(rios.DatoMalo, match="otro río|otras fuentes"):
         rios.revisa_caso(_caso(120, **cambio), {"x": _estacion()})
 
 
+def test_un_rojo_publicado_que_no_sirve_para_comparar_se_dice():
+    """San Regis decía «no se halló», y la ANA publica uno, menor que su naranja."""
+    fichas = {e["codigo"]: e["texto"] for e in rios.documento()["estaciones"]}
+    assert ("empieza hoy su rojo. Hay uno que no se usa: 115,91 m s.n.m., según la ANA (leído el 24 dic 2026); es menor que su propio "
+            "naranja, 117,02.") in fichas["220105"]
+    assert "12,8 m, según la ANA" in fichas["472B607A"] and "9.883 m³/s, según la ANA" in fichas["230715"]
+    with pytest.raises(rios.DatoMalo, match="no se usa"):
+        rios.revisa_estacion(_estacion(noSirve={"valor": 1, "emisor": "ANA", "motivo": "x", "fuente": "https://a.pe/n"}))
+
+
+def _tabla_ana():
+    with (Path(__file__).resolve().parents[2] / "data/tablero/fen-2026-12-24/tablas/rios.csv").open(encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
+def test_ningun_rojo_de_la_ana_se_queda_sin_decir():
+    """Cada estación sin rojo que sí está en la tabla guardada de la ANA lo dice."""
+    tabla = {f["estacion"]: float(f["umbral_rojo"]) for f in _tabla_ana() if f["umbral_rojo"]}
+    sin = [e for e in rios.documento()["estaciones"] if e["rojo"] is None and e["nombre"] in tabla]
+    assert len(sin) == 3 and all(e["noSirve"]["valor"] == tabla[e["nombre"]] for e in sin)
+
+
 def test_huancane_nombra_la_inundacion_de_2025():
     """Decía «no se sabe» a secas, con 85 viviendas inhabitables en la provincia."""
     e = next(e for e in rios.documento()["estaciones"] if e["codigo"] == "210201")
-    assert "Provincia de Huancané: 85 viviendas inhabitables y 1.057 hectáreas de cultivos dañadas (se atribuye al río Ramis)" in e["texto"]
+    assert "Provincia de Huancané: 85 viviendas inhabitables y 1.057 hectáreas de cultivos dañadas (según otra fuente, fue el río Ramis)" in e["texto"]
 
 
 def test_un_desborde_que_no_cuenta_para_la_estacion_se_dice_con_su_motivo():

@@ -11,7 +11,7 @@ redondeadas, guardarlos tal cual duplicaría la red: cada copia, a 0 km, le dar�
    no los aparatos, y alguien tiene que mirar.
 5. **Un código en dos lugares la misma noche:** entra el que ya se conocía. Si no se conocía ninguno, ninguno.
 
-Esperar no pierde lluvia: cada día sigue en línea 15 días.
+Esperar no pierde lluvia, porque cada día sigue en línea 15 días. La excepción es un aparato que se muda: puede perder dos.
 """
 
 from __future__ import annotations
@@ -96,8 +96,8 @@ class _Noche:
         noches = {f["clave"]: {n for n in f["noches"].split() if n >= hace} for f in filas}
         desde = {f["clave"]: f["desde"] for f in filas}
         for s in dudosas:
-            if not noches.get(s.clave):
-                desde[s.clave] = ultimo_dia(self.carpeta, self.hoy, self._de_su_lugar(s))
+            previo = desde.get(s.clave, "") if noches.get(s.clave) else ""       # el código viejo pudo guardar otro día mientras tanto
+            desde[s.clave] = max(previo, ultimo_dia(self.carpeta, self.hoy, self._de_su_lugar(s)))
             noches[s.clave] = noches.get(s.clave, set()) | {self.hoy.isoformat()}
         if noches:
             escribe_tabla(p, CAMPOS_ESPERA, ((k, desde[k], " ".join(sorted(n))) for k, n in sorted(noches.items()) if n))

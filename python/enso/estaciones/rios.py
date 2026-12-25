@@ -96,10 +96,18 @@ def revisa_estacion(e: dict[str, Any]) -> None:
     if e.get("dicho"):
         _exige(date.fromisoformat(e["dicho"]["fecha"]) and e["dicho"]["valor"] > 0 and e["dicho"]["quien"] in EMISOR and _enlace(e["dicho"]["fuente"]), quien,
                "lo que dijo la autoridad necesita fecha, valor, quién y fuente")
+    _revisa_no_sirve(e, quien)
     if e.get("cauce"):
         date.fromisoformat(e["cauce"]["desde"])
         _sin_no(e["cauce"]["nota"], quien)
         _exige(_enlace(e["cauce"]["fuente"]), quien, "el cambio de cauce necesita fuente")
+
+
+def _revisa_no_sirve(e: dict[str, Any], quien: str) -> None:
+    r = e.get("noSirve")
+    if r:
+        _exige(e["rojo"] is None and r["valor"] > 0 and r["emisor"] in EMISOR and bool(r["motivo"]) and _enlace(r["fuente"]), quien,
+               "un rojo que no se usa lleva valor, emisor, motivo y fuente, y solo cabe si no hay otro")
 
 
 def _revisa_rojo(rojo: dict[str, Any], quien: str) -> None:
@@ -140,7 +148,8 @@ def revisa_caso(c: dict[str, Any], estaciones: dict[str, dict[str, Any]]) -> Non
 def _revisa_donde(c: dict[str, Any], quien: str) -> None:
     """Si el agua era de otro río se dice cuál, y la distancia a esta estación no viene al caso."""
     if c["tramo"] == "otro_rio":
-        _exige(bool(c.get("otroRio")) and c["km"] is None, quien, "si fue otro río, se dice cuál y no se da distancia")
+        _exige(bool(c.get("otroRio") and c.get("otras")) and c["km"] is None, quien,
+               "si fue otro río, se dice cuál, con la fuente que lo dice, y no se da distancia")
         return
     _exige(isinstance(c["km"], int) and c["km"] >= 0, quien, f"falta la distancia: {c['km']!r}")
     _exige(c["tramo"] != "mismo" or c["km"] <= MISMO_TRAMO_KM, quien, f"a {c['km']} km no es el mismo tramo")
@@ -316,11 +325,20 @@ def _frase_color(m: dict[str, Any]) -> str:
     return color + (f"Por esos días, {DECLARA[r['quien']]} usaba {_medida(r['valor'], m['unidad'])} como rojo. " if r else "")
 
 
+def _frase_no_sirve(r: dict[str, Any] | None) -> str:
+    """Un rojo publicado que no se puede comparar. Callarlo haría falso el «no se halló»."""
+    if not r:
+        return ""
+    leido = "leído el " if r["emisor"] == "ANA" else ""
+    return (f" Hay uno que no se usa: {_medida(r['valor'], r['unidad'])}, según {EMISOR[r['emisor']]} ({leido}{_fecha(r['publicado'])}); "
+            f"{r['motivo']}.")
+
+
 def _frase_rojo(e: dict[str, Any], m: dict[str, Any] | None = None) -> str:
     """El rojo con que se compara y los otros que siguen publicados: quien lee ve que no hay uno solo."""
     rojo = e["rojo"]
     if not rojo:
-        return f"No se halló {CUANTO[e['unidad']]} empieza hoy su rojo."
+        return f"No se halló {CUANTO[e['unidad']]} empieza hoy su rojo.{_frase_no_sirve(e.get('noSirve'))}"
     otros = "; ".join(_un_rojo(r, e["unidad"]) for r in rojo["otros"])
     return (f"El rojo con que se compara es {_un_rojo(rojo, e['unidad'])}.{_frase_empate(e, m) if m else ''}"
             + (f" También se publicó: {otros}." if otros else ""))
@@ -388,7 +406,7 @@ def _otras(n: int) -> str:
 
 def _motivos(c: dict[str, Any]) -> list[str]:
     """Por qué un desborde no se cuenta para esta estación."""
-    donde = {"mismo": [], "otro_rio": [f"se atribuye al río {c.get('otroRio')}"]}.get(c["tramo"], [f"queda a {c['km']} km"])
+    donde = {"mismo": [], "otro_rio": [f"según otra fuente, fue el río {c.get('otroRio')}"]}.get(c["tramo"], [f"queda a {c['km']} km"])
     return donde + ["dato dudoso"] * (c["confianza"] == "baja")
 
 
@@ -440,7 +458,7 @@ def ficha(e: dict[str, Any], casos: list[dict[str, Any]], historial: dict[str, A
     m, k = minimo(casos, _rojo(e)), cruces(casos, _rojo(e))
     return {
         **{c: e[c] for c in ("codigo", "nombre", "rio", "departamento", "unidad", "enVivo", "rojo")},
-        "dicho": e.get("dicho"), "cauce": e.get("cauce"), "lectura": _lectura(e, m), "desbordeDesde": m["id"] if m else None,
+        "noSirve": e.get("noSirve"), "dicho": e.get("dicho"), "cauce": e.get("cauce"), "lectura": _lectura(e, m), "desbordeDesde": m["id"] if m else None,
         "enRojo": k, "texto": explica(e, casos, k, historial), "respondeAlCaudal": responde(historial),
         "historial": historial if historial and historial.get("publicable") else None,
         "casos": [{c: x[c] for c in x if c != "estacion"} for x in sorted(casos, key=lambda c: c["fecha"], reverse=True)],

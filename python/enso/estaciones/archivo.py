@@ -119,24 +119,29 @@ def _calzan(cuentas: dict[int, list[int]]) -> set[int]:
 
 
 def _leidas_a_medias(series: list[Serie], ultimo: date, guardado: dict[tuple[date, str], float]) -> bool:
-    """¿Alguna capa trae el día de al lado, según el archivo o porque es igual a la capa siguiente de esta misma noche?"""
+    """¿Alguna capa trae el día de al lado, según el archivo o porque es igual a la capa siguiente de esta misma noche?
+
+    Con el día anterior solo se compara la capa 1. Un día mal guardado se parece al de al lado todas las noches, y comparar las
+    demás hacía rechazar cada vez más capas buenas hasta correr un día el archivo entero.
+    """
     dia = timedelta(days=1)
     esta = {(ultimo - (c - 1) * dia, s.clave): v for s in series for c, v in s.mm.items() if v}
     buenas = _calzan(_concordancia(series, ultimo, guardado))
-    otras = _calzan(_concordancia(series, ultimo - dia, guardado)) | _calzan(_concordancia(series, ultimo + dia, guardado))
+    otras = {1} & _calzan(_concordancia(series, ultimo - dia, guardado)) | _calzan(_concordancia(series, ultimo + dia, guardado))
     return bool(otras - buenas or _calzan(_concordancia(series, ultimo - dia, esta)))
 
 
-def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date) -> list[int]:
+def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date, *, sumas_mal: bool = False) -> list[int]:
     """Capas que no coinciden con el día que les toca. Pasa si se lee mientras el SENAMHI corre las capas un día.
 
     Esa noche tampoco se guardan las que el archivo no puede juzgar, como la del día nuevo: si entrara la de ayer con la fecha
-    de hoy, la buena la contradiría desde entonces y no entraría nunca. Mañana siguen en línea.
+    de hoy, la buena la contradiría desde entonces y no entraría nunca. Mañana siguen en línea. Lo mismo si las sumas publicadas
+    no cuadran con los días (`sumas_mal`): es otra señal de que se leyó a medias, y a veces la única.
     """
     guardado = lluvia(carpeta, ultimo - timedelta(days=DIAS + 1), ultimo + timedelta(days=1))
     suya = _concordancia(series, ultimo, guardado)
     mal = {c for c, (iguales, n) in suya.items() if n >= MIN_POR_CAPA and iguales < CONCUERDA * n}
-    if _leidas_a_medias(series, ultimo, guardado):
+    if sumas_mal or _leidas_a_medias(series, ultimo, guardado):
         mal |= {c for s in series for c in s.mm if suya[c][1] < MIN_POR_CAPA}
     return sorted(mal)
 
