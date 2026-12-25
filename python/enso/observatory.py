@@ -3357,7 +3357,7 @@ def load_relay(relay_dir: Path, log: EventLog, plan: Optional[dict[str, list[str
         beat = f" (último latido: {hb['at']})" if hb.get("at") else ""
         log.add("warning", "relay-peru", "fetch", "relay-stale",
                 f"La última recolección desde el Perú es del {relay.collected_at} (hace {age:.0f} h); "
-                f"revisar el recolector{f' en {relay.host}' if relay.host else ''}{beat}.")
+                f"revisar el recolector en el equipo del Perú{beat}.")
     else:
         log.add("info", "relay-peru", "fetch", "relay-ok",
                 f"Recolección desde el Perú del {relay.collected_at}: {relay.summary}.")
@@ -3371,7 +3371,7 @@ def load_relay(relay_dir: Path, log: EventLog, plan: Optional[dict[str, list[str
         log.add("warning", "relay-peru", "fetch", "relay-goal-missed",
                 f"La recolección desde el Perú del {relay.collected_at} no guardó el PDF de: "
                 f"{', '.join(_goal_why(g, relay.goal_detail.get(g)) for g in missed)}; "
-                f"revisar su registro en {relay.host or 'el equipo del Perú'}.")
+                "revisar su registro en el equipo del Perú.")
     # El recolector anota cuándo vence su token: avisar antes de que deje de subir.
     collector = (hb.get("collector") if hb_age < age else None) or relay.collector
     _warn_token_expiring(log, "relay-peru", "del recolector del Perú", collector,
@@ -3383,7 +3383,7 @@ def load_relay(relay_dir: Path, log: EventLog, plan: Optional[dict[str, list[str
         contract = 0
     if contract < MIN_COLLECTOR_CONTRACT:
         log.add("warning", "relay-peru", "fetch", "relay-kit-outdated",
-                f"El recolector del Perú{f' en {relay.host}' if relay.host else ''} usa un kit anterior al que "
+                "El recolector del Perú usa un kit anterior al que "
                 f"necesita el sitio (versión {collector.get('kit') or 'sin número'}, contrato {contract}; hace falta "
                 f"{MIN_COLLECTOR_CONTRACT}): ejecutar otras-acciones/ACTUALIZAR en ese equipo (docs/servidor-peru.md, "
                 "«Mantenimiento»).")

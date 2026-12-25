@@ -360,7 +360,9 @@ nadie está mirando.
   fecha; las mediciones de las URL del registro en `probes`; y un
   diagnóstico del equipo: versión del kit, sistema, Python, Git, fallas
   previas, vencimiento del token), los archivos originales en `files/` y
-  `heartbeat.json`. Se puede ver en GitHub, rama `data-peru`.
+  `heartbeat.json`. Se puede ver en GitHub, rama `data-peru`. Esa rama es
+  pública: el nombre de la computadora no se sube, porque suele llevar el
+  de la persona que la usa.
 - **Mediciones para el registro:** al final de cada corrida, si quedan al
   menos 3 minutos del plazo, el equipo mide hasta 60 URL del registro con
   estado `unknown`, `suspected-geoblock` o `down` (por ejemplo, el feed

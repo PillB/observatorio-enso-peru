@@ -4012,8 +4012,8 @@
      "group": "stores",
      "name_es": "Latido de los recolectores",
      "name_en": "Collectors' heartbeat",
-     "what_es": "heartbeat.json de las ramas data-peru y data-n8n: cuándo latió cada recolector por última vez, en qué equipo y con qué resultado.",
-     "what_en": "heartbeat.json on the data-peru and data-n8n branches: when each collector last beat, on which machine and with what result.",
+     "what_es": "heartbeat.json de las ramas data-peru y data-n8n: cuándo latió cada recolector por última vez, con qué versión y con qué resultado.",
+     "what_en": "heartbeat.json on the data-peru and data-n8n branches: when each collector last beat, with which version and with what result.",
      "see": [
       "a2",
       "a3"

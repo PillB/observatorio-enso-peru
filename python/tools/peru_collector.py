@@ -36,7 +36,6 @@ import json
 import os
 import re
 import shutil
-import socket
 import subprocess
 import sys
 import tempfile
@@ -952,7 +951,8 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
     index = {
         "schema": "enso-relay/1",
         "collected_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "collector": {"host": socket.gethostname(), "tz": "America/Lima", "contract": COLLECTOR_CONTRACT},
+        # Sin el nombre del equipo: la rama es pública y suele llevar el de la persona que lo usa.
+        "collector": {"tz": "America/Lima", "contract": COLLECTOR_CONTRACT},
         "registry": reg_info,
         "entries": entries,
         "summary": {g: f"{sum(1 for e in entries if e['group'] == g and usable(e))}/"

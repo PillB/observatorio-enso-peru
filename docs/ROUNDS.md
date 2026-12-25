@@ -3,6 +3,46 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Incidencia 224 y el nombre del equipo
+
+Encargo del propietario: diagnosticar y arreglar la [incidencia 224](https://github.com/PillB/observatorio-enso-peru/issues/224),
+y que el nombre de la computadora del recolector deje de publicarse.
+
+**Diagnóstico.** La incidencia era cierta y se cerró sola. El [PR 222](https://github.com/PillB/observatorio-enso-peru/pull/222)
+subió de 3 a 4 lo mínimo que debe saber el kit (los PDF del COEN). La primera corrida con ese cambio halló en el Perú el
+kit 2026.11.10, de contrato 3, y la abrió (24 de diciembre, 18:28 UTC). El equipo se actualizó a mano y subió su copia a
+las 18:52. La corrida que ya estaba en curso la repitió a las 19:28, y la siguiente la cerró a las 20:45. Pasó lo mismo
+en las incidencias 46 y 59: cada vez que el sitio pide un kit nuevo, el aviso sale hasta que alguien ejecuta
+`ACTUALIZAR`. Es lo que debe hacer.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Fallas pasadas que toca: ninguna fila de `AGENT.md` sección 6 habla de datos de quien opera el recolector. Dos ramas más tocan el kit; se acordó qué archivos cambia cada una | Sin prueba: no hay falla anterior |
+| R1 | Meta: que nada público lleve el nombre del equipo. Puertas: G0, G1, G2, G3a, G3b, G6, G7 y G8. Roles: ARC, QRE, SEC, PRL, ADV y DOM | Siete pruebas nuevas o cambiadas, que fallan con el código anterior |
+| R2 | La regla ya estaba escrita: [REVIEW_ROLES.md](process/REVIEW_ROLES.md) sección 6 («no computer name») y el veto 2 de PRL. Se revisaron las 66 copias de la rama: ninguna otra cosa nombra a la persona ni sus carpetas | La del repositorio de mentira mira todos los archivos y los commits |
+| R3 | Tres rutas, abajo | La misma |
+| R4 | Cinco formas de fallar, abajo | Abajo |
+| R5 | El kit deja de subir el dato, y el sitio y el vigilante dejan de leerlo | Las mismas |
+| R6 | Mutaciones y suite completa, en el PR | Las del PR |
+| R7 | Un kit viejo puede seguir instalado semanas: por eso no basta con cambiar el kit | `test_a_warning_never_repeats_the_name_an_old_kit_uploads` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Rutas comparadas**
+
+| Ruta | Por qué se descarta o se elige |
+|---|---|
+| Subir un alias fijo | No le dice nada a nadie: con un solo equipo sobra, y con dos no los distingue |
+| Subir un resumen (hash) del nombre | Un nombre de equipo se adivina probando los más comunes, así que el resumen lo revela |
+| No subirlo ni leerlo | **Elegida.** Los avisos ya dicen cuál recolector es |
+
+### Decision red team
+
+1. Un kit viejo sigue subiendo el nombre. Fixed: el sitio y el vigilante ya no leen ese dato (`test_a_warning_never_repeats_the_name_an_old_kit_uploads`).
+2. El nombre sale por otro lado: el autor del commit, un error con una carpeta. Fixed: la prueba del kit busca en todos los archivos y commits que sube (`test_the_branch_never_gets_the_name_of_the_computer`).
+3. Sin fuentes, el latido se sube por otro camino. Fixed: la misma prueba corre también sin fuentes.
+4. Con dos equipos, un aviso no dice cuál mirar. Trade-off T16.
+5. El informe de `VERIFICAR`, que se envía a quien mantiene el sitio, también lo decía. Fixed: `test_check_report_does_not_name_the_computer`. La carpeta de instalación sigue en ese informe, porque hace falta para arreglar el equipo, y el programa no lo publica.
+
 ## 2026-12-24 · Roles y puertas de revisión
 
 Encargo del propietario: roles de revisión, puertas y pruebas que los sostengan. El resultado está en

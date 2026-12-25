@@ -15,7 +15,7 @@ const notFound = () => Object.assign(new Error('Not Found'), { status: 404 });
 function beat(hours, extra = {}) {
   return {
     schema: 'enso-relay-heartbeat/1', at: ago(hours), result: 'ok', reachable: '9/11',
-    collector: { host: 'mac-lima', kit: '2026.10.3', runner: 'collector_service/1' }, ...extra,
+    collector: { host: 'MacBook-de-Zoraidina.local', kit: '2026.10.3', runner: 'collector_service/1' }, ...extra,
   };
 }
 
@@ -79,7 +79,7 @@ const env = { SITE_URL: 'https://sitio.example/', MAX_AGE_HOURS: '30' };
 const go = (f, c = core(), extra = {}) => run({ github: f.github, context, core: c, fetch: site(2), env, now: NOW, ...extra });
 
 describe('vigilante: latidos de los recolectores', () => {
-  it('un latido de 50 h en data-peru abre un issue con el equipo, el recolector y el resultado', async () => {
+  it('un latido de 50 h en data-peru abre un issue con el recolector y el resultado, sin el nombre del equipo', async () => {
     const f = fake({ branches: { 'data-peru': beat(50, { result: 'sin-fuentes', reachable: '0/11' }) } });
     await go(f);
     const created = f.calls.filter((c) => c[0] === 'create');
@@ -88,7 +88,8 @@ describe('vigilante: latidos de los recolectores', () => {
     assert.match(title, /recolector del Perú/);
     assert.deepEqual(labels, ['incidente-datos']);
     assert.ok(body.includes('<!-- enso-fp:collector-silent-data-peru -->'));
-    for (const s of ['mac-lima', '2026.10.3', 'sin-fuentes', '0/11', 'hace 50 horas']) assert.ok(body.includes(s), s);
+    for (const s of ['recolector del Perú', '2026.10.3', 'sin-fuentes', '0/11', 'hace 50 horas']) assert.ok(body.includes(s), s);
+    assert.ok(!f.calls.some((c) => JSON.stringify(c).includes('Zoraidina')), 'el issue es público: no nombra el equipo');
     assert.ok(!f.calls.some((c) => c[0] === 'dispatch'), 'el sitio está al día: no se relanza');
   });
 
@@ -118,7 +119,7 @@ describe('vigilante: latidos de los recolectores', () => {
     f = fake({ branches: { 'data-n8n': hb }, issues: [{ ...issue, updated_at: ago(25) }] });
     await go(f);
     assert.deepEqual(f.calls.map((c) => c.slice(0, 2)), [['comment', 8]]);
-    assert.ok(f.calls[0][2].includes('n8n-aws') && f.calls[0][2].includes('enso-n8n-recolector'));
+    assert.ok(f.calls[0][2].includes('flujo de n8n') && f.calls[0][2].includes('enso-n8n-recolector'));
   });
 
   it('un latido ilegible cuenta como callado; un error de la API no abre ni cierra nada', async () => {
