@@ -26,7 +26,9 @@ el sitio, así que no necesita un lugar acordado en el PR 234. Documento:
 1. Alguien puede leer «diaria» como que la tabla se actualiza cada día. Fixed: el documento lo dice antes de los cuadros.
 2. El cuadro puede quedar distinto del CSV. Fixed: `test_un_cuadro_editado_a_mano_se_nota_y_se_rehace`.
 3. La frecuencia puede contradecir `maxDias`. Does not apply: `maxDias` sigue siendo el plazo, y el documento lo dice.
-4. El lector nombrado puede tomar otra parte de la fuente. Fixed: el documento lo aclara y enlaza la lista de lectores.
+4. El lector nombrado puede tomar otra parte de la fuente, o puede faltar uno. La revisión halló cuatro que faltaban.
+   Fixed: se buscó por dominio en `python/enso` y `registry/sources.json`, y el documento dice que «—» es «no se halló».
+   Gap: ninguna prueba detecta un lector que falta.
 5. Una entidad puede no cumplir la frecuencia que declara. Gap: no se midió con varias ediciones.
 
 ## 2026-12-25 · Tablero: un aviso de quebradas más nuevo no se da por vencido

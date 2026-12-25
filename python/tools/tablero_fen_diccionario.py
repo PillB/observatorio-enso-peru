@@ -116,8 +116,8 @@ def _producto(f: dict[str, str]) -> str:
 
 
 def _fila_entidad(f: dict[str, str]) -> list[str]:
-    return [f["entidad"], _producto(f), f["frecuencia"], f["acceso_24dic"],
-            ", ".join(f"`{t}`" for t in lista(f["tablas"])) or "—", f"`{f['lector']}`" if f["lector"] else "—"]
+    tablas, lectores = (", ".join(f"`{x}`" for x in lista(f[campo])) or "—" for campo in ("tablas", "lector"))
+    return [f["entidad"], _producto(f), f["frecuencia"], f["acceso_24dic"], tablas, lectores]
 
 
 def _fila_frecuencia(frecuencia: str, fuentes: Filas) -> list[object]:

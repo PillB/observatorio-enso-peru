@@ -25,8 +25,9 @@ flowchart LR
 
 - **La frecuencia es la de la entidad, no la de estas tablas.** Las tablas son una foto y no se actualizan. La fecha de
   cada una es su `corte`, en `tablas.json`.
-- **`lector`** es el módulo de `python/enso/` que hoy lee esa fuente de forma automática. No escribe estas tablas y puede
-  tomar otra parte de la misma fuente. El detalle de esos lectores está en [externo](externo.md#fuentes).
+- **`lector`** nombra los módulos de `python/enso/` que hoy leen esa fuente de forma automática. No escriben estas tablas y
+  pueden tomar otra parte de la misma fuente, por su portal, una réplica o una copia. **«—» significa que no se halló un
+  lector, no que nadie la lea.** El detalle de los que alimentan el Tablero está en [externo](externo.md#fuentes).
 - **`acceso_24dic`** es lo que se comprobó ese día a mano y puede cambiar. Una fuente «sin acceso» o «por prensa» puede
   tener tablas: el dato llegó por otra entidad o por una nota que la cita.
 - **Lugar:** `ubigeo` tiene 2, 4 o 6 dígitos (departamento, provincia, distrito) y se lee como texto.
@@ -49,19 +50,19 @@ flowchart LR
 | CDC-Minsa | [Sala situacional de dengue](https://www.dge.gob.pe/sala-situacional-dengue) | semanal | navegador en el Perú | `dengue_departamento` | — |
 | CDC-Minsa | [Sala de leptospirosis](https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE48/leptospirosis.pdf) | semanal | directo | — | `ext_lento` |
 | CDC-Minsa | [Boletines de diarreas y respiratorias](https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/) | semanal | directo | — | `ext_boletines` |
-| Cenepred e Indeci | [Escenario de riesgo por lluvias](https://www.gob.pe/institucion/indeci/noticias/1491890-565-distritos-de-la-costa-norte-y-sierra-en-riesgo-por-precipitaciones) | por evento | directo | `riesgo_lluvias` | — |
+| Cenepred e Indeci | [Escenario de riesgo por lluvias](https://www.gob.pe/institucion/indeci/noticias/1491890-565-distritos-de-la-costa-norte-y-sierra-en-riesgo-por-precipitaciones) | por evento | directo | `riesgo_lluvias` | `cenepred_escenario` |
 | Defensoría del Pueblo | [Reporte de conflictos sociales](https://www.defensoria.gob.pe/wp-content/uploads/2026/11/RCS_272_octubre_2026.html) | mensual | directo | `regiones`, `conflictos_agua`, `antecedentes_saqueos` | `ext_defensoria` |
 | Defensoría del Pueblo | [Notas de prensa](https://www.defensoria.gob.pe/) | sin fecha fija | directo | `situacion_agua` | — |
 | Dirección Regional de Agricultura Piura | [Noticias](https://www.gob.pe/institucion/regionpiura-dra/noticias) | sin fecha fija | directo | `danos_agricolas` | — |
 | Diresa Piura | [Sala situacional](https://www.gob.pe/institucion/regionpiura-diresa/informes-publicaciones/tipos/1210-sala-situacional) | semanal | directo | `dengue_provincia_piura` | — |
 | Diresa Tumbes | [Sala de dengue](https://cdn.www.gob.pe/uploads/document/file/11167501/8965060-sala_situacional_dengue_se50_2026.pdf) | semanal | directo | `dengue_distrito` | — |
 | Empresas de agua (EPS) | [Comunicados](https://www.gob.pe/institucion/epssgrau/noticias) | varias al día | directo | `situacion_agua` | — |
-| ENFEN | [Comunicado oficial](https://enfen.imarpe.gob.pe/comunicados/) | quincenal | directo | — | `observatory` |
-| ENFEN | [Informe técnico](https://enfen.imarpe.gob.pe/download/informe-tecnico-enfen-ano-12-n22-al-11-de-diciembre-del-2026/?wpdmdl=2251) | quincenal | directo | `situacion_agua` | — |
+| ENFEN | [Comunicado oficial](https://enfen.imarpe.gob.pe/comunicados/) | quincenal | directo | — | `observatory`, `gobpe_enfen` |
+| ENFEN | [Informe técnico](https://enfen.imarpe.gob.pe/download/informe-tecnico-enfen-ano-12-n22-al-11-de-diciembre-del-2026/?wpdmdl=2251) | quincenal | directo | `situacion_agua` | `reports`, `gobpe_enfen` |
 | Estado peruano | [Portal de Datos Abiertos](https://www.datosabiertos.gob.pe/) | sin confirmar | sin acceso | — | — |
 | Geresa Lambayeque | [Sala diaria de dengue](https://cdn.www.gob.pe/uploads/document/file/11170199/8888552-sala-situacional-region-lambayeque-dengue-diaria-s-e-n-51-22-12-2026.pdf) | diaria | directo | `dengue_distrito` | — |
 | Gremios agrarios (Promango, Conarroz y otros) | Declaraciones a la prensa | sin fecha fija | directo | `danos_agricolas`, `caidas_previstas` | — |
-| Indeci (COEN) | [Emergencias y daños](https://portal.indeci.gob.pe/emergencias/) | varias al día | sin acceso | — | — |
+| Indeci (COEN) | [Emergencias y daños](https://portal.indeci.gob.pe/emergencias/) | varias al día | sin acceso | — | `news`, `documentos` |
 | Indeci (COEN) | [Boletín de peligros](https://portal.indeci.gob.pe/) | diaria | sin acceso | — | — |
 | Indeci (COEN) | [SINPAD en Datos Abiertos](https://www.datosabiertos.gob.pe/SEARCH/field_tags/sinpad-477) | sin confirmar | sin probar | — | — |
 | INEI | [Informe de Precios (IPC)](https://www.gob.pe/institucion/inei/colecciones/6033-informes-de-precios-ipc) | mensual | directo | `ipc_ciudades` | — |
@@ -83,12 +84,12 @@ flowchart LR
 | Osinergmin | [Precios de combustibles](https://www.osinergmin.gob.pe/seccion/centro_documental/hidrocarburos/SCOP/SCOP-DOCS/2026/Reporte-Mensual-Precios-Noviembre-2026.pdf) | mensual | sin acceso | — | — |
 | Otras entidades públicas (Vivienda, Chavimochic, Universidad de Bagua, Senamhi) | Noticias | sin fecha fija | directo | `situacion_agua` | — |
 | PCM | [Decretos de emergencia](https://busquedas.elperuano.pe/dispositivo/NL/2571017-4) | por evento | directo | `deficit_hidrico_distritos`, `regiones` | — |
-| Prensa nacional y regional | Notas de prensa | continua | directo | `situacion_agua`, `dengue_nacional`, `dengue_departamento`, `conflictos_agua`, `antecedentes_saqueos`, `danos_agricolas`, `caidas_previstas` | — |
+| Prensa nacional y regional | Notas de prensa | continua | directo | `situacion_agua`, `dengue_nacional`, `dengue_departamento`, `conflictos_agua`, `antecedentes_saqueos`, `danos_agricolas`, `caidas_previstas` | `news` |
 | REDES | [Inflación por nivel de pobreza](https://www.redesarrollo.pe/inflacion-pobreza/) | mensual | sin probar | — | — |
-| Senamhi | [Avisos de lluvia y de ríos](https://www.senamhi.gob.pe/?p=aviso-meteorologico) | diaria | directo | — | — |
+| Senamhi | [Avisos de lluvia y de ríos](https://www.senamhi.gob.pe/?p=aviso-meteorologico) | diaria | directo | — | `senamhi_avisos`, `senamhi_api`, `senamhi_idesep` |
 | Senamhi | [Datos de estaciones](https://observatorio.senamhi.gob.pe/investigadores/datos) | diaria | sin probar | — | — |
 | Senamhi | [Riesgo agroclimático](https://www.gob.pe/institucion/senamhi/informes-publicaciones/8909551-pronostico-de-riesgo-agroclimatico-diciembre-2026-febrero-2027) | mensual | directo | — | — |
-| Senamhi | [Servidor de mapas (IDESEP)](https://idesep.senamhi.gob.pe/geoserver/ows) | sin confirmar | directo | — | `ext_senamhi` |
+| Senamhi | [Servidor de mapas (IDESEP)](https://idesep.senamhi.gob.pe/geoserver/ows) | sin confirmar | directo | — | `ext_senamhi`, `pro_senamhi`, `senamhi_idesep`, `news` |
 | Senamhi | [Phisis](https://www.gob.pe/21715-consultar-la-informacion-hidrologica-peruana-en-la-plataforma-phisis-consultar-el-volumen-de-almacenamiento-de-los-reservorios-peruanos) | sin confirmar | sin acceso | — | — |
 | Sunass | [Registro de interrupciones](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html) | continua | directo | `cortes_sunass`, `situacion_agua` | `ext_sunass` |
 | Sunass | [Semáforo de interrupciones (CAMI Yaku)](https://www.gob.pe/institucion/sunass/pages/69565-consultar-las-interrupciones-de-los-servicios-de-saneamiento-a-nivel-nacional) | varias al día | sin permiso | — | — |
@@ -130,4 +131,5 @@ Desde `python/`, `python -m tools.tablero_fen_diccionario` comprueba el dicciona
 cuadros; `--check` solo comprueba. `tests/test_tablero_fen_diccionario.py` hace lo mismo en cada corrida.
 
 Comprueba la forma: columnas, tipos, vacíos, categorías y que cada tabla tenga su fuente. No comprueba que una cifra
-coincida con lo que publicó la entidad; eso lo prueba, para los totales, `tests/test_tablero_fen.py`.
+coincida con lo que publicó la entidad; eso lo prueba, para los totales, `tests/test_tablero_fen.py`. De `lector` solo ve
+que cada módulo nombrado exista: no detecta uno que falta ni uno que dejó de leer la fuente.
