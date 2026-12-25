@@ -47,6 +47,57 @@ def test_la_portada_dice_el_rojo_en_la_primera_pantalla_del_telefono(site, brows
         ctx.close()
 
 
+def _aviso(i: int, hazard: str, deps: list[str], days: tuple[int, int]) -> dict:
+    """Un aviso rojo sintético, de ``days[0]`` a ``days[1]`` días desde el 30 de julio de 2025 (hay una alerta de la DHN)."""
+    from datetime import datetime, timedelta, timezone
+    day = lambda n: (datetime(2025, 7, 30, 4, 24, tzinfo=timezone.utc) + timedelta(days=n)).isoformat()  # noqa: E731
+    return {"id": f"x{i}", "kind": "pronostico", "institution": "SENAMHI", "title": f"Aviso {i}", "hazards": [hazard], "date": day(-1),
+            "url": f"https://www.senamhi.gob.pe/{i}", "severity": {"rank": 3, "label": "Rojo"}, "valid": {"from": day(days[0]), "until": day(days[1])},
+            "geo": {"places": [{"code": d} for d in deps]}}
+
+
+TODOS = [f"{d:02d}" for d in range(1, 26)]
+HOY_, MANANA_ = (-1, 1), (1.5, 2)
+#: Las noches más cargadas: la del 25-12-2026 (cinco peligros en rojo) detuvo la publicación por esta medida.
+NOCHES = {
+    "como-el-25-de-diciembre": ([("lluvias", ["04", "14", "18", "20", "23", "24"], HOY_), ("calor", TODOS[:14], HOY_), ("inundacion", ["20"], HOY_),
+                                 ("incendio", ["01", "15", "21"], HOY_), ("viento", ["04", "18", "23"], MANANA_)], 0, 15),
+    "muchos-peligros-y-faltan-fuentes": ([(h, TODOS, HOY_) for h in ("lluvias", "calor", "oleaje", "viento", "incendio", "inundacion", "sequia")]
+                                         + [("frio", TODOS, MANANA_)], 0, 11),
+    "nombres-largos": ([("viento", ["03", "14", "17"], HOY_), ("incendio", TODOS[:4], HOY_), ("sismo", ["08", "11", "19"], MANANA_), ("frio", ["12"], MANANA_)], 0, 15),
+    "alerta-de-tsunami-y-mas": ([(h, TODOS, HOY_) for h in ("inundacion", "viento", "incendio", "calor")] + [("frio", TODOS, MANANA_)], 4, 11),
+    "alerta-de-tsunami-sin-leer": ([("frio", TODOS, MANANA_)], 4, 3),
+}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("noche", NOCHES)
+def test_la_franja_cabe_en_un_telefono(site, browser, noche):  # noqa: F811
+    """Con cualquier cantidad de avisos en rojo, la franja se ve entera y deja el estado del ENFEN en la primera pantalla. La
+    medida se hace con noches fijas y no solo con la del día: un país lleno de avisos no puede detener la publicación."""
+    base, root = site
+    avisos, boletines, ok = NOCHES[noche]
+    dhn = json.loads((NAVIDAD.parent / "boletines-dhn-tsunami.json").read_text(encoding="utf-8"))
+    items = [_aviso(i, *a) for i, a in enumerate(avisos)] + [b for b in dhn if "#31-2025-" in b["url"] and int(b["url"][-1]) <= boletines]
+    feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
+    feed["generatedAt"] = "2025-07-30T04:20:00+00:00"
+    feed["groups"] = [{"id": "alertas", "label": "Avisos", "items": items, "sources": [{"id": f"s{i}", "name": f"Fuente {i}", "ok": i < ok} for i in range(15)]},
+                      *[g for g in feed["groups"] if g["id"] != "alertas"]]
+    ctx = browser.new_context(viewport={"width": 390, "height": 664}, is_mobile=True, has_touch=True, locale="es-PE")
+    ctx.route("**/data/feed.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(feed)))
+    try:
+        pg = ctx.new_page()
+        pg.clock.set_fixed_time("2025-07-30T04:24:00Z")
+        pg.goto(f"{base}#/")
+        franja = pg.locator("#hoy-slot .notice:not(.hoy-lee)")
+        franja.wait_for(timeout=15000)
+        enfen = pg.locator('[data-tour-id="official-status"] > *').first.bounding_box()
+        assert enfen["y"] + 120 < 664, (enfen, franja.bounding_box(), franja.inner_text())
+        assert franja.locator("summary").is_visible()
+    finally:
+        ctx.close()
+
+
 @pytest.mark.browser
 def test_la_portada_abierta_toda_la_noche_avanza_con_la_hora(site, browser):  # noqa: F811
     """El aviso N° 533 real sin su primer día: abierta a las 22:34 del 24 anuncia el rojo de mañana; a las 6:34, sin
