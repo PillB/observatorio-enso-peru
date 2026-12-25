@@ -1,8 +1,8 @@
 # Tormentas del tablero (docs/tormentas.md): lee la última imagen de lluvia del GOES-19, calcula la probabilidad de lluvia
 # fuerte de las próximas 6 horas y la envía.
 #
-# El reloj. Hace falta un cálculo cada 15 minutos o menos y el horario de GitHub no sirve para eso: en este repositorio
-# empieza entre 2 y 9 horas tarde. Por eso cada corrida pide la siguiente al terminar. El horario de abajo solo vuelve a
+# El reloj. Hace falta un cálculo por hora o más y el horario de GitHub no sirve para eso: en este repositorio empieza entre 2
+# y 9 horas tarde. Por eso cada corrida pide la siguiente al terminar. El horario de abajo solo vuelve a
 # arrancar la cadena si se cortó. La pausa entre corridas la pone el entorno «reloj-tormentas» si tiene un temporizador
 # (Settings → Environments; no ocupa ninguna máquina) y, si no, el primer paso, que espera dentro de la corrida.
 #
@@ -63,14 +63,15 @@ jobs:
       - working-directory: python
         run: python -m pytest -q -rs -m "not browser" tests/test_tormentas*.py
 
-  # Diez minutos desde que terminó la anterior: con lo que tarda el cálculo, una corrida cada 14 minutos o algo menos. Sale una
-  # imagen cada 10, pero con ventanas de una hora o más usarlas todas no cambia lo que se decide, y serían 35 corridas más
-  # al día (docs/TRADEOFFS.md, T34). Se mide contra la corrida anterior y no contra el último cálculo guardado: si la
-  # fuente falla, tampoco se vuelve a intentar sin pausa.
+  # Cuarenta minutos desde que terminó la anterior: con lo que tarda el cálculo, una corrida cada 45, unas 32 al día. Los aciertos
+  # que publica la página se midieron con un cálculo por hora, así que usar cada imagen no los mejora; se pierde enterarse antes
+  # de lo que crece de golpe (docs/TRADEOFFS.md, T34). Con más de una hora, el cálculo vencería antes de que llegue el
+  # siguiente. Se mide contra la corrida anterior y no contra el último cálculo guardado: si la fuente falla, tampoco se vuelve
+  # a intentar sin pausa.
   reloj:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.TORMENTAS != 'no'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 50
     environment: reloj-tormentas
     permissions:
       actions: read
@@ -83,8 +84,9 @@ jobs:
           previa=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tablero-tormentas.yml/runs?branch=main&status=completed&per_page=10" \
             --jq '[.workflow_runs[] | select(.conclusion != "cancelled")][0].updated_at // empty' || true)
           hace=$(( $(date +%s) - $(date -d "${previa:-now}" +%s) ))
-          falta=$(( 600 - hace ))
+          falta=$(( 2400 - hace ))
           echo "La corrida anterior terminó hace $hace s"
+          [ "$falta" -le 300 ] || echo "::warning::Esta máquina va a esperar $falta s sin hacer nada. Con un temporizador de 40 minutos en el entorno reloj-tormentas (Settings → Environments) no haría falta."
           [ "$falta" -le 0 ] || sleep "$falta"
 
   calcular:
@@ -187,11 +189,11 @@ jobs:
           SITIO: ${{ vars.SITE_URL || 'https://enso-peru.pages.dev/' }}
         run: python -m enso.tablero.ext_envio --tipo tormentas --doc "$RUNNER_TEMP/salida/tormentas.json" --url "$SITIO"
 
-  # Siempre, también si algo falló: una fuente caída media hora no puede apagar el servicio. Si este pedido falla, la cadena
-  # se corta y la retoma el horario.
+  # También si el cálculo falló: una fuente caída media hora no puede apagar el servicio. Pero no si falló la espera: sin ella, cada
+  # corrida pediría la siguiente en el acto. Si la cadena se corta, la retoma el horario.
   seguir:
     needs: [reloj, calcular, publicar]
-    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.TORMENTAS != 'no' && (github.event_name == 'schedule' || inputs.seguir) }}
+    if: ${{ always() && needs.reloj.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.TORMENTAS != 'no' && (github.event_name == 'schedule' || inputs.seguir) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

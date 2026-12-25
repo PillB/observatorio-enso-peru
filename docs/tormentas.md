@@ -151,10 +151,11 @@ marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovi
 ## El reloj
 
 `tablero-tormentas.yml` termina pidiendo su siguiente corrida: el horario de GitHub en este repositorio empieza entre 2 y 9
-horas tarde. El horario solo vuelve a arrancar la cadena si se cortó. Sale un cálculo cada 15 minutos, más o menos. Por qué
-así y qué arriesga, en D5 y T34.
+horas tarde. El horario solo vuelve a arrancar la cadena si se cortó. Sale un cálculo cada 45 minutos, más o menos: unos 32 al
+día. Los aciertos de arriba se midieron con uno por hora, así que hacerlo más seguido no los mejora; lo que se pierde es
+enterarse antes de lo que crece de golpe. Por qué así y qué arriesga, en D5 y T34.
 
-**La espera.** Con un temporizador de 10 minutos en el entorno `reloj-tormentas` (*Settings → Environments*), la pausa entre
+**La espera.** Con un temporizador de 40 minutos en el entorno `reloj-tormentas` (*Settings → Environments*), la pausa entre
 corridas no ocupa una máquina. Sin él, el primer paso duerme dentro de la corrida.
 
 **Para detenerlo:** la variable del repositorio `TORMENTAS` con el valor `no`.
@@ -193,7 +194,8 @@ la lista del departamento (hecha con OpenStreetMap) y filtra ahí mismo: ni este
   7 minutos después de medir: en Piura e Ica, la lluvia estimada en mm/h (dice «producto experimental»); en Lima, solo la fuerza
   del eco. También publica cada hora un informe en PDF con lo que espera en las dos horas siguientes. Sus términos permiten
   usarlos citándolo, sin venderlos y sin presentar una versión cambiada como oficial. Su servidor corta los pedidos de GitHub y
-  la lista solo trae las últimas 36 imágenes (3 horas), aunque la página ofrezca 12. Falta leer las imágenes desde una conexión del Perú, juntar un archivo y medir si mejoran las
+  la lista solo trae las últimas 36 imágenes (3 horas), aunque la página ofrezca 12. `tools/radar_senamhi.py` las junta desde una
+  computadora en el Perú ([servidor-peru.md](servidor-peru.md)). Falta leer la lluvia de esas imágenes y medir si mejora las
   primeras horas; hasta entonces se enlazan. Los datos sin dibujar se pueden pedir al SENAMHI y a la UDEP.
 - **Avisar con la página cerrada.** Hoy avisa solo con la página abierta: en el título de la pestaña y al lector de pantalla.
 
@@ -250,13 +252,14 @@ Alternativas: una cuenta con la lista en el servidor; o un correo con cada alert
 
 ### D5. El reloj: cada corrida de GitHub Actions pide la siguiente
 
-Alternativas: un cron de Cloudflare que calcule o que despierte a GitHub; o el n8n que ya copia las fuentes.
+Alternativas: un cron de Cloudflare que despierte a GitHub; un contenedor de Cloudflare que calcule (plan pagado, desde 5
+dólares al mes); una computadora en el Perú, como la del recolector; o el n8n que ya copia las fuentes.
 
-1. GitHub puede verlo como «parte de una aplicación sin servidor» y suspender la cuenta. Trade-off T34: es lo único que no pide una cuenta ni un token nuevos; la decisión de seguir ahí es del propietario.
-2. Si una corrida falla, la cadena se cortaría. Fixed: el pedido de la siguiente corre siempre, y el horario la rearranca.
-3. Una fuente caída haría correr sin pausa. Fixed: la espera se cuenta desde la corrida anterior, haya fallado o no.
+1. GitHub puede verlo como «parte de una aplicación sin servidor» y suspender la cuenta. Trade-off T34: se bajó de unas 100 corridas al día a unas 32, que alcanzan para los mismos aciertos; la decisión de seguir ahí es del propietario.
+2. Si una corrida falla, la cadena se cortaría. Fixed: el pedido de la siguiente corre aunque el cálculo falle, y el horario la rearranca.
+3. Una fuente caída haría correr sin pausa. Fixed: la espera se cuenta desde la corrida anterior, haya fallado o no; y si falla la espera misma, no se pide la siguiente.
 4. Nadie sabría que se detuvo. Fixed: incidencia a las 3 horas, o si nunca llegó ninguno, y la página se queda sin proyección a los 90 minutos.
-5. Un cron de Cloudflare sería puntual, pero no corre OpenCV ni los lectores del satélite; solo despertaría a GitHub, con un token que tiene que crear el propietario y el mismo problema de términos. Un n8n ajeno sumaría otra persona de la que depender. Trade-off T34.
+5. Un cron de Cloudflare sería puntual, pero no corre OpenCV ni los lectores del satélite; solo despertaría a GitHub, con un token que tiene que crear el propietario y el mismo problema de términos. Un contenedor sí los corre y no duerme, pero es un plan pagado y otra pieza que cuidar. Una computadora en casa no cuesta nada y deja de calcular cuando duerme, y las tormentas de la costa norte son de tarde y de noche. Un n8n ajeno sumaría otra persona de la que depender. Trade-off T34.
 
 ### D6. Los pronósticos, en una rama de un solo commit
 

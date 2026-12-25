@@ -60,7 +60,7 @@ const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND ge
     CASE WHEN hora_lima < ?4 THEN hora_lima END DESC, hora_lima) AS puesto
     FROM publicaciones WHERE demo = ?1 AND tipo = ?2) WHERE puesto = 1)`;
 
-/** De las tormentas solo sirve la última: sale una cada 10 minutos y lo pasado se guarda, para comprobarlo, en data-tormentas. */
+/** De las tormentas solo sirve la última: sale una cada 45 minutos y lo pasado se guarda, para comprobarlo, en data-tormentas. */
 const soloLaUltima = (db, demo, doc) => db.prepare("DELETE FROM publicaciones WHERE demo = ? AND tipo = 'tormentas' AND generado_en < ?").bind(demo, doc.generadoEn);
 
 export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)

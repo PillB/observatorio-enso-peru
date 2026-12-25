@@ -54,11 +54,12 @@
 [data-subpestana=tormentas] .to-tabla .tb-nota { font-weight: 400; }
 [data-subpestana=tormentas] .to-si { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 [data-subpestana=tormentas] .to-aviso { margin-top: 1rem; padding-top: .6rem; border-top: 1px solid var(--line); color: var(--fg-2); font-size: .92rem; }
-/* En el teléfono: el resumen, los lugares propios, el mapa y después las tablas. */
+/* En el teléfono: el resumen, las horas con su mapa, los lugares propios y después las tablas. */
 @media (max-width: 899px) {
   [data-subpestana=tormentas] .to-der { display: contents; }
   [data-subpestana=tormentas] .to-izq { order: 1; margin-top: 0; }
-  [data-subpestana=tormentas] .to-distritos, [data-subpestana=tormentas] .to-aciertos { order: 2; min-width: 0; }
+  [data-subpestana=tormentas] .to-lugares { order: 2; min-width: 0; }
+  [data-subpestana=tormentas] .to-distritos, [data-subpestana=tormentas] .to-aciertos { order: 3; min-width: 0; }
   [data-subpestana=tormentas] .to-cuerpo section { margin-top: 0; }
 }
 @media (min-width: 900px) {

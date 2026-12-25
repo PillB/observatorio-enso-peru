@@ -38,7 +38,7 @@ import httpx
 import numpy as np
 
 from enso.tablero.pro_red import FuenteError, pide
-from enso.tormentas import ambiente, arboles, archivo, documento, ecmwf, gfs, goes, malla, modelo, movimiento, rasgos, recalibra
+from enso.tormentas import ambiente, arboles, archivo, comprueba, documento, ecmwf, gfs, goes, malla, modelo, movimiento, rasgos, recalibra
 from enso.tormentas.rasgos import CON_TIEMPO, DEMORA_MIN, FUERTE, VENTANAS
 
 UTC = timezone.utc
@@ -125,8 +125,15 @@ def abrir_dia(ruta: Path) -> tuple[np.ndarray, dict[tuple[str, datetime], object
     return lluvia, ambientes
 
 
-def _ventanas_de(k: int, horas: list[datetime], lluvia: np.ndarray, ambientes: dict) -> Iterator[tuple[rasgos.Ventana, np.ndarray]]:
-    """Las ventanas que se habrían emitido con la imagen ``k``, y la lluvia máxima que hubo en cada una."""
+def se_sabe(dentro: np.ndarray) -> np.ndarray:
+    """Dónde casi todas las imágenes de una ventana tenían dato, con la regla con que se cuenta en vivo (``comprueba.ocurrio``). Lo que
+    el satélite no vio no es un lugar seco. En los días de este ajuste y de su examen no hubo ninguno dentro del Perú."""
+    huecos = [rasgos.falta(x) > rasgos.FALTA_MAXIMA for x in dentro if not np.isfinite(x).all()]
+    return np.sum(huecos, axis=0) <= len(dentro) // comprueba.UNA_DE if huecos else np.ones(dentro.shape[1:], bool)
+
+
+def _ventanas_de(k: int, horas: list[datetime], lluvia: np.ndarray, ambientes: dict) -> Iterator[tuple[rasgos.Ventana, np.ndarray, np.ndarray]]:
+    """Las ventanas que se habrían emitido con la imagen ``k``, la lluvia máxima que hubo en cada una y dónde se sabe."""
     hay = np.isfinite(lluvia).any((1, 2))
     if not hay[k - 3:k + 1].all():
         return
@@ -136,11 +143,11 @@ def _ventanas_de(k: int, horas: list[datetime], lluvia: np.ndarray, ambientes: d
     for w in rasgos.ventanas(lluvia[k], lluvia[k - 3], v, horas[k], usa):
         dentro = [i for i, h in enumerate(horas) if w.desde < h <= w.hasta]
         if len(dentro) == (w.hasta - w.desde) / goes.CADA and hay[dentro].all():
-            yield w, np.nan_to_num(lluvia[dentro]).max(0)
+            yield w, np.nan_to_num(lluvia[dentro]).max(0), se_sabe(lluvia[dentro])
 
 
 def tabla(ruta: Path) -> np.ndarray:
-    """Una fila por celda, emisión y ventana: ventana, imagen, fila, columna, si llovió fuerte y los rasgos."""
+    """Una fila por celda, emisión y ventana en que se sabe qué pasó: ventana, imagen, fila, columna, si llovió fuerte y los rasgos."""
     dia = date.fromisoformat(ruta.stem)
     lluvia, ambientes = abrir_dia(ruta)
     horas, azar = horas_del_dia(dia), np.random.default_rng(dia.toordinal())
@@ -148,10 +155,11 @@ def tabla(ruta: Path) -> np.ndarray:
     toma = (filas % 2 == 0) & (columnas % 2 == 0) & (azar.random(filas.size) < PARTE)  # las mismas todo el día
     f, c, partes = filas[toma], columnas[toma], []
     for k in _emisiones():
-        for w, maxima in _ventanas_de(k, horas, lluvia, ambientes):
+        for w, maxima, sabe in _ventanas_de(k, horas, lluvia, ambientes):
             si = rasgos.maximo_cerca(maxima >= FUERTE)[f, c]
             x = modelo.matriz({n: a[f, c] for n, a in w.campos.items()}, modelo.COMPLETO)
-            partes.append(np.column_stack([np.full(f.size, w.numero), np.full(f.size, k), f, c, si, x]).astype(np.float32))
+            filas_ = np.column_stack([np.full(f.size, w.numero), np.full(f.size, k), f, c, si, x]).astype(np.float32)
+            partes.append(filas_[sabe[f, c]])
     return np.concatenate(partes) if partes else np.zeros((0, 5 + len(modelo.sentidos(modelo.COMPLETO))), np.float32)
 
 

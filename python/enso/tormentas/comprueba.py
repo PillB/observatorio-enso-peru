@@ -35,7 +35,7 @@ CIERRE = timedelta(hours=7)
 PLAZO, ESPERA = 7, 5
 #: Puede faltar una de cada tantas imágenes de una ventana: con más huecos no se sabe si llovió.
 UNA_DE = 6
-ESPERADAS = 144  # una emisión cada 10 minutos
+ESPERADAS = 32  # una emisión cada 45 minutos
 
 
 def ocurrio(imagenes: Iterable[Imagen], desde: datetime, hasta: datetime) -> Optional[tuple[np.ndarray, np.ndarray]]:

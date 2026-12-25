@@ -16,7 +16,7 @@ const BASE = new URL('../../../peru-map.json', import.meta.url);
 const LISTAS = new URL('../../../tablero/lugares/', import.meta.url);
 /** Un pedido que no contesta en este tiempo se corta: si se quedara esperando, la página no volvería a pedir nunca. */
 const PACIENCIA = 20e3;
-const PASO = [CON_TIEMPO - 1, -1, 0, 1, 2]; // primero lo que da tiempo de actuar
+const PASO = [-1, 0, 1, 2, 3]; // en orden de reloj; abre en la que da tiempo de actuar
 const EN_LISTA = 15;
 
 const SENAMHI = html`<a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico" rel="noopener" target="_blank">Avisos del SENAMHI</a>`;

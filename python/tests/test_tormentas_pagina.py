@@ -28,7 +28,7 @@ PIURA = (-5.1945, -80.6328)
 
 
 def test_la_logica_de_la_pagina_con_node():
-    r = subprocess.run([_need_node(), "--test", str(JS / "tormentas-pagina.test.mjs")], capture_output=True, text=True, timeout=120)
+    r = subprocess.run([_need_node(), "--test", "--test-reporter=tap", str(JS / "tormentas-pagina.test.mjs")], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-4000:] + r.stderr[-1000:]
 
 
@@ -76,7 +76,7 @@ def agrega(page, busca: str, dep: str = "20") -> str:
     return nombre
 
 
-def espera_el_pedido_siguiente(page, api, tope: int = 15) -> int:
+def espera_el_pedido_siguiente(page, api, tope: int = 50) -> int:
     """Avanza el reloj de minuto en minuto hasta que la página vuelve a pedir. Devuelve cuántos minutos pasaron. Más de golpe, el
     reloj de mentira también vencería el plazo de respuesta del pedido."""
     antes = len(api.pedidos)
@@ -100,6 +100,14 @@ def test_abre_en_la_ventana_que_da_3_horas_y_sin_cuenta(abre):
 
 
 @pytest.mark.browser
+def test_las_horas_van_en_orden_de_reloj_y_en_el_telefono_el_mapa_va_antes_que_los_lugares(abre):
+    page, _ = abre(ancho=390, alto=844)
+    assert [b.get_attribute("data-k") for b in page.locator(".to-pasos button").all()] == ["-1", "0", "1", "2", "3"]
+    arriba = [page.locator(x).bounding_box()["y"] for x in (".to-titular", ".to-pasos", ".to-mapa svg", ".to-lugares", ".to-distritos", ".to-aciertos")]
+    assert arriba == sorted(arriba)
+
+
+@pytest.mark.browser
 def test_la_lista_va_del_distrito_mas_probable_al_menos_y_corta_en_15(abre):
     page, _ = abre()
     filas = page.locator(".to-distritos tbody tr")
@@ -109,7 +117,7 @@ def test_la_lista_va_del_distrito_mas_probable_al_menos_y_corta_en_15(abre):
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("minutos, clase, con_mapa", [(45, "normal", True), (46, "demora", True), (89, "demora", True), (90, "vencido", False)])
+@pytest.mark.parametrize("minutos, clase, con_mapa", [(75, "normal", True), (76, "demora", True), (89, "demora", True), (90, "vencido", False)])
 def test_una_imagen_vieja_se_dice_y_a_los_90_minutos_se_retira_la_proyeccion(abre, minutos, clase, con_mapa):
     imagen = AHORA - timedelta(minutes=minutos)
     corre = imagen - datetime.strptime(DOC["imagen"]["hora"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
@@ -150,6 +158,23 @@ def test_un_lugar_se_busca_se_guarda_y_dice_la_probabilidad_de_su_celda(abre):
 
 
 @pytest.mark.browser
+def test_con_el_almacenamiento_prohibido_el_mapa_se_ve_igual(browser, sitio):  # noqa: F811
+    """Con las cookies bloqueadas, Chrome lanza un error al solo nombrar localStorage."""
+    ctx = browser.new_context(locale="es-PE")
+    page, api, fallas = ctx.new_page(), Api({"tormentas": DOC}, sesion=False), []
+    page.on("pageerror", lambda e: fallas.append(str(e)))
+    page.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } })")
+    page.clock.install(time=AHORA)
+    page.route("**/api/tablero/**", api.atiende)
+    page.goto(f"{sitio}/tablero/#/publico/tormentas")
+    page.locator(".to-mapa svg").wait_for()
+    _guarda_el_mas_probable(page)
+    assert page.locator(".to-mios li").count() == 1 and "no deja guardar" in page.locator(".to-mensaje").inner_text()
+    ctx.close()
+    assert fallas == []
+
+
+@pytest.mark.browser
 def test_los_lugares_no_salen_del_navegador(abre):
     """La lista es de quien la escribe: ningún pedido lleva el nombre, el punto ni lo que se buscó."""
     page, api = abre()
@@ -165,9 +190,9 @@ def test_los_lugares_no_salen_del_navegador(abre):
 
 @pytest.mark.browser
 def test_pide_cuando_toca_el_calculo_siguiente_y_enseguida_si_corrigen_la_hora_del_equipo(abre):
-    """El cálculo es de las 12:06 y sale otro cada 14 minutos: a las 12:10 faltan 10, y hasta uno más para que no pidan todos juntos."""
+    """El cálculo es de las 12:06 y sale otro cada 45 minutos: a las 12:10 faltan 41, y hasta cuatro más para que no pidan todos juntos."""
     page, api = abre()
-    assert espera_el_pedido_siguiente(page, api) in (10, 11)
+    assert 41 <= espera_el_pedido_siguiente(page, api) <= 46
     page.clock.set_system_time(AHORA - timedelta(hours=3))  # la hora estaba adelantada: esperar la diferencia serían 3 horas
     assert espera_el_pedido_siguiente(page, api) == 1
 
@@ -177,7 +202,8 @@ def test_con_la_hora_del_equipo_atrasada_no_pide_cada_minuto(abre):
     """El cálculo parece del futuro, y lo que faltaría para el siguiente es más que cualquier espera."""
     page, api = abre(_corrido(DOC, timedelta(minutes=60)))
     assert "atrasada" in page.locator(".to-estado").inner_text()
-    assert [espera_el_pedido_siguiente(page, api, 18) for _ in range(2)] == [17, 17]
+    primera, segunda = (espera_el_pedido_siguiente(page, api, 55) for _ in range(2))
+    assert primera in (54, 55) and segunda >= 45
 
 
 @pytest.mark.browser
@@ -375,7 +401,7 @@ def test_sin_tormentas_y_con_un_hueco_no_dice_que_no_hay_ninguna(abre):
 
 @pytest.mark.browser
 def test_al_abrir_se_anuncia_que_la_imagen_es_vieja_y_tambien_el_lugar_en_riesgo(abre):
-    page, _ = abre(_corrido(DOC, timedelta(minutes=-40)))
+    page, _ = abre(_corrido(DOC, timedelta(minutes=-60)))
     _guarda_el_mas_probable(page)
     page.reload()
     page.locator(".to-mios li").wait_for()

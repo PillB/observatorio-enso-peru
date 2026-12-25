@@ -10,7 +10,7 @@ import pytest
 np = pytest.importorskip("numpy")
 pytest.importorskip("sklearn")
 
-from enso.tormentas import ambiente, modelo, rasgos  # noqa: E402
+from enso.tormentas import ambiente, malla, modelo, rasgos  # noqa: E402
 from tools import tormentas_ajuste as ajuste  # noqa: E402
 
 COSTA = rasgos.REGIONES.index("costa")
@@ -182,6 +182,25 @@ def test_en_el_ajuste_solo_entran_corridas_que_ya_se_habian_publicado():
             sale = datetime(2026, 12, 14, tzinfo=timezone.utc) + timedelta(hours=k, minutes=rasgos.DEMORA_MIN)
             usa = fuente.corrida_para(sale)
             assert sale - usa >= tarda[nombre] and usa in corridas, (nombre, sale)
+
+
+@pytest.mark.parametrize("imagenes_ciegas, se_sabe", [(1, True), (2, False), (6, False)])
+def test_un_lugar_que_el_satelite_no_vio_no_entra_al_ajuste_como_seco(tmp_path, monkeypatch, imagenes_ciegas, se_sabe):
+    """Con una imagen de cada seis a ciegas todavía se sabe. Es la regla con que se cuenta en vivo (``comprueba.ocurrio``)."""
+    lluvia = np.zeros((ajuste.IMAGENES, malla.FILAS, malla.COLUMNAS), np.float32)
+    k, (f, c) = ajuste.PRIMERA, malla.celda(-5.2, -80.6)
+    hueco = np.s_[f - 20:f + 20, c - 20:c + 20]
+    primera = k + 4  # la primera imagen de la ventana 1, que son seis
+    lluvia[(slice(primera, primera + imagenes_ciegas), *hueco)] = np.nan
+    monkeypatch.setattr(ajuste, "abrir_dia", lambda _: (lluvia, {}))
+    monkeypatch.setattr(ajuste, "_emisiones", lambda: range(k, k + 1))
+    monkeypatch.setattr(ajuste.ambiente, "FUENTES", {})
+    monkeypatch.setattr(ajuste.modelo, "matriz", lambda campos, _: np.zeros((len(campos["region"]), 1), np.float32))
+    t = ajuste.tabla(tmp_path / "2026-12-05.npz")
+    en_el_hueco = (abs(t[:, 2] - f) < 10) & (abs(t[:, 3] - c) < 10)
+    primera_ventana, otras = t[en_el_hueco & (t[:, 0] == 1)], t[en_el_hueco & (t[:, 0] == 4)]
+    assert len(otras) > 5, "en las ventanas que sí se vieron, el lugar entra"
+    assert len(primera_ventana) == (len(otras) if se_sabe else 0)
 
 
 def test_lo_que_dice_la_documentacion_es_lo_que_dice_la_ficha():

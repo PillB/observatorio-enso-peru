@@ -5,8 +5,9 @@ import { diaLima, diaSemana, ms, reloj } from '../tiempo.js';
 import { descomprime, FUERA, SIN_DATO, valorEn } from './malla.js';
 
 export const MINUTO = 60e3;
-/** Lo normal es que la imagen tenga de 12 a 40 minutos. Más vieja que esto se avisa; vencida, ya no se proyecta nada. */
-const EDAD_NORMAL = 45;
+/** Lo normal es que la imagen tenga de 15 a 70 minutos: sale un cálculo cada 45. Más vieja que esto se avisa; vencida, ya no se
+ * proyecta nada. */
+const EDAD_NORMAL = 75;
 const RELOJ_CORRIDO = 5;
 
 export const OFICIAL = 'Mire los avisos del SENAMHI.';
@@ -26,7 +27,7 @@ export function vigencia(doc, ahora) {
   if (ahora < ms(doc.generadoEn) - RELOJ_CORRIDO * MINUTO) {
     return { vale: false, clase: 'sin', texto: `La hora de este equipo está atrasada: el cálculo es de las ${reloj(doc.generadoEn)} del ${diaDe(doc.generadoEn)}, hora de Lima. Corríjala para ver la proyección.` };
   }
-  if (ahora >= ms(doc.venceEn)) return { vale: false, clase: 'vencido', texto: `Sin datos desde las ${hora}. No se sabe si hay tormentas ahora. ${OFICIAL}` };
+  if (!(ahora < ms(doc.venceEn))) return { vale: false, clase: 'vencido', texto: `Sin datos desde las ${hora}. No se sabe si hay tormentas ahora. ${OFICIAL}` };
   if (edad > EDAD_NORMAL) return { vale: true, clase: 'demora', texto: `La última imagen es de las ${hora}, hace ${edad} minutos: más vieja de lo normal.` };
   return { vale: true, clase: 'normal', texto: `Imagen de satélite de las ${hora}, hace ${Math.max(0, edad)} minutos.` };
 }
@@ -141,7 +142,7 @@ export function faltantes(doc) {
 }
 
 /** Lo mínimo entre dos pedidos y lo que suele tardar un cálculo en salir después del anterior. */
-const ENTRE = 2 * MINUTO, SALE_CADA = 14 * MINUTO, MAXIMO_ENTRE = 10 * MINUTO;
+const ENTRE = 2 * MINUTO, SALE_CADA = 45 * MINUTO, MAXIMO_ENTRE = 10 * MINUTO;
 /** Ninguna espera es más larga que esta. Si falta más para pedir, es que corrigieron la hora del equipo: se pide ya. */
 export const ESPERA_MAXIMA = SALE_CADA * 1.2;
 

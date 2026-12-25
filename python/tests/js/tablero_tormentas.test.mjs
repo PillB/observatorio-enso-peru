@@ -8,7 +8,10 @@ let env;
 beforeEach(async () => { env = await entorno(); });
 afterEach(() => { delete globalThis.caches; });
 
-const doc = (generadoEn, extra = {}) => ({ ...ejemplo('tormentas'), demo: false, generadoEn, ...extra });
+const despues = (iso, minutos) => new Date(Date.parse(iso) + minutos * 60e3).toISOString().replace('.000Z', 'Z');
+const doc = (generadoEn, extra = {}) => ({ ...ejemplo('tormentas'), demo: false, generadoEn, venceEn: despues(generadoEn, 74), ...extra });
+/** «demo» guarda externo aparte (demo = 1); «real» lo deja al lado de tormentas (demo = 0): ahí solo el tipo los separa. */
+const enLosDosModos = async (prueba) => { for (const modo of ['demo', 'real']) await prueba(await entorno({}, { TABLERO_MODO: modo }), modo === 'demo'); };
 const leer = async (ruta = 'tormentas', opciones) => (await pedir(env, ruta, opciones)).json();
 
 /** La caché de Cloudflare: guarda por dirección y no le importa quién pregunta. */
@@ -32,9 +35,15 @@ describe('tormentas', () => {
     assert.deepEqual(await leer(), nuevo);
   });
 
-  it('sin cuenta no se lee nada más, y esta ruta nunca da otro documento', async () => {
-    for (const tipo of ['externo', 'prospectiva']) await ingestar(env, tipo, { ...ejemplo(tipo), generadoEn: hace(0) });
-    assert.equal(await leer(), null, 'hay dos documentos guardados, pero ninguno es de tormentas');
+  it('nunca da otro documento, tampoco cuando los otros también son de verdad', () => enLosDosModos(async (sitio, demo) => {
+    const pide = async () => (await pedir(sitio, 'tormentas')).json();
+    for (const tipo of ['externo', 'prospectiva']) assert.equal((await ingestar(sitio, tipo, { ...ejemplo(tipo), demo, generadoEn: hace(0) })).status, 201, tipo);
+    assert.equal(await pide(), null, 'hay dos documentos guardados, pero ninguno es de tormentas');
+    await ingestar(sitio, 'tormentas', doc(hace(1)));
+    assert.equal((await pide()).schema, 'tablero-tormentas/1', 'aunque los otros sean más nuevos');
+  }));
+
+  it('sin cuenta no se lee nada más', async () => {
     await ingestar(env, 'tormentas', doc(hace(1)));
     for (const ruta of ['tormentas?tipo=externo', "tormentas?tipo=externo' OR '1'='1", 'tormentas?demo=0']) {
       assert.equal((await leer(ruta)).schema, 'tablero-tormentas/1', ruta);
@@ -47,10 +56,47 @@ describe('tormentas', () => {
     assert.equal(filas(env, "SELECT COUNT(*) AS n FROM publicaciones WHERE tipo = 'tormentas'")[0].n, 1);
   });
 
-  it('guarda solo la última tormenta y no toca los otros documentos', async () => {
-    await ingestar(env, 'externo', { ...ejemplo('externo'), generadoEn: hace(5) });
-    for (const h of [3, 2, 1]) assert.equal((await ingestar(env, 'tormentas', doc(hace(h)))).status, 201);
-    assert.deepEqual(filas(env, 'SELECT tipo, COUNT(*) AS n FROM publicaciones GROUP BY tipo ORDER BY tipo'), [{ tipo: 'externo', n: 1 }, { tipo: 'tormentas', n: 1 }]);
+  it('guarda solo la última tormenta y no toca los otros documentos', () => enLosDosModos(async (sitio, demo) => {
+    assert.equal((await ingestar(sitio, 'externo', { ...ejemplo('externo'), demo, generadoEn: hace(5) })).status, 201);
+    for (const h of [3, 2, 1]) assert.equal((await ingestar(sitio, 'tormentas', doc(hace(h)))).status, 201);
+    assert.deepEqual(filas(sitio, 'SELECT tipo, COUNT(*) AS n FROM publicaciones GROUP BY tipo ORDER BY tipo'), [{ tipo: 'externo', n: 1 }, { tipo: 'tormentas', n: 1 }]);
+  }));
+
+  it('una proyección que no dice cuándo vence, o que vence muy tarde, no entra', async () => {
+    const hecho = hace(1);
+    for (const venceEn of [undefined, null, '', 'mañana', '2099-01-01T00:00:00Z', '2026-13-01T00:00:00Z', despues(hecho, 60).replace('Z', ''), hecho, despues(hecho, -1), despues(hecho, 121)]) {
+      const r = await ingestar(env, 'tormentas', doc(hecho, { venceEn }));
+      assert.equal(r.status, 400, String(venceEn));
+      assert.match((await r.json()).error, /venceEn/);
+    }
+    assert.equal((await ingestar(env, 'tormentas', doc(hecho, { imagen: { hora: 'ayer' } }))).status, 400);
+    assert.equal((await ingestar(env, 'tormentas', doc(hecho, { venceEn: despues(hecho, 120) }))).status, 201);
+  });
+
+  it('si la caché falla al leer o al guardar, responde desde la base', async () => {
+    const nuevo = doc(hace(0.5)), falla = async () => { throw new Error('sin caché'); }, avisos = [], antes = console.warn;
+    await ingestar(env, 'tormentas', nuevo);
+    console.warn = (x) => avisos.push(x);
+    try {
+      for (const rota of [{ match: falla, put: async () => {} }, { match: async () => undefined, put: falla }, { match: falla, put: falla }]) {
+        globalThis.caches = { default: rota };
+        const r = await pedir(env, 'tormentas');
+        assert.equal(r.status, 200);
+        assert.deepEqual(await r.json(), nuevo);
+      }
+    } finally { console.warn = antes; }
+    assert.equal(avisos.length, 4, 'cada falla queda dicha en el registro');
+  });
+
+  it('a quien ya tiene el documento no se lo manda otra vez, y a quien tiene otro sí', async () => {
+    await ingestar(env, 'tormentas', doc(hace(1)));
+    const etiqueta = (await pedir(env, 'tormentas')).headers.get('ETag');
+    for (const tiene of [etiqueta, `W/${etiqueta}`]) { // con W/ vuelve cuando Cloudflare comprimió la respuesta
+      const r = await pedir(env, 'tormentas', { headers: { 'If-None-Match': tiene } });
+      assert.deepEqual([r.status, await r.text(), r.headers.get('ETag')], [304, '', etiqueta]);
+    }
+    await ingestar(env, 'tormentas', doc(hace(0.5)));
+    assert.equal((await pedir(env, 'tormentas', { headers: { 'If-None-Match': etiqueta } })).status, 200);
   });
 
   it('es público y siempre de verdad: un ejemplo no entra en ningún modo, y uno real entra aunque lo demás sea demostración', async () => {

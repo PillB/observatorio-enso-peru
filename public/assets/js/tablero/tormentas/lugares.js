@@ -35,8 +35,13 @@ export function agrega(lista, nuevos) {
 
 const elegido = (v, lista, sino) => (lista.includes(v) ? v : sino);
 
+/** El almacenamiento del navegador, o null: donde está prohibido, hasta nombrarlo lanza un error, y ver el mapa no lo necesita. */
+function almacen() {
+  try { return globalThis.localStorage; } catch { return null; }
+}
+
 /** Lo guardado, saneado: un valor que otra versión o una persona dejó mal no rompe la página. */
-export function lee(caja = globalThis.localStorage) {
+export function lee(caja = almacen()) {
   try {
     const d = JSON.parse(caja.getItem(CLAVE)) || {};
     return { umbral: elegido(d.umbral, UMBRALES, VACIO.umbral), minutos: elegido(d.minutos, MINUTOS, VACIO.minutos), lugares: (Array.isArray(d.lugares) ? d.lugares : []).map(lugar).filter(Boolean) };
@@ -46,7 +51,7 @@ export function lee(caja = globalThis.localStorage) {
 }
 
 /** Devuelve si se pudo guardar: en modo privado o con el almacenamiento lleno, no. */
-export function guarda(estado, caja = globalThis.localStorage) {
+export function guarda(estado, caja = almacen()) {
   try {
     caja.setItem(CLAVE, JSON.stringify(estado));
     return true;
@@ -55,7 +60,7 @@ export function guarda(estado, caja = globalThis.localStorage) {
   }
 }
 
-export function borraTodo(caja = globalThis.localStorage) {
+export function borraTodo(caja = almacen()) {
   try { caja.removeItem(CLAVE); } catch { /* sin almacenamiento no hay nada que borrar */ }
 }
 

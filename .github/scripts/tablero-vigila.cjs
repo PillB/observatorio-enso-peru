@@ -62,7 +62,7 @@ function motivoTormentas(s, detenidas) {
   if (detenidas) return '';
   if (typeof s.tormentas !== 'number') return 'Todavía no llegó ningún cálculo de tormentas. Si se acaba de encender, la primera corrida sale en unas horas y este aviso se cierra solo.';
   if (s.tormentas <= MAX_HORAS) return '';
-  return `No llega un cálculo de tormentas hace ${s.tormentas.toFixed(1)} horas (sale uno cada 15 minutos, más o menos; el límite es ${MAX_HORAS} horas).`;
+  return `No llega un cálculo de tormentas hace ${s.tormentas.toFixed(1)} horas (sale uno cada 45 minutos, más o menos; el límite es ${MAX_HORAS} horas).`;
 }
 
 /** Los modelos del tiempo que faltaron en el último cálculo. Uno falta cuando ninguna corrida suya de las últimas 13 horas o
