@@ -3,6 +3,6 @@
 # sonda semanal (probe-sources.yml) antes de escribir en main, y otra vez si main cambió mientras medía.
 set -eo pipefail
 cd "$(dirname "$0")/../.."
-(cd python && python -m tools.build_registry --check && python -m pytest -q -p no:cacheprovider -m "not browser")
+(cd python && python -m tools.build_registry --check && python -m pytest -q -p no:cacheprovider -n auto --dist worksteal -m "not browser")
 node n8n/build.mjs --check
 node --test n8n/test/*.test.mjs

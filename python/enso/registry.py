@@ -70,7 +70,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 
 from .reach import public_peru
 
@@ -269,6 +269,25 @@ def _escenario_entries() -> list[Entry]:
                   follow=dict(CE.FOLLOW), crawl_delay=CE.CRAWL_DELAY_S,
                   notes="la tabla de cada escenario es un ZIP con dos libros de Excel; robots.txt prohíbe "
                         "/sigridv3/storage/ y se pide igual por ser una entidad pública del Perú, con su Crawl-delay")]
+
+
+#: Daños por emergencia (EDAN) en la capa del INDECI, sumados por su servidor desde el 1 de junio de 2026: cuántas hay, la fecha
+#: de la última y sus totales. La copia de noviembre no traía daños después de mayo: esto dice si volvió a estar al día.
+_SINPAD_CAPA = "https://geosinpad.indeci.gob.pe/indeci/rest/services/Emergencias/EMERGENCIAS_SINPAD/MapServer/0"
+_SINPAD_SUMAS = [("count", "IDE_SINPAD", "n"), ("max", "FECHA", "ultima"),
+                 *(("sum", c, c.lower()) for c in ("SFALLE", "SDESA", "SLESI", "SDAMNI", "SAFECTA"))]
+SINPAD_DANOS = f"{_SINPAD_CAPA}/query?" + urlencode({
+    "where": "FECHA >= timestamp '2026-06-01 00:00:00'", "f": "json",
+    "outStatistics": json.dumps([{"statisticType": t, "onStatisticField": c, "outStatisticFieldName": n}
+                                 for t, c, n in _SINPAD_SUMAS], separators=(",", ":"))})
+
+
+def _sinpad_entries() -> list[Entry]:
+    """El servidor no responde fuera del Perú. El recolector de allá la mide en su corrida siguiente y, cuando el sondeo del
+    lunes confirma que está geobloqueada, la baja cada noche."""
+    return [Entry(id="indeci-sinpad-danos", group="indeci-sinpad", name="SINPAD: daños de las emergencias desde junio de 2026",
+                  institution="INDECI", url=SINPAD_DANOS, expect="json", method="api", kind="dataset", home=_SINPAD_CAPA,
+                  notes="para saber si la capa está al día antes de usarla en el tablero; aún sin intérprete en el pipeline")]
 
 
 #: Servidores con archivos de desastres pasados (pestaña «Memoria de desastres») que no responden fuera del Perú:
@@ -549,7 +568,7 @@ def build(reach: Optional[dict] = None, now: Optional[datetime] = None) -> dict:
     medición más reciente (no el reloj): así el registro no cambia solo con el paso de los días."""
     reach = load_reachability() if reach is None else reach
     ref = now or newest_at(reach)
-    entries = _feed_entries() + _source_entries() + _report_entries() + _escenario_entries() + _memoria_entries()
+    entries = _feed_entries() + _source_entries() + _report_entries() + _escenario_entries() + _sinpad_entries() + _memoria_entries()
     known = {e.url for e in entries} | {u for e in entries for u in e.alt_urls}
     entries += _collector_entries(known)
     sources = []

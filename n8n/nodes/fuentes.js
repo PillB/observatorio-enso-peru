@@ -117,19 +117,24 @@ for (const it of out) {
 }
 // «shard» = «i/n»: esta corrida pide solo una de n partes de los servidores.
 // Cada servidor va entero a una parte (así su pausa se respeta) y las partes se
-// equilibran por número de URL: de mayor a menor, cada servidor a la parte con
-// menos URL. Todas las partes calculan el mismo reparto, así que juntas piden
-// todo y sin repetir.
+// equilibran por lo que tardan: de mayor a menor, cada servidor a la parte con
+// menos carga. Una URL que solo responde desde el Perú agota aquí los 60 s de
+// espera, dos veces (también en la segunda pasada), y vale por muchas de las
+// que contestan en un segundo: contadas igual, el 24-12-2026 una parte tardaba
+// 19 min y las otras tres, 2 a 4. Todas las partes calculan el mismo reparto,
+// así que juntas piden todo y sin repetir.
 const shard = /^(\d+)\/(\d+)$/.exec(String(cfg.shard || '').trim());
 if (String(cfg.shard || '').trim() && !(shard && Number(shard[2]) >= 1 && Number(shard[1]) < Number(shard[2]))) throw new Error(`Parte inválida: «${cfg.shard}»`);
 const partOf = new Map();
 if (shard) {
   const load = new Array(Number(shard[2])).fill(0);
-  const hosts = [...queues.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1));
-  for (const [h, q] of hosts) {
+  const costOf = (j) => ((j.channels || []).length && j.channels.every((c) => c === 'peru-server') ? 60 : 1);
+  const hosts = [...queues.entries()].map(([h, q]) => [h, q.reduce((n, it) => n + costOf(it.json), 0)])
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  for (const [h, cost] of hosts) {
     const k = load.indexOf(Math.min(...load));
     partOf.set(h, k);
-    load[k] += q.length;
+    load[k] += cost;
   }
 }
 const mine = (h) => !shard || partOf.get(h) === Number(shard[1]);

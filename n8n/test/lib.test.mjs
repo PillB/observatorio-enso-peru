@@ -702,3 +702,20 @@ test('Fuentes: las partes «i/n» se reparten todo el registro, sin repetir y co
   }
   await assert.rejects(run('4/4'), /Parte inválida/);
 });
+
+test('Fuentes: las URL que solo responden desde el Perú, que agotan la espera, se reparten entre las partes', async () => {
+  // 24-12-2026: contadas como las demás, 13 de las 14 cayeron en la misma parte, que tardaba 19 min y las otras 2 a 4.
+  const src = (host, k, channels) => ({ id: `${host}-${k}`, group: 'g', url: `https://${host}/${k}`, expect: 'html', channels });
+  const many = (host, n, channels) => Array.from({ length: n }, (_, k) => src(host, k, channels));
+  const sources = [
+    ...many('a.example.org', 12, ['actions', 'n8n']), ...many('b.example.org', 9, ['n8n']), ...many('c.example.org', 6, ['actions']),
+    ...['w', 'x', 'y', 'z'].flatMap((h) => many(`${h}.example.org`, 2, ['peru-server'])),
+  ];
+  const slow = [];
+  for (let i = 0; i < 4; i++) {
+    const part = await runCode('fuentes', { REGISTRY: JSON.stringify({ schema: 'enso-source-registry/1', sources }) },
+      { 'Configuración': [{ json: { scope: 'todas', only: '', shard: `${i}/4` } }] });
+    slow.push(part.filter((it) => it.json.channels.includes('peru-server')).length);
+  }
+  assert.deepEqual(slow, [2, 2, 2, 2]);
+});

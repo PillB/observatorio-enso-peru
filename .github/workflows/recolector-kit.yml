@@ -88,11 +88,13 @@ jobs:
           path: dist/
           retention-days: 30
 
+  # Las pruebas en macOS van al final del trabajo «install (macos-latest)»: GitHub da pocos equipos macOS (35 trabajos
+  # quedaron sin ninguno entre el 11 y el 24-12-2026) y así cada corrida pide uno en vez de dos.
   unit:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -194,6 +196,20 @@ jobs:
           launchctl print "gui/$(id -u)/io.github.pillb.observatorio-enso.recolector" >/dev/null
           "$dest/otras-acciones/DESINSTALAR-Mac.command" --no-interactivo
           test ! -e "$dest" && test ! -e "$HOME/Library/LaunchAgents/io.github.pillb.observatorio-enso.recolector.plist"
+
+      # Después de instalar: setup-python cambia el Python que encontraría el instalador. Con «!cancelled()» corren
+      # aunque la instalación falle, como cuando eran un trabajo aparte.
+      - uses: actions/checkout@v7
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+      - uses: actions/setup-python@v7
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        with:
+          python-version: '3.12'
+      - name: Collector tests on macOS
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        run: |
+          pip install -r python/requirements.txt pytest
+          cd python && python -m pytest -q -p no:cacheprovider tests/test_collector_service.py
 
       - name: Install, verify, fire the task and uninstall (Linux, cron)
         if: runner.os == 'Linux'

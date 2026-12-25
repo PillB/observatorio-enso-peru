@@ -1,13 +1,36 @@
-# Cómo agregar una subpestaña al tablero
+# Cómo agregar algo al tablero
 
-El sitio tiene una sola entrada «Tablero», que abre `/tablero/`. Ahí conviven dos clases de contenido:
+El sitio tiene una sola entrada «Tablero», que abre `/tablero/`. Lo nuevo no va por costumbre a una subpestaña: puede ir en la pantalla principal, en el detalle de un tema o en una subpestaña. Lo decide para qué sirve el dato, y se acuerda **antes** de programar.
 
-| Clase | Dirección | Quién la ve | Dónde se agrega |
+## Primero, estas preguntas
+
+Quien propone el contenido las responde por escrito, en el PR o en el canal entre equipos. Si falta una respuesta, se pregunta; no se supone.
+
+1. ¿Qué decisión ayuda a tomar, y quién la toma?
+2. ¿En qué lugar exacto se quiere ver? Diga la pantalla, el panel y junto a qué: «en Cómo amaneció, en la fila Agua», «en el detalle de Salud, debajo de la tabla».
+3. ¿Reemplaza algo que ya está, lo completa o es nuevo?
+4. ¿Con qué frecuencia cambia, de qué fuente sale y quién lo mantiene al día?
+5. ¿Qué se muestra si el dato falta, si está atrasado y si es de un día malo, con muchos lugares a la vez?
+6. ¿Es público en su fuente? Si no, va con cuenta.
+7. ¿Cómo se ve? Adjunte un boceto a 1366 × 768 y otro de teléfono, con datos reales o de ejemplo rotulados, y diga qué pasa al tocar cada cosa.
+
+El boceto se hace sobre una captura de la pantalla donde va, no en una hoja en blanco: así se ve qué se mueve para darle lugar.
+
+## Dónde puede ir
+
+| Lugar | Va ahí si | Cómo se agrega | Qué cuidar |
 |---|---|---|---|
-| Pública | `#/publico/<id>` y `#/publico/<id>/<resto>` | Cualquiera, sin cuenta | Una línea en `subpestanas.js` y un módulo en `publico/` |
-| Con cuenta | `#/`, `#/viene`, `#/detalle/<tema>` | Quien ingresó | `pantalla3.js` (`DIMENSIONES`, `BLOQUES` o `DECIDIR`) y `tema()` en `app.js` |
+| **«Cómo amaneció», panel Afuera** (`#/`) | Cambia lo que se decide hoy, cabe en una línea y se actualiza solo | Un indicador del [contrato](contrato/externo.schema.json) con su `dimension`, desde un lector de `python/enso/tablero/ext_*.py`. La fila del tema lo resume (`modelo1.js`) y el detalle lo lista sin más código | Las diez filas llenan la pantalla sin desplazarse: una más, o una fila más alta, se acuerda antes |
+| **«Lo que viene»** (`#/viene`) | Es un pronóstico, con su modelo y su plazo | `python/enso/tablero/prospectiva.py` y `modelo2.js` | Siempre dice «modelo» y cuánto ha acertado, si se sabe |
+| **Detalle de un tema** (`#/detalle/<tema>`) | Explica o abre un dato de la principal: un mapa, una tabla, una serie | `detalleDimension()` en `pantalla1.js`, entre la tabla y «Para mirar». Un enlace suelto, en `mirar.js` | Usa los mismos datos que la fila, para que no digan dos cosas. La ventana de la principal y esta página muestran lo mismo |
+| **Una subpestaña con cuenta, nueva** | Es un tema propio que no cabe en los que hay | La lista de `pantalla3.js` y `tema()` en `app.js` | Lo de adentro no se dibuja sin sesión |
+| **Una subpestaña pública** (`#/publico/<id>`) | Tiene sentido por sí sola, también para quien no tiene cuenta | Una línea y un módulo, como se explica abajo | No aparece en la principal: quien solo mira esa pantalla no la verá |
 
-Un dato va en una pública solo si ya es público en su fuente. Ante la duda, va con cuenta.
+Un mismo trabajo puede repartirse: la cifra que decide, en la principal; el mapa, en el detalle; la foto completa, en una subpestaña.
+
+**Una foto fija no entra sola en la principal.** Sus cifras saldrían «atrasado» al vencer su plazo. O se escribe un lector que las actualice, o alguien las anota con su fecha en la consola de carga (`/admin/tablero.html`).
+
+Los archivos de las cuatro primeras filas son compartidos. Quien los cambie avisa en el canal qué toca, y su PR trae la captura de antes y de después.
 
 ## Una subpestaña pública, en tres archivos
 
@@ -35,7 +58,7 @@ Un dato va en una pública solo si ya es público en su fuente. Ante la duda, va
 
 3. **Su hoja de estilo, si la necesita:** `public/assets/css/tablero/<id>.css`, con cada regla bajo `[data-subpestana=<id>]`.
 
-No hace falta tocar `app.js`, `publico.js`, `sitio.js`, `tablero.css` ni `index.html`. Si algo no alcanza, conviene cambiar el anfitrión (`publico.js`) para todas, no rodearlo en una.
+Para una subpestaña pública no hace falta tocar `app.js`, `publico.js`, `sitio.js`, `tablero.css` ni `index.html`. Si algo no alcanza, conviene cambiar el anfitrión (`publico.js`) para todas, no rodearlo en una.
 
 ## Lo que hace el anfitrión
 
@@ -65,7 +88,9 @@ Se comprobó montando aquí la vista `#/tablero` del PR 231:
 
 Esa prueba mira la página en claro y al abrirla. No reemplaza la revisión: el módulo corre en la misma página que las pantallas, así que un cambio en `publico/` se lee con el mismo cuidado que uno en `app.js`.
 
-## Por qué así
+## Por qué las subpestañas públicas son así
+
+Esta comparación es solo sobre cómo convive una vista pública y aparte con las pantallas. No dice que lo nuevo deba ir en una subpestaña.
 
 | Ruta | A favor | Por qué no |
 |---|---|---|
