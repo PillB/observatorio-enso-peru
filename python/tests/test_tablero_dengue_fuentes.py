@@ -1,0 +1,136 @@
+"""Lo que se baja una vez al año para el dengue: los libros del Observatorio del CDC, el cierre del año que terminó y el censo.
+
+``tools.dengue_fuentes``. Cada prueba dice qué cambio del código la hace fallar.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+
+import pytest
+
+from enso.tablero import den_archivo, den_modelo as dm
+from enso.tablero.ext_base import FuenteCaida
+from tools import dengue_fuentes as df
+
+ACTUALIZADO = '<small>Actualización: </small>\n <div id="f" class="shiny-text-output"> 16-01-2027 </div>'
+
+
+# --- El Observatorio y el cierre del año ---------------------------------------------------------------------------------------
+
+def test_la_fecha_del_observatorio_sale_de_su_pagina():
+    """Falla si se toma la fecha de hoy: una semana a medias quedaría como cerrada."""
+    assert df.fecha_de(ACTUALIZADO) == date(2027, 1, 16)
+    with pytest.raises(FuenteCaida, match="cuándo se actualizó"):
+        df.fecha_de(ACTUALIZADO.replace("Actualización", "Versión"))
+
+
+def test_un_libro_se_lee_por_el_nombre_de_sus_columnas(tmp_path):
+    """Falla si se confía en el orden de las columnas, o si una que ya no está se lee como vacía."""
+    openpyxl = pytest.importorskip("openpyxl")
+    w = openpyxl.Workbook()
+    w.active.title = "Distrito"
+    for fila in (("Casos", "UBIGEO", "Otra", " Semana", "Ano"), (7, 200101, "x", 3, 2026)):
+        w.active.append(fila)
+    w.save(tmp_path / "PIURA_TOTAL.xlsx")
+    assert df.libro(tmp_path / "PIURA_TOTAL.xlsx", ("UBIGEO", "Ano", "Semana", "Casos")) == [(200101, 2026, 3, 7)]
+    with pytest.raises(FuenteCaida, match="PIURA_TOTAL.xlsx.*ya no trae tmean_clima"):
+        df.libro(tmp_path / "PIURA_TOTAL.xlsx", ("UBIGEO", "tmean_clima"))
+
+
+@pytest.fixture
+def tres(monkeypatch):
+    """Un país de tres distritos."""
+    monkeypatch.setattr(df, "distritos", lambda: dm.distritos()[:3])
+    return [d.codigo for d in dm.distritos()[:3]]
+
+
+def test_un_hueco_en_los_libros_no_es_un_cero(tres):
+    """Falla si una casilla vacía o un distrito que falta pasan por «sin casos»."""
+    filas = [(int(c), 2026, s, 40) for c in tres for s in range(1, 53)]
+    casos = df.por_semana([*filas, (int(tres[0]), 2025, 1, 999)], 2026)
+    assert casos == {c: [40] * 52 for c in tres}  # con su cero delante: 010101
+    for malas, dice in ((filas[1:], "1 distritos con huecos y 0"), (filas[52:], "0 distritos con huecos y 1"), ([*filas[1:], (int(tres[0]), 2026, 1, None)], "1 distritos con huecos")):
+        with pytest.raises(FuenteCaida, match=dice):
+            df.por_semana(malas, 2026)
+
+
+class Baja:
+    """El Observatorio de mentira: anota si se le pidieron los libros y deja uno con las 52 semanas de los tres distritos."""
+
+    def __init__(self, codigos, monkeypatch, fecha=date(2027, 1, 20)):
+        self.fecha, self.pedidos = fecha, 0
+        monkeypatch.setattr(df, "libro", lambda _ruta, _col: [(c, 2026, s, 40) for c in codigos for s in range(1, 53)])
+
+    def __call__(self, carpeta, desde, hasta, sirve):
+        assert (desde, hasta) == (2026, 2026)
+        if not sirve(self.fecha):
+            return None
+        self.pedidos += 1
+        (carpeta / "PIURA_TOTAL.xlsx").touch()
+        return self.fecha
+
+
+def _archivo(carpeta, corte: str, semanas: int, codigos) -> None:
+    den_archivo.escribe(carpeta / "casos/2026.json", {"corte": corte, "semanas": semanas, "casos": {c: [40] * semanas for c in codigos},
+                                                      "pais": [40 * len(codigos)] * semanas})
+
+
+@pytest.mark.parametrize("hoy, corte, semanas, pide, dice", [
+    (date(2027, 1, 15), "2026-12-31", 51, 0, "se cierra desde el 2027-01-16"),
+    (date(2027, 1, 21), "2026-12-31", 51, 1, "2026 guardado con el Observatorio del 2027-01-20: 6240 casos"),
+    (date(2027, 1, 21), "2027-01-20", 52, 0, "ya está cerrado"),
+    (date(2027, 1, 21), "2027-01-21", 51, 0, "no es más nuevo que el archivo"),
+    (date(2027, 7, 6), "2026-12-31", 51, 0, "ya no se necesita"),
+    (date(2027, 1, 5), None, 0, 1, "2026 guardado")])
+def test_el_anio_se_cierra_solo_cuando_falta_y_ya_se_puede(tres, tmp_path, monkeypatch, hoy, corte, semanas, pide, dice):
+    """Sin archivo se baja en cuanto empieza el año: sin él no hay lista. Falla si se piden 25 libros cada día sin necesidad o si
+    se cierra antes de que terminen de llegar los casos."""
+    if corte:
+        _archivo(tmp_path, corte, semanas, tres)
+    baja = Baja(tres, monkeypatch)
+    assert dice in df.cierre(tmp_path, hoy, baja) and baja.pedidos == pide
+    if pide:
+        d = json.loads((tmp_path / "casos/2026.json").read_text())
+        assert d["corte"] == "2027-01-20" and d["semanas"] == 52 and not den_archivo.sin_cerrar(tmp_path, 2026)
+
+
+def test_si_el_observatorio_no_responde_el_cierre_sale_con_su_codigo(tmp_path, monkeypatch, capsys):
+    """Falla si la caída sale con 0 o con otro nombre: el flujo sigue, pero en el registro tiene que verse por qué."""
+    def cae(*_):
+        raise FuenteCaida("12 fallas: faltan PIURA, PUNO")
+    monkeypatch.setattr(df, "cierre", cae)
+    assert df.main(["cierre", "--archivo", str(tmp_path)]) == 2
+    assert capsys.readouterr().err.startswith("::error::den-cierre-caido: FuenteCaida: 12 fallas: faltan PIURA")
+
+
+# --- El censo ---------------------------------------------------------------------------------------------------------------
+
+def _tabla_inei(filas, total):
+    celdas = "".join(f"<tr><td></td>{''.join(f'<td>{c}</td>' for c in f)}<td></td></tr>" for f in filas)
+    return f"<table><tr><td></td><td>C&oacute;digo</td><td>Distrito:</td><td>S&iacute;</td><td>No</td><td></td></tr>{celdas}" \
+           f"<tr><td></td><td>TOTAL</td><td></td>{''.join(f'<td>{c}</td>' for c in total)}<td></td></tr></table>"
+
+
+def test_la_tabla_del_censo_tiene_que_sumar_su_total():
+    filas = [("270101", "Lima", "1&nbsp;200", "3"), ("260201", "Barranca", "10", "-")]
+    assert df.lee_tabla(_tabla_inei(filas, ("1 210", "3"))) == {"270101": {"Sí": 1200, "No": 3}, "260201": {"Sí": 10, "No": 0}}
+    with pytest.raises(FuenteCaida, match="«No».*no suman"):
+        df.lee_tabla(_tabla_inei(filas, ("1 210", "4")))
+
+
+def test_los_codigos_de_lima_del_censo_vuelven_a_los_de_siempre():
+    """El censo 2025 usa 27 para la provincia de Lima y 26 para el resto. Falla si Barranca se confunde con un distrito de Lima."""
+    assert [df.codigo_inei(c) for c in ("270132", "260201", "200101")] == ["150132", "150201", "200101"]
+    assert dm.al_codigo_de_la_serie("120307") == "120302"
+
+
+def test_las_viviendas_que_guardan_agua_no_se_cuentan_dos_veces():
+    """Sin red ni pilón (10), con cisterna (20), con red pero no todos los días (10) o seis horas o menos (5), de 100. El pilón que da agua a diario no suma."""
+    agua = {"Red pública": 60, "Pilón o pileta de uso público": 10, "Camión - cisterna u otro similar": 20, "Río": 10}
+    horas = {f"{h} hora{'s' * (h > 1)}": int(h in (6, 7)) * 5 for h in range(1, 25)}
+    d = {"agua": agua, "diario": {"No tiene servicio de agua todos los días de la semana": 10}, "horas": horas, "area": {"Urbana": 300, "Rural": 40}}
+    r = df.resume({k: {"200101": v} for k, v in d.items()})["200101"]
+    assert r == {"poblacion": 340, "viviendas": 100, "sinRed": 10.0, "cisterna": 20.0, "noDiario": 10.0, "pocasHoras": 5.0, "guarda": 45.0,
+                 "pilon": 10.0}

@@ -1,0 +1,763 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "tablero-dengue/1",
+ "title": "Dengue por distrito: dónde se esperan más casos y dónde puede empezar un brote",
+ "$defs": {
+  "utc": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+   "description": "UTC, segundos, con Z"
+  },
+  "dia": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+   "description": "día calendario de Lima"
+  },
+  "distrito": {
+   "type": "string",
+   "pattern": "^\\d{6}$",
+   "description": "UBIGEO del INEI"
+  },
+  "periodo": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "desde",
+    "hasta"
+   ],
+   "properties": {
+    "desde": {
+     "$ref": "#/$defs/dia"
+    },
+    "hasta": {
+     "$ref": "#/$defs/dia"
+    }
+   },
+   "description": "Las cuatro semanas epidemiológicas pronosticadas, completas"
+  },
+  "aviso": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "codigo",
+    "texto"
+   ],
+   "properties": {
+    "codigo": {
+     "type": "string",
+     "pattern": "^den-[a-z-]+$"
+    },
+    "texto": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "description": "Qué tener en cuenta de esta lectura. Los códigos, en docs/tablero/dengue.md"
+  },
+  "pais": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ultimas4",
+    "anteriores4",
+    "estimado4",
+    "estimadoAnteriores4"
+   ],
+   "properties": {
+    "ultimas4": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0,
+     "description": "Lo que notificó la fuente en las cuatro últimas semanas cerradas; null si una no se pudo leer"
+    },
+    "anteriores4": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "estimado4": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Lo que se estima cuando lleguen los casos atrasados, redondeado a dos cifras"
+    },
+    "estimadoAnteriores4": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "contexto": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "poblacion",
+    "viviendas",
+    "guarda",
+    "agua"
+   ],
+   "properties": {
+    "poblacion": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "viviendas": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "guarda": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100,
+     "description": "% de viviendas sin red ni pilón, con cisterna, sin servicio diario o con seis horas o menos al día (censo 2025)"
+    },
+    "agua": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "description": "Qué revisar al llegar. No ordena la lista"
+  },
+  "conteo": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "casos",
+    "oMas"
+   ],
+   "properties": {
+    "casos": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "oMas": {
+     "type": "boolean",
+     "description": "true si además hay semanas con 1 a 4 casos, que no se dan"
+    }
+   },
+   "description": "Casos notificados en cuatro semanas, sin contar las casillas tapadas"
+  },
+  "alto": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "codigo",
+    "nombre",
+    "provincia",
+    "departamento",
+    "esperado",
+    "rango",
+    "ultimas4",
+    "anteriores4",
+    "por100mil",
+    "contexto"
+   ],
+   "properties": {
+    "codigo": {
+     "$ref": "#/$defs/distrito"
+    },
+    "nombre": {
+     "type": "string",
+     "minLength": 1
+    },
+    "provincia": {
+     "type": "string",
+     "minLength": 1
+    },
+    "departamento": {
+     "type": "string",
+     "minLength": 1
+    },
+    "esperado": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rango": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 2,
+     "maxItems": 2,
+     "description": "Entre qué y qué cayó lo ocurrido casi 8 de cada 10 veces que se esperaba algo así"
+    },
+    "ultimas4": {
+     "$ref": "#/$defs/conteo"
+    },
+    "anteriores4": {
+     "$ref": "#/$defs/conteo"
+    },
+    "por100mil": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "contexto": {
+     "$ref": "#/$defs/contexto"
+    }
+   }
+  },
+  "entra": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "codigo",
+    "nombre",
+    "provincia",
+    "departamento",
+    "de100",
+    "razones",
+    "contexto"
+   ],
+   "properties": {
+    "codigo": {
+     "$ref": "#/$defs/distrito"
+    },
+    "nombre": {
+     "type": "string",
+     "minLength": 1
+    },
+    "provincia": {
+     "type": "string",
+     "minLength": 1
+    },
+    "departamento": {
+     "type": "string",
+     "minLength": 1
+    },
+    "de100": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100,
+     "description": "En cuántos de cada 100 distritos marcados así empezó un brote, en la prueba hacia atrás"
+    },
+    "razones": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "contexto": {
+     "$ref": "#/$defs/contexto"
+    }
+   }
+  },
+  "otro": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "codigo",
+    "nombre",
+    "provincia",
+    "departamento",
+    "esperado",
+    "rango"
+   ],
+   "properties": {
+    "codigo": {
+     "$ref": "#/$defs/distrito"
+    },
+    "nombre": {
+     "type": "string",
+     "minLength": 1
+    },
+    "provincia": {
+     "type": "string",
+     "minLength": 1
+    },
+    "departamento": {
+     "type": "string",
+     "minLength": 1
+    },
+    "esperado": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rango": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 2,
+     "maxItems": 2,
+     "description": "Entre qué y qué cayó lo ocurrido casi 8 de cada 10 veces que se esperaba algo así"
+    }
+   }
+  },
+  "ultima": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "semana",
+    "casos",
+    "alto50",
+    "marcados",
+    "inicios",
+    "encontrados"
+   ],
+   "properties": {
+    "semana": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "casos": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "alto50": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "modelo",
+      "mapa",
+      "mapaDos",
+      "tope"
+     ],
+     "properties": {
+      "modelo": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      },
+      "mapa": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      },
+      "mapaDos": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      },
+      "tope": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      }
+     }
+    },
+    "marcados": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "inicios": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "encontrados": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "modelo",
+      "mapa",
+      "mapaDos"
+     ],
+     "properties": {
+      "modelo": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "mapa": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "mapaDos": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    }
+   }
+  },
+  "vivo": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "emitidas",
+    "comprobadas",
+    "perdidas",
+    "proximaComprobacion",
+    "alto50",
+    "marcados",
+    "inicios",
+    "entra",
+    "dentroDelRango",
+    "ultimas"
+   ],
+   "properties": {
+    "emitidas": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "comprobadas": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "perdidas": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Listas que ya no se podrán comprobar: a su periodo le falta una semana"
+    },
+    "proximaComprobacion": {
+     "oneOf": [
+      {
+       "$ref": "#/$defs/dia"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "alto50": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "modelo",
+      "mapa",
+      "mapaDos",
+      "tope"
+     ],
+     "properties": {
+      "modelo": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      },
+      "mapa": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      },
+      "mapaDos": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      },
+      "tope": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      }
+     }
+    },
+    "marcados": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "inicios": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "entra": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "modelo",
+      "mapa",
+      "mapaDos"
+     ],
+     "properties": {
+      "modelo": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      },
+      "mapa": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      },
+      "mapaDos": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      }
+     }
+    },
+    "dentroDelRango": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 1
+    },
+    "ultimas": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ultima"
+     },
+     "maxItems": 8
+    }
+   },
+   "description": "Lo dicho contra lo que pasó"
+  },
+  "medida": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3,
+   "description": "valor y su intervalo del 95 %"
+  },
+  "pasado": {
+   "type": "object",
+   "description": "La prueba hacia atrás, como la escribe tools.dengue_entrena",
+   "required": [
+    "desde",
+    "hasta",
+    "origenes",
+    "casos",
+    "inicios",
+    "alto",
+    "entra",
+    "porAnio",
+    "diferencia",
+    "publicada",
+    "probabilidad",
+    "rango",
+    "error"
+   ],
+   "properties": {
+    "publicada": {
+     "type": "object",
+     "required": [
+      "desdeP",
+      "marcados",
+      "porFecha",
+      "hallados",
+      "parte",
+      "mapa",
+      "mapaDos",
+      "ventaja",
+      "empezaron"
+     ],
+     "properties": {
+      "parte": {
+       "$ref": "#/$defs/medida"
+      },
+      "mapa": {
+       "$ref": "#/$defs/medida"
+      },
+      "mapaDos": {
+       "$ref": "#/$defs/medida"
+      },
+      "empezaron": {
+       "$ref": "#/$defs/medida"
+      }
+     }
+    }
+   }
+  }
+ },
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "nota",
+  "generadoEn",
+  "corte",
+  "semana",
+  "periodo",
+  "pais",
+  "alto",
+  "entra",
+  "otros",
+  "acierto",
+  "modelo",
+  "fuentes",
+  "avisos"
+ ],
+ "properties": {
+  "schema": {
+   "const": "tablero-dengue/1"
+  },
+  "nota": {
+   "type": "string",
+   "minLength": 20,
+   "description": "Quién hace el pronóstico y que no es oficial. Va siempre: el archivo se puede leer fuera de la página"
+  },
+  "generadoEn": {
+   "$ref": "#/$defs/utc"
+  },
+  "corte": {
+   "$ref": "#/$defs/dia"
+  },
+  "semana": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "anio",
+    "semana",
+    "desde",
+    "hasta"
+   ],
+   "properties": {
+    "anio": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "semana": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 53
+    },
+    "desde": {
+     "$ref": "#/$defs/dia"
+    },
+    "hasta": {
+     "$ref": "#/$defs/dia"
+    }
+   },
+   "description": "La última semana que se usó"
+  },
+  "periodo": {
+   "$ref": "#/$defs/periodo"
+  },
+  "pais": {
+   "$ref": "#/$defs/pais"
+  },
+  "alto": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/alto"
+   },
+   "maxItems": 50,
+   "description": "Los 50 distritos con más casos esperados"
+  },
+  "entra": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/entra"
+   },
+   "description": "Todos los que llegan al 10 % de probabilidad de brote según el modelo"
+  },
+  "otros": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/otro"
+   },
+   "description": "Los demás con 10 casos o más en cuatro semanas"
+  },
+  "acierto": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "pasado",
+    "vivo"
+   ],
+   "properties": {
+    "pasado": {
+     "$ref": "#/$defs/pasado"
+    },
+    "vivo": {
+     "$ref": "#/$defs/vivo"
+    }
+   }
+  },
+  "modelo": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "ajustadoCon",
+    "ajustadoEl"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "ajustadoCon": {
+     "type": "string",
+     "minLength": 1
+    },
+    "ajustadoEl": {
+     "$ref": "#/$defs/dia"
+    }
+   }
+  },
+  "fuentes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "nombre",
+     "url",
+     "que"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "nombre": {
+      "type": "string",
+      "minLength": 1
+     },
+     "url": {
+      "type": "string",
+      "pattern": "^https://"
+     },
+     "que": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "minItems": 1
+  },
+  "avisos": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/aviso"
+   }
+  }
+ }
+}

@@ -15,36 +15,39 @@ from pathlib import Path
 from typing import NamedTuple, Optional
 
 from . import den_modelo as dm
-from .den_lista import TAPADO, Anio, Fila, Ventana, dias, periodo, puede_empezar, mas_casos, rango
+from .den_lista import LISTA, P_MINIMA, TAPADO, Anio, Fila, Ventana, dias, mas_casos, periodo, puede_empezar, rango, tapa
 from .den_sala import aviso
 from .ext_salud import se_de
 
 ESQUEMA = "dengue-emitido/1"
 #: Días desde el fin del periodo hasta que sus casos ya casi no cambian.
 ESPERA_DIAS = 14
-LISTAS = (20, 50)
-#: Con cuántas semanas comprobadas se empieza a juzgar al modelo.
-PARA_JUZGAR = 6
+#: Con cuántas semanas comprobadas se empieza a juzgar al modelo y cuántas, las últimas, se miran.
+PARA_JUZGAR, MIRADAS = 6, 12
+#: Si 90 días después del periodo falta una de sus semanas, la lista ya no se podrá comprobar.
+SIN_REMEDIO = 90
 
 
-def _primeros(filas: list[Fila], clave) -> list[str]:
-    orden = sorted(filas, key=lambda f: (-clave(f), f.distrito.codigo))
-    return [f.distrito.codigo for f in orden[:max(LISTAS)]]
+def _codigos(filas: list[Fila], n: int = LISTA) -> list[str]:
+    return [f.distrito.codigo for f in filas[:n]]
 
 
-def _codigos(filas: list[Fila]) -> list[str]:
-    return [f.distrito.codigo for f in filas[:max(LISTAS)]]
+def _mapa(filas: list[Fila], clave, n: int = LISTA) -> list[str]:
+    return _codigos(sorted(filas, key=lambda f: (-clave(f), f.distrito.codigo)), n)
+
+
+def _listas(modelo: list[Fila], todos: list[Fila], n: int) -> dict:
+    """La del modelo y, del mismo tamaño, las que daría un mapa de casos de cuatro y de dos semanas."""
+    return {"modelo": _codigos(modelo, n), "mapa": _mapa(todos, lambda f: f.rasgos.ult4, n), "mapaDos": _mapa(todos, lambda f: f.rasgos.ult2, n)}
 
 
 def emitido(v: Ventana, filas: list[Fila], corte: date, ahora: str) -> dict:
     """El pronóstico completo de una semana. Sin conteos por distrito: solo lo esperado y el orden."""
-    pocos = [f for f in filas if f.rasgos.ult4 < dm.POCOS]
+    pocos, entran = [f for f in filas if f.rasgos.ult4 < dm.POCOS], puede_empezar(filas)
     return {
         "schema": ESQUEMA, "emitidoEn": ahora, "corte": corte.isoformat(), "semana": list(v.semana), "modelo": dm.ficha()["id"],
-        "listas": {"modelo": _codigos(mas_casos(filas)), "mapa": _primeros(filas, lambda f: f.rasgos.ult4),
-                   "mapaDos": _primeros(filas, lambda f: f.rasgos.ult2)},
-        "inicios": {"modelo": _codigos(puede_empezar(filas)), "mapa": _primeros(pocos, lambda f: f.rasgos.ult4),
-                    "mapaDos": _primeros(pocos, lambda f: f.rasgos.ult2)},
+        "listas": _listas(mas_casos(filas), filas, LISTA),
+        "inicios": _listas(entran, pocos, sum(f.esperado.p_brote >= P_MINIMA for f in entran)),
         "conCasos": sorted(f.distrito.codigo for f in filas if f.rasgos.ult4 >= dm.POCOS),
         "esperado": {f.distrito.codigo: round(f.esperado.casos, 1) for f in filas if f.esperado.casos >= 0.5},
         "pBrote": {f.distrito.codigo: round(f.esperado.p_brote, 3) for f in filas if f.esperado.p_brote >= 0.01}}
@@ -80,29 +83,32 @@ def ocurrido(doc: dict, anios: dict[int, Anio]) -> Optional[dict[str, float]]:
         if a is None or s[1] > a.semanas or dias(s, a.corte) < ESPERA_DIAS:
             return None
         for codigo, casos in a.casos.items():
-            n = casos[s[1] - 1]
+            n = tapa(casos[s[1] - 1])
             out[codigo] = out.get(codigo, 0) + (TAPADO if n is None else n)
     return out
 
 
 class Prueba(NamedTuple):
     semana: list
+    modelo: str
     casos: float
     #: lista → casos que captaron sus 50 distritos; ``tope`` es lo más que se podía.
     captados: dict[str, float]
     inicios: int
+    #: lista → cuántos de los brotes que empezaron estaban en ella, y cuántos distritos marcó.
     encontrados: dict[str, int]
+    marcados: int
     dentro: int
     con_rango: int
 
 
 def comprueba(doc: dict, y: dict[str, float]) -> Prueba:
     empezaron = {c for c, n in y.items() if n >= dm.BROTE} - set(doc["conCasos"])
-    con_rango = {c: rango(mu) for c, mu in doc["esperado"].items() if mu >= dm.BROTE}
-    captados = {k: sum(y.get(c, 0) for c in v[:50]) for k, v in doc["listas"].items()}
+    con_rango = {c: rango(mu) for c, mu in doc["esperado"].items() if mu >= dm.BROTE and c in doc["conCasos"]}
+    captados = {k: sum(y.get(c, 0) for c in v) for k, v in doc["listas"].items()}
     return Prueba(
-        doc["semana"], sum(y.values()), {**captados, "tope": sum(sorted(y.values(), reverse=True)[:50])}, len(empezaron),
-        {k: len(empezaron & set(v[:50])) for k, v in doc["inicios"].items()},
+        doc["semana"], doc["modelo"], sum(y.values()), {**captados, "tope": sum(sorted(y.values(), reverse=True)[:LISTA])}, len(empezaron),
+        {k: len(empezaron & set(v)) for k, v in doc["inicios"].items()}, len(doc["inicios"]["modelo"]),
         sum(lo <= y.get(c, 0) <= hi for c, (lo, hi) in con_rango.items()), len(con_rango))
 
 
@@ -112,39 +118,73 @@ def _parte(a: float, b: float) -> Optional[float]:
 
 def _una(p: Prueba) -> dict:
     return {"semana": p.semana, "casos": round(p.casos), "alto50": {k: _parte(n, p.casos) for k, n in p.captados.items()},
-            "inicios": p.inicios, "encontrados": p.encontrados}
+            "marcados": p.marcados, "inicios": p.inicios, "encontrados": p.encontrados}
 
 
-def _proxima(pendientes: list[dict]) -> Optional[str]:
-    if not pendientes:
-        return None
-    return (periodo(tuple(pendientes[0]["semana"]))[1] + timedelta(days=ESPERA_DIAS)).isoformat()
-
-
-def resumen(docs: list[dict], anios: dict[int, Anio]) -> dict:
-    """Las semanas ya comprobadas, juntas y las ocho últimas una por una, y desde cuándo habrá la primera."""
-    pares = [(d, ocurrido(d, anios)) for d in docs]
-    pruebas = [comprueba(d, y) for d, y in pares if y is not None]
-
+def suma(pruebas: list[Prueba]) -> dict:
+    """Varias semanas comprobadas como si fueran una."""
     def total(valor) -> float:
         return sum(valor(p) for p in pruebas)
     casos, inicios = total(lambda p: p.casos), total(lambda p: p.inicios)
     return {
-        "emitidas": len(docs), "comprobadas": len(pruebas), "proximaComprobacion": _proxima([d for d, y in pares if y is None]),
         "alto50": {k: _parte(total(lambda p: p.captados[k]), casos) for k in ("modelo", "mapa", "mapaDos", "tope")},
-        "inicios": inicios, "entra50": {k: _parte(total(lambda p: p.encontrados[k]), inicios) for k in ("modelo", "mapa", "mapaDos")},
-        "dentroDelRango": _parte(total(lambda p: p.dentro), total(lambda p: p.con_rango)), "ultimas": [_una(p) for p in pruebas[-8:]]}
+        "marcados": total(lambda p: p.marcados), "inicios": inicios,
+        "entra": {k: _parte(total(lambda p: p.encontrados[k]), inicios) for k in ("modelo", "mapa", "mapaDos")},
+        "dentroDelRango": _parte(total(lambda p: p.dentro), total(lambda p: p.con_rango))}
 
 
-def juzga(r: dict) -> list[dict]:
-    """Avisa si, con seis semanas comprobadas o más, el modelo no mejora al mapa de casos o su rango no se cumple."""
-    if r["comprobadas"] < PARA_JUZGAR:
+class Registro(NamedTuple):
+    pruebas: list[Prueba]
+    #: Las listas que todavía se pueden comprobar, de la más vieja a la más nueva.
+    pendientes: list[dict]
+    #: Las que ya no: su periodo terminó hace mucho y falta alguna de sus semanas.
+    perdidas: list[dict]
+
+
+def _fin(doc: dict) -> date:
+    return periodo(tuple(doc["semana"]))[1]
+
+
+def revisa(docs: list[dict], anios: dict[int, Anio], hoy: date) -> Registro:
+    pares = [(d, ocurrido(d, anios)) for d in docs]
+    faltan = [d for d, y in pares if y is None]
+    perdidas = [d for d in faltan if (hoy - _fin(d)).days > SIN_REMEDIO]
+    return Registro([comprueba(d, y) for d, y in pares if y is not None], [d for d in faltan if d not in perdidas], perdidas)
+
+
+def resumen(r: Registro) -> dict:
+    """Las semanas ya comprobadas, juntas y las ocho últimas una por una, y desde cuándo habrá la próxima."""
+    proxima = (_fin(r.pendientes[0]) + timedelta(days=ESPERA_DIAS)).isoformat() if r.pendientes else None
+    return {"emitidas": len(r.pruebas) + len(r.pendientes) + len(r.perdidas), "comprobadas": len(r.pruebas), "perdidas": len(r.perdidas),
+            "proximaComprobacion": proxima, **suma(r.pruebas), "ultimas": [_una(p) for p in r.pruebas[-8:]]}
+
+
+#: Cuánto puede perder contra el mejor de los dos mapas antes de avisar, y con cuántos brotes. Con menos, casi siempre es azar:
+#: en la prueba hacia atrás, esta alarma habría sonado en 5 de 74 tramos de doce semanas por los casos y en 1 de 20 por los brotes.
+HOLGURA = {"alto50": 0.02, "entra": 0.05}
+#: Son unos 20 brotes: las listas de cuatro semanas seguidas comparten periodo y cada brote se cuenta unas cuatro veces.
+BROTES_MINIMOS = 80
+
+
+def _pierde(s: dict, medida: str) -> bool:
+    m = s[medida]
+    if m["modelo"] is None or (medida == "entra" and s["inicios"] < BROTES_MINIMOS):
+        return False
+    return m["modelo"] < max(m["mapa"], m["mapaDos"]) - HOLGURA[medida]
+
+
+def juzga(r: Registro) -> list[dict]:
+    """Avisa si el modelo que se usa hoy pierde contra el mapa de casos o su rango no se cumple. Mira solo sus últimas semanas:
+    ni un modelo ya cambiado ni un buen año pasado tapan lo de ahora."""
+    propias = [p for p in r.pruebas if p.modelo == dm.ficha()["id"]][-MIRADAS:]
+    if len(propias) < PARA_JUZGAR:
         return []
-    avisos = []
-    if r["alto50"]["modelo"] < r["alto50"]["mapa"]:
-        avisos.append(aviso("den-peor-que-el-mapa", f"En {r['comprobadas']} semanas comprobadas, esta lista captó menos casos que el mapa "
-                            "de casos. Use el mapa hasta que se reajuste el modelo."))
-    if r["dentroDelRango"] is not None and r["dentroDelRango"] < 0.65:
-        avisos.append(aviso("den-fuera-de-rango", f"Lo ocurrido cayó dentro del rango {round(100 * r['dentroDelRango'])} de cada 100 veces, "
-                            "y se esperaban 80. Tome los números con más reserva."))
+    s, avisos = suma(propias), []
+    for medida, que in (("alto50", "casos"), ("entra", "brotes que empezaron")):
+        if _pierde(s, medida):
+            avisos.append(aviso("den-peor-que-el-mapa", f"En las últimas {len(propias)} semanas comprobadas, esta lista encontró menos {que} que un "
+                                "mapa de casos. Use el mapa hasta que se reajuste el modelo."))
+    if s["dentroDelRango"] is not None and s["dentroDelRango"] < 0.65:
+        avisos.append(aviso("den-fuera-de-rango", f"Lo ocurrido cayó dentro del rango {round(100 * s['dentroDelRango'])} de cada 100 veces, "
+                            "y se esperaban casi 80. Tome los números con más reserva."))
     return avisos

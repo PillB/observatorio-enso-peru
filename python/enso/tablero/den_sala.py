@@ -264,10 +264,16 @@ def _avisa_sumas(malas: dict[str, int], total: int) -> list[dict]:
     return [aviso("den-suma", f"{n}: sus distritos se apartan en {d} casos de la tabla nacional.") for n, d in malas.items()]
 
 
+def _legible(nombre: str) -> str:
+    """Un nombre que no se reconoce va al registro de la corrida y a una incidencia pública: solo letras, números, comas,
+    paréntesis y guiones, en un renglón y corto. Así no lleva órdenes, menciones ni enlaces."""
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s(),'-]", " ", nombre)).strip()[:60]
+
+
 def _avisa_perdidos(perdidos: list[tuple[str, int]], total: int) -> list[dict]:
     if sum(n for _, n in perdidos) > TOLERANCIA * total:
-        raise FuenteCaida("hay distritos que no se reconocen con más del 1 % de los casos: " + "; ".join(n for n, _ in perdidos))
-    return [aviso("den-sin-codigo", f"{n}: no está en la lista de distritos y no entra en el orden"
+        raise FuenteCaida("hay distritos que no se reconocen con más del 1 % de los casos: " + "; ".join(_legible(n) for n, _ in perdidos))
+    return [aviso("den-sin-codigo", f"{_legible(n)}: no está en la lista de distritos y no entra en el orden"
                   f" ({f'{c} casos' if c >= 5 else 'menos de 5 casos'} en el año).") for n, c in perdidos]
 
 
@@ -282,7 +288,7 @@ def matriz(crudo: bytes) -> Lectura:
     if not nacional:
         raise FuenteCaida("la tabla nacional llegó vacía")
     pais, armado = _suma([c for _, c in nacional]), _Pais(tablas, semanas)
-    malas = {n: dif for n, casos in nacional if (dif := armado.departamento(n, casos))}
+    malas = {_legible(n): dif for n, casos in nacional if (dif := armado.departamento(n, casos))}
     avisos = _avisa_sumas(malas, sum(pais)) + _avisa_perdidos(armado.perdidos, sum(pais))
     return Lectura(corte, int(anios.pop()), armado.casos, pais, avisos)
 
@@ -298,7 +304,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         crudo = lee(fetcher)
         m = matriz(crudo)
     except (FuenteCaida, FetchError, httpx.HTTPError) as exc:
-        print(f"::error::den-sala-caida: {exc}", file=sys.stderr)
+        print(f"::error::den-sala-caida: {' '.join(str(exc).split())}", file=sys.stderr)
         return 2
     o.salida.write_bytes(crudo)
     print(f"Corte {m.corte}, {m.anio} hasta la SE {len(m.pais)}: {sum(m.pais)} casos en {len(m.casos)} distritos")

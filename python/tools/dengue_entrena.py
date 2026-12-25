@@ -9,14 +9,15 @@ Escribe ``den_base.json`` (lo fijo de cada distrito) y ``den_modelo.json`` (los 
 Los rasgos salen de ``den_modelo.rasgos``, el mismo código que corre cada día.
 
 Cómo se prueba: para cada año desde 2021 se ajusta solo con lo anterior y se pronostica ese año cada cuatro semanas. La
-última semana se ve incompleta, como el día en que se emite. Nada de lo que pasó después entra en un ajuste. La población es la
-del censo 2025 para todos los años: un solo conteo oficial, con los distritos nuevos (los cálculos usan tasas gruesas).
+última semana se ve incompleta y las casillas de 1 a 4 casos van tapadas, como el día en que se emite. Nada de lo que pasó
+después entra en un ajuste. Los mapas de casos con los que se compara sí usan los números completos: es la vara más alta. La
+población es la del censo 2025 para todos los años: un solo conteo oficial, con los distritos nuevos (los cálculos usan tasas
+gruesas).
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import math
 import sys
@@ -28,12 +29,13 @@ from typing import NamedTuple
 import numpy as np
 from scipy.optimize import minimize
 from scipy.special import digamma, gammaln
+from scipy.stats import nbinom
 
 from enso.tablero import den_modelo as dm
+from enso.tablero.den_lista import P_MINIMA, PRIVADO, TAPADO
 from enso.tablero.ext_salud import _domingo_1
+from tools.dengue_fuentes import libro
 
-RAIZ = Path(__file__).resolve().parents[2]
-REF = RAIZ / "data" / "historico" / "ref"
 #: Primer año con casos y primer año que se pronostica.
 DESDE, PRUEBA = 2018, 2021
 #: El periodo: de la segunda a la quinta semana después de la última cerrada (las cuatro próximas completas).
@@ -60,13 +62,7 @@ def semanas_de(desde: int, hasta: int) -> list[tuple[int, int]]:
 
 
 def _libro(ruta: Path) -> list[tuple]:
-    """(ubigeo, año, semana, casos, temperatura habitual) de la hoja ``Distrito``."""
-    import openpyxl
-
-    hoja = openpyxl.load_workbook(ruta, read_only=True)["Distrito"].iter_rows(values_only=True)
-    col = {str(n).strip(): i for i, n in enumerate(next(hoja))}
-    quiero = [col[n] for n in ("UBIGEO", "Ano", "Semana", "Casos", "tmean_clima")]
-    return [tuple(r[i] for i in quiero) for r in hoja]
+    return libro(ruta, ("UBIGEO", "Ano", "Semana", "Casos", "tmean_clima"))
 
 
 def lee_libros(carpeta: Path, corte: tuple[int, int], procesos: int = 4) -> Panel:
@@ -103,11 +99,6 @@ def armonicos(serie: np.ndarray) -> tuple[np.ndarray, float]:
     return b.T, float(np.abs(a @ b - serie).max())
 
 
-def _csv(nombre: str) -> dict[str, dict]:
-    with (REF / nombre).open(encoding="utf-8") as f:
-        return {r["ubigeo"]: r for r in csv.DictReader(f)}
-
-
 def centros(codigos: list[str]) -> np.ndarray:
     import gzip
 
@@ -124,7 +115,8 @@ class Tabla(NamedTuple):
     fuentes: np.ndarray
     propio: np.ndarray
     entra: np.ndarray
-    ult2: np.ndarray
+    conocido4: np.ndarray  # las cuatro últimas semanas con las casillas de 1 a 4 tapadas, como las ve el modelo
+    ult2: np.ndarray       # dos y cuatro semanas con los números completos, para los mapas
     ult4: np.ndarray
     y: np.ndarray
 
@@ -139,21 +131,21 @@ def _fondo(casos: np.ndarray, t: int) -> np.ndarray:
     return np.minimum(1.0, np.where((n > 0) & (n < 5), 2.5, n) / FONDO_CASOS)
 
 
-def _visto(casos: np.ndarray, t: int, dep: np.ndarray, azar) -> np.ndarray:
-    """Las 12 semanas hasta ``t`` como se verían al emitir, ya corregidas por lo que falta en promedio."""
-    v = casos[t - dm.SEMANAS + 1:t + 1].copy()
+def _visto(casos: np.ndarray, t: int, dep: np.ndarray, azar) -> tuple[np.ndarray, np.ndarray]:
+    """Las 12 semanas hasta ``t`` como se verían al emitir, corregidas por lo que falta en promedio: (completas, tapadas)."""
+    v, parte = casos[t - dm.SEMANAS + 1:t + 1].copy(), np.ones((dm.SEMANAS, 1))
     for atras, (media, desvio) in enumerate(VISTO):
         q = np.clip(azar.normal(media, desvio, dep.max() + 1), 0.2, 1.0)[dep]
-        v[-1 - atras] = azar.binomial(v[-1 - atras].astype(int), q) / media
-    return v
+        v[-1 - atras], parte[-1 - atras] = azar.binomial(v[-1 - atras].astype(int), q), media
+    return v / parte, np.where((v > 0) & (v < PRIVADO), TAPADO, v) / parte
 
 
 def _origen(x) -> tuple:
     """Los rasgos de todos los distritos en una semana, con el código que corre cada día."""
-    t, visto, semana, lugares, cerca = x
-    r = dm.rasgos(visto.T.tolist(), semana, lugares, cerca)
+    t, (completo, tapado), semana, lugares, cerca = x
+    r = dm.rasgos(tapado.T.tolist(), semana, lugares, cerca)
     return (np.full(len(r), t), np.arange(len(r)), np.array([q.fuentes for q in r]), np.array([q.propio for q in r]),
-            np.array([q.entra for q in r]), np.array([q.ult2 for q in r]), np.array([q.ult4 for q in r]))
+            np.array([q.entra for q in r]), np.array([q.ult4 for q in r]), completo[-2:].sum(0), completo[-4:].sum(0))
 
 
 def arma_tabla(p: Panel, pob: np.ndarray, xy: np.ndarray, calor: np.ndarray, procesos: int = 4) -> Tabla:
@@ -227,11 +219,52 @@ def coeficientes(q: np.ndarray) -> dict:
             "entra": dict(zip(dm.MOD_ENTRA, r[N + A:N + A + B])), "dispersion": {"constante": r[-2], "pendiente": r[-1]}}
 
 
-def pronostica(q: np.ndarray, d: Tabla) -> tuple[np.ndarray, np.ndarray]:
+class Pronostico(NamedTuple):
+    mu: np.ndarray
+    k: np.ndarray
+    p: np.ndarray
+
+
+def pronostica(q: np.ndarray, d: Tabla) -> Pronostico:
     m = dm.modelo({"coeficientes": coeficientes(q)})
     r = [m.espera(dm.Rasgos(0, 0, 0, 0, tuple(f), tuple(a), tuple(b)))
          for f, a, b in zip(d.fuentes.tolist(), d.propio.tolist(), d.entra.tolist())]
-    return np.array([e.casos for e in r]), np.array([e.p_brote for e in r])
+    return Pronostico(*(np.array(c) for c in zip(*((e.casos, e.dispersion, e.p_brote) for e in r))))
+
+
+def ajusta_repetir(d: Tabla) -> np.ndarray:
+    """La vara de quien pronostica: «las próximas cuatro semanas serán como las últimas», con su propia incertidumbre
+    (binomial negativa ajustada con los mismos años que el modelo)."""
+    x, y = d.ult4, d.y
+
+    def cuesta(q: np.ndarray) -> float:
+        mu, k = _repetido(q, x)
+        return -float((gammaln(y + k) - gammaln(k) - gammaln(y + 1) + k * np.log(k / (k + mu)) + y * np.log(mu / (k + mu))).mean())
+    r = minimize(cuesta, np.array([0.0, 0.0, -1.0, 0.5]), method="L-BFGS-B", bounds=[(-3, 3), (-6, 6), (-4, 4), (-1, 1.5)])
+    if not r.success:
+        raise SystemExit(f"La vara de repetir no convergió: {r.message}")
+    return r.x
+
+
+def _repetido(q: np.ndarray, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    mu = np.exp(q[0]) * x + np.exp(q[1])
+    return mu, np.exp(np.clip(q[2] + q[3] * np.log(mu + 0.1), -5, 6))
+
+
+#: Los intervalos centrales con los que se puntúa: 50, 80 y 95 %.
+INTERVALOS = (0.5, 0.2, 0.05)
+
+
+def error_wis(y: np.ndarray, mu: np.ndarray, k: np.ndarray) -> np.ndarray:
+    """Error ponderado de intervalos (Bracher y otros, 2021) de cada pronóstico, en logaritmo de casos + 1 como recomiendan
+    para epidemias (Bosse y otros, 2023): cuenta parejo a un distrito de 50 casos y a uno de 5 000. Menos es mejor."""
+    def cuantil(a: float) -> np.ndarray:
+        return np.log1p(nbinom.ppf(a, k, k / (k + mu)))
+    v, total = np.log1p(y), 0.5 * np.abs(np.log1p(y) - cuantil(0.5))
+    for a in INTERVALOS:
+        lo, hi = cuantil(a / 2), cuantil(1 - a / 2)
+        total += a / 2 * (hi - lo) + np.maximum(lo - v, 0) + np.maximum(v - hi, 0)
+    return total / (len(INTERVALOS) + 0.5)
 
 
 # --- Prueba hacia atrás --------------------------------------------------------------------------------------------------
@@ -240,30 +273,53 @@ def _primeros(v: np.ndarray, n: int) -> np.ndarray:
     return np.argsort(-v, kind="stable")[:n]
 
 
-def fila_origen(d: Tabla, mu: np.ndarray, p: np.ndarray) -> dict:
-    """Un origen: qué parte de los casos captó cada lista y cuántos de los brotes que empezaron encontró."""
-    f = {"casos": float(d.y.sum())}
+def fila_origen(d: Tabla, f: Pronostico) -> dict:
+    """Una fecha: qué parte de los casos captó cada lista de tamaño fijo y cuántos de los brotes que empezaron encontró."""
+    out = {"casos": float(d.y.sum())}
     for n in LISTAS:
-        f |= {f"modelo{n}": d.y[_primeros(mu, n)].sum(), f"mapa{n}": d.y[_primeros(d.ult4, n)].sum(),
-              f"mapaDos{n}": d.y[_primeros(d.ult2, n)].sum(), f"tope{n}": d.y[_primeros(d.y, n)].sum()}
-    i = d.ult4 < dm.POCOS
-    empieza = d.y[i] >= dm.BROTE
-    f["inicios"] = float(empieza.sum())
+        out |= {f"modelo{n}": d.y[_primeros(f.mu, n)].sum(), f"mapa{n}": d.y[_primeros(d.ult4, n)].sum(),
+                f"mapaDos{n}": d.y[_primeros(d.ult2, n)].sum(), f"tope{n}": d.y[_primeros(d.y, n)].sum()}
+    i = d.conocido4 < dm.POCOS
+    empieza, p, u4, u2 = d.y[i] >= dm.BROTE, f.p[i], d.ult4[i], d.ult2[i]
+    out["inicios"] = empieza.sum()
     for n in LISTAS:
-        f |= {f"modeloInicio{n}": empieza[_primeros(p[i], n)].sum(), f"mapaInicio{n}": empieza[_primeros(d.ult4[i], n)].sum(),
-              f"mapaDosInicio{n}": empieza[_primeros(d.ult2[i], n)].sum()}
-    return {c: float(v) for c, v in f.items()}
+        out |= {f"modeloInicio{n}": empieza[_primeros(p, n)].sum(), f"mapaInicio{n}": empieza[_primeros(u4, n)].sum(),
+                f"mapaDosInicio{n}": empieza[_primeros(u2, n)].sum()}
+    return {c: float(v) for c, v in {**out, **_publicada(empieza, p, u4, u2), **_bandas(empieza, p)}.items()}
+
+
+def _publicada(empieza: np.ndarray, p: np.ndarray, u4: np.ndarray, u2: np.ndarray) -> dict:
+    """La lista «puede empezar» tal como sale: todos los que llegan a ``P_MINIMA``. Los mapas, con igual número de distritos."""
+    n = int((p >= P_MINIMA).sum())
+    return {"publicados": n, "hallados": empieza[_primeros(p, n)].sum(), "mapaHallados": empieza[_primeros(u4, n)].sum(),
+            "mapaDosHallados": empieza[_primeros(u2, n)].sum()}
+
+
+def _bandas(empieza: np.ndarray, p: np.ndarray) -> dict:
+    en = {j: (p >= lo) & (p < hi) for j, (lo, hi) in enumerate(zip(BANDAS_P, BANDAS_P[1:]))}
+    return {**{f"marcados_{j}": i.sum() for j, i in en.items()}, **{f"empezaron_{j}": empieza[i].sum() for j, i in en.items()}}
+
+
+class Detalle(NamedTuple):
+    """Una fila por distrito y fecha pronosticada."""
+    anio: np.ndarray
+    origen: np.ndarray
+    conocido4: np.ndarray
+    y: np.ndarray
+    mu: np.ndarray
+    error: np.ndarray
+    error_repetir: np.ndarray
 
 
 def _anio(x) -> tuple:
     anio, corte, tabla, origenes = x
     antes = toma(tabla, (tabla.origen + FIN < corte) & ~np.isnan(tabla.y))
-    q, filas, detalle = ajusta(antes, anio), [], []
+    q, rep, filas, detalle = ajusta(antes, anio), ajusta_repetir(antes), [], []
     for t in origenes:
         d = toma(tabla, tabla.origen == t)
-        mu, p = pronostica(q, d)
-        filas.append({"anio": anio, "origen": int(t), **fila_origen(d, mu, p)})
-        detalle.append((np.full(len(mu), anio), d.ult4, d.y, mu, p))
+        f = pronostica(q, d)
+        filas.append({"anio": anio, "origen": int(t), **fila_origen(d, f)})
+        detalle.append((np.full(len(f.mu), anio), d.origen, d.conocido4, d.y, f.mu, error_wis(d.y, f.mu, f.k), error_wis(d.y, *_repetido(rep, d.ult4))))
     return q, filas, [np.concatenate(c) for c in zip(*detalle)]
 
 
@@ -273,24 +329,27 @@ def _origenes(p: Panel, tabla: Tabla, anio: int) -> list[int]:
     return [t for t in completos if p.semanas[t][0] == anio and (t - i0) % 4 < CADA]
 
 
-def retroprueba(p: Panel, tabla: Tabla, procesos: int = 4) -> tuple[dict, list[dict], list[np.ndarray]]:
+def retroprueba(p: Panel, tabla: Tabla, procesos: int = 4) -> tuple[dict, list[dict], Detalle]:
     tareas = [(a, p.semanas.index((a, 1)), tabla, _origenes(p, tabla, a)) for a in range(PRUEBA, p.semanas[-1][0] + 1)]
     with ProcessPoolExecutor(procesos) as grupo:
         partes = list(grupo.map(_anio, tareas))
     ajustes = {t[0]: x[0] for t, x in zip(tareas, partes)}
-    return ajustes, [f for x in partes for f in x[1]], [np.concatenate(c) for c in zip(*(x[2] for x in partes))]
+    return ajustes, [f for x in partes for f in x[1]], Detalle(*(np.concatenate(c) for c in zip(*(x[2] for x in partes))))
 
 
-def intervalo(filas: list[dict], uno: str, otro: str, base: str, bloque: int = 6, veces: int = 2000) -> list[float]:
-    """La diferencia de dos proporciones y su intervalo del 95 %, remuestreando bloques de seis orígenes seguidos: los
-    distritos de una misma fecha no son pruebas independientes."""
-    a, b, c = (np.array([f[k] for f in filas]) for k in (uno, otro, base))
-    n, azar = len(a), np.random.default_rng(0)
-    difs = []
+def _bloques(n: int, bloque: int = 6, veces: int = 2000):
+    """Remuestras de fechas en bloques de seis seguidas: los distritos de una misma fecha no son pruebas independientes."""
+    azar = np.random.default_rng(0)
     for _ in range(veces):
-        i = np.concatenate([np.arange(s, s + bloque) % n for s in azar.integers(0, n, n // bloque + 1)])[:n]
-        difs.append((a[i].sum() - b[i].sum()) / c[i].sum())
-    return [round(float(v), 3) for v in ((a.sum() - b.sum()) / c.sum(), *np.percentile(difs, [2.5, 97.5]))]
+        yield np.concatenate([np.arange(s, s + bloque) % n for s in azar.integers(0, n, n // bloque + 1)])[:n]
+
+
+def razon(filas: list[dict], arriba: str, abajo: str, menos: str | None = None) -> list[float]:
+    """``(arriba - menos) / abajo`` en todas las fechas, y su intervalo del 95 %."""
+    a, c = (np.array([f[k] for f in filas]) for k in (arriba, abajo))
+    a = a - np.array([f[menos] for f in filas]) if menos else a
+    difs = [a[i].sum() / c[i].sum() for i in _bloques(len(a)) if c[i].sum()]
+    return [round(float(v), 3) for v in (a.sum() / c.sum(), *np.percentile(difs, [2.5, 97.5]))]
 
 
 def _parte(filas: list[dict], arriba: str, abajo: str) -> float:
@@ -304,63 +363,78 @@ def listas(filas: list[dict]) -> dict:
             "alto": alto, "entra": entra}
 
 
+def publicada(filas: list[dict]) -> dict:
+    """Qué hizo la lista «puede empezar» tal como se publica, contra un mapa de casos con el mismo número de distritos."""
+    n = sorted(int(f["publicados"]) for f in filas)
+    return {"desdeP": P_MINIMA, "marcados": sum(n), "porFecha": {"menos": n[0], "mediana": n[len(n) // 2], "mas": n[-1]},
+            "hallados": int(sum(f["hallados"] for f in filas)), "parte": razon(filas, "hallados", "inicios"),
+            "mapa": razon(filas, "mapaHallados", "inicios"), "mapaDos": razon(filas, "mapaDosHallados", "inicios"),
+            "ventaja": {m: razon(filas, "hallados", "inicios", f"{m}Hallados") for m in ("mapa", "mapaDos")},
+            "empezaron": razon(filas, "hallados", "publicados")}
+
+
 BANDAS_P = (0.05, 0.1, 0.2, 0.3, 1.01)
 BANDAS_CASOS = (10, 30, 100, 300, 1e9)
 
 
-def bandas_p(det: list[np.ndarray]) -> list[dict]:
-    """Por banda de probabilidad: cuántos distritos se marcaron y en cuántos empezó de verdad."""
-    _, ult4, y, _, p = det
-    out = []
-    for lo, hi in zip(BANDAS_P, BANDAS_P[1:]):
-        i = (ult4 < dm.POCOS) & (p >= lo) & (p < hi)
-        out.append({"desde": lo, "hasta": min(hi, 1), "marcados": int(i.sum()), "empezaron": int((y[i] >= dm.BROTE).sum())})
-    return out
+def bandas_p(filas: list[dict]) -> list[dict]:
+    """Por banda de probabilidad: cuántos distritos se marcaron, en cuántos empezó de verdad y el intervalo de esa parte."""
+    return [{"desde": lo, "hasta": min(hi, 1), "marcados": int(sum(f[f"marcados_{j}"] for f in filas)),
+             "empezaron": int(sum(f[f"empezaron_{j}"] for f in filas)), "intervalo": razon(filas, f"empezaron_{j}", f"marcados_{j}")[1:]}
+            for j, (lo, hi) in enumerate(zip(BANDAS_P, BANDAS_P[1:]))]
 
 
-def bandas_casos(det: list[np.ndarray]) -> list[dict]:
-    """Entre qué y qué cayó lo ocurrido frente a lo esperado: 8 de cada 10 veces."""
-    _, _, y, mu, _ = det
+def _p10_p90(r: np.ndarray) -> tuple[float, float]:
+    a, b = np.percentile(r, [10, 90])
+    return float(a), float(b)
+
+
+def cobertura(d: Detalle, i: np.ndarray) -> list[float]:
+    """En qué parte cayó lo ocurrido dentro del rango, si el rango de cada año se saca de los demás años; y su intervalo."""
+    r, dentro = d.y[i] / d.mu[i], np.zeros(i.sum(), dtype=bool)
+    for a in np.unique(d.anio[i]):
+        este = d.anio[i] == a
+        lo, hi = _p10_p90(r[~este])
+        dentro[este] = (r[este] >= lo) & (r[este] <= hi)
+    fechas = np.unique(d.origen)
+    filas = [{"dentro": dentro[d.origen[i] == t].sum(), "n": (d.origen[i] == t).sum()} for t in fechas]
+    return razon(filas, "dentro", "n")
+
+
+def bandas_casos(d: Detalle) -> list[dict]:
+    """Entre qué y qué cayó lo ocurrido frente a lo esperado, 8 de cada 10 veces, donde ya había 10 casos o más."""
     out = []
     for lo, hi in zip(BANDAS_CASOS, BANDAS_CASOS[1:]):
-        r = y[(mu >= lo) & (mu < hi)] / mu[(mu >= lo) & (mu < hi)]
-        out.append({"desde": lo, "n": len(r), "p10": round(float(np.percentile(r, 10)), 2), "p90": round(float(np.percentile(r, 90)), 2)})
+        i = (d.conocido4 >= dm.POCOS) & (d.mu >= lo) & (d.mu < hi)
+        p10, p90 = _p10_p90(d.y[i] / d.mu[i])
+        out.append({"desde": lo, "n": int(i.sum()), "p10": round(p10, 2), "p90": round(p90, 2), "cobertura": cobertura(d, i)})
     return out
 
 
-def direccion(razon: np.ndarray) -> np.ndarray:
-    return np.where(razon >= 1.25, 1, np.where(razon <= 0.8, -1, 0))
-
-
-def direcciones(det: list[np.ndarray]) -> dict:
-    """De los distritos con 20 casos o más que se dijo que subirían o bajarían, en qué parte pasó."""
-    _, ult4, y, mu, _ = det
-    i = ult4 >= 20
-    dicho, paso = direccion(mu[i] / ult4[i]), direccion(y[i] / ult4[i])
-    return {n: {"dichos": int((dicho == v).sum()), "acierto": round(float((paso[dicho == v] == v).mean()), 2)}
-            for n, v in (("sube", 1), ("igual", 0), ("baja", -1))}
+def error(d: Detalle) -> dict:
+    """El error del pronóstico entero, con su incertidumbre, entre el de repetir las últimas cuatro semanas: menos de 1 es
+    mejor. Donde ya había 10 casos o más."""
+    i = d.conocido4 >= dm.POCOS
+    filas = [{"anio": int(d.anio[j][0]), "uno": d.error[j].sum(), "otro": d.error_repetir[j].sum()} for t in np.unique(d.origen) if (j := i & (d.origen == t)).any()]
+    return {"n": int(i.sum()), "contraRepetir": razon(filas, "uno", "otro"),
+            "porAnio": {str(a): razon([f for f in filas if f["anio"] == a], "uno", "otro")[0] for a in sorted({f["anio"] for f in filas})}}
 
 
 # --- Archivos ------------------------------------------------------------------------------------------------------------
 
-def _aciertos(filas: list[dict], det: list[np.ndarray]) -> dict:
+def _aciertos(filas: list[dict], det: Detalle) -> dict:
     return {**listas(filas), "porAnio": {str(a): listas([f for f in filas if f["anio"] == a]) for a in sorted({f["anio"] for f in filas})},
-            "diferencia": {"alto50": {m: intervalo(filas, "modelo50", f"{m}50", "casos") for m in ("mapa", "mapaDos")},
-                           "entra50": {m: intervalo(filas, "modeloInicio50", f"{m}Inicio50", "inicios") for m in ("mapa", "mapaDos")}},
-            "probabilidad": bandas_p(det), "rango": bandas_casos(det), "direccion": direcciones(det)}
+            "diferencia": {"alto50": {m: razon(filas, "modelo50", "casos", f"{m}50") for m in ("mapa", "mapaDos")},
+                           "entra50": {m: razon(filas, "modeloInicio50", "inicios", f"{m}Inicio50") for m in ("mapa", "mapaDos")}},
+            "publicada": publicada(filas), "probabilidad": bandas_p(filas), "rango": bandas_casos(det), "error": error(det)}
 
 
 def escribe_base(p: Panel, xy: np.ndarray, calor: np.ndarray, censo: dict, destino: Path) -> None:
-    fondo, ref = np.round(_fondo(p.casos, len(p.semanas) - 1), 2), _csv("distritos.csv")
+    fondo = np.round(_fondo(p.casos, len(p.semanas) - 1), 2)
     filas = {c: {"lat": round(float(xy[i, 0]), 3), "lon": round(float(xy[i, 1]), 3), "fondo": float(fondo[i]),
-                 "temperatura": [round(float(v), 2) for v in calor[i]], **censo[c],
-                 "pobreza": _numero(ref.get(c, {}).get("pobreza_pct"))} for i, c in enumerate(p.codigos)}
+                 "temperatura": [round(float(v), 2) for v in calor[i]], **censo[c]} for i, c in enumerate(p.codigos)}
     doc = {"hasta": list(p.semanas[-1]), "distritos": filas}
     destino.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + "\n", encoding="utf-8")
-
-
-def _numero(texto) -> float | None:
-    return round(float(texto), 1) if texto else None
 
 
 def main(argv: list[str] | None = None) -> int:

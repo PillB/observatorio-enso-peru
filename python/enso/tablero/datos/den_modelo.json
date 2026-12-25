@@ -4,31 +4,31 @@
  "ajustadoEl": "2026-12-25",
  "coeficientes": {
   "pesos": {
-   "ult2": -2.4309,
-   "ult4": -0.0952,
-   "ult12": -1.2155,
-   "vecinos": -3.284,
-   "provincia": -2.9341,
-   "fondo": 1.6947
+   "ult2": -8.8492,
+   "ult4": -0.1139,
+   "ult12": -1.1837,
+   "vecinos": -3.1601,
+   "provincia": -2.9396,
+   "fondo": 1.5778
   },
   "propio": {
-   "ritmo": 0.9064,
-   "ritmoVecinos": 0.2367,
-   "ritmoDepartamento": 0.3933,
-   "ritmoPais": 0.1532,
-   "epoca": 0.2097,
-   "nivel": 0.6093
+   "ritmo": 0.9606,
+   "ritmoVecinos": 0.2741,
+   "ritmoDepartamento": 0.3784,
+   "ritmoPais": 0.1629,
+   "epoca": 0.205,
+   "nivel": 0.5475
   },
   "entra": {
-   "ritmoVecinos": 0.4963,
-   "epoca": 0.2677,
-   "poblacion": -0.4103,
-   "calor": 1.5708,
-   "distritosConCasos": 0.2031
+   "ritmoVecinos": 0.4315,
+   "epoca": 0.2864,
+   "poblacion": -0.3738,
+   "calor": 1.5869,
+   "distritosConCasos": 0.1946
   },
   "dispersion": {
-   "constante": -1.8881,
-   "pendiente": 0.6246
+   "constante": -1.9552,
+   "pendiente": 0.6361
   }
  },
  "retroprueba": {
@@ -36,22 +36,22 @@
   "hasta": 2026,
   "origenes": 76,
   "casos": 789698,
-  "inicios": 440,
+  "inicios": 505,
   "alto": {
    "20": {
-    "modelo": 0.47,
+    "modelo": 0.469,
     "mapa": 0.443,
     "mapaDos": 0.461,
     "tope": 0.512
    },
    "50": {
-    "modelo": 0.687,
+    "modelo": 0.684,
     "mapa": 0.663,
     "mapaDos": 0.677,
     "tope": 0.735
    },
    "100": {
-    "modelo": 0.843,
+    "modelo": 0.841,
     "mapa": 0.824,
     "mapaDos": 0.831,
     "tope": 0.886
@@ -59,41 +59,41 @@
   },
   "entra": {
    "20": {
-    "modelo": 0.375,
-    "mapa": 0.264,
-    "mapaDos": 0.302
+    "modelo": 0.39,
+    "mapa": 0.291,
+    "mapaDos": 0.323
    },
    "50": {
-    "modelo": 0.595,
-    "mapa": 0.468,
-    "mapaDos": 0.514
+    "modelo": 0.63,
+    "mapa": 0.493,
+    "mapaDos": 0.533
    },
    "100": {
-    "modelo": 0.748,
-    "mapa": 0.689,
-    "mapaDos": 0.691
+    "modelo": 0.78,
+    "mapa": 0.711,
+    "mapaDos": 0.711
    }
   },
   "porAnio": {
    "2021": {
     "origenes": 13,
     "casos": 43882,
-    "inicios": 55,
+    "inicios": 64,
     "alto": {
      "20": {
-      "modelo": 0.466,
+      "modelo": 0.472,
       "mapa": 0.457,
       "mapaDos": 0.468,
       "tope": 0.565
      },
      "50": {
-      "modelo": 0.705,
+      "modelo": 0.695,
       "mapa": 0.69,
       "mapaDos": 0.694,
       "tope": 0.799
      },
      "100": {
-      "modelo": 0.853,
+      "modelo": 0.85,
       "mapa": 0.852,
       "mapaDos": 0.852,
       "tope": 0.942
@@ -101,41 +101,41 @@
     },
     "entra": {
      "20": {
-      "modelo": 0.418,
-      "mapa": 0.327,
-      "mapaDos": 0.382
+      "modelo": 0.5,
+      "mapa": 0.375,
+      "mapaDos": 0.422
      },
      "50": {
-      "modelo": 0.618,
-      "mapa": 0.545,
-      "mapaDos": 0.582
+      "modelo": 0.656,
+      "mapa": 0.609,
+      "mapaDos": 0.625
      },
      "100": {
-      "modelo": 0.745,
-      "mapa": 0.8,
-      "mapaDos": 0.764
+      "modelo": 0.812,
+      "mapa": 0.828,
+      "mapaDos": 0.797
      }
     }
    },
    "2022": {
     "origenes": 13,
     "casos": 64708,
-    "inicios": 66,
+    "inicios": 72,
     "alto": {
      "20": {
-      "modelo": 0.491,
+      "modelo": 0.495,
       "mapa": 0.471,
       "mapaDos": 0.476,
       "tope": 0.54
      },
      "50": {
-      "modelo": 0.706,
+      "modelo": 0.699,
       "mapa": 0.693,
       "mapaDos": 0.7,
       "tope": 0.771
      },
      "100": {
-      "modelo": 0.856,
+      "modelo": 0.857,
       "mapa": 0.851,
       "mapaDos": 0.851,
       "tope": 0.918
@@ -143,41 +143,41 @@
     },
     "entra": {
      "20": {
-      "modelo": 0.348,
-      "mapa": 0.348,
-      "mapaDos": 0.394
+      "modelo": 0.403,
+      "mapa": 0.389,
+      "mapaDos": 0.417
      },
      "50": {
-      "modelo": 0.561,
-      "mapa": 0.5,
-      "mapaDos": 0.515
+      "modelo": 0.556,
+      "mapa": 0.528,
+      "mapaDos": 0.542
      },
      "100": {
-      "modelo": 0.682,
-      "mapa": 0.712,
-      "mapaDos": 0.652
+      "modelo": 0.722,
+      "mapa": 0.722,
+      "mapaDos": 0.681
      }
     }
    },
    "2023": {
     "origenes": 13,
     "casos": 256600,
-    "inicios": 141,
+    "inicios": 158,
     "alto": {
      "20": {
-      "modelo": 0.462,
+      "modelo": 0.461,
       "mapa": 0.441,
       "mapaDos": 0.459,
       "tope": 0.513
      },
      "50": {
-      "modelo": 0.68,
+      "modelo": 0.675,
       "mapa": 0.651,
       "mapaDos": 0.664,
       "tope": 0.731
      },
      "100": {
-      "modelo": 0.831,
+      "modelo": 0.829,
       "mapa": 0.806,
       "mapaDos": 0.821,
       "tope": 0.879
@@ -185,29 +185,29 @@
     },
     "entra": {
      "20": {
-      "modelo": 0.383,
-      "mapa": 0.177,
-      "mapaDos": 0.234
+      "modelo": 0.38,
+      "mapa": 0.196,
+      "mapaDos": 0.285
      },
      "50": {
-      "modelo": 0.574,
-      "mapa": 0.383,
-      "mapaDos": 0.454
+      "modelo": 0.627,
+      "mapa": 0.386,
+      "mapaDos": 0.468
      },
      "100": {
-      "modelo": 0.709,
-      "mapa": 0.61,
-      "mapaDos": 0.638
+      "modelo": 0.728,
+      "mapa": 0.62,
+      "mapaDos": 0.658
      }
     }
    },
    "2024": {
     "origenes": 13,
     "casos": 268332,
-    "inicios": 102,
+    "inicios": 114,
     "alto": {
      "20": {
-      "modelo": 0.462,
+      "modelo": 0.459,
       "mapa": 0.414,
       "mapaDos": 0.444,
       "tope": 0.488
@@ -219,7 +219,7 @@
       "tope": 0.715
      },
      "100": {
-      "modelo": 0.845,
+      "modelo": 0.843,
       "mapa": 0.822,
       "mapaDos": 0.827,
       "tope": 0.873
@@ -227,41 +227,41 @@
     },
     "entra": {
      "20": {
-      "modelo": 0.265,
-      "mapa": 0.206,
-      "mapaDos": 0.196
+      "modelo": 0.289,
+      "mapa": 0.211,
+      "mapaDos": 0.237
      },
      "50": {
-      "modelo": 0.529,
-      "mapa": 0.392,
-      "mapaDos": 0.412
+      "modelo": 0.553,
+      "mapa": 0.412,
+      "mapaDos": 0.404
      },
      "100": {
-      "modelo": 0.725,
-      "mapa": 0.618,
-      "mapaDos": 0.618
+      "modelo": 0.763,
+      "mapa": 0.632,
+      "mapaDos": 0.623
      }
     }
    },
    "2025": {
     "origenes": 13,
     "casos": 33221,
-    "inicios": 13,
+    "inicios": 16,
     "alto": {
      "20": {
-      "modelo": 0.563,
+      "modelo": 0.564,
       "mapa": 0.565,
       "mapaDos": 0.562,
       "tope": 0.608
      },
      "50": {
-      "modelo": 0.741,
+      "modelo": 0.737,
       "mapa": 0.745,
       "mapaDos": 0.739,
       "tope": 0.803
      },
      "100": {
-      "modelo": 0.862,
+      "modelo": 0.859,
       "mapa": 0.866,
       "mapaDos": 0.86,
       "tope": 0.924
@@ -269,26 +269,26 @@
     },
     "entra": {
      "20": {
-      "modelo": 0.462,
-      "mapa": 0.462,
-      "mapaDos": 0.385
+      "modelo": 0.438,
+      "mapa": 0.438,
+      "mapaDos": 0.375
      },
      "50": {
-      "modelo": 0.692,
-      "mapa": 0.615,
-      "mapaDos": 0.692
+      "modelo": 0.688,
+      "mapa": 0.688,
+      "mapaDos": 0.75
      },
      "100": {
-      "modelo": 0.923,
-      "mapa": 0.769,
-      "mapaDos": 0.846
+      "modelo": 0.875,
+      "mapa": 0.812,
+      "mapaDos": 0.812
      }
     }
    },
    "2026": {
     "origenes": 11,
     "casos": 122955,
-    "inicios": 63,
+    "inicios": 81,
     "alto": {
      "20": {
       "modelo": 0.47,
@@ -303,7 +303,7 @@
       "tope": 0.725
      },
      "100": {
-      "modelo": 0.848,
+      "modelo": 0.845,
       "mapa": 0.832,
       "mapaDos": 0.834,
       "tope": 0.88
@@ -311,19 +311,19 @@
     },
     "entra": {
      "20": {
-      "modelo": 0.508,
-      "mapa": 0.365,
-      "mapaDos": 0.444
+      "modelo": 0.444,
+      "mapa": 0.407,
+      "mapaDos": 0.346
      },
      "50": {
-      "modelo": 0.746,
-      "mapa": 0.651,
-      "mapaDos": 0.714
+      "modelo": 0.778,
+      "mapa": 0.654,
+      "mapaDos": 0.716
      },
      "100": {
-      "modelo": 0.905,
-      "mapa": 0.841,
-      "mapaDos": 0.873
+      "modelo": 0.914,
+      "mapa": 0.877,
+      "mapaDos": 0.877
      }
     }
    }
@@ -331,93 +331,173 @@
   "diferencia": {
    "alto50": {
     "mapa": [
-     0.024,
-     0.008,
-     0.033
+     0.021,
+     0.005,
+     0.03
     ],
     "mapaDos": [
-     0.01,
-     0.003,
-     0.017
+     0.007,
+     -0.0,
+     0.011
     ]
    },
    "entra50": {
     "mapa": [
-     0.127,
-     0.055,
-     0.167
+     0.137,
+     0.053,
+     0.195
     ],
     "mapaDos": [
-     0.082,
-     0.018,
-     0.121
+     0.097,
+     0.026,
+     0.138
     ]
    }
+  },
+  "publicada": {
+   "desdeP": 0.1,
+   "marcados": 2037,
+   "porFecha": {
+    "menos": 0,
+    "mediana": 24,
+    "mas": 111
+   },
+   "hallados": 281,
+   "parte": [
+    0.556,
+    0.478,
+    0.625
+   ],
+   "mapa": [
+    0.424,
+    0.341,
+    0.51
+   ],
+   "mapaDos": [
+    0.475,
+    0.424,
+    0.537
+   ],
+   "ventaja": {
+    "mapa": [
+     0.133,
+     0.042,
+     0.194
+    ],
+    "mapaDos": [
+     0.081,
+     0.006,
+     0.127
+    ]
+   },
+   "empezaron": [
+    0.138,
+    0.075,
+    0.206
+   ]
   },
   "probabilidad": [
    {
     "desde": 0.05,
     "hasta": 0.1,
-    "marcados": 1882,
-    "empezaron": 71
+    "marcados": 2393,
+    "empezaron": 88,
+    "intervalo": [
+     0.022,
+     0.055
+    ]
    },
    {
     "desde": 0.1,
     "hasta": 0.2,
-    "marcados": 1124,
-    "empezaron": 95
+    "marcados": 1479,
+    "empezaron": 143,
+    "intervalo": [
+     0.051,
+     0.15
+    ]
    },
    {
     "desde": 0.2,
     "hasta": 0.3,
-    "marcados": 345,
-    "empezaron": 69
+    "marcados": 387,
+    "empezaron": 89,
+    "intervalo": [
+     0.133,
+     0.334
+    ]
    },
    {
     "desde": 0.3,
     "hasta": 1,
-    "marcados": 167,
-    "empezaron": 51
+    "marcados": 171,
+    "empezaron": 49,
+    "intervalo": [
+     0.106,
+     0.431
+    ]
    }
   ],
   "rango": [
    {
     "desde": 10,
-    "n": 4907,
-    "p10": 0.1,
-    "p90": 2.02
+    "n": 2632,
+    "p10": 0.19,
+    "p90": 2.28,
+    "cobertura": [
+     0.793,
+     0.766,
+     0.821
+    ]
    },
    {
     "desde": 30,
-    "n": 2903,
-    "p10": 0.26,
-    "p90": 2.05
+    "n": 2599,
+    "p10": 0.29,
+    "p90": 2.11,
+    "cobertura": [
+     0.787,
+     0.747,
+     0.829
+    ]
    },
    {
     "desde": 100,
-    "n": 1000,
+    "n": 966,
     "p10": 0.37,
-    "p90": 2.32
+    "p90": 2.38,
+    "cobertura": [
+     0.774,
+     0.719,
+     0.838
+    ]
    },
    {
     "desde": 300,
-    "n": 345,
+    "n": 342,
     "p10": 0.5,
-    "p90": 2.28
+    "p90": 2.25,
+    "cobertura": [
+     0.757,
+     0.641,
+     0.831
+    ]
    }
   ],
-  "direccion": {
-   "sube": {
-    "dichos": 1514,
-    "acierto": 0.59
-   },
-   "igual": {
-    "dichos": 1479,
-    "acierto": 0.26
-   },
-   "baja": {
-    "dichos": 2148,
-    "acierto": 0.79
+  "error": {
+   "n": 7202,
+   "contraRepetir": [
+    0.768,
+    0.684,
+    0.864
+   ],
+   "porAnio": {
+    "2021": 0.883,
+    "2022": 0.811,
+    "2023": 0.791,
+    "2024": 0.607,
+    "2025": 0.86,
+    "2026": 0.915
    }
   }
  }

@@ -1,14 +1,17 @@
-"""Baja lo que ``tools.dengue_entrena`` necesita: los casos por distrito desde 2018 y el agua y la población del censo.
+"""Baja los casos de los años cerrados, y el agua y la población del censo.
 
     python -m tools.dengue_fuentes observatorio --carpeta /tmp/dengue   # 25 libros del CDC, unos 12 minutos
     python -m tools.dengue_fuentes censo --carpeta /tmp/dengue          # cuatro tablas del INEI, medio minuto
+    python -m tools.dengue_fuentes cierre --archivo RAMA                # completa el año anterior, si le falta
 
 * **Casos:** el botón «Descargar» del Observatorio de Clima y Salud del CDC Perú (MINSA), con el mismo diálogo de su
   página. Un libro por departamento, con distrito y semana. Lo que ya está en la carpeta no se vuelve a pedir.
 * **Agua y población:** los Censos Nacionales 2025 en la consulta pública REDATAM del INEI. Cada tabla trae su total: si la
   suma de los distritos no da ese total, no se escribe nada.
 
-Corre a mano, cuando se reajusta el modelo; el robot diario no lo usa.
+Los dos primeros se corren a mano, para reajustar el modelo con ``tools.dengue_entrena``. ``cierre`` lo corre el robot cada
+día: la sala diaria solo muestra el año en curso, y en enero las últimas semanas del anterior tienen que salir de otro lado.
+Si no falta nada, no pide nada. Salidas de ``cierre``: 0 completo o todavía no toca; 2 no se pudo.
 """
 
 from __future__ import annotations
@@ -18,16 +21,20 @@ import html
 import json
 import re
 import sys
+import tempfile
 import threading
 import time
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Iterable
 
 import httpx
 
-from enso.fetch import Fetcher
-from enso.tablero import ext_cdc
-from enso.tablero.den_modelo import al_codigo_de_la_serie
-from enso.tablero.ext_base import FuenteCaida
+from enso.fetch import Fetcher, FetchError
+from enso.tablero import den_archivo, ext_cdc
+from enso.tablero.den_modelo import al_codigo_de_la_serie, distritos
+from enso.tablero.ext_base import LIMA, FuenteCaida
+from enso.tablero.ext_salud import fechas_se, se_de
 
 OBSERVATORIO = "https://app7.dge.gob.pe/maps2/shiny_observatorio_web/"
 REDATAM = "https://redatamcpv2025.inei.gob.pe"
@@ -110,9 +117,21 @@ def _quieto(m: dict) -> bool:
     return m.get("busy") == "idle"
 
 
-def observatorio(carpeta: Path, desde: int, hasta: int) -> None:
+def fecha_de(pagina: str) -> date:
+    """El día en que el CDC actualizó su Observatorio, como lo dice la página («Actualización: 16-12-2026»)."""
+    m = re.search(r"Actualización:\s*</small>\s*<div[^>]*>\s*(\d{2})-(\d{2})-(\d{4})", pagina)
+    if not m:
+        raise FuenteCaida("el Observatorio ya no dice cuándo se actualizó")
+    return date(int(m[3]), int(m[2]), int(m[1]))
+
+
+def observatorio(carpeta: Path, desde: int, hasta: int, sirve=lambda _: True) -> date | None:
+    """Baja los 25 libros y devuelve la fecha del Observatorio; ``None`` si ``sirve(fecha)`` dice que todavía no."""
     fetcher = Fetcher(timeout=60, retries=1, polite_delay=0.25, allow_archive=False, max_seconds=120, robots=True)
-    fetcher.get([OBSERVATORIO], archive=False)  # la página primero: ahí se aplican robots.txt y las páginas de bloqueo
+    # La página primero: ahí se aplican robots.txt y las páginas de bloqueo.
+    fecha = fecha_de(fetcher.get([OBSERVATORIO], archive=False).text)
+    if not sirve(fecha):
+        return None
     faltan = [d for d in DEPARTAMENTOS if not (carpeta / f"{d}_TOTAL.xlsx").is_file()]
     sesion, fallas = None, 0
     while faltan:
@@ -124,8 +143,66 @@ def observatorio(carpeta: Path, desde: int, hasta: int) -> None:
             sesion, fallas = None, fallas + 1
             print(faltan[0], "FALLA", type(exc).__name__, str(exc)[:160], flush=True)
             if fallas == INTENTOS:
-                raise SystemExit(f"{INTENTOS} fallas: faltan {', '.join(faltan)}. Vuelva a correr; sigue donde quedó.") from exc
+                raise FuenteCaida(f"{INTENTOS} fallas: faltan {', '.join(faltan)}. Vuelva a correr; sigue donde quedó.") from exc
             time.sleep(4)
+    return fecha
+
+
+def libro(ruta: Path, columnas: tuple[str, ...]) -> list[tuple]:
+    """Esas columnas de la hoja ``Distrito`` de un libro."""
+    import openpyxl
+
+    hoja = openpyxl.load_workbook(ruta, read_only=True)["Distrito"].iter_rows(values_only=True)
+    col = {str(n).strip(): i for i, n in enumerate(next(hoja))}
+    faltan = [n for n in columnas if n not in col]
+    if faltan:
+        raise FuenteCaida(f"{ruta.name}: la hoja Distrito ya no trae {', '.join(faltan)}")
+    return [tuple(r[col[n]] for n in columnas) for r in hoja]
+
+
+# --- Cerrar el año que terminó ---------------------------------------------------------------------------------------------
+
+def _con_hueco(semanas: list) -> bool:
+    return any(not isinstance(x, (int, float)) for x in semanas)
+
+
+def por_semana(filas: Iterable[tuple], anio: int) -> dict[str, list[int]]:
+    """(ubigeo, año, semana, casos) → casos de cada semana de ese año por distrito. Un hueco no es un cero: se rechaza."""
+    n = den_archivo.semanas_del(anio)
+    out: dict[str, list] = {}
+    for codigo, a, semana, casos in filas:
+        if a == anio and semana <= n:
+            out.setdefault(str(codigo).zfill(6), [None] * n)[semana - 1] = casos
+    malos, faltan = sum(map(_con_hueco, out.values())), {d.codigo for d in distritos()} - set(out)
+    if malos or faltan:
+        raise FuenteCaida(f"los libros de {anio} vienen incompletos: {malos} distritos con huecos y {len(faltan)} que no están")
+    return {c: list(map(int, v)) for c, v in out.items()}
+
+
+#: Hasta cuándo hace falta el año anterior: el modelo mira 12 semanas atrás y las listas de diciembre se comprueban en febrero.
+HASTA_SEMANA = 26
+
+
+def cierre(archivo: Path, hoy: date, baja=observatorio) -> str:
+    """Completa ``casos/AAAA.json`` del año que terminó, si le falta. Devuelve qué hizo."""
+    este, semana = se_de(hoy)
+    anio = este - 1
+    if semana > HASTA_SEMANA or not den_archivo.sin_cerrar(archivo, anio):
+        return f"{anio} ya está cerrado o ya no se necesita"
+    if (archivo / "casos" / f"{anio}.json").is_file() and hoy < cierre_desde(anio):
+        return f"{anio} se cierra desde el {cierre_desde(anio)}: antes faltan casos por llegar"
+    guardado = den_archivo.lee(archivo / "casos" / f"{anio}.json", {"corte": ""})["corte"]
+    with tempfile.TemporaryDirectory() as t:
+        fecha = baja(Path(t), anio, anio, lambda f: f.isoformat() > guardado)
+        if fecha is None:
+            return f"el Observatorio no es más nuevo que el archivo ({guardado})"
+        casos = por_semana((f for r in sorted(Path(t).glob("*_TOTAL.xlsx")) for f in libro(r, ("UBIGEO", "Ano", "Semana", "Casos"))), anio)
+    den_archivo.cierra(archivo, anio, fecha, casos)
+    return f"{anio} guardado con el Observatorio del {fecha}: {sum(map(sum, casos.values()))} casos"
+
+
+def cierre_desde(anio: int) -> date:
+    return fechas_se(anio, den_archivo.semanas_del(anio))[1] + timedelta(days=den_archivo.CIERRE_DIAS)
 
 
 # --- Agua y población: Censos Nacionales 2025 ----------------------------------------------------------------------------
@@ -200,8 +277,10 @@ def resume(tablas: dict[str, dict[str, dict[str, int]]]) -> dict[str, dict]:
         red, pilon = agua["Red pública"], agua["Pilón o pileta de uso público"]
         no_diario = t["diario"][c]["No tiene servicio de agua todos los días de la semana"]
         pocas = sum(t["horas"][c][f"{h} hora{'s' * (h > 1)}"] for h in range(1, 7))
-        partes = {"sinRed": viv - red, "cisterna": agua["Camión - cisterna u otro similar"], "noDiario": no_diario,
-                  "pocasHoras": pocas, "guarda": viv - red - pilon + no_diario + pocas}
+        cisterna = agua["Camión - cisterna u otro similar"]
+        # Las preguntas sobre días y horas se hicieron a quien tiene red o pilón: las cuatro partes no se repiten.
+        partes = {"sinRed": viv - red - pilon - cisterna, "cisterna": cisterna, "noDiario": no_diario, "pocasHoras": pocas}
+        partes |= {"guarda": sum(partes.values()), "pilon": pilon}
         out[c] = {"poblacion": sum(t["area"][c].values()), "viviendas": viv, **{k: round(100 * v / viv, 1) for k, v in partes.items()}}
     return out
 
@@ -214,18 +293,36 @@ def censo(carpeta: Path) -> None:
     print(f"{len(d)} distritos, {sum(x['poblacion'] for x in d.values())} personas, {sum(x['viviendas'] for x in d.values())} viviendas")
 
 
+def _cierra(o) -> None:
+    print(cierre(o.archivo, datetime.now(timezone.utc).astimezone(LIMA).date()))
+
+
+def _baja(o) -> None:
+    o.carpeta.mkdir(parents=True, exist_ok=True)
+    print("Observatorio del", observatorio(o.carpeta, o.desde, o.hasta))
+
+
+def _censo(o) -> None:
+    o.carpeta.mkdir(parents=True, exist_ok=True)
+    censo(o.carpeta)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("que", choices=("observatorio", "censo"))
-    ap.add_argument("--carpeta", type=Path, required=True)
-    ap.add_argument("--desde", type=int, default=2018)
-    ap.add_argument("--hasta", type=int, default=2026)
+    sub = ap.add_subparsers(required=True)
+    for nombre, hace, ruta in (("observatorio", _baja, "--carpeta"), ("censo", _censo, "--carpeta"), ("cierre", _cierra, "--archivo")):
+        p = sub.add_parser(nombre)
+        p.add_argument(ruta, type=Path, required=True)
+        p.set_defaults(hace=hace)
+        if nombre == "observatorio":
+            p.add_argument("--desde", type=int, default=2018)
+            p.add_argument("--hasta", type=int, default=2026)
     o = ap.parse_args(argv)
-    o.carpeta.mkdir(parents=True, exist_ok=True)
-    if o.que == "censo":
-        censo(o.carpeta)
-    else:
-        observatorio(o.carpeta, o.desde, o.hasta)
+    try:
+        o.hace(o)
+    except (FuenteCaida, FetchError, httpx.HTTPError) as exc:
+        print(f"::error::den-cierre-caido: {type(exc).__name__}: {str(exc)[:300]}", file=sys.stderr)
+        return 2
     return 0
 
 

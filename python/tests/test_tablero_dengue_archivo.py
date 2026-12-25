@@ -1,0 +1,358 @@
+"""Dengue por distrito: lo que se guarda, lo que se rechaza, el cambio de año y la comprobación de lo pronosticado.
+
+La muestra y de dónde salen sus cifras: ``dengue_muestra.py``. Cada prueba dice qué cambio del código la hace fallar.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+from datetime import date, datetime, timezone
+
+import pytest
+
+from dengue_muestra import AHORA, CODIGOS, SALA, anio, crudo, leida
+from enso.tablero import den_aciertos, den_archivo, den_lista, den_modelo as dm, den_sala, dengue
+from enso.tablero.den_lista import ventana
+
+
+@pytest.fixture(scope="module")
+def lectura():
+    return leida()
+
+
+@pytest.fixture
+def sala():
+    return copy.deepcopy(SALA)
+
+
+# --- Sellar y comprobar -----------------------------------------------------------------------------------------------------
+
+def test_la_primera_lista_de_la_semana_no_se_reescribe(lectura, tmp_path):
+    """Falla si la corrida del día siguiente, con más datos, reemplaza lo que se dijo primero."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    sello = (tmp_path / "emitidos/2026-50.json").read_text()
+    dengue.arma(lectura._replace(corte=date(2026, 12, 28), casos={c: [n * 2 for n in v] for c, v in lectura.casos.items()}), tmp_path, AHORA)
+    assert (tmp_path / "emitidos/2026-50.json").read_text() == sello
+    assert [p.name for p in (tmp_path / "emitidos").iterdir()] == ["2026-50.json"]
+
+
+def test_lo_sellado_es_lo_publicado_y_los_dos_mapas(lectura, tmp_path):
+    """Lo que se comprobará en febrero es la lista que se vio en diciembre, contra dos mapas del mismo tamaño. Falla si se sella
+    otra lista, si un mapa se arma con otras semanas o si el de los brotes no deja fuera a los que ya tenían casos."""
+    doc = dengue.arma(lectura, tmp_path, AHORA)
+    d = json.loads((tmp_path / "emitidos/2026-50.json").read_text())
+    assert d["listas"]["modelo"] == [f["codigo"] for f in doc["alto"]] and d["inicios"]["modelo"] == [f["codigo"] for f in doc["entra"]]
+    falta = [1, 1, 0.955, 0.72]
+
+    def casos(c, desde):
+        return round(sum(n / f for n, f in list(zip(lectura.casos.get(c, [0] * 51)[46:50], falta))[desde:]), 9)
+    for mapa, desde in (("mapa", 0), ("mapaDos", 2)):
+        orden = sorted(CODIGOS, key=lambda c: (-casos(c, desde), c))
+        assert set(d["listas"][mapa]) == set(orden[:50]), mapa
+        assert d["inicios"][mapa] == [c for c in orden if casos(c, 0) < 10][:len(doc["entra"])], mapa
+
+
+def _sello(**cambios) -> dict:
+    return {"semana": [2026, 40], "modelo": dm.ficha()["id"], "listas": {"modelo": ["a", "b"], "mapa": ["b"], "mapaDos": ["c"]},
+            "inicios": {"modelo": ["c", "d"], "mapa": ["d"], "mapaDos": []}, "conCasos": ["a"],
+            "esperado": {"a": 100.0, "b": 40.0, "c": 3.0}, **cambios}
+
+
+def test_la_comprobacion_de_un_caso_hecho_a_mano():
+    """``a`` ya tenía casos: no cuenta como brote que empieza. Falla si se cuenta, o si el umbral de 30 se mueve."""
+    p = den_aciertos.comprueba(_sello(), {"a": 100, "b": 300, "c": 30, "d": 29})
+    assert (p.casos, p.captados) == (459, {"modelo": 400, "mapa": 300, "mapaDos": 30, "tope": 459})
+    assert (p.inicios, p.encontrados, p.marcados) == (2, {"modelo": 1, "mapa": 0, "mapaDos": 0}, 2)  # empezaron b y c; el modelo tenía a c
+    assert (p.dentro, p.con_rango) == (1, 1)  # 100 cabe en su rango; b no tenía casos y no se le dio uno
+
+
+def test_se_comprueba_dos_semanas_despues_de_que_termina():
+    """El periodo de la SE 40 es de la SE 42 a la 45, que terminó el 14 de noviembre. Falla si se compara con casos a medio llegar."""
+    casos = {"a": [0] * 41 + [10, 20, 30, 4] + [50] * 6}
+    assert den_aciertos.ocurrido(_sello(), {2026: anio(date(2026, 11, 27), 47, casos)}) is None
+    assert den_aciertos.ocurrido(_sello(), {2026: anio(date(2026, 11, 28), 47, casos)}) == {"a": 62}  # el 4 está tapado y cuenta 2
+
+
+def test_un_periodo_que_cruza_el_anio_suma_los_dos():
+    viejo, nuevo = anio(date(2027, 1, 11), 52, {"a": [0] * 51 + [7]}), anio(date(2027, 2, 8), 5, {"a": [11, 12, 13, 90, 90]})
+    d = _sello(semana=[2026, 50])
+    assert den_aciertos.ocurrido(d, {2026: viejo}) is None
+    assert den_aciertos.ocurrido(d, {2026: viejo._replace(corte=date(2027, 1, 18)), 2027: nuevo}) == {"a": 43}
+
+
+def prueba(**cambios) -> den_aciertos.Prueba:
+    """Una semana comprobada: el modelo captó 600 de 1 000 casos y encontró 10 de 20 brotes; el mejor de los mapas, lo mismo."""
+    p = {"semana": [2026, 40], "modelo": dm.ficha()["id"], "casos": 1000, "captados": {"modelo": 600, "mapa": 600, "mapaDos": 500, "tope": 800},
+         "inicios": 20, "encontrados": {"modelo": 10, "mapa": 9, "mapaDos": 10}, "marcados": 40, "dentro": 8, "con_rango": 10}
+    return den_aciertos.Prueba(**{**p, **cambios})
+
+
+def registro(*pruebas) -> den_aciertos.Registro:
+    return den_aciertos.Registro(list(pruebas), [], [])
+
+
+def test_el_resumen_de_lo_comprobado_hecho_a_mano():
+    """Dos semanas de distinto tamaño. Falla si se promedian los porcentajes, si el modelo se mide con el tope o si los brotes se
+    dividen entre los casos."""
+    otra = prueba(casos=3000, captados={"modelo": 3000, "mapa": 0, "mapaDos": 1000, "tope": 3000}, inicios=5,
+                  encontrados={"modelo": 0, "mapa": 5, "mapaDos": 0}, marcados=8, dentro=0, con_rango=6)
+    r = den_aciertos.resumen(registro(prueba(), otra))
+    assert r["alto50"] == {"modelo": 0.9, "mapa": 0.15, "mapaDos": 0.375, "tope": 0.95}
+    assert (r["inicios"], r["marcados"], r["entra"]) == (25, 48, {"modelo": 0.4, "mapa": 0.56, "mapaDos": 0.4})
+    assert r["dentroDelRango"] == 0.5 and [u["encontrados"]["modelo"] for u in r["ultimas"]] == [10, 0]
+
+
+def _codigos(*pruebas) -> list[str]:
+    return [a["codigo"] for a in den_aciertos.juzga(registro(*pruebas))]
+
+
+def con_modelo(captados: int, encontrados: int = 10) -> den_aciertos.Prueba:
+    p = prueba()
+    return p._replace(captados={**p.captados, "modelo": captados}, encontrados={**p.encontrados, "modelo": encontrados})
+
+
+@pytest.mark.parametrize("semanas, captados, encontrados, avisos", [
+    (6, 600, 10, 0), (5, 100, 0, 0), (6, 579, 10, 1), (6, 581, 10, 0), (6, 600, 8, 1), (6, 100, 0, 2)])
+def test_se_avisa_si_un_mapa_de_casos_acierta_mas(semanas, captados, encontrados, avisos):
+    """Desde seis semanas y contra el mejor de los dos mapas, en casos y en brotes. Falla si solo se mira una de las dos cosas."""
+    assert _codigos(*[con_modelo(captados, encontrados)] * semanas) == ["den-peor-que-el-mapa"] * avisos
+
+
+def test_se_juzga_lo_de_ahora_y_no_lo_de_antes():
+    """Falla si cuarenta semanas buenas tapan doce malas, o si se culpa al modelo nuevo de lo que hizo el anterior."""
+    bien, mal = con_modelo(800, 20), con_modelo(100)
+    assert _codigos(*[bien] * 40, *[mal] * 12) == ["den-peor-que-el-mapa"]
+    assert _codigos(*[mal._replace(modelo="el-de-antes")] * 12, *[bien] * 6) == []
+
+
+def test_con_pocos_brotes_no_se_juzga_si_los_encuentra():
+    """Falla si una racha de pocos brotes, donde uno o dos cambian todo, abre una incidencia."""
+    pocos = prueba(inicios=13, encontrados={"modelo": 0, "mapa": 5, "mapaDos": 5})
+    assert _codigos(*[pocos] * 6) == [] and _codigos(*[pocos] * 7) == ["den-peor-que-el-mapa"]
+
+
+@pytest.mark.parametrize("dentro, avisos", [(6, ["den-fuera-de-rango"]), (7, [])])
+def test_se_avisa_si_el_rango_no_se_cumple(dentro, avisos):
+    """Se esperan casi 80 de cada 100 dentro. Falla si 60 pasan callados o si 70 abren una incidencia."""
+    assert _codigos(*[prueba(dentro=dentro)] * 6) == avisos
+
+
+def test_una_lista_que_ya_no_se_puede_comprobar_se_cuenta(lectura):
+    """Si falta el cierre del año, sus listas quedarían pendientes para siempre y en silencio. Falla si no se dicen perdidas."""
+    lista = _sello()  # su periodo terminó el 14 de noviembre de 2026
+    docs, sin = [lista, _sello(semana=[2026, 50])], {2027: anio(date(2027, 2, 12), 5)}
+    antes, despues = (den_aciertos.revisa(docs, sin, date(2027, 2, d)) for d in (12, 13))
+    assert (len(antes.pendientes), len(antes.perdidas)) == (2, 0) and (len(despues.pendientes), despues.perdidas) == (1, [lista])
+    r = den_aciertos.resumen(despues)
+    assert (r["emitidas"], r["comprobadas"], r["perdidas"], r["proximaComprobacion"]) == (2, 0, 1, "2027-02-06")
+
+
+def test_noviembre_de_2026_con_lo_que_se_sabia(lectura):
+    """Desde la SE 45 y contra lo que pasó en las SE 47 a 50, cuando el brote entró a media Lima. Es una prueba con datos ya
+    corregidos, no como se veían ese día. Falla si el modelo deja de mejorar al mapa de casos justo cuando hace falta."""
+    v = ventana({2026: anio(date(2026, 12, 24), 45, {c: n[:45] for c, n in lectura.casos.items()})}, CODIGOS)
+    assert v.semana == (2026, 45)
+    filas = den_lista.pronostico(v)
+    y = {c: sum(n[46:50]) for c, n in lectura.casos.items()}
+    p = den_aciertos.comprueba(den_aciertos.emitido(v, filas, date(2026, 11, 20), "x"), y)
+    assert p.captados["modelo"] > 1.08 * p.captados["mapa"]
+    lima = [f for f in filas if f.distrito.codigo.startswith("1501")]
+    assert sum(f.esperado.casos for f in lima) > 3 * sum(f.rasgos.ult4 for f in lima)
+
+
+# --- Una lectura que no es creíble ------------------------------------------------------------------------------------------
+
+def otra(m, dia: int, semanas=None, factor=1.0):
+    """La misma lectura en otro corte de diciembre, con esas semanas (o todas) multiplicadas en el total del país."""
+    pais = [int(n * factor) if semanas is None or s in semanas else n for s, n in enumerate(m.pais, 1)]
+    return m._replace(corte=date(2026, 12, dia), pais=pais)
+
+
+def foto(carpeta) -> dict:
+    return {p.name: p.read_text() for p in carpeta.rglob("*.json") if p.name != "pendiente.json"}
+
+
+@pytest.mark.parametrize("semanas, factor, dia, codigos", [
+    (None, 0.79, 28, None), (None, 0.9, 28, ["den-total-baja"]), (None, 0.98, 28, []), (None, 1, 23, None),
+    ([50], 1.75, 28, []), ([50], 2, 28, None), ([48], 1.25, 28, []), ([48], 2, 28, None), ([39], 3, 28, None), ([10], 3, 28, [])])
+def test_una_lectura_que_no_es_creible_no_toca_nada(lectura, tmp_path, semanas, factor, dia, codigos):
+    """Contra el corte anterior. La SE 50 puede crecer porque sus casos siguen llegando; la SE 48 ya no. Falla si un salto en
+    cualquiera de las doce semanas que mira el modelo pasa, si se rechaza lo que explica el atraso o si el archivo se escribe antes de comparar."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    antes, nueva = foto(tmp_path), otra(lectura, dia, semanas, factor)
+    if codigos is None:
+        with pytest.raises(den_archivo.Rechazada):
+            dengue.arma(nueva, tmp_path, AHORA)
+        assert foto(tmp_path) == antes
+    else:
+        assert [a["codigo"] for a in dengue.arma(nueva, tmp_path, AHORA)["avisos"]] == codigos
+
+
+def acepta(m, carpeta) -> bool:
+    try:
+        dengue.arma(m, carpeta, AHORA)
+    except den_archivo.Rechazada:
+        return False
+    return True
+
+
+def test_una_correccion_grande_del_cdc_se_acepta_cuando_tres_cortes_la_repiten(lectura, tmp_path):
+    """Falla si una corrección de verdad se rechaza para siempre, si leer dos veces el mismo día cuenta dos veces o si, una vez
+    aceptada, se vuelve a dudar de ella."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    assert [acepta(otra(lectura, d, None, 0.6), tmp_path) for d in (25, 25, 28)] == [False] * 3
+    avisos = dengue.arma(otra(lectura, 29, None, 0.6), tmp_path, AHORA)["avisos"]
+    assert [a["codigo"] for a in avisos] == ["den-cambio-grande"] and "bajaron de" in avisos[0]["texto"]
+    assert not (tmp_path / "pendiente.json").exists() and acepta(otra(lectura, 30, None, 0.6), tmp_path)
+
+
+def test_un_salto_que_dura_un_dia_no_entra_y_su_correccion_si(lectura, tmp_path):
+    """Falla si la cifra errada llega al archivo: al día siguiente la buena parecería una caída y se rechazaría."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    assert not acepta(otra(lectura, 28, [50], 3), tmp_path) and (tmp_path / "pendiente.json").exists()
+    assert acepta(otra(lectura, 29), tmp_path) and not (tmp_path / "pendiente.json").exists()
+
+
+def test_tres_lecturas_raras_y_distintas_no_se_confirman_entre_si(lectura, tmp_path):
+    """Falla si basta con que fallen tres veces: tienen que decir lo mismo."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    assert [acepta(otra(lectura, d, None, f), tmp_path) for d, f in ((25, 0.5), (28, 0.6), (29, 0.7), (30, 0.5))] == [False] * 4
+
+
+# --- El cambio de año ----------------------------------------------------------------------------------------------------------
+
+def de_2027(m, corte: date, semanas: int) -> den_sala.Lectura:
+    """La sala ya pasó a 2027: solo trae ese año, y cada semana los casos que tuvo la SE 49."""
+    return den_sala.Lectura(corte, 2027, {c: [n[48]] * semanas for c, n in m.casos.items()}, [m.pais[48]] * semanas, [])
+
+
+def test_enero_con_la_sala_ya_en_2027(lectura, tmp_path):
+    """Del 5 al 13 de enero la última semana cerrada pasa de diciembre a enero. Falla si la lista se detiene, si el total del país
+    mezcla los dos años o si el archivo de 2026 se pisa con el de 2027."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    de_2026 = (tmp_path / "casos/2026.json").read_text()
+    doc = dengue.arma(de_2027(lectura, date(2027, 1, 5), 1), tmp_path, datetime(2027, 1, 6, tzinfo=timezone.utc))
+    assert (doc["semana"]["anio"], doc["semana"]["semana"], doc["pais"]["ultimas4"]) == (2026, 50, sum(lectura.pais[46:50]))
+    doc = dengue.arma(de_2027(lectura, date(2027, 1, 13), 2), tmp_path, datetime(2027, 1, 14, tzinfo=timezone.utc))
+    assert (doc["semana"]["anio"], doc["semana"]["semana"]) == (2027, 1) and doc["pais"]["ultimas4"] is None
+    assert [a["codigo"] for a in doc["avisos"]] == ["den-semana-hueco"] * 2
+    assert (tmp_path / "casos/2026.json").read_text() == de_2026 and (tmp_path / "casos/2027.json").exists()
+
+
+@pytest.mark.parametrize("hoy, avisa", [(date(2027, 2, 6), False), (date(2027, 2, 7), True), (date(2027, 6, 30), True), (date(2027, 7, 1), False)])
+def test_un_anio_que_no_se_pudo_cerrar_se_avisa(lectura, tmp_path, hoy, avisa):
+    """2026 terminó el 2 de enero. Falla si el aviso sale antes de que se pueda cerrar, si no sale o si no se calla nunca."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    assert [a["codigo"] for a in dengue._aviso_de_cierre(tmp_path, 2026, hoy)] == ["den-anio-sin-cerrar"] * avisa
+
+
+def _guardado(carpeta) -> dict:
+    return json.loads((carpeta / "casos/2026.json").read_text())
+
+
+def _anio_del_observatorio(lectura, factor=1.0) -> dict[str, list[int]]:
+    """Todo 2026 como lo daría el Observatorio en enero: la lectura de diciembre más una semana 52 que la sala no llegó a mostrar."""
+    return {c: [int(x * factor) for x in n] + [0 if not n[49] else n[49] + 1] for c, n in lectura.casos.items()}
+
+
+def test_una_semana_que_no_habia_terminado_no_queda_cerrada(lectura, tmp_path):
+    """El Observatorio rellena con ceros lo que aún no tiene. Falla si esos ceros se guardan como semanas sin casos."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    assert den_archivo.cierra(tmp_path, 2026, date(2026, 12, 29), _anio_del_observatorio(lectura))
+    assert _guardado(tmp_path)["semanas"] == 50 and den_archivo.sin_cerrar(tmp_path, 2026)
+
+
+def test_cerrar_el_anio_completa_diciembre_y_apaga_el_aviso(lectura, tmp_path):
+    """Falla si se guarda un conteo de 1 a 4, si el año sigue contando como abierto o si lo cerrado con una fecha más vieja pisa
+    lo nuevo."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    casos = {**_anio_del_observatorio(lectura), "150122": [3] * 52}
+    assert den_archivo.cierra(tmp_path, 2026, date(2027, 1, 20), casos) and not den_archivo.sin_cerrar(tmp_path, 2026)
+    d = _guardado(tmp_path)
+    assert (d["semanas"], d["corte"], d["casos"]["150122"]) == (52, "2027-01-20", [None] * 52)
+    assert d["pais"][51] == sum(v[51] for v in casos.values()) and dengue._aviso_de_cierre(tmp_path, 2026, date(2027, 3, 1)) == []
+    assert not den_archivo.cierra(tmp_path, 2026, date(2027, 1, 19), casos)
+
+
+@pytest.mark.parametrize("dano, motivo", [(lambda c: {k: [int(x * 0.7) for x in v] for k, v in c.items()}, "y el archivo tenía"),
+                                          (lambda c: {k: [*v[:30], 0, *v[31:]] for k, v in c.items()}, "cero casos en el país en la semana 31")])
+def test_un_observatorio_que_no_cuadra_no_cierra_el_anio(lectura, tmp_path, dano, motivo):
+    """Falla si un libro a medias reemplaza lo que ya se tenía."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    antes = foto(tmp_path)
+    with pytest.raises(den_archivo.Rechazada, match=motivo):
+        den_archivo.cierra(tmp_path, 2026, date(2027, 1, 20), dano(_anio_del_observatorio(lectura)))
+    assert foto(tmp_path) == antes
+
+
+# --- La corrida -------------------------------------------------------------------------------------------------------------
+
+def corre(tmp_path, sala: dict, capsys) -> tuple[int, str]:
+    (tmp_path / "sala.json").write_bytes(crudo(sala))
+    codigo = dengue.main(["--archivo", str(tmp_path / "a"), "--salida", str(tmp_path / "s"), "--sala", str(tmp_path / "sala.json")])
+    c = capsys.readouterr()
+    return codigo, c.out + c.err
+
+
+def test_el_archivo_no_guarda_la_semana_que_corre(lectura, tmp_path):
+    """Al corte del jueves 24 la SE 51 no ha terminado. Falla si se guarda: con pocos distritos, el total del país descubre las
+    casillas tapadas. Y a comienzos de enero, sin ninguna semana cerrada, la lectura del día siguiente se acepta."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    casos, cortes = (json.loads((tmp_path / n).read_text()) for n in ("casos/2026.json", "cortes.json"))
+    assert casos["semanas"] == len(casos["pais"]) == 50 and {len(v) for v in casos["casos"].values()} == {50}
+    assert list(cortes["2026-12-24"]["semanas"])[-1] == "50" and cortes["2026-12-24"]["total"] == sum(lectura.pais[:50])
+    enero = lectura._replace(corte=date(2027, 1, 5), anio=2027, pais=[40], casos={"200101": [40]})
+    den_archivo.archiva(tmp_path, enero, cortes)
+    assert cortes["2027-01-05"]["total"] == 0 and den_archivo.compara(enero._replace(corte=date(2027, 1, 6)), cortes, tmp_path) == []
+
+
+def test_la_corrida_escribe_los_dos_documentos_y_dice_que_hizo(tmp_path, capsys):
+    codigo, dicho = corre(tmp_path, SALA, capsys)
+    lista, resumen = (json.loads((tmp_path / "s" / n).read_text()) for n in ("lista.json", "resumen.json"))
+    assert codigo == 0 and "SE 50: 50 con más casos" in dicho and "0 de 1 semanas comprobadas" in dicho
+    assert all(resumen[k]["codigos"] == [f["codigo"] for f in lista[k]] for k in ("alto", "entra"))
+    assert (lista["periodo"], resumen["corte"]) == ({"desde": "2026-12-27", "hasta": "2027-01-23"}, "2026-12-24")
+
+
+def test_el_resumen_es_corto_y_lleva_los_avisos(tmp_path, capsys):
+    """Los avisos del resumen abren la incidencia. Falla si se quedan solo en la lista larga."""
+    corre(tmp_path, SALA, capsys)
+    assert (tmp_path / "s/resumen.json").stat().st_size < 4000
+    viejo = den_sala.aviso("den-modelo-viejo", "Toca reajustarlo.")
+    lista = json.loads((tmp_path / "s/lista.json").read_text())
+    assert dengue.resumen({**lista, "avisos": [viejo]})["avisos"] == [viejo]
+
+
+def test_lo_que_se_juzga_del_modelo_llega_al_documento(lectura, tmp_path, monkeypatch):
+    """Falla si se calcula y no se publica: nadie sabría que el mapa acierta más."""
+    peor = den_sala.aviso("den-peor-que-el-mapa", "Use el mapa.")
+    monkeypatch.setattr(den_aciertos, "juzga", lambda _registro: [peor])
+    assert dengue.arma(lectura, tmp_path, AHORA)["avisos"] == [peor]
+
+
+def test_con_la_sala_caida_quedan_los_documentos_de_ayer(tmp_path, sala, capsys):
+    """Falla si una lectura dañada sale con código 0 o borra lo publicado."""
+    corre(tmp_path, SALA, capsys)
+    antes = (tmp_path / "s/lista.json").read_text()
+    del sala["tablas"]["TODOS"]["datos"]["20"]
+    codigo, dicho = corre(tmp_path, sala, capsys)
+    assert codigo == 2 and "::error::den-sala-caida: las semanas" in dicho
+    assert (tmp_path / "s/lista.json").read_text() == antes
+
+
+@pytest.mark.parametrize("dano, codigo", [
+    (lambda s: s.update(corte="2026-12-23"), "den-lectura-rechazada"),
+    (lambda s: s.update(tablas={}), "den-sala-caida")])
+def test_cada_falla_sale_con_su_codigo_en_un_solo_renglon(tmp_path, sala, capsys, dano, codigo):
+    """Falla si dos fallas que se resuelven distinto salen iguales, o si el motivo trae un salto de línea."""
+    corre(tmp_path, SALA, capsys)
+    dano(sala)
+    rc, dicho = corre(tmp_path, sala, capsys)
+    assert rc == 2 and dicho.startswith(f"::error::{codigo}: ") and dicho.count("\n") == 1
+
+
+@pytest.mark.parametrize("hoy, codigos", [(date(2026, 12, 29), []), (date(2026, 12, 30), ["den-corte-viejo"]),
+                                          (date(2028, 2, 1), ["den-corte-viejo", "den-modelo-viejo"])])
+def test_un_corte_o_un_modelo_viejo_se_avisa(hoy, codigos):
+    assert [a["codigo"] for a in dengue._avisos_de_fecha(date(2026, 12, 24), hoy)] == codigos
