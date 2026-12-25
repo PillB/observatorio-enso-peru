@@ -17,6 +17,7 @@ import { html, raw, esc, safeUrl, $, $$, storage } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
+import * as LEC from './historico-lectura.js';
 import { loadAll, downloadTeamCsv, dl } from './historico.js';
 import { blocks } from './historico-detalle.js';
 import { phaseOf } from './alertmap.js';
@@ -324,18 +325,27 @@ export function currentAlerts(items, now) {
   };
 }
 
-/** Cuántos avisos se muestran por lugar. Un rojo nunca se corta: si hay más de ocho, se muestran todos. */
+/** Cuántos avisos se listan por lugar. Un rojo nunca se corta: si hay más de ocho, salen todos. */
 const MAX_ALERTS = 8;
-/** Del nivel más alto en el lugar al más bajo, y sin nivel al final; entre iguales queda el orden de la fuente. Antes
- * salían en el orden del archivo: el 25-12-2026 «Mi zona» de Piura mostraba amarillos y dejaba un rojo en «1 más». */
+const ROJO = 3;
+
+/** El nivel que alcanza un aviso en el lugar, hoy o en sus próximos días («Naranja aquí, luego Rojo» alcanza rojo). */
+function reach(a, code, now) {
+  const l = levelHere(a, code, now);
+  return l ? Math.max(l.rank, l.later || 0) : -1;
+}
+
+/** Primero el que alcanza el nivel más alto en el lugar; entre iguales, el de la etiqueta más alta, y después el orden
+ * de la fuente. Sin nivel, al final. Hasta el 25-12-2026 salían en el orden del archivo y se cortaba en ocho: en el
+ * departamento de Piura se veía un amarillo y un rojo quedaba en «Y 1 más». */
 export function byLevelHere(list, code, now) {
-  const rank = (a) => levelHere(a, code, now)?.rank ?? -1;
-  return list.map((a, i) => [rank(a), i, a]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).map(([, , a]) => a);
+  const shown = (a) => levelHere(a, code, now)?.rank ?? -1;
+  return [...list].sort((x, y) => reach(y, code, now) - reach(x, code, now) || shown(y) - shown(x));
 }
 
 export function alertList(all, code, now) {
   const list = byLevelHere(all, code, now);
-  const shown = Math.max(MAX_ALERTS, list.filter((a) => levelHere(a, code, now)?.rank === 3).length);
+  const shown = Math.max(MAX_ALERTS, list.filter((a) => reach(a, code, now) >= ROJO).length);
   return html`<ul class="link-list">${list.slice(0, shown).map((a) => { const l = levelHere(a, code, now); return html`<li>
     <strong>${a.institution}</strong>${a.alsoBy?.length ? html` <span class="muted small">(también lo difundió ${joinEs(a.alsoBy)})</span>` : ''}${l ? html` · <span class="lvl lvl-r${l.rank}" title="${l.title}">${l.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}
     — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${F.fmtDate(a.date)}</span></li>`; })}</ul>
@@ -423,7 +433,7 @@ function riskCard(S, K, area) {
 /** Preguntas que la página debe responder sin que nadie la explique: qué es, de cuándo es y qué no dice. */
 export const FAQ = [
   ['¿Esto es una alerta?', 'No. El observatorio no emite alertas ni recomendaciones de emergencia. Los avisos de la sección «Hoy» son los que publican el SENAMHI, el INDECI y otras instituciones, con el nivel que dio cada una y un enlace al original.'],
-  ['¿De cuándo son los datos?', 'Cada bloque dice su fecha. La frecuencia de daños usa las temporadas 1970-71 a 2014-15 de DesInventar; los registros llegan hasta el último que figura arriba. Los avisos son los vigentes al abrir la página. El riesgo esperado es el escenario del CENEPRED vigente hoy, con su periodo en el título y su mes de elaboración en la fuente: el observatorio consulta el SIGRID cada día y cambia de escenario cuando el CENEPRED publica uno nuevo. El panel «¿Qué tan recientes son estos datos?» dice si está al día.'],
+  ['¿De cuándo son los datos?', 'Cada bloque dice su fecha. La frecuencia de daños usa las temporadas 1970-71 a 2014-15 de DesInventar; los registros llegan hasta el último que figura arriba. Los avisos son los que las instituciones habían publicado en la última actualización del sitio y siguen vigentes; lo emitido después aún no está aquí. El riesgo esperado es el escenario del CENEPRED vigente hoy, con su periodo en el título y su mes de elaboración en la fuente: el observatorio consulta el SIGRID cada día y cambia de escenario cuando el CENEPRED publica uno nuevo. El panel «¿Qué tan recientes son estos datos?» dice si está al día.'],
   ['¿Por qué hay dos niveles de riesgo?', 'Porque el CENEPRED evalúa por separado los movimientos en masa (huaycos y deslizamientos) y las inundaciones, y un distrito puede estar bajo en uno y muy alto en el otro. La página muestra siempre los dos y nombra el más alto; no los combina en un nivel propio.'],
   ['¿Qué cuenta como persona o vivienda en el riesgo esperado?', 'Las que el CENEPRED ubica en las áreas de mayor susceptibilidad del distrito, no todo el distrito. Por eso un distrito puede tener un nivel alto y cero viviendas: el nivel también pesa la vulnerabilidad. En el detalle por manzana son las personas y viviendas del censo 2017.'],
   ['¿Un nivel bajo, o pocos registros, quiere decir que es seguro?', 'No. El nivel es un resumen del distrito, y la historia cuenta solo lo que alguien registró. Una quebrada, una ladera o la ribera de un río pueden ser peligrosas en un distrito con nivel bajo o con pocos registros.'],
@@ -441,18 +451,16 @@ export function lastIcen(icenNow, fromCatalog) {
 
 /** Las cifras de Mi zona en palabras (informe UX del 21-12-2026): «72 %» y «×6,5» en tarjetas grandes se leían como
  * pronósticos aunque la página dice que no lo son. Las tasas con su intervalo quedan en «con su margen de error». */
-export function plainEvery(retorno, years) {
+export function plainEvery(conDanos, total, years) {
   const span = years.length ? `temporadas ${years[0]}-${years[years.length - 1]} (DesInventar)` : 'DesInventar';
-  if (!retorno) return span;
-  const n = Math.round(retorno);
-  return n <= 1 ? `casi todos los años, ${span}` : `más o menos uno de cada ${n} años, ${span}`;
-}
-
-export function plainNino(razon) {
-  if (!razon) return '—';
-  if (razon < 0.8) return 'Menos';
-  if (razon < 1.25) return 'Parecido';
-  return razon < 1.75 ? 'Algo más' : `Unas ${F.fmtNumber(Math.round(razon))} veces más`;
+  if (!conDanos) return span;
+  const share = conDanos / total;
+  // En tercios, con enteros: 30 de 45 es justo dos de cada tres. Con el retorno redondeado (1,5), 31 de 45 salía como
+  // «uno de cada 2».
+  const thirds = 3 * conDanos - 2 * total;
+  if (share >= 0.9) return `casi todos los años, ${span}`;
+  if (share >= 0.6) return `${thirds > 0 ? 'más de ' : thirds < 0 ? 'casi ' : ''}dos de cada tres años, ${span}`;
+  return `más o menos uno de cada ${Math.round(total / conDanos)} años, ${span}`;
 }
 
 function report(D, feed, area, now, K, S, icenNow = null) {
@@ -462,23 +470,22 @@ function report(D, feed, area, now, K, S, icenNow = null) {
   const st = M.summarize(recs, years, D.nino, D.great, D.hom, area.length);
   const alerts = (feed?.groups?.find((g) => g.id === 'alertas')?.items || []).filter((a) => touches(a, area, now));
   const [period, icen] = lastIcen(icenNow, D.sum.icenUltimo);
-  const fmtP = (v) => (v === null || v === undefined ? '—' : `${F.fmtNumber(v * 100, 0)} %`);
   const ic = (a, f) => (a && a[0] !== null ? `${f(a[0])}–${f(a[1])}` : '—');
   const last = st.ultimo;
   const small = st.muestraPequena;
   return html`
     <div class="grid g3">
       ${statCard('Registros', F.fmtNumber(st.registros), `desde ${recs.length ? recs.reduce((m, r) => (r.d < m ? r.d : m), '9999').slice(0, 4) : '—'}, todas las fuentes`)}
-      ${statCard('Años con daños', `${st.aniosConEvento} de ${st.aniosCobertura}`, plainEvery(st.periodoRetorno, years))}
-      ${statCard('Con El Niño costero', plainNino(st.razonNino), st.razonNino ? 'más lugares con daños por año que en las demás temporadas' : 'sin datos suficientes')}
+      ${statCard('Años con daños', `${st.aniosConEvento} de ${st.aniosCobertura}`, plainEvery(st.aniosConEvento, st.aniosCobertura, years))}
+      ${statCard('Con El Niño costero', ...LEC.ninoCard(D, area, years))}
       ${statCard('Último registro', last ? F.fmtDate(last.d) : '—', last ? dl(last.t) : 'ninguno')}
     </div>
     <details class="more zn-stats"><summary>Las mismas cifras con su margen de error</summary>
       <p class="muted small">Es la historia del catálogo, no un pronóstico. El intervalo (IC 95 %) dice entre qué valores puede estar cada cifra con los años que hay.</p>
       <ul>
         <li>Un año con daños cada ${st.periodoRetorno ? `${F.fmtNumber(st.periodoRetorno, 1)} años` : '—'} (IC 95 %: ${ic(st.periodoRetornoIC, (v) => F.fmtNumber(v, 1))}).</li>
-        <li>Probabilidad de al menos un año con daños en 5 años, si todo sigue como antes: ${fmtP(st.prob5Anios)} (IC 95 %: ${ic(st.prob5AniosIC, fmtP)}).</li>
-        <li>Con El Niño costero: ${st.razonNino ? `×${F.fmtNumber(st.razonNino, 1)}` : '—'} lugares con daños por año frente a las demás temporadas (IC 95 %: ${ic(st.razonNinoIC, (v) => F.fmtNumber(v, 1))}).</li>
+        <li>Probabilidad de al menos un año con daños en 5 años, si se repite la frecuencia de 1970-2015: ${LEC.rangoPct(st.prob5AniosIC)} (IC 95 %). ${LEC.prob5Prueba(D.sum.validacion, area, st.prob5Anios)} <a href="#/memoria?vista=resumen">Ver la prueba en Memoria de desastres</a>.</li>
+        <li>Con El Niño costero: ${st.razonNino ? `×${F.fmtNumber(st.razonNino, 1)} lugares con daños por año frente a las demás temporadas (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)})` : LEC.lowerFirst(LEC.sinRazon(st))}.</li>
       </ul></details>
     ${small ? html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>Pocos años con registros: los intervalos son muy anchos. Mire también la provincia y el departamento.</p></div>` : ''}
     <section class="card" aria-labelledby="zn-hoy"><h2 id="zn-hoy">Hoy</h2>

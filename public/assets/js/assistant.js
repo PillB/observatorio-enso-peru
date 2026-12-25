@@ -5,7 +5,7 @@
 
 import { html, raw, esc, $ } from './lib/dom.js';
 import * as F from './lib/format.js';
-import { GLOSSARY, OFFICIAL_LINKS, PHONES } from './content.js';
+import { GLOSSARY, OFFICIAL_LINKS } from './content.js';
 import { ICON } from './icons.js';
 import { DEP_NAMES } from './alertmap.js';
 
@@ -100,6 +100,9 @@ function officialAnswer(S, who) {
     evidence: [`oficial:${who}@${o.issued}`],
   };
 }
+
+// Teléfonos nacionales de emergencia según la Presidencia del Consejo de Ministros (https://www.gob.pe/547).
+const PHONES = [['115', 'Defensa Civil'], ['116', 'Bomberos'], ['105', 'Policía'], ['106', 'SAMU, ambulancias']];
 
 /** El departamento que nombra la pregunta («¿va a llover en piura?» → «20»), o ''. Se buscan los nombres sin tildes
  * y como palabra entera: «Lima» no se encuentra en «limarino», ni «Ica» en «pacifico». */

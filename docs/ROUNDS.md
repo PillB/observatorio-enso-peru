@@ -3,52 +3,139 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
-## 2026-12-25 · Primera ronda automática: siete fallas del sitio
+## 2026-12-25 · «Mi zona» escondía un aviso rojo
 
-Encargo del propietario: cada 6 horas, usar el sitio como una persona, tratar de romperlo y arreglar lo que se halle. Un
-programa (`tools/rondas`, en su propio PR) dio 510 pasos al azar en una copia local con los datos publicados el 25 de
-diciembre, con la red cortada, archivos que no llegan y pantallas de teléfono. Aparte, una lectura del sitio en vivo
-buscó qué le falta a alguien con un aviso rojo. De ahí salieron estas siete fallas, todas reproducidas a mano.
+Lo halló la primera ronda del encargo «usar el sitio como una persona cada 6 horas y tratar de romperlo». Va solo y
+primero porque hay avisos rojos en curso, y los del SENAMHI que faltaban están por entrar: con más avisos, el corte
+esconde más. Las otras fallas de esa ronda van en otro cambio.
 
-| Falla | Qué veía la persona | Prueba que falla sin el arreglo |
-|---|---|---|
-| Un rojo escondido | «Mi zona» listaba los avisos en el orden del archivo y cortaba en ocho: en Piura mostraba amarillos y dejaba un rojo en «Y 1 más en Noticias» | `avisos-hoy.test.mjs`: «pone primero el rojo», «nunca deja un rojo detrás» |
-| La portada callaba | Con avisos rojos en 8 departamentos, la portada no decía nada de ellos | `test_la_portada_dice_el_rojo_en_la_primera_pantalla_del_telefono` |
-| Sitio muerto por un corte | Si `dashboard.json` no llegaba la primera vez, las pestañas cambiaban la dirección y no la página, hasta recargar a mano | `test_el_boton_revive…`, `test_tocar_otra_pestana…`, `test_reintenta_sola…` |
-| Una falla dicha como falta de datos | Sin `weekly.json`, Océano decía «Sin datos observados para este periodo»; sin las notas de los medios, Noticias no decía nada | `test_un_archivo_que_no_llega_se_dice_y_se_reintenta` |
-| El toque en un gráfico | En un teléfono, tocar cualquier punto mostraba siempre el último mes | `test_el_cuadro_dice_el_mes_tocado_y_cabe` |
-| El cuadro del gráfico, cortado | El valor quedaba fuera de la pantalla y la página se ensanchaba de 390 a 415 px | La misma |
-| Pestaña mal marcada con mala red | El menú decía «Resumen» varios segundos en la dirección de otra pestaña | `test_el_boton_revive_el_sitio_en_la_pestana_pedida` |
-
-También se corrigió «Los 1 datos de esta vista».
+**Falla.** «Mi zona» listaba los avisos en el orden del archivo y cortaba en ocho. Con los datos publicados el 25 de
+diciembre a las 03:29 UTC, en 362 de los 507 distritos con un aviso rojo vigente el primero de la lista no era rojo. En el
+departamento de Piura, que tenía nueve avisos vigentes, el que quedaba en «Y 1 más en Noticias» era rojo; su copia, la
+que difunde el INDECI, sí se veía. En ningún distrito quedaba uno fuera todavía.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| R0 | `AGENT.md` sección 6: la fila de los niveles que se pintan sin haberse leído. La franja nueva puede repetirla si una fuente cae | «si no se pudo leer, o ninguna fuente contestó, no dice que no hay rojo» |
-| R1 | Meta: que un rojo se vea primero y que una falla de red se diga como falla de red. Puertas: G0b, G4, G6, G7 y G9. Roles: QRE, UXA, DOM, ADV y DSV | La tabla de arriba, corrida contra el sitio de `main`: fallan 7 de 8 y pasa la que comprueba que sin fallas no hay franja |
-| R2 | El nivel y la vigencia salen de las mismas funciones que el mapa de alertas (`prepare`, `depState`): la portada y el mapa no pueden diferir. Los teléfonos ya estaban en el Asistente, con su fuente (gob.pe/547); ahora los dos leen la misma lista | «cuenta los departamentos en rojo de ahora», con el aviso N° 522 real |
-| R3 | Rutas, abajo | Las mismas |
+| R0 | `AGENT.md` sección 6 no tiene una fila de avisos leídos bien y mostrados mal. Se agrega en el cambio que sigue | Sin prueba: es un documento |
+| R1 | Meta: ningún rojo fuera de la vista. Puertas: G4, G6, G7 y G9. Roles: QRE, UXA, ADV y DOM | Las dos nuevas de `zona.test.mjs`, que fallan con el código de `main` |
+| R2 | El nivel en el lugar ya lo da `levelHere`, con las zonas del aviso; no se calcula nada nuevo | Las que ya tenía `levelHere` |
+| R3 | Rutas: mostrar todos (la lista de Piura ya pasa de ocho y empuja el resto de la página); ocho por nivel (con nueve rojos esconde uno); ocho por nivel, y más si hay más rojos. **Elegida** la tercera | «nunca deja un rojo en «y tantos más»» |
 | R4 | Cinco formas de fallar, abajo | Abajo |
-| R5 | `avisos-hoy.js` es nuevo; el resto son cambios en `app.js`, `zona.js`, `charts.js` y `app.css` | Las mismas |
-| R6 | Siete mutaciones, todas halladas. Una sobrevivió al principio (el motivo de un aviso ya vencido) y por eso hay una prueba más | «el motivo es el de los avisos de ahora» |
-| R7 | La página sin publicación, sin avisos, sin fuentes, con una fuente caída y con el aviso vencido o por empezar | Las de `avisos-hoy.test.mjs` |
+| R5 | Dos funciones nuevas en `zona.js` | Las mismas |
+| R6 | Mutaciones: sin ordenar, sin ampliar el corte y sin contar los próximos días. Las tres se hallan | Las mismas |
+| R7 | Avisos sin nivel, verdes, más de ocho rojos y un aviso que sube mañana | Las mismas |
 | R8 | Informe en el PR | Sin prueba: es un informe |
-
-**Rutas comparadas**
-
-| Decisión | Rutas | Elegida |
-|---|---|---|
-| Cómo decir que un archivo no llegó | Corregir el texto de cada vista (12 lugares, y el siguiente se olvida); o decirlo una vez en `load()`, por donde pasan todos | La segunda, con un botón que vuelve a pedirlo |
-| De dónde sale el rojo de la portada | Calcularlo al publicar; o en el navegador con `feed.json` | El navegador: un aviso puede empezar o vencer entre dos publicaciones. Cuesta bajar `feed.json` en la portada (T60) |
-| Cuántos avisos lista «Mi zona» | Todos; ocho ordenados por nivel; u ocho, pero nunca menos que los rojos | La tercera |
 
 ### Decision red team
 
-1. «Rojo en 8 departamentos» se puede leer como lluvias en los ocho, y Lima estaba en rojo por incendios forestales. Fixed: la franja agrupa por peligro («dice de qué es cada rojo»).
-2. El rojo es de una parte del departamento y la gente entiende que es todo. Fixed: dice «en zonas de N departamentos» y enlaza el mapa. Gap: no se ha probado con personas.
-3. Los avisos de «precipitaciones para 24 horas» del SENAMHI llegan sin peligro asignado (`hazards: []`). Fixed para la franja, que lo busca en el título. Gap: falta corregirlo en el lector (`news.hazards`), porque también quita la etiqueta en Noticias; cambia el Boletín, así que va en su propio cambio.
-4. La franja llega después de la cabecera y puede empujar la página. Fixed: tiene su alto reservado mientras se lee, y `test_cls_en_celular_lento` lo mide en la portada.
-5. El reintento automático puede cargar un servidor que ya está mal. Fixed: se alarga de 5 a 60 segundos y solo pide un archivo.
+1. Un aviso amarillo hoy y rojo mañana quedaba detrás de los naranjas. Fixed: cuenta el nivel que alcanza en sus próximos días, y la etiqueta sigue diciendo «Amarillo aquí, luego Rojo».
+2. Un aviso sin nivel puede ser grave y queda al final. Trade-off T61: «Sin nivel» no se puede ordenar sin inventarle uno; sigue en la lista o en Noticias.
+3. Con muchos rojos la lista se alarga. Does not apply: es lo que se busca.
+4. La portada sigue sin decir que hay un rojo. Gap: va en el cambio que sigue.
+5. Vigentes y próximos son dos listas: un rojo próximo va después de un amarillo vigente. Does not apply: cada lista tiene su título, y ninguna corta un rojo.
+
+## 2026-12-25 · Frases que decían más que los datos
+
+Encargo del propietario: diagnosticar, investigar y corregir las debilidades abiertas. Esta entrada cubre cuatro textos del
+sitio que afirmaban más de lo que muestran los datos, y los parecidos que salieron de buscar el mismo patrón.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Los cuatro textos son ciertos como defecto. «El efecto se repitió» estaba escrito a mano al lado de su intervalo, 0,92–1,61. «Anticipan mejor las emergencias graves» nunca se probó. «Validado contra las boyas TAO» eran seis puntos de un mes, ninguno frente al Perú. Y la regla de vientos pintaba aunque la política pide no automatizarla: el 25 de diciembre la fila oriental (+3,0 m/s) salía verde, «rango normal», con El Niño en curso, y la central (−1,2 m/s) roja | Las de vientos fallan 9 veces con el código anterior |
+| R1 | Meta: que cada frase salga del número que tiene al lado, y que una regla sin confirmar no pinte. Puertas: G0, G1, G1b (vientos), G2, G4, G5, G6 y G7. Roles: ARC, QRE, SEC y PRL, DOM y DSV, ADV y UXA | `test_grd_wind_has_a_direction_but_no_colour_until_the_team_confirms_the_rule`, `historico-lectura.test.mjs` |
+| R2 | Se bajaron las dos capas del INGEMMET y se probó el inventario contra las emergencias de 2016-2025. Otra sesión repitió la prueba sin ver el resultado: para las graves, sin diferencia | `test_inventory_wins_where_its_points_are`, `test_history_wins_where_the_severe_emergencies_repeat` |
+| R3 | Tres decisiones con sus alternativas, abajo | Abajo |
+| R4 | Cinco objeciones por decisión, abajo | Abajo |
+| R5 | `historico-lectura.js` escribe las frases desde los intervalos; `inventory_test` publica la comparación; `_wind_level` lee `automated` y los siete puntos de `winds.confirmed` de la política | Las mismas |
+| R6 | Mutaciones, suite completa, navegador en computadora y teléfono. Resultados en el PR | En el PR |
+| R7 | Si el catálogo cambia y el intervalo deja de incluir 1, la frase cambia sola en los dos sentidos. Si el equipo confirma otra regla (anomalía, viento en superficie, un mínimo), la fila sigue sin color hasta que el código la aplique. Si una cosecha llega sin el inventario, la referencia se conserva | `ninoReplica` con los tres casos; `test_grd_wind_colour_needs_a_yes_and_the_seven_points_the_code_applies`; `test_inventory_reference_survives_a_harvest_without_the_whole_inventory` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**El mismo patrón en otras partes** (buscado en todo el sitio): «las tres formas señalan los mismos departamentos», falso con
+la regla anterior; «98 % volvió a tener registros» sin decir que el 81 % de los no golpeados también; «corre cada
+noche», que ya no era así; el SOI «validado» sin decir la diferencia media; y la probabilidad en 5
+años como un número solo. También se halló que las tarjetas de viento mostraban el viento del mes con el título de
+su anomalía. En los documentos: la fase del SOI coincide con la de BoM en 62 de 64 meses, no en todos, y el 72 % de
+emergencias en distritos «documentados» se compara con un 68 % o 69 % al azar.
+
+**Lo que hallaron las revisiones de la primera versión** (nueve sesiones; QRE la vetó) y se corrigió: una opción de
+formato que un teléfono viejo no tiene dejaba Memoria en blanco; una cosecha sin el INGEMMET vaciaba la referencia y daba
+vuelta la conclusión; «Sin diferencia clara», en grande, se leía en Piura, Trujillo, Chiclayo y Tumbes como «aquí El Niño
+no pesa»; los puntos del INGEMMET no le ganan a ordenar los distritos por su superficie; y esta entrada decía que los
+vientos salían verdes, sin decir que la fila central está roja hoy.
+
+**Lo que hallaron las cinco segundas revisiones** (ninguna la vetó) y se corrigió: T23 decía que la comparación con BoM cumplía la
+política; la probabilidad en 5 años citaba solo el tramo donde el método exagera, y no el del propio lugar (donde daba 0 %
+hubo daños el 17 % de las veces); San Pedro de Lloc, con daños en 4 de 6 temporadas con Niño y en ninguna de las otras 39,
+salía «sin datos suficientes»; la ficha de Memoria todavía decía «no cambia de forma clara»; «1,00–2,30» parecía incluir 1;
+21 distritos sin superficie anotada contaban como los más chicos; y cuatro mutaciones pasaban las pruebas.
+
+### Decision red team
+
+**1. Los vientos se muestran sin color.** Alternativas: dejar el color con una nota (la nota ya existía y nadie la leía junto
+a un verde) o quitar las filas (se pierde el dato y nadie ve que falta confirmarlo).
+
+1. Un viento del oeste ya no sale rojo, y hoy la fila central lo está. Trade-off T20: se ve la dirección en palabras y
+   «sin color no quiere decir normal»; las otras señales rojas de la tabla siguen rojas.
+2. Alguien confirma un punto y olvida los demás, o confirma algo distinto de lo que el código aplica. Fixed: solo pinta con
+   `automated: true` y los siete puntos confirmados con los valores de `WIND_APPLIED`; la prueba cambia cada punto.
+3. «Sin color» se lee como «sin dato». Fixed: la etiqueta dice «regla por confirmar» y la fila trae el valor.
+4. La fila «costera» no mide la costa. Fixed: dice 135°O–120°O, «no la costa».
+5. Las otras reglas también tienen puntos por confirmar: la TSM costera, la termoclina y el SOI. Trade-off T23: siguen con
+   color y cada fila dice qué eligió el observatorio. La primera versión decía que «la política no pide lo contrario», y no
+   es así: pide aplicar la del SOI solo a una serie compatible verificada, y dos reglas P0 del propietario piden lo mismo.
+   Que el SOI siga con color hasta confirmarla es decisión del propietario.
+
+**2. Las frases salen de los intervalos.** Alternativas: corregirlas a mano (volverían a quedar viejas con el siguiente
+catálogo) o quitarlas (el lector vería una tabla sin lectura).
+
+1. La función puede equivocarse de lado. Fixed: casos en el borde, con el intervalo que toca 1.
+2. «Incluye 1» no demuestra que no haya efecto. Fixed: dice «no alcanzan para saber si se repitió» y «ni lo confirma ni lo descarta».
+3. La lista de departamentos queda mal escrita con uno solo o con «Ica» al final. Fixed: `list` tiene su prueba.
+4. El archivo publicado puede venir sin el campo nuevo. Fixed: sin datos la frase no sale, y hay prueba.
+5. Son frases más largas. Trade-off T21.
+
+**3. Se publica la comparación con el INGEMMET.** Alternativas: borrar la frase sin más (la pregunta volvería) o decir «no
+probado» (se podía probar).
+
+1. El punto pudo inventariarse después de la emergencia. Fixed: solo cuentan los puntos hasta 2015, y las pruebas son de 2016
+   en adelante.
+2. La fecha puede ser la de carga y no la de campo. Trade-off T22: está escrito junto a la tabla en
+   [memoria-desastres.md](memoria-desastres.md).
+3. Los cortes de gravedad se pudieron elegir después de ver el resultado. Fixed: los cuatro se fijaron antes y se publican
+   todos.
+4. Los distritos vecinos no son independientes. Fixed: el intervalo remuestrea provincias, no distritos.
+5. «Sin diferencia clara» puede ser falta de datos. Gap: con 497 distrito-temporadas con fallecidos no se descarta una
+   diferencia de 0,03; la tabla muestra el intervalo.
+6. Un distrito grande tiene más puntos y más emergencias solo por ser grande. Fixed: la tabla trae también la AUC de la
+   superficie, y la frase dice que los puntos no le ganan.
+
+**Lo que hallaron la tercera, la cuarta y la quinta ronda.** La frase sobre El Niño en la ficha de Memoria se corrigió tres veces, y cada
+arreglo trajo otra frase falsa con otro filtro: «Sin daños registrados aquí» con el filtro de vientos en Lurigancho; «0 de 0
+temporadas» desde 1998; «solo hay daños en uno de los dos grupos» cuando el periodo no tiene temporadas con Niño. El tercer
+arreglo, además, daba más lugar en la ficha a lo que venía escrito en un enlace, y ADV lo vetó. Se volvió a R1 y cambió la
+decisión: con un filtro no se compara con El Niño ni con 2017, la ficha dice qué registros cuenta, y un filtro que no es una de
+las opciones se descarta. Los tres revisores habían propuesto lo mismo como alternativa. La quinta ronda ya no la vetó, pero
+halló que la regla valía solo donde el efecto no es claro: Piura con «lluvia» seguía diciendo «8,6 veces más». Ahora vale en
+toda la ficha. El mapa sí compara por peligro, y no por evento ni por temporadas: desde 1996 queda un solo Niño, y con él
+Taurija daba 18 veces, con un intervalo de 1,1 a 287,8. Lo que se pierde es esa razón en el mapa al elegir temporadas.
+
+**Queda pendiente:**
+
+- Que el equipo GRD confirme los siete puntos de la regla de vientos (`winds.confirmed`), y los de la TSM costera, la
+  termoclina y el SOI (T23).
+- Que el propietario decida si el SOI conserva su color hasta esa confirmación, porque toca dos de sus requisitos P0 (T23).
+  Recomendación: conservarlo. Está lejos del corte (−11,6 frente a −7), y la diferencia media con la serie de BoM es de 0,70.
+- Probar la «probabilidad en 5 años» también por provincia: la ficha ya dice que ahí no se ha probado. Una prueba rápida de un
+  revisor dio una habilidad de Brier de 0,06 (196 provincias), y por departamento no se puede, porque todos los casos tuvieron
+  daños.
+- El correo de bienvenida del boletín todavía dice «al momento», y el formulario, «tras cada actualización del sitio» sin decir
+  que son unas dos al día: se cambian juntos con el próximo cambio de los flujos de n8n, porque obliga a
+  importarlos de nuevo.
+- Que una persona con formación legal lea la licencia del INGEMMET
+  ([atribucion-licencias.md](atribucion-licencias.md)). Con esa lectura se corrige también `licencia` en las seis entradas del
+  INGEMMET de `data/historico/fuentes.json`, que hoy dicen solo «información pública».
+- Probar los puntos críticos de la ANA, que siguen sin compararse.
 
 ## 2026-12-25 · Incidencia 224 y el nombre del equipo
 

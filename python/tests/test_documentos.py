@@ -476,3 +476,24 @@ def test_only_recent_items_wait_for_the_copy_from_peru():
     past = _coen_item(id="p", link=f"{PAGE}p/", published=(NOW - timedelta(hours=D.WAIT_HOURS + 1)).isoformat())
     stats = D.follow([recent, past], lambda u: (None, b"", "", D.NO_COPY), {}, FEED_BY_ID, NOW)
     assert stats == {"read": 0, "failed": 0, "pending": 0, "waiting": 1}
+
+
+@pytest.mark.parametrize("read_before, waiting, warns", [
+    (6, 5, False),  # 25-12-2026 (#255): nada nuevo que leer y 5 sin copia, con los demás del día ya leídos
+    (4, 5, True),
+    (0, 3, False),
+    (0, 4, True),
+])
+def test_the_unread_pdf_warning_counts_what_earlier_runs_already_read(read_before, waiting, warns):
+    from enso import observatory as obs
+
+    items = [_coen_item(id=str(n), link=f"{PAGE}{n}/", published=(NOW - timedelta(hours=5)).isoformat())
+             for n in range(read_before + waiting)]
+    # Una leída hace días no dice nada de las de hoy.
+    items += [_coen_item(id=f"v{n}", link=f"{PAGE}v{n}/", published=(NOW - timedelta(days=4)).isoformat()) for n in range(9)]
+    cache = {i["link"]: {"status": "ok", "v": D.READ_VERSION} for i in items[:read_before] + items[-9:]}
+    stats = D.follow(items, lambda u: (None, b"", "", D.NO_COPY), cache, FEED_BY_ID, NOW)
+    log = obs.EventLog()
+    obs._log_coen_documents(stats, D.recent_read(items, cache, FEED_BY_ID, NOW), D.MAX_TRIES, log)
+    assert stats["read"] == 0 and stats["waiting"] == waiting
+    assert bool([e for e in log.events if e.code == "coen-documents-failed"]) is warns

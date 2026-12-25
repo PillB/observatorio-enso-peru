@@ -646,15 +646,10 @@ export function initSite(opts = {}) {
   addEventListener('resize', compact);
 }
 
-/** Marca la pestaña de la dirección cuando todavía no hay nada que pintar: no cuenta como vista. */
-export function markTab(route) {
-  currentRoute = route;
-  syncNav(route);
-}
-
 /** Llamada en cada cambio de vista (antes de pintar). */
 export function enterView(route) {
-  markTab(route);
+  currentRoute = route;
+  syncNav(route);
   closeMenus();
   if (!keepPanel) { closePanel(false); usage.view(route); }
 }

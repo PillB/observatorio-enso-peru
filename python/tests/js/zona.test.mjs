@@ -269,6 +269,33 @@ it('Mi zona dice el nivel de hoy y, si sube en los próximos días, «luego …�
   assert.ok(touches(a, '20', NOW), 'un lugar que solo tiene zonas mañana sigue tocado: el aviso ya está vigente');
 });
 
+// La lista de avisos de un lugar. Los avisos son sintéticos: sin zonas, tocan Piura con el nivel que se indica.
+const { alertList } = await import('../../../public/assets/js/zona.js');
+const NIVEL = ['Verde', 'Amarillo', 'Naranja', 'Rojo'];
+const avisoDe = (n, rank) => ({ title: `Aviso ${n}`, institution: 'SENAMHI', url: 'https://www.senamhi.gob.pe/', date: '2026-12-18T12:00:00Z',
+  severity: rank === null ? null : { rank, label: NIVEL[rank] }, geo: { places: [{ code: '20' }] } });
+const DIA18 = Date.parse('2026-12-18T20:00:00Z');
+const titulos = (h) => [...String(h).matchAll(/>(Aviso \d+)</g)].map((m) => Number(m[1].slice(6)));
+
+it('Mi zona pone primero el aviso rojo aunque la fuente lo mande noveno', () => {
+  const ocho = [1, null, 1, 2, 1, 2, 1, 0].map((r, i) => avisoDe(i + 1, r));
+  const lista = alertList([...ocho, avisoDe(9, 3)], '20', DIA18);
+  assert.deepEqual(titulos(lista), [9, 4, 6, 1, 3, 5, 7, 8]); // y el 2, que no trae nivel, queda para «1 más»
+  assert.match(String(lista), /Y 1 más en/);
+});
+
+it('Mi zona nunca deja un rojo en «y tantos más», tampoco el que llega a rojo mañana', () => {
+  const diez = Array.from({ length: 10 }, (_, i) => avisoDe(i + 2, 3));
+  assert.deepEqual(titulos(alertList([avisoDe(1, 1), ...diez], '20', DIA18)), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  // Hoy amarillo en Piura y mañana rojo: va antes que ocho naranjas.
+  const sube = { ...avisoDe(99, 3), detail: { zones: [
+    { from: '2026-12-18T05:00:00Z', until: '2026-12-19T04:59:59Z', levels: { 1: ['200101'] } },
+    { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['200101'] } }] } };
+  const lista = alertList([...Array.from({ length: 8 }, (_, i) => avisoDe(i + 1, 2)), sube], '20', DIA18);
+  assert.equal(titulos(lista)[0], 99);
+  assert.match(String(lista), /Amarillo aquí, luego Rojo/);
+});
+
 // Escribir un nombre y pulsar Enter, sin tomarlo de la lista (lo que hace casi todo el mundo). Nombres del catálogo
 // publicado (assets/historico/resumen.json), comprobados a mano: Piura es departamento (20), provincia (2001) y
 // distrito (200101); Castilla es provincia de Arequipa (0404) y distrito de Piura (200104).
@@ -329,14 +356,11 @@ it('Mi zona nombra los peligros con tildes', async () => {
 
 // Las tarjetas de Mi zona decían «72 %» y «×6,5»: se leían como pronósticos (informe UX del 21-12-2026).
 it('Mi zona dice sus cifras en palabras', async () => {
-  const { plainEvery, plainNino } = await import('../../../public/assets/js/zona.js');
+  const { plainEvery } = await import('../../../public/assets/js/zona.js');
   const years = [1970, 2015];
-  assert.equal(plainEvery(4.4, years), 'más o menos uno de cada 4 años, temporadas 1970-2015 (DesInventar)');
-  assert.equal(plainEvery(1.1, years), 'casi todos los años, temporadas 1970-2015 (DesInventar)');
-  assert.equal(plainEvery(null, years), 'temporadas 1970-2015 (DesInventar)');
-  assert.equal(plainNino(6.5), 'Unas 7 veces más');
-  assert.equal(plainNino(1.5), 'Algo más');
-  assert.equal(plainNino(1.1), 'Parecido');
-  assert.equal(plainNino(0.5), 'Menos');
-  assert.equal(plainNino(null), '—');
+  assert.equal(plainEvery(10, 45, years), 'más o menos uno de cada 5 años, temporadas 1970-2015 (DesInventar)');
+  assert.equal(plainEvery(41, 45, years), 'casi todos los años, temporadas 1970-2015 (DesInventar)');
+  assert.equal(plainEvery(0, 45, years), 'temporadas 1970-2015 (DesInventar)');
+  // 31 de 45 temporadas (69 %; Huamanga, Anta) salía como «casi todos los años»: uno de cada tres no tuvo daños.
+  assert.equal(plainEvery(31, 45, years), 'más de dos de cada tres años, temporadas 1970-2015 (DesInventar)');
 });
