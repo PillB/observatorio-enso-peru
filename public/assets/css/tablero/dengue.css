@@ -66,6 +66,8 @@
 @media (max-width: 1099px) {
   [data-subpestana=dengue] .den-cuerpo { display: flex; flex-direction: column; align-items: stretch; }
   [data-subpestana=dengue] .den-lienzo { position: relative; top: 0; }
+  /* El mapa va antes que la lista: su lugar se guarda para que la lista no baje cuando llegue. */
+  [data-subpestana=dengue] .den-espera { width: 100%; min-height: 60vh; }
   [data-subpestana=dengue] .den-menu a { min-height: 44px; }
   [data-subpestana=dengue] .den-filtros select { min-height: 44px; }
 }
@@ -74,6 +76,7 @@
 }
 @media (max-width: 719px) {
   [data-subpestana=dengue] .den-lista { order: -1; }
+  [data-subpestana=dengue] .den-espera { min-height: 0; }
   [data-subpestana=dengue] .den-mapas { flex-direction: column; align-items: stretch; }
   [data-subpestana=dengue] .den-menu { flex-direction: column; align-self: stretch; }
   [data-subpestana=dengue] .den-filtros label { display: flex; flex-direction: column; width: 100%; }
