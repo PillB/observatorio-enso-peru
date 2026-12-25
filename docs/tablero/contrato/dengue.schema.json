@@ -403,6 +403,7 @@
     "marcados",
     "inicios",
     "entra",
+    "conRango",
     "dentroDelRango",
     "ultimas"
    ],
@@ -516,6 +517,11 @@
        "maximum": 1
       }
      }
+    },
+    "conRango": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Cuántos pronósticos con rango se compararon con lo ocurrido: los de distritos con 10 casos o más y 30 o más esperados"
     },
     "dentroDelRango": {
      "type": [

@@ -1,7 +1,7 @@
 // Motor de contraste: arma los casos de las ocho reglas (reglas.js) a partir de los documentos externo e interno, los
 // ordena por lo que más pesa y agrupa los repetidos. Corre en el navegador: los datos internos no salen de la sesión.
 import { afueraDe, indicadores, rangoPara } from './afuera.js';
-import { evaluar } from './reglas.js';
+import { esSuprimido, evaluar } from './reglas.js';
 import { hace, horasDesde } from './tiempo.js';
 
 /** Desde cuántas alertas iguales de un departamento se muestra una sola línea que se abre. */
@@ -147,7 +147,7 @@ const eIndicador = (i, texto, siFalta) => (i
   ? evidencia('Afuera', i.estado === 'vigente' ? texto : `${i.nombre}: ${i.estado === 'sin_dato' ? 'sin dato' : 'atrasado'}`, i.institucion, i.datosHasta)
   : evidencia('Afuera', siFalta, 'Sin fuente', null));
 
-const enfermos = (s) => (s.enfermos === null ? (s.suprimido ? 'menos de 5 enfermos' : 'enfermos sin dato') : `${s.enfermos} enfermos`);
+const enfermos = (s) => (s.enfermos === null ? (esSuprimido(s, 'enfermos') ? 'menos de 5 enfermos' : 'enfermos sin dato') : `${s.enfermos} enfermos`);
 
 function casoDengue(d, registro) {
   const salud = registro('salud_personal', d.codigo);

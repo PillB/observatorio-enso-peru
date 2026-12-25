@@ -1,0 +1,90 @@
+/* Dengue por distrito (#/publico/dengue). Un solo tono: el tamaño del círculo dice cuánto, y la tabla dice lo mismo. */
+[data-subpestana=dengue] { display: flex; flex-direction: column; gap: 0.6rem; }
+[data-subpestana=dengue] h2 { font-size: 1.3rem; white-space: normal; }
+[data-subpestana=dengue] h3 { font-size: 1rem; }
+[data-subpestana=dengue] .den-menu { margin-left: 0; align-self: flex-start; }
+[data-subpestana=dengue] .den-intro { max-width: 118ch; color: var(--fg-2); }
+[data-subpestana=dengue] .den-nota { display: block; color: var(--fg-3); font-size: 0.86rem; font-weight: 400; }
+[data-subpestana=dengue] .den-razon { display: block; }
+[data-subpestana=dengue] .den-razon + .den-razon { margin-top: 0.2rem; }
+[data-subpestana=dengue] .den-aviso { padding: 0.45rem 0.7rem; border: 1px solid var(--warm); border-left-width: 5px; border-radius: 6px; background: var(--bg-elev); }
+[data-subpestana=dengue] .den-falta { padding: 0.8rem; border: 1px dashed var(--na); border-radius: 8px; color: var(--fg-2); }
+
+[data-subpestana=dengue] .den-filtros { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; }
+[data-subpestana=dengue] .den-filtros label { color: var(--fg-2); }
+[data-subpestana=dengue] .den-filtros select { font: inherit; color: var(--fg); background: var(--bg-elev); border: 1px solid var(--fg-3); border-radius: 8px; min-height: 2.2rem; padding: 0 0.5rem; margin-left: 0.3rem; max-width: 100%; }
+
+[data-subpestana=dengue] .den-cuerpo { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 0.8rem; align-items: start; }
+[data-subpestana=dengue] .den-lienzo { position: sticky; top: 0.6rem; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem; }
+[data-subpestana=dengue] .den-mapas { display: flex; gap: 0.6rem; align-items: flex-start; }
+[data-subpestana=dengue] .den-figura { margin: 0; flex: 1; min-width: 0; }
+[data-subpestana=dengue] .den-pais { flex: 1.32; }
+[data-subpestana=dengue] .den-mapas > div { flex: 1; min-width: 0; }
+[data-subpestana=dengue] .den-figura figcaption { font-weight: 600; font-size: 0.92rem; }
+[data-subpestana=dengue] .den-svg { display: block; width: 100%; height: auto; max-height: 74vh; cursor: default; }
+[data-subpestana=dengue] .den-tierra, [data-subpestana=dengue] .den-distrito { fill: var(--bg-sunk); stroke: var(--fg-3); stroke-width: 0.7px; vector-effect: non-scaling-stroke; }
+[data-subpestana=dengue] .den-tierra { cursor: pointer; }
+[data-subpestana=dengue] .den-distrito { stroke-opacity: 0.45; }
+[data-subpestana=dengue] .den-otro { fill: var(--fg-3); }
+[data-subpestana=dengue] .den-circulo { fill: var(--tb-b3); fill-opacity: 0.78; stroke: var(--bg-elev); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+[data-subpestana=dengue] [data-cod]:is(.den-circulo, .den-otro) { cursor: pointer; }
+[data-subpestana=dengue] :is(.den-circulo, .den-otro).den-elegido { fill: var(--warm); fill-opacity: 1; stroke: var(--fg); stroke-width: 2.5px; }
+[data-subpestana=dengue] :is(.den-circulo, .den-otro).den-mirado { stroke: var(--fg); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+[data-subpestana=dengue] .den-rotulo { fill: var(--fg); stroke: var(--bg-elev); stroke-width: 3px; vector-effect: non-scaling-stroke; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+[data-subpestana=dengue] .den-leyenda { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; padding-top: 0.4rem; color: var(--fg-2); font-size: 0.86rem; }
+[data-subpestana=dengue] .den-leyenda span { display: inline-flex; align-items: center; gap: 0.35rem; }
+[data-subpestana=dengue] .den-lee { min-height: 2.6em; margin: 0 0 0.3rem; color: var(--fg-2); font-size: 0.92rem; line-height: 1.3; }
+
+[data-subpestana=dengue] .den-tabla-otros { max-width: 34rem; }
+[data-subpestana=dengue] .den-lista > .den-nota { display: block; }
+[data-subpestana=dengue] .den-lista { min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+[data-subpestana=dengue] .den-marco { position: relative; width: 100%; overflow-x: auto; }
+[data-subpestana=dengue] .den-tabla td { font-variant-numeric: tabular-nums; }
+[data-subpestana=dengue] .den-tabla th[scope=row] { width: 27%; font-weight: 600; }
+[data-subpestana=dengue] .den-tabla tr.den-elegido > * { background: var(--warm-soft); }
+[data-subpestana=dengue] .den-tabla tr.den-elegido > th { box-shadow: inset 4px 0 0 var(--warm); padding-left: 0.7rem; }
+[data-subpestana=dengue] .den-tabla tr.den-elegido .den-nota, [data-subpestana=dengue] .den-tabla tr.den-elegido td::before { color: var(--fg-2); }
+[data-subpestana=dengue] .den-nombre { font: inherit; font-weight: 600; color: var(--brand); background: none; border: 0; padding: 0; min-height: 24px; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+[data-subpestana=dengue] .den-pie { color: var(--fg-2); font-size: 0.94rem; max-width: 100ch; }
+[data-subpestana=dengue] ul { margin: 0.3rem 0; padding-left: 1.2rem; }
+[data-subpestana=dengue] li + li { margin-top: 0.2rem; }
+
+[data-subpestana=dengue] .den-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0.6rem 2rem; padding: 0.5rem 0; }
+[data-subpestana=dengue] .den-barras { width: 100%; border-collapse: collapse; }
+[data-subpestana=dengue] caption { text-align: left; font-weight: 600; padding-bottom: 0.3rem; }
+[data-subpestana=dengue] .den-barras :is(th, td) { border: 0; vertical-align: middle; }
+[data-subpestana=dengue] .den-barras th { width: 42%; text-align: left; font-weight: 400; padding: 0.15rem 0.6rem 0.15rem 0; background: none; }
+[data-subpestana=dengue] .den-barras .den-de-modelo th, [data-subpestana=dengue] .den-de-modelo .den-num { font-weight: 700; }
+[data-subpestana=dengue] .den-barra { display: block; width: 100%; height: 0.95rem; }
+[data-subpestana=dengue] .den-riel { fill: var(--bg-sunk); }
+[data-subpestana=dengue] .den-relleno { fill: var(--tb-b3); }
+[data-subpestana=dengue] .den-relleno-otro { fill: var(--fg-3); }
+[data-subpestana=dengue] .den-num { width: 4em; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+[data-subpestana=dengue] .den-anios { max-width: 60rem; }
+
+@media (max-width: 1099px) {
+  [data-subpestana=dengue] .den-cuerpo { display: flex; flex-direction: column; align-items: stretch; }
+  [data-subpestana=dengue] .den-lienzo { position: relative; top: 0; }
+  /* El mapa va antes que la lista: su lugar se guarda para que la lista no baje cuando llegue. */
+  [data-subpestana=dengue] .den-espera { width: 100%; min-height: 60vh; }
+  [data-subpestana=dengue] .den-menu a { min-height: 44px; }
+  [data-subpestana=dengue] .den-filtros select { min-height: 44px; }
+}
+@media (hover: none) {
+  [data-subpestana=dengue] .den-lee { display: none; }
+}
+@media (max-width: 719px) {
+  [data-subpestana=dengue] .den-lista { order: -1; }
+  [data-subpestana=dengue] .den-espera { min-height: 0; }
+  [data-subpestana=dengue] .den-mapas { flex-direction: column; align-items: stretch; }
+  [data-subpestana=dengue] .den-menu { flex-direction: column; align-self: stretch; }
+  [data-subpestana=dengue] .den-filtros label { display: flex; flex-direction: column; width: 100%; }
+  [data-subpestana=dengue] .den-filtros select { margin-left: 0; }
+  [data-subpestana=dengue] .den-tabla, [data-subpestana=dengue] .den-tabla tbody { display: block; }
+  [data-subpestana=dengue] .den-tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  [data-subpestana=dengue] .den-tabla tr { display: block; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+  [data-subpestana=dengue] .den-tabla th[scope=row], [data-subpestana=dengue] .den-tabla td { display: block; width: auto; border: 0; padding: 0.15rem 0; }
+  [data-subpestana=dengue] .den-tabla td::before { content: attr(data-que) ': '; color: var(--fg-3); }
+  [data-subpestana=dengue] .den-tabla .den-nota, [data-subpestana=dengue] .den-tabla .den-razon { display: inline; }
+}

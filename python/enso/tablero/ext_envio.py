@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-RUTA = "/api/tablero/ingesta/externo"
+RUTA = "/api/tablero/ingesta/"
 ESPERAS_S = (2, 8)
 TOKEN = "TABLERO_INGESTA_TOKEN"
 
@@ -30,12 +30,12 @@ class NoGuardado(RuntimeError):
     """El tablero respondió que no, o no respondió. El texto dice por qué."""
 
 
-def destino(url: str) -> str:
+def destino(url: str, tipo: str = "externo") -> str:
     """La dirección de la ingesta. Sin https el token viajaría a la vista; solo se admite para una prueba local."""
     p = urlsplit(url)
     if p.scheme != "https" and p.hostname not in ("localhost", "127.0.0.1"):
         raise ValueError(f"la dirección del tablero tiene que ser https: {url!r}")
-    return f"{p.scheme}://{p.netloc}{RUTA}"
+    return f"{p.scheme}://{p.netloc}{RUTA}{tipo}"
 
 
 def _dice(r: httpx.Response) -> dict:

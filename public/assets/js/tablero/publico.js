@@ -38,16 +38,25 @@ function pideEstilo(doc, archivo) {
   });
 }
 
-async function monta({ sub, resto }, caja) {
+async function monta({ sub, resto }, caja, anota) {
   if (sub.estilo) await paso('no cargó su hoja de estilo', () => pideEstilo(caja.ownerDocument, sub.estilo));
   const modulo = await paso('no cargó su módulo', sub.carga);
-  if (typeof modulo.montar !== 'function') throw new Error('su módulo no exporta «montar(caja, { resto })»');
-  if (caja.isConnected) await paso('falló al dibujarse', () => modulo.montar(caja, { resto }));
+  if (typeof modulo.montar !== 'function') throw new Error('su módulo no exporta «montar(caja, { resto, anota })»');
+  if (caja.isConnected) await paso('falló al dibujarse', () => modulo.montar(caja, { resto, anota }));
 }
 
 /** abre(hash) dibuja la subpestaña que pide la dirección y dice si pedía alguna. Repetir la misma dirección no la rehace. */
-export function anfitrion({ raiz, lista, reloj = globalThis, registra = console.error }) {
+export function anfitrion({ raiz, lista, reloj = globalThis, direccion = globalThis.location, historia = globalThis.history, registra = console.error }) {
   let abierta = null;
+
+  /** Para la subpestaña que cambia lo que muestra sin rehacerse: deja ``resto`` en la dirección, y así se guarda o se envía.
+   *  Solo escribe si la dirección sigue siendo la que se abrió (E26): entre un cambio de dirección y su «hashchange» la caja
+   *  vieja sigue en el documento, y devolvería a la persona a donde ya no está. */
+  const anotador = (p, caja) => (resto) => {
+    if (!caja.isConnected || direccion.hash !== abierta) return;
+    historia.replaceState(null, '', `#/publico/${p.id}${resto && `/${resto}`}`);
+    abierta = direccion.hash; // como la dejó el navegador, que codifica tildes y espacios
+  };
 
   function cierra() {
     abierta = null;
@@ -62,7 +71,7 @@ export function anfitrion({ raiz, lista, reloj = globalThis, registra = console.
     dice(`Cargando «${p.sub.nombre}»…`);
     const lento = reloj.setTimeout(() => dice(`«${p.sub.nombre}» sigue cargando después de ${TARDA / 1e3} segundos. Revise la conexión o recargue la página.`), TARDA);
     try {
-      await monta(p, caja);
+      await monta(p, caja, anotador(p, caja));
       dice('');
     } catch (e) {
       registra(`Tablero, subpestaña «${p.id}»:`, e);

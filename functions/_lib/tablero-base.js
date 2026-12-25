@@ -9,6 +9,8 @@
 // D1 admite 100 parámetros por consulta y 2 MB por valor (developers.cloudflare.com/d1/platform/limits, 24 dic 2026).
 // Por eso las filas viajan como un solo parámetro JSON que la base abre con json_each: 500 filas son 2 sentencias.
 
+import { conSuprimidos } from '../../public/admin/tablero-campos.js';
+
 const REVISIONES = `(n INTEGER PRIMARY KEY AUTOINCREMENT, demo INTEGER NOT NULL, tipo TEXT NOT NULL,
   id TEXT NOT NULL, rev INTEGER NOT NULL, corte TEXT NOT NULL, autor TEXT NOT NULL, confirmaciones INTEGER NOT NULL,
   cuerpo TEXT NOT NULL, guardado_en TEXT NOT NULL, UNIQUE (demo, id, rev))`;
@@ -40,6 +42,8 @@ export const crearTablas = (db) => db.batch(ESQUEMA.map((s) => db.prepare(s)));
 /** «demo» hasta que exista la aprobación del alojamiento: solo el valor exacto «real» lo cambia. */
 export const modo = (env) => (env.TABLERO_MODO === 'real' ? 'real' : 'demo');
 export const esDemo = (env) => (modo(env) === 'demo' ? 1 : 0);
+/** Las tormentas son datos públicos y de verdad en cualquier modo: con «Datos de ejemplo» encima, nadie haría caso de una real. */
+export const demoDe = (env, tipo) => (tipo === 'tormentas' ? 0 : esDemo(env));
 
 export const horaZ = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 
@@ -76,4 +80,7 @@ export async function leerAlCorte(db, demo, corte) {
 }
 
 /** La fila de la base como registro del contrato. El cuerpo guarda la nota y los campos propios del tipo. */
-export const aRegistro = (f) => ({ tipo: f.tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) });
+export function aRegistro(f) {
+  const r = { tipo: f.tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) };
+  return f.tipo === 'salud_personal' ? conSuprimidos(r) : r;
+}
