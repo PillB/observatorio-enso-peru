@@ -434,11 +434,15 @@ def backend(request):
     proc.wait(10)
 
 
+def _mails(pg, base, email):
+    return [m for m in pg.request.get(f"{base}__correos").json() if m["to"] == email]
+
+
 def _subscribed(pg, base, email):
     """Suscribe y confirma por la API, como lo hacen el formulario y el correo; devuelve sus enlaces."""
     said = pg.request.post(f"{base}api/boletin/suscribir", headers={"Origin": base.rstrip("/")}, data={"email": email, "acepto": True, "ms": 4000})
     assert said.status == 202, said.text()
-    html = [m["html"] for m in pg.request.get(f"{base}__correos").json() if m["to"] == email][-1]
+    html = _mails(pg, base, email)[-1]["html"]
     key = re.search(r"confirmar=([A-Za-z0-9_-]+)", html).group(1)
     assert pg.request.post(f"{base}api/boletin/confirmar", headers={"Origin": base.rstrip("/")}, data={"t": key}).ok
     return _listed(pg, base)[email]
@@ -489,7 +493,7 @@ def test_subscribe_confirm_change_to_weekly_and_leave(backend, browser):
         pg.wait_for_timeout(1600)  # el formulario llenado en menos de 1,5 s se toma por un programa
         form.locator("button[type='submit']").click()
         expect(pg.locator("#bol-sub-st")).to_contain_text("Revise ana@example.pe")
-        mails = [m for m in pg.request.get(f"{base}__correos").json() if m["to"] == "ana@example.pe"]
+        mails = _mails(pg, base, "ana@example.pe")
         assert len(mails) == 1
         link = re.search(r'href="([^"]*#/boletin\?confirmar=[^"]+)"', mails[0]["html"]).group(1)
         pg.goto(link.replace("&amp;", "&"))
