@@ -4,6 +4,7 @@ El paso «gate» se ejecuta tal cual (con ``bash -e``, como en Actions) contra u
 
 from __future__ import annotations
 
+import ast
 import os
 import shutil
 import stat
@@ -117,3 +118,15 @@ def test_aggregate_fails_closed_when_push_gate_is_incomplete(gate):
     result = _aggregate("push", gate, {})
     assert result.returncode != 0
     assert "CI incomplete" in result.stdout
+
+
+def _esperas_con_eval(texto: str) -> list[int]:
+    return [n.lineno for n in ast.walk(ast.parse(texto)) if isinstance(n, ast.Attribute) and n.attr == "wait_for_function"]
+
+
+def test_no_browser_test_waits_with_eval():
+    """``wait_for_function`` reintenta con eval, que la CSP del sitio prohíbe: pasa si la primera mirada ya se cumple y
+    falla en una máquina lenta. El 25-12-2026 frenó una publicación. En su lugar, ``expect(...)`` o un selector."""
+    assert _esperas_con_eval("x = 1\npage.wait_for_function('a')") == [2]
+    malas = {p.name: v for p in sorted(Path(__file__).parent.glob("*.py")) if (v := _esperas_con_eval(p.read_text(encoding="utf-8")))}
+    assert malas == {}
