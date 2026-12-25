@@ -142,6 +142,9 @@ de git del equipo, y falla si un paso previo falla.
 La prueba que cuida la orden de la publicación se escribió tres veces como un patrón que leía parte de la línea, y las tres
 dejaba pasar un `--ignore` o un `-k`. A la tercera se cambió de ruta: compara la línea entera con una escrita a mano.
 
+La décima solo comprueba esos últimos arreglos, sobre `e85343ea7ffb`. Su resultado está en la descripción del
+[PR 248](https://github.com/PillB/observatorio-enso-peru/pull/248).
+
 **Queda pendiente:**
 
 - `docs/tablero/subpestanas.md` y la sección 8 de `AGENT.md` tienen cada uno sus siete preguntas para quien propone una
