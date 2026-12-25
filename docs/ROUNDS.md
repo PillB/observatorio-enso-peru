@@ -84,8 +84,8 @@ redibujar si el HTML es el mismo (la hora de impresión cambia cada minuto: nunc
 o dar la sesión por cerrada al vaciar la página (es lo que hacía, y recargar la devolvía).
 
 1. Insistir cierra la sesión de quien entró después. Fixed: ingresar borra la marca y corta el cierre en camino; si la borró otra pestaña, se deja de insistir; y el pedido lleva la cuenta, así que el servidor no cierra la de otra.
-2. Al recargar no se sabe de qué cuenta era. Trade-off T101: se cierra la que haya, porque la marca solo está si nadie ingresó después.
-3. El almacenamiento está bloqueado. Trade-off T101: se insiste mientras la página siga abierta.
+2. Al recargar no se sabe de qué cuenta era. Trade-off T116: se cierra la que haya, porque la marca solo está si nadie ingresó después.
+3. El almacenamiento está bloqueado. Trade-off T116: se insiste mientras la página siga abierta.
 4. El servidor responde 409 por otra cosa. Fixed: solo cuenta como cerrada con `otraCuenta`.
 5. Se cuelga al salir y lo interno sigue a la vista. Fixed: se oculta antes de pedir nada, `test_si_el_servidor_no_cierra_la_sesion_recargar_no_la_devuelve`.
 
@@ -95,7 +95,7 @@ en rojo y hoy ya no vienen en la lista: diría «nuevo» de más) o marcar solo 
 1. Se compara mal la escala de cada fuente. Fixed: los avisos van de 1 a 4 y las estaciones de −1 a 3, «ríos y quebradas: la escala de las estaciones empieza en 0».
 2. Un lugar sin dato de ayer se toma por nuevo. Fixed: sin dato no se dice nada, «no hubo corte de ayer».
 3. A las 23:00 «ayer» eran dos días. Fixed: se cuentan días de Lima, no horas.
-4. El ENFEN y los distritos nuevos quedan sin marca. Trade-off T102.
+4. El ENFEN y los distritos nuevos quedan sin marca. Trade-off T117.
 5. Alarga la fila. Fixed: ocupa el lugar del cambio de la cifra, y el peor caso cabe.
 
 **Menos filas en la sala.** Alternativas: agrandar todo (se desborda) o partir cada pantalla en dos y rotar cuatro (dos minutos para
@@ -105,7 +105,7 @@ volver a ver el titular de una).
 2. Los controles se esconden y nadie sabe salir. Fixed: vuelven con el mouse o una tecla, y Escape también termina el modo.
 3. El cambio de pantalla mueve el contenido debajo del mouse y los controles parpadean. Fixed: solo cuentan los movimientos que cambian de lugar.
 4. Se imprime desde la sala y faltan filas. Fixed: la hoja las lleva todas.
-5. Un televisor de otra forma corta algo. Trade-off T105: se probó a 1920 × 1080; en 1366 × 768 y 3840 × 2160 solo está estimado.
+5. Un televisor de otra forma corta algo. Trade-off T120: se probó a 1920 × 1080; en 1366 × 768 y 3840 × 2160 solo está estimado.
 
 ## 2026-12-25 · Lluvia fuerte con 3 horas de aviso
 
