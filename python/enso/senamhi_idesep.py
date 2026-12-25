@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Optional
 from urllib.parse import quote
 
@@ -93,6 +93,14 @@ def _props(f) -> dict:
     return (f or {}).get("properties") or {}
 
 
+def _date(s) -> Optional[date]:
+    """El día de «2026-12-16Z», o ``None``."""
+    try:
+        return date.fromisoformat(str(s)[:10])
+    except ValueError:
+        return None
+
+
 def _times(props: list[dict], key: str) -> list[datetime]:
     return [d for d in (_when(p.get(key)) for p in props) if d]
 
@@ -102,6 +110,7 @@ def _map_meta(k: int, feats: list) -> dict:
     props = [_props(f) for f in feats]
     ranks = [_rank(p.get("nivel")) for p in props]
     return {"k": k, "fen": str(props[0].get("cod_fen") or "") if props else "",
+            "issued": _date(props[0].get("fecha_emi")) if props else None,
             "from": min(_times(props, "fech_ini"), default=None),
             "until": max(_times(props, "fech_fin"), default=None),
             "ranks": sorted({r for r in ranks if r is not None}),
@@ -369,12 +378,15 @@ def _apply_one(a: dict, reader: Reader, num: Optional[int]) -> Optional[bool]:
     return True
 
 
-def apply(alerts: list[dict], get: Get) -> dict:
+def apply(alerts: list[dict], get: Get, find_new: Optional[Callable] = None) -> dict:
     """Da nivel y zonas a los avisos meteorológicos del SENAMHI (del COEN y de Telegram). Las zonas solo a los vigentes
-    y próximos (los demás no se pintan). Devuelve un resumen: cuántos se leyeron, cuántos no y por qué."""
+    y próximos (los demás no se pintan). Devuelve un resumen: cuántos se leyeron, cuántos no y por qué. ``find_new``:
+    agrega a ``alerts`` los avisos que solo están en los mapas (``avisos_mapas``), con el mismo lector."""
     reader = Reader(get)
     borrowed = borrow_numbers(alerts)
     scan_numbers(alerts, reader, borrowed)
+    if find_new is not None:
+        find_new(alerts, reader, borrowed)
     results = [_apply_one(a, reader, n) for a, n in zip(alerts, _numbers(alerts, borrowed))]
     unread = sorted({u for v in reader.maps.values() for m in v[0] for u in m["unread"]})
     return {"read": sum(1 for r in results if r is True), "skipped": sum(1 for r in results if r is False),
