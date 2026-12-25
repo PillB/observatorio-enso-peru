@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-25T03:48:59+00:00",
+ "at": "2026-12-25T05:19:52+00:00",
  "result": "ok",
- "reachable": "99/106",
+ "reachable": "161/168",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -17,7 +17,8 @@
   "unsa": "1/1",
   "enfen-docs": "4/11",
   "imarpe-repo": "30/30",
-  "coen-docs": "32/32",
+  "coen-paginas": "14/14",
+  "coen-docs": "80/80",
   "enlaces": "3/3"
  },
  "failures": [
@@ -66,7 +67,7 @@
   "tz": "America/Lima",
   "contract": 4,
   "runner": "collector_service/1",
-  "kit": "2026.12.25-c9131a7",
+  "kit": "2026.12.25-0ae6f13",
   "os": "macOS-26.7.3",
   "python": "3.12.16",
   "git": "2.50.1 (Apple Git-155)",
@@ -87,5 +88,5 @@
   "http-5xx": 1,
   "ok": 1
  },
- "carried": 26
+ "carried": 36
 }
