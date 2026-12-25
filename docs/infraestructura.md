@@ -31,7 +31,7 @@ Horarios en UTC (como los lee GitHub) y en Lima (UTC−5, sin horario de verano)
 | Flujo | Cuándo | Lima | Qué hace |
 |---|---|---|---|
 | `observatory.yml` | `37 4 * * *` y `17 17 * * *`, al subir a `main`, a pedido y por `repository_dispatch` (`enso-refresh`) | 23:37 y 12:17 todos los días | Pruebas, lectura de fuentes y de las copias de `data-peru`, `data-n8n` y `data-manual`, listas de `data-dengue`, publicación, recorridos de navegador, despliegue en Cloudflare, verificación del sitio en vivo, copia cruda a `data-archive` e incidencias |
-| `watchdog.yml` | `17 */6 * * *` | 01:17, 07:17, 13:17 y 19:17 | Lee el sitio en vivo y abre una incidencia si la publicación está vieja o rota |
+| `watchdog.yml` | `17 */6 * * *` | 01:17, 07:17, 13:17 y 19:17 | Lee el sitio en vivo y abre una incidencia si la publicación está vieja o rota, o si otro flujo programado falló o dejó de correr |
 | `tablero-lento.yml` | `34 9 * * *` y a pedido | 04:34 | Baja los boletines que tardan más que la corrida de cada hora del tablero (hoy, el de leptospirosis) y deja sus cifras en la caché que lee `tablero.yml`. No envía nada ni usa secretos |
 | `tablero.yml` | `4,19,34,49 * * * *` y a pedido | Minutos 4, 19, 34 y 49 de cada hora | Envía una vez por hora; pide cuatro turnos porque GitHub atrasa u omite muchos, y se salta los que sobran. Lee las fuentes externas del tablero estratégico, comprueba el contrato y envía el documento a `/api/tablero/ingesta/externo`; abre una incidencia si el tablero pasa 3 horas sin uno nuevo ([externo](tablero/externo.md)) |
 | `memoria-cosecha.yml` | `41 */6 * * *` | 01:41, 07:41, 13:41 y 19:41 | Cosecha larga del catálogo de Memoria de desastres; abre un PR desde una rama `bot/memoria-desastres/<inicio>` |

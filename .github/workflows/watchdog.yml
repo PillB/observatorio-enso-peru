@@ -7,7 +7,8 @@
 # sonda semanal (probe-sources.yml) no terminó bien en main en 8 días, la
 # relanza. La lógica está en .github/scripts/watchdog.cjs. Si el tablero
 # estratégico lleva más de 3 horas sin documento nuevo, abre un issue
-# (.github/scripts/tablero-vigila.cjs).
+# (.github/scripts/tablero-vigila.cjs). También abre un issue si otro flujo
+# programado (SCHEDULED en watchdog.cjs) falló o dejó de correr.
 name: watchdog
 
 on:

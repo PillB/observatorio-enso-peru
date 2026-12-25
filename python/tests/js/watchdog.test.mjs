@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
 
 const require = createRequire(import.meta.url);
-const { run, HEARTBEAT_MAX_HOURS, PROBE_MAX_DAYS, WEEKLY_MAX_DAYS } = require('../../../.github/scripts/watchdog.cjs');
+const { run, HEARTBEAT_MAX_HOURS, PROBE_MAX_DAYS, SCHEDULED } = require('../../../.github/scripts/watchdog.cjs');
 
 const NOW = Date.parse('2026-10-22T12:00:00Z');
 const ago = (h) => new Date(NOW - h * 36e5).toISOString().replace('.000Z', '+00:00');
@@ -27,7 +27,7 @@ const probeRun = (hours, extra = {}) => ({
 // GitHub de mentira: `branches` da el latido de cada rama (un objeto, un Error o nada → 404); `runs`, las corridas
 // de cada flujo (por omisión, una sonda semanal buena de hace 2 días).
 function fake({ branches = {}, issues = [], runs = {} } = {}) {
-  const byWorkflow = { 'probe-sources.yml': [probeRun(48)], 'n8n.yml': [probeRun(72)], 'drift-audit.yml': [probeRun(72)], ...runs };
+  const byWorkflow = { 'probe-sources.yml': [probeRun(48)], ...Object.fromEntries(Object.keys(SCHEDULED).map((k) => [k, [probeRun(20)]])), ...runs };
   const calls = [];
   const all = issues.map((i) => ({ state: 'open', updated_at: ago(1), ...i }));
   const github = {
@@ -183,40 +183,66 @@ describe('vigilante: antigüedad del sitio (como antes)', () => {
   });
 });
 
-describe('vigilante: controles semanales', () => {
-  const weekly = (f) => f.calls.filter((c) => c[0] !== 'dispatch');
-  const fp = '<!-- enso-fp:weekly-n8n.yml -->';
+describe('vigilante: los demás flujos programados', () => {
+  const said = (f) => f.calls.filter((c) => c[0] !== 'dispatch');
+  const fp = (file) => `<!-- enso-fp:scheduled-${file} -->`;
+  const DRIFT = 'drift-audit.yml';
 
   it('si la prueba semanal de n8n falló, abre un issue una sola vez', async () => {
-    const f = fake({ runs: { 'n8n.yml': [probeRun(5, { status: 'in_progress', conclusion: null }), probeRun(6, { conclusion: 'cancelled' }), probeRun(30, { conclusion: 'failure' }), probeRun(200)] } });
+    const f = fake({ runs: { 'n8n.yml': [probeRun(5, { status: 'in_progress', conclusion: null }), probeRun(30, { conclusion: 'failure' }), probeRun(200)] } });
     await go(f);
     await go(f);
-    assert.deepEqual(weekly(f).map((c) => c[0]), ['create']);
-    assert.match(weekly(f)[0][3], /falló el/);
-    assert.ok(weekly(f)[0][3].includes(fp));
+    assert.deepEqual(said(f).map((c) => c[0]), ['create']);
+    assert.match(said(f)[0][3], /falló el/);
+    assert.ok(said(f)[0][3].includes(fp('n8n.yml')));
   });
 
-  it(`si dejó de correr, avisa pasados ${WEEKLY_MAX_DAYS} días y no antes; una corrida de un PR no cuenta`, async () => {
-    for (const [days, opens] of [[7.9, 0], [8.1, 1]]) {
-      const f = fake({ runs: { 'drift-audit.yml': [probeRun(1, { event: 'pull_request' }), probeRun(days * 24)] } });
+  it('una corrida cancelada o la de un PR no dice nada: vale la anterior', async () => {
+    const before = [probeRun(1, { conclusion: 'cancelled' }), probeRun(2, { event: 'pull_request', conclusion: 'failure' })];
+    const good = fake({ runs: { 'n8n.yml': [...before, probeRun(30)] } });
+    await go(good);
+    assert.deepEqual(said(good), []);
+    const bad = fake({ runs: { 'n8n.yml': [...before, probeRun(30, { conclusion: 'failure' })] } });
+    await go(bad);
+    assert.equal(said(bad).length, 1);
+  });
+
+  for (const [file, { days }] of Object.entries(SCHEDULED)) {
+    it(`${file}: avisa si no corre en ${days} días, y no antes`, async () => {
+      for (const [age, opens] of [[days - 0.1, 0], [days + 0.1, 1]]) {
+        const f = fake({ runs: { [file]: [probeRun(age * 24)] } });
+        await go(f);
+        assert.equal(said(f).length, opens, `${age} días`);
+      }
+      const never = fake({ runs: { [file]: [] } });
+      await go(never);
+      assert.match(said(never)[0][3], /ninguna corrida/);
+    });
+  }
+
+  it('lo que la auditoría de deriva halló y contó en su issue no abre otro; si se rompió antes de contarlo, sí', async () => {
+    const own = { number: 5, body: 'halló algo\n\n<!-- enso-fp:drift-audit -->' };
+    const run = (conclusion) => ({ [DRIFT]: [probeRun(3, { conclusion })] });
+    const told = fake({ runs: run('failure'), issues: [{ ...own, updated_at: ago(2) }] });
+    await go(told);
+    assert.deepEqual(said(told), []);
+    for (const [conclusion, issues] of [['failure', []], ['failure', [{ ...own, updated_at: ago(100) }]], ['timed_out', []], ['startup_failure', []]]) {
+      const f = fake({ runs: run(conclusion), issues });
       await go(f);
-      assert.equal(weekly(f).length, opens, `${days} días`);
+      assert.equal(said(f).length, 1, `${conclusion} ${issues.length}`);
     }
-    const never = fake({ runs: { 'drift-audit.yml': [] } });
-    await go(never);
-    assert.match(weekly(never)[0][3], /ninguna corrida/);
   });
 
-  it('lo que encuentra la auditoría de deriva ya tiene su issue: no abre otro', async () => {
-    const f = fake({ runs: { 'drift-audit.yml': [probeRun(3, { conclusion: 'failure' })] } });
+  it('cuando vuelve, lo cierra y dice la verdad: «salir bien» o solo «correr»', async () => {
+    const f = fake({ issues: [{ number: 9, body: `x\n\n${fp('n8n.yml')}` }] });
     await go(f);
-    assert.deepEqual(weekly(f), []);
-  });
-
-  it('cuando vuelve a salir bien, lo cierra', async () => {
-    const f = fake({ issues: [{ number: 9, body: `x\n\n${fp}` }] });
-    await go(f);
-    assert.deepEqual(weekly(f).map((c) => c[0]), ['comment', 'update']);
+    assert.deepEqual(said(f).map((c) => c[0]), ['comment', 'update']);
+    assert.match(said(f)[0][2], /volvió a salir bien/);
+    const d = fake({ runs: { [DRIFT]: [probeRun(3, { conclusion: 'failure' })] },
+      issues: [{ number: 9, body: fp(DRIFT) }, { number: 5, body: '<!-- enso-fp:drift-audit -->', updated_at: ago(2) }] });
+    await go(d);
+    assert.match(said(d)[0][2], /volvió a correr/);
+    assert.doesNotMatch(said(d)[0][2], /bien/);
   });
 });
 

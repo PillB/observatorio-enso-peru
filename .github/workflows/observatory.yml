@@ -470,7 +470,7 @@ jobs:
               await github.rest.issues.createComment({ ...context.repo, issue_number: i.number, body: 'La actualización volvió a funcionar. Se cierra automáticamente.' });
               await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: 'closed', state_reason: 'completed' });
             }
-      # Correo a las direcciones de la variable ALERT_EMAILS (además del aviso de GitHub a quien sigue el
+      # Correo a las direcciones del secreto ALERT_EMAILS (además del aviso de GitHub a quien sigue el
       # repositorio): una vez por corrida, solo con las incidencias que se abrieron, cerraron o repitieron en ella.
       # Va al final del job, después de cerrar el issue de la corrida fallida, para que ese cierre salga como resuelto.
       - name: Email the configured addresses

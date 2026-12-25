@@ -99,10 +99,12 @@ def test_only_a_job_that_writes_gets_permission_to_write():
 
 
 def test_what_a_workflow_installs_has_a_version():
-    """Un paquete suelto en una línea de pip lleva su versión; los demás salen de python/requirements*.txt."""
+    """Un paquete suelto en una línea de pip lleva su versión; los demás salen de python/requirements*.txt, que sí
+    aceptan rangos."""
     sueltos = []
     for p in FLUJOS:
         for line in re.findall(r"pip install ([^\n]+)", p.read_text(encoding="utf-8")):
-            words = [w for w in re.sub(r"-r\s+\S+", "", line).split() if not w.startswith(("-", '"$'))]
-            sueltos += [f"{p.name}: {w}" for w in words if re.fullmatch(r"[A-Za-z][\w-]*", w)]
+            # Fuera, «-r archivo» y lo que un comando saca de esos archivos («"$(grep …)"»).
+            words = [w for w in re.sub(r'-r\s+\S+|"\$\(.*?\)"', "", line).split() if not w.startswith("-")]
+            sueltos += [f"{p.name}: {w}" for w in words if not re.fullmatch(r"[A-Za-z][\w-]*(\[[\w,]+\])?==[\w.]+", w)]
     assert sueltos == []
