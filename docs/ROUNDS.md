@@ -95,7 +95,7 @@ G0, G1, G2, G3a, G3b, G6, G7, G8 y G9.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| R0 | El kit corre en la computadora de una persona y pide lo que dicen el registro y los enlaces de páginas ajenas. ACTUALIZAR comparaba el .zip con un sha256 bajado del mismo lugar | Lectura de `peru_collector.py` e `instalar.sh` |
+| R0 | El kit corre en la computadora de una persona y pide lo que dicen el registro y los enlaces de páginas ajenas. Se revisó a dónde puede pedir y cómo se actualiza | Lectura de `peru_collector.py` e `instalar.sh` |
 | R1 | Metas: ningún pedido llega a la red local; no se instala un kit que no sea el de un commit de `main` | Escritas antes; con un cliente sin la protección, el servidor local recibe el pedido |
 | R2 | No aplica: no cambia ningún dato | Sin prueba |
 | R3 | Dos decisiones con sus alternativas, abajo | Las de cada una |
@@ -103,7 +103,7 @@ G0, G1, G2, G3a, G3b, G6, G7, G8 y G9.
 | R5 | `enso/red_publica.py`, `tools/kit_origin.py`, `instalar.sh` e `instalar.ps1` | Las mismas |
 | R6 | El kit armado con este repositorio pasa; uno con un archivo cambiado, uno de más, otra versión o sin respuesta de GitHub no se instala | `test_kit_origin.py`, que corre `instalar.sh --actualizar` |
 | R7 | Una instalación anterior no tiene la comprobación: la estrena después de su próximo ACTUALIZAR | Sin prueba: es del orden de los pasos |
-| R8 | Informe en el PR. La primera revisión lo vetó: el .zip se comprobaba con un programa y se abría con otro, la medición del registro seguía sin protección y ACTUALIZAR no se probaba en Windows. Corregido. Sin verificar aquí: ACTUALIZAR en un Mac de verdad | `test_it_writes_what_it_checked_and_nothing_when_it_refuses`, `test_the_probe_of_the_registry_does_not_reach_the_local_network` y el trabajo `install (windows-latest)` |
+| R8 | Informe en el PR. La primera revisión pidió cambios antes de abrirlo; están hechos y falta que alguien independiente los revise. Sin verificar aquí: ACTUALIZAR en un Mac de verdad | `test_it_writes_what_it_checked_and_nothing_when_it_refuses`, `test_the_probe_of_the_registry_does_not_reach_the_local_network` y el trabajo `install (windows-latest)` |
 
 **Camino de vuelta:** revertir el PR publica un kit sin `kit_origin.py`, que las instalaciones con la comprobación rechazan: en esos equipos
 se descarga el .zip y se ejecuta `INSTALAR`, que conserva el token (`docs/servidor-peru.md`, Mantenimiento).
