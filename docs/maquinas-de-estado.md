@@ -411,7 +411,7 @@ stateDiagram-v2
   Extranjera --> Deshecha: clear
   Deshecha --> Corregida: set
   Deshecha --> Deshecha: clear (rechazado, 400)
-  note right of Corregida: cada cambio exige expectedRev (sin ella, 428); otro revisor en medio → 409 con la vigente; el mismo envío repetido → 200 con lo guardado
+  note right of Corregida: cada cambio exige expectedRev (sin ella, 428); otro revisor en medio → 409 con la vigente; el mismo envío repetido → 200 con lo guardado. Un aviso oficial solo cambia de estado con la cuenta que administra (403 a las demás)
 ```
 
 Cómo se protege cada escritura (bloqueo optimista, idempotencia, bandeja de salida de la subida de documentos,
