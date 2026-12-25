@@ -12,7 +12,7 @@
 	<atom:link href="https://portal.indeci.gob.pe/emergencias/feed/" rel="self" type="application/rss+xml" />
 	<link>https://portal.indeci.gob.pe</link>
 	<description>Defensa Civil, Tarea de Todos</description>
-	<lastBuildDate>Fri, 25 Dec 2026 02:37:36 +0000</lastBuildDate>
+	<lastBuildDate>Fri, 25 Dec 2026 03:35:40 +0000</lastBuildDate>
 	<language>es-PE</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -20,6 +20,21 @@
 	1	</sy:updateFrequency>
 	<generator>https://wordpress.org/?v=6.5.5</generator>
 	<item>
+		<title>BOLETÍN INFORMATIVO SÍSMICO NACIONAL Nº 887-2026 del 24 de diciembre de 2026.pdf</title>
+		<link>https://portal.indeci.gob.pe/emergencias/boletin-informativo-sismico-nacional-no-887-2026-del-24-de-diciembre-de-2026-pdf/</link>
+		
+		<dc:creator><![CDATA[COEN COMUNICACIONES]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 03:35:40 +0000</pubDate>
+				<guid isPermaLink="false">https://portal.indeci.gob.pe/?post_type=alertas&#038;p=328008</guid>
+
+					<description><![CDATA[BOLETÍN INFORMATIVO SÍSMICO NACIONAL Nº 887-2026 del 24 de diciembre de 2026.pdf]]></description>
+										<content:encoded><![CDATA[<p>BOLETÍN INFORMATIVO SÍSMICO NACIONAL Nº 887-2026 del 24 de diciembre de 2026.pdf</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>REPORTE COMPLEMENTARIO N.º 17809 &#8211; 24DIC2026 &#8211; VIENTOS FUERTES EN EL DISTRITO DE YANAS &#8211; HUÁNUCO</title>
 		<link>https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17180-9-12-2026-coen-indeci-1955-horas-reporte-n-o-1-vientos-fuertes-en-el-distrito-de-yanas-huanuco/</link>
 		
@@ -355,51 +370,6 @@
 <td width="137"><strong>28/11/2026</strong></p>
 <p><strong>15:00 horas</strong></td>
 <td width="434">Se registró una granizada que causó daños materiales (infraestructura de salud) y a sectores diversos (producción agrícola) en los centros poblados de Sotopampa y Chucllaccasa, distrito de Yauli, provincia de Huancavelica.</td>
-</tr>
-</tbody>
-</table>
-]]></content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>REPORTE COMPLEMENTARIO N.º 17800 &#8211; 24DIC2026 &#8211; DESLIZAMIENTO EN EL DISTRITO DE ASCENSIÓN &#8211; HUANCAVELICA (23).pdf</title>
-		<link>https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1249-16-12-2026-coen-indeci-2030-horas-deslizamiento-en-el-distrito-del-ascension-huancavelica/</link>
-		
-		<dc:creator><![CDATA[COEN COMUNICACIONES]]></dc:creator>
-		<pubDate>Thu, 24 Dec 2026 22:15:52 +0000</pubDate>
-				<guid isPermaLink="false">https://portal.indeci.gob.pe/?post_type=alertas&#038;p=327298</guid>
-
-					<description><![CDATA[ANTECENDENTE: Fecha y hora de la ocurrencia Estudio Técnico DIC 2018 El Instituto Geológico, Minero y Metalúrgico, a través de su Informe N.º A6854 “Caída de Rocas del Cerro Aparinacu, sector La Quinta Boliviana, Distrito Ascensión”, informó que las viviendas del barrio la Quinta Boliviana se ubica al pie de la ladera del cerro Aparinacu [&#8230;]]]></description>
-										<content:encoded><![CDATA[<p><strong><u>ANTECENDENTE:</u></strong></p>
-<table width="588">
-<tbody>
-<tr>
-<td width="130"><strong>Fecha y hora de la ocurrencia</strong></td>
-<td width="457">
-<p style="text-align: center;"><strong>Estudio Técnico</strong></p>
-</td>
-</tr>
-<tr>
-<td width="130"><strong>DIC 2018</strong></td>
-<td width="457">El Instituto Geológico, Minero y Metalúrgico, a través de su Informe N.º A6854 “Caída de Rocas del Cerro Aparinacu, sector La Quinta Boliviana, Distrito Ascensión”, informó que las viviendas del barrio la Quinta Boliviana se ubica al pie de la ladera del cerro Aparinacu en condiciones morfológicas con pendiente escarpado de más de 45°, constituida principalmente por roca caliza muy fracturada y meteorizada, considerándose zona critica. de muy alto peligro a eventos por movimientos en masa. Por lo que se encuentra en Peligro Inminente ante la presencia de lluvias intensas y/o excepcionales y sismos.</td>
-</tr>
-</tbody>
-</table>
-<p><strong><u>HECHOS:</u></strong></p>
-<table width="588">
-<tbody>
-<tr>
-<td width="130"><strong>Fecha y hora de la ocurrencia</strong></td>
-<td width="457">
-<p style="text-align: center;"><strong>Descripción</strong></p>
-</td>
-</tr>
-<tr>
-<td width="130"><strong>16/12/2026</strong></p>
-<p><strong>18:30 horas</strong></td>
-<td width="457">Se registró un deslizamiento de masa que ocasionó daños a la vida y a la salud de las personas y daños materiales (viviendas e infraestructura de transporte) en el sector Quinta Boliviana, distrito de Ascensión, provincia de Huancavelica.</td>
 </tr>
 </tbody>
 </table>

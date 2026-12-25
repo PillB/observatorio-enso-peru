@@ -12,7 +12,7 @@
 	<atom:link href="https://portal.indeci.gob.pe/emergencias/feed/?s=boletin+informativo" rel="self" type="application/rss+xml" />
 	<link>https://portal.indeci.gob.pe</link>
 	<description>Defensa Civil, Tarea de Todos</description>
-	<lastBuildDate>Fri, 25 Dec 2026 01:16:10 +0000</lastBuildDate>
+	<lastBuildDate>Fri, 25 Dec 2026 03:35:40 +0000</lastBuildDate>
 	<language>es-PE</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
@@ -20,6 +20,21 @@
 	1	</sy:updateFrequency>
 	<generator>https://wordpress.org/?v=6.5.5</generator>
 	<item>
+		<title>BOLETÍN INFORMATIVO SÍSMICO NACIONAL Nº 887-2026 del 24 de diciembre de 2026.pdf</title>
+		<link>https://portal.indeci.gob.pe/emergencias/boletin-informativo-sismico-nacional-no-887-2026-del-24-de-diciembre-de-2026-pdf/</link>
+		
+		<dc:creator><![CDATA[COEN COMUNICACIONES]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 03:35:40 +0000</pubDate>
+				<guid isPermaLink="false">https://portal.indeci.gob.pe/?post_type=alertas&#038;p=328008</guid>
+
+					<description><![CDATA[BOLETÍN INFORMATIVO SÍSMICO NACIONAL Nº 887-2026 del 24 de diciembre de 2026.pdf]]></description>
+										<content:encoded><![CDATA[<p>BOLETÍN INFORMATIVO SÍSMICO NACIONAL Nº 887-2026 del 24 de diciembre de 2026.pdf</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
 		<title>BOLETÍN INFORMATIVO SÍSMICO NACIONAL Nº 886-2026 del 24 de diciembre de 2026.pdf</title>
 		<link>https://portal.indeci.gob.pe/emergencias/boletin-informativo-sismico-nacional-no-886-2026-del-24-de-diciembre-de-2026-pdf/</link>
 		
@@ -209,21 +224,6 @@
 
 					<description><![CDATA[2026Fecha local24-12-2026Hora local02:40:46Magnitud4.7Intensidad (IMM)III AtalayaEpicentro(Continente)Raimondi, Atalaya &#8211; UcayaliLatitud (°)-10.71Longitud (°)-73.67Referencia10 km al E de Atalaya, Atalaya &#8211; UcayaliProfundidad (km)129FuenteIGPFecha UTC24-12-2026Hora UTC07:40:46DHN-]]></description>
 										<content:encoded><![CDATA[<p>2026Fecha local24-12-2026Hora local02:40:46Magnitud4.7Intensidad (IMM)III AtalayaEpicentro(Continente)Raimondi, Atalaya &#8211; UcayaliLatitud (°)-10.71Longitud (°)-73.67Referencia10 km al E de Atalaya, Atalaya &#8211; UcayaliProfundidad (km)129FuenteIGPFecha UTC24-12-2026Hora UTC07:40:46DHN-</p>
-]]></content:encoded>
-					
-		
-		
-			</item>
-		<item>
-		<title>BOLETÍN INFORMATIVO SÍSMICO NACIONALN° 881-2026-INDECI/COEN</title>
-		<link>https://portal.indeci.gob.pe/emergencias/boletin-informativo-sismico-nacionaln-881-2026-indeci-coen/</link>
-		
-		<dc:creator><![CDATA[COEN COMUNICACIONES]]></dc:creator>
-		<pubDate>Thu, 24 Dec 2026 02:11:31 +0000</pubDate>
-				<guid isPermaLink="false">https://portal.indeci.gob.pe/?post_type=alertas&#038;p=327933</guid>
-
-					<description><![CDATA[2026Fecha local23-12-2026Hora local20:53:06Magnitud4.0Intensidad (IMM)Epicentro(Continente)San Pedro De Larcay, Sucre &#8211; AyacuchoLatitud (°)-14.24Longitud (°)-73.62Referencia14 km al S de Soras, Sucre &#8211; AyacuchoProfundidad (km)100FuenteIGPFecha UTC24-12-2026Hora UTC01:53:06DHN-]]></description>
-										<content:encoded><![CDATA[<p>2026Fecha local23-12-2026Hora local20:53:06Magnitud4.0Intensidad (IMM)Epicentro(Continente)San Pedro De Larcay, Sucre &#8211; AyacuchoLatitud (°)-14.24Longitud (°)-73.62Referencia14 km al S de Soras, Sucre &#8211; AyacuchoProfundidad (km)100FuenteIGPFecha UTC24-12-2026Hora UTC01:53:06DHN-</p>
 ]]></content:encoded>
 					
 		

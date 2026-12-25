@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-25T03:28:06+00:00",
+ "at": "2026-12-25T03:48:59+00:00",
  "result": "ok",
- "reachable": "101/108",
+ "reachable": "99/106",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -17,7 +17,7 @@
   "unsa": "1/1",
   "enfen-docs": "4/11",
   "imarpe-repo": "30/30",
-  "coen-docs": "34/34",
+  "coen-docs": "32/32",
   "enlaces": "3/3"
  },
  "failures": [
@@ -84,8 +84,8 @@
   "empty": 1,
   "http-403": 2,
   "http-4xx": 1,
-  "ok": 1,
-  "timeout": 1
+  "http-5xx": 1,
+  "ok": 1
  },
- "carried": 24
+ "carried": 26
 }
