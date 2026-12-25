@@ -111,7 +111,7 @@ function capacidad(codigo, interno, ahora) {
   if (!estados.length) return { texto: 'Sin agencias en la zona', perdida: 0 };
   const abren = estados.filter((e) => e === 'abierta' || e === 'restringida').length, sinDato = estados.filter((e) => !e).length;
   if (sinDato === estados.length) return { texto: `Sin dato (${sinDato} ${sinDato === 1 ? 'agencia' : 'agencias'})`, perdida: 0 };
-  return { texto: `${abren} de ${estados.length} agencias${sinDato ? `; ${sinDato} sin dato` : ''}`, perdida: 1 - abren / (estados.length - sinDato) };
+  return { texto: `${abren} de ${estados.length} agencias${sinDato ? `; ${sinDato} sin dato` : ''}`, perdida: (estados.length - sinDato - abren) / estados.length };
 }
 
 function recuperacion(codigo, interno) {
