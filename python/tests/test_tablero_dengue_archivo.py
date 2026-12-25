@@ -243,6 +243,14 @@ def test_una_lectura_con_menos_semanas_que_la_anterior_se_rechaza(lectura, tmp_p
         dengue.arma(corta, tmp_path, ese_dia(corta))
 
 
+def test_un_corte_mas_viejo_se_rechaza_aunque_se_haya_perdido_el_anio_guardado(lectura, tmp_path):
+    """Queda ``cortes.json`` y falta ``casos/2026.json``. Falla si entonces lo de ayer entra como nuevo."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    (tmp_path / "casos/2026.json").unlink()
+    with pytest.raises(den_archivo.Rechazada, match="más viejo que el del 2026-12-24 ya leído"):
+        dengue.arma(otra(lectura, 23), tmp_path, AHORA)
+
+
 def test_un_corte_que_todavia_no_llega_se_rechaza(lectura, tmp_path):
     """En Lima todavía es 24. Falla si entra: hasta ese día, todas las lecturas buenas serían «más viejas» y se rechazarían."""
     with pytest.raises(den_archivo.Rechazada, match="todavía no llega"):
@@ -318,6 +326,15 @@ def test_si_cambian_muchos_distritos_se_nombran_los_diez_mayores(lectura, cuanto
                                       {"corte": "2026-12-31", "semanas": 48, "casos": antes})
     assert [a["texto"].partition(",")[0] for a in avisos[:10]] == [den_lista.lugar(c)["nombre"] for c in codigos[::-1][:10]]
     assert [a["texto"].partition("al otro: ")[2] for a in avisos[10:]] == mas
+
+
+def test_el_que_mas_cambio_en_doce_semanas_se_nombra_primero(lectura):
+    """El primer distrito pierde 600 casos por semana en siete semanas y 60 en las cuatro últimas; el otro, 100 en las cuatro. Falla si
+    se ordenan solo por las últimas: con más de diez, el mayor quedaría entre los que no se nombran."""
+    antes = {"150101": [0] * 36 + [600] * 7 + [0] + [60] * 4, "150102": [0] * 44 + [100] * 4}
+    avisos = den_archivo.por_distrito(lectura._replace(corte=date(2027, 1, 1), casos={c: [0] * 48 for c in antes}),
+                                      {"corte": "2026-12-31", "semanas": 48, "casos": antes})
+    assert [a["texto"].partition(",")[0] for a in avisos] == [den_lista.lugar(c)["nombre"] for c in antes]
 
 
 @pytest.mark.parametrize("cerradas, avisa", [(3, False), (4, True)])

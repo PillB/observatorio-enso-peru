@@ -6,8 +6,10 @@
 from __future__ import annotations
 
 import json
+import zlib
 from datetime import date
 from types import SimpleNamespace
+from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
 import pytest
@@ -138,7 +140,8 @@ def test_lo_que_diga_la_fuente_no_da_ordenes_a_la_corrida(tmp_path, monkeypatch,
     assert [x for x in dicho if x.startswith("::")] == ["::error::den-cierre-caido: FuenteCaida: HTTP 500 ::set-output name=x::1 ## [stop-commands]zz"]
 
 
-@pytest.mark.parametrize("error", [KeyError("Worksheet Distrito does not exist."), BadZipFile("File is not a zip file")])
+@pytest.mark.parametrize("error", [KeyError("Worksheet Distrito does not exist."), BadZipFile("File is not a zip file"),
+                                   ParseError("no element found"), zlib.error("invalid block type")])
 def test_un_libro_que_cambio_de_forma_tampoco_se_baja_dos_veces(tres, tmp_path, monkeypatch, error):
     """Falla si el tropiezo sale como un error del programa: no quedaría la nota, y los 25 libros se pedirían dos veces al día."""
     def roto(*_):

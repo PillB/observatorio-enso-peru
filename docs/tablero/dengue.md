@@ -160,8 +160,9 @@ brotes: con menos, uno o dos lo cambian todo.
 guardar su lista con los conteos completos dejaría deducir algunos. En la prueba hacia atrás, donde sí los ven, encuentran 1,2 puntos más
 de los inicios (el de cuatro semanas) y 2,4 más (el de dos). Hay que restarle eso a la ventaja que salga aquí. Contra esos mapas, la
 primera alarma habría sonado en 4 de los 74 tramos y en 6 de los 75. Y en las semanas con menos de 50 distritos en «más casos», el mapa
-de cuatro semanas del registro es la misma lista: ahí no compara nada. Que la primera alarma no suene dice que el modelo no se dañó, no
-que le gane a un mapa.
+de cuatro semanas del registro es la misma lista: ahí no compara nada. Fuera de esas semanas, que la primera alarma no suene dice que el
+modelo no se dañó, no que le gane a un mapa: con el orden del modelo cambiado al azar o puesto al revés, habría sonado en 62 de los 74
+tramos y en 59 de los 75.
 
 **Límite de esa medida.** Si alguien fumiga donde la lista dice, habrá menos casos ahí y parecerá que la lista falló. Para saberlo
 hace falta anotar qué se hizo en cada distrito, y ese registro no existe.

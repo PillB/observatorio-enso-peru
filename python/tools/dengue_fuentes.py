@@ -24,6 +24,7 @@ import sys
 import tempfile
 import threading
 import time
+import zlib
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable
@@ -190,8 +191,9 @@ def por_semana(filas: Iterable[tuple], anio: int) -> dict[str, list[int]]:
 HASTA_SEMANA = 26
 
 
-#: Con qué se tropieza si un libro cambió de forma o llegó roto. Se trata como cualquier otra falla de la fuente.
-OTRA_FORMA = (ValueError, LookupError, TypeError, AttributeError, BadZipFile)
+#: Con qué se tropieza si un libro cambió de forma o llegó roto (``SyntaxError`` es el de un XML cortado). Se trata como cualquier
+#: otra falla de la fuente.
+OTRA_FORMA = (ValueError, LookupError, TypeError, AttributeError, SyntaxError, BadZipFile, zlib.error)
 
 
 def _todavia_no(archivo: Path, anio: int, hoy: date) -> bool:

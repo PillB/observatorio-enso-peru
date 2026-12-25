@@ -115,8 +115,8 @@ def _conocidos(casos: dict, codigo: str, semanas: list[tuple[int, int]], corte: 
 
 
 def _diferencia(pares: list[tuple[float, float]]) -> float:
-    """Los casos que ganó o perdió en el primer par (antes, ahora) que cambió demasiado; 0 si ninguno."""
-    return next((b - a for a, b in pares if abs(b - a) >= DESDE and max(a, b) >= VECES * min(a, b)), 0.0)
+    """Los casos que ganó o perdió en el par (antes, ahora) que más cambió, de los que cambiaron demasiado; 0 si ninguno."""
+    return max((b - a for a, b in pares if abs(b - a) >= DESDE and max(a, b) >= VECES * min(a, b)), key=abs, default=0.0)
 
 
 def por_distrito(m: Lectura, antes: dict) -> list[dict]:
