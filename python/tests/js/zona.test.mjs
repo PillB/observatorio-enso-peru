@@ -269,6 +269,61 @@ it('Mi zona dice el nivel de hoy y, si sube en los próximos días, «luego …�
   assert.ok(touches(a, '20', NOW), 'un lugar que solo tiene zonas mañana sigue tocado: el aviso ya está vigente');
 });
 
+// La lista de avisos de un lugar. Los avisos son sintéticos: sin zonas, tocan Piura con el nivel que se indica.
+const { alertList } = await import('../../../public/assets/js/zona.js');
+const NIVEL = ['Verde', 'Amarillo', 'Naranja', 'Rojo'];
+const avisoDe = (n, rank) => ({ title: `Aviso ${n}`, institution: 'SENAMHI', url: 'https://www.senamhi.gob.pe/', date: '2026-12-18T12:00:00Z',
+  ...(typeof rank === 'string' ? { levelStatus: { code: rank, label: rank } } : { severity: { rank, label: NIVEL[rank] } }), geo: { places: [{ code: '20' }] } });
+const DIA18 = Date.parse('2026-12-18T20:00:00Z');
+const titulos = (h) => [...String(h).matchAll(/>(Aviso \d+)</g)].map((m) => Number(m[1].slice(6)));
+
+it('Mi zona pone primero el aviso rojo aunque la fuente lo mande noveno', () => {
+  const ocho = [1, 'no-aplica', 1, 2, 1, 2, 1, 0].map((r, i) => avisoDe(i + 1, r));
+  const lista = alertList([...ocho, avisoDe(9, 3)], '20', DIA18);
+  assert.deepEqual(titulos(lista), [9, 4, 6, 1, 3, 5, 7, 8]); // el 2 es una detección: queda para «1 más»
+  assert.match(String(lista), /Y 1 más en/);
+});
+
+it('Mi zona nunca deja un rojo en «y tantos más», tampoco el que llega a rojo mañana', () => {
+  const diez = Array.from({ length: 10 }, (_, i) => avisoDe(i + 2, 3));
+  assert.deepEqual(titulos(alertList([avisoDe(1, 1), ...diez], '20', DIA18)), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  // Hoy amarillo en Piura y mañana rojo: va antes que ocho naranjas.
+  const sube = { ...avisoDe(99, 3), detail: { zones: [
+    { from: '2026-12-18T05:00:00Z', until: '2026-12-19T04:59:59Z', levels: { 1: ['200101'] } },
+    { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['200101'] } }] } };
+  const lista = alertList([...Array.from({ length: 8 }, (_, i) => avisoDe(i + 1, 2)), sube], '20', DIA18);
+  assert.equal(titulos(lista)[0], 99);
+  assert.match(String(lista), /Amarillo aquí, luego Rojo/);
+  // Entre dos que alcanzan rojo, primero el de hoy, aunque la fuente mande antes el de mañana.
+  assert.deepEqual(titulos(alertList([sube, avisoDe(1, 3)], '20', DIA18)), [1, 99]);
+  const manana = { ...sube, detail: { zones: sube.detail.zones.slice(1) } }; // «Rojo próximo aquí»: hoy nada
+  assert.deepEqual(titulos(alertList([manana, sube, avisoDe(1, 3)], '20', DIA18)), [1, 99, 99]);
+  assert.match(String(alertList([manana, sube], '20', DIA18)), /luego Rojo[^]*Rojo próximo aquí/);
+});
+
+it('un aviso cuyo nivel no se conoce puede ser rojo: va tras los rojos y nunca se corta', () => {
+  // Las razones de severity.STATUS; una razón que esta página no conoce se trata igual.
+  for (const razon of ['no-leido', 'pendiente', 'multinivel', 'en-evaluacion', 'sin-regla', 'una-razon-nueva']) {
+    const lista = alertList([...Array.from({ length: 9 }, (_, i) => avisoDe(i + 1, 2)), avisoDe(10, razon), avisoDe(11, 3)], '20', DIA18);
+    assert.deepEqual(titulos(lista), [11, 10, 1, 2, 3, 4, 5, 6], razon);
+  }
+  const muchos = [avisoDe(1, 1), ...Array.from({ length: 9 }, (_, i) => avisoDe(i + 2, 'no-leido'))];
+  assert.deepEqual(titulos(alertList(muchos, '20', DIA18)), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
+});
+
+it('un aviso de un tipo sin niveles va al final pero siempre se ve; una detección sí se puede cortar', () => {
+  // Como un oleaje especial de la DHN: el sitio no le asigna un nivel, y no por eso es menos que un verde.
+  const nueve = Array.from({ length: 9 }, (_, i) => avisoDe(i + 2, 1));
+  const lista = alertList([avisoDe(1, 'sin-escala'), ...nueve], '20', DIA18);
+  assert.deepEqual(titulos(lista), [2, 3, 4, 5, 6, 7, 8, 9, 1]);
+  assert.match(String(lista), /Y 1 más en/);
+  // Tres de esos no sacan a los naranjas.
+  const tres = [11, 12, 13].map((n) => avisoDe(n, 'sin-escala')), naranjas = [1, 2, 3].map((n) => avisoDe(n, 2)), rojos = [4, 5, 6, 7, 8].map((n) => avisoDe(n, 3));
+  assert.deepEqual(titulos(alertList([...tres, ...naranjas, ...rojos], '20', DIA18)), [4, 5, 6, 7, 8, 1, 2, 3, 11, 12, 13]);
+  for (const razon of ['no-aplica', 'no-calculado'])
+    assert.deepEqual(titulos(alertList([avisoDe(1, razon), ...nueve], '20', DIA18)), [2, 3, 4, 5, 6, 7, 8, 9], razon);
+});
+
 // Escribir un nombre y pulsar Enter, sin tomarlo de la lista (lo que hace casi todo el mundo). Nombres del catálogo
 // publicado (assets/historico/resumen.json), comprobados a mano: Piura es departamento (20), provincia (2001) y
 // distrito (200101); Castilla es provincia de Arequipa (0404) y distrito de Piura (200104).
