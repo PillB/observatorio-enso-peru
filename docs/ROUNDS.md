@@ -56,6 +56,23 @@ un commit nuevo, `recolector-kit` arma el kit y se ejecuta `ACTUALIZAR` en el eq
 4. Con dos equipos, un aviso no dice cuál mirar. Trade-off T16.
 5. El informe de `VERIFICAR`, que se envía a quien mantiene el sitio, también lo decía. Fixed: `test_check_report_does_not_name_the_computer`. La carpeta de instalación sigue en ese informe, porque hace falta para arreglar el equipo, y el programa no lo publica: Trade-off T16.
 
+## 2026-12-24 · Un lugar común para los pronósticos propios en «Lo que viene»
+
+Dos hilos (tormentas y dengue) pidieron a la vez una línea en la misma pantalla. No se abrió ninguna puerta de
+`REVIEW_ROLES.md` con sesiones aparte: la lista queda vacía y nada cambia en el sitio hasta que alguien se registre.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | La lista de subpestañas ya evitó que dos personas tocaran `app.js`. Se repite la idea | `la lista del sitio está bien escrita…` en `tablero-avances.test.mjs` |
+| R1 | Meta: sumar un pronóstico con una línea y un módulo, sin que la pantalla de 1366 × 768 se desborde | `test_un_mal_dia_con_dos_lineas_propias_cabe_en_una_vista` |
+| R2 | No aplica: no hay fuente externa | Sin prueba: no hay conclusión |
+| R3 | Dos lugares, medidos con un mal día. En «Medidas y señales» una sola línea llevaba la página a 804 px de alto. Debajo de «Riesgo, capacidad y recuperación» caben dos; tres llegan a 781 px con letra ancha | La misma |
+| R4 | Cinco dudas: documento que falta, módulo roto, texto con etiquetas, sedes que salgan o queden sin sesión, y pedidos repetidos en cada dibujo | `test_si_falta_un_documento…`, `una tarjeta rota…`, `test_sin_sesion_no_se_pide…`, `sin sesión no pide nada…` |
+| R5 | `avances.js`, `tarjetas.js` y una línea en `pantalla2.js` | Las mismas |
+| R6 | Seis mutaciones y un control. Una sobrevivió, la del freno entre pedidos: faltaba probar dos dibujos seguidos | `sin sesión no pide nada; con ella, una vez por plazo…` |
+| R7 | Si el módulo cambia de forma, su línea dice qué le falta. Si la descarga cae, queda el último documento y el módulo juzga su edad | `una tarjeta rota dice por qué…` |
+| R8 | Informe en el PR. Sin verificar: los módulos reales, que aún no existen | Sin prueba: es un informe |
+
 ## 2026-12-24 · Las listas de la versión B no se veían, y los botones del tutorial
 
 Aviso del propietario: al cambiar «Todo el sitio» de la versión A a la B, las pestañas no abrían sus listas. PR
