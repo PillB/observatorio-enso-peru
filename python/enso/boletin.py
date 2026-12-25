@@ -39,6 +39,7 @@ from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any, Optional
 
+from . import corroboracion
 from .zonas import active_levels, by_unit, later_starts, split_levels
 
 SCHEMA = "enso-boletin/1"
@@ -71,6 +72,8 @@ RULES = [
     {"rule": "departamento-sube", "when": "Un departamento sube a naranja o a rojo", "tier": "inmediata"},
     {"rule": "aviso-sube", "when": "Un aviso sube a naranja o a rojo", "tier": "inmediata"},
     {"rule": "aviso-empieza", "when": "Un aviso naranja o rojo que se esperaba empieza a regir", "tier": "inmediata"},
+    {"rule": "una-sola-fuente", "when": "Un aviso rojo o naranja que por ahora lleva un solo canal oficial: no se espera al "
+                                        "segundo; el asunto y el texto dicen «una sola fuente»", "tier": "inmediata"},
     {"rule": "enfen-estado", "when": "El ENFEN cambia de estado (por ejemplo, de Vigilancia a Alerta)", "tier": "inmediata"},
     {"rule": "aviso-cancelado", "when": "Se cancela un aviso naranja o rojo que ya se había comunicado", "tier": "inmediata"},
     {"rule": "resumen", "when": "Avisos amarillos o sin nivel, departamentos que bajan, un comunicado del ENFEN sin cambio "
@@ -358,9 +361,16 @@ def level_words(label: Optional[str]) -> tuple[str, str]:
     return "", ""
 
 
+def alone(e: dict) -> str:
+    """« (una sola fuente)» si el aviso es naranja o rojo (o se canceló) y solo lo lleva un canal oficial; si no, «»."""
+    return f" ({corroboracion.SINGLE})" if e.get("single") and (e["rank"] >= 2 or e["phase"] == "cancelado") else ""
+
+
 def new_aviso(e: dict) -> str:
-    """«Nuevo aviso rojo del SENAMHI, difundido por el INDECI», «Nuevo aviso del SENAMHI (nivel 4)»."""
+    """«Nuevo aviso rojo del SENAMHI, difundido por el INDECI», «Nuevo aviso del SENAMHI (nivel 4, una sola fuente)».
+    La marca va junto al nivel, antes del lugar: el asunto del correo corta el texto a los 90 caracteres."""
     adj, note = level_words(e.get("level"))
+    note = f"{note[:-1]}, {corroboracion.SINGLE})" if note and alone(e) else note or alone(e)
     return " ".join(filter(None, [f"Nuevo aviso{adj}", issued_by(e)])) + note
 
 
@@ -381,10 +391,20 @@ def short(t: str, n: int = 140) -> str:
     return t if len(t) <= n else t[: n - 1].rstrip() + "…"
 
 
+def _witnesses(it: dict, ev: dict) -> list[dict]:
+    return corroboracion.witnesses(it, ev, {d: rank_in(ev, d) for d in ev["deps"]})
+
+
+def _mark_sources(evs, wits: list[dict]) -> None:
+    for ev in evs:
+        corroboracion.mark(ev, wits, rank_in)
+
+
 def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict], int]:
     """(avisos activos relacionados con El Niño, reportes de daños de las últimas 72 h, otros avisos activos)."""
     group = next((g for g in (feed or {}).get("groups") or [] if g.get("id") == "alertas"), {}) or {}
     merged: dict[str, dict] = {}
+    wits: list[dict] = []
     reports, others = [], 0
     for it in group.get("items") or []:
         ph = phase(it, now)
@@ -416,6 +436,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             "places": fine[:8], "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
             **zf,
         }
+        wits += _witnesses(it, ev)
         old = merged.get(key)
         if old is None:
             merged[key] = ev
@@ -432,6 +453,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         if "cancelado" in (main["phase"], other["phase"]):
             main["phase"] = "cancelado"
         merged[key] = main
+    _mark_sources(merged.values(), wits)
     evs = sorted(merged.values(), key=lambda e: (e["phase"] == "cancelado", -e["rank"], e["phase"] == "proxima",
                                                  -(_dt(e["date"]) or now).timestamp()))
     reports.sort(key=lambda r: r["date"] or "", reverse=True)
@@ -705,6 +727,17 @@ def clean_state(st: Any) -> Optional[dict]:
     return out if out["deps"] or out["events"] or out["enfen"]["status"] else None
 
 
+def _flag(single) -> dict:
+    """``{"single": true}`` en el cambio, para que n8n conserve la marca al juntar los de varias ediciones."""
+    return {"single": True} if single else {}
+
+
+def _dep_alone(doc: dict, code: str, rank: int, up: bool) -> str:
+    """« (una sola fuente)» si el departamento sube a naranja o a rojo solo por avisos que lleva un único canal."""
+    backed = corroboracion.backed_at(doc.get("events") or [], code, rank, rank_in)
+    return f" ({corroboracion.SINGLE})" if up and rank >= 2 and not backed else ""
+
+
 def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
     """Lo que cambió entre dos estados, cada cambio con su regla: «inmediata» (se avisa al momento) o «resumen»
     (va en el resumen diario). Sin estado anterior: un solo cambio «inicial»."""
@@ -731,10 +764,11 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
         if a == b:
             continue
         up = b > a
+        single = _dep_alone(doc, s["code"], b, up)
         txt = (f"{s['name']} {'sube' if up else 'baja'} de {LEVELS[a][1].lower()} a {LEVELS[b][1].lower()}"
-               + (f": {join_es(s['hazards'][:3])}" if up and s["hazards"] else "") + ".")
+               + single + (f": {join_es(s['hazards'][:3])}" if up and s["hazards"] else "") + ".")
         out.append({"rule": "departamento-sube" if up else "departamento-baja", "dep": s["code"], "deps": [s["code"]], "from": a,
-                    "tier": "inmediata" if up and b >= 2 else "resumen", "rank": b, "text": txt})
+                    "tier": "inmediata" if up and b >= 2 else "resumen", "rank": b, "text": txt, **_flag(single)})
     pev = prev.get("events") or {}
     for e in doc.get("events") or []:
         old = pev.get(e["key"])
@@ -742,24 +776,24 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
         if e["phase"] == "cancelado":
             if old and old.get("phase") != "cancelado":
                 out.append({"rule": "aviso-cancelado", "tier": "inmediata" if old.get("rank", 0) >= 2 else "resumen",
-                            "deps": e["deps"], "key": e["key"],
-                            "text": f"Cancelado: {e['title']} ({issuer(e)})."})
+                            "deps": e["deps"], "key": e["key"], **_flag(alone(e)),
+                            "text": f"Cancelado{alone(e)}: {e['title']} ({issuer(e)})."})
             continue
         if old is None:
             out.append({"rule": "aviso-nuevo", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
-                        "deps": e["deps"], "key": e["key"],
+                        "deps": e["deps"], "key": e["key"], **_flag(alone(e)),
                         "text": f"{new_aviso(e)}: {e['what']} en {place}"
                                 + (f", desde {when(e['from'])}" if e["phase"] == "proxima" and e["from"] else
                                    f", hasta {when(e['until'])}" if e["until"] else "") + "."})
         elif e["rank"] > old.get("rank", 0):
             out.append({"rule": "aviso-sube", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
-                        "deps": e["deps"], "key": e["key"],
-                        "text": f"Sube a {lower_first(e['level'])}: {e['title']} ({issuer(e)})."})
+                        "deps": e["deps"], "key": e["key"], **_flag(alone(e)),
+                        "text": f"Sube a {lower_first(e['level'])}{alone(e)}: {e['title']} ({issuer(e)})."})
         elif old.get("phase") == "proxima" and e["phase"] in ("vigente", "en-curso"):
             # El aviso esperado ya rige: cambia el «cuándo» del departamento aunque el nivel sea el mismo.
             out.append({"rule": "aviso-empieza", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
-                        "deps": e["deps"], "key": e["key"],
-                        "text": f"Ya rige: {e['title']} ({issuer(e)})"
+                        "deps": e["deps"], "key": e["key"], **_flag(alone(e)),
+                        "text": f"Ya rige{alone(e)}: {e['title']} ({issuer(e)})"
                                 + (f", hasta {when(e['until'])}" if e["until"] else "") + "."})
     out = fold_departments(out)
     order = {"inmediata": 0, "resumen": 1}
@@ -991,6 +1025,22 @@ def unsubscribe_footer(site: str) -> str:
               12, MUTED, "8px 0 0")
 
 
+def single_text(doc: dict) -> str:
+    """Los avisos rojos o naranjas con una sola fuente y qué quiere decir, en una línea; «» si no hay."""
+    n = doc.get("singleSource")
+    if not n:
+        return ""
+    more = f"; y {n['more']} más" if n["more"] else ""
+    return f"{n['title']}: {'; '.join(n['items'])}{more}. {n['text']}"
+
+
+def _single_html(doc: dict) -> str:
+    """El mismo texto, fuera de los bloques que n8n cambia o quita: llega en todos los correos sin reimportar el flujo."""
+    text = single_text(doc)
+    return (f'<div class="soft" style="background-color:#eef3f6;padding:8px 12px;margin:0 0 14px"><div class="tx" '
+            f'style="font:13px/1.45 {FONT};color:#1f1f1f">{_e(text)}</div></div>') if text else ""
+
+
 def email_html(doc: dict, site: str) -> str:
     """Correo del boletín: una columna fluida de 600 px como máximo (se lee igual en 320 px que en una pantalla
     grande sin media queries, que Gmail quita en cuentas que no son de Google), tablas para la estructura (Outlook
@@ -1116,6 +1166,7 @@ a{{color:{BRAND}}}
 <div style="font:14px/1.4 {FONT};color:#ffffff">Edición N° {doc["edition"]} · corte {_e(when(doc["cutoff"]))} (hora de Lima)</div></td></tr>
 <tr><td class="pad" style="padding:16px 20px">
 <!--cambios-->{ch_block}<!--/cambios-->
+{_single_html(doc)}
 {_p("<strong>En una frase:</strong> " + _e(doc.get("summary") or ""), 16, "#1f1f1f", "0 0 14px") if doc.get("summary") else ""}
 <table role="presentation" class="lv" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 6px;table-layout:fixed"><tr>{counters}</tr></table>
 {_p("Departamentos según el nivel más alto de sus avisos oficiales vigentes o próximos (de 25).", 12, MUTED, "0 0 14px")}
@@ -1189,6 +1240,7 @@ def email_text(doc: dict, site: str) -> str:
     ch = [x for x in doc.get("changes") or [] if x["rule"] != "inicial"]
     if ch:
         out += ["Qué cambió:"] + [f"- {x['text']}" for x in ch[:8]] + [""]
+    out += list(filter(None, [single_text(doc)])) + [""]
     out += [f"{x['title']}: {x.get('brief', x['text']) if x['id'] == 'avisos' else x['text']}" for x in doc["headline"]
             if x["id"] != "avisos" or x.get("brief", x["text"])] + ["", "Los más críticos:"]
     for s in [s for s in doc["segments"] if s["rank"] >= 0][:TOP]:
@@ -1253,7 +1305,7 @@ def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[di
         "enso": enso, "scenario": scen, "counts": counts, "segments": segs, "events": evs, "reports": reports[:30],
         "top": TOP, "legend": [{"rank": r, "color": LEVELS[r][0], "label": LEVELS[r][1], "text": t} for r, t in LEGEND],
         "order": ORDER, "rules": RULES, "guidance": GUIDANCE, "guidanceSource": GUIDANCE_SOURCE,
-        "timeline": timeline(evs, now),
+        "timeline": timeline(evs, now), "singleSource": corroboracion.note(evs, DEP_NAMES),
     }
     doc["summary"] = summary_line(enso, segs, counts)
     doc["headline"] = headline(enso, segs, evs, reports, scen)

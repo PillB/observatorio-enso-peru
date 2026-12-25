@@ -165,6 +165,9 @@ function guidance(doc, compact = false) {
     <p class="small muted">${doc.guidanceSource || ''}</p></section>`;
 }
 
+/** Lo que hay que saber de un aviso al leerlo: el lugar es aproximado, lo lleva un solo canal oficial. */
+const evCaveats = (e) => (e.approx ? ' · ≈ lugar aproximado' : '') + (e.single && e.rank >= 2 ? ' · una sola fuente' : '');
+
 function segRow(s, events, now) {
   const evs = s.events.map((k) => events[k]).filter(Boolean);
   const sc = s.scenario;
@@ -177,7 +180,7 @@ function segRow(s, events, now) {
     <td data-label="Cuándo">${segWhen(s, now)}</td>
     <td data-label="Fuente">${evs.length ? html`<details class="bol-evs"><summary>${joinEs(inst) || '—'} <span class="muted small">(${evs.length} ${evs.length === 1 ? 'aviso' : 'avisos'})</span></summary>
       <ul>${evs.map((e) => html`<li><span class="lvl lvl-s lvl-${e.rank ? `r${e.rank}` : 'un'}">${e.level || 'Sin nivel'}</span> <a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a>
-        <span class="muted small">${e.institution}${e.alsoBy?.length ? ` (también ${e.alsoBy.join(', ')})` : ''} · ${e.phase === 'proxima' ? `desde ${when(e.from)}` : e.until ? `${Date.parse(e.until) < now ? 'venció' : 'hasta'} ${when(e.until)}` : 'en curso'}${e.approx ? ' · ≈ lugar aproximado' : ''}</span></li>`)}</ul></details>` : '—'}</td>
+        <span class="muted small">${e.institution}${e.alsoBy?.length ? ` (también ${e.alsoBy.join(', ')})` : ''} · ${e.phase === 'proxima' ? `desde ${when(e.from)}` : e.until ? `${Date.parse(e.until) < now ? 'venció' : 'hasta'} ${when(e.until)}` : 'en curso'}${evCaveats(e)}</span></li>`)}</ul></details>` : '—'}</td>
     <td data-label="Riesgo CENEPRED" class="small">${sc.districts ? html`<span class="bol-risk" role="img" aria-label="${pct} % de sus distritos en riesgo muy alto"><span style="width:${pct}%"></span></span>${F.fmtNumber(sc.muyAlto)} muy alto · ${F.fmtNumber(sc.alto)} alto <span class="muted">de ${F.fmtNumber(sc.districts)}</span>` : html`<span class="muted">sin escenario</span>`}</td>
     <td data-label="Daños 72 h" class="num">${s.reports}</td></tr>`;
 }
@@ -223,6 +226,14 @@ function changesBlock(doc) {
   if (!ch.length) return '';
   const same = doc.editionAt && doc.editionAt !== doc.cutoff;
   return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${ch.slice(0, 6).map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}</li>`)}</ul>${ch.length > 6 ? html`<p class="small">Y ${ch.length - 6} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
+}
+
+/** Los avisos naranjas o rojos que lleva un solo canal oficial y qué quiere decir eso (python/enso/corroboracion.py). */
+function singleBlock(doc) {
+  const n = doc.singleSource;
+  if (!n) return '';
+  const total = n.items.length + n.more;
+  return html`<details class="more bol-single no-print"><summary>${n.title}: ${total} ${total === 1 ? 'aviso naranja o rojo' : 'avisos naranjas o rojos'}</summary><ul>${n.items.map((t) => html`<li>${t}</li>`)}${n.more ? html`<li>y ${n.more} más</li>` : ''}</ul><p class="small">${n.text}</p></details>`;
 }
 
 function enfenLine(doc, now) {
@@ -274,6 +285,7 @@ function sheet(doc, geo, st, now) {
     ${topHeader(doc, st)}
     ${enfenLine(doc, now)}
     ${changesBlock(doc)}
+    ${singleBlock(doc)}
     <div class="bol-half" data-tour-id="boletin-map">
       <div class="bol-map"><div class="bol-map-head"><strong>Nivel más alto de los avisos oficiales</strong>${variantSwitch(st.variant)}</div>
         ${st.variant === 'mapa' && !geo ? html`<p class="small muted">No se pudo cargar el mapa del Perú: se muestra el mosaico.</p>` : ''}
@@ -346,6 +358,7 @@ function ficha(doc, st, now) {
     <div class="fc-switch">${variantSwitch(st.variant)}</div>
     ${ladder(doc)}
     ${changesBlock(doc)}
+    ${singleBlock(doc)}
     <div class="fc-grid" data-tour-id="boletin-map">
       ${keyMessages(doc)}
       <section class="fc-map" aria-labelledby="fc-map-h"><h3 id="fc-map-h">Dónde</h3>${tileMap(doc.segments, st.sel, now, true)}<div id="bol-dep" aria-live="polite"></div></section>
@@ -391,7 +404,8 @@ function subForm(doc, enabled) {
     <details class="bol-deps"><summary>Solo me interesan algunos departamentos (opcional)</summary><p class="small muted">Sin marcar ninguno, recibe los cambios de todo el país. Los cambios del ENFEN llegan siempre.</p>
       <div class="bol-deps-grid">${deps.map((s) => html`<label><input type="checkbox" name="deps" value="${s.code}" ${enabled ? '' : 'disabled'}> ${s.name}</label>`)}</div></details>
     <label class="bol-hp" aria-hidden="true">Sitio web<input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label>
-    <label class="bol-consent"><input type="checkbox" name="acepto" required ${enabled ? '' : 'disabled'}><span>Acepto que el Observatorio guarde mi correo y mis preferencias solo para mandarme este boletín (Ley 29733). <a href="#bol-privacy">Cómo se usan mis datos</a>.</span></label>
+    <label class="bol-consent"><input type="checkbox" name="acepto" required ${enabled ? '' : 'disabled'}><span>Acepto que el Observatorio guarde mi correo y mis preferencias solo para mandarme este boletín (Ley 29733).</span></label>
+    <p class="small"><button type="button" class="linkish" data-open="bol-privacy">Cómo se usan mis datos y por dónde pasan</button></p>
     <div class="bol-sub-row"><button type="submit" class="btn" ${enabled ? '' : 'disabled'}>${raw(ICON.bell)} Suscribirme</button><span class="small" id="bol-sub-st" role="status" aria-live="polite"></span></div>
   </form>`;
 }
@@ -404,7 +418,9 @@ function deliveryCard(doc, enabled) {
         <li><a href="data/boletin.xml">Canal Atom</a> para lectores de noticias, Slack, Teams o IFTTT: no pide ningún dato.</li>
         <li>«Compartir por WhatsApp» (arriba) manda el resumen al chat o grupo que elija. El envío automático por WhatsApp necesita la API de pago de Meta y queda para una segunda fase.</li>
         <li><a href="data/boletin-correo.html" target="_blank" rel="noopener">Así se ve el correo</a>, con un mapa de cuadros que se lee en cualquier programa de correo.</li></ul>
-        <h3 id="bol-privacy">Sus datos</h3><p class="small">Se guarda solo su correo, los departamentos y la frecuencia que elija, y la fecha en que confirmó. No se comparte con nadie ni se usa para otra cosa. Una suscripción sin confirmar se borra a los 7 días; al darse de baja se borra su correo. Puede pedir ver o borrar sus datos en cualquier momento desde el enlace «Preferencias» de cada correo (Ley 29733 de Protección de Datos Personales).</p></div></div>
+        <h3 id="bol-privacy" tabindex="-1">Sus datos</h3><p class="small">Se guardan su correo, la frecuencia y los departamentos que elija, su aceptación, las fechas (cuándo se anotó, confirmó o cambió algo) y cuántos correos de confirmación se le mandaron. Para frenar abusos se guarda también, hasta el día siguiente, un código que sale de su conexión y no muestra su dirección IP. No se usan para otra cosa.</p>
+        <p class="small">La lista está en Cloudflare, que aloja este sitio. Para mandarle el boletín, su correo y lo que eligió pasan por un servidor de envíos (n8n) en Estados Unidos, que administra un colaborador del Observatorio, y por Gmail, de Google.</p>
+        <p class="small">Una suscripción sin confirmar se borra a los 7 días y darse de baja borra la suya de la lista. Los correos ya enviados quedan en la cuenta de Gmail que los mandó y, por un tiempo, en el registro del servidor de envíos. Cada correo trae un enlace para ver y cambiar sus preferencias y otro para darse de baja (Ley 29733 de Protección de Datos Personales).</p></div></div>
     <details class="more"><summary>Cuándo llega un correo</summary><p>Cada actualización arma una edición nueva solo si algo cambió.</p>
       <div class="table-wrap"><table class="data bol-rules"><thead><tr><th scope="col">Situación</th><th scope="col">Qué se hace</th></tr></thead>
       <tbody>${(doc.rules || []).map((r) => html`<tr><td>${r.when}</td><td><span class="lvl lvl-s lvl-${TIER_MAIL[r.tier]?.[1] || 'un'}">${TIER_MAIL[r.tier]?.[0] || r.tier}</span></td></tr>`)}</tbody></table></div></details>
@@ -668,7 +684,7 @@ export const boletinView = {
         return;
       }
       const op = t.closest('[data-open]');
-      if (op) { const d = document.getElementById(op.dataset.open); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
+      if (op) { const d = document.getElementById(op.dataset.open); if (d) { d.open = true; d.focus({ preventScroll: true }); d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
       const p = t.closest('[data-pick]');
       if (p) { pick(p.dataset.pick); return; }
       const d = t.closest('[data-dep]');

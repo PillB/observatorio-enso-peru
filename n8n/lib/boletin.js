@@ -63,6 +63,9 @@ const addReason = (r, t) => (t ? (r ? `${r} ${t}` : t) : r);
 
 const LEVEL_WORD = { 3: 'rojo', 2: 'naranja', 1: 'amarillo', 0: 'sin nivel', '-1': 'sin avisos' };
 
+/** La marca del cambio que solo lleva un canal oficial (python/enso/corroboracion.py): se conserva al rehacer la frase. */
+const singleMark = (c) => (c.single ? ' (una sola fuente)' : '');
+
 /**
  * Los cambios de varias ediciones, sin lo que se repite ni lo que se deshizo antes de mandarlos: un departamento que
  * subió y volvió a su nivel, un aviso que salió y se canceló, el ENFEN que cambió y volvió, dos comunicados seguidos
@@ -93,7 +96,7 @@ function consolidate(changes, names = {}) {
       if (g.length === 1) { out.push(last); continue; }
       const up = to > from;
       const name = names[last.dep] || String(last.text).split(' ')[0];
-      out.push({ ...last, from, rule: up ? 'departamento-sube' : 'departamento-baja', tier: up && to >= 2 ? 'inmediata' : 'resumen', text: `${name} ${up ? 'sube' : 'baja'} de ${LEVEL_WORD[from]} a ${LEVEL_WORD[to]}.` });
+      out.push({ ...last, from, rule: up ? 'departamento-sube' : 'departamento-baja', tier: up && to >= 2 ? 'inmediata' : 'resumen', text: `${name} ${up ? 'sube' : 'baja'} de ${LEVEL_WORD[from]} a ${LEVEL_WORD[to]}${singleMark(last)}.` });
     } else if (k.startsWith('aviso:')) {
       if (g[0].rule === 'aviso-nuevo' && last.rule === 'aviso-cancelado') continue; // salió y se canceló entre dos correos
       out.push(g[0].rule === 'aviso-nuevo' && last.rule !== 'aviso-nuevo' ? { ...last, tier: g.some((c) => c.tier === 'inmediata') && last.rule !== 'aviso-cancelado' ? 'inmediata' : last.tier } : last);

@@ -7,6 +7,7 @@ roles y textos visibles, no funciones internas de la aplicación.
 
 from __future__ import annotations
 
+import copy
 import functools
 import http.server
 import json
@@ -1340,6 +1341,25 @@ def test_boletin_shows_the_published_counts_order_and_sources(site, browser, bol
     ctx.close()
 
 
+@pytest.mark.parametrize("variant", ["mapa", "ficha"])
+def test_boletin_says_which_warnings_have_a_single_source(site, browser, bol, variant):
+    """Las dos hojas dicen cuáles avisos lleva un solo canal y qué quiere decir; sin ninguno, no aparece nada."""
+    doc = copy.deepcopy(bol)
+    text = "«Una sola fuente» quiere decir <b>algo</b>."
+    doc["singleSource"] = {"title": "Con una sola fuente por ahora", "items": ["inundaciones en Piura (los mapas)"], "more": 2, "text": text}
+    ctx, pg = _bol_page(browser, site, doc, variant=variant)
+    box = pg.locator("#bol-sheet .bol-single")
+    expect(box.locator("summary")).to_have_text("Con una sola fuente por ahora: 3 avisos naranjas o rojos")
+    box.locator("summary").click()
+    expect(box.locator("li").first).to_have_text("inundaciones en Piura (los mapas)")
+    expect(box.locator("p")).to_have_text(text)  # escapado: se lee, no se interpreta
+    assert not pg.errors, pg.errors
+    ctx.close()
+    ctx, pg = _bol_page(browser, site, {**doc, "singleSource": None}, variant=variant)
+    expect(pg.locator(".bol-single")).to_have_count(0)
+    ctx.close()
+
+
 @pytest.mark.parametrize("variant", ["mapa", "mosaico"])
 def test_boletin_map_selects_a_department_and_switches_form(site, browser, bol, variant):
     ctx, pg = _bol_page(browser, site, bol, variant=variant)
@@ -1502,6 +1522,12 @@ def test_boletin_subscription_form_talks_to_the_api(site, browser, bol):
     go(pg, base, "boletin")
     form = pg.locator("#bol-sub")
     expect(form.locator("input[name='email']")).to_be_enabled(timeout=15000)
+    # «Cómo se usan mis datos» lleva al texto. Era un enlace a «#bol-privacy», que el sitio leía como otra pestaña: abría
+    # el Resumen y el texto no se podía leer desde el formulario.
+    form.get_by_role("button", name="Cómo se usan mis datos").click()
+    expect(pg.locator("#bol-privacy")).to_be_focused()
+    expect(pg.locator("#bol-privacy")).to_be_in_viewport()
+    expect(pg.locator(".bol-other")).to_contain_text("por un servidor de envíos (n8n) en Estados Unidos")
     # Sin aceptar, no sale nada; un correo mal escrito tampoco.
     form.locator("input[name='email']").fill("ana@example")
     form.locator("button[type='submit']").click()

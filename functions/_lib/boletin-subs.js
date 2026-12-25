@@ -25,9 +25,11 @@
 // BOLETIN_MAIL_WEBHOOK + BOLETIN_MAIL_WEBHOOK_SECRET (el flujo de n8n «Correo de confirmación», con Gmail). Opcionales:
 // SITE_URL, BOLETIN_DAILY_CAP (correos de confirmación por día, 200).
 //
-// Datos personales (Ley 29733 y su reglamento, D. S. 016-2024-JUS): solo el correo, la frecuencia, los departamentos y
-// las fechas. Sin IP: el tope por conexión usa un hash con sal del día, que se borra al día siguiente. Una suscripción
-// sin confirmar se borra a los 7 días; la baja borra la fila.
+// Datos personales (Ley 29733 y su reglamento, D. S. 016-2024-JUS): el correo, la frecuencia, los departamentos, el
+// texto que se aceptó, las fechas y cuántos correos de confirmación se mandaron. Sin IP: el tope por conexión usa un hash
+// con sal del día, que se borra al día siguiente. Una suscripción sin confirmar se borra a los 7 días; la baja borra la
+// fila. Al mandar un correo, la dirección sale de aquí: pasa por n8n (en AWS, Estados Unidos) y por Gmail, donde quedan
+// los correos enviados. Lo que cambie aquí cambia «Sus datos» en public/assets/js/boletin.js (lo revisa test_boletin.py).
 
 export const FREQS = ['todo', 'importantes', 'diario', 'semanal'];
 export const DEPS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25'];

@@ -98,6 +98,24 @@ desde …»); si algo cambió, sale una edición nueva con la lista de cambios y
 | Avisos amarillos o sin nivel, departamentos que bajan, un comunicado del ENFEN sin cambio de estado, un escenario nuevo del CENEPRED, otro estado de la NOAA | `resumen` | Van en el resumen diario |
 | El mismo aviso difundido por dos instituciones, o una publicación sin cambios | `duplicado` | Nada |
 
+### Una sola fuente
+
+Un aviso rojo o naranja sale por correo en cuanto lo trae una fuente oficial, sin esperar a la segunda. Si por ahora lo
+lleva un solo canal, lo dice: «Nuevo aviso del SENAMHI (nivel 4, una sola fuente): …», en el asunto, en la lista de
+cambios, en el texto para WhatsApp y en una nota del correo y de la hoja que explica qué quiere decir
+(`python/enso/corroboracion.py`).
+
+Se cuentan los *canales*, no las instituciones: el canal de Telegram del SENAMHI, los mapas del SENAMHI (su GeoServer o
+la copia del INDECI son el mismo dato y cuentan como uno), la tabla de avisos del SENAMHI, el portal del INDECI, la DHN,
+el IGP y el PTWC. Un canal respalda un aviso en un departamento si lleva el mismo peligro, con un nivel igual o mayor
+allí, en fechas que se cruzan; y el aviso deja de ser de una sola fuente cuando está respaldado en todos los
+departamentos donde alcanza su nivel.
+
+Por qué no se espera a la segunda (T18 en [TRADEOFFS.md](TRADEOFFS.md)): de los 42 cambios rojos o naranjas de las
+ediciones 73 a 86 (del 20 al 24 de diciembre de 2026) que se pudieron revisar, 35 eran de una sola institución y 12 de un
+solo canal, casi todos de huaicos y de ríos crecidos. Son los que dejan menos tiempo y los que a menudo ningún otro canal
+repite: esperar los habría callado.
+
 ## Correo con n8n y Gmail
 
 El sitio lo publica todo; n8n solo lee `data/boletin.json` del sitio (no depende de que la fuente esté geobloqueada:
@@ -222,7 +240,7 @@ fila al momento.
 | Programas que llenan formularios | Campo trampa invisible, tiempo mínimo de llenado, 5 pedidos por conexión al día y un tope diario total |
 | Enlaces falsificados | Cada enlace lleva una firma (HMAC) con su uso (confirmar, baja, preferencias); uno alterado o de otro uso no sirve |
 | Pedidos desde otra web | Confirmar y cambiar preferencias exigen el mismo origen; la baja en un clic no (así funciona en Gmail) |
-| Datos personales (Ley 29733 y su reglamento, DS 016-2024-JUS) | Solo se guarda el correo, las preferencias y las fechas; se usan solo para el boletín; las pendientes se borran a los 7 días (al suscribirse alguien y cada vez que n8n lee la lista, cada hora; un enlace de confirmación vencido ya no confirma aunque la fila siga); pedir de nuevo el correo renueva el plazo; el aviso de privacidad está junto al formulario |
+| Datos personales (Ley 29733 y su reglamento, DS 016-2024-JUS) | Se guarda el correo, las preferencias, el texto que se aceptó, las fechas y cuántos correos de confirmación se mandaron, en la base D1 de Cloudflare; se usan solo para el boletín. **Salen de esa base al mandar un correo:** pasan por el n8n de un colaborador (AWS, Estados Unidos) y por Gmail; el correo enviado queda en esa cuenta de Gmail y en el registro de ejecuciones de n8n hasta que se poda, también después de la baja. El sitio lo dice en «Sus datos» (junto al formulario) y una prueba compara ese texto con las tablas y los nodos de verdad; las pendientes se borran a los 7 días (al suscribirse alguien y cada vez que n8n lee la lista, cada hora; un enlace de confirmación vencido ya no confirma aunque la fila siga); pedir de nuevo el correo renueva el plazo; el aviso de privacidad está junto al formulario |
 
 ### Puesta en marcha (una vez)
 
