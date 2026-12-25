@@ -39,6 +39,7 @@ BASE_FILTER = "cod_even<>13"
 PAGE = "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos"
 #: Un aviso meteorológico del SENAMHI dura hasta 7 días (un mapa por día).
 MAX_MAPS = 7
+NO_MAPS = "no tiene mapas en el GeoServer del SENAMHI"
 _META = "nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin,cod_fen"
 LIMA = timezone(timedelta(hours=-5))
 
@@ -132,7 +133,7 @@ def read_maps(get: Get, num: int, year: int) -> tuple[list[dict], str]:
         if not feats:
             break
         maps.append(_map_meta(k, feats))
-    return maps, ("" if maps else f"el aviso {num}-{year} no tiene mapas en el GeoServer del SENAMHI")
+    return maps, ("" if maps else f"el aviso {num}-{year} {NO_MAPS}")
 
 
 def zones_of(get: Get, num: int, year: int, k: int) -> Optional[dict[str, int]]:
@@ -298,6 +299,11 @@ class Reader:
                 return [], "omitido: el GeoServer del SENAMHI no respondió antes en esta corrida"
             self.maps[(num, year)] = read_maps(self._ask, num, year)
         return self.maps[(num, year)]
+
+    def failed(self, num: int, year: int) -> bool:
+        """Sus mapas no se pudieron leer: no es lo mismo que no tenerlos."""
+        maps, why = self.maps_for(num, year)
+        return not maps and not why.endswith(NO_MAPS)
 
     def _ask(self, url: str) -> Optional[bytes]:
         """``get``, y anota si el servidor dejó de responder. Una respuesta ilegible no cuenta: es de ese mapa."""

@@ -2732,21 +2732,22 @@ def _answered(attempts: list[dict]) -> bool:
 
 def _new_on_maps(levels, now: datetime, prev: "PreviousPublication", log: EventLog):
     """Lo que ``senamhi_idesep.apply`` usa para agregar los avisos que ya tienen mapas y la lista aún no trae
-    (``avisos_mapas``) o, si el GeoServer no respondió, los que la publicación anterior tomó de ellos."""
-    from . import avisos_mapas as M
+    (``avisos_mapas``). Si algo falla, los avisos quedan como estaban."""
+    from . import avisos_mapas, sourcefeed
 
     def find_new(items: list[dict], reader, borrowed: dict[str, int]) -> None:
-        new = M.add(items, reader, borrowed, levels, now)
-        if reader.down:
-            before = prev.get("feed.json", carry=True)
-            new += M.carried(before if isinstance(before, dict) else {}, items + new, borrowed, levels, now)
-        if new:
+        try:
+            out = avisos_mapas.add(items, reader, borrowed, levels, now, lambda: prev.get("feed.json", carry=True))
+        except Exception as exc:  # noqa: BLE001 — sin los nuevos, los de la lista siguen con su nivel y sus zonas
+            log.add("warning", "senamhi-idesep", "parse", "aviso-from-maps-failed",
+                    f"No se pudo buscar avisos nuevos en los mapas del SENAMHI: {type(exc).__name__}: {exc}"[:300])
+            return
+        items[:] = sorted(out, key=lambda a: sourcefeed._instant(a["date"]), reverse=True)
+        if new := [r for r in items if r.get("fromMaps")]:
             log.add("info", "senamhi-idesep", "parse", "aviso-from-maps",
                     f"{len(new)} aviso(s) del SENAMHI leídos de sus mapas, que la lista de avisos aún no trae: "
                     + ", ".join(f"N° {r['aviso']['num']} ({r['severity']['label']})" for r in new))
-        items[:] = sorted(items + new, key=lambda a: sourcefeed._instant(a["date"]), reverse=True) if new else items
 
-    from . import sourcefeed
     return find_new
 
 
@@ -3375,6 +3376,8 @@ def _link_table_copy(it: dict, rel: str) -> None:
     parte (``sourcefeed.DIRECT``), como su copia archivada, porque no tiene página en el archivo de noticias."""
     from .sourcefeed import DIRECT
 
+    if it.get("fromMaps"):  # la copia de la lista no lo trae
+        return
     sev = it.get("severity") or {}
     if it.get("aviso") and sev.get("basisUrl"):
         sev["basisArchive"] = rel

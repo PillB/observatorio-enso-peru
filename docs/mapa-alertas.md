@@ -112,7 +112,8 @@ incertidumbre. En la lista de alertas, cada aviso con un centro poblado, un río
 - La lista del SENAMHI se copia una vez por noche. El aviso que sale después se busca en cada corrida por su número en los mapas
   del GeoServer (`enso/avisos_mapas.py`): sale con su nivel, sus zonas y sus días, y con el fenómeno en vez del título, que los
   mapas no traen, hasta que llegue la lista (`fromMaps` en `feed.json`; la corrida anota `aviso-from-maps`). Si el GeoServer
-  tampoco responde, ese aviso no se ve; los que la publicación anterior ya había tomado de los mapas se conservan mientras rijan.
+  tampoco responde, ese aviso no se ve; los que la publicación anterior ya había tomado de los mapas se conservan, con sus zonas,
+  mientras rijan. Un boletín del COEN que trae su número sin decir los días va dentro de esa entrada.
 - Los avisos meteorológicos traen regiones («costa norte y sierra»), no departamentos. Los departamentos están
   en el **PDF** que el COEN enlaza en la página de cada boletín (ver «Del aviso al documento»). La entrada
   del mismo aviso (mismo año y número) toma esos departamentos, si están en las regiones de su título

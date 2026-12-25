@@ -34,7 +34,7 @@ def _maps(num: int, first: int, days: int, like: int = 522, year: int = 2026, re
     out = {}
     for k in range(1, days + 1):
         data = copy.deepcopy(_map(like))
-        start = datetime(2026, 12, first, 5, tzinfo=timezone.utc) + timedelta(days=k - 1)
+        start = datetime(2026, 12, 1, 5, tzinfo=timezone.utc) + timedelta(days=first + k - 2)
         for f in data["features"]:
             f["geometry"] = f["geometry"] if real else SQUARE
             f["properties"].update({"nro_aviso": num, "nro_mapa": k, "fecha_emi": "2026-12-25Z", "fech_ini": f"{start:%Y-%m-%dT%H:%M:%SZ}",
@@ -142,6 +142,60 @@ def test_a_warning_that_ended_or_has_no_warning_level_is_not_published():
     assert not _new(rows)
 
 
+@pytest.mark.parametrize("odd", [
+    {"fech_fin": "2026-12-20T04:59:59Z"}, {"fech_ini": "0001-01-01T00:00:00Z"}, {"fech_fin": "9999-12-31T23:59:59Z"},
+    {"fech_ini": "2020-12-26T05:00:00Z", "fech_fin": "2020-12-27T05:00:00Z"}, {"cod_fen": ["1"]}, {"fecha_emi": 20261225},
+    {"fecha_emi": "0001-01-01Z"}, {"nivel": None},
+])
+def test_an_odd_answer_never_touches_the_other_warnings(odd):
+    """Una fecha imposible en el 535 dejaba sin zonas a todos los avisos de la lista."""
+    rows, log = _run(_last_night(), _server(_maps(534, 24, 4), _maps(535, 26, 1, **odd), _maps(536, 26, 1)))
+    assert _direct(rows)[534]["detail"]["zones"] and 536 in _new(rows)
+    assert "aviso-from-maps-failed" not in [e.code for e in log.events]
+
+
+def test_if_the_search_breaks_the_listed_warnings_stay_as_they_were(monkeypatch):
+    monkeypatch.setattr(M, "add", lambda *a: 1 / 0)
+    rows, log = _run(_last_night(), _server(_maps(534, 24, 4)))
+    assert _direct(rows)[534]["detail"]["zones"] and [e.code for e in log.events] == ["aviso-from-maps-failed"]
+
+
+@pytest.mark.parametrize("fen,hazards", [("1", ["lluvias"]), ("2", ["lluvias"]), ("3", []), ("5", []), ("10", ["viento"]), ("77", [])])
+def test_only_rain_is_announced_as_rain(fen, hazards):
+    """Un aviso rojo de viento salía en el Boletín como «lluvias en curso», y al llegar la lista «bajaba a sin avisos»."""
+    row = _new(_run(_last_night(), _server(_maps(535, 26, 1, cod_fen=fen)))[0])[535]
+    assert (row["hazards"], B.is_fen(row)) == (hazards, bool(hazards and hazards[0] == "lluvias"))
+
+
+def test_a_listed_drizzle_is_not_rain_either():
+    a = replace(next(x for x in _table().avisos if x.num == 537), title="LLOVIZNA EN LA COSTA CENTRO Y SUR")
+    assert _direct(SF.direct_avisos(Table([a]), NOW))[537]["hazards"] == []
+
+
+def test_a_bulletin_without_dates_goes_inside_the_warning_of_the_maps():
+    msg = {**_message(), "feed": "indeci-coen", "title": "Aviso meteorológico N° 535 del SENAMHI: precipitaciones en la costa norte", "summary": ""}
+    rows, _ = _run(_last_night(), _server(_maps(535, 25, 3)), [msg])
+    assert _new(rows)[535]["severity"]["label"] == "Rojo" and [c["title"] for c in _new(rows)[535]["copies"]] == [msg["title"]]
+    assert all(r["source"] == SF.DIRECT for r in rows)
+
+
+def test_without_the_list_a_kept_warning_is_read_again():
+    """El aviso conservado era amarillo hasta el 26 y sus mapas ya son rojos hasta el 28."""
+    first, _ = _run(_last_night(), _server(_maps(535, 26, 1, like=528)))
+    before = {"groups": [{"id": "alertas", "items": first}]}
+    rows, _ = _run(None, _server(_maps(535, 26, 3)), before=before)
+    assert (_new(rows)[535]["severity"]["label"], _new(rows)[535]["valid"]["until"]) == ("Rojo", "2026-12-29T04:59:59Z")
+    only = {"groups": [{"id": "alertas", "items": list(_new(first).values())}]}
+    assert set(_new(_run(None, _server(down_at="qry:"), before=only)[0])) == {535}
+    assert not _new(_run(None, _server(), before=only)[0])
+
+
+def test_the_copy_of_the_list_is_not_given_as_its_source():
+    row = dict(_new(_run(_last_night(), _server(_maps(535, 26, 1)))[0])[535])
+    O._link_table_copy(row, "archive/sources/x.json")
+    assert "archive" not in row and "basisArchive" not in row["severity"]
+
+
 def test_an_unknown_phenomenon_says_it_has_no_title_yet():
     rows, _ = _run(_last_night(), _server(_maps(535, 26, 1, cod_fen="77", fecha_emi=None)))
     assert _new(rows)[535]["title"].endswith("aviso sin título todavía") and _new(rows)[535]["date"].startswith("2026-12-25")
@@ -154,6 +208,26 @@ def test_if_the_server_fails_the_ones_of_the_last_publication_stay():
     rows, log = _run(_last_night(), _server(down_at="qry:"), prev=_Prev(before))
     assert _new(rows)[535]["severity"]["label"] == "Rojo" and _new(rows)[535]["detail"]["zones"]
     assert "aviso-from-maps" in [e.code for e in log.events] and len(_direct(rows)) == 6
+
+
+def _unreadable(part: str, *served):
+    """El servidor responde, pero lo que pide ``part`` llega como una página de error."""
+    good = _server(*served)
+    return lambda url: b"<ServiceExceptionReport/>" if part in url else good(url)
+
+
+@pytest.mark.parametrize("part", ["qry:535_2", "propertyName=nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin,cod_fen,geom"])
+def test_a_map_or_a_drawing_that_cannot_be_read_does_not_take_the_warning_or_its_places_away(part):
+    maps = _maps(535, 26, 3)
+    first, _ = _run(_last_night(), _server(maps))
+    before = {"groups": [{"id": "alertas", "items": first}]}
+    rows, _ = _run(_last_night(), _unreadable(part, maps), prev=_Prev(before))
+    assert _new(rows)[535]["severity"]["label"] == "Rojo" and len(_new(rows)[535]["detail"]["zones"]) == 3
+
+
+def test_a_new_warning_without_its_drawing_is_published_anyway():
+    rows, _ = _run(_last_night(), _unreadable(",geom", _maps(535, 26, 3)))
+    assert _new(rows)[535]["severity"]["label"] == "Rojo" and "detail" not in _new(rows)[535]
 
 
 def test_what_was_kept_goes_away_when_it_should():
@@ -212,9 +286,18 @@ def test_the_run_adds_them_to_the_feed_before_giving_places_and_levels():
 
 def test_in_january_the_numbers_start_again():
     now = datetime(2027, 1, 1, 15, tzinfo=timezone.utc)
-    maps = _maps(1, 31, 3, year=2027)
+    maps = _maps(1, 32, 3, year=2027, fecha_emi="2027-01-01Z")
     rows, _ = _run(_table(), _server(maps), now=now)
     assert {(r["aviso"]["year"], n) for n, r in _new(rows).items()} == {(2027, 1)}
+
+
+def test_in_january_a_warning_of_december_does_not_hide_the_first_ones_nor_ask_for_more():
+    now = datetime(2027, 1, 2, 15, tzinfo=timezone.utc)
+    coen = {**_message(at="2027-01-01T03:00:00+00:00"), "feed": "indeci-coen",
+            "title": "Aviso meteorológico N° 545 del SENAMHI: lluvia (vigencia: del 1 al 4 de enero)"}
+    get = _server(_maps(1, 32, 4, year=2027), asked=(asked := []))
+    assert set(_new(_run(None, get, [coen], now=now)[0])) == {1}
+    assert {q.split("_")[0] for q in asked if q.endswith("2027")} <= {"1", "2", "3", "4", "545"}
 
 
 def test_it_never_asks_without_end():

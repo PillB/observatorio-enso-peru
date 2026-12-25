@@ -329,7 +329,7 @@ def _direct_row(a, now: datetime, table) -> dict:
     return {"group": "alertas", "id": f"alert-senamhi-aviso-{a.year}-{a.num}", "source": DIRECT,
             "institution": "SENAMHI", "title": a.headline,
             **read, "date": a.issued_iso, "url": a.url,
-            "hazards": _hazards_shown(hazards(a.headline)), "where": [], "geo": None, "stale": False, **assess_aviso(a, now)}
+            "hazards": [h for h in _hazards_shown(hazards(a.headline)) if h != "emergencia"], "where": [], "geo": None, "stale": False, **assess_aviso(a, now)}
 
 
 _HIDRO_NUM_RE = re.compile(r"aviso hidrol[óo]gico N° (\d+)", re.I)
