@@ -5,7 +5,8 @@
 // trae su enlace de baja en un clic (RFC 8058, el que piden Gmail y Yahoo desde 2024) y de preferencias.
 //
 // Rutas, bajo /api/boletin/:
-//   GET  estado        {enabled}: si la suscripción está configurada (base, secreto y una vía de correo).
+//   GET  estado        {enabled, via}: si la suscripción está configurada (base, secreto y una vía de correo) y por
+//                      dónde sale el correo de confirmación, que la página nombra en «Sus datos».
 //   POST suscribir     {email, frecuencia, deps, acepto, sitio_web, ms}. Mismo origen. Responde igual exista o no la
 //                      dirección (no se puede averiguar quién está suscrito); manda el correo de confirmación.
 //   POST confirmar     {t}. Mismo origen: el botón de la página, nunca el GET del enlace (los filtros de correo abren
@@ -42,7 +43,8 @@ export const PER_NET = 20; // y por red (las conexiones vecinas: una sola person
 export const MIN_MS = 1500; // un formulario llenado en menos tiempo es de un programa
 const DAILY_CAP = 200;
 const MAX_BODY = 4096;
-const CONSENT = 'v1: acepto que guarden mi correo y mis preferencias solo para mandarme este boletín (Ley 29733)';
+// v2 (2026-12-25): la misma casilla, junto a un aviso corregido: v1 decía que el correo no se compartía con nadie.
+const CONSENT = 'v2: acepto que guarden mi correo y mis preferencias solo para mandarme este boletín (Ley 29733)';
 const EMAIL_RE = /^[^@\s<>"(),;:\\[\]]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$/;
 
 const SCHEMA = [
@@ -261,13 +263,20 @@ export function connection(ip) {
 
 const dailyCap = (env) => Number(env.BOLETIN_DAILY_CAP) || DAILY_CAP;
 
-/** ¿Queda cupo de intentos para esta conexión y su red? Devuelve la clave de la conexión, o null si ya no. */
+/** Lo que se dice al llegar a cada tope. El de la red se cuenta entre todos los que salen por ella (los celulares de un
+ * mismo operador, un colegio): quien lo recibe quizá pidió una sola vez, así que no se le achacan los intentos. */
+const NO_ROOM = {
+  conn: 'Ya se pidieron varias suscripciones hoy desde esta conexión. Inténtelo mañana.',
+  net: 'Hoy se pidieron muchas suscripciones desde su misma red (la comparten otras personas). Pruebe con otra conexión, inténtelo mañana o use el canal Atom, que no pide correo.',
+};
+
+/** ¿Queda cupo de intentos para esta conexión y su red? Devuelve {conn} (la clave de la conexión) o {error}. */
 async function admit(request, env, db, day) {
   const { host, net } = connection(request.headers.get('CF-Connecting-IP') || '');
   const key = (kind, v) => sha256(`${day}:${kind}${v}:${env.BOLETIN_SECRET}`);
   const [h, n] = await Promise.all([key('', host), key('red:', net)]);
-  if (!(await take(db, day, `c:${h}`, PER_CONN))) return null;
-  return (await take(db, day, `r:${n}`, PER_NET)) ? h : null;
+  if (!(await take(db, day, `c:${h}`, PER_CONN))) return { error: NO_ROOM.conn };
+  return (await take(db, day, `r:${n}`, PER_NET)) ? { conn: h } : { error: NO_ROOM.net };
 }
 
 /** Reserva un correo del tope del día. La segunda mitad del tope es solo para el primer correo de cada conexión: unas
@@ -310,8 +319,8 @@ async function subscribe(request, env, url, db) {
   if (!freq) return fail(422, FREQ_ERR);
   const day = today();
   await purge(db);
-  const conn = await admit(request, env, db, day);
-  if (!conn) return fail(429, 'Demasiados intentos desde esta conexión. Inténtelo mañana.');
+  const { conn, error } = await admit(request, env, db, day);
+  if (error) return fail(429, error);
   const deps = cleanDeps(b.deps).join(',');
   const pending = await upsertPending(db, email, freq, deps);
   if (!pending) return done;
@@ -508,7 +517,7 @@ export async function handle(request, env) {
   const routes = { estado: ['GET'], suscribir: ['POST'], confirmar: ['POST'], baja: ['POST'], preferencias: ['GET', 'POST'], lista: ['GET'], diagnostico: ['POST'] };
   if (!routes[path]) return fail(404, 'No existe.');
   if (!routes[path].includes(method)) return fail(405, 'Método no permitido.', { Allow: routes[path].join(', ') });
-  if (path === 'estado') return json({ ok: true, enabled: enabled(env) }, 200, { 'Cache-Control': 'public, max-age=300' });
+  if (path === 'estado') return json({ ok: true, enabled: enabled(env), ...(enabled(env) ? { via: mailer(env) } : {}) }, 200, { 'Cache-Control': 'public, max-age=300' });
   // La lista y el diagnóstico piden BOLETIN_LIST_TOKEN y responden aunque falte algo, para decir qué falta.
   if (!enabled(env) && path !== 'lista' && path !== 'diagnostico') return fail(503, 'La suscripción por correo todavía no está habilitada.');
   const len = Number(request.headers.get('Content-Length') || 0);

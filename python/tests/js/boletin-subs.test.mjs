@@ -57,7 +57,8 @@ describe('suscripción al boletín', () => {
   });
 
   it('dice si está habilitada y no hace nada sin configuración', async () => {
-    assert.deepEqual(await (await req('estado', { method: 'GET' })).json(), { ok: true, enabled: true });
+    assert.deepEqual(await (await req('estado', { method: 'GET' })).json(), { ok: true, enabled: true, via: 'webhook' });
+    assert.equal((await (await handle(new Request(`${ORIGIN}/api/boletin/estado`), { ...env, RESEND_API_KEY: 'x', BOLETIN_FROM: 'a@example.pe' })).json()).via, 'resend');
     env = { GEO_DB: new FakeD1(), BOLETIN_SECRET: 'corto' };
     assert.equal((await (await req('estado', { method: 'GET' })).json()).enabled, false);
     assert.equal((await subscribe('ana@example.pe')).status, 503);
@@ -222,7 +223,9 @@ describe('suscripción al boletín', () => {
     assert.equal((await subscribe('no-es-correo')).status, 422);
     assert.equal((await subscribe('a@b..pe')).status, 422);
     for (let i = 0; i < PER_CONN; i++) await subscribe(`p${i}@example.pe`, {}, { ip: '5.5.5.5' });
-    assert.equal((await subscribe('ultimo@example.pe', {}, { ip: '5.5.5.5' })).status, 429);
+    const last = await subscribe('ultimo@example.pe', {}, { ip: '5.5.5.5' });
+    assert.equal(last.status, 429);
+    assert.match((await last.json()).error, /desde esta conexión/);
   });
 
   it('la conexión es el /64 en IPv6 y la dirección en IPv4', () => {
@@ -243,6 +246,11 @@ describe('suscripción al boletín', () => {
     sent = [];
     for (let i = 0; i < 40; i++) await subscribe(`y${i}@example.pe`, {}, { ip: `2800:200:e999:${i + 1}::1` });
     assert.equal(sent.length, PER_NET);
+    // A quien llega después por esa red (muchos celulares comparten una) no se le achaca lo que hicieron otros.
+    const { error } = await (await subscribe('ana@example.pe', {}, { ip: '2800:200:e999:ffff::1' })).json();
+    assert.match(error, /desde su misma red/);
+    assert.match(error, /canal Atom/);
+    assert.doesNotMatch(error, /esta conexión/);
   });
 
   it('aunque unas pocas conexiones agoten su parte, quien llega después todavía recibe su correo', async () => {

@@ -442,7 +442,7 @@ const confirmFlow = workflow('EnsoBoletinConf1', 'ENSO · Boletín: correo de co
   node('Pedido del sitio', 'n8n-nodes-base.webhook', 2, {
     httpMethod: 'POST', path: 'enso-boletin-confirmar', authentication: 'headerAuth', responseMode: 'responseNode', options: {},
   }, { credentials: BOL_HOOK_CRED, webhookId: 'a4f1c2d3-5e6f-4a7b-8c9d-0e1f2a3b4c5d' }),
-  setNode('Configuración', [['sender_name', 'Observatorio ENSO Perú'], ['site', 'https://enso-peru.pages.dev/'], ['max_dia', 250, 'number']]),
+  setNode('Configuración', [['sender_name', 'Observatorio ENSO Perú'], ['site', process.env.N8N_SITE_URL || 'https://enso-peru.pages.dev/'], ['max_dia', 250, 'number']]),
   code('Armar correo', 'boletin-confirmar', {}),
   // Aquí un fallo de Gmail tiene que detener el flujo antes de «Responder»: el sitio solo da el correo por enviado con
   // el 202 de «Responder» (functions/_lib/boletin-subs.js). Sin onError, a propósito.
