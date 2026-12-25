@@ -109,6 +109,9 @@ _FWI_RE = re.compile(r"\bpeligro\s+((?:muy\s+)?\w+)\s+de\s+incendios\b")
 _UMBRAL_RE = re.compile(r"\bumbral de la estacion segun el pdf del coen:\s+(\w+)")
 #: Un color del SENAMHI citado en el texto de un aviso («aviso naranja», «nivel rojo», «alertas amarillas»).
 _TEXT_COLOR_RE = re.compile(r"\b(?:avisos?|nivel(?:es)?|alertas?)\s+(?:de\s+(?:color\s+)?)?(\w+)")
+#: «baja de alerta roja a alerta naranja», «sube de nivel amarillo a rojo», sobre el texto plegado: el color vigente es el segundo.
+_COLOR_WORDS = r"(?:(?:la|el|aviso|nivel|color|alerta) )*"
+_FROM_TO_RE = re.compile(rf"\bdel? {_COLOR_WORDS}(?:verde|amarill[oa]|naranja|roj[oa]) al? {_COLOR_WORDS}(?=(?:verde|amarill[oa]|naranja|roj[oa])\b)")
 
 #: Vocabulario de cada escala para ``textnorm.lookup``: las claves de ``SCALES``, y las variantes que no son flexión.
 _COLORS = {"verde": "verde", "amarillo": "amarillo", "naranja": "naranja", "rojo": "rojo"}
@@ -263,12 +266,17 @@ def _sev_ptwc(feed_id: str, title: str, summary: str) -> Optional[dict]:
     return None
 
 
+def last_color(text: str) -> str:
+    """El texto plegado con solo el color al que pasa el aviso: «baja de alerta roja a alerta naranja» → «baja nivel naranja»."""
+    return _FROM_TO_RE.sub("nivel ", text)
+
+
 def _sev_text_color(feed_id: str, title: str, summary: str) -> Optional[dict]:
     if is_coen(feed_id) and title.startswith("aviso hidrol"):
         hit = _first(_UMBRAL_RE, summary, _UMBRALES)
         if hit:
             return _level("senamhi-umbral", hit.key, "umbral de la estación en el PDF del boletín del COEN", hit)
-    hit = _first(_TEXT_COLOR_RE, f"{title} {summary}", _COLORS)
+    hit = _first(_TEXT_COLOR_RE, last_color(f"{title} {summary}"), _COLORS)
     return _level("senamhi-colores", hit.key, "color del aviso citado en su texto", hit) if hit else None
 
 
@@ -497,24 +505,10 @@ def _table_validity(aviso) -> Optional[dict]:
     return {"from": _iso(start), "until": _iso(end), **basis}
 
 
-def _best_validity(valid: Optional[dict], aviso, published: Optional[str], copy_at: Optional[str]) -> Optional[dict]:
-    """La vigencia que dice el texto (``valid``) o la de la tabla: esta, si el texto no la da o si la tabla da la hora. Un
-    texto posterior a la copia de la tabla que termina otro día más tarde alarga el aviso: vale su fin."""
-    own = _table_validity(aviso)
-    if own is None or (valid is not None and not aviso.timed):
-        return valid
-    if valid is not None and _later(published, copy_at) and _last_day(valid) > _last_day(own):
-        return {**own, "until": valid["until"], "basis": f"{own['basis']}; el fin, del mensaje posterior a esa copia"}
-    return own
-
-
-def _later(published: Optional[str], copy_at: Optional[str]) -> bool:
-    at, copied = _parse_when(published), _parse_when(copy_at)
-    return bool(at and copied) and at > copied
-
-
-def _last_day(valid: dict):
-    return _parse_when(valid["until"]).astimezone(LIMA).date()
+def _best_validity(valid: Optional[dict], aviso) -> Optional[dict]:
+    """La vigencia de la tabla. La que dice el texto (``valid``), si la tabla no da la hora: el texto de un mensaje que repite
+    el aviso cabe en él (``senamhi_avisos.repeats``)."""
+    return valid if valid is not None and not aviso.timed else _table_validity(aviso)
 
 
 def _aviso_field(aviso) -> dict:
@@ -548,7 +542,7 @@ def assess(feed_id: str, title: str, summary: str, published: Optional[str], now
     valid = validity(feed_id, title, summary, published)
     aviso = avisos.find(feed_id, title, summary, published, valid) if avisos is not None else None
     if aviso is not None and kind == "pronostico":
-        valid = _best_validity(valid, aviso, published, avisos.copy_at)
+        valid = _best_validity(valid, aviso)
     sev = _table_level(aviso, kind) if aviso is not None else severity(feed_id, title, summary)
     out = {"kind": kind, "severity": sev, "valid": valid, "phaseAtPublication": phase(kind, valid, published, now, feed_id)}
     out.update(_status_field(feed_id, kind, title, summary, sev))
