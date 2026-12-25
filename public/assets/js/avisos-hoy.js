@@ -127,7 +127,8 @@ const masTarde = (a, b) => b.plazo && (!a.plazo || a.plazo > b.plazo);
  * el mismo peligro que sigue: se anota en su fila (``sigue``). «Hasta el jueves 24, 12:00» se lee como «después ya
  * pasó», y el SENAMHI ya había dado otro para Piura hasta el sábado. */
 function yaDicho(filas, a, d, now) {
-  const fin = finDelRojo(a, d, now), desde = Date.parse(inicioDelRojo(a, d, now));
+  // El fin del rojo que viene, no el del que corre: un aviso rojo el jueves y otra vez el sábado callaba el del sábado.
+  const desde = Date.parse(inicioDelRojo(a, d, now)), fin = finDelRojo(a, d, desde);
   const aqui = filas.filter((f) => f.d === d);
   if (fin && aqui.some((f) => (f.sigue || f.plazo) >= fin)) return true;
   const antes = aqui.find((f) => f.inst === a.inst && desde <= Date.parse(f.sigue || f.plazo) + H);
@@ -196,6 +197,7 @@ function dudasDeLectura(n, now) {
 /** Por qué el sitio no puede decir que no hay otro rojo: por la lectura, o por un aviso cuyo nivel no se conoce. */
 export function dudas(n, now) {
   return [
+    n.fuentes.total ? '' : 'no se sabe qué fuentes de avisos respondieron',
     ...dudasDeLectura(n, now),
     n.porSaber ? `el nivel de ${cuantos(n.porSaber, 'un aviso vigente', 'avisos vigentes')} no se pudo leer` : '',
     n.discrepan ? `otra fuente oficial da rojo a ${cuantos(n.discrepan, 'un aviso que aquí sale', 'avisos que aquí salen')} con un nivel menor` : '',
@@ -246,8 +248,8 @@ const largas = (motivos, frase) => grupos(motivos).flatMap(([m, x]) => [...new S
   .map((q) => html`<li><strong>${m}</strong>, ${q}: ${porPlazo(x.filas.filter((f) => f.quien === q), frase)}.</li>`));
 /** Los rojos que vienen, con quién los dio y desde cuándo. */
 const loQueViene = (n) => (n.viene.size ? html`<p>Llegan a rojo en los próximos días:</p><ul>${largas(n.viene, desde)}</ul>` : '');
-/** Los que vienen, a la vista: donde ese peligro no está en rojo (``nuevos``) y donde ya lo está y habrá otro aviso
- * después (``otros``). «En rojo ahora: Lima. Llega a rojo: Lima» se leía como un error. */
+/** Los que vienen, a la vista: donde ese peligro no está en rojo (``nuevos``) y donde ya lo está y vuelve a estarlo
+ * después, por el mismo aviso o por otro (``otros``). «En rojo ahora: Lima. Llega a rojo: Lima» se leía como un error. */
 function losQueVienen(n) {
   const sigue = [...n.motivos.values()].flatMap((x) => x.filas.filter((f) => f.sigue).map((f) => f.d));
   const de = aLaVista(n.viene, sigue);
@@ -262,7 +264,7 @@ function aPrimeraVista(n) {
   const muchos = total(ahora) > 10, masMuchos = total([...ahora, ...vienen]) > 10;
   const linea = (t, de) => (de.length ? html` <strong>${t} en los próximos días:</strong>${cortas(de, masMuchos)}` : '');
   const sinNombres = (de) => de.some(([, x]) => x.deps.length > 3);
-  return { ahora: cortas(ahora, muchos), viene: html`${linea('Llega a rojo', nuevos)}${linea('Otro aviso en rojo', otros)}`, hay: vienen.length > 0,
+  return { ahora: cortas(ahora, muchos), viene: html`${linea('Llega a rojo', nuevos)}${linea('Otro periodo en rojo', otros)}`, hay: vienen.length > 0,
     cuenta: (muchos && sinNombres(ahora)) || (masMuchos && sinNombres(vienen)) };
 }
 const titulo = (v, resto) => (v.cuenta ? `Dónde, quién los dio y ${resto}` : `Quién los dio y ${resto}`);
@@ -296,11 +298,13 @@ function conRojo(n, now, abierta) {
     [titulo(v, 'hasta cuándo'), html`<ul>${largas(n.motivos, hasta)}</ul>${loQueViene(n)}${deTsunami(n)}<p>${telefonos}</p>${leido(n, now)}`], abierta);
 }
 
+const algoSeSabe = (n) => Boolean(n.fuentes.ok || n.motivos.size || n.viene.size || n.dhn.alerta.length);
+
 /** La franja. ``feed``: undefined mientras se lee, null si no se pudo leer. ``abierta``: con el detalle a la vista. */
 export function franjaHoy(feed, now = Date.now(), abierta = false) {
   if (feed === undefined) return caja('notice-info hoy-lee', ICON.info, html`<span class="muted">Leyendo los avisos oficiales de hoy…</span>`);
   const n = feed ? nivelesHoy(feed, now) : null;
   // Sin ninguna fuente, lo rojo que ya se sabía se dice igual, con la duda al lado: el mapa lo sigue mostrando.
-  if (!n || !(n.fuentes.ok || n.motivos.size || n.viene.size)) return caja('notice-warn', ICON.triangle, html`No se pudieron leer los avisos oficiales: esta página no sabe si su zona tiene uno. Véalos en ${fuentes}. ${telefonos}`);
+  if (!n || !algoSeSabe(n)) return caja('notice-warn', ICON.triangle, html`No se pudieron leer los avisos oficiales: esta página no sabe si su zona tiene uno. Véalos en ${fuentes}. ${telefonos}`);
   return (n.motivos.size ? conRojo : sinRojo)(n, now, abierta);
 }

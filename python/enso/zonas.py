@@ -169,12 +169,15 @@ def grid() -> Grid:
 
 
 def covered(rings: list[Ring]) -> set[int]:
-    """Las celdas de un dibujo cuyos anillos llegan sueltos (``geopoly.cap_rings``), sin decir cuál es hueco de cuál: uno que
-    cae entero dentro de lo ya cubierto es un hueco; los demás se suman. Con la regla par-impar sobre todos juntos, dos
-    zonas del mismo nivel que se pisan se borraban una a otra donde coinciden."""
+    """Las celdas de un dibujo cuyos anillos llegan sueltos (``geopoly.cap_rings``), sin decir cuál es hueco de cuál. Uno que
+    cae entero dentro de otro es su hueco; dentro de dos, una isla del hueco o una parte que otra zona también cubre, y se
+    pinta. Con la regla par-impar sobre todos juntos, dos zonas del mismo nivel que se pisan se borraban donde coinciden."""
+    cells = [raster([r]) for r in rings]
+    around = [{j for j, b in enumerate(cells) if a < b} for a in cells]
     out: set[int] = set()
-    for cells in sorted((raster([r]) for r in rings), key=len, reverse=True):
-        out = out - cells if cells < out else out | cells
+    for i, c in enumerate(cells):
+        if len(around[i]) % 2 == 0:
+            out |= c.difference(*(h for j, h in enumerate(cells) if around[j] == around[i] | {i}))
     return out
 
 

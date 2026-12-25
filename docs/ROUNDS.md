@@ -80,7 +80,15 @@ lado: un nivel correcto dicho de un modo que se lee como calma.
 | La etiqueta de un aviso | «Nivel 4 · Vigente» en un aviso que fue rojo solo ayer | `alertmap.test.mjs`: «un aviso rojo solo ayer…» |
 | La portada sin fuentes | Si ninguna fuente respondía, callaba el rojo que ya se sabía y que el mapa seguía mostrando | `avisos-hoy.test.mjs` |
 
-**Queda pendiente**, de antes de este cambio: si `feed.json` no llega, «Mi zona» no lo distingue de un lugar sin avisos; «Mi
+**Lo que halló la quinta**, sobre esos arreglos: aprobó con cambios. Los niveles y las fechas coincidieron con su propia cuenta en
+54 112 comparaciones del Boletín y 4 800 del mapa. Uno de los arreglos traía su propia falla: al decir bien que el rojo de hoy termina hoy, la
+franja de la portada callaba el mismo aviso cuando vuelve a rojo dos días después (`avisos-hoy.test.mjs`: «el rojo de hoy
+termina hoy aunque vuelva dentro de dos días»). También: el asunto del correo callaba el rojo de mañana si hoy había un
+naranja; «sube a rojo» se decía de un rojo que aún no empieza; el paso de amarillo a naranja no estaba en WhatsApp; y un
+hueco borraba lo que otra zona del mismo nivel cubre. Cada uno tiene su prueba en `test_nivel_del_lugar.py`.
+
+**Queda pendiente**, de antes de este cambio: el correo que junta varias ediciones (`consolidate`, n8n) vuelve a escribir
+«baja de rojo a amarillo» en la víspera de un rojo, y arreglarlo obliga a importar de nuevo los flujos; si `feed.json` no llega, «Mi zona» no lo distingue de un lugar sin avisos; «Mi
 zona» y la lista de Noticias no se repasan solas con el reloj; y una copia del INDECI sin zonas y sin número pinta en «Mi
 zona» todo el departamento. 36 mutaciones más: tres sobrevivieron al principio y cada una dejó una prueba.
 

@@ -452,6 +452,10 @@ def test_what_follows_the_level_of_today_is_said():
     # Si lo que viene es más alto, ya lo dicen las rayas y «llega a rojo»: no va dos veces.
     up = row([_day(24, orange), _day(25, red)])
     assert (up["rankLater"], up["rankThen"], up["labelThen"]) == (3, 0, None)
+    # Y en la fila del texto para compartir, que no trae las rayas, se dice con la palabra; el naranja también.
+    text = lambda *levels: B.build(_feed([_made(901, "20", 3, 90, [_day(24 + i, v) for i, v in enumerate(levels)])]), None, None, CORTE)["whatsapp"]  # noqa: E731
+    assert "· ahora, hasta jue 24 dic, 23:59, luego naranja" in text({"1": ["200101"]}, orange)
+    assert "Llega a naranja en los próximos días: Piura." in text({"1": ["200101"]}, orange)
     # Un aviso sin fecha de término: no se da una.
     open_end = {**_made(905, "20", 3, 90), "valid": {"from": "2026-12-24T05:00:00Z"}, "kind": "en-curso", "currentHours": 48, "date": CORTE.isoformat()}
     assert plazos.level_run([{"from": None, "until": None, "rank": 3, "phase": "vigente"}], "20", 3, CORTE) == (False, None, 0)
@@ -468,6 +472,25 @@ def test_a_red_that_is_coming_is_never_told_as_going_down_or_as_calm():
     assert "Lima: amarillo hoy y rojo en los próximos días." in texts and "baja" not in texts
     assert "1 llega a rojo en los próximos días" in B.subject(doc) and "sin avisos" not in B.subject(doc)
     assert "Llega a rojo en los próximos días: Lima." in doc["summary"]
+
+
+def test_the_subject_says_the_red_that_is_coming_next_to_the_orange_of_today():
+    red, yellow = {"3": ["150101"]}, {"1": ["150101"]}
+    two = B.build(_feed([_made(901, "15", 3, 90, [_day(24, yellow), _day(25, red)]), _made(902, "20", 2, 30)]), None, None, CORTE)
+    assert "0 en rojo, 1 en naranja; 1 llega a rojo en los próximos días · Piura naranja" in B.subject(two)
+
+
+def test_a_red_that_has_not_started_is_not_told_as_already_there():
+    """Sintético: el amarillo de Lima ya terminó y su rojo empieza el 26. «Lima sube de amarillo a rojo» se leía como hoy."""
+    red = {"3": ["150101"]}
+    before = B.build(_feed([_made(902, "15", 1, -2), _made(901, "15", 3, 90, [_day(26, red)])]), None, None, CORTE - timedelta(hours=12))
+    doc = B.build(_feed([_made(901, "15", 3, 90, [_day(26, red)])]), None, None, CORTE, before)
+    texts = [c["text"] for c in doc["changes"]]
+    assert any(t.startswith("Lima llega a rojo desde sáb 26 dic, 00:00: ") for t in texts), texts
+    assert "1 en rojo, 0 en naranja (1 todavía no empieza) · Lima rojo desde sáb 26 dic, 00:00" in B.subject(doc)
+    # Un aviso vigente sin nivel hoy, y uno rojo mañana: la frase de resumen dice los dos.
+    both = B.build(_feed([_made(903, "15", 0, 30), _made(901, "15", 3, 90, [_day(25, red)])]), None, None, CORTE)
+    assert "sin nivel para hoy. Llega a rojo en los próximos días: Lima." in both["summary"], both["summary"]
 
 
 def test_a_calm_day_and_a_real_drop_are_still_told():
@@ -520,6 +543,18 @@ def test_a_date_that_means_no_date_does_not_stop_the_bulletin():
     odd["valid"] = {**odd["valid"], "until": "9999-12-31T23:59:59Z"}
     doc = B.build(_feed([odd, *AVISOS[:1]]), None, None, CORTE)
     assert _rated(doc["segments"])["24"] == 3
+    # «Sin término» escrito como fecha: sigue vigente, también a los dos días de emitido, y no se le escribe un fin.
+    old = {**_made(902, "15", 3, 30), "date": (CORTE - timedelta(hours=50)).isoformat()}
+    old["valid"] = {**old["valid"], "until": "9999-12-31T00:00:00Z"}
+    lima = _by_code(B.build(_feed([old]), None, None, CORTE))["15"]
+    assert (lima["rank"], lima["until"], B._when_seg(lima)) == (3, None, "Ahora")
+
+
+def test_a_level_in_force_without_a_known_end_does_not_take_the_end_of_the_next_one():
+    t = lambda h: (CORTE + timedelta(hours=h)).isoformat()  # noqa: E731
+    over, next_ = {"from": t(-9), "until": t(-1), "rank": 3}, {"from": t(40), "until": t(60), "rank": 3}
+    assert plazos.level_run([over, next_], "20", 3, CORTE, running=True) == (False, None, 0)
+    assert plazos.level_run([over, next_], "20", 3, CORTE) == (True, CORTE + timedelta(hours=60), 0)
 
 
 def test_a_warning_with_no_end_date_is_never_given_one():
@@ -546,6 +581,10 @@ def test_two_zones_that_overlap_do_not_erase_each_other_and_a_hole_stays_a_hole(
     assert zonas.covered([a, b]) == zonas.raster([a]) | zonas.raster([b])
     assert zonas.covered([hole, a]) == zonas.raster([a]) - zonas.raster([hole])
     assert zonas.covered([]) == set()
+    # Un hueco que otra zona del mismo nivel cubre se pinta, y una isla dentro del hueco también.
+    over, island = _box(-77.6, -7.6, 2), _box(-77.4, -7.4, 0.2)
+    assert zonas.covered([a, over, hole]) == zonas.raster([a]) | zonas.raster([over])
+    assert zonas.covered([a, hole, island]) == zonas.raster([a]) - zonas.raster([hole]) | zonas.raster([island])
 
 
 def test_a_broken_drawing_leaves_the_other_warnings_with_theirs():
@@ -557,4 +596,15 @@ def test_a_broken_drawing_leaves_the_other_warnings_with_theirs():
     zone_levels(feed, None, log)
     items = feed["groups"][0]["items"]
     assert [bool(i["detail"].get("zones")) for i in items] == [False, True]
-    assert [e.code for e in log.events] == ["drawn-zones"]
+    # Una vez al leer su dibujo y otra al dárselo al boletín de corto plazo del COEN, que usa la misma capa.
+    assert {e.code for e in log.events} == {"drawn-zones"}
+
+
+def test_a_broken_layer_for_the_short_term_bulletins_does_not_stop_the_site(monkeypatch):
+    from enso import observatory
+    def broken(_items):
+        raise TypeError("anillo")
+    monkeypatch.setattr(senamhi_idesep, "short_term", broken)
+    feed, log = _feed(AVISOS[:1]), observatory.EventLog()
+    observatory.zone_levels(feed, None, log)
+    assert [e.code for e in log.events] == ["drawn-zones"] and feed["groups"][0]["items"][0]["detail"]["zones"]

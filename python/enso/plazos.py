@@ -13,6 +13,7 @@ Los instantes en que algo cambia (``transitions``) sirven además para dejar hec
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable, Iterator, Optional
 
@@ -35,6 +36,15 @@ def moment(v: Any) -> Optional[datetime]:
     except ValueError:
         return None
     return None if not 1900 < d.year < 9000 else d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+#: Hasta cuándo vale un aviso cuya fuente escribe «sin término» como una fecha: 9999-12-31.
+NEVER = datetime(8999, 12, 31, tzinfo=timezone.utc)
+
+
+def end_moment(v: Any) -> Optional[datetime]:
+    """El fin de una vigencia: ``moment``, o ``NEVER`` si es un «sin término» escrito como fecha."""
+    return NEVER if re.match(r"9\d{3}-", str(v or "")) else moment(v)
 
 
 def zone_days(item: dict, now: datetime) -> list[dict]:
@@ -116,16 +126,21 @@ def _run_on(mine: list[Span], end: datetime) -> datetime:
     return end
 
 
-def level_run(evs: Iterable[dict], dep: str, rank: int, now: datetime) -> tuple[bool, Optional[datetime], int]:
+def level_run(evs: Iterable[dict], dep: str, rank: int, now: datetime, running: bool = False) -> tuple[bool, Optional[datetime], int]:
     """(se sabe, fin, después) del nivel ``rank`` de un departamento con todos sus avisos: hasta cuándo sigue, también si
     otro aviso lo continúa, y el nivel más alto que le queda después de ese fin (0 si ninguno). «Rojo hasta el jueves»
-    a secas se lee como que ahí termina, y el viernes seguía en naranja."""
+    a secas se lee como que ahí termina, y el viernes seguía en naranja. ``running``: el nivel ya rige; si ningún tramo
+    corre a esta hora (un aviso «en curso» cuya hora de fin ya pasó), no se le da el fin del que viene."""
     every = [s for e in evs for s in spans(e, dep)]
     same = _by_start([s for s in every if s[2] == rank])
-    end = _end_of(same, now)
+    end = None if running and not _in_force(same, now) else _end_of(same, now)
     if end is None or any(_open_by(s, end) for s in same):
         return False, None, 0
     return True, end, _top_after(every, end)
+
+
+def _in_force(same: list[Span], now: datetime) -> bool:
+    return any(_running(s, now) for s in same)
 
 
 def _top_after(every: list[Span], end: datetime) -> int:

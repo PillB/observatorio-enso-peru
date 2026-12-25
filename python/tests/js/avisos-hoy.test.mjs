@@ -166,11 +166,11 @@ it('un rojo que termina y otro del mismo peligro que sigue: no lo da por pasado'
   const t = (...items) => texto(franjaHoy(feed(items), NOCHE));
   assert.match(t(hoy(['15']), luego('2026-12-21T05:00:00Z')), /Lluvias: Lima\. Llega a rojo en los próximos días: Lluvias: Piura\./);
   assert.match(t(hoy(['20']), luego('2026-12-21T06:00:00Z')), /Piura, hasta el lunes 21, 00:00, y sigue con otro aviso hasta el miércoles 23, 00:00\./);
-  assert.match(t(hoy(['20']), luego('2026-12-21T06:01:00Z')), /en zonas de: Lluvias: Piura\. Otro aviso en rojo en los próximos días: Lluvias: Piura\. .*Piura, hasta el lunes 21, 00:00\..*Piura, desde el lunes 21, 01:01\./);
-  assert.match(t(hoy(['20']), { ...luego('2026-12-22T05:00:00Z'), geo: { places: [{ code: '20' }, { code: '24' }] } }), /Lluvias: Piura\. Llega a rojo en los próximos días: Lluvias: Tumbes\. Otro aviso en rojo en los próximos días: Lluvias: Piura\. Quién/);
+  assert.match(t(hoy(['20']), luego('2026-12-21T06:01:00Z')), /en zonas de: Lluvias: Piura\. Otro periodo en rojo en los próximos días: Lluvias: Piura\. .*Piura, hasta el lunes 21, 00:00\..*Piura, desde el lunes 21, 01:01\./);
+  assert.match(t(hoy(['20']), { ...luego('2026-12-22T05:00:00Z'), geo: { places: [{ code: '20' }, { code: '24' }] } }), /Lluvias: Piura\. Llega a rojo en los próximos días: Lluvias: Tumbes\. Otro periodo en rojo en los próximos días: Lluvias: Piura\. Quién/);
   // Lo mismo si la fuente no indica el departamento en ninguno de los dos.
   const mar = (x) => ({ ...x, hazards: ['oleaje'], geo: { places: [] } });
-  assert.match(t(mar(hoy([])), mar(luego('2026-12-22T05:00:00Z'))), /Otro aviso en rojo en los próximos días: Oleaje: su fuente no indica el departamento\. Quién/);
+  assert.match(t(mar(hoy([])), mar(luego('2026-12-22T05:00:00Z'))), /Otro periodo en rojo en los próximos días: Oleaje: su fuente no indica el departamento\. Quién/);
   assert.match(t(hoy(['20']), { ...luego('2026-12-22T05:00:00Z'), geo: { places: [] } }), /Llega a rojo en los próximos días: Lluvias: su fuente no indica el departamento\. Quién/);
   assert.match(t(hoy(['20']), mar(luego('2026-12-22T05:00:00Z'))), /Llega a rojo en los próximos días: Oleaje: su fuente no indica el departamento\. Quién/);
   // Uno sin clasificar que empieza después de que el de ahora termina sí se nombra arriba.
@@ -277,9 +277,9 @@ it('con muchos departamentos dice cuántos, y los nombres van en el detalle', ()
   assert.match(texto(franjaHoy(feed([rojo('ll', ['lluvias'], costa.slice(0, 8)), manana(costa.slice(0, 3))]), NOCHE)), /Quién los dio y hasta cuándo/);
   assert.match(conViento(4), /en zonas de: Lluvias: Áncash, [^.]*Tumbes\. Llega/); // los de ahora conservan sus nombres
   assert.match(texto(franjaHoy(feed([manana(costa)]), NOCHE)), /Viento: 11 departamentos\. Dónde, quién los dio y desde cuándo/);
-  // «Otro aviso en rojo» también suma: 7 + 4 en los mismos lugares.
+  // «Otro periodo en rojo» también suma: 7 + 4 en los mismos lugares.
   const otra = { ...manana(costa.slice(0, 4)), hazards: ['lluvias'], valid: { from: '2026-12-22T05:00:00Z', until: '2026-12-23T04:59:00Z' } };
-  assert.match(texto(franjaHoy(feed([rojo('ll', ['lluvias'], costa.slice(0, 7)), otra]), NOCHE)), /Otro aviso en rojo en los próximos días: Lluvias: 4 departamentos\. Dónde/);
+  assert.match(texto(franjaHoy(feed([rojo('ll', ['lluvias'], costa.slice(0, 7)), otra]), NOCHE)), /Otro periodo en rojo en los próximos días: Lluvias: 4 departamentos\. Dónde/);
   assert.match(conViento(3), /Llega a rojo en los próximos días: Viento: Lambayeque, Piura y Tumbes\./);
   assert.match(texto(franjaHoy(feed([manana(costa.slice(0, 10))]), NOCHE)), /Viento: Áncash, [^.]*Tumbes\./);
 });
@@ -396,6 +396,10 @@ it('el rojo de hoy termina hoy aunque vuelva dentro de dos días', () => {
   const con = (...zones) => texto(franjaHoy(feed([{ ...rojo('g', ['lluvias'], ['20']), valid: { from: '2026-12-20T05:00:00Z', until: '2026-12-25T04:59:59Z' }, detail: { zones } }]), NOCHE));
   const R = { 3: ['200101'] }, N = { 2: ['200101'] };
   assert.match(con(dia(20, R), dia(21, N), dia(22, R)), /Piura, hasta el domingo 20, 23:59/);
+  // Y el rojo que vuelve se dice, a la vista y con su día, no solo que el de hoy termina hoy.
+  assert.match(con(dia(20, R), dia(21, N), dia(22, R)), /Otro periodo en rojo en los próximos días: Lluvias: Piura\..*Llegan a rojo en los próximos días: Lluvias , SENAMHI: Piura, desde el martes 22, 00:00/);
+  assert.match(con(dia(20, R), dia(22, R), dia(23, R)), /Otro periodo en rojo/);
+  assert.doesNotMatch(con(dia(20, R), dia(21, R)), /Otro periodo en rojo|Llega/);
   // Seguidos, hasta el último; en cualquier orden, y con un día vacío que no detiene la página.
   assert.match(con(dia(21, R), dia(20, R), null), /Piura, hasta el lunes 21, 23:59/);
 });
@@ -420,6 +424,10 @@ it('si no se pudo leer, o ninguna fuente contestó, no dice que no hay rojo', ()
     assert.match(t, /no se pudieron leer los avisos oficiales/i);
     assert.doesNotMatch(t, /no hay avisos|ninguno/i);
   }
+  // Una alerta de la DHN que ya se sabía tampoco se calla; y si el archivo no dice qué fuentes respondieron, hay duda.
+  const kam = Array.from({ length: 4 }, (_, i) => `31-2025-${i + 1}`), ya = '2025-07-30T04:24:00Z';
+  assert.match(texto(franjaHoy({ ...feed(DHN.filter((b) => kam.includes(b.url.split('#')[1])), 0, 15), generatedAt: ya }, Date.parse(ya))), /^Alerta de tsunami de la DHN/);
+  assert.match(texto(franjaHoy(feed([A522], 0, 0), NOCHE)), /Puede haber más .*no se sabe qué fuentes de avisos respondieron/);
   // Lo rojo que ya se sabía se dice igual: el mapa de la misma página lo seguía mostrando.
   assert.match(texto(franjaHoy(feed([A522], 0, 15), NOCHE)), /^Avisos oficiales en rojo ahora, .*Piura y Tumbes\. Puede haber más y esto puede haber cambiado, porque no se pudieron leer los avisos oficiales: 15 de 15/);
   assert.match(texto(franjaHoy(undefined, NOCHE)), /Leyendo/);

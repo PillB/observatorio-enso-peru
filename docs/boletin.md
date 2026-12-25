@@ -62,7 +62,8 @@ nivel y ninguno de sus mapas lo da, la frase lo aclara («en sus mapas, naranja�
 («hasta jue 24 dic, 23:59; después, naranja»). Los contadores suman los avisos próximos,
 así que dicen cuántos todavía no empiezan, y cuántos departamentos tienen avisos sin nivel. La frase de resumen y el texto
 para compartir dicen además qué departamentos llegan a rojo en los
-próximos días; el asunto del correo, si alguno llega a rojo o naranja cuando hoy no hay ninguno. Un departamento que hoy
+próximos días, y a naranja; el asunto del correo, si alguno llega a rojo (o a naranja, cuando hoy no hay ninguno). De un nivel
+que todavía no empieza se dice desde cuándo («llega a rojo desde sáb 26 dic, 00:00») y no «sube». Un departamento que hoy
 baja y vuelve a subir en los próximos días no se anuncia como «baja». El texto para compartir trae, en un momento posterior al corte, desde qué hora son los niveles («Niveles desde el vie 25 dic, 00:00»); ese
 texto no trae «Qué cambió», que cuenta lo del corte, y no se manda con la imagen, que también es la del corte.
 
