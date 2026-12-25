@@ -7,7 +7,7 @@ import { it } from 'node:test';
 import { VERDICT } from '../../../public/assets/js/historico-evidencia.js';
 import * as L from '../../../public/assets/js/historico-lectura.js';
 import * as M from '../../../public/assets/js/historico-model.js';
-import { ninoCard, plainEvery } from '../../../public/assets/js/zona.js';
+import { plainEvery } from '../../../public/assets/js/zona.js';
 
 const ROOT = new URL('../../../', import.meta.url);
 const json = (path) => JSON.parse(readFileSync(new URL(path, ROOT)));
@@ -52,7 +52,7 @@ it('las tres formas de medir El Niño: nombra en cuáles departamentos coincide 
 
 it('el inventario del INGEMMET no se anuncia como mejor para las emergencias graves', () => {
   const s = L.inventario(v);
-  assert.match(s, /^Frente a la frecuencia histórica, .*hasta 2015 ordenan los distritos mejor para todas las emergencias \(AUC 0,62 frente a 0,55\)/);
+  assert.match(s, /^Frente a la frecuencia histórica, .*hasta 2015 ordenan los distritos mejor para todas las emergencias \(AUC 0,61 frente a 0,54\)/);
   // Un distrito grande tiene más puntos y más emergencias: con solo la superficie se ordena igual de bien, o mejor.
   assert.match(s, /En ningún caso le ganan a ordenarlos solo por su superficie \(AUC 0,59–0,65\)/);
   assert.deepEqual(v.inventario.pruebas.map(L.inventarioLectura), ['Mejor que la frecuencia; sin diferencia clara con la superficie',
@@ -72,32 +72,58 @@ it('el inventario del INGEMMET no se anuncia como mejor para las emergencias gra
 
 it('la tarjeta de Mi zona solo dice «más» o «menos» si el intervalo lo permite', () => {
   // Providencia (Amazonas), con 2 años con daños, salía como «Unas 7 veces más».
-  assert.equal(L.ninoTarjeta(6.5, [0.4, 103.9])[0], 'Faltan años para saberlo');
-  assert.deepEqual(L.ninoTarjeta(3.555, [2.332, 5.418]), ['Más lugares con daños', 'que en las demás temporadas: 3,6 veces (IC 95 %: 2,3–5,4)']);
-  assert.equal(L.ninoTarjeta(0.4, [0.2, 0.8])[0], 'Menos lugares con daños');
-  assert.deepEqual(L.ninoTarjeta(null, null), ['—', 'sin datos suficientes']);
-  // Lima (1501): 1,519 con 1,002–2,302 decía «IC 95 %: 1,0–2,3», que parece incluir 1.
-  assert.match(L.ninoTarjeta(1.519, [1.002, 2.302])[1], /IC 95 %: 1,00–2,30/);
-  assert.match(L.ninoTarjeta(0.6, [0.4, 0.97])[1], /IC 95 %: 0,40–0,97/);
+  const card = (razon, ic, conteo = [2, 6, 1, 39]) => L.ninoTarjeta(razon, ic, conteo, [], [1970, 2014]);
+  assert.equal(card(6.5, [0.4, 103.9])[0], 'Faltan años para saberlo');
+  assert.deepEqual(card(3.555, [2.332, 5.418]), ['Más lugares con daños', 'que en las demás temporadas: 3,6 veces (IC 95 %: 2,3–5,4)']);
+  assert.equal(card(0.4, [0.2, 0.8])[0], 'Menos lugares con daños');
+  assert.deepEqual(card(null, null, [0, 6, 0, 39]), ['—', 'sin datos suficientes']);
+  // Lima (1501): 1,519 con 1,002–2,302 decía «IC 95 %: 1,0–2,3», y luego «1,00–2,30»: los dos parecen incluir 1.
+  assert.match(card(1.519, [1.002, 2.302])[1], /IC 95 %: 1,002–2,302\)/);
+  assert.match(card(0.6, [0.4, 0.97])[1], /IC 95 %: 0,40–0,97\)/);
+  assert.equal(L.rangoRazon([1, 2.3]), '1,0–2,3'); // aquí sí es 1
+  assert.equal(L.rangoRazon([null, null]), '—');
 });
 
 it('donde el distrito no alcanza, la tarjeta da los conteos y el área mayor donde sí se sabe', () => {
   // Con «Sin diferencia clara» en grande, Piura, Trujillo, Chiclayo y Tumbes parecían lugares donde El Niño no pesa.
-  const [title, note] = ninoCard(D, '200101', years);
+  const [title, note] = L.ninoCard(D, '200101', years);
   assert.equal(title, 'Faltan años para saberlo');
   const seasons = (warm) => years.filter((y) => D.nino.has(y) === warm);
   const hit = (ys) => ys.filter((y) => recs.some((r) => r.u === '200101' && r.o === 'desinventar' && r.hy === y)).length;
-  assert.ok(note.startsWith(`Hubo daños en ${hit(seasons(true))} de 6 temporadas con El Niño y en ${hit(seasons(false))} de 39 de las demás.`), note);
+  assert.ok(note.startsWith(`Entre 1970 y ${years.at(-1)} hubo daños en ${hit(seasons(true))} de 6 temporadas con El Niño y en ${hit(seasons(false))} de 39 de las demás.`), note);
   assert.match(note, / En la provincia de Piura hubo más lugares con daños que en las demás temporadas: 3,9 veces \(IC 95 %: 2,1–7,1\)\.$/);
   // Como la razón, los conteos usan solo la fuente homogénea: un registro de prensa de 1983 no es una temporada con daños.
   assert.deepEqual(M.seasonCounts([{ o: 'curado', hy: 1983 }, { o: 'desinventar', hy: 1984 }], [1983, 1984], new Set([1983]), D.hom), [0, 1, 1, 1]);
   // Si la provincia tampoco alcanza, la del departamento; si ninguna, lo dice sin sonar a «no pasa nada».
   const area = (nombre, razon, ic) => ({ nombre, razon, ic });
-  const say = (...mayores) => L.ninoTarjeta(1.4, [0.7, 2.9], [5, 6, 20, 39], mayores)[1];
+  const say = (...mayores) => L.ninoTarjeta(1.4, [0.7, 2.9], [5, 6, 20, 39], mayores, [1970, 2014])[1];
   assert.match(say(area('la provincia de A', 1.5, [0.9, 2]), area('el departamento de B', 2, [1.3, 3])), /En el departamento de B hubo más/);
   assert.match(say(area('la provincia de A', 0.5, [0.3, 0.8])), /En la provincia de A hubo menos/);
   assert.match(say(area('la provincia de A', 1.5, [0.9, 2])), /39 de las demás\. No quiere decir que El Niño no influya aquí\.$/);
-  assert.equal(ninoCard(D, '20', years)[0], 'Más lugares con daños');
+  assert.equal(L.ninoCard(D, '20', years)[0], 'Más lugares con daños');
+  // Caraz tiene temporadas con daños que solo cuenta otra fuente (el SINPAD, el COEN): los conteos son de la homogénea.
+  const caraz = (sources) => M.seasonCounts(recs.filter((r) => r.u === '021201'), years, D.nino, sources);
+  const [a, b, c, d] = caraz(D.hom);
+  assert.notDeepEqual([a, b, c, d], caraz(null), 'elija otro distrito: este ya no distingue las fuentes');
+  assert.ok(L.ninoCard(D, '021201', years)[1].includes(` en ${a} de ${b} temporadas con El Niño y en ${c} de ${d} de las demás.`));
+});
+
+it('sin razón porque un grupo no tiene daños, la tarjeta da los conteos en vez de «sin datos suficientes»', () => {
+  // San Pedro de Lloc: con daños en 4 de 6 temporadas con Niño y en ninguna de las demás, de los contrastes más fuertes.
+  const [title, note] = L.ninoCard(D, '130701', years);
+  assert.equal(title, 'Faltan años para saberlo');
+  assert.match(note, /^Entre 1970 y \d{4} hubo daños en 4 de 6 temporadas con El Niño y en 0 de 39 de las demás\. En la provincia de Pacasmayo hubo más/);
+  const none = (mayores) => L.ninoTarjeta(null, [null, null], [0, 6, 0, 39], mayores, [1970, 2014]);
+  assert.deepEqual(none([{ nombre: 'la provincia de A', razon: 2, ic: [1.3, 3] }]), ['Faltan datos para saberlo',
+    'Sin daños registrados aquí entre 1970 y 2014, y puede faltar alguno. En la provincia de A hubo más lugares con daños que en las demás temporadas: 2,0 veces (IC 95 %: 1,3–3,0).']);
+  assert.equal(none([{ nombre: 'la provincia de A', razon: 2, ic: [0.9, 3] }])[0], '—');
+});
+
+it('la ficha de Memoria no dice que la frecuencia «no cambia» donde faltan años', () => {
+  assert.match(L.ninoFrase(D, '200101', years), /^¿Hay más daños aquí con El Niño costero\? Faltan años para saberlo\. Entre 1970 y .* En la provincia de Piura hubo más/);
+  assert.equal(L.ninoFrase(D, '20', years), ''); // ahí la razón alcanza, y la ficha la dice con su intervalo
+  // Memoria filtra por peligro: los conteos y el área mayor salen de los mismos registros que la ficha.
+  assert.equal(L.ninoFrase(D, '200101', years, []), '');
 });
 
 it('dice cada cuántos años hubo daños con los conteos, no con el retorno redondeado', () => {
@@ -114,14 +140,22 @@ it('dice cada cuántos años hubo daños con los conteos, no con el retorno redo
 
 it('la probabilidad en 5 años va con su intervalo y con lo que acertó al probarla', () => {
   assert.equal(L.rangoPct([0.9996, 1]), 'más del 99 %'); // decía «entre 100 % y 100 %» en 19 departamentos
+  assert.deepEqual([0.995, 0.994, 0.93].map((lo) => L.rangoPct([lo, 1])), ['más del 99 %', 'entre 99 % y 100 %', 'entre 93 % y 100 %']);
   assert.equal(L.rangoPct([0.342, 0.71]), 'entre 34 % y 71 %');
   assert.equal(L.rangoPct([null, null]), '—');
-  assert.equal(L.prob5Prueba(v), 'Al probarla con 2000-2014 en 1891 distritos, mejoró poco sobre decir siempre la tasa media (habilidad de Brier: 0,05; 1 sería perfecto), y donde daba 80 % o más hubo daños en el 76 %.');
-  assert.equal(L.prob5Prueba({}), '');
+  const base = 'Al probarla con 2000-2014 en 1891 distritos, mejoró poco sobre decir siempre la tasa media (habilidad de Brier: 0,05; 1 sería perfecto)';
+  // Cada distrito, con lo que pasó donde la prueba daba lo mismo: abajo se queda corta, y citar solo el 76 % tranquilizaba.
+  assert.equal(L.prob5Prueba(v, '200101', 0.91), `${base}, y donde daba 80 % o más, como aquí, hubo daños en el 76 % de 339 casos (un distrito en un periodo de 5 años).`);
+  assert.equal(L.prob5Prueba(v, '080914', 0), `${base}, y donde daba 0 %, como aquí, hubo daños en el 17 % de 1971 casos (un distrito en un periodo de 5 años).`);
+  for (const area of ['20', '2001']) assert.equal(L.prob5Prueba(v, area, 0.91), `${base}; en provincias y departamentos no se ha probado.`);
+  assert.deepEqual([0, 0.001, 0.199, 0.2, 0.4, 0.6, 0.799, 0.8, 1].map(L.tramo), ['0 %', 'hasta 20 %', 'hasta 20 %', '20-40 %', '40-60 %', '60-80 %', '60-80 %', '80 % o más', '80 % o más']);
+  const published = v.calibracion.cruda.confiabilidad;
+  assert.deepEqual(published.map((b) => L.tramo(b.predicha)), published.map((b) => b.rango)); // los mismos cortes que Python
+  assert.equal(L.prob5Prueba({}, '20', 1), '');
 });
 
 it('escribe el cero sin signo y sin funciones que un teléfono viejo no tiene', () => {
-  assert.deepEqual([-0.003, 0.073, -0.028, -0.005, 1.005].map((x) => L.num(x, 2)), ['0,00', '0,07', '-0,03', '-0,01', '1,00']);
+  assert.deepEqual([-0.003, 0.073, -0.028, -0.005, 1.005, 0.285].map((x) => L.num(x, 2)), ['0,00', '0,07', '-0,03', '-0,01', '1,01', '0,29']);
   // signDisplay: 'negative' lanza un RangeError antes de Chrome 106, Firefox 116 y Safari 15.4, y Memoria quedaba en blanco.
   const dir = new URL('public/assets/js/', ROOT);
   const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'));

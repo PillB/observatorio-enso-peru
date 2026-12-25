@@ -1,6 +1,6 @@
 // Pantalla 2, «Lo que viene». Solo dibuja; las lecturas y el orden los decide modelo2.js.
 import { html } from '../lib/dom.js';
-import { AREA, PLAZO, porciento } from './modelo2.js';
+import { AREA, PLAZO, comprobada, porciento } from './modelo2.js';
 import { chip } from './piezas.js';
 import { cuando, diaSemana, fechaCorta, hace } from './tiempo.js';
 
@@ -72,8 +72,6 @@ export function detalleZona(z, dias) {
 }
 
 const filaVerif = (v) => html`<tr><th scope="row">${evento(v.evento)}, días ${v.tramo.replace('-', ' a ')}</th><td>${v.casos}</td><td>${!comprobada(v) ? 'Aún sin comprobar' : `${v.brier.toFixed(3).replace('.', ',')} (sin modelo: ${v.brierClimatologia === null ? 's/d' : v.brierClimatologia.toFixed(3).replace('.', ',')})`}</td></tr>`;
-
-const comprobada = (v) => v.casos >= 30 && v.brier !== null;
 
 export const detalleVerificacion = (verificacion) => html`
   <p>Un 27 % quiere decir que unos 14 de los 51 pronósticos del modelo pasan de esa cantidad; ${verificacion.some(comprobada) ? 'cuánto acertó está abajo, en «¿Acierta?»' : 'aún no se sabe con qué frecuencia ocurre de verdad'}. No es un aviso oficial: los avisos los emite el SENAMHI.</p>

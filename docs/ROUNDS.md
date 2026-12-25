@@ -33,6 +33,12 @@ vuelta la conclusión; «Sin diferencia clara», en grande, se leía en Piura, T
 no pesa»; los puntos del INGEMMET no le ganan a ordenar los distritos por su superficie; y esta entrada decía que los
 vientos salían verdes, sin decir que la fila central está roja hoy.
 
+**Lo que hallaron las cinco segundas revisiones** (ninguna la vetó) y se corrigió: T23 decía que la comparación con BoM cumplía la
+política; la probabilidad en 5 años citaba solo el tramo donde el método exagera, y no el del propio lugar (donde daba 0 %
+hubo daños el 17 % de las veces); San Pedro de Lloc, con daños en 4 de 6 temporadas con Niño y en ninguna de las otras 39,
+salía «sin datos suficientes»; la ficha de Memoria todavía decía «no cambia de forma clara»; «1,00–2,30» parecía incluir 1;
+21 distritos sin superficie anotada contaban como los más chicos; y cuatro mutaciones pasaban las pruebas.
+
 ### Decision red team
 
 **1. Los vientos se muestran sin color.** Alternativas: dejar el color con una nota (la nota ya existía y nadie la leía junto
@@ -46,7 +52,8 @@ a un verde) o quitar las filas (se pierde el dato y nadie ve que falta confirmar
 4. La fila «costera» no mide la costa. Fixed: dice 135°O–120°O, «no la costa».
 5. Las otras reglas también tienen puntos por confirmar: la TSM costera, la termoclina y el SOI. Trade-off T23: siguen con
    color y cada fila dice qué eligió el observatorio. La primera versión decía que «la política no pide lo contrario», y no
-   es así: pide aplicar la del SOI solo a una serie compatible verificada.
+   es así: pide aplicar la del SOI solo a una serie compatible verificada, y dos reglas P0 del propietario piden lo mismo.
+   Que el SOI siga con color hasta confirmarla es decisión del propietario.
 
 **2. Las frases salen de los intervalos.** Alternativas: corregirlas a mano (volverían a quedar viejas con el siguiente
 catálogo) o quitarlas (el lector vería una tabla sin lectura).
@@ -67,7 +74,7 @@ probado» (se podía probar).
 3. Los cortes de gravedad se pudieron elegir después de ver el resultado. Fixed: los cuatro se fijaron antes y se publican
    todos.
 4. Los distritos vecinos no son independientes. Fixed: el intervalo remuestrea provincias, no distritos.
-5. «Sin diferencia clara» puede ser falta de datos. Gap: con 501 distrito-temporadas con fallecidos no se descarta una
+5. «Sin diferencia clara» puede ser falta de datos. Gap: con 497 distrito-temporadas con fallecidos no se descarta una
    diferencia de 0,03; la tabla muestra el intervalo.
 6. Un distrito grande tiene más puntos y más emergencias solo por ser grande. Fixed: la tabla trae también la AUC de la
    superficie, y la frase dice que los puntos no le ganan.
@@ -76,10 +83,12 @@ probado» (se podía probar).
 
 - Que el equipo GRD confirme los siete puntos de la regla de vientos (`winds.confirmed`), y los de la TSM costera, la
   termoclina y el SOI (T23).
-- El correo de bienvenida del boletín todavía dice «al momento»: se cambia con el próximo cambio de los flujos de n8n,
-  porque obliga a importarlos de nuevo.
+- El correo de bienvenida del boletín todavía dice «al momento», y el formulario, «tras cada actualización del sitio» sin decir
+  que normalmente es una vez al día: se cambian juntos con el próximo cambio de los flujos de n8n, porque obliga a
+  importarlos de nuevo.
 - Que una persona con formación legal lea la licencia del INGEMMET
-  ([atribucion-licencias.md](atribucion-licencias.md)).
+  ([atribucion-licencias.md](atribucion-licencias.md)). Con esa lectura se corrige también `licencia` en las seis entradas del
+  INGEMMET de `data/historico/fuentes.json`, que hoy dicen solo «información pública».
 - Probar los puntos críticos de la ANA, que siguen sin compararse.
 
 ## 2026-12-25 · Incidencia 224 y el nombre del equipo

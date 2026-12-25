@@ -1914,17 +1914,15 @@ def _read_whole(sources: list[dict], lector: str) -> bool:
     return bool(layers) and all(s.get("registros") and not s.get("parcial") for s in layers)
 
 
-def write_inventory(evidence: Optional[dict], sources: list[dict], path: Path) -> None:
+def write_inventory(evaluations: list[dict], sources: list[dict], path: Path) -> None:
     """Los puntos de ``cosecha.inventory_dated`` (todas las capas): cuántos por distrito y año. La referencia solo cambia
-    si las capas (``sources``) se leyeron completas: sin evidencia cosechada (``--desde-catalogo``), o con una capa
-    pendiente o a medias (``--parcial``), escribirla la vaciaba y la página decía «mejor la frecuencia» sin puntos."""
-    if evidence is None:
-        return
+    si las capas (``sources``) se leyeron completas: con una pendiente o a medias (``--parcial``), escribirla la vaciaba y la
+    página decía «mejor la frecuencia» sin puntos."""
     if not _read_whole(sources, "inventario-fechado"):
         print(f"{path.name}: el inventario del INGEMMET no se leyó completo; se conserva la referencia anterior", file=sys.stderr)
         return
     total: Counter = Counter()
-    for e in evidence["evaluaciones"]:
+    for e in evaluations:
         if e.get("tipo") == "inventario":
             total[(e["ubigeos"][0], e["anio"])] += e["puntos"]
     buf = io.StringIO()
@@ -1945,8 +1943,9 @@ def inventory_points(path: Path, until: int) -> dict[str, int]:
 
 
 def surfaces(t: Territory) -> dict[str, float]:
-    """km² de cada distrito; 0 para los pocos que la tabla de atributos aún no trae (creados hace poco, y pequeños)."""
-    return {c: t.surface(c) or 0.0 for c in t.dist}
+    """km² de cada distrito que la tabla de atributos trae. Los creados después no entran a la comparación (21): con 0 km²
+    contaban como los más chicos, y Megantoni tiene unos 10 700."""
+    return {c: km2 for c in t.dist if (km2 := t.surface(c))}
 
 
 def validation(records: list[dict], t: Territory, calendar: EnsoCalendar, years: range, ind: dict) -> Optional[dict]:
@@ -2128,6 +2127,7 @@ def harvest(manifest: dict, territory: Territory, calendar: EnsoCalendar, caches
             path = obtain(src)
             context[lector] = CONTEXT[lector](json.loads(path.read_text(encoding="utf-8")), territory)
             src["registros"] = sum(v["total"] if isinstance(v, Counter) else len(v) for v in context[lector].values())
+    write_inventory(evidence["evaluaciones"], manifest["fuentes"], INVENTORY_REF)
     cur = curated_records(territory, calendar)
     for src in manifest["fuentes"]:
         if src.get("lector") == "curado":
@@ -2291,7 +2291,6 @@ def main(argv=None) -> int:
                          f"(investigar y anotar en conciliaciones.yaml): {'; '.join(left[:10])}")
     records.sort(key=lambda r: (r["Date"], r["Ubigeo"], r["Id"]))
     manifest["calidad"] = dict(sorted(quality.items()))
-    write_inventory(evidence, manifest["fuentes"], INVENTORY_REF)
 
     first, last = manifest["cobertura"]["homogenea"]
     years = range(first, last + 1)

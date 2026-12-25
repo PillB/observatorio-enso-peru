@@ -443,17 +443,6 @@ export function plainEvery(conDanos, total, years) {
   return `más o menos uno de cada ${Math.round(total / conDanos)} años, ${span}`;
 }
 
-/** La tarjeta de El Niño de un lugar (``LEC.ninoTarjeta``): su razón, sus conteos y la razón de su provincia y su
- * departamento, donde hay más registros y a menudo sí se sabe. */
-export function ninoCard(D, area, years) {
-  const at = (code) => D.recs.filter((r) => r.u.startsWith(code));
-  const ratio = (code) => { const st = M.summarize(at(code), years, D.nino, D.great, D.hom, code.length); return { razon: st.razonNino, ic: st.razonNinoIC }; };
-  const own = ratio(area), N = D.sum.nombres;
-  const larger = [[4, 'la provincia', N.provincia], [2, 'el departamento', N.departamento]].filter(([n]) => n < area.length)
-    .map(([n, what, names]) => { const code = area.slice(0, n); return { nombre: `${what} de ${names[code] || code}`, ...ratio(code) }; });
-  return LEC.ninoTarjeta(own.razon, own.ic, M.seasonCounts(at(area), years, D.nino, D.hom), larger);
-}
-
 function report(D, feed, area, now, K, S, icenNow = null) {
   const names = D.sum.nombres;
   const recs = D.recs.filter((r) => r.u.startsWith(area));
@@ -468,15 +457,15 @@ function report(D, feed, area, now, K, S, icenNow = null) {
     <div class="grid g3">
       ${statCard('Registros', F.fmtNumber(st.registros), `desde ${recs.length ? recs.reduce((m, r) => (r.d < m ? r.d : m), '9999').slice(0, 4) : '—'}, todas las fuentes`)}
       ${statCard('Años con daños', `${st.aniosConEvento} de ${st.aniosCobertura}`, plainEvery(st.aniosConEvento, st.aniosCobertura, years))}
-      ${statCard('Con El Niño costero', ...ninoCard(D, area, years))}
+      ${statCard('Con El Niño costero', ...LEC.ninoCard(D, area, years))}
       ${statCard('Último registro', last ? F.fmtDate(last.d) : '—', last ? dl(last.t) : 'ninguno')}
     </div>
     <details class="more zn-stats"><summary>Las mismas cifras con su margen de error</summary>
       <p class="muted small">Es la historia del catálogo, no un pronóstico. El intervalo (IC 95 %) dice entre qué valores puede estar cada cifra con los años que hay.</p>
       <ul>
         <li>Un año con daños cada ${st.periodoRetorno ? `${F.fmtNumber(st.periodoRetorno, 1)} años` : '—'} (IC 95 %: ${ic(st.periodoRetornoIC, (v) => F.fmtNumber(v, 1))}).</li>
-        <li>Probabilidad de al menos un año con daños en 5 años, si se repite la frecuencia de 1970-2015: ${LEC.rangoPct(st.prob5AniosIC)} (IC 95 %). ${LEC.prob5Prueba(D.sum.validacion)} <a href="#/memoria?vista=resumen">Ver la prueba en Memoria de desastres</a>.</li>
-        <li>Con El Niño costero: ${st.razonNino ? `×${F.fmtNumber(st.razonNino, 1)}` : '—'} lugares con daños por año frente a las demás temporadas (IC 95 %: ${ic(st.razonNinoIC, (v) => F.fmtNumber(v, 1))}).</li>
+        <li>Probabilidad de al menos un año con daños en 5 años, si se repite la frecuencia de 1970-2015: ${LEC.rangoPct(st.prob5AniosIC)} (IC 95 %). ${LEC.prob5Prueba(D.sum.validacion, area, st.prob5Anios)} <a href="#/memoria?vista=resumen">Ver la prueba en Memoria de desastres</a>.</li>
+        <li>Con El Niño costero: ${st.razonNino ? `×${F.fmtNumber(st.razonNino, 1)}` : '—'} lugares con daños por año frente a las demás temporadas (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}).</li>
       </ul></details>
     ${small ? html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>Pocos años con registros: los intervalos son muy anchos. Mire también la provincia y el departamento.</p></div>` : ''}
     <section class="card" aria-labelledby="zn-hoy"><h2 id="zn-hoy">Hoy</h2>

@@ -241,7 +241,7 @@ function metricText(st, metric) {
     case 'anios': return st.aniosCobertura ? `${st.aniosConEvento} de ${st.aniosCobertura} años en DesInventar (IC 95 %: ${pctRange(st.frecuenciaIC)})${st.muestraPequena ? ' · muestra pequeña' : ''}` : 'Fuera del periodo 1970-2015';
     case 'minimo': return st.aniosCobertura ? `al menos ${pct(st.frecuenciaIC[0])} de los años (${st.aniosConEvento} de ${st.aniosCobertura})` : 'Fuera del periodo 1970-2015';
     case 'grandes': return st.grandesNinos.length ? `${st.grandesNinos.length}: ${st.grandesNinos.join(', ')}` : 'Ninguno registrado';
-    case 'razon': return st.razonNino ? `${x1(st.razonNino)} (IC 95 %: ${F.fmtNumber(st.razonNinoIC[0], 1)}–${F.fmtNumber(st.razonNinoIC[1], 1)})${rrSign(st) === 0 ? ' · sin diferencia clara' : ''}` : 'No aplica o datos insuficientes';
+    case 'razon': return st.razonNino ? `${x1(st.razonNino)} (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)})${rrSign(st) === 0 ? ' · faltan años para saberlo' : ''}` : 'No aplica o datos insuficientes';
     case 'registros': return `${n0(st.registros)} registros`;
     case 'muertos': return `${n0(st.muertos)} fallecidos y desaparecidos`;
     case 'afectados': return `${n0(st.afectados)} afectados, damnificados o desplazados`;
@@ -260,7 +260,7 @@ function scaleFor(metric, values, level = 'provincia') {
     // Solo se colorea lo que el intervalo distingue de 1; el resto, gris (con cientos de áreas, muchas razones
     // grandes son ruido de muestras pequeñas).
     const br = [0.67, 0.9, 1.11, 1.5, 2];
-    const lab = ['Menos de 0,67×', '0,67–0,9×', 'Sin diferencia clara (el IC incluye 1)', '1,1–1,5×', '1,5–2×', 'Más de 2×'];
+    const lab = ['Menos de 0,67×', '0,67–0,9×', 'Faltan años para saberlo (el IC incluye 1)', '1,1–1,5×', '1,5–2×', 'Más de 2×'];
     const cls = (v, st) => {
       if (v === null || v === undefined) return 'na';
       if (st && rrSign(st) === 0) return 'd2';
@@ -687,7 +687,7 @@ function nationalCard(D, st, recs, years, s) {
       <div class="hz-tile"><span class="hz-tile-v">${n0(st.registros)}</span><span class="hz-tile-l">registros con los filtros elegidos</span></div>
       <div class="hz-tile"><span class="hz-tile-v">${n0(st.muertos)}</span><span class="hz-tile-l">fallecidos y desaparecidos reportados</span></div>
       <div class="hz-tile"><span class="hz-tile-v">${n0(st.viviendas)}</span><span class="hz-tile-l">viviendas destruidas reportadas</span></div>
-      <div class="hz-tile"><span class="hz-tile-v">${st.razonNino ? x1(st.razonNino) : 'N/D'}</span><span class="hz-tile-l">${st.razonNino ? `lugares con daños por año en temporadas con Niño costero frente a las demás (1970-2015; IC 95 %: ${F.fmtNumber(st.razonNinoIC[0], 1)}–${F.fmtNumber(st.razonNinoIC[1], 1)}${rrSign(st) === 0 ? ', sin diferencia clara' : ''})` : 'razón de El Niño: no aplica con un filtro de evento o faltan datos'}</span></div>
+      <div class="hz-tile"><span class="hz-tile-v">${st.razonNino ? x1(st.razonNino) : 'N/D'}</span><span class="hz-tile-l">${st.razonNino ? `lugares con daños por año en temporadas con Niño costero frente a las demás (1970-2015; IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}${rrSign(st) === 0 ? ': faltan años para saber si hay diferencia' : ''})` : 'razón de El Niño: no aplica con un filtro de evento o faltan datos'}</span></div>
     </div>
     ${top.length ? html`<h4 class="hz-h4">Donde hubo claramente más lugares con daños en temporadas con Niño costero</h4>
       <ol class="hz-bars">${top.map(([c, v]) => html`<li><button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button><span class="hz-bar"><span style="width:${Math.min(100, (v.razonNino / top[0][1].razonNino) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${x1(v.razonNino)}</span></li>`)}</ol>
@@ -719,7 +719,7 @@ function profileShell(D, s, recs, years) {
   const sign = rrSign(st);
   const expect = st.registros ? html`<div class="hz-expect"><h4 class="hz-h4">Si se repite un gran Niño</h4><p>${greatRecs.length
     ? html`En ${st.grandesNinos.join(', ')} hubo registros aquí, sobre todo de ${greatTypes.join(', ').toLowerCase()}.`
-    : 'Los grandes Niños no dejaron registros aquí en las fuentes del catálogo; eso no garantiza que no ocurra (la cobertura es incompleta).'} ${rep} ${peakM.length ? `Los meses con más registros son ${peakM.join(' y ')}.` : ''} ${sign === 1 ? `En temporadas con Niño costero hubo ${x1(st.razonNino)} lugares con daños por año que en las demás (IC 95 %: ${F.fmtNumber(st.razonNinoIC[0], 1)}–${F.fmtNumber(st.razonNinoIC[1], 1)}).` : sign === -1 ? 'Aquí los daños fueron menos frecuentes en temporadas con Niño costero (en la sierra sur el Niño suele traer sequía en lugar de lluvias).' : sign === 0 ? 'Aquí la frecuencia de daños no cambia de forma clara con El Niño costero (el intervalo incluye 1).' : ''}</p></div>` : '';
+    : 'Los grandes Niños no dejaron registros aquí en las fuentes del catálogo; eso no garantiza que no ocurra (la cobertura es incompleta).'} ${rep} ${peakM.length ? `Los meses con más registros son ${peakM.join(' y ')}.` : ''} ${sign === 1 ? `En temporadas con Niño costero hubo ${x1(st.razonNino)} lugares con daños por año que en las demás (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}).` : sign === -1 ? 'Aquí los daños fueron menos frecuentes en temporadas con Niño costero (en la sierra sur el Niño suele traer sequía en lugar de lluvias).' : s.evento ? '' : LEC.ninoFrase(D, code, years, recs)}</p></div>` : '';
   return html`<div class="hz-prof">
     <div class="hz-prof-top"><h3 class="hz-prof-h">${shortName(D, code)} <span class="muted small">(${lvl})</span></h3><button type="button" class="icon-btn" data-area="" aria-label="Cerrar la ficha">${raw(ICON.close)}</button></div>
     ${parents}

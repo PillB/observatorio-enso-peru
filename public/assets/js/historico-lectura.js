@@ -3,12 +3,20 @@
 // que incluye 1, o «Unas 7 veces más» con uno de 0,4 a 104. Aquí salen de resumen.json → validacion y de los
 // indicadores, así que si cambian los datos cambia la frase. Sin DOM: se prueba con node.
 
+import * as M from './historico-model.js';
+
 /** Un número con ``d`` decimales fijos; lo que se redondea a cero se escribe «0,00» y no «-0,00» (``signDisplay:
  * 'negative'`` lo haría solo, pero no existe antes de Chrome 106 y Safari 15.4, y ahí caía toda la página). */
-export const num = (v, d) => (Math.sign(v) * Math.round(Math.abs(v) * 10 ** d) / 10 ** d || 0).toLocaleString('es', { minimumFractionDigits: d, maximumFractionDigits: d });
+export const num = (v, d) => (Math.abs(v) < 0.5 / 10 ** d ? 0 : v).toLocaleString('es', { minimumFractionDigits: d, maximumFractionDigits: d });
 const range = ([lo, hi], d) => `${num(lo, d)}–${num(hi, d)}`;
-/** Un intervalo con un decimal, o con dos si un extremo se escribiría «1,0»: «1,0–2,3» no deja ver de qué lado queda. */
-const ratioRange = (ic) => range(ic, ic.some((x) => num(x, 1) === '1,0') ? 2 : 1);
+/** El intervalo de una razón con un decimal, y con más mientras un extremo que no es 1 se escriba como 1: con «1,0–2,3» o
+ * «1,00–2,30» no se ve de qué lado queda 1,002. Sin intervalo, una raya. */
+export function rangoRazon(ic) {
+  if (typeof ic?.[0] !== 'number') return '—';
+  let d = 1;
+  while (d < 3 && ic.some((x) => x !== 1 && num(x, d) === num(1, d))) d++;
+  return range(ic, d);
+}
 
 /** «a, b y c»; «e» antes del sonido i. */
 export function list(xs) {
@@ -88,25 +96,47 @@ export function inventarioLectura(r) {
   return `${f[side(r.diferenciaIC, 0)]}; ${s[side(r.diferenciaSuperficieIC, 0)]}`;
 }
 
-const ratioText = (razon, ic) => `${num(razon, 1)} veces (IC 95 %: ${ratioRange(ic)})`;
+const ratioText = (razon, ic) => `${num(razon, 1)} veces (IC 95 %: ${rangoRazon(ic)})`;
 const MORE = { 1: 'más', '-1': 'menos' };
 
 /** Lo que se sabe del área mayor, cuando ahí el intervalo sí queda a un lado. ``area``: {nombre, razon, ic}. */
 const mayorTexto = (a) => ` En ${a.nombre} hubo ${MORE[side(a.ic)]} lugares con daños que en las demás temporadas: ${ratioText(a.razon, a.ic)}.`;
 
 /**
- * La razón de El Niño de un lugar, en la tarjeta de Mi zona: [valor, explicación]. Con seis temporadas con Niño, un
- * distrito casi nunca llega a un intervalo claro: ahí van los conteos y el área mayor donde sí se sabe. «Sin diferencia
- * clara» se leía como «aquí El Niño no cambia nada» en Piura, Trujillo, Chiclayo y Tumbes.
- * conteo: [con Niño con daños, con Niño, las demás con daños, las demás]; mayores: áreas de la más chica a la más grande.
+ * La razón de El Niño de un lugar: [valor, explicación]. Con seis temporadas con Niño, un distrito casi nunca llega a un
+ * intervalo claro, y sin daños en uno de los dos grupos ni siquiera hay razón (San Pedro de Lloc, con daños en 4 de 6
+ * temporadas con Niño y en ninguna de las otras 39, salía «sin datos suficientes»): ahí van los conteos, con su periodo, y el
+ * área mayor donde sí se sabe. «Sin diferencia clara» se leía como «aquí El Niño no cambia nada» en Piura, Trujillo,
+ * Chiclayo y Tumbes.
+ * conteo: [con Niño con daños, con Niño, las demás con daños, las demás]; mayores: áreas de la más chica a la más grande;
+ * periodo: [primera temporada, última].
  */
-export function ninoTarjeta(razon, ic, conteo = null, mayores = []) {
-  if (!razon) return ['—', 'sin datos suficientes'];
-  const s = side(ic);
+export function ninoTarjeta(razon, ic, conteo, mayores, periodo) {
+  const s = razon ? side(ic) : 0;
   if (s) return [`${s > 0 ? 'Más' : 'Menos'} lugares con daños`, `que en las demás temporadas: ${ratioText(razon, ic)}`];
-  const counts = conteo ? `Hubo daños en ${conteo[0]} de ${conteo[1]} temporadas con El Niño y en ${conteo[2]} de ${conteo[3]} de las demás.` : '';
-  const area = mayores.find((a) => side(a.ic));
-  return ['Faltan años para saberlo', `${counts}${area ? mayorTexto(area) : ' No quiere decir que El Niño no influya aquí.'}`.trim()];
+  const area = mayores.find((a) => side(a.ic)), hits = conteo[0] + conteo[2];
+  if (!hits && !area) return ['—', 'sin datos suficientes'];
+  const more = area ? mayorTexto(area) : ' No quiere decir que El Niño no influya aquí.';
+  const span = `ntre ${periodo[0]} y ${periodo[1]}`;
+  if (!hits) return ['Faltan datos para saberlo', `Sin daños registrados aquí e${span}, y puede faltar alguno.${more}`];
+  return ['Faltan años para saberlo', `E${span} hubo daños en ${conteo[0]} de ${conteo[1]} temporadas con El Niño y en ${conteo[2]} de ${conteo[3]} de las demás.${more}`];
+}
+
+/** ``ninoTarjeta`` de un área del catálogo (``D``), con la razón de su provincia y su departamento, donde hay más registros y
+ * a menudo sí se sabe. ``recs``: los registros que se miran (Memoria los filtra por peligro). */
+export function ninoCard(D, area, years, recs = D.recs) {
+  const at = (code) => recs.filter((r) => r.u.startsWith(code));
+  const ratio = (code) => { const st = M.summarize(at(code), years, D.nino, D.great, D.hom, code.length); return { razon: st.razonNino, ic: st.razonNinoIC }; };
+  const own = ratio(area), N = D.sum.nombres;
+  const larger = [[4, 'la provincia', N.provincia], [2, 'el departamento', N.departamento]].filter(([n]) => n < area.length)
+    .map(([n, what, names]) => { const code = area.slice(0, n); return { nombre: `${what} de ${names[code] || code}`, ...ratio(code) }; });
+  return ninoTarjeta(own.razon, own.ic, M.seasonCounts(at(area), years, D.nino, D.hom), larger, [years[0], years.at(-1)]);
+}
+
+/** Lo mismo como parte de un párrafo (la ficha de Memoria), cuando la razón del lugar no alcanza para decir más o menos. */
+export function ninoFrase(D, area, years, recs) {
+  const [title, note] = ninoCard(D, area, years, recs);
+  return title.startsWith('Faltan') ? `¿Hay más daños aquí con El Niño costero? ${title}. ${note}` : '';
 }
 
 const pct = (v) => `${num(v * 100, 0)} %`;
@@ -117,9 +147,18 @@ export function rangoPct(ic) {
   return ic[0] >= 0.995 ? 'más del 99 %' : `entre ${pct(ic[0])} y ${pct(ic[1])}`;
 }
 
-/** Cuánto acertó la «probabilidad en 5 años» cuando se probó con años que el cálculo no vio (validacion.calibracion). */
-export function prob5Prueba(v) {
-  const c = v?.calibracion, last = c?.cruda?.confiabilidad?.at(-1);
-  if (!last) return '';
-  return `Al probarla con ${c.bloques[0][0]}-${c.bloques.at(-1)[1]} en ${c.distritos.toLocaleString('es')} distritos, mejoró poco sobre decir siempre la tasa media (habilidad de Brier: ${num(c.cruda.habilidad, 2)}; 1 sería perfecto), y donde daba ${last.rango} hubo daños en el ${pct(last.observada)}.`;
+/** Los tramos de ``validacion.calibration`` (Python): de menor a mayor, con su tope. */
+const TRAMOS = [[1e-9, '0 %'], [0.2, 'hasta 20 %'], [0.4, '20-40 %'], [0.6, '40-60 %'], [0.8, '60-80 %'], [Infinity, '80 % o más']];
+export const tramo = (p) => TRAMOS.find(([top]) => p < top)[1];
+
+/** Cuánto acertó la «probabilidad en 5 años» cuando se probó con años que el cálculo no vio (validacion.calibracion). ``p``: la
+ * del lugar ``area``, para citar lo que pasó donde daba lo mismo: el método exagera arriba, pero abajo se queda corto (donde
+ * daba 0 % hubo daños el 17 % de las veces). En una provincia o un departamento no se cita: la prueba se hizo por distrito. */
+export function prob5Prueba(v, area, p) {
+  const c = v?.calibracion;
+  if (!c?.cruda?.confiabilidad) return '';
+  const base = `Al probarla con ${c.bloques[0][0]}-${c.bloques.at(-1)[1]} en ${c.distritos.toLocaleString('es')} distritos, mejoró poco sobre decir siempre la tasa media (habilidad de Brier: ${num(c.cruda.habilidad, 2)}; 1 sería perfecto)`;
+  if (area.length < 6) return `${base}; en provincias y departamentos no se ha probado.`;
+  const own = c.cruda.confiabilidad.find((b) => b.rango === tramo(p));
+  return own ? `${base}, y donde daba ${own.rango}, como aquí, hubo daños en el ${pct(own.observada)} de ${own.n.toLocaleString('es')} casos (un distrito en un periodo de 5 años).` : `${base}.`;
 }

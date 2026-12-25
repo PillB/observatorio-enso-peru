@@ -318,7 +318,7 @@ def test_inventory_reference_keeps_the_year_so_later_points_can_be_left_out(tmp_
           {"tipo": "inventario", "ubigeos": ["200101"], "anio": 2015, "puntos": 3, "clase": "b"},
           {"tipo": "inventario", "ubigeos": ["200101"], "anio": 2016, "puntos": 7, "clase": "a"},
           {"titulo": "informe técnico", "ubigeos": ["200102"], "anio": 2010}]  # un informe no es un punto
-    B.write_inventory({"evaluaciones": ev}, [LAYER, LAYER], tmp_path / "inv.csv")
+    B.write_inventory(ev, [LAYER, LAYER], tmp_path / "inv.csv")
     assert B.inventory_points(tmp_path / "inv.csv", 2015) == {"200101": 5}
     assert B.inventory_points(tmp_path / "inv.csv", 2016) == {"200101": 12}
 
@@ -326,21 +326,39 @@ def test_inventory_reference_keeps_the_year_so_later_points_can_be_left_out(tmp_
 LAYER = {"lector": "inventario-fechado", "registros": 3}
 
 
-@pytest.mark.parametrize("evidence,layers", [
-    (None, [LAYER, LAYER]),                                         # --desde-catalogo
-    ({}, [{**LAYER, "parcial": "pendiente"}] * 2),                  # --parcial, y el INGEMMET no respondió tres veces
-    ({"evaluaciones": []}, [LAYER, {**LAYER, "parcial": True}]),    # una capa a medias
-    ({"evaluaciones": []}, [LAYER, {**LAYER, "registros": 0}]),     # una capa que respondió vacía
-    ({"evaluaciones": []}, []),
+@pytest.mark.parametrize("layers", [
+    [{**LAYER, "parcial": "pendiente"}] * 2,   # --parcial, y el INGEMMET no respondió tres veces
+    [LAYER, {**LAYER, "parcial": True}],       # una capa a medias
+    [LAYER, {**LAYER, "registros": 0}],        # una capa que respondió vacía
+    [],
 ])
-def test_inventory_reference_survives_a_harvest_without_the_whole_inventory(tmp_path, capsys, evidence, layers):
+def test_inventory_reference_survives_a_harvest_without_the_whole_inventory(tmp_path, capsys, layers):
     """La cosecha construye con ``--parcial``: sin las capas del INGEMMET, la referencia quedaba en su encabezado y la página
     pasaba a decir «mejor la frecuencia» en las cuatro filas (revisiones ARC y QRE)."""
     path = tmp_path / "inv.csv"
     path.write_text("Ubigeo,Anio,Puntos\n200101,2015,5\n", encoding="utf-8")
-    B.write_inventory(None if evidence is None else {"evaluaciones": [], **evidence}, [*layers, {"lector": "curado"}], path)
+    B.write_inventory([], [*layers, {"lector": "curado"}], path)
     assert B.inventory_points(path, 2015) == {"200101": 5}
-    assert evidence is None or "se conserva la referencia anterior" in capsys.readouterr().err
+    assert "se conserva la referencia anterior" in capsys.readouterr().err
+
+
+def test_a_whole_harvest_rewrites_the_inventory_reference(tmp_path, monkeypatch):
+    """La cosecha completa es la única que renueva la referencia: si deja de escribirla, la comparación publicada queda vieja
+    y nada avisa."""
+    points = [{"attributes": {"UBIGEO": "200101", "TIP_PELIGRO": "1000|x", "FECHA": 1420070400000}}] * 3  # 1 de enero de 2015
+    (tmp_path / "capa.json").write_text(json.dumps({"features": points}), encoding="utf-8")
+    source = {"id": "capa", "lector": "inventario-fechado", "archivo": "capa.json", "url": "https://ingemmet.example/0"}
+    monkeypatch.setattr(B, "INVENTORY_REF", tmp_path / "inv.csv")
+    monkeypatch.setattr(B, "curated_records", lambda *_: [])
+    monkeypatch.setattr(B, "apply_reviews", lambda records: records)
+    B.harvest({"fuentes": [source]}, territory(), None, [tmp_path], False, True, False)
+    assert B.inventory_points(tmp_path / "inv.csv", 2015) == {"200101": 3}
+
+
+def test_a_district_without_a_recorded_area_is_left_out_of_the_comparison():
+    """Con 0 km² entraban como los más chicos del país, y Megantoni (080914) tiene unos 10 700."""
+    known = B.surfaces(territory())
+    assert min(known.values()) > 0 and "080914" not in known and len(known) == len(territory().dist) - 21
 
 
 def test_published_inventory_comparison_can_be_repeated_without_network():

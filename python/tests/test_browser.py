@@ -14,6 +14,7 @@ import os
 import re
 import threading
 from datetime import datetime, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pytest
@@ -555,27 +556,30 @@ def test_mi_zona_does_not_sound_reassuring_where_the_years_are_not_enough(site, 
     go(page, base, "zona?area=200101")
     card = page.locator(".metric", has_text="Con El Niño costero")
     expect(card).to_contain_text("Faltan años para saberlo", timeout=20000)
-    expect(card).to_contain_text(re.compile(r"Hubo daños en \d de 6 temporadas con El Niño y en \d+ de 39 de las demás\. "
+    expect(card).to_contain_text(re.compile(r"Entre 1970 y \d{4} hubo daños en \d de 6 temporadas con El Niño y en \d+ de 39 de las demás\. "
                                             r"En la provincia de Piura hubo más lugares con daños"))
     assert "Sin diferencia clara" not in page.locator("main").inner_text()
     go(page, base, "zona?area=20")
     stats = page.locator(".zn-stats")
     stats.locator("summary").click(timeout=20000)
     expect(stats).to_contain_text("más del 99 % (IC 95 %)")
-    expect(stats).to_contain_text("donde daba 80 % o más hubo daños en el 76 %")
+    expect(stats).to_contain_text("en provincias y departamentos no se ha probado")
     expect(stats.get_by_role("link", name="Ver la prueba en Memoria de desastres")).to_have_attribute("href", "#/memoria?vista=resumen")
 
 
 def _dec(v):
-    return f"{v:.2f}".replace(".", ",").replace("-0,00", "0,00")
+    """Dos decimales como el navegador: 0,605 sale «0,61», y el formato de Python daría 0,60."""
+    return str(Decimal(str(v)).quantize(Decimal("0.01"), ROUND_HALF_UP)).replace(".", ",").replace("-0,00", "0,00")
 
 
-INVENTORY_COLUMNS = {"AUC del inventario": "aucInventario", "AUC de la frecuencia": "aucFrecuencia", "AUC de la superficie": "aucSuperficie"}
+INVENTORY_COLUMNS = {"AUC del inventario": "aucInventario", "AUC de la frecuencia": "aucFrecuencia", "AUC de la superficie": "aucSuperficie",
+                     "Inventario menos frecuencia (IC 95 %)": "diferencia", "Inventario menos superficie (IC 95 %)": "diferenciaSuperficie"}
 
 
 def _inventory_row(r):
-    """Cada cifra en su columna: con las dos AUC cruzadas, la tabla decía lo contrario y ninguna prueba caía."""
-    return {head: _dec(r[key]) for head, key in INVENTORY_COLUMNS.items()}
+    """Cada cifra en su columna: con dos cruzadas, la tabla decía lo contrario y ninguna prueba caía."""
+    ends = {k: f" ({_dec(r[f'{k}IC'][0])} a {_dec(r[f'{k}IC'][1])})" for k in ("diferencia", "diferenciaSuperficie")}
+    return {head: _dec(r[key]) + ends.get(key, "") for head, key in INVENTORY_COLUMNS.items()}
 
 
 def _table_rows(table):
