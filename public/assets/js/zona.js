@@ -325,7 +325,8 @@ export function currentAlerts(items, now) {
   };
 }
 
-/** Cuántos avisos se listan por lugar. Solo se cortan los de naranja para abajo y las detecciones (``seCorta``). */
+/** Cuántos avisos se listan por lugar. Solo se cortan los de naranja para abajo y las detecciones (``seCorta``); los de
+ * un tipo sin niveles se suman a los ocho, para no sacar a uno naranja. */
 const MAX_ALERTS = 8;
 const NARANJA = 2;
 /** Entre naranja y rojo: el aviso tiene, o puede tener, un nivel que el sitio no conoce («Nivel no leído», «Nivel
@@ -356,7 +357,7 @@ export function byLevelHere(list, code, now) {
 
 export function alertList(all, code, now) {
   const list = byLevelHere(all, code, now);
-  let caben = Math.max(0, MAX_ALERTS - list.filter((a) => !seCorta(a, code, now)).length);
+  let caben = MAX_ALERTS - list.filter((a) => reach(a, code, now) > NARANJA).length;
   const shown = list.filter((a) => !seCorta(a, code, now) || caben-- > 0);
   return html`<ul class="link-list">${shown.map((a) => { const l = levelHere(a, code, now); return html`<li>
     <strong>${a.institution}</strong>${a.alsoBy?.length ? html` <span class="muted small">(también lo difundió ${joinEs(a.alsoBy)})</span>` : ''}${l ? html` · <span class="lvl lvl-r${l.rank}" title="${l.title}">${l.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}

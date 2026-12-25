@@ -314,7 +314,12 @@ it('un aviso cuyo nivel no se conoce puede ser rojo: va tras los rojos y nunca s
 it('un aviso de un tipo sin niveles va al final pero siempre se ve; una detección sí se puede cortar', () => {
   // Como un oleaje especial de la DHN: el sitio no le asigna un nivel, y no por eso es menos que un verde.
   const nueve = Array.from({ length: 9 }, (_, i) => avisoDe(i + 2, 1));
-  assert.deepEqual(titulos(alertList([avisoDe(1, 'sin-escala'), ...nueve], '20', DIA18)), [2, 3, 4, 5, 6, 7, 8, 1]);
+  const lista = alertList([avisoDe(1, 'sin-escala'), ...nueve], '20', DIA18);
+  assert.deepEqual(titulos(lista), [2, 3, 4, 5, 6, 7, 8, 9, 1]);
+  assert.match(String(lista), /Y 1 más en/);
+  // Tres de esos no sacan a los naranjas.
+  const tres = [11, 12, 13].map((n) => avisoDe(n, 'sin-escala')), naranjas = [1, 2, 3].map((n) => avisoDe(n, 2)), rojos = [4, 5, 6, 7, 8].map((n) => avisoDe(n, 3));
+  assert.deepEqual(titulos(alertList([...tres, ...naranjas, ...rojos], '20', DIA18)), [4, 5, 6, 7, 8, 1, 2, 3, 11, 12, 13]);
   for (const razon of ['no-aplica', 'no-calculado'])
     assert.deepEqual(titulos(alertList([avisoDe(1, razon), ...nueve], '20', DIA18)), [2, 3, 4, 5, 6, 7, 8, 9], razon);
 });
