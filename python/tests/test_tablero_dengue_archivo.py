@@ -383,6 +383,17 @@ def test_cerrar_el_anio_completa_diciembre_y_apaga_el_aviso(lectura, tmp_path):
     assert not den_archivo.cierra(tmp_path, 2026, date(2027, 1, 19), casos)
 
 
+def test_un_corte_de_diciembre_no_vuelve_a_abrir_un_anio_cerrado(lectura, tmp_path):
+    """El Observatorio ya cerró 2026 y la sala sigue mostrando su corte de diciembre. Falla si lo viejo pisa lo cerrado o si la corrida
+    se cae: la incidencia diría que la falla no es de la fuente."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    assert den_archivo.cierra(tmp_path, 2026, date(2027, 1, 20), _anio_del_observatorio(lectura))
+    antes, otra = foto(tmp_path), lectura._replace(corte=date(2026, 12, 31))
+    with pytest.raises(den_archivo.Rechazada, match="de 2026 ya está guardado uno más nuevo, del 2027-01-20"):
+        dengue.arma(otra, tmp_path, datetime(2027, 1, 21, 17, tzinfo=timezone.utc))
+    assert foto(tmp_path) == antes
+
+
 @pytest.mark.parametrize("dano, motivo", [(lambda c: {k: [int(x * 0.7) for x in v] for k, v in c.items()}, "y el archivo tenía"),
                                           (lambda c: {k: [*v[:30], 0, *v[31:]] for k, v in c.items()}, "cero casos en el país en la semana 31")])
 def test_un_observatorio_que_no_cuadra_no_cierra_el_anio(lectura, tmp_path, dano, motivo):

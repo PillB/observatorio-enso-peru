@@ -591,6 +591,49 @@
        "$ref": "#/$defs/medida"
       }
      }
+    },
+    "porAnio": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "origenes",
+       "casos",
+       "inicios",
+       "alto",
+       "entra",
+       "publicada"
+      ],
+      "properties": {
+       "publicada": {
+        "type": "object",
+        "required": [
+         "marcados",
+         "modelo",
+         "mapa",
+         "mapaDos"
+        ],
+        "properties": {
+         "modelo": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "mapa": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "mapaDos": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         }
+        }
+       }
+      }
+     }
     }
    }
   }

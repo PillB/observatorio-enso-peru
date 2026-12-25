@@ -233,7 +233,7 @@ lo comenta. La cierra la siguiente corrida que termina bien y sin motivos. Los a
 | `den-sin-codigo` | Un distrito de la sala no está en la lista de distritos. Sus casos no se cuentan | Sí |
 | `den-semana-hueco` | Faltan una o dos semanas de las doce que mira el modelo y se estimaron con las de al lado | No |
 | `den-corte-viejo` | La sala lleva más de 5 días sin un corte nuevo | Tras 7 días |
-| `den-anio-sin-cerrar` | Pasaron más de 35 días del fin de año y no se pudo completar con el Observatorio: las listas de diciembre no se podrán comprobar | Sí |
+| `den-anio-sin-cerrar` | Pasaron más de 35 días del fin de año y no se pudo completar con el Observatorio: las listas de diciembre no se pueden comprobar hasta que se complete, y se pierden 90 días después de su periodo | Sí |
 | `den-modelo-viejo` | El modelo se ajustó hace más de 400 días | Sí |
 | `den-peor-que-el-mapa` | Un mapa de casos acertó más, en casos o en brotes, en las últimas semanas comprobadas | Sí |
 | `den-fuera-de-rango` | Lo que pasó cayó fuera del rango mucho más de lo previsto | Sí |

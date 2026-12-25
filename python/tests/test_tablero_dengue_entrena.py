@@ -6,6 +6,8 @@ Necesita ``requirements-dengue.txt``; ``tablero-dengue.yml`` lo instala y falla 
 
 from __future__ import annotations
 
+from collections import defaultdict
+
 import pytest
 
 np = pytest.importorskip("numpy")
@@ -165,6 +167,13 @@ def test_la_lista_publicada_se_cuenta_entera():
     r = de.publicada(filas)
     assert (r["marcados"], r["hallados"], r["parte"][0], r["mapa"][0], r["mapaDos"][0], r["empezaron"][0]) == (100, 20, 0.4, 0.2, 0.24, 0.2)
     assert (r["porFecha"], r["ventaja"]["mapa"][0]) == ({"menos": 10, "mediana": 90, "mas": 90}, 0.2)
+
+
+def test_cada_anio_dice_que_hizo_la_lista_que_se_publica():
+    """Falla si el año cuenta otra lista (la de 50), o si promedia sus fechas en vez de sumarlas."""
+    filas = [defaultdict(lambda: 1.0, publicados=10.0, hallados=4.0, mapaHallados=2.0, mapaDosHallados=3.0, inicios=5.0),
+             defaultdict(lambda: 1.0, publicados=90.0, hallados=16.0, mapaHallados=8.0, mapaDosHallados=9.0, inicios=45.0)]
+    assert de.del_anio(filas)["publicada"] == {"marcados": 100, "modelo": 0.4, "mapa": 0.2, "mapaDos": 0.24}
 
 
 def test_el_error_es_el_ponderado_de_intervalos():

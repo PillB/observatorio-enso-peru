@@ -115,6 +115,12 @@
       "mapa": 0.828,
       "mapaDos": 0.797
      }
+    },
+    "publicada": {
+     "marcados": 250,
+     "modelo": 0.438,
+     "mapa": 0.391,
+     "mapaDos": 0.453
     }
    },
    "2022": {
@@ -157,6 +163,12 @@
       "mapa": 0.722,
       "mapaDos": 0.681
      }
+    },
+    "publicada": {
+     "marcados": 270,
+     "modelo": 0.444,
+     "mapa": 0.417,
+     "mapaDos": 0.431
     }
    },
    "2023": {
@@ -199,6 +211,12 @@
       "mapa": 0.62,
       "mapaDos": 0.658
      }
+    },
+    "publicada": {
+     "marcados": 371,
+     "modelo": 0.525,
+     "mapa": 0.278,
+     "mapaDos": 0.392
     }
    },
    "2024": {
@@ -241,6 +259,12 @@
       "mapa": 0.632,
       "mapaDos": 0.623
      }
+    },
+    "publicada": {
+     "marcados": 471,
+     "modelo": 0.684,
+     "mapa": 0.544,
+     "mapaDos": 0.526
     }
    },
    "2025": {
@@ -283,6 +307,12 @@
       "mapa": 0.812,
       "mapaDos": 0.812
      }
+    },
+    "publicada": {
+     "marcados": 383,
+     "modelo": 0.625,
+     "mapa": 0.688,
+     "mapaDos": 0.75
     }
    },
    "2026": {
@@ -325,6 +355,12 @@
       "mapa": 0.877,
       "mapaDos": 0.877
      }
+    },
+    "publicada": {
+     "marcados": 292,
+     "modelo": 0.617,
+     "mapa": 0.519,
+     "mapaDos": 0.568
     }
    }
   },

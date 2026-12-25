@@ -191,7 +191,9 @@ HASTA_SEMANA = 26
 def _todavia_no(archivo: Path, anio: int, hoy: date) -> bool:
     """Antes de que lleguen todos los casos solo se cierra si faltan más de dos semanas: sin ellas no hay lista en enero."""
     d = den_archivo.lee(archivo / "casos" / f"{anio}.json", None)
-    return d is not None and den_archivo.semanas_del(anio) - d["semanas"] <= 2 and hoy < cierre_desde(anio)
+    if d is None or hoy >= cierre_desde(anio):
+        return False
+    return den_archivo.semanas_del(anio) - den_archivo.usables(anio, d["semanas"], date.fromisoformat(d["corte"])) <= 2
 
 
 def cierre(archivo: Path, hoy: date, baja=observatorio) -> str:

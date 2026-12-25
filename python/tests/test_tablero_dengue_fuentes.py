@@ -84,6 +84,8 @@ def _archivo(carpeta, corte: str, semanas: int, codigos) -> None:
     (date(2027, 1, 21), "2027-01-20", 51, 0, "no es más nuevo que lo ya visto (2027-01-20)"),
     (date(2027, 1, 5), "2026-12-31", 50, 0, "se cierra desde el 2027-01-16"),
     (date(2027, 1, 5), "2026-12-24", 49, 1, "2026 guardado"),
+    (date(2027, 1, 13), "2026-12-22", 50, 1, "2026 guardado"),  # la 50 había terminado hacía tres días: el modelo no la usa
+    (date(2027, 1, 13), "2026-12-23", 50, 0, "se cierra desde el 2027-01-16"),
     (date(2027, 7, 3), "2026-12-31", 51, 1, "2026 guardado"),
     (date(2027, 7, 4), "2026-12-31", 51, 0, "ya no se necesita"),
     (date(2027, 1, 5), None, 0, 1, "2026 guardado")])

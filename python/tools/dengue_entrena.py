@@ -371,6 +371,12 @@ def listas(filas: list[dict]) -> dict:
             "alto": alto, "entra": entra}
 
 
+def del_anio(filas: list[dict]) -> dict:
+    """Las listas de un solo año y «puede empezar» tal como se publica. Sin intervalo: son once o trece fechas."""
+    parte = {k: _parte(filas, h, "inicios") for k, h in (("modelo", "hallados"), ("mapa", "mapaHallados"), ("mapaDos", "mapaDosHallados"))}
+    return {**listas(filas), "publicada": {"marcados": int(sum(f["publicados"] for f in filas)), **parte}}
+
+
 def por_fecha(filas: list[dict], clave: str) -> dict:
     """Con cuántos distritos salió una lista: la vez que menos, la de en medio y la que más."""
     n = sorted(int(f[clave]) for f in filas)
@@ -436,7 +442,7 @@ def error(d: Detalle) -> dict:
 # --- Archivos ------------------------------------------------------------------------------------------------------------
 
 def _aciertos(filas: list[dict], det: Detalle) -> dict:
-    return {**listas(filas), "porAnio": {str(a): listas([f for f in filas if f["anio"] == a]) for a in sorted({f["anio"] for f in filas})},
+    return {**listas(filas), "porAnio": {str(a): del_anio([f for f in filas if f["anio"] == a]) for a in sorted({f["anio"] for f in filas})},
             "diferencia": {"alto50": {m: razon(filas, "modelo50", "casos", f"{m}50") for m in ("mapa", "mapaDos")},
                            "entra50": {m: razon(filas, "modeloInicio50", "inicios", f"{m}Inicio50") for m in ("mapa", "mapaDos")}},
             "alto50PorFecha": por_fecha(filas, "distritos50"), "publicada": publicada(filas), "probabilidad": bandas_p(filas), "rango": bandas_casos(det), "error": error(det)}

@@ -61,7 +61,7 @@ def _aviso_de_cierre(archivo: Path, anio: int, hoy: date) -> list[dict]:
     if not SIN_CERRAR_DIAS < (hoy - fin).days < 180 or not den_archivo.sin_cerrar(archivo, anio):
         return []
     return [aviso("den-anio-sin-cerrar", f"Las últimas semanas de {anio} siguen incompletas: no se pudieron leer del Observatorio del CDC. "
-                  "Las listas de esas semanas no se podrán comprobar.")]
+                  "Las listas de diciembre no se pueden comprobar hasta entonces, y se pierden a los 90 días de su periodo.")]
 
 
 def _semana(s: tuple[int, int]) -> dict:

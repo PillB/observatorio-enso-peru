@@ -16,8 +16,8 @@ la página van en otro.
 | R1 | Meta: decir dónde se esperan más casos y dónde puede empezar un brote, y ganar al mapa de casos en lo segundo. Puertas: G0, G0b, G1, G1b (dos fuentes nuevas), G2, G3a, G3b, G5, G6 y G7; con la página se abrirá G4. Roles: ARC, QRE, SEC, PRL, ADV, UXA, DOM y DSV | `test_tablero_dengue_entrena.py` |
 | R1, G0b | Gap: la necesidad sale de una conversación con especialistas del equipo, sin fecha ni decisión concreta anotadas. No se sabe cuántos distritos puede atender quien use la lista. La prueba chica que lo resolvería: mostrarla a tres personas que deciden dónde intervenir y preguntar qué harían distinto que con el mapa de casos | Sin prueba: falta esa conversación |
 | R2 | Cinco temas leídos y sus citas comprobadas por dos revisores aparte: de 70 hallazgos, 47 se confirmaron, 20 se corrigieron, 1 se refutó y 2 no se pudieron comprobar. Lo más parecido (Singapur y la costa norte del Perú) da poco margen sobre los casos recientes, y más en los inicios | Sin prueba: es lectura |
-| R3 | Ocho rondas de rutas, abajo | Las fechas de 2021 a 2026 de `den_modelo.json` |
-| R4 | Ocho formas de fallar, abajo | Abajo |
+| R3 | Diez rondas de rutas, abajo | Las fechas de 2021 a 2026 de `den_modelo.json` |
+| R4 | Diez formas de fallar, abajo | Abajo |
 | R5 | Lector, modelo, listas, registro de aciertos y corrida diaria | Las del PR |
 | R6 | 167 errores puestos a propósito, y las pruebas detectan todos. De los primeros 108, 4 pasaron sin que nada fallara (muchas semanas buenas tapaban las malas, los avisos del juicio no llegaban al documento, el umbral de los inicios y una condición que sobraba). Tras la segunda revisión se sumó al menos uno por cada límite nuevo | Las mismas |
 | R7 | Un ajuste de temperatura con error de 10 °C tomaba 0,0 °C por dato faltante; ahora se equivoca en 0,75 °C. La fórmula del ajuste ignoraba un tope; corregida, el resultado no cambió | `test_tablero_dengue_entrena.py` |

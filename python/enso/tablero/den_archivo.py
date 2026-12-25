@@ -131,6 +131,9 @@ def _cambio_de_distrito(donde: dict, sube: bool, viejo: date) -> dict:
 def compara(m: Lectura, cortes: dict, carpeta: Path) -> list[dict]:
     """La lectura contra el corte anterior del mismo año. Los descartes bajan un poco los totales y los casos atrasados los
     suben; más que eso es una falla de la fuente, o una carga que hay que mirar."""
+    guardado = lee(carpeta / "casos" / f"{m.anio}.json", None)
+    if guardado and guardado["corte"] > m.corte.isoformat():  # la sala sigue en diciembre y el Observatorio ya cerró ese año
+        raise Rechazada(f"trae el corte del {m.corte} y de {m.anio} ya está guardado uno más nuevo, del {guardado['corte']}")
     antes = {c: d for c, d in cortes.items() if d["anio"] == m.anio}
     if not antes:
         return []
@@ -140,7 +143,6 @@ def compara(m: Lectura, cortes: dict, carpeta: Path) -> list[dict]:
     trae, tenia = len(cerradas(m)), max(map(int, d["semanas"]), default=0)
     if trae < tenia:
         raise Rechazada(f"trae {trae} semanas terminadas y el corte del {corte} ya tenía {tenia}")
-    guardado = lee(carpeta / "casos" / f"{m.anio}.json", None)
     distritos = por_distrito(m, guardado) if guardado else []
     que, razon = cambio(m, corte, d)
     if que:
@@ -190,6 +192,11 @@ def semanas_del(anio: int) -> int:
     return (_domingo_1(anio + 1) - _domingo_1(anio)).days // 7
 
 
+def usables(anio: int, semanas: int, corte: date) -> int:
+    """Cuántas de las primeras ``semanas`` de ese año entran al modelo: las que habían terminado cuatro días antes del corte."""
+    return sum(dias((anio, s), corte) >= DIAS_MINIMOS for s in range(1, semanas + 1))
+
+
 def sin_cerrar(carpeta: Path, anio: int) -> bool:
     """Si a ese año le faltan semanas o se leyó por última vez antes de que terminaran de llegar sus casos."""
     d, n = lee(carpeta / "casos" / f"{anio}.json", None), semanas_del(anio)
@@ -201,7 +208,7 @@ def cierra(carpeta: Path, anio: int, corte: date, casos: dict[str, list[int]]) -
 
     ``casos``: todas las semanas del año. El Observatorio rellena con ceros las que aún no tiene: se toman las que habían
     terminado cuatro días antes de su propia fecha."""
-    n = sum(dias((anio, s), corte) >= DIAS_MINIMOS for s in range(1, semanas_del(anio) + 1))
+    n = usables(anio, semanas_del(anio), corte)
     antes = lee(carpeta / "casos" / f"{anio}.json", None)
     if n == 0 or (antes and antes["corte"] >= corte.isoformat()):
         return False
