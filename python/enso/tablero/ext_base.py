@@ -27,6 +27,8 @@ LIMA = timezone(timedelta(hours=-5))
 MAX_BYTES = 40_000_000
 #: Plazos de un POST: el del envío entero, si el cliente no trae uno, y el de cada espera sin que llegue nada.
 ENVIO_S, ESPERA_LECTURA_S = 60, 30
+#: Ninguna fuente cuenta algo así de grande. Un «no es menor» también deja fuera al infinito y a lo que no es un número.
+TOPE_NUMERO = 1e15
 
 
 class FuenteCaida(RuntimeError):
@@ -84,8 +86,9 @@ def no_futura(hora: datetime, ahora: datetime) -> datetime:
 
 
 def numero(v, que: str) -> float:
-    """Un número JSON. Un texto («12,22»), un booleano o un hueco no se convierten: la fuente cambió."""
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
+    """Un número JSON. Un texto («12,22»), un booleano o un hueco no se convierten: la fuente cambió. Un infinito tampoco: el
+    documento dejaría de ser JSON y la ingesta lo rechazaría entero, con todas las demás fuentes."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not abs(v) < TOPE_NUMERO:
         raise FuenteCaida(f"{que}: se esperaba un número y llegó {str(v)[:40]!r}")
     return v
 

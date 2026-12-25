@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from enso.tablero import ext_corte, ext_mtc, externo
-from enso.tablero.ext_base import PERU, Contexto, FuenteCaida, Lectura, desde_iso, indicador, nivel, pedir_de
+from enso.tablero.ext_base import PERU, Contexto, FuenteCaida, Lectura, desde_iso, indicador, nivel, numero, pedir_de
 
 AQUI = Path(__file__).resolve().parent
 FIXTURES = AQUI / "fixtures/tablero/externo"
@@ -195,6 +195,16 @@ def test_un_hueco_no_se_congela_como_cero():
     assert estado["cortes"] == {"2026-12-24": {}}
 
 
+def test_las_muertes_no_se_comparan_con_ayer():
+    """Las de los últimos días siempre están incompletas, y al cambiar de mes la misma fila habla de otro."""
+    estado: dict = {}
+    muertes = {"id": "defunciones-cambio:PE", "valor": 20, "datosHasta": "2026-12-01T05:00:00Z"}
+    ext_corte.congela(estado, [_uno(3), muertes], _utc("2026-12-24T12:05:00Z"))
+    assert list(estado["cortes"]["2026-12-24"]) == ["x:PE"]
+    ext_corte.compara(estado, [muertes], _utc("2026-12-25T12:05:00Z"))
+    assert muertes["anterior"] is None
+
+
 def test_la_memoria_rota_no_detiene_la_corrida(tmp_path):
     (tmp_path / "estado.json").write_text('{"cortes": {"2026-', encoding="utf-8")
     salida, doc = corre(tmp_path)
@@ -218,3 +228,42 @@ def test_ninguna_fuente_manda_una_hora_futura(minutos, estado):
     ficha, filas, _ = externo.lee_fuente(fuente, lector, contexto("2026-12-24T12:00:00Z"))
     assert ficha["estado"] == estado
     assert {ficha["datosHasta"], *(i["datosHasta"] for i in filas)} == {"2026-12-24T12:00:00Z" if estado == "ok" else None}
+
+
+@pytest.mark.parametrize("malo", [float("inf"), float("-inf"), float("nan"), 1e15, -1e15, 10**400, True, "12", None])
+def test_lo_que_no_es_un_numero_de_verdad_no_entra(malo):
+    """``json`` de Python lee ``Infinity`` y lo escribiría igual: la ingesta rechazaría el documento entero."""
+    with pytest.raises(FuenteCaida):
+        numero(malo, "casos")
+    assert numero(999_999_999_999_999, "casos") == 999_999_999_999_999 and numero(-0.5, "casos") == -0.5
+
+
+def test_un_motivo_enorme_no_pasa_al_documento():
+    """El motivo se repite en cada indicador de la fuente: lo que mandó ella no decide cuánto pesa el tablero."""
+    fuente = ext_mtc.MTC
+
+    def lector(_):
+        raise FuenteCaida("llegó\n\n  " + "x" * 40_000)
+    ctx = contexto("2026-12-24T12:00:00Z")
+    ctx.estado["catalogo"] = {fuente.id: [["x:PE", "transporte", "X", "u", dict(PERU), "https://ejemplo.pe"]]}
+    ficha, filas, eventos = externo.lee_fuente(fuente, lector, ctx)
+    assert ficha["detalle"] == "llegó " + "x" * 394
+    assert len(filas) == 1 and len(eventos) == 1
+    textos = [ficha["detalle"], eventos[0]["message"], *(str(v) for v in filas[0].values())]
+    assert max(map(len, textos)) < 500 and not any("\n" in t for t in textos)
+
+
+def test_un_aviso_enorme_de_un_lector_tampoco():
+    ahora = desde_iso("2026-12-24T12:00:00Z")
+
+    def lector(_):
+        fila = indicador("x:PE", "transporte", "X", "u", ext_mtc.MTC, dict(PERU), 1, ahora)
+        return Lectura([fila], ahora, avisos=[("raro", "a\n" * 9_000)])
+    _, _, eventos = externo.lee_fuente(ext_mtc.MTC, lector, contexto("2026-12-24T12:00:00Z"))
+    assert [e["message"] for e in eventos] == ["a " * 200]
+
+
+def test_las_muertes_se_piden_despues_del_dengue():
+    """El dengue hace falta cada semana en la misma fila; las muertes cambian una vez al día y pueden esperar."""
+    orden = [f.id for f, _ in externo.LECTORES]
+    assert orden.index("defunciones") > orden.index("cdc-dengue")
