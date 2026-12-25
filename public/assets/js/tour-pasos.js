@@ -97,7 +97,7 @@ export const TOURS = [
       { route: '#/', target: '[data-tour-id="freshest"]', title: 'Lo más reciente', text: 'La temperatura del mar de la última semana en cada región Niño, con su tendencia. Es una observación: no equivale al ICEN ni a una declaración oficial.' },
       { route: '#/', target: '[data-tour-id="indicators"] .grid > :first-child', title: 'Indicadores clave', text: 'Ocho indicadores con su periodo y su fuente. Toque una tarjeta para ir a la pestaña que la explica con su gráfico.' },
       { route: '#/', target: '[data-tour-id="enfen-outlook"]', optional: true, title: 'Perspectiva del ENFEN', text: 'Lo que el ENFEN espera para los próximos meses, citado textualmente de su comunicado.' },
-      { route: '#/', target: '[data-tour-id="grd"] .section-head', title: 'Señal operativa del equipo GRD', text: 'Un semáforo interno con la tabla de umbrales del equipo GRD: no es un estado oficial. Lo que la tabla no define queda «Sin clasificación», nunca en verde.' },
+      { route: '#/', target: '[data-tour-id="grd"] .section-head', title: 'Señal operativa del equipo GRD', text: 'Un semáforo interno con la tabla de umbrales del equipo GRD: no es un estado oficial. Lo que la tabla no define, o el equipo aún no confirma, queda sin color, nunca en verde.' },
       { route: '#/', target: '[data-tour-id="grd"] tbody tr', title: 'Cada fila', text: 'El indicador, su señal, el valor con su periodo, y enlaces a la fuente en vivo y a la copia que bajó el observatorio.' },
     ],
   },
@@ -110,7 +110,7 @@ export const TOURS = [
         after: '[data-tour-id="boletin-map"]' },
       { route: '#/boletin', target: '[data-tour-id="boletin-top"] .section-head', title: 'Abajo, los diez más críticos', text: 'Qué podría pasar, dónde, cuándo, qué institución lo dice y cuántos distritos el CENEPRED pone en riesgo. El orden está escrito al pie de la tabla.' },
       { route: '#/boletin', target: '[data-tour-id="boletin-actions"]', title: 'Imprimir y compartir', text: 'Cabe en una hoja A4: imprímala o guárdela en PDF. También se ve como el correo, se comparte por WhatsApp y se baja en CSV.' },
-      { route: '#/boletin', target: '[data-tour-id="boletin-rules"] h2', title: 'Por correo', text: 'Un flujo de n8n lee el boletín cada hora y lo manda por Gmail: al momento si hay un aviso rojo o naranja nuevo, y en un resumen diario si los cambios son menores.' },
+      { route: '#/boletin', target: '[data-tour-id="boletin-rules"] h2', title: 'Por correo', text: 'Un flujo de n8n lee el boletín cada hora y lo manda por Gmail: tras la actualización del sitio que trae un aviso rojo o naranja nuevo, y en un resumen diario si los cambios son menores. No es en tiempo real: siga también al SENAMHI y al INDECI.' },
     ],
   },
   {
@@ -140,7 +140,7 @@ export const TOURS = [
     steps: [
       { route: '#/oceano', target: '#ch-weekly', ensure: chartReset('ch-weekly', '2'), title: 'Temperatura del mar semanal', text: 'Valores semanales de NOAA (OISST v2.1), centrados en el miércoles y publicados los lunes.', demo: chartDemo('ch-weekly', '5') },
       { route: '#/oceano', target: '#ch-monthly', title: 'Temperatura del mar mensual', text: 'ERSSTv6 es la reconstrucción que NOAA usa para el RONI; OISST llega unas semanas antes.' },
-      { route: '#/oceano', target: '[data-tour-id="ocean-winds"]', title: 'Vientos alisios', text: 'Positivo: viento del este (lo normal). Negativo: flujo de oeste a este, típico de El Niño.' },
+      { route: '#/oceano', target: '[data-tour-id="ocean-winds"]', title: 'Vientos alisios', text: 'Positivo: viento del este, la dirección de los alisios. Negativo: flujo de oeste a este, típico de El Niño. Si son más débiles que lo normal lo dice la anomalía, en el gráfico.' },
       { route: '#/oceano', target: '#ch-heat', title: 'Calor bajo la superficie', text: 'La temperatura media de los 300 m superiores del Pacífico ecuatorial. Su aumento suele anticipar el calentamiento en superficie.' },
       { route: '#/oceano', target: '#ch-d20', title: 'Profundidad de la termoclina', text: 'Si es positiva, la capa cálida es más gruesa y el mar frente al Perú tarda más en enfriarse. Las líneas marcan +20 y +50 m.' },
       { route: '#/oceano', target: '[data-tour-id="ocean-coast-thermo"]', title: 'Frente a Paita y Chicama', text: 'Lo que escriben el informe del ENFEN y el boletín del IMARPE sobre la columna de agua frente a la costa norte, con la cita y el enlace a cada documento.' },
@@ -176,7 +176,7 @@ export const TOURS = [
   {
     id: 'memoria', tab: 'memoria', next: 'zona', title: 'Memoria de desastres', desc: 'El mapa de los desastres pasados: filtros, fichas, vistas de detalle, la tabla de registros y las descargas.',
     steps: [
-      { route: '#/memoria?vista=resumen', target: '.hz-context', ensure: hzResumen, optional: true, title: 'Lo que dice la historia ahora', text: 'Si hay un Niño costero en curso, aquí aparece qué departamentos tuvieron claramente más daños en temporadas con Niño. Cada nombre abre su ficha.' },
+      { route: '#/memoria?vista=resumen', target: '.hz-context', ensure: hzResumen, optional: true, title: 'Lo que dice la historia ahora', text: 'Si hay un Niño costero en curso, aquí aparece qué departamentos tuvieron claramente más lugares con daños en las temporadas con Niño de 1970-2015. Cada nombre abre su ficha.' },
       { route: '#/memoria?vista=resumen', target: '#hz-get', ensure: hzResumen, title: 'Descargar los datos', text: 'Tres formas de bajar los datos, todas con las 13 columnas del tablero del equipo de prevención primero: el catálogo completo (ZIP), lo que filtra el mapa (con la tabla del final) y lo más nuevo (las noticias de cada día).' },
       { route: '#/memoria?vista=resumen', target: '.hz-views', ensure: hzResumen, title: 'Resumen y detalle', text: '«Resumen» colorea departamentos, provincias o distritos. Las vistas de detalle muestran cuencas, ríos y lugares, o daños frente a pobreza.' },
       { route: '#/memoria?vista=resumen', target: HZ_MAP, ensure: hzResumen, title: 'El mapa', text: 'Cada provincia según en cuántos años de 1970-2015 tuvo daños. Pase el puntero (o el foco) por un área para leer su resumen.',
@@ -236,7 +236,7 @@ export const TOURS = [
     id: 'noticias', tab: 'noticias', next: 'datos', title: 'Noticias', desc: 'El mapa de avisos oficiales y las noticias por departamento.',
     steps: [
       { route: '#/noticias?tab=oficial&vista=resumen', target: '[data-tour-id="news-team-csv"]', ensure: [amView('resumen'), amClean, newsTab('oficial')], title: 'Descargar las noticias', text: 'Las noticias de cada día en CSV, una fila por nota y lugar, con las mismas 13 columnas del tablero del equipo de prevención que la Memoria de desastres.' },
-      { route: '#/noticias?tab=oficial&vista=resumen', target: `${AM} .amap-head`, ensure: [amView('resumen'), amClean, newsTab('oficial')], title: 'Mapa de avisos oficiales', text: 'Los avisos vigentes y próximos del SENAMHI, el INDECI, el IGP y la DHN. El observatorio no asigna niveles: son los de cada institución.' },
+      { route: '#/noticias?tab=oficial&vista=resumen', target: `${AM} .amap-head`, ensure: [amView('resumen'), amClean, newsTab('oficial')], title: 'Mapa de avisos oficiales', text: 'Los avisos vigentes y próximos del SENAMHI, el INDECI, el IGP y la DHN. El nivel de cada aviso es el de su institución.' },
       { route: '#/noticias?tab=oficial&vista=resumen', target: '.amap-mapbox', ensure: [amView('resumen'), amClean, newsTab('oficial')], title: 'Cada departamento', text: 'El color dice el nivel más alto vigente. Pase el puntero para ver sus avisos; tóquelo para filtrar la lista de abajo.',
         avoid: ['.amap-tip:not([hidden])'],
         demo: [

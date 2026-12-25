@@ -92,10 +92,61 @@ def test_grd_stale_and_missing_have_no_colour():
     assert out["d20_coastal"]["level"] == "na" and "D20" in out["d20_coastal"]["reason"]
 
 
-def test_grd_wind_direction_uses_cpc_sign():
-    s = grd(wind_coastal=3.8, wind_global=-0.4)
-    assert s["wind_coastal"]["level"] == "ok" and s["wind_coastal"]["direction"] == "Este a oeste"
-    assert s["wind_global"]["level"] == "alert" and s["wind_global"]["direction"] == "Oeste a este"
+def _winds(policy, **values):
+    out = sig.grd_signals({k: {"value": v, "period": "2026-09", "source": "t"} for k, v in values.items()}, policy)
+    return {s["id"]: s for s in out["signals"]}
+
+
+@pytest.mark.parametrize("v,direction", [(3.0, "Este a oeste"), (0.0, "Este a oeste"), (-0.4, "Oeste a este"),
+                                         (-9.0, "Oeste a este")])
+def test_grd_wind_has_a_direction_but_no_colour_until_the_team_confirms_the_rule(v, direction):
+    """La política del equipo GRD pide no automatizar la regla de vientos hasta confirmar región, nivel, duración y demás
+    (y es un requisito P0 del propietario). Antes esta prueba exigía verde y rojo: el 25-12-2026, con El Niño en curso,
+    el sitio pintaba de verde «rango normal» el dato oriental (+3,0 m/s). Se sigue viendo el dato y su dirección."""
+    for key in ("wind_coastal", "wind_global"):
+        s = grd(**{key: v})[key]
+        assert s["value"] == v and s["direction"] == direction
+        assert s["level"] == "unclassified" and s["label"] == sig.LABEL_UNCONFIRMED
+        assert "región" in s["reason"] and "duración" in s["reason"] and "magnitud" in s["reason"]
+
+
+def test_grd_wind_region_names_the_place_the_index_measures():
+    # epac850 mide 135°O–120°O (cabecera del archivo del CPC), a más de 4000 km del Perú: no es «Niño Costero» a secas.
+    s = grd(wind_coastal=3.0, wind_global=-1.2)
+    assert "135°O–120°O" in s["wind_coastal"]["region"] and "175°O–140°O" in s["wind_global"]["region"]
+
+
+@pytest.mark.parametrize("change,coloured", [
+    ({"automated": True, "pending": []}, True),           # el equipo confirmó todo: la regla vuelve a pintar
+    ({"automated": True}, False),                         # quedan pendientes en la lista: todavía no
+    ({"automated": False, "pending": []}, False),
+    ({"automated": None, "pending": []}, False),          # sin decisión escrita no hay color
+    ({"automated": "no", "pending": []}, False),          # un texto no es un sí
+])
+def test_grd_wind_colour_needs_an_explicit_yes_and_nothing_pending(change, coloured):
+    policy = sig.load_policy()
+    policy["winds"].update(change)
+    s = _winds(policy, wind_coastal=3.8, wind_global=-0.4)
+    assert [s["wind_coastal"]["level"], s["wind_global"]["level"]] == (["ok", "alert"] if coloured else ["unclassified"] * 2)
+
+
+def test_grd_says_it_is_a_draft_and_which_choices_are_the_observatorys():
+    """El asistente muestra solo este aviso y los niveles: sin él, un color de una tabla en borrador parecía firme."""
+    policy = sig.load_policy()
+    assert policy["approval_status"] == "DRAFT" and "borrador" in sig.grd_signals({}, policy)["disclaimer"]
+    policy["approval_status"] = "APPROVED"
+    assert "borrador" not in sig.grd_signals({}, policy)["disclaimer"]
+    s = grd(coastal_sst=2.7, soi_troup=-14.5)
+    assert "pendiente de confirmación" in s["coastal_sst"]["reason"] and "pendiente de confirmación" in s["soi_troup"]["reason"]
+    assert "Costero" not in s["soi_troup"]["region"]  # la política pide no crear un «SOI costero»
+
+
+def test_grd_wind_without_data_or_stale_says_so_before_the_pending_rule():
+    s = grd()["wind_coastal"]
+    assert (s["level"], s["direction"]) == ("na", None)
+    old = sig.grd_signals({"wind_coastal": {"value": 3.0, "period": "2025-01", "stale": True}})["signals"]
+    s = next(x for x in old if x["id"] == "wind_coastal")
+    assert s["level"] == "na" and "vigencia" in s["reason"]
 
 
 # ---------------------------------------------------------------------------

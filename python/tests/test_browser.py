@@ -532,6 +532,37 @@ def test_items_link_to_live_source_and_archived_copy(site, page):
     assert (root / doc.get_attribute("href")).exists()
 
 
+def test_grd_wind_rows_show_the_value_without_a_colour(site, page):
+    """La regla de vientos está por confirmar: con +3,0 m/s la fila salía verde («rango normal») con El Niño en curso."""
+    base, _ = site
+    go(page, base)
+    rows = page.locator("[data-tour-id=grd] table.grd tbody tr", has_text="Vientos alisios")
+    expect(rows).to_have_count(2)
+    for i in range(2):
+        row = rows.nth(i)
+        expect(row).to_contain_text("Sin color: regla por confirmar")
+        expect(row).to_contain_text(re.compile(r"(Este a oeste|Oeste a este)\s*[−+-]?\d+,\d+\sm/s"))
+        assert row.locator(".chip-ok, .chip-watch, .chip-alert").count() == 0
+
+
+def test_memoria_says_only_what_the_validation_supports(site, page):
+    """«El efecto se repitió en 2016-2025» (razón 1,21; 0,92–1,61) y «los puntos del INGEMMET anticipan las emergencias
+    graves mejor» (sin prueba) estaban escritos a mano al lado de las tablas que decían otra cosa."""
+    base, root = site
+    go(page, base, "memoria?vista=resumen")
+    val = page.locator("section[aria-labelledby=hz-val-h]")
+    expect(val).to_contain_text("no alcanzan para confirmar que el efecto se repitió")
+    expect(val).to_contain_text("con la regla anterior, solo en Piura y Tumbes")
+    inv = json.loads((root / "assets" / "historico" / "resumen.json").read_text(encoding="utf-8"))["validacion"]["inventario"]
+    rows = val.locator("table", has_text="AUC del inventario").locator("tbody tr")
+    expect(rows).to_have_count(len(inv["pruebas"]))
+    expect(rows.nth(0)).to_contain_text("Mejor el inventario")
+    expect(rows.nth(2)).to_contain_text("Sin diferencia clara")
+    text = page.locator("main").inner_text()
+    assert "-0,00" not in text
+    assert "anticipan las emergencias graves" not in text and "se repitió en 2016" not in text
+
+
 def test_grd_rows_link_to_live_source_and_archived_copy(site, page):
     """Revisión del 22-10-2026: la tabla GRD, la de las decisiones, era la única sin enlace a la fuente en vivo ni a la
     copia archivada. Cada fila con fuente enlaza su origen y, si la publicación tiene copia, la copia que sirve el

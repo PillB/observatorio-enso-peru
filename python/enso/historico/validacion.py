@@ -24,6 +24,10 @@ temporal fuera de muestra, la forma habitual de verificar un pronóstico: Wilks,
 * **Sensibilidad de la razón de El Niño** (``sensitivity``). La razón con la regla anterior para decidir qué temporada
   es «con Niño» (algún mes de diciembre a abril dentro de un evento) y la respuesta a la intensidad (razón por cada
   +1 °C de ICEN medio de enero a marzo, sin umbral), por departamento.
+* **Inventario del INGEMMET frente a la frecuencia** (``inventory_test``). ¿Ordenan mejor los distritos los puntos de
+  peligro inventariados hasta 2015 que los años con daños de 1970-2015? Las dos AUC con las mismas temporadas de prueba y
+  su diferencia, con IC 95 % por remuestreo de provincias (los distritos vecinos no son independientes), para todas las
+  emergencias y para las graves. Los cortes se fijaron antes de ver el resultado (``SEVERITY``).
 """
 
 from __future__ import annotations
@@ -45,6 +49,19 @@ HAZARD_GROUPS = {
 }
 LEVEL_LEN = {"distrito": 6, "provincia": 4, "departamento": 2}
 BOOTSTRAP, SEED = 500, 20261027
+
+
+def _n(r: dict, *cols: str) -> int:
+    return sum(int(float(r.get(c) or 0)) for c in cols)
+
+
+#: Emergencias con que se compara el inventario con la frecuencia, de cualquiera a las graves.
+SEVERITY = {
+    "todas": lambda r: True,
+    "con viviendas destruidas": lambda r: _n(r, "ViviendasDestruidas") > 0,
+    "con fallecidos o desaparecidos": lambda r: _n(r, "Fallecidos", "Desaparecidos") > 0,
+    "con fallecidos o 10 o más viviendas destruidas": lambda r: _n(r, "Fallecidos") > 0 or _n(r, "ViviendasDestruidas") >= 10,
+}
 
 
 def auc(pos: list[float], neg: list[float]) -> Optional[float]:
@@ -298,3 +315,46 @@ def sensitivity(records: list[dict], years: range, nino: set[int], nino_any: set
                      "razonReglaAnterior": rr_any[0], "razonReglaAnteriorIC": list(rr_any[1:]), "temporadasNinoAnterior": ta,
                      "porGradoICEN": irr[0], "porGradoICENIC": list(irr[1:])})
     return rows
+
+
+def _both_auc(groups: Iterable[list]) -> tuple[Optional[float], Optional[float]]:
+    """AUC de la frecuencia y del inventario sobre los mismos distritos: (frecuencia, puntos, con y sin emergencia)."""
+    rows = [r for g in groups for r in g]
+    return _auc_weighted((f, h, m) for f, _, h, m in rows), _auc_weighted((p, h, m) for _, p, h, m in rows)
+
+
+def _paired(freq: dict[str, int], points: dict[str, int], hits: dict[str, int], seasons: int, rng: random.Random) -> dict:
+    """AUC de las dos ordenaciones de distritos y su diferencia (inventario − frecuencia), con IC 95 % por bootstrap de
+    provincias: en cada réplica las dos se miden con los mismos distritos."""
+    by_prov: dict[str, list] = defaultdict(list)
+    for d in sorted(freq):
+        h = hits.get(d, 0)
+        by_prov[d[:4]].append((freq[d], points.get(d, 0), h, seasons - h))
+    groups = [by_prov[p] for p in sorted(by_prov)]
+    a, b = _both_auc(groups)
+    if a is None or b is None:  # sin emergencias (o con todas las temporadas con una) no hay nada que ordenar
+        return {"aucFrecuencia": None, "aucInventario": None, "diferencia": None, "diferenciaIC": [None, None]}
+    boot = [_both_auc([groups[rng.randrange(len(groups))] for _ in groups]) for _ in range(BOOTSTRAP)]
+    diffs = [y - x for x, y in boot if None not in (x, y)]
+    return {"aucFrecuencia": round(a, 3), "aucInventario": round(b, 3), "diferencia": round(b - a, 3),
+            "diferenciaIC": [round(_quantile(diffs, q), 3) for q in (0.025, 0.975)]}
+
+
+def inventory_test(records: list[dict], districts: Iterable[str], points: dict[str, int], train: range, test: range,
+                   train_origins: frozenset = frozenset({"desinventar"}), test_origin: str = "sinpad") -> dict:
+    """El inventario del INGEMMET (``points``: puntos por distrito, solo los fechados antes de las temporadas de prueba)
+    frente a los años con daños de ``train``, para ordenar los distritos según las emergencias de ``test``."""
+    def seasons_of(rows: list[dict], origins, years: range) -> dict[str, int]:
+        seen = _district_years(rows, origins, years)
+        return {d: len(seen.get(d, ())) for d in sorted(districts)}
+
+    districts = set(districts)
+    freq = seasons_of(records, train_origins, train)
+    later = [r for r in records if r.get("Origen") == test_origin]
+    rng = random.Random(SEED)
+    rows = []
+    for name, severe in SEVERITY.items():
+        hits = seasons_of(list(filter(severe, later)), {test_origin}, test)
+        rows.append({"emergencias": name, "distritoTemporadas": sum(hits.values()),
+                     **_paired(freq, points, hits, len(test), rng)})
+    return {"distritos": len(districts), "conPuntos": len(districts & {d for d, n in points.items() if n}), "pruebas": rows}

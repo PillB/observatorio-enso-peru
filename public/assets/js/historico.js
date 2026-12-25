@@ -10,6 +10,7 @@ import { html, raw, esc, safeUrl, $, $$, clearOfTour, routeOwner, pointerMoved }
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
+import * as LEC from './historico-lectura.js';
 import * as EV from './historico-evidencia.js';
 import * as DT from './historico-detalle.js';
 import * as TB from './historico-tabla.js';
@@ -635,14 +636,21 @@ function contextBanner(D) {
   return html`<div class="notice ${strong ? 'notice-alert' : 'notice-warn'} hz-context" role="note">${raw(ICON.triangle)}
     <p><strong>El Niño costero está en curso desde ${F.fmtMonth(cur.inicio)}${last ? html`; el ICEN de ${F.fmtMonth(last[0])} fue ${F.fmtValue(last[1], 'degC')}, magnitud ${cur.magnitud}` : ''}.</strong>
     ${strong ? 'Con el ICEN preliminar de los últimos meses, es la misma categoría que alcanzaron 1982-83 y 1997-98.' : ''}
-    ${hot.length ? html`<strong>Alerta según la historia:</strong> en 1970-2015, las temporadas con Niño costero tuvieron claramente más lugares con daños por año en ${hot.map(([c, st], i) => html`${i ? (i === hot.length - 1 ? ' y ' : ', ') : ''}<button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button> (${x1(st.razonNino)})`)}; el efecto se repitió en 2016-2025 (ver «¿La historia anticipa lo que vino después?»).` : ''}
+    ${hot.length ? html`<strong>Lo que dice la historia:</strong> en 1970-2015, las ${D.nino.size} temporadas con Niño costero tuvieron claramente más lugares con daños por año en ${hot.map(([c, st], i) => html`${i ? (i === hot.length - 1 ? ' y ' : ', ') : ''}<button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button> (${x1(st.razonNino)})`)}. En esos departamentos, ${LEC.ninoReplica(D.sum.validacion) || 'aún no hay datos posteriores para comprobarlo'}.` : ''}
     Use «Solo los grandes Niños» en el mapa para ver dónde golpearon los eventos anteriores. Las alertas oficiales son las del ENFEN, el SENAMHI y el INDECI.</p></div>`;
+}
+
+/** Cuánto ordena las provincias la frecuencia del pasado, con su intervalo y el peor y el mejor peligro. */
+function provinceOrder(v) {
+  const rows = (v?.discriminacion || []).filter((d) => d.nivel === 'provincia').sort((a, b) => a.auc - b.auc);
+  const all = rows.find((d) => d.peligros === 'todos'), own = rows.filter((d) => d !== all);
+  if (!all || !own.length) return 'ayudan a ordenar las provincias.';
+  return `ordenan las provincias según lo que vino después de forma ${aucWord(all.auc)} (AUC ${f2(all.auc)}, IC 95 %: ${f2(all.aucIC[0])}–${f2(all.aucIC[1])}; 0,5 es azar), de ${f2(own[0].auc)} para ${own[0].peligros} a ${f2(own.at(-1).auc)} para ${own.at(-1).peligros}.`;
 }
 
 /** Guía de lectura: qué dice cada cifra, para qué sirve y qué no se puede concluir de ella. */
 function howToSection(D) {
   const v = D.sum.validacion;
-  const prov = v?.discriminacion?.find((d) => d.nivel === 'provincia' && d.peligros === 'todos');
   const dist = v?.discriminacion?.find((d) => d.nivel === 'distrito' && d.peligros === 'todos');
   const auc = (d) => (d ? F.fmtNumber(d.auc, 2) : 'N/D');
   return html`<details class="card hz-card hz-howto"><summary><h2 class="hz-howto-h">Cómo usar esta pestaña</h2></summary>
@@ -651,9 +659,9 @@ function howToSection(D) {
         <h3 class="hz-h3">Para qué sirve</h3>
         <ul class="hz-method">
           <li><strong>Saber qué pasó y dónde.</strong> Cada registro tiene fecha, lugar, peligro y fuente. Es la parte más sólida: hechos documentados.</li>
-          <li><strong>Comparar provincias y peligros.</strong> Los años con daños de 1970-2015 ordenan bien las provincias según lo que vino después (AUC ${auc(prov)}; 0,5 es azar), sobre todo para heladas y huaycos. Úselos para decidir dónde mirar primero.</li>
-          <li><strong>Saber dónde El Niño costero empeora las cosas.</strong> La razón de El Niño dice cuántos más lugares con daños por año hubo en temporadas con Niño. Donde su intervalo queda sobre 1, el efecto es claro y se repitió en 2016-2025.</li>
-          <li><strong>Ver qué se conocía.</strong> El peligro identificado hoy (INGEMMET, ANA) y las declaratorias complementan la historia: los puntos de peligro del INGEMMET anticipan las emergencias graves mejor que la frecuencia histórica.</li>
+          <li><strong>Comparar provincias y peligros.</strong> Los años con daños de 1970-2015 ${provinceOrder(v)} Úselos para decidir dónde mirar primero.</li>
+          <li><strong>Saber dónde El Niño costero empeora las cosas.</strong> La razón de El Niño dice cuántos más lugares con daños por año hubo en temporadas con Niño. Donde su intervalo queda sobre 1, el efecto fue claro en 1970-2015; ${LEC.ninoReplica(v) || 'aún no hay datos posteriores para comprobarlo'}.</li>
+          <li><strong>Ver qué se conocía.</strong> El peligro identificado hoy (INGEMMET, ANA) y las declaratorias complementan la historia; ninguno la reemplaza. Cuánto anticipa cada uno está en «¿La historia anticipa lo que vino después?».</li>
         </ul>
       </div>
       <div>
@@ -681,7 +689,7 @@ function nationalCard(D, st, recs, years, s) {
       <div class="hz-tile"><span class="hz-tile-v">${n0(st.viviendas)}</span><span class="hz-tile-l">viviendas destruidas reportadas</span></div>
       <div class="hz-tile"><span class="hz-tile-v">${st.razonNino ? x1(st.razonNino) : 'N/D'}</span><span class="hz-tile-l">${st.razonNino ? `lugares con daños por año en temporadas con Niño costero frente a las demás (1970-2015; IC 95 %: ${F.fmtNumber(st.razonNinoIC[0], 1)}–${F.fmtNumber(st.razonNinoIC[1], 1)}${rrSign(st) === 0 ? ', sin diferencia clara' : ''})` : 'razón de El Niño: no aplica con un filtro de evento o faltan datos'}</span></div>
     </div>
-    ${top.length ? html`<h4 class="hz-h4">Donde El Niño costero aumentó claramente los lugares con daños</h4>
+    ${top.length ? html`<h4 class="hz-h4">Donde hubo claramente más lugares con daños en temporadas con Niño costero</h4>
       <ol class="hz-bars">${top.map(([c, v]) => html`<li><button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button><span class="hz-bar"><span style="width:${Math.min(100, (v.razonNino / top[0][1].razonNino) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${x1(v.razonNino)}</span></li>`)}</ol>
       <p class="muted small">Razón entre los lugares con daños por año en temporadas con Niño costero (enero a marzo) y en las demás, solo donde todo su intervalo al 95 % queda sobre 1. El intervalo tiene en cuenta que los distritos de un mismo año no son independientes (cuasi-Poisson).</p>` : ''}
     <p class="muted small">Elija un área en el mapa, en la tabla o con el buscador para ver su historia, sus indicadores y qué esperar si se repite un gran Niño.</p>
@@ -965,7 +973,7 @@ async function fillPrevention(root, D) {
     ${appeals.length ? html`<details class="more"><summary>Llamamientos internacionales por desastres climáticos (${n0(appeals.length)})</summary><ul class="hz-ctxlist">${[...appeals].reverse().map((a) => html`<li><strong>${F.fmtDate(a.fecha)}</strong> · ${a.nombre} <span class="tag">${a.modalidad}</span>${a.montoCHF ? ` · CHF ${n0(a.montoCHF)} pedidos` : ''}${a.beneficiarios ? ` · ${n0(a.beneficiarios)} personas` : ''} · <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">IFRC GO</a></li>`)}</ul></details>` : ''}
     <h3 class="hz-h3">Cómo leerlo</h3>
     <ul class="hz-method">
-      <li><strong>Compárelo con el azar.</strong> Casi todos los distritos tienen algún peligro inventariado por el INGEMMET, así que la mayoría de las emergencias caería en un distrito «documentado» aunque la documentación no tuviera relación con ellas. ${chance !== null ? `Si las mismas emergencias (con su fecha y su peligro) hubieran caído en distritos al azar, el ${pct(chance)} habría ocurrido donde el peligro ya estaba documentado; la diferencia con el ${pct(aviso / ev)} observado es lo que la documentación anticipa.` : 'La comparación exacta con el azar (las mismas emergencias en distritos elegidos al azar) se calcula en la próxima construcción completa del catálogo; una revisión independiente la estimó entre 64 % y 66 %, solo 2 a 4 puntos menos que lo observado.'} Esta cifra no mide cuánta prevención se hizo ni si se pudo evitar el daño; para eso hace falta comparar lugares con y sin obras (diferencias en diferencias).</li>
+      <li><strong>Compárelo con el azar.</strong> Casi todos los distritos tienen algún peligro inventariado por el INGEMMET, así que la mayoría de las emergencias caería en un distrito «documentado» aunque la documentación no tuviera relación con ellas. ${chance !== null ? `Si las mismas emergencias (con su fecha y su peligro) hubieran caído en distritos al azar, el ${pct(chance)} habría ocurrido donde el peligro ya estaba documentado; frente al ${pct(aviso / ev)} observado. Esa diferencia puede deberse también a que se inventaría más donde vive más gente.` : 'La comparación exacta con el azar (las mismas emergencias en distritos elegidos al azar) se calcula en la próxima construcción completa del catálogo; una revisión independiente la estimó entre 64 % y 66 %, solo 2 a 4 puntos menos que lo observado.'} Esta cifra no mide cuánta prevención se hizo ni si se pudo evitar el daño; para eso hace falta comparar lugares con y sin obras (diferencias en diferencias).</li>
       <li>«Documentado» no quiere decir que se pudiera evitar, sino que el Estado tenía el peligro identificado en ese distrito antes de la emergencia. El inventario de INGEMMET marca puntos de peligro (caídas, deslizamientos, huaycos, erosión, inundación) con la fecha en que los inventarió; el mismo grupo de peligro cuenta (un inventario de huaycos vale para una emergencia por lluvias intensas).</li>
       <li>Las notas de prensa y las páginas de periódicos antiguos no entran a esta cuenta; sí corroboran las fichas en la lista de cada área. Los reportes del COEN entran con la fecha del evento cuando su PDF ya se leyó.</li>
       <li>Las declaratorias de emergencia se leen del diario oficial El Peruano (sumilla y texto del decreto). Una declaratoria de toda una provincia o un departamento cuenta para cada uno de sus distritos.${pending ? ' La descarga sigue en curso y por ahora hay pocas: esa columna crecerá.' : ''} Prórrogas en total: ${n0(decP)}.</li>
@@ -1068,7 +1076,16 @@ function rankText(st, metric) {
 /** Lectura del AUC (Hosmer y Lemeshow, 2000): 0,5 es azar y 1, perfecto. */
 const aucWord = (a) => (a === null ? 'N/D' : a < 0.6 ? 'casi como el azar' : a < 0.7 ? 'débil' : a < 0.8 ? 'aceptable' : 'excelente');
 /** Dos decimales fijos (0,60 y no 0,6): en una tabla de métricas, la cifra sola no debe parecer menos precisa. */
-const f2 = (v) => (v === null || v === undefined ? 'N/D' : v.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const f2 = (v) => (v === null || v === undefined ? 'N/D' : v.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'negative' })); // «negative»: sin «-0,00»
+
+/** Los puntos del INGEMMET frente a la frecuencia histórica, para ordenar distritos (validacion.inventario). */
+function inventoryPart(inv) {
+  if (!inv?.pruebas?.length) return '';
+  return html`<h4 class="hz-h4">¿Y los puntos de peligro del INGEMMET?</h4>
+    <p class="muted small">Las mismas temporadas, por distrito: la AUC de los puntos inventariados hasta ${inv.hasta} (${n0(inv.conPuntos)} de ${n0(inv.distritos)} distritos tienen alguno) y la de la frecuencia de 1970-2015. Se cuentan solo los puntos anteriores a las emergencias. Intervalo de la diferencia al 95 % por remuestreo de provincias. Los puntos críticos de la ANA no se han probado.</p>
+    <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Emergencias</th><th scope="col" class="num">Distrito-temporadas</th><th scope="col" class="num">AUC del inventario</th><th scope="col" class="num">AUC de la frecuencia</th><th scope="col" class="num">Diferencia (IC 95 %)</th><th scope="col">Lectura</th></tr></thead>
+      <tbody>${inv.pruebas.filter((r) => r.diferencia !== null).map((r) => html`<tr><th scope="row">${r.emergencias === 'todas' ? 'Todas' : `C${r.emergencias.slice(1)}`}</th><td class="num">${n0(r.distritoTemporadas)}</td><td class="num">${f2(r.aucInventario)}</td><td class="num">${f2(r.aucFrecuencia)}</td><td class="num">${f2(r.diferencia)} (${f2(r.diferenciaIC[0])} a ${f2(r.diferenciaIC[1])})</td><td>${LEC.inventarioLectura(r)}</td></tr>`)}</tbody></table></div>`;
+}
 
 /** ¿La historia anticipa lo que vino después? Validación fuera de muestra (resumen.json → validacion). */
 function validationSection(D) {
@@ -1085,6 +1102,7 @@ function validationSection(D) {
     <p class="muted small">AUC: la probabilidad de que un área-temporada con emergencias tenga más frecuencia histórica que una sin emergencias (0,5 es azar; 0,7–0,8, aceptable; desde 0,8, excelente). Intervalo al 95 % por remuestreo de áreas. No se mide si los porcentajes aciertan, porque el SINPAD registra muchas más emergencias por año que DesInventar: solo el orden es comparable.</p>
     <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Nivel</th><th scope="col">Peligros</th><th scope="col" class="num">AUC (IC 95 %)</th><th scope="col">Lectura</th><th scope="col" class="num">Área-temporadas con emergencias</th></tr></thead>
       <tbody>${v.discriminacion.map((d) => html`<tr><th scope="row">${d.nivel === 'distrito' ? 'Distrito' : 'Provincia'}</th><td>${G[d.peligros] || d.peligros}</td><td class="num">${f2(d.auc)} (${f2(d.aucIC[0])}–${f2(d.aucIC[1])})</td><td>${aucWord(d.auc)}</td><td class="num">${pct(d.tasaBase)}</td></tr>`)}</tbody></table></div>
+    ${inventoryPart(v.inventario)}
     <h3 class="hz-h3">2. ¿Se repitió el efecto de El Niño?</h3>
     <p class="muted small">Razón de El Niño de ${v.prueba[0]}-${v.prueba[1]} (SINPAD; temporadas con Niño costero: ${v.aniosNinoPrueba.join(', ') || 'ninguna'}) en las áreas donde la de 1970-2015 fue claramente mayor que 1 y en las demás. Spearman: correlación entre el orden de las áreas en ambos periodos (1 = mismo orden).</p>
     <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Nivel</th><th scope="col">En 1970-2015, la razón de El Niño fue</th><th scope="col" class="num">Áreas</th><th scope="col" class="num">Razón en ${v.prueba[0]}-${v.prueba[1]} (IC 95 %)</th><th scope="col" class="num">Spearman</th></tr></thead>
@@ -1098,13 +1116,13 @@ function validationSection(D) {
     <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Región</th><th scope="col">Distritos con registros en 1982-83 y 1997-98</th><th scope="col" class="num">Distritos</th><th scope="col" class="num">Con registros en 2017</th></tr></thead>
       <tbody>${v.grandesNinos.flatMap((r) => r.grupos.map((g, i) => html`<tr>${i ? '' : html`<th scope="rowgroup" rowspan="${r.grupos.length}">${r.region}<br><span class="muted small">en total, ${pct(r.tasaBase)}</span></th>`}<td>${g.golpeados}</td><td class="num">${n0(g.distritos)}</td><td class="num">${pct(g.conRegistros)}</td></tr>`))}</tbody></table></div>` : ''}
     ${sens.length ? html`<details class="more"><summary>Sensibilidad de la razón de El Niño por departamento</summary>
-      <p class="muted small">La razón publicada (temporada con Niño si el ICEN medio de enero a marzo supera +0,5 °C), la que daría la regla anterior (cualquier mes de diciembre a abril dentro de un Niño costero) y la respuesta a la intensidad: cuánto cambian los lugares con daños por año por cada grado más de ICEN, sin umbral. Las tres señalan los mismos departamentos.</p>
+      <p class="muted small">La razón publicada (temporada con Niño si el ICEN medio de enero a marzo supera +0,5 °C), la que daría la regla anterior (cualquier mes de diciembre a abril dentro de un Niño costero) y la respuesta a la intensidad: cuánto cambian los lugares con daños por año por cada grado más de ICEN, sin umbral. ${LEC.ninoMetodos(sens)}</p>
       <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Departamento</th><th scope="col" class="num">Razón (IC 95 %)</th><th scope="col" class="num">Regla anterior</th><th scope="col" class="num">Por cada +1 °C de ICEN</th></tr></thead>
         <tbody>${sens.map((r) => html`<tr><th scope="row">${r.nombre}</th><td class="num">${x1(r.razon)} (${F.fmtNumber(r.razonIC[0], 1)}–${F.fmtNumber(r.razonIC[1], 1)})</td><td class="num">${r.razonReglaAnterior ? html`${x1(r.razonReglaAnterior)} (${F.fmtNumber(r.razonReglaAnteriorIC[0], 1)}–${F.fmtNumber(r.razonReglaAnteriorIC[1], 1)})` : 'N/D'}</td><td class="num">${r.porGradoICEN ? html`${f2(r.porGradoICEN)}× (${f2(r.porGradoICENIC[0])}–${f2(r.porGradoICENIC[1])})` : 'N/D'}</td></tr>`)}</tbody></table></div></details>` : ''}
     <h3 class="hz-h3">Qué quiere decir</h3>
     <ul class="hz-method">
-      <li>Para elegir dónde mirar primero, la historia sirve más por provincia y por peligro que por distrito. Por distrito, el peligro identificado hoy (puntos del INGEMMET y de la ANA, en cada ficha) anticipa mejor las emergencias graves.</li>
-      <li>El efecto de El Niño costero es lo más firme: en los mismos departamentos de la costa norte y centro, con cualquiera de las tres formas de medirlo, y se repitió después de 2015.</li>
+      <li>Para elegir dónde mirar primero, la historia sirve más por provincia y por peligro que por distrito. ${LEC.inventario(v)}</li>
+      <li>El efecto de El Niño costero en 1970-2015: ${LEC.ninoMetodos(sens)} En esos departamentos, ${LEC.ninoReplica(v)}.</li>
       <li>Las cifras de 2016 en adelante vienen de otra fuente (SINPAD), con otra densidad; por eso se compara el orden de las áreas y la razón dentro de cada periodo, no los conteos.</li>
     </ul>
   </section>`;

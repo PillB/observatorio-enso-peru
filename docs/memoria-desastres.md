@@ -486,7 +486,7 @@ Resultados principales (catálogo de octubre de 2026):
   demás departamentos el intervalo incluye 1: no hay diferencia clara.
 - **Los mismos lugares se repiten.** Piura, Tumbes, Lambayeque, La Libertad, Áncash, Cajamarca, Lima e Ica tienen
   registros en los cinco grandes Niños. En la costa norte, el 98 % de los distritos golpeados en 1982-83 y en 1997-98
-  volvió a tener registros en 2017.
+  volvió a tener registros en 2017 (y el 81 % de los que no lo fueron en ninguno).
 - **El peligro de hoy coincide con la historia.** 81 de los 90 distritos con puntos críticos de peligro muy alto de la
   ANA tienen registros en dos o más grandes Niños (Chimbote, Lurigancho, Chicama, Piura y otros). La capa de la ANA
   cubre sobre todo la costa.
@@ -511,23 +511,28 @@ prueba con datos que el método no vio (`enso/historico/validacion.py`). Los res
 | Pregunta | Método | Resultado (catálogo de octubre de 2026) |
 |---|---|---|
 | ¿La frecuencia del pasado ordena bien las áreas? | AUC (área bajo la curva ROC; Hanley y McNeil, 1982): la probabilidad de que un área-temporada con emergencias en 2016-2025 tenga más frecuencia histórica que una sin emergencias. Intervalo al 95 % por remuestreo de áreas (bootstrap por conglomerados, 500 réplicas). Solo el orden es comparable: el SINPAD registra muchas más emergencias por año que DesInventar | Provincias: 0,75 (0,62–0,86) con todos los peligros; heladas y friaje 0,81, huaycos y deslizamientos 0,72, inundaciones 0,64. Distritos: 0,55 (0,53–0,56), casi como el azar; heladas 0,63 |
-| ¿Se repitió el efecto de El Niño? | Razón de El Niño de 2016-2025 (temporadas con Niño costero: 2016-17, 2018-19, 2022-23 y 2023-24) en las áreas donde la de 1970-2015 fue claramente mayor que 1 y en las demás; correlación de Spearman entre el orden de las áreas en los dos periodos | Departamentos: 1,21 (0,92–1,61) donde la histórica era mayor que 1, frente a 1,00 (0,84–1,19); Spearman 0,71. Provincias: 1,28 (0,93–1,76) frente a 1,02 (0,86–1,22); Spearman 0,43. Va en la dirección esperada; con solo cuatro temporadas de Niño, los intervalos incluyen 1 |
+| ¿Anticipan mejor los puntos de peligro del INGEMMET? | La AUC de los puntos inventariados hasta 2015 (`data/historico/ref/inventario-ingemmet.csv`) y la de la frecuencia, por distrito y con las mismas temporadas, y su diferencia. Intervalo al 95 % por remuestreo de provincias (500 réplicas). Los cortes de gravedad se fijaron antes de ver el resultado | Para todas las emergencias, sí, aunque poco: 0,62 frente a 0,55 (diferencia 0,07; 0,03 a 0,12). Para las graves no hay diferencia clara: con viviendas destruidas, 0,57 frente a 0,55 (−0,01 a 0,05); con fallecidos o desaparecidos, 0,61 frente a 0,61 (−0,03 a 0,03); con fallecidos o 10 o más viviendas destruidas, 0,55 frente a 0,58 (−0,06 a 0,01) |
+| ¿Se repitió el efecto de El Niño? | Razón de El Niño de 2016-2025 (temporadas con Niño costero: 2016-17, 2018-19, 2022-23 y 2023-24) en las áreas donde la de 1970-2015 fue claramente mayor que 1 y en las demás; correlación de Spearman entre el orden de las áreas en los dos periodos | Departamentos: 1,21 (0,92–1,61) donde la histórica era mayor que 1, frente a 1,01 (0,85–1,19); Spearman 0,73. Provincias: 1,28 (0,93–1,76) frente a 1,02 (0,86–1,22); Spearman 0,43. Va en la dirección esperada; con solo cuatro temporadas de Niño, los intervalos incluyen 1 |
 | ¿Acierta la probabilidad de daños? | Con la misma fuente: la frecuencia de DesInventar 1970-1999 como probabilidad de daños en cada bloque de cinco años de 2000-2014 (1 891 distritos). Puntaje de Brier y su habilidad frente a decir siempre la tasa base (Wilks, 2011), diagrama de confiabilidad y la misma frecuencia suavizada por Bayes empírico (beta-binomial por momentos) | Habilidad 0,05 sin suavizar y 0,10 suavizada: mejora poco sobre la tasa base (31 %). Exagera en los extremos: donde da 0 %, el 17 % de los distritos tuvo daños; donde da más de 80 %, el 76 % |
-| ¿Vuelven los grandes Niños a los mismos lugares? | Frecuencia condicional: de los distritos golpeados en 1982-83 y 1997-98, en uno de los dos o en ninguno, cuántos tuvieron registros en 2017 | Costa norte (Tumbes, Piura, Lambayeque y La Libertad): 98 % de los golpeados en los dos, frente a 82 % en uno y 83 % en ninguno (90 % en total). 13 departamentos del Plan de Reconstrucción: 91 % frente a 76 % y 75 % |
+| ¿Vuelven los grandes Niños a los mismos lugares? | Frecuencia condicional: de los distritos golpeados en 1982-83 y 1997-98, en uno de los dos o en ninguno, cuántos tuvieron registros en 2017 | Costa norte (Tumbes, Piura, Lambayeque y La Libertad): 98 % de los golpeados en los dos, frente a 82 % en uno y 81 % en ninguno (90 % en total). 13 departamentos del Plan de Reconstrucción: 91 % frente a 75 % y 76 % |
 | ¿Depende la razón de El Niño de la regla elegida? | Sensibilidad: la regla de temporada, la regla anterior y la dosis-respuesta por grado de ICEN | Los ocho departamentos con razón claramente mayor que 1 también la tienen por grado de ICEN; con la regla anterior, solo Piura y Tumbes |
 
 Qué quiere decir:
 
 - Para decidir dónde mirar primero, la historia sirve **por provincia y por peligro**, no por distrito. Por distrito,
-  el peligro identificado hoy (puntos del INGEMMET y de la ANA, en cada ficha) anticipa mejor las emergencias: el
-  68 % de las emergencias desde 2016 ocurrió donde el peligro ya estaba documentado (ver
-  [¿Se sabía antes?](#se-sabía-antes-peligros-documentados-y-emergencias)).
-- El efecto de El Niño es firme en la costa norte y centro: aparece con las tres formas de medirlo y se repitió en la
-  misma dirección después de 2016.
+  los puntos de peligro del INGEMMET ordenan algo mejor las emergencias en general, pero no las graves. Hasta
+  diciembre de 2026 esta página decía que anticipaban mejor las graves, sin haberlo probado; el 68 % de emergencias en
+  distritos «documentados» no lo muestra, porque al azar sería casi lo mismo (ver
+  [¿Se sabía antes?](#se-sabía-antes-peligros-documentados-y-emergencias)). Los puntos críticos de la ANA no se han
+  probado. La fecha del INGEMMET puede ser la de carga y no la de campo: muchos puntos comparten el mismo día.
+- El efecto de El Niño en 1970-2015 es claro en ocho departamentos de la costa, con la razón publicada y por grado de
+  ICEN; con la regla anterior, solo en Piura y Tumbes. Después de 2015 va en la misma dirección, pero con cuatro
+  temporadas de Niño el intervalo incluye 1: **no se puede decir que se repitió**. Las frases del sitio salen de estos
+  intervalos (`public/assets/js/historico-lectura.js`), no se escriben a mano.
 - «1 de cada X años» y «probabilidad en 5 años» son frecuencias del pasado: anticipan poco y exageran en los extremos.
   Por eso la pestaña siempre las muestra con su intervalo.
-- Los grandes Niños sí vuelven a los mismos lugares: en la costa norte, casi todos los distritos golpeados en 1983 y
-  1998 volvieron a tener registros en 2017.
+- Los grandes Niños vuelven a los mismos lugares, y también a otros: en la costa norte tuvo registros en 2017 el 98 %
+  de los distritos golpeados en 1983 y 1998, y el 81 % de los que no lo fueron en ninguno de los dos.
 
 Las pruebas (`tests/test_historico.py`) comprueban cada método con datos de resultado conocido (el AUC, una
 dosis-respuesta exacta, una predicción perfecta y una que falla en la calibración, la repetición de los grandes Niños,
@@ -736,9 +741,9 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   drenaje de cuatro ciudades y cuatro quebradas; en 2023 el Contralor dijo que la reconstrucción «ha fracasado» y a
   mayo de 2026 solo 9 de 102 soluciones integrales estaban terminadas. El río Piura conduce hoy cerca de la mitad del
   caudal pico de 1998.
-- **Conclusión para la preparación**: si se repite un Niño fuerte, lo esperable es que vuelvan los daños a viviendas
-  e infraestructura en los mismos lugares del norte (en la costa norte, el 98 % de los distritos golpeados en 1983 y
-  1998 tuvo registros en 2017). Que la mortalidad de 1983 no se repita es un juicio de expertos, no una estimación.
+- **Conclusión para la preparación**: si se repite un Niño fuerte, lo esperable son daños en casi toda la costa
+  norte, no solo en los lugares ya golpeados (en 2017 tuvo registros el 98 % de los distritos golpeados en 1983 y 1998,
+  y el 81 % de los que no lo fueron en ninguno). Que la mortalidad de 1983 no se repita es un juicio de expertos, no una estimación.
 
 ## Límites
 

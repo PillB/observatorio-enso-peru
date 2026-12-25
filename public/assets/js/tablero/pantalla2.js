@@ -37,7 +37,7 @@ export const filaMedida = (m) => html`<li>${m.vencida ? chip('vencida', 'Vencida
 function origen(corrida, comprobado, ahora) {
   if (!corrida) return 'No llegó ninguna corrida del modelo';
   const edad = corrida.vieja ? `; es de ${hace(corrida.horas)} y hay una más nueva que no llegó` : '';
-  return `${corrida.modelo}, corrida: ${cuando(corrida.corrida, ahora)}${edad}. ${comprobado ? 'Acierto comprobado: vea el detalle.' : 'Aún sin comprobar contra lo que llovió.'}`;
+  return `${corrida.modelo}, corrida: ${cuando(corrida.corrida, ahora)}${edad}. ${comprobado ? 'Ya se comparó con lo que llovió: vea en el detalle cuánto acertó.' : 'Aún sin comprobar contra lo que llovió.'}`;
 }
 
 export function pantalla2({ tabla, dias, zonas, medidas, senales, corrida, comprobado, demo, hayInterno }, ahora) {
@@ -45,7 +45,7 @@ export function pantalla2({ tabla, dias, zonas, medidas, senales, corrida, compr
     <section class="tb-panel tb-ancho" aria-labelledby="t-lluvia"><header><h2 id="t-lluvia">Probabilidad de lluvia fuerte</h2><span class="tb-nota">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>${demo.prospectiva ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
       ${tabla.length ? tablaLluvia(tabla, dias, '') : html`<p class="tb-vacio">Sin proyección de lluvia vigente. Mire los avisos del SENAMHI en la pantalla «Cómo amaneció».</p>`}
       <p class="tb-pie">${origen(corrida, comprobado, ahora)} <button type="button" class="tb-link" data-verificacion>Qué significa</button>${tabla.length > ZONAS_TABLA ? html` · <button type="button" class="tb-link" data-tabla>Ver las ${tabla.length} zonas</button>` : ''}</p></section>
-    <section class="tb-panel" aria-labelledby="t-zonas"><header><h2 id="t-zonas">Riesgo, capacidad y recuperación</h2><span class="tb-nota">Primero lo más probable; a igual riesgo, donde falta más capacidad</span></header>
+    <section class="tb-panel" aria-labelledby="t-zonas"><header><h2 id="t-zonas">Riesgo, capacidad y recuperación</h2><span class="tb-nota">Orden provisional: por lluvia o por el modelo, lo que dé más; luego, donde falta más capacidad</span></header>
       ${zonas.length ? tablaZonas(zonas.slice(0, ZONAS_RIESGO)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
       ${zonas.length > ZONAS_RIESGO ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}</section>
     <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${demo.interno ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
@@ -74,7 +74,8 @@ export function detalleZona(z, dias) {
 const filaVerif = (v) => html`<tr><th scope="row">${evento(v.evento)}, días ${v.tramo.replace('-', ' a ')}</th><td>${v.casos}</td><td>${v.casos < 30 || v.brier === null ? 'Aún sin comprobar' : `${v.brier.toFixed(3).replace('.', ',')} (sin modelo: ${v.brierClimatologia === null ? 's/d' : v.brierClimatologia.toFixed(3).replace('.', ',')})`}</td></tr>`;
 
 export const detalleVerificacion = (verificacion) => html`
-  <p>Un 27 % quiere decir que, de 100 días con ese pronóstico, en unos 27 llovería más de esa cantidad. No es un aviso oficial: los avisos los emite el SENAMHI.</p>
+  <p>Un 27 % quiere decir que unos 14 de los 51 pronósticos del modelo pasan de esa cantidad; aún no se sabe con qué frecuencia ocurre de verdad. No es un aviso oficial: los avisos los emite el SENAMHI.</p>
+  <p>El color de un departamento en los modelos de ríos y deslizamientos del SENAMHI es el más alto que alcanza al menos una de cada diez de sus cuencas. Ese corte es provisional y lo puso este tablero, no el SENAMHI.</p>
   <p>El 22 de diciembre de 2026 cayeron 130 mm en Piura y el modelo daba 27 % de pasar de 50 mm con 36 horas de anticipación. Un número bajo no es un «no».</p>
   <h3>¿Acierta?</h3>
   <p>Se compara cada pronóstico con lo que midió un pluviómetro del SENAMHI. El modelo habla de una celda de unos 28 km y el pluviómetro, de un punto: una parte de la diferencia es esa. El puntaje de Brier va de 0 (perfecto) a 1; tiene que ser menor que el de «sin modelo».</p>

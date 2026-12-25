@@ -3,6 +3,70 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Frases que decían más que los datos
+
+Encargo del propietario: diagnosticar, investigar y corregir las debilidades abiertas. Esta entrada cubre cuatro textos del
+sitio que afirmaban más de lo que muestran los datos, y los parecidos que salieron de buscar el mismo patrón.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Los cuatro textos son ciertos como defecto. «El efecto se repitió» estaba escrito a mano al lado de su intervalo, 0,92–1,61. «Anticipan mejor las emergencias graves» nunca se probó. «Validado contra las boyas TAO» eran seis puntos de un mes, ninguno frente al Perú. Y la regla de vientos salía verde con El Niño en curso, aunque la política pide no automatizarla | Las de vientos fallan 9 veces con el código anterior |
+| R1 | Meta: que cada frase salga del número que tiene al lado, y que una regla sin confirmar no pinte. Puertas: G0, G1, G1b (vientos), G2, G4, G5, G6 y G7. Roles: ARC, QRE, SEC y PRL, DOM y DSV, ADV y UXA | `test_grd_wind_has_a_direction_but_no_colour_until_the_team_confirms_the_rule`, `historico-lectura.test.mjs` |
+| R2 | Se bajaron las dos capas del INGEMMET y se probó el inventario contra las emergencias de 2016-2025. Otra sesión repitió la prueba sin ver el resultado: para las graves, sin diferencia | `test_inventory_wins_where_its_points_are`, `test_history_wins_where_the_severe_emergencies_repeat` |
+| R3 | Tres decisiones con sus alternativas, abajo | Abajo |
+| R4 | Cinco objeciones por decisión, abajo | Abajo |
+| R5 | `historico-lectura.js` escribe las frases desde los intervalos; `inventory_test` publica la comparación; `_wind_level` lee `automated` y `pending` de la política | Las mismas |
+| R6 | Mutaciones, suite completa, navegador en computadora y teléfono. Resultados en el PR | En el PR |
+| R7 | Si el catálogo cambia y el intervalo deja de incluir 1, la frase cambia sola en los dos sentidos. Si alguien borra `pending` sin poner `automated: true`, sigue sin color | `ninoReplica` con los tres casos; `test_grd_wind_colour_needs_an_explicit_yes_and_nothing_pending` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**El mismo patrón en otras partes** (buscado en todo el sitio): «las tres formas señalan los mismos departamentos», falso con
+la regla anterior; «98 % volvió a tener registros» sin decir que el 81 % de los no golpeados también; «no se conservan
+copias» y «corre cada noche», que ya no eran así; el SOI «validado» sin decir la diferencia media; y la probabilidad en 5
+años como un número solo. También se halló que las tarjetas de viento mostraban el viento del mes con el título de
+su anomalía.
+
+### Decision red team
+
+**1. Los vientos se muestran sin color.** Alternativas: dejar el color con una nota (la nota ya existía y nadie la leía junto
+a un verde) o quitar las filas (se pierde el dato y nadie ve que falta confirmarlo).
+
+1. Un viento del oeste ya no sale rojo. Trade-off T20: se ve la dirección en palabras y «sin color no quiere decir normal».
+2. Alguien confirma un punto y olvida los demás. Fixed: solo pinta con `automated: true` y la lista vacía; la prueba tiene
+   las cinco combinaciones.
+3. «Sin color» se lee como «sin dato». Fixed: la etiqueta dice «regla por confirmar» y la fila trae el valor.
+4. La fila «costera» no mide la costa. Fixed: dice 135°O–120°O, «no la costa».
+5. Las otras reglas también tienen puntos por confirmar. Fixed: la TSM costera y el SOI dicen cuál es la elección del
+   observatorio. Siguen con color porque la política no pide lo contrario.
+
+**2. Las frases salen de los intervalos.** Alternativas: corregirlas a mano (volverían a quedar viejas con el siguiente
+catálogo) o quitarlas (el lector vería una tabla sin lectura).
+
+1. La función puede equivocarse de lado. Fixed: casos en el borde, con el intervalo que toca 1.
+2. «Incluye 1» no demuestra que no haya efecto. Fixed: dice «no alcanzan para confirmar», no «no se repitió».
+3. La lista de departamentos queda mal escrita con uno solo o con «Ica» al final. Fixed: `list` tiene su prueba.
+4. El archivo publicado puede venir sin el campo nuevo. Fixed: sin datos la frase no sale, y hay prueba.
+5. Son frases más largas. Trade-off T21.
+
+**3. Se publica la comparación con el INGEMMET.** Alternativas: borrar la frase sin más (la pregunta volvería) o decir «no
+probado» (se podía probar).
+
+1. El punto pudo inventariarse después de la emergencia. Fixed: solo cuentan los puntos hasta 2015, y las pruebas son de 2016
+   en adelante.
+2. La fecha puede ser la de carga y no la de campo. Trade-off T22: está escrito junto a la tabla en
+   [memoria-desastres.md](memoria-desastres.md).
+3. Los cortes de gravedad se pudieron elegir después de ver el resultado. Fixed: los cuatro se fijaron antes y se publican
+   todos.
+4. Los distritos vecinos no son independientes. Fixed: el intervalo remuestrea provincias, no distritos.
+5. «Sin diferencia clara» puede ser falta de datos. Gap: con 501 distrito-temporadas con fallecidos no se descarta una
+   diferencia de 0,03; la tabla muestra el intervalo.
+
+**Queda pendiente:**
+
+- Que el equipo GRD confirme los siete puntos de la regla de vientos (`winds.pending`), y los de la TSM costera, la
+  termoclina y el SOI.
+- Probar los puntos críticos de la ANA, que siguen sin compararse.
+
 ## 2026-12-24 · Roles y puertas de revisión
 
 Encargo del propietario: roles de revisión, puertas y pruebas que los sostengan. El resultado está en

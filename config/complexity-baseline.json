@@ -150,7 +150,7 @@
   "public/assets/js/tour.js::Tour.show": 50,
   "public/assets/js/zona.js::expectedRisk": 14,
   "public/assets/js/zona.js::nearestDistricts": 15,
-  "public/assets/js/zona.js::report": 15,
+  "public/assets/js/zona.js::report": 14,
   "public/assets/js/zona.js::scenarioFreshness": 18,
   "public/assets/js/zona.js::scenarioPart": 12,
   "python/enso/aguas.py::Aguas.find": 18,

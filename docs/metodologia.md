@@ -113,7 +113,9 @@ publica el ICEN oficial.
   `ΔP = Tahití − Darwin` y base 1951–1992 (el periodo común más largo en
   los archivos del CPC; BoM usa 1933–1992).
 - Validación: frente a 64 meses del SOI mensual archivado de BoM, la
-  diferencia media absoluta es 0,70 y la fase (±7) coincide.
+  diferencia media absoluta es 0,70 y la fase (±7) coincide. La tabla del
+  equipo GRD no dice qué SOI usar; el mensual en escala Troup es una elección
+  del observatorio, pendiente de confirmación.
 - Negativo sostenido (< −7) acompaña a El Niño; positivo (> +7), a La Niña.
 
 ## 6. Vientos alisios
@@ -171,7 +173,9 @@ setiembre de 2026 frente a la media mensual de las boyas TAO del ecuador
 140°O 163,7 / 163,8 m; 125°O 149,7 / 153,1 m; 110°O 142,4 / 132,9 m;
 95°O 115,9 / 120,4 m (GODAS / TAO). Fue una comparación única: el
 `robots.txt` del ERDDAP de NOAA prohíbe pedir CSV, así que no se repite
-de forma automática. La anomalía de D20 en 180°–100°O
+de forma automática. Es un solo mes y seis puntos del ecuador: ninguna boya
+cae en Niño 1+2 (la más oriental está en 95°O), así que esta comparación no
+dice nada del valor que se muestra frente al Perú. La anomalía de D20 en 180°–100°O
 tiene una correlación de 0,93 con el índice de contenido de calor que
 publica CPC para la misma franja (561 meses, 1980–2026). La serie reproduce los eventos
 conocidos: +93 m en Niño 1+2 en diciembre de 1997 y −38 m en Niño 3.4 en
@@ -208,7 +212,7 @@ del ENFEN ni el de NOAA, y el sitio lo dice junto a la señal.
 |---|---|---|---|---|
 | TSM costera | Anomalía mensual Niño 1+2 | −0,7 a +0,5 °C | +1,3 a +2,0 °C | > +2,1 °C |
 | TSM de cuenca | Anomalía mensual Niño 3.4 | −0,5 a +0,5 °C | > +1,0 a +1,5 °C | > +1,5 °C |
-| Vientos (costero y global) | Índice CPC 850 hPa oriental y central | Del este | — | Del oeste |
+| Vientos (costero y global) | Índice CPC 850 hPa oriental (135°O–120°O) y central (175°O–140°O) | Del este (sin aplicar) | — | Del oeste (sin aplicar) |
 | Termoclina | Anomalía mensual de D20 de GODAS en Niño 1+2 y Niño 3.4 (§7b) | −20 a +20 m | 30 a 50 m | > 50 m |
 | SOI | Troup | −7 a +7 | — | < −7 |
 
@@ -218,6 +222,13 @@ Reglas:
   costera) queda **sin clasificar** y se explica por qué; nunca se pinta
   de verde.
 - Un dato vencido o ausente no recibe color.
+- **Los vientos se muestran sin color.** La política pide no automatizar esa
+  regla hasta que el equipo GRD confirme región, nivel de presión, valor
+  observado o anomalía, duración, cobertura, magnitud mínima y convención de
+  signo. La lista está en `winds.pending` de la política y el pipeline la lee:
+  solo pinta con `automated: true` y la lista vacía. El índice oriental termina
+  en 120°O, a más de 4000 km del Perú, y un viento del este puede ser mucho más
+  débil que lo normal: pintarlo de verde diría «normal» sin saberlo.
 - La señal se calcula solo en el pipeline (`signals.py`); el navegador la
   muestra tal cual.
 

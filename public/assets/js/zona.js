@@ -17,6 +17,7 @@ import { html, raw, esc, safeUrl, $, $$, storage } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
+import { ninoTarjeta } from './historico-lectura.js';
 import { loadAll, downloadTeamCsv, dl } from './historico.js';
 import { blocks } from './historico-detalle.js';
 import { phaseOf } from './alertmap.js';
@@ -412,7 +413,7 @@ function riskCard(S, K, area) {
 /** Preguntas que la página debe responder sin que nadie la explique: qué es, de cuándo es y qué no dice. */
 export const FAQ = [
   ['¿Esto es una alerta?', 'No. El observatorio no emite alertas ni recomendaciones de emergencia. Los avisos de la sección «Hoy» son los que publican el SENAMHI, el INDECI y otras instituciones, con el nivel que dio cada una y un enlace al original.'],
-  ['¿De cuándo son los datos?', 'Cada bloque dice su fecha. La frecuencia de daños usa las temporadas 1970-71 a 2014-15 de DesInventar; los registros llegan hasta el último que figura arriba. Los avisos son los vigentes al abrir la página. El riesgo esperado es el escenario del CENEPRED vigente hoy, con su periodo en el título y su mes de elaboración en la fuente: el observatorio consulta el SIGRID cada día y cambia de escenario cuando el CENEPRED publica uno nuevo. El panel «¿Qué tan recientes son estos datos?» dice si está al día.'],
+  ['¿De cuándo son los datos?', 'Cada bloque dice su fecha. La frecuencia de daños usa las temporadas 1970-71 a 2014-15 de DesInventar; los registros llegan hasta el último que figura arriba. Los avisos son los que las instituciones habían publicado en la última actualización del sitio y siguen vigentes; lo emitido después aún no está aquí. El riesgo esperado es el escenario del CENEPRED vigente hoy, con su periodo en el título y su mes de elaboración en la fuente: el observatorio consulta el SIGRID cada día y cambia de escenario cuando el CENEPRED publica uno nuevo. El panel «¿Qué tan recientes son estos datos?» dice si está al día.'],
   ['¿Por qué hay dos niveles de riesgo?', 'Porque el CENEPRED evalúa por separado los movimientos en masa (huaycos y deslizamientos) y las inundaciones, y un distrito puede estar bajo en uno y muy alto en el otro. La página muestra siempre los dos y nombra el más alto; no los combina en un nivel propio.'],
   ['¿Qué cuenta como persona o vivienda en el riesgo esperado?', 'Las que el CENEPRED ubica en las áreas de mayor susceptibilidad del distrito, no todo el distrito. Por eso un distrito puede tener un nivel alto y cero viviendas: el nivel también pesa la vulnerabilidad. En el detalle por manzana son las personas y viviendas del censo 2017.'],
   ['¿Un nivel bajo, o pocos registros, quiere decir que es seguro?', 'No. El nivel es un resumen del distrito, y la historia cuenta solo lo que alguien registró. Una quebrada, una ladera o la ribera de un río pueden ser peligrosas en un distrito con nivel bajo o con pocos registros.'],
@@ -433,15 +434,9 @@ export function lastIcen(icenNow, fromCatalog) {
 export function plainEvery(retorno, years) {
   const span = years.length ? `temporadas ${years[0]}-${years[years.length - 1]} (DesInventar)` : 'DesInventar';
   if (!retorno) return span;
+  if (retorno <= 1 / 0.9) return `casi todos los años, ${span}`;
   const n = Math.round(retorno);
-  return n <= 1 ? `casi todos los años, ${span}` : `más o menos uno de cada ${n} años, ${span}`;
-}
-
-export function plainNino(razon) {
-  if (!razon) return '—';
-  if (razon < 0.8) return 'Menos';
-  if (razon < 1.25) return 'Parecido';
-  return razon < 1.75 ? 'Algo más' : `Unas ${F.fmtNumber(Math.round(razon))} veces más`;
+  return n <= 1 ? `más de dos de cada tres años, ${span}` : `más o menos uno de cada ${n} años, ${span}`;
 }
 
 function report(D, feed, area, now, K, S, icenNow = null) {
@@ -459,14 +454,14 @@ function report(D, feed, area, now, K, S, icenNow = null) {
     <div class="grid g3">
       ${statCard('Registros', F.fmtNumber(st.registros), `desde ${recs.length ? recs.reduce((m, r) => (r.d < m ? r.d : m), '9999').slice(0, 4) : '—'}, todas las fuentes`)}
       ${statCard('Años con daños', `${st.aniosConEvento} de ${st.aniosCobertura}`, plainEvery(st.periodoRetorno, years))}
-      ${statCard('Con El Niño costero', plainNino(st.razonNino), st.razonNino ? 'más lugares con daños por año que en las demás temporadas' : 'sin datos suficientes')}
+      ${statCard('Con El Niño costero', ...ninoTarjeta(st.razonNino, st.razonNinoIC))}
       ${statCard('Último registro', last ? F.fmtDate(last.d) : '—', last ? dl(last.t) : 'ninguno')}
     </div>
     <details class="more zn-stats"><summary>Las mismas cifras con su margen de error</summary>
       <p class="muted small">Es la historia del catálogo, no un pronóstico. El intervalo (IC 95 %) dice entre qué valores puede estar cada cifra con los años que hay.</p>
       <ul>
         <li>Un año con daños cada ${st.periodoRetorno ? `${F.fmtNumber(st.periodoRetorno, 1)} años` : '—'} (IC 95 %: ${ic(st.periodoRetornoIC, (v) => F.fmtNumber(v, 1))}).</li>
-        <li>Probabilidad de al menos un año con daños en 5 años, si todo sigue como antes: ${fmtP(st.prob5Anios)} (IC 95 %: ${ic(st.prob5AniosIC, fmtP)}).</li>
+        <li>Probabilidad de al menos un año con daños en 5 años, si se repite la frecuencia de 1970-2015: entre ${ic(st.prob5AniosIC, fmtP).replace('–', ' y ')} (IC 95 %). Al probarla con años posteriores, por distrito acertó poco más que la tasa media.</li>
         <li>Con El Niño costero: ${st.razonNino ? `×${F.fmtNumber(st.razonNino, 1)}` : '—'} lugares con daños por año frente a las demás temporadas (IC 95 %: ${ic(st.razonNinoIC, (v) => F.fmtNumber(v, 1))}).</li>
       </ul></details>
     ${small ? html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>Pocos años con registros: los intervalos son muy anchos. Mire también la provincia y el departamento.</p></div>` : ''}

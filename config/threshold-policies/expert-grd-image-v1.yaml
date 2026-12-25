@@ -109,15 +109,26 @@ winds:
   level: "PENDIENTE_DE_CONFIRMAR (¿850 hPa? ¿superficie?)"
   region: "PENDIENTE_DE_CONFIRMAR"
   actual_vs_anomaly: "PENDIENTE_DE_CONFIRMAR"
+  # Mientras `automated` no sea true y `pending` no quede vacía, el sitio muestra el dato y su dirección sin color
+  # (enso/signals.py). Quien confirme cada punto lo escribe arriba y lo quita de esta lista.
+  automated: false
+  pending:
+    - "región exacta"
+    - "nivel de presión"
+    - "valor observado o anomalía"
+    - "duración"
+    - "cobertura"
+    - "magnitud mínima"
+    - "convención de signo"
   demonstration_status: "west-to-east"
   demonstration_classification: "red"
-  # Aplicación por el observatorio (pendiente de validación del equipo GRD):
+  # Dato que muestra el observatorio (sin color; pendiente de validación del equipo GRD):
   # índice de viento a 850 hPa de NOAA/CPC (valor observado, no anomalía),
   # media mensual en 5°N–5°S. Positivo = viento del este (alisios).
   observatory_application:
     coastal: "CPC epac850 (135°O–120°O), valor mensual observado"
     global: "CPC cpac850 (175°O–140°O), valor mensual observado"
-    direction_rule: "valor < 0 → flujo de oeste a este (rojo); valor ≥ 0 → este a oeste (normal)"
+    direction_rule: "valor < 0 → flujo de oeste a este; valor ≥ 0 → este a oeste. Los colores rojo y normal, solo cuando la regla se confirme"
   rules:
     - label: "Normal"
       color: "green"
@@ -160,7 +171,7 @@ thermocline:
     coastal: "GODAS, promedio Niño 1+2 (0°–10°S, 90°O–80°O), anomalía mensual (m)"
     global: "GODAS, promedio Niño 3.4 (5°N–5°S, 170°O–120°O), anomalía mensual (m)"
     reference: "GODAS, franja 5°N–5°S, 180°–100°O (región del índice subsuperficial de CPC); se publica sin color"
-    validation: "D20 de GODAS frente a las boyas TAO del ecuador, setiembre de 2026: diferencias de 0 a 10 m"
+    validation: "Una sola comparación: D20 de GODAS frente a 6 boyas TAO del ecuador, setiembre de 2026: 0 a 10 m de diferencia; ninguna en Niño 1+2"
   rules:
     - label: "Normal"
       color: "green"

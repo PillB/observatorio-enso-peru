@@ -1902,6 +1902,37 @@ def write_indicators(ind: dict, t: Territory, path_for) -> None:
 VALIDATION_FROM = 2016
 
 
+#: Inventario de peligros del INGEMMET por distrito y año, tal como salió de la última cosecha: con él la
+#: comparación con la frecuencia se puede repetir sin red (``validacion.inventory_test``).
+INVENTORY_REF = DATA / "ref" / "inventario-ingemmet.csv"
+
+
+def write_inventory(evidence: Optional[dict], path: Path) -> None:
+    """Los puntos de ``cosecha.inventory_dated`` (todas las capas): cuántos por distrito y año. Sin evidencia cosechada
+    (``--desde-catalogo``) la referencia no cambia."""
+    if evidence is None:
+        return
+    total: Counter = Counter()
+    for e in evidence["evaluaciones"]:
+        if e.get("tipo") == "inventario":
+            total[(e["ubigeos"][0], e["anio"])] += e["puntos"]
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["Ubigeo", "Anio", "Puntos"])
+    w.writerows([*k, n] for k, n in sorted(total.items()))
+    path.write_text(buf.getvalue(), encoding="utf-8")
+
+
+def inventory_points(path: Path, until: int) -> dict[str, int]:
+    """Puntos por distrito inventariados hasta el año ``until``, inclusive."""
+    out: Counter = Counter()
+    with path.open(encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if int(r["Anio"]) <= until:
+                out[r["Ubigeo"]] += int(r["Puntos"])
+    return dict(out)
+
+
 def validation(records: list[dict], t: Territory, calendar: EnsoCalendar, years: range, ind: dict) -> Optional[dict]:
     """Prueba fuera de muestra de los indicadores (``enso.historico.validacion``) con las temporadas completas del SINPAD
     posteriores al periodo homogéneo: de ``VALIDATION_FROM`` a la última que terminó (en junio) antes del último
@@ -1920,6 +1951,9 @@ def validation(records: list[dict], t: Territory, calendar: EnsoCalendar, years:
     peak = {y: v for y in years if (v := peak_icen(calendar, y)) is not None}
     out["sensibilidadNino"] = V.sensitivity(records, years, nino_hydro_years(calendar, years),
                                             nino_hydro_years_any(calendar, years), peak, ind, names)
+    # Solo los puntos anteriores a la prueba: uno inventariado después de la emergencia no la anticipa.
+    out["inventario"] = {"hasta": VALIDATION_FROM - 1, **V.inventory_test(
+        records, t.dist, inventory_points(INVENTORY_REF, VALIDATION_FROM - 1), years, test)}
     out["icenPico"] = {str(y): round(v, 2) for y, v in sorted(peak.items())}
     return out
 
@@ -2241,6 +2275,7 @@ def main(argv=None) -> int:
                          f"(investigar y anotar en conciliaciones.yaml): {'; '.join(left[:10])}")
     records.sort(key=lambda r: (r["Date"], r["Ubigeo"], r["Id"]))
     manifest["calidad"] = dict(sorted(quality.items()))
+    write_inventory(evidence, INVENTORY_REF)
 
     first, last = manifest["cobertura"]["homogenea"]
     years = range(first, last + 1)

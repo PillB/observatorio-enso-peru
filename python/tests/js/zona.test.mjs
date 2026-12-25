@@ -329,14 +329,11 @@ it('Mi zona nombra los peligros con tildes', async () => {
 
 // Las tarjetas de Mi zona decían «72 %» y «×6,5»: se leían como pronósticos (informe UX del 21-12-2026).
 it('Mi zona dice sus cifras en palabras', async () => {
-  const { plainEvery, plainNino } = await import('../../../public/assets/js/zona.js');
+  const { plainEvery } = await import('../../../public/assets/js/zona.js');
   const years = [1970, 2015];
   assert.equal(plainEvery(4.4, years), 'más o menos uno de cada 4 años, temporadas 1970-2015 (DesInventar)');
   assert.equal(plainEvery(1.1, years), 'casi todos los años, temporadas 1970-2015 (DesInventar)');
   assert.equal(plainEvery(null, years), 'temporadas 1970-2015 (DesInventar)');
-  assert.equal(plainNino(6.5), 'Unas 7 veces más');
-  assert.equal(plainNino(1.5), 'Algo más');
-  assert.equal(plainNino(1.1), 'Parecido');
-  assert.equal(plainNino(0.5), 'Menos');
-  assert.equal(plainNino(null), '—');
+  // 31 de 45 temporadas (69 %; Huamanga, Anta) salía como «casi todos los años»: uno de cada tres no tuvo daños.
+  assert.equal(plainEvery(45 / 31, years), 'más de dos de cada tres años, temporadas 1970-2015 (DesInventar)');
 });
