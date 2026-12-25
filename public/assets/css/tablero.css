@@ -134,6 +134,7 @@
 .tb-medidas > li { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.3rem 0; border-bottom: 1px solid var(--line-2); font-size: 0.93rem; }
 .tb-senales { margin: 0.3rem 0 0; font-size: 0.88rem; }
 .tb-senales > div { display: grid; grid-template-columns: 7em 1fr; gap: 0.4rem; padding: 0.08rem 0; }
+.tb-avances > div { grid-template-columns: 12em 1fr; }
 .tb-senales dt { color: var(--fg-3); }
 .tb-senales dd { margin: 0; }
 .tb-falta { color: var(--fg-3); }

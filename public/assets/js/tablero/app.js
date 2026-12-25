@@ -3,6 +3,7 @@ import { $, html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { deAyer } from './ayer.js';
+import { avances } from './avances.js';
 import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
 import { registros, tablaMedidas, tablaPeligros } from './detalle.js';
@@ -16,6 +17,7 @@ import { abrirDetalle, cierraDetalle } from './piezas.js';
 import { anfitrion } from './publico.js';
 import { sala } from './sala.js';
 import { SUBPESTANAS } from './subpestanas.js';
+import { TARJETAS } from './tarjetas.js';
 import { cuando, diaLima, fechaCorta, hace, horasDesde, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
@@ -37,6 +39,11 @@ const ayer = deAyer({
   pide: () => fetch(`${API}ayer`, { credentials: 'same-origin' }),
   avisa: () => dibuja(c.estado()),
 });
+const propios = avances({
+  lista: TARJETAS,
+  pide: (documento) => fetch(new URL(documento, new URL('../../../tablero/', import.meta.url)), { cache: 'no-cache' }),
+  avisa: () => dibuja(c.estado()),
+});
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const ahora = () => Date.now() + c.estado().desfase;
 
@@ -52,7 +59,7 @@ function calcula(e) {
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
     t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
-    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(docs.interno, t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno),
   };
 }
@@ -143,6 +150,7 @@ function reparte(nadie) {
 
 function dibuja(e) {
   ayer.sigue(e.sesion);
+  propios.sigue(e.sesion);
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   reparte(nadie);
   if (!e.sesion) cierraDetalle($('#detalle')); // el detalle también es interno
