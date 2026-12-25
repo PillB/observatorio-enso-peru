@@ -636,7 +636,7 @@ function contextBanner(D) {
   return html`<div class="notice ${strong ? 'notice-alert' : 'notice-warn'} hz-context" role="note">${raw(ICON.triangle)}
     <p><strong>El Niño costero está en curso desde ${F.fmtMonth(cur.inicio)}${last ? html`; el ICEN de ${F.fmtMonth(last[0])} fue ${F.fmtValue(last[1], 'degC')}, magnitud ${cur.magnitud}` : ''}.</strong>
     ${strong ? 'Con el ICEN preliminar de los últimos meses, es la misma categoría que alcanzaron 1982-83 y 1997-98.' : ''}
-    ${hot.length ? html`<strong>Lo que dice la historia:</strong> en 1970-2015, las ${D.nino.size} temporadas con Niño costero tuvieron claramente más lugares con daños por año en ${hot.map(([c, st], i) => html`${i ? (i === hot.length - 1 ? ' y ' : ', ') : ''}<button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button> (${x1(st.razonNino)})`)}. En esos departamentos, ${LEC.ninoReplica(D.sum.validacion) || 'aún no hay datos posteriores para comprobarlo'}.` : ''}
+    ${hot.length ? html`<strong>Lo que dice la historia:</strong> en 1970-2015, las ${D.nino.size} temporadas con Niño costero tuvieron claramente más lugares con daños por año en ${hot.map(([c, st], i) => html`${i ? (i === hot.length - 1 ? ' y ' : ', ') : ''}<button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button> (${x1(st.razonNino)})`)}. En esos departamentos, ${LEC.ninoReplica(D.sum.validacion)}.` : ''}
     Use «Solo los grandes Niños» en el mapa para ver dónde golpearon los eventos anteriores. Las alertas oficiales son las del ENFEN, el SENAMHI y el INDECI.</p></div>`;
 }
 
@@ -660,8 +660,8 @@ function howToSection(D) {
         <ul class="hz-method">
           <li><strong>Saber qué pasó y dónde.</strong> Cada registro tiene fecha, lugar, peligro y fuente. Es la parte más sólida: hechos documentados.</li>
           <li><strong>Comparar provincias y peligros.</strong> Los años con daños de 1970-2015 ${provinceOrder(v)} Úselos para decidir dónde mirar primero.</li>
-          <li><strong>Saber dónde El Niño costero empeora las cosas.</strong> La razón de El Niño dice cuántos más lugares con daños por año hubo en temporadas con Niño. Donde su intervalo queda sobre 1, el efecto fue claro en 1970-2015; ${LEC.ninoReplica(v) || 'aún no hay datos posteriores para comprobarlo'}.</li>
-          <li><strong>Ver qué se conocía.</strong> El peligro identificado hoy (INGEMMET, ANA) y las declaratorias complementan la historia; ninguno la reemplaza. Cuánto anticipa cada uno está en «¿La historia anticipa lo que vino después?».</li>
+          <li><strong>Saber dónde El Niño costero empeora las cosas.</strong> La razón de El Niño dice cuántos más lugares con daños por año hubo en temporadas con Niño. Donde su intervalo queda sobre 1, el efecto fue claro en 1970-2015; ${LEC.ninoReplica(v)}.</li>
+          <li><strong>Ver qué se conocía.</strong> El peligro identificado hoy (INGEMMET, ANA) y las declaratorias complementan la historia; ninguno la reemplaza. Cuánto anticipan los puntos del INGEMMET está en «¿La historia anticipa lo que vino después?»; los de la ANA y las declaratorias no se han probado.</li>
         </ul>
       </div>
       <div>
@@ -1076,15 +1076,15 @@ function rankText(st, metric) {
 /** Lectura del AUC (Hosmer y Lemeshow, 2000): 0,5 es azar y 1, perfecto. */
 const aucWord = (a) => (a === null ? 'N/D' : a < 0.6 ? 'casi como el azar' : a < 0.7 ? 'débil' : a < 0.8 ? 'aceptable' : 'excelente');
 /** Dos decimales fijos (0,60 y no 0,6): en una tabla de métricas, la cifra sola no debe parecer menos precisa. */
-const f2 = (v) => (v === null || v === undefined ? 'N/D' : v.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'negative' })); // «negative»: sin «-0,00»
+const f2 = (v) => (v === null || v === undefined ? 'N/D' : LEC.num(v, 2));
 
 /** Los puntos del INGEMMET frente a la frecuencia histórica, para ordenar distritos (validacion.inventario). */
 function inventoryPart(inv) {
   if (!inv?.pruebas?.length) return '';
   return html`<h4 class="hz-h4">¿Y los puntos de peligro del INGEMMET?</h4>
-    <p class="muted small">Las mismas temporadas, por distrito: la AUC de los puntos inventariados hasta ${inv.hasta} (${n0(inv.conPuntos)} de ${n0(inv.distritos)} distritos tienen alguno) y la de la frecuencia de 1970-2015. Se cuentan solo los puntos anteriores a las emergencias. Intervalo de la diferencia al 95 % por remuestreo de provincias. Los puntos críticos de la ANA no se han probado.</p>
-    <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Emergencias</th><th scope="col" class="num">Distrito-temporadas</th><th scope="col" class="num">AUC del inventario</th><th scope="col" class="num">AUC de la frecuencia</th><th scope="col" class="num">Diferencia (IC 95 %)</th><th scope="col">Lectura</th></tr></thead>
-      <tbody>${inv.pruebas.filter((r) => r.diferencia !== null).map((r) => html`<tr><th scope="row">${r.emergencias === 'todas' ? 'Todas' : `C${r.emergencias.slice(1)}`}</th><td class="num">${n0(r.distritoTemporadas)}</td><td class="num">${f2(r.aucInventario)}</td><td class="num">${f2(r.aucFrecuencia)}</td><td class="num">${f2(r.diferencia)} (${f2(r.diferenciaIC[0])} a ${f2(r.diferenciaIC[1])})</td><td>${LEC.inventarioLectura(r)}</td></tr>`)}</tbody></table></div>`;
+    <p class="muted small">Las mismas temporadas, por distrito: la AUC de los puntos inventariados hasta ${inv.hasta} (${n0(inv.conPuntos)} de ${n0(inv.distritos)} distritos tienen alguno), la de la frecuencia de 1970-2015 y la de ordenarlos solo por su superficie, que es la vara más simple. Se cuentan solo los puntos anteriores a las emergencias. Intervalo de la diferencia al 95 % por remuestreo de provincias. Los puntos críticos de la ANA no se han probado.</p>
+    <div class="table-wrap"><table class="hz-table hz-inv"><thead><tr><th scope="col">Emergencias (distrito-temporadas)</th><th scope="col" class="num">AUC del inventario</th><th scope="col" class="num">AUC de la frecuencia</th><th scope="col" class="num">Inventario menos frecuencia (IC 95 %)</th><th scope="col" class="num">AUC de la superficie</th><th scope="col" class="num">Inventario menos superficie (IC 95 %)</th><th scope="col">Lectura</th></tr></thead>
+      <tbody>${inv.pruebas.filter((r) => r.diferencia !== null).map((r) => html`<tr><th scope="row">${r.emergencias === 'todas' ? 'Todas' : `C${r.emergencias.slice(1)}`} <span class="muted small">(${n0(r.distritoTemporadas)})</span></th><td class="num">${f2(r.aucInventario)}</td><td class="num">${f2(r.aucFrecuencia)}</td><td class="num">${f2(r.diferencia)} (${f2(r.diferenciaIC[0])} a ${f2(r.diferenciaIC[1])})</td><td class="num">${f2(r.aucSuperficie)}</td><td class="num">${f2(r.diferenciaSuperficie)} (${f2(r.diferenciaSuperficieIC?.[0])} a ${f2(r.diferenciaSuperficieIC?.[1])})</td><td>${LEC.inventarioLectura(r)}</td></tr>`)}</tbody></table></div>`;
 }
 
 /** ¿La historia anticipa lo que vino después? Validación fuera de muestra (resumen.json → validacion). */
@@ -1122,7 +1122,7 @@ function validationSection(D) {
     <h3 class="hz-h3">Qué quiere decir</h3>
     <ul class="hz-method">
       <li>Para elegir dónde mirar primero, la historia sirve más por provincia y por peligro que por distrito. ${LEC.inventario(v)}</li>
-      <li>El efecto de El Niño costero en 1970-2015: ${LEC.ninoMetodos(sens)} En esos departamentos, ${LEC.ninoReplica(v)}.</li>
+      <li>El efecto de El Niño costero en 1970-2015: ${LEC.ninoResumen(v, sens)}</li>
       <li>Las cifras de 2016 en adelante vienen de otra fuente (SINPAD), con otra densidad; por eso se compara el orden de las áreas y la razón dentro de cada periodo, no los conteos.</li>
     </ul>
   </section>`;

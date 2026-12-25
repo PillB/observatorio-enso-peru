@@ -106,20 +106,19 @@ basin_sst:
 # ---------------------------------------------------------------------------
 winds:
   metric: "Zonal wind direction"
-  level: "PENDIENTE_DE_CONFIRMAR (¿850 hPa? ¿superficie?)"
-  region: "PENDIENTE_DE_CONFIRMAR"
-  actual_vs_anomaly: "PENDIENTE_DE_CONFIRMAR"
-  # Mientras `automated` no sea true y `pending` no quede vacía, el sitio muestra el dato y su dirección sin color
-  # (enso/signals.py). Quien confirme cada punto lo escribe arriba y lo quita de esta lista.
+  # La fila lleva color solo si `automated` es true y el equipo GRD confirmó los siete puntos (null = falta) con el valor
+  # que el código sabe aplicar (WIND_APPLIED en enso/signals.py). Mientras tanto se ve el dato y su dirección, sin color.
+  # Si el equipo confirma otro valor (viento en superficie, anomalía, tres meses seguidos, un mínimo de 2 m/s), se escribe
+  # aquí tal cual: la fila sigue sin color hasta que el código aplique ese valor.
   automated: false
-  pending:
-    - "región exacta"
-    - "nivel de presión"
-    - "valor observado o anomalía"
-    - "duración"
-    - "cobertura"
-    - "magnitud mínima"
-    - "convención de signo"
+  confirmed:
+    "región exacta": null
+    "nivel de presión": null
+    "valor observado o anomalía": null
+    "duración": null
+    "cobertura": null
+    "magnitud mínima": null
+    "convención de signo": null
   demonstration_status: "west-to-east"
   demonstration_classification: "red"
   # Dato que muestra el observatorio (sin color; pendiente de validación del equipo GRD):

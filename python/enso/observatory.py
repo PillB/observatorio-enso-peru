@@ -1416,7 +1416,7 @@ class Builder:
             if d.get("original"):
                 self.add_series(key, d["original"], label=label, units="m_per_s", scope="basin", source=sid,
                                 frequency="mensual", slo_days=50, history_from="1979-01",
-                                description=f"Índice de vientos alisios a 850 hPa ({region}, 5°N–5°S) de NOAA/CPC, en m/s con signo invertido: positivo = viento del este (alisios normales); negativo = flujo de oeste a este. {WIND_SOURCE}")
+                                description=f"Índice de vientos alisios a 850 hPa ({region}, 5°N–5°S) de NOAA/CPC, en m/s con signo invertido: positivo = viento del este, la dirección de los alisios; negativo = flujo de oeste a este. {WIND_SOURCE}")
 
     def _wind_anomaly(self, sid: str, pts: Optional[list[dict]]) -> Optional[list[dict]]:
         """La anomalía de CPC viene en la base 1981–2010 (``Readme.index.shtml``); se lleva a 1991–2020 como el resto

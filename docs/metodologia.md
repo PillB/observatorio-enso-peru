@@ -113,7 +113,8 @@ publica el ICEN oficial.
   `ΔP = Tahití − Darwin` y base 1951–1992 (el periodo común más largo en
   los archivos del CPC; BoM usa 1933–1992).
 - Validación: frente a 64 meses del SOI mensual archivado de BoM, la
-  diferencia media absoluta es 0,70 y la fase (±7) coincide. La tabla del
+  diferencia media absoluta es 0,70 y la fase (±7) coincide en 62 (2008-04 y
+  2012-04 caen a uno y otro lado del corte, con 3,1 y 1,0 de diferencia). La tabla del
   equipo GRD no dice qué SOI usar; el mensual en escala Troup es una elección
   del observatorio, pendiente de confirmación.
 - Negativo sostenido (< −7) acompaña a El Niño; positivo (> +7), a La Niña.
@@ -121,8 +122,9 @@ publica el ICEN oficial.
 ## 6. Vientos alisios
 
 Índices del CPC a 850 hPa en el Pacífico occidental, central y oriental.
-El signo sigue la convención del CPC: **positivo = viento del este**
-(alisios reforzados); negativo = viento del oeste, típico del inicio o
+El signo sigue la convención del CPC: **positivo = viento del este**,
+la dirección de los alisios (si son más débiles que lo normal lo dice la
+anomalía, no el signo); negativo = viento del oeste, típico del inicio o
 refuerzo de El Niño.
 
 CPC publica las anomalías de estos índices en base 1981–2010, aunque el resto del sitio usa 1991–2020: se llevan a
@@ -225,8 +227,10 @@ Reglas:
 - **Los vientos se muestran sin color.** La política pide no automatizar esa
   regla hasta que el equipo GRD confirme región, nivel de presión, valor
   observado o anomalía, duración, cobertura, magnitud mínima y convención de
-  signo. La lista está en `winds.pending` de la política y el pipeline la lee:
-  solo pinta con `automated: true` y la lista vacía. El índice oriental termina
+  signo. Los siete puntos están en `winds.confirmed` de la política y el
+  pipeline los lee: solo pinta con `automated: true` y cada punto confirmado con
+  el valor que el código sabe aplicar (`WIND_APPLIED`); si el equipo confirma
+  otro, la fila sigue sin color hasta que cambie el código. El índice oriental termina
   en 120°O, a más de 4000 km del Perú, y un viento del este puede ser mucho más
   débil que lo normal: pintarlo de verde diría «normal» sin saberlo.
 - La señal se calcula solo en el pipeline (`signals.py`); el navegador la

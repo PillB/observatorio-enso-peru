@@ -1220,7 +1220,7 @@ _In English: [anexos/a14-en.svg](anexos/a14-en.svg)._
   cookies). En GitHub Pages no hay API: las consolas quedan sin servidor, el
   boletín no ofrece suscripción y el sitio no manda nada.
 - **El color de un aviso es el nivel que dio su institución, para hoy.** El
-  observatorio no asigna niveles: el de los avisos meteorológicos del SENAMHI
+  observatorio decide qué lugares se pintan, no el nivel: el de los avisos meteorológicos del SENAMHI
   sale, desde el 17 de diciembre de 2026, de los mapas diarios de su GeoServer
   (IDESEP), distrito por distrito; el sitio pinta el nivel de los días ya
   empezados en Lima y raya encima uno más alto que viene. Un aviso sin nivel

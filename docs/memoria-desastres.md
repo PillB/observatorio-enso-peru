@@ -511,7 +511,7 @@ prueba con datos que el método no vio (`enso/historico/validacion.py`). Los res
 | Pregunta | Método | Resultado (catálogo de octubre de 2026) |
 |---|---|---|
 | ¿La frecuencia del pasado ordena bien las áreas? | AUC (área bajo la curva ROC; Hanley y McNeil, 1982): la probabilidad de que un área-temporada con emergencias en 2016-2025 tenga más frecuencia histórica que una sin emergencias. Intervalo al 95 % por remuestreo de áreas (bootstrap por conglomerados, 500 réplicas). Solo el orden es comparable: el SINPAD registra muchas más emergencias por año que DesInventar | Provincias: 0,75 (0,62–0,86) con todos los peligros; heladas y friaje 0,81, huaycos y deslizamientos 0,72, inundaciones 0,64. Distritos: 0,55 (0,53–0,56), casi como el azar; heladas 0,63 |
-| ¿Anticipan mejor los puntos de peligro del INGEMMET? | La AUC de los puntos inventariados hasta 2015 (`data/historico/ref/inventario-ingemmet.csv`) y la de la frecuencia, por distrito y con las mismas temporadas, y su diferencia. Intervalo al 95 % por remuestreo de provincias (500 réplicas). Los cortes de gravedad se fijaron antes de ver el resultado | Para todas las emergencias, sí, aunque poco: 0,62 frente a 0,55 (diferencia 0,07; 0,03 a 0,12). Para las graves no hay diferencia clara: con viviendas destruidas, 0,57 frente a 0,55 (−0,01 a 0,05); con fallecidos o desaparecidos, 0,61 frente a 0,61 (−0,03 a 0,03); con fallecidos o 10 o más viviendas destruidas, 0,55 frente a 0,58 (−0,06 a 0,01) |
+| ¿Anticipan mejor los puntos de peligro del INGEMMET? | La AUC de los puntos inventariados hasta 2015 (`data/historico/ref/inventario-ingemmet.csv`) la de la frecuencia y la de ordenar los distritos solo por su superficie, con las mismas temporadas, y sus diferencias. Intervalo al 95 % por remuestreo de provincias (500 réplicas). Los cortes de gravedad se fijaron antes de ver el resultado | Para todas las emergencias, sí, aunque poco: 0,62 frente a 0,55 (diferencia 0,07; 0,03 a 0,12). Para las graves no hay diferencia clara: con viviendas destruidas, 0,57 frente a 0,55 (−0,01 a 0,05); con fallecidos o desaparecidos, 0,61 frente a 0,61 (−0,03 a 0,03); con fallecidos o 10 o más viviendas destruidas, 0,55 frente a 0,58 (−0,06 a 0,01). Y en ningún caso le ganan a la sola superficie, que da 0,61, 0,59, 0,65 y 0,60; en los dos cortes con fallecidos, la superficie ordena mejor |
 | ¿Se repitió el efecto de El Niño? | Razón de El Niño de 2016-2025 (temporadas con Niño costero: 2016-17, 2018-19, 2022-23 y 2023-24) en las áreas donde la de 1970-2015 fue claramente mayor que 1 y en las demás; correlación de Spearman entre el orden de las áreas en los dos periodos | Departamentos: 1,21 (0,92–1,61) donde la histórica era mayor que 1, frente a 1,01 (0,85–1,19); Spearman 0,73. Provincias: 1,28 (0,93–1,76) frente a 1,02 (0,86–1,22); Spearman 0,43. Va en la dirección esperada; con solo cuatro temporadas de Niño, los intervalos incluyen 1 |
 | ¿Acierta la probabilidad de daños? | Con la misma fuente: la frecuencia de DesInventar 1970-1999 como probabilidad de daños en cada bloque de cinco años de 2000-2014 (1 891 distritos). Puntaje de Brier y su habilidad frente a decir siempre la tasa base (Wilks, 2011), diagrama de confiabilidad y la misma frecuencia suavizada por Bayes empírico (beta-binomial por momentos) | Habilidad 0,05 sin suavizar y 0,10 suavizada: mejora poco sobre la tasa base (31 %). Exagera en los extremos: donde da 0 %, el 17 % de los distritos tuvo daños; donde da más de 80 %, el 76 % |
 | ¿Vuelven los grandes Niños a los mismos lugares? | Frecuencia condicional: de los distritos golpeados en 1982-83 y 1997-98, en uno de los dos o en ninguno, cuántos tuvieron registros en 2017 | Costa norte (Tumbes, Piura, Lambayeque y La Libertad): 98 % de los golpeados en los dos, frente a 82 % en uno y 81 % en ninguno (90 % en total). 13 departamentos del Plan de Reconstrucción: 91 % frente a 75 % y 76 % |
@@ -520,11 +520,17 @@ prueba con datos que el método no vio (`enso/historico/validacion.py`). Los res
 Qué quiere decir:
 
 - Para decidir dónde mirar primero, la historia sirve **por provincia y por peligro**, no por distrito. Por distrito,
-  los puntos de peligro del INGEMMET ordenan algo mejor las emergencias en general, pero no las graves. Hasta
-  diciembre de 2026 esta página decía que anticipaban mejor las graves, sin haberlo probado; el 68 % de emergencias en
-  distritos «documentados» no lo muestra, porque al azar sería casi lo mismo (ver
+  los puntos de peligro del INGEMMET ordenan algo mejor las emergencias en general, pero no las graves, y no mejor que
+  la sola superficie: un distrito grande tiene más puntos y más emergencias. Hasta diciembre de 2026 esta página decía
+  que anticipaban mejor las graves, sin haberlo probado; el 72 % de emergencias en distritos «documentados» no lo
+  muestra, porque al azar sería entre 68 % y 69 % (ver
   [¿Se sabía antes?](#se-sabía-antes-peligros-documentados-y-emergencias)). Los puntos críticos de la ANA no se han
   probado. La fecha del INGEMMET puede ser la de carga y no la de campo: muchos puntos comparten el mismo día.
+- `inventario-ingemmet.csv` suma los puntos por distrito y año de las capas 0 y 1 del INGEMMET, bajadas el 25 de
+  diciembre de 2026 (SHA-256 `d33480a512ff3f32ab588e6947037d1e64264ca4af9874863ad6b085f36f97c0` y
+  `eb5035d11a1a226debadba37e248bd8d2cda4185516f29745ef56c117af3460a`), dos meses después de la cosecha del catálogo: por
+  eso tiene 14 puntos más que `prevencion.json`, 5 de 2025 y 9 de 2026, que no entran a la prueba (usa los de hasta 2015). La próxima cosecha completa lo
+  rehace; una cosecha sin las dos capas lo deja como está.
 - El efecto de El Niño en 1970-2015 es claro en ocho departamentos de la costa, con la razón publicada y por grado de
   ICEN; con la regla anterior, solo en Piura y Tumbes. Después de 2015 va en la misma dirección, pero con cuatro
   temporadas de Niño el intervalo incluye 1: **no se puede decir que se repitió**. Las frases del sitio salen de estos
@@ -578,10 +584,10 @@ fecha del evento (SINPAD, DesInventar y COEN, desde 2003) se mira qué se sabía
   los 365 días anteriores. Una declaratoria de toda una provincia o un departamento cuenta para cada uno de sus
   distritos.
 
-Resultados (catálogo del 26-10-2026, con las descargas de El Peruano y de los informes del INGEMMET a medias):
+Resultados (`prevencion.json` del catálogo publicado, noviembre de 2026):
 
-- **El 68 % de las emergencias oficiales desde 2016** (86 181 de 126 220) ocurrió en un distrito donde el peligro ya
-  estaba documentado; casi todas (82 564) por el inventario del INGEMMET. En 2017 fue el 84 %; en 2025, el 74 %.
+- **El 72 % de las emergencias oficiales desde 2016** (90 941 de 127 033) ocurrió en un distrito donde el peligro ya
+  estaba documentado; casi todas (82 770) por el inventario del INGEMMET. En 2017 fue el 85 %; en 2025, el 75 %.
 - **1 693 de los 1 817 distritos** con emergencias en cinco o más temporadas desde 2003 tenían el peligro inventariado
   o evaluado.
 - **Declaratorias**: hasta ahora hay muchas más por impacto (respuesta) y prórrogas que por peligro inminente
@@ -590,9 +596,9 @@ Resultados (catálogo del 26-10-2026, con las descargas de El Peruano y de los i
   emergencias caería en un distrito «documentado» aunque la documentación no tuviera relación con ellas. La
   construcción completa calcula cuántas lo estarían si las mismas emergencias, con su fecha y su peligro, cayeran en
   un distrito al azar: uniforme y según la población (`eventosConAvisoAzar` y `eventosConAvisoAzarPob` de cada año en
-  `prevencion.json`; es una prueba de permutación, como en Bar-Hillel, 1980). La diferencia con lo observado es lo
-  que la documentación anticipa. La revisión independiente la estimó: entre 64 % y 66 % al azar, solo 2 a 4 puntos
-  menos que el 68 % observado.
+  `prevencion.json`; es una prueba de permutación, como en Bar-Hillel, 1980). Al azar habría sido
+  el 68 % (uniforme) o el 69 % (según la población): solo 3 a 4 puntos menos que el 72 % observado. Esa diferencia es lo
+  más que la documentación puede haber anticipado; no prueba que lo hiciera.
 
 Cómo leerlo:
 

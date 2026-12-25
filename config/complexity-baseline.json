@@ -582,7 +582,6 @@
   "python/tests/test_signals_and_pipeline.py::test_events_match_enfen_record": 11,
   "python/tests/test_signals_and_pipeline.py::test_every_link_has_an_archived_copy_on_the_site": 36,
   "python/tests/test_signals_and_pipeline.py::test_publication_contents": 13,
-  "python/tests/test_signals_and_pipeline.py::test_troup_soi_agrees_with_bom_archive": 12,
   "python/tests/test_sinpad_edan.py::test_catalog_edan_rows_are_consistent": 19,
   "python/tests/test_sync_issues.py::test_a_format_drift_that_comes_back_on_an_open_issue_is_commented": 18,
   "python/tests/test_sync_issues.py::test_format_drift_stays_open_until_a_person_closes_it": 18,

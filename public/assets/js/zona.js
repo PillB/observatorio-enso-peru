@@ -17,7 +17,7 @@ import { html, raw, esc, safeUrl, $, $$, storage } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
-import { ninoTarjeta } from './historico-lectura.js';
+import * as LEC from './historico-lectura.js';
 import { loadAll, downloadTeamCsv, dl } from './historico.js';
 import { blocks } from './historico-detalle.js';
 import { phaseOf } from './alertmap.js';
@@ -431,12 +431,27 @@ export function lastIcen(icenNow, fromCatalog) {
 
 /** Las cifras de Mi zona en palabras (informe UX del 21-12-2026): «72 %» y «×6,5» en tarjetas grandes se leían como
  * pronósticos aunque la página dice que no lo son. Las tasas con su intervalo quedan en «con su margen de error». */
-export function plainEvery(retorno, years) {
+export function plainEvery(conDanos, total, years) {
   const span = years.length ? `temporadas ${years[0]}-${years[years.length - 1]} (DesInventar)` : 'DesInventar';
-  if (!retorno) return span;
-  if (retorno <= 1 / 0.9) return `casi todos los años, ${span}`;
-  const n = Math.round(retorno);
-  return n <= 1 ? `más de dos de cada tres años, ${span}` : `más o menos uno de cada ${n} años, ${span}`;
+  if (!conDanos) return span;
+  const share = conDanos / total;
+  // En tercios, con enteros: 30 de 45 es justo dos de cada tres. Con el retorno redondeado (1,5), 31 de 45 salía como
+  // «uno de cada 2».
+  const thirds = 3 * conDanos - 2 * total;
+  if (share >= 0.9) return `casi todos los años, ${span}`;
+  if (share >= 0.6) return `${thirds > 0 ? 'más de ' : thirds < 0 ? 'casi ' : ''}dos de cada tres años, ${span}`;
+  return `más o menos uno de cada ${Math.round(total / conDanos)} años, ${span}`;
+}
+
+/** La tarjeta de El Niño de un lugar (``LEC.ninoTarjeta``): su razón, sus conteos y la razón de su provincia y su
+ * departamento, donde hay más registros y a menudo sí se sabe. */
+export function ninoCard(D, area, years) {
+  const at = (code) => D.recs.filter((r) => r.u.startsWith(code));
+  const ratio = (code) => { const st = M.summarize(at(code), years, D.nino, D.great, D.hom, code.length); return { razon: st.razonNino, ic: st.razonNinoIC }; };
+  const own = ratio(area), N = D.sum.nombres;
+  const larger = [[4, 'la provincia', N.provincia], [2, 'el departamento', N.departamento]].filter(([n]) => n < area.length)
+    .map(([n, what, names]) => { const code = area.slice(0, n); return { nombre: `${what} de ${names[code] || code}`, ...ratio(code) }; });
+  return LEC.ninoTarjeta(own.razon, own.ic, M.seasonCounts(at(area), years, D.nino, D.hom), larger);
 }
 
 function report(D, feed, area, now, K, S, icenNow = null) {
@@ -446,22 +461,21 @@ function report(D, feed, area, now, K, S, icenNow = null) {
   const st = M.summarize(recs, years, D.nino, D.great, D.hom, area.length);
   const alerts = (feed?.groups?.find((g) => g.id === 'alertas')?.items || []).filter((a) => touches(a, area, now));
   const [period, icen] = lastIcen(icenNow, D.sum.icenUltimo);
-  const fmtP = (v) => (v === null || v === undefined ? '—' : `${F.fmtNumber(v * 100, 0)} %`);
   const ic = (a, f) => (a && a[0] !== null ? `${f(a[0])}–${f(a[1])}` : '—');
   const last = st.ultimo;
   const small = st.muestraPequena;
   return html`
     <div class="grid g3">
       ${statCard('Registros', F.fmtNumber(st.registros), `desde ${recs.length ? recs.reduce((m, r) => (r.d < m ? r.d : m), '9999').slice(0, 4) : '—'}, todas las fuentes`)}
-      ${statCard('Años con daños', `${st.aniosConEvento} de ${st.aniosCobertura}`, plainEvery(st.periodoRetorno, years))}
-      ${statCard('Con El Niño costero', ...ninoTarjeta(st.razonNino, st.razonNinoIC))}
+      ${statCard('Años con daños', `${st.aniosConEvento} de ${st.aniosCobertura}`, plainEvery(st.aniosConEvento, st.aniosCobertura, years))}
+      ${statCard('Con El Niño costero', ...ninoCard(D, area, years))}
       ${statCard('Último registro', last ? F.fmtDate(last.d) : '—', last ? dl(last.t) : 'ninguno')}
     </div>
     <details class="more zn-stats"><summary>Las mismas cifras con su margen de error</summary>
       <p class="muted small">Es la historia del catálogo, no un pronóstico. El intervalo (IC 95 %) dice entre qué valores puede estar cada cifra con los años que hay.</p>
       <ul>
         <li>Un año con daños cada ${st.periodoRetorno ? `${F.fmtNumber(st.periodoRetorno, 1)} años` : '—'} (IC 95 %: ${ic(st.periodoRetornoIC, (v) => F.fmtNumber(v, 1))}).</li>
-        <li>Probabilidad de al menos un año con daños en 5 años, si se repite la frecuencia de 1970-2015: entre ${ic(st.prob5AniosIC, fmtP).replace('–', ' y ')} (IC 95 %). Al probarla con años posteriores, por distrito acertó poco más que la tasa media.</li>
+        <li>Probabilidad de al menos un año con daños en 5 años, si se repite la frecuencia de 1970-2015: ${LEC.rangoPct(st.prob5AniosIC)} (IC 95 %). ${LEC.prob5Prueba(D.sum.validacion)} <a href="#/memoria?vista=resumen">Ver la prueba en Memoria de desastres</a>.</li>
         <li>Con El Niño costero: ${st.razonNino ? `×${F.fmtNumber(st.razonNino, 1)}` : '—'} lugares con daños por año frente a las demás temporadas (IC 95 %: ${ic(st.razonNinoIC, (v) => F.fmtNumber(v, 1))}).</li>
       </ul></details>
     ${small ? html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>Pocos años con registros: los intervalos son muy anchos. Mire también la provincia y el departamento.</p></div>` : ''}

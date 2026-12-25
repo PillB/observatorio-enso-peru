@@ -82,14 +82,39 @@ WIND_REGIONS = (("wind_coastal", "Niño Costero: Pacífico oriental abierto (135
                 ("wind_global", "Niño Global: Pacífico central (175°O–140°O)"))
 
 
+#: La regla de vientos que sabe aplicar ``_wind_level``: el signo del valor de un mes. Si el equipo GRD confirma otra cosa en
+#: la política (``winds.confirmed``), la fila sigue sin color hasta que cambie el código: pintar con otra regla sería peor.
+WIND_APPLIED = {
+    "región exacta": "135°O–120°O (oriental) y 175°O–140°O (central), 5°N–5°S",
+    "nivel de presión": "850 hPa",
+    "valor observado o anomalía": "valor observado",
+    "duración": "un mes",
+    "cobertura": "promedio de la región",
+    "magnitud mínima": "ninguna",
+    "convención de signo": "positivo = del este",
+}
+WIND_COLOURS = "este a oeste, normal; oeste a este, rojo"
+
+
+def _wind_block(rule: dict) -> str:
+    """Por qué la regla de vientos no puede pintar todavía, o ``""`` si puede."""
+    confirmed = rule.get("confirmed") or {}
+    missing = [k for k in WIND_APPLIED if not confirmed.get(k)]
+    other = {k: str(v) for k, v in confirmed.items() if k not in missing and v != WIND_APPLIED.get(k)}
+    if other:
+        said = "; ".join(map(": ".join, other.items()))
+        return f"El equipo GRD confirmó algo que el observatorio aún no sabe aplicar ({said})"
+    if rule.get("automated") is True and not missing:
+        return ""
+    return ": ".join(filter(None, ["La política pide no aplicar esta regla de forma automática hasta que el equipo GRD "
+                                   "confirme lo que falta", ", ".join(missing)]))
+
+
 def _wind_level(v: float, rule: dict) -> tuple[str, str, str]:
-    """``(nivel, etiqueta, motivo)`` de un viento. La regla pinta solo con ``automated: true`` y nada en ``pending``."""
-    pending = rule.get("pending") or []
-    if rule.get("automated") is not True or pending:
-        what = f": {', '.join(pending)}" if pending else ""
-        return "unclassified", LABEL_UNCONFIRMED, (
-            f"La política pide no aplicar esta regla de forma automática hasta que el equipo GRD confirme lo que falta{what}. "
-            "Sin color no quiere decir normal.")
+    """``(nivel, etiqueta, motivo)`` de un viento."""
+    block = _wind_block(rule)
+    if block:
+        return "unclassified", LABEL_UNCONFIRMED, f"{block}. Sin color no quiere decir normal."
     level = "alert" if v < 0 else "ok"
     return level, LABEL[level], ""
 
@@ -103,7 +128,7 @@ def _wind_signal(key: str, region: str, x: dict, rule: dict) -> dict:
         direction = "Oeste a este" if v < 0 else "Este a oeste"
     sig = _signal(key, "Vientos alisios", region, "Índice de viento alisio a 850 hPa (CPC; positivo = del este)",
                   v, "m/s", x.get("period"), x.get("source"), level, label,
-                  "Normal: alisios de este a oeste; rojo: flujo de oeste a este", bool(x.get("stale")), reason)
+                  f"{'Regla sin aplicar' if _wind_block(rule) else 'Regla'}: {WIND_COLOURS}", bool(x.get("stale")), reason)
     sig["direction"] = direction
     return sig
 

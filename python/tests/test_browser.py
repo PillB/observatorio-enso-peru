@@ -542,7 +542,46 @@ def test_grd_wind_rows_show_the_value_without_a_colour(site, page):
         row = rows.nth(i)
         expect(row).to_contain_text("Sin color: regla por confirmar")
         expect(row).to_contain_text(re.compile(r"(Este a oeste|Oeste a este)\s*[−+-]?\d+,\d+\sm/s"))
+        expect(row).to_contain_text("Regla sin aplicar: este a oeste, normal; oeste a este, rojo")
         assert row.locator(".chip-ok, .chip-watch, .chip-alert").count() == 0
+        # La tabla sí define las dos direcciones: el globo no puede decir solo que el intervalo no está definido.
+        assert "la regla está por confirmar" in row.locator(".chip").first.get_attribute("title")
+
+
+def test_mi_zona_does_not_sound_reassuring_where_the_years_are_not_enough(site, page):
+    """«Sin diferencia clara», en grande, salía en Piura, Trujillo, Chiclayo y Tumbes con El Niño en curso: es una frase sobre
+    el tamaño de la muestra que se lee como «aquí no pasa nada». Y «entre 100 % y 100 %» no dice nada."""
+    base, _ = site
+    go(page, base, "zona?area=200101")
+    card = page.locator(".metric", has_text="Con El Niño costero")
+    expect(card).to_contain_text("Faltan años para saberlo", timeout=20000)
+    expect(card).to_contain_text(re.compile(r"Hubo daños en \d de 6 temporadas con El Niño y en \d+ de 39 de las demás\. "
+                                            r"En la provincia de Piura hubo más lugares con daños"))
+    assert "Sin diferencia clara" not in page.locator("main").inner_text()
+    go(page, base, "zona?area=20")
+    stats = page.locator(".zn-stats")
+    stats.locator("summary").click(timeout=20000)
+    expect(stats).to_contain_text("más del 99 % (IC 95 %)")
+    expect(stats).to_contain_text("donde daba 80 % o más hubo daños en el 76 %")
+    expect(stats.get_by_role("link", name="Ver la prueba en Memoria de desastres")).to_have_attribute("href", "#/memoria?vista=resumen")
+
+
+def _dec(v):
+    return f"{v:.2f}".replace(".", ",").replace("-0,00", "0,00")
+
+
+INVENTORY_COLUMNS = {"AUC del inventario": "aucInventario", "AUC de la frecuencia": "aucFrecuencia", "AUC de la superficie": "aucSuperficie"}
+
+
+def _inventory_row(r):
+    """Cada cifra en su columna: con las dos AUC cruzadas, la tabla decía lo contrario y ninguna prueba caía."""
+    return {head: _dec(r[key]) for head, key in INVENTORY_COLUMNS.items()}
+
+
+def _table_rows(table):
+    heads = [h.strip() for h in table.locator("thead th").all_inner_texts()]
+    cells = [dict(zip(heads[1:], tr.locator("td").all_inner_texts())) for tr in table.locator("tbody tr").all()]
+    return [{k: c[k] for k in INVENTORY_COLUMNS} for c in cells]
 
 
 def test_memoria_says_only_what_the_validation_supports(site, page):
@@ -551,13 +590,17 @@ def test_memoria_says_only_what_the_validation_supports(site, page):
     base, root = site
     go(page, base, "memoria?vista=resumen")
     val = page.locator("section[aria-labelledby=hz-val-h]")
-    expect(val).to_contain_text("no alcanzan para confirmar que el efecto se repitió")
+    expect(val).to_contain_text("En los 8 departamentos donde fue claro, los datos de 2016-2025")
+    expect(val).to_contain_text("no alcanzan para saber si el efecto se repitió")
     expect(val).to_contain_text("con la regla anterior, solo en Piura y Tumbes")
-    inv = json.loads((root / "assets" / "historico" / "resumen.json").read_text(encoding="utf-8"))["validacion"]["inventario"]
-    rows = val.locator("table", has_text="AUC del inventario").locator("tbody tr")
-    expect(rows).to_have_count(len(inv["pruebas"]))
-    expect(rows.nth(0)).to_contain_text("Mejor el inventario")
-    expect(rows.nth(2)).to_contain_text("Sin diferencia clara")
+    summary = json.loads((root / "assets" / "historico" / "resumen.json").read_text(encoding="utf-8"))["validacion"]
+    inv = summary["inventario"]
+    assert _table_rows(val.locator("table", has_text="AUC del inventario")) == [_inventory_row(r) for r in inv["pruebas"]]
+    expect(val.locator(".hz-inv tbody tr").first).to_contain_text("Mejor que la frecuencia; sin diferencia clara con la superficie")
+    # Y cada peligro junto a su AUC en la guía de lectura.
+    prov = sorted((d["auc"], d["peligros"]) for d in summary["discriminacion"]
+                  if d["nivel"] == "provincia" and d["peligros"] != "todos")
+    expect(page.locator(".hz-howto")).to_contain_text(" a ".join(f"{_dec(v)} para {name}" for v, name in (prov[0], prov[-1])))
     text = page.locator("main").inner_text()
     assert "-0,00" not in text
     assert "anticipan las emergencias graves" not in text and "se repitió en 2016" not in text

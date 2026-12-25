@@ -268,7 +268,8 @@ def inventory_case():
     recs = [{**_sinpad(c, y), "Origen": "desinventar"} for c in first for y in (1983, 1998)]
     recs += [_sinpad(c, 2020, Fallecidos="1.0", ViviendasDestruidas="12.0") for c in first]  # como los lee el CSV
     recs += [_sinpad(c, y, ViviendasDestruidas="") for c in second for y in (2018, 2019, 2021, 2022)]
-    out = V.inventory_test(recs, districts, dict.fromkeys(second, 3), range(1970, 2015), range(2016, 2026))
+    km2 = {c: 10.0 * (c in first) for c in districts}  # los que no tienen puntos son los grandes
+    out = V.inventory_test(recs, km2, dict.fromkeys(second, 3), range(1970, 2015), range(2016, 2026))
     return first, second, out
 
 
@@ -280,7 +281,21 @@ def test_inventory_wins_where_its_points_are(inventory_case):
     assert every["distritoTemporadas"] == 12 * 5 and every["diferenciaIC"][0] > 0
     # Cada lado es la AUC de siempre (la misma de ``discrimination``).
     freq = dict.fromkeys(first, 2) | dict.fromkeys(second, 0)
-    assert every["aucFrecuencia"] == V.discrimination(freq, dict.fromkeys(first, 1) | dict.fromkeys(second, 4), 10)["auc"]
+    hits = dict.fromkeys(first, 1) | dict.fromkeys(second, 4)
+    assert every["aucFrecuencia"] == V.discrimination(freq, hits, 10)["auc"]
+    assert every["aucSuperficie"] == V.discrimination({c: n * 5 for c, n in freq.items()}, hits, 10)["auc"]
+
+
+def test_inventory_is_also_measured_against_ordering_districts_by_size():
+    """Con los datos publicados la AUC de los puntos (0,62) es la de la sola superficie (0,61): decir solo que le ganan a la
+    frecuencia dejaba creer que inventariar anticipa (revisión DOM y DSV)."""
+    big, small = ([f"{p:02d}01{d:02d}" for p in range(1, 13)] for d in (1, 2))
+    recs = [_sinpad(c, y) for c in big for y in (2018, 2019, 2021)]
+    size = dict.fromkeys(big, 500.0) | dict.fromkeys(small, 20.0)
+    points = dict.fromkeys(big, 9) | dict.fromkeys(small, 1)  # hay más puntos donde hay más superficie, y nada más
+    r = V.inventory_test(recs, size, points, range(1970, 2015), range(2016, 2026))["pruebas"][0]
+    assert r["diferenciaIC"][0] > 0 and r["diferencia"] == pytest.approx(r["aucInventario"] - 0.5, abs=0.002)
+    assert (r["aucSuperficie"], r["diferenciaSuperficie"], r["diferenciaSuperficieIC"]) == (r["aucInventario"], 0, [0, 0])
 
 
 @pytest.mark.parametrize("i", range(1, len(V.SEVERITY)))
@@ -292,9 +307,10 @@ def test_history_wins_where_the_severe_emergencies_repeat(inventory_case, i):
 
 
 def test_inventory_test_without_severe_emergencies_gives_no_result():
-    out = V.inventory_test([_sinpad("200101", 2018)], ["200101", "200102"], {}, range(1970, 2015), range(2016, 2026))
+    out = V.inventory_test([_sinpad("200101", 2018)], {"200101": 1.0, "200102": 2.0}, {}, range(1970, 2015), range(2016, 2026))
     dead = next(r for r in out["pruebas"] if r["emergencias"] == "con fallecidos o desaparecidos")
     assert dead["distritoTemporadas"] == 0 and dead["diferencia"] is None and dead["diferenciaIC"] == [None, None]
+    assert dead["aucSuperficie"] is None and dead["diferenciaSuperficieIC"] == [None, None]
 
 
 def test_inventory_reference_keeps_the_year_so_later_points_can_be_left_out(tmp_path):
@@ -302,10 +318,29 @@ def test_inventory_reference_keeps_the_year_so_later_points_can_be_left_out(tmp_
           {"tipo": "inventario", "ubigeos": ["200101"], "anio": 2015, "puntos": 3, "clase": "b"},
           {"tipo": "inventario", "ubigeos": ["200101"], "anio": 2016, "puntos": 7, "clase": "a"},
           {"titulo": "informe técnico", "ubigeos": ["200102"], "anio": 2010}]  # un informe no es un punto
-    B.write_inventory({"evaluaciones": ev}, tmp_path / "inv.csv")
-    B.write_inventory(None, tmp_path / "inv.csv")  # --desde-catalogo: sin evidencia, la referencia se queda como está
+    B.write_inventory({"evaluaciones": ev}, [LAYER, LAYER], tmp_path / "inv.csv")
     assert B.inventory_points(tmp_path / "inv.csv", 2015) == {"200101": 5}
     assert B.inventory_points(tmp_path / "inv.csv", 2016) == {"200101": 12}
+
+
+LAYER = {"lector": "inventario-fechado", "registros": 3}
+
+
+@pytest.mark.parametrize("evidence,layers", [
+    (None, [LAYER, LAYER]),                                         # --desde-catalogo
+    ({}, [{**LAYER, "parcial": "pendiente"}] * 2),                  # --parcial, y el INGEMMET no respondió tres veces
+    ({"evaluaciones": []}, [LAYER, {**LAYER, "parcial": True}]),    # una capa a medias
+    ({"evaluaciones": []}, [LAYER, {**LAYER, "registros": 0}]),     # una capa que respondió vacía
+    ({"evaluaciones": []}, []),
+])
+def test_inventory_reference_survives_a_harvest_without_the_whole_inventory(tmp_path, capsys, evidence, layers):
+    """La cosecha construye con ``--parcial``: sin las capas del INGEMMET, la referencia quedaba en su encabezado y la página
+    pasaba a decir «mejor la frecuencia» en las cuatro filas (revisiones ARC y QRE)."""
+    path = tmp_path / "inv.csv"
+    path.write_text("Ubigeo,Anio,Puntos\n200101,2015,5\n", encoding="utf-8")
+    B.write_inventory(None if evidence is None else {"evaluaciones": [], **evidence}, [*layers, {"lector": "curado"}], path)
+    assert B.inventory_points(path, 2015) == {"200101": 5}
+    assert evidence is None or "se conserva la referencia anterior" in capsys.readouterr().err
 
 
 def test_published_inventory_comparison_can_be_repeated_without_network():
@@ -314,7 +349,7 @@ def test_published_inventory_comparison_can_be_repeated_without_network():
     v = json.loads((OUT / "resumen.json").read_text(encoding="utf-8"))["validacion"]
     train, test = (range(a, b + 1) for a, b in (v["entrenamiento"], v["prueba"]))
     assert v["inventario"]["hasta"] < test.start
-    again = V.inventory_test(B.read_catalog(OUT / "eventos.zip"), territory().dist,
+    again = V.inventory_test(B.read_catalog(OUT / "eventos.zip"), B.surfaces(territory()),
                              B.inventory_points(B.INVENTORY_REF, v["inventario"]["hasta"]), train, test)
     assert {"hasta": v["inventario"]["hasta"], **again} == v["inventario"]
 

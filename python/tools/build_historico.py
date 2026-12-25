@@ -1902,15 +1902,26 @@ def write_indicators(ind: dict, t: Territory, path_for) -> None:
 VALIDATION_FROM = 2016
 
 
-#: Inventario de peligros del INGEMMET por distrito y año, tal como salió de la última cosecha: con él la
-#: comparación con la frecuencia se puede repetir sin red (``validacion.inventory_test``).
+#: Inventario de peligros del INGEMMET por distrito y año, para repetir sin red la comparación con la frecuencia
+#: (``validacion.inventory_test``). La de ahora se bajó el 25-12-2026; de qué archivos salió, en
+#: ``docs/memoria-desastres.md``.
 INVENTORY_REF = DATA / "ref" / "inventario-ingemmet.csv"
 
 
-def write_inventory(evidence: Optional[dict], path: Path) -> None:
-    """Los puntos de ``cosecha.inventory_dated`` (todas las capas): cuántos por distrito y año. Sin evidencia cosechada
-    (``--desde-catalogo``) la referencia no cambia."""
+def _read_whole(sources: list[dict], lector: str) -> bool:
+    """¿Se leyeron completas, y con algo dentro, todas las fuentes de ese lector?"""
+    layers = [s for s in sources if s.get("lector") == lector]
+    return bool(layers) and all(s.get("registros") and not s.get("parcial") for s in layers)
+
+
+def write_inventory(evidence: Optional[dict], sources: list[dict], path: Path) -> None:
+    """Los puntos de ``cosecha.inventory_dated`` (todas las capas): cuántos por distrito y año. La referencia solo cambia
+    si las capas (``sources``) se leyeron completas: sin evidencia cosechada (``--desde-catalogo``), o con una capa
+    pendiente o a medias (``--parcial``), escribirla la vaciaba y la página decía «mejor la frecuencia» sin puntos."""
     if evidence is None:
+        return
+    if not _read_whole(sources, "inventario-fechado"):
+        print(f"{path.name}: el inventario del INGEMMET no se leyó completo; se conserva la referencia anterior", file=sys.stderr)
         return
     total: Counter = Counter()
     for e in evidence["evaluaciones"]:
@@ -1933,6 +1944,11 @@ def inventory_points(path: Path, until: int) -> dict[str, int]:
     return dict(out)
 
 
+def surfaces(t: Territory) -> dict[str, float]:
+    """km² de cada distrito; 0 para los pocos que la tabla de atributos aún no trae (creados hace poco, y pequeños)."""
+    return {c: t.surface(c) or 0.0 for c in t.dist}
+
+
 def validation(records: list[dict], t: Territory, calendar: EnsoCalendar, years: range, ind: dict) -> Optional[dict]:
     """Prueba fuera de muestra de los indicadores (``enso.historico.validacion``) con las temporadas completas del SINPAD
     posteriores al periodo homogéneo: de ``VALIDATION_FROM`` a la última que terminó (en junio) antes del último
@@ -1953,7 +1969,7 @@ def validation(records: list[dict], t: Territory, calendar: EnsoCalendar, years:
                                             nino_hydro_years_any(calendar, years), peak, ind, names)
     # Solo los puntos anteriores a la prueba: uno inventariado después de la emergencia no la anticipa.
     out["inventario"] = {"hasta": VALIDATION_FROM - 1, **V.inventory_test(
-        records, t.dist, inventory_points(INVENTORY_REF, VALIDATION_FROM - 1), years, test)}
+        records, surfaces(t), inventory_points(INVENTORY_REF, VALIDATION_FROM - 1), years, test)}
     out["icenPico"] = {str(y): round(v, 2) for y, v in sorted(peak.items())}
     return out
 
@@ -2275,7 +2291,7 @@ def main(argv=None) -> int:
                          f"(investigar y anotar en conciliaciones.yaml): {'; '.join(left[:10])}")
     records.sort(key=lambda r: (r["Date"], r["Ubigeo"], r["Id"]))
     manifest["calidad"] = dict(sorted(quality.items()))
-    write_inventory(evidence, INVENTORY_REF)
+    write_inventory(evidence, manifest["fuentes"], INVENTORY_REF)
 
     first, last = manifest["cobertura"]["homogenea"]
     years = range(first, last + 1)
