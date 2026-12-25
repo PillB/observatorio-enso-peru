@@ -301,6 +301,21 @@ def test_a_bulletin_with_other_days_does_not_hide_the_warning():
     assert _new(rows)[535]["severity"]["label"] == "Rojo" and len(_new(rows)[535]["copies"]) == 1
 
 
+def test_the_dates_of_the_maps_have_to_be_possible():
+    """Días de otro año, un mes de duración o una emisión muy anterior no son los de ese aviso."""
+    long = _maps(535, 26, 1, fech_fin="2027-01-26T04:59:59Z")
+    other = _maps(536, 26, 1, fech_ini="2025-12-26T05:00:00Z", fech_fin="2027-12-27T04:59:59Z")
+    old = _maps(537, 27, 1, fecha_emi="2026-11-02Z")
+    rows, _ = _run(_last_night(), _server(long, other, old))
+    assert {n: r["date"][:10] for n, r in _new(rows).items()} == {537: "2026-12-26"}
+
+
+def test_a_newer_message_stays_above_the_new_warnings():
+    msg = {**_message(at="2026-12-25T13:00:00+00:00"), "feed": "indeci-coen", "title": "Aviso meteorológico N° 520 del SENAMHI: viento en la selva"}
+    rows, _ = _run(_last_night(), _server(_maps(535, 26, 1)), [msg], now=NOW + timedelta(hours=10))
+    assert rows[0]["id"] == "alert-m1"
+
+
 def test_without_the_list_a_dated_bulletin_does_not_take_the_level_away():
     """El 535 conservado era rojo con sus zonas; con un boletín del mismo aviso quedaba solo el boletín, sin nivel."""
     msg = {**_message(), "feed": "indeci-coen", "title": "Aviso meteorológico N° 535 del SENAMHI: lluvia (vigencia: del 26 al 28 de diciembre)"}
