@@ -461,7 +461,7 @@ la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió
 | Producto | Motivo |
 |---|---|
 | D20 de GODAS (`dbss_obil`) | Es la profundidad de la capa isotérmica, no la isoterma de 20 °C |
-| D20 de las boyas TAO/TRITON (PMEL, ERDDAP `pmelTaoDyIso`) | Mide D20 diario, pero solo en puntos del ecuador (no hay boyas al este de 95°O, así que nada en Niño 1+2), sin anomalía publicada y con 3 a 4 semanas de retraso en ERDDAP. Se usó para validar el cálculo con GODAS (setiembre de 2026). No hay una comparación automática: el `robots.txt` del ERDDAP de NOAA (`coastwatch.pfeg.noaa.gov`, al que redirige el de PMEL) prohíbe pedir CSV y consultas |
+| D20 de las boyas TAO/TRITON (PMEL, ERDDAP `pmelTaoDyIso`) | Mide D20 diario, pero solo en puntos del ecuador (no hay boyas al este de 95°O, así que nada en Niño 1+2), sin anomalía publicada y con 3 a 4 semanas de retraso en ERDDAP. Se usó una sola vez para comparar el cálculo con GODAS (setiembre de 2026, 6 boyas). No hay una comparación automática: el `robots.txt` del ERDDAP de NOAA (`coastwatch.pfeg.noaa.gov`, al que redirige el de PMEL) prohíbe pedir CSV y consultas |
 | `GODAS_pentad_EQ_anom_AAAA.nc` (CPC) | Anomalía de temperatura por pentada en 5°N–5°S; no trae la temperatura total, así que no da D20 sin otra climatología, y no cubre 10°S |
 | Mapas de D20 de CPC (`pent.anom.xy.d20.30d.gif`) y del IRI | Solo imágenes: no se leen valores de píxeles |
 | Copernicus Marine (GLORYS12, análisis global) | Exige cuenta y credenciales; GLORYS llega con meses de retraso |

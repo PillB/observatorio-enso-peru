@@ -8,9 +8,10 @@ const { aceptar, consultor, vacio } = await import(new URL('consulta.js', JS));
 const { deAyer } = await import(new URL('ayer.js', JS));
 const { agencias, peligros } = await import(new URL('modelo3.js', JS));
 const { adentro, afuera, conAyer, fuentesAlDia, personas, titular } = await import(new URL('modelo1.js', JS));
-const { corridaDe, lluvia, medidas, proximo, semana, senales, zonas } = await import(new URL('modelo2.js', JS));
+const { comprobado, corridaDe, lluvia, medidas, proximo, semana, senales, zonas } = await import(new URL('modelo2.js', JS));
 const { sala } = await import(new URL('sala.js', JS));
 const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
+const { detalleVerificacion } = await import(new URL('pantalla2.js', JS));
 
 const ejemplo = (n) => JSON.parse(readFileSync(new URL(`../../../docs/tablero/contrato/ejemplos/${n}.json`, import.meta.url), 'utf8'));
 const DOCS = { externo: ejemplo('externo'), interno: ejemplo('interno'), prospectiva: ejemplo('prospectiva') };
@@ -523,4 +524,20 @@ test('lo de ayer se pide cada 30 minutos, se borra con la sesión y no vuelve co
   assert.equal(a.doc(), null);
   await llega(enCamino);
   assert.equal(a.doc(), null);
+});
+
+test('dice que no se sabe cuánto acierta el modelo solo mientras ninguna fila tiene casos suficientes', () => {
+  const fila = (casos, brier) => ({ evento: 'pr_24h>50mm', tramo: '1-3', casos, brier, brierClimatologia: 0.1 });
+  const texto = (...filas) => String(detalleVerificacion(filas));
+  // El panel seguía otra señal, siempre falsa: con 30 casos habría dicho «aún sin comprobar» y el detalle, «está abajo».
+  for (const [f, si] of [[fila(30, 0.1), true], [fila(29, 0.1), false], [fila(40, null), false]]) {
+    assert.equal(comprobado({ verificacion: [f], pronosticos: [{ calibrado: false }] }), si);
+    assert.equal(texto(f).includes('cuánto acertó está abajo'), si);
+  }
+  assert.equal(comprobado(null), false);
+  const nada = /aún no se sabe con qué frecuencia ocurre de verdad/;
+  for (const filas of [[], [fila(29, 0.08)], [fila(30, null)]]) assert.match(texto(...filas), nada);
+  const medido = texto(fila(12, null), fila(30, 0.08));
+  assert.doesNotMatch(medido, nada);
+  assert.match(medido, /cuánto acertó está abajo.*0,080 \(sin modelo: 0,100\)/s);
 });

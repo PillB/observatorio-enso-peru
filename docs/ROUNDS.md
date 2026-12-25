@@ -23,7 +23,7 @@ quien lo usa: un número exacto, con corte de ayer, que se cargue solo y que se 
 **Rutas.** El portal de datos abiertos bloquea al robot (418) y los dos servidores de archivos del Minsa también (403): no se
 rodean. La copia de Zenodo acaba en mayo de 2024. Queda el sitio independiente, que consigue el archivo presentándose como un
 navegador. El propietario pidió medir antes el archivo oficial desde el equipo del Perú: hasta entonces el PR es un borrador
-(T18).
+(T50).
 
 **Cifras que se dejaron fuera.** Las muertes por lluvias, porque los certificados no las nombran; el cambio desde ayer, porque
 los últimos días siempre están incompletos; el «exceso de muertes», porque depende del modelo; y las muertes por dengue de
@@ -33,6 +33,109 @@ los certificados, porque ya se muestran las del CDC.
 mes después de cerrado, para confirmar o corregir los siete días; repetir otros dos días la consulta al portal oficial, y
 saber quién opera el sitio. Y algo anterior a este cambio: ninguna fuente del tablero abre una incidencia si lleva más de un
 día caída (`AGENT.md`, sección 5); hoy solo se vigila que llegue el documento.
+
+## 2026-12-25 · Frases que decían más que los datos
+
+Encargo del propietario: diagnosticar, investigar y corregir las debilidades abiertas. Esta entrada cubre cuatro textos del
+sitio que afirmaban más de lo que muestran los datos, y los parecidos que salieron de buscar el mismo patrón.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Los cuatro textos son ciertos como defecto. «El efecto se repitió» estaba escrito a mano al lado de su intervalo, 0,92–1,61. «Anticipan mejor las emergencias graves» nunca se probó. «Validado contra las boyas TAO» eran seis puntos de un mes, ninguno frente al Perú. Y la regla de vientos pintaba aunque la política pide no automatizarla: el 25 de diciembre la fila oriental (+3,0 m/s) salía verde, «rango normal», con El Niño en curso, y la central (−1,2 m/s) roja | Las de vientos fallan 9 veces con el código anterior |
+| R1 | Meta: que cada frase salga del número que tiene al lado, y que una regla sin confirmar no pinte. Puertas: G0, G1, G1b (vientos), G2, G4, G5, G6 y G7. Roles: ARC, QRE, SEC y PRL, DOM y DSV, ADV y UXA | `test_grd_wind_has_a_direction_but_no_colour_until_the_team_confirms_the_rule`, `historico-lectura.test.mjs` |
+| R2 | Se bajaron las dos capas del INGEMMET y se probó el inventario contra las emergencias de 2016-2025. Otra sesión repitió la prueba sin ver el resultado: para las graves, sin diferencia | `test_inventory_wins_where_its_points_are`, `test_history_wins_where_the_severe_emergencies_repeat` |
+| R3 | Tres decisiones con sus alternativas, abajo | Abajo |
+| R4 | Cinco objeciones por decisión, abajo | Abajo |
+| R5 | `historico-lectura.js` escribe las frases desde los intervalos; `inventory_test` publica la comparación; `_wind_level` lee `automated` y los siete puntos de `winds.confirmed` de la política | Las mismas |
+| R6 | Mutaciones, suite completa, navegador en computadora y teléfono. Resultados en el PR | En el PR |
+| R7 | Si el catálogo cambia y el intervalo deja de incluir 1, la frase cambia sola en los dos sentidos. Si el equipo confirma otra regla (anomalía, viento en superficie, un mínimo), la fila sigue sin color hasta que el código la aplique. Si una cosecha llega sin el inventario, la referencia se conserva | `ninoReplica` con los tres casos; `test_grd_wind_colour_needs_a_yes_and_the_seven_points_the_code_applies`; `test_inventory_reference_survives_a_harvest_without_the_whole_inventory` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**El mismo patrón en otras partes** (buscado en todo el sitio): «las tres formas señalan los mismos departamentos», falso con
+la regla anterior; «98 % volvió a tener registros» sin decir que el 81 % de los no golpeados también; «corre cada
+noche», que ya no era así; el SOI «validado» sin decir la diferencia media; y la probabilidad en 5
+años como un número solo. También se halló que las tarjetas de viento mostraban el viento del mes con el título de
+su anomalía. En los documentos: la fase del SOI coincide con la de BoM en 62 de 64 meses, no en todos, y el 72 % de
+emergencias en distritos «documentados» se compara con un 68 % o 69 % al azar.
+
+**Lo que hallaron las revisiones de la primera versión** (nueve sesiones; QRE la vetó) y se corrigió: una opción de
+formato que un teléfono viejo no tiene dejaba Memoria en blanco; una cosecha sin el INGEMMET vaciaba la referencia y daba
+vuelta la conclusión; «Sin diferencia clara», en grande, se leía en Piura, Trujillo, Chiclayo y Tumbes como «aquí El Niño
+no pesa»; los puntos del INGEMMET no le ganan a ordenar los distritos por su superficie; y esta entrada decía que los
+vientos salían verdes, sin decir que la fila central está roja hoy.
+
+**Lo que hallaron las cinco segundas revisiones** (ninguna la vetó) y se corrigió: T23 decía que la comparación con BoM cumplía la
+política; la probabilidad en 5 años citaba solo el tramo donde el método exagera, y no el del propio lugar (donde daba 0 %
+hubo daños el 17 % de las veces); San Pedro de Lloc, con daños en 4 de 6 temporadas con Niño y en ninguna de las otras 39,
+salía «sin datos suficientes»; la ficha de Memoria todavía decía «no cambia de forma clara»; «1,00–2,30» parecía incluir 1;
+21 distritos sin superficie anotada contaban como los más chicos; y cuatro mutaciones pasaban las pruebas.
+
+### Decision red team
+
+**1. Los vientos se muestran sin color.** Alternativas: dejar el color con una nota (la nota ya existía y nadie la leía junto
+a un verde) o quitar las filas (se pierde el dato y nadie ve que falta confirmarlo).
+
+1. Un viento del oeste ya no sale rojo, y hoy la fila central lo está. Trade-off T20: se ve la dirección en palabras y
+   «sin color no quiere decir normal»; las otras señales rojas de la tabla siguen rojas.
+2. Alguien confirma un punto y olvida los demás, o confirma algo distinto de lo que el código aplica. Fixed: solo pinta con
+   `automated: true` y los siete puntos confirmados con los valores de `WIND_APPLIED`; la prueba cambia cada punto.
+3. «Sin color» se lee como «sin dato». Fixed: la etiqueta dice «regla por confirmar» y la fila trae el valor.
+4. La fila «costera» no mide la costa. Fixed: dice 135°O–120°O, «no la costa».
+5. Las otras reglas también tienen puntos por confirmar: la TSM costera, la termoclina y el SOI. Trade-off T23: siguen con
+   color y cada fila dice qué eligió el observatorio. La primera versión decía que «la política no pide lo contrario», y no
+   es así: pide aplicar la del SOI solo a una serie compatible verificada, y dos reglas P0 del propietario piden lo mismo.
+   Que el SOI siga con color hasta confirmarla es decisión del propietario.
+
+**2. Las frases salen de los intervalos.** Alternativas: corregirlas a mano (volverían a quedar viejas con el siguiente
+catálogo) o quitarlas (el lector vería una tabla sin lectura).
+
+1. La función puede equivocarse de lado. Fixed: casos en el borde, con el intervalo que toca 1.
+2. «Incluye 1» no demuestra que no haya efecto. Fixed: dice «no alcanzan para saber si se repitió» y «ni lo confirma ni lo descarta».
+3. La lista de departamentos queda mal escrita con uno solo o con «Ica» al final. Fixed: `list` tiene su prueba.
+4. El archivo publicado puede venir sin el campo nuevo. Fixed: sin datos la frase no sale, y hay prueba.
+5. Son frases más largas. Trade-off T21.
+
+**3. Se publica la comparación con el INGEMMET.** Alternativas: borrar la frase sin más (la pregunta volvería) o decir «no
+probado» (se podía probar).
+
+1. El punto pudo inventariarse después de la emergencia. Fixed: solo cuentan los puntos hasta 2015, y las pruebas son de 2016
+   en adelante.
+2. La fecha puede ser la de carga y no la de campo. Trade-off T22: está escrito junto a la tabla en
+   [memoria-desastres.md](memoria-desastres.md).
+3. Los cortes de gravedad se pudieron elegir después de ver el resultado. Fixed: los cuatro se fijaron antes y se publican
+   todos.
+4. Los distritos vecinos no son independientes. Fixed: el intervalo remuestrea provincias, no distritos.
+5. «Sin diferencia clara» puede ser falta de datos. Gap: con 497 distrito-temporadas con fallecidos no se descarta una
+   diferencia de 0,03; la tabla muestra el intervalo.
+6. Un distrito grande tiene más puntos y más emergencias solo por ser grande. Fixed: la tabla trae también la AUC de la
+   superficie, y la frase dice que los puntos no le ganan.
+
+**Lo que hallaron la tercera, la cuarta y la quinta ronda.** La frase sobre El Niño en la ficha de Memoria se corrigió tres veces, y cada
+arreglo trajo otra frase falsa con otro filtro: «Sin daños registrados aquí» con el filtro de vientos en Lurigancho; «0 de 0
+temporadas» desde 1998; «solo hay daños en uno de los dos grupos» cuando el periodo no tiene temporadas con Niño. El tercer
+arreglo, además, daba más lugar en la ficha a lo que venía escrito en un enlace, y ADV lo vetó. Se volvió a R1 y cambió la
+decisión: con un filtro no se compara con El Niño ni con 2017, la ficha dice qué registros cuenta, y un filtro que no es una de
+las opciones se descarta. Los tres revisores habían propuesto lo mismo como alternativa. La quinta ronda ya no la vetó, pero
+halló que la regla valía solo donde el efecto no es claro: Piura con «lluvia» seguía diciendo «8,6 veces más». Ahora vale en
+toda la ficha. El mapa sí compara por peligro, y no por evento ni por temporadas: desde 1996 queda un solo Niño, y con él
+Taurija daba 18 veces, con un intervalo de 1,1 a 287,8. Lo que se pierde es esa razón en el mapa al elegir temporadas.
+
+**Queda pendiente:**
+
+- Que el equipo GRD confirme los siete puntos de la regla de vientos (`winds.confirmed`), y los de la TSM costera, la
+  termoclina y el SOI (T23).
+- Que el propietario decida si el SOI conserva su color hasta esa confirmación, porque toca dos de sus requisitos P0 (T23).
+  Recomendación: conservarlo. Está lejos del corte (−11,6 frente a −7), y la diferencia media con la serie de BoM es de 0,70.
+- Probar la «probabilidad en 5 años» también por provincia: la ficha ya dice que ahí no se ha probado. Una prueba rápida de un
+  revisor dio una habilidad de Brier de 0,06 (196 provincias), y por departamento no se puede, porque todos los casos tuvieron
+  daños.
+- El correo de bienvenida del boletín todavía dice «al momento», y el formulario, «tras cada actualización del sitio» sin decir
+  que son unas dos al día: se cambian juntos con el próximo cambio de los flujos de n8n, porque obliga a
+  importarlos de nuevo.
+- Que una persona con formación legal lea la licencia del INGEMMET
+  ([atribucion-licencias.md](atribucion-licencias.md)). Con esa lectura se corrige también `licencia` en las seis entradas del
+  INGEMMET de `data/historico/fuentes.json`, que hoy dicen solo «información pública».
+- Probar los puntos críticos de la ANA, que siguen sin compararse.
 
 ## 2026-12-25 · Incidencia 224 y el nombre del equipo
 

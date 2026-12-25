@@ -255,6 +255,123 @@ def test_out_of_sample_auc_and_validation():
     assert prov["tasaBase"] == 0.1
 
 
+def _sinpad(code, y, **damage):
+    return {"Origen": "sinpad", "Ubigeo": code, "AnioHidrologico": f"{y}-{str(y + 1)[2:]}", "DangerType": "Inundacion", **damage}
+
+
+@pytest.fixture(scope="module")
+def inventory_case():
+    """Doce provincias de dos distritos. Las emergencias de cualquier tipo caen donde hay puntos inventariados y las graves,
+    donde la historia ya tenía daños: cada prueba debe darle la razón a quien la tiene."""
+    districts = [f"{p:02d}01{d:02d}" for p in range(1, 13) for d in (1, 2)]
+    first, second = districts[::2], districts[1::2]
+    recs = [{**_sinpad(c, y), "Origen": "desinventar"} for c in first for y in (1983, 1998)]
+    recs += [_sinpad(c, 2020, Fallecidos="1.0", ViviendasDestruidas="12.0") for c in first]  # como los lee el CSV
+    recs += [_sinpad(c, y, ViviendasDestruidas="") for c in second for y in (2018, 2019, 2021, 2022)]
+    km2 = {c: 10.0 * (c in first) for c in districts}  # los que no tienen puntos son los grandes
+    out = V.inventory_test(recs, km2, dict.fromkeys(second, 3), range(1970, 2015), range(2016, 2026))
+    return first, second, out
+
+
+def test_inventory_wins_where_its_points_are(inventory_case):
+    first, second, out = inventory_case
+    assert (out["distritos"], out["conPuntos"]) == (24, 12)
+    assert [r["emergencias"] for r in out["pruebas"]] == list(V.SEVERITY)
+    every = out["pruebas"][0]
+    assert every["distritoTemporadas"] == 12 * 5 and every["diferenciaIC"][0] > 0
+    # Cada lado es la AUC de siempre (la misma de ``discrimination``).
+    freq = dict.fromkeys(first, 2) | dict.fromkeys(second, 0)
+    hits = dict.fromkeys(first, 1) | dict.fromkeys(second, 4)
+    assert every["aucFrecuencia"] == V.discrimination(freq, hits, 10)["auc"]
+    assert every["aucSuperficie"] == V.discrimination({c: n * 5 for c, n in freq.items()}, hits, 10)["auc"]
+
+
+def test_inventory_is_also_measured_against_ordering_districts_by_size():
+    """Con los datos publicados la AUC de los puntos (0,62) es la de la sola superficie (0,61): decir solo que le ganan a la
+    frecuencia dejaba creer que inventariar anticipa (revisión DOM y DSV)."""
+    big, small = ([f"{p:02d}01{d:02d}" for p in range(1, 13)] for d in (1, 2))
+    recs = [_sinpad(c, y) for c in big for y in (2018, 2019, 2021)]
+    size = dict.fromkeys(big, 500.0) | dict.fromkeys(small, 20.0)
+    points = dict.fromkeys(big, 9) | dict.fromkeys(small, 1)  # hay más puntos donde hay más superficie, y nada más
+    r = V.inventory_test(recs, size, points, range(1970, 2015), range(2016, 2026))["pruebas"][0]
+    assert r["diferenciaIC"][0] > 0 and r["diferencia"] == pytest.approx(r["aucInventario"] - 0.5, abs=0.002)
+    assert (r["aucSuperficie"], r["diferenciaSuperficie"], r["diferenciaSuperficieIC"]) == (r["aucInventario"], 0, [0, 0])
+
+
+@pytest.mark.parametrize("i", range(1, len(V.SEVERITY)))
+def test_history_wins_where_the_severe_emergencies_repeat(inventory_case, i):
+    r = inventory_case[2]["pruebas"][i]
+    assert r["distritoTemporadas"] == 12, r
+    assert r["aucInventario"] < 0.5 < r["aucFrecuencia"] and r["diferenciaIC"][1] < 0
+    assert r["diferencia"] == pytest.approx(r["aucInventario"] - r["aucFrecuencia"], abs=0.002)
+
+
+def test_inventory_test_without_severe_emergencies_gives_no_result():
+    out = V.inventory_test([_sinpad("200101", 2018)], {"200101": 1.0, "200102": 2.0}, {}, range(1970, 2015), range(2016, 2026))
+    dead = next(r for r in out["pruebas"] if r["emergencias"] == "con fallecidos o desaparecidos")
+    assert dead["distritoTemporadas"] == 0 and dead["diferencia"] is None and dead["diferenciaIC"] == [None, None]
+    assert dead["aucSuperficie"] is None and dead["diferenciaSuperficieIC"] == [None, None]
+
+
+def test_inventory_reference_keeps_the_year_so_later_points_can_be_left_out(tmp_path):
+    ev = [{"tipo": "inventario", "ubigeos": ["200101"], "anio": 2015, "puntos": 2, "clase": "a"},
+          {"tipo": "inventario", "ubigeos": ["200101"], "anio": 2015, "puntos": 3, "clase": "b"},
+          {"tipo": "inventario", "ubigeos": ["200101"], "anio": 2016, "puntos": 7, "clase": "a"},
+          {"titulo": "informe técnico", "ubigeos": ["200102"], "anio": 2010}]  # un informe no es un punto
+    B.write_inventory(ev, [LAYER, LAYER], tmp_path / "inv.csv")
+    assert B.inventory_points(tmp_path / "inv.csv", 2015) == {"200101": 5}
+    assert B.inventory_points(tmp_path / "inv.csv", 2016) == {"200101": 12}
+
+
+LAYER = {"lector": "inventario-fechado", "registros": 3}
+
+
+@pytest.mark.parametrize("layers", [
+    [{**LAYER, "parcial": "pendiente"}] * 2,   # --parcial, y el INGEMMET no respondió tres veces
+    [LAYER, {**LAYER, "parcial": True}],       # una capa a medias
+    [LAYER, {**LAYER, "registros": 0}],        # una capa que respondió vacía
+    [],
+])
+def test_inventory_reference_survives_a_harvest_without_the_whole_inventory(tmp_path, capsys, layers):
+    """La cosecha construye con ``--parcial``: sin las capas del INGEMMET, la referencia quedaba en su encabezado y la página
+    pasaba a decir «mejor la frecuencia» en las cuatro filas (revisiones ARC y QRE)."""
+    path = tmp_path / "inv.csv"
+    path.write_text("Ubigeo,Anio,Puntos\n200101,2015,5\n", encoding="utf-8")
+    B.write_inventory([], [*layers, {"lector": "curado"}], path)
+    assert B.inventory_points(path, 2015) == {"200101": 5}
+    assert "se conserva la referencia anterior" in capsys.readouterr().err
+
+
+def test_a_whole_harvest_rewrites_the_inventory_reference(tmp_path, monkeypatch):
+    """La cosecha completa es la única que renueva la referencia: si deja de escribirla, la comparación publicada queda vieja
+    y nada avisa."""
+    points = [{"attributes": {"UBIGEO": "200101", "TIP_PELIGRO": "1000|x", "FECHA": 1420070400000}}] * 3  # 1 de enero de 2015
+    (tmp_path / "capa.json").write_text(json.dumps({"features": points}), encoding="utf-8")
+    source = {"id": "capa", "lector": "inventario-fechado", "archivo": "capa.json", "url": "https://ingemmet.example/0"}
+    monkeypatch.setattr(B, "INVENTORY_REF", tmp_path / "inv.csv")
+    monkeypatch.setattr(B, "curated_records", lambda *_: [])
+    monkeypatch.setattr(B, "apply_reviews", lambda records: records)
+    B.harvest({"fuentes": [source]}, territory(), None, [tmp_path], False, True, False)
+    assert B.inventory_points(tmp_path / "inv.csv", 2015) == {"200101": 3}
+
+
+def test_a_district_without_a_recorded_area_is_left_out_of_the_comparison():
+    """Con 0 km² entraban como los más chicos del país, y Megantoni (080914) tiene unos 10 700."""
+    known = B.surfaces(territory())
+    assert min(known.values()) > 0 and "080914" not in known and len(known) == len(territory().dist) - 21
+
+
+def test_published_inventory_comparison_can_be_repeated_without_network():
+    """La comparación publicada es la que sale del catálogo publicado y de la referencia del repositorio, solo con puntos
+    anteriores a la primera temporada de prueba."""
+    v = json.loads((OUT / "resumen.json").read_text(encoding="utf-8"))["validacion"]
+    train, test = (range(a, b + 1) for a, b in (v["entrenamiento"], v["prueba"]))
+    assert v["inventario"]["hasta"] < test.start
+    again = V.inventory_test(B.read_catalog(OUT / "eventos.zip"), B.surfaces(territory()),
+                             B.inventory_points(B.INVENTORY_REF, v["inventario"]["hasta"]), train, test)
+    assert {"hasta": v["inventario"]["hasta"], **again} == v["inventario"]
+
+
 def test_dose_response_recovers_a_known_rate_and_needs_enough_seasons():
     # Conteos exactos μ = 10·e^(0,5·x): el ajuste de Poisson debe devolver e^0,5 por grado y φ = 1 (sin sobredispersión).
     x = {1970 + i: -1 + 0.2 * i for i in range(20)}
@@ -656,7 +773,8 @@ def test_fresh_indices_fall_back_to_the_test_copies(monkeypatch, tmp_path):
 
 def test_browser_model_matches_python_with_node():
     node = _need_node()
-    r = subprocess.run([node, "--test", str(JS / "historico.test.mjs"), str(JS / "historico-detalle.test.mjs")],
+    r = subprocess.run([node, "--test", str(JS / "historico.test.mjs"), str(JS / "historico-detalle.test.mjs"),
+                        str(JS / "historico-lectura.test.mjs")],
                        capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stdout[-4000:] + r.stderr[-2000:]
     assert re.search(r"# fail 0", r.stdout), r.stdout[-2000:]

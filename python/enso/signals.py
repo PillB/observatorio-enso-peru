@@ -6,7 +6,8 @@ navegador la consume ya calculada; nunca la recalcula.
 
 Los huecos entre intervalos de la política quedan «Sin clasificación en la
 política experta» y nunca se pintan como normales. Un dato vencido o
-faltante tampoco produce color.
+faltante tampoco produce color, ni una regla que la política pide no
+automatizar (hoy, la de vientos): se muestra el dato y por qué no hay color.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ LABEL = {
     "unclassified": "Sin clasificación en la política experta",
     "na": "Dato actual no disponible",
 }
+LABEL_UNCONFIRMED = "Sin color: regla por confirmar"
 
 
 def load_policy(path: Path = POLICY_PATH) -> dict:
@@ -68,6 +70,67 @@ def _signal(key: str, name: str, region: str, metric: str, value, units: str, pe
 NO_D20 = "No se pudo calcular el D20 de NOAA GODAS en esta corrida y no hay un dato anterior vigente."
 D20_NOTE = ("La tabla GRD no indica el producto: el observatorio usa la anomalía mensual de D20 de NOAA GODAS "
             "(promedio de la región, base 1991–2020), pendiente de confirmación del equipo GRD.")
+COASTAL_NOTE = ("La tabla no dice si usar el dato semanal, el mensual o el ICEN: el observatorio usa el mensual, pendiente de "
+                "confirmación del equipo GRD.")
+SOI_NOTE = ("La tabla no dice qué SOI usar: el observatorio usa el mensual en escala Troup, pendiente de confirmación del "
+            "equipo GRD.")
+
+
+#: Dónde mide cada índice del CPC. La tabla GRD dice «Niño Costero y Global»; el dato más cercano a la costa que publica
+#: el CPC termina en 120°O, a más de 4000 km del Perú, y la fila lo dice.
+WIND_REGIONS = (("wind_coastal", "Niño Costero: Pacífico oriental abierto (135°O–120°O), no la costa"),
+                ("wind_global", "Niño Global: Pacífico central (175°O–140°O)"))
+
+
+#: La regla de vientos que sabe aplicar ``_wind_level``: el signo del valor de un mes. Si el equipo GRD confirma otra cosa en
+#: la política (``winds.confirmed``), la fila sigue sin color hasta que cambie el código: pintar con otra regla sería peor.
+WIND_APPLIED = {
+    "región exacta": "135°O–120°O (oriental) y 175°O–140°O (central), 5°N–5°S",
+    "nivel de presión": "850 hPa",
+    "valor observado o anomalía": "valor observado",
+    "duración": "un mes",
+    "cobertura": "promedio de la región",
+    "magnitud mínima": "ninguna",
+    "convención de signo": "positivo = del este",
+}
+WIND_COLOURS = "este a oeste, normal; oeste a este, rojo"
+
+
+def _wind_block(rule: dict) -> str:
+    """Por qué la regla de vientos no puede pintar todavía, o ``""`` si puede."""
+    confirmed = rule.get("confirmed") or {}
+    missing = [k for k in WIND_APPLIED if not confirmed.get(k)]
+    other = {k: str(v) for k, v in confirmed.items() if k not in missing and v != WIND_APPLIED.get(k)}
+    if other:
+        said = "; ".join(map(": ".join, other.items()))
+        return f"El equipo GRD confirmó algo que el observatorio aún no sabe aplicar ({said})"
+    if rule.get("automated") is True and not missing:
+        return ""
+    return ": ".join(filter(None, ["La política pide no aplicar esta regla de forma automática hasta que el equipo GRD "
+                                   "confirme lo que falta", ", ".join(missing)]))
+
+
+def _wind_level(v: float, rule: dict) -> tuple[str, str, str]:
+    """``(nivel, etiqueta, motivo)`` de un viento."""
+    block = _wind_block(rule)
+    if block:
+        return "unclassified", LABEL_UNCONFIRMED, f"{block}. Sin color no quiere decir normal."
+    level = "alert" if v < 0 else "ok"
+    return level, LABEL[level], ""
+
+
+def _wind_signal(key: str, region: str, x: dict, rule: dict) -> dict:
+    v = x.get("value")
+    if v is None:
+        level, label, reason, direction = "na", LABEL["na"], "", None
+    else:
+        level, label, reason = _wind_level(v, rule)
+        direction = "Oeste a este" if v < 0 else "Este a oeste"
+    sig = _signal(key, "Vientos alisios", region, "Índice de viento alisio a 850 hPa (CPC; positivo = del este)",
+                  v, "m/s", x.get("period"), x.get("source"), level, label,
+                  f"{'Regla sin aplicar' if _wind_block(rule) else 'Regla'}: {WIND_COLOURS}", bool(x.get("stale")), reason)
+    sig["direction"] = direction
+    return sig
 
 
 def grd_signals(inputs: dict, policy: Optional[dict] = None) -> dict:
@@ -78,6 +141,7 @@ def grd_signals(inputs: dict, policy: Optional[dict] = None) -> dict:
       d20_global, soi_troup.
     """
     p = policy or load_policy()
+    draft = ", que sigue en borrador y con puntos por confirmar" if p.get("approval_status") == "DRAFT" else ""
     out = []
 
     def add(key, name, region, metric, units, rules, basis, missing="", note=""):
@@ -91,36 +155,23 @@ def grd_signals(inputs: dict, policy: Optional[dict] = None) -> dict:
                            x.get("source"), lvl, lab, basis, bool(x.get("stale")), reason))
 
     add("coastal_sst", "Anomalía de TSM", "Niño Costero 1+2", "Anomalía mensual de TSM Niño 1+2", "degC",
-        p["coastal_sst"]["rules"], "Normal −0,7 a +0,5 °C; amarillo +1,3 a +2,0 °C; rojo > +2,1 °C")
+        p["coastal_sst"]["rules"], "Normal −0,7 a +0,5 °C; amarillo +1,3 a +2,0 °C; rojo > +2,1 °C", note=COASTAL_NOTE)
     add("basin_sst", "Anomalía de TSM", "Niño Global 3.4", "Anomalía mensual de TSM Niño 3.4", "degC",
         p["basin_sst"]["rules"], "Normal −0,5 a +0,5 °C; amarillo > +1,0 a +1,5 °C; rojo > +1,5 °C")
 
-    for key, region in (("wind_coastal", "Niño Costero (Pacífico oriental)"), ("wind_global", "Niño Global (Pacífico central)")):
-        x = inputs.get(key) or {}
-        v = x.get("value")
-        if v is None:
-            lvl, lab, direction = "na", LABEL["na"], None
-        elif v < 0:
-            lvl, lab, direction = "alert", LABEL["alert"], "Oeste a este"
-        else:
-            lvl, lab, direction = "ok", LABEL["ok"], "Este a oeste"
-        sig = _signal(key, "Vientos alisios", region, "Índice de viento alisio a 850 hPa (CPC; positivo = del este)",
-                      v, "m/s", x.get("period"), x.get("source"), lvl, lab,
-                      "Normal: alisios de este a oeste; rojo: flujo de oeste a este", bool(x.get("stale")))
-        sig["direction"] = direction
-        out.append(sig)
+    out += [_wind_signal(key, region, inputs.get(key) or {}, p["winds"]) for key, region in WIND_REGIONS]
 
     add("d20_coastal", "Profundidad de la termoclina (20 °C)", "Niño Costero 1+2", "Anomalía mensual de D20 en Niño 1+2 (GODAS)",
         "m", p["thermocline"]["rules"], "Normal −20 a +20 m; amarillo 30 a 50 m; rojo > 50 m", missing=NO_D20, note=D20_NOTE)
     add("d20_global", "Profundidad de la termoclina (20 °C)", "Niño Global 3.4", "Anomalía mensual de D20 en Niño 3.4 (GODAS)",
         "m", p["thermocline"]["rules"], "Normal −20 a +20 m; amarillo 30 a 50 m; rojo > 50 m", missing=NO_D20, note=D20_NOTE)
-    add("soi_troup", "Índice de Oscilación del Sur", "Niño Costero y Niño Global", "SOI escala Troup (×10)", "dimensionless",
-        p["soi"]["rules"], "Normal −7 a +7; rojo < −7")
+    add("soi_troup", "Índice de Oscilación del Sur", "Pacífico tropical (Tahití − Darwin)", "SOI escala Troup (×10)", "dimensionless",
+        p["soi"]["rules"], "Normal −7 a +7; rojo < −7", note=SOI_NOTE)
 
     return {
         "policy_id": p.get("policy_id"), "policy_name": "Señal operativa del equipo GRD",
         "approval_status": p.get("approval_status"), "version": p.get("version"),
-        "disclaimer": "Interpretación operativa del observatorio según la tabla del equipo GRD. No equivale al sistema oficial de alertas de ENFEN ni al de NOAA.",
+        "disclaimer": ("Interpretación operativa del observatorio según la tabla del equipo GRD" + draft + ". No equivale al sistema oficial de alertas del ENFEN ni al de NOAA."),
         "signals": out,
     }
 

@@ -102,6 +102,14 @@ export function coverageYears(hom, from, to) {
   return out;
 }
 
+/** Temporadas con algún daño, con y sin El Niño: [con Niño y daños, con Niño, las demás con daños, las demás]. */
+export function seasonCounts(recs, years, ninoYears, hom = null) {
+  const hit = new Set(recs.filter((r) => !hom || hom.has(r.o)).map((r) => r.hy));
+  const warm = years.filter((y) => ninoYears.has(y)), rest = years.filter((y) => !ninoYears.has(y));
+  const n = (ys) => ys.filter((y) => hit.has(y)).length;
+  return [n(warm), warm.length, n(rest), rest.length];
+}
+
 /**
  * Indicadores de un grupo de registros (misma definición que indicadores.summarize). La frecuencia, los
  * distrito-años y la razón de tasas usan solo los registros de la fuente homogénea (hom: Set de Origen;
