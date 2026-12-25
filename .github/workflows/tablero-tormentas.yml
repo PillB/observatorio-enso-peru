@@ -92,7 +92,7 @@ jobs:
   calcular:
     needs: reloj
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       nuevo: ${{ steps.calcula.outputs.nuevo }}
     steps:
@@ -122,8 +122,13 @@ jobs:
           rama=$RUNNER_TEMP/tormentas
           mkdir -p "$rama/ambiente"
           antes=$(ls -R "$rama/ambiente")
-          salida=0
-          python -m enso.tormentas.ciclo --archivo "$rama" --salida "$RUNNER_TEMP/salida/tormentas.json" || salida=$?
+          # 2: una fuente falló. La corrida siguiente es en 45 minutos y lo publicado vence antes: se prueba tres veces.
+          for espera in 60 180 0; do
+            salida=0
+            python -m enso.tormentas.ciclo --archivo "$rama" --salida "$RUNNER_TEMP/salida/tormentas.json" || salida=$?
+            if [ "$salida" -ne 2 ] || [ "$espera" -eq 0 ]; then break; fi
+            sleep "$espera"
+          done
           [ "$antes" = "$(ls -R "$rama/ambiente")" ] || echo "bajo=si" >> "$GITHUB_OUTPUT"
           # 3: todavía no hay una imagen más nueva. No es una falla y no hay nada que enviar.
           [ "$salida" -ne 3 ] || exit 0

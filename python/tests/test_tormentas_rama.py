@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+import yaml
 
 GUION = Path(__file__).resolve().parents[2] / ".github/scripts/tormentas-rama.sh"
 RAMA, CUENTA = "data-tormentas", "comprobacion.jsonl"
@@ -310,3 +311,32 @@ exit $r
     r = corre(remoto, "guardar", que, carpeta(tmp_path / "b", nuevo), PATH=f"{falso.parent}:{os.environ['PATH']}")
     assert r.returncode == 0 and "Intento 1" in r.stderr and "Nada nuevo" in r.stdout
     assert en_la_rama(remoto) == {pron(AYER, "0000"): "ayer", CUENTA: UNO, **nuevo}
+
+
+@pytest.mark.parametrize("salidas, termina, esperas, nuevo", [
+    ("0", 0, [], True),
+    ("2 0", 0, ["60"], True),
+    ("2 2 0", 0, ["60", "180"], True),
+    ("2 2 2 0", 2, ["60", "180"], False),  # a la tercera falla se rinde, y la corrida queda en rojo
+    ("2 3", 0, ["60"], False),
+    ("3 0", 0, [], False),  # no hay imagen nueva: no es una falla y no se insiste
+    ("1 0", 1, [], False),  # un error del programa no se arregla esperando
+])
+def test_si_una_fuente_falla_el_calculo_se_prueba_tres_veces(tmp_path, salidas, termina, esperas, nuevo):
+    """El paso «Calcular» del flujo, tal cual, con un cálculo que falla las veces que se le diga."""
+    flujo = yaml.safe_load((GUION.parents[1] / "workflows/tablero-tormentas.yml").read_text(encoding="utf-8"))
+    paso = next(p for p in flujo["jobs"]["calcular"]["steps"] if p.get("id") == "calcula")
+    (tmp_path / "salidas").write_text("\n".join(salidas.split()) + "\n")
+    falsos = {
+        "bin/python": 'case "$*" in *tormentas.ciclo*) n=$(head -1 "$RUNNER_TEMP/salidas"); sed -i.bak 1d "$RUNNER_TEMP/salidas"; exit "$n";; esac',
+        "bin/sleep": 'echo "$1" >> "$RUNNER_TEMP/esperas"',
+        ".github/scripts/tormentas-rama.sh": "",
+    }
+    carpeta(tmp_path, {n: f"#!/bin/bash\n{c}\n" for n, c in falsos.items()})
+    for nombre in falsos:
+        (tmp_path / nombre).chmod(0o755)
+    (tmp_path / "python").mkdir()
+    entorno = {**os.environ, "PATH": f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}", "RUNNER_TEMP": str(tmp_path), "GITHUB_OUTPUT": str(tmp_path / "sale")}
+    r = subprocess.run(["bash", "-e", "-c", paso["run"]], cwd=tmp_path / "python", env=entorno, capture_output=True, text=True, timeout=30)
+    leido = {n: (tmp_path / n).read_text().split() if (tmp_path / n).exists() else [] for n in ("esperas", "sale")}
+    assert (r.returncode, leido["esperas"], "nuevo=si" in leido["sale"]) == (termina, esperas, nuevo), r.stderr

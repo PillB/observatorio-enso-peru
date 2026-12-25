@@ -169,7 +169,7 @@ días; y los pronósticos aciertan menos que decir lo habitual a esa hora, con t
 
 | Lo que dice la corrida | Qué pasó | Qué hacer |
 |---|---|---|
-| `la última imagen del GOES-19 es de las …, hace N minutos` | La NOAA está atrasada | Nada: se vuelve a intentar sola |
+| `la última imagen del GOES-19 es de las …, hace N minutos` | La NOAA está atrasada | Nada: se prueba tres veces y, si no, en la corrida siguiente |
 | `cambió el formato (llegó, se esperaba): {…}` | La NOAA cambió la unidad, la escala, la grilla o el satélite | Revisar `enso/tormentas/goes.py` con ese archivo; no se publica nada hasta entonces |
 | `solo N % de la malla tiene dato bueno` | Imagen incompleta | Nada, salvo que se repita más de una hora |
 | `modelos del tiempo que llegaron: gfs` (o `ec`, o `ninguno`) | Falta un modelo; se usa el ajuste hecho para ese caso | Nada; si dura un día, revisar el aviso de más arriba, que dice qué falló |
@@ -256,7 +256,7 @@ Alternativas: un cron de Cloudflare que despierte a GitHub; un contenedor de Clo
 dólares al mes); una computadora en el Perú, como la del recolector; o el n8n que ya copia las fuentes.
 
 1. GitHub puede verlo como «parte de una aplicación sin servidor» y suspender la cuenta. Trade-off T34: se bajó de unas 100 corridas al día a unas 32, que alcanzan para los mismos aciertos; la decisión de seguir ahí es del propietario.
-2. Si una corrida falla, la cadena se cortaría. Fixed: el pedido de la siguiente corre aunque el cálculo falle, y el horario la rearranca.
+2. Si una corrida falla, la cadena se cortaría. Fixed: el pedido de la siguiente corre aunque el cálculo falle, y el horario la rearranca. Si lo que falló fue una fuente, antes se prueba tres veces en 4 minutos, porque una corrida perdida deja a la página sin proyección hasta la siguiente. Trade-off: si las tres fallan, la página pasa entre 10 y 25 minutos diciendo que no hay dato, en vez de mostrar un pronóstico vencido.
 3. Una fuente caída haría correr sin pausa. Fixed: la espera se cuenta desde la corrida anterior, haya fallado o no; y si falla la espera misma, no se pide la siguiente.
 4. Nadie sabría que se detuvo. Fixed: incidencia a las 3 horas, o si nunca llegó ninguno, y la página se queda sin proyección a los 90 minutos.
 5. Un cron de Cloudflare sería puntual, pero no corre OpenCV ni los lectores del satélite; solo despertaría a GitHub, con un token que tiene que crear el propietario y el mismo problema de términos. Un contenedor sí los corre y no duerme, pero es un plan pagado y otra pieza que cuidar. Una computadora en casa no cuesta nada y deja de calcular cuando duerme, y las tormentas de la costa norte son de tarde y de noche. Un n8n ajeno sumaría otra persona de la que depender. Trade-off T34.
