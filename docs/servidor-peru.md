@@ -477,9 +477,10 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   páginas y el sitio lo avisa (`coen-feed-gap`).
   El sitio sí lo exige, porque sin esos PDF los avisos quedan sin departamentos, vigencia ni nivel.
   Desde el kit 5, el equipo cuenta las muertes por mes y departamento en el archivo del SINADEF
-  (grupo `minsa-defunciones`), con un plazo de 10 minutos y un tope de 500 MB. El sitio también lo
-  exige (`MIN_COLLECTOR_CONTRACT` en 5): el Minsa no responde fuera del Perú y sin esa cuenta el
-  tablero no tiene muertes.
+  (grupo `minsa-defunciones`). Bajarlo y contarlo comparten un plazo de 10 minutos, con topes de
+  500 MB para el ZIP y 2 GB para su tabla. El sitio también lo exige (`MIN_COLLECTOR_CONTRACT` en 5):
+  el Minsa no responde fuera del Perú y sin esa cuenta el tablero no tiene muertes. Si el equipo sube
+  su copia pero lleva más de 36 horas sin contarlas, se abre `relay-sinadef-missing`.
   Lo que el registro marca `robots-disallowed` (el robots.txt del servidor
   no permite la ruta) no se pide; si está en la lista base, el equipo
   vuelve a leer ese robots.txt cada noche y la pide solo si ahora lo

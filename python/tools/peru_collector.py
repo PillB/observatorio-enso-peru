@@ -562,12 +562,15 @@ class _Bounded:
     def __init__(self, client: httpx.Client, seconds: float, max_bytes: int):
         self.client, self.end, self.max_bytes = client, time.monotonic() + seconds, max_bytes
 
+    def left(self) -> float:
+        return self.end - time.monotonic()
+
     def get(self, url: str, **kw) -> httpx.Response:
         body = bytearray()
         with self.client.stream("GET", url, **kw) as r:
             for chunk in r.iter_bytes():
                 body += chunk
-                if time.monotonic() > self.end:
+                if self.left() < 0:
                     raise httpx.ReadTimeout("la descarga pasó su plazo", request=r.request)
                 if len(body) > self.max_bytes:  # ``fetch`` lo descarta y dice por qué
                     break
@@ -579,19 +582,19 @@ class _Bounded:
 def sinadef_totals(session: Session) -> list[dict]:
     """Muertes por mes y departamento, contadas aquí (``enso.sinadef``). Es la única fuente que no se guarda tal cual: su
     archivo trae una línea por persona fallecida, y la rama ``data-peru`` es pública. El archivo se lee en memoria y se
-    descarta; al índice va la cuenta, con su propia dirección."""
+    descarta; al índice va la cuenta, con su propia dirección. Bajarlo y contarlo comparten el plazo."""
     bounded = copy.copy(session)
     bounded.client = _Bounded(session.client, min(SINADEF_S, session.left()), sinadef.MAX_BYTES)
-    r = fetch(bounded, sinadef.URL, "zip", sinadef.MAX_BYTES)
-    archive, r["body"], r["url"] = r["body"], b"", sinadef.TOTALES
-    if not archive:
-        return [r]
+    r = {"status": None, "fetched_at": _now_iso(), "body": b""}
     try:
-        r["body"] = json.dumps(sinadef.totales(io.BytesIO(archive)), ensure_ascii=False).encode()
-        r.update({"detected": "json", "bytes": len(r["body"]), "archive_bytes": len(archive)})
-    except Exception as exc:  # noqa: BLE001 — un archivo que cambió no puede costar la copia de las demás fuentes
+        r = fetch(bounded, sinadef.URL, "zip", sinadef.MAX_BYTES)
+        archive, r["body"] = r["body"], b""
+        if archive:
+            r["body"] = json.dumps(sinadef.totales(io.BytesIO(archive), bounded.client.left()), ensure_ascii=False).encode()
+            r.update({"detected": "json", "bytes": len(r["body"]), "archive_bytes": len(archive)})
+    except Exception as exc:  # noqa: BLE001 — un archivo que cambió o que no cabe no puede costar la copia de las demás fuentes
         r.update({"class": "empty", "error": f"no se pudo contar ({type(exc).__name__}): {exc}"[:200]})
-    return [r]
+    return [{**r, "url": sinadef.TOTALES}]
 
 
 def usable(entry: dict) -> bool:

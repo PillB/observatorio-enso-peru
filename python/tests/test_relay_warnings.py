@@ -72,6 +72,26 @@ def test_goal_missed_says_why_the_collector_did_not_save_it(tmp_path):
     assert "comunicado" not in ev.message
 
 
+@pytest.mark.parametrize("entrada, dice", [
+    ({"file": "files/a.json", "horas": 35}, None), ({"file": "files/a.json", "horas": 37}, "no se pidió"),
+    ({"file": "files/a.json", "horas": 37, "last_attempt": {"error": "ya no trae la columna FECHA"}}, "ya no trae la columna FECHA"),
+    ({"horas": 1, "error": "HTTP 403"}, "última: ninguna): HTTP 403"), (None, "última: ninguna): no se pidió")])
+def test_si_el_equipo_del_peru_no_cuenta_las_muertes_mas_de_un_dia_se_abre_una_incidencia(tmp_path, entrada, dice):
+    """Es la única fuente que se analiza en ese equipo: si falla, alguien tiene que ir. El tablero solo la muestra atrasada."""
+    from enso import sinadef
+
+    def avisos(contract=obs.MIN_COLLECTOR_CONTRACT, copia=1):
+        hace = lambda h: (datetime.now(timezone.utc) - timedelta(hours=h)).isoformat(timespec="seconds")
+        e = [{"url": sinadef.TOTALES, "status": 200, "fetched_at": hace(entrada["horas"]), **entrada}] if entrada else []
+        (tmp_path / "index.json").write_text(json.dumps({"schema": "enso-relay/1", "collected_at": hace(copia), "entries": e,
+                                                         "collector": {"contract": contract}}), encoding="utf-8")
+        log = obs.EventLog()
+        obs.load_relay(tmp_path, log)
+        return [x for x in log.events if x.code == "relay-sinadef-missing"]
+    assert [x.severity for x in avisos()] == ["warning"] * bool(dice) and all(dice in x.message for x in avisos())
+    assert not avisos(contract=obs.MIN_COLLECTOR_CONTRACT - 1) and not avisos(copia=37), "de eso ya avisan relay-kit-outdated y relay-stale"
+
+
 @pytest.mark.parametrize("code, hours, kit", [
     ("relay-stale", 47, {"contract": 99}), ("relay-goal-missed", 1, {"contract": 99}),
     ("relay-kit-outdated", 1, {"kit": "2026.11.10-111027b", "contract": 0})])

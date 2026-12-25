@@ -3,6 +3,7 @@ son inventadas: el archivo de verdad trae una línea por cada muerte y no se gua
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import io
 import json
@@ -55,7 +56,7 @@ MUERTES = [("2026-12-23", "LIMA"), ("2026-12-01", "LIMA"), ("2026-11-30", "LIMA"
 # --- La cuenta -----------------------------------------------------------------------------------------------------------
 
 def test_cuenta_por_mes_y_departamento():
-    assert sinadef.totales(io.BytesIO(comprimido(MUERTES))) == {
+    assert sinadef.totales(io.BytesIO(comprimido(MUERTES)), 60) == {
         "esquema": "enso-defunciones/1", "fuente": sinadef.URL, "hasta": "2026-12-23", "filas": 8, "ilegibles": 0,
         # Cinco años contando el último: la de 2021 está en «filas» y no en las series.
         "series": {"ANCASH": {"2025-11": 1, "2026-11": 1}, "LIMA": {"2026-11": 1, "2026-12": 2}, "PUNO": {"2022-01": 1},
@@ -63,17 +64,27 @@ def test_cuenta_por_mes_y_departamento():
 
 
 def test_ninguna_linea_sale_de_la_cuenta():
-    assert SECRETO not in json.dumps(sinadef.totales(io.BytesIO(comprimido(MUERTES))))
+    """Ni siquiera la celda del departamento: en una línea corrida trae otra cosa, y la rama ``data-peru`` es pública."""
+    c = sinadef.totales(io.BytesIO(comprimido([*MUERTES, ("2026-12-23", f"{SECRETO}, DNI 01234567"), ("2026-12-23", f"LIMA {SECRETO}")])), 60)
+    assert c["series"]["OTRO LUGAR"] == {"2026-12": 2} and (c["filas"], c["ilegibles"]) == (10, 0)
+    assert SECRETO not in json.dumps(c) and set(c["series"]) <= {*sinadef.LUGARES, "OTRO LUGAR"}
 
 
-@pytest.mark.parametrize("malas, vale", [(1, True), (2, False)])
-def test_una_linea_rota_de_cada_mil_no_detiene_la_cuenta_y_dos_si(malas, vale):
-    lineas = tabla([("2026-12-23", "LIMA")] * (1000 - malas) + [("23/12/2026", "LIMA")] * malas)
-    if vale:
-        assert (sinadef.cuenta(lineas)["ilegibles"], sinadef.cuenta(tabla(MUERTES))["ilegibles"]) == (1, 0)
-        return
-    with pytest.raises(ValueError, match="no se leen 2 de 1000 líneas"):
-        sinadef.cuenta(lineas)
+def test_los_nombres_se_reconocen_con_tilde_minusculas_o_espacios():
+    c = sinadef.cuenta(tabla([("2026-12-23", x) for x in (" Áncash ", "ANCASH", "La  Libertad", "", "  ", "Sin registro", "Junín")]))
+    assert {k: v["2026-12"] for k, v in c["series"].items()} == {"ANCASH": 2, "JUNIN": 1, "LA LIBERTAD": 1, "SIN REGISTRO": 3}
+
+
+def test_los_lugares_son_los_25_departamentos_del_tablero():
+    from enso.tablero import ext_defunciones as d
+    from enso.tablero.ext_base import departamentos
+    assert {d._codigo(x) for x in sinadef.LUGARES} == {*departamentos(), "SIN REGISTRO", "EXTRANJERO"} and len(sinadef.LUGARES) == 27
+
+
+def test_las_lineas_sin_fecha_se_cuentan_aparte():
+    """Cuántas son demasiadas lo decide el tablero, que se corrige sin actualizar el equipo del Perú."""
+    c = sinadef.cuenta(tabla([("2026-12-23", "LIMA")] * 3 + [("23/12/2026", "LIMA")] * 5 + [("", "LIMA"), ("2026-13-01", "LIMA")]))
+    assert (c["filas"], c["ilegibles"], c["series"]) == (10, 7, {"LIMA": {"2026-12": 3}})
 
 
 @pytest.mark.parametrize("del_dia_raro, hasta", [(1, "2026-12-23"), (2, "2027-12-03")])
@@ -88,14 +99,14 @@ def test_una_fecha_del_ano_que_viene_no_mueve_el_ultimo_dia(del_dia_raro, hasta)
     (tabla(MUERTES, [c for c in CABECERA if c != "DEPARTAMENTO_FALLECIMIENTO"]), "ya no trae la columna DEPARTAMENTO_FALLECIMIENTO"),
     (tabla(MUERTES, [c for c in CABECERA if c != "FECHA"]), "ya no trae la columna FECHA"),
     (io.StringIO(tabla(MUERTES).getvalue().replace(",", ";")), "ya no trae la columna"),
-    (io.StringIO(""), "ya no trae la columna"), (tabla([]), "no se leen 0 de 0")])
+    (io.StringIO(""), "ya no trae la columna"), (tabla([]), "ninguna de sus 0 líneas")])
 def test_un_archivo_que_cambio_no_da_cuentas(lineas, dice):
     with pytest.raises(ValueError, match=dice):
         sinadef.cuenta(lineas)
 
 
 def test_una_linea_cortada_despues_de_la_fecha_no_se_cuenta():
-    """La copia de Zenodo tiene 24 004 así: no se sabe qué más le falta al archivo, y pasarían por muertes completas."""
+    """Un archivo cortado termina así: esa línea todavía tiene fecha y departamento, y no es una línea entera."""
     entera = ",".join("2026-12-23" if c == "FECHA" else "LIMA" for c in CABECERA)
     c = sinadef.cuenta([",".join(CABECERA), *[entera] * 1999, entera[:entera.index("2026-12-23") + 10]])
     assert (c["filas"], c["ilegibles"], c["series"]) == (2000, 1, {"LIMA": {"2026-12": 1999}})
@@ -103,14 +114,38 @@ def test_una_linea_cortada_despues_de_la_fecha_no_se_cuenta():
 
 def test_la_marca_del_principio_no_tapa_la_primera_columna():
     """El archivo puede empezar con la marca de UTF-8 de Excel: sin quitarla, la primera columna tendría otro nombre."""
-    assert sinadef.totales(io.BytesIO(comprimido(MUERTES, cabecera=["FECHA", "DEPARTAMENTO_FALLECIMIENTO"])))["filas"] == 8
+    assert sinadef.totales(io.BytesIO(comprimido(MUERTES, cabecera=["FECHA", "DEPARTAMENTO_FALLECIMIENTO"])), 60)["filas"] == 8
 
 
 def test_un_zip_con_otra_cosa_no_da_cuentas():
     with pytest.raises(ValueError, match="trae 0 archivos CSV"):
-        sinadef.totales(io.BytesIO(comprimido(MUERTES, "leeme.txt")))
+        sinadef.totales(io.BytesIO(comprimido(MUERTES, "leeme.txt")), 60)
     with pytest.raises(ValueError, match="trae 2 archivos CSV"):
-        sinadef.totales(io.BytesIO(comprimido(MUERTES, **{"otro.csv": 1})))
+        sinadef.totales(io.BytesIO(comprimido(MUERTES, **{"otro.csv": 1})), 60)
+
+
+def test_un_zip_chico_no_puede_llenar_la_memoria(monkeypatch):
+    """Un ZIP de 1 MB puede traer 1 GB. Si el equipo se queda sin memoria se pierde la copia de todas las fuentes de esa noche."""
+    zip_ = comprimido(MUERTES)
+    with zipfile.ZipFile(io.BytesIO(zip_)) as z:
+        pesa = z.infolist()[0].file_size
+    monkeypatch.setattr(sinadef, "MAX_TABLA", pesa)
+    assert sinadef.totales(io.BytesIO(zip_), 60)["filas"] == 8
+    monkeypatch.setattr(sinadef, "MAX_TABLA", pesa - 1)
+    with pytest.raises(ValueError, match="su tabla pasa de"):
+        sinadef.totales(io.BytesIO(zip_), 60)
+
+
+@pytest.mark.parametrize("letras, vale", [(99_000, True), (100_000, False)])
+def test_una_linea_interminable_no_se_lee_entera(letras, vale):
+    cabecera = [*CABECERA[:-1], "x" * letras]
+    with contextlib.nullcontext() if vale else pytest.raises(ValueError, match="una de sus líneas pasa de 100000 letras"):
+        assert sinadef.totales(io.BytesIO(comprimido(MUERTES, cabecera=cabecera)), 60)["filas"] == 8
+
+
+def test_contar_tambien_tiene_un_plazo():
+    with pytest.raises(TimeoutError, match="pasó su plazo"):
+        sinadef.totales(io.BytesIO(comprimido(MUERTES)), -0.001)
 
 
 # --- El recolector del Perú ----------------------------------------------------------------------------------------------
@@ -145,9 +180,9 @@ def minsa(monkeypatch):
     s.shutdown()
 
 
-def pide() -> dict:
+def pide(segundos: float = 60) -> dict:
     with httpx.Client() as cliente:
-        [r] = pc.sinadef_totals(pc.Session(cliente, 60))
+        [r] = pc.sinadef_totals(pc.Session(cliente, segundos))
     return r
 
 
@@ -162,7 +197,7 @@ def test_el_recolector_deja_los_totales_y_no_el_archivo(minsa):
 @pytest.mark.parametrize("responde, dice", [
     ((200, b"PK\x03\x04 cortado a la mitad", 0), "no se pudo contar"),
     ((200, comprimido(MUERTES)[:-30], 0), "no se pudo contar"),
-    ((200, comprimido([("23/12/2026", SECRETO)]), 0), "no se leen 1 de 1 líneas"),
+    ((200, comprimido([("23/12/2026", SECRETO)]), 0), "ninguna de sus 1 líneas"),
     ((200, b"<html>" + b"x" * 600 + b"</html>", 0), "se esperaba un ZIP"), ((403, b"", 0), "")])
 def test_si_no_se_puede_contar_no_queda_nada_del_archivo(minsa, responde, dice):
     minsa.responde = responde
@@ -178,6 +213,31 @@ def test_una_descarga_que_gotea_se_corta(minsa, monkeypatch):
     antes = time.monotonic()
     r = pide()
     assert time.monotonic() - antes < 3 and not r["body"] and "ReadTimeout" in r["error"]
+
+
+def test_si_a_la_noche_le_queda_poco_tiempo_el_plazo_es_ese(minsa, monkeypatch):
+    monkeypatch.setattr(pc.time, "sleep", lambda s: None)
+    minsa.responde = (200, comprimido(MUERTES * 500) + bytes(200_000), 0.05)
+    antes = time.monotonic()
+    assert not pide(0.3)["body"] and time.monotonic() - antes < 3
+
+
+def test_bajar_y_contar_comparten_el_plazo(minsa, monkeypatch):
+    dado = []
+    monkeypatch.setattr(sinadef, "totales", lambda archivo, segundos: dado.append(segundos) or {})
+    monkeypatch.setattr(pc, "SINADEF_S", 5)
+    minsa.responde = (200, comprimido(MUERTES) + bytes(3000), 0.1)  # unas cinco partes de 1000 bytes: medio segundo
+    assert pide()["body"] == b"{}" and 3 < dado[0] < 4.8
+
+
+def test_si_no_cabe_en_la_memoria_sigue_con_las_demas_fuentes(minsa, monkeypatch):
+    def llena(*_):
+        raise MemoryError
+    for donde, que in ((pc, "fetch"), (sinadef, "totales")):
+        with monkeypatch.context() as m:
+            m.setattr(donde, que, llena)
+            r = pide()
+        assert r["url"] == sinadef.TOTALES and r["class"] == "empty" and "MemoryError" in r["error"] and not r["body"]
 
 
 @pytest.mark.parametrize("de_mas, vale", [(0, True), (1, False)])

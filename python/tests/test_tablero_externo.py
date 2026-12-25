@@ -72,7 +72,7 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
     assert all(len(i) == len("aviso-lluvia:140101") for i in fuera)
     assert por_id(corto)["aviso-lluvia:1401"] == por_id(entero)["aviso-lluvia:1401"]
     assert validar.validar("externo", corto) == []
-    assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == ["tablero-recortado"]
+    assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == ["tablero-primera-lectura", "tablero-recortado"]
 
 
 def _sin_dato(i: dict) -> bool:
