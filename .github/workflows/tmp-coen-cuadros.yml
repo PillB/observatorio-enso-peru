@@ -20,8 +20,7 @@ jobs:
       - uses: actions/cache/restore@v6
         with:
           path: ~/.cache/enso-historico
-          key: memoria-cosecha-solo-lectura
-          restore-keys: memoria-cosecha-
+          key: memoria-cosecha-41788818415-1
       - name: ICEN y ONI con los que se publicó el catálogo
         run: |
           mkdir -p "$RUNNER_TEMP/ind"

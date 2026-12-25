@@ -38,8 +38,8 @@ _UPDATED = re.compile(r"\s*Actualizado", re.I)
 #: Líneas que no son del cuadro: en blanco, la fecha de actualización y el pie de página.
 _FILLER = re.compile(r"\s*$|\s*Actualizado|.*?(?:P\s?[áa]\s?g\s?i\s?n\s?a\s+\d|www\.indeci\.gob\.pe)|"
                      r"\s*(?:Distribuci[oó]n:|Centro de Operaciones de|Av\. El Sol)", re.I)
-#: Una cifra; no el número de un nombre («DIST. 26 DE OCTUBRE»).
-_NUM = re.compile(r"(?<!\S)(?:\d{1,3}(?:[ ,.]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?)(?!\S)(?! [^\W\d])")
+#: Una cifra.
+_NUM = re.compile(r"(?<!\S)(?:\d{1,3}(?:[ ,.]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?)(?!\S)")
 
 #: Palabra de estado → estado (en femenino, sin plural). También valen partida («DESAPARE CIDA») y con una errata.
 _STATES = {"damnificada": "damnificada", "fallecida": "fallecida", "muerta": "fallecida", "desaparecida": "desaparecida",
@@ -54,7 +54,7 @@ _TOPICS = [
     ("persona", r"personas?"),
     ("vivienda", r"viviendas?"),
     ("campo", r"cob\w*tu\w*|na[tr]ural|vegetal|forestal|agric\w*|agrari\w*|cultivos?|cutura|pastos?|pastizal\w*"),
-    ("transporte", r"tras?n?s?portes?|vias?|vial|carreteras?|caminos?|trochas?|puentes?|vehicular|peatonal"),
+    ("transporte", r"tras?n?s?portes?|vias?|vial|carreteras?|caminos?|trochas?|puentes?|vehicular|peatonal|ferrea|herradura"),
     ("educacion", r"educa\w*|instituci\w*|aulas?|colegios?"),
     ("salud", r"hospital\w*|postas?|eess"),
     ("otros", r"ganader\w*|ganado|animal\w*|pecuari\w*|ovinos?|vacunos?|alpacas?|aves|camelidos?|colmenas?|api\w+|pesca|"
@@ -97,7 +97,7 @@ SKIP = 4.0
 #: Cuántos caracteres puede estar descentrado un rubro sobre sus columnas.
 OFF = 14.0
 #: Cuántos caracteres peor centrada tiene que estar la segunda partición para que valga la primera.
-MARGIN = 1.5
+MARGIN = 2.5
 #: Cuántos caracteres fuera de una palabra de estado puede caer su unidad.
 NEAR = 5
 #: Cuántos caracteres puede estar corrida una cifra respecto de su columna en una fila con celdas vacías.
@@ -112,10 +112,15 @@ class Word:
     b: float
     line: int
     loose: bool = False  # se puede pasar por alto (``SKIP``)
+    parts: tuple = ()  # si es un rubro, dónde está cada una de sus frases
 
     @property
     def x(self) -> float:
         return (self.a + self.b) / 2
+
+    def away(self, x: float) -> float:
+        """A cuántos caracteres está una columna de la frase más cercana del rubro (0 si está debajo de una)."""
+        return min(max(a - x, x - b, 0) for a, b in self.parts)
 
 
 @dataclass
@@ -335,6 +340,8 @@ def _phrases(cell: list[tuple[Word, Optional[str]]]) -> Iterator[Word]:
                 yield seg
                 start = w.a
             seg = Word(topic, start, w.b, w.line, loose=t is None)
+        elif _state(w.text):  # «AFECTADA AFECTADA PEATONAL»: la primera es de la columna de al lado
+            start = w.b + 1
     if seg:
         yield seg
 
@@ -352,12 +359,12 @@ def groups(header: list[str]) -> list[Word]:
     segments = sorted(_segments(_words(header)), key=lambda s: s.x)
     out: list[Word] = []
     for s in segments:
-        s.loose = s.loose or any(_covers(s, o) for o in segments)
+        s.loose = s.loose or s.text not in ("persona", "vivienda") and any(_covers(s, o) for o in segments)
         if out and out[-1].text == s.text:
             p = out[-1]
-            p.a, p.b, p.loose = min(p.a, s.a), max(p.b, s.b), p.loose and s.loose
+            p.a, p.b, p.loose, p.parts = min(p.a, s.a), max(p.b, s.b), p.loose and s.loose, (*p.parts, (s.a, s.b))
         else:
-            out.append(Word(s.text, s.a, s.b, s.line, s.loose))
+            out.append(Word(s.text, s.a, s.b, s.line, s.loose, ((s.a, s.b),)))
     return out
 
 
@@ -375,22 +382,23 @@ def _fits(topic: str, cols: list[Column]) -> bool:
     return once and all(c.state in states and c.unit in units for c in cols)
 
 
-def _partitions(gs: list[Word], cols: list[Column], xs: list[float], i: int = 0) -> Iterator[tuple[float, list[str]]]:
-    """(descentrado, rubro de cada columna) de cada forma de repartir las columnas desde ``i`` en tramos seguidos."""
+def _partitions(gs: list[Word], cols: list[Column], xs: list[float], i: int = 0) -> Iterator[tuple[float, float, list[str]]]:
+    """(costo, descentrado del peor rubro, rubro de cada columna) de cada forma de repartir las columnas desde ``i`` en
+    tramos seguidos. El costo es lo descentrado que queda cada rubro y lo lejos que cada columna está de sus frases."""
     if not gs:
         if i == len(cols):
-            yield 0.0, []
+            yield 0.0, 0.0, []
         return
     if gs[0].loose:
-        for cost, rest in _partitions(gs[1:], cols, xs, i):
-            yield SKIP + cost, rest
+        for cost, worst, rest in _partitions(gs[1:], cols, xs, i):
+            yield SKIP + cost, worst, rest
     for j in range(i, len(cols)):
         if not _fits(gs[0].text, cols[i:j + 1]):
             return
         off = abs(gs[0].x - (xs[i] + xs[j]) / 2)
-        if off <= OFF:
-            for cost, rest in _partitions(gs[1:], cols, xs, j + 1):
-                yield off + cost, [gs[0].text] * (j - i + 1) + rest
+        away = sum(gs[0].away(x) for x in xs[i:j + 1])
+        for cost, worst, rest in _partitions(gs[1:], cols, xs, j + 1):
+            yield off + away + cost, max(off, worst), [gs[0].text] * (j - i + 1) + rest
 
 
 def _target(topic: str, c: Column) -> Optional[str]:
@@ -404,18 +412,21 @@ def _target(topic: str, c: Column) -> Optional[str]:
     return {"educacion": "CentrosEducativos", "salud": "CentrosSalud"}.get(topic)
 
 
-def _reading(gs: list[Word], cols: list[Column], xs: list[float]) -> tuple:
-    """La columna del catálogo de cada columna, por la partición en rubros mejor centrada."""
-    best: dict[tuple, float] = {}
-    for cost, topics in _partitions(gs, cols, xs):
+def _reading(gs: list[Word], cols: list[Column], xs: list[float]) -> list[Optional[str]]:
+    """La columna del catálogo de cada columna, por la partición en rubros mejor centrada. Si ni esa está centrada, falta
+    un rubro en el encabezado y sus columnas se las llevaría el de al lado."""
+    best: dict[tuple, tuple[float, float]] = {}
+    for cost, worst, topics in _partitions(gs, cols, xs):
         got = tuple(_target(t, c) for t, c in zip(topics, cols))
-        best[got] = min(cost, best.get(got, cost))
-    if not best:
-        raise Unread("los rubros no calzan con las columnas")
+        best[got] = min((cost, worst), best.get(got, (cost, worst)))
     ranked = sorted(best.items(), key=lambda kv: kv[1])
-    if len(ranked) > 1 and ranked[1][1] - ranked[0][1] < MARGIN:
+    if not ranked or ranked[0][1][1] > OFF:
+        raise Unread("los rubros no calzan con las columnas")
+    if len(ranked) > 1 and ranked[1][1][0] - ranked[0][1][0] < MARGIN:
         raise Unread("dos lecturas igual de probables")
-    return ranked[0][0]
+    got = ranked[0][0]
+    # «AFECTADA» y, más allá, «PERSONA AFECTADA EN SUS MEDIOS DE VIDA»: vale la primera; la otra es una parte.
+    return [None if t in _PERSON.values() and t in got[:i] else t for i, t in enumerate(got)]
 
 
 def targets(header: list[str], cols: list[Column]) -> list[Optional[str]]:
