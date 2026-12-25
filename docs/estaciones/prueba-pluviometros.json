@@ -796,52 +796,52 @@
  "adelante": [
   {
    "corte": 8.0,
-   "episodios": 474,
+   "episodios": 475,
    "sinLluviaEsperada": 10,
    "aparatos": 208,
-   "lluviaEsperada": 3874,
-   "lluviaObservada": 997,
+   "lluviaEsperada": 3900,
+   "lluviaObservada": 994,
    "razon": [
-    0.26,
+    0.25,
     0.22,
-    0.3
+    0.29
    ],
    "volvieronAMedirPct": [
-    14.8,
-    11.5,
-    19.0
+    14.3,
+    10.8,
+    18.3
    ]
   },
   {
    "corte": 14.0,
-   "episodios": 287,
-   "sinLluviaEsperada": 6,
-   "aparatos": 148,
-   "lluviaEsperada": 2384,
-   "lluviaObservada": 421,
+   "episodios": 282,
+   "sinLluviaEsperada": 7,
+   "aparatos": 147,
+   "lluviaEsperada": 2352,
+   "lluviaObservada": 410,
    "razon": [
-    0.18,
+    0.17,
     0.13,
     0.22
    ],
    "volvieronAMedirPct": [
-    8.0,
-    4.7,
-    11.7
+    7.8,
+    4.5,
+    11.4
    ]
   }
  ],
  "secos": {
-  "aparatos": 45,
+  "aparatos": 46,
   "diasConLluviaPct": 40,
   "algunaVez": [
    {
     "corte": 8.0,
     "aparatos": 7,
     "pct": [
-     15.6,
-     6.7,
-     26.7
+     15.2,
+     6.5,
+     26.1
     ]
    },
    {
@@ -850,7 +850,7 @@
     "pct": [
      2.2,
      0.0,
-     6.7
+     6.5
     ]
    }
   ]

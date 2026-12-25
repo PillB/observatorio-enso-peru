@@ -7,6 +7,7 @@ Dentro de la carpeta (la rama `data-estaciones`):
 - `satelite/AAAA-MM-DD.npz`: la lluvia diaria del satélite recortada al Perú (`satelite.py`).
 - `bitacora/AAAA-MM.csv`: lo que se señaló cada día, tal como se dijo entonces. No se reescribe (`seguimiento`).
 - `noches.csv`: los avisos de cada corrida. Con ella se nota una falla pequeña que se repite (`se_repiten`).
+- `espera.csv`: los aparatos que nadie conoce todavía y las noches en que se vieron (`registro.py`).
 
 El SENAMHI completa y corrige días ya publicados, así que cada corrida vuelve a leer los 15 y se queda con lo último.
 """
@@ -53,7 +54,7 @@ class Aparato:
     lon: float
 
 
-def _escribe(p: Path, campos: tuple[str, ...], filas: Iterable[tuple]) -> None:
+def escribe_tabla(p: Path, campos: tuple[str, ...], filas: Iterable[tuple]) -> None:
     """De una vez: archivo temporal y cambio de nombre."""
     p.parent.mkdir(parents=True, exist_ok=True)
     t = p.with_suffix(".tmp")
@@ -64,7 +65,7 @@ def _escribe(p: Path, campos: tuple[str, ...], filas: Iterable[tuple]) -> None:
     os.replace(t, p)
 
 
-def _lee(p: Path, campos: tuple[str, ...]) -> list[dict[str, str]]:
+def lee_tabla(p: Path, campos: tuple[str, ...]) -> list[dict[str, str]]:
     if not p.exists():
         return []
     with p.open(newline="", encoding="utf-8") as f:
@@ -74,17 +75,15 @@ def _lee(p: Path, campos: tuple[str, ...]) -> list[dict[str, str]]:
         return list(r)
 
 
-def codigos_por_sitio(carpeta: Path) -> dict[tuple[float, float], set[str]]:
-    """Qué aparatos se conocen en cada sitio. Un aparato sin código se guarda con el código vacío."""
-    salida: dict[tuple[float, float], set[str]] = defaultdict(set)
-    for a in aparatos(carpeta).values():
-        salida[a.lat, a.lon].add(a.codigo)
-    return dict(salida)
-
-
 def aparatos(carpeta: Path) -> dict[str, Aparato]:
     return {f["clave"]: Aparato(**{**f, "lat": float(f["lat"]), "lon": float(f["lon"])})  # type: ignore[arg-type]
-            for f in _lee(carpeta / "aparatos.csv", CAMPOS_APARATO)}
+            for f in lee_tabla(carpeta / "aparatos.csv", CAMPOS_APARATO)}
+
+
+def vivos(carpeta: Path, hoy: date) -> dict[str, Aparato]:
+    """Los que tienen algún dato en los últimos 15 días: si uno no sale esta noche en ninguna suma, falta su código."""
+    con_dato = {k for _, k in lluvia(carpeta, hoy - timedelta(days=DIAS), hoy)}
+    return {k: a for k, a in aparatos(carpeta).items() if k in con_dato}
 
 
 def lluvia(carpeta: Path, desde: date, hasta: date) -> dict[tuple[date, str], float]:
@@ -92,7 +91,7 @@ def lluvia(carpeta: Path, desde: date, hasta: date) -> dict[tuple[date, str], fl
     salida: dict[tuple[date, str], float] = {}
     mes = desde.replace(day=1)
     while mes <= hasta:
-        for f in _lee(carpeta / "lluvia" / f"{mes:%Y-%m}.csv", CAMPOS_LLUVIA):
+        for f in lee_tabla(carpeta / "lluvia" / f"{mes:%Y-%m}.csv", CAMPOS_LLUVIA):
             d = date.fromisoformat(f["dia"])
             if desde <= d <= hasta:
                 salida[d, f["clave"]] = float(f["mm"])
@@ -189,15 +188,15 @@ def guarda(carpeta: Path, series: list[Serie], ultimo: date) -> tuple[int, int]:
     for s in series:
         p = s.punto
         vistos[s.clave] = Aparato(s.clave, s.codigo, p.nombre, p.departamento, p.provincia, p.distrito, *p.sitio)
-    _escribe(carpeta / "aparatos.csv", CAMPOS_APARATO,
+    escribe_tabla(carpeta / "aparatos.csv", CAMPOS_APARATO,
              (tuple(getattr(vistos[k], c) for c in CAMPOS_APARATO) for k in sorted(vistos)))
     nuevos = corregidos = 0
     for mes, valores in _por_mes(series, ultimo).items():
         p = carpeta / "lluvia" / f"{mes}.csv"
-        antes = {(f["dia"], f["clave"]): f["mm"] for f in _lee(p, CAMPOS_LLUVIA)}
+        antes = {(f["dia"], f["clave"]): f["mm"] for f in lee_tabla(p, CAMPOS_LLUVIA)}
         nuevos += sum(k not in antes for k in valores)
         corregidos += sum(k in antes and antes[k] != v for k, v in valores.items())
-        _escribe(p, CAMPOS_LLUVIA, ((*k, v) for k, v in sorted({**antes, **valores}.items())))
+        escribe_tabla(p, CAMPOS_LLUVIA, ((*k, v) for k, v in sorted({**antes, **valores}.items())))
     return nuevos, corregidos
 
 
@@ -220,22 +219,22 @@ def matriz(carpeta: Path, hasta: date, dias: int) -> tuple[list[Aparato], list[d
 def anota(carpeta: Path, hasta: date, filas: list[tuple[str, str, float]]) -> None:
     """Escribe en la bitácora lo señalado hoy. Si el mismo día ya estaba anotado, no lo toca."""
     p = carpeta / "bitacora" / f"{hasta:%Y-%m}.csv"
-    antes = _lee(p, CAMPOS_BITACORA)
+    antes = lee_tabla(p, CAMPOS_BITACORA)
     if any(f["hasta"] == hasta.isoformat() for f in antes):
         return
-    _escribe(p, CAMPOS_BITACORA, [tuple(f[c] for c in CAMPOS_BITACORA) for f in antes]
+    escribe_tabla(p, CAMPOS_BITACORA, [tuple(f[c] for c in CAMPOS_BITACORA) for f in antes]
              + [(hasta.isoformat(), k, e, f"{s:.1f}") for k, e, s in filas])
 
 
 def se_repiten(carpeta: Path, hoy: date, codigos: set[str]) -> dict[str, int]:
     """Anota los avisos de esta noche y dice cuáles salieron en tres o más de las últimas cinco."""
     p = carpeta / "noches.csv"
-    noches = {f["noche"]: f["avisos"] for f in _lee(p, CAMPOS_NOCHE)} | {hoy.isoformat(): " ".join(sorted(codigos))}
-    _escribe(p, CAMPOS_NOCHE, sorted(noches.items()))
+    noches = {f["noche"]: f["avisos"] for f in lee_tabla(p, CAMPOS_NOCHE)} | {hoy.isoformat(): " ".join(sorted(codigos))}
+    escribe_tabla(p, CAMPOS_NOCHE, sorted(noches.items()))
     desde = (hoy - timedelta(days=NOCHES - 1)).isoformat()
     cuenta = Counter(c for noche, avisos in noches.items() if noche >= desde for c in avisos.split())
     return {c: n for c, n in sorted(cuenta.items()) if n >= SE_REPITE}
 
 
 def bitacora(carpeta: Path) -> list[dict[str, str]]:
-    return [f for p in sorted((carpeta / "bitacora").glob("*.csv")) for f in _lee(p, CAMPOS_BITACORA)]
+    return [f for p in sorted((carpeta / "bitacora").glob("*.csv")) for f in lee_tabla(p, CAMPOS_BITACORA)]

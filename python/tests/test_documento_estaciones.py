@@ -17,6 +17,7 @@ import pytest
 np = pytest.importorskip("numpy")
 import estaciones_base as B  # noqa: E402
 from estaciones_base import corrida  # noqa: E402, F401
+from test_estaciones_registro import CASOS, NUEVOS  # noqa: E402
 
 from enso.estaciones import archivo, modelo, revisa, rios, veredicto  # noqa: E402
 
@@ -168,6 +169,13 @@ def test_los_mas_secos(texto, prueba):
     assert frase_secos(prueba) in texto, frase_secos(prueba)
 
 
+def test_cuantas_noches_malas_se_simularon_y_cuanto_se_guarda_en_cada_una(texto):
+    guardan = [n for *_, n in CASOS.values() if n is not None]
+    assert f"Se simularon {len(CASOS)} noches malas:" in texto and f"En las {len(CASOS)}, tras una noche mala y una buena" in texto
+    assert (f"En {len(guardan)} se sigue a cada aparato por su lugar, y la misma noche se guardan de {min(guardan)} a {max(guardan)} de los "
+            f"{NUEVOS} valores nuevos. En las otras {len(CASOS) - len(guardan)} no se guarda ninguno y la corrida falla") in texto
+
+
 def test_dos_dias_con_la_gemela_mojada_son_comunes(texto, corrida):
     """Contado en las capas guardadas del SENAMHI, sin el satélite ni el modelo."""
     total, cero = gemelas(corrida[0])
@@ -235,18 +243,50 @@ def test_los_rios_que_se_desbordaron_con_menos_que_el_rojo(texto, ficha):
     assert f"Pasó en {t.count(chr(10)) - 1} estaciones" in texto
 
 
-def frase_antes(fichas: dict[str, dict]) -> str:
-    nombres = sorted(e["nombre"] for e in fichas.values() if e["lectura"] == rios.ANTES)
+def frase_pasa_en(fichas: dict[str, dict], lectura: str) -> str:
+    nombres = sorted(e["nombre"] for e in fichas.values() if e["lectura"] == lectura)
     return f"Pasa en {len(nombres)} estaciones: {', '.join(nombres[:-1])} y {nombres[-1]}."
 
 
-def test_donde_el_agua_ya_habia_salido_antes_de_la_medida(texto, ficha):
-    assert frase_antes(ficha) in texto, frase_antes(ficha)
+@pytest.mark.parametrize("lectura", rios.OTRO_MOMENTO.values())
+def test_donde_la_medida_no_es_de_cuando_salio_el_agua(texto, ficha, lectura):
+    parrafo = next(p for p in texto.split("\n- ") if f"(`{lectura}`)" in p)
+    assert frase_pasa_en(ficha, lectura) in parrafo, frase_pasa_en(ficha, lectura)
+
+
+def test_en_cuantas_el_rojo_sale_de_un_boletin_que_lo_llama_critico(texto, ficha):
+    con = [e["rojo"] for e in rios.lee()[0].values() if e["rojo"]]
+    assert f"En {sum(r['critico'] for r in con)} de las {len(con)} estaciones el rojo sale de uno de ellos." in texto
+    assert all(("crítico de inundación" in e["texto"]) == any(r["critico"] for r in _rojos(e)) for e in ficha.values())
 
 
 def test_en_cuantas_la_diferencia_con_el_rojo_puede_ser_error_de_medida(texto, ficha):
     n = sum("puede ser error de medir el caudal" in e["texto"] for e in ficha.values())
     assert n >= 5 and f"el texto lo dice: pasa en {n} estaciones" in texto
+
+
+def _menos_que_el_rojo(e: dict) -> float:
+    """Cuánto menos que el rojo tenía el río en el desborde que pone el número, en %."""
+    m = next(c for c in e["casos"] if c["id"] == e["desbordeDesde"])
+    return 100 * (1 - m["valor"] / e["rojo"]["valor"])
+
+
+def test_las_que_quedan_poco_debajo_del_rojo_se_nombran(texto, ficha):
+    """Entre 10 y 20 % por debajo: el texto de la estación ya no duda de la medida, y el documento tiene que decirlo."""
+    cerca = sorted((e["nombre"], round(_menos_que_el_rojo(e))) for e in ficha.values() if e["lectura"] == rios.BAJO)
+    cerca = [f"{nombre} ({pct} %)" for nombre, pct in cerca if rios.EMPATE_PCT <= pct <= 20]
+    assert cerca and f"Las diferencias de {' y '.join(cerca)} también caben en el error de muchas estaciones." in texto
+
+
+def test_los_rojos_que_dejaron_de_valer(texto, ficha):
+    """La tabla: cada estación, el valor que ya no vale, y el que se usa hoy."""
+    tabla = texto.split("| Estación | Ya no vale |")[1].split("\n\n")[0].splitlines()[2:]
+    assert f"Pasó en {('cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete')[len(tabla)]}:" in texto
+    for fila in tabla:
+        nombre, viejo, _, usa = (x.strip() for x in fila.strip("|").split("|"))
+        rojo = ficha[nombre]["rojo"]
+        assert usa.startswith(f"{rios._medida(rojo['valor'], ficha[nombre]['unidad']).split()[0]} (" if rojo else "Ninguno"), fila
+        assert not rojo or viejo.split()[0] in [rios._medida(o["valor"], "").split()[0] for o in rojo["otros"]], fila
 
 
 def test_cuantos_casos_y_cuantos_rojos_distintos(texto):

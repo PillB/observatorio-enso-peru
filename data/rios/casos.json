@@ -58,14 +58,14 @@
    },
    "desborde": "si",
    "salida": "antes",
-   "lugar": "Pacora: Las Juntas, La Cirila, Los Siesquenes y otros caseríos",
+   "lugar": "Pacora: Las Juntas, La Cirila y Señor de Luren",
    "km": 45,
    "tramo": "mismo",
    "alcance": "viviendas",
    "confianza": "media",
-   "nota": "Medido a las 21:00. A las 02:18 de ese día ya se contaba que el río se había desbordado en Pacora.",
+   "nota": "Medido a las 21:00; el desborde ya se contaba esa mañana.",
    "fuenteValor": "https://www.gob.pe/institucion/indeci/noticias/722038-indeci-recomienda-medidas-de-preparacion-ante-incremento-de-nivel-del-rio-la-leche-lambayeque",
-   "fuenteDesborde": "https://diariocorreo.pe/peru/rio-la-leche-mas-de-200-familias-afectadas-en-pacora-tras-desborde-del-rio-la-leche-jose-sipion-bornaz-fenomeno-del-nino-lluvias-pacora-lambayeque-noticia/"
+   "fuenteDesborde": "https://laindustriadechiclayo.pe/noticia/1678306845-lluvias-intensas-desborda-rio-la-leche-"
   },
   {
    "id": "laleche-puchaca-2025-03-18",
@@ -243,7 +243,7 @@
    "id": "piura-sanchezcerro-2017-03-10",
    "estacion": "201201",
    "fecha": "2017-03-10",
-   "valor": 2000,
+   "valor": 2012,
    "unidad": "m³/s",
    "declarado": null,
    "desborde": "si",
@@ -253,8 +253,8 @@
    "tramo": "mismo",
    "alcance": "ciudad",
    "confianza": "media",
-   "nota": "La fuente dice que a las 09:00 «superó» los 2.000 m³/s; a las 06:00 eran 1.926. En el centro el agua entró por compuertas y alcantarillas.",
-   "fuenteValor": "https://diariocorreo.pe/edicion/piura/el-rio-piura-penetra-en-la-ciudad-y-causa-inundaciones-736460/",
+   "nota": "Medido a las 09:00. En el centro el agua entró por compuertas y alcantarillas.",
+   "fuenteValor": "https://www.mindef.gob.pe/informacion/documentos/BOLETINSESENTA.pdf",
    "fuenteDesborde": "https://diariocorreo.pe/edicion/piura/el-rio-piura-penetra-en-la-ciudad-y-causa-inundaciones-736460/"
   },
   {
@@ -358,14 +358,19 @@
    },
    "desborde": "si",
    "salida": null,
-   "lugar": "Huarangal y Pueblo Viejo, Camaná: arroz",
+   "lugar": "El Huarangal (arroz) y Pueblo Viejo (cultivos), Camaná",
    "km": 16,
    "tramo": "mismo",
    "alcance": "cultivos",
    "confianza": "alta",
-   "nota": "Medido a las 16:00; a las 18:00 eran 567,64. Se inundaron 0,6 ha.",
+   "nota": "Medido a las 16:00; a las 18:00 eran 567,64. Una primera evaluación de la municipalidad contó 0,6 ha inundadas.",
    "fuenteValor": "https://andina.pe/agencia/noticia-en-alerta-roja-rio-ocona-aumento-caudal-podria-afectar-19-poblados-arequipa-971012.aspx",
-   "fuenteDesborde": "https://gestion.pe/peru/desborde-de-rio-ocona-afecto-algunos-cultivos-de-arroz-en-camana-gore-de-arequipa-lluvias-agro-noticia/"
+   "fuenteDesborde": "https://gestion.pe/peru/desborde-de-rio-ocona-afecto-algunos-cultivos-de-arroz-en-camana-gore-de-arequipa-lluvias-agro-noticia/",
+   "rojoEntonces": {
+    "valor": 580,
+    "quien": "SENAMHI",
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf"
+   }
   },
   {
    "id": "ocona-2024-01-23",
@@ -527,7 +532,7 @@
    "tramo": "mismo",
    "alcance": "cultivos",
    "confianza": "media",
-   "nota": "La fuente da el caudal del río sin nombrar la estación.",
+   "nota": "La fuente da el caudal del río sin nombrar la estación. La noticia es del 8 de febrero; la inundación es del 7 o de antes.",
    "fuenteValor": "https://andina.pe/agencia/noticia-desborde-del-rio-majes-inunda-500-hectareas-arroz-arequipa-398893.aspx",
    "fuenteDesborde": "https://andina.pe/agencia/noticia-desborde-del-rio-majes-inunda-500-hectareas-arroz-arequipa-398893.aspx"
   },
@@ -728,16 +733,16 @@
     "quien": "SENAMHI",
     "fuente": "https://www.gob.pe/institucion/senamhi/noticias/1126714-rios-de-la-region-hidrografica-del-titicaca-en-umbral-rojo"
    },
-   "desborde": "si",
+   "desborde": "sin_dato",
    "salida": null,
-   "lugar": "Varias localidades del distrito de Huancané",
-   "km": 4,
-   "tramo": "mismo",
-   "alcance": "viviendas",
+   "lugar": null,
+   "km": null,
+   "tramo": null,
+   "alcance": null,
    "confianza": "alta",
-   "nota": "Caudal de la víspera; no se publicó el del 13, día del desborde.",
+   "nota": "El 13 de marzo se inundó parte del distrito de Huancané. La fuente no dice qué río se salió; en Balsapata, según el Gobierno Regional de Puno, fue el Ramis.",
    "fuenteValor": "https://www.gob.pe/institucion/senamhi/noticias/1126714-rios-de-la-region-hidrografica-del-titicaca-en-umbral-rojo",
-   "fuenteDesborde": "https://andina.pe/ingles/noticia-puno-entregan-ayuda-para-afectados-inundacion-tras-desborde-rio-huancane-1022442.aspx"
+   "fuenteDesborde": null
   },
   {
    "id": "lampa-2022-02",
@@ -796,10 +801,10 @@
    },
    "desborde": "si",
    "salida": null,
-   "lugar": "Huarina y Lluco, distrito de Coata: unas 60 ha",
+   "lugar": "Huarina y Lluco, distrito de Coata: al menos 15 casas y unas 60 ha",
    "km": 29,
    "tramo": "mismo",
-   "alcance": "cultivos",
+   "alcance": "viviendas",
    "confianza": "alta",
    "nota": null,
    "fuenteValor": "https://www.gob.pe/institucion/senamhi/noticias/1126714-rios-de-la-region-hidrografica-del-titicaca-en-umbral-rojo",
@@ -828,6 +833,28 @@
    "fuenteDesborde": null
   },
   {
+   "id": "chicama-salinar-2023-04-07",
+   "estacion": "211001",
+   "fecha": "2023-04-07",
+   "valor": 442.28,
+   "unidad": "m³/s",
+   "declarado": {
+    "color": "rojo",
+    "quien": "SENAMHI",
+    "fuente": "https://www.gob.pe/institucion/senamhi/noticias/739247-incremento-del-caudal-del-rio-chicama-por-lluvias-intensas"
+   },
+   "desborde": "sin_dato",
+   "salida": null,
+   "lugar": null,
+   "km": null,
+   "tramo": null,
+   "alcance": null,
+   "confianza": "alta",
+   "nota": "Medido a las 06:00.",
+   "fuenteValor": "https://www.gob.pe/institucion/senamhi/noticias/739247-incremento-del-caudal-del-rio-chicama-por-lluvias-intensas",
+   "fuenteDesborde": null
+  },
+  {
    "id": "chicama-salinar-2026-02-17",
    "estacion": "211001",
    "fecha": "2026-02-17",
@@ -845,7 +872,7 @@
    "tramo": "mismo",
    "alcance": "vias",
    "confianza": "media",
-   "nota": "Las defensas del río estaban en obra.",
+   "nota": "Las defensas del río estaban en obra. Río abajo, el alcalde de Santiago de Cao dijo que los daños de 2026 fueron con apenas 100 m³/s; no dijo el día ni dónde se midió.",
    "fuenteValor": "https://x.com/COENPeru/status/2023796693972496782",
    "fuenteDesborde": "https://diariocorreo.pe/edicion/la-libertad/la-libertad-rio-chicama-se-desborda-y-deja-sin-luz-a-50-familias-noticia/"
   },
@@ -867,7 +894,7 @@
    "tramo": null,
    "alcance": null,
    "confianza": "media",
-   "nota": null,
+   "nota": "La fuente es del 23 y no da la hora; el río pasó el rojo a las 20:00 del 22. La misma nota cuenta desbordes en 2026, sin el día.",
    "fuenteValor": "https://www.infobae.com/peru/2026/02/23/el-rio-chicama-supera-el-nivel-rojo-por-lluvias-y-pone-en-alerta-a-10-centros-poblados-de-la-libertad/",
    "fuenteDesborde": null
   },
@@ -952,6 +979,28 @@
    "fuenteDesborde": null
   },
   {
+   "id": "mala-lacapilla-2025-02-21",
+   "estacion": "212900",
+   "fecha": "2025-02-21",
+   "valor": 115.64,
+   "unidad": "m³/s",
+   "declarado": {
+    "color": "rojo",
+    "quien": "SENAMHI",
+    "fuente": "https://elcomercio.pe/lima/rio-mala-en-lima-mantiene-umbral-hidrologico-rojo-advierte-senamhi-lluvias-ultimas-noticia/"
+   },
+   "desborde": "si",
+   "salida": "despues",
+   "lugar": "Calango: cultivos y un restaurante campestre",
+   "km": 5,
+   "tramo": "mismo",
+   "alcance": "cultivos",
+   "confianza": "media",
+   "nota": "Medido a las 03:00 del 21. La nota del desborde es del 23: dice que esa noche el río pasó de 150 m³/s, sin nombrar la estación.",
+   "fuenteValor": "https://elcomercio.pe/lima/rio-mala-en-lima-mantiene-umbral-hidrologico-rojo-advierte-senamhi-lluvias-ultimas-noticia/",
+   "fuenteDesborde": "https://canaln.pe/actualidad/rio-mala-se-desborda-y-afecta-restaurantes-y-cultivos-canete-n481037"
+  },
+  {
    "id": "pisco-letrayoc-2023-02-06",
    "estacion": "213403",
    "fecha": "2023-02-06",
@@ -1025,13 +1074,13 @@
     "fuente": "https://www.gob.pe/institucion/indeci/noticias/913516-indeci-recomienda-medidas-de-preparacion-ante-crecida-del-rio-pisco-ica"
    },
    "desborde": "si",
-   "salida": null,
+   "salida": "despues",
    "lugar": "Valle de Pisco: 400 familias aisladas y 200 ha",
    "km": 33,
    "tramo": "mismo",
    "alcance": "cultivos",
    "confianza": "media",
-   "nota": "Medido a las 13:00. La nota del desborde da 300 m³/s en el texto y 400 en el subtítulo.",
+   "nota": "Medido a las 13:00, cuando el INDECI avisaba de lo que podía afectar. La nota del desborde es del día siguiente: da 300 m³/s en el texto y 400 en el subtítulo.",
    "fuenteValor": "https://www.gob.pe/institucion/indeci/noticias/913516-indeci-recomienda-medidas-de-preparacion-ante-crecida-del-rio-pisco-ica",
    "fuenteDesborde": "https://larepublica.pe/sociedad/2024/03/01/ica-desborde-de-rio-pisco-deja-aislado-a-400-familias-y-arrasa-200-hectareas-de-cultivos-senamhi-fenomeno-el-nino-lrnd-46207"
   },
@@ -1066,12 +1115,12 @@
    "declarado": null,
    "desborde": "si",
    "salida": null,
-   "lugar": "Sector Cóndor, distrito de Independencia: unas 10 ha de maíz",
+   "lugar": "Sector Cóndor, distrito de Independencia: al menos 10 ha de maíz",
    "km": 35,
    "tramo": "mismo",
    "alcance": "cultivos",
    "confianza": "alta",
-   "nota": null,
+   "nota": "Medido a las 22:00. La nota del desborde es del 4 y no da el día; dice que fue después de pasar los 300 m³/s.",
    "fuenteValor": "https://andina.pe/agencia/noticia-atencion-rios-pisco-y-canete-alcanzan-umbral-rojo-y-alertan-posibles-desbordes-1061541.aspx",
    "fuenteDesborde": "https://andina.pe/agencia/noticia-ica-alerta-desborde-del-rio-pisco-inundo-mas-10-hectareas-cultivo-maiz-1061867.aspx"
   },
@@ -1133,7 +1182,7 @@
    "tramo": "mismo",
    "alcance": "cultivos",
    "confianza": "media",
-   "nota": "El boletín da 195,58 como máximo de la estación, sin el día. La prensa da 195 a las 21:00 del 24 y nombra otra estación, Challaca. El jefe del INDECI en Ica habló de filtraciones por obras sin terminar.",
+   "nota": "El boletín de enero de 2024 del SENAMHI da 195,58 como máximo de la estación, sin el día; se toma el 24 porque esa noche fue la crecida. A las 20:00 eran 156,09. En Casa Blanca se desbordó más temprano que en la ciudad de Ica; la fuente no da la hora.",
    "fuenteValor": "https://www.senamhi.gob.pe/load/file/03901SENA-110.pdf",
    "fuenteDesborde": "https://elbuho.pe/2024/01/rio-ica-se-desborda-ante-fuerte-caudal-y-vecinos-se-defienden-con-bolsas-de-arena/"
   },
@@ -1179,7 +1228,12 @@
    "confianza": "media",
    "nota": null,
    "fuenteValor": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1154.pdf",
-   "fuenteDesborde": null
+   "fuenteDesborde": null,
+   "rojoEntonces": {
+    "valor": 123.5,
+    "quien": "SENAMHI",
+    "fuente": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1154.pdf"
+   }
   },
   {
    "id": "maranon-sanregis-2014-03",
@@ -1201,7 +1255,12 @@
    "confianza": "media",
    "nota": null,
    "fuenteValor": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1520.pdf",
-   "fuenteDesborde": null
+   "fuenteDesborde": null,
+   "rojoEntonces": {
+    "valor": 123.5,
+    "quien": "SENAMHI",
+    "fuente": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1520.pdf"
+   }
   },
   {
    "id": "maranon-sanregis-2019-02",
@@ -1415,7 +1474,7 @@
    "tramo": "mismo",
    "alcance": "viviendas",
    "confianza": "media",
-   "nota": "La fuente da el nivel sin hora ni estación; los daños se contaron el 22 de marzo.",
+   "nota": "La fuente es del 7 de marzo y no da el día, la hora ni la estación; ya contaba viviendas y cultivos afectados. El 22 se contaban 739 familias.",
    "fuenteValor": "https://canaln.pe/peru/huanuco-desborde-rio-huallaga-deja-80-viviendas-inundadas-n481427",
    "fuenteDesborde": "https://andina.pe/agencia/noticia-lluvias-loreto-suman-mas-20-mil-afectados-distritos-declarados-emergencia-1023256.aspx"
   },
@@ -1498,7 +1557,7 @@
    },
    "desborde": "si",
    "salida": null,
-   "lugar": "Distrito de Anco, Churcampa: 2 km de la vía Ayacucho-Huancayo",
+   "lugar": "Vía Ayacucho-Huancayo: unos 2 km intransitables; entre lo más crítico, el distrito de Anco (Churcampa)",
    "km": 100,
    "tramo": "lejos",
    "alcance": "vias",
@@ -1519,7 +1578,7 @@
     "fuente": "https://www.senamhi.gob.pe/?p=aviso-hidrologico-detalle&a=2020&b=002&c=026&d=SENA"
    },
    "desborde": "si",
-   "salida": "con_menos",
+   "salida": "antes",
    "lugar": "Yuyapichis: 200 viviendas",
    "km": 27,
    "tramo": "arriba",
@@ -1585,37 +1644,15 @@
     "fuente": "https://andina.pe/agencia/noticia-atencion-huanuco-rio-pachitea-podria-desbordarse-al-ingresar-hoy-alerta-roja-1102706.aspx"
    },
    "desborde": "si",
-   "salida": null,
+   "salida": "despues",
    "lugar": "Puerto Inca (Las Flores, Nueva Bellavista, Churuyacu y Loreto): 45 viviendas",
    "km": 1,
    "tramo": "mismo",
    "alcance": "viviendas",
    "confianza": "alta",
-   "nota": "Medido a las 06:00, al entrar en rojo. La nota del desborde da 10 metros.",
+   "nota": "Medido a las 06:00, al entrar en rojo, cuando el SENAMHI avisaba que podía desbordarse. La nota del desborde es del 7, da 10 metros y no dice el día.",
    "fuenteValor": "https://andina.pe/agencia/noticia-atencion-huanuco-rio-pachitea-podria-desbordarse-al-ingresar-hoy-alerta-roja-1102706.aspx",
    "fuenteDesborde": "https://tudiariohuanuco.pe/actualidad/desborde-del-rio-pachitea-deja-120-casas-afectadas-en-zonas-de-puerto-inca/"
-  },
-  {
-   "id": "ucayali-pucallpa-cohidro-2026-02",
-   "estacion": "240504",
-   "fecha": "2026-02-02",
-   "valor": 147.58,
-   "unidad": "m s.n.m.",
-   "declarado": {
-    "color": "naranja",
-    "quien": "SENAMHI",
-    "fuente": "https://cdn.www.gob.pe/uploads/document/file/9424210/7721015-02feb2026_aviso_hidro331.pdf"
-   },
-   "desborde": "sin_dato",
-   "salida": null,
-   "lugar": null,
-   "km": null,
-   "tramo": null,
-   "alcance": null,
-   "confianza": "media",
-   "nota": null,
-   "fuenteValor": "https://cdn.www.gob.pe/uploads/document/file/9424210/7721015-02feb2026_aviso_hidro331.pdf",
-   "fuenteDesborde": null
   },
   {
    "id": "ucayali-pucallpa-2026-12",
@@ -1686,7 +1723,7 @@
   {
    "id": "mapacho-2025-01",
    "estacion": "250405",
-   "fecha": "2025-01-11",
+   "fecha": "2025-01-12",
    "valor": 186.83,
    "unidad": "m³/s",
    "declarado": {
@@ -1824,10 +1861,10 @@
    "declarado": null,
    "desborde": "si",
    "salida": "con_menos",
-   "lugar": "Tiabaya, Hunter, Uchumayo y Vítor: por lo menos 130 ha",
+   "lugar": "Tiabaya, Hunter, Uchumayo y Vítor: por lo menos 130 ha y una vivienda",
    "km": 16,
    "tramo": "mismo",
-   "alcance": "cultivos",
+   "alcance": "viviendas",
    "confianza": "media",
    "nota": "El agua la soltó la represa Aguada Blanca. 197 es el máximo instantáneo; la prensa cuenta el desborde con 180 m³/s.",
    "fuenteValor": "https://www.gob.pe/institucion/senamhi/noticias/126616-situacion-hidrologica-del-rio-chili",
@@ -2115,7 +2152,7 @@
     "fuente": "https://andina.pe/agencia/noticia-lluvias-intensas-rio-tumbes-alcanza-umbral-rojo-y-afectaria-a-9-centros-poblados-935776.aspx"
    },
    "desborde": "si",
-   "salida": null,
+   "salida": "despues",
    "lugar": "Más de 1.000 ha y plaza de Bellavista",
    "km": 22,
    "tramo": "mismo",
@@ -2133,7 +2170,7 @@
    "unidad": "m³/s",
    "declarado": null,
    "desborde": "si",
-   "salida": null,
+   "salida": "despues",
    "lugar": "Bellavista (Tumbes) y unas 2.000 ha en San Jacinto y Pampas de Hospital",
    "km": 10,
    "tramo": "mismo",
@@ -2341,15 +2378,15 @@
     "fuente": "https://www.gob.pe/institucion/indeci/noticias/886911-indeci-recomienda-medidas-de-preparacion-ante-crecida-del-rio-chancay-lambayeque-cajamarca"
    },
    "desborde": "si",
-   "salida": null,
+   "salida": "antes",
    "lugar": "Río Reque en Rama Valencia, Callanca",
    "km": 84,
    "tramo": "lejos",
    "alcance": "desconocido",
    "confianza": "baja",
-   "nota": "Se rompió un dique provisional unas 17 horas después de esta medida; no se publicó el caudal del Reque.",
+   "nota": "El río rompió un dique de arena el 25 a las 21:00, unas 7 horas antes de esta medida; la fuente no da el caudal del Reque.",
    "fuenteValor": "https://www.gob.pe/institucion/indeci/noticias/886911-indeci-recomienda-medidas-de-preparacion-ante-crecida-del-rio-chancay-lambayeque-cajamarca",
-   "fuenteDesborde": "https://elbuho.pe/?p=326883"
+   "fuenteDesborde": "https://larepublica.pe/sociedad/2023/12/26/lluvias-en-lambayeque-genero-desborde-del-rio-reque-y-rompio-dique-culminado-este-mes-chiclayo-fenomeno-el-nino-callanca-autoridad-nacional-del-agua-lrsd-2018120"
   },
   {
    "id": "ramis-2025-03",
@@ -2426,12 +2463,12 @@
    },
    "desborde": "si",
    "salida": null,
-   "lugar": "Riberas de Punchana, Belén, San Juan e Iquitos",
+   "lugar": "Distritos ribereños de Maynas, junto a Iquitos",
    "km": 3,
    "tramo": "mismo",
    "alcance": "desconocido",
    "confianza": "media",
-   "nota": "Empezaba a inundar; aún no había daños. La fuente no nombra la estación.",
+   "nota": "Empezaba a inundar; no se habían reportado daños. La fuente no nombra la estación.",
    "fuenteValor": "https://elcomercio.pe/peru/loreto/rio-amazonas-desborda-empieza-inundar-iquitos-334574-noticia/",
    "fuenteDesborde": "https://elcomercio.pe/peru/loreto/rio-amazonas-desborda-empieza-inundar-iquitos-334574-noticia/"
   },
@@ -2570,32 +2607,37 @@
    "valor": 116,
    "unidad": "m³/s",
    "declarado": null,
+   "rojoEntonces": {
+    "valor": 100,
+    "quien": "COEN",
+    "fuente": "https://www.mindef.gob.pe/informacion/documentos/BOLETINSESENTAYNUEVE.pdf"
+   },
    "desborde": "si",
-   "salida": "con_menos",
+   "salida": "antes",
    "lugar": "Carapongo (Lurigancho): cientos de viviendas y cultivos",
    "km": 21,
    "tramo": "mismo",
    "alcance": "viviendas",
    "confianza": "media",
-   "nota": "Es el pico, a las 19:00. Una nota de las 11:30 ya cuenta que Carapongo estaba bajo el agua. El COEN usaba entonces 100 m³/s como rojo (boletín 69).",
+   "nota": "Es el pico del 16, a las 19:00. Una nota de las 11:30 ya cuenta que Carapongo estaba bajo el agua. Según RPP, se inundó el 15, y ese día el río llegó a 140 m³/s; no nombra la estación.",
    "fuenteValor": "https://www.mindef.gob.pe/informacion/documentos/BOLETINCOEN73.pdf",
    "fuenteDesborde": "https://elpopular.pe/actualidad-y-policiales/2017-03-16-carapongo-esta-bajo-el-agua-por-desborde-del-rio-rimac-video"
   },
   {
-   "id": "rimac-chosica-2017-04-04",
+   "id": "rimac-chosica-2017-04-03",
    "estacion": "47278214",
-   "fecha": "2017-04-04",
+   "fecha": "2017-04-03",
    "valor": 86.32,
    "unidad": "m³/s",
    "declarado": null,
    "desborde": "si",
-   "salida": null,
+   "salida": "despues",
    "lugar": "Ñaña, sector 27 de Junio: por lo menos 90 viviendas",
    "km": 17,
    "tramo": "mismo",
    "alcance": "viviendas",
    "confianza": "baja",
-   "nota": "Es el máximo que el río tuvo antes de las 09:00 del 4 de abril; el desborde fue esa noche. La fuente no nombra la estación.",
+   "nota": "Es el pico de las 23:00 del 3 de abril. El desborde fue la noche siguiente; a las 09:00 del 4 el río había bajado a 61,11 m³/s. La fuente no nombra la estación.",
    "fuenteValor": "https://elcomercio.pe/lima/chosica-reportan-desborde-rio-rimac-nana-412667-noticia/",
    "fuenteDesborde": "https://diariocorreo.pe/peru/chosica-reportan-desborde-del-rio-rimac-en-nana-741499/"
   },
@@ -2700,7 +2742,7 @@
    },
    "desborde": "si",
    "salida": "antes",
-   "lugar": "Acceso a San Juan de Lurigancho, bajo los puentes de la Vía de Evitamiento",
+   "lugar": "Uno de los principales accesos a San Juan de Lurigancho",
    "km": 38,
    "tramo": "mismo",
    "alcance": "vias",
@@ -2767,7 +2809,7 @@
    "tramo": "arriba",
    "alcance": "desconocido",
    "confianza": "baja",
-   "nota": "El desborde se contó el 8 y el caudal es de la mañana siguiente, medido por Egemsa sin nombrar la estación.",
+   "nota": "El desborde fue el 8; el caudal es de la mañana siguiente, y Egemsa lo dio sin nombrar la estación.",
    "fuenteValor": "https://andina.pe/ingles/noticia-distrito-machu-picchu-se-declara-alerta-permanente-lluvias-784476.aspx",
    "fuenteDesborde": "https://andina.pe/ingles/noticia-distrito-machu-picchu-se-declara-alerta-permanente-lluvias-784476.aspx"
   },
@@ -2850,7 +2892,7 @@
    },
    "desborde": "si",
    "salida": null,
-   "lugar": "Rica Playa, La Capitana y barrio Bellavista, en la ciudad de Tumbes; más de 200 ha en la región",
+   "lugar": "Barrio Bellavista, en la ciudad de Tumbes, y cultivos en la zona de Rica Playa y La Capitana; más de 200 ha en la región",
    "km": 22,
    "tramo": "mismo",
    "alcance": "ciudad",
@@ -2915,13 +2957,13 @@
     "fuente": "https://www.gob.pe/institucion/indeci/noticias/908526-indeci-recomienda-medidas-de-preparacion-ante-crecida-del-rio-tumbes-tumbes"
    },
    "desborde": "si",
-   "salida": null,
+   "salida": "despues",
    "lugar": "Parcelas de Oidor",
    "km": 29,
    "tramo": "mismo",
    "alcance": "cultivos",
    "confianza": "media",
-   "nota": "Medido a las 03:00. El COER ató la inundación a 1.178 m³/s, sin decir la estación.",
+   "nota": "Medido a las 03:00. El desborde se contó el 21, sin decir qué día fue; el COER lo ató a 1.178 m³/s, sin decir la estación.",
    "fuenteValor": "https://www.gob.pe/institucion/indeci/noticias/908526-indeci-recomienda-medidas-de-preparacion-ante-crecida-del-rio-tumbes-tumbes",
    "fuenteDesborde": "https://andina.pe/agencia/noticia-tumbes-intensa-lluvia-tres-horas-inundo-viviendas-y-aumento-caudal-rio-975177.aspx"
   },
@@ -3055,7 +3097,11 @@
    "fecha": "2023-03-14",
    "valor": 1249,
    "unidad": "m³/s",
-   "declarado": null,
+   "declarado": {
+    "color": "naranja",
+    "quien": "SENAMHI",
+    "fuente": "https://www.exitosanoticias.pe/exitosa-peru/piura-alerta-posible-desborde-caudal-rio-piura-tras-fuertes-precipitaciones-n94823"
+   },
    "desborde": "si",
    "salida": null,
    "lugar": "Barrio Sur y otras zonas bajas de Tambogrande: unas 300 viviendas",
@@ -3147,7 +3193,7 @@
    "tramo": null,
    "alcance": null,
    "confianza": "media",
-   "nota": null,
+   "nota": "Medido a las 06:00. La fuente no nombra la estación: se deduce porque usa el mismo rojo. A las 05:00, La Ardilla marcaba 2.076,92 m³/s.",
    "fuenteValor": "https://www.infobae.com/peru/2026/11/27/emergencia-por-lluvias-extremas-en-piura-y-tumbes-rios-superaron-el-umbral-rojo-y-hay-alerta-de-activacion-de-quebradas/",
    "fuenteDesborde": null
   },
@@ -3163,13 +3209,13 @@
     "fuente": "https://www.gob.pe/institucion/indeci/noticias/742844-indeci-coordina-acciones-ante-posible-desborde-del-rio-chira-piura-por-incremento-de-su-caudal"
    },
    "desborde": "si",
-   "salida": null,
+   "salida": "despues",
    "lugar": "Miguel Checa, La Huaca y Querecotillo",
    "km": 26,
    "tramo": "mismo",
    "alcance": "viviendas",
    "confianza": "alta",
-   "nota": "Medido el 16 a las 20:00 y subiendo; el desborde se contó el 17, con la descarga de Poechos: el caudal pudo ser mayor.",
+   "nota": "Medido el 16 a las 20:00 y subiendo, cuando el INDECI avisaba de un posible desborde; se contó el 17, con la descarga de Poechos.",
    "fuenteValor": "https://www.gob.pe/institucion/indeci/noticias/742844-indeci-coordina-acciones-ante-posible-desborde-del-rio-chira-piura-por-incremento-de-su-caudal",
    "fuenteDesborde": "https://elbuho.pe/?p=287476"
   },
@@ -3186,7 +3232,7 @@
    },
    "desborde": "si",
    "salida": null,
-   "lugar": "Sullana y Paita: unas 11.000 ha",
+   "lugar": "Sullana y Paita: más de 11.000 ha",
    "km": 10,
    "tramo": "mismo",
    "alcance": "cultivos",
@@ -3353,9 +3399,9 @@
    "lugar": "Lancones, Sullana: chacras bajas y casas de la orilla",
    "km": 23,
    "tramo": "mismo",
-   "alcance": "cultivos",
+   "alcance": "viviendas",
    "confianza": "media",
-   "nota": "La fuente culpa también a la lluvia y al agua que llega de Ecuador, y no nombra el caserío.",
+   "nota": "Medido a las 23:00. Lo cuenta un vecino; la fuente no da el día del desborde ni nombra el caserío, y culpa también a la lluvia y al agua que llega de Ecuador.",
    "fuenteValor": "https://andina.pe/agencia/noticia-alerta-tumbes-y-piura-rios-alcanzan-umbral-rojo-tras-fuertes-lluvias-y-temen-desbordes-1063669.aspx",
    "fuenteDesborde": "https://eltiempo.pe/local/fuertes-lluvias-aislan-caserios-destruyen-cultivos-y-carreteras/"
   },

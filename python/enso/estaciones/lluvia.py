@@ -9,13 +9,14 @@ Tres cosas que las capas no dicen y que este lector resuelve sin adivinar:
 2. **Qué aparato midió.** En unos 20 sitios hay dos aparatos, uno que lee una persona y uno automático, con el mismo
    nombre y las mismas coordenadas. La suma de 7 días sí trae el código, y es la suma exacta de siete capas diarias: con
    eso se sabe a quién pertenece cada valor (`reparte`). Si no hay una única forma de repartir, ese día queda sin dato.
+   Si falta el código de uno de los dos, se guarda lo que la suma del otro confirma y el resto queda sin dato.
 3. **El hueco.** La estación que no reportó no aparece. Eso se guarda como hueco, nunca como cero.
 """
 
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Collection, Iterable
+from collections.abc import Callable, Collection, Iterable, Mapping, Sized
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -30,6 +31,7 @@ CAPA_DIA = "monitoreo_meteorologico:prec_{i}_all_points"
 CAPA_SUMA = "monitoreo_meteorologico:prec_{i}_ac07d_all_points"
 TOLERANCIA_MM = 0.06     # las capas redondean a 0,1 mm
 MAX_MM = 700.0           # por encima no hay registro diario creíble en el país
+MUCHOS = 0.02            # si le pasa a más de esta parte de la red, cambió la fuente; el 24-12-2026 no traían código 2 de 669
 Sitio = tuple[float, float]
 
 
@@ -47,11 +49,15 @@ class Punto:
 
 @dataclass
 class Serie:
-    """Los días de un aparato. `mm[i]` es la capa `i` (1 = el último día completo); `None` es hueco."""
+    """Los días de un aparato. `mm[i]` es la capa `i` (1 = el último día completo); `None` es hueco.
+
+    `cuadra` dice si esos días dan las sumas que el SENAMHI publica para él.
+    """
 
     codigo: str
     punto: Punto
     mm: dict[int, float | None] = field(default_factory=dict)
+    cuadra: bool = True
 
     @property
     def clave(self) -> str:
@@ -66,7 +72,23 @@ class Lectura:
     series: list[Serie]
     avisos: list[str]
     notas: list[str]
-    sumas: int        # cuántas de las 16 capas de sumas llegaron: solo ellas dicen de qué aparato es cada valor
+
+
+def son_muchos(cosas: Sized, todas: int) -> bool:
+    return len(cosas) > MUCHOS * todas
+
+
+@dataclass
+class Dichos:
+    """Lo que le pasó a unas cuantas series se dice una vez: como nota si son pocas y como aviso si son muchas."""
+
+    avisos: list[str]
+    notas: list[str]
+
+    def di(self, codigo: str, texto: str, series: list[Serie], todas: int) -> None:
+        if series:
+            nombres = ", ".join(sorted(s.punto.nombre for s in series)[:5])
+            (self.avisos if son_muchos(series, todas) else self.notas).append(f"{codigo}: {len(series)} {texto}: {nombres}")
 
 
 def _sitio(rasgo: dict[str, Any]) -> Sitio:
@@ -108,12 +130,12 @@ def en_el_pais(sitio: Sitio) -> bool:
 
 
 def lee_sumas(rasgos: Iterable[dict[str, Any]]) -> dict[Sitio, dict[str, float]]:
-    """Suma de 7 días por sitio y código de aparato."""
+    """Suma de 7 días por sitio y código de aparato. Una suma sin código no dice de quién es."""
     salida: dict[Sitio, dict[str, float]] = defaultdict(dict)
     for r in rasgos:
-        v = _numero(r["properties"]["precacd"], MAX_MM * VENTANA)
-        if v is not None:
-            salida[_sitio(r)][r["properties"]["codigo"].lstrip("#")] = v
+        v, codigo = _numero(r["properties"]["precacd"], MAX_MM * VENTANA), r["properties"]["codigo"].strip().lstrip("#")
+        if v is not None and codigo:
+            salida[_sitio(r)][codigo] = v
     return salida
 
 
@@ -121,8 +143,8 @@ Dia = tuple[float | None, float | None]
 
 
 def _opciones(valores: list[float]) -> list[Dia]:
-    """Formas distintas de dar los valores de un día a dos aparatos."""
-    if not valores:
+    """Formas distintas de dar los valores de un día a dos aparatos. Con tres o más no se sabe, y es como si no llegaran."""
+    if len(valores) not in (1, 2):
         return [(None, None)]
     if len(valores) == 1:
         return [(valores[0], None), (None, valores[0])]
@@ -130,13 +152,17 @@ def _opciones(valores: list[float]) -> list[Dia]:
     return [(a, b)] if a == b else [(a, b), (b, a)]
 
 
-def _cuadra(semana: list[Dia], sumas: tuple[float | None, float | None]) -> bool:
-    """¿Estos siete días explican las dos sumas publicadas?
+#: Por capa, la suma de un aparato. `None`: su código no llegó, y no se sabe.
+Sumas = dict[int, float] | None
+
+
+def _cuadra(semana: list[Dia], sumas: tuple[Sumas, Sumas], i: int) -> bool:
+    """¿Estos siete días explican lo que la capa de sumas `i` dice de los dos?
 
     La capa de sumas nombra a un aparato si reportó al menos un día de los siete, y entonces la suma es exacta. Comprobado
     el 24-12-2026 con los sitios de un solo aparato: 5.247 sumas de 5.247.
     """
-    for k, suma in enumerate(sumas):
+    for k, suma in ((k, s.get(i)) for k, s in enumerate(sumas) if s is not None):
         hay = [d[k] for d in semana if d[k] is not None]
         if bool(hay) != (suma is not None):
             return False
@@ -145,19 +171,32 @@ def _cuadra(semana: list[Dia], sumas: tuple[float | None, float | None]) -> bool
     return True
 
 
-def reparte(por_dia: dict[int, list[float]], sumas: tuple[dict[int, float], dict[int, float]],
-            semanas: Collection[int] = range(1, SUMAS + 1)) -> list[Dia]:
+def _avanza(estados: Iterable[tuple[Dia, ...]], valores: list[float], cuadra: Callable[[list[Dia]], bool]
+            ) -> dict[tuple[Dia, ...], set[tuple[Dia, ...]]]:
+    """De cada reparto de los seis días anteriores, a cuáles se puede pasar con los valores de este."""
+    return {e: {(*e, o)[1 - VENTANA:] for o in _opciones(valores) if cuadra([*e, o])} for e in estados}
+
+
+def reparte(por_dia: dict[int, list[float]], sumas: tuple[Sumas, Sumas],
+            semanas: Collection[int] = range(1, SUMAS + 1)) -> list[Dia] | None:
     """Da a cada uno de los dos aparatos de un sitio sus valores, del día 1 al 15.
 
-    Recorre los repartos posibles y corta en cuanto una semana completa no cuadra. Los días en que los repartos que
-    quedan no coinciden salen sin dato para los dos. Solo descartan las `semanas` de las que llegaron la suma y los siete días.
+    Va día por día con los repartos posibles de la última semana y descarta los que no dan la suma; al volver quita los que
+    no llegaban al final. El día en que los que quedan no coinciden sale sin dato para los dos. Solo descartan las `semanas`
+    de las que llegaron la suma y los siete días. `None`: ningún reparto explica las sumas.
     """
-    caminos: list[list[Dia]] = [[]]
+    pasos: list[dict[tuple[Dia, ...], set[tuple[Dia, ...]]]] = []
+    llegan: set[tuple[Dia, ...]] = {()}
     for d in range(1, DIAS + 1):
-        caminos = [c + [o] for c in caminos for o in _opciones(por_dia.get(d, []))]
-        if d - VENTANA + 1 in semanas:
-            caminos = _los_que_cuadran(d - VENTANA + 1, caminos, sumas)
-    return [_unico({c[d] for c in caminos}) or (None, None) for d in range(DIAS)]
+        semana = d - VENTANA + 1
+        pasos.append(_avanza(llegan, por_dia.get(d, []),
+                             lambda s, i=semana: i not in semanas or _cuadra(s, sumas, i)))  # type: ignore[misc]
+        llegan = set().union(*pasos[-1].values())
+    salida: list[Dia] = []
+    for paso in reversed(pasos):
+        salida.append(_unico({e[-1] for e in llegan}) or (None, None))
+        llegan = {antes for antes, despues in paso.items() if despues & llegan}
+    return salida[::-1] if llegan else None
 
 
 def _unico(valores: set[Any]) -> Any:
@@ -165,50 +204,83 @@ def _unico(valores: set[Any]) -> Any:
     return next(iter(valores)) if len(valores) == 1 else None
 
 
-def _los_que_cuadran(i: int, caminos: list[list[Dia]], sumas: tuple[dict[int, float], dict[int, float]]) -> list[list[Dia]]:
-    """Al cerrar la semana que resume la capa de sumas `i`, quedan los repartos que explican sus dos sumas."""
-    esperado = (sumas[0].get(i), sumas[1].get(i))
-    return [c for c in caminos if _cuadra(c[-VENTANA:], esperado)]
-
-
-def _de_dos(dias: dict[int, list[Punto]], sumas: dict[str, dict[int, float]], notas: list[str],
-            semanas: Collection[int]) -> list[Serie]:
-    """Las series de los dos aparatos de un sitio."""
-    punto, codigos = next(iter(dias.values()))[0], sorted(sumas)
-    reparto = reparte({d: [p.mm for p in v] for d, v in dias.items() if len(v) <= 2}, (sumas[codigos[0]], sumas[codigos[1]]),
-                      semanas)
-    perdidos = sum(1 for d in dias if reparto[d - 1] == (None, None))
+def _de_dos(dias: dict[int, list[Punto]], sumas: dict[str, Sumas], notas: list[str],
+            semanas: Collection[int]) -> list[Serie] | None:
+    """Las series de los dos aparatos de un sitio, sin la del que no trae su suma: no se sabe quién es."""
+    punto, (uno, otro) = next(iter(dias.values()))[0], sorted(sumas)
+    reparto = reparte({d: [p.mm for p in v] for d, v in dias.items()}, (sumas[uno], sumas[otro]), semanas)
+    if reparto is None:
+        return None
+    perdidos = [reparto[d - 1] for d in dias].count((None, None))
     if perdidos:
-        notas.append(f"dos_aparatos: {punto.nombre} ({', '.join(codigos)}): {perdidos} de {len(dias)} días no se "
+        notas.append(f"dos_aparatos: {punto.nombre} ({uno}, {otro}): {perdidos} de {len(dias)} días no se "
                      f"pueden atribuir y quedan sin dato")
-    return [Serie(c, punto, {d + 1: v[k] for d, v in enumerate(reparto)}) for k, c in enumerate(codigos)]
+    series = [Serie(c, punto, dict(enumerate(mm, 1))) for c, mm in zip((uno, otro), zip(*reparto))]
+    return [s for s in series if sumas[s.codigo] is not None]
 
 
-def _del_sitio(dias: dict[int, list[Punto]], sumas: dict[str, dict[int, float]], notas: list[str],
-               semanas: Collection[int]) -> list[Serie]:
-    """Series de un sitio: directa si hay un aparato, repartida si hay dos, sin dato donde no se puede saber."""
+def _de_uno(dias: dict[int, list[Punto]], codigo: str, suma: Sumas, semanas: Collection[int]) -> Serie:
+    """La serie del único aparato de un sitio, y si sus días explican su suma.
+
+    Dos valores iguales el mismo día son una fila repetida: pasó en 9 sitios el 22-12-2026, y la suma la cuenta una vez.
+    """
+    mm = {d: _unico({p.mm for p in v}) for d, v in dias.items()}
+    cuadra = suma is None or None not in mm.values() and all(
+        _cuadra([(mm.get(d), None) for d in range(i, i + VENTANA)], (suma, None), i) for i in semanas)
+    return Serie(codigo, next(iter(dias.values()))[0], mm, cuadra)
+
+
+def _del_sitio(dias: dict[int, list[Punto]], sumas: dict[str, Sumas], notas: list[str],
+               semanas: Collection[int], falta_otro: bool) -> list[Serie]:
+    """Series de un sitio: directa si hay un aparato, repartida si hay dos, sin dato donde no se puede saber.
+
+    Con un solo código, puede haber otro aparato: porque se le conoce y `falta_otro`, o porque lo delata una semana que no
+    da la suma. Entonces se guarda lo que la suma confirma y el resto queda sin dato.
+    """
     if len(sumas) == 2:
-        return _de_dos(dias, sumas, notas, semanas)
-    punto = next(iter(dias.values()))[0]
+        return _de_dos(dias, sumas, notas, semanas) or [Serie(c, next(iter(dias.values()))[0], {}, False) for c in sumas]
+    if len(sumas) > 2:
+        notas.append(f"varios_codigos: {next(iter(dias.values()))[0].nombre}: {len(sumas)} en el mismo sitio; no se sabe de "
+                     f"quién es cada valor")
     if len(sumas) != 1:
-        notas.append(f"sin_codigo: {punto.nombre}: {len(sumas)} códigos en el mismo sitio; se sigue por nombre")
-    codigo = next(iter(sumas)) if len(sumas) == 1 else ""
-    return [Serie(codigo, punto, {d: _unico({p.mm for p in v}) for d, v in dias.items()})]
+        return [_de_uno(dias, "", None, semanas)]
+    codigo, suma = next(iter(sumas.items()))
+    sola = _de_uno(dias, codigo, suma, semanas)
+    if sola.cuadra and not falta_otro:
+        return [sola]
+    return _de_dos(dias, {**sumas, "otro sin código": None}, notas, semanas) or [sola]
 
 
-def arma(capas: dict[int, list[dict[str, Any]]], sumas: dict[int, list[dict[str, Any]]]) -> Lectura:
-    """Une las 15 capas diarias y las 16 de sumas en una serie por aparato."""
-    avisos: list[str] = []
-    notas: list[str] = []
+def _dias_por_sitio(capas: dict[int, list[dict[str, Any]]], avisos: list[str]) -> dict[Sitio, dict[int, list[Punto]]]:
     dias: dict[Sitio, dict[int, list[Punto]]] = defaultdict(dict)
     for i, rasgos in sorted(capas.items()):
         for p in lee_capa(rasgos, i, avisos):
             dias[p.sitio].setdefault(i, []).append(p)
+    return dias
+
+
+def _sumas_por_sitio(sumas: dict[int, list[dict[str, Any]]]) -> dict[Sitio, dict[str, dict[int, float]]]:
     totales: dict[Sitio, dict[str, dict[int, float]]] = defaultdict(lambda: defaultdict(dict))
     for i, rasgos in sorted(sumas.items()):
         for sitio, codigos in lee_sumas(rasgos).items():
             for c, v in codigos.items():
                 totales[sitio][c][i] = v
+    return totales
+
+
+def arma(capas: dict[int, list[dict[str, Any]]], sumas: dict[int, list[dict[str, Any]]],
+         conocidos: Mapping[Sitio, Collection[str]] | None = None) -> Lectura:
+    """Une las 15 capas diarias y las 16 de sumas en una serie por aparato.
+
+    `conocidos` son los códigos que reportaron hace poco en cada sitio (`archivo.vivos`).
+    """
+    avisos: list[str] = []
+    notas: list[str] = []
+    dias, totales = _dias_por_sitio(capas, avisos), _sumas_por_sitio(sumas)
     semanas = {i for i in sumas if set(range(i, i + VENTANA)) <= set(capas)}
-    series = [s for sitio in sorted(dias) for s in _del_sitio(dias[sitio], totales.get(sitio, {}), notas, semanas)]
-    return Lectura(series, avisos, notas, len(sumas))
+    faltan = {sitio for sitio, codigos in (conocidos or {}).items() if set(codigos) - set(totales.get(sitio, {}))}
+    series = [s for sitio in sorted(dias)
+              for s in _del_sitio(dias[sitio], dict(totales.get(sitio, {})), notas, semanas, sitio in faltan)]
+    Dichos(avisos, notas).di("sumas_no_cuadran", "aparatos tienen días que no dan la suma publicada",
+                             [s for s in series if not s.cuadra], len(series))
+    return Lectura(series, avisos, notas)

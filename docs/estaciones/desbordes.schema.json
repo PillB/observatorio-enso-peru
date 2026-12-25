@@ -16,16 +16,17 @@
   "$defs": {
     "dia": { "type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\d$" },
     "enlace": { "type": "string", "pattern": "^https://\\S+$" },
-    "lectura": { "description": "bajo_el_rojo: ya se desbordó con menos agua que el rojo. antes_de_la_medida: la medida llega al rojo, pero el agua ya había salido antes. desde_el_rojo: el desborde confirmado con menos agua llega al rojo; pudo haber otro con menos.", "enum": ["bajo_el_rojo", "desde_el_rojo", "antes_de_la_medida", "sin_rojo_publicado", "sin_desborde_confirmado"] },
+    "lectura": { "description": "bajo_el_rojo: ya se desbordó con menos agua que el rojo. antes_de_la_medida: el agua ya había salido cuando se midió; no se sabe con cuánta. despues_de_la_medida: el agua salió después de la medida; no se sabe con cuánta. desde_el_rojo: el desborde confirmado con menos agua llega al rojo; pudo haber otro con menos.", "enum": ["bajo_el_rojo", "desde_el_rojo", "antes_de_la_medida", "despues_de_la_medida", "sin_rojo_publicado", "sin_desborde_confirmado"] },
     "unidad": { "enum": ["m³/s", "m", "m s.n.m."] },
     "emisor": { "enum": ["SENAMHI", "ANA"] },
     "umbral": {
       "type": "object",
-      "required": ["valor", "emisor", "citado", "publicado", "fuente"],
+      "required": ["valor", "emisor", "citado", "critico", "publicado", "fuente"],
       "properties": {
         "valor": { "type": "number", "exclusiveMinimum": 0 },
         "emisor": { "anyOf": [{ "$ref": "#/$defs/emisor" }, { "type": "null" }], "description": "null: quien lo cita no dice de qué autoridad es." },
         "citado": { "type": ["string", "null"], "description": "Quién cita a la autoridad. null: la fuente es de la propia autoridad." },
+        "critico": { "type": "boolean", "description": "true: el boletín lo llama «caudal (o nivel) crítico de inundación», no «rojo»." },
         "publicado": { "type": "string", "pattern": "^\\d{4}(-\\d\\d){1,2}$", "description": "Fecha del documento donde se vio. El SENAMHI los revisa cada año." },
         "fuente": { "$ref": "#/$defs/enlace" }
       }
@@ -46,7 +47,7 @@
           "anyOf": [
             { "type": "null" },
             {
-              "description": "El más reciente que se halló, del SENAMHI o, si no lo publica, de la ANA.",
+              "description": "El rojo con que se compara: el más reciente del SENAMHI que él mismo no contradijo; si no hay, el que le atribuye la prensa o el de la ANA.",
               "$ref": "#/$defs/umbral",
               "unevaluatedProperties": false,
               "required": ["otros"],
@@ -88,9 +89,9 @@
         "enRojo": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Crecidas que llegaron al rojo más nuevo que se halló o que la autoridad declaró en rojo ese día.",
-          "required": ["total", "conDesborde", "sinSaberse", "conOtroRojo"],
-          "properties": { "total": { "$ref": "#/$defs/cuenta" }, "conDesborde": { "$ref": "#/$defs/cuenta" }, "sinSaberse": { "$ref": "#/$defs/cuenta" }, "conOtroRojo": { "$ref": "#/$defs/cuenta", "description": "Las que solo llegaron al rojo que regía ese día, más bajo que el de hoy." } }
+          "description": "Crecidas que llegaron a ese rojo, o que para la autoridad ya eran rojas ese día.",
+          "required": ["total", "conDesborde", "sinSaberse", "conOtroRojo", "conColorMenor"],
+          "properties": { "total": { "$ref": "#/$defs/cuenta" }, "conDesborde": { "$ref": "#/$defs/cuenta" }, "sinSaberse": { "$ref": "#/$defs/cuenta" }, "conOtroRojo": { "$ref": "#/$defs/cuenta", "description": "Las que para la autoridad ya eran rojas con menos agua que la de este rojo." }, "conColorMenor": { "$ref": "#/$defs/cuenta", "description": "Las que llegaron a este rojo y la autoridad tenía en amarillo o naranja." } }
         },
         "texto": { "type": "string", "minLength": 20 },
         "respondeAlCaudal": { "enum": [true, null], "description": "true: los desbordes de su río (1981-2025) caen en días de mucha agua en esta estación. null: no se sabe, hay muy pocos." },
@@ -119,8 +120,15 @@
             }
           ]
         },
+        "rojoEntonces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "El rojo que la autoridad usaba en esa fecha, si consta y no es el de hoy.",
+          "required": ["valor", "quien", "fuente"],
+          "properties": { "valor": { "type": "number", "exclusiveMinimum": 0 }, "quien": { "enum": ["SENAMHI", "COEN", "COER"] }, "fuente": { "$ref": "#/$defs/enlace" } }
+        },
         "desborde": { "enum": ["si", "sin_dato"], "description": "sin_dato: no se halló confirmación. No es un no." },
-        "salida": { "enum": ["antes", "con_menos", null], "description": "¿El agua ya había salido cuando se hizo esta medida? con_menos: sí, con menos caudal. antes: sí, y no se sabe con cuánto. null: no consta." },
+        "salida": { "enum": ["antes", "con_menos", "despues", null], "description": "¿Cuándo salió el agua, frente a esta medida? con_menos: antes, y con menos agua. antes: antes, y no se sabe con cuánta. despues: después. null: no consta." },
         "lugar": { "type": ["string", "null"] },
         "km": { "type": ["integer", "null"], "minimum": 0, "description": "De la estación al lugar más cercano que se inundó, en línea recta y aproximado (lugares: OpenStreetMap)." },
         "tramo": { "enum": ["mismo", "arriba", "lejos", null], "description": "mismo: hasta 50 km, sin que entre otro río ni salga un canal grande entre la estación y el lugar." },

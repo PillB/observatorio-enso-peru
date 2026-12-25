@@ -19,7 +19,8 @@ const MAX_HORAS = 36;
  * Avisos que se arreglan solos: mañana se vuelve a pedir lo mismo. Si uno sale tres de cinco noches, la corrida agrega
  * `se_repite`, que sí avisa. Uno nuevo que nadie clasificó también.
  */
-const PASAJEROS = ['satelite_incompleto', 'satelite_ilegible', 'capa_sin_respuesta', 'capas_a_medias', 'faltan_sumas'];
+const PASAJEROS = ['satelite_incompleto', 'satelite_ilegible', 'capa_sin_respuesta', 'capas_a_medias', 'sumas_no_cuadran',
+  'faltan_codigos', 'sin_dueno'];
 
 /** El documento publicado; `null` si la rama o el archivo todavía no existen. */
 async function publicado(github, context) {

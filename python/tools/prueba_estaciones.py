@@ -120,6 +120,14 @@ def _ajeno(red: Red, a: int) -> list[np.ndarray]:
     return [ajeno]
 
 
+def p_ajena(red: Red) -> np.ndarray:
+    """La probabilidad de cada día con coeficientes que no vieron ese día ni sus 15 vecinos, por bloques de `TRAMO` días."""
+    p = np.full(red.mm.shape, np.nan)
+    for a in range(0, red.mm.shape[1], TRAMO):
+        p[:, a:a + TRAMO] = _p(red, red.mm, _entrenado([red], _ajeno(red, a)))[:, a:a + TRAMO]
+    return p
+
+
 def razon(quien: np.ndarray, arriba: np.ndarray, abajo: np.ndarray) -> np.ndarray:
     """La razón de dos sumas y su intervalo de 95 %, remuestreando aparatos enteros."""
     _, k = np.unique(quien, return_inverse=True)
@@ -162,9 +170,9 @@ def corte_a_ciegas(x: list[tuple[int, dict[str, np.ndarray]]]) -> dict[str, Any]
     return {"meta": META_PCT, "cortes": elegidos, "sanosSenalados": intervalo(np.concatenate(quien), np.concatenate(si))}
 
 
-def adelante(red: Red, m: dict[str, Any], corte: float, dias: int = 14) -> dict[str, Any]:
-    """Rachas reales: tras cruzar el corte, ¿registró la lluvia esperada en los 14 días siguientes?"""
-    p, o, moja = _p(red, red.mm, m), ~np.isnan(red.mm), _moja(red.mm)
+def adelante(red: Red, p: np.ndarray, corte: float, dias: int = 14) -> dict[str, Any]:
+    """Rachas reales: tras cruzar el corte, ¿registró la lluvia esperada en los 14 días siguientes? `p`, de `p_ajena`."""
+    o, moja = ~np.isnan(red.mm), _moja(red.mm)
     s = modelo.sorpresas(p, red.mm)
     cruza = (s >= corte) & (np.c_[np.zeros(len(s)), s[:, :-1]] < corte)
     casos = [(i, t) for i, t in zip(*np.nonzero(cruza)) if t + dias < s.shape[1]]
@@ -178,9 +186,9 @@ def adelante(red: Red, m: dict[str, Any], corte: float, dias: int = 14) -> dict[
             "volvieronAMedirPct": intervalo(quien, obs >= 0.6 * esp)}
 
 
-def secos(red: Red, m: dict[str, Any], cuantos: int = 60) -> dict[str, Any]:
+def secos(red: Red, p: np.ndarray, cuantos: int = 60) -> dict[str, Any]:
     """Los sitios más secos de Colombia que miden con normalidad: ¿a cuántos señaló alguna vez en 14 meses?"""
-    p, o = _p(red, red.mm, m), ~np.isnan(red.mm)
+    o = ~np.isnan(red.mm)
     esperada = np.where(o, p, 0).sum(1) / o.sum(1)
     normal = _moja(red.mm).sum(1) >= 0.6 * np.where(o, p, 0).sum(1)
     quien = np.array([i for i in np.argsort(esperada)[:cuantos] if normal[i]])
@@ -221,7 +229,7 @@ def prueba(co: Red, pe: Red, m: dict[str, Any]) -> dict[str, Any]:
     entrenados = {a: _entrenado([co], _ajeno(co, a)) for a in tramos}
     corre = lambda criterio, puntaje=None: [(a, inyecta(co, a, s, criterio, entrenados[a], puntaje=puntaje))  # noqa: E731
                                             for a in tramos for s in SEMILLAS]
-    todo, corridas = _entrenado([co]), {c: corre(c) for c in (QUINCENA, NORMAL, TODAS)}
+    p, corridas = p_ajena(co), {c: corre(c) for c in (QUINCENA, NORMAL, TODAS)}
     return {
         "hecha_con": "python -m tools.prueba_estaciones", "aparatos": int(co.mm.shape[0]), "dias": int(co.mm.shape[1]),
         "desde": str(co.fechas[0]), "hasta": str(co.fechas[-1]), "tramos": len(tramos), "diasPorTramo": TRAMO,
@@ -229,7 +237,7 @@ def prueba(co: Red, pe: Red, m: dict[str, Any]) -> dict[str, Any]:
         "reglasPublicadas": {
             "adaptada de De Vos y otros (2019): días, 50 km y 3 vecinas": tabla(corre(QUINCENA, lambda mm: de_vos(mm, dist)), (3.0, 6.0)),
             "GSDR-QC, racha seca": tabla(corre(QUINCENA, lambda mm: gsdr(mm, dist)), (1.0,))},
-        "adelante": [adelante(co, todo, c) for c in (S_OBSERVACION, S_DUDOSO)], "secos": secos(co, todo),
+        "adelante": [adelante(co, p, c) for c in (S_OBSERVACION, S_DUDOSO)], "secos": secos(co, p),
         "redContraSatelite": {"colombia": red_contra_satelite(co, m), "peru": red_contra_satelite(pe, m)},
         "traslado": traslado(co, pe),
     }

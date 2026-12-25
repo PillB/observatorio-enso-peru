@@ -336,21 +336,26 @@ enso.estaciones.revisa --archivo CARPETA --salida p.json --capas CAPAS --ahora H
 | Código | Qué pasó | Qué hacer |
 |---|---|---|
 | `capa_sin_respuesta`, `capa_ilegible`, `capa_corta` | El SENAMHI no dio una de las 31 capas, o la dio rota o con menos de 200 estaciones | Nada si es un día: la corrida siguiente vuelve a leer los 15 |
-| `faltan_sumas` | Llegaron las lluvias por día y no todas las sumas, que dicen el código de cada pluviómetro. Se guarda solo lo de los sitios ya conocidos | Nada si es un día |
+| `faltan_codigos` | Muchos pluviómetros llegaron sin su código. Se siguen por el lugar, porque ya se conocían | Nada si es un día; si sigue, ver si el SENAMHI cambió las capas de sumas, que son las que traen el código |
+| `sin_dueno` | Muchos valores sin código en lugares con dos pluviómetros: no se sabe de cuál son y esa noche no se guardan | Lo mismo. A los 15 días esos valores ya no se pueden recuperar |
+| `codigos_cambiados` | Muchos pluviómetros traen otro código, o el mismo en otro lugar. No se guarda ninguno de esos, para no contar dos veces la misma lluvia | Comparar `aparatos.csv` con las capas del artefacto. Si cambió la forma del código (un prefijo, minúsculas), corregir `lee_sumas` en `lluvia.py`; si son otros códigos, cambiarlos en `aparatos.csv` y en `lluvia/`. Hay 15 días para hacerlo |
+| `sumas_no_cuadran` | En muchos pluviómetros los días no dan la suma publicada: se leyó mientras el SENAMHI corría las capas. Se guardan los días | Nada; si se repite, cambiar la hora de la corrida |
 | `se_repite` | Uno de los avisos que se arreglan solos salió en 3 de las últimas 5 noches | Mirar ese aviso en esta tabla: ya no se está arreglando solo |
 | `fuera_del_pais` | Una estación con coordenadas fuera del Perú. No se usa | Nada; si son muchas, ver si el SENAMHI cambió las coordenadas |
 | `valor_imposible` | Una lluvia negativa, de más de 700 mm o que no es un número. Queda como hueco | Mirar si se repite en la misma estación |
 | `capas_a_medias` | Se leyó mientras el SENAMHI corría las capas un día. Las que no cuadran no se guardan | Nada; si se repite, cambiar la hora de la corrida |
 | `capas_sin_renovar` | El último día publicado tiene más de 3 días | Abrir el mapa del SENAMHI y ver si está detenido |
-| `satelite_ilegible`, `satelite_incompleto` | Falta el satélite de un día. Se juzga solo con las vecinas. Pasados 3 días queda en `notas` | Nada; si son varios seguidos, ver si CMORPH2 cambió de dirección |
+| `satelite_ilegible`, `satelite_incompleto` | Falta el satélite de un día. Se juzga solo con las vecinas. La segunda noche ya queda en `notas` | Nada; si son varios seguidos, ver si CMORPH2 cambió de dirección |
 | `dia_contra_satelite` | Toda la red contradice al satélite un día. Ese día no cuenta | Mirar la capa de ese día: suele ser una carga en ceros |
 | `sin_dias_validos` | Toda la red contradice al satélite en todos los días de la quincena. No se señala ninguna estación | Ver si CMORPH2 o las capas cambiaron de unidad o de día |
 | `red_contra_satelite`, `modelo_fuera_de_rango` | La quincena entera no se parece a lo esperado | No usar los señalamientos de ese día hasta entenderlo |
 | Error `FechaDudosa` | Nada confirma a qué día corresponde cada capa, o la fuente cambió de unidad | Comparar una capa con lo archivado antes de volver a correr |
-| Error `SinDatos` | No llegó ninguna capa, o cambiaron de forma | Ver el mensaje: nombra el campo que falta |
+| Error `CodigosPerdidos` | La primera noche del archivo, y las capas llegaron sin códigos | Volver a correr cuando los traigan: sin registro propio no se puede saber quién es quién |
+| Error `SinDatos` | No llegó ninguna capa, cambiaron de forma, o no se reconoce a casi ningún pluviómetro | Ver el mensaje: nombra el campo que falta o el código de esta tabla |
 
-`notas` guarda lo normal de esta red: `dos_aparatos` (días que no se pudieron atribuir a uno de los dos de un sitio) y
-`sin_codigo`.
+`notas` guarda lo normal de esta red: `dos_aparatos` (días que no se pudieron atribuir a uno de los dos de un sitio),
+`varios_codigos` (más de dos en un sitio) y los cuatro de códigos y sumas cuando son pocos, hasta el 2 % de la red. Un
+pluviómetro con otro código en un lugar conocido, o que se mudó, espera en `espera.csv` y entra solo la tercera noche.
 
 ## Recuperación
 

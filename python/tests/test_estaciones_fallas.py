@@ -24,7 +24,7 @@ import httpx  # noqa: E402
 from estaciones_base import corrida  # noqa: E402, F401
 from jsonschema import Draft202012Validator  # noqa: E402
 
-from enso.estaciones import archivo, lluvia, modelo, revisa, salida, satelite, veredicto  # noqa: E402
+from enso.estaciones import archivo, lluvia, modelo, registro, revisa, salida, satelite, veredicto  # noqa: E402
 
 DOCS = Path(__file__).resolve().parents[2] / "docs/estaciones"
 MODELO = json.loads(revisa.MODELO.read_text(encoding="utf-8"))
@@ -123,7 +123,7 @@ def test_si_ningun_dia_sirve_el_documento_sale_lo_dice_y_es_json(tmp_path, corri
     """El satélite ve 30 mm en todo el país cada día y ninguna estación registra nada: o uno o los otros mienten."""
     carpeta = shutil.copytree(corrida[0], tmp_path / "a")
     p = carpeta / "lluvia" / "2026-12.csv"
-    archivo._escribe(p, archivo.CAMPOS_LLUVIA, [(f["dia"], f["clave"], "0") for f in archivo._lee(p, archivo.CAMPOS_LLUVIA)])
+    archivo.escribe_tabla(p, archivo.CAMPOS_LLUVIA, [(f["dia"], f["clave"], "0") for f in archivo.lee_tabla(p, archivo.CAMPOS_LLUVIA)])
     doc = _con_satelite_fijo(carpeta, [B.ULTIMO - timedelta(days=k) for k in range(20)], 30.0)
     destino = tmp_path / "p.json"
     salida.escribe(destino, doc)
@@ -147,8 +147,8 @@ def test_la_lluvia_queda_guardada_aunque_el_satelite_tumbe_la_corrida(tmp_path, 
     carpeta = shutil.copytree(corrida[0], tmp_path / "a")
     p = carpeta / "lluvia" / "2026-12.csv"
     completo = p.read_bytes()
-    filas = [tuple(f.values()) for f in archivo._lee(p, archivo.CAMPOS_LLUVIA) if f["dia"] != "2026-12-23"]
-    archivo._escribe(p, archivo.CAMPOS_LLUVIA, filas)
+    filas = [tuple(f.values()) for f in archivo.lee_tabla(p, archivo.CAMPOS_LLUVIA) if f["dia"] != "2026-12-23"]
+    archivo.escribe_tabla(p, archivo.CAMPOS_LLUVIA, filas)
     (carpeta / "satelite" / "2026-12-23.npz").unlink()
 
     def cuelga(url: str) -> bytes | None:
@@ -286,57 +286,10 @@ def test_el_comando_guarda_la_copia_cruda_solo_de_la_lluvia(tmp_path, monkeypatc
     assert revisa.main(argv) == 0
 
 
-# --- Las capas de sumas dicen de qué aparato es cada valor ----------------------------------------------------------------
-
-def _segunda_noche(tmp_path, faltan: range) -> tuple[Path, list[str]]:
-    """Una noche completa y otra, un día después, en que no llegan las sumas `faltan`. Devuelve la carpeta y los avisos."""
-    carpeta = B.con_satelite(tmp_path)
-    prec, suma = B.capas()
-    revisa.corre(carpeta, B.AHORA - timedelta(days=1), B.servidor(*B.corre_un_dia_antes(prec, suma), COMPLETA), B.sin_red)
-    roto = {lluvia.CAPA_SUMA.format(i=i): None for i in faltan}
-    return carpeta, revisa.corre(carpeta, B.AHORA, B.servidor(prec, suma, roto), B.sin_red)["avisos"]
-
-
-#: Lo que el servidor habría dado un día antes no trae la capa que ya salió: se repite la última que hay.
-COMPLETA = {m.format(i=n): json.dumps({"features": f[n]}).encode()
-            for m, f, n in ((lluvia.CAPA_DIA, B.capas()[0], lluvia.DIAS), (lluvia.CAPA_SUMA, B.capas()[1], lluvia.SUMAS))}
-
+# --- La copia cruda ----------------------------------------------------------------------------------------------------------
 
 def _leido(carpeta: Path) -> dict[str, str]:
     return {str(p.relative_to(carpeta)): p.read_text(encoding="utf-8") for p in [carpeta / "aparatos.csv", *carpeta.glob("lluvia/*.csv")]}
-
-
-def test_una_noche_sin_las_capas_de_sumas_no_toca_el_archivo_y_falla_en_voz_alta(tmp_path):
-    """Con el nombre en vez del código, cada pluviómetro se guardaba otra vez y su copia, a 0 km, le daba la razón."""
-    carpeta, _ = _segunda_noche(tmp_path, range(0))
-    antes = _leido(carpeta)
-    roto = {lluvia.CAPA_SUMA.format(i=i): None for i in range(1, lluvia.SUMAS + 1)}
-    with pytest.raises(revisa.SinDatos, match="llegaron 0 de 16 capas de sumas"):
-        revisa.corre(carpeta, B.AHORA, B.servidor(*B.capas(), roto), B.sin_red)
-    assert _leido(carpeta) == antes
-
-
-@pytest.mark.parametrize("faltan", [range(1, 2), range(1, 7), range(5, 13)])
-def test_si_faltan_algunas_sumas_se_guarda_lo_que_se_sabe_y_no_aparece_ningun_aparato_nuevo(tmp_path, faltan):
-    completa, _ = _segunda_noche(tmp_path / "completa", range(0))
-    parcial, avisos = _segunda_noche(tmp_path / "parcial", faltan)
-    claves = [archivo.aparatos(c) for c in (completa, parcial)]
-    assert set(claves[1]) <= set(claves[0]) and len(claves[1]) > 0.98 * len(claves[0])
-    valores = [archivo.lluvia(c, B.ULTIMO - timedelta(days=20), B.ULTIMO) for c in (completa, parcial)]
-    assert valores[1].items() <= valores[0].items() and len(valores[1]) > 0.98 * len(valores[0])
-    assert any(a.startswith(f"faltan_sumas: llegaron {16 - len(faltan)} de 16") for a in avisos)
-
-
-def test_una_suma_o_un_dia_que_no_llegan_no_borran_a_los_sitios_con_dos_aparatos():
-    prec, suma = B.capas()
-    dobles = {s.codigo for s in lluvia.arma(prec, suma).series} & {"4725E206", "47E2F720"}
-    assert len(dobles) == 2                                                       # San Marcos y Tinajones, con gemela
-    for falta in ({"suma": 3}, {"prec": 3}):
-        capas = {"prec": dict(prec), "suma": dict(suma)}
-        for cual, i in falta.items():
-            del capas[cual][i]
-        series = {s.codigo: s for s in lluvia.arma(capas["prec"], capas["suma"]).series}
-        assert all(sum(v is not None for v in series[c].mm.values()) >= 10 for c in dobles), falta
 
 
 def test_volver_a_leer_la_copia_cruda_rehace_el_mismo_archivo(tmp_path, monkeypatch, corrida):
@@ -374,16 +327,29 @@ def test_si_el_satelite_desaparece_la_tercera_noche_lo_dice_y_abre_el_issue(tmp_
     assert repite == [[], [], ["se_repite: satelite_incompleto salió en 3 de las últimas 5 noches"]]
 
 
-CODIGO = re.compile(r"""f?"([a-z]+(?:_[a-z]+)+): """)
+def test_un_dia_que_el_satelite_nunca_completa_es_una_falla_y_no_tres(tmp_path):
+    """Antes, el mismo día perdido avisaba tres noches y a la tercera abría un issue por algo que no se repitió."""
+    carpeta = B.con_satelite(tmp_path / "a")
+    for d in (B.ULTIMO + timedelta(days=k) for k in (1, 2)):
+        satelite.guarda(carpeta, d, np.zeros(satelite.PERU.forma))
+    satelite.ruta(carpeta, B.ULTIMO).unlink()
+    dicho = []
+    for k in range(3):
+        doc = revisa.corre(carpeta, B.AHORA + timedelta(days=k), B.servidor(*B.capas()), B.sin_red)
+        dicho.append([a for a in doc["avisos"] if a.startswith(("satelite", "se_repite"))])
+    assert dicho == [["satelite_incompleto: 2026-12-23 trae 0 de 48 medias horas"], [], []]
+
+
+CODIGO = re.compile(r"""f?"([a-z]+(?:_[a-z]+)+): |\.di\("([a-z]+(?:_[a-z]+)+)", """)
 
 
 def test_cada_aviso_esta_explicado_en_operaciones_y_el_vigilante_solo_calla_los_que_existen():
-    codigos = {c for m in (revisa, lluvia) for c in CODIGO.findall(Path(m.__file__).read_text(encoding="utf-8"))}
-    assert {"capa_sin_respuesta", "faltan_sumas", "se_repite", "fuera_del_pais", "sin_codigo"} <= codigos
+    codigos = {a or b for m in (revisa, lluvia, registro) for a, b in CODIGO.findall(Path(m.__file__).read_text(encoding="utf-8"))}
+    assert {"capa_sin_respuesta", "codigos_cambiados", "se_repite", "fuera_del_pais", "sumas_no_cuadran"} <= codigos
     operaciones = (DOCS.parent / "operaciones.md").read_text(encoding="utf-8")
     assert {c for c in codigos if f"`{c}`" not in operaciones} == set()
     vigila = (DOCS.parents[1] / ".github/scripts/estaciones-vigila.cjs").read_text(encoding="utf-8")
-    pasajeros = set(re.findall(r"'(\w+)'", re.search(r"PASAJEROS = \[(.*?)\]", vigila)[1]))
+    pasajeros = set(re.findall(r"'(\w+)'", re.search(r"PASAJEROS = \[(.*?)\]", vigila, re.S)[1]))
     assert pasajeros <= codigos and "se_repite" not in pasajeros
 
 

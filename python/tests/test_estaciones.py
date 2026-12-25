@@ -76,7 +76,9 @@ def test_reparte_recupera_a_quien_pertenece_cada_valor(semilla):
 def test_reparte_no_adivina_si_las_sumas_no_alcanzan():
     por_dia = {d: [0.0, 5.0] for d in range(1, 16)}
     iguales = {i: 17.5 for i in range(1, 10)}                 # imposible con valores de 5 en 5
-    assert set(lluvia.reparte(por_dia, (iguales, iguales))) == {(None, None)}
+    assert lluvia.reparte(por_dia, (iguales, iguales)) is None
+    secos = {i: 0.0 for i in range(1, 10)}                    # un cero al día y dos aparatos: cualquiera pudo marcarlo
+    assert set(lluvia.reparte({d: [0.0] for d in range(1, 16)}, (secos, secos))) == {(None, None)}
 
 
 def test_dos_valores_distintos_con_un_solo_codigo_no_se_eligen():
@@ -425,8 +427,8 @@ def test_sin_satelite_en_todo_el_periodo_la_corrida_sigue_con_las_vecinas(tmp_pa
     assert sin["4725E206"] == "cero_dudoso" and sum(con[k] != sin[k] for k in con) < 0.02 * len(con)
 
 
-@pytest.mark.parametrize("falta, avisa", [("2026-12-21", True), ("2026-12-20", False)])
-def test_un_dia_sin_satelite_avisa_solo_mientras_es_reciente(tmp_path, corrida, falta, avisa):
+@pytest.mark.parametrize("falta, avisa", [("2026-12-23", True), ("2026-12-22", False)])
+def test_un_dia_sin_satelite_avisa_solo_la_primera_noche(tmp_path, corrida, falta, avisa):
     carpeta = shutil.copytree(corrida[0], tmp_path / "a")
     (carpeta / "satelite" / f"{falta}.npz").unlink()
     doc = revisa.corre(carpeta, B.AHORA, B.servidor(*B.capas()), B.sin_red)
@@ -503,8 +505,8 @@ def test_si_la_fuente_cambia_de_unidad_no_se_archiva(tmp_path, corrida):
 
 def _cambia_archivo(carpeta: Path, cambia) -> list[str]:
     for p in (carpeta / "lluvia").glob("*.csv"):
-        filas = [tuple(f.values()) for f in archivo._lee(p, archivo.CAMPOS_LLUVIA)]
-        archivo._escribe(p, archivo.CAMPOS_LLUVIA, [(d, k, cambia(d, mm)) for d, k, mm in filas])
+        filas = [tuple(f.values()) for f in archivo.lee_tabla(p, archivo.CAMPOS_LLUVIA)]
+        archivo.escribe_tabla(p, archivo.CAMPOS_LLUVIA, [(d, k, cambia(d, mm)) for d, k, mm in filas])
     dichos: list[str] = []
     revisa.documento(carpeta, B.ULTIMO, B.AHORA, dichos, dichos)
     return [a.split(":")[0] for a in dichos]
@@ -516,7 +518,7 @@ def _por_sitio(doc: dict) -> dict[tuple, dict]:
 
 def _sin_un_dia(carpeta: Path, dia: str) -> dict:
     p = carpeta / "lluvia" / f"{dia[:7]}.csv"
-    archivo._escribe(p, archivo.CAMPOS_LLUVIA, [tuple(f.values()) for f in archivo._lee(p, archivo.CAMPOS_LLUVIA) if f["dia"] != dia])
+    archivo.escribe_tabla(p, archivo.CAMPOS_LLUVIA, [tuple(f.values()) for f in archivo.lee_tabla(p, archivo.CAMPOS_LLUVIA) if f["dia"] != dia])
     return revisa.documento(carpeta, B.ULTIMO, B.AHORA, [], [])
 
 
@@ -545,9 +547,9 @@ def test_si_la_mitad_de_los_valores_se_vuelve_cero_se_dice(tmp_path, corrida):
 def test_si_las_estaciones_cambian_de_lugar_se_dice(tmp_path, corrida):
     """Coordenadas barajadas: cada valor es creíble y el total también. Lo descubren la pérdida y el satélite."""
     carpeta = shutil.copytree(corrida[0], tmp_path / "a")
-    filas = [tuple(f.values()) for f in archivo._lee(carpeta / "aparatos.csv", archivo.CAMPOS_APARATO)]
+    filas = [tuple(f.values()) for f in archivo.lee_tabla(carpeta / "aparatos.csv", archivo.CAMPOS_APARATO)]
     orden = np.random.default_rng(5).permutation(len(filas))
-    archivo._escribe(carpeta / "aparatos.csv", archivo.CAMPOS_APARATO, [(*f[:6], *filas[j][6:]) for f, j in zip(filas, orden)])
+    archivo.escribe_tabla(carpeta / "aparatos.csv", archivo.CAMPOS_APARATO, [(*f[:6], *filas[j][6:]) for f, j in zip(filas, orden)])
     avisos: list[str] = []
     revisa.documento(carpeta, B.ULTIMO, B.AHORA, avisos, [])
     assert [a.split(":")[0] for a in avisos] == ["red_contra_satelite", "modelo_fuera_de_rango"]

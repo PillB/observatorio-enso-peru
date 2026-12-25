@@ -54,9 +54,14 @@ cosas, y el lector las resuelve sin adivinar:
   los valores y uno de un día, en el 2 %. La primera vez se confirma con el satélite (0,56 de parecido contra 0,37 de la
   fecha siguiente). Si nada la confirma, no se guarda.
 - **Mezclan dos aparatos.** En unos 20 sitios hay uno que lee una persona y otro automático, con el mismo nombre y las
-  mismas coordenadas. La suma de 7 días sí trae el código, y es exacta: 5.247 de 5.247 comprobadas. Con eso se sabe de quién
-  es cada valor.
+  mismas coordenadas. La suma de 7 días sí trae el código, y es exacta: donde hay un solo aparato cuadra en 5.697 de 5.697
+  semanas. Con ella se sabe de quién es cada valor. Si ningún reparto cuadra, los del sitio no se guardan.
 - **Solo duran 15 días.** Por eso se archivan.
+
+**Quién es cada aparato lo dice un registro propio** (`aparatos.csv`), no lo que llegó esa noche. A uno conocido se le
+reconoce por su código y su lugar; si llega sin código, por ser el único de ese lugar. Uno nuevo en un lugar nuevo entra
+enseguida. Otro código en un lugar conocido, o un código conocido en otro lugar, espera tres noches. Si pasa con muchos a la
+vez, no entra ninguno: cambió la fuente, no los aparatos.
 
 ### Los cortes
 
@@ -111,23 +116,26 @@ ve.
 
 **Los cortes se eligieron mirando estos mismos tramos.** Para saber cuánto ayuda eso, se eligió el corte con cuatro tramos y
 se probó en el quinto, cinco veces, con la meta de no pasar de 2 % en la primera tabla. Salieron cortes de 11,5 a 13, y en
-el tramo que no se había usado señalaron 2 % (1,2 a 2,9). El de 14 es más exigente que todos ellos.
+el tramo que no se había usado señalaron 2 % (1,2 a 2,9). El de 14 es más exigente que todos ellos. La probabilidad mínima
+de 0,5 también se eligió con estos datos, y esta prueba no mide cuánto ayudó: la tasa real puede ser algo mayor (T80).
 
-**Con fallas reales, sin inyectar nada.** Hubo 287 rachas de 148 aparatos que pasaron de 14 y en las que después se esperaba
-lluvia; otras 6 no se pueden juzgar. En los 14 días siguientes debieron registrarla 2.384 veces y lo hicieron 421. El 8 %
-(4,7 a 11,7) volvió a medir con normalidad. Con el corte de 8 fueron 474 rachas y 10 sin juzgar, 3.874 esperadas y 997
-registradas, y volvió el 14,8 % (11,5 a 19).
+**Con fallas reales, sin inyectar nada.** Hubo 282 rachas de 147 aparatos que pasaron de 14 y en las que después se esperaba
+lluvia; otras 7 no se pueden juzgar. En los 14 días siguientes debieron registrarla 2.352 veces y lo hicieron 410. El 7,8 %
+(4,5 a 11,4) volvió a medir con normalidad. Con el corte de 8 fueron 475 rachas y 10 sin juzgar, 3.900 esperadas y 994
+registradas, y volvió el 14,3 % (10,8 a 18,3).
 
-**Los más secos.** Son 45 aparatos que miden bien donde llueve menos: tuvieron lluvia el 40 % de los días. En 14 meses, 7
-pasaron alguna vez de 8, el 15,6 % (6,7 a 26,7), y 1 pasó de 14, el 2,2 % (0 a 6,7). La costa peruana es mucho más seca que
+**Los más secos.** Son 46 aparatos que miden bien donde llueve menos: tuvieron lluvia el 40 % de los días. En 14 meses, 7
+pasaron alguna vez de 8, el 15,2 % (6,5 a 26,1), y 1 pasó de 14, el 2,2 % (0 a 6,5). La costa peruana es mucho más seca que
 esos sitios: ahí esta prueba no dice nada.
+
+En las dos, cada día se juzga con coeficientes que no vieron ese día ni los 15 de cada lado.
 
 **¿Sirve en el Perú lo aprendido en Colombia?** Los coeficientes colombianos, sin ver un dato peruano, pierden 0,432 en el
 Perú; los propios, 0,427. Los que se usan se ajustan con los dos países, con el mismo peso.
 
 **Predicho contra ocurrido.** Cada día se anota en la bitácora lo que se señaló, y no se reescribe. A los 14 días se
 compara con lo que el aparato registró después. El resultado va en `seguimiento`. Un aparato sano daría una razón cercana a
-1; en Colombia los señalados dieron 0,18 (0,13 a 0,22).
+1; en Colombia los señalados dieron 0,17 (0,13 a 0,22).
 
 ### Lo que se probó y se dejó
 
@@ -137,15 +145,16 @@ Dos reglas publicadas, con los mismos tramos y fallas que la primera tabla:
 |---|---|---|---|---|
 | Adaptada de De Vos y otros (2019): 50 km, 3 vecinas y 6 días | 1 % (0,5 a 1,5) | 35 % | 60,2 % | 75,9 % |
 | La misma con 3 días | 5,5 % (4,2 a 6,8) | 66,5 % | 80,1 % | 84,2 % |
-| GSDR-QC, racha seca | 0,4 % (0,1 a 0,7) | 18,8 % | 25,6 % | 32,3 % |
+| Adaptada de GSDR-QC, racha seca | 0,4 % (0,1 a 0,7) | 18,8 % | 25,6 % | 32,3 % |
 
 La de De Vos es para estaciones de aficionados: usa intervalos de 5 minutos y cinco vecinas a menos de 10 km. Aquí se pasó a
 días y a 50 km, así que su resultado habla de esta adaptación, no de la original. Aun así pide tres vecinas a menos de 50 km,
-que buena parte del Perú no tiene.
+que buena parte del Perú no tiene. La de GSDR-QC también cambia en tres cosas: usa 7 vecinas y no las 10 más cercanas, llama
+mojado a un día de 1 mm y no a cualquiera con lluvia, y acepta 12 de los 15 días en vez de pedir los 15.
 
 Otras rutas se midieron una vez, al elegir, y su código no se guardó: sus cifras no se pueden rehacer y no se dan. Una
 cadena de Markov oculta y unos árboles potenciados no ganaron nada a la suma y son más difíciles de explicar. La lluvia del
-satélite GOES-19 explicó un poco menos que CMORPH2 y pesa ocho veces más.
+satélite GOES-19 pesa ocho veces más que la de CMORPH2 y no se vio que ayudara más.
 
 ### Si la fuente cambia
 
@@ -158,7 +167,12 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
   día fuera de 0,25 a 2,2 no cuenta (de menos, se mira solo donde el satélite vio lluvia clara), y si la quincena sale de 0,6 a
   1,4 se avisa. Si llueve en pocos sitios, un día en ceros
   puede pasar: solo baja las sospechas.
-- **Coordenadas cambiadas.** Suben el error del modelo y rompen el parecido con el satélite.
+- **Códigos o coordenadas cambiados.** Es la falla más cara: la red entera se guardaría otra vez con otro nombre, y cada
+  copia, a 0 km, le daría la razón al aparato trabado. Se simularon 16 noches malas: sin códigos, en minúsculas, cortados,
+  con prefijo o corridos; coordenadas con menos decimales; capas que faltan, media red, otro inventario. En las 16, tras una
+  noche mala y una buena el archivo es el mismo que tras dos buenas. En 11 se sigue a cada aparato por su lugar, y la misma
+  noche se guardan de 410 a 539 de los 539 valores nuevos. En las otras 5 no se guarda ninguno y la corrida falla: como cada
+  día sigue 15 en línea, hay dos semanas para mirar.
 - **Otra unidad.** Lo descubre el archivo: ningún día coincide con lo guardado.
 - **Nadie corre la revisión, o avisa y nadie mira.** Un vigilante abre un issue (`.github/scripts/estaciones-vigila.cjs`).
 
@@ -194,25 +208,30 @@ orden es:
 3. Si no hay, el de la ANA.
 
 **Un rojo deja de valer si el SENAMHI lo contradice después**, al poner en rojo un caudal menor o en naranja uno mayor. Lo
-vigila una prueba. Pasó en cinco, y en Ocoña el rojo nuevo solo se conoce por la prensa:
+vigila una prueba. También si una nota posterior le atribuye otro número. Pasó en seis:
 
 | Estación | Ya no vale | Por qué | Se usa |
 |---|---|---|---|
 | Yonán | 720 (SENAMHI, 2022) | En marzo de 2026 puso en rojo 438 | 300 (ANA) |
-| Sayán | 86 (SENAMHI, 2020) | En marzo de 2024 puso en rojo 85,5 | 75 (ANA) |
+| Sayán | 86 (SENAMHI, 2020) | En abril de 2022 puso en naranja 95,86 | 75 (ANA) |
 | Tambogrande | 1.200 (SENAMHI, 2 nov 2026) | El 9 de diciembre de 2026 puso en naranja 1.274 | 1.600 (SENAMHI, citado por Andina) |
 | Yurimaguas | 134,7 m s.n.m. (SENAMHI, 2022) | En marzo de 2026 puso en rojo 134,2 | 134,2 (SENAMHI, citado por Exitosa) |
-| Ocoña | 580 (SENAMHI, 2024) | En febrero de 2025 la prensa dio 748 en naranja, sin decir quién lo declaró; un año después el SENAMHI puso en rojo 956,81 | 950 (El Pueblo, que no dice quién lo fija) |
+| Ocoña | 580 (SENAMHI, ene 2024) | El 16 de febrero de 2025 la prensa [le atribuye 950](https://diarioelpueblo.com.pe/2025/02/16/rios-ocona-y-majes-en-alerta-roja-por-incremento-de-caudal/), y ocho días después da 748 en naranja | 950 (SENAMHI, citado por El Pueblo) |
 | San Regis | 123,5 m s.n.m. (SENAMHI, 2014) | En marzo de 2025 puso en naranja 125,32 | Ninguno: solo el color de cada aviso |
 
-En 14 de las 55 estaciones con rojo se hallaron valores distintos. En Tambogrande la diferencia importa. El SENAMHI
+En 15 de las 55 estaciones con rojo se hallaron valores distintos. En Tambogrande la diferencia importa. El SENAMHI
 publicó 1.200 m³/s el 2 de noviembre de 2026; el 9 de diciembre puso en naranja 1.274 y dijo que [el rojo es
 1.600](https://andina.pe/agencia/noticia-alerta-rio-piura-supero-umbral-naranja-esta-tarde-y-sigue-aumentando-su-caudal-1103189.aspx).
 La ciudad se inundó el 14 de marzo de 2023 con 1.249. Con 1.200 eso es rojo; con 1.600 es naranja.
 
-Un nivel que no dice de quién es no entra. En Condorcerro, en marzo de 2022, el COER Áncash contaba [la emergencia desde
-460](https://andina.pe/agencia/noticia-ancash-alerta-caudal-del-rio-santa-se-acerca-a-su-nivel-emergencia-885049.aspx): es el
-criterio de esa oficina, y el rojo del SENAMHI que se halló es 620.
+**El rojo con que se compara es siempre de una autoridad.** Uno que no dice de quién es iría solo en la lista de otros. Hoy no
+hay ninguno: el 950 de Ocoña parecía serlo, hasta que se halló la nota que dice que lo fija el SENAMHI. Tampoco entra el
+criterio de una oficina. En Condorcerro, en marzo de 2022, el COER Áncash contaba [la emergencia desde
+460](https://andina.pe/agencia/noticia-ancash-alerta-caudal-del-rio-santa-se-acerca-a-su-nivel-emergencia-885049.aspx), y el
+rojo del SENAMHI que se halló es 620.
+
+**Los boletines del SENAMHI no dicen «rojo».** Dicen «caudal crítico de inundación», o «nivel». En 12 de las 55 estaciones el
+rojo sale de uno de ellos. Se toma como el rojo, y el texto lo avisa, porque quien abra el enlace no hallará esa palabra.
 
 ### Qué dicen 45 años de caudal
 
@@ -254,8 +273,8 @@ los dos lados del cero). Los cuatro cortes comparten crecidas: no son cuatro pru
 
 ### Los casos con fecha
 
-`data/rios/casos.json` reúne 174 crecidas con la medida de la estación, el día, el lugar y dos fuentes: la de la medida y
-la del desborde. Se buscaron por crecida, por desborde y por avisos. Hubo cuatro lecturas, cada una de lectores distintos que
+`data/rios/casos.json` reúne 175 crecidas con la medida de la estación, el día, el lugar y dos fuentes: la de la medida y
+la del desborde. Se buscaron por crecida, por desborde y por avisos. Hubo cinco lecturas, cada una de lectores distintos que
 abrieron los enlaces:
 
 - La segunda cambió 42 de 266 crecidas, y la tercera, 57 de los 80 desbordes. Después un programa abrió cada página y buscó en
@@ -263,14 +282,22 @@ abrieron los enlaces:
 - Luego se buscó al revés, estación por estación: ¿qué desborde falta? Aparecieron 11.
 - La cuarta preguntó dos cosas más: ¿qué color dio la autoridad ese día?, y ¿el agua ya había salido cuando se midió? Quitó
   además lo que las notas decían y su fuente no.
+- La quinta fue al revés: de cada frase que se publica, a su página. Seis lectores hicieron 99 observaciones, otros seis
+  trataron de rebatirlas, y quedaron 68; 17 cambiaban lo que entiende quien lee. Casi todas tenían una de tres causas: un
+  desborde que constaba y el texto callaba, una medida de otro momento, y un «rojo» que su fuente llama de otra forma.
 
 Reglas:
 
 - **Dos respuestas: sí, y no se sabe.** De las 173 crecidas que la primera lectura dejó sin desborde confirmado, 19 sí lo
-  tuvieron. Quedaban tres «no se desbordó», y ninguno se sostuvo al leerlos otra vez. Desde entonces nadie escribe «no», y una
-  nota tampoco: `rios.py` la rechaza.
+  tuvieron. Quedaban tres «no se desbordó», y ninguno se sostuvo al leerlos otra vez. Hay dos declaraciones publicadas, y
+  tampoco sirven como «no». La [ANA](https://andina.pe/agencia/noticia-desbordes-el-rio-rimac-ana-asegura-riesgo-disminuyo-tras-trabajos-preventivos-1062547.aspx)
+  dijo en 2025 que el Rímac soportó más de 128 m³/s sin que pasara nada: es una frase sobre todo el río, después de limpiarlo.
+  El [INDECI](https://andina.pe/agencia/noticia-alerta-ica-varias-viviendas-inundadas-deja-incremento-caudal-del-rio-ica-video-971794.aspx)
+  dijo que el Ica «todavía» no se había desbordado, con la crecida en curso. Por eso `rios.py` rechaza las formas usuales de
+  escribir «no se desbordó» en una nota. Otra forma de decirlo la tiene que ver una persona (T88).
 - **Solo el mismo tramo pone el número:** hasta 50 km en línea recta de la estación, río arriba o río abajo, sin que entre
-  otro río ni salga un canal grande. Lo demás se lista, con su distancia, y no cuenta.
+  otro río ni salga un canal grande. Lo demás no cuenta, y el texto lo nombra con su motivo: a cuántos kilómetros queda, o que
+  el dato es dudoso. Sin eso, «no se sabe» se leía como «no consta ninguno».
 - **Solo una medida de la estación.** Si la fuente da el caudal del río sin nombrarla, la confianza baja y se dice. Un número
   redondo que da un alcalde no entra.
 - **Una crecida se cuenta una vez.** Los casos con una semana o menos entre ellos son la misma. El número lo pone el desborde
@@ -280,8 +307,10 @@ Reglas:
 - **En la selva cuenta aunque sea lento.** El SENAMHI de Loreto aclaró en marzo de 2017 que en Iquitos «[no existe desborde, sino
   inundación de desarrollo lento](https://www.actualidadambiental.pe/?p=43728)». Aquí se cuenta igual si el agua entró a casas,
   chacras o vías, porque la pregunta es desde qué nivel pasa.
-- **El color de aquel día** que dio la autoridad se guarda (`declarado`). Una crecida cuenta como roja si llegó al rojo de hoy
-  o si la autoridad la declaró roja ese día, con el rojo que regía. En Ocoña eso cambia la cuenta: el rojo subió de 580 a 950.
+- **El color de aquel día** que dio la autoridad se guarda (`declarado`), y si se sabe, el rojo que usaba entonces
+  (`rojoEntonces`): en marzo de 2017 el COEN contaba Chosica como roja desde 100 m³/s, y hoy el rojo es 120. Una crecida
+  cuenta como roja si llegó al rojo de hoy o si para la autoridad lo era ese día. Si llegó al rojo de hoy y la autoridad la
+  tenía en un color más bajo, el texto también lo dice.
 
 **Si hubo desborde con menos que el rojo, eso va primero.** Pasó en 8 estaciones:
 
@@ -289,18 +318,23 @@ Reglas:
 |---|---|---|---|
 | Chosica (Rímac) | 80 m³/s, en 2024, según la ANA | 120 m³/s, según el SENAMHI, citado por América Televisión (13 ene 2026) | No consta |
 | El Tigre (Tumbes) | 953,99 m³/s, 9 mar 2023: Tumbes (Bellavista, unas 600 viviendas) y cultivos | 1.000 m³/s, según el SENAMHI, citado por Correo (4 dic 2026) | Naranja, según el SENAMHI |
-| La Capilla (Mala) | 95 m³/s, 17 mar 2017: Ciudad de Mala: terminal de buses | 110 m³/s, según el SENAMHI (8 jun 2022) | Rojo, según el COEN |
-| Los Molinos (Ica) | 195,58 m³/s, 24 ene 2024: Casa Blanca (San José de Los Molinos): campos de cultivo | 250 m³/s, según la ANA (24 dic 2026) | Naranja, según el SENAMHI |
-| Ocoña (Ocoña) | 603,14 m³/s, 18 ene 2024: Huarangal y Pueblo Viejo, Camaná: arroz | 950 m³/s, según El Pueblo, que no dice quién lo fija (25 ene 2026) | Rojo, según el SENAMHI |
-| Palmales (Zarumilla) | 531,1 m³/s, 20 nov 2026: Puerto Perú, Aguas Verdes: 135 personas trasladadas | 800 m³/s, según la ANA (24 dic 2026) | No consta |
-| Tambogrande (Piura) | 1.249 m³/s, 14 mar 2023: Barrio Sur y otras zonas bajas de Tambogrande: unas 300 viviendas | 1.600 m³/s, según el SENAMHI, citado por Andina (9 dic 2026) | No consta |
+| La Capilla (Mala) | 95 m³/s, 17 mar 2017: Ciudad de Mala: terminal de buses | 110 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022) | Rojo, según el COEN |
+| Los Molinos (Ica) | 195,58 m³/s, 24 ene 2024: Casa Blanca (San José de Los Molinos): campos de cultivo | 250 m³/s, según la ANA (leído el 24 dic 2026) | Naranja, según el SENAMHI |
+| Ocoña (Ocoña) | 603,14 m³/s, 18 ene 2024: El Huarangal (arroz) y Pueblo Viejo (cultivos), Camaná | 950 m³/s, según el SENAMHI, citado por El Pueblo (16 feb 2025) | Rojo, según el SENAMHI |
+| Palmales (Zarumilla) | 531,1 m³/s, 20 nov 2026: Puerto Perú, Aguas Verdes: 135 personas trasladadas | 800 m³/s, según la ANA (leído el 24 dic 2026) | No consta |
+| Tambogrande (Piura) | 1.249 m³/s, 14 mar 2023: Barrio Sur y otras zonas bajas de Tambogrande: unas 300 viviendas | 1.600 m³/s, según el SENAMHI, citado por Andina (9 dic 2026) | Naranja, según el SENAMHI |
 | Tumilaca (Tumilaca) | 42,51 m³/s, 20 ene 2024: Distrito de Moquegua: malecón ribereño y carretera | 50 m³/s, según el SENAMHI (ene 2024) | Naranja, según el SENAMHI |
 
-**A veces la medida llega al rojo, pero el agua ya estaba afuera** (`antes_de_la_medida`). Ahí no se puede decir que el río
-aguantó hasta el rojo: se desbordó con menos, o con lo mismo, y nadie midió cuánto. Pasa en 6 estaciones: Amaru Mayu (Puerto
-Maldonado), Contamana, Corral Quemado, Lampa, Puchaca y Puente Unocolla.
+En Ocoña no es que el rojo estuviera mal puesto ese día: era 580, y la autoridad dio la alerta. El que subió después fue el rojo.
 
-- **El cauce cambia.** Donde se dragó después de los casos, se dice. En la ciudad de Piura se saca sedimento desde setiembre
+**A veces la medida no es del momento en que salió el agua**, y entonces no dice con cuánta empezó:
+
+- Ya estaba afuera cuando se midió (`antes_de_la_medida`). No se puede decir que el río aguantó hasta el rojo. Pasa en 6
+  estaciones: Amaru Mayu (Puerto Maldonado), Contamana, Corral Quemado, Lampa, Puchaca y Puente Unocolla.
+- Salió horas o días después (`despues_de_la_medida`), con el río todavía subiendo. Pasa en 2 estaciones: Puente Simón
+  Rodríguez y Puerto Inca.
+
+**El cauce cambia.** Donde se dragó después de los casos, se dice. En la ciudad de Piura se saca sedimento desde setiembre
   de 2026, y en el Rímac se limpió en 2025.
 
 Lo que nunca se escribe: que el rojo se puede ignorar, que por debajo no hay peligro, o que un cruce sin noticia fue una
@@ -312,16 +346,17 @@ falsa alarma.
   desbordes con menos agua, así que faltan más. Que no haya uno con menos agua no quiere decir que no haya ocurrido.
 - La medida de un caso es la que se publicó, que no siempre es la de la hora en que el agua salió. Lo que se sabe de la hora, del
   día o de la estación va en la nota del caso, y la nota del que pone el número va en el texto.
-- Muchos casos están muy cerca del rojo: 407 contra 400 es un empate. Un caudal no se mide, se calcula desde el nivel, y en 500
-  estaciones del Reino Unido el intervalo de ese error fue de 9 % del caudal en la mejor ([Coxon y otros,
-  2015](https://doi.org/10.1002/2014WR016532)). Si la diferencia con el rojo es de menos de 10 %, el texto lo dice: pasa en
-  11 estaciones.
+- Muchos casos están muy cerca del rojo: 407 contra 400 es un empate. Un caudal no se mide, se calcula desde el nivel. En 500
+  estaciones del Reino Unido, el ancho del intervalo del 95 % de ese cálculo fue de 10 a 397 % del caudal alto, y en más del
+  80 % de ellas, de menos de 40 % ([Coxon y otros, 2015](https://doi.org/10.1002/2014WR016532)). Si la diferencia con el rojo
+  es de menos de 10 %, el texto lo dice: pasa en 7 estaciones. Ese 10 % es lo mínimo. Las diferencias de La Capilla (14 %) y
+  Tumilaca (15 %) también caben en el error de muchas estaciones.
 - Un número por estación dice poco de 100 km de río. La ciudad y las chacras no se inundan con lo mismo, y una compuerta
   abierta o un dique roto cambian todo. El texto dice el lugar, no «el río».
 - Los rojos que solo están en PDF de `www.senamhi.gob.pe` se leyeron con un lector de páginas, dos veces y por separado: ese
   servidor no responde a los programas. Falta que una persona los vea. Los del [informe de enero de
   2024](https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf), once, sí se
-  comprobaron en el texto del archivo. Los boletines dan un solo valor, el «crítico de inundación»: se tomó como el rojo.
+  comprobaron en el texto del archivo.
 - La tabla de la ANA se leyó el 24 de diciembre de 2026, y su copia está en
   [`rios.csv`](../data/tablero/fen-2026-12-24/tablas/rios.csv): el enlace no abre desde fuera del Perú. Tiene 38 de estas
   estaciones, y en todas su rojo está entre los que se guardan. El de San Regis queda aparte: es menor que el naranja, y
@@ -375,10 +410,11 @@ Alternativas: publicar una curva de probabilidad por estación, y publicar un «
 2. El silencio podría contarse como «no se desbordó». `Fixed:` no existe esa respuesta
    (`test_las_crecidas_en_rojo_se_cuentan_con_dos_respuestas`).
 3. La medida de un desborde podría ser de otro tramo, o de horas después de que el agua salió. `Fixed:` placebo en el estudio,
-   distancia en los casos y `test_si_el_agua_ya_habia_salido_la_medida_no_prueba_que_el_rio_aguanto_hasta_el_rojo`.
-4. El rojo que se muestra podría ser viejo o de otra autoridad. `Fixed:` cada uno lleva quién y cuándo, y se muestran los
-   otros. `Trade-off T86:` nadie avisa cuando el SENAMHI cambia uno: se revisan a mano. La media del día del estudio queda
-   por debajo del pico: `Trade-off T81`.
+   distancia en los casos y `test_una_medida_de_otro_momento_no_dice_con_cuanta_agua_se_desbordo`.
+4. El rojo que se muestra podría ser viejo o de otra autoridad. `Fixed:` cada uno lleva quién y cuándo, el que se compara es
+   de una autoridad (`test_un_rojo_que_no_dice_de_quien_es_no_se_usa_para_comparar_pero_se_muestra`), y se muestran los otros. `Trade-off T86:` nadie avisa cuando el
+   SENAMHI cambia uno, ni comprueba que un enlace sea del medio que se cita: se revisan a mano. La media del día del estudio
+   queda por debajo del pico: `Trade-off T81`.
 5. Los casos envejecen: el cauce cambia y nadie agrega los nuevos. `Trade-off T82:` se cargan a mano, y el documento dice
    hasta qué fecha llegan.
 
@@ -396,6 +432,8 @@ Alternativas: sumar las capas a `data-archive`, y no guardar nada crudo.
 3. Un error del lector que se note después de 90 días ya no se puede corregir. `Trade-off T85:` comparar con lo ya guardado
    descubre un cambio de fecha o de unidad en la fuente, pero no un error del lector, que se repite igual cada noche.
 4. Una corrida mala podría pisar lo bueno. `Fixed:` solo entra un día cuya fecha se confirmó (`test_estaciones_flujo.py` corre
-   los pasos de la rama contra un repositorio de mentira). Sin las capas de sumas no se sabe de qué aparato es cada valor, y no
-   se guarda ningún aparato nuevo (`test_una_noche_sin_las_capas_de_sumas_no_toca_el_archivo_y_falla_en_voz_alta`).
+   los pasos de la rama contra un repositorio de mentira), y solo de un aparato que el registro reconoce
+   (`test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre`). La otra ruta, no guardar la noche si faltan códigos,
+   también deja bien el archivo, pero pierde la noche entera. `Trade-off T87:` un aparato que cambia de verdad tarda tres
+   noches en entrar.
 5. La rama crece sin límite. `Does not apply:` unos 15 MB al año.

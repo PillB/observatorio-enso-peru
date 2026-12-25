@@ -30,7 +30,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from . import archivo, lluvia, modelo, satelite, veredicto
+from . import archivo, lluvia, modelo, registro, satelite, veredicto
 from .archivo import FechaDudosa
 from .salida import anota, escribe
 
@@ -83,14 +83,14 @@ def _familia(molde: str, cuantas: int, trae: Trae, avisos: list[str]) -> dict[in
         return {i: r for i, r in zip(numeros, llegan) if r is not None}
 
 
-def baja_capas(trae: Trae, avisos: list[str]) -> lluvia.Lectura:
+def baja_capas(trae: Trae, avisos: list[str], conocidos: dict[lluvia.Sitio, set[str]]) -> lluvia.Lectura:
     """Las 15 capas diarias y las 16 de sumas. Una capa que falla deja un hueco, no tumba a las demás."""
     capas, sumas = (_familia(molde, n, trae, avisos) for molde, n in
                     ((lluvia.CAPA_DIA, lluvia.DIAS), (lluvia.CAPA_SUMA, lluvia.SUMAS)))
     if not capas:
         raise SinDatos("no llegó ninguna capa diaria del SENAMHI: " + "; ".join(avisos[:3]))
     try:
-        lectura = lluvia.arma(capas, sumas)
+        lectura = lluvia.arma(capas, sumas, conocidos)
     except (KeyError, TypeError, AttributeError, ValueError) as e:
         raise SinDatos(f"las capas del SENAMHI cambiaron de forma: {e!r}") from e
     if not lectura.series:
@@ -99,33 +99,23 @@ def baja_capas(trae: Trae, avisos: list[str]) -> lluvia.Lectura:
     return lectura
 
 
-def solo_conocidos(lectura: lluvia.Lectura, carpeta: Path, avisos: list[str]) -> None:
-    """Si falta alguna capa de sumas, siguen solo los sitios donde se ven los mismos aparatos que ya están archivados.
-
-    Sin las sumas, un aparato archivado con su código se guardaría otra vez con su nombre, y cada copia, a 0 km, daría la
-    razón al aparato trabado. Lo que se deja fuera esta noche no se pierde: las capas vuelven a traer los mismos 15 días.
-    """
-    if lectura.sumas == lluvia.SUMAS:
-        return
-    antes, ahora = archivo.codigos_por_sitio(carpeta), defaultdict(set)
-    for s in lectura.series:
-        ahora[s.punto.sitio].add(s.codigo)
-    quedan = [s for s in lectura.series if ahora[s.punto.sitio] == antes.get(s.punto.sitio)]
-    avisos.append(f"faltan_sumas: llegaron {lectura.sumas} de {lluvia.SUMAS} capas de sumas; {len(lectura.series) - len(quedan)} "
-                  f"de {len(lectura.series)} series no se guardan esta noche, porque no se sabe de qué aparato son")
-    if len(quedan) < MIN_ESTACIONES:
-        raise SinDatos(f"sin las capas de sumas no se sabe de qué aparato es cada valor: {avisos[-1]}")
-    lectura.series = quedan
+def reconoce(lectura: lluvia.Lectura, carpeta: Path, hoy: date, avisos: list[str]) -> None:
+    """Deja solo las series de las que se sabe de qué aparato son (`registro.py`)."""
+    todas, dichos = len(lectura.series), lluvia.Dichos([], lectura.notas)
+    lectura.series = registro.identifica(lectura.series, carpeta, hoy, dichos)
+    if len(lectura.series) < MIN_ESTACIONES:
+        raise SinDatos(f"solo se sabe de qué aparato son {len(lectura.series)} de {todas} series: {'; '.join(dichos.avisos)}")
+    avisos.extend(dichos.avisos)
 
 
 def completa_satelite(carpeta: Path, dias: list[date], trae: Trae, avisos: list[str], notas: list[str]) -> None:
     """Baja solo los días que faltan. Sin satélite el control sigue con las vecinas, y lo dice.
 
-    Un día que la NOAA nunca completó se avisa mientras es reciente; después queda como nota, para no repetir el aviso
-    dos semanas.
+    Un día incompleto se avisa una sola noche, la primera; después queda como nota. Así, tres avisos en cinco noches son tres
+    días sin satélite y no el mismo día contado tres veces.
     """
     for d in dias:
-        donde = avisos if (max(dias) - d).days < ATRASO_DIAS else notas
+        donde = avisos if d == max(dias) else notas
         if satelite.ruta(carpeta, d).exists():
             continue
         try:
@@ -305,8 +295,11 @@ def corre(carpeta: Path, ahora: datetime, trae: Trae, trae_satelite: Trae) -> di
     """Una corrida completa. Las dos funciones de red se pasan para poder probarla sin red."""
     avisos: list[str] = []
     hoy = ahora.astimezone(LIMA).date()
-    lectura = baja_capas(trae, avisos)
-    solo_conocidos(lectura, carpeta, avisos)
+    conocidos: dict[lluvia.Sitio, set[str]] = defaultdict(set)
+    for a in archivo.vivos(carpeta, hoy).values():
+        conocidos[a.lat, a.lon].add(a.codigo)
+    lectura = baja_capas(trae, avisos, conocidos)
+    reconoce(lectura, carpeta, hoy, avisos)
     vacio = not (carpeta / "aparatos.csv").exists()
     dias = [hoy - timedelta(days=k) for k in range(1, lluvia.DIAS + (6 if vacio else 1))]
     ultimo = archivo.fecha_por_archivo(lectura.series, carpeta, hoy)
@@ -397,7 +390,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             doc = corre(a.archivo, a.ahora, _de_donde(a, cliente), red(cliente))
             escribe(a.salida, doc)
-        except (SinDatos, FechaDudosa, ValueError) as e:
+        except (SinDatos, FechaDudosa, registro.CodigosPerdidos, ValueError) as e:
             anota("error", f"pluviómetros: {type(e).__name__}: {e}")
             return 2
     print(f"{doc['hasta']}: {doc['resumen']}")

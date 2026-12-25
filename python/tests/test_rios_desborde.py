@@ -26,7 +26,7 @@ FIX = Path(__file__).parent / "fixtures" / "estaciones"
 ESQUEMA = Path(__file__).resolve().parents[2] / "docs/estaciones/desbordes.schema.json"
 
 
-ROJO = {"valor": 100, "publicado": "2026-01", "fuente": "https://a.gob.pe/x", "emisor": "SENAMHI", "citado": None}
+ROJO = {"valor": 100, "publicado": "2026-01", "fuente": "https://a.gob.pe/x", "emisor": "SENAMHI", "citado": None, "critico": False}
 DICHO = {"valor": 80, "cuando": "2024", "quien": "ANA", "fuente": "https://a.pe/n"}
 
 
@@ -91,7 +91,10 @@ def test_ningun_rojo_vigente_contradice_un_color_que_el_senamhi_dio_despues():
     assert malos == []
 
 
-@pytest.mark.parametrize("codigo, valor", [("4726E508", 720), ("47E0522C", 1200), ("230602", 134.7)])   # Yonán, Tambogrande y Yurimaguas
+VIEJOS = {"Yonán": ("4726E508", 720), "Sayán": ("4724966C", 86), "Tambogrande": ("47E0522C", 1200), "Yurimaguas": ("230602", 134.7)}
+
+
+@pytest.mark.parametrize("codigo, valor", VIEJOS.values(), ids=VIEJOS)
 def test_los_rojos_que_se_dejaron_si_estaban_contradichos(codigo, valor):
     estaciones, casos, _ = rios.lee()
     viejo = next(r for r in estaciones[codigo]["rojo"]["otros"] if r["valor"] == valor)
@@ -105,8 +108,11 @@ def test_los_rojos_que_se_dejaron_si_estaban_contradichos(codigo, valor):
     ({"km": 51}, "a 51 km no es el mismo tramo"), ({"km": -1}, "falta la distancia"), ({"km": None}, "falta la distancia"), ({"declarado": _color("rosado")}, "color declarado"), ({"declarado": _color("rojo", "un diario")}, "color declarado"),
     ({"declarado": {**_color("rojo"), "fuente": None}}, "color declarado"),
     ({"salida": "después"}, "salida fuera de lista"), ({"desborde": "sin_dato", **NADA, "salida": "antes"}, "lo que no se sabe"),
-    ({"nota": "La autoridad dijo que las obras evitaron desbordes."}, "un «no»"), ({"nota": "No se desbordó el 13."}, "un «no»"),
-    ({"nota": "Ese año no hubo desborde."}, "un «no»"), ({"nota": "Fue una falsa alarma."}, "un «no»"),
+    ({"rojoEntonces": {"valor": 0, "quien": "COEN", "fuente": "https://a.pe/r"}}, "rojo de entonces"),
+    ({"rojoEntonces": {"valor": 90, "quien": "un diario", "fuente": "https://a.pe/r"}}, "rojo de entonces"),
+    ({"rojoEntonces": {"valor": 90, "quien": "COEN", "fuente": None}}, "rojo de entonces"),
+    ({"fuenteValor": "https://otro.pe\\@senamhi.gob.pe/x"}, "valor y fuente"),
+    ({"fuenteValor": "https://otro.pe\\senamhi.gob.pe/x"}, "valor y fuente"), ({"fuenteValor": "https://otro.pe/x y"}, "valor y fuente"), ({"fuenteDesborde": "https://a.gob.pe@otro.pe/x"}, "falta la fuente"),
     ({"desborde": "sin_dato", **NADA, "fuenteDesborde": "https://a.pe/d"}, "lo que no se sabe"),
     ({"desborde": "sin_dato", **NADA, "tramo": "mismo"}, "lo que no se sabe"), ({"desborde": "sin_dato", **NADA, "lugar": "Allí"}, "lo que no se sabe"), ({"fecha": "1999-05"}, "isoformat")])
 def test_un_caso_mal_escrito_no_se_publica(cambio, dice):
@@ -114,9 +120,29 @@ def test_un_caso_mal_escrito_no_se_publica(cambio, dice):
         rios.revisa_caso({**_caso(120), **cambio}, {"x": _estacion()})
 
 
+#: Lo que diría una nota para calmar, con las palabras de los partes y de la prensa.
+UN_NO = ("La autoridad dijo que las obras evitaron desbordes.", "No se desbordó el 13.", "Ese año no hubo desborde.", "Fue una falsa alarma.",
+         "El COER informó que con menos de 1.000 no se registraron desbordes.", "El agua no llegó a desbordarse.", "El río no se ha desbordado.",
+         "Los sacos evitaron que se desbordara.", "No hubo inundación.", "Las defensas impidieron que el agua se saliera.", "El alcalde descartó un desborde.",
+         "Pasó sin causar inundaciones.", "Ningún desborde ese día.", "No hay riesgo.", "Nunca se desbordó.", "Tampoco se salió el río.")
+
+
+@pytest.mark.parametrize("dicho", UN_NO)
+def test_ningun_texto_libre_puede_decir_que_no_se_desbordo(dicho):
+    """La nota, el lugar y el cambio de cauce se publican. «La fuente no da la hora del desborde» sí se puede escribir."""
+    cauce = {"desde": "2025-06-01", "nota": dicho, "fuente": "https://a.pe/c"}
+    for revisa in (lambda: rios.revisa_caso(_caso(120, nota=dicho), {"x": _estacion()}), lambda: rios.revisa_caso(_caso(120, lugar=dicho), {"x": _estacion()}),
+                   lambda: rios.revisa_estacion(_estacion(cauce=cauce))):
+        with pytest.raises(rios.DatoMalo, match="solo hay «se desbordó» o «no se sabe»"):
+            revisa()
+    rios.revisa_caso(_caso(120, nota="La fuente no da la hora ni el día exacto del desborde. No nombra la estación."), {"x": _estacion()})
+
+
 MALOS = [({"valor": 0}, "valor y fuente"), ({"valor": -5}, "valor y fuente"), ({"fuente": "http://a.pe"}, "valor y fuente"),
-         ({"emisor": "un diario"}, "quién publica el rojo"), ({"emisor": None}, "quién publica el rojo"),
-         ({"fuente": "https://rpp.pe/x"}, "no es de la autoridad"), ({"fuente": "https://gob.pe.otro.com/x"}, "no es de la autoridad"), ({"publicado": "2026"}, "isoformat"), ({"publicado": "2026-13"}, "month")]
+         ({"fuente": "https://otro.pe\\@senamhi.gob.pe/x"}, "valor y fuente"),
+         ({"emisor": "un diario"}, "de la autoridad|quién publica el rojo"), ({"emisor": None}, "de la autoridad|quién publica el rojo"),
+         ({"fuente": "https://rpp.pe/x"}, "no es de la autoridad"), ({"fuente": "https://gob.pe.otro.com/x"}, "no es de la autoridad"), ({"publicado": "2026"}, "isoformat"), ({"publicado": "2026-13"}, "month"),
+         ({"critico": None}, "dice sí o no")]
 
 
 @pytest.mark.parametrize("cambio, dice", [*MALOS, ({"valor": 120}, "repetido")])
@@ -125,6 +151,17 @@ def test_un_rojo_mal_escrito_no_se_publica_ni_como_el_vigente_ni_como_otro(cambi
     for rojo in ({**ROJO, **cambio, "otros": [otro]}, {**ROJO, "valor": 90, "otros": [otro, {**ROJO, **cambio}]}):
         with pytest.raises(ValueError, match=dice):
             rios.revisa_estacion(_estacion(rojo=rojo))
+
+
+def test_un_rojo_que_no_dice_de_quien_es_no_se_usa_para_comparar_pero_se_muestra():
+    """El SENAMHI publicó 580, y un diario da 950 sin decir quién lo fija."""
+    diario = {**ROJO, "valor": 950, "emisor": None, "citado": "El Pueblo", "publicado": "2026-01-25"}
+    with pytest.raises(rios.DatoMalo, match="tiene que ser de la autoridad"):
+        rios.revisa_estacion(_estacion(rojo={**diario, "otros": [ROJO]}))
+    e = _estacion(rojo={**ROJO, "valor": 580, "otros": [diario]})
+    rios.revisa_estacion(e)
+    f = rios.ficha(e, [_caso(603)], None)
+    assert f["lectura"] == "desde_el_rojo" and "También se publicó: 950 m³/s, según El Pueblo, que no dice quién lo fija (25 ene 2026)." in f["texto"]
 
 
 @pytest.mark.parametrize("cambio, dice", [({"dicho": {**DICHO, "valor": 0}}, "lo que dijo la autoridad"),
@@ -162,7 +199,12 @@ def test_con_un_dato_malo_el_comando_falla_y_no_escribe(tmp_path, monkeypatch, c
     ([_caso(150), _caso(80, "sin_dato")], "desde_el_rojo", 150),                   # el silencio no pone el número
     ([_caso(150), _caso(80, tramo="lejos"), _caso(70, tramo="arriba")], "desde_el_rojo", 150),
     ([_caso(150), _caso(80, confianza="baja")], "desde_el_rojo", 150),
-    ([_caso(130, "sin_dato"), _caso(120, "sin_dato")], "sin_desborde_confirmado", None)])
+    ([_caso(130, "sin_dato"), _caso(120, "sin_dato")], "sin_desborde_confirmado", None),
+    # Una medida de otro momento no dice con cuánta agua salió: cede ante cualquiera que sí lo diga.
+    ([_caso(150), _caso(80, salida="despues")], "desde_el_rojo", 150), ([_caso(150), _caso(80, salida="antes")], "antes_de_la_medida", 80),
+    ([_caso(95), _caso(80, salida="antes"), _caso(70, salida="despues")], "bajo_el_rojo", 95),
+    ([_caso(97), _caso(95, salida="con_menos")], "bajo_el_rojo", 95),
+    ([_caso(130, salida="despues"), _caso(120, salida="despues")], "despues_de_la_medida", 120)])
 def test_el_numero_sale_del_desborde_confirmado_mas_bajo_del_mismo_tramo(casos, lectura, cual):
     f = rios.ficha(_estacion(), _aparte(*casos), None)
     assert f["lectura"] == lectura
@@ -173,75 +215,108 @@ def test_las_crecidas_en_rojo_se_cuentan_con_dos_respuestas():
     """Cinco crecidas, cuatro en rojo; una con desborde aquí. La de otro tramo cuenta como «no se sabe», no como «no»."""
     casos = _aparte(_caso(100), _caso(120, tramo="lejos"), _caso(130, "sin_dato"), _caso(140, "sin_dato"), _caso(99, "sin_dato"))
     f = rios.ficha(_estacion(), casos, None)
-    assert f["enRojo"] == {"total": 4, "conDesborde": 1, "sinSaberse": 3, "conOtroRojo": 0}
-    assert "Llegó al rojo en 4 crecidas revisadas: hay desborde confirmado en 1; de las otras 3 no se sabe." in f["texto"]
+    assert f["enRojo"] == {"total": 4, "conDesborde": 1, "sinSaberse": 3, "conOtroRojo": 0, "conColorMenor": 0}
+    assert "Llegó al rojo en 4 crecidas revisadas: hay desborde confirmado cerca de aquí en 1; de las otras 3 no se sabe." in f["texto"]
 
 
 @pytest.mark.parametrize("casos, frase", [
     ([_caso(130)], "Llegó al rojo en una crecida revisada, con desborde confirmado."),
     ([_caso(130), _caso(140)], "Llegó al rojo en 2 crecidas revisadas, todas con desborde confirmado."),
-    ([_caso(130), _caso(140, "sin_dato")], "Llegó al rojo en 2 crecidas revisadas: hay desborde confirmado en 1; de la otra no se sabe.")])
+    ([_caso(130), _caso(140, "sin_dato")], "Llegó al rojo en 2 crecidas revisadas: hay desborde confirmado cerca de aquí en 1; de la otra no se sabe.")])
 def test_la_cuenta_de_crecidas_en_rojo_se_lee_bien_con_una_y_con_varias(casos, frase):
     assert rios.ficha(_estacion(), _aparte(*casos), None)["texto"].endswith(frase)
 
 
 def test_si_de_ninguna_crecida_en_rojo_se_sabe_no_se_cuenta_como_sin_desborde():
     f = rios.ficha(_estacion(), _aparte(_caso(130, "sin_dato"), _caso(140, "sin_dato")), None)
-    assert f["texto"].endswith("Llegó al rojo en 2 crecidas revisadas, y no se sabe si desbordó.")
+    assert f["texto"].endswith("Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.")
 
 
 @pytest.mark.parametrize("color, lectura, frase", [
     ("naranja", "bajo_el_rojo", "Ya se desbordó con menos agua que el rojo: 169 m³/s"),
-    ("rojo", "desde_el_rojo", "Desborde confirmado con 169 m³/s"), (None, "sin_rojo_publicado", "Desborde confirmado con 169 m³/s")])
+    ("rojo", "desde_el_rojo", "Se desbordó en la crecida del 1 mar 2025, en la que se midieron 169 m³/s."),
+    (None, "sin_rojo_publicado", "Se desbordó en la crecida del 1 mar 2025, en la que se midieron 169 m³/s.")])
 def test_sin_el_numero_del_rojo_vale_el_color_que_dio_la_autoridad(color, lectura, frase):
     """Como en Los Molinos el 17 de febrero de 2026: no hay número, y ese día la estación estaba en naranja."""
     f = rios.ficha(_estacion(rojo=None), [_caso(169, declarado=_color(color) if color else None)], None)
     assert f["lectura"] == lectura and f["texto"].startswith(frase)
-    assert (f"Ese día el SENAMHI la tenía en {color}." in f["texto"]) == (color is not None)
-    assert "No se halló el valor de su rojo" in f["texto"] and f["enRojo"]["total"] == (color == "rojo")
+    assert (f"El 1 mar 2025, el SENAMHI tenía esta estación en {color}." in f["texto"]) == (color is not None)
+    assert "No se halló con cuántos m³/s empieza hoy su rojo." in f["texto"] and f["enRojo"]["total"] == (color == "rojo")
 
 
 def test_una_crecida_que_fue_roja_con_un_rojo_mas_bajo_se_cuenta_y_se_dice():
-    """El rojo de Ocoña subió: una crecida que fue roja con el viejo queda bajo el de hoy. No por eso deja de contar."""
-    rojo = {**ROJO, "valor": 950, "publicado": "2026-01-25", "emisor": None, "citado": "El Pueblo",
-            "otros": [{**ROJO, "valor": 580, "publicado": "2024-01", "emisor": "ANA"}]}
+    """Si el rojo sube, una crecida que fue roja con el viejo queda bajo el de hoy. No por eso deja de contar."""
+    rojo = {**ROJO, "valor": 950, "publicado": "2026-01-25", "otros": [{**ROJO, "valor": 580, "publicado": "2026-12-24", "emisor": "ANA"}]}
     casos = _aparte(_caso(603, declarado=_color("rojo", "COEN")), _caso(1000), _caso(700, "sin_dato", declarado=_color("naranja")))
     f = rios.ficha(_estacion(rojo=rojo), casos, None)
-    assert f["lectura"] == "bajo_el_rojo" and f["enRojo"] == {"total": 2, "conDesborde": 2, "sinSaberse": 0, "conOtroRojo": 1}
-    assert ("Ese día el COEN la tenía en rojo. El rojo más nuevo que se halló es 950 m³/s, según El Pueblo, que no dice quién lo "
-            "fija (25 ene 2026). También se publicó: 580 m³/s, según la ANA (ene 2024).") in f["texto"]
-    assert f["texto"].endswith("todas con desborde confirmado. En una de ellas el rojo de ese día era más bajo que este.")
+    assert f["lectura"] == "bajo_el_rojo" and f["enRojo"] == {"total": 2, "conDesborde": 2, "sinSaberse": 0, "conOtroRojo": 1, "conColorMenor": 0}
+    assert ("El 1 ene 2025, el COEN tenía esta estación en rojo. El rojo con que se compara es 950 m³/s, según el SENAMHI (25 ene 2026). "
+            "También se publicó: 580 m³/s, según la ANA (leído el 24 dic 2026).") in f["texto"]
+    assert f["texto"].endswith("todas con desborde confirmado. En una de ellas, para la autoridad ya era rojo con menos agua que la de este rojo.")
 
 
-@pytest.mark.parametrize("rojas, arriba, frase", [(1, 0, "El rojo de ese día era"), (2, 0, "El rojo de ese día era"), (2, 1, "En 2 de ellas el rojo de ese día era")])
+@pytest.mark.parametrize("entonces, total", [(80, 1), (90, 1), (91, 0), (None, 0)])
+def test_una_crecida_que_paso_el_rojo_que_regia_cuenta_aunque_nadie_escribiera_el_color(entonces, total):
+    """Como en Chosica el 16 de marzo de 2017: 116 m³/s, cuando el límite era 100. Con el de hoy, 120, no llegaba."""
+    r = {"valor": entonces, "quien": "COEN", "fuente": "https://a.pe/r"}
+    f = rios.ficha(_estacion(), [_caso(90, **({"rojoEntonces": r} if entonces else {}))], None)
+    assert f["lectura"] == "bajo_el_rojo" and (f["enRojo"]["total"], f["enRojo"]["conDesborde"], f["enRojo"]["conOtroRojo"]) == (total,) * 3
+    assert (f"Por esos días, el COEN usaba {entonces} m³/s como rojo." in f["texto"]) == bool(total)
+    assert ("con desborde confirmado. En esa, para la autoridad ya era rojo" in f["texto"]) == bool(total)
+
+
+@pytest.mark.parametrize("colores, menor, frase", [
+    (["naranja"], 1, "En esa, la autoridad la tenía en un color más bajo que el rojo."),
+    (["naranja", None], 1, "En una de ellas, la autoridad la tenía en un color más bajo que el rojo."),
+    (["amarillo", "naranja"], 2, "En todas, la autoridad la tenía en un color más bajo que el rojo."), (["rojo"], 0, "no se sabe si se desbordó cerca de aquí.")])
+def test_si_la_autoridad_no_la_tenia_en_rojo_se_dice(colores, menor, frase):
+    """Como en Sayán en abril de 2022: 95,86 pasa el rojo de la ANA, y el SENAMHI lo tenía en naranja."""
+    casos = _aparte(*(_caso(110 + k, "sin_dato", declarado=_color(c) if c else None) for k, c in enumerate(colores)))
+    f = rios.ficha(_estacion(), casos, None)
+    assert f["enRojo"]["conColorMenor"] == menor and f["texto"].endswith(frase)
+
+
+def test_el_naranja_de_una_medida_menor_de_la_misma_crecida_no_contradice_al_rojo():
+    """El lunes, 60 en naranja; el miércoles, 130 sin color. Nadie llamó naranja a los 130."""
+    casos = [_caso(60, "sin_dato", id="a", fecha="2026-03-02", declarado=_color("naranja")), _caso(130, "sin_dato", id="b", fecha="2026-03-04")]
+    k = rios.ficha(_estacion(), casos, None)["enRojo"]
+    assert (k["total"], k["conColorMenor"]) == (1, 0)
+
+
+@pytest.mark.parametrize("rojas, arriba, frase", [(1, 0, "En esa"), (2, 0, "En todas"), (2, 1, "En 2 de ellas")])
 def test_cuantas_tuvieron_otro_rojo_se_lee_bien_con_todas_y_con_algunas(rojas, arriba, frase):
     casos = [_caso(50 + k, "sin_dato", declarado=_color("rojo")) for k in range(rojas)] + [_caso(200 + k, "sin_dato") for k in range(arriba)]
-    assert rios.ficha(_estacion(), _aparte(*casos), None)["texto"].endswith(f" no se sabe si desbordó. {frase} más bajo que este.")
+    assert rios.ficha(_estacion(), _aparte(*casos), None)["texto"].endswith(f" no se sabe si se desbordó cerca de aquí. {frase}, para la autoridad ya era rojo con menos agua que la de este rojo.")
 
 
 def test_si_el_rojo_se_leyo_en_la_prensa_se_dice_quien_lo_cita():
     """Como en Tambogrande: el SENAMHI publica 1.200, y un mes después la prensa le atribuye 1.600."""
     rojo = {**ROJO, "valor": 1600, "publicado": "2026-12-09", "citado": "Andina", "otros": [{**ROJO, "valor": 1200, "publicado": "2026-11-02"}]}
-    assert ("El rojo más nuevo que se halló es 1.600 m³/s, según el SENAMHI, citado por Andina (9 dic 2026). También se publicó: "
+    assert ("El rojo con que se compara es 1.600 m³/s, según el SENAMHI, citado por Andina (9 dic 2026). También se publicó: "
             "1.200 m³/s, según el SENAMHI (2 nov 2026).") in rios.ficha(_estacion(rojo=rojo), [_caso(1300)], None)["texto"]
 
 
 @pytest.mark.parametrize("valor, color, se_dice", [(120, "rojo", False), (80, "naranja", False), (80, "rojo", True), (120, "naranja", True)])
 def test_el_color_de_aquel_dia_solo_se_dice_si_no_calza_con_el_rojo_de_hoy(valor, color, se_dice):
     texto = rios.ficha(_estacion(), [_caso(valor, declarado=_color(color))], None)["texto"]
-    assert (f"Ese día el SENAMHI la tenía en {color}." in texto) == se_dice
+    assert (f"El 1 mar 2025, el SENAMHI tenía esta estación en {color}." in texto) == se_dice
 
 
-@pytest.mark.parametrize("valor, unidad, avisa", [(90.1, "m³/s", True), (109.9, "m³/s", True), (90, "m³/s", False), (110, "m³/s", False), (100.1, "m", False)])
-def test_un_caudal_a_menos_de_diez_por_ciento_del_rojo_se_dice_que_puede_ser_error(valor, unidad, avisa):
-    texto = rios.ficha(_estacion(unidad=unidad), [_caso(valor, unidad=unidad)], None)["texto"]
-    assert ("La diferencia con ese rojo es de menos de 10 %: puede ser error de medir el caudal." in texto) == avisa
+@pytest.mark.parametrize("valor, unidad, salida, avisa", [
+    (90.1, "m³/s", None, True), (109.9, "m³/s", None, True), (90, "m³/s", None, False), (110, "m³/s", None, False), (100.1, "m", None, False),
+    (95, "m³/s", "con_menos", True), (101, "m³/s", "antes", False), (101, "m³/s", "despues", False)])
+def test_un_caudal_a_menos_de_diez_por_ciento_del_rojo_se_dice_que_puede_ser_error(valor, unidad, salida, avisa):
+    """Va pegada al rojo con que se compara, antes de los otros. Con una medida de otro momento no se compara nada."""
+    rojo = {**ROJO, "otros": [{**ROJO, "valor": 60}]}
+    texto = rios.ficha(_estacion(unidad=unidad, rojo=rojo), [_caso(valor, unidad=unidad, salida=salida)], None)["texto"]
+    assert ("(ene 2026). La diferencia es de menos de 10 %: puede ser error de medir el caudal. También se publicó: 60 " in texto) == avisa
+    assert ("La diferencia" in texto) == avisa
 
 
 def test_lo_que_dijo_la_autoridad_va_primero_aunque_no_tenga_dia():
     f = rios.ficha(_estacion(dicho=DICHO), [_caso(120)], None)
     assert f["lectura"] == "bajo_el_rojo"
-    assert f["texto"].startswith("Según la ANA, en 2024 se desbordó cuando llegó a 80 m³/s; no dijo qué día ni dónde. Desborde confirmado con 120")
+    assert f["texto"].startswith("Según la ANA, en 2024 se desbordó cuando llegó a 80 m³/s; no dijo qué día ni dónde. Se desbordó en la crecida del 1 mar 2025, en la que se midieron 120 m³/s.")
     assert rios.ficha(_estacion(dicho={**DICHO, "valor": 130}), [_caso(120)], None)["lectura"] == "desde_el_rojo"
 
 
@@ -281,16 +356,49 @@ def test_solo_se_dice_que_estuvo_mas_alto_si_fue_antes_y_con_mas_agua(otro, dia)
     assert "ya había llegado a" not in rios.ficha(_estacion(), casos, None)["texto"]
 
 
-@pytest.mark.parametrize("valor, salida, lectura, frase", [
-    (120, "antes", "antes_de_la_medida", "El agua ya había salido antes de esa medida: no se sabe con cuánta empezó."),
-    (120, "con_menos", "antes_de_la_medida", "El agua ya había salido con menos caudal: no se sabe con cuánto empezó."),
-    (100, None, "desde_el_rojo", "Con menos agua también pudo desbordarse: no se sabe."),
-    (99, "antes", "bajo_el_rojo", "El agua ya había salido antes de esa medida: no se sabe con cuánta empezó.")])
-def test_si_el_agua_ya_habia_salido_la_medida_no_prueba_que_el_rio_aguanto_hasta_el_rojo(valor, salida, lectura, frase):
-    """Como en Contamana en 2025: la ciudad llevaba dos semanas inundada cuando se midió el nivel, ya en rojo."""
+@pytest.mark.parametrize("valor, salida, lectura, cabeza", [
+    (120, "antes", "antes_de_la_medida", "El río ya se había desbordado cuando se midieron 120 m³/s, el 1 mar 2025: no se sabe con cuánta agua empezó."),
+    (99, "antes", "antes_de_la_medida", "El río ya se había desbordado cuando se midieron 99 m³/s, el 1 mar 2025: no se sabe con cuánta agua empezó."),
+    (120, "despues", "despues_de_la_medida", "El río se desbordó después de que se midieron 120 m³/s, el 1 mar 2025: no se sabe con cuánta agua."),
+    (99, "despues", "despues_de_la_medida", "El río se desbordó después de que se midieron 99 m³/s, el 1 mar 2025: no se sabe con cuánta agua."),
+    (120, "con_menos", "antes_de_la_medida", "Se desbordó en la crecida del 1 mar 2025, en la que se midieron 120 m³/s. El agua ya había salido con menos: no se sabe con cuánta empezó."),
+    (99, "con_menos", "bajo_el_rojo", "Ya se desbordó con menos agua que el rojo: 99 m³/s el 1 mar 2025. El agua ya había salido con menos: no se sabe con cuánta empezó."),
+    (100, None, "desde_el_rojo", "Se desbordó en la crecida del 1 mar 2025, en la que se midieron 100 m³/s. Con menos agua también pudo desbordarse: no se sabe."),
+    (99, None, "bajo_el_rojo", "Ya se desbordó con menos agua que el rojo: 99 m³/s el 1 mar 2025. Con menos agua también pudo desbordarse: no se sabe.")])
+def test_una_medida_de_otro_momento_no_dice_con_cuanta_agua_se_desbordo(valor, salida, lectura, cabeza):
+    """Como en Contamana en 2025: la ciudad llevaba dos semanas inundada cuando se midió el nivel, ya en rojo. Y como en el
+    puente Simón Rodríguez en 2023: se midió subiendo, la noche anterior."""
     f = rios.ficha(_estacion(), [_caso(valor, salida=salida)], None)
-    assert f["lectura"] == lectura and f["texto"].count(frase) == 1
-    assert sum(x in f["texto"] for x in rios.EMPEZO.values()) == 1
+    assert f["lectura"] == lectura and f["texto"].split(" Lugar: ")[0] == cabeza
+
+
+def test_un_desborde_que_no_cuenta_para_la_estacion_se_dice_con_su_motivo():
+    """Como en Socsi: «no se sabe» a secas haría creer que no consta ninguno."""
+    lejos = _caso(120, lugar="Lejos", tramo="lejos", km=84, fecha="2025-05-01")
+    flojo = _caso(90, lugar="Dudoso", confianza="baja", fecha="2024-05-01")
+    f = rios.ficha(_estacion(), [lejos], None)
+    assert f["lectura"] == "sin_desborde_confirmado"
+    assert f["texto"].endswith(" no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Lejos (queda a 84 km), en la crecida del 1 may 2025, con 120 m³/s.")
+    dos = rios.ficha(_estacion(), [lejos, flojo, _caso(130, "sin_dato")], None)["texto"]
+    assert dos.endswith(" Otros desbordes, que aquí no se cuentan: Dudoso (dato dudoso), en la crecida del 1 may 2024, con 90 m³/s; "
+                        "Lejos (queda a 84 km), en la crecida del 1 may 2025, con 120 m³/s.")
+    assert "Lejos (queda a 84 km, dato dudoso), en" in rios.ficha(_estacion(), [{**lejos, "confianza": "baja"}], None)["texto"]
+    assert "que aquí no se cuenta" not in rios.ficha(_estacion(), [_caso(120)], None)["texto"]
+
+
+@pytest.mark.parametrize("unidad, como", [("m³/s", "caudal"), ("m", "nivel"), ("m s.n.m.", "nivel")])
+def test_un_umbral_que_su_boletin_no_llama_rojo_lleva_el_nombre_que_le_da(unidad, como):
+    """Quien abra el enlace no hallará la palabra «rojo»: hallará «caudal crítico de inundación»."""
+    rojo = {**ROJO, "critico": True, "otros": [{**ROJO, "valor": 60}]}
+    texto = rios.ficha(_estacion(unidad=unidad, rojo=rojo), [_caso(120, unidad=unidad)], None)["texto"]
+    assert f"es 100 {unidad}, según el SENAMHI, que lo llama «{como} crítico de inundación» (ene 2026)." in texto
+    assert f"También se publicó: 60 {unidad}, según el SENAMHI (ene 2026)." in texto
+
+
+@pytest.mark.parametrize("citado, frase", [(None, "según la ANA (leído el 24 dic 2026)."), ("La República", "según la ANA, citada por La República (24 dic 2026).")])
+def test_la_tabla_de_la_ana_no_dice_de_cuando_es_el_umbral_y_una_nota_si(citado, frase):
+    rojo = {**ROJO, "emisor": "ANA", "citado": citado, "publicado": "2026-12-24", "otros": []}
+    assert f"El rojo con que se compara es 100 m³/s, {frase}" in rios.ficha(_estacion(rojo=rojo), [_caso(120)], None)["texto"]
 
 
 def test_la_nota_del_caso_que_pone_el_numero_va_en_el_texto_y_las_de_los_demas_no():
@@ -300,18 +408,25 @@ def test_la_nota_del_caso_que_pone_el_numero_va_en_el_texto_y_las_de_los_demas_n
     assert "Lugar: Allí. El rojo" in rios.ficha(_estacion(), [_caso(95)], None)["texto"]
 
 
-def test_sin_rojo_se_dice_en_que_unidad_falta():
-    assert "No se halló el valor de su rojo en m s.n.m." in rios.ficha(_estacion(rojo=None, unidad="m s.n.m."), [_caso(95, unidad="m s.n.m.")], None)["texto"]
+@pytest.mark.parametrize("unidad, frase", [("m³/s", "No se halló con cuántos m³/s empieza hoy su rojo."), ("m", "No se halló con cuántos metros empieza hoy su rojo."),
+                                           ("m s.n.m.", "No se halló a cuántos metros sobre el nivel del mar empieza hoy su rojo.")])
+def test_sin_rojo_se_dice_en_que_unidad_falta(unidad, frase):
+    assert frase in rios.ficha(_estacion(rojo=None, unidad=unidad), [_caso(95, unidad=unidad)], None)["texto"]
 
 
 def test_sin_numero_del_rojo_no_se_dice_que_el_de_ese_dia_era_mas_bajo():
     f = rios.ficha(_estacion(rojo=None), [_caso(120, declarado=_color("rojo"))], None)
-    assert f["enRojo"] == {"total": 1, "conDesborde": 1, "sinSaberse": 0, "conOtroRojo": 0} and "más bajo que este" not in f["texto"]
+    assert f["enRojo"] == {"total": 1, "conDesborde": 1, "sinSaberse": 0, "conOtroRojo": 0, "conColorMenor": 0} and "para la autoridad" not in f["texto"]
+
+
+def test_sin_numero_del_rojo_no_hay_prueba_de_menos_y_manda_la_medida_mas_baja():
+    f = rios.ficha(_estacion(rojo=None), _aparte(_caso(150), _caso(80, salida="antes")), None)
+    assert f["texto"].startswith("El río ya se había desbordado cuando se midieron 80 m³/s")
 
 
 def test_sin_numero_del_rojo_el_agua_que_ya_habia_salido_tambien_se_dice():
     f = rios.ficha(_estacion(rojo=None), [_caso(120, salida="antes", declarado=_color("rojo"))], None)
-    assert f["lectura"] == "antes_de_la_medida" and "Ese día el SENAMHI la tenía en rojo." in f["texto"]
+    assert f["lectura"] == "antes_de_la_medida" and "El 1 mar 2025, el SENAMHI tenía esta estación en rojo." in f["texto"]
 
 
 def test_todo_desborde_confirmado_dice_que_pudo_ser_con_menos_y_toda_estacion_dice_su_rojo():
@@ -320,8 +435,16 @@ def test_todo_desborde_confirmado_dice_que_pudo_ser_con_menos_y_toda_estacion_di
     con = [e for e in doc["estaciones"] if e["desbordeDesde"]]
     assert len(con) >= 25 and all("no se sabe" in e["texto"].split(" Lugar: ")[0] for e in con)
     for e in doc["estaciones"]:
-        rojo = f"El rojo más nuevo que se halló es {rios._un_rojo(e['rojo'], e['unidad'])}." if e["rojo"] else "No se halló el valor de su rojo"
+        rojo = f"El rojo con que se compara es {rios._un_rojo(e['rojo'], e['unidad'])}." if e["rojo"] else "empieza hoy su rojo."
         assert rojo in e["texto"], e["nombre"]
+
+
+def test_ningun_desborde_que_consta_se_queda_sin_decir():
+    """En la página, cada desborde de `casos.json` está contado como confirmado o nombrado aparte."""
+    for e in rios.documento()["estaciones"]:
+        aparte = [c for c in e["casos"] if c["desborde"] == "si" and not rios.confirmado(c)]
+        assert all(rios._uno_aparte(c) in e["texto"] for c in aparte), e["nombre"]
+        assert ("que aquí no se cuenta" in e["texto"]) == bool(aparte), e["nombre"]
 
 
 def _dia(id_: str) -> date:
@@ -329,14 +452,31 @@ def _dia(id_: str) -> date:
     return date.fromisoformat(c["fecha"])
 
 
-def test_lo_que_las_fuentes_dicen_de_los_casos_que_ponen_el_numero():
-    """Leído en las páginas: donde el agua ya estaba afuera al medir, y donde la autoridad dio un color con menos que el rojo de hoy."""
+def test_cuando_salio_el_agua_segun_las_paginas():
+    """Leído en las fuentes, caso por caso: antes de la medida, después, o ya con menos agua."""
     casos = {c["id"]: c for c in rios.lee()[1]}
-    assert {i: casos[i]["salida"] for i in ("coata-2022-02", "ucayali-contamana-2025-04", "rimac-chosica-2017-03-16", "tumbes-eltigre-2023-03-09")} == {
-        "coata-2022-02": "antes", "ucayali-contamana-2025-04": "antes", "rimac-chosica-2017-03-16": "con_menos", "tumbes-eltigre-2023-03-09": "con_menos"}
+    antes = ("coata-2022-02", "ucayali-contamana-2025-04", "rimac-chosica-2017-03-16", "lampa-2022-02", "laleche-puchaca-2023-03-08", "maranon-corralquemado-2023-03")
+    despues = ("chira-psr-2023-04-16", "pachitea-puertoinca-2026-12", "tumbes-caboinga-2024-02-20", "pisco-letrayoc-2024-02-29", "mala-lacapilla-2025-02-21")
+    menos = ("tumbes-eltigre-2023-03-09", "chili-charcani-2019-02-21")
+    leido = {**dict.fromkeys(antes, "antes"), **dict.fromkeys(despues, "despues"), **dict.fromkeys(menos, "con_menos")}
+    assert {i: casos[i]["salida"] for i in leido} == leido
+
+
+def test_el_rojo_de_ocona_es_del_senamhi_y_subio():
+    """El Pueblo, 16 de febrero de 2025: con 950 el río «ingresó en el umbral de alerta roja establecido por el Senamhi». En enero de
+    2024 el mismo SENAMHI daba 580: los 603 de aquel día eran rojos y hoy no lo serían."""
+    e = next(e for e in rios.documento()["estaciones"] if e["nombre"] == "Ocoña")
+    assert e["lectura"] == "bajo_el_rojo" and (e["rojo"]["valor"], e["rojo"]["citado"], [r["valor"] for r in e["rojo"]["otros"]]) == (950, "El Pueblo", [580])
+
+
+def test_lo_que_las_fuentes_dicen_de_los_casos_que_ponen_el_numero():
+    """Leído en las páginas: donde la autoridad dio un color con menos que el rojo de hoy, y donde el agua salió en otro momento."""
     por = {e["nombre"]: e for e in rios.documento()["estaciones"]}
     assert (por["La Capilla"]["lectura"], por["Tambogrande"]["lectura"]) == ("bajo_el_rojo", "bajo_el_rojo")
-    assert por["Ocoña"]["enRojo"]["conOtroRojo"] >= 5 and por["Cirato"]["enRojo"]["total"] == 1
+    assert (por["Puente Simón Rodríguez"]["lectura"], por["Puerto Inca"]["lectura"]) == ("despues_de_la_medida",) * 2
+    assert por["Cirato"]["enRojo"] == {**dict.fromkeys(por["Cirato"]["enRojo"], 0), "total": 1, "sinSaberse": 1, "conOtroRojo": 1}
+    chosica = por["Chosica"]["enRojo"]
+    assert (chosica["total"], chosica["conDesborde"], chosica["conOtroRojo"], por["Sayán"]["enRojo"]["conColorMenor"]) == (7, 1, 1, 1)
     assert _dia("mala-lacapilla-2017-03-17") - _dia("mala-lacapilla-2017-03-10") == timedelta(days=7)
 
 
@@ -346,7 +486,7 @@ def test_si_no_alcanza_para_saber_si_los_desbordes_coinciden_con_la_estacion_se_
     h = {"placebo": {"p": p, "n": 5}, "explica": explica}
     f = rios.ficha(_estacion(), [_caso(120)], h)
     assert f["respondeAlCaudal"] is responde and f["historial"] is None
-    dice = "hay 5 desbordes registrados en su río con caudal medido aquí: no alcanzan para saber si coinciden"
+    dice = "tiene 5 desbordes de su río en días con caudal medido aquí, de 1981 a 2025."
     assert (dice in f["texto"]) == (p is not None and not explica)
 
 
@@ -362,11 +502,6 @@ def test_ningun_texto_invita_a_confiarse():
     prohibido = ("falsa alarma", "seguro por debajo", "sin peligro", "no hay peligro", "ignorar", "nivel real", "no se desborda", "..", "  ")
     assert [p for p in prohibido if p in todo] == []
     assert all("no prueba que no se desborde" in e["texto"] for e in doc["estaciones"] if e["desbordeDesde"] is None)
-
-
-def test_ninguna_nota_dice_que_un_rio_no_se_desbordo():
-    notas = [c["nota"] for c in rios.lee()[1] if c["nota"]]
-    assert len(notas) >= 60 and [n for n in notas if rios.DICE_NO.search(n)] == []
 
 
 def test_los_numeros_se_escriben_con_coma_decimal():
