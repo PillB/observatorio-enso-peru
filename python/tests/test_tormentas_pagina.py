@@ -23,6 +23,8 @@ from test_tablero_pantallas import (  # noqa: F401
     sitio,
 )
 
+pw = pytest.importorskip("playwright.sync_api")
+
 DOC = EJEMPLOS["tormentas"]
 PIURA = (-5.1945, -80.6328)
 
@@ -294,13 +296,13 @@ def test_un_lugar_en_riesgo_que_deja_de_verse_no_parece_a_salvo(abre):
     import copy
     page, api = abre()
     _guarda_el_mas_probable(page)
-    page.wait_for_function("document.title.startsWith('(1 en riesgo) ')")
+    pw.expect(page).to_have_title(re.compile(r"^\(1 en riesgo\) "))
     ciego = copy.deepcopy(DOC)
     for v in ciego["ventanas"]:
         _sin_dato(v["malla"])
     api.docs["tormentas"] = _corrido(ciego, timedelta(minutes=10))
     espera_el_pedido_siguiente(page, api)
-    page.wait_for_function("document.title.startsWith('(1 sin dato) ')")
+    pw.expect(page).to_have_title(re.compile(r"^\(1 sin dato\) "))
     assert "sin dato" in page.locator("#anuncio").inner_text()
 
 
@@ -413,7 +415,7 @@ def test_al_irse_y_volver_el_titulo_de_la_pestania_no_se_ensucia(abre):
     page, _ = abre()
     limpio = page.title()
     _guarda_el_mas_probable(page)
-    page.wait_for_function("document.title.startsWith('(1 en riesgo) ')")
+    pw.expect(page).to_have_title(re.compile(r"^\(1 en riesgo\) "))
     page.evaluate("location.hash = '#/'")
     page.locator("[data-clase]").wait_for(state="detached")
     assert page.title() == limpio
@@ -433,7 +435,7 @@ def test_un_calculo_nuevo_no_cierra_lo_que_alguien_esta_leyendo(abre):
     api.docs["tormentas"] = _corrido(otro, timedelta(minutes=10))
     antes = page.locator("#to-texto").inner_text()
     espera_el_pedido_siguiente(page, api)
-    page.wait_for_function("(antes) => document.querySelector('#to-texto').innerText !== antes", arg=antes)
+    pw.expect(page.locator("#to-texto")).not_to_have_text(antes, use_inner_text=True)
     assert page.locator("#to-texto").get_attribute("open") is not None
     assert page.evaluate("document.activeElement.id") == "to-texto-abre"
 
