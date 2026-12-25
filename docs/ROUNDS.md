@@ -3,6 +3,112 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Dengue: qué distritos mirar primero
+
+Encargo del propietario: los proyectos de ciencia de datos conversados con especialistas, con un modelo de teoría, pruebas hacia
+atrás en varios periodos y el registro de lo dicho contra lo ocurrido. Este es el del dengue: los especialistas dijeron que un mapa
+de casos no les alcanza para decidir. El método y sus cifras están en [dengue](tablero/dengue.md). Este PR trae los datos; la línea y
+la página van en otro.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Fallas pasadas que toca (`AGENT.md`, sección 6): una fuente que cambia de forma en silencio, un vacío leído como «no hay», y cifras a medio llegar. Por eso cada lectura se suma contra la tabla nacional y «sin casos» se distingue de «no respondió» | `test_tablero_dengue.py` |
+| R1 | Meta: decir dónde se esperan más casos y dónde puede empezar un brote, y ganar al mapa de casos en lo segundo. Puertas: G0, G0b, G1, G1b (dos fuentes nuevas), G2, G3a, G3b, G5, G6 y G7; con la página se abrirá G4. Roles: ARC, QRE, SEC, PRL, ADV, UXA, DOM y DSV | `test_tablero_dengue_entrena.py` |
+| R1, G0b | Gap: la necesidad sale de una conversación con especialistas del equipo, sin fecha ni decisión concreta anotadas. No se sabe cuántos distritos puede atender quien use la lista. La prueba chica que lo resolvería: mostrarla a tres personas que deciden dónde intervenir y preguntar qué harían distinto que con el mapa de casos | Sin prueba: falta esa conversación |
+| R2 | Cinco temas leídos y sus citas comprobadas por dos revisores aparte: de 70 hallazgos, 47 se confirmaron, 20 se corrigieron, 1 se refutó y 2 no se pudieron comprobar. Lo más parecido (Singapur y la costa norte del Perú) da poco margen sobre los casos recientes, y más en los inicios | Sin prueba: es lectura |
+| R3 | Diez rondas de rutas, abajo | Las fechas de 2021 a 2026 de `den_modelo.json` |
+| R4 | Diez formas de fallar, abajo | Abajo |
+| R5 | Lector, modelo, listas, registro de aciertos y corrida diaria | Las del PR |
+| R6 | 216 errores puestos a propósito, y las pruebas detectan todos. De los primeros 108, 4 pasaron sin que nada fallara (muchas semanas buenas tapaban las malas, los avisos del juicio no llegaban al documento, el umbral de los inicios y una condición que sobraba). Tras cada revisión se sumó al menos uno por cada límite nuevo | Las mismas |
+| R7 | Un ajuste de temperatura con error de 10 °C tomaba 0,0 °C por dato faltante; ahora se equivoca en 0,75 °C. La fórmula del ajuste ignoraba un tope; corregida, el resultado no cambió | `test_tablero_dengue_entrena.py` |
+| R7, revisión | Seis revisores en sesiones aparte vetaron cuatro puertas (G2, G3b y dos veces G5). Otros seis, sobre lo corregido, vetaron una (G6). Otros seis, sobre eso, ninguna, y un repaso corto de cinco tampoco. Lo que encontraron y cómo quedó, abajo | Abajo |
+| R8 | Informe en el PR. Sin verificar: el acierto con listas publicadas de verdad, que recién se puede medir desde el 6 de febrero de 2027; y el primer cambio de año | Sin prueba: es un informe |
+
+**Rondas de R3**
+
+| Ronda | Pregunta | Respuesta |
+|---|---|---|
+| 1 | ¿Sirve un índice con pesos fijos de casos, agua, pobreza y clima? | No: sus 50 primeros captan 3,9 % de los casos; los del mapa, 69,9 % |
+| 2 | ¿Un modelo gana al mapa de casos? | En los distritos con más casos, por 1 a 2 puntos; en los inicios, por 7 a 13 |
+| 3 | ¿Suman el agua del censo, la lluvia y la temperatura del momento? | No de forma estable: el signo de la lluvia cambia de un año a otro |
+| 4 | ¿Y los cortes de agua de la SUNASS? | No se ve asociación en las semanas siguientes |
+| 5 | ¿Un modelo de teoría pierde contra árboles de decisión? | Empata en casos y pierde hasta 5 puntos en inicios |
+| 6 | ¿Y de la quinta a la octava semana? | La ventaja crece, pero el rango es muy ancho: no se ofrece |
+| 7 | ¿Aguanta el atraso de la notificación y las casillas tapadas? | Sí: cambia menos de un punto en casos y hasta dos en inicios |
+| 8 | ¿Y con el brote de noviembre y diciembre? | Gana al mapa (63,7 contra 56,6 %), pero su número se queda corto |
+| 9, tras la primera revisión | ¿Cuánto acierta la lista «puede empezar» tal como se publica, y no otra de 50 distritos? | Encuentra 55,6 % de los inicios, no el 59,5 % que decía el documento. Contra un mapa de dos semanas gana en 2023 y 2024; los demás años no hay una diferencia clara |
+| 10, tras la segunda | ¿Y si «más casos» solo tiene distritos que ya tienen 10 casos, para que ninguno salga en dos listas? | Capta 68,1 % en vez de 68,4 %, con menos distritos en semanas tranquilas, y su ventaja sobre los mapas no cambia (2,1 y 0,8 puntos) |
+
+**Lo que encontró la revisión**
+
+| Hallazgo | Cómo quedó | Prueba |
+|---|---|---|
+| Un salto falso de la fuente se publicaba sin aviso, y su corrección se rechazaba después | Una lectura que cambia más de lo creíble espera a que tres cortes la repitan (T78); el salto de un solo distrito se avisa | `test_un_salto_que_dura_un_dia_no_entra_y_su_correccion_si`, `test_un_distrito_que_se_dispara_se_avisa` |
+| Si fallaban las pruebas o la subida, no se abría ninguna incidencia | Un trabajo aparte mira la rama, no lo que armó la corrida; y el vigilante de cada 6 horas mira también el sitio | `test_que_falla_llega_a_la_vigilancia`, `dengue-vigila.test.mjs` |
+| Las cifras no traían su intervalo ni su número de casos, y la de «puede empezar» era de otra lista | Todas salen de `den_modelo.json`, con intervalo, y miden la lista que se publica | `test_la_lista_publicada_se_cuenta_entera` |
+| «Baja» acertó 43 de cada 100 veces en 2026 | Ya no se dice si un distrito sube o baja | `docs/tablero/contrato/dengue.schema.json` no lo admite |
+| Unos 50 distritos con 10 casos o más no salían en ninguna lista | Lista `otros` | `test_mas_casos_y_otros_tienen_a_todos_los_que_ya_tienen_casos` |
+| De lo pronosticado se podía deducir un conteo de 1 a 4 | El modelo ya no lo recibe | `test_restar_no_revela_lo_que_se_tapo` |
+| En enero, las listas de diciembre quedaban sin comprobar para siempre | El año se cierra con el Observatorio, y una lista que ya no se puede comprobar se cuenta como perdida | `test_cerrar_el_anio_completa_diciembre_y_apaga_el_aviso` |
+| La vigilancia del acierto solo miraba los casos, contra el mapa más fácil y con toda la historia junta | Mira casos y brotes, contra el mejor de los dos mapas y en las últimas doce semanas | `test_se_juzga_lo_de_ahora_y_no_lo_de_antes` |
+| Faltaba el crédito de la temperatura (ERA5-Land) | En los documentos y en las licencias | `test_los_ejemplos_del_contrato_son_lo_que_escribe_el_programa` |
+
+**Lo que encontró la segunda revisión, sobre lo corregido**
+
+| Hallazgo | Cómo quedó | Prueba |
+|---|---|---|
+| Veto: en semanas tranquilas un distrito podía salir en dos listas, el contrato nuevo lo rechazaba y la lista se habría congelado meses. Pasaba en 256 de 413 semanas desde 2019, y no en la muestra, que es del pico | Las listas ya no comparten distritos y se midieron de nuevo | `test_una_semana_tranquila_tambien_se_publica` |
+| Una carga falsa repartida en dos semanas, o un distrito borrado, pasaban sin aviso | Cada distrito se compara con su lectura anterior: `den-salto` y `den-borrado` | `test_una_carga_repartida_en_varias_semanas_se_avisa_siete_dias`, `test_un_distrito_que_desaparece_se_avisa` |
+| El aviso de un cambio grande duraba una corrida, y su incidencia se cerraba sola | Se guarda con su corte y dura siete días; la incidencia solo la cierra una corrida que terminó bien | La misma, y `dengue-vigila.test.mjs` |
+| Lo leído y lo sellado se guardaban aunque la lista no cumpliera su contrato | Se deshace todo lo de esa lectura; el año cerrado se conserva | `test_si_la_lista_no_cumple_su_contrato_no_queda_nada_de_esa_lectura` |
+| Tras unos días con la fuente caída, la vigilancia culpaba al sitio | Mira desde cuándo la rama tiene una lista más nueva que la del sitio | `dengue-vigila.test.mjs` |
+| Dos años después, lo comprobado salía como perdido | Se leen todos los años del archivo | `test_lo_comprobado_hace_dos_anios_se_sigue_contando` |
+| 13 de 38 errores nuevos puestos a propósito no hacían fallar nada | Pruebas en cada límite | Las del PR |
+| Cifras que decían de más: los mapas de noviembre se midieron sin los conteos de 1 a 4, y «le ganó por poco» en años que perdió | Corregidas en [dengue](tablero/dengue.md), con lo que no se puede rehacer dicho aparte | Sin prueba: es texto |
+
+**Lo que encontró la tercera, sin vetos**
+
+| Hallazgo | Cómo quedó | Prueba |
+|---|---|---|
+| Borrar las cuatro últimas semanas de 7 de los 50 distritos no avisaba: Trujillo y Chiclayo salían de la lista en silencio. Se comparaban las doce semanas juntas, y pesan más las últimas | Se comparan también las cuatro últimas: con tres o cuatro borradas avisan los 50 | `test_un_cambio_en_las_cuatro_ultimas_semanas_se_avisa_aunque_las_doce_no_cambien_tanto` |
+| Si la sala seguía en diciembre después de cerrar el año con el Observatorio, la corrida se caía con un error del programa | La lectura vieja se rechaza por su nombre y no pisa el año cerrado | `test_un_corte_de_diciembre_no_vuelve_a_abrir_un_anio_cerrado` |
+| Del 13 al 15 de enero podía no haber lista: el cierre contaba las semanas terminadas, y el modelo solo usa las que llevan cuatro días así | Los dos cuentan igual (`usables`) | `test_el_anio_se_cierra_solo_cuando_falta_y_ya_se_puede` |
+| Del 6 al 12 de enero la lista sale con un corte nuevo y casos de diciembre | Aviso `den-semana-vieja` | `test_un_corte_nuevo_con_semanas_viejas_se_avisa` |
+| Una corrección de todo el país daba 140 avisos y una incidencia más larga de lo que GitHub admite | Se nombran los diez distritos que más cambiaron y se cuentan los demás | `test_si_cambian_muchos_distritos_se_nombran_los_diez_mayores` |
+| Con una o dos semanas del año, comparar distritos avisaba de unos seis sin motivo | Primero se dejó de comparar hasta la cuarta semana; el repaso lo cambió, abajo | `test_con_pocas_semanas_del_anio_se_pide_mas_diferencia` |
+| Tras ocho días sin fuente, una carga en las dos semanas nuevas pasaba sin aviso | El salto se busca en las dos últimas semanas | `test_una_carga_en_las_dos_ultimas_semanas_tambien_se_avisa` |
+| La alarma de «más casos» se había medido contra mapas con los conteos completos, y el registro guarda mapas sin los de 1 a 4. En semanas tranquilas uno de ellos es la misma lista | Las dos cifras se dicen, y también que esa alarma no prueba que la lista le gane a un mapa | Sin prueba: es texto |
+| Un libro del Observatorio con otra forma se habría bajado dos veces al día, y una orden vieja de Actions («##[») pasaba al registro | Cualquier tropiezo al leerlo deja su nota, y el texto de fuera se limpia | `test_un_libro_que_cambio_de_forma_tampoco_se_baja_dos_veces`, `test_lo_que_diga_la_fuente_no_da_ordenes_a_la_corrida` |
+| Cuatro errores puestos a propósito y uno en el flujo no hacían fallar nada | Una prueba para cada uno | Las del PR |
+
+**Lo que encontró el repaso corto, sin vetos**
+
+| Hallazgo | Cómo quedó | Prueba |
+|---|---|---|
+| Al dejar de comparar distritos en enero, borrarle a uno sus semanas de 2027 no avisaba en ninguno de los 50, y 40 salían de la lista | Se compara siempre, y con menos de cuatro semanas se piden 200 casos de diferencia si pierde y 500 si gana. Son los límites con que dos lecturas de diciembre a ocho días no avisan nada; con otras no se ha probado | `test_con_pocas_semanas_del_anio_se_pide_mas_diferencia` |
+| Borrar las dos últimas semanas de 8 de los 50 no avisaba, y T78 no lo decía | Se miran también las dos últimas, con esos mismos límites: queda uno. Lo que sigue sin avisarse está en T78, con sus cifras | `test_un_cambio_en_las_dos_ultimas_semanas_se_avisa` |
+| Con el año cerrado por el Observatorio, una lectura de enero con fecha nueva y una semana menos tumbaba la corrida | Se rechaza: no puede ir detrás de lo guardado, venga de la sala o del Observatorio | `test_un_corte_de_diciembre_no_vuelve_a_abrir_un_anio_cerrado` |
+| Tres clases de libro roto se seguían bajando dos veces al día. Y un libro cortado por la red, que con pedirlo otra vez se arregla, dejaba bloqueada esa edición | Uno que llega cortado se pide de nuevo. Con uno que llega entero, sea cual sea el tropiezo, queda la nota | `test_un_libro_que_llego_cortado_no_cuenta_como_libro`, `test_un_libro_que_cambio_de_forma_tampoco_se_baja_dos_veces` |
+| «Que la primera alarma no suene dice que el modelo no se dañó»: en semanas tranquilas no dice nada | Corregido, con lo que pasa si el orden del modelo se cambia al azar | Sin prueba: es texto |
+| Los diez distritos nombrados no eran siempre los que más cambiaron, y un error en ese orden no hacía fallar nada | Se ordenan por su cambio mayor | `test_el_que_mas_cambio_en_doce_semanas_se_nombra_primero`, `test_si_cambian_muchos_distritos_se_nombran_los_diez_mayores` |
+| Si un distrito saltaba otra vez un mes después, con la incidencia abierta no se decía | El aviso lleva la fecha de la semana que saltó | `test_una_carga_en_las_dos_ultimas_semanas_tambien_se_avisa` |
+
+Al escribir las pruebas de la primera revisión aparecieron dos fallas más: el vigilante del sitio medía la edad de la lista de la rama, que se rehace dos veces al
+día, y no habría avisado nunca; y solo se comparaban diez de las doce semanas que mira el modelo.
+
+### Decision red team
+
+1. Los 50 primeros son los distritos grandes que todos conocen: ahí el modelo gana apenas 2,1 puntos al mapa de cuatro semanas y 0,8 al de dos. Does not apply: por eso hay dos listas, y la segunda es la que el mapa no contesta.
+2. La mayoría de los marcados en «puede empezar» no tendrá un brote, y quien la use dejará de creerle. Trade-off T75.
+3. En un año sin precedente el modelo extrapola y se queda corto. Fixed: cada número va con su rango, no se da un total esperado del país y dos códigos avisan si el rango o el orden fallan (`test_se_avisa_si_un_mapa_de_casos_acierta_mas`, `test_se_avisa_si_el_rango_no_se_cumple`).
+4. Un departamento deja de notificar y su distrito baja en la lista, justo cuando está saturado. Fixed: `den-silencio` (`test_un_departamento_que_se_calla_se_avisa`). Un distrito que pierde la mitad de sus casos ya leídos también se avisa (`den-borrado`). Gap: uno que deja de notificar semanas nuevas dentro de un departamento que sigue no se detecta. Se midió: de 3 559 semanas con 50 casos o más, en 1,5 % los casos cayeron a menos de 40 %, y solo una de cada 40 de esas caídas rebotó, así que casi siempre son bajas de verdad.
+5. La tabla del atraso sale de una sola semana de un brote grande. Fixed: con otra tabla cambia uno de los 50 primeros como mucho, y `cortes.json` guarda cada corte. Gap: el atraso propio de cada departamento, que se podrá medir con unos meses de archivo.
+6. Si se fumiga donde la lista dice, ahí habrá menos casos y parecerá que falló. Gap: hace falta un registro de lo que se hizo en cada distrito, y no existe.
+7. Contradice al puntaje por departamento que otra persona del equipo propuso. Does not apply: aquel ordena departamentos por peligro, daños y capacidad; este, distritos por casos esperados. La página dirá qué ordena.
+8. Con los datos publicados se descubre un número de 1 a 4 casos. Fixed: las casillas se tapan antes del cálculo, así que con los archivos de este programa ni una resta ni lo pronosticado las descubren (la página del CDC sí las da), y no se guarda la semana que corre, cuando el total del país podría deberse a pocos distritos (`test_restar_no_revela_lo_que_se_tapo`, `test_el_archivo_no_guarda_la_semana_que_corre`).
+9. La forma del modelo se eligió con los mismos años que se muestran, así que su ventaja está inflada. Gap: la página lo dice, y solo lo resuelve el registro de lo pronosticado, desde febrero de 2027.
+10. Quien ya mira un mapa de dos semanas gana poco: fuera de 2023 y 2024 no hay una diferencia clara. Gap: se dice con sus cifras por año. Si con las listas de verdad encuentra menos brotes que un mapa, una incidencia lo dice; en «más casos» esa alarma casi no puede sonar, y también se dice.
+
 ## 2026-12-25 · Los avisos del SENAMHI que el sitio no mostraba
 
 Encargo del coordinador, urgente: faltaba el aviso rojo 537 (lluvias en Arequipa, Moquegua y Tacna desde el 26). Al medirlo
