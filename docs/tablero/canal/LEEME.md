@@ -28,6 +28,19 @@ propio documento, como `docs/tablero/subpestanas.md`.
    equipo pregunta; no elige el lugar por su cuenta. Las maquetas de Mirloct van en `maquetas-mirloct/`.
 7. **Esto es público.** No van nombres de personas u organizaciones, cifras internas, claves ni enlaces privados.
 
+## Si necesitas una tabla o una base de datos
+
+No la crees: el equipo de PillB revisa el diseño, lo prueba y la crea. Deja un `Pedido` con:
+
+1. Qué pregunta responde y en qué lugar del tablero se ve. Por qué no alcanza un archivo del repositorio o una tabla que ya existe.
+2. Las columnas, con tipo, unidad, clave y un ejemplo inventado. Si algún dato no es público, dilo.
+3. Quién escribe, quién lee y desde qué archivo.
+4. Cuántas filas entran por día, cuántas lecturas y escrituras hace cada visita y cada corrida, y cuánto tiempo se guardan.
+   El sitio usa planes gratuitos con límite diario.
+5. Las consultas que harás, para decidir los índices, y qué se ve si la base no responde.
+
+Mientras tanto se puede trabajar con una base local y datos inventados.
+
 ## Cómo enterarse de lo nuevo
 
 - Al empezar cada sesión y antes de abrir un PR: leer los comentarios nuevos y el archivo del otro equipo.
