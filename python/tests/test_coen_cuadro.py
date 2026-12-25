@@ -182,6 +182,19 @@ def test_a_topic_the_reader_does_not_know_never_becomes_the_one_next_to_it():
     (TABLES["lluvias-monobamba-2026"].replace("DIST.", "DTO.").replace("DPTO.", "REGIÓN").replace("PROV.", "PCIA."),
      "cifras fuera de un cuadro"),
     (TABLES["lluvias-monobamba-2026"].replace("35           35                 2000", ""), "un cuadro sin cifras"),
+    # Con una subsección nueva delante, el cuadro pasa a ser el 3.2: eso no es «sin daños». Tampoco, una sección vacía.
+    (TABLES["lluvias-monobamba-2026"].replace("4.1", "\n 3.2"), "la sección de daños no trae el cuadro"),
+    (TABLES["lluvias-monobamba-2026"].replace("4.1", "3.1 Evaluación\n En proceso.\n 3.2"),
+     "la sección de daños no trae el cuadro"),
+    ("3. EVALUACIÓN DE DAÑOS:\n\n 3.2 Información contextual\n 40 personas\n", "la sección de daños no trae el cuadro"),
+    # Paucarcolla, octubre de 2026: «COBERTURA NATURAL DESTRUIDA 150», sin decir de qué.
+    (TABLES["incendio-paucarcolla-2026"], "la única cifra no dice su unidad"),
+    # Después de un cuadro, una línea que termina en una cifra separada de su nombre es de otro que no se entiende.
+    (TABLES["lluvias-monobamba-2026"] + "\n         DAÑOS MATERIALES          VIVIENDA\n         Techos dañados            12\n",
+     "cifras fuera de un cuadro"),
+    # Un archivo dañado: leerlo tardaría minutos.
+    (TABLES["lluvias-monobamba-2026"].replace("DIST. MONOBAMBA", "DIST. MONOBAMBA" + "   7" * 300), "una línea demasiado larga"),
+    (TABLES["lluvias-monobamba-2026"].replace("DPTO.", "\n".join(["(m)  " * 30] * 60) + "\n DPTO."), "un cuadro demasiado ancho"),
 ])
 def test_a_table_that_is_not_understood_is_left_blank_and_says_why(report, why):
     pdf = C.coen_pdf(report)
@@ -193,6 +206,29 @@ def test_a_report_without_figures_is_read_as_such():
     for told in ("No se reportan daños", "• Viviendas\n • Cobertura natural destruida"):
         assert C.coen_pdf(f"3. EVALUACIÓN DE DAÑOS:\n 3.1 Reporte de daños\n Actualizado al 5 de mayo de 2026\n {told}\n"
                           " Fuente: REPORTE N.º 12\n 3.2 Información contextual\n 40 personas\n")["danos"] == {}
+
+
+def test_what_a_report_tells_without_a_figure_or_a_unit_is_said_in_the_row():
+    # Paucarcolla, junio de 2025: la ficha «SI/NO» marca «Lesionados (Heridos)  SI», sin cantidad.
+    form = TABLES["frio-paucarcolla-2025"]
+    assert C.coen_pdf(form) == {**C.coen_pdf(form), "danos": {}, "nota": E.MARKED_NOTE}
+    calm = form.replace("SI  ", "NO  ")
+    assert calm != form and C.coen_pdf(calm)["nota"] == ""
+    # Lo que el catálogo no guarda (agua, turismo, puentes) no es un daño que le falte a la fila.
+    assert C.coen_pdf(calm.replace("Puentes (unidad)                                  NO", "Puentes (unidad)                                  SI")
+                      )["nota"] == ""
+    # San Damián, agosto de 2025: «COBERTURA NATURAL DESTRUIDA 100», sin unidad. Lo demás se publica y la fila lo dice.
+    pdf = C.coen_pdf(TABLES["incendio-san-damian-2025"])
+    assert pdf["danos"]["total"] == pdf["danos"]["san damian"] == {"Damnificados": 3, "ViviendasDestruidas": 1}
+    assert pdf["nota"] == E.NO_UNIT_NOTE
+    # Con otra unidad («UNIDAD», «TM») sí se sabe qué es: algo que el catálogo no guarda.
+    known = TABLES["incendio-san-damian-2025"].replace("NATURAL\n", "NATURAL\n" + " " * 81 + "(UNIDAD)\n")
+    assert C.coen_pdf(known)["danos"] == pdf["danos"] and C.coen_pdf(known)["nota"] == ""
+
+
+def test_a_district_without_its_level_is_not_part_of_the_province():
+    t = TABLES["lluvias-monobamba-2026"].replace("DIST. MONOBAMBA", "      MONOBAMBA")
+    assert C.coen_pdf(t)["danos"]["monobamba"] == {"Afectados": 35, "ViviendasAfectadas": 35, "KmVias": 2}
 
 
 def test_the_detail_of_each_person_is_not_a_table():
@@ -243,10 +279,10 @@ def test_an_unknown_word_is_skipped_only_if_respecting_it_is_worse():
     # por alto, 4 + (x - 10) / 2 + (x - 15): lo mismo en x = 20,3.
     gs = _centred(("persona", 10), ("otros", 30), loose=True)
     cols = [Q.Column(0, "afectada"), Q.Column(0, "fallecida")]
-    assert Q._readings(gs, cols, [10, 20])[0][2] == ("Afectados", "Fallecidos")
-    assert Q._readings(gs, cols, [10, 20.6])[0][2] == ("Afectados", None)
+    assert Q._readings(gs, cols, [10, 20])[0][-1] == ("Afectados", "Fallecidos")
+    assert Q._readings(gs, cols, [10, 20.6])[0][-1] == ("Afectados", None)
     # Una palabra conocida no se pasa por alto.
-    assert [r[2] for r in Q._readings(_centred(("persona", 10), ("otros", 30)), cols, [10, 20])] == [("Afectados", None)]
+    assert [r[-1] for r in Q._readings(_centred(("persona", 10), ("otros", 30)), cols, [10, 20])] == [("Afectados", None)]
 
 
 def test_the_total_row_wins_over_the_sum_of_the_rows_below():
@@ -285,7 +321,7 @@ def test_the_record_of_an_unread_table_says_so_and_is_counted():
                        EnsoCalendar.from_files(FIX / "igp-icen.txt", FIX / "cpc-oni.txt"), unread=unread))
     assert [(r["Date"], r["ViviendasDestruidas"], r["Afectados"], r["ImpactoReportado"]) for r in rows] == [
         ("2025-10-06", None, None, "sin leer")]
-    assert rows[0]["Descripción"].endswith(C.UNREAD_NOTE)
+    assert rows[0]["Descripción"].endswith(E.UNREAD_NOTE)
     assert unread == {"leidos": 1, "el número de cifras no cuadra con el de columnas": 1}
 
 
@@ -388,10 +424,13 @@ def test_the_published_manifest_counts_the_unread_tables():
 
 
 def test_every_published_row_of_an_unread_report_says_so(published_rows):
-    told = {(r["ImpactoReportado"], any(map(r.get, E.IMPACT_COLUMNS))) for r in published_rows if C.UNREAD_NOTE in r["Descripción"]}
-    assert ("sin leer", False) in told <= {("sin leer", False), ("si", True)}  # «si»: las cifras son de otra fuente
-    unread = [r for r in published_rows if r["ImpactoReportado"] == "sin leer"]
-    assert len(unread) > 50 and all(C.UNREAD_NOTE in r["Descripción"] for r in unread)
+    # Lo dice al comienzo la fila que no tiene ninguna cifra, y solo ella: con las de otra fuente se contradiría.
+    ids = lambda ok: {r["Id"] for r in published_rows if ok(r)}  # noqa: E731
+    unread = ids(lambda r: r["ImpactoReportado"] == "sin leer")
+    assert len(unread) > 50 and not unread & ids(lambda r: any(r[c] for c in E.IMPACT_COLUMNS))
+    assert unread == ids(lambda r: r["Descripción"].startswith(E.UNREAD_NOTE)) == ids(lambda r: E.UNREAD_NOTE in r["Descripción"])
+    also = ids(lambda r: E.UNREAD_TOO in r["Descripción"])
+    assert also and also <= ids(lambda r: r["ImpactoReportado"] == "si")
 
 
 def test_a_death_that_only_a_second_report_counts_is_published(published_rows):

@@ -211,19 +211,21 @@ pendiente.
 
 **Cifras de daños del COEN.** La copia de esa capa termina en mayo de 2026 y no trae todas las emergencias. Donde falta, las
 cifras salen del cuadro de daños del PDF del COEN (`enso/historico/coen_cuadro.py`), que casi siempre se titula «3.1 Reporte
-de daños». El PDF llega como texto, sin decir qué encabezado va sobre qué cifra. El lector cuenta las columnas por su palabra de estado («AFECTADA», «DESTRUIDA»,
-«FALLECIDA») o por su unidad, y las reparte entre los rubros del encabezado («VIDA Y SALUD», «VIVIENDA», «COBERTURA
-NATURAL»…) de la forma en que cada rubro queda centrado sobre las suyas. Lo que el catálogo no guarda (ganado, tuberías,
-canales, aulas) ocupa su columna y no se publica. Si algo no calza, el reporte entero queda **sin cifras** y se cuenta en
-`cuadrosSinLeer` de `fuentes.json`, junto a los reportes con texto que se leyeron (`reportesLeidos`). Si la fila no tiene
-cifras de otra fuente, su `ImpactoReportado` dice «sin leer» y su descripción lo explica: vacío no es «sin daños». Si dos
-reportes son de la misma emergencia, valen las cifras del primero y del otro solo se agrega lo que el primero no trae. Si la
-emergencia está también en el IDMC, sus viviendas no se suman a las del COEN, porque son las mismas.
+de daños». El PDF llega como texto, sin decir qué encabezado va sobre qué cifra. El programa que lo lee (en esta página, «el
+lector») cuenta las columnas por su palabra de estado («AFECTADA», «DESTRUIDA», «FALLECIDA») o por su unidad, y las reparte
+entre los rubros del encabezado («VIDA Y SALUD», «VIVIENDA», «COBERTURA NATURAL»…) de la forma en que cada rubro queda
+centrado sobre las suyas. Lo que el catálogo no guarda (ganado, tuberías, canales, aulas) ocupa su columna y no se publica.
+Si algo no calza, el reporte entero queda **sin cifras** y se cuenta en `cuadrosSinLeer` de `fuentes.json`, junto a los
+reportes con texto que se leyeron (`reportesLeidos`). Si la fila no tiene cifras de otra fuente, su `ImpactoReportado` dice
+«sin leer» y su descripción empieza por ahí: vacío no es «sin daños». Si dos reportes son de la misma emergencia, valen las
+cifras del primero y del otro solo se agrega lo que el primero no trae. Si la emergencia está también en el IDMC, sus
+viviendas no se suman a las del COEN, porque son las mismas.
 
 **Los heridos de las heladas.** El INDECI llama «lesionados (heridos)» a quienes sufren una afectación de la salud física,
 mental o emocional ([manual de la EDAN](https://faolex.fao.org/docs/pdf/per182784anx.pdf), 3.3), y ahí cuenta a las personas con
-infecciones respiratorias. Por eso 63 205 de los 67 393 heridos de 2025 y 2026 son de heladas, friajes, granizadas y nevadas.
-Se dejan en `Heridos`, como los publica la fuente, y si el reporte del COEN habla de esas infecciones, la descripción lo dice.
+infecciones respiratorias. De los 67 393 heridos de 2025 y 2026, 63 205 son de heladas, friajes, granizadas y nevadas, y al
+menos 34 979 de ellos están en filas cuyo reporte del COEN menciona esas infecciones. Se dejan en `Heridos`, como los publica la
+fuente, y la descripción de esas filas lo dice.
 
 **Cómo se comprobó** (`tests/test_lugares.py`, `tests/test_aguas.py`, `tests/test_sinpad_edan.py`): con las filas
 cuyo punto de la fuente es bueno y que nombran un centro poblado, el punto del nomenclátor queda a una mediana de 0,34
@@ -329,8 +331,8 @@ lluvias causan: inundaciones, huaycos, deslizamientos) y de una fecha compatible
 
 Si la encuentra, la fila suma uno a `Corroboracion`, el enlace en `FuentesAdicionales` y el origen en
 `OrigenesCorroboran`; las cifras de daños del COEN pasan a la fila solo si la fila no trae ninguna y su cuadro se entendió
-(ver [Viviendas y fallecidos que no hubo](#viviendas-y-fallecidos-que-no-hubo)) (las de la base de
-GLOF y de la prensa no pasan: quedan en su enlace). Si no la
+(ver [Viviendas y fallecidos que no hubo](#viviendas-y-fallecidos-que-no-hubo)); las de la base de
+GLOF y de la prensa no pasan, quedan en su enlace. Si no la
 encuentra, el reporte o la nota queda como **fila propia**: un evento que ninguna otra fuente registró (el COEN marca
 algunos como «no registrada en el SINPAD»), y las notas siguientes del mismo evento se suman a esa fila. El orden es
 COEN, GLOF, prensa y periódicos antiguos. Cuántos se unieron por cada regla queda en `enlace` de `fuentes.json`.
@@ -397,7 +399,7 @@ natural.
 - leía «7.176 ha» como 7 176;
 - no leía unos 70 que titulan la sección de otra forma («4.1», «Evaluación de daños»).
 
-**Qué cambió** (la misma cosecha, construida con el lector anterior y con este cambio; son otras las cifras de 2 625 filas, 1 386 de
+**Qué cambió** (la misma cosecha, construida con el lector anterior y con este cambio; cambiaron las cifras de 2 625 filas, 1 386 de
 ellas de incendios forestales):
 
 | Suma de todo el catálogo | Antes | Ahora | De eso, 2025 y 2026 |
@@ -412,36 +414,36 @@ ellas de incendios forestales):
 Sobraban 148 fallecidos en 6 emergencias y 24 868 viviendas destruidas en 92. En los incendios forestales de 2025 y 2026, los
 fallecidos pasan de 172 a 28, las viviendas destruidas de 24 421 a 125 y las hectáreas de 40 682 a 108 237.
 
-También aparecen daños que faltaban: 36 fallecidos en 24 emergencias, entre ellos los 3 del derrumbe sobre un bus en Huariaca
-(marzo de 2026), y el de Ayna (Ayacucho), que solo cuenta el segundo reporte. Los heridos suben sobre todo
-por las infecciones respiratorias de las heladas de Puno y Cusco. Ninguna conclusión de la [validación](#validación) ni de los
+También aparecen daños que faltaban: 36 fallecidos en 24 emergencias, entre ellos los 3 del derrumbe sobre un bus en
+Huariaca (marzo de 2026), y el de Ayna (Ayacucho), que solo cuenta el segundo reporte. Los heridos suben sobre todo por las
+infecciones respiratorias de las heladas de Puno y Cusco. Ninguna conclusión de la [validación](#validación) ni de los
 indicadores de frecuencia cambia, porque usan DesInventar o cuentan registros, no daños; en la prueba con el INGEMMET los
-intervalos se mueven 0,002 como máximo. Las sumas de daños de los CSV por área sí cambian: ningún registro de 2025 o 2026 llega ya al
-umbral de los registros intensivos (antes, 10).
+intervalos se mueven 0,002 como máximo. Las sumas de daños de los CSV por área sí cambian: ningún registro de 2025 o 2026
+llega ya al umbral de los registros intensivos (antes, 10).
 
 **Cómo se comprobó** (`tests/test_coen_cuadro.py`, con cuadros reales):
 
-- Las siete emergencias que levantaron la sospecha se compararon con su PDF original.
-- De los 7 662 textos descargados de 2025 y 2026, el lector deja sin cifras 114 (1,5 %); de los 7 481 que entran al catálogo,
-  103. El lector anterior publicaba más viviendas destruidas que personas en más de 90 reportes; ahora eso se rechaza.
-- Frente a la evaluación oficial (EDAN), en las 928 emergencias que están en las dos fuentes y se pueden comparar: 168 tienen
-  viviendas destruidas en alguna de las dos, y en 94 el número es el mismo (antes, en 49 de 188); 27 tienen fallecidos, y en 20
-  es el mismo (antes, en 11 de 26). No todas tienen que coincidir, porque la EDAN puede ser de otro día: en 61 solo ella trae
-  viviendas destruidas (antes, 96). Al revés, el COEN dice viviendas que la EDAN no dice, o un número muy distinto, en 11
-  (antes, 42).
-- Con el lector ya terminado, cuatro sesiones de IA que no lo vieron, ni a él ni a sus resultados, copiaron a ojo las cifras de
-  360 reportes al azar que nadie había mirado antes: 200 de cuadros simples, 90 de los difíciles (cinco columnas o más, o varios
-  cuadros), 25 que antes no se leían y 45 sin cifras. Las 80 que se copiaron dos veces salieron iguales. El lector coincide en
-  las 723 cifras de los 360; el anterior daba otras en 174 de los 315 que tienen cifras. Sin ninguna diferencia, los reportes
-  mal leídos pueden ser todavía hasta el 1,3 % (con 95 % de confianza y el peso de cada grupo).
-  Las copias salieron del texto, no de la imagen del PDF: el portal del INDECI no respondió ese día.
-- Después de la sección que se lee no queda ningún cuadro de daños: en los 7 662 textos hay nueve con filas y cifras más abajo,
-  seis de maquinaria o ayuda entregada y tres de personas atendidas en hospitales.
-- Otra muestra anterior, de 140 cuadros, queda como prueba para no volver atrás. Ya no mide el error: varios se miraron después
+- **Casi todos los cuadros se leen.** De los 7 662 textos descargados de 2025 y 2026, 114 quedan sin cifras (1,5 %); de los
+  7 481 que entran al catálogo, 103. El lector anterior publicaba más viviendas destruidas que personas en más de 90 reportes;
+  ahora eso se rechaza.
+- **Lo que se lee es lo que dice el texto.** El lector coincide en las 723 cifras de 360 reportes al azar que copiaron a ojo cuatro
+  sesiones de IA. No habían visto el lector ni sus resultados, y nadie había mirado antes esos reportes. El lector anterior daba
+  otras cifras en 174 de los 315 que tienen alguna. Aun sin ninguna diferencia, los mal leídos pueden ser hasta el 1,3 % (con 95 %
+  de confianza y el peso de cada grupo). La muestra: 200 cuadros simples, 90 difíciles (cinco columnas o más, o varios cuadros),
+  25 que antes no se leían y 45 reportes sin cifras; 80 se copiaron dos veces y salieron iguales. Las copias salieron del texto y
+  no de la imagen del PDF, porque el portal del INDECI no respondió ese día.
+- **Se parece más a la evaluación oficial (EDAN), aunque no siempre es igual,** porque la EDAN puede ser de otro día. Se pueden
+  comparar 928 emergencias. El número de viviendas destruidas es el mismo en 94 de las 168 que las tienen en alguna de las dos
+  fuentes (antes, en 49 de 188), y el de fallecidos en 20 de 27 (antes, en 11 de 26). En 61 solo la EDAN trae viviendas
+  destruidas (antes, 96). En 11 el COEN dice viviendas que la EDAN no dice, o un número muy distinto (antes, 42).
+- **No queda ningún cuadro de daños sin mirar.** Más abajo de la sección que se lee hay cuadros con cifras en nueve de los 7 662
+  textos: seis son de maquinaria o ayuda entregada y tres, de personas atendidas en hospitales.
+- **Las siete emergencias que levantaron la sospecha** se compararon con su PDF original.
+- **Otra muestra anterior, de 140 cuadros,** queda como prueba para no volver atrás. Ya no mide el error: varios se miraron después
   para corregir el lector.
 
-Falta que una persona compare una muestra con el PDF original: varias sesiones de IA pueden equivocarse en lo mismo. Los fallecidos no tienen una
-comprobación propia dentro del cuadro, como la que tienen las viviendas (nunca más que personas).
+Falta que una persona compare una muestra con el PDF original: varias sesiones de IA pueden equivocarse en lo mismo. Los
+fallecidos no tienen una comprobación propia dentro del cuadro, como la que tienen las viviendas (nunca más que personas).
 
 ## Conciliación de cifras
 
@@ -634,7 +636,7 @@ La pestaña lo resume en «Cómo usar esta pestaña», abierto al entrar.
 | Elegir provincias que mirar primero | «Años con daños» o «Años con daños, como mínimo», por peligro | Que el orden por distrito es confiable: casi como el azar (AUC 0,55) |
 | Prepararse para un Niño fuerte | La razón de El Niño donde su intervalo queda sobre 1, los mapas de los grandes Niños y «Si se repite un gran Niño» en cada ficha | Que la razón mide la magnitud del daño: cuenta lugares con registros. Tampoco compare grandes Niños en cantidad: cada uno viene de fuentes con densidad distinta |
 | Saber qué se conocía antes de cada emergencia | «¿Se sabía antes?», comparado con el azar | Que «documentado» quiere decir «evitable»: el inventario marca puntos de peligro, no obras |
-| Cifras de daños | Los totales que reportó cada fuente | Que un vacío es cero: es «no reportado» |
+| Cifras de daños | Los totales que reportó cada fuente | Que un vacío es cero: es «no reportado», o un reporte del COEN que no se ha descargado o no se pudo leer |
 
 Una frecuencia de 0 de 45 años tiene intervalo 0–8 %: quiere decir «sin registros en DesInventar», no «sin peligro»;
 uno de cada seis distritos así tuvo daños en los cinco años siguientes. La «alerta según la historia» del aviso del
@@ -891,7 +893,9 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
 - **Descargas a medias.** Los PDF del COEN, los decretos de El Peruano, los informes del INGEMMET y algunos medios se
   descargan despacio (5 s o más entre pedidos) y siguen en curso, en GitHub Actions
   ([Cosecha en GitHub Actions](#cosecha-en-github-actions)). `fuentes.json` marca esas fuentes con `parcial` y la
-  pestaña lo avisa; las cifras de prevención y de corroboración van a cambiar.
+  pestaña lo avisa; las cifras de prevención y de corroboración van a cambiar. Mientras un reporte del COEN no se descarga, su
+  fila no tiene cifras y dice `ImpactoReportado` = «no», aunque el reporte las traiga: son 3 522 filas propias del COEN, casi
+  todas de 2019 a 2024.
 - **Frecuencia no es pronóstico.** Suponer que el pasado se repite ignora el cambio climático y el crecimiento de la
   exposición (más gente en riberas y quebradas), que empujan el riesgo hacia arriba.
 

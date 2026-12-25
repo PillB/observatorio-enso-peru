@@ -36,6 +36,8 @@ SECTION = rf"(?:\A|\n)\s*(?:\d\.\s*EVALUACI[OÓ]N DE DA[NÑ]OS\b|{_TITLE})[^\n]*
 #: Dónde termina: en la información contextual, en las acciones o en el detalle por persona (nombres y edades).
 END = (r"\n\s*(?:3\.\s*2|(?:\d\.\s*\d\.?\s*)?Informaci[oó]n contextual|(?:\d\.\s*)?ACCIONES)|"
        r"\n[^\n]*(?-i:Detalle de|Personas? (?:fallecida|lesionada|herida|desaparecida|damnificada)s?)")
+#: El cuadro después de otra subsección: la sección terminaría antes de llegar a él.
+MOVED = r"\n\s*3\.\s*[2-9]\.?\s*(?:Rep\w+\s+de\s+da[ñn]os|Evaluaci[oó]n\s+r[aá]pida)"
 
 #: Una fila: el nivel del lugar, a veces tras una viñeta o un número («• DIST. LIVITACA», «4. DIST. HUANDO»).
 _ROW = re.compile(r"^\W*(?:\d{1,2}\.\s*)?(DPTO|DEPARTAMENTO|DEPA|DEP|PROVINCIA|PROV|DISTRITO|DISTR|DIST|TOTAL)\b\s*\.?\s*"
@@ -96,8 +98,14 @@ _FITS = {
 _PERSON = {"damnificada": "Damnificados", "afectada": "Afectados", "fallecida": "Fallecidos",
            "desaparecida": "Desaparecidos", "herida": "Heridos"}
 _HOUSE = {"destruida": "ViviendasDestruidas", "inhabitable": "ViviendasAfectadas", "afectada": "ViviendasAfectadas"}
+#: Una cifra de cultivos, cobertura natural o vías de una columna que no dice su unidad: no va a ninguna columna del catálogo,
+#: pero se cuenta, para que la fila lo diga.
+NO_UNIT = "SinUnidad"
+#: Lo que se cuenta por piezas o por peso: un puente o cien plantones no son metros ni hectáreas.
+_COUNTED = re.compile(r"unid\w*|unds?|n|puentes?|ponton\w*|baden\w*|alcantarillas?|muelles?|colmenas?|apicultura|toneladas?|tm|"
+                      r"plant\w*|arboles|animal\w*|ganader\w*")
 #: Columnas que admiten decimales.
-_DECIMAL = ("HectareasCultivo", "KmVias")
+_DECIMAL = ("HectareasCultivo", "KmVias", NO_UNIT)
 
 #: Lo que cuesta pasar por alto un rubro que no se puede respetar: una palabra desconocida que solo acompaña a otra
 #: («CAMINO SANTA ROSA»), o un título que ya está dicho con más detalle debajo.
@@ -112,6 +120,9 @@ NEAR = 5
 DRIFT = 6.0
 #: Cuántos caracteres peor tiene que caer esa fila en sus segundas mejores columnas.
 APART = 2.0
+#: Los cuadros de verdad tienen hasta 13 columnas y líneas de 218 caracteres. Uno mucho más grande está dañado, y leerlo
+#: tardaría minutos.
+LONG, WIDE = 1000, 40
 
 
 @dataclass
@@ -318,6 +329,8 @@ def columns(header: list[str]) -> list[Column]:
     anchors = _anchors(words)
     cols = [Column(_center(w, words), state=s) for w, s in anchors]
     units = sorted((w for w in words if w.text in _UNITS), key=lambda w: w.x)
+    if max(len(anchors), len(units)) > WIDE:
+        raise Unread("un cuadro demasiado ancho")
     for w, k in zip(units, _pair(units, [a for a, _ in anchors], [c.x for c in cols])):
         if k is None:
             cols.append(Column(w.x, unit=_UNITS[w.text]))
@@ -451,38 +464,44 @@ def _target(topic: str, c: Column) -> Optional[str]:
     return {"educacion": "CentrosEducativos", "salud": "CentrosSalud"}.get(topic)
 
 
-def _readings(gs: list[Word], cols: list[Column], xs: list[float]) -> list[tuple[float, float, tuple]]:
-    """Las dos mejores lecturas distintas de las columnas: (costo, descentrado del peor rubro, columna del catálogo de cada
-    una). Los rubros reparten las columnas en tramos seguidos; el costo es lo descentrado que queda cada rubro y lo lejos que
-    cada columna está de sus frases."""
+def _readings(gs: list[Word], cols: list[Column], xs: list[float]) -> list[tuple[float, float, tuple, tuple]]:
+    """Las dos mejores lecturas distintas de las columnas: (costo, descentrado del peor rubro, rubro de cada una, columna del
+    catálogo de cada una). Los rubros reparten las columnas en tramos seguidos; el costo es lo descentrado que queda cada
+    rubro y lo lejos que cada columna está de sus frases."""
     @lru_cache(maxsize=None)
     def best(g: int, i: int) -> list[tuple]:
         """Las de los rubros desde ``g`` en las columnas desde ``i``."""
         if g == len(gs):
-            return [(0.0, 0.0, ())] if i == len(cols) else []
+            return [(0.0, 0.0, (), ())] if i == len(cols) else []
         top = gs[g]
-        options = [(SKIP + cost, worst, rest) for cost, worst, rest in best(g + 1, i)] if top.loose else []
+        options = [(SKIP + cost, *rest) for cost, *rest in best(g + 1, i)] if top.loose else []
         for j in range(i, len(cols)):
             if not _fits(top.text, cols[i:j + 1]):
                 break
             off = abs(top.x - (xs[i] + xs[j]) / 2)
             cost = off + sum(top.away(x) for x in xs[i:j + 1])
             here = tuple(_target(top.text, c) for c in cols[i:j + 1])
-            options += [(cost + more, max(off, worst), here + rest) for more, worst, rest in best(g + 1, j + 1)]
+            options += [(cost + more, max(off, worst), (top.text,) * len(here) + tops, here + rest)
+                        for more, worst, tops, rest in best(g + 1, j + 1)]
         return _two(options)
 
     return best(0, 0)
 
 
+def _without_unit(tops: tuple, names: tuple, cols: list[Column]) -> list[Optional[str]]:
+    """Las columnas de una lectura, con ``NO_UNIT`` en las que se miden (cultivos, cobertura natural, vías) y no dicen en qué."""
+    return [NO_UNIT if top in ("campo", "transporte") and not c.unit else name for top, name, c in zip(tops, names, cols)]
+
+
 def _reading(gs: list[Word], cols: list[Column], xs: list[float]) -> list[Optional[str]]:
-    """La columna del catálogo de cada columna, por la partición en rubros mejor centrada. Si ni esa está centrada, falta
-    un rubro en el encabezado y sus columnas se las llevaría el de al lado."""
+    """La columna del catálogo de cada columna (``NO_UNIT`` si le falta la unidad), por la partición en rubros mejor centrada.
+    Si ni esa está centrada, falta un rubro en el encabezado y sus columnas se las llevaría el de al lado."""
     ranked = _readings(gs, cols, xs)
     if not ranked or ranked[0][1] > OFF:
         raise Unread("los rubros no calzan con las columnas")
     if len(ranked) > 1 and ranked[1][0] - ranked[0][0] < MARGIN:
         raise Unread("dos lecturas igual de probables")
-    got = ranked[0][2]
+    got = _without_unit(*ranked[0][2:], cols)
     # «AFECTADA» y, más allá, «PERSONA AFECTADA EN SUS MEDIOS DE VIDA»: vale la primera; la otra es una parte.
     return [None if t in _PERSON.values() and t in got[:i] else t for i, t in enumerate(got)]
 
@@ -492,9 +511,11 @@ def targets(header: list[str], cols: list[Column]) -> list[Optional[str]]:
     gs, xs = groups(header), [c.x for c in cols]
     if not gs:
         raise Unread("encabezado sin ningún rubro")
-    # Un aula no es un local educativo: la columna más cercana a cada «AULA» no se cuenta.
-    rooms = {min(range(len(xs)), key=lambda i: abs(xs[i] - w.x)) for w in _words(header) if w.text in ("aula", "aulas")}
-    return [None if name == "CentrosEducativos" and i in rooms else name for i, name in enumerate(_reading(gs, cols, xs))]
+    # Un aula no es un local educativo, ni un puente mide metros: la columna más cercana a esa palabra no se cuenta.
+    said = [(min(range(len(xs)), key=lambda i: abs(xs[i] - w.x)), w.text) for w in _words(header)]
+    skip = {(i, "CentrosEducativos") for i, w in said if w in ("aula", "aulas")}
+    skip |= {(i, NO_UNIT) for i, w in said if _COUNTED.fullmatch(w)}
+    return [None if (i, name) in skip else name for i, name in enumerate(_reading(gs, cols, xs))]
 
 
 # ---------------------------------------------------------------------------
@@ -582,9 +603,11 @@ def _check(total: dict[str, float]) -> None:
 
 def read(block: str) -> dict[str, dict[str, float]]:
     """Los daños de la sección «3.1 Reporte de daños»: {fila: {columna del catálogo: valor}}, con una fila ``total`` y una
-    por distrito (``key`` de su nombre). Si un cuadro no se entiende, ``Unread``: el reporte entero queda sin cifras,
-    porque no se sabe qué le falta al total."""
+    por distrito (``key`` de su nombre), y en ``NO_UNIT`` las cifras que no dicen su unidad. Si un cuadro no se entiende,
+    ``Unread``: el reporte entero queda sin cifras, porque no se sabe qué le falta al total."""
     found: dict[str, list[dict]] = defaultdict(list)
+    if any(len(line) > LONG for line in block.splitlines()):
+        raise Unread("una línea demasiado larga")
     for t in tables(block):
         if not t.rows:
             _no_figures(t.header, after=bool(found))
@@ -596,4 +619,16 @@ def read(block: str) -> dict[str, dict[str, float]]:
                 found[E.key(r.name)].append(values)
     out = {name: merged for name, got in found.items() if (merged := _merge(got))}
     _check(out.get("total", {}))
+    if set(out.get("total", {})) == {NO_UNIT}:
+        raise Unread("la única cifra no dice su unidad")
     return out
+
+
+#: Los renglones de la ficha «SI/NO» de los primeros reportes que cuentan daños que el catálogo guarda.
+_FORM = re.compile(r"^\s*(?:Lesionados|Desaparecidos|Fallecidos|Viviendas|V[ií]as|Establecimientos de Salud|"
+                   r"Instituciones Educativas)\b.*?\s{2,}(S[ÍI]|NO)\b", re.M)
+
+
+def marked(block: str) -> bool:
+    """Si el reporte trae la ficha «SI/NO» y marca con «SI» algún daño que el catálogo guarda, sin decir cuántos."""
+    return any(m.group(1) != "NO" for m in _FORM.finditer(block))

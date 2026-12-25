@@ -829,3 +829,65 @@ Tel. +511 224-1685 • www. indeci.gob.pe
            DIST. SAN MATEO DE HUANCHOR                     30
          Nota: Emergencia no registrada en el SINPAD.
          Fuente: REPORTE COMPLEMENTARIO N° 012– 09/04/2026 COER-GRL-12:54
+
+### incendio-paucarcolla-2026 · https://portal.indeci.gob.pe/wp-content/uploads/2026/10/REPORTE-COMPLEMENTARIO-N.º-14178-14OCT2026-INCENDIO-FORESTAL-EN-EL-DISTRITO-DE-PAUCARCOLLA-PUNO-1-.pdf
+3. EVALUACIÓN DE DAÑOS:
+   3.1 Reporte de daños
+         Actualizado al 14 de octubre del 2026 a las 23:20 horas
+                                        DAÑOS A SECTORES
+                                            DIVEROS
+                 UBICACIÓN
+                                       COBERTURA NATURAL
+                                           DESTRUIDA
+          DPTO. PUNO
+           PROV. PUNO
+             DIST. PAUCARCOLLA                    150
+         Nota: Emergencia en proceso de actualización en el SINPAD
+         Fuente: REPORTE COMPLEMENTARIO DE EMERGENCIA Nº 783 - COER – PUNO
+
+### frio-paucarcolla-2025 · https://portal.indeci.gob.pe/wp-content/uploads/2025/06/REPORTE-COMPLEMENTARIO-N.º-7766-24JUL2025-DESCENSO-DE-TEMPERATURA-EN-EL-DISTRITO-DE-PAUCARCOLLA-PUNO-2.pdf
+3. EVALUACIÓN DE DAÑOS:
+  3.1 Evaluación rápida
+      Actualizado al 23 de junio de 2025, a las 21:10 horas.
+                                                               Daños
+                                                                                   Servicios públicos básicos
+                Población referencial             Familia (N°) Persona (N°)                                           SI/NO
+                                                                                 indispensables interrumpidos
+       Afectadas                                                              Agua                                      NO
+       Damnificadas                                                           Desagüe                                   NO
+                     Vida y Salud                   SI/NO       Cantidad      Energía Eléctrica                         NO
+      Lesionados (Heridos)                              SI                    Telefonía                                 NO
+      Personas atrapadas                                NO                    Internet                                  NO
+      Personas aisladas                                 NO                    Gas                                       NO
+      Desaparecidos                                     NO                                Medios de vida              SI/NO
+      Fallecidos                                        NO                    Agricultura                               NO
+                   Infraestructura                  SI/NO       Cantidad      Ganadería                                 NO
+      Viviendas (unidad)                                NO                    Comercio                                  NO
+      Vias (carreteras/caminos) (km)                    NO                    Turismo                                   NO
+      Puentes (unidad)                                  NO                    Pesca                                     NO
+      Establecimientos de Salud (unidad)                NO                    Otro______________________
+      Instituciones Educativas (unidad)                 NO
+      Nota: EDAN en proceso de evaluación y actualización en el SINPAD
+      Fuente: REPORTE PRELIMINAR DE EMERGENCIA N. º 245 - COER – PUNO del 23/6/2025 a las 16:00 hrs
+
+### incendio-san-damian-2025 · https://portal.indeci.gob.pe/wp-content/uploads/2025/08/REPORTE-COMPLEMENTARIO-N.º-8638-21AGO2025-INCENDIO-FORESTAL-EN-EL-DISTRITO-DE-SAN-DAMIÁN-LIMA-5.pdf
+3. EVALUACIÓN DE DAÑOS:
+   3.1 Reporte de daños
+         Actualizado al 21 de agosto de 2025, a las 19:10 horas
+                                                                                  DAÑOS A
+                                                                 DAÑOS
+                                                                                 SECTORES
+                                       VIDA Y SALUD            MATERIALES
+                                                                                 DIVERSOS
+                                        (PERSONA)
+                 UBICACIÓN                                                     PRODUCCIÓN
+                                                                VIVIENDA
+                                                                                AGRÍCOLA
+                                                                               COBERTURA
+                                       DAMNIFICADA             DESTRUIDA         NATURAL
+                                                                                DESTRUIDA
+          DPTO. LIMA
+            PROV. HUAROCHIRI
+              DIST. SAN DAMIÁN                   3                 1                 100
+         Nota: En proceso de actualización en el SINPAD
+         Fuente: REPORTE COMPLEMENTARIO N.° 081-20/08/2025 COER-GRL – 15:30 (Reporte N,° 2)

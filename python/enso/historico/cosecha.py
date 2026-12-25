@@ -182,20 +182,14 @@ def coen_pdf(text: str) -> dict:
             desc.append(line)
     if desc:
         out["descripcion"] = re.sub(r"\s+", " ", " ".join(desc)).strip(" :;.,") + "."
-    if _NO_SINPAD.search(text):
-        out["sinpad"] = None
-    else:
-        m = _SINPAD.search(text)
-        if m:
-            out["sinpad"] = m.group(1)
     loc = _section(text, r"2\.\s*UBICACI[OÓ]N:?", r"Distribuci[oó]n:|\n\s*3\.\s*EVALUACI")
     out["ubicacion"] = _location_rows(loc)
-    if not out.get("sinpad") and out.get("sinpad", "") is not None:
-        m = re.search(r"SINPAD", loc)
-        if m:  # columna SINPAD del cuadro de ubicación
-            codes = re.findall(r"(?<!\d)(\d{5,7})(?!\d)", loc[m.end():])
-            if codes:
-                out["sinpad"] = codes[0]
+    if _NO_SINPAD.search(text):
+        out["sinpad"] = None
+    else:  # primero la columna SINPAD del cuadro de ubicación: el resto del texto puede nombrar otras emergencias
+        m = re.search(r"SINPAD.*?(?<!\d)(\d{5,7})(?!\d)", loc, re.S) or _SINPAD.search(text)
+        if m:
+            out["sinpad"] = m.group(1)
     decrees = []
     for m in _DECREE.finditer(re.sub(r"\s+", " ", text)):
         around = re.sub(r"\s+", " ", text)[max(0, m.start() - 200):m.end() + 200]
@@ -222,13 +216,7 @@ def _location_rows(block: str) -> list[tuple[str, str, str]]:
     return rows
 
 
-#: El INDECI anota a quienes enferman por el frío como lesionados («han sufrido afectación a la salud», manual EDAN de 2018)
-#: o como afectados: la fila lo dice, para que no se lean como heridos por un golpe.
 _ILLNESS = re.compile(r"\bIRAS?\b|infecci(?:[oó]n|ones)\s+respiratorias?", re.I)
-ILLNESS_NOTE = ("El reporte habla de infecciones respiratorias (IRAS): el INDECI cuenta a quienes enferman como lesionados o "
-                "afectados.")
-#: Lo que dice la fila de un reporte cuyo cuadro no se entendió; ``ImpactoReportado`` es ``esquema.UNREAD``.
-UNREAD_NOTE = "El cuadro de daños del reporte del COEN no se pudo leer: sus cifras no están en esta fila."
 
 
 def _damages(text: str) -> dict:
@@ -236,14 +224,25 @@ def _damages(text: str) -> dict:
     hace falta saber para no leer mal esas cifras, o su falta."""
     title = re.search(coen_cuadro.SECTION, text, re.I)
     if not title:
-        return {"sin_leer": "sin la sección de daños", "nota": UNREAD_NOTE}
+        return {"sin_leer": "sin la sección de daños", "nota": E.UNREAD_NOTE}
     section = _section(text, coen_cuadro.SECTION, coen_cuadro.END)
     try:
         damages = coen_cuadro.read(section)
     except coen_cuadro.Unread as e:
-        return {"sin_leer": str(e), "nota": UNREAD_NOTE}
-    ill = {"Heridos", "Afectados"} & set(damages.get("total", {})) and _ILLNESS.search(text[:title.end()] + section)
-    return {"danos": damages, **({"nota": ILLNESS_NOTE} if ill else {})}
+        return {"sin_leer": str(e), "nota": E.UNREAD_NOTE}
+    if damages:
+        return {"danos": damages, "nota": _about(damages, text[:title.end()] + section)}
+    if not section.strip() or re.search(coen_cuadro.MOVED, text[title.start():], re.I):
+        return {"sin_leer": "la sección de daños no trae el cuadro", "nota": E.UNREAD_NOTE}
+    return {"danos": damages, "nota": E.MARKED_NOTE if coen_cuadro.marked(section) else ""}
+
+
+def _about(damages: dict[str, dict], told: str) -> str:
+    """Lo que hace falta saber de las cifras de un cuadro: si son de personas enfermas, o si hay otra sin su unidad (que se
+    quita de ``damages``: no es una columna del catálogo)."""
+    loose = [row.pop(coen_cuadro.NO_UNIT, None) for row in damages.values()]
+    ill = set(E.SAME_SICK) & set(damages.get("total", {})) and _ILLNESS.search(told)
+    return " ".join(note for note, true in ((E.ILLNESS_NOTE, ill), (E.NO_UNIT_NOTE, any(loose))) if true)
 
 
 def _figures(damages: dict[str, dict], dist: str, alone: bool) -> Optional[dict]:
@@ -254,13 +253,19 @@ def _figures(damages: dict[str, dict], dist: str, alone: bool) -> Optional[dict]
     return damages.get(E.key(dist)) or (damages.get("total") if alone else None)
 
 
+def _located(pdf: dict, territory) -> list[str]:
+    """Los lugares del cuadro de ubicación del reporte, que no siempre son el del título."""
+    return [code for code in (territory.resolve(*place) for place in pdf.get("ubicacion", [])) if code]
+
+
 def _from_report(rec: dict, pdf: dict) -> dict:
     """Un registro del COEN con lo que solo dice el texto del reporte: lo que hace falta para unirlo a su emergencia, y si su
     cuadro de daños no se entendió."""
     rec.update(_sinpad=pdf.get("sinpad"), _decretos=pdf.get("decretos") or [], _relato=bool(pdf.get("descripcion")))
     if "sin_leer" in pdf:
         rec["ImpactoReportado"] = E.UNREAD
-    rec["_nota"] = pdf.get("nota", "") if rec["ImpactoReportado"] != "no" else ""
+    # De varios lugares, el que no tiene cifras en el cuadro no lleva la nota de las cifras de los demás.
+    rec["_nota"] = pdf.get("nota", "") if rec["ImpactoReportado"] != "no" or not pdf.get("danos") else ""
     rec["Descripción"] = f"{rec['Descripción']} {rec['_nota']}".strip()
     return rec
 
@@ -325,6 +330,7 @@ def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Opt
                        icen=False)
             rec["FechaTipo"] = fecha_tipo
             rec["_pdf"] = e.get("pdf") or ""
+            rec["_lugares"] = [code, *_located(pdf, territory)]
             yield _from_report(rec, pdf)
 
 

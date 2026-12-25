@@ -2300,6 +2300,7 @@ def main(argv=None) -> int:
     relocate(records, territory, quality)
     records = tidy(records, calendar, quality)
     mark_duplicate_impacts(records)
+    enlace.settle_unread(records)
     # Después de unir las filas del IDMC (sus personas desplazadas pasan a la ficha del SINPAD).
     concil["duplicado (automática)"] = CO.duplicates(records)
     concil["cifra-de-area (automática)"] = CO.surfaces(records, territory)

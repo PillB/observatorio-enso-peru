@@ -56,10 +56,11 @@ def _ord(day: str) -> int:
 
 
 def compatible(a: str, b: str) -> bool:
-    """Si dos DangerType pueden ser el mismo evento."""
+    """Si dos DangerType pueden ser el mismo evento. Un incendio forestal solo lo es de otro: el frío y la sequía son de su
+    mismo grupo, pero sus daños no son los del fuego."""
     ga, gb = E.danger_group(a), E.danger_group(b)
-    if ga == gb:
-        return True
+    if a == b or ga == gb:
+        return a == b or "Incendio forestal" not in (a, b)
     return ("Lluvias intensas" in (a, b)) and ga in RAIN_GROUPS and gb in RAIN_GROUPS
 
 
@@ -131,35 +132,85 @@ def attach(target: dict, cand: dict) -> None:
 
 def _new_figures(target: dict, cand: dict) -> dict:
     """Las cifras de un reporte que la fila no trae, ni cuentan de otra manera lo que ya trae (``esquema.SAME_THING``)."""
-    taken = {k for same in E.SAME_THING if any(target.get(x) for x in same) for k in same}
+    groups = E.SAME_THING + [E.SAME_SICK] * (E.ILLNESS_NOTE in (cand.get("_nota") or ""))
+    taken = {k for same in groups if any(target.get(x) for x in same) for k in same}
     return {k: cand[k] for k in E.IMPACT_COLUMNS if k not in taken and cand.get(k) and not target.get(k)}
 
 
-def _coen_damages(target: dict, cand: dict) -> None:
-    """Las cifras de un reporte del COEN pasan a la fila si no trae ninguna de otra fuente. De un segundo reporte pasa solo lo
-    que el primero no trae: un fallecido que cuenta el segundo no se pierde (Tambo, octubre de 2026), y nadie se cuenta dos
-    veces porque un reporte lo dé como damnificado y el otro como afectado. Si el cuadro no se entendió y la fila no tiene
-    cifras, la fila lo dice."""
-    lead = "Otro reporte del COEN agrega" if target.get("_coen") or target["Origen"] == "coen" else "Daños según el COEN"
-    known = target.get("ImpactoReportado")
-    if known == "si" and lead.startswith("Daños"):
-        return
-    imp, note = _new_figures(target, cand), cand.get("_nota") or ""
-    if imp:
-        facts = ", ".join(f"{E.IMPACT_LABELS.get(k, k)} {_fmt(v)}" for k, v in imp.items())
-        target.update(imp, ImpactoReportado="si", _coen=True)
+def _told(again: bool, new: dict, other: dict) -> list[str]:
+    """Lo que dice la fila de las cifras de un reporte: las que tomó, y las que ese reporte cuenta de otra manera."""
+    who = "Otro reporte del COEN"
+    return [f"{lead}: {', '.join(f'{E.IMPACT_LABELS.get(k, k)} {_fmt(v)}' for k, v in figures.items())}."
+            for lead, figures in ((f"{who} agrega" if again else "Daños según el COEN", new),
+                                  (f"{'También' if new else who} da otras cifras, que no están en esta fila", other)) if figures]
+
+
+def _figures_from(target: dict, cand: dict) -> list[str]:
+    """Pasa a la fila las cifras de un reporte del COEN que le faltan, y devuelve lo que la fila dice de ellas. De un segundo
+    reporte pasa solo lo que el primero no trae: un fallecido que cuenta el segundo no se pierde (Tambo, octubre de 2026), y
+    nadie se cuenta dos veces porque un reporte lo dé como damnificado y el otro como afectado. Lo que cuenta distinto se dice,
+    y no cambia la fila."""
+    again = bool(target.get("_coen")) or target["Origen"] == "coen"
+    if target.get("ImpactoReportado") == "si" and not again:
+        return []
+    if cand.get("Fallecidos") and not target.get("Fallecidos"):
+        target["Desaparecidos"] = None  # a quien un reporte daba por desaparecido, el otro lo da por fallecido
+    new = _new_figures(target, cand)
+    if new:
+        target.update(new, ImpactoReportado="si", _coen=True)
         target["FuenteCita"] = f"{target['FuenteCita']}; cifras de daños: {cand['FuenteCita']}"
-        note = f"{lead}: {facts}. {note}"
-    elif known not in ("si", E.UNREAD) and cand.get("ImpactoReportado") == E.UNREAD:
+    return _told(again, new, {k: cand[k] for k in E.IMPACT_COLUMNS if cand.get(k) and cand[k] != target.get(k)})
+
+
+def _coen_damages(target: dict, cand: dict) -> None:
+    """Las cifras de un reporte del COEN pasan a la fila si no trae ninguna de otra fuente; y la fila dice si el cuadro no se
+    entendió, si marca daños sin cantidades o si habla de personas enfermas."""
+    told = _figures_from(target, cand) if cand.get("ImpactoReportado") == "si" else []
+    if cand.get("ImpactoReportado") == E.UNREAD and target.get("ImpactoReportado") != "si":
         target["ImpactoReportado"] = E.UNREAD
-    else:
-        return
-    target["Descripción"] = f"{target['Descripción']} {note}".strip()
+    note = cand.get("_nota") or ""
+    if note not in target["Descripción"]:
+        told.append(note)
+    target["Descripción"] = " ".join(filter(None, [target["Descripción"], *told]))
+
+
+def settle_unread(records: list[dict]) -> None:
+    """Con todas las fuentes ya unidas: la fila cuyo cuadro no se leyó lo dice al comienzo, porque la tabla del sitio corta la
+    descripción; si otra fuente u otro reporte dio cifras, lo dice al final y de otra manera. Idempotente."""
+    for r in records:
+        if E.UNREAD_NOTE in (r.get("Descripción") or ""):
+            told = " ".join(r["Descripción"].replace(E.UNREAD_NOTE, " ").split())
+            r["Descripción"] = (f"{E.UNREAD_NOTE} {told}" if r["ImpactoReportado"] == E.UNREAD else
+                                f"{told} {E.UNREAD_TOO}").strip()
 
 
 def _fmt(v) -> str:
     v = float(v)
     return f"{v:,.0f}".replace(",", " ") if v == int(v) else f"{v:,.2f}".replace(",", " ")
+
+
+def _same_emergency(row: dict, cand: dict) -> bool:
+    """Si un reporte del COEN con el código SINPAD de una fila es de esa emergencia: del mismo lugar (el del título o el del
+    cuadro de ubicación, que también traen erratas; o la provincia que lo contiene; o un distrito con ese nombre en el
+    departamento) y del mismo peligro o de los mismos días. Hay reportes con el código de otra emergencia, casi siempre por
+    una cifra cambiada: 245717 por 245417."""
+    code = row["Ubigeo"]
+    here = any(code.startswith(p) or p.startswith(code) for p in cand.get("_lugares") or [cand["Ubigeo"]]) or (
+        bool(row["Distrito"]) and (row["Departamento"], row["Distrito"]) == (cand["Departamento"], cand["Distrito"]))
+    return here and (compatible(row["DangerType"], cand["DangerType"]) or abs(_ord(row["Date"]) - _ord(cand["Date"])) <= 3)
+
+
+def _coen_row(idx: _Index, c: dict, d: int) -> tuple[Optional[int], str]:
+    """La fila de la emergencia de un reporte del COEN, y cómo se encontró. Si el código es de otra emergencia, se busca por
+    lugar y fecha, como en un reporte sin código."""
+    coded = idx.sinpad.get(str(c.get("_sinpad") or ""))
+    if coded is not None and _same_emergency(idx.rows[coded], c):
+        return coded, "código SINPAD"
+    lo, hi = (3, 3) if c.get("FechaTipo") == "evento" else (10, 1)
+    hit, how = idx.find(c["Ubigeo"], d - lo, d + hi, c["DangerType"], d), "lugar y fecha"
+    if hit is None and coded is None and c.get("_sinpad") is not None:
+        hit, how = idx.find(c["Ubigeo"], d - 30, d + 30, c["DangerType"], d, origins={"sinpad"}), "lugar y mes"
+    return hit, how + (" (su código SINPAD es de otra emergencia)" if coded is not None else "")
 
 
 def link(records: list[dict], candidates: Iterable[dict], stats: Optional[Counter] = None) -> list[dict]:
@@ -179,14 +230,7 @@ def link(records: list[dict], candidates: Iterable[dict], stats: Optional[Counte
         d = _ord(c["Date"])
         hit = None
         if c["Origen"] == "coen":
-            if c.get("_sinpad") and c["_sinpad"] in idx.sinpad:
-                hit, how = idx.sinpad[c["_sinpad"]], "código SINPAD"
-            elif c.get("FechaTipo") == "evento":
-                hit, how = idx.find(c["Ubigeo"], d - 3, d + 3, c["DangerType"], d), "lugar y fecha"
-            else:
-                hit, how = idx.find(c["Ubigeo"], d - 10, d + 1, c["DangerType"], d), "lugar y fecha"
-            if hit is None and c.get("_sinpad") is not None:
-                hit, how = idx.find(c["Ubigeo"], d - 30, d + 30, c["DangerType"], d, origins={"sinpad"}), "lugar y mes"
+            hit, how = _coen_row(idx, c, d)
         elif c["Origen"] == "hemeroteca":
             whole = len(c["Ubigeo"]) == 2
             hit, how = idx.find(c["Ubigeo"], d - ARCHIVE_DAYS, d + 1, c["DangerType"], d, whole=whole), "lugar y fecha"
