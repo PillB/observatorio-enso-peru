@@ -409,7 +409,8 @@
     "criticos",
     "ausentes",
     "viviendasAfectadas",
-    "suprimido"
+    "suprimido",
+    "suprimidos"
    ],
    "properties": {
     "tipo": {
@@ -501,6 +502,20 @@
     "suprimido": {
      "type": "boolean",
      "description": "true si algún conteo está entre 1 y 4: se guarda null y se muestra «menos de 5»"
+    },
+    "suprimidos": {
+     "type": "array",
+     "uniqueItems": true,
+     "description": "Los conteos que están entre 1 y 4: su null se lee «menos de 5». Un null que no está aquí se lee «sin dato»",
+     "items": {
+      "enum": [
+       "enfermos",
+       "internados",
+       "criticos",
+       "ausentes",
+       "viviendasAfectadas"
+      ]
+     }
     }
    }
   },

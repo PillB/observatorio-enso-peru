@@ -3,6 +3,8 @@
 // correcciones en la API (../api/geo/), que solo existe en el sitio de Cloudflare.
 // Todo el texto se inserta con textContent: los títulos vienen de medios externos.
 
+import { salida } from './salida.js';
+
 const API = new URL('../api/geo/', location.href);
 const DATA = new URL('../data/geo/', location.href);
 const PAGE = 50;
@@ -30,9 +32,9 @@ function say(msg) {
   $('status').textContent = msg || '';
 }
 
-async function api(path, { method = 'GET', body } = {}) {
+async function api(path, { method = 'GET', body, signal } = {}) {
   const r = await fetch(new URL(path, API), {
-    method, credentials: 'same-origin', cache: 'no-store',
+    method, signal, credentials: 'same-origin', cache: 'no-store',
     headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
@@ -362,7 +364,10 @@ async function start() {
   return null;
 }
 
+const salir = salida({ sesion: 'lugares', pide: (signal) => api('logout', { method: 'POST', body: {}, signal }), tapa: (m) => { showLogin(m); return $('login-error'); } });
+
 async function boot() {
+  if (salir.pendiente()) return salir.sale();
   try {
     state.me = await api('me');
   } catch (e) {
@@ -380,6 +385,7 @@ $('login-form').addEventListener('submit', async (ev) => {
   $('login-error').textContent = '';
   try {
     state.me = await api('login', { method: 'POST', body: { username: $('username').value, password: $('password').value } });
+    salir.entro();
     $('password').value = '';
     await start();
   } catch (e) {
@@ -389,12 +395,7 @@ $('login-form').addEventListener('submit', async (ev) => {
   }
 });
 
-$('logout').addEventListener('click', async () => {
-  try {
-    await api('logout', { method: 'POST', body: {} });
-  } catch { /* igual se sale */ }
-  showLogin('Sesión cerrada.');
-});
+$('logout').addEventListener('click', salir.sale);
 
 document.querySelectorAll('.gc-tabs [role=tab]').forEach((b) => b.addEventListener('click', () => {
   state.tab = b.dataset.tab;
