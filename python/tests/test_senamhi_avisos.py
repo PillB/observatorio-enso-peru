@@ -91,7 +91,9 @@ def test_coen_repost_matches_number_and_year(table):
     i = next(i for i in coen.items if i["title"].startswith("Aviso meteorológico N° 429"))
     a = SV.assess("indeci-coen", i["title"], i["summary"], i["published"], NOW, table)
     assert a["severity"]["label"] == "Rojo" and a["aviso"] == {
-        "num": 429, "year": 2026, "url": SA.DETAIL.format(year=2026, id=29296), "cancelled": False}
+        "num": 429, "year": 2026, "url": SA.DETAIL.format(year=2026, id=29296), "cancelled": False,
+        # Lo que dice la fila, no quien la cita: el boletín lo compara con el mensaje (``corroboracion.witnesses``).
+        "title": "PRECIPITACIONES EN LA COSTA CENTRO Y SUR", "from": "2026-10-22T05:00:00Z", "until": "2026-10-25T04:59:00Z"}
     # Es un pronóstico, no un reporte de daños, y su texto da las fechas («desde el jueves 22 al domingo 24»).
     assert a["kind"] == "pronostico" and a["phaseAtPublication"] == "proxima"
     assert a["valid"] == {"from": "2026-10-22T05:00:00Z", "until": "2026-10-25T04:59:00Z",
