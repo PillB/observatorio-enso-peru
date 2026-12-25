@@ -19,10 +19,13 @@ import pytest
 from conftest import FIX, ROOT
 from enso import hazardparse as H
 from enso import news as N
+from enso import observatory
 from enso import senamhi_idesep as S
 from enso import sourcefeed
 from enso import zonas as Z
 from enso.boletin import email_text, events, segments, tile_map
+from enso.corroboracion import MAPS, TABLE
+from enso.observatory import EventLog
 
 IDESEP = FIX.parent / "idesep"
 UBIGEO = json.loads((ROOT / "enso" / "data" / "ubigeo.json").read_text(encoding="utf-8"))
@@ -124,6 +127,7 @@ def test_apply_gives_level_and_zones_of_the_cited_aviso():
     assert a["severity"]["label"] == "Nivel 2" and a["severity"]["rank"] == 1 and "levelStatus" not in a
     (day,) = a["detail"]["zones"]
     assert day["map"] == 1 and day["from"] == "2026-12-19T05:00:00Z" and set(day["levels"]) == {"1"}
+    assert day["fen"] == "2"  # lluvia: con esto el boletín sabe de qué peligro hablan los mapas (``corroboracion``)
     assert {PROV[c[:4]] for c in day["levels"]["1"]} == SENAMHI_528_M1
 
 
@@ -139,6 +143,18 @@ def test_unreachable_geoserver_leaves_the_aviso_as_it_was_and_says_why():
     a = _coen(528, "2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")
     res = S.apply([a], lambda url: None)
     assert res["skipped"] == 1 and "no respondió" in res["problems"][0] and "severity" not in a
+
+
+@pytest.mark.parametrize("answers, unread", [(True, [TABLE]), (False, [TABLE, MAPS])])
+def test_the_feed_says_that_the_table_or_the_maps_were_not_read(monkeypatch, answers, unread):
+    """Sin eso, la nota «leído en un solo canal» no podría decir que faltó leer los que dan el nivel."""
+    feed = sourcefeed.build({}, {}, None, {}, news_items=[], now=datetime(2026, 12, 19, 18, tzinfo=timezone.utc),
+                            feed_status=[{"id": "senamhi-telegram", "ok": True}])
+    group = next(g for g in feed["groups"] if g["id"] == "alertas")
+    group["items"] = [_coen(528, "2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")]
+    monkeypatch.setattr(observatory, "_idesep_get", lambda fetcher: _get({(528, 1): _map(528)}) if answers else lambda url: None)
+    observatory.zone_levels(feed, object(), EventLog())
+    assert group["unread"] == unread
 
 
 def test_table_level_is_kept_and_a_different_map_level_is_noted():
