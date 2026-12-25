@@ -168,18 +168,18 @@
    "unidad": "m³/s",
    "enVivo": false,
    "rojo": {
-    "valor": 1200,
+    "valor": 1600,
     "emisor": "SENAMHI",
-    "citado": null,
-    "publicado": "2026-11-02",
-    "fuente": "https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura",
+    "citado": "Andina",
+    "publicado": "2026-12-09",
+    "fuente": "https://andina.pe/agencia/noticia-alerta-rio-piura-supero-umbral-naranja-esta-tarde-y-sigue-aumentando-su-caudal-1103189.aspx",
     "otros": [
      {
-      "valor": 1600,
+      "valor": 1200,
       "emisor": "SENAMHI",
-      "citado": "Andina",
-      "publicado": "2026-12-09",
-      "fuente": "https://andina.pe/agencia/noticia-alerta-rio-piura-supero-umbral-naranja-esta-tarde-y-sigue-aumentando-su-caudal-1103189.aspx"
+      "citado": null,
+      "publicado": "2026-11-02",
+      "fuente": "https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura"
      },
      {
       "valor": 1474,
@@ -679,7 +679,7 @@
    "enVivo": true,
    "rojo": {
     "valor": 950,
-    "emisor": "SENAMHI",
+    "emisor": null,
     "citado": "El Pueblo",
     "publicado": "2026-01-25",
     "fuente": "https://diarioelpueblo.com.pe/2026/01/25/rio-ocona-supera-registros-historicos-de-enero-y-proximo-a-ingresar-a-alerta-roja/",

@@ -14,7 +14,11 @@ from pathlib import Path
 
 import pytest
 
-from enso.estaciones import rios
+np = pytest.importorskip("numpy")
+import estaciones_base as B  # noqa: E402
+from estaciones_base import corrida  # noqa: E402, F401
+
+from enso.estaciones import archivo, modelo, revisa, rios, veredicto  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[2]
 DOC = RAIZ / "docs" / "estaciones-y-rios.md"
@@ -24,7 +28,7 @@ PRUEBA = RAIZ / "docs" / "estaciones" / "prueba-pluviometros.json"
 @pytest.fixture(scope="module")
 def texto() -> str:
     """El documento en una sola línea por párrafo: el corte de línea no cambia lo que dice."""
-    return re.sub(r"(?<=[^\n|])\n(?=[^\n|*#-])", " ", DOC.read_text(encoding="utf-8"))
+    return re.sub(r"(?<=[^\n|])\n *(?=[^\n|*# -])", " ", DOC.read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
@@ -63,26 +67,52 @@ def tabla_juntas(juntas: list[dict]) -> str:
     return "\n".join(f"| {_tramo(t)} | {rios._n(t['crecidas'])} | {t['conRegistro']} ({100 * t['conRegistro'] / t['crecidas']:.0f} %) |" for t in juntas)
 
 
-def _desde(e: dict) -> str:
-    """La medida del desborde y su fecha; o, si es menor, lo que dijo la autoridad sin dar el día."""
+def _desde(e: dict) -> tuple[str, str]:
+    """La medida del desborde con su fecha, y el color de ese día; o, si es menor, lo que dijo la autoridad sin dar el día."""
     m = next((c for c in e["casos"] if c["id"] == e["desbordeDesde"]), None)
     dicho = e["dicho"]
     if dicho and (m is None or dicho["valor"] < m["valor"]):
-        return f"{rios._medida(dicho['valor'], e['unidad'])}, en {dicho['cuando'].split(',')[0]}, según {rios.EMISOR[dicho['quien']]}"
-    return f"{rios._medida(m['valor'], e['unidad'])}, {rios._fecha(m['fecha'])}: {m['lugar']}"
+        return f"{rios._medida(dicho['valor'], e['unidad'])}, en {dicho['cuando'].split(',')[0]}, según {rios.EMISOR[dicho['quien']]}", "No consta"
+    color = m["declarado"]
+    return (f"{rios._medida(m['valor'], m['unidad'])}, {rios._fecha(m['fecha'])}: {m['lugar']}",
+            f"{color['color'].capitalize()}, según {rios.DECLARA[color['quien']]}" if color else "No consta")
 
 
 def tabla_bajo(fichas: dict[str, dict]) -> str:
-    filas = ["| Estación | Se desbordó con | Rojo |", "|---|---|---|"]
-    bajo = sorted((e for e in fichas.values() if e["lectura"] == rios.BAJO), key=lambda e: e["nombre"])
-    return "\n".join(filas + [f"| {e['nombre']} ({e['rio']}) | {_desde(e)} | {rios._un_rojo(e['rojo'], e['unidad'])} |" for e in bajo])
+    """Un rojo que subió después explica por qué una crecida en rojo ese día aparece hoy por debajo: por eso va el color."""
+    filas = ["| Estación | Se desbordó con | Rojo de hoy | Color que tenía ese día |", "|---|---|---|---|"]
+    for e in sorted((e for e in fichas.values() if e["lectura"] == rios.BAJO), key=lambda e: e["nombre"]):
+        con, color = _desde(e)
+        filas.append(f"| {e['nombre']} ({e['rio']}) | {con} | {rios._un_rojo(e['rojo'], e['unidad'])} | {color} |")
+    return "\n".join(filas)
 
 
-@pytest.mark.parametrize("grupo", ["conLluviaCadaQuincena", "normalEnTodoElPeriodo"])
+def cuantos_sanos(g: dict) -> str:
+    return f"{rios._n(g['tramosSanos'])} tramos sanos de {g['aparatosSanos']} aparatos y {g['fallas']} fallas"
+
+
+GRUPOS = ("conLluviaCadaQuincena", "normalEnTodoElPeriodo", "todosLosQueReportan")
+
+
+@pytest.mark.parametrize("grupo", GRUPOS)
 def test_las_tablas_de_los_cortes_son_las_de_la_prueba(texto, prueba, grupo):
-    g, t = prueba[grupo], tabla_cortes(prueba[grupo])
+    t = tabla_cortes(prueba[grupo])
     assert t in texto, t
-    assert f"{rios._n(g['tramosSanos'])} tramos sanos de {g['aparatosSanos']} aparatos y {g['fallas']} fallas" in texto
+    assert cuantos_sanos(prueba[grupo]) in texto
+
+
+def _sanos(prueba: dict, grupo: str, corte: float) -> list[float]:
+    return next(c["sanosSenalados"] for c in prueba[grupo]["cortes"] if c["corte"] == corte)
+
+
+def test_el_resumen_de_las_tablas_y_el_corte_elegido_a_ciegas(texto, prueba):
+    bajo, medio, techo = (_coma(_sanos(prueba, g, 14)[0]) for g in GRUPOS)
+    assert f"entre {bajo} % y {medio} % de los aparatos que miden bien, y en total {techo} % de los que reportan" in texto
+    ciego = prueba["corteACiegas"]
+    a, b = _coma(min(ciego["cortes"])), _coma(max(ciego["cortes"]))
+    assert f"no pasar de {_coma(ciego['meta'])} %" in texto
+    assert f"Salieron cortes de {a} a {b}, y en el tramo que no se había usado señalaron {_con_intervalo(ciego['sanosSenalados'])}." in texto
+    assert max(ciego["cortes"]) < 14 and all(0.75 <= c["hallados"]["30"][0] / 100 <= 0.85 for g in GRUPOS for c in prueba[g]["cortes"] if c["corte"] == 14)
 
 
 def test_las_reglas_publicadas_llevan_su_medida(texto, prueba):
@@ -93,14 +123,56 @@ def test_las_reglas_publicadas_llevan_su_medida(texto, prueba):
         assert f"| {fila} |" in texto, fila
 
 
-def test_lo_que_paso_despues_de_senalar(texto, prueba):
+def frase_adelante(prueba: dict) -> str:
     ocho, catorce = prueba["adelante"]
     n = rios._n
-    assert (f"Hubo {catorce['episodios']} rachas de {catorce['aparatos']} aparatos que pasaron de 14." in texto
-            and f"{n(catorce['lluviaEsperada'])} veces y la registraron {catorce['lluviaObservada']}. El {catorce['volvieronAMedirPct']} %" in texto)
-    assert (f"fueron {ocho['episodios']} rachas, {n(ocho['lluviaEsperada'])} esperadas, {ocho['lluviaObservada']} registradas y "
-            f"{ocho['volvieronAMedirPct']} %") in texto
-    assert f"los señalados dieron {_coma(round(catorce['lluviaObservada'] / catorce['lluviaEsperada'], 2))}" in texto
+    return (f"Hubo {catorce['episodios']} rachas de {catorce['aparatos']} aparatos que pasaron de 14 y en las que después se esperaba "
+            f"lluvia; otras {catorce['sinLluviaEsperada']} no se pueden juzgar. En los 14 días siguientes debieron registrarla "
+            f"{n(catorce['lluviaEsperada'])} veces y lo hicieron {catorce['lluviaObservada']}. El {_con_intervalo(catorce['volvieronAMedirPct'])} "
+            f"volvió a medir con normalidad. Con el corte de 8 fueron {ocho['episodios']} rachas y {ocho['sinLluviaEsperada']} sin juzgar, "
+            f"{n(ocho['lluviaEsperada'])} esperadas y {ocho['lluviaObservada']} registradas, y volvió el {_con_intervalo(ocho['volvieronAMedirPct'])}.")
+
+
+def frase_secos(prueba: dict) -> str:
+    s = prueba["secos"]
+    ocho, catorce = s["algunaVez"]
+    return (f"Son {s['aparatos']} aparatos que miden bien donde llueve menos: tuvieron lluvia el {s['diasConLluviaPct']} % de los días. En 14 "
+            f"meses, {ocho['aparatos']} pasaron alguna vez de 8, el {_con_intervalo(ocho['pct'])}, y {catorce['aparatos']} pasó de 14, el "
+            f"{_con_intervalo(catorce['pct'])}. La costa peruana es mucho más seca que esos sitios: ahí esta prueba no dice nada.")
+
+
+def test_los_limites_contra_el_satelite_son_los_del_programa(texto):
+    assert f"Un día fuera de {_coma(revisa.MENOS_DIA)} a {_coma(revisa.MAS_DIA)} no cuenta (de menos," in texto
+    assert f"si la quincena sale de {_coma(revisa.MENOS_QUINCENA)} a {_coma(revisa.MAS_QUINCENA)} se avisa" in texto
+
+
+def gemelas(carpeta: Path) -> tuple[int, int]:
+    """(días en que un aparato midió 1 mm o más y su gemelo informó, de esos, en cuántos el gemelo marcó cero)."""
+    ap, _, mm = archivo.matriz(carpeta, B.ULTIMO, 15)
+    dist = modelo.distancias_km(np.array([a.lat for a in ap]), np.array([a.lon for a in ap]))
+    np.fill_diagonal(dist, np.inf)
+    pares = [(i, int(np.argmin(d))) for i, d in enumerate(dist) if d.min() < veredicto.GEMELA_KM]
+    del_otro = np.concatenate([mm[i][mm[j] >= 1] for i, j in pares])
+    informo = del_otro[~np.isnan(del_otro)]
+    return len(informo), int((informo < modelo.MOJADO_MM).sum())
+
+
+def test_lo_que_paso_despues_de_senalar(texto, prueba):
+    ocho, catorce = prueba["adelante"]
+    assert frase_adelante(prueba) in texto, frase_adelante(prueba)
+    assert f"los señalados dieron {_coma(catorce['razon'][0])} ({_coma(catorce['razon'][1])} a {_coma(catorce['razon'][2])})." in texto
+    assert ocho["corte"] == 8 and catorce["razon"][0] == round(catorce["lluviaObservada"] / catorce["lluviaEsperada"], 2)
+
+
+def test_los_mas_secos(texto, prueba):
+    assert frase_secos(prueba) in texto, frase_secos(prueba)
+
+
+def test_dos_dias_con_la_gemela_mojada_son_comunes(texto, corrida):
+    """Contado en las capas guardadas del SENAMHI, sin el satélite ni el modelo."""
+    total, cero = gemelas(corrida[0])
+    assert f"de {total} días en que un gemelo midió 1 mm o más, el otro marcó cero {cero} ({100 * cero / total:.0f} %)" in texto
+    assert cero > 0.1 * total
 
 
 def test_el_traslado_y_la_red_contra_el_satelite(texto, prueba):
@@ -124,28 +196,57 @@ def test_las_crecidas_de_45_anos(texto):
     assert f"en las otras {n - k} el río" in texto
 
 
-def _estudios(responde: bool | None) -> list[dict]:
-    """Las estaciones del estudio que pasan el placebo (`True`), que no lo pasan, o que tienen pocos desbordes (`None`)."""
+def _estudios() -> tuple[list[dict], list[dict], list[dict]]:
+    """Las estaciones del estudio que pasan el placebo, las que no lo pasan y las que tienen muy pocos desbordes para probarlo."""
     todas = json.loads((RAIZ / "data/rios/historial.json").read_text(encoding="utf-8"))["estaciones"]
-    return [e for e in todas if rios.responde(e) is responde]
+    probadas = [e for e in todas if e["placebo"]["p"] is not None]
+    return ([e for e in probadas if e["explica"]], [e for e in probadas if not e["explica"]], [e for e in todas if e not in probadas])
 
 
-def test_las_estaciones_que_no_pasan_el_placebo_se_nombran_con_su_numero(texto):
-    nombres = {k: v["nombre"] for k, v in rios.lee()[0].items()}
-    faltan = [x for x in _estudios(False) if f"{nombres[x['codigo']]} ({_coma(round(x['placebo']['percentil'], 2))}" not in texto]
-    assert _estudios(False) and faltan == []
+def test_las_estaciones_que_no_pasan_el_placebo_se_nombran_con_su_numero_y_cuantos_desbordes_tienen(texto):
+    nombres, no = {k: v["nombre"] for k, v in rios.lee()[0].items()}, _estudios()[1]
+    dichos = [f"{nombres[x['codigo']]} ({_coma(round(x['placebo']['percentil'], 2))}, con {x['placebo']['n']})" for x in no]
+    assert dichos and [d for d in dichos if d not in texto] == []
 
 
 def test_cuantas_estaciones_pasan_el_placebo(texto):
-    assert [len(_estudios(r)) for r in (True, False, None)] == [12, 4, 8]
+    assert [len(e) for e in _estudios()] == [12, 4, 8]
     for frase in ("Doce estaciones pasan la prueba. Cuatro no:", "Ocho tienen menos de cuatro desbordes con caudal"):
         assert frase in texto
+
+
+def frase_el_tigre() -> str:
+    """Lo que el caudal ordena mejor que el rojo, corte por corte, con cuántas crecidas y qué tan ancho es el intervalo."""
+    a = json.loads((RAIZ / "data/rios/historial.json").read_text(encoding="utf-8"))["estaciones"]
+    a = next(e for e in a if e["codigo"] == "4724A3F6")["adelante"]
+    de = {k: f"{_coma(min(c[k] for c in a))} a {_coma(max(c[k] for c in a))}" for k in ("aucCaudal", "aucRojo", "crecidas", "conRegistro")}
+    ic = sorted(x for c in a for x in c["ventajaAuc"]["ic95"])
+    return (f"{de['aucCaudal']} contra {de['aucRojo']}. Cada corte se probó con {de['crecidas']} crecidas y solo {de['conRegistro']} registros, "
+            f"así que la ventaja es incierta: sus intervalos van de {_coma(ic[0])} a {_coma(ic[-1])}")
+
+
+def test_el_tigre_lleva_cuantas_crecidas_y_que_tan_incierto_es(texto):
+    assert frase_el_tigre() in texto, frase_el_tigre()
 
 
 def test_los_rios_que_se_desbordaron_con_menos_que_el_rojo(texto, ficha):
     t = tabla_bajo(ficha)
     assert t in texto, t
     assert f"Pasó en {t.count(chr(10)) - 1} estaciones" in texto
+
+
+def frase_antes(fichas: dict[str, dict]) -> str:
+    nombres = sorted(e["nombre"] for e in fichas.values() if e["lectura"] == rios.ANTES)
+    return f"Pasa en {len(nombres)} estaciones: {', '.join(nombres[:-1])} y {nombres[-1]}."
+
+
+def test_donde_el_agua_ya_habia_salido_antes_de_la_medida(texto, ficha):
+    assert frase_antes(ficha) in texto, frase_antes(ficha)
+
+
+def test_en_cuantas_la_diferencia_con_el_rojo_puede_ser_error_de_medida(texto, ficha):
+    n = sum("puede ser error de medir el caudal" in e["texto"] for e in ficha.values())
+    assert n >= 5 and f"el texto lo dice: pasa en {n} estaciones" in texto
 
 
 def test_cuantos_casos_y_cuantos_rojos_distintos(texto):

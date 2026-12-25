@@ -110,7 +110,15 @@ def test_el_filtro_del_flujo_cubre_lo_que_el_control_y_sus_pruebas_usan():
     assert {"python/enso/tablero/pro_red.py", "python/tools/backtest_rios.py", "python/tests/estaciones_base.py"} <= usados
     documentos = set().union(*map(_documentos, propios))
     assert "docs/estaciones-y-rios.md" in documentos
-    assert [u for u in sorted(usados | documentos) if not _cubierto(u)] == []
+    suyos = {p.relative_to(PY.parent).as_posix() for p in propios}
+    assert [u for u in sorted(usados | documentos | suyos) if not _cubierto(u)] == []
+
+
+def test_el_flujo_corre_todas_las_pruebas_de_estaciones_y_rios():
+    orden = next(p["run"] for p in _flujo()["jobs"]["pruebas"]["steps"] if "pytest" in p.get("run", ""))
+    corre = {a.name for patron in re.findall(r"tests/\S+\.py", orden) for a in PY.glob(patron)}
+    assert corre == {a.name for a in (PY / "tests").glob("test_*.py") if "from enso.estaciones" in a.read_text(encoding="utf-8")
+                     or "estaciones.yml" in a.read_text(encoding="utf-8")}
 
 
 # --- La rama data-estaciones, de verdad -----------------------------------------------------------------------------------

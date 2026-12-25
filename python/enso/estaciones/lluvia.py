@@ -15,7 +15,7 @@ Tres cosas que las capas no dicen y que este lector resuelve sin adivinar:
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -66,6 +66,7 @@ class Lectura:
     series: list[Serie]
     avisos: list[str]
     notas: list[str]
+    sumas: int        # cuántas de las 16 capas de sumas llegaron: solo ellas dicen de qué aparato es cada valor
 
 
 def _sitio(rasgo: dict[str, Any]) -> Sitio:
@@ -144,15 +145,18 @@ def _cuadra(semana: list[Dia], sumas: tuple[float | None, float | None]) -> bool
     return True
 
 
-def reparte(por_dia: dict[int, list[float]], sumas: tuple[dict[int, float], dict[int, float]]) -> list[Dia]:
+def reparte(por_dia: dict[int, list[float]], sumas: tuple[dict[int, float], dict[int, float]],
+            semanas: Collection[int] = range(1, SUMAS + 1)) -> list[Dia]:
     """Da a cada uno de los dos aparatos de un sitio sus valores, del día 1 al 15.
 
     Recorre los repartos posibles y corta en cuanto una semana completa no cuadra. Los días en que los repartos que
-    quedan no coinciden salen sin dato para los dos.
+    quedan no coinciden salen sin dato para los dos. Solo descartan las `semanas` de las que llegaron la suma y los siete días.
     """
     caminos: list[list[Dia]] = [[]]
     for d in range(1, DIAS + 1):
-        caminos = _los_que_cuadran(d, [c + [o] for c in caminos for o in _opciones(por_dia.get(d, []))], sumas)
+        caminos = [c + [o] for c in caminos for o in _opciones(por_dia.get(d, []))]
+        if d - VENTANA + 1 in semanas:
+            caminos = _los_que_cuadran(d - VENTANA + 1, caminos, sumas)
     return [_unico({c[d] for c in caminos}) or (None, None) for d in range(DIAS)]
 
 
@@ -161,19 +165,18 @@ def _unico(valores: set[Any]) -> Any:
     return next(iter(valores)) if len(valores) == 1 else None
 
 
-def _los_que_cuadran(d: int, caminos: list[list[Dia]], sumas: tuple[dict[int, float], dict[int, float]]) -> list[list[Dia]]:
-    """Cuando el día `d` cierra una semana, quedan los repartos que explican sus dos sumas."""
-    i = d - VENTANA + 1
-    if i < 1:
-        return caminos
+def _los_que_cuadran(i: int, caminos: list[list[Dia]], sumas: tuple[dict[int, float], dict[int, float]]) -> list[list[Dia]]:
+    """Al cerrar la semana que resume la capa de sumas `i`, quedan los repartos que explican sus dos sumas."""
     esperado = (sumas[0].get(i), sumas[1].get(i))
     return [c for c in caminos if _cuadra(c[-VENTANA:], esperado)]
 
 
-def _de_dos(dias: dict[int, list[Punto]], sumas: dict[str, dict[int, float]], notas: list[str]) -> list[Serie]:
+def _de_dos(dias: dict[int, list[Punto]], sumas: dict[str, dict[int, float]], notas: list[str],
+            semanas: Collection[int]) -> list[Serie]:
     """Las series de los dos aparatos de un sitio."""
     punto, codigos = next(iter(dias.values()))[0], sorted(sumas)
-    reparto = reparte({d: [p.mm for p in v] for d, v in dias.items() if len(v) <= 2}, (sumas[codigos[0]], sumas[codigos[1]]))
+    reparto = reparte({d: [p.mm for p in v] for d, v in dias.items() if len(v) <= 2}, (sumas[codigos[0]], sumas[codigos[1]]),
+                      semanas)
     perdidos = sum(1 for d in dias if reparto[d - 1] == (None, None))
     if perdidos:
         notas.append(f"dos_aparatos: {punto.nombre} ({', '.join(codigos)}): {perdidos} de {len(dias)} días no se "
@@ -181,10 +184,11 @@ def _de_dos(dias: dict[int, list[Punto]], sumas: dict[str, dict[int, float]], no
     return [Serie(c, punto, {d + 1: v[k] for d, v in enumerate(reparto)}) for k, c in enumerate(codigos)]
 
 
-def _del_sitio(dias: dict[int, list[Punto]], sumas: dict[str, dict[int, float]], notas: list[str]) -> list[Serie]:
+def _del_sitio(dias: dict[int, list[Punto]], sumas: dict[str, dict[int, float]], notas: list[str],
+               semanas: Collection[int]) -> list[Serie]:
     """Series de un sitio: directa si hay un aparato, repartida si hay dos, sin dato donde no se puede saber."""
     if len(sumas) == 2:
-        return _de_dos(dias, sumas, notas)
+        return _de_dos(dias, sumas, notas, semanas)
     punto = next(iter(dias.values()))[0]
     if len(sumas) != 1:
         notas.append(f"sin_codigo: {punto.nombre}: {len(sumas)} códigos en el mismo sitio; se sigue por nombre")
@@ -205,5 +209,6 @@ def arma(capas: dict[int, list[dict[str, Any]]], sumas: dict[int, list[dict[str,
         for sitio, codigos in lee_sumas(rasgos).items():
             for c, v in codigos.items():
                 totales[sitio][c][i] = v
-    series = [s for sitio in sorted(dias) for s in _del_sitio(dias[sitio], totales.get(sitio, {}), notas)]
-    return Lectura(series, avisos, notas)
+    semanas = {i for i in sumas if set(range(i, i + VENTANA)) <= set(capas)}
+    series = [s for sitio in sorted(dias) for s in _del_sitio(dias[sitio], totales.get(sitio, {}), notas, semanas)]
+    return Lectura(series, avisos, notas, len(sumas))

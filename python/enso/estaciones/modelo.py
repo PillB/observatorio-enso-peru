@@ -2,15 +2,15 @@
 
 La teoría, antes que el cálculo. La lluvia de un día en un punto se parece a la de sus vecinas, más cuanto más cerca, y a
 la que ve el satélite. De ahí sale la probabilidad `p` de que ese día el pluviómetro midiera lluvia. Un día seco con `p`
-alta sorprende. Uno solo no dice nada: en los Andes, un pluviómetro sano marca cero 1 de cada 5 días en que sus vecinas
-tienen lluvia. Muchos seguidos ya no se explican por azar.
+alta sorprende. Uno solo no dice nada: en los Andes, un pluviómetro sano marca cero muchos días en que sus vecinas
+tienen lluvia. Varios seguidos ya no se explican por azar.
 
 - `rasgos_vecinas`: fracción de vecinas con lluvia y cantidad, a escala regional (40 km) y cercana (8 km).
 - `Logistica`: `p` con coeficientes fijos, escritos en `datos/modelo_lluvia.json`. Los ajusta `tools.ajusta_estaciones`.
 - `sorpresas`: la evidencia acumulada desde la última lluvia que registró (prueba secuencial de Wald).
 
-Se probaron y se dejaron una cadena de Markov oculta con efecto de sitio, árboles potenciados, dos pasadas y cuatro reglas
-publicadas; las cifras están en `docs/estaciones-y-rios.md`. Un hueco no es un cero: no aporta evidencia.
+Se probaron y se dejaron una cadena de Markov oculta con efecto de sitio, árboles potenciados, dos pasadas y dos reglas
+publicadas (sus cifras están en `docs/estaciones-y-rios.md`). Un hueco no es un cero: no aporta evidencia.
 """
 
 from __future__ import annotations

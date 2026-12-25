@@ -15,8 +15,11 @@ const LABEL = 'incidente-datos';
 const MARCA = '<!-- enso-fp:estaciones -->';
 const RAMA = 'data-estaciones';
 const MAX_HORAS = 36;
-/** Avisos que se arreglan solos: mañana se vuelve a pedir lo mismo. Uno nuevo que nadie clasificó sí avisa. */
-const PASAJEROS = ['satelite_incompleto', 'satelite_ilegible', 'capa_sin_respuesta', 'capas_a_medias'];
+/**
+ * Avisos que se arreglan solos: mañana se vuelve a pedir lo mismo. Si uno sale tres de cinco noches, la corrida agrega
+ * `se_repite`, que sí avisa. Uno nuevo que nadie clasificó también.
+ */
+const PASAJEROS = ['satelite_incompleto', 'satelite_ilegible', 'capa_sin_respuesta', 'capas_a_medias', 'faltan_sumas'];
 
 /** El documento publicado; `null` si la rama o el archivo todavía no existen. */
 async function publicado(github, context) {
@@ -43,9 +46,12 @@ function porMirar(doc) {
   return avisos.length ? `La revisión del ${doc.hasta} salió con avisos:\n\n${avisos.slice(0, 10).map(cita).join('\n')}` : '';
 }
 
-/** Un aviso puede traer nombres de la fuente: va como código, sin nada que Markdown o GitHub interpreten. */
+/**
+ * Un aviso puede traer nombres de la fuente: va como código, sin nada que Markdown o GitHub interpreten. En la bitácora,
+ * Actions todavía obedece `##[orden]` en medio de una línea.
+ */
 function cita(aviso) {
-  return `- \`${aviso.replace(/[`\r\n]/g, ' ').slice(0, 300)}\``;
+  return `- \`${aviso.replace(/[`\r\n]/g, ' ').replace(/##\[/g, '# #[').slice(0, 300)}\``;
 }
 
 /** Los trabajos de la corrida que no terminaron bien. Vacío si quien llama es el vigilante. */

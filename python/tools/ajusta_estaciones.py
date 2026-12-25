@@ -5,7 +5,7 @@
     python -m tools.ajusta_estaciones ajusta --colombia co.npz --peru pe.npz
     python -m tools.prueba_estaciones --colombia co.npz --peru pe.npz        # cuánto acierta
 
-Por qué Colombia: el SENAMHI solo deja en línea 15 días, y el IDEAM publica cada lectura de unos 500 pluviómetros
+Por qué Colombia: el SENAMHI solo deja en línea 15 días, y el IDEAM publica cada lectura de 668 pluviómetros
 automáticos desde 2003 (datos.gov.co, CC BY-SA 4.0). Los coeficientes sacados de allá, sin ver un solo dato peruano,
 pierden 0,432 en el Perú; los sacados del Perú, 0,427. La relación entre un pluviómetro y sus vecinas viaja bien.
 """

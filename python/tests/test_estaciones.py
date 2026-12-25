@@ -290,7 +290,7 @@ def test_ajustar_de_nuevo_da_un_modelo_que_predice_igual_o_mejor_que_la_tasa_del
 
 def test_encuentra_pluviometros_trabados_a_proposito_y_deja_en_paz_a_los_sanos():
     red = _colombia()
-    x = [prueba.inyecta(red, a, s, True, prueba._entrenado([red], prueba._ajeno(red, a))) for a in (10, 60, 110) for s in (0, 1)]
+    x = [prueba.inyecta(red, a, s, prueba.QUINCENA, prueba._entrenado([red], prueba._ajeno(red, a))) for a in (10, 60, 110) for s in (0, 1)]
     sanas, d10, d30 = (np.concatenate([e[k] for e in x]) for k in ("sanas", "d10", "d30"))
     assert len(d30) >= 20 and len(sanas) >= 250
     halladas = (d10 >= veredicto.S_OBSERVACION).mean(), (d30 >= veredicto.S_DUDOSO).mean()
@@ -322,10 +322,12 @@ def test_los_cortes_en_el_borde(s, estado):
     assert _caso([0.0] * 20, s).estado == estado
 
 
-@pytest.mark.parametrize("gemela, estado", [([1.0, 0, 0], "sin_prueba"), ([1.0, 1.0, 0], "cero_dudoso"),
-                                            ([0.9, 0.9, 0.9], "sin_prueba")])
-def test_la_gemela_pesa_con_dos_dias_y_un_milimetro(gemela, estado):
-    assert _caso([0.0] * 20, 0, gemela).estado == estado
+@pytest.mark.parametrize("gemela, s, estado", [
+    ([1.0, 0, 0], 8.0, "en_observacion"), ([1.0, 1.0, 0], 8.0, "cero_dudoso"), ([0.9, 0.9, 0.9], 8.0, "en_observacion"),
+    ([1.0, 1.0, 0], 7.99, "sin_prueba"), ([5.0, 5.0, 5.0], 0.7, "sin_prueba")])
+def test_la_gemela_pesa_con_dos_dias_y_un_milimetro_y_solo_sobre_quien_ya_esta_en_observacion(gemela, s, estado):
+    """El último caso es Bambamarca el 12-12-2026: la gemela midió dos días, este marcó cero, y al día siguiente sí midió."""
+    assert _caso([0.0] * 20, s, gemela).estado == estado
 
 
 def test_si_despues_registro_lluvia_la_gemela_ya_no_pesa():

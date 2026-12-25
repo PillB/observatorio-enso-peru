@@ -348,7 +348,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `python/enso/historico/*.py`, `python/enso/geo.py`, `python/enso/geopoly.py`, `python/enso/lugares.py`, `python/enso/aguas.py`, `python/enso/limites.py`, `python/enso/data/*`, `python/tools/build_*.py`, `python/tools/ab_report.py`, `python/tools/cosecha_historico.py`, `python/tools/merge_history.py`, `python/tools/godas_d20_climatology.py`, `python/tools/geo_eval.py`, `python/tools/documentos_backtest.py`, `python/tools/estres_lectura.py`, `python/tests/geo/*`, `data/historico/**/*`, `public/assets/historico/**/*`, `public/assets/capas/*`, `public/assets/*.json`, `data/tablero/**/*`, `python/tools/tablero_*.py` | DSV, DOM |
 | `python/enso/tablero/**/*`, `python/tools/deriva_tablero.py`, `public/assets/**/tablero/**/*`, `public/tablero/*` | DOM, DSV |
 | `python/enso/estaciones/**/*`, `python/tools/ajusta_estaciones.py`, `python/tools/prueba_estaciones.py`, `python/tools/backtest_rios.py`, `data/rios/*` | DOM, DSV |
-| `python/enso/estaciones/revisa.py`, `python/enso/estaciones/satelite.py`, `python/enso/estaciones/lluvia.py` | SEC |
+| `python/enso/estaciones/revisa.py`, `python/enso/estaciones/satelite.py`, `python/enso/estaciones/lluvia.py`, `python/enso/estaciones/salida.py` | SEC |
 | `docs/estaciones/*` | ARC, SEC |
 | `data/rios/*`, `python/enso/estaciones/rios.py` (words about where and with how much water a river overflowed) | ADV |
 | `docs/tablero/contrato/**/*`, `python/enso/tablero/ext_base.py`, `python/enso/tablero/ext_envio.py`, `python/enso/tablero/pro_red.py` | SEC, PRL, ARC |
@@ -365,7 +365,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `n8n/**/*`, `.github/**/*`, `python/requirements*.txt`, `python/pytest.ini`, `.gitattributes`, `.gitignore`, `.dockerignore`, `scripts/**/*` | SEC, QRE |
 | `python/tools/complexity.py`, `config/complexity-baseline.json`, `AGENT.md`, `CLAUDE.md`, `docs/process/*.md`, `scripts/review/*` | ARC, QRE, SEC |
 | `python/enso/__init__.py`, `python/tools/__init__.py`, `python/tools/architecture.py`, `python/tools/barrido.py`, `python/tools/check_links.py`, `python/tools/devices.py`, `python/tools/screenshots.py` | ARC |
-| `docs/metodologia.md`, `docs/memoria-desastres.md`, `docs/georreferenciacion.md`, `docs/limitaciones.md`, `docs/niveles-de-aviso.md` | DSV, DOM |
+| `docs/metodologia.md`, `docs/memoria-desastres.md`, `docs/georreferenciacion.md`, `docs/limitaciones.md`, `docs/niveles-de-aviso.md`, `docs/estaciones-y-rios.md` | DSV, DOM |
 | any new network call, storage key, permission or third-party SDK | PRL, SEC |
 | any new source, or a source used in a new way | DOM, PRL, ADV |
 | any data that belongs to an organisation, or that only some people may see | SEC, PRL, ADV |

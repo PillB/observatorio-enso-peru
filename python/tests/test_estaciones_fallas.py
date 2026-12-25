@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -23,7 +24,7 @@ import httpx  # noqa: E402
 from estaciones_base import corrida  # noqa: E402, F401
 from jsonschema import Draft202012Validator  # noqa: E402
 
-from enso.estaciones import archivo, modelo, revisa, salida, satelite, veredicto  # noqa: E402
+from enso.estaciones import archivo, lluvia, modelo, revisa, salida, satelite, veredicto  # noqa: E402
 
 DOCS = Path(__file__).resolve().parents[2] / "docs/estaciones"
 MODELO = json.loads(revisa.MODELO.read_text(encoding="utf-8"))
@@ -65,17 +66,17 @@ def test_un_dia_malo_tampoco_vale_contra_la_gemela():
     """Dos días con la gemela mojada: con los dos válidos hay duda; con uno de ellos malo, no."""
     mm = np.zeros((2, 10))
     mm[1, 4:6] = 5.0
-    p, juntos = np.full((2, 10), 0.3), np.zeros((2, 2))
-    assert veredicto.juzga(mm, p, np.zeros((2, 10)), juntos, DIAS[:10])[0].estado == "cero_dudoso"
+    p, juntos, s = np.full((2, 10), 0.3), np.zeros((2, 2)), np.full((2, 10), veredicto.S_OBSERVACION)
+    assert veredicto.juzga(mm, p, s, juntos, DIAS[:10])[0].estado == "cero_dudoso"
     p[:, 5] = np.nan
-    caso = veredicto.juzga(mm, p, np.zeros((2, 10)), juntos, DIAS[:10])[0]
-    assert (caso.estado, caso.dias_gemela) == ("sin_prueba", [4])
+    caso = veredicto.juzga(mm, p, s, juntos, DIAS[:10])[0]
+    assert (caso.estado, caso.dias_gemela) == ("en_observacion", [4])
 
 
 def test_el_texto_no_dice_que_la_lluvia_era_probable_cuando_solo_lo_dice_la_gemela():
     mm = np.zeros((2, 10))
     mm[1, 4:7] = 5.0
-    caso = veredicto.juzga(mm, np.full((2, 10), 0.3), np.zeros((2, 10)), np.zeros((2, 2)), DIAS[:10])[0]
+    caso = veredicto.juzga(mm, np.full((2, 10), 0.3), np.full((2, 10), 9.0), np.zeros((2, 2)), DIAS[:10])[0]
     texto = veredicto.explica(caso, [], DIAS[0])
     assert "En 3 días de ese tiempo, el otro aparato del mismo sitio sí midió lluvia." in texto and "probable" not in texto
 
@@ -285,6 +286,107 @@ def test_el_comando_guarda_la_copia_cruda_solo_de_la_lluvia(tmp_path, monkeypatc
     assert revisa.main(argv) == 0
 
 
+# --- Las capas de sumas dicen de qué aparato es cada valor ----------------------------------------------------------------
+
+def _segunda_noche(tmp_path, faltan: range) -> tuple[Path, list[str]]:
+    """Una noche completa y otra, un día después, en que no llegan las sumas `faltan`. Devuelve la carpeta y los avisos."""
+    carpeta = B.con_satelite(tmp_path)
+    prec, suma = B.capas()
+    revisa.corre(carpeta, B.AHORA - timedelta(days=1), B.servidor(*B.corre_un_dia_antes(prec, suma), COMPLETA), B.sin_red)
+    roto = {lluvia.CAPA_SUMA.format(i=i): None for i in faltan}
+    return carpeta, revisa.corre(carpeta, B.AHORA, B.servidor(prec, suma, roto), B.sin_red)["avisos"]
+
+
+#: Lo que el servidor habría dado un día antes no trae la capa que ya salió: se repite la última que hay.
+COMPLETA = {m.format(i=n): json.dumps({"features": f[n]}).encode()
+            for m, f, n in ((lluvia.CAPA_DIA, B.capas()[0], lluvia.DIAS), (lluvia.CAPA_SUMA, B.capas()[1], lluvia.SUMAS))}
+
+
+def _leido(carpeta: Path) -> dict[str, str]:
+    return {str(p.relative_to(carpeta)): p.read_text(encoding="utf-8") for p in [carpeta / "aparatos.csv", *carpeta.glob("lluvia/*.csv")]}
+
+
+def test_una_noche_sin_las_capas_de_sumas_no_toca_el_archivo_y_falla_en_voz_alta(tmp_path):
+    """Con el nombre en vez del código, cada pluviómetro se guardaba otra vez y su copia, a 0 km, le daba la razón."""
+    carpeta, _ = _segunda_noche(tmp_path, range(0))
+    antes = _leido(carpeta)
+    roto = {lluvia.CAPA_SUMA.format(i=i): None for i in range(1, lluvia.SUMAS + 1)}
+    with pytest.raises(revisa.SinDatos, match="llegaron 0 de 16 capas de sumas"):
+        revisa.corre(carpeta, B.AHORA, B.servidor(*B.capas(), roto), B.sin_red)
+    assert _leido(carpeta) == antes
+
+
+@pytest.mark.parametrize("faltan", [range(1, 2), range(1, 7), range(5, 13)])
+def test_si_faltan_algunas_sumas_se_guarda_lo_que_se_sabe_y_no_aparece_ningun_aparato_nuevo(tmp_path, faltan):
+    completa, _ = _segunda_noche(tmp_path / "completa", range(0))
+    parcial, avisos = _segunda_noche(tmp_path / "parcial", faltan)
+    claves = [archivo.aparatos(c) for c in (completa, parcial)]
+    assert set(claves[1]) <= set(claves[0]) and len(claves[1]) > 0.98 * len(claves[0])
+    valores = [archivo.lluvia(c, B.ULTIMO - timedelta(days=20), B.ULTIMO) for c in (completa, parcial)]
+    assert valores[1].items() <= valores[0].items() and len(valores[1]) > 0.98 * len(valores[0])
+    assert any(a.startswith(f"faltan_sumas: llegaron {16 - len(faltan)} de 16") for a in avisos)
+
+
+def test_una_suma_o_un_dia_que_no_llegan_no_borran_a_los_sitios_con_dos_aparatos():
+    prec, suma = B.capas()
+    dobles = {s.codigo for s in lluvia.arma(prec, suma).series} & {"4725E206", "47E2F720"}
+    assert len(dobles) == 2                                                       # San Marcos y Tinajones, con gemela
+    for falta in ({"suma": 3}, {"prec": 3}):
+        capas = {"prec": dict(prec), "suma": dict(suma)}
+        for cual, i in falta.items():
+            del capas[cual][i]
+        series = {s.codigo: s for s in lluvia.arma(capas["prec"], capas["suma"]).series}
+        assert all(sum(v is not None for v in series[c].mm.values()) >= 10 for c in dobles), falta
+
+
+def test_volver_a_leer_la_copia_cruda_rehace_el_mismo_archivo(tmp_path, monkeypatch, corrida):
+    crudo, otra = tmp_path / "crudo", tmp_path / "otra"
+    trae = revisa.con_copia(B.servidor(*B.capas()), crudo)
+    for familia, n in ((lluvia.CAPA_DIA, lluvia.DIAS), (lluvia.CAPA_SUMA, lluvia.SUMAS)):
+        assert all(trae(revisa.WFS + familia.format(i=i)) for i in range(1, n + 1))
+    B.con_satelite(otra)
+    monkeypatch.setattr(revisa, "red", lambda cliente: B.sin_red)
+    argv = ["--archivo", str(otra), "--salida", str(tmp_path / "p.json"), "--capas", str(crudo)]
+    assert revisa.main([*argv, "--ahora", B.AHORA.isoformat()]) == 0
+    assert _leido(otra) == _leido(corrida[0]) and json.loads((tmp_path / "p.json").read_text())["estaciones"] == corrida[1]["estaciones"]
+    with pytest.raises(SystemExit):
+        revisa.main([*argv, "--ahora", "2026-12-25T02:15"])                       # sin zona no se sabe qué noche es
+
+
+# --- Una falla pequeña que se repite ---------------------------------------------------------------------------------------
+
+def test_un_aviso_pasajero_que_sale_tres_de_cinco_noches_se_dice(tmp_path):
+    noches = [{"a"}, {"a", "b"}, set(), {"a"}, {"b"}, {"b"}, set(), set()]
+    dicho = [archivo.se_repiten(tmp_path, DIAS[k], n) for k, n in enumerate(noches)]
+    assert dicho == [{}, {}, {}, {"a": 3}, {"a": 3}, {"b": 3}, {}, {}]
+    assert archivo.se_repiten(tmp_path, DIAS[7], {"b"}) == {"b": 3}               # la misma noche otra vez: cuenta una
+    assert archivo.se_repiten(tmp_path, DIAS[20], {"b"}) == {}
+
+
+def test_si_el_satelite_desaparece_la_tercera_noche_lo_dice_y_abre_el_issue(tmp_path):
+    carpeta, avisos = tmp_path / "a", []
+    B.con_satelite(carpeta)
+    for k in range(1, 4):                                                          # las mismas capas, noche tras noche
+        for d in (B.ULTIMO, B.ULTIMO - timedelta(days=1)):
+            satelite.ruta(carpeta, d).unlink(missing_ok=True)
+        avisos.append(revisa.corre(carpeta, B.AHORA + timedelta(days=k - 1), B.servidor(*B.capas()), B.sin_red)["avisos"])
+    repite = [[a for a in noche if a.startswith("se_repite")] for noche in avisos]
+    assert repite == [[], [], ["se_repite: satelite_incompleto salió en 3 de las últimas 5 noches"]]
+
+
+CODIGO = re.compile(r"""f?"([a-z]+(?:_[a-z]+)+): """)
+
+
+def test_cada_aviso_esta_explicado_en_operaciones_y_el_vigilante_solo_calla_los_que_existen():
+    codigos = {c for m in (revisa, lluvia) for c in CODIGO.findall(Path(m.__file__).read_text(encoding="utf-8"))}
+    assert {"capa_sin_respuesta", "faltan_sumas", "se_repite", "fuera_del_pais", "sin_codigo"} <= codigos
+    operaciones = (DOCS.parent / "operaciones.md").read_text(encoding="utf-8")
+    assert {c for c in codigos if f"`{c}`" not in operaciones} == set()
+    vigila = (DOCS.parents[1] / ".github/scripts/estaciones-vigila.cjs").read_text(encoding="utf-8")
+    pasajeros = set(re.findall(r"'(\w+)'", re.search(r"PASAJEROS = \[(.*?)\]", vigila)[1]))
+    assert pasajeros <= codigos and "se_repite" not in pasajeros
+
+
 # --- La puerta del esquema -----------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("cambia, dice", [
@@ -304,3 +406,14 @@ def test_el_validador_rechaza_lo_que_un_navegador_no_lee(tmp_path, corrida, camb
 def test_el_validador_sin_sus_dos_datos_dice_como_se_usa(argumentos):
     r = subprocess.run([sys.executable, str(DOCS / "validar.py"), *argumentos], capture_output=True, text=True, timeout=60)
     assert r.returncode == 1 and "Uso: python docs/estaciones/validar.py" in r.stderr and "Traceback" not in r.stderr
+
+
+def test_el_documento_da_los_limites_que_usa_el_codigo():
+    texto = " ".join((DOCS.parent / "estaciones-y-rios.md").read_text(encoding="utf-8").split())
+    coma = lambda x: f"{x:g}".replace(".", ",")  # noqa: E731
+    for frase in (f"día fuera de {coma(revisa.MENOS_DIA)} a {coma(revisa.MAS_DIA)} no cuenta",
+                  f"si la quincena sale de {coma(revisa.MENOS_QUINCENA)} a {coma(revisa.MAS_QUINCENA)} se avisa",
+                  f"(probabilidad de {coma(modelo.P_MINIMA)} o más)",
+                  f"La suma pasó de {coma(veredicto.S_DUDOSO)}, o", f"| La suma pasó de {coma(veredicto.S_OBSERVACION)} |",
+                  f"midió {coma(veredicto.GEMELA_MM)} mm o más"):
+        assert frase in texto, frase

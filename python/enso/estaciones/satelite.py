@@ -1,8 +1,7 @@
 """Lluvia diaria del satélite CMORPH2 (NOAA/CPC) sobre el Perú, de 07:00 a 07:00.
 
 Es el segundo testigo del control de pluviómetros. Combina microondas e infrarrojo y sale con unas 12 horas de retraso.
-Se eligió frente a la tasa de lluvia del GOES-19 porque explica mejor la lluvia medida en el Perú y en Colombia, sobre
-todo donde no hay otra estación a menos de 30 km, y pesa la octava parte (`docs/estaciones-y-rios.md`).
+La comparación con la tasa de lluvia del GOES-19 está en `docs/estaciones-y-rios.md`.
 
 Son 48 archivos por día, uno cada media hora, en celdas de 0,25°. Aquí se recortan al Perú y se guarda la suma del día.
 El milimetraje del satélite nunca se publica como lluvia de una estación.

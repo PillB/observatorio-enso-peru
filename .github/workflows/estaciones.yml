@@ -25,6 +25,7 @@ on:
       - 'python/tools/prueba_estaciones.py'
       - 'python/tests/js/estaciones-vigila.test.mjs'
       - 'python/tests/test_estaciones*.py'
+      - 'python/tests/test_documento_estaciones.py'
       - 'python/tests/test_rios_desborde.py'
       - 'python/tests/estaciones_base.py'
       - 'python/tests/fixtures/estaciones/**'
@@ -55,7 +56,7 @@ jobs:
       # Sin esta línea, una instalación rota de h5py saltaría las pruebas en vez de hacerlas fallar.
       - run: python -c "import h5py, numpy"
       - working-directory: python
-        run: python -m pytest -q -rs -n auto tests/test_estaciones*.py tests/test_rios_desborde.py
+        run: python -m pytest -q -rs -n auto tests/test_*estaciones*.py tests/test_rios_desborde.py
 
   revisar:
     # Sin «needs: pruebas»: una prueba que falla no debe costar un día de lluvia. Las dos cosas avisan igual, abajo.

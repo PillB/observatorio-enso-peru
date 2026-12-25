@@ -479,5 +479,5 @@ la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió
 | Estado de alerta en la portada del ENFEN | Se toma del comunicado, que es el documento oficial |
 | GloFAS (ríos, vía Open-Meteo) | El 24-12-2026 daba 0,05 a 2,25 m³/s para el río Piura con la ciudad inundada: no sirve en la costa |
 | Lluvia del GOES-19 (`ABI-L2-RRQPEF`) para el control de pluviómetros | Explicó un poco menos que CMORPH2 la lluvia medida (prueba de diciembre de 2026, sin código guardado) y pesa ocho veces más |
-| GEOGLOWS v2 para el rojo de los ríos | En El Tigre no reconoció la mayoría de las crecidas en rojo (prueba de diciembre de 2026, sin código guardado). Para el rojo se usa lo que mide la estación |
+| GEOGLOWS v2 para el rojo de los ríos | Es un cálculo, no una medida. Para el rojo se usa lo que mide la estación |
 | BoM SOI | Se usa solo para validar el SOI Troup calculado |

@@ -21,7 +21,9 @@ from .modelo import MOJADO_MM, P_MINIMA
 S_OBSERVACION = 8.0
 S_DUDOSO = 14.0
 GEMELA_KM = 1.0          # dos aparatos en el mismo sitio
-GEMELA_DIAS = 2          # días en que la gemela midió lluvia y este marcó cero, sin lluvia propia después
+#: Días en que la gemela midió lluvia y este marcó cero, sin lluvia propia después. Solo suben a dudoso a uno que ya está en
+#: observación: en diciembre de 2026, con la gemela en 1 mm o más, un aparato del Perú marcó cero el 18 % de las veces.
+GEMELA_DIAS = 2
 GEMELA_MM = 1.0
 DIAS_RECIENTES = 15
 DIAS_SIN_DATOS = 5       # sin un solo dato en los últimos cinco días, y sin racha dudosa que contar
@@ -53,7 +55,7 @@ def _estado(s: float, gemela: int, moja: int, dato: int, dias: int) -> str:
     """El orden importa: una racha dudosa se sigue diciendo si el aparato dejó de mandar datos hace pocos días."""
     if dato < max(dias - DIAS_RECIENTES, 0):
         return SIN_DATOS
-    if s >= S_DUDOSO or gemela >= GEMELA_DIAS:
+    if s >= S_DUDOSO or (s >= S_OBSERVACION and gemela >= GEMELA_DIAS):
         return DUDOSO
     if s >= S_OBSERVACION:
         return OBSERVACION

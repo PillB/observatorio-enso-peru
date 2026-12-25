@@ -6,6 +6,7 @@ Dentro de la carpeta (la rama `data-estaciones`):
 - `lluvia/AAAA-MM.csv`: día, clave y milímetros. Lo que no reportó no tiene fila: un hueco no es un cero.
 - `satelite/AAAA-MM-DD.npz`: la lluvia diaria del satélite recortada al Perú (`satelite.py`).
 - `bitacora/AAAA-MM.csv`: lo que se señaló cada día, tal como se dijo entonces. No se reescribe (`seguimiento`).
+- `noches.csv`: los avisos de cada corrida. Con ella se nota una falla pequeña que se repite (`se_repiten`).
 
 El SENAMHI completa y corrige días ya publicados, así que cada corrida vuelve a leer los 15 y se queda con lo último.
 """
@@ -14,7 +15,7 @@ from __future__ import annotations
 
 import csv
 import os
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -27,6 +28,8 @@ from .lluvia import DIAS, Serie
 CAMPOS_APARATO = ("clave", "codigo", "nombre", "departamento", "provincia", "distrito", "lat", "lon")
 CAMPOS_LLUVIA = ("dia", "clave", "mm")
 CAMPOS_BITACORA = ("hasta", "clave", "estado", "s")
+CAMPOS_NOCHE = ("noche", "avisos")
+NOCHES, SE_REPITE = 5, 3  # un aviso en tres de las últimas cinco noches ya no es pasajero
 MIN_COMUNES = 100        # valores con lluvia que deben coincidir para fiarse del archivo
 MIN_POR_CAPA = 15        # con menos valores comunes no se juzga una capa suelta
 CONCUERDA = 0.8          # el corrimiento correcto dio 1,00 y los demás 0,02 (24-12-2026)
@@ -69,6 +72,14 @@ def _lee(p: Path, campos: tuple[str, ...]) -> list[dict[str, str]]:
         if tuple(r.fieldnames or ()) != campos:
             raise ValueError(f"{p}: columnas {r.fieldnames}, se esperaba {campos}")
         return list(r)
+
+
+def codigos_por_sitio(carpeta: Path) -> dict[tuple[float, float], set[str]]:
+    """Qué aparatos se conocen en cada sitio. Un aparato sin código se guarda con el código vacío."""
+    salida: dict[tuple[float, float], set[str]] = defaultdict(set)
+    for a in aparatos(carpeta).values():
+        salida[a.lat, a.lon].add(a.codigo)
+    return dict(salida)
 
 
 def aparatos(carpeta: Path) -> dict[str, Aparato]:
@@ -214,6 +225,16 @@ def anota(carpeta: Path, hasta: date, filas: list[tuple[str, str, float]]) -> No
         return
     _escribe(p, CAMPOS_BITACORA, [tuple(f[c] for c in CAMPOS_BITACORA) for f in antes]
              + [(hasta.isoformat(), k, e, f"{s:.1f}") for k, e, s in filas])
+
+
+def se_repiten(carpeta: Path, hoy: date, codigos: set[str]) -> dict[str, int]:
+    """Anota los avisos de esta noche y dice cuáles salieron en tres o más de las últimas cinco."""
+    p = carpeta / "noches.csv"
+    noches = {f["noche"]: f["avisos"] for f in _lee(p, CAMPOS_NOCHE)} | {hoy.isoformat(): " ".join(sorted(codigos))}
+    _escribe(p, CAMPOS_NOCHE, sorted(noches.items()))
+    desde = (hoy - timedelta(days=NOCHES - 1)).isoformat()
+    cuenta = Counter(c for noche, avisos in noches.items() if noche >= desde for c in avisos.split())
+    return {c: n for c, n in sorted(cuenta.items()) if n >= SE_REPITE}
 
 
 def bitacora(carpeta: Path) -> list[dict[str, str]]:

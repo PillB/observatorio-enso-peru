@@ -61,12 +61,19 @@ test('no poder leer la rama no se toma por silencio', async () => {
 
 test('un aviso que se arregla solo no molesta y uno desconocido sí', async () => {
   const pasajero = mundo(doc(1, ['satelite_incompleto: 2027-01-08 trae 30 de 48']));
-  const nuevo = mundo(doc(1, ['satelite_incompleto: x', 'algo_nuevo: `@todos`\nmira']));
+  const nuevo = mundo(doc(1, ['satelite_incompleto: x', 'algo_nuevo: `@todos`\nmira ##[error]y']));
   await pasajero.mira();
   await nuevo.mira();
   assert.deepEqual([pasajero.hechos, nuevo.hechos], [[], ['abre']]);
-  assert.match(nuevo.issues[0].body, /^- `algo_nuevo: {2}@todos {2}mira`$/m);
+  assert.match(nuevo.issues[0].body, /^- `algo_nuevo: {2}@todos {2}mira # #\[error\]y`$/m);
   assert.doesNotMatch(nuevo.issues[0].body, /satelite_incompleto/);
+});
+
+test('una falla pequeña que ya salió varias noches sí avisa', async () => {
+  const m = mundo(doc(1, ['satelite_incompleto: x', 'se_repite: satelite_incompleto salió en 3 de las últimas 5 noches']));
+  await m.mira();
+  assert.deepEqual(m.hechos, ['abre']);
+  assert.match(m.issues[0].body, /se_repite: satelite_incompleto salió en 3/);
 });
 
 test('el mismo problema no se repite, uno distinto actualiza el texto, y solo una corrida buena cierra', async () => {

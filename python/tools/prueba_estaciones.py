@@ -5,14 +5,17 @@
 Los `.npz` los escribe `tools.ajusta_estaciones`. Corre lo mismo que la corrida diaria (`revisa.probabilidades`, con
 satélite), con coeficientes que no vieron el tramo de prueba. La regla del aparato gemelo no entra: aquí no hay gemelas.
 
-«Sano» no se puede saber mirando solo una racha de ceros, así que se mide con dos criterios y se publican los dos:
+«Sano» no se puede saber mirando solo una racha de ceros, así que se mide con tres criterios, de más a menos estricto, y se
+publican los tres. Todos piden 60 días con dato en el tramo de 75:
 
-- **con lluvia cada quincena**: el aparato registró algo en cada quincena del tramo. Deja fuera los valles secos de verdad, y
-  por eso da una tasa de falsos optimista.
-- **normal en todo el periodo**: registró al menos 60 % de los días de lluvia esperados en 14 meses. Deja entrar averías
-  reales de unas semanas, y por eso da un techo.
+- **normal y con lluvia cada quincena**: registró al menos 60 % de los días de lluvia esperados en 14 meses, y algo en cada
+  quincena del tramo. Deja fuera los valles secos y las averías: es la tasa más baja.
+- **normal en todo el periodo**: solo lo primero. Deja entrar averías reales de unas semanas.
+- **todos los que reportan**: también los malogrados y los que el modelo no entiende. Es el techo: como si ninguno
+  estuviera malogrado.
 
-Los intervalos remuestrean aparatos enteros, porque los tramos de un mismo aparato se parecen entre sí.
+Los cortes se eligieron mirando estos mismos tramos. `corte_a_ciegas` mide cuánto pesa eso: elige el corte con unos tramos
+y lo prueba en el que falta. Los intervalos remuestrean aparatos enteros, porque los tramos de uno mismo se parecen.
 """
 
 from __future__ import annotations
@@ -33,6 +36,8 @@ TRAMO, CALENTAMIENTO, QUINCENAS, SEPARACION = 75, 15, 5, 70
 PLAZOS = (7, 10, 15, 30, 50)
 CORTES = (6.0, S_OBSERVACION, 10.0, 12.0, S_DUDOSO, 16.0)
 SEMILLAS = (0, 1)
+QUINCENA, NORMAL, TODAS = "conLluviaCadaQuincena", "normalEnTodoElPeriodo", "todosLosQueReportan"
+META_PCT = 2.0           # la meta de R1: uno de cada 50 sanos en 75 días
 VUELTAS = 2000
 
 
@@ -50,18 +55,23 @@ def _moja(mm: np.ndarray) -> np.ndarray:
     return np.nan_to_num(mm) >= modelo.MOJADO_MM
 
 
-def sanas(red: Red, p: np.ndarray, a: int, cada_quincena: bool) -> np.ndarray:
+def sanas(red: Red, p: np.ndarray, a: int, criterio: str) -> np.ndarray:
     """Los aparatos que sirven de sanos en el tramo que empieza en `a`, sin mirar la suma de sorpresas."""
     o, moja = ~np.isnan(red.mm), _moja(red.mm)
-    normal = moja.sum(1) >= 0.6 * np.where(o, p, 0).sum(1)
-    buenas = normal & (o[:, a:a + TRAMO].sum(1) >= 60)
-    if cada_quincena:
+    buenas = o[:, a:a + TRAMO].sum(1) >= 60
+    if criterio != TODAS:
+        buenas &= moja.sum(1) >= 0.6 * np.where(o, p, 0).sum(1)
+    if criterio == QUINCENA:
         buenas &= np.all([moja[:, a + 15 * k:a + 15 * (k + 1)].any(1) for k in range(QUINCENAS)], 0)
     return np.flatnonzero(buenas)
 
 
 def de_vos(mm: np.ndarray, dist: np.ndarray, radio: float = 50.0, minimo: int = 3, claro: float = 1.0) -> np.ndarray:
-    """Filtro de ceros falsos de De Vos y otros (2019): días seguidos en cero con la mediana de las vecinas mojada."""
+    """Adaptado de De Vos y otros (2019): días seguidos en cero con la mediana de las vecinas mojada.
+
+    El filtro original es para estaciones de aficionados: intervalos de 5 minutos y cinco vecinas a menos de 10 km. Aquí hay
+    un dato al día y las vecinas están más lejos, así que se usan días, 50 km y tres vecinas.
+    """
     d = dist.copy()
     np.fill_diagonal(d, np.inf)
     cuenta, salida = np.zeros(len(mm)), np.zeros(mm.shape)
@@ -87,10 +97,10 @@ def gsdr(mm: np.ndarray, dist: np.ndarray, radio: float = 50.0) -> np.ndarray:
     return salida
 
 
-def inyecta(red: Red, a: int, semilla: int, cada_quincena: bool, m: dict[str, Any], parte: float = 0.08,
+def inyecta(red: Red, a: int, semilla: int, criterio: str, m: dict[str, Any], parte: float = 0.08,
             puntaje: Any = None) -> dict[str, np.ndarray]:
     """Traba en cero uno de cada doce aparatos sanos y mide. `m` no vio el tramo ni sus 15 días vecinos."""
-    buenas = sanas(red, _p(red, red.mm, m), a, cada_quincena)
+    buenas = sanas(red, _p(red, red.mm, m), a, criterio)
     azar = np.random.default_rng(semilla)
     malas = azar.choice(buenas, int(parte * len(buenas)), replace=False)
     inicio = CALENTAMIENTO + azar.integers(0, 10, len(malas))
@@ -110,13 +120,16 @@ def _ajeno(red: Red, a: int) -> list[np.ndarray]:
     return [ajeno]
 
 
-def intervalo(quien: np.ndarray, si: np.ndarray) -> list[float]:
-    """Porcentaje y su intervalo de 95 %, remuestreando aparatos enteros."""
+def razon(quien: np.ndarray, arriba: np.ndarray, abajo: np.ndarray) -> np.ndarray:
+    """La razón de dos sumas y su intervalo de 95 %, remuestreando aparatos enteros."""
     _, k = np.unique(quien, return_inverse=True)
-    n, x = np.bincount(k), np.bincount(k, si)
+    x, n = np.bincount(k, arriba), np.bincount(k, abajo)
     g = np.random.default_rng(7).integers(0, len(n), (VUELTAS, len(n)))
-    r = 100 * x[g].sum(1) / n[g].sum(1)
-    return [round(float(v), 1) for v in (100 * si.mean(), *np.percentile(r, (2.5, 97.5)))]
+    return np.array([x.sum() / n.sum(), *np.percentile(x[g].sum(1) / n[g].sum(1), (2.5, 97.5))])
+
+
+def intervalo(quien: np.ndarray, si: np.ndarray) -> list[float]:
+    return [round(float(v), 1) for v in 100 * razon(quien, si, np.ones(len(si)))]
 
 
 def _una_vez(x: list[tuple[int, dict[str, np.ndarray]]]) -> tuple[np.ndarray, np.ndarray]:
@@ -137,6 +150,18 @@ def tabla(x: list[tuple[int, dict[str, np.ndarray]]], cortes: tuple[float, ...])
          "hallados": {str(d): intervalo(malas, v >= c) for d, v in tras.items()}} for c in cortes]}
 
 
+def corte_a_ciegas(x: list[tuple[int, dict[str, np.ndarray]]]) -> dict[str, Any]:
+    """Por cada tramo, el corte más bajo que en los otros cumple la meta, y lo que señala en este, que no se usó para elegirlo."""
+    elegidos, quien, si = [], [], []
+    for a in sorted({b for b, _ in x}):
+        s = _una_vez([(b, e) for b, e in x if b != a])[1]
+        elegidos.append(next(c / 2 for c in range(8, 81) if 100 * (s >= c / 2).mean() <= META_PCT))
+        q, propio = _una_vez([(b, e) for b, e in x if b == a])
+        quien.append(q)
+        si.append(propio >= elegidos[-1])
+    return {"meta": META_PCT, "cortes": elegidos, "sanosSenalados": intervalo(np.concatenate(quien), np.concatenate(si))}
+
+
 def adelante(red: Red, m: dict[str, Any], corte: float, dias: int = 14) -> dict[str, Any]:
     """Rachas reales: tras cruzar el corte, ¿registró la lluvia esperada en los 14 días siguientes?"""
     p, o, moja = _p(red, red.mm, m), ~np.isnan(red.mm), _moja(red.mm)
@@ -145,10 +170,12 @@ def adelante(red: Red, m: dict[str, Any], corte: float, dias: int = 14) -> dict[
     casos = [(i, t) for i, t in zip(*np.nonzero(cruza)) if t + dias < s.shape[1]]
     esp = np.array([np.where(o, p, 0)[i, t + 1:t + 1 + dias].sum() for i, t in casos])
     obs = np.array([moja[i, t + 1:t + 1 + dias].sum() for i, t in casos])
-    vale = esp >= 2
-    return {"corte": corte, "episodios": int(vale.sum()), "aparatos": len({i for (i, _), v in zip(casos, vale) if v}),
-            "lluviaEsperada": round(float(esp[vale].sum())), "lluviaObservada": int(obs[vale].sum()),
-            "volvieronAMedirPct": round(100 * float((obs[vale] >= 0.6 * esp[vale]).mean()))}
+    vale = esp >= 2                              # con menos lluvia esperada, lo que pasó después no dice nada
+    quien, esp, obs = np.array([i for i, _ in casos])[vale], esp[vale], obs[vale]
+    return {"corte": corte, "episodios": len(quien), "sinLluviaEsperada": int((~vale).sum()), "aparatos": len(set(quien.tolist())),
+            "lluviaEsperada": round(float(esp.sum())), "lluviaObservada": int(obs.sum()),
+            "razon": [round(float(v), 2) for v in razon(quien, obs, esp)],
+            "volvieronAMedirPct": intervalo(quien, obs >= 0.6 * esp)}
 
 
 def secos(red: Red, m: dict[str, Any], cuantos: int = 60) -> dict[str, Any]:
@@ -156,10 +183,11 @@ def secos(red: Red, m: dict[str, Any], cuantos: int = 60) -> dict[str, Any]:
     p, o = _p(red, red.mm, m), ~np.isnan(red.mm)
     esperada = np.where(o, p, 0).sum(1) / o.sum(1)
     normal = _moja(red.mm).sum(1) >= 0.6 * np.where(o, p, 0).sum(1)
-    quien = [i for i in np.argsort(esperada)[:cuantos] if normal[i]]
+    quien = np.array([i for i in np.argsort(esperada)[:cuantos] if normal[i]])
     s = modelo.sorpresas(p, red.mm)[quien].max(1)
     return {"aparatos": len(quien), "diasConLluviaPct": round(100 * float(_moja(red.mm)[quien].sum() / o[quien].sum())),
-            **{f"alguna vez {c:g}": int((s >= c).sum()) for c in (S_OBSERVACION, S_DUDOSO)}}
+            "algunaVez": [{"corte": c, "aparatos": int((s >= c).sum()), "pct": intervalo(quien, s >= c)}
+                          for c in (S_OBSERVACION, S_DUDOSO)]}
 
 
 def red_contra_satelite(red: Red, m: dict[str, Any]) -> dict[str, Any]:
@@ -191,16 +219,16 @@ def prueba(co: Red, pe: Red, m: dict[str, Any]) -> dict[str, Any]:
     dist = modelo.distancias_km(co.lat, co.lon)
     tramos = range(20, co.mm.shape[1] - TRAMO, SEPARACION)
     entrenados = {a: _entrenado([co], _ajeno(co, a)) for a in tramos}
-    corre = lambda cada, puntaje=None: [(a, inyecta(co, a, s, cada, entrenados[a], puntaje=puntaje))  # noqa: E731
-                                        for a in tramos for s in SEMILLAS]
-    todo = _entrenado([co])
+    corre = lambda criterio, puntaje=None: [(a, inyecta(co, a, s, criterio, entrenados[a], puntaje=puntaje))  # noqa: E731
+                                            for a in tramos for s in SEMILLAS]
+    todo, corridas = _entrenado([co]), {c: corre(c) for c in (QUINCENA, NORMAL, TODAS)}
     return {
         "hecha_con": "python -m tools.prueba_estaciones", "aparatos": int(co.mm.shape[0]), "dias": int(co.mm.shape[1]),
         "desde": str(co.fechas[0]), "hasta": str(co.fechas[-1]), "tramos": len(tramos), "diasPorTramo": TRAMO,
-        "conLluviaCadaQuincena": tabla(corre(True), CORTES), "normalEnTodoElPeriodo": tabla(corre(False), CORTES),
+        **{c: tabla(x, CORTES) for c, x in corridas.items()}, "corteACiegas": corte_a_ciegas(corridas[QUINCENA]),
         "reglasPublicadas": {
-            "De Vos y otros (2019), 50 km y 3 vecinas": tabla(corre(True, lambda mm: de_vos(mm, dist)), (3.0, 6.0)),
-            "GSDR-QC, racha seca": tabla(corre(True, lambda mm: gsdr(mm, dist)), (1.0,))},
+            "adaptada de De Vos y otros (2019): días, 50 km y 3 vecinas": tabla(corre(QUINCENA, lambda mm: de_vos(mm, dist)), (3.0, 6.0)),
+            "GSDR-QC, racha seca": tabla(corre(QUINCENA, lambda mm: gsdr(mm, dist)), (1.0,))},
         "adelante": [adelante(co, todo, c) for c in (S_OBSERVACION, S_DUDOSO)], "secos": secos(co, todo),
         "redContraSatelite": {"colombia": red_contra_satelite(co, m), "peru": red_contra_satelite(pe, m)},
         "traslado": traslado(co, pe),

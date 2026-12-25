@@ -10,10 +10,11 @@ Tres reglas que no se negocian:
 1. **Solo hay dos respuestas: se desbordó, o no se sabe.** Al leerlas de nuevo, 19 crecidas que parecían sin desborde sí
    lo tuvieron, y ninguno de los tres «no se desbordó» que quedaban resistió la tercera lectura.
 2. **Nunca se dice que el rojo se puede ignorar, ni que por debajo no hay peligro.** Si hubo desborde con menos agua que el
-   rojo, eso va primero; y con todo desborde confirmado se dice que con menos agua también pudo haber otro.
-3. **Solo cuenta el mismo tramo, y la primera agua.** El mismo tramo es hasta 50 km en línea recta, sin que entre otro río
-   ni salga un canal grande. Lo demás se lista, pero no pone el número. Tampoco el desborde que llega después de una
-   crecida mayor de la misma semana: la orilla ya estaba rota.
+   rojo, eso va primero. Con todo desborde confirmado se dice que pudo empezar con menos agua; y si consta que el agua ya
+   había salido antes de la medida, se dice eso y no se afirma que el río aguantó hasta el rojo.
+3. **Solo pone el número el mismo tramo:** hasta 50 km en línea recta, sin que entre otro río ni salga un canal grande. Lo
+   demás se lista. Un desborde que llega después de una crecida mayor de la misma semana también cuenta, porque quien vive
+   ahí se inundó con esa agua; el texto dice que el río había estado más alto.
 
 Los datos están en `data/rios/`: `estaciones.json`, `casos.json` y `historial.json` (este lo escribe `tools.backtest_rios`).
 Método y límites: `docs/estaciones-y-rios.md`.
@@ -23,11 +24,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from .salida import anota, escribe
 
@@ -41,13 +44,18 @@ DESBORDE = ("si", "sin_dato")
 TRAMO = ("mismo", "arriba", "lejos")
 ALCANCE = ("cultivos", "viviendas", "ciudad", "vias", "desconocido")
 CONFIANZA = ("alta", "media", "baja")
+SALIDA = (None, "antes", "con_menos")     # ¿el agua ya había salido cuando se midió? `None`: no consta
 MISMA_CRECIDA = 7                  # días: dos casos con una semana o menos entre ellos son la misma crecida
 MISMO_TRAMO_KM = 50                # en línea recta; Pacora, que los avisos de la estación Puchaca nombran, está a 45
+EMPATE_PCT = 10                    # menos que esto del rojo puede ser error de medir (docs: «Límites de los ríos»)
 EMISOR = {"SENAMHI": "el SENAMHI", "ANA": "la ANA"}
 DECLARA = {"SENAMHI": "el SENAMHI", "COEN": "el COEN", "COER": "el COER"}
 COLORES = ("amarillo", "naranja", "rojo")
 UNIDADES = ("m³/s", "m", "m s.n.m.")
-BAJO, SOBRE, SIN_ROJO, SIN_CASO = "bajo_el_rojo", "desde_el_rojo", "sin_rojo_publicado", "sin_desborde_confirmado"
+BAJO, SOBRE, ANTES = "bajo_el_rojo", "desde_el_rojo", "antes_de_la_medida"
+SIN_ROJO, SIN_CASO = "sin_rojo_publicado", "sin_desborde_confirmado"
+#: Un «no» en una nota contradice la primera regla, lo diga quien lo diga.
+DICE_NO = re.compile(r"no (se |hubo |hay |ha )?desbord|sin desbord|evit\w+ (el |los )?desbord|no hay peligro|falsa alarma", re.I)
 MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic")
 
 
@@ -80,7 +88,9 @@ def revisa_estacion(e: dict[str, Any]) -> None:
 def _revisa_rojo(rojo: dict[str, Any], quien: str) -> None:
     for r in (rojo, *rojo["otros"]):
         _exige(r["valor"] > 0 and _enlace(r["fuente"]), quien, "el rojo necesita valor y fuente")
-        _exige(r["emisor"] in EMISOR, quien, f"no se sabe quién publica el rojo: {r['emisor']!r}")
+        _exige(r["emisor"] in EMISOR or r["emisor"] is None and bool(r["citado"]), quien, f"no se sabe quién publica el rojo: {r['emisor']!r}")
+        _exige(bool(r["citado"]) or (urlsplit(r["fuente"]).hostname or "").endswith(".gob.pe"), quien,
+               f"{r['fuente']} no es de la autoridad: falta decir quién la cita")
         date.fromisoformat(f"{r['publicado']}-01"[:10])
     _exige(len({r["valor"] for r in (rojo, *rojo["otros"])}) == 1 + len(rojo["otros"]), quien, "un rojo está repetido")
 
@@ -93,6 +103,8 @@ def revisa_caso(c: dict[str, Any], estaciones: dict[str, dict[str, Any]]) -> Non
     date.fromisoformat(c["fecha"])
     _exige(c["valor"] > 0 and _enlace(c["fuenteValor"]), quien, "el caudal o nivel necesita valor y fuente")
     _exige(c["desborde"] in DESBORDE and c["confianza"] in CONFIANZA, quien, "desborde o confianza fuera de lista")
+    _exige(c["salida"] in SALIDA, quien, f"salida fuera de lista: {c['salida']!r}")
+    _exige(not DICE_NO.search(c["nota"] or ""), quien, f"la nota dice un «no» que nadie puede probar: {c['nota']!r}")
     _revisa_color(c.get("declarado"), quien)
     if c["desborde"] == "si":
         _exige(bool(c["lugar"]) and c["tramo"] in TRAMO and c["alcance"] in ALCANCE, quien, "falta lugar, tramo o alcance")
@@ -100,8 +112,8 @@ def revisa_caso(c: dict[str, Any], estaciones: dict[str, dict[str, Any]]) -> Non
         _exige(c["tramo"] != "mismo" or c["km"] <= MISMO_TRAMO_KM, quien, f"a {c['km']} km no es el mismo tramo")
         _exige(_enlace(c["fuenteDesborde"]), quien, "falta la fuente del desborde")
     else:
-        _exige(all(c[x] is None for x in ("fuenteDesborde", "lugar", "km", "tramo", "alcance")), quien,
-               "lo que no se sabe no lleva fuente, lugar ni tramo")
+        _exige(all(c[x] is None for x in ("fuenteDesborde", "salida", "lugar", "km", "tramo", "alcance")), quien,
+               "lo que no se sabe no lleva fuente, momento, lugar ni tramo")
 
 
 def _revisa_color(d: dict[str, Any] | None, quien: str) -> None:
@@ -154,30 +166,39 @@ def crecidas(casos: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
 
 
 def minimo(casos: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """El desborde confirmado con menos agua, sin contar los que siguen a un nivel mayor de la misma crecida."""
-    buenos = [c for g in crecidas(casos) for i, c in enumerate(g)
-              if confirmado(c) and all(antes["valor"] <= c["valor"] for antes in g[:i])]
-    return min(buenos, key=lambda c: (c["valor"], c["fecha"])) if buenos else None
+    """El desborde confirmado con menos agua en el mismo tramo."""
+    return min(filter(confirmado, casos), key=lambda c: (c["valor"], c["fecha"]), default=None)
 
 
-def _en_rojo(c: dict[str, Any], rojo: float | None) -> bool:
-    """Con el número de hoy si se conoce; si no, con el color que la autoridad dio ese día."""
-    if rojo is not None:
-        return c["valor"] >= rojo
-    return bool(c.get("declarado")) and c["declarado"]["color"] == "rojo"
+def mas_alto_antes(m: dict[str, Any], casos: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Lo más alto que se midió antes de `m` en la misma crecida, si fue más que `m`: la orilla pudo quedar dañada."""
+    grupo = next(g for g in crecidas(casos) if m in g)
+    return max((c for c in grupo[:grupo.index(m)] if c["valor"] > m["valor"]), key=lambda c: c["valor"], default=None)
+
+
+def _color(c: dict[str, Any]) -> str | None:
+    return c["declarado"]["color"] if c.get("declarado") else None
+
+
+def _llega(c: dict[str, Any], rojo: float | None) -> bool:
+    return rojo is not None and c["valor"] >= rojo
 
 
 def cruces(casos: list[dict[str, Any]], rojo: float | None) -> dict[str, int]:
-    """De las crecidas revisadas que llegaron al rojo, de cuántas consta un desborde. De las demás no se sabe."""
-    altas = [g for g in crecidas(casos) if any(_en_rojo(c, rojo) for c in g)]
+    """De las crecidas revisadas que llegaron al rojo de hoy o al que regía ese día, de cuántas consta un desborde."""
+    altas = [g for g in crecidas(casos) if any(_llega(c, rojo) or _color(c) == "rojo" for c in g)]
     con = sum(any(confirmado(c) for c in g) for g in altas)
-    return {"total": len(altas), "conDesborde": con, "sinSaberse": len(altas) - con}
+    otro = sum(rojo is not None and not any(_llega(c, rojo) for c in g) for g in altas)
+    return {"total": len(altas), "conDesborde": con, "sinSaberse": len(altas) - con, "conOtroRojo": otro}
 
 
 def _frente_al_rojo(m: dict[str, Any], rojo: float | None) -> str:
-    if rojo is None and not m.get("declarado"):
+    """Con el número si se conoce; si no, con el color de ese día. Si el agua ya había salido, llegar al rojo no prueba nada."""
+    if rojo is None and not _color(m):
         return SIN_ROJO
-    return SOBRE if _en_rojo(m, rojo) else BAJO
+    if not (_llega(m, rojo) if rojo is not None else _color(m) == "rojo"):
+        return BAJO
+    return ANTES if m["salida"] else SOBRE
 
 
 def _lectura(e: dict[str, Any], m: dict[str, Any] | None) -> str:
@@ -202,8 +223,11 @@ def _frase_dicho(e: dict[str, Any]) -> str:
 
 
 def _un_rojo(r: dict[str, Any], unidad: str) -> str:
-    cita = f", citado por {r['citado']}" if r["citado"] else ""
-    return f"{_medida(r['valor'], unidad)}, según {EMISOR[r['emisor']]}{cita} ({_fecha(r['publicado'])})"
+    if r["emisor"]:
+        quien = EMISOR[r["emisor"]] + (f", citado por {r['citado']}" if r["citado"] else "")
+    else:
+        quien = f"{r['citado']}, que no dice quién lo fija"
+    return f"{_medida(r['valor'], unidad)}, según {quien} ({_fecha(r['publicado'])})"
 
 
 def _frase_color(m: dict[str, Any]) -> str:
@@ -211,26 +235,49 @@ def _frase_color(m: dict[str, Any]) -> str:
     return f"Ese día {DECLARA[d['quien']]} la tenía en {d['color']}. " if d else ""
 
 
-def _frase_rojo(e: dict[str, Any], m: dict[str, Any]) -> str:
+def _frase_rojo(e: dict[str, Any]) -> str:
     """El rojo más nuevo que se halló y los otros que siguen publicados: quien lee ve que no hay uno solo."""
     rojo = e["rojo"]
     if not rojo:
-        return f"{_frase_color(m)}No se halló el valor de su rojo en esa medida."
+        return "No se halló el valor de su rojo en esa medida."
     otros = "; ".join(_un_rojo(r, e["unidad"]) for r in rojo["otros"])
-    cambio = _frase_color(m) if m["valor"] < rojo["valor"] and (m.get("declarado") or {}).get("color") == "rojo" else ""
-    return f"{cambio}El rojo es {_un_rojo(rojo, e['unidad'])}." + (f" También se publicó: {otros}." if otros else "")
+    return f"El rojo más nuevo que se halló es {_un_rojo(rojo, e['unidad'])}." + (f" También se publicó: {otros}." if otros else "")
 
 
-def _frase_minimo(m: dict[str, Any], e: dict[str, Any]) -> str:
+def _color_util(e: dict[str, Any], m: dict[str, Any]) -> bool:
+    """El color de aquel día se dice si falta el número del rojo o si no calza con él: entonces regía otro."""
+    return not e["rojo"] or (_color(m) == "rojo") != _llega(m, e["rojo"]["valor"])
+
+
+def _frase_empate(e: dict[str, Any], m: dict[str, Any]) -> str:
+    """Un caudal sale de una curva y nadie lo mide con exactitud en plena crecida. Un nivel sí se lee en la regla."""
+    if m["unidad"] != "m³/s" or not e["rojo"] or 100 * abs(m["valor"] - e["rojo"]["valor"]) >= EMPATE_PCT * e["rojo"]["valor"]:
+        return ""
+    return f" La diferencia con ese rojo es de menos de {EMPATE_PCT} %: puede ser error de medir el caudal."
+
+
+EMPEZO = {None: "Con menos agua también pudo desbordarse: no se sabe.",
+          "antes": "El agua ya había salido antes de esa medida: no se sabe con cuánta empezó.",
+          "con_menos": "El agua ya había salido con menos caudal: no se sabe con cuánto empezó."}
+
+
+def _frase_minimo(m: dict[str, Any], e: dict[str, Any], alto: dict[str, Any] | None) -> str:
     bajo = _frente_al_rojo(m, e["rojo"]["valor"] if e["rojo"] else None) == BAJO
     cabeza = "Ya se desbordó con menos agua que el rojo:" if bajo else "Desborde confirmado con"
-    return (f"{cabeza} {_medida(m['valor'], m['unidad'])} el {_fecha(m['fecha'])}. Lugar: {m['lugar']}. {_frase_rojo(e, m)} "
-            f"Con menos agua también pudo desbordarse: no se sabe.")
+    antes = f" En esa crecida el río ya había llegado a {_medida(alto['valor'], alto['unidad'])} el {_fecha(alto['fecha'])}." if alto else ""
+    return (f"{cabeza} {_medida(m['valor'], m['unidad'])} el {_fecha(m['fecha'])}. {EMPEZO[m['salida']]}{antes} Lugar: {m['lugar']}. "
+            f"{_frase_color(m) if _color_util(e, m) else ''}{_frase_rojo(e)}{_frase_empate(e, m)}")
 
 
 def _frase_cruces(k: dict[str, int]) -> str:
     if not k["total"]:
         return ""
+    n = k["conOtroRojo"]
+    cuales = "El" if n == k["total"] else "En una de ellas el" if n == 1 else f"En {n} de ellas el"
+    return _cuantas_desbordaron(k) + (f" {cuales} rojo de ese día era más bajo que este." if n else "")
+
+
+def _cuantas_desbordaron(k: dict[str, int]) -> str:
     cuantas = "una crecida revisada" if k["total"] == 1 else f"{k['total']} crecidas revisadas"
     if not k["conDesborde"]:
         return f" Llegó al rojo en {cuantas}, y no se sabe si desbordó."
@@ -245,20 +292,20 @@ def _otras(n: int) -> str:
 
 def _frase_historial(h: dict[str, Any] | None) -> str:
     """Del estudio de 45 años (`tools.backtest_rios`). La media del día queda por debajo del pico."""
-    if h and responde(h) is False:
-        return (" Los desbordes registrados en su río entre 1981 y 2025 no coinciden con crecidas en esta estación: pueden "
-                "venir de otro tramo o de un afluente.")
+    if h and h["placebo"]["p"] is not None and not h["explica"]:
+        return (f" De 1981 a 2025 hay {h['placebo']['n']} desbordes registrados en su río con caudal medido aquí: no alcanzan para "
+                "saber si coinciden con las crecidas de esta estación.")
     if not h or not h.get("publicable"):
         return ""
     alto = [t for t in h["tramos"] if t["desde"] >= 1]
     n, k = sum(t["crecidas"] for t in alto), sum(t["conRegistro"] for t in alto)
-    return (f" De 1981 a 2025, con la media del día, {n} crecidas pasaron el rojo de hoy y {k} dejaron registro de desborde; "
-            f"otras {h['conRegistro'] - k} lo dejaron sin llegar a él.")
+    return (f" De 1981 a 2025, con la media del día, {n} crecidas pasaron el rojo de hoy y {k} dejaron registro de desborde; de las "
+            f"demás no se sabe. Otras {h['conRegistro'] - k} lo dejaron sin llegar a él.")
 
 
 def responde(h: dict[str, Any] | None) -> bool | None:
-    """¿Los desbordes de su río caen en días de mucha agua en esta estación? `None`: hay muy pocos para saberlo."""
-    return h["explica"] if h and h["placebo"]["p"] is not None else None
+    """`True` si los desbordes de su río caen en días de mucha agua en esta estación. Si no, `None`: con tan pocos no se sabe."""
+    return True if h and h["placebo"]["p"] is not None and h["explica"] else None
 
 
 def _frase_cauce(e: dict[str, Any], m: dict[str, Any] | None) -> str:
@@ -266,9 +313,10 @@ def _frase_cauce(e: dict[str, Any], m: dict[str, Any] | None) -> str:
     return f" {c['nota']} Hoy el valor puede ser otro." if c and m and m["fecha"] < c["desde"] else ""
 
 
-def explica(e: dict[str, Any], m: dict[str, Any] | None, k: dict[str, int], historial: dict[str, Any] | None = None) -> str:
-    cabeza = _frase_minimo(m, e) if m else ("No hay un desborde confirmado con fecha y medida en esta estación. Eso no prueba "
-                                            "que no se desborde.")
+def explica(e: dict[str, Any], casos: list[dict[str, Any]], k: dict[str, int], historial: dict[str, Any] | None = None) -> str:
+    m = minimo(casos)
+    cabeza = _frase_minimo(m, e, mas_alto_antes(m, casos)) if m else (
+        f"No hay un desborde confirmado con fecha y medida en esta estación. Eso no prueba que no se desborde. {_frase_rojo(e)}")
     return _frase_dicho(e) + cabeza + _frase_cruces(k) + _frase_historial(historial) + _frase_cauce(e, m)
 
 
@@ -278,7 +326,7 @@ def ficha(e: dict[str, Any], casos: list[dict[str, Any]], historial: dict[str, A
     return {
         **{c: e[c] for c in ("codigo", "nombre", "rio", "departamento", "unidad", "enVivo", "rojo")},
         "dicho": e.get("dicho"), "cauce": e.get("cauce"), "lectura": _lectura(e, m), "desbordeDesde": m["id"] if m else None,
-        "enRojo": k, "texto": explica(e, m, k, historial), "respondeAlCaudal": responde(historial),
+        "enRojo": k, "texto": explica(e, casos, k, historial), "respondeAlCaudal": responde(historial),
         "historial": historial if historial and historial.get("publicable") else None,
         "casos": [{c: x[c] for c in x if c != "estacion"} for x in sorted(casos, key=lambda c: c["fecha"], reverse=True)],
     }

@@ -1,10 +1,11 @@
 """Corrida diaria del control de pluviómetros.
 
     python -m enso.estaciones.revisa --archivo CARPETA --salida pluviometros.json [--crudo CARPETA]
+    python -m enso.estaciones.revisa --archivo CARPETA --salida p.json --capas CRUDO --ahora 2026-12-25T02:15+00:00
 
 Baja las 15 capas diarias y las sumas del SENAMHI, confirma a qué día corresponde cada una, las archiva, completa el
 satélite, calcula y escribe el documento (`docs/estaciones/pluviometros.schema.json`). Con `--crudo` guarda además las
-capas tal como llegaron, para poder leerlas otra vez si el lector tuviera un error.
+capas tal como llegaron, y `--capas` las lee otra vez: si el lector tuviera un error, el archivo se rehace noche por noche.
 
 La lluvia se archiva antes de pedir el satélite: el satélite se puede volver a bajar y la lluvia, a los 15 días, no.
 
@@ -19,7 +20,7 @@ import gzip
 import json
 import sys
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
@@ -96,6 +97,25 @@ def baja_capas(trae: Trae, avisos: list[str]) -> lluvia.Lectura:
         raise SinDatos(f"ninguna estación de las capas del SENAMHI se pudo usar: {'; '.join(lectura.avisos[:3])}")
     avisos.extend(lectura.avisos)
     return lectura
+
+
+def solo_conocidos(lectura: lluvia.Lectura, carpeta: Path, avisos: list[str]) -> None:
+    """Si falta alguna capa de sumas, siguen solo los sitios donde se ven los mismos aparatos que ya están archivados.
+
+    Sin las sumas, un aparato archivado con su código se guardaría otra vez con su nombre, y cada copia, a 0 km, daría la
+    razón al aparato trabado. Lo que se deja fuera esta noche no se pierde: las capas vuelven a traer los mismos 15 días.
+    """
+    if lectura.sumas == lluvia.SUMAS:
+        return
+    antes, ahora = archivo.codigos_por_sitio(carpeta), defaultdict(set)
+    for s in lectura.series:
+        ahora[s.punto.sitio].add(s.codigo)
+    quedan = [s for s in lectura.series if ahora[s.punto.sitio] == antes.get(s.punto.sitio)]
+    avisos.append(f"faltan_sumas: llegaron {lectura.sumas} de {lluvia.SUMAS} capas de sumas; {len(lectura.series) - len(quedan)} "
+                  f"de {len(lectura.series)} series no se guardan esta noche, porque no se sabe de qué aparato son")
+    if len(quedan) < MIN_ESTACIONES:
+        raise SinDatos(f"sin las capas de sumas no se sabe de qué aparato es cada valor: {avisos[-1]}")
+    lectura.series = quedan
 
 
 def completa_satelite(carpeta: Path, dias: list[date], trae: Trae, avisos: list[str], notas: list[str]) -> None:
@@ -286,6 +306,7 @@ def corre(carpeta: Path, ahora: datetime, trae: Trae, trae_satelite: Trae) -> di
     avisos: list[str] = []
     hoy = ahora.astimezone(LIMA).date()
     lectura = baja_capas(trae, avisos)
+    solo_conocidos(lectura, carpeta, avisos)
     vacio = not (carpeta / "aparatos.csv").exists()
     dias = [hoy - timedelta(days=k) for k in range(1, lluvia.DIAS + (6 if vacio else 1))]
     ultimo = archivo.fecha_por_archivo(lectura.series, carpeta, hoy)
@@ -296,7 +317,10 @@ def corre(carpeta: Path, ahora: datetime, trae: Trae, trae_satelite: Trae) -> di
         completa_satelite(carpeta, dias, trae_satelite, avisos, lectura.notas)
         ultimo = fecha_por_satelite(lectura, carpeta, hoy)
         archiva(lectura, carpeta, ultimo, hoy, avisos)
-    return documento(carpeta, ultimo, ahora, avisos, lectura.notas)
+    doc = documento(carpeta, ultimo, ahora, avisos, lectura.notas)
+    repetidos = archivo.se_repiten(carpeta, hoy, {a.split(":")[0] for a in avisos})
+    doc["avisos"] = avisos + [f"se_repite: {c} salió en {n} de las últimas {archivo.NOCHES} noches" for c, n in repetidos.items()]
+    return doc
 
 
 def red(cliente: Any, espera: Callable[[float], None] = time.sleep) -> Trae:
@@ -315,7 +339,7 @@ def red(cliente: Any, espera: Callable[[float], None] = time.sleep) -> Trae:
         try:
             cuerpo = pide(cliente, url, espera=espera)
         except FuenteError as e:
-            ausente = "HTTP 404" in str(e)       # el servidor contesta, y dice que ese archivo no está
+            ausente = e.estado == 404            # el servidor contesta, y dice que ese archivo no está
             fallas = 0 if ausente else fallas + 1
             if not ausente:
                 print(f"sin respuesta: {e}", file=sys.stderr)
@@ -337,18 +361,41 @@ def con_copia(trae: Trae, carpeta: Path) -> Trae:
     return f
 
 
+def de_copia(carpeta: Path) -> Trae:
+    """Las capas que `con_copia` dejó otra noche, en vez de las del servidor."""
+    def f(url: str) -> bytes | None:
+        p = carpeta / f"{url.rsplit(':', 1)[-1]}.json.gz"
+        return gzip.decompress(p.read_bytes()) if p.exists() else None
+    return f
+
+
+def _hora(texto: str) -> datetime:
+    """Sin zona, la noche de Lima podría leerse como la de otro sitio y correr las fechas un día."""
+    h = datetime.fromisoformat(texto)
+    if h.tzinfo is None:
+        raise ValueError(f"falta la zona horaria en {texto!r}")
+    return h
+
+
+def _de_donde(a: argparse.Namespace, cliente: Any) -> Trae:
+    trae = de_copia(a.capas) if a.capas else red(cliente)
+    return con_copia(trae, a.crudo) if a.crudo else trae
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--archivo", type=Path, required=True)
     ap.add_argument("--salida", type=Path, required=True)
-    ap.add_argument("--crudo", type=Path)
+    ap.add_argument("--crudo", type=Path, help="dónde dejar las capas tal como llegaron")
+    ap.add_argument("--capas", type=Path, help="leer las capas de una copia guardada con --crudo, no del servidor")
+    ap.add_argument("--ahora", type=_hora, default=datetime.now(timezone.utc),
+                    help="la hora de esa copia, con su zona: 2026-12-25T02:15+00:00")
     a = ap.parse_args(argv)
     from ..tablero.pro_red import cliente_http
 
     with cliente_http() as cliente:
         try:
-            senamhi = con_copia(red(cliente), a.crudo) if a.crudo else red(cliente)
-            doc = corre(a.archivo, datetime.now(timezone.utc), senamhi, red(cliente))
+            doc = corre(a.archivo, a.ahora, _de_donde(a, cliente), red(cliente))
             escribe(a.salida, doc)
         except (SinDatos, FechaDudosa, ValueError) as e:
             anota("error", f"pluviómetros: {type(e).__name__}: {e}")
