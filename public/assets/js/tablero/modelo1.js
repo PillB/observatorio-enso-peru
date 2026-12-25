@@ -106,23 +106,33 @@ const delPais = (lista, familia) => lista.find((i) => i.familia === familia && i
 /** «6 % más que …», «4 % menos que …» o «igual que …». */
 const frente = (v, que, igual = que) => (v === 0 ? `igual${igual}` : `${fmtNumber(Math.abs(v), 1)} % ${v > 0 ? 'más' : 'menos'}${que}`);
 
-/** Dengue: cuánto cambió en la última semana cerrada. El total del año solo crece y no dice si hoy está peor. */
+/** El total del año, si no hay semana que mostrar: solo crece y no dice si hoy está peor. El período sale de su nombre. */
+function dengueDelAnio(lista) {
+  const i = delPais(lista, 'dengue-casos');
+  const que = i && /^Casos de dengue de (.+)$/.exec(i.nombre);
+  return que ? { texto: `Dengue: ${fmtNumber(i.valor)} casos en ${que[1]}`, hora: i.datosHasta } : null;
+}
+
+/** Dengue: los casos de la última semana cerrada y, si se puede comparar, cuánto cambió. */
 function dengue(lista, corto) {
   const cambia = delPais(lista, 'dengue-cambio'), semana = delPais(lista, 'dengue-se');
-  if (!cambia || !semana) return null;
+  if (!semana) return dengueDelAnio(lista);
+  const texto = `Dengue: ${fmtNumber(semana.valor)} casos en una semana`;
+  if (!cambia) return { texto, hora: semana.datosHasta };
   const contra = corto ? frente(cambia.valor, '', ' que la anterior') : frente(cambia.valor, ' que la semana anterior');
-  return { texto: `Dengue: ${fmtNumber(semana.valor)} casos en una semana, ${contra}`, hora: semana.datosHasta };
+  return { texto: `${texto}, ${contra}`, hora: semana.datosHasta };
 }
 
 /** Muertes por toda causa del último mes cerrado, contra el mismo mes del año anterior. «Por toda causa» va siempre: no son
- * muertes por lluvias ni por dengue. El mes sale del nombre que arma ``ext_defunciones.py``. */
+ * muertes por lluvias ni por dengue. Y «cuenta no oficial»: la da un tercero, y el panel se titula «lo que dicen las
+ * instituciones». El mes sale del nombre que arma ``ext_defunciones.py``. */
 function muertes(lista) {
   const i = delPais(lista, 'defunciones-cambio');
   const mes = i && /^Muertes por toda causa en (\p{L}+) frente a /u.exec(i.nombre);
-  return mes ? { texto: `muertes por toda causa en ${mes[1]}: ${frente(i.valor, ' que hace un año')}`, hora: i.datosHasta } : null;
+  return mes ? { texto: `muertes por toda causa en ${mes[1]}: ${frente(i.valor, ' que hace un año')} (cuenta no oficial)`, hora: i.datosHasta } : null;
 }
 
-/** Salud: dengue y, si hay, muertes. Si falta el dengue se dice: es lo que esa fila muestra todos los días. */
+/** Salud: dengue y, si hay, muertes. Si no hay ninguna cifra vigente de dengue se dice: es lo que esa fila muestra siempre. */
 function deSalud(lista) {
   const m = muertes(lista), d = dengue(lista, Boolean(m));
   if (!m && !d) return null;

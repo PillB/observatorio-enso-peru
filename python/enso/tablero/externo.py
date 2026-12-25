@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 from datetime import datetime
@@ -43,11 +44,16 @@ LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
 DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS}
 
 
+def _sin_cifras(nombre: str) -> str:
+    """El nombre sin lo que va desde un paréntesis con números: un hueco no repite las cifras de la lectura que ya no vale."""
+    return re.split(r" \([^)]*\d", nombre, maxsplit=1)[0]
+
+
 def _huecos(fuente: Fuente, estado: dict, motivo: str) -> list[dict]:
     """Los indicadores que la fuente dio la última vez, ahora sin dato. Si nunca respondió, uno que lo diga."""
     conocidos = estado.get("catalogo", {}).get(fuente.id) or [[f"{fuente.id}:PE", fuente.dimension, fuente.producto,
                                                                "sin unidad", dict(PERU), None]]
-    return [hueco(id_, dim, nombre, unidad, fuente, donde, motivo, enlace)
+    return [hueco(id_, dim, _sin_cifras(nombre), unidad, fuente, donde, motivo, enlace)
             for id_, dim, nombre, unidad, donde, enlace in conocidos]
 
 
