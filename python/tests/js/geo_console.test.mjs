@@ -6,6 +6,7 @@ import { beforeEach, describe, it } from 'node:test';
 import {
   COOKIE, handle, hashPassword, resetSchemaCache, resetUbigeoCache, verifyPassword,
 } from '../../../functions/_lib/geo-console.js';
+import { IP_KEEP_DAYS } from '../../../functions/_lib/sesion.js';
 import { FakeD1 } from './fake-d1.mjs';
 
 const ORIGIN = 'https://enso-peru.pages.dev';
@@ -217,6 +218,55 @@ describe('consumo del plan gratuito', () => {
         ('${ITEM}', 1, 'set', '["15"]', 'pablo', '2026-10-01T00:00:00Z'), ('${ITEM}', 2, 'set', '["20"]', 'pablo', '2026-10-02T00:00:00Z');`);
     const pub = await (await handle(req('overrides', { origin: null }), env)).json();
     assert.deepEqual(pub.overrides.map((o) => [o.rev, o.places]), [[2, ['20']]]);
+  });
+});
+
+describe('lo que guarda el ingreso', () => {
+  const audit = async () => (await env.GEO_DB.prepare('SELECT event, username, ip FROM audit ORDER BY id').all()).results;
+  const backdate = (days) => env.GEO_DB.prepare('UPDATE audit SET at = ?').bind(new Date(Date.now() - days * 864e5).toISOString()).run();
+
+  it('lo escrito en la casilla del usuario solo se guarda si es una cuenta', async () => {
+    await login('MiClave-Secreta-2026', 'x');
+    await login('revisor01', 'mal');
+    assert.deepEqual((await audit()).map((r) => [r.event, r.username]), [['login-fallido', null], ['login-fallido', 'revisor01']]);
+    // Tampoco sale por el registro que leen todas las cuentas.
+    const { cookie } = await login();
+    const { events } = await (await handle(req('audit', { cookie }), env)).json();
+    assert.ok(!JSON.stringify(events).toLowerCase().includes('secreta'));
+  });
+
+  it('un ingreso borra la IP de lo que tiene más de 30 días y deja quién y cuándo', async () => {
+    await login();
+    await backdate(IP_KEEP_DAYS + 0.1);
+    await login('revisor02', 'mal');
+    await login();
+    assert.deepEqual((await audit()).map((r) => [r.event, r.username, Boolean(r.ip)]),
+      [['login', 'revisor01', false], ['login-fallido', 'revisor02', true], ['login', 'revisor01', true]]);
+  });
+
+  it('sin que nadie ingrese, lo limpia la lectura diaria de la actualización, y no en cada pedido', async () => {
+    // Una instancia nueva de la función: su reloj de limpieza empieza de cero.
+    const fresh = await import('../../../functions/_lib/geo-console.js?limpieza');
+    await login();
+    await login('clave-escrita-aqui', 'x');
+    // Una fila de antes de este cambio: guardaba lo escrito.
+    env.GEO_DB.sqlite.exec("UPDATE audit SET username = 'clave-escrita-aqui' WHERE username IS NULL");
+    env.GEO_DB.sqlite.exec("INSERT INTO attempts (key, count, window_start) VALUES ('ip:198.51.100.1', 3, 1000)");
+    await backdate(IP_KEEP_DAYS + 0.1);
+    assert.equal((await fresh.handle(req('overrides', { origin: null }), env)).status, 200);
+    assert.deepEqual((await audit()).map((r) => [r.event, r.username, r.ip]), [['login', 'revisor01', null], ['login-fallido', null, null]]);
+    assert.equal((await env.GEO_DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = 'ip:198.51.100.1'").first()).n, 0);
+    // El siguiente pedido, en la misma hora, solo lee: es una dirección pública y no debe gastar escrituras.
+    env.GEO_DB.sqlite.exec("INSERT INTO attempts (key, count, window_start) VALUES ('ip:198.51.100.2', 3, 1000)");
+    await fresh.handle(req('overrides', { origin: null }), env);
+    assert.equal((await env.GEO_DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = 'ip:198.51.100.2'").first()).n, 1);
+  });
+
+  it('con el secreto de cuentas mal pegado, la limpieza no borra los nombres del registro', async () => {
+    const fresh = await import('../../../functions/_lib/geo-console.js?sin-cuentas');
+    await login('revisor01', 'mal');
+    await fresh.handle(req('overrides', { origin: null }), { ...env, GEO_USERS: '{"revisor01": ' });
+    assert.equal((await audit())[0].username, 'revisor01');
   });
 });
 

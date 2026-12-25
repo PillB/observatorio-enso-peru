@@ -14,7 +14,9 @@ export const SESSION_HOURS = 12;
 const LOGIN_WINDOW_S = 15 * 60;
 const LOGIN_MAX_USER = 8; // fallos por usuario en la ventana
 const LOGIN_MAX_IP = 30; // fallos por IP en la ventana
-const ATTEMPTS_KEEP_S = 24 * 3600; // contadores viejos que se borran al ingresar
+const ATTEMPTS_KEEP_S = 24 * 3600; // contadores viejos (llevan la IP), que se borran en la limpieza
+export const IP_KEEP_DAYS = 30; // cuánto queda la IP en el registro: alcanza para revisar un ingreso ajeno
+const PURGE_EVERY_S = 3600;
 
 const SECURITY_HEADERS = {
   'Cache-Control': 'no-store',
@@ -150,6 +152,33 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
       .bind(nowIso(), username, event, itemId, detail === null ? null : JSON.stringify(detail).slice(0, 4000), ip);
   }
 
+  /**
+   * Borra lo que solo se guarda por un tiempo: la IP del registro y los contadores de intentos. También el nombre de un
+   * ingreso fallido que no es de ninguna cuenta: quien se equivoca de casilla escribe ahí su contraseña, y el registro lo
+   * leen todas las cuentas de la consola. En Pages no hay un reloj: corre con cada ingreso y con lo que cada consola pide
+   * todos los días (`duePurge`).
+   */
+  function purgeStmts(env) {
+    const base = db(env);
+    const names = Object.keys(users(env));
+    const old = new Date(Date.now() - IP_KEEP_DAYS * 864e5).toISOString();
+    return [
+      base.prepare(`UPDATE ${audit} SET ip = NULL WHERE ip IS NOT NULL AND at < ?`).bind(old),
+      base.prepare(`DELETE FROM ${attempts} WHERE window_start < ?`).bind(epoch() - ATTEMPTS_KEEP_S),
+      // Sin cuentas (un secreto mal pegado) no se sabe cuáles existen: no se toca nada.
+      ...(names.length ? [base.prepare(`UPDATE ${audit} SET username = NULL WHERE username IS NOT NULL
+        AND event IN ('login-fallido', 'login-bloqueado') AND username NOT IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(names))] : []),
+    ];
+  }
+
+  let purgedAt = 0;
+  /** La limpieza, a lo más una vez por hora en cada instancia: va en el mismo viaje que una lectura pública. */
+  function duePurge(env) {
+    if (epoch() - purgedAt < PURGE_EVERY_S) return [];
+    purgedAt = epoch();
+    return purgeStmts(env);
+  }
+
   /** Suma `by` al contador `key` (ventana fija de `windowS` segundos que se reinicia al vencer). */
   function bumpStmt(base, key, windowS, now = epoch(), by = 1) {
     return base.prepare(`INSERT INTO ${attempts} (key, count, window_start) VALUES (?, ?, ?)
@@ -183,7 +212,8 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
     await base.batch([
       bumpStmt(base, t.ipKey, LOGIN_WINDOW_S, t.now),
       ...(t.known ? [bumpStmt(base, t.userKey, LOGIN_WINDOW_S, t.now)] : []),
-      auditStmt(base, t.username || null, blocked ? 'login-bloqueado' : 'login-fallido', t.ip),
+      // El nombre, solo si la cuenta existe: en la casilla del usuario se escribe a veces la contraseña.
+      auditStmt(base, t.known ? t.username : null, blocked ? 'login-bloqueado' : 'login-fallido', t.ip),
     ]);
     return fail(401, 'Usuario o contraseña incorrectos.');
   }
@@ -194,7 +224,8 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
     const expires = new Date(Date.now() + SESSION_HOURS * 3600 * 1000);
     await base.batch([
       base.prepare(`DELETE FROM ${sessions} WHERE expires_at <= ?`).bind(nowIso()),
-      base.prepare(`DELETE FROM ${attempts} WHERE key = ? OR window_start < ?`).bind(t.userKey, t.now - ATTEMPTS_KEEP_S),
+      base.prepare(`DELETE FROM ${attempts} WHERE key = ?`).bind(t.userKey),
+      ...purgeStmts(env),
       base.prepare(`INSERT INTO ${sessions} (token_hash, username, role, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`)
         .bind(await sha256(token), t.username, sessionRole(u), nowIso(), expires.toISOString().replace(/\.\d{3}Z$/, 'Z')),
       auditStmt(base, t.username, 'login', t.ip),
@@ -233,5 +264,5 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
     return json({ ok: true }, 200, { 'Set-Cookie': `${cookie}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
   }
 
-  return { auditStmt, bumpStmt, currentSession, login, logout };
+  return { auditStmt, bumpStmt, currentSession, duePurge, login, logout, purgeStmts };
 }

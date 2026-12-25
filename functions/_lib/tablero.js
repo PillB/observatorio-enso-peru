@@ -131,7 +131,7 @@ async function ingesta(request, env, tipo) {
   const envio = await recibir(request, env, tipo);
   if (envio.no) return envio.no;
   if (!env.TABLERO_DB) return sinBase();
-  return conTablas(env.TABLERO_DB, () => guardarDocumento(env.TABLERO_DB, env, envio));
+  return conTablas(env.TABLERO_DB, () => guardarDocumento(env.TABLERO_DB, env, envio, consola.purgeStmts(env)));
 }
 
 const sinBase = () => fail(503, 'El tablero no está configurado todavía: falta la base de datos (TABLERO_DB).');

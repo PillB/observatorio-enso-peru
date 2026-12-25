@@ -69,7 +69,7 @@ export async function ensureSchema(db) {
 /** Compatibilidad con las pruebas: ya no hay estado por instancia. */
 export function resetSchemaCache() {}
 
-export const { auditStmt, bumpStmt, currentSession, login, logout } = createConsole({
+export const { auditStmt, bumpStmt, currentSession, duePurge, login, logout } = createConsole({
   db: (env) => env.GEO_DB, cookie: COOKIE, users,
   tables: { sessions: 'sessions', attempts: 'attempts', audit: 'audit' },
   sessionRole: (u) => u.role, profile: (username, u) => ({ username, role: u.role }),
@@ -249,8 +249,10 @@ async function route(request, env, url, path, method, body) {
 async function publicOverrides(env) {
   const accounts = users(env);
   const admin = (name) => Object.hasOwn(accounts, name) && accounts[name].role === 'admin';
-  const { results } = await env.GEO_DB.prepare(`SELECT item_id, action, places, rev, username, created_at FROM current
-      WHERE action != 'clear' ORDER BY item_id`).all();
+  // La actualización diaria lee esto todos los días: es el reloj que mueve la limpieza del registro.
+  const { results } = (await env.GEO_DB.batch([...duePurge(env),
+    env.GEO_DB.prepare(`SELECT item_id, action, places, rev, username, created_at FROM current
+      WHERE action != 'clear' ORDER BY item_id`)])).at(-1);
   return json({
     version: 1, generatedAt: nowIso(),
     overrides: results.map((r) => ({ id: r.item_id, action: r.action, places: JSON.parse(r.places || '[]'), rev: r.rev, at: r.created_at, admin: admin(r.username) })),
