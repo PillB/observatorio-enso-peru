@@ -24,7 +24,7 @@ import { phaseOf } from './alertmap.js';
 import { avisoKey, mergeCopies } from './lib/avisos.js';
 
 export { avisoKey, mergeCopies };
-import { zoneLevels, zoneSplit, rankAt } from './lib/zones.js';
+import { zoneLevels, zoneSplit, sinMapaHoy, rankAt } from './lib/zones.js';
 
 const CODE_RE = /^\d{2}(\d{2}){0,2}$/;
 const LEVEL = { 2: 'departamento', 4: 'provincia', 6: 'distrito' };
@@ -46,8 +46,8 @@ const scenario = (load) => (SCENARIO ||= Promise.resolve()
     .then((r) => { if (!r.ok) throw new Error(`escenario-distritos.json: HTTP ${r.status}`); return r.json(); })
     .then((B) => (usable(B) ? { ...B, bundled: true } : null)))
   .catch((e) => { console.warn(e); SCENARIO = null; return null; }));
-/** «A, B y C». */
-export const joinEs = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0] || '');
+/** «A, B y C»; delante de una i, «e»: «Callao e Ica», «SENAMHI e INDECI». */
+export const joinEs = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} ${/^(i|í|hi(?!e))/i.test(l[l.length - 1]) ? 'e' : 'y'} ${l[l.length - 1]}` : l[0] || '');
 
 /** Etiqueta única de cada lugar para el buscador: «Chosica · Lima, Lima» (distrito · provincia, departamento). */
 export function placeLabels(names) {
@@ -267,11 +267,20 @@ export function savedPlace() {
 export function rememberPlace(code, name) { storage(PLACE_KEY, code); storage(PLACE_NAME_KEY, name); }
 export function forgetPlace() { storage(PLACE_KEY, null); storage(PLACE_NAME_KEY, null); }
 
-/** El aviso de nivel más alto de una lista en el lugar ``code`` (el primero, entre iguales), o null si ninguno trae
- * nivel. */
-export function worstAlert(list, code = '', now = Date.now()) {
-  const rank = (a) => levelHere(a, code, now)?.rank ?? -1;
-  return list.reduce((w, a) => (rank(a) > (w ? rank(w) : -1) ? a : w), null);
+/** El primero de la lista con el valor más alto de ``rank`` (sin contar los que no tienen), o null. */
+const mayor = (list, rank) => list.map((a) => [a, rank(a)]).filter(([, r]) => r !== null)
+  .reduce((m, x) => (!m || x[1] > m[1] ? x : m), null)?.[0] || null;
+
+/** El aviso con el nivel más alto de hoy en el lugar ``code``, y el que lo supera en los próximos días (null si ninguno).
+ * Van aparte: con uno naranja hoy y otro «Amarillo aquí, luego Rojo», nombrar solo uno esconde o el nivel de hoy o el
+ * rojo que viene. */
+export function worstAlerts({ now: live, soon }, code = '', now = Date.now()) {
+  const de = (a) => levelHere(a, code, now);
+  const deHoy = (a) => { const l = de(a); return l && l.today !== 0 ? l.rank : null; };
+  const hoy = mayor(live, deHoy);
+  const luego = mayor([...live, ...soon], (a) => { const l = de(a); return l && Math.max(l.rank, l.later || 0); });
+  const alcanza = (a) => reach(a, code, now);
+  return { hoy, luego: luego && (!hoy || alcanza(luego) > deHoy(hoy)) ? luego : null };
 }
 
 const plural = (n, one, many) => `${F.fmtNumber(n)} ${n === 1 ? one : many}`;
@@ -280,10 +289,10 @@ const plural = (n, one, many) => `${F.fmtNumber(n)} ${n === 1 ? one : many}`;
  * que el bloque «Hoy» de Mi zona (``touches`` y ``currentAlerts``): las dos cuentas no pueden diferir. */
 export function placeSummary(items, code, now) {
   const { now: live, soon } = currentAlerts(items.filter((a) => touches(a, code, now)), now);
-  if (!live.length && !soon.length) return { n: 0, text: 'Ninguna fuente oficial tiene hoy un aviso vigente ni próximo que toque este lugar. Eso no quiere decir que no haya peligro.', worst: null };
+  if (!live.length && !soon.length) return { n: 0, text: 'Ninguna fuente oficial tiene hoy un aviso vigente ni próximo que toque este lugar. Eso no quiere decir que no haya peligro.', hoy: null, luego: null };
   const parts = [live.length ? plural(live.length, 'aviso oficial vigente', 'avisos oficiales vigentes') : '', soon.length ? plural(soon.length, 'próximo', 'próximos') : ''].filter(Boolean);
   const n = live.length + soon.length;
-  return { n, text: `${parts.join(' y ')} ${n === 1 ? 'toca' : 'tocan'} este lugar.`, worst: worstAlert([...live, ...soon], code, now) };
+  return { n, text: `${parts.join(' y ')} ${n === 1 ? 'toca' : 'tocan'} este lugar.`, ...worstAlerts({ now: live, soon }, code, now), unread: [...live, ...soon].filter((a) => reach(a, code, now) === POR_SABER).length };
 }
 
 /** La tarjeta del Resumen: su último lugar y sus avisos de hoy, o una línea que lleva a Mi zona. ``feed``: undefined
@@ -300,14 +309,23 @@ export function placeCard(feed, now = Date.now()) {
   </section>`;
 }
 
+/** La etiqueta del nivel de un aviso, el de hoy o el que alcanza después, con quién lo dio. */
+function nivelDe(a, code, now, despues) {
+  const l = levelHere(a, code, now);
+  const r = despues && l.later ? l.later : l.rank;
+  const label = l.later && !despues ? `${ZONE_LABEL[r]} aquí` : l.later ? ZONE_LABEL[r] : l.label.replace(' próximo aquí', '');
+  return html`<span class="lvl lvl-r${r}" title="${l.title}">${label}</span> (${a.institution})`;
+}
+
+const sinLeer = (n) => (n ? ` ${n === 1 ? 'Uno tiene' : `${n} tienen`} un nivel que no se pudo leer: puede ser más alto.` : '');
+
 /** La línea de avisos de la tarjeta: leyendo, no se pudo leer, o la cuenta con el nivel más alto. */
 function placeLine(feed, code, now) {
   if (feed === undefined) return html`<span class="muted">Leyendo los avisos oficiales de hoy…</span>`;
   const items = feed?.groups?.find((g) => g.id === 'alertas')?.items;
   if (!items) return 'No se pudieron leer los avisos oficiales en esta actualización: ábralos en Mi zona o en Noticias.';
   const s = placeSummary(items, code, now);
-  const w = s.worst && levelHere(s.worst, code, now);
-  return html`${s.text}${w ? html` Nivel más alto: <span class="lvl lvl-r${w.rank}" title="${w.title}">${w.label}</span> (${s.worst.institution}).` : ''}`;
+  return html`${s.text}${s.hoy ? html` Nivel más alto hoy: ${nivelDe(s.hoy, code, now, false)}.` : ''}${s.luego ? html` ${s.hoy ? 'En' : 'Nivel más alto en'} los próximos días: ${nivelDe(s.luego, code, now, true)}.` : ''}${sinLeer(s.unread)}`;
 }
 
 function readArea() {
@@ -318,7 +336,7 @@ function readArea() {
 /** Avisos que tocan el lugar, separados con las mismas reglas de vigencia que el mapa de alertas (``phaseOf``):
  * vigentes o en curso, y próximos. Los vencidos y los reportes pasados no se muestran aquí. */
 export function currentAlerts(items, now) {
-  const withPhase = mergeCopies(items).map((a) => ({ a, phase: phaseOf(a, now) }));
+  const withPhase = mergeCopies(items).map((x) => sinMapaHoy(x, now)).map((a) => ({ a, phase: phaseOf(a, now) }));
   return {
     now: withPhase.filter((x) => x.phase === 'vigente' || x.phase === 'en-curso').map((x) => x.a),
     soon: withPhase.filter((x) => x.phase === 'proxima').map((x) => x.a),
@@ -333,7 +351,7 @@ const NARANJA = 2;
  * pendiente», «Varios niveles», «En evaluación»). Puede ser rojo, así que no va detrás de un amarillo. */
 const POR_SABER = 2.5;
 /** Las razones que sí descartan un nivel: la institución no lo asigna a ese tipo de aviso (``severity.STATUS``). */
-const SIN_NIVEL = new Set(['sin-escala', 'no-aplica', 'no-calculado']);
+export const SIN_NIVEL = new Set(['sin-escala', 'no-aplica', 'no-calculado']);
 /** Sin nivel no es menos que verde: un oleaje especial de la DHN o un «SENAMHI, en este momento» va al final, porque
  * ponerlo entre los niveles sería asignarle uno, pero siempre se ve. */
 const SIEMPRE = 'sin-escala';
@@ -543,6 +561,7 @@ export const zonaView = {
       root.innerHTML = String(html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>No se pudo cargar el catálogo histórico. Puede descargarlo directamente: <a href="assets/historico/eventos.zip" download>CSV (en un ZIP)</a>.</p></div>`);
       return;
     }
+    if (!root.isConnected) return; // ya en otra pestaña: no se piden archivos a nombre de esa
     const [feed, K, S] = await Promise.all([load('feed.json').catch(() => null), blocks(), scenario(load)]);
     if (!root.isConnected) return;
     const labels = placeLabels(D.sum.nombres);
