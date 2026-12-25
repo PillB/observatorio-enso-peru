@@ -1667,6 +1667,15 @@ def test_boletin_subscription_form_waits_for_a_backend(site, browser, bol):
     ctx.close()
 
 
+def _comes_true(pg, script: str, tries: int = 50) -> bool:
+    """Mira hasta 5 s, desde Python: lo que se mueve (un desplazamiento suave) tarda, y el sitio prohíbe esperar con eval."""
+    for _ in range(tries):
+        if pg.evaluate(script):
+            return True
+        pg.wait_for_timeout(100)
+    return False
+
+
 @pytest.mark.parametrize("site_version,width", [("A", 1280), ("B", 1280), ("B", 320)])
 def test_boletin_subscription_form_talks_to_the_api(site, browser, bol, site_version, width):
     base, _ = site
@@ -1697,7 +1706,7 @@ def test_boletin_subscription_form_talks_to_the_api(site, browser, bol, site_ver
     expect(pg.locator("#bol-privacy")).to_be_focused()
     expect(pg.locator("#bol-privacy")).to_be_in_viewport()
     # Tampoco queda debajo de la cabecera fija: se lee en el punto donde está el título.
-    pg.wait_for_function("""() => { const h = document.getElementById('bol-privacy'); const r = h.getBoundingClientRect();
+    assert _comes_true(pg, """() => { const h = document.getElementById('bol-privacy'); const r = h.getBoundingClientRect();
       return document.elementFromPoint(r.left + 8, r.top + 4) === h; }""")
     expect(pg.locator(".bol-other")).to_contain_text("por un servidor de envíos (n8n, en Amazon Web Services) en Estados Unidos")
     # Sin aceptar, no sale nada; un correo mal escrito tampoco.
