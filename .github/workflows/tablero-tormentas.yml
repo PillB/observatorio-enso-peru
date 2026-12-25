@@ -28,7 +28,7 @@ concurrency:
 jobs:
   pruebas:
     runs-on: ${{ matrix.equipo }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -46,8 +46,9 @@ jobs:
       - run: pip install -q -r python/requirements-tormentas-ajuste.txt -r python/requirements-dev.txt
       # Sin esta línea, una instalación rota saltaría las pruebas en vez de hacerlas fallar.
       - run: python -c "import cv2, eccodes, h5py, numpy, sklearn"
+      # A la vez: cada vuelta de mentira hace el cálculo entero, y una por una pasaban de 13 minutos en la Mac.
       - working-directory: python
-        run: python -m pytest -q -rs -m "not browser" tests/test_tormentas*.py tests/test_radar_senamhi.py
+        run: python -m pytest -q -rs -m "not browser" -n 4 --dist worksteal tests/test_tormentas*.py tests/test_radar_senamhi.py
       # La instalación entera, con launchd y el llavero de verdad. El tablero al que envía no existe: aquí solo importa que la
       # tarea corra desde su carpeta, sin la copia del repositorio.
       - name: Instalar, esperar la primera vuelta y quitar
