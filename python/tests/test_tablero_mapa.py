@@ -240,7 +240,7 @@ def test_solo_con_teclado(abre):
     p.keyboard.press("Enter")
     p.locator('.partes [data-id="viene/senales"]').focus()
     p.keyboard.press("Enter")
-    p.wait_for_function("document.activeElement.textContent === 'Señales'")
+    p.locator(':focus:text-is("Señales")').wait_for()
     p.locator("[data-foco=accion-poner]").focus()
     p.keyboard.press("Enter")
     assert p.evaluate("document.activeElement.id") == "nota"
@@ -258,7 +258,8 @@ def test_copiar_incluye_lo_que_se_estaba_escribiendo(abre):
     p.get_by_role("button", name="Preguntar").click()
     p.fill("#nota", "¿Caben ocho ciudades?")
     p.locator(".cab [data-do=copiar]").click()
-    p.wait_for_function("document.querySelector('.dicho').textContent.includes('Incluye la marca')")
+    # Con un selector: `wait_for_function` reintenta con eval, y la política de la página lo prohíbe.
+    p.locator(".dicho", has_text="Incluye la marca").wait_for(state="attached")
     pegado = p.evaluate("navigator.clipboard.readText()")
     assert [m["nota"] for m in json.loads(mapa.reglas(pegado, mapa.actual()[0])["json"])["marcas"]] == ["¿Caben ocho ciudades?"]
 
@@ -297,9 +298,10 @@ def test_accesible_y_sin_desbordar(abre, ancho, tema):
     mapa.pasa_marcas(json.dumps(MARCAS))
     p = abre(viewport={"width": ancho, "height": 768 if ancho > 1000 else 844}, color_scheme=tema)
     p.evaluate(axe)
-    for ruta in ("#/", "#/lugar/amanecio", "#/lugar/viene/riesgo", "#/marcas"):
+    lienzo = ".lienzo[data-lista]"
+    for ruta, listo in (("#/", ".lamina"), ("#/lugar/amanecio", lienzo), ("#/lugar/viene/riesgo", lienzo), ("#/marcas", ".mis")):
         p.evaluate("(h) => { location.hash = h; }", ruta)
-        p.wait_for_function("(h) => (h === '#/' ? document.querySelector('.lamina') : h === '#/marcas' ? document.querySelector('.mis') : document.querySelector('.lienzo[data-lista]'))", arg=ruta)
+        p.locator(listo).first.wait_for(state="attached")
         if ruta.endswith("riesgo"):
             p.get_by_role("button", name="Poner algo mío").click()
         assert p.evaluate(AXE) == [], ruta
