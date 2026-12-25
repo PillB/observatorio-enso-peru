@@ -54,7 +54,7 @@ def abre(sitio):  # noqa: F811
         if sesion:
             # Con un selector: `wait_for_function` reintenta con eval, y la política de la página lo prohíbe. Solo fallaba
             # cuando la tarjeta tardaba, y el 25-12-2026 dejó sin publicar un arreglo de «Mi zona».
-            expect(page.locator(".tb-avances dd", has_text="Cargando")).to_have_count(0)
+            expect(page.locator(".tb-avances dd", has_text="Cargando")).to_have_count(0, timeout=30_000)
         return page, pedidos
 
     yield _abre

@@ -42,8 +42,8 @@ it('el pie dice de qué copia de la tabla salen los niveles y avisa si es vieja'
   const fresh = String(levelsNote(levels, NOW));
   assert.match(fresh, /copiada desde el Perú/);
   assert.match(fresh, /href="data\/archive\/sources\/senamhi-avisos\/0123456789ab\.txt"/);
-  assert.doesNotMatch(fresh, /figuran sin nivel/);
-  assert.match(String(levelsNote(levels, NOW + 48 * 36e5)), /<strong>Esa copia tiene 3 días: los avisos emitidos después figuran sin nivel/);
+  assert.doesNotMatch(fresh, /figurar sin nivel/);
+  assert.match(String(levelsNote(levels, NOW + 48 * 36e5)), /<strong>Esa copia tiene 3 días: los avisos emitidos después pueden faltar o figurar sin nivel/);
   assert.equal(levelsNote(null, NOW), '');
   assert.equal(prepare({ groups: [{ id: 'alertas', items: [] }] }, NOW).levels, null);
 });

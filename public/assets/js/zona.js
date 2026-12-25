@@ -561,6 +561,7 @@ export const zonaView = {
       root.innerHTML = String(html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>No se pudo cargar el catálogo histórico. Puede descargarlo directamente: <a href="assets/historico/eventos.zip" download>CSV (en un ZIP)</a>.</p></div>`);
       return;
     }
+    if (!root.isConnected) return; // ya en otra pestaña: no se piden archivos a nombre de esa
     const [feed, K, S] = await Promise.all([load('feed.json').catch(() => null), blocks(), scenario(load)]);
     if (!root.isConnected) return;
     const labels = placeLabels(D.sum.nombres);

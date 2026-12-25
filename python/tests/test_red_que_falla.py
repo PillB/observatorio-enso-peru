@@ -156,6 +156,32 @@ def test_salir_antes_de_que_falle_no_lleva_la_franja_a_la_otra_pestana(site, pag
     expect(pagina.locator(FRANJA)).to_have_count(0)
 
 
+@pytest.mark.parametrize("ruta, titulo, primero, segundos", [
+    ("metodologia", "Metodología", "data/sources.json", "data/(run-report|catalogo-fuentes).json"),
+    ("zona", "Mi zona", "assets/historico/resumen.json", "data/(feed|escenario-distritos).json"),
+])
+def test_lo_que_una_vista_pide_despues_de_irse_no_le_falta_a_la_otra(site, pagina, ruta, titulo, primero, segundos):  # noqa: F811
+    """La vista espera un archivo y luego pide otro. Si la persona se va en el medio y el segundo falla, a la pestaña
+    nueva, que no lo usa, no le falta nada (lo halló la revisión automática del PR 264)."""
+    base, _ = site
+    espera: list = []
+    pagina.route(re.compile(re.escape(primero)), lambda r: espera.append(r))
+    pagina.route(re.compile(segundos.replace(".", r"\.")), lambda r: r.abort())
+    pagina.goto(f"{base}#/{ruta}", wait_until="commit")
+    expect(pagina).to_have_title(re.compile(titulo), timeout=15000)
+    for _i in range(100):
+        if espera:
+            break
+        pagina.wait_for_timeout(50)
+    assert espera, f"{ruta} no pidió {primero}"
+    pagina.evaluate("location.hash = '#/costero'")
+    expect(pagina).to_have_title(re.compile("Costero"), timeout=15000)
+    for r in espera:
+        r.continue_()
+    pagina.wait_for_timeout(2500)
+    expect(pagina.locator(FRANJA)).to_have_count(0)
+
+
 def test_una_publicacion_vacia_no_se_pide_sin_parar(site, pagina):  # noqa: F811
     base, _ = site
     pedidos: list = []

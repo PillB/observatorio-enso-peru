@@ -204,7 +204,8 @@ const telefonos = html`En una emergencia llame al ${PHONES.slice(0, 2).map(([n, 
 const dhn = (texto) => html`<a href="https://www.dhn.mil.pe/portal/boletin-sismo-tsunami" rel="noopener" target="_blank">${texto}</a>`;
 const DHN = html`<p>El nivel de un tsunami para el Perú lo da la ${dhn('Dirección de Hidrografía y Navegación (DHN)')}. Otros centros solo informan a los países.</p>`;
 /** Dónde ver lo que aquí falta. Si la duda es de un tsunami, en la DHN: el SENAMHI y el INDECI no dan ese nivel. */
-const veaEn = (n, no) => (n.dhn.evalua || n.dhn.sinLeer ? html`Vea el boletín en la ${dhn('DHN')}${no.length > 1 ? html`, y los demás avisos en ${fuentes}` : ''}.` : html`Véalos en ${fuentes}.`);
+const deLaDhn = (n) => n.dhn.evalua || n.dhn.sinLeer;
+const veaEn = (n, no) => (deLaDhn(n) ? html`Vea el boletín en la ${dhn('DHN')}${no.length > 1 ? html`, y los demás avisos en ${fuentes}` : ''}.` : html`Véalos en ${fuentes}.`);
 const SIN_DEP = 'su fuente no indica el departamento';
 
 /** ``corto`` se ve siempre; ``mas`` = [título, cuerpo] se abre al tocarlo. En un teléfono empieza cerrado: la franja no
@@ -259,7 +260,7 @@ function aPrimeraVista(n) {
     cuenta: (muchos && sinNombres(ahora)) || (masMuchos && sinNombres(vienen)) };
 }
 const titulo = (v, resto) => (v.cuenta ? `Dónde, quién los dio y ${resto}` : `Quién los dio y ${resto}`);
-const deTsunami = (n) => (n.motivos.has(TSUNAMI) || n.dhn.evalua || n.dhn.sinLeer || n.dhn.alerta.length ? DHN : '');
+const deTsunami = (n) => (n.motivos.has(TSUNAMI) || deLaDhn(n) || n.dhn.alerta.length ? DHN : '');
 /** Lo que la DHN tiene dicho de un tsunami, con su palabra, aunque su nivel no sea el rojo: va primero. */
 const alertaDhn = (n, now) => n.dhn.alerta.map(({ a, sismo }) => html`<strong>${a.sev.label} de la DHN</strong> por el sismo ${del(sismo, now)}: vea el <a href="${a.it.url}" rel="noopener" target="_blank">boletín de la DHN</a>. `);
 
@@ -285,7 +286,7 @@ function sinRojo(n, now, abierta) {
 function conRojo(n, now, abierta) {
   const v = aPrimeraVista(n), no = dudas(n, now);
   return caja('notice-alert', ICON.octagon,
-    html`${alertaDhn(n, now)}<strong>Avisos oficiales en rojo ahora${n[3].length ? ', en zonas de' : ''}:</strong>${v.ahora}${v.viene}${no.length ? html` <strong>Puede haber más:</strong> ${joinEs(no)}.` : ''}`,
+    html`${alertaDhn(n, now)}<strong>Avisos oficiales en rojo ahora${n[3].length ? ', en zonas de' : ''}:</strong>${v.ahora}${v.viene}${no.length ? html` <strong>Puede haber más:</strong> ${joinEs(no)}.${deLaDhn(n) ? html` Vea el boletín en la ${dhn('DHN')}.` : ''}` : ''}`,
     [titulo(v, 'hasta cuándo'), html`<ul>${largas(n.motivos, hasta)}</ul>${loQueViene(n)}${deTsunami(n)}<p>${telefonos}</p>${leido(n, now)}`], abierta);
 }
 

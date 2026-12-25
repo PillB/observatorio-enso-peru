@@ -933,8 +933,11 @@ VIEWS.metodologia = {
       note.hidden = false;
     });
     showArch('simple');
-    const src = await load('sources.json');
-    const rep = await load('run-report.json');
+    const fig = $('#arch-fig');
+    // Los dos a la vez, y el catálogo solo si la vista sigue: lo que se pide después de una espera, con la persona ya en
+    // otra pestaña, se contaría como un archivo que le falta a esa.
+    const [src, rep] = await Promise.all([load('sources.json'), load('run-report.json')]);
+    if (!fig.isConnected) return;
     const ST = { ok: ['ok', 'Directa'], archive: ['watch', 'Copia de archivo'], carried: ['watch', 'Último dato válido'], failed: ['alert', 'Falló'] };
     // «ok» incluye la copia de otro recolector (de hasta 7 días), otra dirección oficial y, en el ENFEN, el listado de
     // la publicación anterior con su comunicado ya leído (enfen_latest): nada de eso es «Directa».
@@ -986,7 +989,7 @@ function placeLabel(p, deps) {
 }
 
 // Cómo se ubicó la nota, para el título de la etiqueta de lugar.
-const PLACE_METHOD = { texto: 'según el texto', campo: 'según la fuente', coordenadas: 'por coordenadas', medio: 'por el medio regional que la publicó', correccion: 'revisada a mano', anterior: 'ubicación anterior', region: 'por las regiones que nombra el aviso (aproximada)' };
+const PLACE_METHOD = { texto: 'según el texto', campo: 'según la fuente', coordenadas: 'por coordenadas', medio: 'por el medio regional que la publicó', correccion: 'revisada a mano', anterior: 'ubicación anterior', region: 'por las regiones que nombra el aviso (aproximada)', zonas: 'por las zonas del aviso en los mapas del SENAMHI' };
 function placeTitle(p) {
   if (!p || p.confidence === undefined) return '';
   return `Ubicación ${PLACE_METHOD[p.method] || ''}${p.method === 'correccion' ? '' : ` · puntaje de la regla: ${F.fmtNumber(p.confidence, 2)} de 1`}`.replace('  ', ' ');

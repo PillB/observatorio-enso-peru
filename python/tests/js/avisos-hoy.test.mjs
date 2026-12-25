@@ -17,6 +17,8 @@ const feed = (items, ok = 1, total = 1) => ({ generatedAt: '2026-12-20T22:50:00Z
 // en rojo, leídos a mano en las zonas: Cajamarca y La Libertad, el 24; Lambayeque, 24 y 25; Piura y Tumbes, 24, 25 y 26.
 const [A533, COPIA, CHIRA] = JSON.parse(fs.readFileSync(new URL('../fixtures/alertas-mapa/avisos-rojos-2026-12-24.json', import.meta.url)));
 const A533I = { ...COPIA, detail: A533.detail };
+// La misma copia si no se le pudo leer el número (sintética): el sitio no sabe que es el mismo aviso.
+const SIN_NUMERO = { ...A533I, aviso: undefined, severity: { ...A533I.severity, basis: '' } };
 const NAVIDAD = Date.parse('2026-12-25T03:40:00Z'); // 22:40 del 24 de diciembre en Lima
 const deNavidad = (items) => ({ ...feed(items), generatedAt: '2026-12-25T03:29:16Z' });
 // Boletines reales de la DHN, de la copia guardada de su página, con la forma en que los publica el sitio: los seis del
@@ -96,8 +98,9 @@ it('un departamento sale en cada peligro que tiene en rojo', () => {
 });
 
 it('un rojo sin clasificar se nombra arriba donde no hay otro, y siempre en el detalle', () => {
-  const t = texto(franjaHoy(deNavidad([A533, A533I]), NAVIDAD));
-  const [arriba, detalle] = t.split('Quién los dio');
+  // La copia del INDECI con su número es el mismo aviso (``mergeCopies``): una sola línea. Sin su número, es otro.
+  assert.doesNotMatch(texto(franjaHoy(deNavidad([A533, A533I]), NAVIDAD)), /Otros avisos|INDECI:/);
+  const [arriba, detalle] = texto(franjaHoy(deNavidad([A533, SIN_NUMERO]), NAVIDAD)).split('Quién los dio');
   assert.doesNotMatch(arriba, /Otros avisos/);
   assert.match(detalle, /Otros avisos , SENAMHI, difundido por INDECI: Cajamarca y La Libertad, hasta el jueves 24/);
   const otro = rojo('o', ['emergencia'], ['20', '10']);
@@ -152,8 +155,8 @@ it('un rojo que termina y otro del mismo peligro que sigue: no lo da por pasado'
     assert.match(v(orden), /Lluvias: Piura\. Llega a rojo en los próximos días: Lluvias: Cajamarca, La Libertad, Lambayeque y Tumbes\. Quién/);
     assert.match(v(orden), /Lluvias , SENAMHI \(Nivel 4\): Piura, hasta el jueves 24, 12:00, y sigue con otro aviso hasta el sábado 26, 23:59\./);
   }
-  // La copia del INDECI, sin clasificar, no se nombra arriba como otro peligro que viene a Piura: es el que sigue.
-  const [arriba, detalle] = v([de24, A533, A533I]).split('Quién los dio');
+  // La copia del INDECI, sin clasificar ni número, no se nombra arriba como otro peligro que viene a Piura: es el que sigue.
+  const [arriba, detalle] = v([de24, A533, SIN_NUMERO]).split('Quién los dio');
   assert.doesNotMatch(arriba, /Otros avisos/);
   assert.match(detalle, /Otros avisos , SENAMHI, difundido por INDECI: Cajamarca, La Libertad, Lambayeque, Piura y Tumbes, desde/);
   // Sintéticos. Rojo hoy en Lima no esconde el de mañana en Piura, y con un hueco entre los dos son dos avisos.
@@ -220,6 +223,9 @@ it('un boletín de la DHN que no se pudo leer no borra la alerta que ya se leyó
   }
   assert.match(texto(ver(kam(3))), /si genera un tsunami\. Vea el boletín en la DHN \. De cuándo/);
   assert.match(texto(franjaHoy({ ...feed(kam(3), 14, 15), generatedAt: '2025-07-30T06:30:00Z' }, T)), /Vea el boletín en la DHN , y los demás avisos en el SENAMHI y el INDECI \./);
+  // Con otro peligro ya en rojo (sintético), el enlace a la DHN también queda a la vista, y no solo dentro del detalle.
+  const lluvia = { ...rojo('ll', ['lluvias'], ['20']), valid: { from: '2025-07-30T05:00:00Z', until: '2025-07-31T04:59:00Z' } };
+  assert.match(texto(ver([...kam(3), lluvia])), /Lluvias: Piura\. Puede haber más: [^.]* si genera un tsunami\. Vea el boletín en la DHN \. Quién los dio/);
   // Importa dos días, como la alerta; y si después se leyó otro, ya no.
   assert.match(texto(ver(con(5), Date.parse('2025-07-31T23:24:00Z'))), NO_LEIDO);
   assert.doesNotMatch(texto(ver(con(5), Date.parse('2025-07-31T23:25:00Z'))), NO_LEIDO);
@@ -267,6 +273,8 @@ it('con muchos departamentos dice cuántos, y los nombres van en el detalle', ()
   const manana = (deps) => ({ ...rojo('m', ['viento'], deps), valid: { from: '2026-12-21T05:00:00Z', until: '2026-12-22T04:59:00Z' } });
   const conViento = (k) => texto(franjaHoy(feed([rojo('ll', ['lluvias'], costa.slice(0, 7)), manana(costa.slice(0, k))]), NOCHE));
   assert.match(conViento(4), /Llega a rojo en los próximos días: Viento: 4 departamentos\. Dónde, quién/);
+  // 8 + 3 también son once, pero no falta ningún nombre: el título no manda a buscarlos.
+  assert.match(texto(franjaHoy(feed([rojo('ll', ['lluvias'], costa.slice(0, 8)), manana(costa.slice(0, 3))]), NOCHE)), /Quién los dio y hasta cuándo/);
   assert.match(conViento(4), /en zonas de: Lluvias: Áncash, [^.]*Tumbes\. Llega/); // los de ahora conservan sus nombres
   assert.match(texto(franjaHoy(feed([manana(costa)]), NOCHE)), /Viento: 11 departamentos\. Dónde, quién los dio y desde cuándo/);
   // «Otro aviso en rojo» también suma: 7 + 4 en los mismos lugares.
@@ -385,7 +393,7 @@ it('un río en rojo por poca agua no se lee como inundación, ni un tsunami como
 
 it('con rojo a la vista también dice si puede haber más', () => {
   const t = texto(franjaHoy(feed([INCENDIO], 14, 15), NOCHE));
-  assert.match(t, /^Avisos oficiales en rojo ahora, .*Puede haber más: 1 de 15 fuentes de avisos no respondió\./);
+  assert.match(t, /^Avisos oficiales en rojo ahora, .*Puede haber más: 1 de 15 fuentes de avisos no respondió\. Quién/);
   assert.doesNotMatch(texto(franjaHoy(feed([INCENDIO]), NOCHE)), /Puede haber más/);
   assert.deepEqual(dudas(nivelesHoy(feed([INCENDIO]), NOCHE), NOCHE), []);
 });
