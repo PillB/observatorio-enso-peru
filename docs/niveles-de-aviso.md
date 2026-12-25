@@ -105,12 +105,13 @@ entra a la lista:
 | El mapa y Mi zona contaban dos veces los avisos 533 y 534 (Telegram y COEN) | La base del nivel que da la tabla no dice el año, y la copia se reconocía por esa frase | `avisoKey` (`lib/avisos.js`) usa el número y el año del aviso |
 | «Lluvia en la selva» no contaba como lluvia: el aviso 528 no estuvo en el boletín | 11 titulares del SENAMHI y del COEN en el histórico | `news.HAZARDS`. De las 118 entradas de los 7 días, los titulares de lluvia pasan de 19 a 20: entra el del aviso 528 y no sale ninguno. «Cesarán», «disminuirán», «sin», «no habrá» y «no se esperan» lluvias no cuentan |
 
-**La lista del SENAMHI manda.** Cada aviso de la lista tiene su propia entrada, con el título, el peligro, el nivel, las fechas y
+**La lista del SENAMHI manda.** Cada aviso de la lista, mientras no termine, tiene su propia entrada, con el título, el peligro, el nivel, las fechas y
 los lugares que da el SENAMHI. Lo que lo repite (su canal de Telegram, los boletines del COEN) no es otra entrada: va dentro
-(`copies` en `feed.json`, `sourcefeed.fold_copies`) y la ficha dice «También lo difundió…», con el enlace. De un mensaje solo se
-toma un fin más tardío, si es posterior a la copia de la lista (`severity.extended`). Un mensaje que cita el número o enlaza el
-aviso y cuyo titular nombra otro peligro no es ese aviso: sale aparte, sin su nivel. De los 141 mensajes del histórico que citan un
-aviso de la lista, no hay ninguno así. Donde un aviso llega por varias vías, el mapa, Mi zona y el boletín toman los datos de la
+(`copies` en `feed.json`, `sourcefeed.fold_copies`) y la ficha dice «También lo difundió…», con el enlace. Un mensaje no cambia
+nada del aviso, tampoco sus fechas. Repite el aviso si trae su número o su enlace y todo lo que dice cabe en él
+(`senamhi_avisos.repeats`): el peligro, las regiones y los días. Si dice algo más, sale aparte, sin su número ni su nivel. De los
+141 mensajes del histórico que citan un aviso de las listas guardadas caben 140; el otro habla de la selva y enlaza un aviso de la
+costa y la sierra. A esas listas les faltan los avisos 500 a 529, y otros 51 mensajes no se pudieron comparar. Donde un aviso llega por varias vías, el mapa, Mi zona y el boletín toman los datos de la
 lista, después los de un mensaje del SENAMHI y después los de quien lo difunda (`precedence`, en `lib/avisos.js` y `boletin.py`).
 
 ## Leer el nivel con su forma, no con su grafía (`enso/textnorm.py`)

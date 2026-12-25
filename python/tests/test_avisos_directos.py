@@ -9,6 +9,7 @@ SENAMHI ese día (el nivel más alto de los mapas de cada aviso)."""
 
 from __future__ import annotations
 
+import itertools
 import json
 from collections import Counter
 from dataclasses import replace
@@ -25,7 +26,7 @@ from enso import senamhi_api as A
 from enso import senamhi_idesep as I
 from enso import sourcefeed as SF
 from enso.senamhi_avisos import Aviso, Shape, Table
-from enso.severity import extended
+from enso.severity import assess
 from test_idesep import PROV, SENAMHI_528_M1, _get, _map
 
 SENAMHI = FIX.parent / "senamhi"
@@ -74,6 +75,11 @@ def _direct(rows: list[dict]) -> dict[int, dict]:
 PDF_533 = {"document": "https://portal.indeci.gob.pe/x.pdf", "geo": {"places": [{"code": "20", "name": "Piura", "level": "departamento"}]}}
 
 
+def _apart(rows: list[dict]) -> list[dict]:
+    """Las entradas que no son del SENAMHI."""
+    return [r for r in rows if r["source"] != SF.DIRECT]
+
+
 def _rows_with_the_pdf() -> list[dict]:
     """Las alertas de esa noche, con el PDF y un departamento en el boletín del COEN del aviso 533."""
     return SF.alerts([{**i, **(PDF_533 if "N° 533" in i["title"] else {})} for i in _history()], NOW, _table())
@@ -97,6 +103,13 @@ def test_who_repeats_a_warning_is_linked_and_the_departments_of_the_bulletin_are
     assert copy["document"] == PDF_533["document"] and copy["url"].startswith("https://") and copy["id"].startswith("alert-")
     # Sin los mapas, los departamentos que el COEN publica en ese PDF valen más que las regiones del titular.
     assert (red["where"], red["geo"]["via"]["document"]) == (["Piura"], PDF_533["document"])
+
+
+def test_with_maps_the_places_of_a_listed_warning_are_its_zones_not_the_ones_of_the_bulletin():
+    red = _direct(_rows_with_the_pdf())[533]
+    red["detail"] = {"zones": [{"from": "2026-12-24T05:00:00Z", "until": "2026-12-27T04:59:59Z", "levels": {"3": ["240101"]}}]}
+    SF.places_from_zones([red], NOW)
+    assert (red["where"], red["geo"]["method"]) == (["Tumbes"], "zonas")
 
 
 def test_a_direct_warning_says_what_senamhi_says():
@@ -156,10 +169,8 @@ def test_the_run_names_the_places_of_the_zones(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("days,num", [
-    ("del 27 al 27", 537),  # dentro de los días del aviso
-    ("del 25 al 28", 537),  # termina el mismo día
-    ("del 26 al 29", 537),  # empieza el mismo día
-    ("del 28 al 29", None),  # solo comparten un día: es otro aviso
+    ("del 26 al 28", 537), ("del 27 al 27", 537), ("del 28 al 28", 537),  # dentro de los días del aviso
+    ("del 25 al 28", None), ("del 26 al 29", None), ("del 28 al 29", None),  # dice un día que el aviso no tiene
 ])
 def test_a_link_counts_when_the_days_of_the_message_fit_the_warning(days, num):
     rows = SF.alerts([_message(days)], NOW, _table())
@@ -199,7 +210,11 @@ def test_a_direct_warning_links_the_published_copy_of_the_list(tmp_path):
 @pytest.mark.parametrize("at", ["2026-12-24T22:00:00+00:00", "2026-12-25T03:50:00+00:00"])  # antes y después de la copia
 @pytest.mark.parametrize("days,what,folded", [
     ("del 26 al 28", "continuarán las precipitaciones en la costa centro y sur", True),
-    ("del 26 al 26", "se esperan precipitaciones ligeras en la selva norte, nivel amarillo", True),
+    ("del 26 al 26", "se esperan precipitaciones ligeras en la costa, nivel amarillo", True),
+    ("del 26 al 28", "se esperan precipitaciones en la selva norte", False),
+    ("del 26 al 28", "se esperan precipitaciones en la costa norte", False),
+    ("del 26 al 28", "se esperan precipitaciones en la costa y la sierra", False),
+    ("del 26 al 30", "continuarán las precipitaciones en la costa centro y sur", False),
     ("del 28 al 28", "se esperan precipitaciones en la costa centro y sur", True),
     ("del 26 al 28", "se prevé el incremento de la velocidad del viento en la selva norte", False),
     ("del 24 al 25", "se esperan precipitaciones en la costa centro y sur", False),
@@ -220,7 +235,7 @@ def test_a_message_never_changes_what_senamhis_list_says(days, what, folded, at)
 
 def test_a_message_about_what_is_happening_is_not_a_copy_of_the_warning_it_cites():
     live = {"kind": "en-curso", "phaseAtPublication": "en-curso", "aviso": {"num": 537, "year": 2026}, "id": "x"}
-    official = SF.direct_avisos(_table(), [live], NOW)
+    official = SF.direct_avisos(_table(), NOW)
     assert SF.fold_copies(official, [live]) == [live] and "copies" not in _direct(official)[537]
 
 
@@ -230,10 +245,14 @@ def test_a_message_about_what_is_happening_is_not_a_copy_of_the_warning_it_cites
     ("PRECIPITACIONES EN LA COSTA CENTRO Y SUR", ": incremento de viento en la costa", False),
     ("Lluvia en la selva - primer friaje", ": descenso de temperatura en la selva", True),
     ("LLOVIZNA EN LA COSTA CENTRO Y SUR", ": llovizna y vientos fuertes en la costa", True),  # la llovizna no es un peligro conocido
+    ("PRIMER FRIAJE", ": primer friaje, en la selva", True),  # el aviso no dice dónde
+    ("PRECIPITACIONES EN LA COSTA CENTRO Y SUR", ": precipitaciones en la sierra sur", False),
+    ("PRECIPITACIONES EN LA COSTA CENTRO Y SUR", ": precipitaciones en la costa centro y sur (vigencia: del 20 al 23)", False),
 ])
-def test_a_bulletin_with_the_number_of_a_warning_but_another_hazard_is_not_that_warning(listed, said, same):
+def test_a_bulletin_with_the_number_of_a_warning_but_another_hazard_place_or_days_is_not_that_warning(listed, said, same):
     table = Table([replace(a, title=listed) for a in _table().avisos if a.num == 537])
-    found = table.find("indeci-coen", f"Aviso meteorológico N° 537 del SENAMHI{said}", "", "2026-12-25T01:00:00+00:00")
+    days = {"from": "2026-12-20T05:00:00Z", "until": "2026-12-24T04:59:00Z"} if "del 20 al 23" in said else None
+    found = table.find("indeci-coen", f"Aviso meteorológico N° 537 del SENAMHI{said}", "", "2026-12-25T01:00:00+00:00", days)
     assert (found.num if found else None) == (537 if same else None)
 
 
@@ -242,11 +261,11 @@ def test_a_bulletin_with_the_number_of_a_warning_but_another_hazard_is_not_that_
     (datetime(2026, 12, 29, 5, 0, tzinfo=timezone.utc), False),   # medianoche en Lima: terminó
 ])
 def test_a_direct_warning_lasts_until_midnight_in_lima_of_its_last_day(now, there):
-    assert (537 in {r["aviso"]["num"] for r in SF.direct_avisos(_table(), [], now)}) is there
+    assert (537 in {r["aviso"]["num"] for r in SF.direct_avisos(_table(), now)}) is there
 
 
 def test_without_the_table_nothing_is_invented():
-    assert SF.direct_avisos(None, [], NOW) == []
+    assert SF.direct_avisos(None, NOW) == []
 
 
 def _feed(**kw) -> dict:
@@ -281,6 +300,32 @@ def test_without_the_list_a_carried_warning_still_recognises_the_messages_that_r
     assert _copied(after) == _copied(O._alert_items(before)) and json.dumps(before) == kept
     assert [r["title"] for r in after if r["source"] != SF.DIRECT and r["title"].startswith("Aviso ") and "SENAMHI" in r["title"]
             and r["phaseAtPublication"] in SF.IN_FORCE and "hidrol" not in r["title"]] == []
+
+
+def test_without_the_list_a_new_bulletin_that_names_a_carried_warning_goes_inside_it():
+    before, bare = _feed(avisos=_table()), "Aviso meteorológico N° 537 del SENAMHI"
+    rain = f"{bare}: precipitaciones en la costa centro y sur (vigencia: del"
+    said = {"m1": bare, "m2": f"{bare}: lluvia en la selva", "m3": bare.replace("537", "540"),
+            "m4": f"{rain} 26 al 28 de diciembre)", "m5": f"{rain} 26 al 30 de diciembre)"}
+    news = [{**_message(), "id": k, "feed": "indeci-coen-boletines", "title": t, "summary": "", "link": f"https://x.pe/{k}"} for k, t in said.items()]
+    rows = SF.alerts(news, NOW, None, before)
+    assert {"alert-m1", "alert-m4"} <= {c["id"] for c in _direct(rows)[537]["copies"]}
+    assert sorted(r["id"] for r in rows if r["source"] != SF.DIRECT) == ["alert-m2", "alert-m3", "alert-m5"]
+
+
+@pytest.mark.parametrize("copies", ["x", [None], [{}], [{"institution": "INDECI"}]])
+def test_a_broken_entry_of_the_previous_publication_never_stops_the_run(copies):
+    before = _feed(avisos=_table())
+    _direct(O._alert_items(before))[537]["copies"] = copies
+    after = _feed(unlisted=before)
+    assert set(_direct(O._alert_items(after))) == set(OFFICIAL) and B.build(after, None, None, NOW)["events"]
+    assert _direct(O._alert_items(after))[537]["copies"] == []
+
+
+def test_a_previous_entry_without_dates_is_not_kept_because_nobody_knows_when_it_ends():
+    before = _feed(avisos=_table())
+    _direct(O._alert_items(before))[537]["valid"] = None
+    assert set(_direct(O._alert_items(_feed(unlisted=before)))) == OFFICIAL.keys() - {537}
 
 
 def _list_with(**fields) -> Table:
@@ -340,7 +385,7 @@ def test_a_list_that_was_not_read_is_named_among_the_sources_that_failed():
 
 def test_a_page_that_says_the_warning_is_over_is_believed():
     a = replace(next(x for x in _table().avisos if x.num == 537), current=False)
-    assert SF.direct_avisos(Table([a]), [], NOW) == []
+    assert SF.direct_avisos(Table([a]), NOW) == []
 
 
 def test_news_without_entries_still_publishes_senamhis_warnings():
@@ -402,38 +447,52 @@ def test_a_warning_senamhi_extends_stays_in_force():
     assert "vigente" in {r["phaseAtPublication"] for r in rows if (r.get("aviso") or {}).get("num") == 534}
 
 
-@pytest.mark.parametrize("published,last,until,shown", [
-    ("2026-12-25T15:00:00+00:00", 27, "2026-12-28", "vigente"),  # posterior a la copia: lo alarga
-    ("2026-12-24T15:00:00+00:00", 27, "2026-12-26", "vencida"),  # anterior: manda la lista, que se leyó después
-    ("2026-12-25T15:00:00+00:00", 24, "2026-12-26", "vencida"),  # nunca lo acorta
+@pytest.mark.parametrize("days,published", [
+    ("del 23 al 27", "2026-12-25T15:00:00+00:00"),  # posterior a la copia: puede que el SENAMHI lo haya alargado
+    ("del 23 al 27", "2026-12-24T15:00:00+00:00"), ("del 22 al 25", "2026-12-25T15:00:00+00:00"),
 ])
-def test_a_message_newer_than_the_copy_can_extend_a_warning(published, last, until, shown):
-    """La lista se copia una vez por noche: si el SENAMHI alarga el 532 al mediodía, el sitio no lo da por terminado."""
-    msg = _message(f"del 23 al {last}", "continuarán las precipitaciones en la costa y la sierra", 29475, published)
-    (row,) = [r for r in SF.alerts([msg], datetime(2026, 12, 26, 17, tzinfo=timezone.utc), _table())
-              if (r.get("aviso") or {}).get("num") == 532]
-    assert row["phaseAtPublication"] == shown and row["valid"]["until"].startswith(until)
-    assert row["severity"]["label"] == "Rojo"
-    assert (row["source"] == SF.DIRECT) is (shown == "vigente")  # el que ya terminó queda como el mensaje que lo difundió
+def test_a_message_that_says_more_than_the_list_is_its_own_entry(days, published):
+    """Con el enlace del 532 (costa y sierra, del 23 al 25). Metido en el aviso, el día de más no se leía en ninguna parte; y si
+    alargaba el aviso, un enlace equivocado movía el fin de un aviso rojo."""
+    msg = _message(days, "continuarán las precipitaciones en la costa y la sierra", 29475, published)
+    now = datetime(2026, 12, 25, 17, tzinfo=timezone.utc)
+    rows = SF.alerts([msg], now, _table())
+    assert _direct(rows) == _direct(SF.alerts([], now, _table()))
+    (apart,) = _apart(rows)
+    assert (apart["title"], apart["phaseAtPublication"], "aviso" in apart, apart["severity"]) == (msg["title"], "vigente", False, None)
 
 
-def test_an_extension_only_moves_the_end_and_says_so_once():
-    """El 534 empieza a las 10:00 según la lista; el mensaje solo da días, y dos seguidos lo alargan."""
-    msgs = [{**_message(f"del 24 al {end}", "continuará el incremento de la velocidad del viento en la costa", 29477,
-                        "2026-12-25T15:00:00+00:00"), "id": f"m{end}", "link": f"https://t.me/x/{end}"} for end in (28, 27)]
-    valid = _direct(SF.alerts(msgs, NOW, _table()))[534]["valid"]
-    assert (valid["from"], valid["until"][:13], valid["source"]) == ("2026-12-24T15:00:00Z", "2026-12-29T04", "tabla")
-    longer = extended(valid, {"until": "2026-12-31T04:59:00Z"}, "2026-12-26T15:00:00+00:00", "2026-12-25T03:46:54+00:00")
-    assert longer["until"].startswith("2026-12-31") and longer["basis"].count("el fin, del mensaje posterior") == 1
+@pytest.mark.parametrize("timed,start", [(True, "2026-12-26T05:00:00Z"), (False, "2026-12-28T05:00:00Z")])
+def test_a_message_takes_the_dates_of_the_list_when_the_list_gives_the_hour(timed, start):
+    """Lo que se lee de un mensaje de un aviso que ya terminó: su entrada de la lista ya no está."""
+    a537 = next(a for a in _table().avisos if a.num == 537)
+    table = Table([a537 if timed else replace(a537, start_at=None, end_at=None)])
+    m = _message("del 28 al 28")
+    read = assess("senamhi-telegram", m["title"], m["summary"], m["published"], NOW, table)
+    assert (read["aviso"]["num"], read["valid"]["from"]) == (537, start)
 
 
-def test_a_warning_with_impossible_dates_takes_those_of_the_message_that_repeats_it():
+def test_a_message_without_a_link_is_the_warning_of_its_days_among_those_with_the_same_words():
+    a537 = next(a for a in _table().avisos if a.num == 537)
+    last_week = replace(a537, id=1, num=500, start=date(2026, 12, 19), end=date(2026, 12, 21), start_at=None, end_at=None)
+    m = {**_message(), "summary": ""}
+    assert [n for n, who in _copied(SF.alerts([m], NOW, Table([last_week, a537]))).items() if who] == [537]
+
+
+def test_a_message_that_lasts_longer_than_the_warning_is_still_there_when_the_warning_ends():
+    msg = _message("del 23 al 27", "continuarán las precipitaciones en la costa y la sierra", 29475)
+    rows = SF.alerts([msg], datetime(2026, 12, 27, 17, tzinfo=timezone.utc), _table())
+    assert 532 not in _direct(rows) and [r["phaseAtPublication"] for r in _apart(rows)] == ["vigente"]
+
+
+@pytest.mark.parametrize("coen", ["precipitaciones del 26 al 28 de diciembre", "precipitaciones del 20 al 23 de diciembre", None])
+def test_a_warning_with_impossible_dates_stays_whatever_a_message_says(coen):
+    """Con el fin antes del comienzo no se sabe cuándo termina: tomaba los días del mensaje, y uno ya pasado lo quitaba."""
     broken = Table([replace(a, start=a.end, end=a.start, start_at=None, end_at=None) for a in _table().avisos if a.num == 537],
                    _table().copy_at)
-    assert _direct(SF.alerts([], NOW, broken))[537]["valid"] is None
-    coen = {**_message(), "feed": "indeci-coen", "title": "Aviso meteorológico N° 537 del SENAMHI: precipitaciones del 26 al 28 de diciembre"}
-    valid = _direct(SF.alerts([coen], NOW, broken))[537]["valid"]
-    assert (valid["from"][:10], valid["until"][:10]) == ("2026-12-26", "2026-12-29")
+    news = [{**_message(), "feed": "indeci-coen", "title": f"Aviso meteorológico N° 537 del SENAMHI: {coen}"}] if coen else []
+    red = _direct(SF.alerts(news, NOW, broken))[537]
+    assert (red["valid"], red["phaseAtPublication"], "copies" in red) == (None, "vigente", False)
 
 
 def test_an_entry_without_a_number_never_takes_in_other_messages():
@@ -441,11 +500,9 @@ def test_an_entry_without_a_number_never_takes_in_other_messages():
     assert SF.fold_copies([odd], [msg]) == [msg] and odd == {"id": "a", "aviso": {"num": 1}}
 
 
-def test_a_message_older_than_a_list_without_hours_does_not_extend_it():
+def test_a_list_without_hours_takes_whole_days():
     days = Table([replace(a, start_at=None, end_at=None) for a in _table().avisos], _table().copy_at)
-    ends = {at: _direct(SF.alerts([_message("del 26 al 30", at=at)], NOW, days))[537]["valid"]["until"][:10]
-            for at in ("2026-12-24T22:00:00+00:00", "2026-12-25T03:50:00+00:00")}
-    assert list(ends.values()) == ["2026-12-29", "2026-12-31"]
+    assert _direct(SF.alerts([_message("del 26 al 27")], NOW, days))[537]["valid"]["until"][:10] == "2026-12-29"
 
 
 FULL = ("2026-12-26T05:00:00Z", "2026-12-29T04:59:00Z")
@@ -466,13 +523,13 @@ FULL = ("2026-12-26T05:00:00Z", "2026-12-29T04:59:00Z")
 def test_a_date_without_an_hour_covers_the_whole_last_day(start, end, valid):
     item = {"id": 1, "number": 9, "year": 2026, "title": "X", "level": "3", "startDate": start, "endDate": end}
     (a,) = A.parse([json.dumps({"status": True, "data": [item]}).encode()])
-    (r,) = SF.direct_avisos(Table([a]), [], NOW)
+    (r,) = SF.direct_avisos(Table([a]), NOW)
     assert (r["valid"]["from"], r["valid"]["until"]) == valid
 
 
 @pytest.mark.parametrize("copied", ["0001-01-01T00:00:00Z", "9999-12-31T23:59:59-12:00", None])
 def test_a_copy_without_a_real_date_is_published_without_it(copied):
-    rows = SF.direct_avisos(Table(_table().avisos, copied, b"", Shape(form="api-peru")), [], NOW)
+    rows = SF.direct_avisos(Table(_table().avisos, copied, b"", Shape(form="api-peru")), NOW)
     assert {r["text"] for r in rows} == {"Leído de la lista de avisos del SENAMHI."} and "retrievedAt" not in rows[0]
 
 
@@ -486,7 +543,7 @@ def test_an_impossible_date_never_stops_the_publication(field, value, left):
     env = json.loads(_table().body)
     env["data"][0][field] = value
     body, shape = json.dumps(env).encode(), Shape(form="api-peru")
-    rows = SF.direct_avisos(Table(A.parse([body], shape), None, body, shape), [], NOW)
+    rows = SF.direct_avisos(Table(A.parse([body], shape), None, body, shape), NOW)
     assert (len(rows), shape.bad) == (left, 9 - left)
 
 
@@ -500,10 +557,27 @@ def test_the_title_is_published_in_one_line_without_control_characters():
 def test_a_direct_warning_gets_the_zones_of_its_own_map():
     a = Aviso(id=29471, year=2026, num=528, title="LLUVIA EN LA SELVA", issued=date(2026, 12, 17), start=date(2026, 12, 19),
               end=date(2026, 12, 19), level="amarillo")
-    rows = SF.direct_avisos(Table([a]), [], datetime(2026, 12, 19, 12, tzinfo=timezone.utc))
+    rows = SF.direct_avisos(Table([a]), datetime(2026, 12, 19, 12, tzinfo=timezone.utc))
     assert I.apply(rows, _get({(528, 1): _map(528)}))["read"] == 1
     assert {PROV[c[:4]] for c in rows[0]["detail"]["zones"][0]["levels"]["1"]} == SENAMHI_528_M1
     assert "levelConflict" not in rows[0]
+
+
+def test_an_entry_that_stayed_outside_a_listed_warning_does_not_take_its_level():
+    """El nivel de los mapas del 528 llegaba, por el número del titular, a un boletín que habla de otra cosa."""
+    a = Aviso(id=29471, year=2026, num=528, title="LLUVIA EN LA SELVA", issued=date(2026, 12, 17), start=date(2026, 12, 19),
+              end=date(2026, 12, 19), level="amarillo")
+    (row,) = SF.direct_avisos(Table([a]), datetime(2026, 12, 19, 12, tzinfo=timezone.utc))
+    other = {"id": "c", "source": "news-indeci-coen", "kind": "pronostico", "valid": row["valid"], "phaseAtPublication": "vigente",
+             "title": "Aviso meteorológico N° 528 del SENAMHI: incremento de viento en la costa"}
+    alone = dict(other)
+    maps = _get({(528, 1): _map(528)})
+    I.apply(rows := [other, row], maps)
+    I.apply([alone], maps)
+    assert ["severity" in r and "detail" in r for r in (*rows, alone)] == [False, True, True]  # sin la lista no hay con qué comparar
+    now_happening = {**alone, "kind": "en-curso", "aviso": row["aviso"], "severity": None}
+    I.apply([now_happening], maps)
+    assert now_happening["severity"] is None  # «en este momento…» no es el aviso que cita
 
 
 def test_the_bulletin_counts_the_rain_warnings_once_and_leaves_heat_out():
@@ -515,13 +589,13 @@ def test_the_bulletin_counts_the_rain_warnings_once_and_leaves_heat_out():
 
 def test_a_cancelled_warning_is_marked_not_painted():
     a = replace(next(x for x in _table().avisos if x.num == 537), cancelled=True)
-    rows = SF.direct_avisos(Table([a]), [], NOW)
+    rows = SF.direct_avisos(Table([a]), NOW)
     (ev,) = B.events({"groups": [{"id": "alertas", "items": rows}]}, NOW)[0]
     assert ev["phase"] == "cancelado" and rows[0]["text"].startswith("El SENAMHI canceló este aviso.")
 
 
-@pytest.mark.parametrize("first", [0, 1, 2])
-def test_the_bulletin_takes_the_hazard_and_the_dates_from_senamhis_list_whatever_comes_first(first):
+@pytest.mark.parametrize("order", list(itertools.permutations(range(3))))
+def test_the_bulletin_takes_the_hazard_and_the_dates_from_senamhis_list_whatever_comes_first(order):
     """La clave del mensaje sale del mapa del 537, y su texto habla de otra cosa."""
     red = _direct(SF.alerts(_history(), NOW, _table()))[537]
     msg = {**{k: v for k, v in red.items() if k != "aviso"}, "id": "alert-x", "source": "news-senamhi-telegram",
@@ -529,7 +603,7 @@ def test_the_bulletin_takes_the_hazard_and_the_dates_from_senamhis_list_whatever
            "severity": {**red["severity"], "rank": 1, "label": "Nivel 2", "basis": "nivel del mapa del aviso N° 537-2026"}}
     indeci = {**msg, "id": "alert-y", "institution": "INDECI"}
     items = [red, msg, indeci]
-    (ev,) = B.events({"groups": [{"id": "alertas", "items": items[first:] + items[:first]}]}, NOW)[0]
+    (ev,) = B.events({"groups": [{"id": "alertas", "items": [items[i] for i in order]}]}, NOW)[0]
     assert (ev["what"], ev["level"], ev["rank"], ev["until"][:16], ev["alsoBy"]) == (
         "lluvias intensas", "Rojo", 3, "2026-12-29T04:59", ["INDECI"])
     # Entre dos mensajes del SENAMHI, el primero de la lista, que es el más nuevo.

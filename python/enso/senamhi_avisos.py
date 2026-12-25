@@ -100,6 +100,9 @@ class Aviso:
         subject = self.title.lower() if self.title.isupper() else self.title[:1].lower() + self.title[1:]
         return f"Aviso meteorológico N° {self.num} del SENAMHI: {subject}"
 
+    def repeated_by(self, title: str, valid: Optional[dict]) -> bool:
+        return repeats(self.headline, (self.start, self.end), title, valid)
+
     @property
     def url(self) -> str:
         return self.page or (PAST if self.current is False else DETAIL).format(year=self.year, id=self.id)
@@ -295,22 +298,20 @@ class Table:
 
     def find(self, feed_id: str, title: str, summary: str, published: Optional[str],
              valid: Optional[dict] = None) -> Optional[Aviso]:
-        """El aviso de la tabla que cita una entrada del canal de Telegram o del COEN, o ``None``. Si su titular nombra
-        otro peligro, no es ese aviso, aunque traiga su número o su enlace."""
+        """El aviso de la tabla que repite una entrada del canal de Telegram o del COEN (``repeats``), o ``None``."""
         a = self._cited(feed_id, title, summary, published, valid)
-        return a if a is not None and _same_hazard(a, title) else None
+        return a if a is not None and a.repeated_by(title, valid) else None
 
     def _cited(self, feed_id: str, title: str, summary: str, published: Optional[str],
                valid: Optional[dict]) -> Optional[Aviso]:
         if feed_id == "senamhi-telegram":
             return self._of_telegram(title, summary, valid)
         if feed_id in ("indeci-coen", "indeci-coen-boletines"):
-            m = _COEN_NUM_RE.match(title)
-            when = _when(published)
-            if not m or when is None:
+            num, when = coen_number(title), _when(published)
+            if num is None or when is None:
                 return None
             # El número vuelve a 1 cada año: el aviso con ese número emitido hasta 15 días antes del reporte.
-            near = [a for y in (when.year, when.year - 1) for a in self.by_num.get((y, int(m.group(1))), [])
+            near = [a for y in (when.year, when.year - 1) for a in self.by_num.get((y, num), [])
                     if timedelta(days=-2) <= when.date() - a.issued <= timedelta(days=15)]
             return near[0] if len(near) == 1 else None
         return None
@@ -320,21 +321,16 @@ class Table:
         palabras. Un enlace a un aviso que no está en la tabla no se reemplaza por otro."""
         m = _TG_ID_RE.search(f"{title} {summary}")
         linked = self.by_id.get(int(m.group(1))) if m else None
-        if m and (linked is None or _same_aviso(linked, valid)):
+        if m and (linked is None or linked.repeated_by(title, valid)):
             return linked
         if title.startswith("Aviso del SENAMHI") and valid and not valid.get("source"):
             return self._by_dates_and_words(title, valid)
         return None
 
     def _by_dates_and_words(self, title: str, valid: dict) -> Optional[Aviso]:
-        a, b = _when(valid.get("from")), _when(valid.get("until"))
-        if a is None or b is None:
-            return None
-        start, end = a.astimezone(LIMA).date(), b.astimezone(LIMA).date()
-        text = f" {_fold(title)}"
-        hits = []
+        days, text, hits = days_of(valid), f" {_fold(title)}", []
         for av in self.avisos:
-            if av.start != start or av.end != end:
+            if (av.start, av.end) != days:
                 continue
             words = [w for w in _fold(re.sub(r"\(.*?\)", " ", av.title)).split() if w not in _STOP]
             # «incremento» e «incrementará», «nevada» y «nevadas»: basta el comienzo de cada palabra.
@@ -343,25 +339,48 @@ class Table:
         return hits[0] if len(hits) == 1 else None
 
 
-def _same_hazard(a: Aviso, title: str) -> bool:
+def coen_number(title: str) -> Optional[int]:
+    """El número del aviso que difunde un boletín del COEN («Aviso meteorológico N° 522 del SENAMHI: …»)."""
+    m = _COEN_NUM_RE.match(title or "")
+    return int(m.group(1)) if m else None
+
+
+def repeats(headline: str, days: Optional[tuple[date, date]], title: str, valid: Optional[dict]) -> bool:
+    """Un mensaje (``title``, ``valid``) repite un aviso (``headline``, ``days``) si todo lo que dice cabe en él: su peligro, sus
+    regiones y sus días, o no los nombra. Si dice algo más (otra región, un comienzo anterior, un fin más tardío), es una
+    entrada aparte, aunque traiga el número del aviso o enlace su página: así se lee. El 5-11-2026 el canal del SENAMHI
+    enlazó la página del aviso 456 (costa y sierra, del 6 al 8, rojo) en el mensaje del 457 (selva, del 8 al 9). De los 141
+    mensajes del histórico que citan un aviso de las listas guardadas (25-12-2026) caben 140; el otro habla de la selva y
+    enlaza un aviso de la costa y la sierra."""
+    return _same_hazard(headline, title) and _places_fit(headline, title) and _days_fit(days, valid)
+
+
+def _same_hazard(headline: str, title: str) -> bool:
     """El titular nombra un peligro del aviso, o alguno de los dos no nombra ninguno conocido («Aviso meteorológico N° 440
-    del SENAMHI», a secas). De los 141 mensajes de Telegram y boletines del COEN del histórico que citan un aviso de la
-    tabla (25-12-2026), ninguno nombra otro peligro."""
+    del SENAMHI», a secas)."""
     from .news import hazards
 
-    ours, theirs = ({h for h in hazards(t) if h not in ("enso", "emergencia")} for t in (a.headline, title))
+    ours, theirs = ({h for h in hazards(t) if h not in ("enso", "emergencia")} for t in (headline, title))
     return not ours or not theirs or bool(ours & theirs)
 
 
-def _same_aviso(a: Aviso, valid: Optional[dict]) -> bool:
-    """El aviso que enlaza un mensaje es el que describe: los días de su texto caen dentro de los del aviso, o empieza o
-    termina el mismo día. El 5-11-2026 el canal enlazó la página del aviso 456 (costa y sierra, del 6 al 8, rojo) en el
-    mensaje del 457 (selva, del 8 al 9)."""
+def _places_fit(headline: str, title: str) -> bool:
+    """Cada región del titular es del aviso, y en ella comparten alguna parte. El canal dice «la costa» del aviso de la «costa
+    centro y sur»."""
+    ours, theirs = regions_named(headline), regions_named(title)
+    shared = {zone for zone, part in theirs if (zone, part) in ours}
+    return not ours or all(zone in shared for zone, _ in theirs)
+
+
+def _days_fit(days: Optional[tuple[date, date]], valid: Optional[dict]) -> bool:
+    theirs = days_of(valid)
+    return theirs is None or (days is not None and days[0] <= theirs[0] and theirs[1] <= days[1])
+
+
+def days_of(valid: Optional[dict]) -> Optional[tuple[date, date]]:
+    """Primer y último día de una vigencia, en Lima; ``None`` si no los dice."""
     start, end = _when((valid or {}).get("from")), _when((valid or {}).get("until"))
-    if start is None or end is None:
-        return True  # sin fechas en el texto, vale el enlace
-    first, last = start.astimezone(LIMA).date(), end.astimezone(LIMA).date()
-    return first == a.start or last == a.end or a.start < first <= last < a.end
+    return (start.astimezone(LIMA).date(), end.astimezone(LIMA).date()) if start and end else None
 
 
 def _when(s: Optional[str]) -> Optional[datetime]:

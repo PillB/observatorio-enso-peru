@@ -11,12 +11,12 @@ Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien 
 |---|---|---|
 | R0 | Con un mensaje que lo cita, el aviso de la lista cedía su lugar al mensaje: su título, su peligro y sus lugares eran los del texto | `test_a_message_never_changes_what_senamhis_list_says` falla con el código anterior |
 | R1 | Meta: lo que el SENAMHI pone en su lista sale con sus datos, una vez, digan lo que digan los mensajes. Puertas: G1, G1b, G2, G4, G5 y G7. Roles: SEC y PRL, ARC y QRE, DOM y ADV | La misma |
-| R2 | El histórico publicado (29 288 entradas): 141 mensajes citan un aviso de la lista y ninguno nombra otro peligro. Y las alertas de 7 días de esa noche, antes y después del cambio: los mismos 9 avisos y el mismo nivel en los 25 departamentos del boletín | En el PR |
+| R2 | El histórico publicado (29 288 entradas): 141 mensajes citan un aviso de las dos listas guardadas. En 140 cabe todo lo que dicen (el peligro, las regiones y los días); el otro habla de la selva y enlaza un aviso de la costa y la sierra. A esas listas les faltan los avisos 500 a 529: otros 51 mensajes no se pudieron comparar. Y las alertas de 7 días de esa noche, antes y después del cambio: los mismos 9 avisos y el mismo nivel en los 25 departamentos del boletín | En el PR |
 | R3 | Una decisión, abajo | Abajo |
 | R4 | Las objeciones, abajo | Abajo |
-| R5 | `sourcefeed.direct_avisos` y `fold_copies`, `severity.extended`, `senamhi_avisos._same_hazard`, `boletin.precedence` y `mergeCopies` | `tests/test_avisos_directos.py`, `zona.test.mjs`, `alertmap.test.mjs` |
+| R5 | `sourcefeed.direct_avisos` y `fold_copies`, `senamhi_avisos.repeats`, `boletin.precedence` y `mergeCopies` | `tests/test_avisos_directos.py`, `zona.test.mjs`, `alertmap.test.mjs` |
 | R6 | Mutaciones y el sitio en el navegador con los datos de esa noche | En el PR |
-| R7 | Sin la lista, el aviso conservado de la publicación anterior reconoce por su identificador los mensajes que ya tenía | `test_without_the_list_a_carried_warning_still_recognises_the_messages_that_repeat_it` |
+| R7 | Sin la lista, el aviso conservado de la publicación anterior reconoce los mensajes que ya tenía y los boletines nuevos del COEN que lo nombran. Una entrada rota de esa publicación no para la corrida, y un mensaje roto no quita el aviso que lo lleva dentro | `test_without_the_list_a_carried_warning_still_recognises_the_messages_that_repeat_it`, `test_without_the_list_a_new_bulletin_that_names_a_carried_warning_goes_inside_it`, `test_a_broken_entry_of_the_previous_publication_never_stops_the_run` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
 ### Decision red team
@@ -25,12 +25,17 @@ Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien 
 peligro (sus fechas, su lugar y su título seguirían siendo los del mensaje) o publicar las dos entradas (cada aviso saldría dos y
 tres veces en la lista, y cada parte del sitio tendría que elegir cuál vale).
 
-1. Un mensaje enlaza un aviso que no es el suyo, y dentro de otro no se lee. Fixed: si nombra otro peligro u otros días sale aparte, `test_a_message_never_changes_what_senamhis_list_says`. Gap: si nombra el mismo peligro y los mismos días, o no dice ninguno, queda como enlace.
-2. El SENAMHI alarga el aviso por Telegram después de la copia. Fixed: se toma el fin más tardío, `test_a_message_newer_than_the_copy_can_extend_a_warning`; nunca uno anterior ni otro comienzo.
+1. Un mensaje enlaza un aviso que no es el suyo, y dentro de otro no se lee. Fixed: solo va dentro si todo lo que dice cabe en el aviso; con otro peligro, otra región o un día de más sale aparte y sin su nivel, `test_a_message_never_changes_what_senamhis_list_says`, `test_an_entry_that_stayed_outside_a_listed_warning_does_not_take_its_level`. Gap: si no dice peligro, lugar ni días, vale su número o su enlace.
+2. El SENAMHI alarga el aviso por Telegram después de la copia. Fixed: ese mensaje sale aparte, con sus días, `test_a_message_that_says_more_than_the_list_is_its_own_entry`. La primera versión movía el fin del aviso con lo que dijera el mensaje, y con un enlace equivocado se lo movía a otro. El SENAMHI alarga con un número nuevo: en tres de los nueve avisos de esa noche, y en ninguno de los 141 mensajes.
 3. Un mensaje se reconoce solo por el mapa del aviso y queda fuera. Fixed: el mapa, Mi zona y el boletín toman los datos de la lista, `test_the_bulletin_takes_the_hazard_and_the_dates_from_senamhis_list_whatever_comes_first`, `los datos de un aviso son los de la lista del SENAMHI…`.
 4. Se pierde el texto del mensaje. Trade-off T80.
 5. El boletín cree que todo cambió y manda correos. Does not apply: la clave de cada aviso es su año y su número, y con la edición anterior armada con el código de antes no hay ningún cambio que anunciar.
 6. Los avisos de otras instituciones no tienen una lista así. Does not apply: su propia publicación es la fuente.
+
+**Lo que encontraron los revisores:** una función sobre el techo de complejidad, que la primera medición no vio; los puntos 1 y 2;
+con las fechas de la lista al revés, el aviso tomaba las de un mensaje y podía salir terminado,
+`test_a_warning_with_impossible_dates_stays_whatever_a_message_says`; y los lugares de un aviso con sus zonas leídas eran los del
+boletín del COEN y no los de los mapas, `test_with_maps_the_places_of_a_listed_warning_are_its_zones_not_the_ones_of_the_bulletin`.
 
 ## 2026-12-25 · Los avisos del SENAMHI que el sitio no mostraba
 
@@ -76,7 +81,7 @@ hora del mapa de cada día (hay que leer el GeoServer antes de saber si el aviso
 1. El SENAMHI escribe la hora de otra forma («hrs», «p. m.», con segundos) y el aviso termina un día antes. Fixed: sin una hora legible valen los días completos, `test_a_date_without_an_hour_covers_the_whole_last_day`.
 2. La medianoche es un día sin hora. Fixed: la misma prueba.
 3. Una fecha sin llenar («0001-01-01», «31/12/9999») detiene la publicación entera. Fixed: `test_an_impossible_date_never_stops_the_publication`.
-4. El mensaje que lo difundió dice otras fechas. Fixed: manda la lista, `test_a_warning_senamhi_extends_stays_in_force`; si el mensaje es posterior a la copia y termina más tarde, su fin, `test_a_message_newer_than_the_copy_can_extend_a_warning`.
+4. El mensaje que lo difundió dice otras fechas. Fixed: manda la lista, `test_a_warning_senamhi_extends_stays_in_force`; un mensaje que dice un día más sale aparte (entrada anterior), `test_a_message_that_says_more_than_the_list_is_its_own_entry`.
 5. La hora de la lista está mal. Does not apply: es la del mapa del mismo aviso en el GeoServer (comparadas las nueve).
 
 **Lo que hallaron las revisiones de la primera versión** (nueve sesiones, ninguna la vetó) y se corrigió: una hora escrita de

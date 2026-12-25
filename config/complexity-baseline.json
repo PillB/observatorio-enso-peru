@@ -357,7 +357,6 @@
   "python/enso/reports.py::parse_thermocline": 28,
   "python/enso/reports.py::pick_informe": 13,
   "python/enso/reports.py::validate_informe": 48,
-  "python/enso/senamhi_avisos.py::Table._by_dates_and_words": 12,
   "python/enso/severity.py::kind_of": 15,
   "python/enso/severity.py::phase": 11,
   "python/enso/severity.py::validity": 21,

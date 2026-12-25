@@ -189,7 +189,7 @@ def alerts(news_items: list[dict], now: datetime, avisos=None, unlisted: Optiona
     hidro = hidro_levels(news_items)
     for a in out:
         cross_level(a, hidro)
-    official = direct_avisos(avisos, out, now) + carried_avisos(unlisted, now, avisos)
+    official = direct_avisos(avisos, now) + carried_avisos(unlisted, now, avisos)
     _share_places(official + out)
     out = official + fold_copies(official, out)
     return sorted(out, key=lambda a: _instant(a["date"]), reverse=True)
@@ -214,41 +214,42 @@ def _number(row: dict) -> Optional[tuple[int, int]]:
     return (a["year"], a["num"]) if row.get("kind") == "pronostico" and {"num", "year"} <= set(a) else None
 
 
-def direct_avisos(table, rows: list[dict], now: datetime) -> list[dict]:
-    """Los avisos de la tabla del SENAMHI que no terminaron, los hayan difundido o no su canal de Telegram y el COEN. De
-    los mensajes que los repiten (``rows``) solo se toma un fin posterior (``severity.extended``). Hasta el 25-12-2026 la
-    tabla solo daba el nivel a lo que llegaba por otro lado, y el aviso rojo 537 no se vio."""
+def direct_avisos(table, now: datetime) -> list[dict]:
+    """Los avisos de la tabla del SENAMHI que no terminaron, los hayan difundido o no su canal de Telegram y el COEN. Hasta
+    el 25-12-2026 la tabla solo daba el nivel a lo que llegaba por otro lado, y el aviso rojo 537 no se vio."""
     out = [_direct_row(a, now, table) for a in (table.avisos if table is not None else []) if a.current is not False]
-    for o in out:
-        for r in rows:
-            if _number(r) == _number(o):
-                _extend(o, r, now)
     return [r for r in out if r["phaseAtPublication"] in IN_FORCE]
-
-
-def _extend(official: dict, row: dict, now: datetime) -> None:
-    """Alarga un aviso si un mensaje posterior a la copia de la lista (``row``) dice que termina más tarde."""
-    from .severity import extended, phase
-
-    official["valid"] = extended(official["valid"], row.get("valid"), row.get("date"), official.get("retrievedAt"))
-    official["phaseAtPublication"] = phase("pronostico", official["valid"], official["date"], now)
 
 
 def fold_copies(official: list[dict], rows: list[dict]) -> list[dict]:
     """Mete en la entrada de cada aviso del SENAMHI (``official``) los mensajes de ``rows`` que lo repiten (``copies``: quién
     y dónde) y devuelve los demás. El título, el peligro, el nivel, las fechas y los lugares son siempre los del SENAMHI, y
-    el aviso sale una vez. Un aviso conservado de la publicación anterior reconoce a los suyos por su identificador: sin la
-    lista, el mensaje no trae número."""
-    by_num = {n: o for o in official if (n := _number(o))}
-    by_id = {c.get("id"): o for o in official for c in o.get("copies") or []}
+    el aviso sale una vez."""
     rest = []
     for r in rows:
-        o = by_num.get(_number(r)) or by_id.get(r["id"])
+        o = next((o for o in official if _is_copy(r, o)), None)
         if o is None:
             rest.append(r)
-        elif r["id"] not in by_id:
+        elif r["id"] not in _copied(o):
             o["copies"] = [*(o.get("copies") or []), _copy(r)]
     return rest
+
+
+def _copied(official: dict) -> set[str]:
+    return {c["id"] for c in official.get("copies") or []}
+
+
+def _is_copy(row: dict, official: dict) -> bool:
+    """``row`` repite un aviso si la tabla le dio su número (``Table.find``). Sin la lista no se lo da: ya iba dentro en la
+    publicación anterior, o es un boletín del COEN que lo dice en su titular y cabe en él."""
+    from .senamhi_avisos import coen_number, days_of, repeats
+
+    n = _number(official)
+    if n is None or _number(row) is not None:
+        return n is not None and _number(row) == n
+    return row["id"] in _copied(official) or (
+        row.get("kind") == "pronostico" and coen_number(row["title"]) == n[1]
+        and repeats(official["title"], days_of(official.get("valid")), row["title"], row.get("valid")))
 
 
 def _copy(row: dict) -> dict:
@@ -260,13 +261,19 @@ def _copy(row: dict) -> dict:
 
 
 def _listed_rows(feed: Optional[dict]) -> list[dict]:
-    """Las entradas de un ``feed.json`` que salieron de la lista de avisos del SENAMHI."""
+    """Las entradas de un ``feed.json`` que salieron de la lista de avisos del SENAMHI. De sus mensajes (``copies``) quedan los
+    que se pueden leer: uno roto no quita el aviso."""
     group = next((g for g in (feed or {}).get("groups") or [] if g.get("id") == "alertas"), {})
-    return [r for r in group.get("items") or [] if r.get("source") == DIRECT and r.get("valid") and _has_number(r)]
+    return [{**r, "copies": _readable(r.get("copies"))} for r in group.get("items") or []
+            if r.get("source") == DIRECT and _usable(r)]
 
 
-def _has_number(row: dict) -> bool:
-    return {"num", "year"} <= set(row.get("aviso") or {})
+def _readable(copies) -> list[dict]:
+    return [c for c in copies or [] if isinstance(c, dict) and c.get("id")]
+
+
+def _usable(row: dict) -> bool:
+    return bool(row.get("valid")) and {"num", "year"} <= set(row.get("aviso") or {})
 
 
 def carried_avisos(before: Optional[dict], now: datetime, table=None) -> list[dict]:
@@ -534,12 +541,14 @@ def _share_places(rows: list[dict]) -> None:
 def places_from_zones(rows: list[dict], now: datetime) -> None:
     """Un aviso con sus zonas (``senamhi_idesep.apply``) nombra los departamentos de esas zonas, los de nivel más alto
     primero, en vez de los de las regiones de su título: el rojo 537 («costa centro y sur») salía con Áncash, Lima y
-    Callao al lado, y lo rojo estaba en Arequipa, Moquegua y Tacna."""
+    Callao al lado, y lo rojo estaba en Arequipa, Moquegua y Tacna. En un aviso de la lista también valen más que los del
+    boletín del COEN."""
     from .zonas import active_levels, by_unit
 
     for r in rows:
         g, ranks = r.get("geo") or {}, by_unit(active_levels(r, now), 2)
-        if not ranks or r.get("kind") != "pronostico" or (g.get("places") and g.get("method") not in ("region", "zonas")):
+        keeps = g.get("places") and g.get("method") not in ("region", "zonas") and r.get("source") != DIRECT
+        if not ranks or r.get("kind") != "pronostico" or keeps:
             continue
         codes = sorted(ranks, key=lambda c: (-ranks[c], c))
         r["geo"] = {"scope": "regional" if len(codes) <= 3 else "nacional", "confidence": 1.0, "method": "zonas",

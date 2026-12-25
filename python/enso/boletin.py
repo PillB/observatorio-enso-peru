@@ -189,7 +189,7 @@ def precedence(it: dict) -> int:
 
 def also_by(it: dict) -> list[str]:
     """Las otras instituciones que repitieron un aviso de la lista del SENAMHI (``sourcefeed.fold_copies``)."""
-    return sorted({c["institution"] for c in it.get("copies") or []} - {it.get("institution")})
+    return sorted({c.get("institution") for c in it.get("copies") or []} - {None, it.get("institution")})
 
 
 def level_label(it: dict) -> Optional[str]:

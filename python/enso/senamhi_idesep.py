@@ -28,6 +28,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Callable, Optional
 from urllib.parse import quote
 
+from .senamhi_avisos import coen_number
 from .textnorm import fold, level_number
 
 WFS = ("https://idesep.senamhi.gob.pe/geoserver/g_aviso/ows?service=WFS&version=1.0.0&request=GetFeature"
@@ -40,8 +41,6 @@ PAGE = "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-mete
 MAX_MAPS = 7
 _META = "nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin,cod_fen"
 LIMA = timezone(timedelta(hours=-5))
-
-_COEN_NUM_RE = re.compile(r"^Aviso meteorol[óo]gico N° (\d+) del SENAMHI", re.I)
 
 #: El cuerpo de la respuesta; ``None`` si el servidor no respondió. Si respondió algo que no sirve (un 404, un error en
 #: XML), el cuerpo o ``b""``: ese mapa no se lee, pero el servidor sigue en pie y los demás avisos se piden.
@@ -151,9 +150,8 @@ def aviso_number(alert: dict) -> Optional[int]:
     (``aviso.num``)."""
     if (alert.get("aviso") or {}).get("num"):
         return int(alert["aviso"]["num"])
-    m = _COEN_NUM_RE.match(alert.get("title") or "")
-    if m and alert.get("source") in ("news-indeci-coen", "news-indeci-coen-boletines"):
-        return int(m.group(1))
+    if alert.get("source") in ("news-indeci-coen", "news-indeci-coen-boletines"):
+        return coen_number(alert.get("title") or "")
     # Los mensajes de Telegram enlazan el aviso por su identificador en el sitio del SENAMHI («…aviso-meteorologico
     # 29471»), que no es su número (29471 es el aviso 528 de 2026, 29465 el 522: no hay una diferencia fija): su número
     # se toma del boletín del COEN del mismo aviso (``borrow_numbers``).
@@ -340,10 +338,22 @@ def _set_zones(alert: dict, reader: Reader, num: int, year: int, maps: list[dict
         alert.setdefault("detail", {})["zones"] = days
 
 
-def _apply_one(a: dict, reader: Reader, borrowed: dict[str, int]) -> Optional[bool]:
+def _numbers(alerts: list[dict], borrowed: dict[str, int]) -> list[Optional[int]]:
+    """El número del aviso meteorológico que es cada entrada, o ``None``. Si un número ya tiene la entrada del SENAMHI, otra
+    que lo cita no es ese aviso (``sourcefeed.fold_copies`` la habría metido en él) y no toma su nivel."""
+    from .sourcefeed import DIRECT
+
+    listed = {aviso_number(a) for a in alerts if a.get("source") == DIRECT}
+    out = []
+    for a in alerts:
+        num = aviso_number(a) or borrowed.get(a.get("id"))
+        out.append(num if a.get("kind") == "pronostico" and (a.get("source") == DIRECT or num not in listed) else None)
+    return out
+
+
+def _apply_one(a: dict, reader: Reader, num: Optional[int]) -> Optional[bool]:
     """``None``: no es un aviso meteorológico con número; ``False``: sus mapas no se leyeron; ``True``: leído."""
-    num = aviso_number(a) or borrowed.get(a.get("id"))
-    if num is None or a.get("kind") != "pronostico":
+    if num is None:
         return None
     hit = reader.locate(num, a)
     if hit is None:
@@ -363,7 +373,7 @@ def apply(alerts: list[dict], get: Get) -> dict:
     reader = Reader(get)
     borrowed = borrow_numbers(alerts)
     scan_numbers(alerts, reader, borrowed)
-    results = [_apply_one(a, reader, borrowed) for a in alerts]
+    results = [_apply_one(a, reader, n) for a, n in zip(alerts, _numbers(alerts, borrowed))]
     unread = sorted({u for v in reader.maps.values() for m in v[0] for u in m["unread"]})
     return {"read": sum(1 for r in results if r is True), "skipped": sum(1 for r in results if r is False),
             "problems": reader.problems[:6], "unread": unread}

@@ -386,9 +386,10 @@ it('un aviso con su número de la tabla del SENAMHI se cuenta una vez, y el mens
   assert.equal(mergeCopies([...items, byMap]).length, 2);
   // El mensaje del SENAMHI ya venció y la copia del INDECI trae la vigencia alargada: el aviso sigue vigente.
   const [tg, coen] = ['SENAMHI', 'INDECI'].map((x) => items.find((a) => a.aviso.num === 533 && a.institution === x));
-  const old = { ...tg, valid: { ...tg.valid, until: '2026-12-25T04:59:00Z' } };
+  const old = { ...tg, valid: { from: '2026-12-22T05:00:00Z', until: '2026-12-25T04:59:00Z' } };
   for (const list of [[old, coen], [coen, old]]) {
-    assert.equal(mergeCopies(list)[0].valid.until, coen.valid.until);
+    const { from, until } = mergeCopies(list)[0].valid;
+    assert.deepEqual([from, until], [old.valid.from, coen.valid.until]);
     assert.equal(currentAlerts(list, Date.parse('2026-12-26T12:00:00Z')).now.length, 1);
   }
 });
@@ -405,8 +406,10 @@ it('los datos de un aviso son los de la lista del SENAMHI, y nombra a quienes lo
   for (const list of [[msg, red], [red, msg], [msg, { ...msg, institution: 'INDECI' }, red]]) {
     const [a, ...more] = mergeCopies(list);
     assert.deepEqual([a.title, a.hazards, a.severity.rank, a.alsoBy, more], [red.title, ['lluvias'], 3, ['INDECI'], []]);
-    assert.deepEqual(a.valid, { from: valid.from, until: msg.valid.until });
+    assert.deepEqual(a.valid, valid); // un mensaje no mueve el fin de un aviso de la lista
   }
+  const sinFechas = mergeCopies([{ ...red, valid: null }, msg])[0];
+  assert.deepEqual(sinFechas.valid, msg.valid);
   assert.deepEqual(mergeCopies([red])[0].alsoBy, ['INDECI']);
   assert.equal(mergeCopies([msg, { ...msg, title: 'otro' }])[0].title, msg.title); // entre iguales, el primero: el más nuevo
 });
