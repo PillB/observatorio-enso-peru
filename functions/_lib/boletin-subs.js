@@ -100,7 +100,8 @@ async function fromToken(env, db, purpose, t) {
   if (typeof t !== 'string' || !/^[0-9a-f]{32}[A-Za-z0-9_-]{43}$/.test(t)) return null;
   const row = await db.prepare('SELECT * FROM boletin_subs WHERE id = ?').bind(t.slice(0, 32)).first();
   if (!row) return null;
-  return same(t, await token(env, purpose, row.id, row.email)) ? row : null;
+  for (const p of [purpose].flat()) if (same(t, await token(env, p, row.id, row.email))) return row;
+  return null;
 }
 
 // --------------------------------------------------------------------------------------------- validación
@@ -333,40 +334,50 @@ async function confirm(request, env, url, db) {
   return json({ ok: true });
 }
 
+/** La misma frase para una clave dañada, de otro uso, ya usada o de una suscripción anterior: no dice cuál es, sirve en
+ * todas y nunca da por hecho algo que no pasó. */
+const NOT_REMOVED = 'Este enlace ya no tiene una suscripción que borrar: ya se borró, es de una suscripción anterior o está incompleto. Si le siguen llegando boletines, use «Darse de baja» del último que recibió.';
+
 async function unsubscribe(request, env, url, db) {
   const ct = (request.headers.get('Content-Type') || '').toLowerCase();
   let t = url.searchParams.get('t');
+  let uses = ['baja'];
   if (ct.startsWith('application/json')) {
-    // Desde la página: mismo origen.
+    // Desde la página: mismo origen. Sirve también la clave de preferencias, porque esa página ofrece «Borrar mis datos
+    // y darme de baja».
     if (!sameOrigin(request, url)) return fail(403, 'Origen no permitido.');
     t = (await readJson(request))?.t;
+    uses = ['baja', 'preferencias'];
   } else {
     // RFC 8058: el programa de correo manda «List-Unsubscribe=One-Click» por POST, desde su servidor.
     const body = (await request.text()).slice(0, 200);
     if (!/(^|&)List-Unsubscribe=One-Click(&|$)/.test(body)) return fail(400, 'Falta List-Unsubscribe=One-Click.');
   }
-  const row = await fromToken(env, db, 'baja', t);
-  if (row) await db.prepare('DELETE FROM boletin_subs WHERE id = ?').bind(row.id).run();
-  // Responde bien aunque ya no estuviera: la baja es idempotente y no dice si una dirección estaba en la lista.
-  if (row || /^[0-9a-f]{32}[A-Za-z0-9_-]{43}$/.test(t || '')) return json({ ok: true });
-  return fail(404, 'El enlace no es válido. Cópielo entero desde el correo.');
+  const row = await fromToken(env, db, uses, t);
+  if (!row) return fail(404, NOT_REMOVED);
+  await db.prepare('DELETE FROM boletin_subs WHERE id = ?').bind(row.id).run();
+  return json({ ok: true });
 }
 
-async function prefs(request, env, url, db, method) {
-  if (method === 'GET') {
-    const row = await fromToken(env, db, 'preferencias', url.searchParams.get('t'));
-    if (!row || row.status !== 'activa') return fail(404, 'No se encontró una suscripción activa con este enlace.');
-    return json({ ok: true, email: mask(row.email), frecuencia: row.freq, deps: row.deps ? row.deps.split(',') : [], since: row.confirmed_at });
-  }
+async function showPrefs(env, url, db) {
+  const row = await fromToken(env, db, 'preferencias', url.searchParams.get('t'));
+  if (!row || row.status !== 'activa') return fail(404, 'No se encontró una suscripción activa con este enlace.');
+  return json({ ok: true, email: mask(row.email), frecuencia: row.freq, deps: row.deps ? row.deps.split(',') : [], since: row.confirmed_at });
+}
+
+async function savePrefs(request, env, url, db) {
   if (!sameOrigin(request, url)) return fail(403, 'Origen no permitido.');
   const b = await readJson(request);
   const row = b && (await fromToken(env, db, 'preferencias', b.t));
   if (!row || row.status !== 'activa') return fail(404, 'No se encontró una suscripción activa con este enlace.');
   const freq = cleanFreq(b.frecuencia);
   if (!freq) return fail(422, FREQ_ERR);
-  await db.prepare('UPDATE boletin_subs SET freq = ?, deps = ?, updated_at = ? WHERE id = ?').bind(freq, cleanDeps(b.deps).join(','), nowIso(), row.id).run();
+  const { meta } = await db.prepare('UPDATE boletin_subs SET freq = ?, deps = ?, updated_at = ? WHERE id = ?').bind(freq, cleanDeps(b.deps).join(','), nowIso(), row.id).run();
+  if (!meta.changes) return fail(404, 'Esa suscripción se borró mientras se guardaba.'); // desde otra pestaña
   return json({ ok: true });
 }
+
+const prefs = (request, env, url, db, method) => (method === 'GET' ? showPrefs(env, url, db) : savePrefs(request, env, url, db));
 
 async function list(request, env, url, db) {
   // «Bearer <token>» o el token solo (en la credencial de n8n es fácil olvidar «Bearer »), sin espacios de más.
