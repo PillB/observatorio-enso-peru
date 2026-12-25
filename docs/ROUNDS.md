@@ -39,6 +39,7 @@ Continúa la entrada que sigue, que trae los datos. Aquí se ven: una subpestañ
 | R6 | A 1366 × 768 y a 390 píxeles, en claro y en oscuro, con teclado y con axe (WCAG 2.2 A y AA). Lo que no llega se corta a propósito: la lista, el mapa y los límites de un departamento. De 56 errores puestos a propósito en lo corregido, ocho pasaron sin que nada fallara; ahora cada uno tiene su prueba | `test_lo_que_no_llega_se_dice_con_su_nombre_y_lo_demas_sigue` |
 | R7 | La página decía que la ventaja en «puede empezar» faltó solo en 2025, porque comparaba listas de 50 y no la que se publica; con la publicada, faltó en 2021 y 2025. Se agregó al documento de datos qué hizo cada año | `test_cada_anio_dice_que_hizo_la_lista_que_se_publica` |
 | R7, revisión | Seis revisores en sesiones aparte vetaron dos puertas (G4 y G6). Otros cinco, sobre lo corregido, dieron por resueltos esos dos vetos y pusieron otros dos (G1 y G6). Otros cuatro, sobre eso, ninguno. Lo que encontraron y cómo quedó, abajo | Abajo |
+| R7, Codex | La lista esperaba a los mapas: con un servidor que acepta el pedido y no contesta, no salía nunca. Ahora sale sola, dice «Cargando el mapa… La tabla está completa» y a los 20 segundos da el mapa por perdido y dice por qué | `test_la_lista_no_espera_a_un_mapa_que_no_contesta`, y en Node «un mapa que no llega dice por qué» |
 | R8 | Informe en el PR. Sin verificar: una persona de verdad usándola, y un lector de pantalla | Sin prueba: es un informe |
 
 **Rutas de R3**

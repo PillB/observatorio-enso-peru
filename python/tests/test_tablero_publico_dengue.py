@@ -85,6 +85,7 @@ def dengue(abre):  # noqa: F811
         page.evaluate(f"location.hash = '#/publico/dengue{resto}'")
         page.locator(f"{CAJA} h2, #publica .tb-avisos p").first.wait_for()
         page.wait_for_load_state("networkidle")
+        page.locator(".den-falta", has_text="Cargando el mapa").wait_for(state="detached")
         return page, fallas
     return _dengue
 
@@ -397,6 +398,15 @@ def test_lo_que_no_llega_se_dice_con_su_nombre_y_lo_demas_sigue(dengue, ruta, at
     page, _ = dengue(dia={ruta: atiende})
     assert dice in page.locator("#publica").inner_text()
     assert len(codigos(page)) == filas
+
+
+@pytest.mark.browser
+def test_la_lista_no_espera_a_un_mapa_que_no_contesta(abre):  # noqa: F811
+    page, _, _ = abre("#/ingreso", ids=None)
+    page.route("**/assets/distritos/*.json", lambda r: None)
+    page.evaluate("location.hash = '#/publico/dengue'")
+    page.locator(".den-mapas", has_text="Cargando el mapa… La tabla está completa.").wait_for()
+    assert len(codigos(page)) == 15 and page.locator("#publica .tb-avisos").inner_text() == ""
 
 
 @pytest.mark.browser
