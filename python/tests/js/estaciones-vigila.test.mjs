@@ -60,7 +60,8 @@ test('no poder leer la rama no se toma por silencio', async () => {
 });
 
 test('un aviso que se arregla solo no molesta y uno desconocido sí', async () => {
-  const pasajero = mundo(doc(1, ['satelite_incompleto: 2027-01-08 trae 30 de 48']));
+  const unaNoche = ['satelite_incompleto', 'satelite_ilegible', 'capa_sin_respuesta', 'capas_a_medias', 'faltan_sumas'];
+  const pasajero = mundo(doc(1, unaNoche.map((c) => `${c}: 2027-01-08 trae 30 de 48`)));
   const nuevo = mundo(doc(1, ['satelite_incompleto: x', 'algo_nuevo: `@todos`\nmira ##[error]y']));
   await pasajero.mira();
   await nuevo.mira();
@@ -74,6 +75,13 @@ test('una falla pequeña que ya salió varias noches sí avisa', async () => {
   await m.mira();
   assert.deepEqual(m.hechos, ['abre']);
   assert.match(m.issues[0].body, /se_repite: satelite_incompleto salió en 3/);
+});
+
+test('con más de diez avisos dice cuántos faltan', async () => {
+  const m = mundo(doc(1, Array.from({ length: 12 }, (_, i) => `algo_${i}: x`)));
+  await m.mira();
+  assert.equal(m.issues[0].body.match(/^- `algo_/gm).length, 10);
+  assert.match(m.issues[0].body, /^- y 2 más, en `pluviometros\.json`$/m);
 });
 
 test('el mismo problema no se repite, uno distinto actualiza el texto, y solo una corrida buena cierra', async () => {

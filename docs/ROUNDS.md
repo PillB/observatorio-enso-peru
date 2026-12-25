@@ -3,6 +3,79 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Pluviómetros que marcan cero y ríos que se desbordan
+
+Encargo del propietario: hallar las estaciones que marcan cero mientras llueve a su lado, y comparar el umbral rojo de cada
+río con el caudal en que de verdad se desbordó. Método, cifras y red team en
+[estaciones-y-rios.md](estaciones-y-rios.md); lo que se pierde, en T70 a T76. No abre G4: no cambia nada en el sitio.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De las fallas de `AGENT.md` sección 6 se repiten dos: una fuente que cambia de forma, y un hueco leído como cero. Las dos caben aquí | 33 cambios simulados en la fuente (`test_estaciones.py`, sobre `tools.deriva_tablero`), y `test_la_estacion_que_no_reporta_es_un_hueco_y_no_un_cero` |
+| R1 | Meta: señalar un cero dudoso con sus pruebas, sin pasar de 1 en 50 sanos en 75 días donde llueve cada quincena; y para cada río, el desborde con menos agua que se pueda probar. Puertas: G0, G1, G1b, G2, G3a, G3b, G5, G6 y G7, y G9 tras unirlo. Roles: ARC, QRE, SEC, PRL, ADV, DOM y DSV | `test_encuentra_pluviometros_trabados_a_proposito_y_deja_en_paz_a_los_sanos` y `test_el_numero_sale_del_desborde_confirmado_mas_bajo_del_mismo_tramo` |
+| R2 | El SENAMHI deja 15 días de lluvia diaria en su servidor de mapas, sin fecha y con dos aparatos mezclados en unos 20 sitios. Para los ríos se leyeron 266 crecidas con fecha, y luego otras tres veces; los rojos, dos veces por separado | `test_reparte_recupera_a_quien_pertenece_cada_valor`, `test_cada_desborde_afirmado_tiene_fuente_propia` y `test_los_rojos_coinciden_con_la_tabla_guardada_de_la_ana` |
+| R3 | Pluviómetros: la suma de sorpresas contra dos reglas publicadas, con las mismas fallas. Ríos: en El Tigre el caudal ordena las crecidas mejor que el rojo, con 10 a 16 desbordes por corte; una curva sobre ese caudal, como probabilidad, no gana nada, y se descartó publicarla | `test_las_reglas_publicadas_llevan_su_medida` y `test_lo_publicado_de_el_tigre_se_rehace_desde_los_datos` |
+| R4 | Tres decisiones con cinco objeciones cada una. La que más cambió: si la fuente publica ceros en todo el país, el error del modelo **baja**. Hubo que comparar la red entera con el satélite | `test_si_la_fuente_publica_ceros_en_todo_el_pais_se_dice` |
+| R5 | `enso/estaciones/`, tres herramientas para rehacer los números, dos esquemas, una corrida diaria que guarda en `data-estaciones` y un vigilante que abre un issue | 273 pruebas nuevas |
+| R6 | 190 roturas a propósito, con una copia sin cambios como control. Las que las pruebas no vieron pidieron pruebas nuevas, y dos mostraron código que sobraba | Las mismas |
+| R7 | Primera revisión, con siete sesiones nuevas de solo lectura: seis vetos. Segunda: cinco. Abajo, lo que hallaron. Tercera y cuarta lectura de los desbordes, y segunda de los rojos | `test_estaciones_fallas.py`, `test_estaciones_flujo.py` y `test_documento_estaciones.py` |
+| R8 | Informe en el PR. Sin verificar: los rojos de los PDF del servidor del SENAMHI, que ninguna persona vio, y ninguna estación visitada | Sin prueba: es un informe |
+
+**Lo que halló la primera revisión, y cómo quedó:**
+
+- *Señalaba a los secos de verdad.* La suma juntaba muchos días de lluvia poco probable. Ahora solo cuentan los días de 0,5 o
+  más. La tasa publicada también dependía de a qué se llamaba «sano», y se publican tres.
+- *Las cifras del documento no salían de ningún programa guardado.* Ahora salen de `tools.prueba_estaciones`, y una prueba
+  compara cada tabla con sus datos. Lo que se midió una vez sin guardar el código se dice sin cifra.
+- *Nadie se habría enterado si la corrida diaria fallaba.* El vigilante abre un issue, y se cierra solo.
+- *Los umbrales rojos eran viejos.* De 59 estaciones, 22 tenían otro más nuevo, otro publicado o ninguno.
+- *Un «no se desbordó» era de más.* Ninguno de los tres que quedaban se sostuvo.
+- *Diez kilómetros o cien eran el mismo tramo.* Ahora cada desborde lleva su distancia, y hay un límite de 50 km.
+
+**Lo que halló la segunda, y cómo quedó:**
+
+- *Una noche sin las capas de sumas dañaba el archivo.* Los 669 aparatos se guardaban otra vez con su nombre, y cada copia, a
+  0 km, le daba la razón al aparato trabado. Lo creó un arreglo de la primera revisión: dejar de pedir tras seis fallas. Ahora
+  solo se guardan los sitios donde se ven los mismos aparatos de siempre, y se avisa.
+- *Una falla pequeña que se repite nunca avisaba.* Los avisos pasajeros se ignoraban para siempre. Ahora se cuentan las
+  noches: tres de cinco abren un issue.
+- *Un desborde con menos agua se escondía por llegar una semana después de otro mayor.* La Capilla, en Mala: 95 m³/s, con el
+  rojo en 110. La regla que lo apartaba se quitó, y el texto dice que el río había estado más alto.
+- *Se decía «no se sabe si empezó con menos» cuando la nota decía que sí.* Una medida tomada con el agua ya afuera tiene ahora
+  su lectura, `antes_de_la_medida`, y no cuenta como que el río aguantó hasta el rojo.
+- *El color que dio la autoridad faltaba en la mitad de los casos.* Se volvió a abrir cada página: 135 de 174 lo tienen. Con
+  eso cayó un rojo más, el de Tambogrande, y son 8 las estaciones que se desbordaron por debajo.
+- *Un aparato quedaba en duda con solo dos días de su gemelo.* En las capas del Perú eso pasa el 18 % de las veces. Ahora hace
+  falta además la suma de sorpresas.
+- *Las notas repetían un «no se desbordó».* Se borraron las que su fuente no decía, y `rios.py` ya no las acepta.
+
+**Lo que enseñó:**
+
+- **Un arreglo es código nuevo y se revisa como tal.** El hallazgo más grave de la segunda revisión lo creó la primera. Se
+  prueba también qué deja en el archivo, y no solo que la corrida termine.
+- **¿Cada frase de la nota está en su fuente, y el agua ya había salido?** Son dos preguntas que ninguna lectura había hecho.
+- **Una alarma que se ignora por pasajera necesita memoria.** Si no se cuenta, lo pasajero puede durar meses.
+- **Releer lo que se afirma, con otra pregunta.** Tres lecturas confirmaron que cada dato estaba en su fuente. La que más
+  corrigió preguntó otra cosa: ¿es la misma estación, el mismo tramo, el mismo día? Cambió 57 de 80.
+- **Un número oficial también caduca, y la prueba está en los avisos.** Se busca si la propia autoridad lo contradijo
+  después: puso en rojo un caudal menor, o en naranja uno mayor. Así cayeron cinco, y el de Ocoña quedó en duda.
+- **La fuente directa puede existir.** El primer lector halló los rojos del río Piura en la prensa; el segundo, en la página
+  del SENAMHI. Dos lectores que no se ven valen más que uno que relee.
+- **Un programa que abre cada enlace** y busca el número, el lugar y el color encontró lo que tres lectores
+  habían pasado por alto: páginas que no nombraban el lugar.
+- **Buscar lo que falta, y no solo revisar lo que hay.** Nadie había preguntado qué desborde no estaba en la lista. Al
+  hacerlo aparecieron 11, seis con menos agua que el rojo: justo los que cambian la respuesta.
+- **Una métrica que mejora también puede ser una alarma.** Con todo en cero, el modelo «acierta» más.
+- **Elegir a los «sanos» con el mismo método que se evalúa lo hacía ganar.** Los elige un criterio que no lo mira.
+- **Una mutación que ninguna prueba ve a veces señala código que sobra.** Dos funciones quedaron más cortas.
+
+**Queda pendiente:**
+
+- Los cortes se rehacen con un año de archivo peruano (T70). Los casos y los rojos se revisan a mano al cierre de cada
+  temporada (T72 y T76).
+- Saber qué sitios son estaciones de río sin pluviómetro.
+- Mostrarlo en el sitio: es de otra tarea, y ahí se abre G4.
+
 ## 2026-12-25 · «Mi zona» escondía un aviso rojo
 
 Lo halló la primera ronda del encargo «usar el sitio como una persona cada 6 horas y tratar de romperlo». Va solo y
@@ -206,79 +279,6 @@ Dos hilos (tormentas y dengue) pidieron a la vez una línea en la misma pantalla
 | R6 | Seis mutaciones y un control. Una sobrevivió, la del freno entre pedidos: faltaba probar dos dibujos seguidos | `sin sesión no pide nada; con ella, una vez por plazo…` |
 | R7 | Si el módulo cambia de forma, su línea dice qué le falta. Si la descarga cae, queda el último documento y el módulo juzga su edad | `una tarjeta rota dice por qué…` |
 | R8 | Informe en el PR. Sin verificar: los módulos reales, que aún no existen | Sin prueba: es un informe |
-
-## 2026-12-25 · Pluviómetros que marcan cero y ríos que se desbordan
-
-Encargo del propietario: hallar las estaciones que marcan cero mientras llueve a su lado, y comparar el umbral rojo de cada
-río con el caudal en que de verdad se desbordó. Método, cifras y red team en
-[estaciones-y-rios.md](estaciones-y-rios.md); lo que se pierde, en T70 a T76. No abre G4: no cambia nada en el sitio.
-
-| Paso | Qué se hizo y qué se concluyó | Prueba |
-|---|---|---|
-| R0 | De las fallas de `AGENT.md` sección 6 se repiten dos: una fuente que cambia de forma, y un hueco leído como cero. Las dos caben aquí | 33 cambios simulados en la fuente (`test_estaciones.py`, sobre `tools.deriva_tablero`), y `test_la_estacion_que_no_reporta_es_un_hueco_y_no_un_cero` |
-| R1 | Meta: señalar un cero dudoso con sus pruebas, sin pasar de 1 en 50 sanos en 75 días donde llueve cada quincena; y para cada río, el desborde con menos agua que se pueda probar. Puertas: G0, G1, G1b, G2, G3a, G3b, G5, G6 y G7, y G9 tras unirlo. Roles: ARC, QRE, SEC, PRL, ADV, DOM y DSV | `test_encuentra_pluviometros_trabados_a_proposito_y_deja_en_paz_a_los_sanos` y `test_el_numero_sale_del_desborde_confirmado_mas_bajo_del_mismo_tramo` |
-| R2 | El SENAMHI deja 15 días de lluvia diaria en su servidor de mapas, sin fecha y con dos aparatos mezclados en unos 20 sitios. Para los ríos se leyeron 266 crecidas con fecha, y luego otras tres veces; los rojos, dos veces por separado | `test_reparte_recupera_a_quien_pertenece_cada_valor`, `test_cada_desborde_afirmado_tiene_fuente_propia` y `test_los_rojos_coinciden_con_la_tabla_guardada_de_la_ana` |
-| R3 | Pluviómetros: la suma de sorpresas contra dos reglas publicadas, con las mismas fallas. Ríos: en El Tigre el caudal ordena las crecidas mejor que el rojo, con 10 a 16 desbordes por corte; una curva sobre ese caudal, como probabilidad, no gana nada, y se descartó publicarla | `test_las_reglas_publicadas_llevan_su_medida` y `test_lo_publicado_de_el_tigre_se_rehace_desde_los_datos` |
-| R4 | Tres decisiones con cinco objeciones cada una. La que más cambió: si la fuente publica ceros en todo el país, el error del modelo **baja**. Hubo que comparar la red entera con el satélite | `test_si_la_fuente_publica_ceros_en_todo_el_pais_se_dice` |
-| R5 | `enso/estaciones/`, tres herramientas para rehacer los números, dos esquemas, una corrida diaria que guarda en `data-estaciones` y un vigilante que abre un issue | 272 pruebas nuevas |
-| R6 | 182 roturas a propósito, con una copia sin cambios como control. Las que las pruebas no vieron pidieron pruebas nuevas, y dos mostraron código que sobraba | Las mismas |
-| R7 | Primera revisión, con siete sesiones nuevas de solo lectura: seis vetos. Segunda: cinco. Abajo, lo que hallaron. Tercera y cuarta lectura de los desbordes, y segunda de los rojos | `test_estaciones_fallas.py`, `test_estaciones_flujo.py` y `test_documento_estaciones.py` |
-| R8 | Informe en el PR. Sin verificar: los rojos de los PDF del servidor del SENAMHI, que ninguna persona vio, y ninguna estación visitada | Sin prueba: es un informe |
-
-**Lo que halló la primera revisión, y cómo quedó:**
-
-- *Señalaba a los secos de verdad.* La suma juntaba muchos días de lluvia poco probable. Ahora solo cuentan los días de 0,5 o
-  más. La tasa publicada también dependía de a qué se llamaba «sano», y se publican tres.
-- *Las cifras del documento no salían de ningún programa guardado.* Ahora salen de `tools.prueba_estaciones`, y una prueba
-  compara cada tabla con sus datos. Lo que se midió una vez sin guardar el código se dice sin cifra.
-- *Nadie se habría enterado si la corrida diaria fallaba.* El vigilante abre un issue, y se cierra solo.
-- *Los umbrales rojos eran viejos.* De 59 estaciones, 22 tenían otro más nuevo, otro publicado o ninguno.
-- *Un «no se desbordó» era de más.* Ninguno de los tres que quedaban se sostuvo.
-- *Diez kilómetros o cien eran el mismo tramo.* Ahora cada desborde lleva su distancia, y hay un límite de 50 km.
-
-**Lo que halló la segunda, y cómo quedó:**
-
-- *Una noche sin las capas de sumas dañaba el archivo.* Los 669 aparatos se guardaban otra vez con su nombre, y cada copia, a
-  0 km, le daba la razón al aparato trabado. Lo creó un arreglo de la primera revisión: dejar de pedir tras seis fallas. Ahora
-  solo se guardan los sitios donde se ven los mismos aparatos de siempre, y se avisa.
-- *Una falla pequeña que se repite nunca avisaba.* Los avisos pasajeros se ignoraban para siempre. Ahora se cuentan las
-  noches: tres de cinco abren un issue.
-- *Un desborde con menos agua se escondía por llegar una semana después de otro mayor.* La Capilla, en Mala: 95 m³/s, con el
-  rojo en 110. La regla que lo apartaba se quitó, y el texto dice que el río había estado más alto.
-- *Se decía «no se sabe si empezó con menos» cuando la nota decía que sí.* Una medida tomada con el agua ya afuera tiene ahora
-  su lectura, `antes_de_la_medida`, y no cuenta como que el río aguantó hasta el rojo.
-- *El color que dio la autoridad faltaba en la mitad de los casos.* Se volvió a abrir cada página: 135 de 174 lo tienen. Con
-  eso cayó un rojo más, el de Tambogrande, y son 8 las estaciones que se desbordaron por debajo.
-- *Un aparato quedaba en duda con solo dos días de su gemelo.* En las capas del Perú eso pasa el 18 % de las veces. Ahora hace
-  falta además la suma de sorpresas.
-- *Las notas repetían un «no se desbordó».* Se borraron las que su fuente no decía, y `rios.py` ya no las acepta.
-
-**Lo que enseñó:**
-
-- **Un arreglo es código nuevo y se revisa como tal.** El hallazgo más grave de la segunda revisión lo creó la primera. Se
-  prueba también qué deja en el archivo, y no solo que la corrida termine.
-- **¿Cada frase de la nota está en su fuente, y el agua ya había salido?** Son dos preguntas que ninguna lectura había hecho.
-- **Una alarma que se ignora por pasajera necesita memoria.** Si no se cuenta, lo pasajero puede durar meses.
-- **Releer lo que se afirma, con otra pregunta.** Tres lecturas confirmaron que cada dato estaba en su fuente. La que más
-  corrigió preguntó otra cosa: ¿es la misma estación, el mismo tramo, el mismo día? Cambió 57 de 80.
-- **Un número oficial también caduca, y la prueba está en los avisos.** Se busca si la propia autoridad lo contradijo
-  después: puso en rojo un caudal menor, o en naranja uno mayor. Así cayeron cinco, y el de Ocoña quedó en duda.
-- **La fuente directa puede existir.** El primer lector halló los rojos del río Piura en la prensa; el segundo, en la página
-  del SENAMHI. Dos lectores que no se ven valen más que uno que relee.
-- **Un programa que abre cada enlace** y busca el número, el lugar y el color encontró lo que tres lectores
-  habían pasado por alto: páginas que no nombraban el lugar.
-- **Buscar lo que falta, y no solo revisar lo que hay.** Nadie había preguntado qué desborde no estaba en la lista. Al
-  hacerlo aparecieron 11, seis con menos agua que el rojo: justo los que cambian la respuesta.
-- **Una métrica que mejora también puede ser una alarma.** Con todo en cero, el modelo «acierta» más.
-- **Elegir a los «sanos» con el mismo método que se evalúa lo hacía ganar.** Los elige un criterio que no lo mira.
-- **Una mutación que ninguna prueba ve a veces señala código que sobra.** Dos funciones quedaron más cortas.
-
-**Queda pendiente:**
-
-- Los cortes se rehacen con un año de archivo peruano (T70). Los casos y los rojos se revisan a mano al cierre de cada
-  temporada (T72 y T76).
-- Saber qué sitios son estaciones de río sin pluviómetro.
-- Mostrarlo en el sitio: es de otra tarea, y ahí se abre G4.
 
 ## 2026-12-24 · Las listas de la versión B no se veían, y los botones del tutorial
 

@@ -43,7 +43,9 @@ function atraso(doc, ahora) {
 
 function porMirar(doc) {
   const avisos = (doc?.avisos || []).filter((a) => !PASAJEROS.includes(a.split(':')[0]));
-  return avisos.length ? `La revisión del ${doc.hasta} salió con avisos:\n\n${avisos.slice(0, 10).map(cita).join('\n')}` : '';
+  if (!avisos.length) return '';
+  const resto = avisos.length > 10 ? `\n- y ${avisos.length - 10} más, en \`pluviometros.json\`` : '';
+  return `La revisión del ${doc.hasta} salió con avisos:\n\n${avisos.slice(0, 10).map(cita).join('\n')}${resto}`;
 }
 
 /**
