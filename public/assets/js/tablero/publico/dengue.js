@@ -57,8 +57,8 @@ function pintaMapas(e) {
   e.mapas = {};
   e.mirado = null;
   const caja = $('.den-mapas', e.caja), falla = e.geo.falla;
-  $('.den-lee', e.caja).textContent = falla ? '' : 'Pase el puntero por un círculo para leer aquí su número; tóquelo para ir a su fila.';
-  if (falla) caja.innerHTML = String(html`<p class="den-falta">No llegó el mapa (${falla}). La tabla está completa.</p>`);
+  $('.den-lee', e.caja).textContent = !e.geo.pais ? '' : 'Pase el puntero por un círculo para leer aquí su número; tóquelo para ir a su fila.';
+  if (!e.geo.pais) caja.innerHTML = String(html`<p class="den-falta">${falla ? `No llegó el mapa (${falla}).` : 'Cargando el mapa…'} La tabla está completa.</p>`);
   else caja.innerHTML = String(e.depto ? departamento(e) : html`${pais(e)}<div class="den-lado">${capital(e)}${leyenda(e)}</div>`);
 }
 
@@ -163,6 +163,11 @@ function repinta(e, conMapa) {
   if (conMapa) pintaMapas(e);
   pintaTabla(e);
   anuncia(e);
+  remarca(e);
+}
+
+/** Lo recién dibujado no trae la marca del distrito elegido. */
+function remarca(e) {
   const antes = e.elegido;
   e.elegido = null;
   if (antes && $(`[data-cod="${antes}"]`, e.caja)) elige(e, antes);
@@ -226,7 +231,7 @@ async function montaAciertos(caja, depto) {
 export async function montar(caja, { resto, anota }) {
   const { vista, depto } = pedido(resto);
   if (vista === 'aciertos') { await montaAciertos(caja, depto); return; }
-  const [doc, geo] = await Promise.all([documento(), new Geografia().abre(depto)]);
+  const geo = new Geografia(), llegaElMapa = geo.abre(depto), doc = await documento();
   if (!caja.isConnected) return;
   const e = { caja, doc, geo, vista, depto, anota, orden: 'casos', completa: false, elegido: null, mirado: null, mapas: {} };
   e.departamentos = departamentos(doc[VISTAS[vista].filas]);
@@ -235,4 +240,10 @@ export async function montar(caja, { resto, anota }) {
   pintaTabla(e);
   escucha(e);
   abierta(caja, doc);
+  // La lista no espera al mapa, y el anfitrión tampoco: si un límite no llega, los distritos y las advertencias ya se leen.
+  llegaElMapa.then(() => {
+    if (!caja.isConnected) return;
+    pintaMapas(e);
+    remarca(e);
+  });
 }
