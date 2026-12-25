@@ -605,7 +605,20 @@ def test_memoria_profile_compares_el_nino_only_without_filters(site, page):
         text = prof.inner_text()
         for wrong in ("¿Hay más daños aquí", "no registra daños", "Este distrito tuvo registros", "Sin razón"):
             assert wrong not in text, (link, wrong)
-        assert "No aplica o datos insuficientes" in text, link
+        assert "Quite los filtros para verlo" in text, link
+    # Donde el efecto es claro (Piura, departamento), la razón tampoco sale con un filtro.
+    go(page, base, "memoria?nivel=departamento&area=20")
+    expect(prof).to_contain_text("lugares con daños por año que en las demás (IC 95 %:", timeout=20000)
+    go(page, base, "memoria?nivel=departamento&area=20&peligro=agua")
+    expect(prof).to_contain_text("Quite los filtros para verlo", timeout=20000)
+    assert "que en las demás" not in prof.inner_text()
+    # En el mapa sí se compara por peligro; por evento o por temporadas no: desde 1996 queda un solo Niño.
+    piura = page.locator('.hz-a[data-code="20"][role="button"]')
+    for link, words in (("peligro=agua", "(IC 95 %:"), ("desde=1996", "No aplica"), ("hasta=1996", "No aplica"), ("evento=nino", "No aplica")):
+        go(page, base, f"memoria?nivel=departamento&metrica=razon&{link}")
+        expect(piura.first).to_have_attribute("aria-label", re.compile(re.escape(words)), timeout=20000)
+    go(page, base, "memoria?nivel=departamento&area=20&hasta=1981")
+    expect(prof).to_contain_text("Con este filtro no hay registros de los grandes Niños aquí", timeout=20000)
     go(page, base, "memoria?nivel=distrito&area=130701")
     expect(prof).to_contain_text("DesInventar registra daños en 4 de 6 con El Niño y en 0 de 39", timeout=20000)
     expect(prof).to_contain_text("Sin razón: solo hay daños en uno de los dos grupos de temporadas")
@@ -614,6 +627,14 @@ def test_memoria_profile_compares_el_nino_only_without_filters(site, page):
     stats.locator("summary").click(timeout=20000)
     expect(stats).to_contain_text("Con El Niño costero: sin razón: solo hay daños en uno de los dos grupos de temporadas")
     expect(stats).to_contain_text("donde daba 20-40 % (aquí da 37 %, sin contar el intervalo)")
+
+
+@pytest.mark.parametrize("link, words", [("peligro=Deslizamiento", "Deslizamiento"), ("evento=FEN%201997-98", "FEN 1997-98"), ("evento=FEN%201972-73", "FEN 1972-73")])
+def test_memoria_keeps_the_filters_of_old_links(site, page, link, words):
+    """Un peligro suelto, un gran Niño y un evento del catálogo que ya no está en la lista (FEN 1972-73)."""
+    base, _ = site
+    go(page, base, f"memoria?nivel=distrito&area=150118&{link}")
+    expect(page.locator(".hz-prof-filter")).to_contain_text(f"son solo los del filtro: {words}.", timeout=20000)
 
 
 @pytest.mark.parametrize("name", ["peligro", "evento", "desde", "hasta"])

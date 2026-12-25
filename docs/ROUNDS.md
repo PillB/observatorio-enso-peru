@@ -79,12 +79,15 @@ probado» (se podía probar).
 6. Un distrito grande tiene más puntos y más emergencias solo por ser grande. Fixed: la tabla trae también la AUC de la
    superficie, y la frase dice que los puntos no le ganan.
 
-**Lo que hallaron la tercera y la cuarta ronda.** La frase sobre El Niño en la ficha de Memoria se corrigió tres veces, y cada
+**Lo que hallaron la tercera, la cuarta y la quinta ronda.** La frase sobre El Niño en la ficha de Memoria se corrigió tres veces, y cada
 arreglo trajo otra frase falsa con otro filtro: «Sin daños registrados aquí» con el filtro de vientos en Lurigancho; «0 de 0
 temporadas» desde 1998; «solo hay daños en uno de los dos grupos» cuando el periodo no tiene temporadas con Niño. El tercer
 arreglo, además, daba más lugar en la ficha a lo que venía escrito en un enlace, y ADV lo vetó. Se volvió a R1 y cambió la
 decisión: con un filtro no se compara con El Niño ni con 2017, la ficha dice qué registros cuenta, y un filtro que no es una de
-las opciones se descarta. Es menos código que antes, y los tres revisores habían propuesto lo mismo como alternativa.
+las opciones se descarta. Los tres revisores habían propuesto lo mismo como alternativa. La quinta ronda ya no la vetó, pero
+halló que la regla valía solo donde el efecto no es claro: Piura con «lluvia» seguía diciendo «8,6 veces más». Ahora vale en
+toda la ficha. El mapa sí compara por peligro, y no por evento ni por temporadas: desde 1996 queda un solo Niño, y con él
+Taurija daba 18 veces, con un intervalo de 1,1 a 287,8. Lo que se pierde es esa razón en el mapa al elegir temporadas.
 
 **Queda pendiente:**
 

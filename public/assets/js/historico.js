@@ -130,6 +130,8 @@ const isHazard = (t) => Object.keys(HAZARD_GROUPS).includes(t) || Object.keys(DA
 const eventOptions = (D) => [['', 'Todos los registros'], ['grandes', 'Solo los grandes Niños'], ...D.great.map((g) => [g, g]), ...(D.ongoing ? [[D.ongoing, `${D.ongoing} (en curso)`]] : []), ['nino', 'Cualquier Niño costero'], ['nina', 'La Niña costera'], ['neutro', 'Años neutros']];
 
 const oneOf = (options, v) => options.some(([k]) => k === v);
+/** Una opción, o el nombre de un evento del catálogo: el enlace a uno que ya no está en la lista sigue sirviendo. */
+const isEvent = (D, v) => oneOf(eventOptions(D), v) || D.recs.some((r) => r.e === v);
 const isSeason = (v) => /^\d{4}$/.test(v);
 
 /** Qué valores de la dirección se aceptan. Los demás se descartan: la página escribe los filtros elegidos, y no el texto que
@@ -176,8 +178,9 @@ const rp = (v) => F.fmtNumber(v, v < 10 ? 1 : 0);
 const rrSign = (st) => (st?.razonNino ? (st.razonNinoIC[0] > 1 ? 1 : st.razonNinoIC[1] < 1 ? -1 : 0) : null);
 
 /**
- * Indicadores por área con los filtros elegidos. Con un filtro de evento la razón de El Niño no aplica: compararía los
- * registros de un evento con sus propias temporadas.
+ * Indicadores por área con los filtros elegidos. La razón de El Niño no aplica con un filtro de evento, que compararía los
+ * registros de un evento con sus propias temporadas, ni con uno de temporadas: desde 1996 queda un solo Niño en el periodo
+ * homogéneo, y con él Taurija daba 18 veces (IC 95 %: 1,1–287,8).
  */
 function statsFor(D, s, recs, years, level = s.nivel) {
   const stats = M.byArea(recs, level, years, D.nino, D.great, D.hom);
@@ -186,7 +189,7 @@ function statsFor(D, s, recs, years, level = s.nivel) {
 }
 const hasFilters = (s) => Boolean(s.evento || s.peligro || s.desde || s.hasta);
 function markFilters(st, s) {
-  if (s.evento) { st.razonNino = null; st.razonNinoIC = [null, null]; }
+  if (s.evento || s.desde || s.hasta) { st.razonNino = null; st.razonNinoIC = [null, null]; }
   st.filtrado = hasFilters(s);
 }
 
@@ -224,7 +227,7 @@ function population(D, code) {
 /** La frecuencia histórica con su intervalo, como etiqueta de la ficha. */
 function freqChip(st) {
   if (!st?.aniosCobertura) return html`<span class="hz-attn hz-attn-0">Fuera del periodo 1970-2015</span>`;
-  if (!st.aniosConEvento) return html`<span class="hz-attn hz-attn-0">Sin registros en DesInventar 1970-2015</span>`;
+  if (!st.aniosConEvento) return html`<span class="hz-attn hz-attn-0">Sin registros en DesInventar, temporadas 1970 a 2014</span>`;
   return html`<span class="hz-attn hz-attn-2">${raw(ICON.info)}Daños en ${pctRange(st.frecuenciaIC)} de los años</span>`;
 }
 
@@ -287,7 +290,7 @@ function scaleFor(metric, values, level = 'provincia') {
     const p = (v) => F.fmtNumber(v * 100, 0);
     const lab = br.map((b, i) => (i === 0 ? `Menos del ${p(b)} % de los años` : i === br.length - 1 ? `${p(br[i - 1])} % de los años o más` : `${p(br[i - 1])}–${p(b)} %`));
     const cls = (v) => (v === null || v === undefined ? 'na' : v <= 0 ? 'none' : `q${br.findIndex((b) => v < b)}`);
-    return { cls, legend: [['none', metric === 'minimo' ? 'Cero o sin registros en DesInventar' : 'Sin registros en DesInventar 1970-2015'], ...lab.map((l, i) => [`q${i}`, l]), ['na', 'Fuera de cobertura']] };
+    return { cls, legend: [['none', metric === 'minimo' ? 'Cero o sin registros en DesInventar' : 'Sin registros en DesInventar, temporadas 1970 a 2014'], ...lab.map((l, i) => [`q${i}`, l]), ['na', 'Fuera de cobertura']] };
   }
   const br = M.quantileBreaks(values, 5);
   const off = 5 - br.length; // con pocos valores distintos, las clases que quedan son las más oscuras
@@ -465,7 +468,7 @@ async function mount(root, D, here) {
   // Un código con la forma de un ubigeo pero que no existe (un enlace mal copiado) no abre una ficha vacía.
   const N = D.sum.nombres;
   if (s.area && !(N.departamento[s.area] || N.provincia[s.area] || N.distrito[s.area])) s.area = '';
-  if (!oneOf(eventOptions(D), s.evento)) s.evento = '';
+  if (!isEvent(D, s.evento)) s.evento = '';
   await abReady();
   if (!here()) return; // se fue durante el reparto A/B (E25, E26)
   const session = (SESSION = ab('memoria'));
@@ -697,13 +700,21 @@ function nationalCard(D, st, recs, years, s) {
       <div class="hz-tile"><span class="hz-tile-v">${n0(st.registros)}</span><span class="hz-tile-l">registros con los filtros elegidos</span></div>
       <div class="hz-tile"><span class="hz-tile-v">${n0(st.muertos)}</span><span class="hz-tile-l">fallecidos y desaparecidos reportados</span></div>
       <div class="hz-tile"><span class="hz-tile-v">${n0(st.viviendas)}</span><span class="hz-tile-l">viviendas destruidas reportadas</span></div>
-      <div class="hz-tile"><span class="hz-tile-v">${st.razonNino ? x1(st.razonNino) : 'N/D'}</span><span class="hz-tile-l">${st.razonNino ? `lugares con daños por año en temporadas con Niño costero frente a las demás (1970-2015; IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}${rrSign(st) === 0 ? ': faltan años para saber si hay diferencia' : ''})` : 'razón de El Niño: no aplica con un filtro de evento o faltan datos'}</span></div>
+      <div class="hz-tile"><span class="hz-tile-v">${st.razonNino ? x1(st.razonNino) : 'N/D'}</span><span class="hz-tile-l">${st.razonNino ? `lugares con daños por año en temporadas con Niño costero frente a las demás (1970-2015; IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}${rrSign(st) === 0 ? ': faltan años para saber si hay diferencia' : ''})` : 'razón de El Niño: no aplica con un filtro de evento o de temporadas, o faltan datos'}</span></div>
     </div>
     ${top.length ? html`<h4 class="hz-h4">Donde hubo claramente más lugares con daños en temporadas con Niño costero</h4>
       <ol class="hz-bars">${top.map(([c, v]) => html`<li><button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button><span class="hz-bar"><span style="width:${Math.min(100, (v.razonNino / top[0][1].razonNino) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${x1(v.razonNino)}</span></li>`)}</ol>
       <p class="muted small">Razón entre los lugares con daños por año en temporadas con Niño costero (enero a marzo) y en las demás, solo donde todo su intervalo al 95 % queda sobre 1. El intervalo tiene en cuenta que los distritos de un mismo año no son independientes (cuasi-Poisson).</p>` : ''}
     <p class="muted small">Elija un área en el mapa, en la tabla o con el buscador para ver su historia, sus indicadores y qué esperar si se repite un gran Niño.</p>
   </div>`;
+}
+
+/** Los daños con y sin El Niño, para la ficha. Con un filtro no se comparan (docs/ROUNDS.md, 2026-12-25). */
+function ninoSentence(D, code, years, st) {
+  if (st.filtrado) return '';
+  const sign = rrSign(st);
+  if (sign === 1) return `En temporadas con Niño costero hubo ${x1(st.razonNino)} lugares con daños por año que en las demás (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}).`;
+  return sign === -1 ? 'Aquí los daños fueron menos frecuentes en temporadas con Niño costero (en la sierra sur el Niño suele traer sequía en lugar de lluvias).' : LEC.ninoFrase(D, code, years);
 }
 
 function profileShell(D, s, recs, years) {
@@ -726,10 +737,9 @@ function profileShell(D, s, recs, years) {
   const maxHz = hz[0]?.[1] || 1;
   const parents = code.length > 2 ? html`<p class="muted small">${code.length === 6 ? html`Provincia de <button type="button" class="linkish" data-area="${code.slice(0, 4)}">${D.sum.nombres.provincia[code.slice(0, 4)]}</button> · ` : ''}Departamento de <button type="button" class="linkish" data-area="${code.slice(0, 2)}">${D.sum.nombres.departamento[code.slice(0, 2)]}</button></p>` : '';
   const rep = st.filtrado ? '' : repeatEvidence(D, code, st);
-  const sign = rrSign(st);
   const expect = st.registros ? html`<div class="hz-expect"><h4 class="hz-h4">Si se repite un gran Niño</h4><p>${greatRecs.length
     ? html`En ${st.grandesNinos.join(', ')} hubo registros aquí, sobre todo de ${greatTypes.join(', ').toLowerCase()}.`
-    : 'Los grandes Niños no dejaron registros aquí en las fuentes del catálogo; eso no garantiza que no ocurra (la cobertura es incompleta).'} ${rep} ${peakM.length ? `Los meses con más registros son ${peakM.join(' y ')}.` : ''} ${sign === 1 ? `En temporadas con Niño costero hubo ${x1(st.razonNino)} lugares con daños por año que en las demás (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}).` : sign === -1 ? 'Aquí los daños fueron menos frecuentes en temporadas con Niño costero (en la sierra sur el Niño suele traer sequía en lugar de lluvias).' : st.filtrado ? '' : LEC.ninoFrase(D, code, years)}</p></div>` : '';
+    : `${st.filtrado ? 'Con este filtro no hay registros de los grandes Niños aquí' : 'Los grandes Niños no dejaron registros aquí en las fuentes del catálogo'}; eso no garantiza que no ocurra (la cobertura es incompleta).`} ${rep} ${peakM.length ? `Los meses con más registros son ${peakM.join(' y ')}.` : ''} ${ninoSentence(D, code, years, st)}</p></div>` : '';
   return html`<div class="hz-prof">
     <div class="hz-prof-top"><h3 class="hz-prof-h">${shortName(D, code)} <span class="muted small">(${lvl})</span></h3><button type="button" class="icon-btn" data-area="" aria-label="Cerrar la ficha">${raw(ICON.close)}</button></div>
     ${parents}
@@ -746,7 +756,7 @@ function profileShell(D, s, recs, years) {
     ${expect}
     <div id="hz-ctx"></div>
     <div id="hz-prevbox"></div>
-    <dl class="hz-kv"><div><dt>Fallecidos y desaparecidos</dt><dd>${n0(st.muertos)}</dd></div><div><dt>Afectados, damnificados o desplazados</dt><dd>${n0(st.afectados)}</dd></div><div><dt>Viviendas destruidas</dt><dd>${n0(st.viviendas)}</dd></div><div><dt>Lugares con daños por año con Niño costero</dt><dd>${metricText(st, 'razon')}</dd></div></dl>
+    <dl class="hz-kv"><div><dt>Fallecidos y desaparecidos</dt><dd>${n0(st.muertos)}</dd></div><div><dt>Afectados, damnificados o desplazados</dt><dd>${n0(st.afectados)}</dd></div><div><dt>Viviendas destruidas</dt><dd>${n0(st.viviendas)}</dd></div><div><dt>Lugares con daños por año con Niño costero</dt><dd>${st.filtrado ? 'Quite los filtros para verlo' : metricText(st, 'razon')}</dd></div></dl>
     ${hz.length ? html`<h4 class="hz-h4">Peligros registrados</h4><ol class="hz-bars">${hz.map(([t, v]) => html`<li><span>${dl(t)}</span><span class="hz-bar"><span style="width:${((v / maxHz) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${n0(v)}</span></li>`)}</ol>` : ''}
     <h4 class="hz-h4">Temporadas con daños aquí</h4>
     ${raw(timeline(D, mine, { compact: true }))}
@@ -1218,7 +1228,7 @@ function methodSection(D) {
 // ---------------------------------------------------------------------------
 /** Qué cuenta la ficha de un lugar cuando hay filtros: sin decirlo, «no dejaron registros aquí» parecía de todos los peligros. */
 const filterNote = (D, s) => (hasFilters(s)
-  ? html`<p class="hz-prof-filter small">Los registros que cuenta esta ficha son solo los del filtro: <strong>${filterWords(D, { ...s, area: '' })}</strong>. El peligro identificado hoy y las emergencias oficiales no cambian con él. Para comparar los años con y sin El Niño, quite los filtros.</p>` : '');
+  ? html`<p class="hz-prof-filter small">Los registros que cuenta esta ficha son solo los del filtro: <strong>${filterWords(D, { ...s, area: '' })}</strong>. El peligro identificado hoy y las emergencias oficiales no cambian con él. Para comparar aquí los años con y sin El Niño, quite los filtros.</p>` : '');
 
 const hazardWords = (t) => HAZARD_GROUPS[t]?.[0] || dl(t);
 
