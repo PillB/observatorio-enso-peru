@@ -5407,8 +5407,8 @@
      "group": "channels",
      "name_es": "Correo de confirmación",
      "name_en": "Confirmation email",
-     "what_es": "Flujo «ENSO · Boletín: correo de confirmación de la suscripción»: webhook con secreto (X-Enso-Secret); el sitio manda asunto y HTML en base64 con User-Agent propio. Alternativa: Resend.",
-     "what_en": "Flow «ENSO · Boletín: correo de confirmación de la suscripción»: webhook with a secret (X-Enso-Secret); the site sends subject and HTML in base64 with its own User-Agent. Alternative: Resend.",
+     "what_es": "Flujo «ENSO · Boletín: correo de confirmación de la suscripción»: webhook con secreto (X-Enso-Secret); el sitio manda la dirección, el tipo de correo y la clave del enlace, y el flujo escribe el texto; tope propio de 250 al día. Alternativa: Resend.",
+     "what_en": "Flow «ENSO · Boletín: correo de confirmación de la suscripción»: webhook with a secret (X-Enso-Secret); the site sends the address, the kind of email and the link key, and the flow writes the text; its own cap of 250 a day. Alternative: Resend.",
      "tech": [
       "n8n webhook",
       "Gmail"
