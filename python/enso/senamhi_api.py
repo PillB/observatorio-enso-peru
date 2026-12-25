@@ -50,7 +50,7 @@ Getter = Callable[[str, dict], tuple[int, bytes]]
 
 
 #: «24/12/2026 10:00 horas». Una hora «p. m.» no se convierte: se toma solo el día.
-_DMY = re.compile(r"(\d{1,2}/\d{1,2}/\d{4})(?:\s+(\d{1,2}:\d{2})(?!\s*[ap]\.?\s*m))?", re.I)
+_DMY = re.compile(r"(\d{1,2}/\d{1,2}/\d{4})(?:\s+(\d{1,2}:\d{2})(?!(?::\d{2})?\s*[ap]\.?\s*m))?", re.I)
 #: Años que puede tener un aviso. Otro («0001-01-01», «31/12/9999») es un campo sin llenar, no una fecha.
 YEARS = range(2000, 2100)
 
@@ -59,7 +59,7 @@ def _reads(text: str):
     """Las lecturas posibles de una fecha, de la más completa a la que solo toma el día."""
     m = _DMY.match(text)
     if m is None:
-        return [lambda: datetime.fromisoformat(text)]
+        return [lambda: datetime.fromisoformat(text), lambda: datetime.fromisoformat(text[:10])]
     return [lambda: datetime.strptime(f"{m[1]} {m[2]}", "%d/%m/%Y %H:%M"), lambda: datetime.strptime(m[1], "%d/%m/%Y")]
 
 
@@ -101,7 +101,7 @@ def _level(item: dict, shape: Shape) -> Optional[str]:
 def _ints(item: dict) -> Optional[tuple[int, int, int]]:
     try:
         return int(item["id"]), int(item["number"]), int(item["year"])
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, OverflowError):
         return None
 
 

@@ -469,13 +469,31 @@ def _table_validity(aviso) -> Optional[dict]:
         _local(aviso.end.year, aviso.end.month, aviso.end.day)
     if not a or not b or b < a:
         return None
-    return {"from": _iso(aviso.start_at or a),
-            "until": _iso(aviso.end_at or b + timedelta(days=1) - timedelta(minutes=1)), **basis}
+    last = b + timedelta(days=1) - timedelta(minutes=1)
+    start, end = aviso.start_at or a, aviso.end_at or last
+    if end <= start:  # una hora mal escrita («18:00» a «06:00» del mismo día): los días enteros
+        start, end = a, last
+    return {"from": _iso(start), "until": _iso(end), **basis}
 
 
-def _best_validity(valid: Optional[dict], aviso) -> Optional[dict]:
-    """La vigencia que dice el texto (``valid``) o la de la tabla: esta, si el texto no la da o si la tabla da la hora."""
-    return (_table_validity(aviso) or valid) if valid is None or aviso.timed else valid
+def _best_validity(valid: Optional[dict], aviso, published: Optional[str], copy_at: Optional[str]) -> Optional[dict]:
+    """La vigencia que dice el texto (``valid``) o la de la tabla: esta, si el texto no la da o si la tabla da la hora. Un
+    texto posterior a la copia de la tabla que termina otro día más tarde alarga el aviso: vale su fin."""
+    own = _table_validity(aviso)
+    if own is None or (valid is not None and not aviso.timed):
+        return valid
+    if valid is not None and _later(published, copy_at) and _last_day(valid) > _last_day(own):
+        return {**own, "until": valid["until"], "basis": f"{own['basis']}; el fin, del mensaje posterior a esa copia"}
+    return own
+
+
+def _later(published: Optional[str], copy_at: Optional[str]) -> bool:
+    at, copied = _parse_when(published), _parse_when(copy_at)
+    return bool(at and copied) and at > copied
+
+
+def _last_day(valid: dict):
+    return _parse_when(valid["until"]).astimezone(LIMA).date()
 
 
 def _aviso_field(aviso) -> dict:
@@ -509,7 +527,7 @@ def assess(feed_id: str, title: str, summary: str, published: Optional[str], now
     valid = validity(feed_id, title, summary, published)
     aviso = avisos.find(feed_id, title, summary, published, valid) if avisos is not None else None
     if aviso is not None and kind == "pronostico":
-        valid = _best_validity(valid, aviso)
+        valid = _best_validity(valid, aviso, published, avisos.copy_at)
     sev = _table_level(aviso, kind) if aviso is not None else severity(feed_id, title, summary)
     out = {"kind": kind, "severity": sev, "valid": valid, "phaseAtPublication": phase(kind, valid, published, now, feed_id)}
     out.update(_status_field(feed_id, kind, title, summary, sev))

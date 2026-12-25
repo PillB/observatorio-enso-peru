@@ -177,7 +177,7 @@ def alerts(news_items: list[dict], now: datetime, avisos=None, unlisted: Optiona
     Cada aviso enlaza a la fuente en vivo y a la página del archivo del día en que se vio. ``avisos``: la
     tabla de avisos meteorológicos del SENAMHI (``senamhi_avisos``), de donde sale el nivel de los avisos
     que llegan por Telegram o por el COEN, y los avisos que ninguno de los dos difundió (``direct_avisos``;
-    si la lista no se leyó, los de la publicación anterior, ``unlisted``)."""
+    si la lista no se leyó entera, los de la publicación anterior, ``unlisted``)."""
     from .geo import department_names
     from .severity import assess
 
@@ -188,7 +188,7 @@ def alerts(news_items: list[dict], now: datetime, avisos=None, unlisted: Optiona
     hidro = hidro_levels(news_items)
     for a in out:
         cross_level(a, hidro)
-    out += direct_avisos(avisos, out, now) + carried_avisos(unlisted, out, now)
+    out += direct_avisos(avisos, out, now) + carried_avisos(unlisted, out, now, avisos)
     _share_places(out)
     return sorted(out, key=lambda a: _instant(a["date"]), reverse=True)
 
@@ -225,15 +225,20 @@ def direct_avisos(table, rows: list[dict], now: datetime) -> list[dict]:
 def _listed_rows(feed: Optional[dict]) -> list[dict]:
     """Las entradas de un ``feed.json`` que salieron de la lista de avisos del SENAMHI."""
     group = next((g for g in (feed or {}).get("groups") or [] if g.get("id") == "alertas"), {})
-    return [r for r in group.get("items") or [] if r.get("source") == DIRECT and r.get("aviso") and r.get("valid")]
+    return [r for r in group.get("items") or [] if r.get("source") == DIRECT and r.get("valid") and _has_number(r)]
 
 
-def carried_avisos(before: Optional[dict], rows: list[dict], now: datetime) -> list[dict]:
-    """Una corrida que no pudo leer la lista del SENAMHI conserva los avisos que la publicación anterior (``before``) tomó
-    de ella y que siguen vigentes o por empezar. Sin esto desaparecían, y el boletín decía «baja de rojo a sin avisos»."""
+def _has_number(row: dict) -> bool:
+    return {"num", "year"} <= set(row.get("aviso") or {})
+
+
+def carried_avisos(before: Optional[dict], rows: list[dict], now: datetime, table=None) -> list[dict]:
+    """Una corrida que no pudo leer la lista del SENAMHI, o no entera (``table``), conserva los avisos que la publicación
+    anterior (``before``) tomó de ella, que siguen vigentes o por empezar y que ahora no están. Sin esto desaparecían, y el
+    boletín decía «baja de rojo a sin avisos»."""
     from .severity import phase
 
-    shown = _shown_numbers(rows)
+    shown = _shown_numbers(rows) | {(a.year, a.num) for a in (table.avisos if table is not None else [])}
     out = [{**r, "phaseAtPublication": phase("pronostico", r["valid"], r.get("date"), now)} for r in _listed_rows(before)
            if (r["aviso"]["year"], r["aviso"]["num"]) not in shown]
     return [r for r in out if r["phaseAtPublication"] in IN_FORCE]
@@ -246,7 +251,7 @@ def _read_from(table) -> dict:
     from .boletin import MESES
 
     at, channel = _when(table.copy_at), (origin(table) or ("", "relay-peru"))[1]
-    d = at.astimezone(LIMA) if at else None
+    d = at.astimezone(LIMA) if at and 1 < at.year < 9999 else None
     when = f", {'copiada' if channel == 'relay-peru' else 'leída'} el {d.day} de {MESES[d.month - 1]} a las {d:%H:%M} (hora de Lima)" if d else ""
     return {"text": f"Leído de la lista de avisos del SENAMHI{when}.", "channel": channel,
             **({"retrievedAt": table.copy_at} if d else {})}
@@ -499,7 +504,7 @@ def places_from_zones(rows: list[dict], now: datetime) -> None:
 
     for r in rows:
         g, ranks = r.get("geo") or {}, by_unit(active_levels(r, now), 2)
-        if not ranks or r.get("kind") != "pronostico" or (g.get("places") and g.get("method") != "region"):
+        if not ranks or r.get("kind") != "pronostico" or (g.get("places") and g.get("method") not in ("region", "zonas")):
             continue
         codes = sorted(ranks, key=lambda c: (-ranks[c], c))
         r["geo"] = {"scope": "regional" if len(codes) <= 3 else "nacional", "confidence": 1.0, "method": "zonas",
@@ -513,10 +518,11 @@ def _dep_by_name(gz, name: str):
     return hits[0] if len(hits) == 1 else None
 
 
-def alert_sources(feed_status: Optional[list[dict]], list_unread: bool = False) -> list[dict]:
+def alert_sources(feed_status: Optional[list[dict]], unlisted: Optional[dict] = None, table=None) -> list[dict]:
     """Si cada fuente de alertas respondió en esta corrida. Sin avisos no quiere decir sin peligro:
     el sitio dice cuáles no respondieron, para que nadie lea su silencio como calma, y cuáles se leyeron
-    de una copia de otro recolector (``channel``) y de cuándo es (``copyAt``)."""
+    de una copia de otro recolector (``channel``) y de cuándo es (``copyAt``). ``unlisted``: no ``None`` si la lista de
+    avisos del SENAMHI (``table``) no se leyó entera."""
     from .news import FEED_BY_ID
 
     out = []
@@ -530,16 +536,18 @@ def alert_sources(feed_status: Optional[list[dict]], list_unread: bool = False) 
             if st.get("channel"):  # respondió una copia (Perú, n8n), no la fuente: de cuándo es
                 row.update({"channel": st["channel"], "copyAt": st.get("copyAt")})
             out.append(row)
-    return out + ([unread_list()] if list_unread else [])
+    return out + ([unread_list(table)] if unlisted is not None else [])
 
 
-def unread_list() -> dict:
-    """La fila de la lista de avisos del SENAMHI cuando no se leyó: sin ella faltan los avisos que nadie más difunde, y
-    el sitio y el boletín lo dicen junto a las demás fuentes que no respondieron."""
+def unread_list(table) -> dict:
+    """La fila de la lista de avisos del SENAMHI cuando no se leyó o llegó vacía o incompleta (``table``): sin ella faltan
+    los avisos que nadie más difunde, y el sitio y el boletín lo dicen junto a las demás fuentes que no respondieron."""
     from .senamhi_idesep import PAGE
 
-    return {"id": DIRECT, "name": "SENAMHI · Lista de avisos meteorológicos", "url": PAGE, "ok": False, "latest": None,
-            "error": "no se leyó en esta corrida"}
+    how, why = ("", "no se leyó en esta corrida") if table is None else \
+        (" (incompleta)", "no se pudieron leer todos sus avisos") if table.partial() else (" (vacía)", "llegó sin ningún aviso")
+    return {"id": DIRECT, "name": f"SENAMHI · Lista de avisos meteorológicos{how}", "url": PAGE, "ok": False, "latest": None,
+            "error": why}
 
 
 def _http_get(url: str, headers: dict) -> tuple[int, bytes]:
@@ -621,15 +629,17 @@ def _warn_stale(table, relay, log, now: Optional[datetime]) -> None:
 
 
 def _partial_table(table, log) -> None:
-    """La tabla se leyó pero le faltan filas (una etiqueta de nivel nueva, campos ilegibles): esos avisos quedarían
-    «sin nivel» sin que la tabla entera fallara, así que se avisa aparte (``senamhi-avisos-partial``)."""
+    """La tabla se leyó pero llegó vacía o le faltan filas (una etiqueta de nivel nueva, campos ilegibles): esos avisos
+    quedarían «sin nivel», o sin verse, sin que la tabla entera fallara, así que se avisa aparte
+    (``senamhi-avisos-partial``)."""
     from .senamhi_avisos import URL
 
-    missing = table.partial() if table is not None and log is not None else ""
-    if missing:
+    if table is not None and log is not None and not table.complete:
+        missing = table.partial() or "todas (llegó sin ningún aviso)"
         log.add("warning", "senamhi-avisos", "parse", "senamhi-avisos-partial",
                 f"La tabla de avisos del SENAMHI ({URL}) se leyó ({len(table)} avisos, forma «{table.shape.form}»), "
-                f"pero de sus {table.shape.rows} filas faltan: {missing}. Esos avisos quedan «sin nivel» en el mapa. "
+                f"pero de sus {table.shape.rows} filas faltan: {missing}. Esos avisos quedan «sin nivel» en el mapa y, si "
+                "ni Telegram ni el COEN los difunden, solo se ven los que ya estaban en la publicación anterior. "
                 "Qué hacer: comparar la escala de la página (AVMET_NIVELES o la columna «Nivel») con "
                 "senamhi_avisos.LEVEL_NAME y NO_WARNING, y seguir docs/niveles-de-aviso.md.")
 
@@ -654,12 +664,12 @@ def build(official: dict, series: dict, weekly: Optional[dict], sources: dict, r
     de noticias, del que salen las alertas de las fuentes oficiales de peligros; ``feed_status``: el
     estado de cada feed en esta corrida (``news/feeds.json``); ``avisos``: la tabla de avisos del SENAMHI
     (``levels_table``; sin ella, se lee de ``relay`` sin registrar nada); ``unlisted``: la publicación
-    anterior, si la corrida buscó esa lista y no la pudo leer (``carried_avisos``, ``unread_list``)."""
+    anterior, si la corrida buscó esa lista y no la pudo leer entera (``carried_avisos``, ``unread_list``)."""
     from .senamhi_avisos import from_relay
 
     table = avisos if avisos is not None else from_relay(relay)
     items: list[dict] = alerts(news_items or [], now, table, unlisted) if now else []
-    status = alert_sources(feed_status, unlisted is not None)
+    status = alert_sources(feed_status, unlisted, table)
 
     def src(sid: str) -> dict:
         return sources.get(sid) or {}

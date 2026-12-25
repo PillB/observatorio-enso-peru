@@ -2700,9 +2700,10 @@ def _live_fetcher(fetcher, fixtures, offline: bool):
 
 
 def _feed_before_the_list(levels, live, prev: "PreviousPublication") -> Optional[dict]:
-    """El ``feed.json`` anterior, si una corrida que sale a la red (``live``) se quedó sin la lista de avisos del SENAMHI:
-    los avisos que salieron de ella y siguen vigentes se conservan. ``None`` si la lista se leyó."""
-    if levels is not None or live is None:
+    """El ``feed.json`` anterior, si una corrida que sale a la red (``live``) se quedó sin la lista de avisos del SENAMHI,
+    o la recibió vacía o con filas ilegibles: los avisos que salieron de ella, siguen vigentes y ahora no están se
+    conservan. ``None`` si la lista se leyó entera."""
+    if live is None or (levels is not None and levels.complete):
         return None
     before = prev.get("feed.json", carry=True)
     return before if isinstance(before, dict) else {}

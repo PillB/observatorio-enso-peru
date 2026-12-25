@@ -278,6 +278,11 @@ class Table:
             parts.append(f"{sh.bad} con campos, número o fechas ilegibles")
         return "; ".join(parts)
 
+    @property
+    def complete(self) -> bool:
+        """Trae avisos y se leyeron todos. Vacía o con filas ilegibles, que falte un aviso no dice que terminó."""
+        return bool(self.avisos) and not self.partial()
+
     def age_hours(self, now: Optional[datetime] = None) -> Optional[float]:
         when = _when(self.copy_at)
         return None if when is None else ((now or datetime.now(timezone.utc)) - when).total_seconds() / 3600
@@ -327,12 +332,14 @@ class Table:
 
 
 def _same_aviso(a: Aviso, valid: Optional[dict]) -> bool:
-    """El aviso que enlaza un mensaje es el que describe: empieza o termina el día que dice su texto. El 5-11-2026 el
-    canal enlazó la página del aviso 456 (costa y sierra, del 6 al 8, rojo) en el mensaje del 457 (selva, del 8 al 9)."""
+    """El aviso que enlaza un mensaje es el que describe: los días de su texto caen dentro de los del aviso, o empieza o
+    termina el mismo día. El 5-11-2026 el canal enlazó la página del aviso 456 (costa y sierra, del 6 al 8, rojo) en el
+    mensaje del 457 (selva, del 8 al 9)."""
     start, end = _when((valid or {}).get("from")), _when((valid or {}).get("until"))
     if start is None or end is None:
         return True  # sin fechas en el texto, vale el enlace
-    return start.astimezone(LIMA).date() == a.start or end.astimezone(LIMA).date() == a.end
+    first, last = start.astimezone(LIMA).date(), end.astimezone(LIMA).date()
+    return first == a.start or last == a.end or a.start < first <= last < a.end
 
 
 def _when(s: Optional[str]) -> Optional[datetime]:
