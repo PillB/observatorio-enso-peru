@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import test from 'node:test';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
-const { pedida } = await import(new URL('publico.js', JS));
+const { anfitrion, pedida } = await import(new URL('publico.js', JS));
 const { SUBPESTANAS } = await import(new URL('subpestanas.js', JS));
 const { subpestana } = await import(new URL('pantalla3.js', JS));
 
@@ -25,6 +25,38 @@ test('un id que no existe se distingue de no pedir ninguna', () => {
 test('sin subpestañas registradas la dirección no abre nada, y nunca se confunde con el detalle con cuenta', () => {
   assert.equal(pedida('#/publico', []), null);
   assert.equal(subpestana('#/publico/dos'), null);
+});
+
+/** Una subpestaña abierta en ``hash`` con una página, una dirección y un historial de mentira. Codifica como el navegador. */
+async function abierta(hash) {
+  const direccion = { hash }, escrito = [], caja = { isConnected: true, ownerDocument: null, replaceChildren() {} }, aviso = {};
+  const historia = { replaceState: (_s, _t, h) => { escrito.push(h); direccion.hash = encodeURI(h); } };
+  const raiz = { innerHTML: '', querySelector: (s) => (s === '.tb-avisos' ? aviso : caja), replaceChildren() {} };
+  let anota, montadas = 0;
+  const lista = [{ id: 'uno', nombre: 'Uno', carga: async () => ({ montar(_caja, x) { montadas += 1; anota = x.anota; } }) }];
+  const a = anfitrion({ raiz, lista, reloj: { setTimeout() {}, clearTimeout() {} }, direccion, historia });
+  const va = async (h) => { a.abre(h); await new Promise((listo) => { setImmediate(listo); }); return montadas; };
+  await va(hash);
+  return { direccion, escrito, caja, anota: (x) => anota(x), vuelve: () => va(direccion.hash) };
+}
+
+test('anotar deja lo elegido en la dirección y no rehace la caja, también con tildes y espacios', async () => {
+  const x = await abierta('#/publico/uno');
+  for (const [resto, queda] of [['20', '#/publico/uno/20'], ['', '#/publico/uno'], ['San Martín', '#/publico/uno/San%20Mart%C3%ADn'], ['25', '#/publico/uno/25']]) {
+    x.anota(resto);
+    assert.deepEqual([x.direccion.hash, await x.vuelve()], [queda, 1], resto);
+  }
+});
+
+test('no anota sobre la dirección de otra pestaña ni cuando su caja ya no está (E26)', async () => {
+  const x = await abierta('#/publico/uno');
+  x.direccion.hash = '#/'; // la persona se va; el hashchange aún no corrió
+  x.anota('20');
+  assert.deepEqual([x.escrito, x.direccion.hash], [[], '#/']);
+  const y = await abierta('#/publico/uno');
+  y.caja.isConnected = false;
+  y.anota('20');
+  assert.deepEqual(y.escrito, []);
 });
 
 /** Lo que está mal en una lista de subpestañas. */

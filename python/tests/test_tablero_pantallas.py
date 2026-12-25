@@ -21,6 +21,7 @@ from pathlib import Path
 
 import pytest
 from test_geo_console import _need_node
+from tools import tablero_mapa_ejemplo
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
@@ -85,6 +86,12 @@ class Api:
             route.fulfill(status=200, headers=CABECERAS, json={"veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"})
 
 
+def documentos_publicos(route):
+    """Los que escriben los robots no están en el repositorio: se sirve el ejemplo de su contrato, con el corte de ayer."""
+    doc = tablero_mapa_ejemplo.publico(ROOT, route.request.url)
+    route.fulfill(json=doc) if doc else route.fallback()
+
+
 @pytest.fixture
 def abre(browser, sitio, request):
     """abre(docs, …) → (página, api). Falla si la página deja un error en la consola o pide algo a un tercero."""
@@ -98,8 +105,10 @@ def abre(browser, sitio, request):
         page.on("request", lambda r: None if r.url.startswith(sitio) else fallas.append(f"pide a un tercero: {r.url}"))
         page.clock.install(time=AHORA)
         page.route("**/api/tablero/**", api.atiende)
+        page.route("**/tablero/*/*.json", documentos_publicos)
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
+        page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después
         return page, api
 
     yield _abre
