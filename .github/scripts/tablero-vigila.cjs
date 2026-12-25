@@ -2,7 +2,7 @@
 //
 // Pregunta a GET /api/tablero/salud, que cuenta las horas desde el último documento guardado, no desde el inicio de una
 // corrida. Con más de MAX_HORAS (o MAX_HORAS_TORMENTAS) abre un issue por cada documento que falta y lo cierra cuando vuelve. Lo corren
-// tablero.yml al final de cada hora (ve un envío que falla) y watchdog.yml cada 6 horas (ve que tablero.yml no corre).
+// tablero.yml al final de cada envío (ve un envío que falla) y watchdog.yml cada 6 horas (ve que tablero.yml no corre).
 // Un tablero sin configurar no se vigila, ni las tormentas si alguien las detuvo a propósito (variable TORMENTAS=no).
 //
 // Las pruebas (python/tests/js/tablero-vigila.test.mjs) le pasan un `github` y un `fetch` de mentira.
@@ -37,12 +37,16 @@ const PEOR = { marca: '<!-- enso-fp:tormentas-peor -->', titulo: '[datos] Las to
 const SIN_TABLERO = 'El tablero ya no está configurado en este sitio.';
 const DETENIDAS = 'Alguien detuvo el cálculo de tormentas a propósito (variable `TORMENTAS=no`).';
 
-const pide = (fetch, sitio, ruta) => fetch(`${sitio.replace(/\/?$/, '/')}api/tablero/${ruta}`, { headers: { 'Cache-Control': 'no-cache' } });
+/** Un sitio que acepta la conexión y no responde cuenta como error, no como espera sin fin. */
+const LIMITE_MS = 20_000;
+const pide = (fetch, sitio, ruta, limite = LIMITE_MS) => fetch(`${sitio.replace(/\/?$/, '/')}api/tablero/${ruta}`, {
+  headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(limite),
+});
 
 /** {configurado, horas, tormentas} o {error}. */
-async function salud(fetch, sitio) {
+async function salud(fetch, sitio, limite = LIMITE_MS) {
   try {
-    const r = await pide(fetch, sitio, 'salud');
+    const r = await pide(fetch, sitio, 'salud', limite);
     if (!r.ok) return { error: `HTTP ${r.status}` };
     const d = await r.json();
     if (typeof d?.configurado !== 'boolean') return { error: 'la respuesta no es la del tablero' };
@@ -132,4 +136,4 @@ async function run({ github, context, core, fetch = globalThis.fetch, env = proc
   await atiende(github, context, PEOR, acierto, previo(PEOR.marca), detenidas);
 }
 
-module.exports = { run, MAX_HORAS };
+module.exports = { run, salud, MAX_HORAS };

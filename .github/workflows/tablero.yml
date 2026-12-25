@@ -7,7 +7,8 @@ name: tablero
 
 on:
   schedule:
-    - cron: '4 */1 * * *'
+    # Cuatro turnos por hora porque GitHub atrasa u omite muchos; el que sobra se salta (tablero-turno.cjs).
+    - cron: '4,19,34,49 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -21,7 +22,27 @@ env:
   SITE_URL: ${{ vars.SITE_URL || 'https://enso-peru.pages.dev/' }}
 
 jobs:
+  turno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      toca: ${{ steps.turno.outputs.toca }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Ask whether the board already has a recent document
+        id: turno
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { run } = require('./.github/scripts/tablero-turno.cjs');
+            await run({ context, core });
+
   externo:
+    needs: turno
+    if: ${{ !cancelled() && needs.turno.outputs.toca != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

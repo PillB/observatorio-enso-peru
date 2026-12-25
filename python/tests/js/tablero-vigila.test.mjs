@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
-const { run } = createRequire(import.meta.url)('../../../.github/scripts/tablero-vigila.cjs');
+const { run, salud: lee } = createRequire(import.meta.url)('../../../.github/scripts/tablero-vigila.cjs');
 const context = { repo: { owner: 'o', repo: 'r' } };
 const AHORA = Date.parse('2026-12-25T03:00:00Z');
 const conModelos = (gfs, ec, comprobacion = { hasta: '2026-12-23' }) =>
@@ -164,4 +164,12 @@ test('avisa si aciertan menos que lo habitual, con todo el intervalo bajo cero',
   const vuelve = con(2, [-1, 5], issues);
   await vuelve.mira();
   assert.deepEqual(vuelve.dichos, ['Los pronósticos de tormentas ya no aciertan menos que lo habitual. Se cierra automáticamente.']);
+});
+
+test('un sitio que no responde es un error, no una espera sin fin', { timeout: 5000 }, async () => {
+  const mudo = (_url, { signal }) => new Promise((_, falla) => {
+    const vivo = setTimeout(() => {}, 4000);
+    signal.addEventListener('abort', () => { clearTimeout(vivo); falla(signal.reason); });
+  });
+  assert.match((await lee(mudo, 'https://t.test', 20)).error, /timeout/i);
 });
