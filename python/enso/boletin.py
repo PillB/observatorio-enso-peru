@@ -42,7 +42,7 @@ from typing import Any, Optional
 from . import corroboracion
 from .news import hazards as hazards_of
 from .senamhi_idesep import FEN_WORDS
-from .zonas import active_levels, by_unit, later_starts, split_levels
+from .zonas import active_levels, all_levels, by_unit, later_starts, split_levels
 
 SCHEMA = "enso-boletin/1"
 SITE = "https://enso-peru.pages.dev/"
@@ -75,7 +75,7 @@ RULES = [
     {"rule": "aviso-sube", "when": "Un aviso sube a naranja o a rojo", "tier": "inmediata"},
     {"rule": "aviso-empieza", "when": "Un aviso naranja o rojo que se esperaba empieza a regir", "tier": "inmediata"},
     {"rule": "una-sola-fuente", "when": "Un aviso rojo o naranja que por ahora lleva un solo canal oficial: no se espera al "
-                                        "segundo; el asunto y el texto dicen cuál es ese canal", "tier": "inmediata"},
+                                        "segundo; el texto dice cuál es ese canal, y el asunto, si cabe", "tier": "inmediata"},
     {"rule": "enfen-estado", "when": "El ENFEN cambia de estado (por ejemplo, de Vigilancia a Alerta)", "tier": "inmediata"},
     {"rule": "aviso-cancelado", "when": "Se cancela un aviso naranja o rojo que ya se había comunicado", "tier": "inmediata"},
     {"rule": "resumen", "when": "Avisos amarillos o sin nivel, departamentos que bajan, un comunicado del ENFEN sin cambio "
@@ -248,7 +248,10 @@ def _merge(a: Optional[dict], b: Optional[dict], pick) -> dict:
 
 
 def merge_zone_ranks(main: dict, other: dict) -> None:
-    """El mismo aviso por dos fuentes (el SENAMHI y el COEN): las zonas de la que las tenga, el más alto por unidad."""
+    """El mismo aviso por dos fuentes (el SENAMHI y el COEN): los lugares de las dos y las zonas de la que las tenga, el más alto
+    por unidad."""
+    for k in ("deps", "said", "named"):
+        main[k] = list(dict.fromkeys(main[k] + other[k]))
     for k in ("depRanks", "zoneProvinces", "depRanksNow", "depRanksLater", "zoneProvincesNow"):
         main[k] = _merge(main.get(k), other.get(k), max)
     main["zoneStarts"] = _merge(main.get("zoneStarts"), other.get("zoneStarts"), min)
@@ -287,6 +290,12 @@ def _places(it: dict) -> tuple[list[str], list[str], bool]:
         if c is None or c >= 0.8 or p.get("method") == "correccion" or (it.get("geo") or {}).get("reviewed"):
             approx = False
     return deps, fine, approx and bool(deps)
+
+
+def _named(it: dict) -> list[str]:
+    """Los departamentos que la entrada nombra uno por uno; «en la costa y la sierra» no nombra a ninguno."""
+    places = (it.get("geo") or {}).get("places") or []
+    return sorted({str(p.get("code"))[:2] for p in places if p.get("method") != "region"} & set(DEP_NAMES))
 
 
 def hazard_text(hz: list[str], title: str = "") -> str:
@@ -375,6 +384,14 @@ def new_aviso(e: dict) -> str:
     return " ".join(filter(None, [f"Nuevo aviso{adj}", issued_by(e)])) + note
 
 
+def _what_and_where(e: dict) -> str:
+    """«: lluvias intensas en Piura y Tumbes (leído solo en sus mapas)»: los peligros y los lugares leídos, que son los que
+    responde la marca. El título del mensaje no va: puede nombrar un lugar o un peligro que nadie más dice. La marca va tras el
+    lugar porque el asunto del correo corta el texto a los 90 caracteres."""
+    place = join_es([DEP_NAMES[d] for d in e["deps"][:3]]) + (" y más" if len(e["deps"]) > 3 else "")
+    return f": {e['what']}" + (f" en {place}" if place else "") + _aside(its_channel(e))
+
+
 def its_channel(e: dict) -> str:
     """La marca del aviso en una frase que ya dice de quién es: «Nuevo aviso del SENAMHI… (leído solo en sus mapas)»."""
     only = e.get("single") or ""
@@ -401,45 +418,55 @@ def short(t: str, n: int = 140) -> str:
 
 
 def _witnesses(it: dict, ev: dict) -> list[dict]:
+    """Lo que atestigua una entrada, y ``claims``: los peligros que se le leen y que alguien más tiene que decir."""
+    hz, title = it.get("hazards") or [], it.get("title") or ""
     cited = {corroboracion.TABLE: _table_record(it), corroboracion.MAPS: _maps_record(it, ev)}
-    return corroboracion.witnesses(it, ev, _claims(it.get("hazards") or [], it.get("title") or ""), cited)
+    ev["claims"] = sorted(_claims(hz, title))
+    return corroboracion.witnesses(it, ev, _says(hz, title, [r["what"] for r in cited.values() if r]), cited)
 
 
 #: Lo que un aviso de lluvias de verdad nombra de paso (ráfagas, granizo, El Niño). Cualquier otro peligro de más, como un
 #: tsunami, cuenta: si nadie más lo dice, el aviso no está respaldado.
 ALONGSIDE = frozenset({"viento", "frio", "enso"})
+RAIN, GENERIC = "lluvias intensas", "lluvias en curso"
+_RAIN_RE = re.compile(r"precipitaci|lluvi", re.I)
 
 
 def _claims(hz: list[str], title: str) -> set[str]:
-    """Los peligros que dice una entrada, también los que el boletín no sigue. «Lluvias en curso» es como se nombra un aviso sin
-    asunto («Aviso meteorológico N° 533»): son lluvias."""
-    words = {"lluvias intensas" if w == "lluvias en curso" else w for w in hazard_words(hz, title)}
+    """Los peligros que el boletín publica de una entrada, también los que no sigue. «Lluvias en curso» es como se nombra un
+    aviso sin asunto («Aviso meteorológico N° 533»): se leen lluvias, y eso es lo que hay que respaldar."""
+    words = {RAIN if w == GENERIC else w for w in hazard_words(hz, title)}
     return words | {h for h in hz if h not in FEN_HAZARDS and h not in ALONGSIDE}
+
+
+def _says(hz: list[str], title: str, cited: list[set[str]]) -> set[str]:
+    """Los peligros con los que una entrada puede respaldar a otra. Un aviso sin asunto puede ser de calor: dice lluvias solo si
+    lo dice su título, o los mapas o la fila de la tabla que cita."""
+    generic = GENERIC in hazard_words(hz, title) and not _RAIN_RE.search(title) and not any(RAIN in what for what in cited)
+    return _claims(hz, title) - ({RAIN} if generic else set())
 
 
 def _hazards_in(title: str) -> set[str]:
     """Los peligros que nombra el título oficial de un aviso; vacío si no son de los que sigue el boletín."""
     hz = hazards_of(title)
-    return _claims(hz, title) if is_fen({"hazards": hz, "title": title}) else set()
+    return _says(hz, title, []) if is_fen({"hazards": hz, "title": title}) else set()
 
 
 def _table_record(it: dict) -> Optional[dict]:
     """Lo que dice la tabla de avisos del SENAMHI, no quien la cita: el peligro y los departamentos que nombra el título de
-    la fila, y sus fechas."""
+    la fila, y sus fechas. Su nivel, si es el de la entrada (``basisUrl``); si no, solo que el aviso existe (0)."""
     row = it.get("aviso") or {}
     title = row.get("title") or ""
-    return {"what": _hazards_in(title), "from": iso(row.get("from")), "until": iso(row.get("until")), "says": rank_of(it),
-            "ranks": {d: rank_of(it) for d in corroboracion.named_departments(title, DEP_NAMES)}} if title else None
+    if not title:
+        return None
+    rank = rank_of(it) if (it.get("severity") or {}).get("basisUrl") == row.get("url") else 0
+    ranks = dict.fromkeys([corroboracion.WHOLE, *corroboracion.named_departments(title, DEP_NAMES)], rank)
+    return {"what": _hazards_in(title), "from": iso(row.get("from")), "until": iso(row.get("until")), "ranks": ranks, "ever": ranks}
 
 
 def _edge(pick, days: list[dict], field: str) -> Optional[str]:
     """La primera o la última fecha (``pick``: ``min`` o ``max``) de los mapas de un aviso."""
     return pick(filter(None, (iso(z.get(field)) for z in days)), default=None)
-
-
-def _top_level(days: list[dict]) -> int:
-    """El nivel más alto que dibujan los mapas en algún lugar, contando los días que ya pasaron."""
-    return max((int(k) for z in days for k, where in z["levels"].items() if where), default=0)
 
 
 def _maps_record(it: dict, ev: dict) -> Optional[dict]:
@@ -449,15 +476,15 @@ def _maps_record(it: dict, ev: dict) -> Optional[dict]:
     if not days or not ev["depRanks"]:
         return None
     what = {h for z in days for h in _hazards_in(FEN_WORDS.get(z.get("fen"), ""))}
-    return {"what": what, "ranks": ev["depRanks"], "says": _top_level(days),
+    return {"what": what, "ranks": ev["depRanks"], "ever": by_unit(all_levels(it), 2),
             "from": _edge(min, days, "from"), "until": _edge(max, days, "until")}
 
 
 def _late_rivers(items: Optional[list[dict]], now: datetime) -> list[dict]:
     """Los avisos de ríos que otro canal repitió y ya no están activos: siguen valiendo para el del mismo número."""
     late = [it for it in items or [] if corroboracion.river_number(it) and phase(it, now) == "reciente"]
-    gone = {"id": None, "phase": "reciente", "from": None, "until": None}
-    return [w for it in late for w in corroboracion.witnesses(it, {**gone, "deps": _places(it)[0]}, _claims(it.get("hazards") or [], it["title"]), {})]
+    gone = {"id": None, "phase": "reciente", "from": None, "until": None, "depRanks": {}}
+    return [w for it in late for w in _witnesses(it, {**gone, "deps": _places(it)[0], "said": _places(it)[0]})]
 
 
 def _unread_channels(group: dict, sources: list[dict]) -> list[str]:
@@ -470,6 +497,7 @@ def _unread_channels(group: dict, sources: list[dict]) -> list[str]:
 def _mark_sources(evs, wits: list[dict], now: datetime) -> None:
     for ev in evs:
         corroboracion.mark(ev, wits, rank_in, DEP_NAMES, now)
+        del ev["said"], ev["named"]
 
 
 def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict], int]:
@@ -495,7 +523,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         av = it.get("aviso") or {}
         key = f"senamhi-aviso-{av.get('year')}-{av.get('num')}" if av.get("num") else str(it.get("id"))
         zf = zone_fields(it, now)
-        deps = _zone_deps(zf.pop("_levels"), deps)
+        said, deps = deps, _zone_deps(zf.pop("_levels"), deps)
         sev = it.get("severity") or {}
         ev = {
             "key": key, "id": it.get("id"), "institution": it.get("institution"), "issuer": issuer_of(it), "alsoBy": [],
@@ -506,7 +534,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             "kind": it.get("kind"), "phase": ph, "from": iso((it.get("valid") or {}).get("from")),
             "until": iso((it.get("valid") or {}).get("until")), "date": iso(it.get("date")), "deps": deps,
             "places": fine[:8], "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
-            **zf,
+            "said": said, "named": _named(it), **zf,
         }
         wits += _witnesses(it, ev)
         old = merged.get(key)
@@ -519,7 +547,6 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         main["rank"] = max(main["rank"], other["rank"])
         if not main["level"] and other["level"]:
             main["level"], main["scale"] = other["level"], other["scale"]
-        main["deps"] = list(dict.fromkeys(main["deps"] + other["deps"]))
         merge_zone_ranks(main, other)
         main["places"] = list(dict.fromkeys(main["places"] + other["places"]))[:8]
         if "cancelado" in (main["phase"], other["phase"]):
@@ -799,11 +826,24 @@ def clean_state(st: Any) -> Optional[dict]:
     return out if out["deps"] or out["events"] or out["enfen"]["status"] else None
 
 
-def _flag(single: str) -> dict:
-    """``{"single": «leído solo en…»}`` en el cambio, para que n8n conserve la marca al juntar los de varias ediciones y
-    para quitarla cuando otro canal lo respalde (``corroboracion.refresh``). También en un departamento que baja y sigue en
-    naranja: no se escribe en su frase, pero si entre dos correos subió más de lo que bajó, la frase junta es de subida."""
-    return {"single": single} if single else {}
+def _flag(single: str, proof: dict) -> dict:
+    """``{"single": «leído solo en…»}`` en el cambio, para que n8n conserve la marca al juntar los de varias ediciones, y
+    ``proof``, lo que dijo, para quitarla cuando otro canal diga lo mismo (``corroboracion.refresh``). También en un
+    departamento que baja y sigue en naranja: no se escribe en su frase, pero si entre dos correos subió más de lo que bajó, la
+    frase junta es de subida."""
+    return {"single": single, "proof": proof} if single else {}
+
+
+def _dep_change(s: dict, before: int, doc: dict) -> dict:
+    """El cambio de nivel de un departamento, con su marca si nadie más da ese nivel ahí."""
+    now, evs = s["rank"], doc.get("events") or []
+    up, single = now > before, _dep_single(doc, s["code"], now)
+    hazards = corroboracion.dep_hazards(evs, s["code"], now, rank_in)[:3]
+    proof = {"what": hazards, "from": None, "until": None, "loose": corroboracion.dep_loose(evs, s["code"], now, rank_in)}
+    text = (f"{s['name']} {'sube' if up else 'baja'} de {LEVELS[before][1].lower()} a {LEVELS[now][1].lower()}"
+            + _aside(single, up) + (f": {join_es(hazards)}" if up and hazards else "") + ".")
+    return {"rule": "departamento-sube" if up else "departamento-baja", "dep": s["code"], "deps": [s["code"]], "from": before,
+            "tier": "inmediata" if up and now >= 2 else "resumen", "rank": now, "text": text, **_flag(single, proof)}
 
 
 def _dep_single(doc: dict, code: str, rank: int) -> str:
@@ -833,19 +873,11 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
                     "text": f"Nuevo escenario de riesgo del CENEPRED (N° {cur['escenario']}, {month(sc.get('from'))} a {month(sc.get('until'))})."})
     pd = prev.get("deps") or {}
     for s in doc.get("segments") or []:
-        a, b = pd.get(s["code"], -1), s["rank"]
-        if a == b:
-            continue
-        up = b > a
-        single = _dep_single(doc, s["code"], b)
-        txt = (f"{s['name']} {'sube' if up else 'baja'} de {LEVELS[a][1].lower()} a {LEVELS[b][1].lower()}"
-               + _aside(single, up) + (f": {join_es(s['hazards'][:3])}" if up and s["hazards"] else "") + ".")
-        out.append({"rule": "departamento-sube" if up else "departamento-baja", "dep": s["code"], "deps": [s["code"]], "from": a,
-                    "tier": "inmediata" if up and b >= 2 else "resumen", "rank": b, "text": txt, **_flag(single)})
+        if pd.get(s["code"], -1) != s["rank"]:
+            out.append(_dep_change(s, pd.get(s["code"], -1), doc))
     pev = prev.get("events") or {}
     for e in doc.get("events") or []:
         old = pev.get(e["key"])
-        place = join_es([DEP_NAMES[d] for d in e["deps"][:3]]) + (" y más" if len(e["deps"]) > 3 else "")
         if e["phase"] == "cancelado":
             if old and old.get("phase") != "cancelado":
                 out.append({"rule": "aviso-cancelado", "tier": "inmediata" if old.get("rank", 0) >= 2 else "resumen",
@@ -853,27 +885,37 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
                             # Solo ella dice que un aviso se canceló (``phase``): se nombra, y no hay nada que respaldar.
                             "text": f"Cancelado: {e['title']} ({issuer(e)}; según {corroboracion.TABLE})."})
             continue
-        if old is None:
-            out.append({"rule": "aviso-nuevo", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
-                        "deps": e["deps"], "key": e["key"], **_flag(its_channel(e)),
-                        # La marca va tras el lugar: el asunto del correo corta el texto a los 90 caracteres.
-                        "text": f"{new_aviso(e)}: {e['what']} en {place}" + _aside(its_channel(e))
-                                + (f", desde {when(e['from'])}" if e["phase"] == "proxima" and e["from"] else
-                                   f", hasta {when(e['until'])}" if e["until"] else "") + "."})
-        elif e["rank"] > old.get("rank", 0):
-            out.append({"rule": "aviso-sube", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
-                        "deps": e["deps"], "key": e["key"], **_flag(e["single"]),
-                        "text": f"Sube a {lower_first(e['level'])}: {e['title']} ({issuer(e)}){_aside(e['single'])}."})
-        elif old.get("phase") == "proxima" and e["phase"] in ("vigente", "en-curso"):
-            # El aviso esperado ya rige: cambia el «cuándo» del departamento aunque el nivel sea el mismo.
-            out.append({"rule": "aviso-empieza", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
-                        "deps": e["deps"], "key": e["key"], **_flag(e["single"]),
-                        "text": f"Ya rige: {e['title']} ({issuer(e)}){_aside(e['single'])}"
-                                + (f", hasta {when(e['until'])}" if e["until"] else "") + "."})
+        out += _aviso_change(e, old)
     out = fold_departments(out)
     order = {"inmediata": 0, "resumen": 1}
     out.sort(key=lambda c: (order.get(c["tier"], 2), -c.get("rank", 0)))
     return out
+
+
+def _rises_with(aviso: dict, dep: dict) -> bool:
+    """¿El departamento sube por ese aviso, y su marca, si la tiene, está también en la frase del aviso? Si no, juntarlos la
+    borraría."""
+    if dep["rule"] != "departamento-sube" or dep["rank"] != aviso.get("rank"):
+        return False
+    return not dep.get("single") or dep["dep"] in (aviso.get("proof") or {}).get("loose", {})
+
+
+def _aviso_change(e: dict, old: Optional[dict]) -> list[dict]:
+    """El cambio de un aviso, si es nuevo, subió o ya rige (ese cambia el «cuándo» del departamento aunque el nivel sea el
+    mismo); ``[]`` si nada de eso."""
+    until = f", hasta {when(e['until'])}" if e["until"] else ""
+    if old is None:
+        rule, head = "aviso-nuevo", new_aviso(e)
+        until = f", desde {when(e['from'])}" if e["phase"] == "proxima" and e["from"] else until
+    elif e["rank"] > old.get("rank", 0):
+        rule, head = "aviso-sube", f"Sube a {lower_first(e['level']) or LEVELS[e['rank']][1].lower()} el aviso {issued_by(e)}".rstrip()
+    elif old.get("phase") == "proxima" and e["phase"] in ("vigente", "en-curso"):
+        adj, note = level_words(e.get("level"))
+        rule, head = "aviso-empieza", " ".join(filter(None, [f"Ya rige el aviso{adj}", issued_by(e)])) + note
+    else:
+        return []
+    return [{"rule": rule, "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"], "deps": e["deps"], "key": e["key"],
+             **_flag(its_channel(e), corroboracion.proof(e)), "text": f"{head}{_what_and_where(e)}{until}."}]
 
 
 def fold_departments(changes: list[dict]) -> list[dict]:
@@ -893,7 +935,7 @@ def fold_departments(changes: list[dict]) -> list[dict]:
         for i, d in enumerate(deps):
             if i in used or d["dep"] not in (a.get("deps") or []):
                 continue
-            if up and d["rule"] == "departamento-sube" and d["rank"] == a.get("rank"):
+            if up and _rises_with(a, d):
                 used.add(i)
                 extra.setdefault(id(a), []).append(d)
             elif not up and d["rule"] == "departamento-baja":

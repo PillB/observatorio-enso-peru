@@ -49,6 +49,19 @@ los casos conocidos, y lo que nadie había previsto salía como si estuviera con
   sigue? Fixed: también cuenta.
 - **La versión vetada, con las pruebas nuevas:** fallan 22 de 34.
 
+La cuarta, ya con la marca como lo normal, se vetó dos veces de siete. Un rojo de verdad en Tumbes todavía respaldaba uno
+de Lima cuando el nivel no era hoy el de ningún departamento, porque ahí se miraba el aviso entero y no el lugar; y un cambio de
+ayer perdía su marca cuando el aviso de hoy ya hablaba de otra región. La prueba de las 58 800 combinaciones no lo vio porque lo que
+yo escribí a mano como verdad no tenía lugar ni nivel: decía quién habla de lluvias, no dónde ni cuánto. Además daba por
+cierto que un aviso sin asunto es de lluvias, y uno real de calor servía de segundo canal. Se conservó la premisa y se cambió:
+
+- **Qué se compara:** todo se prueba lugar por lugar y con su nivel, también el nivel que ya pasó, y el aviso entero deja de existir
+  como caso aparte. Cada cambio guarda lo que dijo, y su marca se quita solo si hoy otro canal dice eso mismo.
+- **Qué se escribe:** la frase de un cambio se arma con lo que se comprobó y no con el título del mensaje.
+- **Qué se prueba:** la verdad escrita a mano dice canal, peligro, departamento y nivel de hoy y de antes. Son 126 000 combinaciones de un
+  aviso (la suite corre 9 000), lo mismo para los departamentos que suben, y pares de ediciones seguidas. La versión vetada falla en 841 de
+  15 000 combinaciones; la nueva, en ninguna de las 126 000 ni de 40 000 pares.
+
 **Decision red team: nombrar el canal o esperar a la segunda fuente**
 
 Alternativas: esperar a la segunda fuente oficial; esperar un plazo corto y mandarlo igual; mandarlo al momento con la
@@ -115,6 +128,8 @@ lugar; borrarla a los 30 días (elegida).
 - Los códigos de una fuente no siempre se escriben igual: el SENAMHI manda la lluvia como `1` y como `01`. Se comparan sin el
   cero, y uno desconocido abre una incidencia en vez de contar como «otro peligro».
 - Una prueba con un aviso inventado tiene que pasar por lo mismo que la corrida: aquí le faltaban los mapas.
+- Una prueba de propiedades vale lo que vale la verdad que tiene escrita. Si no dice dónde ni cuánto, no puede ver un error de
+  lugar o de nivel, por muchas combinaciones que corra.
 - El enlace del formulario a «Sus datos» abría la portada: el sitio lee toda dirección con `#` como una pestaña. Ninguna
   prueba lo pulsaba.
 - El aviso de privacidad nombraba menos servicios de los que tocan la dirección, y ninguna prueba lo comparaba con el

@@ -219,10 +219,21 @@ def active_levels(item: dict, now) -> dict[str, int]:
     """Distrito → nivel más alto (1 a 3) de las zonas de un aviso que aún no terminan a la hora ``now``. Un día ya
     pasado no pinta (un aviso de tres días con rojo solo el primero es amarillo desde el segundo). Un rango fuera de
     1 a 3 o un código que no es de distrito se ignora."""
+    return _highest(z for z in _zones(item) if _zone_live(z, now))
+
+
+def all_levels(item: dict) -> dict[str, int]:
+    """Lo mismo que ``active_levels``, contando los días que ya pasaron."""
+    return _highest(_zones(item))
+
+
+def _zones(item: dict) -> list[dict]:
+    return [z for z in (item.get("detail") or {}).get("zones") or [] if isinstance(z, dict)]
+
+
+def _highest(zones) -> dict[str, int]:
     out: dict[str, int] = {}
-    for z in (item.get("detail") or {}).get("zones") or []:
-        if not isinstance(z, dict) or not _zone_live(z, now):
-            continue
+    for z in zones:
         for c, rank in _zone_ranks(z.get("levels") or {}):
             if out.get(c, 0) < rank:
                 out[c] = rank

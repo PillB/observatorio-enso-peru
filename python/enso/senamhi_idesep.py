@@ -111,7 +111,18 @@ def _map_meta(k: int, feats: list) -> dict:
 
 
 def read_maps(get: Get, num: int, year: int) -> tuple[list[dict], str]:
-    """Los mapas del aviso (``k``, ``from``, ``until``, ``ranks``, ``unread``) y, si no se pudo leer, por qué."""
+    """Los mapas del aviso (``k``, ``from``, ``until``, ``ranks``, ``unread``) y, si no hay, por qué."""
+    maps, error = _ask_maps(get, num, year)
+    return maps, error or _why_none(maps, num, year)
+
+
+def _why_none(maps: list[dict], num: int, year: int) -> str:
+    """Respondió, y todavía no publica los mapas de ese aviso: no es que no se pudieran leer."""
+    return "" if maps else f"el aviso {num}-{year} no tiene mapas en el GeoServer del SENAMHI"
+
+
+def _ask_maps(get: Get, num: int, year: int) -> tuple[list[dict], str]:
+    """Los mapas del aviso y, si alguno no se pudo leer, por qué; ``[], ""`` si el aviso no tiene."""
     maps = []
     for k in range(1, MAX_MAPS + 1):
         body = get(map_url(num, year, k, geometry=False))
@@ -125,16 +136,7 @@ def read_maps(get: Get, num: int, year: int) -> tuple[list[dict], str]:
         if not feats:
             break
         maps.append(_map_meta(k, feats))
-    return maps, ("" if maps else f"el aviso {num}-{year} {NO_MAPS}")
-
-
-#: Respondió, y todavía no publica los mapas de ese aviso: no es que no se pudieran leer.
-NO_MAPS = "no tiene mapas en el GeoServer del SENAMHI"
-
-
-def failed(res: dict) -> bool:
-    """¿Algún mapa pedido no se pudo leer? ``res``: el resumen de ``apply``."""
-    return any(not p.endswith(NO_MAPS) for p in res["problems"])
+    return maps, ""
 
 
 def zones_of(get: Get, num: int, year: int, k: int) -> Optional[dict[str, int]]:
@@ -294,6 +296,8 @@ class Reader:
         self.maps: dict[tuple[int, int], tuple[list[dict], str]] = {}
         self.zones: dict[tuple[int, int, int], Optional[dict[str, int]]] = {}
         self.problems: list[str] = []
+        #: Algún mapa pedido no se pudo leer (que un aviso no tenga mapas no cuenta).
+        self.failed = False
         #: El GeoServer ya no respondió en esta corrida: no se le pide más (cada pedido esperaría su tiempo límite).
         self.down = False
 
@@ -301,7 +305,9 @@ class Reader:
         if (num, year) not in self.maps:
             if self.down:
                 return [], "omitido: el GeoServer del SENAMHI no respondió antes en esta corrida"
-            self.maps[(num, year)] = read_maps(self._ask, num, year)
+            maps, error = _ask_maps(self._ask, num, year)
+            self.failed = self.failed or bool(error)
+            self.maps[(num, year)] = maps, error or _why_none(maps, num, year)
         return self.maps[(num, year)]
 
     def _ask(self, url: str) -> Optional[bytes]:
@@ -347,6 +353,7 @@ def _set_zones(alert: dict, reader: Reader, num: int, year: int, maps: list[dict
             continue  # un día solo con nivel 1: sin zonas de aviso
         levels = reader.zones_for(num, year, m["k"])
         if levels is None:
+            reader.failed = True
             reader.problems.append(f"no se pudo leer la geometría del mapa {m['k']} del aviso {num}-{year}")
             return
         days.append(_day(m, levels))
@@ -373,12 +380,14 @@ def _apply_one(a: dict, reader: Reader, borrowed: dict[str, int]) -> Optional[bo
 
 def apply(alerts: list[dict], get: Get) -> dict:
     """Da nivel y zonas a los avisos meteorológicos del SENAMHI (del COEN y de Telegram). Las zonas solo a los vigentes
-    y próximos (los demás no se pintan). Devuelve un resumen: cuántos se leyeron, cuántos no y por qué."""
+    y próximos (los demás no se pintan). Devuelve un resumen: cuántos se leyeron, cuántos no, por qué (los seis primeros) y
+    si algún mapa pedido no se pudo leer (``failed``)."""
     reader = Reader(get)
     borrowed = borrow_numbers(alerts)
     scan_numbers(alerts, reader, borrowed)
     results = [_apply_one(a, reader, borrowed) for a in alerts]
-    return {"read": results.count(True), "skipped": results.count(False), "problems": reader.problems[:6], **_new_words(reader)}
+    return {"read": results.count(True), "skipped": results.count(False), "problems": reader.problems[:6],
+            "failed": reader.failed, **_new_words(reader)}
 
 
 def _new_words(reader: "Reader") -> dict:

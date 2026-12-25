@@ -849,7 +849,7 @@ def test_a_cancelled_or_lower_warning_does_not_announce_a_red_one(dec_items):
 def test_the_note_gives_each_place_its_own_level():
     """Rojo en Lima, que llevan dos canales, y naranja en Ica, que dice solo el mensaje: la nota no puede decir «Ica, rojo»."""
     e = {**_event(_news([_fake_telegram(detail=_maps("1"))]), "alert-falso"), "depRanks": {"15": 3, "11": 2}, "deps": ["15", "11"],
-         "alone": {"11": IN_TELEGRAM}, "single": f"en Ica, leído solo en {IN_TELEGRAM}"}
+         "alone": {"11": IN_TELEGRAM}, "loose": {"11": {"rank": 2, "in": [IN_TELEGRAM]}}, "single": f"en Ica, leído solo en {IN_TELEGRAM}"}
     assert B.corroboracion.note([e], B.DEP_NAMES, B.rank_in)["items"] == [f"lluvias intensas en Ica, naranja (leído solo en {IN_TELEGRAM})"]
 
 
@@ -957,8 +957,10 @@ def test_the_mark_goes_away_from_a_department_that_went_up(dec_items):
     """También en el departamento que subió solo por ese aviso, y sin edición nueva de por medio."""
     feed = _feed([dec_items[RAIN_24H], dec_items[RED_RIVER], dec_items[TELEGRAM]])
     later = B.build(feed, {}, None, DEC, _news([dec_items[RAIN_24H]]))
-    c = {"rule": "departamento-sube", "dep": "14", "rank": 3, "single": "leído solo en X", "text": "Lambayeque sube de amarillo a rojo (leído solo en X): lluvias."}
-    held = {**later, "changes": [c, {**c, "dep": "16", "text": "Loreto (leído solo en X)."}]}
+    def rise(dep, text):
+        proof = {"what": ["lluvias intensas"], "from": None, "until": None, "loose": {dep: {"rank": 3, "in": ["X"], "alone": True}}}
+        return {"rule": "departamento-sube", "dep": dep, "rank": 3, "single": "leído solo en X", "text": text, "proof": proof}
+    held = {**later, "changes": [rise("14", "Lambayeque sube de amarillo a rojo (leído solo en X): lluvias."), rise("16", "Loreto (leído solo en X).")]}
     again = B.build(feed, {}, None, DEC, held)
     assert [x["text"] for x in again["changes"]] == ["Lambayeque sube de amarillo a rojo: lluvias.", "Loreto (leído solo en X)."]
 
@@ -1001,22 +1003,26 @@ def _high_with_places(dec_items):
 
 
 def _second_edition(it, before):
-    """[(título, texto del cambio)] de la edición que sigue a otra donde el aviso estaba como dice ``before``."""
+    """[(lo que va antes de la marca, texto del cambio)] de la edición que sigue a otra donde el aviso estaba como dice ``before``."""
     prev = copy.deepcopy(B.build(_feed([it]), {}, None, DEC))
     for old in prev["state"]["events"].values():
         old.update(before)
-    cancelled = {**it, "aviso": {"cancelled": True}, "kind": "pronostico"}
-    doc = B.build(_feed([cancelled if before == {"phase": "vigente"} else it]), {}, None, DEC, prev)
-    return [(doc["events"][0]["title"], c["text"]) for c in doc["changes"] if c["rule"].startswith("aviso-")]
+    gone = before == {"phase": "vigente"}
+    doc = B.build(_feed([{**it, "aviso": {"cancelled": True}, "kind": "pronostico"} if gone else it]), {}, None, DEC, prev)
+    if not doc["events"]:
+        return []  # ya no regía a esa hora
+    e = doc["events"][0]
+    head = e["title"] if gone else f"{e['what']} en {B.DEP_NAMES[e['deps'][0]]}"
+    return [(head, c["text"]) for c in doc["changes"] if c["rule"].startswith("aviso-")]
 
 
-@pytest.mark.parametrize("before, start", [({"rank": 0}, "Sube a "), ({"phase": "proxima"}, "Ya rige: "), ({"phase": "vigente"}, "Cancelado: ")])
-def test_the_title_comes_before_the_mark_in_every_subject(dec_items, before, start):
-    """Al subir, empezar o cancelarse, el título (que dice dónde) va antes de decir en qué canal se leyó."""
+@pytest.mark.parametrize("before, start", [({"rank": 0}, "Sube a "), ({"phase": "proxima"}, "Ya rige el aviso "), ({"phase": "vigente"}, "Cancelado: ")])
+def test_what_and_where_come_before_the_mark_in_every_subject(dec_items, before, start):
+    """Al subir, empezar o cancelarse, el peligro y el lugar van antes de decir en qué canal se leyó."""
     said = [pair for it in _high_with_places(dec_items) for pair in _second_edition(it, before)]
-    for title, text in said:
-        head = re.split(r"\(leído|\(SENAMHI", text)[0]
-        assert head.startswith(start) and title in head, text
+    for head, text in said:
+        first = re.split(r"\(leído|\(SENAMHI", text)[0]
+        assert first.startswith(start) and head in first, text
     assert len(re.findall("leído solo|según la tabla", " ".join(text for _, text in said))) >= 4
 
 

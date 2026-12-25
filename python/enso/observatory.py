@@ -2733,12 +2733,17 @@ def zone_levels(feed: dict, fetcher, log: EventLog) -> None:
         try:
             res = idesep.apply(items, _idesep_get(fetcher))
         except Exception as exc:  # noqa: BLE001 — sin zonas, los avisos quedan con lo que tenían
-            res = {"read": 0, "skipped": 0, "problems": [f"{type(exc).__name__}: {exc}"[:200]], "unread": [], "newFen": []}
+            res = {"read": 0, "skipped": 0, "problems": [f"{type(exc).__name__}: {exc}"[:200]], "failed": True, "unread": [], "newFen": []}
         group["zonesFrom"] = {"source": "idesep", "read": res["read"], "skipped": res["skipped"]}
-        if idesep.failed(res):
+        if res["failed"]:
             group["unread"] = [*(group.get("unread") or []), "los mapas de algún aviso del SENAMHI"]
         _log_idesep(res, log)
     idesep.short_term(items)
+
+
+def _codes(values: list[str]) -> str:
+    """Los cinco primeros valores que mandó un servidor, para una línea del registro: solo letras, cifras, espacios y guiones."""
+    return ", ".join(re.sub(r"[^\w -]", "?", v)[:20] for v in values[:5])
 
 
 def _log_idesep(res: dict, log: EventLog) -> None:
@@ -2755,10 +2760,10 @@ def _log_idesep(res: dict, log: EventLog) -> None:
     if res["unread"]:
         log.add("warning", "senamhi-idesep", "parse", "idesep-level-vocab",
                 f"Los mapas de avisos del SENAMHI traen niveles fuera de la escala «Nivel 1» a «Nivel 4»: "
-                f"{', '.join(res['unread'][:5])}. Esas zonas no se pintan: revisar enso/senamhi_idesep.py.")
+                f"{_codes(res['unread'])}. Esas zonas no se pintan: revisar enso/senamhi_idesep.py.")
     if res["newFen"]:
         log.add("warning", "senamhi-idesep", "parse", "idesep-fen-vocab",
-                f"Los mapas de avisos del SENAMHI traen un fenómeno que no se conoce (cod_fen {', '.join(res['newFen'][:5])}). "
+                f"Los mapas de avisos del SENAMHI traen un fenómeno que no se conoce (cod_fen {_codes(res['newFen'])}). "
                 "Esos mapas no respaldan ningún aviso del boletín: agregarlo a FEN_WORDS o a KNOWN_FEN en enso/senamhi_idesep.py.")
 
 

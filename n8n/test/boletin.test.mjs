@@ -60,16 +60,19 @@ test('un cambio inmediato sale ya y junta los cambios de todas las ediciones nue
 
 test('si el recorte del asunto se lleva la marca, queda la corta', () => {
   const subject = (text, single) => L.decide(doc(6, [{ edition: 6, changes: [{ ...imm(text), single }] }]), CFG, { lastEdition: 5 }, NOW).subject;
-  const long = 'Ya rige: SENAMHI: del 24 al 26 de diciembre, se esperan lluvias extremas y huaicos en Lima y Callao, aviso rojo';
-  const cut = '[Aviso] Ya rige: SENAMHI: del 24 al 26 de diciembre, se esperan lluvias extremas y huaicos en…';
-  for (const one of ['leído solo en su Telegram', 'en Lima, leído solo en su Telegram; en Ica, leído en varios canales, pero no su nivel ahí', 'leído en un solo canal en cada lugar']) {
-    assert.equal(subject(`${long} (${one}).`, one), `${cut} · leído en un solo canal · Boletín El Niño N° 6`);
-  }
-  const loose = 'leído en su Telegram y el portal del INDECI, pero no en qué lugares';
-  assert.equal(subject(`${long} (${loose}).`, loose), `${cut} · no todo se leyó en dos canales · Boletín El Niño N° 6`);
+  const long = 'Ya rige el aviso rojo del SENAMHI: lluvias intensas, huaicos y activación de quebradas en Lima, Callao e Ica';
+  const cut = '[Aviso] Ya rige el aviso rojo del SENAMHI: lluvias intensas, huaicos y activación de quebradas…';
+  const tags = {
+    'leído solo en su Telegram': 'leído en un solo canal', 'leído en un solo canal en cada lugar': 'leído en un solo canal',
+    'en Lima, leído solo en su Telegram; en Ica, leído en varios canales, pero no su nivel ahí': 'en parte, leído en un solo canal',
+    'leído en su Telegram y el portal del INDECI, pero no en qué lugares': 'falta leer su nivel o sus lugares',
+  };
+  for (const [mark, tag] of Object.entries(tags)) assert.equal(subject(`${long} (${mark}).`, mark), `${cut} · ${tag} · Boletín El Niño N° 6`);
   // Si cabe entera no se repite, y sin marca no se agrega nada.
   assert.equal(subject('Nuevo aviso rojo: lluvias en Lima (leído solo en su Telegram).', 'leído solo en su Telegram'), '[Aviso] Nuevo aviso rojo: lluvias en Lima (leído solo en su Telegram) · Boletín El Niño N° 6');
   assert.equal(subject(`${long}.`, undefined), `${cut} · Boletín El Niño N° 6`);
+  // Un departamento que baja guarda su marca, pero su frase no la dice: el asunto tampoco.
+  assert.equal(subject('Lima baja de rojo a naranja.', 'leído solo en su Telegram'), '[Aviso] Lima baja de rojo a naranja · Boletín El Niño N° 6');
 });
 
 test('un correo de cambios no repite el boletín: sin el detalle ni el ENFEN si no cambió', () => {

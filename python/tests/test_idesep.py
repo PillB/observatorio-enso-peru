@@ -123,7 +123,7 @@ def _coen(num: int, start: str, until: str, **kw) -> dict:
 def test_apply_gives_level_and_zones_of_the_cited_aviso():
     a = _coen(528, "2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")
     res = S.apply([a], _get({(528, 1): _map(528)}))
-    assert res == {"read": 1, "skipped": 0, "problems": [], "unread": [], "newFen": []}
+    assert res == {"read": 1, "skipped": 0, "problems": [], "failed": False, "unread": [], "newFen": []}
     assert a["severity"]["label"] == "Nivel 2" and a["severity"]["rank"] == 1 and "levelStatus" not in a
     (day,) = a["detail"]["zones"]
     assert day["map"] == 1 and day["from"] == "2026-12-19T05:00:00Z" and set(day["levels"]) == {"1"}
@@ -153,6 +153,19 @@ def test_a_phenomenon_code_is_read_with_or_without_its_zero_and_a_new_one_is_log
     assert bool(said) is bool(new) and all(c in said[0].message for c in new)
 
 
+def test_what_the_server_sends_cannot_add_lines_to_the_log(monkeypatch):
+    """Un código o un nivel que nadie conoce va al registro, y de ahí a un issue: solo letras, cifras y guiones, y corto."""
+    data = _map(528)
+    for f in data["features"]:
+        f["properties"].update(cod_fen="9\n::error::@alguien " + "x" * 50, nivel="Nivel <b>\n9")
+    monkeypatch.setattr(observatory, "_idesep_get", lambda fetcher: _get({(528, 1): data}))
+    log = EventLog()
+    observatory.zone_levels({"groups": [{"id": "alertas", "items": [_coen(528, "2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")]}]}, object(), log)
+    said = {e.code: e.message for e in log.events}
+    assert "cod_fen 9???error???alguien )" in said["idesep-fen-vocab"].replace("alguien x)", "alguien )")
+    assert "«Nivel 4»: Nivel ?b??9." in said["idesep-level-vocab"]
+
+
 def test_maps_of_another_aviso_with_the_same_number_are_rejected():
     # El número vuelve a 1 cada año: mapas que empiezan otro día no son del aviso citado.
     a = _coen(528, "2026-03-02T05:00:00Z", "2026-03-04T04:59:59Z")
@@ -174,7 +187,8 @@ SOME_MAPS = "los mapas de algún aviso del SENAMHI"
     (lambda url: _get({(528, 1): _map(528)})(url), [TABLE]),
     (lambda url: None, [TABLE, SOME_MAPS]),
     (lambda url: _get({})(url), [TABLE]),
-], ids=["los-leyó", "no-respondió", "respondió-que-aún-no-hay"])
+    (lambda url: url.no_existe, [TABLE, SOME_MAPS]),
+], ids=["los-leyó", "no-respondió", "respondió-que-aún-no-hay", "falló-el-programa"])
 def test_the_feed_says_that_the_table_or_the_maps_were_not_read(monkeypatch, get, unread):
     """Sin eso, la nota «leído en un solo canal» no podría decir que faltó leer los que dan el nivel. Un aviso que todavía no
     tiene mapas no es una falla de lectura."""
@@ -185,6 +199,32 @@ def test_the_feed_says_that_the_table_or_the_maps_were_not_read(monkeypatch, get
     monkeypatch.setattr(observatory, "_idesep_get", lambda fetcher: get)
     observatory.zone_levels(feed, object(), EventLog())
     assert group["unread"] == unread
+
+
+def test_a_map_that_failed_is_not_lost_behind_six_warnings_without_maps():
+    """El resumen guarda seis causas: que falte leer uno no se puede deducir de ellas."""
+    days = ("2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")
+    without = [_coen(n, *days) for n in range(501, 508)]
+    good = _get({})
+    assert S.apply(without, good)["failed"] is False
+    def broken(url):
+        return b"<html>" if "qry:522_" in url else good(url)
+
+    res = S.apply([*without, _coen(522, *days)], broken)
+    assert res["failed"] is True and len(res["problems"]) == 6 and not any("522" in p for p in res["problems"])
+    assert S.apply([_coen(522, *days), *without], broken)["failed"] is True, "que los siguientes respondan no lo arregla"
+
+
+def test_a_map_whose_outline_cannot_be_read_counts_as_a_failure():
+    """Se leyó el nivel y no dónde rige: el boletín tiene que decir que faltó."""
+    served, asked = _get({(528, 1): _map(528)}), []
+
+    def no_outline(url):
+        asked.append(url)
+        return served(url) if len(asked) < 3 else None  # los datos del mapa 1, que no hay mapa 2, y su contorno
+    a = _coen(528, "2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")
+    res = S.apply([a], no_outline)
+    assert res["failed"] is True and a["severity"]["label"] == "Nivel 2" and "detail" not in a and "geometría" in res["problems"][0]
 
 
 def test_table_level_is_kept_and_a_different_map_level_is_noted():

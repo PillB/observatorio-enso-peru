@@ -105,8 +105,8 @@ lleva un solo canal, dice cuál: «Nuevo aviso del SENAMHI (nivel 4): lluvias in
 Telegram), hasta…». Sale en la lista de cambios, en el texto para WhatsApp («Leído por ahora en un solo canal oficial:
 Lima») y en una nota del correo y de la hoja que explica qué quiere decir y pide no esperar otra confirmación
 (`python/enso/corroboracion.py`). En el asunto, que n8n corta a los 90 caracteres, van primero el peligro y el lugar: si la
-marca no cabe, termina en «· leído en un solo canal». «Leído solo en…» dice dónde lo leyó el observatorio: sigue siendo cierto
-si otra fuente no respondió. La nota nombra los canales del SENAMHI, el INDECI y la DHN que no se pudieron leer en esa
+marca no cabe, termina en «· leído en un solo canal», «· en parte, leído en un solo canal» o «· falta leer su nivel o sus
+lugares». «Leído solo en…» dice dónde lo leyó el observatorio: sigue siendo cierto si otra fuente no respondió. La nota nombra los canales del SENAMHI, el INDECI y la DHN que no se pudieron leer en esa
 edición, la tabla y los mapas primero, y el boletín del COEN que anuncia lo mismo sin que se haya leído dónde.
 
 Se cuentan los *canales*, no las instituciones: el Telegram del SENAMHI, los mapas del SENAMHI (su GeoServer o la copia
@@ -116,27 +116,38 @@ la DHN, el IGP y el PTWC.
 **La marca es lo normal, y se quita solo con la prueba de dos canales.** Un caso que nadie previó sale entonces con una marca
 de más, no con una confirmación falsa. En cada departamento:
 
-- dos canales que le dan ese nivel, o uno mayor, se respaldan;
+- dos canales que le dan ahí ese nivel, o uno mayor, se respaldan;
 - si el nivel sale de los mapas o de la tabla, basta otro canal que anuncie el mismo aviso sin decir un nivel único: los
   boletines del COEN traen «Varios niveles» y el Telegram a menudo no dice ninguno;
-- un nivel que solo dice el texto de un mensaje necesita otro canal con ese nivel;
+- un nivel que solo dice el texto de un mensaje necesita otro canal con ese nivel, y vale en los lugares que el texto nombra;
 - si dos canales lo anuncian y ninguno dice ese nivel ahí, porque la tabla y los mapas no nombran el lugar o no se pudo leer
   dónde rige, el aviso dice «leído en A y B, pero no su nivel ahí», no que se leyó en uno solo.
 
-Si no se leyó en qué lugares rige («en todo el país»), o si el nivel del aviso no es hoy el de ningún departamento, se mira el
-aviso entero: «leído solo en…» o, si dos canales dicen lo mismo, «leído en A y B, pero no en qué lugares».
+Un aviso rojo de Tumbes no respalda uno de Lima, aunque sea del mismo peligro y de los mismos días. Si el nivel del aviso no es
+hoy el de ninguno de sus departamentos (su día rojo ya pasó, o los mapas dicen menos que el texto), ese nivel también se prueba,
+en los departamentos donde alguien lo dio. Un departamento que el texto nombra y los mapas no pintan se dice aparte: «en
+Loreto, leído solo en su Telegram». Si no se leyó en qué lugares rige («en todo el país»), la marca se queda siempre: «leído
+solo en…» o, si dos canales dicen lo mismo, «leído en A y B, pero no en qué lugares».
+
+La frase de un cambio («Nuevo aviso…», «Sube a…», «Ya rige…») se arma con los peligros y los lugares leídos, que son los que se
+comprobaron, no con el título del mensaje, que puede decir más. El título sí aparece en la lista de avisos, con su enlace.
+Un departamento que sube dice los peligros de los avisos que lo ponen en ese nivel; si está respaldado, sin los que solo dice
+un aviso sin respaldar.
 
 **Cada canal responde solo por su propio registro.** Los mapas, por el fenómeno (`cod_fen`), las fechas y los distritos que
 ellos traen; la tabla, por el peligro, las fechas y los lugares de su fila; un mensaje, por su texto. Un mensaje puede
 enlazar un aviso rojo de verdad y sumarle huaicos, un tsunami, otro departamento o tres semanas: nada de eso queda
 respaldado, y citar el mismo número no prueba nada. Cuentan también los peligros que el boletín no sigue, menos el viento, el
-frío y El Niño, que un aviso de lluvias nombra de paso. Otro registro es del mismo aviso si dice todos sus peligros y cubre sus fechas (empieza a lo
-más medio día después de ahora y termina a lo más un día antes). En los ríos basta el mismo número si los dos hablan de una
-crecida, porque el COEN repite el aviso un día y la capa lo mantiene tres.
+frío y El Niño, que un aviso de lluvias nombra de paso. Otro registro es del mismo aviso si dice todos sus peligros, cubre sus
+fechas (empieza a lo más medio día después de ahora y termina a lo más un día antes) y es de la misma clase: «en este momento
+llueve en Canta» no anuncia el aviso de mañana. En los ríos basta el mismo número si los dos hablan de una crecida, porque el
+COEN repite el aviso un día y la capa lo mantiene tres. Un aviso sin asunto («Aviso meteorológico N° 534») cuenta como de lluvias
+solo si lo dicen su título, los mapas o la fila que cita: puede ser de viento o de calor.
 
-Cuando otro canal lo respalda, la marca se quita también de los cambios ya
-publicados, o se acota a los departamentos que siguen solos, para que el resumen del día siguiente no la repita. Si el aviso
-baja, termina o se cancela sin que otro canal lo haya respaldado, la marca se queda como se escribió.
+Cada cambio con marca guarda lo que dijo (`proof`: peligros, fechas, lugares y niveles). Cuando otro canal dice eso mismo, la marca
+se quita también de los cambios ya publicados, o se acota, para que el resumen del día siguiente no la repita. Si el aviso baja,
+termina, se cancela o pasa a hablar de otros lugares, otros peligros u otras fechas sin que nadie haya respaldado lo que se dijo, la
+marca se queda como se escribió.
 
 Por qué no se espera a la segunda (T18 en [TRADEOFFS.md](TRADEOFFS.md)): de los 43 cambios rojos o naranjas de las
 ediciones 73 a 86 (del 20 al 24 de diciembre de 2026) que se pudieron revisar, 36 eran de una sola institución y 12 de un
