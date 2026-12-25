@@ -297,8 +297,7 @@ def _primera(series: dict, mes: str, corte: date) -> None:
 def _nuevos(mes: str, ultimo: date, corte: date) -> int:
     """Cuántos días se le cargaron a ``mes`` desde la última lectura buena. Al que estaba en curso, solo los que le quedaban: si
     terminó hace una semana, no le caben siete días más. Uno por lo menos: la víspera nunca está entera."""
-    dias = max(1, (corte - ultimo).days)
-    en_curso = ultimo.isoformat()[:7]
+    dias, en_curso = (corte - ultimo).days, ultimo.isoformat()[:7]
     return 0 if mes < en_curso else dias if mes > en_curso else max(1, min(dias, _dias_de(mes) - ultimo.day))
 
 
