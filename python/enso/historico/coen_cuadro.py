@@ -86,8 +86,6 @@ _FITS = {
 _PERSON = {"damnificada": "Damnificados", "afectada": "Afectados", "fallecida": "Fallecidos",
            "desaparecida": "Desaparecidos", "herida": "Heridos"}
 _HOUSE = {"destruida": "ViviendasDestruidas", "inhabitable": "ViviendasAfectadas", "afectada": "ViviendasAfectadas"}
-#: Un aula no es un local educativo, y un puente no son kilómetros de vía.
-_PART = {"CentrosEducativos": r"aula", "KmVias": r"puente"}
 #: Columnas que admiten decimales.
 _DECIMAL = ("HectareasCultivo", "KmVias")
 
@@ -256,8 +254,7 @@ def _center(w: Word, words: list[Word]) -> float:
     """El centro de la columna de una palabra de estado: el de toda su celda («COBERTURA NATURAL DESTRUIDA (ha)») si es la
     única que hay en ella, o el suyo si la celda junta varias columnas («AFECTADA FALLECIDA»)."""
     cell = next(c for c in _cells(words) if any(o is w for o in c))
-    alone = sum(1 for o in cell if _state(o.text) or o.text == "sin") == 1
-    return (cell[0].a + cell[-1].b) / 2 if alone else w.x
+    return w.x if len(_anchors(cell)) > 1 else (cell[0].a + cell[-1].b) / 2
 
 
 def _pair(units: list[Word], states: list[Word], xs: list[float]) -> list[Optional[int]]:
@@ -434,12 +431,9 @@ def targets(header: list[str], cols: list[Column]) -> list[Optional[str]]:
     gs, xs = groups(header), [c.x for c in cols]
     if not gs:
         raise Unread("encabezado sin ningún rubro")
-    words = _words(header)
-
-    def part(name: Optional[str], x: float) -> bool:
-        return name in _PART and any(re.match(_PART[name], w.text) and abs(w.x - x) < DRIFT for w in words)
-
-    return [None if part(name, x) else name for name, x in zip(_reading(gs, cols, xs), xs)]
+    # Un aula no es un local educativo: la columna más cercana a cada «AULA» no se cuenta.
+    rooms = {min(range(len(xs)), key=lambda i: abs(xs[i] - w.x)) for w in _words(header) if w.text in ("aula", "aulas")}
+    return [None if name == "CentrosEducativos" and i in rooms else name for i, name in enumerate(_reading(gs, cols, xs))]
 
 
 # ---------------------------------------------------------------------------

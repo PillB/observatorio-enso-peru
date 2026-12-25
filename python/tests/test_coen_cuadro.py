@@ -28,6 +28,11 @@ def text(name: str) -> str:
     return (HF / f"coen-{name}.txt").read_text(encoding="utf-8")
 
 
+#: Solo la sección 3.1 de otros reportes, cada uno con su PDF: «### nombre · dirección».
+TABLES = dict((part.split(" ·", 1)[0].strip(), part.split("\n", 1)[1])
+              for part in ("\n" + text("cuadros")).split("\n### ")[1:])
+
+
 def swap(name: str, old: str, new: str) -> str:
     """El reporte con una palabra cambiada, sin mover las demás de su sitio."""
     t = text(name)
@@ -61,10 +66,51 @@ def test_each_figure_lands_in_its_column(name):
     assert C.coen_pdf(text(name))["danos"]["total"] == REAL[name]
 
 
+@pytest.mark.parametrize("name, row, figures", [
+    # «TEMPLO RELIGIOSO DESTRUIDO», 3, a un espacio de «VIVIENDA AFECTADA»: no son 3 viviendas destruidas.
+    ("lluvias-llochegua-2025", "total", {"Damnificados": 138, "Afectados": 76, "ViviendasAfectadas": 41 + 28, "KmVias": 0.19}),
+    # 3 769 viviendas afectadas pegadas a «INSTITUCIÓN EDUCATIVA AFECTADA»: no son locales educativos.
+    ("inundacion-urarinas-2025", "total", {"Afectados": 7847, "ViviendasAfectadas": 3769, "CentrosEducativos": 3 + 2,
+                                           "CentrosSalud": 2 + 1, "HectareasCultivo": 126}),
+    # «VIDA Y SALUD» no es un establecimiento de salud.
+    ("viento-moyobamba-2025", "total", {"Afectados": 39, "Damnificados": 13, "ViviendasAfectadas": 13 + 4, "CentrosEducativos": 1}),
+    # Tres cuadros, celdas vacías, aulas y puentes (que no son locales ni kilómetros) y una segunda columna «AFECTADA».
+    ("lluvias-arequipa-2026", "total", {"Damnificados": 665, "Afectados": 4274, "Fallecidos": 3, "Heridos": 9,
+                                        "Desaparecidos": 1, "ViviendasDestruidas": 32, "ViviendasAfectadas": 228 + 1917,
+                                        "CentrosSalud": 17, "KmVias": 61.179}),
+    ("lluvias-arequipa-2026", "cayma", {"Damnificados": 275, "Afectados": 1080, "Fallecidos": 3, "Heridos": 9,
+                                        "Desaparecidos": 1, "ViviendasDestruidas": 25, "ViviendasAfectadas": 69 + 379,
+                                        "CentrosSalud": 5, "KmVias": 0.677}),
+    ("lluvias-arequipa-2026", "yanahuara", {"Damnificados": 183, "Afectados": 1142, "ViviendasDestruidas": 1,
+                                            "ViviendasAfectadas": 63 + 393, "CentrosSalud": 2, "KmVias": 5.92}),
+    # El total es el de la provincia; sus distritos, que el INDECI imprimió con otra suma, no se le agregan.
+    ("helada-pachitea-2025", "total", {"HectareasCultivo": 230}),
+    # Un puente y «SIN SERVICIO (%)» entre las vías y el agua.
+    ("lluvias-sabandia-2026", "total", {"Afectados": 192, "ViviendasAfectadas": 87, "KmVias": 0.75}),
+    # «VÍA VECINAL AFECTADA (m)» a un espacio de «PUENTE VEHICULAR AFECTADO»: 300 m de vía y un puente.
+    ("huaico-casca-2025", "total", {"Damnificados": 3, "Afectados": 20, "ViviendasAfectadas": 1 + 80, "CentrosEducativos": 3,
+                                    "KmVias": 0.3, "HectareasCultivo": 5}),
+    ("lluvias-pamparomas-2025", "total", {"KmVias": 0.08}),
+    # Un aula inhabitable no es un local educativo.
+    ("deslizamiento-sarhua-2025", "total", {"Damnificados": 3, "Fallecidos": 1, "Heridos": 2, "ViviendasDestruidas": 1}),
+    # «CAPTACIÓN (m)» no tiene palabra de estado: su unidad es una columna.
+    ("lluvias-quinistaquillas-2025", "total", {"KmVias": 0.06, "HectareasCultivo": 0.3}),
+    # «(PPERSONA)»: una letra de más.
+    ("huaico-huallanca-2026", "total", {"Afectados": 4, "ViviendasAfectadas": 1, "KmVias": 0.2}),
+])
+def test_columns_one_space_apart(name, row, figures):
+    assert C.coen_pdf(TABLES[name])["danos"][row] == figures
+
+
 def test_a_topic_the_reader_does_not_know_never_becomes_the_one_next_to_it():
     # La causa de las viviendas falsas: una columna de un rubro desconocido tomaba el del vecino.
-    t = swap("incendio-alto-pichigua-2026", "GANADERÍA", "ZOOCRIAD")
-    assert C.coen_pdf(t)["danos"]["total"] == REAL["incendio-alto-pichigua-2026"]
+    figures = {"Damnificados": 138, "Afectados": 76, "ViviendasAfectadas": 69, "KmVias": 0.19}
+    t = TABLES["lluvias-llochegua-2025"]
+    for word, other in (("LOCALES PÚBLICOS", "OTRO TIPO"), ("TEMPLO", "GRANJA"), ("RELIGIOSO", "MODELO"),
+                        ("LOCAL ", "VIVERO"), ("COMUNAL", "MUNICIP")):
+        assert word in t
+        t = t.replace(word, other.center(len(word)))
+    assert C.coen_pdf(t)["danos"]["total"] == figures
 
 
 @pytest.mark.parametrize("report, why", [
@@ -72,12 +118,29 @@ def test_a_topic_the_reader_does_not_know_never_becomes_the_one_next_to_it():
     (text("lluvias-pilchaca-2025"), "el número de cifras no cuadra con el de columnas"),
     # Sin la palabra «VIVIENDA», nada dice de qué son las 7 afectadas y las 6 destruidas: no son locales educativos.
     (swap("viento-huanta-2025", "VIVIENDA", ""), "los rubros no calzan con las columnas"),
+    # 1 492 viviendas afectadas sin su título en su sitio («INFRAESTRUCTURA / VIVIENDA / DE EDUCACIÓN»): no son locales
+    # educativos.
+    (TABLES["inundacion-emilio-san-martin-2025"], "los rubros no calzan con las columnas"),
+    # Dos veces «CAMINO RURAL», la segunda corrida: antes que perder 5 900 m, el reporte queda en blanco.
+    (TABLES["lluvias-san-cristobal-2025"], "los rubros no calzan con las columnas"),
+    # El mismo cuadro dos veces, con otra cifra: no se sabe si se suman.
+    (TABLES["huaico-huallanca-2026"] + TABLES["huaico-huallanca-2026"].replace(" 200\n", " 300\n"),
+     "una columna con cifras distintas en dos cuadros"),
     # 60 viviendas destruidas y 15 personas: una de las dos columnas está mal leída.
     (swap("viento-huanta-2025", " 6              2", "60              2"), "más viviendas destruidas que personas"),
 ])
 def test_a_table_that_is_not_understood_is_left_blank_and_says_why(report, why):
     pdf = C.coen_pdf(report)
     assert "danos" not in pdf and pdf["sin_leer"] == why
+
+
+def test_two_equally_centred_readings_are_not_a_reading():
+    # La columna del medio, a la misma distancia de «VIVIENDA» y de un rubro que el catálogo no guarda.
+    home, other = (Q.Word(t, x - 5, x + 5, 0, parts=((x - 5, x + 5),)) for t, x in (("vivienda", 10), ("otros", 30)))
+    cols = [Q.Column(10, "afectada"), Q.Column(20, "destruida"), Q.Column(30, "perdida")]
+    with pytest.raises(Q.Unread, match="igual de probables"):
+        Q._reading([home, other], cols, [c.x for c in cols])
+    assert Q._reading([home, other], cols, [10, 17, 30]) == ["ViviendasAfectadas", "ViviendasDestruidas", None]
 
 
 def test_the_record_of_an_unread_table_stays_without_figures_and_is_counted():
