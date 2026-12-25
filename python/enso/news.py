@@ -32,6 +32,7 @@ from typing import Iterable, Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from .archive import news_page
+from .documentos import COEN_FEED, MAX_FEED_PAGES, feed_page
 from .feedparse import LIMA, MAX_FEED_BYTES, FeedError, parse as parse_any, truncated
 from .geo import FOREIGN_RE, PERU_RE as PERU_WORD_RE
 
@@ -72,6 +73,9 @@ class Feed:
     #: (``_read_feed``). Las capas de avisos del SENAMHI están en su GeoServer (IDESEP) y en la copia del INDECI
     #: (GEOSINPAD): cuando una de las dos no responde desde fuera del Perú, la otra trae el mismo aviso.
     alt: tuple[str, ...] = ()
+    #: Páginas anteriores del mismo feed, de la más nueva a la más vieja. No se piden: se leen solo si un recolector
+    #: trajo su copia (``_add_back_pages``). Para un feed corto que se copia una vez por noche.
+    back_pages: tuple[str, ...] = ()
     #: Página para personas (el enlace «fuente en vivo» del registro). Sin ella, la portada del servidor del feed, que
     #: no siempre existe (``feeds.bbci.co.uk/`` responde 404; ``tools.check_links``).
     home: str = ""
@@ -441,8 +445,9 @@ FEEDS: list[Feed] = [
          kind="gobierno", scope="hazard", stale_days=30, adapter="gobpe"),
     # Alertas oficiales de peligros sin RSS (enso.hazardparse). Para cada una se usa la vía más
     # simple que trae el dato desde EE. UU. (tools.scrape_ladder, informe en la rama bot/scrape-ladder/…).
-    Feed("indeci-coen", "INDECI · COEN, reportes de emergencias", "peru", "https://portal.indeci.gob.pe/emergencias/feed/?paged=1",
+    Feed("indeci-coen", "INDECI · COEN, reportes de emergencias", "peru", COEN_FEED,
          kind="gobierno", scope="hazard", stale_days=3, adapter="indeci-coen",
+         back_pages=tuple(feed_page(n) for n in range(2, MAX_FEED_PAGES + 1)),
          covers=("lluvias", "inundacion", "huaico", "frio", "calor", "viento", "incendio", "oleaje", "sismo", "volcan", "emergencia")),
     # El RSS de arriba trae solo las últimas ~14 publicaciones (unas horas de reportes): un boletín de aviso se pierde
     # entre corridas. La búsqueda de WordPress trae los boletines de los últimos días; su detalle está en el PDF
@@ -1202,6 +1207,8 @@ def _note_entries(st: dict, f: Feed, parsed, body: bytes, now: datetime) -> None
         st["unreadTitles"] = len(parsed.unread)
         st["unreadSample"] = parsed.unread[:3]
     gap = longest_gap_days(dates)
+    if f.back_pages and dates:
+        st["oldest"] = min(dates)  # hasta dónde llega la lectura: ``coen-feed-gap``
     if gap is not None:
         st["longestGapDays"] = gap  # el hueco más largo entre dos entradas del feed: lo que el medio suele callar
 
@@ -1343,6 +1350,55 @@ def _read_feed(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
     return res
 
 
+#: Dos páginas de un feed bajadas con menos de esta diferencia son de la misma recolección (dura 25 min como mucho).
+SAME_COLLECTION = timedelta(hours=1)
+
+
+def _add_back_pages(f: Feed, res: tuple, copy, now: datetime) -> tuple:
+    """Suma a la lectura de un feed las páginas que trajo un recolector, hasta la primera que falte; también su copia de
+    la primera, por si el feed se leyó directo y ya no tiene lo de anoche. ``oldest`` dice hasta dónde se leyó sin
+    huecos: una página lejana trae publicaciones útiles, pero entre ella y lo demás puede faltar algo."""
+    st, found, body = res
+    if not (st["ok"] and f.back_pages and copy):
+        return res
+    last, joined, found = st, True, list(found)
+    for url in (f.url, *f.back_pages):
+        page = copy(url)
+        if page is None:
+            break
+        st2, more, _ = _read_one(replace(f, url=url), lambda _url, p=page: (
+            200, p.body, p.content_type, "", {"channel": p.channel, "copyAt": p.archived_at}), now)
+        joined = joined and st2["ok"] and _adjoins(st, last, st2)
+        _count_page(st, found, more, st2 if url != f.url else {})
+        if joined:
+            st["oldest"], last = min(st["oldest"], st2["oldest"]), st2
+    return st, found, body
+
+
+def _count_page(st: dict, found: list[dict], more: list[dict], st2: dict) -> None:
+    """Suma a lo leído las entradas nuevas de una página y los titulares que no se pudieron leer."""
+    ids = {i["id"] for i in found}
+    fresh = [i for i in more if i["id"] not in ids]
+    found += fresh
+    st["relevant"] += len(fresh)
+    if st2.get("unreadTitles"):
+        st["unreadTitles"] = st.get("unreadTitles", 0) + st2["unreadTitles"]
+        st["unreadSample"] = [*st.get("unreadSample", []), *st2["unreadSample"]][:3]
+
+
+def _adjoins(st: dict, last: dict, page: dict) -> bool:
+    """Entre lo leído y esta página no falta nada: es de la misma recolección que la anterior, o se solapan."""
+    if not (st.get("oldest") and page.get("oldest")):
+        return False
+    if page["latest"] >= st["oldest"]:
+        return True
+    try:
+        apart = datetime.fromisoformat(str(page.get("copyAt"))) - datetime.fromisoformat(str(last.get("copyAt")))
+    except (TypeError, ValueError):
+        return False  # una de las dos se leyó directo: solo cuenta si se solapan
+    return page.get("channel") == last.get("channel") and abs(apart) <= SAME_COLLECTION
+
+
 def _read_one(f: Feed, fetch, now: datetime, listings: Optional[dict] = None) -> tuple[dict, list[dict], Optional[bytes]]:
     seen_at = now.isoformat(timespec="seconds")
     st = _status(f, now)
@@ -1370,10 +1426,11 @@ def _read_one(f: Feed, fetch, now: datetime, listings: Optional[dict] = None) ->
 
 def collect(fetch, now: datetime, feeds: Optional[list[Feed]] = None, workers: int = 8,
             deadline: Optional[float] = None, host_failures: int = 2,
-            on_result=None) -> tuple[list[dict], list[dict], dict[str, bytes]]:
+            on_result=None, copy=None) -> tuple[list[dict], list[dict], dict[str, bytes]]:
     """Descarga los feeds. ``fetch(url)`` devuelve (estado, cuerpo, tipo, error[, {channel, copyAt}]) y debe
     ser seguro entre hilos. ``on_result(feed, estado, entradas, cuerpo)``, si se da, se llama en cuanto termina
-    cada feed (también seguro entre hilos); un error suyo no detiene la recolección.
+    cada feed (también seguro entre hilos); un error suyo no detiene la recolección. ``copy(url)`` devuelve la copia
+    de un recolector (``fetch.Response``) o None, sin pedir nada: de ahí salen las ``back_pages``.
 
     Los feeds de un mismo servidor se piden en serie (cortesía). Tras ``host_failures``
     fallos de red seguidos se omiten los demás feeds de ese servidor, y pasados
@@ -1401,7 +1458,7 @@ def collect(fetch, now: datetime, feeds: Optional[list[Feed]] = None, workers: i
                                  | {"omitted": "deadline"}, [], None)
                 continue
             try:
-                results[f.id] = _read_feed(f, fetch, now, listings)
+                results[f.id] = _add_back_pages(f, _read_feed(f, fetch, now, listings), copy, now)
             except Exception as exc:  # noqa: BLE001 — un feed que falla de forma inesperada no detiene a los demás
                 results[f.id] = (_status(f, now, f"error inesperado: {type(exc).__name__}: {exc}"[:300]), [], None)
             if on_result is not None:

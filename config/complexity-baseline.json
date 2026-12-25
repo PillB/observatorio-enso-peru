@@ -683,7 +683,7 @@
   "python/tools/godas_d20_climatology.py::fetch_month": 12,
   "python/tools/godas_d20_climatology.py::main": 20,
   "python/tools/peru_collector.py::carry_forward": 46,
-  "python/tools/peru_collector.py::collect": 62,
+  "python/tools/peru_collector.py::collect": 60,
   "python/tools/peru_collector.py::enfen_documents": 35,
   "python/tools/peru_collector.py::enfen_documents.take": 12,
   "python/tools/peru_collector.py::enfen_informes": 12,

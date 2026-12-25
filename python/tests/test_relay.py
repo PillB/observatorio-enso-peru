@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -1699,6 +1700,185 @@ def test_the_kit_brings_the_warnings_first_and_stops_at_its_limit(tmp_path, monk
     docs = [e["url"] for e in idx["entries"] if e["group"] == "coen-docs"]
     assert docs[:2] == [COEN_PAGE, COEN_PDF]  # el aviso primero, aunque sea el más viejo
     assert len([u for u in docs if "/emergencias/" in u]) == pc.MAX_COEN_ITEMS
+
+
+def _coen_paged(now, per_page=10, every_h=0.4, broken=()):
+    """El portal con la forma medida el 24-12-2026: cada página del feed cubre unas 4 horas, sin fin a la vista."""
+    asked: list[str] = []
+
+    def portal(req):
+        u = str(req.url)
+        if "/emergencias/feed" not in u:
+            return _coen_portal(req)
+        asked.append(u)
+        n = int(req.url.params.get("paged") or 0)
+        if not n or n in broken:  # la búsqueda de boletines (sin «paged») no trae nada en esta prueba
+            return httpx.Response(404 if n else 200, headers={"content-type": "application/rss+xml"}, text=_coen_rss())
+        first = (n - 1) * per_page
+        return httpx.Response(200, headers={"content-type": "application/rss+xml"}, text=_coen_rss(*(
+            (f"REPORTE PRELIMINAR N.° {9000 - k} – 24/12/2026 / COEN-INDECI / 18:10 HORAS LLUVIAS INTENSAS EN EL DISTRITO "
+             "DE PUYUSCA – AYACUCHO", f"{COEN}/emergencias/reporte-{9000 - k}/",
+             format_datetime(now - timedelta(hours=every_h * k))) for k in range(first, first + per_page))))
+
+    return portal, asked
+
+
+def _group(idx: dict, group: str) -> list[str]:
+    return [e["url"] for e in idx["entries"] if e["group"] == group]
+
+
+def _coen_read(tmp_path, now, before=None, name="out"):
+    """Lo que la actualización diaria lee de esa copia y lo que avisa, frente al estado de la publicación anterior."""
+    from enso import news as N
+
+    relay, feed, log = Relay(tmp_path / name), N.FEED_BY_ID["indeci-coen"], obs.EventLog()
+
+    def fetch(url):
+        r = relay.get(url)
+        return (200, r.body, r.content_type, "", {"channel": r.channel, "copyAt": r.archived_at}) if r else (
+            None, b"", "", "sin copia")
+
+    items, status, _ = N.collect(fetch, now, feeds=[feed], copy=relay.get)
+    obs._feed_status_events(status[0], feed, before or {}, now, log)
+    return items, status[0], [e for e in log.events if e.code == "coen-feed-gap"]
+
+
+@pytest.mark.usefixtures("no_public_peru")
+def test_the_reports_of_the_whole_day_reach_the_site_although_the_feed_only_keeps_four_hours(tmp_path, monkeypatch):
+    """24-12-2026: el COEN publicó más de 20 reportes en el día y la copia de las 21:00 solo tenía los de la tarde."""
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    portal, asked = _coen_paged(now)
+    idx = _collect(tmp_path, monkeypatch, portal, {"sources": []})
+    pages = _group(idx, "coen-paginas")
+    # 180 reportes en 72 h, a 10 por página: la 19 es la primera que pasa de 72 h, y no se pide la 20.
+    assert pages == [f"{COEN}/emergencias/feed/?paged={n}" for n in range(2, 20)]
+    assert asked.count(pages[0]) == 1
+    items, st, gap = _coen_read(tmp_path, now, {"latest": (now - timedelta(hours=24)).isoformat()})
+    assert len(items) == len({i["id"] for i in items}) == 190
+    assert st["oldest"] == (now - timedelta(hours=0.4 * 189)).isoformat()
+    assert not gap and "gaps" not in st
+
+
+@pytest.mark.usefixtures("no_public_peru")
+def test_a_page_that_fails_leaves_a_gap_that_is_reported_until_a_copy_fills_it(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    _collect(tmp_path, monkeypatch, _coen_paged(now, broken={3})[0], {"sources": []})
+    known = (now - timedelta(hours=24)).isoformat()
+    items, st, gap = _coen_read(tmp_path, now, {"latest": known})
+    end = (now - timedelta(hours=0.4 * 19)).isoformat()
+    assert len(items) == 20 and st["gaps"] == [{"from": known, "to": end}]
+    assert len(gap) == 1 and known in gap[0].message and end in gap[0].message
+    # La corrida siguiente, con la misma copia: lo último que conoce ya es de hoy, pero el hueco sigue ahí.
+    _, again, gap = _coen_read(tmp_path, now, st)
+    assert again["gaps"] == st["gaps"] and gap
+    # Una copia que llega más atrás lo cubre y el issue se cierra.
+    monkeypatch.undo()
+    _collect(tmp_path, monkeypatch, _coen_paged(now)[0], {"sources": []}, name="sana")
+    _, healed, gap = _coen_read(tmp_path, now, again, name="sana")
+    assert "gaps" not in healed and not gap
+
+
+@pytest.mark.usefixtures("no_public_peru")
+def test_a_gap_that_can_no_longer_be_recovered_stops_being_reported(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    _collect(tmp_path, monkeypatch, _coen_paged(now, broken={3})[0], {"sources": []})
+    old = {"latest": now.isoformat(), "gaps": [{"from": (now - timedelta(hours=99)).isoformat(),
+                                               "to": (now - timedelta(hours=obs.FEED_GAP_HOURS + 1)).isoformat()}]}
+    assert not _coen_read(tmp_path, now, old)[2]
+
+
+@pytest.mark.usefixtures("no_public_peru")
+def test_the_daily_run_takes_the_back_pages_from_its_relays_without_asking_the_portal(tmp_path, monkeypatch):
+    from enso import news as N
+
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    _collect(tmp_path, monkeypatch, _coen_paged(now, every_h=1.6)[0], {"sources": []})
+    monkeypatch.undo()
+    feed = N.FEED_BY_ID["indeci-coen"]
+    monkeypatch.setattr(N, "FEEDS", [feed])
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    plan = {u: ["peru-server"] for u in (feed.url, *feed.back_pages)}
+    main = Fetcher(polite_delay=0, relay=[Relay(tmp_path / "out")], plan=plan)
+    asked = []
+    monkeypatch.setattr(httpx.Client, "send", lambda self, req, **k: asked.append(str(req.url)) or httpx.Response(503, request=req))
+    got = obs.acquire_news(main, None, obs.PreviousPublication(None, main), obs.EventLog(), now, None)
+    assert len(got["items"]) == 50 and not [u for u in asked if "indeci" in u]
+
+
+def test_a_gap_left_by_an_outage_is_seen_when_the_feed_comes_back():
+    now = datetime(2026, 12, 24, 12, tzinfo=timezone.utc)
+    down = {"ok": False}
+    assert obs._feed_gaps(down, {"latest": "2026-12-22T00:00:00+00:00"}, now) == []
+    again = {"ok": False}
+    obs._feed_gaps(again, down, now)
+    back = {"ok": True, "oldest": "2026-12-24T08:00:00+00:00"}
+    assert obs._feed_gaps(back, again, now) == [{"from": "2026-12-22T00:00:00+00:00", "to": "2026-12-24T08:00:00+00:00"}]
+
+
+def test_a_page_kept_from_another_night_gives_its_reports_but_does_not_hide_the_gap():
+    """``carry_forward`` conserva la página que esta noche falló con el contenido de otra noche: entre ella y las de hoy
+    faltan publicaciones, salvo que se solapen. Lo mismo si el feed se leyó directo y las páginas son de anoche."""
+    from enso import news as N
+    from enso.fetch import Response
+
+    now = datetime(2026, 12, 24, 12, tzinfo=timezone.utc)
+    feed = N.FEED_BY_ID["indeci-coen"]
+
+    def page(first_h, last_h):
+        return _coen_rss(*((f"REPORTE PRELIMINAR N.° {h} – 24/12/2026 / COEN-INDECI / 18:10 HORAS LLUVIAS INTENSAS EN EL "
+                            "DISTRITO DE PUYUSCA – AYACUCHO", f"{COEN}/emergencias/reporte-{h}/",
+                            format_datetime(now - timedelta(hours=h))) for h in range(first_h, last_h + 1))).encode()
+
+    def read(second, copy_at):
+        copies = {feed.back_pages[0]: Response(feed.back_pages[0], second, "relay-peru", 200, "application/rss+xml",
+                                               archived_at=copy_at), feed.url: None}
+        copies[feed.url] = Response(feed.url, page(0, 4), "relay-peru", 200, "application/rss+xml",
+                                    archived_at=now.isoformat())
+        items, status, _ = N.collect(lambda u: (200, page(0, 4), "", "", {"channel": "relay-peru", "copyAt": now.isoformat()}),
+                                     now, feeds=[feed], copy=copies.get)
+        assert status[0]["relevant"] == len(items)  # una publicación que sale en dos páginas cuenta una vez
+        return len(items), round((now - datetime.fromisoformat(status[0]["oldest"])).total_seconds() / 3600)
+
+    last_night = (now - timedelta(hours=24)).isoformat()
+    assert read(page(28, 32), last_night) == (10, 4)  # lejos: sus reportes cuentan, el tramo de en medio falta
+    assert read(page(3, 32), last_night) == (33, 32)  # se solapan: no falta nada
+    assert read(page(5, 9), now.isoformat()) == (10, 9)  # la página siguiente de la misma noche
+
+
+@pytest.mark.usefixtures("no_public_peru")
+def test_the_kit_does_not_fetch_again_the_coen_pdfs_that_the_published_copy_keeps(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc)
+    page = lambda n: f"{COEN}/emergencias/reporte-{n}/"  # noqa: E731
+    entry = {"status": 200, "file": "files/0123456789abcdef.pdf"}
+    published = {"entries": [
+        {**entry, "coen_page": page(9000), "fetched_at": (now - timedelta(hours=24)).isoformat()},
+        {**entry, "coen_page": page(8999), "fetched_at": (now - timedelta(hours=pc.COEN_HELD_HOURS + 1)).isoformat()},
+        {**entry, "coen_page": page(8998)},  # sin fecha: carry_forward no la conserva
+        {"status": 503, "coen_page": page(8997), "fetched_at": now.isoformat()}]}
+    monkeypatch.delenv("ENSO_RELAY_REMOTE", raising=False)
+    monkeypatch.setenv("GITHUB_TOKEN", "ficticio")
+    answers = [httpx.Response(200, json=published), httpx.Response(500)]
+    monkeypatch.setattr(pc.httpx, "get", lambda url, **k: httpx.Response(
+        (r := answers.pop(0)).status_code, content=r.content, request=httpx.Request("GET", url)))
+    portal = _coen_paged(now)[0]
+    for name, kept in (("con-copia", {page(9000)}), ("github-caido", set())):
+        idx = _collect(tmp_path, monkeypatch, portal, {"sources": []}, name=name)
+        docs = {e["url"] for e in idx["entries"] if e["group"] == "coen-docs"}
+        assert {page(n) for n in range(8997, 9001)} - docs == kept
+        assert len(docs) == pc.MAX_COEN_ITEMS
+
+
+def test_the_back_window_can_be_widened_for_one_run(monkeypatch):
+    now = datetime.now(timezone.utc)
+    portal = _coen_paged(now, every_h=2.4)[0]  # 24 h por página
+    client = httpx.Client(transport=httpx.MockTransport(portal))
+    from enso import documentos as D
+
+    first = {D.COEN_FEED: pc.fetch(client, D.COEN_FEED, "rss")}
+    for value, pages in ((None, 3), ("120", 5), ("mal", 3)):
+        monkeypatch.setenv("ENSO_COEN_BACK_HOURS", value) if value else monkeypatch.delenv("ENSO_COEN_BACK_HOURS", raising=False)
+        assert len(pc.coen_pages(client, first)) == pages, value
+    assert pc.coen_pages(client, {}) == []  # sin la primera página no se pide ninguna
 
 
 def test_the_coen_portal_is_only_skipped_when_both_feeds_are_measured_as_peru_only():
