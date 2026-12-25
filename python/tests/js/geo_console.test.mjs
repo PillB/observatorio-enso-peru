@@ -1,6 +1,7 @@
 // Pruebas de la API de la consola de lugares (functions/_lib/geo-console.js) con una D1 de mentira.
 // Se corren con `node --test` (las lanza tests/test_geo_console.py).
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
 
 import {
@@ -10,10 +11,20 @@ import { FakeD1 } from './fake-d1.mjs';
 
 const ORIGIN = 'https://enso-peru.pages.dev';
 const ITEM = '0123456789abcdef';
+// Aviso rojo real del SENAMHI (Piura, Lambayeque y Tumbes), en geo/official.json de la publicación.
+const WARNING = 'f1c5d8705f3113b8';
 const UBIGEO = { departments: { 15: 'Lima', 20: 'Piura' }, provinces: { 1501: 'Lima' }, districts: { 150101: 'Lima', 150122: 'Miraflores' } };
 
 let env;
 let users;
+
+/** Los archivos publicados con el sitio: un objeto (JSON), un texto tal cual, o un 404 si no está. */
+function assets(files) {
+  return { fetch: async (u) => {
+    const f = files[new URL(u).pathname.replace('/data/', '')];
+    return f === undefined ? new Response('', { status: 404 }) : new Response(typeof f === 'string' ? f : JSON.stringify(f));
+  } };
+}
 
 async function makeEnv() {
   resetSchemaCache();
@@ -28,7 +39,7 @@ async function makeEnv() {
   return {
     GEO_DB: new FakeD1(),
     GEO_USERS: JSON.stringify(users),
-    ASSETS: { fetch: async (u) => (String(u).endsWith('/data/geo/ubigeo.json') ? new Response(JSON.stringify(UBIGEO)) : new Response('', { status: 404 })) },
+    ASSETS: assets({ 'geo/ubigeo.json': UBIGEO, 'geo/official.json': { ids: [WARNING] } }),
   };
 }
 
@@ -147,11 +158,11 @@ describe('consumo del plan gratuito', () => {
     assert.equal(env.GEO_DB.trips - t0, 1, 'una sola consulta por pedido del pipeline');
   });
 
-  it('ingreso en 2 viajes; un fallo en 2; un bloqueo en 1 y sin escribir', async () => {
+  it('ingreso en 3 viajes (el tercero, la limpieza); un fallo en 2; un bloqueo en 1 y sin escribir', async () => {
     await handle(req('overrides', { origin: null }), env); // crea las tablas
     let t0 = env.GEO_DB.trips;
     const { cookie } = await login();
-    assert.equal(env.GEO_DB.trips - t0, 2);
+    assert.equal(env.GEO_DB.trips - t0, 3);
     t0 = env.GEO_DB.trips;
     await handle(req('me', { cookie }), env);
     assert.equal(env.GEO_DB.trips - t0, 1);
@@ -208,6 +219,179 @@ describe('consumo del plan gratuito', () => {
     const pub = await (await handle(req('overrides', { origin: null }), env)).json();
     assert.deepEqual(pub.overrides.map((o) => [o.rev, o.places]), [[2, ['20']]]);
   });
+});
+
+describe('lo que guarda el ingreso', () => {
+  const audit = async () => (await env.GEO_DB.prepare('SELECT event, username, ip FROM audit ORDER BY id').all()).results;
+  const backdate = (days) => env.GEO_DB.prepare('UPDATE audit SET at = ?').bind(new Date(Date.now() - days * 864e5).toISOString()).run();
+
+  it('lo escrito en la casilla del usuario solo se guarda si es una cuenta', async () => {
+    await login('MiClave-Secreta-2026', 'x');
+    await login('revisor01', 'mal');
+    assert.deepEqual((await audit()).map((r) => [r.event, r.username]), [['login-fallido', null], ['login-fallido', 'revisor01']]);
+    // Tampoco sale por el registro que leen todas las cuentas.
+    const { cookie } = await login();
+    const { events } = await (await handle(req('audit', { cookie }), env)).json();
+    assert.ok(!JSON.stringify(events).toLowerCase().includes('secreta'));
+  });
+
+  it('un ingreso borra la IP de lo que tiene más de 30 días y deja quién y cuándo', async () => {
+    await login();
+    await backdate(29); // todavía sirve para revisar un ingreso ajeno
+    await login();
+    assert.ok((await audit()).every((r) => r.ip));
+    env.GEO_DB.sqlite.exec('DELETE FROM audit WHERE id > 1');
+    await backdate(31);
+    await login('revisor02', 'mal');
+    await login();
+    assert.deepEqual((await audit()).map((r) => [r.event, r.username, Boolean(r.ip)]),
+      [['login', 'revisor01', false], ['login-fallido', 'revisor02', true], ['login', 'revisor01', true]]);
+  });
+
+  it('sin que nadie ingrese, lo limpia la lectura diaria de la actualización, y no en cada pedido', async () => {
+    // Una instancia nueva de la función: su reloj de limpieza empieza de cero.
+    const fresh = await import('../../../functions/_lib/geo-console.js?limpieza');
+    await login();
+    await login('clave-escrita-aqui', 'x');
+    // Una fila de antes de este cambio: guardaba lo escrito.
+    env.GEO_DB.sqlite.exec("UPDATE audit SET username = 'clave-escrita-aqui' WHERE username IS NULL");
+    env.GEO_DB.sqlite.exec("INSERT INTO attempts (key, count, window_start) VALUES ('ip:198.51.100.1', 3, 1000)");
+    await backdate(31);
+    // Los contadores que frenan a quien adivina claves duran 24 horas: uno de 23 se queda y uno de 25 se va.
+    const ago = (hours) => Math.floor(Date.now() / 1000) - hours * 3600;
+    env.GEO_DB.sqlite.exec(`INSERT INTO attempts (key, count, window_start) VALUES ('ip:198.51.100.23', 3, ${ago(23)}), ('ip:198.51.100.25', 3, ${ago(25)})`);
+    assert.equal((await fresh.handle(req('overrides', { origin: null }), env)).status, 200);
+    assert.deepEqual((await env.GEO_DB.prepare("SELECT key FROM attempts WHERE key LIKE 'ip:198.51.100.2_'").all()).results.map((r) => r.key), ['ip:198.51.100.23']);
+    assert.deepEqual((await audit()).map((r) => [r.event, r.username, r.ip]), [['login', 'revisor01', null], ['login-fallido', null, null]]);
+    assert.equal((await env.GEO_DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = 'ip:198.51.100.1'").first()).n, 0);
+    // El siguiente pedido, en la misma hora, solo lee: es una dirección pública y no debe gastar escrituras.
+    env.GEO_DB.sqlite.exec("INSERT INTO attempts (key, count, window_start) VALUES ('ip:198.51.100.2', 3, 1000)");
+    await fresh.handle(req('overrides', { origin: null }), env);
+    assert.equal((await env.GEO_DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = 'ip:198.51.100.2'").first()).n, 1);
+    // Tampoco otra instancia recién abierta: la hora está en la base. Pasada una hora, sí.
+    const other = await import('../../../functions/_lib/geo-console.js?limpieza-otra');
+    await other.handle(req('overrides', { origin: null }), env);
+    assert.equal((await env.GEO_DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = 'ip:198.51.100.2'").first()).n, 1);
+    env.GEO_DB.sqlite.exec("UPDATE attempts SET window_start = window_start - 3601 WHERE key = 'limpieza'");
+    const later = await import('../../../functions/_lib/geo-console.js?limpieza-luego');
+    await later.handle(req('overrides', { origin: null }), env);
+    assert.equal((await env.GEO_DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = 'ip:198.51.100.2'").first()).n, 0);
+  });
+
+  it('las cinco páginas de ingreso dicen todo lo que se anota con la IP', () => {
+    const root = new URL('../../../', import.meta.url);
+    const read = (p) => readFileSync(new URL(p, root), 'utf8');
+    // Cada evento del registro y la palabra con la que lo nombra la página. Uno nuevo se agrega aquí y en la frase.
+    const said = { login: 'ingreso', 'login-fallido': 'intento', 'login-bloqueado': 'intento', logout: 'salida', correccion: 'cambio',
+      'documento-subido': 'subida', registro: 'cambio', configuracion: 'cambio', exportar: 'descarga' };
+    // Cada llamada entera, aunque ocupe varias líneas: lo que va entre el usuario y la IP.
+    const calls = readdirSync(new URL('functions/_lib/', root)).filter((f) => f.endsWith('.js'))
+      .flatMap((f) => [...read(`functions/_lib/${f}`).matchAll(/(?:auditStmt|\.bind)\(\s*(?:db|base|guardadoEn),[^;]*?\bip\b/g)].map((m) => m[0]));
+    const events = new Set(calls.flatMap((c) => [...c.matchAll(/'([a-z-]+)'/g)].map((m) => m[1])));
+    assert.deepEqual([...events].sort(), Object.keys(said).sort());
+    for (const page of ['admin/index', 'admin/documentos', 'admin/analitica', 'admin/tablero', 'tablero/index']) {
+      const [phrase] = read(`public/${page}.html`).match(/Con cada [^.]*se guardan la hora y la dirección IP[^.]*\./) || [''];
+      for (const word of new Set(Object.values(said))) assert.ok(phrase.includes(word), `${page}: falta «${word}»`);
+      assert.ok(phrase.includes('Estados Unidos') && phrase.includes('la IP se borra al mes de ese registro y, después, de sus copias'), page);
+    }
+  });
+
+  it('dar de baja una cuenta no borra lo que se intentó con ella, y sí lo que nunca fue una cuenta', async () => {
+    await login('revisor02', 'clave-revisor-2');
+    await login('revisor02', 'mal');
+    env.GEO_DB.sqlite.exec("INSERT INTO audit (at, username, event) VALUES ('2026-12-24T00:00:00Z', 'mi-clave', 'login-fallido')");
+    const { revisor02: gone, ...rest } = JSON.parse(env.GEO_USERS);
+    assert.ok(gone);
+    env.GEO_USERS = JSON.stringify(rest);
+    await login();
+    assert.deepEqual((await audit()).filter((r) => r.event === 'login-fallido').map((r) => r.username), ['revisor02', null]);
+  });
+
+  it('si la limpieza falla, la lectura pública y el ingreso salen igual', async (t) => {
+    const fresh = await import('../../../functions/_lib/geo-console.js?limpieza-rota');
+    await login();
+    // Una fila por limpiar, para que la limpieza escriba y choque con el disparador.
+    env.GEO_DB.sqlite.exec("INSERT INTO audit (at, username, event) VALUES ('2026-12-24T00:00:00Z', 'mi-clave', 'login-fallido')");
+    env.GEO_DB.sqlite.exec("CREATE TRIGGER roto BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT, 'roto'); END");
+    const logged = t.mock.method(console, 'error', () => {});
+    assert.equal((await fresh.handle(req('overrides', { origin: null }), env)).status, 200);
+    assert.equal((await login()).r.status, 200);
+    assert.equal(logged.mock.callCount(), 2, 'queda dicho en el registro de la función');
+  });
+
+  it('con el secreto de cuentas mal pegado, la limpieza no borra los nombres del registro', async () => {
+    const fresh = await import('../../../functions/_lib/geo-console.js?sin-cuentas');
+    await login('revisor01', 'mal');
+    await fresh.handle(req('overrides', { origin: null }), { ...env, GEO_USERS: '{"revisor01": ' });
+    assert.equal((await audit())[0].username, 'revisor01');
+  });
+});
+
+describe('avisos oficiales: solo la cuenta que administra cambia su lugar', () => {
+  const post = (cookie, body, e = env) => handle(req('corrections', { method: 'POST', cookie, body }), e);
+  const admin = async () => (await login('pablo', 'clave-admin-123', '198.51.100.9')).cookie;
+  const stored = async () => (await env.GEO_DB.prepare('SELECT COUNT(*) AS n FROM corrections').first()).n;
+
+  it('una cuenta revisora no puede sacarlo del mapa, moverlo, confirmarlo ni marcarlo de otro país', async () => {
+    const { cookie } = await login();
+    for (const change of [{ action: 'none' }, { action: 'foreign' }, { action: 'set', places: ['15'] }, { action: 'confirm', places: ['15'] }, { action: 'confirm' }]) {
+      const r = await post(cookie, { item: WARNING, expectedRev: 0, ...change });
+      assert.equal(r.status, 403, change.action);
+      assert.match((await r.json()).error, /aviso oficial/);
+    }
+    assert.equal(await stored(), 0, 'nada quedó escrito');
+    assert.equal((await post(cookie, { item: ITEM, action: 'none', expectedRev: 0 })).status, 201, 'una noticia sí');
+  });
+
+  it('la cuenta que administra sí, y una revisora no puede deshacer ni pisar su corrección', async () => {
+    const a = await admin();
+    assert.equal((await post(a, { item: WARNING, action: 'set', places: ['20'], expectedRev: 0 })).status, 201);
+    const { cookie } = await login();
+    for (const change of [{ action: 'clear' }, { action: 'none' }]) {
+      assert.equal((await post(cookie, { item: WARNING, expectedRev: 1, ...change })).status, 403, change.action);
+    }
+    const pub = await (await handle(req('overrides', { origin: null }), env)).json();
+    assert.deepEqual(pub.overrides.map((o) => [o.id, o.places, o.admin]), [[WARNING, ['20'], true]]);
+  });
+
+  it('la lista pública marca las del rol que administra, según las cuentas de hoy y sin nombres', async () => {
+    const { cookie } = await login();
+    await post(cookie, { item: ITEM, action: 'none', expectedRev: 0 });
+    await post(await admin(), { item: WARNING, action: 'set', places: ['20'], expectedRev: 0 });
+    const marks = async (e) => {
+      const text = await (await handle(req('overrides', { origin: null }), e)).text();
+      assert.ok(!/pablo|revisor01/.test(text), 'sin nombres');
+      return Object.fromEntries(JSON.parse(text).overrides.map((o) => [o.id, o.admin]));
+    };
+    assert.deepEqual(await marks(env), { [ITEM]: false, [WARNING]: true });
+    // Una cuenta que deja de administrar, o que se da de baja, deja de valer también para lo que ya corrigió.
+    const demoted = { ...env, GEO_USERS: JSON.stringify({ ...users, pablo: { ...users.pablo, role: 'tester' } }) };
+    assert.deepEqual(await marks(demoted), { [ITEM]: false, [WARNING]: false });
+    assert.deepEqual(await marks({ ...env, GEO_USERS: JSON.stringify({ revisor01: users.revisor01 }) }), { [ITEM]: false, [WARNING]: false });
+    // La consola recibe la misma marca, para decir qué correcciones no se aplican.
+    const { corrections } = await (await handle(req('corrections?latest=1', { cookie }), env)).json();
+    assert.deepEqual(Object.fromEntries(corrections.map((c) => [c.item, c.admin])), { [ITEM]: false, [WARNING]: true });
+  });
+
+  it('si no se puede leer ninguna cuenta, no dice que nadie administra: la actualización usa lo anterior', async () => {
+    const overrides = (e) => handle(req('overrides', { origin: null }), e);
+    const broken = { ...env, GEO_USERS: '{"pablo": ' };
+    assert.equal((await overrides(broken)).status, 200, 'sin correcciones no hay nada que confundir');
+    await post(await admin(), { item: WARNING, action: 'set', places: ['20'], expectedRev: 0 });
+    assert.equal((await overrides(broken)).status, 503);
+    assert.equal((await overrides(env)).status, 200);
+  });
+
+  for (const [why, file] of [['no está', undefined], ['no es JSON', '<!doctype html>'], ['no trae la lista', {}], ['trae otra cosa en la lista', { ids: 'todas' }]]) {
+    it(`si la lista de avisos oficiales ${why}, la cuenta revisora espera (503) y la que administra no`, async () => {
+      env.ASSETS = assets({ 'geo/ubigeo.json': UBIGEO, 'geo/official.json': file });
+      const { cookie } = await login();
+      const r = await post(cookie, { item: ITEM, action: 'none', expectedRev: 0 });
+      assert.equal(r.status, 503);
+      assert.equal(await stored(), 0);
+      assert.equal((await post(await admin(), { item: ITEM, action: 'none', expectedRev: 0 })).status, 201);
+    });
+  }
 });
 
 describe('correcciones', () => {
