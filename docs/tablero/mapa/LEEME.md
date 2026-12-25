@@ -26,7 +26,7 @@ cd python
 python -m tools.tablero_mapa --marcas <archivo>    # el HTML guardado, o un .txt con lo que pegó
 ```
 
-La herramienta revisa las marcas, las pasa a la copia de `docs/` e imprime el resumen. Repítele ese resumen a tu persona en una frase por marca y **espera su sí** antes de programar. Si una marca es vaga, pregunta; no completes tú lo que falta.
+La herramienta revisa las marcas, las pasa a la copia de `docs/` e imprime el resumen. Repítele ese resumen a tu persona en una frase por marca y **espera su sí** antes de programar. Si una marca es vaga o no responde las [preguntas de antes de programar](../subpestanas.md), pregunta; no completes tú lo que falta.
 
 **En cada PR que cambie algo visible**, incluye el mapa actualizado y el resumen:
 
