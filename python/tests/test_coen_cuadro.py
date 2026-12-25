@@ -204,8 +204,9 @@ def test_the_detail_of_each_person_is_not_a_table():
 
 
 def test_the_information_after_the_table_is_not_part_of_it():
-    # San Mateo, abril de 2026: «a la altura del km / 97» termina en una cifra sola, que no es de ninguna fila.
-    told = "\n   Información contextual\n     • El tránsito se encuentra restablecido en la Carretera Central a la altura del km\n       97\n"
+    # San Mateo, abril de 2026: ese texto también habla de «daños a la vida», como un encabezado, y sigue con cifras sueltas.
+    told = ("\n\n   3.1 Información contextual\n\n           - No se reporta daños a la vida y a la salud de las personas.\n"
+            "           - El tránsito se encuentra restablecido en la Carretera Central a la altura del km\n             97\n")
     assert C.coen_pdf(TABLES["derrumbe-san-mateo-2026"] + told)["danos"]["total"] == {"KmVias": 0.03}
 
 
@@ -319,9 +320,9 @@ def test_numbers(raw, decimals, value):
     assert Q.number(raw, decimals) == value
 
 
-def transcribed() -> dict[str, dict[str, float]]:
-    """Las cifras de ``coen-lectura-ciega.csv`` que no son cero, con las vías en km como en el catálogo."""
-    with open(HF / "coen-lectura-ciega.csv", encoding="utf-8", newline="") as f:
+def transcribed(name: str) -> dict[str, dict[str, float]]:
+    """Las cifras de una transcripción que no son cero, con las vías en km como en el catálogo."""
+    with open(HF / f"coen-{name}.csv", encoding="utf-8", newline="") as f:
         rows = {r.pop("cuadro"): r for r in csv.DictReader(f)}
     return {n: {c.replace("ViasMetros", "KmVias"): float(v) / (1000 if c == "ViasMetros" else 1)
                 for c, v in r.items() if float(v)} for n, r in rows.items()}
@@ -334,13 +335,19 @@ def total(block: str) -> dict[str, float] | None:
         return None
 
 
-def test_a_random_sample_matches_a_transcription_made_without_the_reader():
-    """140 cuadros al azar (semilla 20261225): 80 de los 408 con cinco columnas o más o varios cuadros, y 60 de los otros
-    6 971. Dos lectores que no vieron este código, ni sus resultados, copiaron sus cifras en ``coen-lectura-ciega.csv``."""
-    told = transcribed()
-    got = {n: total(block) for n, block in sections("lectura-ciega").items()}
+@pytest.mark.parametrize("name, reports, figures, unread", [
+    # 80 de los 408 cuadros con cinco columnas o más, o varios cuadros, y 60 de los otros 6 971 (semilla 20261225). Varios se
+    # miraron después, al corregir el lector: esta muestra ya no mide su error, solo impide volver atrás.
+    ("lectura-ciega", 140, 420, 4),
+    # Con el lector ya terminado y sin los reportes mirados antes (semilla 20261226): 90 de los 286 difíciles, 200 de los 6 501
+    # simples, 25 de los 61 que antes no se leían y 45 de los 429 sin cifras. 80 se copiaron dos veces, sin desacuerdos.
+    ("lectura-ciega-2", 360, 723, 0)])
+def test_a_random_sample_matches_a_transcription_made_without_the_reader(name, reports, figures, unread):
+    """Reportes al azar cuyas cifras copiaron, a ojo, sesiones que no vieron este código ni sus resultados."""
+    told = transcribed(name)
+    got = {n: total(block) for n, block in sections(name).items()}
     read = [n for n in got if got[n] is not None]
-    assert (len(got), sum(len(told[n]) for n in read)) == (140, 420) and len(got) - len(read) <= 4
+    assert (len(got), sum(len(told[n]) for n in read)) == (reports, figures) and len(got) - len(read) <= unread
     # Las vías se guardan con tres decimales de km: medio metro de diferencia es el redondeo.
     assert [n for n in read if got[n] != pytest.approx(told[n], abs=0.00051, rel=0)] == []
 
