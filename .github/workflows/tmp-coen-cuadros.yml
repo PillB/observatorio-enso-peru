@@ -1,0 +1,54 @@
+# TEMPORAL (rama claude/project-thread-mdqflz): saca de la caché de la cosecha los cuadros de daños del COEN para
+# comprobar el lector contra los originales, y repite la construcción del catálogo. Se borra antes del PR.
+name: tmp-coen-cuadros
+on:
+  push:
+    branches: ['claude/project-thread-mdqflz']
+    paths: ['.github/workflows/tmp-coen-cuadros.yml', '.github/tmp/**']
+permissions:
+  contents: read
+jobs:
+  cuadros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12' }
+      - uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/enso-historico
+          key: memoria-cosecha-solo-lectura
+          restore-keys: memoria-cosecha-
+      - run: ls -la ~/.cache/enso-historico; cat ~/.cache/enso-historico/cosecha-pr.json || true
+      - run: python .github/tmp/cuadros.py "$HOME/.cache/enso-historico" cuadros.json.gz
+      - uses: actions/upload-artifact@v5
+        with: { name: coen-cuadros, path: cuadros.json.gz, retention-days: 2 }
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12', cache: pip, cache-dependency-path: 'python/requirements*.txt' }
+      - run: pip install -r python/requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/enso-historico
+          key: memoria-cosecha-solo-lectura
+          restore-keys: memoria-cosecha-
+      - name: ICEN y ONI con los que se publicó el catálogo
+        run: |
+          git fetch -q --depth 1 origin data-archive
+          mkdir -p "$RUNNER_TEMP/ind"
+          git show FETCH_HEAD:sources/igp-icen/2026-11-04-14b3469df939.txt > "$RUNNER_TEMP/ind/icen.txt"
+          git show FETCH_HEAD:sources/cpc-oni/2026-11-04-118c56333133.txt > "$RUNNER_TEMP/ind/oni.txt"
+      - name: Construir sin cambios
+        working-directory: python
+        run: time python -m tools.build_historico --sin-red --parcial --aceptar-cambios --icen "$RUNNER_TEMP/ind/icen.txt" --oni "$RUNNER_TEMP/ind/oni.txt"
+      - run: git status --short; git diff --stat
+      - run: |
+          mkdir -p sal/data sal/public && cp -r data/historico sal/data/ && cp -r public/assets/historico sal/public/
+      - uses: actions/upload-artifact@v5
+        with: { name: catalogo-base, path: sal, retention-days: 2 }
