@@ -127,8 +127,14 @@ def test_apply_gives_level_and_zones_of_the_cited_aviso():
     assert a["severity"]["label"] == "Nivel 2" and a["severity"]["rank"] == 1 and "levelStatus" not in a
     (day,) = a["detail"]["zones"]
     assert day["map"] == 1 and day["from"] == "2026-12-19T05:00:00Z" and set(day["levels"]) == {"1"}
-    assert day["fen"] == "2"  # lluvia: con esto el boletín sabe de qué peligro hablan los mapas (``corroboracion``)
     assert {PROV[c[:4]] for c in day["levels"]["1"]} == SENAMHI_528_M1
+
+
+def test_the_maps_keep_the_phenomenon_they_speak_of():
+    """Con el código (2, lluvia) el boletín sabe de qué peligro hablan los mapas (``corroboracion``)."""
+    a = _coen(528, "2026-12-19T05:00:00Z", "2026-12-20T04:59:59Z")
+    S.apply([a], _get({(528, 1): _map(528)}))
+    assert [z["fen"] for z in a["detail"]["zones"]] == ["2"]
 
 
 def test_maps_of_another_aviso_with_the_same_number_are_rejected():
