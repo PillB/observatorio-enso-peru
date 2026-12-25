@@ -119,8 +119,13 @@ día siguiente se vuelve a intentar.
 ## Vigilancia
 
 `.github/scripts/tablero-vigila.cjs` pregunta a `/api/tablero/salud` hace cuánto llegó el último documento. Pasadas 3 horas abre
-una incidencia y la cierra cuando vuelve a llegar uno. Lo corren `tablero.yml` cada hora, que ve un envío que falla, y
+una incidencia y la cierra cuando vuelve a llegar uno. Lo corren `tablero.yml` después de cada envío, que ve uno que falla, y
 `watchdog.yml` cada 6 horas, que ve si `tablero.yml` dejó de correr.
+
+GitHub no garantiza la hora de una corrida programada. Con un turno por hora, entre las 22:33 UTC del 24 de diciembre y las 05:00
+UTC del 25 llegó una corrida de seis. Por eso `tablero.yml` pide cuatro turnos por hora y `.github/scripts/tablero-turno.cjs` se
+salta el que llega con un envío de hace menos de 45 minutos. Falta medir si alcanza; si no, tendrá que lanzarlo algo fuera de
+GitHub.
 
 ## Eventos
 

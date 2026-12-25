@@ -34,8 +34,11 @@ def _crons(text: str) -> list[str]:
 
 
 def _lima_hours(cron: str) -> set[str]:
-    """Horas de Lima (UTC−5, sin horario de verano) de un cron con minuto y hora fijos o ``*/N``."""
+    """Horas de Lima (UTC−5, sin horario de verano) de un cron con minuto y hora fijos o ``*/N``. Uno de todas las horas
+    es igual en las dos zonas: se pide la frase con sus minutos."""
     minute, hour = cron.split()[:2]
+    if hour == "*":
+        return {"Minutos " + " y ".join(minute.replace(",", ", ").rsplit(", ", 1)) + " de cada hora"}
     hours = range(0, 24, int(hour[2:])) if hour.startswith("*/") else [int(hour)]
     return {f"{(h - 5) % 24:02d}:{int(minute):02d}" for h in hours}
 
@@ -43,6 +46,7 @@ def _lima_hours(cron: str) -> set[str]:
 def test_lima_hours_are_utc_minus_five():
     # A mano: 04:37 UTC son las 23:37 del día anterior en Lima; */6 a los 17 son 00:17, 06:17, 12:17 y 18:17 UTC.
     assert _lima_hours("37 4 * * *") == {"23:37"}
+    assert _lima_hours("4,19,34 * * * *") == {"Minutos 4, 19 y 34 de cada hora"}
     assert _lima_hours("17 */6 * * *") == {"19:17", "01:17", "07:17", "13:17"}
 
 
