@@ -458,6 +458,14 @@ la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió
 | CDC Perú, Observatorio de Clima y Salud | Casos de dengue por distrito y semana desde 2018, y temperatura habitual (ERA5-Land) | Una vez al año, para ajustar el modelo, y en enero, para cerrar el año anterior | Una sesión como la de su página, un libro por departamento |
 | INEI, Censos Nacionales 2025 (REDATAM) | Población, viviendas y servicio de agua por distrito | Al ajustar el modelo, una vez al año | Cuatro consultas públicas |
 
+## Estaciones y desbordes
+
+| Fuente | Qué se lee | Cada cuánto | Detalle |
+|---|---|---|---|
+| SENAMHI, `monitoreo_meteorologico:prec_1..15_all_points` y `prec_1..16_ac07d_all_points` | Lluvia medida de los últimos 15 días y sus sumas de 7 días, con el código del aparato | Una vez al día | Las capas no traen fecha ([estaciones-y-rios](estaciones-y-rios.md#la-idea)) |
+| NOAA / CPC, CMORPH2 | Lluvia por satélite cada media hora, en celdas de 0,25° | Una vez al día, 48 archivos | Unas 12 horas de retraso |
+| Noticias, SENAMHI, INDECI y ANA | Crecidas con fecha, medida y desborde (`data/rios/casos.json`) | A mano | Dos enlaces por caso |
+
 ## Fuentes evaluadas y no usadas
 
 | Producto | Motivo |
@@ -473,4 +481,6 @@ la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió
 | ERSSTv6 Niño 1+2 en el CPC | El CPC solo publica Niño 3.4 en v6; Niño 1+2 se toma de PSL |
 | Estado de alerta en la portada del ENFEN | Se toma del comunicado, que es el documento oficial |
 | GloFAS (ríos, vía Open-Meteo) | El 24-12-2026 daba 0,05 a 2,25 m³/s para el río Piura con la ciudad inundada: no sirve en la costa |
+| Lluvia del GOES-19 (`ABI-L2-RRQPEF`) para el control de pluviómetros | Pesa ocho veces más que CMORPH2 y no se vio que ayudara más (prueba de diciembre de 2026, sin código guardado: no hay cifra) |
+| GEOGLOWS v2 para el rojo de los ríos | Es un cálculo, no una medida. Para el rojo se usa lo que mide la estación |
 | BoM SOI | Se usa solo para validar el SOI Troup calculado |

@@ -1,0 +1,285 @@
+"""Archivo de lluvia medida: el SENAMHI solo deja en línea 15 días, y sin memoria no se puede juzgar una racha larga.
+
+Dentro de la carpeta (la rama `data-estaciones`):
+
+- `aparatos.csv`: clave, código, nombre, lugar y coordenadas de cada aparato visto alguna vez.
+- `lluvia/AAAA-MM.csv`: día, clave y milímetros. Lo que no reportó no tiene fila: un hueco no es un cero.
+- `satelite/AAAA-MM-DD.npz`: la lluvia diaria del satélite recortada al Perú (`satelite.py`).
+- `bitacora/AAAA-MM.csv`: lo que se señaló cada día, tal como se dijo entonces. No se reescribe (`seguimiento`).
+- `noches.csv`: los avisos de cada corrida. Con ella se nota una falla pequeña que se repite (`se_repiten`).
+- `espera.csv`: los aparatos que nadie conoce todavía, las noches en que se vieron y el último día que ya estaba guardado en su
+  lugar: de ahí para atrás sus valores pueden ser los mismos con otro código (`registro.py`).
+
+El SENAMHI completa y corrige días ya publicados, así que cada corrida vuelve a leer los 15 y se queda con lo último.
+"""
+
+from __future__ import annotations
+
+import csv
+import os
+from collections import Counter, defaultdict
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import date, timedelta
+from pathlib import Path
+
+import numpy as np
+
+from .lluvia import DIAS, Serie
+
+CAMPOS_APARATO = ("clave", "codigo", "nombre", "departamento", "provincia", "distrito", "lat", "lon")
+CAMPOS_LLUVIA = ("dia", "clave", "mm")
+CAMPOS_BITACORA = ("hasta", "clave", "estado", "s")
+CAMPOS_NOCHE = ("noche", "avisos")
+CAMPOS_ESPERA = ("clave", "desde", "noches")
+NOCHES, SE_REPITE = 5, 3  # un aviso en tres de las últimas cinco noches ya no es pasajero
+MIN_COMUNES = 100        # valores con lluvia que deben coincidir para fiarse del archivo
+MIN_POR_CAPA = 15        # con menos valores comunes no se juzga una capa suelta
+ARCHIVO_VIEJO = 10       # días: con el último día guardado más atrás, decide el satélite
+CONCUERDA = 0.8          # el corrimiento correcto dio 1,00 y los demás 0,02 (24-12-2026)
+MIN_SATELITE = 8         # días con satélite para confirmar la fecha con él
+VENTAJA = 0.08           # la fecha correcta dio 0,56 y la siguiente 0,37
+
+
+class FechaDudosa(Exception):
+    """No se puede confirmar a qué día corresponde cada capa: mejor no guardar que guardar corrido un día."""
+
+
+@dataclass(frozen=True)
+class Aparato:
+    clave: str
+    codigo: str
+    nombre: str
+    departamento: str
+    provincia: str
+    distrito: str
+    lat: float
+    lon: float
+
+
+def escribe_tabla(p: Path, campos: tuple[str, ...], filas: Iterable[tuple]) -> None:
+    """De una vez: archivo temporal y cambio de nombre."""
+    p.parent.mkdir(parents=True, exist_ok=True)
+    t = p.with_suffix(".tmp")
+    with t.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(campos)
+        w.writerows(filas)
+    os.replace(t, p)
+
+
+def lee_tabla(p: Path, campos: tuple[str, ...]) -> list[dict[str, str]]:
+    if not p.exists():
+        return []
+    with p.open(newline="", encoding="utf-8") as f:
+        r = csv.DictReader(f)
+        if tuple(r.fieldnames or ()) != campos:
+            raise ValueError(f"{p}: columnas {r.fieldnames}, se esperaba {campos}")
+        return list(r)
+
+
+def aparatos(carpeta: Path) -> dict[str, Aparato]:
+    return {f["clave"]: Aparato(**{**f, "lat": float(f["lat"]), "lon": float(f["lon"])})  # type: ignore[arg-type]
+            for f in lee_tabla(carpeta / "aparatos.csv", CAMPOS_APARATO)}
+
+
+def vivos(carpeta: Path, hoy: date) -> dict[str, Aparato]:
+    """Los que tienen algún dato en los últimos 15 días: si uno no sale esta noche en ninguna suma, falta su código."""
+    con_dato = {k for _, k in lluvia(carpeta, hoy - timedelta(days=DIAS), hoy)}
+    return {k: a for k, a in aparatos(carpeta).items() if k in con_dato}
+
+
+def lluvia(carpeta: Path, desde: date, hasta: date) -> dict[tuple[date, str], float]:
+    """Todo lo medido entre dos días, inclusive."""
+    salida: dict[tuple[date, str], float] = {}
+    mes = desde.replace(day=1)
+    while mes <= hasta:
+        for f in lee_tabla(carpeta / "lluvia" / f"{mes:%Y-%m}.csv", CAMPOS_LLUVIA):
+            d = date.fromisoformat(f["dia"])
+            if desde <= d <= hasta:
+                salida[d, f["clave"]] = float(f["mm"])
+        mes = (mes + timedelta(days=32)).replace(day=1)
+    return salida
+
+
+def _concordancia(series: list[Serie], ultimo: date, guardado: dict[tuple[date, str], float]) -> dict[int, list[int]]:
+    """Por capa, cuántos valores con lluvia son idénticos a los archivados, y cuántos comunes hay, si la 1 es `ultimo`."""
+    salida: dict[int, list[int]] = defaultdict(lambda: [0, 0])
+    for s in series:
+        for capa, mm in s.mm.items():
+            antes = guardado.get((ultimo - timedelta(days=capa - 1), s.clave))
+            if mm and antes:
+                salida[capa][0] += mm == antes
+                salida[capa][1] += 1
+    return salida
+
+
+def _calzan(cuentas: dict[int, list[int]]) -> set[int]:
+    return {c for c, (iguales, n) in cuentas.items() if n >= MIN_POR_CAPA and iguales >= CONCUERDA * n}
+
+
+def _leidas_a_medias(series: list[Serie], ultimo: date, guardado: dict[tuple[date, str], float]) -> bool:
+    """¿Alguna capa trae el día de al lado, según el archivo o porque es igual a la capa siguiente de esta misma noche?
+
+    Con el día anterior solo se compara la capa 1. Un día mal guardado se parece al de al lado todas las noches, y comparar las
+    demás hacía rechazar cada vez más capas buenas hasta correr un día el archivo entero.
+    """
+    dia = timedelta(days=1)
+    esta = {(ultimo - (c - 1) * dia, s.clave): v for s in series for c, v in s.mm.items() if v}
+    buenas = _calzan(_concordancia(series, ultimo, guardado))
+    otras = {1} & _calzan(_concordancia(series, ultimo - dia, guardado)) | _calzan(_concordancia(series, ultimo + dia, guardado))
+    return bool(otras - buenas or _calzan(_concordancia(series, ultimo - dia, esta)))
+
+
+def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date, *, sumas_mal: bool = False) -> list[int]:
+    """Capas que no coinciden con el día que les toca. Pasa si se lee mientras el SENAMHI corre las capas un día.
+
+    Esa noche tampoco se guardan las que el archivo no puede juzgar, como la del día nuevo: si entrara la de ayer con la fecha
+    de hoy, la buena la contradiría desde entonces y no entraría nunca. Mañana siguen en línea. Lo mismo si las sumas publicadas
+    no cuadran con los días (`sumas_mal`): es otra señal de que se leyó a medias, y a veces la única.
+    """
+    guardado = lluvia(carpeta, ultimo - timedelta(days=DIAS + 1), ultimo + timedelta(days=1))
+    suya = _concordancia(series, ultimo, guardado)
+    mal = {c for c, (iguales, n) in suya.items() if n >= MIN_POR_CAPA and iguales < CONCUERDA * n}
+    if sumas_mal or _leidas_a_medias(series, ultimo, guardado):
+        mal |= {c for s in series for c in s.mm if suya[c][1] < MIN_POR_CAPA}
+    return sorted(mal)
+
+
+def _utiles(series: list[Serie], guardado: dict[tuple[date, str], float], hoy: date) -> dict[date, float]:
+    """Qué parte de lo comparable coincide con el archivo si la capa 1 fuera de cada uno de los últimos días."""
+    utiles: dict[date, float] = {}
+    for d in (hoy - timedelta(days=k) for k in range(DIAS)):
+        capas = _concordancia(series, d, guardado).values()
+        comunes = sum(n for _, n in capas)
+        if comunes >= MIN_COMUNES:
+            utiles[d] = sum(i for i, _ in capas) / comunes
+    return utiles
+
+
+def fecha_por_archivo(series: list[Serie], carpeta: Path, hoy: date) -> date | None:
+    """Día de la capa 1 según lo ya archivado. `None` si el archivo no alcanza; error si contradice."""
+    guardado = lluvia(carpeta, hoy - timedelta(days=2 * DIAS), hoy)
+    utiles = _utiles(series, guardado, hoy)
+    if not utiles:
+        return None
+    mejor = max(utiles, key=lambda d: utiles[d])
+    if utiles[mejor] >= CONCUERDA:
+        return mejor
+    if max(d for d, _ in guardado) < hoy - timedelta(days=ARCHIVO_VIEJO):
+        return None                                           # tras tantas noches sin corrida la fecha buena casi no tiene con qué compararse
+    raise FechaDudosa(f"ningún corrimiento coincide con el archivo: el mejor es {mejor} con {utiles[mejor]:.0%}")
+
+
+def _rangos(x: np.ndarray) -> np.ndarray:
+    """Rangos con empates promediados."""
+    _, inverso, cuenta = np.unique(x, return_inverse=True, return_counts=True)
+    fin = np.cumsum(cuenta)
+    return (fin - (cuenta - 1) / 2)[inverso]
+
+
+def _parecido(a: np.ndarray, b: np.ndarray) -> float:
+    """Correlación de Spearman entre lo medido y lo que vio el satélite un día."""
+    o = ~np.isnan(a) & ~np.isnan(b)
+    if o.sum() < 30 or np.ptp(a[o]) == 0 or np.ptp(b[o]) == 0:
+        return float("nan")
+    return float(np.corrcoef(_rangos(a[o]), _rangos(b[o]))[0, 1])
+
+
+def _parecidos(mm: np.ndarray, satelite: dict[date, np.ndarray], ultimo: date) -> list[float]:
+    """Parecido de cada capa con el satélite si la capa 1 fuera del día `ultimo`. Sin los días que no se pueden comparar."""
+    dias = {i: ultimo - timedelta(days=i) for i in range(mm.shape[1])}
+    r = [_parecido(mm[:, i], satelite[d]) for i, d in dias.items() if d in satelite]
+    return [x for x in r if x == x]
+
+
+def fecha_por_satelite(mm: np.ndarray, satelite: dict[date, np.ndarray], hoy: date) -> tuple[date, dict[date, float]]:
+    """Día de la capa 1 según el satélite. `mm` es (aparato, capa); `satelite[d]` es lo que vio en cada aparato.
+
+    Prueba hoy, ayer y los cuatro días anteriores: la fecha buena es la que más se parece, y con ventaja.
+    """
+    notas: dict[date, float] = {}
+    for ultimo in (hoy - timedelta(days=k) for k in range(6)):
+        r = _parecidos(mm, satelite, ultimo)
+        if len(r) >= MIN_SATELITE:
+            notas[ultimo] = sum(r) / len(r)
+    orden = sorted(notas, key=lambda d: -notas[d])
+    if len(orden) < 2 or notas[orden[0]] - notas[orden[1]] < VENTAJA:
+        raise FechaDudosa(f"el satélite no distingue la fecha: {[(str(d), round(v, 2)) for d, v in notas.items()]}")
+    return orden[0], notas
+
+
+def _por_mes(series: list[Serie], ultimo: date) -> dict[str, dict[tuple[str, str], str]]:
+    """Los valores medidos, por mes, día y aparato. Un hueco no se escribe."""
+    meses: dict[str, dict[tuple[str, str], str]] = defaultdict(dict)
+    for s, capa, mm in ((s, capa, mm) for s in series for capa, mm in s.mm.items() if mm is not None):
+        d = (ultimo - timedelta(days=capa - 1)).isoformat()
+        meses[d[:7]][d, s.clave] = f"{mm:g}"
+    return meses
+
+
+def ultimo_dia(carpeta: Path, hoy: date, claves: set[str]) -> str:
+    """El último día guardado de alguno de esos aparatos en un mes, o «»."""
+    return max((d.isoformat() for d, k in lluvia(carpeta, hoy - timedelta(days=2 * DIAS), hoy) if k in claves), default="")
+
+
+def _guarda_mes(p: Path, valores: dict[tuple[str, str], str]) -> tuple[int, int]:
+    antes = {(f["dia"], f["clave"]): f["mm"] for f in lee_tabla(p, CAMPOS_LLUVIA)}
+    escribe_tabla(p, CAMPOS_LLUVIA, ((*k, v) for k, v in sorted({**antes, **valores}.items())))
+    return sum(k not in antes for k in valores), sum(k in antes and antes[k] != v for k, v in valores.items())
+
+
+def guarda(carpeta: Path, series: list[Serie], ultimo: date) -> tuple[int, int]:
+    """Añade las 15 capas. Devuelve cuántos valores son nuevos y cuántos corrigen a uno ya guardado."""
+    vistos = aparatos(carpeta)
+    for s in series:
+        p = s.punto
+        vistos[s.clave] = Aparato(s.clave, s.codigo, p.nombre, p.departamento, p.provincia, p.distrito, *p.sitio)
+    escribe_tabla(carpeta / "aparatos.csv", CAMPOS_APARATO,
+             (tuple(getattr(vistos[k], c) for c in CAMPOS_APARATO) for k in sorted(vistos)))
+    nuevos = corregidos = 0
+    desde = {f["clave"]: f["desde"] for f in lee_tabla(carpeta / "espera.csv", CAMPOS_ESPERA)}
+    for mes, todos in _por_mes(series, ultimo).items():
+        n, c = _guarda_mes(carpeta / "lluvia" / f"{mes}.csv", {k: v for k, v in todos.items() if k[0] > desde.get(k[1], "")})
+        nuevos, corregidos = nuevos + n, corregidos + c
+    return nuevos, corregidos
+
+
+def matriz(carpeta: Path, hasta: date, dias: int) -> tuple[list[Aparato], list[date], np.ndarray]:
+    """Los últimos `dias` días como (aparato, día), con NaN en los huecos. Solo aparatos con algún dato."""
+    fechas = [hasta - timedelta(days=dias - 1 - k) for k in range(dias)]
+    datos = lluvia(carpeta, fechas[0], hasta)
+    todos = aparatos(carpeta)
+    faltan = {k for _, k in datos} - set(todos)
+    if faltan:
+        raise ValueError(f"hay lluvia de {len(faltan)} aparatos que no están en aparatos.csv: {sorted(faltan)[:3]}")
+    claves = sorted({k for _, k in datos})
+    fila, columna = {k: i for i, k in enumerate(claves)}, {d: j for j, d in enumerate(fechas)}
+    mm = np.full((len(claves), dias), np.nan)
+    for (d, k), v in datos.items():
+        mm[fila[k], columna[d]] = v
+    return [todos[k] for k in claves], fechas, mm
+
+
+def anota(carpeta: Path, hasta: date, filas: list[tuple[str, str, float]]) -> None:
+    """Escribe en la bitácora lo señalado hoy. Si el mismo día ya estaba anotado, no lo toca."""
+    p = carpeta / "bitacora" / f"{hasta:%Y-%m}.csv"
+    antes = lee_tabla(p, CAMPOS_BITACORA)
+    if any(f["hasta"] == hasta.isoformat() for f in antes):
+        return
+    escribe_tabla(p, CAMPOS_BITACORA, [tuple(f[c] for c in CAMPOS_BITACORA) for f in antes]
+             + [(hasta.isoformat(), k, e, f"{s:.1f}") for k, e, s in filas])
+
+
+def se_repiten(carpeta: Path, hoy: date, codigos: set[str]) -> dict[str, int]:
+    """Anota los avisos de esta noche y dice cuáles salieron en tres o más de las últimas cinco."""
+    p = carpeta / "noches.csv"
+    noches = {f["noche"]: f["avisos"] for f in lee_tabla(p, CAMPOS_NOCHE)} | {hoy.isoformat(): " ".join(sorted(codigos))}
+    escribe_tabla(p, CAMPOS_NOCHE, sorted(noches.items()))
+    desde = (hoy - timedelta(days=NOCHES - 1)).isoformat()
+    cuenta = Counter(c for noche, avisos in noches.items() if noche >= desde for c in avisos.split())
+    return {c: n for c, n in sorted(cuenta.items()) if n >= SE_REPITE}
+
+
+def bitacora(carpeta: Path) -> list[dict[str, str]]:
+    return [f for p in sorted((carpeta / "bitacora").glob("*.csv")) for f in lee_tabla(p, CAMPOS_BITACORA)]

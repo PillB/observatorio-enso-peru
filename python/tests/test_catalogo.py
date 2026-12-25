@@ -23,6 +23,7 @@ JS = REPO / "public" / "assets" / "js"
 
 #: Servidores escritos en el código que no son una fuente del sitio, con el motivo.
 NOT_SOURCES = {
+    "creativecommons.org": "la licencia que se cita junto a un conjunto de datos",
     "github.com": "código propio y descargas de herramientas",
     "alertasviales.sutran.gob.pe": "enlace para anotar a mano en el tablero: no se le pide nada (su API responde 403)",
     "enso-peru.pages.dev": "el propio sitio", "pillb.github.io": "el propio sitio",
