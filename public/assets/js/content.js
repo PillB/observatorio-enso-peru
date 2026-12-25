@@ -22,6 +22,9 @@ export const OFFICIAL_LINKS = [
   { name: 'NOAA/CPC — Discusión diagnóstica ENSO', url: 'https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml', note: 'Estado ENSO de escala cuenca (en inglés).' },
 ];
 
+/** Teléfonos nacionales de emergencia según la Presidencia del Consejo de Ministros (https://www.gob.pe/547). */
+export const PHONES = [['115', 'Defensa Civil'], ['116', 'Bomberos'], ['105', 'Policía'], ['106', 'SAMU, ambulancias']];
+
 /** Qué suele significar cada fase para el Perú. Redacción prudente, sin causalidad determinista. */
 export const PERU_IMPACTS = {
   warm: [

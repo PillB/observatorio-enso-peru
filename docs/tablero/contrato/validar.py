@@ -1,4 +1,5 @@
-"""Valida los documentos del contrato v1 del tablero: estructura (JSON Schema) y reglas de significado.
+"""Valida los documentos del tablero (los tres del contrato v1, el de tormentas y los dos de dengue): estructura (JSON Schema) y
+significado.
 
 Uso:
     python validar.py externo ruta.json        # 0 si cumple; 1 y la lista de fallas si no
@@ -20,7 +21,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 AQUI = Path(__file__).resolve().parent
-TIPOS = ("externo", "interno", "prospectiva", "tormentas")
+TIPOS = ("externo", "interno", "prospectiva", "tormentas", "dengue", "dengue-resumen")
 LIMA = timezone(timedelta(hours=-5))
 #: En la malla de probabilidad: fuera del Perú y sin dato. Los dos se leen como «no se sabe», nunca como 0.
 FUERA, SIN_DATO = 254, 255
@@ -246,7 +247,27 @@ def reglas_tormentas(doc: dict) -> list[str]:
     return fallas
 
 
-REGLAS = {"externo": reglas_externo, "interno": reglas_interno, "prospectiva": reglas_prospectiva, "tormentas": reglas_tormentas}
+def _conteo_chico(f: dict) -> list[str]:
+    """Una suma de casillas tapadas nunca da 1 a 4: si sale, alguien publicó un grupo que se suprime."""
+    return [f"D1 {f['codigo']}: «{k}» = {f[k]['casos']}, un grupo de 1 a 4 personas se suprime" for k in ("ultimas4", "anteriores4") if 0 < f[k]["casos"] < 5]
+
+
+def reglas_dengue(doc: dict) -> list[str]:
+    fallas = [f for x in doc["alto"] for f in _conteo_chico(x)]
+    fallas += [f"D2 {x['codigo']}: lo esperado, {x['esperado']}, está fuera de su rango" for x in doc["alto"] + doc["otros"]
+               if not x["rango"][0] <= x["esperado"] <= x["rango"][1]]
+    fallas += [f"D3 distrito en dos listas: {c}" for c in _repetidos([x["codigo"] for k in ("alto", "entra", "otros") for x in doc[k]])]
+    if not doc["semana"]["hasta"] < doc["corte"] <= doc["generadoEn"][:10]:
+        fallas.append(f"D4 el corte {doc['corte']} no va después de su última semana y antes de escribirse")
+    return fallas
+
+
+def reglas_dengue_resumen(doc: dict) -> list[str]:
+    return [f"D5 {k}: dice {doc[k]['total']} y trae {len(doc[k]['codigos'])} códigos" for k in ("alto", "entra") if doc[k]["total"] != len(doc[k]["codigos"])]
+
+
+REGLAS = {"externo": reglas_externo, "interno": reglas_interno, "prospectiva": reglas_prospectiva, "tormentas": reglas_tormentas,
+          "dengue": reglas_dengue, "dengue-resumen": reglas_dengue_resumen}
 
 
 def validar(tipo: str, doc: dict) -> list[str]:
@@ -314,6 +335,14 @@ DANOS = [
     ("tormentas", lambda d: _pinta(d["ventanas"][2]["malla"], 120), "T1"),
     ("tormentas", lambda d: d.update(generadoEn=_mueve(d["imagen"]["hora"], -1)), "T4"),
     ("tormentas", lambda d: d.update(sedes=[]), "ESQUEMA"),
+    ("dengue", lambda d: d["alto"][0]["anteriores4"].update(casos=4), "D1"),
+    ("dengue", lambda d: d["otros"][0].update(esperado=99999), "D2"),
+    ("dengue", lambda d: d["otros"][0].update(codigo=d["alto"][0]["codigo"]), "D3"),
+    ("dengue", lambda d: d.update(corte="2027-01-05"), "D4"),
+    ("dengue", lambda d: d.pop("nota"), "ESQUEMA"),
+    ("dengue", lambda d: d["entra"][0].update(casos=3), "ESQUEMA"),
+    ("dengue-resumen", lambda d: d["entra"].update(total=1), "D5"),
+    ("dengue-resumen", lambda d: d.pop("nota"), "ESQUEMA"),
 ]
 
 

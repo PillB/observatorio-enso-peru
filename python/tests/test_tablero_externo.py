@@ -44,7 +44,7 @@ def por_id(doc: dict) -> dict[str, dict]:
 def test_el_validador_del_contrato_detecta_cada_dano():
     p = subprocess.run([sys.executable, str(CONTRATO / "validar.py"), "--prueba"], capture_output=True, text=True)
     assert p.returncode == 0, p.stdout
-    assert "45 de 45 comprobaciones bien" in p.stdout
+    assert "55 de 55 comprobaciones bien" in p.stdout
 
 
 # --- 1.0.2 ---------------------------------------------------------------------------------------------------------------

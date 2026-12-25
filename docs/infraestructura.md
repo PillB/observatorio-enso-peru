@@ -30,7 +30,7 @@ Horarios en UTC (como los lee GitHub) y en Lima (UTC−5, sin horario de verano)
 
 | Flujo | Cuándo | Lima | Qué hace |
 |---|---|---|---|
-| `observatory.yml` | `37 4 * * *` y `17 17 * * *`, al subir a `main`, a pedido y por `repository_dispatch` (`enso-refresh`) | 23:37 y 12:17 todos los días | Pruebas, lectura de fuentes y de las copias de `data-peru`, `data-n8n` y `data-manual`, publicación, recorridos de navegador, despliegue en Cloudflare, verificación del sitio en vivo, copia cruda a `data-archive` e incidencias |
+| `observatory.yml` | `37 4 * * *` y `17 17 * * *`, al subir a `main`, a pedido y por `repository_dispatch` (`enso-refresh`) | 23:37 y 12:17 todos los días | Pruebas, lectura de fuentes y de las copias de `data-peru`, `data-n8n` y `data-manual`, listas de `data-dengue`, publicación, recorridos de navegador, despliegue en Cloudflare, verificación del sitio en vivo, copia cruda a `data-archive` e incidencias |
 | `watchdog.yml` | `17 */6 * * *` | 01:17, 07:17, 13:17 y 19:17 | Lee el sitio en vivo y abre una incidencia si la publicación está vieja o rota |
 | `tablero-lento.yml` | `34 9 * * *` y a pedido | 04:34 | Baja los boletines que tardan más que la corrida de cada hora del tablero (hoy, el de leptospirosis) y deja sus cifras en la caché que lee `tablero.yml`. No envía nada ni usa secretos |
 | `tablero.yml` | `4,19,34,49 * * * *` y a pedido | Minutos 4, 19, 34 y 49 de cada hora | Envía una vez por hora; pide cuatro turnos porque GitHub atrasa u omite muchos, y se salta los que sobran. Lee las fuentes externas del tablero estratégico, comprueba el contrato y envía el documento a `/api/tablero/ingesta/externo`; abre una incidencia si el tablero pasa 3 horas sin uno nuevo ([externo](tablero/externo.md)) |
@@ -39,6 +39,7 @@ Horarios en UTC (como los lee GitHub) y en Lima (UTC−5, sin horario de verano)
 | `drift-audit.yml` | `43 10 * * 1` | Lunes 05:43 | Relee la última semana de `data-archive` buscando deriva de formato ([auditoria-deriva-fuentes](auditoria-deriva-fuentes.md)) |
 | `tablero-prospectiva.yml` | `40 9 * * *`, `25 11 * * *`, `40 21 * * *` y `25 23 * * *`; sus pruebas, en PR | 04:40, 06:25, 16:40 y 18:25 | Baja las corridas nuevas del ECMWF, las guarda en `data-ecmwf` y envía lo que viene al tablero ([prospectiva](tablero/prospectiva.md)) |
 | `tablero-tormentas.yml` | En PR | — | Las pruebas del cálculo de tormentas, en Linux y en una Mac como la que calcula. El cálculo no corre en GitHub: [tormentas](tormentas.md#el-reloj) |
+| `tablero-dengue.yml` | `20 19 * * *` y `40 1 * * *`, y a pedido; sus pruebas, en PR | 14:20 y 20:40 | Lee la sala diaria de dengue del CDC, arma las dos listas de distritos, las sella y las guarda en `data-dengue`; abre una incidencia si la lista envejece o acierta menos que el mapa de casos ([dengue](tablero/dengue.md)) |
 | `n8n.yml` | `17 13 * * 1`, en PR y al subir | Lunes 08:17 | Prueba los flujos de n8n de punta a punta con dos versiones de n8n |
 | `ci.yml` | En cada pull request | — | Pruebas sin red, complejidad (`lint`) y recorridos de navegador en la imagen de Playwright |
 | `revision-ia.yml` | Al abrir o actualizar un PR de Mirloct, y a pedido | — | Claude revisa el PR y comenta ([revision-ia](revision-ia.md)) |
@@ -61,6 +62,7 @@ código:
 | `data-archive` | `observatory.yml` | Cada respuesta cruda de las fuentes, por día (la base del backtest y de la auditoría de deriva) |
 | `data-peru` | Recolector del Perú | Las copias de las fuentes geobloqueadas y su `index.json` (sha256, hora, clase) |
 | `data-ecmwf` | `tablero-prospectiva.yml` (se crea en su primera corrida) | Las corridas del ECMWF de los últimos 180 días, recortadas al Perú, para comparar cada pronóstico con lo que llovió |
+| `data-dengue` | `tablero-dengue.yml` (se crea en su primera corrida) | La lectura diaria de casos por distrito (de 1 a 4 casos, sin número), las listas publicadas y cada lista sellada, para compararla con lo que pasó |
 | `data-n8n` | Recolector n8n | Las copias que bajó n8n y su `index.json` |
 | `data-manual` | Function `/api/docs/*` (se crea con la primera subida) | Los PDF que un administrador sube a mano desde `/admin/documentos.html` |
 | `bot/registry/main` | `probe-sources.yml` | Un registro medido que no pasó las pruebas, para revisarlo |

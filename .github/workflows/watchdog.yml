@@ -55,6 +55,15 @@ jobs:
           script: |
             const { run } = require('./.github/scripts/tablero-vigila.cjs');
             await run({ github, context, core });
+      # Lo mismo con tablero-dengue.yml. Abre la incidencia o le agrega un motivo: la cierra aquel flujo, que sabe si su corrida salió bien.
+      - uses: actions/github-script@v9
+        if: always()
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://enso-peru.pages.dev/' }}
+        with:
+          script: |
+            const { run } = require('./.github/scripts/dengue-vigila.cjs');
+            await run({ github, context, core, esperaLaPrimera: true, sitio: process.env.SITE_URL });
       # Correo a las direcciones de ALERT_EMAILS si el vigilante abrió o cerró sus issues, o comentó el del sitio
       # atrasado o el recordatorio diario de un recolector callado (ver tools/alert_email.py).
       - uses: actions/checkout@v7
