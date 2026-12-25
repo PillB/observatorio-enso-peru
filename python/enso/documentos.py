@@ -36,6 +36,11 @@ from .textnorm import fold, lookup
 
 #: Feeds cuyas publicaciones enlazan un PDF que se lee (adaptador ``indeci-coen``).
 FOLLOW_ADAPTERS = ("indeci-coen",)
+#: El feed de reportes del COEN y cuántas páginas de él se leen. Cada página trae las últimas ~14 publicaciones, unas 4
+#: horas de un día con emergencias (24-12-2026), y desde el 21-12-2026 solo las baja el recolector del Perú, una vez
+#: por noche: sin las páginas anteriores se pierde el resto del día.
+COEN_FEED = "https://portal.indeci.gob.pe/emergencias/feed/?paged=1"
+MAX_FEED_PAGES = 40
 #: Publicaciones de hasta estos días (las del mapa de alertas: ``sourcefeed.ALERTS_DAYS``).
 DAYS = 7
 #: Tope de publicaciones que se leen por corrida (cada una son dos pedidos: la página y el PDF) y de tiempo.
@@ -61,6 +66,11 @@ READ_VERSION = 3
 
 _PDF_RE = re.compile(r'href="(https?://portal\.indeci\.gob\.pe/wp-content/uploads/[^"]+?\.pdf)"', re.I)
 _PAGE_RE = re.compile(r"^https?://portal\.indeci\.gob\.pe/emergencias/[^?#]+", re.I)
+
+
+def feed_page(n: int) -> str:
+    """La página ``n`` del feed de reportes del COEN (la 1, lo más nuevo): la misma URL en el kit y en el sitio."""
+    return COEN_FEED.removesuffix("1") + str(n)
 
 
 # ---------------------------------------------------------------------------
@@ -646,6 +656,22 @@ def follow(items: list[dict], fetch: Callable[[str], tuple], cache: dict, feeds:
     return stats
 
 
+def recent_read(items: list[dict], cache: dict, feeds: dict, now: datetime) -> int:
+    """Cuántas publicaciones recientes ya están leídas, en esta corrida o en una anterior: contra eso se mide si falta
+    mucho por leer (con solo lo de esta corrida, una sin nada nuevo que leer avisaba siempre, #255)."""
+    links = {i["link"] for i in items if wanted(i, feeds, now) and _is_recent(i, now)}
+    return sum(1 for link in links if (cache.get(link) or {}).get("status") in READ_OK)
+
+
+#: Estados de una publicación que ya se leyó.
+READ_OK = ("ok", "sin-pdf", "sin-datos")
+
+
+def _is_recent(item: dict, now: datetime) -> bool:
+    when = _when(item.get("published") or item.get("first_seen"))
+    return bool(when) and now - when <= timedelta(hours=WAIT_HOURS)
+
+
 def _attempt(item: dict, prev: dict, fetch, now: datetime) -> dict:
     entry = {"at": now.isoformat(timespec="seconds"), "v": READ_VERSION}
     try:
@@ -662,8 +688,7 @@ def _outcome(entry: dict, item: dict, now: datetime) -> Optional[str]:
         return "read"
     if NO_COPY not in entry.get("error", ""):
         return "failed"
-    when = _when(item.get("published") or item.get("first_seen"))
-    return "waiting" if when and now - when <= timedelta(hours=WAIT_HOURS) else None
+    return "waiting" if _is_recent(item, now) else None
 
 
 #: Errores en que el portal no llegó a contestar: sin conexión, omitido por estar caído, 5xx o sin copia del Perú.
@@ -677,7 +702,7 @@ def _unanswered(entry: dict) -> bool:
 
 def _needs_read(item: dict, prev: dict) -> bool:
     """Sin leer, con error y aún con intentos, o un aviso hidrológico leído antes de que se sacara su umbral."""
-    if prev.get("status") in ("ok", "sin-pdf", "sin-datos"):
+    if prev.get("status") in READ_OK:
         stale = int(prev.get("v") or 1) < READ_VERSION and (item.get("title") or "").lower().startswith("aviso hidrol")
         return stale and prev.get("status") == "ok" and not prev.get("umbral")
     return _unanswered(prev) or int(prev.get("tries") or 0) < MAX_TRIES

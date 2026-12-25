@@ -2860,6 +2860,40 @@ def _feed_status_events(st: dict, feed, before: dict, now: datetime, log: EventL
         _log_feed_inactive(st, log)
     if st.get("unreadTitles"):
         _log_titles_unread(st, log)
+    if feed is not None and feed.back_pages:
+        _log_feed_gap(st, before, now, log)
+
+
+#: Horas que se sigue avisando un hueco del feed del COEN: lo que el recolector del Perú vuelve atrás cada noche
+#: (``peru_collector.COEN_BACK_HOURS``). Pasadas, ninguna copia normal lo puede llenar.
+FEED_GAP_HOURS = 72
+
+
+def _feed_gaps(st: dict, before: dict, now: datetime) -> list[dict]:
+    """Los tramos que ninguna lectura cubrió: el nuevo (entre lo último que conocía la publicación anterior y lo más
+    antiguo de esta) y los que ya estaban, hasta que una copia los cubra o pasen ``FEED_GAP_HOURS``. Con solo el nuevo,
+    la corrida siguiente (minutos después, con la misma copia) cerraría el issue sin que nada se hubiera recuperado."""
+    known = next(filter(None, map(before.get, ("newest", "latest", "lastKnown"))), None)
+    if not st["ok"]:
+        st["lastKnown"] = known  # una caída no trae «latest»: sin esto, el hueco que deja no se vería al volver
+    gaps = [*(before.get("gaps") or [])]
+    if st.get("oldest"):
+        gaps = [{**g, "to": min(g["to"], st["oldest"])} for g in [*gaps, {"from": known or "", "to": st["oldest"]}]]
+    return [g for g in gaps if "" < g["from"] < g["to"] and _hours_since(g["to"], now) <= FEED_GAP_HOURS]
+
+
+def _log_feed_gap(st: dict, before: dict, now: datetime, log: EventLog) -> None:
+    """``coen-feed-gap``: faltan publicaciones entre dos lecturas de un feed que solo guarda las últimas horas."""
+    gaps = _feed_gaps(st, before, now)
+    if not gaps:
+        return
+    st["gaps"] = gaps
+    spans = "; ".join(f"entre {g['from']} y {g['to']}" for g in gaps)
+    log.add("warning", f"news-{st['id']}", "fetch", "coen-feed-gap",
+            f"{st['name']}: no se leyó ninguna publicación {spans}: lo que el COEN publicó en ese tramo "
+            "no está en el sitio. El feed solo guarda las últimas horas y el recolector del Perú trae sus "
+            "páginas anteriores (grupo coen-paginas de su index.json): ver si el equipo tiene el kit con ese grupo y si "
+            "alguna página falló. ENSO_COEN_BACK_HOURS amplía cuánto vuelve atrás en una corrida a mano.")
 
 
 def _coen_only_from_peru(plan: dict) -> bool:
@@ -2872,18 +2906,19 @@ def _coen_only_from_peru(plan: dict) -> bool:
     return bool(coen) and all(c and "actions" not in c for c in coen)
 
 
-def _log_coen_documents(stats: dict, max_tries: int, log: EventLog) -> None:
-    """``coen-documents`` (lo leído en la corrida) y ``coen-documents-failed`` si faltó más de lo que se leyó."""
+def _log_coen_documents(stats: dict, known: int, max_tries: int, log: EventLog) -> None:
+    """``coen-documents`` (lo leído en la corrida) y ``coen-documents-failed`` si falta más de lo que ya está leído de
+    las publicaciones recientes (``known``), en esta corrida o en una anterior."""
     if stats["read"] or stats["failed"] or stats["waiting"]:
         log.add("info", "news", "fetch", "coen-documents",
                 f"PDF del COEN: {stats['read']} leídos, {stats['failed']} sin leer (se reintentan hasta "
                 f"{max_tries} veces), {stats['waiting']} recientes sin copia del Perú, "
                 f"{stats['pending']} quedan para la próxima corrida.")
     unread = stats["failed"] + stats["waiting"]
-    if unread > max(3, stats["read"]):
+    if unread > max(3, known, stats["read"]):
         log.add("warning", "indeci-coen", "fetch", "coen-documents-failed",
-                f"No se pudieron leer {unread} PDF del COEN ({stats['waiting']} porque el portal solo responde "
-                "desde el Perú y el recolector no trajo su copia): los avisos quedan con los lugares de su "
+                f"No se pudieron leer {unread} PDF del COEN y de los recientes hay {known} leídos "
+                f"({stats['waiting']} porque el portal solo responde desde el Perú y el recolector no trajo su copia): los avisos quedan con los lugares de su "
                 "titular o sin departamento, y sin vigencia no se hallan sus mapas del SENAMHI. "
                 "Ver news/documentos.json.")
 
@@ -3048,7 +3083,8 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
             write_reader_state(reader_state, pending)
     try:
         found, status, raw = N.collect(fetch, now, feeds=[f for f in N.FEEDS if f.id not in barred | set(recent) | set(unknown)],
-                                       deadline=None if fixtures is not None else NEWS_DEADLINE_S, on_result=on_result)
+                                       deadline=None if fixtures is not None else NEWS_DEADLINE_S, on_result=on_result,
+                                       copy=getattr(fetcher, "copy", None))
     finally:
         if fixtures is None:
             news_fetcher.close()
@@ -3198,7 +3234,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
             doc_stats = DOC.follow(items, fetch_doc, doc_cache, N.FEED_BY_ID, now)
         finally:
             doc_fetcher.close()
-        _log_coen_documents(doc_stats, DOC.MAX_TRIES, log)
+        _log_coen_documents(doc_stats, DOC.recent_read(items, doc_cache, N.FEED_BY_ID, now), DOC.MAX_TRIES, log)
     DOC.apply(items, doc_cache)
 
     # Todo el histórico se ubica de nuevo y recibe las correcciones de la consola (el JSONL queda como se guardó).
