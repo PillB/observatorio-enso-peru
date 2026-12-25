@@ -1327,6 +1327,10 @@ def _coen_report(e: dict, m: re.Match, summary: str) -> Optional[dict]:
                 categories=[_cap(w.group("que") if w else evento)])
 
 
+def _dates(items: list[dict]) -> list[str]:
+    return [e["published"] for e in items if e["published"]]
+
+
 def parse_coen(body: bytes, base_url: str) -> Parsed:
     from .feedparse import parse as parse_feed
 
@@ -1392,7 +1396,8 @@ def parse_coen(body: bytes, base_url: str) -> Parsed:
             unread.append(title[:160])
             e = dict(e, title=clean_text(_cap(title), 300))
         items.append(e)
-    out = _finish(Parsed(p.format, items, list(p.repairs), unread=unread))
+    out = _finish(Parsed(p.format, items, list(p.repairs), unread=unread,
+                         dates=_dates(p.items)))
     if human:
         out.repairs.append(f"{human} reportes de emergencias no naturales omitidos (incendios urbanos, accidentes…)")
     if drills:
