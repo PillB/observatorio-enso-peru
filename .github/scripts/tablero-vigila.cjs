@@ -2,7 +2,7 @@
 //
 // Pregunta a GET /api/tablero/salud, que cuenta las horas desde el último documento guardado, no desde el inicio de una
 // corrida. Con más de MAX_HORAS abre el issue enso-fp:tablero-callado; lo cierra cuando vuelve a llegar uno. Lo corren
-// tablero.yml al final de cada hora (ve un envío que falla) y watchdog.yml cada 6 horas (ve que tablero.yml no corre).
+// tablero.yml al final de cada envío (ve un envío que falla) y watchdog.yml cada 6 horas (ve que tablero.yml no corre).
 // Un tablero sin configurar no se vigila.
 //
 // Las pruebas (python/tests/js/tablero-vigila.test.mjs) le pasan un `github` y un `fetch` de mentira.
@@ -55,4 +55,4 @@ async function run({ github, context, core, fetch = globalThis.fetch, env = proc
   if (!porque && previo) await cerrar(github, context, previo);
 }
 
-module.exports = { run, MAX_HORAS };
+module.exports = { run, salud, MAX_HORAS };
