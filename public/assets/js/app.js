@@ -1006,12 +1006,12 @@ function feedValue(it) {
   return html`<p class="feed-value"><strong>${F.fmtValue(it.value, it.units)}</strong> <span class="muted">${per}${ch}</span> ${toneChip(it.tone, it.category)}</p>`;
 }
 
-function officialItem(it) {
+function officialItem(it, dep) {
   const when = it.date ? html`<time datetime="${it.date}">${it.date.length > 10 ? F.fmtDateTime(it.date).replace(' (hora de Lima)', '') : F.fmtDate(it.date)}</time>` : '';
   return html`<li class="feed-item">
     <div class="feed-meta"><span class="feed-inst">${it.institution}</span>${when ? html` · ${when}` : ''}${it.kind ? html` · <span class="muted">${it.kind}</span>` : ''}</div>
     <h3 class="feed-title">${it.url ? html`<a href="${safeUrl(it.url)}" rel="noopener" target="_blank">${it.title}</a>` : it.title}</h3>
-    ${it.group === 'alertas' ? html`<p class="feed-level">${AM.itemBadges(it)}</p>` : ''}
+    ${it.group === 'alertas' ? html`<p class="feed-level">${AM.itemBadges(it, Date.now(), dep)}</p>` : ''}
     ${feedValue(it)}
     ${it.text ? html`<p class="feed-text">${it.text}</p>` : ''}
     <div class="feed-tags">
@@ -1117,11 +1117,11 @@ VIEWS.noticias = {
       if (tab === 'oficial') {
         const f = AM.readFilter(p);
         const group = (g) => {
-          if (g.id !== 'alertas' || !AM.isFiltered(f)) return html`<section class="card" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}<ul class="feed">${g.items.map(officialItem)}</ul></section>`;
+          if (g.id !== 'alertas' || !AM.isFiltered(f)) return html`<section class="card" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}<ul class="feed">${g.items.map((it) => officialItem(it))}</ul></section>`;
           const items = AM.filterItems(g.items, f);
           return html`<section class="card" id="fg-alertas-list" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}
             <p class="notice notice-info amap-filtered">${raw(ICON.pin)}<span>Se muestran <strong>${items.length}</strong> de ${g.items.length} avisos según el filtro del mapa. <button type="button" class="linkish" data-clear-map>Quitar filtros</button></span></p>
-            ${items.length ? html`<ul class="feed">${items.map(officialItem)}</ul>` : html`<p class="muted">Ningún aviso con este filtro.</p>`}</section>`;
+            ${items.length ? html`<ul class="feed">${items.map((it) => officialItem(it, f.dep))}</ul>` : html`<p class="muted">Ningún aviso con este filtro.</p>`}</section>`;
         };
         body.innerHTML = feed ? String(html`${feed.groups.map(group)}`) : '<p class="card">No disponible en esta publicación.</p>';
         $('[data-clear-map]', body)?.addEventListener('click', () => { const n = { ...p, dep: '', fase: '', nivel: '', edad: '' }; setUrl(n); show(n); });

@@ -19,11 +19,27 @@ it('un aviso que la tabla del SENAMHI marca cancelado ya no está vigente', () =
 
 // safeUrl resuelve contra la página; en node no hay documento.
 globalThis.document ??= { baseURI: 'https://observatorio.example/' };
-const { itemBadges, levelsNote, prepare } = await import('../../../public/assets/js/alertmap.js');
+const { itemBadges, levelsNote, prepare, hasNivel, aggregate, matches, nivelKey } = await import('../../../public/assets/js/alertmap.js');
 
 const RATED = { ...AVISO, title: 'Aviso del SENAMHI N° 429', severity: { scale: 'senamhi-colores', rank: 3, label: 'Rojo', scaleLabel: 'SENAMHI',
   basisUrl: 'https://www.senamhi.gob.pe/?p=aviso-meteorologico-detalle&a=2026&b=29296&c=00&d=SENA',
   basisArchive: 'archive/sources/senamhi-avisos/0123456789ab.txt' } };
+
+it('el filtro de nivel mira el del departamento, hoy o en los próximos días', () => {
+  // Sintético: hoy rojo en Piura (20) y amarillo en Lima (15); mañana rojo en Tumbes (24), amarillo hoy.
+  const zones = [
+    { from: '2026-10-21T05:00:00Z', until: '2026-10-22T04:59:59Z', levels: { 3: ['200101'], 1: ['150101', '240101'] } },
+    { from: '2026-10-22T05:00:00Z', until: '2026-10-23T04:59:59Z', levels: { 3: ['240101'], 1: ['150101', '200101'] } }];
+  const places = ['20', '15', '24'].map((code) => ({ code, level: 'departamento', name: code }));
+  const { alerts } = prepare({ groups: [{ id: 'alertas', items: [{ ...RATED, id: 'x', geo: { places }, detail: { zones } }] }] }, NOW);
+  const [a] = alerts;
+  const deps = (nivel) => Object.keys(aggregate(alerts, nivel)).sort();
+  assert.deepEqual([deps('3'), deps('1'), deps('2'), deps('')], [['20', '24'], ['15', '24'], [], ['15', '20', '24']]);
+  assert.deepEqual([hasNivel(a, '3', '15'), hasNivel(a, '3', '24'), hasNivel(a, '3')], [false, true, true]);
+  // Con Lima elegida, «Rojo» no trae el aviso; al contar los demás departamentos (sin mirar el elegido), sí.
+  const f = { dep: '15', fase: '', nivel: '3', edad: '' };
+  assert.deepEqual([matches(a, f), matches(a, f, { ignore: ['dep'] }), matches(a, { ...f, nivel: '1' })], [false, true, true]);
+});
 
 it('el nivel enlaza el aviso en el SENAMHI y la copia de su tabla', () => {
   const out = String(itemBadges(RATED, NOW));
@@ -131,6 +147,11 @@ it('un río o una quebrada del reporte: su punto y el círculo de su tramo; una 
   assert.deepEqual(areas.map((a) => a[2]), ['M0 0h9v9z', 'M1 1h2v2z']);
   assert.match(areas[0][1], /amap-prov s-r2/);
   assert.match(areas[0][3], /^Provincia de Ayabaca: expuesta según el aviso de corto plazo\nAviso de corto plazo$/);
+  // Con niveles por distrito, el trazo gris de la provincia taparía el color: no se dibuja; el de las quebradas, sí.
+  const zones = [{ from: item.valid.from, until: item.valid.until, levels: { 3: ['200201'] } }];
+  const [a] = prepare({ groups: [{ id: 'alertas', items: [{ ...item, detail: { ...item.detail, zones } }] }] }, NOW).alerts;
+  const zoned = detailMarkup(GEO, [a], {}, { districts: { 200201: { d: 'M1 1h2v2z' }, 2002: { d: 'M0 0h9v9z' } } });
+  assert.ok(!zoned.includes('amap-prov') && zoned.includes('M1 1h2v2z'));
 });
 
 it('la lista de alertas nombra el centro poblado, el río y la cuenca del aviso', async () => {
@@ -251,7 +272,6 @@ it('#/variantes: los cinco experimentos con su tasa de uso, su intervalo y la de
 // Noviembre de 2026: los avisos verdes (PAGER verde, «no genera tsunami») contaban como «sin nivel», y todo aviso sin
 // nivel decía lo mismo («La fuente no asigna nivel»), fuera un reporte, un boletín de varios niveles o un nivel que el
 // observatorio no pudo leer.
-const { matches, nivelKey } = await import('../../../public/assets/js/alertmap.js');
 const GREEN = { ...AVISO, kind: 'reporte', title: 'Sismo', severity: { scale: 'usgs-pager', rank: 0, label: 'PAGER verde', scaleLabel: 'USGS' } };
 const NONE = { ...AVISO, kind: 'reporte', title: 'Vientos fuertes', severity: null,
   levelStatus: { code: 'no-aplica', label: 'Reporte, sin nivel', why: 'es un reporte de un hecho ocurrido', loud: false } };

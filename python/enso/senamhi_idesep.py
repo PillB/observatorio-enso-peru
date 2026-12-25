@@ -463,6 +463,24 @@ def _give_zones(a: dict, by_day: dict[str, list[dict]]) -> bool:
     return True
 
 
+def drawn_zones(alerts: list[dict]) -> int:
+    """Da a cada aviso de una capa del SENAMHI que trae su dibujo (precipitaciones para 24 horas, peligro de incendios)
+    los distritos que ese dibujo cubre, con su nivel. Sin esto el aviso valía en todo el departamento que su título
+    nombra: una franja de nivel 4 en el norte de Lambayeque ponía «Nivel 4» en todos sus distritos. Devuelve cuántos."""
+    from .zonas import pack
+
+    done = 0
+    for a in alerts:
+        d, v = a.get("detail") or {}, a.get("valid") or {}
+        if not d.get("shapes") or d.get("zones") or a.get("phaseAtPublication") not in ACTIVE:
+            continue
+        levels = _layer_levels([a])
+        if levels:
+            d["zones"] = [{"from": v.get("from"), "until": v.get("until"), "levels": pack(levels)}]
+            done += 1
+    return done
+
+
 def short_term(alerts: list[dict]) -> int:
     """Da a cada boletín de corto plazo del COEN vigente o próximo («Varios niveles») las zonas por nivel de la capa
     del SENAMHI del mismo día: su mapa por zonas es una imagen en el PDF, y la capa es el mismo aviso. El boletín no

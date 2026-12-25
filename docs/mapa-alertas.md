@@ -87,7 +87,7 @@ precisión. Viene en `detail` de cada alerta de `feed.json` (`sourcefeed._detail
 | **Focos de calor** (punto chico) | FIRMS agrupado en celdas de 0,1° (unos 11 km); el tamaño crece con los focos | |
 | **Centro poblado** (anillo) | Los que nombra el reporte del COEN o su PDF, buscados solo dentro del distrito del reporte (`lugares.localities`, `documentos.table_localities`); un nombre repetido en el distrito no se elige | |
 | **Río, quebrada o laguna** (círculo con borde punteado) | El que nombra el reporte («activación de la quebrada Pedregal»), con la palabra que dice qué es, buscado solo dentro del distrito del reporte en la Carta Nacional del IGN (`aguas.waters`) cuando no nombra un centro poblado. Solo si su tramo en el distrito es corto (10 km o menos y menos de tres cuartos del radio del distrito): un río que cruza el distrito no dice dónde fue | El círculo punteado es su tramo (el radio) |
-| **Provincia expuesta** (trazo de la provincia) | Las provincias que el COEN lista como expuestas en su boletín de avisos de corto plazo (`documentos`, `sourcefeed._detail`) | Con el color del nivel, debajo de los distritos |
+| **Provincia expuesta** (trazo de la provincia) | Las provincias que el COEN lista como expuestas en su boletín de avisos de corto plazo (`documentos`, `sourcefeed._detail`) | Con el color del nivel, debajo de los distritos. Si el aviso ya tiene niveles por distrito, la provincia expuesta no se dibuja: su trazo gris tapaba el rojo y su cuadro no decía el nivel |
 
 Las formas van del nivel más bajo al más alto (el rojo queda arriba) y debajo del anillo del departamento elegido.
 Pasar el cursor por una forma o un punto muestra qué es, el aviso y, si se sabe, el río, la cuenca y la
@@ -118,6 +118,9 @@ incertidumbre. En la lista de alertas, cada aviso con un centro poblado, un río
   Con zonas del GeoServer, los departamentos salen de ellas y no del texto. La capa de precipitaciones de 24 horas
   (`senamhi-lluvias`, IDESEP o GEOSINPAD) trae polígonos y colorea los
   departamentos con su nivel desde la nube, sin depender del recolector.
+- Un aviso del SENAMHI que trae su dibujo y no una lista de distritos (precipitaciones de 24 horas, peligro de incendios)
+  toma los distritos que su dibujo toca (`senamhi_idesep.drawn_zones`). Antes valía en todo el departamento que su título
+  nombra: una franja de nivel 4 en el norte de Lambayeque ponía «Nivel 4» en todos sus distritos.
 - Un aviso en unos distritos colorea todo el departamento en las versiones A, C y D (el color dice «en
   algún lugar del departamento»). La versión B dibuja cada lugar.
 - El mapa es tan reciente como la última actualización diaria; el pie lo dice.

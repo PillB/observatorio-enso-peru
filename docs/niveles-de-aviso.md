@@ -142,6 +142,7 @@ explicación que el mapa muestra:
 | `no-aplica` | Reporte, sin nivel (o Detección, sin nivel) | Reportes de daños del COEN, detecciones de FIRMS: la institución no les asigna nivel | 653 |
 | `sin-escala` | Sin escala de niveles | Avisos especiales de oleaje y viento de la DHN (describe la intensidad, no asigna niveles), mensajes «en este momento» del SENAMHI | 41 |
 | `multinivel` | Varios niveles | Boletines de corto plazo del COEN: un mapa con zonas de nivel 2 a 4. Cada zona se ve con su nivel en la capa del SENAMHI del mismo aviso | 60 |
+| `sin-mapa-hoy` | Sin nivel para hoy | Un aviso vigente cuyos mapas solo dan el nivel de días que ya pasaron. Lo decide la página a la hora de la visita (`sinMapaHoy`, `lib/zones.js`), no la actualización | Sin contar: es desde el 25-12-2026 |
 | `no-calculado` | Sin alerta PAGER | Sismos para los que USGS no publicó PAGER; la magnitud es una medida, no un nivel | 40 |
 | `en-evaluacion` | En evaluación | La DHN intensifica la vigilancia y aún no dice si hay tsunami | 2 |
 | `pendiente` | Nivel pendiente | El nivel está en un documento aún no leído (PDF del COEN, tabla del SENAMHI) | 1 |

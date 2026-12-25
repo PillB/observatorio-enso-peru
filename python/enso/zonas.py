@@ -207,7 +207,7 @@ def _zone_live(z: dict, now) -> bool:
     return until is None or until >= now
 
 
-def _zone_ranks(levels: dict):
+def zone_ranks(levels: dict):
     """(distrito, nivel) de ``levels`` ({"3": [distritos], …}), sin rangos fuera de 1 a 3 ni códigos que no son de
     distrito."""
     for key, codes in levels.items():
@@ -223,7 +223,7 @@ def active_levels(item: dict, now) -> dict[str, int]:
     for z in (item.get("detail") or {}).get("zones") or []:
         if not isinstance(z, dict) or not _zone_live(z, now):
             continue
-        for c, rank in _zone_ranks(z.get("levels") or {}):
+        for c, rank in zone_ranks(z.get("levels") or {}):
             if out.get(c, 0) < rank:
                 out[c] = rank
     return out
@@ -254,7 +254,7 @@ def split_levels(item: dict, now) -> tuple[dict[str, int], dict[str, int]]:
         if not isinstance(z, dict) or not _zone_live(z, now):
             continue
         out = today if _started(z, now) else later
-        for c, rank in _zone_ranks(z.get("levels") or {}):
+        for c, rank in zone_ranks(z.get("levels") or {}):
             if out.get(c, 0) < rank:
                 out[c] = rank
     return today, later
@@ -273,6 +273,6 @@ def later_starts(item: dict, now) -> dict[str, str]:
 
 def _keep_first(out: dict[str, str], z: dict) -> None:
     start = _when(z.get("from"))
-    for dep in {c[:2] for c, _rank in _zone_ranks(z.get("levels") or {})}:
+    for dep in {c[:2] for c, _rank in zone_ranks(z.get("levels") or {})}:
         if start and (dep not in out or start < _when(out[dep])):
             out[dep] = z["from"]

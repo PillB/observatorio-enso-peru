@@ -1442,7 +1442,11 @@ def _boletin_doc(root):
     doc = B.build(rd("feed-alertas-2026-11-10.json"), off["official"], rd("escenario-distritos-2026-11-10.json"),
                   datetime(2026, 11, 10, 15, 31, 50, tzinfo=timezone.utc), None, off["freshness"])
     doc["publicationId"] = json.loads((root / "data" / "dashboard.json").read_text(encoding="utf-8"))["publicationId"]
-    doc["cutoff"] = doc["generatedAt"] = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(timezone.utc)
+    # Los cambios de nivel que siguen al corte se corren con él: si no, la página mostraría el último, ya sin avisos.
+    for m in doc["moments"]:
+        m["at"] = (datetime.fromisoformat(m["at"]) - datetime.fromisoformat(doc["cutoff"]) + now).isoformat()
+    doc["cutoff"] = doc["generatedAt"] = now.isoformat()
     return doc
 
 

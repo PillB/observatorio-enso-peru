@@ -26,6 +26,17 @@ export function zoneLevels(it, now = Date.now()) {
   return out;
 }
 
+/** La razón que se da en lugar del nivel (como las de ``severity.STATUS``). */
+const NO_MAP = { code: 'sin-mapa-hoy', label: 'Sin nivel para hoy', why: 'el aviso sigue vigente, pero sus mapas solo dan el nivel de días que ya pasaron' };
+
+/** Un aviso vigente cuyos días por zonas ya terminaron todos: su nivel más alto era el de un día que pasó, quizá en otro
+ * lugar, y no se le da a ninguno (``plazos.days_over``). No es «verde»: ese nivel no se sabe. Los demás, tal cual. */
+export function sinMapaHoy(it, now = Date.now()) {
+  const days = (it?.detail?.zones || []).filter((z) => z?.levels);
+  const over = days.length > 0 && Date.parse(it.valid?.until) >= now && !days.some((z) => live(z, now));
+  return over ? { ...it, severity: null, levelStatus: NO_MAP, levelConflict: null } : it;
+}
+
 const started = (z, now) => !z.from || !(Date.parse(z.from) > now);
 
 /** Las zonas de un aviso partidas en lo de hoy y lo que viene: ``now`` es Map(distrito → nivel) de los días ya

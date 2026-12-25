@@ -63,7 +63,8 @@ def test_el_nombre_no_queda_bajo_los_botones_ni_la_cabecera_crece_cuando_llegan(
             pg.set_viewport_size({"width": w, "height": 640})
             name, actions = pg.locator(".brand-name").bounding_box(), pg.locator(".header-actions").bounding_box()
             assert name["x"] + name["width"] <= actions["x"], (w, name, actions)
-            assert pg.locator(".header-inner").bounding_box()["height"] <= 68, w
+            # Si el nombre es más alto que los botones, la cabecera crece cuando ellos llegan y lo parten en dos.
+            assert pg.locator(".brand").bounding_box()["height"] <= actions["height"], w
         pg.set_viewport_size({"width": 320, "height": 640})
         expect(pg.locator("a.brand")).to_have_accessible_name("Observatorio ENSO Perú")
     finally:

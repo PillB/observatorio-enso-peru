@@ -1,0 +1,339 @@
+"""El nivel es el del lugar y el del momento, en todas las partes del boletín y del mapa.
+
+La vuelta de pruebas del 25 de diciembre de 2026 encontró el mismo error en ocho sitios: usar el nivel más alto de un
+aviso, que puede ser el de otro departamento o el de otro día, como el nivel de un lugar. Con el aviso real N° 533 del
+SENAMHI (rojo en cinco departamentos el 24, en tres el 25 y en dos el 26) la línea de tiempo pintaba de rojo
+diecinueve y «hasta cuándo» era el fin de todo el aviso. Aquí el nivel esperado se cuenta aparte, leyendo las zonas distrito por distrito, sin usar ``zonas`` ni
+``plazos``, y se compara en cada instante en que algo cambia."""
+
+from __future__ import annotations
+
+import copy
+import json
+import re
+import subprocess
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+from enso import boletin as B
+from enso import plazos, senamhi_idesep
+
+HERE = Path(__file__).parent
+AVISOS = json.loads((HERE / "fixtures" / "alertas-mapa" / "avisos-rojos-2026-12-24.json").read_text(encoding="utf-8"))
+#: La edición N° 87: jueves 24 a las 22:29 de Lima, noventa minutos antes de que cambien los niveles.
+CORTE = datetime(2026, 12, 25, 3, 29, 16, tzinfo=timezone.utc)
+MEDIANOCHE = datetime(2026, 12, 25, 5, 0, tzinfo=timezone.utc)
+AVISO = "senamhi-aviso-2026-533"
+
+
+def _feed(items: list[dict]) -> dict:
+    return {"groups": [{"id": "alertas", "items": copy.deepcopy(items)}]}
+
+
+def _utc(s: str) -> datetime:
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def _expected(items: list[dict], t: datetime) -> dict[str, int]:
+    """El nivel de cada departamento a la hora ``t``, contado a mano: por zonas, el más alto de sus distritos en los días
+    que corren; sin zonas, el del aviso si rige."""
+    best: dict[str, int] = {}
+    for it in (i for i in items if t <= _end(i)):
+        # La estación de un río trae en «zones» nombres de lugares, no días con niveles.
+        zones = [z for z in (it.get("detail") or {}).get("zones") or [] if isinstance(z, dict)]
+        for dep, rank in _by_zones(zones, t) if zones else _whole(it):
+            best[dep] = max(best.get(dep, 0), rank)
+    return best
+
+
+def _by_zones(zones: list[dict], t: datetime) -> list[tuple[str, int]]:
+    today = [z["levels"] for z in zones if _utc(z["from"]) <= t <= _utc(z["until"])]
+    return [(d[:2], int(rank)) for levels in today for rank, districts in levels.items() for d in districts]
+
+
+def _whole(it: dict) -> list[tuple[str, int]]:
+    return [(p["code"][:2], it["severity"]["rank"]) for p in it["geo"]["places"]]
+
+
+def _end(it: dict) -> datetime:
+    until = (it.get("valid") or {}).get("until")
+    return _utc(until) if until else _utc(it["date"]) + timedelta(hours=it.get("currentHours") or 24)
+
+
+@pytest.fixture(scope="module")
+def doc():
+    return B.build(_feed(AVISOS), None, None, CORTE)
+
+
+def _by_code(doc: dict) -> dict[str, dict]:
+    return {s["code"]: s for s in doc["segments"]}
+
+
+def _at(doc: dict, when: datetime) -> list[dict]:
+    """Los departamentos a la hora ``when`` según el corte y sus momentos (lo que hace ``alMomento`` de boletin.js)."""
+    past = [m for m in doc["moments"] if _utc(m["at"]) <= when]
+    over = {s["code"]: s for s in past[-1]["segments"]} if past else {}
+    return [{**s, **over.get(s["code"], {})} for s in doc["segments"]]
+
+
+def test_the_real_warning_is_red_in_five_departments_then_three_then_two():
+    """Lo que dice el SENAMHI, contado de sus zonas: la base de las demás comparaciones."""
+    red = lambda t: _red(_expected(AVISOS[:1], t))  # noqa: E731
+    assert red(CORTE) == ["06", "13", "14", "20", "24"]
+    assert red(MEDIANOCHE) == ["14", "20", "24"]
+    assert red(MEDIANOCHE + timedelta(days=1)) == ["20", "24"]
+
+
+def _rated(rows: list[dict]) -> dict[str, int]:
+    return {s["code"]: s["rank"] for s in rows if s["rank"] > 0}
+
+
+def _red(ranks: dict[str, int]) -> list[str]:
+    return sorted(d for d, r in ranks.items() if r == 3)
+
+
+def test_every_part_of_the_bulletin_gives_each_department_its_own_level(doc):
+    want = _expected(AVISOS, CORTE)
+    assert _rated(doc["segments"]) == want
+    now = next(w for w in doc["timeline"] if w["id"] == "ahora")
+    assert _rated(now["deps"]) == want and len(now["deps"]) == len(want)
+    assert [doc["counts"][k] for k in ("rojo", "naranja", "amarillo")] == [list(want.values()).count(r) for r in (3, 2, 1)]
+
+
+def test_the_first_warning_of_a_row_is_the_one_that_gives_the_colour(doc):
+    for s in doc["segments"]:
+        # El primer aviso de la fila es el que da el color, con el nivel que tiene aquí.
+        assert s["eventRanks"] == sorted(s["eventRanks"], reverse=True) and len(s["eventRanks"]) == len(s["events"])
+        assert (s["eventRanks"] or [-1])[0] == s["rank"]
+
+
+def test_each_window_has_the_highest_level_of_its_hours(doc):
+    """Contra el nivel de cada media hora del plazo, contado de las zonas."""
+    spans = {"24h": (0, 24), "72h": (24, 72)}
+    for w in doc["timeline"]:
+        if w["id"] not in spans:
+            continue
+        a, b = spans[w["id"]]
+        best: dict[str, int] = {}
+        for k in range(1, (b - a) * 2 + 1):
+            for d, r in _expected(AVISOS[:1], CORTE + timedelta(hours=a, minutes=30 * k)).items():
+                best[d] = max(best.get(d, 0), r)
+        assert {d["code"]: d["rank"] for d in w["deps"]} == best, w["id"]
+
+
+def test_a_warning_without_zones_has_its_level_in_every_window_it_touches():
+    """Sintético. Lima: naranja de hoy hasta dentro de 30 horas, amarillo a la vez y rojo desde dentro de 80. Piura: un
+    río en rojo sin fecha de fin, que solo cuenta ahora, y uno que empieza en 30 horas y tampoco dice cuándo termina."""
+    at = lambda h: h if h is None else (CORTE + timedelta(hours=h)).isoformat()  # noqa: E731
+    ev = lambda dep, rank, a, b: {"deps": [dep], "rank": rank, "from": at(a), "until": at(b), "zoneDays": [],  # noqa: E731
+                                  "phase": "proxima" if (a or 0) > 0 else "vigente"}
+    got = B.timeline([ev("15", 2, -5, 30), ev("15", 1, -5, 30), ev("15", 3, 80, 90),
+                      ev("20", 3, None, None), ev("20", 1, 30, None)], CORTE)
+    assert {w["id"]: {d["code"]: d["rank"] for d in w["deps"]} for w in got} == {
+        "ahora": {"15": 2, "20": 3}, "24h": {"15": 2}, "72h": {"15": 2, "20": 1}, "despues": {"15": 3}}
+
+
+def test_the_hours_at_which_something_changes():
+    """El inicio, el segundo siguiente al fin y nada más allá del plazo pedido."""
+    at = lambda h: CORTE + timedelta(hours=h)  # noqa: E731
+    items = [{"valid": {"from": at(5).isoformat(), "until": at(10).isoformat()}}, {"valid": {"from": at(-5).isoformat(), "until": at(80).isoformat()}}]
+    assert plazos.transitions(items, CORTE, 72) == [at(5), at(10) + timedelta(seconds=1)]
+
+
+def test_until_is_the_end_of_that_level_in_that_department():
+    """Un minuto antes de «hasta» el departamento sigue en su nivel; un minuto después, ya no."""
+    items = AVISOS[:1]
+    doc = B.build(_feed(items), None, None, CORTE)
+    rated = [s for s in doc["segments"] if s["rank"] > 0]
+    assert len(rated) == 19
+    for s in rated:
+        end = _utc(s["until"])
+        assert _expected(items, end - timedelta(minutes=1)).get(s["code"]) == s["rank"], s["name"]
+        assert _expected(items, end + timedelta(minutes=1)).get(s["code"], 0) != s["rank"], s["name"]
+    # El caso que se publicó mal: Cajamarca era roja hasta el 24, y el boletín decía «hasta sáb 26 dic, 23:59».
+    assert B.when(_by_code(doc)["06"]["until"]) == "jue 24 dic, 23:59"
+    assert B.when(_by_code(doc)["14"]["until"]) == "vie 25 dic, 23:59"
+    assert B.when(_by_code(doc)["24"]["until"]) == "sáb 26 dic, 23:59"
+
+
+def test_no_end_is_given_when_one_warning_of_that_level_does_not_say_when_it_ends(doc):
+    """El río Chira está en rojo sin fecha de fin: Piura no se da por terminada con el fin del aviso de lluvias."""
+    chira = next(i for i in AVISOS if i["kind"] == "en-curso")
+    assert chira["severity"]["rank"] == 3 and not (chira.get("valid") or {}).get("until")
+    assert _by_code(doc)["20"]["until"] is None and "hasta" not in B._when_seg(_by_code(doc)["20"])
+
+
+def test_a_warning_whose_map_days_are_over_gives_no_level_to_any_place():
+    """Los mapas dan nivel solo al 24 (rojo en Piura, amarillo en Lima) y la vigencia sigue hasta el 26: el 25 no hay
+    zona de aviso en ninguno. El boletín y el mapa pintaban Lima de rojo, el nivel de otro lugar y de otro día."""
+    it = {**AVISOS[0], "geo": {"places": [{"code": c, "level": "departamento"} for c in ("15", "20")]},
+          "detail": {"zones": [{"from": "2026-12-24T05:00:00Z", "until": "2026-12-25T04:59:59Z",
+                                "levels": {"3": ["200101"], "1": ["150101"]}}]}}
+    level = lambda d: {s["code"]: s["rank"] for s in d["segments"] if s["code"] in ("15", "20")}  # noqa: E731
+    doc, after = (B.build(_feed([it]), None, None, t) for t in (CORTE, MEDIANOCHE))
+    assert level(doc) == {"20": 3, "15": 1} and level(after) == {"20": 0, "15": 0}
+    assert (after["events"][0]["rank"], after["events"][0]["level"]) == (0, "Sin nivel")
+    assert doc["moments"][0]["counts"]["rojo"] == 0
+
+
+def test_the_level_of_a_warning_falls_only_if_its_maps_had_given_it():
+    """Rojo el 24 y naranja el 25: desde el 25 el aviso es naranja. Pero si la institución dice «rojo» y ninguno de sus
+    mapas lo da ningún día, no bajó nada: queda su palabra, y cada departamento, con el nivel de su zona."""
+    def built(first: str, now: datetime) -> tuple[int, int]:
+        day = lambda d, r: {"from": f"2026-12-{d}T05:00:00Z", "until": f"2026-12-{d + 1}T04:59:59Z", "levels": {r: ["200101"]}}  # noqa: E731
+        it = {**AVISOS[0], "geo": {"places": [{"code": "20", "level": "departamento"}]},
+              "detail": {"zones": [day(24, first), day(25, "2")]}}
+        doc = B.build(_feed([it]), None, None, now)
+        return doc["events"][0]["rank"], _by_code(doc)["20"]["rank"]
+
+    assert (built("3", CORTE), built("3", MEDIANOCHE)) == ((3, 3), (2, 2))
+    assert (built("2", CORTE), built("2", MEDIANOCHE)) == ((3, 2), (3, 2))
+
+
+def test_moments_give_at_each_hour_what_a_new_edition_would_give(doc):
+    """La edición de las 23:37 ya trae los niveles de después de medianoche: en cada momento, lo mismo que armaría una
+    edición nueva a esa hora. Donde ya no queda ningún aviso se guarda lo último, marcado como vencido."""
+    ats = [m["at"] for m in doc["moments"]]
+    assert _utc(ats[0]) == MEDIANOCHE and ats == sorted(ats)
+    for m, late in ((m, late) for m in doc["moments"] for late in (0, 7)):
+        _same_as_a_new_edition(m, _at(doc, _utc(m["at"]) + timedelta(minutes=late)), _utc(m["at"]) + timedelta(minutes=late))
+
+
+def _same_as_a_new_edition(m: dict, rows: list[dict], t: datetime):
+    want = _expected(AVISOS, t)
+    live = [s for s in rows if not s.get("ended")]
+    assert _rated(live) == want, t
+    assert (m["counts"]["rojo"], m["counts"]["vencidos"]) == (len(_red(want)), len(rows) - len(live))
+    fresh = B.build(_feed(AVISOS), None, None, t)
+    assert m["timeline"] == fresh["timeline"]
+    # Los que siguen con avisos van primero, en el mismo orden y con lo mismo que en una edición nueva.
+    order = sorted(rows, key=lambda s: s["position"])
+    assert [s["position"] for s in order] == list(range(1, 26))
+    assert _written(order[:len(want)]) == _written(fresh["segments"][:len(want)]), t
+
+
+def _written(rows: list[dict]) -> list[list]:
+    return [[s[k] for k in ("code", "since", "until", "events", "eventRanks", "places")] for s in rows]
+
+
+def _made(num: int, dep: str, rank: int, hours: int, days: list[dict] | None = None) -> dict:
+    """Un aviso sintético del SENAMHI, vigente desde ayer y por ``hours`` horas más; ``days``: sus días por zonas."""
+    v = {"from": (CORTE - timedelta(hours=20)).isoformat(), "until": (CORTE + timedelta(hours=hours)).isoformat()}
+    return {**AVISOS[0], "id": f"sintetico-{num}", "aviso": {"num": num, "year": 2026}, "valid": v, "severity": {**AVISOS[0]["severity"], "rank": rank}, "geo": {"places": [{"code": dep, "level": "departamento"}]},
+            "detail": {"zones": [{**v, **z} for z in days or []]}}
+
+
+def test_a_live_yellow_goes_before_a_red_that_ended():
+    """Sintético: el rojo de Piura termina en 10 horas y el amarillo de Lima sigue. Después, Lima va primero."""
+    doc = B.build(_feed([_made(901, "20", 3, 10), _made(902, "15", 1, 40)]), None, None, CORTE)
+    order = lambda t: [s["code"] for s in sorted(_at(doc, t), key=lambda s: s["position"])][:2]  # noqa: E731
+    assert (order(CORTE), order(CORTE + timedelta(hours=11))) == (["20", "15"], ["15", "20"])
+
+
+def test_the_warnings_of_a_row_go_by_their_level_there():
+    """Sintético: uno rojo en Piura y amarillo en Lima, y otro naranja en Lima. En la fila de Lima va primero el naranja."""
+    doc = B.build(_feed([_made(901, "20", 3, 30, [{"levels": {"3": ["200101"], "1": ["150101"]}}]), _made(902, "15", 2, 30)]), None, None, CORTE)
+    lima = _by_code(doc)["15"]
+    assert (lima["events"], lima["eventRanks"]) == (["senamhi-aviso-2026-902", "senamhi-aviso-2026-901"], [2, 1])
+
+
+def test_a_red_that_comes_back_ends_when_the_second_one_ends():
+    """Sintético: rojo el 24, naranja el 25 y rojo el 26. El 26, el boletín del 24 dice hasta el fin del 26."""
+    day = lambda d, r: {"from": f"2026-12-{d}T05:00:00Z", "until": f"2026-12-{d + 1}T04:59:59Z", "levels": {r: ["200101"]}}  # noqa: E731
+    doc = B.build(_feed([_made(901, "20", 3, 49, [day(24, "3"), day(25, "2"), day(26, "3")])]), None, None, CORTE)
+    ends = [next(s for s in _at(doc, MEDIANOCHE + timedelta(days=d)) if s["code"] == "20") for d in (0, 1)]
+    assert [(s["label"], B.when(s["until"])) for s in ends] == [("Naranja", "vie 25 dic, 23:59"), ("Rojo", "sáb 26 dic, 23:59")]
+
+
+def test_no_text_says_there_are_no_warnings_when_nobody_looked_again(doc):
+    """Con todos los avisos vencidos y sin una edición nueva, el Boletín no puede decir «ningún departamento tiene
+    avisos» ni «ninguna institución tiene hoy un aviso»: lo que sabe es que falta la próxima actualización."""
+    last = doc["moments"][-1]
+    n = last["counts"]["vencidos"]
+    assert n == sum(s["rank"] >= 0 for s in doc["segments"]) and not last["timeline"][0]["deps"]
+    news = next(x for x in last["headline"] if x["id"] == "avisos")["text"]
+    for text in (last["summary"], news, last["whatsapp"]):
+        assert f"En {n} departamentos los avisos de esta edición ya vencieron" in text and "ning" not in text.lower(), text
+
+
+def test_a_moment_with_some_warnings_ended_says_both_things(doc):
+    part = next(m for m in doc["moments"] if m["counts"]["vencidos"] and m["counts"]["rojo"])
+    assert re.match(r"\d+ departamentos? en rojo.* En \d+ departamentos más los avisos de esta edición ya vencieron", part["summary"])
+    # En el corte no venció ninguno; y sin avisos, con las fuentes leídas, sí se dice que no hay.
+    assert "vencieron" not in doc["summary"] + doc["whatsapp"]
+    assert "Ningún departamento tiene avisos" in B.build(_feed([]), None, None, CORTE)["summary"]
+
+
+def test_after_midnight_the_shared_text_has_the_new_levels(doc):
+    after = {s["code"]: s["label"] for s in _at(doc, MEDIANOCHE)}
+    assert (after["06"], after["14"]) == ("Naranja", "Rojo")
+    assert "5 en rojo" in doc["whatsapp"] and "3 en rojo" in doc["moments"][0]["whatsapp"]
+    assert doc["summary"].startswith("5 departamentos en rojo, 8 en naranja y 6 en amarillo con avisos oficiales por lluvias intensas")
+    assert "inundaciones" in doc["summary"]
+
+
+def test_a_department_whose_warnings_all_ended_is_not_shown_as_safe(doc):
+    """Vencido el último aviso y sin una edición nueva nadie sabe si salió otro: no pasa a verde «sin avisos»."""
+    was = [s["code"] for s in doc["segments"] if s["rank"] >= 0]
+    last = sorted(_at(doc, CORTE + timedelta(hours=71, minutes=59)), key=lambda s: s["position"])
+    # Van después de los que tienen avisos (a esa hora, ninguno) y antes de los que no tenían.
+    state = [(bool(s.get("ended")), s["rank"] >= 0) for s in last]
+    assert state == [(True, True)] * len(was) + [(False, False)] * (len(B.DEP_NAMES) - len(was)) and was
+    assert sorted(s["code"] for s in last[:len(was)]) == sorted(was)
+
+
+def test_a_drawn_warning_covers_only_the_districts_of_its_drawing():
+    """Un aviso de una capa con su dibujo (24 horas) cubre lo que el dibujo toca, no todo el departamento que nombra."""
+    ring = [[-80.2, -6.2], [-79.6, -6.2], [-79.6, -5.8], [-80.2, -5.8], [-80.2, -6.2]]
+    v = {"from": "2026-12-24T17:00:00Z", "until": "2026-12-25T17:00:00Z"}
+    a = {"kind": "pronostico", "phaseAtPublication": "vigente", "severity": {"rank": 3}, "valid": v,
+         "geo": {"places": [{"code": "14", "level": "departamento"}]}, "detail": {"shapes": [{"rings": [ring]}]}}
+    past = {**copy.deepcopy(a), "phaseAtPublication": "vencida"}
+    assert senamhi_idesep.drawn_zones([a, past]) == 1 and "zones" not in past["detail"]
+    zone = a["detail"]["zones"][0]
+    assert (zone["from"], zone["until"]) == (v["from"], v["until"]) and list(zone["levels"]) == ["3"]
+    # Olmos (140307) está bajo el dibujo; Chiclayo (140101), a 60 km al sur, no.
+    assert "140307" in zone["levels"]["3"] and "140101" not in zone["levels"]["3"]
+    assert senamhi_idesep.drawn_zones([a]) == 0  # ya tiene zonas
+
+
+def test_a_level_that_goes_on_the_next_day_ends_when_the_last_day_ends():
+    day = lambda d, r: {"from": f"2026-12-{d}T05:00:00Z", "until": f"2026-12-{d + 1}T04:59:59Z", "deps": {"20": r}}  # noqa: E731
+    ev = {"zoneDays": [day(24, 3), day(25, 3), day(26, 2), day(27, 3)], "rank": 3}
+    now = datetime(2026, 12, 24, 12, tzinfo=timezone.utc)
+    assert plazos.level_until(ev, "20", 3, now) == (True, _utc("2026-12-26T04:59:59Z"))
+    assert plazos.level_until(ev, "20", 2, now) == (True, _utc("2026-12-27T04:59:59Z"))  # aún no empieza
+    # Un rojo que ya terminó y vuelve: la fecha es la del que viene, no la del que pasó.
+    assert plazos.level_until(ev, "20", 3, now + timedelta(days=2)) == (True, _utc("2026-12-28T04:59:59Z"))
+    assert plazos.level_until(ev, "24", 3, now) == (False, None)
+    assert plazos.level_until({"from": None, "until": None, "rank": 3}, "20", 3, now) == (False, None)
+
+
+def _zoned_red(t: datetime) -> list[str]:
+    """Los departamentos en rojo por un aviso por zonas, sin contar la estación de un río."""
+    return _red(_expected([a for a in AVISOS if a["kind"] != "en-curso"], t))
+
+
+def test_site_and_map_agree_with_the_bulletin_at_every_moment(tmp_path, doc):
+    """``alMomento`` (boletin.js) y el mapa de alertas (alertmap.js) dan a cada departamento el mismo nivel que esta
+    cuenta, a cada hora: en la página, en el mapa, en los círculos de la versión B y en las cuencas."""
+    times = [CORTE, *(_utc(m["at"]) for m in doc["moments"])]
+    (tmp_path / "in.json").write_text(json.dumps({
+        "doc": doc, "feed": _feed(AVISOS), "times": [t.isoformat() for t in times]}), encoding="utf-8")
+    r = subprocess.run(["node", str(HERE / "js" / "nivel-del-lugar.mjs"), str(tmp_path / "in.json")],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr[-2000:]
+    rows = json.loads(r.stdout)
+    assert len(rows) == len(times) >= 3
+    for t, row in zip(times, rows):
+        want = _expected(AVISOS, t)
+        assert (row["boletin"], row["mapa"], row["circulos"]) == (want, want, want), t
+        # Una cuenca no tiene un nivel mayor que el de sus distritos, y la roja tiene un distrito rojo.
+        assert row["cuencas"] == row["distritosPorCuenca"], t
+        # Versión B: el contorno no lleva color, pero cada departamento dice su nivel al lector de pantalla.
+        assert (row["contornoConColor"], row["contornoDice"]) == (0, want), t
+        # «Rojo» en el filtro: los departamentos, los círculos y las cuencas en rojo, y ninguno más.
+        filtered = (row["filtroRojo"], row["circulosRojo"], row["cuencasRojo"])
+        assert filtered == (_red(want), _zoned_red(t), _red(row["cuencas"])), t

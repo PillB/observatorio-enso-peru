@@ -24,7 +24,7 @@ import { phaseOf } from './alertmap.js';
 import { avisoKey, mergeCopies } from './lib/avisos.js';
 
 export { avisoKey, mergeCopies };
-import { zoneLevels, zoneSplit, rankAt } from './lib/zones.js';
+import { zoneLevels, zoneSplit, sinMapaHoy, rankAt } from './lib/zones.js';
 
 const CODE_RE = /^\d{2}(\d{2}){0,2}$/;
 const LEVEL = { 2: 'departamento', 4: 'provincia', 6: 'distrito' };
@@ -336,7 +336,7 @@ function readArea() {
 /** Avisos que tocan el lugar, separados con las mismas reglas de vigencia que el mapa de alertas (``phaseOf``):
  * vigentes o en curso, y próximos. Los vencidos y los reportes pasados no se muestran aquí. */
 export function currentAlerts(items, now) {
-  const withPhase = mergeCopies(items).map((a) => ({ a, phase: phaseOf(a, now) }));
+  const withPhase = mergeCopies(items).map((x) => sinMapaHoy(x, now)).map((a) => ({ a, phase: phaseOf(a, now) }));
   return {
     now: withPhase.filter((x) => x.phase === 'vigente' || x.phase === 'en-curso').map((x) => x.a),
     soon: withPhase.filter((x) => x.phase === 'proxima').map((x) => x.a),

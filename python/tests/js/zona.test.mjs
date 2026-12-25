@@ -452,3 +452,26 @@ it('Mi zona dice sus cifras en palabras', async () => {
   // 31 de 45 temporadas (69 %; Huamanga, Anta) salía como «casi todos los años»: uno de cada tres no tuvo daños.
   assert.equal(plainEvery(31, 45, years), 'más de dos de cada tres años, temporadas 1970-2015 (DesInventar)');
 });
+
+it('un aviso vigente cuyos mapas ya pasaron no conserva el nivel de ese día en ningún lugar', async () => {
+  const { placeSummary, currentAlerts, alertList } = await import('../../../public/assets/js/zona.js');
+  const { prepare, aggregate, depState } = await import('../../../public/assets/js/alertmap.js');
+  const { franjaHoy } = await import('../../../public/assets/js/avisos-hoy.js');
+  // Rojo en Piura y amarillo en Lima solo el 24; la vigencia sigue hasta el 26.
+  const a = { id: 'x', kind: 'pronostico', institution: 'SENAMHI', title: 'Aviso de precipitaciones', url: 'https://x.pe/', date: '2026-12-24T01:00:00Z', hazards: ['lluvias'],
+    severity: { rank: 3, label: 'Rojo' }, valid: { from: '2026-12-24T05:00:00Z', until: '2026-12-27T04:59:59Z' }, geo: { places: [{ code: '15' }, { code: '20' }] },
+    detail: { zones: [{ from: '2026-12-24T05:00:00Z', until: '2026-12-25T04:59:59Z', levels: { 3: ['200101'], 1: ['150101'] } }] } };
+  const feed = { generatedAt: '2026-12-25T12:00:00Z', groups: [{ id: 'alertas', items: [a], sources: [{ id: 's', ok: true }] }] };
+  const day = (h) => Date.parse(h);
+  const rank = (d, now) => depState(aggregate(prepare(feed, now).alerts)[d], d).rank;
+  assert.deepEqual([rank('20', day('2026-12-24T18:00:00Z')), rank('15', day('2026-12-24T18:00:00Z'))], [3, 1]);
+  const later = day('2026-12-25T18:00:00Z');
+  assert.deepEqual([rank('20', later), rank('15', later)], [0, 0]);
+  const s = placeSummary([a], '15', later);
+  assert.deepEqual([s.n, s.hoy, s.luego, s.unread], [1, null, null, 1]);
+  assert.match(String(alertList(currentAlerts([a], later).now, '15', later)), /sin nivel para hoy/);
+  // La portada no lo cuenta en rojo ni da por hecho que no lo está.
+  assert.match(String(franjaHoy(feed, later)), /No sabemos si hay avisos oficiales en rojo ahora:<\/strong> el nivel de un aviso vigente no se pudo leer/);
+  // Vencido el aviso, conserva el nivel que tuvo (se lista entre los pasados).
+  assert.equal(prepare(feed, day('2026-12-28T00:00:00Z')).alerts[0].sev.rank, 3);
+});

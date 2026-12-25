@@ -2748,6 +2748,7 @@ def zone_levels(feed: dict, fetcher, log: EventLog) -> None:
         group["zonesFrom"] = {"source": "idesep", "read": res["read"], "skipped": res["skipped"]}
         _log_idesep(res, log)
     idesep.short_term(items)
+    idesep.drawn_zones(items)
 
 
 def _log_idesep(res: dict, log: EventLog) -> None:

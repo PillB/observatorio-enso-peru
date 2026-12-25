@@ -3,6 +3,58 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · El nivel es del lugar y del día, en todo el Boletín
+
+Ocho personas simuladas usaron todas las pestañas en copias locales. La que hizo de vecina de un departamento amarillo
+halló que «Cuándo» lo pintaba de rojo. Es un encargo del propietario (usar cada flujo hasta que quede limpio y buscar la
+causa), y era urgente: el Boletín publicado lo decía en ese momento.
+
+| Falla, con la edición N° 87 | Qué veía la persona | Prueba que falla sin el arreglo |
+|---|---|---|
+| Un nivel de otro lugar | «Cuándo» pintaba 19 departamentos de rojo; la tabla de la misma página decía 5. La fila de un departamento amarillo decía «Nivel 4» | `test_every_part_of_the_bulletin_gives_each_department_its_own_level` |
+| Un nivel de otro día | «Rojo hasta el sábado 26» en Cajamarca y La Libertad, donde el rojo terminaba el jueves 24. Lo mismo en el texto de WhatsApp | `test_until_is_the_end_of_that_level_in_that_department` |
+| Un plazo vacío | «Próximas 24 h» y «De 24 a 72 h» sin ningún departamento, con avisos vigentes por dos días más | `test_each_window_has_the_highest_level_of_its_hours` |
+| Los colores de ayer | El SENAMHI cambia a las 00:00 y la edición es de las 23:37: hasta el mediodía se veían los niveles del día anterior | `test_moments_give_at_each_hour_what_a_new_edition_would_give` |
+| Un aviso sin mapa para hoy | Con sus días de mapa terminados y la vigencia aún en curso, daba su nivel más alto a todo departamento que nombra | `test_a_warning_whose_map_days_are_over_gives_no_level_to_any_place` y su par en `zona.test.mjs` |
+| Un dibujo tomado por todo el departamento | Una franja de nivel 4 en el norte de Lambayeque ponía «Nivel 4» en todos sus distritos en «Mi zona» | `test_a_drawn_warning_covers_only_the_districts_of_its_drawing` |
+| El mapa y su filtro | En el mapa de alertas, los círculos de la versión B, las cuencas y el filtro «Rojo» usaban el nivel del aviso entero | `test_site_and_map_agree_with_the_bulletin_at_every_moment` |
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `AGENT.md`, sección 6: es la tercera vez. El 17 y el 18 de diciembre se arregló el color de cada departamento (primero por lugar, después por día), y cada arreglo tocó solo la parte que alguien había visto mal. Las demás siguieron con el nivel del aviso entero | La fila nueva de la sección 6 |
+| R1 | Meta: que ninguna parte del sitio dé a un lugar un nivel de otro lugar o de otro día. Puertas: G0b, G4, G6, G7 y G9. Roles: DOM, ADV, UXA y QRE | La tabla de arriba |
+| R2 | Una sola cuenta: tramos (desde, hasta, nivel) por aviso y departamento, y todo lo demás se lee de ahí (`enso/plazos.py`) | El mismo aviso real, el N° 533, contado aparte desde sus zonas (`_expected`) |
+| R3 | Rutas, abajo | Las mismas |
+| R4 | Cinco formas de fallar, abajo | Abajo |
+| R5 | `plazos.py` es nuevo. `timeline`, `segments` y `events` de `boletin.py` lo usan; `alertmap.js`, `boletin.js`, `zona.js` y `lib/zones.js` siguen la misma regla | Las mismas |
+| R6 | 70 mutaciones en `plazos.py`, `boletin.py`, `senamhi_idesep.py`, `boletin.js`, `zones.js`, `zona.js` y `alertmap.js`. En la primera pasada sobrevivieron 11 y en la segunda 12, casi todas en el mapa, y cada una dejó una prueba nueva. Queda una que no cambia ningún resultado: la hora con que se busca el fin de un nivel, porque a cada momento los avisos ya llegan sin los días que terminaron | `test_nivel_del_lugar.py`, `boletin.test.mjs`, `alertmap.test.mjs`, `zona.test.mjs` |
+| R7 | A la hora exacta de cada cambio y siete minutos después; un minuto antes y uno después del fin de cada nivel; un aviso sin fecha de fin; dos avisos del mismo nivel; una edición de antes, sin momentos; la pestaña abierta toda la noche | `test_nivel_del_lugar.py`, `boletin.test.mjs` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Rutas comparadas**
+
+| Decisión | Rutas | Elegida |
+|---|---|---|
+| Cómo tener los niveles de después de medianoche | Mover la actualización a las 00:10; calcular los niveles en el navegador; o dejarlos hechos en la edición de la noche | La tercera (T63). La primera no cubre los avisos que cambian a otra hora ni una corrida que falla; la segunda hace dos cuentas de lo mismo, que es la causa de esta falla |
+| Qué se dice cuando vence el último aviso de un departamento | Verde, «sin avisos»; o lo último, marcado como vencido | La segunda (T64): nadie volvió a mirar las fuentes |
+| El nivel del aviso cuando sus mapas no llegan al que dice la institución | El de los mapas; o el de la institución | El de la institución, y a cada departamento el de su zona. Solo baja si los mapas sí lo dieron un día que ya pasó |
+
+**Lo que hallaron las pruebas de navegador**, con la edición del 10 de noviembre servida hoy: con todos los avisos vencidos y
+sin una edición nueva, la frase del Boletín decía «Ningún departamento tiene avisos oficiales», y «Qué se viene», «Ninguna
+institución tiene hoy un aviso». Nadie había vuelto a mirar las fuentes: era la misma falsa calma que T64 quería evitar,
+dicha en otra parte de la página. Ahora las tres frases (resumen, «Qué se viene» y WhatsApp) dicen que los avisos de esta
+edición ya vencieron y que falta la próxima (`test_no_text_says_there_are_no_warnings_when_nobody_looked_again`). Además,
+con los plazos llenos, la ficha impresa pasaba a dos hojas; vuelve a caber en una, también con los 25 departamentos en
+los cuatro plazos y con la letra ancha.
+
+### Decision red team
+
+1. Una cuenta única equivocada se equivoca en todas partes a la vez. Fixed: la prueba no usa esa cuenta; suma los niveles desde las zonas del aviso real con otro código, y exige lo mismo en el Boletín, el mapa, los círculos, las cuencas y el filtro, a cada hora en que algo cambia.
+2. Los momentos dicen para mañana lo que las fuentes dijeron anoche, y un aviso nuevo de la mañana no está. Fixed: el encabezado dice el corte y desde qué hora son los niveles; los momentos no quitan el aviso de edición vieja. Trade-off T63.
+3. El correo de las 7:00 lleva los niveles de las 23:37, no los de medianoche. Gap: lo arma n8n con otro programa y necesita su propia prueba de punta a punta; prueba propuesta: el correo de las 7:00 con la edición N° 87 dice 3 en rojo y no 5.
+4. Un aviso del INDECI (N° 357) llega sin nivel y con zonas que sí lo tienen: el aviso sale «Sin nivel» y sus departamentos con color. Gap: corregirlo en el lector, donde se asigna el nivel; prueba propuesta, el N° 357 con el nivel más alto de sus zonas.
+5. «Sin nivel para hoy» puede leerse como que ya pasó. Does not apply al Boletín, que lo pone en gris y no en verde. En «Mi zona» y Noticias lleva la explicación al lado («el aviso sigue vigente, pero sus mapas solo dan el nivel de días que ya pasaron»).
+
 ## 2026-12-25 · Primera ronda automática: otras ocho fallas del sitio
 
 Encargo del propietario: cada 6 horas, usar el sitio como una persona, tratar de romperlo y arreglar lo que se halle. Un
@@ -110,8 +162,12 @@ viejo no debe tapar lo nuevo», faltó preguntar qué pasa cuando lo nuevo no se
 
 - La cabecera, otra vez. Sus equipos usan una letra 10 % más ancha, y a 360 px el botón de la versión tapaba el nombre. Una
   persona con otra letra ve lo mismo. Al medir todos los anchos salió una falla más vieja y peor: entre 561 y 860 px
-  (tabletas, teléfonos echados) los botones con su texto tapaban «Observatorio ENSO Perú» con cualquier letra. Ahora van
+  (tabletas, teléfonos echados) los botones con su texto tapaban «Observatorio ENSO Perú»: hasta unos 750 px con la letra
+  de este equipo, y hasta 860 con la ancha. Ahora van
   solo con su ícono hasta 880 px. La prueba mide 20 anchos con las dos letras, y halló las cinco mutaciones del estilo.
+  La revisión siguiente halló que ese arreglo traía su propia falla: entre 375 y 399 px la cabecera volvía a crecer 6 px al
+  llegar los botones (CLS 0,104; el límite es 0,1). Ahora el alto no depende de si el nombre se parte en dos renglones, y
+  la prueba de la cabecera lo exige en cada ancho.
 - Una prueba vieja cortaba una sola petición y esperaba ver «No disponible». Ahora el sitio la repite solo y ese corte ya no
   se ve; la prueba corta las dos y sigue exigiendo que el archivo cargue sin recargar la página.
 - El tutorial se quedó 30 segundos en el paso 12 de «Memoria de desastres». Gap: no se pudo repetir, ni con esa letra, ni con
