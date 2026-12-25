@@ -548,7 +548,7 @@ test('afuera de una sede: con el aviso sin leer, un nivel bajo es «Incompleto»
 
 test('las agencias cuyo aviso dejó de llegar se cuentan aparte: la cuenta de rojo no baja sola', () => {
   const extra = adentro(DOCS.interno, AHORA, [{ clase: 'agencia', rango: 0, falta: CALLA }, { clase: 'agencia', rango: 3, falta: CALLA }, { clase: 'almacen', rango: 0, falta: CALLA }])[0].extra;
-  assert.match(extra, /^1 en zona naranja o roja; 1 con el aviso sin leer\. /);
+  assert.match(extra, /^1 en zona naranja o roja; 1 con el aviso vencido o sin leer\. /);
 });
 
 /** El interno del ejemplo, con ``corte`` igual en todo. */
@@ -562,6 +562,13 @@ test('un bloque con todo vencido dice «Sin dato» y lo último que se supo, sin
     assert.match(b.texto, /^(Lo último: \d.*, ayer 00:18|Lo último: al menos \d.*, ayer 00:18)$/, b.id);
     assert.equal(b.ayer, '', b.id);
   }
+});
+
+test('lo último que se supo es del reporte más nuevo, no del más viejo', () => {
+  const d = conCorte('2027-01-02T12:00:00Z');
+  const nueva = d.registros.find((r) => r.tipo === 'infraestructura');
+  d.registros.push({ ...nueva, id: 'infraestructura:vieja', sede: 'vieja', corte: '2027-01-01T12:00:00Z' });
+  assert.match(adentro(d, AHORA).find((b) => b.id === 'infraestructura').texto, /^Lo último: .*, 2 ene$/);
 });
 
 test('un bloque vencido cuyo último número tampoco se supo no dice «Lo último: sin dato enfermos»', () => {
@@ -635,12 +642,34 @@ test('titular: lo que calla deja de ir primero a los tres días, y su fila conse
   assert.deepEqual([fila(d, 'lluvia').texto, fila(d, 'lluvia').hora], ['Estaba en rojo en Piura', rojo.datosHasta]);
 });
 
+test('lo que calló hace mucho no tapa a lo que calló hoy, ni en el titular ni en la fila', () => {
+  const d = conTarde('rios', { lluvia: 1, rios: 2, quebradas: 0 }), base = d.externo.indicadores.find((i) => i.dimension === 'rios');
+  const muda = (nombre, rango, horas) => ({ ...base, id: `rio-estacion:${nombre}`, ambito: { nivel: 'estacion', codigo: nombre, nombre }, nivel: { ...base.nivel, rango }, datosHasta: new Date(AHORA - horas * H).toISOString() });
+  const dice = (...l) => { d.externo.indicadores = d.externo.indicadores.filter((i) => i.dimension !== 'rios').concat(l); return [titular(afuera(d, AHORA), TODO_CUADRA).split('.')[0], fila(d, 'rios').texto]; };
+  assert.deepEqual(dice(muda('A', 2, 5)), ['Sin dato nuevo de ríos y embalses: estaba en naranja en A (02:10)', 'Estaba en naranja en A']);
+  assert.deepEqual(dice(muda('A', 2, 5), muda('B', 3, 80)), ['Sin dato nuevo de ríos y embalses: estaba en naranja en A (02:10)', 'Estaba en naranja en A']);
+  assert.deepEqual(dice(muda('A', 3, 5), muda('B', 3, 80)), ['Sin dato nuevo de ríos y embalses: estaba en rojo en A (02:10)', 'Estaba en rojo en A']);
+});
+
+test('la hora de una estación muda es la suya: el resumen del país la repite con la hora de la más nueva', () => {
+  const d = conTarde('rios', { lluvia: 1, rios: 3, quebradas: 0 }), base = d.externo.indicadores.find((i) => i.dimension === 'rios');
+  const resumen = (codigo, nivel, nombre) => ({ ...base, id: `rio-umbral:${codigo}`, ambito: { nivel, codigo, nombre }, datosHasta: '2027-01-04T11:00:00Z' });
+  const muda = { ...base, id: 'rio-estacion:X', ambito: { nivel: 'estacion', codigo: 'X', nombre: 'Puente demo' }, datosHasta: '2027-01-02T08:00:00Z' };
+  d.externo.indicadores = d.externo.indicadores.filter((i) => i.dimension !== 'rios').concat(resumen('PE', 'nacional', 'Perú'), resumen('20', 'departamento', 'Piura'), muda);
+  assert.match(titular(afuera(d, AHORA), TODO_CUADRA), /estaba en rojo en Puente demo \(2 ene\)\./);
+  assert.equal(fila(d, 'rios').hora, muda.datosHasta);
+  muda.datosHasta = '2027-01-01T11:00:00Z';
+  assert.equal(titular(afuera(d, AHORA), TODO_CUADRA), 'Amarillo en Piura por lluvia; sin dato de ríos y embalses', 'pasados tres días, el resumen no la mantiene en el titular');
+});
+
 test('un aviso que llegó a su término no es una fuente que calla: la fila lo dice y no va en el titular', () => {
   const robot = readFileSync(new URL('../../enso/tablero/ext_senamhi.py', import.meta.url), 'utf8').match(/TARDE_QUEBRADAS = "(.+)"/)[1];
   const d = conTarde('quebradas', { lluvia: 2, rios: 0, quebradas: 3 });
   d.externo.indicadores.find((i) => i.dimension === 'quebradas').motivo = robot;
   assert.equal(titular(afuera(d, AHORA), TODO_CUADRA), 'Naranja en Piura por lluvia; sin dato de quebradas');
   assert.deepEqual([fila(d, 'quebradas').chip, fila(d, 'quebradas').texto], ['atrasado', 'El último aviso de quebradas publicado ya venció']);
+  const suyo = { rango: 2, nombre: 'Aviso de quebradas', estado: 'atrasado', motivo: robot, datosHasta: '2026-12-18T05:00:00Z' };
+  assert.equal(enSuZona(RIO, suyo).texto, 'Sin peligro por umbral del río; aviso de quebradas del 18 dic: ya venció');
 });
 
 test('un hecho a mano que venció se trata igual en ríos, transporte y agua: dice que venció y no va en el titular', () => {

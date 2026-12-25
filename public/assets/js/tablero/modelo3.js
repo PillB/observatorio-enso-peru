@@ -1,19 +1,24 @@
 // Lo que lista la pestaña «Detalle» de lo propio: cada agencia con lo que tiene afuera, y cada peligro con lo que ya pasó
 // y lo que viene. Funciones puras, sin HTML.
 import { DEP_NAMES } from '../lib/departamentos.js';
-import { afueraDe, indicadores } from './afuera.js';
+import { afueraDe, indicadores, termino } from './afuera.js';
 import { nombreSede, porLugar, sedesActivas, vigente } from './contraste.js';
 import { PALABRA } from './modelo1.js';
 import { peorModelo } from './modelo2.js';
-import { diaLima, diaSemana, horasDesde, ms, reloj } from './tiempo.js';
+import { diaLima, diaSemana, fechaCorta, horasDesde, ms, reloj } from './tiempo.js';
 
 const PEOR_PRIMERO = ['no_aperturo', 'cerrada', null, 'restringida', 'abierta'];
+
+function loQueFalta(i) {
+  const nombre = i.nombre.toLowerCase();
+  if (termino(i)) return `${nombre} del ${fechaCorta(diaLima(ms(i.datosHasta)))}: ya venció`;
+  return `sin dato: ${nombre}${i.rango > 0 ? `, que estaba en ${PALABRA[i.rango].toLowerCase()}` : ''}`;
+}
 
 /** Qué hay afuera de una sede, con su etiqueta. «Sin peligro» solo se dice si llegó todo lo que da nivel; un nivel
  * confirmado conserva su color, igual que en «Afuera», y nombra lo que falta. */
 export function enSuZona(peor, falta) {
-  const estaba = falta?.rango > 0 ? `, que estaba en ${PALABRA[falta.rango].toLowerCase()}` : '';
-  const hueco = falta ? `sin dato: ${falta.nombre.toLowerCase()}${estaba}` : '';
+  const hueco = falta ? loQueFalta(falta) : '';
   if (!peor) return { chip: 'sin_dato', palabra: 'Sin dato', texto: hueco };
   if (falta && peor.rango === 0) return { chip: 'sin_dato', palabra: 'Incompleto', texto: `Sin peligro por ${peor.nombre.toLowerCase()}; ${hueco}` };
   return { chip: `r${peor.rango}`, palabra: PALABRA[peor.rango], texto: [peor.nombre, hueco].filter(Boolean).join('; ') };
