@@ -128,6 +128,59 @@ decide el propietario si se avisa en el boletín siguiente.
 **Lo que enseñó:** para no revelar un dato basta decir la misma frase cierta en todos los casos. Una prueba de una promesa lee lo que
 quedó guardado, no el mensaje.
 
+## 2026-12-25 · Qué dice el formulario de sus datos y qué puede mandar el flujo de confirmación
+
+Encargo del propietario: cerrar las debilidades abiertas del inventario de T5. Esta entrada cubre la suscripción al boletín;
+la baja y las consolas tienen la suya. Puertas: G0, G1, G1b, G2, G3a, G3b, G4, G6, G7, G8 (el flujo de n8n se importa a mano) y G9.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Se comprobó cada punto en el código antes de tocarlo. Uno ya estaba arreglado (el correo de prueba cuenta en el tope del día) | La que ya existía en `boletin-subs.test.mjs` |
+| R1 | Metas: el formulario dice por dónde pasa la dirección; el flujo de confirmación no manda más texto que el suyo; unas pocas conexiones no dejan sin correo a las demás; la página no dice que un correo llegó si no lo sabe | Escritas antes y fallando en `main` |
+| R2 | Quién toca la dirección se sacó de los flujos y de la función, no de la memoria | `test_the_privacy_text_names_everyone_who_handles_the_address` |
+| R3 | Dos decisiones con sus alternativas. Detalle abajo | Las de cada una |
+| R4 | Cinco dudas sobre lo que manda el flujo y cuánto, abajo | Las de cada fila |
+| R5 | `correo-corto.js`, `boletin-subs.js`, `boletin.js`, `boletin-confirmar.js` y `build.mjs` | Las mismas |
+| R6 | Las pruebas nuevas, corridas contra el código anterior, fallan; el flujo se corre en n8n de verdad, hasta la puerta de Gmail | `n8n/test/e2e-confirmar.sh`, en el flujo `n8n` de GitHub |
+| R7 | Qué pasa si el sitio se publica antes que el flujo nuevo, o al revés: el sitio manda también los campos del flujo anterior; el flujo nuevo rechaza, con el motivo escrito, un pedido sin tipo | `e2e-confirmar.sh`, pedido sin tipo |
+| R8 | Informe en el PR. Sin verificar: el envío real por Gmail y la lectura legal del aviso de privacidad, que le toca a un abogado | Sin prueba: es un informe |
+
+**Decision red team: qué manda el flujo de confirmación y cuánto**
+
+Alternativas: firmar el HTML que manda el sitio; una lista de textos permitidos; que el flujo escriba el correo y el sitio
+mande solo el tipo y la clave (elegida). Para los topes: solo por conexión; un reto visual de un tercero, que agrega un
+servicio y otro dato personal; por conexión, por red y con la mitad del día reservada a conexiones nuevas (elegida).
+
+1. ¿Y si se filtra el secreto del disparador? Fixed: solo se puede pedir uno de los tres correos escritos en el flujo, y
+   hay un tope por día (`e2e-confirmar.sh`).
+2. ¿Y si el texto del sitio y el del flujo se separan? Trade-off T105. Los dos salen de `correo-corto.js`.
+3. ¿Y si alguien cambia de dirección en cada pedido? Fixed: en IPv6 se cuenta el /64 y el /48, no cada dirección
+   (`boletin-subs.test.mjs`).
+4. ¿Y si el tope por red frena a quien no hizo nada? Trade-off T104. El mensaje lo dice y ofrece otra forma.
+5. ¿Y si el sitio tiene otra dirección? Fixed: el flujo la toma de `N8N_SITE_URL`, como los demás (`lib.test.mjs`).
+
+**Lo que enseñó:**
+
+- El enlace del formulario a «Sus datos» abría la portada: el sitio lee toda dirección con `#` como una pestaña. Ninguna
+  prueba lo pulsaba.
+- El aviso de privacidad nombraba menos servicios de los que tocan la dirección, y ninguna prueba lo comparaba con el
+  camino real. Ahora una prueba saca de los flujos quién manda el correo, y otra compara lo que el texto dice guardar
+  con las columnas de la tabla.
+- «Le llegó un correo» se decía también cuando esa dirección ya había gastado sus tres del día y no salía ninguno. La
+  respuesta es la misma para todos a propósito, así que la frase tiene que ser cierta para todos.
+
+**Queda pendiente:**
+
+- Volver a importar los dos flujos del boletín en n8n, después de publicar el sitio. Al hacerlo se quitan del pedido los
+  campos del flujo anterior.
+- Quién responde por los datos y a qué dirección escribir, la revisión de un abogado, y si hay que escribir a quienes se
+  anotaron con el texto anterior.
+
+**Lo que pidieron las revisiones (SEC+PRL y QRE+ADV+UXA, sin veto), y se hizo:** un correo que no salió no le quita el lugar a quien
+reintenta; un pedido rechazado por el tope del día no gasta los intentos de la dirección, así el cuarto no termina en un «le llega»
+sin correo; confirmar dos veces dice «ya estaba confirmada»; la página dice qué aviso mostró y una pestaña vieja queda como v1; el
+aviso cuenta que el servidor de envíos también guarda copias de la lista; y el tope por red deja una línea en el registro.
+
 ## 2026-12-25 · La franja de la portada detuvo la publicación
 
 Al unir el cambio que sigue, la corrida que publica falló en `test_home_answers_before_the_freshness_panel_on_a_phone`: con
