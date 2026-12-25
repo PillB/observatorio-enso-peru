@@ -38,6 +38,7 @@ No la crees: el equipo de PillB revisa el diseño, lo prueba y la crea. Deja un 
 4. Cuántas filas entran por día, cuántas lecturas y escrituras hace cada visita y cada corrida, y cuánto tiempo se guardan.
    El sitio usa planes gratuitos con límite diario.
 5. Las consultas que harás, para decidir los índices, y qué se ve si la base no responde.
+6. Si cambia algo de los recolectores, los trabajos de GitHub o n8n.
 
 Mientras tanto se puede trabajar con una base local y datos inventados.
 
