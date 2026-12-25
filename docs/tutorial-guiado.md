@@ -46,7 +46,8 @@ Cómo se cumple:
    Ningún plan deja el elemento fuera de la pantalla o tras la cabecera.
 5. **Mientras se aprieta la ventana, no se mueve** (`held`). Apretar un botón cambia el foco: se cierra la lista abierta o
    deja de contar el campo que se esquivaba, y la ventana se recolocaba entre apretar y soltar. El toque terminaba en
-   otro lugar y «Siguiente» no respondía. Se vuelve a planear al soltar.
+   otro lugar y «Siguiente» no respondía. Se vuelve a planear al soltar, y el texto de la demostración que cambia el
+   alto de la ventana también espera.
 
 ## Pasos que usan los mapas y los gráficos
 
@@ -64,7 +65,8 @@ tiene asignada (`ab.js`: lo trata como un enlace compartido).
 - No es modal: la página sigue usable durante el recorrido (el oscurecido no toma clics). La ventana es un
   `role="dialog"` con `aria-modal="false"`, título y descripción; cada paso se anuncia en la región viva.
 - El foco va en cada paso al botón de avanzar que se ve: «Siguiente», o «›» en la píldora, que esconde el otro. Si la
-  ventana pasa a píldora o vuelve, el foco pasa con ella (`focusNext`, `keepFocus`).
+  ventana pasa a píldora, «Anterior», «Repetir» y «Cerrar» no están: el foco espera en «Ver el paso», que no avanza ni
+  cierra, y vuelve a su botón con la ventana (`keepFocus`).
 - Esc pausa; con la lista de una sección abierta, primero la cierra. Las flechas avanzan y retroceden solo con el foco en
   la ventana: sobre un gráfico o el deslizador del mapa siguen siendo de la página.
 - Si la persona se va a otra pestaña por su cuenta, el recorrido queda en pausa y se reanuda desde «Ayuda».

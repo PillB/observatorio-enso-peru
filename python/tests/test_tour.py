@@ -405,10 +405,13 @@ def test_the_arrows_move_the_tour_when_its_window_is_a_pill(site, browser, w, h)
             pg.wait_for_timeout(600)  # más de dos vueltas de la píldora, que cada 250 ms prueba si ya cabe la ventana
             assert pg.evaluate(FOCUS) in ("next", "pill-next"), step
         # Al girar o achicar la pantalla el tutorial desplaza la página hasta su elemento: el foco sigue en su botón.
-        pg.evaluate("scrollBy(0, 300)")
+        # Donde nunca cabe la ventana, no va y viene entre los dos botones: un lector de pantalla los leería todos.
+        pg.evaluate("""() => { scrollBy(0, 300); window.__focos = [];
+            document.addEventListener('focusin', (e) => window.__focos.push(e.target.dataset.act || e.target.id)); }""")
         pg.set_viewport_size({"width": w, "height": h - 20})
         pg.wait_for_timeout(1200)
         assert pg.evaluate(FOCUS) in ("next", "pill-next")
+        assert h > 320 or pg.evaluate("window.__focos") == []
         assert not pg.errors, pg.errors
     finally:
         ctx.close()
@@ -438,6 +441,87 @@ def test_a_press_on_the_tour_is_not_lost_when_a_field_had_the_focus(site, browse
         ctx.close()
 
 
+def test_the_buttons_stay_put_when_the_demo_text_grows_during_a_press(site, browser):
+    """La demostración cambia su texto cuando le toca, también con un botón apretado: la ventana crecía y lo corría."""
+    base, _ = site
+    ctx, pg = _ctx(browser, 1366, 768)
+    say = "() => { document.querySelector('.tour-pop').tour.say('Ahora: un texto de la demostración que ocupa dos o tres líneas de la ventana del tutorial.'); }"
+    try:
+        _start(pg, base, "inicio", "?sitio=B")
+        _ready(pg)
+        pop = pg.locator(".tour-pop")
+
+        def press(selector, during):
+            box, buttons = pop.locator(selector).bounding_box(), pop.locator(".tour-actions").bounding_box()
+            pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            pg.mouse.down()
+            pg.evaluate(during)
+            pg.wait_for_timeout(100)
+            assert pop.locator(".tour-actions").bounding_box() == buttons
+            pg.mouse.up()
+
+        press("#tour-title", say)
+        expect(pop.locator(".tour-doing")).to_contain_text("un texto de la demostración")  # al soltar sí aparece
+        press("[data-act='next']", say.replace("Ahora", "Después"))
+        expect(pg.locator("#tour-title")).to_have_text("Estados oficiales")
+        _ready(pg)
+        expect(pop.locator(".tour-doing")).not_to_contain_text("un texto")  # y no pasa al paso siguiente
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+def test_the_tour_goes_on_when_the_browser_keeps_the_release_of_a_press(site, browser):
+    """Con el botón apretado, un menú del navegador, imprimir u otra pestaña se quedan con el «pointerup»: la página no se
+    entera de que se soltó, y la ventana seguía quieta y el paso siguiente «cargando»."""
+    base, _ = site
+    ctx, pg = _ctx(browser, 1366, 768)
+    try:
+        _start(pg, base, "inicio", "?sitio=B")
+        _ready(pg)
+        held = "() => document.querySelector('.tour-pop').tour.held"
+
+        def lost_release():
+            box = pg.locator("#tour-title").bounding_box()
+            pg.mouse.move(box["x"] + 5, box["y"] + 5)
+            pg.evaluate("""() => { const t = document.querySelector('.tour-pop').tour, on = t.onPress;
+                window.removeEventListener('pointerup', on, true);
+                window.addEventListener('pointerup', () => window.addEventListener('pointerup', on, true), {once: true}); }""")
+            pg.mouse.down()
+            assert pg.evaluate(held)
+            pg.mouse.up()
+            assert pg.evaluate(held), "la prueba no perdió el pointerup"
+
+        lost_release()
+        pg.mouse.move(5, 5)
+        assert not pg.evaluate(held)
+        lost_release()
+        pg.keyboard.press("ArrowRight")
+        expect(pg.locator("#tour-title")).to_have_text("Estados oficiales")
+        _ready(pg)
+    finally:
+        ctx.close()
+
+
+def test_the_focus_waits_in_the_pill_and_goes_back_to_its_button(site, browser):
+    base, _ = site
+    ctx, pg = _ctx(browser, 1366, 768)
+    try:
+        _start(pg, base, "inicio", "?sitio=B")
+        _ready(pg)
+        pop = pg.locator(".tour-pop")
+        for act, in_pill in (("next", "pill-next"), ("close", "expand")):
+            pop.locator(f"[data-act='{act}']").focus()
+            pg.set_viewport_size({"width": 568, "height": 320})
+            pg.wait_for_timeout(600)
+            assert pg.evaluate(FOCUS) == in_pill
+            pg.set_viewport_size({"width": 1366, "height": 768})
+            pg.wait_for_timeout(600)
+            assert pg.evaluate(FOCUS) == act
+    finally:
+        ctx.close()
+
+
 def test_escape_closes_the_list_and_then_pauses_the_tour(site, browser):
     base, _ = site
     ctx, pg = _ctx(browser, 1366, 768)
@@ -445,6 +529,13 @@ def test_escape_closes_the_list_and_then_pauses_the_tour(site, browser):
         _start(pg, base, "inicio", "?sitio=B")
         _ready(pg)
         pg.locator('#nav [data-group="nino"] .nav-gbtn').click()
+        pg.keyboard.press("Escape")
+        expect(pg.locator("#ng-nino")).to_be_hidden()
+        expect(pg.locator(".tour-pop")).to_be_visible()
+        # Tab sale de la lista abierta al botón de la sección siguiente: desde ahí también se cierra.
+        pg.keyboard.press("Enter")
+        pg.locator('#nav [data-group="lugares"] .nav-gbtn').focus()
+        expect(pg.locator("#ng-nino")).to_be_visible()
         pg.keyboard.press("Escape")
         expect(pg.locator("#ng-nino")).to_be_hidden()
         expect(pg.locator(".tour-pop")).to_be_visible()

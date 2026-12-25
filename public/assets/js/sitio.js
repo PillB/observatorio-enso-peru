@@ -120,9 +120,10 @@ function openMenu(g, focusFirst = false) {
   if (focusFirst) $('a', m)?.focus();
 }
 
-/** Escape cierra la lista abierta y vuelve a su botón. Sin lista abierta no se toma: es del tutorial, que se pausa. */
+/** Escape cierra la lista abierta (también desde el botón de otra sección, adonde llega Tab). Sin ninguna abierta no se
+ * toma: es del tutorial, que se pausa. */
 function escapeMenu(e, g) {
-  if ($('.nav-menu', g).hidden) return;
+  if (!$('.nav-menu:not([hidden])')) return;
   closeMenus();
   $('.nav-gbtn', g).focus();
   e.preventDefault();

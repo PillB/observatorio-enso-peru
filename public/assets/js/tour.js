@@ -92,7 +92,11 @@ export class Tour {
     // Mientras se aprieta la ventana, no se mueve. Al apretar cambia el foco (se cierra una lista, deja de contar un campo
     // que ella esquivaba) y se recolocaba antes de soltar: el toque terminaba en otro lugar y «Siguiente» no respondía.
     this.held = false;
-    this.onPress = (e) => { this.held = e.type === 'pointerdown' && e.button === 0 && this.ui.pop.contains(e.target); };
+    this.onPress = (e) => {
+      if (e.type === 'pointerdown') this.held = e.button === 0 && this.ui.pop.contains(e.target);
+      // Un menú del navegador u otra pestaña se quedan con el «pointerup»: moverse sin nada apretado también es soltar.
+      else if (e.type !== 'pointermove' || !e.buttons) this.held = false;
+    };
     document.addEventListener('view:painted', () => this.decorate());
     document.addEventListener('view:ready', () => this.decorate());
   }
@@ -273,6 +277,7 @@ export class Tour {
     const m = this.mode();
     if (!m) return;
     const my = ++this.gen;
+    this.held = false;
     const live = () => my === this.gen && this.ui;
     this.mount();
     const i = this.state.active.step;
@@ -397,18 +402,35 @@ export class Tour {
     this.layout(true);  // el texto nuevo puede cambiar el alto: se recoloca ya, no en el cuadro siguiente
   }
 
-  say(t) { const d = this.ui?.pop.querySelector('.tour-doing'); if (d) { d.textContent = t; this.layout(true); } }
-
-  /** El foco, al botón de avanzar que se ve: la píldora esconde «Siguiente», y enfocar un botón oculto no hace nada. */
-  focusNext() {
-    const { pop } = this.ui;
-    pop.querySelector(`[data-act="${pop.classList.contains('tour-pill') ? 'pill-next' : 'next'}"]`)?.focus({ preventScroll: true });
+  /** Lo que hace la demostración. Un texto más largo corre los botones: si se está apretando uno, espera a que se suelte. */
+  async say(t) {
+    if (this.held && !(await this.released())) return;
+    const d = this.ui?.pop.querySelector('.tour-doing');
+    if (d) { d.textContent = t; this.layout(true); }
   }
 
-  /** Al pasar de ventana a píldora, o al revés, el botón con el foco puede quedar oculto y el foco se perdía. */
+  isPill() { return this.ui.pop.classList.contains('tour-pill'); }
+
+  focusOn(act) { this.ui.pop.querySelector(`[data-act="${act}"]`)?.focus({ preventScroll: true }); }
+
+  /** El foco, al botón de avanzar que se ve: enfocar «Siguiente» cuando la píldora lo esconde no hace nada. */
+  focusNext() {
+    this.waiting = 'next';
+    this.focusOn(this.isPill() ? 'pill-next' : 'next');
+  }
+
+  /**
+   * Al pasar de ventana a píldora, o al revés, el botón con el foco queda oculto y el foco se perdía. «Siguiente» y «›»
+   * son el mismo. Los demás no están en la píldora: esperan en «Ver el paso» (que no avanza ni cierra) y al volver la
+   * ventana recuperan el foco.
+   */
   keepFocus() {
     const a = document.activeElement;
-    if (this.ui.pop.contains(a) && !a.getClientRects().length) this.focusNext();
+    if (!this.ui.pop.contains(a) || a.getClientRects().length) return;
+    const { act } = a.dataset;
+    if (!this.isPill()) { this.focusOn(act === 'expand' ? this.waiting : 'next'); return; }
+    this.waiting = act;
+    this.focusOn(act === 'next' ? 'pill-next' : 'expand');
   }
 
   /** Espera a que exista el elemento (o se cumpla la condición). */
@@ -588,15 +610,15 @@ export class Tour {
     else document.querySelector('.tour-spacer-bottom')?.remove();
   }
 
-  /** Planea el paso cuando la persona suelte la ventana (al soltar puede haber pasado a otro, que se planea solo). */
-  async replanOnRelease(opts) {
+  /** Espera a que la persona suelte la ventana; ``false`` si al soltar pasó a otro paso (aquel ya no sigue). */
+  async released() {
     const my = this.gen;
     while (this.held) await frame();
-    if (my === this.gen) await this.replan(opts);
+    return my === this.gen;
   }
 
-  async scrollPage(y) {
-    this.keepFocus();
+  async scrollPage(y, tolerance) {
+    if (Math.abs(y - window.scrollY) <= tolerance) return;
     window.scrollTo({ top: y, behavior: reduced() ? 'auto' : 'smooth' });
     await scrolled(y);
   }
@@ -604,10 +626,11 @@ export class Tour {
   /** Desplaza la página para que se vean el elemento y la ventana, sin taparse. */
   async replan({ keep = false } = {}) {
     if (!this.ui) return;
-    if (this.held) { await this.replanOnRelease({ keep }); return; }
+    if (this.held && !(await this.released())) return;
     const my = this.gen;
     this.settling = true;
     const pop = this.ui.pop;
+    const pill = this.isPill();
     pop.classList.add('tour-moving');  // oculta ya, no en el cuadro siguiente
     pop.classList.remove('tour-pill');  // se mide la ventana entera, no la píldora
     // Los contenedores con desplazamiento horizontal (la barra de pestañas, las tablas anchas) primero.
@@ -643,7 +666,8 @@ export class Tour {
     this.setSpacers(top, bottom);
     const y = Math.max(0, Math.round(plan.y + top));
     this.side = plan.side;
-    if (Math.abs(y - window.scrollY) > (keep ? 2 : 1)) await this.scrollPage(y);
+    pop.classList.toggle('tour-pill', pill);  // mientras se desplaza la página, el foco sigue en su botón
+    await this.scrollPage(y, keep ? 2 : 1);
     if (my !== this.gen) return;
     this.settling = false;
     this.planned = window.scrollY;
@@ -735,7 +759,7 @@ export class Tour {
 }
 
 /** Lo que empieza y lo que termina de apretar la ventana. */
-const PRESS = ['pointerdown', 'pointerup', 'pointercancel'];
+const PRESS = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'];
 
 /** Ancho de la ventana del paso: 380 px o la pantalla menos los márgenes. */
 const popWidth = (vp) => Math.max(200, Math.min(380, vp.width - 2 * EDGE));
