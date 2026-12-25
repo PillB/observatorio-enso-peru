@@ -116,6 +116,10 @@ export function resetUbigeoCache() {
   ubigeoCache = null;
 }
 
+/** ¿La hizo una cuenta que hoy administra? Se mira ahora y no al guardar: una cuenta dada de baja deja de valer también
+ * para lo que ya hizo. */
+const byAdmin = (accounts, name) => Object.hasOwn(accounts, name) && accounts[name].role === 'admin';
+
 const parseRow = (r) => ({
   item: r.item_id, rev: r.rev, action: r.action, places: r.places ? JSON.parse(r.places) : [],
   note: r.note || '', username: r.username, at: r.created_at,
@@ -130,7 +134,8 @@ async function listCorrections(env, url) {
     return json({ item, corrections: results.map(parseRow) });
   }
   const { results } = await db.prepare('SELECT * FROM current ORDER BY created_at DESC LIMIT 5000').all();
-  return json({ corrections: results.map(parseRow) });
+  const accounts = users(env);
+  return json({ corrections: results.map((r) => ({ ...parseRow(r), admin: byAdmin(accounts, r.username) })) });
 }
 
 async function createCorrection(env, url, session, body, ip) {
@@ -245,17 +250,17 @@ async function route(request, env, url, path, method, body) {
   return fail(404, 'No existe.');
 }
 
-/** Correcciones vigentes, sin usuarios ni notas: lo que lee el pipeline diario. ``admin``: la hizo una cuenta que hoy
- * administra (se mira ahora y no al guardar, así una cuenta dada de baja deja de valer también para lo que ya hizo). */
+/** Correcciones vigentes, sin usuarios ni notas: lo que lee el pipeline diario. ``admin``: ver byAdmin. Si no se pudo
+ * leer ninguna cuenta, no se responde que nadie administra: la actualización usa entonces lo de la publicación anterior. */
 async function publicOverrides(env) {
   const accounts = users(env);
-  const admin = (name) => Object.hasOwn(accounts, name) && accounts[name].role === 'admin';
   const { results } = await env.GEO_DB.prepare(`SELECT item_id, action, places, rev, username, created_at FROM current
       WHERE action != 'clear' ORDER BY item_id`).all();
+  if (results.length && !Object.keys(accounts).length) return fail(503, 'No se pudieron leer las cuentas de la consola.');
   await duePurge(env); // la actualización diaria lee esto todos los días: es el reloj de la limpieza
   return json({
     version: 1, generatedAt: nowIso(),
-    overrides: results.map((r) => ({ id: r.item_id, action: r.action, places: JSON.parse(r.places || '[]'), rev: r.rev, at: r.created_at, admin: admin(r.username) })),
+    overrides: results.map((r) => ({ id: r.item_id, action: r.action, places: JSON.parse(r.places || '[]'), rev: r.rev, at: r.created_at, admin: byAdmin(accounts, r.username) })),
   }, 200, { 'Cache-Control': 'public, max-age=60' });
 }
 

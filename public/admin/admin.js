@@ -88,13 +88,17 @@ function fillNames() {
 // --- Estado de cada nota -------------------------------------------------------------
 
 const latestFix = (it) => state.latest.get(it.id);
-const isFixed = (it) => {
+const hasFix = (it) => {
   const c = latestFix(it);
   return Boolean(c && c.action !== 'clear');
 };
 
+/** Una corrección de una cuenta revisora sobre un aviso oficial: está guardada, pero el sitio no la aplica. La lista
+ * dice de quién es cada una (``admin``); la que se acaba de guardar en esta página no, y sobre un aviso solo pudo ser de quien administra. */
+const heldFix = (it) => Boolean(it.official) && hasFix(it) && latestFix(it).admin === false;
+
 /** Nada que revisar para esta cuenta: ya está corregida o es un aviso oficial que no puede cambiar. */
-const settled = (it) => isFixed(it) || locked(it);
+const settled = (it) => hasFix(it) || locked(it);
 
 function needsReview(it) {
   if (settled(it)) return false;
@@ -108,6 +112,9 @@ function needsReview(it) {
   return (g.confidence ?? 1) < REVIEW_BELOW || (g.places || []).some((p) => p.method === 'medio');
 }
 
+/** Lo pendiente de esta cuenta. Una corrección retenida solo la resuelve quien administra. */
+const toReview = (it) => (heldFix(it) && !locked(it)) || needsReview(it);
+
 function matches(it) {
   const g = it.geo || {};
   if (state.dep === 'none' && (g.places || []).length) return false;
@@ -119,7 +126,7 @@ function matches(it) {
 }
 
 function visible() {
-  const base = state.tab === 'review' ? state.items.filter(needsReview) : state.tab === 'done' ? state.items.filter((it) => latestFix(it)) : state.items;
+  const base = state.tab === 'review' ? state.items.filter(toReview) : state.tab === 'done' ? state.items.filter((it) => latestFix(it)) : state.items;
   return base.filter(matches);
 }
 
@@ -133,14 +140,22 @@ function placeChip(p, cls = '') {
     p.evidence ? h('small', {}, `«${p.evidence}»${p.rule ? ` (${p.rule})` : ''}`) : null);
 }
 
+/** Qué pasa en el sitio con la corrección vigente de una nota. */
+function fixState(it, c) {
+  if (heldFix(it)) return { text: 'No se aplica: en un aviso oficial solo vale lo que corrige la cuenta que administra.' };
+  const review = it.geo && it.geo.review;
+  const applied = c.action === 'clear' ? !review : Boolean(review && review.rev === c.rev);
+  return { applied, text: applied ? 'Ya aplicada en el sitio.' : 'Se aplicará en la próxima actualización del sitio.' };
+}
+
 function fixBanner(it) {
   const c = latestFix(it);
   if (!c) return null;
-  const applied = c.action === 'clear' ? !(it.geo && it.geo.review) : Boolean(it.geo && it.geo.review && it.geo.review.rev === c.rev);
+  const { applied, text } = fixState(it, c);
   const what = c.action === 'set' ? `: ${c.places.map(placeName).join('; ')}` : '';
   return h('p', { class: `gc-fix ${applied ? '' : 'pending'}` },
     `${c.action === 'clear' ? 'Corrección deshecha' : `Marcada como ${ACTION[c.action]}`}${what} por ${c.username}, ${fmt(c.at)}. `,
-    applied ? 'Ya aplicada en el sitio.' : 'Se aplicará en la próxima actualización del sitio.',
+    text,
     c.note ? h('span', { class: 'muted' }, ` Nota: ${c.note}`) : null);
 }
 
@@ -161,7 +176,7 @@ function actions(it, li) {
   const past = btn('Historial', () => history(it, li));
   if (locked(it)) {
     return h('div', { class: 'gc-actions' },
-      h('p', { class: 'muted' }, 'Aviso oficial: solo la cuenta que administra puede cambiar su lugar. Si está mal, avísele.'), past);
+      h('p', { class: 'muted' }, 'Aviso o boletín oficial: solo la cuenta que administra puede cambiar su lugar. Si está mal, avísele.'), past);
   }
   const seen = ((it.geo || {}).places || []).map((p) => p.code);
   return h('div', { class: 'gc-actions' },
@@ -169,7 +184,7 @@ function actions(it, li) {
     btn('Corregir…', () => openEditor(it, li)),
     btn('Nacional / sin lugar', () => save(it, { action: 'none' }, li)),
     btn('No es del Perú', () => save(it, { action: 'foreign' }, li)),
-    isFixed(it) ? btn('Deshacer corrección', () => save(it, { action: 'clear' }, li)) : null,
+    hasFix(it) ? btn('Deshacer corrección', () => save(it, { action: 'clear' }, li)) : null,
     past);
 }
 
@@ -193,7 +208,7 @@ function itemCard(it) {
 
 function render() {
   const all = visible();
-  $('count-review').textContent = `(${state.items.filter(needsReview).length})`;
+  $('count-review').textContent = `(${state.items.filter(toReview).length})`;
   $('count-all').textContent = `(${state.items.length})`;
   $('count-done').textContent = `(${state.items.filter((it) => latestFix(it)).length})`;
   const audit = state.tab === 'audit';
@@ -228,7 +243,7 @@ async function save(it, change, li) {
     state.latest.set(it.id, { ...res, item: it.id });
     say(`Guardado: «${it.title.slice(0, 60)}» ${ACTION[res.action]}.`);
     li.replaceWith(itemCard(it));
-    $('count-review').textContent = `(${state.items.filter(needsReview).length})`;
+    $('count-review').textContent = `(${state.items.filter(toReview).length})`;
     $('count-done').textContent = `(${state.items.filter((x) => latestFix(x)).length})`;
   } catch (e) {
     if (e.status === 401) return showLogin('Su sesión venció. Vuelva a ingresar.');

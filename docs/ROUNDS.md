@@ -74,6 +74,15 @@ lugar; borrarla a los 30 días (elegida).
 5. ¿Y si el secreto de cuentas está mal pegado y parece que no existe ninguna? Fixed: sin cuentas no se borra ningún
    nombre.
 
+**Lo que pidieron las revisiones (QRE, SEC+PRL, ADV+UXA y DOM, sin veto), y se hizo:** la consola dice «No se aplica» de una
+corrección retenida y se la deja pendiente a quien administra; sin cuentas legibles la API responde 503 y vale la publicación
+anterior; una corrección sin la marca de quién la hizo (la primera publicación lee la consola anterior) se retiene sin culpar a
+nadie; el «peligro inminente» del COEN también es un aviso; el lugar que puso una corrección retenida no se reusa; los plazos se
+prueban con días escritos a mano, a los dos lados del límite; y el aviso de ingreso dice que las copias de seguridad tardan más.
+
+**Queda pendiente:** que un intento rechazado sobre un aviso oficial deje rastro en el registro de cambios, y que un revisor pueda
+proponer un lugar que espere el visto bueno.
+
 ## 2026-12-25 · El nivel es del lugar y del día, en todo el Boletín
 
 Ocho personas simuladas usaron todas las pestañas en copias locales. La que hizo de vecina de un departamento amarillo

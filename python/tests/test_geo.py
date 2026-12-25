@@ -293,10 +293,49 @@ def test_only_a_literal_admin_mark_counts(flag):
 
 def test_a_held_correction_opens_an_incident_without_naming_anyone():
     log = _Log()
-    _apply_to_published([{"id": RED_RAIN, "action": "none", "rev": 1, "username": "revisor01"}], log)
+    _apply_to_published([{"id": RED_RAIN, "action": "none", "rev": 1, "username": "revisor01", "admin": False}], log)
     (level, *_, code, text), = log.events
     assert (level, code) == ("warning", "override-held-warning")
-    assert "nivel 4: Piura" in text and "revisor01" not in text
+    assert "nivel 4: Piura" in text and "revisor01" not in text and "solo valen las de la cuenta que administra" in text
+
+
+def test_a_console_that_does_not_say_who_made_it_yet_blames_nobody():
+    """La primera publicación con esta regla lee la consola anterior, que no manda la marca «admin»."""
+    log = _Log()
+    items, q = _apply_to_published([{"id": RED_RIVER, "action": "set", "places": ["200501"], "rev": 1}], log)
+    assert _codes(items)[RED_RIVER] == ["200502"] and q["overrides"]["held"] == 1
+    (*_, code, text), = log.events
+    assert code == "override-held-warning" and "volver a correr la publicación" in text and "contraseña" not in text
+
+
+@pytest.mark.parametrize("days,opens", [(6, True), (8, False)])
+def test_the_incident_lasts_what_the_map_does(days, opens):
+    from enso import news as N
+
+    items, log = _published(), _Log()
+    published = datetime(2026, 12, 24, 17, tzinfo=timezone.utc)  # la de RED_RAIN
+    GO.apply_all(items, [{"id": RED_RAIN, "action": "none", "rev": 1, "admin": False}], N.FEED_BY_ID, log=log, now=published + timedelta(days=days))
+    assert bool(log.events) is opens
+
+
+def test_a_held_correction_does_not_survive_in_the_stored_place():
+    """Una nota vieja, sin pista del lugar, conservaba el de la corrección aunque ya no se aplicara."""
+    place = {"code": "150101", "level": "distrito", "method": "correccion", "confidence": 1.0}
+    item = {"id": "a" * 16, "title": "Aviso", "feed": "senamhi-lluvias", "geo": {"country": "PE", "places": [place], "departments": ["15"]}}
+    assert not (GO.relocate(item, {}) or {}).get("places")
+    kept = {**item, "geo": {**item["geo"], "places": [{**place, "method": "texto"}]}}
+    assert GO.relocate(kept, {})["places"][0]["code"] == "150101"
+
+
+@pytest.mark.parametrize("feed,title,official", [
+    ("dhn-tsunamis", "Sismo de magnitud 7.1 Mw frente a Ica: se intensifica vigilancia", True),
+    ("indeci-coen", "Reporte de peligro inminente N° 100: probable huaico en el distrito de Culebras - Áncash", True),
+    ("indeci-coen", "Reporte complementario N° 100: huaico en el distrito de Culebras - Áncash", False)])
+def test_what_announces_a_hazard_is_official_even_without_a_level(feed, title, official):
+    from enso import news as N
+    from enso.severity import official_warning
+
+    assert official_warning(N.FEED_BY_ID[feed], {"title": title}) is official
 
 
 def test_the_incident_closes_when_the_warning_leaves_the_map_and_a_plain_confirmation_opens_none():

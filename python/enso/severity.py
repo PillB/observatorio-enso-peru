@@ -394,6 +394,11 @@ def kind_of(feed_id: str, title: str) -> str:
     return "reporte"  # sismos de USGS y de la DHN
 
 
+def _imminent(feed_id: str, title: str) -> bool:
+    """El COEN también reporta un «peligro inminente»: lo que puede pasar (reglamento de la Ley 29664, art. 2), no un daño."""
+    return is_coen(feed_id) and title.lower().startswith("reporte de peligro inminente")
+
+
 def official_warning(feed, item: dict) -> bool:
     """¿La entrada es un aviso oficial de peligro (y no un reporte de daños, una detección o una nota de prensa)?
 
@@ -406,7 +411,7 @@ def official_warning(feed, item: dict) -> bool:
         return False
     if feed.adapter == "telegram" and not title.startswith(tuple(TG_KINDS.values())):
         return False
-    return (kind_of(feed.id, title) in ("pronostico", "en-curso") or feed.id in LEVELED
+    return (kind_of(feed.id, title) in ("pronostico", "en-curso") or feed.id in LEVELED or _imminent(feed.id, title)
             or severity(feed.id, title, item.get("summary") or "") is not None)
 
 

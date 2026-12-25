@@ -62,6 +62,13 @@ def _legacy_geo(item: dict) -> Optional[dict]:
             "confidence": conf, "method": "anterior", "v": 0}
 
 
+def _stored_place(item: dict) -> Optional[dict]:
+    """El lugar que la nota ya tenía. El que puso una corrección no se reusa: si vale, se vuelve a aplicar; si se deshizo o se
+    retuvo, no."""
+    old = item.get("geo") if (item.get("geo") or {}).get("places") else _legacy_geo(item)
+    return None if any(p.get("method") == "correccion" for p in (old or {}).get("places") or []) else old
+
+
 def relocate(item: dict, feeds: dict) -> Optional[dict]:
     """Ubica de nuevo una nota del histórico."""
     hint = item.get("geoHint") or {}
@@ -72,7 +79,7 @@ def relocate(item: dict, feeds: dict) -> Optional[dict]:
         g = locate_item(entry, f, item.get("region") or "peru")
     except Exception:  # noqa: BLE001 — una nota rara conserva lo que tenía
         g = None
-    old = item.get("geo") if (item.get("geo") or {}).get("places") else _legacy_geo(item)
+    old = _stored_place(item)
     if (not g or not g["places"]) and old and not hint:
         return old
     return g
@@ -128,8 +135,14 @@ def _mark(item: dict, action: str) -> bool:
     return True
 
 
+def _admin_flag(row: dict) -> Optional[bool]:
+    """La marca «admin» tal como la da la API; cualquier otra cosa es que no lo dijo."""
+    return row.get("admin") if isinstance(row.get("admin"), bool) else None
+
+
 def valid_overrides(data: Any) -> list[dict]:
-    """Correcciones bien formadas, la última revisión de cada nota."""
+    """Correcciones bien formadas, la última revisión de cada nota. ``admin``: si la hizo la cuenta que administra, o
+    ``None`` si la respuesta no lo dice (la consola publicada es anterior a esa marca)."""
     rows = (data or {}).get("overrides") if isinstance(data, dict) else None
     out: dict[str, dict] = {}
     for r in rows or []:
@@ -139,7 +152,7 @@ def valid_overrides(data: Any) -> list[dict]:
             continue
         prev = out.get(r["id"])
         if prev is None or (r.get("rev") or 0) >= (prev.get("rev") or 0):
-            out[r["id"]] = {**{k: r.get(k) for k in ("id", "action", "places", "rev", "at")}, "admin": r.get("admin") is True}
+            out[r["id"]] = {**{k: r.get(k) for k in ("id", "action", "places", "rev", "at")}, "admin": _admin_flag(r)}
     return list(out.values())
 
 
@@ -222,17 +235,17 @@ def apply_all(items: list[dict], overrides: list[dict], feeds: dict, log=None, n
     _relocate_all(items, feeds)
     by_id = {i["id"]: i for i in items}
     stats = {"applied": 0, "unknownItem": 0, "rejected": 0, "held": 0}
-    held, moved = [], []
+    held, unknown, moved = [], [], []
     for ov in overrides:
         it = by_id.get(ov["id"])
         result, moves = _apply_one(it, ov, feeds)
         stats[result] += 1
         if result == "held":
-            held.append(it)
+            (unknown if ov.get("admin") is None else held).append(it)
         elif moves:
             moved.append(it)
     if log is not None:
-        _log_warnings(held, moved, log, now or datetime.now(timezone.utc))
+        _log_warnings(held, unknown, moved, log, now or datetime.now(timezone.utc))
     return quality(items, stats)
 
 
@@ -248,16 +261,21 @@ def _titles(titles: list[str]) -> str:
     return "; ".join(f"«{t[:140]}»" for t in titles[:4]) + (f"; y {len(titles) - 4} más" if len(titles) > 4 else "")
 
 
-def _log_warnings(held: list[dict], moved: list[dict], log, now: datetime) -> None:
+def _log_warnings(held: list[dict], unknown: list[dict], moved: list[dict], log, now: datetime) -> None:
     """``override-held-warning``: alguien sin permiso intentó cambiar el lugar de un aviso oficial y no se aplicó.
     ``override-moved-warning``: la cuenta que administra lo cambió; se avisa para que no pase en silencio."""
-    stopped, changed = _on_map(held, now), _on_map(moved, now)
+    stopped, unsigned, changed = _on_map(held, now), _on_map(unknown, now), _on_map(moved, now)
     if stopped:
         log.add("warning", "geo", "validate", "override-held-warning",
                 f"{len(stopped)} corrección(es) de lugar sobre avisos oficiales no se aplicaron: solo valen las de la "
                 f"cuenta que administra. {_titles(stopped)}. El mapa y el boletín siguen con el lugar automático. Ver en "
                 "el registro de la consola de lugares quién la hizo: si el lugar automático está mal, corregirlo con la "
                 "cuenta que administra; si nadie la reconoce, renovar la contraseña de esa cuenta.")
+    if unsigned:
+        log.add("warning", "geo", "validate", "override-held-warning",
+                f"{len(unsigned)} corrección(es) de lugar sobre avisos oficiales no se aplicaron, porque la consola publicada "
+                f"todavía no dice qué cuenta las hizo. {_titles(unsigned)}. Pasa una vez, en la publicación que estrena esa "
+                "marca: volver a correr la publicación al terminar esta. Si se repite, revisar /api/geo/overrides.")
     if changed:
         log.add("warning", "geo", "validate", "override-moved-warning",
                 f"La cuenta que administra cambió el lugar de {len(changed)} aviso(s) oficial(es): {_titles(changed)}. El "

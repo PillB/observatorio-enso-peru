@@ -230,6 +230,13 @@ def test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once(console
         ctx.close()
 
 
+def _show(page, card):
+    """La lista sale por partes: pide más hasta que la tarjeta aparece."""
+    more = page.get_by_role("button", name=re.compile("más"))
+    while not card.count() and more.is_visible():
+        more.click()
+
+
 @pytest.mark.browser
 def test_only_the_admin_gets_buttons_on_an_official_warning(console, browser):
     """Una cuenta revisora ve el aviso oficial y por qué no puede tocarlo; no le quedan pendientes que no puede resolver.
@@ -252,8 +259,7 @@ def test_only_the_admin_gets_buttons_on_an_official_warning(console, browser):
         ids = page.request.get(console + "data/geo/official.json").json()["ids"]
         assert ids, "la publicación de prueba trae avisos oficiales"
         card = page.locator(f'.gc-item[data-id="{ids[0]}"]')
-        while not card.count() and page.get_by_role("button", name=re.compile("más")).is_visible():
-            page.get_by_role("button", name=re.compile("más")).click()
+        _show(page, card)
         expect(card).to_contain_text("solo la cuenta que administra")
         assert card.get_by_role("button").all_inner_texts() == ["Historial"]
         sent = page.evaluate("""(item) => fetch('/api/geo/corrections', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -266,8 +272,23 @@ def test_only_the_admin_gets_buttons_on_an_official_warning(console, browser):
     ctx, page = enter("pablo", "clave-admin-123")
     try:
         card = page.locator(f'.gc-item[data-id="{ids[0]}"]')
-        while not card.count() and page.get_by_role("button", name=re.compile("más")).is_visible():
-            page.get_by_role("button", name=re.compile("más")).click()
+        _show(page, card)
         expect(card.get_by_role("button", name="Corregir…")).to_be_visible()
+        card.get_by_role("button", name="Nacional / sin lugar").click()
+        expect(card.locator(".gc-fix")).to_contain_text("Se aplicará en la próxima actualización")
+        # Una corrección vieja de una cuenta revisora sobre un aviso: no se aplica, se dice, y le queda pendiente a ella.
+        def reviewers(route):
+            got = route.fetch().json()
+            for c in got["corrections"]:
+                c.update(username="revisor01", admin=False)
+            route.fulfill(json=got)
+
+        page.route("**/api/geo/corrections*", reviewers)
+        page.reload()
+        expect(page.get_by_role("tab", name=re.compile("Por revisar"))).to_have_attribute("aria-selected", "true")
+        expect(page.locator(".gc-item").first).to_be_visible()
+        _show(page, card)
+        expect(card.locator(".gc-fix")).to_contain_text("No se aplica")
+        expect(card.get_by_role("button", name="Deshacer corrección")).to_be_visible()
     finally:
         ctx.close()

@@ -7,7 +7,6 @@ import { beforeEach, describe, it } from 'node:test';
 import {
   COOKIE, handle, hashPassword, resetSchemaCache, resetUbigeoCache, verifyPassword,
 } from '../../../functions/_lib/geo-console.js';
-import { IP_KEEP_DAYS } from '../../../functions/_lib/sesion.js';
 import { FakeD1 } from './fake-d1.mjs';
 
 const ORIGIN = 'https://enso-peru.pages.dev';
@@ -238,7 +237,11 @@ describe('lo que guarda el ingreso', () => {
 
   it('un ingreso borra la IP de lo que tiene más de 30 días y deja quién y cuándo', async () => {
     await login();
-    await backdate(IP_KEEP_DAYS + 0.1);
+    await backdate(29); // todavía sirve para revisar un ingreso ajeno
+    await login();
+    assert.ok((await audit()).every((r) => r.ip));
+    env.GEO_DB.sqlite.exec('DELETE FROM audit WHERE id > 1');
+    await backdate(31);
     await login('revisor02', 'mal');
     await login();
     assert.deepEqual((await audit()).map((r) => [r.event, r.username, Boolean(r.ip)]),
@@ -253,8 +256,12 @@ describe('lo que guarda el ingreso', () => {
     // Una fila de antes de este cambio: guardaba lo escrito.
     env.GEO_DB.sqlite.exec("UPDATE audit SET username = 'clave-escrita-aqui' WHERE username IS NULL");
     env.GEO_DB.sqlite.exec("INSERT INTO attempts (key, count, window_start) VALUES ('ip:198.51.100.1', 3, 1000)");
-    await backdate(IP_KEEP_DAYS + 0.1);
+    await backdate(31);
+    // Los contadores que frenan a quien adivina claves duran 24 horas: uno de 23 se queda y uno de 25 se va.
+    const ago = (hours) => Math.floor(Date.now() / 1000) - hours * 3600;
+    env.GEO_DB.sqlite.exec(`INSERT INTO attempts (key, count, window_start) VALUES ('ip:198.51.100.23', 3, ${ago(23)}), ('ip:198.51.100.25', 3, ${ago(25)})`);
     assert.equal((await fresh.handle(req('overrides', { origin: null }), env)).status, 200);
+    assert.deepEqual((await env.GEO_DB.prepare("SELECT key FROM attempts WHERE key LIKE 'ip:198.51.100.2_'").all()).results.map((r) => r.key), ['ip:198.51.100.23']);
     assert.deepEqual((await audit()).map((r) => [r.event, r.username, r.ip]), [['login', 'revisor01', null], ['login-fallido', null, null]]);
     assert.equal((await env.GEO_DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = 'ip:198.51.100.1'").first()).n, 0);
     // El siguiente pedido, en la misma hora, solo lee: es una dirección pública y no debe gastar escrituras.
@@ -285,7 +292,7 @@ describe('lo que guarda el ingreso', () => {
     for (const page of ['admin/index', 'admin/documentos', 'admin/analitica', 'admin/tablero', 'tablero/index']) {
       const [phrase] = read(`public/${page}.html`).match(/Con cada [^.]*se guardan la hora y la dirección IP[^.]*\./) || [''];
       for (const word of new Set(Object.values(said))) assert.ok(phrase.includes(word), `${page}: falta «${word}»`);
-      assert.ok(phrase.includes('Estados Unidos') && phrase.includes('la IP se borra al mes'), page);
+      assert.ok(phrase.includes('Estados Unidos') && phrase.includes('la IP se borra al mes de ese registro y, después, de sus copias'), page);
     }
   });
 
@@ -361,6 +368,18 @@ describe('avisos oficiales: solo la cuenta que administra cambia su lugar', () =
     const demoted = { ...env, GEO_USERS: JSON.stringify({ ...users, pablo: { ...users.pablo, role: 'tester' } }) };
     assert.deepEqual(await marks(demoted), { [ITEM]: false, [WARNING]: false });
     assert.deepEqual(await marks({ ...env, GEO_USERS: JSON.stringify({ revisor01: users.revisor01 }) }), { [ITEM]: false, [WARNING]: false });
+    // La consola recibe la misma marca, para decir qué correcciones no se aplican.
+    const { corrections } = await (await handle(req('corrections?latest=1', { cookie }), env)).json();
+    assert.deepEqual(Object.fromEntries(corrections.map((c) => [c.item, c.admin])), { [ITEM]: false, [WARNING]: true });
+  });
+
+  it('si no se puede leer ninguna cuenta, no dice que nadie administra: la actualización usa lo anterior', async () => {
+    const overrides = (e) => handle(req('overrides', { origin: null }), e);
+    const broken = { ...env, GEO_USERS: '{"pablo": ' };
+    assert.equal((await overrides(broken)).status, 200, 'sin correcciones no hay nada que confundir');
+    await post(await admin(), { item: WARNING, action: 'set', places: ['20'], expectedRev: 0 });
+    assert.equal((await overrides(broken)).status, 503);
+    assert.equal((await overrides(env)).status, 200);
   });
 
   for (const [why, file] of [['no está', undefined], ['no es JSON', '<!doctype html>'], ['no trae la lista', {}], ['trae otra cosa en la lista', { ids: 'todas' }]]) {
