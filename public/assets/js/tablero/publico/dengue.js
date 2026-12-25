@@ -58,7 +58,7 @@ function pintaMapas(e) {
   e.mirado = null;
   const caja = $('.den-mapas', e.caja), falla = e.geo.falla;
   $('.den-lee', e.caja).textContent = !e.geo.pais ? '' : 'Pase el puntero por un círculo para leer aquí su número; tóquelo para ir a su fila.';
-  if (!e.geo.pais) caja.innerHTML = String(html`<p class="den-falta">${falla ? `No llegó el mapa (${falla}).` : 'Cargando el mapa…'} La tabla está completa.</p>`);
+  if (!e.geo.pais) caja.innerHTML = String(html`<p class="den-falta${falla ? '' : ' den-espera'}">${falla ? `No llegó el mapa (${falla}).` : 'Cargando el mapa…'} La tabla está completa.</p>`);
   else caja.innerHTML = String(e.depto ? departamento(e) : html`${pais(e)}<div class="den-lado">${capital(e)}${leyenda(e)}</div>`);
 }
 
@@ -244,6 +244,7 @@ export async function montar(caja, { resto, anota }) {
   llegaElMapa.then(() => {
     if (!caja.isConnected) return;
     pintaMapas(e);
+    if (geo.falla) $('.den-dicho', caja).textContent = 'No llegó el mapa. La tabla está completa.';
     remarca(e);
   });
 }

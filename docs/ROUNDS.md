@@ -97,7 +97,7 @@ Continúa la entrada que sigue, que trae los datos. Aquí se ven: una subpestañ
 | R6 | A 1366 × 768 y a 390 píxeles, en claro y en oscuro, con teclado y con axe (WCAG 2.2 A y AA). Lo que no llega se corta a propósito: la lista, el mapa y los límites de un departamento. De 56 errores puestos a propósito en lo corregido, ocho pasaron sin que nada fallara; ahora cada uno tiene su prueba | `test_lo_que_no_llega_se_dice_con_su_nombre_y_lo_demas_sigue` |
 | R7 | La página decía que la ventaja en «puede empezar» faltó solo en 2025, porque comparaba listas de 50 y no la que se publica; con la publicada, faltó en 2021 y 2025. Se agregó al documento de datos qué hizo cada año | `test_cada_anio_dice_que_hizo_la_lista_que_se_publica` |
 | R7, revisión | Seis revisores en sesiones aparte vetaron dos puertas (G4 y G6). Otros cinco, sobre lo corregido, dieron por resueltos esos dos vetos y pusieron otros dos (G1 y G6). Otros cuatro, sobre eso, ninguno. Lo que encontraron y cómo quedó, abajo | Abajo |
-| R7, Codex | La lista esperaba a los mapas: con un servidor que acepta el pedido y no contesta, no salía nunca. Ahora sale sola, dice «Cargando el mapa… La tabla está completa» y a los 20 segundos da el mapa por perdido y dice por qué | `test_la_lista_no_espera_a_un_mapa_que_no_contesta`, y en Node «un mapa que no llega dice por qué» |
+| R7, Codex | La lista esperaba a los mapas: con un servidor que acepta el pedido y no contesta, no salía nunca. Ahora sale sola, dice «Cargando el mapa… La tabla está completa» y a los 20 segundos da el mapa por perdido, dice por qué y lo anuncia. Sirve también sin `AbortSignal.timeout`, y un archivo sin mapa es una falla que se dice | `test_la_lista_no_espera_a_un_mapa_que_no_contesta`, y en Node «un mapa que no llega dice por qué» |
 | R8 | Informe en el PR. Sin verificar: una persona de verdad usándola, y un lector de pantalla | Sin prueba: es un informe |
 
 **Rutas de R3**
@@ -147,6 +147,39 @@ Continúa la entrada que sigue, que trae los datos. Aquí se ven: una subpestañ
 | ADV y UXA | Que la lista venció o que faltan los límites no se anunciaba, y el foco saltaba al menú sin haber cambiado de parte | Corregidos, con su prueba |
 | QRE, ADV y UXA | Una dirección como `/constructor` rompía la página, una respuesta tardía deshacía la última elección, y una pestaña abierta varios días no avisaba que la lista venció | Corregidos, con su prueba |
 
+## 2026-12-25 · Consolas: «Salir» que no salió, y «menos de 5» que no era
+
+Hallazgos C1, C2 y el de «Salir» de la primera vuelta de personas simuladas, en el PR 273.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Una acción que no pasó no puede decir que pasó (`AGENT.md`, sección 6): «Salió» se decía aunque el pedido fallara, y un total desconocido se guardaba como «menos de 5» | Las de abajo fallan con el código anterior |
+| R1 | Meta: «Sesión cerrada» solo si el servidor lo confirma, y cada total de salud dice si es pequeño o si no se sabe. Puertas: G1, G2, G3a, G3b, G4 y G6 | Las mismas |
+| R3 | Dos decisiones, abajo | Abajo |
+| R4 | Las objeciones, abajo | Abajo |
+| R5 | `public/admin/salida.js` para las cuatro consolas; `suprimidos` en el contrato interno y `conSuprimidos` al leer lo viejo | `test_tablero_carga.py`, `tablero_documento.test.mjs`, `salida-consolas.test.mjs` |
+| R7, revisión | Cinco revisores en sesiones aparte. Quien entraba en `/tablero/` después de una salida fallida perdía su sesión al abrir la consola; el aviso no se anunciaba en un lector de pantalla; la respuesta tardía movía el foco mientras alguien escribía su contraseña; y Documentos decía que nada quedaba en el equipo, aunque deja bajar un PDF. Corregido. «Salir» de las pantallas todavía calla un fallo: está en `claude/tablero-vuelta-2` | `salida-consolas.test.mjs`, `test_entrar_en_las_pantallas_tambien_reemplaza_la_salida_pendiente` |
+
+### Decision red team
+
+**Una marca de salida pendiente en el navegador.** Alternativas: esperar al servidor antes de tapar los datos (quedan a la vista
+si no contesta) o taparlos y decir «Salió» sin mirar la respuesta (lo que había).
+
+1. La marca cierra la sesión de otra persona. Fixed: entrar la quita, en la consola y en las pantallas, y el pedido lleva la cuenta que salía.
+2. La marca dice quién usó el equipo. Does not apply: no lleva cuenta ni datos.
+3. El navegador no deja guardar. Fixed: la salida funciona igual, sin el recuerdo al recargar.
+4. El servidor no contesta nunca. Fixed: a los 8 segundos se da por fallida y se dice.
+5. Nadie recarga la página. Trade-off T97.
+
+**`suprimidos`, la lista de los totales de 1 a 4.** Alternativas: un número centinela como -1 (un lector que no lo conozca lo
+suma) o un campo por total (cinco campos más en cada registro).
+
+1. Un registro viejo no la trae. Trade-off T96.
+2. Un lector viejo del documento falla. Does not apply: el único lector es el tablero, que se publica con el mismo cambio.
+3. La lista revela un total. Does not apply: dice «de 1 a 4», lo mismo que ya decía la pantalla.
+4. La lista y los vacíos se contradicen. Fixed: el servidor la arma, no la toma de quien carga; el contrato la comprueba.
+5. Un documento guardado antes ya no pasa el contrato. Trade-off T96: se dice en `docs/tablero/interno.md`.
+
 ## 2026-12-25 · Tablero: un dato que deja de llegar no puede parecer una mejora
 
 Hallazgos T3, T4, T5 y C3 de la primera vuelta de personas simuladas.
@@ -160,7 +193,8 @@ Hallazgos T3, T4, T5 y C3 de la primera vuelta de personas simuladas.
 | R4 | Cinco objeciones, abajo | Abajo |
 | R5 | `ultimoNivel`, `callado` y `sinReporte` en `modelo1.js`; `enSuZona` en `modelo3.js`; `capacidad` en `modelo2.js`; `plegado` en `pantalla1.js` | `tablero-pantallas.test.mjs` |
 | R6 | 19 mutaciones; cuatro sobrevivieron, cada una recibió su prueba y ahora mueren todas. Titular más largo medido a 1366 × 768 y 1920 × 1080, también con letra ancha | `test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista` |
-| R7 | Infraestructura, salud y equipo con solo una parte vencida siguen sumando lo viejo; lo dice la etiqueta «N vencidos». Un daño o un enfermo no desaparece porque pasen 24 horas, una vía cortada sí puede | Sin prueba nueva |
+| R7, revisión | Cinco revisores en sesiones aparte (QRE, DOM y DSV, ADV y UXA, SEC y PRL, ARC). QRE vetó G6: un huaico escrito a mano salía con «42 distritos», la cuenta de todo el país. Además, el nivel que callaba llevaba la hora y la cifra de otra fuente, un aviso terminado o un hecho a mano vencido salían como fuente muda, no había plazo, y una sede en amarillo perdía su color. Corregido, con una prueba para cada uno | `tablero-pantallas.test.mjs`, de «un hecho a mano muestra su propia cifra…» a «un hecho a mano que venció…» |
+| R7 | Infraestructura, salud y equipo con solo una parte vencida siguen sumando lo viejo; lo dice la etiqueta «N vencidos» (T95). Un daño o un enfermo no desaparece porque pasen 24 horas, una vía cortada sí puede | Sin prueba nueva |
 
 ## 2026-12-25 · La lista del SENAMHI manda sobre los mensajes que repiten un aviso
 
@@ -183,11 +217,11 @@ Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien 
 **Decir lo último que se supo, sin color.** Alternativas: seguir pintando el rojo vencido (afirma algo que nadie confirmó) o
 solo escribir «sin dato» (deja sin saber que estaba en rojo).
 
-1. El aviso terminó de verdad y se asusta de más. Trade-off: la fila lleva «Atrasado», sin color, y la hora del dato; se prefiere eso a una mejora falsa.
+1. El aviso terminó de verdad y se asusta de más. Fixed: si el robot dice que venció, la fila lo dice y no va en el titular; si no se sabe, va con su hora y hasta tres días (T93).
 2. El titular queda largo. Fixed: caben dos líneas en el peor caso medido.
-3. Con otro rojo confirmado, el que calla estorba. Trade-off: igual va primero, porque son lugares distintos; si estaba más bajo, solo se nombra, y con un rojo confirmado ni eso.
+3. Con otro rojo confirmado, el que calla estorba. Trade-off T93: igual va primero, porque son lugares distintos; si estaba más bajo, solo se nombra, y con un rojo confirmado ni eso.
 4. Falta un dato y se cuenta como agencia cerrada. Fixed: «Lo que viene» ordena por lo que se sabe perdido, «zonas: una agencia sin dato no cuenta como capacidad perdida».
-5. El total del país ya no acompaña a Transporte ni a Agua. Trade-off: sigue en la ventana de detalle; en la fila se leía como del departamento.
+5. El total del país ya no acompaña a Transporte ni a Agua. Trade-off T94: sigue en la ventana de detalle; en la fila se leía como del departamento.
 
 **La entrada de la lista se publica siempre, y lo que la repite va dentro.** Alternativas: que ceda solo ante un mensaje del mismo
 peligro (sus fechas, su lugar y su título seguirían siendo los del mensaje) o publicar las dos entradas (cada aviso saldría dos y
