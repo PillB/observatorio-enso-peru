@@ -3,6 +3,35 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · La lista del SENAMHI manda sobre los mensajes que repiten un aviso
+
+Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien repetía se publicaba con los datos del mensaje.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Con un mensaje que lo cita, el aviso de la lista cedía su lugar al mensaje: su título, su peligro y sus lugares eran los del texto | `test_a_message_never_changes_what_senamhis_list_says` falla con el código anterior |
+| R1 | Meta: lo que el SENAMHI pone en su lista sale con sus datos, una vez, digan lo que digan los mensajes. Puertas: G1, G1b, G2, G4, G5 y G7. Roles: SEC y PRL, ARC y QRE, DOM y ADV | La misma |
+| R2 | El histórico publicado (29 288 entradas): 141 mensajes citan un aviso de la lista y ninguno nombra otro peligro. Y las alertas de 7 días de esa noche, antes y después del cambio: los mismos 9 avisos y el mismo nivel en los 25 departamentos del boletín | En el PR |
+| R3 | Una decisión, abajo | Abajo |
+| R4 | Las objeciones, abajo | Abajo |
+| R5 | `sourcefeed.direct_avisos` y `fold_copies`, `severity.extended`, `senamhi_avisos._same_hazard`, `boletin.precedence` y `mergeCopies` | `tests/test_avisos_directos.py`, `zona.test.mjs`, `alertmap.test.mjs` |
+| R6 | Mutaciones y el sitio en el navegador con los datos de esa noche | En el PR |
+| R7 | Sin la lista, el aviso conservado de la publicación anterior reconoce por su identificador los mensajes que ya tenía | `test_without_the_list_a_carried_warning_still_recognises_the_messages_that_repeat_it` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+### Decision red team
+
+**La entrada de la lista se publica siempre, y lo que la repite va dentro.** Alternativas: que ceda solo ante un mensaje del mismo
+peligro (sus fechas, su lugar y su título seguirían siendo los del mensaje) o publicar las dos entradas (cada aviso saldría dos y
+tres veces en la lista, y cada parte del sitio tendría que elegir cuál vale).
+
+1. Un mensaje enlaza un aviso que no es el suyo, y dentro de otro no se lee. Fixed: si nombra otro peligro u otros días sale aparte, `test_a_message_never_changes_what_senamhis_list_says`. Gap: si nombra el mismo peligro y los mismos días, o no dice ninguno, queda como enlace.
+2. El SENAMHI alarga el aviso por Telegram después de la copia. Fixed: se toma el fin más tardío, `test_a_message_newer_than_the_copy_can_extend_a_warning`; nunca uno anterior ni otro comienzo.
+3. Un mensaje se reconoce solo por el mapa del aviso y queda fuera. Fixed: el mapa, Mi zona y el boletín toman los datos de la lista, `test_the_bulletin_takes_the_hazard_and_the_dates_from_senamhis_list_whatever_comes_first`, `los datos de un aviso son los de la lista del SENAMHI…`.
+4. Se pierde el texto del mensaje. Trade-off T80.
+5. El boletín cree que todo cambió y manda correos. Does not apply: la clave de cada aviso es su año y su número, y con la edición anterior armada con el código de antes no hay ningún cambio que anunciar.
+6. Los avisos de otras instituciones no tienen una lista así. Does not apply: su propia publicación es la fuente.
+
 ## 2026-12-25 · Los avisos del SENAMHI que el sitio no mostraba
 
 Encargo del coordinador, urgente: faltaba el aviso rojo 537 (lluvias en Arequipa, Moquegua y Tacna desde el 26). Al medirlo
@@ -26,8 +55,8 @@ faltaban siete de los nueve avisos meteorológicos del SENAMHI, y el 532 era roj
 siguiente volvería a faltar) o tratar la tabla como un feed más de noticias (cada aviso saldría además en el histórico y en
 los grupos de noticias, con más piezas que probar antes de la medianoche).
 
-1. Telegram lo repite después y sale dos veces. Fixed: `test_when_telegram_repeats_it_later_the_direct_copy_goes_away`; el boletín y el mapa agrupan por año y número, también cuando el número solo está en el mapa del nivel. Queda el mensaje que nadie reconoce (T72).
-2. Un mensaje «en este momento» que cita el aviso lo tapa. Fixed: `test_a_message_that_only_cites_a_warning_does_not_hide_it`.
+1. Telegram lo repite después y sale dos veces. Fixed: `test_every_warning_is_listed_once_from_senamhis_list_and_names_who_repeats_it`; el boletín y el mapa agrupan por año y número, también cuando el número solo está en el mapa del nivel. Queda el mensaje que nadie reconoce (T72).
+2. Un mensaje «en este momento» que cita el aviso lo tapa. Fixed: `test_a_message_about_what_is_happening_is_not_a_copy_of_the_warning_it_cites`.
 3. Un aviso terminado sigue en el mapa. Fixed: `test_a_direct_warning_lasts_until_midnight_in_lima_of_its_last_day`.
 4. Los lugares salen de las regiones del título y pintan de más. Does not apply: con los mapas del SENAMHI mandan las zonas; sin ellos se marca «≈», como ya pasaba con Telegram.
 5. La copia del Perú tiene horas de atraso. Gap: un aviso emitido después de la copia de la noche espera a la siguiente o a que alguien lo repita; lo cierra el cambio siguiente.

@@ -393,6 +393,24 @@ it('un aviso con su número de la tabla del SENAMHI se cuenta una vez, y el mens
   }
 });
 
+// La entrada de la lista del SENAMHI manda sobre un mensaje más nuevo del mismo aviso, venga primero o después: el mapa y Mi
+// zona muestran su título, su peligro, su nivel y su comienzo.
+it('los datos de un aviso son los de la lista del SENAMHI, y nombra a quienes lo repiten', async () => {
+  const { mergeCopies } = await import('../../../public/assets/js/zona.js');
+  const valid = { from: '2026-12-26T05:00:00Z', until: '2026-12-29T04:59:00Z' };
+  const red = { source: 'news-senamhi-avisos', institution: 'SENAMHI', kind: 'pronostico', title: 'Aviso meteorológico N° 537 del SENAMHI', hazards: ['lluvias'],
+    aviso: { num: 537, year: 2026 }, severity: { rank: 3, label: 'Rojo' }, valid, copies: [{ institution: 'SENAMHI' }, { institution: 'INDECI' }, { institution: 'INDECI' }] };
+  const msg = { source: 'news-senamhi-telegram', institution: 'SENAMHI', kind: 'pronostico', title: 'Aviso del SENAMHI', hazards: ['viento'],
+    severity: { rank: 1, label: 'Nivel 2', basis: 'nivel del mapa del aviso N° 537-2026' }, valid: { from: '2026-12-28T05:00:00Z', until: '2026-12-30T04:59:00Z' } };
+  for (const list of [[msg, red], [red, msg], [msg, { ...msg, institution: 'INDECI' }, red]]) {
+    const [a, ...more] = mergeCopies(list);
+    assert.deepEqual([a.title, a.hazards, a.severity.rank, a.alsoBy, more], [red.title, ['lluvias'], 3, ['INDECI'], []]);
+    assert.deepEqual(a.valid, { from: valid.from, until: msg.valid.until });
+  }
+  assert.deepEqual(mergeCopies([red])[0].alsoBy, ['INDECI']);
+  assert.equal(mergeCopies([msg, { ...msg, title: 'otro' }])[0].title, msg.title); // entre iguales, el primero: el más nuevo
+});
+
 // «Inundacion fluvial» y «Desborde de rio» son los códigos del catálogo (esquema del tablero del equipo, sin tildes):
 // Mi zona los mostraba tal cual en la tabla de meses (informe UX del 21-12-2026).
 it('Mi zona nombra los peligros con tildes', async () => {

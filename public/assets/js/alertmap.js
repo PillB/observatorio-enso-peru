@@ -237,6 +237,13 @@ export function itemBadges(it, now = Date.now()) {
   return html`${levelChip(a, { small: true })} <span class="tag tag-phase ph-${a.phase}">${PHASE[a.phase][0]}</span> <span class="muted small">${phaseText(a)}</span>${levelSource(a.sev)}${placeSource(it)}`;
 }
 
+/** Quién repitió un aviso del SENAMHI (``copies`` de feed.json) y dónde leerlo: el aviso sale una vez, con los datos de la
+ * lista del SENAMHI. */
+export function copiesNote({ copies }) {
+  if (!copies?.length) return '';
+  return html`<p class="feed-text muted small">También lo ${copies.length === 1 ? 'difundió' : 'difundieron'} ${copies.map((c, i) => html`${i ? '; ' : ''}<a href="${safeUrl(c.url)}" rel="noopener" target="_blank">${c.name}</a>`)}.</p>`;
+}
+
 /** Lo que ubica un aviso más fino que su distrito, como etiquetas de la lista: el centro poblado, el río o la
  * quebrada que nombra (dentro de su distrito) y las cuencas de la ANA de sus puntos. */
 export function fineTags(it) {

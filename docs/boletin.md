@@ -37,7 +37,7 @@ Código:
 Un aviso del SENAMHI por zonas (nivel 2, 3 y 4 el mismo día, leído del GeoServer del SENAMHI) da a cada departamento
 el nivel más alto que le toca en el mapa del día, no el nivel del aviso: la misma regla del mapa de alertas
 ([mapa-alertas](mapa-alertas.md#zonas-por-distrito-un-aviso-varios-niveles), `zonas.active_levels`). Un mismo aviso del
-SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»). El mapa de alertas del sitio cuenta los
+SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»), con los datos de la lista del SENAMHI. El mapa de alertas del sitio cuenta los
 avisos de todos los peligros; el boletín, solo los de El Niño: por eso un departamento puede tener color en el sitio y
 verde en el boletín (el pie del mapa de alertas lo aclara). Los avisos que no son de
 El Niño (heladas, friaje, calor en la selva, volcanes) se cuentan aparte y no pintan el mapa.

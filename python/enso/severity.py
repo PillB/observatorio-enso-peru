@@ -479,11 +479,19 @@ def _table_validity(aviso) -> Optional[dict]:
 def _best_validity(valid: Optional[dict], aviso, published: Optional[str], copy_at: Optional[str]) -> Optional[dict]:
     """La vigencia que dice el texto (``valid``) o la de la tabla: esta, si el texto no la da o si la tabla da la hora. Un
     texto posterior a la copia de la tabla que termina otro día más tarde alarga el aviso: vale su fin."""
-    own = _table_validity(aviso)
-    if own is None or (valid is not None and not aviso.timed):
+    return valid if valid is not None and not aviso.timed else extended(_table_validity(aviso), valid, published, copy_at)
+
+
+_EXTENDED = "; el fin, del mensaje posterior a esa copia"
+
+
+def extended(own: Optional[dict], valid: Optional[dict], published: Optional[str], copy_at: Optional[str]) -> Optional[dict]:
+    """La vigencia de la tabla (``own``), con el fin de un mensaje posterior a su copia si termina otro día más tarde. Un
+    mensaje nunca la acorta ni cambia su comienzo. Si las fechas de la tabla no sirven, las del mensaje."""
+    if own is None:
         return valid
     if valid is not None and _later(published, copy_at) and _last_day(valid) > _last_day(own):
-        return {**own, "until": valid["until"], "basis": f"{own['basis']}; el fin, del mensaje posterior a esa copia"}
+        return {**own, "until": valid["until"], "basis": own["basis"].removesuffix(_EXTENDED) + _EXTENDED}
     return own
 
 

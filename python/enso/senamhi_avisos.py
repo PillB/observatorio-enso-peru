@@ -95,6 +95,12 @@ class Aviso:
         return when.astimezone(timezone.utc).isoformat(timespec="seconds")
 
     @property
+    def headline(self) -> str:
+        """Su titular, con la forma que usa el COEN al difundirlo (la que ``news.hazards`` sabe leer)."""
+        subject = self.title.lower() if self.title.isupper() else self.title[:1].lower() + self.title[1:]
+        return f"Aviso meteorológico N° {self.num} del SENAMHI: {subject}"
+
+    @property
     def url(self) -> str:
         return self.page or (PAST if self.current is False else DETAIL).format(year=self.year, id=self.id)
 
@@ -289,7 +295,13 @@ class Table:
 
     def find(self, feed_id: str, title: str, summary: str, published: Optional[str],
              valid: Optional[dict] = None) -> Optional[Aviso]:
-        """El aviso de la tabla que cita una entrada del canal de Telegram o del COEN, o ``None``."""
+        """El aviso de la tabla que cita una entrada del canal de Telegram o del COEN, o ``None``. Si su titular nombra
+        otro peligro, no es ese aviso, aunque traiga su número o su enlace."""
+        a = self._cited(feed_id, title, summary, published, valid)
+        return a if a is not None and _same_hazard(a, title) else None
+
+    def _cited(self, feed_id: str, title: str, summary: str, published: Optional[str],
+               valid: Optional[dict]) -> Optional[Aviso]:
         if feed_id == "senamhi-telegram":
             return self._of_telegram(title, summary, valid)
         if feed_id in ("indeci-coen", "indeci-coen-boletines"):
@@ -329,6 +341,16 @@ class Table:
             if words and all(f" {w[:6]}" in text for w in words):
                 hits.append(av)
         return hits[0] if len(hits) == 1 else None
+
+
+def _same_hazard(a: Aviso, title: str) -> bool:
+    """El titular nombra un peligro del aviso, o alguno de los dos no nombra ninguno conocido («Aviso meteorológico N° 440
+    del SENAMHI», a secas). De los 141 mensajes de Telegram y boletines del COEN del histórico que citan un aviso de la
+    tabla (25-12-2026), ninguno nombra otro peligro."""
+    from .news import hazards
+
+    ours, theirs = ({h for h in hazards(t) if h not in ("enso", "emergencia")} for t in (a.headline, title))
+    return not ours or not theirs or bool(ours & theirs)
 
 
 def _same_aviso(a: Aviso, valid: Optional[dict]) -> bool:

@@ -176,8 +176,9 @@ def alerts(news_items: list[dict], now: datetime, avisos=None, unlisted: Optiona
 
     Cada aviso enlaza a la fuente en vivo y a la página del archivo del día en que se vio. ``avisos``: la
     tabla de avisos meteorológicos del SENAMHI (``senamhi_avisos``), de donde sale el nivel de los avisos
-    que llegan por Telegram o por el COEN, y los avisos que ninguno de los dos difundió (``direct_avisos``;
-    si la lista no se leyó entera, los de la publicación anterior, ``unlisted``)."""
+    que llegan por Telegram o por el COEN, y cada aviso que no terminó (``direct_avisos``; si la lista no se leyó entera,
+    los de la publicación anterior, ``unlisted``). La entrada de la lista manda: lo que la repite va dentro
+    (``fold_copies``)."""
     from .geo import department_names
     from .severity import assess
 
@@ -188,8 +189,9 @@ def alerts(news_items: list[dict], now: datetime, avisos=None, unlisted: Optiona
     hidro = hidro_levels(news_items)
     for a in out:
         cross_level(a, hidro)
-    out += direct_avisos(avisos, out, now) + carried_avisos(unlisted, out, now, avisos)
-    _share_places(out)
+    official = direct_avisos(avisos, out, now) + carried_avisos(unlisted, now, avisos)
+    _share_places(official + out)
+    out = official + fold_copies(official, out)
     return sorted(out, key=lambda a: _instant(a["date"]), reverse=True)
 
 
@@ -201,25 +203,60 @@ def _instant(iso: str) -> float:
     return d.timestamp() if d else 0.0
 
 
-#: Fuente de un aviso tomado de la tabla del SENAMHI sin que nadie más lo difunda.
+#: Fuente de un aviso tomado de la tabla del SENAMHI.
 DIRECT = "news-senamhi-avisos"
 
 
-def _shown_numbers(rows: list[dict]) -> set[tuple[int, int]]:
-    """(año, número) de los avisos del SENAMHI que ya están en la lista y no terminaron. Un mensaje «en este momento…» que
-    cita un aviso no es el aviso, y uno que lo da por terminado antes que la lista del SENAMHI tampoco lo muestra."""
-    return {(r["aviso"]["year"], r["aviso"]["num"]) for r in rows
-            if r.get("aviso") and r.get("kind") == "pronostico" and r["phaseAtPublication"] in IN_FORCE}
+def _number(row: dict) -> Optional[tuple[int, int]]:
+    """(año, número) del aviso del SENAMHI que es la entrada. Un mensaje «en este momento…» que cita un aviso no es el
+    aviso."""
+    a = row.get("aviso") or {}
+    return (a["year"], a["num"]) if row.get("kind") == "pronostico" and {"num", "year"} <= set(a) else None
 
 
 def direct_avisos(table, rows: list[dict], now: datetime) -> list[dict]:
-    """Los avisos de la tabla del SENAMHI que no terminaron y que no están en ``rows``: ni su canal de Telegram ni el
-    COEN los difundieron (o su mensaje no se reconoció). Hasta el 25-12-2026 la tabla solo daba el nivel a lo que llegaba
-    por otro lado, y el aviso rojo 537 no se vio."""
-    shown = _shown_numbers(rows)
-    out = [_direct_row(a, now, table) for a in (table.avisos if table is not None else [])
-           if (a.year, a.num) not in shown and a.current is not False]
+    """Los avisos de la tabla del SENAMHI que no terminaron, los hayan difundido o no su canal de Telegram y el COEN. De
+    los mensajes que los repiten (``rows``) solo se toma un fin posterior (``severity.extended``). Hasta el 25-12-2026 la
+    tabla solo daba el nivel a lo que llegaba por otro lado, y el aviso rojo 537 no se vio."""
+    out = [_direct_row(a, now, table) for a in (table.avisos if table is not None else []) if a.current is not False]
+    for o in out:
+        for r in rows:
+            if _number(r) == _number(o):
+                _extend(o, r, now)
     return [r for r in out if r["phaseAtPublication"] in IN_FORCE]
+
+
+def _extend(official: dict, row: dict, now: datetime) -> None:
+    """Alarga un aviso si un mensaje posterior a la copia de la lista (``row``) dice que termina más tarde."""
+    from .severity import extended, phase
+
+    official["valid"] = extended(official["valid"], row.get("valid"), row.get("date"), official.get("retrievedAt"))
+    official["phaseAtPublication"] = phase("pronostico", official["valid"], official["date"], now)
+
+
+def fold_copies(official: list[dict], rows: list[dict]) -> list[dict]:
+    """Mete en la entrada de cada aviso del SENAMHI (``official``) los mensajes de ``rows`` que lo repiten (``copies``: quién
+    y dónde) y devuelve los demás. El título, el peligro, el nivel, las fechas y los lugares son siempre los del SENAMHI, y
+    el aviso sale una vez. Un aviso conservado de la publicación anterior reconoce a los suyos por su identificador: sin la
+    lista, el mensaje no trae número."""
+    by_num = {n: o for o in official if (n := _number(o))}
+    by_id = {c.get("id"): o for o in official for c in o.get("copies") or []}
+    rest = []
+    for r in rows:
+        o = by_num.get(_number(r)) or by_id.get(r["id"])
+        if o is None:
+            rest.append(r)
+        elif r["id"] not in by_id:
+            o["copies"] = [*(o.get("copies") or []), _copy(r)]
+    return rest
+
+
+def _copy(row: dict) -> dict:
+    """Lo que se publica de un mensaje que repite un aviso: quién, cuándo y dónde leerlo."""
+    from .news import FEED_BY_ID
+
+    return {"name": FEED_BY_ID[row["source"].removeprefix("news-")].name,
+            **{k: row[k] for k in ("id", "institution", "title", "date", "url", "document", "archive") if row.get(k)}}
 
 
 def _listed_rows(feed: Optional[dict]) -> list[dict]:
@@ -232,13 +269,13 @@ def _has_number(row: dict) -> bool:
     return {"num", "year"} <= set(row.get("aviso") or {})
 
 
-def carried_avisos(before: Optional[dict], rows: list[dict], now: datetime, table=None) -> list[dict]:
+def carried_avisos(before: Optional[dict], now: datetime, table=None) -> list[dict]:
     """Una corrida que no pudo leer la lista del SENAMHI, o no entera (``table``), conserva los avisos que la publicación
     anterior (``before``) tomó de ella, que siguen vigentes o por empezar y que ahora no están. Sin esto desaparecían, y el
     boletín decía «baja de rojo a sin avisos»."""
     from .severity import phase
 
-    shown = _shown_numbers(rows) | {(a.year, a.num) for a in (table.avisos if table is not None else [])}
+    shown = {(a.year, a.num) for a in (table.avisos if table is not None else [])}
     out = [{**r, "phaseAtPublication": phase("pronostico", r["valid"], r.get("date"), now)} for r in _listed_rows(before)
            if (r["aviso"]["year"], r["aviso"]["num"]) not in shown]
     return [r for r in out if r["phaseAtPublication"] in IN_FORCE]
@@ -258,19 +295,17 @@ def _read_from(table) -> dict:
 
 
 def _direct_row(a, now: datetime, table) -> dict:
-    """La entrada de ``feed.json`` de un aviso de la tabla del SENAMHI (mismo titular que usa el COEN al difundirlo)."""
+    """La entrada de ``feed.json`` de un aviso de la tabla del SENAMHI."""
     from .news import hazards
     from .severity import assess_aviso
 
-    subject = a.title.lower() if a.title.isupper() else a.title[:1].lower() + a.title[1:]
-    title = f"Aviso meteorológico N° {a.num} del SENAMHI: {subject}"
     read = _read_from(table)
     if a.cancelled:
         read["text"] = f"El SENAMHI canceló este aviso. {read['text']}"
     return {"group": "alertas", "id": f"alert-senamhi-aviso-{a.year}-{a.num}", "source": DIRECT,
-            "institution": "SENAMHI", "title": title,
+            "institution": "SENAMHI", "title": a.headline,
             **read, "date": a.issued_iso, "url": a.url,
-            "hazards": _hazards_shown(hazards(title)), "where": [], "geo": None, "stale": False, **assess_aviso(a, now)}
+            "hazards": _hazards_shown(hazards(a.headline)), "where": [], "geo": None, "stale": False, **assess_aviso(a, now)}
 
 
 _HIDRO_NUM_RE = re.compile(r"aviso hidrol[óo]gico N° (\d+)", re.I)

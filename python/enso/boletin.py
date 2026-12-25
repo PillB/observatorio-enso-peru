@@ -39,6 +39,7 @@ from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any, Optional
 
+from .sourcefeed import DIRECT
 from .zonas import active_levels, by_unit, later_starts, split_levels
 
 SCHEMA = "enso-boletin/1"
@@ -178,6 +179,17 @@ def is_fen(it: dict) -> bool:
     if hz & set(FEN_HAZARDS):
         return True
     return not hz and bool(FEN_TITLE_RE.search(it.get("title") or ""))
+
+
+def precedence(it: dict) -> int:
+    """De quién son los datos de un aviso que llega por varias vías: de la lista del SENAMHI, si está; si no, de un mensaje
+    del SENAMHI, y después de quien lo difunda. La misma regla que ``mergeCopies`` (public/assets/js/lib/avisos.js)."""
+    return 2 if it.get("source") == DIRECT else int(it.get("institution") == "SENAMHI")
+
+
+def also_by(it: dict) -> list[str]:
+    """Las otras instituciones que repitieron un aviso de la lista del SENAMHI (``sourcefeed.fold_copies``)."""
+    return sorted({c["institution"] for c in it.get("copies") or []} - {it.get("institution")})
 
 
 def level_label(it: dict) -> Optional[str]:
@@ -398,6 +410,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
     """(avisos activos relacionados con El Niño, reportes de daños de las últimas 72 h, otros avisos activos)."""
     group = next((g for g in (feed or {}).get("groups") or [] if g.get("id") == "alertas"), {}) or {}
     merged: dict[str, dict] = {}
+    owner: dict[str, int] = {}
     reports, others = [], 0
     for it in group.get("items") or []:
         ph = phase(it, now)
@@ -418,7 +431,8 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         deps = _zone_deps(zf.pop("_levels"), deps)
         sev = it.get("severity") or {}
         ev = {
-            "key": key, "id": it.get("id"), "institution": it.get("institution"), "issuer": issuer_of(it), "alsoBy": [],
+            "key": key, "id": it.get("id"), "institution": it.get("institution"), "issuer": issuer_of(it),
+            "alsoBy": also_by(it),
             "title": short(it.get("title") or ""), "hazards": [h for h in it.get("hazards") or [] if h in FEN_HAZARDS],
             "what": hazard_text(it.get("hazards") or [], it.get("title") or ""),
             "whatList": hazard_words(it.get("hazards") or [], it.get("title") or ""),
@@ -430,10 +444,11 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         }
         old = merged.get(key)
         if old is None:
-            merged[key] = ev
+            merged[key], owner[key] = ev, precedence(it)
             continue
-        # El mismo aviso del SENAMHI difundido también por el INDECI: uno solo, con la fuente de origen primero.
-        main, other = (ev, old) if ev["institution"] == "SENAMHI" and old["institution"] != "SENAMHI" else (old, ev)
+        # El mismo aviso por otra vía: uno solo, con los datos de su fuente de origen (``precedence``).
+        main, other = (ev, old) if precedence(it) > owner[key] else (old, ev)
+        owner[key] = max(owner[key], precedence(it))
         main["alsoBy"] = sorted({*main["alsoBy"], *other["alsoBy"], other["institution"]} - {main["institution"]})
         main["rank"] = max(main["rank"], other["rank"])
         if not main["level"] and other["level"]:

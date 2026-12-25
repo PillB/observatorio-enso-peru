@@ -19,7 +19,7 @@ it('un aviso que la tabla del SENAMHI marca cancelado ya no está vigente', () =
 
 // safeUrl resuelve contra la página; en node no hay documento.
 globalThis.document ??= { baseURI: 'https://observatorio.example/' };
-const { itemBadges, levelsNote, prepare } = await import('../../../public/assets/js/alertmap.js');
+const { copiesNote, itemBadges, levelsNote, prepare } = await import('../../../public/assets/js/alertmap.js');
 
 const RATED = { ...AVISO, title: 'Aviso del SENAMHI N° 429', severity: { scale: 'senamhi-colores', rank: 3, label: 'Rojo', scaleLabel: 'SENAMHI',
   basisUrl: 'https://www.senamhi.gob.pe/?p=aviso-meteorologico-detalle&a=2026&b=29296&c=00&d=SENA',
@@ -32,6 +32,15 @@ it('el nivel enlaza el aviso en el SENAMHI y la copia de su tabla', () => {
   // Sin esos datos (un aviso de otra institución) no aparece nada, y una ruta ajena no se enlaza.
   assert.doesNotMatch(String(itemBadges({ ...AVISO, severity: { rank: 2, label: 'Naranja' } }, NOW)), /nivel:/);
   assert.doesNotMatch(String(itemBadges({ ...RATED, severity: { ...RATED.severity, basisArchive: '../x' } }, NOW)), /copia de la tabla/);
+});
+
+it('la ficha de un aviso dice quiénes lo repitieron y dónde leerlo', () => {
+  assert.equal(String(copiesNote({})) + String(copiesNote({ copies: [] })), '');
+  const tg = { name: 'SENAMHI · canal oficial', url: 'https://t.me/Senamhi_Peru/1' };
+  assert.match(String(copiesNote({ copies: [tg] })), /También lo difundió <a href="https:\/\/t\.me\/Senamhi_Peru\/1"[^>]*>SENAMHI · canal oficial<\/a>\.<\/p>/);
+  const two = String(copiesNote({ copies: [tg, { name: 'INDECI <b>', url: 'javascript:alert(1)' }] }));
+  assert.match(two, /También lo difundieron <a [^>]*>SENAMHI · canal oficial<\/a>; <a [^>]*>INDECI &lt;b&gt;<\/a>\./);
+  assert.doesNotMatch(two, /javascript:|<b>/);
 });
 
 it('el pie dice de qué copia de la tabla salen los niveles y avisa si es vieja', () => {
