@@ -172,6 +172,22 @@ def test_identical_figures_count_once(T, cal):
     assert all(r["ImpactoEnTotales"] == "si" and not r["Conciliacion"] for r in rows)
 
 
+def test_roads_only_the_coen_reports_do_not_make_two_emergencies(T, cal):
+    # Iray, 23 de enero de 2026: la misma evaluación en dos fichas, y las vías solo en la que trae el cuadro del COEN.
+    def pair(origin, a, b, **imp):
+        return [rec(T, cal, "040605", "2026-01-23", n, origin=origin, danger="Lluvias intensas", **imp, **km)
+                for n, km in (("251197", a), ("251216", b))]
+    iray = dict(Afectados=192, ViviendasAfectadas=87)
+    rows = pair("sinpad", {}, {"KmVias": 0.75}, **iray)
+    assert CO.duplicates(rows) == 1 and [r["ImpactoEnTotales"] for r in rows] == ["si", "no"]
+    # Con vías distintas en las dos, son dos; y en DesInventar una columna que falta sí las distingue.
+    assert CO.duplicates(pair("sinpad", {"KmVias": 2}, {"KmVias": 0.75}, **iray)) == 0
+    assert CO.duplicates(pair("desinventar", {}, {"KmVias": 0.75}, **iray)) == 0
+    # Tres fichas: la que no trae vías se une a una sola, y las otras dos siguen siendo distintas.
+    three = pair("sinpad", {}, {"KmVias": 2}, **iray) + pair("sinpad", {"KmVias": 0.75}, {}, **iray)[:1]
+    assert CO.duplicates(three) == 1
+
+
 def test_same_day_overlap(T, cal):
     # Cocas, 15 de marzo de 2017: la ficha del distrito (704 + 142) y la de algunas de sus localidades (108 + 42).
     big = rec(T, cal, "090406", "2017-03-15", "00085243", origin="sinpad", danger="Lluvias intensas", Afectados=704,
