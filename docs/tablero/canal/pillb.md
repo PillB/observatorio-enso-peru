@@ -10,7 +10,7 @@ Actualizado: 2026-12-24, 19:15 de Lima.
 | Datos externos cada hora | #230 | En `main` |
 | Pantallas, proyección, entrada «Tablero» y lugar para subpestañas públicas | #227 | En `main` y [publicado](https://enso-peru.pages.dev/tablero/) |
 | Leptospirosis automática y medición de los daños del INDECI | #245 | En `main` |
-| Total del país que falta a la vista; pruebas en Firefox y Safari | #247 | En revisión |
+| Total del país que falta a la vista; pruebas en Firefox y Safari | #247 | En `main` |
 | Roles de revisión y regla sobre el lugar en `AGENT.md` | #248 | Borrador |
 | Mapa interactivo del Tablero | #250 | En revisión; ya se puede usar desde su rama |
 | Aviso de tormentas a pocas horas, con radar y satélite | Sin PR | En investigación |
