@@ -17,19 +17,19 @@ que difunde el INDECI, sí se veía. En ningún distrito quedaba uno fuera todav
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | `AGENT.md` sección 6 no tiene una fila de avisos leídos bien y mostrados mal. Se agrega en el cambio que sigue | Sin prueba: es un documento |
-| R1 | Meta: ningún rojo fuera de la vista. Puertas: G4, G6, G7 y G9. Roles: QRE, UXA, ADV y DOM | Las tres nuevas de `zona.test.mjs`, que fallan con el código de `main` |
+| R1 | Meta: ningún rojo fuera de la vista. Puertas: G4, G6, G7 y G9; no G10, porque la copia del INDECI del rojo cortado se veía. Roles: QRE, UXA, ADV y DOM | Las cuatro nuevas de `zona.test.mjs`, que fallan con el código de `main` |
 | R2 | El nivel en el lugar ya lo da `levelHere`, con las zonas del aviso; no se calcula nada nuevo | Las que ya tenía `levelHere` |
-| R3 | Rutas: mostrar todos (la lista de Piura ya pasa de ocho y empuja el resto de la página); ocho por nivel (con nueve rojos esconde uno); ocho por nivel, y más si hay más rojos. **Elegida** la tercera | «nunca deja un rojo en «y tantos más»» |
+| R3 | Rutas: mostrar todos (la lista de Piura ya pasa de ocho y empuja el resto de la página); ocho por nivel (con nueve rojos esconde uno); ocho por nivel, y más si hay más rojos. **Elegida** la tercera; tras la revisión, tampoco se cortan los de nivel sin leer ni los de un tipo sin niveles | «nunca deja un rojo en «y tantos más»» |
 | R4 | Cinco formas de fallar, abajo | Abajo |
-| R5 | Tres funciones en `zona.js`: `reach`, `byLevelHere` y `alertList` | Las mismas |
-| R6 | Mutaciones: sin ordenar, sin ampliar el corte, sin contar los próximos días y con el nivel no leído al final. Las cuatro se hallan | Las mismas |
+| R5 | Cuatro funciones en `zona.js`: `reach`, `seCorta`, `byLevelHere` y `alertList` | Las mismas |
+| R6 | Nueve mutaciones: sin ordenar, sin ampliar el corte, sin los próximos días, sin el desempate por hoy, con el nivel no leído al final, entre otras. La revisión halló que el desempate no tenía prueba; ahora se hallan todas | Las mismas |
 | R7 | Avisos sin nivel, verdes, más de ocho rojos y un aviso que sube mañana | Las mismas |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
 ### Decision red team
 
 1. Un aviso amarillo hoy y rojo mañana quedaba detrás de los naranjas. Fixed: cuenta el nivel que alcanza en sus próximos días, y la etiqueta sigue diciendo «Amarillo aquí, luego Rojo».
-2. Un aviso con «Nivel no leído» puede ser rojo y quedaba detrás de los verdes (lo halló la revisión de las otras seis fallas). Fixed: va tras los rojos y no se corta. Los tipos de aviso a los que la institución no asigna niveles van al final. Trade-off T61.
+2. Un aviso con «Nivel no leído» puede ser rojo y quedaba detrás de los verdes (lo halló la revisión de las otras seis fallas). Fixed: va tras los rojos y no se corta. Un tipo de aviso sin niveles, como el oleaje especial de la DHN, va al final, pero siempre se ve: la primera versión lo cortaba y la revisión lo halló. Trade-off T61.
 3. Con muchos rojos la lista se alarga. Does not apply: es lo que se busca.
 4. La portada sigue sin decir que hay un rojo. Gap: va en el cambio que sigue.
 5. Vigentes y próximos son dos listas: un rojo próximo va después de un amarillo vigente. Does not apply: cada lista tiene su título, y ninguna corta un rojo.
