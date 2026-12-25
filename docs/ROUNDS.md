@@ -67,7 +67,10 @@ un solo departamento fuera de las regiones, que son aproximadas, descartaba el P
 `test_the_departments_of_a_real_bulletin_are_kept_whole_even_beyond_the_regions` (con los PDF reales 432, 435 y 439); y un aviso
 alargado perdía su nivel cuando la lista de anoche lo daba por terminado,
 `test_a_bulletin_with_more_days_than_the_list_is_the_same_warning_when_the_list_ends`. También se leen ahora «31/12», «30 dic»,
-«hasta el 31», «pasa de naranja a rojo» y lo que dice el resto del mensaje, no solo su titular.
+«hasta el 31» y «pasa de naranja a rojo» en el titular. La tercera revisión detuvo una parte más: comparar el texto entero dejaba
+fuera al boletín del mismo aviso (por los departamentos de su PDF, su fecha de emisión o «Cruz Roja») y el Boletín lo anunciaba como
+nuevo; se quitó, `test_the_rest_of_the_message_does_not_take_a_repeat_out_of_its_warning`. Gap: lo que un mensaje dice de más
+fuera de su titular se lee en su enlace; prueba propuesta, un mensaje real así con lo que debía decir el sitio.
 
 ## 2026-12-25 · La franja de la portada detuvo la publicación
 

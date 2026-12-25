@@ -100,8 +100,8 @@ class Aviso:
         subject = self.title.lower() if self.title.isupper() else self.title[:1].lower() + self.title[1:]
         return f"Aviso meteorológico N° {self.num} del SENAMHI: {subject}"
 
-    def repeated_by(self, title: str, valid: Optional[dict], text: str = "") -> bool:
-        return repeats(self.headline, (self.start, self.end), title, valid, self.level, text)
+    def repeated_by(self, title: str, valid: Optional[dict]) -> bool:
+        return repeats(self.headline, (self.start, self.end), title, valid, self.level)
 
     @property
     def url(self) -> str:
@@ -300,7 +300,7 @@ class Table:
              valid: Optional[dict] = None) -> Optional[Aviso]:
         """El aviso de la tabla que repite una entrada del canal de Telegram o del COEN (``repeats``), o ``None``."""
         a = self._cited(feed_id, title, summary, published, valid)
-        return a if a is not None and a.repeated_by(title, valid, summary) else None
+        return a if a is not None and a.repeated_by(title, valid) else None
 
     def is_other(self, feed_id: str, title: str, published: Optional[str], valid: Optional[dict]) -> bool:
         """Un boletín del COEN con el número de un aviso de la tabla y que habla de otro peligro o de otro lugar. Con otros
@@ -327,7 +327,7 @@ class Table:
         palabras. Un enlace a un aviso que no está en la tabla no se reemplaza por otro."""
         page = page_id(f"{title} {summary}")
         linked = self.by_id.get(page) if page is not None else None
-        if page is not None and (linked is None or linked.repeated_by(title, valid, summary)):
+        if page is not None and (linked is None or linked.repeated_by(title, valid)):
             return linked
         if title.startswith("Aviso del SENAMHI") and valid and not valid.get("source"):
             return self._by_dates_and_words(title, valid)
@@ -357,18 +357,17 @@ def coen_number(title: str) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
-def repeats(headline: str, days: Optional[tuple[date, date]], title: str, valid: Optional[dict], level: str = "",
-            text: str = "") -> bool:
-    """Un mensaje (``title``, ``valid`` y el resto de su ``text``) repite un aviso (``headline``, ``days``, ``level``) si todo lo que dice cabe en él: su
+def repeats(headline: str, days: Optional[tuple[date, date]], title: str, valid: Optional[dict], level: str = "") -> bool:
+    """Un mensaje (``title``, ``valid``) repite un aviso (``headline``, ``days``, ``level``) si todo lo que dice cabe en él: su
     peligro, sus regiones y departamentos, sus días y su nivel, o no los nombra. Si dice algo más (otra región, un comienzo
     anterior, un fin más tardío aunque lo escriba de otra forma, «aviso rojo» de uno que en la lista es amarillo), es una
     entrada aparte, aunque traiga el número del aviso o enlace su página: así se lee. El 5-11-2026 el canal del SENAMHI
     enlazó la página del aviso 456 (costa y sierra, del 6 al 8, rojo) en el mensaje del 457 (selva, del 8 al 9). De los 141
     mensajes del histórico que citan un aviso de las listas guardadas (25-12-2026) caben 140; el otro habla de la selva y
     enlaza un aviso de la costa y la sierra."""
-    whole = f"{title} {text}"
-    return (_same_subject(headline, title) and _departments_fit(headline, whole) and _days_fit(days, valid)
-            and _dates_fit(days, whole) and not _says_higher(level, whole))
+    # Solo el titular: el resto del texto trae la fecha de emisión, otros avisos, consejos y los departamentos del PDF.
+    return (_same_subject(headline, title) and _days_fit(days, valid) and _dates_fit(days, title)
+            and not _says_higher(level, title))
 
 
 def _same_subject(headline: str, title: str) -> bool:
@@ -441,12 +440,14 @@ def _calendar(first: date, last: date) -> set[tuple[int, int]]:
 
 
 _COLOR_RE = re.compile(r"(?<!mar )\b(amarill[oa]|naranja|roj[oa])s?\b")
+_FROM_RE = re.compile(r"\bde (?:nivel |color )*(?:amarillo|naranja|rojo) a (?=(?:nivel |color )*(?:amarillo|naranja|rojo))")
 _COLOR_RANK = {"am": 1, "na": 2, "ro": 3}
 
 
 def _says_higher(level: str, title: str) -> bool:
-    """El titular dice un color más alto que el de la lista: la lista es una copia de hace horas, y pudo subir."""
-    said = [_COLOR_RANK[c[:2]] for c in _COLOR_RE.findall(_fold(title))]
+    """El titular dice un color más alto que el de la lista: la lista es una copia de hace horas, y pudo subir. De «baja de
+    rojo a naranja» cuenta el segundo."""
+    said = [_COLOR_RANK[c[:2]] for c in _COLOR_RE.findall(_FROM_RE.sub(" ", _fold(title)))]
     return bool(said) and max(said) > _COLOR_RANK.get(_fold(level)[:2], 3)
 
 

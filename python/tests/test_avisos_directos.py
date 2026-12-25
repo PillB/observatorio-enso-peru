@@ -26,7 +26,7 @@ from enso import observatory as O
 from enso import senamhi_api as A
 from enso import senamhi_idesep as I
 from enso import sourcefeed as SF
-from enso.senamhi_avisos import Aviso, Shape, Table
+from enso.senamhi_avisos import Aviso, Shape, Table, repeats
 from enso.severity import assess
 from test_idesep import PROV, SENAMHI_528_M1, _get, _map
 from test_nivel_del_lugar import AVISOS, _at, _expected, _rated, _sitio, _utc
@@ -251,6 +251,7 @@ def test_a_message_never_changes_what_senamhis_list_says(days, what, folded, at)
     ("rojo", "aviso rojo por precipitaciones", True), ("rojo", "aviso amarillo por precipitaciones", True),
     ("amarillo", "precipitaciones", True), ("amarillo", "precipitaciones cerca del mar Rojo", True),
     ("naranja", "el aviso pasa de nivel naranja a rojo por precipitaciones", False), ("naranja", "alertas rojas por precipitaciones", False),
+    ("naranja", "el aviso baja de nivel rojo a naranja por precipitaciones", True),
 ])
 def test_a_message_with_a_higher_colour_than_the_list_is_its_own_entry(listed, said, folded):
     """La lista es una copia de hace horas: si el SENAMHI subió el aviso y lo dijo en su canal, ese texto se lee."""
@@ -292,15 +293,29 @@ def test_the_departments_of_a_real_bulletin_are_kept_whole_even_beyond_the_regio
     assert aviso.repeated_by(f"{title}, también en {extra}", None) and not aviso.repeated_by(f"{title}, también en Tumbes y Loreto", None)
 
 
-@pytest.mark.parametrize("more,folded", [
-    ("Se recomienda no cruzar los ríos.", True), ("El 31 de diciembre se extenderán a la selva.", False),
-    ("También en Loreto.", False), ("El nivel subirá a naranja.", False),
+@pytest.mark.parametrize("more", [
+    "Según el PDF del COEN (departamentos expuestos): Áncash, Lima, Ica, Arequipa, Huancavelica.", "Emitido el 24/12/2026.",
+    "Es la extensión del aviso 529 del 21 de diciembre.", "Atención 24/7 de la Cruz Roja.", "Humedad hasta el 95 %.",
+    "Amarillo: cuidado; naranja: peligro; rojo: peligro extremo.",
 ])
-def test_what_the_rest_of_the_message_says_also_has_to_fit(more, folded):
-    table = Table([replace(a, level="amarillo") for a in _table().avisos if a.num == 537])
+def test_the_rest_of_the_message_does_not_take_a_repeat_out_of_its_warning(more):
+    """Con el texto entero, el boletín del mismo aviso quedaba aparte y el Boletín lo anunciaba como «Nuevo aviso»."""
+    table = Table([replace(a, level="naranja") for a in _table().avisos if a.num == 537])
     msg = _message()
-    rows = SF.alerts([{**msg, "summary": f"{more} {msg['summary']}"}], NOW, table)
-    assert (len(rows) == 1) is folded
+    assert len(SF.alerts([{**msg, "summary": f"{more} {msg['summary']}"}], NOW, table)) == 1
+
+
+def test_a_warning_without_a_region_or_a_level_takes_what_its_messages_say():
+    """Lo que la lista no dice no sirve para descartar: ni el lugar, ni el color, ni los departamentos del PDF."""
+    a = replace(next(x for x in _table().avisos if x.num == 537), title="PRIMER FRIAJE", level="")
+    assert a.repeated_by("Aviso del SENAMHI: aviso rojo, primer friaje en Loreto y Ucayali", None)
+    assert replace(a, title="PRECIPITACIONES EN PIURA").repeated_by("Precipitaciones en Piura", None)
+    coen = {"id": "c", "feed": "indeci-coen-boletines", "title": "Aviso meteorológico N° 537 del SENAMHI", "summary": "", "hazards": [],
+            "link": "https://x.pe/c", "document": "https://x.pe/c.pdf", "published": NOW.isoformat(), "first_seen": NOW.isoformat(),
+            "geo": {"places": [{"code": "16", "name": "Loreto", "level": "departamento"}]}}
+    red = _direct(SF.alerts([coen], NOW, Table([replace(a, level="rojo")])))[537]
+    assert red["where"] == ["Loreto"]
+    assert not repeats("Aviso: lluvia", None, "Lluvia el 27 de diciembre", None)  # sin días que comparar, sale aparte
 
 
 def test_a_bulletin_with_more_days_than_the_list_is_the_same_warning_when_the_list_ends():
@@ -331,15 +346,15 @@ def test_the_days_of_a_warning_that_crosses_the_year():
     assert said == [True, True, False, False]
 
 
-def test_a_bulletin_of_other_departments_does_not_move_a_listed_warning():
+@pytest.mark.parametrize("codes", [["16"], ["02", "09", "10", "12", "15", "19"]])
+def test_a_bulletin_of_other_departments_does_not_move_a_listed_warning(codes):
     """Sin mapas, los departamentos del PDF valen si están en las regiones del título; con Loreto, el rojo 537 de la costa
     dejaba de salir en Arequipa, Moquegua y Tacna."""
-    pdf = {"document": "https://portal.indeci.gob.pe/x.pdf", "geo": {"places": [{"code": "16", "name": "Loreto", "level": "departamento"}]}}
+    pdf = {"document": "https://portal.indeci.gob.pe/x.pdf", "geo": {"places": [{"code": c, "name": c, "level": "departamento"} for c in codes]}}
     coen = {"id": "c", "feed": "indeci-coen-boletines", "title": "Aviso meteorológico N° 537 del SENAMHI", "summary": "", "hazards": [],
             "link": "https://portal.indeci.gob.pe/x", "published": NOW.isoformat(), "first_seen": NOW.isoformat(), **pdf}
     red = _direct(SF.alerts([coen], NOW, _table()))[537]
     assert red["copies"] and {"Arequipa", "Moquegua", "Tacna"} <= {p["name"] for p in red["geo"]["places"]}
-    assert "Loreto" not in red["where"]
 
 
 def test_a_message_about_what_is_happening_is_not_a_copy_of_the_warning_it_cites():
