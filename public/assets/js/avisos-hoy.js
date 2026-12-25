@@ -301,7 +301,8 @@ function puedeHaberMas(n, no, breve) {
   if (!no.length) return '';
   const veaDhn = deLaDhn(n) ? html` Vea el boletín en la ${dhn('DHN')}.` : '';
   if (!breve) return html` <strong>Puede haber más${n.fuentes.ok ? '' : ' y esto puede haber cambiado, porque no se pudieron leer los avisos oficiales'}:</strong> ${joinEs(no)}.${veaDhn}`;
-  if (veaDhn) return html` <strong>${n.dhn.evalua ? 'La DHN evalúa si un sismo genera un tsunami.' : 'No se pudo leer lo último de la DHN sobre un sismo.'}</strong>${veaDhn}`;
+  // Con una alerta de la DHN delante, su enlace ya está a la vista.
+  if (veaDhn) return html` <strong>${n.dhn.evalua ? 'La DHN evalúa si un sismo genera un tsunami.' : 'No se pudo leer lo último de la DHN sobre un sismo.'}</strong>${n.dhn.alerta.length ? '' : veaDhn}`;
   return n.fuentes.ok ? html` <strong>Puede haber más</strong> que este sitio no leyó.` : html` <strong>Puede haber cambiado:</strong> no se pudieron leer los avisos oficiales.`;
 }
 const porQue = (n, no) => (no.length ? html`<p>Puede haber más avisos en rojo: ${joinEs(no)}. ${veaEn(n, no)}</p>` : '');
@@ -331,10 +332,13 @@ function sinRojo(n, now, abierta) {
   return caja('notice-info', ICON.info, html`${corta} Eso no quiere decir que no haya peligro.`, mas, abierta);
 }
 
-/** Lo más corto, para la noche de una alerta de tsunami con muchos rojos más: la alerta entera y de qué son los otros. */
-function conAlerta(n, antes) {
+/** Lo más corto, para la noche de una alerta de tsunami o con muchos rojos más: la alerta entera, de qué son los otros y
+ * la duda. Si no cabe, ceden los que vienen y después de qué son; lo que falta por saber (``duda``) no cede. */
+const PARTES = [[true, true], [true, false], [false, false]];
+function conAlerta(n, antes, duda, [cuales, vienen]) {
   const de = aLaVista(n.motivos).map(([m]) => m.toLowerCase());
-  return html`${antes}<strong>${antes.length ? 'También hay otros avisos' : 'Hay avisos'} en rojo ahora:</strong> ${joinEs(de.length > 3 ? [...de.slice(0, 3), 'otros peligros'] : de)}.`;
+  const lista = cuales ? html`:</strong> ${joinEs(de.length > 3 ? [...de.slice(0, 3), 'otros peligros'] : de)}.` : html`.</strong>`;
+  return html`${antes}<strong>${antes.length ? 'También hay otros avisos' : 'Hay avisos'} en rojo ahora${lista}${vienen ? aPrimeraVista(n, 3).viene : ''}${duda}`;
 }
 
 function conRojo(n, now, abierta) {
@@ -342,7 +346,7 @@ function conRojo(n, now, abierta) {
   const { corta, v, breve } = laQueCabe(MANERAS.map(([modo, breve]) => () => {
     const v = aPrimeraVista(n, modo), donde = modo < 3 && n[3].length ? ', en zonas de' : '';
     return { v, breve, corta: html`${antes}<strong>Avisos oficiales en rojo ahora${donde}:</strong>${v.ahora}${v.viene}${puedeHaberMas(n, no, breve)}` };
-  }).concat(() => ({ v: { cuenta: true }, breve: true, corta: conAlerta(n, antes) })));
+  }).concat(PARTES.map((partes) => () => ({ v: { cuenta: true }, breve: true, corta: conAlerta(n, antes, puedeHaberMas(n, no, true), partes) }))));
   return caja('notice-alert', ICON.octagon, corta,
     [titulo(v, 'hasta cuándo'), html`<ul>${largas(n.motivos, hasta)}</ul>${loQueViene(n)}${breve ? porQue(n, no) : ''}${deTsunami(n)}<p>${telefonos}</p>${leido(n, now)}`], abierta);
 }

@@ -3,6 +3,19 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · La franja corta escondía que la DHN todavía evalúa un tsunami
+
+Lo halló la revisión automática del PR 276, ya fusionado, y se reprodujo con el boletín real de Kamchatka: con cinco peligros en
+rojo en los 25 departamentos y uno más por venir, la forma más corta de la franja de la portada decía de qué eran los rojos y
+dejaba la evaluación de la DHN dentro del detalle cerrado.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El código decía que lo de la DHN no se acorta nunca, pero la última forma (`conAlerta`) se escribió para una noche con alerta y no llevaba ninguna duda. La prueba al azar solo usaba boletines que ya tenían alerta | |
+| R1 | Meta: lo que falta por saber (la DHN evalúa, su boletín no se leyó, faltan fuentes) se ve siempre sin abrir nada | «con muchos rojos, lo que la DHN no ha dicho…» |
+| R3 | Ceden primero los rojos que vienen y después de qué peligros son los de ahora. La duda no cede | La misma y la prueba al azar, que ahora también usa boletines que evalúan |
+| R4 | Sigue entrando en un teléfono | `test_la_franja_cabe_en_un_telefono[evaluacion-de-tsunami-y-mas]` |
+
 ## 2026-12-25 · La franja de la portada detuvo la publicación
 
 Al unir el cambio que sigue, la corrida que publica falló en `test_home_answers_before_the_freshness_panel_on_a_phone`: con

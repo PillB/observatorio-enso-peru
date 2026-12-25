@@ -283,6 +283,17 @@ it('si no cabe, dice cuántos: primero ceden los que vienen, después las razone
   assert.match(dice([manana('viento', costa)]), /Viento: Áncash, [^.]*Tumbes\. Quién los dio y desde cuándo/);
 });
 
+/** Lo que la DHN dijo de un tsunami, o que todavía no lo dice, se ve siempre, aunque haya muchos rojos. */
+function loDeLaDhn(dhn, corta) {
+  if (dhn.alerta.length) {
+    assert.match(corta, /^Alerta de tsunami de la DHN por el sismo del martes 29, 18:24: vea el boletín/);
+    return 'alerta';
+  }
+  if (!dhn.evalua && !dhn.sinLeer) return '';
+  assert.match(corta, /DHN/);
+  return 'evalúa';
+}
+
 it('con cualquier combinación de avisos lo que se ve sin abrir nada cabe en un teléfono, y el detalle tiene lo que se acortó', () => {
   const deps = Object.keys(DEP_NAMES), hz = ['sismo', 'volcan', 'huaico', 'inundacion', 'lluvias', 'oleaje', 'viento', 'incendio', 'calor', 'frio', 'sequia'];
   let seed = 7;
@@ -295,15 +306,44 @@ it('con cualquier combinación de avisos lo que se ve sin abrir nada cabe en un 
   const todoEnElDetalle = (n, detalle) => {
     for (const x of [...n.motivos.values(), ...n.viene.values()]) for (const d of x.deps) assert.ok(detalle.includes(DEP_NAMES[d]), `${DEP_NAMES[d]} no está en el detalle`);
   };
+  const vistos = new Set();
   for (let i = 0; i < 1500; i += 1) {
     const tsunami = azar(4) === 0, now = tsunami ? KAM : NOCHE, dia = (n) => new Date(now + n * 864e5).toISOString();
-    const items = Array.from({ length: azar(9) }, uno(dia));
-    const f = { ...feed([...items, ...(tsunami ? kam : [])], azar(3) ? 15 : azar(16), 15), generatedAt: dia(azar(5) ? 0 : -2) };
+    const items = Array.from({ length: azar(9) }, uno(dia)), leidos = kam.filter((b) => Number(b.url.at(-1)) <= 1 + (i % 4));
+    const f = { ...feed([...items, ...(tsunami ? leidos : [])], azar(3) ? 15 : azar(16), 15), generatedAt: dia(azar(5) ? 0 : -2) };
     const h = String(franjaHoy(f, now)), corta = /<p>([\s\S]*?)<\/p>/.exec(h)[1].replace(/<[^>]+>/g, '');
     assert.ok(corta.length <= CABEN, `${corta.length} letras: ${corta}`);
     todoEnElDetalle(nivelesHoy(f, now), texto(h.split('</summary>')[1] || h));
-    if (tsunami) assert.match(corta, /^Alerta de tsunami de la DHN por el sismo del martes 29, 18:24: vea el boletín/);
+    vistos.add(loDeLaDhn(nivelesHoy(f, now).dhn, corta));
   }
+  assert.deepEqual([...vistos].sort(), ['', 'alerta', 'evalúa']);
+});
+
+it('con muchos rojos, lo que la DHN no ha dicho todavía de un tsunami se ve sin abrir nada', () => {
+  const now = Date.parse('2025-07-30T01:30:00Z'), dia = (n) => new Date(now + n * 864e5).toISOString();
+  const hasta = (k) => DHN.filter((b) => /#31-2025-/.test(b.url) && Number(b.url.at(-1)) <= k);
+  const todos = Object.keys(DEP_NAMES), en = (hz, desde, k) => ({ ...rojo(`y${k}`, [hz], todos), valid: { from: dia(desde), until: dia(desde + 1.5) } });
+  const muchos = [...['inundacion', 'lluvias', 'oleaje', 'viento', 'incendio'].map((hz, k) => en(hz, -1, k)), en('calor', 1, 9)];
+  const visto = (items, cuando = now, ok = 11) => {
+    const f = { ...feed([...muchos, ...items], ok, 15), generatedAt: new Date(cuando).toISOString() };
+    const n = nivelesHoy(f, cuando), corta = /<p>([\s\S]*?)<\/p>/.exec(String(franjaHoy(f, cuando)))[1];
+    assert.ok(corta.replace(/<[^>]+>/g, '').length <= CABEN, corta);
+    return { n, corta };
+  };
+  const enDuda = [1, 2, 3].map((k) => visto(hasta(k))).filter(({ n }) => n.dhn.evalua);
+  assert.ok(enDuda.length, 'hay un boletín real que todavía evalúa');
+  for (const { n, corta } of enDuda) {
+    assert.match(corta, /La DHN evalúa si un sismo genera un tsunami\./);
+    // Los que vienen también, porque aquí caben.
+    assert.match(corta, /oleaje y otros peligros\. <strong>Vendrán más en los próximos días\.<\/strong>/);
+    if (!n.dhn.alerta.length) assert.match(corta, /href="https:\/\/www\.dhn\.mil\.pe\/portal\/boletin-sismo-tsunami"/);
+  }
+  const mudo = hasta(1).map((b) => ({ ...b, severity: null, levelStatus: { code: 'no-leido' } }));
+  assert.match(visto(mudo).corta, /No se pudo leer lo último de la DHN sobre un sismo\./);
+  // Con la alerta ya dada y sin dudas, ceden los que vienen y queda de qué son los otros.
+  assert.match(visto(hasta(4), Date.parse('2025-07-30T04:24:00Z'), 15).corta, /También hay otros avisos en rojo ahora:<\/strong> ríos e inundaciones, lluvias, oleaje y otros peligros\.$/);
+  // Sin nada de la DHN, la duda por las fuentes que faltan tampoco se pierde.
+  assert.match(visto([]).corta, /Puede haber más<\/strong> que este sitio no leyó\./);
 });
 
 it('en el teléfono el detalle empieza cerrado', () => {
