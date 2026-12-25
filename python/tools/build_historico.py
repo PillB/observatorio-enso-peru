@@ -1345,8 +1345,19 @@ def mark_duplicate_impacts(records: list[dict]) -> None:
 # ---------------------------------------------------------------------------
 # Salidas
 # ---------------------------------------------------------------------------
-#: Impactos que una fila del IDMC pasa a su emergencia gemela del SINPAD.
+#: Días entre una fila del IDMC y su emergencia gemela del SINPAD.
 IDMC_TWIN_DAYS = 1
+#: Las columnas de viviendas, que el IDMC y el COEN toman de la misma evaluación del INDECI.
+HOMES = ("ViviendasDestruidas", "ViviendasAfectadas")
+
+
+def _known_damages(r: dict) -> tuple[str, ...]:
+    """Las columnas que una fila del SINPAD no toma del IDMC, porque ya las trae de la misma evaluación del INDECI: todas las
+    de la EDAN (``fuentes.sinpad_edan``) o, si sus cifras son del COEN y dicen algo de las viviendas, las de viviendas. Dos
+    filas del IDMC de la misma emergencia sí se suman entre ellas."""
+    if F.EDAN_NOTE in (r.get("Descripción") or ""):
+        return tuple(F.SINPAD_EDAN)
+    return HOMES if any(r.get(k) not in (None, "", 0) for k in HOMES) else ()
 
 
 def merge_idmc_twins(records: list[dict], stats: Counter) -> list[dict]:
@@ -1359,6 +1370,7 @@ def merge_idmc_twins(records: list[dict], stats: Counter) -> list[dict]:
     for r in records:
         if r["Origen"] == "sinpad" and r["PrecisionFecha"] == "dia":
             by[r["Ubigeo"]].append(r)
+    known = {r["Id"]: _known_damages(r) for rs in by.values() for r in rs}
     drop = set()
     for r in records:
         if r["Origen"] != "idmc" or len(r["Ubigeo"]) != 6 or r["PrecisionFecha"] != "dia":
@@ -1370,11 +1382,8 @@ def merge_idmc_twins(records: list[dict], stats: Counter) -> list[dict]:
         if not near:
             continue
         t = min(near, key=lambda x: x[:3])[3]
-        # Con la evaluación de daños del SINPAD (``fuentes.sinpad_edan``), las viviendas del IDMC son las mismas: solo
-        # suma lo que la EDAN no trae (las personas desplazadas).
-        edan = F.EDAN_NOTE in (t.get("Descripción") or "")
         for k in E.IMPACT_COLUMNS:
-            if r.get(k) not in (None, "") and not (edan and k in F.SINPAD_EDAN):
+            if r.get(k) not in (None, "") and k not in known[t["Id"]]:
                 t[k] = _n(t.get(k)) + _n(r[k]) if t.get(k) not in (None, "") else r[k]
         if r.get("DuraciónEvento") and not t.get("DuraciónEvento"):
             t["DuraciónEvento"] = r["DuraciónEvento"]

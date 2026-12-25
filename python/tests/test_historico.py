@@ -449,6 +449,23 @@ def test_quality_rules_fix_known_defects_and_are_idempotent(cal):
     assert B.tidy([dict(r) for r in out], cal, again) == out and not again
 
 
+@pytest.mark.parametrize("known, homes", [
+    ({"ViviendasDestruidas": 1.0, "Descripción": "Daños según el COEN: viviendas destruidas o colapsadas 1."}, (1.0, None)),
+    ({"ViviendasAfectadas": 5.0}, (None, 5.0)),  # la vivienda inhabitable del IDMC ya está entre las 5 del COEN
+    ({"Afectados": 7.0}, (3, 1)),                # el COEN no dice nada de viviendas: valen las del IDMC, sumadas entre sí
+    ({"Fallecidos": 1, "Descripción": F.EDAN_NOTE + ": fallecidos 1."}, (None, None)),
+])
+def test_homes_of_the_same_emergency_are_not_added_to_those_of_the_coen(known, homes):
+    def row(origin, n, **kw):
+        return {"Origen": origin, "Id": f"{origin}-{n}", "Date": "2026-05-30", "PrecisionFecha": "dia", "Ubigeo": "210101",
+                "GrupoPeligro": "hidrometeorologico", "Fuente": f"https://ejemplo.pe/{origin}/{n}", "FuenteCita": "", **kw}
+    # Dos filas del IDMC de la misma emergencia, como el 30 de mayo de 2026 en Alto Inambari (SINPAD 265298).
+    recs = [row("sinpad", 1, **known), row("idmc", 1, Desplazados=3, ViviendasDestruidas=1),
+            row("idmc", 2, Desplazados=4, ViviendasDestruidas=2, ViviendasAfectadas=1)]
+    (got,) = B.merge_idmc_twins(recs, Counter())
+    assert (got.get("ViviendasDestruidas"), got.get("ViviendasAfectadas")) == homes and got["Desplazados"] == 7
+
+
 def test_frequency_uses_only_the_homogeneous_source():
     def rec(origin, hy):
         return {"Origen": origin, "Ubigeo": "200105", "AnioHidrologico": hy, "TipoEvento": "", "DangerType": "Lluvias intensas",

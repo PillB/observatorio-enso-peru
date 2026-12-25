@@ -1,5 +1,5 @@
 # TEMPORAL (rama claude/project-thread-mdqflz): saca de la caché de la cosecha los cuadros de daños del COEN para
-# comprobar el lector contra los originales, y repite la construcción del catálogo (lector final). Se borra antes del PR.
+# comprobar el lector contra los originales, y repite la construcción del catálogo (lector final, sin sumar dos veces las viviendas). Se borra antes del PR.
 name: tmp-coen-cuadros
 on:
   push:
