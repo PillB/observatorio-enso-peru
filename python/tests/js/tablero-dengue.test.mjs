@@ -173,15 +173,28 @@ test('sin el mapa del país se sabe por qué; sin los límites de un departament
   await g.acerca('20');
   assert.deepEqual([[...g.sinBordes], pedidos.filter((x) => x.includes('20.json')).length], [[], 2]);
   assert.deepEqual(g.distritos((c) => c.startsWith('20')).map((x) => x.depto), ['20']);
+  const roto = await new Geografia(async () => ({})).abre('');
+  assert.deepEqual([roto.pais, roto.falla], [null, 'assets/peru-map.json: llegó incompleto'], 'un archivo sin mapa es una falla que se dice, no una espera sin fin');
   const h = await new Geografia(trae).abre('');
   assert.deepEqual([h.falla, h.puntos((c) => c.startsWith('15'))], ['', [[1, 2]]]); // la provincia, de cuatro cifras, no es un distrito
 });
 
 test('un mapa que no llega dice por qué en español: el código, la espera agotada o la conexión', async (t) => {
-  const con = (f) => t.mock.method(globalThis, 'fetch', f), senales = [];
-  con(async (_, { signal }) => { senales.push(signal); return { ok: true, json: async () => ({ a: 1 }) }; });
-  assert.deepEqual([await pide('x.json'), senales[0] instanceof AbortSignal], [{ a: 1 }, true]);
-  for (const [falla, dice] of [[async () => ({ ok: false, status: 503 }), 'x.json: HTTP 503'], [async () => { throw new DOMException('signal timed out', 'TimeoutError'); }, 'x.json: no respondió en 20 segundos'], [async () => { throw new TypeError('Failed to fetch'); }, 'x.json: sin conexión']]) {
+  const con = (f) => t.mock.method(globalThis, 'fetch', f);
+  t.mock.method(AbortSignal, 'timeout', () => { throw new TypeError('no existe en un teléfono de 2021'); });
+  con(async () => ({ ok: true, json: async () => ({ a: 1 }) }));
+  assert.deepEqual(await pide('x.json'), { a: 1 });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  con((_, { signal }) => new Promise((_ok, no) => { signal.addEventListener('abort', () => no(signal.reason)); }));
+  let dicho = null;
+  const colgado = pide('x.json').catch((e) => { dicho = e.message; });
+  t.mock.timers.tick(19999);
+  await new Promise(setImmediate);
+  assert.equal(dicho, null);
+  t.mock.timers.tick(1);
+  await colgado;
+  assert.equal(dicho, 'x.json: no respondió en 20 segundos');
+  for (const [falla, dice] of [[async () => ({ ok: false, status: 503 }), 'x.json: HTTP 503'], [async () => { throw new TypeError('Failed to fetch'); }, 'x.json: sin conexión']]) {
     con(falla);
     await assert.rejects(pide('x.json'), { message: dice });
   }

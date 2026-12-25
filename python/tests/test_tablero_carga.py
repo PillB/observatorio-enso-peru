@@ -37,7 +37,7 @@ expect = pytest.importorskip("playwright.sync_api").expect
 @pytest.fixture(scope="module")
 def sitio(tmp_path_factory):
     d = tmp_path_factory.mktemp("sitio") / "public"
-    for parte in ("admin", "assets"):
+    for parte in ("admin", "assets", "tablero"):
         shutil.copytree(ROOT / "public" / parte, d / parte)
     shutil.copy(ROOT / "public" / "favicon.svg", d)
     (d / "data" / "geo").mkdir(parents=True)
@@ -442,6 +442,24 @@ def test_entrar_despues_de_una_salida_fallida_no_cierra_la_sesion_nueva(abre):
     page.unroute("**/logout")
     entra(page, "canales2")
     page.reload()
+    page.locator("#t-vista h1").wait_for()
+    assert page.locator("#t-quien").inner_text() == "canales2"
+
+
+def test_entrar_en_las_pantallas_tambien_reemplaza_la_salida_pendiente(abre, base):
+    page = abre("canales1")
+    _corta(page, "red")
+    page.get_by_role("button", name="Salir").click()
+    page.get_by_role("button", name="Cerrar la sesión otra vez").wait_for()
+    page.unroute("**/logout")
+    page.context.clear_cookies()
+    page.goto(base.replace("/admin/tablero.html", "/tablero/"))
+    page.locator("#usuario").fill("canales2")
+    page.locator("#clave").fill(CLAVE)
+    with page.expect_response("**/login"):
+        page.locator("#clave").press("Enter")
+    page.wait_for_function("localStorage.length === 0")
+    page.goto(base)
     page.locator("#t-vista h1").wait_for()
     assert page.locator("#t-quien").inner_text() == "canales2"
 

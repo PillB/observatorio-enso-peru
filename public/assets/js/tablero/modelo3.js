@@ -8,15 +8,14 @@ import { horasDesde } from './tiempo.js';
 
 const PEOR_PRIMERO = ['no_aperturo', 'cerrada', null, 'restringida', 'abierta'];
 
-/** Qué hay afuera de una sede, con su etiqueta. Un nivel bajo con un aviso sin leer es un piso, no una respuesta: «Sin
- * peligro» solo se dice si llegó todo lo que da nivel. */
+/** Qué hay afuera de una sede, con su etiqueta. «Sin peligro» solo se dice si llegó todo lo que da nivel; un nivel
+ * confirmado conserva su color, igual que en «Afuera», y nombra lo que falta. */
 export function enSuZona(peor, falta) {
   const estaba = falta?.rango > 0 ? `, que estaba en ${PALABRA[falta.rango].toLowerCase()}` : '';
   const hueco = falta ? `sin dato: ${falta.nombre.toLowerCase()}${estaba}` : '';
   if (!peor) return { chip: 'sin_dato', palabra: 'Sin dato', texto: hueco };
-  const bajo = Boolean(falta) && peor.rango < 2;
-  const texto = [bajo ? `${PALABRA[peor.rango]} por ${peor.nombre.toLowerCase()}` : peor.nombre, hueco].filter(Boolean).join('; ');
-  return bajo ? { chip: 'sin_dato', palabra: 'Incompleto', texto } : { chip: `r${peor.rango}`, palabra: PALABRA[peor.rango], texto };
+  if (falta && peor.rango === 0) return { chip: 'sin_dato', palabra: 'Incompleto', texto: `Sin peligro por ${peor.nombre.toLowerCase()}; ${hueco}` };
+  return { chip: `r${peor.rango}`, palabra: PALABRA[peor.rango], texto: [peor.nombre, hueco].filter(Boolean).join('; ') };
 }
 
 /** Cómo atiende una sede según su último reporte; si venció, solo queda su hora. */

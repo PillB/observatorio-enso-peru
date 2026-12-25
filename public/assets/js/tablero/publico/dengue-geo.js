@@ -2,21 +2,25 @@
 // límites de los distritos, que se piden por departamento. La lista no depende de nada de esto.
 const SITIO = new URL('../../../../', import.meta.url);
 
-/** Un servidor que acepta el pedido y no contesta se da por perdido: sin esto, «Cargando» no se acabaría nunca. */
+/** Un servidor que acepta el pedido y no contesta se da por perdido: sin esto, «Cargando» no se acabaría nunca. Con un reloj
+ * propio y no con AbortSignal.timeout, que no existe en los teléfonos de antes de 2022. */
 const ESPERA = 20;
 
-async function trae(ruta) {
-  const r = await fetch(new URL(ruta, SITIO), { signal: AbortSignal.timeout(ESPERA * 1000) });
+async function trae(ruta, control) {
+  const r = await fetch(new URL(ruta, SITIO), { signal: control.signal });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
 
 export async function pide(ruta) {
+  const control = new AbortController(), reloj = setTimeout(() => control.abort(), ESPERA * 1000);
   try {
-    return await trae(ruta);
+    return await trae(ruta, control);
   } catch (e) {
-    const porque = { TimeoutError: `no respondió en ${ESPERA} segundos`, TypeError: 'sin conexión' }[e.name] || e.message;
+    const porque = control.signal.aborted ? `no respondió en ${ESPERA} segundos` : e.name === 'TypeError' ? 'sin conexión' : e.message;
     throw new Error(`${ruta}: ${porque}`);
+  } finally {
+    clearTimeout(reloj);
   }
 }
 
@@ -38,7 +42,9 @@ export class Geografia {
   async abre(depto) {
     const limites = [...DEL_RECUADRO, depto].map((d) => this.acerca(d));
     try {
-      this.pais = await this.trae('assets/peru-map.json');
+      const pais = await this.trae('assets/peru-map.json');
+      if (!pais.departments || !pais.points) throw new Error('assets/peru-map.json: llegó incompleto');
+      this.pais = pais;
     } catch (e) {
       this.falla = e.message;
     }

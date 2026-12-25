@@ -88,8 +88,9 @@ function porCaudal(sede, i) {
   return { ...i, rango: propio, nivel: { rango: propio, texto: 'Sobre el umbral de la sede (cálculo propio)' } };
 }
 
-/** Fuentes que normalmente dan nivel: si una de estas falta, un nivel bajo de las demás no alcanza para decir nada. */
-const daNivel = (i) => i.clase === 'aviso' || i.dimension === 'rios';
+/** Fuentes que normalmente dan nivel: si una de estas falta, un nivel bajo de las demás no alcanza para decir nada. Lo
+ * escrito a mano que venció no falta: tenía su propio término. */
+const daNivel = (i) => i.clase !== 'manual' && (i.clase === 'aviso' || i.dimension === 'rios');
 
 /** Lo de afuera para una sede: el indicador más alto y, si falta alguno de los que dan nivel, el que estaba más alto. Un
  * modelo no enciende nada. */
