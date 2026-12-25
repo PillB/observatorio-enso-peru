@@ -3,6 +3,50 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Tablero: un aviso de quebradas más nuevo no se da por vencido
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El 24 de diciembre la capa por distrito del SENAMHI seguía en el aviso del 18, y las de lo expuesto ya eran de uno del 24 con zonas en rojo. La fila decía «El último aviso de quebradas publicado ya venció». Es el mismo caso que la capa vacía, que ya se comprobaba contra sus hermanas (`_vacia_de_verdad`) | `test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy` falla con el código anterior |
+| R1 | Meta: «ya venció» solo si se miró y no hay otro. Puertas: G1b, G4 y G6 | La misma |
+| R3 | Rutas: tomar el nivel de las capas de lo expuesto (no dicen el del distrito, solo el de cada vía o centro poblado) o decir que falta. Se eligió la segunda | Lectura de las capas |
+| R4 | Que la fuente quede en error y abra una incidencia: es lo que pasa, y es cierto. Que las hermanas tampoco respondan: se dice que no se pudo comprobar | `test_si_no_se_pudo_mirar_lo_expuesto_no_se_dice_que_el_aviso_vencio` |
+| R7 | Gap: una sede cuyo distrito no estaba en el aviso viejo no lleva este hueco; se corrige en el PR 272 | Allí |
+
+## 2026-12-25 · Los avisos que salen después de la copia nocturna se buscan en los mapas del SENAMHI
+
+Parte de lo pedido con los avisos que faltaban: la lista se copia una vez por noche, y lo que sale después no se veía.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Con la lista real cortada en el aviso 534 y los mapas del 535, el sitio no lo muestra | `test_a_red_warning_issued_after_last_nights_list_is_on_the_site` falla sin el cambio |
+| R1 | Meta: un aviso con mapas se ve en la corrida siguiente, con su nivel, sus zonas y sus días. Puertas: G1, G2, G4 y G7. Roles: DOM, QRE, SEC y ADV | La misma |
+| R2 | Los mapas traen el número, el nivel, los días y la emisión, y no el título (capturas reales del 522 y del 528) | `python/tests/fixtures/idesep` |
+| R3 | Una decisión, abajo | Abajo |
+| R4 | Las objeciones, abajo | Abajo |
+| R5 | `enso/avisos_mapas.py`, `senamhi_idesep.apply` y `observatory._new_on_maps` | `tests/test_avisos_mapas.py` |
+| R6 | Fallas puestas a propósito: de las 26 primeras, 9 no se notaron al principio y tienen prueba, o la línea sobraba. Una revisión independiente detuvo la primera versión con nueve hallazgos: ocho corregidos, abajo, y uno en T72 (un mensaje de Telegram que calza con dos avisos sale al lado de ellos). La segunda aprobó con siete cambios, también abajo | En el PR |
+| R7 | Con el GeoServer caído quedan los que ya se habían publicado y siguen vigentes; con la lista ilegible se miran también los números anteriores al último citado | `test_if_the_server_fails_the_ones_of_the_last_publication_stay`, `test_without_the_list_it_looks_around_the_last_number_someone_cited` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+### Decision red team
+
+**Una entrada propia, sin el título, hasta que llegue la lista.** Alternativas: esperar a la lista (el aviso rojo no se ve en todo
+el día) o solo anotar una incidencia (la ve quien mantiene el sitio, no quien está en la zona).
+
+1. El aviso sale dos veces cuando un mensaje también lo trae. Fixed: vale el mensaje, que trae el título, `test_a_warning_that_a_message_already_brings_is_not_repeated`.
+2. El aviso cambia de nombre al llegar la lista y el Boletín lo anuncia otra vez. Fixed: es el mismo año y número, y la entrada es la de la lista, `test_when_the_list_brings_it_the_warning_of_the_list_is_the_only_one`.
+3. Un aviso cancelado vuelve por sus mapas. Fixed si la lista dice que se canceló, `test_a_canceled_warning_of_a_partial_list_does_not_come_back_from_its_maps`. Gap: uno que se cancela antes de estar en una lista; está en T87.
+4. Un viento o una llovizna se anuncian como lluvias. Fixed: el peligro sale del código del fenómeno, `test_only_rain_is_announced_as_rain`; y la llovizna de la lista, que ya se anunciaba así, `test_a_listed_drizzle_is_not_rain_either`.
+5. Un mapa o un dibujo ilegible quita el aviso o sus zonas. Fixed: `test_a_map_or_a_drawing_that_cannot_be_read_does_not_take_the_warning_or_its_places_away`.
+6. Una fecha imposible deja sin zonas a los demás. Fixed: `test_an_odd_answer_never_touches_the_other_warnings`.
+7. Un boletín sin fechas tapa el aviso rojo, o un aviso conservado sigue amarillo cuando sus mapas ya son rojos. Fixed: `test_a_bulletin_without_dates_goes_inside_the_warning_of_the_maps`, `test_without_the_list_a_kept_warning_is_read_again`.
+8. En enero, un número de diciembre esconde los primeros. Fixed: `test_in_january_a_warning_of_december_does_not_hide_the_first_ones_nor_ask_for_more`.
+9. La búsqueda de los nuevos deja sin zonas a los de la lista, o pierde los que ya se habían publicado. Fixed: `test_the_listed_warnings_are_read_before_looking_for_new_ones`, `test_every_kept_warning_stays_however_many_fail`.
+10. Un aviso que subió a rojo sale amarillo porque faltó un dibujo, o rojo sin decir dónde. Fixed: `test_a_warning_that_rose_to_red_is_red_even_if_a_drawing_fails`, `test_without_a_drawing_the_departments_of_the_bulletin_say_where`.
+11. Un boletín con otros días lo tapa, o se pierden sus mensajes. Fixed: `test_a_bulletin_with_other_days_does_not_hide_the_warning`, `test_the_messages_of_a_kept_warning_are_not_lost`.
+12. Demasiadas peticiones. Fixed: `test_with_a_list_up_to_date_it_only_asks_for_the_next_three_numbers` y `test_it_never_asks_without_end`.
+
 ## 2026-12-25 · La lista del SENAMHI manda sobre los mensajes que repiten un aviso
 
 Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien repetía se publicaba con los datos del mensaje.
@@ -87,6 +131,36 @@ dejaba la evaluación de la DHN dentro del detalle cerrado.
 | R1 | Meta: lo que falta por saber (la DHN evalúa, su boletín no se leyó, faltan fuentes) se ve siempre sin abrir nada | «con muchos rojos, lo que la DHN no ha dicho…» |
 | R3 | Ceden primero los rojos que vienen y después de qué peligros son los de ahora. La duda no cede | La misma y la prueba al azar, que ahora también usa boletines que evalúan |
 | R4 | Sigue entrando en un teléfono | `test_la_franja_cabe_en_un_telefono[evaluacion-de-tsunami-y-mas]` |
+
+## 2026-12-25 · Versiones fijas, permisos justos y avisos que se callaban en GitHub Actions
+
+Encargo del propietario: cerrar las debilidades abiertas del inventario de T5. Esta entrada cubre los flujos de GitHub Actions; el kit del
+recolector va aparte. Puertas: G0, G1, G2, G3a, G3b, G6, G7 y G9.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | 115 usos de acciones por etiqueta («v7»), 3 instalaciones sin versión, 7 flujos con permiso de escribir para todo el flujo, y las direcciones de las alertas en una variable y no en un secreto | Una lectura de los 17 flujos |
+| R1 | Metas: cada acción es siempre el mismo código hasta que alguien la suba (las bibliotecas de `requirements*.txt` siguen con rangos); escribe solo quien lo necesita; las direcciones de las alertas van como secreto; un flujo programado que falla o deja de correr se ve | Escritas en `test_ci_gate.py`, `test_alert_email.py` y `watchdog.test.mjs` |
+| R2 | No aplica: no cambia ningún dato ni texto del sitio | Sin prueba |
+| R3 | Fijar por commit con la versión al lado (Dependabot sube las dos), contra dejar la etiqueta o copiar las acciones al repositorio, que habría que mantener | `test_every_action_is_pinned_to_a_commit` |
+| R4 | Cinco dudas, abajo | Las de cada fila |
+| R5 | Los flujos, `watchdog.cjs` y `alert_email.py` | Las mismas |
+| R6 | Las pruebas nuevas fallan con los flujos anteriores. El commit fijado es el que la etiqueta ya usaba ese día | `git ls-remote --tags` de cada acción |
+| R7 | Qué pasa si el secreto todavía no existe: se lee la variable, como antes | Las condiciones `ALERTS_ON` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Cinco dudas:**
+
+1. ¿Y si una versión fijada tiene una falla conocida? Fixed: Dependabot propone la nueva cada mes, y el PR corre toda la CI.
+2. ¿Y si una dirección sale suelta en un registro? Fixed, una vez que estén en el secreto: cada una se tapa aparte, y el error de un envío dice solo su tipo y su
+   código (`test_the_log_never_shows_an_address`).
+3. ¿Y si un flujo programado nunca corrió, o se rompió antes de contar lo que halló? Fixed: también abre el issue (`watchdog.test.mjs`).
+4. ¿Y si el vigilante deja de correr? Does not apply: ya lo reactiva el flujo diario, y eso no cambió.
+5. ¿Y si los cuatro flujos de muestras no pueden subir su rama? El permiso pasa del `checkout` al paso que sube; se comprueba al
+   lanzarlos a mano. Sin verificar todavía.
+
+**Queda pendiente:** que quien administra pase las direcciones de la variable `ALERT_EMAILS` a un secreto con el mismo nombre y borre
+la variable.
 
 ## 2026-12-25 · Darse de baja borra, y si no borró nada lo dice
 

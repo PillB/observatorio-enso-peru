@@ -31,11 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: '22'
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
       - run: pip install -r python/requirements-dev.txt
@@ -56,11 +56,11 @@ jobs:
       matrix:
         image: ['n8nio/n8n:2.44.4', 'n8nio/n8n:1.123.85']
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: '22'
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
       - run: pip install -r python/requirements.txt
@@ -77,7 +77,7 @@ jobs:
         run: n8n/test/e2e-confirmar.sh "${{ matrix.image }}" "$RUNNER_TEMP/confirmar"
       - name: Collector end to end (ENFEN sources, two runs, fake GitHub API)
         run: n8n/test/e2e.sh "${{ matrix.image }}" "$RUNNER_TEMP/e2e" enfen
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: n8n-e2e-${{ strategy.job-index }}
@@ -101,7 +101,7 @@ jobs:
       matrix:
         parte: [0, 1, 2, 3]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Validation workflow in n8n against its share of the registry sources
         env:
           PARTE: ${{ matrix.parte }}/4
@@ -120,7 +120,7 @@ jobs:
           sed -n '/^{/,$p' "$RUNNER_TEMP/v/out.json" \
             | jq '[.data.resultData.runData.Informe[0].data.main[0][].json]' > "validacion-actions-${{ matrix.parte }}.json"
           jq -r '"Parte " + env.PARTE + ": " + .[0].resultado' "validacion-actions-${{ matrix.parte }}.json" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: n8n-validacion-actions-${{ matrix.parte }}
           path: validacion-actions-${{ matrix.parte }}.json
@@ -131,7 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           pattern: n8n-validacion-actions-*
           merge-multiple: true
@@ -159,7 +159,7 @@ jobs:
             echo "|---|---|---|---|---|---|---|"
             jq -r '.[1:][] | select(.resultado != "OK") | "| \(.veredicto) | \(.alcance) | \(.bloqueo) | \(.http) | \(.id) | \(.url) | \(.nota | gsub("\\|"; "/") | .[0:80]) |"' validacion-actions.json
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: n8n-validacion-actions
           path: validacion-actions.json

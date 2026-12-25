@@ -105,6 +105,11 @@ entra a la lista:
 | El mapa y Mi zona contaban dos veces los avisos 533 y 534 (Telegram y COEN) | La base del nivel que da la tabla no dice el año, y la copia se reconocía por esa frase | `avisoKey` (`lib/avisos.js`) usa el número y el año del aviso |
 | «Lluvia en la selva» no contaba como lluvia: el aviso 528 no estuvo en el boletín | 11 titulares del SENAMHI y del COEN en el histórico | `news.HAZARDS`. De las 118 entradas de los 7 días, los titulares de lluvia pasan de 19 a 20: entra el del aviso 528 y no sale ninguno. «Cesarán», «disminuirán», «sin», «no habrá» y «no se esperan» lluvias no cuentan |
 
+**Un aviso nuevo sale de sus mapas mientras la lista no lo trae.** La lista es de la noche anterior. En cada corrida
+`avisos_mapas.add` pide al GeoServer los mapas de los números que siguen al último de la lista y deja de preguntar tras tres
+seguidos sin mapas. Lo que halla es una entrada como las de la lista, con el nivel, las zonas y los días de los mapas, salvo que un
+mensaje de Telegram o del COEN ya traiga ese aviso. Cuando la lista lo trae, vale la lista.
+
 **La lista del SENAMHI manda.** Cada aviso de la lista, mientras no termine, tiene su propia entrada, con el título, el peligro, el nivel, las fechas y
 los lugares que da el SENAMHI. Lo que lo repite (su canal de Telegram, los boletines del COEN) no es otra entrada: va dentro
 (`copies` en `feed.json`, `sourcefeed.fold_copies`) y la ficha dice «También lo difundió…», con el enlace. Un mensaje no cambia
