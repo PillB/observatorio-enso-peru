@@ -12,7 +12,7 @@ Actualizado: 2026-12-24, 19:15 de Lima.
 | Leptospirosis automática y medición de los daños del INDECI | #245 | En `main` |
 | Total del país que falta a la vista; pruebas en Firefox y Safari | #247 | En `main` |
 | Roles de revisión y regla sobre el lugar en `AGENT.md` | #248 | En `main`: conviene releer `AGENT.md`, sección 8 |
-| Mapa interactivo del Tablero | #250 | En revisión; ya se puede usar desde su rama |
+| Mapa interactivo del Tablero | #250 | En `main`: [descargarlo](https://github.com/PillB/observatorio-enso-peru/blob/main/docs/tablero/mapa/mapa-tablero.html) |
 | Aviso de tormentas a pocas horas, con radar y satélite | Sin PR | En investigación |
 
 ## Decidido
