@@ -120,7 +120,14 @@ incertidumbre. En la lista de alertas, cada aviso con un centro poblado, un río
   departamentos con su nivel desde la nube, sin depender del recolector.
 - Un aviso del SENAMHI que trae su dibujo y no una lista de distritos (precipitaciones de 24 horas, peligro de incendios)
   toma los distritos que su dibujo toca (`senamhi_idesep.drawn_zones`). Antes valía en todo el departamento que su título
-  nombra: una franja de nivel 4 en el norte de Lambayeque ponía «Nivel 4» en todos sus distritos.
+  nombra: una franja de nivel 4 en el norte de Lambayeque ponía «Nivel 4» en todos sus distritos. Si el dibujo no llega al
+  5 % de ningún distrito de un departamento que el aviso nombra, ese departamento toma los distritos que el dibujo toca
+  aunque sea en una celda; si no toca ninguno (el tope de anillos quita los trozos chicos), queda entero. Ningún
+  departamento nombrado se queda sin aviso.
+- «Verde» en el filtro es lo que la fuente declara sin peligro. Un aviso por zonas nunca es «Verde», tampoco donde su nivel
+  aún no empieza.
+- El resumen de arriba dice el nivel más alto **de hoy** y dónde, y aparte el que viene si es mayor. En la versión D, una
+  barra nombra primero los departamentos donde el aviso tiene el nivel de la barra.
 - Un aviso en unos distritos colorea todo el departamento en las versiones A, C y D (el color dice «en
   algún lugar del departamento»). La versión B dibuja cada lugar.
 - El mapa es tan reciente como la última actualización diaria; el pie lo dice.

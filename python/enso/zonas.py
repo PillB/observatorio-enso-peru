@@ -177,6 +177,16 @@ def district_levels(polygons: Iterable[tuple[int, dict]]) -> dict[str, int]:
     return grid().levels(by_level) if by_level else {}
 
 
+def districts_under(polygons: Iterable[dict], dep: str) -> list[str]:
+    """Los distritos de un departamento en que un dibujo cubre al menos una celda, aunque no llegue a ``MIN_SHARE``; si no
+    toca ninguna, todos. Para un departamento que el aviso nombra y que con la regla del 5 % quedaría sin color."""
+    cells: set[int] = set()
+    for geom in polygons:
+        cells |= raster(geometry_rings(geom))
+    mine = {code: own for code, own in grid().cells.items() if code.startswith(dep)}
+    return sorted(code for code, own in mine.items() if not cells.isdisjoint(own)) or sorted(mine)
+
+
 def pack(levels: dict[str, int]) -> dict[str, list[str]]:
     """{distrito: rango} → {"3": [distritos], "2": […], "1": […]} (lo que va en ``feed.json``: un rango por clave)."""
     out: dict[str, list[str]] = {}

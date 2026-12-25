@@ -55,7 +55,7 @@ def drawn_rank(item: dict) -> int:
 def days_over(item: dict, now: datetime) -> bool:
     """Un aviso vigente cuyos días por zonas ya terminaron todos: su nivel más alto era el de un día que pasó, quizá en
     otro lugar, y no se le da a ninguno (``sinMapaHoy`` en zones.js). No es verde: ese nivel no se sabe."""
-    days = [z for z in _days(item) if z.get("levels")]
+    days = [z for z in _days(item) if any(zone_ranks(z.get("levels") or {}))]
     until = moment((item.get("valid") or {}).get("until"))
     return bool(days) and until is not None and until >= now and not zone_days(item, now)
 
@@ -84,6 +84,14 @@ def level_until(ev: dict, dep: str, rank: int, now: datetime) -> tuple[bool, Opt
     if not ends or None in ends:
         return False, None
     return True, _run_on(mine, max(ends))
+
+
+def level_span(ev: dict, dep: str, rank: int, now: datetime) -> tuple[Optional[datetime], Optional[datetime]]:
+    """(desde, hasta) del nivel ``rank`` de un aviso en un departamento, como en ``level_until``. ``desde`` es None si ya
+    corre; ``hasta``, si el aviso no dice cuándo termina."""
+    here = _current([s for s in spans(ev, dep) if s[2] == rank], now)
+    starts = [s[0] for s in here if s[0] and s[0] > now]
+    return min(starts) if starts and len(starts) == len(here) else None, level_until(ev, dep, rank, now)[1]
 
 
 def _current(mine: list[Span], now: datetime) -> list[Span]:

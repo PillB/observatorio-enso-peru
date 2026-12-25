@@ -32,7 +32,7 @@ const NO_MAP = { code: 'sin-mapa-hoy', label: 'Sin nivel para hoy', why: 'el avi
 /** Un aviso vigente cuyos días por zonas ya terminaron todos: su nivel más alto era el de un día que pasó, quizá en otro
  * lugar, y no se le da a ninguno (``plazos.days_over``). No es «verde»: ese nivel no se sabe. Los demás, tal cual. */
 export function sinMapaHoy(it, now = Date.now()) {
-  const days = (it?.detail?.zones || []).filter((z) => z?.levels);
+  const days = (it?.detail?.zones || []).filter((z) => zoneRanks(z?.levels).length);
   const over = days.length > 0 && Date.parse(it.valid?.until) >= now && !days.some((z) => live(z, now));
   return over ? { ...it, severity: null, levelStatus: NO_MAP, levelConflict: null } : it;
 }

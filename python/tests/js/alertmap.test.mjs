@@ -431,7 +431,7 @@ it('un aviso sin nivel vigente hoy con uno rojo próximo: gris con rayas rojas; 
 // El aviso N° 522-2026 del SENAMHI tal como lo publicó el sitio el 20 de diciembre de 2026 (data/feed.json): un aviso
 // por zonas, rojo (nivel 4) solo en parte del norte y amarillo u naranja en otros 11 departamentos. Las zonas rojas del
 // 20 de diciembre (hora de Lima), leídas a mano en el archivo: 06 Cajamarca, 14 Lambayeque, 20 Piura, 24 Tumbes.
-const { peakDeps, topText, scopeNote } = await import('../../../public/assets/js/alertmap.js');
+const { peakDeps, highestText, scopeNote, tipHtml, timeline, filterItems } = await import('../../../public/assets/js/alertmap.js');
 const fs = await import('node:fs');
 const A522 = JSON.parse(fs.readFileSync(new URL('../fixtures/alertas-mapa/aviso-senamhi-522-2026-zonas.json', import.meta.url)));
 
@@ -440,9 +440,60 @@ it('el resumen del mapa nombra solo los departamentos donde el aviso llega a su 
   const a = prepare({ groups: [{ id: 'alertas', items: [A522] }] }, now).alerts[0];
   assert.equal(a.deps.length, 15); // el aviso toca 15 departamentos
   assert.deepEqual(peakDeps(a), ['06', '14', '20', '24']);
-  const txt = String(topText(a));
+  const txt = String(highestText([a]));
   assert.match(txt, / en Cajamarca, Lambayeque, Piura y 1 más\./);
   assert.doesNotMatch(txt, /Áncash|Apurímac|y 12 más/);
+});
+
+// El mismo aviso real la noche en que aún no era rojo en ninguna parte (18 de diciembre, 23:50 en Lima).
+it('«Verde» no lista un aviso naranja o rojo que aún no empieza en un lugar, ni en el filtro ni en la lista de abajo', () => {
+  for (const at of ['2026-12-18T04:00:00Z', '2026-12-19T04:50:00Z', '2026-12-21T01:50:00Z']) {
+    const { alerts } = prepare({ groups: [{ id: 'alertas', items: [A522] }] }, Date.parse(at));
+    const [a] = alerts;
+    assert.ok(a.zones.size, at);
+    const f = (nivel, dep = '') => ({ dep, fase: '', nivel, edad: '' });
+    for (const none of ['0', 'sin']) {
+      assert.deepEqual([hasNivel(a, none), matches(a, f(none)), aggregate(alerts, none)], [false, false, {}], at);
+      for (const d of a.deps) assert.equal(matches(a, f(none, d)), false, `${at} ${d}`);
+      assert.deepEqual(filterItems([A522], f(none), Date.parse(at)), []);
+    }
+  }
+  // El verde de la fuente (nivel 1, sin zonas) sí es «Verde».
+  const green = prepare({ groups: [{ id: 'alertas', items: [{ ...RATED, id: 'v', severity: { ...RATED.severity, rank: 0 } }] }] }, NOW).alerts[0];
+  assert.deepEqual([hasNivel(green, '0'), hasNivel(green, '3')], [true, false]);
+});
+
+// Sintético: naranja hoy en Piura (20) y rojo mañana en Tumbes (24); amarillo los dos días en Amazonas (01).
+const RISING = { ...RATED, id: 'sube', institution: 'SENAMHI', severity: { ...RATED.severity, label: 'Nivel 4' }, geo: { places: ['01', '20', '24'].map((code) => ({ code, level: 'departamento', name: code })) },
+  detail: { zones: [
+    { from: '2026-10-21T05:00:00Z', until: '2026-10-22T04:59:59Z', levels: { 2: ['200101'], 1: ['010101'] } },
+    { from: '2026-10-22T05:00:00Z', until: '2026-10-23T04:59:59Z', levels: { 3: ['240101'], 1: ['010101'] } }] } };
+const text = (h) => String(h).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+
+it('el resumen dice el nivel de hoy donde es hoy, y aparte el más alto que viene', () => {
+  const { alerts } = prepare({ groups: [{ id: 'alertas', items: [RISING] }] }, NOW);
+  assert.match(text(highestText(alerts)), /^El nivel más alto ahora: Naranja de SENAMHI en Piura\. Más alto en los próximos días: Nivel 4 de SENAMHI en Tumbes\.$/);
+  // Con un departamento elegido, los suyos.
+  assert.match(text(highestText(alerts, '01')), /^El nivel más alto ahora: Amarillo de SENAMHI en Amazonas\.$/);
+  assert.match(text(highestText(alerts, '24')), /^El nivel más alto en los próximos días: Nivel 4 de SENAMHI en Tumbes\.$/);
+  // Uno que ya venció no es el más alto de ahora.
+  assert.equal(text(highestText(prepare({ groups: [{ id: 'alertas', items: [RISING] }] }, NOW + 9 * 864e5).alerts)), '');
+});
+
+it('en la línea de tiempo una barra roja nombra primero donde el aviso es rojo, y con un departamento elegido lleva su nivel', () => {
+  const { alerts } = prepare({ groups: [{ id: 'alertas', items: [RISING] }] }, NOW);
+  const row = (dep) => { const h = String(timeline(alerts, { dep, fase: '', nivel: '', edad: '' }, NOW)); return [/tl-lbl">([^<]+)/.exec(h)[1].trim(), /tl-bar b-(\w+)/.exec(h)[1], /data-dep="(\d+)"/.exec(h)[1]]; };
+  assert.deepEqual(row(''), ['Tumbes, Piura +1', 'r3', '24']);
+  assert.deepEqual(row('01'), ['Amazonas, Tumbes +1', 'r1', '01']);
+});
+
+it('el cuadro de un departamento muestra primero el aviso que le da el color', () => {
+  const item = (id, zones) => ({ ...RISING, id, title: `Aviso ${id}`, detail: { zones: [{ ...RISING.detail.zones[0], levels: zones }] } });
+  const plain = { ...RATED, id: 'aqui', title: 'Aviso aqui', severity: { ...RATED.severity, rank: 2, label: 'Naranja' }, geo: { places: [{ code: '01', level: 'departamento', name: 'Amazonas' }] } };
+  const lejos = ['a', 'b', 'c'].map((id) => item(id, { 3: ['240101'], 1: ['010101'] }));
+  const { alerts } = prepare({ groups: [{ id: 'alertas', items: [...lejos, plain] }] }, NOW);
+  const shown = [...String(tipHtml('Amazonas', alerts, { code: '01' })).matchAll(/amap-tip-t">([^<]+)/g)].map((m) => m[1].trim());
+  assert.equal(shown[0], 'Aviso aqui');
 });
 
 it('un aviso próximo se resume por el nivel más alto que viene', () => {

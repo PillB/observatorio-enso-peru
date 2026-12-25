@@ -73,10 +73,12 @@ const unrated = (a) => !rankOf(a) && !a.zones?.size;
 export const nivelKey = (a) => (a.sev ? String(Math.max(0, a.sev.rank || 0)) : zoneTop(a) ? String(zoneTop(a)) : 'sin');
 
 /** ¿Tiene el aviso ese nivel (``nivel``, una clave de NIVELES) en ese departamento, hoy o en los próximos días? Uno por
- * zonas es rojo en Piura y amarillo en Lima: «Rojo» lo muestra en Piura y no en Lima. Sin departamento, en alguno. */
+ * zonas es rojo en Piura y amarillo en Lima: «Rojo» lo muestra en Piura y no en Lima. Sin departamento, en alguno. Nunca
+ * es «Verde»: donde su nivel aún no empieza hoy no tiene ninguno, y «Verde» listaba avisos rojos de mañana. */
 export function hasNivel(a, nivel, dep = '') {
   if (!a.zones?.size) return nivelKey(a) === nivel;
   const n = Number(nivel);
+  if (!(n > 0)) return false;
   return (dep ? [dep] : a.deps).some((d) => rankNow(a, d) === n || (rankLater(a, d) === n && n > rankNow(a, d)));
 }
 
@@ -281,23 +283,28 @@ export function levelsNote(levels, now = Date.now()) {
   return html`Los niveles de los avisos del SENAMHI salen de su <a href="${safeUrl(levels.url)}" rel="noopener" target="_blank">tabla de avisos</a>, copiada desde el Perú el ${when(levels.copyAt)}${copy ? html` (<a href="${copy}" rel="noopener" target="_blank">copia</a>)` : ''}.${h > 36 ? html` <strong>Esa copia tiene ${ago(levels.copyAt, now).replace('hace ', '')}: los avisos emitidos después pueden faltar o figurar sin nivel.</strong>` : ''} `;
 }
 
-function summary(m, alerts) {
+/** El aviso con el nivel más alto que se da en un lugar (``code``; '' es todo el país) según ``at`` (``rankNow`` o
+ * ``rankLater``), y ese nivel; null si ninguno tiene. Un aviso rojo solo mañana no es el más alto de hoy. */
+function highest(alerts, at, code) {
+  return alerts.filter((a) => ACTIVE.has(a.phase)).sort(byPrio)
+    .reduce((m, a) => (at(a, code) > (m?.rank || 0) ? { a, rank: at(a, code) } : m), null);
+}
+
+function summary(m, alerts, dep = '') {
   const now = alerts.filter((a) => a.phase === 'vigente' || a.phase === 'en-curso');
   const soon = alerts.filter((a) => a.phase === 'proxima');
   const rep = alerts.filter((a) => a.phase === 'ocurrido');
-  const top = [...now, ...soon].filter(rankOf).sort(byPrio)[0];
   const parts = [];
   if (!alerts.length) return 'No hay avisos ni reportes con este filtro.';
   parts.push(html`<strong>${now.length}</strong> ${now.length === 1 ? 'aviso vigente o situación en curso' : 'avisos vigentes o situaciones en curso'}`);
   parts.push(html`<strong>${soon.length}</strong> ${soon.length === 1 ? 'próximo' : 'próximos'}`);
   parts.push(html`<strong>${rep.length}</strong> ${rep.length === 1 ? 'reporte de daños' : 'reportes de daños'}`);
-  return html`${parts[0]}, ${parts[1]} y ${parts[2]}.${top ? topText(top) : ''}`;
+  return html`${parts[0]}, ${parts[1]} y ${parts[2]}.${highestText(alerts, dep)}`;
 }
 
-/** Los departamentos donde un aviso llega a su nivel más alto: hoy si está vigente, en los próximos días si es
- * próximo. Un aviso por zonas que es rojo en Piura y amarillo en Amazonas no se anuncia como rojo en Amazonas. */
-export function peakDeps(a) {
-  const at = a.phase === 'proxima' ? rankLater : rankNow;
+/** Los departamentos donde un aviso llega a su nivel más alto, hoy (``rankNow``) o en los próximos días (``rankLater``). Un
+ * aviso por zonas que es rojo en Piura y amarillo en Amazonas no se anuncia como rojo en Amazonas. */
+export function peakDeps(a, at = a.phase === 'proxima' ? rankLater : rankNow) {
   const ranks = a.deps.map((d) => [d, at(a, d)]);
   const peak = Math.max(0, ...ranks.map(([, n]) => n));
   return ranks.filter(([, n]) => n === peak).map(([d]) => d);
@@ -305,8 +312,17 @@ export function peakDeps(a) {
 
 const namedDeps = (deps) => (deps.length ? ` en ${deps.slice(0, 3).map((d) => DEP_NAMES[d]).join(', ')}${deps.length > 3 ? ` y ${deps.length - 3} más` : ''}` : '');
 
-/** «El nivel más alto ahora: Nivel 4 de SENAMHI en Piura, Tumbes…»: solo donde el aviso tiene ese nivel. */
-export const topText = (top) => html` El nivel más alto ${top.phase === 'proxima' ? 'que se espera' : 'ahora'}: ${levelChip(top, { small: true })} de ${top.inst}${namedDeps(peakDeps(top))}.`;
+/** El nivel ``rank`` de un aviso: con las palabras de la institución si es el del aviso; si no, el color que tiene allí. */
+const chipAt = (a, rank) => (rank === rankOf(a) ? levelChip(a, { small: true }) : zoneChip(rank));
+
+/** «El nivel más alto ahora: Naranja de SENAMHI en Piura, Tumbes… En los próximos días: Nivel 4 de SENAMHI en…»: cada
+ * nivel solo donde y cuando el aviso lo tiene. Con un departamento elegido (``dep``), los de ese departamento. */
+export function highestText(alerts, dep = '') {
+  const now = highest(alerts, rankNow, dep), later = highest(alerts, rankLater, dep);
+  const where = (x, at) => html`${chipAt(x.a, x.rank)} de ${x.a.inst}${namedDeps(dep ? [dep] : peakDeps(x.a, at))}`;
+  const up = later && later.rank > (now?.rank || 0);
+  return html`${now ? html` El nivel más alto ahora: ${where(now, rankNow)}.` : ''}${up ? html` ${now ? 'Más alto en' : 'El nivel más alto en'} los próximos días: ${where(later, rankLater)}.` : ''}`;
+}
 
 function stateText(list, code = '') {
   const st = depState(list, code);
@@ -375,8 +391,9 @@ function hereText(a, code) {
   return `${RANK_NAME[n]} hoy${l > n ? `, ${RANK_NAME[l]} en los próximos días` : ''}`;
 }
 
-function tipHtml(title, list, { foot = 'Clic o Enter: ver sus avisos y noticias abajo', code = '', open = false } = {}) {
-  const items = [...list].sort(byPrio);
+export function tipHtml(title, list, { foot = 'Clic o Enter: ver sus avisos y noticias abajo', code = '', open = false } = {}) {
+  // Los tres primeros, por el nivel que tienen aquí: uno rojo en otra parte no tapa al que es rojo en este lugar.
+  const items = [...list].sort((x, y) => (code ? ACTIVE.has(y.phase) - ACTIVE.has(x.phase) || rankIn(y, code) - rankIn(x, code) : 0) || byPrio(x, y));
   const n = (ph) => items.filter((a) => ph.includes(a.phase)).length;
   const approx = (a) => !a.it.geo?.reviewed && a.places.some(isApprox);
   return html`${title ? html`<div class="amap-tip-h"><strong>${title}</strong></div>` : ''}
@@ -637,7 +654,7 @@ function depRanking(alerts, f, limit = 10) {
   })}</ol>`;
 }
 
-function timeline(alerts, f, now) {
+export function timeline(alerts, f, now) {
   const t0 = now - 24 * H, t1 = now + 96 * H;
   const pos = (t) => Math.max(0, Math.min(100, ((t - t0) / (t1 - t0)) * 100));
   const rows = alerts.filter((a) => matches(a, f) && (ACTIVE.has(a.phase) || a.phase === 'vencida'))
@@ -655,12 +672,15 @@ function timeline(alerts, f, now) {
   }
   const shown = rows.slice(0, 14);
   // El nombre accesible empieza por lo que se ve en la fila (departamentos e institución), WCAG 2.5.3.
-  const tlWhere = (a) => (a.deps.length ? a.deps.slice(0, 2).map((d) => DEP_NAMES[d]).join(', ') + (a.deps.length > 2 ? ` +${a.deps.length - 2}` : '') : 'Sin departamento');
+  // Nombra primero donde el aviso tiene el nivel de la barra: en orden de código, una barra roja decía «Amazonas, Áncash».
+  const tlDeps = (a) => [...a.deps].sort((x, y) => (y === f.dep) - (x === f.dep) || rankIn(a, y) - rankIn(a, x));
+  const tlRank = (a) => (f.dep && a.deps.includes(f.dep) ? rankIn(a, f.dep) : rankOf(a));
+  const tlWhere = (a) => (a.deps.length ? tlDeps(a).slice(0, 2).map((d) => DEP_NAMES[d]).join(', ') + (a.deps.length > 2 ? ` +${a.deps.length - 2}` : '') : 'Sin departamento');
   return html`<div class="amap-tl" role="group" aria-label="Avisos entre ayer y los próximos cuatro días">
     <div class="tl-axis" aria-hidden="true">${days.map((d) => html`<span style="left:${pos(d)}%">${fmtDay.format(new Date(d + 12 * H))}</span>`)}<span class="tl-now" style="left:${pos(now)}%">ahora</span></div>
-    <ol class="tl-rows">${shown.length ? shown.map(({ a, a0, a1 }) => html`<li><button type="button" title="${a.title}" class="tl-row${f.dep && a.deps.includes(f.dep) ? ' on' : ''}" data-dep="${a.deps[0] || ''}" data-id="${a.id}" aria-label="${tlWhere(a)} ${a.inst}: ${a.title}. ${phaseText(a)}">
+    <ol class="tl-rows">${shown.length ? shown.map(({ a, a0, a1 }) => html`<li><button type="button" title="${a.title}" class="tl-row${f.dep && a.deps.includes(f.dep) ? ' on' : ''}" data-dep="${tlDeps(a)[0] || ''}" data-id="${a.id}" aria-label="${tlWhere(a)} ${a.inst}: ${a.title}. ${phaseText(a)}">
       <span class="tl-lbl">${tlWhere(a)} <small>${a.inst}</small></span>
-      <span class="tl-track"><span class="tl-bar b-${rankOf(a) ? `r${rankOf(a)}` : 'un'}${a.phase === 'vencida' ? ' past' : ''}${a.kind !== 'pronostico' && !a.valid ? ' state' : ''}" style="left:${pos(a0)}%;width:${Math.max(1.2, pos(a1) - pos(a0))}%"></span><span class="tl-nowline" style="left:${pos(now)}%"></span></span></button></li>`)
+      <span class="tl-track"><span class="tl-bar b-${tlRank(a) ? `r${tlRank(a)}` : 'un'}${a.phase === 'vencida' ? ' past' : ''}${a.kind !== 'pronostico' && !a.valid ? ' state' : ''}" style="left:${pos(a0)}%;width:${Math.max(1.2, pos(a1) - pos(a0))}%"></span><span class="tl-nowline" style="left:${pos(now)}%"></span></span></button></li>`)
       : html`<li class="muted small">Ningún aviso con vigencia entre ayer y los próximos cuatro días con este filtro.</li>`}</ol>
     ${rows.length > shown.length ? html`<p class="muted small">y ${rows.length - shown.length} avisos más; use los filtros para verlos.</p>` : ''}</div>`;
 }
@@ -993,7 +1013,7 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
       : act.dataset.f ? `[data-f="${act.dataset.f}"][data-v="${act.dataset.v}"]` : act.id ? `#${act.id}` : act.dataset.fase ? `.cell[data-fase="${act.dataset.fase}"][data-nivel="${act.dataset.nivel}"]` : '');
     el.innerHTML = String(html`<section class="card amap amap-v${vista === 'resumen' ? v : vista}" aria-labelledby="amap-h" data-tour-id="alert-map">
       <div class="amap-head"><div><h2 id="amap-h">Mapa de alertas y avisos oficiales</h2>
-        <p class="amap-sum" aria-live="polite">${summary(model, vis.filter((a) => !f.dep || a.deps.includes(f.dep)))}</p>
+        <p class="amap-sum" aria-live="polite">${summary(model, vis.filter((a) => !f.dep || a.deps.includes(f.dep)), f.dep)}</p>
         <p class="amap-scope small">${scopeNote(model.generatedAt)}</p></div>
         <div class="amap-tools"><div class="hz-views amap-views" role="group" aria-label="Vista del mapa"><div class="seg">${viewBtn('resumen')}</div><span class="hz-views-l" aria-hidden="true">Detalle</span><div class="seg">${VIDS.slice(1).map(viewBtn)}</div></div>
         ${vista === 'resumen' ? html`<label class="amap-ver"><span>Versión del mapa</span><select id="amap-ver">${VARIANTS.map(([k, l]) => html`<option value="${k}" ${k === v ? 'selected' : ''}>Versión ${k}: ${l}</option>`)}</select></label>` : ''}</div></div>

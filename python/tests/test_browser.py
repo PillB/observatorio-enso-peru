@@ -1499,6 +1499,52 @@ def test_boletin_shows_the_published_counts_order_and_sources(site, browser, bol
     ctx.close()
 
 
+def test_the_bulletin_left_open_past_midnight_changes_by_itself(site, browser):
+    """Los avisos reales del 24 de diciembre, con la pestaña abierta desde las 23:55: a las 00:00 Cajamarca pasa de rojo a
+    naranja y quedan tres en rojo, sin recargar, en los contadores, el mapa, el departamento elegido y el texto para
+    compartir. Con la imagen del corte no se comparte ese texto: su mapa todavía tiene cinco en rojo."""
+    from datetime import timezone
+    from urllib.parse import unquote
+
+    from enso import boletin as B
+
+    items = json.loads((Path(__file__).parent / "fixtures" / "alertas-mapa" / "avisos-rojos-2026-12-24.json").read_text(encoding="utf-8"))
+    off = json.loads((BOL_FIX / "oficial-2026-11-10.json").read_text(encoding="utf-8"))
+    esc = json.loads((BOL_FIX / "escenario-distritos-2026-11-10.json").read_text(encoding="utf-8"))
+    doc = B.build({"groups": [{"id": "alertas", "items": items}]}, off["official"], esc,
+                  datetime(2026, 12, 25, 3, 29, 16, tzinfo=timezone.utc), None, off["freshness"])
+    doc["publicationId"] = json.loads((site[1] / "data" / "dashboard.json").read_text(encoding="utf-8"))["publicationId"]
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    ctx.add_init_script("localStorage.setItem('enso-vista-boletin', JSON.stringify({v: 'mapa', chosen: true, at: '2000-01-01'}));"
+                        "navigator.canShare = () => true; navigator.share = (d) => { window.__shared = {files: (d.files || []).length, text: d.text}; return Promise.resolve(); };")
+    body = json.dumps(doc, ensure_ascii=False)
+    ctx.route("**/data/boletin.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=body))
+    ctx.route("**/data/boletin.png*", lambda r: r.fulfill(status=200, content_type="image/png", body=b"png"))
+    pg = ctx.new_page()
+    errors = _errors(pg)
+    try:
+        pg.clock.install(time="2026-12-25T04:55:00Z")
+        go(pg, site[0], "boletin?dep=06")
+        red, cajamarca = pg.locator(".bol-count.bc-r3 strong"), pg.locator(".bol-svg [data-dep='06']")
+        shared = lambda: unquote(pg.locator("#bol-wa").get_attribute("href"))  # noqa: E731
+        expect(red).to_have_text("5", timeout=15000)
+        expect(cajamarca).to_have_attribute("aria-label", re.compile("^Cajamarca: Rojo"))
+        expect(pg.locator("#bol-dep .bol-depcard")).to_contain_text("Rojo")
+        assert "Departamentos: 5 en rojo" in shared() and pg.locator(".bol-moment").count() == 0
+        pg.clock.fast_forward("00:06:00")
+        expect(red).to_have_text("3")
+        expect(cajamarca).to_have_attribute("aria-label", re.compile("^Cajamarca: Naranja"))
+        expect(pg.locator("#bol-dep .bol-depcard")).to_contain_text("Naranja")
+        expect(pg.locator(".bol-moment")).to_contain_text("vie 25 dic")
+        assert "Niveles desde el vie 25 dic, 00:00" in shared() and "Departamentos: 3 en rojo" in shared()
+        pg.locator("#bol-share").click()
+        sent = pg.evaluate("window.__shared")
+        assert sent["files"] == 0 and "3 en rojo" in sent["text"]
+        assert not errors, errors
+    finally:
+        ctx.close()
+
+
 @pytest.mark.parametrize("variant", ["mapa", "mosaico"])
 def test_boletin_map_selects_a_department_and_switches_form(site, browser, bol, variant):
     ctx, pg = _bol_page(browser, site, bol, variant=variant)

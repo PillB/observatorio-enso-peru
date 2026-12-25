@@ -789,7 +789,8 @@ export const boletinView = {
       }
       share.addEventListener('click', () => {
         const data = { title: `Boletín El Niño N° ${doc.edition}`, text: doc.whatsapp || '' };
-        navigator.share(file ? { ...data, files: [file] } : { ...data, url: `${location.origin}${location.pathname}#/boletin` }).catch(() => {});
+        // La imagen es la del corte: pasada la hora en que cambia un nivel, su mapa ya no es el del texto.
+        navigator.share(file && !doc.momentAt ? { ...data, files: [file] } : { ...data, url: `${location.origin}${location.pathname}#/boletin` }).catch(() => {});
       });
     }
     $('#bol-print')?.addEventListener('click', () => window.print());

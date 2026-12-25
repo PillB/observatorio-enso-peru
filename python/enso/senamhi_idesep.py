@@ -466,7 +466,8 @@ def _give_zones(a: dict, by_day: dict[str, list[dict]]) -> bool:
 def drawn_zones(alerts: list[dict]) -> int:
     """Da a cada aviso de una capa del SENAMHI que trae su dibujo (precipitaciones para 24 horas, peligro de incendios)
     los distritos que ese dibujo cubre, con su nivel. Sin esto el aviso valía en todo el departamento que su título
-    nombra: una franja de nivel 4 en el norte de Lambayeque ponía «Nivel 4» en todos sus distritos. Devuelve cuántos."""
+    nombra: una franja de nivel 4 en el norte de Lambayeque ponía «Nivel 4» en todos sus distritos. Ningún departamento
+    que el aviso nombra se queda sin distritos (``_keep_named``). Devuelve cuántos avisos recibieron zonas."""
     from .zonas import pack
 
     done = 0
@@ -476,9 +477,22 @@ def drawn_zones(alerts: list[dict]) -> int:
             continue
         levels = _layer_levels([a])
         if levels:
+            _keep_named(a, levels)
             d["zones"] = [{"from": v.get("from"), "until": v.get("until"), "levels": pack(levels)}]
             done += 1
     return done
+
+
+def _keep_named(a: dict, levels: dict[str, int]) -> None:
+    """Un departamento que el aviso nombra y cuyo dibujo no cubre el 5 % de ningún distrito, o cuyos trozos quitó el tope
+    de anillos (``geopoly.cap_rings``), desaparecía del mapa y del Boletín: queda con los distritos que el dibujo toca o,
+    si no toca ninguno, entero, como antes de tener zonas."""
+    from .zonas import districts_under
+
+    named = {str(p.get("code") or "")[:2] for p in (a.get("geo") or {}).get("places") or []}
+    shapes = [{"type": "Polygon", "coordinates": sh.get("rings") or []} for sh in a["detail"]["shapes"]]
+    for dep in sorted(named - {c[:2] for c in levels} - {""}):
+        levels.update({c: _rank_of(a) for c in districts_under(shapes, dep)})
 
 
 def short_term(alerts: list[dict]) -> int:

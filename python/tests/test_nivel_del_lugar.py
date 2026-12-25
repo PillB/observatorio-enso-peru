@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from enso import boletin as B
-from enso import plazos, senamhi_idesep
+from enso import hazardparse, plazos, senamhi_idesep
 
 HERE = Path(__file__).parent
 AVISOS = json.loads((HERE / "fixtures" / "alertas-mapa" / "avisos-rojos-2026-12-24.json").read_text(encoding="utf-8"))
@@ -297,6 +297,103 @@ def test_a_drawn_warning_covers_only_the_districts_of_its_drawing():
     # Olmos (140307) está bajo el dibujo; Chiclayo (140101), a 60 km al sur, no.
     assert "140307" in zone["levels"]["3"] and "140101" not in zone["levels"]["3"]
     assert senamhi_idesep.drawn_zones([a]) == 0  # ya tiene zonas
+
+
+def _count(a: dict, deps: tuple[str, ...]) -> list[int]:
+    """Cuántos distritos de cada departamento quedan en las zonas en rojo de un aviso dibujado."""
+    red = a["detail"]["zones"][0]["levels"]["3"]
+    return [sum(c.startswith(d) for c in red) for d in deps]
+
+
+def test_a_named_department_never_drops_out_of_a_drawn_warning():
+    """La capa real de peligro de incendios nombra cinco departamentos con peligro extremo. El dibujo no llega al 5 % de
+    ningún distrito de Ica (11) ni de Tacna (23): al tomar los distritos del dibujo, los dos se quedaban sin aviso."""
+    it = hazardparse.parse_arcgis((HERE / "fixtures" / "sources" / "news-senamhi-incendios.json").read_bytes(), "https://x.pe/").items[0]
+    a = _drawn(it["ubigeo"], it["shapes"])
+    assert "extremo" in it["title"] and sorted(it["ubigeo"]) == ["04", "11", "15", "18", "23"]
+    assert {c[:2] for c in senamhi_idesep._layer_levels([a])} == {"04", "15", "18"}
+    senamhi_idesep.drawn_zones([a])
+    # Con los distritos que el dibujo toca, no con el departamento entero.
+    assert 0 not in _count(a, ("04", "15", "18")) and _count(a, ("11", "23")) == [1, 1]
+
+
+def test_a_named_department_that_the_drawing_does_not_touch_stays_whole():
+    """Sintético: el aviso nombra Tumbes y su dibujo está en Lambayeque. Tumbes queda con sus 13 distritos, como sin zonas."""
+    ring = [[-80.2, -6.2], [-79.6, -6.2], [-79.6, -5.8], [-80.2, -5.8], [-80.2, -6.2]]
+    far = _drawn(["14", "24"], [{"rings": [ring]}])
+    senamhi_idesep.drawn_zones([far])
+    assert _count(far, ("24", "10")) == [13, 0]
+
+
+def _drawn(deps: list[str], shapes: list[dict]) -> dict:
+    return {"kind": "pronostico", "phaseAtPublication": "vigente", "severity": {"rank": 3},
+            "valid": {"from": "2026-12-24T17:00:00Z", "until": "2026-12-25T17:00:00Z"},
+            "geo": {"places": [{"code": c, "level": "departamento"} for c in deps]}, "detail": {"shapes": shapes}}
+
+
+@pytest.mark.parametrize("empty", [{}, {"2": []}])
+def test_a_day_whose_map_covers_no_district_does_not_bring_back_yesterdays_level(empty):
+    """Rojo el 24 en Piura; el mapa del 25 existe y no llega a cubrir ningún distrito. El 25 el aviso no da nivel a nadie:
+    ni el Boletín ni la página vuelven al nivel del aviso entero en todos los departamentos que nombra."""
+    day = lambda d, levels: {"from": f"2026-12-{d}T05:00:00Z", "until": f"2026-12-{d + 1}T04:59:59Z", "levels": levels}  # noqa: E731
+    it = _made(901, "20", 3, 40, [day(24, {"3": ["200101"]}), day(25, empty)])
+    assert plazos.days_over(it, MEDIANOCHE) and not plazos.days_over(it, CORTE)
+    assert [_by_code(B.build(_feed([it]), None, None, t))["20"]["rank"] for t in (CORTE, MEDIANOCHE)] == [3, 0]
+    js = "import('./public/assets/js/lib/zones.js').then(m => console.log(JSON.stringify(m.sinMapaHoy(%s, %d).severity)))"
+    out = subprocess.run(["node", "-e", js % (json.dumps(it), MEDIANOCHE.timestamp() * 1000)], cwd=HERE.parents[1],
+                         capture_output=True, text=True, timeout=60)
+    assert out.stdout.strip() == "null", out.stderr
+
+
+def _news(doc: dict) -> str:
+    return next(x for x in doc["headline"] if x["id"] == "avisos")["text"]
+
+
+def test_a_text_never_gives_a_warnings_level_to_a_place_that_does_not_have_it():
+    """«Nuevo aviso (nivel 4): lluvias en Amazonas, Áncash y Apurímac»: eran los tres primeros por orden, y ninguno
+    estaba en rojo. Los cinco en rojo del N° 533, cada grupo con el día en que su rojo termina, contados de las zonas."""
+    before = B.build(_feed([]), None, None, CORTE - timedelta(hours=12))
+    doc = B.build(_feed(AVISOS[:1]), None, None, CORTE, before)
+    new = next(c["text"] for c in doc["changes"] if c["rule"] == "aviso-nuevo")
+    want = ("en Cajamarca y La Libertad, hasta jue 24 dic, 23:59; en Lambayeque, hasta vie 25 dic, 23:59; "
+            "en Piura y Tumbes, hasta sáb 26 dic, 23:59")
+    assert want in new and want in _news(doc) and want in doc["whatsapp"]
+    # Cada departamento en su grupo: el día que dice es el último en que las zonas lo tienen en rojo.
+    for dep, end in (("06", 24), ("13", 24), ("14", 25), ("20", 26), ("24", 26)):
+        noon = [d for d in (24, 25, 26) if _expected(AVISOS[:1], datetime(2026, 12, d, 17, tzinfo=timezone.utc)).get(dep) == 3]
+        assert noon[-1] == end, dep
+
+
+def test_a_level_that_the_maps_never_give_is_not_pinned_to_a_place():
+    """Sintético: la institución dice rojo y sus mapas dan naranja en Piura. Y un aviso sin zonas, con todos sus lugares."""
+    day = {"levels": {"2": ["200101"], "1": ["150101"]}}
+    said = B.events(_feed([_made(901, "20", 3, 30, [day])]), CORTE)[0][0]
+    assert said["rank"] == 3 and B.where_when(said, CORTE) == " en Piura, hasta sáb 26 dic, 04:29 (en sus mapas, naranja)"
+    whole = {"deps": ["15", "20"], "rank": 3, "from": None, "until": None, "zoneDays": []}
+    assert B.where_when(whole, CORTE) == " en Lima y Piura"
+    assert B.where_when({**whole, "from": (CORTE + timedelta(hours=8)).isoformat()}, CORTE) == " en Lima y Piura, desde vie 25 dic, 06:29"
+
+
+def test_the_shared_text_after_midnight_says_since_when_and_drops_what_no_longer_holds():
+    """A las 00:00 el texto decía «Cajamarca sube a rojo» y debajo, con el título «Ahora», Cajamarca en naranja."""
+    before = B.build(_feed([]), None, None, CORTE - timedelta(hours=12))
+    doc = B.build(_feed(AVISOS), None, None, CORTE, before)
+    first = doc["moments"][0]["whatsapp"]
+    assert "*Qué cambió:*" in doc["whatsapp"] and "*Ahora:*" in doc["whatsapp"] and "Niveles desde" not in doc["whatsapp"]
+    assert "Qué cambió" not in first and "*Ahora:*" not in first and "Cajamarca" not in first
+    lines = first.split("\n")
+    assert lines[lines.index("*Niveles desde el vie 25 dic, 00:00:*") + 1].startswith("Departamentos: 3 en rojo")
+
+
+def test_the_counts_say_which_ones_have_not_started_and_the_text_says_what_is_coming():
+    """Sintético: Lima amarillo hoy y rojo mañana; Tacna, nada hoy y rojo mañana. «2 en rojo» de hoy sería falso, y callar
+    que Lima llega a rojo, también."""
+    day = lambda d, levels: {"from": f"2026-12-{d}T05:00:00Z", "until": f"2026-12-{d + 1}T04:59:59Z", "levels": levels}  # noqa: E731
+    doc = B.build(_feed([_made(901, "15", 3, 40, [day(24, {"1": ["150101"]}), day(25, {"3": ["150101", "230101"]})])]), None, None, CORTE)
+    assert "Departamentos: 1 en rojo, 0 en naranja, 1 en amarillo (en 1 de ellos todavía no empieza)." in doc["whatsapp"]
+    assert "Llega a rojo en los próximos días: Lima." in doc["whatsapp"] and "(en 1 de ellos todavía no empieza)." in doc["summary"]
+    after = doc["moments"][0]
+    assert "2 en rojo, 0 en naranja, 0 en amarillo." in after["whatsapp"] and "todavía" not in after["summary"] + after["whatsapp"]
 
 
 def test_a_level_that_goes_on_the_next_day_ends_when_the_last_day_ends():

@@ -54,6 +54,15 @@ corte. Un departamento cuyo último aviso vence sin que haya una edición nueva 
 atenuado, y se cuenta aparte («los avisos ya vencieron: falta la próxima actualización»). Los correos no usan los
 momentos: llevan los niveles del corte de su edición.
 
+**Los textos.** Una frase que nombra un aviso con su nivel dice solo los departamentos que lo tienen, con el día en que
+termina en cada uno (`where_when`): «Nuevo aviso rojo del SENAMHI: lluvias intensas en Cajamarca y La Libertad, hasta jue 24
+dic, 23:59; en Lambayeque, hasta vie 25 dic, 23:59; en Piura y Tumbes, hasta sáb 26 dic, 23:59». Antes nombraba los tres
+primeros departamentos del aviso por orden, que podían estar en amarillo, con el fin del aviso entero. Si la institución dice un
+nivel y ninguno de sus mapas lo da, la frase lo aclara («en sus mapas, naranja»). Los contadores suman los avisos próximos,
+así que dicen cuántos todavía no empiezan. El texto para compartir dice además qué departamentos llegan a rojo en los
+próximos días y, en un momento posterior al corte, desde qué hora son los niveles («Niveles desde el vie 25 dic, 00:00»); ese
+texto no trae «Qué cambió», que cuenta lo del corte, y no se manda con la imagen, que también es la del corte.
+
 Un mismo aviso del
 SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»). El mapa de alertas del sitio cuenta los
 avisos de todos los peligros; el boletín, solo los de El Niño: por eso un departamento puede tener color en el sitio y

@@ -47,6 +47,21 @@ edición ya vencieron y que falta la próxima (`test_no_text_says_there_are_no_w
 con los plazos llenos, la ficha impresa pasaba a dos hojas; vuelve a caber en una, también con los 25 departamentos en
 los cuatro plazos y con la letra ancha.
 
+**Lo que halló la segunda revisión** (el mismo día, sobre `a474e801`; la terminó otra sesión con el código de ese commit):
+
+| Falla | Qué veía la persona | Prueba que falla sin el arreglo |
+|---|---|---|
+| «Verde» con avisos rojos | El filtro «Verde» del mapa listaba los avisos naranjas y rojos en los departamentos donde aún no empezaban | `alertmap.test.mjs`: «"Verde" no lista un aviso naranja o rojo que aún no empieza» |
+| Un lugar con un nivel ajeno, en las frases | «Nuevo aviso (nivel 4): lluvias en Amazonas, Áncash y Apurímac», en «Qué cambió», «Qué se viene», el correo y WhatsApp. Eran los tres primeros por orden, y ninguno estaba en rojo | `test_a_text_never_gives_a_warnings_level_to_a_place_that_does_not_have_it` |
+| Un departamento nombrado que desaparecía | Con los distritos del dibujo, el peligro extremo de incendios perdía Ica y Tacna (capa real) | `test_a_named_department_never_drops_out_of_a_drawn_warning` |
+| Un «Ahora» de ayer | Pasada la medianoche, WhatsApp decía «Cajamarca sube a rojo» y, bajo «Ahora», Cajamarca en naranja | `test_the_shared_text_after_midnight_says_since_when_and_drops_what_no_longer_holds` |
+| El rojo de mañana, callado o dicho como de hoy | El texto para compartir no decía qué departamentos llegan a rojo, y contaba como «en rojo» a los que aún no empiezan | `test_the_counts_say_which_ones_have_not_started_and_the_text_says_what_is_coming` |
+| El resumen del mapa | «El nivel más alto ahora: Nivel 4» con un aviso que hoy era naranja y rojo mañana | `alertmap.test.mjs`: «el resumen dice el nivel de hoy donde es hoy» |
+| Un día con el mapa vacío | La página volvía al nivel del aviso entero en todos los departamentos; el Boletín, no | `test_a_day_whose_map_covers_no_district_does_not_bring_back_yesterdays_level` |
+
+La pestaña abierta pasada la medianoche tiene ahora una prueba en el navegador
+(`test_the_bulletin_left_open_past_midnight_changes_by_itself`). 20 mutaciones más, todas detectadas.
+
 ### Decision red team
 
 1. Una cuenta única equivocada se equivoca en todas partes a la vez. Fixed: la prueba no usa esa cuenta; suma los niveles desde las zonas del aviso real con otro código, y exige lo mismo en el Boletín, el mapa, los círculos, las cuencas y el filtro, a cada hora en que algo cambia.
