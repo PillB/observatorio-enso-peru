@@ -105,7 +105,8 @@ lleva un solo canal, dice cuál: «Nuevo aviso del SENAMHI (nivel 4): lluvias in
 Telegram), hasta…». Sale en el asunto, en la lista de cambios, en el texto para WhatsApp («Leído por ahora en un solo
 canal oficial: Lima») y en una nota del correo y de la hoja que explica qué quiere decir y pide no esperar otra
 confirmación (`python/enso/corroboracion.py`). «Leído solo en…» dice dónde lo leyó el observatorio: sigue siendo cierto
-si otra fuente no respondió, y la nota nombra las que no se pudieron leer en esa edición.
+si otra fuente no respondió. La nota nombra los canales del SENAMHI, el INDECI y la DHN que no se pudieron leer en esa
+edición, la tabla y los mapas primero, y el boletín del COEN que anuncia lo mismo sin que se haya leído dónde.
 
 Se cuentan los *canales*, no las instituciones: el Telegram del SENAMHI, los mapas del SENAMHI (su GeoServer o la copia
 del INDECI son el mismo dato y cuentan como uno), la tabla de avisos del SENAMHI, el portal del INDECI, y los sitios de
@@ -114,17 +115,24 @@ la DHN, el IGP y el PTWC. En cada departamento:
 - dos canales que le dan ese nivel, o uno mayor, se respaldan;
 - si el nivel sale de los mapas o de la tabla, basta otro canal que anuncie el mismo aviso sin decir un nivel único: los
   boletines del COEN traen «Varios niveles» y el Telegram a menudo no dice ninguno;
-- un nivel que solo dice el texto de un mensaje necesita otro canal con ese nivel.
+- un nivel que solo dice el texto de un mensaje necesita otro canal con ese nivel;
+- si dos canales lo anuncian en un lugar que ni la tabla ni los mapas nombran, el aviso dice «sin ese nivel en los mapas ni
+  en la tabla», no que se leyó en uno solo.
 
-El mismo aviso es, en los ríos, el que lleva el mismo número; en los demás, otro que anuncia todos sus peligros y cubre
-sus fechas. Cada canal cuenta solo por lo que dice él: un mensaje que enlaza la tabla no hace que la tabla responda por
-otro lugar, otra fecha u otro peligro. Cuando otro canal lo respalda, la marca se quita también de los cambios ya
-publicados, para que el resumen del día siguiente no la repita.
+**Cada canal responde solo por su propio registro.** Los mapas, por el fenómeno (`cod_fen`), las fechas y los distritos que
+ellos traen; la tabla, por el peligro, las fechas y los lugares de su fila; un mensaje, por su texto. Un mensaje puede
+enlazar un aviso rojo de verdad y sumarle huaicos, otro departamento o tres semanas: nada de eso queda respaldado, y citar
+el mismo número no prueba nada. Otro registro es del mismo aviso si dice todos sus peligros y cubre sus fechas (empieza a lo
+más medio día después de ahora y termina a lo más un día antes). En los ríos basta el mismo número si los dos hablan de una
+crecida, porque el COEN repite el aviso un día y la capa lo mantiene tres.
 
-Por qué no se espera a la segunda (T18 en [TRADEOFFS.md](TRADEOFFS.md)): de los 42 cambios rojos o naranjas de las
-ediciones 73 a 86 (del 20 al 24 de diciembre de 2026) que se pudieron revisar, 35 eran de una sola institución y 8 de un
-solo canal, 6 de ellos de huaicos y ríos crecidos. Son los que dejan menos tiempo, y a menudo ningún otro canal los
-repite: esperar los habría callado. La lista está en `python/tests/fixtures/boletin/cambios-ediciones-73-86.csv`.
+Cuando otro canal lo respalda, la marca se quita también de los cambios ya
+publicados, o se acota a los departamentos que siguen solos, para que el resumen del día siguiente no la repita.
+
+Por qué no se espera a la segunda (T18 en [TRADEOFFS.md](TRADEOFFS.md)): de los 43 cambios rojos o naranjas de las
+ediciones 73 a 86 (del 20 al 24 de diciembre de 2026) que se pudieron revisar, 36 eran de una sola institución y 12 de un
+solo canal, 10 de ellos de huaicos y ríos crecidos. Son los que dejan menos tiempo, y a menudo ningún otro canal los
+repite: esperar los habría demorado o callado. La lista está en `python/tests/fixtures/boletin/cambios-ediciones-73-86.csv`.
 
 ## Correo con n8n y Gmail
 
@@ -248,7 +256,7 @@ fila al momento.
 | Suscribir a otro | Doble confirmación; una dirección recibe como máximo 3 correos de confirmación por día |
 | Averiguar quién está suscrito | La respuesta es la misma para una dirección nueva y una ya suscrita (a esta le llega «ya está suscrito» con su enlace de preferencias) |
 | Programas que llenan formularios | Campo trampa invisible, tiempo mínimo de llenado, 5 pedidos al día por conexión (en IPv6, el /64 de la casa o el celular) y 20 por red (/24 o /48; el mensaje dice que la red se comparte y ofrece el canal Atom), y un tope de 200 correos al día. La segunda mitad de ese tope es solo para el primer correo de cada conexión: aunque unas pocas pidan muchos, quien llega después todavía puede suscribirse. Al llegar al tope, la función lo anota en su registro |
-| Usar el flujo de confirmación para mandar otra cosa | El sitio pide el correo por su tipo (`confirmar`, `activa`, `prueba`) y la clave del enlace; el asunto, el texto y la dirección del enlace están escritos en el flujo (`functions/_lib/correo-corto.js`, el mismo archivo para el sitio y para n8n). El flujo tiene además su propio tope de unos 250 al día (`max_dia`), porque Gmail deja mandar unos 500 y con ellos salen los avisos. Es aproximado: n8n guarda la cuenta al terminar cada corrida, y varias a la vez pueden pasarse un poco. Si se sube `BOLETIN_DAILY_CAP` del sitio por encima de 250, hay que subir también `max_dia` |
+| Usar el flujo de confirmación para mandar otra cosa | El sitio pide el correo por su tipo (`confirmar`, `activa`, `prueba`) y la clave del enlace; el asunto, el texto y la dirección del enlace están escritos en el flujo (`functions/_lib/correo-corto.js`, el mismo archivo para el sitio y para n8n). El flujo tiene además su propio tope de unos 250 al día (`max_dia`), porque Gmail deja mandar unos 500 y con ellos salen los avisos. Es aproximado: n8n guarda la cuenta al terminar cada corrida, y varias a la vez pueden pasarse un poco. Si se sube `BOLETIN_DAILY_CAP` del sitio por encima de 250, hay que subir también `max_dia` (T45 en [TRADEOFFS.md](TRADEOFFS.md)) |
 | Enlaces falsificados | Cada enlace lleva una firma (HMAC) con su uso (confirmar, baja, preferencias); uno alterado o de otro uso no sirve |
 | Pedidos desde otra web | Confirmar y cambiar preferencias exigen el mismo origen; la baja en un clic no (así funciona en Gmail) |
 | Datos personales (Ley 29733 y su reglamento, DS 016-2024-JUS) | Se guarda el correo, las preferencias, el texto que se aceptó con su versión (`v2` desde el 25 de diciembre de 2026: la v1 iba junto a un aviso que decía que el correo no se compartía), las fechas y cuántos correos de confirmación se mandaron, en la base D1 de Cloudflare; se usan solo para el boletín. **Salen de esa base al mandar un correo:** pasan por el n8n de un colaborador (AWS, Estados Unidos) y por Gmail; el correo enviado queda en esa cuenta de Gmail y en el registro de ejecuciones de n8n hasta que se poda, también después de la baja. El sitio lo dice en «Sus datos» (junto al formulario), y nombra también a Resend si `/api/boletin/estado` dice que es la vía que se usa; una prueba compara ese texto con las tablas y los nodos de verdad; las pendientes se borran a los 7 días (al suscribirse alguien y cada vez que n8n lee la lista, cada hora; un enlace de confirmación vencido ya no confirma aunque la fila siga); pedir de nuevo el correo renueva el plazo; el aviso de privacidad está junto al formulario |

@@ -185,11 +185,24 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
     }
   }
 
-  let purgedAt = 0;
-  /** Para una lectura pública: a lo más una vez por hora en cada instancia, porque recorre el registro entero. */
+  let askedAt = 0;
+  /**
+   * Para una lectura pública: a lo más una vez por hora, porque recorre el registro entero. La hora de la última está en la
+   * base: Cloudflare abre instancias cuando quiere, y con la hora solo en la memoria cada una limpiaría por su cuenta.
+   */
   async function duePurge(env) {
-    if (epoch() - purgedAt < PURGE_EVERY_S) return;
-    purgedAt = epoch();
+    const now = epoch();
+    if (now - askedAt < PURGE_EVERY_S) return;
+    askedAt = now;
+    try {
+      const { meta } = await db(env).prepare(`INSERT INTO ${attempts} (key, count, window_start) VALUES ('limpieza', 1, ?)
+        ON CONFLICT (key) DO UPDATE SET window_start = excluded.window_start WHERE ${attempts}.window_start <= ?`)
+        .bind(now, now - PURGE_EVERY_S).run();
+      if (!meta.changes) return;
+    } catch (e) {
+      console.error('hora de la limpieza', e && e.stack ? e.stack : e);
+      return;
+    }
     await purge(env);
   }
 

@@ -1,6 +1,7 @@
 // Pruebas de la API de la consola de lugares (functions/_lib/geo-console.js) con una D1 de mentira.
 // Se corren con `node --test` (las lanza tests/test_geo_console.py).
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
 
 import {
@@ -260,6 +261,31 @@ describe('lo que guarda el ingreso', () => {
     env.GEO_DB.sqlite.exec("INSERT INTO attempts (key, count, window_start) VALUES ('ip:198.51.100.2', 3, 1000)");
     await fresh.handle(req('overrides', { origin: null }), env);
     assert.equal((await env.GEO_DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = 'ip:198.51.100.2'").first()).n, 1);
+    // Tampoco otra instancia recién abierta: la hora está en la base. Pasada una hora, sí.
+    const other = await import('../../../functions/_lib/geo-console.js?limpieza-otra');
+    await other.handle(req('overrides', { origin: null }), env);
+    assert.equal((await env.GEO_DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = 'ip:198.51.100.2'").first()).n, 1);
+    env.GEO_DB.sqlite.exec("UPDATE attempts SET window_start = window_start - 3601 WHERE key = 'limpieza'");
+    const later = await import('../../../functions/_lib/geo-console.js?limpieza-luego');
+    await later.handle(req('overrides', { origin: null }), env);
+    assert.equal((await env.GEO_DB.prepare("SELECT COUNT(*) AS n FROM attempts WHERE key = 'ip:198.51.100.2'").first()).n, 0);
+  });
+
+  it('las cinco páginas de ingreso dicen todo lo que se anota con la IP', () => {
+    const root = new URL('../../../', import.meta.url);
+    const read = (p) => readFileSync(new URL(p, root), 'utf8');
+    // Cada evento del registro y la palabra con la que lo nombra la página. Uno nuevo se agrega aquí y en la frase.
+    const said = { login: 'ingreso', 'login-fallido': 'intento', 'login-bloqueado': 'intento', logout: 'salida', correccion: 'cambio',
+      'documento-subido': 'subida', registro: 'cambio', configuracion: 'cambio', exportar: 'descarga' };
+    const lines = readdirSync(new URL('functions/_lib/', root)).filter((f) => f.endsWith('.js'))
+      .flatMap((f) => read(`functions/_lib/${f}`).split('\n')).filter((l) => /auditStmt\(|\.bind\(guardadoEn, session\.username/.test(l));
+    const events = new Set(lines.flatMap((l) => [...l.matchAll(/'([a-z-]+)'/g)].map((m) => m[1])));
+    assert.deepEqual([...events].sort(), Object.keys(said).sort());
+    for (const page of ['admin/index', 'admin/documentos', 'admin/analitica', 'admin/tablero', 'tablero/index']) {
+      const [phrase] = read(`public/${page}.html`).match(/Con cada [^.]*se guardan la hora y la dirección IP[^.]*\./) || [''];
+      for (const word of new Set(Object.values(said))) assert.ok(phrase.includes(word), `${page}: falta «${word}»`);
+      assert.ok(phrase.includes('Estados Unidos') && phrase.includes('la IP se borra al mes'), page);
+    }
   });
 
   it('dar de baja una cuenta no borra lo que se intentó con ella, y sí lo que nunca fue una cuenta', async () => {

@@ -13,7 +13,7 @@ Roles: ARC, QRE, SEC, ADV, PRL, DOM, UXA y DSV.
 |---|---|---|
 | R0 | Se comprobó cada punto en el código antes de tocarlo. Uno ya estaba arreglado (el correo de prueba cuenta en el tope del día) | La que ya existía en `boletin-subs.test.mjs` |
 | R1 | Metas: una corrección de un revisor no quita un aviso oficial de un departamento; el correo dice cuándo lo trae un solo canal; el formulario dice por dónde pasan los datos; el flujo de confirmación no manda más texto que el suyo; la IP tiene plazo | Escritas antes y fallando en `main` |
-| R2 | Se midieron las ediciones 73 a 86 del boletín: 42 cambios rojos o naranjas, 35 de una institución y 8 de un canal | `test_the_documented_counts_come_from_the_reviewed_editions` |
+| R2 | Se midieron las ediciones 73 a 86 del boletín: 43 cambios rojos o naranjas, 36 de una institución y 12 de un canal | `test_the_documented_counts_come_from_the_reviewed_editions` |
 | R3 | Cuatro decisiones con sus alternativas. Detalle abajo | Las de cada una |
 | R4 | Cinco dudas por decisión, abajo | Las de cada fila |
 | R5 | `geo-console.js`, `geo_overrides.py`, `corroboracion.py`, `boletin.py`, `boletin.js`, `correo-corto.js`, `sesion.js` y `boletin-subs.js` | Las mismas |
@@ -27,6 +27,12 @@ la vetaron: dijo que nadie más llevaba un aviso rojo de huaicos que el boletín
 enlazaba un aviso real de otro lugar. Se cambió la regla y la frase, que ahora nombra el canal leído. Las pruebas anteriores
 usaban avisos inventados con un nivel cada uno; las de ahora usan los del 24 de diciembre.
 
+La segunda versión también se vetó, tres veces de nueve. Un mensaje que enlazaba un aviso real todavía se respaldaba con los
+mapas de ese aviso, aunque hablara de otro peligro o de tres semanas: el registro de los mapas se armaba con las palabras del
+mensaje. Y un aviso de tres días cuyo rojo terminó ayer decía «rojo, leído en un solo canal» aunque lo llevaran cuatro. Las
+pruebas no lo vieron porque sus avisos inventados no traían mapas, y la corrida siempre los pone. Cada arreglo suelto dejaba
+otro caso, así que se cambió la base: cada canal responde solo por su propio registro, y un número o un enlace no prueban nada.
+
 **Decision red team: nombrar el canal o esperar a la segunda fuente**
 
 Alternativas: esperar a la segunda fuente oficial; esperar un plazo corto y mandarlo igual; mandarlo al momento con la
@@ -34,8 +40,9 @@ marca «una sola fuente»; mandarlo al momento y decir en qué canal se leyó (e
 
 1. ¿Y si el canal único está equivocado o lo tomó un tercero? El correo sale. Trade-off T18.
 2. ¿Y si dos canales copian al mismo, o uno solo enlaza al otro? Contarían como dos sin serlo. Fixed: la copia del INDECI
-   y el GeoServer cuentan como uno, y la tabla responde solo por el peligro, las fechas y los lugares de su fila
-   (`test_boletin.py`).
+   y el GeoServer cuentan como uno, y los mapas y la tabla responden solo por el peligro, las fechas y los lugares de su
+   propio registro (`test_the_maps_vouch_only_for_their_own_hazard_and_dates`, `test_a_river_number_backs_only_a_river`). Un
+   aviso verdadero que dice más que los mapas lleva la marca: Trade-off T46.
 3. ¿Y si el segundo canal no dice el nivel, como los boletines del COEN? Fixed: basta que lo anuncie si el nivel sale de
    los mapas o de la tabla; un nivel que solo dice un mensaje necesita otro canal con ese nivel.
 4. ¿Y si la frase hace que la gente no haga caso? Trade-off T42.
@@ -87,6 +94,9 @@ lugar; borrarla a los 30 días (elegida).
 
 - Una frase sobre otras fuentes («nadie más lo dice») es falsa en cuanto una no se leyó o lo dice de otro modo. Es más
   seguro decir lo que el observatorio hizo («leído solo en…»).
+- Una regla que se arregla caso por caso y vuelve a fallar pide cambiar lo que supone. Suponía que citar un aviso es decir lo
+  mismo que él.
+- Una prueba con un aviso inventado tiene que pasar por lo mismo que la corrida: aquí le faltaban los mapas.
 - El enlace del formulario a «Sus datos» abría la portada: el sitio lee toda dirección con `#` como una pestaña. Ninguna
   prueba lo pulsaba.
 - El aviso de privacidad nombraba menos servicios de los que tocan la dirección, y ninguna prueba lo comparaba con el

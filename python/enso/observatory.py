@@ -2735,6 +2735,10 @@ def zone_levels(feed: dict, fetcher, log: EventLog) -> None:
         except Exception as exc:  # noqa: BLE001 — sin zonas, los avisos quedan con lo que tenían
             res = {"read": 0, "skipped": 0, "problems": [f"{type(exc).__name__}: {exc}"[:200]], "unread": []}
         group["zonesFrom"] = {"source": "idesep", "read": res["read"], "skipped": res["skipped"]}
+        if res["problems"]:
+            from .corroboracion import MAPS
+
+            group["unread"] = [*(group.get("unread") or []), MAPS]
         _log_idesep(res, log)
     idesep.short_term(items)
 

@@ -108,6 +108,10 @@ test('un departamento que sube por un solo canal lo sigue diciendo cuando se jun
   assert.deepEqual(merged(up(1, 2, alone), up(2, 3, alone)), ['Piura sube de amarillo a rojo (leído solo en los mapas del SENAMHI).']);
   // La última edición manda: si el rojo ya lo respaldan dos canales, la marca se va.
   assert.deepEqual(merged(up(1, 2, alone), up(2, 3)), ['Piura sube de amarillo a rojo.']);
+  // Subió dos y bajó uno: sigue siendo una subida, con la marca de lo que quedó. Una bajada no la lleva.
+  const down = (from, rank, single) => ({ ...up(from, rank, single), rule: 'departamento-baja', tier: 'resumen' });
+  assert.deepEqual(merged(up(1, 3, alone), down(3, 2, alone)), ['Piura sube de amarillo a naranja (leído solo en los mapas del SENAMHI).']);
+  assert.deepEqual(merged(up(2, 3, alone), down(3, 1, alone)), ['Piura baja de naranja a amarillo.']);
 });
 
 test('solo cambios menores: esperan a la hora del resumen, una vez por día', () => {

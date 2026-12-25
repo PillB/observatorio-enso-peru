@@ -229,8 +229,8 @@ describe('suscripción al boletín', () => {
   });
 
   it('la conexión es el /64 en IPv6 y la dirección en IPv4', () => {
-    assert.deepEqual(connection('2800:200:e840:1b2::1'), { host: '2800:200:e840:1b2', net: '2800:200:e840' });
-    assert.deepEqual(connection('2800:0200:E840:01b2:ffff:ffff:ffff:ffff'), connection('2800:200:e840:1b2::1'));
+    assert.deepEqual(connection('2001:db8:e840:1b2::1'), { host: '2001:db8:e840:1b2', net: '2001:db8:e840' });
+    assert.deepEqual(connection('2001:0db8:E840:01b2:ffff:ffff:ffff:ffff'), connection('2001:db8:e840:1b2::1'));
     assert.deepEqual(connection('2001:db8::1'), { host: '2001:db8:0:0', net: '2001:db8:0' });
     assert.deepEqual(connection('::1'), { host: '0:0:0:0', net: '0:0:0' });
     assert.deepEqual(connection('200.48.225.130'), { host: '200.48.225.130', net: '200.48.225' });
@@ -240,14 +240,14 @@ describe('suscripción al boletín', () => {
 
   it('una sola persona con muchas direcciones IPv6 no gasta el cupo de todos', async () => {
     const status = [];
-    for (let i = 0; i < 40; i++) status.push((await subscribe(`x${i}@example.pe`, {}, { ip: `2800:200:e840:1b2::${i + 1}` })).status);
+    for (let i = 0; i < 40; i++) status.push((await subscribe(`x${i}@example.pe`, {}, { ip: `2001:db8:e840:1b2::${i + 1}` })).status);
     assert.deepEqual([sent.length, status.filter((s) => s === 429).length], [PER_CONN, 40 - PER_CONN]);
     // Ni con todas las conexiones de su red.
     sent = [];
-    for (let i = 0; i < 40; i++) await subscribe(`y${i}@example.pe`, {}, { ip: `2800:200:e999:${i + 1}::1` });
+    for (let i = 0; i < 40; i++) await subscribe(`y${i}@example.pe`, {}, { ip: `2001:db8:e999:${i + 1}::1` });
     assert.equal(sent.length, PER_NET);
     // A quien llega después por esa red (muchos celulares comparten una) no se le achaca lo que hicieron otros.
-    const { error } = await (await subscribe('ana@example.pe', {}, { ip: '2800:200:e999:ffff::1' })).json();
+    const { error } = await (await subscribe('ana@example.pe', {}, { ip: '2001:db8:e999:ffff::1' })).json();
     assert.match(error, /desde su misma red/);
     assert.match(error, /canal Atom/);
     assert.doesNotMatch(error, /esta conexión/);

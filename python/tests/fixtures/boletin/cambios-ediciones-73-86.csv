@@ -26,10 +26,10 @@ edicion,regla,nivel,un_solo_canal,instituciones,cambio
 78,departamento-sube,2,,dos o más,Tumbes sube de amarillo a naranja: lluvias intensas y oleaje anómalo.
 78,departamento-sube,2,,dos o más,Áncash sube de amarillo a naranja: lluvias intensas y oleaje anómalo.
 78,departamento-sube,2,,dos o más,Puno sube de amarillo a naranja: lluvias intensas.
-79,aviso-nuevo,2,,una,Nuevo aviso del SENAMHI (umbral naranja): inundaciones en Piura.
-80,aviso-nuevo,3,,una,"Nuevo aviso del SENAMHI (nivel 4): huaicos y activación de quebradas en Piura, Tacna y Lima y más, hasta jue 24 dic, 12:00 (suben a rojo: Piura, Arequipa, Lima, Tacna, Tumbes y Huancavelica)."
+79,aviso-nuevo,2,leído solo en los mapas del SENAMHI,una,Nuevo aviso del SENAMHI (umbral naranja): inundaciones en Piura.
+80,aviso-nuevo,3,leído solo en los mapas del SENAMHI,una,"Nuevo aviso del SENAMHI (nivel 4): huaicos y activación de quebradas en Piura, Tacna y Lima y más, hasta jue 24 dic, 12:00 (suben a rojo: Piura, Arequipa, Lima, Tacna, Tumbes y Huancavelica)."
 80,aviso-nuevo,3,,una,"Nuevo aviso del SENAMHI (nivel 4): lluvias intensas en Piura, hasta jue 24 dic, 12:00."
-80,aviso-nuevo,2,,una,"Nuevo aviso del SENAMHI (nivel 3): huaicos y activación de quebradas en Piura, Amazonas y Tacna y más, hasta jue 24 dic, 12:00 (suben a naranja: Lambayeque, Loreto y Amazonas)."
+80,aviso-nuevo,2,leído solo en los mapas del SENAMHI,una,"Nuevo aviso del SENAMHI (nivel 3): huaicos y activación de quebradas en Piura, Amazonas y Tacna y más, hasta jue 24 dic, 12:00 (suben a naranja: Lambayeque, Loreto y Amazonas)."
 80,aviso-nuevo,2,,una,"Nuevo aviso del SENAMHI (nivel 3): lluvias intensas en Lima, Ayacucho y Piura y más, hasta jue 24 dic, 12:00."
 81,departamento-sube,2,,una,Ica sube de amarillo a naranja: lluvias intensas.
 81,aviso-nuevo,2,,una,"Nuevo aviso del SENAMHI, difundido por el INDECI (umbral naranja): inundaciones en Piura."
@@ -37,7 +37,7 @@ edicion,regla,nivel,un_solo_canal,instituciones,cambio
 82,departamento-sube,3,,una,Lambayeque sube de naranja a rojo: lluvias intensas y huaicos y activación de quebradas.
 82,departamento-sube,3,,una,La Libertad sube de amarillo a rojo: lluvias intensas y huaicos y activación de quebradas.
 82,aviso-empieza,3,,una,"Ya rige: SENAMHI: del 24 al 26 de diciembre, se esperan precipitaciones en la costa norte y sierra. (SENAMHI), hasta sáb 26 dic, 23:59."
-83,aviso-nuevo,3,sin revisar,,Nuevo aviso del SENAMHI (umbral rojo): inundaciones en Piura.
+83,aviso-nuevo,3,leído solo en los mapas del SENAMHI,una,Nuevo aviso del SENAMHI (umbral rojo): inundaciones en Piura.
 84,aviso-nuevo,3,,una,"Nuevo aviso del SENAMHI (nivel 4): lluvias intensas en Piura, Lambayeque y Tumbes, hasta vie 25 dic, 12:00."
 84,aviso-nuevo,2,,una,"Nuevo aviso del SENAMHI (nivel 3): lluvias intensas en Arequipa, Moquegua y Ayacucho y más, hasta vie 25 dic, 12:00 (suben a naranja: Cusco y Apurímac)."
 86,departamento-sube,2,,dos o más,Puno sube de amarillo a naranja: lluvias intensas.

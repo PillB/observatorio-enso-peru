@@ -330,9 +330,10 @@ valer de inmediato.
   que una clave equivocada y recibe el mismo mensaje.
 - Sesión de 12 horas en una cookie `__Host-` `HttpOnly`, `Secure`,
   `SameSite=Strict`; en D1 se guarda el SHA-256 del token, no el token.
-- **Lo que guarda el ingreso.** Cada ingreso, intento fallido y cambio
-  queda con la hora y la dirección IP, y las páginas de ingreso lo
-  dicen. La IP se borra a los 30 días y los contadores de intentos, a
+- **Lo que guarda el registro.** Cada ingreso, intento fallido, cambio,
+  subida, descarga y salida queda con la hora y la dirección IP, y las
+  páginas de ingreso lo dicen (una prueba compara esa frase con lo que se
+  anota). La IP se borra a los 30 días y los contadores de intentos, a
   las 24 horas: la limpieza corre con cada ingreso y con la lectura
   diaria de `/api/geo/overrides` (en el tablero, con la llegada del
   robot). Lo escrito en la casilla del usuario solo se guarda si es una

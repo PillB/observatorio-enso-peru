@@ -1544,7 +1544,7 @@ def test_boletin_subscription_form_talks_to_the_api(site, browser, bol, site_ver
     # Tampoco queda debajo de la cabecera fija: se lee en el punto donde está el título.
     pg.wait_for_function("""() => { const h = document.getElementById('bol-privacy'); const r = h.getBoundingClientRect();
       return document.elementFromPoint(r.left + 8, r.top + 4) === h; }""")
-    expect(pg.locator(".bol-other")).to_contain_text("por un servidor de envíos (n8n) en Estados Unidos")
+    expect(pg.locator(".bol-other")).to_contain_text("por un servidor de envíos (n8n, en Amazon Web Services) en Estados Unidos")
     # Sin aceptar, no sale nada; un correo mal escrito tampoco.
     form.locator("input[name='email']").fill("ana@example")
     form.locator("button[type='submit']").click()

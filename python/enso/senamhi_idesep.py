@@ -206,7 +206,8 @@ def borrow_numbers(alerts: list[dict]) -> dict[str, int]:
 
 #: Código del fenómeno de los mapas (``cod_fen``) → la raíz con que el titular lo nombra. Medido en los avisos 518 a 528
 #: de 2026 frente a los títulos que publica el SENAMHI: precipitaciones (519, 520, 522), lluvia (528), llovizna (523),
-#: temperatura (521, 525-527), viento (518, 524). Solo descarta candidatos: un código que no está aquí no descarta nada.
+#: temperatura (521, 525-527), viento (518, 524). Al buscar el aviso de un mensaje, un código que no está aquí no descarta
+#: nada. En «leído solo en…» no respalda ninguno: el boletín no sabe de qué peligro hablan esos mapas (T46).
 FEN_WORDS = {"1": "precipitacion", "2": "lluvia", "3": "llovizna", "5": "temperatura", "10": "viento"}
 #: Números que se prueban alrededor de los que citan los boletines del COEN de la corrida.
 SCAN_BACK, SCAN_AHEAD = 15, 5
@@ -269,7 +270,7 @@ def _day(m: dict, levels: dict[str, int]) -> dict:
     from .zonas import pack
 
     return {"from": _iso(m["from"]) if m["from"] else None, "until": _iso(m["until"]) if m["until"] else None,
-            "map": m["k"], "levels": pack(levels)}
+            "map": m["k"], "fen": m["fen"], "levels": pack(levels)}
 
 
 class Reader:

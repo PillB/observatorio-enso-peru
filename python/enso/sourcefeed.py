@@ -584,6 +584,10 @@ def build(official: dict, series: dict, weekly: Optional[dict], sources: dict, r
     for g in groups:
         if g["id"] == "alertas":
             g["sources"] = status  # aunque no haya avisos: el grupo dice qué fuentes se consultaron
-            if table is not None and any(i.get("aviso") for i in g["items"]):
+            if table is None:
+                from .corroboracion import TABLE
+
+                g["unread"] = [TABLE]  # con ``observatory.zone_levels``: lo que da el nivel y no es una fuente de avisos
+            elif any(i.get("aviso") for i in g["items"]):
                 g["levelsFrom"] = levels_from(table)
     return {"groups": groups}
