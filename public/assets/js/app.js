@@ -1013,7 +1013,7 @@ function officialItem(it, dep) {
     <h3 class="feed-title">${it.url ? html`<a href="${safeUrl(it.url)}" rel="noopener" target="_blank">${it.title}</a>` : it.title}</h3>
     ${it.group === 'alertas' ? html`<p class="feed-level">${AM.itemBadges(it, Date.now(), dep)}</p>` : ''}
     ${feedValue(it)}
-    ${it.text ? html`<p class="feed-text">${it.text}</p>` : ''}
+    ${it.text ? html`<p class="feed-text">${it.text}</p>` : ''}${AM.copiesNote(it)}
     <div class="feed-tags">
       ${(it.hazards || []).filter((h) => HAZARD_LABEL[h]).map((h) => html`<span class="tag tag-hazard">${HAZARD_LABEL[h]}</span> `)}${it.geo && (it.geo.places || []).length ? it.geo.places.slice(0, 3).map((p) => html`${placeTag(p, {})} `) : (it.where || []).map((w) => html`<span class="tag tag-place">${raw(ICON.pin)}${w}</span> `)}${it.group === 'alertas' ? AM.fineTags(it) : ''}
       ${it.level ? chip(it.level, LEVEL_TXT[it.level] && it.level !== 'ok' ? `Alerta ${LEVEL_TXT[it.level].toLowerCase()}` : undefined) : ''}
