@@ -19,7 +19,7 @@ la página van en otro.
 | R3 | Diez rondas de rutas, abajo | Las fechas de 2021 a 2026 de `den_modelo.json` |
 | R4 | Diez formas de fallar, abajo | Abajo |
 | R5 | Lector, modelo, listas, registro de aciertos y corrida diaria | Las del PR |
-| R6 | 167 errores puestos a propósito, y las pruebas detectan todos. De los primeros 108, 4 pasaron sin que nada fallara (muchas semanas buenas tapaban las malas, los avisos del juicio no llegaban al documento, el umbral de los inicios y una condición que sobraba). Tras la segunda revisión se sumó al menos uno por cada límite nuevo | Las mismas |
+| R6 | 216 errores puestos a propósito, y las pruebas detectan todos. De los primeros 108, 4 pasaron sin que nada fallara (muchas semanas buenas tapaban las malas, los avisos del juicio no llegaban al documento, el umbral de los inicios y una condición que sobraba). Tras cada revisión se sumó al menos uno por cada límite nuevo | Las mismas |
 | R7 | Un ajuste de temperatura con error de 10 °C tomaba 0,0 °C por dato faltante; ahora se equivoca en 0,75 °C. La fórmula del ajuste ignoraba un tope; corregida, el resultado no cambió | `test_tablero_dengue_entrena.py` |
 | R7, revisión | Seis revisores en sesiones aparte vetaron cuatro puertas (G2, G3b y dos veces G5). Otros seis, sobre lo corregido, vetaron una (G6). Otros seis, sobre eso, ninguna, y un repaso corto de cinco tampoco. Lo que encontraron y cómo quedó, abajo | Abajo |
 | R8 | Informe en el PR. Sin verificar: el acierto con listas publicadas de verdad, que recién se puede medir desde el 6 de febrero de 2027; y el primer cambio de año | Sin prueba: es un informe |
