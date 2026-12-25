@@ -31,6 +31,7 @@ set -u
 
 REPO="PillB/observatorio-enso-peru"
 KIT_URL="https://github.com/$REPO/releases/download/recolector-kit/recolector-peru.zip"
+API_URL="https://api.github.com/repos/$REPO"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 KIT_ROOT="$(cd "$HERE/.." && pwd -P)"
 OS="$(uname -s)"
@@ -416,6 +417,22 @@ download_with_token() {  # carpeta
   done
 }
 
+# El kit nuevo tiene que ser, archivo por archivo, el de un commit de la rama principal. Lo comprueba el programa de la
+# instalación que ya está, no el del kit que se acaba de bajar.
+check_origin() {  # carpeta python
+  local tool="$HERE/../python/tools/kit_origin.py" commit token="" name path
+  [ -f "$tool" ] || die "Falta $tool: no se puede comprobar el kit descargado." "Instalar con el .zip de la página del recolector."
+  commit="$("$2" "$tool" commit "$1/recolector-peru.zip")" || return 1
+  token="$(sed -n 's/^[[:space:]]*GITHUB_TOKEN[[:space:]]*=[[:space:]]*//p' "$ENV_FILE" 2>/dev/null | head -1 | tr -d '"'"'"'\r')"
+  for name in compare tree; do
+    path="compare/$commit...main"; [ "$name" = tree ] && path="git/trees/$commit?recursive=1"
+    curl -fsSL -H "Accept: application/vnd.github+json" -o "$1/$name.json" "$API_URL/$path" ||
+      { [ -n "$token" ] && curl -fsSL -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $token" -o "$1/$name.json" "$API_URL/$path"; } ||
+      { say "GitHub no respondió a la comprobación del kit."; return 1; }
+  done
+  "$2" "$tool" comprobar "$1/recolector-peru.zip" "$1/compare.json" "$1/tree.json"
+}
+
 do_update() {
   local tmp code
   tmp="$(mktemp -d)" || die "No se pudo crear una carpeta temporal."
@@ -427,6 +444,7 @@ do_update() {
   sha256_check "$tmp" recolector-peru.zip.sha256 || { rm -rf "$tmp"; die "El kit descargado no coincide con su sha256."; }
   local py="$VPY"
   [ -x "$py" ] || py="$(command -v python3)"
+  check_origin "$tmp" "$py" || { rm -rf "$tmp"; die "El kit descargado no se pudo comprobar contra el repositorio: no se instaló nada." "Repetir más tarde. Si vuelve a pasar, avisar a quien mantiene el sitio. El recolector sigue como estaba."; }
   "$py" -m zipfile -e "$tmp/recolector-peru.zip" "$tmp" || { rm -rf "$tmp"; die "No se pudo descomprimir el kit."; }
   bash "$tmp/recolector-peru/collector/instalar.sh" --destino "$DEST" --no-interactivo; code=$?
   rm -rf "$tmp"

@@ -58,6 +58,7 @@ from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_
                               _communique_urls, merge_enfen_listings)
 # ``judge`` y ``detect`` son los de Actions, n8n y la revisión del equipo (``enso.reach``): un solo criterio.
 from enso.reach import Robots, classify, detect, get_checked, judge  # noqa: E402,F401
+from enso.red_publica import only_public  # noqa: E402
 
 LIMA = ZoneInfo("America/Lima")
 REPO = os.environ.get("ENSO_REPO", "PillB/observatorio-enso-peru")
@@ -951,7 +952,7 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
             budget = float(os.environ.get("ENSO_COLLECT_BUDGET_MIN") or COLLECT_BUDGET_MIN)
         except ValueError:
             budget = COLLECT_BUDGET_MIN
-    with httpx.Client(timeout=40.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()) as client:
+    with only_public(httpx.Client(timeout=40.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())) as client:
         session = Session(client, budget * 60)
         results: dict[str, list[dict]] = {}
         seen: set[str] = set()
@@ -1281,7 +1282,7 @@ def probe() -> int:
     print(describe_registry(info), flush=True)
     groups, _ = plan(registry)
     meta = url_info(registry)
-    with httpx.Client(timeout=25.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()) as client:
+    with only_public(httpx.Client(timeout=25.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())) as client:
         session = Session(client)
         ok = 0
         for group, urls in groups.items():

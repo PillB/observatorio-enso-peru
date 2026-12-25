@@ -17,9 +17,12 @@ on:
       - 'python/tools/probe_sources.py'
       - 'python/tools/__init__.py'
       - 'python/tools/collector_*.py'
+      - 'python/tools/kit_origin.py'
       - 'python/enso/**'
       - 'python/requirements.txt'
       - 'python/tests/test_collector_service.py'
+      - 'python/tests/test_kit_origin.py'
+      - 'python/tests/test_red_publica.py'
       - 'config/**/*.yaml'
       - 'registry/**'
       - 'docs/servidor-peru.md'
@@ -32,9 +35,12 @@ on:
       - 'python/tools/probe_sources.py'
       - 'python/tools/__init__.py'
       - 'python/tools/collector_*.py'
+      - 'python/tools/kit_origin.py'
       - 'python/enso/**'
       - 'python/requirements.txt'
       - 'python/tests/test_collector_service.py'
+      - 'python/tests/test_kit_origin.py'
+      - 'python/tests/test_red_publica.py'
       - 'config/**/*.yaml'
       - 'registry/**'
       - 'docs/servidor-peru.md'
@@ -105,7 +111,7 @@ jobs:
       - run: pip install -r python/requirements.txt pytest
       - name: Collector tests on ${{ matrix.os }}
         working-directory: python
-        run: python -m pytest -q -p no:cacheprovider tests/test_collector_service.py
+        run: python -m pytest -q -p no:cacheprovider tests/test_collector_service.py tests/test_kit_origin.py tests/test_red_publica.py
 
   install:
     needs: build
@@ -209,7 +215,7 @@ jobs:
         if: ${{ !cancelled() && runner.os == 'macOS' }}
         run: |
           pip install -r python/requirements.txt pytest
-          cd python && python -m pytest -q -p no:cacheprovider tests/test_collector_service.py
+          cd python && python -m pytest -q -p no:cacheprovider tests/test_collector_service.py tests/test_kit_origin.py tests/test_red_publica.py
 
       - name: Install, verify, fire the task and uninstall (Linux, cron)
         if: runner.os == 'Linux'
@@ -252,7 +258,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: python/tools/kit_gate.py
+          sparse-checkout: |
+            python/tools/kit_gate.py
+            python/tools/kit_origin.py
+          sparse-checkout-cone-mode: false
       - name: Every test passed, or never got a runner
         id: gate
         # Sin «shell: bash», Actions usa «bash -e» sin pipefail: el «| tee» taparía el fallo de kit_gate.py y se
@@ -272,6 +281,16 @@ jobs:
         with:
           name: recolector-peru
           path: dist
+      # Lo mismo que hará ACTUALIZAR en el equipo del Perú: un kit que no pase esto no se podría instalar.
+      - name: The kit is, file by file, the one of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(python3 python/tools/kit_origin.py commit dist/recolector-peru.zip)
+          test "$commit" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/compare/$commit...main" > "$RUNNER_TEMP/compare.json"
+          gh api "repos/$GITHUB_REPOSITORY/git/trees/$commit?recursive=1" > "$RUNNER_TEMP/tree.json"
+          python3 python/tools/kit_origin.py comprobar dist/recolector-peru.zip "$RUNNER_TEMP/compare.json" "$RUNNER_TEMP/tree.json"
       - name: Publish the kit to the recolector-kit release
         env:
           UNTESTED: ${{ steps.gate.outputs.untested }}

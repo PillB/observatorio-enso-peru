@@ -194,9 +194,10 @@ def _client(timeout: float = 20.0):
     import httpx
 
     from enso.fetch import UA, ssl_context
+    from enso.red_publica import only_public
 
     # Los mismos certificados que la recolección (con los intermedios que algunos servidores oficiales no envían).
-    return httpx.Client(timeout=timeout, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())
+    return only_public(httpx.Client(timeout=timeout, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()))
 
 
 def check_internet(ctx: dict) -> list[Result]:
