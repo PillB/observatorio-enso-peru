@@ -2443,7 +2443,7 @@ RELAY_TOKEN_WARN_DAYS = 21
 #: Lo mínimo que debe saber recolectar el kit del Perú (``tools.peru_collector.COLLECTOR_CONTRACT``, que el
 #: recolector anota en el índice y en el latido). Sube junto con el del kit cuando el sitio pasa a necesitar
 #: algo que solo baja un kit nuevo; un kit anterior (sin el número: 0) recibe el aviso «relay-kit-outdated».
-MIN_COLLECTOR_CONTRACT = 4  # los PDF del COEN
+MIN_COLLECTOR_CONTRACT = 5  # los PDF del COEN y la cuenta de muertes del SINADEF
 #: Tiempo máximo para empezar a pedir feeds de noticias (el paso del pipeline tiene 26 min).
 NEWS_DEADLINE_S = 600
 #: Tiempo total de cada pedido de un feed (el plazo del cliente es por lectura, no por pedido).
@@ -3445,7 +3445,26 @@ def load_relay(relay_dir: Path, log: EventLog, plan: Optional[dict[str, list[str
                 f"necesita el sitio (versión {collector.get('kit') or 'sin número'}, contrato {contract}; hace falta "
                 f"{MIN_COLLECTOR_CONTRACT}): ejecutar otras-acciones/ACTUALIZAR en ese equipo (docs/servidor-peru.md, "
                 "«Mantenimiento»).")
+    _warn_sinadef(log, relay_dir, contract, age)
     return relay
+
+
+def _warn_sinadef(log: EventLog, relay_dir: Path, contract: int, age: float) -> None:
+    """``relay-sinadef-missing``: el equipo del Perú sube su copia, pero hace más de un día que no cuenta las muertes. Es la única
+    fuente que se analiza allá: si el Minsa cambia el archivo, solo se arregla con un kit nuevo. De un kit que no sabe contarlas o
+    de una copia que es toda vieja ya avisan otros códigos."""
+    from . import sinadef
+    from .fetch import _age_hours
+
+    if contract < MIN_COLLECTOR_CONTRACT or age > RELAY_STALE_HOURS:
+        return
+    entries = json.loads((relay_dir / "index.json").read_text(encoding="utf-8")).get("entries") or []
+    e = next((e for e in entries if e.get("url") == sinadef.TOTALES), {})
+    counted = e.get("fetched_at") if e.get("file") else None
+    if _age_hours(counted) > RELAY_STALE_HOURS:
+        log.add("warning", "relay-peru", "fetch", "relay-sinadef-missing",
+                f"El recolector del Perú sube su copia, pero no la cuenta de las muertes del SINADEF (última: {counted or 'ninguna'}): "
+                f"{sinadef.motivo(e)}.")
 
 
 def _goal_why(goal: str, detail) -> str:

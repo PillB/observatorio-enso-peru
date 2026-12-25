@@ -30,6 +30,7 @@ sepa si están geobloqueadas o caídas.
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import html
 import json
@@ -41,7 +42,7 @@ import sys
 import tempfile
 import time
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Iterator
 from datetime import date, datetime, timedelta, timezone
 from itertools import chain
 from pathlib import Path
@@ -52,6 +53,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from enso import sinadef  # noqa: E402
 from enso.feeds import FormatChanged, peru  # noqa: E402
 from enso.fetch import UA, Relay, ssl_context  # noqa: E402
 from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_wpdm,  # noqa: E402
@@ -78,6 +80,8 @@ CARRY_HOURS = 72
 #: Plazo para descargar: con todos los servidores caídos, la corrida termina
 #: y sube el latido antes del vigilante de 45 minutos (collector_service).
 COLLECT_BUDGET_MIN = 25.0
+#: De ese plazo, lo más que se lleva el archivo del SINADEF: es el único grande y va al final.
+SINADEF_S = 600
 #: Mediciones de URL del registro que nadie midió desde el Perú.
 PROBE_STATUSES = {"unknown", "suspected-geoblock", "down"}
 MAX_PROBES = 60
@@ -97,7 +101,8 @@ REGISTRY_OLD_DAYS = 14
 #: del Perú es un respaldo; un kit anterior simplemente no la trae.
 #: 4: la página y el PDF de cada publicación reciente del COEN (``coen_documents``): desde el 21-12-2026 el portal del
 #: INDECI no responde fuera del Perú y sin ellos los avisos quedan sin departamentos, vigencia ni nivel (#217, #218).
-COLLECTOR_CONTRACT = 4
+#: 5: las muertes por mes y departamento, contadas en este equipo sobre el archivo del SINADEF (``sinadef_totals``).
+COLLECTOR_CONTRACT = 5
 
 #: Publicaciones del COEN que se bajan por noche (dos pedidos cada una): las de sus dos feeds y las páginas anteriores,
 #: avisos primero, sin las que la copia publicada ya tiene.
@@ -516,20 +521,51 @@ def _coen_pdf_held(entry: dict, now: datetime) -> bool:
                 and age is not None and age < COEN_HELD_HOURS)
 
 
-def coen_held(token: str, now: datetime | None = None) -> set[str]:
-    """Las publicaciones del COEN cuyo PDF ya está en la copia publicada (rama data-peru) y seguirá en la de esta noche.
-    Sin token, o si GitHub no responde, ninguna: se bajan de nuevo."""
+def _published(token: str, path: str) -> httpx.Response:
+    """Un archivo de la copia ya publicada (rama data-peru)."""
+    r = httpx.get(f"https://api.github.com/repos/{REPO}/contents/{path}", params={"ref": BRANCH}, timeout=30, follow_redirects=True,
+                  headers={"Authorization": f"Bearer {token}", "User-Agent": UA, "Accept": "application/vnd.github.raw+json"})
+    r.raise_for_status()
+    return r
+
+
+def published_entries(token: str) -> list[dict]:
+    """Lo que ya está en la copia publicada, para no bajarlo otra vez. Sin token, o si GitHub no responde, nada: se baja todo."""
     if not token or os.environ.get("ENSO_RELAY_REMOTE"):
-        return set()
+        return []
     try:
-        r = httpx.get(f"https://api.github.com/repos/{REPO}/contents/index.json", params={"ref": BRANCH}, timeout=30,
-                      follow_redirects=True, headers={"Authorization": f"Bearer {token}", "User-Agent": UA,
-                                                      "Accept": "application/vnd.github.raw+json"})
-        r.raise_for_status()
-        return {e["coen_page"] for e in r.json()["entries"] if _coen_pdf_held(e, now or datetime.now(timezone.utc))}
-    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
-        log(f"AVISO COEN: no se leyó la copia publicada ({type(exc).__name__}): se bajan de nuevo los PDF que ya tiene")
-        return set()
+        return [e for e in _published(token, "index.json").json()["entries"] if isinstance(e, dict)]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+        log(f"AVISO no se leyó la copia publicada ({type(exc).__name__}): se baja de nuevo lo que ya tiene")
+        return []
+
+
+def coen_held(entries: list[dict], now: datetime | None = None) -> set[str]:
+    """Las publicaciones del COEN cuyo PDF ya está en la copia publicada y seguirá en la de esta noche."""
+    return {e["coen_page"] for e in entries if _coen_pdf_held(e, now or datetime.now(timezone.utc))}
+
+
+def _sinadef_entry(entries: list[dict], now: datetime) -> dict | None:
+    for e in entries:
+        if e.get("url") == sinadef.TOTALES and e.get("file") and e.get("last_modified"):
+            age = _hours_since(e.get("counted_at"), now)
+            return e if age is not None and age < CARRY_HOURS else None
+    return None
+
+
+def sinadef_held(entries: list[dict], token: str, now: datetime | None = None) -> dict:
+    """La cuenta del SINADEF que ya está publicada, si se hizo hace menos de ``CARRY_HOURS``: con el mismo archivo no se bajan otra
+    vez sus 690 MB. Pasado ese tiempo se cuenta de nuevo, aunque el servidor diga que no cambió."""
+    e = _sinadef_entry(entries, now or datetime.now(timezone.utc))
+    if e is None:
+        return {}
+    try:
+        body = _published(token, e["file"]).content
+        same = hashlib.sha256(body).hexdigest() == e.get("sha256") and json.loads(body).get("esquema") == sinadef.ESQUEMA
+    except (httpx.HTTPError, ValueError) as exc:
+        log(f"AVISO no se leyó la cuenta publicada del SINADEF ({type(exc).__name__}): se baja el archivo entero")
+        return {}
+    return {"body": body, "last_modified": e["last_modified"], "counted_at": e["counted_at"]} if same else {}
 
 
 def coen_documents(client: httpx.Client | Session, fetched: dict[str, dict], held: set[str] = frozenset()) -> list[dict]:
@@ -547,6 +583,65 @@ def coen_documents(client: httpx.Client | Session, fetched: dict[str, dict], hel
         if pdf:
             out.append({**fetch(client, documentos.safe_url(pdf), "pdf", documentos.MAX_PDF_BYTES), "coen_page": it["link"]})
     return out
+
+
+class _Contador:
+    """El cliente de siempre, para el archivo del SINADEF: cuenta las muertes mientras baja (``hecho``) y devuelve solo el principio
+    de la respuesta, que basta para saber si es un ZIP o una página de error. El archivo pesa 690 MB. ``timeout`` vale por lectura:
+    una descarga que llega de a poco no lo agota nunca, y a los 45 minutos el vigilante detendría la corrida antes de subir nada."""
+
+    def __init__(self, client: httpx.Client, left: Callable[[], float], before: dict):
+        self.client, self.left, self.before, self.hecho = client, left, before, {}
+
+    def _partes(self, r: httpx.Response) -> Iterator[bytes]:
+        for parte in r.iter_bytes():
+            if self.left() < 0:
+                raise httpx.ReadTimeout("la descarga pasó su plazo", request=r.request)
+            if r.num_bytes_downloaded > sinadef.MAX_BYTES:
+                raise sinadef.NoSeCuenta(f"la descarga pasa de {sinadef.MAX_BYTES // 1_000_000} MB")
+            yield parte
+
+    def get(self, url: str, **kw) -> httpx.Response:
+        with self.client.stream("GET", url, **kw) as r:
+            partes, inicio = self._partes(r), b""
+            while len(inicio) < 65_536 and (parte := next(partes, b"")):
+                inicio += parte
+            if r.status_code == 200 and detect(inicio) == "zip":
+                self.hecho = {"status": 200, "last_modified": r.headers.get("last-modified", "")}
+                self.hecho.update(self._igual() or self._cuenta(chain([inicio], partes)))
+                self.hecho["downloaded"] = r.num_bytes_downloaded
+                inicio = inicio[:4]  # la firma: lo demás ya son líneas de personas
+            headers = [(k, v) for k, v in r.headers.raw if k.lower() not in (b"content-encoding", b"content-length",
+                                                                            b"transfer-encoding")]
+        return httpx.Response(r.status_code, headers=headers, content=inicio, request=r.request)
+
+    def _igual(self) -> dict:
+        """La cuenta ya publicada, si es del mismo archivo: el servidor dice cuándo lo cambió antes de mandarlo."""
+        same = self.hecho["last_modified"] and self.hecho["last_modified"] == self.before.get("last_modified")
+        return {k: self.before[k] for k in ("body", "counted_at")} if same else {}
+
+    @staticmethod
+    def _cuenta(partes: Iterable[bytes]) -> dict:
+        return {"body": json.dumps(sinadef.totales(partes), ensure_ascii=False).encode(), "counted_at": _now_iso()}
+
+
+def sinadef_totals(session: Session, before: dict | None = None) -> list[dict]:
+    """Muertes por mes y departamento, contadas aquí (``enso.sinadef``). Es la única fuente que no se guarda tal cual: su
+    archivo trae una línea por persona fallecida, y la rama ``data-peru`` es pública. El archivo se cuenta mientras llega y se
+    descarta; al índice va la cuenta, con su propia dirección. ``before``: la que ya está publicada (``sinadef_held``)."""
+    mine = copy.copy(session)
+    mine.deadline = time.monotonic() + min(SINADEF_S, session.left())
+    mine.client = counter = _Contador(session.client, mine.left, before or {})
+    r = {"status": None, "fetched_at": _now_iso(), "elapsed_s": 0.0}
+    try:
+        r = fetch(mine, sinadef.URL, "zip")
+        if counter.hecho.get("body"):
+            r.update(counter.hecho, detected="json", bytes=len(counter.hecho["body"]))
+    except Exception as exc:  # noqa: BLE001 — un archivo que cambió o que no cabe no puede costar la copia de las demás fuentes
+        # El texto de un error ajeno puede repetir lo que trae el archivo, como el nombre de lo que va dentro del ZIP.
+        why = exc if isinstance(exc, sinadef.NoSeCuenta) else type(exc).__name__
+        r.update(counter.hecho, body=b"", **{"class": "empty", "error": f"no se pudo contar: {why}"[:200]})
+    return [{**r, "url": sinadef.TOTALES}]
 
 
 def usable(entry: dict) -> bool:
@@ -936,7 +1031,9 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
     files = out / "files"
     files.mkdir(parents=True, exist_ok=True)
     entries = []
-    registry, reg_info = load_registry_info(os.environ.get("GITHUB_TOKEN", "").strip())
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    registry, reg_info = load_registry_info(token)
+    published = published_entries(token)
     groups, follow = plan(registry)
     meta = url_info(registry)
     log(describe_registry(reg_info))
@@ -989,13 +1086,14 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
         fetched = _by_url(chain.from_iterable(results.values()))
         keep("imarpe-repo", imarpe_repository(session, fetched, {d["goal"] for d in docs if d.get("goal")}))
         fetched.update(_by_url(keep("coen-paginas", coen_pages(session, fetched))))
-        keep("coen-docs", coen_documents(session, fetched, coen_held(os.environ.get("GITHUB_TOKEN", "").strip())))
+        keep("coen-docs", coen_documents(session, fetched, coen_held(published)))
         linked =[d for rs in list(results.values()) for r in rs if r["url"] in follow
                   for d in follow_links(session, r, follow[r["url"]], seen)]
         for r in linked:
             _log_fetch(r)
         if linked:
             results["enlaces"] = linked
+        keep("minsa-defunciones", sinadef_totals(session, sinadef_held(published, token)))
         probes = probe_registry(registry, seen, session)
     for group, rs in results.items():
         for r in rs:

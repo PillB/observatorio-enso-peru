@@ -38,6 +38,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `cdc-diarreas`, `cdc-respiratorias` | reporte | 21 días | Boletines semanales en PDF que enlaza la página de vigilancia del CDC |
 | `cdc-leptospirosis` | reporte | 21 días | El mismo tipo de boletín, que baja `tablero-lento.yml` una vez al día |
 | `cdc-dengue` | reporte | 13 días | Sala situacional del CDC |
+| `defunciones` | reporte | 3 días | Archivo abierto del SINADEF (Minsa). El recolector del Perú lo cuenta cada noche y deja los totales en la rama `data-peru` |
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
@@ -66,13 +67,18 @@ Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repet
 | Diarreas y respiratorias | Boletines en PDF del CDC (SE 48) | 600 kB en unos 45 s y 200 kB en 17 s; la tabla de los 25 departamentos suma el total | **Sí**, una vez por edición |
 | Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | **Sí**, una vez por edición, en una corrida aparte |
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
+| Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con el nombre propio del robot. No se rodea | No |
+| Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 | No |
+| Muertes por toda causa | El archivo diario del Minsa, en `files.minsa.gob.pe` | 403 desde fuera del Perú. Desde el equipo del Perú, con el nombre propio del robot, el 24 de diciembre a las 23:43 de Lima: 200 y el ZIP. Su `robots.txt` prohíbe todo a todos los robots; en las entidades públicas del Perú no decide | **Sí**, una vez por noche y desde el Perú |
+| Muertes por toda causa | Copia archivada en Zenodo | 1,1 millones de registros, pero acaba en mayo de 2024 | No |
+| Muertes por toda causa | `sinadef.appsbi.net`, un sitio independiente que cuenta el mismo archivo | 45 kB, con datos hasta la víspera. No dice quién lo opera | No: el oficial responde desde el Perú |
 | Conflictos | Reporte de la Defensoría | HTML de 3 MB en 1,5 s | **Sí**, una vez por mes |
 
 El mapa de la portada del reporte de la Defensoría no se actualiza: el de setiembre y el de octubre dicen lo mismo. Se lee la
 tabla por departamento, y solo si sus filas suman el total nacional.
 
 La aplicación del CDC es irregular: el 24 de diciembre respondió entera en 60 s y, menos de una hora después, dos veces no
-terminó en 190 s. Por eso va al final de la corrida, se guarda lo que alcanza a llegar, la hora siguiente se pide solo lo que
+terminó en 190 s. Por eso va casi al final de la corrida, se guarda lo que alcanza a llegar, la hora siguiente se pide solo lo que
 falta y, si una edición nueva no llega, sigue la anterior con su fecha.
 
 El reporte del MTC cubre solo la red vial nacional, y trae nombres y teléfonos: se leen el departamento y el estado de cada
@@ -83,6 +89,100 @@ Las diarreas y las respiratorias son episodios, no personas, y las respiratorias
 siempre lo dice, pero su razón por habitante solo sale con esa población, y se comprueba en cada edición. El ingreso de
 alimentos mide el Gran Mercado Mayorista de Lima, no el país, y se compara con el promedio de los cuatro últimos días iguales.
 Los datos son de EMMSA; el boletín, del MIDAGRI.
+
+## Muertes por toda causa
+
+Son los certificados de defunción de cualquier causa. **No son muertes por lluvias**: de enero a mayo de 2017 solo 44
+certificados nombran una causa de ese tipo, y el INDECI contó 162. Por eso cada cambio dice «causa del cambio no establecida»
+(la de cada muerte sí está en su certificado), no hay nivel ni color, y no se mezclan con «Impacto humano» ni con las muertes
+por dengue, que siguen saliendo del CDC y ya están dentro de este total.
+
+**De dónde salen.** El Minsa publica el archivo del SINADEF en datos abiertos, y sus servidores solo le responden a un equipo en
+el Perú. Cada noche a las 21:00 el [recolector del Perú](../servidor-peru.md) lo baja, cuenta sus líneas por mes y departamento
+(`enso/sinadef.py`) y sube los totales a la rama pública `data-peru`. **El archivo trae una línea por persona fallecida**, con su
+edad, su distrito y sus causas: se cuenta mientras baja, no se guarda en ese equipo y ningún texto suyo sale de ahí. Solo salen los
+totales, con los nombres de los 25 departamentos, «SIN REGISTRO», «EXTRANJERO» y, para cualquier otra cosa que diga esa columna,
+«OTRO LUGAR».
+
+A las 07:00 el tablero tiene la cuenta de la noche anterior, que llega hasta la víspera de esa noche: es un dato de hace dos
+días. Si el equipo no trabaja o no puede contar, sigue la lectura anterior con su fecha, a los tres días queda «atrasada» y a las
+36 horas de la última cuenta la corrida diaria abre una incidencia (`relay-stale` o `relay-sinadef-missing`).
+
+El departamento es donde ocurrió la muerte, no donde vivía la persona. El último día es el último con al menos la décima parte
+de las muertes de un día promedio: una fecha mal escrita, del año que viene, no lo mueve y no se cuenta.
+
+**Su `robots.txt`.** Leído desde el Perú el 25 de diciembre de 2026, dice `User-agent: *` y `Disallow: /`. El recolector pide el
+archivo igual, una vez por noche: en los servidores de entidades públicas del Perú el `robots.txt` no decide, por decisión del
+propietario del 26 de octubre, que repitió ese día para este archivo ([servidor-peru](../servidor-peru.md)). Un 403 o una
+verificación antirobots sí es un «no».
+
+**El archivo oficial.** El 25 de diciembre de 2026 se contó en un equipo en el Perú, sin guardar ninguna línea. Es un ZIP de 690
+226 290 bytes sin comprimir, con fecha del 24 de diciembre a las 08:00 de Lima, y trae una tabla de 37 columnas separadas por
+comas y su diccionario. Tiene 1 628 318 muertes, todas con fecha, hasta el 23 de diciembre, y todas de certificados «generales»,
+en línea o en papel: no trae muertes fetales. De enero de 2024 a diciembre de 2026 coincide mes por mes, en cada departamento,
+con la cuenta que publica un sitio independiente sobre el mismo archivo. Con la oficial se armaron las respuestas de prueba,
+desde enero de 2023.
+
+Se cuenta mientras baja. En un ensayo con un archivo del mismo tamaño, servido desde el propio equipo, bajarlo y contarlo tomó 8
+segundos y 8 MB de memoria.
+
+**Qué no se sabe todavía.**
+
+- En 2023 el archivo tiene 128 066 muertes, 1,4 % más que las 126 339 que
+  [publicó el Minsa](https://www.dge.gob.pe/Asis/indbas/2024/04%20indicadores%20basicos%202024%20-%20nivel%20nacional.pdf). No se
+  sabe por qué. Ese año no entra en ninguna comparación.
+- De enero a abril de 2024 el archivo da de 22 a 27 % más que [la copia de Zenodo](https://zenodo.org/records/20735474), que se
+  bajó del portal en mayo de 2026 y llega al 5 de mayo de 2024. Si fueran certificados que llegaron tarde, un mes cerrado crecería
+  mucho más de lo que aquí se supone. Abril, casi recién cerrado en esa copia, difiere lo mismo que enero: más parece otra forma
+  de contar.
+
+La ficha de esa copia dice también que, al consultarlo su autor el 24 de mayo de 2026, el portal anunciaba «el cierre del
+SINADEF», con las defunciones «temporalmente deshabilitada hasta nuevo aviso». El archivo volvió, y puede volver a faltar.
+
+**Qué se compara.** El último mes cerrado contra el mismo mes del año anterior. Un mes se da por cerrado cuando el archivo ya
+trae siete días del siguiente, porque los certificados se registran tarde; ese margen es una suposición y falta medirla.
+
+No se compara con el promedio de varios años, porque la forma de registrar cambió dos veces. El 14 de octubre de 2022 el Reniec
+[retiró el acceso de los médicos](https://andina.pe/agencia/noticia-reniec-conoce-las-nuevas-disposiciones-para-emitir-certificado-y-acta-defuncion-914463.aspx)
+y los certificados volvieron al papel: ese mes la cuenta bajó de 13 526 a 10 242. Y desde el 1 de mayo de 2024 el certificado
+[pide DNI electrónico](https://rpp.pe/politica/gobierno/minsa-implementa-emision-de-certificados-de-defuncion-con-firma-digital-para-evitar-falsificaciones-noticia-1547159):
+Lambayeque pasó de 233 muertes en abril a 503 en mayo. Un promedio con meses anteriores a mayo de 2024 mostraría un exceso que
+puede ser solo del registro, y por eso ninguna comparación los usa.
+
+Junto a cada cambio va lo que ese mismo cambio dio en los 12 meses anteriores. En noviembre de 2026 las muertes del país
+subieron 20 %, y en esos 12 meses el cambio estuvo entre −5 % y 7 %. Madre de Dios subió 33 %, pero ya había tenido un mes
+con 47 %. Algún departamento siempre llega a su mayor cambio, así que se dice cuántos fueron antes con la misma cuenta. De
+mayo a octubre de 2026 fueron 2, 0, 1, 1, 2 y 5; en noviembre, 9. De enero a abril dio 0, 3, 1 y 0, pero no se cuentan: usan
+meses anteriores a mayo de 2024. Son pocos meses y no son independientes: un alza del país mueve a todos a la vez.
+
+**Cuándo no se publica.** Queda sin dato, dice por qué y no sigue la lectura anterior si:
+
+- falta un mes que se compara, o el mes del país sale de lo creíble (8000 a 60 000 muertes);
+- el archivo tiene menos de 1,5 millones de registros, más de 10 millones o 1 % menos que en la última lectura buena;
+- más de una de cada mil líneas no trae una fecha que se lea, o más de 10 (o una de cada mil) entre las que llegaron desde que
+  se empezó a comparar ese mes. Las que haya se dicen en el detalle;
+- en uno de los dos meses que se comparan, más de 50 muertes no traen departamento, o más de 10 traen un nombre que no se
+  reconoce. De enero de 2024 a noviembre de 2026 fueron de 10 a 35 y ninguna;
+- algún mes de algún departamento o del país trae menos muertes que en la última lectura buena (más de 10 y más del 1 %);
+- un mes que ya había terminado crece demasiado (más de 10 muertes sobre un 10 % en el país o un 25 % en un departamento), o el
+  mes en curso suma por cada día cargado más de 1500 muertes en el país o diez veces las de un día en un departamento.
+
+Si no hay una lectura buena que ya tuviera el mes cerrado, tampoco se publica cuando las muertes por día del país bajan más de
+20 % o suben más de 30 % de un mes al siguiente, un departamento baja más de 20 % o sube más de 50 % además de lo que explica el
+azar, o el mes en curso va 50 % más rápido que el cerrado. Se miran todos los meses que entran en alguna comparación. Si nada de
+eso pasa, se publica con el evento `tablero-primera-lectura`, que se repite hasta que haya otra cuenta con que comparar.
+
+A esa primera lectura todavía le puede faltar cerca del 30 % de un mes en el país, o más de la mitad en un departamento, y se
+publicaría. Se nota después: la cuenta siguiente, ya completa, se rechaza porque trae «muchas más muertes». Si eso pasa y el archivo
+nuevo está bien, hay que subir `VERSION`.
+
+La última lectura buena se recuerda aunque haya fallas de por medio, y el mismo archivo malo se rechaza cada vez que llega. De
+dónde sale cada límite y qué no atrapa está en [T53](../TRADEOFFS.md). Si el registro corrige de verdad un mes, hacia abajo o muy
+hacia arriba, la fuente queda sin dato hasta que alguien suba `VERSION` en `ext_defunciones.py`: es a propósito, para que lo
+mire una persona. La lectura siguiente parte de cero y pasa por los límites de la primera.
+
+Con menos de 50 muertes en uno de los dos meses no hay porcentaje. El índice del recolector se mira cada seis horas y los totales
+se piden solo si son otros. No se compara con ayer: los últimos días siempre están incompletos.
 
 ## Titulares
 
@@ -102,14 +202,14 @@ que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dic
 
 ## Tamaño
 
-La meta era 300 kB y el documento pesa cerca de 570 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
+La meta era 300 kB y el documento pesa cerca de 610 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
 de diciembre): sin ellos una agencia en amarillo saldría en rojo, porque la provincia lleva el nivel más alto de los suyos.
 Si pasa de 900 kB (la ingesta acepta 1 MB), se quitan esos distritos, se dice en la fuente y se registra `tablero-recortado`.
 
 ## Memoria entre corridas
 
 `--estado` guarda el corte de las 07:00 de Lima (para «desde ayer»), el último número de aviso, el ritmo de cada estación, la
-última sala de dengue, los últimos reportes de conflictos, de vías, de salud y del mercado y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
+última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
 tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día.
 
 `tablero-lento.yml` baja aparte lo que no cabe en la corrida de cada hora y lo deja en otra caché, que `externo --lento` suma a
@@ -139,6 +239,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
 | `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
+| `tablero-primera-lectura` | Las muertes se publicaron sin una lectura anterior con que compararlas: es la primera, se perdió la memoria o subió `VERSION` | Mirar que los dos meses que se comparan sean creíbles. Si la siguiente se rechaza porque trae «muchas más muertes», a esta le faltaban: subir `VERSION`. Si se repite, la memoria no se está guardando |
 | `tablero-recortado` | El documento pasaba de 900 kB y se quitaron los distritos | Nada, si fue un día con avisos en todo el país |
 
 ## Cambios de formato

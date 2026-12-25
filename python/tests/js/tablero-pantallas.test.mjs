@@ -341,6 +341,60 @@ test('salud: dice cómo cambió el dengue en la semana y no el total del año', 
   assert.match(fila(0), /igual que la semana anterior$/);
 });
 
+/** Un indicador nacional de Salud. ``valor`` nulo: un hueco. */
+const deSalud = (familia, valor, extra) => ({ ...structuredClone(PLANTILLA), id: `${familia}:PE`, dimension: 'salud', fuente: 'cdc', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, denominador: null, nivel: null, anterior: null, valor, ...(valor === null && { estado: 'sin_dato', motivo: 'muy pocos casos', datosHasta: null }), ...extra });
+
+function conSalud(indicadores, ahora = AHORA) {
+  return fila(conDocs((d) => {
+    const base = d.externo.fuentes[0];
+    d.externo.fuentes = [{ ...base, id: 'cdc', clase: 'reporte', maxAtrasoHoras: 900 }, { ...base, id: 'minsa', clase: 'reporte', maxAtrasoHoras: 72 }];
+    d.externo.indicadores = indicadores;
+    d.interno = null;
+  }), 'salud', ahora);
+}
+
+/** La fila de Salud del documento del robot: dengue y muertes por toda causa, cada una con su fuente. */
+function filaSalud({ dengue = 6, muertes = 20, mes = 'noviembre', ahora = AHORA, ...mas } = {}) {
+  return conSalud([
+    ...(dengue === null ? [] : [deSalud('dengue-se', 20849), deSalud('dengue-cambio', dengue)]),
+    ...(muertes === null ? [] : [deSalud('defunciones-cambio', muertes, { fuente: 'minsa', unidad: '%', nombre: `Muertes por toda causa en ${mes} frente a ${mes} de 2025 (16.256 contra 13.530), causa del cambio no establecida`, datosHasta: '2027-01-04T04:59:59Z', ...mas })]),
+  ], ahora);
+}
+
+test('salud: junto al dengue, las muertes por toda causa del último mes cerrado', () => {
+  assert.equal(filaSalud().texto, 'Dengue: 20.849 casos en una semana, 6 % más; muertes por toda causa en noviembre: 20 % más que hace un año');
+  assert.match(filaSalud({ muertes: -4, dengue: 0 }).texto, /en una semana, igual que la anterior; muertes por toda causa en noviembre: 4 % menos que hace un año$/);
+  assert.match(filaSalud({ muertes: 0 }).texto, /muertes por toda causa en noviembre: igual que hace un año$/);
+  assert.equal(filaSalud().chip, 'conteo', 'un porcentaje de muertes no pone color');
+  assert.equal(filaSalud().hora, PLANTILLA.datosHasta, 'la hora de la fila es la del dengue');
+});
+
+test('salud: sin las muertes, o con su dato vencido o sin mes, la frase del dengue queda entera', () => {
+  const sola = /^Dengue: 20.849 casos en una semana, 6 % más que la semana anterior$/;
+  for (const [caso, mas] of [['no llegaron', { muertes: null }], ['sin dato', { valor: null, estado: 'sin_dato', motivo: 'no cuadra' }], ['atrasadas', { estado: 'atrasado', motivo: 'El archivo solo llega hasta el 23/12' }], ['otro nombre', { nombre: 'Defunciones del mes' }]]) assert.match(filaSalud(mas).texto, sola, caso);
+  const vence = Date.parse('2027-01-07T04:59:59Z');
+  assert.match(filaSalud({ ahora: vence }).texto, /hace un año$/, '72 horas justas');
+  assert.match(filaSalud({ ahora: vence + 1000 }).texto, sola, 'un segundo después');
+});
+
+test('salud: si no se puede comparar la semana, el dengue muestra los casos que sí tiene', () => {
+  const anio = deSalud('dengue-casos', 194106, { nombre: 'Casos de dengue de 2026, hasta la SE 50', datosHasta: '2027-01-02T00:00:00Z' });
+  const semana = deSalud('dengue-se', 20849), sinSemana = deSalud('dengue-se', null), sinCambio = deSalud('dengue-cambio', null);
+  const muertes = deSalud('defunciones-cambio', 20, { fuente: 'minsa', nombre: 'Muertes por toda causa en noviembre frente a noviembre de 2025' });
+  const dichas = 'muertes por toda causa en noviembre: 20 % más que hace un año';
+  assert.equal(conSalud([anio, semana, sinCambio, muertes]).texto, `Dengue: 20.849 casos en una semana; ${dichas}`);
+  assert.equal(conSalud([anio, semana, sinCambio]).texto, 'Dengue: 20.849 casos en una semana', 'también sin las muertes');
+  const delAnio = conSalud([anio, sinSemana, sinCambio, muertes]);
+  assert.equal(delAnio.texto, `Dengue: 194.106 casos en 2026, hasta la SE 50; ${dichas}`);
+  assert.equal(delAnio.hora, '2027-01-02T00:00:00Z', 'la hora es la de la cifra que se ve');
+  assert.equal(conSalud([deSalud('dengue-casos', null), sinSemana, sinCambio, muertes]).texto, `Dengue: sin dato al día; ${dichas}`);
+});
+
+test('salud: si falta el dengue, las muertes no ocupan su lugar en silencio', () => {
+  assert.equal(filaSalud({ dengue: null }).texto, 'Dengue: sin dato al día; muertes por toda causa en noviembre: 20 % más que hace un año');
+  assert.equal(filaSalud({ dengue: null }).hora, '2027-01-04T04:59:59Z');
+});
+
 test('una vía cortada hoy va antes que las notas de prensa y que los kilómetros que prevé un modelo', () => {
   const d = copia(), pais = { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' };
   for (const clase of ['modelo', 'reporte']) d.externo.fuentes.push({ ...d.externo.fuentes[0], id: `vias-${clase}`, clase });

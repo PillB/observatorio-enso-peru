@@ -386,6 +386,32 @@ def test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado(abre, request, letra, an
     assert page.evaluate(DESBORDES) == []
 
 
+def _salud_larga() -> dict:
+    """El mismo mal día con la frase más larga que puede dar la fila de Salud: setiembre, y el dengue sin cambio."""
+    docs = _lleno()
+    externo = docs["externo"]
+    base = next(i for i in externo["indicadores"] if i["id"] == "aviso-lluvia:20")
+    externo["indicadores"] = [i for i in externo["indicadores"] if i["dimension"] != "salud"]
+    for id_, valor, nombre in (("dengue-se", 20849, "Casos"), ("dengue-cambio", 0, "Dengue"),
+                               ("defunciones-cambio", -20, "Muertes por toda causa en setiembre frente a setiembre de 2025")):
+        externo["indicadores"].append({**copy.deepcopy(base), "id": f"{id_}:PE", "dimension": "salud", "valor": valor, "nombre": nombre,
+                                       "nivel": None, "anterior": None, "ambito": {"nivel": "nacional", "codigo": "PE", "nombre": "Perú"}})
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas", "firefox", "webkit"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080), (390, 844)])
+def test_el_dengue_y_las_muertes_caben_juntos_en_la_fila_de_salud(abre, request, letra, ancho, alto):
+    page, _ = abre(_salud_larga(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    fila = page.locator("[data-dimension='salud'] .tb-linea").first
+    assert fila.inner_text() == ("Dengue: 20.849 casos en una semana, igual que la anterior; muertes por toda causa en setiembre: 20 % menos "
+                                 "que hace un año")
+    if ancho > 390:
+        assert page.evaluate(DESBORDES) == []
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("motor", ["browser", "firefox", "webkit"])
 @pytest.mark.parametrize("ruta", ["", "#/viene", "#/detalle/lluvia", "#/detalle/continuidad"])
