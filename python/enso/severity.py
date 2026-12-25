@@ -462,13 +462,49 @@ def _table_level(aviso, kind: str) -> dict:
 
 
 def _table_validity(aviso) -> Optional[dict]:
-    """Inicio y fin del aviso en la tabla del SENAMHI: días completos en Lima (la tabla no da la hora)."""
+    """Inicio y fin del aviso en la tabla del SENAMHI: con su hora si la da (el servicio de avisos) o, si no, días
+    completos en Lima."""
+    basis = {"basis": f"inicio y fin del aviso N° {aviso.num} en la tabla de avisos del SENAMHI", "source": "tabla"}
     a, b = _local(aviso.start.year, aviso.start.month, aviso.start.day), \
         _local(aviso.end.year, aviso.end.month, aviso.end.day)
     if not a or not b or b < a:
         return None
-    return {"from": _iso(a), "until": _iso(b + timedelta(days=1) - timedelta(minutes=1)),
-            "basis": f"inicio y fin del aviso N° {aviso.num} en la tabla de avisos del SENAMHI", "source": "tabla"}
+    last = b + timedelta(days=1) - timedelta(minutes=1)
+    start, end = aviso.start_at or a, aviso.end_at or last
+    if end <= start:  # una hora mal escrita («18:00» a «06:00» del mismo día): los días enteros
+        start, end = a, last
+    return {"from": _iso(start), "until": _iso(end), **basis}
+
+
+def _best_validity(valid: Optional[dict], aviso, published: Optional[str], copy_at: Optional[str]) -> Optional[dict]:
+    """La vigencia que dice el texto (``valid``) o la de la tabla: esta, si el texto no la da o si la tabla da la hora. Un
+    texto posterior a la copia de la tabla que termina otro día más tarde alarga el aviso: vale su fin."""
+    own = _table_validity(aviso)
+    if own is None or (valid is not None and not aviso.timed):
+        return valid
+    if valid is not None and _later(published, copy_at) and _last_day(valid) > _last_day(own):
+        return {**own, "until": valid["until"], "basis": f"{own['basis']}; el fin, del mensaje posterior a esa copia"}
+    return own
+
+
+def _later(published: Optional[str], copy_at: Optional[str]) -> bool:
+    at, copied = _parse_when(published), _parse_when(copy_at)
+    return bool(at and copied) and at > copied
+
+
+def _last_day(valid: dict):
+    return _parse_when(valid["until"]).astimezone(LIMA).date()
+
+
+def _aviso_field(aviso) -> dict:
+    return {"num": aviso.num, "year": aviso.year, "url": aviso.url, "cancelled": aviso.cancelled}
+
+
+def assess_aviso(aviso, now: datetime) -> dict:
+    """Lo mismo que ``assess`` para un aviso tomado directamente de la tabla del SENAMHI (``sourcefeed.direct_avisos``)."""
+    valid = _table_validity(aviso)
+    return {"kind": "pronostico", "severity": _table_level(aviso, "pronostico"), "valid": valid,
+            "phaseAtPublication": phase("pronostico", valid, aviso.issued_iso, now), "aviso": _aviso_field(aviso)}
 
 
 def _status_field(feed_id: str, kind: str, title: str, summary: str, sev: Optional[dict]) -> dict:
@@ -485,18 +521,18 @@ def assess(feed_id: str, title: str, summary: str, published: Optional[str], now
 
     ``avisos`` (``senamhi_avisos.Table``): la tabla de avisos meteorológicos del SENAMHI. Un mensaje de
     Telegram o un boletín del COEN que cita uno de sus avisos toma el nivel de la tabla y, si su texto no
-    da fechas, su inicio y su fin (``valid.source == "tabla"``; solo si la entrada es el aviso mismo y no un
-    mensaje de «en este momento» que lo cita)."""
+    da fechas o la tabla da la hora, su inicio y su fin (``valid.source == "tabla"``; solo si la entrada es el aviso
+    mismo y no un mensaje de «en este momento» que lo cita)."""
     kind = kind_of(feed_id, title)
     valid = validity(feed_id, title, summary, published)
     aviso = avisos.find(feed_id, title, summary, published, valid) if avisos is not None else None
-    if aviso is not None and valid is None and kind == "pronostico":
-        valid = _table_validity(aviso)
+    if aviso is not None and kind == "pronostico":
+        valid = _best_validity(valid, aviso, published, avisos.copy_at)
     sev = _table_level(aviso, kind) if aviso is not None else severity(feed_id, title, summary)
     out = {"kind": kind, "severity": sev, "valid": valid, "phaseAtPublication": phase(kind, valid, published, now, feed_id)}
     out.update(_status_field(feed_id, kind, title, summary, sev))
     if aviso is not None:
-        out["aviso"] = {"num": aviso.num, "year": aviso.year, "url": aviso.url, "cancelled": aviso.cancelled}
+        out["aviso"] = _aviso_field(aviso)
     occ = occurred(feed_id, summary)
     if occ:
         out["occurred"] = occ
