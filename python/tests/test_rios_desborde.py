@@ -293,6 +293,17 @@ def test_si_el_agua_ya_habia_salido_la_medida_no_prueba_que_el_rio_aguanto_hasta
     assert sum(x in f["texto"] for x in rios.EMPEZO.values()) == 1
 
 
+def test_la_nota_del_caso_que_pone_el_numero_va_en_el_texto_y_las_de_los_demas_no():
+    """Puente Ramis: el máximo es del 12 y la fuente no da el día del desborde. Sin la nota, el texto daba una fecha que nadie dijo."""
+    f = rios.ficha(_estacion(), [_caso(95, nota="No da el día.", fecha="2024-02-01"), _caso(150, nota="Otra cosa.")], None)
+    assert "Lugar: Allí. No da el día. El rojo" in f["texto"] and "Otra cosa" not in f["texto"]
+    assert "Lugar: Allí. El rojo" in rios.ficha(_estacion(), [_caso(95)], None)["texto"]
+
+
+def test_sin_rojo_se_dice_en_que_unidad_falta():
+    assert "No se halló el valor de su rojo en m s.n.m." in rios.ficha(_estacion(rojo=None, unidad="m s.n.m."), [_caso(95, unidad="m s.n.m.")], None)["texto"]
+
+
 def test_sin_numero_del_rojo_no_se_dice_que_el_de_ese_dia_era_mas_bajo():
     f = rios.ficha(_estacion(rojo=None), [_caso(120, declarado=_color("rojo"))], None)
     assert f["enRojo"] == {"total": 1, "conDesborde": 1, "sinSaberse": 0, "conOtroRojo": 0} and "más bajo que este" not in f["texto"]

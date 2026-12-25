@@ -164,11 +164,11 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
 
 ### Límites de los pluviómetros
 
-- No ve a un aparato que mide de menos, ni a uno que marca 0,1 mm cada tanto: solo al que marca cero (T73).
+- No ve a un aparato que mide de menos, ni a uno que marca 0,1 mm cada tanto: solo al que marca cero (T83).
 - En la costa seca casi todos quedan en `sin_prueba`. Es la respuesta correcta: no hay con qué juzgarlos.
 - Las 38 estaciones automáticas por hora sin estación diaria a menos de 1 km no se juzgan.
 - No sabe si el sitio es una estación de río sin pluviómetro. Por eso el texto dice lo que marca, no lo que tiene.
-- Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T70).
+- Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T80).
 - Si varias vecinas se traban juntas, se tapan entre sí. Queda el satélite.
 - La regla del aparato gemelo no está en esas tasas, porque Colombia no tiene gemelos. En las capas del Perú, de 180 días en
   que un gemelo midió 1 mm o más, el otro marcó cero 32 (18 %). Dos días así son comunes y solos no prueban nada: por eso la
@@ -310,7 +310,8 @@ falsa alarma.
 
 - Las lecturas buscaron sobre todo crecidas que llegaron al rojo. La única búsqueda por debajo del rojo halló seis
   desbordes con menos agua, así que faltan más. Que no haya uno con menos agua no quiere decir que no haya ocurrido.
-- La medida de un caso es la que se publicó, que no siempre es la de la hora en que el agua salió. Si se sabe la hora, se dice.
+- La medida de un caso es la que se publicó, que no siempre es la de la hora en que el agua salió. Lo que se sabe de la hora, del
+  día o de la estación va en la nota del caso, y la nota del que pone el número va en el texto.
 - Muchos casos están muy cerca del rojo: 407 contra 400 es un empate. Un caudal no se mide, se calcula desde el nivel, y en 500
   estaciones del Reino Unido el intervalo de ese error fue de 9 % del caudal en la mejor ([Coxon y otros,
   2015](https://doi.org/10.1002/2014WR016532)). Si la diferencia con el rojo es de menos de 10 %, el texto lo dice: pasa en
@@ -325,7 +326,7 @@ falsa alarma.
   [`rios.csv`](../data/tablero/fen-2026-12-24/tablas/rios.csv): el enlace no abre desde fuera del Perú. Tiene 38 de estas
   estaciones, y en todas su rojo está entre los que se guardan. El de San Regis queda aparte: es menor que el naranja, y
   parece ser de río bajo.
-- El detalle de cada aviso hidrológico del SENAMHI trae el rojo vigente. Leerlos daría la tabla que falta (T76).
+- El detalle de cada aviso hidrológico del SENAMHI trae el rojo vigente. Leerlos daría la tabla que falta (T86).
 - La capa en vivo del SENAMHI no tiene Sánchez Cerro ni Tambogrande, donde vive más gente.
 - Las distancias son aproximadas, con los lugares de OpenStreetMap (ODbL).
 
@@ -355,13 +356,13 @@ sin lugar ni fuente. `rios.py` rechaza lo que no cumpla y las pruebas corren en 
 
 Alternativas: una regla publicada (De Vos o GSDR-QC) y una cadena de Markov oculta. Arriba está lo que se midió.
 
-1. Los cortes podrían valer solo en Colombia. `Trade-off T70:` se rehacen con un año de archivo peruano.
+1. Los cortes podrían valer solo en Colombia. `Trade-off T80:` se rehacen con un año de archivo peruano.
 2. La prueba podría elegir a los sanos con el mismo método que evalúa. `Fixed:` pasó en la primera versión; ahora los elige
    un criterio que no mira la suma (`tools.prueba_estaciones.sanas`), y se publican tres.
 3. La fuente podría publicar ceros en todo el país. `Fixed:` `test_si_la_fuente_publica_ceros_en_todo_el_pais_se_dice`
    falló antes de comparar la red con el satélite.
 4. Una temporada seca podría sumar sorpresas pequeñas hasta parecer una avería. `Fixed:` solo cuentan los días de
-   probabilidad 0,5 o más. `Trade-off T74:` se tarda más en hallar una avería.
+   probabilidad 0,5 o más. `Trade-off T84:` se tarda más en hallar una avería.
 5. Podría señalar a quien opera la estación. `Fixed:` el texto duda del cero y muestra sus pruebas
    (`test_los_textos_dudan_del_cero_y_no_acusan`). `Gap:` falta saber qué sitios son estaciones de río sin pluviómetro.
 
@@ -376,9 +377,9 @@ Alternativas: publicar una curva de probabilidad por estación, y publicar un «
 3. La medida de un desborde podría ser de otro tramo, o de horas después de que el agua salió. `Fixed:` placebo en el estudio,
    distancia en los casos y `test_si_el_agua_ya_habia_salido_la_medida_no_prueba_que_el_rio_aguanto_hasta_el_rojo`.
 4. El rojo que se muestra podría ser viejo o de otra autoridad. `Fixed:` cada uno lleva quién y cuándo, y se muestran los
-   otros. `Trade-off T76:` nadie avisa cuando el SENAMHI cambia uno: se revisan a mano. La media del día del estudio queda
-   por debajo del pico: `Trade-off T71`.
-5. Los casos envejecen: el cauce cambia y nadie agrega los nuevos. `Trade-off T72:` se cargan a mano, y el documento dice
+   otros. `Trade-off T86:` nadie avisa cuando el SENAMHI cambia uno: se revisan a mano. La media del día del estudio queda
+   por debajo del pico: `Trade-off T81`.
+5. Los casos envejecen: el cauce cambia y nadie agrega los nuevos. `Trade-off T82:` se cargan a mano, y el documento dice
    hasta qué fecha llegan.
 
 ### D3. Guardar la lluvia en su propia rama, y las capas crudas 90 días
@@ -392,7 +393,7 @@ Alternativas: sumar las capas a `data-archive`, y no guardar nada crudo.
    vigilante.
 2. Las capas crudas pesan unos 400 kB al día y nadie las lee. `Fixed:` van en un artefacto, no en git, y `--capas` las vuelve
    a leer (`test_volver_a_leer_la_copia_cruda_rehace_el_mismo_archivo`).
-3. Un error del lector que se note después de 90 días ya no se puede corregir. `Trade-off T75:` comparar con lo ya guardado
+3. Un error del lector que se note después de 90 días ya no se puede corregir. `Trade-off T85:` comparar con lo ya guardado
    descubre un cambio de fecha o de unidad en la fuente, pero no un error del lector, que se repite igual cada noche.
 4. Una corrida mala podría pisar lo bueno. `Fixed:` solo entra un día cuya fecha se confirmó (`test_estaciones_flujo.py` corre
    los pasos de la rama contra un repositorio de mentira). Sin las capas de sumas no se sabe de qué aparato es cada valor, y no

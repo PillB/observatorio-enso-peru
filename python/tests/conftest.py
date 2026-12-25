@@ -34,6 +34,13 @@ def no_public_peru(monkeypatch):
     monkeypatch.setattr("enso.reach.PUBLIC_PERU_SUFFIXES", ())
 
 
+@pytest.fixture(autouse=True)
+def sin_token_de_github(monkeypatch):
+    """Con el token de quien corre las pruebas, el código le pregunta al repositorio de verdad: dos pruebas del recolector
+    fallaban así (25-12-2026), porque el boletín de ejemplo ya estaba publicado. La que lo necesita pone uno ficticio."""
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+
+
 def pytest_addoption(parser):
     parser.addoption("--site-dir", default=None, help="Carpeta del sitio construido (public/) para pruebas de navegador")
 

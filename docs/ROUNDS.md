@@ -7,7 +7,7 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 
 Encargo del propietario: hallar las estaciones que marcan cero mientras llueve a su lado, y comparar el umbral rojo de cada
 río con el caudal en que de verdad se desbordó. Método, cifras y red team en
-[estaciones-y-rios.md](estaciones-y-rios.md); lo que se pierde, en T70 a T76. No abre G4: no cambia nada en el sitio.
+[estaciones-y-rios.md](estaciones-y-rios.md); lo que se pierde, en T80 a T86. No abre G4: no cambia nada en el sitio.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -16,8 +16,8 @@ río con el caudal en que de verdad se desbordó. Método, cifras y red team en
 | R2 | El SENAMHI deja 15 días de lluvia diaria en su servidor de mapas, sin fecha y con dos aparatos mezclados en unos 20 sitios. Para los ríos se leyeron 266 crecidas con fecha, y luego otras tres veces; los rojos, dos veces por separado | `test_reparte_recupera_a_quien_pertenece_cada_valor`, `test_cada_desborde_afirmado_tiene_fuente_propia` y `test_los_rojos_coinciden_con_la_tabla_guardada_de_la_ana` |
 | R3 | Pluviómetros: la suma de sorpresas contra dos reglas publicadas, con las mismas fallas. Ríos: en El Tigre el caudal ordena las crecidas mejor que el rojo, con 10 a 16 desbordes por corte; una curva sobre ese caudal, como probabilidad, no gana nada, y se descartó publicarla | `test_las_reglas_publicadas_llevan_su_medida` y `test_lo_publicado_de_el_tigre_se_rehace_desde_los_datos` |
 | R4 | Tres decisiones con cinco objeciones cada una. La que más cambió: si la fuente publica ceros en todo el país, el error del modelo **baja**. Hubo que comparar la red entera con el satélite | `test_si_la_fuente_publica_ceros_en_todo_el_pais_se_dice` |
-| R5 | `enso/estaciones/`, tres herramientas para rehacer los números, dos esquemas, una corrida diaria que guarda en `data-estaciones` y un vigilante que abre un issue | 273 pruebas nuevas |
-| R6 | 190 roturas a propósito, con una copia sin cambios como control. Las que las pruebas no vieron pidieron pruebas nuevas, y dos mostraron código que sobraba | Las mismas |
+| R5 | `enso/estaciones/`, tres herramientas para rehacer los números, dos esquemas, una corrida diaria que guarda en `data-estaciones` y un vigilante que abre un issue | 275 pruebas nuevas |
+| R6 | 192 roturas a propósito, con una copia sin cambios como control. Las que las pruebas no vieron pidieron pruebas nuevas, y dos mostraron código que sobraba | Las mismas |
 | R7 | Primera revisión, con siete sesiones nuevas de solo lectura: seis vetos. Segunda: cinco. Abajo, lo que hallaron. Tercera y cuarta lectura de los desbordes, y segunda de los rojos | `test_estaciones_fallas.py`, `test_estaciones_flujo.py` y `test_documento_estaciones.py` |
 | R8 | Informe en el PR. Sin verificar: los rojos de los PDF del servidor del SENAMHI, que ninguna persona vio, y ninguna estación visitada | Sin prueba: es un informe |
 
@@ -71,8 +71,8 @@ río con el caudal en que de verdad se desbordó. Método, cifras y red team en
 
 **Queda pendiente:**
 
-- Los cortes se rehacen con un año de archivo peruano (T70). Los casos y los rojos se revisan a mano al cierre de cada
-  temporada (T72 y T76).
+- Los cortes se rehacen con un año de archivo peruano (T80). Los casos y los rojos se revisan a mano al cierre de cada
+  temporada (T82 y T86).
 - Saber qué sitios son estaciones de río sin pluviómetro.
 - Mostrarlo en el sitio: es de otra tarea, y ahí se abre G4.
 

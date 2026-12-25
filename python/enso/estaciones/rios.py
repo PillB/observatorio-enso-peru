@@ -239,7 +239,7 @@ def _frase_rojo(e: dict[str, Any]) -> str:
     """El rojo más nuevo que se halló y los otros que siguen publicados: quien lee ve que no hay uno solo."""
     rojo = e["rojo"]
     if not rojo:
-        return "No se halló el valor de su rojo en esa medida."
+        return f"No se halló el valor de su rojo en {e['unidad'].rstrip('.')}."
     otros = "; ".join(_un_rojo(r, e["unidad"]) for r in rojo["otros"])
     return f"El rojo más nuevo que se halló es {_un_rojo(rojo, e['unidad'])}." + (f" También se publicó: {otros}." if otros else "")
 
@@ -262,10 +262,12 @@ EMPEZO = {None: "Con menos agua también pudo desbordarse: no se sabe.",
 
 
 def _frase_minimo(m: dict[str, Any], e: dict[str, Any], alto: dict[str, Any] | None) -> str:
+    """La nota del caso va en el texto: dice a qué hora se midió, o qué no se sabe del día o de la estación."""
     bajo = _frente_al_rojo(m, e["rojo"]["valor"] if e["rojo"] else None) == BAJO
     cabeza = "Ya se desbordó con menos agua que el rojo:" if bajo else "Desborde confirmado con"
+    nota = f" {m['nota']}" if m["nota"] else ""
     antes = f" En esa crecida el río ya había llegado a {_medida(alto['valor'], alto['unidad'])} el {_fecha(alto['fecha'])}." if alto else ""
-    return (f"{cabeza} {_medida(m['valor'], m['unidad'])} el {_fecha(m['fecha'])}. {EMPEZO[m['salida']]}{antes} Lugar: {m['lugar']}. "
+    return (f"{cabeza} {_medida(m['valor'], m['unidad'])} el {_fecha(m['fecha'])}. {EMPEZO[m['salida']]}{antes} Lugar: {m['lugar']}.{nota} "
             f"{_frase_color(m) if _color_util(e, m) else ''}{_frase_rojo(e)}{_frase_empate(e, m)}")
 
 
