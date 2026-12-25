@@ -415,6 +415,10 @@ test('qué hace n8n con cada respuesta de robots.txt (RFC 9309)', () => {
   assert.equal(v({ status: 404, body: enc('no') }).source, 'absent');
   assert.equal(v({ status: 403, body: enc('<html>Forbidden</html>') }).source, 'absent');
   assert.equal(v({ status: 401, body: enc('<html>Login</html>') }).source, 'absent');
+  // El 403 de fábrica de Apache; el de Akamai dice lo mismo, pero con su referencia.
+  const apache = '<h1>Forbidden</h1><p>You don\'t have permission to access /robots.txt on this server.</p>';
+  assert.equal(v({ status: 403, body: enc(apache) }).source, 'absent');
+  assert.equal(v({ status: 403, body: enc(`${apache}Reference&#32;&#35;18.2d3c`) }).source, 'unreachable');
   for (const r of [{ status: 429, body: enc('') }, { status: 503, body: enc('') }, { status: null, error: 'ETIMEDOUT' },
     { status: 403, headers: { 'cf-mitigated': 'challenge' }, body: enc('') },
     { status: 403, body: enc('<html><head><title>Attention Required! | Cloudflare</title></head></html>') },
@@ -628,6 +632,28 @@ test('entidades públicas del Perú: robots.txt no decide, pero una verificació
   assert.equal(v({ status: 200, body: enc('<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>') }, 'https://www.imarpe.gob.pe/feed/'), false);
   // También con 503 o 429 y sin «cf-mitigated»: la página es una verificación.
   assert.equal(v({ status: 503, headers: { 'content-type': 'text/html' }, body: enc('<html><title>Just a moment...</title></html>') }, 'https://www.imarpe.gob.pe/feed/'), false);
+});
+
+test('n8n le pide la página a un servidor del Estado peruano aunque su robots.txt lo prohíba todo o no se pueda leer (regla del propietario, AGENT.md §8)', async () => {
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+  const pide = async (url, respuesta, texto) => {
+    const reg = { schema: 'enso-source-registry/1', sources: [{ id: 'f', group: 'g', url, expect: 'html', channels: ['n8n'],
+      by_url: { [url]: { status: 'unknown', channels: ['n8n'], robots: 'unknown' } } }] };
+    const primera = await runCode('fuentes', { REGISTRY: JSON.stringify(reg) }, { 'Configuración': [{ json: { scope: 'n8n', only: '' } }] });
+    assert.deepEqual(primera.map((i) => i.json.role), ['robots']);
+    const fn = new AsyncFunction('$', '$input', 'URL', nodeCode('analizar', { SOURCE_NODE: 'Fuentes' }));
+    const leido = await fn.call({ helpers: { getBinaryDataBuffer: async () => Buffer.from(texto) } }, () => ({ all: () => primera }),
+      { all: () => [{ json: respuesta, ...(texto ? { binary: { data: {} } } : {}) }] }, undefined);
+    return (await runCode('segunda', {}, {}, leido)).map((i) => i.json.url);
+  };
+  const prohibe = [{ statusCode: 200, headers: { 'content-type': 'text/plain' } }, 'User-agent: *\nDisallow: /\n'];
+  for (const url of ['https://files.minsa.gob.pe/s/abc/download', 'https://www.dhn.mil.pe/avisos']) {
+    assert.deepEqual(await pide(url, ...prohibe), [url]);
+    assert.deepEqual(await pide(url, { statusCode: 503, headers: {} }, ''), [url]);
+    assert.deepEqual(await pide(url, { error: 'ETIMEDOUT' }, ''), [url]);
+    for (const statusCode of [401, 403, 429]) assert.deepEqual(await pide(url, { statusCode, headers: {} }, 'Forbidden'), [url], String(statusCode));
+  }
+  assert.deepEqual(await pide('https://example.org/x', ...prohibe), []);
 });
 
 test('Crawl-delay: el del grupo del observatorio o «*», y se conserva en el reintento', async () => {

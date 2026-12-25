@@ -92,6 +92,9 @@ SMALL_PAGE = 40000
 #: Plazo para leer robots.txt: un servidor que no lo entrega en ese tiempo cuenta como sin respuesta.
 ROBOTS_TIMEOUT_S = 15.0
 FEEDS = {"rss", "atom", "rdf", "jsonfeed"}
+#: Lo que dice el 403 de fábrica de Apache. Akamai usa la misma frase, pero su página trae además una referencia
+#: (``BLOCK_SIGNATURES``). En un robots.txt cuenta como un 403 cualquiera (``Robots._read``).
+_APACHE_403 = re.compile(rb"you don't have permission to access", re.I)
 #: Entidades públicas del Perú. Decisión del responsable del proyecto (26 de octubre de 2026): su información es
 #: pública (Constitución, art. 2.5; Ley 27806; DL 1412), así que su robots.txt se lee pero no decide si se pide una
 #: ruta. Se sigue respetando su ``Crawl-delay`` y nunca se evade una verificación antirobots. No van ``.edu.pe``
@@ -435,7 +438,8 @@ class Robots:
       se permite todo, como al leer cualquier archivo sin reglas (RFC 9309 §2.3.1.1).
     * 4xx salvo 429 (no existe, prohibido): se permite todo, como indica la RFC
       (§2.3.1.3), aunque la página de error traiga un formulario con reCAPTCHA;
-      con 401, 403 o 407, salvo que sea una página de verificación.
+      con 401, 403 o 407, salvo que sea una página de verificación (el 403 de
+      fábrica de Apache no lo es).
     * 429, 5xx, sin conexión (o sin respuesta en ``timeout`` segundos), o una
       verificación antirobots en su lugar (la cabecera ``cf-mitigated: challenge``
       con cualquier código, una página de verificación con 401, 403 o 407, o una
@@ -489,13 +493,14 @@ class Robots:
                 kw["timeout"] = self.timeout
             r = self.client.get(f"{base}/robots.txt", **kw)
             status, head, headers = r.status_code, r.content[:SCAN_BYTES], r.headers
+            body = _APACHE_403.sub(b"", head) if status == 403 else r.content
             # Un archivo de reglas que nombra «hcaptcha» o «turnstile», aunque llegue como text/html, no es una
             # verificación: en un 2xx solo cuenta un cuerpo HTML, salvo el 202 de AWS WAF (vacío, con la cabecera
             # x-amzn-waf-action), que no trae reglas. Con otro código, lo que ``classify`` llama verificación (el
             # 405 del CAPTCHA de AWS WAF, por ejemplo), como en n8n/lib/robots.js.
-            cls = classify(status, r.content, headers=headers)
+            cls = classify(status, body, headers=headers)
             if "challenge" in header(headers, "cf-mitigated").lower() or (
-                    status in (401, 403, 407) and block_mark(r.content, headers)) or (
+                    status in (401, 403, 407) and block_mark(body, headers)) or (
                     cls == "challenge" and (not 200 <= status < 300 or status == 202 or detect(head) == "html")):
                 fail = "challenge"
             elif status == 429 or status >= 500:

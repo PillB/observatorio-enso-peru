@@ -312,6 +312,12 @@ Every upstream here has already changed silently at least once (section 6). Rule
   issues or PR text, not even "temporarily". Examples are invented and carry `"demo": true`;
   `tests/test_datos_internos.py` fails on a tracked internal document without it. If one slips in, treat it as
   leaked: tell the owner, because deleting the file does not remove it from the history.
+- **`robots.txt` does not decide on Peruvian government servers** (`.gob.pe`, `.mil.pe`): the owner's rule of 26 October
+  2026, repeated on 25 December because an agent had added a stricter check to a one-off script. Do not add such a
+  check anywhere, scripts handed to a person included, and do not ask the owner about it again. Code asks through
+  `enso.reach.Robots.allowed`, unchanged; `tests/test_robots_gobierno.py` fails if a program stops at a government
+  `robots.txt`, or if a new function starts to read one. Still in force there: the `Crawl-delay`, our own User-Agent,
+  and a 403 or an anti-robot check, which is a no and is never evaded.
 - Every trade-off goes in the PR description (section 1.4).
 
 **Ask Mirloct where their work goes; never choose for them** (the owner's rule, December 2026: we had written down a

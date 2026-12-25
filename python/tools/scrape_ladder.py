@@ -54,7 +54,7 @@ from urllib.parse import urlparse
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from enso.reach import CHALLENGE_RE, Robots, classify, get_checked  # noqa: E402
+from enso.reach import CHALLENGE_RE, Robots, classify, get_checked, public_peru  # noqa: E402
 
 CONTACT = os.environ.get("ENSO_CONTACT_URL") or "https://github.com/PillB/observatorio-enso-peru"
 UA = f"Observatorio-ENSO-Peru/4.0 (scrape-ladder; +{CONTACT})"
@@ -69,9 +69,13 @@ CANDIDATES = Path(__file__).with_name("scrape_candidates.json")
 DELAY_S = 1.0
 #: Plazo para leer el robots.txt de cada servidor que la página carga y que los GET no tocaron (scripts, CDN), y
 #: tope de todas esas lecturas juntas por página: mientras se lee uno, el navegador no avanza con los demás
-#: pedidos. Sin respuesta a tiempo, el servidor cuenta como «robots.txt sin respuesta» y no se le pide nada.
+#: pedidos. Sin respuesta a tiempo, el servidor cuenta como «robots.txt sin respuesta» y no se le pide nada, salvo a
+#: una entidad pública del Perú, donde robots.txt no decide (``reach.public_peru``).
 SUB_ROBOTS_TIMEOUT_S = 5.0
 SUB_ROBOTS_BUDGET_S = 20.0
+#: Plazo para cargar una página, y el de una cuyo servidor pide una pausa entre pedidos (``Crawl-delay``).
+PAGE_TIMEOUT_MS = 60_000
+PACED_PAGE_TIMEOUT_MS = 240_000
 #: Recursos que no traen datos (tipos del protocolo de Chromium): no se piden, menos carga para servidores con
 #: pocos recursos.
 SKIP_TYPES = ("Image", "Media", "Font")
@@ -161,8 +165,9 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
     el navegador, y solo sigue si el robots.txt de su servidor lo permite. ``page.route`` no sirve para esto: solo
     ve el primer pedido de una cadena de redirecciones y nada de otras ventanas. Para los servidores que los GET
     no tocaron se usa ``sub_robots`` con un plazo corto. Como en el resto del observatorio (RFC 9309 §2.3.1.4), un
-    robots.txt que no responde equivale a «todo prohibido». No se abren WebSocket ni service workers, y se quitan
-    las reglas de precarga, que saldrían por fuera de esta revisión. Lo que igual llegue a responder sin haber
+    robots.txt que no responde equivale a «todo prohibido», y en una entidad pública del Perú robots.txt no decide:
+    solo se espera su ``Crawl-delay`` entre un pedido y otro. No se abren WebSocket ni service workers, y se quitan las
+    reglas de precarga, que saldrían por fuera de esta revisión. Lo que igual llegue a responder sin haber
     pasado por ella queda en ``unchecked``."""
     t = time.monotonic()
     calls: list[dict] = []
@@ -180,21 +185,23 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
 
     def allowed(u: str) -> Optional[bool]:
         if sub_robots is None or robots.known(u) or sub_robots.known(u):
-            r = robots if sub_robots is None or robots.known(u) else sub_robots
-            # El navegador no espera el Crawl-delay entre los pedidos de una página: la excepción de las entidades
-            # públicas del Perú (``reach.public_peru``) vale para los GET, que sí lo esperan, y no aquí.
-            return False if r.overridden(u) else r.allowed(u)
+            return (robots if sub_robots is None or robots.known(u) else sub_robots).allowed(u)
+        unread = True if public_peru(u) else None  # sin tiempo de leerlo
         if base(u) in gave_up or budget[0] <= 0:
-            return None
+            return unread
         started = time.monotonic()
         try:
-            ok = pool.submit(sub_robots.allowed, u).result(timeout=min(SUB_ROBOTS_TIMEOUT_S, budget[0]))
-            return False if ok and sub_robots.overridden(u) else ok
+            return pool.submit(sub_robots.allowed, u).result(timeout=min(SUB_ROBOTS_TIMEOUT_S, budget[0]))
         except FutureTimeout:
             gave_up.add(base(u))
-            return None
+            return unread
         finally:
             budget[0] -= time.monotonic() - started
+
+    def paced(u: str) -> Optional[Robots]:
+        """Quien lleva la cuenta de los pedidos a un servidor público del Perú con ``Crawl-delay`` (``Robots.pace``)."""
+        read = next((r for r in (robots, sub_robots) if r is not None and r.known(u)), None)
+        return read if read is not None and public_peru(u) and read.crawl_delay(u) else None
 
     cdp = browser.new_browser_cdp_session()
 
@@ -229,6 +236,9 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
                 except Exception:  # noqa: BLE001 — sin veredicto no se pide
                     verdict = None
             if verdict is True:
+                turns = paced(req_url)
+                if turns is not None:
+                    turns.pace(req_url)
                 cdp.send("Fetch.continueRequest", {"requestId": rid})
                 return
             cdp.send("Fetch.failRequest", {"requestId": rid, "errorReason": "BlockedByClient"})
@@ -268,7 +278,7 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
     page = ctx.new_page()
     out: dict = {}
     try:
-        resp = page.goto(url, wait_until="load", timeout=60_000)
+        resp = page.goto(url, wait_until="load", timeout=PACED_PAGE_TIMEOUT_MS if paced(url) else PAGE_TIMEOUT_MS)
         try:
             # Una página que nunca queda quieta (sondeo periódico, un worker compartido) no debe costar el paso.
             page.wait_for_load_state("networkidle", timeout=15_000)
