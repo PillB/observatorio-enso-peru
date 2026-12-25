@@ -14,7 +14,7 @@ Quien propone el contenido las responde por escrito, en el PR o en el canal entr
 6. ¿Es público en su fuente? Si no, va con cuenta.
 7. ¿Cómo se ve? Adjunte un boceto a 1366 × 768 y otro de teléfono, con datos reales o de ejemplo rotulados, y diga qué pasa al tocar cada cosa.
 
-El boceto se hace sobre una captura de la pantalla donde va, no en una hoja en blanco: así se ve qué se mueve para darle lugar.
+El boceto se hace sobre una captura de la pantalla donde va, no en una hoja en blanco: así se ve qué se mueve para darle lugar. El [mapa interactivo](mapa/LEEME.md) trae una copia de cada pantalla: se toca el lugar, se describe lo que va ahí y se dibuja el recuadro encima.
 
 ## Dónde puede ir
 

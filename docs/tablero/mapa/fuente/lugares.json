@@ -1,0 +1,121 @@
+{
+  "_doc": "Lo que el mapa sabe de cada lugar del Tablero. «sel» es dónde está en la pantalla real; «archivo» y «funcion», quién lo dibuja. Tras cambiarlo: python -m tools.tablero_mapa --capturas (desde python/).",
+  "comunes": {
+    "de": ["amanecio", "viene", "detalle"],
+    "lugares": [
+      { "id": "cabecera", "sel": ".tb-cab", "nombre": "Cabecera", "que": "Es la misma en las tres pantallas con cuenta.", "cabe": "Lo que entre aquí sale en todas las pantallas y les quita alto.", "archivo": "public/assets/js/tablero/app.js", "funcion": "cabecera",
+        "lugares": [
+          { "id": "cabecera/titular", "sel": ".tb-cab h1", "nombre": "Frase del día", "que": "Lo peor de hoy en una línea. En «Lo que viene», la lluvia más probable.", "cabe": "Una sola línea.", "archivo": "public/assets/js/tablero/modelo1.js", "funcion": "titular" },
+          { "id": "cabecera/franja", "sel": ".tb-franja", "nombre": "Corte y fuentes al día", "que": "La hora del corte, cuántas fuentes llegaron y cuántos datos internos vencieron.", "cabe": "Una o dos cifras más.", "archivo": "public/assets/js/tablero/app.js", "funcion": "franja" },
+          { "id": "cabecera/menu", "sel": ".tb-nav", "nombre": "Menú de pantallas", "que": "Cambia entre «Cómo amaneció», «Lo que viene» y «Detalle». «Datos públicos» aparece aquí cuando hay al menos una vista pública.", "cabe": "Una pantalla nueva sería otro botón aquí.", "archivo": "public/assets/js/tablero/app.js", "funcion": "pestana" },
+          { "id": "cabecera/botones", "sel": ".tb-botones", "nombre": "Modo sala e Imprimir", "que": "«Modo sala» alterna las dos pantallas principales en un televisor. «Imprimir» saca una hoja por pantalla.", "cabe": "Otro botón.", "archivo": "public/assets/js/tablero/sala.js", "funcion": "sala" }
+        ] }
+    ]
+  },
+  "pantallas": [
+    { "id": "amanecio", "nombre": "Cómo amaneció", "grupo": "principal", "ruta": "#/", "cuenta": true, "que": "Lo que se mira primero: qué dicen las instituciones, cómo está lo propio y qué no coincide entre los dos.", "cabe": "Se ve entera, sin desplazarse, en 1366 × 768. Está llena: algo nuevo reemplaza a algo o se acuerda qué se achica.", "archivo": "public/assets/js/tablero/pantalla1.js", "funcion": "pantalla1",
+      "lugares": [
+        { "id": "amanecio/afuera", "corto": "{n} temas, uno por fila", "sel": "[aria-labelledby=t-afuera]", "nombre": "Afuera", "que": "Diez temas, uno por fila, con el peor nivel que dio una institución.", "cabe": "Las diez filas llenan el alto. Una cifra entra por un lector que la actualiza; una foto fija saldría como «Atrasado».", "toca": "Cada fila abre una ventana con lo mismo que su tema en «Detalle».", "archivo": "public/assets/js/tablero/pantalla1.js", "funcion": "filaAfuera", "lista": { "sel": "[data-dimension]", "attr": "data-dimension", "que": "Una fila: nivel, dónde, cifra, cambio desde ayer y hora.", "cabe": "Dos líneas de texto.", "lleva": "detalle/" } },
+        { "id": "amanecio/nocuadra", "corto": "compara los dos lados", "sel": "[aria-labelledby=t-nocuadra]", "nombre": "No cuadra", "que": "Compara «Afuera» con «Adentro» y dice qué hay que verificar.", "cabe": "Cuatro tarjetas a la vista; las demás se abren con «Ver más».", "archivo": "public/assets/js/tablero/pantalla1.js", "funcion": "centro",
+          "lugares": [
+            { "id": "amanecio/nocuadra/tarjeta", "sel": ".tb-tarjetas > .tb-tarjeta", "nombre": "Una tarjeta", "que": "Dos datos que se contradicen, su fuente, su hora y qué hacer.", "cabe": "Entra por una regla que compara dos datos. Necesita los dos lados.", "archivo": "public/assets/js/tablero/contraste.js", "funcion": "contrastar" },
+            { "id": "amanecio/nocuadra/resto", "sel": ".tb-pie", "nombre": "Ver más", "que": "Cuántas comparaciones quedaron fuera, cuántas cuadran y a cuántas les falta un dato.", "toca": "Abre una ventana con todas.", "archivo": "public/assets/js/tablero/pantalla1.js", "funcion": "centro" }
+          ] },
+        { "id": "amanecio/adentro", "corto": "{n} áreas propias", "sel": "[aria-labelledby=t-adentro]", "nombre": "Adentro", "que": "Cinco áreas propias con su cifra principal. Son datos internos, que se cargan en una consola aparte.", "cabe": "Las cinco áreas llenan el alto.", "toca": "Cada área abre una ventana con lo mismo que su tema en «Detalle».", "archivo": "public/assets/js/tablero/pantalla1.js", "funcion": "bloque", "lista": { "sel": "[data-bloque]", "attr": "data-bloque", "que": "Un área: cifra grande, cambio desde ayer y lo que falta.", "cabe": "Tres o cuatro líneas de texto.", "lleva": "detalle/" } },
+        { "id": "amanecio/proximo", "corto": "una línea; lleva a «Lo que viene»", "sel": ".tb-banda", "nombre": "Lo próximo", "que": "La lluvia más probable de los próximos tres días, en una línea.", "cabe": "Una sola línea.", "toca": "Lleva a «Lo que viene».", "lleva": "viene", "archivo": "public/assets/js/tablero/modelo2.js", "funcion": "proximo" }
+      ] },
+    { "id": "viene", "nombre": "Lo que viene", "grupo": "principal", "ruta": "#/viene", "cuenta": true, "que": "Pronóstico de lluvia por ciudad, riesgo por departamento, medidas y señales.", "cabe": "Se ve entera en 1366 × 768. Es solo para lo que todavía no pasó.", "archivo": "public/assets/js/tablero/pantalla2.js", "funcion": "pantalla2",
+      "lugares": [
+        { "id": "viene/lluvia", "corto": "una fila por ciudad, 14 días", "sel": "[aria-labelledby=t-lluvia]", "nombre": "Probabilidad de lluvia fuerte", "que": "Una fila por ciudad: de hoy a día 7, y la tendencia de los días 8 a 14.", "cabe": "Seis ciudades a la vista; las demás se abren.", "archivo": "public/assets/js/tablero/pantalla2.js", "funcion": "tablaLluvia",
+          "lugares": [
+            { "id": "viene/lluvia/ciudad", "sel": ".tb-lluvia tbody tr", "nombre": "Una ciudad", "que": "Arriba, la probabilidad de más de 20 mm; abajo, de más de 50 mm.", "toca": "Abre una ventana con la ciudad día por día.", "lleva": "ventana/zona", "archivo": "public/assets/js/tablero/pantalla2.js", "funcion": "filaLluvia" }
+          ] },
+        { "id": "viene/riesgo", "corto": "una fila por departamento", "sel": "[aria-labelledby=t-zonas]", "nombre": "Riesgo, capacidad y recuperación", "que": "Por departamento: qué viene, qué está expuesto, con cuánto se atiende hoy y qué falta recuperar.", "cabe": "Tres departamentos a la vista; los demás se abren.", "archivo": "public/assets/js/tablero/pantalla2.js", "funcion": "tablaZonas",
+          "lugares": [
+            { "id": "viene/riesgo/departamento", "sel": ".tb-zonas tbody tr", "nombre": "Un departamento", "que": "Cuatro lecturas y ningún puntaje total.", "toca": "Abre una ventana con el departamento día por día.", "lleva": "ventana/zona", "archivo": "public/assets/js/tablero/modelo2.js", "funcion": "zonas" }
+          ] },
+        { "id": "viene/medidas-y-senales", "sel": "[aria-labelledby=t-medidas]", "nombre": "Medidas y señales", "que": "Lo que hay que hacer y lo que se observa sin un modelo detrás.", "cabe": "Poco: comparten un solo panel.", "archivo": "public/assets/js/tablero/pantalla2.js", "funcion": "pantalla2",
+          "lugares": [
+            { "id": "viene/medidas", "corto": "lo que hay que hacer", "sel": ".tb-medidas", "nombre": "Medidas", "que": "Las medidas internas abiertas; las vencidas, primero.", "cabe": "Tres a la vista; las demás se abren.", "lleva": "detalle/medida", "toca": "«Ver las medidas» abre una ventana. La lista completa, con las terminadas, está en «Detalle».", "archivo": "public/assets/js/tablero/pantalla2.js", "funcion": "filaMedida" },
+            { "id": "viene/senales", "corto": "lo que se observa", "sel": ".tb-senales", "nombre": "Señales", "que": "Sociales, ambientales, alimentos y producción: lo que hay, sin probabilidad.", "cabe": "Una línea por señal. «Producción» no tiene fuente todavía.", "archivo": "public/assets/js/tablero/modelo2.js", "funcion": "senales" }
+          ] }
+      ] },
+    { "id": "ventana/tema", "corto": "al tocar una fila o un área", "nombre": "Ventana de un tema", "grupo": "ventana", "ruta": "#/", "cuenta": true, "abre": "[data-dimension=lluvia]", "que": "Lo que se abre al tocar una fila de «Cómo amaneció». Muestra lo mismo que ese tema en «Detalle», sin salir de la pantalla.", "cabe": "Lo que se agregue a un tema en «Detalle» sale también aquí.", "archivo": "public/assets/js/tablero/app.js", "funcion": "abreTema",
+      "lugares": [ { "id": "ventana/tema/contenido", "sel": ".tb-dialogo-cuerpo", "nombre": "Contenido de la ventana", "que": "La tabla de lugares y «Para mirar».", "cabe": "Se desplaza: no hay límite de alto, pero lo de arriba se ve primero.", "archivo": "public/assets/js/tablero/pantalla1.js", "funcion": "detalleDimension" } ] },
+    { "id": "ventana/zona", "corto": "al tocar una ciudad o un departamento", "nombre": "Ventana de una zona", "grupo": "ventana", "ruta": "#/viene", "cuenta": true, "abre": "[data-zona]", "que": "Lo que se abre al tocar una ciudad o un departamento en «Lo que viene»: la lluvia día por día. No tiene página propia en «Detalle».", "cabe": "Se desplaza: hay sitio para más.", "archivo": "public/assets/js/tablero/app.js", "funcion": "detalleDeZona",
+      "lugares": [ { "id": "ventana/zona/contenido", "sel": ".tb-dialogo-cuerpo", "nombre": "Contenido de la ventana", "que": "Probabilidad y lectura de cada día.", "archivo": "public/assets/js/tablero/pantalla2.js", "funcion": "detalleZona" } ] },
+    { "id": "ingreso", "nombre": "Ingreso", "grupo": "aparte", "ruta": "#/", "cuenta": false, "que": "Lo que ve quien no tiene sesión. Si hay una vista pública, aquí aparece también su enlace.", "cabe": "Un enlace o un aviso.", "archivo": "public/tablero/index.html",
+      "lugares": [ { "id": "ingreso/formulario", "sel": "#ingreso-form", "nombre": "Formulario", "que": "Usuario y contraseña.", "archivo": "public/tablero/index.html" } ] },
+    { "id": "publico", "nombre": "Datos públicos", "grupo": "publico", "ruta": "#/publico/<id>", "cuenta": false, "maqueta": true, "que": "Una vista que se entiende sola y se abre sin cuenta. Hoy no hay ninguna, y por eso el enlace no sale en el menú.", "cabe": "Una página entera, con sus propias secciones. Solo datos que ya son públicos en su fuente.", "archivo": "public/assets/js/tablero/subpestanas.js",
+      "lugares": [
+        { "id": "publico/menu", "sel": ".tb-nav-pub", "nombre": "Menú de vistas públicas", "que": "Un botón por vista y el enlace a las pantallas con cuenta.", "archivo": "public/assets/js/tablero/publico.js", "funcion": "marco" },
+        { "id": "publico/vista", "sel": ".tb-publica", "nombre": "La vista", "que": "Todo este espacio lo dibuja quien hace la vista.", "cabe": "No tiene límite de alto.", "archivo": "public/assets/js/tablero/subpestanas.js" }
+      ] },
+    { "id": "nuevo", "nombre": "Un lugar nuevo", "grupo": "nuevo", "ruta": "por definir", "cuenta": null, "maqueta": true, "que": "Para cuando ningún lugar de hoy sirve. Marca la opción que más se parezca y descríbela en la nota.", "cabe": "Por definir entre los dos equipos.",
+      "lugares": [
+        { "id": "nuevo/pantalla", "sel": "[data-nuevo=pantalla]", "nombre": "Otra pantalla principal", "que": "Un botón más en el menú de arriba, junto a «Lo que viene»." },
+        { "id": "nuevo/tema", "sel": "[data-nuevo=tema]", "nombre": "Otro tema en «Detalle»", "que": "Un botón más en el menú de temas, con su propia dirección." },
+        { "id": "nuevo/ventana", "sel": "[data-nuevo=ventana]", "nombre": "Otra ventana", "que": "Algo que se abre al tocar un elemento y se cierra sin cambiar de pantalla." },
+        { "id": "nuevo/sitio", "sel": "[data-nuevo=sitio]", "nombre": "En el sitio, fuera del Tablero", "que": "Por ejemplo, en una pestaña que el sitio público ya tiene." },
+        { "id": "nuevo/otro", "sel": "[data-nuevo=otro]", "nombre": "Otra cosa", "que": "Descríbela en la nota." }
+      ] }
+  ],
+  "detalle": {
+    "que": "Un tema a fondo, con dirección propia para abrirlo directo o compartirlo.",
+    "cabe": "Se desplaza: hay sitio para un mapa, una tabla o una serie.",
+    "archivo": "public/assets/js/tablero/pantalla3.js", "funcion": "pantalla3",
+    "grupos": { "Afuera": "Lo mismo que abre su fila en «Cómo amaneció».", "Adentro": "Lo mismo que abre su área en «Cómo amaneció». Son datos internos.", "Decidir": "No sale de una fila: se llega desde el menú de «Detalle»." },
+    "lugares": [
+      { "id": "menu", "sel": ".tb-sub", "nombre": "Menú de temas", "que": "Dieciocho temas en tres grupos: Afuera, Adentro y Decidir.", "cabe": "Un tema nuevo sería otro botón aquí.", "archivo": "public/assets/js/tablero/pantalla3.js", "funcion": "grupo" },
+      { "id": "resumen", "sel": ".tb-detalle > p:first-child", "nombre": "Resumen", "que": "La cifra principal del área, como en «Cómo amaneció».", "archivo": "public/assets/js/tablero/app.js", "funcion": "detalleBloque" },
+      { "id": "tabla", "sel": ".tb-detalle > .tb-tabla", "nombre": "Tabla", "que": "Un lugar por fila, primero lo más grave.", "cabe": "Muestra 40 filas; las demás se despliegan.", "archivo": "public/assets/js/tablero/pantalla1.js", "funcion": "tablaLugares" },
+      { "id": "verificar", "sel": ".tb-detalle > .tb-tarjetas", "nombre": "Por verificar", "que": "Las tarjetas de «No cuadra» que tocan esta área.", "archivo": "public/assets/js/tablero/pantalla1.js", "funcion": "detalleGrupo" },
+      { "id": "mirar", "sel": ".tb-mirar", "nombre": "Para mirar", "que": "Enlaces a radares, mapas y reportes que el robot no puede leer.", "cabe": "Otro enlace.", "archivo": "public/assets/js/tablero/mirar.js", "funcion": "mirar" }
+    ]
+  },
+  "relaciones": [
+    { "de": "amanecio/afuera", "a": "ventana/tema", "que": "Al tocar una fila de «Afuera» se abre la ventana de ese tema." },
+    { "de": "amanecio/adentro", "a": "ventana/tema", "que": "Al tocar un área de «Adentro» se abre la ventana de esa área." },
+    { "de": "ventana/tema", "a": "detalle:Afuera", "que": "La ventana muestra lo mismo que el tema en «Detalle»." },
+    { "de": "ventana/tema", "a": "detalle:Adentro", "que": "La ventana muestra lo mismo que el área en «Detalle»." },
+    { "de": "amanecio/proximo", "a": "viene", "que": "«Lo próximo» lleva a «Lo que viene»." },
+    { "de": "viene/riesgo", "a": "ventana/zona", "que": "Al tocar una ciudad o un departamento se abre su ventana." },
+    { "de": "viene/medidas", "a": "detalle:Decidir", "que": "«Medidas», en «Detalle», es la lista completa de este panel." }
+  ],
+  "propuesta": { "pr": 231, "ruta": "publico/fen", "espera": ".fen-v", "hora": "2026-12-24T18:00:00-05:00" },
+  "bloques": [
+    { "id": "resumen", "nombre": "Resumen", "sel": ".fen-v-cab h2, .fen-v-cab > p" },
+    { "id": "prioridad", "nombre": "Prioridad por departamento", "sel": ".fen-prio" },
+    { "id": "mapa", "nombre": "Mapa", "sel": ".fen-v-mapa" },
+    { "id": "agua", "nombre": "Agua", "sel": "[data-dim=agua]" },
+    { "id": "lluvias", "nombre": "Lluvias y ríos", "sel": "[data-dim=lluvia], [data-dim=rios], [data-dim=quebradas], [data-dim=enfen]" },
+    { "id": "vias", "nombre": "Vías", "sel": "[data-dim=transporte]" },
+    { "id": "salud", "nombre": "Salud e impacto", "sel": "[data-dim=salud], [data-dim=impacto]" },
+    { "id": "conflictos", "nombre": "Conflictos", "sel": "[data-dim=social]" },
+    { "id": "alimentos", "nombre": "Alimentos y precios", "sel": "[data-dim=alimentos]" },
+    { "id": "nocuadra", "nombre": "No cuadra", "sel": ".fen-v-no" },
+    { "id": "fuentes", "nombre": "Fuentes", "sel": ".fen-nav a:last-child" }
+  ],
+  "acciones": [
+    { "id": "poner", "nombre": "Poner algo mío" },
+    { "id": "cambiar", "nombre": "Cambiar esto" },
+    { "id": "reemplazar", "nombre": "Reemplazar esto" },
+    { "id": "quitar", "nombre": "Quitar esto" },
+    { "id": "preguntar", "nombre": "Preguntar" }
+  ],
+  "posiciones": [
+    { "id": "dentro", "nombre": "Dentro" },
+    { "id": "antes", "nombre": "Antes o encima" },
+    { "id": "despues", "nombre": "Después o debajo" },
+    { "id": "al-tocar", "nombre": "Al tocarlo" }
+  ],
+  "preguntas": [
+    { "id": "quien", "texto": "¿Quién la mira, en qué momento, y qué decide con ella?" },
+    { "id": "primero", "texto": "¿Qué se ve primero sin tocar nada, y qué aparece al tocar una cifra, un departamento o un tema?" },
+    { "id": "cuenta", "texto": "¿Debe verse sin cuenta?" },
+    { "id": "actualiza", "texto": "¿Queda como foto del 24 de diciembre, o se actualiza? ¿Qué cifras, cada cuánto y quién responde por ellas?" },
+    { "id": "repetida", "texto": "Si una cifra ya está en el Tablero con otra fuente, ¿cuál se muestra? ¿Qué aporta la tuya que falta? ¿Qué se ve si el dato no llega?" },
+    { "id": "tamano", "texto": "¿Qué debe caber sin desplazarse, y en qué pantalla: escritorio, teléfono o proyector?" },
+    { "id": "imprescindible", "texto": "¿Qué no puede faltar y qué se puede quitar?" }
+  ]
+}
