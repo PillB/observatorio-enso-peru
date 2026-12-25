@@ -109,6 +109,9 @@ _FWI_RE = re.compile(r"\bpeligro\s+((?:muy\s+)?\w+)\s+de\s+incendios\b")
 _UMBRAL_RE = re.compile(r"\bumbral de la estacion segun el pdf del coen:\s+(\w+)")
 #: Un color del SENAMHI citado en el texto de un aviso («aviso naranja», «nivel rojo», «alertas amarillas»).
 _TEXT_COLOR_RE = re.compile(r"\b(?:avisos?|nivel(?:es)?|alertas?)\s+(?:de\s+(?:color\s+)?)?(\w+)")
+#: «baja de alerta roja a alerta naranja», «sube de nivel amarillo a rojo», sobre el texto plegado: el color vigente es el segundo.
+_COLOR_WORDS = r"(?:(?:la|el|aviso|nivel|color|alerta) )*"
+_FROM_TO_RE = re.compile(rf"\bdel? {_COLOR_WORDS}(?:verde|amarill[oa]|naranja|roj[oa]) al? {_COLOR_WORDS}(?=(?:verde|amarill[oa]|naranja|roj[oa])\b)")
 
 #: Vocabulario de cada escala para ``textnorm.lookup``: las claves de ``SCALES``, y las variantes que no son flexión.
 _COLORS = {"verde": "verde", "amarillo": "amarillo", "naranja": "naranja", "rojo": "rojo"}
@@ -263,12 +266,17 @@ def _sev_ptwc(feed_id: str, title: str, summary: str) -> Optional[dict]:
     return None
 
 
+def last_color(text: str) -> str:
+    """El texto plegado con solo el color al que pasa el aviso: «baja de alerta roja a alerta naranja» → «baja nivel naranja»."""
+    return _FROM_TO_RE.sub("nivel ", text)
+
+
 def _sev_text_color(feed_id: str, title: str, summary: str) -> Optional[dict]:
     if is_coen(feed_id) and title.startswith("aviso hidrol"):
         hit = _first(_UMBRAL_RE, summary, _UMBRALES)
         if hit:
             return _level("senamhi-umbral", hit.key, "umbral de la estación en el PDF del boletín del COEN", hit)
-    hit = _first(_TEXT_COLOR_RE, f"{title} {summary}", _COLORS)
+    hit = _first(_TEXT_COLOR_RE, last_color(f"{title} {summary}"), _COLORS)
     return _level("senamhi-colores", hit.key, "color del aviso citado en su texto", hit) if hit else None
 
 

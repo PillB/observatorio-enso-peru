@@ -27,7 +27,7 @@ from enso import senamhi_api as A
 from enso import senamhi_idesep as I
 from enso import sourcefeed as SF
 from enso.senamhi_avisos import Aviso, Shape, Table, repeats
-from enso.severity import assess
+from enso.severity import assess, severity
 from test_idesep import PROV, SENAMHI_528_M1, _get, _map
 from test_nivel_del_lugar import AVISOS, _at, _expected, _rated, _sitio, _utc
 
@@ -332,12 +332,33 @@ def test_a_bulletin_with_more_days_than_the_list_is_the_same_warning_when_the_li
 
 @pytest.mark.parametrize("said,fits", [
     ("31/12", False), ("28/12/2026", True), ("30 dic", False), ("27 dic.", True), ("hasta el 31", False), ("hasta el 28", True),
-    ("primero de enero", False), ("1º de enero", False), ("26 de noviembre", False), ("emitido el 24 de diciembre", True),
+    ("primero de enero", False), ("1º de enero", False), ("26 de noviembre", False), ("emitido el 24 de diciembre", True), ("emitido el 24/12/2026", True),
     ("de 15 a 20 mm", True), ("15 de cada 20", True), ("", True),
 ])
 def test_a_date_in_any_form_has_to_be_a_day_of_the_warning(said, fits):
     a = next(x for x in _table().avisos if x.num == 537)
     assert a.repeated_by(f"Aviso del SENAMHI: precipitaciones en la costa centro y sur, {said}", None) is fits
+
+
+@pytest.mark.parametrize("said,fits", [
+    ("la selva norte, centro y sur", False), ("la selva norte y sur", False), ("la selva norte", False), ("la selva sur", True),
+    ("la selva", True), ("la selva sur y la sierra", False),
+])
+def test_a_message_that_names_more_parts_of_a_region_is_not_a_repeat(said, fits):
+    """El COEN decía «selva norte, centro y sur» de un aviso de la «selva sur»: Loreto y ocho más no salían en ningún lado."""
+    a = replace(next(x for x in _table().avisos if x.num == 537), title="LLUVIA EN LA SELVA SUR")
+    assert a.repeated_by(f"Aviso meteorológico N° 537 del SENAMHI: lluvia en {said}", None) is fits
+
+
+@pytest.mark.parametrize("said,label,fits", [
+    ("sube de nivel amarillo a nivel rojo", "Rojo", False), ("baja de alerta roja a alerta naranja", "Naranja", True),
+    ("del nivel rojo al naranja", "Naranja", True), ("aviso rojo", "Rojo", False), ("baja de nivel naranja a verde", "Verde", True),
+])
+def test_a_message_that_changes_the_color_counts_the_new_one(said, label, fits):
+    """«Baja de alerta roja a alerta naranja» se leía rojo: salía una segunda entrada, roja, del mismo aviso naranja."""
+    a = replace(next(x for x in _table().avisos if x.num == 537), level="naranja")
+    title = f"Aviso meteorológico N° 537 del SENAMHI: precipitaciones en la costa sur, {said}"
+    assert severity("indeci-coen", title, "")["label"] == label and a.repeated_by(title, None) is fits
 
 
 def test_the_days_of_a_warning_that_crosses_the_year():

@@ -39,6 +39,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
+from .severity import last_color
+
 URL = "https://www.senamhi.gob.pe/?p=aviso-meteorologico"
 #: Una tabla más vieja que esto se avisa: los avisos emitidos después quedan sin nivel y una cancelación
 #: posterior no se ve (la copia del Perú es diaria; el recolector conserva hasta 72 h la última buena).
@@ -384,11 +386,11 @@ def _same_hazard(headline: str, title: str) -> bool:
 
 
 def _places_fit(headline: str, title: str) -> bool:
-    """Cada región del titular es del aviso, y en ella comparten alguna parte. El canal dice «la costa» del aviso de la «costa
-    centro y sur»."""
-    ours, theirs = regions_named(headline), regions_named(title)
-    shared = {zone for zone, part in theirs if (zone, part) in ours}
-    return not ours or all(zone in shared for zone, _ in theirs)
+    """Cada región del titular es del aviso, con la misma parte. Una región sin parte («la costa») cabe si el aviso tiene alguna
+    de ella: el canal dice «la costa» del aviso de la «costa centro y sur»."""
+    ours = regions_named(headline)
+    zones = {zone for zone, _ in ours}
+    return not ours or all(zone in zones if part is None else (zone, part) in ours for zone, part in _regions_said(title))
 
 
 def _days_fit(days: Optional[tuple[date, date]], valid: Optional[dict]) -> bool:
@@ -417,6 +419,7 @@ _DATE_RE = re.compile(rf"\b((?:{_DAY} (?:y|e|al|a|hasta el) {_WEEKDAY}){{0,3}}{_
 _SLASH_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/\d{2,4})?\b")
 _BARE_RE = re.compile(rf"\bhasta el {_WEEKDAY}(\d{{1,2}})\b")
 _ISSUED_RE = re.compile(rf"\bemitid[oa] (?:el )?{_WEEKDAY}{_DAY} de [a-z]+")
+_ISSUED_SLASH_RE = re.compile(r"\bemitid[oa] (?:el )?\d{1,2}/\d{1,2}(?:/\d{2,4})?", re.I)
 
 
 def _dates_fit(days: Optional[tuple[date, date]], title: str) -> bool:
@@ -424,7 +427,7 @@ def _dates_fit(days: Optional[tuple[date, date]], title: str) -> bool:
     aviso. ``valid`` solo trae la forma «del 26 al 28 de diciembre»."""
     text = _ISSUED_RE.sub(" ", _fold(title).replace("primero de", "1 de"))
     ours = _calendar(*days) if days else set()
-    return _dates_said(text, title) <= ours and {int(d) for d in _BARE_RE.findall(text)} <= {d for d, _ in ours}
+    return _dates_said(text, _ISSUED_SLASH_RE.sub(" ", title)) <= ours and {int(d) for d in _BARE_RE.findall(text)} <= {d for d, _ in ours}
 
 
 def _dates_said(text: str, raw: str) -> set[tuple[int, int]]:
@@ -440,14 +443,13 @@ def _calendar(first: date, last: date) -> set[tuple[int, int]]:
 
 
 _COLOR_RE = re.compile(r"(?<!mar )\b(amarill[oa]|naranja|roj[oa])s?\b")
-_FROM_RE = re.compile(r"\bde (?:nivel |color )*(?:amarillo|naranja|rojo) a (?=(?:nivel |color )*(?:amarillo|naranja|rojo))")
 _COLOR_RANK = {"am": 1, "na": 2, "ro": 3}
 
 
 def _says_higher(level: str, title: str) -> bool:
     """El titular dice un color más alto que el de la lista: la lista es una copia de hace horas, y pudo subir. De «baja de
     rojo a naranja» cuenta el segundo."""
-    said = [_COLOR_RANK[c[:2]] for c in _COLOR_RE.findall(_FROM_RE.sub(" ", _fold(title)))]
+    said = [_COLOR_RANK[c[:2]] for c in _COLOR_RE.findall(last_color(_fold(title)))]
     return bool(said) and max(said) > _COLOR_RANK.get(_fold(level)[:2], 3)
 
 
@@ -530,16 +532,22 @@ _GLUE = {"y", "e", "la", "el", "los", "las", "del", "de", "zonas", "zona", ","}
 def regions_named(text: str) -> list[tuple[str, str]]:
     """Las regiones que nombra el texto de un aviso. «costa y sierra norte y centro» → costa y sierra, norte y
     centro; «costa norte y sierra» → costa norte y toda la sierra."""
-    words = re.findall(r"[a-z]+|,", _fold(text).replace(",", " , "))
     out: list[tuple[str, str]] = []
+    for zone, said in _regions_said(text):
+        out += [(zone, p) for p in ([said] if said else ["norte", "centro", "sur"]) if (zone, p) not in out]
+    return out
+
+
+def _regions_said(text: str) -> list[tuple[str, Optional[str]]]:
+    """(región, parte) de cada una que nombra el texto, o (región, ``None``) si no dice qué parte."""
+    words = re.findall(r"[a-z]+|,", _fold(text).replace(",", " , "))
+    out: list[tuple[str, Optional[str]]] = []
     pending: list[str] = []
     parts: list[str] = []
 
     def close():
         for z in pending:
-            for p in parts or ["norte", "centro", "sur"]:
-                if (z, p) not in out:
-                    out.append((z, p))
+            out.extend((z, p) for p in parts or [None])
 
     run = False
     for w in words:

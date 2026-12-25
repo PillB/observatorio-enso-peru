@@ -70,7 +70,10 @@ alargado perdía su nivel cuando la lista de anoche lo daba por terminado,
 «hasta el 31» y «pasa de naranja a rojo» en el titular. La tercera revisión detuvo una parte más: comparar el texto entero dejaba
 fuera al boletín del mismo aviso (por los departamentos de su PDF, su fecha de emisión o «Cruz Roja») y el Boletín lo anunciaba como
 nuevo; se quitó, `test_the_rest_of_the_message_does_not_take_a_repeat_out_of_its_warning`. Gap: lo que un mensaje dice de más
-fuera de su titular se lee en su enlace; prueba propuesta, un mensaje real así con lo que debía decir el sitio.
+fuera de su titular se lee en su enlace; prueba propuesta, un mensaje real así con lo que debía decir el sitio. La cuarta
+aprobó con cambios: un aviso de la «selva sur» se tragaba el mensaje de la «selva norte, centro y sur»,
+`test_a_message_that_names_more_parts_of_a_region_is_not_a_repeat`; y «baja de alerta roja a alerta naranja» se leía rojo,
+`test_a_message_that_changes_the_color_counts_the_new_one`.
 
 ## 2026-12-25 · La franja corta escondía que la DHN todavía evalúa un tsunami
 
