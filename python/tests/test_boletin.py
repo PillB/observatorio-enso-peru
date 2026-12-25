@@ -538,9 +538,9 @@ def test_the_privacy_text_says_what_stays_after_leaving():
 
 
 def test_the_accepted_text_changes_version_with_the_notice():
-    """El aviso que acompaña la casilla cambió: quien se anote desde ahora queda como «v2», y se distingue de los demás."""
-    src = (ROOT / "functions/_lib/boletin-subs.js").read_text(encoding="utf-8")
-    assert re.search(r"^const CONSENT = 'v2: ", src, re.M)
+    """El aviso que acompaña la casilla cambió: la página nueva dice que mostró «v2», y se distingue de las demás."""
+    js = (ROOT / "public/assets/js/boletin.js").read_text(encoding="utf-8")
+    assert "acepto: true, aviso: 'v2'" in js and "copias de la lista" in _privacy_text()
 
 
 def test_the_privacy_text_mentions_every_stored_column():

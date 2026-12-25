@@ -176,6 +176,11 @@ servicio y otro dato personal; por conexión, por red y con la mitad del día re
 - Quién responde por los datos y a qué dirección escribir, la revisión de un abogado, y si hay que escribir a quienes se
   anotaron con el texto anterior.
 
+**Lo que pidieron las revisiones (SEC+PRL y QRE+ADV+UXA, sin veto), y se hizo:** un correo que no salió no le quita el lugar a quien
+reintenta; un pedido rechazado por el tope del día no gasta los intentos de la dirección, así el cuarto no termina en un «le llega»
+sin correo; confirmar dos veces dice «ya estaba confirmada»; la página dice qué aviso mostró y una pestaña vieja queda como v1; el
+aviso cuenta que el servidor de envíos también guarda copias de la lista; y el tope por red deja una línea en el registro.
+
 ## 2026-12-25 · La franja de la portada detuvo la publicación
 
 Al unir el cambio que sigue, la corrida que publica falló en `test_home_answers_before_the_freshness_panel_on_a_phone`: con

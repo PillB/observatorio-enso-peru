@@ -1745,7 +1745,7 @@ def test_boletin_subscription_form_talks_to_the_api(site, browser, bol, site_ver
     form.locator("input[name='acepto']").check()
     pg.wait_for_timeout(1600)
     form.locator("button[type='submit']").click()
-    expect(pg.locator("#bol-sub-st")).to_contain_text("ahí le llega el correo para confirmar")
+    expect(pg.locator("#bol-sub-st")).to_contain_text("ahí le llega un correo con el paso que sigue")
     assert sent[0]["email"] == "ana@example.pe" and sent[0]["frecuencia"] == "importantes" and sent[0]["deps"] == ["20"]
     assert sent[0]["acepto"] is True and sent[0]["sitio_web"] == "" and sent[0]["ms"] >= 1500
     assert not pg.errors, pg.errors

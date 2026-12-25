@@ -325,6 +325,41 @@ describe('suscripción al boletín', () => {
     assert.equal((await subscribe('ana@example.pe')).status, 202);
   });
 
+  it('con medio día gastado, un correo que no salió no le quita el lugar a quien reintenta', async () => {
+    env.BOLETIN_DAILY_CAP = '10';
+    for (let net = 0; net < 5; net++) await subscribe(`s${net}@example.pe`, {}, { ip: `10.${net}.0.1` });
+    env.MAIL_FAILS = true;
+    assert.equal((await subscribe('ana@example.pe', {}, { ip: '203.0.113.130' })).status, 502);
+    env.MAIL_FAILS = false;
+    assert.equal((await subscribe('ana@example.pe', {}, { ip: '203.0.113.130' })).status, 202);
+    assert.equal(sent.at(-1).body.to, 'ana@example.pe');
+    // Ya tuvo el suyo: el siguiente de esa conexión espera, y pedirlo muchas veces no termina en un «le llega» sin correo.
+    const before = sent.length;
+    const said = [];
+    for (let i = 0; i < 4; i++) said.push((await subscribe('beto@example.pe', {}, { ip: '203.0.113.130' })).status);
+    assert.deepEqual([said.slice(0, 3), sent.length], [[503, 503, 503], before]);
+    assert.equal(said[3], 429, 'el tope de la conexión, no un «listo»');
+    for (const ip of ['10.0.0.1', '10.1.0.1']) assert.equal((await subscribe('beto@example.pe', {}, { ip })).status, 503);
+    assert.equal(sent.length, before);
+  });
+
+  it('guarda qué aviso se mostró: el nuevo solo si la página lo dice', async () => {
+    const consent = (e) => env.GEO_DB.sqlite.prepare('SELECT consent FROM boletin_subs WHERE email = ?').get(e).consent;
+    await subscribe('ana@example.pe', { aviso: 'v2' });
+    await subscribe('beto@example.pe'); // una pestaña abierta antes de publicar
+    await subscribe('eva@example.pe', { aviso: 'v9<b>' });
+    assert.match(consent('ana@example.pe'), /^v2: acepto/);
+    assert.match(consent('beto@example.pe'), /^v1: acepto/);
+    assert.match(consent('eva@example.pe'), /^v1: acepto/);
+  });
+
+  it('confirmar otra vez con el mismo enlace dice que ya estaba', async () => {
+    await subscribe('ana@example.pe');
+    const t = lastLink('confirmar');
+    assert.deepEqual(await (await req('confirmar', { body: { t } })).json(), { ok: true });
+    assert.deepEqual(await (await req('confirmar', { body: { t } })).json(), { ok: true, ya: true });
+  });
+
   it('un 200 vacío de n8n (el flujo falló antes de «Responder») no cuenta como enviado', async () => {
     const logs = [];
     const orig = console.error;

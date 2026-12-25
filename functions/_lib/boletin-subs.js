@@ -44,7 +44,9 @@ export const MIN_MS = 1500; // un formulario llenado en menos tiempo es de un pr
 const DAILY_CAP = 200;
 const MAX_BODY = 4096;
 // v2 (2026-12-25): la misma casilla, junto a un aviso corregido: v1 decía que el correo no se compartía con nadie.
-const CONSENT = 'v2: acepto que guarden mi correo y mis preferencias solo para mandarme este boletín (Ley 29733)';
+// La página dice cuál mostró (``aviso``): una pestaña abierta antes de publicar todavía enseña el de v1, y no lo manda.
+const CONSENT = 'acepto que guarden mi correo y mis preferencias solo para mandarme este boletín (Ley 29733)';
+const consentOf = (aviso) => `${aviso === 'v2' ? 'v2' : 'v1'}: ${CONSENT}`;
 const EMAIL_RE = /^[^@\s<>"(),;:\\[\]]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$/;
 
 const SCHEMA = [
@@ -187,12 +189,13 @@ function b64(str) {
   return btoa(bin);
 }
 
-/** Manda un correo. Devuelve {ok, detail}; si falla, deja ``detail`` en el registro de la función (Cloudflare →
+/** Manda un correo. Devuelve {ok, detail, sure}: ``sure``, que hubo respuesta y no fue «enviado» (sin respuesta, quizá salió). Si falla, deja ``detail`` en el registro de la función (Cloudflare →
  * Workers y Pages → enso-peru → Registros en tiempo real), sin direcciones: la página solo dice que no se pudo. */
 async function sendMail(env, { to, kind, key, site: base }) {
   const how = mailer(env);
   const msg = siteMail(kind, key, base);
   let detail = '';
+  let sure = false;
   try {
     let r = null;
     if (how === 'resend') {
@@ -224,15 +227,16 @@ async function sendMail(env, { to, kind, key, site: base }) {
       if (r.status === 202 || (j && j.ok === true)) return { ok: true, detail: '' }; // 202 solo lo pone «Responder»
       detail = `boletin: no se pudo mandar el correo de confirmación por webhook: n8n contestó HTTP ${r.status} sin confirmar el envío (${text.replace(/\s+/g, ' ').slice(0, 120) || 'vacío'}). El flujo «correo de confirmación» falló antes de «Responder»: ver su ejecución en n8n.`;
       console.error(detail);
-      return { ok: false, detail };
+      return { ok: false, detail, sure: true };
     }
     if (r && r.ok) return { ok: true, detail: '' };
+    sure = Boolean(r);
     detail = r ? await mailFailure(how, r) : 'boletin: no hay vía de correo configurada.';
   } catch (e) {
     detail = `boletin: no se pudo mandar el correo de confirmación por ${how}: ${String((e && e.message) || e).slice(0, 200)} (¿la dirección de BOLETIN_MAIL_WEBHOOK es correcta y pública, y responde en ${MAIL_TIMEOUT_MS / 1000} s?)`;
   }
   console.error(detail);
-  return { ok: false, detail };
+  return { ok: false, detail, sure };
 }
 
 // ------------------------------------------------------------------------------------------------- topes
@@ -243,6 +247,9 @@ async function take(db, day, k, max) {
     ON CONFLICT(day, k) DO UPDATE SET n = n + 1 WHERE n < ?3 RETURNING n`).bind(day, k, max).first();
   return Boolean(r);
 }
+
+/** Devuelve lo que ``take`` sumó. */
+const giveBack = (db, day, k) => db.prepare('UPDATE boletin_limits SET n = n - 1 WHERE day = ? AND k = ? AND n > 0').bind(day, k).run();
 
 /** Los ocho grupos de una dirección IPv6, con «::» desplegado y sin ceros a la izquierda. */
 function ipv6Groups(ip) {
@@ -277,7 +284,9 @@ async function admit(request, env, db, day) {
   const key = (kind, v) => sha256(`${day}:${kind}${v}:${env.BOLETIN_SECRET}`);
   const [h, n] = await Promise.all([key('', host), key('red:', net)]);
   if (!(await take(db, day, `c:${h}`, PER_CONN))) return { error: NO_ROOM.conn };
-  return (await take(db, day, `r:${n}`, PER_NET)) ? { conn: h } : { error: NO_ROOM.net };
+  if (await take(db, day, `r:${n}`, PER_NET)) return { conn: h };
+  console.error(`boletin: una red llegó a su tope de ${PER_NET} pedidos de suscripción del día.`); // sin decir cuál
+  return { error: NO_ROOM.net };
 }
 
 /** Reserva un correo del tope del día. La segunda mitad del tope es solo para el primer correo de cada conexión: unas
@@ -304,6 +313,21 @@ async function purge(db) {
   ]);
 }
 
+/** Manda a la dirección de ``row`` el enlace para confirmar (o el de preferencias, si ya estaba suscrita). Devuelve la respuesta
+ * de error, o null si salió. */
+async function mailLink(env, db, row, { day, conn, base }) {
+  if (!(await reserveDailyMail(env, db, day, conn))) {
+    await returnAddressMail(db, row.id, day);
+    return fail(503, 'Hoy ya se mandaron muchos correos de confirmación. Inténtelo mañana.');
+  }
+  const kind = row.status === 'activa' ? 'activa' : 'confirmar';
+  const key = await token(env, kind === 'activa' ? 'preferencias' : 'confirmar', row.id, row.email);
+  const { ok, sure } = await sendMail(env, { to: row.email, kind, key, site: base });
+  if (ok) return null;
+  if (sure) await giveBack(db, day, `p:${conn}`); // no salió: quien reintenta sigue siendo su primer correo
+  return fail(502, 'No se pudo mandar el correo de confirmación. Inténtelo de nuevo en unos minutos.');
+}
+
 // ------------------------------------------------------------------------------------------------- rutas
 async function subscribe(request, env, url, db) {
   if (!sameOrigin(request, url)) return fail(403, 'Origen no permitido.');
@@ -322,17 +346,11 @@ async function subscribe(request, env, url, db) {
   await purge(db);
   const { conn, error } = await admit(request, env, db, day);
   if (error) return fail(429, error);
-  const deps = cleanDeps(b.deps).join(',');
-  const pending = await upsertPending(db, email, freq, deps);
+  const pending = await upsertPending(db, { email, freq, deps: cleanDeps(b.deps).join(','), consent: consentOf(b.aviso) });
   if (!pending) return done;
   const row = await reserveAddressMail(db, pending.id, day);
   if (!row) return done;
-  if (!(await reserveDailyMail(env, db, day, conn))) return fail(503, 'Hoy ya se mandaron muchos correos de confirmación. Inténtelo mañana.');
-  const kind = row.status === 'activa' ? 'activa' : 'confirmar';
-  const key = await token(env, kind === 'activa' ? 'preferencias' : 'confirmar', row.id, email);
-  const { ok } = await sendMail(env, { to: email, kind, key, site: site(env, url) });
-  if (!ok) return fail(502, 'No se pudo mandar el correo de confirmación. Inténtelo de nuevo en unos minutos.');
-  return done;
+  return (await mailLink(env, db, row, { day, conn, base: site(env, url) })) || done;
 }
 
 /** La fila de esta dirección, creada si no existe. Dos pedidos a la vez para la misma dirección nueva (doble clic,
@@ -340,13 +358,13 @@ async function subscribe(request, env, url, db) {
  * actualiza una fila pendiente. Una suscripción pendiente que se vuelve a pedir renueva su plazo de 7 días (el
  * correo nuevo lo promete) y el consentimiento; una activa no cambia (nadie puede cambiar las preferencias de otro
  * con solo saber su correo). */
-async function upsertPending(db, email, freq, deps) {
+async function upsertPending(db, { email, freq, deps, consent }) {
   const t = nowIso();
   const row = await db.prepare(`INSERT INTO boletin_subs (id, email, status, freq, deps, consent, created_at, updated_at, mail_day, mail_n)
     VALUES (?, ?, 'pendiente', ?, ?, ?, ?, ?, ?, 0)
     ON CONFLICT(email) DO UPDATE SET freq = excluded.freq, deps = excluded.deps, consent = excluded.consent,
       created_at = excluded.created_at, updated_at = excluded.updated_at
-    WHERE boletin_subs.status = 'pendiente' RETURNING *`).bind(randomId(), email, freq, deps, `${CONSENT} · ${t}`, t, t, today()).first();
+    WHERE boletin_subs.status = 'pendiente' RETURNING *`).bind(randomId(), email, freq, deps, `${consent} · ${t}`, t, t, today()).first();
   return row || db.prepare('SELECT * FROM boletin_subs WHERE email = ?').bind(email).first();
 }
 
@@ -359,6 +377,11 @@ async function reserveAddressMail(db, id, day) {
     RETURNING *`).bind(day, id, PER_ADDRESS).first();
 }
 
+/** Devuelve el intento de la dirección cuando no se trató de mandar nada: si no, al cuarto la página diría que llega uno. */
+async function returnAddressMail(db, id, day) {
+  await db.prepare('UPDATE boletin_subs SET mail_n = mail_n - 1 WHERE id = ? AND mail_day = ? AND mail_n > 0').bind(id, day).run();
+}
+
 async function confirm(request, env, url, db) {
   if (!sameOrigin(request, url)) return fail(403, 'Origen no permitido.');
   const b = await readJson(request);
@@ -368,8 +391,9 @@ async function confirm(request, env, url, db) {
   if (row.status !== 'activa') {
     const t = nowIso();
     await db.prepare("UPDATE boletin_subs SET status = 'activa', confirmed_at = ?, updated_at = ? WHERE id = ?").bind(t, t, row.id).run();
+    return json({ ok: true });
   }
-  return json({ ok: true });
+  return json({ ok: true, ya: true }); // el boletín de bienvenida sale una sola vez: la página no lo promete de nuevo
 }
 
 /** La misma frase para una clave dañada, de otro uso, ya usada o de una suscripción anterior: no dice cuál es, sirve en
