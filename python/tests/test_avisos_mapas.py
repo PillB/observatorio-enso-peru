@@ -21,7 +21,7 @@ from enso import observatory as O
 from enso import senamhi_idesep as I
 from enso import sourcefeed as SF
 from enso.senamhi_avisos import Shape, Table
-from test_avisos_directos import NOW, _direct, _message, _table
+from test_avisos_directos import NOW, PDF_533, _direct, _message, _table
 from test_idesep import _map
 
 SQUARE = {"type": "Polygon", "coordinates": [[[-80.7, -5.3], [-80.3, -5.3], [-80.3, -4.9], [-80.7, -4.9], [-80.7, -5.3]]]}
@@ -167,9 +167,12 @@ def test_only_rain_is_announced_as_rain(fen, hazards):
     assert (row["hazards"], B.is_fen(row)) == (hazards, bool(hazards and hazards[0] == "lluvias"))
 
 
-def test_a_listed_drizzle_is_not_rain_either():
-    a = replace(next(x for x in _table().avisos if x.num == 537), title="LLOVIZNA EN LA COSTA CENTRO Y SUR")
-    assert _direct(SF.direct_avisos(Table([a]), NOW))[537]["hazards"] == []
+@pytest.mark.parametrize("title,hazards", [
+    ("LLOVIZNA EN LA COSTA CENTRO Y SUR", []), ("LLUVIA Y LLOVIZNA EN LA COSTA", ["lluvias"]), ("TORMENTAS EN LA SIERRA", ["emergencia"]),
+])
+def test_a_listed_drizzle_is_not_rain_either(title, hazards):
+    a = replace(next(x for x in _table().avisos if x.num == 537), title=title)
+    assert _direct(SF.direct_avisos(Table([a]), NOW))[537]["hazards"] == hazards
 
 
 def test_a_bulletin_without_dates_goes_inside_the_warning_of_the_maps():
@@ -250,7 +253,64 @@ def test_what_is_kept_is_only_what_nobody_else_brings():
     msg = {**_message(), "feed": "indeci-coen", "title": "Aviso meteorológico N° 535 del SENAMHI: lluvia (vigencia: del 26 al 28 de diciembre)"}
     table = Table([a for a in _last_night().avisos if a.num != 533])
     rows, _ = _run(table, _server(down_at="qry:"), [msg], prev=_Prev({"groups": [{"id": "alertas", "items": first}]}))
-    assert not _new(rows) and set(_direct(rows)) == {530, 531, 532, 534}
+    assert set(_direct(rows)) == {530, 531, 532, 534, 535} and len(rows) == 5  # el mensaje va dentro del que se conserva
+    assert [c["id"] for c in _new(rows)[535]["copies"]] == ["alert-m1"]
+
+
+def _feed(*items) -> dict:
+    return {"groups": [{"id": "alertas", "items": list(items)}]}
+
+
+def test_every_kept_warning_stays_however_many_fail():
+    """La búsqueda se detiene tras tres números sin leer: del 538 al 540, rojos y ya publicados, desaparecían."""
+    six = [_maps(n, 26, 1) for n in range(535, 541)]
+    first, _ = _run(_last_night(), _server(*six))
+    rows, _ = _run(_last_night(), _server(down_at="qry:"), prev=_Prev(_feed(*first)))
+    assert set(_new(rows)) == set(range(535, 541))
+
+
+def test_the_listed_warnings_are_read_before_looking_for_new_ones():
+    get = _server(_maps(537, 26, 3), down_at="qry:539_")
+    rows, _ = _run(_table(), get)
+    assert len(_direct(rows)[537]["detail"]["zones"]) == 3
+
+
+def test_a_warning_that_rose_to_red_is_red_even_if_a_drawing_fails():
+    yellow, _ = _run(_last_night(), _server(_maps(535, 26, 3, like=528)))
+    SF.places_from_zones(yellow, NOW)
+    rows, _ = _run(_last_night(), _unreadable("qry:535_2_2026&propertyName=nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin,cod_fen,geom",
+                                              _maps(535, 26, 3)), prev=_Prev(_feed(*yellow)))
+    red = _new(rows)[535]
+    assert red["severity"]["label"] == "Rojo" and "levelConflict" not in red
+    assert "detail" not in red and [p["name"] for p in red["geo"]["places"]] == ["Piura"]  # sin zonas amarillas viejas
+
+
+def test_the_messages_of_a_kept_warning_are_not_lost():
+    msg = {**_message(), "feed": "indeci-coen", "title": "Aviso meteorológico N° 535 del SENAMHI: lluvia", "summary": ""}
+    first, _ = _run(_last_night(), _server(_maps(535, 26, 3)), [msg])
+    again, _ = _run(None, _server(_maps(535, 26, 3)), [msg], before=_feed(*first))
+    assert [c["id"] for c in _new(again)[535]["copies"]] == ["alert-m1"]
+    gone, _ = _run(None, _server(), [msg], before=_feed(*first))
+    assert not _new(gone) and "alert-m1" in [r["id"] for r in gone]
+
+
+def test_a_bulletin_with_other_days_does_not_hide_the_warning():
+    """El COEN dice «del 26 al 28» y los mapas empiezan el 25: quedaba solo el boletín, sin nivel ni zonas."""
+    msg = {**_message(), "feed": "indeci-coen", "title": "Aviso meteorológico N° 535 del SENAMHI: lluvia (vigencia: del 26 al 28 de diciembre)"}
+    rows, _ = _run(_last_night(), _server(_maps(535, 25, 4)), [msg])
+    assert _new(rows)[535]["severity"]["label"] == "Rojo" and len(_new(rows)[535]["copies"]) == 1
+
+
+def test_without_a_drawing_the_departments_of_the_bulletin_say_where():
+    msg = {**_message(), "feed": "indeci-coen", "title": "Aviso meteorológico N° 535 del SENAMHI: lluvia", "summary": "", **PDF_533}
+    rows, _ = _run(_last_night(), _unreadable(",geom", _maps(535, 26, 3)), [msg])
+    assert _new(rows)[535]["where"] == ["Piura"]
+
+
+def test_the_drawings_of_ended_warnings_are_not_asked_for():
+    ended = [_maps(n, 20, 2) for n in range(535, 560)]
+    _run(_last_night(), _server(*ended, asked=(asked := [])))
+    assert len(asked) <= 5 + 3 * M.MAX_NEW
 
 
 def test_without_the_list_it_looks_around_the_last_number_someone_cited():

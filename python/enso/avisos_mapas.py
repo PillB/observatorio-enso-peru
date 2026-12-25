@@ -39,47 +39,85 @@ def add(items: list[dict], reader: Reader, borrowed: dict[str, int], table: Opti
         before: Callable[[], Optional[dict]]) -> list[dict]:
     """``items`` (los avisos ya reunidos) con los vigentes o por empezar que tienen mapas y nadie más trae. ``borrowed``: el
     número que se halló a los mensajes de Telegram. ``before``: la publicación anterior, que solo se pide si unos mapas no se
-    pudieron leer: el aviso que ya estaba se conserva con sus zonas, porque un servidor que falla no dice que terminó."""
+    pudieron leer: el aviso que ya estaba se conserva, porque un servidor que falla no dice que terminó."""
     from .sourcefeed import fold_copies
 
-    mine = {_key(r): r for r in items if r.get("fromMaps")}  # los que conservó una corrida sin la lista: se leen de nuevo
+    mine = _mine(items)  # los que conservó una corrida sin la lista: se leen de nuevo
     rest = [r for r in items if not r.get("fromMaps")]
-    shown = {_shown(a, borrowed, now) for a in rest} - {None}
-    rows = {k: _read(k, reader, now) for k in _wanted(shown, mine, table, reader, now)}
+    known, last = _numbering(rest, reader, borrowed, table, now)
+    whole = table is not None and table.complete
+    rows = _read_all([*_scan(known, last, reader, whole, now), *mine], known, reader, now)
     if None in rows.values():
         mine = {**_published(before(), table, now), **mine}
-    new = _in_force(_kept(k, mine, reader, now) if r is None else r for k, r in rows.items())
-    return [*new, *fold_copies(new, rest)]
+        rows |= _read_all([k for k in mine if k not in rows], known, reader, now)
+    new = list(filter(None, (_kept(k, mine, reader, now) if r is None else r for k, r in rows.items())))
+    rest = fold_copies(new, rest)
+    _places_of_copies(new, items)
+    return [*new, *rest]
 
 
-def _wanted(shown: set[Key], mine: Iterable[Key], table: Optional[Table], reader: Reader, now: datetime) -> list[Key]:
-    """Los avisos que hay que leer de sus mapas: los que siguen a los conocidos y los que ya se habían tomado de ahí."""
+def _mine(rows: Iterable[dict]) -> dict[Key, dict]:
+    return {_key(r): r for r in rows if r.get("fromMaps")}
+
+
+def _numbering(rest: list[dict], reader: Reader, borrowed: dict[str, int], table: Optional[Table], now: datetime) -> tuple[set[Key], Key]:
+    """Los avisos que ya se ven, y el último número que se sabe que existe (0 si ninguno): el de la lista o, sin ella, el mayor
+    que alguien nombra."""
     listed = {(a.year, a.num) for a in (table.avisos if table is not None else [])}
-    known = shown | listed
-    whole = table is not None and table.complete
-    return [k for k in dict.fromkeys([*_scan(known, listed, reader, whole, now), *mine]) if k not in known]
+    known = listed | set(filter(None, (_shown(a, borrowed, reader) for a in rest)))
+    cited = set(filter(None, (_cited(a, borrowed, now) for a in rest)))
+    return known, max(listed or known | cited, default=(now.astimezone(LIMA).year, 0))
+
+
+def _read_all(keys: Iterable[Key], known: set[Key], reader: Reader, now: datetime) -> dict[Key, Optional[dict]]:
+    return {k: _read(k, reader, now) for k in dict.fromkeys(keys) if k not in known}
 
 
 def _kept(key: Key, mine: dict[Key, dict], reader: Reader, now: datetime) -> Optional[dict]:
-    """El aviso cuyos mapas no se pudieron leer: el de la publicación anterior o, si solo faltó el dibujo, sin sus zonas."""
-    return mine.get(key) or _read(key, reader, now, zones=False)
+    """El aviso cuyos mapas no se pudieron leer enteros. Si solo faltó un dibujo, vale el nivel y los días de hoy: con las
+    zonas de la publicación anterior si nada cambió o, si cambió, en los departamentos que ella decía."""
+    old, row = mine.get(key), _read(key, reader, now, zones=False)
+    if not old or not row:
+        return row if row is not None else old
+    same = all((old.get(f) or {}).get(k) == row[f][k] for f, k in (("severity", "rank"), ("valid", "from"), ("valid", "until")))
+    return {**row, **{f: old[f] for f in ("geo", "where", *(["detail"] if same else [])) if old.get(f)}}
 
 
-def _in_force(rows: Iterable[Optional[dict]]) -> list[dict]:
-    return [r for r in rows if r and r["phaseAtPublication"] in ACTIVE]
+def _places_of_copies(new: list[dict], items: list[dict]) -> None:
+    """Un aviso sin zonas toma los departamentos del boletín que lo repite: sin lugar no lo ve quien está ahí."""
+    told = {i["id"]: i["geo"] for i in items if _has_places(i)}
+    for r in new:
+        geo = next((told[c["id"]] for c in r.get("copies", []) if c["id"] in told), None)
+        if geo and not r.get("detail") and not _has_places(r):
+            r["geo"], r["where"] = geo, [p["name"] for p in geo["places"]][:3]
+
+
+def _has_places(row: dict) -> bool:
+    return bool((row.get("geo") or {}).get("places"))
 
 
 def _key(row: dict) -> Key:
     return row["aviso"]["year"], row["aviso"]["num"]
 
 
-def _shown(a: dict, borrowed: dict[str, int], now: datetime) -> Optional[Key]:
-    """El año y el número del aviso que es la entrada, si dice sus días y no terminó: sin ellos no toma el nivel de sus mapas."""
-    if a.get("kind") != "pronostico" or a.get("phaseAtPublication") not in ACTIVE or not a.get("valid"):
+def _shown(a: dict, borrowed: dict[str, int], reader: Reader) -> Optional[Key]:
+    """El año y el número del aviso que es la entrada, si no terminó y es de la lista o toma el nivel y las zonas de sus mapas.
+    Un boletín sin días, o con otros, no los toma: no alcanza para mostrar el aviso."""
+    from .sourcefeed import DIRECT
+
+    if a.get("kind") != "pronostico" or a.get("phaseAtPublication") not in ACTIVE:
         return None
+    if a.get("source") == DIRECT:
+        return _key(a)
     num = aviso_number(a) or borrowed.get(a.get("id") or "")
-    year = (a.get("aviso") or {}).get("year") or _year_of(num or 0, now)
-    return (year, num) if num else None
+    hit = reader.locate(num, a) if num else None
+    return (hit[0], num) if hit and num else None
+
+
+def _cited(a: dict, borrowed: dict[str, int], now: datetime) -> Optional[Key]:
+    """El número que alguien nombra, aunque no alcance para mostrar el aviso: dice por dónde va la numeración."""
+    num = aviso_number(a) or borrowed.get(a.get("id") or "")
+    return ((a.get("aviso") or {}).get("year") or _year_of(num, now), num) if num else None
 
 
 def _year_of(num: int, now: datetime) -> int:
@@ -87,19 +125,18 @@ def _year_of(num: int, now: datetime) -> int:
     return today.year - (today.month == 1 and num > JANUARY_MAX)
 
 
-def _scan(known: set[Key], listed: set[Key], reader: Reader, whole: bool, now: datetime) -> Iterator[Key]:
-    """Los avisos con mapas, o con mapas ilegibles, que ni la lista ni los mensajes traen."""
-    this_year = now.astimezone(LIMA).year
-    year, last = max(listed or known, default=(this_year, 0))
+def _scan(known: set[Key], anchor: Key, reader: Reader, whole: bool, now: datetime) -> Iterator[Key]:
+    """Los avisos con mapas, o con mapas ilegibles, que ni la lista ni los mensajes traen, después de ``anchor``."""
+    this_year, (year, last) = now.astimezone(LIMA).year, anchor
     if last:  # sin ningún número conocido no se sabe por dónde empezar
-        yield from _run(year, last + 1 if whole else max(1, last - BACK), known, reader)
+        yield from _run(year, last + 1 if whole else max(1, last - BACK), known, reader, last)
     if last and year < this_year:
-        yield from _run(this_year, 1, known, reader)
+        yield from _run(this_year, 1, known, reader, 0)
 
 
-def _run(year: int, first: int, known: set[Key], reader: Reader) -> Iterator[Key]:
-    """Los números desde ``first`` que tienen mapas, hasta ``GAP`` seguidos sin ellos después del último conocido."""
-    missing, last = 0, max((n for y, n in known if y == year), default=0)
+def _run(year: int, first: int, known: set[Key], reader: Reader, last: int) -> Iterator[Key]:
+    """Los números desde ``first`` que tienen mapas, hasta ``GAP`` seguidos sin ellos después del ``last``."""
+    missing, last = 0, max([last, *(n for y, n in known if y == year)])
     for num in range(first, first + MAX_NEW):
         if (year, num) in known:
             continue
@@ -119,10 +156,11 @@ def _read(key: Key, reader: Reader, now: datetime, zones: bool = True) -> Option
     if reader.failed(num, year):
         return None
     a = _aviso(num, year, maps)
-    if a is None:
-        return {}
-    drawn = all(reader.zones_for(num, year, m["k"]) is not None for m in maps if any(m["ranks"]))
-    return _row(a, maps[0]["fen"], now) if drawn or not zones else None
+    row = _row(a, maps[0]["fen"], now) if a else {}
+    if not row or row["phaseAtPublication"] not in ACTIVE:
+        return {}  # se mira antes que el dibujo, que es lo que más pesa: de los que ya terminaron no se pide
+    drawn = not zones or all(reader.zones_for(num, year, m["k"]) is not None for m in maps if any(m["ranks"]))
+    return row if drawn else None
 
 
 def _span(maps: list[dict], year: int) -> Optional[tuple[datetime, datetime]]:
@@ -160,5 +198,4 @@ def _published(before: Optional[dict], table: Optional[Table], now: datetime) ->
     """Los que la publicación anterior tomó de los mapas, siguen vigentes y la lista no trae."""
     from .sourcefeed import carried_avisos
 
-    rows: Iterable[dict] = carried_avisos(before if isinstance(before, dict) else {}, now, table)
-    return {_key(r): r for r in rows if r.get("fromMaps")}
+    return _mine(carried_avisos(before if isinstance(before, dict) else {}, now, table))

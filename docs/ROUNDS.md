@@ -15,7 +15,7 @@ Parte de lo pedido con los avisos que faltaban: la lista se copia una vez por no
 | R3 | Una decisión, abajo | Abajo |
 | R4 | Las objeciones, abajo | Abajo |
 | R5 | `enso/avisos_mapas.py`, `senamhi_idesep.apply` y `observatory._new_on_maps` | `tests/test_avisos_mapas.py` |
-| R6 | Fallas puestas a propósito: de las 26 primeras, 9 no se notaron al principio y tienen prueba, o la línea sobraba. Una revisión independiente detuvo la primera versión con nueve hallazgos: ocho corregidos, abajo, y uno en T72 (un mensaje de Telegram que calza con dos avisos sale al lado de ellos) | En el PR |
+| R6 | Fallas puestas a propósito: de las 26 primeras, 9 no se notaron al principio y tienen prueba, o la línea sobraba. Una revisión independiente detuvo la primera versión con nueve hallazgos: ocho corregidos, abajo, y uno en T72 (un mensaje de Telegram que calza con dos avisos sale al lado de ellos). La segunda aprobó con siete cambios, también abajo | En el PR |
 | R7 | Con el GeoServer caído quedan los que ya se habían publicado y siguen vigentes; con la lista ilegible se miran también los números anteriores al último citado | `test_if_the_server_fails_the_ones_of_the_last_publication_stay`, `test_without_the_list_it_looks_around_the_last_number_someone_cited` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -32,7 +32,10 @@ el día) o solo anotar una incidencia (la ve quien mantiene el sitio, no quien e
 6. Una fecha imposible deja sin zonas a los demás. Fixed: `test_an_odd_answer_never_touches_the_other_warnings`.
 7. Un boletín sin fechas tapa el aviso rojo, o un aviso conservado sigue amarillo cuando sus mapas ya son rojos. Fixed: `test_a_bulletin_without_dates_goes_inside_the_warning_of_the_maps`, `test_without_the_list_a_kept_warning_is_read_again`.
 8. En enero, un número de diciembre esconde los primeros. Fixed: `test_in_january_a_warning_of_december_does_not_hide_the_first_ones_nor_ask_for_more`.
-9. Demasiadas peticiones. Fixed: `test_with_a_list_up_to_date_it_only_asks_for_the_next_three_numbers` y `test_it_never_asks_without_end`.
+9. La búsqueda de los nuevos deja sin zonas a los de la lista, o pierde los que ya se habían publicado. Fixed: `test_the_listed_warnings_are_read_before_looking_for_new_ones`, `test_every_kept_warning_stays_however_many_fail`.
+10. Un aviso que subió a rojo sale amarillo porque faltó un dibujo, o rojo sin decir dónde. Fixed: `test_a_warning_that_rose_to_red_is_red_even_if_a_drawing_fails`, `test_without_a_drawing_the_departments_of_the_bulletin_say_where`.
+11. Un boletín con otros días lo tapa, o se pierden sus mensajes. Fixed: `test_a_bulletin_with_other_days_does_not_hide_the_warning`, `test_the_messages_of_a_kept_warning_are_not_lost`.
+12. Demasiadas peticiones. Fixed: `test_with_a_list_up_to_date_it_only_asks_for_the_next_three_numbers` y `test_it_never_asks_without_end`.
 
 ## 2026-12-25 · La lista del SENAMHI manda sobre los mensajes que repiten un aviso
 

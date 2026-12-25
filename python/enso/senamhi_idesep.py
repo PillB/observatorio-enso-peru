@@ -384,6 +384,10 @@ def _apply_one(a: dict, reader: Reader, num: Optional[int]) -> Optional[bool]:
     return True
 
 
+def _apply_all(alerts: list[dict], reader: Reader, borrowed: dict[str, int], from_maps: bool) -> list[Optional[bool]]:
+    return [_apply_one(a, reader, n) for a, n in zip(alerts, _numbers(alerts, borrowed)) if bool(a.get("fromMaps")) is from_maps]
+
+
 def apply(alerts: list[dict], get: Get, find_new: Optional[Callable] = None) -> dict:
     """Da nivel y zonas a los avisos meteorológicos del SENAMHI (del COEN y de Telegram). Las zonas solo a los vigentes
     y próximos (los demás no se pintan). Devuelve un resumen: cuántos se leyeron, cuántos no y por qué. ``find_new``:
@@ -391,9 +395,11 @@ def apply(alerts: list[dict], get: Get, find_new: Optional[Callable] = None) -> 
     reader = Reader(get)
     borrowed = borrow_numbers(alerts)
     scan_numbers(alerts, reader, borrowed)
+    # Primero los avisos que ya están: si el servidor falla al buscar los nuevos, los de la lista ya tienen sus zonas.
+    results = _apply_all(alerts, reader, borrowed, from_maps=False)
     if find_new is not None:
         find_new(alerts, reader, borrowed)
-    results = [_apply_one(a, reader, n) for a, n in zip(alerts, _numbers(alerts, borrowed))]
+    results += _apply_all(alerts, reader, borrowed, from_maps=True)
     unread = sorted({u for v in reader.maps.values() for m in v[0] for u in m["unread"]})
     return {"read": sum(1 for r in results if r is True), "skipped": sum(1 for r in results if r is False),
             "problems": reader.problems[:6], "unread": unread}

@@ -191,7 +191,8 @@ def alerts(news_items: list[dict], now: datetime, avisos=None, unlisted: Optiona
         cross_level(a, hidro)
     official = direct_avisos(avisos, now) + carried_avisos(unlisted, now, avisos)
     _share_places(official + out)
-    out = official + fold_copies(official, out)
+    # Los que salieron de los mapas se vuelven a leer (``avisos_mapas.add``), y ahí se ve qué mensajes los repiten.
+    out = official + fold_copies([o for o in official if not o.get("fromMaps")], out)
     return sorted(out, key=lambda a: _instant(a["date"]), reverse=True)
 
 
@@ -318,9 +319,17 @@ def _read_from(table) -> dict:
             **({"retrievedAt": table.copy_at} if d else {})}
 
 
+def _listed_hazards(headline: str) -> list[str]:
+    """Los peligros del título. La llovizna no es uno: de ella solo se leía «emergencia» (de «Aviso meteorológico N° 535…»), y el
+    Boletín la anunciaba como «lluvias en curso»."""
+    from .news import hazards
+
+    found = _hazards_shown(hazards(headline))
+    return [] if found == ["emergencia"] and re.search(r"\bllovizna", headline, re.I) else found
+
+
 def _direct_row(a, now: datetime, table) -> dict:
     """La entrada de ``feed.json`` de un aviso de la tabla del SENAMHI."""
-    from .news import hazards
     from .severity import assess_aviso
 
     read = _read_from(table)
@@ -329,7 +338,7 @@ def _direct_row(a, now: datetime, table) -> dict:
     return {"group": "alertas", "id": f"alert-senamhi-aviso-{a.year}-{a.num}", "source": DIRECT,
             "institution": "SENAMHI", "title": a.headline,
             **read, "date": a.issued_iso, "url": a.url,
-            "hazards": [h for h in _hazards_shown(hazards(a.headline)) if h != "emergencia"], "where": [], "geo": None, "stale": False, **assess_aviso(a, now)}
+            "hazards": _listed_hazards(a.headline), "where": [], "geo": None, "stale": False, **assess_aviso(a, now)}
 
 
 _HIDRO_NUM_RE = re.compile(r"aviso hidrol[óo]gico N° (\d+)", re.I)
