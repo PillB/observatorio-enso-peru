@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  MAPA DEL TABLERO: qué hay en cada pantalla y dónde va cada cosa. Se abre con doble clic; no necesita conexión.
+
+  Si eres un agente: no leas este archivo entero ni lo edites a mano, lo arma una herramienta.
+    Las marcas de tu persona:   cd python && python -m tools.tablero_mapa --resumen <este archivo>
+    Pasarlas a docs/:           cd python && python -m tools.tablero_mapa --marcas <archivo o texto que te dio>
+  Cómo se usa: docs/tablero/mapa/LEEME.md
+-->
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa del Tablero</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{HUELLA}}'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div id="app"><p class="espera">Abriendo el mapa. Si esto no cambia, ábrelo en un navegador al día y con JavaScript.</p></div>
+<script type="application/json" id="marcas">
+{{MARCAS}}
+</script>
+<script type="application/json" id="fuente">
+{{FUENTE}}
+</script>
+<script type="application/json" id="capturas">
+{{CAPTURAS}}
+</script>
+<script type="module">{{GUION}}</script>
+</body>
+</html>

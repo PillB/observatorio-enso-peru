@@ -1,0 +1,14 @@
+/* Solo dentro de cada copia: la deja quieta, y pone la ventana donde el navegador la pondría. */
+html { background: var(--bg); overflow: hidden; }
+.con-ventana #tablero { height: 100dvh; min-height: 0; overflow: hidden; }
+.con-ventana::after { content: ''; position: fixed; inset: 0; background: rgba(8, 18, 29, 0.55); }
+.con-ventana .tb-dialogo { position: absolute; z-index: 1; top: 1rem; left: 0; right: 0; margin: auto; max-height: none; }
+.mapa-hueco { border: 3px dashed var(--fg-3); min-height: 60vh; align-items: center; justify-content: center; gap: 0.6rem; background: none; }
+.mapa-hueco > header { border: 0; }
+.nu { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 0.9rem; }
+.nu .tb-panel { border: 2px dashed var(--fg-3); gap: 0.6rem; }
+.nu-d { flex: 1; display: flex; flex-direction: column; gap: 0.6rem; padding: 0.7rem; border-radius: 8px; background: var(--bg-sunk); position: relative; min-height: 9rem; }
+.nu-d .tb-nav { margin: 0; align-self: flex-start; }
+.nu-h { flex: 1; border-radius: 6px; background: var(--tb-trama); }
+.nu .nu-n { background: var(--fg); color: var(--bg-elev); }
+.nu-v .nu-n { position: absolute; inset: 22% 14%; display: grid; place-items: center; border-radius: 8px; font-weight: 700; }
