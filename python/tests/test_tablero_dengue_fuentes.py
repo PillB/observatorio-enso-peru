@@ -5,12 +5,13 @@
 
 from __future__ import annotations
 
+import io
 import json
-import zlib
+import zipfile
+from contextlib import nullcontext
 from datetime import date
 from types import SimpleNamespace
 from xml.etree.ElementTree import ParseError
-from zipfile import BadZipFile
 
 import pytest
 
@@ -41,6 +42,27 @@ def test_un_libro_se_lee_por_el_nombre_de_sus_columnas(tmp_path):
     assert df.libro(tmp_path / "PIURA_TOTAL.xlsx", ("UBIGEO", "Ano", "Semana", "Casos")) == [(200101, 2026, 3, 7)]
     with pytest.raises(FuenteCaida, match="PIURA_TOTAL.xlsx.*ya no trae tmean_clima"):
         df.libro(tmp_path / "PIURA_TOTAL.xlsx", ("UBIGEO", "tmean_clima"))
+    w.active.delete_rows(1, 2)
+    w.save(tmp_path / "PUNO_TOTAL.xlsx")
+    with pytest.raises(FuenteCaida, match="PUNO_TOTAL.xlsx.*ya no trae UBIGEO, Casos"):
+        df.libro(tmp_path / "PUNO_TOTAL.xlsx", ("UBIGEO", "Casos"))
+
+
+def test_un_libro_que_llego_cortado_no_cuenta_como_libro():
+    """Falla si basta con que empiece como un archivo de Excel: se guardaría la nota y esa edición, que está bien, no se pediría más."""
+    caja = io.BytesIO()
+    with zipfile.ZipFile(caja, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("xl/workbook.xml", "<workbook/>" * 500)
+    bien = caja.getvalue()
+    datos = 30 + len("xl/workbook.xml")  # donde empieza lo comprimido
+    roto = bien[:datos] + bytes([bien[datos] ^ 0xFF]) + bien[datos + 1:]
+    sesion = object.__new__(df.Observatorio)
+    sesion._llega = lambda: None
+    for contenido, llega in ((bien, True), (bien[:-30], False)):
+        sesion.fetcher = SimpleNamespace(client=SimpleNamespace(get=lambda *_, contenido=contenido, **__: SimpleNamespace(content=contenido, status_code=200)))
+        with nullcontext() if llega else pytest.raises(FuenteCaida, match="HTTP 200 y no llegó un libro de Excel entero"):
+            assert sesion._escucha_mientras("https://ejemplo.invalid") == bien
+    assert [df.entero(x) for x in (bien, bien[:-30], roto, b"PK", b"<html>")] == [True, False, False, False, False]
 
 
 @pytest.fixture
@@ -140,8 +162,8 @@ def test_lo_que_diga_la_fuente_no_da_ordenes_a_la_corrida(tmp_path, monkeypatch,
     assert [x for x in dicho if x.startswith("::")] == ["::error::den-cierre-caido: FuenteCaida: HTTP 500 ::set-output name=x::1 ## [stop-commands]zz"]
 
 
-@pytest.mark.parametrize("error", [KeyError("Worksheet Distrito does not exist."), BadZipFile("File is not a zip file"),
-                                   ParseError("no element found"), zlib.error("invalid block type")])
+@pytest.mark.parametrize("error", [KeyError("Worksheet Distrito does not exist."), ParseError("no element found"),
+                                   RuntimeError("generator raised StopIteration")])
 def test_un_libro_que_cambio_de_forma_tampoco_se_baja_dos_veces(tres, tmp_path, monkeypatch, error):
     """Falla si el tropiezo sale como un error del programa: no quedaría la nota, y los 25 libros se pedirían dos veces al día."""
     def roto(*_):

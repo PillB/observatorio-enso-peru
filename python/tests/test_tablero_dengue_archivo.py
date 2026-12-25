@@ -239,16 +239,18 @@ def test_una_lectura_con_menos_semanas_que_la_anterior_se_rechaza(lectura, tmp_p
     """Falla si tumba la corrida con un error del programa: la incidencia diría que la falla no es de la fuente."""
     dengue.arma(lectura, tmp_path, AHORA)
     corta = lectura._replace(corte=date(2026, 12, 25), pais=lectura.pais[:49], casos={c: n[:49] for c, n in lectura.casos.items()})
-    with pytest.raises(den_archivo.Rechazada, match="trae 49 semanas terminadas y el corte del 2026-12-24 ya tenía 50"):
+    with pytest.raises(den_archivo.Rechazada, match="trae 49 semanas terminadas de 2026 y el corte del 2026-12-24 ya tenía 50"):
         dengue.arma(corta, tmp_path, ese_dia(corta))
 
 
 def test_un_corte_mas_viejo_se_rechaza_aunque_se_haya_perdido_el_anio_guardado(lectura, tmp_path):
-    """Queda ``cortes.json`` y falta ``casos/2026.json``. Falla si entonces lo de ayer entra como nuevo."""
+    """Queda ``cortes.json`` y falta ``casos/2026.json``. Falla si entonces entra lo de ayer, o una tabla a la que le falta una semana."""
     dengue.arma(lectura, tmp_path, AHORA)
     (tmp_path / "casos/2026.json").unlink()
-    with pytest.raises(den_archivo.Rechazada, match="más viejo que el del 2026-12-24 ya leído"):
+    with pytest.raises(den_archivo.Rechazada, match="de 2026 ya hay uno más nuevo, del 2026-12-24"):
         dengue.arma(otra(lectura, 23), tmp_path, AHORA)
+    with pytest.raises(den_archivo.Rechazada, match="trae 49 semanas"):
+        dengue.arma(lectura._replace(pais=lectura.pais[:49]), tmp_path, AHORA)
 
 
 def test_un_corte_que_todavia_no_llega_se_rechaza(lectura, tmp_path):
@@ -287,7 +289,8 @@ def test_un_distrito_que_desaparece_se_avisa(lectura, tmp_path):
     assert dichos(sin, tmp_path) == [("den-borrado", "Chiclayo, Lambayeque")]
 
 
-@pytest.mark.parametrize("antes, ahora, avisa", [(100, 200, True), (100, 199, False), (99, 198, False), (0, 100, True), (0, 99, False), (200, 100, True)])
+@pytest.mark.parametrize("antes, ahora, avisa", [(100, 200, True), (100, 199, False), (99, 198, False), (0, 100, True), (0, 99, False), (200, 100, True),
+                                                 (1000, 1999, False), (1000, 2000, True), (1999, 1000, False)])
 def test_desde_cuanto_se_avisa_el_cambio_de_un_distrito(lectura, antes, ahora, avisa):
     """El doble o la mitad, y 100 casos o más de diferencia, en semanas a las que ya no les llegan casos."""
     def solo(n):
@@ -297,14 +300,15 @@ def test_desde_cuanto_se_avisa_el_cambio_de_un_distrito(lectura, antes, ahora, a
     assert len(den_archivo.por_distrito(m, guardado)) == avisa
 
 
-@pytest.mark.parametrize("nuevas, codigo", [([500] * 8 + [0] * 4, "den-borrado"), ([500] * 8 + [1100] * 4, "den-salto"), ([500] * 7 + [0] + [500] * 4, None)])
-def test_un_cambio_en_las_cuatro_ultimas_semanas_se_avisa_aunque_las_doce_no_cambien_tanto(lectura, nuevas, codigo):
-    """Un distrito con 500 casos por semana. Borrarle las cuatro últimas le quita un tercio de los de doce semanas, pero lo saca de la
-    lista: son las que más pesan. Falla si solo se suman las doce, o si una semana más vieja se toma por reciente."""
+@pytest.mark.parametrize("casos, ultimas, codigo", [(500, [0] * 4, "den-borrado"), (500, [1100] * 4, "den-salto"), (40, [0] * 4, "den-borrado"),
+                                                    (40, [0, 40, 40, 40], None)])
+def test_un_cambio_en_las_cuatro_ultimas_semanas_se_avisa_aunque_las_doce_no_cambien_tanto(lectura, casos, ultimas, codigo):
+    """Un distrito con los mismos casos cada semana. Borrarle las cuatro últimas le quita un tercio de los de doce semanas, pero lo saca de
+    la lista: son las que más pesan. Falla si solo se suman las doce, o si a uno chico, que en dos semanas no llega a los 200, no se le ve."""
     def solo(semanas):
-        return {"230101": [0] * 36 + semanas}  # SE 37 a 48, a las que ya no les llegan casos
-    avisos = den_archivo.por_distrito(lectura._replace(corte=date(2027, 1, 1), casos=solo(nuevas)),
-                                      {"corte": "2026-12-31", "semanas": 48, "casos": solo([500] * 12)})
+        return {"230101": [0] * 36 + [casos] * 8 + semanas}  # SE 37 a 48, a las que ya no les llegan casos
+    avisos = den_archivo.por_distrito(lectura._replace(corte=date(2027, 1, 1), casos=solo(ultimas)),
+                                      {"corte": "2026-12-31", "semanas": 48, "casos": solo([casos] * 4)})
     assert [a["codigo"] for a in avisos] == [codigo] * bool(codigo)
 
 
@@ -322,29 +326,46 @@ def test_si_cambian_muchos_distritos_se_nombran_los_diez_mayores(lectura, cuanto
     """Falla si una corrección de todo el país llena el documento de avisos: con 140, la incidencia pasó del tamaño que GitHub admite."""
     codigos = [f"1501{n:02d}" for n in range(1, cuantos + 1)]
     antes = {c: [0] * 40 + [200 + 10 * i] * 8 for i, c in enumerate(codigos)}
-    avisos = den_archivo.por_distrito(lectura._replace(corte=date(2027, 1, 1), casos={c: [0] * 48 for c in codigos}),
+    ahora = {c: [0] * 40 + [900 if c == codigos[-1] else 0] * 8 for c in codigos}  # el que más cambió sube; los otros bajan
+    avisos = den_archivo.por_distrito(lectura._replace(corte=date(2027, 1, 1), casos=ahora),
                                       {"corte": "2026-12-31", "semanas": 48, "casos": antes})
     assert [a["texto"].partition(",")[0] for a in avisos[:10]] == [den_lista.lugar(c)["nombre"] for c in codigos[::-1][:10]]
-    assert [a["texto"].partition("al otro: ")[2] for a in avisos[10:]] == mas
+    assert [a["texto"].partition("entre el corte del 31/12/2026 y el del 01/01/2027: ")[2] for a in avisos[10:]] == mas
 
 
 def test_el_que_mas_cambio_en_doce_semanas_se_nombra_primero(lectura):
-    """El primer distrito pierde 600 casos por semana en siete semanas y 60 en las cuatro últimas; el otro, 100 en las cuatro. Falla si
+    """El primer distrito pierde 600 casos por semana en siete semanas y 60 en las cuatro últimas; el otro, 150 en las cuatro. Falla si
     se ordenan solo por las últimas: con más de diez, el mayor quedaría entre los que no se nombran."""
-    antes = {"150101": [0] * 36 + [600] * 7 + [0] + [60] * 4, "150102": [0] * 44 + [100] * 4}
+    antes = {"150101": [0] * 36 + [600] * 7 + [0] + [60] * 4, "150102": [0] * 44 + [150] * 4}
     avisos = den_archivo.por_distrito(lectura._replace(corte=date(2027, 1, 1), casos={c: [0] * 48 for c in antes}),
                                       {"corte": "2026-12-31", "semanas": 48, "casos": antes})
     assert [a["texto"].partition(",")[0] for a in avisos] == [den_lista.lugar(c)["nombre"] for c in antes]
 
 
-@pytest.mark.parametrize("cerradas, avisa", [(3, False), (4, True)])
-def test_en_enero_no_se_comparan_distritos_con_una_o_dos_semanas(lectura, cerradas, avisa):
-    """Con pocas semanas, los casos que llegan tarde bastan para duplicar a un distrito. Falla si en enero se llena de avisos falsos."""
+@pytest.mark.parametrize("cerradas, antes, ahora, codigo", [
+    (1, 200, 0, "den-borrado"), (1, 199, 0, None), (1, 500, 1000, "den-salto"), (1, 499, 998, None), (3, 199, 0, None), (3, 200, 100, None),
+    (3, 499, 998, None), (4, 100, 0, "den-borrado"), (4, 99, 0, None), (4, 100, 200, "den-salto"), (0, 0, 0, None)])
+def test_con_pocas_semanas_del_anio_se_pide_mas_diferencia(lectura, cerradas, antes, ahora, codigo):
+    """En enero, los casos que llegan tarde bastan para duplicar a un distrito. Falla si con ellos se llena de avisos falsos, o si por
+    eso deja de compararse: un distrito borrado saldría de la lista sin que nadie lo note hasta febrero. Los casos van en la primera
+    semana, así que con tres o cuatro no los ve el tramo de las dos últimas."""
     def solo(n):
-        return {"230101": [n] * cerradas}
-    corte = fechas_se(2027, cerradas)[1] + timedelta(days=20)
-    m = den_sala.Lectura(corte + timedelta(days=1), 2027, solo(300), [9000] * cerradas, [])
-    assert len(den_archivo.por_distrito(m, {"corte": corte.isoformat(), "semanas": cerradas, "casos": solo(100)})) == avisa
+        return {"230101": ([n] + [0] * cerradas)[:cerradas]}
+    corte = fechas_se(2027, max(cerradas, 1))[1] + timedelta(days=20 if cerradas else -3)
+    m = den_sala.Lectura(corte + timedelta(days=1), 2027, solo(ahora), [9000] * cerradas, [])
+    avisos = den_archivo.por_distrito(m, {"corte": corte.isoformat(), "semanas": cerradas, "casos": solo(antes)})
+    assert [a["codigo"] for a in avisos] == [codigo] * bool(codigo)
+
+
+@pytest.mark.parametrize("ultimas, codigo", [([320, 300, 0, 0], "den-borrado"), ([320, 300, 600, 600], "den-salto"), ([320, 0, 300, 300], None)])
+def test_un_cambio_en_las_dos_ultimas_semanas_se_avisa(lectura, ultimas, codigo):
+    """Son las que más pesan. Las cuatro últimas pasan de 1 220 a 620 o a 1 820: ni la mitad ni el doble. Falla si solo se miran las cuatro
+    o las doce."""
+    def solo(semanas):
+        return {"230101": [0] * 36 + [300] * 8 + semanas}
+    avisos = den_archivo.por_distrito(lectura._replace(corte=date(2027, 1, 1), casos=solo(ultimas)),
+                                      {"corte": "2026-12-31", "semanas": 48, "casos": solo([320, 300, 300, 300])})
+    assert [a["codigo"] for a in avisos] == [codigo] * bool(codigo)
 
 
 def test_los_casos_que_faltaban_por_llegar_no_son_un_salto(lectura):
@@ -456,8 +477,10 @@ def test_un_corte_de_diciembre_no_vuelve_a_abrir_un_anio_cerrado(lectura, tmp_pa
     dengue.arma(lectura, tmp_path, AHORA)
     assert den_archivo.cierra(tmp_path, 2026, date(2027, 1, 20), _anio_del_observatorio(lectura))
     antes, otra = foto(tmp_path), lectura._replace(corte=date(2026, 12, 31))
-    with pytest.raises(den_archivo.Rechazada, match="de 2026 ya está guardado uno más nuevo, del 2027-01-20"):
+    with pytest.raises(den_archivo.Rechazada, match="de 2026 ya hay uno más nuevo, del 2027-01-20"):
         dengue.arma(otra, tmp_path, datetime(2027, 1, 21, 17, tzinfo=timezone.utc))
+    with pytest.raises(den_archivo.Rechazada, match="trae 51 semanas terminadas de 2026 y el corte del 2027-01-20 ya tenía 52"):
+        dengue.arma(lectura._replace(corte=date(2027, 1, 20)), tmp_path, datetime(2027, 1, 21, 17, tzinfo=timezone.utc))
     assert foto(tmp_path) == antes
 
 

@@ -21,7 +21,7 @@ la página van en otro.
 | R5 | Lector, modelo, listas, registro de aciertos y corrida diaria | Las del PR |
 | R6 | 167 errores puestos a propósito, y las pruebas detectan todos. De los primeros 108, 4 pasaron sin que nada fallara (muchas semanas buenas tapaban las malas, los avisos del juicio no llegaban al documento, el umbral de los inicios y una condición que sobraba). Tras la segunda revisión se sumó al menos uno por cada límite nuevo | Las mismas |
 | R7 | Un ajuste de temperatura con error de 10 °C tomaba 0,0 °C por dato faltante; ahora se equivoca en 0,75 °C. La fórmula del ajuste ignoraba un tope; corregida, el resultado no cambió | `test_tablero_dengue_entrena.py` |
-| R7, revisión | Seis revisores en sesiones aparte vetaron cuatro puertas (G2, G3b y dos veces G5). Otros seis, sobre lo corregido, vetaron una (G6). Otros seis, sobre eso, ninguna. Lo que encontraron y cómo quedó, abajo | Abajo |
+| R7, revisión | Seis revisores en sesiones aparte vetaron cuatro puertas (G2, G3b y dos veces G5). Otros seis, sobre lo corregido, vetaron una (G6). Otros seis, sobre eso, ninguna, y un repaso corto de cinco tampoco. Lo que encontraron y cómo quedó, abajo | Abajo |
 | R8 | Informe en el PR. Sin verificar: el acierto con listas publicadas de verdad, que recién se puede medir desde el 6 de febrero de 2027; y el primer cambio de año | Sin prueba: es un informe |
 
 **Rondas de R3**
@@ -70,16 +70,28 @@ la página van en otro.
 
 | Hallazgo | Cómo quedó | Prueba |
 |---|---|---|
-| Borrar las cuatro últimas semanas de 7 de los 50 distritos no avisaba: Trujillo y Chiclayo salían de la lista en silencio. Se comparaban las doce semanas juntas, y pesan más las últimas | Se comparan también las cuatro últimas: con tres o cuatro borradas avisan los 50. Con solo las dos últimas borradas callan 8 (T78) | `test_un_cambio_en_las_cuatro_ultimas_semanas_se_avisa_aunque_las_doce_no_cambien_tanto` |
+| Borrar las cuatro últimas semanas de 7 de los 50 distritos no avisaba: Trujillo y Chiclayo salían de la lista en silencio. Se comparaban las doce semanas juntas, y pesan más las últimas | Se comparan también las cuatro últimas: con tres o cuatro borradas avisan los 50 | `test_un_cambio_en_las_cuatro_ultimas_semanas_se_avisa_aunque_las_doce_no_cambien_tanto` |
 | Si la sala seguía en diciembre después de cerrar el año con el Observatorio, la corrida se caía con un error del programa | La lectura vieja se rechaza por su nombre y no pisa el año cerrado | `test_un_corte_de_diciembre_no_vuelve_a_abrir_un_anio_cerrado` |
 | Del 13 al 15 de enero podía no haber lista: el cierre contaba las semanas terminadas, y el modelo solo usa las que llevan cuatro días así | Los dos cuentan igual (`usables`) | `test_el_anio_se_cierra_solo_cuando_falta_y_ya_se_puede` |
 | Del 6 al 12 de enero la lista sale con un corte nuevo y casos de diciembre | Aviso `den-semana-vieja` | `test_un_corte_nuevo_con_semanas_viejas_se_avisa` |
 | Una corrección de todo el país daba 140 avisos y una incidencia más larga de lo que GitHub admite | Se nombran los diez distritos que más cambiaron y se cuentan los demás | `test_si_cambian_muchos_distritos_se_nombran_los_diez_mayores` |
-| Con una o dos semanas del año, comparar distritos avisaba de unos seis sin motivo | Se compara desde la cuarta | `test_en_enero_no_se_comparan_distritos_con_una_o_dos_semanas` |
+| Con una o dos semanas del año, comparar distritos avisaba de unos seis sin motivo | Primero se dejó de comparar hasta la cuarta semana; el repaso lo cambió, abajo | `test_con_pocas_semanas_del_anio_se_pide_mas_diferencia` |
 | Tras ocho días sin fuente, una carga en las dos semanas nuevas pasaba sin aviso | El salto se busca en las dos últimas semanas | `test_una_carga_en_las_dos_ultimas_semanas_tambien_se_avisa` |
 | La alarma de «más casos» se había medido contra mapas con los conteos completos, y el registro guarda mapas sin los de 1 a 4. En semanas tranquilas uno de ellos es la misma lista | Las dos cifras se dicen, y también que esa alarma no prueba que la lista le gane a un mapa | Sin prueba: es texto |
 | Un libro del Observatorio con otra forma se habría bajado dos veces al día, y una orden vieja de Actions («##[») pasaba al registro | Cualquier tropiezo al leerlo deja su nota, y el texto de fuera se limpia | `test_un_libro_que_cambio_de_forma_tampoco_se_baja_dos_veces`, `test_lo_que_diga_la_fuente_no_da_ordenes_a_la_corrida` |
 | Cuatro errores puestos a propósito y uno en el flujo no hacían fallar nada | Una prueba para cada uno | Las del PR |
+
+**Lo que encontró el repaso corto, sin vetos**
+
+| Hallazgo | Cómo quedó | Prueba |
+|---|---|---|
+| Al dejar de comparar distritos en enero, borrarle a uno sus semanas de 2027 no avisaba en ninguno de los 50, y 40 salían de la lista | Se compara siempre, y con menos de cuatro semanas se piden 200 casos de diferencia si pierde y 500 si gana: entre dos lecturas a ocho días no avisa ninguno | `test_con_pocas_semanas_del_anio_se_pide_mas_diferencia` |
+| Borrar las dos últimas semanas de 8 de los 50 no avisaba, y T78 no lo decía | Se miran también las dos últimas, con esos mismos límites: queda uno. Lo que sigue sin avisarse está en T78, con sus cifras | `test_un_cambio_en_las_dos_ultimas_semanas_se_avisa` |
+| Con el año cerrado por el Observatorio, una lectura de enero con fecha nueva y una semana menos tumbaba la corrida | Se rechaza: no puede ir detrás de lo guardado, venga de la sala o del Observatorio | `test_un_corte_de_diciembre_no_vuelve_a_abrir_un_anio_cerrado` |
+| Tres clases de libro roto se seguían bajando dos veces al día. Y un libro cortado por la red, que con pedirlo otra vez se arregla, dejaba bloqueada esa edición | Uno que llega cortado se pide de nuevo. Con uno que llega entero, sea cual sea el tropiezo, queda la nota | `test_un_libro_que_llego_cortado_no_cuenta_como_libro`, `test_un_libro_que_cambio_de_forma_tampoco_se_baja_dos_veces` |
+| «Que la primera alarma no suene dice que el modelo no se dañó»: en semanas tranquilas no dice nada | Corregido, con lo que pasa si el orden del modelo se cambia al azar | Sin prueba: es texto |
+| Los diez distritos nombrados no eran siempre los que más cambiaron, y un error en ese orden no hacía fallar nada | Se ordenan por su cambio mayor | `test_el_que_mas_cambio_en_doce_semanas_se_nombra_primero`, `test_si_cambian_muchos_distritos_se_nombran_los_diez_mayores` |
+| Si un distrito saltaba otra vez un mes después, con la incidencia abierta no se decía | El aviso lleva la fecha de la semana que saltó | `test_una_carga_en_las_dos_ultimas_semanas_tambien_se_avisa` |
 
 Al escribir las pruebas de la primera revisión aparecieron dos fallas más: el vigilante del sitio medía la edad de la lista de la rama, que se rehace dos veces al
 día, y no habría avisado nunca; y solo se comparaban diez de las doce semanas que mira el modelo.

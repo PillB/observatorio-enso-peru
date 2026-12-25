@@ -229,12 +229,12 @@ lo comenta. La cierra la siguiente corrida que termina bien y sin motivos. Los a
 | Código | Qué pasó | ¿Incidencia? |
 |---|---|---|
 | `den-sala-caida` | La sala no respondió, cambió o llegó incompleta. No se escribe nada | Tras 7 días |
-| `den-lectura-rechazada` | Llegó entera, pero no es creíble. No se escribe nada. Una semana ya cerrada que creció más de lo que explica el atraso, o un total que bajó más de 20 %, se acepta si tres cortes distintos lo repiten. Un corte más viejo que el ya leído, uno con fecha futura o uno con menos semanas no se acepta nunca | Tras 7 días |
+| `den-lectura-rechazada` | Llegó entera, pero no es creíble. No se escribe nada. Una semana ya cerrada que creció más de lo que explica el atraso, o un total que bajó más de 20 %, se acepta si tres cortes distintos lo repiten. Un corte más viejo que el ya guardado, uno con fecha futura o uno con menos semanas no se acepta nunca | Tras 7 días |
 | `den-sin-anio-anterior` | Es enero y faltan más de dos semanas de diciembre: el archivo del año anterior no está o quedó corto. No se escribe nada hasta que el Observatorio lo complete | Tras 7 días |
 | `den-cambio-grande` | Tres cortes repitieron un cambio grande y se aceptó | Sí |
 | `den-total-baja` | Las semanas ya cerradas bajaron entre 3 y 20 %. Se usa, y se dice | No |
-| `den-salto` | Un distrito tiene 100 casos o más en una de las dos últimas semanas, cinco veces los de cualquiera de las cuatro anteriores: pasó 3 veces en 455 semanas desde 2018. O de un corte al siguiente tiene el doble o más de casos en las mismas doce semanas, o en las cuatro últimas, con 100 o más de diferencia. Puede ser una carga de casos atrasados. Cuántas veces avisará sin motivo no se sabe hasta tener meses de cortes: entre dos lecturas del CDC de diciembre no avisó ninguna. Los cortes se comparan desde que hay cuatro semanas del año, en febrero | Sí |
-| `den-borrado` | De un corte al siguiente, un distrito quedó con la mitad o menos de sus casos en las mismas doce semanas, o en las cuatro últimas, y son 100 o más. Puede ser una corrección o un error: que salga de la lista no quiere decir que el brote terminó | Sí |
+| `den-salto` | Un distrito tiene 100 casos o más en una de las dos últimas semanas, cinco veces los de cualquiera de las cuatro anteriores: pasó 3 veces en 455 semanas desde 2018. O de un corte al siguiente tiene el doble o más de casos en las mismas doce semanas o en las cuatro últimas, con 100 o más de diferencia, o en las dos últimas, con 500 o más. En enero, mientras el año tenga menos de cuatro semanas, se piden 500 en todas. Puede ser una carga de casos atrasados. Cuántas veces avisará sin motivo no se sabe hasta tener meses de cortes: entre dos lecturas del CDC de diciembre, a ocho días, no avisó ninguna | Sí |
+| `den-borrado` | De un corte al siguiente, un distrito quedó con la mitad o menos de sus casos en las mismas doce semanas o en las cuatro últimas, y son 100 o más, o en las dos últimas, y son 200 o más. En enero, mientras el año tenga menos de cuatro semanas, se piden 200 en todas. Puede ser una corrección o un error: que salga de la lista no quiere decir que el brote terminó | Sí |
 | `den-silencio` | Un departamento con 100 casos o más bajó a menos de la mitad de una semana a otra. Pasó en 16 de 1 582 semanas desde 2018: lo más probable es que falte notificación | No |
 | `den-suma` | Los distritos de un departamento no suman lo que dice la tabla nacional | No |
 | `den-sin-codigo` | Un distrito de la sala no está en la lista de distritos. Sus casos no se cuentan | Sí |
@@ -245,7 +245,7 @@ lo comenta. La cierra la siguiente corrida que termina bien y sin motivos. Los a
 | `den-modelo-viejo` | El modelo se ajustó hace más de 400 días | Sí |
 | `den-peor-que-el-mapa` | Un mapa de casos acertó más, en casos o en brotes, en las últimas semanas comprobadas | Sí |
 | `den-fuera-de-rango` | Lo que pasó cayó fuera del rango mucho más de lo previsto | Sí |
-| `den-cierre-caido` | Solo en el registro: el Observatorio no respondió al cerrar el año. La lista sale igual y se reintenta en la corrida siguiente | Con `den-anio-sin-cerrar` |
+| `den-cierre-caido` | Solo en el registro: el Observatorio no respondió al cerrar el año, y se reintenta en la corrida siguiente; o sus libros llegaron enteros y no sirven, y se espera a su edición siguiente. La lista sale igual | Con `den-anio-sin-cerrar` |
 | `den-sin-copia` | Solo en el registro de `observatory.yml`: la publicación salió sin recoger la lista | Tras 36 horas |
 
 ## Reajustar el modelo

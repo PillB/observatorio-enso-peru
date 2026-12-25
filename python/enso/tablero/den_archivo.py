@@ -23,11 +23,12 @@ from .ext_salud import _domingo_1, fechas_se
 
 #: Una lectura cuyas semanas cerradas pasan de lo que explica el atraso, o bajan más de un quinto, no se cree a la primera.
 SUBE_DEMAS, BAJA_DEMAS, MARGEN = 1.3, 0.8, 100
-#: Un distrito cuyas semanas ya leídas se duplican, o quedan en la mitad, de un corte al siguiente, y con 100 casos o más de
-#: diferencia: una carga de casos de semanas atrás, un borrado o un error.
-VECES, DESDE = 2, 100
-#: Esas semanas se miran juntas y también solo las cuatro últimas: borrar esas cuatro puede quitar menos de la mitad de las doce.
-RECIENTES = 4
+#: Un distrito cuyas semanas ya leídas se duplican, o quedan en la mitad, de un corte al siguiente: una carga de casos de semanas
+#: atrás, un borrado o un error. Se miran las doce juntas, las cuatro últimas y las dos últimas, que son las que más pesan en el modelo.
+VECES, TRAMOS = 2, (2, 4, SEMANAS)
+#: Y con cuántos casos de diferencia: (si pierde, si gana). En pocas semanas los casos que llegan tarde mueven cientos, casi siempre
+#: hacia arriba. Entre las dos lecturas del CDC de diciembre de 2026, a ocho días, así no avisa ninguno; con 100 y 100, seis.
+POCAS, DESDE_POCAS, DESDE = 4, (200, 500), (100, 100)
 #: Cuántos distritos se nombran, los que más casos ganaron o perdieron; de los demás se dice cuántos son.
 NOMBRA = 10
 #: Cuántos días se repite un aviso que nació al comparar dos cortes.
@@ -114,31 +115,31 @@ def _conocidos(casos: dict, codigo: str, semanas: list[tuple[int, int]], corte: 
     return sum((TAPADO if (n := tapa(v[s[1] - 1])) is None else n) / completa(dias(s, corte)) for s in semanas) if v else 0.0
 
 
-def _diferencia(pares: list[tuple[float, float]]) -> float:
-    """Los casos que ganó o perdió en el par (antes, ahora) que más cambió, de los que cambiaron demasiado; 0 si ninguno."""
-    return max((b - a for a, b in pares if abs(b - a) >= DESDE and max(a, b) >= VECES * min(a, b)), key=abs, default=0.0)
+def _diferencia(antes: float, ahora: float, semanas: int) -> float:
+    """Los casos que ganó (o perdió, en negativo) en ese tramo, si cambió demasiado; 0 si no."""
+    pierde, gana = DESDE_POCAS if semanas < POCAS else DESDE
+    d = ahora - antes
+    return d if (d >= gana or -d >= pierde) and max(antes, ahora) >= VECES * min(antes, ahora) else 0.0
 
 
 def por_distrito(m: Lectura, antes: dict) -> list[dict]:
-    """Los distritos que cambiaron demasiado en las semanas que el corte anterior ya tenía: en las doce que mira el modelo, o en las
-    cuatro últimas, que son las que más pesan. ``den_lista.saltos`` solo mira las semanas de una misma lectura: una carga repartida en
-    varias, o un distrito borrado, se ve comparando los dos cortes. Con menos de cuatro semanas, en enero, no se compara: entre dos
-    lecturas a ocho días, con una o dos semanas habría avisado sin motivo de unos seis distritos."""
+    """Los distritos que cambiaron demasiado en las semanas que el corte anterior ya tenía, en cualquiera de los ``TRAMOS``.
+    ``den_lista.saltos`` solo mira las semanas de una misma lectura: una carga repartida en varias, o un distrito borrado, se ve
+    comparando los dos cortes. En enero, los tramos tienen las semanas que haya del año."""
     viejo = date.fromisoformat(antes["corte"])
     hasta = usables(m.anio, antes["semanas"], viejo)
     semanas = [(m.anio, s) for s in range(max(1, antes["semanas"] - SEMANAS + 1), hasta + 1)]
-    if len(semanas) < RECIENTES:
-        return []
-    distritos = sorted({*antes["casos"], *m.casos})
-    todos = {c: _diferencia([(_conocidos(antes["casos"], c, x, viejo), _conocidos(m.casos, c, x, m.corte)) for x in (semanas[-RECIENTES:], semanas)])
+    distritos, tramos = sorted({*antes["casos"], *m.casos}), [semanas[-n:] for n in TRAMOS]
+    todos = {c: max((_diferencia(_conocidos(antes["casos"], c, x, viejo), _conocidos(m.casos, c, x, m.corte), len(x)) for x in tramos), key=abs)
              for c in distritos}
     cambian = sorted((c for c in distritos if todos[c]), key=lambda c: -abs(todos[c]))
-    return [_cambio_de_distrito(lugar(c), todos[c] > 0, viejo, m.corte) for c in cambian[:NOMBRA]] + _y_mas(len(cambian) - NOMBRA)
+    return [_cambio_de_distrito(lugar(c), todos[c] > 0, viejo, m.corte) for c in cambian[:NOMBRA]] + _y_mas(len(cambian) - NOMBRA, viejo, m.corte)
 
 
-def _y_mas(n: int) -> list[dict]:
+def _y_mas(n: int, viejo: date, corte: date) -> list[dict]:
     """Si el CDC rehace todas sus cifras pueden ser más de cien distritos: con uno por uno, el aviso no cabría en la incidencia."""
-    return [aviso("den-salto", f"Distritos que también cambiaron al doble o a la mitad de un corte al otro: {n} más.")] if n > 0 else []
+    return [aviso("den-salto", f"Distritos que también cambiaron al doble o a la mitad entre el corte del {viejo:%d/%m/%Y} y el del {corte:%d/%m/%Y}: "
+                  f"{n} más.")] if n > 0 else []
 
 
 def _cambio_de_distrito(donde: dict, sube: bool, viejo: date, corte: date) -> dict:
@@ -148,27 +149,25 @@ def _cambio_de_distrito(donde: dict, sube: bool, viejo: date, corte: date) -> di
                  f"tenía el del {viejo:%d/%m/%Y}. Puede ser {puede} o un error: compruébelo antes de usarlo.")
 
 
-def _guardado(carpeta: Path, m: Lectura) -> Optional[dict]:
-    """El año de la lectura como está en el archivo. Si la sala sigue en diciembre y el Observatorio ya lo cerró, la lectura sobra."""
-    d = lee(carpeta / "casos" / f"{m.anio}.json", None)
-    if d and d["corte"] > m.corte.isoformat():
-        raise Rechazada(f"trae el corte del {m.corte} y de {m.anio} ya está guardado uno más nuevo, del {d['corte']}")
-    return d
+def _no_retrocede(m: Lectura, corte: str, semanas: int) -> None:
+    """Ni más vieja ni con menos semanas que ese corte. En enero la sala puede seguir en diciembre con el año ya completo."""
+    if m.corte.isoformat() < corte:
+        raise Rechazada(f"trae el corte del {m.corte} y de {m.anio} ya hay uno más nuevo, del {corte}")
+    if (trae := len(cerradas(m))) < semanas:
+        raise Rechazada(f"trae {trae} semanas terminadas de {m.anio} y el corte del {corte} ya tenía {semanas}")
 
 
 def compara(m: Lectura, cortes: dict, carpeta: Path) -> list[dict]:
     """La lectura contra el corte anterior del mismo año. Los descartes bajan un poco los totales y los casos atrasados los
     suben; más que eso es una falla de la fuente, o una carga que hay que mirar."""
-    guardado = _guardado(carpeta, m)
+    guardado = lee(carpeta / "casos" / f"{m.anio}.json", None)
+    if guardado:  # el Observatorio también lo completa, y entonces va por delante de los cortes de la sala
+        _no_retrocede(m, guardado["corte"], guardado["semanas"])
     antes = {c: d for c, d in cortes.items() if d["anio"] == m.anio}
     if not antes:
         return []
     corte, d = max(antes.items())
-    if m.corte.isoformat() < corte:
-        raise Rechazada(f"trae el corte del {m.corte}, más viejo que el del {corte} ya leído")
-    trae, tenia = len(cerradas(m)), max(map(int, d["semanas"]), default=0)
-    if trae < tenia:
-        raise Rechazada(f"trae {trae} semanas terminadas y el corte del {corte} ya tenía {tenia}")
+    _no_retrocede(m, corte, max(map(int, d["semanas"]), default=0))
     distritos = por_distrito(m, guardado) if guardado else []
     que, razon = cambio(m, corte, d)
     if que:

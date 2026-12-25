@@ -18,17 +18,17 @@ from __future__ import annotations
 
 import argparse
 import html
+import io
 import json
 import re
 import sys
 import tempfile
 import threading
 import time
-import zlib
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable
-from zipfile import BadZipFile
+from zipfile import ZipFile
 
 import httpx
 
@@ -110,9 +110,17 @@ class Observatorio(ext_cdc.Sesion):
             self._llega()
         if "falla" in caja:
             raise caja["falla"]
-        if not caja["r"].content.startswith(b"PK"):
-            raise FuenteCaida(f"HTTP {caja['r'].status_code} y no llegó un libro de Excel")
+        if not entero(caja["r"].content):
+            raise FuenteCaida(f"HTTP {caja['r'].status_code} y no llegó un libro de Excel entero")
         return caja["r"].content
+
+
+def entero(contenido: bytes) -> bool:
+    """Si es un archivo de Excel que llegó completo. Uno cortado se pide de nuevo: no quiere decir que el Observatorio cambió."""
+    try:
+        return ZipFile(io.BytesIO(contenido)).testzip() is None
+    except Exception:  # noqa: BLE001 — cada daño falla a su manera (BadZipFile, zlib.error, EOFError…), y todos dicen lo mismo
+        return False
 
 
 def renglon(exc: Exception) -> str:
@@ -161,7 +169,7 @@ def libro(ruta: Path, columnas: tuple[str, ...]) -> list[tuple]:
     import openpyxl
 
     hoja = openpyxl.load_workbook(ruta, read_only=True)["Distrito"].iter_rows(values_only=True)
-    col = {str(n).strip(): i for i, n in enumerate(next(hoja))}
+    col = {str(n).strip(): i for i, n in enumerate(next(hoja, ()))}
     faltan = [n for n in columnas if n not in col]
     if faltan:
         raise FuenteCaida(f"{ruta.name}: la hoja Distrito ya no trae {', '.join(faltan)}")
@@ -191,11 +199,6 @@ def por_semana(filas: Iterable[tuple], anio: int) -> dict[str, list[int]]:
 HASTA_SEMANA = 26
 
 
-#: Con qué se tropieza si un libro cambió de forma o llegó roto (``SyntaxError`` es el de un XML cortado). Se trata como cualquier
-#: otra falla de la fuente.
-OTRA_FORMA = (ValueError, LookupError, TypeError, AttributeError, SyntaxError, BadZipFile, zlib.error)
-
-
 def _todavia_no(archivo: Path, anio: int, hoy: date) -> bool:
     """Antes de que lleguen todos los casos solo se cierra si faltan más de dos semanas: sin ellas no hay lista en enero."""
     d = den_archivo.lee(archivo / "casos" / f"{anio}.json", None)
@@ -223,7 +226,7 @@ def cierre(archivo: Path, hoy: date, baja=observatorio) -> str:
         try:
             casos = por_semana((f for r in sorted(Path(t).glob("*_TOTAL.xlsx")) for f in libro(r, ("UBIGEO", "Ano", "Semana", "Casos"))), anio)
             den_archivo.cierra(archivo, anio, fecha, casos)
-        except (FuenteCaida, *OTRA_FORMA) as exc:
+        except Exception as exc:  # noqa: BLE001 — sea cual sea el tropiezo, sin la nota se pedirían los 25 libros dos veces al día
             falla = exc if isinstance(exc, FuenteCaida) else FuenteCaida(f"los libros de {anio} no tienen la forma esperada ({type(exc).__name__}: {exc})")
             den_archivo.escribe(nota, {"fecha": fecha.isoformat(), "motivo": renglon(falla)})
             raise falla from exc

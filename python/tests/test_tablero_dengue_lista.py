@@ -197,15 +197,15 @@ def test_un_distrito_que_se_dispara_se_avisa(antes, ahora, avisa):
     tapada tumba la cuenta o si se mira la cifra ya completada, que sube sola con la corrección del atraso."""
     vistos = {"150115": [900] * 7 + antes + [ahora], "150101": [500] * 12}
     v = den_lista.Ventana((2026, 50), {c: [9999.0] * 12 for c in vistos}, vistos, [], [])
-    assert [a["texto"].partition(":")[0] for a in den_lista.saltos(v)] == ["La Victoria, Lima"] * avisa
+    assert [a["texto"].partition(" tiene")[0] for a in den_lista.saltos(v)] == ["La Victoria, Lima: en la semana que terminó el 19/12/2026"] * avisa
 
 
 @pytest.mark.parametrize("semanas, avisa", [([20, 20, 20, 20, 100, 110], True), ([20, 20, 20, 21, 100, 110], False), ([20, 20, 20, 20, 100, 90, 95], False)])
 def test_una_carga_en_las_dos_ultimas_semanas_tambien_se_avisa(semanas, avisa):
     """La fuente estuvo ocho días sin responder y volvió con dos semanas nuevas infladas: la última no salta contra la de al lado.
-    Falla si solo se mira la última, o si se sigue avisando a la tercera semana."""
+    Falla si solo se mira la última, si no se dice cuál fue o si se sigue avisando a la tercera semana."""
     v = den_lista.Ventana((2026, 50), {"150115": [0.0] * 12}, {"150115": [20] * (12 - len(semanas)) + semanas}, [], [])
-    assert [a["codigo"] for a in den_lista.saltos(v)] == ["den-salto"] * avisa
+    assert [(a["codigo"], "que terminó el 12/12/2026" in a["texto"]) for a in den_lista.saltos(v)] == [("den-salto", True)] * avisa
 
 
 def test_el_salto_de_un_distrito_llega_al_documento(lectura, tmp_path):

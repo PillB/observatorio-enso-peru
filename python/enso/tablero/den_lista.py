@@ -184,10 +184,12 @@ def _salta(semanas: list[Optional[int]]) -> bool:
 def saltos(v: Ventana) -> list[dict]:
     """Un distrito que se dispara de una semana a otra entra primero en la lista: se avisa que hay que comprobarlo. Con los casos
     como llegaron, sin completar: si ya así son cinco veces más, no es por la corrección del atraso. Se miran las dos últimas semanas:
-    si la fuente estuvo días sin responder, una carga en las dos no saltaría de una a la otra."""
-    saltan = [c for c, n in v.vistos.items() if _salta(n) or _salta(n[:-1])]
-    return [aviso("den-salto", f"{lugar(c)['nombre']}, {lugar(c)['departamento']}: en una de las dos últimas semanas tiene al menos {SALTA} veces los casos "
-                  "de cualquiera de las cuatro anteriores. Puede ser una carga de casos atrasados o un error: compruébelo antes de usarlo.") for c in saltan]
+    si la fuente estuvo días sin responder, una carga en las dos no saltaría de una a la otra. Se dice cuál fue: si el mismo distrito
+    salta un mes después, es otro aviso."""
+    ultima = fechas_se(*v.semana)[1]
+    saltan = [(lugar(c), ultima - timedelta(days=7 * atras)) for c, n in v.vistos.items() for atras in (0, 1) if _salta(n[:len(n) - atras])]
+    return [aviso("den-salto", f"{d['nombre']}, {d['departamento']}: en la semana que terminó el {fin:%d/%m/%Y} tiene al menos {SALTA} veces los casos "
+                  "de cualquiera de las cuatro anteriores. Puede ser una carga de casos atrasados o un error: compruébelo antes de usarlo.") for d, fin in saltan]
 
 
 # --- Pronóstico ----------------------------------------------------------------------------------------------------------
