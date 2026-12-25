@@ -456,9 +456,9 @@ def test_entrar_en_las_pantallas_tambien_reemplaza_la_salida_pendiente(abre, bas
     page.goto(base.replace("/admin/tablero.html", "/tablero/"))
     page.locator("#usuario").fill("canales2")
     page.locator("#clave").fill(CLAVE)
-    with page.expect_response("**/login"):
-        page.locator("#clave").press("Enter")
-    page.wait_for_function("localStorage.length === 0")
+    page.locator("#clave").press("Enter")
+    expect(page.locator("#clave")).to_have_value("")  # se vacía solo después de entrar
+    assert page.evaluate("localStorage.length") == 0
     page.goto(base)
     page.locator("#t-vista h1").wait_for()
     assert page.locator("#t-quien").inner_text() == "canales2"
