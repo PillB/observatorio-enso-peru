@@ -181,7 +181,7 @@ def test_a_structure_that_collapsed_from_the_weather_is_a_natural_hazard():
 
 def test_a_hydrological_bulletin_that_only_gives_its_number_is_kept():
     """Desde el 20-12-2026 el RSS trae solo el nombre del archivo: la relevancia se decidía antes de leer el PDF, que
-    es donde está el río, y los 22 avisos hidrológicos de cinco días se descartaban sin aviso."""
+    es donde está el río, y 20 avisos hidrológicos de cinco días se descartaban sin aviso."""
     items = _collected("BOLETÍN INFORMATIVO DE AVISO HIDROLÓGICO N°1950-2026 Del 24-12-2026.pdf")
     assert [i["title"] for i in items] == ["Aviso hidrológico N° 1950 del SENAMHI"]
     assert items[0]["hazards"] == ["emergencia"]
