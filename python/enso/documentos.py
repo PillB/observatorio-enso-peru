@@ -633,7 +633,8 @@ def follow(items: list[dict], fetch: Callable[[str], tuple], cache: dict, feeds:
            max_items: int = MAX_PER_RUN, max_seconds: float = MAX_SECONDS) -> dict:
     """Lee la página y el PDF de las publicaciones que lo necesitan y aún no se leyeron (los avisos primero, lo
     más nuevo primero). ``fetch(url)`` → (estado, cuerpo, tipo, error). Devuelve cuántas se leyeron, cuántas
-    fallaron, cuántas quedaron para la corrida siguiente y cuántas recientes esperan la copia del Perú."""
+    fallaron, cuántas quedaron para la corrida siguiente y cuántas recientes esperan la copia del Perú
+    y quedan sin lugar o sin vigencia hasta tenerla (un reporte ya ubicado por su titular cuenta como pendiente)."""
     todo = [i for i in items if wanted(i, feeds, now)]
     todo = [i for i in todo if _needs_read(i, cache.get(i["link"]) or {})]
     # Los avisos primero, luego los reportes sin distrito; lo más nuevo primero.
@@ -688,7 +689,8 @@ def _outcome(entry: dict, item: dict, now: datetime) -> Optional[str]:
         return "read"
     if NO_COPY not in entry.get("error", ""):
         return "failed"
-    return "waiting" if _is_recent(item, now) else None
+    # Un reporte cuyo titular ya da el distrito pierde solo el detalle: espera a la noche siguiente sin contar como falta.
+    return ("pending" if _placed(item) and not is_bulletin(item) else "waiting") if _is_recent(item, now) else None
 
 
 #: Errores en que el portal no llegó a contestar: sin conexión, omitido por estar caído, 5xx o sin copia del Perú.

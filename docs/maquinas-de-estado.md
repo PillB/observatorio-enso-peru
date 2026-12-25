@@ -411,7 +411,7 @@ stateDiagram-v2
   Extranjera --> Deshecha: clear
   Deshecha --> Corregida: set
   Deshecha --> Deshecha: clear (rechazado, 400)
-  note right of Corregida: cada cambio exige expectedRev (sin ella, 428); otro revisor en medio → 409 con la vigente; el mismo envío repetido → 200 con lo guardado
+  note right of Corregida: cada cambio exige expectedRev (sin ella, 428); otro revisor en medio → 409 con la vigente; el mismo envío repetido → 200 con lo guardado. Un aviso oficial solo cambia de estado con la cuenta que administra (403 a las demás)
 ```
 
 Cómo se protege cada escritura (bloqueo optimista, idempotencia, bandeja de salida de la subida de documentos,
@@ -436,8 +436,9 @@ stateDiagram-v2
   Pendiente --> [*]: 7 días sin confirmar (se borra al suscribir o al leer la lista)
   Activa --> Activa: suscribir otra vez («ya está suscrito», nada cambia)
   Activa --> Activa: preferencias (frecuencia válida o 422)
-  Activa --> [*]: baja (página o RFC 8058), idempotente
+  Activa --> [*]: baja (página, preferencias o RFC 8058)
   note right of Pendiente: confirmar con más de 7 días → 404 aunque la limpieza no haya pasado
+  note right of Activa: baja con una clave dañada, ya usada o de una suscripción anterior → 404, «ya no tiene una suscripción que borrar»
 ```
 
 En la página, el panel del enlace (`wireToken`) tiene su propia máquina: enlace incompleto · listo → enviando → hecho

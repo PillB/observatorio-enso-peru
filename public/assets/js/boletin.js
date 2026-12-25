@@ -3,8 +3,9 @@
 // Todo sale de data/boletin.json, que arma la actualización diaria (python/enso/boletin.py) con los avisos oficiales,
 // el estado del ENFEN y el escenario del CENEPRED. El mismo archivo alimenta el correo que manda n8n
 // (n8n/nodes/boletin.js), así que la pestaña y el correo nunca dicen cosas distintas. Aquí no se calcula ningún
-// nivel ni ningún orden: solo se dibuja. Lo único que mira la hora es si la edición es vieja y qué avisos ya vencieron
-// desde el corte, para que nadie lea un boletín viejo como si fuera de ahora.
+// nivel ni ningún orden: solo se dibuja. La hora se mira para tres cosas: elegir el momento que ya dejó hecho la
+// actualización (``alMomento``: los niveles del SENAMHI cambian a medianoche y la edición de la noche es de las 23:37),
+// saber si la edición es vieja y qué avisos ya vencieron desde el corte.
 //
 // Tres versiones (experimento «boletin» de ab.js; docs/boletin.md):
 //   mapa     A · la hoja con el mapa del Perú;
@@ -49,19 +50,42 @@ export const when = (iso) => {
 export const joinEs = (l, limit = 0) => {
   const x = l.filter(Boolean);
   if (limit && x.length > limit) return `${x.slice(0, limit).join(', ')} y otros`;
-  return x.length > 1 ? `${x.slice(0, -1).join(', ')} y ${x[x.length - 1]}` : x[0] || '';
+  // «e» ante el sonido i: «Arequipa e Ica», «lluvias e inundaciones».
+  const y = /^(i|í|hi(?!e))/i.test(x.at(-1) || '') ? 'e' : 'y';
+  return x.length > 1 ? `${x.slice(0, -1).join(', ')} ${y} ${x[x.length - 1]}` : x[0] || '';
 };
+
+/**
+ * El boletín a la hora ``now``: el del corte con el último de sus momentos (``moments``, boletin.py) que ya pasó. Trae
+ * los departamentos que cambian de nivel, los contadores, los plazos, la frase, «qué se viene» y el resumen para
+ * compartir, ya calculados por la actualización con los mismos avisos. Sin momentos (una edición de antes), tal cual.
+ */
+export function alMomento(doc, now = Date.now()) {
+  const m = (doc.moments || []).filter((x) => Date.parse(x.at) <= now).at(-1);
+  if (!m) return doc;
+  const by = Object.fromEntries((m.segments || []).map((s) => [s.code, s]));
+  const segments = doc.segments.map((s) => ({ ...s, ...by[s.code] })).sort((a, b) => a.position - b.position);
+  return { ...doc, momentAt: m.at, segments, counts: m.counts, timeline: m.timeline, summary: m.summary, headline: m.headline, whatsapp: m.whatsapp };
+}
+
+/** Milisegundos hasta el próximo momento en que cambia algo, o null si no queda ninguno. */
+export function faltaParaCambio(doc, now = Date.now()) {
+  const next = (doc.moments || []).map((x) => Date.parse(x.at)).filter((t) => t > now);
+  return next.length ? Math.min(...next) - now : null;
+}
 
 /** Cuándo, para un departamento: «Ahora, hasta mié 11 nov 23:59», «Desde jue 12 nov 00:00» o «Venció mié 11 nov…». */
 export function segWhen(s, now = null) {
   if (s.rank < 0) return '—';
   if (!s.now && s.since) return `Desde ${when(s.since)}`;
-  if (now !== null && segExpired(s, now)) return `Venció ${when(s.until)}`;
-  return `Ahora${s.until ? `, hasta ${when(s.until)}` : ''}`;
+  if (now !== null && segExpired(s, now)) return s.until ? `Venció ${when(s.until)}` : 'Sin dato nuevo de la fuente';
+  return `Ahora${s.until ? `, hasta ${when(s.until)}${thenText(s)}` : ''}`;
 }
+/** «; después, naranja» o «; después, otra vez rojo»: el nivel que queda cuando termina el de hoy. */
+const thenText = (s) => (s.rankThen ? `; después, ${s.rankThen === s.rank ? 'otra vez ' : ''}${s.labelThen.toLowerCase()}` : '');
 
 /** Los avisos del nivel más alto de un departamento ya vencieron a la hora ``now``. */
-export const segExpired = (s, now = Date.now()) => s.rank >= 0 && s.now && Boolean(s.until) && Date.parse(s.until) < now;
+export const segExpired = (s, now = Date.now()) => s.rank >= 0 && s.now && Boolean(s.ended || s.until) && Date.parse(s.ended || s.until) < now;
 
 /** Avisos de la edición que ya vencieron a la hora ``now`` (la edición es una foto del corte). */
 export function expiredSince(doc, now = Date.now()) {
@@ -84,13 +108,15 @@ const tileText = (s, now) => `${s.name}: ${s.rank < 0 ? 'sin avisos' : `${s.labe
 const upMark = (s) => (s.rankLater ? html` <i class="bol-up bol-up-${LV[s.rankLater]}" title="Luego ${s.labelLater}">↑</i>` : '');
 /** Rayas del nivel que viene sobre el color de hoy. */
 const upFill = (s) => (s.rankLater ? raw(` style="fill:url(#bol-up-${LV[s.rank]}-${LV[s.rankLater]})"`) : '');
+const lowerFirst = (t) => t.slice(0, 1).toLowerCase() + t.slice(1);
 const lvChip = (rank, label) => html`<span class="lvl lvl-s lvl-${LV[rank]}">${label}</span>`;
 
 function counters(c, level) {
   const box = (r, n, t) => html`<button type="button" class="bol-count bc-${LV[r]}" data-level="${r}" aria-pressed="${String(level === r)}" ${n ? '' : 'disabled'}
     aria-label="${n} ${t}: ${n === 1 ? 'departamento' : 'departamentos'}${r === -1 ? ' sin avisos de El Niño' : ''}${n ? ', mostrar solo esos' : ''}"><strong>${n}</strong> <span>${t}</span></button>`;
   return html`<div class="bol-counts" role="group" aria-label="Departamentos por nivel (de 25). Toque uno para ver solo esos">
-    ${box(3, c.rojo, 'en rojo')}${box(2, c.naranja, 'en naranja')}${box(1, c.amarillo, 'en amarillo')}${box(0, c.sinNivel, 'sin nivel')}${box(-1, c.verde, 'sin avisos')}</div>`;
+    ${box(3, c.rojo, 'en rojo')}${box(2, c.naranja, 'en naranja')}${box(1, c.amarillo, 'en amarillo')}${box(0, c.sinNivel, 'sin nivel')}${box(-1, c.verde, 'sin avisos')}
+    ${c.vencidos ? html`<p class="bol-venc small muted">En ${c.vencidos} ${c.vencidos === 1 ? 'departamento' : 'departamentos'}${c.rojo + c.naranja + c.amarillo + c.sinNivel ? ' más' : ''} los avisos ya vencieron: falta la próxima actualización.</p>` : ''}</div>`;
 }
 
 function svgMap(geo, segs, sel, now) {
@@ -155,7 +181,7 @@ function guidance(doc, compact = false) {
   const present = new Set(doc.segments.map((s) => s.rank));
   const rows = (doc.guidance || []).filter((g) => present.has(g.rank) && (g.rank >= 1 || !compact));
   if (!rows.length) return '';
-  const count = (r) => doc.segments.filter((s) => s.rank === r).length;
+  const count = (r) => doc.segments.filter((s) => s.rank === r && !s.ended).length;
   if (compact) {
     return html`<details class="bol-do no-print"><summary><strong>Qué hacer según el color</strong></summary><dl>${rows.map((g) => html`<dt>${lvChip(g.rank, g.label)}</dt><dd><strong>${g.do}</strong> ${g.expect}</dd>`)}</dl><p class="small muted">${doc.guidanceSource || ''}</p></details>`;
   }
@@ -164,6 +190,18 @@ function guidance(doc, compact = false) {
     <tbody>${rows.map((g) => html`<tr><th scope="row">${lvChip(g.rank, g.label)}</th><td class="num">${count(g.rank)}</td><td>${g.expect}</td><td><strong>${g.do}</strong></td></tr>`)}</tbody></table></div>
     <p class="small muted">${doc.guidanceSource || ''}</p></section>`;
 }
+
+const NIVEL = { 3: 'Rojo', 2: 'Naranja', 1: 'Amarillo' };
+/** El nivel de un aviso en un departamento: un aviso rojo en Piura puede ser amarillo en Lima. Con el nivel del aviso
+ * entero, la fila de un departamento amarillo decía «Nivel 4». */
+export function evLevel(s, e) {
+  const rank = s.eventRanks?.[s.events.indexOf(e.key)] ?? e.rank;
+  return { rank, label: rank === e.rank ? e.level || 'Sin nivel' : NIVEL[rank] || 'Sin nivel' };
+}
+const evChip = (s, e) => {
+  const l = evLevel(s, e);
+  return html`<span class="lvl lvl-s lvl-${l.rank ? `r${l.rank}` : 'un'}">${l.label}</span>`;
+};
 
 function segRow(s, events, now) {
   const evs = s.events.map((k) => events[k]).filter(Boolean);
@@ -176,17 +214,22 @@ function segRow(s, events, now) {
     <td data-label="Qué podría pasar">${s.hazards.slice(0, 3).join(' · ') || '—'}${s.places.length ? html`<div class="muted small">${joinEs(s.places.slice(0, 4))}</div>` : ''}</td>
     <td data-label="Cuándo">${segWhen(s, now)}</td>
     <td data-label="Fuente">${evs.length ? html`<details class="bol-evs"><summary>${joinEs(inst) || '—'} <span class="muted small">(${evs.length} ${evs.length === 1 ? 'aviso' : 'avisos'})</span></summary>
-      <ul>${evs.map((e) => html`<li><span class="lvl lvl-s lvl-${e.rank ? `r${e.rank}` : 'un'}">${e.level || 'Sin nivel'}</span> <a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a>
-        <span class="muted small">${e.institution}${e.alsoBy?.length ? ` (también ${e.alsoBy.join(', ')})` : ''} · ${e.phase === 'proxima' ? `desde ${when(e.from)}` : e.until ? `${Date.parse(e.until) < now ? 'venció' : 'hasta'} ${when(e.until)}` : 'en curso'}${e.approx ? ' · ≈ lugar aproximado' : ''}</span></li>`)}</ul></details>` : '—'}</td>
+      <ul>${evs.map((e) => html`<li>${evChip(s, e)} <a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a>
+        <span class="muted small">${e.institution}${e.alsoBy?.length ? ` (también ${e.alsoBy.join(', ')})` : ''} · ${e.phase === 'proxima' && Date.parse(e.from) > now ? `desde ${when(e.from)}` : e.until ? `${Date.parse(e.until) < now ? 'venció' : 'el aviso termina'} ${when(e.until)}` : 'en curso'}${e.approx ? ' · ≈ lugar aproximado' : ''}</span></li>`)}</ul></details>` : '—'}</td>
     <td data-label="Riesgo CENEPRED" class="small">${sc.districts ? html`<span class="bol-risk" role="img" aria-label="${pct} % de sus distritos en riesgo muy alto"><span style="width:${pct}%"></span></span>${F.fmtNumber(sc.muyAlto)} muy alto · ${F.fmtNumber(sc.alto)} alto <span class="muted">de ${F.fmtNumber(sc.districts)}</span>` : html`<span class="muted">sin escenario</span>`}</td>
     <td data-label="Daños 72 h" class="num">${s.reports}</td></tr>`;
 }
 
 /** Qué filas se muestran: las diez primeras con aviso, las 25, o las de un nivel (contadores). */
 function visibleRows(doc, st) {
-  if (st.level !== null) return doc.segments.filter((s) => s.rank === st.level);
+  if (st.level !== null) return doc.segments.filter((s) => s.rank === st.level && !s.ended);
   return st.all ? doc.segments : doc.segments.filter((s) => s.rank >= 0).slice(0, TOP);
 }
+
+/** Sin filas. Con «en rojo» elegido y la pestaña abierta, al terminar el último rojo la tabla decía que ningún
+ * departamento tiene avisos, con otros en naranja o a la espera de la próxima actualización. */
+export const emptyText = (st) => (st.level === null ? 'Ningún departamento tiene avisos oficiales vigentes o próximos relacionados con El Niño.'
+  : 'Ningún departamento tiene ahora el nivel elegido. Toque «Quitar el filtro» para ver los demás.');
 
 function tableHead(doc, st) {
   const rated = doc.segments.filter((s) => s.rank >= 0);
@@ -195,10 +238,11 @@ function tableHead(doc, st) {
   return `Los ${Math.min(TOP, rated.length) || ''} departamentos más críticos`;
 }
 
-/** Aviso de empate: con 19 en rojo, los diez primeros no son «los diez en rojo»; se dice cuántos quedan fuera. */
-function tieNote(doc, st) {
+/** Aviso de empate: con 19 en rojo, los diez primeros no son «los diez en rojo»; se dice cuántos quedan fuera.
+ * Los que ya vencieron no cuentan: su nota va arriba y el filtro de un nivel no los muestra. */
+export function tieNote(doc, st) {
   if (st.all || st.level !== null) return '';
-  const rated = doc.segments.filter((s) => s.rank >= 0);
+  const rated = doc.segments.filter((s) => s.rank >= 0 && !s.ended);
   if (rated.length <= TOP) return '';
   const cut = rated[TOP - 1].rank;
   const same = rated.filter((s) => s.rank === cut).length;
@@ -213,7 +257,7 @@ function table(doc, st, now) {
   const green = doc.segments.filter((s) => s.rank < 0);
   return html`<div class="table-wrap"><table class="data bol-table"><caption class="visually-hidden">${tableHead(doc, st)}. Orden: ${(doc.order || []).join('; ')}</caption>
     <thead><tr><th scope="col">#</th><th scope="col">Departamento</th><th scope="col">Qué podría pasar · dónde</th><th scope="col">Cuándo</th><th scope="col">Fuente oficial</th><th scope="col">Distritos en riesgo (CENEPRED)</th><th scope="col">Daños 72 h</th></tr></thead>
-    <tbody>${rows.length ? rows.map((s) => segRow(s, events, now)) : html`<tr><td colspan="7">Ningún departamento tiene avisos oficiales vigentes o próximos relacionados con El Niño.</td></tr>`}</tbody></table></div>
+    <tbody>${rows.length ? rows.map((s) => segRow(s, events, now)) : html`<tr><td colspan="7">${emptyText(st)}</td></tr>`}</tbody></table></div>
     ${tieNote(doc, st)}
     ${!st.all && st.level === null && green.length ? html`<p class="muted small bol-green">Sin avisos relacionados con El Niño: ${joinEs(green.map((s) => s.name))}.</p>` : ''}`;
 }
@@ -248,7 +292,7 @@ function variantSwitch(variant) {
 function topHeader(doc, st, lead = true) {
   const same = doc.editionAt && doc.editionAt !== doc.cutoff;
   return html`<header class="bol-top"><div><div class="eyebrow">Boletín de eventos El Niño · Perú</div><h2 id="bol-h">Edición N° ${doc.edition}${same ? html` <span class="bol-ed-date">del ${when(doc.editionAt)}</span>` : ''}</h2>
-      <p class="muted small">${same ? 'Sin cambios desde entonces · revisado' : 'Corte:'} ${when(doc.cutoff)} (hora de Lima) · ${sourcesLine(doc)}</p></div>
+      <p class="muted small">${same ? 'Sin cambios desde entonces · revisado' : 'Corte:'} ${when(doc.cutoff)} (hora de Lima)${doc.momentAt ? html` · <span class="bol-moment">niveles de cada departamento según esos avisos desde el ${when(doc.momentAt)}</span>` : ''} · ${sourcesLine(doc)}</p></div>
       ${counters(doc.counts, st.level)}</header>
     <p class="bol-scope small muted no-print">Cuenta solo los avisos de lluvias, huaicos, inundaciones y oleaje. El <a href="#/noticias">mapa de alertas</a> suma calor, viento, incendios y sismos, por eso puede tener más departamentos en rojo.</p>
     ${lead && doc.summary ? html`<p class="bol-summary"><strong>En una frase:</strong> ${doc.summary}</p>` : ''}`;
@@ -309,8 +353,8 @@ function timelineBlock(doc, sel) {
   const tl = doc.timeline || [];
   if (!tl.length) return '';
   return html`<section class="fc-when" aria-labelledby="fc-when-h"><h3 id="fc-when-h">Cuándo</h3><ol class="fc-tl">${tl.map((w) => html`<li><div class="fc-tl-h"><strong>${w.label}</strong><span class="muted small">${w.deps.length || 'ninguno'}</span></div>
-      <div class="fc-chips">${w.deps.length ? w.deps.map((d) => html`<button type="button" class="fc-chip d-${LV[d.rank]}${sel === d.code ? ' sel' : ''}" data-pick="${d.code}" aria-pressed="${String(sel === d.code)}">${d.name}</button>`) : html`<span class="small muted">Sin avisos que empiecen en esta ventana.</span>`}</div></li>`)}</ol>
-    <p class="small muted">Según el inicio y el fin de cada aviso oficial; no es un pronóstico propio.</p></section>`;
+      <div class="fc-chips">${w.deps.length ? w.deps.map((d) => html`<button type="button" class="fc-chip d-${LV[d.rank]}${sel === d.code ? ' sel' : ''}" data-pick="${d.code}" aria-pressed="${String(sel === d.code)}">${d.name}</button>`) : html`<span class="small muted">Todavía no hay avisos para este plazo.</span>`}</div></li>`)}</ol>
+    <p class="small muted">El nivel más alto de cada departamento en cada plazo, según el inicio y el fin de los avisos oficiales allí. No es un pronóstico propio: los avisos salen con pocos días de anticipación, y un plazo sin avisos puede tenerlos mañana.</p></section>`;
 }
 
 function probStack(doc) {
@@ -325,7 +369,7 @@ function probStack(doc) {
 function depCards(doc, st, now) {
   const events = Object.fromEntries((doc.events || []).map((e) => [e.key, e]));
   const rows = visibleRows(doc, st);
-  if (!rows.length) return html`<p>Ningún departamento tiene avisos oficiales vigentes o próximos relacionados con El Niño.</p>`;
+  if (!rows.length) return html`<p>${emptyText(st)}</p>`;
   return html`<ol class="fc-cards">${rows.map((s) => {
     const sc = s.scenario;
     const pct = sc.districts ? Math.round((100 * sc.muyAlto) / sc.districts) : 0;
@@ -374,7 +418,7 @@ function depDetail(doc, code, now) {
   return html`<div class="bol-depcard" role="region" aria-label="${s.name}"><div class="section-head"><strong>${s.position}. ${s.name}</strong> ${chip(s, true)}<button type="button" class="linkish" data-close>Cerrar</button></div>
     ${s.rank < 0 ? html`<p class="small">Ninguna institución tiene un aviso vigente o próximo relacionado con El Niño aquí. No quiere decir que no haya peligro.</p>`
       : html`<p class="small">${s.hazards.join(' · ')} · ${segWhen(s, now)}${s.places.length ? ` · ${joinEs(s.places.slice(0, 5))}` : ''}</p>
-        <ul class="small">${evs.slice(0, 5).map((e) => html`<li><a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a> <span class="muted">(${e.institution}, ${e.level || 'sin nivel'})</span></li>`)}</ul>
+        <ul class="small">${evs.slice(0, 5).map((e) => html`<li><a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a> <span class="muted">(${e.institution}, ${lowerFirst(evLevel(s, e).label)})</span></li>`)}</ul>
         ${evs.length > 5 ? html`<p class="small muted">Y ${evs.length - 5} avisos más en la tabla.</p>` : ''}`}
     ${reps.length ? html`<p class="small"><strong>Daños reportados en 72 h (INDECI):</strong></p><ul class="small">${reps.slice(0, 4).map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title}</li>`)}</ul>` : html`<p class="small muted">Sin reportes de daños del INDECI en 72 h.</p>`}
     <p class="small muted">${sc.districts ? `CENEPRED: ${F.fmtNumber(sc.muyAlto)} de ${F.fmtNumber(sc.districts)} distritos en riesgo muy alto y ${F.fmtNumber(sc.alto)} en alto.` : 'Sin escenario del CENEPRED para este departamento.'} <a href="#/zona?area=${s.code}">Ver ${s.name} en Mi zona</a></p></div>`;
@@ -391,7 +435,8 @@ function subForm(doc, enabled) {
     <details class="bol-deps"><summary>Solo me interesan algunos departamentos (opcional)</summary><p class="small muted">Sin marcar ninguno, recibe los cambios de todo el país. Los cambios del ENFEN llegan siempre.</p>
       <div class="bol-deps-grid">${deps.map((s) => html`<label><input type="checkbox" name="deps" value="${s.code}" ${enabled ? '' : 'disabled'}> ${s.name}</label>`)}</div></details>
     <label class="bol-hp" aria-hidden="true">Sitio web<input type="text" name="sitio_web" tabindex="-1" autocomplete="off"></label>
-    <label class="bol-consent"><input type="checkbox" name="acepto" required ${enabled ? '' : 'disabled'}><span>Acepto que el Observatorio guarde mi correo y mis preferencias solo para mandarme este boletín (Ley 29733). <a href="#bol-privacy">Cómo se usan mis datos</a>.</span></label>
+    <label class="bol-consent"><input type="checkbox" name="acepto" required ${enabled ? '' : 'disabled'}><span>Acepto que el Observatorio guarde mi correo y mis preferencias solo para mandarme este boletín (Ley 29733).</span></label>
+    <p class="small"><button type="button" class="linkish" data-open="bol-privacy">Cómo se usan mis datos y por dónde pasan</button></p>
     <div class="bol-sub-row"><button type="submit" class="btn" ${enabled ? '' : 'disabled'}>${raw(ICON.bell)} Suscribirme</button><span class="small" id="bol-sub-st" role="status" aria-live="polite"></span></div>
   </form>`;
 }
@@ -404,7 +449,9 @@ function deliveryCard(doc, enabled) {
         <li><a href="data/boletin.xml">Canal Atom</a> para lectores de noticias, Slack, Teams o IFTTT: no pide ningún dato.</li>
         <li>«Compartir por WhatsApp» (arriba) manda el resumen al chat o grupo que elija. El envío automático por WhatsApp necesita la API de pago de Meta y queda para una segunda fase.</li>
         <li><a href="data/boletin-correo.html" target="_blank" rel="noopener">Así se ve el correo</a>, con un mapa de cuadros que se lee en cualquier programa de correo.</li></ul>
-        <h3 id="bol-privacy">Sus datos</h3><p class="small">Se guarda solo su correo, los departamentos y la frecuencia que elija, y la fecha en que confirmó. No se comparte con nadie ni se usa para otra cosa. Una suscripción sin confirmar se borra a los 7 días; al darse de baja se borra su correo. Puede pedir ver o borrar sus datos en cualquier momento desde el enlace «Preferencias» de cada correo (Ley 29733 de Protección de Datos Personales).</p></div></div>
+        <h3 id="bol-privacy" tabindex="-1">Sus datos</h3><p class="small">Se guardan su correo, la frecuencia y los departamentos que elija, su aceptación, las fechas (cuándo se anotó, confirmó o cambió algo) y cuántos correos de confirmación se le mandaron. Para frenar abusos se guarda también, hasta el día siguiente, un código que sale de su conexión y no muestra su dirección IP. No se usan para otra cosa.</p>
+        <p class="small">La lista está en Cloudflare, que aloja este sitio. Para mandarle el boletín, su correo y lo que eligió pasan por un servidor de envíos (n8n, en Amazon Web Services) en Estados Unidos, que administra un colaborador del Observatorio, y por Gmail, de Google.${MAIL_VIA === 'resend' ? ' El correo para confirmar sale por Resend, otra empresa de Estados Unidos.' : ''} Cloudflare y Google son empresas de Estados Unidos: sus datos salen del Perú.</p>
+        <p class="small">Una suscripción sin confirmar se borra a los 7 días y darse de baja borra la suya de la lista. Los correos ya enviados no se borran con la baja: quedan en la cuenta de Gmail que los mandó hasta que alguien los borre a mano, y en el registro del servidor de envíos, que también guarda copias de la lista, hasta que se limpia solo (lo habitual son dos semanas). Cada correo trae un enlace para ver y cambiar sus preferencias y otro para darse de baja (Ley 29733 de Protección de Datos Personales).</p></div></div>
     <details class="more"><summary>Cuándo llega un correo</summary><p>Cada actualización arma una edición nueva solo si algo cambió.</p>
       <div class="table-wrap"><table class="data bol-rules"><thead><tr><th scope="col">Situación</th><th scope="col">Qué se hace</th></tr></thead>
       <tbody>${(doc.rules || []).map((r) => html`<tr><td>${r.when}</td><td><span class="lvl lvl-s lvl-${TIER_MAIL[r.tier]?.[1] || 'un'}">${TIER_MAIL[r.tier]?.[0] || r.tier}</span></td></tr>`)}</tbody></table></div></details>
@@ -419,7 +466,8 @@ async function api(path, body) {
     const r = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
     let j = {};
     try { j = await r.json(); } catch { /* sin cuerpo */ }
-    return { ok: r.ok, status: r.status, ...j };
+    // Un 200 que no es la respuesta de la API (una página de aviso, un proxy) no quiere decir que se hizo.
+    return { status: r.status, ...j, ok: r.ok && j.ok === true };
   } catch {
     return { ok: false, status: 0, error: 'No hay conexión con el servidor. Inténtelo de nuevo en un momento.' };
   }
@@ -441,7 +489,8 @@ function tokenPanel(kind) {
 /** Quita el enlace del correo de la dirección cuando ya se usó (confirmar, dar de baja). Sin esto, al recargar volvía
  * a pedir «Falta un paso: confirme…» a quien ya confirmó, o «¿Dejar de recibir?» a quien ya se dio de baja, y la
  * clave de su suscripción quedaba en el historial y en lo que se copia de la barra (con la de baja, cualquiera que
- * la reciba da de baja a esa persona). Las preferencias se quedan: se pueden volver a cambiar. */
+ * la reciba da de baja a esa persona). Las preferencias se quedan, porque se pueden volver a cambiar, aunque con esa
+ * clave también se puede borrar la suscripción (T100 en docs/TRADEOFFS.md). */
 /** Dueño de la dirección del Boletín pintado (se renueva en cada pintado, ``after``). */
 let OWNER = null;
 
@@ -449,6 +498,22 @@ function dropToken(kind) {
   const p = params();
   p.delete(kind);
   OWNER?.replace(p); // tras la respuesta del servidor, la persona puede estar ya en otra pestaña (E26)
+}
+
+/** «Borrar mis datos y darme de baja». Mientras se pide, los dos botones esperan: con dos toques seguidos, el segundo
+ * pedido ya no encontraba la fila y su respuesta tapaba el «se borró» del primero. */
+function wireErase({ token, go, st, body }) {
+  const del = $('#bol-token-del', body);
+  del.addEventListener('click', async () => {
+    del.disabled = go.disabled = true;
+    st.textContent = 'Un momento…';
+    const r = await api('baja', { t: token });
+    if (r.ok) {
+      dropToken('preferencias');
+      body.innerHTML = '';
+    } else del.disabled = go.disabled = false;
+    st.textContent = r.ok ? 'Listo: se borró su correo de la lista. No recibirá más boletines.' : r.error || 'No se pudo. Inténtelo de nuevo.';
+  });
 }
 
 async function wireToken(kind, token, doc) {
@@ -468,16 +533,13 @@ async function wireToken(kind, token, doc) {
       <fieldset class="bol-deps-grid"><legend>Departamentos (ninguno = todo el país)</legend>${deps.map((s) => html`<label><input type="checkbox" name="deps" value="${s.code}" ${(prefs.deps || []).includes(s.code) ? 'checked' : ''}> ${s.name}</label>`)}</fieldset>
       <p class="small"><button type="button" class="linkish" id="bol-token-del">Borrar mis datos y darme de baja</button></p>`);
     go.disabled = false;
-    $('#bol-token-del')?.addEventListener('click', async () => {
-      const r = await api('baja', { t: token });
-      if (r.ok) dropToken(kind);
-      st.textContent = r.ok ? 'Listo: se borró su correo de la lista.' : r.error || 'No se pudo.';
-      if (r.ok) { go.disabled = true; body.innerHTML = ''; }
-    });
+    wireErase({ token, go, st, body });
   }
   go.addEventListener('click', async () => {
     go.disabled = true;
     st.textContent = 'Un momento…';
+    const erase = $$('#bol-token-del', body);
+    erase.forEach((b) => { b.disabled = true; });
     const payload = { t: token };
     if (kind === 'preferencias') {
       payload.frecuencia = $('input[name="frecuencia"]:checked', body)?.value || 'todo';
@@ -485,8 +547,9 @@ async function wireToken(kind, token, doc) {
     }
     const r = await api(kind, payload);
     if (r.ok && kind !== 'preferencias') dropToken(kind);
-    st.textContent = r.ok ? ({ confirmar: 'Suscripción confirmada. Le llegará el próximo boletín.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: 'Preferencias guardadas.' })[kind] : r.error || 'No se pudo. Inténtelo de nuevo.';
+    st.textContent = r.ok ? ({ confirmar: r.ya ? 'Su suscripción ya estaba confirmada.' : 'Suscripción confirmada. El boletín completo le llega más o menos en una hora.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: 'Preferencias guardadas.' })[kind] : r.error || 'No se pudo. Inténtelo de nuevo.';
     go.disabled = r.ok && kind !== 'preferencias';
+    erase.forEach((b) => { b.disabled = false; });
   });
 }
 
@@ -557,20 +620,37 @@ async function wireSub(enabled) {
     st.textContent = 'Enviando…';
     const r = await api('suscribir', {
       email, frecuencia: $('input[name="frecuencia"]:checked', f)?.value || 'todo', deps: $$('input[name="deps"]:checked', f).map((i) => i.value),
-      acepto: true, sitio_web: f.sitio_web.value, ms: Date.now() - Number(f.dataset.t0 || Date.now()),
+      acepto: true, aviso: 'v2', sitio_web: f.sitio_web.value, ms: Date.now() - Number(f.dataset.t0 || Date.now()),
     });
     btn.disabled = false;
-    st.textContent = r.ok ? `Listo. Revise ${email} (y la carpeta de spam): le llegó un correo para confirmar.` : r.error || 'No se pudo. Inténtelo de nuevo en un momento.';
+    st.textContent = r.ok ? `Listo. Revise ${email} en unos minutos (y la carpeta de spam): ahí le llega un correo con el paso que sigue. Si lo pide varias veces, salen como máximo tres al día.` : r.error || 'No se pudo. Inténtelo de nuevo en un momento.';
     if (r.ok) f.reset();
   });
 }
 
+/** Cuántos avisos de la edición (``n``) vencieron desde el corte, y qué niveles se ven abajo. */
+export function expiredNote(n, doc) {
+  if (!n) return '';
+  const goOn = doc.momentAt && doc.segments.some((s) => s.rank >= 0 && !s.ended);
+  return html`<p class="notice notice-info">${raw(ICON.info)}<span>Desde el corte, ${n} ${n === 1 ? 'aviso de esta edición ya venció' : 'avisos de esta edición ya vencieron'}${goOn ? '; los niveles de abajo ya son los de los avisos que siguen' : ' (se ven más claros)'}. La próxima edición sale con la actualización diaria; lo de este momento está en el <a href="#/noticias">mapa de alertas</a>.</span></p>`;
+}
+
+/** El enlace de «Compartir por WhatsApp» con el resumen de este momento. */
+function shareLink(doc) {
+  const wa = $('#bol-wa');
+  if (!wa) return;
+  wa.href = `https://wa.me/?text=${encodeURIComponent(doc.whatsapp || '')}`;
+  wa.removeAttribute('aria-disabled');
+}
+
 let ENABLED = null;
+let MAIL_VIA = '';
 /** ¿Está activa la suscripción? Solo en el sitio publicado con su API (no en GitHub Pages ni en local). */
 async function subEnabled() {
   if (ENABLED !== null) return ENABLED;
   if (!hasBackend()) return (ENABLED = false);
   const r = await api('estado');
+  MAIL_VIA = r.via || '';
   return (ENABLED = Boolean(r.ok && r.enabled));
 }
 
@@ -599,9 +679,9 @@ export const boletinView = {
   async after(load) {
     OWNER = routeOwner('boletin');
     const root = $('#bol-root');
-    const doc = await load('boletin.json');
+    const edition = await load('boletin.json');
     if (!root.isConnected) return;
-    if (!doc || !Array.isArray(doc.segments)) {
+    if (!edition || !Array.isArray(edition.segments)) {
       root.innerHTML = String(html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>El boletín no está en esta publicación. Vea los avisos de este momento en el <a href="#/noticias">mapa de alertas</a>.</p></div>`);
       $$('.bol-actions a, .bol-actions button, .bol-actions details').forEach((b) => { b.hidden = true; });
       return;
@@ -614,11 +694,12 @@ export const boletinView = {
     ]);
     if (!root.isConnected) return;
     const exp = ab('boletin');
+    let now = Date.now();
+    let doc = alMomento(edition, now);
     const codes = new Set(doc.segments.map((s) => s.code));
     const variant = VARIANTS.some(([v]) => v === exp.variant) ? exp.variant : 'mapa';
     const st = { variant, sel: codes.has(q.get('dep')) ? q.get('dep') : '', all: false, level: null };
     const tokenKind = ['confirmar', 'baja', 'preferencias'].find((k) => q.get(k));
-    const now = Date.now();
     let viewed = false;
     /** Foco antes de redibujar: el mismo control vuelve a tenerlo (el teclado no se pierde al elegir). */
     const focusKey = () => {
@@ -632,7 +713,7 @@ export const boletinView = {
       const inMap = document.activeElement?.closest?.('.bol-svg, .bol-tiles') ? (document.activeElement.closest('.bol-svg') ? '.bol-svg ' : '.bol-tiles ') : '';
       const old = expiredSince(doc, now);
       main.innerHTML = String(html`${isOld(doc, now) ? html`<div class="notice notice-warn">${raw(ICON.clock)}<p>Esta edición es del ${when(doc.cutoff) || 'corte sin fecha'}: la actualización diaria no corrió después. Lo de este momento está en el <a href="#/noticias">mapa de alertas</a>.</p></div>` : ''}
-        ${old.length ? html`<p class="notice notice-info">${raw(ICON.info)}<span>Desde el corte, ${old.length} ${old.length === 1 ? 'aviso de esta edición ya venció' : 'avisos de esta edición ya vencieron'} (se ven más claros). La próxima edición sale con la actualización diaria; lo de este momento está en el <a href="#/noticias">mapa de alertas</a>.</span></p>` : ''}
+        ${expiredNote(old.length, doc)}
         ${st.variant === 'ficha' ? ficha(doc, st, now) : sheet(doc, geo, st, now)}`);
       if (st.sel) $('#bol-dep').innerHTML = String(depDetail(doc, st.sel, now));
       $$('.bol-row, .fc-card', root).forEach((r) => r.classList.toggle('on', r.dataset.dep === st.sel));
@@ -668,7 +749,7 @@ export const boletinView = {
         return;
       }
       const op = t.closest('[data-open]');
-      if (op) { const d = document.getElementById(op.dataset.open); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
+      if (op) { const d = document.getElementById(op.dataset.open); if (d) { d.open = true; d.focus({ preventScroll: true }); d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
       const p = t.closest('[data-pick]');
       if (p) { pick(p.dataset.pick); return; }
       const d = t.closest('[data-dep]');
@@ -705,8 +786,21 @@ export const boletinView = {
     else if (q.has('suscribir')) $('#bol-sub')?.scrollIntoView({ block: 'start' });
     else if (st.sel) $('#bol-dep')?.scrollIntoView({ block: 'nearest' });
     $('#bol-subscribe')?.addEventListener('click', (ev) => { ev.preventDefault(); const f = $('#bol-sub'); f?.scrollIntoView({ block: 'start', behavior: 'smooth' }); f?.email?.focus({ preventScroll: true }); });
-    const wa = $('#bol-wa');
-    if (wa) { wa.href = `https://wa.me/?text=${encodeURIComponent(doc.whatsapp || '')}`; wa.removeAttribute('aria-disabled'); }
+    shareLink(doc);
+    // A medianoche cambian los niveles del SENAMHI: con la pestaña abierta, el boletín pasa solo al momento que sigue.
+    const alDia = () => {
+      if (!root.isConnected) { document.removeEventListener('visibilitychange', alDia); return; }
+      const at = doc.momentAt, old = isOld(doc, now);
+      now = Date.now();
+      doc = alMomento(edition, now);
+      if (doc.momentAt !== at || isOld(doc, now) !== old) { draw(); shareLink(doc); }
+      clearTimeout(timer);
+      timer = setTimeout(alDia, Math.min(faltaParaCambio(edition, now) ?? 36e5, 36e5) + 1000);
+    };
+    let timer = 0;
+    alDia();
+    // El teléfono detiene los temporizadores con la pantalla apagada: se mira otra vez al volver.
+    document.addEventListener('visibilitychange', alDia);
     const share = $('#bol-share');
     if (share && navigator.share) {
       share.hidden = false;
@@ -722,7 +816,8 @@ export const boletinView = {
       }
       share.addEventListener('click', () => {
         const data = { title: `Boletín El Niño N° ${doc.edition}`, text: doc.whatsapp || '' };
-        navigator.share(file ? { ...data, files: [file] } : { ...data, url: `${location.origin}${location.pathname}#/boletin` }).catch(() => {});
+        // La imagen es la del corte: pasada la hora en que cambia un nivel, su mapa ya no es el del texto.
+        navigator.share(file && !doc.momentAt ? { ...data, files: [file] } : { ...data, url: `${location.origin}${location.pathname}#/boletin` }).catch(() => {});
       });
     }
     $('#bol-print')?.addEventListener('click', () => window.print());

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 
-import { PER_ADDRESS, PER_CONN, cleanDeps, handle, mask, normEmail, resetSchemaCache } from '../../../functions/_lib/boletin-subs.js';
+import { PENDING_DAYS, PER_ADDRESS, PER_CONN, PER_NET, cleanDeps, connection, handle, mask, normEmail, resetSchemaCache } from '../../../functions/_lib/boletin-subs.js';
 import { FakeD1 } from './fake-d1.mjs';
 
 const ORIGIN = 'https://enso-peru.pages.dev';
@@ -47,6 +47,16 @@ const lastLink = (kind) => {
   const m = sent.at(-1).body.html.match(new RegExp(`#/boletin\\?${kind}=([A-Za-z0-9_-]+)`));
   return m && m[1];
 };
+/** Una suscripción confirmada: las claves de sus enlaces. */
+async function active(email) {
+  await subscribe(email);
+  const confirmar = lastLink('confirmar');
+  await req('confirmar', { body: { t: confirmar } });
+  const { subs } = await (await req('lista', { method: 'GET', headers: { Authorization: `Bearer ${LIST}` } })).json();
+  const s = subs.find((x) => x.email === email);
+  const key = (k) => new URL(s[k].replace('#/boletin?', '?')).searchParams.get(k);
+  return { confirmar, baja: key('baja'), preferencias: key('preferencias') };
+}
 const rows = () => env.GEO_DB.sqlite.prepare('SELECT email, status, freq, deps FROM boletin_subs ORDER BY email').all().map((r) => ({ ...r }));
 
 describe('suscripción al boletín', () => {
@@ -57,7 +67,8 @@ describe('suscripción al boletín', () => {
   });
 
   it('dice si está habilitada y no hace nada sin configuración', async () => {
-    assert.deepEqual(await (await req('estado', { method: 'GET' })).json(), { ok: true, enabled: true });
+    assert.deepEqual(await (await req('estado', { method: 'GET' })).json(), { ok: true, enabled: true, via: 'webhook' });
+    assert.equal((await (await handle(new Request(`${ORIGIN}/api/boletin/estado`), { ...env, RESEND_API_KEY: 'x', BOLETIN_FROM: 'a@example.pe' })).json()).via, 'resend');
     env = { GEO_DB: new FakeD1(), BOLETIN_SECRET: 'corto' };
     assert.equal((await (await req('estado', { method: 'GET' })).json()).enabled, false);
     assert.equal((await subscribe('ana@example.pe')).status, 503);
@@ -117,8 +128,51 @@ describe('suscripción al boletín', () => {
     const r = await handle(new Request(ORIGIN + post, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'https://mail.google.com' }, body: 'List-Unsubscribe=One-Click' }), env);
     assert.equal(r.status, 200);
     assert.deepEqual(rows(), []);
-    // Otra vez: sigue respondiendo bien (idempotente) y no dice si estaba.
-    assert.equal((await handle(new Request(ORIGIN + post, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' }), env)).status, 200);
+  });
+
+  it('«Borrar mis datos» con el enlace de preferencias borra esa fila y ninguna otra', async () => {
+    const mine = await active('ana@example.pe');
+    await active('beto@example.pe');
+    assert.equal((await req('baja', { body: { t: mine.preferencias } })).status, 200);
+    assert.deepEqual(rows().map((r) => r.email), ['beto@example.pe']);
+  });
+
+  it('guardar preferencias mientras se borra desde otra pestaña no dice que se guardaron', async () => {
+    const mine = await active('ana@example.pe');
+    // La otra pestaña borra entre la lectura de la fila y su cambio.
+    const db = env.GEO_DB;
+    const real = db.prepare.bind(db);
+    db.prepare = (sql) => {
+      if (/^UPDATE boletin_subs SET freq/.test(sql)) db.sqlite.exec('DELETE FROM boletin_subs');
+      return real(sql);
+    };
+    assert.equal((await req('preferencias', { body: { t: mine.preferencias, frecuencia: 'semanal' } })).status, 404);
+    assert.deepEqual(rows(), []);
+  });
+
+  it('una baja que no borró nada lo dice, sin revelar si esa suscripción existe', async () => {
+    const old = await active('ana@example.pe');
+    assert.equal((await req('baja', { body: { t: old.baja } })).status, 200);
+    const now = await active('ana@example.pe'); // se volvió a suscribir: los enlaces de antes ya no son los suyos
+    const damaged = now.baja.slice(0, -2) + (now.baja.endsWith('AA') ? 'BB' : 'AA');
+    const post = (t) => handle(new Request(`${ORIGIN}/api/boletin/baja?t=${t}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' }), env);
+    const said = new Set();
+    // «old.baja» es también el segundo intento de quien ya se dio de baja y no vio la respuesta del primero.
+    for (const t of [old.baja, old.preferencias, damaged, now.confirmar, 'roto', undefined]) {
+      for (const r of [await req('baja', { body: { t } }), await post(t)]) {
+        assert.equal(r.status, 404, String(t));
+        said.add(await r.text());
+      }
+    }
+    assert.equal(said.size, 1, [...said].join('\n'));
+    assert.match([...said][0], /ya no tiene una suscripción que borrar/);
+    assert.deepEqual(rows().map((r) => r.status), ['activa']);
+    // La clave de preferencias solo borra desde la página: ni desde otro sitio ni con el botón del programa de correo.
+    assert.equal((await post(now.preferencias)).status, 404);
+    assert.equal((await req('baja', { body: { t: now.baja }, origin: 'https://otro.example' })).status, 403);
+    assert.deepEqual(rows().map((r) => r.status), ['activa']);
+    assert.equal((await post(now.baja)).status, 200);
+    assert.deepEqual(rows(), []);
   });
 
   it('preferencias: correo enmascarado, cambios validados', async () => {
@@ -174,6 +228,21 @@ describe('suscripción al boletín', () => {
     assert.equal(sent.length, 0);
   });
 
+  it('a n8n le llegan el tipo y la clave del enlace, y con eso arma el mismo correo que el sitio', async () => {
+    const { siteMail } = await import('../../../functions/_lib/correo-corto.js');
+    await subscribe('ana@example.pe');
+    await req('confirmar', { body: { t: lastLink('confirmar') } });
+    await subscribe('ana@example.pe', {}, { ip: '5.5.5.5' });
+    await req('diagnostico', { body: { clave: LIST, enviar_a: 'ana@example.pe' } });
+    assert.deepEqual(sent.map((m) => m.body.tipo), ['confirmar', 'activa', 'prueba']);
+    for (const { body } of sent) {
+      const m = siteMail(body.tipo, body.clave, `${ORIGIN}/`);
+      assert.deepEqual([m.subject, m.html], [body.subject, body.html]);
+    }
+    // El plazo que promete el correo es el que aplica la limpieza.
+    assert.match(sent[0].body.html, new RegExp(`se borra en ${PENDING_DAYS} días`));
+  });
+
   it('el pedido a n8n no lleva HTML en claro y cabe en 8 KB aun con la dirección más larga', async () => {
     const long = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(58)}.pe`;
     assert.equal(long.length, 254);
@@ -207,7 +276,46 @@ describe('suscripción al boletín', () => {
     assert.equal((await subscribe('no-es-correo')).status, 422);
     assert.equal((await subscribe('a@b..pe')).status, 422);
     for (let i = 0; i < PER_CONN; i++) await subscribe(`p${i}@example.pe`, {}, { ip: '5.5.5.5' });
-    assert.equal((await subscribe('ultimo@example.pe', {}, { ip: '5.5.5.5' })).status, 429);
+    const last = await subscribe('ultimo@example.pe', {}, { ip: '5.5.5.5' });
+    assert.equal(last.status, 429);
+    assert.match((await last.json()).error, /desde esta conexión/);
+  });
+
+  it('la conexión es el /64 en IPv6 y la dirección en IPv4', () => {
+    assert.deepEqual(connection('2001:db8:e840:1b2::1'), { host: '2001:db8:e840:1b2', net: '2001:db8:e840' });
+    assert.deepEqual(connection('2001:0db8:E840:01b2:ffff:ffff:ffff:ffff'), connection('2001:db8:e840:1b2::1'));
+    assert.deepEqual(connection('2001:db8::1'), { host: '2001:db8:0:0', net: '2001:db8:0' });
+    assert.deepEqual(connection('::1'), { host: '0:0:0:0', net: '0:0:0' });
+    assert.deepEqual(connection('203.0.113.130'), { host: '203.0.113.130', net: '203.0.113' });
+    assert.deepEqual(connection('::ffff:203.0.113.130'), connection('203.0.113.130'));
+    assert.deepEqual(connection(''), { host: '', net: '' });
+  });
+
+  it('una sola persona con muchas direcciones IPv6 no gasta el cupo de todos', async () => {
+    const status = [];
+    for (let i = 0; i < 40; i++) status.push((await subscribe(`x${i}@example.pe`, {}, { ip: `2001:db8:e840:1b2::${i + 1}` })).status);
+    assert.deepEqual([sent.length, status.filter((s) => s === 429).length], [PER_CONN, 40 - PER_CONN]);
+    // Ni con todas las conexiones de su red.
+    sent = [];
+    for (let i = 0; i < 40; i++) await subscribe(`y${i}@example.pe`, {}, { ip: `2001:db8:e999:${i + 1}::1` });
+    assert.equal(sent.length, PER_NET);
+    // A quien llega después por esa red (muchos celulares comparten una) no se le achaca lo que hicieron otros.
+    const { error } = await (await subscribe('ana@example.pe', {}, { ip: '2001:db8:e999:ffff::1' })).json();
+    assert.match(error, /desde su misma red/);
+    assert.match(error, /canal Atom/);
+    assert.doesNotMatch(error, /esta conexión/);
+  });
+
+  it('aunque unas pocas conexiones agoten su parte, quien llega después todavía recibe su correo', async () => {
+    env.BOLETIN_DAILY_CAP = '40';
+    // 8 redes distintas × 5 pedidos: los 40 del día.
+    for (let net = 0; net < 8; net++) for (let i = 0; i < PER_CONN; i++) await subscribe(`s${net}-${i}@example.pe`, {}, { ip: `10.${net}.0.1` });
+    assert.ok(sent.length <= 28, `gastaron ${sent.length} de 40`);
+    assert.equal((await subscribe('ana@example.pe', {}, { ip: '203.0.113.130' })).status, 202);
+    assert.equal(sent.at(-1).body.to, 'ana@example.pe');
+    // Y el tope del día sigue siendo un tope.
+    for (let net = 20; net < 80; net++) await subscribe(`t${net}@example.pe`, {}, { ip: `10.${net}.0.1` });
+    assert.equal(sent.length, 40);
   });
 
   it('si el correo no sale, lo dice y deja reintentar', async () => {
@@ -215,6 +323,41 @@ describe('suscripción al boletín', () => {
     assert.equal((await subscribe('ana@example.pe')).status, 502);
     env.MAIL_FAILS = false;
     assert.equal((await subscribe('ana@example.pe')).status, 202);
+  });
+
+  it('con medio día gastado, un correo que no salió no le quita el lugar a quien reintenta', async () => {
+    env.BOLETIN_DAILY_CAP = '10';
+    for (let net = 0; net < 5; net++) await subscribe(`s${net}@example.pe`, {}, { ip: `10.${net}.0.1` });
+    env.MAIL_FAILS = true;
+    assert.equal((await subscribe('ana@example.pe', {}, { ip: '203.0.113.130' })).status, 502);
+    env.MAIL_FAILS = false;
+    assert.equal((await subscribe('ana@example.pe', {}, { ip: '203.0.113.130' })).status, 202);
+    assert.equal(sent.at(-1).body.to, 'ana@example.pe');
+    // Ya tuvo el suyo: el siguiente de esa conexión espera, y pedirlo muchas veces no termina en un «le llega» sin correo.
+    const before = sent.length;
+    const said = [];
+    for (let i = 0; i < 4; i++) said.push((await subscribe('beto@example.pe', {}, { ip: '203.0.113.130' })).status);
+    assert.deepEqual([said.slice(0, 3), sent.length], [[503, 503, 503], before]);
+    assert.equal(said[3], 429, 'el tope de la conexión, no un «listo»');
+    for (const ip of ['10.0.0.1', '10.1.0.1']) assert.equal((await subscribe('beto@example.pe', {}, { ip })).status, 503);
+    assert.equal(sent.length, before);
+  });
+
+  it('guarda qué aviso se mostró: el nuevo solo si la página lo dice', async () => {
+    const consent = (e) => env.GEO_DB.sqlite.prepare('SELECT consent FROM boletin_subs WHERE email = ?').get(e).consent;
+    await subscribe('ana@example.pe', { aviso: 'v2' });
+    await subscribe('beto@example.pe'); // una pestaña abierta antes de publicar
+    await subscribe('eva@example.pe', { aviso: 'v9<b>' });
+    assert.match(consent('ana@example.pe'), /^v2: acepto/);
+    assert.match(consent('beto@example.pe'), /^v1: acepto/);
+    assert.match(consent('eva@example.pe'), /^v1: acepto/);
+  });
+
+  it('confirmar otra vez con el mismo enlace dice que ya estaba', async () => {
+    await subscribe('ana@example.pe');
+    const t = lastLink('confirmar');
+    assert.deepEqual(await (await req('confirmar', { body: { t } })).json(), { ok: true });
+    assert.deepEqual(await (await req('confirmar', { body: { t } })).json(), { ok: true, ya: true });
   });
 
   it('un 200 vacío de n8n (el flujo falló antes de «Responder») no cuenta como enviado', async () => {

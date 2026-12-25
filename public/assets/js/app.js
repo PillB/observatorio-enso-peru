@@ -18,22 +18,43 @@ import * as AM from './alertmap.js';
 import { stats as abStats } from './ab.js';
 import { memoriaView } from './historico.js';
 import { zonaView, placeCard } from './zona.js';
+import { franjaHoy } from './avisos-hoy.js';
 import { boletinView } from './boletin.js';
 import { catalogueSection, paintCatalogue } from './fuentes.js';
-import { initSite, enterView, viewReady } from './sitio.js';
+import { initSite, enterView, viewReady, markTab } from './sitio.js';
 
 const DATA = 'data/';
 // files: lo ya leído de cada archivo (null si no es de esta publicación); pending: lo que se está pidiendo, para que
-// dos vistas que piden lo mismo a la vez compartan una sola descarga.
-export const S = { dash: null, files: {}, pending: {}, pub: null, mismatch: [], navigated: false, newer: null, checkedAt: 0 };
+// dos vistas que piden lo mismo a la vez compartan una sola descarga; failed: lo que se pidió y no llegó;
+// wanted: qué pintado de la página pidió cada archivo por última vez.
+export const S = { dash: null, files: {}, pending: {}, failed: new Set(), wanted: {}, pub: null, mismatch: [], navigated: false, newer: null, checkedAt: 0 };
 
 // ---------------------------------------------------------------------------
 // Datos
 // ---------------------------------------------------------------------------
+/** Un servidor que acepta la conexión y no contesta deja la petición abierta para siempre: pasado este plazo sin
+ * respuesta cuenta como fallo. Si ya empezó a contestar, un archivo grande con mala red puede tardar lo que haga falta. */
+const ANSWER_MS = 20000;
+const RETRY_MS = 600;
 async function fetchJSON(name, bust) {
-  const r = await fetch(`${DATA}${name}?v=${encodeURIComponent(bust)}`, { cache: 'no-cache' });
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(new Error(`${name}: sin respuesta en ${ANSWER_MS / 1000} s`)), ANSWER_MS);
+  const r = await fetch(`${DATA}${name}?v=${encodeURIComponent(bust)}`, { cache: 'no-cache', signal: ctl.signal }).finally(() => clearTimeout(t));
   if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
-  return r.json();
+  const obj = await r.json();
+  if (!obj?.publicationId) throw new Error(`${name}: llegó sin su publicación`);
+  return obj;
+}
+
+/** Un archivo de la publicación. Un corte de un segundo se resuelve solo: se pide otra vez antes de darlo por fallado. */
+async function fetchPub(name) {
+  let obj;
+  try { obj = await fetchJSON(name, S.pub); } catch (e) {
+    console.warn(e);
+    await new Promise((ok) => setTimeout(ok, RETRY_MS));
+    obj = await fetchJSON(name, S.pub);
+  }
+  return obj.publicationId === S.pub ? obj : fetchJSON(name, `${S.pub}-${Date.now()}`);
 }
 
 /**
@@ -41,18 +62,23 @@ async function fetchJSON(name, bust) {
  *
  * Tres resultados: el archivo (se guarda), otra publicación (se guarda null y se avisa una vez en la franja) o un
  * fallo de red (no se guarda: la próxima vista que lo pida lo intenta de nuevo, en vez de mostrar «no disponible»
- * hasta recargar la página por un corte de un segundo).
+ * hasta recargar la página por un corte de un segundo). El fallo se dice en la franja con un botón para reintentar:
+ * cada vista escribe algo distinto cuando le falta un archivo («Sin datos observados», «no está en esta publicación»,
+ * o nada), y eso se leía como que no había datos. La franja queda hasta que la vista se pinta de nuevo (``render`` la
+ * borra), aunque otra lectura del archivo sí llegue: el gráfico que se quedó sin él no se vuelve a dibujar solo.
  */
 export function load(name) {
+  S.wanted[name] = rendering;
   if (S.files[name] !== undefined) return Promise.resolve(S.files[name]);
   if (S.pending[name]) return S.pending[name];
   const p = (async () => {
     let obj;
     try {
-      obj = await fetchJSON(name, S.pub);
-      if (obj.publicationId !== S.pub) obj = await fetchJSON(name, `${S.pub}-${Date.now()}`);
+      obj = await fetchPub(name);
     } catch (e) {
       console.warn(e);
+      // Si la persona ya pasó a una vista que no lo pide, no se le dice que a esa le falta.
+      if (S.wanted[name] === rendering) { S.failed.add(name); renderBanner(); }
       return null;
     }
     if (obj.publicationId !== S.pub) {
@@ -226,9 +252,10 @@ function freshSummary(counted, asOf) {
   const late = counted.filter((r) => r.state === 'atrasado' || r.state === 'vencido');
   const missing = counted.filter((r) => r.state === 'sin-dato');
   const parts = [];
-  if (late.length) parts.push(`${late.length} de ${counted.length} datos de esta vista no están al día: ${late.map((r) => r.label).join(', ')}.`);
+  const one = counted.length === 1;
+  if (late.length) parts.push(one ? `El dato de esta vista no está al día: ${late[0].label}.` : `${late.length} de ${counted.length} datos de esta vista no están al día: ${late.map((r) => r.label).join(', ')}.`);
   if (missing.length) parts.push(`Sin dato en esta publicación: ${missing.map((r) => r.label).join(', ')}.`);
-  if (!parts.length) parts.push(`Los ${counted.length} datos de esta vista son los más recientes que publicaron sus fuentes.`);
+  if (!parts.length) parts.push(one ? 'El dato de esta vista es el más reciente que publicó su fuente.' : `Los ${counted.length} datos de esta vista son los más recientes que publicaron sus fuentes.`);
   else if (!late.length) parts.unshift(`${counted.length - missing.length} de ${counted.length} datos están al día.`);
   if (asOf) parts.unshift(`Según la publicación del ${F.fmtDateTime(S.dash.generatedAt)}, que no se actualizó desde entonces:`);
   return parts.join(' ');
@@ -368,19 +395,20 @@ function rangeSeg(id, ranges, current) {
 const RANGES = [['2', '2 años'], ['5', '5 años'], ['15', '15 años'], ['all', 'Todo']];
 
 /** Gráfico de una o varias series con selector de periodo. */
+async function chartPoints(s) {
+  if (!s.weekly) return (await fullSeries(s.key))?.points || [];
+  const wk = await load('weekly.json');
+  return wk?.regions?.[s.weekly]?.points?.map((p) => ({ period: p.date, value: p.value })) || [];
+}
+
 async function mountChart(el, spec, { range = '5', weeklyKeys } = {}) {
   if (!el) return;
   const loaded = [];
   for (const s of spec.series) {
-    let pts;
-    if (s.weekly) {
-      const wk = await load('weekly.json');
-      pts = wk?.regions?.[s.weekly]?.points?.map((p) => ({ period: p.date, value: p.value })) || [];
-    } else {
-      const fs = await fullSeries(s.key);
-      pts = fs?.points || [];
-    }
-    loaded.push({ ...s, all: toXY(pts, 'period') });
+    // La persona pasó a otra pestaña mientras llegaba la serie anterior: no se piden más datos para un gráfico que ya
+    // no está, ni se le dice a la vista nueva que le faltan.
+    if (!el.isConnected) return;
+    loaded.push({ ...s, all: toXY(await chartPoints(s), 'period') });
   }
   const box = el.querySelector('.chart-box') || el;
   chartSources(el, spec.series);
@@ -465,7 +493,8 @@ VIEWS[''] = {
       <!-- Primero la respuesta (los estados oficiales, cada uno con su fecha y «Dato actual no disponible» si venció);
            después el panel de vigencia: en un teléfono de 390 px, con el panel antes, el estado empezaba a 570 px. -->
       <div class="page-head"><div class="eyebrow">Resumen</div><h1>¿Cómo está El Niño hoy?</h1>
-        <p>Estados oficiales, mediciones más recientes y la señal operativa del equipo GRD, actualizados cada día con fuentes públicas.</p></div>
+        <p>Estados oficiales y mediciones recientes.</p></div>
+      <div id="hoy-slot">${franjaHoy(undefined)}</div>
       <div class="hero" data-tour-id="official-status">${statusCard('enfen')}${statusCard('noaa')}</div>
       <div id="mine-slot">${placeCard(undefined)}</div>
       ${freshnessPanel('')}
@@ -495,17 +524,42 @@ VIEWS[''] = {
       </section>`;
   },
   after() {
-    // Mi lugar: los avisos de hoy del lugar guardado. Sin lugar guardado no hace falta leer nada. No se espera: la
-    // vista queda lista (y el tutorial sigue) aunque el feed tarde; la tarjeta dice «Leyendo…» hasta entonces.
-    const slot = $('#mine-slot');
-    const place = $('[data-place]', slot || document)?.dataset.place;
-    if (!place) return;
-    load('feed.json').then((feed) => {
-      // Si la persona ya se fue o cambió de lugar en otra pestaña, esta tarjeta no es la que hay que llenar.
-      if (slot.isConnected && $('[data-place]', slot)?.dataset.place === place) slot.innerHTML = String(placeCard(feed));
-    });
+    // Los avisos de hoy: la franja de rojos y, si hay un lugar guardado, su tarjeta. No se espera: la vista queda
+    // lista (y el tutorial sigue) aunque el feed tarde; las dos dicen «Leyendo…» hasta entonces.
+    load('feed.json').then(pintaHoy);
   },
 };
+
+/** Cambia un hueco solo si dice otra cosa (un lector de pantalla vuelve a leer lo que se reemplaza; abrir el detalle no
+ * es otra cosa) y, si el foco estaba dentro, lo devuelve al mismo enlace o, si ya no está, al título del detalle. */
+const pintado = new WeakMap();
+function repinta(slot, texto) {
+  const dice = texto.replace('<details class="more" open>', '<details class="more">');
+  if (pintado.get(slot) === dice) return;
+  const foco = slot.contains(document.activeElement) ? document.activeElement : null;
+  const href = foco?.getAttribute('href');
+  slot.innerHTML = texto;
+  pintado.set(slot, dice);
+  if (foco) ([...slot.querySelectorAll('a[href]')].find((a) => a.getAttribute('href') === href) || $('summary', slot) || $('a', slot))?.focus({ preventScroll: true });
+}
+
+/** La franja de rojos y la tarjeta «Su lugar», con la hora de ahora. Se llama al llegar el feed y cada minuto que la
+ * página está a la vista: un aviso empieza a medianoche y la portada abierta desde las 22:34 seguía diciendo a las 6:34
+ * que no había ninguno. */
+function pintaHoy(feed) {
+  const hoy = $('#hoy-slot');
+  if (!hoy) return;
+  const abierta = $('details', hoy)?.open ?? matchMedia('(min-width: 641px)').matches;
+  repinta(hoy, String(franjaHoy(feed, Date.now(), abierta)));
+  const slot = $('#mine-slot');
+  if ($('[data-place]', slot)) repinta(slot, String(placeCard(feed)));
+}
+
+const REPINTA_MS = 60 * 1000;
+function repasaHoy() {
+  const feed = S.files['feed.json'];
+  if (!document.hidden && feed) pintaHoy(feed);
+}
 
 VIEWS.costero = {
   title: 'El Niño Costero',
@@ -879,8 +933,11 @@ VIEWS.metodologia = {
       note.hidden = false;
     });
     showArch('simple');
-    const src = await load('sources.json');
-    const rep = await load('run-report.json');
+    const fig = $('#arch-fig');
+    // Los dos a la vez, y el catálogo solo si la vista sigue: lo que se pide después de una espera, con la persona ya en
+    // otra pestaña, se contaría como un archivo que le falta a esa.
+    const [src, rep] = await Promise.all([load('sources.json'), load('run-report.json')]);
+    if (!fig.isConnected) return;
     const ST = { ok: ['ok', 'Directa'], archive: ['watch', 'Copia de archivo'], carried: ['watch', 'Último dato válido'], failed: ['alert', 'Falló'] };
     // «ok» incluye la copia de otro recolector (de hasta 7 días), otra dirección oficial y, en el ENFEN, el listado de
     // la publicación anterior con su comunicado ya leído (enfen_latest): nada de eso es «Directa».
@@ -949,14 +1006,14 @@ function feedValue(it) {
   return html`<p class="feed-value"><strong>${F.fmtValue(it.value, it.units)}</strong> <span class="muted">${per}${ch}</span> ${toneChip(it.tone, it.category)}</p>`;
 }
 
-function officialItem(it) {
+function officialItem(it, dep) {
   const when = it.date ? html`<time datetime="${it.date}">${it.date.length > 10 ? F.fmtDateTime(it.date).replace(' (hora de Lima)', '') : F.fmtDate(it.date)}</time>` : '';
   return html`<li class="feed-item">
     <div class="feed-meta"><span class="feed-inst">${it.institution}</span>${when ? html` · ${when}` : ''}${it.kind ? html` · <span class="muted">${it.kind}</span>` : ''}</div>
     <h3 class="feed-title">${it.url ? html`<a href="${safeUrl(it.url)}" rel="noopener" target="_blank">${it.title}</a>` : it.title}</h3>
-    ${it.group === 'alertas' ? html`<p class="feed-level">${AM.itemBadges(it)}</p>` : ''}
+    ${it.group === 'alertas' ? html`<p class="feed-level">${AM.itemBadges(it, Date.now(), dep)}</p>` : ''}
     ${feedValue(it)}
-    ${it.text ? html`<p class="feed-text">${it.text}</p>` : ''}
+    ${it.text ? html`<p class="feed-text">${it.text}</p>` : ''}${AM.copiesNote(it)}
     <div class="feed-tags">
       ${(it.hazards || []).filter((h) => HAZARD_LABEL[h]).map((h) => html`<span class="tag tag-hazard">${HAZARD_LABEL[h]}</span> `)}${it.geo && (it.geo.places || []).length ? it.geo.places.slice(0, 3).map((p) => html`${placeTag(p, {})} `) : (it.where || []).map((w) => html`<span class="tag tag-place">${raw(ICON.pin)}${w}</span> `)}${it.group === 'alertas' ? AM.fineTags(it) : ''}
       ${it.level ? chip(it.level, LEVEL_TXT[it.level] && it.level !== 'ok' ? `Alerta ${LEVEL_TXT[it.level].toLowerCase()}` : undefined) : ''}
@@ -1060,11 +1117,11 @@ VIEWS.noticias = {
       if (tab === 'oficial') {
         const f = AM.readFilter(p);
         const group = (g) => {
-          if (g.id !== 'alertas' || !AM.isFiltered(f)) return html`<section class="card" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}<ul class="feed">${g.items.map(officialItem)}</ul></section>`;
+          if (g.id !== 'alertas' || !AM.isFiltered(f)) return html`<section class="card" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}<ul class="feed">${g.items.map((it) => officialItem(it))}</ul></section>`;
           const items = AM.filterItems(g.items, f);
           return html`<section class="card" id="fg-alertas-list" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}
             <p class="notice notice-info amap-filtered">${raw(ICON.pin)}<span>Se muestran <strong>${items.length}</strong> de ${g.items.length} avisos según el filtro del mapa. <button type="button" class="linkish" data-clear-map>Quitar filtros</button></span></p>
-            ${items.length ? html`<ul class="feed">${items.map(officialItem)}</ul>` : html`<p class="muted">Ningún aviso con este filtro.</p>`}</section>`;
+            ${items.length ? html`<ul class="feed">${items.map((it) => officialItem(it, f.dep))}</ul>` : html`<p class="muted">Ningún aviso con este filtro.</p>`}</section>`;
         };
         body.innerHTML = feed ? String(html`${feed.groups.map(group)}`) : '<p class="card">No disponible en esta publicación.</p>';
         $('[data-clear-map]', body)?.addEventListener('click', () => { const n = { ...p, dep: '', fase: '', nivel: '', edad: '' }; setUrl(n); show(n); });
@@ -1167,8 +1224,11 @@ async function render() {
   const view = VIEWS[name];
   const main = $('#main');
   const my = ++rendering;
+  // Sin la publicación todavía no hay vista que pintar, pero la pestaña que se pidió ya se marca: con mala red el menú
+  // decía «Resumen» varios segundos en la dirección de otra.
+  if (!S.dash) { markTab(name); return; }
   enterView(name);
-  if (!S.dash) return;
+  if (S.failed.size) { S.failed.clear(); renderBanner(); }
   main.innerHTML = String(view.render());
   viewReady(); // la versión B pliega antes de que lleguen los gráficos: sin salto de la página
   // La cabecera ya está: lo que se le agrega (el botón del recorrido) entra ahora y no cuando llegan los datos de la
@@ -1194,6 +1254,21 @@ function ageText(hours) {
   return hours < 72 ? `${Math.floor(hours)} horas` : `${Math.floor(hours / 24)} días`;
 }
 
+/** Cómo se llama para una persona cada archivo que puede no llegar. */
+const FILE_ES = {
+  'feed.json': 'avisos oficiales y noticias', 'boletin.json': 'boletín', 'weekly.json': 'temperaturas semanales del mar', 'series.json': 'series de los gráficos',
+  'news/clusters.json': 'noticias de los medios', 'news/feeds.json': 'estado de los medios', 'escenario-distritos.json': 'riesgo por distrito de la última actualización',
+  'catalogo-fuentes.json': 'catálogo de fuentes', 'sources.json': 'lista de fuentes', 'run-report.json': 'informe de la última actualización', 'imarpe-bsobp.json': 'capturas de anchoveta (IMARPE)',
+};
+
+/** Lo que se pidió y no llegó, con el botón para volver a pedirlo. */
+const failedNote = () => html`<div class="notice notice-warn" role="status">${raw(ICON.triangle)}<p>No llegó una parte de los datos (${[...S.failed].map((f) => FILE_ES[f] || f).join(', ')}). Lo que falte en esta página es por eso, no porque no haya datos. <button type="button" class="linkish" id="data-retry">Reintentar</button></p></div>`;
+
+function wireBanner(b) {
+  $('#pub-reload', b)?.addEventListener('click', () => location.reload());
+  $('#data-retry', b)?.addEventListener('click', render);
+}
+
 function renderBanner() {
   const b = $('#banner');
   const parts = [];
@@ -1201,12 +1276,13 @@ function renderBanner() {
   // vieja para siempre, y la primera pestaña que pedía un archivo nuevo mostraba «pertenecen a otra publicación»).
   if (S.newer) parts.push(html`<div class="notice notice-info" role="status">${raw(ICON.info)}<p>Hay una actualización más reciente (${F.fmtDateTime(S.newer.generatedAt)}). <button type="button" class="linkish" id="pub-reload">Ver los datos nuevos</button></p></div>`);
   if (S.mismatch.length && !S.newer) parts.push(html`<div class="notice notice-alert" role="alert">${raw(ICON.octagon)}<p>Algunos archivos (${S.mismatch.join(', ')}) pertenecen a otra publicación y no se muestran. <button type="button" class="linkish" id="pub-reload">Recargar la página</button></p></div>`);
+  if (S.failed.size) parts.push(failedNote());
   const h = S.dash?.health;
   if (h && ['error', 'critical'].includes(h.worst)) parts.push(html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>En la última actualización ${h.sourcesTotal - h.sourcesOk} de ${h.sourcesTotal} fuentes no respondieron con normalidad. Los datos afectados muestran su fecha real. <a href="#/metodologia">Ver detalle</a></p></div>`);
   const age = pubAgeHours();
   if (age > 36 && !S.newer) parts.push(html`<div class="notice notice-warn">${raw(ICON.clock)}<p>La publicación tiene ${ageText(age)} sin actualizarse. Las fechas de cada dato siguen siendo correctas.</p></div>`);
   b.innerHTML = parts.map(String).join('');
-  $('#pub-reload', b)?.addEventListener('click', () => location.reload());
+  wireBanner(b);
 }
 
 /** Cada cuánto, con la página a la vista, se mira si salió otra publicación. */
@@ -1268,21 +1344,48 @@ function syncThemeBtn() {
   b.innerHTML = dark ? ICON.sun : ICON.moon;
 }
 
+/** Espera para volver a pedir la publicación: el botón, que vuelva la conexión, otra pestaña, o un plazo que se
+ * alarga (5, 10, 20… hasta 60 s). La primera vez escribe por qué no hay nada en la página. */
+function retrySignal(n) {
+  if (!n) {
+    $('#main').innerHTML = String(html`<div class="card"><h1>Datos actuales en proceso de validación</h1><p>No se pudo cargar la publicación de datos. Esta página vuelve a intentarlo sola; mientras tanto, consulte directamente las <a href="https://enfen.imarpe.gob.pe/comunicados/" rel="noopener" target="_blank">fuentes oficiales de ENFEN</a>.</p>
+      <p><button type="button" class="btn" id="boot-retry">Reintentar ahora</button> <span class="muted small" id="boot-note" role="status"></span></p></div>`);
+  } else $('#boot-note').textContent = `Último intento: ${new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}. Todavía no responde.`;
+  return new Promise((ok) => {
+    const ctl = new AbortController();
+    const go = () => { ctl.abort(); clearTimeout(t); $('#boot-note').textContent = 'Intentando de nuevo…'; ok(); };
+    const t = setTimeout(go, Math.min(60, 5 * 2 ** n) * 1000);
+    $('#boot-retry').addEventListener('click', go, { signal: ctl.signal });
+    for (const ev of ['online', 'hashchange']) window.addEventListener(ev, go, { signal: ctl.signal });
+  });
+}
+
+/** La primera lectura. Un corte de un segundo al abrir dejaba el sitio muerto: las pestañas cambiaban la dirección y no
+ * la página, hasta que alguien recargara a mano. */
+async function firstRead() {
+  for (let n = 0; !S.dash; n += 1) {
+    try {
+      S.dash = await fetchJSON('dashboard.json', Date.now());
+    } catch (e) {
+      console.warn(e);
+      await retrySignal(n);
+    }
+  }
+  S.pub = S.dash.publicationId;
+}
+
 async function boot() {
   shell();
-  try {
-    S.dash = await fetchJSON('dashboard.json', Date.now());
-    S.pub = S.dash.publicationId;
-  } catch (e) {
-    $('#main').innerHTML = String(html`<div class="card"><h1>Datos actuales en proceso de validación</h1><p>No se pudo cargar la publicación de datos. Intente nuevamente en unos minutos o consulte directamente las <a href="https://enfen.imarpe.gob.pe/comunicados/" rel="noopener" target="_blank">fuentes oficiales de ENFEN</a>.</p></div>`);
-    return;
-  }
+  window.addEventListener('hashchange', render);
+  render(); // sin la publicación solo marca la pestaña
+  await firstRead();
   $('#pub-info').textContent = `Actualizado: ${F.fmtDateTime(S.dash.generatedAt)} · Publicación ${S.pub}`;
   renderBanner();
   S.checkedAt = Date.now();
+  document.addEventListener('visibilitychange', repasaHoy);
+  setInterval(repasaHoy, REPINTA_MS);
   document.addEventListener('visibilitychange', checkPublication);
   setInterval(checkPublication, CHECK_MS);
-  window.addEventListener('hashchange', render);
   // Antes de la primera vista, para que su botón entre con la cabecera (view:painted).
   const tour = new Tour({ getData: () => S.dash, navigate: (r) => { if (location.hash !== r) location.hash = r; } });
   await render();
