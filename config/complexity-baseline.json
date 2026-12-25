@@ -694,7 +694,6 @@
   "python/tools/registry_restrict.py::restrict": 13,
   "python/tools/scrape_ladder.py::_ext": 11,
   "python/tools/scrape_ladder.py::browser_step": 18,
-  "python/tools/scrape_ladder.py::browser_step.allowed": 12,
   "python/tools/scrape_ladder.py::browser_step.paused": 11,
   "python/tools/scrape_ladder.py::run": 34,
   "python/tools/screenshots.py::contact_sheet": 11,
