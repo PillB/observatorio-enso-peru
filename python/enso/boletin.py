@@ -310,6 +310,19 @@ FEMININE = frozenset({"DHN", "ANA"})
 COLORS = frozenset({"rojo", "naranja", "amarillo", "verde"})
 
 
+_MAP_AVISO_RE = re.compile(r"\baviso N° (\d+)-(\d{4})\b")
+
+
+def _event_key(it: dict) -> str:
+    """La clave de un aviso: su año y número, de la tabla del SENAMHI o, si no los trae, del mapa del que salió su nivel
+    (la regla de ``avisoKey``, public/assets/js/lib/avisos.js). Así su copia de Telegram y la del COEN son una."""
+    av = it.get("aviso") or {}
+    if av.get("num"):
+        return f"senamhi-aviso-{av.get('year')}-{av['num']}"
+    m = _MAP_AVISO_RE.search(str((it.get("severity") or {}).get("basis") or ""))
+    return f"senamhi-aviso-{m[2]}-{m[1]}" if m else str(it.get("id"))
+
+
 def issuer_of(it: dict) -> Optional[str]:
     """La institución que emitió el aviso: la que lo publica, o la que nombra su título si lo difunde otra."""
     m = ISSUER_RE.search(it.get("title") or "")
@@ -400,8 +413,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         if not is_fen(it):
             others += ph in ACTIVE
             continue
-        av = it.get("aviso") or {}
-        key = f"senamhi-aviso-{av.get('year')}-{av.get('num')}" if av.get("num") else str(it.get("id"))
+        key = _event_key(it)
         zf = zone_fields(it, now)
         deps = _zone_deps(zf.pop("_levels"), deps)
         sev = it.get("severity") or {}
