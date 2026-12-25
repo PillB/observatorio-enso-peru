@@ -10,192 +10,225 @@
 <channel>
 	<title>Tu Diario Huánuco</title>
 	<atom:link href="https://tudiariohuanuco.pe/feed/" rel="self" type="application/rss+xml" />
-	<link>https://tudiariohuanuco.pe</link>
+	<link>https://tudiariohuanuco.pe/</link>
 	<description>Noticias de Huánuco, del Perú y el mundo. Información actualizada las 24 horas. Informate ya.</description>
-	<lastBuildDate>Tue, 20 Oct 2026 14:29:57 +0000</lastBuildDate>
+	<lastBuildDate>Fri, 25 Dec 2026 13:29:47 +0000</lastBuildDate>
 	<language>es-PE</language>
 	<sy:updatePeriod>
 	hourly	</sy:updatePeriod>
 	<sy:updateFrequency>
 	1	</sy:updateFrequency>
-	<generator>https://wordpress.org/?v=7.1.3</generator>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
 
 <image>
 	<url>https://tudiariohuanuco.pe/wp-content/uploads/2019/03/cropped-favicon-32x32.png</url>
 	<title>Tu Diario Huánuco</title>
-	<link>https://tudiariohuanuco.pe</link>
+	<link>https://tudiariohuanuco.pe/</link>
 	<width>32</width>
 	<height>32</height>
 </image> 
 	<item>
-		<title>El JNE fija para el 6 de diciembre la segunda vuelta regional</title>
-		<link>https://tudiariohuanuco.pe/politica/el-jne-fija-para-el-6-de-diciembre-la-segunda-vuelta-regional/</link>
+		<title>Defensoría del Pueblo, INPE y Reniec restituyen el derecho a la identidad de cinco niños en el penal de Huánuco</title>
+		<link>https://tudiariohuanuco.pe/actualidad/defensoria-del-pueblo-inpe-reniec-restituyen-derecho-identidad-cinco-ninos-penal-huanuco/</link>
 		
-		<dc:creator><![CDATA[Tu Diario]]></dc:creator>
-		<pubDate>Tue, 20 Oct 2026 14:29:57 +0000</pubDate>
-				<category><![CDATA[Politica]]></category>
-		<category><![CDATA[#SegundaVuelta]]></category>
-		<category><![CDATA[ERM2026]]></category>
-		<category><![CDATA[política]]></category>
-		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=157190</guid>
-
-					<description><![CDATA[0 Facebook 0 Twitter 0 Linkedin 0 Pinterest 0 Whatsapp 0 Telegram Tras las Elecciones Regionales y Municipales (ERM) del 4 de octubre, algunas regiones podrían definir a su gobernador en una segunda vuelta. El Jurado Nacional de Elecciones (JNE) ya definió una fecha: el domingo 6 de diciembre. Cuándo corresponde una segunda vuelta El...]]></description>
-		
-		
-		
-			</item>
-		<item>
-		<title>Comisión del Senado aprueba facultades delegadas en seguridad y El Niño</title>
-		<link>https://tudiariohuanuco.pe/politica/comision-del-senado-aprueba-facultades-delegadas-en-seguridad-y-el-nino/</link>
-		
-		<dc:creator><![CDATA[Tu Diario]]></dc:creator>
-		<pubDate>Tue, 20 Oct 2026 14:23:47 +0000</pubDate>
-				<category><![CDATA[Politica]]></category>
-		<category><![CDATA[#FacultadesDelegadas]]></category>
-		<category><![CDATA[política]]></category>
-		<category><![CDATA[Senado]]></category>
-		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=157187</guid>
-
-					<description><![CDATA[0 Facebook 0 Twitter 0 Linkedin 0 Pinterest 0 Whatsapp 0 Telegram La Comisión de Constitución, Reglamento y Relaciones Exteriores del Senado aprobó por unanimidad un dictamen que delega en el Poder Ejecutivo facultades para legislar en seguridad ciudadana y atención del fenómeno El Niño. El texto abarca 27 puntos y fija un plazo de...]]></description>
-		
-		
-		
-			</item>
-		<item>
-		<title>Keiko Fujimori recibe a Daniel Noboa en Palacio de Gobierno</title>
-		<link>https://tudiariohuanuco.pe/politica/keiko-fujimori-recibe-a-daniel-noboa-en-palacio-de-gobierno/</link>
-		
-		<dc:creator><![CDATA[Tu Diario]]></dc:creator>
-		<pubDate>Tue, 20 Oct 2026 14:15:57 +0000</pubDate>
-				<category><![CDATA[Politica]]></category>
-		<category><![CDATA[#Ecuador]]></category>
-		<category><![CDATA[#peru]]></category>
-		<category><![CDATA[política]]></category>
-		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=157184</guid>
-
-					<description><![CDATA[0 Facebook 0 Twitter 0 Linkedin 0 Pinterest 0 Whatsapp 0 Telegram La presidenta Keiko Fujimori recibe este martes 20 de octubre, en Palacio de Gobierno, a su homólogo de Ecuador, Daniel Noboa, con motivo del Encuentro Presidencial y el XVII Gabinete Binacional. Los mandatarios abordarán temas de la agenda común con el objetivo de...]]></description>
-		
-		
-		
-			</item>
-		<item>
-		<title>Huánuco estará en Expo Amazónica con 18 emprendimientos</title>
-		<link>https://tudiariohuanuco.pe/actualidad/huanuco-estara-en-expo-amazonica-con-18-emprendimientos/</link>
-		
-		<dc:creator><![CDATA[Tu Diario]]></dc:creator>
-		<pubDate>Tue, 20 Oct 2026 12:28:49 +0000</pubDate>
+		<dc:creator><![CDATA[kanzei]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 13:29:47 +0000</pubDate>
 				<category><![CDATA[Actualidad]]></category>
-		<category><![CDATA[Expo Amazónica]]></category>
-		<category><![CDATA[Pucallpa]]></category>
-		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=157144</guid>
+		<category><![CDATA[Defensoría del Pueblo]]></category>
+		<category><![CDATA[Derechos de la niñez]]></category>
+		<category><![CDATA[Inpe]]></category>
+		<category><![CDATA[Local Huánuco]]></category>
+		<category><![CDATA[Reniec]]></category>
+		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=162741</guid>
 
-					<description><![CDATA[0 Facebook 0 Twitter 0 Linkedin 0 Pinterest 0 Whatsapp 0 Telegram Un total de 18 productores representarán a la región en la Expo Amazónica Ucayali 2026, evento que se llevará a cabo del 22 al 25 de octubre. La delegación exhibirá lo más destacado de la producción agrícola de la sierra y selva del...]]></description>
+					<description><![CDATA[<p>Gracias a gestiones del programa Rompiendo Cadenas en la Oficina Defensorial de Huánuco, cinco internos realizaron el reconocimiento voluntario de paternidad y compartieron una jornada de integración con sus hijos.</p>
+<p>The post <a href="https://tudiariohuanuco.pe/actualidad/defensoria-del-pueblo-inpe-reniec-restituyen-derecho-identidad-cinco-ninos-penal-huanuco/">Defensoría del Pueblo, INPE y Reniec restituyen el derecho a la identidad de cinco niños en el penal de Huánuco</a> appeared first on <a href="https://tudiariohuanuco.pe">Tu Diario Huánuco</a>.</p>
+]]></description>
 		
 		
 		
 			</item>
 		<item>
-		<title>Dirección de Agricultura confirma que sequía afecta a tres provincias altoandinas de Huánuco</title>
-		<link>https://tudiariohuanuco.pe/actualidad/direccion-de-agricultura-confirma-que-sequia-afecta-a-tres-provincias-altoandinas-de-huanuco/</link>
+		<title>Corredor Tingo María–Pucallpa: MTC inicia la reparación de los puentes San Alejandro y Previsto en la ruta PE-5N</title>
+		<link>https://tudiariohuanuco.pe/actualidad/corredor-tingo-maria-pucallpa-mtc-reparacion-puentes-san-alejandro-previsto-pe5n/</link>
 		
-		<dc:creator><![CDATA[Tu Diario]]></dc:creator>
-		<pubDate>Tue, 20 Oct 2026 10:45:54 +0000</pubDate>
+		<dc:creator><![CDATA[kanzei]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 13:29:30 +0000</pubDate>
 				<category><![CDATA[Actualidad]]></category>
-		<category><![CDATA[Destacado]]></category>
-		<category><![CDATA[agricultura]]></category>
-		<category><![CDATA[altoandinas]]></category>
-		<category><![CDATA[ganaderia]]></category>
-		<category><![CDATA[sequía]]></category>
-		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=157171</guid>
+		<category><![CDATA[carretera Federico Basadre]]></category>
+		<category><![CDATA[Local Huánuco]]></category>
+		<category><![CDATA[MTC]]></category>
+		<category><![CDATA[Provias Nacional]]></category>
+		<category><![CDATA[Tingo María]]></category>
+		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=162739</guid>
 
-					<description><![CDATA[0 Facebook 0 Twitter 0 Linkedin 0 Pinterest 0 Whatsapp 0 Telegram La sequía que afecta fundamentalmente a zonas de las provincias de Dos de Mayo, Huamalíes y Lauricocha es una situación muy crítica que se presenta en la actualidad en el departamento de Huánuco, ante lo cual se alista un programa de ayuda que...]]></description>
+					<description><![CDATA[<p>Provías Nacional comenzó las intervenciones estructurales en dos puentes clave de la carretera Federico Basadre, eje vital para el transporte de carga y pasajeros entre Huánuco y Ucayali.</p>
+<p>The post <a href="https://tudiariohuanuco.pe/actualidad/corredor-tingo-maria-pucallpa-mtc-reparacion-puentes-san-alejandro-previsto-pe5n/">Corredor Tingo María–Pucallpa: MTC inicia la reparación de los puentes San Alejandro y Previsto en la ruta PE-5N</a> appeared first on <a href="https://tudiariohuanuco.pe">Tu Diario Huánuco</a>.</p>
+]]></description>
 		
 		
 		
 			</item>
 		<item>
-		<title>Seda Huánuco realiza mantenimiento preventivo y correctivo del sistema de alcantarillado</title>
-		<link>https://tudiariohuanuco.pe/actualidad/seda-huanuco-realiza-mantenimiento-preventivo-y-correctivo-del-sistema-de-alcantarillado/</link>
+		<title>Reniec atenderá este sábado 26 de diciembre en Huánuco tras Navidad: guía práctica para tramitar o recoger tu DNI</title>
+		<link>https://tudiariohuanuco.pe/actualidad/reniec-atendera-sabado-26-diciembre-huanuco-guia-practica-tramites-dni/</link>
 		
-		<dc:creator><![CDATA[Tu Diario]]></dc:creator>
-		<pubDate>Tue, 20 Oct 2026 08:57:32 +0000</pubDate>
+		<dc:creator><![CDATA[kanzei]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 13:29:17 +0000</pubDate>
 				<category><![CDATA[Actualidad]]></category>
-		<category><![CDATA[alcantarillado]]></category>
-		<category><![CDATA[hidrojet]]></category>
-		<category><![CDATA[mantenimiento]]></category>
-		<category><![CDATA[Seda Huánuco]]></category>
-		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=157168</guid>
+		<category><![CDATA[DNI]]></category>
+		<category><![CDATA[Huánuco]]></category>
+		<category><![CDATA[Local Huánuco]]></category>
+		<category><![CDATA[Reniec]]></category>
+		<category><![CDATA[Servicios ciudadanos]]></category>
+		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=162737</guid>
 
-					<description><![CDATA[0 Facebook 0 Twitter 0 Linkedin 0 Pinterest 0 Whatsapp 0 Telegram Seda Huánuco a través de la Gerencia de Operaciones ejecuta trabajos preventivos y correctivos del sistema de alcantarillado en la ciudad de Huánuco, Amarilis y Pillco Marca. Hasta el momento más de seis kilómetros de redes matrices del sistema de alcantarillado y 179...]]></description>
+					<description><![CDATA[<p>El Registro Nacional de Identificación y Estado Civil confirmó que abrirá oficinas en Huánuco y otras 19 regiones este sábado 26 de diciembre para entrega, duplicado y renovación de DNI.</p>
+<p>The post <a href="https://tudiariohuanuco.pe/actualidad/reniec-atendera-sabado-26-diciembre-huanuco-guia-practica-tramites-dni/">Reniec atenderá este sábado 26 de diciembre en Huánuco tras Navidad: guía práctica para tramitar o recoger tu DNI</a> appeared first on <a href="https://tudiariohuanuco.pe">Tu Diario Huánuco</a>.</p>
+]]></description>
 		
 		
 		
 			</item>
 		<item>
-		<title>Indeci advierte que incendios forestales agravarán la sequía</title>
-		<link>https://tudiariohuanuco.pe/actualidad/indeci-advierte-que-incendios-forestales-agravaran-la-sequia/</link>
+		<title>Tormenta invernal en Estados Unidos golpea la Navidad: las cifras de vuelos cancelados, apagones y alertas del NWS</title>
+		<link>https://tudiariohuanuco.pe/internacional/tormenta-invernal-estados-unidos-navidad-cifras-vuelos-apagones-nws/</link>
 		
-		<dc:creator><![CDATA[Tu Diario]]></dc:creator>
-		<pubDate>Tue, 20 Oct 2026 08:55:14 +0000</pubDate>
+		<dc:creator><![CDATA[kanzei]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 13:28:18 +0000</pubDate>
+				<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[Clima]]></category>
+		<category><![CDATA[Estados Unidos]]></category>
+		<category><![CDATA[Navidad]]></category>
+		<category><![CDATA[Tormenta invernal]]></category>
+		<category><![CDATA[vuelos]]></category>
+		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=162735</guid>
+
+					<description><![CDATA[<p>Un potente sistema invernal dejó más de 195 000 usuarios sin electricidad, miles de vuelos retrasados o cancelados y alertas de inundación y ventisca desde los Grandes Lagos hasta la costa este.</p>
+<p>The post <a href="https://tudiariohuanuco.pe/internacional/tormenta-invernal-estados-unidos-navidad-cifras-vuelos-apagones-nws/">Tormenta invernal en Estados Unidos golpea la Navidad: las cifras de vuelos cancelados, apagones y alertas del NWS</a> appeared first on <a href="https://tudiariohuanuco.pe">Tu Diario Huánuco</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Tensión entre Estados Unidos y Cuba en Navidad: cronología de las maniobras en el Caribe y el llamado de la ONU</title>
+		<link>https://tudiariohuanuco.pe/internacional/tension-estados-unidos-cuba-navidad-cronologia-maniobras-caribe-onu/</link>
+		
+		<dc:creator><![CDATA[kanzei]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 13:28:06 +0000</pubDate>
+				<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[#Geopolítica]]></category>
+		<category><![CDATA[Caribe]]></category>
+		<category><![CDATA[cUBA]]></category>
+		<category><![CDATA[Estados Unidos]]></category>
+		<category><![CDATA[ONU]]></category>
+		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=162733</guid>
+
+					<description><![CDATA[<p>Los ejercicios marítimos y anfibios del Comando Sur cerca de Guantánamo motivaron la preocupación del secretario general de la ONU, António Guterres, y un pronunciamiento de China en plena Navidad.</p>
+<p>The post <a href="https://tudiariohuanuco.pe/internacional/tension-estados-unidos-cuba-navidad-cronologia-maniobras-caribe-onu/">Tensión entre Estados Unidos y Cuba en Navidad: cronología de las maniobras en el Caribe y el llamado de la ONU</a> appeared first on <a href="https://tudiariohuanuco.pe">Tu Diario Huánuco</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Catherine Pollard hace historia en la ONU: preguntas y respuestas sobre la primera mujer que dirigirá el organismo</title>
+		<link>https://tudiariohuanuco.pe/internacional/catherine-pollard-primera-mujer-secretaria-general-interina-onu-preguntas-respuestas/</link>
+		
+		<dc:creator><![CDATA[kanzei]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 13:27:50 +0000</pubDate>
+				<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[América Latina]]></category>
+		<category><![CDATA[Catherine Pollard]]></category>
+		<category><![CDATA[Consejo de Seguridad]]></category>
+		<category><![CDATA[Diplomacia]]></category>
+		<category><![CDATA[ONU]]></category>
+		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=162731</guid>
+
+					<description><![CDATA[<p>La diplomática guyanesa asumirá como secretaria general interina de las Naciones Unidas del 1 de enero al 28 de febrero de 2027, ante el bloqueo del Consejo de Seguridad para elegir al sucesor de António Guterres.</p>
+<p>The post <a href="https://tudiariohuanuco.pe/internacional/catherine-pollard-primera-mujer-secretaria-general-interina-onu-preguntas-respuestas/">Catherine Pollard hace historia en la ONU: preguntas y respuestas sobre la primera mujer que dirigirá el organismo</a> appeared first on <a href="https://tudiariohuanuco.pe">Tu Diario Huánuco</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Nuevo prefecto regional de Huánuco: quién es Elber Leandro Zúñiga y qué dice la resolución que lo designa</title>
+		<link>https://tudiariohuanuco.pe/actualidad/nuevo-prefecto-regional-huanuco-elber-leandro-zuniga-resolucion-suprema-343-2026-in/</link>
+		
+		<dc:creator><![CDATA[kanzei]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 13:03:06 +0000</pubDate>
 				<category><![CDATA[Actualidad]]></category>
-		<category><![CDATA[incendios]]></category>
-		<category><![CDATA[Indeci]]></category>
-		<category><![CDATA[sequía]]></category>
-		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=157166</guid>
+		<category><![CDATA[churubamba]]></category>
+		<category><![CDATA[Local Huánuco]]></category>
+		<category><![CDATA[Ministerio del interior]]></category>
+		<category><![CDATA[Prefectura]]></category>
+		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=162722</guid>
 
-					<description><![CDATA[0 Facebook 0 Twitter 0 Linkedin 0 Pinterest 0 Whatsapp 0 Telegram Ante la crítica situación de sequía que impacta a algunas zonas altoandinas de Huánuco, el director de la Oficina Desconcentrada del Instituto Nacional de Defensa Civil (Indeci) en Huánuco, Ing. Eric Segura Tito, advirtió que la ocurrencia de nuevos incendios forestales agravará de...]]></description>
+					<description><![CDATA[<p>La Resolución Suprema 343-2026-IN, publicada el 24 de diciembre, pone al exalcalde de Churubamba al frente de la Prefectura Regional en reemplazo de Angélica Hermosilla Díaz.</p>
+<p>The post <a href="https://tudiariohuanuco.pe/actualidad/nuevo-prefecto-regional-huanuco-elber-leandro-zuniga-resolucion-suprema-343-2026-in/">Nuevo prefecto regional de Huánuco: quién es Elber Leandro Zúñiga y qué dice la resolución que lo designa</a> appeared first on <a href="https://tudiariohuanuco.pe">Tu Diario Huánuco</a>.</p>
+]]></description>
 		
 		
 		
 			</item>
 		<item>
-		<title>Volquete sin frenos estuvo a punto de causar una tragedia en Las Terrazas de Llicua</title>
-		<link>https://tudiariohuanuco.pe/policial/volquete-sin-frenos-estuvo-a-punto-de-causar-una-tragedia-en-las-terrazas-de-llicua/</link>
+		<title>Huánuco en cifras de verano: récords de 33,8 °C, radiación UV de hasta 19 y el riesgo de crecidas repentinas que advierte el Senamhi</title>
+		<link>https://tudiariohuanuco.pe/actualidad/huanuco-cifras-verano-senamhi-crecidas-repentinas-puente-taruca/</link>
 		
-		<dc:creator><![CDATA[Tu Diario]]></dc:creator>
-		<pubDate>Tue, 20 Oct 2026 08:53:43 +0000</pubDate>
-				<category><![CDATA[Policial]]></category>
-		<category><![CDATA[despiste]]></category>
-		<category><![CDATA[sin frenos]]></category>
-		<category><![CDATA[Terrazas de Llicua]]></category>
-		<category><![CDATA[volquete]]></category>
-		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=157164</guid>
+		<dc:creator><![CDATA[kanzei]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 13:02:20 +0000</pubDate>
+				<category><![CDATA[Actualidad]]></category>
+		<category><![CDATA[lluvias]]></category>
+		<category><![CDATA[Local Huánuco]]></category>
+		<category><![CDATA[rio huallaga]]></category>
+		<category><![CDATA[senamhi]]></category>
+		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=162718</guid>
 
-					<description><![CDATA[0 Facebook 0 Twitter 0 Linkedin 0 Pinterest 0 Whatsapp 0 Telegram Ayer en la tarde, los vecinos de Las Terrazas de Llicua, altura de la Institución Educativa Juan Antonio Ponce León, en el distrito de Amarilis pasaron un gran susto, luego que el volquete anaranjado, marca Shifeng de placa P2Z-842 cayó sobre una vivienda,...]]></description>
+					<description><![CDATA[<p>El Senamhi prevé lluvias más intensas en la sierra entre el 25 y el 27 de diciembre y rehabilita la estación Puente Taruca del Huallaga, que volvería a operar plenamente a inicios de enero.</p>
+<p>The post <a href="https://tudiariohuanuco.pe/actualidad/huanuco-cifras-verano-senamhi-crecidas-repentinas-puente-taruca/">Huánuco en cifras de verano: récords de 33,8 °C, radiación UV de hasta 19 y el riesgo de crecidas repentinas que advierte el Senamhi</a> appeared first on <a href="https://tudiariohuanuco.pe">Tu Diario Huánuco</a>.</p>
+]]></description>
 		
 		
 		
 			</item>
 		<item>
-		<title>Realizan diligencias por muerte de comunicador social en La Unión</title>
-		<link>https://tudiariohuanuco.pe/policial/realizan-diligencias-por-muerte-de-comunicador-social-en-la-union/</link>
+		<title>Derrames de Los Bronces en el río Mapocho: seis preguntas sobre la crisis minera que paralizó la mina de Anglo American en Chile</title>
+		<link>https://tudiariohuanuco.pe/internacional/rio-mapocho-los-bronces-anglo-american-preguntas-crisis-minera-chile/</link>
 		
-		<dc:creator><![CDATA[Tu Diario]]></dc:creator>
-		<pubDate>Tue, 20 Oct 2026 08:51:53 +0000</pubDate>
-				<category><![CDATA[Policial]]></category>
-		<category><![CDATA[comunicador social]]></category>
-		<category><![CDATA[La Unión]]></category>
-		<category><![CDATA[Ugel]]></category>
-		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=157160</guid>
+		<dc:creator><![CDATA[kanzei]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 13:01:36 +0000</pubDate>
+				<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[Anglo American]]></category>
+		<category><![CDATA[Chile]]></category>
+		<category><![CDATA[contaminación]]></category>
+		<category><![CDATA[Minería]]></category>
+		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=162714</guid>
 
-					<description><![CDATA[0 Facebook 0 Twitter 0 Linkedin 0 Pinterest 0 Whatsapp 0 Telegram El fiscal Alexander Cabello Meza de la Primera Fiscalía Penal Corporativa de Dos de Mayo junto a la policía realizan diligencias para esclarecer lo ocurrido la tarde del 7 de octubre con el comunicador social, Yensi Maycol Paucar Coz en las instalaciones del polideportivo...]]></description>
+					<description><![CDATA[<p>El Gobierno chileno clausuró temporalmente la producción de la mina y mantiene cerradas 18 de 19 bocatomas de riego. Qué pasó, qué dicen los análisis y qué puede mirar el Perú.</p>
+<p>The post <a href="https://tudiariohuanuco.pe/internacional/rio-mapocho-los-bronces-anglo-american-preguntas-crisis-minera-chile/">Derrames de Los Bronces en el río Mapocho: seis preguntas sobre la crisis minera que paralizó la mina de Anglo American en Chile</a> appeared first on <a href="https://tudiariohuanuco.pe">Tu Diario Huánuco</a>.</p>
+]]></description>
 		
 		
 		
 			</item>
 		<item>
-		<title>Encuentran arma de fuego que habría sido usada en asalto a grifo </title>
-		<link>https://tudiariohuanuco.pe/policial/encuentran-arma-de-fuego-que-habria-sido-usada-en-asalto-a-grifo/</link>
+		<title>Tregua navideña entre Rusia y Ucrania: la línea de tiempo de las seis pausas en casi cinco años de guerra</title>
+		<link>https://tudiariohuanuco.pe/internacional/tregua-navidena-rusia-ucrania-linea-de-tiempo-seis-treguas/</link>
 		
-		<dc:creator><![CDATA[Tu Diario]]></dc:creator>
-		<pubDate>Tue, 20 Oct 2026 08:47:42 +0000</pubDate>
-				<category><![CDATA[Policial]]></category>
-		<category><![CDATA[arma de fuego]]></category>
-		<category><![CDATA[asalto]]></category>
-		<category><![CDATA[grifo]]></category>
-		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=157157</guid>
+		<dc:creator><![CDATA[kanzei]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 13:00:52 +0000</pubDate>
+				<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[Donald Trump]]></category>
+		<category><![CDATA[Guerra en Ucrania]]></category>
+		<category><![CDATA[Rusia]]></category>
+		<category><![CDATA[Ucrania]]></category>
+		<guid isPermaLink="false">https://tudiariohuanuco.pe/?p=162711</guid>
 
-					<description><![CDATA[0 Facebook 0 Twitter 0 Linkedin 0 Pinterest 0 Whatsapp 0 Telegram En la diligencia de inspección técnica policial realizada en Aucayacu, agentes del Departamento de Investigación Criminal de Leoncio Prado, dirigidos por el comandante PNP Fernando Terrones Cruz encontraron un arma de fuego tipo pistola, marca Browning, 9mm con número de serie erradicada. La pistola...]]></description>
+					<description><![CDATA[<p>La primera de tres treguas de 48 horas empezó el 24 de diciembre entre acusaciones cruzadas. Así se llegó hasta aquí y lo que viene en Año Nuevo y la Navidad ortodoxa.</p>
+<p>The post <a href="https://tudiariohuanuco.pe/internacional/tregua-navidena-rusia-ucrania-linea-de-tiempo-seis-treguas/">Tregua navideña entre Rusia y Ucrania: la línea de tiempo de las seis pausas en casi cinco años de guerra</a> appeared first on <a href="https://tudiariohuanuco.pe">Tu Diario Huánuco</a>.</p>
+]]></description>
 		
 		
 		
