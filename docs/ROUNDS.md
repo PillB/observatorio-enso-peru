@@ -3,6 +3,16 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Tablero: un aviso de quebradas más nuevo no se da por vencido
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El 24 de diciembre la capa por distrito del SENAMHI seguía en el aviso del 18, y las de lo expuesto ya eran de uno del 24 con zonas en rojo. La fila decía «El último aviso de quebradas publicado ya venció». Es el mismo caso que la capa vacía, que ya se comprobaba contra sus hermanas (`_vacia_de_verdad`) | `test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy` falla con el código anterior |
+| R1 | Meta: «ya venció» solo si se miró y no hay otro. Puertas: G1b, G4 y G6 | La misma |
+| R3 | Rutas: tomar el nivel de las capas de lo expuesto (no dicen el del distrito, solo el de cada vía o centro poblado) o decir que falta. Se eligió la segunda | Lectura de las capas |
+| R4 | Que la fuente quede en error y abra una incidencia: es lo que pasa, y es cierto. Que las hermanas tampoco respondan: se dice que no se pudo comprobar | `test_si_no_se_pudo_mirar_lo_expuesto_no_se_dice_que_el_aviso_vencio` |
+| R7 | Gap: una sede cuyo distrito no estaba en el aviso viejo no lleva este hueco; se corrige en el PR 272 | Allí |
+
 ## 2026-12-25 · La lista del SENAMHI manda sobre los mensajes que repiten un aviso
 
 Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien repetía se publicaba con los datos del mensaje.
