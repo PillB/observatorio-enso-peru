@@ -1411,7 +1411,7 @@ table.data.bol-table td.num { text-align: right; white-space: nowrap; }
 .ver-opt-l { display: grid; gap: 2px; }
 .ver-optout { margin-top: 14px; background: transparent; }
 /* Colgado de su botón, el panel (380 px) se salía por la izquierda entre 561 y 680 px, con las opciones fuera. */
-@media (max-width: 760px) { .ver-pop { position: fixed; right: 12px; top: max(64px, var(--hdr-row, 0px)); } } /* bajo la fila de los botones, que puede ocupar más de una línea */
+@media (max-width: 760px) { .ver-pop { position: fixed; right: 12px; top: max(64px, var(--hdr-row, 0px)); max-height: min(78vh, 640px, calc(100dvh - max(64px, var(--hdr-row, 0px)) - 8px)); } } /* bajo la fila de los botones, que puede ocupar más de una línea */
 @media (max-width: 560px) { .ver-pop { left: 12px; width: auto; } }
 
 /* Navegación agrupada (versión B) */
