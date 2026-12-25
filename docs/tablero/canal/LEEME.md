@@ -30,16 +30,28 @@ propio documento, como `docs/tablero/subpestanas.md`.
 
 ## Si necesitas una tabla o una base de datos
 
-No la crees: el equipo de PillB revisa el diseño, lo prueba y la crea. Deja un `Pedido` con:
+No la crees ni cambies una existente: el equipo de PillB revisa el diseño, intenta romperlo y la crea. Deja un `Pedido` en
+el PR del canal, antes de programar lo que dependa de ella, con:
 
-1. Qué pregunta responde y en qué lugar del tablero se ve. Por qué no alcanza un archivo del repositorio o una tabla que ya existe.
-2. Las columnas, con tipo, unidad, clave y un ejemplo inventado. Si algún dato no es público, dilo.
-3. Quién escribe, quién lee y desde qué archivo.
-4. Cuántas filas entran por día, cuántas lecturas y escrituras hace cada visita y cada corrida, y cuánto tiempo se guardan.
-   El sitio usa planes gratuitos con límite diario.
-5. Las consultas que harás, para decidir los índices, y qué se ve si la base no responde.
-6. Si cambia algo de los recolectores, los trabajos de GitHub o n8n.
+1. **Para qué.** Qué pregunta responde y en qué lugar del tablero se ve. Por qué no alcanzan archivos en `public/`, que no
+   gastan cuota: una foto con fecha cabe ahí. Una tabla se justifica si alguien carga datos en el sitio, o si cambian entre
+   una publicación y otra.
+2. **Columnas.** Tipo, unidad, clave y un ejemplo inventado. Solo datos públicos y ninguno personal.
+3. **Quién escribe.** Una persona con cuenta, un trabajo de GitHub, n8n o un recolector; cada cuánto, cuántas filas por vez y
+   cómo demuestra quién es.
+4. **Quién lee.** Desde qué archivo, y si se puede sin cuenta.
+5. **Tamaño.** Bytes por fila, el valor más grande, filas por día y en un año, y cuánto se guardan.
+6. **Consultas.** Cada una en SQL, con el índice que usa y cada cuánto la repite una pantalla abierta.
+7. **Fallas.** Qué se ve si la base no responde, y qué les pasa a los recolectores, trabajos o flujos que la usan.
+8. **Cómo se deshace,** y si cambia una tabla existente: eso pide una migración aparte.
 
+**Presupuesto** (planes gratuitos de Cloudflare, vistos el 24 de diciembre de 2026): D1 permite por día 5 millones de filas
+leídas y 100 000 escritas, 500 MB por base, 10 bases y 2 MB por fila o valor
+([límites](https://developers.cloudflare.com/d1/platform/limits/), [cuotas](https://developers.cloudflare.com/d1/platform/pricing/)).
+Al pasar la cuota diaria, D1 deja de responder hasta las 19:00 de Lima. Cuenta con que se comparte con lo demás del sitio:
+una tabla pesada puede detener otras partes.
+
+La respuesta es una sola, en el PR del canal, con un veredicto (aprobado, aprobado con cambios o no) y el commit que cubre.
 Mientras tanto se puede trabajar con una base local y datos inventados.
 
 ## Cómo enterarse de lo nuevo
