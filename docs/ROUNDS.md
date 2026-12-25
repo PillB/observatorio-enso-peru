@@ -81,11 +81,16 @@ documento quedó igual después de cada una.
 | ADV sin «Escalation» | Falla `test_doc_matrix_and_roles` |
 | ADV con el alcance de veto en «none» | Falla `test_doc_matrix_and_roles` |
 | Un punto menos en D3 del equipo rojo | Falla `test_every_decision_red_team_in_docs_process_is_complete` |
-| Un alcance de veto sin cláusulas pasa | Falla `test_doc_matrix_and_roles` y su ejemplo |
-| La marca `proceso` quitada o comentada en una prueba de documentos, o puesta en una de datos; la puerta del registro sin su filtro | Falla `test_only_the_process_documents_are_left_out_of_the_publication` |
-| La fila del recolector o la de QRE borradas de la sección 5 | Falla `test_doc_critical_files_call_the_roles_that_can_stop_them` |
-| El analizador, de veintiocho formas: acepta dos bloques, o uno citado junto al propio mal escrito, texto después del bloque, una línea que no es campo ni hallazgo, una celda vacía, un veto sin alcance o de quien no veta en esa puerta, una ficha distinta, una corrida rota o ninguna, una opción desconocida o repetida, o una ficha sin nivel; pierde un veto que no nombra su puerta; deja que una opinión cierre la puerta; no baja una aprobación con hallazgos ni avisa, sin pasarse, de los que no nombran puerta; lee solo la primera corrida; sale con 0 sin revisión o desde una carpeta enlazada; revienta al importarse | Las veintiocho fallan |
+| Un alcance de veto sin cláusulas pasa | Falla `test_fixture_a_veto_scope_nobody_can_check_is_caught` |
+| La marca `proceso` quitada o comentada en una prueba de documentos, o puesta en una de datos | Falla `test_only_the_process_documents_are_left_out_of_the_publication` |
+| La orden que corre antes de publicar, o la de la puerta del registro, sin su filtro o con un `--ignore` o un `-k`, antes o después de `-m` | Falla `test_the_command_that_runs_before_publishing_changes_only_on_purpose` |
+| Una fila sin SEC que cubre `public/_worker.js`, `public/_headers` u otro de esa clase, también con `**` | Falla `test_doc_files_that_can_switch_off_the_server_code_call_security` |
+| Un archivo que ya no cubre ninguna fila, salvo la de QRE | Falla `test_doc_every_file_calls_someone_besides_quality` |
+| La orden para leer lo nuevo de un PR, si esconde ramas unidas o lo resuelto a mano, o muestra lo de `main` | Falla `test_doc_command_for_a_later_review_hides_nothing_of_the_pull_request` |
+| La fila del recolector o la de QRE borradas de la sección 5, el tablero sin UXA o la consola sin QRE | Falla `test_doc_critical_files_call_the_roles_that_can_stop_them` |
+| El analizador, de cuarenta y tres formas: acepta dos bloques, o uno citado junto al propio mal escrito, u otro veredicto fuera del bloque, texto después del bloque, una línea que no es campo ni hallazgo, una celda vacía, un veto sin alcance o de quien no veta en esa puerta, una ficha distinta, una corrida rota o ninguna, una opción desconocida o repetida, o una ficha sin nivel; pierde un veto que no nombra su puerta; deja que una opinión cierre la puerta; no baja una aprobación con hallazgos ni avisa, sin pasarse, de los que no nombran puerta; lee solo la primera corrida; sale con 0 sin revisión o desde una carpeta enlazada; revienta al importarse | Las cuarenta y tres fallan |
 | Una versión distinta del texto en la ficha o en el comando | Falla `test_doc_reviewer_prompt_carries_one_version` |
+| El texto para el revisor cambia sin subir su número | Falla `test_doc_reviewer_prompt_does_not_change_without_a_new_version` |
 | El techo de complejidad en 11 | Fallan 5 pruebas |
 
 **Revisión de este cambio.** Sesiones nuevas, de solo lectura, con el texto de la sección 8 y una ficha por sesión, que
@@ -116,6 +121,8 @@ dice «not shown» en modelo y ajustes. El analizador leyó todas las respuestas
 | 9 | `e9ff5a57d9bc` | ARC en G1 (D) | 1.5 | APPROVE WITH CHANGES, 3 hallazgos leves |
 | 9 | `e9ff5a57d9bc` | QRE en G1+G3b+G6 (A+V+D) | 1.5 | APPROVE WITH CHANGES, 2 hallazgos leves |
 | 9 | `e9ff5a57d9bc` | SEC en G1+G3b (V+D) | 1.5 | APPROVE, 2 fuera de alcance |
+| 10 | `e85343ea7ffb` | ARC en G1 (D) | 1.5 | APPROVE, 1 fuera de alcance |
+| 10 | `e85343ea7ffb` | QRE en G1+G3b+G6 (A+V+D) | 1.5 | APPROVE WITH CHANGES, 2 hallazgos leves; uno en su alcance |
 
 El veto era cierto y se arregló, sin pasar por quien lo verifica: un rol que decide podía solo opinar y contar como
 revisión, y una opción mal escrita en el comando perdía un veto en silencio. Las respuestas de QRE de las pasadas 1 y 3
@@ -140,9 +147,11 @@ de GitHub no la tienen: habría puesto en rojo a todos los PR. ARC la halló por
 de git del equipo, y falla si un paso previo falla.
 
 La prueba que cuida la orden de la publicación se escribió tres veces como un patrón que leía parte de la línea, y las tres
-dejaba pasar un `--ignore` o un `-k`. A la tercera se cambió de ruta: compara la línea entera con una escrita a mano.
+dejaban pasar un `--ignore` o un `-k`. A la tercera se cambió de ruta: compara la línea entera con una escrita a mano.
 
-La décima solo comprueba esos últimos arreglos, sobre `e85343ea7ffb`. Su resultado está en la descripción del
+La décima solo comprobó esos últimos arreglos. Las dos sesiones hallaron lo mismo: una fila de la tabla de mutaciones
+nombraba una prueba que ya no era la que falla. Se corrió otra vez cada mutación y se corrigió la tabla entera con lo que
+falló de verdad. La comprobación de ese arreglo está en la descripción del
 [PR 248](https://github.com/PillB/observatorio-enso-peru/pull/248).
 
 **Queda pendiente:**
@@ -156,6 +165,9 @@ La décima solo comprueba esos últimos arreglos, sobre `e85343ea7ffb`. Su resul
 - La Memoria de desastres sigue diciendo el ICEN del catálogo (setiembre, +4,50) mientras Resumen y Mi zona dicen el de
   octubre (+5,08): `public/assets/js/historico.js`, `contextBanner`. También lo halló un revisor.
 - Una marca en `boletin.json` que detenga el envío y otra que corrija un aviso equivocado ya enviado.
+- La prueba de la orden que publica no ve opciones puestas en `python/pytest.ini` o en una variable `PYTEST_ADDOPTS`.
+- Dos textos de `REVIEW_ROLES.md` por precisar: en D10, la prueba falla si cubre esos archivos una fila «que no sea la de
+  QRE»; y en la sección 0, el número de filas de la sección 6 de `AGENT.md` es del día en que se escribió.
 - Una herramienta de mutación: hoy cada prueba nombra a mano la mutación que atrapa.
 - Un contador de complejidad para los scripts de Shell, PowerShell y `cmd` (T8).
 - Publicar desde una etiqueta o rama de versión en todas las corridas, para que fusionar no sea publicar (T2).
