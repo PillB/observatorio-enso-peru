@@ -271,6 +271,58 @@ sitio anterior siguió en línea, con sus niveles equivocados. Las pruebas del P
 | R4 | En el teléfono la portada ya no lleva la línea «Estados oficiales y mediciones recientes»: es un renglón menos antes de lo urgente | `test_la_franja_cabe_en_un_telefono` |
 | R6 | 1 500 combinaciones al azar: ninguna pasa de `CABEN` letras y ningún departamento falta en el detalle. En el navegador, cinco noches cargadas | «con cualquier combinación de avisos…» |
 
+## 2026-12-25 · Quién mueve un aviso oficial y cuánto se guarda del ingreso a las consolas
+
+Encargo del propietario: cerrar los puntos abiertos del inventario de T5. Esta entrada cubre las consolas. Sale de una rama más
+grande que sigue en revisión, para que se pueda fusionar aparte. Puertas: G1, G2, G3a, G4, G6 y G7. Roles: QRE, SEC, ADV, PRL, DOM y UXA.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Se comprobó cada punto en el código antes de tocarlo | Las de abajo, que fallan en `main` |
+| R1 | Metas: una corrección de un revisor no cambia el lugar de un aviso oficial; la IP del registro tiene plazo y la página lo dice | `test_geo.py`, `geo_console.test.mjs` |
+| R3 | Dos decisiones con sus alternativas. Detalle abajo | Las de cada una |
+| R4 | Cinco dudas por decisión, abajo | Las de cada fila |
+| R5 | `geo-console.js`, `sesion.js`, `geo_overrides.py`, `severity.official_warning` y la consola | Las mismas |
+| R6 | Las reglas se comprueban en la consola y otra vez en la actualización diaria, sin la consola | `test_the_last_alerts_keep_their_place_corrections` |
+| R7 | Si la lista de avisos oficiales no se puede leer, la consola no guarda nada y lo dice; el sitio sigue con lo último aplicado | `geo_console.test.mjs` |
+| R8 | Informe en el PR. Sin verificar: la lectura legal, que le toca a un abogado | Sin prueba: es un informe |
+
+**Decision red team: quién mueve un aviso oficial**
+
+Alternativas: que la corrección de un revisor espere el visto bueno de quien administra; que solo valga hacia más
+departamentos y nunca hacia menos; que solo la cuenta que administra pueda hacerla (elegida).
+
+1. ¿Y si alguien se salta la página y escribe a la API? Fixed: lo decide el servidor, y también la actualización diaria
+   al leer las correcciones guardadas (`test_geo.py`, `geo_console.test.mjs`).
+2. ¿Y si una corrección vieja de un revisor ya está guardada? Fixed: la lectura no la aplica y abre una incidencia.
+3. ¿Y si quien administra no está, o su cuenta cambia de nombre o de rol? Trade-off T101 y Trade-off T103.
+4. ¿Y si hay tantas noticias que el aviso no cabe en la lista de la consola? Fixed: la lista de avisos oficiales se arma
+   con todos los de los últimos 120 días, no con los que caben (`test_geo.py`).
+5. ¿Y si el error lo comete quien administra? Fixed: cada cambio suyo sobre un aviso oficial que sigue en el mapa abre una
+   incidencia (`override-moved-warning`).
+
+**Decision red team: cuánto se guarda del ingreso a las consolas**
+
+Alternativas: no guardar la IP; guardar un código que cambia cada día, que no sirve para ver si dos ingresos vienen del mismo
+lugar; borrarla a los 30 días (elegida).
+
+1. ¿Y si un ingreso ajeno se descubre después? Trade-off T102.
+2. ¿Y si alguien escribe otra cosa en la casilla del nombre? Fixed: el nombre de un ingreso fallido que nunca fue de
+   una cuenta no se guarda (`geo_console.test.mjs`).
+3. ¿Y si nadie entra y la limpieza no corre? Fixed: la mueven también la lectura diaria y el envío de cada hora.
+4. ¿Y si la limpieza falla? Fixed: va aparte; el ingreso y la lectura salen igual y se reintenta.
+5. ¿Y si el secreto de cuentas está mal pegado y parece que no existe ninguna? Fixed: sin cuentas no se borra ningún
+   nombre.
+
+**Lo que pidieron las revisiones (QRE, SEC+PRL, ADV+UXA y DOM, sin veto), y se hizo:** la consola dice «No se aplica» de una
+corrección retenida y se la deja pendiente a quien administra; sin cuentas legibles la API responde 503 y vale la publicación
+anterior; una corrección sin la marca de quién la hizo (la primera publicación lee la consola anterior) se retiene sin culpar a
+nadie; el «peligro inminente» del COEN también es un aviso; el lugar que puso una corrección retenida no se reusa; los plazos se
+prueban con días escritos a mano, a los dos lados del límite; y el aviso de ingreso dice que las copias de seguridad tardan más.
+
+**Queda pendiente:** que un intento rechazado sobre un aviso oficial deje rastro en el registro de cambios, y que un revisor pueda
+proponer un lugar que espere el visto bueno.
+
 ## 2026-12-25 · El nivel es del lugar y del día, en todo el Boletín
 
 Ocho personas simuladas usaron todas las pestañas en copias locales. La que hizo de vecina de un departamento amarillo

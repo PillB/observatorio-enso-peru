@@ -94,7 +94,8 @@ def console(request):
     if not (site / "data" / "geo" / "items.json").exists():
         pytest.fail(f"{site}/data/geo/items.json no existe: genere la publicación antes")
     node = _need_node()
-    users = {"revisor01": {"hash": geo_users.hash_password("clave-revisor-1"), "role": "tester"}}
+    users = {"revisor01": {"hash": geo_users.hash_password("clave-revisor-1"), "role": "tester"},
+             "pablo": {"hash": geo_users.hash_password("clave-admin-123"), "role": "admin"}}
     port = _free_port()
     proc = subprocess.Popen([node, str(JS / "dev-server.mjs"), "--site", str(site), "--port", str(port)],
                             env=dict(os.environ, GEO_USERS=json.dumps(users)), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -139,7 +140,7 @@ def test_reviewer_logs_in_corrects_a_place_and_sees_the_history(console, browser
         expect(page.get_by_text("revisor01")).to_be_visible()
         expect(page.get_by_role("tab", name=re.compile("Por revisar"))).to_have_attribute("aria-selected", "true")
         page.get_by_role("tab", name=re.compile("^Todas")).click()
-        first = page.locator(".gc-item").first
+        first = page.locator(".gc-item", has=page.get_by_role("button", name="Corregir…")).first  # no un aviso oficial
         expect(first).to_be_visible()
         title = first.locator("h2").inner_text()
         first.get_by_role("button", name="Corregir…").click()
@@ -214,7 +215,8 @@ def test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once(console
         page.get_by_role("button", name="Ingresar").click()
         page.get_by_role("tab", name=re.compile("^Todas")).click()
         # Una nota que la otra prueba no corrigió.
-        card = page.locator(".gc-item", has_not=page.locator(".gc-fix")).first
+        card = page.locator(".gc-item", has_not=page.locator(".gc-fix")).filter(
+            has=page.get_by_role("button", name="No es del Perú")).first
         title = card.locator("h2").inner_text()
         card.get_by_role("button", name="No es del Perú").click()
         card = page.locator(".gc-item", has_text=title).first
@@ -224,5 +226,69 @@ def test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once(console
         item = sent[0]["item"]
         hist = page.request.get(console + f"api/geo/corrections?item={item}").json()
         assert len(hist["corrections"]) == 1, hist
+    finally:
+        ctx.close()
+
+
+def _show(page, card):
+    """La lista sale por partes: pide más hasta que la tarjeta aparece."""
+    more = page.get_by_role("button", name=re.compile("más"))
+    while not card.count() and more.is_visible():
+        more.click()
+
+
+@pytest.mark.browser
+def test_only_the_admin_gets_buttons_on_an_official_warning(console, browser):
+    """Una cuenta revisora ve el aviso oficial y por qué no puede tocarlo; no le quedan pendientes que no puede resolver.
+    Si manda la corrección por fuera de la página, la API la rechaza. La cuenta que administra sí tiene los botones."""
+    pw = pytest.importorskip("playwright.sync_api")
+    expect = pw.expect
+
+    def enter(user, password):
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+        page = ctx.new_page()
+        page.goto(console + "admin/")
+        page.get_by_label("Usuario").fill(user)
+        page.get_by_label("Contraseña").fill(password)
+        page.get_by_role("button", name="Ingresar").click()
+        page.get_by_role("tab", name=re.compile("^Todas")).click()
+        return ctx, page
+
+    ctx, page = enter("revisor01", "clave-revisor-1")
+    try:
+        ids = page.request.get(console + "data/geo/official.json").json()["ids"]
+        assert ids, "la publicación de prueba trae avisos oficiales"
+        card = page.locator(f'.gc-item[data-id="{ids[0]}"]')
+        _show(page, card)
+        expect(card).to_contain_text("solo la cuenta que administra")
+        assert card.get_by_role("button").all_inner_texts() == ["Historial"]
+        sent = page.evaluate("""(item) => fetch('/api/geo/corrections', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ item, action: 'none', expectedRev: 0 }) }).then((r) => r.status)""", ids[0])
+        assert sent == 403
+        page.get_by_role("tab", name=re.compile("Por revisar")).click()
+        assert page.locator(".gc-item", has_text="solo la cuenta que administra").count() == 0
+    finally:
+        ctx.close()
+    ctx, page = enter("pablo", "clave-admin-123")
+    try:
+        card = page.locator(f'.gc-item[data-id="{ids[0]}"]')
+        _show(page, card)
+        expect(card.get_by_role("button", name="Corregir…")).to_be_visible()
+        card.get_by_role("button", name="Nacional / sin lugar").click()
+        expect(card.locator(".gc-fix")).to_contain_text("Se aplicará en la próxima actualización")
+        # Una corrección vieja de una cuenta revisora sobre un aviso: no se aplica, se dice, y le queda pendiente a ella.
+        def reviewers(route):
+            got = route.fetch().json()
+            for c in got["corrections"]:
+                c.update(username="revisor01", admin=False)
+            route.fulfill(json=got)
+
+        page.route("**/api/geo/corrections*", reviewers)
+        page.reload()
+        expect(page.get_by_role("tab", name=re.compile("Por revisar"))).to_have_attribute("aria-selected", "true")
+        expect(page.locator(".gc-item").first).to_be_visible()
+        _show(page, card)
+        expect(card.locator(".gc-fix")).to_contain_text("No se aplica")
+        expect(card.get_by_role("button", name="Deshacer corrección")).to_be_visible()
     finally:
         ctx.close()
