@@ -165,7 +165,7 @@ muestra su explicación completa.
 | 41 | Descarga en GitHub Actions (Fetcher) → Lectura de fuentes oficiales |  | **respuesta con procedencia.** Cada respuesta llega con cuerpo, canal, URL, fecha de copia, sha256 e intentos; si todo falló, llega el error con los intentos. |
 | 42 | Publicación anterior (data/ en vivo) → Lectura de fuentes oficiales | cada corrida | **último dato válido.** Se lee sources/&lt;id>.json de la publicación anterior para comparar la huella del formato. Si la fuente falla, se reutiliza ese dato con su fecha real, marcado carried. Si la fuente falla y ese archivo tampoco se pudo leer, se anota previous-unreachable: la publicación sale sin dato de la fuente. |
 | 43 | Lectura de fuentes oficiales → Series, estados y señal GRD |  | **datos y comunicado.** Los datos de las 19 fuentes, frescos o arrastrados, y el último comunicado del ENFEN pasan a armar las series, el semanal y los estados oficiales. |
-| 44 | Datos de referencia: lugares y umbrales → Series, estados y señal GRD |  | **umbrales GRD.** Cada indicador recibe su color GRD según expert-grd-image-v1.yaml. Un valor entre intervalos queda «sin clasificación», nunca normal. Las categorías ICEN están fijas en signals.py. |
+| 44 | Datos de referencia: lugares y umbrales → Series, estados y señal GRD |  | **umbrales GRD.** Cada indicador recibe su color GRD según expert-grd-image-v1.yaml. Un valor entre intervalos queda «sin clasificación», nunca normal, y los vientos van sin color mientras la política no los dé por confirmados. Las categorías ICEN están fijas en signals.py. |
 | 45 | Series, estados y señal GRD → Escritura y validación de la publicación |  | **series, estados y señal GRD.** Las series, el semanal, los estados de ENFEN y NOAA, los eventos ICEN y la señal GRD van a series.json, weekly.json, los CSV y dashboard.json. |
 | 46 | Descarga en GitHub Actions (Fetcher) → Noticias y alertas: lectura y filtro | diario 23:37 Lima, tras las fuentes oficiales | **cuerpos de los feeds.** Los feeds se bajan con dos clientes propios (normal, y de un solo intento para los reader) que comparten las copias del Perú y de n8n, pero nunca usan el Internet Archive. |
 | 47 | Caché de Actions: feeds reader → Noticias y alertas: lectura y filtro | solo corridas de main | **estado reader (lee y guarda).** Al empezar se restaura cuándo se pidió cada feed reader y sus notas sin publicar. Sin caché no se piden, salvo en la primera publicación. Cada pedido se anota antes de hacerlo y el estado se guarda al final aunque la corrida falle. |
@@ -1220,7 +1220,7 @@ _In English: [anexos/a14-en.svg](anexos/a14-en.svg)._
   cookies). En GitHub Pages no hay API: las consolas quedan sin servidor, el
   boletín no ofrece suscripción y el sitio no manda nada.
 - **El color de un aviso es el nivel que dio su institución, para hoy.** El
-  observatorio no asigna niveles: el de los avisos meteorológicos del SENAMHI
+  observatorio decide qué lugares se pintan, no el nivel: el de los avisos meteorológicos del SENAMHI
   sale, desde el 17 de diciembre de 2026, de los mapas diarios de su GeoServer
   (IDESEP), distrito por distrito; el sitio pinta el nivel de los días ya
   empezados en Lima y raya encima uno más alto que viene. Un aviso sin nivel

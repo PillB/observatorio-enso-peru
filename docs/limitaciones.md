@@ -36,6 +36,10 @@ La tabla tiene huecos (por ejemplo, entre +0,5 y +1,3 °C de TSM costera).
 Esos valores quedan sin clasificar hasta que el equipo los defina. La
 política está en estado borrador.
 
+La regla de vientos no se aplica: la política pide confirmarla antes, y el
+índice «costero» mide el Pacífico oriental abierto (135°O–120°O), no la costa
+del Perú. Se muestra el viento y su dirección, sin color.
+
 ## SOI Troup
 
 Se calcula con la base 1951–1992 de las presiones del CPC; BoM usa

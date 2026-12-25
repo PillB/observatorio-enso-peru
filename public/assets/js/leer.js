@@ -43,7 +43,7 @@ export const GUIDES = {
   },
   'grd-h': {
     que: 'La tabla de umbrales del equipo de gestión del riesgo aplicada a los datos de hoy. Es una señal operativa interna, no un estado oficial.',
-    colores: [['ok', 'Normal: el valor está dentro del rango normal de la tabla.'], ['watch', 'Amarilla: pasó el primer umbral.'], ['alert', 'Roja: pasó el umbral de activación.'], ['na', 'Sin clasificación: el valor cae en un intervalo que la tabla no define (no es verde). No disponible: el dato venció o falta.']],
+    colores: [['ok', 'Normal: el valor está dentro del rango normal de la tabla.'], ['watch', 'Amarilla: pasó el primer umbral.'], ['alert', 'Roja: pasó el umbral de activación.'], ['na', 'Sin clasificación: el valor cae en un intervalo que la tabla no define (no es verde). Regla por confirmar: el equipo GRD aún no define cómo aplicarla (vientos). No disponible: el dato venció o falta.']],
     valores: ['La última columna cita los umbrales de la tabla para ese indicador, y debajo por qué quedó en ese nivel.', 'Cada fila dice de qué periodo es el dato y enlaza a su fuente.'],
     ojo: 'La política está en borrador. Un dato vencido nunca enciende un color.',
   },
@@ -90,9 +90,10 @@ export const GUIDES = {
   'ch-weekly-h': { que: 'La anomalía semanal de la temperatura del mar en las cuatro regiones Niño.', valores: [ANOM, 'Cada color es una región; la leyenda del gráfico dice cuál.', HOVER], ojo: 'Los valores semanales saltan más que los mensuales: mire la tendencia.' },
   'ch-monthly-h': { que: 'La anomalía mensual de la temperatura del mar en las cuatro regiones Niño.', valores: [ANOM, 'Sirve para comparar con los índices oficiales, que también son mensuales o trimestrales.', HOVER], ojo: NEITHER },
   'wind-h': {
-    que: 'Los vientos alisios soplan de este a oeste sobre el Pacífico ecuatorial. Las tarjetas dan su anomalía a 850 hPa (unos 1500 m de altura).',
-    colores: [['warm', 'Negativo: alisios más débiles que lo normal, o viento del oeste. Favorece el calentamiento (El Niño).'], ['cool', 'Positivo: alisios más fuertes que lo normal. Favorece el enfriamiento (La Niña).']],
-    ojo: 'Aquí el signo se lee al revés que en la temperatura: lo negativo es lo que acompaña a El Niño.',
+    que: 'Los vientos alisios soplan de este a oeste sobre el Pacífico ecuatorial. Las tarjetas dan el viento promedio del mes a 850 hPa (unos 1500 m de altura), no su anomalía.',
+    colores: [['warm', 'Negativo: viento del oeste, contrario a los alisios. Acompaña a El Niño.']],
+    valores: ['Positivo: viento del este, la dirección de los alisios. Puede ser positivo y aun así más débil que lo normal: eso lo dice la anomalía, en el gráfico de abajo.'],
+    ojo: 'Es un índice de altura sobre el océano abierto; el más cercano al Perú termina en 120°O, a más de 4000 km de la costa.',
   },
   'ch-wind-h': {
     que: 'La anomalía mensual de los alisios en tres zonas del Pacífico ecuatorial.',
@@ -152,7 +153,7 @@ export const GUIDES = {
     colores: [['alert', 'En color: la provincia tuvo registros en ese evento.'], ['na', 'En gris: sin registros en las fuentes de ese evento.']],
     valores: ['Solo dice si hubo registros, no cuántos: cada evento viene de fuentes distintas y no se pueden comparar cantidades.', 'Lo útil es qué provincias se repiten de un evento a otro: están en la lista de abajo.'],
   },
-  'hz-rank-h': { que: 'Las provincias ordenadas por la cantidad de años en que tuvieron daños entre 1970 y 2015.', valores: ['Cuenta años, no eventos: una provincia con daños en 30 de 46 años los sufre casi todos los años.', 'La barra más larga es la provincia con daños más frecuentes, no necesariamente los más graves.'], ojo: 'Es frecuencia histórica, no un pronóstico.' },
+  'hz-rank-h': { que: 'Las provincias ordenadas por la cantidad de años en que tuvieron daños entre 1970 y 2015.', valores: ['Cuenta años, no eventos: una provincia con daños en 30 de 45 temporadas los tuvo en dos de cada tres.', 'La barra más larga es la provincia con daños más frecuentes, no necesariamente los más graves.'], ojo: 'Es frecuencia histórica, no un pronóstico.' },
   'hz-tbl-h': { que: 'Los registros del catálogo que cumplen los filtros del mapa, uno por fila.', valores: ['Las 13 primeras columnas son las del tablero del equipo de prevención. Una celda vacía quiere decir que la fuente no trae ese dato, no que sea cero.', 'El botón de descarga baja exactamente lo que se ve con los filtros puestos.'] },
   // --- Mi zona ----------------------------------------------------------------------------------------------------
   'zn-hoy': { que: 'Los avisos oficiales vigentes o próximos que tocan el lugar elegido.', colores: [['alert', 'Rojo: el nivel más alto que da la institución.'], ['orange', 'Naranja: nivel intermedio.'], ['watch', 'Amarillo: el primer nivel.'], ['na', 'Gris: la fuente no dio un nivel.']], ojo: 'Que no haya avisos no quiere decir que no haya peligro: abajo se dice qué fuentes respondieron hoy.' },
@@ -170,7 +171,7 @@ export const GUIDES = {
   },
   // --- Noticias ---------------------------------------------------------------------------------------------------
   'amap-h': {
-    que: 'Los avisos oficiales vigentes y próximos por departamento. El nivel es el que dio cada institución: el observatorio no asigna niveles.',
+    que: 'Los avisos oficiales vigentes y próximos por departamento. El nivel de cada aviso es el que dio su institución.',
     colores: [['alert', 'Rojo: el nivel más alto de la institución.'], ['orange', 'Naranja: intermedio.'], ['watch', 'Amarillo: el primer nivel.'], ['na', 'Gris: aviso sin nivel de aviso (verde, un reporte, una institución sin escala de niveles o un boletín de varios niveles: la etiqueta de cada aviso dice cuál), o solo reportes y avisos pasados.']],
     valores: ['Cada departamento lleva el color de su aviso más alto. Pase el puntero para ver cuáles son y tóquelo para filtrar la lista de abajo.', 'Los filtros eligen el momento (vigentes, próximos, pasados), el nivel y la antigüedad.'],
     ojo: 'Un departamento sin color no está «a salvo»: puede que su fuente no haya respondido hoy. La línea bajo la lista dice cuáles se leyeron.',

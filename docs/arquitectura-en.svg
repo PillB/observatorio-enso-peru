@@ -399,7 +399,7 @@
     <text class="ar-t" x="1206" y="333.1" font-size="10.5" text-anchor="middle">43</text>
   </g>
   <g class="ar-edge" id="af-e-44" data-edge="44" data-from="reference-data" data-to="builder" tabindex="0">
-    <title>44. Reference data: places and thresholds → Series, statuses and GRD signal: GRD thresholds. Each indicator gets its GRD colour from expert-grd-image-v1.yaml. A value between intervals is &#x27;unclassified&#x27;, never normal. ICEN categories are fixed in signals.py.</title>
+    <title>44. Reference data: places and thresholds → Series, statuses and GRD signal: GRD thresholds. Each indicator gets its GRD colour from expert-grd-image-v1.yaml. A value between intervals is &#x27;unclassified&#x27;, never normal, and winds get no colour until the policy marks them as confirmed. ICEN categories are fixed in signals.py.</title>
     <path class="ar-e ar-e-data" d="M976 1296 L1014 1296 Q1020 1296 1020 1290 L1020 426 Q1020 420 1026 420 L1089 420" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="1020" cy="858" r="9"/>
     <text class="ar-t" x="1020" y="861.8" font-size="10.5" text-anchor="middle">44</text>
@@ -1953,229 +1953,230 @@
   <text class="ar-t" x="619.3" y="3391.3" font-size="11.5">GRD thresholds</text>
   <text class="ar-m" x="619.3" y="3405.3" font-size="10.5">Reference data: places and thresholds → Series, statuses and GRD signal</text>
   <text class="ar-s" x="619.3" y="3420.3" font-size="11">Each indicator gets its GRD colour from expert-grd-image-v1.yaml. A value between</text>
-  <text class="ar-s" x="619.3" y="3435.3" font-size="11">intervals is &#x27;unclassified&#x27;, never normal. ICEN categories are fixed in signals.py.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="3458.3" r="9"/>
-  <text class="ar-t" x="599.3" y="3462.1" font-size="10.5" text-anchor="middle">45</text>
-  <text class="ar-t" x="619.3" y="3462.3" font-size="11.5">series, statuses, GRD signal</text>
-  <text class="ar-m" x="619.3" y="3476.3" font-size="10.5">Series, statuses and GRD signal → Publication write and validation</text>
-  <text class="ar-s" x="619.3" y="3491.3" font-size="11">The series, weekly data, ENFEN and NOAA statuses, ICEN events and the GRD signal go into</text>
-  <text class="ar-s" x="619.3" y="3506.3" font-size="11">series.json, weekly.json, the CSVs and dashboard.json.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="3529.3" r="9"/>
-  <text class="ar-t" x="599.3" y="3533.1" font-size="10.5" text-anchor="middle">46</text>
-  <text class="ar-t" x="619.3" y="3533.3" font-size="11.5">feed bodies</text>
-  <text class="ar-m" x="619.3" y="3547.3" font-size="10.5">Download in GitHub Actions (Fetcher) → News and alerts: reading and filtering · daily 23:37</text>
-  <text class="ar-m" x="619.3" y="3561.3" font-size="10.5">Lima, after the official sources</text>
-  <text class="ar-s" x="619.3" y="3576.3" font-size="11">Feeds are downloaded with two dedicated clients (normal, and single-try for reader feeds)</text>
-  <text class="ar-s" x="619.3" y="3591.3" font-size="11">that share the Peru and n8n copies but never use the Internet Archive.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="3614.3" r="9"/>
-  <text class="ar-t" x="599.3" y="3618.1" font-size="10.5" text-anchor="middle">47</text>
-  <text class="ar-t" x="619.3" y="3618.3" font-size="11.5">reader state (read and save)</text>
-  <text class="ar-m" x="619.3" y="3632.3" font-size="10.5">Actions cache: reader feeds → News and alerts: reading and filtering · main runs only</text>
-  <text class="ar-s" x="619.3" y="3647.3" font-size="11">At start it restores when each reader feed was last requested and its unpublished items.</text>
-  <text class="ar-s" x="619.3" y="3662.3" font-size="11">Without the cache they are not requested, except on the first publication. Each request is</text>
-  <text class="ar-s" x="619.3" y="3677.3" font-size="11">noted before it is made and the state is saved at the end even if the run fails.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="3700.3" r="9"/>
-  <text class="ar-t" x="599.3" y="3704.1" font-size="10.5" text-anchor="middle">48</text>
-  <text class="ar-t" x="619.3" y="3704.3" font-size="11.5">previous feed status</text>
-  <text class="ar-m" x="619.3" y="3718.3" font-size="10.5">Previous publication (live data/) → News and alerts: reading and filtering</text>
-  <text class="ar-s" x="619.3" y="3733.3" font-size="11">The previous publication&#x27;s news/feeds.json is read (3 tries): together with the cache it gives</text>
-  <text class="ar-s" x="619.3" y="3748.3" font-size="11">each reader feed&#x27;s last request time, so none is repeated within 20 h.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="3771.3" r="9"/>
-  <text class="ar-t" x="599.3" y="3775.1" font-size="10.5" text-anchor="middle">49</text>
-  <text class="ar-t" x="619.3" y="3775.3" font-size="11.5">new placed items</text>
-  <text class="ar-m" x="619.3" y="3789.3" font-size="10.5">News and alerts: reading and filtering → Append-only news history</text>
-  <text class="ar-s" x="619.3" y="3804.3" font-size="11">Today&#x27;s relevant items and still-unpublished reader-feed items, with their hazards and</text>
-  <text class="ar-s" x="619.3" y="3819.3" font-size="11">place, are appended to the history if their id is new.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="3842.3" r="9"/>
-  <text class="ar-t" x="599.3" y="3846.1" font-size="10.5" text-anchor="middle">50</text>
-  <text class="ar-t" x="619.3" y="3846.3" font-size="11.5">previous history</text>
-  <text class="ar-m" x="619.3" y="3860.3" font-size="10.5">Previous publication (live data/) → Append-only news history</text>
-  <text class="ar-s" x="619.3" y="3875.3" font-size="11">news/items.jsonl is read (up to 3 tries on server errors). If it arrives, it is completed from the</text>
-  <text class="ar-s" x="619.3" y="3890.3" font-size="11">data-archive copy; if not, it is rebuilt from that copy or, without one, flagged restarted.</text>
-  <circle class="ar-badge ar-e-fallback" cx="599.3" cy="3913.3" r="9"/>
-  <text class="ar-t" x="599.3" y="3917.1" font-size="10.5" text-anchor="middle">51</text>
-  <text class="ar-t" x="619.3" y="3917.3" font-size="11.5">full history copy</text>
-  <text class="ar-m" x="619.3" y="3931.3" font-size="10.5">data-archive branch → Append-only news history · at the start of every run</text>
-  <text class="ar-s" x="619.3" y="3946.3" font-size="11">Before the pipeline, sources/news/items.jsonl.gz is downloaded via the GitHub API. It is used</text>
-  <text class="ar-s" x="619.3" y="3961.3" font-size="11">to add missing items or rebuild the history if the site did not serve it.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="3984.3" r="9"/>
-  <text class="ar-t" x="599.3" y="3988.1" font-size="10.5" text-anchor="middle">52</text>
-  <text class="ar-t" x="619.3" y="3988.3" font-size="11.5">the whole history</text>
-  <text class="ar-m" x="619.3" y="4002.3" font-size="10.5">Append-only news history → Placement and place corrections</text>
-  <text class="ar-s" x="619.3" y="4017.3" font-size="11">The whole history, old and new, is re-placed and corrected in one go; the stored JSONL text</text>
-  <text class="ar-s" x="619.3" y="4032.3" font-size="11">does not change.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="4055.3" r="9"/>
-  <text class="ar-t" x="599.3" y="4059.1" font-size="10.5" text-anchor="middle">53</text>
-  <text class="ar-t" x="619.3" y="4059.3" font-size="11.5">UBIGEO and boundaries</text>
-  <text class="ar-m" x="619.3" y="4073.3" font-size="10.5">Reference data: places and thresholds → Placement and place corrections</text>
-  <text class="ar-s" x="619.3" y="4088.3" font-size="11">INEI names let a place be recognised in the text, and IGN boundaries tell which district,</text>
-  <text class="ar-s" x="619.3" y="4103.3" font-size="11">province or department a coordinate falls in.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="4126.3" r="9"/>
-  <text class="ar-t" x="599.3" y="4130.1" font-size="10.5" text-anchor="middle">54</text>
-  <text class="ar-t" x="619.3" y="4130.3" font-size="11.5">current corrections</text>
-  <text class="ar-m" x="619.3" y="4144.3" font-size="10.5">Places console (/admin/) → Placement and place corrections · every run, only with</text>
-  <text class="ar-m" x="619.3" y="4158.3" font-size="10.5">DEPLOY_TARGET=cloudflare</text>
-  <text class="ar-s" x="619.3" y="4173.3" font-size="11">With Cloudflare, the pipeline requests GET /api/geo/overrides (20 s timeout) and applies</text>
-  <text class="ar-s" x="619.3" y="4188.3" font-size="11">each item&#x27;s latest correction. With GitHub Pages there is no console and this step does not</text>
-  <text class="ar-s" x="619.3" y="4203.3" font-size="11">happen.</text>
-  <circle class="ar-badge ar-e-fallback" cx="599.3" cy="4226.3" r="9"/>
-  <text class="ar-t" x="599.3" y="4230.1" font-size="10.5" text-anchor="middle">55</text>
-  <text class="ar-t" x="619.3" y="4230.3" font-size="11.5">previous corrections</text>
-  <text class="ar-m" x="619.3" y="4244.3" font-size="10.5">Previous publication (live data/) → Placement and place corrections</text>
-  <text class="ar-s" x="619.3" y="4259.3" font-size="11">If the console is absent or does not answer, the previous publication&#x27;s geo/overrides.json is</text>
-  <text class="ar-s" x="619.3" y="4274.3" font-size="11">used; if that cannot be read either, none is applied (they stay stored in D1).</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="4297.3" r="9"/>
-  <text class="ar-t" x="599.3" y="4301.1" font-size="10.5" text-anchor="middle">56</text>
-  <text class="ar-t" x="619.3" y="4301.3" font-size="11.5">items, clusters, alerts</text>
-  <text class="ar-m" x="619.3" y="4315.3" font-size="10.5">Placement and place corrections → Publication write and validation</text>
-  <text class="ar-s" x="619.3" y="4330.3" font-size="11">The history goes on as stored and, with corrected places, items.csv, the 14-day clusters, the</text>
-  <text class="ar-s" x="619.3" y="4345.3" font-size="11">7-day alerts for feed.json (with their map detail: zones, ravine districts, stations, epicentres,</text>
-  <text class="ar-s" x="619.3" y="4360.3" font-size="11">volcanoes, fires and populated places) and the geo/ files for the console.</text>
-  <circle class="ar-badge ar-e-fallback" cx="599.3" cy="4383.3" r="9"/>
-  <text class="ar-t" x="599.3" y="4387.1" font-size="10.5" text-anchor="middle">57</text>
-  <text class="ar-t" x="619.3" y="4387.3" font-size="11.5">previous copies and news</text>
-  <text class="ar-m" x="619.3" y="4401.3" font-size="10.5">Previous publication (live data/) → Publication write and validation</text>
-  <text class="ar-s" x="619.3" y="4416.3" font-size="11">If a source did not answer, the archived copy the previous publication had is republished. If</text>
-  <text class="ar-s" x="619.3" y="4431.3" font-size="11">news reading failed, its news/ and geo/ are reused with carriedFrom. If a copy could not be</text>
-  <text class="ar-s" x="619.3" y="4446.3" font-size="11">read, archive-carry-failed is logged and it goes out without that link; the communiqué and</text>
-  <text class="ar-s" x="619.3" y="4461.3" font-size="11">the report also drop its path, so the next run does not look for it.</text>
-  <circle class="ar-badge ar-e-control" cx="599.3" cy="4484.3" r="9"/>
-  <text class="ar-t" x="599.3" y="4488.1" font-size="10.5" text-anchor="middle">58</text>
-  <text class="ar-t" x="619.3" y="4488.3" font-size="11.5">failures, carries, format</text>
-  <text class="ar-m" x="619.3" y="4502.3" font-size="10.5">Official source reading → Incident log</text>
-  <text class="ar-s" x="619.3" y="4517.3" font-size="11">It logs unreachable (error for critical sources), format-drift, format-changed, carried-forward</text>
-  <text class="ar-s" x="619.3" y="4532.3" font-size="11">and communique-unread, outlook-unread (the communiqué outlook could not be read) and</text>
-  <text class="ar-s" x="619.3" y="4547.3" font-size="11">informe-* (the technical report was not downloaded, could not be read or part of it failed</text>
-  <text class="ar-s" x="619.3" y="4562.3" font-size="11">validation; when no route answers it is only a warning). When the newest communiqué or</text>
-  <text class="ar-s" x="619.3" y="4577.3" font-size="11">its report cannot be downloaded by any route, manual-download-needed (warning) lists</text>
-  <text class="ar-s" x="619.3" y="4592.3" font-size="11">them for the documents console.</text>
-  <circle class="ar-badge ar-e-control" cx="599.3" cy="4615.3" r="9"/>
-  <text class="ar-t" x="599.3" y="4619.1" font-size="10.5" text-anchor="middle">59</text>
-  <text class="ar-t" x="619.3" y="4619.3" font-size="11.5">stale data and statuses</text>
-  <text class="ar-m" x="619.3" y="4633.3" font-size="10.5">Series, statuses and GRD signal → Incident log</text>
-  <text class="ar-s" x="619.3" y="4648.3" font-size="11">It logs stale-&lt;series&gt; and stale-weekly (data past its deadline), official-overdue (the</text>
-  <text class="ar-s" x="619.3" y="4663.3" font-size="11">expected NOAA or ENFEN bulletin did not arrive), newer-communique-unparsed (a newer</text>
-  <text class="ar-s" x="619.3" y="4678.3" font-size="11">communiqué could not be read), status-unknown (error: no ENFEN status),</text>
-  <text class="ar-s" x="619.3" y="4693.3" font-size="11">informe-icen-mismatch (the technical report&#x27;s ICEN differs from IGP&#x27;s) and late-&lt;item&gt; (the</text>
-  <text class="ar-s" x="619.3" y="4708.3" font-size="11">next one was due and has not arrived).</text>
-  <circle class="ar-badge ar-e-control" cx="599.3" cy="4731.3" r="9"/>
-  <text class="ar-t" x="599.3" y="4735.1" font-size="10.5" text-anchor="middle">60</text>
-  <text class="ar-t" x="619.3" y="4735.3" font-size="11.5">Peru copy health</text>
-  <text class="ar-m" x="619.3" y="4749.3" font-size="10.5">data-peru branch → Incident log · every observatory.yml run</text>
-  <text class="ar-s" x="619.3" y="4764.3" font-size="11">At start the pipeline reads data-peru&#x27;s index.json and heartbeat.json and logs relay-missing,</text>
-  <text class="ar-s" x="619.3" y="4779.3" font-size="11">relay-stale (over 36 h), relay-sources-down, relay-goal-missed (with each document&#x27;s</text>
-  <text class="ar-s" x="619.3" y="4794.3" font-size="11">cause), relay-token-expiring or relay-kit-outdated (a kit older than the site needs). That is</text>
-  <text class="ar-s" x="619.3" y="4809.3" font-size="11">how a machine that is off becomes an issue.</text>
-  <circle class="ar-badge ar-e-control" cx="599.3" cy="4832.3" r="9"/>
-  <text class="ar-t" x="599.3" y="4836.1" font-size="10.5" text-anchor="middle">61</text>
-  <text class="ar-t" x="619.3" y="4836.3" font-size="11.5">n8n copy health</text>
-  <text class="ar-m" x="619.3" y="4850.3" font-size="10.5">data-n8n branch → Incident log · every observatory.yml run</text>
-  <text class="ar-s" x="619.3" y="4865.3" font-size="11">The same with data-n8n: relay-n8n-missing, relay-n8n-stale (over 36 h),</text>
-  <text class="ar-s" x="619.3" y="4880.3" font-size="11">relay-n8n-sources-down or relay-token-expiring (n8n&#x27;s GitHub credential expires in under 21</text>
-  <text class="ar-s" x="619.3" y="4895.3" font-size="11">days). That is how a stopped n8n flow becomes an issue.</text>
-  <circle class="ar-badge ar-e-control" cx="599.3" cy="4918.3" r="9"/>
-  <text class="ar-t" x="599.3" y="4922.1" font-size="10.5" text-anchor="middle">62</text>
-  <text class="ar-t" x="619.3" y="4922.3" font-size="11.5">news and history</text>
-  <text class="ar-m" x="619.3" y="4936.3" font-size="10.5">News and alerts: reading and filtering → Incident log</text>
-  <text class="ar-s" x="619.3" y="4951.3" font-size="11">The news stage logs feeds-reader-unknown, news-degraded, news-history-missing (error if</text>
-  <text class="ar-s" x="619.3" y="4966.3" font-size="11">there is no copy either), news-history-restored and site-file-large (any published file from 20</text>
-  <text class="ar-s" x="619.3" y="4981.3" font-size="11">MiB). They also become issues.</text>
-  <circle class="ar-badge ar-e-control" cx="599.3" cy="5004.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5008.1" font-size="10.5" text-anchor="middle">63</text>
-  <text class="ar-t" x="619.3" y="5008.3" font-size="11.5">failed corrections</text>
-  <text class="ar-m" x="619.3" y="5022.3" font-size="10.5">Placement and place corrections → Incident log</text>
-  <text class="ar-s" x="619.3" y="5037.3" font-size="11">It logs overrides-http (the console answered with an error), overrides-down (no answer),</text>
-  <text class="ar-s" x="619.3" y="5052.3" font-size="11">overrides-rejected (a correction has invalid codes), override-held-warning (a non-admin</text>
-  <text class="ar-s" x="619.3" y="5067.3" font-size="11">account asked to move an official warning: not applied) and override-moved-warning (the</text>
-  <text class="ar-s" x="619.3" y="5082.3" font-size="11">admin account moved it).</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="5105.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5109.1" font-size="10.5" text-anchor="middle">64</text>
-  <text class="ar-t" x="619.3" y="5109.3" font-size="11.5">incidents and health</text>
-  <text class="ar-m" x="619.3" y="5123.3" font-size="10.5">Incident log → Publication write and validation</text>
-  <text class="ar-s" x="619.3" y="5138.3" font-size="11">Incidents, the worst severity and the counts go to run-report.json; health.json marks</text>
-  <text class="ar-s" x="619.3" y="5153.3" font-size="11">degraded (on error or critical) and dashboard.json keeps the worst severity.</text>
-  <circle class="ar-badge ar-e-control" cx="599.3" cy="5176.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5180.1" font-size="10.5" text-anchor="middle">65</text>
-  <text class="ar-t" x="619.3" y="5180.3" font-size="11.5">critical: no deploy</text>
-  <text class="ar-m" x="619.3" y="5194.3" font-size="10.5">Incident log → Deploy and verification</text>
-  <text class="ar-s" x="619.3" y="5209.3" font-size="11">With --fail-on critical, a critical worst severity makes the pipeline step exit 1, the build fails</text>
-  <text class="ar-s" x="619.3" y="5224.3" font-size="11">and deploy does not run; the previous site stays live.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="5247.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5251.1" font-size="10.5" text-anchor="middle">66</text>
-  <text class="ar-t" x="619.3" y="5251.3" font-size="11.5">atomic swap of data/</text>
-  <text class="ar-m" x="619.3" y="5265.3" font-size="10.5">Publication write and validation → Published files (data/)</text>
-  <text class="ar-s" x="619.3" y="5280.3" font-size="11">If validation passes (same publicationId everywhere, sorted series, dashboard with official,</text>
-  <text class="ar-s" x="619.3" y="5295.3" font-size="11">series and grd), public/data is replaced in one move by the new folder.</text>
-  <circle class="ar-badge ar-e-trigger" cx="599.3" cy="5318.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5322.1" font-size="10.5" text-anchor="middle">67</text>
-  <text class="ar-t" x="619.3" y="5322.3" font-size="11.5">public/ ready to test</text>
-  <text class="ar-m" x="619.3" y="5336.3" font-size="10.5">Published files (data/) → Deploy and verification</text>
-  <text class="ar-s" x="619.3" y="5351.3" font-size="11">With data/ written, the build adapts the site&#x27;s addresses, runs the Chromium browser tests</text>
-  <text class="ar-s" x="619.3" y="5366.3" font-size="11">and uploads the site; if one of those steps fails, nothing is deployed.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="5389.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5393.1" font-size="10.5" text-anchor="middle">68</text>
-  <text class="ar-t" x="619.3" y="5393.3" font-size="11.5">publishes, verifies live</text>
-  <text class="ar-m" x="619.3" y="5407.3" font-size="10.5">Deploy and verification → Live site (SITE_URL) · after every successful build</text>
-  <text class="ar-s" x="619.3" y="5422.3" font-size="11">Uploads the whole site at once to GitHub Pages or Cloudflare Pages, and verify_live waits up</text>
-  <text class="ar-s" x="619.3" y="5437.3" font-size="11">to 10 min until dashboard.json and manifest.json carry the new publicationId.</text>
-  <circle class="ar-badge ar-e-control" cx="599.3" cy="5460.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5464.1" font-size="10.5" text-anchor="middle">69</text>
-  <text class="ar-t" x="619.3" y="5464.3" font-size="11.5">today&#x27;s is tomorrow&#x27;s previous</text>
-  <text class="ar-m" x="619.3" y="5478.3" font-size="10.5">Live site (SITE_URL) → Previous publication (live data/) · in the next run</text>
-  <text class="ar-s" x="619.3" y="5493.3" font-size="11">What the site serves today under data/ is what the next run reads with --previous to carry</text>
-  <text class="ar-s" x="619.3" y="5508.3" font-size="11">data over and continue the history.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="5531.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5535.1" font-size="10.5" text-anchor="middle">70</text>
-  <text class="ar-t" x="619.3" y="5535.3" font-size="11.5">serves pages and data</text>
-  <text class="ar-m" x="619.3" y="5549.3" font-size="10.5">Live site (SITE_URL) → Website (13 views)</text>
-  <text class="ar-s" x="619.3" y="5564.3" font-size="11">The host serves index.html, assets/ and data/. The page first fetches dashboard.json and</text>
-  <text class="ar-s" x="619.3" y="5579.3" font-size="11">then each file with the same publicationId.</text>
-  <circle class="ar-badge ar-e-human" cx="599.3" cy="5602.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5606.1" font-size="10.5" text-anchor="middle">71</text>
-  <text class="ar-t" x="619.3" y="5606.3" font-size="11.5">opens the site or downloads</text>
-  <text class="ar-m" x="619.3" y="5620.3" font-size="10.5">Public → Website (13 views)</text>
-  <text class="ar-s" x="619.3" y="5635.3" font-size="11">Anyone opens the page or downloads the CSV and JSON in data/ directly; from each value</text>
-  <text class="ar-s" x="619.3" y="5650.3" font-size="11">they can go to the live source or the archived copy.</text>
-  <circle class="ar-badge ar-e-trigger" cx="599.3" cy="5673.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5677.1" font-size="10.5" text-anchor="middle">72</text>
-  <text class="ar-t" x="619.3" y="5677.3" font-size="11.5">after a good build on main</text>
-  <text class="ar-m" x="619.3" y="5691.3" font-size="10.5">Daily update (observatory.yml) → archive job · every main run whose build passes</text>
-  <text class="ar-s" x="619.3" y="5706.3" font-size="11">The build leaves the raw-sources artifact (7 days) with the new raw responses and the news</text>
-  <text class="ar-s" x="619.3" y="5721.3" font-size="11">history; the archive job downloads it in parallel with deploy.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="5744.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5748.1" font-size="10.5" text-anchor="middle">73</text>
-  <text class="ar-t" x="619.3" y="5748.3" font-size="11.5">append only, never deletes</text>
-  <text class="ar-m" x="619.3" y="5762.3" font-size="10.5">archive job → data-archive branch · after every successful build on main</text>
-  <text class="ar-s" x="619.3" y="5777.3" font-size="11">Adds the responses it lacked, appends the day&#x27;s items and merges the history with</text>
-  <text class="ar-s" x="619.3" y="5792.3" font-size="11">merge_history.py. Rejects commits with deletions and tries the push up to 3 times.</text>
-  <circle class="ar-badge ar-e-control" cx="599.3" cy="5815.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5819.1" font-size="10.5" text-anchor="middle">74</text>
-  <text class="ar-t" x="619.3" y="5819.3" font-size="11.5">run-report to issues</text>
-  <text class="ar-m" x="619.3" y="5833.3" font-size="10.5">Published files (data/) → Incident issues (incidente-datos) · at the end of every run, even a failed</text>
-  <text class="ar-m" x="619.3" y="5847.3" font-size="10.5">one (outside main, just the plan)</text>
-  <text class="ar-s" x="619.3" y="5862.3" font-size="11">The incidents job downloads run-report.json and opens, updates or closes one issue per</text>
-  <text class="ar-s" x="619.3" y="5877.3" font-size="11">fingerprint; a format-drift is not closed: it is commented once and waits for a person. If</text>
-  <text class="ar-s" x="619.3" y="5892.3" font-size="11">build, deploy or archive fail, it also opens &#x27;La actualización diaria falló&#x27;. All of this only on</text>
-  <text class="ar-s" x="619.3" y="5907.3" font-size="11">main; on another branch it shows what it would do.</text>
-  <circle class="ar-badge ar-e-human" cx="599.3" cy="5930.3" r="9"/>
-  <text class="ar-t" x="599.3" y="5934.1" font-size="10.5" text-anchor="middle">75</text>
-  <text class="ar-t" x="619.3" y="5934.3" font-size="11.5">alerts to review</text>
-  <text class="ar-m" x="619.3" y="5948.3" font-size="10.5">Incident issues (incidente-datos) → Maintainers and owner</text>
-  <text class="ar-s" x="619.3" y="5963.3" font-size="11">Maintainers see the open incidents labelled incidente-datos; they close by themselves once</text>
-  <text class="ar-s" x="619.3" y="5978.3" font-size="11">the problem stops appearing, except a format-drift: a person closes that one after checking</text>
-  <text class="ar-s" x="619.3" y="5993.3" font-size="11">the published values make sense.</text>
-  <circle class="ar-badge ar-e-data" cx="599.3" cy="6016.3" r="9"/>
-  <text class="ar-t" x="599.3" y="6020.1" font-size="10.5" text-anchor="middle">76</text>
-  <text class="ar-t" x="619.3" y="6020.3" font-size="11.5">reads dashboard.json</text>
-  <text class="ar-m" x="619.3" y="6034.3" font-size="10.5">Live site (SITE_URL) → GitHub watchdog (watchdog.yml) · 19:17, 01:17, 07:17 and 13:17 Lima</text>
-  <text class="ar-s" x="619.3" y="6049.3" font-size="11">Every 6 hours it fetches data/dashboard.json without cache and computes the publication</text>
-  <text class="ar-s" x="619.3" y="6064.3" font-size="11">age from generatedAt.</text>
-  <circle class="ar-badge ar-e-trigger" cx="599.3" cy="6087.3" r="9"/>
-  <text class="ar-t" x="599.3" y="6091.1" font-size="10.5" text-anchor="middle">77</text>
-  <text class="ar-t" x="619.3" y="6091.3" font-size="11.5">re-runs past 30 h</text>
-  <text class="ar-m" x="619.3" y="6105.3" font-size="10.5">GitHub watchdog (watchdog.yml) → Daily update (observatory.yml) · only if the site is behind</text>
-  <text class="ar-s" x="619.3" y="6120.3" font-size="11">If the publication is over 30 h old or unreadable, it starts the daily update on main, unless a</text>
-  <text class="ar-s" x="619.3" y="6135.3" font-size="11">main run is in progress or one was dispatched, by hand or by it, in the last 6 h.</text>
+  <text class="ar-s" x="619.3" y="3435.3" font-size="11">intervals is &#x27;unclassified&#x27;, never normal, and winds get no colour until the policy marks them</text>
+  <text class="ar-s" x="619.3" y="3450.3" font-size="11">as confirmed. ICEN categories are fixed in signals.py.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="3473.3" r="9"/>
+  <text class="ar-t" x="599.3" y="3477.1" font-size="10.5" text-anchor="middle">45</text>
+  <text class="ar-t" x="619.3" y="3477.3" font-size="11.5">series, statuses, GRD signal</text>
+  <text class="ar-m" x="619.3" y="3491.3" font-size="10.5">Series, statuses and GRD signal → Publication write and validation</text>
+  <text class="ar-s" x="619.3" y="3506.3" font-size="11">The series, weekly data, ENFEN and NOAA statuses, ICEN events and the GRD signal go into</text>
+  <text class="ar-s" x="619.3" y="3521.3" font-size="11">series.json, weekly.json, the CSVs and dashboard.json.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="3544.3" r="9"/>
+  <text class="ar-t" x="599.3" y="3548.1" font-size="10.5" text-anchor="middle">46</text>
+  <text class="ar-t" x="619.3" y="3548.3" font-size="11.5">feed bodies</text>
+  <text class="ar-m" x="619.3" y="3562.3" font-size="10.5">Download in GitHub Actions (Fetcher) → News and alerts: reading and filtering · daily 23:37</text>
+  <text class="ar-m" x="619.3" y="3576.3" font-size="10.5">Lima, after the official sources</text>
+  <text class="ar-s" x="619.3" y="3591.3" font-size="11">Feeds are downloaded with two dedicated clients (normal, and single-try for reader feeds)</text>
+  <text class="ar-s" x="619.3" y="3606.3" font-size="11">that share the Peru and n8n copies but never use the Internet Archive.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="3629.3" r="9"/>
+  <text class="ar-t" x="599.3" y="3633.1" font-size="10.5" text-anchor="middle">47</text>
+  <text class="ar-t" x="619.3" y="3633.3" font-size="11.5">reader state (read and save)</text>
+  <text class="ar-m" x="619.3" y="3647.3" font-size="10.5">Actions cache: reader feeds → News and alerts: reading and filtering · main runs only</text>
+  <text class="ar-s" x="619.3" y="3662.3" font-size="11">At start it restores when each reader feed was last requested and its unpublished items.</text>
+  <text class="ar-s" x="619.3" y="3677.3" font-size="11">Without the cache they are not requested, except on the first publication. Each request is</text>
+  <text class="ar-s" x="619.3" y="3692.3" font-size="11">noted before it is made and the state is saved at the end even if the run fails.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="3715.3" r="9"/>
+  <text class="ar-t" x="599.3" y="3719.1" font-size="10.5" text-anchor="middle">48</text>
+  <text class="ar-t" x="619.3" y="3719.3" font-size="11.5">previous feed status</text>
+  <text class="ar-m" x="619.3" y="3733.3" font-size="10.5">Previous publication (live data/) → News and alerts: reading and filtering</text>
+  <text class="ar-s" x="619.3" y="3748.3" font-size="11">The previous publication&#x27;s news/feeds.json is read (3 tries): together with the cache it gives</text>
+  <text class="ar-s" x="619.3" y="3763.3" font-size="11">each reader feed&#x27;s last request time, so none is repeated within 20 h.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="3786.3" r="9"/>
+  <text class="ar-t" x="599.3" y="3790.1" font-size="10.5" text-anchor="middle">49</text>
+  <text class="ar-t" x="619.3" y="3790.3" font-size="11.5">new placed items</text>
+  <text class="ar-m" x="619.3" y="3804.3" font-size="10.5">News and alerts: reading and filtering → Append-only news history</text>
+  <text class="ar-s" x="619.3" y="3819.3" font-size="11">Today&#x27;s relevant items and still-unpublished reader-feed items, with their hazards and</text>
+  <text class="ar-s" x="619.3" y="3834.3" font-size="11">place, are appended to the history if their id is new.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="3857.3" r="9"/>
+  <text class="ar-t" x="599.3" y="3861.1" font-size="10.5" text-anchor="middle">50</text>
+  <text class="ar-t" x="619.3" y="3861.3" font-size="11.5">previous history</text>
+  <text class="ar-m" x="619.3" y="3875.3" font-size="10.5">Previous publication (live data/) → Append-only news history</text>
+  <text class="ar-s" x="619.3" y="3890.3" font-size="11">news/items.jsonl is read (up to 3 tries on server errors). If it arrives, it is completed from the</text>
+  <text class="ar-s" x="619.3" y="3905.3" font-size="11">data-archive copy; if not, it is rebuilt from that copy or, without one, flagged restarted.</text>
+  <circle class="ar-badge ar-e-fallback" cx="599.3" cy="3928.3" r="9"/>
+  <text class="ar-t" x="599.3" y="3932.1" font-size="10.5" text-anchor="middle">51</text>
+  <text class="ar-t" x="619.3" y="3932.3" font-size="11.5">full history copy</text>
+  <text class="ar-m" x="619.3" y="3946.3" font-size="10.5">data-archive branch → Append-only news history · at the start of every run</text>
+  <text class="ar-s" x="619.3" y="3961.3" font-size="11">Before the pipeline, sources/news/items.jsonl.gz is downloaded via the GitHub API. It is used</text>
+  <text class="ar-s" x="619.3" y="3976.3" font-size="11">to add missing items or rebuild the history if the site did not serve it.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="3999.3" r="9"/>
+  <text class="ar-t" x="599.3" y="4003.1" font-size="10.5" text-anchor="middle">52</text>
+  <text class="ar-t" x="619.3" y="4003.3" font-size="11.5">the whole history</text>
+  <text class="ar-m" x="619.3" y="4017.3" font-size="10.5">Append-only news history → Placement and place corrections</text>
+  <text class="ar-s" x="619.3" y="4032.3" font-size="11">The whole history, old and new, is re-placed and corrected in one go; the stored JSONL text</text>
+  <text class="ar-s" x="619.3" y="4047.3" font-size="11">does not change.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="4070.3" r="9"/>
+  <text class="ar-t" x="599.3" y="4074.1" font-size="10.5" text-anchor="middle">53</text>
+  <text class="ar-t" x="619.3" y="4074.3" font-size="11.5">UBIGEO and boundaries</text>
+  <text class="ar-m" x="619.3" y="4088.3" font-size="10.5">Reference data: places and thresholds → Placement and place corrections</text>
+  <text class="ar-s" x="619.3" y="4103.3" font-size="11">INEI names let a place be recognised in the text, and IGN boundaries tell which district,</text>
+  <text class="ar-s" x="619.3" y="4118.3" font-size="11">province or department a coordinate falls in.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="4141.3" r="9"/>
+  <text class="ar-t" x="599.3" y="4145.1" font-size="10.5" text-anchor="middle">54</text>
+  <text class="ar-t" x="619.3" y="4145.3" font-size="11.5">current corrections</text>
+  <text class="ar-m" x="619.3" y="4159.3" font-size="10.5">Places console (/admin/) → Placement and place corrections · every run, only with</text>
+  <text class="ar-m" x="619.3" y="4173.3" font-size="10.5">DEPLOY_TARGET=cloudflare</text>
+  <text class="ar-s" x="619.3" y="4188.3" font-size="11">With Cloudflare, the pipeline requests GET /api/geo/overrides (20 s timeout) and applies</text>
+  <text class="ar-s" x="619.3" y="4203.3" font-size="11">each item&#x27;s latest correction. With GitHub Pages there is no console and this step does not</text>
+  <text class="ar-s" x="619.3" y="4218.3" font-size="11">happen.</text>
+  <circle class="ar-badge ar-e-fallback" cx="599.3" cy="4241.3" r="9"/>
+  <text class="ar-t" x="599.3" y="4245.1" font-size="10.5" text-anchor="middle">55</text>
+  <text class="ar-t" x="619.3" y="4245.3" font-size="11.5">previous corrections</text>
+  <text class="ar-m" x="619.3" y="4259.3" font-size="10.5">Previous publication (live data/) → Placement and place corrections</text>
+  <text class="ar-s" x="619.3" y="4274.3" font-size="11">If the console is absent or does not answer, the previous publication&#x27;s geo/overrides.json is</text>
+  <text class="ar-s" x="619.3" y="4289.3" font-size="11">used; if that cannot be read either, none is applied (they stay stored in D1).</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="4312.3" r="9"/>
+  <text class="ar-t" x="599.3" y="4316.1" font-size="10.5" text-anchor="middle">56</text>
+  <text class="ar-t" x="619.3" y="4316.3" font-size="11.5">items, clusters, alerts</text>
+  <text class="ar-m" x="619.3" y="4330.3" font-size="10.5">Placement and place corrections → Publication write and validation</text>
+  <text class="ar-s" x="619.3" y="4345.3" font-size="11">The history goes on as stored and, with corrected places, items.csv, the 14-day clusters, the</text>
+  <text class="ar-s" x="619.3" y="4360.3" font-size="11">7-day alerts for feed.json (with their map detail: zones, ravine districts, stations, epicentres,</text>
+  <text class="ar-s" x="619.3" y="4375.3" font-size="11">volcanoes, fires and populated places) and the geo/ files for the console.</text>
+  <circle class="ar-badge ar-e-fallback" cx="599.3" cy="4398.3" r="9"/>
+  <text class="ar-t" x="599.3" y="4402.1" font-size="10.5" text-anchor="middle">57</text>
+  <text class="ar-t" x="619.3" y="4402.3" font-size="11.5">previous copies and news</text>
+  <text class="ar-m" x="619.3" y="4416.3" font-size="10.5">Previous publication (live data/) → Publication write and validation</text>
+  <text class="ar-s" x="619.3" y="4431.3" font-size="11">If a source did not answer, the archived copy the previous publication had is republished. If</text>
+  <text class="ar-s" x="619.3" y="4446.3" font-size="11">news reading failed, its news/ and geo/ are reused with carriedFrom. If a copy could not be</text>
+  <text class="ar-s" x="619.3" y="4461.3" font-size="11">read, archive-carry-failed is logged and it goes out without that link; the communiqué and</text>
+  <text class="ar-s" x="619.3" y="4476.3" font-size="11">the report also drop its path, so the next run does not look for it.</text>
+  <circle class="ar-badge ar-e-control" cx="599.3" cy="4499.3" r="9"/>
+  <text class="ar-t" x="599.3" y="4503.1" font-size="10.5" text-anchor="middle">58</text>
+  <text class="ar-t" x="619.3" y="4503.3" font-size="11.5">failures, carries, format</text>
+  <text class="ar-m" x="619.3" y="4517.3" font-size="10.5">Official source reading → Incident log</text>
+  <text class="ar-s" x="619.3" y="4532.3" font-size="11">It logs unreachable (error for critical sources), format-drift, format-changed, carried-forward</text>
+  <text class="ar-s" x="619.3" y="4547.3" font-size="11">and communique-unread, outlook-unread (the communiqué outlook could not be read) and</text>
+  <text class="ar-s" x="619.3" y="4562.3" font-size="11">informe-* (the technical report was not downloaded, could not be read or part of it failed</text>
+  <text class="ar-s" x="619.3" y="4577.3" font-size="11">validation; when no route answers it is only a warning). When the newest communiqué or</text>
+  <text class="ar-s" x="619.3" y="4592.3" font-size="11">its report cannot be downloaded by any route, manual-download-needed (warning) lists</text>
+  <text class="ar-s" x="619.3" y="4607.3" font-size="11">them for the documents console.</text>
+  <circle class="ar-badge ar-e-control" cx="599.3" cy="4630.3" r="9"/>
+  <text class="ar-t" x="599.3" y="4634.1" font-size="10.5" text-anchor="middle">59</text>
+  <text class="ar-t" x="619.3" y="4634.3" font-size="11.5">stale data and statuses</text>
+  <text class="ar-m" x="619.3" y="4648.3" font-size="10.5">Series, statuses and GRD signal → Incident log</text>
+  <text class="ar-s" x="619.3" y="4663.3" font-size="11">It logs stale-&lt;series&gt; and stale-weekly (data past its deadline), official-overdue (the</text>
+  <text class="ar-s" x="619.3" y="4678.3" font-size="11">expected NOAA or ENFEN bulletin did not arrive), newer-communique-unparsed (a newer</text>
+  <text class="ar-s" x="619.3" y="4693.3" font-size="11">communiqué could not be read), status-unknown (error: no ENFEN status),</text>
+  <text class="ar-s" x="619.3" y="4708.3" font-size="11">informe-icen-mismatch (the technical report&#x27;s ICEN differs from IGP&#x27;s) and late-&lt;item&gt; (the</text>
+  <text class="ar-s" x="619.3" y="4723.3" font-size="11">next one was due and has not arrived).</text>
+  <circle class="ar-badge ar-e-control" cx="599.3" cy="4746.3" r="9"/>
+  <text class="ar-t" x="599.3" y="4750.1" font-size="10.5" text-anchor="middle">60</text>
+  <text class="ar-t" x="619.3" y="4750.3" font-size="11.5">Peru copy health</text>
+  <text class="ar-m" x="619.3" y="4764.3" font-size="10.5">data-peru branch → Incident log · every observatory.yml run</text>
+  <text class="ar-s" x="619.3" y="4779.3" font-size="11">At start the pipeline reads data-peru&#x27;s index.json and heartbeat.json and logs relay-missing,</text>
+  <text class="ar-s" x="619.3" y="4794.3" font-size="11">relay-stale (over 36 h), relay-sources-down, relay-goal-missed (with each document&#x27;s</text>
+  <text class="ar-s" x="619.3" y="4809.3" font-size="11">cause), relay-token-expiring or relay-kit-outdated (a kit older than the site needs). That is</text>
+  <text class="ar-s" x="619.3" y="4824.3" font-size="11">how a machine that is off becomes an issue.</text>
+  <circle class="ar-badge ar-e-control" cx="599.3" cy="4847.3" r="9"/>
+  <text class="ar-t" x="599.3" y="4851.1" font-size="10.5" text-anchor="middle">61</text>
+  <text class="ar-t" x="619.3" y="4851.3" font-size="11.5">n8n copy health</text>
+  <text class="ar-m" x="619.3" y="4865.3" font-size="10.5">data-n8n branch → Incident log · every observatory.yml run</text>
+  <text class="ar-s" x="619.3" y="4880.3" font-size="11">The same with data-n8n: relay-n8n-missing, relay-n8n-stale (over 36 h),</text>
+  <text class="ar-s" x="619.3" y="4895.3" font-size="11">relay-n8n-sources-down or relay-token-expiring (n8n&#x27;s GitHub credential expires in under 21</text>
+  <text class="ar-s" x="619.3" y="4910.3" font-size="11">days). That is how a stopped n8n flow becomes an issue.</text>
+  <circle class="ar-badge ar-e-control" cx="599.3" cy="4933.3" r="9"/>
+  <text class="ar-t" x="599.3" y="4937.1" font-size="10.5" text-anchor="middle">62</text>
+  <text class="ar-t" x="619.3" y="4937.3" font-size="11.5">news and history</text>
+  <text class="ar-m" x="619.3" y="4951.3" font-size="10.5">News and alerts: reading and filtering → Incident log</text>
+  <text class="ar-s" x="619.3" y="4966.3" font-size="11">The news stage logs feeds-reader-unknown, news-degraded, news-history-missing (error if</text>
+  <text class="ar-s" x="619.3" y="4981.3" font-size="11">there is no copy either), news-history-restored and site-file-large (any published file from 20</text>
+  <text class="ar-s" x="619.3" y="4996.3" font-size="11">MiB). They also become issues.</text>
+  <circle class="ar-badge ar-e-control" cx="599.3" cy="5019.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5023.1" font-size="10.5" text-anchor="middle">63</text>
+  <text class="ar-t" x="619.3" y="5023.3" font-size="11.5">failed corrections</text>
+  <text class="ar-m" x="619.3" y="5037.3" font-size="10.5">Placement and place corrections → Incident log</text>
+  <text class="ar-s" x="619.3" y="5052.3" font-size="11">It logs overrides-http (the console answered with an error), overrides-down (no answer),</text>
+  <text class="ar-s" x="619.3" y="5067.3" font-size="11">overrides-rejected (a correction has invalid codes), override-held-warning (a non-admin</text>
+  <text class="ar-s" x="619.3" y="5082.3" font-size="11">account asked to move an official warning: not applied) and override-moved-warning (the</text>
+  <text class="ar-s" x="619.3" y="5097.3" font-size="11">admin account moved it).</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="5120.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5124.1" font-size="10.5" text-anchor="middle">64</text>
+  <text class="ar-t" x="619.3" y="5124.3" font-size="11.5">incidents and health</text>
+  <text class="ar-m" x="619.3" y="5138.3" font-size="10.5">Incident log → Publication write and validation</text>
+  <text class="ar-s" x="619.3" y="5153.3" font-size="11">Incidents, the worst severity and the counts go to run-report.json; health.json marks</text>
+  <text class="ar-s" x="619.3" y="5168.3" font-size="11">degraded (on error or critical) and dashboard.json keeps the worst severity.</text>
+  <circle class="ar-badge ar-e-control" cx="599.3" cy="5191.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5195.1" font-size="10.5" text-anchor="middle">65</text>
+  <text class="ar-t" x="619.3" y="5195.3" font-size="11.5">critical: no deploy</text>
+  <text class="ar-m" x="619.3" y="5209.3" font-size="10.5">Incident log → Deploy and verification</text>
+  <text class="ar-s" x="619.3" y="5224.3" font-size="11">With --fail-on critical, a critical worst severity makes the pipeline step exit 1, the build fails</text>
+  <text class="ar-s" x="619.3" y="5239.3" font-size="11">and deploy does not run; the previous site stays live.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="5262.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5266.1" font-size="10.5" text-anchor="middle">66</text>
+  <text class="ar-t" x="619.3" y="5266.3" font-size="11.5">atomic swap of data/</text>
+  <text class="ar-m" x="619.3" y="5280.3" font-size="10.5">Publication write and validation → Published files (data/)</text>
+  <text class="ar-s" x="619.3" y="5295.3" font-size="11">If validation passes (same publicationId everywhere, sorted series, dashboard with official,</text>
+  <text class="ar-s" x="619.3" y="5310.3" font-size="11">series and grd), public/data is replaced in one move by the new folder.</text>
+  <circle class="ar-badge ar-e-trigger" cx="599.3" cy="5333.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5337.1" font-size="10.5" text-anchor="middle">67</text>
+  <text class="ar-t" x="619.3" y="5337.3" font-size="11.5">public/ ready to test</text>
+  <text class="ar-m" x="619.3" y="5351.3" font-size="10.5">Published files (data/) → Deploy and verification</text>
+  <text class="ar-s" x="619.3" y="5366.3" font-size="11">With data/ written, the build adapts the site&#x27;s addresses, runs the Chromium browser tests</text>
+  <text class="ar-s" x="619.3" y="5381.3" font-size="11">and uploads the site; if one of those steps fails, nothing is deployed.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="5404.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5408.1" font-size="10.5" text-anchor="middle">68</text>
+  <text class="ar-t" x="619.3" y="5408.3" font-size="11.5">publishes, verifies live</text>
+  <text class="ar-m" x="619.3" y="5422.3" font-size="10.5">Deploy and verification → Live site (SITE_URL) · after every successful build</text>
+  <text class="ar-s" x="619.3" y="5437.3" font-size="11">Uploads the whole site at once to GitHub Pages or Cloudflare Pages, and verify_live waits up</text>
+  <text class="ar-s" x="619.3" y="5452.3" font-size="11">to 10 min until dashboard.json and manifest.json carry the new publicationId.</text>
+  <circle class="ar-badge ar-e-control" cx="599.3" cy="5475.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5479.1" font-size="10.5" text-anchor="middle">69</text>
+  <text class="ar-t" x="619.3" y="5479.3" font-size="11.5">today&#x27;s is tomorrow&#x27;s previous</text>
+  <text class="ar-m" x="619.3" y="5493.3" font-size="10.5">Live site (SITE_URL) → Previous publication (live data/) · in the next run</text>
+  <text class="ar-s" x="619.3" y="5508.3" font-size="11">What the site serves today under data/ is what the next run reads with --previous to carry</text>
+  <text class="ar-s" x="619.3" y="5523.3" font-size="11">data over and continue the history.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="5546.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5550.1" font-size="10.5" text-anchor="middle">70</text>
+  <text class="ar-t" x="619.3" y="5550.3" font-size="11.5">serves pages and data</text>
+  <text class="ar-m" x="619.3" y="5564.3" font-size="10.5">Live site (SITE_URL) → Website (13 views)</text>
+  <text class="ar-s" x="619.3" y="5579.3" font-size="11">The host serves index.html, assets/ and data/. The page first fetches dashboard.json and</text>
+  <text class="ar-s" x="619.3" y="5594.3" font-size="11">then each file with the same publicationId.</text>
+  <circle class="ar-badge ar-e-human" cx="599.3" cy="5617.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5621.1" font-size="10.5" text-anchor="middle">71</text>
+  <text class="ar-t" x="619.3" y="5621.3" font-size="11.5">opens the site or downloads</text>
+  <text class="ar-m" x="619.3" y="5635.3" font-size="10.5">Public → Website (13 views)</text>
+  <text class="ar-s" x="619.3" y="5650.3" font-size="11">Anyone opens the page or downloads the CSV and JSON in data/ directly; from each value</text>
+  <text class="ar-s" x="619.3" y="5665.3" font-size="11">they can go to the live source or the archived copy.</text>
+  <circle class="ar-badge ar-e-trigger" cx="599.3" cy="5688.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5692.1" font-size="10.5" text-anchor="middle">72</text>
+  <text class="ar-t" x="619.3" y="5692.3" font-size="11.5">after a good build on main</text>
+  <text class="ar-m" x="619.3" y="5706.3" font-size="10.5">Daily update (observatory.yml) → archive job · every main run whose build passes</text>
+  <text class="ar-s" x="619.3" y="5721.3" font-size="11">The build leaves the raw-sources artifact (7 days) with the new raw responses and the news</text>
+  <text class="ar-s" x="619.3" y="5736.3" font-size="11">history; the archive job downloads it in parallel with deploy.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="5759.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5763.1" font-size="10.5" text-anchor="middle">73</text>
+  <text class="ar-t" x="619.3" y="5763.3" font-size="11.5">append only, never deletes</text>
+  <text class="ar-m" x="619.3" y="5777.3" font-size="10.5">archive job → data-archive branch · after every successful build on main</text>
+  <text class="ar-s" x="619.3" y="5792.3" font-size="11">Adds the responses it lacked, appends the day&#x27;s items and merges the history with</text>
+  <text class="ar-s" x="619.3" y="5807.3" font-size="11">merge_history.py. Rejects commits with deletions and tries the push up to 3 times.</text>
+  <circle class="ar-badge ar-e-control" cx="599.3" cy="5830.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5834.1" font-size="10.5" text-anchor="middle">74</text>
+  <text class="ar-t" x="619.3" y="5834.3" font-size="11.5">run-report to issues</text>
+  <text class="ar-m" x="619.3" y="5848.3" font-size="10.5">Published files (data/) → Incident issues (incidente-datos) · at the end of every run, even a failed</text>
+  <text class="ar-m" x="619.3" y="5862.3" font-size="10.5">one (outside main, just the plan)</text>
+  <text class="ar-s" x="619.3" y="5877.3" font-size="11">The incidents job downloads run-report.json and opens, updates or closes one issue per</text>
+  <text class="ar-s" x="619.3" y="5892.3" font-size="11">fingerprint; a format-drift is not closed: it is commented once and waits for a person. If</text>
+  <text class="ar-s" x="619.3" y="5907.3" font-size="11">build, deploy or archive fail, it also opens &#x27;La actualización diaria falló&#x27;. All of this only on</text>
+  <text class="ar-s" x="619.3" y="5922.3" font-size="11">main; on another branch it shows what it would do.</text>
+  <circle class="ar-badge ar-e-human" cx="599.3" cy="5945.3" r="9"/>
+  <text class="ar-t" x="599.3" y="5949.1" font-size="10.5" text-anchor="middle">75</text>
+  <text class="ar-t" x="619.3" y="5949.3" font-size="11.5">alerts to review</text>
+  <text class="ar-m" x="619.3" y="5963.3" font-size="10.5">Incident issues (incidente-datos) → Maintainers and owner</text>
+  <text class="ar-s" x="619.3" y="5978.3" font-size="11">Maintainers see the open incidents labelled incidente-datos; they close by themselves once</text>
+  <text class="ar-s" x="619.3" y="5993.3" font-size="11">the problem stops appearing, except a format-drift: a person closes that one after checking</text>
+  <text class="ar-s" x="619.3" y="6008.3" font-size="11">the published values make sense.</text>
+  <circle class="ar-badge ar-e-data" cx="599.3" cy="6031.3" r="9"/>
+  <text class="ar-t" x="599.3" y="6035.1" font-size="10.5" text-anchor="middle">76</text>
+  <text class="ar-t" x="619.3" y="6035.3" font-size="11.5">reads dashboard.json</text>
+  <text class="ar-m" x="619.3" y="6049.3" font-size="10.5">Live site (SITE_URL) → GitHub watchdog (watchdog.yml) · 19:17, 01:17, 07:17 and 13:17 Lima</text>
+  <text class="ar-s" x="619.3" y="6064.3" font-size="11">Every 6 hours it fetches data/dashboard.json without cache and computes the publication</text>
+  <text class="ar-s" x="619.3" y="6079.3" font-size="11">age from generatedAt.</text>
+  <circle class="ar-badge ar-e-trigger" cx="599.3" cy="6102.3" r="9"/>
+  <text class="ar-t" x="599.3" y="6106.1" font-size="10.5" text-anchor="middle">77</text>
+  <text class="ar-t" x="619.3" y="6106.3" font-size="11.5">re-runs past 30 h</text>
+  <text class="ar-m" x="619.3" y="6120.3" font-size="10.5">GitHub watchdog (watchdog.yml) → Daily update (observatory.yml) · only if the site is behind</text>
+  <text class="ar-s" x="619.3" y="6135.3" font-size="11">If the publication is over 30 h old or unreadable, it starts the daily update on main, unless a</text>
+  <text class="ar-s" x="619.3" y="6150.3" font-size="11">main run is in progress or one was dispatched, by hand or by it, in the last 6 h.</text>
   <circle class="ar-badge ar-e-data" cx="1168.7" cy="2973.3" r="9"/>
   <text class="ar-t" x="1168.7" y="2977.1" font-size="10.5" text-anchor="middle">78</text>
   <text class="ar-t" x="1188.7" y="2977.3" font-size="11.5">watchdog issues</text>

@@ -15,6 +15,7 @@ import os
 import re
 import threading
 from datetime import datetime, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pytest
@@ -533,6 +534,160 @@ def test_items_link_to_live_source_and_archived_copy(site, page):
     go(page, base, "")
     doc = page.locator(".status-card").get_by_role("link", name="Copia archivada").first
     assert (root / doc.get_attribute("href")).exists()
+
+
+def test_grd_wind_rows_show_the_value_without_a_colour(site, page):
+    """La regla de vientos está por confirmar: con +3,0 m/s la fila salía verde («rango normal») con El Niño en curso."""
+    base, _ = site
+    go(page, base)
+    rows = page.locator("[data-tour-id=grd] table.grd tbody tr", has_text="Vientos alisios")
+    expect(rows).to_have_count(2)
+    for i in range(2):
+        row = rows.nth(i)
+        expect(row).to_contain_text("Sin color: regla por confirmar")
+        expect(row).to_contain_text(re.compile(r"(Este a oeste|Oeste a este)\s*[−+-]?\d+,\d+\sm/s"))
+        expect(row).to_contain_text("Regla sin aplicar: este a oeste, normal; oeste a este, rojo")
+        assert row.locator(".chip-ok, .chip-watch, .chip-alert").count() == 0
+        # La tabla sí define las dos direcciones: el globo no puede decir solo que el intervalo no está definido.
+        assert "la regla está por confirmar" in row.locator(".chip").first.get_attribute("title")
+
+
+def test_mi_zona_does_not_sound_reassuring_where_the_years_are_not_enough(site, page):
+    """«Sin diferencia clara», en grande, salía en Piura, Trujillo, Chiclayo y Tumbes con El Niño en curso: es una frase sobre
+    el tamaño de la muestra que se lee como «aquí no pasa nada». Y «entre 100 % y 100 %» no dice nada."""
+    base, _ = site
+    go(page, base, "zona?area=200101")
+    card = page.locator(".metric", has_text="Con El Niño costero")
+    expect(card).to_contain_text("Faltan años para saberlo", timeout=20000)
+    expect(card).to_contain_text(re.compile(r"En las temporadas 1970 a \d{4} \(de julio a junio\), DesInventar registra daños en \d de 6 con El Niño y en \d+ de 39 de las demás\. "
+                                            r"En la provincia de Piura hubo más lugares con daños"))
+    assert "Sin diferencia clara" not in page.locator("main").inner_text()
+    go(page, base, "zona?area=20")
+    stats = page.locator(".zn-stats")
+    stats.locator("summary").click(timeout=20000)
+    expect(stats).to_contain_text("más del 99 % (IC 95 %)")
+    expect(stats).to_contain_text("en provincias y departamentos no se ha probado")
+    expect(stats.get_by_role("link", name="Ver la prueba en Memoria de desastres")).to_have_attribute("href", "#/memoria?vista=resumen")
+
+
+def _dec(v):
+    """Dos decimales como el navegador: 0,605 sale «0,61», y el formato de Python daría 0,60."""
+    return str(Decimal(str(v)).quantize(Decimal("0.01"), ROUND_HALF_UP)).replace(".", ",").replace("-0,00", "0,00")
+
+
+INVENTORY_COLUMNS = {"AUC del inventario": "aucInventario", "AUC de la frecuencia": "aucFrecuencia", "AUC de la superficie": "aucSuperficie",
+                     "Inventario menos frecuencia (IC 95 %)": "diferencia", "Inventario menos superficie (IC 95 %)": "diferenciaSuperficie"}
+
+
+def _inventory_row(r):
+    """Cada cifra en su columna: con dos cruzadas, la tabla decía lo contrario y ninguna prueba caía."""
+    ends = {k: f" ({_dec(r[f'{k}IC'][0])} a {_dec(r[f'{k}IC'][1])})" for k in ("diferencia", "diferenciaSuperficie")}
+    return {head: _dec(r[key]) + ends.get(key, "") for head, key in INVENTORY_COLUMNS.items()}
+
+
+def _table_rows(table):
+    heads = [h.strip() for h in table.locator("thead th").all_inner_texts()]
+    cells = [dict(zip(heads[1:], tr.locator("td").all_inner_texts())) for tr in table.locator("tbody tr").all()]
+    return [{k: c[k] for k in INVENTORY_COLUMNS} for c in cells]
+
+
+def test_memoria_profile_compares_el_nino_only_without_filters(site, page):
+    """Con un filtro las frases sobre El Niño quedaban falsas: Lurigancho con «Vientos fuertes» decía «Sin daños registrados
+    aquí» y tuvo daños en 30 de 45 temporadas; desde 1998, «solo hay daños en uno de los dos grupos», y no hay grupo con Niño;
+    y lo ocurrido en 2017 (91 % y 76 %) es de todos los peligros. La ficha dice qué cuenta, y esas frases no salen."""
+    base, _ = site
+    prof = page.locator(".hz-prof")
+    go(page, base, "memoria?nivel=distrito&area=150118")
+    expect(prof).to_contain_text("¿Hay más daños aquí con El Niño costero? Faltan años para saberlo", timeout=20000)
+    expect(prof).to_contain_text("Este distrito tuvo registros en los dos")
+    expect(prof.locator(".hz-prof-filter")).to_have_count(0)
+    for link, words in (("area=150118&peligro=viento", "Vientos fuertes"), ("area=200101&desde=1998", "temporadas 1998 a hoy"),
+                        ("area=130701&evento=nino", "cualquier Niño costero")):
+        go(page, base, f"memoria?nivel=distrito&{link}")
+        expect(prof.locator(".hz-prof-filter")).to_contain_text(f"son solo los del filtro: {words}.", timeout=20000)
+        text = prof.inner_text()
+        for wrong in ("¿Hay más daños aquí", "no registra daños", "Este distrito tuvo registros", "Sin razón"):
+            assert wrong not in text, (link, wrong)
+        assert "Quite los filtros para verlo" in text, link
+    # Donde el efecto es claro (Piura, departamento), la razón tampoco sale con un filtro.
+    go(page, base, "memoria?nivel=departamento&area=20")
+    expect(prof).to_contain_text("lugares con daños por año que en las demás (IC 95 %:", timeout=20000)
+    go(page, base, "memoria?nivel=departamento&area=20&peligro=agua")
+    expect(prof).to_contain_text("Quite los filtros para verlo", timeout=20000)
+    assert "que en las demás" not in prof.inner_text()
+    # En el mapa sí se compara por peligro; por evento o por temporadas no: desde 1996 queda un solo Niño.
+    piura = page.locator('.hz-a[data-code="20"][role="button"]')
+    for link, words in (("peligro=agua", "(IC 95 %:"), ("desde=1996", "No aplica"), ("hasta=1996", "No aplica"), ("evento=nino", "No aplica")):
+        go(page, base, f"memoria?nivel=departamento&metrica=razon&{link}")
+        expect(piura.first).to_have_attribute("aria-label", re.compile(re.escape(words)), timeout=20000)
+    go(page, base, "memoria?nivel=departamento&area=20&hasta=1981")
+    expect(prof).to_contain_text("Con este filtro no hay registros de los grandes Niños aquí", timeout=20000)
+    go(page, base, "memoria?nivel=distrito&area=130701")
+    expect(prof).to_contain_text("DesInventar registra daños en 4 de 6 con El Niño y en 0 de 39", timeout=20000)
+    expect(prof).to_contain_text("Sin razón: solo hay daños en uno de los dos grupos de temporadas")
+    go(page, base, "zona?area=130701")
+    stats = page.locator(".zn-stats")
+    stats.locator("summary").click(timeout=20000)
+    expect(stats).to_contain_text("Con El Niño costero: sin razón: solo hay daños en uno de los dos grupos de temporadas")
+    expect(stats).to_contain_text("donde daba 20-40 % (aquí da 37 %, sin contar el intervalo)")
+
+
+def test_memoria_says_which_seasons_have_no_records(site, page):
+    """El distrito 120207 tiene un registro de DesInventar del 16 de enero de 1970, que es de la temporada 1969: «sin registros
+    1970-2015» era falso. Sin filtro, lo que falta se dice de las fuentes y no del filtro."""
+    base, _ = site
+    prof = page.locator(".hz-prof")
+    go(page, base, "memoria?nivel=distrito&area=120207")
+    expect(prof).to_contain_text("Sin registros en DesInventar, temporadas 1970 a 2014", timeout=20000)
+    expect(prof).to_contain_text("Los grandes Niños no dejaron registros aquí en las fuentes del catálogo")
+    go(page, base, "memoria?nivel=distrito&metrica=anios")
+    expect(page.locator("div.hz-legend")).to_contain_text("Sin registros en DesInventar, temporadas 1970 a 2014", timeout=20000)
+    go(page, base, "memoria?nivel=departamento&desde=1996")
+    expect(prof).to_contain_text("razón de El Niño: no aplica con un filtro de evento o de temporadas, o faltan datos", timeout=20000)
+
+
+@pytest.mark.parametrize("link, words", [("peligro=Deslizamiento", "Deslizamiento"), ("evento=FEN%201997-98", "FEN 1997-98"), ("evento=FEN%201972-73", "FEN 1972-73")])
+def test_memoria_keeps_the_filters_of_old_links(site, page, link, words):
+    """Un peligro suelto, un gran Niño y un evento del catálogo que ya no está en la lista (FEN 1972-73)."""
+    base, _ = site
+    go(page, base, f"memoria?nivel=distrito&area=150118&{link}")
+    expect(page.locator(".hz-prof-filter")).to_contain_text(f"son solo los del filtro: {words}.", timeout=20000)
+
+
+@pytest.mark.parametrize("name", ["peligro", "evento", "desde", "hasta"])
+def test_memoria_never_writes_a_filter_that_is_not_an_option(site, page, name):
+    """Los filtros de la Memoria viajan en la dirección. Un valor que no es una opción se descarta: la página solo escribe
+    sus propias palabras. Un filtro válido sí se aplica."""
+    base, _ = site
+    good = {"peligro": "viento", "evento": "grandes", "desde": "1998", "hasta": "1998"}[name]
+    go(page, base, f"memoria?nivel=distrito&area=150118&{name}={good}")
+    expect(page.locator(".hz-prof-filter")).to_have_count(1, timeout=20000)
+    go(page, base, f"memoria?nivel=distrito&area=150118&{name}=zorzal%20azul")
+    expect(page.locator(".hz-prof")).to_contain_text("Lurigancho", timeout=20000)
+    expect(page.locator(".hz-prof-filter")).to_have_count(0)
+    assert "zorzal" not in page.locator("body").inner_text().lower() and "zorzal" not in page.content().lower()
+
+
+def test_memoria_says_only_what_the_validation_supports(site, page):
+    """«El efecto se repitió en 2016-2025» (razón 1,21; 0,92–1,61) y «los puntos del INGEMMET anticipan las emergencias
+    graves mejor» (sin prueba) estaban escritos a mano al lado de las tablas que decían otra cosa."""
+    base, root = site
+    go(page, base, "memoria?vista=resumen")
+    val = page.locator("section[aria-labelledby=hz-val-h]")
+    expect(val).to_contain_text("En los 8 departamentos donde fue claro, los datos de 2016-2025")
+    expect(val).to_contain_text("no alcanzan para saber si el efecto se repitió")
+    expect(val).to_contain_text("con la regla anterior, solo en Piura y Tumbes")
+    summary = json.loads((root / "assets" / "historico" / "resumen.json").read_text(encoding="utf-8"))["validacion"]
+    inv = summary["inventario"]
+    assert _table_rows(val.locator("table", has_text="AUC del inventario")) == [_inventory_row(r) for r in inv["pruebas"]]
+    expect(val.locator(".hz-inv tbody tr").first).to_contain_text("Mejor que la frecuencia; sin diferencia clara con la superficie")
+    # Y cada peligro junto a su AUC en la guía de lectura.
+    prov = sorted((d["auc"], d["peligros"]) for d in summary["discriminacion"]
+                  if d["nivel"] == "provincia" and d["peligros"] != "todos")
+    expect(page.locator(".hz-howto")).to_contain_text(" a ".join(f"{_dec(v)} para {name}" for v, name in (prov[0], prov[-1])))
+    text = page.locator("main").inner_text()
+    assert "-0,00" not in text
+    assert "anticipan las emergencias graves" not in text and "se repitió en 2016" not in text
 
 
 def test_grd_rows_link_to_live_source_and_archived_copy(site, page):

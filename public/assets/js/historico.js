@@ -10,6 +10,7 @@ import { html, raw, esc, safeUrl, $, $$, clearOfTour, routeOwner, pointerMoved }
 import * as F from './lib/format.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
+import * as LEC from './historico-lectura.js';
 import * as EV from './historico-evidencia.js';
 import * as DT from './historico-detalle.js';
 import * as TB from './historico-tabla.js';
@@ -123,21 +124,28 @@ const corrLinks = (links) => {
   return [...by.entries()].map(([h, us], k) => html`${k ? ', ' : ''}${us.length === 1 ? a(us[0], h) : html`${h} (${us.map((u, j) => html`${j ? ', ' : ''}${a(u, `nota ${j + 1}`)}`)})`}`);
 };
 
+const isHazard = (t) => Object.keys(HAZARD_GROUPS).includes(t) || Object.keys(DANGER_LABEL).includes(t);
+
+/** Las opciones del filtro «Evento»: [valor, texto]. */
+const eventOptions = (D) => [['', 'Todos los registros'], ['grandes', 'Solo los grandes Niños'], ...D.great.map((g) => [g, g]), ...(D.ongoing ? [[D.ongoing, `${D.ongoing} (en curso)`]] : []), ['nino', 'Cualquier Niño costero'], ['nina', 'La Niña costera'], ['neutro', 'Años neutros']];
+
+const oneOf = (options, v) => options.some(([k]) => k === v);
+/** Una opción, o el nombre de un evento del catálogo: el enlace a uno que ya no está en la lista sigue sirviendo. */
+const isEvent = (D, v) => oneOf(eventOptions(D), v) || D.recs.some((r) => r.e === v);
+const isSeason = (v) => /^\d{4}$/.test(v);
+
+/** Qué valores de la dirección se aceptan. Los demás se descartan: la página escribe los filtros elegidos, y no el texto que
+ * traiga un enlace. ``evento`` depende del catálogo y se mira al montar la vista. */
+const VALID = {
+  nivel: (v) => oneOf(LEVEL_NAMES, v), metrica: (v) => oneOf(METRICS, v), area: (v) => /^\d{2}(\d{2}){0,2}$/.test(v),
+  peligro: isHazard, desde: isSeason, hasta: isSeason, evento: () => true, cuencas: (v) => v === '1', vista: (v) => oneOf(DT.VIEWS, v),
+  cuenca: (v) => /^\d{1,8}$/.test(v), foco: (v) => /^[rl]:u?\d{1,8}:.{1,80}$/.test(v), mz: (v) => v === '0',
+  dm: (v) => v !== 'anios' && oneOf(DT.BASIN_METRICS, v), celda: (v) => /^[012]{2}$/.test(v),
+};
+
 export function readState() {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
-  const s = { ...DEFAULTS };
-  for (const k of Object.keys(DEFAULTS)) if (q.has(k)) s[k] = q.get(k);
-  if (!LEVEL_NAMES.some(([k]) => k === s.nivel)) s.nivel = DEFAULTS.nivel;
-  if (!METRICS.some(([k]) => k === s.metrica)) s.metrica = DEFAULTS.metrica;
-  if (s.area && !/^\d{2}(\d{2}){0,2}$/.test(s.area)) s.area = '';
-  if (s.cuencas !== '1') s.cuencas = '';
-  if (!DT.VIEWS.some(([k]) => k === s.vista)) s.vista = DEFAULTS.vista;
-  if (!/^\d{1,8}$/.test(s.cuenca)) s.cuenca = '';
-  if (!/^[rl]:u?\d{1,8}:.{1,80}$/.test(s.foco)) s.foco = '';
-  if (s.dm === 'anios' || !DT.BASIN_METRICS.some(([k]) => k === s.dm)) s.dm = '';
-  if (s.mz !== '0') s.mz = '';
-  if (!/^[012]{2}$/.test(s.celda)) s.celda = '';
-  return s;
+  return Object.fromEntries(Object.entries(DEFAULTS).map(([k, own]) => [k, q.has(k) && VALID[k](q.get(k)) ? q.get(k) : own]));
 }
 
 /** Dueño de la dirección de la Memoria pintada (se renueva en cada pintado, ``after``). */
@@ -170,15 +178,20 @@ const rp = (v) => F.fmtNumber(v, v < 10 ? 1 : 0);
 const rrSign = (st) => (st?.razonNino ? (st.razonNinoIC[0] > 1 ? 1 : st.razonNinoIC[1] < 1 ? -1 : 0) : null);
 
 /**
- * Indicadores por área con los filtros elegidos. Con un filtro de evento la razón de El Niño no aplica: compararía los
- * registros de un evento con sus propias temporadas.
+ * Indicadores por área con los filtros elegidos. La razón de El Niño no aplica con un filtro de evento, que compararía los
+ * registros de un evento con sus propias temporadas, ni con uno de temporadas: desde 1996 queda un solo Niño en el periodo
+ * homogéneo, y con él Taurija daba 18 veces (IC 95 %: 1,1–287,8).
  */
 function statsFor(D, s, recs, years, level = s.nivel) {
   const stats = M.byArea(recs, level, years, D.nino, D.great, D.hom);
-  if (s.evento) for (const st of stats.values()) dropRR(st);
+  for (const st of stats.values()) markFilters(st, s);
   return stats;
 }
-function dropRR(st) { st.razonNino = null; st.razonNinoIC = [null, null]; return st; }
+const hasFilters = (s) => Boolean(s.evento || s.peligro || s.desde || s.hasta);
+function markFilters(st, s) {
+  if (s.evento || s.desde || s.hasta) { st.razonNino = null; st.razonNinoIC = [null, null]; }
+  st.filtrado = hasFilters(s);
+}
 
 /** Indicadores sin filtros (para las alertas): por departamento y provincia, calculados una vez. */
 function baseline(D) {
@@ -214,7 +227,7 @@ function population(D, code) {
 /** La frecuencia histórica con su intervalo, como etiqueta de la ficha. */
 function freqChip(st) {
   if (!st?.aniosCobertura) return html`<span class="hz-attn hz-attn-0">Fuera del periodo 1970-2015</span>`;
-  if (!st.aniosConEvento) return html`<span class="hz-attn hz-attn-0">Sin registros en DesInventar 1970-2015</span>`;
+  if (!st.aniosConEvento) return html`<span class="hz-attn hz-attn-0">Sin registros en DesInventar, temporadas 1970 a 2014</span>`;
   return html`<span class="hz-attn hz-attn-2">${raw(ICON.info)}Daños en ${pctRange(st.frecuenciaIC)} de los años</span>`;
 }
 
@@ -240,7 +253,7 @@ function metricText(st, metric) {
     case 'anios': return st.aniosCobertura ? `${st.aniosConEvento} de ${st.aniosCobertura} años en DesInventar (IC 95 %: ${pctRange(st.frecuenciaIC)})${st.muestraPequena ? ' · muestra pequeña' : ''}` : 'Fuera del periodo 1970-2015';
     case 'minimo': return st.aniosCobertura ? `al menos ${pct(st.frecuenciaIC[0])} de los años (${st.aniosConEvento} de ${st.aniosCobertura})` : 'Fuera del periodo 1970-2015';
     case 'grandes': return st.grandesNinos.length ? `${st.grandesNinos.length}: ${st.grandesNinos.join(', ')}` : 'Ninguno registrado';
-    case 'razon': return st.razonNino ? `${x1(st.razonNino)} (IC 95 %: ${F.fmtNumber(st.razonNinoIC[0], 1)}–${F.fmtNumber(st.razonNinoIC[1], 1)})${rrSign(st) === 0 ? ' · sin diferencia clara' : ''}` : 'No aplica o datos insuficientes';
+    case 'razon': return st.razonNino ? `${x1(st.razonNino)} (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)})${rrSign(st) === 0 ? ' · faltan años para saberlo' : ''}` : LEC.sinRazon(st, st.filtrado);
     case 'registros': return `${n0(st.registros)} registros`;
     case 'muertos': return `${n0(st.muertos)} fallecidos y desaparecidos`;
     case 'afectados': return `${n0(st.afectados)} afectados, damnificados o desplazados`;
@@ -259,7 +272,7 @@ function scaleFor(metric, values, level = 'provincia') {
     // Solo se colorea lo que el intervalo distingue de 1; el resto, gris (con cientos de áreas, muchas razones
     // grandes son ruido de muestras pequeñas).
     const br = [0.67, 0.9, 1.11, 1.5, 2];
-    const lab = ['Menos de 0,67×', '0,67–0,9×', 'Sin diferencia clara (el IC incluye 1)', '1,1–1,5×', '1,5–2×', 'Más de 2×'];
+    const lab = ['Menos de 0,67×', '0,67–0,9×', 'Faltan años para saberlo (el IC incluye 1)', '1,1–1,5×', '1,5–2×', 'Más de 2×'];
     const cls = (v, st) => {
       if (v === null || v === undefined) return 'na';
       if (st && rrSign(st) === 0) return 'd2';
@@ -277,7 +290,7 @@ function scaleFor(metric, values, level = 'provincia') {
     const p = (v) => F.fmtNumber(v * 100, 0);
     const lab = br.map((b, i) => (i === 0 ? `Menos del ${p(b)} % de los años` : i === br.length - 1 ? `${p(br[i - 1])} % de los años o más` : `${p(br[i - 1])}–${p(b)} %`));
     const cls = (v) => (v === null || v === undefined ? 'na' : v <= 0 ? 'none' : `q${br.findIndex((b) => v < b)}`);
-    return { cls, legend: [['none', metric === 'minimo' ? 'Cero o sin registros en DesInventar' : 'Sin registros en DesInventar 1970-2015'], ...lab.map((l, i) => [`q${i}`, l]), ['na', 'Fuera de cobertura']] };
+    return { cls, legend: [['none', metric === 'minimo' ? 'Cero o sin registros en DesInventar' : 'Sin registros en DesInventar, temporadas 1970 a 2014'], ...lab.map((l, i) => [`q${i}`, l]), ['na', 'Fuera de cobertura']] };
   }
   const br = M.quantileBreaks(values, 5);
   const off = 5 - br.length; // con pocos valores distintos, las clases que quedan son las más oscuras
@@ -455,6 +468,7 @@ async function mount(root, D, here) {
   // Un código con la forma de un ubigeo pero que no existe (un enlace mal copiado) no abre una ficha vacía.
   const N = D.sum.nombres;
   if (s.area && !(N.departamento[s.area] || N.provincia[s.area] || N.distrito[s.area])) s.area = '';
+  if (!isEvent(D, s.evento)) s.evento = '';
   await abReady();
   if (!here()) return; // se fue durante el reparto A/B (E25, E26)
   const session = (SESSION = ab('memoria'));
@@ -568,11 +582,11 @@ function page(D, s) {
   const stats = statsFor(D, s, recs, years);
   const vals = [...stats.values()].map((st) => metricValue(st, s.metrica)).filter((v) => v !== null);
   const scale = scaleFor(s.metrica, vals, s.nivel);
-  const evOpts = [['', 'Todos los registros'], ['grandes', 'Solo los grandes Niños'], ...D.great.map((g) => [g, g]), ...(D.ongoing ? [[D.ongoing, `${D.ongoing} (en curso)`]] : []), ['nino', 'Cualquier Niño costero'], ['nina', 'La Niña costera'], ['neutro', 'Años neutros']];
+  const evOpts = eventOptions(D);
   const yMin = D.sum.cobertura.anios[0], yMax = D.sum.cobertura.anios[1];
   const label = `Mapa por ${s.nivel}: ${METRICS.find(([k]) => k === s.metrica)[1]}`;
   const nat = M.summarize(recs, years, D.nino, D.great, D.hom);
-  if (s.evento) dropRR(nat);
+  markFilters(nat, s);
   return html`
     ${contextBanner(D)}
     ${howToSection(D)}
@@ -591,7 +605,7 @@ function page(D, s) {
         ${det ? (V?.control || '') : html`<label class="hz-f"><span>Mostrar</span><select class="input" name="metrica">${METRICS.map(([v, t]) => html`<option value="${v}" ${v === s.metrica ? raw('selected') : ''}>${t}</option>`)}</select></label>
         <div class="hz-f hz-f-lvl"><span id="hz-lvl-l">Nivel</span><div class="seg" role="group" aria-labelledby="hz-lvl-l">${LEVEL_NAMES.map(([v, t]) => html`<button type="button" data-nivel="${v}" aria-pressed="${String(v === s.nivel)}">${t}</button>`)}</div></div>`}
         <div class="hz-f hz-search"><label for="hz-q"><span>Buscar lugar</span></label><input class="input" id="hz-q" list="hz-places" placeholder="Distrito, provincia o departamento" autocomplete="off"><datalist id="hz-places"></datalist></div>
-        ${s.evento || s.peligro || s.desde || s.hasta || s.area ? html`<button type="button" class="btn ghost hz-clear" data-clear>Quitar filtros</button>` : ''}
+        ${hasFilters(s) || s.area ? html`<button type="button" class="btn ghost hz-clear" data-clear>Quitar filtros</button>` : ''}
       </form>
       <div class="hz-grid">
         ${det ? detailBox(D, s, V, recs, years) : html`<div class="hz-mapbox">
@@ -635,14 +649,21 @@ function contextBanner(D) {
   return html`<div class="notice ${strong ? 'notice-alert' : 'notice-warn'} hz-context" role="note">${raw(ICON.triangle)}
     <p><strong>El Niño costero está en curso desde ${F.fmtMonth(cur.inicio)}${last ? html`; el ICEN de ${F.fmtMonth(last[0])} fue ${F.fmtValue(last[1], 'degC')}, magnitud ${cur.magnitud}` : ''}.</strong>
     ${strong ? 'Con el ICEN preliminar de los últimos meses, es la misma categoría que alcanzaron 1982-83 y 1997-98.' : ''}
-    ${hot.length ? html`<strong>Alerta según la historia:</strong> en 1970-2015, las temporadas con Niño costero tuvieron claramente más lugares con daños por año en ${hot.map(([c, st], i) => html`${i ? (i === hot.length - 1 ? ' y ' : ', ') : ''}<button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button> (${x1(st.razonNino)})`)}; el efecto se repitió en 2016-2025 (ver «¿La historia anticipa lo que vino después?»).` : ''}
+    ${hot.length ? html`<strong>Lo que dice la historia:</strong> en 1970-2015, las ${D.nino.size} temporadas con Niño costero tuvieron claramente más lugares con daños por año en ${hot.map(([c, st], i) => html`${i ? (i === hot.length - 1 ? ' y ' : ', ') : ''}<button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button> (${x1(st.razonNino)})`)}. En esos departamentos, ${LEC.ninoReplica(D.sum.validacion)}.` : ''}
     Use «Solo los grandes Niños» en el mapa para ver dónde golpearon los eventos anteriores. Las alertas oficiales son las del ENFEN, el SENAMHI y el INDECI.</p></div>`;
+}
+
+/** Cuánto ordena las provincias la frecuencia del pasado, con su intervalo y el peor y el mejor peligro. */
+function provinceOrder(v) {
+  const rows = (v?.discriminacion || []).filter((d) => d.nivel === 'provincia').sort((a, b) => a.auc - b.auc);
+  const all = rows.find((d) => d.peligros === 'todos'), own = rows.filter((d) => d !== all);
+  if (!all || !own.length) return 'ayudan a ordenar las provincias.';
+  return `ordenan las provincias según lo que vino después de forma ${aucWord(all.auc)} (AUC ${f2(all.auc)}, IC 95 %: ${f2(all.aucIC[0])}–${f2(all.aucIC[1])}; 0,5 es azar), de ${f2(own[0].auc)} para ${own[0].peligros} a ${f2(own.at(-1).auc)} para ${own.at(-1).peligros}.`;
 }
 
 /** Guía de lectura: qué dice cada cifra, para qué sirve y qué no se puede concluir de ella. */
 function howToSection(D) {
   const v = D.sum.validacion;
-  const prov = v?.discriminacion?.find((d) => d.nivel === 'provincia' && d.peligros === 'todos');
   const dist = v?.discriminacion?.find((d) => d.nivel === 'distrito' && d.peligros === 'todos');
   const auc = (d) => (d ? F.fmtNumber(d.auc, 2) : 'N/D');
   return html`<details class="card hz-card hz-howto"><summary><h2 class="hz-howto-h">Cómo usar esta pestaña</h2></summary>
@@ -651,9 +672,9 @@ function howToSection(D) {
         <h3 class="hz-h3">Para qué sirve</h3>
         <ul class="hz-method">
           <li><strong>Saber qué pasó y dónde.</strong> Cada registro tiene fecha, lugar, peligro y fuente. Es la parte más sólida: hechos documentados.</li>
-          <li><strong>Comparar provincias y peligros.</strong> Los años con daños de 1970-2015 ordenan bien las provincias según lo que vino después (AUC ${auc(prov)}; 0,5 es azar), sobre todo para heladas y huaycos. Úselos para decidir dónde mirar primero.</li>
-          <li><strong>Saber dónde El Niño costero empeora las cosas.</strong> La razón de El Niño dice cuántos más lugares con daños por año hubo en temporadas con Niño. Donde su intervalo queda sobre 1, el efecto es claro y se repitió en 2016-2025.</li>
-          <li><strong>Ver qué se conocía.</strong> El peligro identificado hoy (INGEMMET, ANA) y las declaratorias complementan la historia: los puntos de peligro del INGEMMET anticipan las emergencias graves mejor que la frecuencia histórica.</li>
+          <li><strong>Comparar provincias y peligros.</strong> Los años con daños de 1970-2015 ${provinceOrder(v)} Úselos para decidir dónde mirar primero.</li>
+          <li><strong>Saber dónde El Niño costero empeora las cosas.</strong> La razón de El Niño dice cuántos más lugares con daños por año hubo en temporadas con Niño. Donde su intervalo queda sobre 1, el efecto fue claro en 1970-2015; ${LEC.ninoReplica(v)}.</li>
+          <li><strong>Ver qué se conocía.</strong> El peligro identificado hoy (INGEMMET, ANA) y las declaratorias complementan la historia; ninguno la reemplaza. Cuánto anticipan los puntos del INGEMMET está en «¿La historia anticipa lo que vino después?»; los de la ANA y las declaratorias no se han probado.</li>
         </ul>
       </div>
       <div>
@@ -679,13 +700,21 @@ function nationalCard(D, st, recs, years, s) {
       <div class="hz-tile"><span class="hz-tile-v">${n0(st.registros)}</span><span class="hz-tile-l">registros con los filtros elegidos</span></div>
       <div class="hz-tile"><span class="hz-tile-v">${n0(st.muertos)}</span><span class="hz-tile-l">fallecidos y desaparecidos reportados</span></div>
       <div class="hz-tile"><span class="hz-tile-v">${n0(st.viviendas)}</span><span class="hz-tile-l">viviendas destruidas reportadas</span></div>
-      <div class="hz-tile"><span class="hz-tile-v">${st.razonNino ? x1(st.razonNino) : 'N/D'}</span><span class="hz-tile-l">${st.razonNino ? `lugares con daños por año en temporadas con Niño costero frente a las demás (1970-2015; IC 95 %: ${F.fmtNumber(st.razonNinoIC[0], 1)}–${F.fmtNumber(st.razonNinoIC[1], 1)}${rrSign(st) === 0 ? ', sin diferencia clara' : ''})` : 'razón de El Niño: no aplica con un filtro de evento o faltan datos'}</span></div>
+      <div class="hz-tile"><span class="hz-tile-v">${st.razonNino ? x1(st.razonNino) : 'N/D'}</span><span class="hz-tile-l">${st.razonNino ? `lugares con daños por año en temporadas con Niño costero frente a las demás (1970-2015; IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}${rrSign(st) === 0 ? ': faltan años para saber si hay diferencia' : ''})` : 'razón de El Niño: no aplica con un filtro de evento o de temporadas, o faltan datos'}</span></div>
     </div>
-    ${top.length ? html`<h4 class="hz-h4">Donde El Niño costero aumentó claramente los lugares con daños</h4>
+    ${top.length ? html`<h4 class="hz-h4">Donde hubo claramente más lugares con daños en temporadas con Niño costero</h4>
       <ol class="hz-bars">${top.map(([c, v]) => html`<li><button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button><span class="hz-bar"><span style="width:${Math.min(100, (v.razonNino / top[0][1].razonNino) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${x1(v.razonNino)}</span></li>`)}</ol>
       <p class="muted small">Razón entre los lugares con daños por año en temporadas con Niño costero (enero a marzo) y en las demás, solo donde todo su intervalo al 95 % queda sobre 1. El intervalo tiene en cuenta que los distritos de un mismo año no son independientes (cuasi-Poisson).</p>` : ''}
     <p class="muted small">Elija un área en el mapa, en la tabla o con el buscador para ver su historia, sus indicadores y qué esperar si se repite un gran Niño.</p>
   </div>`;
+}
+
+/** Los daños con y sin El Niño, para la ficha. Con un filtro no se comparan (docs/ROUNDS.md, 2026-12-25). */
+function ninoSentence(D, code, years, st) {
+  if (st.filtrado) return '';
+  const sign = rrSign(st);
+  if (sign === 1) return `En temporadas con Niño costero hubo ${x1(st.razonNino)} lugares con daños por año que en las demás (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}).`;
+  return sign === -1 ? 'Aquí los daños fueron menos frecuentes en temporadas con Niño costero (en la sierra sur el Niño suele traer sequía en lugar de lluvias).' : LEC.ninoFrase(D, code, years);
 }
 
 function profileShell(D, s, recs, years) {
@@ -693,7 +722,7 @@ function profileShell(D, s, recs, years) {
   const mine = recs.filter((r) => r.u.startsWith(code));
   const lvl = code.length === 6 ? 'distrito' : code.length === 4 ? 'provincia' : 'departamento';
   const st = M.summarize(mine, years, D.nino, D.great, D.hom, code.length);
-  if (s.evento) dropRR(st);
+  markFilters(st, s);
   const pop = population(D, code);
   const a = code.length === 6 ? D.attrs.get(code) : null;
   const months = new Array(12).fill(0);
@@ -707,14 +736,14 @@ function profileShell(D, s, recs, years) {
   const hz = st.peligros.slice(0, 6);
   const maxHz = hz[0]?.[1] || 1;
   const parents = code.length > 2 ? html`<p class="muted small">${code.length === 6 ? html`Provincia de <button type="button" class="linkish" data-area="${code.slice(0, 4)}">${D.sum.nombres.provincia[code.slice(0, 4)]}</button> · ` : ''}Departamento de <button type="button" class="linkish" data-area="${code.slice(0, 2)}">${D.sum.nombres.departamento[code.slice(0, 2)]}</button></p>` : '';
-  const rep = repeatEvidence(D, code, st);
-  const sign = rrSign(st);
+  const rep = st.filtrado ? '' : repeatEvidence(D, code, st);
   const expect = st.registros ? html`<div class="hz-expect"><h4 class="hz-h4">Si se repite un gran Niño</h4><p>${greatRecs.length
     ? html`En ${st.grandesNinos.join(', ')} hubo registros aquí, sobre todo de ${greatTypes.join(', ').toLowerCase()}.`
-    : 'Los grandes Niños no dejaron registros aquí en las fuentes del catálogo; eso no garantiza que no ocurra (la cobertura es incompleta).'} ${rep} ${peakM.length ? `Los meses con más registros son ${peakM.join(' y ')}.` : ''} ${sign === 1 ? `En temporadas con Niño costero hubo ${x1(st.razonNino)} lugares con daños por año que en las demás (IC 95 %: ${F.fmtNumber(st.razonNinoIC[0], 1)}–${F.fmtNumber(st.razonNinoIC[1], 1)}).` : sign === -1 ? 'Aquí los daños fueron menos frecuentes en temporadas con Niño costero (en la sierra sur el Niño suele traer sequía en lugar de lluvias).' : sign === 0 ? 'Aquí la frecuencia de daños no cambia de forma clara con El Niño costero (el intervalo incluye 1).' : ''}</p></div>` : '';
+    : `${st.filtrado ? 'Con este filtro no hay registros de los grandes Niños aquí' : 'Los grandes Niños no dejaron registros aquí en las fuentes del catálogo'}; eso no garantiza que no ocurra (la cobertura es incompleta).`} ${rep} ${peakM.length ? `Los meses con más registros son ${peakM.join(' y ')}.` : ''} ${ninoSentence(D, code, years, st)}</p></div>` : '';
   return html`<div class="hz-prof">
     <div class="hz-prof-top"><h3 class="hz-prof-h">${shortName(D, code)} <span class="muted small">(${lvl})</span></h3><button type="button" class="icon-btn" data-area="" aria-label="Cerrar la ficha">${raw(ICON.close)}</button></div>
     ${parents}
+    ${filterNote(D, s)}
     <p class="hz-prof-meta">${freqChip(st)} ${pop ? html`<span class="muted small">Población 2020 ≈ ${n0(pop)}${a?.[1] ? ` · pobreza ${F.fmtNumber(a[1], 0)} %` : ''}${a?.[3] ? ` · ${n0(a[3])} m s. n. m.` : ''}</span>` : ''}</p>
     <div class="hz-tiles">
       <div class="hz-tile"><span class="hz-tile-v">${st.aniosConEvento} <small>de ${st.aniosCobertura}</small></span><span class="hz-tile-l">años con registros en DesInventar (1970-2015)${st.aniosCobertura ? `; IC 95 %: ${pctRange(st.frecuenciaIC)} de los años` : ''}${st.muestraPequena ? ' · muestra pequeña' : ''}</span></div>
@@ -727,7 +756,7 @@ function profileShell(D, s, recs, years) {
     ${expect}
     <div id="hz-ctx"></div>
     <div id="hz-prevbox"></div>
-    <dl class="hz-kv"><div><dt>Fallecidos y desaparecidos</dt><dd>${n0(st.muertos)}</dd></div><div><dt>Afectados, damnificados o desplazados</dt><dd>${n0(st.afectados)}</dd></div><div><dt>Viviendas destruidas</dt><dd>${n0(st.viviendas)}</dd></div><div><dt>Lugares con daños por año con Niño costero</dt><dd>${metricText(st, 'razon')}</dd></div></dl>
+    <dl class="hz-kv"><div><dt>Fallecidos y desaparecidos</dt><dd>${n0(st.muertos)}</dd></div><div><dt>Afectados, damnificados o desplazados</dt><dd>${n0(st.afectados)}</dd></div><div><dt>Viviendas destruidas</dt><dd>${n0(st.viviendas)}</dd></div><div><dt>Lugares con daños por año con Niño costero</dt><dd>${st.filtrado ? 'Quite los filtros para verlo' : metricText(st, 'razon')}</dd></div></dl>
     ${hz.length ? html`<h4 class="hz-h4">Peligros registrados</h4><ol class="hz-bars">${hz.map(([t, v]) => html`<li><span>${dl(t)}</span><span class="hz-bar"><span style="width:${((v / maxHz) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${n0(v)}</span></li>`)}</ol>` : ''}
     <h4 class="hz-h4">Temporadas con daños aquí</h4>
     ${raw(timeline(D, mine, { compact: true }))}
@@ -965,7 +994,7 @@ async function fillPrevention(root, D) {
     ${appeals.length ? html`<details class="more"><summary>Llamamientos internacionales por desastres climáticos (${n0(appeals.length)})</summary><ul class="hz-ctxlist">${[...appeals].reverse().map((a) => html`<li><strong>${F.fmtDate(a.fecha)}</strong> · ${a.nombre} <span class="tag">${a.modalidad}</span>${a.montoCHF ? ` · CHF ${n0(a.montoCHF)} pedidos` : ''}${a.beneficiarios ? ` · ${n0(a.beneficiarios)} personas` : ''} · <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">IFRC GO</a></li>`)}</ul></details>` : ''}
     <h3 class="hz-h3">Cómo leerlo</h3>
     <ul class="hz-method">
-      <li><strong>Compárelo con el azar.</strong> Casi todos los distritos tienen algún peligro inventariado por el INGEMMET, así que la mayoría de las emergencias caería en un distrito «documentado» aunque la documentación no tuviera relación con ellas. ${chance !== null ? `Si las mismas emergencias (con su fecha y su peligro) hubieran caído en distritos al azar, el ${pct(chance)} habría ocurrido donde el peligro ya estaba documentado; la diferencia con el ${pct(aviso / ev)} observado es lo que la documentación anticipa.` : 'La comparación exacta con el azar (las mismas emergencias en distritos elegidos al azar) se calcula en la próxima construcción completa del catálogo; una revisión independiente la estimó entre 64 % y 66 %, solo 2 a 4 puntos menos que lo observado.'} Esta cifra no mide cuánta prevención se hizo ni si se pudo evitar el daño; para eso hace falta comparar lugares con y sin obras (diferencias en diferencias).</li>
+      <li><strong>Compárelo con el azar.</strong> Casi todos los distritos tienen algún peligro inventariado por el INGEMMET, así que la mayoría de las emergencias caería en un distrito «documentado» aunque la documentación no tuviera relación con ellas. ${chance !== null ? `Si las mismas emergencias (con su fecha y su peligro) hubieran caído en distritos al azar, el ${pct(chance)} habría ocurrido donde el peligro ya estaba documentado; frente al ${pct(aviso / ev)} observado. Esa diferencia puede deberse también a que se inventaría más donde vive más gente.` : 'La comparación exacta con el azar (las mismas emergencias en distritos elegidos al azar) se calcula en la próxima construcción completa del catálogo; una revisión independiente la estimó entre 64 % y 66 %, solo 2 a 4 puntos menos que lo observado.'} Esta cifra no mide cuánta prevención se hizo ni si se pudo evitar el daño; para eso hace falta comparar lugares con y sin obras (diferencias en diferencias).</li>
       <li>«Documentado» no quiere decir que se pudiera evitar, sino que el Estado tenía el peligro identificado en ese distrito antes de la emergencia. El inventario de INGEMMET marca puntos de peligro (caídas, deslizamientos, huaycos, erosión, inundación) con la fecha en que los inventarió; el mismo grupo de peligro cuenta (un inventario de huaycos vale para una emergencia por lluvias intensas).</li>
       <li>Las notas de prensa y las páginas de periódicos antiguos no entran a esta cuenta; sí corroboran las fichas en la lista de cada área. Los reportes del COEN entran con la fecha del evento cuando su PDF ya se leyó.</li>
       <li>Las declaratorias de emergencia se leen del diario oficial El Peruano (sumilla y texto del decreto). Una declaratoria de toda una provincia o un departamento cuenta para cada uno de sus distritos.${pending ? ' La descarga sigue en curso y por ahora hay pocas: esa columna crecerá.' : ''} Prórrogas en total: ${n0(decP)}.</li>
@@ -1068,7 +1097,16 @@ function rankText(st, metric) {
 /** Lectura del AUC (Hosmer y Lemeshow, 2000): 0,5 es azar y 1, perfecto. */
 const aucWord = (a) => (a === null ? 'N/D' : a < 0.6 ? 'casi como el azar' : a < 0.7 ? 'débil' : a < 0.8 ? 'aceptable' : 'excelente');
 /** Dos decimales fijos (0,60 y no 0,6): en una tabla de métricas, la cifra sola no debe parecer menos precisa. */
-const f2 = (v) => (v === null || v === undefined ? 'N/D' : v.toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const f2 = (v) => (v === null || v === undefined ? 'N/D' : LEC.num(v, 2));
+
+/** Los puntos del INGEMMET frente a la frecuencia histórica, para ordenar distritos (validacion.inventario). */
+function inventoryPart(inv) {
+  if (!inv?.pruebas?.length) return '';
+  return html`<h4 class="hz-h4">¿Y los puntos de peligro del INGEMMET?</h4>
+    <p class="muted small">Las mismas temporadas, por distrito: la AUC de los puntos inventariados hasta ${inv.hasta} (${n0(inv.conPuntos)} de ${n0(inv.distritos)} distritos tienen alguno), la de la frecuencia de 1970-2015 y la de ordenarlos solo por su superficie, que es la vara más simple. Se cuentan solo los puntos anteriores a las emergencias. Intervalo de la diferencia al 95 % por remuestreo de provincias. Los puntos críticos de la ANA no se han probado.</p>
+    <div class="table-wrap"><table class="hz-table hz-inv"><thead><tr><th scope="col">Emergencias (distrito-temporadas)</th><th scope="col" class="num">AUC del inventario</th><th scope="col" class="num">AUC de la frecuencia</th><th scope="col" class="num">Inventario menos frecuencia (IC 95 %)</th><th scope="col" class="num">AUC de la superficie</th><th scope="col" class="num">Inventario menos superficie (IC 95 %)</th><th scope="col">Lectura</th></tr></thead>
+      <tbody>${inv.pruebas.filter((r) => r.diferencia !== null).map((r) => html`<tr><th scope="row">${r.emergencias === 'todas' ? 'Todas' : `C${r.emergencias.slice(1)}`} <span class="muted small">(${n0(r.distritoTemporadas)})</span></th><td class="num">${f2(r.aucInventario)}</td><td class="num">${f2(r.aucFrecuencia)}</td><td class="num">${f2(r.diferencia)} (${f2(r.diferenciaIC[0])} a ${f2(r.diferenciaIC[1])})</td><td class="num">${f2(r.aucSuperficie)}</td><td class="num">${f2(r.diferenciaSuperficie)} (${f2(r.diferenciaSuperficieIC?.[0])} a ${f2(r.diferenciaSuperficieIC?.[1])})</td><td>${LEC.inventarioLectura(r)}</td></tr>`)}</tbody></table></div>`;
+}
 
 /** ¿La historia anticipa lo que vino después? Validación fuera de muestra (resumen.json → validacion). */
 function validationSection(D) {
@@ -1085,6 +1123,7 @@ function validationSection(D) {
     <p class="muted small">AUC: la probabilidad de que un área-temporada con emergencias tenga más frecuencia histórica que una sin emergencias (0,5 es azar; 0,7–0,8, aceptable; desde 0,8, excelente). Intervalo al 95 % por remuestreo de áreas. No se mide si los porcentajes aciertan, porque el SINPAD registra muchas más emergencias por año que DesInventar: solo el orden es comparable.</p>
     <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Nivel</th><th scope="col">Peligros</th><th scope="col" class="num">AUC (IC 95 %)</th><th scope="col">Lectura</th><th scope="col" class="num">Área-temporadas con emergencias</th></tr></thead>
       <tbody>${v.discriminacion.map((d) => html`<tr><th scope="row">${d.nivel === 'distrito' ? 'Distrito' : 'Provincia'}</th><td>${G[d.peligros] || d.peligros}</td><td class="num">${f2(d.auc)} (${f2(d.aucIC[0])}–${f2(d.aucIC[1])})</td><td>${aucWord(d.auc)}</td><td class="num">${pct(d.tasaBase)}</td></tr>`)}</tbody></table></div>
+    ${inventoryPart(v.inventario)}
     <h3 class="hz-h3">2. ¿Se repitió el efecto de El Niño?</h3>
     <p class="muted small">Razón de El Niño de ${v.prueba[0]}-${v.prueba[1]} (SINPAD; temporadas con Niño costero: ${v.aniosNinoPrueba.join(', ') || 'ninguna'}) en las áreas donde la de 1970-2015 fue claramente mayor que 1 y en las demás. Spearman: correlación entre el orden de las áreas en ambos periodos (1 = mismo orden).</p>
     <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Nivel</th><th scope="col">En 1970-2015, la razón de El Niño fue</th><th scope="col" class="num">Áreas</th><th scope="col" class="num">Razón en ${v.prueba[0]}-${v.prueba[1]} (IC 95 %)</th><th scope="col" class="num">Spearman</th></tr></thead>
@@ -1098,13 +1137,13 @@ function validationSection(D) {
     <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Región</th><th scope="col">Distritos con registros en 1982-83 y 1997-98</th><th scope="col" class="num">Distritos</th><th scope="col" class="num">Con registros en 2017</th></tr></thead>
       <tbody>${v.grandesNinos.flatMap((r) => r.grupos.map((g, i) => html`<tr>${i ? '' : html`<th scope="rowgroup" rowspan="${r.grupos.length}">${r.region}<br><span class="muted small">en total, ${pct(r.tasaBase)}</span></th>`}<td>${g.golpeados}</td><td class="num">${n0(g.distritos)}</td><td class="num">${pct(g.conRegistros)}</td></tr>`))}</tbody></table></div>` : ''}
     ${sens.length ? html`<details class="more"><summary>Sensibilidad de la razón de El Niño por departamento</summary>
-      <p class="muted small">La razón publicada (temporada con Niño si el ICEN medio de enero a marzo supera +0,5 °C), la que daría la regla anterior (cualquier mes de diciembre a abril dentro de un Niño costero) y la respuesta a la intensidad: cuánto cambian los lugares con daños por año por cada grado más de ICEN, sin umbral. Las tres señalan los mismos departamentos.</p>
+      <p class="muted small">La razón publicada (temporada con Niño si el ICEN medio de enero a marzo supera +0,5 °C), la que daría la regla anterior (cualquier mes de diciembre a abril dentro de un Niño costero) y la respuesta a la intensidad: cuánto cambian los lugares con daños por año por cada grado más de ICEN, sin umbral. ${LEC.ninoMetodos(sens)}</p>
       <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Departamento</th><th scope="col" class="num">Razón (IC 95 %)</th><th scope="col" class="num">Regla anterior</th><th scope="col" class="num">Por cada +1 °C de ICEN</th></tr></thead>
         <tbody>${sens.map((r) => html`<tr><th scope="row">${r.nombre}</th><td class="num">${x1(r.razon)} (${F.fmtNumber(r.razonIC[0], 1)}–${F.fmtNumber(r.razonIC[1], 1)})</td><td class="num">${r.razonReglaAnterior ? html`${x1(r.razonReglaAnterior)} (${F.fmtNumber(r.razonReglaAnteriorIC[0], 1)}–${F.fmtNumber(r.razonReglaAnteriorIC[1], 1)})` : 'N/D'}</td><td class="num">${r.porGradoICEN ? html`${f2(r.porGradoICEN)}× (${f2(r.porGradoICENIC[0])}–${f2(r.porGradoICENIC[1])})` : 'N/D'}</td></tr>`)}</tbody></table></div></details>` : ''}
     <h3 class="hz-h3">Qué quiere decir</h3>
     <ul class="hz-method">
-      <li>Para elegir dónde mirar primero, la historia sirve más por provincia y por peligro que por distrito. Por distrito, el peligro identificado hoy (puntos del INGEMMET y de la ANA, en cada ficha) anticipa mejor las emergencias graves.</li>
-      <li>El efecto de El Niño costero es lo más firme: en los mismos departamentos de la costa norte y centro, con cualquiera de las tres formas de medirlo, y se repitió después de 2015.</li>
+      <li>Para elegir dónde mirar primero, la historia sirve más por provincia y por peligro que por distrito. ${LEC.inventario(v)}</li>
+      <li>El efecto de El Niño costero en 1970-2015: ${LEC.ninoResumen(v, sens)}</li>
       <li>Las cifras de 2016 en adelante vienen de otra fuente (SINPAD), con otra densidad; por eso se compara el orden de las áreas y la razón dentro de cada periodo, no los conteos.</li>
     </ul>
   </section>`;
@@ -1187,11 +1226,16 @@ function methodSection(D) {
 // ---------------------------------------------------------------------------
 // Tabla de registros y descargas (historico-tabla.js)
 // ---------------------------------------------------------------------------
-/** Los filtros que sigue la tabla, en palabras. */
+/** Qué cuenta la ficha de un lugar cuando hay filtros: sin decirlo, «no dejaron registros aquí» parecía de todos los peligros. */
+const filterNote = (D, s) => (hasFilters(s)
+  ? html`<p class="hz-prof-filter small">Los registros que cuenta esta ficha son solo los del filtro: <strong>${filterWords(D, { ...s, area: '' })}</strong>. El peligro identificado hoy y las emergencias oficiales no cambian con él. Para comparar aquí los años con y sin El Niño, quite los filtros.</p>` : '');
+
+const hazardWords = (t) => HAZARD_GROUPS[t]?.[0] || dl(t);
+
+/** Los filtros que siguen la tabla y la ficha, en palabras. */
 function filterWords(D, s) {
   const ev = { grandes: 'solo los grandes Niños', nino: 'cualquier Niño costero', nina: 'La Niña costera', neutro: 'años neutros' }[s.evento] || s.evento;
-  const hz = s.peligro ? (HAZARD_GROUPS[s.peligro]?.[0] || dl(s.peligro)) : '';
-  const parts = [s.area && areaName(D, s.area), hz, ev, (s.desde || s.hasta) && `temporadas ${s.desde || 'desde el inicio'} a ${s.hasta || 'hoy'}`].filter(Boolean);
+  const parts = [s.area && areaName(D, s.area), s.peligro && hazardWords(s.peligro), ev, (s.desde || s.hasta) && `temporadas ${s.desde || 'desde el inicio'} a ${s.hasta || 'hoy'}`].filter(Boolean);
   return parts.length ? parts.join(' · ') : 'sin filtros: todo el catálogo';
 }
 

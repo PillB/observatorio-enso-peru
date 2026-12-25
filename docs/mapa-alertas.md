@@ -9,8 +9,8 @@ las noticias de ese departamento. Los filtros de **momento** (vigentes, próxima
 
 ## De dónde sale el nivel
 
-El nivel es siempre **el que publica la institución**; el observatorio no asigna niveles
-(`python/enso/severity.py`). Un aviso sin nivel en su fuente se muestra «Sin nivel».
+El nivel es siempre **el que publica la institución**; el observatorio decide qué lugares lo llevan (abajo, «Distrito» y
+«Provincia y departamento») y el color común cuando la institución no usa colores (`python/enso/severity.py`). Un aviso sin nivel en su fuente se muestra «Sin nivel».
 
 | Fuente | Escala | Campo |
 |---|---|---|
