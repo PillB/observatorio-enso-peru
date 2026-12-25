@@ -100,8 +100,8 @@ REGISTRY_OLD_DAYS = 14
 COLLECTOR_CONTRACT = 4
 
 #: Publicaciones del COEN que se bajan por noche (dos pedidos cada una): las de sus dos feeds y las páginas anteriores,
-#: avisos primero, sin las que la copia publicada ya tiene.
-MAX_COEN_ITEMS = 40
+#: avisos primero, sin las que la copia publicada ya tiene. El COEN publica unas 40 al día (20 a 24-12-2026).
+MAX_COEN_ITEMS = 80
 #: Cuánto se vuelve atrás en el feed de reportes del COEN. Su primera página trae unas 4 horas de un día con
 #: emergencias y el equipo la copia una vez por noche: tres días cubren dos noches sin corrida. ENSO_COEN_BACK_HOURS
 #: lo amplía en una corrida a mano, para recuperar un hueco más largo.
