@@ -286,7 +286,11 @@ def test_quebradas_cuenta_distritos_y_no_filas():
 
 
 def test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy():
-    assert {i["estado"] for i in leido(s.quebradas).values()} == {"atrasado"}
+    """El 24 de diciembre lo expuesto era de un aviso de ese día: el del 18 no «venció» y ya, hay otro que no se lee."""
+    with pytest.raises(FuenteCaida, match=r"más nuevo que el del 18/12, y su nivel por distrito no llegó \(lo dice expuestos-vias\)"):
+        leido(s.quebradas)
+    # Con lo expuesto también vencido, el aviso terminó y no hay otro.
+    assert {(i["estado"], i["motivo"]) for i in leido(s.quebradas, "2026-12-26T15:00:00Z").values()} == {("atrasado", s.TARDE_QUEBRADAS)}
 
 
 @pytest.mark.parametrize("ahora, estado", [("2026-12-19T18:59:59Z", "vigente"), ("2026-12-19T19:00:01Z", "atrasado")])
