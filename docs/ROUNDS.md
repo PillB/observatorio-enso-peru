@@ -36,9 +36,14 @@ lo cambia quien administra el sitio al aprobar el PR. Las nueve incidencias que 
 publicado antes queda como dice T17. G10 se cierra cuando `index.json` y `heartbeat.json` lleguen sin `host`: sin fuentes
 solo cambia el segundo.
 
-**Cómo volver atrás.** Se revierte el commit que falló, pero se conservan en `python/tools/peru_collector.py` las líneas
-que quitan `host` y fijan el autor del commit: el kit anterior vuelve a publicar el nombre. `recolector-kit` arma el kit y
-se ejecuta `ACTUALIZAR` en el equipo.
+**Cómo volver atrás.** Se revierte todo menos lo que evita publicar el nombre, porque el kit y los avisos anteriores
+vuelven a publicarlo:
+
+- En `python/tools/peru_collector.py`, las líneas que quitan `host`, fijan el autor del commit y evitan firmarlo.
+- En `python/enso/observatory.py`, `python/enso/fetch.py` y `.github/scripts/watchdog.cjs`, las que dejan de leer `host`.
+- Sus pruebas, que fallan si falta una de esas líneas.
+
+`recolector-kit` arma el kit y se ejecuta `ACTUALIZAR` en el equipo.
 
 **Rutas comparadas**
 
