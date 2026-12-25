@@ -20,6 +20,9 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 * **Fuentes al día.** Solo cuenta las que lee el robot; las de clase `manual` no, porque nadie espera que respondan solas.
 * **Peligros.** La lista y su orden salen de `configuracion.peligros`. Cada uno se une a lo que lo observa hoy, al modelo que lo prevé y a la causa con que se anota en el entorno de una sede. El que no tiene fuente lo dice (los aniegos).
 * **Para mirar.** Enlaces a radares, mapas y reportes que el robot no puede leer (imágenes, o páginas que no responden fuera del Perú). Un pronóstico comercial se rotula como segunda opinión.
+* **Lo que deja de llegar no mejora nada.** Si una fuente que da nivel se atrasa, su fila dice en qué nivel estaba y dónde, con la hora de ese nivel, y el titular la pone primero si estaba igual o peor que lo peor confirmado. A los tres días sale del titular y queda en su fila, y no tapa a otro que calló después. No cuentan como callados un aviso que llegó a su término ni un hecho registrado a mano que venció: si no queda nada vigente, su fila dice que vencieron. Una sede con un aviso sin leer dice «Incompleto» en vez de «Sin peligro»; con un nivel confirmado conserva su color y nombra lo que falta.
+* **Todo vencido.** Un bloque interno sin ningún reporte vigente dice «Sin dato» y, debajo, lo último que se supo con su hora; no se compara con ayer. Con una parte vencida, las islas son «al menos».
+* **La cifra de un nivel** es del mismo lugar. Un total del país solo acompaña si se sabe qué cuenta, y dice «en todo el Perú». Un hecho registrado a mano muestra lo que se escribió y su propia cifra, nunca la de otro indicador.
 * **Agencias en zona naranja o roja.** Cuenta agencias activas, no almacenes ni oficinas, con el nivel más fino que haya para su distrito.
 
 ## En papel

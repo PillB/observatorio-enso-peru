@@ -120,7 +120,8 @@ def _de_departamento() -> dict[str, list[dict]]:
     conteos = ("dotacion", "enfermos", "internados", "criticos", "ausentes", "viviendasAfectadas")
     puestos = ("requerido", "disponible", "afectado", "reserva", "sistemasCaidos")
     return {
-        "salud_personal": [{"departamento": d, **dict(zip(conteos, v, strict=True)), "suprimido": None in v} for d, v in SALUD.items()],
+        "salud_personal": [{"departamento": d, **dict(zip(conteos, v, strict=True)), "suprimido": None in v,
+                            "suprimidos": [c for c, n in zip(conteos, v, strict=True) if n is None]} for d, v in SALUD.items()],
         "equipo_seguridad": [{"departamento": d, "funcion": f, "turno": t, **dict(zip(puestos, v, strict=True))} for (d, f, t), v in EQUIPO.items()],
     }
 

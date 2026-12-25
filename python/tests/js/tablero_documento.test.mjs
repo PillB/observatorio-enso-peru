@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
 import { borrarSaludVieja } from '../../../functions/_lib/tablero-ingesta.js';
 import { validarDocumento } from '../../../functions/_lib/tablero-documento.js';
-import { nivelDeRio, suprimir } from '../../../public/admin/tablero-campos.js';
+import { CONTEOS, nivelDeRio, suprimir } from '../../../public/admin/tablero-campos.js';
 import { conSedes, deTipo, editable, ejemplo, entorno, entrar, filas, guardar, lote, pedir } from './tablero_ayuda.mjs';
 
 const AHORA = '2027-01-04T12:00:00Z';
@@ -130,7 +130,11 @@ describe('hora del dato', () => {
 });
 
 describe('salud del personal', () => {
-  const salud = (cambios) => ({ ...editable(deTipo('salud_personal')[0], AHORA), ...cambios });
+  /** `suprimidos` sale de los vacíos cuando hay «menos de 5», como lo arma la consola; se puede dar otra lista. */
+  const salud = (cambios) => {
+    const r = { ...editable(deTipo('salud_personal')[0], AHORA), ...cambios };
+    return { ...r, suprimidos: cambios.suprimidos ?? (r.suprimido ? CONTEOS.filter((k) => r[k] === null) : []) };
+  };
 
   it('un conteo de 1 a 4 no llega a ninguna tabla, ni a la auditoría, ni vuelve en el error', async () => {
     const p = await entrar(env, 'personas');
@@ -191,8 +195,37 @@ describe('salud del personal', () => {
 
   it('el navegador convierte 1 a 4 en null; 0 y 5 quedan', () => {
     const r = suprimir({ enfermos: 5, internados: 4, criticos: 1, ausentes: 0, viviendasAfectadas: 2, suprimido: false });
-    assert.deepEqual(r, { enfermos: 5, internados: null, criticos: null, ausentes: 0, viviendasAfectadas: null, suprimido: true });
+    assert.deepEqual(r, { enfermos: 5, internados: null, criticos: null, ausentes: 0, viviendasAfectadas: null, suprimido: true, suprimidos: ['internados', 'criticos', 'viviendasAfectadas'] });
     assert.equal(suprimir({ enfermos: 0, internados: 0, criticos: 0, ausentes: 0, viviendasAfectadas: 0, suprimido: false }).suprimido, false);
+  });
+
+  it('un vacío es «no se sabe» aunque otro total sea «menos de 5», y al guardar no se mezclan', async () => {
+    const p = await entrar(env, 'personas');
+    const r = suprimir(salud({ dotacion: 60, enfermos: null, internados: 3, criticos: 0, ausentes: 7, viviendasAfectadas: 0 }));
+    assert.deepEqual([r.enfermos, r.internados, r.suprimidos], [null, null, ['internados']]);
+    assert.equal((await guardar(env, p, 'salud_personal', r)).status, 201);
+    const [leido] = (await (await pedir(env, 'registros?tipo=salud_personal', { cookie: p })).json()).registros;
+    assert.deepEqual(leido.suprimidos, ['internados']);
+  });
+
+  it('la lista de «menos de 5» no puede contradecir las cifras ni la marca', async () => {
+    const p = await entrar(env, 'personas');
+    const base = { dotacion: 60, enfermos: null, internados: 0, criticos: 0, ausentes: 7, viviendasAfectadas: 0 };
+    for (const [x, campo] of [[{ suprimido: true, suprimidos: ['enfermos', 'ausentes'] }, 'suprimidos'], [{ suprimido: true, suprimidos: [] }, 'suprimido'], [{ suprimido: false, suprimidos: ['enfermos'] }, 'suprimido']]) {
+      const r = await guardar(env, p, 'salud_personal', salud({ ...base, ...x }));
+      assert.deepEqual([r.status, (await r.json()).fallas.map((f) => f.campo)], [400, [campo]], JSON.stringify(x));
+    }
+  });
+
+  it('lo guardado antes de la lista, y quien todavía no la manda, se leen como hasta entonces', async () => {
+    const p = await entrar(env, 'personas');
+    const { suprimidos, ...viejo } = salud({ dotacion: 60, enfermos: null, internados: 0, criticos: null, ausentes: 7, viviendasAfectadas: 0, suprimido: true });
+    assert.equal((await guardar(env, p, 'salud_personal', viejo)).status, 201);
+    const lee = async () => (await (await pedir(env, 'registros?tipo=salud_personal', { cookie: p })).json()).registros[0].suprimidos;
+    assert.deepEqual(await lee(), ['enfermos', 'criticos']);
+    env.TABLERO_DB.sqlite.exec("UPDATE vigentes SET cuerpo = json_remove(cuerpo, '$.suprimidos') WHERE tipo = 'salud_personal'");
+    assert.equal(filas(env, "SELECT cuerpo ->> 'suprimidos' AS s FROM vigentes WHERE tipo = 'salud_personal'")[0].s, null);
+    assert.deepEqual(await lee(), ['enfermos', 'criticos']);
   });
 
   it('no admite nota: una frase puede señalar a una persona', async () => {

@@ -28,6 +28,9 @@ export const COMUNES = [
   { id: 'nota', etiqueta: 'Nota', tipo: 'texto', max: 500, opcional: true, ayuda: 'Una o dos frases. Sin nombres ni documentos de personas.' },
 ];
 
+/** Los totales de personas de un registro de salud. Un `null` es «menos de 5» si está en `suprimidos`; si no, «no se sabe». */
+export const CONTEOS = ['enfermos', 'internados', 'criticos', 'ausentes', 'viviendasAfectadas'];
+
 export const TIPOS = {
   sede: {
     titulo: 'Catálogo de sedes', clave: ['sede'],
@@ -86,6 +89,7 @@ export const TIPOS = {
       conteo('ausentes', 'Ausentes', 'Por cualquier motivo. De 1 a 4 se guarda «menos de 5».'),
       conteo('viviendasAfectadas', 'Con la vivienda afectada', 'Cuántas personas del equipo, no cuántas casas. Sin nombres ni direcciones. De 1 a 4 se guarda «menos de 5».'),
       { id: 'suprimido', etiqueta: 'Hay grupos de menos de 5', tipo: 'booleano', automatico: true },
+      { id: 'suprimidos', etiqueta: 'Cuáles son menos de 5', tipo: 'varias', opciones: CONTEOS.map((id) => ({ id, etiqueta: id })), automatico: true },
     ],
   },
   equipo_seguridad: {
@@ -226,7 +230,6 @@ export function fallasDeRegistro(r) {
 
 // --- Reglas de significado -----------------------------------------------------------------------------------------
 
-export const CONTEOS = ['enfermos', 'internados', 'criticos', 'ausentes', 'viviendasAfectadas'];
 /** Los que hablan de salud. La ausencia y la vivienda no: pueden ser por la lluvia, y de un equipo pequeño hay que poder decirla. */
 const DE_SALUD = CONTEOS.slice(0, 3);
 /** Entre los sanos deben quedar por lo menos estas personas: si no, el total señala a cada una. Provisional. */
@@ -248,11 +251,11 @@ function reglasSalud(r) {
   if (equipoMinimo(r)) return [falla('dotacion', 'Con menos de 5 personas en el departamento, cualquier total señala a alguien. Deje vacíos los demás campos.')];
   // El mensaje no repite el número: la respuesta de error tampoco debe decirlo.
   const chicos = CONTEOS.filter((k) => r[k] !== null && r[k] > 0 && r[k] < 5).map((k) => falla(k, 'Un grupo de 1 a 4 personas se guarda como «menos de 5».'));
-  const nulos = CONTEOS.some((k) => r[k] === null);
-  if (r.suprimido && !nulos) chicos.push(falla('suprimido', 'Dice «menos de 5», pero ningún total lo es.'));
+  if (r.suprimidos.some((k) => r[k] !== null)) chicos.push(falla('suprimidos', 'Dice «menos de 5» de un total que lleva una cifra.'));
+  if (r.suprimido !== r.suprimidos.length > 0) chicos.push(falla('suprimido', 'No coincide con la lista de totales de menos de 5.'));
   if (r.nota !== '') chicos.push(falla('nota', 'La salud del personal no lleva nota: una frase puede señalar a una persona.'));
   return [...chicos, ...CONTEOS.filter((k) => r[k] > r.dotacion).map((k) => falla(k, 'No puede ser mayor que la dotación.')),
-    ...DE_SALUD.filter((k) => senalaATodos(r[k], r.dotacion)).map((k) => falla(k, 'Abarca a casi todo el departamento y señalaría a cada persona. Déjelo vacío y cuente a quienes faltan en «Ausentes».'))];
+    ...DE_SALUD.filter((k) => senalaATodos(r[k], r.dotacion)).map((k) => falla(k, 'Abarca a casi todo el departamento y señalaría a cada persona. Déjelo vacío (se leerá «sin dato») y cuente a quienes faltan en «Ausentes».'))];
 }
 
 function reglasContinuidad(r) {
@@ -317,11 +320,19 @@ export const LIBRE_RE = /^[a-z0-9-]{1,40}$/;
 /** Lo que la persona escribe de un tipo (sin lo que pone el servidor). */
 export const camposEditables = (tipo) => [...COMUNES, ...TIPOS[tipo].campos];
 
-/** Convierte 1 a 4 en null antes de que el número salga del navegador. */
+/** Convierte 1 a 4 en null antes de que el número salga del navegador, y anota cuáles fueron. Lo vacío queda como «no se sabe». */
 export function suprimir(r) {
-  const chico = (v) => Number.isInteger(v) && v > 0 && v < 5;
-  const algo = CONTEOS.some((k) => chico(r[k]));
-  return { ...r, ...Object.fromEntries(CONTEOS.map((k) => [k, chico(r[k]) ? null : r[k]])), suprimido: algo || Boolean(r.suprimido) };
+  const suprimidos = CONTEOS.filter((k) => Number.isInteger(r[k]) && r[k] > 0 && r[k] < 5);
+  return { ...r, ...Object.fromEntries(suprimidos.map((k) => [k, null])), suprimido: suprimidos.length > 0, suprimidos };
+}
+
+/**
+ * Un registro de salud de antes del 25 dic 2026 no dice cuáles totales eran de menos de 5, solo que había alguno. Se leen
+ * todos los vacíos así, como hasta entonces: decir «no se sabe» de un grupo que sí existe sería peor.
+ */
+export function conSuprimidos(r) {
+  if (!esObjeto(r) || r.suprimidos !== undefined || typeof r.suprimido !== 'boolean') return r;
+  return { ...r, suprimidos: r.suprimido ? CONTEOS.filter((k) => r[k] === null) : [] };
 }
 
 /** Nivel de un río según el umbral de una sede. Sin confirmar es una referencia: nunca enciende nada. */

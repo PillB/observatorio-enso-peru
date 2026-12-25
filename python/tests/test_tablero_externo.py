@@ -44,7 +44,7 @@ def por_id(doc: dict) -> dict[str, dict]:
 def test_el_validador_del_contrato_detecta_cada_dano():
     p = subprocess.run([sys.executable, str(CONTRATO / "validar.py"), "--prueba"], capture_output=True, text=True)
     assert p.returncode == 0, p.stdout
-    assert "39 de 39 comprobaciones bien" in p.stdout
+    assert "42 de 42 comprobaciones bien" in p.stdout
 
 
 # --- 1.0.2 ---------------------------------------------------------------------------------------------------------------
@@ -71,7 +71,9 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
     assert all(len(i) == len("aviso-lluvia:140101") for i in fuera)
     assert por_id(corto)["aviso-lluvia:1401"] == por_id(entero)["aviso-lluvia:1401"]
     assert validar.validar("externo", corto) == []
-    assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == ["tablero-recortado"]
+    assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == [
+        "tablero-fuente-caida",  # quebradas: el 24 de diciembre regía un aviso más nuevo que el que traía su capa
+        "tablero-recortado"]
 
 
 def _sin_dato(i: dict) -> bool:
