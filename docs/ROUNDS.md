@@ -3,6 +3,33 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Tablero: un dato que deja de llegar no puede parecer una mejora
+
+Hallazgos T3, T4, T5 y C3 de la primera vuelta de personas simuladas.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Una causa detrás de los cuatro: lo vencido se descarta antes de resumir y el resumen no dice que falta. Con el aviso de lluvia atrasado el titular bajaba de rojo a naranja, tres agencias pasaban a «Sin peligro», y con los reportes vencidos salía «0 islas · Ayer: 2 islas». C3 es el caso inverso: un hueco relleno con la cifra de todo el país | Las pruebas de abajo fallan con el código anterior |
+| R1 | Meta: ninguna falta de dato baja un nivel, pone un cero ni toma una cifra de otro lugar | La misma |
+| R2 | La regla ya estaba escrita en `modelo1.js` («un «sin peligro» con otra fuente de avisos caída no se puede afirmar») y no se aplicaba en el titular ni en las sedes | Lectura del código |
+| R3 | Tres rutas, abajo | Abajo |
+| R4 | Cinco objeciones, abajo | Abajo |
+| R5 | `ultimoNivel`, `callado` y `sinReporte` en `modelo1.js`; `enSuZona` en `modelo3.js`; `capacidad` en `modelo2.js`; `plegado` en `pantalla1.js` | `tablero-pantallas.test.mjs` |
+| R6 | 19 mutaciones; cuatro sobrevivieron, cada una recibió su prueba y ahora mueren todas. Titular más largo medido a 1366 × 768 y 1920 × 1080, también con letra ancha | `test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista` |
+| R7 | Infraestructura, salud y equipo con solo una parte vencida siguen sumando lo viejo; lo dice la etiqueta «N vencidos». Un daño o un enfermo no desaparece porque pasen 24 horas, una vía cortada sí puede | Sin prueba nueva |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+### Decision red team
+
+**Decir lo último que se supo, sin color.** Alternativas: seguir pintando el rojo vencido (afirma algo que nadie confirmó) o
+solo escribir «sin dato» (deja sin saber que estaba en rojo).
+
+1. El aviso terminó de verdad y se asusta de más. Trade-off: la fila lleva «Atrasado», sin color, y la hora del dato; se prefiere eso a una mejora falsa.
+2. El titular queda largo. Fixed: caben dos líneas en el peor caso medido.
+3. Con otro rojo confirmado, el que calla estorba. Trade-off: igual va primero, porque son lugares distintos; si estaba más bajo, solo se nombra, y con un rojo confirmado ni eso.
+4. Falta un dato y se cuenta como agencia cerrada. Fixed: «Lo que viene» ordena por lo que se sabe perdido, «zonas: una agencia sin dato no cuenta como capacidad perdida».
+5. El total del país ya no acompaña a Transporte ni a Agua. Trade-off: sigue en la ventana de detalle; en la fila se leía como del departamento.
+
 ## 2026-12-25 · Los avisos del SENAMHI que el sitio no mostraba
 
 Encargo del coordinador, urgente: faltaba el aviso rojo 537 (lluvias en Arequipa, Moquegua y Tacna desde el 26). Al medirlo

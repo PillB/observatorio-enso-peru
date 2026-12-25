@@ -2,7 +2,8 @@
 import { fmtNumber } from '../lib/format.js';
 import { indicadores } from './afuera.js';
 import { CAUSA, porLugar, sedesActivas } from './contraste.js';
-import { DIA, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
+import { esSuprimido } from './reglas.js';
+import { cuando, DIA, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
 
 export const DIMENSIONES = [
   ['lluvia', 'Lluvia'], ['rios', 'Ríos y embalses'], ['quebradas', 'Quebradas'], ['agua', 'Agua'], ['transporte', 'Transporte'],
@@ -43,8 +44,9 @@ function porExtension(lista, interno) {
   const depto = (i) => (/^\d+$/.test(i.ambito.codigo) ? i.ambito.codigo.slice(0, 2) : '');
   const propios = new Set(interno ? sedesActivas(interno).map((s) => s.ubigeo.slice(0, 2)) : []);
   const cuenta = new Map();
-  for (const i of lista) if (i.ambito.nivel === 'provincia' && vivo(i)) cuenta.set(`${depto(i)}:${i.rango}`, (cuenta.get(`${depto(i)}:${i.rango}`) || 0) + 1);
-  const peso = (i) => propios.has(depto(i)) * 1000 + (cuenta.get(`${depto(i)}:${i.rango}`) || 0);
+  const clave = (i) => `${depto(i)}:${i.rango}:${i.estado}`;
+  for (const i of lista) if (i.ambito.nivel === 'provincia') cuenta.set(clave(i), (cuenta.get(clave(i)) || 0) + 1);
+  const peso = (i) => propios.has(depto(i)) * 1000 + (cuenta.get(clave(i)) || 0);
   return [...lista].sort((a, b) => peso(b) - peso(a));
 }
 
@@ -84,6 +86,16 @@ function sinLeer(lista) {
     .map((i) => (i.rango >= 2 ? `${i.ambito.nombre}, que estaba en ${PALABRA[i.rango].toLowerCase()}` : i.ambito.nombre)));
 }
 
+/** El nivel más alto que tenía lo que dejó de llegar, y dónde. Una fuente que calla no puede parecer una mejora. */
+function ultimoNivel(lista) {
+  const callados = lista.filter((i) => i.estado === 'atrasado' && daNivel(i) && i.rango > 0);
+  if (!callados.length) return null;
+  const rango = Math.max(...callados.map((i) => i.rango)), peores = callados.filter((i) => i.rango === rango);
+  return { rango, donde: lugares(peores, lista) };
+}
+
+export const estabaEn = ({ rango, donde }) => `estaba en ${PALABRA[rango].toLowerCase()} en ${donde}`;
+
 /** La fila cuando alguna fuente da nivel. Un «sin peligro» con otra fuente de avisos caída no se puede afirmar. */
 function conNivel(lista) {
   const leidos = lista.filter((i) => vivo(i) && i.rango !== null).sort((a, b) => b.rango - a.rango);
@@ -117,30 +129,43 @@ function soloConteo(lista) {
   return { chip: 'conteo', palabra: i.valor === null ? 'Estado' : 'Conteo', texto: `${i.nombre}${i.ambito.nivel === 'nacional' ? '' : `, ${i.ambito.nombre}`}`, hora: i.datosHasta, modelo: i.clase === 'modelo', de: i };
 }
 
+const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+
 /** Si la fuente que da el nivel está caída o atrasada, un conteo de otra no la reemplaza: la fila dice lo que falta. */
 function sinVigente(todos) {
   const conNivelPropio = todos.filter((i) => !vivo(i) && daNivel(i));
   const lista = conNivelPropio.length ? conNivelPropio : todos;
   const [i] = lista.filter((x) => x.estado === 'atrasado').sort(nacionalPrimero);
-  if (i) return { chip: 'atrasado', palabra: 'Atrasado', texto: i.motivo, hora: i.datosHasta, de: i };
+  const antes = ultimoNivel(todos);
+  if (i) return { chip: 'atrasado', palabra: 'Atrasado', texto: antes ? mayuscula(estabaEn(antes)) : i.motivo, hora: i.datosHasta, de: i };
   return { chip: 'sin_dato', palabra: 'Sin dato', texto: lista[0]?.motivo || 'Ninguna fuente conectada', hora: null };
 }
 
 /** Qué cuenta el número, cuando su unidad sola no lo dice. */
 const CUENTA = { 'umbral-lluvia': 'sobre su umbral', 'rio-umbral': 'sobre su umbral' };
 
-/** El número que acompaña a un nivel: el del propio lugar en ese nivel o un total nacional. El de otro lugar no: «Piura,
- * 72,5 %» con el embalse de Arequipa sería falso. */
+/** El número que acompaña a un nivel: el del propio lugar en ese nivel. El de otro lugar no: «Piura, 72,5 %» con el embalse
+ * de Arequipa sería falso. Un total del país solo si se sabe decir qué cuenta (``CUENTA``): «Piura, 634,8 km» con los
+ * kilómetros de todo el Perú se leía como de Piura. */
 function deNivel(peores, lista) {
   const donde = new Set(peores.map((i) => i.ambito.codigo));
   const propio = (i) => peores.includes(i) * 4 + Boolean(i.anterior) * 2 + (i.ambito.nivel === 'nacional');
-  return lista.filter((i) => vivo(i) && cifra(i) && (donde.has(i.ambito.codigo) || i.ambito.nivel === 'nacional')).sort((a, b) => propio(b) - propio(a))[0];
+  return lista.filter((i) => vivo(i) && cifra(i) && (donde.has(i.ambito.codigo) || (i.ambito.nivel === 'nacional' && CUENTA[i.familia]))).sort((a, b) => propio(b) - propio(a))[0];
 }
 
 function numero(fila, lista) {
-  const i = fila.de || (fila.peores && deNivel(fila.peores, lista));
-  if (!i || fila.chip === 'sin_dato') return { cifra: '', cambio: '' };
-  return { cifra: [cifra(i), CUENTA[i.familia]].filter(Boolean).join(' '), cambio: cambio(i) };
+  const i = fila.de || (fila.peores && deNivel(fila.peores, lista)), hecho = escrito(fila.peores);
+  if (!i || fila.chip === 'sin_dato') return { cifra: hecho, cambio: '' };
+  const ajeno = fila.peores && i.ambito.nivel === 'nacional' && !fila.peores.includes(i);
+  const cuenta = [cifra(i), CUENTA[i.familia], ajeno && 'en todo el Perú'].filter(Boolean).join(' ');
+  return { cifra: [hecho, cuenta].filter(Boolean).join(': '), cambio: cambio(i) };
+}
+
+const LARGO = 90;
+/** Lo que alguien escribió a mano al registrar ese nivel: es lo que explica el color. */
+function escrito(peores) {
+  const nombre = peores?.find((i) => i.clase === 'manual')?.nombre || '';
+  return nombre.length > LARGO ? `${nombre.slice(0, LARGO).trimEnd()}…` : nombre;
 }
 
 /** Las diez filas de «Afuera». */
@@ -150,7 +175,7 @@ export function afuera(docs, ahora) {
     const lista = porExtension(todos.filter((i) => i.dimension === id), docs.interno);
     const caida = lista.some((i) => !vivo(i) && daNivel(i));
     const fila = conNivel(lista) || (!caida && (dengue(lista) || soloConteo(lista))) || sinVigente(lista);
-    return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, ...fila, ...numero(fila, lista) };
+    return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, antes: ultimoNivel(lista), ...fila, ...numero(fila, lista) };
   });
 }
 
@@ -164,16 +189,20 @@ function vigenciaDe(tipo, interno, ahora) {
   const claves = new Set(faltan.map((f) => f.ambito));
   for (const r of suyos) if (horasDesde(r.corte, ahora) > max) claves.add(r.sede || r.departamento || r.id);
   const cortes = suyos.map((r) => r.corte).sort();
-  return { vencidos: claves.size, hora: cortes[0] || null, hay: suyos.length > 0 };
+  const nada = suyos.every((r) => horasDesde(r.corte, ahora) > max);
+  return { vencidos: claves.size, hora: cortes[0] || null, ultimo: cortes.at(-1) || null, hay: suyos.length > 0, nada };
 }
 
 const suma = (l, f) => l.reduce((a, x) => a + f(x), 0);
 const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
 
-/** Cuántas agencias tienen afuera un nivel naranja o rojo: es lo primero que se pregunta al llegar un aviso. */
+/** Cuántas agencias tienen afuera un nivel naranja o rojo: es lo primero que se pregunta al llegar un aviso. Aquellas cuyo
+ * aviso dejó de llegar se dicen aparte: sin eso, la cuenta bajaría sola. */
 function bajoAviso(tabla) {
-  const altas = tabla.filter((x) => x.clase === 'agencia' && x.rango >= 2).length;
-  return altas ? `${fmtNumber(altas)} en zona naranja o roja. ` : '';
+  const suyas = tabla.filter((x) => x.clase === 'agencia'), altas = suyas.filter((x) => x.rango >= 2).length;
+  const sinSaber = suyas.filter((x) => x.falta && !(x.rango >= 2)).length;
+  const partes = [altas && `${fmtNumber(altas)} en zona naranja o roja`, sinSaber && `${fmtNumber(sinSaber)} sin aviso al día`].filter(Boolean);
+  return partes.length ? `${partes.join('; ')}. ` : '';
 }
 
 function agencias(interno, ahora, tabla) {
@@ -219,7 +248,7 @@ function conHuecos(total, faltan) {
 /** Suma de un conteo de personas. Un grupo de 1 a 4 llega suprimido: se lee «menos de 5», nunca cero ni vacío. */
 export function personas(registros, campo) {
   const dichos = registros.filter((r) => r[campo] !== null), total = suma(dichos, (r) => r[campo]);
-  const suprimidos = registros.filter((r) => r[campo] === null && r.suprimido).length;
+  const suprimidos = registros.filter((r) => r[campo] === null && esSuprimido(r, campo)).length;
   const faltan = registros.length - dichos.length - suprimidos;
   if (!registros.length || faltan === registros.length) return 'sin dato';
   if (suprimidos) return total ? `más de ${fmtNumber(total)}` : suprimidos === 1 ? 'menos de 5' : 'pocos, en grupos de menos de 5';
@@ -253,18 +282,34 @@ function entorno(interno, ahora) {
   const l = interno.registros.filter((r) => r.tipo === 'entorno' && horasDesde(r.corte, ahora) <= max);
   const con = (a) => l.filter((r) => r.acceso === a).length;
   const revisadas = new Set(l.filter((r) => r.acceso !== 'sin_dato').map((r) => r.sede)).size, sedes = sedesActivas(interno).length;
+  const islas = con('isla'), cuantas = n(islas, 'isla', 'islas'), parcial = revisadas < sedes;
   return {
-    id: 'entorno', titulo: 'Entorno', grande: n(con('isla'), 'isla', 'islas'), texto: con('isla') === 1 ? 'una sede a la que no se puede llegar' : 'sedes a las que no se puede llegar',
+    id: 'entorno', nada: !revisadas, titulo: 'Entorno', grande: parcial && islas ? `al menos ${cuantas}` : cuantas,
+    texto: parcial && !islas ? `en las ${fmtNumber(revisadas)} sedes revisadas` : 'no se puede llegar',
     extra: `${n(con('parcial'), 'acceso parcial', 'accesos parciales')}; ${fmtNumber(sedes - revisadas)} de ${fmtNumber(sedes)} sin revisar`,
   };
 }
 
-/** Los cinco bloques de «Adentro». Un bloque sin ningún registro dice «sin dato», no cero. */
+const BLOQUES = { continuidad: agencias, infraestructura, salud_personal: salud, equipo_seguridad: equipo, entorno };
+/** Qué era el número grande de un bloque, cuando el número solo no lo dice. */
+const ERA = { continuidad: ' agencias atendían', infraestructura: ' con daño', salud_personal: ' enfermos', equipo_seguridad: ' puestos cubiertos', entorno: '' };
+
+/** Un bloque del que no queda ningún reporte vigente: ni cero ni el número de antes en grande, sino «Sin dato» y, debajo,
+ * lo último que se supo con su hora. «0 islas» con todo vencido se leía como «ya se puede llegar a todas». */
+function sinReporte(b, v, interno, ahora, tabla) {
+  const extra = b.id === 'continuidad' ? bajoAviso(tabla).trim() : '';
+  if (!v.hay) return { grande: 'Sin dato', texto: 'Nadie registró este bloque', extra, nada: true };
+  const antes = BLOQUES[b.id](interno, ms(v.ultimo), tabla);
+  const texto = antes.nada ? 'Ningún reporte vigente' : `Lo último: ${antes.grande}${ERA[b.id]}, ${cuando(v.ultimo, ahora)}`;
+  return { grande: 'Sin dato', texto, extra, nada: true };
+}
+
+/** Los cinco bloques de «Adentro». Un bloque sin ningún registro vigente dice «sin dato», no cero. */
 export function adentro(interno, ahora, tabla = []) {
   if (!interno) return null;
-  return [agencias(interno, ahora, tabla), infraestructura(interno), salud(interno), equipo(interno), entorno(interno, ahora)].map((b) => {
-    const v = vigenciaDe(b.id, interno, ahora);
-    return { ...b, ...v, ...(v.hay ? {} : { grande: 'Sin dato', texto: 'Nadie registró este bloque', extra: '' }) };
+  return Object.values(BLOQUES).map((arma) => {
+    const b = arma(interno, ahora, tabla), v = vigenciaDe(b.id, interno, ahora), nada = Boolean(b.nada || v.nada);
+    return { ...b, ...v, nada, ...(nada ? sinReporte(b, v, interno, ahora, tabla) : {}) };
   });
 }
 
@@ -277,7 +322,8 @@ export function conAyer(bloques, docAyer) {
 }
 
 function textoAyer(hoy, antes) {
-  if (!antes.hay || antes.nada) return 'Sin dato de ayer';
+  if (hoy.nada) return ''; // sin dato de hoy no hay qué comparar: «Ayer: 2 islas» junto a un hueco parece una mejora
+  if (antes.nada) return 'Sin dato de ayer';
   const faltaban = antes.vencidos ? `, con ${n(antes.vencidos, 'reporte vencido', 'reportes vencidos')}` : '';
   return hoy.grande === antes.grande && !faltaban ? 'Igual que ayer' : `Ayer: ${antes.grande}${faltaban}`;
 }
@@ -294,14 +340,37 @@ export function fuentesAlDia(externo, ahora) {
 
 const TITULAR = ['lluvia', 'rios', 'quebradas', 'transporte', 'agua'];
 
+/** «partes de Piura y Tumbes»: en el titular no cabe cuántas provincias son. */
+function corta(texto) {
+  const corto = texto.replace(/ \(\d+ de \d+ provincias\)/g, '');
+  return `${corto === texto ? '' : 'partes de '}${corto}`;
+}
+
+const rangoDe = (f) => (/^r[1-3]$/.test(f.chip) ? Number(f.chip[1]) : 0);
+
+/** Lo que dejó de llegar y estaba igual o peor que lo peor confirmado va primero: si no, un aviso rojo que no se pudo leer
+ * bajaría el titular a naranja como si hubiera mejorado. */
+function callado(filas, rango) {
+  const [f] = filas.filter((x) => x.antes && x.antes.rango >= Math.max(rango, 1) && rangoDe(x) < x.antes.rango).sort((a, b) => b.antes.rango - a.antes.rango);
+  return f ? `Sin dato nuevo de ${f.titulo.toLowerCase()}: ${estabaEn({ ...f.antes, donde: corta(f.antes.donde) })}` : '';
+}
+
+/** Dónde está peor, con lo que falta saber. */
+function dondeEstaPeor(filas) {
+  const [peor] = filas.filter(rangoDe).sort((a, b) => rangoDe(b) - rangoDe(a));
+  const antes = callado(filas, peor ? rangoDe(peor) : 0);
+  const huecos = filas.filter((f) => TITULAR.slice(0, 3).includes(f.id) && !/^r/.test(f.chip));
+  if (!peor) return antes || (huecos.length ? 'Faltan datos para decir dónde está peor' : 'Ninguna zona con aviso');
+  const nivel = `${PALABRA[rangoDe(peor)]} en ${corta(peor.texto)} por ${peor.titulo.toLowerCase()}`;
+  if (antes) return `${antes}. Confirmado: ${nivel.charAt(0).toLowerCase()}${nivel.slice(1)}`;
+  const mudos = huecos.filter((f) => f.chip !== 'conteo').map((f) => f.titulo.toLowerCase());
+  // Con un rojo confirmado, lo que falta no puede subir el titular: se dice en su fila.
+  return mudos.length && rangoDe(peor) < 3 ? `${nivel}; sin dato de ${mudos.join(', ')}` : nivel;
+}
+
 /** Una frase: dónde está peor y cuánto no cuadra. */
 export function titular(filas, contraste) {
-  const niveles = filas.filter((f) => TITULAR.includes(f.id) && /^r[1-3]$/.test(f.chip)).sort((a, b) => b.chip.localeCompare(a.chip));
-  const [peor] = niveles;
-  const incompleto = filas.some((f) => TITULAR.slice(0, 3).includes(f.id) && !/^r/.test(f.chip));
-  const corto = peor?.texto.replace(/ \(\d+ de \d+ provincias\)/g, '');
-  const donde = peor ? `${PALABRA[Number(peor.chip[1])]} en ${corto === peor.texto ? '' : 'partes de '}${corto} por ${peor.titulo.toLowerCase()}`
-    : incompleto ? 'Faltan datos para decir dónde está peor' : 'Ninguna zona con aviso';
+  const donde = dondeEstaPeor(filas.filter((f) => TITULAR.includes(f.id)));
   if (contraste.sinInterno) return donde;
   return `${donde}; ${comparado(contraste)}`;
 }
