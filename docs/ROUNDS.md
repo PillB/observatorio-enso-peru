@@ -101,7 +101,7 @@ arreglar y volver a R1.
   solo los lugares con el nivel más alto; el correo que junta varias ediciones conserva peligros, marca y fecha; el titular lleva la
   marca y el día de su nivel.
 - **Qué se prueba:** la verdad escrita a mano dice el nivel de antes, de hoy y de mañana, y hay mapas que suben, que bajan y que llegan a
-  otro lugar. Son 449 820 combinaciones, una vez y completas, sin ninguna mala. La revisión midió en la versión vetada 77 avisos de 3 074 y
+  otro lugar. Son 476 280 combinaciones, una vez y completas, sin ninguna mala. La revisión midió en la versión vetada 77 avisos de 3 074 y
   131 subidas de 2 399 sin marca y sin prueba.
 - **Por qué no lo vieron las pruebas:** ningún mapa inventado subía de nivel de un día al siguiente, y los reales del repositorio, que sí
   suben, solo se usaban para contar marcas.
