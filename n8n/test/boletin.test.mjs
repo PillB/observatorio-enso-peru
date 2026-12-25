@@ -132,6 +132,18 @@ test('un departamento que sube por un solo canal lo sigue diciendo cuando se jun
   assert.deepEqual(merged(up(2, 3, alone), down(3, 1, alone)), ['Piura baja de naranja a amarillo.']);
 });
 
+test('al juntar varias ediciones, un departamento no pierde los peligros que sí llevan dos canales ni el día en que empieza', () => {
+  // La lluvia la llevan dos canales y los huaicos uno: sin los peligros, la única causa que se leía era la dudosa.
+  const mark = 'huaicos y activación de quebradas, leído solo en el Telegram del SENAMHI';
+  const why = `: lluvias intensas y huaicos y activación de quebradas (${mark}), desde vie 25 dic, 00:00`;
+  const ch = (rule, from, rank) => ({ rule, dep: '20', from, rank, tier: 'inmediata', single: mark, why, text: 'x' });
+  const names = { segments: [{ code: '20', name: 'Piura' }] };
+  const merged = (...cs) => L.pendingChanges(doc(3, cs.map((c, i) => ({ edition: i + 2, changes: [c] })), names), 1).changes.map((c) => c.text);
+  assert.deepEqual(merged(ch('departamento-sube', 1, 2), ch('departamento-sube', 2, 3)), [`Piura sube de amarillo a rojo${why}.`]);
+  assert.deepEqual(merged(ch('departamento-sube', 1, 3), ch('departamento-baja', 3, 2)), [`Piura sube de amarillo a naranja${why}.`]);
+  assert.deepEqual(merged(ch('departamento-sube', 2, 3), ch('departamento-baja', 3, 1)), ['Piura baja de naranja a amarillo.']);
+});
+
 test('solo cambios menores: esperan a la hora del resumen, una vez por día', () => {
   const d = doc(5, [{ edition: 5, changes: [dig('Nuevo aviso amarillo en Loreto.')] }]);
   const early = L.decide(d, CFG, { lastEdition: 4 }, Date.parse('2026-11-11T10:00:00Z')); // 05:00 en Lima

@@ -72,12 +72,39 @@ dice «costa norte y sierra» daba su rojo a 19 departamentos. La premisa se con
 - **Qué cambia:** la frase se arma con los avisos que hoy dan ese nivel, uno por uno, y guarda cada uno con lo que le falta. Una región
   de la tabla solo anuncia. «Ya rige», «Sube a…» y «Cancelado» dicen el nivel, los lugares y el título del día y de la fila que los da.
 - **Cinco dudas.** ¿Queda un peligro callado? Fixed: `test_no_hazard_in_force_is_left_out_of_a_rise`. ¿Y uno sin marca que nadie más dice?
-  Fixed: `test_what_a_department_does_not_mark_has_two_channels_that_say_it_today`. ¿Marca de más los avisos reales? Fixed: las 461 lecturas de
-  diciembre quedan igual. ¿Y si dos canales dan el mismo nivel en días distintos? Trade-off T46. ¿Y si el archivo de la edición anterior
+  Fixed: `test_what_a_department_does_not_mark_has_two_channels_that_say_it_that_day`. ¿Marca de más los avisos reales? Fixed: las 461 lecturas de
+  diciembre quedan igual. ¿Y si dos canales dan el mismo nivel en días distintos? Se aceptó, y la revisión siguiente mostró que era el error de fondo. ¿Y si el archivo de la edición anterior
   viene dañado? Fixed: `test_a_broken_past_proof_does_not_stop_todays_edition`.
 - **Qué se prueba ahora:** 291 060 combinaciones y 20 000 pares de ediciones, una vez y completas, sin ninguna mala; la suite corre una
   muestra. La versión vetada falla en 2 301 comprobaciones de 4 000 combinaciones y en 26 de las 91 pruebas del archivo.
 - **Por qué no lo vieron las pruebas:** los avisos inventados al lado tenían todos la fecha de hoy, y nadie probaba qué callaba la frase.
+
+La sexta se vetó cuatro veces de siete, y fue la tercera seguida con la marca como lo normal. AGENT.md manda entonces dejar de
+arreglar y volver a R1.
+
+- **Qué tenían en común las tres:** cada una resumía el aviso antes de compararlo. La cuarta, en un aviso para todos sus lugares; la
+  quinta, en un departamento para todos sus avisos; la sexta, en el nivel más alto de los días que quedan y un solo par de fechas. El
+  SENAMHI no publica eso: publica un mapa por día. Con ese resumen, el rojo del 25 en Tacna respaldaba un mensaje falso que lo daba
+  para el 23, y «Cusco sube a naranja, desde el 24» era falso, porque sus mapas lo dan el 26 (148 de 237 horas de departamento con
+  «desde» llevaban un día que no era). También se confundían dos cosas en un cero: «lo anuncia sin decir su nivel» y «su nivel es menor».
+- **Meta nueva:** un nivel pertenece a un lugar y a un día; el peligro, los lugares, la fecha y la marca de una frase salen de la misma
+  casilla.
+- **Alternativas:** nombrar siempre los canales sin probar niveles, que deja sin duda visible un mensaje que enlaza un aviso real;
+  quitar las fechas y los lugares de las frases, que calla lo que más sirve para prepararse; comparar casilla por casilla (elegida).
+- **Cinco dudas.** ¿Marca de más los avisos reales? Fixed: las 461 lecturas de diciembre y las 178 de noviembre quedan igual. ¿Y si un
+  canal no trae el día, como un mensaje o una fila? Fixed: su nivel vale solo si sus fechas no pasan de las del aviso
+  (`_single_level`); si no, lo anuncia. ¿Y si un canal anuncia un aviso menor? Fixed: no respalda
+  (`test_a_row_of_a_lower_level_does_not_back_a_red_of_the_maps`). ¿Y si el respaldo de otro día llega mañana y borra la marca de ayer?
+  Fixed: cada cambio guarda el día de cada nivel (`test_a_red_of_friday_in_the_maps_does_not_back_one_of_wednesday`). ¿Y si dos canales
+  dan rojo el mismo día en provincias distintas? Trade-off T46.
+- **Qué cambia en lo que se lee:** los peligros van antes que la marca, porque el asunto se corta y dejaba solo el dudoso; se nombran
+  solo los lugares con el nivel más alto; el correo que junta varias ediciones conserva peligros, marca y fecha; el titular lleva la
+  marca y el día de su nivel.
+- **Qué se prueba:** la verdad escrita a mano dice el nivel de antes, de hoy y de mañana, y hay mapas que suben, que bajan y que llegan a
+  otro lugar. Son 449 820 combinaciones, una vez y completas, sin ninguna mala. La revisión midió en la versión vetada 77 avisos de 3 074 y
+  131 subidas de 2 399 sin marca y sin prueba.
+- **Por qué no lo vieron las pruebas:** ningún mapa inventado subía de nivel de un día al siguiente, y los reales del repositorio, que sí
+  suben, solo se usaban para contar marcas.
 
 **Decision red team: nombrar el canal o esperar a la segunda fuente**
 
@@ -123,6 +150,25 @@ servicio y otro dato personal; por conexión, por red y con la mitad del día re
 4. ¿Y si el tope por red frena a quien no hizo nada? Trade-off T41. El mensaje lo dice y ofrece otra forma.
 5. ¿Y si el sitio tiene otra dirección? Fixed: el flujo la toma de `N8N_SITE_URL`, como los demás (`lib.test.mjs`).
 
+**Decision red team: qué responde una baja**
+
+Otra revisión halló, en una copia local, que «Borrar mis datos» decía que se borró y no borraba, y que un enlace viejo decía «no
+recibirá más boletines» a quien los seguía recibiendo. Se repitió antes de tocar nada.
+
+Alternativas: mandar a la página la clave de baja junto con las preferencias, que reparte una clave más; buscar por correo a quién
+fue de un enlace viejo, que obliga a firmar toda la lista en cada pedido; aceptar la clave de preferencias de la misma fila y decir
+la verdad cuando no se borró nada (elegida).
+
+1. ¿Y si la respuesta revela quién está suscrito? Fixed: una clave dañada, una de otro uso y la de una fila que ya no está reciben
+   la misma frase (`una baja que no borró nada lo dice, sin revelar si esa suscripción existe`).
+2. ¿Y si alguien recibe reenviado el enlace de preferencias y borra a otro? Does not apply: con ese enlace ya podía dejarlo sin
+   avisos cambiando la frecuencia y los departamentos, y el enlace de baja va en el mismo correo.
+3. ¿Y si el programa de correo repite el pedido de baja? El segundo recibe 404 y la persona ya está fuera. Does not apply: hoy ese
+   pedido no se usa, porque el nodo de Gmail no deja poner la cabecera.
+4. ¿Y si sirve la clave de confirmar, que va en un correo que cualquiera puede pedir para otro? Fixed: no sirve (la misma prueba).
+5. ¿Y si la página vuelve a decir algo que no pasó? Fixed: la prueba compara lo que dice con la lista que lee n8n
+   (`test_erasing_from_preferences_erases_and_an_old_link_says_it_did_not`).
+
 **Decision red team: cuánto se guarda del ingreso a las consolas**
 
 Alternativas: no guardar la IP; guardar un código que cambia cada día, que no sirve para ver si dos ingresos vienen del mismo
@@ -147,6 +193,8 @@ lugar; borrarla a los 30 días (elegida).
 - Una prueba con un aviso inventado tiene que pasar por lo mismo que la corrida: aquí le faltaban los mapas.
 - Una prueba de propiedades vale lo que vale la verdad que tiene escrita. Si no dice dónde ni cuánto, no puede ver un error de
   lugar o de nivel, por muchas combinaciones que corra.
+- Para no revelar un dato basta decir la misma frase cierta en todos los casos. Responder «listo» siempre también lo esconde, pero
+  miente a quien pidió algo.
 - El enlace del formulario a «Sus datos» abría la portada: el sitio lee toda dirección con `#` como una pestaña. Ninguna
   prueba lo pulsaba.
 - El aviso de privacidad nombraba menos servicios de los que tocan la dirección, y ninguna prueba lo comparaba con el

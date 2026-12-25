@@ -222,11 +222,6 @@ def active_levels(item: dict, now) -> dict[str, int]:
     return _highest(z for z in _zones(item) if _zone_live(z, now))
 
 
-def all_levels(item: dict) -> dict[str, int]:
-    """Lo mismo que ``active_levels``, contando los días que ya pasaron."""
-    return _highest(_zones(item))
-
-
 def _zones(item: dict) -> list[dict]:
     return [z for z in (item.get("detail") or {}).get("zones") or [] if isinstance(z, dict)]
 
@@ -272,18 +267,18 @@ def split_levels(item: dict, now) -> tuple[dict[str, int], dict[str, int]]:
 
 
 def later_starts(item: dict, now) -> dict[str, str]:
-    """Departamento → inicio (ISO, como lo trae la zona) del primer día que aún no empieza en que el aviso lo toca:
-    el «Desde …» de un departamento al que el aviso llega mañana y no hoy."""
-    out: dict[str, str] = {}
-    for z in (item.get("detail") or {}).get("zones") or []:
-        if not isinstance(z, dict) or not _zone_live(z, now) or _started(z, now):
-            continue
-        _keep_first(out, z)
-    return out
+    """Departamento → inicio (ISO, como lo trae la zona) del primer día que aún no empieza en que el aviso da allí el nivel más
+    alto de los que vienen. Es el «Desde …» de ese nivel: un aviso amarillo mañana y rojo el domingo es rojo desde el domingo."""
+    first: dict[str, tuple] = {}
+    for z in _zones(item):
+        if z.get("from") and _zone_live(z, now) and not _started(z, now):
+            for dep, rank in by_unit(_highest([z]), 2).items():
+                this = (-rank, _when(z["from"]), z["from"])
+                first[dep] = min(first.get(dep, this), this)
+    return {dep: start for dep, (_, _, start) in first.items()}
 
 
-def _keep_first(out: dict[str, str], z: dict) -> None:
-    start = _when(z.get("from"))
-    for dep in {c[:2] for c, _rank in _zone_ranks(z.get("levels") or {})}:
-        if start and (dep not in out or start < _when(out[dep])):
-            out[dep] = z["from"]
+def days(item: dict) -> list[dict]:
+    """Los días de los mapas de un aviso, también los que ya pasaron: ``{"from", "until", "ranks": {departamento: nivel}}``. Las zonas
+    sin ``map`` no son de un mapa: las toma prestadas de la capa un boletín del COEN (``short_term``)."""
+    return [{"from": z.get("from"), "until": z.get("until"), "ranks": by_unit(_highest([z]), 2)} for z in _zones(item) if z.get("map")]

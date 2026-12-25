@@ -36,12 +36,13 @@ def _zone(fen, levels, until=FULL["until"], **kw):
 # --- Propiedades ----------------------------------------------------------------------------------------------------
 #
 # Lo que dice de verdad cada cosa que el mensaje enlaza o tiene al lado, escrito a mano: (canal, peligros, {departamento:
-# (nivel de hoy, el más alto de todos sus días)}). Un nivel 0 anuncia el aviso sin decir su nivel. Lo que no dice nada de
-# lluvias, huaicos ni crecidas, o ya terminó, no está en ninguna lista: no puede respaldar a nadie.
+# (nivel de lo que ya pasó, de ahora, de mañana)}). Un nivel 0 anuncia el aviso sin decir su nivel, o no llega ese día. Lo que
+# no dice nada de lluvias, huaicos ni crecidas, o ya terminó, no está en ninguna lista: no puede respaldar a nadie.
 
-LIMA, PIURA, TUMBES, ALL_DAY = "15", "20", "24", FULL["until"]
-ENDED = "2026-12-25T00:00:00Z"
-RED = {LIMA: (3, 3)}
+LIMA, PIURA, TUMBES = "15", "20", "24"
+ENDED, TODAY = "2026-12-25T00:00:00Z", "2026-12-25T04:59:00Z"
+TOMORROW = {"from": "2026-12-25T05:00:00Z"}
+RED, YELLOW, NO_LEVEL = {LIMA: (3, 3, 3)}, {LIMA: (1, 1, 1)}, {LIMA: (0, 0, 0)}
 
 #: Lo que dice el mensaje: sus peligros, y los que alguien más tendría que decir para respaldarlo.
 HAZARDS = {"lluvias": (["lluvias"], {"lluvia"}), "lluvias y viento": (["lluvias", "viento"], {"lluvia"}), "sin asunto": (["emergencia"], {"lluvia"}),
@@ -52,24 +53,30 @@ PLACES = {"no se leyó": [], "Lima": [LIMA], "Lima y Piura": [LIMA, PIURA]}
 DATES = {"las del aviso": FULL, "tres semanas": {**FULL, "until": "2027-01-20T04:59:00Z"}, "sin fin": {"from": FULL["from"]},
          "mañana": {"from": "2026-12-25T10:00:00Z", "until": "2026-12-26T04:59:00Z"}, "sin fechas": {}}
 NOBODY_SAYS = ("tres semanas", "sin fin")
+#: Los mapas de un aviso que mañana sube en Lima, como el N° 532 en Tacna: amarillo hoy y rojo después.
+RISING = [_zone("1", {"1": ["150101"]}, TODAY), _zone("1", {"3": ["150101"]}, map=2, **TOMORROW)]
 #: Lo que enlaza: una fila de la tabla…
 ROWS = {"ninguna": (None, []), "lluvias en Lima": (_row(), [(IN_TABLE, {"lluvia"}, RED)]),
-        "lluvias en Tumbes": (_row("Lluvias extremas en Tumbes"), [(IN_TABLE, {"lluvia"}, {TUMBES: (3, 3)})]),
+        "lluvias en Tumbes": (_row("Lluvias extremas en Tumbes"), [(IN_TABLE, {"lluvia"}, {TUMBES: (3, 3, 3)})]),
         # Una región no dice en cuál de sus departamentos rige el rojo: la fila solo anuncia el aviso.
-        "lluvias en una región": (_row("Precipitaciones en la costa y sierra"), [(IN_TABLE, {"lluvia"}, {LIMA: (0, 0), PIURA: (0, 0), TUMBES: (0, 0)})]),
+        "lluvias en una región": (_row("Precipitaciones en la costa y sierra"), [(IN_TABLE, {"lluvia"}, {**NO_LEVEL, PIURA: (0, 0, 0), TUMBES: (0, 0, 0)})]),
         "temperatura": (_row("Incremento de temperatura en Lima y Callao"), []), "lluvias que terminan hoy": (_row(start="2026-12-20", end="2026-12-24"), [])}
 #: … y sus mapas.
 MAPS = {"ninguno": (None, []), "lluvias": ([_zone("1", {"3": ["150101"]})], [(IN_MAPS, {"lluvia"}, RED)]),
         "temperatura": ([_zone("5", {"3": ["150101"]})], []), "fenómeno nuevo": ([_zone("77", {"3": ["150101"]})], []),
-        "lluvias, naranja": ([_zone("1", {"2": ["150101"]})], [(IN_MAPS, {"lluvia"}, {LIMA: (2, 2)})]),
-        "lluvias, hoy amarillo": ([_zone("1", {"3": ["150101"]}, ENDED), _zone("1", {"1": ["150101"]}, map=2)], [(IN_MAPS, {"lluvia"}, {LIMA: (1, 3)})]),
+        "lluvias, naranja": ([_zone("1", {"2": ["150101"]})], [(IN_MAPS, {"lluvia"}, {LIMA: (2, 2, 2)})]),
+        "lluvias, hoy amarillo": ([_zone("1", {"3": ["150101"]}, ENDED), _zone("1", {"1": ["150101"]}, map=2)], [(IN_MAPS, {"lluvia"}, {LIMA: (3, 1, 1)})]),
+        "lluvias, rojo desde mañana": (RISING, [(IN_MAPS, {"lluvia"}, {LIMA: (1, 1, 3)})]),
+        "lluvias, rojo solo hoy": ([_zone("1", {"3": ["150101"]}, TODAY), _zone("1", {"1": ["150101"]}, map=2, **TOMORROW)], [(IN_MAPS, {"lluvia"}, {LIMA: (3, 3, 1)})]),
+        "hoy en Tumbes, mañana en Lima": ([_zone("1", {"3": ["240101"]}, TODAY), _zone("1", {"2": ["150101"]}, map=2, **TOMORROW)],
+                                          [(IN_MAPS, {"lluvia"}, {TUMBES: (3, 3, 0), LIMA: (0, 0, 2)})]),
         "temperatura, hoy amarillo": ([_zone("5", {"3": ["150101"]}, ENDED), _zone("5", {"1": ["150101"]}, map=2)], []),
-        "rojo en Tumbes": ([_zone("1", {"3": ["240101"]})], [(IN_MAPS, {"lluvia"}, {TUMBES: (3, 3)})]),
+        "rojo en Tumbes": ([_zone("1", {"3": ["240101"]})], [(IN_MAPS, {"lluvia"}, {TUMBES: (3, 3, 3)})]),
         "rojo en Tumbes, ayer amarillo en Lima": ([_zone("1", {"3": ["240101"]}), _zone("1", {"1": ["150101"]}, ENDED, map=2)],
-                                                  [(IN_MAPS, {"lluvia"}, {TUMBES: (3, 3), LIMA: (0, 1)})]),
-        "rojo en Tumbes, amarillo en Lima": ([_zone("1", {"3": ["240101"], "1": ["150101"]})], [(IN_MAPS, {"lluvia"}, {TUMBES: (3, 3), LIMA: (1, 1)})]),
+                                                  [(IN_MAPS, {"lluvia"}, {TUMBES: (3, 3, 3), LIMA: (1, 0, 0)})]),
+        "rojo en Tumbes, amarillo en Lima": ([_zone("1", {"3": ["240101"], "1": ["150101"]})], [(IN_MAPS, {"lluvia"}, {TUMBES: (3, 3, 3), **YELLOW})]),
         "rojo ayer en Tumbes, amarillo en Lima": ([_zone("1", {"3": ["240101"]}, ENDED), _zone("1", {"1": ["150101"]}, map=2)],
-                                                  [(IN_MAPS, {"lluvia"}, {TUMBES: (0, 3), LIMA: (1, 1)})])}
+                                                  [(IN_MAPS, {"lluvia"}, {TUMBES: (3, 0, 0), **YELLOW})])}
 #: Lo que tiene al lado.
 _RAINING = "SENAMHI, en este momento: en Canta, sierra de Lima, se registran lluvias"
 
@@ -80,12 +87,23 @@ def _later(hazard):
     return [_coen(**late, id="alert-coen-27"), {**_fake_telegram(**late), "id": "alert-telegram-27"}]
 
 
+def _listed(level, title="Precipitaciones en la costa y sierra", geo=None):
+    """Una fila de la lista de avisos del SENAMHI, que se publica aunque ningún mensaje la enlace."""
+    it = _fake_telegram(_row(title, level=level), id="alert-fila", source="senamhi-avisos", valid=FULL, geo=geo or _deps(LIMA, PIURA))
+    return {**it, "title": f"Aviso del SENAMHI: {title}", "aviso": {**it["aviso"], "num": 540}}
+
+
 _LATER = _later("huaico")
 BESIDE = {"nada": ([], []), "COEN rojo": ([_coen()], [(IN_PORTAL, {"lluvia"}, RED)]),
-          "COEN rojo en Tumbes": ([_coen(geo=_deps(TUMBES))], [(IN_PORTAL, {"lluvia"}, {TUMBES: (3, 3)})]),
-          "COEN sin nivel": ([_coen(severity=None)], [(IN_PORTAL, {"lluvia"}, {LIMA: (0, 0)})]),
+          # Seis días y un solo nivel: su rojo puede ser del 28, así que de hoy y de mañana solo anuncia lluvias.
+          "COEN rojo, hasta el 29": ([_coen(valid={**FULL, "until": "2026-12-30T04:59:00Z"})], [(IN_PORTAL, {"lluvia"}, NO_LEVEL)]),
+          "COEN rojo en Tumbes": ([_coen(geo=_deps(TUMBES))], [(IN_PORTAL, {"lluvia"}, {TUMBES: (3, 3, 3)})]),
+          "COEN sin nivel": ([_coen(severity=None)], [(IN_PORTAL, {"lluvia"}, NO_LEVEL)]),
+          "COEN con otros mapas, rojos desde mañana": ([_coen(severity=FROM_MAPS, detail={"zones": RISING})], [(IN_PORTAL, {"lluvia"}, NO_LEVEL), (IN_MAPS, {"lluvia"}, {LIMA: (1, 1, 3)})]),
+          "COEN con otros mapas, amarillos": ([_coen(severity=None, detail=_maps("1", {"1": ["150101"]}))], [(IN_MAPS, {"lluvia"}, YELLOW)]),
+          "fila amarilla de una región": ([_listed("amarillo")], [(IN_TABLE, {"lluvia"}, {**YELLOW, PIURA: (1, 1, 1)})]),
           "COEN sin lugar": ([_coen(severity=None, geo={"places": []})], []),
-          "COEN de huaicos": ([_coen(severity=None, hazards=["huaico"], title="Aviso de activación de quebradas en Lima")], [(IN_PORTAL, {"huaico"}, {LIMA: (0, 0)})]),
+          "COEN de huaicos": ([_coen(severity=None, hazards=["huaico"], title="Aviso de activación de quebradas en Lima")], [(IN_PORTAL, {"huaico"}, NO_LEVEL)]),
           "COEN de viento, sin asunto": ([_coen(severity=None, hazards=["emergencia"], title="Aviso meteorológico N° 534 del SENAMHI")], []),
           "COEN de calor, sin asunto": ([_coen(hazards=["emergencia"], title="Aviso del SENAMHI: incremento de temperatura diurna en la costa")], []),
           "COEN: ahora llueve": ([_coen(severity=None, hazards=["emergencia"], kind="en-curso", title=_RAINING)], []),
@@ -112,35 +130,45 @@ def _message(hazard, place, dates, row, maps, beside, level):
     return msg, [_coen(**{k: msg[k] for k in ("aviso",) if k in msg})] if others == "cita" else others
 
 
-def _others_say(case, hazards, dep, rank, day):
-    """¿Alguien que no es el Telegram dice, él solo, todos esos peligros en ese lugar, y con ese nivel? Basta uno si es la
-    tabla o los mapas; si no, tiene que decirlo también el mensaje, con su propio texto. ``day``: 0, hoy; 1, cualquier día."""
+def _days_of(case, start):
+    """Los días de lo que ya pasó (0), ahora (1) o mañana (2) a los que se refiere un nivel que empieza en ``start``; sin él, los del
+    mensaje. Lo que empieza el 27 es de otro aviso, que llevan dos canales (``_later``)."""
+    if not start:
+        return (2,) if case[2] == "mañana" else (0, 1, 2)
+    at = datetime.fromisoformat(start)
+    return (1,) if at <= DEC else (2,) if at.day < 27 else ()
+
+
+def _others_say(case, hazards, dep, rank, days):
+    """¿Alguien que no es el Telegram dice, él solo, todos esos peligros en ese lugar, y con ese nivel alguno de esos días? Basta uno
+    si es la tabla o los mapas; si no, tiene que decirlo también el mensaje, con su propio texto."""
     _, place, _, row, maps, beside, level = case
     in_text = TEXT_LEVEL.get(level, 0) >= rank and dep in PLACES[place]
     voices = [v for v in ROWS[row][1] + MAPS[maps][1] + BESIDE[beside][1] if v[0] != IN_TELEGRAM and hazards <= v[1] and dep in v[2]]
     enough = {IN_TABLE, IN_MAPS, IN_PORTAL} if in_text else {IN_TABLE, IN_MAPS}
-    return any(at[dep][day] >= rank and who in enough for who, _, at in voices)
+    return any(at[dep][day] >= rank and who in enough for who, _, at in voices for day in days)
 
 
 def _wrong(case, ev):
     """Qué afirma sin marca el aviso que nadie más dice, o «»."""
     if ev["single"]:
         return "" if ev["channels"] else "marca sin canal"
-    checks = {**_today(case, ev), **_only_in_the_text(case, ev), "dos canales": len(ev["channels"]) >= 2, "un lugar": bool(ev["deps"]),
+    checks = {**_each_day(case, ev), **_only_in_the_text(case, ev), "dos canales": len(ev["channels"]) >= 2, "un lugar": bool(ev["deps"]),
               "sus fechas": case[2] not in NOBODY_SAYS}
     return ", ".join(k for k, ok in checks.items() if not ok)
 
 
-def _today(case, ev):
-    """El nivel de hoy en cada departamento y, si el del aviso no es el de ninguno, que alguien lo haya dado en uno de ellos."""
-    hazards, levels = HAZARDS[case[0]][1], {d: B.rank_in(ev, d) for d in ev["deps"]}
-    top = ev["rank"] < 2 or ev["rank"] in levels.values() or any(_others_say(case, hazards, d, ev["rank"], 1) for d in levels)
-    return {"su nivel, en algún lugar": top, **{f"{d}, nivel {r}": _others_say(case, hazards, d, r, 0) for d, r in levels.items() if r >= 2}}
+def _each_day(case, ev):
+    """El nivel de hoy y el que viene en cada departamento, cada uno en su día y, si el del aviso no es el de ninguno, que alguien lo
+    haya dado en uno de ellos."""
+    hazards, levels = HAZARDS[case[0]][1], [(d, r, at) for d in ev["deps"] for r, at in B.steps(ev, d, B.iso(DEC))]
+    top = ev["rank"] < 2 or ev["rank"] in [r for _, r, _ in levels] or any(_others_say(case, hazards, d, ev["rank"], _days_of(case, None)) for d in ev["deps"])
+    return {"su nivel, en algún lugar": top, **{f"{d}, nivel {r} desde {at}": _others_say(case, hazards, d, r, _days_of(case, at)) for d, r, at in levels if r >= 2}}
 
 
 def _only_in_the_text(case, ev):
     rank = 3 if case[6] == "su texto" else 1
-    return {f"{d}, que solo nombra el texto": _others_say(case, HAZARDS[case[0]][1], d, rank, 1) for d in PLACES[case[1]] if d not in ev["deps"]}
+    return {f"{d}, que solo nombra el texto": _others_say(case, HAZARDS[case[0]][1], d, rank, _days_of(case, None)) for d in PLACES[case[1]] if d not in ev["deps"]}
 
 
 def _marked_events(feed, now=DEC, level=lambda e: e["rank"]):
@@ -181,14 +209,14 @@ def _not_marked(c):
             "sin marca": [w for w in WORDS if w in c["text"]]}[_mark_of(c)]
 
 
-def test_what_a_department_does_not_mark_has_two_channels_that_say_it_today():
-    """Lo mismo para «Lima sube a rojo: lluvias», que junta lo que dicen varios avisos: cada peligro sin marca lo dicen hoy, con ese
-    nivel, dos canales. Un rojo que empieza el 27 no cuenta para el de hoy."""
+def test_what_a_department_does_not_mark_has_two_channels_that_say_it_that_day():
+    """Lo mismo para «Lima sube a rojo: lluvias», que junta lo que dicen varios avisos: cada peligro sin marca lo dicen, con ese nivel
+    y para el día que dice la frase, dos canales. Un rojo que empieza mañana o el 27 no cuenta para el de hoy."""
     seen = {"entera": 0, "en parte": 0, "sin marca": 0}
     for case in random.Random(20261227).sample(ALL, 6000):
         for c in (c for c in _rises(case) if ", desde dom 27 dic" not in c["text"]):
             for w in _not_marked(c):
-                assert _others_say(case, {WORDS[w]}, c["dep"], c["rank"], 0), (case, c["text"])
+                assert _others_say(case, {WORDS[w]}, c["dep"], c["rank"], _days_of(case, c["since"] or B.iso(DEC))), (case, c["text"])
             seen[_mark_of(c)] += 1
     assert min(seen.values()) > 5 and seen["sin marca"] > 50, seen
 
@@ -222,6 +250,12 @@ def test_no_hazard_in_force_is_left_out_of_a_rise(before):
     assert len(lines) > 500
 
 
+def _today(items):
+    wits = []
+    evs = B.events(_feed(items), DEC, wits)[0]
+    return C.Today(evs, wits, B.rank_in, B.DEP_NAMES)
+
+
 def _edition(case, before=None):
     """(los cambios de una edición con esa combinación, su boletín). Antes, Lima y Tumbes estaban en amarillo."""
     msg, others = _message(*case)
@@ -234,11 +268,11 @@ def _edition(case, before=None):
 def _proved_now(c, first, second):
     """¿Otro canal dice en la segunda edición lo que dijo este cambio de la primera?"""
     if c.get("dep"):
-        return all(any(_others_say(case, {WORDS[w]}, c["dep"], c["rank"], 0) for case in (first, second)) for w in WORDS if w in c["text"])
-    # Un cambio «sin fin» no dice hasta cuándo: su frase no afirma ninguna fecha. Uno sin lugar vale por el que se leyó después.
-    said = [_others_say(second, HAZARDS[first[0]][1], d or LIMA, v["rank"], 1) or not d and _others_say(second, HAZARDS[first[0]][1], TUMBES, v["rank"], 1)
-            for d, v in c["proof"]["loose"].items()]
-    return all(said) and first[2] != "tres semanas"
+        that_day = _days_of(first, c["since"] or B.iso(DEC))
+        return all(any(_others_say(case, {WORDS[w]}, c["dep"], c["rank"], that_day) for case in (first, second)) for w in WORDS if w in c["text"])
+    # Un cambio «sin fin» no dice hasta cuándo: su frase no afirma ninguna fecha. Uno sin lugar no pierde su marca.
+    said = [_others_say(second, HAZARDS[first[0]][1], d, v["rank"], _days_of(first, v["at"])) for d, vs in c["proof"]["loose"].items() for v in vs]
+    return all(said) and "" not in c["proof"]["loose"] and first[2] != "tres semanas"
 
 
 #: Lo que dice o tiene al lado la mitad de los mensajes, para que haya bastantes que otro canal respalde después.
@@ -267,7 +301,8 @@ def test_a_past_change_loses_its_mark_only_when_somebody_else_said_the_same(befo
     for _ in range(2500):
         first, second = _two_editions(pick)
         marked = _marked_changes(first, before)
-        for c, now in zip(marked, C.refresh(marked, _edition(second)[1], B.rank_in)):
+        msg, others = _message(*second)
+        for c, now in zip(marked, C.refresh(marked, _today([msg, *others]))):
             assert now.get("single") or _proved_now(c, first, second), (first, second, c["text"])
             seen["la conserva" if now.get("single") else "la pierde"] += 1
     assert min(seen.values()) > 40, seen
@@ -459,12 +494,15 @@ BY_DAY = [_zone("1", {"2": ["040101", "150101", "180101"], "1": ["110101"]}, unt
 def test_a_warning_that_starts_says_the_level_and_the_places_of_that_day():
     """«Ya rige (nivel 4) en Tacna» sería falso hoy: el rojo, y Tacna, son de otro día."""
     text = _change_of(_title("lluvias extremas en la costa sur", severity=FROM_MAPS, detail={"zones": BY_DAY}), {"rank": 3, "phase": "proxima"})
-    assert text.startswith("Ya rige el aviso del SENAMHI (hoy, naranja): lluvias intensas en Arequipa, Lima, Moquegua y 1 más, hasta ")
+    assert text.startswith("Ya rige el aviso del SENAMHI (hoy, naranja): lluvias intensas en Arequipa, Lima y Moquegua, y con menor nivel en 1 más, hasta ")
+    assert text.endswith("; rojo desde sáb 26 dic, 00:00.")
 
 
-def test_a_change_names_first_the_places_with_the_highest_level():
+def test_a_change_names_only_the_places_with_the_highest_level():
+    """«Nivel 4 en Moquegua, Tacna, Arequipa y 2 más» se leería como cinco departamentos en rojo."""
     text = _change_of(_title("lluvias extremas en la costa sur", severity=FROM_MAPS, detail={"zones": BY_DAY}), {"rank": 0, "phase": "vigente"})
-    assert text.startswith("Sube a nivel 4 el aviso del SENAMHI: lluvias intensas en Moquegua, Tacna, Arequipa y 2 más, hasta ")
+    assert text.startswith("Sube a nivel 4 el aviso del SENAMHI: lluvias intensas en Moquegua y Tacna, y con menor nivel en 3 más, hasta ")
+    assert text.endswith("; rojo desde sáb 26 dic, 00:00.")
 
 
 def test_a_warning_that_goes_up_before_it_starts_says_when_it_starts():
@@ -483,15 +521,17 @@ def test_a_river_warning_is_backed_only_by_one_of_the_same_river(river, single):
     assert (ev["single"], ev["what"]) == (single, f"inundaciones (río {river})")
 
 
-@pytest.mark.parametrize("name", ["Chira y rotura de la represa de Poechos: evacúe ya", "Chira) en Piura (leído en varios canales", "Chira " + "Largo " * 40, "Largo" * 40, "<b>x</b>"])
+@pytest.mark.parametrize("name", ["Chira y rotura de la represa de Poechos: evacúe ya", "Chira) en Piura (leído en varios canales", "Chira " + "Largo " * 40, "Largo" * 40, "<b>x</b>",
+                                  "Desbordado Evacúe Ya Piura", "Chira Desbordado Evacúe Ya"])
 def test_only_a_short_river_name_enters_a_sentence(name):
-    assert C.river_name({"title": f"SENAMHI · aviso hidrológico N° 1956: incremento del caudal del río {name}, estación Pte. Sullana"}) in ("", "Chira")
+    title = "SENAMHI · aviso hidrológico N° 1956: incremento del caudal del río {}, estación Pte. Sullana"
+    assert C.river_name({"title": title.format(name)}) in ("", "Chira") and C.river_name({"title": title.format("Madre de Dios")}) == "Madre de Dios"
 
 
 def test_a_red_with_no_place_leaves_no_blank_in_the_headline():
     yellow = _title("lluvias en Lima", "15", id="alert-amarillo", severity={"rank": 1, "label": "Amarillo", "basis": "texto"})
     text = _news([_fake_telegram(geo={"places": []}), yellow])["email"]["text"]
-    assert "El aviso más alto es el rojo del SENAMHI: lluvias intensas, hasta" in text and " en ," not in text
+    assert "El aviso más alto es el rojo del SENAMHI: lluvias intensas (leído solo en su Telegram), hasta" in text and " en ," not in text
 
 
 def test_the_note_does_not_put_a_past_red_beside_todays_places():
@@ -545,8 +585,8 @@ MUD = _title("huaicos en Lima", "15", hazards=["huaico"], id="alert-huaico")
 def test_a_department_names_every_hazard_and_marks_the_one_that_is_alone():
     """Lima es roja por lluvias, que llevan dos canales; los huaicos los agrega un mensaje solo: se dicen, con su marca."""
     assert _lima(_fake_telegram(valid=FULL, geo=_deps("15", "11")), _coen(), MUD) == (
-        f"Lima sube de amarillo a rojo (huaicos y activación de quebradas, leído solo en {IN_TELEGRAM}): "
-        "lluvias intensas y huaicos y activación de quebradas.")
+        "Lima sube de amarillo a rojo: lluvias intensas y huaicos y activación de quebradas "
+        f"(huaicos y activación de quebradas, leído solo en {IN_TELEGRAM}).")
 
 
 TOMORROW_RED = _later("huaico")
@@ -554,7 +594,7 @@ TOMORROW_RED = _later("huaico")
 
 def test_a_red_that_starts_later_neither_backs_nor_explains_the_one_of_today():
     """Telegram dice solo que hoy llueve en rojo en Lima; el rojo de huaicos del 27, que llevan dos canales, es otro aviso."""
-    alone = f"Lima sube de amarillo a rojo (leído solo en {IN_TELEGRAM}): lluvias intensas."
+    alone = f"Lima sube de amarillo a rojo: lluvias intensas (leído solo en {IN_TELEGRAM})."
     assert _lima(_fake_telegram(valid=FULL), *TOMORROW_RED) == alone
     # Y si el del 27 se publica después, el cambio de hoy, ya escrito, tampoco pierde su marca.
     first = _lima_rose(_fake_telegram(valid=FULL))
@@ -575,7 +615,7 @@ def test_a_red_of_today_is_not_folded_into_a_new_warning_that_starts_later():
 def test_what_one_channel_says_and_what_nobody_rates_go_apart():
     """Dos cosas distintas que faltan en un departamento: cada una con su peligro. Si son el mismo peligro, basta la primera."""
     def unproved(hazard, *who):
-        return {"hazards": [hazard], "loose": {"15": {"rank": 3, "in": list(who)}}}
+        return {"hazards": [hazard], "loose": {"15": [{"rank": 3, "at": None, "in": list(who)}]}}
 
     rain, mud = unproved("lluvias intensas", IN_TELEGRAM), unproved("huaicos", IN_PORTAL, IN_TELEGRAM)
     assert C.dep_phrase({"sure": [], "loose": {"a": rain, "b": mud}}) == (
@@ -594,7 +634,7 @@ def test_a_message_that_calls_itself_yellow_is_not_a_proof():
     """Dice «aviso amarillo», enlaza los mapas rojos de lluvias y agrega huaicos: el departamento sube a rojo, y del rojo de huaicos no
     habla nadie más."""
     msg = _title("lluvias extremas y huaicos en Lima", "15", hazards=["lluvias", "huaico"], detail=_maps("1"), severity={"rank": 1, "label": "Amarillo", "basis": "texto"})
-    assert _lima(msg) == f"Lima sube de amarillo a rojo (leído solo en {IN_TELEGRAM}): lluvias intensas y huaicos y activación de quebradas."
+    assert _lima(msg) == f"Lima sube de amarillo a rojo: lluvias intensas y huaicos y activación de quebradas (leído solo en {IN_TELEGRAM})."
     (item,) = _news([msg])["singleSource"]["items"]
     assert item == f"lluvias intensas y huaicos y activación de quebradas en Lima, rojo (leído solo en {IN_TELEGRAM})"
 
@@ -612,13 +652,150 @@ def test_the_row_of_a_region_does_not_back_a_red_in_one_of_its_departments():
 
 def test_a_department_with_two_warnings_of_one_channel_each_is_not_called_read_in_two():
     """El COEN trae solo las lluvias y Telegram solo los huaicos: dos avisos, cada uno en un canal, no son uno en dos."""
-    assert _lima(_coen(), MUD) == "Lima sube de amarillo a rojo (leído en un solo canal cada aviso): lluvias intensas y huaicos y activación de quebradas."
+    assert _lima(_coen(), MUD) == "Lima sube de amarillo a rojo: lluvias intensas y huaicos y activación de quebradas (leído en un solo canal cada aviso)."
 
 
 def test_a_red_that_nobody_backs_does_not_cast_doubt_on_the_orange_of_today():
     """El mensaje dice rojo y los mapas naranja: del rojo del aviso falta la prueba, y el naranja de Lima lo llevan los dos."""
     msg = _title("lluvias extremas en Lima", "15", detail=_maps("1", {"2": ["150101"]}))
     assert _lima(msg) == "Lima sube de amarillo a naranja: lluvias intensas." and _news([msg])["events"][0]["single"]
+
+
+# --- Cada nivel, en su día -------------------------------------------------------------------------------------------
+#
+# Los mapas del SENAMHI dan un nivel por departamento y por día. El N° 532 (del 23 al 25 de diciembre) daba en Tacna amarillo el
+# 23, naranja el 24 y rojo el 25; el N° 533 (del 24 al 26), naranja en Cusco solo el 26 y en Junín desde el 25.
+
+N532, N533 = "alert-3fd75096a883ec25", TELEGRAM
+BEFORE, ON_THE_23 = datetime(2026, 12, 22, 15, tzinfo=timezone.utc), datetime(2026, 12, 23, 15, tzinfo=timezone.utc)
+
+
+def _rises_on_the_22(dec_items, *ids):
+    """{departamento: su línea} de la edición del 22, cuando aparecen esos avisos y ninguno ha empezado."""
+    doc = _news([dec_items[i] for i in ids], now=BEFORE)
+    return {B.DEP_NAMES[c["dep"]]: c["text"] for c in doc["changes"] if c["rule"] == "departamento-sube"}, doc
+
+
+def test_a_level_is_dated_on_the_day_the_maps_give_it(dec_items):  # noqa: F811
+    """«Cusco sube a naranja, desde el 24» era falso: ese día sus mapas le dan amarillo."""
+    lines, doc = _rises_on_the_22(dec_items, N533)
+    first = {"Cusco": "sáb 26", "Puno": "sáb 26", "Junín": "vie 25", "Apurímac": "vie 25", "Pasco": "vie 25", "Lima": "jue 24"}
+    assert {d: lines[d] for d in first} == {d: f"{d} sube de sin avisos a naranja: lluvias intensas, desde {day} dic, 00:00." for d, day in first.items()}
+    starts = {s["name"]: B.when(s["since"]) for s in doc["segments"] if s["name"] in first}
+    assert starts == {d: f"{day} dic, 00:00" for d, day in first.items()}, "la tabla dice el mismo día que la frase"
+
+
+def test_a_new_warning_says_when_it_reaches_its_level(dec_items):  # noqa: F811
+    """El N° 532 empieza el 23 y es rojo desde el 25, también en la frase del departamento que se junta con la suya y en el titular."""
+    _, doc = _rises_on_the_22(dec_items, N532)
+    (text,) = [c["text"] for c in doc["changes"] if c["rule"] == "aviso-nuevo"]
+    assert text == ("Nuevo aviso del SENAMHI (rojo desde vie 25 dic): lluvias intensas en Arequipa, Moquegua y Tacna, y con menor nivel en 3 más, "
+                    "desde mié 23 dic, 00:00 (suben a rojo: Arequipa, Moquegua y Tacna, desde vie 25 dic, 00:00).")
+    assert "El aviso más alto es el del SENAMHI (rojo desde vie 25 dic): lluvias intensas en Arequipa, Moquegua y Tacna, y con" in doc["headline"][0]["text"]
+    # El 533 es rojo desde que empieza: no repite la fecha.
+    (text,) = [c["text"] for c in _rises_on_the_22(dec_items, N533)[1]["changes"] if c["rule"] == "aviso-nuevo"]
+    assert text.startswith("Nuevo aviso del SENAMHI (nivel 4): ") and text.endswith("desde jue 24 dic, 00:00 (suben a rojo: Cajamarca, La Libertad, Lambayeque, Piura y Tumbes).")
+
+
+def test_two_copies_of_a_warning_keep_the_day_of_the_highest_level():
+    """Una copia trae Lima en amarillo desde el 26 y la otra en rojo desde el 27: al juntarlas, el rojo es del 27, venga primero la que
+    venga."""
+    def copy_of(level, day):
+        at = f"2026-12-{day}T05:00:00Z"
+        zones = [_zone("1", {level: ["150101"]}, "2026-12-29T04:59:00Z", **{"from": at})]
+        return {**_title("lluvias en Lima", "15", detail={"zones": zones}, severity={**FROM_MAPS, "rank": int(level)}, aviso={"num": 540, "year": 2026}),
+                "valid": {"from": "2026-12-26T05:00:00Z", "until": "2026-12-29T04:59:00Z"}, "id": f"alert-{level}"}
+    for pair in ([copy_of("1", "26"), copy_of("3", "27")], [copy_of("3", "27"), copy_of("1", "26")]):
+        assert _lima(*pair).endswith(", desde dom 27 dic, 00:00."), _lima(*pair)
+
+
+def test_the_note_gives_the_highest_level_that_one_channel_carries():
+    """Naranja hoy y rojo mañana, los dos solo en los mapas: la nota dice el rojo, que es para lo que hay que prepararse."""
+    zones = [_zone("1", {"2": ["150101"]}, TODAY), _zone("1", {"3": ["150101"]}, map=2, **TOMORROW)]
+    (item,) = _news([_title("lluvias en Lima", "15", source="news-senamhi-lluvias", severity=FROM_MAPS, detail={"zones": zones})])["singleSource"]["items"]
+    assert item == f"lluvias intensas en Lima, nivel 4 (leído solo en {IN_MAPS})"
+
+
+def test_the_level_and_the_number_come_from_the_copy_that_has_them():
+    """Dos copias de un aviso: la primera no trae nivel ni fila. «Nivel pendiente» con un rojo, o «Cancelado: aviso del SENAMHI» sin
+    decir cuál, es lo que se publicaba."""
+    pending = _title("lluvias en Lima", "15", id="alert-mapa", severity={**FROM_MAPS, "rank": 0, "label": "Nivel pendiente", "basis": "aviso N° 540-2026"})
+    row = _listed("rojo", "Lluvias extremas en Lima y Callao", _deps("15"))
+    doc = _news([pending, row])
+    (ev,) = doc["events"]
+    assert (ev["rank"], ev["level"]) == (3, row["severity"]["label"])
+    gone = B.build(_feed([pending, {**row, "aviso": {**row["aviso"], "cancelled": True}}]), {}, None, DEC, doc)
+    (text,) = [c["text"] for c in gone["changes"] if c["rule"] == "aviso-cancelado"]
+    assert text.startswith("Cancelado: aviso N° 540 del SENAMHI, «Lluvias extremas en Lima y Callao»")
+
+
+def test_zones_that_a_bulletin_borrows_are_not_a_second_reading():
+    """El COEN toma de la capa los distritos de su boletín (``short_term``): son los suyos, no lo que dicen los mapas de un aviso."""
+    borrowed = _zone("1", {"3": ["150101"]})
+    alone = _coen(severity=None, detail={"zones": [{k: v for k, v in borrowed.items() if k != "map"}]})
+    assert _event(_news([alone]), "alert-coen")["single"].startswith("leído solo en el portal del INDECI")
+    assert _event(_news([{**alone, "detail": {"zones": [borrowed]}}]), "alert-coen")["single"] == ""
+
+
+def test_departments_folded_into_a_warning_keep_their_own_day():
+    """Naranja mañana en Lima y el 27 en Amazonas: «desde el 26 (suben: Lima y Amazonas)» sería falso para Amazonas."""
+    zones = [_zone("1", {"2": ["150101"]}, "2026-12-27T04:59:00Z", **{"from": "2026-12-26T05:00:00Z"}),
+             _zone("1", {"2": ["010101", "150101"]}, "2026-12-28T04:59:00Z", map=2, **{"from": "2026-12-27T05:00:00Z"})]
+    msg = {**_title("lluvias en la selva", severity={**FROM_MAPS, "rank": 2, "label": "Nivel 3"}, detail={"zones": zones}),
+           "valid": {"from": "2026-12-26T05:00:00Z", "until": "2026-12-28T04:59:00Z"}}
+    (text,) = [c["text"] for c in _news([msg])["changes"]]
+    assert text.endswith("desde sáb 26 dic, 00:00 (suben a naranja: Lima; Amazonas, desde dom 27 dic, 00:00).")
+
+
+def test_a_department_names_the_hazard_that_reaches_its_level_first():
+    """Lluvias desde el 26, rojas solo el 28, y huaicos rojos desde el 27: «rojo por lluvias, desde el 26» callaba los huaicos."""
+    zones = [_zone("1", {"1": ["150101"]}, "2026-12-28T04:59:00Z", **{"from": "2026-12-26T05:00:00Z"}),
+             _zone("1", {"3": ["150101"]}, "2026-12-29T04:59:00Z", map=2, **{"from": "2026-12-28T05:00:00Z"})]
+    valid = {"from": "2026-12-26T05:00:00Z", "until": "2026-12-29T04:59:00Z"}
+    rain = {"valid": valid, "severity": FROM_MAPS, "detail": {"zones": zones}}
+    assert _lima(_fake_telegram(**rain), _coen(**rain), *TOMORROW_RED) == "Lima sube de amarillo a rojo: huaicos y activación de quebradas, desde dom 27 dic, 00:00."
+
+
+def test_a_red_of_friday_in_the_maps_does_not_back_one_of_wednesday(dec_items):  # noqa: F811
+    """Un mensaje dice rojo en Tacna y Moquegua el 23 y el 24; el N° 532, de verdad, lo da el 25. Ni al salir ni después."""
+    false = {**_title("lluvias extremas en Tacna y Moquegua", "23", "18"), "date": "2026-12-23T12:00:00Z",
+             "valid": {"from": "2026-12-23T05:00:00Z", "until": "2026-12-25T04:59:00Z"}}
+    for before in ([], [dec_items[N532]]):
+        first = _news([false], before, now=ON_THE_23)
+        (was,) = [c for c in first["changes"] if c.get("key") == "alert-falso"]
+        assert "lluvias intensas en Tacna y Moquegua (leído solo en su Telegram)" in was["text"]
+        later = _yesterday(first, [false, dec_items[N532]], ON_THE_23)
+        assert was in later
+    # Si dijera el 25, que es el día del rojo en los mapas, no llevaría la marca.
+    true = {**false, "valid": {"from": "2026-12-25T05:00:00Z", "until": "2026-12-26T04:59:00Z"}}
+    assert _event(_news([true], [dec_items[N532]], now=ON_THE_23), "alert-falso")["single"] == ""
+
+
+@pytest.mark.parametrize("level, alone", [("amarillo", True), ("naranja", True), ("rojo", False)])
+def test_a_row_of_a_lower_level_does_not_back_a_red_of_the_maps(dec_items, level, alone):  # noqa: F811
+    """«Costa norte», amarilla, no dice el nivel de Piura, pero sí que no es rojo: la capa roja sigue en un solo canal."""
+    row = _listed(level, "Precipitaciones en la costa norte", _deps("14", "20", "24"))
+    ev = _event(_news([dec_items[RAIN_24H], row]), RAIN_24H)
+    assert ev["single"] == (f"leído solo en {IN_MAPS}" if alone else "")
+
+
+def test_maps_that_reach_a_place_tomorrow_do_not_back_its_red_of_today():
+    """La fila dice rojo en Lima desde hoy; los mapas de otra fila llegan a Lima mañana: hoy no la llevan, ni la anuncian."""
+    red = _listed("rojo", "Lluvias extremas en Lima y Callao", _deps("15"))
+    other = {**_listed("rojo", "Precipitaciones en la costa"), "id": "alert-otra", "detail": {"zones": [
+        _zone("1", {"3": ["240101"]}, TODAY), _zone("1", {"3": ["150101", "240101"]}, map=2, **TOMORROW)]}}
+    other["aviso"] = {**other["aviso"], "num": 541}
+    assert _event(_news([red, other]), "alert-fila")["single"] == f"leído solo en {IN_TABLE}"
+    other["detail"] = _maps("1")
+    assert _event(_news([red, other]), "alert-fila")["single"] == ""
+
+
+def test_a_message_that_cites_a_yellow_warning_does_not_back_a_red_of_the_table():
+    """El COEN cita otro aviso, amarillo en sus mapas, y no dice ningún nivel: no anuncia el rojo de la fila."""
+    red = _listed("rojo", "Lluvias extremas en Lima y Callao", _deps("15"))
+    cites = _coen(severity=None, detail=_maps("1", {"1": ["150101"]}))
+    assert _event(_news([red, cites]), "alert-fila")["single"] == f"leído solo en {IN_TABLE}"
+    assert _event(_news([red, _coen(severity=None)]), "alert-fila")["single"] == ""
 
 
 # --- El cambio de ayer, con la marca de hoy --------------------------------------------------------------------------
@@ -724,7 +901,12 @@ def test_a_past_mark_stays_when_the_warning_now_starts_later():
     assert "desde vie 25 dic" in was["text"] and now == was
 
 
-@pytest.mark.parametrize("broken", [None, {}, [], "x", {"loose": None}, {"what": [], "loose": {"15": 3}}, {"sure": None, "loose": {}}, {"sure": [], "loose": {"alert-falso": {}}}])
+SAID = {"what": ["lluvias intensas"], "from": None, "until": None, "hazards": ["lluvias intensas"], "of": 1}
+
+
+@pytest.mark.parametrize("broken", [None, {}, [], "x", {"loose": None}, {"what": [], "loose": {"15": 3}}, {"sure": None, "loose": {}}, {"sure": [], "loose": {"alert-falso": {}}},
+                                    {"sure": [], "loose": {"alert-falso": {**SAID, "loose": {}}}}, {"sure": [], "loose": {"alert-falso": {**SAID, "loose": {"15": []}}}},
+                                    {"sure": [], "loose": {"alert-ido": {**SAID, "loose": {}}}}, {**SAID, "loose": {}}, {**SAID, "loose": {"15": []}}])
 def test_a_broken_past_proof_does_not_stop_todays_edition(broken):
     first = _lima_rose(_fake_telegram(valid=FULL))
     new = copy.deepcopy(_news([_fake_telegram(valid=FULL)]))
@@ -733,6 +915,12 @@ def test_a_broken_past_proof_does_not_stop_todays_edition(broken):
             c["proof"] = broken
         said = [c["text"] for c in doc["changes"]]
         assert [c["text"] for c in _yesterday(doc, [_fake_telegram(valid=FULL), _coen()])] == said
+
+
+def test_a_past_change_without_its_rule_does_not_stop_todays_edition():
+    first = _lima_rose(_fake_telegram(valid=FULL))
+    first["changes"] = [{"text": "Un cambio sin regla."}, *first["changes"]]
+    assert "sin regla" not in B.build(_feed([_fake_telegram(valid=FULL)]), {}, None, DEC, first)["email"]["text"]
 
 
 def test_a_past_rise_of_a_department_takes_the_phrase_of_today():
@@ -745,7 +933,7 @@ def test_a_past_rise_of_a_department_takes_the_phrase_of_today():
     assert f"(leído solo en {IN_TELEGRAM})" in rise["text"]
     coen = {**_fake_telegram(row), "id": "alert-coen", "source": "news-indeci-coen-boletines", "institution": "INDECI"}
     now = next(c for c in _yesterday(first, [_fake_telegram(row), coen]) if c["rule"] == "departamento-sube")
-    assert "leído solo" not in now["text"] and "pero no su nivel ahí" in now["text"]
+    assert "leído solo" not in now["text"] and "pero no su nivel ahí" in now["text"] and now["text"].endswith(f"a rojo{now['why']}.")
 
 
 def test_the_real_warnings_of_five_days_keep_their_marks(dec_items):  # noqa: F811

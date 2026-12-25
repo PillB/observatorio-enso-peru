@@ -871,8 +871,8 @@ def test_a_cancelled_or_lower_warning_does_not_announce_a_red_one(dec_items):
 def test_the_note_gives_each_place_its_own_level():
     """Rojo en Lima, que llevan dos canales, y naranja en Ica, que dice solo el mensaje: la nota no puede decir «Ica, rojo»."""
     e = {**_event(_news([_fake_telegram(detail=_maps("1"))]), "alert-falso"), "depRanks": {"15": 3, "11": 2}, "deps": ["15", "11"],
-         "alone": {"11": IN_TELEGRAM}, "loose": {"11": {"rank": 2, "in": [IN_TELEGRAM]}}, "single": f"en Ica, leído solo en {IN_TELEGRAM}"}
-    assert B.corroboracion.note([e], B.DEP_NAMES, B.rank_in)["items"] == [f"lluvias intensas en Ica, naranja (leído solo en {IN_TELEGRAM})"]
+         "alone": {"11": IN_TELEGRAM}, "loose": {"11": [{"rank": 2, "at": None, "in": [IN_TELEGRAM]}]}, "single": f"en Ica, leído solo en {IN_TELEGRAM}"}
+    assert B.corroboracion.note([e], B.DEP_NAMES, lambda e, d: [(B.rank_in(e, d), None)])["items"] == [f"lluvias intensas en Ica, naranja (leído solo en {IN_TELEGRAM})"]
 
 
 def test_two_channels_that_only_cite_a_warning_are_not_called_one(dec_items):
@@ -907,7 +907,7 @@ def test_a_department_that_goes_up_says_when_only_one_channel_says_it(dec_items)
     prev["state"]["deps"]["20"] = 1  # el aviso ya se conocía; sube el departamento
     (c,) = [c for c in B.build(_feed([river]), {}, None, DEC, prev)["changes"]]
     assert c["rule"] == "departamento-sube" and c["single"] == "leído solo en los mapas del SENAMHI"
-    assert c["text"].startswith("Piura sube de amarillo a rojo (leído solo en los mapas del SENAMHI): ")
+    assert c["text"] == "Piura sube de amarillo a rojo: inundaciones (leído solo en los mapas del SENAMHI)."
     # Si baja (del rojo de un aviso que ya terminó al naranja de otro), no hay nada que confirmar: sin marca.
     orange = {**river, "severity": {**river["severity"], "rank": 2}}
     prev = copy.deepcopy(B.build(_feed([orange]), {}, None, DEC))
@@ -923,7 +923,8 @@ def test_a_department_is_marked_only_if_all_its_warnings_are_alone(dec_items):
     river, cancelled = dec_items[RED_RIVER], {**_fake_telegram(geo=_deps("20")), "aviso": {"num": 999, "year": 2026, "cancelled": True}}
     for others, said in (([], True), ([dec_items[RAIN_24H], dec_items[TELEGRAM]], False), ([cancelled], True)):
         doc = B.build(_feed([river, *others]), {}, None, DEC)
-        assert B.corroboracion.dep_alone(B._dep_known(doc, "20")) is said, others
+        (piura,) = [s for s in doc["segments"] if s["code"] == "20"]
+        assert B.corroboracion.dep_alone(B._dep_known(doc, piura)) is said, others
         assert ("Leído por ahora en un solo canal oficial: Piura." in doc["whatsapp"]) is said, others
 
 
@@ -995,7 +996,7 @@ def test_the_mark_goes_away_from_a_department_that_went_up(dec_items):
     feed = _feed([dec_items[RAIN_24H], dec_items[RED_RIVER], dec_items[TELEGRAM]])
     later = B.build(feed, {}, None, DEC, _news([dec_items[RAIN_24H]]))
     def rise(dep, text):
-        said = {"what": ["lluvias intensas"], "from": None, "until": None, "hazards": ["lluvias"], "loose": {dep: {"rank": 3, "in": ["los mapas del SENAMHI"]}}}
+        said = {"what": ["lluvias intensas"], "from": None, "until": None, "hazards": ["lluvias"], "loose": {dep: [{"rank": 3, "at": None, "in": ["los mapas del SENAMHI"]}]}}
         return {"rule": "departamento-sube", "dep": dep, "rank": 3, "single": "leído solo en X", "text": text, "proof": {"sure": [], "loose": {RAIN_24H: said}}}
     held = {**later, "changes": [rise("14", "Lambayeque sube de amarillo a rojo (leído solo en X): lluvias."), rise("16", "Loreto (leído solo en X).")]}
     again = B.build(feed, {}, None, DEC, held)

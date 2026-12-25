@@ -63,9 +63,9 @@ const addReason = (r, t) => (t ? (r ? `${r} ${t}` : t) : r);
 
 const LEVEL_WORD = { 3: 'rojo', 2: 'naranja', 1: 'amarillo', 0: 'sin nivel', '-1': 'sin avisos' };
 
-/** «leído solo en…», del cambio que solo lleva un canal oficial (python/enso/corroboracion.py): se conserva al rehacer la frase
- * de un departamento que sube. Al bajar no se escribe, igual que en el sitio. */
-const singleMark = (c, up) => (up && c.single ? ` (${c.single})` : '');
+/** Por qué está un departamento en ese nivel, al rehacer su frase: «: lluvias y huaicos (huaicos, leído solo en…), desde…» (``why``,
+ * de ``_dep_change`` en python/enso/boletin.py). Al bajar no se escribe, igual que en el sitio. */
+const whyUp = (c, up) => (up ? c.why || (c.single ? ` (${c.single})` : '') : '');
 
 /**
  * Los cambios de varias ediciones, sin lo que se repite ni lo que se deshizo antes de mandarlos: un departamento que
@@ -97,7 +97,7 @@ function consolidate(changes, names = {}) {
       if (g.length === 1) { out.push(last); continue; }
       const up = to > from;
       const name = names[last.dep] || String(last.text).split(' ')[0];
-      out.push({ ...last, from, rule: up ? 'departamento-sube' : 'departamento-baja', tier: up && to >= 2 ? 'inmediata' : 'resumen', text: `${name} ${up ? 'sube' : 'baja'} de ${LEVEL_WORD[from]} a ${LEVEL_WORD[to]}${singleMark(last, up)}.` });
+      out.push({ ...last, from, rule: up ? 'departamento-sube' : 'departamento-baja', tier: up && to >= 2 ? 'inmediata' : 'resumen', text: `${name} ${up ? 'sube' : 'baja'} de ${LEVEL_WORD[from]} a ${LEVEL_WORD[to]}${whyUp(last, up)}.` });
     } else if (k.startsWith('aviso:')) {
       if (g[0].rule === 'aviso-nuevo' && last.rule === 'aviso-cancelado') continue; // salió y se canceló entre dos correos
       out.push(g[0].rule === 'aviso-nuevo' && last.rule !== 'aviso-nuevo' ? { ...last, tier: g.some((c) => c.tier === 'inmediata') && last.rule !== 'aviso-cancelado' ? 'inmediata' : last.tier } : last);

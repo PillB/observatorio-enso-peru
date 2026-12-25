@@ -102,7 +102,7 @@ desde …»); si algo cambió, sale una edición nueva con la lista de cambios y
 
 Un aviso rojo o naranja sale por correo en cuanto lo trae una fuente oficial, sin esperar a la segunda. Si por ahora lo
 lleva un solo canal, dice cuál: «Nuevo aviso del SENAMHI (nivel 4): lluvias intensas en Lima (leído solo en su
-Telegram), hasta…». Sale en la lista de cambios, en el texto para WhatsApp («Leído por ahora en un solo canal oficial:
+Telegram), hasta…». Los peligros van antes que la marca. Sale en la lista de cambios, en el texto para WhatsApp («Leído por ahora en un solo canal oficial:
 Lima») y en una nota del correo y de la hoja que explica qué quiere decir y pide no esperar otra confirmación
 (`python/enso/corroboracion.py`). En el asunto, que n8n corta a los 90 caracteres, van primero el peligro y el lugar: si la
 marca no cabe, termina en «· leído en un solo canal», «· en parte, leído en un solo canal» o «· falta leer su nivel o sus
@@ -114,36 +114,45 @@ del INDECI son el mismo dato y cuentan como uno), la tabla de avisos del SENAMHI
 la DHN, el IGP y el PTWC.
 
 **La marca es lo normal, y se quita solo con la prueba de dos canales.** Un caso que nadie previó sale entonces con una marca
-de más, no con una confirmación falsa. En cada departamento:
+de más, no con una confirmación falsa. Un aviso no tiene un nivel, sino uno por departamento y por día, como los mapas que publica el SENAMHI.
+Todo se compara así, casilla por casilla: el nivel de hoy, con lo que cada canal da hoy; el que viene, con lo que da el día en
+que empieza. En cada casilla:
 
 - dos canales que le dan ahí ese nivel, o uno mayor, se respaldan;
+- los mapas responden por el nivel de cada día; un texto o una fila dan un solo nivel, el más alto, para todos sus días, y no
+  vale para un aviso de fechas más cortas: puede ser de un día que no es suyo;
 - si el nivel sale de los mapas o de la tabla, basta otro canal que anuncie el mismo aviso sin decir un nivel único: los
-  boletines del COEN traen «Varios niveles» y el Telegram a menudo no dice ninguno;
+  boletines del COEN traen «Varios niveles» y el Telegram a menudo no dice ninguno. No basta si se sabe que el suyo es menor: una
+  fila amarilla de «la costa norte» no respalda un rojo en Piura;
 - un nivel que solo dice el texto de un mensaje necesita otro canal con ese nivel, y vale en los lugares que el texto nombra;
 - una fila de la tabla da su nivel en los departamentos que su título nombra uno por uno; de una región («costa norte y sierra»)
   solo anuncia el aviso, porque los mapas dan ese nivel en unos pocos de sus departamentos;
 - si dos canales lo anuncian y ninguno dice ese nivel ahí, porque la tabla y los mapas no nombran el lugar o no se pudo leer
   dónde rige, el aviso dice «leído en A y B, pero no su nivel ahí», no que se leyó en uno solo.
 
-Un aviso rojo de Tumbes no respalda uno de Lima, aunque sea del mismo peligro y de los mismos días. Si el nivel del aviso no es
-hoy el de ninguno de sus departamentos (su día rojo ya pasó, o los mapas dicen menos que el texto), ese nivel también se prueba,
-en los departamentos donde alguien lo dio. Un departamento que el texto nombra y los mapas no pintan se dice aparte: «en
+Un aviso rojo de Tumbes no respalda uno de Lima, aunque sea del mismo peligro y de los mismos días, ni el rojo del viernes uno del
+miércoles. Si el nivel del aviso no es
+el de ninguno de sus departamentos, ni hoy ni después (su día rojo ya pasó, o los mapas dicen menos que el texto), ese nivel
+también se prueba, en los departamentos donde alguien lo dio. Un departamento que el texto nombra y los mapas no pintan se dice aparte: «en
 Loreto, leído solo en su Telegram». Si no se leyó en qué lugares rige («en todo el país»), la marca se queda siempre: «leído
 solo en…» o, si dos canales dicen lo mismo, «leído en A y B, pero no en qué lugares».
 
 La frase de un cambio («Nuevo aviso…», «Sube a…», «Ya rige…») se arma con los peligros y los lugares leídos, que son los que se
-comprobaron, no con el título del mensaje, que puede decir más. Si son más de tres lugares, van primero los de nivel más alto. De
-un aviso hidrológico de la capa del SENAMHI dice también el río. El título sí aparece en la lista de avisos, con su enlace. Un aviso
+comprobaron, no con el título del mensaje, que puede decir más. Nombra solo los lugares con el nivel más alto, hasta tres, y cuenta
+los demás: «en Piura y Tumbes, y con menor nivel en 18 más». De un aviso hidrológico de la capa del SENAMHI dice también el río. El título sí aparece en la lista de avisos, con su enlace. Un aviso
 cancelado se nombra con el número y el título de la tabla, que es la que dice que se canceló.
 
 Un departamento que sube dice todos los peligros de los avisos que hoy le dan ese nivel, y marca solo los que lleva un canal: «Lima
-sube de amarillo a rojo (huaicos y activación de quebradas, leído solo en el Telegram del SENAMHI): lluvias intensas y huaicos…».
-Un rojo que empieza pasado mañana no entra en la frase ni respalda al de hoy. Si hoy no rige ninguno, dice desde cuándo.
+sube de amarillo a rojo: lluvias intensas y huaicos… (huaicos y activación de quebradas, leído solo en el Telegram del SENAMHI)».
+Un rojo que empieza pasado mañana no entra en la frase ni respalda al de hoy. Si hoy no rige ninguno, dice desde cuándo: el primer
+día en que los mapas dan ahí *ese* nivel, no el primero del aviso. Al juntar los cambios de varias ediciones, n8n rehace la frase con
+esos mismos peligros, marca y fecha (`why`).
 
-Las frases distinguen el nivel del aviso del nivel de hoy: un aviso que tiene su día rojo mañana y hoy está en naranja dice «Ya rige
-el aviso del SENAMHI (hoy, naranja)», con los lugares de hoy.
+Las frases distinguen el nivel del aviso del nivel de cada día. El N° 532, que empezaba el 23 de diciembre y era rojo desde el 25,
+sale como «Nuevo aviso del SENAMHI (rojo desde vie 25 dic): … en Arequipa, Moquegua y Tacna…, desde mié 23 dic». Cuando empieza
+dice «Ya rige el aviso del SENAMHI (hoy, amarillo)», con los lugares de hoy, y al final «rojo desde vie 25 dic, 00:00».
 
-**Cada canal responde solo por su propio registro.** Los mapas, por el fenómeno (`cod_fen`), las fechas y los distritos que
+**Cada canal responde solo por su propio registro.** Los mapas, por el fenómeno (`cod_fen`), los días y los distritos que
 ellos traen; la tabla, por el peligro, las fechas y los lugares de su fila; un mensaje, por su texto. Un mensaje puede
 enlazar un aviso rojo de verdad y sumarle huaicos, un tsunami, otro departamento o tres semanas: nada de eso queda
 respaldado, y citar el mismo número no prueba nada. Cuentan también los peligros que el boletín no sigue, menos el viento, el
@@ -153,8 +162,8 @@ llueve en Canta» no anuncia el aviso de mañana. En los ríos basta el mismo n�
 COEN repite el aviso un día y la capa lo mantiene tres. Un aviso sin asunto («Aviso meteorológico N° 534») cuenta como de lluvias
 solo si lo dicen su título, los mapas o la fila que cita: puede ser de viento o de calor.
 
-Cada cambio con marca guarda lo que dijo (`proof`: peligros, fechas, lugares y niveles). Cuando otro canal dice eso mismo, la marca
-se quita también de los cambios ya publicados, o se acota, para que el resumen del día siguiente no la repita. Si el aviso baja,
+Cada cambio con marca guarda lo que dijo (`proof`: peligros, fechas, lugares y niveles, cada uno con su día). Cuando otro canal dice
+eso mismo, para ese día, la marca se quita también de los cambios ya publicados, o se acota, para que el resumen del día siguiente no la repita. Si el aviso baja,
 termina, se cancela o pasa a hablar de otros lugares, otros peligros u otras fechas sin que nadie haya respaldado lo que se dijo, la
 marca se queda como se escribió.
 
@@ -278,7 +287,8 @@ estado no se guarda si Gmail falla): `n8n/test/e2e-boletin.sh n8nio/n8n:2.44.4 /
 Cualquiera puede suscribirse desde la pestaña (**Recibir por correo**): pone su correo, elige frecuencia y,
 si quiere, departamentos, y acepta el aviso de privacidad. Nada se activa hasta que pulsa **Confirmar** en el correo
 que le llega (doble confirmación). Cada correo trae **Cambiar preferencias** y **Darse de baja**; la baja borra la
-fila al momento.
+fila al momento, igual que «Borrar mis datos» en la página de preferencias. Un enlace dañado, o el de una suscripción
+anterior a la de ahora, responde que no se borró nada y manda a usar el del último correo.
 
 | Riesgo | Qué lo evita |
 | --- | --- |
