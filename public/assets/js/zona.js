@@ -325,18 +325,24 @@ export function currentAlerts(items, now) {
   };
 }
 
-/** Cuántos avisos se listan por lugar. Un rojo nunca se corta: si hay más de ocho, salen todos. */
+/** Cuántos avisos se listan por lugar. Los rojos y los que pueden serlo nunca se cortan: si son más de ocho, salen todos. */
 const MAX_ALERTS = 8;
-const ROJO = 3;
+const NARANJA = 2;
+/** Entre naranja y rojo: el aviso tiene, o puede tener, un nivel que el sitio no conoce («Nivel no leído», «Nivel
+ * pendiente», «Varios niveles», «En evaluación»). Puede ser rojo, así que no va detrás de un amarillo. */
+const POR_SABER = 2.5;
+/** Las razones que sí descartan un nivel: la institución no lo asigna a ese tipo de aviso (``severity.STATUS``). */
+const SIN_NIVEL = new Set(['sin-escala', 'no-aplica', 'no-calculado']);
 
 /** El nivel que alcanza un aviso en el lugar, hoy o en sus próximos días («Naranja aquí, luego Rojo» alcanza rojo). */
 function reach(a, code, now) {
   const l = levelHere(a, code, now);
-  return l ? Math.max(l.rank, l.later || 0) : -1;
+  if (l) return Math.max(l.rank, l.later || 0);
+  return SIN_NIVEL.has(a.levelStatus?.code) ? -1 : POR_SABER;
 }
 
 /** Primero el que alcanza el nivel más alto en el lugar; entre iguales, el de la etiqueta más alta, y después el orden
- * de la fuente. Sin nivel, al final. Hasta el 25-12-2026 salían en el orden del archivo y se cortaba en ocho: en el
+ * de la fuente. Hasta el 25-12-2026 salían en el orden del archivo y se cortaba en ocho: en el
  * departamento de Piura se veía un amarillo y un rojo quedaba en «Y 1 más». */
 export function byLevelHere(list, code, now) {
   const shown = (a) => levelHere(a, code, now)?.rank ?? -1;
@@ -345,7 +351,7 @@ export function byLevelHere(list, code, now) {
 
 export function alertList(all, code, now) {
   const list = byLevelHere(all, code, now);
-  const shown = Math.max(MAX_ALERTS, list.filter((a) => reach(a, code, now) >= ROJO).length);
+  const shown = Math.max(MAX_ALERTS, list.filter((a) => reach(a, code, now) > NARANJA).length);
   return html`<ul class="link-list">${list.slice(0, shown).map((a) => { const l = levelHere(a, code, now); return html`<li>
     <strong>${a.institution}</strong>${a.alsoBy?.length ? html` <span class="muted small">(también lo difundió ${joinEs(a.alsoBy)})</span>` : ''}${l ? html` · <span class="lvl lvl-r${l.rank}" title="${l.title}">${l.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}
     — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${F.fmtDate(a.date)}</span></li>`; })}</ul>

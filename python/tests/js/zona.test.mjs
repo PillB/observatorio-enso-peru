@@ -273,14 +273,14 @@ it('Mi zona dice el nivel de hoy y, si sube en los próximos días, «luego …�
 const { alertList } = await import('../../../public/assets/js/zona.js');
 const NIVEL = ['Verde', 'Amarillo', 'Naranja', 'Rojo'];
 const avisoDe = (n, rank) => ({ title: `Aviso ${n}`, institution: 'SENAMHI', url: 'https://www.senamhi.gob.pe/', date: '2026-12-18T12:00:00Z',
-  severity: rank === null ? null : { rank, label: NIVEL[rank] }, geo: { places: [{ code: '20' }] } });
+  ...(typeof rank === 'string' ? { levelStatus: { code: rank, label: rank } } : { severity: { rank, label: NIVEL[rank] } }), geo: { places: [{ code: '20' }] } });
 const DIA18 = Date.parse('2026-12-18T20:00:00Z');
 const titulos = (h) => [...String(h).matchAll(/>(Aviso \d+)</g)].map((m) => Number(m[1].slice(6)));
 
 it('Mi zona pone primero el aviso rojo aunque la fuente lo mande noveno', () => {
-  const ocho = [1, null, 1, 2, 1, 2, 1, 0].map((r, i) => avisoDe(i + 1, r));
+  const ocho = [1, 'sin-escala', 1, 2, 1, 2, 1, 0].map((r, i) => avisoDe(i + 1, r));
   const lista = alertList([...ocho, avisoDe(9, 3)], '20', DIA18);
-  assert.deepEqual(titulos(lista), [9, 4, 6, 1, 3, 5, 7, 8]); // y el 2, que no trae nivel, queda para «1 más»
+  assert.deepEqual(titulos(lista), [9, 4, 6, 1, 3, 5, 7, 8]); // el 2 es de un tipo sin niveles: queda para «1 más»
   assert.match(String(lista), /Y 1 más en/);
 });
 
@@ -294,6 +294,18 @@ it('Mi zona nunca deja un rojo en «y tantos más», tampoco el que llega a rojo
   const lista = alertList([...Array.from({ length: 8 }, (_, i) => avisoDe(i + 1, 2)), sube], '20', DIA18);
   assert.equal(titulos(lista)[0], 99);
   assert.match(String(lista), /Amarillo aquí, luego Rojo/);
+});
+
+it('un aviso cuyo nivel no se conoce puede ser rojo: va tras los rojos y nunca se corta', () => {
+  // Las razones de severity.STATUS; una razón que esta página no conoce se trata igual.
+  for (const razon of ['no-leido', 'pendiente', 'multinivel', 'en-evaluacion', 'sin-regla', 'una-razon-nueva']) {
+    const lista = alertList([...Array.from({ length: 9 }, (_, i) => avisoDe(i + 1, 2)), avisoDe(10, razon), avisoDe(11, 3)], '20', DIA18);
+    assert.deepEqual(titulos(lista), [11, 10, 1, 2, 3, 4, 5, 6], razon);
+  }
+  const muchos = [avisoDe(1, 1), ...Array.from({ length: 9 }, (_, i) => avisoDe(i + 2, 'no-leido'))];
+  assert.deepEqual(titulos(alertList(muchos, '20', DIA18)), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  for (const razon of ['sin-escala', 'no-aplica', 'no-calculado'])
+    assert.deepEqual(titulos(alertList([avisoDe(1, razon), avisoDe(2, 0)], '20', DIA18)), [2, 1], razon);
 });
 
 // Escribir un nombre y pulsar Enter, sin tomarlo de la lista (lo que hace casi todo el mundo). Nombres del catálogo
