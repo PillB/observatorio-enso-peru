@@ -21,7 +21,7 @@ beforeEach(() => {
   resetUbigeoCache();
   jarra = { cookie: '' };
   falta = '';
-  env = { GEO_DB: new FakeD1(), GEO_USERS: JSON.stringify({ revisor01: { hash, role: 'tester' }, revisor02: { hash, role: 'tester' } }), ASSETS: { fetch: async () => new Response(JSON.stringify(GEO)) } };
+  env = { GEO_DB: new FakeD1(), GEO_USERS: JSON.stringify({ revisor01: { hash, role: 'tester' }, revisor02: { hash, role: 'tester' } }), ASSETS: { fetch: async (u) => new Response(JSON.stringify(new URL(u).pathname.endsWith('/official.json') ? { ids: [] } : GEO)) } };
 });
 
 async function atiende(ruta, init) {
