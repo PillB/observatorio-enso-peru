@@ -1,0 +1,107 @@
+# Estaciones (docs/estaciones-y-rios.md): pluviómetros que marcan cero cuando debió llover, y desbordes frente al rojo.
+#
+# Una corrida al día, a las 20:17 de Lima: el satélite CMORPH2 sale con unas 12 horas de retraso, y a esa hora ya está el
+# día que cerró a las 07:00. El SENAMHI solo deja en línea 15 días de lluvia. La rama data-estaciones los conserva: sin
+# ella no se puede juzgar una racha larga ni comparar lo señalado con lo que pasó después.
+#
+# No publica en el sitio ni avisa a nadie. Deja pluviometros.json y desbordes.json en la rama, para quien los lea.
+name: estaciones
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1 * * *'
+  pull_request:
+    paths:
+      - 'python/enso/estaciones/**'
+      - 'python/tools/ajusta_estaciones.py'
+      - 'python/tools/backtest_rios.py'
+      - 'python/tests/test_estaciones.py'
+      - 'python/tests/test_rios_desborde.py'
+      - 'python/tests/estaciones_base.py'
+      - 'python/tests/fixtures/estaciones/**'
+      - 'python/requirements-estaciones.txt'
+      - 'data/rios/**'
+      - 'docs/estaciones/**'
+      - '.github/workflows/estaciones.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements-estaciones.txt -r python/requirements-dev.txt
+      # Sin esta línea, una instalación rota de h5py saltaría las pruebas en vez de hacerlas fallar.
+      - run: python -c "import h5py, numpy"
+      - working-directory: python
+        run: python -m pytest -q -rs -n auto tests/test_estaciones.py tests/test_rios_desborde.py
+
+  revisar:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    concurrency:
+      group: estaciones
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements-estaciones.txt
+      - name: Abrir el archivo
+        run: |
+          git config user.name "observatorio-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          # La primera vez la rama no existe. Un error de red no es eso: se pregunta antes, para no empezar de cero.
+          hay=$(git ls-remote --heads origin data-estaciones)
+          if [ -n "$hay" ]; then
+            git fetch --no-tags --depth=1 origin data-estaciones
+            git worktree add -B data-estaciones "$RUNNER_TEMP/estaciones" FETCH_HEAD
+          else
+            git worktree add --orphan -b data-estaciones "$RUNNER_TEMP/estaciones"
+          fi
+      - name: Desbordes frente al rojo
+        working-directory: python
+        run: |
+          python -m enso.estaciones.rios --salida "$RUNNER_TEMP/desbordes.json"
+          python ../docs/estaciones/validar.py desbordes "$RUNNER_TEMP/desbordes.json"
+          cp "$RUNNER_TEMP/desbordes.json" "$RUNNER_TEMP/estaciones/desbordes.json"
+      - name: Pluviómetros
+        if: ${{ !cancelled() }}
+        working-directory: python
+        run: |
+          # Salida 1: el documento salió, con avisos que ya quedaron anotados arriba. Salida 2: no se tocó el anterior.
+          salida=0
+          python -m enso.estaciones.revisa --archivo "$RUNNER_TEMP/estaciones" --salida "$RUNNER_TEMP/pluviometros.json" || salida=$?
+          [ "$salida" -le 1 ] || exit "$salida"
+          python ../docs/estaciones/validar.py pluviometros "$RUNNER_TEMP/pluviometros.json"
+          cp "$RUNNER_TEMP/pluviometros.json" "$RUNNER_TEMP/estaciones/pluviometros.json"
+      # Se archiva aunque el documento no haya salido: la lluvia que hoy no se guarda se pierde a los 15 días.
+      - name: Guardar el archivo
+        if: ${{ !cancelled() }}
+        working-directory: ${{ runner.temp }}/estaciones
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "data(estaciones): lluvia medida, satélite y revisión del día"
+          for i in 1 2 3; do
+            git push origin data-estaciones && exit 0
+            sleep $((i * 15))
+          done
+          echo "::error::No se pudo subir a data-estaciones tras tres intentos."
+          exit 1

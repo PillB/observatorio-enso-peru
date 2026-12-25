@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Control de pluviómetros del SENAMHI",
+  "description": "Lo escribe enso/estaciones/revisa.py una vez al día. Método y cortes: docs/estaciones-y-rios.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "generadoEn", "hasta", "desde", "diaPluviometrico", "fuentes", "resumen", "diasConSatelite", "perdida", "seguimiento", "avisos", "notas", "estaciones"],
+  "properties": {
+    "version": { "const": 1 },
+    "generadoEn": { "type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\+00:00$" },
+    "hasta": { "$ref": "#/$defs/dia", "description": "Último día pluviométrico con lluvia publicada." },
+    "desde": { "$ref": "#/$defs/dia", "description": "Primer día del archivo que se usó." },
+    "diaPluviometrico": { "type": "string" },
+    "fuentes": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+    "resumen": { "type": "object", "propertyNames": { "$ref": "#/$defs/estado" }, "additionalProperties": { "type": "integer", "minimum": 1 } },
+    "diasConSatelite": { "type": "integer", "minimum": 0, "maximum": 15 },
+    "perdida": { "type": "number", "minimum": 0 },
+    "seguimiento": {
+      "description": "Qué registró cada aparato dudoso en los días siguientes, frente a lo que debió registrar.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dias", "episodios", "diasConLluviaEsperados", "diasConLluviaObservados"],
+      "properties": {
+        "dias": { "const": 14 },
+        "episodios": { "type": "integer", "minimum": 0 },
+        "diasConLluviaEsperados": { "type": "number", "minimum": 0 },
+        "diasConLluviaObservados": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "avisos": { "type": "array", "items": { "type": "string", "pattern": "^[a-z_]+: " } },
+    "notas": { "type": "array", "items": { "type": "string", "pattern": "^[a-z_]+: " } },
+    "estaciones": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/estacion" } }
+  },
+  "$defs": {
+    "dia": { "type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\d$" },
+    "estado": { "enum": ["cero_dudoso", "en_observacion", "mide_lluvia", "sin_prueba", "sin_datos"] },
+    "estacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["codigo", "nombre", "departamento", "provincia", "distrito", "lat", "lon", "estado", "sorpresa", "ultimaLluvia", "ultimoDato", "texto", "pruebas"],
+      "properties": {
+        "codigo": { "type": "string", "description": "Código del SENAMHI; vacío si las capas no lo dicen." },
+        "nombre": { "type": "string", "minLength": 1 },
+        "departamento": { "type": "string" },
+        "provincia": { "type": "string" },
+        "distrito": { "type": "string" },
+        "lat": { "type": "number", "minimum": -19, "maximum": 1 },
+        "lon": { "type": "number", "minimum": -82, "maximum": -68 },
+        "estado": { "$ref": "#/$defs/estado" },
+        "sorpresa": { "type": "number", "minimum": 0, "description": "Suma de sorpresas desde su última lluvia. 8 la pone en observación; 14, en cero dudoso." },
+        "ultimaLluvia": { "anyOf": [{ "$ref": "#/$defs/dia" }, { "type": "null" }] },
+        "ultimoDato": { "anyOf": [{ "$ref": "#/$defs/dia" }, { "type": "null" }] },
+        "texto": { "type": "string", "minLength": 10 },
+        "pruebas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["dia", "probabilidad", "vecinas"],
+            "properties": {
+              "dia": { "$ref": "#/$defs/dia" },
+              "probabilidad": { "type": "number", "minimum": 0, "maximum": 1 },
+              "vecinas": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["nombre", "codigo", "km", "mm"],
+                  "properties": {
+                    "nombre": { "type": "string" },
+                    "codigo": { "type": "string" },
+                    "km": { "type": "number", "minimum": 0, "maximum": 60 },
+                    "mm": { "type": "number", "minimum": 0 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

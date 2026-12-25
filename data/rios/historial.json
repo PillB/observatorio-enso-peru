@@ -1,0 +1,920 @@
+{
+ "fuentes": [
+  "CAMELS-PE v1.0.1, https://zenodo.org/records/21195425, CC BY 4.0",
+  "Memoria de desastres del observatorio, public/assets/historico/eventos.zip"
+ ],
+ "caudal": "media diaria, 1981-01-01 a 2025-12-31",
+ "ventanaDias": [
+  -3,
+  5
+ ],
+ "juntas": [
+  {
+   "desde": 0.3,
+   "hasta": 0.5,
+   "crecidas": 864,
+   "conRegistro": 8
+  },
+  {
+   "desde": 0.5,
+   "hasta": 0.7,
+   "crecidas": 450,
+   "conRegistro": 8
+  },
+  {
+   "desde": 0.7,
+   "hasta": 0.85,
+   "crecidas": 200,
+   "conRegistro": 8
+  },
+  {
+   "desde": 0.85,
+   "hasta": 1.0,
+   "crecidas": 129,
+   "conRegistro": 15
+  },
+  {
+   "desde": 1.0,
+   "hasta": 1.25,
+   "crecidas": 98,
+   "conRegistro": 16
+  },
+  {
+   "desde": 1.25,
+   "hasta": 1.5,
+   "crecidas": 42,
+   "conRegistro": 8
+  },
+  {
+   "desde": 1.5,
+   "hasta": null,
+   "crecidas": 38,
+   "conRegistro": 9
+  }
+ ],
+ "estaciones": [
+  {
+   "codigo": "4724A3F6",
+   "nombre": "El Tigre",
+   "rojo": 1000,
+   "areaKm2": 4733.591,
+   "aniosConDato": 42,
+   "placebo": {
+    "n": 34,
+    "percentil": 0.87,
+    "p": 0.0
+   },
+   "explica": true,
+   "crecidas": 187,
+   "conRegistro": 24,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 73,
+     "conRegistro": 2
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 41,
+     "conRegistro": 3
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 14,
+     "conRegistro": 2
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 24,
+     "conRegistro": 4
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 20,
+     "conRegistro": 7
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 6,
+     "conRegistro": 2
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 9,
+     "conRegistro": 4
+    }
+   ],
+   "publicable": true,
+   "adelante": [
+    {
+     "corte": 1995,
+     "crecidas": 123,
+     "conRegistro": 16,
+     "brier": {
+      "curva": 0.107,
+      "rojo": 0.109,
+      "tasaFija": 0.113
+     },
+     "aucCurva": 0.79,
+     "aucRojo": 0.64
+    },
+    {
+     "corte": 2000,
+     "crecidas": 105,
+     "conRegistro": 13,
+     "brier": {
+      "curva": 0.102,
+      "rojo": 0.105,
+      "tasaFija": 0.109
+     },
+     "aucCurva": 0.78,
+     "aucRojo": 0.62
+    },
+    {
+     "corte": 2005,
+     "crecidas": 90,
+     "conRegistro": 12,
+     "brier": {
+      "curva": 0.107,
+      "rojo": 0.11,
+      "tasaFija": 0.116
+     },
+     "aucCurva": 0.8,
+     "aucRojo": 0.63
+    },
+    {
+     "corte": 2010,
+     "crecidas": 70,
+     "conRegistro": 10,
+     "brier": {
+      "curva": 0.111,
+      "rojo": 0.112,
+      "tasaFija": 0.123
+     },
+     "aucCurva": 0.83,
+     "aucRojo": 0.66
+    }
+   ]
+  },
+  {
+   "codigo": "201201",
+   "nombre": "Puente Sánchez Cerro",
+   "rojo": 1800,
+   "areaKm2": 7507.306,
+   "aniosConDato": 13,
+   "placebo": {
+    "n": 10,
+    "percentil": 0.86,
+    "p": 0.0
+   },
+   "explica": true,
+   "crecidas": 29,
+   "conRegistro": 7,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 6,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 6,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 8,
+     "conRegistro": 2
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 2,
+     "conRegistro": 1
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 2,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 2,
+     "conRegistro": 1
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 3,
+     "conRegistro": 3
+    }
+   ],
+   "publicable": false,
+   "adelante": []
+  },
+  {
+   "codigo": "200907",
+   "nombre": "Racarumi",
+   "rojo": 500,
+   "areaKm2": 2363.302,
+   "aniosConDato": 42,
+   "placebo": {
+    "n": 2,
+    "percentil": null,
+    "p": null
+   },
+   "explica": false
+  },
+  {
+   "codigo": "4726E508",
+   "nombre": "Yonán",
+   "rojo": 720,
+   "areaKm2": 3291.25,
+   "aniosConDato": 40,
+   "placebo": {
+    "n": 6,
+    "percentil": 0.76,
+    "p": 0.0138
+   },
+   "explica": true,
+   "crecidas": 39,
+   "conRegistro": 2,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 27,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 9,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 3,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 0,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 0,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 0,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 0,
+     "conRegistro": 0
+    }
+   ],
+   "publicable": false,
+   "adelante": []
+  },
+  {
+   "codigo": "211001",
+   "nombre": "Salinar",
+   "rojo": 340,
+   "areaKm2": 3660.362,
+   "aniosConDato": 39,
+   "placebo": {
+    "n": 9,
+    "percentil": 0.85,
+    "p": 0.0
+   },
+   "explica": true,
+   "crecidas": 83,
+   "conRegistro": 4,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 50,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 10,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 2,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 9,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 4,
+     "conRegistro": 1
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 5,
+     "conRegistro": 1
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 3,
+     "conRegistro": 1
+    }
+   ],
+   "publicable": false,
+   "adelante": []
+  },
+  {
+   "codigo": "211408",
+   "nombre": "Condorcerro",
+   "rojo": 620,
+   "areaKm2": 10391.389,
+   "aniosConDato": 44,
+   "placebo": {
+    "n": 16,
+    "percentil": 0.8,
+    "p": 0.0
+   },
+   "explica": true,
+   "crecidas": 317,
+   "conRegistro": 10,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 158,
+     "conRegistro": 2
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 70,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 38,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 21,
+     "conRegistro": 3
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 16,
+     "conRegistro": 3
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 7,
+     "conRegistro": 2
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 7,
+     "conRegistro": 0
+    }
+   ],
+   "publicable": false,
+   "adelante": []
+  },
+  {
+   "codigo": "4724966C",
+   "nombre": "Sayán",
+   "rojo": 86,
+   "areaKm2": 2854.788,
+   "aniosConDato": 38,
+   "placebo": {
+    "n": 5,
+    "percentil": 0.46,
+    "p": 0.599
+   },
+   "explica": false
+  },
+  {
+   "codigo": "47E214D2",
+   "nombre": "Santo Domingo",
+   "rojo": 140,
+   "areaKm2": 1849.653,
+   "aniosConDato": 28,
+   "placebo": {
+    "n": 4,
+    "percentil": 0.85,
+    "p": 0.0037
+   },
+   "explica": true,
+   "crecidas": 115,
+   "conRegistro": 2,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 69,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 32,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 8,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 4,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 2,
+     "conRegistro": 1
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 0,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 0,
+     "conRegistro": 0
+    }
+   ],
+   "publicable": false,
+   "adelante": []
+  },
+  {
+   "codigo": "47E9F488",
+   "nombre": "Obrajillo",
+   "rojo": 27.45,
+   "areaKm2": 371.601,
+   "aniosConDato": 30,
+   "placebo": {
+    "n": 12,
+    "percentil": 0.76,
+    "p": 0.0005
+   },
+   "explica": true,
+   "crecidas": 262,
+   "conRegistro": 10,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 127,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 64,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 34,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 25,
+     "conRegistro": 3
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 10,
+     "conRegistro": 2
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 2,
+     "conRegistro": 2
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 0,
+     "conRegistro": 0
+    }
+   ],
+   "publicable": false,
+   "adelante": []
+  },
+  {
+   "codigo": "47278214",
+   "nombre": "Chosica",
+   "rojo": 120,
+   "areaKm2": 2319.037,
+   "aniosConDato": 24,
+   "placebo": {
+    "n": 8,
+    "percentil": 0.86,
+    "p": 0.0
+   },
+   "explica": true,
+   "crecidas": 198,
+   "conRegistro": 5,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 101,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 60,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 26,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 6,
+     "conRegistro": 2
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 5,
+     "conRegistro": 1
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 0,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 0,
+     "conRegistro": 0
+    }
+   ],
+   "publicable": false,
+   "adelante": []
+  },
+  {
+   "codigo": "212900",
+   "nombre": "La Capilla",
+   "rojo": 110,
+   "areaKm2": 2123.034,
+   "aniosConDato": 33,
+   "placebo": {
+    "n": 5,
+    "percentil": 0.64,
+    "p": 0.1447
+   },
+   "explica": false
+  },
+  {
+   "codigo": "472191AC",
+   "nombre": "Socsi",
+   "rojo": 250,
+   "areaKm2": 5798.243,
+   "aniosConDato": 33,
+   "placebo": {
+    "n": 5,
+    "percentil": 0.85,
+    "p": 0.002
+   },
+   "explica": true,
+   "crecidas": 280,
+   "conRegistro": 4,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 112,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 73,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 32,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 22,
+     "conRegistro": 1
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 20,
+     "conRegistro": 1
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 11,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 10,
+     "conRegistro": 0
+    }
+   ],
+   "publicable": false,
+   "adelante": []
+  },
+  {
+   "codigo": "213403",
+   "nombre": "Letrayoc",
+   "rojo": 250,
+   "areaKm2": 3073.563,
+   "aniosConDato": 38,
+   "placebo": {
+    "n": 5,
+    "percentil": 0.92,
+    "p": 0.0
+   },
+   "explica": true,
+   "crecidas": 149,
+   "conRegistro": 1,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 54,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 34,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 20,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 9,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 17,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 9,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 6,
+     "conRegistro": 1
+    }
+   ],
+   "publicable": false,
+   "adelante": []
+  },
+  {
+   "codigo": "204504",
+   "nombre": "Ocoña",
+   "rojo": 580,
+   "areaKm2": 15335.112,
+   "aniosConDato": 17,
+   "placebo": {
+    "n": 3,
+    "percentil": null,
+    "p": null
+   },
+   "explica": false
+  },
+  {
+   "codigo": "204617",
+   "nombre": "Huatiapa",
+   "rojo": 400,
+   "areaKm2": 13224.802,
+   "aniosConDato": 21,
+   "placebo": {
+    "n": 5,
+    "percentil": 0.49,
+    "p": 0.5172
+   },
+   "explica": false
+  },
+  {
+   "codigo": "230931",
+   "nombre": "Puente Breña",
+   "rojo": 650,
+   "areaKm2": 10663.814,
+   "aniosConDato": 27,
+   "placebo": {
+    "n": 10,
+    "percentil": 0.51,
+    "p": 0.436
+   },
+   "explica": false
+  },
+  {
+   "codigo": "472A6280",
+   "nombre": "Písac",
+   "rojo": 400,
+   "areaKm2": 7031.52,
+   "aniosConDato": 28,
+   "placebo": {
+    "n": 5,
+    "percentil": 0.75,
+    "p": 0.0295
+   },
+   "explica": true,
+   "crecidas": 162,
+   "conRegistro": 3,
+   "tramos": [
+    {
+     "desde": 0.3,
+     "hasta": 0.5,
+     "crecidas": 87,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.5,
+     "hasta": 0.7,
+     "crecidas": 51,
+     "conRegistro": 1
+    },
+    {
+     "desde": 0.7,
+     "hasta": 0.85,
+     "crecidas": 15,
+     "conRegistro": 0
+    },
+    {
+     "desde": 0.85,
+     "hasta": 1.0,
+     "crecidas": 7,
+     "conRegistro": 1
+    },
+    {
+     "desde": 1.0,
+     "hasta": 1.25,
+     "crecidas": 2,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.25,
+     "hasta": 1.5,
+     "crecidas": 0,
+     "conRegistro": 0
+    },
+    {
+     "desde": 1.5,
+     "hasta": null,
+     "crecidas": 0,
+     "conRegistro": 0
+    }
+   ],
+   "publicable": false,
+   "adelante": []
+  },
+  {
+   "codigo": "47251282",
+   "nombre": "Puente Ramis",
+   "rojo": 465,
+   "areaKm2": 14567.21,
+   "aniosConDato": 33,
+   "placebo": {
+    "n": 0,
+    "percentil": null,
+    "p": null
+   },
+   "explica": false
+  },
+  {
+   "codigo": "210201",
+   "nombre": "Puente Huancané",
+   "rojo": 145,
+   "areaKm2": 3549.968,
+   "aniosConDato": 34,
+   "placebo": {
+    "n": 2,
+    "percentil": null,
+    "p": null
+   },
+   "explica": false
+  },
+  {
+   "codigo": "210407",
+   "nombre": "Puente Unocolla",
+   "rojo": 400,
+   "areaKm2": 4444.433,
+   "aniosConDato": 31,
+   "placebo": {
+    "n": 0,
+    "percentil": null,
+    "p": null
+   },
+   "explica": false
+  },
+  {
+   "codigo": "472E112A",
+   "nombre": "Puente Ilave",
+   "rojo": 620,
+   "areaKm2": 7773.619,
+   "aniosConDato": 26,
+   "placebo": {
+    "n": 1,
+    "percentil": null,
+    "p": null
+   },
+   "explica": false
+  },
+  {
+   "codigo": "47E2E456",
+   "nombre": "Puente Tocache",
+   "rojo": 3259,
+   "areaKm2": 23162.847,
+   "aniosConDato": 28,
+   "placebo": {
+    "n": 0,
+    "percentil": null,
+    "p": null
+   },
+   "explica": false
+  }
+ ]
+}

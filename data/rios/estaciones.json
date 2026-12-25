@@ -1,0 +1,1071 @@
+{
+ "estaciones": [
+  {
+   "codigo": "4724A3F6",
+   "nombre": "El Tigre",
+   "rio": "Tumbes",
+   "departamento": "Tumbes",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 1000,
+    "publicado": "2026-11-25",
+    "fuente": "https://www.infobae.com/peru/2026/11/25/fenomeno-el-nino-se-adelanta-en-el-norte-del-peru-rio-tumbes-llega-a-un-caudal-que-no-se-veia-hace-un-siglo/"
+   },
+   "cauce": null,
+   "camels": "4724A3F6",
+   "cuerpos": [
+    "tumbes"
+   ],
+   "departamentos": [
+    "TUMBES"
+   ]
+  },
+  {
+   "codigo": "47E01126",
+   "nombre": "Cabo Inga",
+   "rio": "Tumbes",
+   "departamento": "Tumbes",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 1000,
+    "publicado": "2026-11-26",
+    "fuente": "https://dsn.pe/rio-tumbes-crece-rapidamente-y-aumenta-el-riesgo-de-inundaciones-ante-nuevas-lluvias-extremas/"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "palmales",
+   "nombre": "Palmales",
+   "rio": "Zarumilla",
+   "departamento": "Tumbes",
+   "unidad": "m³/s",
+   "enVivo": false,
+   "rojo": null,
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "47E0B1DE",
+   "nombre": "Puente Simón Rodríguez",
+   "rio": "Chira",
+   "departamento": "Piura",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 1300,
+    "publicado": "2026-12-10",
+    "fuente": "https://rpp.pe/peru/piura/lluvias-en-piura-hoy-10-de-diciembre-calles-inundadas-noticia-1722182"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "47E09732",
+   "nombre": "La Ardilla",
+   "rio": "Chira",
+   "departamento": "Piura",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 1798,
+    "publicado": "2026-11-27",
+    "fuente": "https://larepublica.pe/sociedad/2026/11/27/rios-chira-y-tumbes-superan-umbrales-rojos-de-caudal-y-alertan-por-posibles-desbordes-1438695"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "47E0D438",
+   "nombre": "Alamor",
+   "rio": "Alamor",
+   "departamento": "Piura",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 423,
+    "publicado": "2026-11-20",
+    "fuente": "https://eltiempo.pe/local/el-nino-rio-alamor-supera-el-umbral-rojo-y-alcanza-los-604-m%C2%B3-s-segun-senamhi/"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "201201",
+   "nombre": "Puente Sánchez Cerro",
+   "rio": "Piura",
+   "departamento": "Piura",
+   "unidad": "m³/s",
+   "enVivo": false,
+   "rojo": {
+    "valor": 1800,
+    "publicado": "2023-12",
+    "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf"
+   },
+   "cauce": {
+    "desde": "2026-09-03",
+    "nota": "Desde setiembre de 2026 se saca sedimento del río y se refuerzan diques en la ciudad de Piura.",
+    "fuente": "https://elperuano.pe/noticia/303970-ejercito-retirara-mas-de-un-millon-de-metros-cubicos-de-sedimentos-del-rio-piura-ante-el-nino"
+   },
+   "camels": "201201",
+   "cuerpos": [
+    "piura"
+   ],
+   "departamentos": [
+    "PIURA"
+   ]
+  },
+  {
+   "codigo": "47E0522C",
+   "nombre": "Tambogrande",
+   "rio": "Piura",
+   "departamento": "Piura",
+   "unidad": "m³/s",
+   "enVivo": false,
+   "rojo": {
+    "valor": 1600,
+    "publicado": "2026-12-09",
+    "fuente": "https://andina.pe/agencia/noticia-alerta-rio-piura-supero-umbral-naranja-esta-tarde-y-sigue-aumentando-su-caudal-1103189.aspx"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "47E0415A",
+   "nombre": "Puente Ñácara",
+   "rio": "Piura",
+   "departamento": "Piura",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 1151,
+    "publicado": "2023-12",
+    "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "47E074C0",
+   "nombre": "Hacienda Barrios",
+   "rio": "Bigote",
+   "departamento": "Piura",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 367,
+    "publicado": "2023-12",
+    "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "106138",
+   "nombre": "Puchaca",
+   "rio": "La Leche",
+   "departamento": "Lambayeque",
+   "unidad": "m",
+   "enVivo": true,
+   "rojo": {
+    "valor": 3.7,
+    "publicado": "2026-12-04",
+    "fuente": "https://diariocorreo.pe/edicion/piura/fenomeno-el-nino-piura-bajo-intensas-lluvias-y-truenos-se-desborda-rio-chipillico-y-se-inundan-viviendas-tumbes-noticia/"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "200907",
+   "nombre": "Racarumi",
+   "rio": "Chancay-Lambayeque",
+   "departamento": "Lambayeque",
+   "unidad": "m³/s",
+   "enVivo": false,
+   "rojo": {
+    "valor": 500,
+    "publicado": "2022-03-24",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+   },
+   "cauce": null,
+   "camels": "200907",
+   "cuerpos": [
+    "chancay"
+   ],
+   "departamentos": [
+    "LAMBAYEQUE"
+   ]
+  },
+  {
+   "codigo": "4724D566",
+   "nombre": "Cirato",
+   "rio": "Chancay-Lambayeque",
+   "departamento": "Cajamarca",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": null,
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "4726E508",
+   "nombre": "Yonán",
+   "rio": "Jequetepeque",
+   "departamento": "Cajamarca",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 720,
+    "publicado": "2022-03-24",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+   },
+   "cauce": null,
+   "camels": "201204",
+   "cuerpos": [
+    "jequetepeque"
+   ],
+   "departamentos": [
+    "LA LIBERTAD",
+    "CAJAMARCA"
+   ]
+  },
+  {
+   "codigo": "211001",
+   "nombre": "Salinar",
+   "rio": "Chicama",
+   "departamento": "La Libertad",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 340,
+    "publicado": "2026-02-23",
+    "fuente": "https://www.infobae.com/peru/2026/02/23/el-rio-chicama-supera-el-nivel-rojo-por-lluvias-y-pone-en-alerta-a-10-centros-poblados-de-la-libertad/"
+   },
+   "cauce": null,
+   "camels": "211001",
+   "cuerpos": [
+    "chicama"
+   ],
+   "departamentos": [
+    "LA LIBERTAD"
+   ]
+  },
+  {
+   "codigo": "211408",
+   "nombre": "Condorcerro",
+   "rio": "Santa",
+   "departamento": "La Libertad",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 620,
+    "publicado": "2018-06",
+    "fuente": "https://www.senamhi.gob.pe/load/file/01405SENA-2.pdf"
+   },
+   "cauce": null,
+   "camels": "211408",
+   "cuerpos": [
+    "santa"
+   ],
+   "departamentos": [
+    "ANCASH",
+    "LA LIBERTAD"
+   ]
+  },
+  {
+   "codigo": "4724966C",
+   "nombre": "Sayán",
+   "rio": "Huaura",
+   "departamento": "Lima",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 86,
+    "publicado": "2020-12-29",
+    "fuente": "https://www.gob.pe/institucion/indeci/noticias/322389-indeci-recomienda-medidas-de-preparacion-ante-alerta-amarilla-de-rio-huaura-lima"
+   },
+   "cauce": null,
+   "camels": "4724966C",
+   "cuerpos": [
+    "huaura"
+   ],
+   "departamentos": [
+    "LIMA"
+   ]
+  },
+  {
+   "codigo": "47E214D2",
+   "nombre": "Santo Domingo",
+   "rio": "Chancay-Huaral",
+   "departamento": "Lima",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 140,
+    "publicado": "2022-03-24",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+   },
+   "cauce": null,
+   "camels": "47E214D2",
+   "cuerpos": [
+    "chancay",
+    "huaral"
+   ],
+   "departamentos": [
+    "LIMA"
+   ]
+  },
+  {
+   "codigo": "47E9F488",
+   "nombre": "Obrajillo",
+   "rio": "Chillón",
+   "departamento": "Lima",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 27.45,
+    "publicado": "2021-01-26",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2346.pdf"
+   },
+   "cauce": null,
+   "camels": "47E9F488",
+   "cuerpos": [
+    "chillon"
+   ],
+   "departamentos": [
+    "LIMA"
+   ]
+  },
+  {
+   "codigo": "47278214",
+   "nombre": "Chosica",
+   "rio": "Rímac",
+   "departamento": "Lima",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 120,
+    "publicado": "2026-02",
+    "fuente": "https://elcomercio.pe/lima/senamhi-rio-rimac-alcanzo-umbral-rojo-en-las-ultimas-horas-ultimas-noticia/?outputType=amp"
+   },
+   "cauce": null,
+   "camels": "202906",
+   "cuerpos": [
+    "rimac"
+   ],
+   "departamentos": [
+    "LIMA"
+   ]
+  },
+  {
+   "codigo": "212700",
+   "nombre": "Antapucro",
+   "rio": "Lurín",
+   "departamento": "Lima",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 70,
+    "publicado": "2022-03-24",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "212900",
+   "nombre": "La Capilla",
+   "rio": "Mala",
+   "departamento": "Lima",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 110,
+    "publicado": "2021-01-26",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2346.pdf"
+   },
+   "cauce": null,
+   "camels": "212900",
+   "cuerpos": [
+    "mala"
+   ],
+   "departamentos": [
+    "LIMA"
+   ]
+  },
+  {
+   "codigo": "472191AC",
+   "nombre": "Socsi",
+   "rio": "Cañete",
+   "departamento": "Lima",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 250,
+    "publicado": "2021-01-26",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2346.pdf"
+   },
+   "cauce": null,
+   "camels": "472191AC",
+   "cuerpos": [
+    "canete"
+   ],
+   "departamentos": [
+    "LIMA"
+   ]
+  },
+  {
+   "codigo": "213403",
+   "nombre": "Letrayoc",
+   "rio": "Pisco",
+   "departamento": "Ica",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 250,
+    "publicado": "2022-03-24",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+   },
+   "cauce": null,
+   "camels": "213403",
+   "cuerpos": [
+    "pisco"
+   ],
+   "departamentos": [
+    "ICA"
+   ]
+  },
+  {
+   "codigo": "213506",
+   "nombre": "Los Molinos",
+   "rio": "Ica",
+   "departamento": "Ica",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": null,
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "47284198",
+   "nombre": "Challaca",
+   "rio": "Ica",
+   "departamento": "Ica",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": null,
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "204504",
+   "nombre": "Ocoña",
+   "rio": "Ocoña",
+   "departamento": "Arequipa",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 580,
+    "publicado": "2024-01",
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf"
+   },
+   "cauce": null,
+   "camels": "204504",
+   "cuerpos": [
+    "ocona"
+   ],
+   "departamentos": [
+    "AREQUIPA"
+   ]
+  },
+  {
+   "codigo": "204617",
+   "nombre": "Huatiapa",
+   "rio": "Camaná-Majes",
+   "departamento": "Arequipa",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 400,
+    "publicado": "2024-01",
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf"
+   },
+   "cauce": null,
+   "camels": "204617",
+   "cuerpos": [
+    "majes",
+    "camana",
+    "colca"
+   ],
+   "departamentos": [
+    "AREQUIPA"
+   ]
+  },
+  {
+   "codigo": "472147C4",
+   "nombre": "Charcani",
+   "rio": "Chili",
+   "departamento": "Arequipa",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": null,
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "204804",
+   "nombre": "Tumilaca",
+   "rio": "Tumilaca",
+   "departamento": "Moquegua",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 50,
+    "publicado": "2024-01",
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "47E150D6",
+   "nombre": "Puente Talapalca",
+   "rio": "Maure",
+   "departamento": "Tacna",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 40,
+    "publicado": "2022-03-24",
+    "fuente": "https://www.senamhi.gob.pe/load/file/02603SENA-2706.pdf"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "220201",
+   "nombre": "Puente Crisnejas",
+   "rio": "Crisnejas",
+   "departamento": "Cajamarca",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 290,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "472B607A",
+   "nombre": "Corral Quemado",
+   "rio": "Marañón",
+   "departamento": "Amazonas",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": null,
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "230931",
+   "nombre": "Puente Breña",
+   "rio": "Mantaro",
+   "departamento": "Junín",
+   "unidad": "m³/s",
+   "enVivo": false,
+   "rojo": {
+    "valor": 650,
+    "publicado": "2024-01",
+    "fuente": "https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf"
+   },
+   "cauce": null,
+   "camels": "230931",
+   "cuerpos": [
+    "mantaro"
+   ],
+   "departamentos": [
+    "JUNIN",
+    "HUANCAVELICA",
+    "AYACUCHO"
+   ]
+  },
+  {
+   "codigo": "472A6280",
+   "nombre": "Písac",
+   "rio": "Vilcanota",
+   "departamento": "Cusco",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 400,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": "472A6280",
+   "cuerpos": [
+    "vilcanota",
+    "urubamba"
+   ],
+   "departamentos": [
+    "CUSCO"
+   ]
+  },
+  {
+   "codigo": "472935F2",
+   "nombre": "Intihuatana Km 105",
+   "rio": "Vilcanota",
+   "departamento": "Cusco",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 802.75,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "250405",
+   "nombre": "Paucartambo",
+   "rio": "Mapacho",
+   "departamento": "Cusco",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 160,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "47251282",
+   "nombre": "Puente Ramis",
+   "rio": "Ramis",
+   "departamento": "Puno",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 465,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": "47251282",
+   "cuerpos": [
+    "ramis"
+   ],
+   "departamentos": [
+    "PUNO"
+   ]
+  },
+  {
+   "codigo": "210201",
+   "nombre": "Puente Huancané",
+   "rio": "Huancané",
+   "departamento": "Puno",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 145,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": "210201",
+   "cuerpos": [
+    "huancane"
+   ],
+   "departamentos": [
+    "PUNO"
+   ]
+  },
+  {
+   "codigo": "210407",
+   "nombre": "Puente Unocolla",
+   "rio": "Coata",
+   "departamento": "Puno",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 400,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": "210407",
+   "cuerpos": [
+    "coata"
+   ],
+   "departamentos": [
+    "PUNO"
+   ]
+  },
+  {
+   "codigo": "472E112A",
+   "nombre": "Puente Ilave",
+   "rio": "Ilave",
+   "departamento": "Puno",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 620,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": "210301",
+   "cuerpos": [
+    "ilave"
+   ],
+   "departamentos": [
+    "PUNO"
+   ]
+  },
+  {
+   "codigo": "210103",
+   "nombre": "Puente Ayaviri",
+   "rio": "Ayaviri",
+   "departamento": "Puno",
+   "unidad": "m",
+   "enVivo": true,
+   "rojo": {
+    "valor": 3,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "210405",
+   "nombre": "Lampa",
+   "rio": "Lampa",
+   "departamento": "Puno",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 175,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "210502",
+   "nombre": "Yohoroco",
+   "rio": "Callacame",
+   "departamento": "Puno",
+   "unidad": "m",
+   "enVivo": true,
+   "rojo": {
+    "valor": 2.15,
+    "publicado": "2022-02-01",
+    "fuente": "https://www.gob.pe/institucion/senamhi/noticias/580701-puno-situacion-actual-en-los-rios-de-la-vertiente-del-titicaca"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "270300",
+   "nombre": "Río Verde",
+   "rio": "Verde",
+   "departamento": "Puno",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 34,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "amaru-mayu",
+   "nombre": "Amaru Mayu (Puerto Maldonado)",
+   "rio": "Madre de Dios",
+   "departamento": "Madre de Dios",
+   "unidad": "m³/s",
+   "enVivo": false,
+   "rojo": {
+    "valor": 21000,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "113251",
+   "nombre": "Puente Inambari",
+   "rio": "Inambari",
+   "departamento": "Madre de Dios",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 10343,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "47270400",
+   "nombre": "Tingo María",
+   "rio": "Huallaga",
+   "departamento": "Huánuco",
+   "unidad": "m",
+   "enVivo": true,
+   "rojo": null,
+   "cauce": null,
+   "camels": "47270400",
+   "cuerpos": [
+    "huallaga"
+   ],
+   "departamentos": [
+    "HUANUCO"
+   ]
+  },
+  {
+   "codigo": "230002",
+   "nombre": "Taruca",
+   "rio": "Huallaga",
+   "departamento": "Huánuco",
+   "unidad": "m",
+   "enVivo": true,
+   "rojo": null,
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "47E2E456",
+   "nombre": "Puente Tocache",
+   "rio": "Huallaga",
+   "departamento": "San Martín",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 3259,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": "47E2E456",
+   "cuerpos": [
+    "huallaga"
+   ],
+   "departamentos": [
+    "SAN MARTIN"
+   ]
+  },
+  {
+   "codigo": "230715",
+   "nombre": "Picota",
+   "rio": "Huallaga",
+   "departamento": "San Martín",
+   "unidad": "m",
+   "enVivo": true,
+   "rojo": null,
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "230602",
+   "nombre": "Yurimaguas",
+   "rio": "Huallaga",
+   "departamento": "Loreto",
+   "unidad": "m s.n.m.",
+   "enVivo": true,
+   "rojo": {
+    "valor": 134.2,
+    "publicado": "2026-03-22",
+    "fuente": "https://www.exitosanoticias.pe/actualidad/alerta-roja-loreto-rio-huallaga-alcanza-nivel-critico-aumentar-caudal-fuertes-lluvias-n171775"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "231101",
+   "nombre": "Puerto Inca",
+   "rio": "Pachitea",
+   "departamento": "Huánuco",
+   "unidad": "m",
+   "enVivo": true,
+   "rojo": null,
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "240504",
+   "nombre": "Pucallpa",
+   "rio": "Ucayali",
+   "departamento": "Ucayali",
+   "unidad": "m s.n.m.",
+   "enVivo": true,
+   "rojo": {
+    "valor": 147,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "251102",
+   "nombre": "Contamana",
+   "rio": "Ucayali",
+   "departamento": "Loreto",
+   "unidad": "m s.n.m.",
+   "enVivo": true,
+   "rojo": {
+    "valor": 132.62,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "250101",
+   "nombre": "Requena",
+   "rio": "Ucayali",
+   "departamento": "Loreto",
+   "unidad": "m s.n.m.",
+   "enVivo": true,
+   "rojo": {
+    "valor": 129.22,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "220105",
+   "nombre": "San Regis",
+   "rio": "Marañón",
+   "departamento": "Loreto",
+   "unidad": "m s.n.m.",
+   "enVivo": true,
+   "rojo": {
+    "valor": 123.5,
+    "publicado": "2014-03",
+    "fuente": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1520.pdf"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "221402",
+   "nombre": "Nauta",
+   "rio": "Marañón",
+   "departamento": "Loreto",
+   "unidad": "m s.n.m.",
+   "enVivo": true,
+   "rojo": {
+    "valor": 123.99,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  },
+  {
+   "codigo": "47252718",
+   "nombre": "Enapu Perú (Iquitos)",
+   "rio": "Amazonas",
+   "departamento": "Loreto",
+   "unidad": "m s.n.m.",
+   "enVivo": true,
+   "rojo": {
+    "valor": 117,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS"
+   },
+   "cauce": null,
+   "camels": null,
+   "cuerpos": [],
+   "departamentos": []
+  }
+ ]
+}

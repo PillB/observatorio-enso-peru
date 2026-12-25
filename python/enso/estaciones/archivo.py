@@ -1,0 +1,220 @@
+"""Archivo de lluvia medida: el SENAMHI solo deja en línea 15 días, y sin memoria no se puede juzgar una racha larga.
+
+Dentro de la carpeta (la rama `data-estaciones`):
+
+- `aparatos.csv`: clave, código, nombre, lugar y coordenadas de cada aparato visto alguna vez.
+- `lluvia/AAAA-MM.csv`: día, clave y milímetros. Lo que no reportó no tiene fila: un hueco no es un cero.
+- `satelite/AAAA-MM-DD.npz`: la lluvia diaria del satélite recortada al Perú (`satelite.py`).
+- `bitacora/AAAA-MM.csv`: lo que se señaló cada día, tal como se dijo entonces. No se reescribe (`seguimiento`).
+
+El SENAMHI completa y corrige días ya publicados, así que cada corrida vuelve a leer los 15 y se queda con lo último.
+"""
+
+from __future__ import annotations
+
+import csv
+import os
+from collections import defaultdict
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import date, timedelta
+from pathlib import Path
+
+import numpy as np
+
+from .lluvia import DIAS, Serie
+
+CAMPOS_APARATO = ("clave", "codigo", "nombre", "departamento", "provincia", "distrito", "lat", "lon")
+CAMPOS_LLUVIA = ("dia", "clave", "mm")
+CAMPOS_BITACORA = ("hasta", "clave", "estado", "s")
+MIN_COMUNES = 100        # valores con lluvia que deben coincidir para fiarse del archivo
+MIN_POR_CAPA = 15        # con menos valores comunes no se juzga una capa suelta
+CONCUERDA = 0.8          # el corrimiento correcto dio 1,00 y los demás 0,02 (24-12-2026)
+MIN_SATELITE = 8         # días con satélite para confirmar la fecha con él
+VENTAJA = 0.08           # la fecha correcta dio 0,56 y la siguiente 0,37
+
+
+class FechaDudosa(Exception):
+    """No se puede confirmar a qué día corresponde cada capa: mejor no guardar que guardar corrido un día."""
+
+
+@dataclass(frozen=True)
+class Aparato:
+    clave: str
+    codigo: str
+    nombre: str
+    departamento: str
+    provincia: str
+    distrito: str
+    lat: float
+    lon: float
+
+
+def _escribe(p: Path, campos: tuple[str, ...], filas: Iterable[tuple]) -> None:
+    """De una vez: archivo temporal y cambio de nombre."""
+    p.parent.mkdir(parents=True, exist_ok=True)
+    t = p.with_suffix(".tmp")
+    with t.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(campos)
+        w.writerows(filas)
+    os.replace(t, p)
+
+
+def _lee(p: Path, campos: tuple[str, ...]) -> list[dict[str, str]]:
+    if not p.exists():
+        return []
+    with p.open(newline="", encoding="utf-8") as f:
+        r = csv.DictReader(f)
+        if tuple(r.fieldnames or ()) != campos:
+            raise ValueError(f"{p}: columnas {r.fieldnames}, se esperaba {campos}")
+        return list(r)
+
+
+def aparatos(carpeta: Path) -> dict[str, Aparato]:
+    return {f["clave"]: Aparato(**{**f, "lat": float(f["lat"]), "lon": float(f["lon"])})  # type: ignore[arg-type]
+            for f in _lee(carpeta / "aparatos.csv", CAMPOS_APARATO)}
+
+
+def lluvia(carpeta: Path, desde: date, hasta: date) -> dict[tuple[date, str], float]:
+    """Todo lo medido entre dos días, inclusive."""
+    salida: dict[tuple[date, str], float] = {}
+    mes = desde.replace(day=1)
+    while mes <= hasta:
+        for f in _lee(carpeta / "lluvia" / f"{mes:%Y-%m}.csv", CAMPOS_LLUVIA):
+            d = date.fromisoformat(f["dia"])
+            if desde <= d <= hasta:
+                salida[d, f["clave"]] = float(f["mm"])
+        mes = (mes + timedelta(days=32)).replace(day=1)
+    return salida
+
+
+def _concordancia(series: list[Serie], ultimo: date, guardado: dict[tuple[date, str], float]) -> dict[int, list[int]]:
+    """Por capa, cuántos valores con lluvia son idénticos a los archivados, y cuántos comunes hay, si la 1 es `ultimo`."""
+    salida: dict[int, list[int]] = defaultdict(lambda: [0, 0])
+    for s in series:
+        for capa, mm in s.mm.items():
+            antes = guardado.get((ultimo - timedelta(days=capa - 1), s.clave))
+            if mm and antes:
+                salida[capa][0] += mm == antes
+                salida[capa][1] += 1
+    return salida
+
+
+def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date) -> list[int]:
+    """Capas que no coinciden con el día que les toca. Pasa si se lee mientras el SENAMHI corre las capas un día."""
+    guardado = lluvia(carpeta, ultimo - timedelta(days=DIAS), ultimo)
+    return sorted(c for c, (iguales, n) in _concordancia(series, ultimo, guardado).items()
+                  if n >= MIN_POR_CAPA and iguales < CONCUERDA * n)
+
+
+def fecha_por_archivo(series: list[Serie], carpeta: Path, hoy: date) -> date | None:
+    """Día de la capa 1 según lo ya archivado. `None` si el archivo no alcanza; error si contradice."""
+    guardado = lluvia(carpeta, hoy - timedelta(days=2 * DIAS), hoy)
+    utiles: dict[date, float] = {}
+    for d in (hoy - timedelta(days=k) for k in range(DIAS)):
+        capas = _concordancia(series, d, guardado).values()
+        comunes = sum(n for _, n in capas)
+        if comunes >= MIN_COMUNES:
+            utiles[d] = sum(i for i, _ in capas) / comunes
+    if not utiles:
+        return None
+    mejor = max(utiles, key=lambda d: utiles[d])
+    if utiles[mejor] < CONCUERDA:
+        raise FechaDudosa(f"ningún corrimiento coincide con el archivo: el mejor es {mejor} con {utiles[mejor]:.0%}")
+    return mejor
+
+
+def _rangos(x: np.ndarray) -> np.ndarray:
+    """Rangos con empates promediados."""
+    _, inverso, cuenta = np.unique(x, return_inverse=True, return_counts=True)
+    fin = np.cumsum(cuenta)
+    return (fin - (cuenta - 1) / 2)[inverso]
+
+
+def _parecido(a: np.ndarray, b: np.ndarray) -> float:
+    """Correlación de Spearman entre lo medido y lo que vio el satélite un día."""
+    o = ~np.isnan(a) & ~np.isnan(b)
+    if o.sum() < 30 or np.ptp(a[o]) == 0 or np.ptp(b[o]) == 0:
+        return float("nan")
+    return float(np.corrcoef(_rangos(a[o]), _rangos(b[o]))[0, 1])
+
+
+def _parecidos(mm: np.ndarray, satelite: dict[date, np.ndarray], ultimo: date) -> list[float]:
+    """Parecido de cada capa con el satélite si la capa 1 fuera del día `ultimo`. Sin los días que no se pueden comparar."""
+    dias = {i: ultimo - timedelta(days=i) for i in range(mm.shape[1])}
+    r = [_parecido(mm[:, i], satelite[d]) for i, d in dias.items() if d in satelite]
+    return [x for x in r if x == x]
+
+
+def fecha_por_satelite(mm: np.ndarray, satelite: dict[date, np.ndarray], hoy: date) -> tuple[date, dict[date, float]]:
+    """Día de la capa 1 según el satélite. `mm` es (aparato, capa); `satelite[d]` es lo que vio en cada aparato.
+
+    Prueba hoy, ayer y los cuatro días anteriores: la fecha buena es la que más se parece, y con ventaja.
+    """
+    notas: dict[date, float] = {}
+    for ultimo in (hoy - timedelta(days=k) for k in range(6)):
+        r = _parecidos(mm, satelite, ultimo)
+        if len(r) >= MIN_SATELITE:
+            notas[ultimo] = sum(r) / len(r)
+    orden = sorted(notas, key=lambda d: -notas[d])
+    if len(orden) < 2 or notas[orden[0]] - notas[orden[1]] < VENTAJA:
+        raise FechaDudosa(f"el satélite no distingue la fecha: {[(str(d), round(v, 2)) for d, v in notas.items()]}")
+    return orden[0], notas
+
+
+def _por_mes(series: list[Serie], ultimo: date) -> dict[str, dict[tuple[str, str], str]]:
+    """Los valores medidos, por mes, día y aparato. Un hueco no se escribe."""
+    meses: dict[str, dict[tuple[str, str], str]] = defaultdict(dict)
+    for s, capa, mm in ((s, capa, mm) for s in series for capa, mm in s.mm.items() if mm is not None):
+        d = (ultimo - timedelta(days=capa - 1)).isoformat()
+        meses[d[:7]][d, s.clave] = f"{mm:g}"
+    return meses
+
+
+def guarda(carpeta: Path, series: list[Serie], ultimo: date) -> tuple[int, int]:
+    """Añade las 15 capas. Devuelve cuántos valores son nuevos y cuántos corrigen a uno ya guardado."""
+    vistos = aparatos(carpeta)
+    for s in series:
+        p = s.punto
+        vistos[s.clave] = Aparato(s.clave, s.codigo, p.nombre, p.departamento, p.provincia, p.distrito, *p.sitio)
+    _escribe(carpeta / "aparatos.csv", CAMPOS_APARATO,
+             (tuple(getattr(vistos[k], c) for c in CAMPOS_APARATO) for k in sorted(vistos)))
+    nuevos = corregidos = 0
+    for mes, valores in _por_mes(series, ultimo).items():
+        p = carpeta / "lluvia" / f"{mes}.csv"
+        antes = {(f["dia"], f["clave"]): f["mm"] for f in _lee(p, CAMPOS_LLUVIA)}
+        nuevos += sum(k not in antes for k in valores)
+        corregidos += sum(k in antes and antes[k] != v for k, v in valores.items())
+        _escribe(p, CAMPOS_LLUVIA, ((*k, v) for k, v in sorted({**antes, **valores}.items())))
+    return nuevos, corregidos
+
+
+def matriz(carpeta: Path, hasta: date, dias: int) -> tuple[list[Aparato], list[date], np.ndarray]:
+    """Los últimos `dias` días como (aparato, día), con NaN en los huecos. Solo aparatos con algún dato."""
+    fechas = [hasta - timedelta(days=dias - 1 - k) for k in range(dias)]
+    datos = lluvia(carpeta, fechas[0], hasta)
+    todos = aparatos(carpeta)
+    faltan = {k for _, k in datos} - set(todos)
+    if faltan:
+        raise ValueError(f"hay lluvia de {len(faltan)} aparatos que no están en aparatos.csv: {sorted(faltan)[:3]}")
+    claves = sorted({k for _, k in datos})
+    fila, columna = {k: i for i, k in enumerate(claves)}, {d: j for j, d in enumerate(fechas)}
+    mm = np.full((len(claves), dias), np.nan)
+    for (d, k), v in datos.items():
+        mm[fila[k], columna[d]] = v
+    return [todos[k] for k in claves], fechas, mm
+
+
+def anota(carpeta: Path, hasta: date, filas: list[tuple[str, str, float]]) -> None:
+    """Escribe en la bitácora lo señalado hoy. Si el mismo día ya estaba anotado, no lo toca."""
+    p = carpeta / "bitacora" / f"{hasta:%Y-%m}.csv"
+    antes = _lee(p, CAMPOS_BITACORA)
+    if any(f["hasta"] == hasta.isoformat() for f in antes):
+        return
+    _escribe(p, CAMPOS_BITACORA, [tuple(f[c] for c in CAMPOS_BITACORA) for f in antes]
+             + [(hasta.isoformat(), k, e, f"{s:.1f}") for k, e, s in filas])
+
+
+def bitacora(carpeta: Path) -> list[dict[str, str]]:
+    return [f for p in sorted((carpeta / "bitacora").glob("*.csv")) for f in _lee(p, CAMPOS_BITACORA)]
