@@ -35,10 +35,12 @@ import io
 import json
 import re
 import urllib.parse
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Any, Optional
 
+from .plazos import days_over, drawn_rank, end_moment, level_run, level_span, moment as _dt, transitions, windows, zone_days
 from .sourcefeed import DIRECT
 from .zonas import active_levels, by_unit, later_starts, split_levels
 
@@ -96,16 +98,6 @@ DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 # ---------------------------------------------------------------------------------------------------------------
 # Fechas
 # ---------------------------------------------------------------------------------------------------------------
-def _dt(iso: Optional[str]) -> Optional[datetime]:
-    if not iso:
-        return None
-    try:
-        d = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
-
-
 def when(iso: Optional[str]) -> str:
     """«mar 11 nov, 23:59» en hora de Lima."""
     d = _dt(iso)
@@ -163,7 +155,7 @@ def phase(it: dict, now: datetime) -> str:
         if (it.get("aviso") or {}).get("cancelled"):
             return "cancelado"
         v = it.get("valid") or {}
-        a, b = _dt(v.get("from")), _dt(v.get("until"))
+        a, b = _dt(v.get("from")), end_moment(v.get("until"))
         if a and b:
             return "proxima" if now < a else "vigente" if now <= b else "vencida"
         return "vigente" if t and now - t <= timedelta(hours=24) else "vencida"
@@ -202,6 +194,16 @@ def rank_of(it: dict) -> int:
     return r if isinstance(r, int) and r > 0 else 0
 
 
+def _top_rank(it: dict, dep_ranks: dict[str, int], now: datetime) -> int:
+    """El nivel del aviso: el de la institución, o el más alto de las zonas que le quedan si ya bajó (un aviso rojo solo
+    el primer día es naranja desde el segundo). Si ninguno de sus mapas, de ningún día, dio nunca ese nivel, no bajó:
+    queda lo que dice la institución. Con todos sus días de mapa terminados, ninguno."""
+    if days_over(it, now):
+        return 0
+    said = rank_of(it)
+    return min(said, max(dep_ranks.values())) if dep_ranks and drawn_rank(it) >= said else said
+
+
 def rank_in(ev: dict, dep: str) -> int:
     """El nivel de un aviso en un departamento: el de sus zonas allí si es por zonas, si no el del aviso."""
     ranks = ev.get("depRanks") or {}
@@ -223,6 +225,12 @@ def rank_later_in(ev: dict, dep: str) -> int:
     return ev["rank"] if ev["phase"] == "proxima" else 0
 
 
+def _reach(ev: dict) -> int:
+    """El nivel más alto de un aviso en algún lugar: el suyo o el de sus zonas. Un boletín del COEN con «Varios niveles»
+    no trae uno propio, y con zonas en rojo quedaba detrás de un amarillo."""
+    return max(ev["rank"], *(ev.get("depRanks") or {}).values(), 0)
+
+
 def zone_fields(it: dict, now) -> dict:
     """Los campos de zonas de un aviso para el boletín: nivel por departamento y provincia (todos sus días que no
     terminaron, y solo hoy), el que viene por departamento y cuándo empieza en cada uno. ``_levels``: los distritos."""
@@ -230,7 +238,7 @@ def zone_fields(it: dict, now) -> dict:
     today, later = split_levels(it, now)
     return {"_levels": zl, "depRanks": by_unit(zl, 2), "zoneProvinces": zone_provinces(zl),
             "depRanksNow": by_unit(today, 2), "depRanksLater": by_unit(later, 2), "zoneProvincesNow": zone_provinces(today),
-            "zoneStarts": {d: iso(t) for d, t in later_starts(it, now).items()}}
+            "zoneStarts": {d: iso(t) for d, t in later_starts(it, now).items()}, "zoneDays": zone_days(it, now)}
 
 
 def _zone_deps(levels: dict[str, int], deps: list[str]) -> list[str]:
@@ -254,11 +262,25 @@ def _merge(a: Optional[dict], b: Optional[dict], pick) -> dict:
     return {c: pick(x for x in (a.get(c), b.get(c)) if x is not None) for c in {*a, *b}}
 
 
+def _merge_level(main: dict, other: dict) -> None:
+    """El nivel del mismo aviso por dos fuentes: el de la que trae los mapas, que dicen dónde y qué día; si las dos o
+    ninguna, el más alto. Con el más alto siempre, la copia del INDECI sin mapas devolvía el rojo de ayer a todos los
+    lugares que nombra."""
+    if main["zoned"] != other["zoned"]:
+        src = main if main["zoned"] else other
+        main.update({k: src[k] for k in ("rank", "level", "scale")}, zoned=True)
+        return
+    main["rank"] = max(main["rank"], other["rank"])
+    if not main["level"] and other["level"]:
+        main["level"], main["scale"] = other["level"], other["scale"]
+
+
 def merge_zone_ranks(main: dict, other: dict) -> None:
     """El mismo aviso por dos fuentes (el SENAMHI y el COEN): las zonas de la que las tenga, el más alto por unidad."""
     for k in ("depRanks", "zoneProvinces", "depRanksNow", "depRanksLater", "zoneProvincesNow"):
         main[k] = _merge(main.get(k), other.get(k), max)
     main["zoneStarts"] = _merge(main.get("zoneStarts"), other.get("zoneStarts"), min)
+    main["zoneDays"] = (main.get("zoneDays") or []) + (other.get("zoneDays") or [])
     if main["depRanks"]:
         main["deps"] = sorted(main["depRanks"])
 
@@ -389,6 +411,38 @@ def new_aviso(e: dict) -> str:
     return " ".join(filter(None, [f"Nuevo aviso{adj}", issued_by(e)])) + note
 
 
+def _peak(ev: dict, now: datetime) -> tuple[int, dict[tuple, list[str]]]:
+    """El nivel más alto que un aviso da a algún departamento y los departamentos que lo tienen, juntos los de iguales
+    fechas: {(desde, hasta): [nombres]}, primero los que ya lo tienen y terminan antes."""
+    top = max(rank_in(ev, d) for d in ev["deps"])
+    by: dict[tuple, list[str]] = {}
+    for d in ev["deps"]:
+        if rank_in(ev, d) == top:
+            by.setdefault(level_span(ev, d, top, now), []).append(DEP_NAMES[d])
+    far = datetime.max.replace(tzinfo=timezone.utc)
+    return top, dict(sorted(by.items(), key=lambda kv: (kv[0][0] is not None, kv[0][0] or far, kv[0][1] or far)))
+
+
+def where_when(ev: dict, now: datetime) -> str:
+    """« en Cajamarca y La Libertad, hasta jue 24 dic, 23:59; en Lambayeque, hasta vie 25 dic, 23:59»: dónde y hasta
+    cuándo tiene un aviso el nivel con que se lo nombra. Con todos sus departamentos y la fecha del aviso entero, el
+    texto decía «(nivel 4): lluvias en Amazonas, Áncash y Apurímac», que estaban en amarillo y naranja."""
+    if not ev["deps"]:
+        return ""
+    top, groups = _peak(ev, now)
+    parts = [f" en {join_es(names, 3)}{_dates(*span)}" for span, names in groups.items()]
+    more = f"; y en otros {n}" if (n := sum(len(v) for v in list(groups.values())[3:])) else ""
+    # La institución dice un nivel y ninguno de sus mapas lo da: no se escribe un lugar con un nivel que no tiene.
+    note = f" (en sus mapas, {LEVELS[top][1].lower()})" if top not in (0, ev["rank"]) else ""
+    return ";".join(parts[:3]) + more + note
+
+
+def _dates(start: Optional[datetime], end: Optional[datetime]) -> str:
+    if start:
+        return f", desde {when(start.isoformat())}"
+    return f", hasta {when(end.isoformat())}" if end else ""
+
+
 def join_es(xs: list[str], limit: int = 0) -> str:
     """«A, B y C»; con ``limit``, «A, B, C y otros» si hay más."""
     xs = [x for x in xs if x]
@@ -406,9 +460,14 @@ def short(t: str, n: int = 140) -> str:
     return t if len(t) <= n else t[: n - 1].rstrip() + "…"
 
 
+def alerts_group(feed: Optional[dict]) -> dict:
+    """El grupo «alertas» de ``feed.json`` ({} si no está)."""
+    return next((g for g in (feed or {}).get("groups") or [] if isinstance(g, dict) and g.get("id") == "alertas"), {}) or {}
+
+
 def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict], int]:
     """(avisos activos relacionados con El Niño, reportes de daños de las últimas 72 h, otros avisos activos)."""
-    group = next((g for g in (feed or {}).get("groups") or [] if g.get("id") == "alertas"), {}) or {}
+    group = alerts_group(feed)
     merged: dict[str, dict] = {}
     owner: dict[str, int] = {}
     reports, others = [], 0
@@ -429,6 +488,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         key = _event_key(it)
         zf = zone_fields(it, now)
         deps = _zone_deps(zf.pop("_levels"), deps)
+        rank = _top_rank(it, zf["depRanks"], now)
         sev = it.get("severity") or {}
         ev = {
             "key": key, "id": it.get("id"), "institution": it.get("institution"), "issuer": issuer_of(it),
@@ -436,11 +496,11 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             "title": short(it.get("title") or ""), "hazards": [h for h in it.get("hazards") or [] if h in FEN_HAZARDS],
             "what": hazard_text(it.get("hazards") or [], it.get("title") or ""),
             "whatList": hazard_words(it.get("hazards") or [], it.get("title") or ""),
-            "rank": rank_of(it), "level": level_label(it), "scale": sev.get("scaleLabel") or None,
+            "rank": rank, "level": level_label(it) if rank == rank_of(it) else LEVELS[rank][1], "scale": sev.get("scaleLabel") or None,
             "kind": it.get("kind"), "phase": ph, "from": iso((it.get("valid") or {}).get("from")),
             "until": iso((it.get("valid") or {}).get("until")), "date": iso(it.get("date")), "deps": deps,
             "places": fine[:8], "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
-            **zf,
+            **zf, "zoned": drawn_rank(it) > 0,
         }
         old = merged.get(key)
         if old is None:
@@ -450,16 +510,14 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         main, other = (ev, old) if precedence(it) > owner[key] else (old, ev)
         owner[key] = max(owner[key], precedence(it))
         main["alsoBy"] = sorted({*main["alsoBy"], *other["alsoBy"], other["institution"]} - {main["institution"]})
-        main["rank"] = max(main["rank"], other["rank"])
-        if not main["level"] and other["level"]:
-            main["level"], main["scale"] = other["level"], other["scale"]
+        _merge_level(main, other)
         main["deps"] = list(dict.fromkeys(main["deps"] + other["deps"]))
         merge_zone_ranks(main, other)
         main["places"] = list(dict.fromkeys(main["places"] + other["places"]))[:8]
         if "cancelado" in (main["phase"], other["phase"]):
             main["phase"] = "cancelado"
         merged[key] = main
-    evs = sorted(merged.values(), key=lambda e: (e["phase"] == "cancelado", -e["rank"], e["phase"] == "proxima",
+    evs = sorted(merged.values(), key=lambda e: (e["phase"] == "cancelado", -_reach(e), e["phase"] == "proxima",
                                                  -(_dt(e["date"]) or now).timestamp()))
     reports.sort(key=lambda r: r["date"] or "", reverse=True)
     return evs, reports, others
@@ -520,22 +578,33 @@ def _coming(mine: list[dict], code: str) -> tuple[int, list[dict], bool, int]:
     return top, at_top, any(e["phase"] != "proxima" and not e.get("depRanks") for e in at_top), 0
 
 
-def _start_in(ev: dict, code: str) -> Optional[str]:
-    """Cuándo empieza un aviso en un departamento: su primer día por zonas allí, o el inicio de un aviso próximo."""
-    if ev.get("depRanks") and code in (ev.get("zoneStarts") or {}):
-        return ev["zoneStarts"][code]
-    return ev["from"] if ev["phase"] == "proxima" else None
+def _since(at_top: list[dict], code: str, rank: int, now: datetime) -> Optional[str]:
+    """Desde cuándo tendrá el departamento un nivel que todavía no empieza."""
+    starts = [iso(s.isoformat()) for s in (level_span(e, code, rank, now)[0] for e in at_top) if s]
+    return min(starts, default=None)
 
 
-def segments(evs: list[dict], reports: list[dict], esc: Optional[dict]) -> list[dict]:
+def _level_end(mine: list[dict], code: str, rank: int, later: int, now: datetime, running: bool) -> dict:
+    """``until``: hasta cuándo sigue el departamento en su nivel; si uno de los avisos que se lo dan no dice cuándo termina,
+    no hay fecha que dar (None), aunque otro sí la diga. ``rankThen``: el nivel más alto que le queda después, si no es
+    mayor que el de hoy (ese es ``rankLater``); si es el mismo, es «otra vez»."""
+    known, end, then = level_run(mine, code, rank, now, running)
+    then = 0 if later else then
+    return {"until": iso(end.isoformat()) if known else None, "rankThen": then, "labelThen": LEVELS[then][1] if then else None}
+
+
+def _rank_shown(ev: dict, code: str) -> int:
+    """El nivel con que se lista un aviso en un departamento: el de hoy o, si aún no empieza allí, el que viene."""
+    return rank_now_in(ev, code) or rank_in(ev, code)
+
+
+def segments(evs: list[dict], reports: list[dict], esc: Optional[dict], now: datetime) -> list[dict]:
     sc = scenario_by_dep(esc)
     rows = []
     for code, name in DEP_NAMES.items():
         mine = [e for e in evs if code in e["deps"] and e["phase"] in ACTIVE]
         rep = [r for r in reports if code in r["deps"]]
         top, at_top, now_, later = _dep_level(mine, code)
-        starts = [s for s in (_start_in(e, code) for e in at_top) if s]
-        ends = [e["until"] for e in at_top if e["phase"] != "proxima" and e["until"]]
         hz = []
         for e in mine:
             for w in e["whatList"]:
@@ -547,12 +616,14 @@ def segments(evs: list[dict], reports: list[dict], esc: Optional[dict]) -> list[
                 if p not in places:
                     places.append(p)
         cls, label, _ = LEVELS[top]
+        listed = sorted(mine, key=lambda e: (-_rank_shown(e, code), e["phase"] == "proxima"))
         rows.append({
             "code": code, "name": name, "rank": top, "color": cls, "label": label, "now": now_,
             # El nivel más alto de los próximos días si es mayor que el de hoy (0 si no): el mapa lo raya encima.
             "rankLater": later, "labelLater": LEVELS[later][1] if later else None,
-            "since": min(starts) if starts and not now_ else None, "until": max(ends) if ends else None,
-            "events": [e["key"] for e in sorted(mine, key=lambda e: (-e["rank"], e["phase"] == "proxima"))],
+            "since": None if now_ else _since(at_top, code, top, now), **_level_end(mine, code, top, later, now, now_),
+            # Cada aviso con el nivel que tiene aquí, no el más alto que tiene en otra parte.
+            "events": [e["key"] for e in listed], "eventRanks": [_rank_shown(e, code) for e in listed],
             "eventsActive": len(mine),
             "eventsAtTop": len(at_top), "hazards": hz, "places": places[:6],
             "institutions": sorted({e["institution"] for e in at_top}),
@@ -561,12 +632,29 @@ def segments(evs: list[dict], reports: list[dict], esc: Optional[dict]) -> list[
             "institutionsAll": sorted({i for e in mine for i in [e["institution"], *e["alsoBy"]] if i}),
             "scenario": sc[code], "reports": len(rep), "reportTitles": [r["title"] for r in rep[:3]],
         })
-    share = lambda r: r["scenario"]["muyAlto"] / r["scenario"]["districts"] if r["scenario"]["districts"] else 0
-    rows.sort(key=lambda r: (-r["rank"], not r["now"], -r["eventsAtTop"], -r["eventsActive"], -r["reports"],
-                             -share(r), r["name"]))
+    return in_order(rows)
+
+
+def in_order(rows: list[dict]) -> list[dict]:
+    """Los departamentos en el orden de criticidad (``ORDER``), con su puesto."""
+    share = lambda r: r["scenario"]["muyAlto"] / r["scenario"]["districts"] if r["scenario"]["districts"] else 0  # noqa: E731
+    rows = sorted(rows, key=lambda r: (_last(r), -r["rank"], not r["now"], -r["eventsAtTop"], -r["eventsActive"],
+                                       -r["reports"], -share(r), r["name"]))
     for i, r in enumerate(rows, 1):
         r["position"] = i
     return rows
+
+
+def _last(r: dict) -> int:
+    """Primero los que tienen avisos, después los que los tenían y ya vencieron (``moments``), y al final el resto."""
+    return 2 if r["rank"] < 0 else 1 if r.get("ended") else 0
+
+
+def level_counts(segs: list[dict]) -> dict[str, int]:
+    """Cuántos departamentos hay en cada nivel; los que solo tienen avisos ya vencidos se cuentan aparte."""
+    live = [s["rank"] for s in segs if not s.get("ended")]
+    out = {k: live.count(r) for k, r in (("rojo", 3), ("naranja", 2), ("amarillo", 1), ("sinNivel", 0), ("verde", -1))}
+    return {**out, "vencidos": len(segs) - len(live)}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -630,7 +718,8 @@ def scenario_block(esc: Optional[dict], segs: list[dict]) -> Optional[dict]:
 # ---------------------------------------------------------------------------------------------------------------
 # Resumen: qué se viene, en cuatro líneas
 # ---------------------------------------------------------------------------------------------------------------
-def headline(enso: dict, segs: list[dict], evs: list[dict], reports: list[dict], scen: Optional[dict]) -> list[dict]:
+def headline(enso: dict, segs: list[dict], evs: list[dict], reports: list[dict], scen: Optional[dict],
+             now: datetime) -> list[dict]:
     lines = []
     e = enso.get("enfen")
     if e:
@@ -667,11 +756,9 @@ def headline(enso: dict, segs: list[dict], evs: list[dict], reports: list[dict],
         txt = f"Departamentos con avisos oficiales: {join_es(parts)}."
         brief = ""
         if top:
-            w = (f"desde {when(top['from'])}" if top["phase"] == "proxima" and top["from"]
-                 else f"hasta {when(top['until'])}" if top["until"] else "en curso")
             adj, note = level_words(top["level"])
-            brief = (f"El aviso más alto es el{adj} {issued_by(top)}{note}: {top['what']} en "
-                     f"{join_es([DEP_NAMES[d] for d in top['deps']], 3)}, {w}.")
+            running = "" if top["from"] and top["phase"] == "proxima" or top["until"] else ", en curso"
+            brief = f"El aviso más alto es el{adj} {issued_by(top)}{note}: {top['what']}{where_when(top, now)}{running}."
             txt += " " + brief
         lines.append({"id": "avisos", "title": "Qué se viene", "text": txt, "brief": brief})
     else:
@@ -732,6 +819,22 @@ def clean_state(st: Any) -> Optional[dict]:
     return out if out["deps"] or out["events"] or out["enfen"]["status"] else None
 
 
+def _from_when(s: dict) -> str:
+    return f" desde {when(s['since'])}" if s.get("since") else " en los próximos días"
+
+
+def _dep_change(s: dict, a: int, b: int) -> str:
+    """«Lima sube de amarillo a rojo: lluvias.» Si baja hoy y en los próximos días vuelve a subir, no se dice «baja»: un
+    rojo anunciado para pasado mañana salía como «baja de rojo a amarillo» la víspera."""
+    if b < a and s.get("rankLater"):
+        return f"{s['name']}: {LEVELS[b][1].lower()} hoy y {s['labelLater'].lower()} en los próximos días."
+    why = f": {join_es(s['hazards'][:3])}" if b > a and s["hazards"] else ""
+    if b > a and not s.get("now", True):
+        # Aún no rige: «sube a rojo» se leía como que ya está en rojo.
+        return f"{s['name']} llega a {LEVELS[b][1].lower()}{_from_when(s)}{why}."
+    return f"{s['name']} {'sube' if b > a else 'baja'} de {LEVELS[a][1].lower()} a {LEVELS[b][1].lower()}{why}."
+
+
 def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
     """Lo que cambió entre dos estados, cada cambio con su regla: «inmediata» (se avisa al momento) o «resumen»
     (va en el resumen diario). Sin estado anterior: un solo cambio «inicial»."""
@@ -758,14 +861,12 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
         if a == b:
             continue
         up = b > a
-        txt = (f"{s['name']} {'sube' if up else 'baja'} de {LEVELS[a][1].lower()} a {LEVELS[b][1].lower()}"
-               + (f": {join_es(s['hazards'][:3])}" if up and s["hazards"] else "") + ".")
+        txt = _dep_change(s, a, b)
         out.append({"rule": "departamento-sube" if up else "departamento-baja", "dep": s["code"], "deps": [s["code"]], "from": a,
                     "tier": "inmediata" if up and b >= 2 else "resumen", "rank": b, "text": txt})
     pev = prev.get("events") or {}
     for e in doc.get("events") or []:
         old = pev.get(e["key"])
-        place = join_es([DEP_NAMES[d] for d in e["deps"][:3]]) + (" y más" if len(e["deps"]) > 3 else "")
         if e["phase"] == "cancelado":
             if old and old.get("phase") != "cancelado":
                 out.append({"rule": "aviso-cancelado", "tier": "inmediata" if old.get("rank", 0) >= 2 else "resumen",
@@ -773,11 +874,9 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
                             "text": f"Cancelado: {e['title']} ({issuer(e)})."})
             continue
         if old is None:
-            out.append({"rule": "aviso-nuevo", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
+            out.append({"rule": "aviso-nuevo", "tier": "inmediata" if _reach(e) >= 2 else "resumen", "rank": _reach(e),
                         "deps": e["deps"], "key": e["key"],
-                        "text": f"{new_aviso(e)}: {e['what']} en {place}"
-                                + (f", desde {when(e['from'])}" if e["phase"] == "proxima" and e["from"] else
-                                   f", hasta {when(e['until'])}" if e["until"] else "") + "."})
+                        "text": f"{new_aviso(e)}: {e['what']}{where_when(e, _dt(doc['cutoff']))}."})
         elif e["rank"] > old.get("rank", 0):
             out.append({"rule": "aviso-sube", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
                         "deps": e["deps"], "key": e["key"],
@@ -856,50 +955,79 @@ GUIDANCE = [
 ]
 GUIDANCE_SOURCE = ("Pautas generales basadas en las recomendaciones del INDECI ante lluvias intensas y en la escala de "
                    "colores de los avisos del SENAMHI. Manda siempre lo que diga la autoridad local.")
-#: Ventanas de la línea de tiempo, en horas desde el corte.
-WINDOWS = [("ahora", "Ahora", None, None), ("24h", "Próximas 24 h", 0, 24), ("72h", "De 24 a 72 h", 24, 72),
-           ("despues", "Más adelante", 72, None)]
+
+
+def _rank_today(e: dict, dep: str) -> Optional[int]:
+    """El nivel de hoy de un aviso en un departamento, o None si hoy no rige allí."""
+    if e.get("depRanks"):
+        return rank_now_in(e, dep) or None
+    return None if e["phase"] == "proxima" else e["rank"]
 
 
 def timeline(evs: list[dict], now: datetime) -> list[dict]:
-    """Qué departamentos tienen avisos que rigen ahora o que empiezan en 24 h, en 72 h o después (con el nivel más
-    alto de cada uno en esa ventana). Solo ordena lo que dicen los avisos: no pronostica nada."""
+    """El nivel más alto de cada departamento ahora, en las próximas 24 h, de 24 a 72 h y después, según el inicio y el
+    fin de cada nivel de cada aviso allí (``plazos.windows``). Solo ordena lo que dicen los avisos: no pronostica."""
     out = []
-    for wid, label, a, b in WINDOWS:
-        best: dict[str, int] = {}
-        for e in evs:
-            if e["phase"] not in ACTIVE:
-                continue
-            if wid == "ahora":
-                hit = e["phase"] != "proxima"
-            else:
-                t = _dt(e["from"])
-                h = (t - now).total_seconds() / 3600 if t else None
-                hit = e["phase"] == "proxima" and h is not None and h >= a and (b is None or h < b)
-            if hit:
-                for d in e["deps"]:
-                    best[d] = max(best.get(d, -1), e["rank"])
+    for wid, label, best in windows([e for e in evs if e["phase"] in ACTIVE], now, _rank_today):
         deps = sorted(best.items(), key=lambda kv: (-kv[1], DEP_NAMES[kv[0]]))
         out.append({"id": wid, "label": label,
                     "deps": [{"code": d, "name": DEP_NAMES[d], "rank": r, "color": LEVELS[r][0]} for d, r in deps]})
     return out
 
 
+def _departments(n: int) -> str:
+    return f"{n} {'departamento' if n == 1 else 'departamentos'}"
+
+
+def expired_text(counts: dict) -> str:
+    """«En 4 departamentos más los avisos de esta edición ya vencieron…»: lo que se dice de los que tenían avisos, ya
+    vencieron todos y no hay una edición nueva (``moments``). No es «sin avisos»: nadie volvió a mirar las fuentes."""
+    n = counts.get("vencidos")
+    if not n:
+        return ""
+    more = " más" if any(counts[k] for k in ("rojo", "naranja", "amarillo", "sinNivel")) else ""
+    return (f"En {_departments(n)}{more} los avisos de esta edición ya vencieron: "
+            "falta la próxima actualización para saber si hay otros.")
+
+
+def _levels_text(segs: list[dict], counts: dict) -> str:
+    """«5 departamentos en rojo y 3 en naranja con avisos oficiales por lluvias intensas.»; "" si no hay ninguno."""
+    present = [k for k in ("rojo", "naranja", "amarillo") if counts[k]]
+    if not present:
+        return f"{_only_unrated(counts)}{_rising(segs)}".strip()
+    parts = [f"{counts[k]} en {k}" for k in present]
+    parts[0] = f"{_departments(counts[present[0]])} en {present[0]}"
+    hz = Counter(h for s in segs if s["rank"] >= 1 for h in s["hazards"])
+    why = join_es([h for h, _ in hz.most_common(3)])
+    return f"{join_es(parts)} con avisos oficiales{' por ' + why if why else ''}{_not_yet(segs)}.{_rising(segs)}"
+
+
+def _only_unrated(counts: dict) -> str:
+    return f"En {_departments(counts['sinNivel'])} hay avisos oficiales sin nivel para hoy." if counts["sinNivel"] else ""
+
+
+def _rising(segs: list[dict]) -> str:
+    """« Llegan a rojo en los próximos días: Lima y Tacna.»: con solo el nivel de hoy, un amarillo que mañana es rojo se
+    leía como si fuera a quedar en amarillo. Los rojos van todos por su nombre; de los naranjas, los cinco primeros."""
+    out = ""
+    for rank, limit in ((3, 0), (2, 5)):
+        names = [s["name"] for s in segs if s.get("rankLater") == rank]
+        if names:
+            out += f" {'Llega' if len(names) == 1 else 'Llegan'} a {LEVELS[rank][1].lower()} en los próximos días: {join_es(names, limit)}."
+    return out
+
+
+def _not_yet(segs: list[dict]) -> str:
+    """« (3 todavía no empiezan)»: los contadores suman los departamentos con un aviso próximo, y sin decirlo
+    se leían como si ya estuvieran en ese nivel («Cuándo · Ahora» no los trae)."""
+    n = sum(1 for s in segs if s["rank"] >= 1 and not s.get("now", True))
+    return f" ({n} todavía {'no empieza' if n == 1 else 'no empiezan'})" if n else ""
+
+
 def summary_line(enso: dict, segs: list[dict], counts: dict) -> str:
     """El boletín en una frase: cuántos departamentos en cada color, por qué y en qué estado está el ENFEN."""
-    present = [k for k in ("rojo", "naranja", "amarillo") if counts[k]]
-    parts = [f"{counts[k]} en {k}" for k in present]
-    if parts:
-        parts[0] = f"{counts[present[0]]} {'departamento' if counts[present[0]] == 1 else 'departamentos'} en {present[0]}"
-    hz: dict[str, int] = {}
-    for s in segs:
-        if s["rank"] >= 1:
-            for h in s["hazards"]:
-                hz[h] = hz.get(h, 0) + 1
-    top_hz = [h for h, _ in sorted(hz.items(), key=lambda kv: -kv[1])[:3]]
-    if parts:
-        txt = f"{join_es(parts)} con avisos oficiales" + (f" por {join_es(top_hz)}" if top_hz else "") + "."
-    else:
+    txt = " ".join(filter(None, (_levels_text(segs, counts), expired_text(counts))))
+    if not txt:
         txt = "Ningún departamento tiene avisos oficiales de lluvias, huaicos, inundaciones u oleaje."
     e = enso.get("enfen")
     if e:
@@ -979,7 +1107,13 @@ def _when_seg(s: dict) -> str:
         return "—"
     if not s["now"] and s.get("since"):
         return f"Desde {when(s['since'])}"
-    return f"Ahora{', hasta ' + when(s['until']) if s.get('until') else ''}"
+    return f"Ahora{', hasta ' + when(s['until']) + _then(s) if s.get('until') else ''}"
+
+
+def _then(s: dict) -> str:
+    """«; después, naranja» o «; después, otra vez rojo»: lo que sigue cuando termina el nivel de hoy."""
+    then = s.get("rankThen")
+    return f"; después, {'otra vez ' if then == s['rank'] else ''}{LEVELS[then][1].lower()}" if then else ""
 
 
 def _chip(r: int) -> str:
@@ -1172,25 +1306,36 @@ def share_url(doc: dict, site: str) -> str:
     return f"{site.rstrip('/')}/data/boletin-compartir.html?n={doc['edition']}"
 
 
+def _unrated(c: dict) -> str:
+    """«, 2 con avisos sin nivel»: sin esto, «0 en rojo, 0 en naranja, 0 en amarillo» se leía como que no hay avisos."""
+    return f", {c['sinNivel']} con avisos sin nivel" if c.get("sinNivel") else ""
+
+
+def _shared_changes(doc: dict) -> list[str]:
+    """Lo nuevo primero: quien ya recibió el anterior lee solo esto. Pasada la hora en que cambia un nivel (``moments``) no
+    va: «Cajamarca sube a rojo» era cierto en el corte y ya no, justo encima de «Ahora»."""
+    ch = [x for x in doc.get("changes") or [] if x.get("rule") != "inicial"]
+    if not ch or doc.get("momentAt"):
+        return []
+    more = [f"• y {len(ch) - 3} {'cambio' if len(ch) == 4 else 'cambios'} más en el boletín."] if len(ch) > 3 else []
+    return ["*Qué cambió:*", *(f"• {x['text']}" for x in ch[:3]), *more, "*Ahora:*"]
+
+
 def whatsapp_text(doc: dict, site: str) -> str:
     c = doc["counts"]
     rated = [s for s in doc["segments"] if s["rank"] >= 1]
     emo = {3: "🔴", 2: "🟠", 1: "🟡"}
     lines = [f"*Boletín El Niño · Perú* (N° {doc['edition']}, {when(doc['cutoff'])}, hora de Lima)"]
-    # Lo nuevo primero: quien ya recibió el anterior lee solo esto.
-    ch = [x for x in doc.get("changes") or [] if x.get("rule") != "inicial"]
-    if ch:
-        lines.append("*Qué cambió:*")
-        lines += [f"• {x['text']}" for x in ch[:3]]
-        if len(ch) > 3:
-            lines.append(f"• y {len(ch) - 3} {'cambio' if len(ch) == 4 else 'cambios'} más en el boletín.")
-        lines.append("*Ahora:*")
+    lines += _shared_changes(doc)
     e = (doc["enso"] or {}).get("enfen")
     if e:
         lines.append(f"ENFEN: {e['status']}" + (f" (comunicado N° {e['number']})." if e.get("number") else "."))
-    lines.append(f"Departamentos: {c['rojo']} en rojo, {c['naranja']} en naranja, {c['amarillo']} en amarillo.")
+    if doc.get("momentAt"):
+        lines.append(f"*Niveles desde el {when(doc['momentAt'])}:*")
+    lines.append(f"Departamentos: {c['rojo']} en rojo, {c['naranja']} en naranja, {c['amarillo']} en amarillo"
+                 f"{_unrated(c)}{_not_yet(rated)}.{_rising(doc['segments'])} {expired_text(c)}".strip())
     for s in rated[:5]:
-        lines.append(f"{emo[s['rank']]} {s['name']}: {join_es(s['hazards'][:2])} · {_when_seg(s).lower()}")
+        lines.append(f"{emo[s['rank']]} {s['name']}: {join_es(s['hazards'][:2])} · {_when_seg(s).lower()}{later_text(s).lower()}")
     if len(rated) > 5:
         lines.append(f"… y {len(rated) - 5} departamentos más con avisos.")
     lines.append("No es una alerta oficial: siga al SENAMHI, al INDECI y a su municipalidad.")
@@ -1200,12 +1345,27 @@ def whatsapp_text(doc: dict, site: str) -> str:
     return "\n".join(lines)
 
 
+def _calm_head(segs: list[dict]) -> str:
+    """El asunto sin rojos ni naranjas hoy: si alguno llega en los próximos días, eso es lo que hay que decir."""
+    top = max((s.get("rankLater") or 0 for s in segs), default=0)
+    if top < 2:
+        return "sin avisos rojos ni naranjas"
+    n = sum(1 for s in segs if s.get("rankLater") == top)
+    return f"{n} {'llega' if n == 1 else 'llegan'} a {LEVELS[top][1].lower()} en los próximos días"
+
+
+def _red_coming(segs: list[dict]) -> str:
+    n = sum(1 for s in segs if s.get("rankLater") == 3)
+    return f"; {n} {'llega' if n == 1 else 'llegan'} a rojo en los próximos días" if n else ""
+
+
 def subject(doc: dict) -> str:
     c = doc["counts"]
     worst = next((s for s in doc["segments"] if s["rank"] >= 1), None)
-    head = f"{c['rojo']} en rojo, {c['naranja']} en naranja" if (c["rojo"] or c["naranja"]) else "sin avisos rojos ni naranjas"
+    segs = doc["segments"]
+    head = f"{c['rojo']} en rojo, {c['naranja']} en naranja{_not_yet([s for s in segs if s['rank'] >= 2])}{_red_coming(segs)}" if (c["rojo"] or c["naranja"]) else _calm_head(segs)
     out = (f"Boletín El Niño N° {doc['edition']}: {head}"
-           + (f" · {worst['name']} {worst['label'].lower()}" if worst and worst["rank"] >= 2 else ""))
+           + (f" · {worst['name']} {worst['label'].lower()}{'' if worst.get('now', True) else _from_when(worst)}" if worst and worst["rank"] >= 2 else ""))
     return re.sub(r"[\r\n]+", " ", out)  # una cabecera nunca lleva saltos de línea
 
 
@@ -1258,20 +1418,90 @@ def atom_feed(doc: dict, site: str) -> str:
 # ---------------------------------------------------------------------------------------------------------------
 # Armado
 # ---------------------------------------------------------------------------------------------------------------
+def event_counts(evs: list[dict]) -> dict[str, int]:
+    """Cuántos avisos rigen ahora y cuántos se esperan."""
+    phases = [e["phase"] for e in evs if e["phase"] in ACTIVE]
+    soon = phases.count("proxima")
+    return {"avisos": len(phases), "avisosAhora": len(phases) - soon, "avisosProximos": soon}
+
+
+#: Horas siguientes al corte que el boletín deja hechas: la actualización corre dos veces al día, y con tres días
+#: alcanza aunque falle alguna. Más allá se avisa que la edición es vieja.
+MOMENT_HOURS = 72
+#: Lo que se guarda de cada departamento en un momento, si es distinto del corte.
+_SEG_KEYS = ("rank", "color", "label", "now", "rankLater", "labelLater", "rankThen", "labelThen", "since", "until", "events", "eventRanks",
+             "eventsActive", "eventsAtTop", "hazards", "places", "institutions", "institutionsAll", "position", "ended")
+
+
+def _keep_ended(rows: list[dict], before: dict[str, dict], t: datetime) -> list[dict]:
+    """Un departamento cuyo último aviso venció sin que haya una edición nueva no pasa a verde: nadie sabe todavía si
+    salió otro. Se queda con lo último que tuvo, marcado como vencido (``ended``)."""
+    out = []
+    for r in rows:
+        old = before[r["code"]]
+        out.append({**old, "now": True, "ended": old.get("ended") or iso(t.isoformat())}
+                   if r["rank"] < 0 <= old["rank"] else r)
+    return in_order(out)
+
+
+def moments(feed: Optional[dict], esc: Optional[dict], reports: list[dict], now: datetime, doc: dict,
+            site: str) -> list[dict]:
+    """El boletín en cada instante de los próximos días en que cambia un nivel: [{at, segments, counts, timeline,
+    summary, headline, whatsapp}], solo con los departamentos que cambian respecto del corte. El sitio usa el último
+    que ya pasó (``alMomento`` de boletin.js): los niveles del SENAMHI cambian a las 00:00 y la edición de la noche se
+    arma a las 23:37, así que sin esto el boletín mostraba hasta el mediodía los colores de ayer. Los reportes de
+    daños y los avisos son los del corte: aquí no se agrega nada que las fuentes no hayan dicho ya."""
+    base = {s["code"]: s for s in doc["segments"]}
+    before, out = base, []
+    for t in transitions(alerts_group(feed).get("items") or [], now, MOMENT_HOURS):
+        evs = events(feed, t)[0]
+        rows = _keep_ended([dict(r) for r in segments(evs, reports, esc, t)], before, t)
+        before = {r["code"]: r for r in rows}
+        out.append({"at": iso(t.isoformat()), "segments": list(filter(None, (_changed(r, base[r["code"]]) for r in rows))),
+                    **_texts(doc, rows, evs, reports, t, site)})
+    return _distinct(out, doc)
+
+
+def _texts(doc: dict, rows: list[dict], evs: list[dict], reports: list[dict], t: datetime, site: str) -> dict:
+    """Los contadores, los plazos y las frases de un momento. En las frases no entran los departamentos cuyos avisos ya
+    vencieron: lo que se dice en presente es lo que sigue."""
+    live = [r for r in rows if not r.get("ended")]
+    counts = {**doc["counts"], **level_counts(rows), **event_counts(evs)}
+    summary, lines = summary_line(doc["enso"], live, counts), headline(doc["enso"], live, evs, reports, doc["scenario"], t)
+    if not any(r["rank"] >= 0 for r in live) and counts["vencidos"]:
+        # «Ninguna institución tiene hoy un aviso» sería falso: nadie lo ha mirado desde el corte.
+        lines = [{**x, "text": expired_text(counts), "brief": ""} if x["id"] == "avisos" else x for x in lines]
+    out = {"counts": counts, "timeline": timeline(evs, t), "summary": summary, "headline": lines}
+    return {**out, "whatsapp": whatsapp_text({**doc, **out, "segments": live, "momentAt": iso(t.isoformat())}, site)}
+
+
+def _changed(row: dict, base: dict) -> dict:
+    """Los campos de un departamento que no son los del corte, con su código; {} si no cambió nada."""
+    diff_ = {k: row.get(k) for k in _SEG_KEYS if row.get(k) != base.get(k)}
+    return {"code": row["code"], **diff_} if diff_ else {}
+
+
+def _distinct(rows: list[dict], doc: dict) -> list[dict]:
+    """Sin los momentos en que no cambió nada de lo que se ve."""
+    same = lambda a, b: all(a[k] == b[k] for k in ("segments", "counts", "timeline", "headline"))  # noqa: E731
+    out: list[dict] = []
+    last = {"segments": [], **{k: doc[k] for k in ("counts", "timeline", "headline")}}
+    for r in rows:
+        if not same(r, last):
+            out.append(r)
+            last = r
+    return out
+
+
 def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[dict], now: datetime,
           previous: Optional[dict] = None, freshness: Optional[dict] = None,
           site: str = SITE) -> dict:
     evs, reports, others = events(feed, now)
-    segs = segments(evs, reports, escenario)
+    segs = segments(evs, reports, escenario, now)
     enso = enso_block(official, freshness)
     scen = scenario_block(escenario, segs)
-    counts = {k: sum(1 for s in segs if s["rank"] == r)
-              for k, r in (("rojo", 3), ("naranja", 2), ("amarillo", 1), ("sinNivel", 0), ("verde", -1))}
-    counts.update({"avisos": sum(1 for e in evs if e["phase"] in ACTIVE),
-                   "avisosAhora": sum(1 for e in evs if e["phase"] in ("vigente", "en-curso")),
-                   "avisosProximos": sum(1 for e in evs if e["phase"] == "proxima"),
-                   "reportes72h": len(reports), "otrosAvisos": others})
-    group = next((g for g in (feed or {}).get("groups") or [] if isinstance(g, dict) and g.get("id") == "alertas"), {}) or {}
+    counts = {**level_counts(segs), **event_counts(evs), "reportes72h": len(reports), "otrosAvisos": others}
+    group = alerts_group(feed)
     src = [x for x in group.get("sources") or [] if isinstance(x, dict)]
     doc: dict[str, Any] = {
         "schema": SCHEMA, "cutoff": now.isoformat(timespec="seconds"), "feedAt": (feed or {}).get("generatedAt"),
@@ -1283,7 +1513,7 @@ def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[di
         "timeline": timeline(evs, now),
     }
     doc["summary"] = summary_line(enso, segs, counts)
-    doc["headline"] = headline(enso, segs, evs, reports, scen)
+    doc["headline"] = headline(enso, segs, evs, reports, scen, now)
     st = state(doc)
     prev_state = (clean_state(previous.get("state")) if isinstance(previous, dict) and previous.get("schema") == SCHEMA
                   else None)
@@ -1309,6 +1539,7 @@ def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[di
     doc["state"] = st
     doc["stateHash"] = hashlib.sha256(json.dumps(st, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
     doc["whatsapp"] = whatsapp_text(doc, site)
+    doc["moments"] = moments(feed, escenario, reports, now, doc, site)
     doc["email"] = {"subject": subject(doc), "text": email_text(doc, site)}
     doc["email"]["html"] = email_html(doc, site)
     return doc

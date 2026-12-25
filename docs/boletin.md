@@ -36,8 +36,40 @@ Código:
 
 Un aviso del SENAMHI por zonas (nivel 2, 3 y 4 el mismo día, leído del GeoServer del SENAMHI) da a cada departamento
 el nivel más alto que le toca en el mapa del día, no el nivel del aviso: la misma regla del mapa de alertas
-([mapa-alertas](mapa-alertas.md#zonas-por-distrito-un-aviso-varios-niveles), `zonas.active_levels`). Un mismo aviso del
-SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»), con los datos de la lista del SENAMHI. El mapa de alertas del sitio cuenta los
+([mapa-alertas](mapa-alertas.md#zonas-por-distrito-un-aviso-varios-niveles), `zonas.active_levels`).
+
+**El nivel es del lugar y del día, en todas las partes del boletín.** `enso/plazos.py` parte cada aviso en tramos (desde,
+hasta, nivel) por departamento. De esos tramos salen el color, la lista de avisos de cada departamento con el nivel que
+cada uno tiene allí (`eventRanks`), «hasta cuándo» (el fin de **ese** nivel **allí**, no el del aviso) y los cuatro plazos
+de «Cuándo». Si uno de los avisos que dan el nivel no dice cuándo termina, no se escribe ninguna fecha. Un aviso baja de
+nivel cuando termina el día en que sus mapas lo tenían más alto; si la institución dice «rojo» y sus mapas no lo dan
+ningún día, queda la palabra de la institución. Un aviso vigente cuyos días de mapa ya terminaron todos no da nivel a
+ningún departamento (sale «sin nivel», no verde).
+
+**Los momentos.** El SENAMHI cambia los niveles a las 00:00 y la actualización de la noche corre a las 23:37. La edición trae
+hechos los cambios de las 72 horas siguientes (`moments`: niveles, contadores, plazos, frase, «qué se viene» y texto para
+compartir, solo con lo que cambia) y la página usa el último que ya pasó (`alMomento`, `boletin.js`), también con la
+pestaña abierta. El encabezado dice desde qué hora son los niveles. No se agrega nada que las fuentes no hayan dicho en el
+corte. Un departamento cuyo último aviso vence sin que haya una edición nueva no pasa a verde: conserva lo último,
+atenuado, y se cuenta aparte («los avisos ya vencieron: falta la próxima actualización»). Los correos no usan los
+momentos: llevan los niveles del corte de su edición.
+
+**Los textos.** Una frase que nombra un aviso con su nivel dice solo los departamentos que lo tienen, con el día en que
+termina en cada uno (`where_when`): «Nuevo aviso rojo del SENAMHI: lluvias intensas en Cajamarca y La Libertad, hasta jue 24
+dic, 23:59; en Lambayeque, hasta vie 25 dic, 23:59; en Piura y Tumbes, hasta sáb 26 dic, 23:59». Antes nombraba los tres
+primeros departamentos del aviso por orden, que podían estar en amarillo, con el fin del aviso entero. Si la institución dice un
+nivel y ninguno de sus mapas lo da, la frase lo aclara («en sus mapas, naranja»). El fin de un nivel dice qué sigue
+(«hasta jue 24 dic, 23:59; después, naranja»). Los contadores suman los avisos próximos,
+así que dicen cuántos todavía no empiezan, y cuántos departamentos tienen avisos sin nivel. La frase de resumen y el texto
+para compartir dicen además qué departamentos llegan a rojo en los
+próximos días, y a naranja; el asunto del correo, si alguno llega a rojo (o a naranja, cuando hoy no hay ninguno). De un nivel
+que todavía no empieza se dice desde cuándo («llega a rojo desde sáb 26 dic, 00:00») y no «sube». Un departamento que hoy
+baja y vuelve a subir en los próximos días no se anuncia como «baja». El texto para compartir trae, en un momento posterior al corte, desde qué hora son los niveles («Niveles desde el vie 25 dic, 00:00»); ese
+texto no trae «Qué cambió», que cuenta lo del corte, y no se manda con la imagen, que también es la del corte.
+
+Un mismo aviso del
+SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»), con los datos de la lista del SENAMHI; si solo uno de los dos trae los mapas, el nivel
+es el de ese. El mapa de alertas del sitio cuenta los
 avisos de todos los peligros; el boletín, solo los de El Niño: por eso un departamento puede tener color en el sitio y
 verde en el boletín (el pie del mapa de alertas lo aclara). Los avisos que no son de
 El Niño (heladas, friaje, calor en la selva, volcanes) se cuentan aparte y no pintan el mapa.

@@ -28,6 +28,7 @@ from enso import sourcefeed as SF
 from enso.senamhi_avisos import Aviso, Shape, Table
 from enso.severity import assess
 from test_idesep import PROV, SENAMHI_528_M1, _get, _map
+from test_nivel_del_lugar import AVISOS, _at, _expected, _rated, _sitio, _utc
 
 SENAMHI = FIX.parent / "senamhi"
 NOW = datetime(2026, 12, 25, 3, 58, tzinfo=timezone.utc)
@@ -609,6 +610,51 @@ def test_the_bulletin_takes_the_hazard_and_the_dates_from_senamhis_list_whatever
     # Entre dos mensajes del SENAMHI, el primero de la lista, que es el más nuevo.
     (ev,) = B.events({"groups": [{"id": "alertas", "items": [msg, {**msg, "id": "alert-z", "hazards": ["lluvias"]}]}]}, NOW)[0]
     assert ev["what"] == "oleaje anómalo"
+
+
+def _listed_533_and_its_messages() -> tuple[dict, list[dict]]:
+    """El 533 de la lista, con las zonas de sus tres mapas, y los mensajes que lo repiten y no se metieron en él: el del
+    SENAMHI y el del INDECI, sin mapas, con el nivel más alto para todo lugar que nombran y la vigencia de un día más."""
+    red = _direct(SF.alerts(_history(), NOW, _table()))[533]
+    red["detail"] = {"zones": AVISOS[0]["detail"]["zones"]}
+    SF.places_from_zones([red], NOW)
+    msg = {**{k: v for k, v in red.items() if k not in ("aviso", "detail", "copies")}, "id": "alert-x", "source": "news-senamhi-telegram",
+           "geo": AVISOS[0]["geo"], "valid": {**red["valid"], "until": "2026-12-28T04:59:00Z"},
+           "severity": {**red["severity"], "basis": "nivel del mapa del aviso N° 533-2026"}}
+    return red, [msg, {**msg, "id": "alert-y", "institution": "INDECI", "source": "news-indeci-coen-boletines"}]
+
+
+def _alerts(*rows: dict) -> dict:
+    return {"groups": [{"id": "alertas", "items": list(rows)}]}
+
+
+def _apart_from_who_repeats_it(doc: dict) -> tuple:
+    """Lo que un mensaje que repite un aviso no debe cambiar del Boletín: el nivel y el fin en cada departamento, los plazos,
+    los momentos y los datos del aviso."""
+    return ([(s["code"], s["rank"], s["until"]) for s in doc["segments"]], doc["timeline"], [m["at"] for m in doc["moments"]],
+            [{k: v for k, v in e.items() if k not in ("alsoBy", "places")} for e in doc["events"]])
+
+
+def _by_hour(red: dict, times: list[datetime]) -> list[dict[str, int]]:
+    """El nivel de cada departamento a cada hora, contado de las zonas del aviso 533."""
+    want = [_expected([red], t) for t in times]
+    assert [list(w.values()).count(3) for w in want] == [5, 3, 2]
+    return want
+
+
+@pytest.mark.parametrize("order", [(0,), (0, 1, 2), (1, 0, 2), (2, 1, 0)])
+def test_a_message_that_repeats_a_warning_changes_no_level_of_any_place_at_any_hour(order, tmp_path):
+    """El nivel por lugar y día y la entrada única, juntos: rojo en cinco departamentos el 24, en tres el 25 y en dos el 26,
+    con o sin mensajes que lo repitan, en el Boletín, en sus plazos y en el mapa. Lo esperado se cuenta de las zonas."""
+    red, messages = _listed_533_and_its_messages()
+    feed = _alerts(*([red, *messages][i] for i in order))
+    doc, alone = B.build(feed, None, None, NOW), B.build(_alerts(red), None, None, NOW)
+    assert _apart_from_who_repeats_it(doc) == _apart_from_who_repeats_it(alone)
+    # Mientras el aviso rige: pasada la vigencia queda lo último, atenuado (T64).
+    times = [NOW, *(_utc(m["at"]) for m in alone["moments"])][:3]
+    want = _by_hour(red, times)
+    assert [_rated(_at(doc, t)) for t in times] == want
+    assert [r["mapa"] for r in _sitio(tmp_path, doc, feed, times)] == want
 
 
 def test_a_message_without_the_number_is_the_same_warning_in_the_bulletin():

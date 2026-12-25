@@ -162,6 +162,22 @@ jobs:
             echo "::warning::No se pudo consultar la rama data-manual (git ls-remote terminó con $rc)."
           fi
 
+      # Las listas de dengue por distrito que arma tablero-dengue.yml (docs/tablero/dengue.md). Se copian los dos documentos
+      # o ninguno. Sin ellos el tablero dice que no hay dato, y watchdog.yml abre la incidencia si la rama sí los tiene.
+      - name: Fetch the dengue lists
+        continue-on-error: true
+        run: |
+          trap 'echo "::warning::den-sin-copia: la publicación sale sin las listas de dengue."' ERR
+          rc=0; git ls-remote --exit-code --heads origin data-dengue >/dev/null || rc=$?
+          if [ "$rc" = 2 ]; then echo "::notice::La rama data-dengue no existe todavía."; exit 0; fi
+          for i in 1 2 3; do git fetch --no-tags --depth 1 origin data-dengue && break; sleep $((i * 5)); done
+          for d in lista resumen; do
+            git show "FETCH_HEAD:publico/$d.json" > "$RUNNER_TEMP/dengue-$d.json"
+            python -m json.tool "$RUNNER_TEMP/dengue-$d.json" > /dev/null
+          done
+          mkdir -p public/tablero/dengue
+          for d in lista resumen; do mv "$RUNNER_TEMP/dengue-$d.json" "public/tablero/dengue/$d.json"; done
+
       # Copia del histórico de noticias que el job «archive» guarda en la rama
       # data-archive (sources/news/items.jsonl.gz, unión de todo lo publicado).
       # Se baja siempre (un solo archivo, por la API): el pipeline le suma al
