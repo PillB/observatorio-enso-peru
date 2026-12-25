@@ -34,6 +34,8 @@ def abre(sitio):  # noqa: F811
     contextos = []
 
     def _abre(nav, ancho=1366, alto=768, sesion=True, falta=False):
+        from playwright.sync_api import expect
+
         ctx = nav.new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
         contextos.append(ctx)
         page, pedidos = ctx.new_page(), []
@@ -50,7 +52,9 @@ def abre(sitio):  # noqa: F811
         page.goto(f"{sitio}/tablero/#/viene")
         page.locator(".tb-avances dd" if sesion else "#ingreso:visible").first.wait_for()
         if sesion:
-            page.wait_for_function("![...document.querySelectorAll('.tb-avances dd')].some((e) => e.textContent.includes('Cargando'))")
+            # Con un selector: `wait_for_function` reintenta con eval, y la política de la página lo prohíbe. Solo fallaba
+            # cuando la tarjeta tardaba, y el 25-12-2026 dejó sin publicar un arreglo de «Mi zona».
+            expect(page.locator(".tb-avances dd", has_text="Cargando")).to_have_count(0)
         return page, pedidos
 
     yield _abre
