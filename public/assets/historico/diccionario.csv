@@ -40,19 +40,19 @@ EventoENSO,adicional,texto,Evento del ICEN en curso ese mes,«El Niño costero 1
 ICEN,adicional,decimal (°C),Índice Costero El Niño del mes (ENFEN/IGP),Vacío si solo se sabe el año,98.8,98.8,100.0,98.3,99.3,100.0,12.7,60.7,100.0
 ONI,adicional,decimal (°C),Índice Oceánico El Niño del mes (NOAA/CPC),Vacío si solo se sabe el año,98.8,98.8,100.0,98.3,99.3,100.0,12.7,60.7,100.0
 AtribucionENSO,adicional,texto,De dónde sale TipoEvento,"fuente, curado, ventana-icen (la fecha cae en un evento del ICEN), pendiente (el ICEN del mes aún no se publica) o ninguna; que un registro caiga en un Niño no prueba que el Niño lo causó",100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0
-Fallecidos,adicional,entero,Fallecidos según la fuente,Vacío = la fuente no lo reporta (no es cero),1.2,0.4,8.5,0.3,0.0,0.0,0.0,0.0,27.3
+Fallecidos,adicional,entero,Fallecidos según la fuente,Vacío = la fuente no lo reporta (no es cero),1.2,0.4,8.5,0.5,0.0,0.0,0.0,0.0,27.3
 Desaparecidos,adicional,entero,Desaparecidos según la fuente,Vacío = la fuente no lo reporta (no es cero),0.2,0.1,1.6,0.0,0.0,0.0,0.0,0.0,0.0
-Heridos,adicional,entero,Heridos según la fuente,Vacío = la fuente no lo reporta (no es cero),1.0,1.1,1.4,0.2,0.0,0.0,0.0,0.0,13.6
-Afectados,adicional,entero,Afectados según la fuente,Vacío = la fuente no lo reporta (no es cero),27.1,30.7,8.2,0.6,0.0,0.0,0.0,0.0,0.0
+Heridos,adicional,entero,Heridos según la fuente,Vacío = la fuente no lo reporta (no es cero),1.1,1.1,1.4,0.4,0.0,0.0,0.0,0.0,13.6
+Afectados,adicional,entero,Afectados según la fuente,Vacío = la fuente no lo reporta (no es cero),27.3,30.8,8.2,0.7,0.0,0.0,0.0,0.0,0.0
 Damnificados,adicional,entero,Damnificados según la fuente,Vacío = la fuente no lo reporta (no es cero),14.6,15.3,15.0,0.2,0.0,0.0,0.0,0.0,0.0
 Evacuados,adicional,entero,Evacuados según la fuente,Vacío = la fuente no lo reporta (no es cero),0.1,0.0,0.5,0.0,0.0,0.0,0.0,0.0,0.0
 Reubicados,adicional,entero,Reubicados según la fuente,Vacío = la fuente no lo reporta (no es cero),0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.0
 Desplazados,adicional,entero,Personas desplazadas según el IDMC (calculadas de las viviendas inhabitables del INDECI),Vacío = la fuente no lo reporta,4.0,3.9,0.0,0.0,0.0,100.0,0.0,0.0,0.0
-ViviendasDestruidas,adicional,entero,ViviendasDestruidas según la fuente,Vacío = la fuente no lo reporta (no es cero),6.8,6.7,10.4,0.0,0.0,0.0,0.0,0.0,0.0
-ViviendasAfectadas,adicional,entero,ViviendasAfectadas según la fuente,Vacío = la fuente no lo reporta (no es cero),27.0,30.1,11.9,0.6,0.0,0.8,12.7,0.0,0.0
-HectareasCultivo,adicional,decimal,Hectáreas de cultivo o cobertura natural dañadas,Vacío = la fuente no lo reporta,12.4,13.0,11.1,5.2,0.0,0.0,0.0,0.0,0.0
-KmVias,adicional,decimal,Kilómetros de vías dañadas,Vacío = la fuente no lo reporta,1.3,0.8,5.8,1.6,0.0,0.0,0.0,0.0,0.0
-CentrosEducativos,adicional,entero,CentrosEducativos según la fuente,Vacío = la fuente no lo reporta (no es cero),2.6,2.7,2.7,0.1,0.0,0.0,0.0,0.0,0.0
+ViviendasDestruidas,adicional,entero,ViviendasDestruidas según la fuente,Vacío = la fuente no lo reporta (no es cero),6.7,6.7,10.4,0.0,0.0,0.0,0.0,0.0,0.0
+ViviendasAfectadas,adicional,entero,ViviendasAfectadas según la fuente,Vacío = la fuente no lo reporta (no es cero),27.1,30.2,11.9,0.8,0.0,0.8,12.7,0.0,0.0
+HectareasCultivo,adicional,decimal,Hectáreas de cultivo o cobertura natural dañadas,Vacío = la fuente no lo reporta,13.4,14.0,11.1,10.6,0.0,0.0,0.0,0.0,0.0
+KmVias,adicional,decimal,Kilómetros de vías dañadas,Vacío = la fuente no lo reporta,1.7,1.2,5.8,2.9,0.0,0.0,0.0,0.0,0.0
+CentrosEducativos,adicional,entero,CentrosEducativos según la fuente,Vacío = la fuente no lo reporta (no es cero),2.6,2.8,2.7,0.1,0.0,0.0,0.0,0.0,0.0
 CentrosSalud,adicional,entero,CentrosSalud según la fuente,Vacío = la fuente no lo reporta (no es cero),1.8,2.1,0.6,0.0,0.0,0.0,0.0,0.0,0.0
 PerdidasUSD,adicional,decimal,Pérdidas en dólares según la fuente,Vacío = la fuente no lo reporta,0.6,0.0,6.7,0.0,0.0,0.0,0.0,0.0,0.0
 ImpactoReportado,adicional,texto,Si la fuente reporta algún impacto,si o no,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0

@@ -28,9 +28,13 @@ def text(name: str) -> str:
     return (HF / f"coen-{name}.txt").read_text(encoding="utf-8")
 
 
-#: Solo la sección 3.1 de otros reportes, cada uno con su PDF: «### nombre · dirección».
-TABLES = dict((part.split(" ·", 1)[0].strip(), part.split("\n", 1)[1])
-              for part in ("\n" + text("cuadros")).split("\n### ")[1:])
+def sections(name: str) -> dict[str, str]:
+    """Las secciones 3.1 de varios reportes: «### nombre · PDF o título»."""
+    return dict((part.split(" ·", 1)[0].strip(), part.split("\n", 1)[1])
+                for part in ("\n" + text(name)).split("\n### ")[1:])
+
+
+TABLES = sections("cuadros")
 
 
 def swap(name: str, old: str, new: str) -> str:
@@ -183,6 +187,32 @@ def test_figures_of_the_province_row_reach_the_only_district():
     ("1,250", True, 1250), ("2.5", False, None)])
 def test_numbers(raw, decimals, value):
     assert Q.number(raw, decimals) == value
+
+
+def transcribed() -> dict[str, dict[str, float]]:
+    """Las cifras de ``coen-lectura-ciega.csv`` que no son cero, con las vías en km como en el catálogo."""
+    with open(HF / "coen-lectura-ciega.csv", encoding="utf-8", newline="") as f:
+        rows = {r.pop("cuadro"): r for r in csv.DictReader(f)}
+    return {n: {c.replace("ViasMetros", "KmVias"): float(v) / (1000 if c == "ViasMetros" else 1)
+                for c, v in r.items() if float(v)} for n, r in rows.items()}
+
+
+def total(block: str) -> dict[str, float] | None:
+    try:
+        return Q.read(block).get("total", {})
+    except Q.Unread:
+        return None
+
+
+def test_a_random_sample_matches_a_transcription_made_without_the_reader():
+    """140 cuadros al azar (semilla 20261225): 80 de los 408 con cinco columnas o más o varios cuadros, y 60 de los otros
+    6 971. Dos lectores que no vieron este código, ni sus resultados, copiaron sus cifras en ``coen-lectura-ciega.csv``."""
+    told = transcribed()
+    got = {n: total(block) for n, block in sections("lectura-ciega").items()}
+    read = [n for n in got if got[n] is not None]
+    assert (len(got), sum(len(told[n]) for n in read)) == (140, 420) and len(got) - len(read) <= 4
+    # Las vías se guardan con tres decimales de km: medio metro de diferencia es el redondeo.
+    assert [n for n in read if got[n] != pytest.approx(told[n], abs=0.00051, rel=0)] == []
 
 
 # ---------------------------------------------------------------------------

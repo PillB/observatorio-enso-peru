@@ -3,6 +3,60 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Viviendas destruidas y fallecidos que no hubo
+
+Encargo del propietario: corregir las debilidades abiertas. Esta entrada cubre el catálogo de «Memoria de desastres», que
+publicaba 119 fallecidos y 3 175 viviendas destruidas en un incendio forestal con 1 fallecido y 3 viviendas destruidas.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El defecto es cierto y más grande que el reporte: 149 fallecidos y 24 867 viviendas destruidas de más en 2025-2026. El catálogo reconstruido con el lector anterior y la misma cosecha sale idéntico al publicado, así que todo cambio viene de este arreglo | `test_each_figure_lands_in_its_column` falla con el lector anterior |
+| R1 | Meta: que ninguna cifra salga en una columna que no es la suya, y que lo que no se entiende quede en blanco y contado. Puertas: G0, G1, G1b (una fuente leída de otra forma), G5 (cambian las sumas de daños), G6 y G7. Roles: DOM y DSV, QRE, ARC y SEC (cambia una fila de `AGENT.md` y la lista de complejidad) | `test_no_published_coen_record_has_more_destroyed_homes_than_people`, sobre el catálogo publicado |
+| R2 | Se leyeron los PDF originales de las siete emergencias sospechosas y se midieron los 7 662 textos: cada columna termina en una sola palabra de estado o en su unidad, y cada rubro está centrado sobre sus columnas | Sin prueba: son mediciones |
+| R3 | Cuatro rutas, abajo | Abajo |
+| R4 | Seis objeciones, abajo | Abajo |
+| R5 | `coen_cuadro.py` reemplaza la lectura por cercanía; `cuadrosSinLeer` en `fuentes.json` y en el informe de cada cosecha; catálogo reconstruido | `test_coen_cuadro.py` |
+| R6 | Mutaciones: cada regla del lector se quitó por separado y las pruebas fallan sin ella. Hallaron seis lecturas malas en la primera versión. Dos sesiones que no vieron el lector copiaron 140 cuadros al azar: 4 quedan sin leer y en los otros 136 coinciden las 420 cifras (el lector anterior daba otras en 68) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
+| R7 | Si el INDECI cambia el cuadro, las columnas dejan de calzar, el reporte queda sin cifras y el número sube en el informe de la cosecha siguiente | `test_a_new_harvest_says_how_many_reports_were_left_without_figures` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**El mismo patrón en otras partes.** Ningún otro lector de `python/enso` ni de `python/tools` asigna cifras por el encabezado más cercano. Al
+comparar el catálogo antes y después salieron dos cuentas dobles, que se corrigieron: las viviendas de una emergencia que está en el
+COEN y en el IDMC se sumaban (70 filas), y dos fichas del SINPAD con la misma evaluación contaban como dos emergencias si
+solo una traía las vías (2 pares). Y tres de los topes automáticos de población ocultaban el defecto: «no puede haber más
+personas que habitantes» bajaba a 750 los 1 950 afectados de Yunga, que en el reporte son 50.
+
+### Decision red team
+
+**Rutas comparadas**
+
+| Ruta | Por qué se descarta o se elige |
+|---|---|
+| Agregar al lector anterior los rubros que faltan | Es lo mínimo, pero sigue adivinando por cercanía: el próximo rubro desconocido vuelve a caer en «VIVIENDA», y nadie se entera |
+| No publicar daños del COEN | Quita también los ciertos: 33 fallecidos que no estaban en ninguna fila, y casi todos los daños desde junio de 2026, cuando termina la copia de la EDAN |
+| Leer el PDF con la posición de cada palabra (`pdftotext -bbox`) | Da coordenadas exactas, pero la cosecha guarda solo el texto: habría que volver a bajar unos 20 000 PDF. El texto con columnas basta para el 99 % |
+| **Contar las columnas, repartirlas entre los rubros y dejar en blanco lo que no calza** | Elegida: lo desconocido ocupa su columna en vez de prestársela a la vecina |
+
+1. Un cuadro con otro orden o un rubro nuevo se lee mal con seguridad. Fixed: una palabra desconocida es un rubro que no se publica;
+   si dos lecturas que dan cifras distintas quedan casi igual de centradas, no vale ninguna; y nunca se publican más viviendas destruidas que personas.
+2. Los fallecidos no tienen una comprobación como la de las viviendas. Trade-off T81.
+3. Un reporte sin cifras se lee como «no hubo daños». Fixed: se cuenta en `cuadrosSinLeer` y en el informe de la cosecha, y la
+   página de la metodología dice qué quiere decir la celda vacía. Trade-off T80.
+4. El lector se ajustó mirando los mismos cuadros con que se prueba. Fixed: hay una muestra al azar copiada por quien no vio el lector,
+   y es una prueba. Con 136 cuadros sin diferencias, los mal leídos pueden ser todavía hasta el 2,7 % (intervalo al 95 %). Las
+   coincidencias exactas con la EDAN también suben en todas las columnas que esa evaluación trae.
+5. Al quitar viviendas falsas, las cifras publicadas bajan y alguien puede leerlo como que se borraron daños. Fixed: la página de la
+   metodología tiene la tabla de antes y ahora, con la causa.
+6. Lo publicado antes ya lo copió alguien. Gap: no se sabe quién bajó los CSV; se cuenta en la página de la metodología.
+
+**Queda pendiente:**
+
+- Que una persona lea una muestra de cuadros y diga si las cifras son las del PDF (sección 7 de
+  [REVIEW_ROLES.md](process/REVIEW_ROLES.md): la lectura de una IA no cierra del todo G5).
+- Una copia más nueva de la capa del GEOSINPAD: la que se usa termina en mayo de 2026.
+- `obtenido` de una fuente a medias dice la fecha en que se armó el catálogo y no la de la descarga
+  (`snapshot` en `build_historico.py`). Aquí se dejó a mano la fecha verdadera, 12 de noviembre.
+
 ## 2026-12-25 · Frases que decían más que los datos
 
 Encargo del propietario: diagnosticar, investigar y corregir las debilidades abiertas. Esta entrada cubre cuatro textos del

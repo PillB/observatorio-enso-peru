@@ -209,6 +209,15 @@ el IDMC corroboraban) y ninguna de 2016-2018; ahora, 46 322 y 9 442. Es un compl
 capa, el catálogo se construye sin ella (con `--desde-catalogo`, con las cifras que ya tenía) y la fuente queda como
 pendiente.
 
+**Cifras de daños del COEN.** La copia de esa capa termina en mayo de 2026 y no trae todas las emergencias. Donde falta, las
+cifras salen del cuadro «3.1 Reporte de daños» del PDF del COEN (`enso/historico/coen_cuadro.py`). El PDF llega como texto,
+sin decir qué encabezado va sobre qué cifra. El lector cuenta las columnas por su palabra de estado («AFECTADA», «DESTRUIDA»,
+«FALLECIDA») o por su unidad, y las reparte entre los rubros del encabezado («VIDA Y SALUD», «VIVIENDA», «COBERTURA
+NATURAL»…) de la forma en que cada rubro queda centrado sobre las suyas. Lo que el catálogo no guarda (ganado, tuberías,
+canales, aulas) ocupa su columna y no se publica. Si algo no calza, el reporte entero queda **sin cifras** y se cuenta en
+`cuadrosSinLeer` de `fuentes.json`: en esas filas, una celda vacía quiere decir que no se pudo leer. Si la emergencia está
+también en el IDMC, sus viviendas no se suman a las del COEN, porque son las mismas.
+
 **Cómo se comprobó** (`tests/test_lugares.py`, `tests/test_aguas.py`, `tests/test_sinpad_edan.py`): con las filas
 cuyo punto de la fuente es bueno y que nombran un centro poblado, el punto del nomenclátor queda a una mediana de 0,34
 km del de la fuente (81 % a menos de 2 km, 93 % a menos de 5 km); con las que nombran un río o una quebrada de tramo
@@ -312,7 +321,8 @@ lluvias causan: inundaciones, huaycos, deslizamientos) y de una fecha compatible
 | Página de periódico antiguo | Un evento de hasta 45 días antes de la publicación (un cable o la carta de un cónsul tardaban semanas en llegar y los semanarios los reproducían después); si no, una fila de ese mes o ese año que solo tiene el mes o el año (los archivos curados). Una página que solo nombra el departamento vale para cualquier lugar del departamento |
 
 Si la encuentra, la fila suma uno a `Corroboracion`, el enlace en `FuentesAdicionales` y el origen en
-`OrigenesCorroboran`; las cifras de daños del COEN pasan a la fila solo si la fila no trae ninguna (las de la base de
+`OrigenesCorroboran`; las cifras de daños del COEN pasan a la fila solo si la fila no trae ninguna y su cuadro se entendió
+(ver [Viviendas y fallecidos que no hubo](#viviendas-y-fallecidos-que-no-hubo)) (las de la base de
 GLOF y de la prensa no pasan: quedan en su enlace). Si no la
 encuentra, el reporte o la nota queda como **fila propia**: un evento que ninguna otra fuente registró (el COEN marca
 algunos como «no registrada en el SINPAD»), y las notas siguientes del mismo evento se suman a esa fila. El orden es
@@ -363,6 +373,58 @@ antiguos o mal escritos (Raimondi, El Arenal, Ccapacmarca, San Miguel del Faique
 solo dan una ventana de satélite (el año si la ventana cae en un año; el mes del medio si dura menos de un año), la
 duración de un día de las filas del IDMC y más palabras para descartar notas de prensa que no son un evento.
 
+### Viviendas y fallecidos que no hubo
+
+Hasta diciembre de 2026 el catálogo publicaba viviendas destruidas y fallecidos que ningún reporte dice, casi todos en
+incendios forestales de 2025 y 2026. En el de Puno del 30 de agosto de 2026 ponía 119 fallecidos y 3 175 viviendas destruidas:
+el reporte del COEN dice 1 fallecido, 119 afectados, 3 viviendas destruidas y 3 000 hectáreas de pastos y otra cobertura
+natural.
+
+**Por qué.** El lector anterior ponía cada cifra bajo el encabezado más cercano, y ese no siempre es el suyo:
+
+- no conocía «COBERTURA NATURAL (ha)», el ganado ni las tuberías, y sus cifras iban a la columna vecina, «VIVIENDA»;
+- leía «AFECTADA FALLECIDA», dos columnas separadas por un espacio, como una sola: los afectados salían como fallecidos;
+- en un reporte con varios cuadros usaba solo el primer encabezado;
+- no leía los que escriben «3.1.» con punto (unos 1 300), y perdía la primera cifra si el nombre del distrito estaba a dos
+  espacios de ella;
+- leía «7.176 ha» como 7 176.
+
+**Qué cambió** (la misma cosecha, construida con el lector anterior y con este cambio; son otras las cifras de 2 551 filas, 1 369 de
+ellas de incendios forestales):
+
+| Suma de todo el catálogo | Antes | Ahora | De eso, 2025 y 2026 |
+|---|---|---|---|
+| Fallecidos | 8 423 | 8 307 | 353 → 237 |
+| Viviendas destruidas | 206 107 | 181 269 | 37 813 → 12 975 |
+| Hectáreas | 6 733 958 | 6 805 686 | 264 599 → 336 325 |
+| Heridos | 253 951 | 262 353 | 58 892 → 67 294 |
+| Locales educativos | 15 199 | 9 614 | 5 839 → 254 |
+| Establecimientos de salud | 7 225 | 4 740 | 3 382 → 897 |
+
+En los incendios forestales de 2025 y 2026, los fallecidos pasan de 172 a 26, las viviendas destruidas de 24 421 a 125 y las
+hectáreas de 40 682 a 107 239.
+
+También aparecen daños que faltaban: 33 fallecidos en 21 emergencias, entre ellos los 3 del derrumbe sobre un bus en Huariaca
+(marzo de 2026), y los heridos por las heladas de Puno y Cusco. Ninguna conclusión de la [validación](#validación) ni de los indicadores de
+frecuencia cambia, porque usan DesInventar o cuentan registros, no daños; en la prueba con el INGEMMET los intervalos se
+mueven 0,002 como máximo. Las sumas de daños de los CSV por área sí cambian: ningún registro de 2025 o 2026 llega ya al
+umbral de los registros intensivos (antes, 10).
+
+**Cómo se comprobó** (`tests/test_coen_cuadro.py`, con cuadros reales):
+
+- Las siete emergencias que levantaron la sospecha se compararon con su PDF original.
+- De los 7 662 textos de reportes de 2025 y 2026, el lector deja 72 sin cifras. Donde el anterior publicaba más viviendas
+  destruidas que personas (de 91 a 99 de 272 reportes con viviendas destruidas), ya no hay ninguno.
+- Frente a la evaluación oficial (EDAN) de las emergencias que están en las dos fuentes, coinciden exactamente las viviendas
+  destruidas de 92 (antes, 49) y los fallecidos de 19 (antes, 11). No todas tienen que coincidir: la EDAN puede ser de otro
+  día. El COEN dice viviendas destruidas que la EDAN no dice, o un número muy distinto, en 11 (antes, 42).
+- Dos sesiones de IA que no vieron el lector ni sus resultados copiaron las cifras de 140 cuadros al azar: 80 de los 408 más
+  complicados (cinco columnas o más, o varios cuadros) y 60 de los otros 6 971. El lector deja 4 sin cifras, y en los otros 136
+  coinciden las 420 cifras. El anterior daba otras en 68 de los 140. Sin ninguna diferencia en 136 cuadros, los mal leídos
+  pueden ser todavía hasta el 2,7 % (intervalo al 95 %).
+
+Falta que una persona lea una muestra: dos sesiones de IA pueden equivocarse en lo mismo. Los fallecidos no tienen una
+comprobación propia dentro del cuadro, como la que tienen las viviendas (nunca más que personas).
 
 ## Conciliación de cifras
 
@@ -791,6 +853,9 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   validación compara el orden de las áreas y no los conteos.
 - **La copia del SINPAD 2015-2018 no es oficial** (la subió una cuenta de terceros a ArcGIS Online). Si el INDECI
   publica la serie, debe reemplazarla.
+- **Cuadros del COEN que no se entienden.** 69 reportes quedan sin cifras de daños (`cuadrosSinLeer` en
+  `fuentes.json`): sus daños existen y no están en los totales. Se prefiere eso a publicar una cifra en la columna
+  equivocada (T80 en [TRADEOFFS.md](TRADEOFFS.md)).
 - **Prensa.** Hay más notas de las ciudades con medios en línea y de los últimos años (los archivos en línea de la
   mayoría de medios regionales empiezan después de 2010). Una nota que el ubicador no pudo ubicar o que no pasó los
   filtros no entra. Los filtros tampoco son perfectos: en muestras de 40 filas propias de prensa revisadas a mano,
