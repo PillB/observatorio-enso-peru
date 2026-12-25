@@ -120,7 +120,6 @@
   "public/assets/js/historico.js::fillPrevention": 18,
   "public/assets/js/historico.js::fillTable.(addEventListener 'click' callback)": 12,
   "public/assets/js/historico.js::fillTable.paint": 14,
-  "public/assets/js/historico.js::filterWords": 11,
   "public/assets/js/historico.js::mapSvg": 11,
   "public/assets/js/historico.js::metricText": 16,
   "public/assets/js/historico.js::metricValue": 12,

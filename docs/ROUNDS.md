@@ -83,6 +83,11 @@ probado» (se podía probar).
 
 - Que el equipo GRD confirme los siete puntos de la regla de vientos (`winds.confirmed`), y los de la TSM costera, la
   termoclina y el SOI (T23).
+- Que el propietario decida si el SOI conserva su color hasta esa confirmación, porque toca dos de sus requisitos P0 (T23).
+  Recomendación: conservarlo. Está lejos del corte (−11,6 frente a −7), y la diferencia media con la serie de BoM es de 0,70.
+- Probar la «probabilidad en 5 años» también por provincia: la ficha ya dice que ahí no se ha probado. Una prueba rápida de un
+  revisor dio una habilidad de Brier de 0,06 (196 provincias), y por departamento no se puede, porque todos los casos tuvieron
+  daños.
 - El correo de bienvenida del boletín todavía dice «al momento», y el formulario, «tras cada actualización del sitio» sin decir
   que normalmente es una vez al día: se cambian juntos con el próximo cambio de los flujos de n8n, porque obliga a
   importarlos de nuevo.

@@ -556,7 +556,7 @@ def test_mi_zona_does_not_sound_reassuring_where_the_years_are_not_enough(site, 
     go(page, base, "zona?area=200101")
     card = page.locator(".metric", has_text="Con El Niño costero")
     expect(card).to_contain_text("Faltan años para saberlo", timeout=20000)
-    expect(card).to_contain_text(re.compile(r"Entre 1970 y \d{4} hubo daños en \d de 6 temporadas con El Niño y en \d+ de 39 de las demás\. "
+    expect(card).to_contain_text(re.compile(r"Entre 1970 y \d{4}, DesInventar registra daños en \d de 6 temporadas con El Niño y en \d+ de 39 de las demás\. "
                                             r"En la provincia de Piura hubo más lugares con daños"))
     assert "Sin diferencia clara" not in page.locator("main").inner_text()
     go(page, base, "zona?area=20")
@@ -586,6 +586,24 @@ def _table_rows(table):
     heads = [h.strip() for h in table.locator("thead th").all_inner_texts()]
     cells = [dict(zip(heads[1:], tr.locator("td").all_inner_texts())) for tr in table.locator("tbody tr").all()]
     return [{k: c[k] for k in INVENTORY_COLUMNS} for c in cells]
+
+
+def test_memoria_profile_says_which_filter_it_counts(site, page):
+    """Lurigancho con el filtro «Vientos fuertes» decía «Sin daños registrados aquí», y tuvo daños en 30 de 45 temporadas: nada
+    en la ficha decía que contaba un solo peligro. Desde 1998 decía «0 de 0 temporadas con El Niño»."""
+    base, _ = site
+    prof = page.locator(".hz-prof")
+    go(page, base, "memoria?nivel=distrito&area=150118&peligro=viento")
+    expect(prof.locator(".hz-prof-filter")).to_have_text("Con los filtros de arriba, esta ficha cuenta solo: Vientos fuertes.",
+                                                         timeout=20000)
+    expect(prof).to_contain_text("DesInventar no registra daños por vientos fuertes aquí entre 1970 y 2014")
+    go(page, base, "memoria?nivel=distrito&area=200101&desde=1998")
+    expect(prof.locator(".hz-prof-filter")).to_contain_text("temporadas 1998 a hoy", timeout=20000)
+    expect(prof).not_to_contain_text("0 de 0")
+    go(page, base, "memoria?nivel=distrito&area=130701")
+    expect(prof).to_contain_text("DesInventar registra daños en 4 de 6 temporadas con El Niño y en 0 de 39", timeout=20000)
+    expect(prof).to_contain_text("Sin razón: solo hay daños en uno de los dos grupos de temporadas")
+    expect(prof.locator(".hz-prof-filter")).to_have_count(0)
 
 
 def test_memoria_says_only_what_the_validation_supports(site, page):

@@ -90,7 +90,7 @@ it('donde el distrito no alcanza, la tarjeta da los conteos y el área mayor don
   assert.equal(title, 'Faltan años para saberlo');
   const seasons = (warm) => years.filter((y) => D.nino.has(y) === warm);
   const hit = (ys) => ys.filter((y) => recs.some((r) => r.u === '200101' && r.o === 'desinventar' && r.hy === y)).length;
-  assert.ok(note.startsWith(`Entre 1970 y ${years.at(-1)} hubo daños en ${hit(seasons(true))} de 6 temporadas con El Niño y en ${hit(seasons(false))} de 39 de las demás.`), note);
+  assert.ok(note.startsWith(`Entre 1970 y ${years.at(-1)}, DesInventar registra daños en ${hit(seasons(true))} de 6 temporadas con El Niño y en ${hit(seasons(false))} de 39 de las demás.`), note);
   assert.match(note, / En la provincia de Piura hubo más lugares con daños que en las demás temporadas: 3,9 veces \(IC 95 %: 2,1–7,1\)\.$/);
   // Como la razón, los conteos usan solo la fuente homogénea: un registro de prensa de 1983 no es una temporada con daños.
   assert.deepEqual(M.seasonCounts([{ o: 'curado', hy: 1983 }, { o: 'desinventar', hy: 1984 }], [1983, 1984], new Set([1983]), D.hom), [0, 1, 1, 1]);
@@ -112,10 +112,10 @@ it('sin razón porque un grupo no tiene daños, la tarjeta da los conteos en vez
   // San Pedro de Lloc: con daños en 4 de 6 temporadas con Niño y en ninguna de las demás, de los contrastes más fuertes.
   const [title, note] = L.ninoCard(D, '130701', years);
   assert.equal(title, 'Faltan años para saberlo');
-  assert.match(note, /^Entre 1970 y \d{4} hubo daños en 4 de 6 temporadas con El Niño y en 0 de 39 de las demás\. En la provincia de Pacasmayo hubo más/);
+  assert.match(note, /^Entre 1970 y \d{4}, DesInventar registra daños en 4 de 6 temporadas con El Niño y en 0 de 39 de las demás\. En la provincia de Pacasmayo hubo más/);
   const none = (mayores) => L.ninoTarjeta(null, [null, null], [0, 6, 0, 39], mayores, [1970, 2014]);
   assert.deepEqual(none([{ nombre: 'la provincia de A', razon: 2, ic: [1.3, 3] }]), ['Faltan datos para saberlo',
-    'Sin daños registrados aquí entre 1970 y 2014, y puede faltar alguno. En la provincia de A hubo más lugares con daños que en las demás temporadas: 2,0 veces (IC 95 %: 1,3–3,0).']);
+    'DesInventar no registra daños aquí entre 1970 y 2014, y puede faltar alguno. En la provincia de A hubo más lugares con daños que en las demás temporadas: 2,0 veces (IC 95 %: 1,3–3,0).']);
   assert.equal(none([{ nombre: 'la provincia de A', razon: 2, ic: [0.9, 3] }])[0], '—');
 });
 
@@ -124,6 +124,32 @@ it('la ficha de Memoria no dice que la frecuencia «no cambia» donde faltan añ
   assert.equal(L.ninoFrase(D, '20', years), ''); // ahí la razón alcanza, y la ficha la dice con su intervalo
   // Memoria filtra por peligro: los conteos y el área mayor salen de los mismos registros que la ficha.
   assert.equal(L.ninoFrase(D, '200101', years, []), '');
+});
+
+it('con un filtro, la frase dice de qué peligro cuenta, y calla si las temporadas elegidas no dejan con qué comparar', () => {
+  // Lurigancho con «Vientos fuertes» decía «Sin daños registrados aquí», con daños de otros peligros en 30 de 45 temporadas.
+  const wind = recs.filter((r) => r.t === 'Vientos fuertes');
+  assert.ok(recs.some((r) => r.u === '150118' && r.o === 'desinventar') && !wind.some((r) => r.u === '150118' && r.o === 'desinventar'));
+  const larger = [{ nombre: 'la provincia de A', razon: 2, ic: [1.3, 3] }];
+  assert.match(L.ninoTarjeta(null, [null, null], M.seasonCounts(wind.filter((r) => r.u === '150118'), years, D.nino, D.hom), larger, [1970, 2014], 'vientos fuertes')[1],
+    /^DesInventar no registra daños por vientos fuertes aquí entre 1970 y 2014, y puede faltar alguno\. En la provincia de A hubo más lugares con daños por vientos fuertes que/);
+  const river = recs.filter((r) => r.t === 'Desborde de rio');
+  assert.match(L.ninoFrase(D, '200104', years, river, L.lowerFirst('Desborde de río')),
+    /^¿Hay más daños por desborde de río aquí con El Niño costero\? .* DesInventar registra daños por desborde de río en \d de 6 .* más lugares con daños por desborde de río que/);
+  assert.equal(L.ninoTarjeta(2, [1.3, 3], [4, 6, 5, 39], [], [1970, 2014], 'huaycos')[0], 'Más lugares con daños por huaycos');
+  // Desde 1998 no hay ninguna temporada con El Niño costero en la serie: decía «en 0 de 0 temporadas con El Niño».
+  const late = years.filter((y) => y >= 1998);
+  assert.deepEqual(M.seasonCounts(recs, late, D.nino, D.hom).slice(0, 2), [0, 0]);
+  assert.equal(L.ninoFrase(D, '200101', late, recs), '');
+  assert.deepEqual(L.ninoTarjeta(null, [null, null], [3, 6, 0, 0], [], [1970, 1972]), ['—', 'sin datos suficientes']);
+});
+
+it('sin razón, la ficha dice por qué en vez de contradecir sus conteos', () => {
+  const st = (area, rows = recs) => M.summarize(rows.filter((r) => r.u.startsWith(area)), years, D.nino, D.great, D.hom, area.length);
+  assert.equal(st('130701').razonNino, null);
+  assert.equal(L.sinRazon(st('130701')), 'Sin razón: solo hay daños en uno de los dos grupos de temporadas');
+  assert.equal(L.sinRazon(st('130701'), true), 'No aplica o datos insuficientes'); // filtrado por evento, no se compara
+  assert.equal(L.sinRazon(st('130701', [])), 'No aplica o datos insuficientes');
 });
 
 it('dice cada cuántos años hubo daños con los conteos, no con el retorno redondeado', () => {
@@ -145,8 +171,9 @@ it('la probabilidad en 5 años va con su intervalo y con lo que acertó al proba
   assert.equal(L.rangoPct([null, null]), '—');
   const base = 'Al probarla con 2000-2014 en 1891 distritos, mejoró poco sobre decir siempre la tasa media (habilidad de Brier: 0,05; 1 sería perfecto)';
   // Cada distrito, con lo que pasó donde la prueba daba lo mismo: abajo se queda corta, y citar solo el 76 % tranquilizaba.
-  assert.equal(L.prob5Prueba(v, '200101', 0.91), `${base}, y donde daba 80 % o más, como aquí, hubo daños en el 76 % de 339 casos (un distrito en un periodo de 5 años).`);
-  assert.equal(L.prob5Prueba(v, '080914', 0), `${base}, y donde daba 0 %, como aquí, hubo daños en el 17 % de 1971 casos (un distrito en un periodo de 5 años).`);
+  assert.equal(L.prob5Prueba(v, '200101', 0.91), `${base}, y donde daba 80 % o más (aquí da 91 %, sin contar el intervalo), hubo daños en el 76 % de 339 casos (un distrito en un periodo de 5 años).`);
+  assert.equal(L.prob5Prueba(v, '080914', 0), `${base}, y donde daba 0 % (aquí da 0 %, sin contar el intervalo), hubo daños en el 17 % de 1971 casos (un distrito en un periodo de 5 años).`);
+  assert.match(L.prob5Prueba(v, '200101', 0.9996), /aquí da más del 99 %/); // decía «100 %»
   for (const area of ['20', '2001']) assert.equal(L.prob5Prueba(v, area, 0.91), `${base}; en provincias y departamentos no se ha probado.`);
   assert.deepEqual([0, 0.001, 0.199, 0.2, 0.4, 0.6, 0.799, 0.8, 1].map(L.tramo), ['0 %', 'hasta 20 %', 'hasta 20 %', '20-40 %', '40-60 %', '60-80 %', '60-80 %', '80 % o más', '80 % o más']);
   const published = v.calibracion.cruda.confiabilidad;

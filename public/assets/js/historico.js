@@ -179,7 +179,7 @@ function statsFor(D, s, recs, years, level = s.nivel) {
   if (s.evento) for (const st of stats.values()) dropRR(st);
   return stats;
 }
-function dropRR(st) { st.razonNino = null; st.razonNinoIC = [null, null]; return st; }
+function dropRR(st) { st.razonNino = null; st.razonNinoIC = [null, null]; st.sinComparar = true; return st; }
 
 /** Indicadores sin filtros (para las alertas): por departamento y provincia, calculados una vez. */
 function baseline(D) {
@@ -241,7 +241,7 @@ function metricText(st, metric) {
     case 'anios': return st.aniosCobertura ? `${st.aniosConEvento} de ${st.aniosCobertura} años en DesInventar (IC 95 %: ${pctRange(st.frecuenciaIC)})${st.muestraPequena ? ' · muestra pequeña' : ''}` : 'Fuera del periodo 1970-2015';
     case 'minimo': return st.aniosCobertura ? `al menos ${pct(st.frecuenciaIC[0])} de los años (${st.aniosConEvento} de ${st.aniosCobertura})` : 'Fuera del periodo 1970-2015';
     case 'grandes': return st.grandesNinos.length ? `${st.grandesNinos.length}: ${st.grandesNinos.join(', ')}` : 'Ninguno registrado';
-    case 'razon': return st.razonNino ? `${x1(st.razonNino)} (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)})${rrSign(st) === 0 ? ' · faltan años para saberlo' : ''}` : 'No aplica o datos insuficientes';
+    case 'razon': return st.razonNino ? `${x1(st.razonNino)} (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)})${rrSign(st) === 0 ? ' · faltan años para saberlo' : ''}` : LEC.sinRazon(st, st.sinComparar);
     case 'registros': return `${n0(st.registros)} registros`;
     case 'muertos': return `${n0(st.muertos)} fallecidos y desaparecidos`;
     case 'afectados': return `${n0(st.afectados)} afectados, damnificados o desplazados`;
@@ -719,10 +719,11 @@ function profileShell(D, s, recs, years) {
   const sign = rrSign(st);
   const expect = st.registros ? html`<div class="hz-expect"><h4 class="hz-h4">Si se repite un gran Niño</h4><p>${greatRecs.length
     ? html`En ${st.grandesNinos.join(', ')} hubo registros aquí, sobre todo de ${greatTypes.join(', ').toLowerCase()}.`
-    : 'Los grandes Niños no dejaron registros aquí en las fuentes del catálogo; eso no garantiza que no ocurra (la cobertura es incompleta).'} ${rep} ${peakM.length ? `Los meses con más registros son ${peakM.join(' y ')}.` : ''} ${sign === 1 ? `En temporadas con Niño costero hubo ${x1(st.razonNino)} lugares con daños por año que en las demás (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}).` : sign === -1 ? 'Aquí los daños fueron menos frecuentes en temporadas con Niño costero (en la sierra sur el Niño suele traer sequía en lugar de lluvias).' : s.evento ? '' : LEC.ninoFrase(D, code, years, recs)}</p></div>` : '';
+    : 'Los grandes Niños no dejaron registros aquí en las fuentes del catálogo; eso no garantiza que no ocurra (la cobertura es incompleta).'} ${rep} ${peakM.length ? `Los meses con más registros son ${peakM.join(' y ')}.` : ''} ${sign === 1 ? `En temporadas con Niño costero hubo ${x1(st.razonNino)} lugares con daños por año que en las demás (IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}).` : sign === -1 ? 'Aquí los daños fueron menos frecuentes en temporadas con Niño costero (en la sierra sur el Niño suele traer sequía en lugar de lluvias).' : s.evento ? '' : LEC.ninoFrase(D, code, years, recs, LEC.lowerFirst(hazardWords(s)))}</p></div>` : '';
   return html`<div class="hz-prof">
     <div class="hz-prof-top"><h3 class="hz-prof-h">${shortName(D, code)} <span class="muted small">(${lvl})</span></h3><button type="button" class="icon-btn" data-area="" aria-label="Cerrar la ficha">${raw(ICON.close)}</button></div>
     ${parents}
+    ${filterNote(D, s)}
     <p class="hz-prof-meta">${freqChip(st)} ${pop ? html`<span class="muted small">Población 2020 ≈ ${n0(pop)}${a?.[1] ? ` · pobreza ${F.fmtNumber(a[1], 0)} %` : ''}${a?.[3] ? ` · ${n0(a[3])} m s. n. m.` : ''}</span>` : ''}</p>
     <div class="hz-tiles">
       <div class="hz-tile"><span class="hz-tile-v">${st.aniosConEvento} <small>de ${st.aniosCobertura}</small></span><span class="hz-tile-l">años con registros en DesInventar (1970-2015)${st.aniosCobertura ? `; IC 95 %: ${pctRange(st.frecuenciaIC)} de los años` : ''}${st.muestraPequena ? ' · muestra pequeña' : ''}</span></div>
@@ -1205,11 +1206,15 @@ function methodSection(D) {
 // ---------------------------------------------------------------------------
 // Tabla de registros y descargas (historico-tabla.js)
 // ---------------------------------------------------------------------------
-/** Los filtros que sigue la tabla, en palabras. */
+const hazardWords = (s) => (s.peligro ? HAZARD_GROUPS[s.peligro]?.[0] || dl(s.peligro) : '');
+/** Qué cuenta la ficha de un lugar cuando hay filtros: sin decirlo, «no dejaron registros aquí» parecía de todos los peligros. */
+const filterNote = (D, s) => (s.evento || s.peligro || s.desde || s.hasta
+  ? html`<p class="hz-prof-filter small">Con los filtros de arriba, esta ficha cuenta solo: <strong>${filterWords(D, { ...s, area: '' })}</strong>.</p>` : '');
+
+/** Los filtros que siguen la tabla y la ficha, en palabras. */
 function filterWords(D, s) {
   const ev = { grandes: 'solo los grandes Niños', nino: 'cualquier Niño costero', nina: 'La Niña costera', neutro: 'años neutros' }[s.evento] || s.evento;
-  const hz = s.peligro ? (HAZARD_GROUPS[s.peligro]?.[0] || dl(s.peligro)) : '';
-  const parts = [s.area && areaName(D, s.area), hz, ev, (s.desde || s.hasta) && `temporadas ${s.desde || 'desde el inicio'} a ${s.hasta || 'hoy'}`].filter(Boolean);
+  const parts = [s.area && areaName(D, s.area), hazardWords(s), ev, (s.desde || s.hasta) && `temporadas ${s.desde || 'desde el inicio'} a ${s.hasta || 'hoy'}`].filter(Boolean);
   return parts.length ? parts.join(' · ') : 'sin filtros: todo el catálogo';
 }
 
