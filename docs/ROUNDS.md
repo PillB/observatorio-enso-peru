@@ -3,6 +3,368 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · La franja corta escondía que la DHN todavía evalúa un tsunami
+
+Lo halló la revisión automática del PR 276, ya fusionado, y se reprodujo con el boletín real de Kamchatka: con cinco peligros en
+rojo en los 25 departamentos y uno más por venir, la forma más corta de la franja de la portada decía de qué eran los rojos y
+dejaba la evaluación de la DHN dentro del detalle cerrado.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El código decía que lo de la DHN no se acorta nunca, pero la última forma (`conAlerta`) se escribió para una noche con alerta y no llevaba ninguna duda. La prueba al azar solo usaba boletines que ya tenían alerta | |
+| R1 | Meta: lo que falta por saber (la DHN evalúa, su boletín no se leyó, faltan fuentes) se ve siempre sin abrir nada | «con muchos rojos, lo que la DHN no ha dicho…» |
+| R3 | Ceden primero los rojos que vienen y después de qué peligros son los de ahora. La duda no cede | La misma y la prueba al azar, que ahora también usa boletines que evalúan |
+| R4 | Sigue entrando en un teléfono | `test_la_franja_cabe_en_un_telefono[evaluacion-de-tsunami-y-mas]` |
+
+## 2026-12-25 · La franja de la portada detuvo la publicación
+
+Al unir el cambio que sigue, la corrida que publica falló en `test_home_answers_before_the_freshness_panel_on_a_phone`: con
+los datos de ese día (cinco peligros en rojo) la franja nueva medía unos 240 px y el estado del ENFEN empezaba a 583 de 664. El
+sitio anterior siguió en línea, con sus niveles equivocados. Las pruebas del PR usan la publicación de prueba, que tiene pocos avisos.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | La franja contaba nombres de departamentos (más de diez, se dice cuántos). Con cinco peligros, sus títulos, lo que viene y las dudas ocupan más que los nombres. Además, el día con más avisos es el día en que no publicar cuesta más | La corrida 51763019885 |
+| R1 | Meta: que la franja quepa con cualquier combinación de avisos y no esconda ninguno | `CABEN` y las dos pruebas de abajo |
+| R2 | Rutas: quitar o aflojar la prueba (esconde el problema); bajar la franja bajo el ENFEN (el rojo deja de ser lo primero); o decir lo mismo de lo más completo a lo más corto y usar la primera forma que cabe. La tercera | |
+| R3 | Ceden en este orden: los nombres de los que vienen, las razones de la duda, los nombres de ahora donde hay más de tres. Todo está en el detalle, y su título lo dice. La alerta de tsunami de la DHN no se acorta | `avisos-hoy.test.mjs`: «si no cabe, dice cuántos» |
+| R4 | En el teléfono la portada ya no lleva la línea «Estados oficiales y mediciones recientes»: es un renglón menos antes de lo urgente | `test_la_franja_cabe_en_un_telefono` |
+| R6 | 1 500 combinaciones al azar: ninguna pasa de `CABEN` letras y ningún departamento falta en el detalle. En el navegador, cinco noches cargadas | «con cualquier combinación de avisos…» |
+
+## 2026-12-25 · El nivel es del lugar y del día, en todo el Boletín
+
+Ocho personas simuladas usaron todas las pestañas en copias locales. La que hizo de vecina de un departamento amarillo
+halló que «Cuándo» lo pintaba de rojo. Es un encargo del propietario (usar cada flujo hasta que quede limpio y buscar la
+causa), y era urgente: el Boletín publicado lo decía en ese momento.
+
+| Falla, con la edición N° 87 | Qué veía la persona | Prueba que falla sin el arreglo |
+|---|---|---|
+| Un nivel de otro lugar | «Cuándo» pintaba 19 departamentos de rojo; la tabla de la misma página decía 5. La fila de un departamento amarillo decía «Nivel 4» | `test_every_part_of_the_bulletin_gives_each_department_its_own_level` |
+| Un nivel de otro día | «Rojo hasta el sábado 26» en Cajamarca y La Libertad, donde el rojo terminaba el jueves 24. Lo mismo en el texto de WhatsApp | `test_until_is_the_end_of_that_level_in_that_department` |
+| Un plazo vacío | «Próximas 24 h» y «De 24 a 72 h» sin ningún departamento, con avisos vigentes por dos días más | `test_each_window_has_the_highest_level_of_its_hours` |
+| Los colores de ayer | El SENAMHI cambia a las 00:00 y la edición es de las 23:37: hasta el mediodía se veían los niveles del día anterior | `test_moments_give_at_each_hour_what_a_new_edition_would_give` |
+| Un aviso sin mapa para hoy | Con sus días de mapa terminados y la vigencia aún en curso, daba su nivel más alto a todo departamento que nombra | `test_a_warning_whose_map_days_are_over_gives_no_level_to_any_place` y su par en `zona.test.mjs` |
+| Un dibujo tomado por todo el departamento | Una franja de nivel 4 en el norte de Lambayeque ponía «Nivel 4» en todos sus distritos en «Mi zona» | `test_a_drawn_warning_covers_only_the_districts_of_its_drawing` |
+| El mapa y su filtro | En el mapa de alertas, los círculos de la versión B, las cuencas y el filtro «Rojo» usaban el nivel del aviso entero | `test_site_and_map_agree_with_the_bulletin_at_every_moment` |
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `AGENT.md`, sección 6: es la tercera vez. El 17 y el 18 de diciembre se arregló el color de cada departamento (primero por lugar, después por día), y cada arreglo tocó solo la parte que alguien había visto mal. Las demás siguieron con el nivel del aviso entero | La fila nueva de la sección 6 |
+| R1 | Meta: que ninguna parte del sitio dé a un lugar un nivel de otro lugar o de otro día. Puertas: G0b, G4, G6, G7 y G9. Roles: DOM, ADV, UXA y QRE | La tabla de arriba |
+| R2 | Una sola cuenta: tramos (desde, hasta, nivel) por aviso y departamento, y todo lo demás se lee de ahí (`enso/plazos.py`) | El mismo aviso real, el N° 533, contado aparte desde sus zonas (`_expected`) |
+| R3 | Rutas, abajo | Las mismas |
+| R4 | Cinco formas de fallar, abajo | Abajo |
+| R5 | `plazos.py` es nuevo. `timeline`, `segments` y `events` de `boletin.py` lo usan; `alertmap.js`, `boletin.js`, `zona.js` y `lib/zones.js` siguen la misma regla | Las mismas |
+| R6 | 70 mutaciones en `plazos.py`, `boletin.py`, `senamhi_idesep.py`, `boletin.js`, `zones.js`, `zona.js` y `alertmap.js`. En la primera pasada sobrevivieron 11 y en la segunda 12, casi todas en el mapa, y cada una dejó una prueba nueva. Queda una que no cambia ningún resultado: la hora con que se busca el fin de un nivel, porque a cada momento los avisos ya llegan sin los días que terminaron | `test_nivel_del_lugar.py`, `boletin.test.mjs`, `alertmap.test.mjs`, `zona.test.mjs` |
+| R7 | A la hora exacta de cada cambio y siete minutos después; un minuto antes y uno después del fin de cada nivel; un aviso sin fecha de fin; dos avisos del mismo nivel; una edición de antes, sin momentos; la pestaña abierta toda la noche | `test_nivel_del_lugar.py`, `boletin.test.mjs` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Rutas comparadas**
+
+| Decisión | Rutas | Elegida |
+|---|---|---|
+| Cómo tener los niveles de después de medianoche | Mover la actualización a las 00:10; calcular los niveles en el navegador; o dejarlos hechos en la edición de la noche | La tercera (T63). La primera no cubre los avisos que cambian a otra hora ni una corrida que falla; la segunda hace dos cuentas de lo mismo, que es la causa de esta falla |
+| Qué se dice cuando vence el último aviso de un departamento | Verde, «sin avisos»; o lo último, marcado como vencido | La segunda (T64): nadie volvió a mirar las fuentes |
+| El nivel del aviso cuando sus mapas no llegan al que dice la institución | El de los mapas; o el de la institución | El de la institución, y a cada departamento el de su zona. Solo baja si los mapas sí lo dieron un día que ya pasó |
+
+**Lo que hallaron las pruebas de navegador**, con la edición del 10 de noviembre servida hoy: con todos los avisos vencidos y
+sin una edición nueva, la frase del Boletín decía «Ningún departamento tiene avisos oficiales», y «Qué se viene», «Ninguna
+institución tiene hoy un aviso». Nadie había vuelto a mirar las fuentes: era la misma falsa calma que T64 quería evitar,
+dicha en otra parte de la página. Ahora las tres frases (resumen, «Qué se viene» y WhatsApp) dicen que los avisos de esta
+edición ya vencieron y que falta la próxima (`test_no_text_says_there_are_no_warnings_when_nobody_looked_again`). Además,
+con los plazos llenos, la ficha impresa pasaba a dos hojas; vuelve a caber en una, también con los 25 departamentos en
+los cuatro plazos y con la letra ancha.
+
+**Lo que halló la segunda revisión** (el mismo día, sobre `a474e801`; la terminó otra sesión con el código de ese commit):
+
+| Falla | Qué veía la persona | Prueba que falla sin el arreglo |
+|---|---|---|
+| «Verde» con avisos rojos | El filtro «Verde» del mapa listaba los avisos naranjas y rojos en los departamentos donde aún no empezaban | `alertmap.test.mjs`: «"Verde" no lista un aviso naranja o rojo que aún no empieza» |
+| Un lugar con un nivel ajeno, en las frases | «Nuevo aviso (nivel 4): lluvias en Amazonas, Áncash y Apurímac», en «Qué cambió», «Qué se viene», el correo y WhatsApp. Eran los tres primeros por orden, y ninguno estaba en rojo | `test_a_text_never_gives_a_warnings_level_to_a_place_that_does_not_have_it` |
+| Un departamento nombrado que desaparecía | Con los distritos del dibujo, el peligro extremo de incendios perdía Ica y Tacna (capa real) | `test_a_named_department_never_drops_out_of_a_drawn_warning` |
+| Un «Ahora» de ayer | Pasada la medianoche, WhatsApp decía «Cajamarca sube a rojo» y, bajo «Ahora», Cajamarca en naranja | `test_the_shared_text_after_midnight_says_since_when_and_drops_what_no_longer_holds` |
+| El rojo de mañana, callado o dicho como de hoy | El texto para compartir no decía qué departamentos llegan a rojo, y contaba como «en rojo» a los que aún no empiezan | `test_the_counts_say_which_ones_have_not_started_and_the_text_says_what_is_coming` |
+| El resumen del mapa | «El nivel más alto ahora: Nivel 4» con un aviso que hoy era naranja y rojo mañana | `alertmap.test.mjs`: «el resumen dice el nivel de hoy donde es hoy» |
+| Un día con el mapa vacío | La página volvía al nivel del aviso entero en todos los departamentos; el Boletín, no | `test_a_day_whose_map_covers_no_district_does_not_bring_back_yesterdays_level` |
+
+La pestaña abierta pasada la medianoche tiene ahora una prueba en el navegador
+(`test_the_bulletin_left_open_past_midnight_changes_by_itself`). 20 mutaciones más, todas detectadas.
+
+**Lo que hallaron la tercera y la cuarta** (una del Boletín y otra del mapa; las dos aprobaron con cambios y volvieron a
+confirmar los niveles y las fechas, con unos 2 300 avisos sintéticos contados aparte). Casi todo era lo mismo por el otro
+lado: un nivel correcto dicho de un modo que se lee como calma.
+
+| Falla | Qué veía la persona | Prueba que falla sin el arreglo |
+|---|---|---|
+| El rojo que viene, dicho como baja | «Lima baja de rojo a amarillo» la víspera de su rojo, y «sin avisos rojos ni naranjas» en el asunto del correo | `test_a_red_that_is_coming_is_never_told_as_going_down_or_as_calm` |
+| «Hasta el jueves» a secas | No decía que el viernes sigue en naranja, o que el rojo vuelve el sábado | `test_what_follows_the_level_of_today_is_said`, `boletin.test.mjs` |
+| Avisos sin nivel, callados | «0 en rojo, 0 en naranja, 0 en amarillo» con avisos vigentes sin nivel | `test_warnings_without_a_level_today_are_not_told_as_no_warnings` |
+| La copia sin mapas | La del INDECI devolvía al aviso el rojo de un día que ya pasó | `test_a_copy_without_maps_does_not_bring_yesterdays_red_back` |
+| «Varios niveles» | Un aviso del COEN con zonas en rojo iba detrás de un amarillo y se avisaba al día siguiente | `test_a_warning_whose_level_is_only_in_its_maps_goes_by_its_maps` |
+| Una fecha 9999-12-31 | Detenía el Boletín entero | `test_a_date_that_means_no_date_does_not_stop_the_bulletin` |
+| Dos zonas del mismo nivel que se pisan | Se borraban una a otra donde coinciden | `test_two_zones_that_overlap_do_not_erase_each_other_and_a_hole_stays_a_hole` |
+| Un dibujo roto | Dejaba sin zonas a todos los avisos | `test_a_broken_drawing_leaves_the_other_warnings_with_theirs` |
+| Los filtros del mapa | «Rojo · Próximas» no traía el rojo de mañana, y un departamento en naranja se anunciaba «sin avisos» con el filtro «Rojo» | `alertmap.test.mjs`: «"Rojo" con "Vigentes ahora"…» y «con un filtro, un departamento…» |
+| La etiqueta de un aviso | «Nivel 4 · Vigente» en un aviso que fue rojo solo ayer | `alertmap.test.mjs`: «un aviso rojo solo ayer…» |
+| La portada sin fuentes | Si ninguna fuente respondía, callaba el rojo que ya se sabía y que el mapa seguía mostrando | `avisos-hoy.test.mjs` |
+
+**Lo que halló la quinta**, sobre esos arreglos: aprobó con cambios. Los niveles y las fechas coincidieron con su propia cuenta en
+54 112 comparaciones del Boletín y 4 800 del mapa. Uno de los arreglos traía su propia falla: al decir bien que el rojo de hoy termina hoy, la
+franja de la portada callaba el mismo aviso cuando vuelve a rojo dos días después (`avisos-hoy.test.mjs`: «el rojo de hoy
+termina hoy aunque vuelva dentro de dos días»). También: el asunto del correo callaba el rojo de mañana si hoy había un
+naranja; «sube a rojo» se decía de un rojo que aún no empieza; el paso de amarillo a naranja no estaba en WhatsApp; y un
+hueco borraba lo que otra zona del mismo nivel cubre. Cada uno tiene su prueba en `test_nivel_del_lugar.py`.
+
+**Queda pendiente**, de antes de este cambio: el correo que junta varias ediciones (`consolidate`, n8n) vuelve a escribir
+«baja de rojo a amarillo» en la víspera de un rojo, y arreglarlo obliga a importar de nuevo los flujos; si `feed.json` no llega, «Mi zona» no lo distingue de un lugar sin avisos; «Mi
+zona» y la lista de Noticias no se repasan solas con el reloj; y una copia del INDECI sin zonas y sin número pinta en «Mi
+zona» todo el departamento. 56 mutaciones más: seis sobrevivieron al principio; cinco dejaron una prueba y una no cambia nada.
+
+### Decision red team
+
+1. Una cuenta única equivocada se equivoca en todas partes a la vez. Fixed: la prueba no usa esa cuenta; suma los niveles desde las zonas del aviso real con otro código, y exige lo mismo en el Boletín, el mapa, los círculos, las cuencas y el filtro, a cada hora en que algo cambia.
+2. Los momentos dicen para mañana lo que las fuentes dijeron anoche, y un aviso nuevo de la mañana no está. Fixed: el encabezado dice el corte y desde qué hora son los niveles; los momentos no quitan el aviso de edición vieja. Trade-off T63.
+3. El correo de las 7:00 lleva los niveles de las 23:37, no los de medianoche. Gap: lo arma n8n con otro programa y necesita su propia prueba de punta a punta; prueba propuesta: el correo de las 7:00 con la edición N° 87 dice 3 en rojo y no 5.
+4. Un aviso del INDECI (N° 357) llega sin nivel y con zonas que sí lo tienen: el aviso sale «Sin nivel» y sus departamentos con color. Gap: corregirlo en el lector, donde se asigna el nivel; prueba propuesta, el N° 357 con el nivel más alto de sus zonas.
+5. «Sin nivel para hoy» puede leerse como que ya pasó. Does not apply al Boletín, que lo pone en gris y no en verde. En «Mi zona» y Noticias lleva la explicación al lado («el aviso sigue vigente, pero sus mapas solo dan el nivel de días que ya pasaron»).
+
+## 2026-12-25 · Primera ronda automática: otras ocho fallas del sitio
+
+Encargo del propietario: cada 6 horas, usar el sitio como una persona, tratar de romperlo y arreglar lo que se halle. Un
+programa (`tools/rondas`, en su propio PR) dio 510 pasos al azar en una copia local con los datos publicados el 25 de
+diciembre, con la red cortada, archivos que no llegan y pantallas de teléfono. Aparte, una lectura del sitio en vivo
+buscó qué le falta a alguien con un aviso rojo. La más grave, un rojo escondido en «Mi zona», salió antes en su propio
+cambio (la entrada que sigue). Estas son las demás, todas reproducidas a mano.
+
+| Falla | Qué veía la persona | Prueba que falla sin el arreglo |
+|---|---|---|
+| La portada callaba | Con avisos rojos en 8 departamentos, la portada no decía nada de ellos | `test_la_portada_dice_el_rojo_en_la_primera_pantalla_del_telefono` |
+| Sitio muerto por un corte | Si `dashboard.json` no llegaba la primera vez, las pestañas cambiaban la dirección y no la página, hasta recargar a mano. Si el servidor no contestaba, «Cargando» para siempre | `test_el_boton_revive…`, `test_tocar_otra_pestana…`, `test_reintenta_sola…`, `test_un_servidor_que_no_contesta…` |
+| Una falla dicha como falta de datos | Sin `weekly.json`, Océano decía «Sin datos observados para este periodo»; sin las notas de los medios, Noticias no decía nada | `test_un_archivo_que_no_llega_se_dice_y_se_reintenta`, `test_un_corte_de_un_segundo_se_resuelve_solo` |
+| El toque en un gráfico | En un teléfono, tocar cualquier punto mostraba siempre el último mes | `test_el_cuadro_dice_el_mes_tocado_y_cabe` |
+| El cuadro del gráfico, cortado | El valor quedaba fuera de la pantalla y la página se ensanchaba de 390 a 415 px | La misma |
+| Pestaña mal marcada con mala red | El menú decía «Resumen» varios segundos en la dirección de otra pestaña | `test_el_boton_revive_el_sitio_en_la_pestana_pedida` |
+| Dos niveles para el mismo lugar | La tarjeta «Su lugar» de la portada decía «Naranja» con un aviso que en «Mi zona» era «Amarillo aquí, luego Rojo» | `zona.test.mjs`: «la tarjeta de la portada no dice un nivel menor» y «escribe el nivel de hoy y, aparte, el que viene» |
+| El nombre del sitio, tapado | A 320 y 370 px, y de 561 a 860 px, los botones tapaban «Observatorio»; a 360 px la cabecera crecía 24 px al llegar los botones y empujaba la página (CLS 0,09) | `test_el_nombre_no_queda_bajo_los_botones…` |
+
+También se corrigió «Los 1 datos de esta vista» y «Callao y Ica».
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `AGENT.md` sección 6: la fila de los niveles que se pintan sin haberse leído. La primera versión de la franja la repitió; ver «Lo que halló la revisión» | «si faltó una fuente, un nivel o la lectura es vieja, dice que no lo sabe» |
+| R1 | Meta: que un rojo se vea primero y que una falla de red se diga como falla de red. Puertas: G0b, G4, G6, G7 y G9. Roles: QRE, UXA, DOM, ADV y DSV | La tabla de arriba |
+| R2 | El nivel sale de las mismas funciones que el mapa de alertas (`prepare`, `depState`): la portada y el mapa no pueden diferir. El plazo de cada rojo, de las zonas del aviso en cada departamento. Los teléfonos ya estaban en el Asistente, con su fuente (gob.pe/547); ahora los dos leen la misma lista | «cuenta los departamentos en rojo de ahora», con el aviso N° 522 real, y «con los avisos reales del 24 de diciembre», con el N° 533 y el N° 1956 |
+| R3 | Rutas, abajo | Las mismas |
+| R4 | Cinco formas de fallar, abajo | Abajo |
+| R5 | `avisos-hoy.js` es nuevo; el resto son cambios en `app.js`, `zona.js`, `charts.js` y `app.css` | Las mismas |
+| R6 | 127 mutaciones de la franja y de la tarjeta «Su lugar», todas halladas. En cada versión sobrevivieron varias al principio, y cada revisión encontró otras que yo no había imaginado | Las de `avisos-hoy.test.mjs` y `zona.test.mjs` |
+| R7 | La página sin publicación, con una vacía, sin avisos, sin fuentes, con una fuente caída, con el aviso vencido o por empezar, a las 12 horas y un minuto de la lectura, con una copia de 36 horas y un minuto, y con la página abierta toda la noche | Las de `avisos-hoy.test.mjs`, `test_avisos_hoy.py` y `test_red_que_falla.py` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Rutas comparadas**
+
+| Decisión | Rutas | Elegida |
+|---|---|---|
+| Cómo decir que un archivo no llegó | Corregir el texto de cada vista (12 lugares, y el siguiente se olvida); o decirlo una vez en `load()`, por donde pasan todos | La segunda, con un botón que vuelve a pedirlo |
+| De dónde sale el rojo de la portada | Calcularlo al publicar; o en el navegador con `feed.json` | El navegador: un aviso puede empezar o vencer entre dos publicaciones. Cuesta bajar `feed.json` en la portada (T60) |
+| Qué dice la franja sin rojo | «No hay avisos en rojo»; nada; o cuántos leyó y que ninguno está en rojo | La tercera. La primera es falsa cuando algo no se leyó; con la segunda no se sabe si la página lo revisó |
+
+**Lo que halló la revisión.** Tres revisiones independientes vetaron la primera versión, y tenían razón. La franja decía
+«Ahora no hay avisos oficiales en rojo» en tres casos en que el sitio no lo sabía: con una amenaza de tsunami que su
+fuente publica sin departamento, con avisos cuyo nivel no se pudo leer (lo que pasó el 17 y 18 de diciembre) y con una
+lectura de varios días. Además daba un solo peligro por departamento (el rojo del río Chira en Piura no salía) y no decía
+quién dio el aviso ni hasta cuándo. Y la franja de «no llegó una parte de los datos» se iba antes de tiempo. Las pruebas
+de la primera versión no veían ninguno, porque se escribieron con los mismos supuestos que el código.
+
+**Lo que halló la segunda.** Dos de las tres volvieron a vetar, otra vez con razón:
+
+- Un solo plazo para cinco departamentos. La franja decía «hasta el sábado 26» y, en las zonas del aviso N° 533, el rojo
+  de Cajamarca y La Libertad termina el jueves 24 y el de Lambayeque, el viernes 25. Ahora cada departamento lleva el fin
+  de su rojo, y cada institución va en su línea: juntar dos plazos crea uno que nadie dio.
+- Se pintaba una vez. Abierta a las 22:34, a las 6:34 seguía diciendo que no había ninguno, con el rojo ya en vigor desde
+  medianoche. Ahora se repasa cada minuto con el archivo que ya tiene.
+- Una copia de seis días contaba como leída hoy, porque la fuente figura como «respondió». Ahora pasa a duda a las 36 horas.
+- Dos fuentes oficiales que no coinciden (`levelConflict`) y la DHN mientras evalúa un tsunami también son dudas.
+- «Su lugar» escondía el naranja de hoy detrás de «Amarillo aquí, luego Rojo». Ahora dice los dos.
+- Un río en rojo por poca agua salía como «Ríos e inundaciones», y un tsunami como «Sismo o tsunami».
+
+**Lo que halló la tercera.** Dos vetos más, y también con razón:
+
+- Un plazo que decía lo contrario de lo que pasaba. La víspera del aviso N° 533, Piura salía «hasta el jueves 24, 12:00»
+  por el aviso de 24 horas, y el N° 533, rojo allí hasta el sábado 26, no aparecía en ningún lado: la franja callaba todo
+  rojo futuro de un peligro que ya estaba en rojo. Ahora dice «hasta el jueves 24, 12:00, y sigue con otro aviso hasta el
+  sábado 26, 23:59».
+- La DHN «todavía evalúa» aunque su boletín siguiente ya hubiera dicho «no genera tsunami» o hubiera dado la alerta.
+  Ahora cuenta solo el de número más alto de cada sismo, y una alerta de la DHN va primero en la franja. Se prueba con los
+  ocho boletines reales de Kamchatka (2025) y Panamá (2026).
+- La duda por dos niveles distintos buscaba la palabra «rojo», y el mapa del SENAMHI escribe «Nivel 4». La prueba usaba
+  una etiqueta que ninguna fuente escribe; ahora compara con la tabla de `severity.py`.
+- Los rojos que vienen solo estaban en el detalle si ya había uno. Ahora van a la vista. La víspera, el peor caso hallado,
+  la franja mide 261 px en un teléfono de 390 × 664 y la tarjeta del ENFEN empieza a 614.
+- Una copia de los avisos de quebradas de más de 24 horas no puede traer uno vigente, y no ponía nada en duda hasta las 36.
+- Cada institución con su palabra: «Peligro extremo», «Nivel 4», «Amenaza de tsunami». La copia que difunde el INDECI de un
+  aviso del SENAMHI se nombra así. Las horas son fijas («jueves 24, 22:29») y no «hace 3 h», que envejece y repintaba.
+
+**Lo que halló la cuarta.** Las tres hallaron, cada una por su lado, la misma falla, creada por el arreglo anterior:
+
+- Si el boletín más nuevo de la DHN no se podía leer, borraba la alerta de tsunami del anterior y la franja quedaba azul:
+  «Este sitio no leyó ningún aviso oficial vigente». Solo la DHN termina una alerta, no una falla de lectura. Ahora la
+  alerta sigue y además se dice que el último boletín no se pudo leer. Los 213 boletines guardados se leen bien; la DHN
+  ya cambió una vez una frase y un boletín quedó sin nivel (`hazardparse.py`).
+- Con una alarma de la DHN, la caja era ámbar y la frase siguiente decía «Ninguno… está en rojo». Ahora la caja es roja y
+  dice «Ninguno de los otros».
+- «En rojo ahora: Lima. Llega a rojo: Lima» parecía un error: ahora dice «Otro aviso en rojo». Si solo se ven cuentas, el
+  título del detalle empieza por «Dónde». Una lectura de hace más de seis días lleva su mes.
+
+La quinta aprobó con cambios, ya hechos: una alerta tampoco la borra un boletín posterior que «todavía evalúa»; si la duda
+es de un tsunami, el enlace a la vista es el de la DHN y no los del SENAMHI y el INDECI; los rojos de ahora conservan sus
+nombres aunque los que vienen sumen más de diez; una alarma de la DHN lleva los teléfonos. Y por debajo de 360 px la
+cabecera dice «ENSO Perú» en vez de quedarse solo con el logo. La sexta pidió que, con otro peligro ya en rojo, el enlace a
+la DHN también quede a la vista: estaba solo dentro del detalle.
+
+La revisión automática del PR halló otra: Metodología y «Mi zona» pedían un archivo después de esperar otro. Si la persona
+se iba en el medio y ese archivo fallaba, la pestaña nueva decía que le faltaba uno que no usa
+(`test_lo_que_una_vista_pide_despues_de_irse_no_le_falta_a_la_otra`).
+
+Lo que se repite en las tres primeras revisiones: probé con avisos inventados, de una sola zona y un solo día, o de a uno. Los
+reales traen tres días con mapas distintos y se encadenan. Desde ahora la franja se prueba con los avisos rojos reales del
+24 de diciembre, juntos y en la víspera, y con los boletines reales de la DHN. La cuarta agrega otra: al arreglar «lo
+viejo no debe tapar lo nuevo», faltó preguntar qué pasa cuando lo nuevo no se lee.
+
+**Lo que halló la corrida completa en GitHub.** Tres fallas en 509 pruebas de navegador, que aquí pasaban:
+
+- La cabecera, otra vez. Sus equipos usan una letra 10 % más ancha, y a 360 px el botón de la versión tapaba el nombre. Una
+  persona con otra letra ve lo mismo. Al medir todos los anchos salió una falla más vieja y peor: entre 561 y 860 px
+  (tabletas, teléfonos echados) los botones con su texto tapaban «Observatorio ENSO Perú»: hasta unos 750 px con la letra
+  de este equipo, y hasta 860 con la ancha. Ahora van
+  solo con su ícono hasta 880 px. La prueba mide 20 anchos con las dos letras, y halló las cinco mutaciones del estilo.
+  La revisión siguiente halló que ese arreglo traía su propia falla: entre 375 y 399 px la cabecera volvía a crecer 6 px al
+  llegar los botones (CLS 0,104; el límite es 0,1). Ahora el alto no depende de si el nombre se parte en dos renglones, y
+  la prueba de la cabecera lo exige en cada ancho.
+- Una prueba vieja cortaba una sola petición y esperaba ver «No disponible». Ahora el sitio la repite solo y ese corte ya no
+  se ve; la prueba corta las dos y sigue exigiendo que el archivo cargue sin recargar la página.
+- El tutorial se quedó 30 segundos en el paso 12 de «Memoria de desastres». Gap: no se pudo repetir, ni con esa letra, ni con
+  el procesador seis veces más lento, ni en 60 corridas con el equipo saturado. En ese lapso la página casi no contestó a la prueba, así que parece un equipo
+  ocupado y no una espera sin fin, pero no está demostrado. Si vuelve a salir se trata como falla del tutorial.
+
+Gap: un boletín de la DHN que no trae la hora del sismo lleva la hora en que se leyó, y con el archivo lleno puede quedar
+solo, sin la cancelación que vino después. No pasa con los datos de hoy. Va con el cambio de los tsunamis, que toca ese
+lector (`sourcefeed.py`); prueba propuesta: los seis boletines de Kamchatka con el archivo lleno.
+
+### Decision red team
+
+1. «Rojo en 8 departamentos» se puede leer como lluvias en los ocho, y Lima estaba en rojo por incendios forestales. Fixed: la franja agrupa por peligro («dice de qué es cada rojo»).
+2. El rojo es de una parte del departamento y la gente entiende que es todo. Fixed: dice «en zonas de» y enlaza el mapa. Gap: no se ha probado con personas. Prueba propuesta: cinco personas, en su teléfono y con un rojo en curso, contestan «¿hay un aviso rojo donde vive, de qué y quién lo dio?», con la franja y sin ella.
+3. Los avisos de «precipitaciones para 24 horas» del SENAMHI llegan sin peligro asignado (`hazards: []`). Fixed para la franja, que lo busca en el título. Gap: falta corregirlo en el lector (`news.hazards`), porque también quita la etiqueta en Noticias; cambia el Boletín, así que va en su propio cambio. Un aviso con varios peligros (lluvias y viento) sale con el que deja menos tiempo: Trade-off T62.
+4. La franja llega después de la cabecera, puede empujar la página y bajar el estado del ENFEN. Fixed: en un teléfono el detalle empieza cerrado y el estado sigue en la primera pantalla; con los datos del día empuja 20 px a 390 px y 43 px a 360 px (CLS menor de 0,02; el límite es 0,1).
+5. La página abierta de otras vistas («Mi zona») también queda con la hora en que se abrió. Gap: va en la próxima ronda; prueba propuesta, la misma de la portada con el reloj adelantado ocho horas.
+
+## 2026-12-25 · Dengue: qué distritos mirar primero
+
+Encargo del propietario: los proyectos de ciencia de datos conversados con especialistas, con un modelo de teoría, pruebas hacia
+atrás en varios periodos y el registro de lo dicho contra lo ocurrido. Este es el del dengue: los especialistas dijeron que un mapa
+de casos no les alcanza para decidir. El método y sus cifras están en [dengue](tablero/dengue.md). Este PR trae los datos; la línea y
+la página van en otro.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Fallas pasadas que toca (`AGENT.md`, sección 6): una fuente que cambia de forma en silencio, un vacío leído como «no hay», y cifras a medio llegar. Por eso cada lectura se suma contra la tabla nacional y «sin casos» se distingue de «no respondió» | `test_tablero_dengue.py` |
+| R1 | Meta: decir dónde se esperan más casos y dónde puede empezar un brote, y ganar al mapa de casos en lo segundo. Puertas: G0, G0b, G1, G1b (dos fuentes nuevas), G2, G3a, G3b, G5, G6 y G7; con la página se abrirá G4. Roles: ARC, QRE, SEC, PRL, ADV, UXA, DOM y DSV | `test_tablero_dengue_entrena.py` |
+| R1, G0b | Gap: la necesidad sale de una conversación con especialistas del equipo, sin fecha ni decisión concreta anotadas. No se sabe cuántos distritos puede atender quien use la lista. La prueba chica que lo resolvería: mostrarla a tres personas que deciden dónde intervenir y preguntar qué harían distinto que con el mapa de casos | Sin prueba: falta esa conversación |
+| R2 | Cinco temas leídos y sus citas comprobadas por dos revisores aparte: de 70 hallazgos, 47 se confirmaron, 20 se corrigieron, 1 se refutó y 2 no se pudieron comprobar. Lo más parecido (Singapur y la costa norte del Perú) da poco margen sobre los casos recientes, y más en los inicios | Sin prueba: es lectura |
+| R3 | Diez rondas de rutas, abajo | Las fechas de 2021 a 2026 de `den_modelo.json` |
+| R4 | Diez formas de fallar, abajo | Abajo |
+| R5 | Lector, modelo, listas, registro de aciertos y corrida diaria | Las del PR |
+| R6 | 216 errores puestos a propósito, y las pruebas detectan todos. De los primeros 108, 4 pasaron sin que nada fallara (muchas semanas buenas tapaban las malas, los avisos del juicio no llegaban al documento, el umbral de los inicios y una condición que sobraba). Tras cada revisión se sumó al menos uno por cada límite nuevo | Las mismas |
+| R7 | Un ajuste de temperatura con error de 10 °C tomaba 0,0 °C por dato faltante; ahora se equivoca en 0,75 °C. La fórmula del ajuste ignoraba un tope; corregida, el resultado no cambió | `test_tablero_dengue_entrena.py` |
+| R7, revisión | Seis revisores en sesiones aparte vetaron cuatro puertas (G2, G3b y dos veces G5). Otros seis, sobre lo corregido, vetaron una (G6). Otros seis, sobre eso, ninguna, y un repaso corto de cinco tampoco. Lo que encontraron y cómo quedó, abajo | Abajo |
+| R8 | Informe en el PR. Sin verificar: el acierto con listas publicadas de verdad, que recién se puede medir desde el 6 de febrero de 2027; y el primer cambio de año | Sin prueba: es un informe |
+
+**Rondas de R3**
+
+| Ronda | Pregunta | Respuesta |
+|---|---|---|
+| 1 | ¿Sirve un índice con pesos fijos de casos, agua, pobreza y clima? | No: sus 50 primeros captan 3,9 % de los casos; los del mapa, 69,9 % |
+| 2 | ¿Un modelo gana al mapa de casos? | En los distritos con más casos, por 1 a 2 puntos; en los inicios, por 7 a 13 |
+| 3 | ¿Suman el agua del censo, la lluvia y la temperatura del momento? | No de forma estable: el signo de la lluvia cambia de un año a otro |
+| 4 | ¿Y los cortes de agua de la SUNASS? | No se ve asociación en las semanas siguientes |
+| 5 | ¿Un modelo de teoría pierde contra árboles de decisión? | Empata en casos y pierde hasta 5 puntos en inicios |
+| 6 | ¿Y de la quinta a la octava semana? | La ventaja crece, pero el rango es muy ancho: no se ofrece |
+| 7 | ¿Aguanta el atraso de la notificación y las casillas tapadas? | Sí: cambia menos de un punto en casos y hasta dos en inicios |
+| 8 | ¿Y con el brote de noviembre y diciembre? | Gana al mapa (63,7 contra 56,6 %), pero su número se queda corto |
+| 9, tras la primera revisión | ¿Cuánto acierta la lista «puede empezar» tal como se publica, y no otra de 50 distritos? | Encuentra 55,6 % de los inicios, no el 59,5 % que decía el documento. Contra un mapa de dos semanas gana en 2023 y 2024; los demás años no hay una diferencia clara |
+| 10, tras la segunda | ¿Y si «más casos» solo tiene distritos que ya tienen 10 casos, para que ninguno salga en dos listas? | Capta 68,1 % en vez de 68,4 %, con menos distritos en semanas tranquilas, y su ventaja sobre los mapas no cambia (2,1 y 0,8 puntos) |
+
+**Lo que encontró la revisión**
+
+| Hallazgo | Cómo quedó | Prueba |
+|---|---|---|
+| Un salto falso de la fuente se publicaba sin aviso, y su corrección se rechazaba después | Una lectura que cambia más de lo creíble espera a que tres cortes la repitan (T78); el salto de un solo distrito se avisa | `test_un_salto_que_dura_un_dia_no_entra_y_su_correccion_si`, `test_un_distrito_que_se_dispara_se_avisa` |
+| Si fallaban las pruebas o la subida, no se abría ninguna incidencia | Un trabajo aparte mira la rama, no lo que armó la corrida; y el vigilante de cada 6 horas mira también el sitio | `test_que_falla_llega_a_la_vigilancia`, `dengue-vigila.test.mjs` |
+| Las cifras no traían su intervalo ni su número de casos, y la de «puede empezar» era de otra lista | Todas salen de `den_modelo.json`, con intervalo, y miden la lista que se publica | `test_la_lista_publicada_se_cuenta_entera` |
+| «Baja» acertó 43 de cada 100 veces en 2026 | Ya no se dice si un distrito sube o baja | `docs/tablero/contrato/dengue.schema.json` no lo admite |
+| Unos 50 distritos con 10 casos o más no salían en ninguna lista | Lista `otros` | `test_mas_casos_y_otros_tienen_a_todos_los_que_ya_tienen_casos` |
+| De lo pronosticado se podía deducir un conteo de 1 a 4 | El modelo ya no lo recibe | `test_restar_no_revela_lo_que_se_tapo` |
+| En enero, las listas de diciembre quedaban sin comprobar para siempre | El año se cierra con el Observatorio, y una lista que ya no se puede comprobar se cuenta como perdida | `test_cerrar_el_anio_completa_diciembre_y_apaga_el_aviso` |
+| La vigilancia del acierto solo miraba los casos, contra el mapa más fácil y con toda la historia junta | Mira casos y brotes, contra el mejor de los dos mapas y en las últimas doce semanas | `test_se_juzga_lo_de_ahora_y_no_lo_de_antes` |
+| Faltaba el crédito de la temperatura (ERA5-Land) | En los documentos y en las licencias | `test_los_ejemplos_del_contrato_son_lo_que_escribe_el_programa` |
+
+**Lo que encontró la segunda revisión, sobre lo corregido**
+
+| Hallazgo | Cómo quedó | Prueba |
+|---|---|---|
+| Veto: en semanas tranquilas un distrito podía salir en dos listas, el contrato nuevo lo rechazaba y la lista se habría congelado meses. Pasaba en 256 de 413 semanas desde 2019, y no en la muestra, que es del pico | Las listas ya no comparten distritos y se midieron de nuevo | `test_una_semana_tranquila_tambien_se_publica` |
+| Una carga falsa repartida en dos semanas, o un distrito borrado, pasaban sin aviso | Cada distrito se compara con su lectura anterior: `den-salto` y `den-borrado` | `test_una_carga_repartida_en_varias_semanas_se_avisa_siete_dias`, `test_un_distrito_que_desaparece_se_avisa` |
+| El aviso de un cambio grande duraba una corrida, y su incidencia se cerraba sola | Se guarda con su corte y dura siete días; la incidencia solo la cierra una corrida que terminó bien | La misma, y `dengue-vigila.test.mjs` |
+| Lo leído y lo sellado se guardaban aunque la lista no cumpliera su contrato | Se deshace todo lo de esa lectura; el año cerrado se conserva | `test_si_la_lista_no_cumple_su_contrato_no_queda_nada_de_esa_lectura` |
+| Tras unos días con la fuente caída, la vigilancia culpaba al sitio | Mira desde cuándo la rama tiene una lista más nueva que la del sitio | `dengue-vigila.test.mjs` |
+| Dos años después, lo comprobado salía como perdido | Se leen todos los años del archivo | `test_lo_comprobado_hace_dos_anios_se_sigue_contando` |
+| 13 de 38 errores nuevos puestos a propósito no hacían fallar nada | Pruebas en cada límite | Las del PR |
+| Cifras que decían de más: los mapas de noviembre se midieron sin los conteos de 1 a 4, y «le ganó por poco» en años que perdió | Corregidas en [dengue](tablero/dengue.md), con lo que no se puede rehacer dicho aparte | Sin prueba: es texto |
+
+**Lo que encontró la tercera, sin vetos**
+
+| Hallazgo | Cómo quedó | Prueba |
+|---|---|---|
+| Borrar las cuatro últimas semanas de 7 de los 50 distritos no avisaba: Trujillo y Chiclayo salían de la lista en silencio. Se comparaban las doce semanas juntas, y pesan más las últimas | Se comparan también las cuatro últimas: con tres o cuatro borradas avisan los 50 | `test_un_cambio_en_las_cuatro_ultimas_semanas_se_avisa_aunque_las_doce_no_cambien_tanto` |
+| Si la sala seguía en diciembre después de cerrar el año con el Observatorio, la corrida se caía con un error del programa | La lectura vieja se rechaza por su nombre y no pisa el año cerrado | `test_un_corte_de_diciembre_no_vuelve_a_abrir_un_anio_cerrado` |
+| Del 13 al 15 de enero podía no haber lista: el cierre contaba las semanas terminadas, y el modelo solo usa las que llevan cuatro días así | Los dos cuentan igual (`usables`) | `test_el_anio_se_cierra_solo_cuando_falta_y_ya_se_puede` |
+| Del 6 al 12 de enero la lista sale con un corte nuevo y casos de diciembre | Aviso `den-semana-vieja` | `test_un_corte_nuevo_con_semanas_viejas_se_avisa` |
+| Una corrección de todo el país daba 140 avisos y una incidencia más larga de lo que GitHub admite | Se nombran los diez distritos que más cambiaron y se cuentan los demás | `test_si_cambian_muchos_distritos_se_nombran_los_diez_mayores` |
+| Con una o dos semanas del año, comparar distritos avisaba de unos seis sin motivo | Primero se dejó de comparar hasta la cuarta semana; el repaso lo cambió, abajo | `test_con_pocas_semanas_del_anio_se_pide_mas_diferencia` |
+| Tras ocho días sin fuente, una carga en las dos semanas nuevas pasaba sin aviso | El salto se busca en las dos últimas semanas | `test_una_carga_en_las_dos_ultimas_semanas_tambien_se_avisa` |
+| La alarma de «más casos» se había medido contra mapas con los conteos completos, y el registro guarda mapas sin los de 1 a 4. En semanas tranquilas uno de ellos es la misma lista | Las dos cifras se dicen, y también que esa alarma no prueba que la lista le gane a un mapa | Sin prueba: es texto |
+| Un libro del Observatorio con otra forma se habría bajado dos veces al día, y una orden vieja de Actions («##[») pasaba al registro | Cualquier tropiezo al leerlo deja su nota, y el texto de fuera se limpia | `test_un_libro_que_cambio_de_forma_tampoco_se_baja_dos_veces`, `test_lo_que_diga_la_fuente_no_da_ordenes_a_la_corrida` |
+| Cuatro errores puestos a propósito y uno en el flujo no hacían fallar nada | Una prueba para cada uno | Las del PR |
+
+**Lo que encontró el repaso corto, sin vetos**
+
+| Hallazgo | Cómo quedó | Prueba |
+|---|---|---|
+| Al dejar de comparar distritos en enero, borrarle a uno sus semanas de 2027 no avisaba en ninguno de los 50, y 40 salían de la lista | Se compara siempre, y con menos de cuatro semanas se piden 200 casos de diferencia si pierde y 500 si gana. Son los límites con que dos lecturas de diciembre a ocho días no avisan nada; con otras no se ha probado | `test_con_pocas_semanas_del_anio_se_pide_mas_diferencia` |
+| Borrar las dos últimas semanas de 8 de los 50 no avisaba, y T78 no lo decía | Se miran también las dos últimas, con esos mismos límites: queda uno. Lo que sigue sin avisarse está en T78, con sus cifras | `test_un_cambio_en_las_dos_ultimas_semanas_se_avisa` |
+| Con el año cerrado por el Observatorio, una lectura de enero con fecha nueva y una semana menos tumbaba la corrida | Se rechaza: no puede ir detrás de lo guardado, venga de la sala o del Observatorio | `test_un_corte_de_diciembre_no_vuelve_a_abrir_un_anio_cerrado` |
+| Tres clases de libro roto se seguían bajando dos veces al día. Y un libro cortado por la red, que con pedirlo otra vez se arregla, dejaba bloqueada esa edición | Uno que llega cortado se pide de nuevo. Con uno que llega entero, sea cual sea el tropiezo, queda la nota | `test_un_libro_que_llego_cortado_no_cuenta_como_libro`, `test_un_libro_que_cambio_de_forma_tampoco_se_baja_dos_veces` |
+| «Que la primera alarma no suene dice que el modelo no se dañó»: en semanas tranquilas no dice nada | Corregido, con lo que pasa si el orden del modelo se cambia al azar | Sin prueba: es texto |
+| Los diez distritos nombrados no eran siempre los que más cambiaron, y un error en ese orden no hacía fallar nada | Se ordenan por su cambio mayor | `test_el_que_mas_cambio_en_doce_semanas_se_nombra_primero`, `test_si_cambian_muchos_distritos_se_nombran_los_diez_mayores` |
+| Si un distrito saltaba otra vez un mes después, con la incidencia abierta no se decía | El aviso lleva la fecha de la semana que saltó | `test_una_carga_en_las_dos_ultimas_semanas_tambien_se_avisa` |
+
+Al escribir las pruebas de la primera revisión aparecieron dos fallas más: el vigilante del sitio medía la edad de la lista de la rama, que se rehace dos veces al
+día, y no habría avisado nunca; y solo se comparaban diez de las doce semanas que mira el modelo.
+
+### Decision red team
+
+1. Los 50 primeros son los distritos grandes que todos conocen: ahí el modelo gana apenas 2,1 puntos al mapa de cuatro semanas y 0,8 al de dos. Does not apply: por eso hay dos listas, y la segunda es la que el mapa no contesta.
+2. La mayoría de los marcados en «puede empezar» no tendrá un brote, y quien la use dejará de creerle. Trade-off T75.
+3. En un año sin precedente el modelo extrapola y se queda corto. Fixed: cada número va con su rango, no se da un total esperado del país y dos códigos avisan si el rango o el orden fallan (`test_se_avisa_si_un_mapa_de_casos_acierta_mas`, `test_se_avisa_si_el_rango_no_se_cumple`).
+4. Un departamento deja de notificar y su distrito baja en la lista, justo cuando está saturado. Fixed: `den-silencio` (`test_un_departamento_que_se_calla_se_avisa`). Un distrito que pierde la mitad de sus casos ya leídos también se avisa (`den-borrado`). Gap: uno que deja de notificar semanas nuevas dentro de un departamento que sigue no se detecta. Se midió: de 3 559 semanas con 50 casos o más, en 1,5 % los casos cayeron a menos de 40 %, y solo una de cada 40 de esas caídas rebotó, así que casi siempre son bajas de verdad.
+5. La tabla del atraso sale de una sola semana de un brote grande. Fixed: con otra tabla cambia uno de los 50 primeros como mucho, y `cortes.json` guarda cada corte. Gap: el atraso propio de cada departamento, que se podrá medir con unos meses de archivo.
+6. Si se fumiga donde la lista dice, ahí habrá menos casos y parecerá que falló. Gap: hace falta un registro de lo que se hizo en cada distrito, y no existe.
+7. Contradice al puntaje por departamento que otra persona del equipo propuso. Does not apply: aquel ordena departamentos por peligro, daños y capacidad; este, distritos por casos esperados. La página dirá qué ordena.
+8. Con los datos publicados se descubre un número de 1 a 4 casos. Fixed: las casillas se tapan antes del cálculo, así que con los archivos de este programa ni una resta ni lo pronosticado las descubren (la página del CDC sí las da), y no se guarda la semana que corre, cuando el total del país podría deberse a pocos distritos (`test_restar_no_revela_lo_que_se_tapo`, `test_el_archivo_no_guarda_la_semana_que_corre`).
+9. La forma del modelo se eligió con los mismos años que se muestran, así que su ventaja está inflada. Gap: la página lo dice, y solo lo resuelve el registro de lo pronosticado, desde febrero de 2027.
+10. Quien ya mira un mapa de dos semanas gana poco: fuera de 2023 y 2024 no hay una diferencia clara. Gap: se dice con sus cifras por año. Si con las listas de verdad encuentra menos brotes que un mapa, una incidencia lo dice; en «más casos» esa alarma casi no puede sonar, y también se dice.
+
 ## 2026-12-25 · Los avisos del SENAMHI que el sitio no mostraba
 
 Encargo del coordinador, urgente: faltaba el aviso rojo 537 (lluvias en Arequipa, Moquegua y Tacna desde el 26). Al medirlo

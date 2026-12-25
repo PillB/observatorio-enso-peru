@@ -163,22 +163,24 @@ def test_a_network_blip_does_not_leave_a_file_unavailable_until_reload(site, bro
     ctx, pg = _ctx(browser)
     fails = {"n": 0}
 
-    def once(route):
-        if fails["n"] == 0:
+    # Los dos intentos de esa lectura: el segundo, medio segundo después, lo hace el sitio solo (``fetchPub``), y un
+    # corte más corto que eso ya no se ve (test_red_que_falla.py).
+    def twice(route):
+        if fails["n"] < 2:
             fails["n"] += 1
             route.abort()
         else:
             route.continue_()
 
     try:
-        go(pg, base, "")
-        pg.route(re.compile(r".*/data/feed\.json.*"), once)
+        go(pg, base, "datos")  # una pestaña que no pide los avisos: el inicio ya los lee para decir qué está en rojo
+        pg.route(re.compile(r".*/data/feed\.json.*"), twice)
         go(pg, base, "noticias")
         expect(pg.locator("#news-body")).to_contain_text("No disponible en esta publicación")
         go(pg, base, "costero")
         go(pg, base, "noticias")
         expect(pg.locator("#news-body .feed").first).to_be_visible(timeout=15000)
-        assert fails["n"] == 1
+        assert fails["n"] == 2
     finally:
         ctx.close()
 
