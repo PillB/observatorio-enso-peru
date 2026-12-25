@@ -333,6 +333,10 @@ async function confirm(request, env, url, db) {
   return json({ ok: true });
 }
 
+/** Lo mismo para una clave dañada, de otro uso o de una suscripción que ya no está: no dice cuál de las tres es, y no
+ * dice que se borró algo si no se borró. */
+const NOT_REMOVED = 'Con este enlace no se borró nada: está incompleto o es de una suscripción que ya no existe. Si le siguen llegando boletines, use «Darse de baja» del último que recibió.';
+
 async function unsubscribe(request, env, url, db) {
   const ct = (request.headers.get('Content-Type') || '').toLowerCase();
   let t = url.searchParams.get('t');
@@ -345,11 +349,11 @@ async function unsubscribe(request, env, url, db) {
     const body = (await request.text()).slice(0, 200);
     if (!/(^|&)List-Unsubscribe=One-Click(&|$)/.test(body)) return fail(400, 'Falta List-Unsubscribe=One-Click.');
   }
-  const row = await fromToken(env, db, 'baja', t);
-  if (row) await db.prepare('DELETE FROM boletin_subs WHERE id = ?').bind(row.id).run();
-  // Responde bien aunque ya no estuviera: la baja es idempotente y no dice si una dirección estaba en la lista.
-  if (row || /^[0-9a-f]{32}[A-Za-z0-9_-]{43}$/.test(t || '')) return json({ ok: true });
-  return fail(404, 'El enlace no es válido. Cópielo entero desde el correo.');
+  // También con la clave de preferencias: esa página ofrece «Borrar mis datos y darme de baja».
+  const row = (await fromToken(env, db, 'baja', t)) || (await fromToken(env, db, 'preferencias', t));
+  if (!row) return fail(404, NOT_REMOVED);
+  await db.prepare('DELETE FROM boletin_subs WHERE id = ?').bind(row.id).run();
+  return json({ ok: true });
 }
 
 async function prefs(request, env, url, db, method) {

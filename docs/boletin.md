@@ -245,7 +245,8 @@ estado no se guarda si Gmail falla): `n8n/test/e2e-boletin.sh n8nio/n8n:2.44.4 /
 Cualquiera puede suscribirse desde la pestaña (**Recibir por correo**): pone su correo, elige frecuencia y,
 si quiere, departamentos, y acepta el aviso de privacidad. Nada se activa hasta que pulsa **Confirmar** en el correo
 que le llega (doble confirmación). Cada correo trae **Cambiar preferencias** y **Darse de baja**; la baja borra la
-fila al momento.
+fila al momento, igual que «Borrar mis datos» en la página de preferencias. Un enlace dañado, o el de una suscripción
+anterior a la de ahora, responde que no se borró nada y manda a usar el del último correo.
 
 | Riesgo | Qué lo evita |
 | --- | --- |
