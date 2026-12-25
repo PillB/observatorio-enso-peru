@@ -292,10 +292,11 @@ def _places(it: dict) -> tuple[list[str], list[str], bool]:
     return deps, fine, approx and bool(deps)
 
 
-def _named(it: dict) -> list[str]:
-    """Los departamentos que la entrada nombra uno por uno; «en la costa y la sierra» no nombra a ninguno."""
+def _text_deps(it: dict, *without: str) -> list[str]:
+    """Los departamentos que dice el texto de la entrada. Nunca los que se tomaron de las zonas del aviso (``zonas``), que los
+    dicen los mapas; con ``"region"``, solo los que nombra uno por uno, y no los de «la costa y la sierra»."""
     places = (it.get("geo") or {}).get("places") or []
-    return sorted({str(p.get("code"))[:2] for p in places if p.get("method") != "region"} & set(DEP_NAMES))
+    return sorted({str(p.get("code"))[:2] for p in places if p.get("method") not in ("zonas", *without)} & set(DEP_NAMES))
 
 
 def _river(it: dict) -> str:
@@ -493,7 +494,7 @@ def _late_rivers(items: Optional[list[dict]], now: datetime) -> list[dict]:
     """Los avisos de ríos que otro canal repitió y ya no están activos: siguen valiendo para el del mismo número."""
     late = [it for it in items or [] if corroboracion.river_number(it) and phase(it, now) == "reciente"]
     gone = {"id": None, "phase": "reciente", "from": None, "until": None, "depRanks": {}}
-    return [w for it in late for w in _witnesses(it, {**gone, "deps": _places(it)[0], "said": _places(it)[0]})]
+    return [w for it in late for w in _witnesses(it, {**gone, "deps": _places(it)[0], "said": _text_deps(it)})]
 
 
 def _unread_channels(group: dict, sources: list[dict]) -> list[str]:
@@ -532,7 +533,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         av = it.get("aviso") or {}
         key = f"senamhi-aviso-{av.get('year')}-{av.get('num')}" if av.get("num") else str(it.get("id"))
         zf = zone_fields(it, now)
-        said, deps = deps, _zone_deps(zf.pop("_levels"), deps)
+        deps = _zone_deps(zf.pop("_levels"), deps)
         sev = it.get("severity") or {}
         ev = {
             "key": key, "id": it.get("id"), "institution": it.get("institution"), "issuer": issuer_of(it), "alsoBy": [],
@@ -543,7 +544,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             "kind": it.get("kind"), "phase": ph, "from": iso((it.get("valid") or {}).get("from")),
             "until": iso((it.get("valid") or {}).get("until")), "date": iso(it.get("date")), "deps": deps,
             "places": fine[:8], "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
-            "said": said, "named": _named(it), **zf,
+            "said": _text_deps(it), "named": _text_deps(it, "region"), **zf,
         }
         wits += _witnesses(it, ev)
         old = merged.get(key)

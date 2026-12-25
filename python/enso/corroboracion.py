@@ -37,7 +37,7 @@ ITS = {"del SENAMHI": {MAPS: "sus mapas", TABLE: "su tabla de avisos", TELEGRAM:
 LEVEL_SOURCES = frozenset({MAPS, TABLE})
 #: Feed → canal, por el comienzo de su id. Las capas del SENAMHI salen de su GeoServer o de la copia del INDECI
 #: (GEOSINPAD) según cuál responda: son el mismo dato y cuentan como un canal.
-CHANNELS = (("senamhi-telegram", TELEGRAM), ("senamhi-", MAPS), ("indeci-", PORTAL),
+CHANNELS = (("senamhi-telegram", TELEGRAM), ("senamhi-avisos", TABLE), ("senamhi-", MAPS), ("indeci-", PORTAL),
             ("dhn-", "el sitio de la DHN"), ("igp-", "el sitio del IGP"), ("ptwc-", "los mensajes del PTWC"))
 #: Cada aviso hidrológico es de una estación: dos con distinto número no son el mismo, aunque sean del mismo río.
 _RIVER_NUMBER_RE = re.compile(r"aviso hidrol[óo]gico N° ?(\d+)", re.I)

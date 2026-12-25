@@ -726,6 +726,25 @@ def test_a_level_borrowed_from_the_table_is_not_a_second_reading():
     assert _event(_news([portal, borrowed]), "alert-portal")["alone"] == {"15": "el portal del INDECI"}
 
 
+def test_a_warning_read_from_the_list_has_been_read_only_there():
+    """Un aviso que nadie difundió y que se lee de la lista del SENAMHI: su canal es la lista, no los mapas, y la fila de
+    la que salió no lo respalda."""
+    row = {**_fake_telegram(_row()), "id": "alert-lista", "source": "news-senamhi-avisos"}
+    ev = _event(_news([row]), "alert-lista")
+    assert (ev["channels"], ev["alone"]) == ([B.corroboracion.TABLE], {"15": B.corroboracion.TABLE})
+
+
+def test_places_taken_from_the_maps_are_not_places_the_text_named():
+    """Los departamentos que una entrada toma de las zonas del aviso (``zonas``) los dicen los mapas: el rojo que ella
+    escribe sin decir dónde no respalda el rojo de Lima de otro canal, que los mapas dejan en naranja."""
+    portal = _fake_telegram(id="alert-portal", source="news-indeci-avisos", institution="INDECI")
+    def backed_by(method):
+        geo = {"places": [{"code": "15", "method": method}]}
+        message = _fake_telegram(geo=geo, detail=_maps("1", {"2": ["150101"]}))
+        return _event(_news([portal, message]), "alert-portal")["alone"]
+    assert backed_by("texto") == {} and backed_by("zonas") == {"15": "el portal del INDECI"}
+
+
 def test_a_coen_bulletin_counts_as_its_own_channel_but_not_its_borrowed_zones():
     """El portal del INDECI es otro canal: con el mensaje del SENAMHI, dos. Las zonas que el boletín toma prestadas de la
     capa del SENAMHI (sin ``map``) no son otra lectura, aunque un día traigan el fenómeno: solo, es un canal."""
