@@ -43,7 +43,7 @@ export class Geografia {
     const limites = [...DEL_RECUADRO, depto].map((d) => this.acerca(d));
     try {
       const pais = await this.trae('assets/peru-map.json');
-      if (!pais.departments || !pais.points) throw new Error('assets/peru-map.json: llegó incompleto');
+      if (!pais?.departments || !pais.points) throw new Error('assets/peru-map.json: llegó incompleto');
       this.pais = pais;
     } catch (e) {
       this.falla = e.message;
@@ -56,7 +56,9 @@ export class Geografia {
   async acerca(depto) {
     if (!depto || this.bordes[depto]) return;
     try {
-      this.bordes[depto] = (await this.trae(`assets/distritos/${depto}.json`)).districts;
+      const { districts } = await this.trae(`assets/distritos/${depto}.json`);
+      if (!districts) throw new Error('llegó incompleto');
+      this.bordes[depto] = districts;
       this.sinBordes.delete(depto);
     } catch {
       this.sinBordes.add(depto);

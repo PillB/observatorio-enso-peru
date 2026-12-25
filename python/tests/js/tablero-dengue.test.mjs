@@ -173,8 +173,11 @@ test('sin el mapa del país se sabe por qué; sin los límites de un departament
   await g.acerca('20');
   assert.deepEqual([[...g.sinBordes], pedidos.filter((x) => x.includes('20.json')).length], [[], 2]);
   assert.deepEqual(g.distritos((c) => c.startsWith('20')).map((x) => x.depto), ['20']);
-  const roto = await new Geografia(async () => ({})).abre('');
-  assert.deepEqual([roto.pais, roto.falla], [null, 'assets/peru-map.json: llegó incompleto'], 'un archivo sin mapa es una falla que se dice, no una espera sin fin');
+  for (const nada of [{}, null]) {
+    const roto = await new Geografia(async () => nada).abre('20');
+    assert.deepEqual([roto.pais, roto.falla], [null, 'assets/peru-map.json: llegó incompleto'], 'un archivo sin mapa es una falla que se dice, no una espera sin fin');
+    assert.deepEqual([roto.bordes, [...roto.sinBordes].sort(), roto.distritos(() => true)], [{}, ['07', '15', '20'], []]);
+  }
   const h = await new Geografia(trae).abre('');
   assert.deepEqual([h.falla, h.puntos((c) => c.startsWith('15'))], ['', [[1, 2]]]); // la provincia, de cuatro cifras, no es un distrito
 });

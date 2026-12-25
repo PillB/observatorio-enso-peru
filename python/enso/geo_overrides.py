@@ -14,11 +14,15 @@ En cada corrida:
 Formato de una corrección (lo que devuelve la consola)::
 
     {"id": "<id de la nota>", "action": "set" | "confirm" | "none" | "foreign",
-     "places": ["150101", "1501"], "rev": 3, "at": "2026-10-21T15:04:05Z"}
+     "places": ["150101", "1501"], "rev": 3, "at": "2026-10-21T15:04:05Z", "admin": true}
 
 ``set`` reemplaza los lugares; ``confirm`` marca revisados los lugares que la persona vio (``places``; si el
 ubicador cambió después, se vuelven a poner esos); ``none`` dice que la nota
 no es de un lugar (alcance nacional o sin lugar); ``foreign`` dice que no ocurre en el Perú.
+
+``admin`` dice si la hizo la cuenta que administra. En un aviso oficial (``severity.official_warning``) solo valen
+esas: sacar del mapa un aviso rojo, o llevarlo a otro departamento, se lo oculta a la gente que debe verlo. La consola ya
+rechaza las demás; esta es la segunda barrera, y no depende de la consola.
 """
 
 from __future__ import annotations
@@ -26,10 +30,11 @@ from __future__ import annotations
 import os
 import time
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 from .geo import GEO_VERSION, PUBLISH_MIN, gazetteer, legacy_fields, locate_item
+from .severity import official_warning
 
 ACTIONS = {"set", "confirm", "none", "foreign"}
 #: Dirección de las correcciones; vacía, solo se usan las de la publicación anterior.
@@ -57,6 +62,13 @@ def _legacy_geo(item: dict) -> Optional[dict]:
             "confidence": conf, "method": "anterior", "v": 0}
 
 
+def _stored_place(item: dict) -> Optional[dict]:
+    """El lugar que la nota ya tenía. El que puso una corrección no se reusa: si vale, se vuelve a aplicar; si se deshizo o se
+    retuvo, no."""
+    old = item.get("geo") if (item.get("geo") or {}).get("places") else _legacy_geo(item)
+    return None if any(p.get("method") == "correccion" for p in (old or {}).get("places") or []) else old
+
+
 def relocate(item: dict, feeds: dict) -> Optional[dict]:
     """Ubica de nuevo una nota del histórico."""
     hint = item.get("geoHint") or {}
@@ -67,7 +79,7 @@ def relocate(item: dict, feeds: dict) -> Optional[dict]:
         g = locate_item(entry, f, item.get("region") or "peru")
     except Exception:  # noqa: BLE001 — una nota rara conserva lo que tenía
         g = None
-    old = item.get("geo") if (item.get("geo") or {}).get("places") else _legacy_geo(item)
+    old = _stored_place(item)
     if (not g or not g["places"]) and old and not hint:
         return old
     return g
@@ -123,8 +135,14 @@ def _mark(item: dict, action: str) -> bool:
     return True
 
 
+def _admin_flag(row: dict) -> Optional[bool]:
+    """La marca «admin» tal como la da la API; cualquier otra cosa es que no lo dijo."""
+    return row.get("admin") if isinstance(row.get("admin"), bool) else None
+
+
 def valid_overrides(data: Any) -> list[dict]:
-    """Correcciones bien formadas, la última revisión de cada nota."""
+    """Correcciones bien formadas, la última revisión de cada nota. ``admin``: si la hizo la cuenta que administra, o
+    ``None`` si la respuesta no lo dice (la consola publicada es anterior a esa marca)."""
     rows = (data or {}).get("overrides") if isinstance(data, dict) else None
     out: dict[str, dict] = {}
     for r in rows or []:
@@ -134,7 +152,7 @@ def valid_overrides(data: Any) -> list[dict]:
             continue
         prev = out.get(r["id"])
         if prev is None or (r.get("rev") or 0) >= (prev.get("rev") or 0):
-            out[r["id"]] = {k: r.get(k) for k in ("id", "action", "places", "rev", "at")}
+            out[r["id"]] = {**{k: r.get(k) for k in ("id", "action", "places", "rev", "at")}, "admin": _admin_flag(r)}
     return list(out.values())
 
 
@@ -183,8 +201,11 @@ def fetch_overrides(client, previous, log, url: Optional[str] = None, sleep=None
     return valid_overrides(prev), "publicacion-anterior" if prev else "ninguna"
 
 
-def apply_all(items: list[dict], overrides: list[dict], feeds: dict) -> dict:
-    """Ubica de nuevo cada nota y aplica las correcciones. Devuelve la calidad de la ubicación."""
+def _codes(item: dict) -> list[str]:
+    return [p["code"] for p in (item.get("geo") or {}).get("places") or []]
+
+
+def _relocate_all(items: list[dict], feeds: dict) -> None:
     for it in items:
         g = relocate(it, feeds)
         for k in ("departments", "places", "geoSource"):
@@ -193,17 +214,73 @@ def apply_all(items: list[dict], overrides: list[dict], feeds: dict) -> dict:
         if g:
             it["geo"] = g
             it.update(legacy_fields(g))
+
+
+def _apply_one(it: Optional[dict], ov: dict, feeds: dict) -> tuple[str, bool]:
+    """(qué pasó con la corrección, si movió un aviso oficial)."""
+    if it is None:
+        return "unknownItem", False
+    warning = official_warning(feeds.get(it.get("feed") or ""), it)
+    if warning and ov.get("admin") is not True:
+        return "held", False
+    before = _codes(it)
+    if not _apply(it, ov):
+        return "rejected", False
+    return "applied", warning and _codes(it) != before
+
+
+def apply_all(items: list[dict], overrides: list[dict], feeds: dict, log=None, now: Optional[datetime] = None) -> dict:
+    """Ubica de nuevo cada nota y aplica las correcciones. Devuelve la calidad de la ubicación. Con ``log``, avisa de
+    las que tocan un aviso oficial que sigue en el mapa (``_log_warnings``)."""
+    _relocate_all(items, feeds)
     by_id = {i["id"]: i for i in items}
-    applied = unknown = rejected = 0
+    stats = {"applied": 0, "unknownItem": 0, "rejected": 0, "held": 0}
+    held, unknown, moved = [], [], []
     for ov in overrides:
         it = by_id.get(ov["id"])
-        if it is None:
-            unknown += 1
-        elif _apply(it, ov):
-            applied += 1
-        else:
-            rejected += 1
-    return quality(items, {"applied": applied, "unknownItem": unknown, "rejected": rejected})
+        result, moves = _apply_one(it, ov, feeds)
+        stats[result] += 1
+        if result == "held":
+            (unknown if ov.get("admin") is None else held).append(it)
+        elif moves:
+            moved.append(it)
+    if log is not None:
+        _log_warnings(held, unknown, moved, log, now or datetime.now(timezone.utc))
+    return quality(items, stats)
+
+
+def _on_map(items: list[dict], now: datetime) -> list[str]:
+    """Los titulares de los que siguen en el mapa de alertas: la incidencia se cierra sola cuando el aviso sale de él."""
+    from .sourcefeed import ALERTS_DAYS
+
+    since = (now - timedelta(days=ALERTS_DAYS)).isoformat()
+    return [i.get("title") or "" for i in items if (i.get("published") or i.get("first_seen") or "") >= since]
+
+
+def _titles(titles: list[str]) -> str:
+    return "; ".join(f"«{t[:140]}»" for t in titles[:4]) + (f"; y {len(titles) - 4} más" if len(titles) > 4 else "")
+
+
+def _log_warnings(held: list[dict], unknown: list[dict], moved: list[dict], log, now: datetime) -> None:
+    """``override-held-warning``: alguien sin permiso intentó cambiar el lugar de un aviso oficial y no se aplicó.
+    ``override-moved-warning``: la cuenta que administra lo cambió; se avisa para que no pase en silencio."""
+    stopped, unsigned, changed = _on_map(held, now), _on_map(unknown, now), _on_map(moved, now)
+    if stopped:
+        log.add("warning", "geo", "validate", "override-held-warning",
+                f"{len(stopped)} corrección(es) de lugar sobre avisos oficiales no se aplicaron: solo valen las de la "
+                f"cuenta que administra. {_titles(stopped)}. El mapa y el boletín siguen con el lugar automático. Ver en "
+                "el registro de la consola de lugares quién la hizo: si el lugar automático está mal, corregirlo con la "
+                "cuenta que administra; si nadie la reconoce, renovar la contraseña de esa cuenta.")
+    if unsigned:
+        log.add("warning", "geo", "validate", "override-held-warning",
+                f"{len(unsigned)} corrección(es) de lugar sobre avisos oficiales no se aplicaron, porque la consola publicada "
+                f"todavía no dice qué cuenta las hizo. {_titles(unsigned)}. Pasa una vez, en la publicación que estrena esa "
+                "marca: volver a correr la publicación al terminar esta. Si se repite, revisar /api/geo/overrides.")
+    if changed:
+        log.add("warning", "geo", "validate", "override-moved-warning",
+                f"La cuenta que administra cambió el lugar de {len(changed)} aviso(s) oficial(es): {_titles(changed)}. El "
+                "mapa y el boletín usan el lugar corregido. Si nadie reconoce el cambio, deshacerlo en la consola de "
+                "lugares y renovar la contraseña de esa cuenta. Se cierra sola cuando el aviso sale del mapa.")
 
 
 def quality(items: list[dict], ov_stats: dict) -> dict:
@@ -224,22 +301,38 @@ def quality(items: list[dict], ov_stats: dict) -> dict:
 _CONSOLE_DROP = {"department", "province"}
 
 
-def console_items(items: list[dict], now: datetime) -> list[dict]:
-    """Las notas recientes con su ubicación, para la consola (``geo/items.json``)."""
+def _recent(items: list[dict], now: datetime) -> list[dict]:
     since = (now - timedelta(days=CONSOLE_DAYS)).isoformat()
-    recent = [i for i in items if (i.get("published") or i.get("first_seen") or "") >= since]
+    return [i for i in items if (i.get("published") or i.get("first_seen") or "") >= since]
+
+
+def official_ids(items: list[dict], now: datetime, feeds: dict) -> dict:
+    """``geo/official.json``: los avisos oficiales de los últimos ``CONSOLE_DAYS``. La API lo lee para no aceptar en ellos
+    correcciones de una cuenta revisora; ``geo/items.json`` pesa varios MB y no cabe en el tiempo de CPU de la función.
+    Van todos, no solo los de la lista de la consola: en una semana con muchas noticias esa lista no llega a cubrir los
+    siete días del mapa, y un aviso que quedara fuera podría corregirse por la API."""
+    return {"ids": sorted(i["id"] for i in _recent(items, now) if official_warning(feeds.get(i.get("feed") or ""), i))}
+
+
+def console_items(items: list[dict], now: datetime, feeds: dict) -> list[dict]:
+    """Las notas recientes con su ubicación, para la consola (``geo/items.json``). ``official``: es un aviso oficial."""
+    recent = _recent(items, now)
     recent.sort(key=lambda i: i.get("published") or i.get("first_seen") or "", reverse=True)
-    out = []
-    for i in recent[:CONSOLE_MAX]:
-        geo = i.get("geo")
-        if geo and geo.get("places"):
-            # La consola saca los nombres de departamento y provincia del nomenclátor (geo/ubigeo.json).
-            geo = {**geo, "places": [{k: v for k, v in p.items() if k not in _CONSOLE_DROP} for p in geo["places"]]}
-        out.append({"id": i["id"], "title": i.get("title") or "", "summary": (i.get("summary") or "")[:400],
-                    "link": i.get("link") or "", "outlet": i.get("outlet") or "",
-                    "kind": i.get("kind") or "", "region": i.get("region") or "", "relevance": i.get("relevance") or "",
-                    "published": i.get("published") or i.get("first_seen"), "geo": geo})
-    return out
+    return [_console_item(i, feeds) for i in recent[:CONSOLE_MAX]]
+
+
+def _console_geo(geo: Optional[dict]) -> Optional[dict]:
+    """La ubicación sin los nombres de departamento y provincia: la consola los saca del nomenclátor (geo/ubigeo.json)."""
+    if not geo or not geo.get("places"):
+        return geo
+    return {**geo, "places": [{k: v for k, v in p.items() if k not in _CONSOLE_DROP} for p in geo["places"]]}
+
+
+def _console_item(i: dict, feeds: dict) -> dict:
+    texts = {k: i.get(k) or "" for k in ("title", "summary", "link", "outlet", "kind", "region", "relevance")}
+    official = {"official": True} if official_warning(feeds.get(i.get("feed") or ""), i) else {}
+    return {"id": i["id"], **texts, "summary": texts["summary"][:400],
+            "published": i.get("published") or i.get("first_seen"), "geo": _console_geo(i.get("geo")), **official}
 
 
 def console_gazetteer() -> dict:
