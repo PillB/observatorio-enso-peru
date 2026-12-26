@@ -1,0 +1,109 @@
+/* Subpestaña «Foto del 24 de diciembre» (js/tablero/publico/fen.js). Todo cuelga de [data-subpestana=fen]. */
+[data-subpestana=fen] { display: grid; gap: 20px; margin-top: 6px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+[data-subpestana=fen] .fen-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+[data-subpestana=fen] .fen-nav .btn { text-decoration: none; }
+[data-subpestana=fen] .fen-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+[data-subpestana=fen] .fen-grid .card { display: flex; flex-direction: column; gap: 6px; }
+[data-subpestana=fen] .fen-grid .card h3 { margin: 0; font-size: 1rem; }
+[data-subpestana=fen] .fen-grid .card p { margin: 0; }
+[data-subpestana=fen] .fen-res :is(th, td) { padding: 7px 10px; }
+[data-subpestana=fen] .fen-res tbody th { width: 26%; font-weight: 600; }
+[data-subpestana=fen] .fen-num { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+[data-subpestana=fen] .fen-fs { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+[data-subpestana=fen] .fen-f { display: grid; gap: 4px; min-width: 0; max-width: 100%; }
+[data-subpestana=fen] .fen-f > span { font-weight: 600; font-size: 0.86rem; color: var(--fg-2); }
+[data-subpestana=fen] .fen-map { display: grid; gap: 20px; margin-top: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+[data-subpestana=fen] .fen-map svg { display: block; width: 100%; max-height: 560px; }
+[data-subpestana=fen] .fen-map path { stroke: var(--fg-3); stroke-width: 0.8; }
+[data-subpestana=fen] #fen-filas table { width: max-content; min-width: 100%; }
+[data-subpestana=fen] #fen-filas td { max-width: 22em; overflow-wrap: break-word; }
+[data-subpestana=fen] .fen-fecha { white-space: nowrap; }
+[data-subpestana=fen] .fen-pag { margin-top: 12px; }
+@media (max-width: 720px) {
+  [data-subpestana=fen] .fen-res thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  [data-subpestana=fen] .fen-res, [data-subpestana=fen] .fen-res tbody { display: block; }
+  [data-subpestana=fen] .fen-res tr { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  [data-subpestana=fen] .fen-res :is(th, td) { border: 0; padding: 0; }
+  [data-subpestana=fen] .fen-res :is(tbody th, td:nth-of-type(1)) { width: 100%; }
+}
+@media (max-width: 720px) { [data-subpestana=fen] .fen-map { grid-template-columns: minmax(0, 1fr); } [data-subpestana=fen] .fen-map svg { max-height: 420px; } [data-subpestana=fen] .fen-f, [data-subpestana=fen] .fen-f .input { width: 100%; max-width: none; } }
+[data-subpestana=fen] :is(.fen-map p, #fen-nota) { margin-bottom: 8px; }
+
+/* Mapa: puntos y departamento elegido */
+[data-subpestana=fen] svg circle { fill: var(--fg); fill-opacity: 0.8; stroke: var(--bg-elev); stroke-width: 1.5; }
+[data-subpestana=fen] svg path.fen-elegido { fill: none; stroke: var(--fg); stroke-width: 4; pointer-events: none; }
+
+/* Prioridad por número de alertas */
+[data-subpestana=fen] .fen-prio { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.4rem; font-size: 0.88rem; }
+[data-subpestana=fen] .fen-prio > span { font-weight: 600; }
+[data-subpestana=fen] .fen-prio button { min-height: 24px; line-height: 1.2; padding: 0 0.5rem; border: 1px solid var(--fg-3); border-radius: 6px; background: var(--bg-elev); color: inherit; font: inherit; cursor: pointer; }
+[data-subpestana=fen] .fen-prio button[aria-pressed=true] { background: var(--bg-sunk); box-shadow: inset 0 -3px 0 var(--brand); }
+[data-subpestana=fen] .fen-reglas { display: grid; gap: 0.4rem; padding-left: 1.2rem; }
+
+/* Vista única */
+[data-subpestana=fen] .fen-v { display: grid; gap: 0.5rem; grid-template-columns: minmax(0, 1fr); }
+[data-subpestana=fen] .fen-v :is(section, h2, h3, p, ul, ol) { margin: 0; }
+[data-subpestana=fen] .fen-v :is(ul, ol) { padding: 0; list-style: none; }
+[data-subpestana=fen] .fen-v-cab h2 { font-size: 1.15rem; }
+[data-subpestana=fen] .fen-v-cab p { color: var(--fg-2); font-size: 0.86rem; }
+[data-subpestana=fen] .fen-paneles, [data-subpestana=fen] .fen-paneles > div { display: grid; gap: 0.5rem; grid-template-columns: minmax(0, 1fr); align-content: start; }
+[data-subpestana=fen] .fen-panel, [data-subpestana=fen] .fen-v-mapa, [data-subpestana=fen] .fen-v-no { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 10px; padding: 0.35rem 0.55rem; min-width: 0; }
+[data-subpestana=fen] .fen-panel header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.5rem; border-bottom: 1px solid var(--line); padding-bottom: 0.15rem; }
+[data-subpestana=fen] .fen-panel h3, [data-subpestana=fen] .fen-v-no h3 { font-size: 1rem; }
+[data-subpestana=fen] .fen-panel .tb-chip { min-width: 0; padding: 0.02rem 0.4rem; }
+[data-subpestana=fen] .fen-peor { margin-left: auto; color: var(--fg-2); font-size: 0.82rem; }
+[data-subpestana=fen] .fen-fila { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto 3.4em; align-items: baseline; gap: 0.5rem; padding: 0.05rem 0.25rem; border: 0; border-radius: 5px; background: none; color: inherit; font: inherit; font-size: 0.88rem; line-height: 1.2; text-align: left; }
+[data-subpestana=fen] button.fen-fila { cursor: pointer; min-height: 24px; }
+[data-subpestana=fen] button.fen-fila:hover { background: var(--bg-sunk); }
+[data-subpestana=fen] button.fen-fila .fen-que::after { content: '\00a0›'; color: var(--brand); font-weight: 700; }
+[data-subpestana=fen] .fen-fila[aria-pressed=true] { background: var(--bg-sunk); box-shadow: inset 3px 0 0 var(--brand); }
+[data-subpestana=fen] .fen-fila b { font-size: 1rem; font-variant-numeric: tabular-nums; text-align: right; }
+[data-subpestana=fen] li:first-child > .fen-fila b { font-size: 1.2rem; line-height: 1.1; }
+[data-subpestana=fen] .fen-fila b.fen-falta { font-size: 0.8rem; font-weight: 500; padding: 0 0.3rem; border: 1px dashed var(--na); border-radius: 4px; color: var(--fg-2); }
+[data-subpestana=fen] .fen-fila small { color: var(--fg-2); font-size: 0.92em; }
+[data-subpestana=fen] :is(.fen-dia, .fen-viejo) { color: var(--fg-2); font-size: 0.8rem; white-space: nowrap; text-align: right; }
+[data-subpestana=fen] .fen-viejo { color: var(--fg); text-decoration: underline dashed var(--na); text-underline-offset: 2px; }
+[data-subpestana=fen] .fen-v-mapa { position: relative; display: flex; flex-direction: column; gap: 0.35rem; }
+[data-subpestana=fen] .fen-v-sel { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.5rem; align-items: center; font-size: 0.88rem; }
+[data-subpestana=fen] .fen-v-sel .input { width: 100%; min-width: 0; max-width: none; }
+[data-subpestana=fen] .fen-v-geo { display: grid; gap: 0.5rem; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); min-height: 0; }
+[data-subpestana=fen] #fen-v-dibujo svg { display: block; width: 100%; }
+[data-subpestana=fen] #fen-v-dibujo path { stroke: var(--fg-3); stroke-width: 0.8; cursor: pointer; }
+[data-subpestana=fen] #fen-v-dibujo path.fen-elegido { stroke: var(--fg); stroke-width: 4; }
+[data-subpestana=fen] #fen-v-lista { font-size: 0.86rem; }
+[data-subpestana=fen] .fen-v-uni { color: var(--fg-2); font-size: 0.82rem; padding-bottom: 0.3rem; }
+[data-subpestana=fen] #fen-v-lista li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.12rem 0; border-bottom: 1px solid var(--line-2); }
+[data-subpestana=fen] #fen-v-lista li.fen-este { font-weight: 700; box-shadow: inset 0 -2px 0 var(--fg); }
+[data-subpestana=fen] #fen-v-clave { color: var(--fg-2); font-size: 0.82rem; }
+[data-subpestana=fen] .fen-v .fen-fila b.fen-frase { max-width: 11em; font-size: 0.88rem; line-height: 1.2; }
+[data-subpestana=fen] .metric-value.fen-frase { font-size: 1.15rem; line-height: 1.3; white-space: normal; }
+[data-subpestana=fen] .fen-v li:first-child > .fen-fila b.fen-falta { font-size: 0.8rem; }
+[data-subpestana=fen] #fen-v-decide { font-size: 0.86rem; line-height: 1.3; }
+[data-subpestana=fen] #fen-v-decide:empty { display: none; }
+[data-subpestana=fen] .fen-decide { padding-left: 0.6rem; border-left: 3px solid var(--brand); }
+[data-subpestana=fen] section > section.card { margin-bottom: 1rem; }
+[data-subpestana=fen] .fen-mas { margin: 1.2rem 0 0.6rem; }
+[data-subpestana=fen] .fen-v-como summary { cursor: pointer; color: var(--brand); font-weight: 600; font-size: 0.86rem; min-height: 24px; }
+[data-subpestana=fen] .fen-v-como div { font-size: 0.88rem; display: grid; gap: 0.4rem; }
+[data-subpestana=fen] .fen-v-no { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; align-items: baseline; }
+[data-subpestana=fen] .fen-v-no ul { flex: 1; display: flex; flex-wrap: wrap; gap: 0.15rem 1.4rem; font-size: 0.86rem; }
+@media (min-width: 1100px) and (min-height: 640px) {
+  [data-subpestana=fen].fen-unica { gap: 0.4rem; margin-top: 0; grid-template-rows: auto auto minmax(0, 1fr); }
+  .fen-unica .fen-nav .btn { padding: 0.2rem 0.7rem; min-height: 0; font-size: 0.86rem; }
+  .fen-unica > .notice { padding: 0.25rem 0.6rem; font-size: 0.86rem; }
+  [data-subpestana=fen] .fen-v { grid-template: auto minmax(0, 1fr) auto / minmax(0, 2.35fr) minmax(0, 1fr); gap: 0.4rem 0.6rem; }
+  [data-subpestana=fen] :is(.fen-v-cab, .fen-v-no) { grid-column: 1 / -1; }
+  [data-subpestana=fen] .fen-v-cab { display: flex; gap: 1rem; align-items: baseline; }
+  [data-subpestana=fen] .fen-v-cab h2 { white-space: nowrap; }
+  [data-subpestana=fen] .fen-prio { margin-left: auto; flex-wrap: nowrap; white-space: nowrap; }
+  [data-subpestana=fen] .fen-paneles { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: stretch; }
+  [data-subpestana=fen] .fen-paneles > div { gap: 0.4rem; align-content: space-between; }
+  [data-subpestana=fen] .fen-panel { padding-block: 0.2rem; }
+  [data-subpestana=fen] .fen-v-sel .input { min-height: 32px; padding-block: 0.15rem; }
+  [data-subpestana=fen] .fen-v-geo { flex: 1; grid-template-rows: minmax(0, 1fr); }
+  /* El dibujo toma el alto que sobra: suelto, su proporción empujaría la vista fuera de la pantalla. */
+  [data-subpestana=fen] #fen-v-dibujo { position: relative; min-height: 0; }
+  [data-subpestana=fen] #fen-v-dibujo svg { position: absolute; inset: 0; height: 100%; }
+  [data-subpestana=fen] .fen-v-como[open] div { position: absolute; inset: auto 0 2rem; z-index: 2; margin: 0 0.4rem; padding: 0.6rem 0.8rem; background: var(--bg-elev); border: 1px solid var(--fg-3); border-radius: 8px; box-shadow: var(--shadow, 0 4px 18px rgb(0 0 0 / 0.25)); max-height: 80%; overflow: auto; }
+}
+@media (max-width: 1099px), (max-height: 639px) { [data-subpestana=fen] :is(button.fen-fila, .fen-prio button) { min-height: 44px; align-items: center; } }

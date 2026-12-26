@@ -3,6 +3,703 @@
  "demo": false,
  "corte": "2026-12-24",
  "aviso": "Foto del 24 de diciembre de 2026: no se actualiza sola y no es un aviso oficial. El estado de cada indicador es el de ese día.",
+ "noCuadra": [
+  {
+   "dimension": "impacto",
+   "texto": "San Gabán: 61 fallecidos (Indeci) o 64 (Fiscalía)."
+  },
+  {
+   "dimension": "salud",
+   "texto": "Dengue: 431 fallecidos (Minsa); Sinadef, 621 o hasta 743."
+  },
+  {
+   "dimension": "agua",
+   "texto": "Arequipa y Piura: cortes que Sunass no muestra abiertos."
+  },
+  {
+   "dimension": "alimentos",
+   "texto": "Hectáreas perdidas: 8 536 en Piura (región); 1 000 en Piura y Tumbes (ministerio)."
+  },
+  {
+   "dimension": "alimentos",
+   "texto": "Papa: 30 a 40 % menos a marzo (gremio); 1,3 % en 2027 (MIDAGRI)."
+  }
+ ],
+ "alimentos": [
+  {
+   "alimento": "Arroz",
+   "nivel": "muy alto",
+   "expuesto": 62.1,
+   "muyAlto": 15.1,
+   "mencion": null,
+   "primero": "San Martín",
+   "peso": 24.1,
+   "viaCortada": false,
+   "precio": 2.67,
+   "semana": 0.6,
+   "veces": null
+  },
+  {
+   "alimento": "Limón",
+   "nivel": "alto",
+   "expuesto": 88.4,
+   "muyAlto": null,
+   "mencion": null,
+   "primero": "Piura",
+   "peso": 58.5,
+   "viaCortada": true,
+   "precio": 2.02,
+   "semana": 6.2,
+   "veces": null
+  },
+  {
+   "alimento": "Mango",
+   "nivel": "muy alto",
+   "expuesto": 91.7,
+   "muyAlto": null,
+   "mencion": null,
+   "primero": "Piura",
+   "peso": 67.3,
+   "viaCortada": true,
+   "precio": 3.68,
+   "semana": 0.8,
+   "veces": null
+  },
+  {
+   "alimento": "Papa",
+   "nivel": "alto",
+   "expuesto": 24.2,
+   "muyAlto": null,
+   "mencion": "abarca toda la sierra centro y sur; aquí solo Cusco y Puno, sin Ayacucho (12 %) ni otros",
+   "primero": "Puno",
+   "peso": 15.8,
+   "viaCortada": true,
+   "precio": 5.0,
+   "semana": -1.7,
+   "veces": 6.7
+  },
+  {
+   "alimento": "Cebolla",
+   "nivel": null,
+   "expuesto": null,
+   "muyAlto": null,
+   "mencion": "pide vigilar su abastecimiento",
+   "primero": "Arequipa",
+   "peso": 58.9,
+   "viaCortada": true,
+   "precio": 3.36,
+   "semana": -0.1,
+   "veces": null
+  },
+  {
+   "alimento": "Zanahoria",
+   "nivel": null,
+   "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
+   "primero": "Arequipa",
+   "peso": 35.1,
+   "viaCortada": true,
+   "precio": 1.59,
+   "semana": -21.6,
+   "veces": 1.8
+  },
+  {
+   "alimento": "Camote",
+   "nivel": null,
+   "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
+   "primero": "Lima",
+   "peso": 45.2,
+   "viaCortada": true,
+   "precio": 1.13,
+   "semana": -3.8,
+   "veces": 1.1
+  },
+  {
+   "alimento": "Tomate",
+   "nivel": null,
+   "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
+   "primero": "Ica",
+   "peso": 54.3,
+   "viaCortada": false,
+   "precio": 3.61,
+   "semana": 11.7,
+   "veces": null
+  },
+  {
+   "alimento": "Yuca",
+   "nivel": null,
+   "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
+   "primero": "Loreto",
+   "peso": 32.0,
+   "viaCortada": false,
+   "precio": 1.67,
+   "semana": -0.8,
+   "veces": 0.6
+  },
+  {
+   "alimento": "Plátano",
+   "nivel": null,
+   "expuesto": null,
+   "muyAlto": null,
+   "mencion": "reporta daños",
+   "primero": "San Martín",
+   "peso": 21.5,
+   "viaCortada": false,
+   "precio": 2.15,
+   "semana": -1.0,
+   "veces": null
+  },
+  {
+   "alimento": "Naranja",
+   "nivel": null,
+   "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
+   "primero": "Junín",
+   "peso": 59.4,
+   "viaCortada": false,
+   "precio": 1.57,
+   "semana": 3.7,
+   "veces": null
+  },
+  {
+   "alimento": "Olluco",
+   "nivel": null,
+   "expuesto": null,
+   "muyAlto": null,
+   "mencion": null,
+   "primero": "Cusco",
+   "peso": 15.8,
+   "viaCortada": false,
+   "precio": 3.95,
+   "semana": -2.4,
+   "veces": null
+  }
+ ],
+ "peligro": {
+  "alertas": [
+   {
+    "id": "lluvia",
+    "tema": "Lluvia y ríos",
+    "nombre": "lluvia en riesgo muy alto",
+    "corto": "lluvia",
+    "regla": "Al menos un distrito en riesgo muy alto por lluvias (CENEPRED e Indeci).",
+    "indicador": "lluvia-riesgo",
+    "parcial": ""
+   },
+   {
+    "id": "rio",
+    "tema": "Lluvia y ríos",
+    "nombre": "río sobre su umbral",
+    "corto": "río",
+    "regla": "Al menos una estación pasa su umbral naranja o rojo (ANA).",
+    "indicador": "rios-umbral",
+    "parcial": ""
+   },
+   {
+    "id": "quebrada",
+    "tema": "Lluvia y ríos",
+    "nombre": "huaico o quebrada en una vía",
+    "corto": "huaicos",
+    "regla": "Al menos una vía nacional dañada por huaico o quebrada (MTC).",
+    "indicador": "quebradas-vias",
+    "parcial": ""
+   },
+   {
+    "id": "sequia",
+    "tema": "Agua",
+    "nombre": "emergencia por sequía",
+    "corto": "sequía",
+    "regla": "Al menos un distrito en emergencia por déficit hídrico (DS 158-2026-PCM).",
+    "indicador": "agua-deficit",
+    "parcial": ""
+   },
+   {
+    "id": "embalse",
+    "tema": "Agua",
+    "nombre": "embalse bajo la mitad",
+    "corto": "embalse bajo",
+    "regla": "Su embalse más bajo está por debajo del 50 % (ANA).",
+    "indicador": "embalses-bajos",
+    "parcial": ""
+   },
+   {
+    "id": "corte",
+    "tema": "Agua",
+    "nombre": "corte de agua reportado",
+    "corto": "corte de agua",
+    "regla": "Al menos un corte imprevisto en curso en el registro de Sunass, o una localidad con corte reportado. Los programados no cuentan.",
+    "indicador": "agua-cortes-reportados",
+    "parcial": "los que no están en el registro de Sunass salen de prensa y empresas"
+   },
+   {
+    "id": "via",
+    "tema": "Vías",
+    "nombre": "vía interrumpida",
+    "corto": "vía cortada",
+    "regla": "Al menos un punto de una vía nacional con el paso interrumpido (MTC).",
+    "indicador": "vias-interrumpidas",
+    "parcial": ""
+   },
+   {
+    "id": "dengue",
+    "tema": "Salud",
+    "nombre": "más dengue que el país",
+    "corto": "dengue",
+    "regla": "Más casos por habitante que el país (497 por 100 mil, hasta el 12 de diciembre; CDC).",
+    "indicador": "dengue-departamento",
+    "parcial": ""
+   },
+   {
+    "id": "fallecidos",
+    "tema": "Personas",
+    "nombre": "fallecidos por lluvias",
+    "corto": "fallecidos por lluvias",
+    "regla": "Fallecidos en una de las tres emergencias que se recogieron.",
+    "indicador": "impacto-fallecidos",
+    "parcial": "solo se recogieron tres emergencias"
+   },
+   {
+    "id": "conflicto",
+    "tema": "Conflictos",
+    "nombre": "conflicto o protesta por agua",
+    "corto": "conflicto por agua",
+    "regla": "Al menos un conflicto o protesta por el agua o El Niño (Defensoría y prensa).",
+    "indicador": "conflictos-agua",
+    "parcial": "las protestas salen de prensa"
+   },
+   {
+    "id": "cultivo",
+    "tema": "Producción",
+    "nombre": "cultivo en riesgo alto",
+    "corto": "cultivo en riesgo",
+    "regla": "La alerta del MIDAGRI lo nombra para un cultivo en riesgo alto o muy alto.",
+    "indicador": "cultivos-riesgo",
+    "parcial": ""
+   },
+   {
+    "id": "siembra",
+    "tema": "Producción",
+    "nombre": "siembra bajo lo normal",
+    "corto": "siembra baja",
+    "regla": "Sembró al menos 10 % menos que su promedio de cinco campañas (MIDAGRI).",
+    "indicador": "siembras-normal",
+    "parcial": ""
+   },
+   {
+    "id": "perdida",
+    "tema": "Producción",
+    "nombre": "cultivos dañados",
+    "corto": "cultivos dañados",
+    "regla": "Una autoridad o un gremio reportó hectáreas dañadas o perdidas.",
+    "indicador": "hectareas-perdidas",
+    "parcial": "solo lo que se halló en prensa y comunicados"
+   },
+   {
+    "id": "inflacion",
+    "tema": "Hogares",
+    "nombre": "más inflación que el país",
+    "corto": "inflación",
+    "regla": "Inflación en 12 meses mayor que la del país (5,86 %; INEI).",
+    "indicador": "inflacion",
+    "parcial": ""
+   },
+   {
+    "id": "pobreza",
+    "tema": "Hogares",
+    "nombre": "más pobreza que el país",
+    "corto": "pobreza",
+    "regla": "Pobreza de 2025 mayor que la del país (25,7 %; INEI).",
+    "indicador": "pobreza",
+    "parcial": ""
+   }
+  ],
+  "departamentos": [
+   {
+    "ubigeo": "20",
+    "nombre": "Piura",
+    "total": 13,
+    "produccion": 3,
+    "alertas": [
+     "lluvia",
+     "rio",
+     "quebrada",
+     "embalse",
+     "corte",
+     "via",
+     "dengue",
+     "fallecidos",
+     "conflicto",
+     "cultivo",
+     "siembra",
+     "perdida",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "21",
+    "nombre": "Puno",
+    "total": 10,
+    "produccion": 2,
+    "alertas": [
+     "quebrada",
+     "sequia",
+     "embalse",
+     "via",
+     "fallecidos",
+     "conflicto",
+     "cultivo",
+     "siembra",
+     "inflacion",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "15",
+    "nombre": "Lima",
+    "total": 9,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "sequia",
+     "embalse",
+     "corte",
+     "via",
+     "siembra",
+     "inflacion",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "08",
+    "nombre": "Cusco",
+    "total": 8,
+    "produccion": 2,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "sequia",
+     "embalse",
+     "corte",
+     "cultivo",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "14",
+    "nombre": "Lambayeque",
+    "total": 7,
+    "produccion": 3,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "via",
+     "dengue",
+     "cultivo",
+     "siembra",
+     "perdida"
+    ],
+    "sinDato": [
+     "conflicto"
+    ]
+   },
+   {
+    "ubigeo": "24",
+    "nombre": "Tumbes",
+    "total": 7,
+    "produccion": 3,
+    "alertas": [
+     "corte",
+     "dengue",
+     "conflicto",
+     "cultivo",
+     "siembra",
+     "perdida",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "04",
+    "nombre": "Arequipa",
+    "total": 7,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "embalse",
+     "corte",
+     "via",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "05",
+    "nombre": "Ayacucho",
+    "total": 7,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "sequia",
+     "embalse",
+     "conflicto",
+     "siembra",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "09",
+    "nombre": "Huancavelica",
+    "total": 7,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "embalse",
+     "fallecidos",
+     "siembra",
+     "inflacion",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "19",
+    "nombre": "Pasco",
+    "total": 7,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "embalse",
+     "dengue",
+     "siembra",
+     "inflacion",
+     "pobreza"
+    ],
+    "sinDato": [
+     "rio"
+    ]
+   },
+   {
+    "ubigeo": "03",
+    "nombre": "Apurímac",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "sequia",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "06",
+    "nombre": "Cajamarca",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "conflicto",
+     "siembra",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "13",
+    "nombre": "La Libertad",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "dengue",
+     "conflicto",
+     "cultivo"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "17",
+    "nombre": "Madre de Dios",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "sequia",
+     "dengue",
+     "conflicto",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "18",
+    "nombre": "Moquegua",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "conflicto",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "23",
+    "nombre": "Tacna",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "quebrada",
+     "sequia",
+     "embalse",
+     "siembra"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "02",
+    "nombre": "Áncash",
+    "total": 5,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "dengue",
+     "conflicto",
+     "cultivo"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "25",
+    "nombre": "Ucayali",
+    "total": 5,
+    "produccion": 0,
+    "alertas": [
+     "rio",
+     "quebrada",
+     "sequia",
+     "corte",
+     "dengue"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "10",
+    "nombre": "Huánuco",
+    "total": 4,
+    "produccion": 1,
+    "alertas": [
+     "sequia",
+     "conflicto",
+     "siembra",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "16",
+    "nombre": "Loreto",
+    "total": 4,
+    "produccion": 0,
+    "alertas": [
+     "sequia",
+     "dengue",
+     "conflicto",
+     "pobreza"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "11",
+    "nombre": "Ica",
+    "total": 3,
+    "produccion": 2,
+    "alertas": [
+     "cultivo",
+     "siembra",
+     "inflacion"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "12",
+    "nombre": "Junín",
+    "total": 3,
+    "produccion": 1,
+    "alertas": [
+     "lluvia",
+     "sequia",
+     "cultivo"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "22",
+    "nombre": "San Martín",
+    "total": 3,
+    "produccion": 1,
+    "alertas": [
+     "sequia",
+     "dengue",
+     "cultivo"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "01",
+    "nombre": "Amazonas",
+    "total": 2,
+    "produccion": 1,
+    "alertas": [
+     "dengue",
+     "siembra"
+    ],
+    "sinDato": []
+   },
+   {
+    "ubigeo": "07",
+    "nombre": "Callao",
+    "total": 1,
+    "produccion": 0,
+    "alertas": [
+     "pobreza"
+    ],
+    "sinDato": [
+     "rio",
+     "conflicto",
+     "siembra",
+     "inflacion"
+    ]
+   }
+  ]
+ },
  "dimensiones": [
   {
    "id": "lluvia",
@@ -10,6 +707,7 @@
     {
      "id": "lluvia-riesgo",
      "titulo": "Riesgo por lluvias, 24 al 26 de diciembre",
+     "corto": "Distritos en riesgo muy alto",
      "valor": 292,
      "unidad": "distritos en riesgo muy alto",
      "rango": null,
@@ -18,10 +716,14 @@
      "url": "https://www.gob.pe/institucion/indeci/noticias/1491890-565-distritos-de-la-costa-norte-y-sierra-en-riesgo-por-precipitaciones",
      "corte": "2026-12-24",
      "consultado": "2026-12-24",
+     "maxDias": 2,
      "motivo": null,
      "nota": "Es un escenario de riesgo, no un aviso del SENAMHI. La nota suma otros 273 distritos en riesgo alto, sin repartirlos por departamento.",
      "tabla": "tablas/riesgo_lluvias.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "nivelFuente": "muy alto",
      "porDepartamento": {
@@ -40,6 +742,79 @@
       "14": 3,
       "08": 1,
       "18": 1
+     },
+     "cuenta": "distritos en riesgo muy alto; los de riesgo alto no entran"
+    },
+    {
+     "id": "lluvia-provincias",
+     "titulo": "Provincias expuestas a lluvias",
+     "corto": "Provincias con pronóstico de lluvia",
+     "valor": 162,
+     "unidad": "provincias",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "COEN-Indeci, boletín 357, citado por Andina",
+     "url": "https://andina.pe/agencia/noticia-fenomeno-nino-tumbes-piura-y-lambayeque-alerta-pronostico-lluvias-extremas-1105015.aspx",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "maxDias": 1,
+     "motivo": null,
+     "nota": "Provincias expuestas a lluvias hasta el 25 de diciembre a las 13:00, de 23 regiones y el Callao.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
+    },
+    {
+     "id": "lluvias-emergencia",
+     "titulo": "Emergencia por lluvias",
+     "corto": "Distritos en emergencia por lluvias",
+     "valor": 1380,
+     "unidad": "distritos",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "PCM, citado por Midis",
+     "url": "https://www.gob.pe/institucion/midis/noticias/1491231-midis-otorgara-bono-extraordinario-de-s-500-a-familias-damnificadas-por-el-fenomeno-el-nino",
+     "corte": "2026-12-22",
+     "consultado": "2026-12-24",
+     "maxDias": 10,
+     "motivo": null,
+     "nota": "Distritos en emergencia por lluvias (DS 149-2026-PCM).",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "cuenta": "distritos en emergencia por lluvias",
+     "porDepartamento": {
+      "01": 63,
+      "02": 149,
+      "03": 24,
+      "04": 84,
+      "05": 78,
+      "06": 127,
+      "07": 4,
+      "08": 61,
+      "09": 78,
+      "10": 50,
+      "11": 40,
+      "12": 70,
+      "13": 84,
+      "14": 38,
+      "15": 161,
+      "16": 34,
+      "17": 5,
+      "18": 18,
+      "19": 24,
+      "20": 65,
+      "21": 42,
+      "22": 46,
+      "23": 7,
+      "24": 13,
+      "25": 15
      }
     }
    ]
@@ -50,6 +825,7 @@
     {
      "id": "rios-umbral",
      "titulo": "Ríos sobre su umbral",
+     "corto": "Estaciones sobre su umbral",
      "valor": 2,
      "unidad": "estaciones sobre su umbral naranja o rojo",
      "rango": 3,
@@ -58,13 +834,18 @@
      "url": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
      "corte": "2026-12-24T17:04:00Z",
      "consultado": "2026-12-24T17:04:00Z",
+     "maxDias": 0,
      "motivo": null,
-     "nota": "hora_lima es la hora de cada lectura del 24 de diciembre. Cuatro estaciones de Loreto tienen umbrales de estiaje (rojo menor que naranja): no miden crecida. Las demás solo tienen umbral naranja y rojo: por debajo del naranja no se sabe si hay peligro, y rango queda en null aunque la ANA diga «Normal». En la revisión del PR 225, la capa del SENAMHI daba naranja al Chira en Puente Simón Rodríguez con la lectura de las 09:00; la ANA lo da en rojo a las 11:00.",
+     "nota": "hora_lima es la hora de cada lectura del 24 de diciembre. Cuatro estaciones de Loreto tienen umbrales de estiaje (rojo menor que naranja): no miden crecida. Las demás solo tienen umbral naranja y rojo: por debajo del naranja no se sabe si hay peligro, y rango queda en null aunque la ANA diga «Normal». El Chira en Puente Simón Rodríguez está en rojo a las 11:00; a las 09:00 el SENAMHI lo daba en naranja.",
      "tabla": "tablas/rios.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "total": 113,
      "nivelFuente": "Rojo",
+     "cortoDepartamento": "Nivel más alto de sus ríos",
      "rangoPorDepartamento": {
       "01": null,
       "02": null,
@@ -89,11 +870,56 @@
       "23": null,
       "24": null,
       "25": 2
-     }
+     },
+     "cuenta": "el nivel más alto entre las estaciones que miden crecida",
+     "motivoSinDato": "ninguna estación pasó su umbral naranja; por debajo, la ANA no publica un nivel de peligro."
+    },
+    {
+     "id": "embalses-bajos",
+     "titulo": "Embalses por debajo de la mitad",
+     "corto": "Embalses bajo la mitad",
+     "valor": 11,
+     "unidad": "embalses por debajo de la mitad: 8 sobre su capacidad útil y 3 sobre la total",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "ANA, SNIRH",
+     "url": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PEMBALSES",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "maxDias": 3,
+     "motivo": null,
+     "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí. Poechos: el dato de la ANA coincide con el del SENAMHI (12,22 %). Las fechas van del 15 al 24 de diciembre (columna fecha).",
+     "tabla": "tablas/embalses.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "total": 21,
+     "salvedad": "Mezcla capacidad útil y total: el orden es orientativo.",
+     "cortoDepartamento": "Su embalse más bajo, %",
+     "porDepartamento": {
+      "04": 22.0,
+      "05": 18.0,
+      "06": 71.1,
+      "08": 37.0,
+      "09": 23.6,
+      "14": 64.9,
+      "15": 12.7,
+      "18": 59.0,
+      "19": 16.4,
+      "20": 12.2,
+      "21": 2.0,
+      "23": 25.7
+     },
+     "sentido": "baja",
+     "tope": 100,
+     "cuenta": "% almacenado en el embalse más bajo de cada departamento, según dónde está y no a quién abastece; unos lo miden sobre la capacidad útil y otros sobre la total, que no se comparan entre sí"
     },
     {
      "id": "embalse-poechos",
      "titulo": "Embalse Poechos",
+     "corto": "Embalse Poechos, %",
      "valor": 12.2,
      "unidad": "% de la capacidad total",
      "rango": null,
@@ -102,11 +928,91 @@
      "url": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PEMBALSES",
      "corte": "2026-12-24",
      "consultado": "2026-12-24",
+     "maxDias": 3,
      "motivo": null,
-     "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí.",
+     "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí. Poechos: el dato de la ANA coincide con el del SENAMHI (12,22 %). Las fechas van del 15 al 24 de diciembre (columna fecha).",
      "tabla": "tablas/embalses.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "lugar": "20"
+    },
+    {
+     "id": "embalses-pais",
+     "titulo": "Embalses del país",
+     "corto": "Embalses del país, %",
+     "valor": 51.1,
+     "unidad": "% de la capacidad nacional",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "ANA, en el informe técnico ENFEN 22",
+     "url": "https://enfen.imarpe.gob.pe/download/informe-tecnico-enfen-ano-12-n22-al-11-de-diciembre-del-2026/?wpdmdl=2251",
+     "corte": "2026-12-11",
+     "consultado": "2026-12-24",
+     "maxDias": 16,
+     "motivo": null,
+     "nota": "Agua almacenada en los principales embalses.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
+    },
+    {
+     "id": "tacna-reservorios",
+     "titulo": "Reservorios de Tacna",
+     "corto": "",
+     "valor": 46.37,
+     "unidad": "% de su capacidad",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "Proyecto Especial Tacna, citado por la ANA",
+     "url": "https://www.gob.pe/institucion/ana/noticias/1489350-tacna-consejo-de-cuenca-acordo-mantener-la-distribucion-de-agua-hasta-el-31-de-diciembre",
+     "corte": "2026-12-16",
+     "consultado": "2026-12-24",
+     "maxDias": 16,
+     "motivo": null,
+     "nota": "Paucarani, Casiri y Condorpico en conjunto.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
+    },
+    {
+     "id": "emergencias-ana",
+     "titulo": "Emergencias hídricas",
+     "corto": "Emergencias hídricas",
+     "valor": 11,
+     "unidad": "emergencias que se leyeron, del 6 al 21 de diciembre",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "ANA, SNIRH",
+     "url": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PEMERGENCIAS",
+     "corte": "2026-12-21",
+     "consultado": "2026-12-24",
+     "maxDias": 7,
+     "motivo": null,
+     "nota": "Solo las que se leyeron: no es la lista completa.",
+     "tabla": "tablas/emergencias_ana.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "02": 3,
+      "14": 2,
+      "15": 1,
+      "20": 3,
+      "21": 1,
+      "24": 1
+     },
+     "cuenta": "emergencias hídricas que se leyeron; la lista de la ANA tiene más"
     }
    ]
   },
@@ -114,8 +1020,101 @@
    "id": "quebradas",
    "indicadores": [
     {
+     "id": "quebradas-vias",
+     "titulo": "Vías dañadas por quebradas o huaicos",
+     "corto": "Vías dañadas por quebrada o huaico",
+     "valor": 14,
+     "unidad": "puntos de vías nacionales dañados por una quebrada o un huaico",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "MTC, COES, reporte N.° 056-2026 (mañana)",
+     "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "maxDias": 1,
+     "motivo": null,
+     "nota": "fecha es la del daño: hay restricciones abiertas desde 2020. No todas se deben a El Niño (ver causa y origen).",
+     "tabla": "tablas/vias.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "03": 1,
+      "05": 1,
+      "08": 1,
+      "14": 2,
+      "15": 1,
+      "20": 4,
+      "21": 2,
+      "23": 1,
+      "25": 1
+     },
+     "puntos": [
+      [
+       "150811",
+       "PE-18, Churín - Oyón, Huaico"
+      ],
+      [
+       "140109",
+       "PE-1NI, Cayalti - Oyotún, Activación de quebrada"
+      ],
+      [
+       "210308",
+       "PE-34B, San Gabán - Ollachea, Huaico"
+      ],
+      [
+       "140109",
+       "PE-1NI, Cayalti - Oyotún, Activación de quebrada"
+      ],
+      [
+       "230303",
+       "PE-1SD, Ite - Tacahuay, Huaico"
+      ],
+      [
+       "050503",
+       "PE-28B, Rosario - San Fransisco, Huaico"
+      ],
+      [
+       "030416",
+       "PE-30A, Chalhuanca - Pte. Sawinto, Activación de quebrada"
+      ],
+      [
+       "210309",
+       "PE-34B, Chacaneque - Tantamayo, Huaico"
+      ],
+      [
+       "250301",
+       "PE-5N, Pte. Chino - Aguaytía, Huaico"
+      ],
+      [
+       "080903",
+       "PE-28B, Dv. Santa María - Alfamayo, Huaico"
+      ],
+      [
+       "200207",
+       "PE-1NT, Dv. Sajinos - Primer Dv Montero, Huaico"
+      ],
+      [
+       "200207",
+       "PE-1NT, Dv. Sajinos - Ayabaca, Huaico"
+      ],
+      [
+       "200207",
+       "PE-1NT, Dv. Sajinos - Primer Dv Montero, Huaico"
+      ],
+      [
+       "200401",
+       "PE-1NR, Salida deTambogrande - Entrada de Chulucanas, Activación de quebrada"
+      ]
+     ],
+     "cuenta": "puntos de vías nacionales dañados por una quebrada o un huaico; no cuenta las quebradas activas lejos de una vía"
+    },
+    {
      "id": "quebradas",
      "titulo": "Activación de quebradas",
+     "corto": "Quebradas activas (Senamhi)",
      "valor": null,
      "rango": null,
      "estado": "sin_dato",
@@ -130,6 +1129,7 @@
     {
      "id": "agua-cortes",
      "titulo": "Cortes de agua en curso",
+     "corto": "Cortes en curso (Sunass)",
      "valor": 15,
      "unidad": "cortes en curso según su horario anunciado",
      "rango": null,
@@ -138,10 +1138,14 @@
      "url": "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
      "corte": "2026-12-24T15:34:00Z",
      "consultado": "2026-12-24T15:34:00Z",
+     "maxDias": 0,
      "motivo": null,
      "nota": "retorno_previsto es la hora que anuncia la empresa: el registro no confirma que el agua volvió. No figuran abiertos los cortes largos de Piura y Talara (ver situacion_agua). causa es una clasificación propia por palabras clave cuando la ficha dice «Otros». cifra_dudosa marca conexiones que no se deben sumar; horario_dudoso, cortes con la misma hora de inicio y de retorno.",
      "tabla": "tablas/cortes_sunass.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "conexiones": 74686,
      "porDepartamento": {
@@ -153,11 +1157,75 @@
       "24": 2,
       "25": 1
      },
-     "motivoSinDato": "Hay un corte reportado que el registro no muestra abierto: ver agua-cortes-reportados."
+     "cuenta": "cortes en curso el 24 de diciembre a las 10:34, según su horario; los que aún no empezaban y los terminados no entran",
+     "motivoSinDato": "hay un corte reportado que el registro no muestra abierto; ver «Localidades con corte de agua reportado».",
+     "puntos": [
+      [
+       "150112",
+       "Independencia, Cambio de válvula"
+      ],
+      [
+       "150103",
+       "Ate, Falta de electricidad"
+      ],
+      [
+       "080101",
+       "Cusco, Rotura de tubería de agua potable"
+      ],
+      [
+       "150123",
+       "Pachacámac, Bajo nivel de reservorio o baja presión"
+      ],
+      [
+       "150103",
+       "Ate, Fuga en conexión"
+      ],
+      [
+       "180101",
+       "Moquegua, Trabajos de mejoramiento/rehabilitación"
+      ],
+      [
+       "150601",
+       "Huaral, Lluvia, huaico o agua turbia"
+      ],
+      [
+       "150103",
+       "Ate, Rotura de tubería de agua potable"
+      ],
+      [
+       "150509",
+       "Mala, Falla de bomba o pozo"
+      ],
+      [
+       "250101",
+       "Callería, Falla de bomba o pozo"
+      ],
+      [
+       "240203",
+       "Canoas de Punta Sal, Lluvia, huaico o agua turbia"
+      ],
+      [
+       "240103",
+       "La Cruz, Lluvia, huaico o agua turbia"
+      ],
+      [
+       "150512",
+       "Quilmaná, Falla de bomba o pozo"
+      ],
+      [
+       "150504",
+       "Cerro Azul, Rotura de tubería por tercero"
+      ],
+      [
+       "150504",
+       "Cerro Azul, Bajo nivel de reservorio o baja presión"
+      ]
+     ]
     },
     {
      "id": "agua-cortes-reportados",
      "titulo": "Localidades con corte de agua reportado",
+     "corto": "Localidades con corte reportado",
      "valor": 9,
      "unidad": "localidades con corte, según Sunass, empresas y prensa",
      "rango": null,
@@ -166,21 +1234,134 @@
      "url": "",
      "corte": "2026-12-17",
      "consultado": "2026-12-24",
+     "maxDias": 7,
      "motivo": null,
      "nota": "Cada fila vale a su ultimo_dato, no a hoy. afectados mezcla conexiones, usuarios y personas (ver unidad): no se suma.",
      "tabla": "tablas/situacion_agua.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
+     "cuenta": "localidades con corte; las que tienen servicio reducido, racionamiento u otra situación no entran",
      "porDepartamento": {
       "04": 1,
       "15": 2,
       "20": 3,
       "24": 3
-     }
+     },
+     "puntos": [
+      [
+       "2001",
+       "Piura, Castilla y Veintiséis de Octubre, Sedimentos tapan la captación de Poechos"
+      ],
+      [
+       "2007",
+       "Talara, Negritos, Lobitos y El Alto, Rotura de la tubería principal"
+      ],
+      [
+       "2006",
+       "Lancones, Quebradas activadas obstruyen el canal Huaypira"
+      ],
+      [
+       "2401",
+       "La Cruz, 19 puntos del canal La Peña tapados por quebradas"
+      ],
+      [
+       "2402",
+       "Zorritos, 19 puntos del canal La Peña tapados por quebradas"
+      ],
+      [
+       "2402",
+       "Canoas de Punta Sal, Rotura de tubería en la quebrada Fernández"
+      ],
+      [
+       "1505",
+       "Cerro Azul, Puente Tabla, Roturas repetidas de conexiones"
+      ],
+      [
+       "0401",
+       "Jacobo Hunter, Socabaya y J. L. Bustamante y Rivero, Rotura de tubería por terceros"
+      ],
+      [
+       "1506",
+       "Huaral, Huaicos y agua turbia pararon la planta Huando"
+      ]
+     ]
+    },
+    {
+     "id": "agua-reducido",
+     "titulo": "Localidades con servicio reducido",
+     "corto": "Localidades con servicio reducido",
+     "valor": 7,
+     "unidad": "localidades con servicio reducido o racionado y dato de los últimos 7 días; otras 10 tienen un dato más viejo y no se cuentan",
+     "rango": null,
+     "metodo": "titulares",
+     "fuente": "varias, en cada fila",
+     "url": "",
+     "corte": "2026-12-17",
+     "consultado": "2026-12-24",
+     "maxDias": 7,
+     "motivo": null,
+     "nota": "Cada fila vale a su ultimo_dato, no a hoy. afectados mezcla conexiones, usuarios y personas (ver unidad): no se suma.",
+     "tabla": "tablas/situacion_agua.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "cambio": "y 10 con dato viejo",
+     "cuenta": "localidades con servicio reducido o racionado y un dato de los últimos 7 días",
+     "motivoSinDato": "su último dato tiene más de 7 días: no se sabe si el servicio sigue reducido.",
+     "porDepartamento": {
+      "01": null,
+      "02": null,
+      "03": null,
+      "06": null,
+      "08": null,
+      "10": null,
+      "11": 1,
+      "15": 2,
+      "20": 2,
+      "21": 1,
+      "22": null,
+      "25": 1
+     },
+     "puntos": [
+      [
+       "2006",
+       "Sullana, Bellavista, Marcavelica, Salitral y parte de Querecotillo, Tormenta eléctrica; antes, turbidez"
+      ],
+      [
+       "2005",
+       "Paita, Problemas de captación y transporte"
+      ],
+      [
+       "1505",
+       "Cerro Azul, zonas altas y centro, Discontinuidad y baja presión"
+      ],
+      [
+       "1505",
+       "Quilmaná, La Huerta, Falla de la bomba del pozo La Huerta"
+      ],
+      [
+       "1105",
+       "Pisco, Bajo caudal del río Pisco"
+      ],
+      [
+       "2101",
+       "Puno, Alto Puno y Salcedo, Sequía: la captación Totorani bajó de 22 a 11 litros por segundo"
+      ],
+      [
+       "2501",
+       "Pucallpa (Callería), Fallas de las bombas que captan el agua"
+      ]
+     ]
     },
     {
      "id": "agua-deficit",
      "titulo": "Emergencia por déficit hídrico",
+     "corto": "Distritos en emergencia por sequía",
      "valor": 904,
      "unidad": "distritos en emergencia",
      "rango": null,
@@ -189,10 +1370,14 @@
      "url": "https://cdn.www.gob.pe/uploads/document/file/11170873/8967277-1-ds-n-158-2026-pcm.pdf",
      "corte": "2026-12-14",
      "consultado": "2026-12-24",
+     "maxDias": 60,
      "motivo": null,
      "nota": "Anexo escaneado, leído con reconocimiento de texto y cotejado con los distritos del INEI. Sangani (Junín) no está en el nomenclátor del repositorio y lleva el código de su provincia.",
      "tabla": "tablas/deficit_hidrico_distritos.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "02": 38,
@@ -214,7 +1399,30 @@
       "22": 32,
       "23": 28,
       "25": 9
-     }
+     },
+     "cuenta": "distritos en emergencia por el decreto"
+    },
+    {
+     "id": "majes-riego",
+     "titulo": "Riego en Majes",
+     "corto": "",
+     "valor": 86,
+     "unidad": "% de lo habitual, como mínimo",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "ANA, citada por El Búho",
+     "url": "https://elbuho.pe/2026/12/arequipa-restringen-agua-para-usos-productivos-ante-riesgo-de-deficit-hidrico-por-fenomeno-el-nino/",
+     "corte": "2026-12-16",
+     "consultado": "2026-12-24",
+     "maxDias": 15,
+     "motivo": null,
+     "nota": "Agua de riego que recibe Majes: del 86 al 88 % de lo habitual.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
     }
    ]
   },
@@ -224,6 +1432,7 @@
     {
      "id": "vias-interrumpidas",
      "titulo": "Vías nacionales interrumpidas",
+     "corto": "Puntos interrumpidos",
      "valor": 7,
      "unidad": "puntos con tránsito interrumpido",
      "rango": null,
@@ -232,19 +1441,579 @@
      "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
      "corte": "2026-12-24",
      "consultado": "2026-12-24",
+     "maxDias": 1,
      "motivo": null,
      "nota": "fecha es la del daño: hay restricciones abiertas desde 2020. No todas se deben a El Niño (ver causa y origen).",
      "tabla": "tablas/vias.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "total": 126,
+     "cuenta": "puntos con tránsito interrumpido; los de tránsito restringido no entran",
      "porDepartamento": {
       "04": 2,
       "14": 2,
       "15": 1,
       "20": 1,
       "21": 1
-     }
+     },
+     "puntos": [
+      [
+       "150811",
+       "PE-18, Churín - Oyón, Huaico"
+      ],
+      [
+       "140109",
+       "PE-1NI, Cayalti - Oyotún, Activación de quebrada"
+      ],
+      [
+       "210308",
+       "PE-34B, San Gabán - Ollachea, Huaico"
+      ],
+      [
+       "200210",
+       "PE-1NL, Tambo Grande - Puente Macará, Colapso de puente"
+      ],
+      [
+       "140109",
+       "PE-1NI, Cayalti - Oyotún, Activación de quebrada"
+      ],
+      [
+       "040303",
+       "PE-1S, Atico - Ocoña, Derrumbe"
+      ],
+      [
+       "040206",
+       "PE-1S, Atico - Ocoña, Derrumbe"
+      ]
+     ]
+    },
+    {
+     "id": "vias-restringidas",
+     "titulo": "Vías nacionales restringidas",
+     "corto": "Puntos restringidos",
+     "valor": 119,
+     "unidad": "puntos con tránsito restringido",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "MTC, COES, reporte N.° 056-2026 (mañana)",
+     "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "maxDias": 1,
+     "motivo": null,
+     "nota": "fecha es la del daño: hay restricciones abiertas desde 2020. No todas se deben a El Niño (ver causa y origen).",
+     "tabla": "tablas/vias.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "total": 126,
+     "cuenta": "puntos con tránsito restringido; algunos siguen abiertos desde 2020 y no todos son por El Niño",
+     "porDepartamento": {
+      "01": 4,
+      "02": 4,
+      "03": 5,
+      "04": 4,
+      "05": 4,
+      "06": 5,
+      "08": 4,
+      "10": 13,
+      "12": 5,
+      "13": 5,
+      "14": 1,
+      "15": 2,
+      "17": 1,
+      "18": 3,
+      "19": 8,
+      "20": 33,
+      "21": 3,
+      "22": 3,
+      "23": 6,
+      "24": 1,
+      "25": 5
+     },
+     "puntos": [
+      [
+       "230101",
+       "PE-38, Óvalo León - Salida Tarata, Inundación"
+      ],
+      [
+       "040704",
+       "PE-1SD, Matarani - Mollendo, Derrumbe"
+      ],
+      [
+       "200104",
+       "PE-02D, Chapaira - La Obrilla, Erosión de Alcantarilla"
+      ],
+      [
+       "200104",
+       "PE-02D, Miraflores - Chapaira, Erosión de Plataforma"
+      ],
+      [
+       "230303",
+       "PE-1SD, Ite - Ilo, Colapso de alcantarilla"
+      ],
+      [
+       "040303",
+       "PE-1S, Atico - Ocoña, Derrumbe"
+      ],
+      [
+       "230303",
+       "PE-1SD, Ite - Tacahuay, Erosión de plataforma"
+      ],
+      [
+       "230303",
+       "PE-1SD, Ite - Tacahuay, Huaico"
+      ],
+      [
+       "221003",
+       "PE-5N, Tramo V - Campanilla Pizana, Vandalismo / Daño por negligencia a terceros"
+      ],
+      [
+       "030405",
+       "PE-30A, Chalhuanca - Pte. Sawinto, Deslizamiento"
+      ],
+      [
+       "050503",
+       "PE-28B, Rosario - San Fransisco, Huaico"
+      ],
+      [
+       "100702",
+       "PE-12A, Huacrachuco - San Pedro, Pérdida de plataforma"
+      ],
+      [
+       "200403",
+       "PE-1NR, Salida a Chalaco - Entrada a Pacaipampa, Erosión de obra de arte menor"
+      ],
+      [
+       "100902",
+       "PE-5NA, Pozuzo - Codo del Pozuzo, Derrumbe"
+      ],
+      [
+       "030416",
+       "PE-30A, Chalhuanca - Pte. Sawinto, Activación de quebrada"
+      ],
+      [
+       "200403",
+       "PE-1NR, Salida a Chalaco - Entrada a Pacaipampa, Erosión de plataforma"
+      ],
+      [
+       "040208",
+       "PE-1S, Atico- Dv Quilca, Incidente con materiales y residuos peligrosos"
+      ],
+      [
+       "060606",
+       "PE-3ND, Pimpingos - Cuyca, Derrumbe"
+      ],
+      [
+       "010612",
+       "PE-08B, El Dorado - Selva Alegre, Asentamiento de plataforma"
+      ],
+      [
+       "200403",
+       "PE-1NR, Salida Pamparumbe - Entrada Palto Bajo, Ahuellamiento"
+      ],
+      [
+       "060601",
+       "PE-3ND, Cutervo - Sócota, Erosión de plataforma"
+      ],
+      [
+       "030706",
+       "PE-3SF, Chuquibambilla - Curasco, Erosión de plataforma"
+      ],
+      [
+       "100902",
+       "PE-5NA, Pozuzo - Codo del Pozuzo, Erosión de estructura de puente"
+      ],
+      [
+       "010205",
+       "PE-5NC, Chiriaco - Wawiko, Colapso de alcantarilla"
+      ],
+      [
+       "100103",
+       "PE-18A, Pte. Rancho - Chinchao, Erosión de plataforma"
+      ],
+      [
+       "081203",
+       "PE-30C, Urcos - Pte. Inambari, Deslizamiento"
+      ],
+      [
+       "210309",
+       "PE-34B, Chacaneque - Tantamayo, Huaico"
+      ],
+      [
+       "200201",
+       "PE-3N, Dv. Curilcas - Socchabamba, Asentamiento de plataforma"
+      ],
+      [
+       "030714",
+       "PE-3SF, Vilcabamba - Progreso, Erosión de plataforma"
+      ],
+      [
+       "190307",
+       "PE-5N, Cacazu - Pto. Bermúdez, Derrumbe"
+      ],
+      [
+       "211201",
+       "PE-34H, Sandia - Quiquira, Pérdida de plataforma"
+      ],
+      [
+       "140102",
+       "PE-06A, Patapo - Chongoyape, Erosión de plataforma"
+      ],
+      [
+       "200703",
+       "PE-1N, Sullana - Máncora, Pérdida de plataforma"
+      ],
+      [
+       "060614",
+       "PE-3ND, Sócota - San Andrés, Erosión de plataforma"
+      ],
+      [
+       "200406",
+       "PE-02A, Buenos Aires - Canchaque, Crecida de río"
+      ],
+      [
+       "050503",
+       "PE-28B, Yanamonte - Rosario, Asentamiento de muro"
+      ],
+      [
+       "130804",
+       "PE-10C, Tayabamba - Huancaspata, Erosión de plataforma"
+      ],
+      [
+       "250301",
+       "PE-5N, Pte. Chino - Aguaytía, Huaico"
+      ],
+      [
+       "200801",
+       "PE-04, Dv. Bayovár - Ov. Bayovar, Erosión de plataforma"
+      ],
+      [
+       "080903",
+       "PE-28B, Dv. Santa María - Alfamayo, Huaico"
+      ],
+      [
+       "021603",
+       "PE-12A, Sihuas - Huacrachuco, Erosión de plataforma"
+      ],
+      [
+       "100902",
+       "PE-5NA, Pozuzo - Codo del Pozuzo, Erosión de plataforma"
+      ],
+      [
+       "200207",
+       "PE-1NT, Dv. Sajinos - Primer Dv Montero, Erosión de plataforma"
+      ],
+      [
+       "100702",
+       "PE-12A, San Pedro de Chonta - Uchiza, Erosión de estructura de puente"
+      ],
+      [
+       "100702",
+       "PE-12A, San Pedro de Chonta - Uchiza, Daño estructural en puente"
+      ],
+      [
+       "131101",
+       "PE-1NF, Cascas - Contumazá, Erosión de plataforma"
+      ],
+      [
+       "200302",
+       "PE-02A, Pacchas -Tambo, Derrumbe"
+      ],
+      [
+       "200302",
+       "PE-02A, Palambla - Cruz Blanca, Erosión de plataforma"
+      ],
+      [
+       "200605",
+       "PE-1NN, Sullana - El Alamor, Erosión de obra de arte menor"
+      ],
+      [
+       "200601",
+       "PE-1N, Sullana - Máncora, Erosión de plataforma"
+      ],
+      [
+       "130202",
+       "PE-1NF, Sausal - Cascas, Erosión de plataforma"
+      ],
+      [
+       "230109",
+       "PE-1SD, Boca del Río - Puerto Grau, Erosión de plataforma"
+      ],
+      [
+       "010205",
+       "PE-5NC, Chiriaco - Wawico, Erosión de plataforma"
+      ],
+      [
+       "030701",
+       "PE-3SF, Chuquibambailla - Vilcabamba, Erosión de plataforma"
+      ],
+      [
+       "190305",
+       "PE-5NA, Pozuzo - Codo del Pozuzo, Erosión de plataforma"
+      ],
+      [
+       "200605",
+       "PE-1N, Sullana - Máncora, Erosión de plataforma"
+      ],
+      [
+       "200703",
+       "PE-1N, Sullana - Máncora, Erosión de plataforma"
+      ],
+      [
+       "200701",
+       "PE-1N, Sullana - Máncora, Erosión de plataforma"
+      ],
+      [
+       "200605",
+       "PE-1N, Sullana - Mancora, Erosión de plataforma"
+      ],
+      [
+       "200201",
+       "PE-3N, Dv. Curilcas - Sochabamba, Erosión de plataforma"
+      ],
+      [
+       "200207",
+       "PE-1NT, Dv. Sajinos - Primer Dv Montero, Huaico"
+      ],
+      [
+       "200207",
+       "PE-1NT, Dv. Sajinos - Ayabaca, Huaico"
+      ],
+      [
+       "200207",
+       "PE-1NT, Dv. Sajinos - Primer Dv Montero, Huaico"
+      ],
+      [
+       "200401",
+       "PE-1NR, Salida deTambogrande - Entrada de Chulucanas, Activación de quebrada"
+      ],
+      [
+       "200703",
+       "PE-1N, Sullana - Máncora, Erosión de plataforma"
+      ],
+      [
+       "200703",
+       "PE-1N, Sullana - Máncora, Erosión de plataforma"
+      ],
+      [
+       "200703",
+       "PE-1N, Sullana - Máncora, Erosión de plataforma"
+      ],
+      [
+       "200206",
+       "PE-1NR, Salida Pacaipampa - Entrada Curilcas., Erosión de obra de arte menor"
+      ],
+      [
+       "100801",
+       "PE-18D, San Rafael - Acobamba, Colapso de alcantarilla"
+      ],
+      [
+       "100801",
+       "PE-18B, Panao - Tomayrica, Colapso de alcantarilla"
+      ],
+      [
+       "100801",
+       "PE-18B, Panao - Tomayrica, Colapso de alcantarilla"
+      ],
+      [
+       "100801",
+       "PE-18B, Panao - Tomayrica, Colapso de alcantarilla"
+      ],
+      [
+       "100801",
+       "PE-18B, Panao - Matías Punta, Colapso de alcantarilla"
+      ],
+      [
+       "100801",
+       "PE-18B, Panao - Matías Punta, Colapso de alcantarilla"
+      ],
+      [
+       "060614",
+       "PE-3ND, Socota - San Andrés, Asentamiento de plataforma"
+      ],
+      [
+       "200306",
+       "PE-02A, Emp. Afiladera - Cruz Blanca, Derrumbe"
+      ],
+      [
+       "050410",
+       "PE-28B, Challhuamayo - Yanamonte, Pérdida de plataforma"
+      ],
+      [
+       "190305",
+       "PE-18D, Cañanchacra - Pozuzo, Colapso de alcantarilla"
+      ],
+      [
+       "200405",
+       "PE-1NR, Batanes - Salida Morropón, Pérdida de plataforma"
+      ],
+      [
+       "200409",
+       "PE-1NR, Salida a Palto Bajo - Entrada a Chalaco, Erosión de plataforma"
+      ],
+      [
+       "220602",
+       "PE-5N, Campanilla - Pizana, Erosión de plataforma"
+      ],
+      [
+       "190305",
+       "PE-18D, Cañanchacra - Pozuzo, Colapso de alcantarilla"
+      ],
+      [
+       "190305",
+       "PE-18D, Cañanchacra - Pozuzo, Erosión de plataforma"
+      ],
+      [
+       "190305",
+       "PE-18D, Cañanchacra - Pozuzo, Colapso de alcantarilla"
+      ],
+      [
+       "200801",
+       "PE-04, Dv. Bayóvar - Ov. Bayóvar, Erosión de plataforma"
+      ],
+      [
+       "040307",
+       "PE-1S, Dv. Yauca - Chala, Daño en la Estructura del puente"
+      ],
+      [
+       "120605",
+       "PE-24A, Pampa Hermosa - Coviriali, Colapso de puente"
+      ],
+      [
+       "200302",
+       "PE-02A, Emp. Afiladera - Cruz Blanca, Daño en la estructura del puente"
+      ],
+      [
+       "200302",
+       "PE-02A, Emp. Afiladera - Cruz Blanca, Pérdida de plataforma"
+      ],
+      [
+       "131006",
+       "PE-3N, Mollepata - Santiago de Chuco - Dv. Shorey, Erosión de plataforma"
+      ],
+      [
+       "060501",
+       "PE-1NF, Contumazá - Chilete, Erosión de plataforma"
+      ],
+      [
+       "021904",
+       "PE-12A, Dv. Pasacancha - Sihuas, Erosión de estructura artesanal"
+      ],
+      [
+       "050503",
+       "PE-28B, Yanamonte - Rosario, Pérdida de plataforma"
+      ],
+      [
+       "120601",
+       "PE-24C, Pte. Huacaure - Satipo, Erosión de estribo de puente"
+      ],
+      [
+       "080910",
+       "PE-28C, Natividad - Puerto Ene, Erosión de plataforma"
+      ],
+      [
+       "240102",
+       "PE-1N, Mancora - Pte La Paz, Erosión de plataforma"
+      ],
+      [
+       "220803",
+       "PE-5N, Corral Quemado - Rioja, Erosión de plataforma"
+      ],
+      [
+       "170101",
+       "PE-30C, Dv. Laberinto - Pto. Maldonado, Accidente de tránsito"
+      ],
+      [
+       "250102",
+       "PE-18C, Neshuya - Pucallpa, Asentamiento de plataforma"
+      ],
+      [
+       "250301",
+       "PE-5N, Aguaytia - San Alejandro, Erosión de plataforma"
+      ],
+      [
+       "250301",
+       "PE-5N, Pte Chino - Aguaytía, Erosión de plataforma"
+      ],
+      [
+       "210115",
+       "PE-34U, Manazo - Puno, Erosión de plataforma"
+      ],
+      [
+       "131101",
+       "PE-1NF, Dv. Sausal - Dv. Baños, Erosión de plataforma"
+      ],
+      [
+       "150301",
+       "PE-16A, Pamplona - Cajatambo, Erosión en la estructura del puente"
+      ],
+      [
+       "150107",
+       "PE-22, Puente Los Ángeles - Puente Ricardo Palma, Socavación de puente"
+      ],
+      [
+       "230303",
+       "PE-1SD, Lomas de Tacahuay - Ilo, Inundación de plataforma"
+      ],
+      [
+       "120608",
+       "PE-5SB, Dv. Bajo Kimiriki - Dv. Ocopa, Socavación de puente"
+      ],
+      [
+       "120608",
+       "PE-5SB, Dv. Bajo Kimiriki - Dv. Ocopa, Socavación de puente"
+      ],
+      [
+       "120303",
+       "PE-5SB, Dv. Bajo Kimiriki - Dv. Ocopa, Socavación de puente"
+      ],
+      [
+       "250307",
+       "PE-5N, Puente Chino - Aguaytía, Erosión de plataforma"
+      ],
+      [
+       "021510",
+       "PE-3N, Pte Chuquicara - Tauca, Pérdida de plataforma"
+      ],
+      [
+       "021510",
+       "PE-3N, Pte. Chuquicara - Tauca, Erosión de plataforma"
+      ],
+      [
+       "081209",
+       "PE-30C, Urcos - Pte. Inambari, Deslizamiento"
+      ],
+      [
+       "190307",
+       "PE-5N, Villa Rica - Cacazu, Erosión de alcantarilla"
+      ],
+      [
+       "190307",
+       "PE-5N, Villa Rica - Cacazu, Colapso de alcantarilla"
+      ],
+      [
+       "010705",
+       "PE-5N, Dv. Olmos - Corral Quemado, Asentamiento de plataforma"
+      ],
+      [
+       "180106",
+       "PE-36A, Torata - Humajalso, Deslizamiento"
+      ],
+      [
+       "180106",
+       "PE-36A, Torata - Humajalso, Deslizamiento"
+      ],
+      [
+       "180106",
+       "PE-36A, Torata - Humajalso, Derrumbe"
+      ]
+     ]
     }
    ]
   },
@@ -254,25 +2023,32 @@
     {
      "id": "dengue-nacional",
      "titulo": "Dengue en el país",
-     "valor": 196562,
+     "corto": "Casos de dengue en 2026",
+     "valor": 200078,
      "unidad": "casos en 2026",
      "rango": null,
      "metodo": "oficial",
      "fuente": "CDC-MINSA, citado por La República",
      "url": "https://larepublica.pe/sociedad/2026/12/24/peru-registra-mas-de-196000-casos-de-dengue-y-393-fallecidos-en-medio-de-la-emergencia-sanitaria-2050968",
-     "corte": "2026-12-23",
+     "corte": "2026-12-24",
      "consultado": "2026-12-24",
+     "maxDias": 2,
      "motivo": null,
-     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 97 en investigación.",
+     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 116 en investigación. La misma nota da dos cifras de Sinadef, las actas de defunción: 621 en el titular y hasta 743 en el texto, al sumar registros hallados por texto libre o por el código A979. Es otro criterio: no se compara directamente con la del Minsa.",
      "tabla": "tablas/dengue_nacional.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
-     "fallecidos": 393,
-     "fallecidosEnInvestigacion": 97
+     "fallecidos": 431,
+     "fallecidosEnInvestigacion": 116,
+     "capa": "dengue-departamento"
     },
     {
      "id": "dengue-departamento",
      "titulo": "Dengue por departamento",
+     "corto": "",
      "valor": 34621,
      "unidad": "casos en La Libertad, el departamento con más",
      "rango": null,
@@ -281,10 +2057,14 @@
      "url": "https://www.dge.gob.pe/sala-situacional-dengue",
      "corte": "2026-12-12",
      "consultado": "2026-12-24",
+     "maxDias": 14,
      "motivo": null,
      "nota": "La columna del 23 de diciembre viene de prensa y solo cubre cinco departamentos. Los conteos de 1 a 4 se suprimen.",
      "tabla": "tablas/dengue_departamento.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "porDepartamento": {
       "13": 34621,
@@ -312,7 +2092,32 @@
       "23": null,
       "18": 0,
       "09": 0
-     }
+     },
+     "cuenta": "casos de 2026 acumulados hasta el 12 de diciembre",
+     "motivoSinDato": "de 1 a 4 casos; la cifra se omite para no identificar a nadie."
+    },
+    {
+     "id": "dengue-fallecidos",
+     "titulo": "Fallecidos por dengue",
+     "corto": "Fallecidos por dengue",
+     "valor": 431,
+     "unidad": "fallecidos en 2026, 116 de ellos en investigación",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "CDC-MINSA, citado por La República",
+     "url": "https://larepublica.pe/sociedad/2026/12/24/peru-registra-mas-de-196000-casos-de-dengue-y-393-fallecidos-en-medio-de-la-emergencia-sanitaria-2050968",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "maxDias": 2,
+     "motivo": null,
+     "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 116 en investigación. La misma nota da dos cifras de Sinadef, las actas de defunción: 621 en el titular y hasta 743 en el texto, al sumar registros hallados por texto libre o por el código A979. Es otro criterio: no se compara directamente con la del Minsa.",
+     "tabla": "tablas/dengue_nacional.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "cambio": "116 en investigación"
     }
    ]
   },
@@ -320,8 +2125,128 @@
    "id": "impacto",
    "indicadores": [
     {
+     "id": "impacto-fallecidos",
+     "titulo": "Fallecidos en tres emergencias por lluvias",
+     "corto": "Fallecidos en 3 emergencias",
+     "valor": 92,
+     "unidad": "fallecidos en 3 emergencias; no es el total del país",
+     "rango": null,
+     "metodo": "titulares",
+     "fuente": "varias, en cada fila",
+     "url": "",
+     "corte": "2026-12-22",
+     "consultado": "2026-12-24",
+     "maxDias": 2,
+     "motivo": null,
+     "nota": "Solo tres emergencias, tomadas de prensa que cita a Indeci y a los gobiernos regionales: no es el total del país. Las cifras siguen cambiando.",
+     "tabla": "tablas/impacto_lluvias.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "cortoDepartamento": "Fallecidos reportados",
+     "puntos": [
+      [
+       "210309",
+       "San Gabán, vía Interoceánica Sur, Huaico"
+      ],
+      [
+       "090118",
+       "Ascensión, cerro Aparinacu, Deslizamiento"
+      ]
+     ],
+     "porDepartamento": {
+      "21": 61,
+      "09": 25,
+      "20": 6
+     },
+     "cuenta": "fallecidos en las tres emergencias que se recogieron; puede haber otras"
+    },
+    {
+     "id": "impacto-desaparecidos",
+     "titulo": "Desaparecidos en San Gabán",
+     "corto": "Desaparecidos en San Gabán",
+     "valor": 60,
+     "unidad": "desaparecidos, todos en San Gabán (Puno); no es el total del país",
+     "rango": null,
+     "metodo": "titulares",
+     "fuente": "varias, en cada fila",
+     "url": "",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "maxDias": 2,
+     "motivo": null,
+     "nota": "Solo tres emergencias, tomadas de prensa que cita a Indeci y a los gobiernos regionales: no es el total del país. Las cifras siguen cambiando.",
+     "tabla": "tablas/impacto_lluvias.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "cortoDepartamento": "Desaparecidos reportados",
+     "porDepartamento": {
+      "21": 60,
+      "09": 0,
+      "20": null
+     },
+     "puntos": [
+      [
+       "210309",
+       "San Gabán, vía Interoceánica Sur, Huaico"
+      ]
+     ],
+     "cuenta": "desaparecidos en las tres emergencias que se recogieron; en Huancavelica la búsqueda terminó y son 0",
+     "motivoSinDato": "Piura no informa cuántos desaparecidos hay; no es cero."
+    },
+    {
+     "id": "familias-damnificadas",
+     "titulo": "Familias agricultoras damnificadas",
+     "corto": "Familias agricultoras damnificadas",
+     "valor": 5500,
+     "unidad": "familias",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "Ministro de Desarrollo Agrario, a RPP",
+     "url": "https://rpp.pe/politica/gobierno/fenomeno-el-nino-5-500-familias-damnificadas-y-30-000-ha-perdidas-noticia-1723720",
+     "corte": "2026-12-20",
+     "consultado": "2026-12-24",
+     "maxDias": 7,
+     "motivo": null,
+     "nota": "Familias agricultoras damnificadas, aproximado.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
+    },
+    {
+     "id": "bono-200",
+     "titulo": "Bono de S/ 200",
+     "corto": "",
+     "valor": 2690852,
+     "unidad": "personas",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "PCM",
+     "url": "https://www.gob.pe/institucion/pcm/noticias/1485038-consejo-de-ministros-aprueba-bono-de-200-soles-para-cerca-de-2-7-millones-de-peruanos-vulnerables-ante-el-fenomeno-el-nino",
+     "corte": "2026-12-05",
+     "consultado": "2026-12-24",
+     "maxDias": 60,
+     "motivo": null,
+     "nota": "Personas que recibirían el bono de S/ 200, en 344 distritos.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
+    },
+    {
      "id": "damnificados",
-     "titulo": "Fallecidos, damnificados y afectados por las lluvias",
+     "titulo": "Total nacional de damnificados y afectados por las lluvias",
+     "corto": "Total nacional de damnificados",
      "valor": null,
      "rango": null,
      "estado": "sin_dato",
@@ -336,19 +2261,25 @@
     {
      "id": "conflictos",
      "titulo": "Conflictos sociales activos",
+     "corto": "Conflictos activos",
      "valor": 141,
-     "unidad": "conflictos activos en un solo departamento",
+     "unidad": "conflictos activos de alcance departamental, sin multirregionales ni nacionales",
      "rango": null,
      "metodo": "oficial",
      "fuente": "Defensoría (reporte 272), INEI 2025 y PCM",
      "url": "https://www.defensoria.gob.pe/wp-content/uploads/2026/11/RCS_272_octubre_2026.html",
      "corte": "2026-10-31",
      "consultado": "2026-12-24",
+     "maxDias": 50,
      "motivo": "El dato es del 2026-10-31; la fuente publica con frecuencia mensual.",
-     "nota": "Faltan 13 casos multirregionales (8 activos) y 1 nacional. Los 161 distritos en emergencia por lluvias de Lima se repiten en sus dos filas: no se suman. La inseguridad alimentaria se leyó de un gráfico del INEI. Lambayeque y Callao no figuran en el cuadro por departamento de la Defensoría y quedan vacíos: no es cero (el mapa del mismo reporte les asigna 2 casos y 1).",
+     "nota": "Faltan 13 casos multirregionales (8 activos) y 1 nacional. Los 161 distritos en emergencia por lluvias de Lima se repiten en sus dos filas (Metropolitana y Provincias): sumar la columna cuenta Lima dos veces y da 1541, no 1380. La inseguridad alimentaria se leyó de un gráfico del INEI. Lambayeque y Callao no figuran en el cuadro por departamento de la Defensoría y quedan vacíos: no es cero (el mapa del mismo reporte les asigna 2 casos y 1).",
      "tabla": "tablas/regiones.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "atrasado",
+     "cuenta": "conflictos activos de alcance departamental; los latentes, los multirregionales y los nacionales no entran",
      "porDepartamento": {
       "01": 3,
       "02": 17,
@@ -376,11 +2307,169 @@
       "24": 1,
       "25": 5
      },
-     "motivoSinDato": "El cuadro por departamento de la Defensoría no lo trae: no es cero."
+     "motivoSinDato": "el cuadro por departamento de la Defensoría no lo trae; no es cero."
+    },
+    {
+     "id": "conflictos-agua",
+     "titulo": "Conflictos por agua o El Niño",
+     "corto": "Conflictos por agua o El Niño",
+     "valor": 30,
+     "unidad": "conflictos de octubre que tienen que ver con el agua o El Niño",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "Defensoría (reporte 272) y prensa de diciembre",
+     "url": "https://www.defensoria.gob.pe/wp-content/uploads/2026/11/RCS_272_octubre_2026.html",
+     "corte": "2026-10-31",
+     "consultado": "2026-12-24",
+     "maxDias": 50,
+     "motivo": "El dato es del 2026-10-31; la fuente publica con frecuencia mensual.",
+     "nota": "origen separa el registro oficial de octubre de las protestas de diciembre que solo reporta la prensa. La selección es propia y puede omitir casos de Amazonas y Apurímac. tipo es una clasificación propia: uso, calidad, fuente, saneamiento o El Niño.",
+     "tabla": "tablas/conflictos_agua.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "atrasado",
+     "cuenta": "conflictos de octubre que tienen que ver con el agua o El Niño; las protestas de diciembre no entran",
+     "porDepartamento": {
+      "02": 6,
+      "05": 1,
+      "06": 2,
+      "10": 1,
+      "13": 3,
+      "16": 5,
+      "17": 1,
+      "18": 2,
+      "20": 3,
+      "21": 6
+     },
+     "puntos": [
+      [
+       "0212",
+       "Caraz, Disputa por descargas de la laguna"
+      ],
+      [
+       "0218",
+       "Cáceres del Perú, Minería y fuentes de agua"
+      ],
+      [
+       "0218",
+       "Samanco, Presunto arsénico en agua potable"
+      ],
+      [
+       "0208",
+       "Casma, Prevención ante lluvias"
+      ],
+      [
+       "0218",
+       "provincia del Santa, Obra de canal y corte de riego"
+      ],
+      [
+       "0211",
+       "Huarmey, Defensas ribereñas"
+      ],
+      [
+       "0504",
+       "Chaca, Minería en cabecera de cuenca"
+      ],
+      [
+       "0607",
+       "provincia de Hualgayoc, Manantiales que abastecen a Bambamarca"
+      ],
+      [
+       "0608",
+       "Jaén, Planta de aguas residuales"
+      ],
+      [
+       "1002",
+       "San Rafael, Uso de un canal"
+      ],
+      [
+       "1310",
+       "Quiruvilca, Contaminación del río"
+      ],
+      [
+       "1306",
+       "Usquil, Laguna San Lorenzo"
+      ],
+      [
+       "1306",
+       "Huaranchal, Planta minera en cabecera de cuenca"
+      ],
+      [
+       "1607",
+       "Manseriche, Derrame y agua segura"
+      ],
+      [
+       "1601",
+       "provincia de Maynas, Derrame y agua segura"
+      ],
+      [
+       "1603",
+       "Trompeteros, Remediación de derrame"
+      ],
+      [
+       "1601",
+       "Alto Nanay, Dragas en ríos"
+      ],
+      [
+       "1601",
+       "Napo, Minería ilegal"
+      ],
+      [
+       "1701",
+       "Las Piedras, Saneamiento"
+      ],
+      [
+       "1802",
+       "Chojata, Contaminación del río"
+      ],
+      [
+       "1801",
+       "San Antonio, Riesgo a fuentes de agua"
+      ],
+      [
+       "2003",
+       "El Carmen de la Frontera, Minería y fuentes de agua"
+      ],
+      [
+       "2001",
+       "Tambo Grande, Minería, ambiente y agro"
+      ],
+      [
+       "2002",
+       "Ayabaca, Agua y saneamiento, entre otras demandas"
+      ],
+      [
+       "2110",
+       "Ananea, Contaminación del río"
+      ],
+      [
+       "2108",
+       "Llalli, Contaminación del río"
+      ],
+      [
+       "2107",
+       "Ocuviri, Río Chacapalca"
+      ],
+      [
+       "2101",
+       "Coata, Agua potable"
+      ],
+      [
+       "2106",
+       "Cojata, Contaminación del río"
+      ],
+      [
+       "2108",
+       "Antauta, Contaminación del río"
+      ]
+     ]
     },
     {
      "id": "protestas-agua",
      "titulo": "Protestas por agua o daños de las lluvias",
+     "corto": "Protestas por agua en diciembre",
      "valor": 5,
      "unidad": "protestas de diciembre",
      "rango": null,
@@ -389,16 +2478,475 @@
      "url": "",
      "corte": "2026-12-23",
      "consultado": "2026-12-24",
+     "maxDias": 7,
      "motivo": null,
-     "nota": "origen separa el registro oficial de octubre de las protestas de diciembre que solo reporta la prensa. La selección es propia y puede omitir casos de Amazonas y Apurímac.",
+     "nota": "origen separa el registro oficial de octubre de las protestas de diciembre que solo reporta la prensa. La selección es propia y puede omitir casos de Amazonas y Apurímac. tipo es una clasificación propia: uso, calidad, fuente, saneamiento o El Niño.",
      "tabla": "tablas/conflictos_agua.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
+     "cuenta": "protestas de diciembre que recogió la prensa; los conflictos del reporte de la Defensoría no entran",
      "porDepartamento": {
       "20": 3,
       "21": 1,
       "24": 1
-     }
+     },
+     "puntos": [
+      [
+       "2403",
+       "Panamericana Norte, Plantón de productores de plátano"
+      ],
+      [
+       "2001",
+       "Caserío Ejidos de Huan, Bloqueo por falta de agua"
+      ],
+      [
+       "2007",
+       "Talara, Bloqueo por falta de agua"
+      ],
+      [
+       "2006",
+       "Lancones, Bloqueo de la vía Sullana-Alamor"
+      ],
+      [
+       "2101",
+       "Alto Puno y Salcedo, Protesta por falta de agua"
+      ]
+     ]
+    },
+    {
+     "id": "saqueos",
+     "titulo": "Antecedentes de saqueos y violencia",
+     "corto": "Antecedentes de saqueos",
+     "valor": 81,
+     "unidad": "hechos desde 1975",
+     "rango": null,
+     "metodo": "titulares",
+     "fuente": "varias, en cada fila",
+     "url": "",
+     "corte": "2026-12-20",
+     "consultado": "2026-12-24",
+     "maxDias": null,
+     "motivo": null,
+     "nota": "Base armada con prensa e informes públicos. No es un censo ni sirve para comparar tasas: Amazonas no tiene registros y faltan El Niño 1982-83 y 1997-98. Las víctimas suelen ser de toda la jornada.",
+     "tabla": "tablas/antecedentes_saqueos.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "02": 4,
+      "03": 2,
+      "04": 7,
+      "05": 3,
+      "06": 3,
+      "07": 1,
+      "08": 3,
+      "09": 1,
+      "10": 6,
+      "11": 9,
+      "12": 2,
+      "13": 4,
+      "14": 2,
+      "15": 9,
+      "16": 4,
+      "17": 1,
+      "18": 1,
+      "19": 2,
+      "20": 8,
+      "21": 3,
+      "22": 1,
+      "23": 3,
+      "24": 1,
+      "25": 1
+     },
+     "puntos": [
+      [
+       "1501",
+       "centro de Lima, unos 162 comercios saqueados"
+      ],
+      [
+       "1501",
+       "La Victoria y norte de Lima, intento masivo de saquear un mercado; choque en otro"
+      ],
+      [
+       "1201",
+       "Huancayo, intentos de saqueo frenados con disparos al aire"
+      ],
+      [
+       "1301",
+       "Trujillo, saqueo de un almacén de alimentos, del camal y de campos de cultivo"
+      ],
+      [
+       "1401",
+       "Chiclayo, unas 300 personas saquearon una tienda de abarrotes; luego asaltos a camiones agrícolas en la Panamericana"
+      ],
+      [
+       "1501",
+       "Huaycán, Ancón y otros barrios, saqueo de mercados, tiendas y camiones de alimentos"
+      ],
+      [
+       "1601",
+       "Iquitos, intentos de saqueo frenados con disparos al aire"
+      ],
+      [
+       "1101",
+       "ciudad de Ica, saqueo de casas evacuadas tras la inundación"
+      ],
+      [
+       "1312",
+       "Virú, toma de locales de Sedalib y choque por el local municipal"
+      ],
+      [
+       "0601",
+       "Combayo, La Encañada, una muerte en una protesta"
+      ],
+      [
+       "2301",
+       "La Yarada, unos 200 agricultores contra la policía; maquinaria quemada"
+      ],
+      [
+       "1105",
+       "Pisco, saqueo de un supermercado; pobladores arrebatan agua y comida a la policía"
+      ],
+      [
+       "1101",
+       "Guadalupe y Subtanjalla, Panamericana Sur km 290 a 297, bloqueo de la vía para saquear camiones de alimentos"
+      ],
+      [
+       "1102",
+       "Chincha, turbas roban a damnificados; asalto al hospital"
+      ],
+      [
+       "0808",
+       "Espinar, choque con la policía"
+      ],
+      [
+       "0407",
+       "valle de Tambo, muertes en protestas el 4 y el 7 de abril"
+      ],
+      [
+       "2002",
+       "San Antonio, Frías, pelea entre agricultores con armas"
+      ],
+      [
+       "0201",
+       "Mareniyoc, Jangas, comuneros sin agua chocan con la policía"
+      ],
+      [
+       "0401",
+       "San Camilo, La Joya, choque con armas de fuego"
+      ],
+      [
+       "2111",
+       "Juliaca, río Torococha, cierre del río; el desagüe inunda calles de Juliaca"
+      ],
+      [
+       "0407",
+       "Cocachacra y Mollendo, muertes en protestas entre abril y mayo"
+      ],
+      [
+       "1601",
+       "San Juan Bautista, desalojo de un bloqueo con gases y perdigones"
+      ],
+      [
+       "1501",
+       "Lima Metropolitana, convocatorias a saqueos en redes; la policía resguarda supermercados"
+      ],
+      [
+       "0211",
+       "Huarmey, saqueo del mercado, tiendas y camiones tras más de cinco días de inundación"
+      ],
+      [
+       "2401",
+       "Ciudadela del Maestro, robo de colchones y calaminas de un convoy de ayuda"
+      ],
+      [
+       "2006",
+       "Bellavista, unas 30 personas saquean dos camiones de abarrotes"
+      ],
+      [
+       "2001",
+       "Castilla, asalto a un almacén municipal con leche para niños"
+      ],
+      [
+       "2001",
+       "Catacaos, interceptan vehículos con agua, alimentos y medicinas"
+      ],
+      [
+       "2001",
+       "Monte Sullón, Catacaos, damnificados rodean un helicóptero y toman agua y conservas"
+      ],
+      [
+       "2001",
+       "carretera Piura a Cura Mori, grupos exigen dinero a vehículos con donativos"
+      ],
+      [
+       "1104",
+       "Río Grande, más de 200 personas saquean un camión"
+      ],
+      [
+       "1601",
+       "El Varillal, San Juan Bautista, desalojo de un bloqueo; varios heridos, sin cifra"
+      ],
+      [
+       "1501",
+       "Carabayllo, la policía dispersa la marcha con gases"
+      ],
+      [
+       "0701",
+       "Mi Perú, vecinos se llevan la carga de un camión"
+      ],
+      [
+       "0220",
+       "San Roque, Quillo, saqueo de 77 bolsas de víveres y retención de autoridades"
+      ],
+      [
+       "1501",
+       "Santa Anita, vecinos contra la policía"
+      ],
+      [
+       "0306",
+       "Ranracancha, choque entre comuneros; tuberías quemadas"
+      ],
+      [
+       "0403",
+       "Chala, saqueo de un tráiler con leche"
+      ],
+      [
+       "2001",
+       "Veintiséis de Octubre, vecinos fuerzan el portón y toman la sede de EPS Grau"
+      ],
+      [
+       "1201",
+       "Huancayo y Chilca, saqueo de Metro, Plaza Vea, una farmacia y bancos"
+      ],
+      [
+       "0608",
+       "Jaén, saqueo de una botica por unas 20 personas"
+      ],
+      [
+       "1006",
+       "Tingo María, intento de entrar a tiendas"
+      ],
+      [
+       "1101",
+       "Ica y Subtanjalla, saqueo de dos minimarkets"
+      ],
+      [
+       "1301",
+       "La Esperanza, unas 20 personas roban cerveza en un mayorista"
+      ],
+      [
+       "1501",
+       "Villa El Salvador, San Juan de Miraflores y Puente Piedra, turbas intentan entrar a mercados"
+      ],
+      [
+       "2209",
+       "Tarapoto, ataque a un local del mercado 2"
+      ],
+      [
+       "2501",
+       "Pucallpa, al menos siete negocios saqueados"
+      ],
+      [
+       "1001",
+       "Real Plaza, intento de saqueo de un centro comercial; saqueo de una oficina municipal"
+      ],
+      [
+       "1501",
+       "Cercado de Lima, saqueo de dos tiendas Tambo"
+      ],
+      [
+       "1101",
+       "Panamericana Sur km 290, Salas, saqueo de una cisterna de leche"
+      ],
+      [
+       "0302",
+       "Kishuara y Huancarama, comités de regantes atacados con piedras; varios heridos, sin cifra"
+      ],
+      [
+       "1002",
+       "Conchamarca, asesinato del presidente de un comité de riego"
+      ],
+      [
+       "0405",
+       "Majes, saqueo de las plantas de Gloria, Laive y Coca-Cola, 12 y 13 de diciembre"
+      ],
+      [
+       "0401",
+       "ciudad de Arequipa, saqueo de una tienda de telefonía y otros locales"
+      ],
+      [
+       "0801",
+       "ciudad del Cusco, ataques a Plaza Vea y Tottus; denuncia de saqueo en una joyería"
+      ],
+      [
+       "0501",
+       "ciudad de Ayacucho, saqueo de un local de Movistar"
+      ],
+      [
+       "1701",
+       "Puerto Maldonado, bloqueos, escasez y cobros a comercios bajo amenaza de saqueo"
+      ],
+      [
+       "2101",
+       "ciudad de Puno, jirón Ilo, saqueo de Plaza Vea y La Curacao"
+      ],
+      [
+       "2301",
+       "Tacna, intento de entrar a Plaza Vea"
+      ],
+      [
+       "0801",
+       "San Sebastián, ataque e incendio de las puertas de Tottus"
+      ],
+      [
+       "1301",
+       "Florencia de Mora, pelea ante una cisterna tras una semana sin agua"
+      ],
+      [
+       "1101",
+       "Barrio Chino, Salas, bloqueo y choque con la policía"
+      ],
+      [
+       "2111",
+       "Juliaca, cerca de la Universidad Peruana Unión, saqueo de parte de una carga de unos 650 sacos de maíz"
+      ],
+      [
+       "1901",
+       "Ninacaca, comuneros golpean a un regidor y destrozan el municipio"
+      ],
+      [
+       "1601",
+       "Punchana, vecinos contra serenazgo"
+      ],
+      [
+       "1001",
+       "Huánuco, paro, bloqueos y choque ante Seda Huánuco; heridos sin cifra"
+      ],
+      [
+       "0203",
+       "laguna Yanacocha, Chingas, encapuchados atacan a una comitiva de regantes"
+      ],
+      [
+       "1101",
+       "Los Huertos de San Antonio, Subtanjalla, vecinos contra trabajadores; agreden a una procuradora"
+      ],
+      [
+       "1001",
+       "Nuevo Perú, Las Moras, apedrean una cisterna y golpean al conductor"
+      ],
+      [
+       "2007",
+       "Talara, peleas por la manguera de una cisterna tras más de siete días sin agua"
+      ]
+     ],
+     "cuenta": "hechos que recogió la prensa desde 1975: no es un censo, y un departamento con más hechos puede ser solo uno con más prensa"
+    },
+    {
+     "id": "pobreza",
+     "titulo": "Pobreza monetaria, 2025",
+     "corto": "Pobreza, %",
+     "valor": 25.7,
+     "unidad": "% de la población",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "INEI",
+     "url": "https://www.gob.pe/institucion/inei/noticias/1387366-inei-pobreza-monetaria-alcanzo-al-25-7-de-la-poblacion-en-el-peru-durante-el-ano-2025",
+     "corte": "2025-12-31",
+     "consultado": "2026-12-24",
+     "maxDias": 500,
+     "motivo": null,
+     "nota": "El INEI considera referencial la cifra de Ica, Madre de Dios y Moquegua.",
+     "tabla": "tablas/regiones.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "01": 20.4,
+      "02": 22.9,
+      "03": 20.9,
+      "04": 12.8,
+      "05": 33.7,
+      "06": 41.0,
+      "07": 32.1,
+      "08": 18.8,
+      "09": 34.3,
+      "10": 35.7,
+      "11": 4.5,
+      "12": 13.5,
+      "13": 25.5,
+      "14": 14.5,
+      "15": 26.8,
+      "16": 40.1,
+      "17": 7.3,
+      "18": 7.8,
+      "19": 36.4,
+      "20": 28.1,
+      "21": 37.5,
+      "22": 21.3,
+      "23": 17.4,
+      "24": 28.3,
+      "25": 21.8
+     },
+     "cuenta": "% de la población en pobreza monetaria en 2025; en Lima, solo Lima Metropolitana"
+    },
+    {
+     "id": "inseguridad-alimentaria",
+     "titulo": "Inseguridad alimentaria, 2025",
+     "corto": "Inseguridad alim., %",
+     "valor": 46.9,
+     "unidad": "% de la población de Loreto, el departamento con más",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "INEI 2025",
+     "url": "",
+     "corte": "2025-12-31",
+     "consultado": "2026-12-24",
+     "maxDias": 500,
+     "motivo": null,
+     "nota": "Leída de un gráfico del INEI.",
+     "tabla": "tablas/regiones.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "01": 29.7,
+      "02": 23.0,
+      "03": 20.2,
+      "04": 23.9,
+      "05": 35.2,
+      "06": 31.9,
+      "07": 28.5,
+      "08": 32.4,
+      "09": 30.9,
+      "10": 29.9,
+      "11": 20.1,
+      "12": 28.6,
+      "13": 25.7,
+      "14": 35.9,
+      "15": 28.6,
+      "16": 46.9,
+      "17": 33.5,
+      "18": 13.7,
+      "19": 25.4,
+      "20": 38.3,
+      "21": 43.4,
+      "22": 27.4,
+      "23": 28.5,
+      "24": 28.6,
+      "25": 36.7
+     },
+     "cambio": "en Loreto",
+     "cuenta": "% de la población con inseguridad alimentaria moderada o grave en 2025; en Lima, solo Lima Metropolitana"
     }
    ]
   },
@@ -406,8 +2954,346 @@
    "id": "alimentos",
    "indicadores": [
     {
+     "id": "arroz-expuesto",
+     "titulo": "Arroz de los departamentos que nombra la alerta",
+     "corto": "Arroz en zonas de alerta, %",
+     "valor": 62.1,
+     "unidad": "% de la producción nacional de 2025, como mínimo, en los departamentos que nombra la alerta",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "MIDAGRI: Alerta Agropecuaria N.° 5 y El Agro en Cifras",
+     "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/8748807",
+     "corte": "2026-12-16",
+     "consultado": "2026-12-24",
+     "maxDias": 16,
+     "motivo": null,
+     "nota": "Es producción expuesta, no perdida: la alerta señala valles o zonas, y aquí cuenta el departamento entero. La alerta es una valoración preventiva. El riesgo del arroz es muy alto en el país. Por departamento, el SENAMHI da muy alto solo a Tumbes y Piura, y alto a Lambayeque y La Libertad. «Selva norte» se tomó como San Martín, sin nivel propio; Amazonas (9,6 %) no se cuenta.",
+     "tabla": "tablas/riesgo_cultivos.csv",
+     "anterior": null,
+     "decide": "si asegurar arroz de otras zonas o importado, y qué valles proteger primero.",
+     "contraste": "El MIDAGRI descarta escasez.",
+     "contrasteUrl": "https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf",
+     "estado": "vigente",
+     "cambio": "en muy alto, 15,1 (Piura)",
+     "porDepartamento": {
+      "13": 9.5,
+      "14": 13.4,
+      "20": 15.1,
+      "22": 24.1,
+      "24": null
+     },
+     "cortoDepartamento": "Arroz del país, %",
+     "cuenta": "qué parte del arroz del país produjo en 2025 cada departamento de las zonas que nombra la alerta del MIDAGRI",
+     "motivoSinDato": "la alerta lo nombra, pero no está entre los cinco que más producen, y el cuadro no trae su cifra."
+    },
+    {
+     "id": "limon-expuesto",
+     "titulo": "Limón de los departamentos que nombra la alerta",
+     "corto": "Limón en zonas de alerta, %",
+     "valor": 88.4,
+     "unidad": "% de la producción nacional de 2025, como mínimo, en los departamentos que nombra la alerta",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "MIDAGRI: Alerta Agropecuaria N.° 5 y El Agro en Cifras",
+     "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/8748807",
+     "corte": "2026-12-16",
+     "consultado": "2026-12-24",
+     "maxDias": 16,
+     "motivo": null,
+     "nota": "Es producción expuesta, no perdida: la alerta señala valles o zonas, y aquí cuenta el departamento entero. La alerta es una valoración preventiva. El riesgo del limón es alto.",
+     "tabla": "tablas/riesgo_cultivos.csv",
+     "anterior": null,
+     "decide": "si buscar otro origen: casi todo el limón sale de tres departamentos vecinos.",
+     "contraste": "El MIDAGRI descarta escasez.",
+     "contrasteUrl": "https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf",
+     "estado": "vigente",
+     "cambio": "",
+     "porDepartamento": {
+      "14": 13.2,
+      "20": 58.5,
+      "24": 16.7
+     },
+     "cortoDepartamento": "Limón del país, %",
+     "cuenta": "qué parte del limón del país produjo en 2025 cada departamento de las zonas que nombra la alerta del MIDAGRI",
+     "motivoSinDato": "la alerta lo nombra, pero no está entre los cinco que más producen, y el cuadro no trae su cifra."
+    },
+    {
+     "id": "papa-alza",
+     "titulo": "Papa frente a hace un año",
+     "corto": "Papa: veces lo de hace un año",
+     "valor": 6.7,
+     "unidad": "veces el precio de diciembre de 2025, papa única en el mayorista de Lima",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "MIDAGRI, SISAP",
+     "url": "http://sistemas.midagri.gob.pe/sisap/portal2/mayorista/",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "maxDias": 3,
+     "motivo": null,
+     "nota": "En noviembre costaba S/ 2,58, El precio de hace un año era bajo: parte del salto viene de ahí,",
+     "tabla": "tablas/precios_mayoristas_mes.csv",
+     "anterior": null,
+     "decide": "si hay que actuar ya sobre el abastecimiento de Lima: papa de otras zonas, compras anticipadas o sustitutos.",
+     "contraste": "El MIDAGRI descarta escasez.",
+     "contrasteUrl": "https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf",
+     "estado": "vigente",
+     "cambio": "de S/ 0,73 a 4,89"
+    },
+    {
+     "id": "alimentos-12m",
+     "titulo": "Alza de los alimentos, noviembre",
+     "corto": "Alza de alimentos en un año, %",
+     "valor": 8.96,
+     "unidad": "% en 12 meses",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "INEI, Informe de Precios N.° 12",
+     "url": "https://www.gob.pe/institucion/inei/informes-publicaciones/8883430-informe-de-precios-n-12-diciembre-2026-variacion-de-los-indicadores-de-precios-de-la-economia",
+     "corte": "2026-11-30",
+     "consultado": "2026-12-24",
+     "maxDias": 35,
+     "motivo": null,
+     "nota": "Alimentos y bebidas no alcohólicas, alza nacional en 12 meses a noviembre.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": "si los apoyos atados a la inflación general se quedan cortos: la comida sube más.",
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "capa": "inflacion",
+     "cortoDepartamento": "Inflación en 12 meses, %",
+     "cambio": "general: 5,86"
+    },
+    {
+     "id": "gasto-familia",
+     "titulo": "Lo que más gasta una familia en comida",
+     "corto": "Comida para 4, S/ más al mes",
+     "valor": 93,
+     "unidad": "soles más al mes en comida para una familia de cuatro, aproximado",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "INEI: canasta de 2025 e Informe de Precios N.° 12",
+     "url": "https://www.gob.pe/institucion/inei/informes-publicaciones/8088591-peru-evolucion-de-la-pobreza-monetaria-2016-2025",
+     "corte": "2026-11-30",
+     "consultado": "2026-12-24",
+     "maxDias": 35,
+     "motivo": null,
+     "nota": "Es la canasta de alimentos de 2025 (S/ 1040 al mes) por el alza de 8,96 % en 12 meses. El INEI no ha publicado la canasta de 2026.",
+     "tabla": "tablas/canasta.csv",
+     "anterior": null,
+     "decide": "de cuánto tendría que ser un apoyo mensual para que una familia compre la misma comida.",
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
+    },
+    {
+     "id": "hogares-golpeados",
+     "titulo": "Más pobreza y más inflación que el país",
+     "corto": "Departamentos pobres y caros",
+     "valor": 4,
+     "unidad": "departamentos con más pobreza y más inflación que el país: Huancavelica, Lima, Pasco y Puno",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "INEI: pobreza de 2025 e Informe de Precios N.° 12",
+     "url": "https://www.gob.pe/institucion/inei/informes-publicaciones/8883430-informe-de-precios-n-12-diciembre-2026-variacion-de-los-indicadores-de-precios-de-la-economia",
+     "corte": "2026-11-30",
+     "consultado": "2026-12-24",
+     "maxDias": 35,
+     "motivo": null,
+     "nota": "La inflación es la de la ciudad que mide el INEI, no la del campo. En Lima, ambas cifras son de Lima Metropolitana.",
+     "tabla": "tablas/ipc_ciudades.csv",
+     "anterior": null,
+     "decide": "por dónde empezar un apoyo a los hogares: ahí el alza cae sobre más pobreza.",
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "01": 0,
+      "02": 0,
+      "03": 1,
+      "04": 1,
+      "05": 1,
+      "06": 1,
+      "07": null,
+      "08": 1,
+      "09": 2,
+      "10": 1,
+      "11": 1,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 2,
+      "16": 1,
+      "17": 1,
+      "18": 1,
+      "19": 2,
+      "20": 1,
+      "21": 2,
+      "22": 0,
+      "23": 0,
+      "24": 1,
+      "25": 0
+     },
+     "cortoDepartamento": "Más pobre y más caro (de 2)",
+     "cuenta": "cuántas de estas dos condiciones cumple cada departamento: pobreza de 2025 mayor que la del país (25,7 %) e inflación en 12 meses mayor que la del país (5,86 %)",
+     "motivoSinDato": "el INEI no da la inflación del Callao por separado."
+    },
+    {
+     "id": "siembras-normal",
+     "titulo": "Siembras frente a lo normal",
+     "corto": "Siembras frente a lo normal, ha",
+     "valor": -59755,
+     "unidad": "hectáreas sembradas frente al promedio de cinco campañas, agosto y setiembre",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "MIDAGRI, El Agro en Cifras",
+     "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026",
+     "corte": "2026-09-30",
+     "consultado": "2026-12-24",
+     "maxDias": 92,
+     "motivo": null,
+     "nota": "Cifras preliminares de la campaña 2026-27. promedio_5 es el de las cinco campañas anteriores.",
+     "tabla": "tablas/siembras.csv",
+     "anterior": null,
+     "decide": "dónde llevar primero semilla, agua y crédito: lo que no se siembra faltará en 2027.",
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "cambio": "-16,3 %",
+     "porDepartamento": {
+      "14": -4323,
+      "18": -442,
+      "08": -12167,
+      "15": -2903,
+      "10": -6424,
+      "05": -2781,
+      "24": -951,
+      "21": -11454,
+      "03": -3200,
+      "11": -613,
+      "09": -1692,
+      "01": -3149,
+      "23": -384,
+      "04": -1915,
+      "19": -2009,
+      "02": 488,
+      "25": -258,
+      "16": -350,
+      "06": -2644,
+      "12": 890,
+      "13": 1694,
+      "20": -3298,
+      "22": -1610,
+      "17": -198
+     },
+     "sentido": "baja",
+     "tope": 0,
+     "cuenta": "hectáreas sembradas de más o de menos frente al promedio de cinco campañas; el color marca las que faltan, y donde sobran queda en blanco. Lima, sin Lima Metropolitana"
+    },
+    {
+     "id": "papa-prevista",
+     "titulo": "Cosecha de papa de enero a marzo",
+     "corto": "Papa a marzo",
+     "valor": null,
+     "unidad": "cosecha de papa, enero a marzo de 2027",
+     "rango": null,
+     "metodo": "titulares",
+     "fuente": "Conveagro, gremio",
+     "url": "https://www.infobae.com/peru/2026/11/25/produccion-agricola-cayo-9-mientras-el-gobierno-descarta-problemas-de-abastecimiento/",
+     "corte": "2026-11-25",
+     "consultado": "2026-12-24",
+     "maxDias": 45,
+     "motivo": null,
+     "nota": "Es la proyección de un gremio.",
+     "tabla": "tablas/caidas_previstas.csv",
+     "anterior": null,
+     "decide": "cuánto tiempo queda para asegurar papa: el gremio espera la baja entre enero y marzo.",
+     "contraste": "El MIDAGRI prevé 1,3 % menos papa en todo 2027, otro plazo, y descarta escasez.",
+     "contrasteUrl": "https://cdn.www.gob.pe/uploads/document/file/11152937/8748807-alerta-n-05.pdf",
+     "estado": "vigente",
+     "texto": "30 a 40 % menos",
+     "cambio": "MIDAGRI: -1,3 % en 2027"
+    },
+    {
+     "id": "produccion-octubre",
+     "titulo": "Producción agrícola de octubre",
+     "corto": "",
+     "valor": -15.8,
+     "unidad": "% frente a octubre de 2025",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "MIDAGRI, citado por El Comercio",
+     "url": "https://elcomercio.pe/ecdata/fenomeno-el-nino-en-que-regiones-ha-disminuido-la-produccion-agropecuaria-en-lo-que-va-del-ano-inflacion-canasta-basica-midagri-noticia/",
+     "corte": "2026-10-31",
+     "consultado": "2026-12-24",
+     "maxDias": 62,
+     "motivo": null,
+     "nota": "Producción agrícola de octubre frente a la de octubre de 2025.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": "si la baja ya llegó a la oferta o es solo un riesgo: en octubre ya se producía menos.",
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
+    },
+    {
+     "id": "vias-alimentos",
+     "titulo": "Alimentos con la vía de su mayor productor cortada",
+     "corto": "Alimentos con vía cortada",
+     "valor": 6,
+     "unidad": "alimentos cuyo mayor productor tiene una vía nacional interrumpida: limón, mango, papa, cebolla, zanahoria, camote",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "MTC y MIDAGRI",
+     "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "maxDias": 1,
+     "motivo": null,
+     "nota": "La vía está en el mismo departamento; no se sabe si es la que usa ese alimento.",
+     "tabla": "tablas/vias.csv",
+     "anterior": null,
+     "decide": "qué vías revisar primero, para saber si por ahí salen esos alimentos.",
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "total": 12,
+     "porDepartamento": {
+      "04": 2,
+      "15": 1,
+      "20": 2,
+      "21": 1
+     },
+     "cortoDepartamento": "Alimentos con vía cortada",
+     "cuenta": "de cuántos de los 12 alimentos es el mayor productor, si hoy tiene una vía nacional interrumpida"
+    },
+    {
+     "id": "hectareas-perdidas",
+     "titulo": "Hectáreas de cultivo perdidas",
+     "corto": "",
+     "valor": 30000,
+     "unidad": "hectáreas perdidas, aproximado, al 20 dic",
+     "rango": null,
+     "metodo": "titulares",
+     "fuente": "Ministro de Agricultura (declaración a prensa)",
+     "url": "https://rpp.pe/politica/gobierno/fenomeno-el-nino-5-500-familias-damnificadas-y-30-000-ha-perdidas-noticia-1723720",
+     "corte": "2026-12-20",
+     "consultado": "2026-12-24",
+     "maxDias": 7,
+     "motivo": null,
+     "nota": "Las cifras difieren por emisor, periodo y definición (afectadas o perdidas): no se suman.",
+     "tabla": "tablas/danos_agricolas.csv",
+     "anterior": null,
+     "decide": "el tamaño del fondo para resembrar y compensar a los agricultores.",
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
+    },
+    {
      "id": "inflacion",
      "titulo": "Inflación nacional, noviembre",
+     "corto": "",
      "valor": 5.86,
      "unidad": "% en 12 meses",
      "rango": null,
@@ -416,27 +3302,204 @@
      "url": "https://www.gob.pe/institucion/inei/informes-publicaciones/8883430-informe-de-precios-n-12-diciembre-2026-variacion-de-los-indicadores-de-precios-de-la-economia",
      "corte": "2026-11-30",
      "consultado": "2026-12-24",
+     "maxDias": 35,
      "motivo": null,
      "nota": "",
      "tabla": "tablas/ipc_ciudades.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "cambio": "octubre: 4,83",
+     "porDepartamento": {
+      "01": 5.19,
+      "02": 5.54,
+      "03": 6.4,
+      "04": 6.17,
+      "05": 4.84,
+      "06": 5.04,
+      "08": 6.39,
+      "09": 7.08,
+      "10": 4.85,
+      "11": 5.94,
+      "12": 5.83,
+      "13": 4.47,
+      "14": 4.44,
+      "15": 6.27,
+      "16": 3.03,
+      "17": 9.99,
+      "18": 6.8,
+      "19": 7.66,
+      "20": 4.23,
+      "21": 5.91,
+      "22": 4.16,
+      "23": 4.57,
+      "24": 2.72,
+      "25": 4.48
+     },
+     "cuenta": "% en 12 meses en la ciudad que mide el INEI; en Áncash y San Martín, que tienen dos, la más alta"
+    },
+    {
+     "id": "inflacion-proyeccion",
+     "titulo": "Inflación proyectada de 2026",
+     "corto": "",
+     "valor": 6.8,
+     "unidad": "% en el año, proyección",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "BCRP, citado por Infobae",
+     "url": "https://www.infobae.com/peru/2026/12/18/no-tenemos-precedentes-en-200-anos-bcrp-ubica-en-68-la-inflacion-de-peru-para-2026-por-el-nino/",
+     "corte": "2026-12-18",
+     "consultado": "2026-12-24",
+     "maxDias": 90,
+     "motivo": null,
+     "nota": "Inflación con que cerraría 2026.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
+    },
+    {
+     "id": "papa",
+     "titulo": "Papa única en el mayorista de Lima",
+     "corto": "",
+     "valor": 4.89,
+     "unidad": "soles por kg de papa única, promedio de diciembre en el mayorista de Lima",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "MIDAGRI, SISAP",
+     "url": "http://sistemas.midagri.gob.pe/sisap/portal2/mayorista/",
+     "corte": "2026-12-24",
+     "consultado": "2026-12-24",
+     "maxDias": 3,
+     "motivo": null,
+     "nota": "Diciembre de 2026 llega hasta el día 24.",
+     "tabla": "tablas/precios_mayoristas_mes.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "cambio": "hace un año: 0,73"
+    },
+    {
+     "id": "canasta",
+     "titulo": "Canasta básica, 2025",
+     "corto": "",
+     "valor": 462,
+     "unidad": "soles al mes por persona en 2025; 1848 una familia de cuatro",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "INEI, pobreza monetaria 2016-2025",
+     "url": "https://www.gob.pe/institucion/inei/informes-publicaciones/8088591-peru-evolucion-de-la-pobreza-monetaria-2016-2025",
+     "corte": "2025-12-31",
+     "consultado": "2026-12-24",
+     "maxDias": 500,
+     "motivo": null,
+     "nota": "No hay valor oficial de 2026. El INEI no la publica por provincia.",
+     "tabla": "tablas/canasta.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
+    },
+    {
+     "id": "siembras",
+     "titulo": "Siembras de agosto y setiembre",
+     "corto": "",
+     "valor": -9.4,
+     "unidad": "% de hectáreas sembradas frente a agosto y setiembre de 2025",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "MIDAGRI, El Agro en Cifras",
+     "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026",
+     "corte": "2026-09-30",
+     "consultado": "2026-12-24",
+     "maxDias": 92,
+     "motivo": null,
+     "nota": "Cifras preliminares de la campaña 2026-27. promedio_5 es el de las cinco campañas anteriores.",
+     "tabla": "tablas/siembras.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "01": -16.0,
+      "02": -5.5,
+      "03": -18.1,
+      "04": -10.9,
+      "05": -20.2,
+      "06": 0.2,
+      "08": -24.6,
+      "09": -16.5,
+      "10": -21.4,
+      "11": -16.9,
+      "12": 0.6,
+      "13": 4.3,
+      "14": -53.1,
+      "15": -23.2,
+      "16": -0.4,
+      "17": 30.1,
+      "18": -34.6,
+      "19": -7.3,
+      "20": 7.4,
+      "21": -18.8,
+      "22": 8.5,
+      "23": -12.5,
+      "24": -18.8,
+      "25": -2.2
+     },
+     "sentido": "baja",
+     "tope": 0,
+     "cuenta": "% de cambio en las hectáreas sembradas; el color marca las caídas, y donde aumentó queda en blanco. Lima, sin Lima Metropolitana"
+    },
+    {
+     "id": "produccion-acumulada",
+     "titulo": "Producción agrícola de enero a octubre",
+     "corto": "",
+     "valor": -1.5,
+     "unidad": "% frente a 2025",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "MIDAGRI, citado por El Comercio",
+     "url": "https://elcomercio.pe/ecdata/fenomeno-el-nino-en-que-regiones-ha-disminuido-la-produccion-agropecuaria-en-lo-que-va-del-ano-inflacion-canasta-basica-midagri-noticia/",
+     "corte": "2026-10-31",
+     "consultado": "2026-12-24",
+     "maxDias": 62,
+     "motivo": null,
+     "nota": "Producción agrícola de enero a octubre frente a la de 2025.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente"
     },
     {
      "id": "cultivos-riesgo",
      "titulo": "Cultivos en riesgo",
+     "corto": "",
      "valor": 8,
-     "unidad": "cultivos y zonas en riesgo muy alto",
+     "unidad": "zonas de arroz y mango, los dos cultivos en riesgo muy alto",
      "rango": null,
      "metodo": "oficial",
      "fuente": "MIDAGRI, Alerta Agropecuaria N.° 5",
      "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/8748807",
      "corte": "2026-12-16",
      "consultado": "2026-12-24",
+     "maxDias": 16,
      "motivo": null,
-     "nota": "Valoración preventiva, no una medición de daños.",
+     "nota": "Valoración preventiva, no una medición de daños. nivel es el del producto en todo el país; nivel_senamhi, el del departamento, que la alerta solo da para el arroz. La alerta dice «selva norte», que aquí es San Martín, y «sierra centro y sur» para la papa, de la que solo nombra a Cusco, Junín y Puno.",
      "tabla": "tablas/riesgo_cultivos.csv",
      "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
      "estado": "vigente",
      "total": 27,
      "nivelFuente": "muy alto",
@@ -447,7 +3510,124 @@
       "20": 2,
       "22": 1,
       "24": 1
-     }
+     },
+     "cuenta": "zonas de los cultivos en riesgo muy alto; el nivel es el del cultivo en todo el país, no el de cada departamento"
+    },
+    {
+     "id": "produccion-primeros",
+     "titulo": "Dónde se produce cada alimento, 2025",
+     "corto": "",
+     "valor": 12,
+     "unidad": "cultivos con sus cinco primeros departamentos",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "MIDAGRI, El Agro en Cifras, diciembre de 2025, cuadro C.18",
+     "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/6573082-boletin-estadistico-mensual-el-agro-en-cifras-2025",
+     "corte": "2025-12-31",
+     "consultado": "2026-12-24",
+     "maxDias": 500,
+     "motivo": null,
+     "nota": "Cifras preliminares. Lima no incluye Lima Metropolitana.",
+     "tabla": "tablas/produccion_2025.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "porDepartamento": {
+      "01": 3,
+      "02": 3,
+      "03": 1,
+      "04": 3,
+      "05": 2,
+      "06": 2,
+      "08": 2,
+      "10": 3,
+      "11": 5,
+      "12": 4,
+      "13": 4,
+      "14": 5,
+      "15": 4,
+      "16": 3,
+      "19": 1,
+      "20": 3,
+      "21": 2,
+      "22": 4,
+      "23": 3,
+      "24": 1,
+      "25": 2
+     },
+     "cortoDepartamento": "Cultivos en que está entre los 5 primeros",
+     "cuenta": "en cuántos de los 12 cultivos está el departamento entre los cinco que más producen: ahí, un daño local puede mover el precio nacional"
+    },
+    {
+     "id": "urea-octubre",
+     "titulo": "Urea en octubre",
+     "corto": "",
+     "valor": 140,
+     "unidad": "soles por saco de 50 kg",
+     "rango": null,
+     "metodo": "oficial",
+     "fuente": "MIDAGRI, Insumos y Servicios, octubre",
+     "url": "https://cdn.www.gob.pe/uploads/document/file/11057590/7801529-boletin-mensual-insumos-y-servicios-octubre-2026.pdf",
+     "corte": "2026-10-31",
+     "consultado": "2026-12-24",
+     "maxDias": 62,
+     "motivo": null,
+     "nota": "Urea en octubre, precio promedio nacional pagado por el agricultor.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente"
+    },
+    {
+     "id": "urea",
+     "titulo": "Precio de la urea, setiembre",
+     "corto": "",
+     "valor": 2780.0,
+     "unidad": "soles por tonelada, mediana de 92 provincias",
+     "rango": null,
+     "metodo": "cálculo propio",
+     "fuente": "MIDAGRI, Insumos y Servicios",
+     "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7801529-boletin-mensual-insumos-y-servicios-agropecuarios-2026",
+     "corte": "2026-09-30",
+     "consultado": "2026-12-24",
+     "maxDias": 62,
+     "motivo": "El dato es del 2026-09-30; la fuente publica con frecuencia mensual.",
+     "nota": "En las 73 provincias con precio en los dos años, la mediana pasó de 2225 a 2740 soles.",
+     "tabla": "tablas/urea.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "atrasado",
+     "porDepartamento": {
+      "01": 2755.0,
+      "02": 2833.0,
+      "03": 3000.0,
+      "04": 2360.0,
+      "05": 3200.0,
+      "06": 2820.0,
+      "09": 2715.0,
+      "10": 2930.0,
+      "11": 2500.0,
+      "12": 2826.0,
+      "13": 2295.0,
+      "14": 2310.0,
+      "15": 2615.0,
+      "16": 3750.0,
+      "17": 3382.5,
+      "18": 2660.0,
+      "19": 2580.0,
+      "20": 3200.0,
+      "21": 3130.0,
+      "22": 2600.0,
+      "24": 2820.0,
+      "25": 2460.0
+     },
+     "cuenta": "soles por tonelada, mediana de las provincias de cada departamento"
     }
    ]
   },
@@ -456,12 +3636,27 @@
    "indicadores": [
     {
      "id": "enfen",
-     "titulo": "Estado y pronóstico del ENFEN",
+     "titulo": "Pronóstico del ENFEN para el verano",
+     "corto": "Intensidad prevista en el verano",
      "valor": null,
+     "unidad": "sería la intensidad de El Niño costero en el verano",
      "rango": null,
-     "estado": "sin_dato",
-     "motivo": "No se recopiló aparte. El observatorio ya lee el comunicado y el informe técnico.",
-     "url": "https://enfen.imarpe.gob.pe/comunicados/"
+     "metodo": "oficial",
+     "fuente": "ENFEN, comunicado oficial 22-2026",
+     "url": "https://www.gob.pe/institucion/imarpe/noticias/1488068-comunicado-oficial-enfen-n-22-2026",
+     "corte": "2026-12-14",
+     "consultado": "2026-12-24",
+     "maxDias": 16,
+     "motivo": null,
+     "nota": "El comunicado dice que El Niño costero «alcanzaría una intensidad superior a otros eventos extraordinarios» en el próximo verano. Se esperan lluvias muy superiores a lo normal en la costa y de normales a inferiores en la sierra sur. Próximo comunicado: 30 de diciembre.",
+     "tabla": "tablas/cifras_sueltas.csv",
+     "anterior": null,
+     "decide": null,
+     "contraste": null,
+     "contrasteUrl": null,
+     "estado": "vigente",
+     "texto": "superior a otros eventos extraordinarios",
+     "cambio": "fuerte entre abril y mayo; fin entre julio y agosto"
     }
    ]
   }

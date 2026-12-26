@@ -11,7 +11,7 @@
    "corte": "2026-12-24T15:34:00Z",
    "consultado": "2026-12-24T15:34:00Z",
    "frecuencia": "continua",
-   "maxDias": 1,
+   "maxDias": 0,
    "nota": "retorno_previsto es la hora que anuncia la empresa: el registro no confirma que el agua volvió. No figuran abiertos los cortes largos de Piura y Talara (ver situacion_agua). causa es una clasificación propia por palabras clave cuando la ficha dice «Otros». cifra_dudosa marca conexiones que no se deben sumar; horario_dudoso, cortes con la misma hora de inicio y de retorno."
   },
   {
@@ -47,8 +47,8 @@
    "corte": "2026-12-24T17:04:00Z",
    "consultado": "2026-12-24T17:04:00Z",
    "frecuencia": "cada hora",
-   "maxDias": 1,
-   "nota": "hora_lima es la hora de cada lectura del 24 de diciembre. Cuatro estaciones de Loreto tienen umbrales de estiaje (rojo menor que naranja): no miden crecida. Las demás solo tienen umbral naranja y rojo: por debajo del naranja no se sabe si hay peligro, y rango queda en null aunque la ANA diga «Normal». En la revisión del PR 225, la capa del SENAMHI daba naranja al Chira en Puente Simón Rodríguez con la lectura de las 09:00; la ANA lo da en rojo a las 11:00."
+   "maxDias": 0,
+   "nota": "hora_lima es la hora de cada lectura del 24 de diciembre. Cuatro estaciones de Loreto tienen umbrales de estiaje (rojo menor que naranja): no miden crecida. Las demás solo tienen umbral naranja y rojo: por debajo del naranja no se sabe si hay peligro, y rango queda en null aunque la ANA diga «Normal». El Chira en Puente Simón Rodríguez está en rojo a las 11:00; a las 09:00 el SENAMHI lo daba en naranja."
   },
   {
    "id": "embalses",
@@ -60,7 +60,7 @@
    "consultado": "2026-12-24",
    "frecuencia": "diaria",
    "maxDias": 3,
-   "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí."
+   "nota": "capacidad dice si el porcentaje es sobre la capacidad útil o la total: no se comparan entre sí. Poechos: el dato de la ANA coincide con el del SENAMHI (12,22 %). Las fechas van del 15 al 24 de diciembre (columna fecha)."
   },
   {
    "id": "emergencias_ana",
@@ -104,11 +104,11 @@
    "titulo": "Dengue en el país, acumulado de 2026",
    "fuente": "CDC-MINSA, citado por La República",
    "url": "https://larepublica.pe/sociedad/2026/12/24/peru-registra-mas-de-196000-casos-de-dengue-y-393-fallecidos-en-medio-de-la-emergencia-sanitaria-2050968",
-   "corte": "2026-12-23",
+   "corte": "2026-12-24",
    "consultado": "2026-12-24",
    "frecuencia": "diaria",
    "maxDias": 2,
-   "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 97 en investigación."
+   "nota": "Cifra tomada de prensa que cita la sala diaria del CDC. fallecidos incluye 116 en investigación. La misma nota da dos cifras de Sinadef, las actas de defunción: 621 en el titular y hasta 743 en el texto, al sumar registros hallados por texto libre o por el código A979. Es otro criterio: no se compara directamente con la del Minsa."
   },
   {
    "id": "dengue_departamento",
@@ -147,6 +147,18 @@
    "nota": "Lambayeque al 22 y Tumbes al 19 de diciembre (columna corte). Los conteos de 1 a 4 se suprimen, y con ellos confirmados y probables de esa fila."
   },
   {
+   "id": "impacto_lluvias",
+   "dimension": "impacto",
+   "titulo": "Fallecidos y desaparecidos por emergencias de diciembre",
+   "fuente": "varias, en cada fila",
+   "url": "",
+   "corte": "2026-12-22",
+   "consultado": "2026-12-24",
+   "frecuencia": "sin periodo fijo",
+   "maxDias": 2,
+   "nota": "Solo tres emergencias, tomadas de prensa que cita a Indeci y a los gobiernos regionales: no es el total del país. Las cifras siguen cambiando."
+  },
+  {
    "id": "regiones",
    "dimension": "social",
    "titulo": "Conflictos, pobreza, inseguridad alimentaria y emergencias por departamento",
@@ -156,7 +168,7 @@
    "consultado": "2026-12-24",
    "frecuencia": "mensual",
    "maxDias": 50,
-   "nota": "Faltan 13 casos multirregionales (8 activos) y 1 nacional. Los 161 distritos en emergencia por lluvias de Lima se repiten en sus dos filas: no se suman. La inseguridad alimentaria se leyó de un gráfico del INEI. Lambayeque y Callao no figuran en el cuadro por departamento de la Defensoría y quedan vacíos: no es cero (el mapa del mismo reporte les asigna 2 casos y 1)."
+   "nota": "Faltan 13 casos multirregionales (8 activos) y 1 nacional. Los 161 distritos en emergencia por lluvias de Lima se repiten en sus dos filas (Metropolitana y Provincias): sumar la columna cuenta Lima dos veces y da 1541, no 1380. La inseguridad alimentaria se leyó de un gráfico del INEI. Lambayeque y Callao no figuran en el cuadro por departamento de la Defensoría y quedan vacíos: no es cero (el mapa del mismo reporte les asigna 2 casos y 1)."
   },
   {
    "id": "conflictos_agua",
@@ -168,7 +180,7 @@
    "consultado": "2026-12-24",
    "frecuencia": "mensual",
    "maxDias": 50,
-   "nota": "origen separa el registro oficial de octubre de las protestas de diciembre que solo reporta la prensa. La selección es propia y puede omitir casos de Amazonas y Apurímac."
+   "nota": "origen separa el registro oficial de octubre de las protestas de diciembre que solo reporta la prensa. La selección es propia y puede omitir casos de Amazonas y Apurímac. tipo es una clasificación propia: uso, calidad, fuente, saneamiento o El Niño."
   },
   {
    "id": "antecedentes_saqueos",
@@ -195,6 +207,18 @@
    "nota": ""
   },
   {
+   "id": "ipc_lima",
+   "dimension": "alimentos",
+   "titulo": "Índice de precios al consumidor de Lima, noviembre de 2025 a noviembre de 2026",
+   "fuente": "BCRP, serie PN38705PM",
+   "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN38705PM/json/2025-11/2026-11",
+   "corte": "2026-11-30",
+   "consultado": "2026-12-24",
+   "frecuencia": "mensual",
+   "maxDias": 35,
+   "nota": "Índice con diciembre de 2021 igual a 100, redondeado a dos decimales."
+  },
+  {
    "id": "canasta",
    "dimension": "alimentos",
    "titulo": "Canasta básica mensual por persona, 2025",
@@ -216,7 +240,7 @@
    "consultado": "2026-12-24",
    "frecuencia": "diaria",
    "maxDias": 3,
-   "nota": ""
+   "nota": "El arroz viene del boletín diario de arroz del MIDAGRI: saco de 49 kg llevado a precio por kg."
   },
   {
    "id": "precios_mayoristas_mes",
@@ -240,7 +264,7 @@
    "consultado": "2026-12-24",
    "frecuencia": "quincenal",
    "maxDias": 16,
-   "nota": "Valoración preventiva, no una medición de daños."
+   "nota": "Valoración preventiva, no una medición de daños. nivel es el del producto en todo el país; nivel_senamhi, el del departamento, que la alerta solo da para el arroz. La alerta dice «selva norte», que aquí es San Martín, y «sierra centro y sur» para la papa, de la que solo nombra a Cusco, Junín y Puno."
   },
   {
    "id": "siembras",
@@ -294,13 +318,25 @@
    "id": "produccion_2025",
    "dimension": "alimentos",
    "titulo": "Cinco primeros departamentos de 12 cultivos, 2025",
-   "fuente": "MIDAGRI, El Agro en Cifras, cuadro C.18",
-   "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026",
+   "fuente": "MIDAGRI, El Agro en Cifras, diciembre de 2025, cuadro C.18",
+   "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/6573082-boletin-estadistico-mensual-el-agro-en-cifras-2025",
    "corte": "2025-12-31",
    "consultado": "2026-12-24",
    "frecuencia": "anual",
    "maxDias": 500,
    "nota": "Cifras preliminares. Lima no incluye Lima Metropolitana."
+  },
+  {
+   "id": "cifras_sueltas",
+   "dimension": "",
+   "titulo": "Cifras sueltas de comunicados, informes y prensa",
+   "fuente": "varias, en cada fila",
+   "url": "",
+   "corte": "2026-12-24",
+   "consultado": "2026-12-24",
+   "frecuencia": "sin periodo fijo",
+   "maxDias": 7,
+   "nota": "Cada cifra tiene su fecha y quien la dio. max_dias es el plazo propio para darla por atrasada."
   },
   {
    "id": "fuentes",
@@ -312,7 +348,7 @@
    "consultado": "2026-12-24",
    "frecuencia": "archivo",
    "maxDias": null,
-   "nota": "acceso_24dic es lo que se comprobó ese día; puede cambiar."
+   "nota": "acceso_24dic es lo que se comprobó ese día; puede cambiar. proxima es la siguiente publicación esperada el 24 de diciembre; vacía si no se averiguó."
   }
  ],
  "sinDato": [
@@ -321,21 +357,16 @@
    "id": "quebradas",
    "titulo": "Activación de quebradas",
    "motivo": "No se recopiló. El observatorio ya lee la capa de quebradas del SENAMHI.",
-   "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico"
+   "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico",
+   "corto": "Quebradas activas (Senamhi)"
   },
   {
    "dimension": "impacto",
    "id": "damnificados",
-   "titulo": "Fallecidos, damnificados y afectados por las lluvias",
+   "titulo": "Total nacional de damnificados y afectados por las lluvias",
    "motivo": "El portal del INDECI no respondió el 24 de diciembre y no se halló un acumulado nacional legible.",
-   "url": "https://portal.indeci.gob.pe/emergencias/"
-  },
-  {
-   "dimension": "enfen",
-   "id": "enfen",
-   "titulo": "Estado y pronóstico del ENFEN",
-   "motivo": "No se recopiló aparte. El observatorio ya lee el comunicado y el informe técnico.",
-   "url": "https://enfen.imarpe.gob.pe/comunicados/"
+   "url": "https://portal.indeci.gob.pe/emergencias/",
+   "corto": "Total nacional de damnificados"
   }
  ]
 }

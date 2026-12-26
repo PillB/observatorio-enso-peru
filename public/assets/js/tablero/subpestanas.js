@@ -3,4 +3,6 @@
 //
 //   { id: 'ejemplo', nombre: 'Ejemplo', carga: () => import('./publico/ejemplo.js'), estilo: 'ejemplo.css' },
 
-export const SUBPESTANAS = [];
+export const SUBPESTANAS = [
+  { id: 'fen', nombre: 'Foto del 24 de diciembre', carga: () => import('./publico/fen.js'), estilo: 'fen.css' },
+];
