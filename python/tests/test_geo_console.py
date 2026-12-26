@@ -307,6 +307,25 @@ def test_search_finds_the_official_warning_in_a_large_history(console, browser):
         ctx.close()
 
 
+def _official_console_item(ids, items):
+    """El índice de protección puede incluir avisos fuera de la lista visible."""
+    protected = set(ids)
+    for item in items:
+        if item["id"] in protected and item.get("official"):
+            return item["id"], item["title"]
+    pytest.fail("La publicación no tiene un aviso oficial en común entre official.json e items.json")
+
+
+def test_official_console_item_uses_the_intersection():
+    ids = ["solo-en-el-indice", "sin-marca-oficial", "aviso-visible"]
+    items = [{"id": "sin-marca-oficial", "title": "Otra nota"},
+             {"id": "solo-en-la-lista", "title": "Otro aviso", "official": True},
+             {"id": "aviso-visible", "title": "Aviso de prueba", "official": True}]
+    assert _official_console_item(ids, items) == ("aviso-visible", "Aviso de prueba")
+    with pytest.raises(pytest.fail.Exception, match="no tiene un aviso oficial en común"):
+        _official_console_item(ids[:-1], items)
+
+
 @pytest.mark.browser
 def test_only_the_admin_gets_buttons_on_an_official_warning(console, browser):
     """Una cuenta revisora ve el aviso oficial y por qué no puede tocarlo; no le quedan pendientes que no puede resolver.
@@ -327,14 +346,14 @@ def test_only_the_admin_gets_buttons_on_an_official_warning(console, browser):
     ctx, page = enter("revisor01", "clave-revisor-1")
     try:
         ids = page.request.get(console + "data/geo/official.json").json()["ids"]
-        assert ids, "la publicación de prueba trae avisos oficiales"
-        titulo = next(i["title"] for i in page.request.get(console + "data/geo/items.json").json()["items"] if i["id"] == ids[0])
-        card = page.locator(f'.gc-item[data-id="{ids[0]}"]')
+        items = page.request.get(console + "data/geo/items.json").json()["items"]
+        item_id, titulo = _official_console_item(ids, items)
+        card = page.locator(f'.gc-item[data-id="{item_id}"]')
         _show(page, card, titulo)
         expect(card).to_contain_text("solo la cuenta que administra")
         assert card.get_by_role("button").all_inner_texts() == ["Historial"]
         sent = page.evaluate("""(item) => fetch('/api/geo/corrections', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ item, action: 'none', expectedRev: 0 }) }).then((r) => r.status)""", ids[0])
+            body: JSON.stringify({ item, action: 'none', expectedRev: 0 }) }).then((r) => r.status)""", item_id)
         assert sent == 403
         page.locator("#q").fill("")
         page.wait_for_timeout(400)                      # la búsqueda espera 150 ms a que se deje de escribir
@@ -344,7 +363,7 @@ def test_only_the_admin_gets_buttons_on_an_official_warning(console, browser):
         ctx.close()
     ctx, page = enter("pablo", "clave-admin-123")
     try:
-        card = page.locator(f'.gc-item[data-id="{ids[0]}"]')
+        card = page.locator(f'.gc-item[data-id="{item_id}"]')
         _show(page, card, titulo)
         expect(card.get_by_role("button", name="Corregir…")).to_be_visible()
         card.get_by_role("button", name="Nacional / sin lugar").click()
