@@ -23,7 +23,8 @@ const LECTURA = {
 // Cada uno devuelve {nodo, lee()}. `nodo` lleva el id del campo para que la etiqueta y las fallas lo encuentren.
 
 function deTexto(c, v, id, extra = {}) {
-  const el = c.id === 'nota' || c.max > 200 ? h('textarea', { id, rows: 2, maxlength: c.max, ...extra }) : h('input', { id, type: 'text', maxlength: c.max, autocomplete: 'off', ...extra });
+  const maxlength = c.tipo === 'texto' ? c.max : null; // en un número, `max` es el valor más alto y no cuántas letras caben
+  const el = c.id === 'nota' || maxlength > 200 ? h('textarea', { id, rows: 2, maxlength, ...extra }) : h('input', { id, type: 'text', maxlength, autocomplete: 'off', ...extra });
   el.value = v === null || v === undefined ? '' : Array.isArray(v) ? v.join(', ') : String(v).replace('.', c.tipo === 'numero' ? ',' : '.');
   const lee = () => {
     const s = el.value.trim();
