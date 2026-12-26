@@ -82,7 +82,7 @@ durante la visita y el aviso lo explica. No se sincroniza entre dispositivos o p
 
 El alcance de las preferencias es «Afuera» en la vista principal, no temas internos, prospectiva ni el selector de
 colores del sitio. Datos sintéticos del contrato: no se requiere acceso a información interna real. La rama se basa
-en main después de #303. Debe continuar a CI completa, Firefox, WebKit, revisión de integración #292/#293 y publicación
+en main después de #303. La comprobación local de arquitectura pasó tras materializar los archivos que necesitaba. Debe continuar a CI completa, Firefox, WebKit, revisión de integración #292/#293 y publicación
 solo tras los gates habituales. No se ha acordado una ubicación nueva con otro equipo: es el mismo panel pedido
 explícitamente por el propietario; el mapa conserva las marcas existentes y se regeneró sin inventar una marca ni
 atribuir un acuerdo al colaborador.
