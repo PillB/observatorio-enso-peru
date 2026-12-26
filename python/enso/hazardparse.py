@@ -1341,6 +1341,13 @@ def _dates(items: list[dict]) -> list[str]:
     return [e["published"] for e in items if e["published"]]
 
 
+def _coen_notice_head(kind: str, num: str, explicit: bool) -> str:
+    """El número del boletín COEN no identifica por sí solo el aviso hidrológico SENAMHI."""
+    if kind == "hidrológico" and not explicit:
+        return f"Aviso hidrológico difundido por el COEN (boletín N° {num})"
+    return f"Aviso {kind} N° {num} del SENAMHI"
+
+
 def parse_coen(body: bytes, base_url: str) -> Parsed:
     from .feedparse import parse as parse_feed
 
@@ -1386,7 +1393,7 @@ def parse_coen(body: bytes, base_url: str) -> Parsed:
             what = _cap(a.group("what")).lower() if a else ""
             when = f" (vigencia: {a.group('when').strip().lower()})" if a and a.group("when") else ""
             num = a.group("num") if a else b.group("num")
-            e = dict(e, title=clean_text(f"Aviso {kind} N° {num} del SENAMHI" + (f": {what}{when}" if what else ""), 300),
+            e = dict(e, title=clean_text(_coen_notice_head(kind, num, bool(a)) + (f": {what}{when}" if what else ""), 300),
                      summary=clean_text((f"Aviso {kind} N° {num}: {what}. "
                                          + (f"Vigencia: {a.group('when').strip().lower()}. " if a.group("when") else "")
                                          if what else f"{summary} ")
