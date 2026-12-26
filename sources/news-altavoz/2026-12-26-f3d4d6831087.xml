@@ -1,0 +1,897 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Altavoz</title>
+	<atom:link href="https://altavoz.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://altavoz.pe/</link>
+	<description>Noticias, opinión y análisis</description>
+	<lastBuildDate>Sat, 26 Dec 2026 05:30:16 +0000</lastBuildDate>
+	<language>es-PE</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.2</generator>
+
+<image>
+	<url>https://altavoz.pe/wp-content/uploads/2024/09/Icono-principal.png</url>
+	<title>Altavoz</title>
+	<link>https://altavoz.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Ola de ciberataques en el mundo alcanza al Perú: Interbank enfrentó una amenaza potenciada por inteligencia artificial</title>
+		<link>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ola-de-ciberataques-en-el-mundo-alcanza-al-peru-interbank-enfrento-una-amenaza-potenciada-por-inteligencia-artificial/</link>
+					<comments>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ola-de-ciberataques-en-el-mundo-alcanza-al-peru-interbank-enfrento-una-amenaza-potenciada-por-inteligencia-artificial/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 05:00:02 +0000</pubDate>
+				<category><![CDATA[Ciencia y tecnología]]></category>
+		<category><![CDATA[Ciberataques]]></category>
+		<category><![CDATA[Ciberseguridad]]></category>
+		<category><![CDATA[Inteligencia artificial]]></category>
+		<category><![CDATA[Interbank]]></category>
+		<category><![CDATA[ransomware]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185885</guid>
+
+					<description><![CDATA[<p>La interrupción de los servicios de Interbank en el Perú, la intrusión informática en el Ministerio del Interior de Francia (...)</p>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ola-de-ciberataques-en-el-mundo-alcanza-al-peru-interbank-enfrento-una-amenaza-potenciada-por-inteligencia-artificial/">Ola de ciberataques en el mundo alcanza al Perú: Interbank enfrentó una amenaza potenciada por inteligencia artificial</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La interrupción de los servicios de Interbank en el Perú, la intrusión informática en el Ministerio del Interior de Francia y la desconexión de los sistemas de una importante red hospitalaria de Estados Unidos tienen un elemento en común, todos estos incidentes se produjeron en los días previos a la Navidad en medio de un incremento mundial de las amenazas cibernéticas.</p>
+
+
+
+<p class="wp-block-paragraph">La sucesión de estos episodios ha puesto nuevamente en evidencia la vulnerabilidad de los sistemas tecnológicos de instituciones públicas y privadas, en momentos en que la inteligencia artificial comienza a desempeñar un papel cada vez más importante en el ámbito de la ciberseguridad.</p>
+
+
+
+<p class="wp-block-paragraph">Según el último informe de Check Point Research, publicado el pasado 8 de diciembre, las organizaciones de todo el mundo enfrentaron durante noviembre un promedio de <strong>2.332 ciberataques semanales, un 16% más que en el mismo periodo de 2025</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Aunque esta cifra representa una disminución del 9% respecto de octubre, los ataques vinculados al secuestro de información alcanzaron un récord histórico. </p>
+
+
+
+<h2 class="wp-block-heading">Interbank y la amenaza informática que paralizó sus servicios en el Perú</h2>
+
+
+
+<p class="wp-block-paragraph">El Perú tampoco ha sido ajeno a este escenario; el pasado domingo 20 de diciembre, Interbank suspendió sus canales de atención tras detectar una amenaza informática potenciada por inteligencia artificial. Inicialmente, la entidad financiera informó que realizaba un mantenimiento de emergencia pero despues reconoció que la interrupción respondía a una situación excepcional de seguridad informática.</p>
+
+
+
+<p class="wp-block-paragraph">En una comunicación remitida a la Superintendencia del Mercado de Valores (SMV), el banco explicó que se vio obligado a desconectar temporalmente sus plataformas para reforzar sus mecanismos de protección y neutralizar la amenaza. El proceso de reconexión tomó más tiempo del previsto, lo que impidió que numerosos clientes realizaran operaciones bancarias en plena campaña navideña; Interbank aseguró que los ahorros y productos financieros de sus usuarios permanecieron seguros. </p>
+
+
+
+<p class="wp-block-paragraph">El incidente también generó cuestionamientos por parte del Banco Central de Reserva del Perú (BCRP); Milton Vega, subgerente de Pagos e Infraestructuras Financieras del organismo, confirmó que la entidad bancaria enfrentó una amenaza de ciberataque y cuestionó que no informara oportunamente sobre la verdadera naturaleza del problema.</p>
+
+
+
+<p class="wp-block-paragraph">El banco podría enfrentar multas de hasta S/357.500 por las interrupciones de sus servicios y los eventuales incumplimientos de los protocolos establecidos. </p>
+
+
+
+<h2 class="wp-block-heading">Francia sufre una intrusión informática en plena Navidad</h2>
+
+
+
+<p class="wp-block-paragraph">A miles de kilómetros del Perú, el Ministerio del Interior de Francia confirmó el 24 de diciembre la detección de conexiones maliciosas en Hesperis, el sistema encargado de administrar los teléfonos móviles profesionales de sus funcionarios; la alerta fue emitida por la Agencia Nacional de Seguridad de los Sistemas de Información (ANSSI), lo que llevó a las autoridades francesas a suspender preventivamente el acceso a la plataforma.</p>
+
+
+
+<p class="wp-block-paragraph">El sistema comprometido permite acceder a los correos electrónicos de funcionarios administrativos, lo que generó preocupación ante una eventual exposición de información confidencial. El caso fue puesto en conocimiento de la Fiscalía de París, mientras los especialistas investigan el origen y alcance de la intrusión. </p>
+
+
+
+<p class="wp-block-paragraph">El incidente ocurre aproximadamente un año después de que otro ataque informático contra el mismo ministerio provocara la sustracción de información confidencial y contraseñas.</p>
+
+
+
+<h2 class="wp-block-heading">Hospitales de Estados Unidos obligados a desconectar sus sistemas</h2>
+
+
+
+<p class="wp-block-paragraph">En Estados Unidos, la red hospitalaria Orlando Health también confirmó que tuvo que desconectar parte de su infraestructura informática como consecuencia de un ciberataque registrado en los días previos a la Navidad, la institución explicó que adoptó esta decisión para proteger a sus pacientes, trabajadores y operaciones.</p>
+
+
+
+<p class="wp-block-paragraph">La recuperación de los sistemas ha requerido un proceso progresivo de verificación y restablecimiento de las aplicaciones utilizadas por el personal médico y administrativo. </p>
+
+
+
+<p class="wp-block-paragraph">En Australia, el Departamento de Asuntos Internos también reportó durante diciembre interrupciones en algunos de sus servicios como consecuencia de un incidente de seguridad informática. </p>
+
+
+
+<h2 class="wp-block-heading">América Latina, la segunda región más atacada del mundo</h2>
+
+
+
+<p class="wp-block-paragraph">El panorama resulta especialmente preocupante para los países latinoamericanos, según Check Point Research, América Latina se convirtió en noviembre en la segunda región del mundo con mayor volumen de ataques informáticos por organización, únicamente por detrás de África.</p>
+
+
+
+<p class="wp-block-paragraph">El promedio semanal registrado por cada organización fue el siguiente:</p>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th>Región</th><th>Ataques semanales</th><th>Incremento interanual</th></tr></thead><tbody><tr><td>África</td><td>3.801</td><td>41%</td></tr><tr><td>América Latina</td><td>3.296</td><td>8%</td></tr><tr><td>Asia-Pacífico</td><td>3.155</td><td>6%</td></tr><tr><td>Europa</td><td>2.053</td><td>25%</td></tr><tr><td>Norteamérica</td><td>1.733</td><td>20%</td></tr></tbody></table></figure>
+
+
+
+<p class="wp-block-paragraph">Fuente: <a href="https://blog.checkpoint.com">Check Point Research</a>, noviembre de 2026. </p>
+
+
+
+<p class="wp-block-paragraph">Las organizaciones latinoamericanas enfrentaron un volumen de ataques informáticos aproximadamente <strong>41% superior al promedio mundial</strong>, estas cifras corresponden a intentos de ataque detectados y no necesariamente a vulneraciones exitosas de los sistemas de seguridad.</p>
+
+
+
+<h2 class="wp-block-heading">El secuestro de información alcanza niveles históricos</h2>
+
+
+
+<p class="wp-block-paragraph">Uno de los indicadores que más preocupa a los especialistas es el crecimiento del ransomware, una modalidad de ataque mediante la cual los ciberdelincuentes bloquean el acceso a archivos o sistemas informáticos y exigen un rescate económico; solo durante noviembre se reportaron 1.123 ataques de ransomware en el mundo, lo que representa un incremento del 54% respecto del mismo periodo del año anterior, se trata de la cifra mensual más elevada registrada hasta entonces por Check Point Research. </p>
+
+
+
+<p class="wp-block-paragraph">Las consecuencias de estos ataques pueden extenderse más allá de las pérdidas económicas; la paralización de sistemas hospitalarios, financieros, industriales o gubernamentales puede comprometer la continuidad de servicios esenciales para millones de personas.</p>
+
+
+
+<h2 class="wp-block-heading">La inteligencia artificial cambia el escenario de la ciberseguridad</h2>
+
+
+
+<p class="wp-block-paragraph">El caso de Interbank ha puesto sobre la mesa otro elemento que comienza a adquirir especial relevancia en el debate sobre la seguridad digital. La utilización de inteligencia artificial para potenciar las amenazas informáticas; la propia entidad financiera peruana reconoció que el riesgo detectado contra sus sistemas estuvo potenciado por esta tecnología.</p>
+
+
+
+<p class="wp-block-paragraph">Paralelamente, la incorporación masiva de herramientas de inteligencia artificial generativa en las empresas ha abierto otro frente de preocupación relacionado con la exposición de información confidencial.</p>
+
+
+
+<p class="wp-block-paragraph">El informe de Check Point Research revela que una de cada 31 consultas realizadas a plataformas de inteligencia artificial en entornos empresariales presentó un alto riesgo de filtración de datos sensibles. El problema alcanzó al 86% de las organizaciones que utilizan habitualmente estas herramientas.</p>
+
+
+
+<p class="wp-block-paragraph">América Latina encabezó este indicador mundial, con una de cada 26 consultas que presentó un alto riesgo de exposición de información. </p>
+
+
+
+<h2 class="wp-block-heading">¿Estamos ante una ofensiva mundial coordinada?</h2>
+
+
+
+<p class="wp-block-paragraph">La coincidencia temporal de incidentes informáticos en distintos continentes durante las últimas semanas plantea interrogantes sobre la posibilidad de que algunos de estos episodios estén relacionados sin embargo, hasta el momento no existe evidencia pública suficiente que permita atribuir los incidentes registrados en el Perú, Francia, Estados Unidos y Australia a una misma organización criminal o a una operación internacional coordinada.</p>
+
+
+
+<p class="wp-block-paragraph">Tampoco se dispone todavía de un balance mundial consolidado de diciembre que permita determinar si durante las fiestas navideñas se produjo una aceleración de los ciberataques. Lo que sí confirman las estadísticas es que las amenazas informáticas han aumentado significativamente respecto del año anterior.</p>
+
+
+
+<p class="wp-block-paragraph">El caso de Interbank demuestra, además, que una amenaza informática puede tener consecuencias inmediatas para la población incluso cuando los mecanismos de protección consiguen preservar los recursos de los clientes. La sola necesidad de desconectar los sistemas puede impedir el acceso al dinero y paralizar operaciones comerciales durante días.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="OMeXtBSAKF"><a href="https://altavoz.pe/miscelanea/amazon-retira-juguetes-con-ia-que-hablaban-de-sexo-y-explicaban-como-fabricar-armas-quimicas/">Amazon retira juguetes con IA que hablaban de sexo y explicaban cómo fabricar armas químicas</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="OMeXtBSAKF" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/miscelanea/amazon-retira-juguetes-con-ia-que-hablaban-de-sexo-y-explicaban-como-fabricar-armas-quimicas/embed/#?secret=ZbtVeE56I8#?secret=OMeXtBSAKF" title="«Amazon retira juguetes con IA que hablaban de sexo y explicaban cómo fabricar armas químicas» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ola-de-ciberataques-en-el-mundo-alcanza-al-peru-interbank-enfrento-una-amenaza-potenciada-por-inteligencia-artificial/">Ola de ciberataques en el mundo alcanza al Perú: Interbank enfrentó una amenaza potenciada por inteligencia artificial</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ola-de-ciberataques-en-el-mundo-alcanza-al-peru-interbank-enfrento-una-amenaza-potenciada-por-inteligencia-artificial/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Ciberataque a Coinbase en plena Navidad deja pérdidas estimadas en US$86 millones</title>
+		<link>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ciberataque-a-coinbase-en-plena-navidad-deja-perdidas-estimadas-en-us86-millones/</link>
+					<comments>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ciberataque-a-coinbase-en-plena-navidad-deja-perdidas-estimadas-en-us86-millones/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 04:56:00 +0000</pubDate>
+				<category><![CDATA[Ciencia y tecnología]]></category>
+		<category><![CDATA[Ciberataques]]></category>
+		<category><![CDATA[Ciberseguridad]]></category>
+		<category><![CDATA[Coinbase]]></category>
+		<category><![CDATA[criptomonedas]]></category>
+		<category><![CDATA[robo de activos digitales]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185888</guid>
+
+					<description><![CDATA[<p>Un ciberataque a Coinbase, una de las mayores plataformas de intercambio de criptomonedas del mundo, permitió la sustracción de fondos (...)</p>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ciberataque-a-coinbase-en-plena-navidad-deja-perdidas-estimadas-en-us86-millones/">Ciberataque a Coinbase en plena Navidad deja pérdidas estimadas en US$86 millones</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Un ciberataque a Coinbase, una de las mayores plataformas de intercambio de criptomonedas del mundo, permitió la sustracción de fondos corporativos por un monto estimado en US$86 millones durante la mañana del 25 de diciembre.</p>
+
+
+
+<p class="wp-block-paragraph">El incidente fue confirmado por el jefe de seguridad de la compañía, Jeff Lunglhofer, quien informó que los atacantes aprovecharon una vulnerabilidad en el sistema encargado de procesar los depósitos.</p>
+
+
+
+<p class="wp-block-paragraph">A través de su cuenta en X, el ejecutivo señaló que la empresa detectó el problema durante las primeras horas de Navidad y que el dinero sustraído pertenecía a las reservas corporativas.</p>
+
+
+
+<p class="wp-block-paragraph">La compañía no precisó el monto exacto de las pérdidas, aunque aseguró que <strong>los fondos de los usuarios y las operaciones de la plataforma no se vieron afectados</strong>. <a href="https://www.coindesk.com/business/2026/12/25/coinbase-exploited-for-usd80-million?utm_source=chatgpt.com">coindesk.com</a></p>
+
+
+
+<h2 class="wp-block-heading">Detectan movimientos millonarios en 40 billeteras digitales</h2>
+
+
+
+<p class="wp-block-paragraph">Antes de que Coinbase reconociera públicamente el incidente, la firma de análisis de transacciones en cadenas de bloques Lookonchain había identificado movimientos sospechosos en 40 billeteras digitales que podrían estar bajo el control de una misma persona o grupo.</p>
+
+
+
+<p class="wp-block-paragraph">Según sus estimaciones, las operaciones involucraron más de US$86 millones en activos digitales, distribuidos principalmente en dos criptomonedas.</p>
+
+
+
+<ul class="wp-block-list">
+<li>Más de 80 millones de USDC, una criptomoneda estable vinculada al dólar estadounidense.</li>
+
+
+
+<li>115,5 unidades de cbBTC, valorizadas en aproximadamente US$5,76 millones.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Tras los retiros, los responsables convirtieron rápidamente casi la totalidad de los activos en otras criptomonedas, principalmente Ether (ETH) y DAI.</p>
+
+
+
+<h2 class="wp-block-heading">Coinbase busca recuperar los fondos sustraídos</h2>
+
+
+
+<p class="wp-block-paragraph">Lunglhofer aseguró que el equipo de seguridad ya corrigió la vulnerabilidad que permitió ejecutar el ataque.</p>
+
+
+
+<p class="wp-block-paragraph">Asimismo, informó que la compañía trabaja en la recuperación de los activos sustraídos y en la identificación de los responsables.</p>
+
+
+
+<p class="wp-block-paragraph">Hasta el momento, Coinbase no ha brindado mayores detalles sobre cómo se originó la falla ni ha confirmado las estimaciones económicas difundidas por los analistas independientes.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="9OJONly4VP"><a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ola-de-ciberataques-en-el-mundo-alcanza-al-peru-interbank-enfrento-una-amenaza-potenciada-por-inteligencia-artificial/">Ola de ciberataques en el mundo alcanza al Perú: Interbank enfrentó una amenaza potenciada por inteligencia artificial</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="9OJONly4VP" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ola-de-ciberataques-en-el-mundo-alcanza-al-peru-interbank-enfrento-una-amenaza-potenciada-por-inteligencia-artificial/embed/#?secret=4ni3x4m18D#?secret=9OJONly4VP" title="«Ola de ciberataques en el mundo alcanza al Perú: Interbank enfrentó una amenaza potenciada por inteligencia artificial» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ciberataque-a-coinbase-en-plena-navidad-deja-perdidas-estimadas-en-us86-millones/">Ciberataque a Coinbase en plena Navidad deja pérdidas estimadas en US$86 millones</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ciberataque-a-coinbase-en-plena-navidad-deja-perdidas-estimadas-en-us86-millones/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Loreto: 15 encapuchados atacan puesto fronterizo de la PNP y roban armamento en Nochebuena</title>
+		<link>https://altavoz.pe/locales/loreto-15-encapuchados-atacan-puesto-fronterizo-de-la-pnp-y-roban-armamento-en-nochebuena/</link>
+					<comments>https://altavoz.pe/locales/loreto-15-encapuchados-atacan-puesto-fronterizo-de-la-pnp-y-roban-armamento-en-nochebuena/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 01:43:12 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Loreto]]></category>
+		<category><![CDATA[Policía Nacional del Perú]]></category>
+		<category><![CDATA[robo de armamento]]></category>
+		<category><![CDATA[San Fernando]]></category>
+		<category><![CDATA[seguridad fronteriza]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185882</guid>
+
+					<description><![CDATA[<p>Un grupo de aproximadamente 15 sujetos armados atacó el puesto fronterizo San Fernando, en la región Loreto, y se llevó (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/loreto-15-encapuchados-atacan-puesto-fronterizo-de-la-pnp-y-roban-armamento-en-nochebuena/">Loreto: 15 encapuchados atacan puesto fronterizo de la PNP y roban armamento en Nochebuena</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Un grupo de aproximadamente 15 sujetos armados atacó el puesto fronterizo San Fernando, en la región Loreto, y se llevó armamento policial durante la noche del jueves 24 de diciembre, informó la Policía Nacional del Perú (PNP).</p>
+
+
+
+<p class="wp-block-paragraph">El ataque ocurrió alrededor de las 10 de la noche, en plena celebración de Nochebuena, cuando los delincuentes irrumpieron en las inmediaciones de la dependencia policial con armas de fuego de largo alcance. De acuerdo con el comunicado N.º 044-2026 de la PNP, difundido por la Agencia Andina, los atacantes vestían prendas oscuras, utilizaban pasamontañas y serían de nacionalidad extranjera, aunque esta información aún no ha sido confirmada.</p>
+
+
+
+<h2 class="wp-block-heading">Policías se quedaron sin municiones durante el enfrentamiento</h2>
+
+
+
+<p class="wp-block-paragraph">Los siete efectivos que custodiaban el puesto fronterizo respondieron al ataque con sus armas reglamentarias y consiguieron contener inicialmente la incursión, pese a la superioridad numérica de los agresores.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, tras agotar las municiones disponibles, los agentes aplicaron los protocolos de repliegue táctico para proteger sus vidas y evitar que la población cercana resultara afectada. <strong>Los siete policías resultaron ilesos</strong>, según precisó la institución.</p>
+
+
+
+<p class="wp-block-paragraph">Los atacantes huyeron a bordo de una embarcación fluvial con motor fuera de borda y lograron sustraer armamento de la dependencia policial. La PNP todavía verifica la cantidad exacta de armas robadas.</p>
+
+
+
+<h2 class="wp-block-heading">Despliegan refuerzos en la frontera</h2>
+
+
+
+<p class="wp-block-paragraph">Tras el ataque, la Policía activó sus planes de contingencia y movilizó unidades de apoyo de los puestos de vigilancia fronteriza de Islandia y Santa Rosa, así como de la Comisaría Sectorial de Caballo Cocha.</p>
+
+
+
+<p class="wp-block-paragraph">Durante la madrugada del viernes 25 de diciembre, un contingente de <strong>14 efectivos policiales llegó a la zona para recuperar el control del puesto y reforzar la seguridad fronteriza</strong>. La institución también dispuso el inicio de investigaciones, operaciones de inteligencia y patrullajes para identificar, localizar y capturar a los responsables, así como recuperar el armamento sustraído.</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+<p>La entrada <a href="https://altavoz.pe/locales/loreto-15-encapuchados-atacan-puesto-fronterizo-de-la-pnp-y-roban-armamento-en-nochebuena/">Loreto: 15 encapuchados atacan puesto fronterizo de la PNP y roban armamento en Nochebuena</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/loreto-15-encapuchados-atacan-puesto-fronterizo-de-la-pnp-y-roban-armamento-en-nochebuena/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Huaicos y derrumbes abren enorme forado en la Panamericana Sur y dejan cientos de vehículos varados en Arequipa</title>
+		<link>https://altavoz.pe/locales/huaicos-y-derrumbes-abren-enorme-forado-en-la-panamericana-sur-y-dejan-cientos-de-vehiculos-varados-en-arequipa/</link>
+					<comments>https://altavoz.pe/locales/huaicos-y-derrumbes-abren-enorme-forado-en-la-panamericana-sur-y-dejan-cientos-de-vehiculos-varados-en-arequipa/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 01:37:24 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Arequipa]]></category>
+		<category><![CDATA[Huaicos]]></category>
+		<category><![CDATA[Ocoña]]></category>
+		<category><![CDATA[Panamericana Sur]]></category>
+		<category><![CDATA[Provías Nacional]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185879</guid>
+
+					<description><![CDATA[<p>Las intensas lluvias registradas en Arequipa provocaron huaicos y derrumbes que dejaron un enorme forado en la Panamericana Sur, a (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/huaicos-y-derrumbes-abren-enorme-forado-en-la-panamericana-sur-y-dejan-cientos-de-vehiculos-varados-en-arequipa/">Huaicos y derrumbes abren enorme forado en la Panamericana Sur y dejan cientos de vehículos varados en Arequipa</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Las intensas lluvias registradas en Arequipa provocaron huaicos y derrumbes que dejaron un enorme forado en la <strong>Panamericana Sur</strong>, a la altura del poblado de La Planchada, en el distrito de Ocoña, lo que ocasionó la interrupción total del tránsito vehicular.</p>
+
+
+
+<p class="wp-block-paragraph">La emergencia se produjo durante la noche del 24 de diciembre, en el tramo Atico-Ocoña, donde cientos de vehículos, entre buses interprovinciales, camiones de carga pesada y automóviles particulares, quedaron varados, informó la Agencia Andina.</p>
+
+
+
+<p class="wp-block-paragraph">La situación impidió que numerosos pasajeros llegaran a sus destinos para celebrar la Nochebuena junto a sus familiares.</p>
+
+
+
+<h2 class="wp-block-heading">Coordinan puentes aéreo y marítimo para atender la emergencia</h2>
+
+
+
+<p class="wp-block-paragraph">Ante la magnitud de los daños, el Gobierno Regional de Arequipa inició coordinaciones para establecer un puente aéreo y otro marítimo que permitan facilitar el traslado y la asistencia de las personas afectadas.</p>
+
+
+
+<p class="wp-block-paragraph">El gerente regional de Gestión del Riesgo de Desastres, José Antonio Carrera Paulette, informó que se coordinó la movilización de dos brigadas del Ejército para reforzar las labores de atención en la zona.</p>
+
+
+
+<p class="wp-block-paragraph">Asimismo, señaló que personal del gobierno regional ya se encuentra en el lugar distribuyendo alimentos entre los afectados.</p>
+
+
+
+<h2 class="wp-block-heading">Piden suspender la venta de pasajes entre Lima y Arequipa</h2>
+
+
+
+<p class="wp-block-paragraph">Provías Nacional informó que, al cierre del reporte difundido a las 13:16 horas de este 25 de diciembre, el tránsito permanecía interrumpido en el peaje de Atico y el puente Ocoña.</p>
+
+
+
+<p class="wp-block-paragraph">La medida fue adoptada en coordinación con la Policía Nacional para garantizar la seguridad de los usuarios de la carretera.</p>
+
+
+
+<p class="wp-block-paragraph">Las autoridades regionales también solicitaron a las municipalidades cercanas movilizar la maquinaria pesada que recibieron del gobierno regional para apoyar los trabajos de limpieza y rehabilitación de las vías.</p>
+
+
+
+<p class="wp-block-paragraph">Además, exhortaron a las empresas de transporte interprovincial a <strong>suspender la venta de pasajes en la ruta Arequipa-Lima y viceversa</strong> mientras persista la emergencia y no existan condiciones seguras para la circulación.</p>
+
+
+
+<h2 class="wp-block-heading">Huaicos se registran desde el 23 de diciembre</h2>
+
+
+
+<p class="wp-block-paragraph">Los problemas en este sector de la Panamericana Sur comenzaron el miércoles 23 de diciembre, cuando se registraron sucesivos huaicos y derrumbes que obligaron a Provías Nacional a realizar continuas labores de limpieza.</p>
+
+
+
+<p class="wp-block-paragraph">Durante el 24 de diciembre, las cuadrillas consiguieron habilitar parcialmente la carretera y restablecer la circulación por un solo carril, aunque los retrasos ya afectaban a numerosos viajeros.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, la situación se agravó durante la noche, cuando un derrumbe de grandes dimensiones dañó la plataforma de la carretera y dejó un forado que impide el paso de vehículos por este sector del litoral arequipeño.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="GeEYG4lFCe"><a href="https://altavoz.pe/locales/tragedia-en-puno-aumenta-a-73-el-numero-de-fallecidos-por-huaico-en-san-gaban/">Tragedia en Puno: aumenta a 73 el número de fallecidos por huaico en San Gabán</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="GeEYG4lFCe" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/locales/tragedia-en-puno-aumenta-a-73-el-numero-de-fallecidos-por-huaico-en-san-gaban/embed/#?secret=rkfWaRkHbj#?secret=GeEYG4lFCe" title="«Tragedia en Puno: aumenta a 73 el número de fallecidos por huaico en San Gabán» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/huaicos-y-derrumbes-abren-enorme-forado-en-la-panamericana-sur-y-dejan-cientos-de-vehiculos-varados-en-arequipa/">Huaicos y derrumbes abren enorme forado en la Panamericana Sur y dejan cientos de vehículos varados en Arequipa</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/huaicos-y-derrumbes-abren-enorme-forado-en-la-panamericana-sur-y-dejan-cientos-de-vehiculos-varados-en-arequipa/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Río Rímac alcanza nivel preventivo en Lima por fuerte incremento de su caudal</title>
+		<link>https://altavoz.pe/locales/rio-rimac-alcanza-nivel-preventivo-en-lima-por-fuerte-incremento-de-su-caudal/</link>
+					<comments>https://altavoz.pe/locales/rio-rimac-alcanza-nivel-preventivo-en-lima-por-fuerte-incremento-de-su-caudal/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 01:26:48 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[caudal de ríos]]></category>
+		<category><![CDATA[lluvias en Lima]]></category>
+		<category><![CDATA[Marina de Guerra del Perú]]></category>
+		<category><![CDATA[río Chira]]></category>
+		<category><![CDATA[río Rímac]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185877</guid>
+
+					<description><![CDATA[<p>El río Rímac alcanzó el nivel preventivo la mañana de este viernes 25 de diciembre, luego de registrar un considerable (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/rio-rimac-alcanza-nivel-preventivo-en-lima-por-fuerte-incremento-de-su-caudal/">Río Rímac alcanza nivel preventivo en Lima por fuerte incremento de su caudal</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El río Rímac alcanzó el <strong>nivel preventivo la mañana de este viernes 25 de diciembre</strong>, luego de registrar un considerable incremento de su caudal durante la madrugada, informó la Marina de Guerra del Perú.</p>
+
+
+
+<p class="wp-block-paragraph">El contralmirante Jorge Vizcarra Figueroa, director de la Dirección de Hidrografía y Navegación (Dihidronav), precisó que el aumento comenzó alrededor de las 2:00 a. m. y que cinco horas después el río alcanzó el nivel preventivo.</p>
+
+
+
+<p class="wp-block-paragraph">“Nosotros hemos visto que a partir de las 2 de la mañana del día de hoy ha habido un incremento considerable del caudal del río Rímac. A partir de más o menos de las 7 de la mañana hemos llegado a nivel preventivo y se mantiene en nivel preventivo”, declaró a RPP, según recogió la Agencia Andina.</p>
+
+
+
+<h2 class="wp-block-heading">¿Existe riesgo de desborde del río Rímac?</h2>
+
+
+
+<p class="wp-block-paragraph">El oficial aclaró que alcanzar esta categoría <strong>no significa que el río esté próximo a desbordarse</strong>. Sin embargo, señaló que un eventual incremento de las precipitaciones podría complicar la situación.</p>
+
+
+
+<p class="wp-block-paragraph">Al momento de sus declaraciones, el Rímac registraba un caudal aproximado de 75 metros cúbicos por segundo.</p>
+
+
+
+<p class="wp-block-paragraph">Ante este escenario, la Marina mantiene el monitoreo permanente del río para identificar posibles variaciones y adoptar medidas oportunas.</p>
+
+
+
+<h2 class="wp-block-heading">Otros ríos del país también permanecen bajo vigilancia</h2>
+
+
+
+<p class="wp-block-paragraph">Vizcarra informó que el río Chira, ubicado en el norte del país, también ha registrado un aumento considerable de su caudal.</p>
+
+
+
+<p class="wp-block-paragraph">Explicó que este río presenta variaciones rápidas en sus niveles, tanto de ascenso como de descenso, lo que obliga a las autoridades a evaluar constantemente su comportamiento.</p>
+
+
+
+<p class="wp-block-paragraph">La Dirección de Hidrografía y Navegación también realiza un seguimiento de los ríos de la Amazonía peruana, debido a que constituyen las principales vías de transporte y comunicación para numerosas comunidades de la región.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="5nIAJDb0OF"><a href="https://altavoz.pe/locales/tragedia-en-puno-aumenta-a-73-el-numero-de-fallecidos-por-huaico-en-san-gaban/">Tragedia en Puno: aumenta a 73 el número de fallecidos por huaico en San Gabán</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="5nIAJDb0OF" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/locales/tragedia-en-puno-aumenta-a-73-el-numero-de-fallecidos-por-huaico-en-san-gaban/embed/#?secret=tYRxKWzndq#?secret=5nIAJDb0OF" title="«Tragedia en Puno: aumenta a 73 el número de fallecidos por huaico en San Gabán» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/rio-rimac-alcanza-nivel-preventivo-en-lima-por-fuerte-incremento-de-su-caudal/">Río Rímac alcanza nivel preventivo en Lima por fuerte incremento de su caudal</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/rio-rimac-alcanza-nivel-preventivo-en-lima-por-fuerte-incremento-de-su-caudal/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Kira Alcarraz acepta cargos y recibe condena suspendida por agresión a trabajador del SAT</title>
+		<link>https://altavoz.pe/politica/kira-alcarraz-acepta-cargos-y-recibe-condena-suspendida-por-agresion-a-trabajador-del-sat/</link>
+					<comments>https://altavoz.pe/politica/kira-alcarraz-acepta-cargos-y-recibe-condena-suspendida-por-agresion-a-trabajador-del-sat/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 01:21:29 +0000</pubDate>
+				<category><![CDATA[Política]]></category>
+		<category><![CDATA[Congreso del Perú]]></category>
+		<category><![CDATA[Juan Carlos Checkley]]></category>
+		<category><![CDATA[Kira Alcarraz]]></category>
+		<category><![CDATA[Poder Judicial]]></category>
+		<category><![CDATA[SAT]]></category>
+		<category><![CDATA[SAT de Lima]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185874</guid>
+
+					<description><![CDATA[<p>El Poder Judicial condenó a la excongresista Kira Alcarraz a tres años y cuatro meses de prisión suspendida por agredir (...)</p>
+<p>La entrada <a href="https://altavoz.pe/politica/kira-alcarraz-acepta-cargos-y-recibe-condena-suspendida-por-agresion-a-trabajador-del-sat/">Kira Alcarraz acepta cargos y recibe condena suspendida por agresión a trabajador del SAT</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El Poder Judicial condenó a la excongresista Kira Alcarraz a tres años y cuatro meses de prisión suspendida por agredir a un trabajador del Servicio de Administración Tributaria (SAT) de Lima. La sentencia fue dictada el 23 de diciembre por el juez Juan Carlos Checkley, luego de que Alcarraz aceptara los cargos y se acogiera a la terminación anticipada.</p>
+
+
+
+<p class="wp-block-paragraph">El caso se remonta al 5 de enero de 2026, cuando personal del SAT intervino un vehículo de propiedad de Alcarraz cerca del puente Atocongo, en San Juan de Miraflores. La entonces congresista viajaba como acompañante. Según los hechos que reconoció ante la justicia, abofeteó al técnico verificador Juan Carlos De La Vía Vásquez, le quitó el celular con el que registraba el operativo y luego se lo devolvió golpeándolo contra el pecho. También se opuso a que el vehículo fuera enganchado a una grúa y amenazó al trabajador con que perdería su empleo.</p>
+
+
+
+<p class="wp-block-paragraph">En los primeros días posteriores al incidente, Alcarraz negó haber agredido al trabajador. Meses después, como parte de la terminación anticipada, aceptó los cargos. La pena inicial era de cuatro años; el juzgado aplicó una reducción de ocho meses por acogerse a ese proceso.</p>
+
+
+
+<p class="wp-block-paragraph">La ejecución de la condena quedó suspendida durante un período de prueba de un año y ocho meses. En ese tiempo, Alcarraz deberá cumplir reglas de conducta, entre ellas presentarse cada 30 días ante el Poder Judicial para el control biométrico y no cambiar de domicilio sin autorización judicial. Además, se fijó una reparación civil total de S/ 8.500: S/ 3.500 para el SAT y S/ 5.000 para el trabajador afectado.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="X3XwyQ3Sx8"><a href="https://altavoz.pe/politica/keiko-fujimori-en-mensaje-por-navidad-se-que-no-seran-tiempos-faciles-pero-tambien-se-de-lo-que-somos-capaces-los-peruanos/">Keiko Fujimori en mensaje por Navidad: «Sé que no serán tiempos fáciles, pero también sé de lo que somos capaces los peruanos»</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="X3XwyQ3Sx8" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/politica/keiko-fujimori-en-mensaje-por-navidad-se-que-no-seran-tiempos-faciles-pero-tambien-se-de-lo-que-somos-capaces-los-peruanos/embed/#?secret=ZtydcXtMAa#?secret=X3XwyQ3Sx8" title="«Keiko Fujimori en mensaje por Navidad: «Sé que no serán tiempos fáciles, pero también sé de lo que somos capaces los peruanos»» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/politica/kira-alcarraz-acepta-cargos-y-recibe-condena-suspendida-por-agresion-a-trabajador-del-sat/">Kira Alcarraz acepta cargos y recibe condena suspendida por agresión a trabajador del SAT</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/politica/kira-alcarraz-acepta-cargos-y-recibe-condena-suspendida-por-agresion-a-trabajador-del-sat/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>El Niño alcanzaría su máxima intensidad en enero de 2027, advierte la OMM</title>
+		<link>https://altavoz.pe/locales/el-nino-alcanzaria-su-maxima-intensidad-en-enero-de-2027-advierte-la-omm/</link>
+					<comments>https://altavoz.pe/locales/el-nino-alcanzaria-su-maxima-intensidad-en-enero-de-2027-advierte-la-omm/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 19:44:41 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[cambio climático]]></category>
+		<category><![CDATA[Fenómeno de el Niño]]></category>
+		<category><![CDATA[lluvias intensas]]></category>
+		<category><![CDATA[océano Pacífico]]></category>
+		<category><![CDATA[OMM]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185871</guid>
+
+					<description><![CDATA[<p>El fenómeno de El Niño podría alcanzar su máxima intensidad en enero de 2027, antes de iniciar un debilitamiento gradual, (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/el-nino-alcanzaria-su-maxima-intensidad-en-enero-de-2027-advierte-la-omm/">El Niño alcanzaría su máxima intensidad en enero de 2027, advierte la OMM</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El fenómeno de El Niño podría alcanzar su máxima intensidad en enero de 2027, antes de iniciar un debilitamiento gradual, según las últimas proyecciones de la <a href="https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027?utm_source=chatgpt.com">Organización Meteorológica Mundial (OMM)</a>.</p>
+
+
+
+<p class="wp-block-paragraph">El organismo internacional calificó de excepcional la intensidad del actual episodio, que viene modificando los patrones de precipitaciones y elevando las temperaturas en diversas regiones del planeta.</p>
+
+
+
+<p class="wp-block-paragraph">Asimismo, advirtió que <strong>sus efectos sobre el clima mundial persistirán incluso después de alcanzar su punto máximo</strong>, lo que prolongará los riesgos para millones de personas expuestas a condiciones meteorológicas extremas. <a href="https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027?utm_source=chatgpt.com">wmo.int</a></p>
+
+
+
+<h2 class="wp-block-heading">El Pacífico registra temperaturas excepcionales</h2>
+
+
+
+<p class="wp-block-paragraph">Las mediciones correspondientes a noviembre revelaron que la temperatura superficial del mar superó en 3,2 °C el promedio histórico en el Pacífico ecuatorial central y en 5,7 °C en su extremo oriental, tomando como referencia el periodo 1991-2020.</p>
+
+
+
+<p class="wp-block-paragraph">Los modelos climáticos anticipan las siguientes anomalías de temperatura en el Pacífico ecuatorial central durante el primer trimestre de 2027:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Enero:</strong> 3,7 °C por encima del promedio.</li>
+
+
+
+<li><strong>Febrero:</strong> 3,4 °C por encima del promedio.</li>
+
+
+
+<li><strong>Marzo:</strong> 2,8 °C por encima del promedio.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Aunque las proyecciones muestran una disminución progresiva a partir de febrero, El Niño mantendría condiciones de gran intensidad durante ese trimestre. <a href="https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027?utm_source=chatgpt.com">wmo.int</a></p>
+
+
+
+<h2 class="wp-block-heading">¿Qué se espera para Sudamérica?</h2>
+
+
+
+<p class="wp-block-paragraph">La OMM prevé que durante los tres primeros meses de 2027 se registren temperaturas superiores a las habituales en gran parte de Sudamérica tropical.</p>
+
+
+
+<p class="wp-block-paragraph">En cuanto a las precipitaciones, el panorama será diferente según la ubicación geográfica. El norte de Sudamérica, incluida la Amazonía, presenta una mayor probabilidad de registrar lluvias por debajo de los niveles habituales.</p>
+
+
+
+<p class="wp-block-paragraph">En contraste, el este del continente podría experimentar precipitaciones superiores a lo normal, especialmente en áreas que ya han sufrido inundaciones.</p>
+
+
+
+<p class="wp-block-paragraph">La saturación de los suelos y el elevado caudal de los ríos podrían agravar el impacto de nuevas lluvias y favorecer los desbordes.</p>
+
+
+
+<h2 class="wp-block-heading">¿Cómo afecta El Niño al Perú?</h2>
+
+
+
+<p class="wp-block-paragraph">En su informe, la OMM también se refirió a la situación del Perú, donde las lluvias intensas, las inundaciones y las altas temperaturas favorecen la proliferación de mosquitos y la transmisión del dengue.</p>
+
+
+
+<p class="wp-block-paragraph">El organismo recordó que el Gobierno peruano declaró el 13 de diciembre una emergencia sanitaria nacional por 90 días y destinó aproximadamente US$86 millones para reforzar las medidas de prevención y atención.</p>
+
+
+
+<p class="wp-block-paragraph">Según las cifras recogidas por la organización, hasta el 29 de noviembre, <strong>el Perú había registrado más de 150.000 casos de dengue y 229 fallecidos durante 2026</strong>. <a href="https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027?utm_source=chatgpt.com">wmo.int</a></p>
+
+
+
+<h2 class="wp-block-heading">Sequías e inundaciones amenazan otras regiones</h2>
+
+
+
+<p class="wp-block-paragraph">Las previsiones también apuntan a un incremento de las precipitaciones en el norte y centro de Europa, algunas zonas de África oriental y diversos sectores de Asia.</p>
+
+
+
+<p class="wp-block-paragraph">Por el contrario, el sur de África, el sudeste asiático y el Pacífico sudoccidental podrían enfrentar una combinación de escasas lluvias y temperaturas elevadas.</p>
+
+
+
+<p class="wp-block-paragraph">Estas condiciones amenazan la producción agrícola, el abastecimiento de agua y la seguridad alimentaria de las poblaciones más vulnerables.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="ESdppoidK6"><a href="https://altavoz.pe/locales/tragedia-en-puno-aumenta-a-73-el-numero-de-fallecidos-por-huaico-en-san-gaban/">Tragedia en Puno: aumenta a 73 el número de fallecidos por huaico en San Gabán</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="ESdppoidK6" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/locales/tragedia-en-puno-aumenta-a-73-el-numero-de-fallecidos-por-huaico-en-san-gaban/embed/#?secret=GMiD2pqHET#?secret=ESdppoidK6" title="«Tragedia en Puno: aumenta a 73 el número de fallecidos por huaico en San Gabán» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/el-nino-alcanzaria-su-maxima-intensidad-en-enero-de-2027-advierte-la-omm/">El Niño alcanzaría su máxima intensidad en enero de 2027, advierte la OMM</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/el-nino-alcanzaria-su-maxima-intensidad-en-enero-de-2027-advierte-la-omm/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Tragedia en Puno: aumenta a 73 el número de fallecidos por huaico en San Gabán</title>
+		<link>https://altavoz.pe/locales/tragedia-en-puno-aumenta-a-73-el-numero-de-fallecidos-por-huaico-en-san-gaban/</link>
+					<comments>https://altavoz.pe/locales/tragedia-en-puno-aumenta-a-73-el-numero-de-fallecidos-por-huaico-en-san-gaban/#respond</comments>
+		
+		<dc:creator><![CDATA[Aaron Salomón]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 17:56:10 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Antonio Escobar]]></category>
+		<category><![CDATA[Puno]]></category>
+		<category><![CDATA[San Gabán]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185868</guid>
+
+					<description><![CDATA[<p>El número de víctimas mortales a causa del huaico caído en el distrito de San Gabán, en Puno, sigue incrementándose (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/tragedia-en-puno-aumenta-a-73-el-numero-de-fallecidos-por-huaico-en-san-gaban/">Tragedia en Puno: aumenta a 73 el número de fallecidos por huaico en San Gabán</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El número de víctimas mortales a causa del huaico caído en el distrito de San Gabán, en <strong><a href="https://altavoz.pe/temas/puno/">Puno</a></strong>, sigue incrementándose a medida que se desarrollan las labores de búsqueda de cuerpos y la remoción de escombros, sumando más de 70.</p>
+
+
+
+<p class="wp-block-paragraph">Luego que la Fiscalía Provincial Penal de Carabaya diera cuenta de 64 personas fallecidas confirmadas y de 50 desaparecidas, el alcalde distrital, <strong>Antonio Escobar</strong>, informó acerca del rescate de más cuerpos, con lo que la cifra llega a 74 muertos, y de unos 20 desaparecidos al momento. </p>
+
+
+
+<p class="wp-block-paragraph">A su vez, la Policía Nacional comunicó haber rescatado los cuerpos de 59 fallecidos, de los cuales 26 eran varones, 23 son mujeres y, de ese total, 10 eran menores de edad.</p>
+
+
+
+<p class="wp-block-paragraph">El alcalde de <strong>San Gabán</strong> indicó, a su vez, que los cadáveres localizados este viernes han sido derivados a la morgue ubicada en el distrito de Macusani.</p>
+
+
+
+<p class="wp-block-paragraph">La autoridad también anotó que la población colabora activamente con las autoridades municipales, del Instituto Nacional de Defensa Civil y del Ejército en la búsqueda de las personas desaparecidas. La jornada, detalló Escobar, se inicia a las 5 de la mañana y culmina al anochecer.</p>
+
+
+
+<p class="wp-block-paragraph">En ese sentido, manifestó que son 13 familias las que han resultado damnificadas, las cuales siguen corriendo riesgo junto a los demás pobladores del sector de San Gabán, conocido como Thiuni, donde se produjo el deslizamiento.</p>
+
+
+
+<p class="wp-block-paragraph">Respecto a los heridos, el alcalde afirmó que se han contabilizado a 71, a la vez que anotó que se ha trasladado a 15 personas al hospital Santa Rosa de Puerto Maldonado, en Madre de Dios, y a otras 5 al nosocomio Antonio Llerena del Cusco, y los demás fueron trasladados, en camillas, al centro de salud de Macusani.</p>
+
+
+
+<figure class="wp-block-embed is-type-rich is-provider-x wp-block-embed-x"><div class="wp-block-embed__wrapper">
+<blockquote class="twitter-tweet" data-width="550" data-dnt="true"><p lang="es" dir="ltr"><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f534.png" alt="🔴" class="wp-smiley" style="height: 1em; max-height: 1em;" /><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f535.png" alt="🔵" class="wp-smiley" style="height: 1em; max-height: 1em;" /><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f6a8.png" alt="🚨" class="wp-smiley" style="height: 1em; max-height: 1em;" /> <a href="https://x.com/hashtag/URGENTE?src=hash&amp;ref_src=twsrc%5Etfw">#URGENTE</a> | En comunicación con Exitosa, el alcalde de San Gabán, en Puno, Antonio Escobar, confirmó que se elevó a 74 la cifra de fallecidos por el devastador huaico que azotó su jurisdicción. Precisó que habrían 11 desaparecidos, advirtiendo que el número podría aumentar.… <a href="https://t.co/NQYNgfOtoM">pic.twitter.com/NQYNgfOtoM</a></p>&mdash; Exitosa Noticias (@exitosape) <a href="https://x.com/exitosape/status/2136510433313890414?ref_src=twsrc%5Etfw">December 25, 2026</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+</div></figure>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="PaXG4izI4D"><a href="https://altavoz.pe/locales/midis-habilita-plataforma-para-consultar-si-recibes-el-bono-extraordinario-fen-de-s-200/">Midis habilita plataforma para consultar el Bono Extraordinario FEN de S/200: conoce cómo acceder</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="PaXG4izI4D" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/locales/midis-habilita-plataforma-para-consultar-si-recibes-el-bono-extraordinario-fen-de-s-200/embed/#?secret=dQfjoexWs7#?secret=PaXG4izI4D" title="«Midis habilita plataforma para consultar el Bono Extraordinario FEN de S/200: conoce cómo acceder» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/tragedia-en-puno-aumenta-a-73-el-numero-de-fallecidos-por-huaico-en-san-gaban/">Tragedia en Puno: aumenta a 73 el número de fallecidos por huaico en San Gabán</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/tragedia-en-puno-aumenta-a-73-el-numero-de-fallecidos-por-huaico-en-san-gaban/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Keiko Fujimori en mensaje por Navidad: «Sé que no serán tiempos fáciles, pero también sé de lo que somos capaces los peruanos»</title>
+		<link>https://altavoz.pe/politica/keiko-fujimori-en-mensaje-por-navidad-se-que-no-seran-tiempos-faciles-pero-tambien-se-de-lo-que-somos-capaces-los-peruanos/</link>
+					<comments>https://altavoz.pe/politica/keiko-fujimori-en-mensaje-por-navidad-se-que-no-seran-tiempos-faciles-pero-tambien-se-de-lo-que-somos-capaces-los-peruanos/#respond</comments>
+		
+		<dc:creator><![CDATA[Aaron Salomón]]></dc:creator>
+		<pubDate>Fri, 25 Dec 2026 00:42:28 +0000</pubDate>
+				<category><![CDATA[Política]]></category>
+		<category><![CDATA[Keiko Fujimori]]></category>
+		<category><![CDATA[navidad]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185864</guid>
+
+					<description><![CDATA[<p>La presidente de la República, Keiko Fujimori, se dirigió a la ciudadanía a través de un mensaje por Navidad y (...)</p>
+<p>La entrada <a href="https://altavoz.pe/politica/keiko-fujimori-en-mensaje-por-navidad-se-que-no-seran-tiempos-faciles-pero-tambien-se-de-lo-que-somos-capaces-los-peruanos/">Keiko Fujimori en mensaje por Navidad: «Sé que no serán tiempos fáciles, pero también sé de lo que somos capaces los peruanos»</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La presidente de la República, <strong><a href="https://altavoz.pe/temas/keiko-fujimori/">Keiko Fujimori</a></strong>, se dirigió a la ciudadanía a través de un mensaje por <strong>Navidad</strong> y señaló que, si bien los próximos meses «no serán tiempos fáciles» para nuestro país debido a los efectos del <strong>fenómeno El Niño</strong>, también sabe de lo que «somos capaces los peruanos».</p>
+
+
+
+<p class="wp-block-paragraph">En su discurso, la jefa de Estado manifestó que viene enfrentando con firmeza a la delincuencia, destrabando las obras paralizadas y protegiendo a las familias de las consecuencias del evento climatológico.</p>
+
+
+
+<p class="wp-block-paragraph">«Queridos compatriotas, estamos enfrentando con firmeza a la delincuencia, destrabando las obras paralizadas por años y protegiendo a las familias de las consecuencias del fenómeno El Niño. Sé que no serán tiempos fáciles, pero también sé de lo que somos capaces los peruanos», aseveró la gobernante.</p>
+
+
+
+<p class="wp-block-paragraph">«Las lecciones de nuestra historia nos han enseñado que la adversidad y los momentos difíciles los afrontamos mejor cuando unimos esfuerzos, porque ninguna adversidad será más grande que nuestra voluntad de construir unidos un futuro mejor», agregó.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Fujimori Higuchi</strong> sostuvo que «somos un país de hombres y mujeres que no se rinden, que trabajan cada día por sus hijos y que aun en el medio de sus propias dificultades son capaces de tender una mano a quienes más lo necesitan».</p>
+
+
+
+<p class="wp-block-paragraph">«Esa es la grandeza del Perú. Que nunca nos pase la generosidad para compartir, la humildad para pedir perdón ni la fortaleza para perdonar», subrayó.</p>
+
+
+
+<p class="wp-block-paragraph">La dignataria también enfatizó que para muchos peruanos este no ha sido un año fácil y que quizás esta Navidad no llegue con la tranquilidad que todos deseamos.</p>
+
+
+
+<p class="wp-block-paragraph">«Pienso especialmente en las familias de Piura y del norte del país que enfrentan las consecuencias de las lluvias e inundaciones, en quienes luchan por recuperar su salud y en quienes han perdido a sus seres queridos tras las dolorosas tragedias ocurridas en Huancavelica y Puno. Los llevo en mi corazón y les prometo nos mantendremos a su lado», enfatizó.</p>
+
+
+
+<p class="wp-block-paragraph">«Quiero expresar también mi agradecimiento a quienes esta noche estarán lejos de sus familias para cuidar a las nuestras, a nuestros policías, miembros de las Fuerzas Armadas, médicos, enfermeras, bomberos, rescatistas y todos aquellos héroes que están de manera permanente en la primera línea de defensa», añadió.</p>
+
+
+
+<p class="wp-block-paragraph">Por último, la presidente mostró su confianza en que la Navidad hará renacer en el corazón de los peruanos la esperanza de que nuestro país va a levantarse, superará todas las dificultades y volverá a ser “seguro y en paz”, donde sea posible “volver a empezar”.</p>
+
+
+
+<p class="wp-block-paragraph">«Que esta Navidad nos encuentre más unidos, más solidarios y con la esperanza renovada, porque el Perú tiene dificultades, sí, pero también tiene algo mucho más grande: su gente, su fe y sus ganas de superarse», concluyó.</p>
+
+
+
+<figure class="wp-block-embed is-type-rich is-provider-twitter wp-block-embed-twitter"><div class="wp-block-embed__wrapper">
+<blockquote class="twitter-tweet" data-width="550" data-dnt="true"><p lang="es" dir="ltr">Esta Navidad, quiero enviar un abrazo muy especial a las familias que atraviesan momentos difíciles y expresar mi gratitud a quienes, desde la primera línea, dedican todos sus esfuerzos a cuidar de los demás.<br><br>Tenemos grandes desafíos por delante y el firme compromiso de… <a href="https://t.co/7LnHb6cbyF">pic.twitter.com/7LnHb6cbyF</a></p>&mdash; Keiko Fujimori (@KeikoFujimori) <a href="https://x.com/KeikoFujimori/status/2136251146322764171?ref_src=twsrc%5Etfw">December 25, 2026</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+</div></figure>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="dEld2mVoW6"><a href="https://altavoz.pe/politica/renzo-reggiardo-le-deseo-lo-mejor-a-jeanette-alonzo-y-a-rafael-lopez-aliaga-como-teniente-alcalde/">Renzo Reggiardo le deseó «lo mejor» a Jeanette Alonzo y a Rafael López Aliaga como teniente alcalde</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="dEld2mVoW6" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/politica/renzo-reggiardo-le-deseo-lo-mejor-a-jeanette-alonzo-y-a-rafael-lopez-aliaga-como-teniente-alcalde/embed/#?secret=7Tb77w5vcz#?secret=dEld2mVoW6" title="«Renzo Reggiardo le deseó «lo mejor» a Jeanette Alonzo y a Rafael López Aliaga como teniente alcalde» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/politica/keiko-fujimori-en-mensaje-por-navidad-se-que-no-seran-tiempos-faciles-pero-tambien-se-de-lo-que-somos-capaces-los-peruanos/">Keiko Fujimori en mensaje por Navidad: «Sé que no serán tiempos fáciles, pero también sé de lo que somos capaces los peruanos»</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/politica/keiko-fujimori-en-mensaje-por-navidad-se-que-no-seran-tiempos-faciles-pero-tambien-se-de-lo-que-somos-capaces-los-peruanos/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Renzo Reggiardo le deseó «lo mejor» a Jeanette Alonzo y a Rafael López Aliaga como teniente alcalde</title>
+		<link>https://altavoz.pe/politica/renzo-reggiardo-le-deseo-lo-mejor-a-jeanette-alonzo-y-a-rafael-lopez-aliaga-como-teniente-alcalde/</link>
+					<comments>https://altavoz.pe/politica/renzo-reggiardo-le-deseo-lo-mejor-a-jeanette-alonzo-y-a-rafael-lopez-aliaga-como-teniente-alcalde/#respond</comments>
+		
+		<dc:creator><![CDATA[Aaron Salomón]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 22:37:53 +0000</pubDate>
+				<category><![CDATA[Política]]></category>
+		<category><![CDATA[Jeanette Alonzo]]></category>
+		<category><![CDATA[Rafael López Aliaga]]></category>
+		<category><![CDATA[Renzo Reggiardo]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185862</guid>
+
+					<description><![CDATA[<p>El alcalde de Lima, Renzo Reggiardo, expresó sus mejores deseos a Jeanette Alonzo y Rafael López Aliaga, quienes asumirán como (...)</p>
+<p>La entrada <a href="https://altavoz.pe/politica/renzo-reggiardo-le-deseo-lo-mejor-a-jeanette-alonzo-y-a-rafael-lopez-aliaga-como-teniente-alcalde/">Renzo Reggiardo le deseó «lo mejor» a Jeanette Alonzo y a Rafael López Aliaga como teniente alcalde</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El alcalde de Lima, <strong><a href="https://altavoz.pe/temas/renzo-reggiardo/">Renzo Reggiardo</a></strong>, expresó sus mejores deseos a<strong> Jeanette Alonzo</strong> y <strong>Rafael López Aliaga</strong>, quienes asumirán como alcaldesa y primer regidor de la capital en la próxima administración municipal.</p>
+
+
+
+<p class="wp-block-paragraph">«Le deseo lo mejor a la administración entrante, por supuesto, a Jeanette Alonzo y a todo el equipo. Rafael López Aliaga, como teniente alcalde, va a asumir funciones en los próximos días y aquí estamos para apoyar en todo lo que esté a nuestro alcance en su momento», declaró <strong>Reggiardo</strong> a la prensa.</p>
+
+
+
+<p class="wp-block-paragraph">El burgomaestre indicó que el proceso de transferencia municipal ya se encuentra en marcha y que se desarrolla con la participación de representantes de ambas administraciones. Según detalló, la comisión está integrada por tres miembros del equipo entrante y otros tres de la gestión saliente.</p>
+
+
+
+<p class="wp-block-paragraph">«Estamos trabajando en la transferencia, que es lo que corresponde. Estamos trabajando con la comisión de transferencia. Son tres miembros de la administración entrante y tres de la comisión saliente», manifestó.</p>
+
+
+
+<p class="wp-block-paragraph">Renzo Reggiardo también descartó que se realice una ceremonia oficial de entrega de cargo. Anotó que el último domingo presentó una rendición de cuentas en la que compartió información sobre las principales labores desarrolladas durante su administración.</p>
+
+
+
+<p class="wp-block-paragraph">«No va a haber una ceremonia oficial de entrega. Tuve una rendición de cuentas el domingo y con mucha información que compartir respecto a todas las labores que hemos realizado en mi gestión, que culmina el 31 de diciembre», dijo.</p>
+
+
+
+<p class="wp-block-paragraph">Sobre su futuro político luego de dejar la Alcaldía de Lima, Reggiardo evitó adelantar alguna decisión y afirmó que, por ahora, prefiere concentrarse en el reconocimiento al trabajo realizado por el equipo que lo acompañó durante su gestión.</p>
+
+
+
+<p class="wp-block-paragraph">«El 31 de diciembre termina mi función. A partir del 1 de enero veremos qué nos depara el futuro y estaré ahí donde me toque estar y apoyando a quien tenga que apoyar», concluyó.</p>
+
+
+
+<figure class="wp-block-embed is-type-rich is-provider-x wp-block-embed-x"><div class="wp-block-embed__wrapper">
+<blockquote class="twitter-tweet" data-width="550" data-dnt="true"><p lang="es" dir="ltr"><a href="https://x.com/hashtag/EnVivo?src=hash&amp;ref_src=twsrc%5Etfw">#EnVivo</a><br><br>Alcalde de Lima, Renzo Reggiardo: &quot;Le deseo lo mejor a la gestión entrante, a Jeanette Alonzo y a todo el equipo de Rafael López Aliaga&quot;<br><br>Mantente informado en la WEB ► <a href="https://t.co/WAgcNzGC9I">https://t.co/WAgcNzGC9I</a> <a href="https://t.co/wa4Jjl7ZsZ">pic.twitter.com/wa4Jjl7ZsZ</a></p>&mdash; Canal N (@canalN_) <a href="https://x.com/canalN_/status/2136092738458124719?ref_src=twsrc%5Etfw">December 24, 2026</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+</div></figure>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="EEMmTTlbWl"><a href="https://altavoz.pe/politica/ministerio-de-cultura-apartara-a-ruth-shady-de-la-direccion-de-caral-arqueologa-advierte-que-se-limitaran-las-investigaciones/">Ministerio de Cultura apartará a Ruth Shady de la dirección de Caral: arqueóloga advierte que se limitarán las investigaciones</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="EEMmTTlbWl" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/politica/ministerio-de-cultura-apartara-a-ruth-shady-de-la-direccion-de-caral-arqueologa-advierte-que-se-limitaran-las-investigaciones/embed/#?secret=MKRMQa48ne#?secret=EEMmTTlbWl" title="«Ministerio de Cultura apartará a Ruth Shady de la dirección de Caral: arqueóloga advierte que se limitarán las investigaciones» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/politica/renzo-reggiardo-le-deseo-lo-mejor-a-jeanette-alonzo-y-a-rafael-lopez-aliaga-como-teniente-alcalde/">Renzo Reggiardo le deseó «lo mejor» a Jeanette Alonzo y a Rafael López Aliaga como teniente alcalde</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/politica/renzo-reggiardo-le-deseo-lo-mejor-a-jeanette-alonzo-y-a-rafael-lopez-aliaga-como-teniente-alcalde/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+	</channel>
+</rss>
