@@ -8,7 +8,7 @@ Para verlas todas, cómo se llega de una a otra y señalar dónde va algo nuevo:
 |---|---|---|
 | Cómo amaneció | `#/amanecio` | Qué dicen las instituciones, cómo está lo propio y qué no cuadra entre los dos |
 | Lo que viene | `#/viene` | Lluvia por ciudad a 14 días, riesgo por departamento, señales y medidas |
-| Detalle | `#/detalle/<tema>` | Una subpestaña por tema: diez de afuera, seis de adentro y dos para decidir |
+| Detalle | `#/detalle/<tema>` | Una subpestaña por tema: doce de afuera, seis de adentro y dos para decidir |
 | Datos públicos | `#/publico/<id>` | Subpestañas sin cuenta. Hoy no hay ninguna y el enlace no sale. |
 
 Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
@@ -16,14 +16,23 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 ## Reglas que no se ven en el código de una sola función
 
 * **Orden de los lugares.** Primero los departamentos con sedes propias; después, los que tienen más provincias en el peor nivel. En orden alfabético, el departamento más afectado podía quedar escondido detrás de «y 3 más».
-* **Solo lo reciente en «Afuera».** Un indicador cuya información tiene más de 7 días (14 en salud, que se publica por semana) no
+* **Solo lo reciente en «Afuera».** Un indicador cuya información tiene más de 7 días (14 en salud, que se publica por semana; 36 en los precios por ciudad, que salen una vez al mes) no
   llena la fila: pasa a «Agravantes», en «Lo que viene» (hasta tres) y al final del detalle del tema. No aplica a lo que tiene nivel, al ENFEN, a lo
   anotado a mano ni a un corte o una vía que siguen abiertos. La regla está en `reciente.js`.
+* **Crisis, riesgo y agravantes.** «Afuera» separa lo que **ya ocurre** (cortes de agua imprevistos, vías cortadas, emergencia de
+  suministro de combustible o gas, protestas, víctimas, un umbral rojo ya superado) de lo que **puede agravarse** (avisos, pronósticos,
+  dengue, precios, medicinas). Por eso un aviso rojo del SENAMHI va en riesgo, el primero, y sigue en la cinta y en el titular. En cada
+  parte, lo más grave primero y, a igual gravedad, lo más reciente. Se leen nueve filas enteras; lo menos grave, lo que no tiene
+  novedad y lo que no tiene dato van en una línea, «Además». Las funciones son `grupoDe` y `delGrupo`.
+* **Combustible y medicinas.** El contrato no tiene esas dimensiones: llegan como transporte y salud, y `temaDe` las separa por su
+  familia, o por su texto si se registraron a mano. Una emergencia de suministro de más de 30 días pasa a agravante.
+* **Lo que solo cuenta la prensa** (un grifo sin gasolina) se registra a mano en la consola, con su fuente y su vencimiento, y
+  llena la fila si es más reciente que lo automático.
 * **Orden del detalle.** De lo más reciente a lo más antiguo, por día; dentro de un día, el nivel más alto. Un total del país que falta se ve de entrada.
-* **Rojo propio.** Todo corte de agua imprevisto y toda vía nacional interrumpida van en rojo por acuerdo del equipo, no por un nivel
+* **Rojo propio.** Todo corte de agua imprevisto, toda vía nacional interrumpida y toda emergencia de suministro de los últimos 30 días van en rojo por acuerdo del equipo, no por un nivel
   oficial, y el detalle lo dice. No cambia el titular ni la comparación de «No cuadra»: el indicador sigue con `nivel: null`, y si
   el tema tenía además un nivel oficial menor, o uno que dejó de llegar, la fila lo nombra y el titular lo usa.
-* **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes imprevistos y vías cortadas. Un rojo de modelo se rotula. Cada alerta abre
+* **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes imprevistos, vías cortadas y emergencias de suministro. Un rojo de modelo se rotula. Cada alerta abre
   su detalle. Se detiene con su botón, al pasar el puntero o al enfocarla; con «reducir movimiento» no corre, y sin sesión no se muestra.
 * **Zonas en «Lo que viene».** Con la cinta caben cinco en la tabla de lluvia (antes seis) y tres en la de riesgo; con agravantes, cuatro y dos; las demás siguen en «Ver las N zonas».
 * **Ayer.** Se calcula con las mismas funciones que hoy, sobre el documento de hace 24 horas. Si a ayer le faltaban reportes, se dice; si no hay registros, «Sin dato de ayer». Un documento de ayer que no llega no muestra nada y no frena la pantalla.

@@ -17,9 +17,12 @@ import subprocess
 import sys
 import threading
 from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from pathlib import Path
 
 import pytest
+from enso.tablero import externo
+from enso.tablero.ext_base import Contexto, desde_iso, pedir_de
 from test_geo_console import _need_node
 from tools import tablero_mapa_ejemplo
 
@@ -99,13 +102,13 @@ def abre(browser, sitio, request):
     """abre(docs, …) → (página, api). Falla si la página deja un error en la consola o pide algo a un tercero."""
     contextos, fallas = [], []
 
-    def _abre(docs=None, ruta="", sesion=True, ancho=1366, alto=768, nav=None):
+    def _abre(docs=None, ruta="", sesion=True, ancho=1366, alto=768, nav=None, ahora=AHORA):
         ctx = (nav or browser).new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
         contextos.append(ctx)
         page, api = ctx.new_page(), Api(copy.deepcopy(EJEMPLOS) if docs is None else docs, sesion)
         page.on("pageerror", lambda e: fallas.append(str(e)))
         page.on("request", lambda r: None if r.url.startswith(sitio) else fallas.append(f"pide a un tercero: {r.url}"))
-        page.clock.install(time=AHORA)
+        page.clock.install(time=ahora)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
         page.goto(f"{sitio}/tablero/{ruta}")
@@ -289,7 +292,7 @@ def test_cada_tema_tiene_su_subpestana_con_direccion_propia(abre):
         page.locator(".tb-sub a", has_text=re.compile(f"^{enlace}$")).click()
         expect(page.locator(".tb-sub [aria-current]").first).to_have_text(enlace)
         titulos[enlace] = page.locator("[data-pantalla='3'] h2").inner_text()
-    assert len(titulos) == 18 and len(set(titulos.values())) == 18
+    assert len(titulos) == 20 and len(set(titulos.values())) == 20
     assert titulos["Agencias"] == "Agencias que atienden"
 
 
@@ -354,7 +357,7 @@ DEPS = [("20", "Piura"), ("24", "Tumbes"), ("14", "Lambayeque"), ("13", "La Libe
         ("09", "Huancavelica")]
 
 
-DIMENSIONES = ("lluvia", "rios", "quebradas", "transporte", "salud", "impacto", "social", "alimentos", "enfen")
+DIMENSIONES = ("lluvia", "rios", "quebradas", "agua", "transporte", "salud", "impacto", "social", "alimentos", "enfen")
 
 
 def _en_cada_zona(x: dict, **cambios) -> list[dict]:
@@ -367,10 +370,14 @@ def _hechos_y_antecedentes(plantilla: dict) -> list[dict]:
     base = {**plantilla, "nivel": None, "valor": None, "denominador": None, "anterior": None, "enlace": None}
     corte = "Tipo: imprevista. Servicio: agua potable. Motivo: rotura de línea de impulsión. SEDAPAL, Comas. Reposición prevista: 05/01 18:00"
     hechos = [{**base, "id": f"corte-imprevisto:{k}", "dimension": "agua", "nombre": corte} for k in range(5)]
+    gas = [{**base, "id": f"emergencia-suministro:1-{c}", "dimension": "transporte", "nombre": "Suministro de gas natural en emergencia, 040-2026-MINEM-VMH",
+            "ambito": {"nivel": "departamento", "codigo": c, "nombre": n}} for c, n in DEPS[:4]]
+    faltan = [{**x, "id": f"medicina-falta:{k}", "dimension": "salud", "nombre": "Hospital de ejemplo: falta de vacunas"} for k, x in enumerate(gas)]
+    conteos = [{**base, "id": f"{f}:PE", "dimension": d, "ambito": pais, "valor": 4} for f, d in (("combustible", "transporte"), ("medicinas", "salud"))]
     cuenta = {**base, "id": "agua-imprevistos:PE", "dimension": "agua", "ambito": pais, "valor": 5, "denominador": 5, "unidad": "cortes en curso"}
     viejos = [{**base, "id": f"viejo-{d}:PE", "dimension": d, "ambito": pais, "nombre": "Muertes por diarrea de 2026, hasta la SE 48, con las que se investigan",
                "valor": 1435435, "unidad": "episodios", "datosHasta": "2026-11-01T04:59:59Z", "fuente": "lenta"} for d in ("salud", "social", "alimentos")]
-    return [*hechos, cuenta, *viejos]
+    return [*hechos, cuenta, *gas, *faltan, *conteos, *viejos]
 
 
 def _lleno() -> dict:
@@ -413,6 +420,39 @@ def test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado(abre, request, letra, an
     page, _ = abre(_lleno(), ruta, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     assert page.evaluate(DESBORDES) == []
     assert ruta == "" or page.locator(".tb-agrava + dl > div").count() == 3
+
+
+def _dia_real() -> tuple[dict, datetime]:
+    """El documento del 24 de diciembre de 2026, con los textos largos de verdad: los inventados son más cortos."""
+    corte = desde_iso("2026-12-24T15:00:00Z")
+    ruta = Path(__file__).parent / "fixtures/tablero/externo"
+    estado = json.loads((ruta / "estado-inicial.json").read_text(encoding="utf-8"))
+    doc, _ = externo.documento(Contexto(corte, pedir_de(ruta), estado), corte)
+    return {"externo": doc, "interno": None, "prospectiva": None}, corte
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas", "firefox", "webkit"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypatch, letra, ancho, alto):
+    docs, corte = _dia_real()
+    monkeypatch.setitem(CABECERAS, "Date", format_datetime(corte, usegmt=True))
+    page, _ = abre(docs, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), ahora=corte)
+    assert page.locator(".tb-fila").count() == 9
+    assert page.evaluate(DESBORDES) == []
+
+
+@pytest.mark.browser
+def test_las_filas_que_no_caben_siguen_a_la_vista_con_su_nivel(abre):
+    """Los doce temas están una vez cada uno: en crisis, en riesgo o en la línea de abajo, que también abre su detalle."""
+    page, _ = abre(_lleno())
+    afuera = page.locator("[aria-labelledby=t-afuera]")
+    temas = afuera.locator("[data-dimension]").evaluate_all("l => l.map(e => e.dataset.dimension)")
+    assert sorted(temas) == sorted({*DIMENSIONES, "combustible", "medicinas"}) and afuera.locator(".tb-fila").count() == 9
+    assert all(afuera.locator(".tb-cortas .tb-chip").all_inner_texts()) and afuera.locator(".tb-cortas li").count() == 3
+    assert afuera.locator("[data-grupo-afuera=crisis] [data-dimension=combustible]").count() == 1
+    afuera.locator(".tb-corta").first.click()
+    assert page.locator("#detalle").is_visible()
 
 
 @pytest.mark.browser

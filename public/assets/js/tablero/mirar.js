@@ -15,6 +15,8 @@ const PAGINAS = {
   agua: [['https://www.gob.pe/sunass', 'SUNASS', 'regulador del agua en todo el país'], ['https://www.sedapal.com.pe/', 'SEDAPAL', 'cortes, solo de Lima y Callao']],
   transporte: [['https://www.gob.pe/institucion/sutran/campa%C3%B1as/95494-mapa-interactivo-de-alertas', 'SUTRAN', 'mapa de vías interrumpidas y restringidas'],
     ['https://www.gob.pe/institucion/mtc/colecciones/673-reportes-de-emergencias-y-alertas-en-las-vias-nacionales', 'MTC', 'reportes de emergencias en vías nacionales']],
+  combustible: [['https://www.facilito.gob.pe/', 'Facilito, OSINERGMIN', 'qué grifos venden y a qué precio'], ['https://www.gob.pe/institucion/osinergmin/noticias', 'OSINERGMIN', 'notas sobre abastecimiento']],
+  medicinas: [['https://www.gob.pe/institucion/contraloria/noticias', 'Contraloría', 'visitas a establecimientos de salud'], ['https://www.gob.pe/institucion/minsa/noticias', 'MINSA', 'notas y comunicados']],
   salud: [['https://app7.dge.gob.pe/maps/sala_metaxenica/', 'CDC Perú', 'mapa de dengue por distrito']],
   impacto: [['https://www.gob.pe/indeci', 'INDECI y COEN', 'reportes de emergencias, con fallecidos y damnificados']],
   social: [['https://www.gob.pe/defensoria', 'Defensoría del Pueblo', 'reporte mensual de conflictos y alertas']],

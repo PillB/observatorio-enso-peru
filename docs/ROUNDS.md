@@ -3,6 +3,23 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-26 · «Afuera» separa crisis activa, riesgo y agravantes
+
+Encargo del equipo: que el tablero sirva en una crisis activa. Ordenar por gravedad y por fecha reciente, y separar lo que ya
+ocurre (combustible, vías bloqueadas) de lo que puede agravarse (dengue, precios por zona, medicinas) y de lo que viene de antes.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De la sección 6 de `AGENT.md` se podía repetir aquí el hueco leído como calma: donde la Contraloría no visita, no se sabe si hay medicinas | «sin notas no se dice que hay medicinas» en `tablero-reciente.test.mjs` |
+| R1 | Meta: cada tema en una sola parte, lo más grave primero y todo a la vista sin desplazarse | `tablero-reciente.test.mjs` y `test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado`, con los doce temas llenos |
+| R2 | Combustible: normas del MINEM. Medicinas: notas de la Contraloría, 42 leídas a mano. Precios: INEI, 26 ciudades. Lo cotejado con la prensa coincide en el gas natural del sur y en las vías; la falta de gasolina en Puerto Maldonado (16 y 17 de diciembre) no tuvo declaratoria y no se ve sin registro a mano | `test_tablero_crisis.py` |
+| R3 | Agregar dos dimensiones al contrato obligaba a cambiar la ingesta: se separan al mostrar, por familia | T110 |
+| R4 | Objeciones a poner en rojo una declaratoria y a llevar un aviso rojo a «riesgo» | T111 y T112 |
+| R5 | `ext_minem.py`, `ext_contraloria.py`, `ext_inei.py`, `ext_gobpe.py`, y cambios en los modelos y la pantalla 1 | Pruebas del tablero en Chromium |
+| R6 | Una respuesta cortada a la mitad pasaba como lista completa y podía perder una declaratoria: ahora se exige su cierre. Con declaratoria y terminación del mismo día se tomaba la más vieja. Un hecho registrado a mano quedaba tapado por «no declaró ninguna». Con los textos reales del 24 la pantalla se pasaba del alto, aunque el día lleno inventado cabía: ahora también se prueba ese día. Una lluvia roja que dejaba de llegar bajaba a «Atrasado» sin decir que estaba en rojo | `test_una_busqueda_cortada_es_una_falla`, `test_del_mismo_dia_vale_la_norma_mas_nueva`, «lo registrado a mano…», `test_un_dia_real_cabe_en_una_vista_sin_texto_cortado`, «un rojo que dejó de llegar…» |
+| R7 | Los temas que no caben no desaparecen: van en «Además» con su nivel | «las filas que no caben…» en `test_tablero_pantallas.py` |
+| R8 | El SENAMHI no respondía desde la máquina de trabajo: sus filas se probaron con las respuestas del 24. Firefox y Safari quedan para la CI | Sin prueba: es un informe |
+
 ## 2026-12-25 · «Afuera» solo con lo reciente, cortes con su tipo y cinta de alertas rojas
 
 Encargo del equipo: que «Afuera» muestre lo último de cada tema (un conflicto nuevo, no el total de octubre), que lo antiguo quede como
