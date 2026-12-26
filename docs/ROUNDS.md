@@ -3,6 +3,26 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · «Afuera» solo con lo reciente, cortes con su tipo y cinta de alertas rojas
+
+Encargo del equipo: que «Afuera» muestre lo último de cada tema (un conflicto nuevo, no el total de octubre), que lo antiguo quede como
+agravante, que el detalle vaya de lo más nuevo a lo más viejo, que un corte de agua diga tipo y servicio y sea rojo si es
+imprevisto, y una cinta que solo lleve alertas rojas.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De la sección 6 de `AGENT.md` se podía repetir aquí el dato viejo mostrado como de ahora. Ya pasaba: los conflictos eran del 31 de octubre y seguían vigentes por su plazo de 62 días | `tablero-reciente.test.mjs` |
+| R1 | Meta: ninguna fila de «Afuera» sin nivel con información de más de 7 días (14 en salud), y las dos pantallas llenas sin desplazarse | `test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado`, ahora con agravantes, cinco cortes y una protesta |
+| R2 | El registro de la SUNASS ya traía tipo y servicio; el libro del MTC, la vía y el lugar. Para lo social, las notas diarias de la Defensoría: 476 títulos leídos | `ETIQUETADOS` en `test_tablero_reciente.py` |
+| R3 | Alargar el plazo de las fuentes habría vuelto vigente un registro caído: los hechos van en fuentes aparte y solo salen si la corrida acaba de leerlos | `test_sin_la_lectura_de_hoy_no_se_lista_ningun_hecho` |
+| R4 | Objeciones al rojo propio y a los plazos | T107 y T108 |
+| R5 | `ext_protestas.py`, `reciente.js`, `cinta.js` y cambios en los modelos y las pantallas | 846 pruebas del tablero en Chromium |
+| R6 | Con los datos del 24, exigir la vía y el hecho de cada tramo tumbaba el conteo entero: ahora un dato que falta se dice. La cinta quitó altura a «Lo que viene», que con letras anchas se pasaba 115 px. Un enlace de los agravantes era más bajo que 24 px | `test_cada_via_cortada_dice_cual_donde_y_desde_cuando` y axe |
+| R6, otra vez | Una revisión independiente halló que el rojo propio borraba del titular un nivel oficial menor: con un naranja en Tumbes y cinco vías cortadas decía «Faltan datos para decir dónde está peor». La prueba que había solo miraba que no dijera «Rojo» | «un naranja oficial sigue en el titular…» en `tablero-reciente.test.mjs`, por tema |
+| R6, en la CI | El simulador de deriva no probaba las fuentes de hechos ni las respuestas que son una lista. Al agregarlas halló que una nota repetida de la Defensoría contaba dos veces. La prueba de la cinta esperaba con `wait_for_function`, que la CSP prohíbe | `test_se_prueban_todas_las_fuentes_que_se_piden`, `test_una_nota_repetida_en_la_respuesta_cuenta_una_vez`, `test_no_browser_test_waits_with_eval` |
+| R7 | Un tipo de interrupción nuevo detiene la lectura en vez de adivinarse; una memoria guardada antes de este cambio se rehace; con movimiento reducido la cinta no corre | `test_tablero_reciente.py`, `test_la_cinta_corre_se_detiene_y_abre_el_detalle` |
+| R8 | No se comprobaron en vivo el SENAMHI ni el ENFEN, que no respondían desde la máquina de trabajo. Firefox y Safari quedan para la CI | Sin prueba: es un informe |
+
 ## 2026-12-25 · Lluvia fuerte con 3 horas de aviso
 
 Encargo del propietario: seguir las tormentas como se sigue un huracán, con radar del SENAMHI y de la UDEP, y avisar

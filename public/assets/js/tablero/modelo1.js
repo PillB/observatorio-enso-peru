@@ -2,6 +2,7 @@
 import { fmtNumber } from '../lib/format.js';
 import { indicadores, termino } from './afuera.js';
 import { CAUSA, porLugar, sedesActivas } from './contraste.js';
+import { esAntiguo, esCorte, esRojoPropio, eventosDe } from './reciente.js';
 import { esSuprimido } from './reglas.js';
 import { cuando, DIA, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
 
@@ -183,11 +184,11 @@ function numero(fila, lista) {
 }
 
 const LARGO = 90;
+const recorta = (x) => (x.length > LARGO ? `${x.slice(0, LARGO).trimEnd()}…` : x);
 /** Lo que alguien escribió a mano al registrar un nivel, que es lo que explica el color, y su propia cifra. La de otro
  * indicador no: «Huaico en Chosica: 42 distritos» le daba al huaico la cuenta de todo el país. */
 function escrito(i) {
-  const nombre = i.nombre.length > LARGO ? `${i.nombre.slice(0, LARGO).trimEnd()}…` : i.nombre;
-  return [nombre, cifra(i)].filter(Boolean).join(': ');
+  return [recorta(i.nombre), cifra(i)].filter(Boolean).join(': ');
 }
 
 /** Lo que calla y todavía cuenta para el titular. */
@@ -196,15 +197,90 @@ function silencio(lista, ahora) {
   return antes?.reciente ? { ...antes, cuando: cuando(antes.hora, ahora) } : null;
 }
 
-/** Las diez filas de «Afuera». */
+/** Lo que el equipo pidió ver en rojo aunque nadie le ponga nivel: de qué conteo sale y cómo se dice. */
+const PROPIO = { agua: ['agua-imprevistos', 'Cortes imprevistos'], transporte: ['vias', 'Vías nacionales interrumpidas'] };
+
+/** Los departamentos de un conteo, del que tiene más al que tiene menos. */
+const conCuenta = (lista, familia) => lista.filter((i) => i.familia === familia && vivo(i) && i.valor > 0 && i.ambito.nivel === 'departamento')
+  .sort((a, b) => b.valor - a.valor);
+
+function rojoPropio(id, lista) {
+  const [familia, frase] = PROPIO[id] || [];
+  const pais = lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
+  if (!pais) return null;
+  const donde = conCuenta(lista, familia).map((i) => i.ambito.nombre);
+  return { chip: 'r3', palabra: PALABRA[3], texto: donde.length ? `${frase} en ${enumera(donde)}` : frase, hora: pais.datosHasta, de: pais, propio: true };
+}
+
+/** Problemas sociales: la última protesta informada o, si no hubo, que no hubo ninguna nota. */
+function protestas(lista) {
+  const cuenta = lista.find((i) => i.familia === 'protestas' && vivo(i)), [ultima] = eventosDe(lista, 'protesta');
+  if (!cuenta) return null;
+  if (!ultima) return { chip: 'conteo', palabra: 'Conteo', texto: 'La Defensoría no informó protestas nuevas en 7 días', hora: cuenta.datosHasta };
+  return { chip: 'conteo', palabra: 'Nuevo', texto: `${recorta(ultima.nombre)}${cuenta.valor > 1 ? `; y ${fmtNumber(cuenta.valor - 1)} más en 7 días` : ''}`, hora: ultima.datosHasta };
+}
+
+/** Solo queda información de antes: no se muestra como si fuera de hoy, se dice dónde está. */
+function soloAntiguo(lista, antiguos) {
+  if (!antiguos.length || lista.some((i) => i.estado === 'atrasado')) return null;
+  return { chip: 'atrasado', palabra: 'Antiguo', texto: 'Sin dato nuevo; lo anterior está en «Lo que viene» como agravante', hora: masNuevo(antiguos) };
+}
+
+/** La fila que dan las fuentes, sin mirar el rojo propio. Es la que cuenta para el titular. */
+function deFuentes(lista, antiguos, ahora) {
+  const caida = lista.some((i) => !vivo(i) && daNivel(i));
+  return conNivel(lista) || (!caida && (protestas(lista) || dengue(lista) || soloConteo(lista))) || soloAntiguo(lista, antiguos) || sinVigente(lista, ahora);
+}
+
+/** El nivel oficial que el rojo propio dejaría sin decir: «; naranja en Tumbes», «; estaba en rojo en Tumbes». */
+function nivelTapado(oficial, antes) {
+  if (rangoDe(oficial)) return `; ${oficial.palabra.toLowerCase()} en ${oficial.texto}${oficial.modelo ? ' (modelo)' : ''}`;
+  return antes ? `; ${estabaEn(antes)}` : '';
+}
+
+/** La fila de un tema con lo reciente. Un rojo oficial va antes que el propio. El propio se ve antes que un nivel menor, pero
+ * lo nombra y guarda la fila de las fuentes en ``oficial``. */
+function filaDe(id, lista, antiguos, ahora) {
+  const oficial = deFuentes(lista, antiguos, ahora), propio = rojoPropio(id, lista);
+  if (!propio || (oficial.chip === 'r3' && !oficial.modelo)) return oficial;
+  return { ...propio, texto: `${propio.texto}${nivelTapado(oficial, ultimoNivel(lista, ahora))}`, falta: oficial.falta, oficial };
+}
+
+/** Las diez filas de «Afuera»: solo lo reciente. ``antiguos`` son los antecedentes de cada tema. */
 export function afuera(docs, ahora) {
   const todos = indicadores(docs, ahora);
   return DIMENSIONES.map(([id, titulo]) => {
-    const lista = porExtension(todos.filter((i) => i.dimension === id), docs.interno);
-    const caida = lista.some((i) => !vivo(i) && daNivel(i));
-    const fila = conNivel(lista) || (!caida && (dengue(lista) || soloConteo(lista))) || sinVigente(lista, ahora);
-    return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), ...fila, ...numero(fila, lista) };
+    const suyos = porExtension(todos.filter((i) => i.dimension === id), docs.interno);
+    const antiguos = suyos.filter((i) => esAntiguo(i, ahora)), completa = suyos.filter((i) => !antiguos.includes(i));
+    const lista = completa.filter((i) => !esCorte(i));
+    const fila = filaDe(id, lista, antiguos, ahora);
+    return { id, titulo, lista: completa, antiguos, faltan: completa.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), ...fila, ...numero(fila, lista) };
   });
+}
+
+// --- La cinta de alertas rojas ------------------------------------------------------------------------------------
+
+/** Cuántos hechos sueltos de un tema entran en la cinta; el total siempre se dice. */
+const EN_CINTA = 5;
+const conSuCuenta = (l) => l.map((i) => `${i.ambito.nombre} ${fmtNumber(i.valor)}`).join(', ');
+
+function resumenPropio(f) {
+  const [familia] = PROPIO[f.id] || [], r = rojoPropio(f.id, f.lista);
+  if (!r) return [];
+  const total = fmtNumber(r.de.valor), donde = conSuCuenta(conCuenta(f.lista, familia));
+  const uno = r.de.valor === 1;
+  const que = f.id === 'agua' ? (uno ? 'corte imprevisto en curso' : 'cortes imprevistos en curso') : (uno ? 'vía nacional interrumpida' : 'vías nacionales interrumpidas');
+  return [{ tema: f.id, titulo: f.titulo, texto: donde ? `${total} ${que}: ${donde}` : `${total} ${que}`, hora: r.hora }];
+}
+
+const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '')}` : `${i.nombre} (${i.ambito.nombre})`, hora: i.datosHasta });
+
+/** Solo lo rojo y vigente: los avisos y umbrales oficiales, los cortes de agua imprevistos y las vías nacionales cortadas. */
+export function alertasRojas(filas) {
+  const oficiales = filas.filter((f) => f.chip === 'r3' && !f.propio).map((f) => ({ tema: f.id, titulo: f.titulo, texto: [f.texto, f.modelo && 'según un modelo', f.cifra].filter(Boolean).join(' · '), hora: f.hora }));
+  const resumen = filas.flatMap(resumenPropio);
+  const sueltos = filas.flatMap((f) => eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'tramo').slice(0, EN_CINTA).map(suceso(f)));
+  return [...oficiales, ...resumen, ...sueltos];
 }
 
 // --- Adentro ------------------------------------------------------------------------------------------------------
@@ -396,9 +472,9 @@ function dondeEstaPeor(filas) {
   return mudos.length && rangoDe(peor) < 3 ? `${nivel}; sin dato de ${mudos.join(', ')}` : nivel;
 }
 
-/** Una frase: dónde está peor y cuánto no cuadra. */
+/** Una frase: dónde está peor y cuánto no cuadra. El rojo propio no cuenta: vale lo que digan las fuentes de ese tema. */
 export function titular(filas, contraste) {
-  const donde = dondeEstaPeor(filas.filter((f) => TITULAR.includes(f.id)));
+  const donde = dondeEstaPeor(filas.filter((f) => TITULAR.includes(f.id)).map((f) => ({ ...f, ...f.oficial })));
   if (contraste.sinInterno) return donde;
   return `${donde}; ${comparado(contraste)}`;
 }

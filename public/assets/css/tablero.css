@@ -18,7 +18,7 @@
 @media (min-width: 1100px) and (min-height: 640px) { html { font-size: clamp(13px, min(1.02vw, 1.82vh), 40px); } }
 
 .tb { font-size: 1rem; line-height: 1.32; }
-.tb-main { max-width: none; min-height: 100dvh; padding: 0.7rem 1rem; display: flex; flex-direction: column; }
+.tb-main { max-width: none; min-height: 100dvh; padding: 0.4rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .tb-main h1, .tb-main h2, .tb-main h3, .tb-main p { margin: 0; }
 #pantallas { flex: 1; display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; }
 .tb-hoja { flex: 1; display: flex; min-height: 0; }
@@ -49,6 +49,21 @@
 .tb-avisos p { margin-top: 0.4rem; padding: 0.4rem 0.7rem; border: 1px solid var(--fg-3); border-left-width: 5px; border-radius: 6px; background: var(--bg-elev); font-size: 0.92rem; }
 .tb-ejemplo { font-size: 0.8rem; font-weight: 700; color: var(--tb-ejemplo); border: 1px dashed var(--tb-ejemplo); border-radius: 6px; padding: 0.05rem 0.45rem; white-space: nowrap; }
 .tb-ejemplo-g { font-size: 0.95rem; padding: 0.2rem 0.7rem; }
+
+/* La cinta de alertas rojas. Una sola línea: lo que no cabe, corre. */
+.tb-main > .tb-cinta { display: flex; align-items: center; gap: 0.7rem; margin: 0; padding: 0.1rem 0.4rem; background: var(--bg-elev); border: 1px solid var(--amap-r3-chip); border-radius: 8px; font-size: 0.92rem; }
+.tb-cinta-rotulo { flex: none; padding: 0.18rem 0.6rem; border-radius: 6px; background: var(--amap-r3-chip); color: #fff; }
+.tb-cinta-nada { background: none; color: var(--fg); }
+.tb-cinta-via { flex: 1; min-width: 0; overflow: hidden; }
+.tb-cinta-via[tabindex] { overflow-x: auto; }
+.tb-cinta-tren { display: flex; width: max-content; }
+.tb-cinta ul { list-style: none; display: flex; margin: 0; padding: 0; }
+.tb-cinta li button { font: inherit; color: var(--fg); background: none; border: 0; border-right: 1px solid var(--line); min-height: 24px; padding: 0 1.1rem; white-space: nowrap; cursor: pointer; }
+.tb-cinta li button:hover span { text-decoration: underline; }
+.tb-cinta li button:focus-visible { outline-offset: -2px; }
+.tb-cinta .tb-btn { flex: none; min-height: 24px; padding-block: 0; }
+.tb-cinta .tb-btn[aria-pressed=true] { background: var(--brand); color: var(--brand-ink); }
+.tb-main .tb-agrava { font-size: 0.95rem; margin: 0.45rem 0 0; padding-top: 0.35rem; border-top: 1px solid var(--line); }
 
 /* Subpestañas públicas: cada una trae su hoja de estilo en css/tablero/. */
 #publica { flex: 1; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
@@ -110,7 +125,7 @@
 /* Pantalla 2 */
 .tb-p2 { display: grid; grid-template: auto 1fr / 1.75fr 1fr; gap: 0.6rem; }
 .tb-ancho { grid-column: 1 / -1; }
-.tb-lluvia { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-size: 0.95rem; }
+.tb-lluvia { width: 100%; border-collapse: separate; border-spacing: 3px 2px; table-layout: fixed; font-size: 0.95rem; }
 .tb-lluvia th, .tb-tabla th { background: none; }
 .tb-lluvia th { font-weight: 600; padding: 0.1rem 0.2rem; font-size: 0.88rem; }
 .tb-lluvia tr > :first-child { width: 11%; text-align: left; }
@@ -168,7 +183,7 @@
   .tb-cab-1, .tb-cab-2 { flex-wrap: wrap; }
   .tb-nav { margin-left: 0; width: 100%; }
   .tb-nav a { flex: 1; text-align: center; min-height: 44px; display: grid; place-items: center; }
-  .tb-btn, .tb-sub a { min-height: 44px; }
+  .tb-btn, .tb-cinta .tb-btn, .tb-cinta li button, .tb-sub a { min-height: 44px; }
   .tb-sub a { display: grid; place-items: center; }
   .tb-subgrupo { align-items: flex-start; flex-direction: column; }
   .tb-p1, .tb-p2 { display: flex; flex-direction: column; }
@@ -200,7 +215,7 @@
   html { font-size: 11.5px; }
   .tb-main { display: block; min-height: 0; padding: 0; }
   #pantallas { display: block; }
-  .tb-cab, .tb-botones, .tb-sub, .tb-mirar, .tb-dialogo, .tb-banda span:last-child { display: none !important; }
+  .tb-cab, .tb-cinta, .tb-botones, .tb-sub, .tb-mirar, .tb-dialogo, .tb-banda span:last-child { display: none !important; }
   .tb-hoja, .tb-hoja[hidden] { display: flex !important; flex-direction: column; height: 194mm; break-after: page; break-inside: avoid; }
   .tb-hoja[data-pantalla='2'] { break-after: auto; }
   #pantallas:has([data-pantalla='3']:not([hidden])) .tb-hoja[hidden], .tb-hoja[data-pantalla='3'][hidden] { display: none !important; }

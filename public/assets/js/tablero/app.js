@@ -4,17 +4,19 @@ import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { deAyer } from './ayer.js';
 import { avances } from './avances.js';
+import { cinta } from './cinta.js';
 import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
 import { registros, tablaMedidas, tablaPeligros } from './detalle.js';
-import { adentro, afuera, conAyer, fuentesAlDia, titular, vencidos } from './modelo1.js';
+import { adentro, afuera, alertasRojas, conAyer, fuentesAlDia, titular, vencidos } from './modelo1.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
 import { CABEN, detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
-import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
+import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
 import { abrirDetalle, cierraDetalle } from './piezas.js';
 import { anfitrion } from './publico.js';
+import { agravantes } from './reciente.js';
 import { sala } from './sala.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
@@ -44,6 +46,7 @@ const propios = avances({
   pide: (documento) => fetch(new URL(documento, new URL('../../../tablero/', import.meta.url)), { cache: 'no-cache' }),
   avisa: () => dibuja(c.estado()),
 });
+const banda = cinta({ raiz: $('#cinta') });
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const ahora = () => Date.now() + c.estado().desfase;
 
@@ -59,7 +62,7 @@ function calcula(e) {
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
     t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
-    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(docs.interno, t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), avances: propios.lineas(docs.interno, t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno),
   };
 }
@@ -154,8 +157,9 @@ function dibuja(e) {
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   reparte(nadie);
   if (!e.sesion) cierraDetalle($('#detalle')); // el detalle también es interno
-  if (nadie) { dibujaIngreso(e); return; }
+  if (nadie) { dibujaIngreso(e); banda.pone(null); return; }
   vista = calcula(e);
+  banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t);
   const marca = marcaDe(document.activeElement);
   $('#pantallas').innerHTML = html`${cabecera(vista, e)}
     ${hoja(1, pantalla1(vista, vista.t), e)}${hoja(2, pantalla2(vista, vista.t), e)}
@@ -219,6 +223,7 @@ async function salir() {
 /** Cada botón de las pantallas, por su atributo data-. */
 const ACCIONES = {
   dimension: abreTema,
+  alerta: abreTema,
   bloque: abreTema,
   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
   todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.slice(CABEN).flatMap((x) => x.incluye), vista.t)),
@@ -229,6 +234,7 @@ const ACCIONES = {
   verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || [])),
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),
+  detiene: () => banda.pausa(),
   imprimir: () => window.print(),
   salir,
   cerrar: () => cierraDetalle($('#detalle')),

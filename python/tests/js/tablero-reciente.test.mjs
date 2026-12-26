@@ -1,0 +1,116 @@
+// Qué es nuevo, qué es agravante, en qué orden va y qué entra en la cinta de alertas rojas.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { afuera, alertasRojas, titular } from '../../../public/assets/js/tablero/modelo1.js';
+import { agravantes, ordena } from '../../../public/assets/js/tablero/reciente.js';
+
+const AHORA = Date.parse('2026-12-25T23:00:00Z');
+const PE = { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' };
+const dep = (codigo, nombre) => ({ nivel: 'departamento', codigo, nombre });
+const LIMA = dep('15', 'Lima'), TUMBES = dep('24', 'Tumbes');
+const fuente = (id, clase = 'reporte') => ({ id, clase, institucion: id, producto: id, url: 'https://x.pe/', maxAtrasoHoras: 9600 });
+const i = (id, dimension, ambito, valor, datosHasta, mas = {}) => ({ id, dimension, nombre: id, unidad: 'casos', fuente: 'f', ambito, valor, denominador: null, nivel: null, datosHasta, estado: 'vigente', motivo: null, anterior: null, enlace: null, ...mas });
+const docs = (...indicadores) => ({ interno: null, prospectiva: null, externo: { generadoEn: '2026-12-25T22:50:00Z', fuentes: [fuente('f'), fuente('a', 'aviso')], indicadores } });
+const fila = (d, id, t = AHORA) => afuera(d, t).find((f) => f.id === id);
+
+const OCTUBRE = i('conflictos:PE', 'social', PE, 192, '2026-11-01T04:59:59Z');
+const cuenta = (n) => i('protestas:PE', 'social', PE, n, '2026-12-25T20:00:00Z');
+const PROTESTA = i('protesta:1', 'social', dep('16', 'Loreto'), null, '2026-12-23T22:00:00Z', { nombre: 'Protesta de docentes' });
+
+test('los conflictos de octubre no salen en «Afuera»: sale la protesta nueva, y octubre queda como agravante', () => {
+  const f = fila(docs(OCTUBRE, cuenta(1), PROTESTA), 'social');
+  assert.deepEqual([f.palabra, f.texto, f.hora], ['Nuevo', 'Protesta de docentes', PROTESTA.datosHasta]);
+  assert.deepEqual(agravantes([f], 3).map((x) => x.i.id), ['conflictos:PE']);
+});
+
+test('sin protestas nuevas se dice eso, y no el número de octubre', () => {
+  const f = fila(docs(OCTUBRE, cuenta(0)), 'social');
+  assert.match(f.texto, /no informó protestas nuevas/);
+  assert.equal(f.cifra, '');
+});
+
+test('si solo queda información antigua, la fila lo dice y no la muestra como de hoy', () => {
+  const f = fila(docs(OCTUBRE), 'social');
+  assert.deepEqual([f.chip, f.palabra, f.lista.length], ['atrasado', 'Antiguo', 0]);
+});
+
+test('salud tiene 14 días y los demás 7; el ENFEN rige hasta su próximo comunicado', () => {
+  const hace = (dias) => new Date(AHORA - dias * 86400e3).toISOString();
+  const antiguo = (dimension, dias) => fila(docs(i('x:PE', dimension, PE, 5, hace(dias))), dimension).antiguos.length === 1;
+  assert.deepEqual([antiguo('salud', 13.9), antiguo('salud', 14.1)], [false, true]);
+  assert.deepEqual([antiguo('alimentos', 6.9), antiguo('alimentos', 7.1)], [false, true]);
+  assert.equal(antiguo('enfen', 19), false);
+});
+
+const corte = (n, tipo, donde, hora) => i(`corte-${tipo}:${n}`, 'agua', donde, null, hora, { nombre: `Tipo: ${tipo === 'imprevisto' ? 'imprevista' : 'programada'}. Servicio: agua potable.` });
+const imprevistos = (codigo, donde, valor, denominador) => i(`agua-imprevistos:${codigo}`, 'agua', donde, valor, '2026-12-25T22:00:00Z', { denominador, unidad: 'cortes en curso' });
+const AGUA = [imprevistos('PE', PE, 3, 4), imprevistos('24', TUMBES, 1, 1), imprevistos('15', LIMA, 2, 3), corte(1, 'imprevisto', LIMA, '2026-12-11T17:00:00Z'), corte(2, 'imprevisto', LIMA, '2026-12-25T20:00:00Z'), corte(3, 'programado', LIMA, '2026-12-25T21:00:00Z'), corte(4, 'imprevisto', TUMBES, '2026-12-21T20:00:00Z')];
+
+test('un corte imprevisto pone el agua en rojo; solo programados, no', () => {
+  const f = fila(docs(...AGUA), 'agua');
+  assert.deepEqual([f.chip, f.texto, f.cifra], ['r3', 'Cortes imprevistos en Lima y Tumbes', '3 de 4 cortes en curso']);
+  assert.notEqual(fila(docs(imprevistos('PE', PE, 0, 1), corte(3, 'programado', LIMA, '2026-12-25T21:00:00Z')), 'agua').chip, 'r3');
+});
+
+test('el rojo propio no es un aviso oficial: no entra en el titular', () => {
+  const t = titular(afuera(docs(...AGUA), AHORA), { sinInterno: true });
+  assert.doesNotMatch(t, /Rojo/);
+});
+
+const VIAS = [i('vias:PE', 'transporte', PE, 5, '2026-12-25T05:00:00Z'), i('vias:15', 'transporte', LIMA, 5, '2026-12-25T05:00:00Z')];
+const nivelEn = (dimension, rango, mas = {}) => i(`aviso-x-${dimension}:24`, dimension, TUMBES, null, '2026-12-25T05:00:00Z', { fuente: 'a', nivel: { rango, texto: '', escala: '', original: String(rango) }, ...mas });
+const elTitular = (...l) => titular(afuera(docs(...l), AHORA), { sinInterno: true });
+
+for (const [tema, propios] of [['transporte', VIAS], ['agua', AGUA]]) {
+  test(`${tema}: un naranja oficial sigue en el titular y en la fila aunque el tema esté en rojo propio`, () => {
+    const aviso = nivelEn(tema, 2), f = fila(docs(...propios, aviso), tema);
+    assert.match(elTitular(...propios, aviso), new RegExp(`^Naranja en Tumbes por ${tema}`));
+    assert.equal(elTitular(...propios, aviso), elTitular(aviso));
+    assert.equal(f.chip, 'r3');
+    assert.match(f.texto, /; naranja en Tumbes$/);
+  });
+  test(`${tema}: el rojo de una fuente que calló sigue en el titular y en la fila`, () => {
+    const mudo = nivelEn(tema, 3, { estado: 'atrasado', motivo: 'no llegó' });
+    assert.match(elTitular(...propios, mudo), new RegExp(`^Sin dato nuevo de ${tema}: estaba en rojo en Tumbes`));
+    assert.match(fila(docs(...propios, mudo), tema).texto, /; estaba en rojo en Tumbes$/);
+  });
+}
+
+test('un nivel anotado a mano también se nombra junto al rojo propio', () => {
+  const d = docs(...VIAS);
+  d.interno = { registros: [{ tipo: 'registro_externo', id: 'm', dimension: 'transporte', hecho: 'Puente dañado', ambito: TUMBES, valor: null, rango: 2, corte: '2026-12-25T20:00:00Z', vigenteHasta: '2026-12-26T20:00:00Z', fuente: 'MTC', enlace: null }] };
+  assert.match(titular(afuera(d, AHORA), { sinInterno: true }), /^Naranja en Tumbes por transporte/);
+  assert.match(fila(d, 'transporte').texto, /^Vías nacionales interrumpidas en Lima; naranja en Tumbes$/);
+});
+
+test('un rojo que solo prevé un modelo entra en la cinta y se dice que es un modelo', () => {
+  const d = docs(nivelEn('rios', 3, { fuente: 'm' }));
+  d.externo.fuentes.push(fuente('m', 'modelo'));
+  assert.match(alertasRojas(afuera(d, AHORA))[0].texto, /según un modelo/);
+});
+
+test('la cinta trae solo lo rojo: el resumen, cada corte imprevisto de más nuevo a más antiguo, y nunca el programado', () => {
+  const l = alertasRojas(afuera(docs(...AGUA, OCTUBRE, cuenta(1), PROTESTA), AHORA));
+  assert.equal(l[0].texto, '3 cortes imprevistos en curso: Lima 2, Tumbes 1');
+  assert.deepEqual(l.slice(1).map((x) => x.hora), ['2026-12-25T20:00:00Z', '2026-12-21T20:00:00Z', '2026-12-11T17:00:00Z']);
+  assert.equal(l.some((x) => /programada|docentes/.test(x.texto)), false);
+});
+
+test('un aviso oficial rojo va primero en la cinta; uno naranja o vencido no entra', () => {
+  const aviso = (rango, estado) => i('aviso-lluvia:20', 'lluvia', dep('20', 'Piura'), null, '2026-12-25T05:00:00Z', { fuente: 'a', estado, motivo: 'x', nivel: { rango, texto: '', escala: '', original: rango } });
+  const temas = (a) => alertasRojas(afuera(docs(a, ...AGUA), AHORA)).map((x) => x.tema);
+  assert.equal(temas(aviso(3, 'vigente'))[0], 'lluvia');
+  for (const a of [aviso(2, 'vigente'), aviso(3, 'atrasado')]) assert.equal(temas(a).includes('lluvia'), false);
+});
+
+test('si el robot se detiene un día, los hechos sueltos dejan de darse por vigentes', () => {
+  assert.equal(alertasRojas(afuera(docs(corte(1, 'imprevisto', LIMA, '2026-12-11T17:00:00Z')), AHORA)).length, 1);
+  assert.equal(alertasRojas(afuera(docs(corte(1, 'imprevisto', LIMA, '2026-12-11T17:00:00Z')), AHORA + 25 * 3600e3)).length, 0);
+});
+
+test('el detalle va del más nuevo al más antiguo, y lo que no tiene fecha al final', () => {
+  const l = afuera(docs(...AGUA), AHORA).find((f) => f.id === 'agua').lista;
+  const horas = ordena([...l, { familia: 'x', datosHasta: null }], () => 0).map((x) => x.datosHasta);
+  assert.deepEqual(horas.slice(0, 4), ['2026-12-25T21:00:00Z', '2026-12-25T20:00:00Z', '2026-12-21T20:00:00Z', '2026-12-11T17:00:00Z']);
+  assert.equal(horas.at(-1), null);
+});
