@@ -49,6 +49,26 @@ Esperar la sustitución de la tarjeta marcada en la prueba, manteniendo la búsq
 4. Cobertura natural y cultivos sí se cuentan en hectáreas según el esquema; vías en metros se convierten a km. Fixed: `test_agropecuary_crop_and_road_meters_keep_their_own_units` y los fixtures existentes.
 5. Otros encabezados o columnas ambiguos pueden fallar: Gap: no se dispone de los textos de todas las tablas del catálogo aquí; comprobar el rebuild completo y revisar las cifras sospechosas independientemente.
 
+### Segunda ronda de #298: contraste real, lector por columnas
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0–R1 | La primera versión pasó CI, pero al hallar los textos reales en la rama `claude/project-thread-mdqflz` se repitió la lectura: San Luis correcto, Puno confunde 119 afectados con fallecidos y Alto Pichigua confunde 16 afectados con fallecidos. No se integra esa versión. | Tres fixtures de incendios oficiales; dos fallan en `289cd9f`. |
+| R2–R3 | Comparados el lector de proximidad y el lector por columnas del [commit bcae088](https://github.com/PillB/observatorio-enso-peru/commit/bcae0883bbe90f528a0d4f611a4e0411b3e1788a). El segundo exige correspondencia entre estados, unidades y columnas, y rechaza ambigüedades; seis PDF reales contrastados (6/6 del nuevo lector; en los tres incendios, 1/3 del anterior frente a 3/3). | Transcripciones independientes, pruebas `test_coen_real_columns.py`. |
+| R4–R5 | Se reutiliza el lector existente sin incorporar otros trabajos ni flujos temporales; el adaptador mantiene el contrato de daños, omite unidades desconocidas y deja en la descripción constancia de cuadros no leídos. | Cinco controles abajo. |
+| R6 | 67 casos de prueba ejecutados mediante un arnés local sin pytest; ningún fallo; incluyen los dos conjuntos de transcripciones (500 reportes). No es la suite completa. El algoritmo de trinquete del repositorio confirma que `_column` y el lector antiguo ya no requieren baseline y `coen` baja de 32 a 31; sin funciones nuevas por encima de 10. | CI completo y revisiones pendientes; no se alteran techos ni ajustes de infraestructura. |
+| R7–R8 | El [artefacto 17836361766](https://github.com/PillB/observatorio-enso-peru/actions/runs/51751113653) de la otra rama da las tres filas corregidas; no se publica ese artefacto por provenir de otra revisión y contener cambios de enlace. Reconstruir desde el commit integrado, auditar los tres SINPAD y agregados, cotejar fuentes y pasar todas las puertas antes de publicar. | Pendiente reconstrucción y validación del sitio; DOM/QRE/ADV no revisados independientemente. |
+
+### Decision red team de la segunda ronda
+
+1. Dos estados separados por un espacio se leen como uno: Fixed: `test_each_figure_lands_in_its_column` (Puno y Alto Pichigua).
+2. Una tubería, ganado o un rubro desconocido hereda la columna vecina: Fixed: San Luis y `test_a_topic_the_reader_does_not_know_never_becomes_the_one_next_to_it`.
+3. Una unidad ausente se anuncia como hectáreas o kilómetros: Fixed: `test_unlabelled_crop_unit_is_not_published_as_hectares`; se conserva la cifra solo con unidad reconocida.
+4. Una tabla incompleta o dos lecturas incompatibles parecen daños nulos: Fixed: `test_a_table_that_is_not_understood_is_left_blank_and_says_why` y `test_unread_table_is_explicit_in_the_candidate_description`.
+5. El avance corrige solo los ejemplos mirados: Fixed: prueba de las transcripciones independientes de 140 y 360 reportes; Gap: auditoría del catálogo y atribución entre reportes aún pendiente.
+
+Las pruebas directas a `_damage_column` de la primera ronda se sustituyen por pruebas de comportamiento del lector completo. Se especifica (ha) en la tabla sintética para no asumir la unidad omitida.
+
 ## 2026-12-25 · Tablero: un aviso de quebradas más nuevo no se da por vencido
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |

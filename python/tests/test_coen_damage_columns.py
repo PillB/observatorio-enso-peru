@@ -14,6 +14,7 @@ def test_irrigation_and_livestock_are_not_housing_or_people():
                                                                     DE RIEGO                                          AGRÍCOLA          NATURAL
                                         AFECTADA   AFECTADA     TUBERÍA DESTRUIDA   GANADERIA        GANADERIA         CULTIVO         DESTRUIDA
                                                                        (m)          AFECTADA          PERDIDA         AFECTADO           (ha)
+                                                                                                                          (ha)
     DIST. PRUEBA                           12          3              4321              7                2                4                6
 """
     assert C.coen_damages(table) == {"total": {"Afectados": 12, "ViviendasAfectadas": 3, "HectareasCultivo": 10},
@@ -29,12 +30,18 @@ def test_cattle_deaths_are_not_human_deaths_but_real_human_deaths_are_counted():
     assert C.coen_damages(table) == {"total": {"Fallecidos": 1}, "prueba": {"Fallecidos": 1}}
 
 
-def test_unknown_column_does_not_inherit_from_housing_when_leaf_is_irrigation():
-    assert C._damage_column("vivienda", "TUBERÍA DESTRUIDA (m)") is None
-    assert C._damage_column("vivienda", "COLAPSADA") == ("ViviendasDestruidas", 1)
-    assert C._damage_column("persona", "FALLECIDA") == ("Fallecidos", 1)
-    assert C._damage_column("agricultura", "COBERTURA NATURAL DESTRUIDA (ha)") == ("HectareasCultivo", 1)
+def test_unlabelled_crop_unit_is_not_published_as_hectares():
+    table = """            VIDA Y SALUD       PRODUCCIÓN AGRÍCOLA
+                 (PERSONA)
+                 AFECTADA          CULTIVO AFECTADO
+    DIST. PRUEBA      12                 4
+"""
+    result = C._read_damage_table(table)
+    assert result["danos"]["total"] == {"Afectados": 12}
+    assert result["sin_unidad"] is True
 
-def test_agropecuary_crop_and_road_meters_keep_their_own_units():
-    assert C._damage_column("agricultura", "PRODUCCIÓN AGROPECUARIA CULTIVO AFECTADO (ha)") == ("HectareasCultivo", 1)
-    assert C._damage_column("transporte", "VÍAS AFECTADAS (m)") == ("KmVias", 0.001)
+def test_unread_table_is_explicit_in_the_candidate_description():
+    description = C._coen_description({"descripcion": "x" * 600, "sin_leer": "cuadro ambiguo"}, "fallback")
+    assert len(description) <= 600
+    assert description.endswith("no se le atribuyen cifras.")
+    assert C._coen_description({}, "fallback") == "fallback"
