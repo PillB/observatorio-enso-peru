@@ -138,14 +138,14 @@ function dengue(lista) {
   return { chip: 'conteo', palabra: 'Conteo', texto: `Dengue: ${fmtNumber(semana.valor)} casos en una semana, ${frente}${dondeSube(lista)}`, hora: semana.datosHasta };
 }
 
-/** Los departamentos donde el dengue sube más rápido. Con menos de cien casos en la semana, dos más ya son un porcentaje
+/** El departamento donde el dengue sube más rápido. Con menos de cien casos en la semana, dos más ya son un porcentaje
  * enorme: no cuentan. */
 const CASOS_MINIMOS = 100;
 function dondeSube(lista) {
   const casos = new Map(lista.filter((i) => i.familia === 'dengue-se').map((i) => [i.ambito.codigo, i.valor]));
-  const suben = lista.filter((i) => i.familia === 'dengue-cambio' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor > 0 && casos.get(i.ambito.codigo) >= CASOS_MINIMOS)
-    .sort((a, b) => b.valor - a.valor).slice(0, 2);
-  return suben.length ? `; sube más en ${suben.map((i) => i.ambito.nombre).join(', ')}` : '';
+  const [mayor] = lista.filter((i) => i.familia === 'dengue-cambio' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor > 0 && casos.get(i.ambito.codigo) >= CASOS_MINIMOS)
+    .sort((a, b) => b.valor - a.valor);
+  return mayor ? `; sube más en ${mayor.ambito.nombre}` : '';
 }
 
 /** Alimentos: en qué ciudades se encareció más la vida que en el resto del país, y si a Lima le está llegando comida. */
