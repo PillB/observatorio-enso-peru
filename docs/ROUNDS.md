@@ -3,6 +3,20 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-26 · Preferencias de la vista «Cómo amaneció»
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Retrospectiva: el mapa de avisos perdió rojos por un filtro que actuaba sobre datos; la máscara de la navegación engañó a Playwright; la actualización reemplaza elementos con foco. #292/#293 tocan Afuera, no se modifican sus ramas. | Regresión de ancho real, titular independiente, actualización y foco |
+| R1 | Plegar horizontalmente «No cuadra» en escritorio y personalizar temas de «Afuera» sin modificar modelo, niveles, contraste, detalle ni papel. Gates UXA, DOM/DSV, QRE, ARC, ADV, SEC/PRL; no autorizar merge sin CI. | Pruebas de navegador y de preferencias puras; antes no había módulo de preferencias |
+| R2 | [W3C APG Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/), [Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow), [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) y [MDN localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). | Enter/Espacio, foco, 320 CSS px, almacenamiento bloqueado |
+| R3 | Rejilla con resumen vs proporción original (sin ganancia) vs cajón superpuesto (sin espacio real); exclusiones vs lista de inclusión y filtrado del modelo. Pruebas miden la ganancia >100 px y nuevo tema visible. Alternativas de servidor descartadas: cambian permisos y contrato. | Mutación: proporción original no gana ancho; la exclusión deja visible un tema nuevo |
+| R4 | Revisión independiente reprodujo pérdida del foco tras 61 s y ocultamiento por omisión del mismo esquema de un tema antes rojo. Se lee #293 para no confundir «crisis» con un nivel oficial. | Casos reproducidos y regresiones de ambos; detalle en [preferencias](tablero/preferencias.md) |
+| R5 | Módulo de preferencias, rejilla adaptable, botón accesible, resumen, filtro solo de presentación, diagnóstico persistencia, memoria de prioridad de visita, foco de diálogo restaurado. Se regenera el mapa y se añade AGENTS.md como entrada a AGENT.md. | Node y Playwright; pruebas de contraste y entrega del papel |
+| R6 | Gate de complejidad techo 10; pruebas de Playwright y Node; mutaciones aisladas, no se bajó ningún umbral ni se tocó baseline. | Ver resultados de la PR; arquitectura y CI completa pendientes por checkout parcial |
+| R7 | Simulación de v2 de preferencias, JSON inválido, almacenamiento bloqueado, nuevo tema, crisis sin nivel y documento /1 que omite lluvia/alimentos tras rojo. | Pruebas de deriva y de prioridad después de refresco |
+| R8 | Trade-offs T120–T123; falta CI completa, Firefox/WebKit e integración explícita con #292/#293. Nada fusionado/publicado. | Sin prueba: informe |
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |

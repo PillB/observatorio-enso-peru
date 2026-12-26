@@ -4,13 +4,14 @@ import { fmtNumber } from '../lib/format.js';
 import { PALABRA, cifra } from './modelo1.js';
 import { mirar } from './mirar.js';
 import { chip, chipResultado, enlace, hora } from './piezas.js';
+import { temaOculto, temaProtegido } from './preferencias.js';
 
 /** Cuántas líneas de «No cuadra» caben sin desplazarse; las demás se abren. */
 export const CABEN = 4;
 
 const une = (...partes) => partes.filter(Boolean).join(' · ');
 
-const filaAfuera = (f, ahora) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">
+const filaAfuera = (f, ahora, oculto) => html`<li class="${oculto ? 'tb-tema-oculto' : ''}"><button type="button" class="tb-fila" data-dimension="${f.id}">
   ${chip(f.chip, f.palabra)}
   <span class="tb-fila-txt"><strong>${f.titulo}</strong> <span class="tb-linea">${f.texto}${f.modelo && !f.texto.includes('modelo') ? ' (modelo)' : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}</span>
   ${f.cifra || f.cambio ? html`<span class="tb-linea tb-cifra">${une(f.cifra, f.cambio)}</span>` : ''}</span>
@@ -40,11 +41,47 @@ const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" da
 
 const ejemplo = (si) => (si ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : '');
 
-export function pantalla1({ filas, contraste, bloques, proximo, demo }, ahora) {
-  return html`<div class="tb-p1">
-    <section class="tb-panel" aria-labelledby="t-afuera"><header><h2 id="t-afuera">Afuera</h2><span class="tb-nota">Lo que dicen las instituciones</span>${ejemplo(demo.externo)}</header>
-      <ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora))}</ul></section>
-    <section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2><span class="tb-nota">Lo que hay que verificar</span></header>${centro(contraste, ahora)}</section>
+const SIN_PREFERENCIAS = { plegado: false, ocultos: [] };
+
+function panelAfuera(filas, ahora, pref, demo, prioridades) {
+  const ocultos = filas.filter((f) => temaOculto(f, pref, prioridades)).length;
+  return html`<section class="tb-panel tb-afuera" aria-labelledby="t-afuera"><header><h2 id="t-afuera">Afuera</h2>
+    <span class="tb-nota">Lo que dicen las instituciones</span>${ejemplo(demo)}
+    <button type="button" class="tb-btn tb-personalizar" data-personalizar>Personalizar temas</button></header>
+    ${ocultos ? html`<p class="tb-temas-resumen">${ocultos} de ${filas.length} temas ${ocultos === 1 ? 'oculto' : 'ocultos'} por preferencia. Los temas prioritarios siguen visibles.</p>` : ''}
+    <ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora, temaOculto(f, pref, prioridades)))}</ul>
+    ${ocultos === filas.length ? html`<p class="tb-vacio tb-temas-resumen">No seleccionó temas. Use «Personalizar temas» para volver a mostrarlos.</p>` : ''}
+  </section>`;
+}
+
+export function opcionesTemas(filas, pref, prioridades) {
+  return html`<p>Elija los temas visibles en «Afuera». Las alertas naranjas o rojas, incluso si el último dato quedó atrasado, y las crisis activas se muestran aunque desmarque el tema. También se conservan las prioridades de esta visita y los peligros físicos sin dato. Los temas pueden reaparecer al actualizarse los datos.
+    El detalle, las comparaciones, el titular y la impresión no cambian. Se guarda en este navegador, no en su cuenta.</p>
+    <fieldset class="tb-temas"><legend>Temas de afuera</legend>
+      ${filas.map((f) => html`<label><input type="checkbox" name="tema" value="${f.id}" aria-label="${f.titulo}" ${temaProtegido(f, prioridades) ? html`aria-describedby="tb-protegido-${f.id}"` : ''} ${pref.ocultos.includes(f.id) ? '' : html`checked`}> <span>${f.titulo}${temaProtegido(f, prioridades) ? html` <small id="tb-protegido-${f.id}">Prioridad: sigue visible</small>` : ''}</span></label>`)}
+    </fieldset>
+    <div class="tb-temas-acciones"><button type="button" class="tb-btn tb-btn-1" data-aplicar-temas>Aplicar temas</button>
+    <button type="button" class="tb-btn" data-restablecer-temas>Restablecer temas</button></div>`;
+}
+
+function resumenContraste(c) {
+  return c.sinInterno ? html`<p class="tb-contraste-resumen">Sin datos internos para comparar</p>`
+    : html`<dl class="tb-contraste-resumen"><div><dt>No cuadran</dt><dd>${fmtNumber(c.noCuadran)}</dd></div>
+      <div><dt>Sin dato</dt><dd>${fmtNumber(c.faltan)}</dd></div><div><dt>Cuadran</dt><dd>${fmtNumber(c.cuadran)}</dd></div></dl>`;
+}
+
+function panelContraste(c, ahora, plegado) {
+  const accion = plegado ? 'Desplegar' : 'Plegar';
+  return html`<section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2>
+    <span class="tb-nota">Lo que hay que verificar</span>
+    <button type="button" class="tb-btn tb-plegar" data-plegar aria-label="${accion} No cuadra" aria-expanded="${String(!plegado)}" aria-controls="tb-contraste">${accion}</button></header>
+    ${plegado ? resumenContraste(c) : ''}<div id="tb-contraste" class="tb-contraste-cuerpo" ${plegado ? html`hidden` : ''}>${centro(c, ahora)}</div></section>`;
+}
+
+export function pantalla1({ filas, contraste, bloques, proximo, demo }, ahora, pref = SIN_PREFERENCIAS, prioridades) {
+  return html`<div class="tb-p1${pref.plegado ? ' tb-p1-plegada' : ''}">
+    ${panelAfuera(filas, ahora, pref, demo.externo, prioridades)}
+    ${panelContraste(contraste, ahora, pref.plegado)}
     <section class="tb-panel" aria-labelledby="t-adentro"><header><h2 id="t-adentro">Adentro</h2><span class="tb-nota">Lo propio, por área</span>${ejemplo(demo.interno)}</header>
       ${bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`}</section>
     <a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>
