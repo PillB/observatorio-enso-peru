@@ -50,6 +50,48 @@ Esperar la sustitución de la tarjeta marcada en la prueba, manteniendo la búsq
 4. Un botón que no agrega tarjetas podría dejar la prueba esperando indefinidamente. Fixed: la guardia comprueba que cada clic avance; la simulación falla al quitar el avance.
 5. Un navegador con CSP puede rechazar la evaluación de JavaScript o no completar la actualización. Gap: el recorrido real se debe comprobar en CI; se usa la API `Locator.evaluate` para marcar el nodo y las expectativas de Playwright para esperar la sustitución, sin `wait_for_function`.
 
+## 2026-12-26 · Memoria de desastres: no contar tuberías o ganado como viviendas o personas
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `public/assets/historico/eventos.zip`, SINPAD 268372 (San Luis, Áncash) contiene 5 000 viviendas destruidas. El [reporte COEN 10456, p. 2](https://portal.indeci.gob.pe/wp-content/uploads/2026/08/REPORTE-COMPLEMENTARIO-N.%C2%BA-10456-13AGO2026-INCENDIO-FORESTAL-EN-EL-DISTRITO-DE-SAN-LUIS-%C3%81NCASH-3.pdf) muestra 5 000 **metros de tubería destruida**, 5 viviendas afectadas y ninguna columna de vivienda destruida | `test_irrigation_and_livestock_are_not_housing_or_people` falla antes del cambio |
+| R1 | Mantener las unidades de la fuente; no publicar números por proximidad si el encabezado corresponde a otro sector. DOM, QRE y ADV pendientes de revisión independiente | La prueba anterior y `test_cattle_deaths_are_not_human_deaths_but_real_human_deaths_are_counted` |
+| R2 | Se leyó visualmente la tabla original de la p. 2; la prueba recrea su disposición con números sintéticos, no afirma disponer de su extracción `pdftotext -layout`. Tres textos de PDF reales de octubre están en fixtures | Las tres pruebas de tablas de COEN en `test_coen_pdf_sections` |
+| R3 | Comparación: limitar la cifra por magnitud perdería impactos grandes reales; corregir solo un registro deja el lector defectuoso. La tabla sintética antes da 4 321 viviendas destruidas (tubería) y 10 afectadas (incluye ganado), luego no informa destruidas y da 3 afectadas, las correctas de la tabla | Prueba independiente de la cantidad, con sectores distintos |
+| R4 | Cinco objeciones abajo | Pruebas |
+| R5 | Reconocer infraestructura de riego y rubros pecuarios como sectores no catalogados. No heredar un grupo vecino si el encabezado explícito pertenece a esos sectores; cobertura natural dañada sigue en hectáreas | `test_coen_damage_columns.py` |
+| R6 | Cuatro pruebas nuevas directas y tres tablas existentes pasan; las dos reproducciones fallan antes. Techo de complejidad: 14 115 funciones, ninguna subida. CI completo pendiente (pytest no disponible localmente) | Resultados locales |
+| R7 | Hay otros registros sospechosos (270277 Puno, 272394 Alto Pichigua); no se corrigieron sus cifras sin contrastar los PDF. La asignación por proximidad sigue siendo aproximada, requiere auditar todas las tablas y reconstruir el catálogo a partir de las fuentes públicas | Gap |
+| R8 | Este cambio es del lector, no del catálogo ya generado. No se alteran datos de producción, no se despliega ni se dispara la cosecha. Tras validar CI, regenerar en un entorno autorizado y auditar las diferencias de impactos y agregados antes de publicar | Sin prueba: informe |
+
+### Decision red team
+
+1. Tuberías en metros vecinas a viviendas: Fixed: prueba de San Luis sintética con 4 321 m que no se cuentan como vivienda.
+2. Ganadería afectada, perdida o fallecida vecina a personas: Fixed: prueba de San Luis y `test_cattle_deaths_are_not_human_deaths_but_real_human_deaths_are_counted`.
+3. Eliminar todas las muertes o viviendas sería igualmente incorrecto: Fixed: estas dos pruebas conservan personas fallecidas y viviendas afectadas reales de sus tablas; `test_unknown_column_does_not_inherit_from_housing_when_leaf_is_irrigation` mantiene viviendas colapsadas.
+4. Cobertura natural y cultivos sí se cuentan en hectáreas según el esquema; vías en metros se convierten a km. Fixed: `test_agropecuary_crop_and_road_meters_keep_their_own_units` y los fixtures existentes.
+5. Otros encabezados o columnas ambiguos pueden fallar: Gap: no se dispone de los textos de todas las tablas del catálogo aquí; comprobar el rebuild completo y revisar las cifras sospechosas independientemente.
+
+### Segunda ronda de #298: contraste real, lector por columnas
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0–R1 | La primera versión pasó CI, pero al hallar los textos reales en la rama `claude/project-thread-mdqflz` se repitió la lectura: San Luis correcto, Puno confunde 119 afectados con fallecidos y Alto Pichigua confunde 16 afectados con fallecidos. No se integra esa versión. | Tres fixtures de incendios oficiales; dos fallan en `289cd9f`. |
+| R2–R3 | Comparados el lector de proximidad y el lector por columnas del [commit bcae088](https://github.com/PillB/observatorio-enso-peru/commit/bcae0883bbe90f528a0d4f611a4e0411b3e1788a). El segundo exige correspondencia entre estados, unidades y columnas, y rechaza ambigüedades; seis PDF reales contrastados (6/6 del nuevo lector; en los tres incendios, 1/3 del anterior frente a 3/3). | Transcripciones independientes, pruebas `test_coen_real_columns.py`. |
+| R4–R5 | Se reutiliza el lector existente sin incorporar otros trabajos ni flujos temporales; el adaptador mantiene el contrato de daños, omite unidades desconocidas y deja en la descripción constancia de cuadros no leídos. | Cinco controles abajo. |
+| R6 | 67 casos de prueba ejecutados mediante un arnés local sin pytest; ningún fallo; incluyen los dos conjuntos de transcripciones (500 reportes). No es la suite completa. El algoritmo de trinquete del repositorio confirma que `_column` y el lector antiguo ya no requieren baseline y `coen` baja de 32 a 31; sin funciones nuevas por encima de 10. | CI completo y revisiones pendientes; no se alteran techos ni ajustes de infraestructura. |
+| R7–R8 | El [artefacto 17836361766](https://github.com/PillB/observatorio-enso-peru/actions/runs/51751113653) de la otra rama da las tres filas corregidas; no se publica ese artefacto por provenir de otra revisión y contener cambios de enlace. Reconstruir desde el commit integrado, auditar los tres SINPAD y agregados, cotejar fuentes y pasar todas las puertas antes de publicar. | Pendiente reconstrucción y validación del sitio; DOM/QRE/ADV no revisados independientemente. |
+
+### Decision red team de la segunda ronda
+
+1. Dos estados separados por un espacio se leen como uno: Fixed: `test_each_figure_lands_in_its_column` (Puno y Alto Pichigua).
+2. Una tubería, ganado o un rubro desconocido hereda la columna vecina: Fixed: San Luis y `test_a_topic_the_reader_does_not_know_never_becomes_the_one_next_to_it`.
+3. Una unidad ausente se anuncia como hectáreas o kilómetros: Fixed: `test_unlabelled_crop_unit_is_not_published_as_hectares`; se conserva la cifra solo con unidad reconocida.
+4. Una tabla incompleta o dos lecturas incompatibles parecen daños nulos: Fixed: `test_a_table_that_is_not_understood_is_left_blank_and_says_why` y `test_unread_table_is_explicit_in_the_candidate_description`.
+5. El avance corrige solo los ejemplos mirados: Fixed: prueba de las transcripciones independientes de 140 y 360 reportes; Gap: auditoría del catálogo y atribución entre reportes aún pendiente.
+
+Las pruebas directas a `_damage_column` de la primera ronda se sustituyen por pruebas de comportamiento del lector completo. Se especifica (ha) en la tabla sintética para no asumir la unidad omitida.
+
 ## 2026-12-25 · Tablero: un aviso de quebradas más nuevo no se da por vencido
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
