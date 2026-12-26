@@ -558,3 +558,16 @@ def test_un_campo_nuevo_en_la_tabla_se_ve_se_valida_y_se_guarda_sin_tocar_nada_m
         page.get_by_text("Extintores vencidos: 3").wait_for()
         assert guardados(page, "inspeccion")["DEMO-01"]["extintores"] == 3
         ctx.close()
+
+
+def test_coordenadas_admiten_signo_y_decimales_con_teclado(abre):
+    """El máximo geográfico no limita el número de caracteres al teclear en teléfono."""
+    page = abre("riesgo1", ancho=390)
+    _boton(page, "Catálogo de sedes").click()
+    _boton(page, "Agregar una sede").click()
+    for etiqueta, valor in (("Latitud", "-5,19"), ("Longitud", "-80,63")):
+        campo = page.get_by_label(etiqueta, exact=True)
+        campo.press_sequentially(valor)
+        expect(campo).to_have_value(valor)
+        assert campo.get_attribute("maxlength") is None
+    assert page.get_by_label("Nota", exact=True).get_attribute("maxlength") == "500"
