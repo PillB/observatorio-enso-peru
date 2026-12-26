@@ -326,3 +326,42 @@ def test_only_the_admin_gets_buttons_on_an_official_warning(console, browser):
         expect(card.get_by_role("button", name="Deshacer corrección")).to_be_visible()
     finally:
         ctx.close()
+
+
+@pytest.mark.browser
+def test_review_pagination_keeps_every_pending_item_after_corrections(console, browser):
+    """Las correcciones cambian la lista de pendientes mientras las tarjetas siguen ahí para deshacerlas."""
+    expect = pytest.importorskip("playwright.sync_api").expect
+    items = [{"id": f"{i:016x}", "title": f"Nota {i}", "region": "peru", "demo": True} for i in range(1, 104)]
+
+    def corrections(route):
+        if route.request.method == "GET":
+            return route.fulfill(json={"corrections": []})
+        return route.fulfill(json={**route.request.post_data_json, "rev": 1, "username": "demo"})
+
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+    try:
+        page = ctx.new_page()
+        page.route("**/data/geo/items.json", lambda r: r.fulfill(json={"items": items}))
+        page.route("**/api/geo/corrections*", corrections)
+        page.goto(console + "admin/")
+        page.get_by_label("Usuario").fill("revisor01")
+        page.get_by_label("Contraseña").fill("clave-revisor-1")
+        page.get_by_role("button", name="Ingresar").click()
+        cards = page.locator(".gc-item")
+        expect(cards).to_have_count(50)
+        for i in (0, 49):
+            cards.nth(i).get_by_role("button", name="No es del Perú").click()
+            expect(cards.nth(i).locator(".gc-fix")).to_be_visible()
+        more = page.get_by_role("button", name="Ver más")
+        more.click()
+        expect(cards.locator("h2")).to_have_text([it["title"] for it in items[:100]])
+        expect(page.locator("#list-info")).to_have_text("98 de 101 notas")
+        cards.first.get_by_role("button", name="Deshacer corrección").click()
+        expect(page.locator("#list-info")).to_have_text("99 de 102 notas")
+        more.click()
+        expect(cards.locator("h2")).to_have_text([it["title"] for it in items])
+        expect(page.locator("#list-info")).to_have_text("102 de 102 notas")
+        expect(more).to_be_hidden()
+    finally:
+        ctx.close()
