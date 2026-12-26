@@ -239,11 +239,16 @@ def _number(raw: str, decimals: bool) -> Optional[float]:
     return float(s) if s.isdigit() else None
 
 
+#: Sectores que este esquema no cuenta; sus cifras pueden estar al lado de viviendas o personas.
+_UNCATALOGUED_DAMAGE = r"riego|tuberia|\bpecuari|ganader|\banimales?\b|\bovinos?\b|\bbovinos?\b|\bvacunos?\b"
+
 #: Grupos del encabezado del cuadro de daños (el más cercano a una cifra decide de qué es).
 _GROUPS = [("persona", r"\bvida\b|persona"), ("vivienda", r"vivienda"),
-           ("agricultura", r"agricultur|agrari|agropecuari|cultivo"),
+           ("agricultura", r"agricultur|agrari|agropecuari|cultivo|cobertura|\bnatural\b"),
            ("transporte", r"transporte|\bvial\b|\bvias?\b|puente|carretera"), ("educacion", r"educa"),
-           ("salud", r"salud")]
+           ("salud", r"salud"),
+           # No se publican metros de riego, ganado ni pérdidas pecuarias como personas o viviendas.
+           ("otro", _UNCATALOGUED_DAMAGE)]
 
 
 def _column(group: str, leaf: str) -> Optional[tuple[str, float]]:
@@ -272,6 +277,13 @@ def _column(group: str, leaf: str) -> Optional[tuple[str, float]]:
             group == "salud" and re.search(r"establecimiento|afectad|colapsad|inhabitable", k)):
         return "CentrosSalud", 1
     return None
+
+
+def _damage_column(group: str, leaf: str) -> Optional[tuple[str, float]]:
+    """Una columna explícita de sectores no catalogados nunca hereda la unidad del grupo vecino."""
+    if group == "otro" or re.search(_UNCATALOGUED_DAMAGE, E.key(leaf)):
+        return None
+    return _column(group, leaf)
 
 
 def coen_damages(block: str) -> dict[str, dict]:
@@ -306,7 +318,7 @@ def coen_damages(block: str) -> dict[str, dict]:
                 if near:
                     leaf.append(min(near)[1])
             group = min(((abs(c - x), g) for c, g in groups), default=(0, ""))[1]
-            col = _column(group, " ".join(leaf))
+            col = _damage_column(group, " ".join(leaf))
             if not col:
                 continue
             v = _number(n.group(1), decimals=col[0] in ("HectareasCultivo", "KmVias"))

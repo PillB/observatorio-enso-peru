@@ -27,6 +27,28 @@ Esperar la sustitución de la tarjeta marcada en la prueba, manteniendo la búsq
 4. Un botón que no agrega tarjetas podría dejar la prueba esperando indefinidamente. Fixed: la guardia comprueba que cada clic avance; la simulación falla al quitar el avance.
 5. Un navegador con CSP puede rechazar la evaluación de JavaScript o no completar la actualización. Gap: el recorrido real se debe comprobar en CI; se usa la API `Locator.evaluate` para marcar el nodo y las expectativas de Playwright para esperar la sustitución, sin `wait_for_function`.
 
+## 2026-12-26 · Memoria de desastres: no contar tuberías o ganado como viviendas o personas
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `public/assets/historico/eventos.zip`, SINPAD 268372 (San Luis, Áncash) contiene 5 000 viviendas destruidas. El [reporte COEN 10456, p. 2](https://portal.indeci.gob.pe/wp-content/uploads/2026/08/REPORTE-COMPLEMENTARIO-N.%C2%BA-10456-13AGO2026-INCENDIO-FORESTAL-EN-EL-DISTRITO-DE-SAN-LUIS-%C3%81NCASH-3.pdf) muestra 5 000 **metros de tubería destruida**, 5 viviendas afectadas y ninguna columna de vivienda destruida | `test_irrigation_and_livestock_are_not_housing_or_people` falla antes del cambio |
+| R1 | Mantener las unidades de la fuente; no publicar números por proximidad si el encabezado corresponde a otro sector. DOM, QRE y ADV pendientes de revisión independiente | La prueba anterior y `test_cattle_deaths_are_not_human_deaths_but_real_human_deaths_are_counted` |
+| R2 | Se leyó visualmente la tabla original de la p. 2; la prueba recrea su disposición con números sintéticos, no afirma disponer de su extracción `pdftotext -layout`. Tres textos de PDF reales de octubre están en fixtures | Las tres pruebas de tablas de COEN en `test_coen_pdf_sections` |
+| R3 | Comparación: limitar la cifra por magnitud perdería impactos grandes reales; corregir solo un registro deja el lector defectuoso. La tabla sintética antes da 4 321 viviendas destruidas (tubería) y 10 afectadas (incluye ganado), luego no informa destruidas y da 3 afectadas, las correctas de la tabla | Prueba independiente de la cantidad, con sectores distintos |
+| R4 | Cinco objeciones abajo | Pruebas |
+| R5 | Reconocer infraestructura de riego y rubros pecuarios como sectores no catalogados. No heredar un grupo vecino si el encabezado explícito pertenece a esos sectores; cobertura natural dañada sigue en hectáreas | `test_coen_damage_columns.py` |
+| R6 | Cuatro pruebas nuevas directas y tres tablas existentes pasan; las dos reproducciones fallan antes. Techo de complejidad: 14 115 funciones, ninguna subida. CI completo pendiente (pytest no disponible localmente) | Resultados locales |
+| R7 | Hay otros registros sospechosos (270277 Puno, 272394 Alto Pichigua); no se corrigieron sus cifras sin contrastar los PDF. La asignación por proximidad sigue siendo aproximada, requiere auditar todas las tablas y reconstruir el catálogo a partir de las fuentes públicas | Gap |
+| R8 | Este cambio es del lector, no del catálogo ya generado. No se alteran datos de producción, no se despliega ni se dispara la cosecha. Tras validar CI, regenerar en un entorno autorizado y auditar las diferencias de impactos y agregados antes de publicar | Sin prueba: informe |
+
+### Decision red team
+
+1. Tuberías en metros vecinas a viviendas: Fixed: prueba de San Luis sintética con 4 321 m que no se cuentan como vivienda.
+2. Ganadería afectada, perdida o fallecida vecina a personas: Fixed: prueba de San Luis y `test_cattle_deaths_are_not_human_deaths_but_real_human_deaths_are_counted`.
+3. Eliminar todas las muertes o viviendas sería igualmente incorrecto: Fixed: estas dos pruebas conservan personas fallecidas y viviendas afectadas reales de sus tablas; `test_unknown_column_does_not_inherit_from_housing_when_leaf_is_irrigation` mantiene viviendas colapsadas.
+4. Cobertura natural y cultivos sí se cuentan en hectáreas según el esquema; vías en metros se convierten a km. Fixed: `test_agropecuary_crop_and_road_meters_keep_their_own_units` y los fixtures existentes.
+5. Otros encabezados o columnas ambiguos pueden fallar: Gap: no se dispone de los textos de todas las tablas del catálogo aquí; comprobar el rebuild completo y revisar las cifras sospechosas independientemente.
+
 ## 2026-12-25 · Tablero: un aviso de quebradas más nuevo no se da por vencido
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
