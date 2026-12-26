@@ -316,6 +316,11 @@ Every upstream here has already changed silently at least once (section 6). Rule
   `tests/test_datos_internos.py` fails on a tracked internal document without it. If one slips in, treat it as
   leaked: tell the owner, because deleting the file does not remove it from the history.
 - Every trade-off goes in the PR description (section 1.4).
+- **A `robots.txt` never stops a request to a Peruvian public body** (`.gob.pe`, `.mil.pe`). The owner decided it in October
+  2026 and has had to repeat it, because new code kept adding its own check. Ask only `enso.reach.Robots.allowed`, which
+  already applies it, also in one-off scripts and commands sent to someone to paste. `tests/test_robots_gobierno.py` fails on
+  a new place that reads a `robots.txt`: do not relax it without the owner's word. Its `Crawl-delay` still counts, and a
+  refusal (403, a challenge) is still never bypassed (section 5).
 
 **Ask Mirloct where their work goes; never choose for them** (the owner's rule, December 2026: we had written down a
 public subtab as agreed, and it was our guess). Before building or moving anything visible in the Tablero that is theirs
