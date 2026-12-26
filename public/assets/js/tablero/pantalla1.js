@@ -1,7 +1,7 @@
 // Pantalla 1, «Cómo amaneció»: afuera, no cuadra, adentro. Solo dibuja; qué dice cada fila lo decide modelo1.js.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { PALABRA, cifra } from './modelo1.js';
+import { PALABRA, cifra, delGrupo } from './modelo1.js';
 import { mirar } from './mirar.js';
 import { esEvento, esRojoPropio, ordena } from './reciente.js';
 import { chip, chipResultado, enlace, hora } from './piezas.js';
@@ -13,9 +13,36 @@ const une = (...partes) => partes.filter(Boolean).join(' · ');
 
 const filaAfuera = (f, ahora) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">
   ${chip(f.chip, f.palabra)}
-  <span class="tb-fila-txt"><strong>${f.titulo}</strong> <span class="tb-linea">${f.texto}${f.modelo && !f.texto.includes('modelo') ? ' (modelo)' : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}</span>
+  <span class="tb-fila-txt"><strong>${f.titulo}</strong> <span class="tb-linea">${f.texto}${f.modelo && !f.texto.includes('modelo') ? ' (modelo)' : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}${f.tambien ? `; además: ${f.tambien}` : ''}</span>
   ${f.cifra || f.cambio ? html`<span class="tb-linea tb-cifra">${une(f.cifra, f.cambio)}</span>` : ''}</span>
   ${hora(f.hora, ahora)}</button></li>`;
+
+/** Cuántas filas se leen completas sin desplazarse; las menos graves van en una línea, con su nivel y su nombre. */
+export const FILAS_AFUERA = 9;
+const GRUPOS = [['crisis', 'Crisis activa', 'ya ocurre'], ['riesgo', 'En riesgo', 'puede agravarse']];
+
+/** Una fila en una línea. Si su nivel dejó de llegar, dice cuál era: «Atrasado» solo parecería que ya pasó. */
+const corta = (f) => html`<li><button type="button" class="tb-corta" data-dimension="${f.id}" title="${f.texto}">${chip(f.chip, f.palabra)} <strong>${f.titulo}</strong>${f.estaba ? ` · ${f.texto}` : ''}</button></li>`;
+const agravante = ({ titulo, i }) => `${titulo}: ${[i.nombre, cifra(i)].filter(Boolean).join(', ')}`;
+
+/** «Afuera» en tres partes: lo que ya ocurre, lo que puede agravarse y lo que viene de antes. En cada una, lo más grave
+ * primero y, a igual gravedad, lo más reciente. */
+function partes(filas, viejos, ahora) {
+  let quedan = FILAS_AFUERA;
+  const resto = [];
+  const cuerpo = GRUPOS.map(([id, titulo, nota]) => {
+    const suyas = delGrupo(filas, id), caben = suyas.slice(0, quedan);
+    quedan -= caben.length;
+    resto.push(...suyas.slice(caben.length));
+    return html`<h3 class="tb-grupo tb-g-${id}">${titulo} <span class="tb-nota">${nota}</span></h3>
+      ${suyas.length ? '' : html`<p class="tb-nota">Nada en lo que se pudo leer.</p>`}
+      ${caben.length ? html`<ul class="tb-filas" data-grupo-afuera="${id}" data-filas="${caben.length}">${caben.map((f) => filaAfuera(f, ahora))}</ul>` : ''}`;
+  });
+  resto.push(...delGrupo(filas, 'calma'));
+  return html`${cuerpo}
+    ${resto.length ? html`<h3 class="tb-grupo">Además <span class="tb-nota">lo que no entra arriba, sin novedad o sin dato</span></h3><ul class="tb-cortas">${resto.map(corta)}</ul>` : ''}
+    ${viejos.length ? html`<p class="tb-agravan"><strong>Agravantes</strong> <span class="tb-nota">ya venían de antes</span> <a href="#/viene" title="${viejos.map(agravante).join('. ')}">${[...new Set(viejos.map((v) => v.titulo))].join(', ')}</a></p>` : ''}`;
+}
 
 export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
 
@@ -41,10 +68,10 @@ const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" da
 
 const ejemplo = (si) => (si ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : '');
 
-export function pantalla1({ filas, contraste, bloques, proximo, demo }, ahora) {
+export function pantalla1({ filas, agravantes = [], contraste, bloques, proximo, demo }, ahora) {
   return html`<div class="tb-p1">
     <section class="tb-panel" aria-labelledby="t-afuera"><header><h2 id="t-afuera">Afuera</h2><span class="tb-nota">Lo que dicen las instituciones</span>${ejemplo(demo.externo)}</header>
-      <ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora))}</ul></section>
+      ${partes(filas, agravantes, ahora)}</section>
     <section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2><span class="tb-nota">Lo que hay que verificar</span></header>${centro(contraste, ahora)}</section>
     <section class="tb-panel" aria-labelledby="t-adentro"><header><h2 id="t-adentro">Adentro</h2><span class="tb-nota">Lo propio, por área</span>${ejemplo(demo.interno)}</header>
       ${bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`}</section>
@@ -59,7 +86,7 @@ const ESTADO = { atrasado: 'Atrasado', sin_dato: 'Sin dato' };
 /** Lambayeque es un departamento y una provincia: la fila dice cuál. */
 const CLASE = { provincia: 'provincia', distrito: 'distrito' };
 
-const HECHO = { protesta: 'Protesta', 'corte-programado': 'Programado' };
+const HECHO = { protesta: 'Protesta', 'corte-programado': 'Programado', 'medicina-falta': 'Faltante' };
 
 function etiqueta(i) {
   if (i.estado !== 'vigente') return chip(i.estado, ESTADO[i.estado]);
@@ -103,7 +130,7 @@ function plegado(resto) {
 /** Dentro de un mismo día: el nivel más alto, el lugar más amplio, la cifra mayor. */
 const enElDia = (a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es');
 
-const ACUERDO = { agua: 'todo corte imprevisto', transporte: 'toda vía nacional interrumpida' };
+const ACUERDO = { agua: 'todo corte imprevisto', transporte: 'toda vía nacional interrumpida', combustible: 'toda emergencia de suministro que declaró el MINEM. No quiere decir que ya no haya: el suministro está en riesgo y se prioriza a los hogares' };
 
 /** De una dimensión a sus lugares, su fuente y su enlace. */
 export function detalleDimension(fila, ahora) {

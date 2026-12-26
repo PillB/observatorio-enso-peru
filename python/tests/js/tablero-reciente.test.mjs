@@ -1,7 +1,7 @@
 // Qué es nuevo, qué es agravante, en qué orden va y qué entra en la cinta de alertas rojas.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { afuera, alertasRojas, titular } from '../../../public/assets/js/tablero/modelo1.js';
+import { afuera, alertasRojas, delGrupo, titular } from '../../../public/assets/js/tablero/modelo1.js';
 import { agravantes, ordena } from '../../../public/assets/js/tablero/reciente.js';
 
 const AHORA = Date.parse('2026-12-25T23:00:00Z');
@@ -113,4 +113,123 @@ test('el detalle va del más nuevo al más antiguo, y lo que no tiene fecha al f
   const horas = ordena([...l, { familia: 'x', datosHasta: null }], () => 0).map((x) => x.datosHasta);
   assert.deepEqual(horas.slice(0, 4), ['2026-12-25T21:00:00Z', '2026-12-25T20:00:00Z', '2026-12-21T20:00:00Z', '2026-12-11T17:00:00Z']);
   assert.equal(horas.at(-1), null);
+});
+
+// --- Crisis, riesgo y agravantes ---------------------------------------------------------------------------------
+
+const gas = (codigo, nombre, hora, norma = 1) => i(`emergencia-suministro:${norma}-${codigo}`, 'transporte', dep(codigo, nombre), null, hora, { nombre: 'Suministro de gas natural en emergencia, 040', enlace: `https://x.pe/${norma}` });
+const declaratorias = (n) => i('combustible:PE', 'transporte', PE, n, '2026-12-25T22:00:00Z');
+const GAS = [declaratorias(1), gas('04', 'Arequipa', '2026-12-24T05:00:00Z'), gas('23', 'Tacna', '2026-12-24T05:00:00Z')];
+const notas = (n) => i('medicinas:PE', 'salud', PE, n, '2026-12-25T22:00:00Z');
+const FALTA = i('medicina-falta:9', 'salud', LIMA, null, '2026-12-17T17:00:00Z', { nombre: 'Hospital: falta de vacunas' });
+const precio = (codigo, nombre, v) => i(`precios-anual:${codigo}`, 'alimentos', codigo === 'PE' ? PE : dep(codigo, nombre), v, '2026-12-01T04:59:59Z', { nombre: `Alza de precios en un año, a noviembre, ciudad de ${nombre}` });
+const PRECIOS = [precio('PE', 'x', 5.86), precio('17', 'Puerto Maldonado', 9.99), precio('19', 'Cerro de Pasco', 7.66), precio('20', 'Piura', 3.1)];
+const DENGUE = [i('dengue-se:PE', 'salud', PE, 20849, '2026-12-20T05:00:00Z'), i('dengue-cambio:PE', 'salud', PE, 8, '2026-12-20T05:00:00Z')];
+const lluvia = (rango, clase = 'a') => i('aviso-lluvia:20', 'lluvia', dep('20', 'Piura'), null, '2026-12-25T21:00:00Z', { fuente: clase, nivel: { rango, texto: '', escala: '', original: rango } });
+const grupo = (d, g) => delGrupo(afuera(d, AHORA), g).map((f) => f.id);
+
+test('lo que ya ocurre va en crisis, lo que puede agravarse en riesgo, y sin dato no es ninguna de las dos', () => {
+  const d = docs(...AGUA, ...VIAS, ...GAS, cuenta(1), PROTESTA, ...DENGUE, notas(1), FALTA, ...PRECIOS, lluvia(3));
+  assert.deepEqual(grupo(d, 'crisis'), ['agua', 'transporte', 'combustible', 'social']);
+  assert.deepEqual(grupo(d, 'riesgo'), ['lluvia', 'salud', 'medicinas', 'alimentos']);
+  assert.deepEqual(grupo(d, 'calma').sort(), ['enfen', 'impacto', 'quebradas', 'rios']);
+});
+
+test('un umbral rojo ya superado es crisis; el mismo rojo en un aviso o en un modelo es riesgo', () => {
+  const d = docs(lluvia(3, 'o'));
+  d.externo.fuentes.push(fuente('o', 'observado'));
+  assert.deepEqual([grupo(d, 'crisis'), grupo(docs(lluvia(3)), 'crisis')], [['lluvia'], []]);
+});
+
+test('en una misma parte va primero lo más grave aunque sea más viejo, y a igual gravedad lo más reciente', () => {
+  const rio = i('rio:24', 'rios', TUMBES, null, '2026-12-25T01:00:00Z', { fuente: 'a', nivel: { rango: 3, texto: '', escala: '', original: 3 } });
+  assert.deepEqual(grupo(docs(lluvia(2), rio, notas(1), FALTA), 'riesgo'), ['rios', 'lluvia', 'medicinas']);
+  assert.deepEqual(grupo(docs(lluvia(3), rio), 'riesgo'), ['lluvia', 'rios']);
+});
+
+test('un rojo que dejó de llegar sigue en riesgo, sobre un naranja que sí llega, y no baja a la línea de «sin dato»', () => {
+  const mudo = { ...lluvia(3), estado: 'atrasado', motivo: 'no llegó', datosHasta: '2026-12-22T21:00:00Z' };
+  assert.deepEqual(grupo(docs(mudo, nivelEn('rios', 2)), 'riesgo'), ['lluvia', 'rios']);
+});
+
+test('la emergencia de gas dice dónde, entra en la cinta y no se mezcla con las vías', () => {
+  const d = docs(...GAS, ...VIAS);
+  assert.deepEqual([fila(d, 'combustible').chip, fila(d, 'combustible').texto], ['r3', 'Suministro de gas natural en emergencia: Arequipa y Tacna']);
+  assert.equal(fila(d, 'transporte').lista.some((x) => /gas/.test(x.nombre)), false);
+  assert.equal(alertasRojas(afuera(d, AHORA)).filter((x) => x.tema === 'combustible').length, 1);
+});
+
+test('una emergencia de hace más de un mes es agravante, no la crisis de hoy', () => {
+  const d = docs(declaratorias(1), i('emergencia-suministro:7-PE', 'transporte', PE, null, '2026-11-13T05:00:00Z', { nombre: 'Suministro de combustibles en emergencia' }));
+  const f = fila(d, 'combustible');
+  assert.deepEqual([f.grupo, f.texto], ['calma', 'El MINEM no declaró emergencias de suministro nuevas; sigue abierta una anterior']);
+  assert.deepEqual(agravantes([f], 3).map((x) => x.i.id), ['emergencia-suministro:7-PE']);
+});
+
+test('sin notas no se dice que hay medicinas', () => {
+  const f = fila(docs(notas(0)), 'medicinas');
+  assert.match(f.texto, /no informó faltantes en 30 días; visita unos pocos/);
+  assert.equal(f.grupo, 'calma');
+});
+
+test('los precios nombran las ciudades que subieron más que el país, y nunca una que subió menos', () => {
+  const { texto } = fila(docs(...PRECIOS), 'alimentos');
+  assert.match(texto, /Puerto Maldonado \+10 %; Cerro de Pasco \+7,7 %; el país \+5,9 %/);
+  assert.doesNotMatch(texto, /Piura/);
+});
+
+test('el dengue nombra dónde sube más, sin contar los departamentos con menos de cien casos', () => {
+  const en = (c, n, casos, sube) => [i(`dengue-se:${c}`, 'salud', dep(c, n), casos, '2026-12-20T05:00:00Z'), i(`dengue-cambio:${c}`, 'salud', dep(c, n), sube, '2026-12-20T05:00:00Z')];
+  const { texto } = fila(docs(...DENGUE, ...en('11', 'Ica', 900, 54), ...en('23', 'Tacna', 6, 200), ...en('20', 'Piura', 5000, -3)), 'salud');
+  assert.match(texto, /; sube más en Ica$/);
+});
+
+const aMano = (dimension, hecho, ambito = dep('17', 'Madre de Dios'), rango = null) => ({ tipo: 'registro_externo', id: hecho, dimension, hecho, ambito, valor: null, rango, corte: '2026-12-25T20:00:00Z', vigenteHasta: '2026-12-26T20:00:00Z', fuente: 'OSINERGMIN', enlace: null });
+const conMano = (d, ...registros) => ({ ...d, interno: { registros } });
+
+test('lo registrado a mano sobre combustible llena su fila, aunque no haya declaratoria', () => {
+  const f = fila(conMano(docs(declaratorias(0)), aMano('transporte', 'Grifos sin gasolina en Puerto Maldonado')), 'combustible');
+  assert.deepEqual([f.palabra, f.texto, f.grupo], ['Registrado', 'Grifos sin gasolina en Puerto Maldonado, Madre de Dios', 'crisis']);
+});
+
+test('lo registrado a mano no le quita el rojo a una emergencia abierta: le suma el lugar', () => {
+  const f = fila(conMano(docs(...GAS), aMano('transporte', 'Grifos sin gasolina')), 'combustible');
+  assert.deepEqual([f.chip, f.texto], ['r3', 'Suministro de gas natural en emergencia: Arequipa y Tacna; además, Madre de Dios']);
+});
+
+test('un hecho a mano que no habla de combustible ni de medicinas se queda en su tema', () => {
+  const d = conMano(docs(), aMano('transporte', 'Puente caído'), aMano('salud', 'Hospital inundado'), aMano('agua', 'Corte por falta de petróleo en la bomba'));
+  assert.deepEqual(['combustible', 'medicinas'].map((id) => fila(d, id).lista.length), [0, 0]);
+});
+
+for (const rango of [1, 2, 3]) {
+  test(`un nivel ${rango} anotado a mano no borra una emergencia abierta: siguen el rojo, su lugar y la cinta`, () => {
+    const d = conMano(docs(...GAS), aMano('transporte', 'Grifos sin gasolina', undefined, rango)), f = fila(d, 'combustible');
+    assert.deepEqual([f.chip, f.grupo], ['r3', 'crisis']);
+    const dicho = `${f.texto} ${f.tambien || ''}`;
+    for (const lugar of ['Arequipa', 'Tacna', 'Madre de Dios']) assert.match(dicho, new RegExp(lugar));
+    assert.ok(alertasRojas(afuera(d, AHORA)).some((x) => x.tema === 'combustible' && /Arequipa/.test(x.texto)));
+  });
+}
+
+test('lo registrado a mano que ya ocurre es crisis con cualquier nivel o sin él; en salud y alimentos, solo si es rojo', () => {
+  const parte = (dimension, tema, rango) => fila(conMano(docs(), aMano(dimension, 'Hecho', undefined, rango)), tema).grupo;
+  for (const [dimension, tema] of [['transporte', 'transporte'], ['social', 'social'], ['agua', 'agua']]) {
+    assert.deepEqual([null, 1, 2, 3, 0].map((r) => parte(dimension, tema, r)), ['crisis', 'crisis', 'crisis', 'crisis', 'calma'], tema);
+  }
+  for (const tema of ['salud', 'alimentos']) assert.deepEqual([null, 2, 3].map((r) => parte(tema, tema, r)), ['riesgo', 'riesgo', 'crisis'], tema);
+});
+
+test('un hecho a mano sin nivel no se pierde detrás de un nivel ni de «sin aviso»', () => {
+  const puente = aMano('transporte', 'Puente cerrado');
+  assert.match(fila(conMano(docs(nivelEn('transporte', 2)), puente), 'transporte').texto, /Tumbes; además, Madre de Dios$/);
+  const f = fila(conMano(docs(nivelEn('transporte', 0)), puente), 'transporte');
+  assert.deepEqual([f.texto, f.grupo], ['Puente cerrado, Madre de Dios', 'crisis']);
+});
+
+test('dos emergencias a la vez se nombran las dos, en la fila y en la cinta', () => {
+  const glp = [['20', 'Piura'], ['24', 'Tumbes'], ['14', 'Lambayeque']].map(([c, n]) => i(`emergencia-suministro:2-${c}`, 'transporte', dep(c, n), null, '2026-12-21T05:00:00Z', { nombre: 'Suministro de GLP en emergencia, 031', enlace: 'https://x.pe/2' }));
+  const d = docs(...GAS, ...glp), dice = /gas natural \(Arequipa y Tacna\); GLP \(.+ y 1 más\)/;
+  assert.match(fila(d, 'combustible').texto, dice);
+  assert.match(alertasRojas(afuera(d, AHORA)).find((x) => x.tema === 'combustible').texto, dice);
 });

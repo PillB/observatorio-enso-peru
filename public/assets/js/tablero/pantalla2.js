@@ -46,7 +46,7 @@ const avance = (a) => html`<div><dt>${a.titulo}</dt><dd class="${a.hay ? '' : 't
 const propias = (l) => (l.length ? html`<dl class="tb-senales tb-avances">${l.map(avance)}</dl>` : '');
 
 const dia = (iso, ahora) => fechaCorta(diaLima(ms(iso) || ahora));
-const agravante = (ahora) => ({ tema, titulo, i }) => html`<div><dt>${titulo}</dt><dd><a href="#/detalle/${tema}">${i.nombre}</a>: ${cifra(i)}, al ${dia(i.datosHasta, ahora)}</dd></div>`;
+const agravante = (ahora) => ({ tema, titulo, i }) => html`<div><dt>${titulo}</dt><dd><a href="#/detalle/${tema}">${i.nombre}</a>${cifra(i) ? `: ${cifra(i)}` : ''}, al ${dia(i.datosHasta, ahora)}</dd></div>`;
 const agravantesDe = (l, ahora) => (l.length ? html`<h3 class="tb-agrava">Agravantes: ya venían de antes</h3><dl class="tb-senales">${l.map(agravante(ahora))}</dl>` : '');
 
 /** Con agravantes que mostrar cabe una zona menos, aquí y en la tabla de lluvia; las demás siguen en «Ver las N zonas». */
