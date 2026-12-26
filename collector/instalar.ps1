@@ -54,6 +54,7 @@ $TaskName = 'Observatorio ENSO - recolector Peru'
 $OldTaskName = 'ENSO recolector Peru'
 $Repo = 'PillB/observatorio-enso-peru'
 $KitUrl = "https://github.com/$Repo/releases/download/recolector-kit/recolector-peru.zip"
+$ApiUrl = "https://api.github.com/repos/$Repo"
 $KitRoot = Split-Path -Parent $PSScriptRoot
 $Marker = '.instalacion-recolector'
 if (-not $Destino) {
@@ -399,6 +400,37 @@ function Invoke-Check([string[]]$Extra) {
     return Invoke-Live $VenvPy (@('-m', 'tools.collector_check') + $Extra)
 }
 
+# El kit nuevo tiene que ser, archivo por archivo, el de un commit de la rama principal. Lo comprueba el programa de la
+# instalación que ya está, no el del kit que se acaba de bajar.
+function Test-KitOrigin([string]$Folder, [string]$Zip) {
+    $hint = 'Repetir más tarde. Si vuelve a pasar, avisar a quien mantiene el sitio. El recolector sigue como estaba.'
+    $tool = Join-Path $KitRoot 'python\tools\kit_origin.py'
+    if (-not (Test-Path -LiteralPath $tool)) { Exit-WithError "Falta ${tool}: no se puede comprobar el kit descargado." 'Instalar con el .zip de la página del recolector.' }
+    if (-not (Test-Path -LiteralPath $VenvPy)) { Exit-WithError 'No hay una instalación que actualizar en esta carpeta.' 'Instalar con el .zip de la página del recolector.' }
+    $commit = "$(& $VenvPy $tool commit $Zip)".Trim()
+    if ($LASTEXITCODE -ne 0) { Exit-WithError 'El kit descargado no dice de qué versión es: no se instaló nada.' $hint }
+    $headers = @{ Accept = 'application/vnd.github+json'; 'User-Agent' = 'observatorio-enso-recolector' }
+    $paths = @{ compare = "compare/${commit}...main"; tree = "git/trees/${commit}?recursive=1" }
+    foreach ($name in $paths.Keys) {
+        $file = Join-Path $Folder "$name.json"
+        try { Invoke-WebRequest -Uri "$ApiUrl/$($paths[$name])" -Headers $headers -OutFile $file -UseBasicParsing }
+        catch {
+            $token = Get-EnvValue (Read-EnvFile) 'GITHUB_TOKEN'
+            $answered = $false
+            if ($token) {
+                try {
+                    Invoke-WebRequest -Uri "$ApiUrl/$($paths[$name])" -Headers ($headers + @{ Authorization = "Bearer $token" }) -OutFile $file -UseBasicParsing
+                    $answered = $true
+                } catch { Write-Info "GitHub: $($_.Exception.Message)" }
+            }
+            if (-not $answered) { Exit-WithError 'GitHub no respondió a la comprobación del kit: no se instaló nada.' $hint }
+        }
+    }
+    # Escribe ella misma los archivos que comprobó: el .zip no se vuelve a abrir.
+    & $VenvPy $tool comprobar $Zip (Join-Path $Folder 'compare.json') (Join-Path $Folder 'tree.json') (Join-Path $Folder 'recolector-peru')
+    if ($LASTEXITCODE -ne 0) { Exit-WithError 'El kit descargado no se pudo comprobar contra el repositorio: no se instaló nada.' $hint }
+}
+
 function Invoke-Update {
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ("enso-kit-" + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force -Path $tmp | Out-Null
@@ -427,7 +459,7 @@ function Invoke-Update {
         $expected = ((Get-Content "$zip.sha256" -Raw).Trim() -split '\s+')[0].ToLower()
         $actual = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
         if ($expected -ne $actual) { Exit-WithError 'El kit descargado no coincide con su sha256.' 'Repetir más tarde.' }
-        Expand-Archive -Path $zip -DestinationPath $tmp -Force
+        Test-KitOrigin $tmp $zip
         $installer = Join-Path $tmp 'recolector-peru\collector\instalar.ps1'
         $argsList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $installer, '-Destino', $Destino, '-NoInteractivo')
         $code = Invoke-Visible 'powershell.exe' $argsList $tmp

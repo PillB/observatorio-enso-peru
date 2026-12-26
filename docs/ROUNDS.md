@@ -156,6 +156,41 @@ dejaba la evaluación de la DHN dentro del detalle cerrado.
 | R3 | Ceden primero los rojos que vienen y después de qué peligros son los de ahora. La duda no cede | La misma y la prueba al azar, que ahora también usa boletines que evalúan |
 | R4 | Sigue entrando en un teléfono | `test_la_franja_cabe_en_un_telefono[evaluacion-de-tsunami-y-mas]` |
 
+## 2026-12-25 · El recolector no toca la red de la casa, y ACTUALIZAR comprueba de dónde sale el kit
+
+Encargo del propietario: cerrar las debilidades abiertas del inventario de T5. Esta entrada cubre el kit del recolector del Perú. Puertas:
+G0, G1, G2, G3a, G3b, G6, G7, G8 y G9.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El kit corre en la computadora de una persona y pide lo que dicen el registro y los enlaces de páginas ajenas. Se revisó a dónde puede pedir y cómo se actualiza | Lectura de `peru_collector.py` e `instalar.sh` |
+| R1 | Metas: ningún pedido llega a la red local; no se instala un kit que no sea el de un commit de `main` | Escritas antes; con un cliente sin la protección, el servidor local recibe el pedido |
+| R2 | No aplica: no cambia ningún dato | Sin prueba |
+| R3 | Dos decisiones con sus alternativas, abajo | Las de cada una |
+| R4 | Cinco dudas, abajo | Las de cada fila |
+| R5 | `enso/red_publica.py`, `tools/kit_origin.py`, `instalar.sh` e `instalar.ps1` | Las mismas |
+| R6 | El kit armado con este repositorio pasa; uno con un archivo cambiado, uno de más, otra versión o sin respuesta de GitHub no se instala | `test_kit_origin.py`, que corre `instalar.sh --actualizar` |
+| R7 | Una instalación anterior no tiene la comprobación: la estrena después de su próximo ACTUALIZAR | Sin prueba: es del orden de los pasos |
+| R8 | Informe en el PR. La primera revisión pidió cambios antes de abrirlo; están hechos y falta que alguien independiente los revise. Sin verificar aquí: ACTUALIZAR en un Mac de verdad | `test_it_writes_what_it_checked_and_nothing_when_it_refuses`, `test_the_probe_of_the_registry_does_not_reach_the_local_network` y el trabajo `install (windows-latest)` |
+
+**Camino de vuelta:** revertir el PR publica un kit sin `kit_origin.py`, que las instalaciones con la comprobación rechazan: en esos equipos
+se descarga el .zip y se ejecuta `INSTALAR`, que conserva el token (`docs/servidor-peru.md`, Mantenimiento).
+
+**Decisiones:** mirar la dirección con la que la conexión quedó abierta y cortarla antes de mandar nada, contra resolver el nombre antes
+(puede cambiar entre las dos consultas) o una lista de servidores permitidos (el registro cambia sin reinstalar). Comparar cada
+archivo con git, contra firmar el kit (habría que guardar una clave) o la atestación de GitHub (pide instalar `gh` en ese equipo).
+
+1. ¿Y si el equipo sale por un proxy de su institución? Se sigue usando; el nombre lo resuelve el proxy, y la URL se mira antes. Fixed:
+   `test_a_local_address_in_the_url_is_refused_also_through_a_proxy`.
+2. ¿Y si una red usa IPv6 con traducción? Fixed: vale la IPv4 que lleva dentro (`test_what_counts_as_the_internet`).
+3. ¿Y si httpx cambia por dentro? Fixed: la protección falla con un error, no deja de proteger en silencio.
+4. ¿Y si el kit publicado no pasa su propia comprobación? Fixed: se corre también antes de publicarlo.
+5. ¿Y lo que se arma al publicar? El registro de respaldo y `kit.json` son datos, no programas: no se comparan.
+6. ¿Y si ofrecen un kit viejo, que también es del repositorio? Fixed: no se instala uno anterior al instalado
+   (`test_an_older_kit_does_not_replace_a_newer_one`).
+7. ¿Y si la comprobación cambia y los equipos ya instalados rechazan el kit nuevo? Fixed: el flujo prueba el kit nuevo con el programa del
+   publicado y avisa.
+
 ## 2026-12-25 · Versiones fijas, permisos justos y avisos que se callaban en GitHub Actions
 
 Encargo del propietario: cerrar las debilidades abiertas del inventario de T5. Esta entrada cubre los flujos de GitHub Actions; el kit del
