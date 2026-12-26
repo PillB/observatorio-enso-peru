@@ -273,10 +273,14 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
         if i["dimension"] == "rios":
             i["nivel"]["rango"] = 0
     page, _ = abre(docs)
-    # Los tres en una sola lectura: entre dos, la página puede redibujarse y el elemento ya no estar.
-    vistos = page.evaluate("""ids => Object.fromEntries(ids.map((d) => {
-        const e = document.querySelector(`[data-dimension='${d}'] .tb-chip`), c = getComputedStyle(e);
-        return [d, [c.backgroundImage !== 'none', c.borderTopStyle, e.textContent]]; }))""", ["rios", "quebradas", "salud"])
+    # El tablero reemplaza #pantallas al recibir las líneas propias. Leer los tres nodos en la misma
+    # tarea JS evita medir el estilo de un elemento que se separó del DOM entre localizarlo y evaluarlo.
+    vistos = page.evaluate("""() => Object.fromEntries(["rios", "quebradas", "salud"].map(d => {
+        const e = document.querySelector(`[data-dimension="${d}"] .tb-chip`);
+        if (!e || !e.isConnected) return [d, null];
+        const c = getComputedStyle(e);
+        return [d, [c.backgroundImage !== "none", c.borderTopStyle, e.textContent]];
+    }))""")
     assert vistos == {"rios": [False, "solid", "Sin peligro"], "quebradas": [True, "dashed", "Sin dato"], "salud": [True, "dashed", "Atrasado"]}
 
 

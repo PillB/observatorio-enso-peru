@@ -34,6 +34,7 @@ from datetime import date
 from types import SimpleNamespace
 from typing import Iterator, Optional
 
+from . import coen_cuadro
 from . import esquema as E
 from .registro import make
 
@@ -201,7 +202,7 @@ def coen_pdf(text: str) -> dict:
         decrees.append({"numero": m.group(1).upper(), "inminente": bool(_DECREE_IMMINENT.search(around))})
     if decrees:
         out["decretos"] = list({d["numero"]: d for d in decrees}.values())
-    out["danos"] = coen_damages(_section(text, r"3\.1\s*Reporte de da[ñn]os", r"\n\s*3\.2|\n\s*(?:4\.\s*)?ACCIONES"))
+    out.update(_coen_damage_report(text))
     return out
 
 
@@ -222,104 +223,44 @@ def _location_rows(block: str) -> list[tuple[str, str, str]]:
 
 
 # --- Cuadro de daños ---------------------------------------------------------
-_NUM = re.compile(r"(?<!\S)(\d{1,3}(?:[ ,.]\d{3})+|\d+(?:[.,]\d+)?)(?!\S)")
-_ROW = re.compile(r"^\s*(DPTO|DEP|DEPARTAMENTO|PROV|PROVINCIA|DIST|DISTRITO|TOTAL)\b\.?\s*(.*)$", re.I)
-
-
-def _cells(line: str) -> list[tuple[int, int, str]]:
-    """Frases de una línea de encabezado (separadas por dos o más espacios) con su columna inicial y final."""
-    return [(m.start(), m.end(), m.group(0)) for m in re.finditer(r"\S+(?: \S+)*", line)]
-
-
-def _number(raw: str, decimals: bool) -> Optional[float]:
-    s = raw.replace(" ", "")
-    if decimals and re.fullmatch(r"\d+[.,]\d{1,2}", s):
-        return float(s.replace(",", "."))
-    s = re.sub(r"[.,]", "", s)
-    return float(s) if s.isdigit() else None
-
-
-#: Grupos del encabezado del cuadro de daños (el más cercano a una cifra decide de qué es).
-_GROUPS = [("persona", r"\bvida\b|persona"), ("vivienda", r"vivienda"),
-           ("agricultura", r"agricultur|agrari|agropecuari|cultivo"),
-           ("transporte", r"transporte|\bvial\b|\bvias?\b|puente|carretera"), ("educacion", r"educa"),
-           ("salud", r"salud")]
-
-
-def _column(group: str, leaf: str) -> Optional[tuple[str, float]]:
-    """Columna del catálogo (y factor) de una columna del cuadro de daños del COEN, por su grupo («persona»,
-    «vivienda»…) y las palabras de su encabezado."""
-    k = E.key(leaf)
-    if group == "vivienda":
-        if re.search(r"colapsad|destruid", k):
-            return "ViviendasDestruidas", 1
-        if re.search(r"inhabitable|afectad", k):
-            return "ViviendasAfectadas", 1
-        return None
-    if group == "persona" or (not group and re.search(r"fallecid|desaparecid|herid|lesionad|damnificad", k)):
-        for pat, col in (("fallecid", "Fallecidos"), ("desaparecid", "Desaparecidos"), ("herid|lesionad", "Heridos"),
-                         ("damnificad", "Damnificados"), ("afectad", "Afectados")):
-            if re.search(pat, k):
-                return col, 1
-        return None
-    if re.search(r"cultivo|hectarea|\(ha\)", k) or (group == "agricultura" and re.search(r"\(ha\)|hectarea", k)):
-        return "HectareasCultivo", 1
-    if re.search(r"\bvias?\b|carretera|camino|trocha", k) and re.search(r"\((?:m|km)\)|metros|kilometros", k):
-        return "KmVias", 0.001 if re.search(r"\(m\)|metros", k) else 1
-    if re.search(r"educativ", k) or (group == "educacion" and re.search(r"afectad|colapsad|inhabitable", k)):
-        return "CentrosEducativos", 1
-    if re.search(r"establecimientos? de salud|\beess\b|ipress", k) or (
-            group == "salud" and re.search(r"establecimiento|afectad|colapsad|inhabitable", k)):
-        return "CentrosSalud", 1
-    return None
+def _read_damage_table(block: str) -> dict:
+    """Conserva solo unidades reconocidas; un cuadro ambiguo no se convierte en ceros."""
+    try:
+        rows = coen_cuadro.read(block)
+    except coen_cuadro.Unread as exc:
+        return {"danos": {}, "sin_leer": str(exc)}
+    unknown = any(coen_cuadro.NO_UNIT in row for row in rows.values())
+    clean = {name: {k: v for k, v in row.items() if k != coen_cuadro.NO_UNIT}
+             for name, row in rows.items()}
+    out = {"danos": {name: row for name, row in clean.items() if row}}
+    if unknown:
+        out["sin_unidad"] = True
+    return out
 
 
 def coen_damages(block: str) -> dict[str, dict]:
-    """Cuadro «3.1 Reporte de daños» de un reporte del COEN → {fila: {columna del catálogo: valor}}, con fila
-    ``total`` (la primera con cifras, la del nivel más alto) y una por distrito (``key`` de su nombre). Cada cifra
-    toma las palabras del encabezado que tiene justo encima y el grupo («VIDA Y SALUD», «VIVIENDA»…) más cercano;
-    un encabezado que no se entiende no se asigna."""
-    lines = [l.rstrip() for l in block.splitlines() if l.strip()]
-    first = next((i for i, l in enumerate(lines) if _ROW.match(l)), None)
-    if first is None:
-        return {}
-    header = [l for l in lines[:first] if not re.match(r"\s*Actualizado", l, re.I)]
-    phrases = [(a, b, w) for h in header for a, b, w in _cells(h)]
-    groups = [((a + b) / 2, g) for a, b, w in phrases for g, pat in _GROUPS if re.search(pat, E.key(w))
-              and not (g == "salud" and re.search(r"\bvida\b", E.key(w)))]
-    rows: dict[str, dict] = {}
-    for line in lines[first:]:
-        if re.match(r"\s*(?:Nota|Fuente)\b", line, re.I):
-            break
-        m = _ROW.match(line)
-        if not m:
-            continue
-        label_end = m.start(2) + len(re.split(r"\s{3,}", m.group(2))[0])
-        values: dict[str, float] = {}
-        for n in _NUM.finditer(line):
-            if n.start() < label_end:
-                continue
-            x = (n.start() + n.end()) / 2
-            leaf = []
-            for h in header:
-                near = [(abs((a + b) / 2 - x), w) for a, b, w in _cells(h) if a - 3 <= x <= b + 3]
-                if near:
-                    leaf.append(min(near)[1])
-            group = min(((abs(c - x), g) for c, g in groups), default=(0, ""))[1]
-            col = _column(group, " ".join(leaf))
-            if not col:
-                continue
-            v = _number(n.group(1), decimals=col[0] in ("HectareasCultivo", "KmVias"))
-            if v is not None:
-                values[col[0]] = round(values.get(col[0], 0) + v * col[1], 3)
-        if not values:
-            continue
-        name = re.split(r"\s{3,}", m.group(2))[0].strip()
-        if "total" not in rows:
-            rows["total"] = values
-        if m.group(1).upper().startswith("DIST"):
-            rows[E.key(name)] = values
-    return rows
+    """Cuadro COEN: cifras con rubro y unidad reconocidos, por fila."""
+    return _read_damage_table(block)["danos"]
+
+
+def _coen_damage_report(text: str) -> dict:
+    if not re.search(coen_cuadro.SECTION, text, re.I):
+        return {"danos": {}, "sin_leer": "sin la sección de daños"}
+    block = _section(text, coen_cuadro.SECTION, coen_cuadro.END)
+    result = _read_damage_table(block)
+    if not result["danos"] and (not block.strip() or re.search(coen_cuadro.MOVED, text, re.I)):
+        result["sin_leer"] = "la sección de daños no trae el cuadro"
+    return result
+
+
+def _coen_description(pdf: dict, fallback: str) -> str:
+    desc = pdf.get("descripcion") or fallback
+    note = ""
+    if pdf.get("sin_leer"):
+        note = " El cuadro de daños del COEN no se pudo leer; no se le atribuyen cifras."
+    elif pdf.get("sin_unidad"):
+        note = " El COEN registra otra cifra sin unidad; no se atribuye a un rubro."
+    return desc[:600 - len(note)] + note
 
 
 def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Optional[Counter] = None) -> Iterator[dict]:
@@ -371,7 +312,7 @@ def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Opt
                 damages.get("total") if len(codes) == 1 else None)
             sid = sid_base if len(codes) == 1 else f"{sid_base}-{code}"
             where = ", ".join(x for x in (dist, prov, dep) if x)
-            desc = pdf.get("descripcion") or f"Emergencia por {t['peligro'].lower()} en {where}, reportada por el COEN."
+            desc = _coen_description(pdf, f"Emergencia por {t['peligro'].lower()} en {where}, reportada por el COEN.")
             title = re.sub(r"\s+", " ", e.get("titulo", "")).strip()
             rec = make(territory, calendar, code=code, day=day, precision="dia", danger=dt, origin="coen", source_id=sid,
                        url=e["url"], license=COEN_LICENSE, cite=f"COEN (INDECI), {title}",
