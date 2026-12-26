@@ -487,3 +487,45 @@ test('dice que no se sabe cuánto acierta el modelo solo mientras ninguna fila t
   assert.doesNotMatch(medido, nada);
   assert.match(medido, /cuánto acertó está abajo.*0,080 \(sin modelo: 0,100\)/s);
 });
+
+// Preferencias: valores literales independientes, incluida la incorporación de una dimensión futura.
+test('preferencias guardan exclusiones, no un listado cerrado de temas permitidos', async () => {
+  const { leerPreferencias, temaOculto, recuerdaPrioridades } = await import(new URL('preferencias.js', JS));
+  const { valor } = leerPreferencias(() => ({getItem: () => '{"v":1,"plegado":true,"ocultos":["alimentos","lluvia"]}'}));
+  assert.equal(valor.plegado, true);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', lista: []}, valor), true);
+  assert.equal(temaOculto({id: 'medicinas', chip: 'conteo', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'r3', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'r2', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'atrasado', lista: [{rango: 3}]}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'sin_dato', lista: [{rango: 2}]}, valor), false);
+  // Contrato de filas de #293: una crisis no necesariamente tiene un nivel oficial.
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', grupo: 'crisis', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', grupo: 'grupo-futuro', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', grupo: 'calma', lista: []}, valor), true);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'sin_dato', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'sin_dato', lista: []}, valor), true);
+  const prioridades = recuerdaPrioridades([{id: 'alimentos', chip: 'r3', lista: []}], new Set());
+  assert.equal(temaOculto({id: 'alimentos', chip: 'sin_dato', lista: []}, valor, prioridades), false);
+  assert.deepEqual([...recuerdaPrioridades([{id: 'alimentos', chip: 'sin_dato', lista: []}], prioridades)], ['alimentos']);
+});
+
+test('deriva y corrupción de preferencias: se vuelve a mostrar todo, sin adivinar una versión', async () => {
+  const { leerPreferencias } = await import(new URL('preferencias.js', JS));
+  for (const texto of ['!', 'null', '{"v":2,"plegado":true,"ocultos":["lluvia"]}', '{"v":1,"plegado":"true","ocultos":[]}', '{"v":1,"plegado":true,"ocultos":[null]}']) {
+    const { valor, aviso } = leerPreferencias(() => ({getItem: () => texto}));
+    assert.deepEqual(valor, {v: 1, plegado: false, ocultos: []});
+    assert.match(aviso, /preferencias/);
+  }
+});
+
+test('almacenamiento bloqueado no rompe la pantalla ni promete guardar', async () => {
+  const { leerPreferencias, guardarPreferencias } = await import(new URL('preferencias.js', JS));
+  const bloqueado = () => { throw new Error('SecurityError'); };
+  assert.deepEqual(leerPreferencias(bloqueado).valor, {v: 1, plegado: false, ocultos: []});
+  const valor = {v: 1, plegado: true, ocultos: ['agua']};
+  assert.match(guardarPreferencias(bloqueado, valor), /esta visita/);
+  let escrito;
+  assert.equal(guardarPreferencias(() => ({setItem: (k, v) => { escrito = [k, JSON.parse(v)]; }}), valor), '');
+  assert.deepEqual(escrito, ['enso-tablero-preferencias-v1', valor]);
+});

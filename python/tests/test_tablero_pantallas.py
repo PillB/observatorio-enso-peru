@@ -481,3 +481,134 @@ def test_ninguna_pantalla_incumple_wcag_segun_axe(abre, tema, ancho, alto):
     page.locator(".tb-fila").first.click()
     malas["ventana de detalle"] = page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     assert {k: v for k, v in malas.items() if v} == {}
+
+
+# --- Preferencias de presentación (documentos sintéticos del contrato) ------------------------
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho,alto", [(1366, 768), (1920, 1080), (320, 740)])
+def test_plegar_no_cuadra_recupera_espacio_y_no_pierde_evidencia(abre, ancho, alto):
+    page, _ = abre(ancho=ancho, alto=alto)
+    panel = page.locator("[aria-labelledby=t-afuera]")
+    boton = page.get_by_role("button", name="Plegar No cuadra", exact=True)
+    evidencia = page.locator("#tb-contraste").inner_text()
+    ancho_antes = panel.bounding_box()["width"]
+    boton.focus()
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("button", name="Desplegar No cuadra")).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("#tb-contraste")).to_be_hidden()
+    expect(page.locator(".tb-contraste-resumen")).to_be_visible()
+    # Casos del ejemplo enumerados independientemente en tablero-contraste.test.mjs: 1 contradice, 2 faltan, 3 cuadran.
+    assert page.locator(".tb-contraste-resumen dd").all_inner_texts() == ["1", "2", "3"]
+    expect(page.get_by_role("button", name="Desplegar No cuadra")).to_be_focused()
+    if ancho >= 1100:
+        assert panel.bounding_box()["width"] > ancho_antes + 100
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho
+    page.reload()
+    expect(page.get_by_role("button", name="Desplegar No cuadra")).to_be_visible()
+    page.get_by_role("button", name="Desplegar No cuadra").click()
+    expect(page.locator("#tb-contraste")).to_be_visible()
+    assert page.locator("#tb-contraste").inner_text() == evidencia
+
+
+@pytest.mark.browser
+def test_temas_son_preferencias_no_filtro_de_alertas_ni_de_impresion(abre):
+    page, _ = abre()
+    titular_antes = page.locator(".tb-cab h1").inner_text()
+    total = page.locator("[data-dimension]").count()
+    page.get_by_role("button", name="Personalizar temas").click()
+    page.get_by_role("checkbox", name="Lluvia", exact=True).uncheck()
+    page.get_by_role("checkbox", name="Alimentos", exact=True).uncheck()
+    page.get_by_role("button", name="Aplicar temas").click()
+    expect(page.locator("[data-dimension=lluvia]")).to_be_visible()
+    expect(page.locator("[data-dimension=alimentos]")).to_be_hidden()
+    expect(page.locator(".tb-cab h1")).to_have_text(titular_antes)
+    expect(page.locator(".tb-temas-resumen")).to_contain_text(f"1 de {total} temas oculto")
+    page.clock.run_for(61_000)
+    expect(page.locator("[data-dimension=alimentos]")).to_be_hidden()
+    page.reload()
+    expect(page.locator("[data-dimension=alimentos]")).to_be_hidden()
+    page.get_by_role("button", name="Plegar No cuadra").click()
+    page.emulate_media(media="print")
+    expect(page.locator("[data-dimension=alimentos]")).to_be_visible()
+    expect(page.locator("#tb-contraste")).to_be_visible()
+    page.emulate_media(media="screen")
+    page.get_by_role("button", name="Personalizar temas").click()
+    page.get_by_role("button", name="Restablecer temas").click()
+    expect(page.locator("[data-dimension=alimentos]")).to_be_visible()
+
+
+@pytest.mark.browser
+def test_un_tema_oculto_reaparece_si_llega_una_alerta_al_actualizar(abre):
+    page, api = abre()
+    page.get_by_role("button", name="Personalizar temas").click()
+    page.get_by_role("checkbox", name="Alimentos", exact=True).uncheck()
+    page.get_by_role("checkbox", name="Lluvia", exact=True).uncheck()
+    page.get_by_role("button", name="Aplicar temas").click()
+    expect(page.locator("[data-dimension=alimentos]")).to_be_hidden()
+    # Sintético: misma forma del aviso oficial de lluvia, ahora en otra dimensión.
+    alerta = copy.deepcopy(api.docs["externo"]["indicadores"][0])
+    alerta.update(id="alerta-futura:PE", dimension="alimentos")
+    api.docs["externo"]["indicadores"].append(alerta)
+    page.clock.run_for(61_000)
+    expect(page.locator("[data-dimension=alimentos] .tb-r3")).to_be_visible()
+    # Otra deriva: el documento sigue siendo /1, pero omite ambas dimensiones. No equivale a una mejora.
+    validos = copy.deepcopy(api.docs["externo"])
+    api.docs["externo"]["indicadores"] = [
+        i for i in validos["indicadores"] if i["dimension"] not in {"lluvia", "alimentos"}
+    ]
+    page.clock.run_for(61_000)
+    expect(page.locator("[data-dimension=alimentos] .tb-sin_dato")).to_be_visible()
+    expect(page.locator("[data-dimension=lluvia] .tb-sin_dato")).to_be_visible()
+    api.docs["externo"] = validos
+    page.clock.run_for(61_000)
+    expect(page.locator("[data-dimension=alimentos] .tb-r3")).to_be_visible()
+    _version_dos(api)
+    page.clock.run_for(61_000)
+    expect(page.locator(".tb-avisos")).to_contain_text("versión nueva")
+    expect(page.locator("[data-dimension=alimentos] .tb-r3")).to_be_visible()
+
+
+@pytest.mark.browser
+def test_preferencia_incompatible_restaura_vista_y_avisa(abre):
+    page, _ = abre()
+    page.evaluate("""() => localStorage.setItem('enso-tablero-preferencias-v1',
+        JSON.stringify({v: 2, plegado: true, ocultos: ['alimentos']}))""")
+    page.reload()
+    expect(page.locator(".tb-avisos")).to_contain_text("No se pudieron leer las preferencias")
+    expect(page.locator("[data-dimension=alimentos]")).to_be_visible()
+    expect(page.get_by_role("button", name="Plegar No cuadra")).to_be_visible()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("tema", ["light", "dark"])
+def test_preferencias_plegadas_y_dialogo_sin_infracciones_axe(abre, tema):
+    page, _ = abre(ancho=390, alto=844)
+    page.clock.resume()
+    page.emulate_media(color_scheme=tema)
+    fuente = Path(importlib.util.find_spec("axe_playwright_python").origin).parent / "axe.min.js"
+    page.evaluate(fuente.read_text(encoding="utf-8"))
+    page.get_by_role("button", name="Plegar No cuadra").press("Space")
+    expect(page.get_by_role("button", name="Desplegar No cuadra")).to_be_focused()
+    tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
+    assert page.evaluate(AXE, tags) == []
+    page.get_by_role("button", name="Personalizar temas").click()
+    assert page.evaluate(AXE, tags) == []
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("button", name="Personalizar temas")).to_be_focused()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("cerrar", ["Escape", "Cerrar"])
+def test_el_dialogo_restaura_el_foco_despues_del_redibujado(abre, cerrar):
+    page, _ = abre()
+    boton = page.get_by_role("button", name="Personalizar temas")
+    boton.evaluate("el => el.setAttribute('data-antes', 'si')")
+    boton.click()
+    page.clock.run_for(61_000)
+    expect(page.locator("[data-antes]")).to_have_count(0)
+    if cerrar == "Escape":
+        page.keyboard.press("Escape")
+    else:
+        page.get_by_role("button", name="Cerrar", exact=True).click()
+    expect(page.get_by_role("button", name="Personalizar temas")).to_be_focused(timeout=2000)

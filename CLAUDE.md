@@ -7,3 +7,5 @@ ceiling of 10. If `AGENT.md` is missing, recreate it from git history before doi
 
 Also in `AGENT.md`: the source-drift playbook, the retrospective of past failures, the diagnostics rules and the domain
 rules. Everything in it applies to Claude.
+
+The standard discovery entry point is [`AGENTS.md`](AGENTS.md) at `/AGENTS.md`; it points to the same canonical `/AGENT.md`.
